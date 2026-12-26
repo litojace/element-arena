@@ -657,7 +657,7 @@ export function tidelotlPose(c: LotlCue): LotlPose {
       },
       c.hurt,
     );
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.expr) && !c.dead && !c.reduced) {
     P.expr = "hurt";
     P.mouth = "frown";
   }

@@ -147,6 +147,45 @@ describe("Legendary signature effects", () => {
         }
   });
 
+  it("lets the firecrackers glow up and die down, never blink", () => {
+    const POP = 0xfff36a,
+      art = { ...SKIN_ART["voltkit-hua-yun"], trail: undefined },
+      cast = frame(5000, true, Math.PI / 2, { ultimate: true });
+    drawSkinFx(cast.ctx, art, 1);
+    /** How bright each cracker's spark is: it is drawn after its tube. */
+    const sparks = (now: number) => {
+      cast.commands.length = 0;
+      drawSkinFx({ ...cast.ctx, now, ultimate: false }, art, 1);
+      const bright = new Map<number, number>();
+      let tubes = 0;
+      cast.commands.forEach(([name, color, alpha], i) => {
+        if (name === "fillRect") tubes++;
+        if (
+          name === "fillStyle" &&
+          color === POP &&
+          cast.commands[i + 1]?.[0] === "fillTriangle"
+        )
+          bright.set(tubes, (alpha as number) ?? 1);
+      });
+      return bright;
+    };
+    // Frame by frame, while the string hangs there.
+    const [from, to, step] = [5750, 6150, 1000 / 60];
+    let before = sparks(from),
+      seen = 0;
+    for (let now = from + step; now < to; now += step) {
+      const after = sparks(now);
+      for (const cracker of new Set([...before.keys(), ...after.keys()]))
+        expect(
+          Math.abs((after.get(cracker) ?? 0) - (before.get(cracker) ?? 0)),
+          `cracker ${cracker}, ${now.toFixed(0)} ms`,
+        ).toBeLessThan(0.15);
+      seen += after.size;
+      before = after;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it("animates", () => {
     for (const id of Object.keys(EPIC_SIGNATURES)) {
       const a = frame(400, true),

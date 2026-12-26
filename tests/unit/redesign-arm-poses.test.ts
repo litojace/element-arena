@@ -63,7 +63,7 @@ describe("arms at rest, each champion's own way", () => {
     const { layers } = creatureLayers("voltkit", "down", "normal", {
       skin: "voltkit-hua-yun",
     });
-    expect(lowest(`<svg>${layers.armR!}</svg>`)).toBeLessThan(172);
+    expect(lowest(`<svg>${layers.armL!}</svg>`)).toBeLessThan(172);
   });
 });
 

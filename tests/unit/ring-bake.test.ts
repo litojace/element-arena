@@ -183,7 +183,7 @@ describe("a Goldmend's halo at Stage III", () => {
     expect(f.haloBehind.n).toBe(0);
   });
 
-  it("asks for no picture below Stage III, but for the ground's from Stage II", () => {
+  it("asks for no halo picture below Stage III: one ground ring at Stage I, two at II", () => {
     const two = sink();
     drawGoldmendFx(ctx(Math.PI / 2, two.sink).c, "voltkit", 2);
     expect(halo(two.asked)).toEqual([]);
@@ -191,7 +191,9 @@ describe("a Goldmend's halo at Stage III", () => {
     expect(two.asked).toHaveLength(2);
     const one = sink();
     drawGoldmendFx(ctx(Math.PI / 2, one.sink).c, "voltkit", 1);
-    expect(one.asked).toEqual([]);
+    expect(halo(one.asked)).toEqual([]);
+    expect(one.asked).toHaveLength(1);
+    expect(one.asked[0].key.startsWith("ground-ring|")).toBe(true);
   });
 });
 

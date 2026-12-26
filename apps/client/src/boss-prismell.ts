@@ -285,7 +285,7 @@ export function prismellPose(c: PrismellCue) {
     P.halo = 0;
     P.blink = false;
   }
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.look) && !c.dead && !c.reduced) {
     P.look = "hurt";
     P.mouth = "wavy";
     P.blink = false;

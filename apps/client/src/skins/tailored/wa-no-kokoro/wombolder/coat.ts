@@ -12,12 +12,12 @@ import { CREAM, GOLD, INK, RED, SHADE } from "./cloth";
  * A winter coat padded with cotton until it is as round as the lucky doll it is
  * cut after, quilted from the neck down, with the doll's gold swirls on it.
  */
-const CUT: Record<Side, string> = {
+export const CUT: Record<Side, string> = {
   front:
     "M84 106Q70 112 63 126Q57.4 139 61 152Q65 165.6 80 170Q100 174.6 120 170Q135 165.6 139 152Q142.6 139 137 126Q130 112 116 106Z",
   side: "M86 106Q73 112 66.6 126Q61 139 63.6 152Q67 165.6 81 170Q100 174.6 119 170Q133.4 165.6 136.6 152Q139.6 139 134 126Q127 112 113 106Z",
 };
-const ROUND: Record<Side, Drape> = {
+export const ROUND: Record<Side, Drape> = {
   front: drape([
     [106, 84, 116, 4],
     [114, 71, 129, 6],
