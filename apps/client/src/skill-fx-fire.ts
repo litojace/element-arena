@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { SMOKE } from "./fire/smoke";
 import { fxFor, type Fx } from "./fx-engine";
-import type { FxKit, Shot } from "./fx-kits";
+import type { FxKit, HitShot } from "./fx-kits";
 import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
 import { SUNFIRE_PILLAR } from "./ultimate-fx/sunfire-pillar";
 /**
@@ -62,7 +62,7 @@ function fireHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   fx.burst({
@@ -81,7 +81,7 @@ function fireHit(
   });
   embers(fx, x, y, 6, color, 70);
   smoke(fx, x, y, 2, [8, 12]);
-  shot(fx.reduced ? 140 : 300, (k) => {
+  shot(fx.reduced ? 140 : 300, (k, x, y) => {
     fx.glow(x, y - 18, 46 * (1 - k * 0.4), color, 0.75 * (1 - k));
     fx.glow(x, y - 18, 16, HOT, Math.max(0, 1 - k * 2.5));
   });
