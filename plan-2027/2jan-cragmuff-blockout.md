@@ -53,6 +53,10 @@ by the script, really slams a charging Cragmuff into the pillar. If the
 engine won't do it, the fallback twist is that it skids past Astrabun and
 the second bait (Glacelle) leads it into pillar 2.
 
+Camera: wide enough for the lane and the pillars in play (about 800 world
+units high, as in the trial), following the fight and easing in on the
+stunned ram (about 690). Nobody's face is cut by the frame; the HUD is hidden.
+
 ## Open before filming
 
 1. The owner's yes on the trial's shape (asked through LEAD).
