@@ -4,19 +4,19 @@
  *
  * - "drawn": six of one champion, counted. Counts come out the same on every
  *   machine, where milliseconds jump.
- * - "timed": two of each of CHAMPIONS together, a frame's milliseconds, the new
+ * - "timed": two of each costume together, a frame's milliseconds, the new
  *   costumes first and last. The "cost" test runs in real time, where a slow
  *   frame has more ticks of the fight to catch up on and gets slower still.
  *
- *   CHAMPIONS=shadopus,lumoth OUT=<folder> npx playwright test \
+ *   CHAMPIONS=shadopus,lumoth (or GROUP=<name>) OUT=<folder> npx playwright test \
  *     --config scripts/costumes-2-0/game/playwright.config.ts -g "drawn |timed"
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test, type Browser, type Page } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import type { CharacterId } from "@arena/shared";
-import { COSTUMED } from "../champions";
+import { STAGE, WORN } from "../champions";
+import { championOf } from "../groups";
 import type { Version } from "../looks";
 import { onFixedClock } from "./fixed-clock";
 import { ask, cropsOf, VERSIONS } from "./versions";
@@ -53,11 +53,11 @@ function countFrame() {
   return kinds;
 }
 
-/** Runs `work` in a fight of `cast`, all in the costume, in that version. */
+/** Runs `work` in a fight of one in each of `skins`, in that version. */
 const fightIn = async (
   browser: Browser,
   version: Version,
-  cast: CharacterId[],
+  skins: readonly string[],
   work: (page: Page) => Promise<void>,
 ) =>
   withFight(
@@ -65,8 +65,8 @@ const fightIn = async (
     {
       mode: "ffa",
       court: "lantern-yard",
-      cast,
-      skins: { name: "hon-viet", ids: cast.map((id) => `${id}-hon-viet`) },
+      cast: skins.map(championOf),
+      skins: { name: WORN.name, ids: [...skins], stage: STAGE },
     },
     "polished",
     work,
@@ -119,18 +119,18 @@ async function timeFight(page: Page) {
   };
 }
 
-for (const id of COSTUMED)
+for (const skin of WORN.skins)
   for (const version of VERSIONS)
-    test(`drawn ${id} ${version}`, ({ browser }) =>
-      fightIn(browser, version, Array<CharacterId>(6).fill(id), async (page) =>
-        save(`drawn-${id}-${version}`, await countFight(page)),
+    test(`drawn ${skin} ${version}`, ({ browser }) =>
+      fightIn(browser, version, Array<string>(6).fill(skin), async (page) =>
+        save(`drawn-${skin}-${version}`, await countFight(page)),
       ));
 
 test("timed", async ({ browser }) => {
   // Eight fights of a minute and a half.
   test.setTimeout(1_800_000);
   const rows: object[] = [];
-  const twice = [...COSTUMED, ...COSTUMED];
+  const twice = [...WORN.skins, ...WORN.skins];
   const turns: Version[] = ["pick", "today", "today", "pick"];
   for (let round = 0; round < (Number(process.env.ROUNDS) || 2); round++)
     for (const version of turns)

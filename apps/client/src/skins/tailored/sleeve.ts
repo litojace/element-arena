@@ -188,7 +188,7 @@ function sleeve(
 }
 
 /** All that lies past the middle of the forearm: the paw and its wrist. */
-const pawOf = (arm: Pick<RestingArm, "spine" | "wrist">) => {
+export const pawOf = (arm: Pick<RestingArm, "spine" | "wrist">) => {
   const [{ x, y, dx, dy }] = alongSpine(arm.spine as Spine, 1, [
     arm.wrist * 0.8,
     arm.wrist * 0.8,

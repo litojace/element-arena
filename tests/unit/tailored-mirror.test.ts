@@ -6,6 +6,7 @@ import {
   raisedKey,
   rigAssets,
   rigKey,
+  skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { emptyArt } from "../../apps/client/src/animation/empty-art";
@@ -31,7 +32,8 @@ afterEach(() => TAILORED.forEach(([, id]) => useRedesign(id, null)));
 
 describe.each(TAILORED)("%s from the right", (skin, id) => {
   const look = { skin, stage: 1 },
-    suffix = `~${look.skin}`;
+    // A Mythical's names its stage too.
+    suffix = skinSuffix(id, look);
   const make = () =>
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {

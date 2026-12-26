@@ -276,8 +276,9 @@ const bracer = (k: Kit, t: Tones, x: number, y: number, angle: number) =>
   }</g>`;
 
 // ----------------------------------------------------------------- Tail, head
-/** It sweeps out past the wings, so its flame stands clear of them. */
-const TAIL: Spine = [
+/** It sweeps out past the wings, so its flame stands clear of them. A costume
+ * that armors the tail follows it too. */
+export const CINDRAKE_TAIL: Spine = [
   [108, 156, 9],
   [131, 163, 12],
   [153, 160, 11.5],
@@ -286,7 +287,7 @@ const TAIL: Spine = [
 ];
 /** Where the tail's flame stands. */
 const wickAt = () => {
-  const [tip] = alongSpine(TAIL, 1, [1, 1]);
+  const [tip] = alongSpine(CINDRAKE_TAIL, 1, [1, 1]);
   return { x: tip.x, y: tip.y - 2 };
 };
 /** Points all over the tail's flame, for the check that nothing hides it. */
@@ -310,7 +311,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
   const { x, y } = wickAt();
   return (
     k.form(
-      ribbon(TAIL),
+      ribbon(CINDRAKE_TAIL),
       k.linear(
         "tail",
         [120, 168, 168, 128],
@@ -320,8 +321,12 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
           [1, t.fur.coat],
         ],
       ),
-      rounded(TAIL, 11, t.p.dark),
-      { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
+      rounded(CINDRAKE_TAIL, 11, t.p.dark),
+      {
+        outline: back
+          ? ribbon(CINDRAKE_TAIL)
+          : ribbonEdge(CINDRAKE_TAIL, [0, 0]),
+      },
     ) +
     lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
     wick(k, t, x, y)

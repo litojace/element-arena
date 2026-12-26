@@ -111,3 +111,18 @@ describe("a rig's lights lie on the parts they light", () => {
     expect(r.moves.count).toBe(0);
   });
 });
+
+describe("the light a Mythical holds", () => {
+  // Two more draws a fighter: below High the glaive is painted lit and still.
+  it("breathes only where the graphics level has room for it", () => {
+    const r = rigOf("voltkit", "stormcrown");
+    const lights = () =>
+      r.list.filter((o: any) => o.texture.key.includes("~lume-") && o.visible);
+    r.draw({ livingLights: false });
+    expect(lights()).toEqual([]);
+    r.draw();
+    expect(lights()).toHaveLength(1);
+    r.draw({ livingLights: false });
+    expect(lights()).toEqual([]);
+  });
+});
