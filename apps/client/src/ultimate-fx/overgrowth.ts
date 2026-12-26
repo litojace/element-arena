@@ -3,6 +3,7 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
+import { GARDEN_LEFT } from "../floor-marks/looks/plant";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
@@ -12,7 +13,7 @@ import { bedOfTurf } from "./garden-bed";
 import { fern, flowerHead, flowerWidth, tuft } from "./garden-plants";
 import { GARDEN } from "./garden-tones";
 import { BLOOMS, HEDGE, putBed, putFlower, putHedge } from "./garden-pictures";
-import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
+import { floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
  * Mossloth · Overgrowth: "Grow a whole garden." Turf spreads from the middle
@@ -216,7 +217,7 @@ function edge(
 ) {
   const g = fx.floorSolid;
   if (fill > 0)
-    g.fillStyle(SOIL, fill).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ, 64);
+    g.fillStyle(SOIL, fill).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
   floorRing(g, at, r, 7, INK, 0.55 * shown);
   floorRing(
     g,
@@ -391,6 +392,8 @@ const VINES: Spot[] = [
   })),
 ].sort((p, q) => Math.sin(p.a) * p.d - Math.sin(q.a) * q.d);
 
+/** How far out leaves and flowers lie once the turf has gone, of its reach. */
+const STREWN = 0.8;
 /** Its last moment: the vines whip up and root whoever is still on it. */
 export function gardenSnap(
   scene: Phaser.Scene,
@@ -404,6 +407,8 @@ export function gardenSnap(
     r = a.radius,
     at = { x, y };
   fx.shake(200, 0.006);
+  // Under the turf until that has gone (0.95 s).
+  fx.mark({ look: GARDEN_LEFT, x, y, r: r * STREWN, life: 2.9 });
   // Petals and torn leaves thrown up as the ground opens.
   for (const v of VINES)
     fx.burst({

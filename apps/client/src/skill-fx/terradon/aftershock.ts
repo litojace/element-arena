@@ -26,7 +26,8 @@ import { stoneHit } from "../stone-hit";
 import { clamp01 } from "../../skins/fx-timing";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { Pt } from "../../ultimate-fx/solids";
+import { CRACKED } from "../../floor-marks/looks/stone";
 
 /**
  * Aftershock: "The ground around you shakes for 3 seconds." The floor inside
@@ -43,6 +44,8 @@ const RUN = 0.24;
 /** The floor breaks open in this long, and settles in this long after. */
 const OPENS = 0.24;
 const SETTLES = 420;
+/** How wide a crack the last jolt leaves, of its reach. */
+const LEAVES = 0.34;
 /** The edge cuts a gap down to a stub: shorter than this it is a speck. */
 const STUB = 14;
 
@@ -97,14 +100,12 @@ function thrown(
   /** Pale light on its top: a wide thing to paint, so not on Low. */
   lit: boolean,
 ) {
-  const out = Math.atan2((p.at.y - from.y) / SQ, p.at.x - from.x),
+  const out = Math.atan2(p.at.y - from.y, p.at.x - from.x),
     // The side nearer Terradon is thrown higher.
     top = c.map((q) => {
       const inner =
-        -(
-          (q.x - p.at.x) * Math.cos(out) +
-          ((q.y - p.at.y) / SQ) * Math.sin(out)
-        ) / PLATE;
+        -((q.x - p.at.x) * Math.cos(out) + (q.y - p.at.y) * Math.sin(out)) /
+        PLATE;
       return { x: q.x, y: q.y - hop * (0.8 + 0.4 * inner) };
     }),
     shown = Math.min(1, hop / 4) * alpha;
@@ -169,7 +170,7 @@ function brokenFloor(
     g = fx.floorSolid,
     open = fx.reduced ? 1 : clamp01(age / OPENS);
   for (const p of platesNear(z.x, z.y, r + PLATE)) {
-    const d = Math.hypot(p.at.x - z.x, (p.at.y - z.y) / SQ) / r,
+    const d = Math.hypot(p.at.x - z.x, p.at.y - z.y) / r,
       broken = alpha * smoothstep(d * 0.7, d * 0.7 + 0.2, open);
     if (broken <= 0.01) continue;
     const c = cutAtEdge(p.corners, z, r - 3);
@@ -217,14 +218,17 @@ const edge = (fx: Fx, z: Zone, tones: StoneTones, alpha: number) =>
 const quakes = drawnMemory<Zone, null>(
   (z) => String(z.id),
   () => null,
-  (scene, z) =>
+  (scene, z) => {
+    // The last jolt leaves its crack where it began, quieter than the shaking.
+    fxFor(scene).mark({ look: CRACKED, x: z.x, y: z.y, r: z.radius * LEAVES });
     shotOn(scene)(SETTLES, (k) => {
       const fx = fxFor(scene),
         tones = stoneOf(z.color),
         left = 1 - smoothstep(0.2, 1, k);
       brokenFloor(fx, z, OPENS, (k * SETTLES) / 1000, tones, left);
       edge(fx, z, tones, 1 - smoothstep(0, 0.6, k));
-    }),
+    });
+  },
 );
 
 function shaking(g: G, z: Zone, progress: number) {
@@ -241,14 +245,9 @@ function shaking(g: G, z: Zone, progress: number) {
   fx.trail(`quake${z.id}`, 0.12, () => {
     const way = Math.random() * TAU,
       d = z.radius * (0.3 + Math.random() * 0.65);
-    dust(
-      fx,
-      z.x + Math.cos(way) * d,
-      z.y + Math.sin(way) * d * SQ,
-      1,
-      [10, 40],
-      { size: [7, 11] },
-    );
+    dust(fx, z.x + Math.cos(way) * d, z.y + Math.sin(way) * d, 1, [10, 40], {
+      size: [7, 11],
+    });
   });
 }
 

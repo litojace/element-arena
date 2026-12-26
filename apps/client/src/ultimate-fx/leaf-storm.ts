@@ -100,7 +100,7 @@ function spoke(x: number, y: number, angle: number) {
     // Out along the spoke, on across it (the way it turns), up off the floor.
     way = (out: number, on: number, high: number): Pt => ({
       x: c * out - s * on,
-      y: (s * out + c * on) * SQ - high,
+      y: s * out + c * on - high,
     });
   return {
     way,
@@ -334,7 +334,7 @@ function stormEdge(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(LEAF.mid, (0.1 + 0.1 * soon) * shown)
-      .fillEllipse(x, floor, reach * 2, reach * 2 * SQ, 48);
+      .fillEllipse(x, floor, reach * 2, reach * 2, 48);
     // Brighter as the burst nears.
     floorEdge(
       fx,
@@ -502,7 +502,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
           locked: onBlade(x, y, from, reach, slot, 1, a.duration, 1),
           start: ROOT + spanOf(reach) * slot.t,
           land,
-          reach: Math.hypot(land.x - x, (land.y - floor) / SQ),
+          reach: Math.hypot(land.x - x, land.y - floor),
           long: 27 + 11 * hash(n + 3),
           late: 0.06 * hash(n + 5),
           lean: 0.55 * (hash(n + 7) - 0.5) + Math.cos(to) * 0.5,
@@ -596,7 +596,7 @@ function flying(
     p = onRing(x, y + FEET, r, ang),
     high = 24 * (1 - f) + 18 * Math.sin(Math.PI * f),
     c = Math.cos(ang),
-    s = Math.sin(ang) * SQ,
+    s = Math.sin(ang),
     roll = Math.sin(f * 9 + l.n),
     out: LeafPose = {
       stem: {

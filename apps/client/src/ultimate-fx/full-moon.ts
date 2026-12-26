@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
+import { CRACKED } from "../floor-marks/looks/stone";
 import { TAU, ease, type FxKit, type G, type Shot } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, landingOf, type Pt } from "./solids";
@@ -152,7 +153,7 @@ function moonBall(
 function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
   const g = fx.floorSolid,
     dark = mixColour(INK, color, 0.18);
-  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ);
+  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2);
   // A shadow sharpens as what casts it comes near.
   for (const [wide, share] of [
     [1, 0.16],
@@ -160,12 +161,7 @@ function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
     [0.85, 0.2],
   ]) {
     const w = r * wide * k;
-    g.fillStyle(dark, share + 0.08 * k).fillEllipse(
-      at.x,
-      at.y,
-      w * 2,
-      w * 2 * SQ,
-    );
+    g.fillStyle(dark, share + 0.08 * k).fillEllipse(at.x, at.y, w * 2, w * 2);
   }
   floorRing(g, at, r, 6, INK, 0.5);
   floorRing(g, at, r, 3, mixColour(color, 0xffffff, 0.3), 1);
@@ -186,7 +182,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     // Before the rocks behind that ground, behind everyone on it, and never
     // over whoever it flies past.
     g = fx.stand(
-      standHidingNoOne(fx.fighters(), at.y - r * SQ, {
+      standHidingNoOne(fx.fighters(), at.y - r, {
         left: c.x - ball,
         right: c.x + ball,
         top: c.y - ball,
@@ -276,6 +272,8 @@ export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
 
 /** It lands, sits a beat, and sinks; with Reduce motion it fades instead. */
 const SITS = 1150;
+/** How long the floor it broke is seen: under the moon, and a while on (s). */
+const BROKEN = 3.4;
 /** With no wind-up (Harvest Moon) it still comes down, this quickly (ms). */
 const DROP = 100;
 export function moonLands(
@@ -291,12 +289,13 @@ export function moonLands(
     at = { x, y };
   fx.ultimate(color, 850);
   fx.shake(320, 0.01);
+  fx.mark({ look: CRACKED, x, y, r, life: BROKEN });
   // Moon dust thrown out along its edge, and flecks of its crust.
   for (let i = 0; i < 14; i++) {
     const aa = (i * TAU) / 14,
       from = {
         x: x + Math.cos(aa) * r * ROUND,
-        y: y + Math.sin(aa) * r * ROUND * SQ,
+        y: y + Math.sin(aa) * r * ROUND,
       };
     fx.burst({
       ...from,

@@ -7,7 +7,6 @@ import { TAU, hash, type G } from "../../fx-kits";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import {
-  SQ,
   floorRing,
   landingOf,
   onRing,
@@ -15,6 +14,7 @@ import {
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { rimed } from "./rimed";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /**
  * Frost Bloom: "Frost blooms at your aim and, after a moment, freezes
@@ -43,7 +43,7 @@ function petal(
         a = [Math.cos(way), Math.sin(way)];
       return {
         x: at.x + a[0] * r - a[1] * side * wide,
-        y: at.y + (a[1] * r + a[0] * side * wide) * SQ,
+        y: at.y + a[1] * r + a[0] * side * wide,
       };
     },
     edge = [
@@ -98,6 +98,8 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
         : smoothstep(-0.02, 0.05, since) * (1 - smoothstep(0.05, 0.3, since)),
     // The wind-up left the edge at full strength: it stays, never dips.
     edge = 1 - smoothstep(0.3, 1, gone),
+    // Its line goes at once when it is over, before the ice has melted.
+    line = edgeLeft(gone * MELTS),
     alpha = smoothstep(-0.05, 0.08, age) * edge,
     turn = hash(seed) * TAU,
     g = fx.ground;
@@ -106,11 +108,11 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
       at.x,
       at.y,
       r * 2,
-      r * 2 * SQ,
+      r * 2,
       56,
     );
-    floorRing(g, at, r, 5, ice.ink, 0.6 * edge);
-    floorRing(g, at, r, 2.6, ice.lit, edge);
+    floorRing(g, at, r, 5, ice.ink, 0.6 * line);
+    floorRing(g, at, r, 2.6, ice.lit, line);
     const wide = r * 0.3 * (0.35 + 0.65 * open);
     // The long petals under, the short ones between them on top.
     for (const [shift, reach, share] of [
@@ -209,7 +211,7 @@ function windup(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(ice.ink, 0.14 * shown)
-      .fillEllipse(at.x, at.y, a.radius * 2, a.radius * 2 * SQ, 56);
+      .fillEllipse(at.x, at.y, a.radius * 2, a.radius * 2, 56);
     floorRing(fx.floorSolid, at, a.radius, 5, ice.ink, 0.6 * shown);
     floorRing(fx.floorSolid, at, a.radius, 2.6, ice.lit, shown);
     heart(fx.floorSolid, at, a.radius * 0.07 * shown, ice, shown);
