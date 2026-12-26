@@ -26,7 +26,7 @@ import {
   type FilmPose,
 } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
-import { makePet, type PetCue } from "./pet";
+import { BALL, makePet, type PetCue } from "./pet";
 import { makePlaza, type View } from "./plaza";
 import { G1 } from "./story";
 
@@ -78,6 +78,13 @@ export async function makeFilm() {
     p.tilt -= 0.14 * lean;
     p.head -= 0.12 * lean;
     p.x += 10 * lean;
+    // Watching the ball rock: a head tilt one way then the other, the tail's
+    // tip twitching.
+    const watch =
+      ease(t, G1.rolled + 0.5, G1.rolled + 0.7) *
+      (1 - ease(t, G1.shake, G1.shake + 0.2));
+    p.head += 0.1 * Math.sin((t - G1.rolled) * 5) * watch;
+    p.tail += 0.18 * Math.sin((t - G1.rolled) * 9) * watch;
     // The laugh.
     const laugh = ease(t, G1.laugh, G1.laugh + 0.15);
     p.sy *= 1 + 0.02 * Math.sin(t * 30) * laugh;
@@ -88,7 +95,9 @@ export async function makeFilm() {
       at: { x: champX(t), y: FLOOR, size: CHAMP, flip: turned },
     };
   };
-  /** The Quillpup's x: on its heels, can't stop, bonk, bounce back, roll. */
+  /** The Quillpup's x: on its heels, can't stop, bonk, bounce back a step
+   * with a small hop, then rolls away along the floor and back. */
+  const ROLL = 125;
   const pupX = (t: number) => {
     const lead = champX(Math.min(t, G1.brake)) + 245;
     if (t < G1.brake) return lead;
@@ -98,21 +107,28 @@ export async function makeFilm() {
         RUN.to + 190,
         (t - G1.brake) / (G1.bonk - G1.brake),
       );
-    const back = RUN.to + 190 + 60 * ease(t, G1.bonk, G1.ball + 0.05);
-    return back + 110 * ease(t, G1.ball + 0.05, G1.rolled);
+    const back = RUN.to + 190 + 60 * ease(t, G1.bonk, G1.ball + 0.1);
+    return (
+      back +
+      ROLL * ease(t, G1.ball + 0.12, G1.rolled) -
+      ROLL * ease(t, G1.rolled + 0.05, G1.rolled + 0.6)
+    );
   };
-  /** Its roll: half a turn as it rolls away, then rocking to rest. */
+  /** Its turn: the roll's own (the distance over its radius), then rocking. */
   const pupRot = (t: number) => {
     if (t < G1.ball) return 0;
-    const roll = Math.PI * 0.9 * ease(t, G1.ball + 0.05, G1.rolled);
+    const r = (BALL * PET) / 100;
+    const roll = (pupX(t) - pupX(G1.ball + 0.1)) / r;
+    const rest = G1.rolled + 0.6;
     const rock =
-      0.35 *
-      Math.exp(-(t - G1.rolled) * 3.2) *
-      Math.sin((t - G1.rolled) * 11) *
-      (t > G1.rolled ? 1 : 0);
-    const settle = -Math.PI * 0.9 * ease(t, G1.rolled, G1.rolled + 0.5);
-    return roll + settle + rock;
+      t > rest
+        ? 0.22 * Math.exp(-(t - rest) * 1.6) * Math.sin((t - rest) * 7.5)
+        : 0;
+    return Math.max(0, roll) + rock;
   };
+  /** The small hop off the bonk: ~15% of its height. */
+  const pupHop = (t: number) =>
+    Math.max(0, Math.sin(clamp01((t - G1.bonk) / 0.25) * Math.PI)) * PET * 0.13;
   /** The pop into the ball: a squash, springing back. */
   const pupSquash = (t: number) => {
     const s = t - G1.ball;
@@ -147,8 +163,9 @@ export async function makeFilm() {
   const look = (g: G, t: number) => {
     const k = ease(t, G1.bonk, G1.bonk + 0.6);
     const z = 1 + 0.25 * k;
-    const fx = lerp(W / 2, 545, k),
-      fy = lerp(H / 2, 1300, k);
+    // The view's bottom never passes the ground's picture: feet at ~70%.
+    const fx = lerp(W / 2, 575, k),
+      fy = lerp(H / 2, H - H / 2 / z, k);
     g.setTransform(z, 0, 0, z, W / 2 - fx * z, H / 2 - fy * z);
   };
 
@@ -178,7 +195,11 @@ export async function makeFilm() {
     friendShadow(g, { at: c.at, pose: c.pose } as never);
     drawFilmRig(g, c.rig, c.pose, c.at);
     const sq = pupSquash(t);
-    pup.draw(g, t, pupCue, px, FLOOR, PET, { rot: pupRot(t), ...sq });
+    pup.draw(g, t, pupCue, px, FLOOR, PET, {
+      rot: pupRot(t),
+      hop: pupHop(t),
+      ...sq,
+    });
     // The bonk: a soft flash and three little stars, fading in and out.
     const b = bump(t, G1.bonk - 0.03, G1.bonk + 0.3);
     if (b > 0) {
@@ -195,8 +216,9 @@ export async function makeFilm() {
     const h = (t - G1.laugh) / 0.8;
     if (heart && h > 0 && h < 1) {
       g.globalAlpha = Math.min(1, h * 5) * (1 - h * 0.6);
-      const hx = (c.at.x + px) / 2,
-        hy = FLOOR - 470 - 150 * h;
+      // Between them, just over the Quillpup's head, clear of every face.
+      const hx = px - 30,
+        hy = FLOOR - PET * 0.95 - 240 * h;
       g.drawImage(heart, hx - 55, hy - 55, 110, 110);
       g.globalAlpha = 1;
     }

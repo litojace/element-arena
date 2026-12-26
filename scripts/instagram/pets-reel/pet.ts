@@ -36,6 +36,8 @@ export type PetCue = {
 };
 
 const STEP = 1 / 120;
+/** A curled pet's middle above its feet (units of its 100-unit box). */
+export const BALL = 21;
 
 export async function makePet(skinId: string, seed: number) {
   const skin = PET_SKIN_BY_ID[skinId];
@@ -86,7 +88,7 @@ export async function makePet(skinId: string, seed: number) {
       size: number,
       /** Only squash, roll and turn of its own drawing (no new art of the
        * pet): a turn (radians) about its middle and a squash. */
-      extra: { rot?: number; sx?: number; sy?: number } = {},
+      extra: { rot?: number; sx?: number; sy?: number; hop?: number } = {},
     ) {
       advance(t, cue);
       const c = last ?? cue(t);
@@ -96,12 +98,13 @@ export async function makePet(skinId: string, seed: number) {
         : { lift: 0, tilt: 0, sx: 1, sy: 1 };
       const view = anim.view;
       g.save();
-      g.translate(x, y - pose.lift * k);
+      g.translate(x, y - pose.lift * k - (extra.hop ?? 0));
       if (extra.rot) {
-        // About its middle, half its height up.
-        g.translate(0, -40 * k);
+        // About the curled ball's middle, so its lowest quill stays on the
+        // ground as it rolls (its ball is about BALL units round).
+        g.translate(0, -BALL * k);
         g.rotate(extra.rot);
-        g.translate(0, 40 * k);
+        g.translate(0, BALL * k);
       }
       g.scale(extra.sx ?? 1, extra.sy ?? 1);
       if (pose.tilt) g.rotate(pose.tilt);
