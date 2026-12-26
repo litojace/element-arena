@@ -341,7 +341,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.target ? kit.fxFor(this).follow(event.target) : undefined,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
-  if (event.kind === "hit" && !reducedMotion)
+  if (event.kind === "hit")
     legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
   if (
     !reducedMotion &&
