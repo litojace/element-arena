@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { PLAZA, PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
 import { COSTUMED } from "../champions";
-import { ask, VERSIONS } from "./versions";
+import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
@@ -34,7 +34,7 @@ for (const version of VERSIONS)
     });
     const page = await context.newPage();
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
-    await ask(page, version);
+    await ask(page, version, await cropsOf(browser, version));
     await openPlaza(page);
     await join3(page);
     const shot = (name: string) =>

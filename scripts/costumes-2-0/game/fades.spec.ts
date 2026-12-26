@@ -27,7 +27,8 @@ const FRAMES = 72,
 
 for (const id of COSTUMED)
   for (const [name, floor] of Object.entries(FLOORS))
-    test(`fade ${id} ${name}`, async ({ page }) => {
+    test(`fade ${id} ${name}`, async ({ browser, page }) => {
+      await ask(page, "pick", await cropsOf(browser, "pick"));
       await page.setViewportSize({ width: 800, height: 460 });
       await page.route("**/faded-figures", (r) =>
         r.fulfill({
@@ -39,6 +40,8 @@ for (const id of COSTUMED)
       await showAskedCast(page);
       await page.evaluate(
         async ({ id, floor, strengths }) => {
+          // Shows what the page was asked for.
+          await import("/redesign.ts" as string);
           const { fadedFigures } = await import("/faded-figures.ts" as string);
           const skin = { skin: `${id}-hon-viet`, stage: 3 };
           const stage = await fadedFigures(
