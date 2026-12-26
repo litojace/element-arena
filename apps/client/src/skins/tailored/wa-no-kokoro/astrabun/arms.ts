@@ -1,5 +1,7 @@
+import { line, type Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
+import { closedOn, type ClosedPaw } from "../../closed-paw";
 import { holding } from "../../holding";
 import { onOpenPalm, type OnPalm } from "../../open-palm";
 import { sleevesPawOut } from "../../paw-out";
@@ -38,15 +40,45 @@ const dumplings = (view: TailorView): TailoredLayers =>
     slungProp("dango", dangoStand(k, { at: [x, y - STAND_TALL] })),
   );
 /**
- * From the front its mallet stands up past the sleeve, which would leave only
- * the paw.
+ * Its own mallet stands up past the sleeve, which would leave only the paw. Of
+ * the handle, what is below the cuff goes with the paw that is drawn anew.
  */
-const MALLET = "M138 40V136H220V40Z";
+const MALLET = "M138 40V136H220V40Z",
+  HANDLE: readonly [Pt, Pt] = [
+    [142, 137],
+    [131.4, 164.8],
+  ],
+  WOOD = { base: "#b98a4c", ink: "#3b2412" };
+const handle = () => {
+  const [[x, y], [fx, fy]] = HANDLE,
+    d = `M${x} ${y}L${fx} ${fy}`;
+  return (
+    line(d, INK, 9.4) +
+    line(d, WOOD.base, 5.4) +
+    line(`M${x + 1.8} ${y}L${fx + 1.8} ${fy}`, WOOD.ink, 1.6, 0.35)
+  );
+};
+const GRIP: ClosedPaw = {
+  fur: PAW,
+  at: [133.4, 158],
+  lean: 21,
+  wrist: [135.4, 144],
+  size: 1.05,
+  forearm: MALLET,
+  behindCuff: true,
+};
 export const arms = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
   const dir = view.armsDir === "left" ? "left" : "down",
-    worn = holding(sleeves(view), dumplings(view));
+    dumpling = dumplings(view),
+    worn = holding(sleeves(view), dumpling);
   if (dir === "left" || view.arms === "raised") return worn;
+  if (view.dir === "down")
+    return holding(sleeves(view), {
+      ...dumpling,
+      armR: closedOn({ dir: "down", arm: "armR" }, GRIP, handle),
+    });
+  // From behind its own paw is right: the handle is beyond it.
   return {
     ...worn,
     armR: { ...worn.armR, keep: `${worn.armR?.keep ?? ""}${MALLET}` },

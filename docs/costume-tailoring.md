@@ -146,6 +146,10 @@ over it hid the arm that casts.
 - `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
   out. What hangs down from the fist keeps the paw's lean upright and is drawn
   hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
+- On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
+  lean from the thing itself, a part of the way up from its foot. A short sleeve
+  leaves a bare `forearm` of the champion's own; a handle that goes up behind the
+  cuff is `behindCuff`.
 - A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
   With the palm up the thumb is on the far side: it shows only from behind.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
