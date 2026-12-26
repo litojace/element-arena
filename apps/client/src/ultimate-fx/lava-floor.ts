@@ -10,7 +10,9 @@ import { SQ, onRing } from "./solids";
  * in the pit of Magma Leap. */
 const INK = 0x3a1408,
   CRUST = 0x4a2016,
-  LAVA = 0xff6a1c;
+  LAVA = 0xff6a1c,
+  /** Gone out: matt and dark, or it would look as if it still burnt. */
+  COLD = { outer: 0x3a2118, inner: 0x2c1810 };
 
 const lava = new StillDrawings<string>(24);
 /**
@@ -83,13 +85,13 @@ function meltedFloor(
       {
         share: 0.86,
         bay: 0.16,
-        tone: mixColour(0x7a2410, FIRE.deep, hot),
+        tone: mixColour(COLD.outer, FIRE.deep, hot),
         alpha: 1,
       },
       {
         share: 0.66,
         bay: 0.24,
-        tone: mixColour(0x8a2c10, LAVA, hot),
+        tone: mixColour(COLD.inner, LAVA, hot),
         alpha: 1,
       },
     ],

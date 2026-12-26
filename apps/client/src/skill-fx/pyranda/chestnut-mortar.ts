@@ -37,7 +37,7 @@ const SIZE = 16,
   BURNS = 0.42,
   LIES = 1.05,
   /** How far out it scorches the floor, of its radius. */
-  BURNT = 0.72;
+  BURNT = 0.84;
 
 /** Up off her tail and off the screen's top. */
 const RISES = 340;

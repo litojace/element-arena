@@ -192,6 +192,7 @@ function drawFlames(stage: Stage, w: Wax, left: number) {
 }
 /** Its time is up: the flame goes first, then the wax sets and fades. */
 export function drawSet(stage: Stage, g: Gone & Wax) {
+  if (g.age >= SETS) return;
   drawWax(
     stage,
     { ...g, ran: 9 },

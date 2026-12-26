@@ -28,7 +28,7 @@ const COALS = 27,
   BEAT = 0.3,
   GOES = 480,
   /** How far out they scorch the floor, of their radius. */
-  BURNT = 0.72;
+  BURNT = 0.84;
 const ASH = 0x8d8280,
   BED = 0x241619;
 

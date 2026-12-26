@@ -48,7 +48,7 @@ const RADIUS = 25,
 const FLAMES = 0.5,
   ASHES = 1.5;
 /** How far out a blast scorches the floor, of its radius. */
-const BURNT = 0.74;
+const BURNT = 0.84;
 /** The husk splits before its fire and its nut come out (seconds). */
 const SPLITS = 0.04;
 /** When the husks begin to come to rest, and lie still (seconds). */

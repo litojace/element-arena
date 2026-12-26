@@ -65,7 +65,7 @@ const FALLS = 0.08,
  * floor that is over must not look as if it still hits.
  */
 const COOLS = 0.3,
-  CRUSTED = 1.2;
+  CRUSTED = 0.95;
 /** How much of the sun is lit when the cast lets go. */
 const CARVED = 0.35;
 
@@ -171,7 +171,7 @@ function landing(fx: Fx, z: Zone) {
  * How far out it burns the floor (shares of its radius): where it last stood,
  * and in the spots along its way, that far apart, one wide and one narrow.
  */
-const BURNT = { stood: 0.8, spots: [0.52, 0.4], apart: 0.62 };
+const BURNT = { stood: 0.98, spots: [0.56, 0.44], apart: 0.62 };
 /** It scorches the floor it leaves behind; `last` is where it last did. */
 function walkedOn(fx: Fx, z: Zone, last: Pt) {
   if (Math.hypot(z.x - last.x, z.y - last.y) < z.radius * BURNT.apart) return;
@@ -205,11 +205,11 @@ const pillars = drawnMemory(
         y,
         r,
         1 - smoothstep(0, COOLS, k * seconds),
-        1 - smoothstep(0.75, 1, k),
+        1 - smoothstep(0.55, 1, k),
         id,
         // Its crust lies plate over plate: in a fade they would show through
         // one another, so it crumbles away first.
-        { crust: 1 - smoothstep(0.5, 0.78, k) },
+        { crust: 1 - smoothstep(0.32, 0.58, k) },
       );
       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });

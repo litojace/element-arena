@@ -1,15 +1,17 @@
 // What the Flame Ring leaves on the terrace: where its candles stood, the
-// floor is singed here and there, and is clean again a second later.
+// floor is singed here and there, and is clean again soon after.
 import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
 import { SINGED } from "../../floor-marks/looks/fire";
 import { viewOf } from "../../floor-marks/mark";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Thing } from "../kit/vanished";
-import { SETS } from "./wax";
+import { BURN_LIFE } from "./burn";
 
-/** How long a spot is seen: no longer than what is gone is drawn (s). */
-const LASTS = SETS;
+/** How long a spot is seen, and when it starts to fade (s): over before what
+ * is gone stops being drawn. */
+const LASTS = 0.8 * BURN_LIFE,
+  HOLDS = 0.35;
 /** Spots lie on rings this far apart, and along each about this far (px). */
 const SPOTS = { out: 78, along: 150, low: 2 };
 /** Half how wide one is, at least and at most (px). */
@@ -70,7 +72,10 @@ export function drawSinged(
             seed,
             age,
             life: LASTS,
-            alpha: smooth(age / 0.08) * (1 - smooth(age / LASTS)) * stage.show,
+            alpha:
+              smooth(age / 0.08) *
+              (1 - smooth((age - HOLDS) / (LASTS - HOLDS))) *
+              stage.show,
             plain: stage.low || stage.calm,
           },
         ),

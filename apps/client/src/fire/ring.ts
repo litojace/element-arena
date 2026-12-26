@@ -98,7 +98,7 @@ const slopeAt = (a: number) => Math.atan(-Math.cos(a) / Math.sin(a));
  * flames are lower than `from`, it is lower as well. */
 const RUN = { apart: 34, low: 60, tall: 26, from: 66 };
 /** How far a piece of it leans along the ring, of the way that runs there. */
-const ALONG = 0.45;
+const ALONG = 0.75;
 /** How far inside the edge flames stand: at its front (px), and on its sides,
  * where they reach out over it (of their width, and px at the most). */
 const INSIDE = { front: 5, sides: 0.42, most: 21 };

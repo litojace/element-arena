@@ -27,32 +27,43 @@ const nameOf = (what: string, { r, seed }: MarkView) =>
 
 /** Its torn skins: how far out each reaches, how ragged and how dark it is. */
 const SKINS = [
-  { out: 0.88, rough: 0.66, dark: 0.11 },
-  { out: 0.7, rough: 0.7, dark: 0.15 },
-  { out: 0.5, rough: 0.6, dark: 0.17 },
+  { out: 0.98, rough: 0.34, dark: 0.14 },
+  { out: 0.84, rough: 0.5, dark: 0.17 },
+  { out: 0.62, rough: 0.58, dark: 0.18 },
 ];
 /**
  * Soot round (0, 0), licked outward in tongues: skins torn each its own way
  * over a soft heart, thin enough for the court's own floor to show through.
  */
 function drawSoot(g: G, r: number, seed: number, dark: number, alpha: number) {
-  softPatch(g, r, seed + 13, CHAR, 0.42 * dark, alpha);
+  softPatch(g, r, seed + 13, CHAR, 0.38 * dark, alpha);
   SKINS.forEach((skin, i) =>
     g
       .fillStyle(SOOT, skin.dark * dark * alpha)
       .fillPoints(torn(r * skin.out, seed + i * 29, skin.rough, 56), true),
   );
 }
-/** Flakes of ash in it, pale and thin. */
-function drawAsh(g: G, r: number, seed: number, count: number, alpha: number) {
+/** Flakes of ash in it, pale and thin: on a dark floor they are what one sees. */
+function drawAsh(
+  g: G,
+  { x, y, r }: Blot,
+  seed: number,
+  count: number,
+  alpha: number,
+  /** How large each flake is. */
+  size = 0.42,
+) {
   g.fillStyle(ASH, 0.42 * alpha);
   for (const { outline } of patchesOn(
     { r: r * 0.7, angle: 0, spread: 0 },
     seed,
     count,
-    0.42,
+    size,
   ))
-    g.fillPoints(outline, true);
+    g.fillPoints(
+      outline.map((p) => ({ x: x + p.x, y: y + p.y })),
+      true,
+    );
 }
 /** Embers in its torn edge, in whatever color they are put. */
 function drawEmbers(g: G, r: number, seed: number, count: number, a: number) {
@@ -78,7 +89,7 @@ function burnt(g: G, m: MarkView, dark: number) {
   );
   if (plain) return;
   lay(g, nameOf("ash", m), { x, y }, alpha, (g, a) =>
-    drawAsh(g, r, way * 31 + 5, r < 45 ? 6 : 11, a),
+    drawAsh(g, { x: 0, y: 0, r }, way * 31 + 5, r < 45 ? 6 : 11, a),
   );
   const glows = 1 - smoothstep(EMBERS.go, EMBERS.out, age);
   if (glows > 0)
@@ -96,14 +107,14 @@ function burnt(g: G, m: MarkView, dark: number) {
 /** Fire came down here: a burn in the floor. */
 export const SCORCH: MarkLook = {
   life: 2.6,
-  paint: (g, m) => burnt(g, m, 1),
+  paint: (g, m) => burnt(g, m, 1.3),
 };
 
 /** The heaviest fire: the floor under the burn is pressed in and cracked. */
 export const BURNT_DENT: MarkLook = {
   life: 3.2,
   paint(g, m) {
-    burnt(g, m, 1.1);
+    burnt(g, m, 1.4);
     const { x, y, r, seed, alpha, plain } = m;
     if (plain) return;
     const way = seed % WAYS;
@@ -154,15 +165,16 @@ export function blotsOn(
 }
 
 /** One lick's worth of soot, no more than a shade on the floor. */
-function singe(g: G, blot: Blot, seed: number, alpha: number) {
-  softPatch(g, blot.r, seed, SOOT, 0.26, alpha, blot);
-  g.fillStyle(SOOT, 0.1 * alpha).fillPoints(
+function singe(g: G, blot: Blot, seed: number, alpha: number, ash: boolean) {
+  softPatch(g, blot.r, seed, SOOT, 0.46, alpha, blot);
+  g.fillStyle(SOOT, 0.2 * alpha).fillPoints(
     torn(blot.r, seed + 7, 0.75, 32).map((p) => ({
       x: blot.x + p.x,
       y: blot.y + p.y,
     })),
     true,
   );
+  if (ash) drawAsh(g, blot, seed + 3, 4, 0.8 * alpha, 1);
 }
 /** Fire only ran over it: a light singe, along a strip, over a cone or in one
  * spot. */
@@ -180,7 +192,7 @@ export const SINGED: MarkLook = {
       alpha,
       (g, a) =>
         blotsOn({ r, angle, long, spread }, way * 23, plain).forEach(
-          (blot, i) => singe(g, blot, way * 67 + i * 11, a),
+          (blot, i) => singe(g, blot, way * 67 + i * 11, a, !plain),
         ),
     );
   },

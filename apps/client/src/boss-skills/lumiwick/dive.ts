@@ -1,14 +1,8 @@
 // Dive: Lumiwick folds itself into a paper dart, shoots down its lane and
 // lands nose first in a crown of hot wax, which slumps and sets.
-import {
-  EMBERWING as E,
-  type RaidWarning,
-} from "../../../../../packages/shared/src/raid";
-import { RULES } from "@arena/shared";
+import { type RaidWarning } from "../../../../../packages/shared/src/raid";
 import type { BossCast } from "../../boss-performance";
 import { clearsAt, leftOf } from "../kit/aftermath";
-import { BURNT_DENT } from "../../floor-marks/looks/fire";
-import { drawMark } from "../kit/floor-mark";
 import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth } from "../kit/motion";
 import { LEFT_BEHIND, type Stage } from "../kit/stage";
@@ -23,8 +17,6 @@ export const diveLands = (c: BossCast) =>
   Math.min(0.4, Math.hypot(c.tx - c.x, c.ty - c.y) / SPEED);
 /** How high off the floor the dart flies (px). */
 const HIGH = 46;
-/** How far out it breaks the floor (px): as far as it can hit a body. */
-const BROKEN = E.dive.width + RULES.radius;
 /** The crown as painted, half across at its foot (px), and as it lands. */
 const CROWN = { painted: 74, lands: 58 };
 
@@ -106,13 +98,6 @@ export function drawDive(
   const left = leftOf(age, clearsAt(hit, stage.state, lands)),
     // Up at once, held, then slumping.
     frame = [0.05, 0.12, 0.3, 0.44, 0.58].filter((at) => since >= at).length;
-  // What it broke, seen round its crown and as that slumps.
-  drawMark(
-    stage,
-    hit,
-    { look: BURNT_DENT, x: c.tx, y: c.ty, r: BROKEN },
-    lands,
-  );
   stage.put(`crown-${frame}`, c.tx, c.ty, 0, {
     scale: CROWN.lands / CROWN.painted,
     alpha: left,

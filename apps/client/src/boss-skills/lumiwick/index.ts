@@ -6,6 +6,7 @@ import { type Attacks, drawAttacks } from "../kit/attacks";
 import { playMoment } from "../kit/calm";
 import type { Follow } from "../kit/follow";
 import type { Stage } from "../kit/stage";
+import { BURN_LIFE, drawBurn } from "./burn";
 import { DIVE_LIFE, diveLands, diveWarning, drawDive } from "./dive";
 import { drawGale, GALE_LIFE, galeWarning } from "./gale";
 import { drawGust, GUST_LIFE, gustWarning } from "./gust";
@@ -25,7 +26,6 @@ import {
   drawSet,
   POUR_LIFE,
   pourWarning,
-  SETS,
   type Wax,
   waxNow,
 } from "./wax";
@@ -94,11 +94,14 @@ export function drawLumiwickSkills(
     stage.state,
     [...wax, ...ringsNow(stage)],
     clock,
-    SETS,
+    BURN_LIFE,
   ))
     // Both only fade: the same under Reduce motion.
-    if (g.kind !== "ring") drawSet(stage, g as typeof g & Wax);
-    else drawRingGone(stage, g);
+    if (g.kind === "ring") drawRingGone(stage, g);
+    else {
+      drawBurn(stage, g as typeof g & Wax);
+      drawSet(stage, g as typeof g & Wax);
+    }
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     // Still, its lanterns are up.
     playMoment(stage, m, MOMENT_LIFE, drawMoment, { beaten: 1.9 });

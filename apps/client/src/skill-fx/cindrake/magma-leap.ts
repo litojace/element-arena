@@ -26,7 +26,7 @@ const ERUPTS = 900,
   /** The pit's share of the blast. */
   PIT = 0.6,
   /** How far out it scorches the floor, of its radius. */
-  BURNT = 0.76;
+  BURNT = 0.84;
 
 /** The fire off its tail: a long tongue between two shorter, all to a point. */
 const STREAMS: readonly {
