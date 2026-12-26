@@ -10,6 +10,7 @@ import {
   H,
   hash,
   picture,
+  putStill,
   snowOn,
   still,
   W,
@@ -203,14 +204,26 @@ function ground(g: G) {
 }
 
 export async function paintBackdrop() {
+  const { sky: back, front } = await paintBackdropLayers();
+  return still((g) => {
+    putStill(g, back);
+    putStill(g, front);
+  });
+}
+
+/**
+ * The same night in two layers, for what happens between them: the sky
+ * alone, and everything in front of it (pines, houses, haze, snow), so
+ * fireworks can sink behind the roofs instead of ending on a line.
+ */
+export async function paintBackdropLayers() {
   const houses = await Promise.all(
     STREET.map(async ([roof, x, size], i) => {
       const s = house(roof);
       return { s, x, size, art: await nightHouse(s, 20 + i * 9) };
     }),
   );
-  return still((g) => {
-    sky(g);
+  const front = still((g) => {
     farPines(g);
     for (const { s, x, size, art } of houses)
       g.drawImage(
@@ -232,4 +245,5 @@ export async function paintBackdrop() {
       for (const [wx, , w] of s.meta.win)
         glow(g, x + (wx + w / 2) * size, 1004, 66, "255,176,92", 0.2);
   });
+  return { sky: still(sky), front };
 }

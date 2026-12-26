@@ -57,7 +57,7 @@ export interface Actor {
 }
 
 /** Where the rocket stands, and where it is once it has gone up. */
-export const ROCKET = { x: 720, foot: 1660 };
+export const ROCKET = { x: 752, foot: 1740 };
 export const BURST_AT = { x: 560, y: 430 };
 /** The rocket's climb, 0 on the ground to 1 at the burst. */
 export const climb = (t: number) => ease(t, LAUNCH, BURST);
@@ -103,7 +103,7 @@ export function auralynx(t: number): Actor {
   return {
     id: "auralynx",
     view: "down",
-    at: { x: 430, y: 1680, size: 380 },
+    at: { x: 405, y: 1680, size: 380 },
     pose: p,
   };
 }
@@ -116,8 +116,8 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   // Its loop round the sparkler: a lazy figure of eight, eyes on the light.
   // Out on the sparkler's far side, never across Auralynx's face.
   const orbit = {
-    x: sparkler.x - 95 + 60 * Math.cos(t * 2.1),
-    y: sparkler.y - 55 + 30 * Math.sin(t * 4.2),
+    x: sparkler.x - 105 + 12 * Math.cos(t * 2.1),
+    y: sparkler.y - 175 + 16 * Math.sin(t * 4.2),
   };
   const r = rocketAt(t);
   const chase = ease(t, LAUNCH + 0.15, LAUNCH + 0.9);
@@ -153,7 +153,7 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
  *  up, and turns round to us, beaming, after the burst. */
 export const CINDRAKE_TURN = BURST + 0.9;
 export function cindrake(t: number): Actor {
-  const at = { x: 880, y: 1680, size: 380, flip: true };
+  const at = { x: 905, y: 1680, size: 380, flip: true };
   if (t >= CINDRAKE_TURN) {
     // Turned to us: a little hop as it lands from the turn, then cheering.
     const p = filmPose();
@@ -218,7 +218,7 @@ export function mystowl(t: number): Actor {
   return {
     id: "mystowl",
     view: "down",
-    at: { x: 150, y: 1300, size: 290 },
+    at: { x: 132, y: 1252, size: 290 },
     pose: p,
   };
 }
@@ -266,7 +266,7 @@ export function coilemur(t: number): Actor {
   return {
     id: "coilemur",
     view: "down",
-    at: { x: 645, y: 1715, size: 300 },
+    at: { x: 585, y: 1715, size: 300 },
     pose: p,
   };
 }

@@ -27,9 +27,17 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   g.stroke();
   g.restore();
   // A warm glow, breathing a little.
-  glow(g, tx, ty, 74, "255,176,80", 0.32 + 0.05 * Math.sin(t * 5));
+  // A warm glow, breathing a little: painted over (not added), so on pale
+  // snow it stays golden instead of burning to white.
   g.save();
-  g.globalCompositeOperation = "lighter";
+  const halo = g.createRadialGradient(tx, ty, 0, tx, ty, 74);
+  const breath = 0.3 + 0.05 * Math.sin(t * 5);
+  halo.addColorStop(0, `rgba(255,186,64,${breath})`);
+  halo.addColorStop(1, "rgba(255,150,40,0)");
+  g.fillStyle = halo;
+  g.fillRect(tx - 74, ty - 74, 148, 148);
+  g.restore();
+  g.save();
   g.lineCap = "round";
   // Sparks: each lives about a fifth of a second, flung out straight, with a
   // little fork at its end, golden going to orange as it fades.
@@ -41,7 +49,7 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
     const r0 = 4 + 10 * age,
       r1 = 10 + age * (24 + 30 * hash(i * 7 + n, 5));
     const fade = 1 - age;
-    g.strokeStyle = `rgba(255,${Math.round(220 - 70 * age)},${Math.round(120 - 80 * age)},${0.95 * fade})`;
+    g.strokeStyle = `rgba(255,${Math.round(196 - 70 * age)},${Math.round(52 - 30 * age)},${0.95 * fade})`;
     g.lineWidth = 1.3;
     g.beginPath();
     g.moveTo(tx + Math.cos(a) * r0, ty + Math.sin(a) * r0);
@@ -62,7 +70,8 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
     ellipse(g, ex, ey, 1.6, 1.6, `rgba(255,150,60,${0.85 * (1 - age)})`);
   }
   // The small bright core.
-  ellipse(g, tx, ty, 6, 6, "rgba(255,244,200,.95)");
+  ellipse(g, tx, ty, 6, 6, "rgba(255,214,96,.95)");
+  ellipse(g, tx, ty, 3, 3, "rgba(255,246,206,.95)");
   g.restore();
   return { x: tx, y: ty };
 }

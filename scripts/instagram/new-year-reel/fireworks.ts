@@ -15,6 +15,8 @@ export interface Burst {
   rgb: string;
   n: number;
   salt: number;
+  /** The heart's colour (the inner ring), when it differs from the outer. */
+  inner?: string;
 }
 const LIFE = 2.1;
 
@@ -35,32 +37,29 @@ function spark(b: Burst, i: number, a: number, layer: number) {
 export const burstLight = (b: Burst, t: number) =>
   ease(t, b.t, b.t + 0.2) * (1 - ease(t, b.t + 0.25, b.t + 1.4));
 
-/** The inner ring's colour: a second hue, so a burst has two layers. */
-const INNER: Record<string, string> = {
-  "255,206,96": "255,140,80",
-  "120,210,255": "220,240,255",
-  "255,130,190": "255,220,120",
-  "170,255,170": "255,255,200",
-  "255,150,90": "255,230,150",
-  "150,190,255": "255,170,220",
-  "255,170,210": "255,240,200",
-  "255,214,110": "255,170,90",
-};
+/** A colour lifted toward white, for a spark's bright head. */
+const lift = (rgb: string, k: number) =>
+  rgb
+    .split(",")
+    .map((v) => Math.round(+v + (255 - +v) * k))
+    .join(",");
 
 export function drawBurst(g: G, b: Burst, t: number) {
   const a = t - b.t;
   if (a <= 0 || a > LIFE) return;
   const fade = clamp01(a / 0.08) * clamp01((LIFE - a) / 1.0);
   const light = burstLight(b, t);
-  glow(g, b.x, b.y, b.r * 1.5, b.rgb, 0.28 * light);
-  glow(g, b.x, b.y, b.r * 0.45, "255,246,224", 0.3 * light);
+  const heart = b.inner ?? lift(b.rgb, 0.5);
+  const big = b.r > 300 ? 1.45 : 1;
+  glow(g, b.x, b.y, b.r * 1.5, b.rgb, 0.3 * light);
+  glow(g, b.x, b.y, b.r * 0.5, heart, 0.34 * light);
   g.save();
   g.globalCompositeOperation = "lighter";
   g.lineCap = "round";
   g.lineJoin = "round";
   for (const layer of [0, 1]) {
     const n = layer ? Math.round(b.n * 0.6) : b.n;
-    const rgb = layer ? (INNER[b.rgb] ?? b.rgb) : b.rgb;
+    const rgb = layer ? heart : b.rgb;
     for (let i = 0; i < n; i++) {
       // A trail: the spark's last few tenths of a second, dimming behind it.
       const steps = 6;
@@ -70,17 +69,20 @@ export function drawBurst(g: G, b: Burst, t: number) {
         const p = spark(b, i, ak, layer);
         const al = (k / steps) * 0.8 * fade;
         g.strokeStyle = `rgba(${rgb},${al})`;
-        g.lineWidth = 1.2 + (2.2 * k) / steps;
+        g.lineWidth = (1.2 + (2.2 * k) / steps) * big;
         g.beginPath();
         g.moveTo(prev.x, prev.y);
         g.lineTo(p.x, p.y);
         g.stroke();
         prev = p;
       }
-      const twinkle = 0.8 + 0.2 * Math.sin(a * 8 + i);
-      g.fillStyle = `rgba(255,250,232,${0.95 * fade * twinkle})`;
+      // Bright heads in the spark's own colour; as they slow they twinkle,
+      // each on its own beat, a smooth swell under 3 a second.
+      const late = clamp01((a - 0.6) / 0.5);
+      const twinkle = 1 - late * 0.5 * (1 + Math.sin(a * 15 + i * 1.7));
+      g.fillStyle = `rgba(${lift(rgb, 0.6)},${0.95 * fade * twinkle})`;
       g.beginPath();
-      g.arc(prev.x, prev.y, layer ? 2.2 : 3, 0, Math.PI * 2);
+      g.arc(prev.x, prev.y, (layer ? 2.4 : 3.2) * big, 0, Math.PI * 2);
       g.fill();
     }
   }

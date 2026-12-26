@@ -14,10 +14,11 @@ import {
   tidefin,
   type Actor,
 } from "./cast";
-import { paintBackdrop } from "../christmas-reel/backdrop";
+import { paintBackdropLayers } from "../christmas-reel/backdrop";
 import {
   canvas,
   clamp01,
+  ellipse,
   ease,
   glow,
   H,
@@ -38,6 +39,7 @@ import {
   FUSE,
   HOME,
   LAUNCH,
+  LENGTH,
   LEAN,
   MARK,
   POPS,
@@ -51,54 +53,114 @@ const WORDS = "HAPPY NEW YEAR";
 
 /** The bursts: three small ones over the roofs, the big one, two after. */
 const BURSTS: Burst[] = [
-  { t: POPS[0], x: 250, y: 470, r: 120, rgb: "120,210,255", n: 28, salt: 1 },
-  { t: POPS[1], x: 830, y: 430, r: 130, rgb: "255,130,190", n: 30, salt: 2 },
-  { t: POPS[2], x: 420, y: 380, r: 110, rgb: "170,255,170", n: 26, salt: 3 },
+  {
+    t: POPS[0],
+    x: 260,
+    y: 470,
+    r: 140,
+    rgb: "255,84,84",
+    inner: "255,206,120",
+    n: 32,
+    salt: 1,
+  },
+  {
+    t: POPS[1],
+    x: 830,
+    y: 430,
+    r: 150,
+    rgb: "190,110,255",
+    inner: "255,170,232",
+    n: 32,
+    salt: 2,
+  },
+  {
+    t: POPS[2],
+    x: 420,
+    y: 380,
+    r: 130,
+    rgb: "110,240,130",
+    inner: "236,255,170",
+    n: 28,
+    salt: 3,
+  },
+  // The big one: a gold heart into orange, reaching near both sides.
   {
     t: BURST,
     x: BURST_AT.x,
     y: BURST_AT.y,
-    r: 400,
-    rgb: "255,206,96",
-    n: 64,
+    r: 520,
+    rgb: "255,128,44",
+    inner: "255,214,96",
+    n: 96,
     salt: 4,
   },
-  { t: BURST + 0.7, x: 260, y: 520, r: 130, rgb: "255,150,90", n: 30, salt: 5 },
+  {
+    t: BURST + 0.7,
+    x: 250,
+    y: 540,
+    r: 150,
+    rgb: "100,160,255",
+    inner: "200,232,255",
+    n: 32,
+    salt: 5,
+  },
   {
     t: BURST + 1.15,
     x: 850,
-    y: 500,
-    r: 140,
-    rgb: "150,190,255",
-    n: 30,
+    y: 510,
+    r: 160,
+    rgb: "255,80,130",
+    inner: "255,214,140",
+    n: 32,
     salt: 6,
   },
-  // Two soft ones through the words, so the last frame (the cover) stays festive.
+  // Through the words: two soft ones, then two full ones either side under
+  // the words for the last frame (the cover).
   {
     t: TITLE + 1.1,
     x: 170,
-    y: 520,
-    r: 105,
-    rgb: "255,170,210",
+    y: 560,
+    r: 120,
+    rgb: "110,240,150",
+    inner: "240,255,190",
     n: 26,
     salt: 7,
   },
   {
     t: TITLE + 1.9,
     x: 915,
-    y: 505,
-    r: 110,
-    rgb: "255,214,110",
+    y: 560,
+    r: 125,
+    rgb: "180,120,255",
+    inner: "255,190,240",
     n: 26,
     salt: 8,
   },
+  {
+    t: LENGTH - 0.9,
+    x: 215,
+    y: 610,
+    r: 165,
+    rgb: "255,84,84",
+    inner: "255,214,96",
+    n: 36,
+    salt: 9,
+  },
+  {
+    t: LENGTH - 0.78,
+    x: 865,
+    y: 600,
+    r: 165,
+    rgb: "100,160,255",
+    inner: "190,255,200",
+    n: 36,
+    salt: 10,
+  },
 ];
-/** How high the fireworks may reach down before the roofs hide them. */
-const ROOFS = 640;
 
 const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
-  { t: 0, x: 330, y: 1440, zoom: 2.0 },
-  { t: PULL, x: 332, y: 1440, zoom: 2.05 },
+  { t: 0, x: 290, y: 1440, zoom: 2.0 },
+  { t: PULL, x: 292, y: 1440, zoom: 2.05 },
   { t: WIDE, x: 540, y: 960, zoom: 1.0 },
   { t: LEAN, x: 540, y: 960, zoom: 1.0 },
   { t: THERE, x: 762, y: 1355, zoom: 1.7 },
@@ -146,7 +208,7 @@ export async function makeFilm() {
   await loadFonts(WORDS);
   const [rig, backdrop, fountain] = await Promise.all([
     loadCast(),
-    paintBackdrop(),
+    paintBackdropLayers(),
     makeFountain(),
   ]);
   const titles = makeTitles({
@@ -187,14 +249,11 @@ export async function makeFilm() {
     const g = out.g;
     g.setTransform(1, 0, 0, 1, 0, 0);
     look(g, t);
-    putStill(g, backdrop);
-    // The fireworks, in the sky above the roofs.
-    g.save();
-    g.beginPath();
-    g.rect(-200, -200, W + 400, ROOFS + 200);
-    g.clip();
+    // The sky, the fireworks in it, then the street in front: a burst that
+    // falls low sinks behind the roofs and pines, with no edge anywhere.
+    putStill(g, backdrop.sky);
     for (const b of BURSTS) drawBurst(g, b, t);
-    g.restore();
+    putStill(g, backdrop.front);
     // Each burst lights the roofs, the snow and the water under it, softly.
     for (const b of BURSTS) {
       const l = burstLight(b, t);
@@ -220,13 +279,6 @@ export async function makeFilm() {
     put(c, my);
     friendShadow(c, ti);
     put(c, ti);
-    // The rocket on the snow until it goes.
-    const burnt = clamp01((t - FUSE) / (LAUNCH - FUSE));
-    if (t < LAUNCH) {
-      roundShadow(c, ROCKET.x, ROCKET.foot, 26);
-      rocket(c, ROCKET.x, ROCKET.foot, t, false);
-    }
-    fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t, fuseEnd);
     friendShadow(c, ci);
     put(c, ci);
 
@@ -234,7 +286,29 @@ export async function makeFilm() {
     put(c, au);
     friendShadow(c, co);
     put(c, co);
-    friendShadow(c, lu, { wide: 0.18 });
+    // The rocket on clear snow in front, between Coilemur and Cindrake, in
+    // sight from the start: the tail lights its fuse, the spark runs, it goes.
+    const burnt = clamp01((t - FUSE) / (LAUNCH - FUSE));
+    if (t < LAUNCH) {
+      roundShadow(c, ROCKET.x, ROCKET.foot, 26);
+      rocket(c, ROCKET.x, ROCKET.foot, t, false);
+    }
+    fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t, fuseEnd);
+    // The moth flies: a soft, wide, faint shade under it, fainter the higher.
+    {
+      const hi = clamp01((-lu.pose.y * lu.at.size) / 100 / 400);
+      c.save();
+      c.filter = "blur(10px)";
+      ellipse(
+        c,
+        lu.at.x,
+        lu.at.y - 6,
+        lu.at.size * 0.34,
+        lu.at.size * 0.07,
+        `rgba(52,64,124,${0.3 * (1 - 0.6 * hi)})`,
+      );
+      c.restore();
+    }
 
     shape.g.globalCompositeOperation = "copy";
     shape.g.drawImage(cast.c, 0, 0);
@@ -290,8 +364,8 @@ export async function makeFilm() {
     sparkler(g, paw.x, paw.y, t, -0.75);
     // The fuse's end where Cindrake's tail lands; the horn at the owl's beak.
     // From the beak's tip, blown out and down, clear of the eyes.
-    const beak = spot(my, "head", 0.5, 0.7);
-    partyHorn(g, beak.x + 2, beak.y, horn(t), 1, 0.45);
+    const beak = spot(my, "head", 0.5, 0.8);
+    partyHorn(g, beak.x + 1, beak.y, horn(t), 1, -0.18);
     splash(g, FOUNTAIN.x + FOUNTAIN.w * 0.4, WATER_Y + 20, splashAt(t));
     void FUSE_END;
 
