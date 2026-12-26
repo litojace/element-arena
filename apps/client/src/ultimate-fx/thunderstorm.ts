@@ -211,7 +211,7 @@ function warning(fx: Fx, z: Zone, k: number) {
     );
     fx.floorSolid
       .fillStyle(lit.color, lit.alpha)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
+      .fillEllipse(z.x, z.y, r * 2, r * 2);
     const line = { width: 3 + k * 1.5, color: c, ink: INK };
     floorEdge(fx, z.x, z.y, r, line, 0.7 + k * 0.3);
     floorEdge(
@@ -229,7 +229,7 @@ function warning(fx: Fx, z: Zone, k: number) {
         out = r * (1.05 - k * 0.45),
         put = (d: number, side: number) => ({
           x: z.x + Math.cos(a) * d - Math.sin(a) * side,
-          y: z.y + (Math.sin(a) * d + Math.cos(a) * side) * SQ,
+          y: z.y + Math.sin(a) * d + Math.cos(a) * side,
         }),
         prong = [
           put(out - r * 0.25, 0),
@@ -259,7 +259,7 @@ function feelers(fx: Fx, z: Zone, sky: number, k: number, show = 1) {
     const a = (i / 5) * TAU + hash(z.id + i) * 0.8,
       d = i ? z.radius * (0.3 + 0.45 * hash(z.id * 3 + i)) : 0,
       x = z.x + Math.cos(a) * d,
-      y = z.y + Math.sin(a) * d * SQ,
+      y = z.y + Math.sin(a) * d,
       tall = (y - sky) * (i ? 0.3 : 0.45) * up,
       lean = (i % 2 ? 1 : -1) * tall * 0.16,
       line = feeler({ x, y }, { x: x + lean, y: y - tall }, z.id * 7 + i),
@@ -286,8 +286,8 @@ interface Burn {
 const laidAt = (figure: Piece[], x: number, y: number, r: number): Piece[] =>
   figure.map((p) => ({
     ...p,
-    a: { x: x + p.a.x * r, y: y + p.a.y * r * SQ },
-    b: { x: x + p.b.x * r, y: y + p.b.y * r * SQ },
+    a: { x: x + p.a.x * r, y: y + p.a.y * r },
+    b: { x: x + p.b.x * r, y: y + p.b.y * r },
   }));
 /** All of a burn that has run out, `wide` across: only its colour changes. */
 function putBurn(
@@ -427,7 +427,7 @@ function lightningFlower(
         z.x,
         z.y,
         z.radius * 2,
-        z.radius * 2 * SQ,
+        z.radius * 2,
       );
       floorEdge(
         fx,

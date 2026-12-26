@@ -7,7 +7,7 @@ import { TAU, hash, type G } from "../fx-kits";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { faded } from "../boss-skills/kit/calm";
 import { hold, type Moment } from "./held";
-import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
+import { floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
 import { CRACKED } from "../floor-marks/looks/stone";
 
@@ -409,7 +409,7 @@ function field(
       return {
         x: from.x - Math.cos(th) * (SPAN + d * 0.9),
         // From the poles' feet, out round Coilemur.
-        y: from.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d * SQ,
+        y: from.y - BACK * Math.cos(th) ** 2 + side * Math.sin(th) * d,
       };
     };
   for (const size of loops)
@@ -459,7 +459,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     sunk = BEDDED + (TALL - BEDDED) * Math.max(1 - up, under),
     // Reduce motion: it stands there, and fades in.
     come = fx.reduced ? comesIn(m.age) : 1,
-    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius * SQ),
+    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius),
     shown = (1 - smoothstep(0, 0.4, m.gone)) * Math.min(1, m.age / 0.12);
   if (shown > 0) {
     fx.essential(() => {
@@ -467,7 +467,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
         half = Math.PI / 2;
       ring
         .fillStyle(z.color, 0.1 * shown)
-        .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ, 64);
+        .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 64);
       floorRing(ring, z, z.radius, 8, INK, 0.45 * shown);
       floorArc(ring, z.x, z.y, z.radius, half, half * 3, 4.5, RED, shown);
       floorArc(ring, z.x, z.y, z.radius, -half, half, 4.5, BLUE, shown);
