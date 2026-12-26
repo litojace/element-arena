@@ -172,6 +172,14 @@ test("ultimate clips", async ({ browser }) => {
         [me.x, me.y] = start;
         dummy.x = 940;
         dummy.y = 430;
+        // A heal stops at full health, less than the 500 held below: that drop
+        // looked like a hit, and its flinch cut Sunbara's ultimate short.
+        const heal = a.heal.bind(a);
+        a.heal = (p: typeof me, ...rest: any[]) => {
+          const { hp } = p;
+          heal(p, ...rest);
+          p.hp = Math.max(p.hp, hp);
+        };
         w.__arena = a;
         w.__cast = { me: -2, dummy: -2 };
         w.__walk = [0, 0];

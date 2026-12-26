@@ -1,8 +1,7 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import type { RestingArm } from "../../../../champion-redesign/plush/arm-rest";
-import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
-import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
-import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
+import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import type { SleeveCut } from "../../sleeve";
+import type { TailoredCostume } from "../../types";
 import { cloudCollar } from "./cloud-collar";
 import { GOLD, INK, MOON, THREAD } from "./cloth";
 import { lantern } from "./lantern";
@@ -18,33 +17,13 @@ const SLEEVE: SleeveCut = {
   cuff: { fabric: GOLD, share: 0.16, line: THREAD },
   crush: 0.5,
 };
-type Arm = Pick<RestingArm, "spine" | "wrist">;
-const long = (arm: Arm): Arm => ({ ...arm, wrist: 0.7 });
-const POSE = ARM_POSES.astrabun;
-const RAISED_SIDE = raisedArm([105, 126], 38);
-const RAISED = raisedArm(UNDER_SHOULDER, 0, 1, 4);
-
-const sleeves = ({ dir, arms }: TailorView): TailoredLayers => {
-  const raised = arms === "raised";
-  if (dir === "left")
-    return {
-      armR: sleeved(
-        "near",
-        raised ? RAISED_SIDE : long(POSE.holdSide!),
-        SLEEVE,
-        "across",
-      ),
-    };
-  return {
-    armR: sleeved("r", raised ? RAISED : long(POSE.hold!), SLEEVE, "under"),
-    armL: sleeved(
-      "l",
-      otherArm(raised ? RAISED : long(POSE.front)),
-      SLEEVE,
-      "under",
-    ),
-  };
-};
+const LONG = 0.7;
+const { front, hold, holdSide } = ARM_POSES.astrabun;
+const sleeves = pairOfSleeves(SLEEVE, {
+  front: endingAt(hold!, LONG),
+  left: endingAt(front, LONG),
+  near: endingAt(holdSide!, LONG),
+});
 /**
  * Astrabun "Thỏ Ngọc": the jade rabbit of the full moon in a white giao lĩnh
  * and a cloud collar, with a rabbit lantern on a bamboo rod.
