@@ -21,8 +21,10 @@ import {
  * Escape) close it; opening another screen from the rail replaces it.
  */
 export interface HubPanelOptions {
-  /** Called once after the panel leaves (Close, Escape, replaced). */
-  onClose?: () => void;
+  /** Called once after the panel leaves (Close, Escape, replaced).
+   * `byPlayer`: they dismissed it (Close, Escape, a tap beside it); not
+   * when the game or another screen put it away. */
+  onClose?: (byPlayer: boolean) => void;
   /** The rail button to mark as current (`data-lobby-action` value). */
   rail?: string;
   /** Where to mount; defaults to the Lobby layer. */
@@ -179,7 +181,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     event.preventDefault();
     event.stopPropagation();
     if (o.escape) o.escape();
-    else close();
+    else dismiss();
   };
   // A tab switch, in every screen at once: note the tab rows before the
   // screen's own click handler (on its root) draws the new tab, then play
@@ -197,7 +199,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       tabMarks = [];
       if (!closed) playTabSwitch(root, marks);
     }
-    if ((event.target as Element).closest("[data-ui-close]")) close();
+    if ((event.target as Element).closest("[data-ui-close]")) dismiss();
   };
   // A tap on the Lobby's background, outside the screen, closes it. Not on
   // another control (the rail, PLAY, a card, the fighter's arrows): those
@@ -220,8 +222,13 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       document.querySelector("[data-ui-confirm], dialog[open]")
     )
       return;
-    close();
+    dismiss();
   };
+  let byPlayer = false;
+  function dismiss() {
+    byPlayer = true;
+    close();
+  }
   /** `replaced`: another screen opens in its place, so the Lobby stays as
    * it is and the next screen takes it from there. */
   function close(replaced = false) {
@@ -275,7 +282,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     if (current?.panel === panel) current = undefined;
     if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     document.dispatchEvent(new Event(PANEL_EVENT));
-    o.onClose?.();
+    o.onClose?.(byPlayer);
   }
 
   let root = mount(kept ? undefined : html);

@@ -66,6 +66,7 @@ import {
   showRaidBestiary,
   syncHub,
   tellLocked,
+  termsStageNow,
   titleWanted,
 } from "../lobby/hub";
 import { iconLabel } from "../menu-icons";
@@ -647,7 +648,8 @@ export function renderMenu(revealSelection = false) {
     (!accountsUI()?.account ||
       !accountsUI().checked ||
       !connected ||
-      titleWanted())
+      titleWanted() ||
+      termsStageNow() !== "settled")
   )
     return renderGate();
   document.body.classList.remove("gate-active");

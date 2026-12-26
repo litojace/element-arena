@@ -1,6 +1,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
+import { legalDraftsIn } from "./legal-drafts.mjs";
 const root = "apps/client/dist/";
+assert.deepEqual(
+  legalDraftsIn(root),
+  [],
+  "Legal drafts must not be in the build (apps/client/legal-drafts)",
+);
 const manifest = JSON.parse(
   readFileSync(root + "manifest.webmanifest", "utf8"),
 );

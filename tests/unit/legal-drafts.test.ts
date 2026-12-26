@@ -1,0 +1,123 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { licenseLine, termsUrl } from "../../apps/client/src/legal/terms-page";
+import { TERMS_VERSION } from "../../packages/shared/src/terms";
+import {
+  DRAFT_MARK,
+  legalDraftsIn,
+  legalWords,
+} from "../../scripts/legal-drafts.mjs";
+
+// Legal pages the owner and a lawyer haven't approved yet live in
+// apps/client/legal-drafts/, which nothing serves. The game's build copies
+// all of apps/client/public, and the website is apps/site as it is.
+const ROOT = path.resolve(__dirname, "../..");
+const DRAFTS = path.join(ROOT, "apps/client/legal-drafts");
+const SERVED = ["apps/client/public", "apps/site"];
+const drafts = readdirSync(DRAFTS).filter((name) => name.endsWith(".html"));
+
+describe("the Terms page and the game", () => {
+  it("go together: the game asks and links only once the page is published", () => {
+    // TERMS_VERSION (packages/shared/src/terms.ts) opens the Agree panel and
+    // the links; without the page they would lead nowhere.
+    const published = existsSync(
+      path.join(ROOT, "apps/client/public/terms.html"),
+    );
+    expect(TERMS_VERSION !== null).toBe(published);
+    if (TERMS_VERSION) expect(TERMS_VERSION).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(termsUrl() !== null).toBe(published);
+    expect(licenseLine().includes("<a ")).toBe(published);
+  });
+});
+
+// The words the owner approved on 25 Dec 2026, as a fingerprint
+// (docs/coin-packs-store-drafts.md, section 6). A page moves from the drafts
+// to `published` with the same words.
+const APPROVED = [
+  { draft: "terms.html", published: "terms.html", words: "b14dca71a6e89f86" },
+  {
+    draft: "privacy-2-0.html",
+    published: "privacy.html",
+    words: "bb76a27deda44492",
+  },
+];
+
+describe("the words the owner approved", () => {
+  it.each(APPROVED)("$draft still says them", ({ draft, published, words }) => {
+    const waiting = path.join(DRAFTS, draft);
+    const file = existsSync(waiting)
+      ? waiting
+      : path.join(ROOT, "apps/client/public", published);
+    const now = createHash("sha256")
+      .update(legalWords(readFileSync(file, "utf8")))
+      .digest("hex")
+      .slice(0, 16);
+    expect(
+      now,
+      `${path.relative(ROOT, file)} changed. Any change of meaning goes to the owner first; then put the new fingerprint (${now}) here`,
+    ).toBe(words);
+  });
+
+  it("are read without the page's markup, notice and questions", () => {
+    const page = `<main id="main"><p class="callout"><strong>This is a draft.</strong> No.</p>
+      <p>You must be <mark>at least</mark> 13.</p>
+      <section id="questions"><p>Why?</p></section ></main >`;
+    expect(legalWords(page)).toBe("You must be at least 13.");
+  });
+});
+
+describe("legal drafts", () => {
+  it("are marked as drafts, for people and for search engines", () => {
+    expect(drafts).toContain("terms.html");
+    for (const name of drafts) {
+      const html = readFileSync(path.join(DRAFTS, name), "utf8");
+      expect(html, name).toContain(DRAFT_MARK);
+      expect(html, name).toContain("This is a draft.");
+      expect(html, name).toContain('<meta name="robots" content="noindex" />');
+    }
+  });
+
+  it("the privacy draft starts from the page players have today", () => {
+    // Published as it is, an older copy would undo what the live page says.
+    const read = (file: string) =>
+      readFileSync(path.join(ROOT, "apps/client", file), "utf8");
+    const live = /Effective (\w+ \d+, \d{4})/.exec(
+      read("public/privacy.html"),
+    )?.[1];
+    expect(live).toBeTruthy();
+    expect(
+      read("legal-drafts/privacy-2-0.html").replace(/\s+/g, " "),
+    ).toContain(`the page effective ${live} with the changes`);
+  });
+
+  it("aren't in anything the game or the website serves", () => {
+    for (const folder of SERVED)
+      expect(legalDraftsIn(path.join(ROOT, folder)), folder).toEqual([]);
+  });
+
+  it("aren't linked from the game or the website", () => {
+    const pages = [
+      "apps/client/index.html",
+      "apps/client/public/privacy.html",
+      "apps/client/public/support.html",
+      "apps/site/index.html",
+      "apps/site/privacy/index.html",
+      "apps/site/support/index.html",
+      "apps/site/sitemap.xml",
+      "apps/client/src/accounts.ts",
+      "apps/client/src/native.ts",
+      "apps/client/src/settings/settings.ts",
+    ];
+    for (const name of drafts) {
+      const page = path.basename(name, ".html");
+      const address = new RegExp(`/${page}(\\.html|/|["'#<])`);
+      for (const file of pages)
+        expect(
+          readFileSync(path.join(ROOT, file), "utf8"),
+          `${file} links to ${name}`,
+        ).not.toMatch(address);
+    }
+  });
+});
