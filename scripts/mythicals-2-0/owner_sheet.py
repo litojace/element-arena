@@ -4,7 +4,7 @@ I to III, and below them both on a court and in the Lobby at stage III.
     python3 scripts/mythicals-2-0/owner_sheet.py <drawn.png> <game pictures> <skin> <title> <court> <place> <out.png>
 
 <drawn.png> comes from sheet.ts, <game pictures> from scripts/costumes-2-0/game.
-<place> is the skin's place in its group there, from 0 (looks.ts, GROUPS).
+<place> is the skin's place in its group there, from 0 (groups.ts).
 """
 
 import sys

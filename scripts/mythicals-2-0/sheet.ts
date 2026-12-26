@@ -5,7 +5,11 @@ import type { CharacterId } from "@arena/shared";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
+import { offerWaiting } from "../../apps/client/src/skins/tailored/waiting";
 import { picture, saveSheet } from "../champion-redesign/sheet";
+
+// A review looks at the ones waiting for a yes too.
+offerWaiting();
 
 const [
   ,

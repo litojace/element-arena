@@ -2,21 +2,13 @@
 import type { Browser, Page } from "@playwright/test";
 import { previewUntailored } from "../../../apps/client/src/skins/tailored/preview";
 import "../../../apps/client/src/skins/tailored/index";
+import { offerWaiting } from "../../../apps/client/src/skins/tailored/waiting";
 import { measureCrops } from "../../champion-redesign/court/crops";
-import { GROUPS, tailoredLooks, type Group, type Version } from "../looks";
+import { STAGE, WORN } from "../champions";
+import { looksOf, type Version } from "../looks";
 
-const group = (process.env.GROUP ?? "hon-viet") as Group;
-if (!(group in GROUPS))
-  throw new Error(`GROUP=${group}: one of ${Object.keys(GROUPS).join(", ")}`);
-/** One skin of the group on its own (SKIN=lumoth-goldmend), to tell which of
- * them a cost comes from. */
-const only = process.env.SKIN,
-  skins = only ? GROUPS[group].filter((skin) => skin === only) : GROUPS[group];
-if (!skins.length) throw new Error(`SKIN=${only}: not in GROUP=${group}`);
-/** The skins worn: GROUP=mythicals for another group than the trial's. */
-export const WORN = { name: group, skins };
-/** The Awakening stage they are worn at, STAGE=1 for the first. */
-export const STAGE = Number(process.env.STAGE) || 3;
+// The game pictures show the ones waiting for a yes too (waiting.ts).
+offerWaiting();
 
 /** VERSIONS=pick asks for one of them. */
 export const VERSIONS = (process.env.VERSIONS ?? "today,pick").split(
@@ -31,7 +23,7 @@ export const ask = (page: Page, version: Version) =>
 
 /** Where that version's drawings reach, as the game would measure them. */
 export async function cropsOf(browser: Browser, version: Version) {
-  const looks = tailoredLooks([STAGE], WORN.skins);
+  const looks = looksOf(WORN.skins, [STAGE]);
   for (const { look } of looks)
     previewUntailored(look!.skin, version === "today");
   try {

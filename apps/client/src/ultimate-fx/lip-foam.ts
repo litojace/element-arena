@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
 import { hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
 import { POINTS, TIP, type WavePose, type WaveSlices } from "./wave-slices";
@@ -6,8 +7,10 @@ import { POINTS, TIP, type WavePose, type WaveSlices } from "./wave-slices";
 /** Where along each slice its heads of foam start. */
 const STARTS = [0.15, 0.65];
 const SHADE = mixColour(WATER.foam, WATER.glass, 0.45);
-/** How far the ink goes round each head. */
-const INK = 1.8;
+/** How far the ink goes round each head, once the wave is this high: round
+ * smaller ones it would make a string of beads. */
+const INK = 1.8,
+  INKED = 60;
 
 /**
  * The foam that a breaking wave's lip breaks into: round heads of it, tumbling
@@ -18,6 +21,8 @@ export class LipFoam {
   private readonly heads: Float64Array;
   /** How much of `heads` the last wave has: none, or all its slices. */
   private size = 0;
+  /** How far the ink goes round them. */
+  private ink = 0;
   constructor(most: number) {
     this.heads = new Float64Array(most * STARTS.length * 3);
   }
@@ -42,18 +47,21 @@ export class LipFoam {
       });
     }
     this.size = n * STARTS.length * 3;
+    this.ink = INK * smoothstep(0.35 * INKED, INKED, size);
   }
 
   /** The heads of slice `i`: their ink, their shade, then their white tops. */
   draw(g: G, i: number, alpha: number) {
     if (!this.size) return;
-    const { heads } = this,
+    const { heads, ink } = this,
       each = STARTS.length * 3,
       from = i * each,
       end = from + each;
-    g.fillStyle(WATER.ink, alpha);
-    for (let h = from; h < end; h += 3)
-      g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + INK);
+    if (ink > 0) {
+      g.fillStyle(WATER.ink, alpha);
+      for (let h = from; h < end; h += 3)
+        g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + ink);
+    }
     g.fillStyle(SHADE, alpha);
     for (let h = from; h < end; h += 3)
       g.fillCircle(heads[h], heads[h + 1], heads[h + 2]);

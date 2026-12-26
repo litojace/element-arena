@@ -4,8 +4,9 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { openLobby, settle, skipTour } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { championOf } from "../looks";
-import { ask, cropsOf, STAGE, VERSIONS, WORN } from "./versions";
+import { STAGE, WORN } from "../champions";
+import { championOf } from "../groups";
+import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });

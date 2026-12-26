@@ -5,6 +5,7 @@ import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
+import { olderLook, takenOffBy } from "./skins/tailored/older-look";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
@@ -1192,6 +1193,7 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
+  const costume = tailoredFor(look?.skin);
   // The 2.0 body in place of version 1's (champion-redesign/in-use.ts).
   defs += layRedesign(layers, id, dir, {
     palette: p,
@@ -1205,17 +1207,18 @@ export function creatureLayers(
     glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
     skin: look?.skin ?? null,
-    replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
+    replaced: takenOffBy(look?.skin, [
+      ...(art?.replaces ?? []),
+      ...(art?.replacesRedesigned ?? []),
+    ]),
     crowned: !!art?.mythic,
     arms,
     // A tailored costume sews its own.
-    sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
-    sleeveless: tailoredFor(look?.skin) ? null : sleevelessCloth(id, art, p),
-    nearEarInFront:
-      tailoredFor(look?.skin)?.earThrough ?? nearEarInFront(id, art),
+    sleeve: costume ? null : sleeveOf(id, art, p),
+    sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
-  if (layers.head)
-    layers.head = settleMouths(layers.head, mood, !!tailoredFor(look?.skin));
+  if (layers.head) layers.head = settleMouths(layers.head, mood, !!costume);
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1276,7 +1279,7 @@ function dressLayers(
   // (its own transforms and mirroring), and goes back on top of the
   // costume at the end, as the beak sits in front of collars and badges.
   const kept: [CreaturePart, string][] = [];
-  for (const part of art.replaces ?? []) {
+  for (const part of takenOffBy(look.skin, art.replaces)) {
     if (layers[part].includes("data-keep"))
       kept.push([
         part,
@@ -1287,13 +1290,13 @@ function dressLayers(
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
   const tailored = tailoredFor(look.skin);
+  art = olderLook(art, tailored);
   const off = tailored?.heldOff ? "all" : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);
-  const pattern = tailored?.whole ? undefined : art.pattern;
-  if (pattern && !flat && !pattern.overCostume)
-    layPattern(id, layers, pattern, look, prefix, dir);
+  if (art.pattern && !flat && !art.pattern.overCostume)
+    layPattern(id, layers, art.pattern, look, prefix, dir);
   const stage = look.stage ?? 1;
   const extras = [
     ...(art.accessories ?? []),
@@ -1346,14 +1349,14 @@ function dressLayers(
       }
     }
   if (holding) underWhatIsHeld(id, dir, layers, arm, raised);
-  if (art.mythic && !tailored?.whole)
+  if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg, dir);
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;
     }
-  if (art.goldmend && !tailored?.whole) {
+  if (art.goldmend) {
     const seat = headSeat(id, dir);
     // Its own angel from Stage II (skins/goldmend-angel.ts).
     if (!flat)
@@ -1373,8 +1376,8 @@ function dressLayers(
   }
   // Cracks in porcelain run over its clothes too, off their trim and the
   // stage's emblems (a Goldmend's).
-  if (pattern && !flat && pattern.overCostume)
-    layPattern(id, layers, pattern, look, prefix, dir);
+  if (art.pattern && !flat && art.pattern.overCostume)
+    layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
   liftOverClothes(layers);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).

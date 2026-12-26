@@ -8,8 +8,12 @@ import {
 import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { mainShape, shapesOf } from "../../apps/client/src/skins/svg-points";
+import {
+  offerWaiting,
+  WAITING,
+} from "../../apps/client/src/skins/tailored/waiting";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { GROUPS } from "../../scripts/costumes-2-0/looks";
+import { GROUPS } from "../../scripts/costumes-2-0/groups";
 import { REDRAWN } from "./redrawn-mythicals";
 
 /**
@@ -68,7 +72,11 @@ const meets = (a: Box, b: Box) =>
 const all = (layers: Record<CreaturePart, string>) =>
   Object.values(layers).join("");
 
-describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
+// The ones waiting for a yes are held to the same: the game's skins first.
+const SKINS = [...REDRAWN.map(({ id }) => id), ...Object.keys(WAITING)];
+offerWaiting();
+
+describe.each(SKINS)("%s", (skin) => {
   const id = champion(skin),
     each = (look: (dir: View, stage: number, where: string) => void) => {
       for (const dir of VIEWS)
@@ -76,8 +84,7 @@ describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
           look(dir, stage, `${skin} ${dir}, stage ${stage}`);
     };
 
-  // tailored-layers.test.ts reads the groups: outside them, a piece on a layer
-  // its rig doesn't draw goes unseen (Rimebane's cloak, 26 Dec).
+  // Outside them it goes unseen in a match and in the Lobby before it ships.
   it("is in a group of game pictures", () => {
     expect(Object.values(GROUPS).flat()).toContain(skin);
   });

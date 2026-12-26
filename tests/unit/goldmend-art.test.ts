@@ -88,15 +88,19 @@ describe("Goldmend art", () => {
   // own wings, shell or back are never taken off: they are restyled
   // (goldmend-concepts.ts). So no part a champion draws as itself is empty
   // in its Goldmend, at any stage, and nothing draws the old angel wings.
-  // Duskveil's crook, its tail, hangs in front of the great boat it has at
-  // Stage III, on the boat's layer (tailored/goldmend/duskveil/boat.ts).
+  // Drawn anew, Duskveil's crook, its tail, hangs in front of the great boat
+  // it has at Stage III, on the boat's layer (tailored/goldmend/duskveil/boat.ts).
   const hungFrom = (
     id: CharacterId,
     part: CreaturePart,
     dir: (typeof VIEWS)[number],
     stage: number,
   ): CreaturePart =>
-    id === "duskveil" && part === "tail" && stage === 3 && dir !== "up"
+    id === "duskveil" &&
+    !asBefore(id) &&
+    part === "tail" &&
+    stage === 3 &&
+    dir !== "up"
       ? "wings"
       : part;
   it.each(IDS)("keeps %s's own wings and back, and adds no wings", (id) => {

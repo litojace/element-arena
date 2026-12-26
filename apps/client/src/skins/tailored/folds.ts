@@ -101,12 +101,12 @@ export const headShade = (
   k: Kit,
   { deep }: Fabric,
   [top, bottom]: readonly [number, number] = [112, 138],
-  name = "headshade",
 ) =>
   flat(
     `M20 ${top - 20}H180V${bottom}H20Z`,
     k.linear(
-      name,
+      // Named for its cloth: two cloths under one head each keep their shade.
+      `headshade${deep.slice(1)}-${top}-${bottom}`,
       [0, top, 0, bottom],
       [
         [0, deep, 0.9],

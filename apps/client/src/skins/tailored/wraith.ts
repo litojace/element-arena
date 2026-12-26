@@ -51,7 +51,7 @@ export const wraithRobe = (
       )
       .join("") +
       worked +
-      headShade(k, cloth, [116, 140], "robeshade"),
+      headShade(k, cloth, [116, 140]),
   );
 };
 

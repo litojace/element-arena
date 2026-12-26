@@ -42,9 +42,9 @@ Each costume's `index.ts` says what every stage adds.
 
 - **Not every rig draws a back piece.** On Duskveil, Pyranda, Glacelle,
   Halcyra, Sunbara and Shadopus a piece on `backpiece` shows on a sheet and
-  not in the game: pass `backOn: "wings"` to `dressedChest`. Add each new skin
-  to a group in `scripts/costumes-2-0/looks.ts`, so
-  `tests/unit/tailored-layers.test.ts` checks it.
+  not in the game: pass `backOn: "wings"` to `dressedChest`
+  (`tests/unit/tailored-preview.test.ts` checks it). Add each new skin to a
+  group in `scripts/costumes-2-0/groups.ts`, so a match and the Lobby show it.
 - **Look for faces.** Two slanted arms over an empty middle read as a frown at
   battle size: give a wheel, a flake or a fan a clear hub.
 - **From behind, the skin's gold halo effect turns in front of a Goldmend.** Keep

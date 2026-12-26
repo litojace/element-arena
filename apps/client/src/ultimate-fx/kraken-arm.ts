@@ -48,14 +48,19 @@ const JOINTS = 15;
 const SHOULDER = [1.45, 1, 0.5];
 type Joint = Pt & { half: number };
 
-/** The joints that round its root off, from the very end to the arm. */
-function shoulderOf([root, next]: Joint[]): Joint[] {
+/** How far out an arm's root is round where it comes through the floor: the
+ * floor's cut across it, seen from the camera. */
+const FLOOR_CUT = 0.45;
+
+/** The joints that round its root off, from the very end to the arm; `out`
+ * 1 is as round as it is wide. */
+function shoulderOf([root, next]: Joint[], out: number): Joint[] {
   const l = Math.hypot(root.x - next.x, root.y - next.y) || 1,
     x = (root.x - next.x) / l,
     y = (root.y - next.y) / l;
   return SHOULDER.map((round) => ({
-    x: root.x + x * root.half * Math.sin(round),
-    y: root.y + y * root.half * Math.sin(round),
+    x: root.x + x * root.half * out * Math.sin(round),
+    y: root.y + y * root.half * out * Math.sin(round),
     half: root.half * Math.cos(round),
   }));
 }
@@ -121,7 +126,7 @@ export function krakenArm(
 ) {
   const arm = spine(pose);
   if (arm.length < 3 || alpha <= 0) return;
-  const shoulder = pose.shoulder ? shoulderOf(arm) : [],
+  const shoulder = shoulderOf(arm, pose.shoulder ? 1 : FLOOR_CUT),
     line = [...shoulder, ...arm],
     /** Where the arm itself begins along the line. */
     start = shoulder.length,

@@ -1,21 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { lumeDrawings, partsFor } from "../../apps/client/src/animation/assets";
+import { lumeDrawings } from "../../apps/client/src/animation/assets";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   creatureLayers,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
-import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
-import "../../apps/client/src/skins/tailored/index";
-import { armsDrawnAs } from "../../apps/client/src/skins/tailored/wear";
 import {
-  championOf,
-  GROUPS,
-  SKIN_STAGES,
-} from "../../scripts/costumes-2-0/looks";
+  tailoredFor,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
+import "../../apps/client/src/skins/tailored/index";
+import { championOf } from "../../scripts/costumes-2-0/groups";
+import { SKIN_STAGES } from "../../scripts/costumes-2-0/looks";
 
-const skins = Object.values(GROUPS).flat();
+const skins = tailoredSkins();
 const VIEWS = ["down", "left", "up"] as const;
 const wearing = (skin: string) => {
   const id = championOf(skin);
@@ -25,27 +24,6 @@ const wearing = (skin: string) => {
 
 describe.each(skins)("%s", (skin) => {
   afterEach(() => useRedesign(championOf(skin), null));
-
-  // A mantle, a halo and pauldrons once showed on every sheet and in no match.
-  it("puts nothing on a layer its champion's rig doesn't draw", () => {
-    const drawn = new Set<string>(partsFor(wearing(skin)));
-    for (const stage of SKIN_STAGES)
-      for (const dir of VIEWS) {
-        const dressed = tailoredFor(skin)!.dress({
-          dir,
-          armsDir: armsDrawnAs(championOf(skin), dir),
-          stage,
-          arms: "rest",
-          small: false,
-        });
-        const lost = Object.entries(dressed)
-          .filter(
-            ([part, { under, over }]) => (under || over) && !drawn.has(part),
-          )
-          .map(([part]) => part);
-        expect(lost, `stage ${stage}, ${dir}`).toEqual([]);
-      }
-  });
 
   it("defines each gradient and clip of a part once", () => {
     const id = wearing(skin);

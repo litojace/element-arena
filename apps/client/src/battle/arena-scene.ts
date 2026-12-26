@@ -2870,21 +2870,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       }
       // The Spire's elite captain stands bigger than a champion (its hit
       // area grows the same on the server: SpireArena.hitRadius).
-      // Mountain Wake: half again as big while it lasts, shrinking back over
-      // its last quarter second (the server's hit area grows the same).
+      // Mountain Wake: half again as big while it lasts, grown in a moment and
+      // shrinking back over its last quarter second (as the server's hit area).
       const wake = serverPlayer.statuses.find(
         (s) => s.kind === "giant" && s.until > serverTime,
       );
+      const wakeLeft = wake ? wake.until - serverTime : 0;
       const giant =
         (state.mutators?.includes("giants") ? MUTATOR_RULES.giants : 1) *
         (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1) *
         (wake
           ? 1 +
             (STATUS_RULES.giantSize - 1) *
-              Math.min(1, (wake.until - serverTime) / 0.25)
+              kit.giantGrown(kit.giantLasts(p), wakeLeft)
           : 1);
       // Its mountain goes down as it shrinks back, or at once when cut short.
-      const standing = !!wake && wake.until - serverTime > 0.25,
+      const standing = kit.giantStands(wakeLeft),
         stood = this.statusFades.step(`${p.id}:wake`, standing, _time);
       // The champion's ground point and footprint (ground.ts), as in the
       // menus: a rig unit is two art units.
@@ -3108,7 +3109,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x,
           feetY: feetY - jump,
           size: (giant / STATUS_RULES.giantSize) * view.fighterX,
-          age: wake ? kit.giantLasts(p) - (wake.until - serverTime) : Infinity,
+          age: wake ? kit.giantLasts(p) - wakeLeft : Infinity,
           standing,
           stood,
           walking: pose.speed > 12,

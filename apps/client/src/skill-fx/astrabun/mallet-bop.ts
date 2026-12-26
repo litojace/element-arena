@@ -45,7 +45,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     mallet(
       // Swung above its waist it is behind the rabbit: never over a face.
       aimedLayer(fx, here, to),
-      grip(at, here, to),
+      grip(at, here),
       on(to, r),
       to + Math.PI / 2,
       color,

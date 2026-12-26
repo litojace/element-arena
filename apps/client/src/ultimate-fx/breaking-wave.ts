@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
@@ -31,6 +32,10 @@ const STRIPS: Shade[] = [
 /** The most a strip is lit or shaded, and in how many steps: each under one of 255. */
 const LIGHT = 0.13,
   STEPS = 34;
+/** Its face breaks into foam from this high to this high: a lower swell is
+ * one calm slope, all of it this strip's water. */
+const FOAMS = [18, 40] as const,
+  CALM = 3;
 const litStrips = new Map<number, number[]>();
 /** Every strip of water of this colour in every light, darkest first. */
 function litOf(color: number) {
@@ -105,7 +110,8 @@ function water(
   backFirst: boolean,
 ) {
   const { x, y } = slices,
-    lit = litOf(color);
+    lit = litOf(color),
+    foams = smoothstep(...FOAMS, pose.high);
   for (let k = 0; k < LAST; k++) {
     const s = backFirst ? LAST - 1 - k : k,
       a = i * POINTS + s,
@@ -114,8 +120,10 @@ function water(
     if (s < CREST && i > 0 && i < n - 1 && slices.turnedAway(i, s)) continue;
     // Broad lights that slide along it, never a facet of its own.
     const light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
+    const tone = (strip: number) =>
+      lit[strip * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)];
     g.fillStyle(
-      lit[s * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)],
+      s > CREST && foams < 1 ? mixColour(tone(CALM), tone(s), foams) : tone(s),
       alpha,
     );
     fillQuad(g, x[a], y[a], x[b], y[b], x[b + 1], y[b + 1], x[a + 1], y[a + 1]);

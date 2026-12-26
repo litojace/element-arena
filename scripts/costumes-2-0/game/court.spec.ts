@@ -6,12 +6,13 @@ import { test } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
 import type { Fight } from "../../champion-redesign/court/fights";
 import { frameCost } from "../../champion-redesign/court/frame-cost";
-import { championOf } from "../looks";
-import { ask, cropsOf, STAGE, VERSIONS, WORN } from "./versions";
+import { STAGE, WORN } from "../champions";
+import { championOf } from "../groups";
+import { onFixedClock } from "./fixed-clock";
+import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
-const FPS = 30;
 /** Each view's picture, well inside its second (VIEWS, arena-page.ts). */
 const SHOTS = { front: 24, side: 54, back: 84 };
 /** The player's own fighter keeps its aim; the others turn, to the right of it. */
@@ -43,16 +44,7 @@ for (const court of ["frostbite-lake", "lantern-yard"])
           },
           "polished",
           async (page) => {
-            const step = async () => {
-              await page.evaluate(() => (window as any).__tick());
-              await page.clock.runFor(1000 / FPS);
-            };
-            await step();
-            // The fighters' art loads in real time.
-            await page.waitForTimeout(2500);
-            await page.clock.pauseAt(
-              (await page.evaluate(() => Date.now())) + 1000,
-            );
+            const step = await onFixedClock(page);
             for (let f = 1; f <= SHOTS.back; f++) {
               await step();
               for (const [view, at] of Object.entries(SHOTS))

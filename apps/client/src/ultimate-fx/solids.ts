@@ -68,6 +68,18 @@ export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
     line = (from: Pt, to: Pt, z0: number, z1: number) =>
       g.lineBetween(from.x, from.y - z0, to.x, to.y - z1);
   g.fillStyle(face, alpha).fillPoints([a, b, lift(b, h), lift(a, h)], true);
+  // Where the wall stops with that end toward the camera: its end face, in
+  // shade, whole in its ink.
+  for (const [end, on, back] of [
+    stopA ? [a, b, c] : undefined,
+    stopB ? [b, a, d] : undefined,
+  ].flatMap((e) => (e ? [e] : [])))
+    if (end.y - on.y > 0.5)
+      g.fillStyle(mixColour(tones.shade, tones.ink, 0.25), alpha)
+        .fillPoints([end, back, lift(back, h), lift(end, h)], true)
+        .lineStyle(1.8, tones.ink, alpha)
+        .lineBetween(end.x, end.y, back.x, back.y)
+        .lineBetween(back.x, back.y, back.x, back.y - h);
   // Darker where it meets the floor.
   g.fillStyle(tones.ink, 0.2 * alpha).fillPoints(
     [a, b, lift(b, h * 0.4), lift(a, h * 0.4)],
@@ -149,6 +161,31 @@ export function floorArc(
     Array.from({ length: n + 1 }, (_, i) =>
       onRing(x, y, r, a0 + ((a1 - a0) * i) / n),
     ),
+  );
+}
+
+/**
+ * A broad see-through band on the floor from one angle to the other, whole: a
+ * line that wide shows a seam at each of its bends.
+ */
+export function floorBand(
+  g: G,
+  at: Pt,
+  r: number,
+  [a0, a1]: readonly [number, number],
+  width: number,
+  color: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || a1 - a0 < 0.01) return;
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / 16)),
+    side = (d: number) =>
+      Array.from({ length: n + 1 }, (_, i) =>
+        onRing(at.x, at.y, d, a0 + ((a1 - a0) * i) / n),
+      );
+  g.fillStyle(color, alpha).fillPoints(
+    [...side(r + width / 2), ...side(r - width / 2).reverse()],
+    true,
   );
 }
 

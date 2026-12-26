@@ -69,6 +69,6 @@ export const silkPanel = (
         ? "translate(83 148) scale(.6 .8)"
         : "translate(100 146) scale(.86)",
     ) +
-      headShade(k, silk, [112, 134], "panelshade") +
+      headShade(k, silk, [112, 134]) +
       goldLine(PANEL[dir], 3),
   );
