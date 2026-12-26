@@ -1,7 +1,13 @@
 import { offerTailored } from "./preview";
+import { KILNHEART } from "./goldmend/cindrake";
+import { FROSTGLAZE } from "./goldmend/glacelle";
+import { CELADON_TIDE } from "./goldmend/tidefin";
 import { ORACLE_PORCELAIN } from "./goldmend/mystowl";
 import { THUNDERGLAZE } from "./goldmend/voltkit";
 import { HELLFORGE } from "./void/cindrake";
+import { VOID_INQUISITOR } from "./void/mystowl";
+import { RIMEBANE } from "./void/glacelle";
+import { ABYSSAL_REAVER } from "./void/tidefin";
 import { STORM_REVENANT } from "./void/voltkit";
 import { GLACELLE } from "./costumes/glacelle";
 import { TIDEFIN } from "./costumes/tidefin";
@@ -12,8 +18,14 @@ offerTailored("voltkit-hon-viet", VOLTKIT);
 offerTailored("tidefin-hon-viet", TIDEFIN);
 offerTailored("glacelle-hon-viet", GLACELLE);
 
-/** The Mythicals of 2.0: samples for the owner (Dec 2026). */
+/** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). */
 offerTailored("voltkit-stormcrown", STORM_REVENANT);
 offerTailored("cindrake-sunforged", HELLFORGE);
 offerTailored("voltkit-goldmend", THUNDERGLAZE);
 offerTailored("mystowl-goldmend", ORACLE_PORCELAIN);
+offerTailored("cindrake-goldmend", KILNHEART);
+offerTailored("mystowl-oracle", VOID_INQUISITOR);
+offerTailored("tidefin-moontide", ABYSSAL_REAVER);
+offerTailored("tidefin-goldmend", CELADON_TIDE);
+offerTailored("glacelle-polaris", RIMEBANE);
+offerTailored("glacelle-goldmend", FROSTGLAZE);
