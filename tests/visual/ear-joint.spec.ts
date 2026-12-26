@@ -35,7 +35,9 @@ import { isNearEar } from "../../apps/client/src/champion-redesign/near-ear";
 // Pyranda's, is kept out of every champion by tests/unit/sway-clip.test.ts.)
 // Lumoth's antennae are looked at by their stalks alone (data-stalk): the
 // fronds along them float on purpose. A stalk is too thin for these counts
-// to see it lift, so its root is measured in tests/unit/ear-tuck.test.ts.
+// to see it lift, and the sky between it and a crown's spikes or candles would
+// count as a gap, so its root is measured instead: on the bare skull, whatever
+// is worn over it, here and in tests/unit/ear-tuck.test.ts.
 // EAR_JOINT_MEASURE=1 lists every frame's count instead of judging.
 
 const SWAYS = [-0.3, -0.15, -0.04, 0, 0.04, 0.15, 0.3];
@@ -93,7 +95,7 @@ function layers(
 
 async function faults(
   page: Page,
-  cases: { name: string; layers: Layer[]; stalks?: boolean }[],
+  cases: { name: string; layers: Layer[]; skull?: Layer }[],
   sways = SWAYS,
   stretch = STRETCH,
 ) {
@@ -118,7 +120,7 @@ async function faults(
         return g.getImageData(0, 0, W, H).data;
       };
       const out: string[] = [];
-      for (const { name, layers, stalks } of cases) {
+      for (const { name, layers, skull } of cases) {
         const head = layers.find((l) => l.part === "head");
         const ears = layers.filter((l) => l.part !== "head");
         if (!head || !ears.length) continue;
@@ -143,7 +145,7 @@ async function faults(
         for (const l of layers)
           images.set(
             l.part,
-            await load(stalks && l.part !== "head" ? only(l.svg) : l.svg),
+            await load(skull && l.part !== "head" ? only(l.svg) : l.svg),
           );
         const put = (
           g: CanvasRenderingContext2D,
@@ -184,8 +186,10 @@ async function faults(
           }
         const cx = sx / n,
           cy = sy0 / n;
-        if (stalks) {
-          // Each stalk alone: its root stays on the head through the sway.
+        if (skull) {
+          // Each stalk alone: its root stays on the skull through the sway.
+          images.set("head", await load(skull.svg));
+          const bare = canvas((g) => put(g, skull, 0, 1));
           let seen = 0;
           for (const l of ears) {
             const n = new DOMParser()
@@ -198,16 +202,16 @@ async function faults(
                   const e = canvas((g) => put(g, l, rot, st));
                   let on = 0;
                   for (let p = 3; p < e.length; p += 4)
-                    if (e[p] > 128 && h[p] > 128) on++;
+                    if (e[p] > 128 && bare[p] > 128) on++;
                   if (on < 6 * K * K)
                     out.push(
                       `${name} stalk ${i} sway ${rot} stretch ${st}: ${on} px of it on the head`,
                     );
                 }
             }
-            images.set(l.part, await load(only(l.svg)));
           }
           if (seen < 2) out.push(`${name}: ${seen} stalks found`);
+          continue;
         }
         for (const rot of SWAYS)
           for (const st of STRETCH) {
@@ -323,7 +327,10 @@ for (const id of TUCKED)
         DIRS.map((dir) => ({
           name: `${id} ${look?.skin ?? "own look"} ${dir}`,
           layers: layers(id, dir, look),
-          stalks: id === "lumoth",
+          skull:
+            id === "lumoth"
+              ? layers(id, dir, null).find((l) => l.part === "head")
+              : undefined,
         })),
       )
       // An ear that comes out of a hat barely sways: looked at below.
