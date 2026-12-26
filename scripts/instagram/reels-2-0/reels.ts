@@ -32,9 +32,9 @@ const BOSS_SHOTS: {
   { film: "inkpurr-pulse", from: 0, beats: 7 },
   { film: "snoozaku-stars", from: 0, beats: 7 },
   // Out before the wraith swings again, hidden by the shell.
-  { film: "prismell-lance", from: 0.214, beats: 5 },
+  { film: "prismell-lance", from: 0.233, beats: 5 },
   { film: "storm-twins-clap", from: 0, beats: 6 },
-  { film: "lumiwick-fire", from: 0.036, beats: 8 },
+  { film: "lumiwick-fire", from: 0, beats: 8 },
 ];
 const bossSeconds = onBeats(
   "raid",

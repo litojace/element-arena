@@ -1,6 +1,8 @@
 /** Reel 2's cut: its fights on the beats of its song (reels.ts). */
 import { describe, expect, it } from "vitest";
 import { beatFrames, onBeats } from "../../scripts/instagram/reels-2-0/beats";
+import { play } from "../../scripts/instagram/reels-2-0/play";
+import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { RAID_FIGHTS } from "../../scripts/instagram/reels-2-0/raid-fights";
 import { REELS } from "../../scripts/instagram/reels-2-0/reels";
 import { cutsOf } from "../../scripts/instagram/reels-2-0/timing";
@@ -23,6 +25,14 @@ describe("the seven bosses' cut", () => {
       const off = Math.abs(beats - Math.round(beats)) * beatFrames("raid");
       expect(off, `${film}: frames off its beat`).toBeLessThanOrEqual(0.5);
     }
+  });
+
+  it.each(cuts.slice(0, -1))("lands $film's blow on a half beat", (cut) => {
+    const [blow] = play(cut.film, 1).blows;
+    const at = cut.start + Math.round(blow * FPS) - cut.from;
+    const half = beatFrames("raid") / 2;
+    const nearest = Math.round(Math.round(at / half) * half);
+    expect(Math.abs(at - nearest), "frames off").toBeLessThanOrEqual(1);
   });
 
   it("counts each shot from the beat before it, not from its frame", () => {

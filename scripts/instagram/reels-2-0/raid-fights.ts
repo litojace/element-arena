@@ -379,7 +379,7 @@ const FIGHTS: Record<string, Fight> = {
       boss: "emberwing",
       cue: {
         stands: [1250, 400],
-        attacks: [{ kind: "flame-ring", lands: 0.6 }],
+        attacks: [{ kind: "flame-ring", lands: 0.64 }],
         facesUs: true,
       },
     },
