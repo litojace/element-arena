@@ -11,9 +11,11 @@ import { rubber } from "./props/rubber";
 import { souwester, type Souwester } from "./props/souwester";
 
 const INK = "#2c3014";
-const OLIVE = rubber("#7a8a4a", "#434f24"),
+const OLIVE = rubber("#8f8a3c", "#4f4a1a"),
   KHAKI = rubber("#f2e2a8", "#a88a4a"),
-  MOSS = rubber("#5f6e36", "#333f1c"),
+  BIBS = rubber("#c4b85a", "#7a6c26"),
+  /** The hat, where the light falls full. */
+  SHINY = rubber("#aaa143", "#5a541d"),
   STEEL = "#dfe3e6";
 const COAT = coatCut({ hem: 160, flare: 37 });
 const sleeves = sleevesHanging(
@@ -21,15 +23,15 @@ const sleeves = sleevesHanging(
   ARM_POSES.wombolder,
   0.68,
 );
-/** A bucket hat: one even brim all round. */
+/** Short over the brow, long down the neck. */
 const HAT: Souwester = {
   head: "wombolder",
-  cloth: MOSS,
+  cloth: SHINY,
   band: KHAKI,
   brow: 62,
   nape: 68,
   top: 38,
-  brim: { out: 11, front: 9, behind: 13 },
+  brim: { out: 10, front: 7, behind: 24 },
 };
 /** The clip of a strap: a wire loop over a stud. */
 const clip = path(
@@ -38,9 +40,9 @@ const clip = path(
   ` stroke="${INK}" stroke-width="1.5"`,
 );
 /** The bib of its waders, where the coat hangs open. */
-const HALF = 0.42;
+const HALF = 0.5;
 /** The bib's top edge, clear of the collar. */
-const BIB = 137;
+const BIB = 134;
 const bib = (on: Drape, dir: RedesignView) => {
   if (dir === "up") return "";
   const c = frontOf(dir),
@@ -49,13 +51,13 @@ const bib = (on: Drape, dir: RedesignView) => {
     top = on.level(BIB, c - HALF, c + HALF);
   const straps = [-0.2, 0.2].map((u) => down(u, 104, BIB + 2)).join("");
   return (
-    flat(on.band(100, 172, c - HALF, c + HALF), MOSS.deep) +
-    flat(on.band(BIB, 172, c - HALF, c + HALF), KHAKI.base) +
-    flat(on.band(BIB, 172, c + HALF * 0.4, c + HALF), KHAKI.deep, 0.35) +
+    flat(on.band(100, 172, c - HALF, c + HALF), OLIVE.deep) +
+    flat(on.band(BIB, 172, c - HALF, c + HALF), BIBS.base) +
+    flat(on.band(BIB, 172, c + HALF * 0.4, c + HALF), BIBS.deep, 0.35) +
     line(straps, INK, 7.4) +
-    line(straps, KHAKI.base, 4.8) +
-    line(top, KHAKI.deep, 3.4) +
-    line(on.level(BIB + 2.6, c - HALF, c + HALF), KHAKI.light, 1.1, 0.9) +
+    line(straps, BIBS.base, 4.8) +
+    line(top, BIBS.deep, 3.4) +
+    line(on.level(BIB + 2.6, c - HALF, c + HALF), BIBS.light, 1.4, 0.9) +
     [-0.2, 0.2].map((u) => sewn(clip, on.spot(c + u, BIB + 2))).join("") +
     // The coat's two edges, thick, and the shade they throw on it.
     [-HALF, HALF]
@@ -79,7 +81,7 @@ const coat = (k: Kit, dir: RedesignView) =>
 
 /**
  * Wombolder "Mudlark": an olive coat hung open over the bib of its waders, and
- * a bucket hat, dressed to stand in the mud all day.
+ * a sou'wester long at the neck, dressed to stand in the mud all day.
  */
 export const WOMBOLDER: TailoredCostume = {
   dress: (view) => {

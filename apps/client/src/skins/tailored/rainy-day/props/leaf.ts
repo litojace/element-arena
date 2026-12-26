@@ -17,11 +17,6 @@ export interface BigLeaf {
   green: Fabric;
   ink: string;
   radius: number;
-  /**
-   * Where it runs out into a point, as an angle from straight up, for a leaf
-   * that has one; a lily pad is round.
-   */
-  tip?: number;
 }
 const n = (v: number) => +v.toFixed(1);
 /** Where the veins end, as angles from straight up. */
@@ -30,7 +25,7 @@ const VEINS = [-104, -62, -22, 22, 62, 104];
 export const bigLeaf = (
   k: Kit,
   long: number,
-  { green, ink, radius: r, tip }: BigLeaf,
+  { green, ink, radius: r }: BigLeaf,
 ) => {
   const flatness = 0.72,
     cy = -long;
@@ -41,18 +36,15 @@ export const bigLeaf = (
       n(cy - Math.cos(a) * r * share * flatness),
     ];
   };
-  /** How much longer it is toward its tip. */
-  const drawnOut = (angle: number) =>
-    tip === undefined ? 0 : 0.5 * Math.exp(-(((angle - tip) / 26) ** 2));
   // Its edge waves in and out, and it is drawn in at the notch.
   const rim: Pt[] = Array.from({ length: 21 }, (_, i) => {
     const angle = -165 + i * 16.5;
-    return at(angle, 1 + drawnOut(angle) + (i % 2 ? -0.035 : 0.035));
+    return at(angle, 1 + (i % 2 ? -0.035 : 0.035));
   });
   const heart: Pt = [0, n(cy + r * 0.16)];
   const shape = `${smooth(rim, false)}Q${n(r * 0.08)} ${n(cy + r * 0.5)} ${heart.join(" ")}Q${n(-r * 0.08)} ${n(cy + r * 0.5)} ${rim[0].join(" ")}Z`;
   const veins = VEINS.map((angle) => {
-    const [x, y] = at(angle, 0.86 + drawnOut(angle)),
+    const [x, y] = at(angle, 0.86),
       [mx, my] = at(angle * 0.92, 0.45);
     return `M${heart.join(" ")}Q${mx} ${my} ${x} ${y}`;
   }).join("");
