@@ -34,13 +34,13 @@ const ROW: Record<
  * loose row above the hem.
  */
 export const hemPrint =
-  (motif: string, { at = 159, size = 1 } = {}) =>
-  (on: Drape, dir: RedesignView) =>
+  (motif: string, { size = 1 } = {}) =>
+  (on: Drape, dir: RedesignView, foot: number) =>
     ROW[dir]
       .map(([u, up, turn]) =>
         sewn(
           `<g transform="rotate(${turn})">${motif}</g>`,
-          on.spot(u, at - up),
+          on.spot(u, foot - 9 - up),
           size,
         ),
       )

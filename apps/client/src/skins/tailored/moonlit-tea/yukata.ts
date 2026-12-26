@@ -17,7 +17,7 @@ export interface Yukata {
   fit: Fit;
   ink: string;
   /** What is printed along the hem (hem-print.ts). */
-  printed: (on: Drape, dir: RedesignView) => string;
+  printed: (on: Drape, dir: RedesignView, foot: number) => string;
 }
 export const yukata = ({
   dye,
@@ -47,6 +47,6 @@ export const yukata = ({
       woven: (on) =>
         line(on.level((fit.obi[0] + fit.obi[1]) / 2), BLOSSOM.light, 1.6, 0.8),
     },
-    dyed: (_, on, dir) => printed(on, dir),
+    dyed: (_, on, dir) => printed(on, dir, fit.foot),
     edged: (on) => hem(on.level(fit.foot - 0.6), dye, dye.base, dye.light, 1.5),
   });

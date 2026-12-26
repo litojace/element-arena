@@ -213,19 +213,19 @@ const SMALL: Piece = {
     ],
   },
   LONG: Piece = {
-    shape: "M-1.6 2Q2.6 14 2.4 33H14Q14.4 14 7.4 1Z",
+    shape: "M-0.6 2Q2.2 12 1.8 27L12.6 25.4Q13.4 12 7.4 1Z",
     span: [0, 6, 13, 26],
     folds: [
       [
         [
           [2.6, 5],
           [7, 16],
-          [8, 31],
+          [8, 25],
         ],
         3.4,
       ],
     ],
-    edge: "M2 31.4H14.4",
+    edge: "M1.8 25.4L12.6 23.8",
   };
 export const longEnds: Knot = (k, made) =>
   pair(k, "long", LONG, made) +

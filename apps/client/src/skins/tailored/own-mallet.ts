@@ -8,6 +8,8 @@ import type { TailoredLayer } from "./types";
  * paw that is drawn anew.
  */
 export const MALLET = "M138 40V136H220V40Z";
+/** The same in profile, where it is held out before the body. */
+export const MALLET_AHEAD = "M0 90V170H80V90Z";
 export interface PawOnMallet extends Pick<
   ClosedPaw,
   "fur" | "at" | "lean" | "wrist"

@@ -1,9 +1,10 @@
 import type { RedesignView } from "../../../champion-redesign/registry";
 import type { Fabric } from "../fabric";
 import { endingAt, pairOfSleeves, type SleevedArms } from "../pair-of-sleeves";
-import type { Kit, TailoredCostume } from "../types";
+import type { Kit, TailoredCostume, TailoredLayer } from "../types";
 import type { Tied } from "./bow";
 import { BLEACHED } from "./cloth";
+import { sash, type SashRuns } from "./sash";
 import { yukata, type Yukata } from "./yukata";
 
 /** How wide the sleeves hang, at the shoulder, the elbow and the open end. */
@@ -42,13 +43,33 @@ export interface TeaCostume extends Yukata {
   sleeves: SleeveStyle;
   arms: SleevedArms;
   bow: Tied;
+  /**
+   * What it carries on its back is under the bow: a shell, a boulder or moss,
+   * with the obi run round it, or scales that lie over the obi ("scales").
+   */
+  overBack?: SashRuns | "scales";
   pin: (dir: RedesignView) => (k: Kit) => string;
   /** What the champion wears of its own on the head goes for the hairpin. */
   bareHead?: boolean;
+  /** Its ears or moss lie over the head, and the hairpin over them. */
+  pinOnTop?: boolean;
   more?: Partial<Omit<TailoredCostume, "dress">>;
 }
+/** In profile the bow is past the far edge of what it carries. */
+const onItsBack = (
+  dir: "up" | "left",
+  bow: Tied,
+  over: SashRuns | "scales",
+  ink: string,
+): TailoredLayer => {
+  if (over === "scales") return { over: bow(dir) };
+  const band = sash(ink, over[dir]);
+  return dir === "left"
+    ? { under: bow(dir), over: band }
+    : { over: (k) => band(k) + bow(dir)(k) };
+};
 export const teaCostume = (made: TeaCostume): TailoredCostume => {
-  const { dye, ink, bow, pin, bareHead, more } = made,
+  const { dye, ink, bow, overBack, pin, bareHead, pinOnTop, more } = made,
     robe = yukata(made),
     sleeves = robeSleeves(dye, ink, made.sleeves, made.arms);
   return {
@@ -59,11 +80,14 @@ export const teaCostume = (made: TeaCostume): TailoredCostume => {
       return {
         ...sleeves(view),
         body: {
-          ...(dir === "left" && { under: bow(dir) }),
-          over: (k) => robe(view)(k) + (dir === "up" ? bow(dir)(k) : ""),
+          ...(dir === "left" && !overBack && { under: bow(dir) }),
+          over: (k) =>
+            robe(view)(k) + (dir === "up" && !overBack ? bow(dir)(k) : ""),
         },
-        ...(bareHead
-          ? { flame: { keep: "", over: pin(dir) } }
+        ...(overBack &&
+          dir !== "down" && { wings: onItsBack(dir, bow, overBack, ink) }),
+        ...(bareHead || pinOnTop
+          ? { flame: { ...(bareHead && { keep: "" }), over: pin(dir) } }
           : { head: { over: pin(dir) } }),
       };
     },
