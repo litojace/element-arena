@@ -31,7 +31,7 @@ const HELD = {
     wrist: [61, 140],
   },
   left: {
-    top: [35, 131],
+    top: [32, 132],
     foot: [63, 164],
     paw: [54, 152.4],
     wrist: [64, 140],
@@ -45,9 +45,9 @@ const FEATHER = {
     [-3, -35],
   ],
   side: [
-    [-9, -9],
-    [-15, -20],
-    [-14, -32],
+    [-11, -7],
+    [-19, -16],
+    [-20, -28],
   ],
 } as const;
 export const arms = (view: TailorView): TailoredLayers =>

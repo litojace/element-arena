@@ -21,6 +21,7 @@ import {
   putAwayKey,
   rigAssets,
   skinSuffix,
+  partsFor,
 } from "../../apps/client/src/animation/assets";
 import {
   DRAWN_ENTRANCES,
@@ -49,23 +50,26 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
-    // 14 parts in 4 views (one for what it carries behind its arms), and 12
-    // faces: 4 of them from the front. A part with nothing on it has no
+    // Its parts in 4 views (one for what it carries behind its arms, one for
+    // a costume's shoulders), and 12 faces: 4 of them from the front. A part with nothing on it has no
     // texture (empty-layers.test.ts).
     // The light of what a Mythical holds has a layer beside its part's
     // (tailored-layers.test.ts counts them).
-    const empty = emptyParts("voltkit", look),
+    const parts = partsFor("voltkit").length,
+      empty = emptyParts("voltkit", look),
       lights = (assets: typeof all) =>
         assets.filter(({ key }) => key.includes("~lume-")).length;
     expect(all).toHaveLength(
-      68 +
+      parts * 4 +
+        12 +
         lights(all) +
         RAISED.length -
         borrowedParts("voltkit", look).length -
         empty.length,
     );
     expect(front).toHaveLength(
-      18 +
+      parts +
+        4 +
         lights(front) +
         RAISED.filter((key) => key.startsWith("down")).length -
         empty.filter(({ key }) => key.includes("-down-")).length,

@@ -49,7 +49,7 @@ const HELD = {
     wrist: [60, 139],
   },
   left: {
-    top: [20, 55],
+    top: [20.6, 56],
     foot: [21, 174],
     paw: [20.8, 150],
     wrist: [36, 138.6],
@@ -67,7 +67,7 @@ const arms = (view: TailorView) =>
           tones: PLUMES,
           inlay: TURQUOISE,
           ink: INK,
-          size: 1.04,
+          size: 0.92,
         }),
       ),
     ),

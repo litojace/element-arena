@@ -51,7 +51,7 @@ offerTailored("auralynx-hon-viet", AURALYNX);
 offerTailored("pyranda-hon-viet", PYRANDA);
 offerTailored("pangrove-hon-viet", PANGROVE);
 
-/** The other Legendary collections, whole: one line for each. */
+/** Whole collections drawn anew for 2.0, each listed in its own folder. */
 for (const [skin, costume] of Object.entries({ ...SUN_DYNASTY }))
   offerTailored(skin, costume);
 

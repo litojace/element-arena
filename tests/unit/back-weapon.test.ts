@@ -349,7 +349,6 @@ const SLUNG = [
   "halcyra-neon-campus",
   "lumoth-hero-squad",
   "mossloth-stars-stripes",
-  "mossloth-sun-dynasty",
   "mystowl-hero-squad",
   "mystowl-stars-stripes",
   "mystowl-wa-no-kokoro",

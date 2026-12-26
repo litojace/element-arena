@@ -37,9 +37,7 @@ afterEach(() => {
 describe("costumes on the redesigned champions", () => {
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["cindrake", "sun-dynasty", "hat", "skin-modern-sun"],
     ["cindrake", "neon-campus", "hat", "skin-modern-campus"],
-    ["pangrove", "sun-dynasty", "flame", "skin-modern-sun"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
   ] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
@@ -103,7 +101,6 @@ describe("costumes on the redesigned champions", () => {
   it.each([
     ["hero-squad", "skin-modern-hero"],
     ["sky-pirates", "skin-modern-pirates"],
-    ["sun-dynasty", "skin-modern-sun"],
     ["grand-prix", "skin-modern-racing"],
   ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
     expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
