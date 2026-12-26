@@ -41,7 +41,6 @@ const APPROVED: Record<string, number> = {
   "auralynx-goldmend": 63,
   "lumoth-starweaver": 11,
   "terradon-world-shell": 377,
-  "terradon-goldmend": 713,
 };
 
 test("what a Mythical holds up is clear of its face in profile", async ({

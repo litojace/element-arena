@@ -423,7 +423,7 @@ function detail(ctx: FxContext, art: SkinArt) {
 }
 
 /** How high the rune shards orbit: under the chin of every champion. */
-const SHARDS_UP = -7;
+const SHARDS_UP = -3;
 
 /**
  * The Void Knights' Awakening effects, in each knight's rune colour.
@@ -461,6 +461,8 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
       size: 1.6 * sc,
       color: Math.random() < 0.6 ? color : hot,
       shape: "spark",
+      // Behind the knight: never a scratch across its face.
+      behind: true,
     });
   if (stage < 2) quietRing(ctx, color);
   else if (!ctx.noGround) {
@@ -493,7 +495,7 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
     runeSeal(ctx, color, hot);
     // Three rune shards orbit at the hips, clear of the chin.
     for (let i = 0; i < 3; i++) {
-      const o = orbit(ctx, i, 3, 1100, 32, 8, SHARDS_UP);
+      const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);
       const tgt = o.front ? ctx.g : ctx.under;
       const s = 3.4 * sc;
       tgt.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);

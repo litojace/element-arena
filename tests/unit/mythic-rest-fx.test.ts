@@ -13,7 +13,7 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 /**
  * What a Mythical wears in light at rest (owner, 26 Dec): a ring at its feet
  * from Stage I, a plain ring of runes on a Void Knight's back, motes that
- * never cross a Goldmend's face, and shards clear of the chin.
+ * never cross a face, and shards clear of the chin.
  */
 type Call = { name: string; args: unknown[] };
 function recorder() {
@@ -80,6 +80,13 @@ describe("a Mythical's light at rest", () => {
     },
   );
 
+  it("keeps every mote behind a Void Knight too", () => {
+    const r = rest();
+    drawSkinFx(r.ctx, SKIN_ART["voltkit-stormcrown"], 3);
+    expect(r.motes.length).toBeGreaterThan(0);
+    expect(r.motes.every((m) => m.behind)).toBe(true);
+  });
+
   it("puts one still ring under a Stage I, and more at Stage II", () => {
     const at = (draw: (ctx: FxContext, stage: number) => void) =>
       [1, 2].map((stage) => {
@@ -92,6 +99,18 @@ describe("a Mythical's light at rest", () => {
     expect(
       at((c, s) => drawSkinFx(c, SKIN_ART["voltkit-stormcrown"], s)),
     ).toEqual([2, 4]);
+  });
+
+  it("keeps a Void Knight's shards at the hips, under every chin", () => {
+    const tops: number[] = [];
+    for (let now = 0; now < 7_000; now += 100) {
+      const r = rest({ now, ambient: false });
+      drawSkinFx(r.ctx, SKIN_ART["voltkit-stormcrown"], 3);
+      for (const c of [...r.front, ...r.behind])
+        if (c.name === "strokeTriangle") tops.push(c.args[1] as number);
+    }
+    expect(tops.length).toBeGreaterThan(0);
+    expect(Math.min(...tops)).toBeGreaterThan(FEET_Y - 16);
   });
 
   it("draws the seal of runes only: no closed shape, no triangle", () => {

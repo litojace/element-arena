@@ -124,4 +124,4 @@ export function groundRing(
  * still, with nothing turning on it.
  */
 export const quietRing = (ctx: FxContext, color: number) =>
-  groundRing(ctx, 56 * ctx.sc, color, 0.4, 1.4 * ctx.sc, true);
+  groundRing(ctx, 56 * ctx.sc, color, 0.55, 1.6 * ctx.sc, true);
