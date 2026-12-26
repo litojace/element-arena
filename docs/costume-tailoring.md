@@ -16,7 +16,8 @@ first. A skin keeps its name, id, theme, main colors, price and effects.
    the coordinating session before drawing.
 2. **Look up the real garment**, and note in `docs/<collection>-references.md`
    what is sourced and what is our choice, as
-   [hon-viet-references.md](hon-viet-references.md) does.
+   [hon-viet-references.md](hon-viet-references.md) and
+   [wa-no-kokoro-references.md](wa-no-kokoro-references.md) do.
 3. **Draw it** in `skins/tailored/<collection>/<champion>/` (Hồn Việt's are in
    `costumes/`), one file a piece: `cloth.ts` (colors), the garment,
    `sleeves.ts`, `headwear.ts`, what it holds, and `index.ts`, which exports the
@@ -33,25 +34,29 @@ a script asks for it.
 
 ## The kit (`apps/client/src/skins/tailored/`)
 
-| To make                              | Take                                                                                                            |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Cloth and its light                  | `fabric.ts`: `fabric("silk" / "cotton" / "hemp", …)`, `clothFill`                                               |
-| Folds, hems, seams, stitches         | `folds.ts`: `fold`, `fading`, `hem`, `seam`, `stitches`, `headShade`                                            |
-| Anything printed or sewn on          | `drape.ts`: `drape` (the body's width at each height), `on.spot`, `on.level`, `sewn`                            |
-| A front or back, joined to its arms  | `bodice.ts`, `armhole.ts`                                                                                       |
-| Both sleeves, in every view and pose | `pair-of-sleeves.ts`: `pairOfSleeves(cut, arms)`; `sleeve.ts` for the cut (`ease`, `cuff`, `worn`, `cuff.worn`) |
-| A side-closing gown with a collar    | `five-panel-gown.ts` (`fivePanelGown`), its parts in `five-panel.ts`                                            |
-| A shirt buttoned down the middle     | `buttoned-shirt.ts` (`buttonedShirt`)                                                                           |
-| A crossed front held by a belt       | No shared piece yet: start from `costumes/auralynx/jacket.ts` and take out what the second one shares           |
-| Trousers, long or rolled, their seat | `trousers.ts`: `trousersOf`, `seatOf` under a coat that ends above the belly                                    |
-| A pleated skirt                      | `pleats.ts`                                                                                                     |
-| Something held in an open paw        | `holding.ts`: `holding(sleeves, held)`                                                                          |
-| Something gripped                    | `closed-paw.ts`: `closedOn` (the hand, the thing, then three toes over it)                                      |
-| A wrapped headcloth                  | `props/wound-cloth.ts`, `props/khan-dong.ts`; a band round the measured head: `props/tilted-ring.ts`            |
-| Ribbons that fly, two of a kind      | `ribbon.ts`; `pair.ts`                                                                                          |
-| A light                              | `glow.ts`                                                                                                       |
-| Duskveil's robe, Tidefin's fins      | `wraith.ts`; `fins.ts`                                                                                          |
-| A Mythical's armor, robes and wings  | `armor/`, `vestment/`, `chest.ts`, `back-cloth.ts`, `arms-in.ts`                                                |
+| To make                                     | Take                                                                                                                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Cloth and its light                         | `fabric.ts`: `fabric("silk" / "cotton" / "hemp", …)`, `clothFill`                                                       |
+| Folds, hems, seams, stitches                | `folds.ts`: `fold`, `fading`, `hem`, `seam`, `stitches`, `headShade`                                                    |
+| Anything printed or sewn on                 | `drape.ts`: `drape` (the body's width at each height), `on.spot`, `on.level`, `sewn`                                    |
+| A front or back, joined to its arms         | `bodice.ts`, `armhole.ts`                                                                                               |
+| Both sleeves, in every view and pose        | `pair-of-sleeves.ts`: `pairOfSleeves(cut, arms)`; `sleeve.ts` for the cut (`ease`, `cuff`, `worn`, `cuff.worn`)         |
+| A side-closing gown with a collar           | `five-panel-gown.ts` (`fivePanelGown`), its parts in `five-panel.ts`                                                    |
+| A shirt buttoned down the middle            | `buttoned-shirt.ts` (`buttonedShirt`)                                                                                   |
+| A crossed front (left over right)           | `crossed-front.ts` (`crossedFront`)                                                                                     |
+| A band down an open front                   | `collar-band.ts` (`collarBand`); a haori or a happi: `wa-no-kokoro/mossloth/haori.ts`, `wa-no-kokoro/cindrake/happi.ts` |
+| A hakama; an obi and its bow                | `hakama.ts`; `wa-no-kokoro/obi.ts`                                                                                      |
+| Laced armor, waves, hemp leaves, snow rings | `wa-no-kokoro/laced-plates.ts`; `wa-no-kokoro/patterns.ts`                                                              |
+| A twisted cord or headband                  | `edging.ts` (`twistedCord`)                                                                                             |
+| Trousers, long or rolled, their seat        | `trousers.ts`: `trousersOf`, `seatOf` under a coat that ends above the belly                                            |
+| A pleated skirt                             | `pleats.ts`                                                                                                             |
+| Something held in an open paw               | `holding.ts`: `holding(sleeves, held)`                                                                                  |
+| Something gripped                           | `closed-paw.ts`: `closedOn` (the hand, the thing, then three toes over it)                                              |
+| A wrapped headcloth                         | `props/wound-cloth.ts`, `props/khan-dong.ts`; a band round the measured head: `props/tilted-ring.ts`                    |
+| Ribbons that fly, two of a kind             | `ribbon.ts`; `pair.ts`                                                                                                  |
+| A light                                     | `glow.ts`                                                                                                               |
+| Duskveil's robe, Tidefin's fins             | `wraith.ts`; `fins.ts`                                                                                                  |
+| A Mythical's armor, robes and wings         | `armor/`, `vestment/`, `chest.ts`, `back-cloth.ts`, `arms-in.ts`                                                        |
 
 What a costume can say of itself (`ownCrest`, `bareWrists`, `heldOff`,
 `onShoulders`, `headdress` …) is explained in `types.ts`; `wear.ts` puts the
