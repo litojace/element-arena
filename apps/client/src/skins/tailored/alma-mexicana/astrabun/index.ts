@@ -101,7 +101,7 @@ const { front, hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = pairOfSleeves(
   { fabric: TEAL, ink: INK, ease: [2.6, 3.4, 4.6], worn: strips },
   {
-    front: endingAt(hold!, 0.64),
+    front: endingAt(hold!, 0.58),
     left: endingAt(front, 0.64),
     near: endingAt(holdSide!, 0.64),
   },
@@ -204,10 +204,10 @@ const star = (k: Kit, dir: RedesignView) => {
 // --------------------------------------------------------------- The stick
 /** For the paw that held its mallet. */
 const STICK: Record<RedesignView, Stick> = {
-  down: { foot: [130, 169], top: [172, 88] },
+  down: { foot: [129.2, 165.5], top: [171.2, 84.5] },
   left: { foot: [111, 152], top: [33, 122] },
   // Its arm is mirrored from behind (REAR_ARMS_MIRRORED).
-  up: { foot: [130, 169], top: [172, 88] },
+  up: { foot: [129.2, 165.5], top: [171.2, 84.5] },
 };
 const stick = (dir: RedesignView) =>
   stood(STICK[dir], (long) => {
@@ -243,9 +243,9 @@ const stick = (dir: RedesignView) =>
 /** Its white mitt closed on the stick, at rest; a raised one swings it. */
 const MITT = { lit: "#ffffff", mid: "#fdeefa", deep: "#e6bfe4", ink: INK };
 const GRIP: Record<RedesignView, { at: Pt; wrist: Pt }> = {
-  down: { at: [139.4, 151], wrist: [135.6, 141] },
+  down: { at: [138.6, 147.5], wrist: [135, 137.5] },
   left: { at: [99.6, 147.6], wrist: [105, 137] },
-  up: { at: [139.4, 151], wrist: [135.6, 141] },
+  up: { at: [138.6, 147.5], wrist: [135, 137.5] },
 };
 const inMallet = (
   { dir, arms }: TailorView,
@@ -258,7 +258,6 @@ const inMallet = (
       fur: MITT,
       ...GRIP[dir],
       lean: leanOf(STICK[dir]),
-      size: 1.1,
     },
     () => stick(dir),
   );

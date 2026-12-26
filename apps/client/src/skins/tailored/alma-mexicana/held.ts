@@ -2,7 +2,12 @@ import { group, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
 import { slungProp } from "../../modern-designs";
-import { closedOn, gripOf, type ClosedPaw, type HandOf } from "../closed-paw";
+import {
+  closedOn,
+  hangingFrom,
+  type ClosedPaw,
+  type HandOf,
+} from "../closed-paw";
 import type { Kit, TailoredLayers, TailorView } from "../types";
 
 /** Where a stick stands: its lower end, and the end it points to. */
@@ -28,7 +33,7 @@ interface Grip {
   at: Pt;
   wrist: Pt;
 }
-type Paw = Pick<ClosedPaw, "fur" | "claws" | "size">;
+type Paw = Pick<ClosedPaw, "fur" | "claws">;
 /**
  * In the paw that never casts, which is on the viewer's right from behind. It
  * is gone in a raised paw: held as at rest it would hang upside down.
@@ -53,9 +58,24 @@ const drawnAs =
 /** A stick in the fist, both its ends past it, clear of the cheek. */
 export type HeldStick = Stick & Grip;
 export const ASIDE: Record<RedesignView, HeldStick> = {
-  down: { foot: [59.6, 164], top: [24, 76], at: [54, 150], wrist: [63, 139] },
-  left: { foot: [66, 160], top: [14, 82], at: [58, 148], wrist: [70, 138] },
-  up: { foot: [140.4, 164], top: [176, 76], at: [146, 150], wrist: [137, 139] },
+  down: {
+    foot: [66.6, 158.3],
+    top: [31, 70.3],
+    at: [61, 144.3],
+    wrist: [68.5, 135],
+  },
+  left: {
+    foot: [73.6, 151.4],
+    top: [7.4, 85.1],
+    at: [63.4, 141.2],
+    wrist: [72, 134.4],
+  },
+  up: {
+    foot: [133.4, 158.3],
+    top: [169, 70.3],
+    at: [139, 144.3],
+    wrist: [131.5, 135],
+  },
 };
 export const stickInPaw =
   (
@@ -93,7 +113,7 @@ export const hungFromPaw =
       return closedOn(
         whose,
         // Across the handle, the knuckles on top.
-        { ...paw, at, wrist, lean: -90 * gripOf(whose).knuckles },
+        { ...paw, at, wrist, lean: hangingFrom(whose) },
         drawnAs(
           name,
           (k) => group(drawn(k), `translate(${at.join(" ")})`),

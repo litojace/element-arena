@@ -56,8 +56,8 @@ const prism = (k: Kit, stage: number, ray: boolean) =>
   stone(k, "point", WARE, [0, -26], 3.4 + stage * 0.5) +
   goldwork(k, "socket", "M-6 11H6L4 19H-4Z", [-5, 11, 5, 19]);
 const HELD = {
-  down: { at: [64, 153], lean: -66, staff: 34 },
-  up: { at: [136, 153], lean: 66, staff: 34 },
+  down: { at: [64.3, 151.3], lean: -66, staff: 34 },
+  up: { at: [135.7, 151.3], lean: 66, staff: 34 },
   left: { at: [71, 154], lean: -86, staff: 33 },
 } as const;
 /** How much of the lean the arch keeps: it stands up on its staff. */

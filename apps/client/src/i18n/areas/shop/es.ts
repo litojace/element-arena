@@ -63,7 +63,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.astral-court.skinText":
     "Terciopelo de medianoche, bordados de constelaciones y diademas de cristal",
   "shop.collection.abyssal-expedition.skinText":
-    "Trajes de presión, visores de vidrio y equipo de mar profundo para cada quien",
+    "Un equipo de mar profundo: cada quien con su oficio y su lucecita",
   "shop.collection.nova-vanguard.skinText":
     "Traje y equipo de héroe original, un efecto propio, y su propio aterrizaje y victoria de héroe",
   "shop.collection.sky-pirates.skinText":
@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "Un impermeable y su propia forma de no mojarse; el impulso deja gotitas de lluvia",
   "shop.collection.grand-prix.skinText":
-    "Un traje de carreras con los colores de su equipo, un número que se ilumina, su propio casco y una estela de humo de llantas",
+    "Su propio atuendo de carrera, un detalle que brilla suave y una estela de humo de llantas",
   "shop.collection.sun-dynasty.skinText":
     "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol de palacio",
   "shop.collection.wa-no-kokoro.skinText":

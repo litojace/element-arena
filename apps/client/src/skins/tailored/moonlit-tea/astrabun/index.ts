@@ -23,6 +23,8 @@ export const ASTRABUN: TailoredCostume = {
         over: (k) => robe(view)(k) + (dir === "up" ? bow(dir)(k) : ""),
       },
       flame: { over: pin(dir) },
+      // From the front a tip of its tail showed as a scrap under the mallet's paw.
+      ...(dir === "down" && { tail: { keep: "" } }),
     };
   },
 };

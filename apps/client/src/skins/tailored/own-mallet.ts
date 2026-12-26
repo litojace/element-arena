@@ -36,6 +36,6 @@ const drawn = ({ ink, wood, handle: [[x, y], [fx, fy]] }: PawOnMallet) => {
 export const malletInPaw = (paw: PawOnMallet): TailoredLayer =>
   closedOn(
     { dir: "down", arm: "armR" },
-    { ...paw, size: 1.05, forearm: MALLET, behindCuff: true },
+    { ...paw, forearm: MALLET, behindCuff: true },
     () => drawn(paw),
   );

@@ -24,7 +24,7 @@ describe("a costume over bare wrists", () => {
   afterEach(() => useRedesign("auralynx", null));
   it.each(["rest", "raised"] as const)("takes the crystal off, %s", (arms) => {
     expect(arm(null, arms)).toContain(CORD);
-    expect(arm("auralynx-abyssal-expedition", arms)).toContain(CORD);
+    expect(arm("auralynx-wayfarer", arms)).toContain(CORD);
     expect(arm("auralynx-hon-viet", arms)).not.toContain(CORD);
   });
 });

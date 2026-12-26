@@ -22,10 +22,10 @@ const sleeves = sleevesPawOut(
 );
 const held = hungInPaw(
   "balloon-anchor",
-  { ...PAW, size: 1.1 },
+  PAW,
   {
-    down: { at: [50, 141], wrist: [61, 134] },
-    left: { at: [53, 142], wrist: [66, 135] },
+    down: { at: [58.5, 138.9], wrist: [67.5, 127.9] },
+    left: { at: [60.8, 140], wrist: [71.8, 128] },
   },
   balloonAnchor,
 );

@@ -11,7 +11,7 @@ const PATH: DrakePath = {
   x: 0,
   foot: 0,
   top: -500,
-  round: 56,
+  round: 72,
   turns: 2.4,
   start: Math.PI,
 };

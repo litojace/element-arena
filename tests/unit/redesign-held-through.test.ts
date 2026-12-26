@@ -1,6 +1,5 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { ARM_POSES } from "../../apps/client/src/champion-redesign/plush/arm-poses";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
@@ -96,38 +95,6 @@ describe("a held thing goes through the fist", () => {
 
   it("today's Voltkit keeps its string, with no stick", () => {
     expect(part("voltkit", "down", "hua-yun", "armR")).not.toContain("#c8a05a");
-  });
-});
-
-describe("a plate on the wrist", () => {
-  const plate = (id: CharacterId, dir: View, arm: "armL" | "armR") =>
-    /data-wrist="1" transform="translate\(([\d.]+) ([\d.]+)\)/
-      .exec(part(id, dir, "abyssal-expedition", arm))
-      ?.slice(1)
-      .map(Number);
-
-  it.each(["auralynx", "tidefin"] as const)(
-    "%s's Abyssal plate is off the paw, and on today's body as it was",
-    (id) => {
-      expect(plate(id, "down", "armR"), "today").toBeUndefined();
-      polish(id);
-      const rest = ARM_POSES[id]!;
-      const spine = (rest.hold ?? rest.front).spine;
-      const [px, py] = spine[spine.length - 1]!;
-      const paw = [100 + (px - 100) * 0.86, 172 + (py - 172) * 0.86];
-      const [x, y] = plate(id, "down", "armR")!;
-      expect(Math.hypot(x! - paw[0]!, y! - paw[1]!)).toBeGreaterThan(8);
-    },
-  );
-
-  it("is mirrored on the other arm and in the other profile", () => {
-    polish("auralynx");
-    const [x, y] = plate("auralynx", "down", "armR")!;
-    expect(plate("auralynx", "down", "armL")).toEqual([200 - x!, y]);
-    const [sx, sy] = plate("auralynx", "left", "armR")!;
-    const [rx, ry] = plate("auralynx", "right", "armR")!;
-    expect(rx).toBeCloseTo(200 - sx!);
-    expect(ry).toBe(sy);
   });
 });
 

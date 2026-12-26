@@ -12,7 +12,9 @@ import { playScene } from "../../apps/client/src/skins/mythic-moments/scene";
 import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
 import {
   IRON,
+  MARKS,
   STEEL,
+  type Uv,
 } from "../../apps/client/src/skins/mythic-moments/void-stone";
 import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
 import {
@@ -346,5 +348,38 @@ describe("Mythicals' own moments", () => {
       "pyranda-harvest-moon",
     ]);
     expect(voidTone(SKIN_ART["voltkit-stormcrown"]!)!.metal).toBe(STEEL);
+  });
+  it("cuts marks made up for the game: no open bend, no stroke on another, no bare diamond", () => {
+    // Every rune letter is a stave with something on it, a bend, or a bare
+    // diamond (Laguz, Kaunan, Ingwaz).
+    const turn = (a: Uv, b: Uv, c: Uv) =>
+      (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const pieces = (stroke: Uv[]) =>
+      stroke.slice(1).map((b, i): [Uv, Uv] => [stroke[i]!, b]);
+    const overlap = ([a, b]: [Uv, Uv], [c, d]: [Uv, Uv]) =>
+      [0, 1].every(
+        (n) =>
+          Math.max(Math.min(a[n]!, b[n]!), Math.min(c[n]!, d[n]!)) <=
+          Math.min(Math.max(a[n]!, b[n]!), Math.max(c[n]!, d[n]!)),
+      );
+    const meet = ([a, b]: [Uv, Uv], [c, d]: [Uv, Uv]) =>
+      overlap([a, b], [c, d]) &&
+      turn(a, b, c) * turn(a, b, d) <= 0 &&
+      turn(c, d, a) * turn(c, d, b) <= 0;
+    MARKS.forEach((mark, n) => {
+      expect(mark.length, `mark ${n}`).toBeGreaterThan(1);
+      for (const stroke of mark)
+        expect(
+          stroke.length === 2 || String(stroke[0]) === String(stroke.at(-1)),
+          `mark ${n}: straight or closed`,
+        ).toBe(true);
+      mark.forEach((one, i) => {
+        for (const other of mark.slice(i + 1))
+          expect(
+            pieces(one).some((p) => pieces(other).some((q) => meet(p, q))),
+            `mark ${n}: strokes apart`,
+          ).toBe(false);
+      });
+    });
   });
 });
