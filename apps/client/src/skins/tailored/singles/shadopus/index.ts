@@ -117,9 +117,9 @@ const FACE = {
 };
 /** The lure, bent forward over the brow from the top of the hood. */
 const LURE = {
-  down: { stalk: "M100 35Q99 12 115 12Q122 13 122 18", at: [122, 22] },
-  left: { stalk: "M97 35Q95 10 78 11Q70 13 70 18", at: [70, 22] },
-  up: { stalk: "M100 35Q101 12 85 12Q78 13 78 18", at: [78, 22] },
+  down: { stalk: "M100 35Q99 12 115 12Q122 13 122 18", at: [122, 23] },
+  left: { stalk: "M97 35Q95 10 78 11Q70 13 70 18", at: [70, 23] },
+  up: { stalk: "M100 35Q101 12 85 12Q78 13 78 18", at: [78, 23] },
 } as const;
 const lure = (k: Kit, dir: RedesignView) => {
   const {
@@ -127,7 +127,7 @@ const lure = (k: Kit, dir: RedesignView) => {
     at: [x, y],
   } = LURE[dir];
   return (
-    softGlow(k, "lure", "#8dfff0", [x, y, 22], 1) +
+    softGlow(k, "lure", "#8dfff0", [x, y, 16.5], 1) +
     line(stalk, INK, 6.4) +
     line(stalk, "#4c7fae", 3.2) +
     dot(x, y, 7.4, 7.4, INK) +

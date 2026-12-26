@@ -487,7 +487,7 @@ const lines: Lines<typeof shop> = {
     "紙凧のしま模様となびくリボン。ダッシュで紙吹雪",
   "shop.skin.voltkit-neon-arcade": "ネオン・アーケード",
   "shop.skin.voltkit-neon-arcade.text":
-    "ネオン縁のボンバー、ピンクのサングラスと光るジョイスティック。ヒットでピクセル火花",
+    "ネオン縁のボンバー、ピンクのサングラスと光るレバー。ヒットでピクセル",
   "shop.skin.voltkit-arc-unit": "アークユニット",
   "shop.skin.voltkit-arc-unit.text":
     "クロームに金の塗装、Vフィンのヘッドセット、アークコアの首輪とジェットパック",
@@ -663,7 +663,7 @@ const lines: Lines<typeof shop> = {
     "折り紙の帽子としまのコート。ダッシュでスパイスがふわっ",
   "shop.skin.pyranda-fireside-knit": "暖炉のニット",
   "shop.skin.pyranda-fireside-knit.text":
-    "ざっくりケーブルセーター、ぽんぽん帽と湯気の立つココア。ココアゴールドのスキル",
+    "ケーブルセーター、ぽんぽん帽と湯気のココア。ココアゴールドのスキル",
   "shop.skin.pyranda-afterburner": "アフターバーナー",
   "shop.skin.pyranda-afterburner.text":
     "さび色の装甲、Vフィンとシアンのアフターバーナー",

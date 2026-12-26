@@ -1,4 +1,10 @@
-import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  flat,
+  group,
+  line,
+  mirrored,
+} from "../../../../champion-redesign/kit";
 import { DUSKVEIL_HOOD } from "../../../../champion-redesign/plush/duskveil";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
@@ -77,21 +83,30 @@ const DROPS: Record<"front" | "side", Parameters<typeof runs>[3]> = {
     [132, 84, 4.6],
   ],
 };
-/** Run down the hood from its tip, inside the hood's own outline. */
+/**
+ * Burnt down to here: the hood's curl is gone, so that the flame in its place
+ * stays inside the picture's frame (tests/visual/picture-frame.spec.ts).
+ */
+const BURNT = 26;
+const BELOW = `M20 ${BURNT}H180V150H20Z`;
+/** Run down the hood from its top, inside the hood's own outline. */
 const onHood = (k: Kit, dir: RedesignView) => {
   const seen = dir === "left" ? "side" : "front",
     shape = DUSKVEIL_HOOD[seen];
   const wax =
     k.cut(
-      runs(k, "hoodwax", "M160 0H40", DROPS[seen], 48) +
-        line("M99 26Q95 40 82 50", "#ffffff", 2.4, 0.95),
-      shape,
-    ) + k.cut(line(shape, INK, 2.1), "M40 0H160V56H40Z");
+      k.cut(
+        runs(k, "hoodwax", "M160 0H40", DROPS[seen], 48) +
+          line("M99 30Q95 41 82 50", "#ffffff", 2.4, 0.95),
+        shape,
+      ),
+      BELOW,
+    ) + k.cut(line(shape, INK, 2.1), `M40 ${BURNT}H160V56H40Z`);
   return dir === "up" ? mirrored(wax) : wax;
 };
 /** The flame at the hood's tip, on its wick. */
 const flame = (k: Kit) =>
-  softGlow(k, "flame", "#ffd98a", [0, -10, 25], 1) +
+  softGlow(k, "flame", "#ffd98a", [0, -11, 20], 1) +
   line("M0 3Q1 -1 0 -4", INK, 2.6) +
   k.form(
     "M0 -24Q8 -14 7.4 -7Q6.4 0 0 0Q-6.4 0 -7.4 -7Q-7.4 -12 -3.4 -16Q-.8 -19 0 -24Z",
@@ -110,12 +125,16 @@ const flame = (k: Kit) =>
       0.95,
     ),
   );
-/** Where the hood's tip bends over. */
-const TIP: Record<RedesignView, string> = {
-  down: "translate(110 13) scale(.62)",
-  left: "translate(105 13) scale(.62)",
-  up: "translate(90 13) scale(.62)",
-};
+/** The middle of the hood where it is burnt down. */
+const TIP: Record<RedesignView, number> = { down: 103, left: 99, up: 97 };
+/** The soft rim of wax round the wick, one drop over its edge, and the flame. */
+const candleTop = (k: Kit) =>
+  k.form(
+    "M-9 1Q-9.4 -3 0 -3Q9.4 -3 9 1Q9 4 6.6 4.2Q5 9.4 2.4 4.4Q-2 5.8 -5 4.4Q-8.8 4.6 -9 1Z",
+    WAX.base,
+    dot(0, -0.4, 5.6, 1.4, WAX.deep) +
+      line("M-6.6 1.8Q-3 3.4 0 3", "#ffffff", 1.4, 0.9),
+  ) + group(flame(k), "translate(0 -.6) scale(.58)");
 
 /** The dish it stands in, worn as a collar: a turned rim, and a ring to carry it by. */
 const dish = (k: Kit, dir: RedesignView) => {
@@ -209,7 +228,12 @@ export const CANDLELIGHT: TailoredCostume = {
             shoulder: { over: (k: Kit) => dish(k, dir) },
           }),
       tail: lampTurnedLow(dir),
-      flame: { over: (k) => onHood(k, dir) + group(flame(k), TIP[dir]) },
+      head: { keep: BELOW },
+      flame: {
+        over: (k) =>
+          onHood(k, dir) +
+          group(candleTop(k), `translate(${TIP[dir]} ${BURNT})`),
+      },
     };
   },
 };

@@ -542,7 +542,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.auralynx-jade-temple.text": "비취 주먹과 빨간 술",
   "shop.skin.auralynx-stained-glass": "스테인드글라스",
   "shop.skin.auralynx-stained-glass.text":
-    "스테인드글라스 단을 두른 유리장이 로브와 빛나는 작은 창, 타격하면 유리 조각",
+    "유리장이의 스테인드글라스 로브와 빛나는 작은 창, 유리 조각 타격",
   "shop.skin.auralynx-prism-mech": "프리즘 메카",
   "shop.skin.auralynx-prism-mech.text":
     "페리윙클 장갑판, V핀 헤드셋, 시안 프리즘 코어",
@@ -639,7 +639,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-frost-fuse.text": "얼음 털과 방울 모자, 대시하면 눈송이",
   "shop.skin.coilemur-tesla-coil": "테슬라 코일",
   "shop.skin.coilemur-tesla-coil.text":
-    "발명가의 고무 앞치마, 올려 쓴 고글과 빛나는 구리 코일, 찌릿찌릿 전기",
+    "발명가의 고무 앞치마, 고글과 빛나는 구리 코일, 찌릿찌릿 전기",
   "shop.skin.coilemur-tesla-frame": "테슬라 프레임",
   "shop.skin.coilemur-tesla-frame.text":
     "헤어라인 강철, 코일 더듬이와 노란 테슬라 불빛",
@@ -660,7 +660,7 @@ const lines: Lines<typeof shop> = {
     "종이접기 모자와 줄무늬 코트, 대시하면 향신료가 폴폴",
   "shop.skin.pyranda-fireside-knit": "벽난로 니트",
   "shop.skin.pyranda-fireside-knit.text":
-    "도톰한 꽈배기 스웨터, 방울 모자와 김 나는 코코아, 코코아 골드 스킬",
+    "꽈배기 스웨터, 방울 모자와 김 나는 코코아, 코코아 골드 스킬",
   "shop.skin.pyranda-afterburner": "애프터버너",
   "shop.skin.pyranda-afterburner.text":
     "녹슨 주황빛 장갑판, V핀과 시안 애프터버너",

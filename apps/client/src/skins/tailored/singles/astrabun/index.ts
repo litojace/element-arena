@@ -186,7 +186,7 @@ const antenna = (k: Kit) => {
 };
 const cap = (k: Kit, dir: RedesignView) =>
   fullCap(k, dir, CAP) +
-  group(antenna(k), `translate(${dir === "left" ? 95 : 100} 48)`);
+  group(antenna(k), `translate(${dir === "left" ? 95 : 100} 48) scale(.87)`);
 
 /** Astrabun "Space Cadet": first day of moon school, and it brought its own mallet. */
 export const SPACE_CADET: TailoredCostume = {

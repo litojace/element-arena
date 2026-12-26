@@ -584,7 +584,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mystowl-witchs-familiar.text": "Mũ nhọn và bong bóng thuốc",
   "shop.skin.mystowl-clockwork": "Máy Đồng Hồ",
   "shop.skin.mystowl-clockwork.text":
-    "Áo gi lê thợ đồng hồ, mũ chóp và đồng hồ quả quýt phát sáng; Tia Mắt Thứ Ba hình kim đồng hồ",
+    "Mũ chóp thợ đồng hồ, đồng hồ quả quýt phát sáng; Tia Mắt Thứ Ba hình kim",
   "shop.skin.mystowl-psi-core": "Lõi Psi",
   "shop.skin.mystowl-psi-core.text":
     "Giáp hồng, râu cảm biến và lõi psi xanh ngọc",
@@ -645,7 +645,7 @@ const lines: Lines<typeof shop> = {
     "Lông băng giá và mũ len quả bông; lướt là để lại bông tuyết",
   "shop.skin.coilemur-tesla-coil": "Cuộn Tesla",
   "shop.skin.coilemur-tesla-coil.text":
-    "Tạp dề cao su nhà phát minh, kính đẩy lên trán, cuộn đồng phát sáng; xung điện lách tách",
+    "Tạp dề cao su, kính nhà phát minh, cuộn đồng phát sáng; xung điện lách tách",
   "shop.skin.coilemur-tesla-frame": "Khung Tesla",
   "shop.skin.coilemur-tesla-frame.text":
     "Thép xước, râu cuộn dây và đèn tesla vàng",
@@ -750,7 +750,7 @@ const lines: Lines<typeof shop> = {
     "Đốm xanh cỏ ba lá và vòng hoa; lướt là lá rơi",
   "shop.skin.astrabun-space-cadet": "Học Viên Vũ Trụ",
   "shop.skin.astrabun-space-cadet.text":
-    "Bộ đồ du hành phồng, huy hiệu mặt trăng và mũ gắn ăng-ten phát sáng; chiêu xanh ngọc",
+    "Đồ du hành phồng, huy hiệu mặt trăng và ăng-ten phát sáng; chiêu xanh ngọc",
   "shop.skin.astrabun-warp-unit": "Đơn Vị Dịch Chuyển",
   "shop.skin.astrabun-warp-unit.text":
     "Giáp tím nhạt, vây chữ V giữa hai tai và phản lực dịch chuyển hồng",
@@ -832,7 +832,7 @@ const lines: Lines<typeof shop> = {
     "Khăn len trên bộ lông phủ sương; lướt là để lại bông tuyết",
   "shop.skin.mossloth-bonsai-keeper": "Người Giữ Bonsai",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "Tạp dề làm vườn, kéo giắt hông và chậu bonsai nở hoa trên đầu; chiêu hoa nở",
+    "Tạp dề làm vườn, kéo và chậu bonsai nở hoa trên đầu; chiêu hoa nở",
   "shop.skin.mossloth-treehugger": "Ôm Cây Mk",
   "shop.skin.mossloth-treehugger.text":
     "Giáp kaki, tai nghe có ốp tai tròn và lõi bạc hà",

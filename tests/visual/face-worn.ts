@@ -36,6 +36,8 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "mystowl-neon-campus": "round glasses",
   "pangrove-hua-yun": "the cords of its bamboo hat, down the cheeks",
   "pyranda-arirang": "a fleece hat whose flaps cover the ears",
+  "shadopus-anglerlight":
+    "an oilskin hood round the face, which is drawn without its blindfold",
   "shadopus-grand-prix": "a headset mic",
   "shadopus-hon-viet":
     "an opera general's face paint, and the helmet's guard round the cheek",

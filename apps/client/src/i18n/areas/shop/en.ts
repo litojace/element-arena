@@ -600,7 +600,7 @@ export const shop = {
   "shop.skin.mystowl-witchs-familiar.text": "A pointed hat and potion bubbles",
   "shop.skin.mystowl-clockwork": "Clockwork",
   "shop.skin.mystowl-clockwork.text":
-    "A clockmaker's waistcoat, top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
+    "A clockmaker's top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
   "shop.skin.mystowl-psi-core": "Psi Core",
   "shop.skin.mystowl-psi-core.text":
     "Pink plating, sensor antennae and a cyan psi core",
@@ -662,7 +662,7 @@ export const shop = {
     "Icy fur and a pom-pom hat; dashing leaves snowflakes",
   "shop.skin.coilemur-tesla-coil": "Tesla Coil",
   "shop.skin.coilemur-tesla-coil.text":
-    "An inventor's rubber apron, goggles up, a glowing copper coil; a crackling pulse",
+    "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
   "shop.skin.coilemur-tesla-frame": "Tesla Frame",
   "shop.skin.coilemur-tesla-frame.text":
     "Brushed steel, coil antennae and yellow tesla lights",
@@ -683,7 +683,7 @@ export const shop = {
     "A folded paper hat and a striped coat; dashing puffs spice",
   "shop.skin.pyranda-fireside-knit": "Fireside Knit",
   "shop.skin.pyranda-fireside-knit.text":
-    "A chunky cable sweater, a bobble hat and a steaming mug of cocoa; cocoa-gold skills",
+    "A cable sweater, a bobble hat and a steaming cocoa; cocoa-gold skills",
   "shop.skin.pyranda-afterburner": "Afterburner",
   "shop.skin.pyranda-afterburner.text":
     "Rust-orange plating, a V-fin and cyan afterburners",
@@ -767,7 +767,7 @@ export const shop = {
     "Clover-green spots and a flower crown; dashing drops leaves",
   "shop.skin.astrabun-space-cadet": "Space Cadet",
   "shop.skin.astrabun-space-cadet.text":
-    "A puffy space suit, a moon patch and a cap with a glowing antenna; cyan skills",
+    "A puffy space suit, a moon patch and a glowing antenna; cyan skills",
   "shop.skin.astrabun-warp-unit": "Warp Unit",
   "shop.skin.astrabun-warp-unit.text":
     "Lilac plating, a V-fin between its ears and pink warp jets",
@@ -851,7 +851,7 @@ export const shop = {
     "A knitted scarf over frosty fur; dashing leaves snowflakes",
   "shop.skin.mossloth-bonsai-keeper": "Bonsai Keeper",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "A gardener's apron, shears on the belt and a blooming bonsai on its head; blossom skills",
+    "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",
   "shop.skin.mossloth-treehugger": "Treehugger Mk",
   "shop.skin.mossloth-treehugger.text":
     "Khaki armor, a headset with ear pods and a mint core",

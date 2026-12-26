@@ -1232,7 +1232,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "clockwork",
     "Clockwork",
     "epic",
-    "A clockmaker's waistcoat, top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
+    "A clockmaker's top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
     "arcade",
   ),
   skin(
@@ -1401,7 +1401,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tesla-coil",
     "Tesla Coil",
     "epic",
-    "An inventor's rubber apron, goggles up, a glowing copper coil; a crackling pulse",
+    "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
     "arcade",
   ),
   skin(
@@ -1445,7 +1445,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "fireside-knit",
     "Fireside Knit",
     "epic",
-    "A chunky cable sweater, a bobble hat and a steaming mug of cocoa; cocoa-gold skills",
+    "A cable sweater, a bobble hat and a steaming cocoa; cocoa-gold skills",
     "winter",
   ),
   skin(
@@ -1639,7 +1639,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "space-cadet",
     "Space Cadet",
     "epic",
-    "A puffy space suit, a moon patch and a cap with a glowing antenna; cyan skills",
+    "A puffy space suit, a moon patch and a glowing antenna; cyan skills",
     "arcade",
   ),
   skin(
@@ -1827,7 +1827,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bonsai-keeper",
     "Bonsai Keeper",
     "epic",
-    "A gardener's apron, shears on the belt and a blooming bonsai on its head; blossom skills",
+    "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",
     "garden",
   ),
   skin(

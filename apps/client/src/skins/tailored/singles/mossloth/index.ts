@@ -118,8 +118,8 @@ export const BONSAI_KEEPER: TailoredCostume = {
           group(
             bonsai(k),
             dir === "up"
-              ? "translate(100 55) scale(-.88 .88)"
-              : `translate(${dir === "left" ? 99 : 100} 55) scale(.88)`,
+              ? "translate(100 55) scale(-.79 .79)"
+              : `translate(${dir === "left" ? 99 : 100} 55) scale(.79)`,
           ),
       },
     };
