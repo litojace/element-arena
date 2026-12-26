@@ -22,6 +22,8 @@ export interface CoatCut {
   hem: number;
   /** Half its width at the hem. */
   flare: number;
+  /** How much lower it hangs in the middle: a poncho's point. */
+  sag?: number;
 }
 const n = (v: number) => +v.toFixed(1);
 /** On from the first of these points in quadratic bends, as every cut is drawn. */
@@ -51,7 +53,7 @@ const TORSO: readonly Pt[] = [
   [31.4, 143],
 ];
 /** A cut from its half widths, neck to hem. */
-const cutOf = (halves: readonly Pt[]): Cut => {
+const cutOf = (halves: readonly Pt[], sag = SAG): Cut => {
   const [flare, end] = halves[halves.length - 1];
   const cut = (side: Side) => {
     const [middle, share] = MIDDLE[side];
@@ -60,7 +62,7 @@ const cutOf = (halves: readonly Pt[]): Cut => {
     const [left, right] = [edge(-1), edge(1)],
       half = flare * share;
     return {
-      shape: `M${left[0].join(" ")}${bends(left)}Q${n(middle - half * 0.5)} ${n(end + SAG)} ${middle} ${n(end + SAG)}Q${n(middle + half * 0.5)} ${n(end + SAG)} ${n(middle + half)} ${end}${bends([...right].reverse())}Z`,
+      shape: `M${left[0].join(" ")}${bends(left)}Q${n(middle - half * 0.5)} ${n(end + sag)} ${middle} ${n(end + sag)}Q${n(middle + half * 0.5)} ${n(end + sag)} ${n(middle + half)} ${end}${bends([...right].reverse())}Z`,
       on: drape(
         halves
           .slice(1)
@@ -70,7 +72,7 @@ const cutOf = (halves: readonly Pt[]): Cut => {
                 y,
                 n(middle - across * share),
                 n(middle + across * share),
-                SAG,
+                SAG + ((sag - SAG) * (y - 112)) / (end - 112),
               ] as const,
           ),
       ),
@@ -86,14 +88,17 @@ const cutOf = (halves: readonly Pt[]): Cut => {
 export const coatCut = ({ hem: end, flare }: CoatCut): Cut =>
   cutOf([...TORSO.filter(([, y]) => y < end - 6), [flare, end]]);
 /** A cape over the shoulders and the arms, `hem` down. */
-export const capeCut = ({ hem: end, flare }: CoatCut): Cut =>
-  cutOf([
-    [16, 106],
-    [27, 111],
-    [35, 119],
-    [n(35 + (flare - 35) * 0.6), n(119 + (end - 119) * 0.5)],
-    [flare, end],
-  ]);
+export const capeCut = ({ hem: end, flare, sag }: CoatCut): Cut =>
+  cutOf(
+    [
+      [16, 106],
+      [27, 111],
+      [35, 119],
+      [n(35 + (flare - 35) * 0.6), n(119 + (end - 119) * 0.5)],
+      [flare, end],
+    ],
+    sag,
+  );
 
 export interface Raincoat {
   cut: Cut;
@@ -101,8 +106,8 @@ export interface Raincoat {
   ink: string;
   /** Its thick turned hem, in the same cloth or another. */
   edge?: Fabric;
-  /** What closes it, drawn round (0, 0), and at which heights. */
-  closed: { drawn: string; at: readonly number[]; size?: number };
+  /** What closes it, drawn round (0, 0), and at which heights; it hangs open without. */
+  closed?: { drawn: string; at: readonly number[]; size?: number };
   /** The flap that covers the opening, from the closure's line outward. */
   flap?: number;
   /** Sewn on it, over its folds and under its closures: a pocket, dots. */
@@ -155,9 +160,11 @@ export const raincoat = (
       (sewnOn?.(kit, on, dir) ?? "") +
       (dir === "up"
         ? vent(on, cloth, end)
-        : stormFlap(on, cloth, c + flap, end + 2)) +
+        : !closed
+          ? ""
+          : stormFlap(on, cloth, c + flap, end + 2)) +
       hem(on.level(end - 0.4), cloth, edge.base, edge.light, 2.5) +
-      (dir === "up"
+      (dir === "up" || !closed
         ? ""
         : closures(on, c, closed.at, closed.drawn, closed.size)),
   });
