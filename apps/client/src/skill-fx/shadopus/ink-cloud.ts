@@ -24,8 +24,12 @@ const R = 78;
 const ROLLS = 230;
 /** The puff over Shadopus is gone by now (ms). */
 const HIDES = 340;
-/** The cloud's eyes: how far from its middle to each side, and up. */
-const EYES = { apart: 10, up: 24 };
+/**
+ * The cloud's eyes: how far from its middle to each side, and how far in front
+ * of the feet. Behind them they would glow through the thin Shadopus its own
+ * player and allies see standing there, as white cheeks.
+ */
+const EYES = { apart: 11, before: 17 };
 
 interface Billow extends Pt {
   r: number;
@@ -141,8 +145,8 @@ function burst(
       }),
       lit,
     );
-    eyes(fx.floorSolid, k, 1);
     hides(ms);
+    eyes(fx.floorSolid, k);
   });
 
   /** How wide open the cloud's eyes are at `k` of its time, 0 to 1. */
@@ -152,12 +156,12 @@ function burst(
     return awake * (1 - 0.9 * blink);
   }
   /** Its two eyes, where it burst: a soft glow and the bright of the eye. */
-  function eyes(g: G, k: number, alpha: number) {
+  function eyes(g: G, k: number) {
     const open = openAt(k),
-      seen = alpha * smoothstep(0, 0.6, open);
+      seen = smoothstep(0, 0.6, open);
     if (seen <= 0) return;
     for (const side of [-1, 1]) {
-      const at = [x + side * EYES.apart, foot - EYES.up] as const;
+      const at = [x + side * EYES.apart, foot + EYES.before] as const;
       for (const [wide, high, share] of [
         [21, 17, 0.2],
         [16, 12.5, 0.32],
@@ -172,8 +176,7 @@ function burst(
     }
   }
 
-  /** The puff Shadopus goes in, no wider than itself; the eyes show in it
-   * first. */
+  /** The puff Shadopus goes in, no wider than itself. */
   function hides(ms: number) {
     const k = ms / HIDES;
     if (k >= 1) return;
@@ -196,7 +199,6 @@ function burst(
       })),
       lit,
     );
-    eyes(g, ms / lasts, fade);
   }
 }
 
