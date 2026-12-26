@@ -18,7 +18,8 @@ rule: a mark is there to say what struck, then to be gone.
 4. **The edge goes first.** A bright line or tint says "this hurts". It is read
    as the blow lands and gone about a third of a second later (`struckEdge`;
    `edgeLeft` for an area that lasted, both in `ultimate-fx/floor-edge.ts`).
-   Only quiet, matt marks stay.
+   Only quiet, matt marks stay. An ultimate's area drawn in `fx.essential` keeps
+   its own timing, and an edge stays for as long as it can hit.
 5. **Everything fades,** in about one to three seconds; nothing is cut in one
    frame. Something live that ends (a flood, a safe ring) goes through
    `Lingering` (`apps/client/src/lingering.ts`) or `kit/vanished.ts`.
@@ -57,20 +58,37 @@ Look at them all on four courts with
 
 ## Boss rings against what they hit
 
-Every round boss hit is warned of by a true circle at exactly the hit's
-radius; none is squashed to 82% as the champions' rings were. The server hits
-a raider whose middle is nearer than the radius plus the raider's own 24 px,
-so anyone whose body touches the ring is hit. `boss-hit-rings.test.ts` holds it.
+Every round boss hit is warned of by a true circle at exactly the radius the
+server uses; none is squashed to 82% as the champions' rings were. Each hit was
+landed alone in the server's own simulation, on a raider moved out in 2 px steps
+above, below, left and right. **Reaches** is how far off the edge of a body
+still gets hit (the server adds the body's 24 px). **Drawn** is read from the
+drawing's own calls. `boss-hit-rings.test.ts` holds the drawn half.
 
-| Boss        | True circles at the full radius           | Drawn another way                                                            |
-| ----------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| Cragmuff    | Slam, Twin Slam, Share, Eruption, Debris  |                                                                              |
-| Tidelotl    | Geyser, Dive (once it stops following)    | Prison: the raider's own bubble                                              |
-| Inkpurr     | Pounce, Curse, Pulse                      | Snuff: the lamp's light; Split: the bodies                                   |
-| Snoozaku    | Twin Dream, Falling Stars, Dream Sequence | Lullaby: rolling rings; Dream Bubbles                                        |
-| Prismell    | Eclipse                                   | Halo Crush: a ring that closes to its radius; Refraction, Light Relay: beams |
-| Lumiwick    | Ember Rain, Heat Mark                     | Flame Ring: a ring that grows                                                |
-| Storm Twins | Static Field, Thunderclap                 | Overload, Polarity: their own hoops and pads                                 |
+| Boss        | Attack                        | Server radius | Reaches, all four ways               | Drawn, high and wide (radius) | Gap  |
+| ----------- | ----------------------------- | ------------- | ------------------------------------ | ----------------------------- | ---- |
+| Cragmuff    | Slam                          | 240           | 238                                  | 240                           | none |
+|             | Slam, last phase              | 320           | 320 (code)                           | 320                           | none |
+|             | Twin Slam, inner ring         | 215           | 214                                  | 215                           | none |
+|             | Share                         | 125           | 124                                  | 125                           | none |
+|             | Eruption                      | 100           | 98                                   | 100                           | none |
+|             | Debris                        | 95            | 94                                   | 95                            | none |
+| Tidelotl    | Geyser                        | 85            | 84                                   | 85                            | none |
+|             | Dive, once it stops following | 110           | 108                                  | 110                           | none |
+| Inkpurr     | Pounce                        | 105           | 104                                  | 105                           | none |
+|             | Nightmare Pulse               | 260           | 254–264 (it takes the boss's middle) | 260                           | none |
+| Snoozaku    | Falling Stars                 | 64            | 62                                   | 64                            | none |
+| Prismell    | Eclipse                       | 135           | 134                                  | 135                           | none |
+| Lumiwick    | Ember Rain                    | 48            | 46                                   | 48                            | none |
+|             | Heat Mark                     | 140           | 138                                  | 140                           | none |
+| Storm Twins | Static Field                  | 100           | 100 (code)                           | 100                           | none |
+|             | Thunderclap                   | 180           | 180                                  | 180                           | none |
+
+Not in the table, since no still circle is the hit: Inkpurr's Curse (120 px)
+follows one raider and lands on nobody else; Snuff's dark is a true circle of
+the lamp's radius (code); Prismell's Halo Crush, Lumiwick's Flame Ring and
+Snoozaku's Lullaby are rings that move; Snoozaku's dreams are runes to enter;
+the rest are lines, beams, cones and tiles.
 
 ## Every skill, and what was decided
 
@@ -108,7 +126,7 @@ by.
 |           | Chestnut Storm (ult)                   | soot 1.5, gold edge 0.45                                                               | Mend: a scorch a blast, 2.6 s; edge first                                               |
 | Lumoth    | Glint, Wing Dust, Kindle               | nothing                                                                                | Fine: light and dust                                                                    |
 |           | Eyespot Flash                          | rays and gold edge 220 px to 0.53                                                      | Lighter: edge gone by 0.35                                                              |
-|           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Lighter: edge first, wings as before                                                    |
+|           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Fine: its edge is the server's true area (`fx.essential`), so its timing stays          |
 | Sunbara   | Sunseed                                | nothing                                                                                | Fine                                                                                    |
 |           | Yuzu Toss                              | juice 0.31 / 0.62, a bright ring as long                                               | Lighter: ring first, juice stays to dry                                                 |
 |           | Warm Spring                            | fades 0.56, steam cut in one frame                                                     | Mend: steam fades too                                                                   |
@@ -157,7 +175,7 @@ by.
 | Shadopus  | Tentacle Lash                          | nothing                                                                                | Fine                                                                                    |
 |           | Ink Jet, Ink Strike                    | ink, 0.3 / 0.62                                                                        | Fine                                                                                    |
 |           | Ink Cloud                              | pool, 1.2                                                                              | Fine                                                                                    |
-|           | Kraken Grasp (ult)                     | pool 90 px 0.59 / 0.95, bright edge 0.2 / 0.5                                          | Lighter: edge gone by 0.3; the ink stays                                                |
+|           | Kraken Grasp (ult)                     | pool 90 px 0.59 / 0.95, bright edge 0.2 / 0.5                                          | Fine: the same                                                                          |
 | Pangrove  | Scale Swipe                            | cuts, 0.30                                                                             | Fine                                                                                    |
 |           | Tongue Grapple                         | nothing                                                                                | Fine                                                                                    |
 |           | Scale Shrapnel                         | leaf plates, 0.62                                                                      | Fine                                                                                    |

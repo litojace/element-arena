@@ -62,7 +62,7 @@ const HITS: [RaidBossId, RaidWarning["kind"][]][] = [
   ["grumblecrag", ["twin-slam", "slam", "share", "eruption", "debris"]],
   ["tidewyrm", ["geyser", "dive"]],
   ["gloomshade", ["pounce", "curse", "pulse"]],
-  ["somnara", ["twin-dream", "falling-stars", "dream-sequence"]],
+  ["somnara", ["falling-stars"]],
   ["prismatail", ["eclipse"]],
   ["emberwing", ["ember-rain", "heat-mark"]],
   ["storm-twins", ["static-field", "thunderclap"]],
