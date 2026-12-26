@@ -4,6 +4,8 @@ import {
   creatureSvg,
   creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
+import { BACK_WEAPON_LAYER } from "../../apps/client/src/champion-redesign/back-weapon";
+import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
 import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { partsFor } from "../../apps/client/src/animation/assets";
@@ -95,6 +97,28 @@ describe("tailored costumes behind their preview switch", () => {
       expect(missing, `${dir}: named but not drawn`).toEqual([]);
     }
   });
+  // Tidefin draws the blade on its back to strike: the great shell and the
+  // leviathan's jaws were on that layer, and swung round in its paw.
+  it.each(TAILORED.filter((s) => redesignOf(championOf(s))?.backWeapon))(
+    "leaves nothing of %s's back for the paw to take",
+    (skin) => {
+      const costume = tailoredFor(skin)!;
+      if (!costume.whole) return;
+      for (const dir of ["down", "left", "up"] as const)
+        for (const stage of [1, 2, 3]) {
+          const worn = costume.dress({
+            dir,
+            armsDir: armsDrawnAs(championOf(skin), dir),
+            arms: "raised",
+            stage,
+            small: false,
+          });
+          expect(worn[BACK_WEAPON_LAYER], `${dir}, stage ${stage}`).toBe(
+            undefined,
+          );
+        }
+    },
+  );
   // Shadopus's shoulder flaps were on a layer the rig didn't draw: there in
   // every still picture, gone in the game.
   it.each(TAILORED)("puts all of %s on layers the rig draws", (skin) => {

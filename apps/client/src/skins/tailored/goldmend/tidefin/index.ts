@@ -23,7 +23,7 @@ const SLEEVE: SleeveCut = {
  * never runs dry. Its own blade stays ashore.
  *
  * - Stage I: the gown, the diadem, the ewer.
- * - Stage II: its halo, a second wave on the shoulders, a train of jade silk.
+ * - Stage II: its halo, a second wave on the shoulders, a train of sea-blue silk.
  * - Stage III: the great shell it was born in open behind it, spray on the
  *   halo.
  */
@@ -46,7 +46,7 @@ export const CELADON_TIDE: TailoredCostume = {
         garment: gown(view),
         shoulders: mantle(view),
         neck: collar(view),
-        ...(view.stage > 1 && { back: back(view) }),
+        ...(view.stage > 1 && { back: back(view), backOn: "wings" }),
       }),
     };
   },

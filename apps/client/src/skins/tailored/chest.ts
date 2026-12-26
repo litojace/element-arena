@@ -9,7 +9,8 @@ interface Chest {
   /** Hung on the back of one without wings: a cape, a wheel. */
   back?: Piece;
   /** Its layer. Not every rig draws a back piece (partsFor,
-   * animation/assets.ts): on the others it lies under what is on the wings'. */
+   * animation/assets.ts), and Tidefin's paw takes what is there to strike
+   * (Redesign.backWeapon): on these it lies under what is on the wings'. */
   backOn?: "backpiece" | "wings";
   /** The front's drawing turned round from behind (pair.ts): one texture for
    * both, so the collar is not drawn on it. */

@@ -55,6 +55,9 @@ Each costume's `index.ts` says what every stage adds.
   not in the game: pass `backOn: "wings"` to `dressedChest`
   (`tests/unit/tailored-preview.test.ts` checks it). Add each new skin to a
   group in `scripts/costumes-2-0/groups.ts`, so a match and the Lobby show it.
+- **Tidefin's paw takes its back piece to strike** (`Redesign.backWeapon`), so what
+  a whole costume hangs there goes on the wings' layer too. Look at every skin in
+  a film (`scripts/champion-redesign/skin-moves.ts`): no still picture shows it.
 - **Look for faces.** Two slanted arms over an empty middle read as a frown at
   battle size: give a wheel, a flake or a fan a clear hub.
 - **From behind, the skin's gold halo effect turns in front of a Goldmend.** Keep

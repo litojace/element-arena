@@ -42,6 +42,7 @@ export const ABYSSAL_REAVER: TailoredCostume = {
         shoulders: pauldrons(view),
         neck: gorget(view, IRON),
         back: back(view),
+        backOn: "wings",
       }),
     };
   },
