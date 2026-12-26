@@ -134,7 +134,7 @@ const LESS: Record<string, number> = {
   "halcyra-sky-pirates down propeller-pack": 0.01,
   // Cyber. In the paw in front: from behind a membrane or a wing hangs between.
   "voltkit-arc-unit up battery": 0.15,
-  "lumoth-photon up signal-lamp": 0.15,
+  "lumoth-photon up signal-lamp": 0.07,
   "mystowl-psi-core up robot-chick": 0.45,
   "glacelle-cryo-unit up ice-pop": 0.5,
   // One down each side: the body stands between them.
