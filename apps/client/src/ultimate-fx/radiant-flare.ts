@@ -15,8 +15,9 @@ import {
   type Shot,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
-import { SQ, onRing } from "./solids";
+import { SQ, landingOf, onRing } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
+import { comesIn } from "./still-fade";
 
 /**
  * Lumoth · Radiant Flare: "A flare at your aim draws nearby enemies in for 2
@@ -48,18 +49,6 @@ const wingLook = (color: number): WingLook => ({
   light: WHITE,
   gold: GOLD,
 });
-/** Where the ability's aim puts it (the server clamps it the same way). */
-function aimSpot(
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-) {
-  const d = Math.min(a.range, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-}
 
 const line = new SmoothLine();
 /** The outer edge, where the pull begins: short dashes turning inward. */
@@ -256,7 +245,7 @@ function windup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    spot = aimSpot(a, x, y, angle, aimX, aimY),
+    spot = landingOf(a, x, y, angle, aimX, aimY),
     look = wingLook(color);
   fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
   fx.floorSolid
@@ -288,15 +277,20 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
 ) => {
   const fx = fxFor(scene);
   fx.ultimate(SUN);
-  shot(fx.reduced ? 160 : 420, (k) => {
+  const still = fx.reduced,
+    lasts = still ? 320 : 420;
+  shot(lasts, (k) => {
     mothWings(
       fx.floorSolid,
       x,
       y - 22,
-      46 + 22 * ease(k),
-      ease(Math.min(1, k * 2.2)),
+      46 + 22 * (still ? 1 : ease(k)),
+      still ? 1 : ease(Math.min(1, k * 2.2)),
       wingLook(color),
-      0.9 * (1 - k),
+      0.9 *
+        (still
+          ? comesIn((k * lasts) / 1000) * (1 - smoothstep(0.4, 1, k))
+          : 1 - k),
     );
   });
   fx.burst({
@@ -368,7 +362,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
     hung = hang(g.scene, z, lifeOf(z, progress), now),
     seen = (fx.time - hung.since) / 1000,
-    come = fx.reduced ? 1 : smoothstep(-0.02, COMES, seen);
+    come = smoothstep(-0.02, COMES, seen);
   // Where it will burst is told at once; where it pulls from never goes.
   lureFloor(fx, hung, come, smoothstep(-0.05, TOLD, seen), 1);
   hungLantern(fx, hung, come, 1);
@@ -512,17 +506,19 @@ function burstOpen(
     drag: 1.6,
   });
   fx.shake(200, 0.005);
-  const lasts = fx.reduced ? 260 : 620;
+  const lasts = fx.reduced ? 420 : 620;
   shot(lasts, (k) => {
     const stays = 1 - smoothstep(0, GOES, (k * lasts) / 1000);
     if (hung && stays > 0) {
       lureFloor(fx, hung, stays, stays, stays);
       hungLantern(fx, hung, 1, stays);
     }
-    const out = ease(Math.min(1, k * 4.5)),
-      gone = Math.min(1, (1 - k) * 2.2);
-    fx.glow(x, y - 30, 56, WHITE, 0.6 * Math.max(0, 1 - k / 0.16));
-    fx.glow(x, y, r * 0.9, GOLD, 0.35 * (1 - k), true);
+    // Reduce motion: the wings lie open, and fade in.
+    const come = fx.reduced ? comesIn((k * lasts) / 1000) : 1,
+      out = fx.reduced ? 1 : ease(Math.min(1, k * 4.5)),
+      gone = come * Math.min(1, (1 - k) * 2.2);
+    fx.glow(x, y - 30, 56, WHITE, 0.6 * come * Math.max(0, 1 - k / 0.16));
+    fx.glow(x, y, r * 0.9, GOLD, 0.35 * come * (1 - k), true);
     // All it hits lights up at the hit: the wings unfold inside it.
     fx.essential(() => {
       fx.floorSolid
