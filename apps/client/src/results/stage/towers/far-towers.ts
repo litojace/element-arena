@@ -4,6 +4,7 @@
  * haze and its windows lit. Loaded and drawn while the match loads
  * (ground.ts).
  */
+import { pictureReady } from "../../../art/picture-ready";
 import type { SpireZoneTheme } from "../../../spire-court-art";
 import { airOf, thin } from "./air";
 import { TOWERS, TOWERS_BOX, windowsOf } from "./plan";
@@ -21,7 +22,7 @@ function picture() {
   if (!loading) {
     const image = new Image();
     image.src = url;
-    loading = image.decode().then(
+    loading = pictureReady(image).then(
       () => image,
       () => {
         console.warn(`results: the far towers did not load (${url})`);

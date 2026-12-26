@@ -1,0 +1,18 @@
+The Plaza at night, High, standing still: GPU process ms a frame on a software GPU, arms taking turns in one page.
+
+First, four turns:
+P hooked none halos bulbs cores wire, lights 60
+P today: 517 488 535 497 | mean 509
+P none: 425 484 481 446 | mean 459
+P nohalos: 493 512 487 533 | mean 506
+P nobulbs: 480 506 507 506 | mean 500
+P nocores: 496 509 488 534 | mean 507
+P nowire: 560 468 457 487 | mean 493
+P bycolour: 465 507 447 458 | mean 469
+P atlas: 479 486 502 508 | mean 494
+
+Again, twelve turns:
+P hooked none halos bulbs cores wire, lights 60
+P today: 562 481 506 536 503 491 485 489 466 489 489 512 | mean 501
+P bycolour: 502 481 484 521 496 510 505 482 527 488 487 507 | mean 499
+P none: 484 470 492 476 460 451 450 446 442 466 442 437 | mean 460

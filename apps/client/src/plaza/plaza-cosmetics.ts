@@ -21,9 +21,11 @@
  * as in a match (plaza-still.ts).
  *
  * A crowd costs a phone's GPU: only you and the few nearest to you
- * (WornOptions.full) get a skin's ambient particles and play victory
- * finales; everyone keeps its ornaments (signatures, details), entrances
- * and the skin's own moments.
+ * (WornOptions.full) get a skin's ambient particles and play the big scenes:
+ * victory finales, entrances that draw, and those a skin brings of its own
+ * (own-scene.ts). Everyone keeps its ornaments (signatures, details), its
+ * landing and its burst. Who is near is settled as a move begins
+ * (settleNear), so no scene appears, goes or thins out as people walk by.
  */
 import type Phaser from "phaser";
 import {
@@ -55,12 +57,16 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { plazaFxAngle, type PlazaView } from "./plaza-view";
-import { STILL_AT_MS } from "../skins/still-skin";
+import { STILL_AT_MS, type Chance } from "../skins/still-skin";
+import { type PieceSlot, type StillWearer } from "../skins/still-piece";
+import { playedPieces } from "../skins/still-skin-piece";
+import type { SceneOut } from "../skins/own-scene";
 import {
-  drawPlazaPiece,
+  drawPlazaMoment,
   heldShed,
   stillPieceOver,
-  type PlazaPiece,
+  type MomentSide,
+  type PlazaMoment,
 } from "./plaza-still";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
@@ -275,8 +281,18 @@ export interface SkinFxState {
   /** When the victory started (ms), and whether its first frame is next. */
   cheerAt: number | null;
   cheerFirst: boolean;
-  /** Reduce motion: the still piece showing, and where it stands. */
-  piece?: PlazaPiece & { at: { x: number; y: number; sc: number } };
+  /** Whether its scenes play whole: one of the few near enough (settleNear). */
+  near: boolean;
+  /** When that was last settled for a move (ms): it holds while one plays. */
+  nearAt: number;
+  /** Why the skin's own scene stays out of the entrance and of the victory
+   *  under way ("worn": the one picked plays), settled as each starts. */
+  greetOut?: SceneOut;
+  cheerOut?: SceneOut;
+  /** How much of the wearer its skin's moment lets show (showWearer). */
+  seen?: number;
+  /** Reduce motion: the still moment showing, and who it hangs round. */
+  moment?: PlazaMoment & { wearer: StillWearer };
 }
 const state = (g: Ctx, b: Wearer, now: number) => {
   let s = b.sfx;
@@ -294,6 +310,8 @@ const state = (g: Ctx, b: Wearer, now: number) => {
       greetAt: null,
       cheerAt: null,
       cheerFirst: false,
+      near: false,
+      nearAt: -Infinity,
     };
   if (s.backOn !== g) {
     s.back = canvasGraphics(g) as unknown as G;
@@ -316,6 +334,8 @@ const pending = (b: Wearer) =>
     greetAt: null,
     cheerAt: null,
     cheerFirst: false,
+    near: false,
+    nearAt: -Infinity,
   });
 /** Play this fighter's entrance (the Entrance slot, the skin's landing). */
 export function greetWearer(b: Wearer) {
@@ -345,6 +365,21 @@ const HEAD_TOP_ART = 55;
  *  step's bob and the jump taken back out, which artPoint adds. */
 const standing = (b: Wearer) =>
   plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
+/**
+ * Settles, as an entrance or a victory starts, whether it plays whole, and
+ * leaves that be until it is over: people walking by change nothing under way.
+ */
+function settleNear(b: Wearer, s: SkinFxState, o: WornOptions) {
+  const starts = s.greet || s.cheerFirst,
+    over = o.now - s.nearAt > PLAZA_VICTORY_S * 1000;
+  if (starts || over) s.near = !!o.full;
+  if (!starts) return;
+  s.nearAt = o.now;
+  const outOf = (worn?: string | null): SceneOut | undefined =>
+    !s.near ? "crowd" : worn ? "worn" : undefined;
+  if (s.greet) s.greetOut = outOf(b.entrance);
+  if (s.cheerFirst) s.cheerOut = outOf(b.victory);
+}
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -358,6 +393,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   if (o.reduced) s.particles.length = 0;
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
   s.at = o.now;
+  s.seen = 1;
   const sc = PLAZA_RIG_SCALE;
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
     head = artPoint(b, 100, HEAD_TOP_ART),
@@ -372,7 +408,9 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
   };
-  const chance = (rate: number, d: number) => Math.random() < rate * d;
+  settleNear(b, s, o);
+  const extras = s.near && !o.low;
+  const luck = (rate: number, d: number) => Math.random() < rate * d;
   const moving = (b.sp ?? 0) > 10;
   const greeting = s.greet && !o.reduced;
   if (s.greet && o.reduced) s.greetAt = o.now;
@@ -392,6 +430,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     now: number,
     dt: number,
     emit: (p: FxParticle) => void,
+    chance: Chance,
     layers: Pick<FxContext, "g" | "under" | "halo" | "haloBehind" | "rings">,
   ) =>
     drawSkinFx(
@@ -416,9 +455,10 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         defeated: false,
         greeting,
         celebrating: celebrating && !o.reduced,
+        sceneOut: greeting ? s.greetOut : s.cheerOut,
         knockedOut: false,
         ultimate: false,
-        ambient: !!o.full && !o.low,
+        ambient: extras,
         held: !!o.reduced,
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
@@ -427,6 +467,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         groundY: ground,
+        showWearer: (seen) => (s.seen = seen),
       },
       art,
       b.skin?.stage ?? 1,
@@ -436,7 +477,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       const facing = `${b.shown ?? b.view ?? "down"}${shownFace(b) > 0}`;
       const look = `${b.character}:${b.skin?.skin}:${b.skin?.stage ?? 1}`;
       s.particles = heldShed(
-        `${look}:${facing}:${!!o.full && !o.low}`,
+        `${look}:${facing}:${extras}`,
         x,
         y,
         faceOf({
@@ -446,8 +487,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           angle,
           facing: b.shown ?? b.view ?? "down",
         }),
-        (now, dt, emit) =>
-          drawSkin(art, now, dt, emit, { g: NONE, under: NONE }),
+        (now, dt, emit, chance) =>
+          drawSkin(art, now, dt, emit, chance, { g: NONE, under: NONE }),
       );
     }
     drawSkin(
@@ -455,6 +496,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       o.reduced ? STILL_AT_MS : o.now,
       o.reduced ? 0 : dt,
       o.reduced ? () => {} : emit,
+      luck,
       {
         g: s.front,
         under: s.back,
@@ -471,9 +513,28 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     );
   }
   s.halo = recorded(s.haloBack) || recorded(s.haloFront);
+  if (o.reduced) {
+    stepHeldMoment(
+      b,
+      o,
+      s,
+      { x, y: floor, sc },
+      {
+        standing: standing(b) / sc,
+        headX: (head.x - x) / sc,
+        angle,
+      },
+    );
+    heldMomentSide(g, o, s, "behindHalo");
+  }
   // Its far side and soft light, behind the fighter as the rest of `back`.
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
-  if (o.reduced) return holdWorn(g, b, o, s, { x, y: floor, sc });
+  if (o.reduced) {
+    heldMomentSide(g, o, s, "behind");
+    for (const p of s.particles)
+      if (p.behind) drawAnyParticle(s.back, p, 1 - p.age / p.life);
+    return;
+  }
   if (greeting && b.entrance) {
     playCollectionEntrance(emit, b.entrance, x, floor, sc);
     s.greetAt = o.now;
@@ -484,7 +545,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     s.greetAt != null &&
     !(
       b.entrance &&
-      o.full &&
+      s.greetOut === "worn" &&
       drawCollectionEntrance(
         s.back,
         b.entrance,
@@ -499,12 +560,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // A finale is the heaviest effect: twenty dancing at once halved the
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
-  if (s.cheerAt != null && b.victory && o.full)
+  if (s.cheerAt != null && b.victory && s.cheerOut === "worn")
     drawCollectionVictory(
       s.front,
       s.back,
       emit,
-      chance,
+      luck,
       b.victory,
       x,
       floor,
@@ -520,35 +581,52 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (p.behind) drawAnyParticle(s.back, p, 1 - p.age / p.life);
 }
 /**
- * Reduce motion: the Entrance or Victory under way, still, fading where it
- * began, and what the skin holds in the air. The heavy ones only for you and
- * the nearest few, as when they move.
+ * Reduce motion: the Entrance or Victory under way with the skin's own,
+ * still, fading where they began. The heavy ones worn only for you and the
+ * nearest few, as when they move.
  */
-function holdWorn(
-  g: Ctx,
+function stepHeldMoment(
   b: Wearer,
   o: WornOptions,
   s: SkinFxState,
-  at: { x: number; y: number; sc: number },
+  at: PlazaMoment["at"],
+  wearer: StillWearer,
 ) {
   const start = s.cheerAt ?? s.greetAt,
     slot = s.cheerAt != null ? "victory" : "entrance",
-    id = b[slot];
+    t = start == null ? 0 : (o.now - start) / 1000;
+  if (start == null || stillPieceOver(slot, t)) {
+    s.cheerAt = s.greetAt = null;
+    s.moment = undefined;
+    return;
+  }
   // One that has begun plays out, though others came nearer since.
-  const begun = s.piece?.slot === slot ? s.piece : undefined;
-  const shows =
-    begun || o.full || (slot === "entrance" && !DRAWN_ENTRANCES[id ?? ""]);
-  const t = start == null ? 0 : (o.now - start) / 1000;
-  const over = start == null || stillPieceOver(slot, t);
-  if (over) s.cheerAt = s.greetAt = null;
-  s.piece =
-    !over && id && shows ? { slot, id, t, at: begun?.at ?? at } : undefined;
-  if (s.piece)
-    drawPlazaPiece(g, gfx(g), s.piece, s.piece.at, "behind", pieceView(o));
-  for (const p of s.particles)
-    if (p.behind) drawAnyParticle(s.back, p, 1 - p.age / p.life);
+  const begun = s.moment?.slot === slot ? s.moment : undefined;
+  s.moment = begun
+    ? { ...begun, t }
+    : { slot, pieces: momentPieces(b, slot, s.near), at, wearer, t };
 }
-const pieceView = (o: WornOptions) => ({ flat: PLAZA_AURA_FLAT, plain: o.low });
+/** Draws one side of the still moment under way, if any. */
+function heldMomentSide(
+  g: Ctx,
+  o: WornOptions,
+  { moment }: SkinFxState,
+  side: MomentSide,
+) {
+  if (moment)
+    drawPlazaMoment(g, gfx(g), moment, side, {
+      flat: PLAZA_AURA_FLAT,
+      plain: o.low,
+      wearer: moment.wearer,
+    });
+}
+/** The piece worn in the slot or the skin's own scene, for one of the few
+ *  `near`; and a Legendary's landing under either. */
+function momentPieces(b: Wearer, slot: PieceSlot, near: boolean) {
+  const id = b[slot],
+    shows = near || (slot === "entrance" && !DRAWN_ENTRANCES[id ?? ""]);
+  return playedPieces(slot, b.skin?.skin, shows ? id : undefined, !near);
+}
 function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
   const s = b.sfx;
   if (!s) return;
@@ -557,12 +635,14 @@ function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
   replay(s.front, G);
   for (const p of s.particles)
     if (!p.behind) drawAnyParticle(G, p, 1 - p.age / p.life);
-  if (o.reduced && s.piece)
-    drawPlazaPiece(g, G, s.piece, s.piece.at, "front", pieceView(o));
+  if (o.reduced) heldMomentSide(g, o, s, "front");
 }
 
 /** Whether the wearer drew a halo last frame (halo-mask.ts). */
 export const wearsHalo = (b: Wearer) => !!b.sfx?.halo;
+/** How much of the fighter shows this frame, 0 to 1: less while its skin's
+ *  entrance closes round it. Call after drawWornBehind. */
+export const wearerSeen = (b: Wearer) => b.sfx?.seen ?? 1;
 /** What goes behind the fighter: call before drawing its sprite. */
 export function drawWornBehind(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, false);
