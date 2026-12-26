@@ -1,6 +1,6 @@
 import type { TailoredCostume } from "../../types";
 import { wingCaps } from "../../wing-caps";
-import { headdress } from "./headdress";
+import { headdress, tufts } from "./headdress";
 import { robe, SLEEVES } from "./robe";
 
 /**
@@ -13,6 +13,7 @@ export const MYSTOWL: TailoredCostume = {
   dress: ({ dir }) => ({
     wings: { over: wingCaps(dir, SLEEVES) },
     body: { over: robe(dir) },
+    earFar: { keep: tufts(dir) },
     flame: { over: headdress(dir) },
   }),
 };

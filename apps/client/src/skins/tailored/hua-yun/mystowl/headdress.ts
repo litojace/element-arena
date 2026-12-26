@@ -19,12 +19,12 @@ interface Fit {
   plumes: readonly (readonly Pt[])[];
 }
 const PLUME: readonly Pt[] = [
-  [128, 54],
-  [142, 36],
-  [157, 27],
-  [172, 28],
-  [183, 39],
-  [188, 55],
+  [130, 56],
+  [144, 38],
+  [157, 29],
+  [170, 29],
+  [179, 39],
+  [183, 54],
 ];
 const over = (run: readonly Pt[]) => run.map(([x, y]): Pt => [200 - x, y]);
 const FRONT: Fit = {
@@ -93,12 +93,12 @@ const FITS: Record<RedesignView, Fit> = {
     ],
     plumes: [
       [
-        [122, 54],
-        [137, 38],
-        [152, 30],
-        [166, 32],
-        [177, 43],
-        [182, 58],
+        [124, 56],
+        [139, 40],
+        [152, 32],
+        [165, 34],
+        [175, 45],
+        [179, 60],
       ],
     ],
   },
@@ -115,6 +115,16 @@ const FITS: Record<RedesignView, Fit> = {
 };
 /** The black cap it is all sewn to, over the crown of the head. */
 const CAP = fabric("silk", "#33202f", { light: "#8c6f92", deep: "#150a14" });
+/**
+ * Its two tall ear tufts stand up between the plumes; the lower ones are
+ * folded away under the headdress, where the plumes come out.
+ */
+const TUFTS = {
+  both: "M-40 -60H240V8H156L149 19L126 60H74L51 19L44 8H-40Z",
+  one: "M-40 -60H240V8H152L145 19L122 60H-40Z",
+};
+export const tufts = (dir: RedesignView) =>
+  dir === "left" ? TUFTS.one : TUFTS.both;
 const spread = (run: readonly Pt[], count: number): Pt[] =>
   Array.from({ length: count }, (_, i) => {
     const at = (i / (count - 1)) * (run.length - 1),
