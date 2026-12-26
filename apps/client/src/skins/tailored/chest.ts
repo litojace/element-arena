@@ -1,3 +1,4 @@
+import { group } from "../../champion-redesign/kit";
 import type {
   Kit,
   Piece,
@@ -31,6 +32,9 @@ interface Chest {
    * so what is slung on the back lies over it, on one picture with the collar
    * and over that too. Its cloak goes on the garment. */
   ownWings?: boolean;
+  /** How far under the kit's place its collar and what is on its shoulders sit
+   * in profile, for a jaw that hangs low there. */
+  lower?: number;
 }
 /**
  * What the torso wears, in as few pictures as the view allows: each is one
@@ -51,6 +55,7 @@ export const dressedChest = (
     backTurned,
     armsOver,
     ownWings,
+    lower = 0,
   }: Chest,
 ): TailoredLayers => {
   const hung: TailoredLayers = !back
@@ -58,7 +63,10 @@ export const dressedChest = (
     : backOn === "wings"
       ? { wings: { under: back } }
       : { backpiece: { over: back } };
-  const collared: Piece = (k) => shoulders(k) + neck(k);
+  const collared: Piece = (k) => {
+    const art = shoulders(k) + neck(k);
+    return dir === "left" && lower ? group(art, `translate(0 ${lower})`) : art;
+  };
   if (dir === "down")
     return {
       ...(armsOver

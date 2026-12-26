@@ -122,7 +122,7 @@ export const cape =
       (stage < 2
         ? ""
         : dir === "left"
-          ? saucer(k, "sn", "translate(108 124) rotate(4) scale(.9)")
+          ? saucer(k, "sn", "translate(108 128) rotate(4) scale(.9)")
           : saucer(k, "sr", "translate(136 121) rotate(30)") +
             mirrored(saucer(k, "sl", "translate(136 121) rotate(30)")))
     );

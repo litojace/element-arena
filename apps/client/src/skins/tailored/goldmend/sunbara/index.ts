@@ -48,6 +48,7 @@ export const DAWNGLAZE: TailoredCostume = {
         shoulders: clouds(view),
         neck: collar(view),
         armsOver: true,
+        lower: 3.6,
         ...(hung && { back: back(view), backOn: "wings", backTurned: true }),
       }),
     };

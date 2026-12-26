@@ -38,7 +38,7 @@ const plume = (k: Kit, stage: number) => {
           0.7,
         ),
     }),
-    `scale(${0.86 + stage * 0.08})`,
+    `scale(${0.9 + stage * 0.04})`,
   );
 };
 /** The rosette that holds the plume. */

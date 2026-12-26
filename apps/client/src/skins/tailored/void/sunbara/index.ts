@@ -42,6 +42,7 @@ export const ECLIPSE_TEMPLAR: TailoredCostume = {
         shoulders: pauldrons(view),
         neck: gorget(view, UMBRA),
         armsOver: true,
+        lower: 3.6,
         ...(hung && { back: back(view), backOn: "wings", backTurned: true }),
       }),
     };

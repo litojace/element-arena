@@ -26,14 +26,15 @@ const TOWEL: Record<TailorView["dir"], Omit<WoundBand, "turns" | "tones">> = {
       [142, 66],
       [143, 80],
     ],
+    // Low enough to cover the tufts on its brow.
     inner: [
-      [56, 84.6],
-      [65, 78.6],
-      [80, 73],
-      [100, 71],
-      [120, 73],
-      [135, 78.6],
-      [144, 84.6],
+      [56, 85.4],
+      [65, 81],
+      [80, 75.8],
+      [100, 73.6],
+      [120, 75.8],
+      [135, 81],
+      [144, 85.4],
     ],
     crossed: 3,
   },
@@ -126,7 +127,7 @@ const SAT: Record<TailorView["dir"], string> = {
   up: "translate(100 43) scale(.88)",
   left: "translate(101 43.4) rotate(3) scale(.86)",
 };
-const bowl = (k: Kit, stage: number) =>
+const bowl = (k: Kit, { dir, stage }: TailorView) =>
   k.form(
     MOUTH,
     k.linear(
@@ -140,7 +141,11 @@ const bowl = (k: Kit, stage: number) =>
     ),
     goldLine("M-31 0Q-30 -9 0 -9Q30 -9 31 0", 2),
   ) +
-  group(yuzu(k, "sun", 11.6), "translate(0 -4.6)") +
+  group(
+    yuzu(k, "sun", 11.6),
+    // Its leaf is on one side: on the other one from behind.
+    `translate(0 -4.6)${dir === "up" ? " scale(-1 1)" : ""}`,
+  ) +
   tile(k, "bowl", BOWL, WARE, {
     span: [-26, 0, 27, 28],
     rim: 1.5,
@@ -175,17 +180,19 @@ const glory = (k: Kit, stage: number) =>
     .slice(0, stage < 3 ? 0 : 3)
     .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 1.8))
     .join("");
-export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
+export const headgear = (view: TailorView): TailoredLayers => ({
   head: {
     over: (k) =>
-      towelEnd(k, dir) +
-      woundCloth(k, "towel", { ...TOWEL[dir], turns: 3, tones: TONES }) +
+      towelEnd(k, view.dir) +
+      woundCloth(k, "towel", { ...TOWEL[view.dir], turns: 3, tones: TONES }) +
       group(
         steam("M-28 -8Q-34 -12 -29 -17Q-25 -21 -30 -25", 2.6) +
-          (stage < 2 ? "" : steam("M29 -7Q24 -11 29 -16Q33 -20 30 -24", 2.6)) +
-          bowl(k, stage),
-        SAT[dir],
+          (view.stage < 2
+            ? ""
+            : steam("M29 -7Q24 -11 29 -16Q33 -20 30 -24", 2.6)) +
+          bowl(k, view),
+        SAT[view.dir],
       ),
   },
-  ...(stage > 1 && { flame: { over: (k: Kit) => glory(k, stage) } }),
+  ...(view.stage > 1 && { flame: { over: (k: Kit) => glory(k, view.stage) } }),
 });

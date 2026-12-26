@@ -69,7 +69,10 @@ export const armor =
       breast: BOX,
       emblem: (k, side) =>
         side
-          ? group(switches(k), "translate(84 136) skewY(4) scale(.62 .92)")
+          ? group(
+              switches(k),
+              "translate(84 136) matrix(1 .07 0 1 0 0) scale(.62 .92)",
+            )
           : group(switches(k), "translate(100 138) scale(1.02)") +
             rivets(GUNMETAL, [
               [78, 122],
@@ -78,13 +81,13 @@ export const armor =
     });
 
 /** Pauldrons, from Stage II: a round cap with an insulator standing on it. */
-const pauldron = (k: Kit, name: string, stage: number) =>
-  insulator(
-    k,
-    `${name}i`,
-    `translate(134 114) rotate(24) scale(${stage < 3 ? 0.92 : 1.1})`,
-    stage < 3 ? 1 : 2,
-  ) +
+const pauldron = (
+  k: Kit,
+  name: string,
+  stage: number,
+  stood = `translate(134 114) rotate(24) scale(${stage < 3 ? 0.92 : 1.1})`,
+) =>
+  insulator(k, `${name}i`, stood, stage < 3 ? 1 : 2) +
   plate(
     k,
     `${name}b`,
@@ -114,7 +117,8 @@ export const pauldrons =
       ? ""
       : dir === "left"
         ? group(
-            pauldron(k, "pn", stage),
+            // Clear of the jaw: leaned back, and shorter.
+            pauldron(k, "pn", stage, "translate(143 119) rotate(56) scale(.8)"),
             "translate(108 125) scale(.76 .94) translate(-130 -121)",
           )
         : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));

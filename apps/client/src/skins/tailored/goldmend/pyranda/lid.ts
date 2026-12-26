@@ -33,7 +33,7 @@ const RIM = {
 };
 /** The cozy: a cheek of it from the front, the nape in profile, all behind. */
 const COZY = {
-  down: "M51 82L61 81Q58 97 64 110Q59 114 55 111Q47 98 51 82Z",
+  down: "M50.4 82L59.6 81Q56.4 97 62 110Q57.6 114 54 111Q46.4 98 50.4 82Z",
   left: "M111 82Q140 90 150 102Q153 116 144 121Q130 125.6 118 121.4Q119 100 111 82Z",
   up: "M52 82Q100 62 148 82Q153 106 142 119Q121 126.6 100 126.6Q79 126.6 58 119Q47 106 52 82Z",
 };
@@ -130,7 +130,7 @@ const lid = (k: Kit, { dir, stage }: TailorView) => {
 /** Its halo, from Stage II: over the chestnut, between the ears. */
 const ROUND: Halo = {
   x: 100,
-  y: 15,
+  y: 15.8,
   rx: 17,
   ry: 4,
   light: WARE.light,

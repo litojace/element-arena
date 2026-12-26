@@ -26,7 +26,7 @@ const LAVA = {
   up: "M100 45L96 54L104 62L99 72L105 82L100 92M99 72L88 79L86 88M104 62L115 70L116 80L124 87",
 };
 /** A plate down each cheek, off the slope. */
-const CHEEK = "M53 82L61 80Q59 98 65 112L58 118Q49 100 53 82Z";
+const CHEEK = "M52.4 82L59.6 80Q57 98 62.6 112L57 117Q48.4 100 52.4 82Z";
 const smoke = {
   down: [
     [84, 27],

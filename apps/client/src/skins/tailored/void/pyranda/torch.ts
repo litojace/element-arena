@@ -51,7 +51,8 @@ const haft = (k: Kit, top: number) =>
 const HELD = {
   down: { at: [86, 149], lean: -60, haft: 36 },
   up: { at: [114, 149], lean: 60, haft: 36 },
-  left: { at: [69, 147], lean: -58, haft: 26 },
+  // Held low before it: the flame stays off its nose.
+  left: { at: [69, 147], lean: -72, haft: 25 },
 } as const;
 /** How much of the lean the bowl keeps: coals must not fall out. */
 const UPRIGHT = 0.45;

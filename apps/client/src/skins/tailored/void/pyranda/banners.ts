@@ -67,12 +67,12 @@ const spear = (k: Kit, name: string) =>
   line("M152 13L157 14.6M148 27L153 28.6M155 1L161 2.6", INK, 4.6) +
   line("M152 13L157 14.6M148 27L153 28.6M155 1L161 2.6", BASALT.light, 2);
 const flown = (k: Kit) =>
-  spear(k, "br") +
-  mirrored(spear(k, "bl")) +
+  group(spear(k, "br"), "translate(-4 0)") +
+  mirrored(group(spear(k, "bl"), "translate(-4 0)")) +
   embers(
     [
-      [205, 56],
-      [-3, 58],
+      [199, 56],
+      [1, 58],
       [188, 58],
     ],
     2,

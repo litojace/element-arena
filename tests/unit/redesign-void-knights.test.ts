@@ -42,8 +42,11 @@ describe("a redesigned champion as a Void Knight", () => {
       expect(creatureSvgRenderer("halcyra", dir)("flame")).toMatch(gem);
       const crowned = drawn("halcyra", "halcyra-starfletch", dir, 1)("flame");
       expect(crowned).not.toMatch(gem);
-      // The lens stays.
-      expect(crowned).toContain('r="17.4"');
+      // The lens gives way to Nightfeather's Star Scope, on the helm's layer.
+      expect(crowned).not.toContain('r="17.4"');
+      expect(drawn("halcyra", "halcyra-starfletch", dir, 1)("head")).toMatch(
+        /class="skin-accessory/,
+      );
     }
   });
 

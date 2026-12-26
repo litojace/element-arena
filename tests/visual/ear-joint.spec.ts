@@ -11,6 +11,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { isNearEar } from "../../apps/client/src/champion-redesign/near-ear";
+import { WORN_PIECES } from "../../scripts/skins/headwear-measure";
 
 // Owner, 9 Dec: Pyranda's ears, zoomed in while they swayed, had a gap
 // where they met the head, and the ear's bottom had no outline, as if cut.
@@ -98,7 +99,7 @@ async function faults(
   stretch = STRETCH,
 ) {
   return page.evaluate(
-    async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE }) => {
+    async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE, worn }) => {
       const W = FRAME.w * K,
         H = FRAME.h * K;
       const load = async (svg: string) => {
@@ -140,6 +141,11 @@ async function faults(
               .forEach((el, i) => i !== nth && el.remove());
           return new XMLSerializer().serializeToString(doc);
         };
+        const bareHead = (svg: string) => {
+          const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+          for (const el of [...doc.querySelectorAll(worn)]) el.remove();
+          return new XMLSerializer().serializeToString(doc);
+        };
         for (const l of layers)
           images.set(
             l.part,
@@ -172,6 +178,14 @@ async function faults(
           g.restore();
         };
         const h = canvas((g) => put(g, head, 0, 1));
+        // What a joint is on: the head itself. Between the points of a crown
+        // and the antennae that rise behind them there is sky, and no joint.
+        let skull = h;
+        if (stalks) {
+          images.set("head", await load(bareHead(head.svg)));
+          skull = canvas((g) => put(g, head, 0, 1));
+          images.set("head", await load(head.svg));
+        }
         // The head's middle, for "inside" and "outside".
         let sx = 0,
           sy0 = 0,
@@ -236,7 +250,7 @@ async function faults(
                     outEar = false;
                   for (let s = 1; s <= REACH && !inHead; s++)
                     inHead =
-                      a(h, Math.round(x - ux * s), Math.round(y - uy * s)) >
+                      a(skull, Math.round(x - ux * s), Math.round(y - uy * s)) >
                       200;
                   let hx = 0,
                     hy = 0;
@@ -294,6 +308,7 @@ async function faults(
       K,
       FRAME,
       MEASURE: !!process.env.EAR_JOINT_MEASURE,
+      worn: WORN_PIECES,
     },
   );
 }
@@ -355,8 +370,8 @@ if (!CLASSIC)
           .map((l) => (l.part === "ears" ? { ...l, svg: bareEar(l.svg) } : l)),
       })),
     ).filter(({ layers }) => layers.length > 1);
-    // Thirty-five skins, facing either way.
-    expect(cases).toHaveLength(70);
+    // Forty-four skins, facing either way.
+    expect(cases).toHaveLength(88);
     expect(await faults(page, cases, HELD_SWAYS, [1, 1.06])).toEqual([]);
   });
 
