@@ -1148,7 +1148,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | Common                     | Midnight           | Navy fur, cyan cheeks                                                                                                                              |
 | Common                     | Peach Fizz         | Peach and pink, soft-drink bubbles on its tail tip                                                                                                 |
 | Common                     | Mint Static        | Mint and white                                                                                                                                     |
-| Rare · Winter              | **Snowcap**        | Frosty blue fur, earmuffs; dash leaves snowflake sparks                                                                                            |
+| Rare · Winter              | **Snowcap**        | A quilted ice-blue vest and fleece earmuffs; dash leaves snowflake sparks                                                                          |
 | Rare · Festival            | **Kite Runner**    | A paneled kite pullover and a scarf that ends in a kite's tail of paper bows; dash leaves confetti                                                 |
 | Epic · Arcade              | **Neon Arcade**    | Synthwave grid fur in pink and cyan. Skills turn neon magenta, hit sparks are pixel bursts, KO is a pixel "poof", and its antennae pulse like LEDs |
 | **Mythical · Void Knight** | **Storm Revenant** | Black steel, violet runes; a crown of lightning-bolt blades takes the goggles' place. Stages as in “The Void Knights” above                        |
@@ -1161,7 +1161,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | Common                     | Coral             | Coral pink and cream                                                                                                                                                         |
 | Common                     | Lime Flame        | Green flame crest                                                                                                                                                            |
 | Rare · Garden              | **Chili Pepper**  | Glossy red with a green stem cap; dash puffs spice dust                                                                                                                      |
-| Rare · Winter              | **Blue Flame**    | Cool blue fire crest, white-hot skills                                                                                                                                       |
+| Rare · Winter              | **Blue Flame**    | Cool blue fire crest, a felt jacket edged in fleece, white-hot skills                                                                                                        |
 | Epic · Festival            | **Volcano Forge** | Blacksmith apron and goggles, molten-metal skin. Magma Bomb becomes a glowing ingot, hits throw anvil sparks, KO is a puff of forge smoke, and its crest pulses like bellows |
 | **Mythical · Void Knight** | **Hellforge**     | Black steel, ember runes; demon horns and a crest of black hellfire take the flame crest's place. Stages as in “The Void Knights” above                                      |
 
@@ -1221,7 +1221,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | Common                     | Sandstone            | Red-orange layered stone                                                                                                                                                               |
 | Common                     | Granite              | Speckled grey                                                                                                                                                                          |
 | Rare · Garden              | **Bonsai**           | A tiny bonsai tree on its shell; leaves fall on dash                                                                                                                                   |
-| Rare · Winter              | **Snowball**         | Snow-covered shell, knitted scarf; puffs of snow on hits                                                                                                                               |
+| Rare · Winter              | **Snowball**         | A round fleece pullover and a thick knitted scarf; puffs of snow on hits                                                                                                               |
 | Epic · Arcade              | **Geode**            | Shell cracks show glowing amethyst. Its pillars and quakes burst with crystal shards, hits sparkle violet, and the crystals pulse while it sleeps                                      |
 | **Mythical · Void Knight** | **Obsidian Bulwark** | Black steel, acid-green runes; ram horns and obsidian crystals take the sprout's place; at II the shell grows obsidian spikes instead of a cape. Stages as in “The Void Knights” above |
 
@@ -1258,7 +1258,7 @@ colours.
 | Common                     | Copper Wire          | Copper fur, teal sparks                                                                                                                                             |
 | Common                     | Blackout             | Charcoal fur, lime sparks                                                                                                                                           |
 | Rare · Festival            | **Firecracker**      | A brocade vest and a string of firecrackers, a gold-banded tail; dashing pops confetti                                                                              |
-| Rare · Winter              | **Frost Fuse**       | Icy fur and a bobble hat; dashing leaves snowflakes                                                                                                                 |
+| Rare · Winter              | **Frost Fuse**       | A wool sweater with one white band and a bobble hat; dashing leaves snowflakes                                                                                      |
 | Epic · Arcade              | **Tesla Coil**       | Gunmetal fur with glowing circuits, teal skills and a crackling pulse. Hit sparks take its colour, KO is a puff in its colours, and a pulsing ring plays on the rig |
 | **Mythical · Void Knight** | **Volt Executioner** | Black steel, cyan runes and stripes; a crown of bolts takes the magnet's place. Stages as in “The Void Knights” above                                               |
 
@@ -1282,7 +1282,7 @@ colours.
 | Common                     | Lilac Tide     | Lilac and pink                                                                                                                                       |
 | Common                     | Seafoam        | Mint and white                                                                                                                                       |
 | Rare · Garden              | **Water Lily** | Petal pink with a lotus bloom; dashing scatters petals                                                                                               |
-| Rare · Winter              | **Snow Globe** | Snow drifting inside a glassy body; dashing leaves snowflakes                                                                                        |
+| Rare · Winter              | **Snow Globe** | A felt capelet hemmed in white wool and a knitted cap on a glassy body; dashing leaves snowflakes                                                    |
 | Epic · Arcade              | **Deep Glow**  | An abyssal body with neon spots and magenta skills. Hit sparks take its colour, KO is a puff in its colours, and a shimmer of stars plays on the rig |
 | **Mythical · Void Knight** | **Rimebane**   | Black steel, frost-bright runes; a crown of black ice, and a short cape. Stages as in “The Void Knights” above                                       |
 
@@ -1294,7 +1294,7 @@ colours.
 | Common                     | Pied             | Black and white feathers                                                                                                                                 |
 | Common                     | Sunset           | Coral and gold                                                                                                                                           |
 | Rare · Festival            | **Fletcher**     | A laced jerkin and an archer's cap with one feather; dashing leaves gold dust                                                                            |
-| Rare · Winter              | **Winter Plume** | Frost-white feathers and earmuffs; dashing leaves snowflakes                                                                                             |
+| Rare · Winter              | **Winter Plume** | A wrap-over jacket quilted like feathers and knitted earmuffs; dashing leaves snowflakes                                                                 |
 | Epic · Festival            | **Paper Crane**  | Folded-paper feathers, crimson skills and a glinting crest. Hit sparks take its colour, KO is a puff in its colours, and a glint plays on the rig        |
 | **Mythical · Void Knight** | **Nightfeather** | Black steel, indigo runes; a crown of blades over its own crest (it keeps its beak and monocle), and a short cape. Stages as in “The Void Knights” above |
 
@@ -1306,7 +1306,7 @@ colours.
 | Common                     | Milk Tea            | Milky beige and caramel                                                                                                             |
 | Common                     | Rose Quartz         | Soft rose pink                                                                                                                      |
 | Rare · Festival            | **Bathhouse**       | A terry robe and a folded towel; dashing blows bubbles                                                                              |
-| Rare · Winter              | **Snow Day**        | Snow-dusted fur and a knitted scarf; dashing leaves snowflakes                                                                      |
+| Rare · Winter              | **Snow Day**        | A camel duffel coat and a wide red scarf; dashing leaves snowflakes                                                                 |
 | Epic · Garden              | **Sunflower**       | A sunflower bloom, golden skills and a glint. Hit sparks take its colour, KO is a puff in its colours, and a glint plays on the rig |
 | **Mythical · Void Knight** | **Eclipse Templar** | Black steel, amber runes; a black sun with a blade corona takes the yuzu's place. Stages as in “The Void Knights” above             |
 
@@ -1330,7 +1330,7 @@ colours.
 | Common                     | Coal                | Coal-grey fur, green glow                                                                                                                     |
 | Common                     | Ochre               | Ochre and rust                                                                                                                                |
 | Rare · Garden              | **Mushroom Hollow** | A spotted toadstool cap; dashing drops leaves                                                                                                 |
-| Rare · Winter              | **Snowplough**      | Frosted fur and a bobble hat; dashing kicks up snow                                                                                           |
+| Rare · Winter              | **Snowplough**      | A boiled-wool work coat and a bobble hat; dashing kicks up snow                                                                               |
 | Epic · Arcade              | **Gold Rush**       | A miner's lamp helmet, gold-veined fur and gold skills. Hit sparks take its colour, KO is a puff in its colours, and a glint plays on the rig |
 | **Mythical · Void Knight** | **Iron Juggernaut** | Black steel, acid-lime runes; a riveted iron helm with spike horns takes the stone's place. Stages as in “The Void Knights” above             |
 
@@ -1377,7 +1377,7 @@ earned stays theirs).
 | Common                     | Snowy               | Snow-white fur, pale moss                                                                                                                     |
 | Common                     | Dusk                | Lilac-grey fur, violet moss                                                                                                                   |
 | Rare · Garden              | **Acorn Nap**       | An acorn cap for napping; dashing drops leaves                                                                                                |
-| Rare · Winter              | **Cozy Knit**       | A knitted scarf over frosty fur; dashing leaves snowflakes                                                                                    |
+| Rare · Winter              | **Cozy Knit**       | A basket-stitch cardigan and a long red scarf; dashing leaves snowflakes                                                                      |
 | Epic · Garden              | **Bonsai Keeper**   | A little bonsai on its head, blossom skills and a shimmer                                                                                     |
 | Epic · Cyber Mecha         | **Treehugger Mk**   | Khaki armour, mint neon (see "Cyber Mecha" above)                                                                                             |
 | **Mythical · Void Knight** | **Blight Sentinel** | Rotwood-black steel, mint runes; a crystal crest and ram horns take the moss crown's place, and a cape. Stages as in “The Void Knights” above |
