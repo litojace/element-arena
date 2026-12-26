@@ -48,6 +48,11 @@ export interface TeaCostume extends Yukata {
    * with the obi run round it, or scales that lie over the obi ("scales").
    */
   overBack?: SashRuns | "scales";
+  /**
+   * It wears its weapon on its back: from behind the bow lies over that, on the
+   * layer that stays with the robe when a paw draws it (creature-profile.ts).
+   */
+  overWeapon?: boolean;
   pin: (dir: RedesignView) => (k: Kit) => string;
   /** What the champion wears of its own on the head goes for the hairpin. */
   bareHead?: boolean;
@@ -69,23 +74,26 @@ const onItsBack = (
     : { over: (k) => band(k) + bow(dir)(k) };
 };
 export const teaCostume = (made: TeaCostume): TailoredCostume => {
-  const { dye, ink, bow, overBack, pin, bareHead, pinOnTop, more } = made,
+  const { dye, ink, bow, overBack, overWeapon, pin, bareHead, pinOnTop, more } =
+      made,
     robe = yukata(made),
     sleeves = robeSleeves(dye, ink, made.sleeves, made.arms);
   return {
     ownRight: true,
     ...more,
     dress: (view) => {
-      const { dir } = view;
+      const { dir } = view,
+        onRobe = !overBack && !(dir === "up" && overWeapon);
       return {
         ...sleeves(view),
         body: {
-          ...(dir === "left" && !overBack && { under: bow(dir) }),
+          ...(dir === "left" && onRobe && { under: bow(dir) }),
           over: (k) =>
-            robe(view)(k) + (dir === "up" && !overBack ? bow(dir)(k) : ""),
+            robe(view)(k) + (dir === "up" && onRobe ? bow(dir)(k) : ""),
         },
         ...(overBack &&
           dir !== "down" && { wings: onItsBack(dir, bow, overBack, ink) }),
+        ...(overWeapon && dir === "up" && { shoulder: { over: bow(dir) } }),
         ...(bareHead || pinOnTop
           ? { flame: { ...(bareHead && { keep: "" }), over: pin(dir) } }
           : { head: { over: pin(dir) } }),
