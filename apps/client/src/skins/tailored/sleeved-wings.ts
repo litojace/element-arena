@@ -11,7 +11,7 @@ import type { Kit, TailoredLayers } from "./types";
  * from behind the pair is one picture, what is held on the other side.
  */
 export type WingView = "front" | "side" | "back";
-export interface HalcyraWings {
+export interface SleevedWings {
   feathers: ReturnType<typeof tonesOf>;
   /** Over each wing, by a name of its own. */
   sleeve: (k: Kit, name: string, view: WingView) => string;
@@ -27,9 +27,9 @@ const APART = {
   front: "translate(8 0) rotate(-12 118 124)",
   back: "translate(9 0)",
 };
-export function halcyraWings(
+export function sleevedWings(
   dir: RedesignView,
-  { feathers, sleeve, worn, held, reach, heldBefore }: HalcyraWings,
+  { feathers, sleeve, worn, held, reach, heldBefore }: SleevedWings,
 ): TailoredLayers {
   const holding = (k: Kit, view: WingView) => {
     const thing = held(k, view),

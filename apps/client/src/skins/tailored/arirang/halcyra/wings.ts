@@ -3,7 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { clothFill } from "../../fabric";
 import { fold, headShade } from "../../folds";
-import { halcyraWings, type WingView } from "../../halcyra-wings";
+import { sleevedWings, type WingView } from "../../sleeved-wings";
 import type { Kit } from "../../types";
 import { openFan, type OpenFan } from "../props/open-fan";
 import { FEATHERS, INK, NAVY, SHADE, SKY, WHITE } from "./cloth";
@@ -69,7 +69,7 @@ const REACH: Record<WingView, string> = {
   back: "translate(12 1) rotate(-40 106 120)",
 };
 export const wings = (dir: RedesignView) =>
-  halcyraWings(dir, {
+  sleevedWings(dir, {
     feathers: FEATHERS,
     sleeve,
     held: (k, view) => slungProp("fan", openFan(k, { ...FAN[view], ink: INK })),
