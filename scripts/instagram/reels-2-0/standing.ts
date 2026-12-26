@@ -3,6 +3,7 @@
  * the others, of their blows and of what burns.
  */
 import { SEATS } from "../../app-store/preview/battle-sim";
+import type { Shot } from "../../app-store/preview/director";
 import { inPicture } from "./camera";
 import type { Scene } from "./scene";
 
@@ -18,6 +19,17 @@ export const wellSeen = ({ x, y }: { x: number; y: number }, side = 0) =>
   x < SEEN.right - side &&
   y > SEEN.top &&
   y < SEEN.bottom;
+/** Where the plate with the words ends (share of the picture's height), and how
+ * far the tallest head or ears reach over a fighter's feet (world units). */
+const LINE_ENDS = 0.215;
+const HEAD = 55;
+/** Whether the words would lie over the head of one who stands there. */
+export const underTheLine = (
+  at: At,
+  shot: Shot,
+  camera: Scene["camera"],
+): boolean =>
+  inPicture({ x: at.x, y: at.y - HEAD }, shot, camera).y < LINE_ENDS;
 /** Room each fighter keeps to the others, to a boss, and to the spot where one
  * that dives comes up (world units). */
 const APART = { fighter: 75, boss: 95, surfacing: 160 };
@@ -58,7 +70,7 @@ function outOfTheWay(players: any[], me: any, end: At) {
 /** Whether a step may end there: near its place, clear of all, well seen. */
 export function mayStepTo(
   arena: any,
-  { battle, boss, camera, charges, roam = Infinity }: Scene,
+  { battle, boss, camera, charges, hero, roam = Infinity }: Scene,
   seat: string,
   end: At,
   taken: At[],
@@ -94,6 +106,8 @@ export function mayStepTo(
     !burns &&
     outOfTheWay(arena.players, me, end) &&
     Math.hypot(end.x - x, end.y - y) <= roam &&
-    (!shot || wellSeen(inPicture(end, shot, camera)))
+    (!shot ||
+      (wellSeen(inPicture(end, shot, camera)) &&
+        !(hero && underTheLine(end, shot, camera))))
   );
 }

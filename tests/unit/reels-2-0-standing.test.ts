@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../../scripts/instagram/reels-2-0/scene";
-import { mayStepTo } from "../../scripts/instagram/reels-2-0/standing";
+import {
+  mayStepTo,
+  underTheLine,
+} from "../../scripts/instagram/reels-2-0/standing";
 
 const FOE = { id: "raid-boss", team: 1, hp: 100, x: 0, y: 0, raidBoss: true };
 const FRIEND = { id: "me", team: 0, hp: 100, x: 0, y: 300 };
@@ -37,6 +40,22 @@ describe("where a filmed fighter may stand", () => {
   it("keeps it out of a burning pool", () => {
     const emberPatches = [{ x: 200, y: 150, radius: 60 }];
     expect(may(200, 150, arena({ emberPatches }))).toBe(false);
+  });
+
+  it("keeps a champion's friends and foes from under the words", () => {
+    const camera = { widest: 600, closest: 600, over: [300, 300] as const };
+    const of = { ...scene(), camera } as unknown as Scene;
+    // Its feet are in good sight, its ears are not.
+    expect(may(400, 160, arena(), of)).toBe(true);
+    expect(may(400, 160, arena(), { ...of, hero: true })).toBe(false);
+    expect(may(400, 200, arena(), { ...of, hero: true })).toBe(true);
+  });
+
+  it("knows a head under the words by its ears, not its feet", () => {
+    const shot = { x: 300, y: 300, z: 1 },
+      camera = { widest: 600, closest: 600 };
+    expect(underTheLine({ x: 300, y: 180 }, shot, camera)).toBe(true);
+    expect(underTheLine({ x: 300, y: 190 }, shot, camera)).toBe(false);
   });
 
   it("keeps it from where a boss that dives comes up", () => {

@@ -24,7 +24,8 @@ const WINS = 4;
  * Score lost for a whole shot with one fighter out of good sight, for one with
  * two lost to the eye, when the scene's own hit misses its time, for each
  * fighter that turns too much, for a boss whose face twitches, and for a
- * champion's fight that goes quiet: none of the last four is ever kept.
+ * champion's fight that goes quiet or has the words over a head: none of the
+ * last five is ever kept.
  */
 const COSTS = {
   unseen: 500,
@@ -33,20 +34,21 @@ const COSTS = {
   jerky: 10_000,
   twitchy: 10_000,
   dull: 10_000,
+  covered: 10_000,
 };
+/** The longest the words may lie over a head in a champion's fight (s). */
+const COVERED = 0.1;
 
 const dull = ({ all, one }: Lulls) => all > LULL.all || one > LULL.one;
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "hurt" | "unseen" | "lands" | "lost" | "twitches" | "lull"
+  "hurt" | "unseen" | "covered" | "lands" | "lost" | "twitches" | "lull"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, hurt, unseen, lands, lost, turns, twitches, lull } = play(
-    name,
-    seed,
-  );
+  const { damage, hurt, unseen, covered, lands, lost, turns, twitches, lull } =
+    play(name, seed);
   const jerky = [...turns.values()].filter((t) => !calm(t)).length;
   const { seconds, lands: own, hero } = SCENES[name];
   const score =
@@ -56,6 +58,7 @@ function take(name: string, seed: number): Take {
     COSTS.jerky * jerky -
     (twitches > FACES.twitches ? COSTS.twitchy : 0) -
     (hero && dull(lull) ? COSTS.dull : 0) -
+    (hero && covered > COVERED ? COSTS.covered : 0) -
     (own && lands === null ? COSTS.missed : 0);
   return {
     seed,
@@ -64,6 +67,7 @@ function take(name: string, seed: number): Take {
     damage,
     hurt,
     unseen,
+    covered,
     lands,
     lost,
     twitches,
@@ -101,6 +105,10 @@ for (const name of only) {
   if (scene.hero && dull(kept.lull))
     throw new Error(
       `${name}: too quiet, even the liveliest of ${takes.length} fights: nobody strikes for ${kept.lull.all} s, one only stands for ${kept.lull.one} s`,
+    );
+  if (scene.hero && kept.covered > COVERED)
+    throw new Error(
+      `${name}: the words lie over a head for ${kept.covered} s in the best of ${takes.length} fights: move its camera up the court`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));

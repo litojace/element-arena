@@ -22,7 +22,7 @@ import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
 import { WARM_UP, type Scene } from "./scene";
 import { SCENES } from "./scenes";
-import { BOSS_SIDE, mayStepTo, wellSeen } from "./standing";
+import { BOSS_SIDE, mayStepTo, underTheLine, wellSeen } from "./standing";
 import { turnsOf, type Turns } from "./turns";
 
 /** Event ids well above any the harness's client has seen. */
@@ -71,6 +71,8 @@ export type Play = {
   unseen: number;
   /** Seconds in that the scene's own hit lands; null: not in its time. */
   lands: number | null;
+  /** Seconds that anybody spends with the words over its head. */
+  covered: number;
   /** Share of the shot with two fighters lost to the eye. */
   lost: number;
   /** When its hit, or each blow of its boss, lands (s). */
@@ -173,14 +175,21 @@ export function play(name: string, seed: number): Play {
     );
     if (own && landed && s >= own.from && s <= own.to) lands ??= +s.toFixed(2);
   }
-  const out = track(scene.camera, where)
+  const shots = track(scene.camera, where);
+  const out = shots
     .map((shot, i) => unseen(where[i], shot, scene.camera))
     .slice(scene.warm)
     .reduce((a, b) => a + b, 0);
+  const covered = shots.filter(
+    (shot, i) =>
+      i >= scene.warm &&
+      where[i].some((s) => s.alive && underTheLine(s, shot, scene.camera)),
+  ).length;
   return {
     damage: Math.round(damage),
     hurt: Math.round(hurt),
     unseen: +(out / frames).toFixed(2),
+    covered: +(covered / FPS).toFixed(2),
     lands,
     lost: +(lost / frames).toFixed(2),
     blows:

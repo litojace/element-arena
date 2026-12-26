@@ -22,6 +22,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `turns.ts`                                          | counts how often each one turns; `cast.ts` refuses a fight that is not calm           |
 | `faces.ts`                                          | counts the faces a boss holds too shortly to be read                                  |
 | `marks.ts`                                          | the warning circles a fighter stands in, and walks out of                             |
+| `lull.ts`                                           | how long a fight goes quiet, and one fighter only stands there                        |
 | `cast.ts`                                           | plays each fight: its `seed`, or the best of many                                     |
 | `camera.ts`                                         | the upright picture's camera, for the film and for the casting                        |
 | `record.spec.ts`                                    | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                |
@@ -115,8 +116,16 @@ cue; `blow` is when its best moment shows, two beats after the cut.
 The champion stands above its foes in the picture, so it looks at us: from
 below, a Reel about it would show only its back. `cast.ts` keeps the fight it
 comes off best in (`hero`), since nobody wants to play the one who stands there
-being hit. The pinned takes also keep everybody whole at the picture's sides
-and out from under the words.
+being hit. It refuses a fight where, once the move has come, nobody strikes for
+more than `LULL.all` seconds or somebody only stands for more than `LULL.one`
+(`lull.ts`; a burn's ticks are nobody's strike): heroes who only stand look
+dead.
+
+It also refuses one where the words lie over a head for more than a tenth of a
+second (`underTheLine` in `standing.ts`). A fighter's feet can be well inside
+the picture while its ears are under the plate, so the check goes by the head.
+When no seed passes, move the camera up the court (`over`, a smaller second
+number) before trying more seeds.
 
 The strongest move opens the Reel. A move with little after it gets fewer
 beats (`champion-reels.ts`) rather than a tail of small shots.
