@@ -40,6 +40,9 @@ export type Scene = {
   charges?: true;
   /** The fighters only use their basic attack: the boss's own art leads. */
   basicsOnly?: true;
+  /** A real fight: everybody is at it all the time (busy.ts), and all of it is
+   * heard (quiet.ts). */
+  live?: true;
   /** The scene is about the one who leads it: it should come off well. */
   hero?: true;
   /** A fighter's hit the shot is about, and when it must land (s). */

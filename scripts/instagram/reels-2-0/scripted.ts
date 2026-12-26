@@ -27,13 +27,18 @@ export type Fight = {
   blow: number;
   /** Where the camera goes: it follows the story. */
   path: Look[];
+  /** The dice its skirmishers are given, once chosen by eye (1); "any": cast.ts
+   * tries many. */
+  seed?: number | "any";
+  /** A real fight (scene.ts): every actor needs its ground (`fight`). */
+  live?: true;
 };
 
 /** Nobody else is knocked out: health never falls below this share. */
 const STANDS = 0.3;
 
 export function scripted(fight: Fight): Scene {
-  const { on, actors, seconds, blow, path } = fight;
+  const { on, actors, seconds, blow, path, seed = 1, live } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
     level: "easy",
@@ -42,8 +47,7 @@ export function scripted(fight: Fight): Scene {
     starts: actors.map((a) => a.starts),
   };
   return {
-    // The script leaves nothing to a bot's dice.
-    seed: 1,
+    seed: seed === "any" ? undefined : seed,
     battle:
       "boss" in on
         ? { kind: "raid", boss: on.boss, ...cast }
@@ -55,6 +59,7 @@ export function scripted(fight: Fight): Scene {
             ...cast,
           },
     boss: "boss" in on ? on.cue : undefined,
+    live,
     seconds,
     warm: 50,
     cues: [],

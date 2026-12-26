@@ -15,6 +15,7 @@ import {
 import type { Shot } from "../../app-store/preview/director";
 import { FPS } from "../../app-store/preview/film";
 import { blowsOf, bossOnCue, seedRolls } from "./boss";
+import { busy, type Busy } from "./busy";
 import { inPicture, track } from "./camera";
 import { steady } from "./footwork";
 import { lulls, type Lulls } from "./lull";
@@ -87,6 +88,8 @@ export type Play = {
   lull: Lulls;
   /** How each fighter turns; a boss is a script's, not its own. */
   turns: Map<string, Turns>;
+  /** How much each one idles, and the party goes without a basic (busy.ts). */
+  busy: Busy;
   /** Every tick, warm-up first: what the client is sent, and who is where. */
   snaps: WireSnapshot[];
   where: Spot[][];
@@ -114,7 +117,7 @@ export function play(name: string, seed: number): Play {
   });
   let frame = -scene.warm;
   const ticks = (s: number) => scene.warm + Math.round(s * FPS);
-  if (scene.script) playScript(arena, scene.script, SEATS, () => frame);
+  if (scene.script) playScript(arena, scene.script, SEATS, () => frame, seed);
   else if (scene.roam !== undefined)
     steady(
       arena,
@@ -207,6 +210,7 @@ export function play(name: string, seed: number): Play {
       [scene.blow ?? lands ?? []].flat(),
     lull: lulls(snaps, scene.warm, scene.blow ?? lands ?? 0),
     turns: turnsOf(snaps, scene.warm, (id) => SEATS.includes(id)),
+    busy: busy(snaps, scene.warm, (id) => SEATS.includes(id)),
     snaps,
     where,
   };

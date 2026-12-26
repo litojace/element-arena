@@ -4,8 +4,16 @@
  * would, and the game's own rules do the rest. The bots only poke from a
  * standstill once they are calmed for film (footwork.ts).
  */
-import { ULT_SLOT, type Input } from "../../../packages/shared/src/index";
+import { facing } from "../../../apps/client/src/animation/controller";
+import {
+  CHARACTERS,
+  RULES,
+  ULT_SLOT,
+  type CharacterId,
+  type Input,
+} from "../../../packages/shared/src/index";
 import { FPS } from "./plan";
+import { Skirmisher, type At, type Ready } from "./skirmish";
 
 export type Place = [x: number, y: number];
 /** Whom or what it turns to: the boss, a seat, or a spot of the court. */
@@ -20,6 +28,9 @@ export type Act = { at: number } & (
   | { strike: Target | null }
   /** Turns to it and keeps looking, without a swing. */
   | { look: Target }
+  /** From then on it fights the boss round this spot, `roam` world units about
+   * it, between whatever else it is told (skirmish.ts). */
+  | { fight: Place; roam?: number }
 );
 /** One list each, in the order of the battle's fighters. */
 export type Script = Act[][];
@@ -30,8 +41,11 @@ const THERE = 8;
 /** It comes to rest this long (ticks) before it swings, or it would turn
  * halfway. */
 const SETTLE = 4;
-
-type At = { x: number; y: number };
+/** How far a skirmisher strays from its ground, unless told. */
+const ROAM = 95;
+/** Before a cast a skirmisher ends its run this early, and its fire (ticks);
+ * after it, it stands by its move this long. */
+const CASTS = { steady: 24, holds: 6, stays: 9 };
 
 /** Where a target is now; a boss that is two is looked for in its first. */
 export function placeOf(target: Target, players: any[]): At {
@@ -49,11 +63,32 @@ class Player {
   private foe: Target | null = null;
   private looks?: Target;
   private rests = 0;
+  private ground?: { at: At; roam: number };
+  private cast = -Infinity;
+  private readonly skirmisher: Skirmisher;
 
-  constructor(private readonly acts: Act[]) {}
+  constructor(
+    private readonly acts: Act[],
+    roll: () => number,
+  ) {
+    this.skirmisher = new Skirmisher(roll);
+  }
+
+  /** Where it is off to, if anywhere. */
+  heads(): At | undefined {
+    return this.goal
+      ? { x: this.goal[0], y: this.goal[1] }
+      : this.skirmisher.heads;
+  }
 
   /** Its input for the tick that shows as frame `frame` of the film. */
-  press(me: any, input: Input, frame: number, players: any[]): Input {
+  press(
+    me: any,
+    input: Input,
+    frame: number,
+    players: any[],
+    others: At[] = [],
+  ): Input {
     const out: Input = {
       ...input,
       dx: 0,
@@ -71,16 +106,20 @@ class Player {
     };
     for (const act of this.acts) {
       if (Math.round(act.at * FPS) !== frame) continue;
-      if ("run" in act) this.goal = act.run;
+      if ("fight" in act)
+        this.ground = { at: at(act.fight), roam: act.roam ?? ROAM };
+      if ("run" in act) this.send(act.run, me, frame);
       if ("strike" in act) this.foe = act.strike;
       if ("look" in act) this.looks = act.look;
       if ("jump" in act) out.jump = true;
       if ("dash" in act) {
         this.goal = act.dash;
+        if (this.ground) this.ground.at = at(act.dash);
         out.dash = true;
       }
       if ("cast" in act) {
         this.looks = act.aim;
+        this.cast = frame;
         // It has saved the move up for this moment; an ultimate wants its meter
         // full, the others their cooldown over.
         if (act.cast === ULT_SLOT) me.ult = 100;
@@ -98,14 +137,81 @@ class Player {
       this.looks = this.foe;
       out.basic = out.skill < 0 && this.rests > SETTLE;
     }
+    if (this.ground && !this.goal && !this.casts(me, frame))
+      return { ...out, ...this.skirmish(me, frame, players, others) };
     const to =
       this.looks === undefined ? undefined : placeOf(this.looks, players);
     // With nobody to look at it looks where it goes, or went.
     const ahead = this.goal ? Math.atan2(out.dy, out.dx) : me.angle;
     out.aimX = to?.x ?? me.x + Math.cos(ahead) * 100;
     out.aimY = to?.y ?? me.y + Math.sin(ahead) * 100;
+    // Its next blow follows on from the way it looks now.
+    const angle = Math.atan2(out.aimY - me.y, out.aimX - me.x);
+    this.skirmisher.takeOver(facing(angle), frame);
     return out;
   }
+
+  /** Off to a spot; a skirmisher fights on from there. */
+  private send(place: Place, me: At, frame: number) {
+    if (!this.ground) this.goal = place;
+    else {
+      this.ground.at = at(place);
+      this.skirmisher.send(at(place), me, frame);
+    }
+  }
+
+  /** Whether it winds a move up, or stands by it as it goes off. */
+  private casts(me: any, frame: number) {
+    return !!me.charge || frame - this.cast < CASTS.stays;
+  }
+
+  /** Its thumbs know what is coming: no run that the next act cuts short, and
+   * no blow that a cast does. */
+  private ready(frame: number): Ready {
+    const left = (does: (act: Act) => boolean) =>
+      Math.min(
+        ...this.acts
+          .filter(does)
+          .map((act) => Math.round(act.at * FPS) - frame)
+          .filter((ticks) => ticks >= 0),
+      );
+    if (left((act) => "cast" in act) <= CASTS.holds) return "holds";
+    const moves = (act: Act) => "cast" in act || "dash" in act || "run" in act;
+    return left(moves) <= CASTS.steady ? "steady" : "free";
+  }
+
+  private skirmish(me: any, frame: number, players: any[], others: At[]) {
+    const { basic } = CHARACTERS[me.character as CharacterId];
+    const steps = this.skirmisher.move(
+      me,
+      placeOf(BOSS, players),
+      { ...this.ground!, reach: basic.range - RULES.radius / 2 },
+      others,
+      frame,
+      this.ready(frame),
+    );
+    return {
+      dx: steps.dx,
+      dy: steps.dy,
+      aimX: me.x + Math.cos(steps.aim) * AHEAD,
+      aimY: me.y + Math.sin(steps.aim) * AHEAD,
+      basic: steps.fires,
+    };
+  }
+}
+const at = ([x, y]: Place): At => ({ x, y });
+/** How far off a skirmisher aims (world units). */
+const AHEAD = 200;
+
+/** Its seat's own dice (mulberry32), the same ones for each seed. */
+function dice(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
 }
 
 /** Has the seats of an arena play the script, over what their bots decide. */
@@ -114,12 +220,25 @@ export function playScript(
   script: Script,
   seats: readonly string[],
   frame: () => number,
+  seed = 1,
 ) {
   const players = new Map(
-    script.map((acts, i) => [seats[i], new Player(acts)]),
+    script.map((acts, i) => [
+      seats[i],
+      new Player(acts, dice(seed * 1009 + i)),
+    ]),
   );
   const decide = arena.botInput.bind(arena);
+  const others = (seat: string): At[] =>
+    [...players].flatMap(([id, player]) => {
+      if (id === seat) return [];
+      const heads = player.heads();
+      const now = arena.players.find((p: any) => p.id === id);
+      return heads ? [now, heads] : [now];
+    });
   arena.botInput = (bot: any, input: Input) =>
-    players.get(bot.id)?.press(bot, input, frame(), arena.players) ??
+    players
+      .get(bot.id)
+      ?.press(bot, input, frame(), arena.players, others(bot.id)) ??
     decide(bot, input);
 }

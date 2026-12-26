@@ -43,6 +43,8 @@ const STORY: Omit<Fight, "path"> = {
   seconds: 12.15,
   // When it meets the stone.
   blow: FIRST + 0.17,
+  live: true,
+  seed: 569,
   actors: [
     // The first bait.
     {
@@ -50,20 +52,23 @@ const STORY: Omit<Fight, "path"> = {
       champion: "halcyra",
       starts: [985, 606],
       acts: [
-        { at: 0.35, run: [1010, 722] },
-        { at: 1.6, look: "boss" },
+        { at: -1.6, fight: [985, 600], roam: 40 },
+        { at: 0.35, run: [945, 690] },
+        { at: 0.95, fight: [925, 672], roam: 45 },
         { at: 2.15, cast: ULT_SLOT, aim: "boss" },
-        { at: 5.1, run: [960, 705] },
+        { at: 4.7, fight: [1025, 635], roam: 70 },
+        { at: 8.6, fight: [1015, 495], roam: 55 },
       ],
     },
     {
       name: "frosty",
       champion: "glacelle",
-      starts: [1330, 440],
+      starts: [1330, 420],
       acts: [
-        { at: 7.65, run: [1330, 345] },
-        // Out of the picture till the moon is done, so that it has one owner.
-        { at: 10.3, run: [1222, 340] },
+        { at: -1.6, fight: [1330, 420], roam: 80 },
+        { at: 1.1, fight: [1215, 400], roam: 55 },
+        { at: 4.6, fight: [1300, 440], roam: 75 },
+        { at: 7.7, fight: [1230, 405], roam: 45 },
         { at: 10.75, cast: ULT_SLOT, aim: [1105, 266] },
       ],
     },
@@ -71,30 +76,38 @@ const STORY: Omit<Fight, "path"> = {
     {
       name: "mochi",
       champion: "astrabun",
-      starts: [1185, 350],
+      starts: [1220, 440],
       acts: [
+        { at: -1.6, fight: [1230, 450], roam: 70 },
+        { at: 1.1, fight: [1200, 500], roam: 90 },
+        // Off with her great hammer while a friend's big move lands.
+        { at: 2.4, run: [1285, 490] },
+        { at: 3.6, run: [1180, 440] },
+        { at: 4.4, run: [1185, 350] },
         // One hop, out of the lane and in behind the NE pillar.
         { at: 5.9, dash: [990, 440] },
-        // Watching the ram from behind the pillar.
-        { at: 6.25, look: "boss" },
-        // Into sight, turned to it, as the slabs sink.
-        { at: 8.95, run: [986, 338] },
+        { at: 6.2, run: [955, 530] },
+        { at: 6.85, run: [960, 400] },
+        // Rice dough at it, from behind the pillar.
+        { at: 7.5, cast: 2, aim: "boss" },
+        { at: 7.9, run: [955, 290] },
+        { at: 8.4, fight: [995, 300], roam: 70 },
         { at: 9.55, cast: ULT_SLOT, aim: [1105, 332] },
-        // And off the ice, which is not hers.
-        { at: 10.4, look: [1010, 700] },
-        { at: 10.5, run: [1010, 455] },
       ],
     },
     {
       name: "boulder",
       champion: "wombolder",
-      starts: [1330, 720],
+      starts: [1420, 600],
       acts: [
-        { at: 2.75, run: [1350, 632] },
-        { at: 3.3, look: "boss" },
+        { at: -1.6, fight: [1420, 600], roam: 80 },
+        { at: 1.1, fight: [1250, 610], roam: 80 },
+        { at: 3.0, run: [1350, 632] },
         { at: 3.7, cast: ULT_SLOT, aim: "boss" },
-        // Off its wool, onto clear floor.
-        { at: 4.4, run: [1335, 640] },
+        { at: 4.9, fight: [1300, 640], roam: 80 },
+        { at: 7.2, cast: 1, aim: "boss" },
+        { at: 7.6, fight: [1300, 400], roam: 80 },
+        { at: 8.45, fight: [1225, 260], roam: 70 },
       ],
     },
   ],
@@ -106,17 +119,17 @@ const STORY: Omit<Fight, "path"> = {
  */
 const PATHS: Record<string, Look[]> = {
   "cragmuff-pillars": [
-    [0, 1175, 480, 930],
-    [1.45, 1160, 500, 880],
-    [1.95, 1102, 620, 580],
-    [3.25, 1102, 620, 580],
+    [0, 1190, 480, 930],
+    [1.45, 1165, 500, 880],
+    [1.95, 1090, 610, 620],
+    [3.25, 1090, 610, 620],
     [3.65, 1228, 595, 590],
     [4.9, 1228, 595, 590],
     [5.4, 1160, 480, 880],
     [6.6, 1150, 330, 880],
     [7.9, 1150, 330, 880],
     [8.65, 1150, 380, 820],
-    [9.1, 1120, 285, 625],
+    [9.1, 1118, 300, 670],
   ],
   // For the cover's still: close on it as it comes back down at us.
   "cragmuff-cover": [
