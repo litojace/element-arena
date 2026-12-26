@@ -20,9 +20,10 @@ export const vestedArms = (
   const { free, holding } = armsIn(view, poses);
   const inSleeve = ({ name, arm, sewn }: PlacedArm) =>
     sleeved(name, arm, sleeve, sewn);
-  if (!holding) return { [free.part]: inSleeve(free) };
+  const alone = free && { [free.part]: inSleeve(free) };
+  if (!holding) return { ...alone };
   return inPaws(
-    { [free.part]: inSleeve(free), [holding.part]: inSleeve(holding) },
+    { ...alone, [holding.part]: inSleeve(holding) },
     { [holding.part]: inMitt(view, holding, mitt, thing) },
   );
 };
