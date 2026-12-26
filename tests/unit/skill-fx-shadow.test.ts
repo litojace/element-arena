@@ -186,17 +186,22 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     expect(Math.abs(late[0] - late[2])).toBeLessThan(2);
   });
 
-  it("licks back from the wisp in three tongues round a bright core", () => {
-    const { outlines, a } = shot(duskveilFx, "duskveil", "lantern-wisp"),
-      flame = outlines[1],
-      // Where its edge turns back towards the head, going round it.
-      tips = flame.filter((p, i) => {
-        const before = flame.at(i - 1)!,
-          after = flame[(i + 1) % flame.length];
-        return p.x < before.x && p.x <= after.x && p.x < AT.x - a.radius * 1.2;
-      });
-    expect(tips).toHaveLength(3);
-    expect(outlines).toHaveLength(4);
+  it("streams back from the wisp, round a bright core", () => {
+    const { outlines, circles, a } = shot(
+        duskveilFx,
+        "duskveil",
+        "lantern-wisp",
+      ),
+      [flame] = outlines,
+      xs = flame.map((p) => p.x - AT.x);
+    expect(outlines).toHaveLength(1);
+    expect(Math.min(...xs)).toBeLessThan(-a.radius * 2.5);
+    expect(Math.max(...xs)).toBeLessThan(a.radius * 2);
+    // What hits is where it is brightest.
+    for (const [x, y] of circles) {
+      expect(Math.hypot(x - AT.x, y - AT.y)).toBeLessThan(2);
+    }
+    expect(circles).toHaveLength(2);
   });
 
   it("keeps Ink Cloud's two eyes where it was cast, on the floor", () => {
