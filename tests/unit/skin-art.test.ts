@@ -32,6 +32,8 @@ import {
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
 import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import "../../apps/client/src/skins/tailored/index";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { allParts, borrowedParts, emptyParts } from "./shown-parts";
 
@@ -101,7 +103,9 @@ describe("champion skin art", () => {
       const extras = !!(
         art.pattern ||
         art.accessories?.length ||
-        art.stageAccessories?.length
+        art.stageAccessories?.length ||
+        // Its clothes may be a tailored costume, with no older pieces.
+        tailoredFor(s.id)
       );
       if (s.rarity === "common")
         expect([extras, !!art.trail, art.skill, art.mythic], s.id).toEqual([
