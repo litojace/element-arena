@@ -6,7 +6,6 @@
  * and draws on that scene (`this`).
  */
 import {
-  $,
   abilityColor,
   audio,
   battlePerf,
@@ -33,8 +32,7 @@ import {
 } from "../../../../packages/shared/src/index";
 import { type CastAction } from "../cast-prediction";
 import { KO_FEEL, hitFeel, hitStrength, rumble } from "../game-feel";
-import { Ph } from "./arena-scene";
-import { UltCallout } from "./ult-callout";
+import { showUltimateName } from "./ult-name/show";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import {
@@ -43,7 +41,6 @@ import {
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
-import { fighterPack } from "../animation/pack-config";
 import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
@@ -648,53 +645,13 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
     battleQuality.knobs().ultimateFlash,
   );
   const color = moveColorOf(owner);
-  this.ultimateCallout(owner, skillName(ult), color);
+  showUltimateName(this, owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
   if (feel.shakeMs)
     pushCamera(this.cameras.main, feel.shakeMs, feel.shake, { strong: true });
   kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
   rumble(feel.rumbleMs, feel.rumble);
   if (feel.zoom > 1) this.ultPunch = { at: now, feel };
-}
-
-/**
- * An ultimate's name over its caster, in the champion's colour: it
- * sweeps in, holds a beat and rises away in about a second. HTML over
- * the canvas, above the name plates (battle/ult-callout.ts), never over
- * the controls or the middle of the screen, and nothing waits for it.
- */
-export function ultimateCallout(
-  this: ArenaScene,
-  owner: Fighter,
-  name: string,
-  color: number,
-) {
-  const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
-  // Above the name plate and its health row, which it must not cover:
-  // the plate's foot (as the plates are placed) plus the plate itself,
-  // about 46 CSS px at any zoom, and half the word.
-  const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
-  const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-  const x = pos.x,
-    y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-  const callout = new UltCallout(
-    $("game").parentElement!,
-    name,
-    color,
-    Ph.Display.Color.IntegerToColor(color).darken(55).color,
-    reducedMotion,
-  );
-  // Kept over the caster's spot and inside the view every frame: over a
-  // caster at the court's edge it would be cut in half, the more as your
-  // ultimate's punch narrows the view while it shows. It goes after its
-  // time on the real clock (battle/ult-callout-board.ts).
-  this.callouts.show(owner.id, {
-    lifeMs: callout.lifeMs,
-    place: () => {
-      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
-    },
-    remove: () => callout.remove(),
-  });
 }
 
 /** On a painted court, hits, landings and dashes kick up its ground. */
