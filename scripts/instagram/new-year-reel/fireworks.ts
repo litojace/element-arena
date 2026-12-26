@@ -46,7 +46,14 @@ const lift = (rgb: string, k: number) =>
 
 export function drawBurst(g: G, b: Burst, t: number) {
   const a = t - b.t;
-  if (a <= 0 || a > LIFE) return;
+  if (a < 0 || a > LIFE) return;
+  // On the very frame the rocket goes, a hot point of light at its nose,
+  // swelling into the burst over the next few frames.
+  const pop = 1 - clamp01(a / 0.16);
+  if (pop > 0) {
+    glow(g, b.x, b.y, 26 + 60 * (1 - pop), "255,236,190", 0.95 * pop);
+    glow(g, b.x, b.y, 10 + 20 * (1 - pop), "255,255,240", pop);
+  }
   const fade = clamp01(a / 0.08) * clamp01((LIFE - a) / 1.0);
   const light = burstLight(b, t);
   const heart = b.inner ?? lift(b.rgb, 0.5);

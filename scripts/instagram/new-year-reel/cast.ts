@@ -153,7 +153,8 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   const r = rocketAt(t);
   const chase = ease(t, LAUNCH + 0.15, LAUNCH + 0.9);
   const back = ease(t, RETURN, RETURN + 1.1);
-  const highUp = { x: BURST_AT.x + 140, y: 900 };
+  // After the burst it stays where the chase left it, on the rocket's left.
+  const highUp = { x: BURST_AT.x - 175, y: 820 };
   const follow =
     t < BURST
       ? // Beside it, to its left, clear of Tidefin's and everyone's faces.

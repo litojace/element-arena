@@ -26,6 +26,7 @@ import {
   ease,
   glow,
   H,
+  hash,
   lerp,
   putStill,
   W,
@@ -358,18 +359,36 @@ export async function makeFilm() {
         "255,170,80",
         0.7 * bump(t, LAUNCH - 0.08, LAUNCH + 0.35),
       );
-      for (let i = 0; i < 9; i++) {
-        const k = clamp01(a / 1.3);
-        const dx = (i - 4) * 20 * (0.4 + k),
-          dy = -10 - 30 * k * (0.5 + ((i * 0.43) % 1));
-        ellipse(
-          g,
-          ROCKET.x + dx,
-          ROCKET.foot + dy,
-          40 + 46 * k,
-          26 + 30 * k,
-          `rgba(222,226,240,${0.8 * (1 - k) * clamp01(a / 0.06)})`,
+      // Smoke: round puffs of different sizes rolling out along the snow
+      // from the stick's foot, covering it, lit on top and shaded below,
+      // gone by about 0.8 s.
+      const fx = ROCKET.x + 11 * ROCKET.size,
+        fy = ROCKET.foot + 20 * ROCKET.size;
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 ? 1 : -1;
+        const h = ((i * 0.618) % 1) * 0.8 + 0.2;
+        const k = clamp01(a / 0.8);
+        const roll = 1 - Math.exp(-a * 4.5);
+        const x = fx + side * (8 + 70 * h) * roll + (i < 2 ? 0 : side * 6);
+        const y = fy - 6 - 14 * h * roll - 10 * k;
+        const r = (16 + 22 * h) * (0.6 + 0.7 * roll);
+        const al = clamp01(a / 0.05) * (1 - k) ** 1.3;
+        if (al <= 0) continue;
+        const puff = g.createRadialGradient(
+          x - r * 0.25,
+          y - r * 0.4,
+          r * 0.1,
+          x,
+          y,
+          r,
         );
+        puff.addColorStop(0, `rgba(250,250,255,${0.95 * al})`);
+        puff.addColorStop(0.6, `rgba(214,220,236,${0.85 * al})`);
+        puff.addColorStop(1, `rgba(160,170,200,${0.0})`);
+        g.fillStyle = puff;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
       }
     }
     // The rocket's fire on its way up (the rocket itself is with the cast).
@@ -377,30 +396,48 @@ export async function makeFilm() {
       // A tail of fire under it, and its sparks hanging in the air behind
       // for about 0.4 s, bright enough to read up to the burst.
       const base = r.y + ROCKET_TALL - 18 * ROCKET.size;
-      for (let d = 0.42; d >= 0; d -= 0.014) {
-        const q = rocketAt(t - d);
-        if (t - d < LAUNCH) continue;
-        const age = d / 0.42;
-        const jx = (Math.sin((t - d) * 91) + Math.sin((t - d) * 57)) * 3 * age;
-        const y = q.y + ROCKET_TALL - 18 * ROCKET.size + 30 * age * age;
-        // Painted over, not added: on pale snow they stay fire-coloured.
-        const hot = 1 - age;
-        ellipse(
-          g,
-          q.x + jx,
-          y,
-          7 * hot + 2,
-          7 * hot + 2,
-          `rgba(255,${Math.round(150 + 60 * hot)},40,${0.35 * hot})`,
-        );
-        ellipse(
-          g,
-          q.x + jx,
-          y,
-          3.4 * hot + 1.2,
-          3.4 * hot + 1.2,
-          `rgba(255,${Math.round(196 + 50 * hot)},${Math.round(90 + 100 * hot)},${0.95 * hot})`,
-        );
+      // A tapering band of gold sparks: born at the flame as wide as the
+      // tube, scattering and falling, each one a spark of its own (keyed to
+      // when it was born, so none flickers), fading over 0.45 s.
+      const LIVE = 0.45;
+      for (
+        let j = Math.floor((t - LIVE) * 120);
+        j <= Math.floor(t * 120);
+        j++
+      ) {
+        const born = j / 120;
+        if (born < LAUNCH) continue;
+        const age = (t - born) / LIVE;
+        if (age < 0 || age > 1) continue;
+        const q = rocketAt(born);
+        const bx = q.x,
+          by = q.y + ROCKET_TALL - 10 * ROCKET.size;
+        for (let k = 0; k < 2; k++) {
+          const h1 = hash(j * 2 + k, 31),
+            h2 = hash(j * 2 + k, 32);
+          const s = (t - born) / 1;
+          const x =
+            bx + (h1 - 0.5) * 24 * ROCKET.size * 0.5 + (h1 - 0.5) * 140 * s;
+          const y = by + 40 * s + (180 + 420 * h2) * s * s;
+          const hot = 1 - age;
+          const rr = 1.2 + 3.2 * hot * (0.6 + 0.6 * h2);
+          ellipse(
+            g,
+            x,
+            y,
+            rr * 1.8,
+            rr * 1.8,
+            `rgba(255,${Math.round(140 + 60 * hot)},30,${0.3 * hot})`,
+          );
+          ellipse(
+            g,
+            x,
+            y,
+            rr,
+            rr,
+            `rgba(255,${Math.round(200 + 50 * hot)},${Math.round(80 + 120 * hot)},${0.95 * hot})`,
+          );
+        }
       }
       const speed = Math.min(1, (r.y - rocketAt(t + 0.05).y) / 40);
       g.save();
