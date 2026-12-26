@@ -92,3 +92,63 @@ export const waves = (
   }
   return art;
 };
+
+/**
+ * Hemp leaves (asanoha): a net of triangles, each with three lines from its
+ * middle to its corners, so that six of them meet in a star of leaves.
+ */
+export const hempLeaves = (
+  on: Drape,
+  {
+    from,
+    to,
+    side,
+    count,
+  }: {
+    from: number;
+    to: number;
+    /** How tall one triangle is. */
+    side: number;
+    /** How many triangles go along one row. */
+    count: number;
+  },
+) => {
+  const step = 2 / count,
+    rows = Math.ceil((to - from) / side);
+  const at = (u: number, v: number) => {
+    const { x, y } = on.spot(Math.max(-1, Math.min(1, u)), v);
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  };
+  let d = "";
+  for (let row = 0; row <= rows; row++) {
+    const v = from + row * side,
+      shift = row % 2 ? step / 2 : 0;
+    d += on.level(v);
+    if (row === rows) break;
+    for (let i = -1; i <= count; i++) {
+      const u = -1 + i * step + shift,
+        next = v + side;
+      // One triangle standing on its point, and the next on its foot.
+      const down = [
+          [u, v],
+          [u + step, v],
+          [u + step / 2, next],
+        ] as const,
+        up = [
+          [u + step / 2, next],
+          [u + step * 1.5, next],
+          [u + step, v],
+        ] as const;
+      d += `M${at(...down[0])}L${at(...down[2])}L${at(...down[1])}`;
+      for (const corners of [down, up]) {
+        const mu = corners.reduce((sum, [cu]) => sum + cu, 0) / 3,
+          mv = corners.reduce((sum, [, cv]) => sum + cv, 0) / 3;
+        if (Math.abs(mu) < 1)
+          d += corners
+            .map(([cu, cv]) => `M${at(mu, mv)}L${at(cu, cv)}`)
+            .join("");
+      }
+    }
+  }
+  return d;
+};
