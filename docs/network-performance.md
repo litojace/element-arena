@@ -2166,7 +2166,7 @@ only shares mean anything; main efc72df):
 its size and colour. The halo's light and bands, one picture for each view
 it stands in (facing the camera, away from it, edge-on to either side); a
 still ring on the ground, its alpha the frame's. What turns (fleurons,
-gems, diamonds, spokes, studs, rune ticks, the seal's hexagram, shards) is
+gems, diamonds, spokes, studs, rune ticks, the seal's runes, shards) is
 still drawn live, so its strokes keep their width at every angle. A ring
 that grows or moves (a shockwave) is never a picture.
 
