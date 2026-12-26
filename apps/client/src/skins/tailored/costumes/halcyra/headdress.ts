@@ -9,20 +9,23 @@ import {
 } from "../../props/drum-feathers";
 import type { TailoredLayers, TailorView } from "../../types";
 
-/** One tuft of plumes, tall and close, behind a Lạc bird of bronze. */
+/**
+ * One tuft of plumes, close together, behind a Lạc bird of bronze: as tall as
+ * the picture's frame allows (picture-frame.spec.ts).
+ */
 const tuft = (x: number, y: number, lean: number): readonly Plume[] =>
   (
     [
-      [-9, 50],
-      [-4.4, 60],
-      [0, 66],
-      [4.4, 60],
-      [9, 50],
+      [-15, 38],
+      [-7.4, 47],
+      [0, 51],
+      [7.4, 47],
+      [15, 38],
     ] as const
   ).map(([spread, long]) => ({
-    root: [+(x + spread * 0.5).toFixed(1), y],
+    root: [+(x + spread * 0.36).toFixed(1), y],
     lean: lean + spread,
-    bow: spread / 9,
+    bow: spread / 15,
     long,
   }));
 const PLUMES: Record<RedesignView, readonly Plume[]> = {
