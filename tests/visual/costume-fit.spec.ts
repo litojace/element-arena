@@ -235,7 +235,6 @@ test("headwear sits clear of the eyes", async ({ page }) => {
   }, art);
   // Eyewear, worn over the eyes on purpose.
   const EYEWEAR = new Set([
-    "sunbara-stars-stripes", // Fourth of July: star sunglasses
     "halcyra-hero-squad", // Skysight: a targeting lens
     "mossloth-hon-viet", // Ông Đồ: round spectacles
     "mystowl-neon-campus", // Library Prefect: round glasses

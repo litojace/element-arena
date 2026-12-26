@@ -35,6 +35,8 @@ const FULL_CROWNS = [
   // Wide brims: both ears stand up behind the crown.
   "astrabun-alma-mexicana",
   "pyranda-alma-mexicana",
+  "astrabun-stars-stripes",
+  "auralynx-stars-stripes",
 ];
 drawClassic();
 afterEach(() =>
@@ -67,9 +69,7 @@ describe("the near ear and a hat", () => {
   it.each([
     ...collection("grand-prix"),
     ["astrabun", "astrabun-sky-pirates"] as const,
-    ["astrabun", "astrabun-stars-stripes"] as const,
     ["voltkit", "voltkit-rainy-day"] as const,
-    ["auralynx", "auralynx-stars-stripes"] as const,
     ["coilemur", "coilemur-hon-viet"] as const,
     ["pyranda", "pyranda-chestnut-grove"] as const,
     ["voltkit", "voltkit-goldmend"] as const,
