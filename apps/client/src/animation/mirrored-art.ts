@@ -52,7 +52,7 @@ const UNSEEN = new Set(["svg", "g", "defs"]);
  * centered on the middle of the art, so mirroring piece by piece is mirroring
  * the whole.
  */
-function unmirrored(own: string): string | null {
+export function unmirrored(own: string): string | null {
   let out = "",
     from = 0;
   /** How many tags are open; how deep the mirror and the definitions began. */
@@ -86,6 +86,9 @@ function unmirrored(own: string): string | null {
   }
   return (out + own.slice(from)).replaceAll(TURNED, '"');
 }
+
+/** A drawing turned over, as `unmirrored` opens it again. */
+export const mirroredWhole = (plain: string) => `${MIRROR}${plain}</g>`;
 
 /** Whether anything of a drawing is mirrored: nothing drawn, nothing is. */
 export const holdsMirror = (own: string) => own.includes(MIRROR);
