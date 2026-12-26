@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { definitions } from "../../apps/client/src/champion-redesign/kit";
 import type { CharacterId } from "@arena/shared";
+import { definitions } from "../../apps/client/src/champion-redesign/kit";
 import type { RedesignView } from "../../apps/client/src/champion-redesign/registry";
 import type {
   ClosedPaw,
@@ -19,7 +19,10 @@ import {
   tailoredFor,
   tailoredSkins,
 } from "../../apps/client/src/skins/tailored/preview";
-import type { TailorView } from "../../apps/client/src/skins/tailored/types";
+import type {
+  Kit,
+  TailorView,
+} from "../../apps/client/src/skins/tailored/types";
 import { WAITING } from "../../apps/client/src/skins/tailored/waiting";
 import { armsDrawnAs } from "../../apps/client/src/skins/tailored/wear";
 import { isHeldUp } from "../../apps/client/src/skins/free-paw";
@@ -51,6 +54,11 @@ afterAll(() => vi.restoreAllMocks());
 
 const DIRS = ["down", "left", "up"] as const;
 const ARMS = ["armL", "armR"] as const;
+/** The kit a layer of this wearer's is drawn with (wear.ts). */
+const kitOf = (name: string, id: CharacterId = "auralynx"): Kit => ({
+  ...definitions(name),
+  wearer: { id, arms: "rest" },
+});
 const FUR = { lit: "#eee", mid: "#ccc", deep: "#999", ink: "#111" };
 /** Where the fingertips point from the haft, in the picture. */
 const tipsOf = (whose: HandOf, lean: number) => {
@@ -93,7 +101,7 @@ describe("a closed paw", () => {
           { fur: FUR, at: [135, 155], lean: 20, wrist: [136, 144], behindCuff },
           () => "<handle/>",
         ),
-        k = definitions("cuff");
+        k = kitOf("cuff");
       return {
         under: layer.under!(k).includes("<handle/>"),
         over: layer.over!(k).includes("<handle/>"),
@@ -110,8 +118,8 @@ describe("a closed paw", () => {
       () => "<held/>",
     );
     return {
-      under: layer.under?.(definitions("hand")) ?? "",
-      over: layer.over?.(definitions("hand")) ?? "",
+      under: layer.under?.(kitOf("hand")) ?? "",
+      over: layer.over?.(kitOf("hand")) ?? "",
     };
   };
   it("lays its toes and claws over the thing only where they show", () => {
@@ -128,8 +136,10 @@ describe("a closed paw", () => {
   it("is one hand mirrored on the other side", () => {
     const { over: left } = drawn({ dir: "down", arm: "armL" }),
       { over: right } = drawn({ dir: "down", arm: "armR" });
-    expect(left).toContain("scale(-1 1)");
-    expect(left.replace("scale(-1 1)", "scale(1 1)")).toBe(right);
+    // Its light stays where the light is: only the shape is turned over.
+    const shape = (svg: string) => svg.replace(/url\(#[^)]*\)/g, "");
+    expect(left).toContain("scale(-");
+    expect(shape(left).replaceAll("scale(-", "scale(")).toBe(shape(right));
   });
 });
 
@@ -148,7 +158,7 @@ describe("an open palm", () => {
     const [[arm, layer]] = Object.entries(layers) as [
       [string, NonNullable<(typeof layers)["armL"]>],
     ];
-    return { arm, over: layer.over!(definitions("palm")) };
+    return { arm, over: layer.over!(kitOf("palm")) };
   };
   it("shows its thumb only from behind, and stays in one arm", () => {
     expect(drawn("down", "down").over).toMatch(/<held\/><\/g>$/);
@@ -194,7 +204,7 @@ describe("every costume's closed paws", () => {
             // A raised arm is drawn hanging, and the rig turns it out: what is
             // the belly's side then is up here. One that is held up stays low.
             const raised =
-              arms === "raised" && !isHeldUp(held(definitions("held")));
+              arms === "raised" && !isHeldUp(held(kitOf("held", id)));
             if (raised) expect(tips.y, where).toBeLessThan(0);
             else expect(tips.x * outward, where).toBeLessThan(0.01);
           }

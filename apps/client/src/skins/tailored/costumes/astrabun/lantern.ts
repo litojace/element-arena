@@ -43,7 +43,7 @@ const RAISED: Record<"front" | "side", Rod & { hangs: number }> = {
     foot: [101, 143],
     tip: [64, 210],
     grip: 0.16,
-    wrist: [97, 139],
+    wrist: [100, 141],
     hangs: -80,
   },
 };

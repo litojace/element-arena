@@ -3,6 +3,7 @@ import {
   closedOn,
   gripOf,
   gripOn,
+  raisedWrist,
   type ClosedPaw,
   type HandOf,
 } from "../../closed-paw";
@@ -45,7 +46,7 @@ const pawOn = (
     at,
     lean,
     wrist: raised
-      ? [at[0], at[1] - 14]
+      ? raisedWrist(whose, at)
       : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
   };
 };

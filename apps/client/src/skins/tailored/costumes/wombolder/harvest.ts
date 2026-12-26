@@ -2,7 +2,7 @@ import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
-import { closedOn, gripOf, type HandOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist, type HandOf } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
 import type {
   Kit,
@@ -78,7 +78,7 @@ const closed = (
       at: held.at,
       lean: held.turn,
       wrist: raised
-        ? [x, y - 15]
+        ? raisedWrist(whose, held.at)
         : [x - gripOf(whose).knuckles * 5, y - WRIST_UP[whose.dir]],
     },
     tool === "sheaf" && whose.dir === "left"

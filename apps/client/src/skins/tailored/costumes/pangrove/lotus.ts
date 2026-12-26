@@ -1,6 +1,6 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { closedOn, gripOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist } from "../../closed-paw";
 import { leafHat, lotusStem, type LeafHat } from "../../props/lotus-pond";
 import type { TailoredLayers, TailorView } from "../../types";
 import { PAW } from "./cloth";
@@ -128,7 +128,7 @@ export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
         at,
         lean,
         wrist: raised
-          ? [at[0], at[1] - 14]
+          ? raisedWrist({ dir, arm }, at)
           : [at[0] - knuckles * 3, at[1] - 12],
       },
       (k) => lotusStem(k, foot, tip, SIZE),

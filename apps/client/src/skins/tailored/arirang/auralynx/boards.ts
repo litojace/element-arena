@@ -1,5 +1,5 @@
 import type { Pt } from "../../../../champion-redesign/kit";
-import { closedOn, gripOf, type HandOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist, type HandOf } from "../../closed-paw";
 import type { TailoredLayers, TailorView } from "../../types";
 import { pineBoard } from "../props/pine-board";
 import { INK, PAW } from "./cloth";
@@ -35,7 +35,7 @@ const half = (
       at,
       lean,
       wrist: raised
-        ? [at[0], at[1] - 14]
+        ? raisedWrist(whose, at)
         : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
     },
     (k) =>

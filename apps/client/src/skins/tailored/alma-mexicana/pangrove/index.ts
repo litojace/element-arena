@@ -192,9 +192,9 @@ const carried = hungFromPaw(
   PAW,
   (k) => group(basket(k), "translate(0 6)"),
   {
-    down: { at: [55, 141], wrist: [66, 132] },
+    down: { at: [55, 141], wrist: [65, 131] },
     left: { at: [57, 141], wrist: [72, 133] },
-    up: { at: [145, 141], wrist: [134, 132] },
+    up: { at: [145, 141], wrist: [135, 131] },
   },
 );
 

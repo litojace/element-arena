@@ -15,8 +15,6 @@ export interface OnHoop {
   hoop: Pt;
   wrist: Pt;
 }
-/** It stays low in a strike: always the resting hand's. */
-const sizeOf = (k: Kit) => handSize({ ...k.wearer, arms: "rest" });
 /** The same place from behind, where the picture turns round whole. */
 const turned = ({ hoop, wrist }: OnHoop): OnHoop => ({
   hoop: [200 - hoop[0], hoop[1]],
@@ -28,7 +26,7 @@ const hand = (
   { hoop: [x, y], wrist }: OnHoop,
   fur: ClosedPaw["fur"],
 ) => {
-  const half = (DRAWN_WIDE / 2) * sizeOf(k),
+  const half = (DRAWN_WIDE / 2) * handSize(k.wearer),
     middle: Pt = [x, y - half * 0.42];
   return k.form(
     handShape(wrist, middle, half),
@@ -57,7 +55,7 @@ const toes = (k: Kit, { hoop }: OnHoop, { mid, lit }: ClosedPaw["fur"]) =>
           ) + line(`M${x - 0.6} -1V2`, lit, 1.2, 0.8),
       )
       .join(""),
-    `translate(${hoop.join(" ")}) scale(${sizeOf(k)})`,
+    `translate(${hoop.join(" ")}) scale(${handSize(k.wearer)})`,
   );
 export const onHoop = (
   dir: RedesignView,

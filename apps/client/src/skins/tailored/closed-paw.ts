@@ -25,8 +25,6 @@ export interface ClosedPaw {
   /** From the middle of the grip up to the wrist, under the cuff. */
   wrist: Pt;
   claws?: string;
-  /** Its arm stays low in a strike: the hand is the resting one's, not a raised one's. */
-  staysLow?: boolean;
   /**
    * A bare forearm between cuff and wrist stays the champion's own, with what it
    * wears there: its place, as a path (TailoredLayer.keep). None under a sleeve
@@ -78,9 +76,7 @@ const sized = (
   paw: ClosedPaw,
   knuckles: Grip["knuckles"],
 ): SizedPaw => {
-  const size = handSize(
-      paw.staysLow ? { ...k.wearer, arms: "rest" } : k.wearer,
-    ),
+  const size = handSize(k.wearer),
     [x, y] = paw.at;
   return {
     ...paw,
@@ -227,6 +223,13 @@ const fingerLines = (paw: SizedPaw, knuckles: Grip["knuckles"]) =>
         placed(paw, knuckles),
       );
 
+/**
+ * The wrist of a paw on a raised arm, which is drawn hanging before the rig
+ * turns it out: straight down in front and from behind, a little ahead in
+ * profile, and the hand goes on that way.
+ */
+export const raisedWrist = ({ dir }: HandOf, [x, y]: Pt): Pt =>
+  dir === "left" ? [x + 5, y - 13] : [x, y - 14];
 /** Where a paw closes on something straight, a part of the way to its tip. */
 export const gripOn = (
   [fx, fy]: Pt,
