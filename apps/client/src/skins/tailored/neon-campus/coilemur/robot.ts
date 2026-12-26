@@ -12,6 +12,12 @@ const FACE_SCREEN =
   dot(-4.4, -23.4, 2, 2.4, CYAN) +
   dot(4.4, -23.4, 2, 2.4, CYAN) +
   line("M-2 -20.4Q0 -18.8 2 -20.4", CYAN, 1.4);
+/** On its chest, and the hatch of its battery behind. */
+const BUTTON =
+  dot(0, -8.4, 2.9, 2.9, INK) +
+  dot(0, -8.4, 1.9, 1.9, SIGNAL) +
+  dot(-0.6, -9, 0.6, 0.6, "#ffffff");
+const HATCH = line("M-4 -11.4H4V-5.4H-4Z", STEEL.deep, 1.4);
 const VENTS = line("M-6 -25H6M-6 -22H6M-6 -19H6", STEEL.deep, 1.6);
 /** The robot it built: a square head with a smile, standing on (0, 0). */
 const robot = (behind: boolean) => (k: Kit) => {
@@ -41,9 +47,7 @@ const robot = (behind: boolean) => (k: Kit) => {
     k.form(
       "M-7 -14H7Q8.4 -14 8.4 -12.4V-4Q8.4 -2.8 7 -2.8H-7Q-8.4 -2.8 -8.4 -4V-12.4Q-8.4 -14 -7 -14Z",
       steel("trunk", -14, -3),
-      dot(0, -8.4, 2.9, 2.9, INK) +
-        dot(0, -8.4, 1.9, 1.9, SIGNAL) +
-        dot(-0.6, -9, 0.6, 0.6, "#ffffff"),
+      behind ? HATCH : BUTTON,
     ) +
     line("M0 -30V-35", INK, 3.6) +
     line("M0 -30V-35", STEEL.deep, 1.6) +

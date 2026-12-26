@@ -10,6 +10,7 @@ import { onTheWing } from "../../../carry-strap";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit } from "../../types";
 import { GOLD, INK, STRAP } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** One book lying flat, its spine to us, `y` the top of it. */
 const book = (
@@ -48,6 +49,7 @@ const book = (
   );
 /** Three books in a strap, a star on the ribbon that marks the page. */
 const stack = (k: Kit) =>
+  softLight(k, [16.4, -21, 15], "#fff0a0") +
   path(
     "M7 -13Q12 -20 9.6 -27L15 -25.4L18.4 -28Q20 -19 13 -12Z",
     "#ff6f8f",

@@ -1,4 +1,4 @@
-import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { drape } from "../../drape";
 import { clothFill } from "../../fabric";
@@ -10,15 +10,18 @@ const Y = 59,
   BAND = 12;
 /** Its puffs round the top, from the viewer's left: out from the middle, up. */
 const PUFFS: readonly Pt[] = [
-  [-0.98, 0.08],
-  [-1.2, 0.74],
-  [-0.66, 1.12],
-  [0, 1.22],
-  [0.66, 1.12],
-  [1.2, 0.74],
-  [0.98, 0.08],
+  [-1, 0.02],
+  [-1.17, 0.84],
+  [-0.76, 1.08],
+  [-0.26, 1.18],
+  [0.26, 1.18],
+  [0.76, 1.08],
+  [1.17, 0.84],
+  [1, 0.02],
 ];
-const TALL = 24;
+/** Where its pleats run, from the band to the puffs. */
+const PLEATS = [-0.84, -0.6, -0.36, -0.12, 0.12, 0.36, 0.6, 0.84];
+const TALL = 34;
 /** A chef's toque: a starched band round the skull, puffed high above it. */
 export const toque = (k: Kit, dir: RedesignView) => {
   const [a, b] = sides("pyranda", dir, Y),
@@ -32,7 +35,7 @@ export const toque = (k: Kit, dir: RedesignView) => {
     .map(([x, y], i) => {
       const [px, py] = at[i],
         [mx, my] = [(px + x) / 2, (py + y) / 2],
-        out = 1.24;
+        out = i === 0 || i === at.length - 2 ? 1.02 : 1.2;
       const c: Pt = [
         m + (mx - m) * out,
         top - TALL * 0.4 + (my - top + TALL * 0.4) * out,
@@ -40,13 +43,20 @@ export const toque = (k: Kit, dir: RedesignView) => {
       return `Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
     })
     .join("");
-  const gathers = at
-    .slice(1, -1)
-    .map(([x, y]) => {
-      const foot = m + (x - m) * 0.72;
-      return `M${foot.toFixed(1)} ${top + 2}Q${(m + (x - m) * 0.84).toFixed(1)} ${((top + y) / 2).toFixed(1)} ${(m + (x - m) * 0.94).toFixed(1)} ${(y + 5).toFixed(1)}`;
-    })
-    .join("");
+  /** A fold up the crown, spreading as the crown does. */
+  const fold = (u: number, to: number): Pt[] => [
+    [m + u * half * 0.98, top + 3],
+    [m + u * half * 1.05, top - TALL * 0.4],
+    [m + u * half * 1.12, top - TALL * to],
+  ];
+  const creases = PLEATS.map((u) =>
+    smooth(fold(u, 0.98 - 0.16 * u * u), false),
+  ).join("");
+  const shaded = PLEATS.map((u) => {
+    const to = 0.9 - 0.16 * u * u,
+      far = fold(u + 0.09, to).reverse();
+    return `${smooth(fold(u, to), false)}L${far.map((p) => p.join(" ")).join("L")}Z`;
+  }).join("");
   const on = drape([
     [top, m - half, m + half, 4],
     [Y, m - half, m + half, 5],
@@ -55,12 +65,7 @@ export const toque = (k: Kit, dir: RedesignView) => {
     k.form(
       `M${at[0].join(" ")}${swell}Q${m} ${top + 9} ${at[0].join(" ")}Z`,
       clothFill(k, "puff", TOQUE, [m - half, top - TALL, m + half, top]),
-      line(gathers, TOQUE.deep, 1.7, 0.75) +
-        line(
-          `M${m - half * 0.86} ${top - TALL * 0.5}Q${m - half * 0.8} ${top - TALL * 0.86} ${m - half * 0.4} ${top - TALL * 0.94}`,
-          "#ffffff",
-          3,
-        ),
+      flat(shaded, TOQUE.deep, 0.3) + line(creases, TOQUE.deep, 1.5, 0.8),
     ) +
     k.form(
       `${on.band(top, Y)}`,

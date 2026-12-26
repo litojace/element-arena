@@ -8,11 +8,13 @@ import {
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
 import { BLACK, CYAN, INK, PINK, WHITE } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** The padded cup, a ring of neon on its shell; `wide`: how far it faces us. */
 const cup = (k: Kit, x: number, y: number, wide = 1) =>
   group(
-    dot(0, 0, 13, 14.4, INK) +
+    softLight(k, [0, 0, 23], CYAN) +
+      dot(0, 0, 13, 14.4, INK) +
       dot(0, 0, 11, 12.4, BLACK.deep) +
       dot(
         0,

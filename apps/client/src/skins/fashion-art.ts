@@ -132,16 +132,29 @@ export type Second = { hue: number; sat: number; soft?: boolean };
  * and `accent` keep their lightness; `accent` stays with the body, as some
  * champions draw their face with it (Mystowl, Duskveil).
  */
-export const legendPalette = (id: CharacterId, t: Tint, second: Second): Palette => {
+export const legendPalette = (
+  id: CharacterId,
+  t: Tint,
+  second: Second,
+): Palette => {
   const base = creaturePalette[id];
   const body = tintPalette(id, t);
   const own = toHsl(base.light)[2] + t.lift[0];
   // `soft`: champions whose face is drawn in the light colour (Coilemur's
   // mask, Mossloth's face) keep it pale, with half the colour.
-  const target = Math.min(own, Math.max(toHsl(body.mid)[2] + 0.1, second.soft ? 0.88 : 0.8));
+  const target = Math.min(
+    own,
+    Math.max(toHsl(body.mid)[2] + 0.1, second.soft ? 0.88 : 0.8),
+  );
   return {
     ...body,
-    light: retint(base.light, second.hue, t.mix, second.soft ? second.sat / 2 : second.sat, target - toHsl(base.light)[2]),
+    light: retint(
+      base.light,
+      second.hue,
+      t.mix,
+      second.soft ? second.sat / 2 : second.sat,
+      target - toHsl(base.light)[2],
+    ),
   };
 };
 const artFor = (
@@ -153,7 +166,10 @@ const artFor = (
     return {
       // Each diver's own sea (collection-colours.ts), on the shared tint.
       palette: {
-        ...tintPalette(champion, { ...TINTS[collection], hue: ABYSSAL_TEAM[champion].hue }),
+        ...tintPalette(champion, {
+          ...TINTS[collection],
+          hue: ABYSSAL_TEAM[champion].hue,
+        }),
         glow: "#8ff5e6",
       },
       accessories: [`fashion-${collection}`],
@@ -166,7 +182,10 @@ const artFor = (
         opacity: 0.12,
         parts: ["tail", "wings"],
       },
-      trail: { kind: "bubble", colors: [0x72f2de, color(ABYSSAL_TEAM[champion].team)] },
+      trail: {
+        kind: "bubble",
+        colors: [0x72f2de, color(ABYSSAL_TEAM[champion].team)],
+      },
       skill: 0x72dfd3,
       // The small glint every Epic has; moving signature motifs are kept
       // for the Legendary collections.

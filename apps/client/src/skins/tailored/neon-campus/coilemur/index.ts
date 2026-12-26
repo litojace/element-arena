@@ -21,6 +21,7 @@ import { inked } from "../props/inked";
 import { shirtCollar } from "../props/shirt-collar";
 import { BRASS, DENIM, INK, SIGNAL, STEEL, STRAP, WORK_SHIRT } from "./cloth";
 import { heldRobot } from "./robot";
+import { softLight } from "../props/soft-light";
 
 const { front, side } = ARM_POSES.coilemur;
 /** Turned up above the coils it wears on its arms. */
@@ -60,7 +61,7 @@ const clothes = (k: Kit, dir: RedesignView) =>
 /** The top of its head, which hides the antenna's foot from behind. */
 const SKULL = 52;
 /** Up from the band over its brow: a spring with a signal lamp at the end. */
-const antenna = (x: number, y: number, tall: number, base: boolean) => {
+const antenna = (k: Kit, x: number, y: number, tall: number, base: boolean) => {
   const top = y - tall,
     foot = base ? y : SKULL;
   const spring = Array.from({ length: 5 }, (_, i) => {
@@ -68,6 +69,7 @@ const antenna = (x: number, y: number, tall: number, base: boolean) => {
     return `M${x - 3} ${at}L${x + 3} ${at - 1.6}`;
   }).join("");
   return (
+    softLight(k, [x, top - 3, 15], "#ff8f80") +
     line(`M${x} ${foot}V${top}`, INK, 4.4) +
     line(`M${x} ${foot}V${top}`, STEEL.mid, 2.2) +
     line(spring, INK, 3.6) +
@@ -101,8 +103,8 @@ const headband = (k: Kit, dir: RedesignView) => {
     ? band
     : band +
         (dir === "left"
-          ? antenna(71, 64, 30, true)
-          : antenna(100, 65, 31, true));
+          ? antenna(k, 71, 64, 30, true)
+          : antenna(k, 100, 65, 31, true));
 };
 
 /**
@@ -121,7 +123,9 @@ export const COILEMUR: TailoredCostume = {
         keep: "",
         over: (k) => headband(k, dir),
         // From behind only its end is seen, over the skull.
-        ...(dir === "up" && { under: () => antenna(100, 65, 31, false) }),
+        ...(dir === "up" && {
+          under: (k: Kit) => antenna(k, 100, 65, 31, false),
+        }),
       },
     };
   },

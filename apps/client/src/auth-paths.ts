@@ -4,10 +4,7 @@
  * the old paths at build time.
  */
 export type AuthReturn =
-  | "email-confirmed"
-  | "email-changed"
-  | "reset-password"
-  | "auth-callback";
+  "email-confirmed" | "email-changed" | "reset-password" | "auth-callback";
 
 /** Every `?auth=` the game answers. */
 export const AUTH_RETURNS: readonly AuthReturn[] = [

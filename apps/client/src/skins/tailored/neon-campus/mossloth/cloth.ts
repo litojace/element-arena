@@ -10,4 +10,4 @@ export const FLANNEL = fabric("cotton", "#a3c2f2", {
   WOOL = fabric("cotton", "#fffaf0", { light: "#ffffff", deep: "#b9b2c8" }),
   LINEN = fabric("cotton", "#dbe8ff", { light: "#ffffff", deep: "#8ea6d6" });
 export const PIPING = "#3f5fa4",
-  MOON = "#fff0a0";
+  MOON = "#ffdc5e";

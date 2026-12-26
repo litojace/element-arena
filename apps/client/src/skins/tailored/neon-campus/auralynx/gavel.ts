@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { stickInPaw, type HeldStick } from "../../alma-mexicana/held";
 import type { Kit } from "../../types";
 import { GOLD, PAW, WOOD } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** The council's gavel: a turned handle, a head with a gold band round it. */
 const gavel = (k: Kit, long: number) => {
@@ -43,7 +44,8 @@ const gavel = (k: Kit, long: number) => {
         ],
       ),
       line("M-4 -9H4", GOLD.mid, 1.8),
-    ) + group(head, `translate(0 ${-long})`)
+    ) +
+    group(softLight(k, [0, 0, 20], GOLD.lit) + head, `translate(0 ${-long})`)
   );
 };
 const HELD: Record<RedesignView, HeldStick> = {

@@ -24,7 +24,9 @@ export const IDOL_ART: Record<string, SkinArt> = Object.fromEntries(
       trail: { kind: "star", colors: [0xff6fae, 0xfff3a8, 0xffffff] },
       skill: 0xff6fae,
       // Mochi Starlet's mallet is a pink light stick.
-      ...(id === "astrabun" ? { weapon: { handle: "#fff6fb", head: "#ff8fc0" } } : {}),
+      ...(id === "astrabun"
+        ? { weapon: { handle: "#fff6fb", head: "#ff8fc0" } }
+        : {}),
     } satisfies SkinArt,
   ]),
 );

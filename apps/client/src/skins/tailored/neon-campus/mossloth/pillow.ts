@@ -6,6 +6,7 @@ import { clothFill } from "../../fabric";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { LINEN, MOON, PIPING } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** A plump pillow standing round (0, 0), a moon and a star sewn on it. */
 const SHAPE =
@@ -20,6 +21,7 @@ const pillow = (k: Kit) =>
         LINEN.deep,
         1.4,
       ) +
+      softLight(k, [0, 0, 19], "#fffbe0") +
       flat(
         "M-6.4 -10.6Q1.6 -8 1.4 -1Q1 6 -7 6.6Q-1 11.6 5.4 6Q11 .4 6.6 -6.4Q1.4 -13 -6.4 -10.6Z",
         MOON,

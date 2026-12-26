@@ -5,12 +5,14 @@ import { slungProp } from "../../../modern-designs";
 import { stood, type Stick } from "../../alma-mexicana/held";
 import type { Kit } from "../../types";
 import { BRASS, INK } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 const R = 12;
 /** A magnifying glass on a turned handle, upright from (0, 0). */
-const glass = (long: number) => {
+const glass = (k: Kit, long: number) => {
   const neck = -long + R;
   return (
+    softLight(k, [0, -long, 23], "#d4f8ff") +
     line(`M0 0V${neck + 8}`, INK, 8) +
     line(`M0 0V${neck + 8}`, "#8a4a2c", 5) +
     line(`M-1.4 -1V${neck + 9}`, "#e0a070", 1.3) +
@@ -43,5 +45,10 @@ const HELD: Record<RedesignView, Stick> = {
   left: { foot: [67, 146], top: [36, 119] },
   up: { foot: [146, 143], top: [170, 111] },
 };
-export const magnifier = (dir: RedesignView) => (_: Kit) =>
-  heldUp(slungProp("magnifier", stood(HELD[dir], glass)));
+export const magnifier = (dir: RedesignView) => (k: Kit) =>
+  heldUp(
+    slungProp(
+      "magnifier",
+      stood(HELD[dir], (long) => glass(k, long)),
+    ),
+  );

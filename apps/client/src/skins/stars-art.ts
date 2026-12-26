@@ -20,18 +20,26 @@ export const STARS_ART: Record<string, SkinArt> = Object.fromEntries(
   (Object.keys(STARS_STRIPES_NAMES) as CharacterId[]).map((id) => [
     `${id}-stars-stripes`,
     {
-      palette: legendPalette(id, STARS_TINTS[id], LEGEND_SECOND["stars-stripes"][id]),
+      palette: legendPalette(
+        id,
+        STARS_TINTS[id],
+        LEGEND_SECOND["stars-stripes"][id],
+      ),
       accessories: ["modern-stars"],
       replaces: modernReplaces("stars", id),
       trail: { kind: "star", colors: [0xc8323a, 0xffffff] },
       skill: 0xf2c14e,
       signature: `${id}-stars-stripes`,
       // Takes off the held piece its design re-forges (legend-details).
-      ...(id === "pyranda" || id === "duskveil" || id === "tidefin" ? { heldOff: true } : {}),
+      ...(id === "pyranda" || id === "duskveil" || id === "tidefin"
+        ? { heldOff: true }
+        : {}),
       // The surfer strikes with its fin-blade: a surfboard is no weapon.
       ...(id === "tidefin" ? { heldOffRedesigned: false } : {}),
       // Astrabun's mallet becomes a magic wand (legend-details-stars.ts).
-      ...(id === "astrabun" ? { weapon: { handle: "#2a2a36", head: "#2a2a36", covered: "head" } } : {}),
+      ...(id === "astrabun"
+        ? { weapon: { handle: "#2a2a36", head: "#2a2a36", covered: "head" } }
+        : {}),
     } satisfies SkinArt,
   ]),
 );

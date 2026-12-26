@@ -137,7 +137,13 @@ export function boxShadow(s: Ctx, base: Rect, z: number) {
     [base.x + base.w, base.y + base.h],
     [base.x, base.y + base.h],
   ];
-  poly(s, hull([...foot, ...foot.map(([x, y]) => [x + dx, y + dy] as [number, number])]));
+  poly(
+    s,
+    hull([
+      ...foot,
+      ...foot.map(([x, y]) => [x + dx, y + dy] as [number, number]),
+    ]),
+  );
   s.fill();
 }
 /** The ground darkens right where something stands on it. */

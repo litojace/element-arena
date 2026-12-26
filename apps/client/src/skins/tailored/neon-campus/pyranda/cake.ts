@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { Kit } from "../../types";
 import { BERRY, INK, PINK, PLATE, SPONGE } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 const strawberry = (k: Kit) =>
   k.form(
@@ -38,6 +39,7 @@ const strawberry = (k: Kit) =>
  * run down over the sponge, a berry on top.
  */
 export const cake = (k: Kit) =>
+  softLight(k, [0, -18, 25], "#ffe9a0") +
   k.form(
     "M-19 -4.4Q0 -9.6 19 -4.4Q15 2 0 2.4Q-15 2 -19 -4.4Z",
     k.linear(

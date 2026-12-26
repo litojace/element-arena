@@ -20,6 +20,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { browBand } from "../props/brow-band";
 import { inked } from "../props/inked";
+import { softLight } from "../props/soft-light";
 
 const INK = "#391e0a";
 const GREEN = fabric("silk", "#22a05a", { light: "#a4f0b4", deep: "#0f5238" }),
@@ -88,13 +89,17 @@ const jersey = (k: Kit, dir: RedesignView) =>
     cloth: GREEN,
     ink: INK,
     woven: (_, on) => panels(on, dir),
-    sewnOn: (_, on) =>
+    sewnOn: (kit, on) =>
       (dir === "up"
         ? ""
         : flat(`${NECK[dir]}V100H70Z`, WHITE.base) +
           line(NECK[dir], INK, 5.4) +
           line(NECK[dir], GOLD, 3)) +
-      sewn(chestStar, on.spot(frontOf(dir), 141), dir === "left" ? 1 : 1.06) +
+      sewn(
+        softLight(kit, [0, 0, 17], "#fff3a0") + chestStar,
+        on.spot(frontOf(dir), 141),
+        dir === "left" ? 1 : 1.06,
+      ) +
       line(on.level(155), GOLD, 1.8),
   });
 

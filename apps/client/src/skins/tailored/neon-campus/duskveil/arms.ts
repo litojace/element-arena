@@ -14,6 +14,7 @@ import { headShade } from "../../folds";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { WRAITH_SLEEVE, wraithSleeves } from "../../wraith";
 import { FUR, GOLD, INK, MASK, PLUM } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 const sleeve: Piece = (k) =>
   k.form(
@@ -35,6 +36,7 @@ const sleeve: Piece = (k) =>
 
 /** Comedy's mask on its stick. */
 const mask = (k: Kit, long: number) =>
+  softLight(k, [0, -long - 4, 25], "#fff0b4") +
   line(`M0 0V${-long}`, INK, 5.4) +
   line(`M0 0V${-long}`, GOLD.mid, 3) +
   line(`M-.8 -1V${-long}`, GOLD.lit, 0.9) +
@@ -74,6 +76,7 @@ const mask = (k: Kit, long: number) =>
   );
 /** Its back, as the hand turned from us shows it. */
 const maskBehind = (k: Kit, long: number) =>
+  softLight(k, [0, -long - 4, 25], "#fff0b4") +
   line(`M0 0V${-long - 10}`, INK, 5.4) +
   k.form(
     `M-14.6 ${-long - 16}Q0 ${-long - 21.6} 14.6 ${-long - 16}Q17 ${-long - 2} 9.6 ${-long + 7.4}Q0 ${-long + 16} -9.6 ${-long + 7.4}Q-17 ${-long - 2} -14.6 ${-long - 16}Z`,

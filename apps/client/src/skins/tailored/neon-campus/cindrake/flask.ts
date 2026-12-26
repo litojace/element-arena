@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { stickInPaw, type HeldStick } from "../../alma-mexicana/held";
 import type { Kit } from "../../types";
 import { INK, PAW } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /**
  * A round flask, standing on (0, 0): held by its neck, the brew in it bright
@@ -12,6 +13,7 @@ const flask = (k: Kit, long: number) => {
   const top = -long;
   const glass = `M-4 ${top}V-22.6Q-13.4 -19 -13.4 -10.6Q-13.4 -1 -5 0H5Q13.4 -1 13.4 -10.6Q13.4 -19 4 -22.6V${top}Z`;
   return (
+    softLight(k, [0, -10, 25], "#a6ff70") +
     k.form(
       glass,
       k.linear(

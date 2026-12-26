@@ -10,10 +10,24 @@ import type { Second } from "./fashion-art";
 const S = (hue: number, sat: number): Second => ({ hue, sat });
 /** Champions whose face or muzzle is drawn in the light colour: theirs stays
  * pale, with half the colour, so a face never looks unwell. */
-const FACE_LIGHT: CharacterId[] = ["voltkit", "coilemur", "mossloth", "pangrove", "wombolder"];
+const FACE_LIGHT: CharacterId[] = [
+  "voltkit",
+  "coilemur",
+  "mossloth",
+  "pangrove",
+  "wombolder",
+];
 
 const TABLE: Record<
-  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty" | "wa-no-kokoro" | "arirang" | "hua-yun" | "alma-mexicana",
+  | "nova-vanguard"
+  | "sky-pirates"
+  | "hon-viet"
+  | "stars-stripes"
+  | "sun-dynasty"
+  | "wa-no-kokoro"
+  | "arirang"
+  | "hua-yun"
+  | "alma-mexicana",
   Record<CharacterId, Second>
 > = {
   // Nova Vanguard: markings in a colour of the hero's power.
@@ -212,6 +226,11 @@ const TABLE: Record<
 export const LEGEND_SECOND = Object.fromEntries(
   Object.entries(TABLE).map(([c, row]) => [
     c,
-    Object.fromEntries(Object.entries(row).map(([id, s]) => [id, FACE_LIGHT.includes(id as CharacterId) ? { ...s, soft: true } : s])),
+    Object.fromEntries(
+      Object.entries(row).map(([id, s]) => [
+        id,
+        FACE_LIGHT.includes(id as CharacterId) ? { ...s, soft: true } : s,
+      ]),
+    ),
   ]),
 ) as typeof TABLE;

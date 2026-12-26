@@ -487,7 +487,8 @@ export const MEX: Record<CharacterId, Design> = {
           "#a85a2a",
           k.ink,
           0.7,
-        ) + k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4) +
+        ) +
+          k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4) +
           strappedAcross(k, "violin", [k.C, k.T + 10], 12, RED),
       );
     } else {

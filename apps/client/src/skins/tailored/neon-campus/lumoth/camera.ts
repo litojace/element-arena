@@ -8,6 +8,7 @@ import {
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
 import { CASE, INK, SILVER } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** An old film camera, its middle at (0, 0): silver above, black hide below. */
 const camera = (k: Kit) =>
@@ -30,6 +31,7 @@ const camera = (k: Kit) =>
       line("M-18 -3.6H18", SILVER.deep, 1.3) +
       dot(-12.4, -6, 1.8, 1.8, "#7fd4ea"),
   ) +
+  softLight(k, [0, 1.4, 17], "#8fe9ff") +
   dot(0, 1.4, 9.6, 9.6, INK) +
   dot(0, 1.4, 8, 8, SILVER.mid) +
   dot(0, 1.4, 6.4, 6.4, CASE.deep) +
@@ -43,7 +45,7 @@ const camera = (k: Kit) =>
       [-1.4, -0.4, 6],
       [
         [0, "#b9f3ff"],
-        [0.4, "#3d9fd0"],
+        [0.5, "#4fc0ee"],
         [1, "#1d2f63"],
       ],
     ),
@@ -52,11 +54,11 @@ const camera = (k: Kit) =>
 const HANGS: Record<"down" | "left", { strap: string; at: string }> = {
   down: {
     strap: "M83 110Q80 126 85.4 139M117 110Q120 126 114.6 139",
-    at: "translate(100 145)",
+    at: "translate(100 146) scale(1.16)",
   },
   left: {
     strap: "M77 112Q70 128 71.6 139M98 116Q97 128 93 139",
-    at: "translate(82 145) scale(.8 1)",
+    at: "translate(81 146) scale(.93 1.16)",
   },
 };
 /** Hung round its neck, ready for the shot. */

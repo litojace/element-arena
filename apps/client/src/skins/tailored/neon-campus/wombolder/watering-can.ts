@@ -2,6 +2,7 @@ import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import { hungFromPaw } from "../../alma-mexicana/held";
 import type { Kit, TailorView } from "../../types";
 import { ENAMEL, INK, PAW, SPROUT } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** An enamel watering can hung by its handle from (0, 0), a leaf painted on. */
 const can = (k: Kit) => {
@@ -35,6 +36,7 @@ const can = (k: Kit) => {
       enamel,
       line("M-11 12.6Q0 9.6 11 12.6", ENAMEL.lit, 1.6) +
         line("M-12 22Q0 25 12 22", ENAMEL.deep, 1.8) +
+        softLight(k, [0.4, 17, 11], "#e4ff8a") +
         path(
           "M-4.4 20.6Q-5.6 13.8 4.6 12.8Q5.4 21.6 -4.4 20.6Z",
           SPROUT,

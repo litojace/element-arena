@@ -18,6 +18,7 @@ import { browBand } from "../props/brow-band";
 import { inked } from "../props/inked";
 import { shirtCollar } from "../props/shirt-collar";
 import { BLUE, BRASS, INK, LEATHER, TARGET, WHITE } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 // --------------------------------------------------------------- The shirt
 /** The quiver's strap, from the shoulder it hangs on to the other hip. */
@@ -166,7 +167,7 @@ const sweatband = (k: Kit, dir: RedesignView) => {
     }) +
     (dir === "up"
       ? ""
-      : `<g transform="translate(${x} ${y}) scale(${dir === "left" ? 0.72 : 1} 1)">${target}</g>`)
+      : `<g transform="translate(${x} ${y}) scale(${dir === "left" ? 0.72 : 1} 1)">${softLight(k, [0, 0, 18], "#fff3a8")}${target}</g>`)
   );
 };
 

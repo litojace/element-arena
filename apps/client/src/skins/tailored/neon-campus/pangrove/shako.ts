@@ -7,6 +7,7 @@ import { capBill } from "../../stars-stripes/props/cap-bill";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit } from "../../types";
 import { FELT, GOLD, INK, RED } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 const Y = 59,
   TALL = 27;
@@ -62,7 +63,8 @@ const crown = (k: Kit, dir: RedesignView) => {
     (dir === "up"
       ? ""
       : sewn(
-          path(star(7.6, 0.52), GOLD.mid, ' stroke-width="1.8"') +
+          softLight(k, [0, 0, 16], GOLD.lit) +
+            path(star(7.6, 0.52), GOLD.mid, ' stroke-width="1.8"') +
             dot(0, 0, 1.8, 1.8, GOLD.lit),
           on.spot(dir === "left" ? -0.56 : 0, Y - 12),
         )) +

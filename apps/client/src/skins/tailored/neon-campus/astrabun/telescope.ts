@@ -2,7 +2,9 @@ import { line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { stood } from "../../alma-mexicana/held";
 import { MALLET } from "../../stars-stripes/props/mallet-paw";
+import type { Kit } from "../../types";
 import { BRASS, INK, LEATHER } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** One tube of it, `half` wide, from `from` up to `to`, a light down it. */
 const tube = (from: number, to: number, half: number, color: string) => {
@@ -23,7 +25,7 @@ const ring = (at: number, half: number) => {
   );
 };
 /** A brass telescope of three tubes, the eyepiece at its foot. */
-export const telescope = (dir: RedesignView) =>
+export const telescope = (dir: RedesignView, k: Kit) =>
   stood(
     MALLET[dir],
     (long) =>
@@ -34,7 +36,8 @@ export const telescope = (dir: RedesignView) =>
       tube(60, long - 10, 8.4, LEATHER) +
       ring(61, 9.2) +
       ring(long - 1, 10) +
-      // The glass, seen a little from the side.
+      // The glass, starlight in it, seen a little from the side.
+      softLight(k, [0, -long - 1.6, 18], "#d6f4ff") +
       `<ellipse cx="0" cy="${-long - 1.6}" rx="8.4" ry="2.8" fill="#bfeaff" stroke="${INK}" stroke-width="1.8"/>` +
       line(
         `M-4.6 ${-long - 2.2}Q-1 ${-long - 3.6} 2 ${-long - 3.4}`,

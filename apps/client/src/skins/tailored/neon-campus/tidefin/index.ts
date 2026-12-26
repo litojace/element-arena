@@ -20,6 +20,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { ribbing } from "../props/ribbing";
 import { GOLD, INK, RED, TEAL, WHITE } from "./cloth";
 import { swimCap } from "./swim-cap";
+import { softLight } from "../props/soft-light";
 
 const LONG = 0.68;
 const { front, side, far } = ARM_POSES.tidefin;
@@ -65,7 +66,8 @@ const medal = (k: Kit, dir: RedesignView) => {
     half(-1) +
     half(1) +
     group(
-      dot(0, 0, 10, 10, INK) +
+      softLight(k, [0, 0, 19], GOLD.lit) +
+        dot(0, 0, 10, 10, INK) +
         dot(
           0,
           0,

@@ -11,6 +11,7 @@ import { slungProp } from "../../../modern-designs";
 import { clothFill } from "../../fabric";
 import type { Kit } from "../../types";
 import { COVER, FIN_TIP, GOLD, INK, PAGE } from "./cloth";
+import { softLight } from "../props/soft-light";
 
 /** Two notes joined by their beam. */
 export const NOTES = (color: string) =>
@@ -31,10 +32,11 @@ const boards = (k: Kit) =>
     line("M0 -11V12", COVER.deep, 3.4) +
       line("M-15.4 -8.4Q-9 -10.6 -3 -8M3 -8Q9 -10.6 15.4 -8.4", GOLD.base, 1) +
       line("M-15.4 7Q-9 4.8 -3 7.4M3 7.4Q9 4.8 15.4 7", GOLD.base, 1) +
+      softLight(k, [-9, -0.6, 11], "#ee8fd6") +
       group(NOTES(GOLD.base), "translate(-9 -.4) scale(.92)"),
   );
 /** What the singer reads, seen over its shoulder from behind. */
-const pages = () => {
+const pages = (k: Kit) => {
   const staves = [-6, -1, 4]
     .map(
       (y) => `M-15 ${y}Q-9 ${y - 2.4} -2.6 ${y}M2.6 ${y}Q9 ${y - 2.4} 15 ${y}`,
@@ -52,6 +54,7 @@ const pages = () => {
     ) +
     flat("M0 -11.4Q3 -13 6 -13.4V6.6Q3 7.4 0 9.4Z", PAGE.deep, 0.6) +
     line("M0 -11V9", PAGE.deep, 1.4) +
+    softLight(k, [9, -2, 13], GOLD.base) +
     line(staves, "#9a8aa4", 1) +
     [
       [-11, -4],
@@ -89,6 +92,6 @@ export const heldBook = (dir: RedesignView) => (k: Kit) =>
   heldUp(
     slungProp(
       "songbook",
-      group(dir === "up" ? pages() : boards(k) + foldedTip(k), PLACE[dir]),
+      group(dir === "up" ? pages(k) : boards(k) + foldedTip(k), PLACE[dir]),
     ),
   );
