@@ -606,6 +606,7 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     // What the player sees: the Plaza, its cover gone (or going).
     onScreen: () => hubScene === "plaza" && !hubCoverUp(),
+    pitch: audio.pitch,
     character: selected,
     skin,
     aura: accountsUI().raidLook?.aura ?? null,

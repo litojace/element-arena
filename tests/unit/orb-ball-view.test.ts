@@ -168,7 +168,14 @@ describe("a press of the button as the ball comes by", () => {
     const body = { ...plazaBody(2200, 900), vx: 240, speed: 240 },
       steps = { core: 1000, now: 1000 },
       ball = { x: 2200 + dx, y: 900, z: 0, r: 12, spin: 0 },
-      orb = new OrbBall({ ball, body, steps, place: nowhere, shoot: () => 1 });
+      orb = new OrbBall({
+        ball,
+        body,
+        steps,
+        place: nowhere,
+        shoot: () => 1,
+        hear: () => {},
+      });
     orb.news(p.state("ann"), 0);
     expect(orb.canKick).toBe(true);
     steps.now += ms;
