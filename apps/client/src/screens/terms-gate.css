@@ -1,0 +1,44 @@
+/* The Terms panel on the welcome screen (terms-gate.ts): the two pages side
+   by side, one size, then Agree and Log out, one width. */
+:root[data-ui="poster"] .gate-terms {
+  gap: 12px;
+  padding: 0;
+  color: var(--paper);
+  line-height: 1.4;
+}
+.gate-terms h2 {
+  margin: 0;
+}
+:root[data-ui="poster"] .gate-terms > p {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.terms-pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+/* A link, and it looks like one. */
+:root[data-ui="poster"] .terms-page > span {
+  overflow: visible;
+  white-space: normal;
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .terms-page {
+  justify-content: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  /* A long name takes two lines, never "…". */
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-height: 560px) {
+  :root[data-ui="poster"] .gate-terms {
+    gap: 9px;
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+}

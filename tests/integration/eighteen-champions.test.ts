@@ -7,6 +7,7 @@ import {
   MYTHIC_SHARDS,
   skinPrice,
 } from "../../packages/shared/src/shop";
+import { SHOP_PRICES_1X } from "../../packages/shared/src/shop-prices";
 
 // Migrations 052 and 070: the new champions can be your portrait, and SQL's
 // roster matches FIGHTER_IDS. Migrations 053, 054 and 070: their Shop skins.
@@ -74,7 +75,8 @@ it("sells exactly the catalog's skins, the newest champions' included (053, 054)
       champion: s.champion,
       rarity: s.rarity,
       collection: s.collection ?? null,
-      price: skinPrice(s),
+      // The column is the 1.x list (shop-prices.ts).
+      price: skinPrice(s, SHOP_PRICES_1X),
     })).sort((a, b) => (a.id < b.id ? -1 : 1)),
   );
 });

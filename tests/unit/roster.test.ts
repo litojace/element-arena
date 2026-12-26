@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import { RAID_BOSS_PERKS } from "../../packages/shared/src/raid";
 import {
   FIGHTERS,
@@ -28,6 +29,7 @@ const data = (extra: Partial<RosterData> = {}): RosterData => ({
   playing: "voltkit",
   matches: (c) => matches[c] ?? 0,
   owned: ["voltkit-midnight", "voltkit-stormcrown", "cindrake-ashen"],
+  prices: SHOP_PRICES,
   looks: { voltkit: { skin: "voltkit-stormcrown", stage: 2 } },
   keys: {
     skills: ["Q", "E", "R", "F"],

@@ -30,6 +30,10 @@ import {
   LOOK_ITEMS,
   itemListPrice,
 } from "../../packages/shared/src/shop";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
@@ -621,7 +625,9 @@ describe("website", () => {
     expect(text).not.toMatch(/\bcoins?\b|\bgems?\b/i);
     expect(flatHtml()).not.toMatch(/class="(coin|spot-price)"/);
     const prices = [...CHAMPION_SKINS, ...LOOK_ITEMS]
-      .map((i) => itemListPrice(i.id))
+      .flatMap((i) =>
+        [SHOP_PRICES, SHOP_PRICES_1X].map((l) => itemListPrice(i.id, l) ?? 0),
+      )
       .filter((p) => p >= 1000);
     for (const p of new Set(prices)) {
       expect(text).not.toContain(p.toLocaleString("en-US"));

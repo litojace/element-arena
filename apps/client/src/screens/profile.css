@@ -485,7 +485,8 @@
 }
 .pf-save-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--act-s);
+  /* The usual width, or the word's own where it is longer (Spanish). */
+  grid-template-columns: minmax(0, 1fr) minmax(var(--act-s), max-content);
   gap: var(--sp-2);
 }
 .pf-save-row > input {

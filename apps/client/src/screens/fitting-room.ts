@@ -14,6 +14,7 @@ import { lowGraphics } from "../graphics-quality";
 import { park, screenParked, unpark } from "./fitting-room-parked";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
+import { priceStartAlarm } from "./price-list";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { esc, price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
@@ -75,16 +76,11 @@ import { showHeading } from "./whole-heading";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
+import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
-import {
-  buyFounder,
-  founderState,
-  loadFounder,
-  onFounderChange,
-  restoreFounder,
-  watchFounderPrice,
-  type FounderDeps,
-} from "../iap/founder-purchase";
+import { sellsCoins } from "../iap/coin-tab";
+import { founderState } from "../iap/founder-purchase";
+import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
@@ -112,13 +108,15 @@ const syncPlazaShop = () =>
  * askConfirm(), /api/shop/equip for fighter skins and /api/raids/equip for
  * the shared looks. What the server answers is what the screen shows.
  */
-export interface FittingRoomHooks {
+export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
   data(): Omit<FitData, "low" | "seenDay">;
   /** The player looked at these (tapped, or put on): their NEW marks go.
    * `sure`: theirs, even if not known to be new yet (just bought). */
   looked?(ids: string[], sure?: boolean): void;
-  buy(id: string): Promise<void>;
+  /** Buy at the price the player was shown (coins; a Mythical's shards):
+   * the server refuses when it isn't the price now. */
+  buy(id: string, price: number): Promise<void>;
   equipSkin(
     champion: CharacterId,
     skin: string | null,
@@ -142,8 +140,6 @@ export interface FittingRoomHooks {
   retry(): void;
   /** A toast; `kind` colours it (main.ts toast: "ok" done, "error" failed). */
   notify(message: string, kind?: "ok" | "warn" | "error"): void;
-  /** The Founder pack's purchases (iap/founder-purchase.ts); none in tests. */
-  founder?: FounderDeps;
   onClose?(): void;
 }
 /** Where the Wardrobe opens: on an item you own (`"original"`: the
@@ -215,6 +211,8 @@ const FOCUS_KEYS = [
   "data-fit-uncart",
   "data-fit-buy-all",
   "data-fit-to-wardrobe",
+  "data-fit-coin-packs",
+  "data-coins-buy",
 ];
 
 export function openFittingRoom(
@@ -256,18 +254,11 @@ export function openFittingRoom(
     if (theirs) hooks.looked?.([id]);
   };
   const onCompact = () => render();
-  // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens, and its price while it is
-  // open and the store hasn't given one.
-  const stopFounderRedraw = onFounderChange(() => {
+  // Redrawn at the moment the new prices start, too (price-list.ts).
+  const priceStart = priceStartAlarm(() => render());
+  const store = openShopStore(hooks, () => {
     if (!closed) render();
   });
-  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
-  const stopFounder = () => {
-    stopFounderRedraw();
-    stopFounderPrice?.();
-  };
-  if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
@@ -315,6 +306,8 @@ export function openFittingRoom(
   };
   function render(resetScroll = false) {
     if (closed) return;
+    // Nothing sold any more (signed out): no Coins tab to stand on.
+    if (view.section === "coins" && !sellsCoins()) view.section = "today";
     const key = focusKey();
     const html = fittingRoomMarkup(view, data());
     const next = parse(html);
@@ -417,6 +410,7 @@ export function openFittingRoom(
   const petRig = createPetStageRig(petStage);
   const petStill = createPetStageStill(petStage);
   function afterRender() {
+    priceStart.watch(data().economy?.newPricesFrom);
     fidget.sync();
     petRig.sync();
     petStill.sync();
@@ -672,7 +666,7 @@ export function openFittingRoom(
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
     await work(button, async () => {
-      await hooks.buy(id);
+      await hooks.buy(id, p.pays);
       const name = set
         ? bundleName(set)
         : (item?.name ?? tr("fighters.toast.it"));
@@ -752,7 +746,6 @@ export function openFittingRoom(
     let wear = !!box?.checked;
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
-    const ids = bill.lines.map((l) => l.id);
     await work(button, async () => {
       const bought: string[] = [];
       const list = (names: string[]) =>
@@ -762,12 +755,13 @@ export function openFittingRoom(
               last: names[names.length - 1],
             })
           : names[0];
-      for (const id of ids) {
+      // Each at the price on the bill the player confirmed.
+      for (const { id, price: shown } of bill.lines) {
         // Yours meanwhile (another device): nothing to pay.
         const e = data().economy;
         if (e && !purchase(id, e)) continue;
         try {
-          await hooks.buy(id);
+          await hooks.buy(id, shown);
           bought.push(name(id));
         } catch (error) {
           const why =
@@ -1062,6 +1056,7 @@ export function openFittingRoom(
       plays = false,
       picked = "";
     if (petClick(t)) return;
+    if (d.fitPlace || d.uiMode || d.uiSection) view.coinsFrom = undefined;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
       if (d.fitPlace === fitPlace(view.mode)) return;
@@ -1188,7 +1183,15 @@ export function openFittingRoom(
       return;
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitShardsHelp !== undefined) {
+    else if (d.fitCoinPacks !== undefined) {
+      visitCoins(view, body()?.scrollTop ?? 0);
+      scroll = true;
+    } else if (d.fitCoinsBack !== undefined) {
+      const top = leaveCoins(view);
+      render();
+      body()?.scrollTo({ top });
+      return;
+    } else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
       // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
       const e = data().economy;
@@ -1218,10 +1221,7 @@ export function openFittingRoom(
       hooks.notify(tr("fighters.toast.playing", { name: CHARACTERS[c].name }));
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();
-    else if (d.founderBuy !== undefined && hooks.founder)
-      return void buyFounder(hooks.founder);
-    else if (d.founderRestore !== undefined && hooks.founder)
-      return void restoreFounder(hooks.founder);
+    else if (store.tap(d)) return;
     else if (d.founderPreview)
       return void openItemPreview(
         founderPreview(
@@ -1347,10 +1347,11 @@ export function openFittingRoom(
       openShops--;
       if (options.host) plazaShops--;
       syncPlazaShop();
-      stopFounder();
+      store.stop();
       compactQuery.removeEventListener("change", onCompact);
       fitStage.destroy();
       clearInterval(clock);
+      priceStart.stop();
       fidget.stop();
       petRig.stop();
       petStill.stop();
