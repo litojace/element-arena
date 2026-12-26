@@ -112,6 +112,8 @@ const flyingCap = (k: Kit, dir: RedesignView) =>
  */
 export const HALCYRA: TailoredCostume = {
   heldOff: true,
+  // Its sighting lens would lie over the ear flap.
+  takesOff: ["flame"],
   headdress: true,
   dress: ({ dir }) => ({
     ...wingSleeves(dir, (k) => scarf(k, dir)),

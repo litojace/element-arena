@@ -66,6 +66,8 @@ export const ASTRABUN: TailoredCostume = {
       ...worn,
       armR: inMalletPaw(view, worn.armR, MITT, moonPearl),
       body: { over: (k) => suit(k, dir) },
+      // From the front only a crumb of it shows, under the mitt.
+      ...(dir === "down" ? { tail: { keep: "" } } : {}),
       head: { over: (k) => crescentVisor(k, dir) },
     };
   },

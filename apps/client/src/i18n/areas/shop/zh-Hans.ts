@@ -61,7 +61,7 @@ const lines: Lines<typeof shop> = {
     "交领丝袍、花朵发簪和系好的腰带蝴蝶结",
   "shop.collection.astral-court.skinText": "午夜天鹅绒、星座刺绣和水晶头冠",
   "shop.collection.abyssal-expedition.skinText":
-    "抗压潜水服、玻璃面罩和各自专属的深海装备",
+    "一支深海小队，各有各的岗位，各带一盏小灯",
   "shop.collection.nova-vanguard.skinText":
     "原创英雄战衣和装备、专属特效，以及专属英雄落地和胜利特效",
   "shop.collection.sky-pirates.skinText":

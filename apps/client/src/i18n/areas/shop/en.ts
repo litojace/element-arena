@@ -75,7 +75,7 @@ export const shop = {
   "shop.collection.astral-court.skinText":
     "Midnight velvet, constellation embroidery and crystal diadems",
   "shop.collection.abyssal-expedition.skinText":
-    "Pressure suits, glass visors and deep-sea gear all their own",
+    "One deep-sea crew, each with a job and a small light of its own",
   "shop.collection.nova-vanguard.skinText":
     "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
   "shop.collection.sky-pirates.skinText":

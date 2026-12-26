@@ -57,7 +57,7 @@ const bell = (k: Kit, dir: RedesignView) => {
     clothFill(k, "jelly", GAUZE, [a - 8, 138, b + 8, HEM + 4]),
     [-0.7, -0.35, 0, 0.35, 0.7]
       .map((u, i) =>
-        fold(k, `g${i}`, on.down(u, 139, HEM + 4), 6, GAUZE, { depth: 0.5 }),
+        fold(k, `bell${i}`, on.down(u, 139, HEM + 4), 6, GAUZE, { depth: 0.5 }),
       )
       .join("") +
       line(on.level(HEM - 2), PINK, 1.8, 0.9) +

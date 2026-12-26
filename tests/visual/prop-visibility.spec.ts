@@ -179,6 +179,15 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "astrabun-hua-yun down mortar",
     "wombolder-hua-yun left cuju",
     "voltkit-hua-yun left firecrackers",
+    // Abyssal Expedition, a line a held thing.
+    "voltkit-abyssal-expedition left welding-torch",
+    "lumoth-abyssal-expedition left plankton-jar",
+    "coilemur-abyssal-expedition left sea-cable",
+    "pyranda-abyssal-expedition down starfish",
+    "wombolder-abyssal-expedition left hand-drill",
+    "shadopus-abyssal-expedition down ships-wheel",
+    "pangrove-abyssal-expedition left hatch",
+    "mossloth-abyssal-expedition left fishbowl",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up tewak",

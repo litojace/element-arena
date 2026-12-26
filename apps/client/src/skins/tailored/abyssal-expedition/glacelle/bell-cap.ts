@@ -13,18 +13,13 @@ import { domeOf, type DomeCut } from "../props/dome";
 import { scallops } from "../props/scallops";
 import { GAUZE, INK, PINK } from "./cloth";
 
-/** The four rings every moon jelly carries in its bell, seen from the side. */
-const RINGS = (
-  [
-    [-11, 1, 5, 4.4],
-    [11, 1, 5, 4.4],
-    [0, -5.6, 5.4, 3.4],
-    [0, 6, 6, 4.6],
-  ] as const
-)
-  .map(
-    ([x, y, rx, ry]) =>
-      `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffffff" stroke-width="4.4"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${PINK}" stroke-width="2.5"/>`,
+/** A moon jelly's four rings, seen through its bell: a clover, each apart. */
+const CLOVER = [0, 90, 180, 270]
+  .map((turn) =>
+    group(
+      dot(0, -8.6, 4.9, 4.5, PINK) + dot(0, -8.2, 2.7, 2.2, "#ffe3ee"),
+      `rotate(${turn})`,
+    ),
   )
   .join("");
 const TOP = 41;
@@ -50,7 +45,7 @@ export const bellCap = (k: Kit, dir: RedesignView) => {
       clothFill(k, "bell", GAUZE, [m - half, TOP, m + half, 72]),
       line([-1, -0.5, 0.5, 1].map(rib).join(""), GAUZE.deep, 1.3, 0.5) +
         group(
-          softLight(k, [0, 0, 22], "#ff86c0") + RINGS,
+          softLight(k, [0, 0, 22], "#ff86c0") + CLOVER,
           `translate(${dir === "left" ? m - 6 : m} ${TOP + 13}) scale(${dir === "left" ? 0.86 : 1} .84)`,
         ) +
         flat(

@@ -1,5 +1,3 @@
-import { CHARACTERS } from "../../packages/shared/src/characters";
-
 /**
  * Costumes with a piece made to be worn on the face, or held or hung before
  * it, and which piece (face-clear.spec.ts). Everything else a costume adds
@@ -7,12 +5,7 @@ import { CHARACTERS } from "../../packages/shared/src/characters";
  * piece that belongs there; a pad, a collar or a strap that got there because
  * of the champion's build is moved instead.
  */
-const HELMET = "the diving helmet's glass, rim and valves go round the head";
-
 export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(
-    Object.keys(CHARACTERS).map((id) => [`${id}-abyssal-expedition`, HELMET]),
-  ),
   "auralynx-celestial-sage":
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "auralynx-hua-yun": "the ends of its headband hang on the cheek fur",

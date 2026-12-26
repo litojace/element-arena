@@ -199,14 +199,6 @@ describe.each([
   ["coilemur-wayfarer", "a field jacket"],
   ["wombolder-wayfarer", "a field jacket"],
   ["pangrove-wayfarer", "a field jacket"],
-  ["voltkit-abyssal-expedition", "a diving suit"],
-  ["cindrake-abyssal-expedition", "a diving suit"],
-  ["auralynx-abyssal-expedition", "a diving suit"],
-  ["lumoth-abyssal-expedition", "a diving suit"],
-  ["terradon-abyssal-expedition", "a diving suit"],
-  ["coilemur-abyssal-expedition", "a diving suit"],
-  ["wombolder-abyssal-expedition", "a diving suit"],
-  ["pangrove-abyssal-expedition", "a diving suit"],
 ] as const)("a bare arm out of %s, %s", (skin) => {
   const id = skin.split("-")[0] as CharacterId;
   afterEach(() => useRedesign(id, null));
