@@ -52,12 +52,21 @@ it("loads a complete front preview with the same textures used in battle", () =>
     // 14 parts in 4 views (one for what it carries behind its arms), and 12
     // faces: 4 of them from the front. A part with nothing on it has no
     // texture (empty-layers.test.ts).
-    const empty = emptyParts("voltkit", look);
+    // The light of what a Mythical holds has a layer beside its part's
+    // (tailored-layers.test.ts counts them).
+    const empty = emptyParts("voltkit", look),
+      lights = (assets: typeof all) =>
+        assets.filter(({ key }) => key.includes("~lume-")).length;
     expect(all).toHaveLength(
-      68 + RAISED.length - borrowedParts("voltkit", look).length - empty.length,
+      68 +
+        lights(all) +
+        RAISED.length -
+        borrowedParts("voltkit", look).length -
+        empty.length,
     );
     expect(front).toHaveLength(
       18 +
+        lights(front) +
         RAISED.filter((key) => key.startsWith("down")).length -
         empty.filter(({ key }) => key.includes("-down-")).length,
     );

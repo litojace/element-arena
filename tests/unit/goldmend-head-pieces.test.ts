@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * Goldmend's own head pieces in place of a champion's accessory re-made in
@@ -21,7 +22,9 @@ const all = (id: CharacterId, dir: (typeof VIEWS)[number], look?: object) =>
   Object.values(creatureLayers(id, dir, "normal", look).layers).join("");
 
 describe("Goldmend head pieces of its own", () => {
-  it.each(PIECES)("%s wears its %s in every view and stage", (id, name) => {
+  // One drawn anew wears another (redrawn-mythicals.test.ts).
+  const asBefore = PIECES.filter(([id]) => !isRedrawn(`${id}-goldmend`));
+  it.each(asBefore)("%s wears its %s in every view and stage", (id, name) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         expect(

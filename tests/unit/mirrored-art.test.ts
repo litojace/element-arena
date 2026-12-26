@@ -5,6 +5,7 @@ import {
   partsFor,
   rigAssets,
   rigKey,
+  skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import {
@@ -133,6 +134,31 @@ describe("the parts behind a body, from the right", () => {
     expect(borrowed("cindrake", "cindrake-astral-court")).not.toContain("tail");
     useRedesign("cindrake", null);
   });
+});
+
+// The joint of a wing is lower from behind than from the front: measured from
+// the front's, wings lent to the back sat 9 units under where they are drawn.
+describe("a part lent to a view with a joint of its own", () => {
+  it.each([
+    ["voltkit", "voltkit-stormcrown", 3],
+    ["mystowl", "mystowl-goldmend", 1],
+  ] as const)(
+    "%s's wings (%s) stay where they are drawn",
+    (id, skin, stage) => {
+      useRedesign(id, POLISHED[id]!);
+      const look = { skin, stage };
+      rigAssets(id, look, [...VIEWS]);
+      const lent = mirroredArt.get(
+          rigKey(id, "up", "wings", skinSuffix(id, look)),
+        )!,
+        front = partLayout(id, "wings", "down", look),
+        back = partLayout(id, "wings", "up", look);
+      useRedesign(id, null);
+      expect(back.y).not.toBe(front.y);
+      const top = lent.y * 2 + 130 - lent.originY * front.box[3];
+      expect(top).toBeCloseTo(front.box[1], 6);
+    },
+  );
 });
 
 describe("one drawing as another's mirror", () => {

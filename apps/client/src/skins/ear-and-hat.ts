@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Accessory, SkinArt } from "./skin-art";
+import { tailoredFor } from "./tailored/preview";
 
 /**
  * Side on, a hat covered the ear nearer to the player on the champions whose
@@ -61,10 +62,13 @@ const EAR_AND_HAT: Partial<Record<Accessory, EarAndHat>> = {
   "paper-hat": { pyranda: "front" },
 };
 
-/** Whether that ear comes out in front of what this skin wears on the head. */
+/** Whether that ear comes out in front of what this skin wears on the head: a
+ * tailored costume says so itself (TailoredCostume.earThrough). */
 export const nearEarInFront = (
   id: CharacterId,
   art: SkinArt | null | undefined,
+  skin?: string,
 ) =>
-  !!redesignOf(id)?.earsBehind &&
-  !!art?.accessories?.some((worn) => EAR_AND_HAT[worn]?.[id] === "front");
+  tailoredFor(skin)?.earThrough ??
+  (!!redesignOf(id)?.earsBehind &&
+    !!art?.accessories?.some((worn) => EAR_AND_HAT[worn]?.[id] === "front"));

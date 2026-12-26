@@ -12,8 +12,16 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
+  /**
+   * The view its arms are drawn in: a champion whose arms are turned over from
+   * behind (REAR_ARMS_MIRRORED) has them drawn there as from the front, with
+   * all they hold.
+   */
+  armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */
+  stage: number;
   /**
    * Painted for a fight, where the whole champion is some 40 to 80 pixels
    * tall: a small prop keeps its shape and its colors, and leaves out what
@@ -27,9 +35,12 @@ export interface TailoredLayer {
   /** Behind the champion's own part. */
   under?: Piece;
   over?: Piece;
+  /** On the head: light falling on the champion's own face, under its mouth. */
+  faceLight?: Piece;
   /**
    * What stays of the champion's own part, as a path in the body's art units:
-   * a sleeve leaves only the paw, so no fur shows at its armhole.
+   * a sleeve leaves only the paw, so no fur shows at its armhole. An empty path
+   * leaves nothing: what a closed helm hides is not painted either.
    */
   keep?: string;
 }
@@ -48,6 +59,19 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /**
+   * The whole look is its own: the pattern and the stage pieces the skin had
+   * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.
+   */
+  whole?: boolean;
+  /**
+   * What it wears on the head goes round it (a helm, a hood, a veil): in
+   * profile that may lie on the cheek behind the eye, as from no other piece
+   * (tests/visual/face-clear.spec.ts).
+   */
+  headdress?: boolean;
+  /** In profile the near ear comes out through its helm (ear-and-hat.ts). */
+  earThrough?: boolean;
   /** Keeps the champion's own crest, which the skin's older drawing takes off. */
   ownCrest?: boolean;
   /**

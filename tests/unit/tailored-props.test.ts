@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
+import type { Mood } from "../../apps/client/src/creature-design";
 import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   creatureParts,
@@ -220,6 +221,15 @@ describe("a rig in a tailored costume", () => {
     expect(views.length).toBeGreaterThanOrEqual(3);
     expect(views).toHaveLength(new Set(views).size);
   });
+  it("draws a Mythical's costume for the stage it is worn at", () => {
+    const skin = "voltkit-stormcrown";
+    const dress = vi.spyOn(tailoredFor(skin)!, "dress");
+    for (const stage of [1, 2, 3])
+      rigAssets("voltkit", { skin, stage }, ["down"], true);
+    const stages = dress.mock.calls.map(([{ stage }]) => stage);
+    dress.mockRestore();
+    expect([...new Set(stages)]).toEqual([1, 2, 3]);
+  });
 });
 
 describe("Tidefin's lamp and blade", () => {
@@ -271,5 +281,27 @@ describe("Terradon's returned sword", () => {
   ] as const)("stays in the paw that strikes: %s", (dir, along) => {
     const { turn } = sword(dir, "raised");
     expect(Math.abs(Math.abs(turn) - along)).toBeLessThan(12);
+  });
+});
+
+describe("the crucible's light on Hellforge's face", () => {
+  const head = (dir: "down" | "left" | "right" | "up", mood: Mood) =>
+    creatureSvgRenderer("cindrake", dir, mood, {
+      skin: "cindrake-sunforged",
+      stage: 2,
+    })("head", CANVAS);
+  // Painted over the whole face, it once washed the smile out.
+  it("falls under the mouth, happy or beaten, and leaves no mark behind", () => {
+    for (const dir of ["down", "left", "right"] as const)
+      for (const mood of ["normal", "beaten"] as const) {
+        const svg = head(dir, mood);
+        expect(svg, `${dir} ${mood}`).toMatch(
+          mood === "beaten"
+            ? /-f-fm\)" stroke="none"\/><path [^>]*fill="none" stroke="#0c0608"/
+            : /-f-fm\)" stroke="none"\/><path [^>]*fill="#ffffff"/,
+        );
+        expect(svg).not.toContain("under the mouth");
+      }
+    expect(head("up", "normal")).not.toContain("-f-fm");
   });
 });
