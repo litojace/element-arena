@@ -23,8 +23,18 @@ const signal = stickInPaw(
   "marshal-wand",
   PAW,
   {
-    down: { foot: [56, 163], top: [32, 108], at: [51, 151], wrist: [62, 137] },
-    left: { foot: [61, 164], top: [22, 119], at: [53, 153], wrist: [66, 138] },
+    down: {
+      foot: [56, 163],
+      top: [32, 108],
+      at: [52.2, 153.8],
+      wrist: [62, 137],
+    },
+    left: {
+      foot: [61, 164],
+      top: [22, 119],
+      at: [55, 155.3],
+      wrist: [66, 138],
+    },
   },
   wand,
 );

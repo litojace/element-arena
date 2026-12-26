@@ -89,13 +89,25 @@ const placed = ({ at, lean, size }: SizedPaw, knuckles: Grip["knuckles"]) =>
   `translate(${at.join(" ")}) rotate(${lean}) scale(${knuckles * size} ${size})`;
 
 /** The middle of the hand, on the knuckles' side of the haft, and its half. */
-const middle = (
-  { at: [x, y], lean, size }: SizedPaw,
-  knuckles: Grip["knuckles"],
-) => {
+const middle = (paw: SizedPaw, knuckles: Grip["knuckles"]) => {
+  const {
+    at: [x, y],
+    wrist: [wx, wy],
+    lean,
+    size,
+  } = paw;
   const out = knuckles * 1.6 * size,
     a = (lean * Math.PI) / 180;
-  return { cx: x + out * Math.cos(a), cy: y + out * Math.sin(a), r: 8 * size };
+  // Over a cord, the more its wrist is to the side the nearer the hand is to
+  // it: its end meets the edge of the last toe, and shows no line past it.
+  const back = hangs(paw, knuckles)
+    ? (1.4 * size * (wx - x)) / (Math.hypot(wx - x, wy - y) || 1)
+    : 0;
+  return {
+    cx: x + out * Math.cos(a) + back,
+    cy: y + out * Math.sin(a),
+    r: 8 * size,
+  };
 };
 type Stops = Parameters<Kit["linear"]>[2];
 /**
