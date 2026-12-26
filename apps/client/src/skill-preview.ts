@@ -1,45 +1,6 @@
 import { RULES, blinkLanding, blocked, type Ability } from "@arena/shared";
-
-/**
- * Shell Ricochet's path: a server tick at a time, as shared movement does,
- * bouncing off a wall while it has bounces left (else sliding along it).
- */
-function ricochetLegs(from: Point, angle: number, ability: Ability) {
-  const legs: { from: Point; angle: number; length: number }[] = [];
-  const step = ability.speed / RULES.tick;
-  let x = from.x,
-    y = from.y,
-    vx = Math.cos(angle) * step,
-    vy = Math.sin(angle) * step,
-    left = ability.ricochet?.bounces ?? 0,
-    start = { x, y };
-  const close = () => {
-    const length = Math.hypot(x - start.x, y - start.y);
-    if (length > 1)
-      legs.push({
-        from: start,
-        angle: Math.atan2(y - start.y, x - start.x),
-        length,
-      });
-    start = { x, y };
-  };
-  for (let d = 0; d < ability.range; d += step) {
-    if (left > 0 && blocked(x + vx, y)) {
-      close();
-      vx = -vx;
-      left--;
-    }
-    if (left > 0 && blocked(x, y + vy)) {
-      close();
-      vy = -vy;
-      left--;
-    }
-    if (!blocked(x + vx, y)) x += vx;
-    if (!blocked(x, y + vy)) y += vy;
-  }
-  close();
-  return legs;
-}
+import { RUSH_LANE, dashPath, legsOf } from "./dash-path";
+import { muzzleOf } from "./muzzle";
 
 /**
  * Aim preview: the area a skill will cover if released now, drawn on the
@@ -96,10 +57,7 @@ export function previewShape(
 ): PreviewShape {
   const shape: PreviewShape = { polygons: [], discs: [], rings: [] };
   const angle = Math.atan2(aim.y - from.y, aim.x - from.x);
-  const start = (offset = 0) => ({
-    x: from.x + Math.cos(angle + offset) * 30,
-    y: from.y + Math.sin(angle + offset) * 30,
-  });
+  const start = (offset = 0) => muzzleOf(from, angle + offset);
   const width = Math.max(12, ability.radius * 2);
   switch (ability.kind) {
     case "projectile":
@@ -138,13 +96,11 @@ export function previewShape(
       break;
     }
     case "surf":
-      // River Dash: its whole length, as wide as the body it carries. Shell
-      // Ricochet: each leg of its path off the walls.
-      for (const leg of ability.ricochet
-        ? ricochetLegs(from, angle, ability)
-        : [{ from, angle, length: ability.range }])
+      // River Dash and Shell Ricochet: each leg of the way they go, as wide
+      // as the body they carry.
+      for (const leg of legsOf(dashPath(from, angle, ability)))
         shape.polygons.push(
-          lane(leg.from, leg.angle, leg.length, (RULES.radius + 10) * 2),
+          lane(leg.from, leg.angle, leg.length, RUSH_LANE * 2),
         );
       break;
     case "wave":
@@ -248,17 +204,16 @@ export function previewShape(
       break;
     }
     case "rush": {
-      // The charge's lane: anyone whose body it brushes is hit (the server's
-      // contact gap is 10 px), plus the eruption around them if it has one.
-      shape.polygons.push(
-        lane(from, angle, ability.range, (RULES.radius + 10) * 2),
-      );
+      // The way the charge goes, along a wall it meets: anyone whose body it
+      // brushes is hit, plus the eruption around them if it has one.
+      const path = dashPath(from, angle, ability),
+        end = path[path.length - 1];
+      for (const leg of legsOf(path))
+        shape.polygons.push(
+          lane(leg.from, leg.angle, leg.length, RUSH_LANE * 2),
+        );
       if (ability.explosion)
-        shape.rings.push({
-          x: from.x + Math.cos(angle) * ability.range,
-          y: from.y + Math.sin(angle) * ability.range,
-          r: ability.explosion + RULES.radius,
-        });
+        shape.rings.push({ ...end, r: ability.explosion + RULES.radius });
       break;
     }
     case "nova":

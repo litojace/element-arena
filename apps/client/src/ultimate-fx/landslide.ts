@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
+import { dashPath } from "../dash-path";
 import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
 import { RUN_LATE } from "../fx-bits/run";
@@ -10,6 +11,7 @@ import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
+import { chargeArrows, chargeLane } from "./charge-lane";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
 
@@ -27,8 +29,7 @@ const STONE = 0xa79a88;
 const DRY = 0xc2aa8a;
 
 const FEET = WORLD_ART.fighterFeet;
-/** Half the lane as the warning shows it, and half the furrow. */
-const LANE = 30;
+/** Half the furrow. */
 const FURROW = 21;
 /** Seconds the furrow lies open, and the wave takes to settle unbroken. */
 const HEALS = 1.3;
@@ -90,49 +91,6 @@ function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
   );
 }
 
-/** Spots on the lane from `from`: `d` along it and `o` across it. */
-const laneFrom =
-  (from: Pt, angle: number) =>
-  (d: number, o = 0): Pt => ({
-    x: from.x + Math.cos(angle) * d - Math.sin(angle) * o,
-    y: from.y + Math.sin(angle) * d + Math.cos(angle) * o * SQ,
-  });
-const PALE = mixColour(SAND, 0xffffff, 0.35);
-
-/** The lane it will run, `k` 0 to 1 of the way to going, and where it ends. */
-function laneMark(
-  fx: Fx,
-  from: Pt,
-  angle: number,
-  range: number,
-  k: number,
-  shown: number,
-) {
-  const floor = fx.floorSolid,
-    at = laneFrom(from, angle),
-    end = at(range);
-  fx.essential(() => {
-    floor
-      .fillStyle(SOIL, (0.16 + 0.2 * k) * shown)
-      .fillPoints(
-        [at(0, -LANE), at(range, -LANE), at(range, LANE), at(0, LANE)],
-        true,
-      );
-    for (const [w, c, alpha] of [
-      [5, INK, 0.5],
-      [2.4, PALE, 0.65 + 0.35 * k],
-    ]) {
-      for (const side of [-LANE, LANE]) {
-        const p = at(0, side),
-          q = at(range, side);
-        floor.lineStyle(w, c, alpha * shown).lineBetween(p.x, p.y, q.x, q.y);
-      }
-      // Where it ends: a ring that tightens as the charge gathers.
-      floorRing(floor, end, 26 + (1 - k) * 22, w, c, alpha * shown);
-    }
-  });
-}
-
 export function landslideWindup(
   g: G,
   a: Ability,
@@ -148,18 +106,9 @@ export function landslideWindup(
   const fx = fxFor(g.scene),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    floor = fx.floorSolid,
-    at = laneFrom({ x, y }, angle),
-    shown = Math.min(1, k * 8);
-  laneMark(fx, { x, y }, angle, a.range, k, shown);
-  // Arrows running down the lane: the way it will go.
-  for (let i = 0; i < 5; i++) {
-    const t = ((fx.reduced ? 0 : now / 900) + i / 5) % 1,
-      d = (0.08 + 0.9 * t) * a.range;
-    floor
-      .lineStyle(5, PALE, 0.75 * k * Math.sin(t * Math.PI) ** 0.5)
-      .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
-  }
+    path = dashPath({ x, y }, angle, a);
+  chargeLane(fx, path, k, Math.min(1, k * 8));
+  chargeArrows(fx, path, a.range, now, k);
   if (fx.reduced) return;
   // Wombolder scrapes a foot: earth heaps up ahead, clods fly out behind.
   wave(
@@ -326,6 +275,7 @@ export function landslideRuns(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
+    path = dashPath({ x, y }, angle, a),
     run = chargeRun(charge, a, follow),
     lasts = a.range / Math.max(1, a.speed) + RUN_LATE + HEALS,
     back = { angle: angle + Math.PI, spread: 0.9 };
@@ -346,8 +296,7 @@ export function landslideRuns(
       at = { x: x + cos * head, y: y + sin * head + FEET };
     if (charge.hit) brokeAt ??= t;
     // Its warning goes with a fade once it runs.
-    if (t < UNMARKS)
-      laneMark(fx, { x, y }, angle, a.range, 1, 1 - smoothstep(0, UNMARKS, t));
+    if (t < UNMARKS) chargeLane(fx, path, 1, 1 - smoothstep(0, UNMARKS, t));
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
       buried =

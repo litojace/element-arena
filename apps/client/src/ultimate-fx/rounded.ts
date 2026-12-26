@@ -61,3 +61,12 @@ export function thinned(pts: Pt[], most: number): Pt[] {
   const kept = pts.filter((_, i) => keep[i]);
   return kept.length < 3 ? pts : kept;
 }
+
+/** The same for an open line, which keeps both its ends. */
+export function thinnedLine(line: Pt[], most: number): Pt[] {
+  if (line.length < 3) return line;
+  const keep = new Uint8Array(line.length);
+  keep[0] = keep[line.length - 1] = 1;
+  markNeeded(line, 0, line.length - 1, most, keep);
+  return line.filter((_, i) => keep[i]);
+}
