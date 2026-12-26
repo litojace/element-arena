@@ -6,21 +6,21 @@
  * where the two walk, and when the film opens, is laid.
  */
 import type { Scene } from "./scene";
+import type { Act, Place, Target } from "./script";
 import { scripted, type Fight } from "./scripted";
 
-/** From then on it only stands, and looks at the other. */
-const rests = (at: number, whom: string) => [
-  { at, strike: null },
-  { at, look: whom },
-  { at, hold: null },
-];
 type Fighter = Omit<Fight["actors"][number], "name" | "side" | "champion">;
 const HERO = "me";
 const FOE = "p2";
-/** From before the film on, whenever it stands. */
-const strikes = (whom: string) => ({ at: -0.4, strike: whom }) as const;
-const holds = (at: number, spot: [number, number] | null) =>
-  ({ at, hold: spot }) as const;
+const looks = (at: number, whom: Target): Act => ({ at, look: whom });
+const runs = (at: number, to: Place): Act => ({ at, run: to });
+/** One swing, no more. At where the other WAS, it misses: most do, or the
+ *  floor's own blow would be one flash among many (LEAD, 26 Dec). */
+const shot = (at: number, aim: Target, whom: string): Act[] => [
+  { at, strike: aim },
+  { at: at + 0.14, strike: null },
+  looks(at + 0.24, whom),
+];
 
 const duel = (
   arena: string,
@@ -37,6 +37,8 @@ const duel = (
     ...rest,
   });
 
+/** Each opens calm, both whole; they trade a shot or two; and from 0.6 s
+ *  before the floor strikes till 0.5 s after, nobody fires. */
 export const COURT_SCENES: Record<string, Scene> = {
   // The pond surges at 3.5 s and splashes everyone out: Cindrake, who came
   // through it to get at the hero.
@@ -45,103 +47,124 @@ export const COURT_SCENES: Record<string, Scene> = {
     {
       starts: [500, 372],
       acts: [
-        strikes(FOE),
-        holds(-0.4, [500, 372]),
-        // It lets Cindrake come up, and strike.
-        { at: 0.6, strike: null },
-        { at: 1.6, strike: FOE },
-        ...rests(2.1, FOE),
+        looks(-0.4, FOE),
+        ...shot(0.5, [735, 290], FOE),
+        runs(1.02, [494, 432]),
       ],
     },
     [
       "cindrake",
       {
-        starts: [735, 300],
-        acts: [strikes(HERO), holds(0.1, [614, 334]), ...rests(2.05, HERO)],
+        starts: [735, 290],
+        acts: [
+          looks(-0.4, HERO),
+          runs(0.35, [702, 368]),
+          runs(0.62, [626, 331]),
+          looks(1.44, HERO),
+        ],
       },
     ],
-    { opens: 1.4, seconds: 3.4, blow: 2.1, path: [[0, 617, 352, 610]] },
+    { opens: 1.35, seconds: 3.4, blow: 2.15, path: [[0, 617, 352, 610]] },
   ),
-  // Both on a burner as it glows. At 4 s it flares: the hero hops over it.
+  // Both step on a burner as it glows. At 4 s it flares: the hero hops.
   "court-kitchen": duel(
     "ember-forge",
     {
-      starts: [756, 200],
+      starts: [700, 265],
       acts: [
-        strikes(FOE),
-        holds(-0.4, [756, 200]),
+        looks(-0.4, FOE),
+        ...shot(0.45, [898, 290], FOE),
+        runs(0.8, [752, 190]),
+        ...shot(1.25, FOE, FOE),
         { at: 1.87, jump: true },
-        ...rests(2.1, FOE),
       ],
     },
     [
       "mossloth",
       {
-        starts: [935, 250],
-        acts: [strikes(HERO), holds(0.1, [846, 200]), ...rests(2.05, HERO)],
+        starts: [898, 290],
+        acts: [
+          looks(-0.4, HERO),
+          runs(0.35, [850, 200]),
+          ...shot(1, [700, 265], HERO),
+        ],
       },
     ],
-    { opens: 2, seconds: 3.3, blow: 2, path: [[0, 806, 215, 400]] },
+    { opens: 2, seconds: 3.3, blow: 2, path: [[0, 800, 245, 480]] },
   ),
   // The first rail zaps at 4 s: Tidefin stepped on it to aim.
   "court-neon": duel(
     "neon-rooftop",
     {
-      starts: [712, 326],
-      acts: [strikes(FOE), holds(-0.4, [712, 326]), ...rests(2.1, FOE)],
+      starts: [674, 382],
+      acts: [looks(-0.4, FOE), runs(0.85, [688, 328]), ...shot(1.25, FOE, FOE)],
     },
     [
       "tidefin",
       {
-        starts: [935, 222],
-        acts: [strikes(HERO), holds(0.1, [838, 250]), ...rests(2.05, HERO)],
+        starts: [882, 195],
+        acts: [
+          looks(-0.4, HERO),
+          runs(0.3, [838, 250]),
+          ...shot(0.95, [674, 382], HERO),
+        ],
       },
     ],
-    { opens: 2, seconds: 3.3, blow: 2, path: [[0, 775, 285, 400]] },
+    { opens: 1.9, seconds: 3.4, blow: 2.1, path: [[0, 775, 300, 520]] },
   ),
-  // The top band blows left from 4 s: it carries Lumoth off, still firing.
+  // The top band blows left from 4 s: it carries Lumoth off, still firing
+  // (over the hero's head).
   "court-sand": duel(
     "sandstorm-canyon",
     {
-      starts: [1008, 318],
-      acts: [strikes(FOE), holds(-0.4, [1008, 318]), { at: 1.9, strike: null }],
+      starts: [1058, 300],
+      acts: [
+        looks(-0.4, FOE),
+        ...shot(0.45, [800, 385], FOE),
+        runs(0.92, [1058, 365]),
+        ...shot(1.25, FOE, FOE),
+      ],
     },
     [
       "lumoth",
       {
-        starts: [800, 236],
-        acts: [strikes(HERO), holds(0.1, [902, 252]), holds(1.7, null)],
+        starts: [800, 330],
+        acts: [
+          looks(-0.4, HERO),
+          runs(0.35, [900, 245]),
+          ...shot(1.05, [1058, 300], HERO),
+          { at: 2.6, strike: [1500, 245] },
+          { at: 3.5, strike: null },
+        ],
       },
     ],
-    { opens: 2.2, seconds: 3.6, blow: 1.8, path: [[0, 918, 285, 480]] },
+    { opens: 1.9, seconds: 4, blow: 2.1, path: [[0, 930, 305, 600]] },
   ),
   // The toy box is down till 12 s. The hero stops on its star, looks at us...
   "court-toys": duel(
     "shifting-ruins",
     {
-      starts: [862, 566],
+      starts: [880, 590],
       acts: [
-        strikes(FOE),
-        holds(-0.4, [862, 566]),
-        { at: 0.7, strike: null },
-        holds(0.7, [808, 454]),
-        { at: 1.25, look: [808, 9000] },
-        holds(2, null),
+        looks(-0.4, FOE),
+        runs(0.35, [868, 520]),
+        ...shot(0.82, FOE, FOE),
+        runs(1.1, [820, 456]),
+        looks(1.42, [815, 9000]),
       ],
     },
     [
       "mystowl",
       {
-        starts: [728, 562],
+        starts: [742, 562],
         acts: [
-          strikes(HERO),
-          holds(-0.4, [728, 562]),
-          { at: 0.6, strike: null },
+          looks(-0.4, HERO),
+          ...shot(0.55, [880, 590], HERO),
           // It stays side-on to us, whatever the hero is up to.
-          { at: 0.6, look: [9000, 562] },
+          looks(1.1, [9000, 562]),
         ],
       },
     ],
-    { opens: 9.7, seconds: 3.9, blow: 2.3, path: [[0, 801, 463, 445]] },
+    { opens: 9.6, seconds: 4, blow: 2.4, path: [[0, 801, 463, 445]] },
   ),
 };

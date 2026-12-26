@@ -9,11 +9,11 @@ import type { Reel } from "./reel";
 
 /** Each take: from and for how long (s), and its court. */
 const TAKES = [
-  ["court-lily", 0, 3.2, "tide-pools"],
-  ["court-kitchen", 0, 3, "ember-forge"],
-  ["court-neon", 0, 3, "neon-rooftop"],
-  ["court-sand", 0, 3.4, "sandstorm-canyon"],
-  ["court-toys", 0, 3.8, "shifting-ruins"],
+  ["court-lily", 0, 3.3, "tide-pools"],
+  ["court-kitchen", 0, 3.2, "ember-forge"],
+  ["court-neon", 0, 3.2, "neon-rooftop"],
+  ["court-sand", 0, 3.8, "sandstorm-canyon"],
+  ["court-toys", 0, 3.9, "shifting-ruins"],
 ] as const;
 
 /** The words' top, all at one height: clear of the toy box's health orb. */
@@ -22,7 +22,7 @@ const WORDS_TOP = 322;
 export const COURT_EDITS: Record<string, Reel> = {
   "courts-12jan": {
     // The first splash on a downbeat.
-    song: { track: "pvp", from: songFrom("pvp", 16 * 4, 63) },
+    song: { track: "pvp", from: songFrom("pvp", 16 * 4, 64) },
     hits: [],
     shots: TAKES.map(([film, from, seconds], i) => ({
       film,
@@ -35,7 +35,7 @@ export const COURT_EDITS: Record<string, Reel> = {
       text: ARENAS[court].name.toUpperCase(),
       on: [i, i] as [number, number],
       after: 0.1,
-      stays: 1.7,
+      stays: 1.5,
       top: WORDS_TOP,
     })),
     end: { colour: token("--pz-act"), seconds: 2.2 },
@@ -45,6 +45,6 @@ export const COURT_EDITS: Record<string, Reel> = {
 /** The cover's own line, over the last court (README.md here). */
 COURT_EDITS["courts-cover"] = {
   ...COURT_EDITS["courts-12jan"],
-  shots: [{ film: "court-toys", from: 0, seconds: 3.8 }],
+  shots: [{ film: "court-toys", from: 0, seconds: 3.9 }],
   lines: [{ text: "WATCH THE FLOOR.", on: [0, 0], top: WORDS_TOP }],
 };
