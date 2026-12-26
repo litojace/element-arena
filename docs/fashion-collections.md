@@ -291,43 +291,35 @@ Migration `20261118120000_sky_pirates.sql` adds the 18 skins and their set.
 
 Vietnamese heritage at 5,500 coins (`HON_VIET_SKINS` in `shop.ts`,
 `viet-art.ts`), the third Legendary collection. Every champion is a figure of its own, chosen for who it is,
-with its own costume and accessories (`modern-designs.ts` for five of them,
-`modern-viet.ts` for the rest), and a body colour of its own (see Body
+with its own costume and accessories (`skins/tailored/costumes/`), and a body colour of its own (see Body
 colours below).
 
-| Champion  | Skin                | Figure and what glows                                                                |
-| --------- | ------------------- | ------------------------------------------------------------------------------------ |
-| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, an Ông Địa mask, a star lantern slung on a rod (living flame)   |
-| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes       |
-| Tidefin   | Hoa Đăng            | Silk áo dài with river scales, a lotus collar, a poem hat, a lotus lamp on a palm    |
-| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                              |
-| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna                |
-| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân          |
-| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing       |
-| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                  |
-| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                    |
-| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers           |
-| Glacelle  | Sương Sa Pa         | Black H'Mông hemp: cross-stitch, a pleated batik skirt, a turban, silver that shines |
-| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate          |
-| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất             |
-| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake   |
-| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                      |
-| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                                 |
-| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                         |
-| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows                 |
+| Champion  | Skin                | Figure and what glows                                                                                             |
+| --------- | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Đèn Ông Sao         | Mid-Autumn night: a blue silk áo bà ba, a checked khăn rằn, ông Địa's mask pushed up, a star lantern on a rod     |
+| Cindrake  | Thánh Gióng         | The iron hat and laced iron armor of the tale, its flame crest kept, the golden bamboo it fought on with          |
+| Tidefin   | Hoa Đăng            | A Huế student: blue silk áo dài with river scales, a lotus collar, a poem hat, a lotus lamp on a palm             |
+| Auralynx  | Võ Sư Vovinam       | Blue practice clothes, a yellow belt, a red headband, a long staff                                                |
+| Lumoth    | Đèn Lồng Hội An     | A lady of the Nguyễn court: a gold áo nhật bình, a wide khăn vành, a silk lantern on each antenna                 |
+| Mystowl   | Liền Chị Quan Họ    | Three buttoned gowns, sashes knotted in front, a crow's-beak scarf under the great nón quai thao                  |
+| Terradon  | Kim Quy             | Navy áo ngũ thân with the lake at its hem, khăn đóng, a gold-leaf shell, the returned sword                       |
+| Duskveil  | Đèn Kéo Quân        | Black gauze áo the over white, a khăn đóng, a marching lantern with its riders                                    |
+| Coilemur  | Nghệ Nhân Đàn Bầu   | A short gown of brown silk, a wine-red sash, a khăn đóng, the đàn bầu on a strap before it                        |
+| Pyranda   | Hạt Dẻ Phố Cổ       | A cream áo tứ thân, a khăn mỏ quạ, a carrying pole with a stove and hot chestnuts                                 |
+| Glacelle  | Sương Sa Pa         | Black H'Mông hemp: cross-stitch, a pleated batik skirt, a turban, silver that shines                              |
+| Halcyra   | Chim Lạc Đông Sơn   | A bronze-brown dress with lines of gold, a green sash with a sun clasp, a tuft of plumes behind a bronze Lạc bird |
+| Sunbara   | Xuân Hoa Mai        | Red áo tấc with a branch of mai in gold thread, a khăn vấn with a spray of mai, a red envelope                    |
+| Astrabun  | Thỏ Ngọc Cung Trăng | White áo giao lĩnh, a cloud collar, the moon with its banyan, a rabbit lantern on a bamboo rod                    |
+| Wombolder | Mùa Lúa Chín        | Brown homespun rolled up for the field, a khăn đầu rìu, a sickle and a sheaf of ripe rice                         |
+| Shadopus  | Tướng Hát Bội       | Cloth armor, a pheasant-plumed helmet, four command flags on the back                                             |
+| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a checked khăn rằn, a lotus leaf worn as a hat, a lotus in one paw                                 |
+| Mossloth  | Ông Đồ              | Long black gauze over white, a khăn đóng, round spectacles, a brush and a red scroll                              |
 
-Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus wear tailored
-costumes on the 2.0 bodies ([costume-tailoring.md](costume-tailoring.md)); the rest
-are still drawn the older way, as are those six on a champion in version 1's
-body.
-
-As a Legendary some champions trade their own prop for one of their story (`modern-viet-legend.ts`): Astrabun's mallet becomes a Trung Thu
-rabbit lantern on a bamboo rod (its head repainted, a lantern drawn over it),
-Sunbara's yuzu a crown of hoa mai, Tidefin holds a lotus lamp, and Terradon's
-shell turns to Kim Quy's gold. (Every costume once also wore the same
-gold sash across the chest; it read as one bar on all eighteen and hid
-their own embroidery, so it was taken off on 20 Nov 2026: the Legendary
-finish and each figure's own headwear and props mark the tier instead.)
+All eighteen wear tailored costumes on the 2.0 bodies
+([costume-tailoring.md](costume-tailoring.md); where each garment comes from:
+[hon-viet-references.md](hon-viet-references.md)). A champion brought back
+in version 1's body still wears the drawing from before (`modern-viet.ts` and
+five in `modern-designs.ts`; `skins/tailored/preview.ts`).
 
 The glowing pieces are marked `lume` and light up in play (see Glowing costume
 pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
@@ -360,7 +352,7 @@ Japanese heritage at 5,500 coins (`WA_NO_KOKORO_SKINS` in `shop.ts`,
 the game's languages (Japanese; Vietnamese has Hồn Việt, English Stars &
 Stripes). "Wa no Kokoro" is "the heart of Wa", Japan's old name for itself
 and the word for its harmony. Every champion is a figure of its own, chosen
-for its animal and element, in `modern-wa.ts`, with a body colour of its
+for its animal and element, with a body colour of its
 own (`WA_TINTS`, at least 26 ΔE from the champion's other bodies).
 
 Names are in romaji, with no macrons: Anton and Archivo, Poster's faces,
@@ -368,26 +360,30 @@ carry Latin letters (and Vietnamese) but no kana or kanji, which would fall
 back to the phone's own font, with Chinese letter forms on a device set to
 English. Romaji reads in Poster's own type in every language.
 
-| Champion  | Skin          | Figure and what glows                                                                                                                                                                  |
-| --------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit   | Raiju         | The thunder beast of folklore: storm-indigo haori with a running lightning fret, a storm-cloud headband with a bolt, a thunder-orb on its cord                                         |
-| Cindrake  | Wadaiko       | Taiko drummer: indigo happi coat with a vermilion front band and wave hem, white hachimaki, its flame crest kept, a shime-daiko at the hip whose skin glows, bachi crossed on the back |
-| Tidefin   | Koinobori     | A carp streamer worn as a hat (gold mouth ring, a lit eye, scales, a fluttering tail), a koi-scale apron, a pinwheel (yaguruma) on a pole                                              |
-| Auralynx  | Maneki Neko   | The beckoning lucky cat: a red bib, a gold bell under the collar's plum blossom, a gold koban coin, a red ribbon bow                                                                   |
-| Lumoth    | Hotaru        | A summer night: navy yukata with blinking fireflies and reeds, an uchiwa fan over the shoulder, a firefly kanzashi                                                                     |
-| Mystowl   | Tanabata      | The star festival: a kimono with the Milky Way lit in a run, a bamboo branch of wish strips (tanzaku), a star kanzashi with dangling beads                                             |
-| Terradon  | Yoroi Musha   | Lamellar armour laced in vermilion, shoulder plates, a kabuto with a gold crescent crest, the agemaki knot on the back                                                                 |
-| Duskveil  | Chochin Obake | The friendly lantern ghost: paper ribs on its hood, a haori with flickering ghost-fire wisps, its lantern a red chochin with a wink and a tongue                                       |
-| Coilemur  | Karakuri      | An Edo automaton: bamboo-green haori over a striped hakama, gear buttons lit in a run, a gear cap, a glowing wind-up key in the back                                                   |
-| Pyranda   | Taiyaki       | The festival-stall cook: a knotted tenugui, an indigo apron with a taiyaki on it, a fresh steaming taiyaki in hand for its chestnut                                                    |
-| Glacelle  | Yukihime      | The snow princess: a white furisode with twinkling snow rings (yukiwa), an ice-blue obi bow, camellia kanzashi with silver drops                                                       |
-| Halcyra   | Kyudoka       | Kyudo archer: white top, indigo hakama, black chest guard, the tall asymmetric yumi with a lit string, a quiver of fletched arrows                                                     |
-| Sunbara   | Yuzu Onsen    | A hot-spring soak: a folded towel with a glowing yuzu on top, a striped bath yukata, a wooden pail steaming in light                                                                   |
-| Astrabun  | Tsukimi Usagi | Moon viewing: a susuki-print kimono, the harvest moon glowing behind the ears, moon-viewing dango, its mallet a wooden kine for mochi                                                  |
-| Wombolder | Daruma        | The lucky roly-poly: a round crimson hood framing the face, gold cloud swirls on the chest lit from within                                                                             |
-| Shadopus  | Shinobi       | A ninja: dusk-indigo garb, a hood with a steel brow plate, a shuriken at the belt whose points flash                                                                                   |
-| Pangrove  | Hanami        | A cherry-blossom picnic: a sakura kimono with twinkling petals, a blossoming branch kanzashi, a red wagasa parasol                                                                     |
-| Mossloth  | Matcha Sensei | A tea master: moss-green haori over a hemp-leaf hakama, a chawan of frothy matcha steaming in light, a bamboo whisk at the obi                                                         |
+| Champion  | Skin          | Figure and what glows                                                                                                                        |
+| --------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Raiju         | The thunder beast of folklore: a storm-indigo haori with a lightning fret, a cloud with a bolt on its headband, a toy drum on a stick        |
+| Cindrake  | Wadaiko       | A festival drummer: an indigo happi with a wave hem, a twisted headband round its flame crest, a shime-daiko on a strap, a bachi in each paw |
+| Tidefin   | Koinobori     | A carp streamer worn as a hood, a sky-blue summer jacket with clouds, an apron of carp scales, a pinwheel in one paw                         |
+| Auralynx  | Maneki Neko   | The beckoning lucky cat: a padded red bib with a frill, a big brass bell, a red bow, a koban in its raised paw                               |
+| Lumoth    | Hotaru        | A summer night: a navy yukata of reeds with blinking fireflies, morning glories by the antennae, an uchiwa fan                               |
+| Mystowl   | Tanabata      | The star festival: a night-blue kimono the Milky Way flows across, a star kanzashi, a bamboo branch of blank wish strips                     |
+| Terradon  | Yoroi Musha   | A warrior in laced armor: a kabuto with a gold crescent that its sprout grows through, shoulder plates, a folded war fan                     |
+| Duskveil  | Chochin Obake | The friendly lantern ghost: its hood a paper lantern lit from within, an ash haori with will-o'-the-wisps, a red chochin that winks          |
+| Coilemur  | Karakuri      | A wind-up doll of old Edo: a bamboo-green haori over a striped hakama, brass wheels on its cap, the key in its back                          |
+| Pyranda   | Taiyaki       | The keeper of a festival stall: a wave-print tenugui, an indigo apron, a hot taiyaki hugged in one paw                                       |
+| Glacelle  | Yukihime      | The snow princess: a white furisode with snow rings (yukiwa), a wide ice-blue obi in a bow, a camellia pin with silver drops                 |
+| Halcyra   | Kyudoka       | An archer: a white jacket, an indigo hakama, a black chest guard and a glove, the tall yumi in its left wing, a quiver on its back           |
+| Sunbara   | Yuzu Onsen    | A guest of a hot-spring inn: a striped yukata, a folded towel with a yuzu on top, a wooden pail of yuzu                                      |
+| Astrabun  | Tsukimi Usagi | Moon viewing: a kimono of pampas grass and moonlight, plumes by the ear, a stand of dango, its mallet a wooden kine for mochi                |
+| Wombolder | Daruma        | The lucky doll that always gets up: a padded crimson hood and coat with gold swirls, a small daruma in one paw, a brush in the other         |
+| Shadopus  | Shinobi       | A ninja: dusk-indigo garb, a hood with a steel plate and flying ends, a throwing star and a scroll                                           |
+| Pangrove  | Hanami        | Out to see the cherry trees: a pale pink kimono, a blossoming twig behind the ear, a red wagasa over the shoulder                            |
+| Mossloth  | Matcha Sensei | A tea master: a moss-green haori over a hemp-leaf hakama, a bowl of frothy matcha in one paw, the bamboo whisk in the other                  |
+
+All eighteen wear tailored costumes on the 2.0 bodies
+(`skins/tailored/wa-no-kokoro/`; where each garment comes from:
+[wa-no-kokoro-references.md](wa-no-kokoro-references.md)).
 
 Kimono close left over right, as they are worn by the living. No flags, no
 rising-sun rays, no house crests (mon), no shrine or temple objects and no

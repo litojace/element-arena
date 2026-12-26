@@ -1,6 +1,9 @@
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
+import {
+  tailoredFor,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
 
 /**
@@ -20,3 +23,7 @@ export const isMythical = (skin: string) =>
  * (classic-cast.ts) finds no costume afterwards. */
 export const REDRAWN = MYTHICALS.filter(({ id }) => tailoredFor(id)?.whole);
 const WHOLE = new Set(REDRAWN.map(({ id }) => id));
+const TAILORED = new Set(tailoredSkins());
+/** Whether a skin of any rarity wears a tailored costume, which draws all it
+ * carries itself: none of the props of the drawing before it is left. */
+export const isTailored = (skin: string) => TAILORED.has(skin);
