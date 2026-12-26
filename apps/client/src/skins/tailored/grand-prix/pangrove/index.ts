@@ -140,7 +140,7 @@ const can = (k: Kit) => {
 };
 const carried = hungFromPaw("can", PAW, can, {
   down: { at: [56, 142], wrist: [60.6, 130] },
-  left: { at: [58, 142], wrist: [62.6, 130] },
+  left: { at: [58.7, 139.8], wrist: [62.6, 130] },
   up: { at: [144, 142], wrist: [139.4, 130] },
 });
 

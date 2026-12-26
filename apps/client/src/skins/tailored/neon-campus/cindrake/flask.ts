@@ -66,13 +66,23 @@ const flask = (k: Kit, long: number) => {
   );
 };
 const HELD: Record<RedesignView, HeldStick> = {
-  down: { foot: [53, 171], top: [53, 136], at: [53.4, 144], wrist: [63, 133] },
-  left: { foot: [56, 171], top: [56, 136], at: [56.4, 144], wrist: [69, 134] },
+  down: {
+    foot: [58, 171],
+    top: [58, 136],
+    at: [58.4, 144],
+    wrist: [68.5, 135],
+  },
+  left: {
+    foot: [62.2, 168.4],
+    top: [62.2, 133.4],
+    at: [62.6, 141.4],
+    wrist: [70.8, 135],
+  },
   up: {
-    foot: [147, 171],
-    top: [147, 136],
-    at: [146.6, 144],
-    wrist: [137, 133],
+    foot: [142, 171],
+    top: [142, 136],
+    at: [141.6, 144],
+    wrist: [131.5, 135],
   },
 };
 export const heldFlask = stickInPaw("flask", PAW, flask, HELD);

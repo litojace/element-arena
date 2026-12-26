@@ -65,7 +65,7 @@ interface Held {
 const PLACE: Record<RedesignView, Held> = {
   down: { at: [49, 144], wrist: [62, 135], wide: 0.96 },
   left: { at: [56, 145], wrist: [68, 136], wide: 0.76 },
-  up: { at: [151, 144], wrist: [138, 135], wide: 0.96 },
+  up: { at: [147.7, 142.5], wrist: [138, 135], wide: 0.96 },
 };
 /**
  * Its paw is closed on the bar inside, so from the front and in profile the
@@ -88,7 +88,7 @@ export const hatchShield = ({
     ? {
         armR: closedOn(
           { dir, arm: "armR" },
-          { ...PAW, at, wrist, lean: 0, size: 1.05 },
+          { ...PAW, at, wrist, lean: 0 },
           (k) => shield(inside(k)),
         ),
       }

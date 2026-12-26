@@ -6,7 +6,8 @@ import { facing, type Facing } from "../animation/controller";
  * made a fighter who walks one way and shoots another snap round several times
  * a second, and a bot's small sidesteps did the same (25 Dec 2026). So it
  * watches its aim until the burst is over, and other turns wait until they are
- * meant. Drawing only: where shots go and what they hit never read this.
+ * meant. One that a hit pushes away turns only to attack. Drawing only: where
+ * shots go and what they hit never read this.
  */
 
 /**
@@ -36,6 +37,8 @@ export interface FighterHeading {
   dashing: boolean;
   /** A skill's own dash carries it. */
   charging: boolean;
+  /** A hit's push slides it (ArenaScene.beingPushed). */
+  pushed: boolean;
   /** You play it. */
   mine: boolean;
 }
@@ -79,8 +82,16 @@ export class SteadyFacing {
 
   /** The angle to draw fighter `id` at, `now` on the clock its rig runs on. */
   angleOf(id: string, now: number, heading: FighterHeading) {
-    const { aim, walk, attacking, nextAttackIn, dashing, charging, mine } =
-        heading,
+    const {
+        aim,
+        walk,
+        attacking,
+        nextAttackIn,
+        dashing,
+        charging,
+        pushed,
+        mine,
+      } = heading,
       last = this.drawn.get(id),
       // Your own attack shows before the server's word on the next one comes.
       nextAttackAt =
@@ -103,6 +114,11 @@ export class SteadyFacing {
     }
     last.nextAttackAt = nextAttackAt;
     last.charging = false;
+    if (pushed) {
+      // It didn't choose to go there: it keeps the way it faced.
+      last.next = undefined;
+      return last.angle;
+    }
     const goesItsWay =
       walk !== undefined && (dashing || now >= watchesUntil(last));
     if (goesItsWay && dashing) {

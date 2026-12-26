@@ -138,7 +138,7 @@ const wheel = (k: Kit) => {
 };
 const carried = hungFromPaw("wheel", PAW, wheel, {
   down: { at: [56, 140], wrist: [60.6, 129] },
-  left: { at: [58, 140], wrist: [62.6, 129] },
+  left: { at: [58.5, 139.3], wrist: [62.6, 129] },
   up: { at: [144, 140], wrist: [139.4, 129] },
 });
 

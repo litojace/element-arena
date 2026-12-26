@@ -38,12 +38,7 @@ const fishbowl = (k: Kit) => {
     line("M-11.4 -15Q-11.4 -19 -8 -21.4", "#ffffff", 2, 0.95)
   );
 };
-export const heldBowl = onPalm(
-  "fishbowl",
-  { fur: PAW.fur, size: 1.12 },
-  fishbowl,
-  {
-    down: { palm: [44, 156], wrist: [65, 137] },
-    left: { palm: [49, 156], wrist: [69, 137] },
-  },
-);
+export const heldBowl = onPalm("fishbowl", { fur: PAW.fur }, fishbowl, {
+  down: { palm: [57.6, 144.3], wrist: [65, 137] },
+  left: { palm: [58.5, 147.1], wrist: [69, 137] },
+});

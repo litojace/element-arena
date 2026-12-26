@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import { fxFor, type Fx } from "./fx-engine";
-import { type FxKit, type Shot } from "./fx-kits";
+import { type FxKit, type HitShot } from "./fx-kits";
 import { KRAKEN_GRASP } from "./ultimate-fx/kraken-grasp";
 /**
  * What shadow has no file of its own for: Shadopus's ultimate, listed here,
@@ -50,13 +50,13 @@ function shadowHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 16;
+  const fx = fxFor(scene);
   wisps(fx, x, y, 6, [30, 110]);
   ghostMotes(fx, x, y, 6);
-  shot(fx.reduced ? 140 : 340, (k) => {
+  shot(fx.reduced ? 140 : 340, (k, x, y) => {
+    const cy = y - 16;
     fx.soft(x, cy, 30 * (1 - k * 0.3), SHADE, 0.45 * (1 - k));
     fx.glow(x, cy, 26 * (1 - k * 0.5), color, 0.6 * (1 - k));
   });

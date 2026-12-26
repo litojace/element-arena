@@ -3,6 +3,7 @@ import { slungProp } from "../../../modern-designs";
 import {
   closedOn,
   gripOf,
+  raisedWrist,
   type ClosedPaw,
   type HandOf,
 } from "../../closed-paw";
@@ -19,7 +20,7 @@ interface Held {
   long: number;
 }
 /** The sword it came up from the lake for, in the paw on the viewer's right. */
-const REST: Held = { grip: [141.6, 154.8], points: -47, long: 90 };
+const REST: Held = { grip: [140.5, 148.4], points: -47, long: 95 };
 /**
  * A raised arm is drawn hanging and then turned out to the side: there the blade
  * lies level, so that it stands up again once the arm is out.
@@ -30,8 +31,8 @@ const RAISED: Held = { grip: [118, 152], points: -4, long: 94 };
  * so that it ends up ahead of the face and not behind it.
  */
 const PROFILE: Record<TailorView["arms"], Held> = {
-  rest: { grip: [90.4, 156.4], points: 205.5, long: 97 },
-  raised: { grip: [98.4, 158], points: 133.7, long: 96 },
+  rest: { grip: [96, 147.6], points: 205.5, long: 101 },
+  raised: { grip: [93.4, 157], points: 133.7, long: 96 },
 };
 /** From behind it is in the same paw, on the other side. */
 const mirrored = ({ grip: [x, y], points, long }: Held): Held => ({
@@ -66,9 +67,8 @@ const pawOn = (
   at: grip,
   lean: points + 90,
   wrist: raised
-    ? [grip[0], grip[1] - 14]
+    ? raisedWrist(whose, grip)
     : [grip[0] - gripOf(whose).knuckles * 3, grip[1] - 12],
-  size: raised ? 1.3 : 1,
 });
 export const sword = ({ dir, arms }: TailorView): TailoredLayers => {
   const raised = arms === "raised",

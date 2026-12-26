@@ -4,7 +4,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { sewn } from "../../drape";
 import { holding } from "../../holding";
 import { inked } from "../../neon-campus/props/inked";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { diveSuit, zip } from "../props/dive-suit";
@@ -16,10 +16,9 @@ import { INK, RUBBER, YELLOW } from "./cloth";
 import { faceplate } from "./faceplate";
 import { heldTorch } from "./torch";
 
-const LONG = 0.68;
-const { front, side, far } = ARM_POSES.voltkit;
+const { front, side } = ARM_POSES.voltkit;
 /** A yellow taped seam down each arm, a yellow cuff. */
-const sleeves = pairOfSleeves(
+const sleeves = sleevesPawOut(
   {
     fabric: RUBBER,
     ink: INK,
@@ -33,11 +32,7 @@ const sleeves = pairOfSleeves(
       return line(d, RUBBER.deep, 4.2) + line(d, YELLOW.base, 2.2);
     },
   },
-  {
-    front: endingAt(front, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: 0.68 },
 );
 /** The bolt of its trade on the back. */
 const bolt = inked(path("M3 -13L-8 2H-1L-4 13L8 -3H1Z", YELLOW.base), INK, 2);

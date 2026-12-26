@@ -5,7 +5,7 @@ import { garment, GOWN } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { openFront } from "../props/open-front";
@@ -15,8 +15,8 @@ import { heldFlask } from "./flask";
 import { goggles, strap } from "./goggles";
 
 const LONG = 0.7;
-const { front, left, side, far } = ARM_POSES.cindrake;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.cindrake;
+const sleeves = sleevesPawOut(
   {
     fabric: COAT,
     ink: INK,
@@ -24,12 +24,7 @@ const sleeves = pairOfSleeves(
     // Turned back once, the shirt's green showing.
     cuff: { fabric: COAT, share: 0.18, line: GREEN.base },
   },
-  {
-    front: endingAt(front, LONG),
-    left: endingAt(left, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: LONG },
 );
 /** The chest pocket with two pens in it. */
 const pocket =
