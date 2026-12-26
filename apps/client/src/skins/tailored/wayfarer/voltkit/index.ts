@@ -1,7 +1,7 @@
 import type { TailoredCostume } from "../../types";
+import { hipSatchel } from "../kit/at-the-hip";
 import { cape, capeArms, type Cape } from "../kit/cape";
 import { neckerchief } from "../kit/neckerchief";
-import { satchel, strap } from "../kit/satchel";
 
 const INK = "#5c3619";
 const CAPE: Cape = {
@@ -20,19 +20,7 @@ export const VOLTKIT: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          (dir === "up"
-            ? strap("M118 128L80 150", INK)
-            : dir === "left"
-              ? strap("M106 132V150M120 132V150", INK, 3.4)
-              : strap("M109 132V150M124 132V150", INK, 3.4)) +
-          satchel(
-            k,
-            dir === "up"
-              ? { at: [80, 148], lean: 4, wide: 0.8 }
-              : dir === "left"
-                ? { at: [114, 146], lean: -3 }
-                : { at: [117, 147], lean: -4 },
-          ) +
+          hipSatchel(k, dir, { ink: INK }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },

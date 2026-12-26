@@ -1,8 +1,8 @@
 import type { TailoredCostume } from "../../types";
+import { hipSatchel } from "../kit/at-the-hip";
 import { cape, capeArms, type Cape } from "../kit/cape";
 import { neckerchief } from "../kit/neckerchief";
 import { petals } from "../kit/petals";
-import { satchel, strap } from "../kit/satchel";
 
 const INK = "#4d3515";
 const CAPE: Cape = {
@@ -27,19 +27,7 @@ export const LUMOTH: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          (dir === "up"
-            ? strap("M116 128L86 152", INK, 3)
-            : dir === "left"
-              ? strap("M107 132V150M119 132V150", INK, 3)
-              : strap("M112 132V150M124 132V150", INK, 3)) +
-          satchel(
-            k,
-            dir === "up"
-              ? { at: [82, 149], size: 0.84, lean: 4, wide: 0.8 }
-              : dir === "left"
-                ? { at: [113, 147], size: 0.84, lean: -3 }
-                : { at: [118, 148], size: 0.84, lean: -4 },
-          ) +
+          hipSatchel(k, dir, { ink: INK, size: 0.84, by: [0, 1] }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },

@@ -11,10 +11,10 @@ const round = (across: number) => (Math.asin(across) * 2) / Math.PI;
  */
 export const petals =
   (count: number, deep: number, sharp = false) =>
-  (on: Drape, hem: number): readonly Pt[] =>
+  (on: Drape, hem: number, share = 1): readonly Pt[] =>
     Array.from({ length: count * STEPS + 1 }, (_, i): Pt => {
       const t = (i % STEPS) / STEPS,
         hang = sharp ? 1 - Math.abs(2 * t - 1) : Math.sin(Math.PI * t) ** 0.7,
         { x, y } = on.spot(round((2 * i) / (count * STEPS) - 1), hem);
-      return [x, y + deep * (hang - 0.5)];
+      return [x, y + deep * share * (hang - 0.5)];
     });

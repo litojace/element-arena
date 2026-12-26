@@ -17,6 +17,8 @@ import { UNDER_ROLL } from "./neckerchief";
  * the very same cloth, so the two are one at rest, and it lifts with the arm.
  */
 type Side = "front" | "side";
+/** Points along a lower edge that hangs from `hem`, cut `share` as deep as it is. */
+export type Edge = (on: Drape, hem: number, share?: number) => readonly Pt[];
 export interface CapeCut {
   /** How far down it hangs at the sides, and how much lower in the middle. */
   hem: number;
@@ -26,8 +28,10 @@ export interface CapeCut {
   side: readonly [before: number, behind: number];
   /** Half as wide as it parts at the hem, in front. */
   parted?: number;
-  /** Its lower edge, where it isn't plain: points along it, hanging from a height. */
-  edge?: (on: Drape, hem: number) => readonly Pt[];
+  /** Its lower edge, where it isn't plain. */
+  edge?: Edge;
+  /** A second, shorter cape over its shoulders, cut in one with it: how far down. */
+  tier?: number;
 }
 /** The folds down it, by how far round. */
 const FOLDS: Record<RedesignView, readonly number[]> = {
@@ -68,14 +72,21 @@ export interface Cape {
   sewnOn?: (k: Kit, on: Drape, dir: RedesignView) => string;
 }
 
+/** The upper tier's edge, and the shade it throws on the cloth below. */
+const tierEdge = (on: Drape, v: number, ink: string) =>
+  line(on.level(v + 2.4), MOSS.deep, 5, 0.6) +
+  line(on.level(v), ink, 2) +
+  line(on.level(v - 2.4), MOSS_DARK.base, 3) +
+  stitches(on.level(v - 5.4), THREAD, 0.8, 2.2);
 /** Its turned hem, and the one row of stitches that holds it. */
-const trim = (on: Drape, { hem, edge }: CapeCut) => {
-  const at = (v: number) =>
-    edge ? smooth(edge(on, v), false, 0.8) : on.level(v);
+const trim = (on: Drape, { cut: { hem, edge, tier }, ink }: Cape) => {
+  const at = (v: number, share = 1) =>
+    edge ? smooth(edge(on, v, share), false, 0.8) : on.level(v);
   return (
     line(at(hem), MOSS.deep, 11, 0.4) +
     line(at(hem), MOSS_DARK.base, 8.4) +
-    stitches(at(hem - 5.8), THREAD, 0.9, 2.4)
+    stitches(at(hem - 5.8, 0.6), THREAD, 0.9, 2.4) +
+    (tier ? tierEdge(on, tier, ink) : "")
   );
 };
 const outer = (on: Drape, hem: number) => ({
@@ -100,7 +111,8 @@ const back = (points: readonly Pt[]) =>
   smooth([...points].reverse(), false).replace("M", "L");
 const onward = (points: readonly Pt[], tension = 1) =>
   smooth(points, false, tension).replace("M", "L");
-export const cape = (k: Kit, dir: RedesignView, { cut, sewnOn }: Cape) => {
+export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
+  const { cut, sewnOn } = made;
   const round = roundOf(cut)[sideOf(dir)],
     { hem } = cut,
     foot = cut.edge?.(round, hem) ?? round.along(hem, -1, 1, 13),
@@ -130,7 +142,7 @@ export const cape = (k: Kit, dir: RedesignView, { cut, sewnOn }: Cape) => {
     `${outline}Z`,
     cloth(k),
     folds +
-      trim(round, cut) +
+      trim(round, made) +
       edges +
       (sewnOn?.(k, round, dir) ?? "") +
       headShade(k, MOSS, SHADE),
@@ -139,8 +151,9 @@ export const cape = (k: Kit, dir: RedesignView, { cut, sewnOn }: Cape) => {
 };
 
 /** The flap over the near arm at rest: from the neckerchief down to the hem. */
-const flap = (k: Kit, { cut }: Cape) => {
-  const on = roundOf(cut).side,
+const flap = (k: Kit, made: Cape) => {
+  const { cut } = made,
+    on = roundOf(cut).side,
     { hem } = cut,
     before = on.down(-0.18, 125, hem),
     behind = on.down(0.5, 121, hem),
@@ -151,7 +164,7 @@ const flap = (k: Kit, { cut }: Cape) => {
   return k.form(
     `${smooth(before, false)}${smooth(foot, false).replace("M", "L")}${smooth([...behind].reverse(), false).replace("M", "L")}${smooth(UNDER_ROLL.slice(1, 5).reverse(), false).replace("M", "L")}Z`,
     cloth(k),
-    trim(on, cut) +
+    trim(on, made) +
       fold(k, "f0", on.down(0.16, 126, hem + 5), 6, MOSS, { depth: 0.55 }) +
       headShade(k, MOSS, SHADE),
     { outline: `${slit}${smooth(foot, false).replace("M", "L")}` },
