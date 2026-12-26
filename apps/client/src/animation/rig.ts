@@ -41,6 +41,7 @@ import {
 } from "./controller";
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
+import { emptyArt } from "./empty-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
@@ -82,6 +83,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
+import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
   castingHand,
@@ -420,6 +422,8 @@ export class FighterRig {
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
   private raised: RaisedArms = { armL: false, armR: false };
+  /** The parts with nothing to draw as they are shown now. */
+  private readonly empty = new Set<Part>();
   /**
    * `assets` may be a Shop skin's set (its keys end in the skin's suffix):
    * the rig then starts in it, and the battle needn't load the champion's
@@ -439,6 +443,7 @@ export class FighterRig {
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
     this.root = scene.add.container(0, 0);
+    fadeWhole(scene, this.root);
     this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
@@ -460,6 +465,7 @@ export class FighterRig {
         .setScale(0.5);
       this.images.set(part, image);
       this.root.add(image);
+      if (this.isEmpty("down", part)) this.empty.add(part);
     }
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
@@ -487,6 +493,7 @@ export class FighterRig {
       const image = this.images.get(arm)!;
       const own = rigKey(this.character, dir, arm, this.suffix);
       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+      if (!art && this.empty.has(arm)) continue;
       const lent = art ? undefined : this.lentFor(own);
       const key = art?.key ?? lent?.key ?? own;
       const flipX = !!(art?.flipX || lent);
@@ -525,7 +532,11 @@ export class FighterRig {
   }
   private layer(dir: Facing, part: Part) {
     const key = rigKey(this.character, dir, part, this.layersSuffix);
-    return this.layers.get(key) ?? mirroredArt.get(key);
+    return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
+  private isEmpty(dir: Facing, part: Part) {
+    return emptyArt.has(rigKey(this.character, dir, part, this.suffix));
   }
   /** The picture a view borrows for a part it has none of its own for. */
   private lentFor(own: string) {
@@ -534,6 +545,11 @@ export class FighterRig {
   /** Show a part as this look draws it in a view, or as that view borrows it. */
   private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
     const own = rigKey(this.character, dir, part, this.suffix);
+    if (emptyArt.has(own)) {
+      this.empty.add(part);
+      return;
+    }
+    this.empty.delete(part);
     const lent = this.lentFor(own);
     // The worn texture's own pivot: a costume's crop can be wider.
     const { originX, originY } = lent ?? image,
@@ -1550,7 +1566,8 @@ export class FighterRig {
         sx,
         sy,
       );
-    for (const image of this.images.values()) image.setVisible(true);
+    for (const [part, image] of this.images)
+      image.setVisible(!this.empty.has(part));
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell)
       for (const [part, image] of this.images)
@@ -1558,7 +1575,7 @@ export class FighterRig {
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
-    if (redesign && !this.raised.armR) {
+    if (redesign && !this.raised.armR && !this.empty.has("armR")) {
       const own = rigKey(this.character, dir, "armR", this.suffix);
       this.mallet.show(
         this.lentFor(own)?.key ?? own,
@@ -2271,10 +2288,12 @@ export class FighterRig {
         pose.softPuffs,
       );
     }
-    // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
+    // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
+    // dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat") {
       // A beaten head hangs: they circle under its chin, off its mouth.
-      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0;
+      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
+        strength = this.root.alpha;
       for (let i = 0; i < 2; i++) {
         const a = now / 700 + i * Math.PI;
         const wx = x + Math.cos(a) * 30 * sc,
@@ -2283,9 +2302,11 @@ export class FighterRig {
         const near = Math.sin(a),
           layer = near > 0 ? g : under,
           d = 1 + 0.18 * near;
-        layer.fillStyle(glow ?? 0x7dffe1, 0.18).fillCircle(wx, wy, 5 * sc * d);
         layer
-          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
+          .fillStyle(glow ?? 0x7dffe1, 0.18 * strength)
+          .fillCircle(wx, wy, 5 * sc * d);
+        layer
+          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near) * strength)
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
     }

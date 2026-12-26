@@ -9,6 +9,7 @@
  * through the facings smoothly: the facing it is leaving is drawn whole and
  * the next fades in over it.
  */
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ATTACH,
   BODY,
@@ -277,7 +278,7 @@ export function tidelotlPieces(look: LotlLookId = "raid"): LotlPiece[] {
 // ── the pose for a battle state ──
 const VIEW_LEN = [0.95, 1.18, 1.4, 1.18, 0.95];
 
-export interface LotlCue {
+export interface LotlCue extends HurtCue {
   clock: number;
   phase: number;
   reduced: boolean;
@@ -289,7 +290,6 @@ export interface LotlCue {
   castAge: number;
   stranded: boolean;
   stagger: boolean;
-  hurt: number;
   dead: boolean;
   /** 0–1 out of the water after surfacing. */
   rise: number;
@@ -654,12 +654,13 @@ export function tidelotlPose(c: LotlCue): LotlPose {
         hdy: 4,
         droop: 0.6,
         lean: -0.06,
-        expr: "hurt",
-        mouth: "frown",
       },
       c.hurt,
-      0.3,
     );
+  if (showsHurt(c) && !c.dead && !c.reduced) {
+    P.expr = "hurt";
+    P.mouth = "frown";
+  }
   if (c.dead) {
     const s = clamp(c.deathSink);
     Object.assign(P, {

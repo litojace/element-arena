@@ -9,6 +9,7 @@
  * a time read off the attack's warning (its windup) and its cast (the
  * follow-through), 8 facings from 5 drawn views plus mirrors.
  */
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ARM_POSE_NAMES,
   L_BOT,
@@ -632,7 +633,7 @@ export function sampleKeys(keys: Keys[], t: number): Keys {
 }
 
 // ════════════════════════ the pose from the battle ════════════════════════
-export interface LumiCue {
+export interface LumiCue extends HurtCue {
   clock: number;
   phase: number;
   reduced: boolean;
@@ -649,8 +650,6 @@ export interface LumiCue {
   groundAge: number;
   takeoffAge: number;
   stagger: boolean;
-  /** 0-1, fading after a hit. */
-  hurt: number;
   dead: boolean;
   deadAge: number;
   /** Seconds since a new phase began (its flare). */
@@ -764,9 +763,11 @@ export function lumiwickPose(c: LumiCue): LumiPose {
     P.lean += Math.sin(clock * 2.1) * 0.05 * live;
   }
   // a hit: a flinch on top of whatever it is doing
-  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
+  if (showsHurt(c) && !c.dead && !c.reduced) {
     P.expr = "hurt";
     P.mouth = "o";
+  }
+  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
     P.sy *= 1 - 0.1 * c.hurt;
     P.sx *= 1 + 0.08 * c.hurt;
     P.brot -= 0.1 * c.hurt;

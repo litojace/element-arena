@@ -7,6 +7,7 @@ import {
   rigKey,
 } from "../../apps/client/src/animation/assets";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import { mirroredArt } from "../../apps/client/src/animation/mirrored-art";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
@@ -53,6 +54,10 @@ describe.each(TRIAL)("%s from the right", (id) => {
       ].flat();
     const parts = partsFor(id).filter((part) => part !== "eyes");
     for (const part of parts) {
+      // A layer with nothing on it has no picture, in either view.
+      const empty = emptyArt.has(rigKey(id, "left", part, suffix));
+      expect(emptyArt.has(rigKey(id, "right", part, suffix)), part).toBe(empty);
+      if (empty) continue;
       expect(mirroredArt.get(rigKey(id, "right", part, suffix))?.key).toBe(
         rigKey(id, "left", part, suffix),
       );

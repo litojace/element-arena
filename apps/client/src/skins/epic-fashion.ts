@@ -1,6 +1,7 @@
 import { onWrist } from "./arm-seat";
 import { CARNIVAL_TEXTILES } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
+import { suitInProfile, SUIT_CLOTH } from "./dive-suit";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
@@ -183,7 +184,7 @@ export function epicFashion(
     hy = Math.max(15, head.top),
     ink = p.dark;
   const metal = deep ? "#91b7bf" : "#f0c86a",
-    cloth = deep ? "#294553" : CARNIVAL_TEXTILES[id][0],
+    cloth = deep ? SUIT_CLOTH : CARNIVAL_TEXTILES[id][0],
     cream = deep ? "#c4e4df" : "#fff1d6";
   // A diver's team colour (collection-colours.ts) on its stripes, tank
   // bands and gauge pips.
@@ -234,24 +235,29 @@ export function epicFashion(
       part,
       `<g class="epic-fashion fashion-signature" data-champion="${id}" data-view="${dir}" data-epic="${theme}" data-role="${role}">${svg}</g>`,
     ]);
-  const cut = epicBodyCut(id, dir, theme),
+  const suit = deep ? suitInProfile(id, dir) : null;
+  const cut = suit?.cut ?? epicBodyCut(id, dir, theme),
+    cutX = suit?.x ?? cx,
     clip = `epic-cut-${theme}-${id}-${dir}`;
   let torso = path(cut, cloth);
   if (deep) {
-    torso += path(
+    const onChest = (svg: string) =>
+      suit ? `<g transform="translate(${suit.plate} 0)">${svg}</g>` : svg;
+    let plate = path(
       back
         ? `M-15 126H15L18 153L8 159H-8L-18 153Z`
         : `M-14 129Q0 124 14 129L12 150L0 158L-12 150Z`,
       back ? "#597f8b" : "#50747f",
     );
-    torso += line(
+    plate += line(
       back
         ? "M0 128V155M-10 133V149M10 133V149"
         : "M-11 133H11M-11 139H11M-8 150H8",
       metal,
       1,
     );
-    torso += back ? gauge(0, 140, 6) : gauge(side ? 3 : 0, 141, 5);
+    plate += back ? gauge(0, 140, 6) : gauge(side ? 3 : 0, 141, 5);
+    torso += onChest(plate);
     if (back) {
       const tank =
         role === "turtle" || role === "scales"
@@ -280,7 +286,7 @@ export function epicFashion(
             p.glow,
           ) + circle(-14, 126, 3, accent);
     } else if (side) {
-      const tx = -side * 15;
+      const tx = suit?.tank ?? -side * 15;
       torso +=
         ellipse(tx, 139, 7, 14, "#4f7582") +
         line(`M${tx - 6} 137h12`, accent, 3);
@@ -317,11 +323,26 @@ export function epicFashion(
   }
   put(
     "body",
-    `<defs><clipPath id="${clip}"><path d="${cut}" transform="translate(${cx} 0)"/></clipPath></defs><g clip-path="url(#${clip})"><g transform="translate(${cx} 0)">${torso}</g></g>`,
+    `<defs><clipPath id="${clip}"><path d="${cut}" transform="translate(${cutX} 0)"/></clipPath></defs><g clip-path="url(#${clip})"><g transform="translate(${cutX} 0)">${torso}</g></g>${suit ? `<g transform="translate(${cutX} 0)">${path(cut, "none")}</g>` : ""}`,
   );
 
   // A pressure collar / stage ruff, not the Rare lapel-and-brooch arrangement.
-  if (deep) {
+  if (suit) {
+    const { band, along, at, part } = suit.collar;
+    const [hoseX, hoseY] = at(0.1, 0.8);
+    put(
+      "body",
+      line(`M${hoseX} ${hoseY}q${side * 9} 13 ${-side * 5} 19`, p.glow, 2),
+    );
+    put(
+      part,
+      path(band, "#4b6d7d") +
+        (role === "buoy" || role === "rescue"
+          ? line(along(0.6), ink, 7.6) + line(along(0.6), accent, 5.6)
+          : line(along(0.34), accent, 2.4)) +
+        gauge(...at(0.62, 0.55), 3.6),
+    );
+  } else if (deep) {
     let collar = path(
       `M${cx - width - 2} 126Q${cx} 115 ${cx + width + 2} 126L${cx + width - 1} 136Q${cx} 126 ${cx - width + 1} 136Z`,
       "#4b6d7d",

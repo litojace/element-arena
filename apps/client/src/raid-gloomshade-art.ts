@@ -1,4 +1,5 @@
 import { drawnAnew } from "./boss-skills/switch";
+import type { HurtCue } from "./boss-life/hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,
@@ -101,7 +102,6 @@ class GloomMotion {
   copies = new Map<number, { x: number; y: number }>();
   exposed = false;
   seen = new Set<number>();
-  hurtAt = -10;
   splitAt = -10;
   deathAt = -1;
   roarAt = -10;
@@ -800,7 +800,6 @@ export function drawGloomshade(
   m.copies = now;
   m.exposed = exposed;
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(exposed || r.staggerUntil > state.time ? "core" : "chip");
   }
   if (r.phase > m.phase && live) {
@@ -817,12 +816,12 @@ export function drawGloomshade(
   m.phase = r.phase;
   m.result = r.result;
 
-  const life = bossLife(g, state, boss, clock, reduced);
+  const life = bossLife(g, state, boss, clock, reduced),
+    { hurt } = life;
   const t = m.time;
   const motion = reduced ? 0 : 1;
   const revealed = (r.revealUntil ?? 0) > state.time;
   const stagger = r.staggerUntil > state.time;
-  const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
   // dawn: it melts into its puddle, and the puddle fades (the pose times both)
   const fade = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 3.4)) : 0;
   // The attack being wound up (its warning) and the last one cast: every
@@ -949,6 +948,7 @@ export function drawGloomshade(
       cheap: !b.real,
       crowd: bodies.length > 1,
       hurt: b.real ? hurt : 0,
+      hurtFace: b.real && life.hurtFace,
       gilded: !!r.gilded,
       ascendant: r.variant === "ascendant",
       stagger: b.real && stagger,
@@ -1055,7 +1055,7 @@ function nearestLight(state: Snapshot, x: number, y: number) {
   )[0];
 }
 
-interface ShadeLook {
+interface ShadeLook extends HurtCue {
   key: string;
   /** The floor under the body. */
   x: number;
@@ -1075,7 +1075,6 @@ interface ShadeLook {
   cheap?: boolean;
   crowd?: boolean;
   alpha: number;
-  hurt: number;
   gilded: boolean;
   ascendant?: boolean;
   stagger: boolean;

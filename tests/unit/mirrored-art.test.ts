@@ -6,6 +6,7 @@ import {
   rigAssets,
   rigKey,
 } from "../../apps/client/src/animation/assets";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import {
   isMirrorOf,
   mirroredArt,
@@ -97,7 +98,8 @@ describe("the parts behind a body, from the right", () => {
     return BACK.filter(
       (part) =>
         partsFor(id).includes(part) &&
-        !made.has(rigKey(id, "right", part, skin ? `~${skin}` : "")),
+        !made.has(rigKey(id, "right", part, skin ? `~${skin}` : "")) &&
+        !emptyArt.has(rigKey(id, "right", part, skin ? `~${skin}` : "")),
     );
   };
   it.each(Object.keys(POLISHED) as CharacterId[])(
