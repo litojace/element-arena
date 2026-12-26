@@ -3193,13 +3193,11 @@ keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
 13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
 a player could see that, so it is not done.
 
-**On a real phone** (Galaxy S26 Ultra, Chrome, 25 Dec 2026, 10:30 PM PT, main
-at dd0c283ec, with all the mends above and section 36): it no longer heats up
-fast in the Plaza, as felt by hand; how long it was played was not noted, and
-nothing was measured. Standing at the Dash Track's bottom bend the read-out
-said 61 fps, frames p95 16.7 ms, our code 3.7 ms a frame, no long frames; on a
-run about 58 fps, read by eye, where it was about 44. Which mend did how much
-there is not known.
+**On a real phone** (Galaxy S26 Ultra, Chrome, 25 Dec 2026, main at dd0c283ec,
+with all the mends above): it no longer heats up fast in the Plaza, as felt by
+hand. How long it was played was not noted, and no temperature was measured.
+Its frame rate that evening is in section 36. Which mend did how much there is
+not known.
 
 **Not known:** a real phone's GPU time, watts or temperature; Safari.
 
