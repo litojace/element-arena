@@ -4,10 +4,9 @@ import {
   inTheAir,
   line,
   mirrored,
-  type Pt,
 } from "../../../../champion-redesign/kit";
-import { clothFill } from "../../fabric";
-import { fold, hem } from "../../folds";
+import { backCloth, type BackCloth } from "../../back-cloth";
+import { hem } from "../../folds";
 import { fromBehindToo } from "../../pair";
 import type { Kit, Piece, TailoredLayer, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
@@ -59,7 +58,7 @@ export const cope =
           rounded(k) +
           goldLine(EDGE[cut], 2.4),
       }) +
-      (dir === "up" && stage > 1 ? train(k, "up") : "")
+      (dir === "up" && stage > 1 ? backCloth(k, "train", "up", TRAIN) : "")
     );
   };
 /** The shoulders: a buttress of white ware on each, a second one from II. */
@@ -104,15 +103,11 @@ export const collar =
  * Its train, from Stage II: twilight silk, the window's light on it. It falls
  * straight down the back, so from the front the body hides it.
  */
-const TRAIN = {
-  up: "M77 117Q100 126 123 117Q131 138 136 162L127 169L118 162L109 172L100 164L91 172L82 162L73 169L64 162Q69 138 77 117Z",
-  left: "M112 118Q124 116 130 122Q146 140 155 162L146 170L137 163L128 173L119 165L113 168Q116 140 112 118Z",
-};
-const TRAIN_HEM = {
+const HEM = {
   up: "M136 162L127 169L118 162L109 172L100 164L91 172L82 162L73 169L64 162",
   left: "M155 162L146 170L137 163L128 173L119 165L113 168",
 };
-const ON_TRAIN = {
+const LIGHT = {
   up: [
     [100, 140, 4],
     [86, 148, 0],
@@ -128,35 +123,15 @@ const ON_TRAIN = {
     [146, 160, 5],
   ],
 } as const;
-const train = (k: Kit, cut: keyof typeof TRAIN) => {
-  const runs: readonly (readonly Pt[])[] =
-    cut === "left"
-      ? [
-          [
-            [122, 122],
-            [131, 142],
-            [134, 168],
-          ],
-          [
-            [127, 122],
-            [140, 142],
-            [147, 166],
-          ],
-        ]
-      : [72, 86, 114, 128].map((x) => [
-          [100 + (x - 100) * 0.55, 122],
-          [100 + (x - 100) * 0.85, 144],
-          [x, 170],
-        ]);
-  return k.form(
-    TRAIN[cut],
-    clothFill(k, "train", TWILIGHT, [60, 124, 144, 160]),
-    runs
-      .map((run, i) => fold(k, `tr${i}`, run, 10, TWILIGHT, { depth: 0.75 }))
-      .join("") +
-      thrownLight(ON_TRAIN[cut], 4.6) +
-      hem(TRAIN_HEM[cut], TWILIGHT, "#ffffff", WARE.light, 4.4),
-  );
+const TRAIN: BackCloth = {
+  cloth: TWILIGHT,
+  cut: {
+    up: "M77 117Q100 126 123 117Q131 138 136 162L127 169L118 162L109 172L100 164L91 172L82 162L73 169L64 162Q69 138 77 117Z",
+    left: "M112 118Q124 116 130 122Q146 140 155 162L146 170L137 163L128 173L119 165L113 168Q116 140 112 118Z",
+  },
+  worked: (dir) =>
+    thrownLight(LIGHT[dir], 4.6) +
+    hem(HEM[dir], TWILIGHT, "#ffffff", WARE.light, 4.4),
 };
 /** Stage III: the great rose of the shrine, standing behind it. */
 const window = (k: Kit, dir: TailorView["dir"]) =>
@@ -171,7 +146,7 @@ export const back =
   ({ dir, stage }: TailorView): Piece =>
   (k) =>
     (stage < 3 ? "" : fromBehindToo(dir, window(k, dir))) +
-    (dir === "left" ? train(k, "left") : "");
+    (dir === "left" ? backCloth(k, "train", "left", TRAIN) : "");
 
 /** Its ring of shards, each turned to colored glass in gold. */
 export const shards = ({ dir, stage }: TailorView): TailoredLayer => ({

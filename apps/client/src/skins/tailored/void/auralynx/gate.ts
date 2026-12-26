@@ -6,8 +6,7 @@ import {
   mirrored,
 } from "../../../../champion-redesign/kit";
 import { plate, rivets, rune } from "../../armor/steel";
-import { clothFill } from "../../fabric";
-import { fold } from "../../folds";
+import { backCloth, type BackCloth } from "../../back-cloth";
 import { fromBehindToo } from "../../pair";
 import type { Kit, Piece, TailoredLayer, TailorView } from "../../types";
 import { INK, IRON, SHROUD } from "./iron";
@@ -16,31 +15,15 @@ import { INK, IRON, SHROUD } from "./iron";
  * Its shroud, from Stage II: a watchman's cape, worn to rags at the hem. It
  * falls straight down the back, so from the front the body hides it.
  */
-const CAPE = {
-  up: "M78 116Q100 126 122 116Q130 138 135 160L128 156L124 168L115 160L108 170L100 162L92 170L85 160L76 168L72 156L65 160Q70 138 78 116Z",
-  left: "M100 114Q120 112 128 121Q142 138 154 158L146 156L147 168L137 162L133 171L124 163L117 171L110 165Q101 142 100 114Z",
+const CAPE: BackCloth = {
+  cloth: SHROUD,
+  cut: {
+    up: "M78 116Q100 126 122 116Q130 138 135 160L128 156L124 168L115 160L108 170L100 162L92 170L85 160L76 168L72 156L65 160Q70 138 78 116Z",
+    left: "M100 114Q120 112 128 121Q142 138 154 158L146 156L147 168L137 162L133 171L124 163L117 171L110 165Q101 142 100 114Z",
+  },
 };
-export const cape = (k: Kit, dir: keyof typeof CAPE) =>
-  k.form(
-    CAPE[dir],
-    clothFill(k, "shroud", SHROUD, [60, 126, 142, 162]),
-    (dir === "left" ? [122, 136] : [76, 100, 124])
-      .map((x, i) =>
-        fold(
-          k,
-          `sh${i}`,
-          [
-            [dir === "left" ? x - 8 : 100 + (x - 100) * 0.6, 122],
-            [x, 146],
-            [dir === "left" ? x + 8 : 100 + (x - 100) * 1.2, 172],
-          ],
-          9,
-          SHROUD,
-          { depth: 0.8 },
-        ),
-      )
-      .join(""),
-  );
+export const cape = (k: Kit, dir: "up" | "left") =>
+  backCloth(k, "shroud", dir, CAPE);
 
 /**
  * Stage III: the gate it keeps, borne on its back. A pointed arch, spiked,
