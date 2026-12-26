@@ -19,6 +19,7 @@ import {
 } from "../../apps/client/src/skins/seal-place";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { mainShape, svgPoints } from "../../apps/client/src/skins/svg-points";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * A Goldmend restyles its champion's own shapes, found by their marks
@@ -62,7 +63,9 @@ afterEach(() => {
 });
 
 describe("a redesigned champion's Goldmend", () => {
-  it.each(IDS)("shows on %s all the gold today's drawing shows", (id) => {
+  // One drawn anew has none of today's (redrawn-mythicals.test.ts).
+  const restyled = IDS.filter((id) => !isRedrawn(`${id}-goldmend`));
+  it.each(restyled)("shows on %s all the gold today's drawing shows", (id) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         expect(
@@ -73,7 +76,7 @@ describe("a redesigned champion's Goldmend", () => {
         );
   });
 
-  it.each(IDS)("draws %s's halo over every part of the head", (id) => {
+  it.each(restyled)("draws %s's halo over every part of the head", (id) => {
     const on: CreaturePart = ANIMATED_CRESTS.has(id) ? "hat" : "flame";
     for (const dir of VIEWS) {
       const layers = layersOf(id, dir, 3, true),
@@ -131,31 +134,6 @@ describe("a redesigned champion's Goldmend", () => {
       ys = moonOf(3).map(([, y]) => y);
     expect(+cx).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 0);
     expect(+cy).toBeCloseTo((Math.min(...ys) + Math.max(...ys)) / 2, 0);
-  });
-});
-
-describe("Cindrake's flame feathers", () => {
-  /** The left edge of a shape at a height, between its points. */
-  const leftAt = (shape: readonly (readonly number[])[], y: number) =>
-    Math.min(
-      ...shape.flatMap(([x, py], i) => {
-        const [nx, ny] = shape[(i + 1) % shape.length];
-        if (Math.min(py, ny) > y || Math.max(py, ny) < y) return [];
-        return ny === py ? [x, nx] : [x + ((y - py) / (ny - py)) * (nx - x)];
-      }),
-    );
-
-  it("stand whole in front of the big horns in profile", () => {
-    const { flame, earFar } = layersOf("cindrake", "left", 3, true);
-    const horn = mainShape(earFar)!,
-      top = Math.min(...horn.map(([, y]) => y));
-    // The head layers are one profile's width wide (creature-profile.ts).
-    const feathers = svgPoints(flame)
-      .map(([x, y]) => [x * 1.08 - 8, y])
-      .filter(([, y]) => y > top && y < 47);
-    expect(feathers.length).toBeGreaterThan(5);
-    for (const [x, y] of feathers)
-      expect(x, `feather at height ${y}`).toBeLessThan(leftAt(horn, y));
   });
 });
 

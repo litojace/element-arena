@@ -1,0 +1,31 @@
+import type { CreaturePart } from "../../creature-design";
+import type { SkinArt } from "../skin-art";
+import { tailoredFor } from "./preview";
+import type { TailoredCostume } from "./types";
+
+// What a skin's drawing from before still does under its tailored costume.
+
+/**
+ * The parts a skin takes off its champion. An older drawing puts its hat in
+ * the crest's own place; a tailored one that keeps the crest
+ * (TailoredCostume.ownCrest) is worn round it.
+ */
+export const takenOffBy = (
+  skin: string | undefined,
+  parts: readonly CreaturePart[] = [],
+): readonly CreaturePart[] =>
+  tailoredFor(skin)?.ownCrest
+    ? parts.filter((part) => part !== "flame")
+    : parts;
+
+/**
+ * What the older drawing puts on. A costume that is the whole look
+ * (TailoredCostume.whole) leaves out the pattern and the stage pieces.
+ */
+export const olderLook = (
+  art: SkinArt,
+  costume: TailoredCostume | undefined,
+): SkinArt =>
+  costume?.whole
+    ? { ...art, pattern: undefined, mythic: undefined, goldmend: undefined }
+    : art;

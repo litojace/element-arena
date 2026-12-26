@@ -8,6 +8,7 @@ import {
   creatureLayers,
 } from "../../apps/client/src/creature-design";
 import { drawClassic } from "./classic-cast";
+import { isRedrawn } from "./redrawn-mythicals";
 
 drawClassic();
 beforeEach(() => useRedesign("terradon", POLISHED.terradon!));
@@ -34,7 +35,10 @@ function placed(part: CreaturePart, dir: "down" | "left", skin?: string) {
 // Lifted over the costume, the stones on Terradon's shoulders lost the body's
 // scale: a sixth bigger and higher than on its own look, half under the chin.
 describe("the stones on Terradon's shoulders", () => {
-  const skins = CHAMPION_SKINS.filter((s) => s.champion === "terradon");
+  // One drawn anew as a whole costume has shoulders of its own.
+  const skins = CHAMPION_SKINS.filter(
+    (s) => s.champion === "terradon" && !isRedrawn(s.id),
+  );
   it.each(skins.map((s) => s.id))(
     "sit in %s where its own look has them",
     (skin) => {
