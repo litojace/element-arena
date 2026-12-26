@@ -248,9 +248,9 @@ export const SKY_CANNON: DrawnEntrance = {
     const s = stageAt(x, y, sc),
       stay = 1 - smoothstep(2.1, LENGTH, t),
       g = faded(under, stay),
-      gun = faded(g, smoothstep(0, 0.14, t)),
       // It rolls out, and the shot kicks it back, to creep forward again.
-      roll = 74 * (1 - easeOut(span(t, 0, 0.36))),
+      out = easeOut(span(t, 0, 0.36)),
+      roll = 74 * (1 - out),
       kick =
         -13 * life(t, FIRES, FIRES + 0.05, FIRES + 0.09, FIRES + 0.5) +
         0.8 * Math.sin(t * 60) * life(t, 0.4, 0.55, 0.58, FIRES),
@@ -258,7 +258,14 @@ export const SKY_CANNON: DrawnEntrance = {
       spin = dx / 24,
       since = t - FIRES,
       hop = 5 * pop(life(t, FIRES, FIRES + 0.05, FIRES + 0.07, FIRES + 0.2)),
-      lifted: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y - hop }) };
+      // Small and hidden by the captain at first: it comes from behind them.
+      size = mix(0.3, 1, out),
+      lifted: Stage = {
+        ...s,
+        u: s.u * size,
+        at: (p) =>
+          s.at({ x: p.x * size, y: mix(-30, 0, out) + p.y * size - hop }),
+      };
     softPool(
       g,
       s,
@@ -267,20 +274,25 @@ export const SKY_CANNON: DrawnEntrance = {
       0.55 * smoothstep(1, 1.4, t),
       plain ? 4 : 9,
     );
-    contactShadow(gun, s, { x: -90 + dx, y: 2, w: 64 }, 0.8);
+    contactShadow(
+      g,
+      s,
+      { x: (-90 + dx) * size, y: mix(-30, 2, out), w: 64 * size },
+      0.8 * smoothstep(0.04, 0.3, t),
+    );
     drawTreasure(g, s, mouthAt(dx), since, 0.73, plain);
     drawCloudShot(g, s, mouthAt(dx), since, 1.05, plain);
-    wheel(gun, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
-    carriage(gun, lifted, dx);
+    wheel(g, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
+    carriage(g, lifted, dx);
     barrel(
-      gun,
+      g,
       lifted,
       { x: PIVOT.x + dx, y: PIVOT.y },
       life(t, FIRES, FIRES + 0.03, FIRES + 0.2, FIRES + 0.7),
       plain,
     );
-    fuse(gun, lifted, dx, t);
-    wheel(gun, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
+    fuse(g, lifted, dx, t);
+    wheel(g, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
     flash(g, s, mouthAt(dx), t);
   },
 };

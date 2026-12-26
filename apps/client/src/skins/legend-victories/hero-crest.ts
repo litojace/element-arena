@@ -16,12 +16,14 @@ import type { DrawnVictory } from "../signature/victory";
 
 /**
  * Nova Vanguard's victory: armour plates of light fly in and lock together
- * behind the hero into a winged crest, and its star core comes on.
+ * behind the hero into a winged crest. Its star core comes on, and a second
+ * wing of hard light fans out between the plates and far past them.
  *
  * Seconds: the plates lock from the middle out by 0.7, the core lights at
- * 0.75 and its light runs out along the wings to 1.15; it fades from 1.6.
+ * 0.75, its light runs out along the plates to 1.15 and the fan opens with
+ * it from 0.82 to 1.24; it fades from 1.85.
  */
-const LENGTH = 2;
+const LENGTH = 2.2;
 const STEEL = { ink: 0x14203c, lit: 0xf4f9ff, base: 0xb9c9e4, shade: 0x6f86b4 };
 const LIGHT = { base: 0x35c8ff, lit: 0xd6f6ff };
 const GOLD = { ink: 0x6a3606, base: 0xffc23a, lit: 0xfff0a4, shade: 0xd98a1c };
@@ -175,6 +177,58 @@ function core(g: G, s: Stage, t: number) {
     );
   });
 }
+/** The fan of hard light on the right, from the top down: each blade's tip,
+ *  its root on the way to the core. */
+const RAYS: { root: Pt; tip: Pt }[] = [
+  { root: { x: 14, y: -62 }, tip: { x: 90, y: -104 } },
+  { root: { x: 17, y: -50 }, tip: { x: 121, y: -89 } },
+  { root: { x: 19, y: -38 }, tip: { x: 137, y: -62 } },
+  { root: { x: 18, y: -28 }, tip: { x: 128, y: -34 } },
+  { root: { x: 15, y: -20 }, tip: { x: 96, y: -13 } },
+];
+/** One blade of the fan, out of the core's light: it shoots to its tip. */
+function ray(
+  g: G,
+  s: Stage,
+  way: number,
+  i: number,
+  t: number,
+  plain: boolean,
+) {
+  const start = 0.82 + i * 0.045,
+    out = easeOut(span(t, start, start + 0.22));
+  if (out <= 0) return;
+  const { root, tip } = RAYS[i],
+    dx = tip.x - root.x,
+    dy = tip.y - root.y,
+    l = Math.hypot(dx, dy),
+    // `u` along the blade, `v` to its side.
+    on = (u: number, v: number) =>
+      s.at({
+        x: way * (root.x + dx * u * out - (dy / l) * v),
+        y: root.y + dy * u * out + (dx / l) * v,
+      }),
+    shape = (w: number) => [
+      // Cut like the plates: straight sides, a slanted end.
+      on(0, -w * 0.5),
+      on(0.88, -w),
+      on(1, w * 0.1),
+      on(0.8, w),
+      on(0, w * 0.5),
+    ],
+    hum = 0.85 + 0.15 * Math.sin(t * 7 + i);
+  if (!plain)
+    g.lineStyle(7 * s.u, LIGHT.base, 0.16 * hum).strokePoints(
+      shape(5.6),
+      true,
+      true,
+    );
+  solidShape(g, shape(5.6), 0x4fcdfb, 0x0f5d94, 1.5 * s.u);
+  g.fillStyle(LIGHT.lit).fillPoints(
+    [on(0.1, -1.4), on(0.87, -2.6), on(0.94, 0), on(0.84, 1.6), on(0.1, 0.6)],
+    true,
+  );
+}
 /** Small six-sided plates spin in from round about before they lock. */
 function chips(g: G, s: Stage, t: number) {
   for (let i = 0; i < 12; i++) {
@@ -202,20 +256,23 @@ function chips(g: G, s: Stage, t: number) {
 }
 export const HERO_CREST: DrawnVictory = {
   length: LENGTH,
-  still: 1.2,
-  reach: { w: 220, h: 154, feet: 0.65 },
+  still: 1.45,
+  reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, 1 - smoothstep(1.6, LENGTH, t));
+      g = faded(under, 1 - smoothstep(1.85, LENGTH, t));
     softPool(
       g,
       s,
-      { x: 0, y: 0, w: 96, flat },
+      { x: 0, y: 0, w: 74, flat },
       LIGHT.base,
       0.4 * smoothstep(0.65, 0.95, t),
       plain ? 4 : 8,
     );
     if (!plain) chips(g, s, t);
+    // The fan opens behind the steel.
+    for (let i = 0; i < RAYS.length; i++)
+      for (const way of [-1, 1]) ray(g, s, way, i, t, plain);
     for (let i = BLADES.length - 1; i >= 0; i--)
       for (const way of [-1, 1]) blade(g, s, way, i, t, plain);
     core(g, s, t);

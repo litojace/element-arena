@@ -12,21 +12,22 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import { drawCarp } from "./carp-puppet";
 import { drawTeu } from "./teu-puppet";
 
 /**
  * Hồn Việt's victory: the pavilion of the water puppets rises out of its pond
  * behind the winner, its lanterns light, and chú Tễu, who opens every show,
- * pops out of the water to wave.
+ * pops out of the water to wave. Then the show begins: two golden carp leap
+ * out of the water on either side.
  *
  * The pond bends round the winner's own ring, so the ring and the Aura on it
- * stay whole and the winner stands on dry floor before the water. Lotus and
- * puppet keep close enough for two winners side by side.
+ * stay whole and the winner stands on dry floor before the water.
  *
- * Seconds: up by 0.5, lanterns lit by 0.75, the puppet out by 1; it fades
- * from 1.6.
+ * Seconds: up by 0.5, lanterns lit by 0.75, the puppet out by 0.8; the carp
+ * leap at 1 and are back in the water by 1.72; it fades from 1.85.
  */
-const LENGTH = 2;
+const LENGTH = 2.25;
 /** How far to each side the puppet and the lotus are: past the winner's ring,
  *  and short of a neighbour's own. */
 const SIDE = 64;
@@ -291,11 +292,11 @@ function lotus(g: G, s: Stage, t: number) {
 
 export const WATER_PAVILION: DrawnVictory = {
   length: LENGTH,
-  still: 1.2,
-  reach: { w: 188, h: 120, feet: 0.79 },
+  still: 1.36,
+  reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, 1 - smoothstep(1.6, LENGTH, t)),
+      g = faded(under, 1 - smoothstep(1.85, LENGTH, t)),
       outOfWater = (level: number) => aboveFloor(g, s.at({ x: 0, y: level }).y),
       house = outOfWater(WATERLINE),
       dy = 96 * (1 - easeOut(span(t, 0.02, 0.5))),
@@ -305,8 +306,9 @@ export const WATER_PAVILION: DrawnVictory = {
     for (const way of [-1, 1])
       lantern(house, s, { x: way * 43, y: -71 + dy }, t, on);
     for (const r of ROOFS) roof(house, s, r, dy, plain);
+    for (const way of [-1, 1]) drawCarp(g, s, way, t, 1, plain);
     lotus(g, s, t);
-    drawTeu(outOfWater(-3), s, { x: SIDE, y: -3 }, t, 0.48);
+    drawTeu(outOfWater(-3), s, { x: SIDE, y: -3 }, t, 0.46);
     ripple(g, s, t);
   },
 };

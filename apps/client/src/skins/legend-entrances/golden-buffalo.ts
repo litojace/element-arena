@@ -29,6 +29,8 @@ import { drawRice } from "./golden-rice";
 const LENGTH = 2.4;
 const THERE = 0.62,
   STAMP = 0.92;
+/** When it breaks out of the dust it kicked up. */
+const OUT = 0.1;
 /** Where its hoof comes down: the ring runs out, and the rice up, from here. */
 const HOOF = { x: 52, y: 0 };
 /** Where it is first seen, and how small. */
@@ -60,6 +62,36 @@ function dust(g: G, s: Stage, t: number, plain: boolean) {
   }
 }
 
+/** The cloud far off that it gallops out of: up at once, and left behind. */
+function farDust(g: G, s: Stage, t: number, plain: boolean) {
+  const grown = easeOut(span(t, 0, OUT)),
+    thin = 1 - smoothstep(0.2, 0.46, t);
+  if (grown <= 0 || thin <= 0) return;
+  const pen = faded(g, thin),
+    puffs = [
+      [-26, -11, 21],
+      [24, -13, 22],
+      [0, -20, 23],
+      [-2, -6, 20],
+    ],
+    draw = (tone: number, grow: number, dy: number) => {
+      pen.fillStyle(tone);
+      for (const [i, [x, y, r]] of puffs.entries())
+        pen.fillPoints(
+          billow(r * grow * grown, r * 0.82 * grow * grown, i + 3, {
+            roll: t * 3,
+            n: plain ? 16 : 26,
+          }).map((p) =>
+            s.at({ x: FAR.x + x + p.x, y: FAR.y + y + dy + p.y - 8 * t }),
+          ),
+          true,
+        );
+    };
+  draw(DUST.ink, 1.09, 0);
+  draw(DUST.base, 1, 0);
+  draw(DUST.lit, 0.66, -4);
+}
+
 /** The stamp's rings on the floor, like the rings on a drum. */
 function drumRings(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   for (const late of plain ? [0] : [0, 0.1, 0.2]) {
@@ -84,7 +116,7 @@ export const GOLDEN_BUFFALO: DrawnEntrance = {
     const s = stageAt(x, y, sc),
       stay = 1 - smoothstep(2, LENGTH, t),
       g = faded(under, stay),
-      near = easeOut(span(t, 0, THERE)),
+      near = easeOut(span(t, OUT, THERE)),
       run = 1 - smoothstep(THERE - 0.14, THERE + 0.06, t),
       gait = t * 21,
       size = mix(FAR.size, 1, near),
@@ -118,19 +150,20 @@ export const GOLDEN_BUFFALO: DrawnEntrance = {
       g,
       s,
       { x: foot.x - 8 * size, y: foot.y, w: 164 * size },
-      0.75 * smoothstep(0.05, 0.3, t),
+      0.75 * smoothstep(OUT, 0.3, t),
     );
     const pose: Pose = {
-        gait,
-        run,
-        paw: rear,
-        toss,
-        glow: smoothstep(STAMP, STAMP + 0.2, t),
-      },
-      seen = faded(g, smoothstep(0, 0.16, t));
-    drawBuffaloBody(seen, body, pose, plain);
+      gait,
+      run,
+      paw: rear,
+      toss,
+      glow: smoothstep(STAMP, STAMP + 0.2, t),
+    };
+    // Solid from the first: it comes out from behind its own dust.
+    if (t > OUT * 0.8) drawBuffaloBody(g, body, pose, plain);
     drawRice(g, s, t - STAMP - 0.04, HOOF.x, plain);
     // Its head hangs over the rice.
-    drawBuffaloHead(seen, body, pose, plain);
+    if (t > OUT * 0.8) drawBuffaloHead(g, body, pose, plain);
+    farDust(g, s, t, plain);
   },
 };

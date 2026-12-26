@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, mix, span } from "../fx-timing";
+import { easeOut, hash, life, mix, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   billow,
@@ -12,66 +12,66 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import {
+  drawPennants,
+  drawSails,
+  full,
+  WIND,
+  WOOD,
+  type Place,
+} from "./ship-sails";
 
 /**
  * Sky Pirates' victory: their ship surfaces out of a bank of cloud behind
- * the captain, drops its two sails, and they fill.
+ * the captain and drops its sails, slack. Then the wind comes: the two square
+ * sails snap full, a jib and a spanker run out fore and aft, and the ship
+ * lifts its bow and surges on, throwing cloud aside.
  *
- * Seconds: cloud from 0, the hull up by 0.5, sails down and full 0.4 to
- * 0.85; it sinks back into the cloud from 1.55, and the cloud goes with it.
+ * Seconds: cloud from 0, the hull up by 0.5, sails down by 0.82; the wind at
+ * 0.92, all sail full by 1.2; it sinks back into the cloud from 1.8, and the
+ * cloud goes with it.
  *
  * The bank bends round the winner's own ring, behind it and at its sides, so
  * the ring and the Aura on it stay seen (owner, 22 Dec 2026), and the hull
  * floats behind that, clear of the feet.
  */
-const LENGTH = 2.1;
-const WOOD = { ink: 0x2c1509, base: 0x9c5a2e, lit: 0xcf8a4c, shade: 0x6a371a };
+const LENGTH = 2.35;
 const TRIM = { ink: 0x6a3606, base: 0xffc53a, lit: 0xfff0a8 };
-const SAIL = {
-  ink: 0x3a2630,
-  base: 0xf7ead0,
-  shade: 0xd9bf9c,
-  stripe: 0xd8384e,
-};
 const CLOUD = { ink: 0x7f93bd, base: 0xf4f8ff, shade: 0xc3d2ef };
 const LAMP = 0xffd76a;
 /** Shade on a cloud: blue, never black. */
 const SHADOW = 0x4a5f96;
-const MASTS = [-56, 54];
 
 /** The ship's size, and how far behind the feet its keel floats. */
-const SIZE = 0.8,
+const SIZE = 0.81,
   BACK = -26;
 /** Where the bank swallows it. */
 const WATERLINE = BACK + 5;
 /** How far under the cloud the ship waits. */
 const DEEP = 104;
 const shipUp = (t: number) =>
-  easeOut(span(t, 0.05, 0.5)) * (1 - smoothstep(1.55, 2.02, t));
-
-type Place = (x: number, y: number) => Pt;
-
+  easeOut(span(t, 0.05, 0.5)) * (1 - smoothstep(1.8, 2.27, t));
 /** Its hull from the side, bow to the right: stern castle, waist, bow. */
 function hull(g: G, s: Stage, at: Place, plain: boolean) {
   const rail: Pt[] = [
-      at(-92, -62),
-      at(-60, -60),
-      at(-56, -42),
-      at(0, -36),
-      at(56, -42),
-      at(88, -56),
+      at(-116, -64),
+      at(-80, -61),
+      at(-74, -42),
+      at(0, -35),
+      at(70, -42),
+      at(110, -58),
     ],
     keel: Pt[] = [
-      at(76, -26),
-      at(52, -8),
+      at(96, -26),
+      at(66, -8),
       at(0, -2),
-      at(-60, -6),
-      at(-82, -24),
+      at(-76, -6),
+      at(-103, -24),
     ];
   // The bowsprit, under the figurehead's gold.
   solidShape(
     g,
-    [at(78, -52), at(104, -70), at(105, -67), at(82, -46)],
+    [at(98, -54), at(148, -78), at(149, -75), at(102, -47)],
     WOOD.base,
     WOOD.ink,
     1.3 * s.u,
@@ -100,20 +100,20 @@ function hull(g: G, s: Stage, at: Place, plain: boolean) {
   // The stern lantern on its post.
   solidShape(
     g,
-    [at(-87, -62), at(-87, -72), at(-85, -72), at(-85, -62)],
+    [at(-111, -63), at(-111, -74), at(-109, -74), at(-109, -63)],
     WOOD.shade,
     WOOD.ink,
     0.8 * s.u,
   );
   solidShape(
     g,
-    [at(-91, -72), at(-90, -82), at(-86, -86), at(-82, -82), at(-81, -72)],
+    [at(-115, -74), at(-114, -84), at(-110, -88), at(-106, -84), at(-105, -74)],
     LAMP,
     TRIM.ink,
     1.3 * s.u,
   );
   g.fillStyle(0xffffff, 0.8).fillPoints(
-    [at(-88.5, -74), at(-88, -81), at(-86, -82.5), at(-86, -74)],
+    [at(-112.5, -76), at(-112, -83), at(-110, -84.5), at(-110, -76)],
     true,
   );
 }
@@ -132,88 +132,6 @@ function lineAt(line: Pt[], k: number): Pt {
   };
 }
 
-/** A mast with one square sail, `down` of the way unrolled, full of wind. */
-function rig(
-  g: G,
-  s: Stage,
-  at: Place,
-  x: number,
-  down: number,
-  t: number,
-  plain: boolean,
-) {
-  const top = -104,
-    foot = -50,
-    half = 31,
-    puff = 5 * down * (1 + 0.12 * Math.sin(t * 7 + x)),
-    low = mix(top + 13, foot, down);
-  solidShape(
-    g,
-    [at(x - 1.8, -40), at(x - 1.5, top), at(x + 1.5, top), at(x + 1.8, -40)],
-    WOOD.base,
-    WOOD.ink,
-    1.2 * s.u,
-  );
-  const edge = (u: number, v: number): Pt => {
-      // The wind bellies its foot and draws in its sides.
-      const y = mix(top + 7, low, v),
-        w = half * (1 - 0.1 * Math.sin(Math.PI * v) + 0.06 * v);
-      return at(
-        x + u * w + puff * 0.7 * Math.sin(Math.PI * v),
-        y + puff * (1 - u * u) * v,
-      );
-    },
-    cloth = (u0: number, u1: number) => [
-      ...[0, 0.25, 0.5, 0.75, 1].map((v) => edge(u0, v)),
-      ...[0.25, 0.5, 0.75].map((k) => edge(mix(u0, u1, k), 1)),
-      ...[1, 0.75, 0.5, 0.25, 0].map((v) => edge(u1, v)),
-    ];
-  solidShape(g, cloth(-1, 1), SAIL.base, SAIL.ink, 1.7 * s.u);
-  for (const [u0, u1] of [
-    [-0.68, -0.36],
-    [0.02, 0.34],
-    [0.7, 1],
-  ])
-    g.fillStyle(SAIL.stripe).fillPoints(cloth(u0, u1), true);
-  if (!plain) {
-    g.fillStyle(SAIL.shade, 0.55).fillPoints(cloth(0.62, 1), true);
-    g.fillStyle(0xffffff, 0.5).fillPoints(cloth(-0.97, -0.86), true);
-  }
-  // The yard it hangs from.
-  solidShape(
-    g,
-    [
-      at(x - half - 4, top + 5),
-      at(x - half - 4, top + 8),
-      at(x + half + 4, top + 8),
-      at(x + half + 4, top + 5),
-    ],
-    WOOD.lit,
-    WOOD.ink,
-    1.2 * s.u,
-  );
-}
-
-function pennant(g: G, s: Stage, at: Place, x: number, t: number) {
-  const y = -104,
-    n = 7,
-    row = (h: number) =>
-      Array.from({ length: n }, (_, i) => {
-        const k = i / (n - 1);
-        return at(
-          x + 1 + 20 * k,
-          y + h * (1 - k * 0.8) + 2 * Math.sin(k * 5 - t * 8) * k,
-        );
-      });
-  solidShape(
-    g,
-    [...row(0), ...row(7).reverse()],
-    SAIL.stripe,
-    SAIL.ink,
-    1 * s.u,
-  );
-}
-
 /** The bank, puff by puff: a horseshoe open to the front, `[x, y, w, h]`. */
 const FAR = [
   [-62, -30, 24, 12],
@@ -221,15 +139,17 @@ const FAR = [
   [0, -36, 28, 11],
   [36, -34, 26, 12],
   [62, -30, 24, 12],
+  [-86, -24, 21, 8.5],
+  [87, -24, 21, 8.5],
 ];
 const NEAR = [
   [0, -26, 25, 7.5],
   [-30, -26, 24, 8.5],
   [31, -26, 24, 8.5],
-  [-58, -20, 21, 9],
-  [59, -20, 21, 9],
-  [-80, -10, 19, 8],
-  [81, -10, 19, 8],
+  [-62, -21, 24, 9],
+  [63, -21, 24, 9],
+  [-92, -21, 24, 9],
+  [93, -21, 24, 9],
 ];
 /** Puffs as one mass: an edge round all of them, then their bodies, each
  *  round at the top and in its own shade below. */
@@ -251,13 +171,36 @@ function bank(g: G, s: Stage, puffs: number[][], t: number, far: boolean) {
     g.fillStyle(CLOUD.base).fillPoints(round(0.86, i, -h * 0.13), true);
 }
 
+/** Cloud thrown up at the bow and torn off at the stern as it surges. */
+function wake(g: G, s: Stage, t: number) {
+  for (let i = 0; i < 10; i++) {
+    const from = WIND + 0.02 + 0.06 * i,
+      k = span(t, from, from + 0.46);
+    if (k <= 0 || k >= 1) continue;
+    const bow = i % 2 === 0,
+      out = easeOut(k),
+      c = bow
+        ? { x: 104 + 27 * out, y: -46 - 48 * Math.sin(Math.PI * 0.8 * k) }
+        : { x: -96 - 34 * out, y: -36 - 40 * k },
+      r = mix(4, 10, out) * mix(0.8, 1.1, hash(i)),
+      puff = (grow: number, dy: number) =>
+        billow(r * grow, r * 0.8 * grow, i, { roll: t * 2 + i, n: 22 }).map(
+          (p) => s.at({ x: c.x + p.x, y: c.y + p.y + dy }),
+        ),
+      pen = faded(g, Math.min(1, (1 - k) * 2.2));
+    pen.fillStyle(CLOUD.ink).fillPoints(puff(1.14, 0), true);
+    pen.fillStyle(CLOUD.shade).fillPoints(puff(1, 0), true);
+    pen.fillStyle(CLOUD.base).fillPoints(puff(0.8, -r * 0.14), true);
+  }
+}
+
 export const SKY_SHIP: DrawnVictory = {
   length: LENGTH,
-  still: 1.1,
-  reach: { w: 210, h: 118, feet: 0.8 },
+  still: 1.4,
+  reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
-      a = smoothstep(0, 0.16, t) * (1 - smoothstep(1.78, LENGTH, t)),
+      a = smoothstep(0, 0.16, t) * (1 - smoothstep(2.03, LENGTH, t)),
       g = faded(under, a),
       up = shipUp(t),
       ship: Stage = {
@@ -266,19 +209,27 @@ export const SKY_SHIP: DrawnVictory = {
         at: (p) => s.at({ x: p.x * SIZE, y: p.y * SIZE + BACK }),
       },
       bob = 1.4 * Math.sin(t * 4),
-      at: Place = (dx, dy) => ship.at({ x: dx, y: dy + (1 - up) * DEEP + bob }),
+      // The wind lifts its bow and carries it on; then it rides level.
+      gust = life(t, WIND, WIND + 0.2, WIND + 0.24, WIND + 0.75),
+      nose = 0.045 * gust,
+      at: Place = (dx, dy) =>
+        ship.at({
+          x: dx - 5 + 7 * full(t),
+          y: dy - dx * nose + (1 - up) * DEEP + bob,
+        }),
       pen = aboveFloor(g, s.at({ x: 0, y: WATERLINE }).y),
       down = easeOut(span(t, 0.4, 0.82));
     bank(g, s, FAR, t, true);
-    for (const mast of MASTS) rig(pen, ship, at, mast, down, t, plain);
+    drawSails(pen, ship, at, down, t, plain);
     hull(pen, ship, at, plain);
-    if (!plain) for (const mast of MASTS) pennant(pen, ship, at, mast, t);
+    if (!plain) drawPennants(pen, ship, at, t);
+    wake(g, s, t);
     bank(g, s, NEAR, t, false);
     // The hull's shade on the cloud it floats in.
     softPool(
       g,
       s,
-      { x: 0, y: WATERLINE + 1, w: 150 * up, flat: flat * 0.16 },
+      { x: 0, y: WATERLINE + 1, w: 196 * up, flat: flat * 0.16 },
       SHADOW,
       0.42 * up,
       plain ? 3 : 6,

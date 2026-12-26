@@ -16,15 +16,22 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import { drawSunCobra } from "./sun-cobra";
 
 /**
- * Sun Dynasty's victory: a sun of gold rises behind the winner, the arms of
- * two falcon wings run out of its disc, and their feathers of inlaid gold ,
+ * Sun Dynasty's victory: a sun of gold rises behind the winner and the arms
+ * of two falcon wings run out of its disc, half folded, their feathers of
+ * inlaid gold falling open. Then the wings sweep wide, and the sun's two
+ * cobras pour down and rear up on either side.
  *
- * Seconds: the sun is up by 0.4, the feathers open from it outward by 0.86, a
- * gleam runs along the wings to 1.25; it fades from 1.6.
+ * Seconds: the sun is up by 0.4, the feathers open from it outward by 0.86;
+ * the wings sweep from 0.86 to 1.12 and the cobras rear by 1.32, a gleam
+ * running along the wings; it fades from 1.85.
  */
-const LENGTH = 2;
+const LENGTH = 2.25;
+/** When the wings sweep wide, and how far they are out until then. */
+const SWEEP = 0.86,
+  FOLDED = 0.64;
 const GOLD = { ink: 0x5e3208, base: 0xf2b632, lit: 0xffe998, shade: 0xc27a18 };
 const LAPIS = { base: 0x2456b8, lit: 0x5f97ee };
 const RED = { base: 0xd2452e, lit: 0xff8a5c };
@@ -33,26 +40,28 @@ const TEAL = { base: 0x1f9c94, lit: 0x74e0cf };
 /** The wing's arm on the right, from the sun to its tip. */
 const ARM: Pt[] = [
   { x: 10, y: -86 },
-  { x: 34, y: -98 },
-  { x: 62, y: -100 },
-  { x: 84, y: -92 },
+  { x: 48, y: -98 },
+  { x: 85, y: -101 },
+  { x: 115, y: -92 },
 ];
 /** Its rows of feathers, the longest first: how many, how long, how wide,
  *  and the colours they take in turn. */
 const ROWS = [
-  { n: 12, long: 46, wide: 6.2, tones: [LAPIS, GOLD] },
-  { n: 11, long: 31, wide: 6, tones: [GOLD, TEAL] },
-  { n: 10, long: 18, wide: 5.6, tones: [RED, GOLD] },
+  { n: 16, long: 48, wide: 6.2, tones: [LAPIS, GOLD] },
+  { n: 14, long: 33, wide: 6, tones: [GOLD, TEAL] },
+  { n: 13, long: 19, wide: 5.6, tones: [RED, GOLD] },
 ];
 
 function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
   const reach = easeOut(span(t, 0.26, 0.62));
   if (reach <= 0) return;
-  const beat = 0.045 * Math.sin((t - 0.9) * 5) * span(t, 0.9, 1.05),
+  const sweep = pop(span(t, SWEEP, SWEEP + 0.26)),
+    open = mix(FOLDED, 1, sweep),
+    beat = 0.03 * Math.sin((t - SWEEP) * 5) * span(t, 1.1, 1.3),
     // The arm runs out of the disc, and the feathers fall open along it.
     arm = Array.from({ length: 13 }, (_, i) => {
       const p = curveAt(ARM, (reach * i) / 12);
-      return { x: way * p.x, y: p.y + beat * p.x };
+      return { x: way * p.x * open, y: p.y + beat * p.x };
     });
   for (const row of ROWS)
     for (let i = 0; i < row.n; i++) {
@@ -61,7 +70,10 @@ function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
       if (drop <= 0) continue;
       const root = curveAt(arm, 0.08 + 0.92 * k),
         // They hang straight by the disc and turn out toward the tip.
-        a = way * mix(-0.06, 0.62, k ** 1.6) + way * 0.9 * (1 - drop) + beat,
+        a =
+          way * mix(-0.06, 0.66, k ** 1.6) * mix(0.3, 1, sweep) +
+          way * 0.9 * (1 - drop) +
+          beat,
         l =
           row.long * mix(0.66, 1, Math.sin(Math.PI * mix(0.2, 0.8, k))) * drop,
         p = turned(s.at(root), -a, s.u),
@@ -111,7 +123,7 @@ function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
       disc(g, p.x, p.y + 0.6 * s.u, 1.7 * s.u);
     }
   // A gleam runs out along it.
-  const run = span(t, 0.85, 1.25);
+  const run = span(t, 1.12, 1.55);
   if (run > 0 && run < 1) {
     const p = curveAt(at, run);
     g.fillStyle(0xffffff, Math.sin(Math.PI * run) * 0.9);
@@ -127,24 +139,6 @@ function sun(g: G, s: Stage, t: number, plain: boolean) {
   g.fillStyle(0xffd04a, 0.13 * up * glow);
   for (const r of plain ? [30] : [42, 34, 27])
     g.fillEllipse(c.x, c.y, r * 2 * s.u, Math.min(r, 24) * 2 * s.u, 30);
-  // Two cobras of gold hang from it.
-  for (const way of [-1, 1]) {
-    const p = turned(c, 0, s.u * size),
-      snake = [
-        p(way * 15, 8),
-        p(way * 21, 16),
-        p(way * 17, 24),
-        p(way * 23, 31),
-        p(way * 28, 24),
-      ];
-    solidShape(
-      g,
-      limb(snake, (k) => mix(2.8, k > 0.6 ? 4.2 : 2.6, k) * s.u, 12),
-      GOLD.base,
-      GOLD.ink,
-      1.2 * s.u,
-    );
-  }
   const ball = (r: number, tone: number, dx = 0, dy = 0, a = 1) => {
     g.fillStyle(tone, a);
     disc(g, c.x + dx * s.u, c.y + dy * s.u, r * size * s.u);
@@ -171,20 +165,21 @@ function sun(g: G, s: Stage, t: number, plain: boolean) {
 
 export const WINGED_SUN: DrawnVictory = {
   length: LENGTH,
-  still: 1.4,
-  reach: { w: 220, h: 154, feet: 0.63 },
+  still: 1.5,
+  reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, span(t, 0, 0.12) * (1 - smoothstep(1.6, LENGTH, t)));
+      g = faded(under, span(t, 0, 0.12) * (1 - smoothstep(1.85, LENGTH, t)));
     softPool(
       g,
       s,
-      { x: 0, y: 0, w: 104, flat },
+      { x: 0, y: 0, w: 74, flat },
       0xffc23a,
       0.4 * span(t, 0.2, 0.6),
       plain ? 4 : 8,
     );
     for (const way of [-1, 1]) wing(g, s, way, t, plain);
+    for (const way of [-1, 1]) drawSunCobra(g, s, way, t, SWEEP + 0.04, plain);
     sun(g, s, t, plain);
   },
 };

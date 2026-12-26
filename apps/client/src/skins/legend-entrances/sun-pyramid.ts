@@ -262,7 +262,12 @@ export const SUN_PYRAMID: DrawnEntrance = {
     const s = stageAt(x, y, sc),
       gone = smoothstep(2, 2.4, t),
       sink = 122 * gone,
-      ground = aboveFloor(under, s.at({ x: 0, y: 4 }).y),
+      // What is left above the sand narrows to the middle as it sinks, so its
+      // near edge draws back from the winner's feet, behind them.
+      ground = aboveFloor(
+        under,
+        s.at({ x: 0, y: mix(4, -15, smoothstep(0, 0.45, gone)) }).y,
+      ),
       low: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y + sink }) },
       a = smoothstep(0, 0.14, t) * (1 - smoothstep(2.25, LENGTH, t)),
       wake = pop(span(t, 0.98, 1.24));
