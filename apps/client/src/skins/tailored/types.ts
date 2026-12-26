@@ -40,11 +40,6 @@ export interface TailoredLayer {
    * bead of worry): the right view, else the left one mirrored, leaves it out.
    */
   leftSide?: Piece;
-  /**
-   * Over all that in the right view alone: what may not be mirrored there, as a
-   * word that has to read, drawn turned round.
-   */
-  rightSide?: Piece;
   /** On the head: light falling on the champion's own face, under its mouth. */
   faceLight?: Piece;
   /**

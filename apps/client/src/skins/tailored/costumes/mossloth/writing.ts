@@ -4,7 +4,6 @@ import { slungProp } from "../../../modern-designs";
 import { closedOn } from "../../closed-paw";
 import {
   hangingWord,
-  wordOn,
   writingBrush,
   type HangingWord,
 } from "../../props/scholar-tools";
@@ -29,19 +28,19 @@ interface Held {
 const TALL = 23;
 const HELD: Record<RedesignView, Held> = {
   down: {
-    brush: { foot: [138, 176], tip: [172, 100] },
+    brush: { foot: [141, 169], tip: [175, 93] },
     word: { from: [54, 152], tall: TALL },
     wrist: [57, 133],
     back: 1,
   },
   left: {
-    brush: { foot: [120, 174], tip: [42, 122] },
+    brush: { foot: [116, 170], tip: [38, 118] },
     word: { from: [58, 152], tall: TALL, seen: 0.72 },
     wrist: [61, 133],
     back: 1,
   },
   up: {
-    brush: { foot: [62, 176], tip: [28, 100] },
+    brush: { foot: [59, 169], tip: [25, 93] },
     word: { from: [146, 152], tall: TALL, back: true },
     wrist: [143, 133],
     back: -1,
@@ -50,17 +49,11 @@ const HELD: Record<RedesignView, Held> = {
 /** From the paper's upper rod up to where its cord is held. */
 const CORD = 9;
 const heldUp = ({ word, wrist, back }: Held, small: boolean): TailoredLayer => {
-  const [x, y] = word.from,
-    paper = { ...word, small };
-  const paw = closedOn(
+  const [x, y] = word.from;
+  return closedOn(
     { ...PAW, at: [x, y - CORD], lean: -90 * back, back, wrist, size: 0.94 },
-    (k) => slungProp("scroll", hangingWord(k, { ...paper, written: false })),
+    (k) => slungProp("scroll", hangingWord(k, { ...word, small })),
   );
-  return {
-    ...paw,
-    leftSide: () => (word.back ? "" : wordOn(paper)),
-    rightSide: () => wordOn(paper, true),
-  };
 };
 export const writing = ({ dir, small }: TailorView): TailoredLayers => {
   const held = HELD[dir],

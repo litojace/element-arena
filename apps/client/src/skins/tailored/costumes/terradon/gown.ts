@@ -5,6 +5,7 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { buttons, placket, standCollar } from "../../five-panel";
 import { fading, fold, headShade, seam } from "../../folds";
+import { LONG_LIFE } from "../../props/long-life";
 import { standingWater } from "../../props/standing-water";
 import type { Kit } from "../../types";
 import { GOLD, INK, LAKE, NAVY, SHADE, THREAD, WHITE } from "./cloth";
@@ -69,9 +70,7 @@ const folds = (k: Kit) =>
   ).join("");
 const HEM_TOP = 154.8;
 
-/** The round character for long life, woven in gold: a turtle's own wish. */
-const LONG_LIFE =
-  "M-5 -3.4H5M-3.4 -6H3.4M0 -7.4V-3.4M-6.2 -.6H6.2M-4.4 2H4.4M0 -.6V7M-3.4 4.8H3.4M-6 1.6V4M6 1.6V4";
+/** Long life woven in gold: a turtle's own wish. */
 const medallion = (k: Kit) =>
   `<circle r="9.6" fill="${NAVY.deep}" opacity=".45"/>` +
   `<circle r="9" fill="none" stroke="${THREAD}" stroke-width="1.5"/>` +

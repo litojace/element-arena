@@ -240,8 +240,9 @@ Sources: [VnExpress, quang gánh](https://vnexpress.net/doi-quang-ganh-cua-me-32
 - Our choice: the gown is plain, longer and straighter than Duskveil's, with
   wide sleeves, so the two black gowns differ in shape; a jade ring on a red
   cord; an ink stain on the white cuff.
-- Our choice: the word is "Tâm" (heart) in Vietnamese letters, as many write it
-  at the scholars' street now. The old scholars wrote chữ Nho.
+- Our choice: the word is the round chữ Thọ (long life), a wish of the New Year.
+  It is the same mirrored: some views are another one turned round, and letters
+  would read backwards there.
 - Our choice: the round tortoiseshell spectacles, which the skin has always had.
   No source we read shows them.
 
