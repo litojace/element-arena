@@ -18,6 +18,7 @@ import { floorEdge, warnedAt } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
 import { SQ } from "./solids";
+import { comesIn, givesWay } from "./still-fade";
 
 /**
  * Shadopus · Kraken Grasp: "Seizes the nearest enemy in front, then hurls
@@ -164,6 +165,36 @@ function holeIn(now: InkSpill, root: { ang: number; d: number }) {
   return clamp01(Math.min(root.d - span.from, span.to - root.d) / IN_INK);
 }
 
+/** The tip of an arm on its way, `up` 0 to 1, feeling about in its hole. */
+function armTip(
+  fx: Fx,
+  r: ReturnType<typeof roots>[number],
+  up: number,
+  hole: number,
+  time: number,
+  color: number,
+  alpha: number,
+) {
+  surface(fx, r.x, r.y, 15 * up * hole, 0.9 * alpha);
+  krakenArm(
+    fx.stand(r.y),
+    {
+      x: r.x,
+      y: r.y,
+      toward: r.ang + Math.PI,
+      long: 60,
+      wide: 11,
+      rise: Math.PI / 2,
+      bend: 1.5 + 0.5 * Math.sin(time / 130 + r.i),
+      sway: 9 * Math.sin(time / 170 + r.i * 2),
+      sunk: 44 * (1 - up) + 12,
+    },
+    color,
+    alpha,
+    fx.lavish,
+  );
+}
+
 function windup(
   g: G,
   a: Ability,
@@ -187,24 +218,7 @@ function windup(
   for (const r of roots(a, x, y, angle)) {
     const up = smoothstep(0.35 + 0.3 * hash(r.i), 1, k);
     if (up <= 0) continue;
-    surface(fx, r.x, r.y, 15 * up * holeIn(ink, r), 0.9);
-    krakenArm(
-      fx.stand(r.y),
-      {
-        x: r.x,
-        y: r.y,
-        toward: r.ang + Math.PI,
-        long: 60,
-        wide: 11,
-        rise: Math.PI / 2,
-        bend: 1.5 + 0.5 * Math.sin(time / 130 + r.i),
-        sway: 9 * Math.sin(time / 170 + r.i * 2),
-        sunk: 44 * (1 - up) + 12,
-      },
-      color,
-      1,
-      fx.lavish,
-    );
+    armTip(fx, r, up, holeIn(ink, r), time, color, 1);
   }
   fx.glow(x, y - 30, 30 + k * 26, color, 0.3 + k * 0.35);
 }
@@ -292,7 +306,9 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     arms = roots(a, begun.x, begun.y, angle)
       .sort((p, q) => p.y - q.y)
       .map((root) => ({ ...root, down: 0 })),
-    seconds = fx.reduced ? 0.6 : UNDER + 0.1;
+    seconds = fx.reduced ? 0.68 : UNDER + 0.1,
+    // Reduce motion: the arms stand shut, and the tips give way to them.
+    goes = fx.reduced ? 0.24 : 0.14;
   fx.ultimate(color, 800, true);
   fx.shake(260, 0.008);
   for (const arm of arms) splash(fx, arm.x, arm.y, 4);
@@ -306,7 +322,9 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       // The pool drains into its middle once the arms are all but under.
       drain = fx.reduced ? 0 : smoothstep(DRAINS, UNDER + 0.1, t),
       ink = spillOf(a, x, y, angle, 1 - drain),
-      stay = 1 - smoothstep(seconds - 0.14, seconds, t);
+      stay = 1 - smoothstep(seconds - goes, seconds, t),
+      come = fx.reduced ? comesIn(t) : 1,
+      tips = fx.reduced ? givesWay(t) : 0;
     // The dusk is the warning's and goes with the catch; its line stays longer.
     reachEdge(
       fx,
@@ -329,8 +347,15 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
         : gripping(r, t, a.range, time, arm.down);
       const above = 1 - smoothstep(0.75, 0.97, pose.sunk / pose.long);
       const open = above * holeIn(ink, r);
-      surface(fx, r.x, r.y, pose.wide * 0.9 * open, stay);
-      krakenArm(fx.stand(r.y), pose, color, fx.reduced ? stay : 1, fx.lavish);
+      if (tips > 0) armTip(fx, r, 1, holeIn(ink, r), 0, color, tips);
+      surface(fx, r.x, r.y, pose.wide * 0.9 * open, stay * come);
+      krakenArm(
+        fx.stand(r.y),
+        pose,
+        color,
+        fx.reduced ? stay * come : 1,
+        fx.lavish,
+      );
     }
   });
 };
@@ -387,10 +412,17 @@ export interface KrakenHold {
 /** How high its coils lie on the held one, from the floor up. */
 const COILS = [6, 19];
 const ROUND = 25;
+/** Seconds the arm that held fades for, with Reduce motion. */
+const LETS_GO = 0.18;
 
 /** The part of the coils before them, or behind them. */
-function coils(g: G, h: KrakenHold, side: "behind" | "before", grip: number) {
-  const foot = h.to.y + 16,
+function coils(
+  g: G,
+  to: { x: number; y: number },
+  side: "behind" | "before",
+  grip: number,
+) {
+  const foot = to.y + 16,
     sign = side === "before" ? 1 : -1;
   COILS.forEach((high, i) => {
     const wide = 7.5 - i,
@@ -401,7 +433,7 @@ function coils(g: G, h: KrakenHold, side: "behind" | "before", grip: number) {
             // Each turn climbs to the next.
             climb = side === "before" ? 0 : (j / 10) * 13;
           return {
-            x: h.to.x + Math.cos(a) * r,
+            x: to.x + Math.cos(a) * r,
             y:
               foot -
               high -
@@ -423,6 +455,42 @@ function coils(g: G, h: KrakenHold, side: "behind" | "before", grip: number) {
   });
 }
 
+/**
+ * The arm that holds somebody at `to`, and its coils: `grip` 0 under the
+ * floor to 1 round them; `shown` 0 to 1 as it fades.
+ */
+function holding(
+  fx: Fx,
+  h: KrakenHold,
+  to: { x: number; y: number },
+  grip: number,
+  shown: number,
+) {
+  surface(fx, to.x, to.y + 14, 22 * grip, shown);
+  // The arm itself comes up behind them and bows over toward its master.
+  const back = to.y - 4,
+    right = to.x >= h.from.x;
+  krakenArm(
+    fx.stand(back - 18),
+    {
+      x: to.x + (right ? 24 : -24),
+      y: back,
+      toward: right ? Math.PI : 0,
+      long: 118,
+      wide: 14,
+      rise: Math.PI / 2 + 0.35,
+      bend: 2.5 + (fx.reduced ? 0 : 0.12 * Math.sin(fx.time / 70)),
+      sway: 0,
+      sunk: 110 * (1 - grip),
+    },
+    h.color,
+    shown,
+    fx.lavish,
+  );
+  coils(fx.stand(to.y - 18), to, "behind", grip * shown);
+  coils(fx.stand(to.y + 38), to, "before", grip * shown);
+}
+
 /** The arm that holds, thrown over the way its prey went, then under. */
 const holds = drawnMemory(
   (h: KrakenHold) => h.id,
@@ -430,7 +498,10 @@ const holds = drawnMemory(
   (h, scene) => ({ since: fxFor(scene).time, at: { ...h.to } }),
   (scene, h, kept) => {
     const fx = fxFor(scene);
-    if (fx.reduced) return;
+    if (fx.reduced)
+      return shotOn(scene)(LETS_GO * 1000, (k) =>
+        holding(fx, h, kept.at, 1, givesWay(k * LETS_GO)),
+      );
     const root = kept.at,
       way = Math.atan2(root.y - h.from.y, root.x - h.from.x);
     splash(fx, root.x, root.y, 6);
@@ -463,30 +534,10 @@ export function krakenHold(scene: Phaser.Scene, h: KrakenHold) {
   const fx = fxFor(scene),
     kept = holds.of(scene, h),
     age = fx.time - kept.since,
-    grip = fx.reduced ? 1 : ease(Math.min(1, age / 130));
+    still = fx.reduced,
+    grip = still ? 1 : ease(Math.min(1, age / 130));
   kept.at = { ...h.to };
-  surface(fx, h.to.x, h.to.y + 14, 22 * grip, 1);
-  // The arm itself comes up behind them and bows over toward its master.
-  const back = h.to.y - 4;
-  krakenArm(
-    fx.stand(back - 18),
-    {
-      x: h.to.x + (h.to.x >= h.from.x ? 24 : -24),
-      y: back,
-      toward: h.to.x >= h.from.x ? Math.PI : 0,
-      long: 118,
-      wide: 14,
-      rise: Math.PI / 2 + 0.35,
-      bend: 2.5 + (fx.reduced ? 0 : 0.12 * Math.sin(fx.time / 70)),
-      sway: 0,
-      sunk: 110 * (1 - grip),
-    },
-    h.color,
-    1,
-    fx.lavish,
-  );
-  coils(fx.stand(h.to.y - 18), h, "behind", grip);
-  coils(fx.stand(h.to.y + 38), h, "before", grip);
+  holding(fx, h, h.to, grip, still ? comesIn(age / 1000) : 1);
   if (fx.lavish)
     fx.trail(`kraken-drip:${h.id}`, 0.09, () =>
       fx.burst({
@@ -532,11 +583,13 @@ function impact(
     bounce: 0.35,
   });
   fx.shake(200, 0.007);
-  const seconds = fx.reduced ? 0.35 : 0.95;
+  const seconds = fx.reduced ? 0.5 : 0.95;
   shot(seconds * 1000, (k) => {
     const t = k * seconds,
-      out = ease(Math.min(1, t / 0.16)),
-      stay = 1 - smoothstep(seconds * 0.62, seconds, t);
+      // Reduce motion: the pool lies there, and fades in.
+      come = fx.reduced ? comesIn(t) : 1,
+      out = fx.reduced ? 1 : ease(Math.min(1, t / 0.16)),
+      stay = come * (1 - smoothstep(seconds * 0.62, seconds, t));
     inkPool(
       fx,
       { x, y, r, angle: 0, half: Math.PI, reach: out, seed: 7, flat: SQ },
@@ -549,7 +602,7 @@ function impact(
         y,
         r,
         { width: 5, color, ink: ARM.ink },
-        out * (1 - smoothstep(0.2, 0.5, t)),
+        come * out * (1 - smoothstep(0.2, 0.5, t)),
       ),
     );
     if (t < 0.12) fx.glow(x, y - 8, 28, PALE, 0.7 * (1 - t / 0.12));

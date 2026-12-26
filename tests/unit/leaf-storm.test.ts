@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import { playImpact } from "../../apps/client/src/skill-effects";
 import { LEAF, broadLeaf } from "../../apps/client/src/ultimate-fx/broad-leaf";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
@@ -49,5 +50,27 @@ describe("Leaf Storm", () => {
       const halves = new Set(paints.filter((c) => c !== LEAF.ink));
       expect(halves.size, `at ${age}`).toBeGreaterThan(2);
     }
+  });
+
+  it.each([
+    ["full motion", false],
+    ["Reduce motion", true],
+  ])("shows how far it will burst before it does, with %s", (_n, reduced) => {
+    const { scene, rings } = fakeScene(),
+      burst = (ability.explosion ?? 0) * 2,
+      blades = [0, 2, 4].map((angle) => ({ x: 500, y: 400, angle }));
+    Object.assign(fxFor(scene), { reduced });
+    /** How strong that ring is, `left` seconds before the burst. */
+    const told = (left: number) => {
+      rings.length = 0;
+      drawLeafStorm(scene, "me", 500, 400, blades, ability, left, reduced);
+      const there = rings.filter((r) => r.wide === burst);
+      return Math.max(0, ...there.map((r) => r.alpha));
+    };
+    expect(burst).toBeGreaterThan(0);
+    expect(told(0.6)).toBe(0);
+    expect(told(0.45)).toBeGreaterThan(0);
+    expect(told(0.45)).toBeLessThan(0.3);
+    expect(told(0.25)).toBeGreaterThan(0.6);
   });
 });

@@ -22,3 +22,13 @@ Options: `GRAPHICS=low|medium|high` (default high), `MOTION=reduced`,
 For a before/after pair, run it once in a worktree of `origin/main` (with
 `VISUAL_PORT=4180`, so its harness server doesn't clash) and once on the
 branch.
+
+The page's inputs are answered here, as the game server answers them
+(`ack`): unanswered, the client keeps predicting them again and draws the
+played seat about 0.3 s ahead. These scripts step a fight the same way and
+were not checked for it: `app-store/preview/battle-sim.ts`,
+`app-store/scenes.ts`, `champion-redesign/court/arena-page.ts`,
+`costumes-2-0/game/walk.spec.ts`, `effect-sheets/stage.ts`,
+`game-sfx/stage.ts`, `knockback-clip/knockback-clip.spec.ts`,
+`perf/workloads.ts`, `site-clips/scenes.ts`, `skill-sfx/kit-dump.ts` and
+`skill-sfx/skill-timing.ts`.
