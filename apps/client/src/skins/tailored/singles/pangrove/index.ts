@@ -124,9 +124,9 @@ const carried = hungFromPaw(
   { fur: pawFur("#fff6d8", "#e0a43a", INK), claws: "#fbf1d6" },
   pail,
   {
-    down: { at: [56, 140], wrist: [60.6, 129] },
-    left: { at: [58, 140], wrist: [62.6, 129] },
-    up: { at: [144, 140], wrist: [139.4, 129] },
+    down: { at: [59, 139], wrist: [67, 128] },
+    left: { at: [61.4, 139.6], wrist: [70.6, 128] },
+    up: { at: [141, 139], wrist: [133, 128] },
   },
 );
 

@@ -151,10 +151,10 @@ const shades = (k: Kit, dir: RedesignView) => {
 const held = onPalm(
   "joystick",
   { fur: pawFur("#ffd6ff", "#7a2bd6", INK) },
-  joystick,
+  (k) => group(joystick(k), "scale(.86)"),
   {
-    down: { palm: [48, 154], wrist: [64, 137] },
-    left: { palm: [52, 154], wrist: [68, 137] },
+    down: { palm: [56, 147], wrist: [70, 132] },
+    left: { palm: [57, 147.6], wrist: [73, 132] },
   },
 );
 

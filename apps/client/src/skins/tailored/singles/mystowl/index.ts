@@ -101,14 +101,14 @@ const waistcoat = (k: Kit, dir: RedesignView) =>
 /** Where the watch hangs in the feathers, and its chain back to the pocket. */
 const HELD: Record<RedesignView, { at: string; chain: string }> = {
   down: {
-    at: "translate(44 148) rotate(-6)",
-    chain: "M42 128Q54 122 62 138T84 148",
+    at: "translate(49 141) rotate(-6) scale(.92)",
+    chain: "M47 122Q58 118 65 134T84 148",
   },
   left: {
-    at: "translate(56 146) rotate(-6) scale(.92)",
-    chain: "M54 127Q64 124 70 136T86 147",
+    at: "translate(58 141) rotate(-6) scale(.86)",
+    chain: "M56 123Q66 121 71 134T86 147",
   },
-  up: { at: "translate(156 148) scale(-1 1) rotate(-6)", chain: "" },
+  up: { at: "translate(151 141) scale(-.92 .92) rotate(-6)", chain: "" },
 };
 const held = (k: Kit, dir: RedesignView) =>
   onTheWing(

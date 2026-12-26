@@ -141,13 +141,18 @@ const pipe = stickInPaw(
   { fur: pawFur(GLOVE.light, GLOVE.base, INK) },
   blowpipe,
   {
-    down: { foot: [58, 172], top: [27, 98], at: [50.4, 152], wrist: [62, 139] },
-    left: { foot: [64, 170], top: [22, 100], at: [54, 150], wrist: [68, 138] },
+    down: { foot: [68, 163], top: [31, 99], at: [58.7, 147], wrist: [68, 134] },
+    left: {
+      foot: [72, 158],
+      top: [18, 122],
+      at: [59.5, 149.6],
+      wrist: [70.8, 134],
+    },
     up: {
-      foot: [142, 172],
-      top: [173, 98],
-      at: [149.6, 152],
-      wrist: [138, 139],
+      foot: [132, 163],
+      top: [169, 99],
+      at: [141.3, 147],
+      wrist: [132, 134],
     },
   },
 );

@@ -183,10 +183,10 @@ const hat = (k: Kit, dir: RedesignView) =>
 const held = onPalm(
   "pan",
   { fur: pawFur("#f0dcc0", "#9a7a5a", INK) },
-  (k) => group(pan(k), "scale(.98)"),
+  (k) => group(pan(k), "scale(.86)"),
   {
-    down: { palm: [46, 154], wrist: [64, 137] },
-    left: { palm: [50, 154], wrist: [68, 137] },
+    down: { palm: [54, 147], wrist: [70, 132] },
+    left: { palm: [55, 147.6], wrist: [73, 132] },
   },
 );
 
