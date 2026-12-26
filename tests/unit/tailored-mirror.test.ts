@@ -55,6 +55,8 @@ const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
   "halcyra-rainy-day": ["flame"],
   // The wind chime hangs from one corner of the roof only.
   "pangrove-arirang": ["flame"],
+  // It keeps its own crest, with the brass lens over its left eye.
+  "halcyra-wayfarer": ["flame"],
   // The satba goes round one thigh only.
   "wombolder-arirang": ["legL", "legR"],
 };

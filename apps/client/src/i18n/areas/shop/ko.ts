@@ -56,7 +56,8 @@ const lines: Lines<typeof shop> = {
   "shop.collection.steamworks": "스팀 공방",
   "shop.collection.borealis": "오로라",
   "shop.collection.singles": "단품",
-  "shop.collection.wayfarer.skinText": "여행 망토, 가죽 가방, 에나멜 나침반 핀",
+  "shop.collection.wayfarer.skinText":
+    "여행 망토나 재킷, 나침반 핀, 그리고 가방이나 돌돌 만 담요, 말랑한 모자",
   "shop.collection.moonlit-tea.skinText":
     "겹쳐 입은 비단옷, 꽃 비녀, 매듭 지은 허리띠",
   "shop.collection.astral-court.skinText":

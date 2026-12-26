@@ -57,7 +57,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.borealis": "オーロラ",
   "shop.collection.singles": "単品",
   "shop.collection.wayfarer.skinText":
-    "旅のケープ、革のかばん、エナメルのコンパスピン",
+    "旅のケープや上着、コンパスピン、それにかばんか丸めた毛布かやわらかい帽子",
   "shop.collection.moonlit-tea.skinText":
     "前で合わせる絹の衣、花のかんざし、結んだ帯",
   "shop.collection.astral-court.skinText":

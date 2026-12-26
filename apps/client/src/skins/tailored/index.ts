@@ -26,6 +26,7 @@ import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
+import { WAYFARER } from "./wayfarer";
 import { GRAND_PRIX } from "./grand-prix";
 import { SINGLES } from "./singles";
 import { STARS_STRIPES } from "./stars-stripes";
@@ -142,6 +143,7 @@ for (const [skin, costume] of Object.entries({
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
   ...RAINY_DAY,
+  ...WAYFARER,
   ...GRAND_PRIX,
   ...HERO_SQUAD,
   ...SINGLES,
