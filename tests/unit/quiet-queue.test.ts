@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   QUIET_MS,
+  createQuiet,
   createQuietQueue,
 } from "../../apps/client/src/art/quiet-queue";
 
@@ -56,6 +57,49 @@ it("stops between two steps when the next swipe comes", async () => {
   expect(log).toEqual(["a1"]);
   await vi.advanceTimersByTimeAsync(QUIET_MS + 100);
   expect(log).toEqual(["a1", "a2", "b1", "b2"]);
+});
+
+it("waits for a swipe another queue was told of, when they share one", async () => {
+  // The Lobby: what the next fighter wears goes on one queue, while the last
+  // one's Victory is still being painted ahead on the other.
+  const log: string[] = [],
+    quiet = createQuiet(),
+    worn = createQuietQueue(quiet),
+    ahead = createQuietQueue(quiet);
+  ahead.add({
+    name: "victory",
+    wanted: () => true,
+    steps: (function* () {
+      log.push("v1");
+      worn.add(job("next", log, undefined, 1));
+      yield;
+      log.push("v2");
+    })(),
+  });
+  await vi.advanceTimersByTimeAsync(QUIET_MS * 2 - 20);
+  expect(log).toEqual(["v1"]);
+  await vi.advanceTimersByTimeAsync(QUIET_MS);
+  expect(log.slice().sort()).toEqual(["next1", "v1", "v2"]);
+});
+
+it("waits again when a swipe comes while it waits for an idle moment", async () => {
+  // A slow phone is idle only now and then: here never, so each wait takes
+  // the queue's own longest.
+  vi.stubGlobal(
+    "requestIdleCallback",
+    (run: () => void, { timeout }: { timeout: number }) =>
+      setTimeout(run, timeout),
+  );
+  const log: string[] = [],
+    queue = createQuietQueue();
+  queue.add(job("a", log, undefined, 1));
+  await vi.advanceTimersByTimeAsync(QUIET_MS + 400);
+  queue.add(job("b", log, undefined, 1));
+  // The idle moment asked for before the swipe comes 100 ms after it.
+  await vi.advanceTimersByTimeAsync(QUIET_MS - 50);
+  expect(log).toEqual([]);
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(log).toEqual(["a1", "b1"]);
 });
 
 it("finish() does everything at once, behind the loading curtain", async () => {
