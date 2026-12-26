@@ -36,15 +36,36 @@ describe("the 2v2 team-up link", () => {
     expect(biggestStep(lit)).toBeLessThan(0.2);
   });
 
-  it("doesn't flutter at the edge of its range, nor show beyond it", () => {
+  it("comes on as soon as they are in the server's range, and leaves past it", () => {
     const at = shown(),
       R = TEAMUP.range;
-    at(100, 14);
-    // Together still, right up to the range; past it, on its way out.
-    expect(at(R - 1, 14)).toEqual(Array(14).fill(1));
-    expect(at(R + 1, 14).at(-1)).toBe(0);
-    expect(at(R - 1, 14)).toEqual(Array(14).fill(0));
-    expect(at(R - 20, 14).at(-1)).toBe(1);
+    at(400, 20);
+    // On its way at the first frame in range, whole after its fade.
+    expect(at(R, 2).at(-1)).toBeGreaterThan(0);
+    expect(at(R, 40).at(-1)).toBe(1);
+    const leaving = at(R + 1, 11);
+    expect(leaving[1]).toBeLessThan(1);
+    expect(leaving.at(-1)).toBe(0);
+  });
+
+  it("doesn't flutter as they step in and out at the very edge", () => {
+    const at = shown(),
+      R = TEAMUP.range,
+      lit: number[] = [];
+    for (let i = 0; i < 60; i++) lit.push(...at(i % 2 ? R + 1 : R - 1, 2));
+    // How often it turns from coming to going or back, in about 2 s.
+    const steps = lit.slice(1).map((v, i) => Math.sign(v - lit[i])),
+      moving = steps.filter((s) => s !== 0),
+      turns = moving.filter((s, i) => i > 0 && s !== moving[i - 1]).length;
+    expect(turns).toBeLessThanOrEqual(8);
+    expect(biggestStep(lit)).toBeLessThan(0.2);
+  });
+
+  it("lets go of a partner who falls just after they met", () => {
+    const at = shown();
+    at(400, 20);
+    at(100, 5);
+    expect(at(100, 12, { hp: 0 }).at(-1)).toBe(0);
   });
 
   it("goes as one of them falls, or the round ends", () => {

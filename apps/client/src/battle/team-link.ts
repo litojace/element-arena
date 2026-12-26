@@ -5,11 +5,11 @@ import { shownPair, type Viewer } from "./stealth";
 /** How long the link takes to come, and to go (ms). */
 const FADE = 150;
 /**
- * It comes on this much nearer than it goes off (units), so partners at the
- * very edge of the range don't make it flutter. It never says "together"
- * further apart than the server does (`TEAMUP.range`).
+ * Once they read as in range, or out of it, they do for this long (ms), so
+ * partners at its very edge don't make the line flutter. The range itself is
+ * the server's (`TEAMUP.range`): there they start to hit harder.
  */
-const SLACK = 14;
+const KEEPS = 250;
 
 export interface TeamLink {
   pair: [Fighter, Fighter];
@@ -25,7 +25,8 @@ export interface TeamLink {
  */
 export class TeamLinks {
   private fades = new PresenceFades(FADE, FADE);
-  private together = new Set<number>();
+  /** Whether each side's partners read as in range, and since when. */
+  private inRange = new Map<number, { is: boolean; since: number }>();
 
   /** One frame of a side's link, or nothing to draw. */
   step(
@@ -38,20 +39,23 @@ export class TeamLinks {
     const key = `${team}`,
       pair = shownPair(viewer, side);
     if (!pair) {
-      this.together.delete(team);
+      this.inRange.delete(team);
       this.fades.forget(key);
       return;
     }
     const [a, b] = pair,
-      reach = TEAMUP.range - (this.together.has(team) ? 0 : SLACK),
-      near =
-        playing &&
-        a.hp > 0 &&
-        b.hp > 0 &&
-        Math.hypot(a.x - b.x, a.y - b.y) <= reach;
-    if (near) this.together.add(team);
-    else this.together.delete(team);
-    const lit = this.fades.step(key, near, now);
+      close = this.close(team, Math.hypot(a.x - b.x, a.y - b.y), now),
+      lit = this.fades.step(key, playing && a.hp > 0 && b.hp > 0 && close, now);
     return lit > 0 ? { pair, lit } : undefined;
+  }
+
+  /** Whether they read as in range of each other: as they are, but for `KEEPS`. */
+  private close(team: number, apart: number, now: number): boolean {
+    const is = apart <= TEAMUP.range,
+      was = this.inRange.get(team);
+    if (was && (was.is === is || now - was.since < KEEPS)) return was.is;
+    // How they stand when first seen is no change to wait after.
+    this.inRange.set(team, { is, since: was ? now : -Infinity });
+    return is;
   }
 }
