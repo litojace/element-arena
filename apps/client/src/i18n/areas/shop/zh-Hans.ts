@@ -75,7 +75,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "身着全套服饰的美国风形象，配件发光，星光大道登场和星星烟花庆祝",
   "shop.collection.starlight-idol.skinText":
-    "专属舞台表演，亮片水钻加身，舞台灯光照亮服装，还拖着星光轨迹",
+    "专属舞台表演配专属演出服，身上亮着一点小小的光，还拖着星光轨迹",
   "shop.collection.rainy-day.skinText":
     "一件雨衣和专属的防雨妙招；冲刺留下一串雨滴",
   "shop.collection.grand-prix.skinText":

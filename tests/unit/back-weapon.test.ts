@@ -310,7 +310,6 @@ const SLUNG = [
   "lumoth-hero-squad",
   "mystowl-hero-squad",
   "pangrove-neon-campus",
-  "pangrove-starlight-idol",
   "pyranda-hero-squad",
   "shadopus-hero-squad",
   "shadopus-neon-campus",

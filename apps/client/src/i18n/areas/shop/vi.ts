@@ -77,7 +77,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "Một hình tượng nước Mỹ trong trang phục đầy đủ, chi tiết phát sáng, màn Đại lộ Danh vọng ra sân và pháo hoa hình sao ăn mừng",
   "shop.collection.starlight-idol.skinText":
-    "Một tiết mục sân khấu riêng với kim sa, đá lấp lánh, đèn sân khấu chiếu sáng trang phục và vệt sao lấp lánh",
+    "Một tiết mục sân khấu riêng với bộ đồ diễn hợp vai, một đốm sáng nhỏ trên trang phục và vệt sao lấp lánh",
   "shop.collection.rainy-day.skinText":
     "Áo mưa và kiểu tránh ướt riêng; lướt là để lại vệt giọt mưa",
   "shop.collection.grand-prix.skinText":

@@ -119,7 +119,8 @@ describe("champion skin art", () => {
       if (s.rarity === "epic")
         expect(
           // An animated detail, the new collections' own signature, or
-          // costume pieces that light up in play (lume layers).
+          // costume pieces that light up in play (lume layers) or shine
+          // steadily (starlight-idol.test.ts).
           [
             extras,
             !!art.trail,
@@ -128,7 +129,9 @@ describe("champion skin art", () => {
               art.detail ||
               art.signature ||
               rigAssets(s.champion, { skin: s.id, stage: 1 }, ["down"]).some(
-                (a) => a.key.includes("~lume-"),
+                (a) =>
+                  a.key.includes("~lume-") ||
+                  atob(a.url.split(",")[1]).includes("data-glow"),
               )
             ),
             art.mythic,

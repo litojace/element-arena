@@ -97,7 +97,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#1f4fa8",
     "#3f7fd6",
   ],
-  "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
   "sunbara-arirang": [
     "flowers printed all over the scarf and the waistcoat",
@@ -130,7 +129,14 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-hon-viet": [FOLDS, "#121017"],
   "wombolder-hon-viet": [FOLDS, "#472013"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
-  "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
+  "tidefin-starlight-idol": [FOLDS, "#3b86a8"],
+  "astrabun-starlight-idol": [FOLDS, "#c04684"],
+  "sunbara-starlight-idol": [ROUND, "#58a83f"],
+  "pangrove-starlight-idol": [
+    "leaves printed all over the shirt, and flowers of a lei right round it",
+    "#8fe0b4",
+    "#fff3a8",
+  ],
   "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],
   "pangrove-sky-pirates": [
     "leaves: at the jar in front, on the blade behind",

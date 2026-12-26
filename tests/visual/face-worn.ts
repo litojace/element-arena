@@ -17,7 +17,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "auralynx-hua-yun": "the ends of its headband hang on the cheek fur",
   "cindrake-arirang": "the ribbons of its flower crown beside the cheek",
-  "cindrake-starlight-idol": "a headset mic",
   "cindrake-sun-dynasty":
     "the side lock hangs beside the cheek, behind the eye",
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",

@@ -89,7 +89,7 @@ export const shop = {
   "shop.collection.stars-stripes.skinText":
     "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
   "shop.collection.starlight-idol.skinText":
-    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
+    "Its own stage act and the outfit to match, one small light shining on it, and a star trail",
   "shop.collection.rainy-day.skinText":
     "A raincoat and its own trick for staying dry; dashing leaves a trail of raindrops",
   "shop.collection.grand-prix.skinText":

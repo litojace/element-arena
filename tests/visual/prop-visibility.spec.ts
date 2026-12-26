@@ -88,6 +88,11 @@ const LESS: Record<string, number> = {
   "terradon-nova-vanguard down greenhouse": 0.08,
   "terradon-nova-vanguard left greenhouse": 0.5,
   "terradon-nova-vanguard right greenhouse": 0.5,
+  // Played in front, across the belly: from behind only the end of the neck
+  // shows, in the paw.
+  "voltkit-starlight-idol up electric-guitar": 0.12,
+  "coilemur-starlight-idol up keytar": 0.07,
+  "pangrove-starlight-idol up ukulele": 0.12,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -149,6 +154,10 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "wombolder-stars-stripes left football",
     "shadopus-stars-stripes down deck",
     "mossloth-stars-stripes down guitar",
+    "voltkit-starlight-idol down electric-guitar",
+    "coilemur-starlight-idol down keytar",
+    "pangrove-starlight-idol down ukulele",
+    "sunbara-starlight-idol down tambourine",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     // Sun Dynasty, a line a held thing.

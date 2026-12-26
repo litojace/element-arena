@@ -77,7 +77,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con estrellas de fuego",
   "shop.collection.starlight-idol.skinText":
-    "Un show propio con lentejuelas y pedrería, luces de escenario que brillan en el traje y una estela de estrellas",
+    "Un show propio con su traje de escenario, una lucecita que brilla en él y una estela de estrellas",
   "shop.collection.rainy-day.skinText":
     "Un impermeable y su propia forma de no mojarse; el impulso deja gotitas de lluvia",
   "shop.collection.grand-prix.skinText":
