@@ -28,7 +28,9 @@ export type Deed = { at: number } & (
   | { dribble: Place }
   /** Dribbles toward this spot and KICKs at it once, the first frame the
    * ball is in reach and in front (a shot that can't fizzle on timing). */
-  | { shoot: Place; cone?: number }
+  | { shoot: Place; cone?: number; close?: number; carry?: number }
+  /** Walks there at full speed, then stands (tools/orb-play-search.ts). */
+  | { head: Place }
   | { emote: PlazaEmote }
   | { pair: PlazaPairEmoteId; with: string }
   | { gift: "golden" | "rainbow" }
@@ -58,6 +60,8 @@ export type PlazaScene = {
     | { ball: Place; watchedFrom: Place };
   /** The ball where the shot's warm-up starts, instead of the middle. */
   ball?: Place;
+  /** …and its speed then (px/s): a pass or a clearance on its way. */
+  roll?: Place;
   /** Where the pitch's bots stand as the shot starts, as in a match a moment
    * in: side 0 keeps the left goal, side 1 the right (plaza-pitch.ts). */
   bots?: { keeper0?: Place; field0?: Place; keeper1?: Place; field1?: Place };

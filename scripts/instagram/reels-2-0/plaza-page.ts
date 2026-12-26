@@ -177,7 +177,7 @@ export async function stopTheClock(page: Page, scene: PlazaScene) {
 export async function layTheBall(page: Page, scene: PlazaScene) {
   if (!scene.ball) return;
   await page.evaluate(
-    ({ ball, bots, score }) => {
+    ({ ball, roll, bots, score }) => {
       for (const copy of (window as any).__plazaWorld.copies.values()) {
         if (score && copy.pitch)
           [copy.pitch.score[0], copy.pitch.score[1]] = score;
@@ -187,19 +187,52 @@ export async function layTheBall(page: Page, scene: PlazaScene) {
             `${bot.keeper ? "keeper" : "field"}${bot.side}`
           ];
           if (!at) continue;
-          Object.assign(bot.body, { x: at[0], y: at[1], vx: 0, vy: 0 });
-          bot.stick = { x: 0, y: 0 };
+          // As a fresh bot (plazaBody, pitchBot), so the take plays as
+          // tools/orb-play-search.ts played it.
+          Object.assign(bot.body, {
+            x: at[0],
+            y: at[1],
+            z: 0,
+            air: 0,
+            airDur: 0,
+            airH: 0,
+            dash: 0,
+            dashCd: 0,
+            dashX: 1,
+            dashY: 0,
+            stun: 0,
+            stumbled: false,
+            face: 1,
+            lastX: 0,
+            lastY: 0,
+            boost: 0,
+            vx: 0,
+            vy: 0,
+            speed: 0,
+          });
+          Object.assign(bot, {
+            stick: { x: 0, y: 0 },
+            aim: { x: bot.side === 0 ? 1 : -1, y: 0 },
+            rest: 0,
+            job: 0,
+            kept: 0,
+          });
         }
         Object.assign(match.ball, {
           x: ball[0],
           y: ball[1],
-          vx: 0,
-          vy: 0,
+          vx: roll[0],
+          vy: roll[1],
           lock: 0,
         });
-        match.last = null;
+        Object.assign(match, { last: null, shy: null, think: 0, shots: 0 });
       }
     },
-    { ball: scene.ball, bots: scene.bots ?? {}, score: scene.score },
+    {
+      ball: scene.ball,
+      roll: scene.roll ?? [0, 0],
+      bots: scene.bots ?? {},
+      score: scene.score,
+    },
   );
 }

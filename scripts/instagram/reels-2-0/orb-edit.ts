@@ -10,21 +10,28 @@ import type { Reel } from "./reel";
 
 export const ORB_EDITS: Record<string, Reel> = {
   "orb-2jan": {
-    // The friend's goal (frame 10) on the downbeat of bar 9.
-    song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 10) },
-    // Rough cut: the song alone (the Plaza's kick and goal sounds to come).
+    // Mystowl's first goal (orb-in frame 110) on the downbeat of bar 9; at
+    // 146 a minute a beat is 12.3 frames, so the cut (frame 135) and the
+    // second goal (4 beats after the cut) fall on beats too.
+    song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 110) },
+    // The Plaza plays no sound for a kick or a goal (plaza-scene.ts): the
+    // song alone.
     hits: [],
     shots: [
-      // The friend's goal lands at 0.33 s; its GOAL! banner plays on.
-      { film: "orb-open", from: 0, seconds: 1.4 },
-      // Our champion runs on from the top touchline; the goal at 0.78 s,
-      // its banner, a dance. Out before 2.28 s, when the ball goes back to
-      // the middle (resetSeconds) and the camera would swing after it.
-      { film: "orb-jump", from: 0, seconds: 2.2 },
+      // The bots play a loose ball; Mystowl comes in from below the pitch,
+      // wins it, kicks it into the RIGHT net (3.66 s): GOAL! Zap.
+      { film: "orb-in", from: 0, seconds: 4.5 },
+      // A clean cut: on the other half Mystowl takes the ball off the red
+      // striker and kicks it into the LEFT net, 4 beats after the cut.
+      // Out before the ball goes back to the middle (3.5 s).
+      { film: "orb-back", from: 11 / 30, seconds: 91 / 30, cut: true },
     ],
     lines: [
-      { text: "JUMP IN.", on: [1, 1], top: 360 },
-      { text: "EITHER GOAL.", on: [1, 1], after: 0.75, top: 480 },
+      // On the grass below the pitch, while Mystowl comes in; gone long
+      // before the GOAL! sign.
+      { text: "JUMP IN.", on: [0, 0], after: 0.2, stays: 1.6, top: 1450 },
+      // As Mystowl heads for the other net; gone before its GOAL! sign.
+      { text: "EITHER GOAL.", on: [1, 1], stays: 1.25, top: 1120 },
     ],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },

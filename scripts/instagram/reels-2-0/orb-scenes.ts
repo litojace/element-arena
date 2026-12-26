@@ -77,4 +77,82 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       },
     ],
   },
+
+  // Rough 2 (LEAD, 26 Dec): the same champion scores in both nets. Both
+  // takes found with tools/orb-play-search.ts (its times are from the
+  // warm-up's start, 0.3 s before the film's).
+  // Take 1: the bots play a loose ball; Mystowl walks in from below the
+  // pitch, wins it, carries it and kicks from beside it into the RIGHT net.
+  "orb-in": {
+    seconds: 5.0,
+    warm: 0.3,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2301, 1058],
+    roll: [-225, -180],
+    score: [0, 0],
+    bots: {
+      keeper0: [2016, 928],
+      field0: [2301, 763],
+      keeper1: [2544, 919],
+      field1: [2340, 738],
+    },
+    look: { ball: [0, 90], watchedFrom: [1790 + 430, 900] },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2234, 1235],
+        deeds: [
+          { at: -0.3, head: [2275, 1120] },
+          {
+            at: 2.1 - 0.3,
+            shoot: [2610, 936],
+            cone: 0.5,
+            close: 70,
+            carry: 0.4,
+          },
+          { at: 3.92 - 0.3 + 0.35, jump: true },
+        ],
+      },
+    ],
+  },
+  // Take 2, on the other half: Mystowl takes the ball off the red striker
+  // and kicks it into the LEFT net. The board counts take 1's goal.
+  "orb-back": {
+    seconds: 3.4,
+    warm: 0.3,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2290, 990],
+    roll: [-16, 24],
+    score: [1, 0],
+    bots: {
+      keeper0: [2016, 907],
+      field0: [2302, 1019],
+      keeper1: [2544, 927],
+      field1: [2363, 975],
+    },
+    look: { ball: [0, 30], watchedFrom: [2770 + 430, 900] },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2463, 878],
+        deeds: [
+          { at: -0.3, head: [2382, 795] },
+          {
+            at: 0.8 - 0.3,
+            shoot: [1950, 874],
+            cone: 0.5,
+            close: 70,
+            carry: 0.4,
+          },
+          { at: 2.31 - 0.3 + 0.35, jump: true },
+        ],
+      },
+    ],
+  },
 };

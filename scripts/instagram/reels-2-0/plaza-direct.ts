@@ -27,6 +27,8 @@ type Now = {
   orbs: [id: number, x: number, y: number, age: number][];
   /** The Orb Ball's ball, where the pitch has it. */
   ball: { x: number; y: number };
+  /** Who touched the ball last: one of our people's names, or null. */
+  last: string | null;
 };
 type Press = { id: string; stick: Place; deeds: Deed[] };
 
@@ -82,6 +84,13 @@ const state = (page: Page, ids: string[]): Promise<Now> =>
           return [id, { x, y, air }];
         }),
       ),
+      last: (() => {
+        const match = copy.pitch?.match ?? copy;
+        return (
+          ids.find((id: string) => world.profileOf(id)?.id === match.last) ??
+          null
+        );
+      })(),
       ball: (({ x, y, lock }) => ({ x, y, lock }))(
         (copy.pitch?.match ?? copy).ball,
       ),
@@ -182,6 +191,8 @@ export function director({
 
   /** Shots already taken, so each `shoot` KICKs once. */
   const shot = new Set<object>();
+  /** When each of our people first had the ball. */
+  const touched = new Map<string, number>();
   /** Where each of our people was last frame. */
   const last = new Map<string, { x: number; y: number }>();
   return {
@@ -201,12 +212,25 @@ export function director({
                 "orbs" in d ||
                 "lap" in d ||
                 "dribble" in d ||
-                "shoot" in d),
+                "shoot" in d ||
+                "head" in d),
           )
           .at(-1);
         if (!going) return { id, stick: [0, 0], deeds: due };
         if ("walk" in going)
           return { id, stick: toward(now.bodies[id], going.walk), deeds: due };
+        if ("head" in going) {
+          // Full speed until there, as tools/orb-play-search.ts walks.
+          const me = now.bodies[id],
+            dx = going.head[0] - me.x,
+            dy = going.head[1] - me.y,
+            d = Math.hypot(dx, dy);
+          return {
+            id,
+            stick: d < 8 ? [0, 0] : [dx / d, dy / d],
+            deeds: due,
+          };
+        }
         if ("shoot" in going) {
           const me = now.bodies[id],
             [tx, ty] = going.shoot,
@@ -223,9 +247,18 @@ export function director({
           // step, so one from somebody standing still never lands.
           const was = last.get(id),
             moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1;
+          // With `carry`: only once they have run with it that long, and
+          // still have it (tools/orb-play-search.ts decides the same way).
+          if (now.last === id && !touched.has(id)) touched.set(id, t);
+          const carried =
+            going.carry === undefined ||
+            (now.last === id &&
+              touched.has(id) &&
+              t - touched.get(id)! >= going.carry);
           if (
             moving &&
-            b < 70 &&
+            carried &&
+            b < (going.close ?? 70) &&
             (bx * gx + by * gy) / (b * g) > (going.cone ?? 0.8)
           ) {
             shot.add(going);
