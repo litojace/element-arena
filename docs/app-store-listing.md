@@ -303,8 +303,8 @@ A change of meaning in any of them goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
 checked against `main` at `cbaf9b8` and again at 1.2's commit, `2e6ad54`
-(build 587, `3b6a3e2`, is not to be submitted). **If another build goes out, read both against it** before you
-paste them.
+(build 589; build 587, `3b6a3e2`, is not to be submitted). **If another build
+goes out, read both against it** before you paste them.
 
 ### What's New, 1.2
 
