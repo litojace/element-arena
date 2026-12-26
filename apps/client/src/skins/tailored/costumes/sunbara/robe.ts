@@ -1,5 +1,6 @@
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { openShoulders, plainCloth } from "../../bodice";
+import { loafShoulders } from "../../bag-sleeves";
+import { openShoulders } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { buttons, placket, standCollar } from "../../five-panel";
@@ -94,15 +95,6 @@ const FOLDS: Record<RedesignView, Folds> = {
     ],
   ],
 };
-/** Where the arms leave it, under the jaw. */
-const SHOULDERS: readonly Pt[] = [
-  [79, 122],
-  [121, 122],
-];
-/** Its plain red there, on robe and sleeve alike, so the two are one cloth. */
-export const shoulderRed = (k: Kit) =>
-  SHOULDERS.map((at, i) => plainCloth(k, `shoulder${i}`, RED, at)).join("");
-
 const cloth = (k: Kit, dir: RedesignView, sewnOn: string) => {
   const view = dir === "left" ? "side" : "front",
     cut = ROBE[view],
@@ -121,7 +113,7 @@ const cloth = (k: Kit, dir: RedesignView, sewnOn: string) => {
         )
         .join("") +
         (dir === "up" ? seam(on.down(0, 110, 173), RED, 1.4) : "") +
-        (dir === "down" ? shoulderRed(k) : "") +
+        (dir === "down" ? loafShoulders(k, RED) : "") +
         fading(k, "far", on.down(0.99, 120, 172), 14, RED.deep, 0.55, true) +
         maiBranch(dir) +
         hem(on.level(167.2), RED, GOLD.base, GOLD.light, 1.7) +
