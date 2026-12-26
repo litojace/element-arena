@@ -1,8 +1,8 @@
 import { dot, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
-import { beads, goldRod, goldwork, tile } from "../../vestment/porcelain";
+import { haft, type Held } from "../../vestment/held";
+import { beads, goldwork, tile } from "../../vestment/porcelain";
 import { pine } from "./landscape";
 import { INK, WARE } from "./ware";
 
@@ -35,26 +35,23 @@ const bowl = (k: Kit) =>
   }) + goldwork(k, "lip", "M-15 -9.6H15V-5.4H-15Z", [-14, -10, 14, -5]);
 const SIZE = [0.92, 1.02, 1.12] as const;
 const HELD = {
-  down: { at: "translate(61 153)", lean: -50 },
-  up: { at: "translate(139 153)", lean: 50 },
-  left: { at: "translate(70 154)", lean: -62 },
+  down: { at: [61, 153], lean: -50 },
+  up: { at: [139, 153], lean: 50 },
+  left: { at: [70, 154], lean: -62 },
 } as const;
-export const firstPine =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean } = HELD[dir];
-    return heldUp(
+export const firstPine = ({ dir, stage }: TailorView): Held => {
+  const { at, lean } = HELD[dir];
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: 30 }) +
+      beads([[0, -19]], 3) +
       group(
-        goldRod("M0 15V-30", INK, 5) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          beads([[0, -19]], 3) +
-          group(
-            livingLight(group(sun(k), "translate(2 -30)"), "#ffe07a") +
-              group(pine(k, "first"), "translate(0 -9) scale(1.05)") +
-              bowl(k),
-            `translate(0 -32) rotate(${-lean}) scale(${SIZE[stage - 1]})`,
-          ),
-        `${at} rotate(${lean})`,
+        livingLight(group(sun(k), "translate(2 -30)"), "#ffe07a") +
+          group(pine(k, "first"), "translate(0 -9) scale(1.05)") +
+          bowl(k),
+        `translate(0 -32) rotate(${-lean}) scale(${SIZE[stage - 1]})`,
       ),
-    );
   };
+};

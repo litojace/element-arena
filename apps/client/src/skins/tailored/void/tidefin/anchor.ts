@@ -50,7 +50,7 @@ const shank = (top: number) =>
 
 /** Its arms are drawn as from the front from behind too (TailorView.armsDir). */
 const HELD = {
-  down: { at: "translate(62 153) rotate(-40)", shank: 52 },
+  down: { at: "translate(62 153) rotate(-40)", shank: 51 },
   left: { at: "translate(70 153) rotate(-64)", shank: 46 },
 } as const;
 const SIZE = [0.84, 0.92, 1] as const;
