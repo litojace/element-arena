@@ -1,13 +1,12 @@
 /**
- * An ultimate's name over its caster (ultimate-moment.ts,
- * docs/ultimate-moment.md): HTML one layer above the fighters' name plates
- * and their health bars, which are HTML over the battle's canvas too, so a
- * name drawn in the canvas went under any plate it crossed (#320, task 3).
- * It stays under the touch controls (.touch-pad), like the plates.
+ * An ultimate's name over its caster's head (ultimate-moment.ts,
+ * docs/ultimate-moment.md): HTML after the fighters' name plates in their
+ * layer, so it is drawn over them (in the battle's canvas it went under any
+ * plate it crossed, #320), and under the score and the touch controls. It
+ * shows for a moment, so it avoids nothing (owner, 26 Dec).
  *
  * Its lettering is ult-name/lettering.ts, sized in world units and scaled by
- * the camera; its look and motion are themes/poster/ult-callout.css; where
- * it goes is ult-name/spot.ts. Its place is written through hud-dom.ts, and
+ * the camera; its look and motion are themes/poster/ult-callout.css. Its place is written through hud-dom.ts, and
  * its size comes from a canvas measure, never the page's layout (CLAUDE.md,
  * "Keeping battles smooth").
  */
@@ -18,11 +17,10 @@ import { calloutX } from "../ultimate-moment";
 import {
   buildName,
   measureName,
-  ORNAMENT_REACH_PX,
+  reachOf,
   type NameMetrics,
 } from "./ult-name/lettering";
 import { namePalette } from "./ult-name/palette";
-import { boxAt, SPOT_GAP, type Box } from "./ult-name/spot";
 import { TOUCHES, ULT_TOUCH } from "./ult-name/touches";
 
 /** How long it shows: hits, holds, fades (ult-callout.css). */
@@ -78,35 +76,37 @@ export const toWorld = (
   y: (y / stage.zoom - stage.height / 2) / view.zoomY + view.y,
 });
 
-/**
- * Where the name's middle goes on the page (CSS px from the battle box's
- * corner) and its scale, for a callout at world point (x, y): moved in so
- * all of it stays inside the view (calloutX), and down from under the
- * score, which stands still while the camera's punch moves the name.
- */
+/** Room between the name and its caster's plate (CSS px). */
+export const PLATE_GAP = 3;
+
+/** A part of the HUD at the screen's top, which is drawn over the name. */
+export interface TopHud {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
+/** The name's middle on the page: centered right above its caster's plate
+ * (its top at `over`), moved in only so far that all of it stays in sight:
+ * on the screen at the left, the right and the top, and under each of `hud`. */
 export function calloutPlace(
-  x: number,
-  y: number,
+  over: { x: number; y: number },
   size: { width: number; height: number },
-  view: CameraView,
-  stage: CalloutStage,
-  hud: readonly Box[] = [],
+  viewWidth: number,
+  hud: readonly TopHud[] = [],
 ) {
-  const visible = {
-    x: view.x - stage.width / 2 / view.zoomX,
-    width: stage.width / view.zoomX,
-  };
-  const at = toPage(calloutX(x, size.width / 2, visible), y, view, stage),
-    scale = view.zoomY * stage.zoom,
-    w = size.width * scale,
-    h = size.height * scale;
-  let top = at.y;
-  for (const box of hud) {
-    const name = boxAt(at.x, top, w, h);
-    if (name.right > box.left && name.left < box.right && name.top < box.bottom)
-      top = Math.max(top, box.bottom + SPOT_GAP + h / 2);
+  const half = size.width / 2,
+    x = calloutX(over.x, half, { x: 0, width: viewWidth }),
+    top = Math.max(over.y - PLATE_GAP - size.height, 0);
+  let down = 0;
+  for (const part of hud) {
+    // No more than twice as far as it reaches in from the side: a caster
+    // walking under the score has its name slide, never jump.
+    const inside =
+      Math.min(x + half, part.right) - Math.max(x - half, part.left);
+    down = Math.max(down, Math.min(part.bottom - top, 2 * inside));
   }
-  return { left: at.x, top, scale };
+  return { x, y: top + down + size.height / 2 };
 }
 
 /** One ultimate's name on the page, from its cast until `remove`. */
@@ -115,14 +115,13 @@ export class UltCallout {
   readonly lifeMs: number;
   /** Its whole size in world px, ornaments and all. */
   readonly size: { width: number; height: number };
-  /** Where it stood in the last frame, in CSS px. */
-  box: Box | null = null;
 
   constructor(host: HTMLElement, look: CalloutLook) {
     const metrics: NameMetrics = measureName(look.name),
+      touch = TOUCHES[ULT_TOUCH[look.champion]],
       own = look.mine ? 1 : OTHERS_SCALE;
     this.size = {
-      width: (metrics.width + 2 * ORNAMENT_REACH_PX) * own,
+      width: (metrics.width + 2 * reachOf(touch)) * own,
       height: metrics.height * own,
     };
     this.lifeMs = look.still ? CALLOUT_STILL_MS : CALLOUT_MS;
@@ -132,39 +131,20 @@ export class UltCallout {
     const box = document.createElement("div");
     box.className = "ult-callout-box";
     box.style.scale = String(own);
-    box.append(
-      buildName(
-        metrics,
-        TOUCHES[ULT_TOUCH[look.champion]],
-        namePalette(look.color),
-        !look.plain,
-      ),
-    );
+    box.append(buildName(metrics, touch, namePalette(look.color), !look.plain));
     element.append(box);
     // Last in the battle box: over every plate there (the same layer).
     host.append(element);
     this.element = element;
   }
 
-  /** At world point (x, y) in this frame's view, clear of `hud`. */
-  place(
-    x: number,
-    y: number,
-    view: CameraView,
-    stage: CalloutStage,
-    hud: readonly Box[] = [],
-  ) {
-    const at = calloutPlace(x, y, this.size, view, stage, hud);
-    this.box = boxAt(
-      at.left,
-      at.top,
-      this.size.width * at.scale,
-      this.size.height * at.scale,
-    );
+  /** With its middle at (x, y) on the page and drawn at `scale` (CSS px
+   * per world px). */
+  place(x: number, y: number, scale: number) {
     setHudStyle(
       this.element,
       "transform",
-      `translate3d(${round(at.left, 1)}px, ${round(at.top, 1)}px, 0px) scale(${round(at.scale, 3)})`,
+      `translate3d(${round(x, 1)}px, ${round(y, 1)}px, 0px) scale(${round(scale, 3)})`,
     );
   }
 
