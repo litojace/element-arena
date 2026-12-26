@@ -7,8 +7,12 @@ const EDGE = -1;
 /** A figure taller than half the screen. */
 const CLOSE_UP = 2.6;
 /** Its lights add to what is behind them (a canvas can only cover it). */
-const LIT = "a costume with lights on";
-const FIGURES: Record<string, { figures: Figure[]; zooms: number[] }> = {
+const LIT = "a costume with lights on",
+  AFTER_LIGHT = "Tidefin, drawn right after a costume's light";
+const FIGURES: Record<
+  string,
+  { figures: Figure[]; zooms: number[]; strengths?: number[] }
+> = {
   "Shadopus alone": {
     figures: [{ id: "shadopus", x: 400, y: 260 }],
     zooms: [1, 1.5, CLOSE_UP],
@@ -40,6 +44,21 @@ const FIGURES: Record<string, { figures: Figure[]; zooms: number[] }> = {
     ],
     zooms: [1, 1.5],
   },
+  // Whole, so its light goes straight on the screen; the next is still laid
+  // over the floor, not added to it as that light was.
+  [AFTER_LIGHT]: {
+    figures: [
+      {
+        id: "cindrake",
+        skin: { skin: "cindrake-hon-viet", stage: 3 },
+        x: 260,
+        y: 260,
+      },
+      { id: "tidefin", x: 540, y: 260 },
+    ],
+    zooms: [1],
+    strengths: [1, 0.5],
+  },
 };
 const STRENGTHS = [0.5, 0.3, 0.8];
 const FLOOR = 0x5b8a52;
@@ -62,7 +81,10 @@ async function open(page: Page) {
  * mixed with the floor's, and nothing else.
  */
 for (const canvas of [false, true])
-  for (const [name, { figures, zooms }] of Object.entries(FIGURES))
+  for (const [
+    name,
+    { figures, zooms, strengths = STRENGTHS },
+  ] of Object.entries(FIGURES))
     for (const zoom of canvas && name === LIT ? [] : zooms)
       test(`${name} fades as one picture, ${canvas ? "canvas" : "WebGL"}, zoom ${zoom}`, async ({
         page,
@@ -118,7 +140,7 @@ for (const canvas of [false, true])
             canvas,
             zoom,
             floor: FLOOR,
-            strengths: STRENGTHS.slice(0, figures.length),
+            strengths: strengths.slice(0, figures.length),
           },
         );
         expect(seen.error, "the graphics card has no complaint").toBe(0);
