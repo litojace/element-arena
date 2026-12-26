@@ -61,8 +61,10 @@ export const TIDELOTL_REEL: Record<string, Scene> = {
           { at: 3, run: [1160, 662] },
           { at: 4.5, dash: [1240, 793] },
           { at: 5.2, fight: [1250, 785], roam: 70 },
-          { at: 12.05, run: [975, 640] },
-          { at: 13.1, fight: [960, 640], roam: 65 },
+          // Off before the others: it has the longest way home, below Pangrove.
+          { at: 11.4, run: [1180, 825] },
+          { at: 12, run: [975, 750] },
+          { at: 13.3, fight: [975, 680], roam: 65 },
         ],
       },
       {

@@ -21,7 +21,7 @@ export const TIDELOTL_EDITS: Record<string, Reel> = {
     lines: [
       { text: "It's right under you.", on: [0, 0], stays: 1.9 },
       { text: "Lead it to the sand!", on: [0, 0], after: 2.9, stays: 2.2 },
-      { text: "Stuck! Get it!", on: [0, 0], after: 5.6, stays: 1.7 },
+      { text: "Stuck! Get it!", on: [0, 0], after: 5.8, stays: 1.7 },
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2 },
   },

@@ -47,9 +47,9 @@ const STORY: Omit<Fight, "path"> = {
     {
       name: "halo",
       champion: "halcyra",
-      starts: [955, 320],
+      starts: [980, 320],
       acts: [
-        { at: -1.6, fight: [955, 335], roam: 60 },
+        { at: -1.6, fight: [980, 345], roam: 40 },
         { at: 2.9, run: [965, 285] },
         { at: 3.9, cast: ULT_SLOT, aim: "boss" },
         { at: 5.8, fight: [980, 390], roam: 65 },
