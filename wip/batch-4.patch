@@ -1,3 +1,33 @@
+diff --git a/apps/client/src/champion-redesign/plush/shadopus.ts b/apps/client/src/champion-redesign/plush/shadopus.ts
+index 5f522824..6271ed28 100644
+--- a/apps/client/src/champion-redesign/plush/shadopus.ts
++++ b/apps/client/src/champion-redesign/plush/shadopus.ts
+@@ -106,21 +106,22 @@ export const FAR_REACH: Spine = [
+   [61, 130, 5.8],
+   [66, 123, 5],
+ ];
+-const OUTER: Spine = [
++/** A leg is two of them, on the viewer's right; in profile a little further back. */
++export const OUTER: Spine = [
+   [109, 152, 8.6],
+   [118, 167, 8],
+   [130, 176, 7],
+   [141, 173, 6],
+   [142, 164, 5],
+ ];
+-const INNER: Spine = [
++export const INNER: Spine = [
+   [104, 154, 8],
+   [106, 168, 7.8],
+   [111, 177.6, 7],
+   [120, 177, 5.6],
+ ];
+ /** The one it holds behind itself, curled like a question mark. */
+-const CURL: Spine = [
++export const CURL: Spine = [
+   [114, 146, 8],
+   [134, 154, 8.4],
+   [154, 148, 8],
 diff --git a/apps/client/src/skins/tailored/armor/arms.ts b/apps/client/src/skins/tailored/armor/arms.ts
 index 3053a06c..5ad2e005 100644
 --- a/apps/client/src/skins/tailored/armor/arms.ts
@@ -66,23 +96,25 @@ index c141b28a..a2e4ff29 100644
      : { free: right, holding: left };
  }
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..b2efd455 100644
+index 97d1f2c9..b1855804 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,8 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,9 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
++import { ABYSS_STALKER } from "./void/shadopus";
 +import { IRON_JUGGERNAUT } from "./void/wombolder";
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +80,8 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +81,9 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
++offerTailored("shadopus-nebula", ABYSS_STALKER);
 +offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
  offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
  offerTailored("coilemur-goldmend", ARCGLAZE);
@@ -830,6 +862,744 @@ index 00000000..134d0eb8
 +/** Its sign, a keyhole round (0, 0): every cut it makes is a door. */
 +export const KEYHOLE =
 +  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
+diff --git a/apps/client/src/skins/tailored/void/shadopus/carapace.ts b/apps/client/src/skins/tailored/void/shadopus/carapace.ts
+new file mode 100644
+index 00000000..734e3cc4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/carapace.ts
+@@ -0,0 +1,130 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { opening, plate, rivets, rune } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { CHITIN, spikes, SUIT } from "./chitin";
++
++/** A crab's back worn as a breastplate, its edge toothed at the sides. */
++const BREAST: BreastCut = {
++  front:
++    "M78 111Q100 121 122 111L130 119L128 124L135 129L130 134L134 141L126 144Q116 156 100 156Q84 156 74 144L66 141L70 134L65 129L72 124L70 119Z",
++  side: "M80 112Q98 120 113 112Q116 124 115 137L112 151Q100 156 90 155Q78 152 73 145L66 142L70 135L66 129L72 124L72 118Z",
++  sideBack:
++    "M109 112Q121 114 126.4 125L132 129L128 134L132 141L126 147Q119 151 111 150.4Q107 132 109 112Z",
++};
++/** The bands of its tail, folded under it: each narrower than the last. */
++const APRON = [
++  [150, 17, 9],
++  [157, 13, 9],
++  [164, 8.6, 10],
++] as const;
++const apron = (k: Kit, dir: TailorView["dir"]) =>
++  group(
++    [...APRON]
++      .map(([y, half, tall], i) =>
++        plate(
++          k,
++          `apron${i}`,
++          `M${-half} ${y}Q0 ${y + 5} ${half} ${y}L${half - 1.4} ${y + tall * 0.6}Q0 ${y + tall + 6} ${1.4 - half} ${y + tall * 0.6}Z`,
++          CHITIN,
++          { span: [-half, y, half, y + tall], rim: 1.2 },
++        ),
++      )
++      .reverse()
++      .join(""),
++    dir === "left" ? "translate(82 0) scale(.66 1)" : "translate(100 0)",
++  );
++/** A pearl in the middle of it, and the grooves a crab has on its back. */
++const pearl = (k: Kit) =>
++  rune(CHITIN, "M-21 -9Q-13 -3 -14 6M21 -9Q13 -3 14 6M-9 13Q0 17 9 13", 1.2) +
++  plate(k, "seat", "M0 -10A10 10 0 1 1 0 10A10 10 0 1 1 0 -10Z", CHITIN, {
++    span: [-8, -8, 8, 8],
++    rim: 1.3,
++  }) +
++  opening(
++    k,
++    "pearl",
++    CHITIN,
++    "M0 -6A6 6 0 1 1 0 6A6 6 0 1 1 0 -6Z",
++    [-2, -2, 9],
++  );
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: CHITIN, quilt: SUIT }, view, {
++      breast: BREAST,
++      emblem: (k, side) =>
++        group(
++          pearl(k),
++          side ? "translate(87 135) scale(.7 1)" : "translate(100 134)",
++        ),
++      back: (k) =>
++        rune(CHITIN, "M80 126Q88 131 87 141M120 126Q112 131 113 141", 1.2),
++      hung: apron,
++    });
++
++/**
++ * One great claw on the arm it casts with, as a fiddler crab has. It has its
++ * joint at (0, 0) and points up.
++ */
++const claw = (k: Kit) =>
++  plate(k, "wrist", "M-8 6Q-10 -6 -5 -13H7Q11 -5 8 6Q0 10 -8 6Z", CHITIN, {
++    span: [-8, -4, 8, 0],
++    rim: 1.3,
++  }) +
++  plate(
++    k,
++    "thumb",
++    "M2 -20Q16 -21 20 -33Q22 -45 14 -58Q15 -46 10 -40L11 -35L4 -33Q-2 -28 2 -20Z",
++    CHITIN,
++    { span: [2, -40, 20, -30], rim: 1.3 },
++  ) +
++  plate(
++    k,
++    "palm",
++    "M-6 -10Q-20 -20 -18 -38Q-15 -56 4 -66Q0 -56 2 -48L-2 -44L3 -40L-1 -35L5 -31Q14 -26 11 -16Q6 -8 -6 -10Z",
++    CHITIN,
++    { span: [-18, -40, 8, -24], rim: 1.6 },
++  ) +
++  rune(CHITIN, "M-11 -26Q-12 -38 -6 -48", 1.4) +
++  rivets(CHITIN, [[3, -20]], 2);
++const CAP =
++  "M109 122Q117 107 133 109Q147 113 151 129Q147 134 141 133Q133 124 113 129Z";
++const cap = (k: Kit, name: string) =>
++  spikes(k, `${name}s`, [
++    { at: [142, 117], tall: 15, half: 5, turn: 58 },
++    { at: [130, 111], tall: 15, half: 5, turn: 24 },
++  ]) +
++  plate(k, name, CAP, CHITIN, {
++    span: [112, 108, 148, 132],
++    rim: 1.5,
++    inner: line(
++      "M121 111Q127 117 127 127M136 112Q141 119 143 132",
++      CHITIN.deep,
++      2.2,
++    ),
++  });
++const GREAT = { 1: 0, 2: 1, 3: 1.16 } as const;
++export const shoulders =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const size = GREAT[stage as keyof typeof GREAT];
++    if (dir === "left")
++      return (
++        (size
++          ? group(claw(k), `translate(122 123) rotate(56) scale(${size})`)
++          : "") +
++        group(
++          cap(k, "cn"),
++          "translate(108 126) scale(.78 .84) translate(-130 -121)",
++        )
++      );
++    const great = size
++      ? group(claw(k), `translate(138 121) rotate(50) scale(${size})`)
++      : "";
++    return (
++      (dir === "up" ? mirrored(great) : great) +
++      cap(k, "cr") +
++      mirrored(cap(k, "cl"))
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/void/shadopus/chitin.ts b/apps/client/src/skins/tailored/void/shadopus/chitin.ts
+new file mode 100644
+index 00000000..b274609c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/chitin.ts
+@@ -0,0 +1,61 @@
++import { flat, group } from "../../../../champion-redesign/kit";
++import { plate, type Steel } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** The Abyss Stalker's shell: grown, not forged, but as hard, and plum-black. */
++export const CHITIN: Steel = {
++  deep: "#150a1c",
++  base: "#4a3057",
++  light: "#b48fc6",
++  edge: "#f6dcf4",
++  rune: "#ff3b9a",
++  hot: "#ffe0ef",
++};
++export const INK = "#0b0510";
++/** What it wears under the shell: a diver's quilted suit. */
++export const SUIT = fabric("cotton", "#3a2342", {
++  light: "#84608e",
++  deep: "#160a1c",
++});
++export interface Spike {
++  /** The middle of its foot. */
++  at: readonly [x: number, y: number];
++  tall: number;
++  half: number;
++  /** Clockwise from straight up. */
++  turn: number;
++}
++/** A thorn of the shell: a little bent, its tip worn to a glow. */
++export const spike = (
++  k: Kit,
++  name: string,
++  { at: [x, y], tall, half, turn }: Spike,
++) =>
++  group(
++    plate(
++      k,
++      name,
++      `M${-half} 2Q${-half * 0.7} ${-tall * 0.5} 0 ${-tall}Q${half * 0.9} ${-tall * 0.5} ${half} 2Q0 ${half * 0.7} ${-half} 2Z`,
++      CHITIN,
++      {
++        span: [-half, 0, half, 1],
++        rim: 1.1,
++        inner: flat(
++          `M${-half} ${-tall * 0.58}H${half}V${-tall - 2}H${-half}Z`,
++          k.linear(
++            `${name}tip`,
++            [0, -tall * 0.5, 0, -tall],
++            [
++              [0, CHITIN.rune, 0],
++              [0.6, CHITIN.rune],
++              [1, CHITIN.hot],
++            ],
++          ),
++        ),
++      },
++    ),
++    `translate(${x} ${y}) rotate(${turn})`,
++  );
++export const spikes = (k: Kit, name: string, all: readonly Spike[]) =>
++  all.map((one, i) => spike(k, `${name}${i}`, one)).join("");
+diff --git a/apps/client/src/skins/tailored/void/shadopus/harpoon.ts b/apps/client/src/skins/tailored/void/shadopus/harpoon.ts
+new file mode 100644
+index 00000000..bba5332d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/harpoon.ts
+@@ -0,0 +1,86 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import { plate, rivets } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, Piece, TailorView } from "../../types";
++import { CHITIN, INK } from "./chitin";
++
++/**
++ * Long Patience, its harpoon: a whaler's iron with barbs that swing out, more
++ * of them at each stage, its line wound under the head.
++ */
++const BARB = "M3 0Q12 -1 17 10Q9 6 3 9Z";
++const barbs = (k: Kit, i: number, y: number) =>
++  group(
++    plate(
++      k,
++      `bl${i}`,
++      BARB.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${-x} ${y}`),
++      CHITIN,
++      {
++        span: [-16, 0, -2, 8],
++        rim: 1,
++      },
++    ) + plate(k, `br${i}`, BARB, CHITIN, { span: [2, 0, 16, 8], rim: 1 }),
++    `translate(0 ${y})`,
++  );
++const head = (k: Kit, stage: number) =>
++  Array.from({ length: stage }, (_, i) => barbs(k, i, -14 + i * 11)).join("") +
++  plate(
++    k,
++    "iron",
++    `M0 -46Q10 -32 8 -14L4 ${stage * 11 - 6}H-4L-8 -14Q-10 -32 0 -46Z`,
++    CHITIN,
++    { span: [-8, -20, 8, -18], rim: 1.5 },
++  ) +
++  livingLight(
++    line("M0 -35Q4.4 -28 3.6 -16L0 -8L-3.6 -16Q-4.4 -28 0 -35Z", INK, 2.6) +
++      flat(
++        "M0 -35Q4.4 -28 3.6 -16L0 -8L-3.6 -16Q-4.4 -28 0 -35Z",
++        CHITIN.rune,
++      ) +
++      flat("M0 -29Q2 -24 1.6 -17L0 -13L-1.6 -17Q-2 -24 0 -29Z", CHITIN.hot),
++    CHITIN.rune,
++  ) +
++  rivets(CHITIN, [[0, 0]], 1.5);
++/** The line: wound round the haft, one loop of it hanging. */
++const wound = (y: number) => {
++  const turns = [0, 4, 8, 12]
++      .map((v) => `M-4.4 ${y + v + 1.6}L4.4 ${y + v - 1.6}`)
++      .join(""),
++    loop = `M3 ${y + 12}Q15 ${y + 18} 10 ${y + 30}Q5 ${y + 38} 1 ${y + 28}`;
++  return (
++    line(loop, INK, 4.6) +
++    line(loop, "#d9b9cf", 2.2) +
++    line(turns, INK, 5.6) +
++    line(turns, "#d9b9cf", 2.8)
++  );
++};
++const HELD: Record<
++  TailorView["dir"],
++  { at: readonly [number, number]; lean: number; up: number; down: number }
++> = {
++  down: { at: [50, 127], lean: -23, up: 56, down: 40 },
++  up: { at: [150, 127], lean: 23, up: 56, down: 40 },
++  left: { at: [64, 131], lean: -56, up: 40, down: 40 },
++};
++export const harpoon =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const { at, lean, up, down } = HELD[dir],
++      haft = `M0 ${down}V${-up}`;
++    return heldUp(
++      group(
++        line(haft, INK, 7.4) +
++          line(haft, "#5a4560", 4.4) +
++          line(`M-1 ${down}V${-up}`, "#b79ac0", 1.2, 0.8) +
++          plate(k, "butt", `M-4.4 ${down - 4}H4.4L0 ${down + 10}Z`, CHITIN, {
++            span: [-4, down, 4, down + 1],
++            rim: 0.9,
++          }) +
++          wound(-up + 14) +
++          group(head(k, stage), `translate(0 ${-up})`),
++        `translate(${at.join(" ")}) rotate(${lean})`,
++      ),
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/void/shadopus/hood.ts b/apps/client/src/skins/tailored/void/shadopus/hood.ts
+new file mode 100644
+index 00000000..3d22b452
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/hood.ts
+@@ -0,0 +1,215 @@
++import {
++  dot,
++  flat,
++  line,
++  mirrored,
++  ribbon,
++  alongSpine,
++} from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { nicks, plate, rivets, rune } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { CHITIN, INK, spikes, type Spike } from "./chitin";
++
++/**
++ * A shell for a hood, over the bandit's own mask: three bands that slide over
++ * one another like a crab's joints, thorns along its crest, and two feelers.
++ */
++type Band = readonly [name: string, d: string];
++/** The one furthest from the viewer first. */
++const BANDS: Record<TailorView["dir"], readonly Band[]> = {
++  down: [
++    ["b3", "M58 76Q57 30 100 25Q143 30 142 76Q122 52 100 52Q78 52 58 76Z"],
++    ["b2", "M55 86Q53 46 100 39Q147 46 145 86Q124 60 100 60Q76 60 55 86Z"],
++    [
++      "b1",
++      "M52 101Q47 60 100 53Q153 60 148 101L140 94Q137 82 122 78.4Q100 74 78 78.4Q63 82 60 94Z",
++    ],
++  ],
++  left: [
++    ["b3", "M102 82Q102 42 114 31Q153 40 151 82Q151 90 146 96Q128 84 102 82Z"],
++    ["b2", "M84 78Q78 38 100 27Q131 30 132 60Q132 76 124 86Q104 78 84 78Z"],
++    [
++      "b1",
++      "M54 91Q49 52 84 33Q107 32 111 54Q113 72 106 84Q82 74 64 82Q58 85 54 91Z",
++    ],
++  ],
++  up: [
++    ["b3", "M53 90Q52 46 100 40Q148 46 147 90Q124 100 100 100Q76 100 53 90Z"],
++    ["b2", "M55 80Q54 34 100 28Q146 34 145 80Q122 88 100 88Q78 88 55 80Z"],
++    ["b1", "M60 64Q62 28 100 24Q138 28 140 64Q120 73 100 73Q80 73 60 64Z"],
++  ],
++};
++/** Rune light in the joint between the first two bands. */
++const JOINT = {
++  down: "M64 72Q80 59 100 58Q120 59 136 72",
++  left: "M97 33.6Q115 40 115.6 58Q115.6 70 111.6 79",
++  up: "M61 87Q80 94 100 94Q120 94 139 87",
++};
++const CREST: Record<TailorView["dir"], readonly Spike[]> = {
++  down: [
++    { at: [80, 32], tall: 18, half: 5.4, turn: -24 },
++    { at: [120, 32], tall: 18, half: 5.4, turn: 24 },
++    { at: [100, 27], tall: 19, half: 6, turn: 0 },
++  ],
++  left: [
++    { at: [138, 46], tall: 18, half: 5.6, turn: 44 },
++    { at: [118, 33], tall: 20, half: 6, turn: 16 },
++    { at: [93, 31], tall: 20, half: 6, turn: -10 },
++  ],
++  up: [
++    { at: [80, 32], tall: 18, half: 5.4, turn: -24 },
++    { at: [120, 32], tall: 18, half: 5.4, turn: 24 },
++    { at: [100, 27], tall: 19, half: 6, turn: 0 },
++  ],
++};
++/** Out of its temples from Stage II on. */
++const TEMPLE: Record<TailorView["dir"], readonly Spike[]> = {
++  down: [
++    { at: [146, 78], tall: 17, half: 5.6, turn: 66 },
++    { at: [54, 78], tall: 17, half: 5.6, turn: -66 },
++  ],
++  left: [{ at: [148, 72], tall: 17, half: 5.6, turn: 76 }],
++  up: [
++    { at: [145, 76], tall: 17, half: 5.6, turn: 66 },
++    { at: [55, 76], tall: 17, half: 5.6, turn: -66 },
++  ],
++};
++/** The horn over its brow, as on a prawn. */
++const BROW: Partial<Record<TailorView["dir"], Spike>> = {
++  down: { at: [100, 68], tall: 24, half: 7, turn: 0 },
++  left: { at: [65, 56], tall: 24, half: 7, turn: -46 },
++};
++const FEELER = {
++  round: [
++    [126, 46, 4.2],
++    [138, 27, 3.8],
++    [154, 14, 3.4],
++    [171, 13, 2.9],
++    [182, 24, 2.4],
++    [184, 38, 1.8],
++  ],
++  left: [
++    [80, 44, 4.2],
++    [70, 26, 3.8],
++    [54, 14, 3.4],
++    [37, 14, 2.9],
++    [26, 26, 2.4],
++    [25, 40, 1.8],
++  ],
++} as const satisfies Record<string, Spine>;
++const feeler = (k: Kit, name: string, cut: keyof typeof FEELER) => {
++  const spine: Spine = FEELER[cut],
++    [x, y] = spine[spine.length - 1]!;
++  return (
++    plate(k, name, ribbon(spine), CHITIN, {
++      span: cut === "left" ? [26, 14, 80, 46] : [126, 14, 184, 46],
++      rim: 0.9,
++      inner: line(
++        alongSpine(spine, 9, [0.12, 0.92])
++          .map(
++            ({ x, y, dx, dy, half }) =>
++              `M${(x - dy * half).toFixed(1)} ${(y + dx * half).toFixed(1)}L${(x + dy * half).toFixed(1)} ${(y - dx * half).toFixed(1)}`,
++          )
++          .join(""),
++        INK,
++        1.7,
++      ),
++    }) +
++    dot(x, y + 1, 5, 5, INK) +
++    dot(x, y + 1, 3.6, 3.6, CHITIN.rune) +
++    dot(x - 0.8, y, 1.7, 1.7, CHITIN.hot)
++  );
++};
++/** The spots that glow in the dark, on the bands behind the brow: over the eyes they
++ * would look like more of them. */
++const SPOTS: Record<
++  TailorView["dir"],
++  readonly (readonly [number, number, number])[]
++> = {
++  down: [
++    [84, 46, 1.7],
++    [100, 44, 2.2],
++    [116, 46, 1.7],
++  ],
++  left: [
++    [123, 56, 1.7],
++    [122, 67, 2.2],
++    [140, 60, 2],
++    [142, 72, 2.4],
++  ],
++  up: [
++    [72, 60, 1.8],
++    [86, 64, 2.3],
++    [100, 65, 1.8],
++    [114, 64, 2.3],
++    [128, 60, 1.8],
++    [88, 42, 1.7],
++    [100, 40, 2.2],
++    [112, 42, 1.7],
++  ],
++};
++const spots = (dir: TailorView["dir"]) =>
++  SPOTS[dir]
++    .map(
++      ([x, y, r]) =>
++        dot(x, y, r + 1.5, r + 1.5, CHITIN.deep) +
++        dot(x, y, r, r, CHITIN.rune) +
++        dot(x - r * 0.25, y - r * 0.3, r * 0.45, r * 0.45, CHITIN.hot),
++    )
++    .join("");
++const HINGE = {
++  down: [
++    [57, 88],
++    [143, 88],
++  ],
++  left: [
++    [112, 78],
++    [134, 84],
++  ],
++  up: [
++    [64, 78],
++    [136, 78],
++  ],
++} as const;
++const shell = (dir: TailorView["dir"]) => (k: Kit) => {
++  const [rear, middle, front] = BANDS[dir].map(([name, d], i) =>
++    plate(k, name, d, CHITIN, {
++      span: dir === "left" ? [62, 36, 146, 84] : [62, 34, 138, 86],
++      rim: 1.6,
++      inner:
++        i === 2
++          ? nicks(CHITIN, dir === "left" ? "M76 62l5 -2" : "M118 66l5 2")
++          : "",
++    }),
++  );
++  const brow = BROW[dir];
++  return (
++    rear! +
++    middle! +
++    rune(CHITIN, JOINT[dir], 1.3) +
++    front! +
++    spots(dir) +
++    (brow ? spikes(k, "brow", [brow]) : "") +
++    rivets(CHITIN, HINGE[dir], 2)
++  );
++};
++/** What the hood shades of its mask. */
++const SHADE = {
++  down: "M60 92Q63 80 78 76Q100 72 122 76Q137 80 140 92Q134 86 122 84Q100 80 78 84Q66 86 60 92Z",
++  left: "M56 90Q62 80 76 77Q92 74 108 82Q130 82 146 94Q126 92 108 88Q80 80 56 90Z",
++};
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
++  head: {
++    under: (k) =>
++      dir === "left"
++        ? feeler(k, "fn", "left")
++        : feeler(k, "fr", "round") + mirrored(feeler(k, "fl", "round")),
++    over: (k) =>
++      (dir === "up" ? "" : flat(SHADE[dir], CHITIN.deep, 0.42)) +
++      (stage < 2 ? "" : spikes(k, "temple", TEMPLE[dir])) +
++      spikes(k, "crest", CREST[dir]) +
++      shell(dir)(k),
++  },
++  flame: { keep: "" },
++});
+diff --git a/apps/client/src/skins/tailored/void/shadopus/index.ts b/apps/client/src/skins/tailored/void/shadopus/index.ts
+new file mode 100644
+index 00000000..9150d3de
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/index.ts
+@@ -0,0 +1,40 @@
++import { gorget } from "../../armor/harness";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, shoulders } from "./carapace";
++import { CHITIN } from "./chitin";
++import { headgear } from "./hood";
++import { limbs } from "./limbs";
++import { onBack } from "./nautilus";
++
++/**
++ * Shadopus "Abyss Stalker": the octopus that moved into a crab's shell, as
++ * they do, and found that it fit. A hood of sliding bands over its mask, a
++ * toothed carapace, jointed plate on every arm, and Long Patience, a harpoon.
++ *
++ * - Stage I: the hood and its feelers, the carapace, the harpoon.
++ * - Stage II: one great claw at its shoulder, thorns at its temples.
++ * - Stage III: a nautilus on its back with a light on in every room.
++ */
++export const ABYSS_STALKER: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  onShoulders: true,
++  dress(view) {
++    return {
++      ...limbs(view),
++      ...headgear(view),
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: shoulders(view),
++        neck: gorget(view, CHITIN),
++        armsOver: true,
++        ...(view.stage > 2 && {
++          back: onBack(view),
++          backOn: "wings" as const,
++          wingless: true,
++        }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/shadopus/limbs.ts b/apps/client/src/skins/tailored/void/shadopus/limbs.ts
+new file mode 100644
+index 00000000..feff3934
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/limbs.ts
+@@ -0,0 +1,60 @@
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import {
++  CURL,
++  FAR_REACH,
++  INNER,
++  NEAR_REACH,
++  OUTER,
++  REACH,
++} from "../../../../champion-redesign/plush/shadopus";
++import { lames, type Lame } from "../../armor/limbs";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { CHITIN } from "./chitin";
++import { harpoon } from "./harpoon";
++
++/**
++ * Jointed shell on every arm it has, from the root on; their tips stay bare,
++ * to hold with, and for the suckers.
++ */
++const ARM: readonly Lame[] = [
++  { from: 0.02, to: 0.28, ease: [2.4, 3] },
++  { from: 0.22, to: 0.44, ease: [2, 2.8], rivet: true },
++  { from: 0.38, to: 0.58, ease: [1.6, 2.6], seam: true },
++];
++const LEG: readonly Lame[] = [
++  { from: 0.02, to: 0.34, ease: [2, 2.6] },
++  { from: 0.28, to: 0.6, ease: [1.6, 2.4], rivet: true },
++];
++const TAIL: readonly Lame[] = [
++  { from: 0, to: 0.34, ease: [2.2, 2.6] },
++  { from: 0.3, to: 0.5, ease: [1.6, 2.2], seam: true },
++  { from: 0.46, to: 0.64, ease: [1.4, 2] },
++];
++const plated = (k: Kit, name: string, spine: Spine, rows: readonly Lame[]) =>
++  lames(k, name, spine, rows, CHITIN);
++const back = (by: number, spine: Spine): Spine =>
++  spine.map(([x, y, r]) => [x + by, y, r]);
++/** Its left spines are the right ones turned over, lit as they lie there. */
++const over = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
++export const limbs = (view: TailorView): TailoredLayers => {
++  const side = view.dir === "left",
++    by = side ? 2 : 0,
++    leg = (name: string, turn: (s: Spine) => Spine) => (k: Kit) =>
++      plated(k, `${name}o`, back(by, turn(OUTER)), LEG) +
++      plated(k, `${name}i`, back(by, turn(INNER)), LEG);
++  const same = (s: Spine) => s;
++  // From behind, what it holds is on the other side of the picture.
++  const [r, l] = side ? [NEAR_REACH, FAR_REACH] : [REACH, over(REACH)],
++    holds = view.dir === "up" ? "armR" : "armL";
++  const arms: TailoredLayers = {
++    armR: { over: (k) => plated(k, "ar", r, ARM) },
++    armL: { over: (k) => plated(k, "al", l, ARM) },
++  };
++  return {
++    ...arms,
++    [holds]: { ...arms[holds], under: harpoon(view) },
++    legL: { over: leg("ll", over) },
++    legR: { over: leg("lr", same) },
++    tail: { over: (k) => plated(k, "tl", CURL, TAIL) },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/shadopus/nautilus.ts b/apps/client/src/skins/tailored/void/shadopus/nautilus.ts
+new file mode 100644
+index 00000000..0c8a0b2f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/shadopus/nautilus.ts
+@@ -0,0 +1,104 @@
++import {
++  dot,
++  group,
++  line,
++  smooth,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { opening, plate, rivets } from "../../armor/steel";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { CHITIN, INK, spikes, type Spike } from "./chitin";
++
++/**
++ * Stage III: a nautilus of its own shell on its back, taller than it is, with
++ * a light on in every room. The spiral winds in from its mouth, low on the
++ * viewer's right, over the top.
++ */
++const SIZE = 116,
++  MOUTH = 0.95,
++  TURN = Math.PI * 2;
++/** How far out the spiral is after winding in by `a`, in radians. */
++const out = (a: number) => SIZE * Math.exp(-0.145 * a);
++const at = (a: number, r: number): Pt => [
++  +(Math.cos(MOUTH - a) * r).toFixed(1),
++  +(Math.sin(MOUTH - a) * r).toFixed(1),
++];
++const arc = (from: number, to: number, r: (a: number) => number): Pt[] =>
++  Array.from({ length: 5 }, (_, i) => {
++    const a = from + ((to - from) * i) / 4;
++    return at(a, r(a));
++  });
++const joined = (d: string) => d.replace(/^M/, "L");
++const OUTLINE = (() => {
++  const edge = Array.from({ length: 25 }, (_, i) => {
++    const a = (i * TURN) / 24;
++    return at(a, out(a));
++  });
++  const [lx, ly] = at(-0.22, out(0) * 0.72),
++    [x, y] = edge[0]!;
++  return `${smooth(edge, false)}Q${lx} ${ly} ${x} ${y}Z`;
++})();
++/** One room: between two walls that bow the way the shell grew. */
++const room = (from: number, to: number) => {
++  const outer = arc(from, to, (a) => out(a) * 0.9),
++    inner = arc(to, from, (a) => out(a + TURN) * 1.16);
++  const bow = (a: number) => at(a - 0.1, (out(a) + out(a + TURN)) * 0.54);
++  return `${smooth(outer, false)}Q${bow(to).join(" ")} ${joined(smooth(inner, false)).slice(1)}Q${bow(from).join(" ")} ${outer[0]!.join(" ")}Z`;
++};
++const FIRST = 1.15,
++  STEP = 0.46,
++  ROOMS = 15;
++const rooms = (k: Kit) =>
++  Array.from({ length: ROOMS }, (_, i) => {
++    const from = FIRST + i * STEP,
++      mid = from + STEP / 2,
++      [x, y] = at(mid, (out(mid) + out(mid + TURN)) / 2);
++    return opening(k, `room${i}`, CHITIN, room(from, from + STEP * 0.72), [
++      x,
++      y,
++      +(out(mid) * 0.24).toFixed(1),
++    ]);
++  }).join("");
++const THORNS: readonly Spike[] = Array.from({ length: 9 }, (_, i) => {
++  const a = 0.62 + i * 0.5,
++    r = out(a);
++  return {
++    at: at(a, r - 2),
++    tall: r * 0.26,
++    half: r * 0.09,
++    turn: ((MOUTH - a) * 180) / Math.PI + 90 - 14,
++  };
++});
++const nautilus = (k: Kit) =>
++  spikes(k, "thorn", THORNS) +
++  plate(k, "nautilus", OUTLINE, CHITIN, {
++    span: [-62, -60, 56, 56],
++    rim: 3,
++    inner: line(
++      [0.25, 0.5, 0.75]
++        .map((a) => {
++          const [x0, y0] = at(a, out(a + TURN) * 1.1),
++            [cx, cy] = at(a - 0.12, out(a) * 0.7),
++            [x1, y1] = at(a, out(a));
++          return `M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}`;
++        })
++        .join(""),
++      CHITIN.deep,
++      3,
++    ),
++  }) +
++  rooms(k) +
++  rivets(
++    CHITIN,
++    [0.34, 0.66, 0.94].map((a) => at(a, out(a) * 0.86)),
++    2.2,
++  ) +
++  dot(0, 0, 5, 5, INK) +
++  dot(0, 0, 3, 3, CHITIN.hot);
++export const onBack =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(nautilus(k), "translate(142 78) scale(.5 .74)")
++      : fromBehindToo(dir, group(nautilus(k), "translate(80 66)"));
 diff --git a/apps/client/src/skins/tailored/void/wombolder/armor.ts b/apps/client/src/skins/tailored/void/wombolder/armor.ts
 new file mode 100644
 index 00000000..5f5896f5
