@@ -14,6 +14,9 @@ export type Target = string | Place;
 export type Act = { at: number } & (
   | { run: Place }
   | { dash: Place }
+  /** Runs there, and steps back to it whenever a blow has pushed it off, as
+   * players close in again; `null`: it stops. */
+  | { hold: Place | null }
   | { jump: true }
   | { cast: number; aim: Target }
   /** Swings at it whenever it stands; `null`: it stops. */
@@ -27,6 +30,8 @@ export type Script = Act[][];
 export const BOSS = "boss";
 /** This near its goal (world units) a runner has arrived. */
 const THERE = 8;
+/** Pushed this far off the spot it holds, it steps back. */
+const OFF = 16;
 /** It comes to rest this long (ticks) before it swings, or it would turn
  * halfway. */
 const SETTLE = 4;
@@ -46,6 +51,7 @@ export function placeOf(target: Target, players: any[]): At {
 /** One seat's thumbs. */
 class Player {
   private goal?: Place;
+  private spot: Place | null = null;
   private foe: Target | null = null;
   private looks?: Target;
   private rests = 0;
@@ -72,6 +78,11 @@ class Player {
     for (const act of this.acts) {
       if (Math.round(act.at * FPS) !== frame) continue;
       if ("run" in act) this.goal = act.run;
+      if ("hold" in act) {
+        // On its way back to the spot it no longer holds, it stops.
+        if (this.goal === this.spot) this.goal = undefined;
+        this.spot = act.hold;
+      }
       if ("strike" in act) this.foe = act.strike;
       if ("look" in act) this.looks = act.look;
       if ("jump" in act) out.jump = true;
@@ -88,6 +99,12 @@ class Player {
         out.skill = act.cast;
       }
     }
+    if (
+      this.spot &&
+      !this.goal &&
+      Math.hypot(this.spot[0] - me.x, this.spot[1] - me.y) > OFF
+    )
+      this.goal = this.spot;
     if (this.goal) {
       const [x, y] = this.goal;
       if (Math.hypot(x - me.x, y - me.y) > THERE) head(this.goal);
