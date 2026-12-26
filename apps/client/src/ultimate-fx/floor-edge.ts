@@ -31,6 +31,13 @@ export function floorEdge(
 export const edgeLeft = (t: number) => 1 - smoothstep(0, GOES, t);
 
 /**
+ * How much is left of the edge one blow drew, `t` seconds after it: read as it
+ * lands, and gone well before what the blow leaves on the floor, which must
+ * not look as if it could still hurt.
+ */
+export const struckEdge = (t: number) => 1 - smoothstep(0.12, 0.32, t);
+
+/**
  * How strongly a warning shows `k` (0 to 1) of the way through its cast: there
  * and read from the first frame, since players act on it, but not whole in one.
  */

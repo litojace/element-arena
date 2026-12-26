@@ -13,6 +13,7 @@ import {
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { rimed } from "./rimed";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /**
  * Black Ice: "Black ice at your aim: enemies on it slide about." One dark
@@ -110,6 +111,9 @@ function drawSheet(fx: Fx, { held, age, gone }: Moment<Sheet>) {
     cracks(g, at, r * grown, seed, tones, smoothstep(0.05, 0.4, age));
     return;
   }
+  // The light on it and its edge go as it splits, not in one frame.
+  sky(g, at, r * 0.9, tones, 1 - smoothstep(0, 0.4, gone), 0);
+  floorRing(g, at, r, 2, tones.rime, 0.9 * edgeLeft(gone * MELTS));
   // Plates, each sliding out a little and shrinking as it melts.
   for (let i = 0; i < PLATES; i++) {
     const a0 = crackAt(seed, i),
