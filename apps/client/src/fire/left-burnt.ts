@@ -1,6 +1,7 @@
 import type { Mark, MarkLook } from "../floor-marks/mark";
 import type { Fx } from "../fx-engine";
 import { SINGED } from "../floor-marks/looks/fire";
+import { SMOKE } from "./smoke";
 import type { FireTones } from "./tones";
 
 /** What a fire that has gone out leaves: its burn in the floor, and a wisp of
@@ -19,7 +20,7 @@ export function leftBurnt(
     z: 6,
     count: 3,
     kind: "smoke",
-    color: [0x4a4240, 0x5e5450],
+    color: SMOKE,
     speed: [4, 18],
     up: [26, 52],
     life: [0.8, 1.3],
