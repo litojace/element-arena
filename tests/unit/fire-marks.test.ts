@@ -3,8 +3,12 @@
  * hit, and matt as soon as it is over.
  */
 import { describe, expect, it, vi } from "vitest";
-import { CHARACTERS, type Ability } from "@arena/shared";
+import { CHARACTERS, RULES, type Ability } from "@arena/shared";
 import { EMBERWING as E } from "../../packages/shared/src/raid";
+import {
+  BURN_LIFE,
+  burnsOf,
+} from "../../apps/client/src/boss-skills/lumiwick/burn";
 import { singedBy } from "../../apps/client/src/boss-skills/lumiwick/ring-trail";
 import {
   BURNT_DENT,
@@ -138,11 +142,33 @@ describe("what the Flame Ring leaves", () => {
     const at = (since: number) =>
       singedBy(ring(E.ring.maxRadius), since, false);
     expect(at(0.3).length).toBeLessThan(at(0).length);
-    expect(at(0.95)).toEqual([]);
+    expect(at(BURN_LIFE)).toEqual([]);
   });
   it("is sparser on Low", () => {
     expect(singedBy(ring(600), 0, true).length).toBeLessThan(
       singedBy(ring(600), 0, false).length * 0.6,
     );
+  });
+});
+
+describe("the burn under Lumiwick's wax", () => {
+  const wax = { key: "", kind: "", x: 100, y: 50, before: 0, ran: 9 };
+  it("stays inside a pool", () => {
+    const burns = burnsOf({ ...wax, radius: 90 });
+    expect(burns).toHaveLength(1);
+    expect(burns[0]).toMatchObject({ x: 100, y: 50 });
+    expect(burns[0].r).toBeLessThan(90);
+  });
+  it("lies along the dive's lane, and is broken in only where it landed", () => {
+    const lane = { ...wax, tx: 400, ty: 450, radius: E.dive.width },
+      burns = burnsOf(lane),
+      strip = burns.find((m) => m.long)!,
+      dent = burns.find((m) => m.look === BURNT_DENT)!;
+    expect(burns).toHaveLength(2);
+    expect(strip.r).toBeLessThanOrEqual(lane.radius);
+    expect(strip.long).toBeCloseTo(500);
+    expect(dent).toMatchObject({ x: 400, y: 450 });
+    // No further out than the dive hits a body.
+    expect(dent.r).toBeLessThanOrEqual(E.dive.width + RULES.radius);
   });
 });
