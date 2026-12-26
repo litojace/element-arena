@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Shadopus's ultimate in Hồn Việt: the general's camp. Four command flags

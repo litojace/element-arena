@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Terradon's ultimate in Hồn Việt: Lê Lợi's sword comes up out of the lake,

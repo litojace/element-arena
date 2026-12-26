@@ -347,6 +347,8 @@ const MORE = [
   { name: "932x430", width: 932, height: 430, phone: true },
   { name: "844x280", width: 844, height: 280, phone: true },
   { name: "iPad", width: 1180, height: 820, phone: true },
+  { name: "iPad mini", width: 1133, height: 744, phone: true },
+  { name: "a Galaxy Fold", width: 829, height: 690, phone: true },
 ];
 for (const s of MORE)
   test(`Ascendant Prismell's windows, mirrors and heart are clear at ${s.name}`, async ({

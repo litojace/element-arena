@@ -768,8 +768,10 @@
 .plaza-layer.phone .pz-feed {
   display: none;
 }
+/* At least this wide, and as wide as its words (Spanish needs more). */
 .plaza-layer.phone .pz-event {
-  width: 16em;
+  width: max-content;
+  min-width: 16em;
 }
 .plaza-layer.phone .pz-event small {
   display: none;

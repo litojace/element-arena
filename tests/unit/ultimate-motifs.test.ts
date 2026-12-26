@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Frame } from "../../apps/client/src/skins/epic-signature-fx";
+import type { Frame } from "../../apps/client/src/skins/legend-shapes";
 import { commandFlagsMotif } from "../../apps/client/src/skins/ultimate-motifs/command-flags";
 import { goldenBambooMotif } from "../../apps/client/src/skins/ultimate-motifs/golden-bamboo";
 import { jadeMortarMotif } from "../../apps/client/src/skins/ultimate-motifs/jade-mortar";

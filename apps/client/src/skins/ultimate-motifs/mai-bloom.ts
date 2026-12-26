@@ -1,4 +1,4 @@
-import type { Frame } from "../epic-signature-fx";
+import type { Frame } from "../legend-shapes";
 
 /**
  * Sunbara's ultimate in Hồn Việt: a yellow apricot opens behind its head, two

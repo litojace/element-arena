@@ -200,7 +200,7 @@ second after the hit; it now goes as it does without.
 |             | Pulse                                             | bright lilac line, 0.82 after the damage      | Lighter: gone by 0.6, once it has rolled out                               |
 |             | Nightfall                                         | sheet, 1.05                                   | Fine                                                                       |
 | Snoozaku    | Trunk Slam                                        | white lane 0.4, clouds 0.9, then tiles as new | Add: the tiles split down the lane, in their own darker lilac; gone by 1.5 |
-|             | Falling Stars                                     | gold disc 0.32, the dull star 1.5             | Add: a small crack under each star                                         |
+|             | Falling Stars                                     | gold disc 0.32, the dull star 1.5             | Fine: the fallen star is what it leaves; a crack would lie unseen under it |
 |             | Dream Bubbles, Dream Sequence                     | nothing                                       | Fine                                                                       |
 |             | Lullaby                                           | rings end at half strength, cut               | Mend: they fade                                                            |
 |             | Thunder Snore                                     | the Quiet Zone's disc is cut                  | Mend: it fades                                                             |
