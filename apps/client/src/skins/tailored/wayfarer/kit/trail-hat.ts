@@ -1,0 +1,107 @@
+import type { CharacterId } from "@arena/shared";
+import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import type { RedesignView } from "../../../../champion-redesign/registry";
+import { drape, type Drape } from "../../drape";
+import { clothFill, type Fabric } from "../../fabric";
+import { fold, stitches } from "../../folds";
+import { sides } from "../../props/tilted-ring";
+import type { Kit } from "../../types";
+import { CANVAS, LEATHER, LEATHER_DARK } from "./cloth";
+
+/**
+ * A soft bucket hat of waxed canvas: a low round crown sewn in panels, and a
+ * short brim that slopes down all round and never lies quite even. Its foot is
+ * as wide as the champion's own head there, in every view.
+ */
+export interface TrailHat {
+  head: CharacterId;
+  /** Where the crown's foot sits, how tall it stands. */
+  y: number;
+  crown: number;
+  /** How far the brim reaches past the crown, and how far down it slopes. */
+  brim: readonly [out: number, down: number];
+  cloth?: Fabric;
+  /** Over it, by its drape (`v` from the crown's top to its foot). */
+  worn?: (k: Kit, on: Drape, dir: RedesignView) => string;
+}
+const SAG: Record<RedesignView, number> = { down: 6, left: 5, up: 7 };
+const n = (v: number) => +v.toFixed(1);
+
+export const trailHat = (
+  k: Kit,
+  dir: RedesignView,
+  { head, y, crown, brim: [out, slope], cloth = CANVAS, worn }: TrailHat,
+) => {
+  const [a, b] = sides(head, dir, y),
+    m = (a + b) / 2,
+    half = (b - a) / 2 + 1.4,
+    top = y - crown,
+    sag = SAG[dir];
+  const on = drape([
+    [top, m - half * 0.72, m + half * 0.72, 1],
+    [top + crown * 0.4, m - half * 0.94, m + half * 0.94, 3.4],
+    [y, m - half, m + half, sag],
+  ]);
+  /** The brim round it, from the crown's foot (0) to its own edge (1). */
+  const ring = (t: number): Pt[] =>
+    Array.from({ length: 11 }, (_, i): Pt => {
+      const u = -1 + i / 5,
+        turn = (u * Math.PI) / 2;
+      return [
+        n(m + (half + out * t) * Math.sin(turn)),
+        n(
+          y +
+            slope * t +
+            (sag + 2 * t) * Math.cos(turn) +
+            t * 0.9 * Math.sin(4.4 * u + 0.8),
+        ),
+      ];
+    });
+  const rim = smooth(ring(1), false);
+  const left = [y, y - crown * 0.32, top + crown * 0.4, top + 1.6].map(
+    (v): Pt => [on.spot(-1, v).x, v],
+  );
+  const dome: Pt[] = [
+    [n(m - half * 0.36), n(top - 3)],
+    [n(m + half * 0.3), n(top - 2.4)],
+  ];
+  const right = [...left].reverse().map(([x, v]): Pt => [2 * m - x, v]);
+  const level = (v: number) => smooth(on.along(v), false);
+  const band = level(y - 2.6);
+  return `<g data-hat="worn">${
+    k.form(
+      `${smooth([...left, ...dome, ...right], false)}${smooth(on.along(y + 3).reverse(), false).replace("M", "L")}Z`,
+      clothFill(k, "hatcrown", cloth, [m - half, top, m + half, y]),
+      [-0.46, 0.4]
+        .map((u) =>
+          line(smooth(on.down(u, top - 3, y), false), cloth.deep, 1.3, 0.75),
+        )
+        .join("") +
+        fold(
+          k,
+          "slouch",
+          [
+            [n(m - half * 0.1), n(top + 2)],
+            [n(m + half * 0.36), n(top + 5)],
+            [n(m + half * 0.8), n(top + 5)],
+          ],
+          5,
+          cloth,
+          { depth: 0.5 },
+        ) +
+        line(band, cloth.deep, 8, 0.5) +
+        line(band, LEATHER_DARK.base, 5.8) +
+        line(band, LEATHER.base, 3.4),
+    ) +
+    (worn?.(k, on, dir) ?? "") +
+    k.form(
+      `${smooth(ring(0), false)}${smooth(ring(1).reverse(), false).replace("M", "L")}Z`,
+      clothFill(k, "brim", cloth, [m - half, y, m + half, y + slope + sag]),
+      [0.36, 0.66]
+        .map((t) => stitches(smooth(ring(t), false), cloth.deep, 0.9, 2.4))
+        .join("") +
+        line(rim, cloth.deep, 5, 0.6) +
+        line(smooth(ring(0.12), false), cloth.light, 1.4, 0.8),
+    )
+  }</g>`;
+};
