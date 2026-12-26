@@ -35,13 +35,17 @@ export class BossHurt {
     this.age = this.faceAge = Infinity;
     this.face = false;
   }
-  sample(hp: number, dt: number): Required<HurtCue> {
+  /** `stunned`: it wears its dizzy face, so no hurt one is held under it. */
+  sample(hp: number, dt: number, stunned: boolean): Required<HurtCue> {
     this.age = hp < this.hp && hp > 0 ? 0 : this.age + dt;
     this.hp = hp;
     const hurt = Math.max(0, 1 - this.age / FLINCH_SECONDS),
       face = hurt > FACE_FROM;
     this.faceAge += dt;
-    if (face !== this.face && this.faceAge >= FACE_HOLD) {
+    if (stunned) {
+      this.face = false;
+      this.faceAge = Infinity;
+    } else if (face !== this.face && this.faceAge >= FACE_HOLD) {
       this.face = face;
       this.faceAge = 0;
     }

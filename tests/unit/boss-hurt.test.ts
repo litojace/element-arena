@@ -10,8 +10,8 @@ import { tidelotlPose } from "../../apps/client/src/boss-tidelotl";
 import { twinPose } from "../../apps/client/src/boss-vector-twins";
 
 const FRAME = 1 / 30;
-/** The boss's hurt and face, a frame at a time, hit at these frames. */
-const hitAt = (frames: number[], count = 120) => {
+/** The boss's hurt and face, a frame at a time, hit at these frames, stunned until `stun`. */
+const hitAt = (frames: number[], count = 120, stun = 0) => {
   const a = createRaidArena("ART", "somnara");
   a.add("hero", "Hero");
   a.start();
@@ -19,6 +19,7 @@ const hitAt = (frames: number[], count = 120) => {
   const state = a.snapshot(),
     boss = a.boss()!,
     life = new BossLife();
+  state.raid!.staggerUntil = stun * FRAME;
   return Array.from({ length: count }, (_, f) => {
     state.time = f * FRAME;
     if (frames.includes(f)) boss.hp -= 3;
@@ -50,6 +51,14 @@ describe("a boss's face under a crowd's hits", () => {
     expect(faces.indexOf(true)).toBe(20);
     expect(faces.lastIndexOf(true)).toBeGreaterThanOrEqual(28);
     expect(faces.lastIndexOf(true)).toBeLessThanOrEqual(30);
+  });
+  it("a hit in a stun leaves no wince to blink as the stun ends", () => {
+    for (let hit = 20; hit < 60; hit++) {
+      const faces = hitAt([hit], 90, 60).map((l) => l.hurtFace),
+        shown = faces.filter(Boolean).length;
+      if (shown) expect(shown * FRAME).toBeGreaterThan(0.29);
+      expect(faces.slice(0, 60)).not.toContain(true);
+    }
   });
   it("leaves the flinch itself as quick as the hits", () => {
     const hurts = hitAt(CROWD).map((l) => l.hurt);
