@@ -27,8 +27,9 @@ export interface PicturePlace {
  */
 export class FxPictures {
   private readonly pool: Phaser.GameObjects.Image[] = [];
-  private used = 0;
-  /** How many were shown last frame: the rest are hidden already. */
+  /** How many have been placed this frame. */
+  used = 0;
+  /** How many are shown from before this frame: the rest are hidden already. */
   private shown = 0;
   /** What has been placed this frame, in world px². */
   area = 0;
@@ -40,6 +41,9 @@ export class FxPictures {
       this.pool.push(this.scene.add.image(0, 0, "__DEFAULT").setVisible(false));
   }
   begin() {
+    // Counted here, not as the last frame ended: a hit that comes between two
+    // frames places its first pictures then.
+    this.shown = this.used;
     this.used = 0;
     this.area = 0;
   }
@@ -68,7 +72,6 @@ export class FxPictures {
   }
   end() {
     for (let i = this.used; i < this.shown; i++) this.pool[i].setVisible(false);
-    this.shown = this.used;
   }
   destroy() {
     for (const image of this.pool) image.destroy();

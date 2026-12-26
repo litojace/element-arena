@@ -230,8 +230,10 @@ function hangs(fx: Fx, z: Zone, progress: number, gone: number) {
         4.4 * up,
         -Math.PI / 2 - swing,
         seconds + z.id,
-        tones,
+        z.color,
         solid * lit,
+        // In its glass: over the back of it, and the bars are too thin to miss.
+        "over",
       ),
     mixColour(IRON.mid, tones.light, lit),
     solid,

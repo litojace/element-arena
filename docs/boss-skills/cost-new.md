@@ -427,6 +427,25 @@ With four raiders all casting:
 | ------------ | ----------------- | ---------------- |
 | Flame Ring ★ | 0.89 → 1.05       | 0.68 → 0.72      |
 
+### With the painted fire
+
+The tables above are from before Lumiwick's flames were painted
+([skill-fire.md](../skill-fire.md), 26 Dec). The same recordings drawn both
+ways, **before → painted**, peak / one-second average:
+
+| Fight                              | High                      | Low                       |
+| ---------------------------------- | ------------------------- | ------------------------- |
+| Flame Ring ★, one raider           | 0.21 / 0.17 → 0.17 / 0.14 | 0.03 / 0.03 → 0.05 / 0.04 |
+| Heat Mark, one raider              | 0.09 / 0.07 → 0.09 / 0.07 | 0.05 / 0.04 → 0.05 / 0.04 |
+| Flame Ring ★, four raiders casting | 0.52 / 0.49 → 0.98 / 0.91 | 0.33 / 0.31 → 0.74 / 0.70 |
+
+The last row is mostly the raiders' own fire: Pyranda and Cindrake cast in it,
+and their flames went from flat color, which these columns leave out, to
+pictures, which they count. Flat color fell from 2.19 to 1.93 at High and from
+2.00 to 1.78 at Low; all of it together rose from 2.69 to 2.85 (+6%) and from
+2.31 to 2.44 (+5%). Medium is as High. The braziers and a new chapter cost what
+they did.
+
 ## First to try on a real phone
 
 Frame times above come from the cloud machine; none of this has run on a real
