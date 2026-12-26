@@ -22,7 +22,8 @@ function cut(film: string, turns: number): Reel {
     shots: [{ film, from: 0, seconds, sound: 0 }],
     lines: [
       { text: "Hide behind a pillar.", on: [0, 0], stays: 1 },
-      { text: "It turns!", on: [0, 0], after: 5.65, stays: 1.1, top: turns },
+      // Once the crack it tore in the floor has faded from under them.
+      { text: "It turns!", on: [0, 0], after: 6.1, stays: 0.75, top: turns },
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2 },
   };

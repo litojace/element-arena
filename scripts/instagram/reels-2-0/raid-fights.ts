@@ -74,24 +74,25 @@ const FIGHTS: Record<string, Fight> = {
       },
     ],
   },
-  // It dives at the bait, who tunnels away: it comes up among them, and is
-  // held fast by the magnet while the leaves cut it.
+  // Its ripple hunts the pangolin, who gets out; it bursts up on a shell that
+  // does not mind. Leaves, coals, and the magnet holds it fast.
   "tidelotl-dive": {
     on: {
       boss: "tidewyrm",
       cue: {
         stands: [800, 380],
-        attacks: [{ kind: "dive", lands: 1.23 }],
+        attacks: [{ kind: "dive", lands: 0.64 }],
+        facesUs: true,
         travels: true,
       },
     },
-    seconds: 3.1,
-    blow: 1.23,
+    seconds: 3,
+    blow: 0.64,
     path: [
-      [0, 800, 520, 800],
-      [0.9, 800, 560, 800],
-      [1.3, 800, 590, 760],
-      [3, 800, 590, 740],
+      [0, 800, 600, 690],
+      [0.6, 800, 600, 700],
+      [1.2, 790, 580, 780],
+      [3, 775, 580, 740],
     ],
     actors: [
       {
@@ -99,9 +100,8 @@ const FIGHTS: Record<string, Fight> = {
         champion: "pangrove",
         starts: [800, 600],
         acts: [
-          { at: 0.35, run: [925, 690] },
-          { at: 1.4, run: [905, 640] },
-          { at: 1.75, cast: ULT_SLOT, aim: "boss" },
+          { at: -0.24, run: [925, 690] },
+          { at: 0.95, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
@@ -109,47 +109,48 @@ const FIGHTS: Record<string, Fight> = {
         champion: "coilemur",
         starts: [900, 500],
         acts: [
-          { at: 0, run: [660, 640] },
-          { at: 1.75, cast: ULT_SLOT, aim: "boss" },
+          { at: -0.6, run: [675, 630] },
+          { at: 1.95, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
         name: "marron",
         champion: "pyranda",
-        starts: [690, 560],
+        starts: [860, 710],
         acts: [
-          { at: 0.1, run: [700, 760] },
-          { at: 1.6, cast: 0, aim: "boss" },
+          { at: -0.5, run: [800, 790] },
+          { at: 1.45, cast: 1, aim: "boss" },
         ],
       },
       {
         name: "tank",
         champion: "terradon",
-        starts: [890, 640],
+        starts: [700, 610],
         acts: [
-          { at: 0.1, run: [925, 765] },
-          { at: 1, cast: 1, aim: "boss" },
+          { at: -0.5, run: [675, 765] },
+          { at: 0.3, cast: 1, aim: "boss" },
         ],
       },
     ],
   },
-  // Ink rings roll out of it; they jump the ring, and the flare bursts on it.
+  // Ink bursts out of it; they are just outside. A leap, a sunrise, a quill,
+  // and the big moth flare bursts on it.
   "inkpurr-pulse": {
     on: {
       boss: "gloomshade",
       cue: {
         stands: [800, 420],
-        attacks: [{ kind: "pulse", lands: 1.23 }],
+        attacks: [{ kind: "pulse", lands: 0.86 }],
         facesUs: true,
       },
     },
-    seconds: 3.4,
-    blow: 1.23,
+    seconds: 3.2,
+    blow: 0.86,
     path: [
-      [0, 800, 520, 800],
-      [1.2, 800, 520, 800],
-      [1.8, 800, 540, 770],
-      [3, 800, 540, 750],
+      [0, 800, 530, 800],
+      [0.9, 800, 530, 800],
+      [1.5, 800, 540, 750],
+      [3.2, 800, 530, 700],
     ],
     actors: [
       {
@@ -157,8 +158,8 @@ const FIGHTS: Record<string, Fight> = {
         champion: "lumoth",
         starts: [760, 560],
         acts: [
-          { at: 0, run: [685, 725] },
-          { at: 0.7, cast: ULT_SLOT, aim: "boss" },
+          { at: -0.4, run: [685, 725] },
+          { at: 0.45, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
@@ -166,8 +167,8 @@ const FIGHTS: Record<string, Fight> = {
         champion: "halcyra",
         starts: [840, 570],
         acts: [
-          { at: 0.1, run: [910, 740] },
-          { at: 1.75, cast: ULT_SLOT, aim: "boss" },
+          { at: -0.3, run: [910, 740] },
+          { at: 2.05, cast: 0, aim: "boss" },
         ],
       },
       {
@@ -175,8 +176,8 @@ const FIGHTS: Record<string, Fight> = {
         champion: "cindrake",
         starts: [690, 480],
         acts: [
-          { at: 0.3, run: [625, 640] },
-          { at: 1.6, cast: 1, aim: "boss" },
+          { at: -0.1, run: [625, 640] },
+          { at: 1.1, cast: 1, aim: "boss" },
         ],
       },
       {
@@ -184,29 +185,31 @@ const FIGHTS: Record<string, Fight> = {
         champion: "sunbara",
         starts: [910, 480],
         acts: [
-          { at: 0.3, run: [975, 690] },
-          { at: 2.4, cast: 0, aim: "boss" },
+          { at: -0.1, run: [975, 640] },
+          { at: 0.95, run: [905, 500] },
+          { at: 1.6, cast: 2, aim: "boss" },
         ],
       },
     ],
   },
-  // Its stars fall where they stood; the moon falls on it.
+  // Stars fall in a ring and the safe place is the middle: they run in, the
+  // last one in one hop. The moon comes down on its nightcap.
   "snoozaku-stars": {
     on: {
       boss: "somnara",
       cue: {
         stands: [800, 400],
-        attacks: [{ kind: "falling-stars", lands: 1.23 }],
+        attacks: [{ kind: "falling-stars", lands: 0.86 }],
         facesUs: true,
       },
     },
     seconds: 3.1,
-    blow: 1.23,
+    blow: 0.86,
     path: [
       [0, 800, 560, 840],
-      [1.2, 800, 560, 840],
-      [1.9, 800, 520, 740],
-      [3, 800, 515, 710],
+      [0.9, 800, 560, 840],
+      [1.5, 800, 520, 740],
+      [3.1, 800, 510, 690],
     ],
     actors: [
       {
@@ -214,56 +217,56 @@ const FIGHTS: Record<string, Fight> = {
         champion: "astrabun",
         starts: [800, 590],
         acts: [
-          { at: 0.4, run: [840, 655] },
-          { at: 1.6, cast: ULT_SLOT, aim: [800, 470] },
+          { at: 0, run: [840, 655] },
+          { at: 1.95, cast: ULT_SLOT, aim: [800, 470] },
         ],
       },
       {
         name: "frosty",
         champion: "glacelle",
-        starts: [690, 640],
+        starts: [600, 700],
         acts: [
-          { at: 0.2, run: [715, 590] },
+          { at: -0.05, run: [720, 595] },
           { at: 1.5, cast: 2, aim: "boss" },
         ],
       },
       {
         name: "napsack",
         champion: "mossloth",
-        starts: [920, 650],
+        starts: [1010, 660],
         acts: [
-          { at: 0.2, run: [885, 590] },
-          { at: 1.5, cast: 0, aim: [850, 460] },
+          { at: -0.15, run: [885, 590] },
+          { at: 1, cast: 0, aim: [850, 460] },
         ],
       },
       {
         name: "marron",
         champion: "pyranda",
-        starts: [880, 760],
+        starts: [900, 822],
         acts: [
-          { at: 0.3, run: [768, 678] },
-          { at: 1.9, cast: 0, aim: "boss" },
+          { at: 0.5, dash: [748, 692] },
+          { at: 1.25, cast: 0, aim: "boss" },
         ],
       },
     ],
   },
-  // A lance of light at the bait, who slips aside at the last moment; out of
-  // the dark come ink and a wraith.
+  // A lance of light at the little ghost, who slips aside at the last moment
+  // and looks back at it. A flare, a ray, ink; then its wraith.
   "prismell-lance": {
     on: {
       boss: "prismatail",
       cue: {
         stands: [1120, 440],
-        attacks: [{ kind: "prism-lance", lands: 1.23 }],
+        attacks: [{ kind: "prism-lance", lands: 0.86 }],
       },
     },
-    seconds: 3.1,
-    blow: 1.23,
+    seconds: 2.7,
+    blow: 0.86,
     path: [
-      [0, 1120, 530, 800],
-      [1.2, 1120, 530, 800],
-      [1.8, 1120, 550, 760],
-      [3, 1120, 545, 740],
+      [0, 1120, 560, 700],
+      [1.1, 1120, 560, 710],
+      [1.6, 1120, 540, 740],
+      [2.7, 1120, 530, 690],
     ],
     actors: [
       {
@@ -271,18 +274,18 @@ const FIGHTS: Record<string, Fight> = {
         champion: "duskveil",
         starts: [1110, 660],
         acts: [
-          { at: 0.75, run: [1000, 610] },
-          { at: 1.4, cast: ULT_SLOT, aim: "boss" },
+          { at: 0.42, run: [1000, 625] },
+          { at: 0.95, look: "boss" },
+          { at: 1.2, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
         name: "inkling",
         champion: "shadopus",
-        starts: [1240, 720],
+        starts: [1240, 660],
         acts: [
-          { at: 0, run: [1240, 580] },
-          { at: 0.55, cast: 0, aim: "boss" },
-          { at: 1.6, cast: 1, aim: "boss" },
+          { at: -0.4, run: [1235, 560] },
+          { at: 1.8, cast: 1, aim: "boss" },
         ],
       },
       {
@@ -290,75 +293,76 @@ const FIGHTS: Record<string, Fight> = {
         champion: "mystowl",
         starts: [1215, 790],
         acts: [
-          { at: 0, run: [1195, 725] },
-          { at: 0.3, cast: 0, aim: "boss" },
-          { at: 2.1, cast: 0, aim: "boss" },
+          { at: -0.4, run: [1195, 725] },
+          { at: 0.9, run: [1130, 660] },
+          { at: 1.5, cast: 1, aim: "boss" },
         ],
       },
       {
-        name: "tank",
-        champion: "terradon",
-        starts: [1040, 790],
+        name: "toast",
+        champion: "cindrake",
+        starts: [960, 700],
         acts: [
-          { at: 0.1, run: [1045, 760] },
-          { at: 2.4, cast: 0, aim: "boss" },
+          { at: -0.4, run: [955, 500] },
+          { at: 1.05, cast: 0, aim: "boss" },
         ],
       },
     ],
   },
-  // They clap where the four stood; one charges both, the other drags them in.
+  // They clap where the four stood. Seeds, light, a hop; then one rush breaks
+  // the floor under both.
   "storm-twins-clap": {
     on: {
       boss: "storm-twins",
       cue: {
         stands: [800, 420],
-        attacks: [{ kind: "thunderclap", lands: 1.23 }],
+        attacks: [{ kind: "thunderclap", lands: 0.86 }],
       },
     },
     seconds: 3.1,
-    blow: 1.23,
+    blow: 0.86,
     path: [
-      [0, 800, 540, 840],
-      [1.2, 800, 540, 840],
-      [1.8, 800, 560, 790],
-      [3, 800, 555, 770],
+      [0, 800, 540, 780],
+      [0.9, 800, 540, 780],
+      [1.5, 790, 540, 740],
+      [3.1, 785, 520, 690],
     ],
     actors: [
       {
         name: "pebble",
         champion: "wombolder",
-        starts: [800, 590],
+        starts: [720, 600],
         acts: [
-          { at: 0.3, run: [660, 740] },
-          { at: 1.5, cast: ULT_SLOT, aim: [715, 420] },
+          { at: -0.1, run: [655, 650] },
+          { at: 1.3, run: [650, 500] },
+          { at: 1.95, cast: ULT_SLOT, aim: [885, 420] },
         ],
       },
       {
-        name: "wattson",
-        champion: "coilemur",
-        starts: [880, 600],
+        name: "glim",
+        champion: "lumoth",
+        starts: [890, 560],
         acts: [
-          { at: 0.2, run: [960, 720] },
-          { at: 1.4, run: [860, 560] },
-          { at: 2.2, cast: ULT_SLOT, aim: "boss" },
+          { at: -0.2, run: [930, 700] },
+          { at: 1.35, cast: 0, aim: "boss" },
         ],
       },
       {
         name: "sprout",
         champion: "pangrove",
-        starts: [720, 620],
+        starts: [780, 620],
         acts: [
-          { at: 0.2, run: [800, 790] },
-          { at: 1.5, cast: 1, aim: [885, 420] },
+          { at: -0.2, run: [780, 780] },
+          { at: 0.95, cast: 1, aim: [800, 420] },
         ],
       },
       {
         name: "mochi",
         champion: "astrabun",
-        starts: [960, 620],
+        starts: [870, 740],
         acts: [
-          { at: 0.1, run: [890, 800] },
-          { at: 2.3, cast: 0, aim: [950, 200] },
+          { at: -0.3, run: [890, 800] },
+          { at: 1.7, cast: 0, aim: [930, 480] },
         ],
       },
     ],
@@ -390,7 +394,7 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           { at: 0.3, run: [1160, 740] },
           { at: 1.68, jump: true },
-          { at: 2.1, cast: ULT_SLOT, aim: "boss" },
+          { at: 2.0, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
@@ -400,7 +404,7 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           { at: 0.2, run: [1390, 740] },
           { at: 1.75, jump: true },
-          { at: 2.25, cast: ULT_SLOT, aim: "boss" },
+          { at: 2.45, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
@@ -420,7 +424,7 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           { at: 0.2, run: [1275, 770] },
           { at: 1.75, jump: true },
-          { at: 3.1, cast: 0, aim: "boss" },
+          { at: 2.6, cast: 0, aim: "boss" },
         ],
       },
     ],
