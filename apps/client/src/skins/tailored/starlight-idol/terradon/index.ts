@@ -2,7 +2,6 @@ import { dot, flat, line, path } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
-import { sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { closeCap, type CloseCap } from "../../stars-stripes/props/close-cap";
@@ -10,6 +9,7 @@ import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
+import { neckChain } from "../props/neck-chain";
 
 const INK = "#0e352c";
 const YELLOW = fabric("cotton", "#f2b84a", {
@@ -52,19 +52,6 @@ const cassette =
     .map((x) => dot(x, -0.3, 2, 2, "#ffffff") + dot(x, -0.3, 0.8, 0.8, INK))
     .join("") +
   flat("M-5.6 8.6L-4.4 5H4.4L5.6 8.6Z", "#b52a98");
-const chain = (on: Drape, dir: RedesignView) => {
-  if (dir === "up") return "";
-  const c = frontOf(dir),
-    half = dir === "left" ? 0.72 : 1,
-    { x, y } = on.spot(c, 133);
-  const d = `M${x - 17 * half} 110Q${x - 13 * half} 122 ${x} ${y - 7}Q${x + 13 * half} 122 ${x + 17 * half} 110`;
-  return (
-    line(d, INK, 4.8) +
-    line(d, "#9aa6bd", 2.8) +
-    `<path d="${d}" fill="none" stroke="${STEEL}" stroke-width="2.8" stroke-dasharray="2.2 1.4"/>` +
-    sewn(cassette, on.spot(c, 133), 1.04)
-  );
-};
 /** The hood, down: a thick roll round the neck, hanging in a point behind. */
 const hood = (k: Kit, dir: RedesignView) => {
   if (dir === "up")
@@ -115,7 +102,12 @@ const hoodie = (k: Kit, dir: RedesignView) => {
         `<path d="${ribs}" fill="none" stroke="${RIB.deep}" stroke-width="7.8" stroke-dasharray=".9 2.8" opacity=".7"/>`,
     }) +
     hood(k, dir) +
-    chain(on, dir)
+    neckChain(on, dir, {
+      v: 133,
+      tones: { mid: STEEL, deep: "#9aa6bd" },
+      ink: INK,
+      pendant: cassette,
+    })
   );
 };
 /** A bucket hat: soft crown and sloping brim cut in one, stitched round. */
