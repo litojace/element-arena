@@ -32,29 +32,34 @@ function along(
   frames: number,
   warm: number,
 ): Shot[] {
-  const reach = Math.round(EASE * FPS);
   return Array.from({ length: frames }, (_, f) => {
-    let [x, y, high, total] = [0, 0, 0, 0];
-    for (let near = -reach; near <= reach; near++) {
-      const weight = 1 + Math.cos((Math.PI * near) / (reach + 1));
-      const at = lookAt(path, (f - warm + near) / FPS);
-      x += weight * at[1];
-      y += weight * at[2];
-      high += weight * at[3];
-      total += weight;
-    }
-    return { x: x / total, y: y / total, z: (widest * total) / high };
+    const [, x, y, high] = eased(path, (f - warm) / FPS);
+    return { x, y, z: widest / high };
   });
 }
 
+/** Where a path (its second first, then what it steers) is at `seconds`. */
+export function eased<P extends number[]>(path: P[], seconds: number): P {
+  const reach = Math.round(EASE * FPS);
+  let total = 0;
+  const sum = path[0].map(() => 0);
+  for (let near = -reach; near <= reach; near++) {
+    const weight = 1 + Math.cos((Math.PI * near) / (reach + 1));
+    const at = straight(path, seconds + near / FPS);
+    at.forEach((v, i) => (sum[i] += weight * v));
+    total += weight;
+  }
+  return sum.map((v) => v / total) as P;
+}
+
 /** Straight between the path's places; still before the first, past the last. */
-function lookAt(path: Look[], seconds: number): Look {
+function straight<P extends number[]>(path: P[], seconds: number): P {
   const next = path.findIndex(([at]) => at > seconds);
   if (next === 0) return path[0];
   if (next < 0) return path[path.length - 1];
   const [a, b] = [path[next - 1], path[next]];
   const share = (seconds - a[0]) / (b[0] - a[0]);
-  return a.map((v, i) => v + (b[i] - v) * share) as Look;
+  return a.map((v, i) => v + (b[i] - v) * share) as P;
 }
 
 /** Still over one spot, slowly closing in all the while. */

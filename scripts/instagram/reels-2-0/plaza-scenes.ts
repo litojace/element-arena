@@ -6,7 +6,7 @@ const dancing = (from: number): Deed[] =>
   [0, 1, 2].map((k) => ({ at: from + 2.7 * k, emote: "💃" }));
 
 export const PLAZA_SCENES: Record<string, PlazaScene> = {
-  // Night: everybody on the stage, and one more up the runway.
+  // Night: everybody on the stage, and the first of them on the big screen.
   "plaza-dance": {
     seconds: 5,
     warm: 2.5,
@@ -16,141 +16,179 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Rin",
         character: "tidefin",
-        from: [1255, 385],
+        from: [1228, 385],
         deeds: dancing(-2),
       },
       {
         id: "Moss",
         character: "pyranda",
-        from: [1445, 385],
+        from: [1418, 385],
         deeds: dancing(-1.4),
       },
       {
         id: "Zap",
         character: "lumoth",
-        from: [1350, 405],
+        from: [1323, 405],
         deeds: dancing(-1.7),
       },
       {
         id: "Ink",
         character: "shadopus",
-        from: [1318, 468],
+        from: [1300, 468],
         deeds: dancing(-2.2),
       },
       {
         id: "Hoot",
         character: "terradon",
-        from: [1384, 472],
+        from: [1366, 472],
         deeds: dancing(-1.1),
       },
     ],
-    zoom: 1.7,
-    look: { over: [1350, 285] },
+    // Wide enough for whoever the big screen shows (it stands on its left).
+    zoom: 1.55,
+    look: { over: [1318, 300] },
   },
-  // One shot past the keeper, who is too late. The game stands its "GOAL!" by
-  // the goal where nobody is, so everybody plays below that.
+  // A run-up, the shot into one corner, the keeper off into the other, and a
+  // high five before the game takes the ball back to the middle (1.5 s).
   "plaza-goal": {
-    seconds: 4,
-    warm: 1.5,
+    seconds: 3.2,
+    warm: 0.5,
     tod: 0.42,
     seed: 1,
-    ball: [2500, 992],
+    ball: [2405, 905],
     people: [
       {
         id: "Blaze",
         character: "cindrake",
-        from: [2382, 1005],
+        from: [2095, 925],
         deeds: [
-          { at: -0.1, walk: [2560, 1005] },
-          { at: 0.2, kick: [88, -88] },
-          { at: 0.35, walk: [2455, 1000] },
-          { at: 1, emote: "🔥" },
+          { at: -0.5, walk: [2500, 905] },
+          { at: 0.72, kick: [175, -48] },
+          { at: 0.74, walk: [2424, 938] },
         ],
       },
       {
         id: "Rin",
         character: "tidefin",
-        from: [2385, 1085],
+        from: [2130, 1000],
         deeds: [
-          { at: -0.4, walk: [2425, 1075] },
-          { at: 0.9, jump: true },
-          { at: 1.6, jump: true },
-          { at: 2.3, jump: true },
+          { at: -0.5, walk: [2374, 988] },
+          { at: 1.3, pair: "highfive", with: "Blaze" },
         ],
       },
       {
         id: "Sunny",
         character: "sunbara",
-        from: [2555, 1045],
+        from: [2552, 880],
         deeds: [
-          { at: -0.6, walk: [2555, 1012] },
-          { at: 0.45, walk: [2555, 985] },
+          { at: 0.1, walk: [2552, 905] },
+          { at: 0.66, walk: [2530, 1000] },
+          { at: 0.68, jump: true },
         ],
       },
     ],
     zoom: 1.8,
-    look: { over: [2508, 895] },
+    look: {
+      path: [
+        [0.1, 2298, 870],
+        [1, 2475, 870],
+      ],
+      watchedFrom: [2298, 870],
+    },
   },
-  // Clockwise from the start line: the one ahead, in the outer lane, forgets
-  // to jump, and the other two pass on the inside, one behind the other.
+  // Over the last hurdle together and round the bend. The inner lane is
+  // shorter, so the one inside takes the lead; the other keeps a dash for the
+  // line and has it by a nose.
   "plaza-race": {
-    seconds: 4,
-    warm: 0.9,
+    seconds: 4.4,
+    warm: 1,
     tod: 0.42,
     seed: 1,
     people: [
       {
-        id: "first",
-        character: "halcyra",
-        from: [570, 690],
-        deeds: [{ at: -0.9, lap: 0.55, trips: [0] }],
-      },
-      {
-        id: "second",
+        id: "Zap",
         character: "voltkit",
-        from: [470, 749],
-        deeds: [{ at: -0.9, lap: 0.15 }],
+        from: [430, 1185],
+        deeds: [
+          { at: -0.79, lap: 0.68 },
+          { at: 1.15, dash: true },
+          { at: 2.05, dash: true },
+          { at: 2.55, walk: [668, 688] },
+          { at: 2.9, emote: "💃" },
+        ],
       },
       {
-        id: "third",
+        id: "Hal",
+        character: "halcyra",
+        from: [430, 1120],
+        deeds: [
+          { at: -0.42, lap: 0.18 },
+          { at: 2.55, walk: [622, 764] },
+          { at: 3, emote: "GG" },
+        ],
+      },
+      // At the line, clapping them in.
+      {
+        id: "Coil",
         character: "coilemur",
-        from: [374, 779],
-        deeds: [{ at: -0.9, lap: 0.15 }],
+        from: [716, 815],
+        deeds: [
+          { at: 0.6, emote: "👏" },
+          { at: 3.2, emote: "👏" },
+        ],
       },
     ],
-    zoom: 1.6,
-    look: { follow: [0, 30], watchedFrom: [540, 930] },
+    zoom: 1.65,
+    look: {
+      path: [
+        [0.2, 290, 985],
+        [1.4, 290, 850],
+        [2.8, 618, 755],
+      ],
+      watchedFrom: [250, 930],
+    },
   },
-  // Half a minute into the shower the square lies full of orbs: three run in
-  // and clear it, each in a part of their own, so nobody runs behind another
-  // or under the words.
+  // One runner to watch: the first orb, the second, and the last one, which
+  // comes down right in front of somebody else's nose.
   "plaza-orbs": {
     seconds: 4,
-    warm: 14,
+    warm: 1.5,
     tod: 0.42,
-    shower: 14,
+    orbs: [
+      [-1.4, 1085, 842],
+      [-1.2, 995, 846],
+      [0.3, 1160, 915],
+    ],
     seed: 1,
     people: [
       {
-        id: "low",
-        character: "pyranda",
-        from: [1090, 990],
-        deeds: [{ at: -0.2, orbs: { x: [1060, 1375], y: [935, 1040] } }],
-      },
-      {
-        id: "right",
+        id: "Zap",
         character: "voltkit",
-        from: [1290, 715],
-        deeds: [{ at: -0.2, orbs: { x: [1195, 1295], y: [680, 780] } }],
+        from: [1222, 830],
+        deeds: [
+          { at: -0.3, walk: [975, 846] },
+          { at: 0.66, walk: [1200, 850] },
+          { at: 0.8, walk: [1138, 915] },
+          { at: 1.85, emote: "💃" },
+        ],
       },
       {
-        id: "left",
-        character: "coilemur",
-        from: [1090, 860],
-        deeds: [{ at: -0.2, orbs: { x: [1060, 1240], y: [800, 925] } }],
+        id: "Moss",
+        character: "pyranda",
+        from: [1270, 1110],
+        deeds: [
+          { at: 0.6, walk: [1194, 930] },
+          { at: 2.1, emote: "GG" },
+        ],
       },
     ],
-    zoom: 1.7,
-    look: { over: [1225, 770] },
+    zoom: 1.9,
+    look: {
+      path: [
+        [0.3, 1085, 865],
+        [1.5, 1125, 865],
+      ],
+      watchedFrom: [1085, 865],
+    },
   },
 };

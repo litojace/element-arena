@@ -9,6 +9,7 @@
 import { test } from "@playwright/test";
 import { openSoundPage, renderSong } from "../render-sound";
 import { renderMoment, renderScene, type MomentName } from "./game-sound";
+import { isPlaza } from "./heard";
 import { OUT } from "./plan";
 import { EDITS } from "./trials";
 import { cutsOf, framesOf } from "./timing";
@@ -26,7 +27,10 @@ for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
     await openSoundPage(page);
     // prettier-ignore
     await renderSong(page, `${OUT}/sound/${name}-song.wav`, reel.song.track, reel.song.from, framesOf(cutsOf(reel)));
-    const heard = reel.shots.filter((s) => s.sound !== undefined);
+    // (A Plaza shot's sound is rendered by scripts/game-sfx/pitch.spec.ts.)
+    const heard = reel.shots.filter(
+      ({ film, sound }) => sound !== undefined && !isPlaza(film),
+    );
     for (const { film } of heard)
       await renderScene(page, `${OUT}/sound/${film}.wav`, film);
     const moments = new Set(reel.hits.flatMap((h) => Object.keys(h.sounds)));

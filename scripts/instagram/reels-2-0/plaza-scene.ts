@@ -10,7 +10,10 @@ import type {
   PlazaPairEmoteId,
 } from "../../../packages/shared/src/plaza";
 
+import { eased } from "./camera";
+
 export type Place = [x: number, y: number];
+export type Step = [at: number, x: number, y: number];
 export type Area = { x: Place; y: Place };
 /** One thing a player does, `at` seconds into the shot (its warm-up is < 0). */
 export type Deed = { at: number } & (
@@ -41,13 +44,18 @@ export type PlazaScene = {
   warm: number;
   /** Time of day, 0 to 1 (0.42 is midday, 0.86 night). */
   tod: number;
-  /** Seconds since an Orb Shower began as the shot opens; none if left out. */
-  shower?: number;
+  /** It is an Orb Shower, and these are all its orbs: too many at once in the
+   * picture and nobody knows whom to watch. None if left out. */
+  orbs?: Orb[];
   people: Visitor[];
   /** The middle of the picture. `follow`: this far from the middle of its
    * people, a little behind them, as the game's own camera is; the player who
-   * watches stands clear of it, left of `watchedFrom`. */
-  look: { over: Place } | { follow: Place; watchedFrom: Place };
+   * watches stands clear of it, left of `watchedFrom`. `path`: from place to
+   * place, by the second, setting off and stopping softly. */
+  look:
+    | { over: Place }
+    | { follow: Place; watchedFrom: Place }
+    | { path: Step[]; watchedFrom: Place };
   /** How many points of the filmed page a step of the Plaza takes, 2 at most
    * (the ground turns soft): the picture is 540 / zoom by 960 / zoom. */
   zoom: number;
@@ -57,15 +65,23 @@ export type PlazaScene = {
   seed: number;
 };
 
+/** An orb that starts to fall `at` seconds into the shot (before it: < 0). */
+export type Orb = [at: number, x: number, y: number];
+
 /** The share of the way to its people a following picture goes each frame. */
 const KEEP_UP = 0.12;
-/** Where the picture looks next, with its people at `where` now. */
+/** Where the picture looks next, `seconds` in, with its people at `where`. */
 export function lookNext(
   look: PlazaScene["look"],
+  seconds: number,
   where: { x: number; y: number }[],
   last: Place | null,
 ): Place {
   if ("over" in look) return look.over;
+  if ("path" in look) {
+    const [, x, y] = eased(look.path, seconds);
+    return [x, y];
+  }
   const middle = (["x", "y"] as const).map(
     (axis, i) =>
       where.reduce((sum, at) => sum + at[axis], 0) / where.length +

@@ -5,13 +5,18 @@
  *   SCENES=plaza-pads npx playwright test \
  *     --config scripts/instagram/reels-2-0/playwright.config.ts plaza.spec.ts --trace off
  *
+ * A shot of the pitch leaves what its ball would sound like in OUT/told/
+ * (plaza-heard.ts).
+ *
  * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead.
  */
 import { test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { film, step } from "../../app-store/preview/film";
 import { FPS, OUT, PART } from "./plan";
+import { ballNow, ballWithThePeople } from "./plaza-ball";
 import { director } from "./plaza-direct";
+import { toldOf } from "./plaza-heard";
 import {
   everybodyReady,
   gather,
@@ -31,6 +36,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       await gather(page, scene);
       await everybodyReady(page, scene.people);
       await stopTheClock(page, scene);
+      await ballWithThePeople(page);
       const { frame } = director(scene);
       const live = (f: number) => frame(page, f / FPS, 1 / FPS);
       for (let f = -Math.round(scene.warm * FPS); f < 0; f++) {
@@ -39,11 +45,15 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       }
       const folder = `${OUT}/stills/${name}`;
       if (stills) mkdirSync(folder, { recursive: true });
+      const seen: Parameters<typeof toldOf>[0] = [];
       const frames = await film(
         page,
         stills ? null : `${OUT}/raw/${name}.mp4`,
         Math.round(scene.seconds * FPS),
-        async (_, f) => void (await live(f)),
+        async (_, f) => {
+          const over = await live(f);
+          if (scene.ball) seen.push({ ball: await ballNow(page), over });
+        },
         async (_, f) => {
           if (stills && f % stills === 0)
             await page.screenshot({
@@ -54,6 +64,10 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         },
         PART,
       );
+      if (scene.ball) {
+        mkdirSync(`${OUT}/told`, { recursive: true });
+        writeFileSync(`${OUT}/told/${name}.json`, JSON.stringify(toldOf(seen)));
+      }
       console.log(`${name}: ${frames} frames`);
     } finally {
       await context.close();

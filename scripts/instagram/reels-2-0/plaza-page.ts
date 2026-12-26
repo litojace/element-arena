@@ -10,6 +10,7 @@ import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE } from "./plan";
+import { BALL_FILMED } from "./plaza-ball";
 import type { PlazaScene, Visitor } from "./plaza-scene";
 
 /** How far left of the picture's middle the one who watches stands (px). */
@@ -45,6 +46,20 @@ const FILMED: Patches = {
       "",
       "the bubble over whoever plays an emote",
     ],
+    // They crowd the square and draw the eye off whoever runs there.
+    ["{ length: 9 },\n    (", "{ length: 0 },\n    (", "the square's pigeons"],
+    ["if (!flock && ", "if (false && ", "the wild birds that fly over"],
+    [
+      "c: pick(ORB_COLORS)",
+      "c: ORB_COLORS[id % ORB_COLORS.length]",
+      "an orb's colour, the same in every take",
+    ],
+    // The corgi trots through anybody's story: it stays off the map.
+    [
+      "if (PET.wait > 0) {",
+      "PET.x = -1000; if (PET.wait > 0) {",
+      "the square's corgi",
+    ],
     // The game walks the five nearest you on their legs; in a film nobody is
     // "you", and everybody in the picture is near.
     [
@@ -73,13 +88,13 @@ const seeded = (page: Page, seed: number) =>
   }, seed);
 
 /**
- * A quarter past, `shower` seconds into its Orb Shower as the shot opens; or
- * five minutes on, clear of any.
+ * A quarter past, this far (ms) into its Orb Shower as the shot opens; or five
+ * minutes on, clear of any.
  */
+const SHOWER = 20_000;
 const QUARTER = Math.floor(Date.UTC(2026, 11, 26, 18) / ORB_SHOWER.everyMs);
-const clockAt = ({ shower, warm }: PlazaScene) =>
-  QUARTER * ORB_SHOWER.everyMs +
-  (shower === undefined ? 300_000 : (shower - warm) * 1000);
+const clockAt = ({ orbs, warm }: PlazaScene) =>
+  QUARTER * ORB_SHOWER.everyMs + (orbs ? SHOWER - warm * 1000 : 300_000);
 
 export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   const context = await browser.newContext({
@@ -90,7 +105,7 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await seeded(page, scene.seed);
   await player(page);
-  await steerCamera(page, FILMED);
+  await steerCamera(page, FILMED, BALL_FILMED);
   await page.clock.install({ time: clockAt(scene) - 120_000 });
   await openPlaza(page);
   await page.addStyleTag({
@@ -133,6 +148,11 @@ export async function gather(page: Page, scene: PlazaScene) {
       world.random = w.__chance(seed);
       for (const copy of world.copies.values()) {
         copy.folk = [];
+        // Only the shot's own orbs fall (plaza-direct.ts).
+        Object.defineProperty(copy, "nextOrbAt", {
+          get: () => Infinity,
+          set: () => {},
+        });
         const { match } = copy.pitch;
         match.bots = [];
         if (ball)

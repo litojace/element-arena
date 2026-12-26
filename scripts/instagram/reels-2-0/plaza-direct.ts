@@ -15,6 +15,7 @@ import {
   lookNext,
   type Area,
   type Deed,
+  type Orb,
   type Place,
   type PlazaScene,
   type Visitor,
@@ -70,13 +71,23 @@ const state = (page: Page, ids: string[]): Promise<Now> =>
     };
   }, ids);
 
-const send = (page: Page, presses: Press[], over: Place) =>
+const send = (page: Page, presses: Press[], over: Place, fall: Orb[]) =>
   page.evaluate(
-    ({ presses, over }) => {
+    ({ presses, over, fall }) => {
       const w = window as any,
         world = w.__plazaWorld,
         now = Date.now();
       w.__plazaLook = over;
+      const [copy] = world.copies.values();
+      for (const [, x, y] of fall) {
+        const id = world.nextOrb++;
+        copy.orbs.set(id, { id, x, y, at: now });
+        w.__sock.fire("plaza-orbs", {
+          shower: copy.shower,
+          add: [[id, x, y, now]],
+          gone: [],
+        });
+      }
       for (const { id, stick, deeds } of presses) {
         world.input(id, stick[0], stick[1]);
         for (const deed of deeds) {
@@ -97,7 +108,7 @@ const send = (page: Page, presses: Press[], over: Place) =>
         }
       }
     },
-    { presses, over },
+    { presses, over, fall },
   );
 
 /** Directs one shot's people; `frame` is called once before every frame,
@@ -105,7 +116,8 @@ const send = (page: Page, presses: Press[], over: Place) =>
 export function director({
   people,
   look,
-}: Pick<PlazaScene, "people" | "look">) {
+  orbs = [],
+}: Pick<PlazaScene, "people" | "look" | "orbs">) {
   /** The orb each one runs for, and the hurdles each has come to. */
   const wants = new Map<string, number>();
   let over: Place | null = null;
@@ -158,17 +170,23 @@ export function director({
         page,
         people.map((p) => p.id),
       );
-      over = lookNext(look, Object.values(now.bodies), over);
+      over = lookNext(look, t, Object.values(now.bodies), over);
+      // On the frame nearest its second, and on that one only.
+      const due = ({ at }: { at: number }) => Math.round((t - at) / dt) === 0;
       const presses = people.map(({ id, deeds = [] }): Press => {
-        const due = deeds.filter((d) => d.at <= t && d.at > t - dt);
+        const pressed = deeds.filter(due);
         const going = deeds
           .filter(
             (d) => d.at <= t && ("walk" in d || "orbs" in d || "lap" in d),
           )
           .at(-1);
-        if (!going) return { id, stick: [0, 0], deeds: due };
+        if (!going) return { id, stick: [0, 0], deeds: pressed };
         if ("walk" in going)
-          return { id, stick: toward(now.bodies[id], going.walk), deeds: due };
+          return {
+            id,
+            stick: toward(now.bodies[id], going.walk),
+            deeds: pressed,
+          };
         if ("orbs" in going) {
           const stick = chase(id, going.orbs, now);
           // Waiting under one, or for the next: too eager to stand still.
@@ -176,7 +194,7 @@ export function director({
           return {
             id,
             stick,
-            deeds: hop ? [...due, { at: t, jump: true }] : due,
+            deeds: hop ? [...pressed, { at: t, jump: true }] : pressed,
           };
         }
         if ("lap" in going) {
@@ -184,12 +202,13 @@ export function director({
           return {
             id,
             stick,
-            deeds: jump ? [...due, { at: t, jump: true }] : due,
+            deeds: jump ? [...pressed, { at: t, jump: true }] : pressed,
           };
         }
         throw new Error(`${id}: nothing walks it at ${t} s`);
       });
-      await send(page, presses, over);
+      const fall = orbs.filter(([at]) => due({ at }));
+      await send(page, presses, over, fall);
       return over;
     },
   };

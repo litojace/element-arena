@@ -46,6 +46,8 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `timing.ts`                                           | when each shot shows                                                                                            |
 | `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
 | `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
+| `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                              |
+| `heard.ts`                                            | what `mix.ts` knows of a film's sound, a fight's or a Plaza shot's                                              |
 | `plaza-reel.ts`                                       | Reel 4 as data                                                                                                  |
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
 
@@ -231,11 +233,30 @@ only our people in it, in their default looks; `plaza-direct.ts` presses their
 sticks and buttons. It draws its chances from the shot's `seed`, so a shot comes
 out the same each time.
 
+Each place has a small story: somebody sets off, something happens, somebody
+else's face pays for it. No pigeons, corgi or wild birds, and in the orb shot
+only the orbs that `orbs` names: one runner is enough to follow. "GG" (a
+scowl) is the game's nearest to a loser's face, "💃" a winner's.
+
 The camera goes nearer than a player may zoom (`zoom`), or nobody would be big
-enough on a phone. The Plaza makes no sounds of its own in the game, so the Reel
-has only the Lobby's song, which breaks loose as the ball crosses the line
-(`GOAL` in `plaza-reel.ts`: move it when the shot changes). The game writes
-"GOAL!" over the goal itself: keep room for it under the Reel's own line.
+enough on a phone. Its `path` goes from place to place, as a fight's does. The
+game writes "GOAL!" over the goal itself, and it climbs: keep room for it under
+the Reel's own line.
+
+The game draws other walkers a moment late and the ball ahead of them, for the
+one who plays; somebody who watches sees the ball fly before the foot comes.
+`plaza-ball.ts` shows it when its kicker is seen.
+
+The song breaks loose as the ball crosses the line (`GOAL` in `plaza-reel.ts`,
+a frame of `plaza-goal`: move it when the shot changes). The kicks and the goal
+are the game's own (#1805), told what the film's ball did
+(`OUT/told/plaza-goal.json`). Until 2.0 has them, run this in a checkout of
+main, and copy `sounds.wav` to `OUT/sound/plaza-goal.wav` before `sound.spec.ts`:
+
+```bash
+TOLD=<OUT>/told/plaza-goal.json OUT=<folder> SECONDS=3 npx playwright test \
+  --config scripts/game-sfx/playwright.config.ts pitch.spec.ts --trace off
+```
 
 ## Reels 3, 5 and 6
 
