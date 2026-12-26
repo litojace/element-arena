@@ -1,4 +1,4 @@
-import { CREASES } from "../../apps/client/src/skins/tailored/closed-paw";
+import { CREASES } from "../../apps/client/src/champion-redesign/plush/closed-mitt";
 import { holding } from "../../apps/client/src/skins/tailored/holding";
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";

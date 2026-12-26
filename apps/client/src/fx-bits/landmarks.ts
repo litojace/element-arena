@@ -10,6 +10,7 @@ import { TIDEFIN_WEAPON } from "../champion-redesign/plush/back-weapons";
 import { SKIN_ART } from "../skins/skin-art";
 import { ARM_POSES } from "../champion-redesign/plush/arm-poses";
 import { pawSpots } from "../champion-redesign/plush/arm-rest";
+import { GRIPS } from "../champion-redesign/plush/mallet-grip";
 import type { Follow } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/lightning";
 
@@ -87,7 +88,11 @@ export const LANDMARKS = {
     // From the side the far paw is behind the belly, and not drawn.
     pawL: PAWS.astrabun.left,
     /** The paw round its little mallet. */
-    pawR: PAWS.astrabun.right,
+    pawR: [
+      "armR",
+      ...GRIPS.down,
+      { side: GRIPS.left, back: GRIPS.up },
+    ],
   },
   // Its snout is long: seen from the side, the mouth is at the tip of it, or
   // on the edge of its jaw for what leaves it downward.

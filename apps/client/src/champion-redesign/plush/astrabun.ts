@@ -13,6 +13,8 @@ import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
 import { freePawOf } from "./arm-rest";
+import { carried, GRIPS } from "./mallet-grip";
+import { malletInBarePaw } from "./mallet-in-paw";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -257,6 +259,7 @@ export const astrabunPolished: Redesign = {
     sideRange: [0.08, 0.24],
     sideStrike: 0.09,
   },
+  // As a sleeved paw holds it: a bare one has it a little nearer (GRIPS).
   propHead: { down: [151, 111], left: [44.5, 138.9], up: [151, 111] },
   propFoot: { down: [128.8, 166.3], left: [107.1, 156.2], up: [128.8, 166.3] },
   pivots: jointsOf({
@@ -268,9 +271,9 @@ export const astrabunPolished: Redesign = {
   freePaw: freePawOf(ARM_POSES.astrabun),
   // The paw round the handle.
   castHand: {
-    down: { part: "armR", at: [136.2, 151.6] },
-    left: { part: "armR", at: [97.6, 148.4] },
-    up: { part: "armR", at: [63.8, 151.6] },
+    down: { part: "armR", at: GRIPS.down },
+    left: { part: "armR", at: GRIPS.left },
+    up: { part: "armR", at: GRIPS.up },
   },
   groundDrop: 5.1,
   earsBehind: true,
@@ -284,16 +287,23 @@ export const astrabunPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
+    tailored,
     nearEarInFront,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
-      side = dir === "left";
+      side = dir === "left",
+      // Out of a sleeve the paw stays as each costume has it.
+      bare = arms === "rest" && !sleeve && !tailored;
     const held = {
       ...mallet(k, t),
       transform: side
-        ? "rotate(-6 97.6 148.4) translate(16.4 1.6) rotate(-75 82 147) translate(-66 -4)"
+        ? `${bare ? carried(dir) : ""}rotate(-6 97.6 148.4) translate(16.4 1.6) rotate(-75 82 147) translate(-66 -4)`
         : "rotate(4.8 159.3 101.1) rotate(9 141 153) translate(2 13) scale(.96)",
+      ...(bare && {
+        closed: (parts: { arm: string; held: string }) =>
+          malletInBarePaw(k, dir, t.fur, parts),
+      }),
     };
     return {
       layers: {
