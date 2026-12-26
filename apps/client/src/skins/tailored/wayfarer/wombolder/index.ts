@@ -20,7 +20,7 @@ const JACKET: Jacket = {
     left: [[0.62, 143]],
   },
 };
-const HAT: TrailHat = { head: "wombolder", y: 58, crown: 22, brim: [6.5, 8] };
+const HAT: TrailHat = { head: "wombolder", y: 58, crown: 22, brim: [8.5, 8] };
 
 /**
  * Wombolder "Canyon Explorer": a jacket with pockets for every stone worth
