@@ -349,7 +349,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.sky-pirates-own-victory": "天空船庆祝",
   "fighters.scene.hua-yun-own-victory": "丝绸彩龙庆祝",
   "fighters.scene.hon-viet-own-victory": "水上木偶庆祝",
-  "fighters.scene.sun-dynasty-own-victory": "展翼太阳庆祝",
+  "fighters.scene.sun-dynasty-own-victory": "宫廷金日庆祝",
   "fighters.scene.nova-vanguard-own-victory": "英雄徽章庆祝",
   "fighters.scene.arirang-own-victory": "丝绳结庆祝",
 

@@ -357,7 +357,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.sky-pirates-own-victory": "Final Barco del Cielo",
   "fighters.scene.hua-yun-own-victory": "Final Dragón de Seda",
   "fighters.scene.hon-viet-own-victory": "Final Títeres de Agua",
-  "fighters.scene.sun-dynasty-own-victory": "Final Sol Alado",
+  "fighters.scene.sun-dynasty-own-victory": "Final Sol de Palacio",
   "fighters.scene.nova-vanguard-own-victory": "Final Emblema de Héroe",
   "fighters.scene.arirang-own-victory": "Final Nudo de Seda",
 

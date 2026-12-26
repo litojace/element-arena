@@ -356,7 +356,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.sky-pirates-own-victory": "Kết màn Thuyền Bay",
   "fighters.scene.hua-yun-own-victory": "Kết màn Rồng Lụa",
   "fighters.scene.hon-viet-own-victory": "Kết màn Múa Rối Nước",
-  "fighters.scene.sun-dynasty-own-victory": "Kết màn Mặt Trời Có Cánh",
+  "fighters.scene.sun-dynasty-own-victory": "Kết màn Mặt Trời Hoàng Cung",
   "fighters.scene.nova-vanguard-own-victory": "Kết màn Huy Hiệu Anh Hùng",
   "fighters.scene.arirang-own-victory": "Kết màn Nút Thắt Lụa",
 

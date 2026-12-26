@@ -363,7 +363,7 @@ export const fighters = {
   "fighters.scene.sky-pirates-own-victory": "Sky-ship victory",
   "fighters.scene.hua-yun-own-victory": "Silk-dragon victory",
   "fighters.scene.hon-viet-own-victory": "Water-puppet victory",
-  "fighters.scene.sun-dynasty-own-victory": "Winged-sun victory",
+  "fighters.scene.sun-dynasty-own-victory": "Palace-sun victory",
   "fighters.scene.nova-vanguard-own-victory": "Hero-crest victory",
   "fighters.scene.arirang-own-victory": "Silk-knot victory",
 

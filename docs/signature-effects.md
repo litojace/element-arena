@@ -74,7 +74,7 @@ silhouette from the others and from its own victory:
 | Collection      | Entrance                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Hồn Việt        | the Golden Buffalo gallops out of the distance and stamps; ripe rice springs up                                   |
-| Sun Dynasty     | a pyramid builds itself course by course, its gold cap flies on, and two stone jackals wake at its foot           |
+| Sun Dynasty     | a pyramid builds itself course by course, its gold cap flies on, and two date palms spring up at its foot         |
 | Sky Pirates     | the ship's cannon rolls out and fires a bank of cloud with the crew's gold in it                                  |
 | Wa no Kokoro    | two paper parasols are tossed up, open, and roll round the fighter, shedding petals                               |
 | Arirang         | magpies fly up and make their bridge over the fighter; two stars run up it and meet; the birds fly off            |
@@ -82,6 +82,11 @@ silhouette from the others and from its own victory:
 | Hua Yun         | a slim jade sword carries the fighter in over the clouds, and flies on                                            |
 | Stars & Stripes | a red carpet rolls out under the fighter between velvet ropes, to a star lit in the floor and two soft lamps      |
 | Nova Vanguard   | the hero streaks in laying a track of hard light, loops the loop and lands on a star of gold                      |
+
+No scene carries a god or a sign of a faith (the owner's rule for 2.0, kept
+for the costumes too): Sun Dynasty's is the court's, so its sun has rays that
+open like a palace fan and no wings, eye, ankh, scarab or cobra, and palms
+stand by its pyramid where jackals did until 26 Dec 2026.
 
 It plays where the fighter wears none. Where the scene stays out, the
 collection's small mark at the feet stands in: in `skins/legend-moments/`,
@@ -93,7 +98,7 @@ wears none ("One big scene at a time", below). All nine are scenes by the rules 
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
 Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
 (the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"); Hồn Việt's water-puppet
-pavilion with chú Tễu and a lotus, Sun Dynasty's winged sun, Nova Vanguard's
+pavilion with chú Tễu and a lotus, Sun Dynasty's palace sun, Nova Vanguard's
 crest of armour plates and Arirang's maedeup knot (the same day: "Hồn Việt B,
 còn lại A"). They keep close to the
 fighter, under its name and health bar (`CEILING`), where main's drew up to two

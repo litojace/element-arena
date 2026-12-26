@@ -35,7 +35,7 @@ it("lays what the fighter stands on as much lower as it is high", () => {
   expect(originOf("rockslide-flex")).toEqual([x, y + lift * 2]);
 });
 
-it("shows a Legendary skin's victory where none is worn, its landing under either", () => {
+it("shows a Legendary skin's scenes where none is worn, its landing under a worn entrance", () => {
   const strokes = (piece: PlayedPiece) => {
     let drawn = 0;
     const canvas = () =>
@@ -58,7 +58,8 @@ it("shows a Legendary skin's victory where none is worn, its landing under eithe
   // One big scene at a time (skins/own-scene.ts).
   expect(strokes({ slot: "victory", skin })).toBeGreaterThan(20);
   expect(strokes({ ...win, skin })).toBe(strokes(win));
-  const landing = strokes({ slot: "entrance", skin });
+  const scene = strokes({ slot: "entrance", skin }),
+    landing = strokes({ ...land, skin }) - strokes(land);
   expect(landing).toBeGreaterThan(0);
-  expect(strokes({ ...land, skin })).toBe(landing + strokes(land));
+  expect(scene).toBeGreaterThan(landing);
 });

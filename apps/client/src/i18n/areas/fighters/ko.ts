@@ -352,7 +352,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.sky-pirates-own-victory": "하늘 해적선 피날레",
   "fighters.scene.hua-yun-own-victory": "비단 용 피날레",
   "fighters.scene.hon-viet-own-victory": "수상 인형극 피날레",
-  "fighters.scene.sun-dynasty-own-victory": "날개 달린 태양 피날레",
+  "fighters.scene.sun-dynasty-own-victory": "궁전의 태양 피날레",
   "fighters.scene.nova-vanguard-own-victory": "히어로 엠블럼 피날레",
   "fighters.scene.arirang-own-victory": "비단 매듭 피날레",
 

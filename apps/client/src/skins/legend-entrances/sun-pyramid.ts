@@ -13,15 +13,16 @@ import {
   type Pt,
   type Stage,
 } from "../signature/shapes";
-import { drawJackal } from "./jackal";
+import { drawDatePalm } from "./date-palm";
 
 /**
  * Sun Dynasty's entrance: a pyramid builds itself behind its pharaoh. The
  * courses slide in from both sides and lock, a cap of gold flies up onto the
- * top, its light runs down every edge, and two stone jackals wake at the foot.
+ * top, its light runs down every edge, and two date palms spring up at its
+ * foot. No god's sign (the owner's rule for 2.0), so no guardian stands there.
  *
  * Seconds: a course every 0.08 from 0, the cap on by 0.86, the light at the
- * foot by 1.25; from 2 it sinks back into its sand.
+ * foot by 1.25, the palms open by 1.45; from 2 it sinks back into its sand.
  */
 const LENGTH = 2.5;
 const COURSES = 7;
@@ -46,6 +47,8 @@ const TOP = { x: 0, y: -112 },
   LEFT = { x: -116, y: -10 },
   RIGHT = { x: 112, y: -13 },
   NEAR = { x: 44, y: 2 };
+/** How tall a palm is, its crown shut. */
+const PALM = 74;
 /** How much of the way down the cap reaches. */
 const CAP = 0.2;
 const down = (to: Pt, k: number): Pt => ({
@@ -270,7 +273,7 @@ export const SUN_PYRAMID: DrawnEntrance = {
       ),
       low: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y + sink }) },
       a = smoothstep(0, 0.14, t) * (1 - smoothstep(2.25, LENGTH, t)),
-      wake = pop(span(t, 0.98, 1.24));
+      grown = pop(span(t, 0.94, 1.18));
     softPool(
       under,
       s,
@@ -286,22 +289,22 @@ export const SUN_PYRAMID: DrawnEntrance = {
     cap(ground, low, t);
     light(ground, low, t, plain);
     sand(faded(under, a), s, t, plain);
-    if (wake <= 0) return;
+    if (grown <= 0) return;
     for (const way of [-1, 1]) {
-      const size = 0.94,
-        lift = 66 * (1 - Math.min(1, wake)) + sink;
+      const foot = { x: way * 98, y: 5 },
+        lift = PALM * (1 - Math.min(1, grown)) + sink;
       contactShadow(
         under,
         s,
-        { x: way * 101, y: 6, w: 62 },
-        0.8 * Math.min(1, wake) * (1 - gone),
+        { ...foot, w: 34 },
+        0.8 * Math.min(1, grown) * (1 - gone),
       );
-      drawJackal(
-        aboveFloor(under, s.at({ x: 0, y: 9 }).y),
-        (dx, dy) =>
-          s.at({ x: way * (101 + dx * size * -1), y: 5 + dy * size + lift }),
-        s.u * size,
-        smoothstep(1.26, 1.42, t),
+      drawDatePalm(
+        aboveFloor(under, s.at({ x: 0, y: 7 }).y),
+        (dx, dy) => s.at({ x: foot.x + way * dx, y: foot.y + dy + lift }),
+        s.u,
+        span(t, 1.02, 1.45),
+        0.05 * Math.sin(t * 3.4 + way),
         plain,
       );
     }

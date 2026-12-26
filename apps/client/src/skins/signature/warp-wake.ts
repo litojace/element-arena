@@ -33,9 +33,9 @@ const TRAILS = [
   {
     via: [
       { x: 62, y: -50 },
-      { x: 116, y: -52 },
+      { x: 112, y: -52 },
     ],
-    to: { x: 166, y: -58 },
+    to: { x: 158, y: -58 },
     wide: 19,
     starts: 0.42,
     tones: { deep: 0x1c4f9e, mid: 0x63cfff, core: 0xf0fbff },

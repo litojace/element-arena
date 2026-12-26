@@ -525,7 +525,7 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Sun Dynasty on a mosaic sun and wins with a winged sun, then clears", () => {
+  it("lands Sun Dynasty on a mosaic sun and wins with the palace sun, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-sun-dynasty"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [

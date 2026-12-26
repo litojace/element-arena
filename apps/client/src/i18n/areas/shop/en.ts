@@ -95,7 +95,7 @@ export const shop = {
   "shop.collection.grand-prix.skinText":
     "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
   "shop.collection.sun-dynasty.skinText":
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
   "shop.collection.wa-no-kokoro.skinText":
     "A beloved figure of Japanese heritage in full costume with props from its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
   "shop.collection.arirang.skinText":

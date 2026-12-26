@@ -6,8 +6,8 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 /**
  * Sun Dynasty's landing and victory. Landing: a mosaic sun of twelve gold
  * and lapis rays opens on the ground under the feet, a lapis heart in a gold
- * rim. Victory: a winged sun opens its inlaid feathers behind the champion
- * (legend-victories/winged-sun.ts).
+ * rim. Victory: a sun of gold opens its inlaid rays behind the champion
+ * (legend-victories/palace-sun.ts).
  */
 export const SUN_DYNASTY: LegendMoments = {
   land: {

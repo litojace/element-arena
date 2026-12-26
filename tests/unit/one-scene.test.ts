@@ -9,6 +9,7 @@ import {
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { sceneRoom } from "../../apps/client/src/skins/collection-fx";
+import { skinEntrance } from "../../apps/client/src/skins/legend-entrances";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
@@ -33,6 +34,9 @@ const WORN = {
 } as const;
 const SLOTS = ["entrance", "victory"] as const;
 const voltkit = CHAMPION_SKINS.filter((s) => s.champion === "voltkit");
+/** What a Legendary skin's landing leaves at the feet beside a worn entrance. */
+const lands = (slot: (typeof SLOTS)[number], skin: string) =>
+  slot === "entrance" && !!skinEntrance(skin);
 /** A skin and a slot it has a scene of its own for. */
 const PAIRS = SLOTS.flatMap((slot) =>
   voltkit.filter((s) => ownScene(slot, s.id)).map((s) => [slot, s.id] as const),
@@ -63,8 +67,8 @@ function drawnAt(skin: string, t: number, start: Partial<FxContext>) {
 }
 
 describe("one big scene at a time", () => {
-  it("covers both Mythicals and every Legendary that brings a victory", () => {
-    expect(PAIRS.filter(([slot]) => slot === "entrance")).toHaveLength(2);
+  it("covers both Mythicals and all nine Legendary collections", () => {
+    expect(PAIRS.filter(([slot]) => slot === "entrance")).toHaveLength(11);
     expect(PAIRS.filter(([slot]) => slot === "victory")).toHaveLength(11);
   });
 
@@ -76,7 +80,14 @@ describe("one big scene at a time", () => {
     expect(rest).toBeGreaterThan(0);
     // Nova Vanguard's motif, one of its small signs, comes out with any win.
     if (skin === "voltkit-nova-vanguard") expect(beside).toBeLessThan(own / 2);
-    else expect(beside).toBe(rest);
+    else if (lands(slot, skin)) {
+      // Its landing plays at the feet, as it did before it had a scene.
+      const scene = ownScene(slot, skin)!,
+        alone = recorder();
+      scene.draw(alone.g as never, alone.g as never, 0.6, 0.42, true);
+      expect(beside).toBeGreaterThan(rest);
+      expect(beside).toBeLessThan(rest + alone.calls.length);
+    } else expect(beside).toBe(rest);
     expect(own).not.toBe(rest);
   });
 
@@ -84,9 +95,9 @@ describe("one big scene at a time", () => {
     "%s: %s leaves the still moment to what is worn",
     (slot, skin) => {
       const worn = WORN[slot];
-      expect(playedPieces(slot, skin, worn)).toEqual(
-        playedPieces(slot, null, worn),
-      );
+      const beside = playedPieces(slot, skin, worn);
+      expect(beside.slice(-1)).toEqual(playedPieces(slot, null, worn));
+      expect(beside).toHaveLength(lands(slot, skin) ? 2 : 1);
       expect(playedPieces(slot, skin)).toHaveLength(1);
     },
   );

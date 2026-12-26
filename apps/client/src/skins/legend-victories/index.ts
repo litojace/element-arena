@@ -5,7 +5,7 @@ import { SKY_SHIP } from "./sky-ship";
 import { STAR_SHELLS } from "./star-shells";
 import { WILLOW_RAIN } from "./willow-rain";
 import { WATER_PAVILION } from "./water-pavilion";
-import { WINGED_SUN } from "./winged-sun";
+import { PALACE_SUN } from "./palace-sun";
 import { HERO_CREST } from "./hero-crest";
 import { MAEDEUP } from "./maedeup";
 
@@ -23,7 +23,7 @@ export const LEGEND_VICTORIES = {
   "sky-pirates": SKY_SHIP,
   "hua-yun": SILK_DRAGON,
   "hon-viet": WATER_PAVILION,
-  "sun-dynasty": WINGED_SUN,
+  "sun-dynasty": PALACE_SUN,
   "nova-vanguard": HERO_CREST,
   arirang: MAEDEUP,
 } satisfies Record<string, DrawnVictory>;

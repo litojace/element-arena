@@ -635,7 +635,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
  * Sun Dynasty (Legendary): a desert kingdom in gold and lapis, a figure of
  * its court for every champion (the Sun Sovereign, a falcon herald, a royal
  * astronomer, an obelisk builder, a moon vizier...), with a sun-mosaic
- * landing, a winged-sun victory and a motif of its own.
+ * landing, a palace-sun victory and a motif of its own.
  */
 export const SUN_DYNASTY_NAMES = {
   voltkit: "Storm Charioteer",
@@ -666,7 +666,7 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sun-dynasty",
   description:
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
 }));
 
 /**
