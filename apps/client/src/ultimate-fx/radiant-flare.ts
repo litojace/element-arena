@@ -16,7 +16,7 @@ import {
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
 import { SQ, landingOf, onRing, type Pt } from "./solids";
-import { mothWings, type WingLook } from "./moth-wings";
+import { mothBody, mothWings, type WingLook } from "./moth-wings";
 import { comesIn } from "./still-fade";
 
 /**
@@ -537,6 +537,7 @@ function burstOpen(
       hungLantern(fx, hung, 1, stays);
     }
     mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
+    mothBody(fx.floorSolid, x, y, r * 0.93 * out, look, 0.92 * gone, SQ);
     if (!fx.lavish) return;
     // The paper it was, torn and drifting out and down.
     for (let i = 0; i < 9; i++) {
@@ -550,7 +551,8 @@ function burstOpen(
         x: px + Math.cos(spin + q) * s,
         y: py + Math.sin(spin + q) * s * 0.7,
       }));
-      const torn = gone * (1 - 0.8 * stays);
+      // Only as the lantern goes: whole, it has no pieces on it yet.
+      const torn = gone * smoothstep(0.4, 1, 1 - stays);
       fx.solid.lineStyle(2.6, INK, torn).strokePoints(scrap, true);
       fx.solid
         .fillStyle(i % 2 ? PAPER.mid : PAPER.lit, torn)

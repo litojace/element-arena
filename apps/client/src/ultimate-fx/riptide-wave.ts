@@ -26,8 +26,8 @@ import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 const HIGH = 82,
   /** The swell under Tidefin as it lets go. */
   SWELL = 16.4;
-/** Seconds: a wall no swell went before (the second) comes up as high as
- * one, and its foam and its lane come with it. */
+/** Seconds: a wall no swell went before (the second) fades in as it comes up
+ * as high as one, and its foam and its lane come with it. */
 const RISES = 0.1;
 /** How far down the lane is marked: as it is let go, then ahead of the wall. */
 const MARKED = 520,
@@ -295,7 +295,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     risen = kept.swell ? 1 : boils,
     // Reduce motion: the wall stands at its full height, and fades in.
     grown = fx.reduced ? 1 : risen,
-    shown = fx.reduced ? comesIn(seen) : 1,
+    shown = fx.reduced ? comesIn(seen) : ease(risen),
     rear = fx.reduced ? 1 : smoothstep(0, REAR, t),
     swell = fx.reduced
       ? 0

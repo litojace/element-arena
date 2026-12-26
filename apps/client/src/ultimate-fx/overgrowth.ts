@@ -275,8 +275,8 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
  * How far out the vines are as they strike, and how long they take to get
  * there (s): whoever is hurt is hurt by vines they see, not by stubs.
  */
-const PEEKS = 0.66,
-  PEEKING = 0.24;
+const PEEKS = 0.8,
+  PEEKING = 0.3;
 const stem = new BandShape();
 /** All the vines, each `up` out of the ground. */
 function vines(
@@ -429,7 +429,7 @@ export function gardenSnap(
       floorRing(fx.floorSolid, at, r, 6, LIME, lit);
     });
     const whipped = (v: Spot) =>
-      PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.05 * hash(v.n)) / 0.16));
+      PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.02 * hash(v.n)) / 0.08));
     vines(
       fx,
       at,

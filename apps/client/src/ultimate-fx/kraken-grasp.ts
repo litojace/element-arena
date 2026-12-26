@@ -418,6 +418,8 @@ export interface KrakenHold {
 /** Seconds for the arm that threw to whip over, and to be gone. */
 const WHIPS = 0.18,
   THREW = 0.42;
+/** Seconds its coils take to spring open. */
+const UNWINDS = 0.12;
 /** Seconds the arm that held fades for, with Reduce motion. */
 const LETS_GO = 0.18;
 interface Holding {
@@ -489,7 +491,8 @@ const holds = drawnMemory(
       surface(fx, pose.x, pose.y, 15 * over * (1 - under), 1);
       pose.sunk += 150 * under;
       krakenArm(armStand(fx, pose), pose, h.color, 1, fx.lavish);
-      wound(fx, at, 1 - smoothstep(0, 0.12, t));
+      // Open at once: whoever it held is already on their way.
+      wound(fx, at, 1 - ease(Math.min(1, t / UNWINDS)));
     });
   },
 );

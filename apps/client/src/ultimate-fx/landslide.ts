@@ -222,7 +222,16 @@ function wave(
       h = 46 * size * (1 - 0.45 * t * t) * swell * up;
     things.push({
       y: foot.y,
-      draw: (g) => heap(g, foot, 60 * size, h, cos * 14 * size, i * 5),
+      // As narrow as it is low: it comes out of the ground, not out of nowhere.
+      draw: (g) =>
+        heap(
+          g,
+          foot,
+          60 * size * (0.35 + 0.65 * up),
+          h,
+          cos * 14 * size,
+          i * 5,
+        ),
     });
   }
   const stones = fx.lavish ? 5 : 3;
@@ -407,12 +416,12 @@ export function landslideRuns(
 }
 
 /**
- * What is left of the break at `k` of its time: the crest round it goes
- * first, then the floor it buried, so the court never shows through inside a
- * rim that still stands.
+ * What is left of the break at `k` of its time: the crest round it sinks
+ * first, solid to the last, then the floor it buried goes, so the court never
+ * shows through inside a rim that still stands.
  */
 export const heals = (k: number) => ({
-  rim: 1 - smoothstep(0.66, 0.84, k),
+  rim: 1 - smoothstep(0.55, 0.84, k),
   buried: 1 - smoothstep(0.8, 1, k),
 });
 
@@ -507,19 +516,19 @@ export function landslideBreaks(
         // Rears as it starts, breaks lower as it widens, then sinks.
         high =
           (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) *
-          pop(clamp01(t / 0.08 + (fx.reduced ? 1 : 0))) *
-          left;
+          (fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t))) *
+          rim;
       things.push({
         y: foot.y,
         draw: (g) =>
           heap(
             g,
             foot,
-            h.w * broad * (0.35 + 0.65 * (spread / r)),
+            h.w * broad * (0.35 + 0.65 * (spread / r)) * (0.4 + 0.6 * rim),
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            rim * shown,
+            shown,
           ),
       });
     }
@@ -533,29 +542,31 @@ export function landslideBreaks(
             : go < 0.85
               ? Math.sin(((go - 0.55) / 0.3) * Math.PI) * s.high * 0.25
               : 0,
+        // Small until they are out of each other's way.
+        size = s.r * smoothstep(-6, 40, out),
         foot = onRing(x, y, 14 + out, s.a),
-        middle = foot.y - s.r * 0.7 - hop,
+        middle = foot.y - size * 0.7 - hop,
         turn = (out / s.r) * (Math.cos(s.a) < 0 ? -1 : 1) + s.a;
       things.push({
         // It rolls behind whoever it would pass before: over nobody's face.
         y: standHidingNoOne(fighters, foot.y, {
-          left: foot.x - s.r,
-          right: foot.x + s.r,
-          top: middle - s.r,
-          bottom: middle + s.r,
+          left: foot.x - size,
+          right: foot.x + size,
+          top: middle - size,
+          bottom: middle + size,
         }),
         draw: (g) => {
           footShade(
             fx,
             foot.x,
             foot.y,
-            s.r * 1.8,
+            size * 1.8,
             (0.7 * left) / (1 + hop / 30),
           );
           boulder(
             g,
             { x: foot.x, y: middle },
-            s.r,
+            size,
             turn,
             Math.min(1, left * 1.6),
           );

@@ -332,7 +332,8 @@ function drawBits(
     if (k >= 1 && m.gone > 0) {
       // Let go: down it drops, one small hop, and it is gone.
       const t = clamp01((m.gone * GOES - 0.02 - hash(b.turn) * 0.08) / 0.55),
-        fall = spot(at, 0, b.u, b.off),
+        // From where it stuck.
+        fall = spot(at, BEDDED, b.u, b.off),
         floor = at.y + 6 + hash(b.from) * 22,
         hop = t < 0.5 ? 0 : 14 * Math.sin(((t - 0.5) / 0.5) * Math.PI);
       scrap(
@@ -342,9 +343,9 @@ function drawBits(
           y: fall.y + (floor - fall.y) * easeIn(clamp01(t / 0.5)) - hop,
         },
         b.kind,
-        b.size,
+        // Heaped up, they would be seen through one another in a fade.
+        b.size * (1 - smoothstep(0.7, 1, t)),
         b.turn + t * 5,
-        1 - smoothstep(0.72, 1, t),
       );
       continue;
     }
@@ -471,7 +472,9 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
   footShade(fx, at.x, at.y, 120, 1.3 * (1 - under) * come * Math.min(1, up));
   horseshoe(g, foot, sunk, z.color);
   drawBits(fx, g, z, foot, sunk, m);
-  if (!m.gone && up > 0.8) sparks(fx, foot, sunk, z, now, beat);
+  // The arc is out before the tips it hangs between go down.
+  if (up > 0.8)
+    sparks(fx, foot, sunk, z, now, beat, 1 - smoothstep(0, 0.25, m.gone));
 }
 
 /** Small arcs running round the edge. */
@@ -499,14 +502,16 @@ function sparks(
   z: Zone,
   now: number,
   beat: number,
+  shown: number,
 ) {
+  if (shown <= 0) return;
   const a = spot(at, sunk, 0, 0),
     b = spot(at, sunk, 1, 0);
   fx.bolt(a.x, a.y - 3, b.x, b.y - 3, z.color, {
     width: 2 + 2 * (1 - beat),
     jag: 0.22,
     seed: Math.floor(now / 90) + z.id,
-    alpha: 0.65 + 0.35 * (1 - beat),
+    alpha: (0.65 + 0.35 * (1 - beat)) * shown,
     depth: 2,
   });
 }
