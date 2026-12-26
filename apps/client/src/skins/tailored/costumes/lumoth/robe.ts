@@ -11,8 +11,8 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
 import type { Kit } from "../../types";
-import { GOLD, INK, JADE, SHADE, THREAD, WHITE } from "./cloth";
-import { standingWater } from "./standing-water";
+import { standingWater } from "../../props/standing-water";
+import { GOLD, INK, JADE, SHADE, THREAD, WATER, WHITE } from "./cloth";
 import { phoenix } from "./phoenix";
 
 /**
@@ -185,7 +185,7 @@ const front = (k: Kit) => {
           [-0.58, 145.4, 0.92],
           [0.58, 145.4, 0.92],
         ]) +
-        standingWater(k, on, HEM_TOP) +
+        standingWater(k, on, WATER, HEM_TOP) +
         fading(k, "far", on.down(0.99, 134, 167), 12, GOLD.deep, 0.5, true) +
         seam(on.down(0, SQUARE, 172), GOLD, 1.5) +
         strip(k, "stripL", on, -0.17) +
@@ -207,7 +207,7 @@ const profile = (k: Kit) => {
         [0.46, 145, 0.9],
         [-0.36, 151, 0.72],
       ]) +
-      standingWater(k, on, HEM_TOP) +
+      standingWater(k, on, WATER, HEM_TOP) +
       fading(k, "far", on.down(0.99, 116, 167), 12, GOLD.deep, 0.5, true) +
       strip(k, "strip", on, -0.66) +
       band(k, on, -1, -0.86, "bandL") +
@@ -236,7 +236,7 @@ const back = (k: Kit) => {
           [-0.66, 143, 0.8],
           [0.66, 143, 0.8],
         ]) +
-        standingWater(k, on, HEM_TOP) +
+        standingWater(k, on, WATER, HEM_TOP) +
         // The collar goes round the nape.
         line(on.level(114, -0.9, 0.9), JADE.deep, 9) +
         line(on.level(114, -0.9, 0.9), JADE.base, 7.6) +
