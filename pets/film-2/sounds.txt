@@ -1,0 +1,31 @@
+   0.00  f  0  steps and patter (made here: new)  to the brake
+   0.42  f 13  skid (made here: new)  it brakes hard
+   0.72  f 22  bonk boing (made here: new)  it runs into the tail
+   0.80  f 24  quill rattle (made here: new)  it pops into its ball
+   0.85  f 26  roll + rock knocks (made here: new)  
+   2.38  f 71  shake-off rustle (made here: new)  
+   2.80  f 84  heart chime (made here: new)  a heart rises
+   9.95  f299  pose ping, copied a note higher (made here: new)  copy at 10.40
+  10.85  f326  her spin swish (made here: new)  
+  11.05  f332  pet's whirring spin, speeding up (made here: new)  
+  11.75  f352  dizzy wobble tone (made here: new)  
+  12.16  f365  topple: bump on the boards + little bounce (made here: new)  
+  12.75  f382  bob up boop, ta-da chime + landing (made here: new)  
+   6.60  f198  pond water lapping (made here: new)  under the whole gag
+   6.95  f208  plod + three sniffs (made here: new)  
+   7.40  f222  duck quack (made here: new)  again at 9.15
+   7.45  f223  shell flinch: hollow knock + hop landing (made here: new)  
+   7.48  f224  Terradon's jump: boop + landing (made here: new)  
+   7.65  f229  small splash as the duck turns away (recorded, sound session)  
+   8.60  f258  peek-out boop (made here: new)  
+   9.20  f276  second tuck knock (made here: new)  
+   9.35  f281  laugh chime (gag 1's heart chime)  
+   4.30  f129  camera shutter + flash (made here: new)  and again at 6.05
+   4.20  f126  pop-up boop (made here: new)  
+   5.00  f150  surprise hop landing (made here: new)  
+   5.05  f152  Sproutling giggle chirps (made here: new)  
+  13.50  f405  pad spring boing + whoosh up (made here: new)  
+  14.70  f441  whoosh down + landing thump (made here: new)  
+  14.75  f443  quill rattle (gag 1's)  it curls up
+  16.10  f483  pup's little boing + landing (made here: new)  
+  17.35  f520  end card chime as PLAY FREE comes in (made here: new)  
