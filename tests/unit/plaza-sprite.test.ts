@@ -25,9 +25,6 @@ const alpha = (...boxes: [number, number, number, number][]) => {
 const overlayMasks = (svg: string) =>
   (svg.match(/mask="url\(#[^)"]*-m-[^)"]*\)"/g) ?? []).length;
 
-/** Room for a sweep of every fighter in every skin, on a busy machine too. */
-const SWEEP_MS = 30_000;
-
 describe("Plaza fighter sprites", () => {
   it("are painted at twice the pixels on dense screens, so phones show them sharp", () => {
     // 84 units tall at zoom 1 on a 3x phone is 252 pixels: a 200-pixel
