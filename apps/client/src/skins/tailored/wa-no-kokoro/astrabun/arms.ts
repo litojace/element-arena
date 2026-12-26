@@ -52,12 +52,12 @@ export const arms = (view: TailorView): TailoredLayers => {
         fur: PAW,
         ink: INK,
         wood: { base: "#b98a4c", ink: "#3b2412" },
-        at: [137.4, 148],
+        at: [139, 147.8],
         lean: 21,
         wrist: [135.4, 136.6],
         handle: [
-          [142, 137],
-          [131.4, 164.8],
+          [147, 132],
+          [133.7, 164.6],
         ],
       }),
     });

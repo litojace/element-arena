@@ -38,8 +38,9 @@ const HELD = {
     wrist: [66.8, 134.2],
   },
   left: {
-    top: [20.4, 62.7],
-    foot: [71, 161],
+    // Leaned out before the snout, clear of nose and mouth.
+    top: [19.8, 119],
+    foot: [88.9, 159.3],
     paw: [62, 143.6],
     wrist: [70.8, 132.6],
   },

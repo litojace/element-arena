@@ -62,7 +62,8 @@ export const gripOf = ({ dir, arm }: HandOf): Grip => {
  */
 const MITT =
   "M1 -7.2C-5 -7.2 -8 -4 -8 0C-8 4.4 -5 7.6 1 7.6C7 7.6 9.6 4.4 9.6 0C9.6 -4.4 7 -7.2 1 -7.2Z";
-const CREASES = "M-6.8 -2.2H-3.2M-6.8 2.6H-3.2";
+/** Its two creases, seen only where the fingertips are. */
+export const CREASES = "M-6.8 -2.2H-3.2M-6.8 2.6H-3.2";
 /** Between and beside the creases, one claw to each finger. */
 const FINGERS = [-4.4, 0.2, 4.8];
 /** The hand under it, half as wide: it shows no second edge past the mitt. */
