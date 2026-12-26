@@ -16,11 +16,11 @@ import type { Shot } from "../../app-store/preview/director";
 import { FPS } from "../../app-store/preview/film";
 import { bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
-import { twitches } from "./faces";
 import { steady } from "./footwork";
 import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
 import { WARM_UP, type Scene } from "./scene";
+import { playScript } from "./script";
 import { SCENES } from "./scenes";
 import {
   behindSomebody,
@@ -85,8 +85,6 @@ export type Play = {
   lost: number;
   /** When its hit, or each blow of its boss, lands (s). */
   blows: number[];
-  /** Faces its boss held too shortly to be read (faces.ts). */
-  twitches: number;
   /** How long it goes quiet, once its big moment has come (lull.ts). */
   lull: Lulls;
   /** How each fighter turns; a boss is a script's, not its own. */
@@ -112,9 +110,14 @@ export function play(name: string, seed: number): Play {
       `${name}: its boss winds up ${-boss.starts} frames before the film, ${scene.warm} are warmed up`,
     );
   const { arena, tick } = battle();
+  scene.health?.forEach((share, i) => {
+    const p = arena.players.find((q: any) => q.id === SEATS[i]);
+    p.hp *= share;
+  });
   let frame = -scene.warm;
   const ticks = (s: number) => scene.warm + Math.round(s * FPS);
-  if (scene.roam !== undefined)
+  if (scene.script) playScript(arena, scene.script, SEATS, () => frame);
+  else if (scene.roam !== undefined)
     steady(
       arena,
       (seat, end, taken) => mayStepTo(arena, scene, seat, end, taken),
@@ -183,7 +186,7 @@ export function play(name: string, seed: number): Play {
     );
     if (own && landed && s >= own.from && s <= own.to) lands ??= +s.toFixed(2);
   }
-  const shots = track(scene.camera, where);
+  const shots = track(scene, where);
   const out = shots
     .map((shot, i) => unseen(where[i], shot, scene.camera))
     .slice(scene.warm)
@@ -191,8 +194,6 @@ export function play(name: string, seed: number): Play {
   const covered = shots.filter(
     (shot, i) =>
       i >= scene.warm &&
-      (scene.wordsUntil === undefined ||
-        i < scene.warm + scene.wordsUntil * FPS) &&
       where[i].some((s) => s.alive && underTheLine(s, shot, scene.camera)),
   ).length;
   const hidden = where.slice(scene.warm).filter(([lead, ...others]) =>
@@ -212,7 +213,6 @@ export function play(name: string, seed: number): Play {
     blows:
       scene.boss?.attacks.map(({ lands }) => lands) ??
       [scene.blow ?? lands ?? []].flat(),
-    twitches: twitches(snaps, scene.warm),
     lull: lulls(snaps, scene.warm, scene.blow ?? lands ?? 0),
     turns: turnsOf(snaps, scene.warm, (id) => SEATS.includes(id)),
     snaps,
