@@ -58,20 +58,37 @@ Look at them all on four courts with
 
 ## Boss rings against what they hit
 
-Every round boss hit is warned of by a true circle at exactly the hit's
-radius; none is squashed to 82% as the champions' rings were. The server hits
-a raider whose middle is nearer than the radius plus the raider's own 24 px,
-so anyone whose body touches the ring is hit. `boss-hit-rings.test.ts` holds it.
+Every round boss hit is warned of by a true circle at exactly the radius the
+server uses; none is squashed to 82% as the champions' rings were. Each hit was
+landed alone in the server's own simulation, on a raider moved out in 2 px steps
+above, below, left and right. **Reaches** is how far off the edge of a body
+still gets hit (the server adds the body's 24 px). **Drawn** is read from the
+drawing's own calls. `boss-hit-rings.test.ts` holds the drawn half.
 
-| Boss        | True circles at the full radius           | Drawn another way                                                            |
-| ----------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| Cragmuff    | Slam, Twin Slam, Share, Eruption, Debris  |                                                                              |
-| Tidelotl    | Geyser, Dive (once it stops following)    | Prison: the raider's own bubble                                              |
-| Inkpurr     | Pounce, Curse, Pulse                      | Snuff: the lamp's light; Split: the bodies                                   |
-| Snoozaku    | Twin Dream, Falling Stars, Dream Sequence | Lullaby: rolling rings; Dream Bubbles                                        |
-| Prismell    | Eclipse                                   | Halo Crush: a ring that closes to its radius; Refraction, Light Relay: beams |
-| Lumiwick    | Ember Rain, Heat Mark                     | Flame Ring: a ring that grows                                                |
-| Storm Twins | Static Field, Thunderclap                 | Overload, Polarity: their own hoops and pads                                 |
+| Boss        | Attack                        | Server radius | Reaches, all four ways               | Drawn, high and wide (radius) | Gap  |
+| ----------- | ----------------------------- | ------------- | ------------------------------------ | ----------------------------- | ---- |
+| Cragmuff    | Slam                          | 240           | 238                                  | 240                           | none |
+|             | Slam, last phase              | 320           | 320 (code)                           | 320                           | none |
+|             | Twin Slam, inner ring         | 215           | 214                                  | 215                           | none |
+|             | Share                         | 125           | 124                                  | 125                           | none |
+|             | Eruption                      | 100           | 98                                   | 100                           | none |
+|             | Debris                        | 95            | 94                                   | 95                            | none |
+| Tidelotl    | Geyser                        | 85            | 84                                   | 85                            | none |
+|             | Dive, once it stops following | 110           | 108                                  | 110                           | none |
+| Inkpurr     | Pounce                        | 105           | 104                                  | 105                           | none |
+|             | Nightmare Pulse               | 260           | 254–264 (it takes the boss's middle) | 260                           | none |
+| Snoozaku    | Falling Stars                 | 64            | 62                                   | 64                            | none |
+| Prismell    | Eclipse                       | 135           | 134                                  | 135                           | none |
+| Lumiwick    | Ember Rain                    | 48            | 46                                   | 48                            | none |
+|             | Heat Mark                     | 140           | 138                                  | 140                           | none |
+| Storm Twins | Static Field                  | 100           | 100 (code)                           | 100                           | none |
+|             | Thunderclap                   | 180           | 180                                  | 180                           | none |
+
+Not in the table, since no still circle is the hit: Inkpurr's Curse (120 px)
+follows one raider and lands on nobody else; Snuff's dark is a true circle of
+the lamp's radius (code); Prismell's Halo Crush, Lumiwick's Flame Ring and
+Snoozaku's Lullaby are rings that move; Snoozaku's dreams are runes to enter;
+the rest are lines, beams, cones and tiles.
 
 ## Every skill, and what was decided
 
