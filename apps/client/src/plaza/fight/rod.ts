@@ -1,6 +1,6 @@
 /**
  * The rod in your hands and the line to the fish: the Plaza's brown wood
- * rod with its cork grip and dark reel (plaza-fishing.ts drawRod), close
+ * rod with its cork grip and dark reel (plaza-rod-art.ts), close
  * up. The grip runs down out of the picture to where you hold it; the reel
  * hangs under it just above your hands; the line runs from the reel through
  * the rings under the rod to its tip. It bends with the tension.
