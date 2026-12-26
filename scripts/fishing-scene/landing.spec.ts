@@ -43,6 +43,12 @@ for (const who of WHO)
       );
   });
 
+/** A champion ("voltkit"), or one in a skin ("voltkit-stormcrown"). */
+const lookOf = (who: string) => ({
+  character: who.split("-")[0],
+  skin: who.includes("-") ? { skin: who, stage: 1 } : null,
+});
+
 /** One catch, played to its card: its frames in `dir`, and how many. */
 async function landing(
   browser: Browser,
@@ -64,15 +70,15 @@ async function landing(
   await openPlaza(page);
   const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
   await page.evaluate(
-    ({ x, y, who }: { x: number; y: number; who: string }) => {
+    ({ x, y, look }) => {
       const w = window as any;
       w.__plazaBiteAfter = 600_000;
       w.__plazaBiteHold = true;
-      w.__plazaWorld.updateProfile("local", { character: who, skin: null });
-      Object.assign(w.__plaza.P, { character: who, skin: null });
+      w.__plazaWorld.updateProfile("local", look);
+      Object.assign(w.__plaza.P, look);
       w.__plazaPosition(x, y);
     },
-    { x: spot.x, y: spot.y, who },
+    { x: spot.x, y: spot.y, look: lookOf(who) },
   );
   await page.locator("#pz-interact").click();
   await page.waitForTimeout(1500);
