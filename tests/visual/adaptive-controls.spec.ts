@@ -20,12 +20,13 @@ import {
 const PHONE = { width: 844, height: 390 };
 /** The smallest that gets bigger controls: a short window, not a device. */
 const SMALLEST = { width: 1024, height: 500 };
+/** From the smallest short side to the largest. */
 const SCREENS = [
   { name: "a Pixel Fold", width: 841, height: 701 },
   { name: "a Galaxy Fold", width: 829, height: 690 },
   { name: "an iPad mini", width: 1133, height: 744 },
-  { name: "an iPad 11", width: 1210, height: 834 },
   { name: "a 10-inch Android tablet", width: 1280, height: 800 },
+  { name: "an iPad 11", width: 1210, height: 834 },
   { name: "an iPad 13", width: 1376, height: 1032 },
 ];
 
@@ -82,18 +83,23 @@ type Measured = Awaited<ReturnType<typeof measure>>;
  * Once the controls are laid out for `screen`. The page's sides move with the
  * window before that, so a button's place doesn't tell (CI, 26 Dec 2026).
  */
-const laidOutFor = (page: Page, screen: { width: number; height: number }) =>
-  expect
+const laidOutFor = (
+  page: Page,
+  screen: { width: number; height: number },
+  raid: boolean,
+) => {
+  const { lift, inset } = controlGrowth(screen.width, screen.height, raid);
+  return expect
     .poll(() =>
-      page.evaluate(() =>
-        Number.parseFloat(
-          document
-            .querySelector(".touch-pad")!
-            .parentElement!.style.getPropertyValue("--control-lift"),
-        ),
-      ),
+      page.evaluate(() => {
+        const { style } = document.querySelector(".touch-pad")!.parentElement!;
+        return ["--control-lift", "--control-inset"].map((name) =>
+          Math.round(Number.parseFloat(style.getPropertyValue(name)) * 1e3),
+        );
+      }),
     )
-    .toBeCloseTo(controlGrowth(screen.width, screen.height).lift, 3);
+    .toEqual([lift, inset].map((px) => Math.round(px * 1e3)));
+};
 /**
  * Dash's left side as `--dash-reach` tells it: that far from where a phone's
  * pad ends, 16 px in (no safe area here).
@@ -188,7 +194,7 @@ for (const kind of ["duel", "prismatail"] as const)
       // opened, then each larger screen, then the phone again.
       for (const screen of [SCREENS[1], SCREENS[0], ...SCREENS.slice(2)]) {
         await page.setViewportSize(screen);
-        await laidOutFor(page, screen);
+        await laidOutFor(page, screen, kind !== "duel");
         const now = await settled(page);
         expectClear(now, screen);
         // What a raid's quick chat keeps clear of is where Dash really is.

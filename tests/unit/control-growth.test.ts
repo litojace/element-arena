@@ -28,6 +28,7 @@ const layoutOn = (
   buttonSize = 1,
   joystickSize = 1,
   pair = false,
+  raid = pair,
 ) => {
   const room = safeViewport(s.width, s.height, {
     left: s.side,
@@ -40,7 +41,7 @@ const layoutOn = (
     Math.max(180, room.height - 64),
     controlPreferences({ buttonSize, joystickSize }),
     COMBAT_LAYOUT,
-    controlGrowth(s.width, s.height),
+    controlGrowth(s.width, s.height, raid),
     pair,
   );
 };
@@ -102,10 +103,11 @@ const fromEdge = (
   layout: Layout,
   button: Circle,
   screen: (typeof BIG)[number],
+  raid = false,
 ) =>
   layout.width +
   16 +
-  controlGrowth(screen.width, screen.height).inset -
+  controlGrowth(screen.width, screen.height, raid).inset -
   button.x;
 /**
  * How far a button's middle is (mm) from the base of a thumb level with the
@@ -116,10 +118,11 @@ const reach = (
   layout: Layout,
   button: Circle,
   screen: (typeof BIG)[number],
+  raid = false,
 ) => {
   const basic = layout.targets.find((t) => t.action === "attack")!;
   return Math.hypot(
-    mm(fromEdge(layout, button, screen), screen) + THUMB_BASE,
+    mm(fromEdge(layout, button, screen, raid), screen) + THUMB_BASE,
     mm(basic.y - button.y, screen),
   );
 };
@@ -143,12 +146,13 @@ describe("a phone's controls", () => {
   for (const [name, before] of Object.entries(PHONES))
     it(`are what they were: ${name}`, () => {
       const { width, height, side, bottom, button, stick } = phoneOf(name);
-      expect(controlGrowth(width, height)).toEqual({
-        size: 1,
-        gap: 1,
-        lift: 0,
-        inset: 0,
-      });
+      for (const raid of [false, true])
+        expect(controlGrowth(width, height, raid)).toEqual({
+          size: 1,
+          gap: 1,
+          lift: 0,
+          inset: 0,
+        });
       for (const pair of [false, true]) {
         const {
           scale,
@@ -168,10 +172,13 @@ describe("a phone's controls", () => {
 });
 
 describe("a bigger screen's controls", () => {
-  it("grow with the short side, with no jump, and stop", () => {
-    let last = controlGrowth(1400, 440);
+  it.each([
+    ["a fight", false],
+    ["a raid", true],
+  ])("grow with the short side, with no jump, and stop: %s", (_name, raid) => {
+    let last = controlGrowth(1400, 440, raid);
     for (let short = 441; short <= 1300; short++) {
-      const now = controlGrowth(1400, short);
+      const now = controlGrowth(1400, short, raid);
       for (const key of ["size", "gap", "lift", "inset"] as const) {
         expect(now[key]).toBeGreaterThanOrEqual(last[key]);
         // Less than a pixel a pixel, for the two measured in them.
@@ -181,11 +188,15 @@ describe("a bigger screen's controls", () => {
       }
       last = now;
     }
-    expect(controlGrowth(3000, 2000)).toEqual(controlGrowth(1376, 1032));
+    expect(controlGrowth(3000, 2000, raid)).toEqual(
+      controlGrowth(1376, 1032, raid),
+    );
     // The short side, whichever way the screen is held; a narrow Split View
     // has a phone's.
-    expect(controlGrowth(701, 841)).toEqual(controlGrowth(841, 701));
-    expect(controlGrowth(375, 1032).size).toBe(1);
+    expect(controlGrowth(701, 841, raid)).toEqual(
+      controlGrowth(841, 701, raid),
+    );
+    expect(controlGrowth(375, 1032, raid).size).toBe(1);
   });
   it("come out larger as the screen does, one pixel at a time", () => {
     const at = (height: number) =>
@@ -203,45 +214,48 @@ describe("a bigger screen's controls", () => {
       last = now;
     }
   });
-  for (const screen of BIG)
-    for (const [button, stick] of SETTINGS)
-      it(`are apart, even and on the screen: ${screen.name}, button ${button}, stick ${stick}`, () => {
-        const layout = layoutOn(screen, button, stick),
-          growth = controlGrowth(screen.width, screen.height),
-          at = Object.fromEntries(layout.targets.map((t) => [t.action, t])),
-          circles = [...layout.targets, layout.aim];
-        const even = gap(at["0"], at.attack);
-        for (const [a, b] of [
-          ["1", "attack"],
-          ["2", "attack"],
-          ["0", "1"],
-          ["1", "2"],
-          ["3", "0"],
-          ["3", "1"],
-          ["dash", "1"],
-          ["dash", "2"],
-          ["jump", "0"],
-          ["jump", "3"],
-        ])
-          expect(gap(at[a], at[b])).toBeCloseTo(even, 6);
-        circles.forEach((a, i) => {
-          expect(a.size).toBeGreaterThanOrEqual(44);
-          for (const b of circles.slice(i + 1))
-            expect(gap(a, b)).toBeGreaterThan(even - 0.01);
-        });
-        // Both hands' controls side by side with the middle free, and the
-        // cluster under the HUD.
-        const used = layout.width + layout.joystick + 2 * (16 + growth.inset);
-        expect(screen.width - used).toBeGreaterThan(screen.width * 0.25);
-        const top =
-          screen.height -
-          screen.bottom -
-          14 -
-          growth.lift -
-          layout.height +
-          Math.min(0, layout.aim.y - layout.aim.size / 2);
-        expect(top).toBeGreaterThan(110);
+  for (const [screen, [button, stick], raid] of BIG.flatMap((screen) =>
+    SETTINGS.flatMap((setting) =>
+      [false, true].map((raid) => [screen, setting, raid] as const),
+    ),
+  ))
+    it(`are apart, even and on the screen: ${screen.name}, button ${button}, stick ${stick}${raid ? ", raid" : ""}`, () => {
+      const layout = layoutOn(screen, button, stick, false, raid),
+        growth = controlGrowth(screen.width, screen.height, raid),
+        at = Object.fromEntries(layout.targets.map((t) => [t.action, t])),
+        circles = [...layout.targets, layout.aim];
+      const even = gap(at["0"], at.attack);
+      for (const [a, b] of [
+        ["1", "attack"],
+        ["2", "attack"],
+        ["0", "1"],
+        ["1", "2"],
+        ["3", "0"],
+        ["3", "1"],
+        ["dash", "1"],
+        ["dash", "2"],
+        ["jump", "0"],
+        ["jump", "3"],
+      ])
+        expect(gap(at[a], at[b])).toBeCloseTo(even, 6);
+      circles.forEach((a, i) => {
+        expect(a.size).toBeGreaterThanOrEqual(44);
+        for (const b of circles.slice(i + 1))
+          expect(gap(a, b)).toBeGreaterThan(even - 0.01);
       });
+      // Both hands' controls side by side with the middle free, and the
+      // cluster under the HUD.
+      const used = layout.width + layout.joystick + 2 * (16 + growth.inset);
+      expect(screen.width - used).toBeGreaterThan(screen.width * 0.25);
+      const top =
+        screen.height -
+        screen.bottom -
+        14 -
+        growth.lift -
+        layout.height +
+        Math.min(0, layout.aim.y - layout.aim.size / 2);
+      expect(top).toBeGreaterThan(110);
+    });
   for (const screen of BIG)
     it(`are clearly bigger than they were, in from the edge and in a thumb's reach: ${screen.name}`, () => {
       const layout = layoutOn(screen),
@@ -254,6 +268,21 @@ describe("a bigger screen's controls", () => {
       ).toBeGreaterThan(6);
       for (const t of [...layout.targets, layout.aim])
         expect(reach(layout, t, screen)).toBeLessThan(THUMB_REACH);
+    });
+});
+
+describe("a raid's controls on a bigger screen", () => {
+  for (const screen of BIG)
+    it(`are no smaller than they were, further in, in a thumb's reach: ${screen.name}`, () => {
+      const layout = layoutOn(screen, 1, 1, false, true),
+        [skill] = layout.targets,
+        basic = layout.targets.find((t) => t.action === "attack")!;
+      expect(skill.size).toBeGreaterThanOrEqual(screen.skillBefore - 0.1);
+      expect(
+        mm(fromEdge(layout, basic, screen, true) - basic.size / 2, screen),
+      ).toBeGreaterThan(5.5);
+      for (const t of [...layout.targets, layout.aim])
+        expect(reach(layout, t, screen, true)).toBeLessThan(THUMB_REACH);
     });
 });
 
@@ -289,18 +318,18 @@ describe("a boss's two buttons on a bigger screen", () => {
       const layout = layoutOn(screen, 1, 1, true),
         { away, turn } = pairOf(layout);
       expect(layout.context.shape).toBe("arc");
-      // The same pad in every fight, so a hand learns it once.
-      const { targets, aim } = layoutOn(screen);
+      // The same pad in every raid, so a hand learns it once.
+      const { targets, aim } = layoutOn(screen, 1, 1, false, true);
       expect(layout.targets).toEqual(targets);
       expect(layout.aim).toEqual(aim);
       for (const b of [away, turn])
-        expect(reach(layout, b, screen)).toBeLessThan(THUMB_REACH);
+        expect(reach(layout, b, screen, true)).toBeLessThan(THUMB_REACH);
     });
     for (const [button, stick] of SETTINGS)
       it(`are clear of every button and the HUD: ${screen.name}, button ${button}, stick ${stick}`, () => {
         const layout = layoutOn(screen, button, stick, true),
           { away, turn } = pairOf(layout),
-          { lift } = controlGrowth(screen.width, screen.height);
+          { lift } = controlGrowth(screen.width, screen.height, true);
         expect(away.size).toBeGreaterThanOrEqual(44);
         expect(gap(away, turn)).toBeGreaterThan(20);
         for (const t of [...layout.targets, layout.aim])

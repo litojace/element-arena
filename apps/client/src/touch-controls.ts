@@ -63,7 +63,9 @@ export class TouchControls {
    * second).
    */
   downed = false;
-  /** A boss's own two buttons are on the pad (setPair). */
+  /** The fight shows its whole court on a big screen: a raid (setFight). */
+  private wholeCourt = false;
+  /** A boss's own two buttons are on the pad (setFight). */
   private pair = false;
   /** The target button (by Dash): steps through the enemies on screen. */
   private aim: HTMLButtonElement;
@@ -501,12 +503,14 @@ export class TouchControls {
     this.layOut();
   }
   /**
-   * Whether a boss's own two buttons are on the pad this fight. Laid out
-   * again only on a change.
+   * What this fight asks of the pad: smaller growth where a raid shows its
+   * whole court, and room for a boss's own two buttons. Laid out again only
+   * on a change.
    */
-  setPair(on: boolean) {
-    if (this.pair === on) return;
-    this.pair = on;
+  setFight({ wholeCourt, pair }: { wholeCourt: boolean; pair: boolean }) {
+    if (this.wholeCourt === wholeCourt && this.pair === pair) return;
+    this.wholeCourt = wholeCourt;
+    this.pair = pair;
     this.layOut();
   }
   /** Lay the controls out for the screen as it is now; fingers keep their hold. */
@@ -527,7 +531,7 @@ export class TouchControls {
       ]),
     ) as { top: number; right: number; bottom: number; left: number };
     const viewport = safeViewport(width, height, insets);
-    const growth = controlGrowth(width, height);
+    const growth = controlGrowth(width, height, this.wholeCourt);
     const layout = mobileLayout(
       viewport.width,
       width > height ? Math.max(180, viewport.height - 64) : viewport.height,

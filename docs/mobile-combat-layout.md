@@ -47,7 +47,27 @@ Icons, words, cooldown digits and rings grow with the buttons
 (`--control-scale`); the stick's travel and dead zone are shares of its size.
 The joystick takes the same growth, so the two hands feel alike.
 
-**The limit is the thumb.** A hand does not grow with the screen, so the
+**A raid's pad grows less** (26 Dec 2026). These screens show a raid's whole
+court, so its lower corners lie under the controls, and there the pad above
+hid places a raider must see or stand on: Prismell's lower left window,
+Snoozaku's lower right rune pad, Tidelotl's lower islands. `wholeCourt` in
+`GROWTH_STOPS` has a raid's numbers (the Spire's floors too): buttons at least
+as big as before 25 Dec, as far in as keeps those places clear, and closer
+together, so the pad covers less of the court than it did:
+
+| Short side (CSS px)        | Size | Gap | Higher | Further in |
+| -------------------------- | ---- | --- | ------ | ---------- |
+| 700, an open fold          | 1.14 | 1   | 0      | 14 px      |
+| 744, an iPad mini          | 1.14 | 1   | 0      | 14 px      |
+| 820, an iPad               | 1.2  | 1   | 0      | 26 px      |
+| 1000 and up, a 13-inch one | 1.3  | 1   | 20 px  | 30 px      |
+
+`tests/visual/raid-pad-clear.spec.ts` holds every boss's places against it.
+Still partly covered on some screens, less than before 25 Dec: Inkpurr's lower
+lanterns, and on a fold Tidelotl's lower right island.
+
+**The limit is the thumb.** The numbers here are for every fight but a raid,
+whose buttons are nearer. A hand does not grow with the screen, so the
 buttons farthest from it decide how far growth goes. The distances below are
 from a thumb's base to a button's middle. The bound is 90 mm: a thumb of about
 100 ± 10 mm (one published study's sample), less one spread, with its base
@@ -70,19 +90,18 @@ A fold's px per inch are its panel's divided by its usual pixel ratio.
 outside every other, in the same place on every screen (owner, 22 Dec 2026):
 each in a gap outside Dash, Look away, the urgent one, nearer, by the
 ultimate; Turn mirror by the target button (`pairArc` in `mobile-input.ts`).
-Their names are above them, where the court is free. They grow like the rest,
-and the pad is the same in every fight (from 22 to 25 Dec it took half the
-growth in that one, and the two kept a phone's 49 px): on a tablet they are
-66 px, on a fold 60. A squat screen (under 360 px tall) or a compact cluster
+Their names are above them, where the court is free. They grow like the rest of
+a raid's pad, which is the same for every boss: on a tablet they are 56 px, on
+a fold 54. A squat screen (under 360 px tall) or a compact cluster
 has no room for that, so there they stay in a row left of the target button
 (`pairSlot`). Distances from a thumb's base, in mm, now:
 
 | Screen      | Look away | Turn mirror |
 | ----------- | --------- | ----------- |
-| Pixel Fold  | 68        | 61          |
-| iPad mini   | 68        | 61          |
-| Android 10" | 72        | 65          |
-| iPad 11, 13 | 79        | 72          |
+| Pixel Fold  | 62        | 56          |
+| iPad mini   | 59        | 53          |
+| Android 10" | 63        | 57          |
+| iPad 11, 13 | 68        | 62          |
 
 **What they show** (`prismatail-controls.ts`, Poster's `battle-hud.css`): the
 court's crystal with arrows round it, in the blue of a thing you stand next

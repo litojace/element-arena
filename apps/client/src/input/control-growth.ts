@@ -22,6 +22,13 @@ export const PHONE_CONTROLS: ControlGrowth = {
   lift: 0,
   inset: 0,
 };
+/** A tablet's: a hand grows no more with the screen. */
+const TABLET_CONTROLS: ControlGrowth = {
+  size: 1.35,
+  gap: 1.1,
+  lift: 88,
+  inset: 30,
+};
 /** The short side (CSS px) growth starts from: over every phone's (440 at most on an iPhone). */
 const PHONE_SHORT = 480;
 /**
@@ -31,11 +38,36 @@ const PHONE_SHORT = 480;
  * has its own numbers: as many px as a small tablet, but its glass is only
  * some 150 mm wide, and both hands' controls share it. The limit is the
  * thumb: docs/mobile-combat-layout.md, "Bigger screens", has the reach in mm.
+ * `wholeCourt` is for a fight that shows its whole court there (a raid): the
+ * court's corners lie under the controls, and a bigger, higher pad would hide
+ * what a raider must see or stand on (tests/visual/raid-pad-clear.spec.ts).
  */
-const GROWTH_STOPS: readonly { short: number; growth: ControlGrowth }[] = [
-  { short: PHONE_SHORT, growth: PHONE_CONTROLS },
-  { short: 700, growth: { size: 1.22, gap: 1, lift: 50, inset: 14 } },
-  { short: 744, growth: { size: 1.35, gap: 1.1, lift: 88, inset: 30 } },
+const GROWTH_STOPS: readonly {
+  short: number;
+  growth: ControlGrowth;
+  wholeCourt: ControlGrowth;
+}[] = [
+  { short: PHONE_SHORT, growth: PHONE_CONTROLS, wholeCourt: PHONE_CONTROLS },
+  {
+    short: 700,
+    growth: { size: 1.22, gap: 1, lift: 50, inset: 14 },
+    wholeCourt: { size: 1.14, gap: 1, lift: 0, inset: 14 },
+  },
+  {
+    short: 744,
+    growth: TABLET_CONTROLS,
+    wholeCourt: { size: 1.14, gap: 1, lift: 0, inset: 14 },
+  },
+  {
+    short: 820,
+    growth: TABLET_CONTROLS,
+    wholeCourt: { size: 1.2, gap: 1, lift: 0, inset: 26 },
+  },
+  {
+    short: 1000,
+    growth: TABLET_CONTROLS,
+    wholeCourt: { size: 1.3, gap: 1, lift: 20, inset: 30 },
+  },
 ];
 /** The short side (CSS px) the Plaza's controls stop growing at. */
 const PLAZA_LARGE_SHORT = 900;
@@ -71,18 +103,24 @@ function between(
 /**
  * The growth for a screen `width` by `height` (CSS px), from its short side
  * alone: no jump at any size and no device to name. A narrow Split View has a
- * phone's short side, and gets a phone's controls.
+ * phone's short side, and gets a phone's controls. `wholeCourt`: the fight
+ * shows its whole court (GROWTH_STOPS).
  */
-export function controlGrowth(width: number, height: number): ControlGrowth {
-  const short = Math.min(width, height),
+export function controlGrowth(
+  width: number,
+  height: number,
+  wholeCourt = false,
+): ControlGrowth {
+  const pad = wholeCourt ? "wholeCourt" : "growth",
+    short = Math.min(width, height),
     next = GROWTH_STOPS.findIndex((stop) => short < stop.short);
   if (next === 0) return PHONE_CONTROLS;
-  if (next < 0) return GROWTH_STOPS[GROWTH_STOPS.length - 1].growth;
+  if (next < 0) return GROWTH_STOPS[GROWTH_STOPS.length - 1][pad];
   const from = GROWTH_STOPS[next - 1],
     to = GROWTH_STOPS[next];
   return between(
-    from.growth,
-    to.growth,
+    from[pad],
+    to[pad],
     (short - from.short) / (to.short - from.short),
   );
 }
