@@ -54,7 +54,8 @@ export const SHADOPUS: TailoredCostume = {
     const { dir } = view,
       behind = dir === "up";
     return {
-      ...sleeves(view),
+      // Its arms are drawn the same when they are raised.
+      ...sleeves({ ...view, arms: "rest" }),
       body: {
         over: (k) => coat(k, dir) + (behind ? overShoulders(k, dir) : ""),
       },

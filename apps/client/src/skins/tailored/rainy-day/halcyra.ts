@@ -32,7 +32,7 @@ const overShoulders = (k: Kit, dir: RedesignView) =>
   roundCollar(k, dir, TEAL);
 
 /** From behind the wings lie over the head: the cape stays under its edge. */
-const BELOW_HEAD = "M50 106.4Q100 130.4 150 106.4V180H50Z";
+const BELOW_HEAD = "M50 97Q100 138.6 150 97V180H50Z";
 
 /**
  * Halcyra "Squall Rider": a teal cape coat with yellow buttons, and a sailor's
