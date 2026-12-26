@@ -11,9 +11,12 @@ import {
   LEAP_SECONDS,
   leapPose,
 } from "../../apps/client/src/plaza/plaza-leap";
+import { pawAt } from "../../apps/client/src/plaza/plaza-paw";
+import { rigArms } from "../../apps/client/src/plaza/plaza-rig";
 import { fistOf } from "../../apps/client/src/plaza/plaza-rod-hand";
+import { hasPaw } from "../../apps/client/src/skins/tailored/hand-size";
 import { PLAZA_FISH } from "../../packages/shared/src/plaza";
-import { lookOf, on, recorder } from "./plaza-angler";
+import { lookOf, nameOf, on, recorder } from "./plaza-angler";
 
 // A landed fish is held at the belly by the paw the rod is not in. It used
 // to lie over the rod's paw, and nothing held it.
@@ -78,7 +81,7 @@ describe("the paw that holds a caught fish", () => {
         b = on(m, -x - (w * (1 - WIDEST)) / 2, -y - (h * (1 - TALLEST)) / 2),
         rodSide = Math.max((a.x - look.x) * face, (b.x - look.x) * face),
         top = look.feet - Math.min(a.y, b.y);
-      const rodPaw = (fistOf(id, look).x - look.x) * face - PAW;
+      const rodPaw = (fistOf(id, look, face).x - look.x) * face - PAW;
       expect(rodSide).toBeLessThan(rodPaw + 1);
       expect(top).toBeLessThan(CHIN + 1);
       expect(b.y).toBeLessThan(look.feet + 2);
@@ -86,27 +89,46 @@ describe("the paw that holds a caught fish", () => {
   });
 
   it("brings its arm in as the fish lands, and lets go with it", () => {
-    const { pose } = lookOf("voltkit", 1).rig!,
-      rest = pose.armR;
-    holdCatch("voltkit", pose, 0);
-    expect(pose.armR).toBe(rest);
-    holdCatch("voltkit", pose, 1);
-    expect(pose.armR).toBeGreaterThan(rest);
+    for (const id of IDS) {
+      const { rig, pose } = lookOf(id, 1).rig!,
+        paw = (held: number | null) => {
+          holdCatch(rig, pose, held);
+          return rigArms(rig, pose).armR.rotation;
+        },
+        rest = paw(null);
+      const half = paw(0.5),
+        held = paw(1);
+      // Inward, all the way on the paw's own side of the belly.
+      expect(held, id).toBeGreaterThan(rest);
+      expect(half, id).toBeGreaterThan(rest);
+      expect(half, id).toBeLessThan(held);
+      expect(paw(null), id).toBe(rest);
+    }
   });
 
-  it("closes over the fish", () => {
-    for (const id of IDS) {
-      const look = lookOf(id, 1),
-        { g, calls } = recorder();
-      holdCatch(id, look.rig!.pose, 1);
-      drawClasp(g, id, look);
-      // (Duskveil's little hand is drawn twice: larger over itself.)
-      expect(calls.some((c) => c.what === "image")).toBe(true);
-      // Its middle is over the fish, on the side away from the rod.
-      const paw = calls.find((c) => c.what === "arc")!.args[0];
-      expect(paw).toBeLessThan(cradleOf(look).x);
-      expect(cradleOf(look).x - paw).toBeLessThan(16);
-    }
+  it("closes over the fish, from its own side", () => {
+    for (const id of IDS)
+      for (const oneWay of [false, true]) {
+        const look = lookOf(id, oneWay ? -1 : 1, { oneWay }),
+          { g, calls } = recorder();
+        holdCatch(look.rig!.rig, look.rig!.pose, 1);
+        drawClasp(g, id, look, true);
+        const mitt = calls.find((c) => nameOf(c).endsWith("mitt"));
+        expect(!!mitt, id).toBe(hasPaw(id));
+        expect(nameOf(calls[0]), id).toBe(oneWay ? "armL empty" : "armR empty");
+        // Its middle is over the fish, on the side away from the rod.
+        const paw = pawAt(id, look, oneWay ? "armL" : "armR").x;
+        expect(paw, id).toBeLessThan(cradleOf(look).x + 1);
+        expect(cradleOf(look).x - paw, id).toBeLessThan(16);
+      }
+  });
+
+  it("is an empty fist while the fish is on its way", () => {
+    const look = lookOf("voltkit", 1),
+      { g, calls } = recorder();
+    holdCatch(look.rig!.rig, look.rig!.pose, 0);
+    drawClasp(g, "voltkit", look, false);
+    expect(calls.map(nameOf)).toEqual(["armR mitt"]);
   });
 
   it("is drawn body, fish, paw, then the rod in the other", () => {
@@ -119,15 +141,23 @@ describe("the paw that holds a caught fish", () => {
           r.calls
             .filter((c) => c.what === "image")
             .map((c) => (c.args[0] as { name: string }).name);
-      fishing.drawHeld(body.g, "voltkit", lookOf("voltkit", 1));
+      const look = lookOf("voltkit", 1);
+      fishing.poseHands(look.rig!.rig, look.rig!.pose, null);
+      fishing.drawHeld(body.g, "voltkit", look);
       fishing.drawCatch(over.g);
       return [names(body), names(over)];
     };
     // In the air it is over everything; held, it is part of the body.
     fishing.update(0.3);
-    expect(drawn()).toEqual([["armL"], ["fish"]]);
+    expect(drawn()).toEqual([
+      ["armR mitt", "armL empty", "armL mitt"],
+      ["fish"],
+    ]);
     fishing.update(0.5);
-    expect(drawn()).toEqual([["fish", "armR", "armL"], []]);
+    expect(drawn()).toEqual([
+      ["fish", "armR empty", "armR mitt", "armL empty", "armL mitt"],
+      [],
+    ]);
   });
 
   it("lowers the rod as the card opens, never in one frame", () => {

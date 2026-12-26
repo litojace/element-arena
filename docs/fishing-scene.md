@@ -131,7 +131,22 @@ One paw holds the rod (`plaza-rod-hand.ts`), so the other takes the fish
 in on the water's side, below the eyes, turns over so its face stays in
 sight, and lands at the belly: body, fish, then the whole arm over its near
 edge. A belly is narrow, so it is held at 0.62 of its size in the air: clear
-of the rod's paw and the face. The rod comes down as the fish fades. A new
-champion whose arm rests held out (a fin, a tentacle) gets its turn in
-`TURNS`; look at it with the small and the large fish above.
+of the rod's paw and the face. The rod comes down as the fish fades.
 `plaza-catch-hand.test.ts` holds the order and the room for every champion.
+
+## The hands that hold them
+
+A costume draws its own hands, often round a thing of its own. For fishing
+the Plaza paints both arms again, once, with that thing put away
+(`plaza-hands-paint.ts`, `plaza-empty-paw.ts`), and closes the costumes' own
+mitt over the rod's cork and the fish's edge (`plaza-mitt.ts`): its shape from
+`closed-paw.ts`, its size from `hand-size.ts` (`handSize`), its colours read
+from the paw or glove itself. So a new costume needs nothing here, as long as
+what it holds has a name (docs/costume-tailoring.md, "Held things").
+
+- From the front the back of the hand is outside and its creases are on the
+  belly's side, on either paw: the two mirror each other.
+- A fin, a wing and a tentacle have no mitt: the arm itself lies over the
+  cork. Glacelle's fin is clear, so the cork ends beyond it (`gripBack`).
+- A robe that crosses left over right is never mirrored, so facing right the
+  rod is in the other paw (`rodPaw`).

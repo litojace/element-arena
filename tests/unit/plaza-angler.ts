@@ -1,10 +1,13 @@
 /** An angler to draw in the tests of the paws' work: a rig with the
  * champions' joints, and a canvas that notes what is drawn where. */
 import type { CharacterId } from "@arena/shared";
+import { risingArms } from "../../apps/client/src/animation/assets";
+import { plazaDesign, type Arm } from "../../apps/client/src/plaza/plaza-arms";
 import { restPose } from "../../apps/client/src/plaza/plaza-emote-moves";
 import type { FigureLook } from "../../apps/client/src/plaza/plaza-figure";
 import type { PlazaRig } from "../../apps/client/src/plaza/plaza-rig";
 import { holdRod } from "../../apps/client/src/plaza/plaza-rod-hand";
+import { hasPaw } from "../../apps/client/src/skins/tailored/hand-size";
 
 type M = [number, number, number, number, number, number];
 /** A canvas context that notes its transform at each picture and fill. */
@@ -44,34 +47,68 @@ export const on = ([a, b, c, d, e, f]: M, x: number, y: number) => ({
   y: b * x + d * y + f,
 });
 
-/** A rig of a few parts with the arm's joint where the champions have it. */
-export function lookOf(id: CharacterId, face: number): FigureLook {
-  const box = { ix: 0, iy: 0, bx: 0, by: 0, bw: 200, bh: 202 },
-    part = (name: string, jx = 69.9) => ({
-      ...box,
+/** The arms' joints on the art, and a paw hanging below each; a fin, a
+ *  tentacle or a wing reaches out from there instead. */
+const JOINT = { armL: 69.9, armR: 130.1 } as const,
+  PAW_Y = 153,
+  REACH = { out: 26, y: 143 };
+
+/** A rig of a few parts with the arms' joints where the champions have them,
+ *  its paws painted (plaza-hands-paint.ts). `oneWay`: a robe that is never
+ *  mirrored (plaza-one-way.ts). */
+export function lookOf(
+  id: CharacterId,
+  face: number,
+  { oneWay = false, hands = true } = {},
+): FigureLook {
+  const whole = { ix: 0, iy: 0, iw: 200, ih: 202 },
+    part = (name: string, jx: number = JOINT.armL) => ({
+      ...whole,
       part: name,
+      arm: name in JOINT ? name : undefined,
       image: { name },
-      iw: 200,
-      ih: 202,
+      bx: 0,
+      by: 0,
+      bw: 200,
+      bh: 202,
       jx,
       jy: 129,
     }),
+    hand = (arm: Arm) => ({
+      ...whole,
+      image: { name: `${arm} empty` },
+      // (Its own drawing, or the other arm's turned round.)
+      raised: risingArms(id, "down").length > 0,
+      paw: hasPaw(id)
+        ? { x: JOINT[arm], y: PAW_Y }
+        : {
+            x: JOINT[arm] + (arm === "armR" ? REACH.out : -REACH.out),
+            y: REACH.y,
+          },
+      mitt: hasPaw(id) ? { image: { name: `${arm} mitt` }, half: 11 } : null,
+    }),
+    rig = {
+      id,
+      view: "down",
+      ready: true,
+      oneWay,
+      redesign: plazaDesign(id),
+      parts: [
+        part("wings"),
+        part("body"),
+        part("armL"),
+        part("armR", JOINT.armR),
+      ],
+      raisedDrawn: { armL: false, armR: false },
+      mirrorArms: false,
+      hands: hands ? { armL: hand("armL"), armR: hand("armR") } : undefined,
+    } as unknown as PlazaRig,
     pose = restPose();
-  holdRod(id, pose, 0);
+  holdRod(rig, pose, 0);
   return {
     time: 0,
     sprite: {} as CanvasImageSource,
-    rig: {
-      rig: {
-        id,
-        view: "down",
-        ready: true,
-        parts: [part("wings"), part("body"), part("armL"), part("armR", 130.1)],
-        shadow: { cx: 100, cy: 176, rx: 40, ry: 8 },
-        mirrorArms: false,
-      } as unknown as PlazaRig,
-      pose,
-    },
+    rig: { rig, pose },
     x: 300,
     feet: 500,
     face,
@@ -80,3 +117,4 @@ export function lookOf(id: CharacterId, face: number): FigureLook {
     seen: 1,
   };
 }
+export const nameOf = (call: { args: any[] }) => call.args[0].name as string;

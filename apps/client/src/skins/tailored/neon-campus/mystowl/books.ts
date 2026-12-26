@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { onTheWing } from "../../../carry-strap";
+import { slungProp } from "../../../modern-designs";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit } from "../../types";
 import { GOLD, INK, STRAP } from "./cloth";
@@ -80,4 +81,4 @@ const PLACE: Record<RedesignView, string> = {
   up: "translate(157 160)",
 };
 export const heldBooks = (k: Kit, dir: RedesignView) =>
-  onTheWing(group(stack(k) + feather, PLACE[dir]));
+  onTheWing(group(slungProp("books", stack(k)) + feather, PLACE[dir]));

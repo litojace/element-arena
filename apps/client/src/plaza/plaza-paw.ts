@@ -38,9 +38,13 @@ export const rodPaw = (rig: { oneWay: boolean }, face = ROD_SIDE): Arm =>
 export const fishPaw = (rig: { oneWay: boolean }): Arm =>
   rodPaw(rig) === "armL" ? "armR" : "armL";
 
-/** What `pose` says of the angler's paws, to write in. */
-export const anglerOf = (rig: PlazaRig, pose: EmotePose): AnglerPose =>
-  (pose.angler ??= { rod: rodPaw(rig), lift: null, fish: null });
+/** What `pose` says of the angler's paws, to write in. (Poses are kept from
+ *  frame to frame, and a robe put on may change which paw has the rod.) */
+export function anglerOf(rig: PlazaRig, pose: EmotePose): AnglerPose {
+  const angler = (pose.angler ??= { rod: "armL", lift: null, fish: null });
+  angler.rod = rodPaw(rig);
+  return angler;
+}
 
 const HALF = 100;
 /** On the art: how far out from the body's middle, on this arm's side. */

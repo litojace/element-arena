@@ -10,7 +10,6 @@ import {
   plazaArms,
   plazaDesign,
   plazaProp,
-  rodRaise,
   standsTurned,
   wingArms,
   type Arm,
@@ -24,7 +23,6 @@ import {
 } from "../../apps/client/src/plaza/plaza-emote-moves";
 import { frontOrder } from "../../apps/client/src/plaza/plaza-rig-paint";
 import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
-import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
 import { RAIN } from "../../apps/client/src/skins/modern-rain";
 import type { PlazaView } from "../../apps/client/src/plaza/plaza-view";
 
@@ -320,37 +318,6 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     expect(mystowl.indexOf("backpiece")).toBeLessThan(mystowl.indexOf("wings"));
   });
 
-  it("holds the fishing rod in the free paw, clear of the head", () => {
-    for (const id of IDS) {
-      const hand = rodHand(id)!,
-        pose = gaitPose({
-          time: 0,
-          phase: 0,
-          walk: 0,
-          ground: 1,
-          view: "down",
-          id,
-          rod: "armL",
-        });
-      // Out past the cheek (about 20 px from the middle) and under it.
-      expect(hand.x, id).toBeGreaterThan(20);
-      expect(hand.x, id).toBeLessThan(36);
-      expect(hand.y, id).toBeGreaterThan(8);
-      expect(hand.y, id).toBeLessThan(26);
-      expect(pose.armL, id).toBe(rodRaise(id));
-    }
-  });
-
-  it("starts the rod in the paw where an umbrella keeps it low", () => {
-    for (const id of KEEPS_DRY) {
-      const up = rodHand(id)!,
-        low = rodHand(id, UMBRELLA)!;
-      expect(low.y, id).toBeLessThan(up.y - 2);
-      expect(low.x, id).toBeGreaterThan(8);
-      expect(low.y, id).toBeGreaterThan(4);
-    }
-  });
-
   it("the left view, which faces the other way, reaches the way it faces", () => {
     const pose = { ...restPose(), armR: 0.6 };
     const { armR } = plazaArms(
@@ -369,7 +336,6 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
 
 it("a champion that isn't redesigned turns its arms by the pose alone", () => {
   expect(plazaDesign("mystowl")).toBeUndefined();
-  expect(rodHand("voltkit")).toBeNull();
   for (const key of Object.keys(EMOTE_MOVES)) {
     const pose = emotePose(EMOTE_MOVES[key], 0.75, 1),
       arms = plazaArms(
