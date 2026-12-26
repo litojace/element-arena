@@ -60,6 +60,22 @@ ways to them for a skill. Lumiwick's rings go through `lanternRing`
 - Low draws fewer flames, lower ones, and no dark edge. Reduce motion stands
   still on one picture and fades. Neither is ever without its fire.
 
+## What it leaves in the floor
+
+Once a fire is out, its burn stays a moment, drawn by the shared floor marks
+([floor-marks.md](floor-marks.md)). Call `leftBurnt(fx, look, tones, { x, y, r })`
+(`fire/left-burnt.ts`) once, as it strikes or as it ends:
+
+| Look (`floor-marks/looks/fire.ts`) | For                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------- |
+| `SCORCH`                           | a blast or a bed of coals: soot, ash, embers                            |
+| `BURNT_DENT`                       | the heaviest only (Sunfire Pillar, Lumiwick's dive): short cracks in it |
+| `SINGED`                           | fire that ran over it: a strip, a cone or a spot, a shade               |
+
+Its embers are out within half a second, then it is matt: gold and red on the
+floor mean it still burns, so they never outlast the damage. Fire that burns on
+(the lava, the coals, burning wax) is drawn by its own skill, not as a mark.
+
 ## Painting it
 
 The four sheets are painted by a script, as heat in grays, and shipped as

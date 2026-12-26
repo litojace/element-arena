@@ -14,10 +14,12 @@ import {
 } from "../../fx-kits";
 import { burr, huskQuarter } from "../../ultimate-fx/burr";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
+import { SCORCH } from "../../floor-marks/looks/fire";
+import { leftBurnt } from "../../fire/left-burnt";
 import { fireRing } from "../../fire/ring";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTongue, flare } from "../../ultimate-fx/flames";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
@@ -33,7 +35,9 @@ const SIZE = 16,
   HIGH = 380,
   /** After it lands: the fire is out in the first, all gone in the second (s). */
   BURNS = 0.42,
-  LIES = 1.05;
+  LIES = 1.05,
+  /** How far out it scorches the floor, of its radius. */
+  BURNT = 0.72;
 
 /** Up off her tail and off the screen's top. */
 const RISES = 340;
@@ -147,6 +151,7 @@ function land(scene: Phaser.Scene, z: Zone) {
     r = z.radius,
     split = (hash(z.id) - 0.5) * 0.7;
   fx.shake(150, 0.004);
+  leftBurnt(fx, SCORCH, tones, { x: z.x, y: z.y, r: r * BURNT });
   fx.burst({
     x: z.x,
     y: z.y,
@@ -164,7 +169,7 @@ function land(scene: Phaser.Scene, z: Zone) {
     const t = k * LIES,
       burn = Math.min(1, t / BURNS),
       left = 1 - smoothstep(0.62, 1, k);
-    mark(fx, z, 1, tones, 1 - smoothstep(0.35, 0.9, burn));
+    mark(fx, z, 1, tones, struckEdge(t));
     fx.glow(z.x, z.y - 6, r * 0.6, tones.gold, 0.6 * (1 - burn), true);
     if (burn < 1) ringRunsOut(fx, z, burn, tones);
     // The burr in two, falling open to either side.

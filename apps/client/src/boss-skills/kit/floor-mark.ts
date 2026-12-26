@@ -7,11 +7,18 @@ import type { Landing } from "./landings";
 import type { Stage } from "./stage";
 
 /** Draws `mark`, left by `hit`, this frame. */
-export function drawMark(stage: Stage, hit: Landing, mark: Mark) {
-  const { age, cast } = hit,
+export function drawMark(
+  stage: Stage,
+  hit: Landing,
+  mark: Mark,
+  /** The age at which it struck. */
+  from = 0,
+) {
+  const { cast } = hit,
+    age = hit.age - from,
     // A still stage fades with it; its mark is laid on the floor's own layer.
-    alpha = leftOf(age, clearsAt(hit, stage.state)) * stage.show;
-  if (alpha <= 0.01) return;
+    alpha = leftOf(hit.age, clearsAt(hit, stage.state, from)) * stage.show;
+  if (age < 0 || alpha <= 0.01) return;
   mark.look.paint(
     stage.marks,
     viewOf(mark, {

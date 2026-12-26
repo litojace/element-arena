@@ -1,9 +1,4 @@
 import { describe, expect, it } from "vitest";
-import {
-  burntPath,
-  walked,
-  type BurntSpot,
-} from "../../apps/client/src/ultimate-fx/burnt-path";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
@@ -116,29 +111,5 @@ describe("an outline without the points nobody misses", () => {
       { x: 0, y: 9 },
     ];
     expect(thinned(three, 0.2)).toEqual(three);
-  });
-});
-
-describe("the burns a pillar leaves", () => {
-  // The middle of its soot and two edges that glow, for six tears of each of
-  // two sizes.
-  const all = (1 + 2) * 6 * 2;
-  /** The edges drawn by a pillar that burns `spots` spots in a row. */
-  function edgesOf(spots: number, id: number) {
-    const { g, shapes } = paper(),
-      fx: any = { floorSolid: g, time: 5000 },
-      path: BurntSpot[] = [];
-    for (let i = 0; i < spots; i++) {
-      walked(path, { id, x: i * 50, y: 0, radius: 90 } as any, fx.time);
-      burntPath(fx, path, 90, id);
-      fx.time += 200;
-    }
-    return new Set(shapes.map((s) => s.points)).size;
-  }
-  it.each([1, 7, 23, 104])("use every tear within six spots (%d)", (id) => {
-    expect(edgesOf(6, id)).toBe(all);
-  });
-  it("are never torn anew after that, however far it walks", () => {
-    expect(edgesOf(400, 7)).toBe(all);
   });
 });

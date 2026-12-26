@@ -4,9 +4,11 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
+import { leftBurnt } from "../../fire/left-burnt";
+import { SCORCH } from "../../floor-marks/looks/fire";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTail, type FlameShape } from "../../ultimate-fx/flames";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
 import { lavaFloor } from "../../ultimate-fx/lava-floor";
 import { landmark } from "../../fx-bits/landmarks";
@@ -22,7 +24,9 @@ import { scorched } from "../scorched";
 const ERUPTS = 900,
   SLABS = 7,
   /** The pit's share of the blast. */
-  PIT = 0.6;
+  PIT = 0.6,
+  /** How far out it scorches the floor, of its radius. */
+  BURNT = 0.76;
 
 /** The fire off its tail: a long tongue between two shorter, all to a point. */
 const STREAMS: readonly {
@@ -116,7 +120,8 @@ function blobs(
     if (k <= 0) continue;
     const way = ((i + 0.6 * hash(s + 1)) / n) * TAU,
       size = 5.5 + 4 * hash(s + 2),
-      far = r * (0.72 + 0.2 * hash(s + 3)),
+      // Its splat lies inside of what is hit.
+      far = r * (0.68 + 0.2 * hash(s + 3)) - size,
       p = onRing(x, y, far * Math.min(1, k), way);
     if (k < 1) {
       const high = 62 * 4 * k * (1 - k),
@@ -177,6 +182,7 @@ function erupts(
     r = a.explosion ?? 110,
     seed = Math.round(x * 3 + y * 7);
   fx.shake(170, 0.005);
+  leftBurnt(fx, SCORCH, tones, { x, y, r: r * BURNT });
   fx.burst({
     x,
     y,
@@ -193,11 +199,11 @@ function erupts(
   shot(ERUPTS, (k) => {
     const t = (k * ERUPTS) / 1000,
       // What hits is over at once: the pit is dark a third of a second on.
-      hot = 1 - smoothstep(0.14, 0.42, t),
+      hot = 1 - smoothstep(0.14, 0.36, t),
       left = 1 - smoothstep(0.5, 1, k),
       opens = fx.reduced ? 1 : ease(Math.min(1, t / 0.09));
     fx.essential(() => {
-      const shows = 1 - smoothstep(0.18, 0.4, t);
+      const shows = struckEdge(t);
       fx.floorSolid
         .fillStyle(tones.body, 0.2 * shows)
         .fillEllipse(x, y, r * 2, r * 2 * SQ, 56);

@@ -34,8 +34,14 @@ export function lay(
   alpha: number,
   draw: (g: G, alpha: number) => void,
   grown = 1,
+  /** All of it in this one, which its name need not say. */
+  color?: number,
 ) {
-  drawn.put(g, name, at.x, at.y, alpha, draw, { wider: grown, higher: grown });
+  drawn.put(g, name, at.x, at.y, alpha, draw, {
+    wider: grown,
+    higher: grown,
+    color,
+  });
 }
 
 /** The waves an outline is made of: how many times round, and how deep. */
@@ -87,6 +93,8 @@ export function softPatch(
   color: number,
   dark: number,
   alpha: number,
+  /** Its middle. */
+  { x, y }: Pt = { x: 0, y: 0 },
 ) {
   const out = Array.from({ length: AROUND + 1 }, (_, i) => {
       const a = ((i % AROUND) / AROUND) * TAU;
@@ -97,7 +105,12 @@ export function softPatch(
     const [outer, outerShare] = RINGS[n];
     band.begin();
     for (const p of out)
-      band.add(p.x * outer, p.y * outer, p.x * inner, p.y * inner);
+      band.add(
+        x + p.x * outer,
+        y + p.y * outer,
+        x + p.x * inner,
+        y + p.y * inner,
+      );
     // The plain style first: Phaser's Canvas renderer knows no other.
     g.fillStyle(color, (at(outerShare) + at(share)) / 2);
     g.fillGradientStyle(
@@ -114,7 +127,9 @@ export function softPatch(
   });
   const [middle] = RINGS[RINGS.length - 1];
   g.fillStyle(color, dark * alpha).fillPoints(
-    out.slice(0, AROUND).map((p) => ({ x: p.x * middle, y: p.y * middle })),
+    out
+      .slice(0, AROUND)
+      .map((p) => ({ x: x + p.x * middle, y: y + p.y * middle })),
     true,
   );
 }

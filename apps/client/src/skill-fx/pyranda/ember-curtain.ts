@@ -5,6 +5,8 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { ease, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { floorLane } from "../../fx-bits/floor-lane";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
+import { leftBurnt } from "../../fire/left-burnt";
+import { SINGED } from "../../floor-marks/looks/fire";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
@@ -133,10 +135,16 @@ const curtains = drawnMemory<Zone, null>(
   (z) => String(z.id),
   () => null,
   // Its time is up: the fire takes what is left, up to the rod.
-  (scene, z) =>
+  (scene, z) => {
+    const fx = fxFor(scene),
+      tones = fireTones(z.color, "coals");
+    leftBurnt(fx, SINGED, tones, {
+      ...along(z, -1),
+      r: THICK,
+      angle: z.angle ?? 0,
+      long: z.radius * 2,
+    });
     shotOn(scene)(GOES, (k) => {
-      const fx = fxFor(scene),
-        tones = fireTones(z.color, "coals");
       strip(fx, z, tones, edgeLeft((k * GOES) / 1000));
       curtain(
         fx,
@@ -148,7 +156,8 @@ const curtains = drawnMemory<Zone, null>(
         },
         tones,
       );
-    }),
+    });
+  },
 );
 
 function hanging(g: G, z: Zone, progress: number) {

@@ -81,7 +81,6 @@ by.
 - Lighter: something bright or an edge line stays after the hit is over; it goes sooner. Nothing is added.
 - Mend: what is there is cut in one frame, or goes the wrong way; it fades.
 - Add: a real blow that leaves nothing; one small matt mark from the shared kit.
-- **Fire**: the fire session's (claude/fire-2-0), drawn by it through this kit.
 
 ### Champions
 
@@ -97,8 +96,16 @@ by.
 |           | Static Clamp                           | grey blot 26 px, 2.5 s                                                                 | Mend: a small forked burn, 1.8 s                                                        |
 |           | Live Wire                              | nothing                                                                                | Fine                                                                                    |
 |           | Electromagnet (ult)                    | ring gone 0.30; the magnet sinks by 0.64, floor whole                                  | Add: a small crack where it broke through                                               |
-| Cindrake  | all five                               | tints, pit 0.9, hot edge 0.4, cracks cut in one frame                                  | Fire                                                                                    |
-| Pyranda   | all five                               | soot 1.5 (Chestnut Storm), otherwise little; glows cut                                 | Fire                                                                                    |
+| Cindrake  | Cinder Snap                            | nothing                                                                                | Fine: a quick jab                                                                       |
+|           | Magma Leap                             | pit 0.9, gold edge 0.4, splats 10 px past the blast                                    | Add: a scorch, 2.6 s; edge first, splats inside                                         |
+|           | Heat Cracks                            | tint and glow cut in one frame                                                         | Mend: they fade with the edge                                                           |
+|           | Crest Flare                            | nothing                                                                                | Add: a light singe over the cone, 2 s                                                   |
+|           | Sunfire Pillar (ult)                   | burns along its way, hot 0.9 s after it left; lava 1.2                                 | Mend: matt scorches along its way; a burnt dent where it last stood, 3.2 s              |
+| Pyranda   | Ember Lob                              | nothing                                                                                | Fine: too small                                                                         |
+|           | Chestnut Mortar                        | gold edge 0.38, no scorch                                                              | Add: a scorch, 2.6 s; edge first                                                        |
+|           | Hot Coals                              | glow cut in one frame; coals 0.48                                                      | Mend: the glow fades; a scorch under them, 2.6 s                                        |
+|           | Ember Curtain                          | nothing                                                                                | Add: a light singe along it, 2 s                                                        |
+|           | Chestnut Storm (ult)                   | soot 1.5, gold edge 0.45                                                               | Mend: a scorch a blast, 2.6 s; edge first                                               |
 | Lumoth    | Glint, Wing Dust, Kindle               | nothing                                                                                | Fine: light and dust                                                                    |
 |           | Eyespot Flash                          | rays and gold edge 220 px to 0.53                                                      | Lighter: edge gone by 0.35                                                              |
 |           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Lighter: edge first, wings as before                                                    |
@@ -191,7 +198,11 @@ second after the hit; it now goes as it does without.
 |             | Fan Display                                       | splinters cut with 64% left                   | Mend: they fade                                                            |
 |             | Eclipse                                           | last 14% cut                                  | Mend                                                                       |
 |             | Umbral Prism                                      | cut in one frame with 99% left                | Mend: the clearest cut in the game                                         |
-| Lumiwick    | all                                               | soot 2.6, some edges and a crown cut          | Fire                                                                       |
+| Lumiwick    | Ember Rain                                        | soot 2.6                                      | Lighter: 1.5 s                                                             |
+|             | Dive-bomb                                         | a wax crown; its lane's edge cut              | Add: broken floor round the crown; edge fades                              |
+|             | Flame Ring                                        | soot close behind it                          | Add: singed spots where it ran, 0.9 s                                      |
+|             | Scorched Earth, Bound Wicks                       | edge cut, or lit for 0.45                     | Lighter: edge first                                                        |
+|             | Hot Gust, Heat Mark, Snuffing Gale                | gone within 1.5                               | Fine                                                                       |
 | Storm Twins | Chain Lightning                                   | gold circle 200 px, 0.55                      | Lighter: gone by 0.3                                                       |
 |             | Link Beam                                         | its band cut in one frame                     | Mend: it dims                                                              |
 |             | Static Field                                      | filings 0.6; blue fill and edge cut           | Mend: they fade with the filings                                           |

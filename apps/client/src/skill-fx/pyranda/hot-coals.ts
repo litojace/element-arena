@@ -4,6 +4,8 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
+import { leftBurnt } from "../../fire/left-burnt";
+import { SCORCH } from "../../floor-marks/looks/fire";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
@@ -24,7 +26,9 @@ const COALS = 27,
   THROWN = 0.24,
   FALLS = 0.13,
   BEAT = 0.3,
-  GOES = 480;
+  GOES = 480,
+  /** How far out they scorch the floor, of their radius. */
+  BURNT = 0.72;
 const ASH = 0x8d8280,
   BED = 0x241619;
 
@@ -88,16 +92,19 @@ const edge = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
 const beds = drawnMemory<Zone, Coal[]>(
   (z) => String(z.id),
   rakedOut,
-  (scene, z, coals) =>
+  (scene, z, coals) => {
+    const fx = fxFor(scene),
+      tones = fireTones(z.color, "coals");
+    leftBurnt(fx, SCORCH, tones, { x: z.x, y: z.y, r: z.radius * BURNT });
     shotOn(scene)(GOES, (k) => {
-      const fx = fxFor(scene),
-        tones = fireTones(z.color, "coals"),
-        heat = edgeLeft((k * GOES) / 1000),
+      const heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
       for (const c of coals) charcoal(fx.ground, c, 0.6 * heat, 1, tones, left);
       edge(fx, z, tones, heat);
-    }),
+      fx.glow(z.x, z.y, z.radius * 0.75, tones.body, 0.2 * heat, true);
+    });
+  },
 );
 
 function burning(g: G, z: Zone, progress: number) {

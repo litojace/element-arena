@@ -14,7 +14,6 @@ import {
   drawRing,
   drawRingGone,
   drawRingStart,
-  GUTTERS,
   RING_LIFE,
   ringsNow,
   ringWarning,
@@ -99,7 +98,7 @@ export function drawLumiwickSkills(
   ))
     // Both only fade: the same under Reduce motion.
     if (g.kind !== "ring") drawSet(stage, g as typeof g & Wax);
-    else if (g.age < GUTTERS) drawRingGone(stage, g);
+    else drawRingGone(stage, g);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     // Still, its lanterns are up.
     playMoment(stage, m, MOMENT_LIFE, drawMoment, { beaten: 1.9 });
