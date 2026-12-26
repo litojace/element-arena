@@ -63,4 +63,24 @@ describe("a boss that attacks on cue", () => {
     );
     expect(arena.raid).toMatchObject({ ...chapter, trait: undefined });
   });
+
+  it("wears both twins down once, as the film starts", () => {
+    const { arena } = raid();
+    const twins = [{ stagger: 0 }, { stagger: 0 }];
+    Object.assign(arena.raid, { twins });
+    const boss = bossOnCue(cue({ stagger: 90 }), () => raid().arena);
+    boss.before(arena, -1);
+    expect(twins).toEqual([{ stagger: 0 }, { stagger: 0 }]);
+    boss.before(arena, 0);
+    expect(twins).toEqual([{ stagger: 90 }, { stagger: 90 }]);
+    twins[0].stagger = 100;
+    boss.before(arena, 1);
+    expect(twins[0].stagger).toBe(100);
+  });
+
+  it("says when there are no twins to wear down", () => {
+    const { arena } = raid();
+    const boss = bossOnCue(cue({ stagger: 90 }), () => raid().arena);
+    expect(() => boss.before(arena, 0)).toThrow("no twins to wear");
+  });
 });

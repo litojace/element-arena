@@ -31,6 +31,9 @@ export type BossCue = {
   chapter?: { phase: number; peril: number };
   /** A run without a trait (a real run often has none; raid.ts raidTraitFor). */
   plain?: true;
+  /** How far the Storm Twins are worn down as it starts, 0 to 100: at 100 one
+   * is staggered, its core open. */
+  stagger?: number;
 };
 
 /** The raid's own rolls (its seed, its picks), the same ones for each seed. */
@@ -70,6 +73,14 @@ function lookAtUs(arena: any) {
   for (const p of arena.players) if (p.raidBoss) p.angle = Math.PI / 2;
 }
 
+/** Wears both twins down that far, once. */
+function wear(arena: any, { stagger }: BossCue) {
+  if (stagger === undefined) return;
+  const twins = arena.raid.twins;
+  if (!twins) throw new Error(`boss: ${arena.raid.boss} has no twins to wear`);
+  for (const twin of twins) twin.stagger = stagger;
+}
+
 /** Starts the attack now, at its target; the seconds until it lands. */
 function begin(arena: any, { kind, target = 0 }: BossAttack): number {
   if (kind === "shield") {
@@ -105,6 +116,7 @@ export function bossOnCue(cue: BossCue, rehearsal: () => any) {
     before(arena: any, frame: number) {
       arena.nextAttack = Infinity;
       chapter(arena, cue);
+      if (frame === 0) wear(arena, cue);
       // One that travels stays put till its warning is over.
       if (!cue.travels || frame < Math.round(cue.attacks[0].lands * FPS))
         hold(arena, cue);
