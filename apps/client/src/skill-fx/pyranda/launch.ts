@@ -3,7 +3,8 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import type { Follow, Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import { fireTones, flameTail, flare } from "../../ultimate-fx/flames";
+import { fireTones } from "../../fire/tones";
+import { flameTail, flare } from "../../ultimate-fx/flames";
 import type { Pt } from "../../ultimate-fx/solids";
 
 const FLARES = 240;
@@ -22,7 +23,7 @@ export function tailKindles(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     way = flicked(angle);
   shot(FLARES, (k) => {
     const tip = tailTip(at, x, y),
