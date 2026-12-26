@@ -7,7 +7,7 @@ Raid bosses were not measured.
 
 | Move | Reaches (px) | Drawn above/below | Short by |
 | --- | ---: | ---: | ---: |
-| Aftershock (Terradon) | 320 | 262 | **58** |
+| Aftershock, on whoever moves (Terradon) | 318 | 262 | **56** |
 | Leaf Storm's burst (Pangrove) | 298 | 246 | **52** |
 | Electromagnet, once it stands (Coilemur) | 248 | 205 | **43** |
 | Radiant Flare's pull (Lumoth) | 200 | 164 | 36 |
