@@ -39,8 +39,8 @@ const switches = (k: Kit) =>
     GUNMETAL,
     { span: [-14, -13, 14, 13], rim: 1.3 },
   ) +
-  lever(k, "s1", -6.6, true) +
-  lever(k, "s2", 6.6, false);
+  lever(k, "on", -6.6, true) +
+  lever(k, "off", 6.6, false);
 /** On its back: a transformer, its cooling fins and its two coils. */
 export const transformer: Piece = (k) =>
   plate(

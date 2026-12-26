@@ -11,9 +11,10 @@ import { INK, WARE } from "./ware";
  * proper office.
  */
 const HAT = {
+  // The brim clears its brows, which are drawn over whatever it wears.
   round:
-    "M37 88Q42 60 70 48Q84 36 100 35Q116 36 130 48Q158 60 163 88Q160 94 153 89Q130 76.6 100 76.6Q70 76.6 47 89Q40 94 37 88Z",
-  left: "M43 82Q48 60 74 49Q92 36 110 39Q130 44 144 62Q158 76 164 96Q160 103 152 97Q136 81 108 77.6Q78 75.6 54 87Q45 90 43 82Z",
+    "M37 88Q42 60 70 48Q84 36 100 35Q116 36 130 48Q158 60 163 88Q160 92 154 86Q130 70 100 70.6Q70 70 46 86Q40 92 37 88Z",
+  left: "M43 82Q48 60 74 49Q92 36 110 39Q130 44 144 62Q158 76 164 96Q160 103 152 97Q136 79 108 74.6Q78 71.6 54 84Q45 88 43 82Z",
 };
 /** The brim stands up in front of the crown: where one stops. */
 const TURNED = {
@@ -92,7 +93,7 @@ const CURLS = {
 } as const;
 /** Behind: the wig's own cap, three rows of rolls and a ribboned queue. */
 const NAPE =
-  "M53 82Q100 60 147 82Q152 104 139 118Q120 126 100 126Q80 126 61 118Q48 104 53 82Z";
+  "M53 80Q100 50 147 80Q152 104 139 118Q120 126 100 126Q80 126 61 118Q48 104 53 82Z";
 const ROWS = [
   { y: 116, xs: [74, 91, 109, 126] },
   { y: 103, xs: [61, 78, 122, 139] },
@@ -144,7 +145,11 @@ const hat = (k: Kit, { dir, stage }: TailorView) => {
       span: [48, 44, 150, 90],
       rim: 2,
       inner:
-        flat(`${TURNED[cut]}V20H40Z`, WARE.glaze, 0.55) +
+        flat(
+          `M30 96L${TURNED[cut].slice(1)}L172 104V20H30Z`,
+          WARE.glaze,
+          0.55,
+        ) +
         goldLine(TURNED[cut], 2) +
         gloss(
           dir === "left" ? "M50 78Q56 68 66 62.6" : "M45 82Q52 69 64 62",
@@ -155,7 +160,7 @@ const hat = (k: Kit, { dir, stage }: TailorView) => {
       ? ""
       : group(
           cockade(k),
-          dir === "left" ? "translate(108 62) scale(.86)" : "translate(122 62)",
+          dir === "left" ? "translate(108 62) scale(.86)" : "translate(122 58)",
         ))
   );
 };

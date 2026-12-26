@@ -183,7 +183,7 @@ const cowl =
 const shade = (dir: "down" | "left") =>
   flat(
     dir === "left"
-      ? "M58 78Q80 70 100 78L106 92Q92 80 60 86Z"
+      ? "M62.4 78Q80 70 100 78L106 92Q92 80 59.8 86Z"
       : "M60 92Q62 78 74 75Q100 69 126 75Q138 78 140 92Q130 80 100 80Q70 80 60 92Z",
     GUNMETAL.deep,
     0.36,

@@ -35,13 +35,13 @@ const head = (k: Kit, stage: number) =>
 /** Turned over about its own haft. */
 const turnedOver = (art: string) => group(mirrored(art), "translate(-200 0)");
 const haft = (k: Kit, top: number) =>
-  line(`M0 22V${top}`, INK, 7.6) +
-  line(`M0 21V${top}`, "#2e4354", 4.4) +
-  line(`M-1 20V${top}`, "#8fb8cc", 1.2, 0.8) +
+  line(`M0 14V${top}`, INK, 7.6) +
+  line(`M0 13V${top}`, "#2e4354", 4.4) +
+  line(`M-1 12V${top}`, "#8fb8cc", 1.2, 0.8) +
   line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", INK, 1.5) +
   insulator(k, "grip", `translate(0 ${top + 14}) scale(.8 .7)`, 1) +
-  plate(k, "butt", "M-4 20H4L0 28Z", GUNMETAL, {
-    span: [-4, 20, 4, 28],
+  plate(k, "butt", "M-4 12H4L0 20Z", GUNMETAL, {
+    span: [-4, 12, 4, 20],
     rim: 0.8,
   });
 const HELD = {

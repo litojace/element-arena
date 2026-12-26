@@ -164,7 +164,8 @@ describe("champion skin art", () => {
           );
           // Every mask or filter id is defined once per drawing.
           const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-          expect(new Set(defined).size).toBe(defined.length);
+          const twice = defined.filter((id, i) => defined.indexOf(id) !== i);
+          expect(twice, `${s.id} ${dir} ${stage}`).toEqual([]);
           for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
             expect(defined, `${s.id} ${dir}`).toContain(ref);
         }

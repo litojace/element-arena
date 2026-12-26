@@ -29,6 +29,8 @@ export const gauntlet =
         s,
         { span: [-9, -9, 9, 9], rim: 0 },
       ) +
+        // The light on its back lies under the fingers' ink, never over it.
+        flat("M-9.4 -4Q-10.6 0 -9.2 5L-7 5Q-7.8 0 -7 -4Z", s.edge, 0.5) +
         FINGERS.map(({ y, reach }, i) =>
           plate(
             k,
@@ -38,7 +40,6 @@ export const gauntlet =
             { span: [-8, y, 8, y + 6], rim: 1 },
           ),
         ).join("") +
-        flat("M-9.4 -4Q-10.6 0 -9.2 5L-7 5Q-7.8 0 -7 -4Z", s.edge, 0.5) +
         rivets(
           s,
           FINGERS.map(({ y }) => [-4.6, y + 2.8] as const),
