@@ -145,7 +145,19 @@ over it hid the arm that casts.
 
 - `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
   out. What hangs down from the fist keeps the paw's lean upright and is drawn
-  hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
+  hanging. A cord or a basket's handle is held with the knuckles up:
+  `lean: hangingFrom({ dir, arm })`, and the thumb then closes on it.
+- **The hand is as large as the other one** (owner, 26 Dec 2026: "Bàn tay cầm nắm vật
+  còn hơi nhỏ so với bàn tay bên tay còn lại"). The kit draws every fist, hooked paw
+  and open palm 1.16 times as wide as the champion's own free paw (`hand-size.ts`).
+  A costume gives no size. If the hand then hides a guard, a knot or a tassel, move
+  the grip along the thing; the thing keeps its size.
+- **The hand carries on from the forearm** (`hand-shape.ts`): `wrist` is where the
+  sleeve or the arm ends, under the cuff, and the hand goes from there to the grip.
+  Keep the turn between forearm and hand under about 35°. On a raised arm use
+  `raisedWrist(whose, at)`. `tests/unit/tailored-hand-size.test.ts` measures the size
+  and the turn in every costume; a wrist that bends more where nobody sees it is
+  listed there with its reason.
 - On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
   lean from the thing itself, a part of the way up from its foot. A short sleeve
   leaves a bare `forearm` of the champion's own; a handle that goes up behind the
@@ -208,6 +220,8 @@ picture, and the review sheet needs the same list in the same order.
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Whole and close up, while drawing                                        | `scripts/costumes-2-0/look.sh <folder> <champion>`                                                |
 | Paws, cuffs and held things in a strike                                  | `npx tsx scripts/costumes-2-0/raised-arms.ts <out.png> <champion>`                                |
+| Both hands close up, front, side and back; `ARMS=raised`, `STAGE=2`      | `npx tsx scripts/costumes-2-0/hands.ts <out.png> <skin,…>`                                        |
+| Hands on the rig: running, a basic attack, the ultimate                  | `npx tsx scripts/costumes-2-0/hand-moves.ts <out-prefix> <skin,…>`                                |
 | The same on the rig: at rest, walking, waving, casting, hit, celebrating | `NEW_ONLY=1 npx tsx scripts/champion-redesign/skin-moves.ts <out.png> <champion> $COLLECTION`     |
 | Texture area (at most 194,036, less if lower)                            | `COST_SKIN=$COLLECTION npx tsx scripts/champion-redesign/cost.ts <champion>`                      |
 | Its place in the ranks                                                   | `SKINS=$COLLECTION npx tsx scripts/costumes-2-0/tier-lineup.ts <out.png> <champion>…`             |
