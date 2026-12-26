@@ -315,7 +315,10 @@ describe("the end of a stage", () => {
     const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
     const { html, count, view } = await drawn(paid(T2_PAY, chest));
     expect(count(/class="rx-chest"/g)).toBe(1);
-    expect(html).toContain(t("storymap.chest.opening", { n: 6 }));
+    // Its two lines stand on the row's one.
+    expect(html).toContain(
+      plain(t("storymap.chest.opening", { n: 6 })).replace("\n", " · "),
+    );
     // The chest's coins in its own row, not summed into the first clear.
     expect(view.rewards[0]!.gain).toBe(`+${T2_PAY.coins}`);
     expect(html.slice(html.indexOf('class="rx-chest"'))).toContain(">60<");

@@ -33,6 +33,9 @@ const pictures = (items: readonly string[]) =>
   items.length
     ? `<span class="rx-items">${items.map((id) => cosmeticPicture(id)).join("")}</span>`
     : "";
+/** What happened and its stars, two lines in the string, on the row's one. */
+const chestTitle = (stars: number) =>
+  t("storymap.chest.opening", { n: stars }).replace("\n", " · ");
 /** A chest drawn ready and open, one over the other (chest-reveal.ts). */
 const chestPictures = (chapter: StoryPart["chapter"], stars: number) => {
   const art = (state: ChestState) =>
@@ -43,7 +46,7 @@ const chest = (
   chapter: StoryPart["chapter"],
   { stars, paid, titles }: StoryPart["chests"][number],
 ) =>
-  `<li class="rx-chest">${chestPictures(chapter, stars)}<b>${esc(t("storymap.chest.opening", { n: stars }))}</b><p class="rx-chest-prizes">${[
+  `<li class="rx-chest">${chestPictures(chapter, stars)}<b>${esc(chestTitle(stars))}</b><p class="rx-chest-prizes">${[
     paid.coins ? price(paid.coins) : "",
     paid.shards ? shardPrice(paid.shards) : "",
     paid.xp
