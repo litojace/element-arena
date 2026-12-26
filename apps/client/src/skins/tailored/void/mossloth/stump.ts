@@ -8,7 +8,8 @@ import {
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { opening, plate, rivets } from "../../armor/steel";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
-import { BARK, crystal, grain, mushroom, type Crystal } from "./deadwood";
+import { crystal, type Crystal } from "../../crystal";
+import { BARK, GLOW, grain, mushroom } from "./deadwood";
 
 /**
  * A hollow stump for a helm, broken off high up. Its light is still on inside,
@@ -124,10 +125,7 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
     }) +
     CROWNED[cut]
       .map((one, i) =>
-        crystal(k, `cr${i}`, {
-          ...one,
-          tall: one.tall * (0.86 + stage * 0.08),
-        }),
+        crystal(k, `cr${i}`, { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) }, GLOW),
       )
       .join("");
   return {

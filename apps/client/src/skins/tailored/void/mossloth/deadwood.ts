@@ -1,11 +1,11 @@
 import {
   dot,
-  flat,
   group,
   line,
   path,
 } from "../../../../champion-redesign/kit";
 import { plate, type Steel } from "../../armor/steel";
+import type { CrystalLight } from "../../crystal";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 
@@ -29,46 +29,12 @@ export const grain = (d: string) =>
   line(d, BARK.deep, 2.4, 0.9) +
   group(line(d, BARK.light, 0.9, 0.7), "translate(1.3 .4)");
 
-export interface Crystal {
-  x: number;
-  y: number;
-  tall: number;
-  half: number;
-  turn: number;
-}
-/** A crystal from its foot at (x, y): two faces, a ridge, its light inside. */
-export const crystal = (
-  k: Kit,
-  name: string,
-  { x, y, tall, half, turn }: Crystal,
-) => {
-  const shoulder = -tall * 0.72;
-  return group(
-    k.form(
-      `M${-half * 0.7} 3L${-half} ${shoulder}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
-      k.linear(
-        name,
-        [0, 3, 0, -tall],
-        [
-          [0, "#0e6f58"],
-          [0.45, BARK.rune],
-          [1, BARK.hot],
-        ],
-      ),
-      flat(
-        `M${half * 0.1} 3L${half * 0.2} ${shoulder + 4}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
-        "#0b8f6e",
-        0.6,
-      ) +
-        line(
-          `M${-half * 0.62} ${-tall * 0.1}L${-half * 0.68} ${shoulder + 2}`,
-          "#ffffff",
-          1.8,
-          0.9,
-        ),
-    ),
-    `translate(${x} ${y}) rotate(${turn})`,
-  );
+/** The light its crystals grew round. */
+export const GLOW: CrystalLight = {
+  root: "#0e6f58",
+  body: BARK.rune,
+  tip: BARK.hot,
+  far: "#0b8f6e",
 };
 /** A shelf of bracket fungus, seen a little from above, its gills alight. */
 export const bracket = (k: Kit, name: string) => {
