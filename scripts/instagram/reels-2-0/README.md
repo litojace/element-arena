@@ -44,6 +44,9 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                                      |
 | `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                 |
 | `timing.ts`                                           | when each shot shows                                                                                            |
+| `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
+| `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
+| `plaza-reel.ts`                                       | Reel 4 as data                                                                                                  |
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
 
 `openFight`, the words' look and the sound tools are Reel 30's
@@ -209,6 +212,9 @@ under one. Its frame is 1.67 s in, once no speck of earth lies on a friend, with
 ffmpeg -ss 1.6667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
 ```
 
+`cragmuff-cover` and `tidelotl-cover` are the same fights as their films, seen
+from nearer (`seenFrom` in `scripted.ts`).
+
 A champion Reel's cover is a frame of its film with the first line on it. When
 the line would lie over a face, film the fight again with another camera
 (`pyranda-cover`):
@@ -216,6 +222,20 @@ the line would lie over a face, film the fight again with another camera
 ```bash
 ffmpeg -ss 2.9 -i reels-2-0/raw/pyranda-cover.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]format=gbrp[a];[a][1]overlay=format=gbrp" -frames:v 1 -q:v 2 cover.jpg
 ```
+
+## Reel 4
+
+A day off in the Plaza, from noon to night: a goal, a race, an Orb Shower, a
+dance (`plaza-scenes.ts`). It is the game's own Plaza with its own rules, and
+only our people in it, in their default looks; `plaza-direct.ts` presses their
+sticks and buttons. It draws its chances from the shot's `seed`, so a shot comes
+out the same each time.
+
+The camera goes nearer than a player may zoom (`zoom`), or nobody would be big
+enough on a phone. The Plaza makes no sounds of its own in the game, so the Reel
+has only the Lobby's song, which breaks loose as the ball crosses the line
+(`GOAL` in `plaza-reel.ts`: move it when the shot changes). The game writes
+"GOAL!" over the goal itself: keep room for it under the Reel's own line.
 
 ## Reels 3, 5 and 6
 

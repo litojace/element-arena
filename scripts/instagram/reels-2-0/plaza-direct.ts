@@ -82,6 +82,7 @@ const send = (page: Page, presses: Press[], over: Place) =>
         for (const deed of deeds) {
           if ("jump" in deed) world.jump(id);
           if ("dash" in deed) world.dash(id);
+          if ("kick" in deed) world.kick(id, deed.kick[0], deed.kick[1]);
           if ("emote" in deed) world.emote(id, deed.emote, now);
           if ("gift" in deed) {
             const rainbow = deed.gift === "rainbow";

@@ -34,61 +34,65 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Ink",
         character: "shadopus",
-        from: [1318, 478],
+        from: [1318, 468],
         deeds: dancing(-2.2),
       },
       {
         id: "Hoot",
         character: "terradon",
-        from: [1384, 484],
+        from: [1384, 472],
         deeds: dancing(-1.1),
       },
     ],
-    look: { over: [1350, 270] },
+    zoom: 1.7,
+    look: { over: [1350, 285] },
   },
-  // A dash, a goal, and the keeper too late.
+  // One shot past the keeper, who is too late. The game stands its "GOAL!" by
+  // the goal where nobody is, so everybody plays below that.
   "plaza-goal": {
     seconds: 4,
     warm: 1.5,
     tod: 0.42,
     seed: 1,
-    ball: [2400, 912],
+    ball: [2500, 992],
     people: [
       {
-        id: "striker",
+        id: "Blaze",
         character: "cindrake",
-        from: [2230, 912],
+        from: [2382, 1005],
         deeds: [
-          { at: -0.1, walk: [2560, 912] },
-          { at: 0.42, dash: true },
-          { at: 0.62, walk: [2440, 965] },
-          { at: 1.5, emote: "🔥" },
+          { at: -0.1, walk: [2560, 1005] },
+          { at: 0.2, kick: [88, -88] },
+          { at: 0.35, walk: [2455, 1000] },
+          { at: 1, emote: "🔥" },
         ],
       },
       {
-        id: "mate",
+        id: "Rin",
         character: "tidefin",
-        from: [2330, 1080],
+        from: [2385, 1085],
         deeds: [
-          { at: -0.4, walk: [2440, 1040] },
-          { at: 1.3, walk: [2365, 985] },
-          { at: 1.9, jump: true },
-          { at: 2.7, jump: true },
+          { at: -0.4, walk: [2425, 1075] },
+          { at: 0.9, jump: true },
+          { at: 1.6, jump: true },
+          { at: 2.3, jump: true },
         ],
       },
       {
-        id: "keeper",
+        id: "Sunny",
         character: "sunbara",
-        from: [2545, 1010],
+        from: [2555, 1045],
         deeds: [
-          { at: -0.6, walk: [2545, 990] },
-          { at: 0.55, walk: [2545, 965] },
+          { at: -0.6, walk: [2555, 1012] },
+          { at: 0.45, walk: [2555, 985] },
         ],
       },
     ],
-    look: { over: [2505, 935] },
+    zoom: 1.8,
+    look: { over: [2508, 895] },
   },
-  // Clockwise from the start line: one of them forgets to jump.
+  // Clockwise from the start line: the one ahead, in the outer lane, forgets
+  // to jump, and the other two pass on the inside, one behind the other.
   "plaza-race": {
     seconds: 4,
     warm: 0.9,
@@ -98,53 +102,55 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "first",
         character: "halcyra",
-        from: [470, 725],
-        deeds: [{ at: -0.9, lap: 0.5, trips: [0] }],
+        from: [570, 690],
+        deeds: [{ at: -0.9, lap: 0.55, trips: [0] }],
       },
       {
         id: "second",
         character: "voltkit",
-        from: [375, 765],
-        deeds: [{ at: -0.9, lap: 0.2 }],
+        from: [470, 749],
+        deeds: [{ at: -0.9, lap: 0.15 }],
       },
       {
         id: "third",
         character: "coilemur",
-        from: [345, 700],
-        deeds: [{ at: -0.9, lap: 0.6 }],
+        from: [374, 779],
+        deeds: [{ at: -0.9, lap: 0.15 }],
       },
     ],
-    look: { follow: [0, 60], watchedFrom: [540, 930] },
+    zoom: 1.6,
+    look: { follow: [0, 30], watchedFrom: [540, 930] },
   },
-  // Orbs rain on the square, and everybody runs for them, each in a part of
-  // their own, so that nobody runs behind another.
+  // Half a minute into the shower the square lies full of orbs: three run in
+  // and clear it, each in a part of their own, so nobody runs behind another
+  // or under the words.
   "plaza-orbs": {
     seconds: 4,
-    warm: 6,
+    warm: 14,
     tod: 0.42,
-    shower: 7,
+    shower: 14,
     seed: 1,
     people: [
-      { id: "bouncer", character: "lumoth", from: [1145, 765] },
       {
         id: "low",
         character: "pyranda",
-        from: [1100, 950],
-        deeds: [{ at: -0.5, orbs: { x: [1040, 1290], y: [910, 985] } }],
+        from: [1090, 990],
+        deeds: [{ at: -0.2, orbs: { x: [1060, 1375], y: [935, 1040] } }],
       },
       {
         id: "right",
         character: "voltkit",
-        from: [1290, 730],
-        deeds: [{ at: -0.5, orbs: { x: [1200, 1380], y: [660, 785] } }],
+        from: [1290, 715],
+        deeds: [{ at: -0.2, orbs: { x: [1195, 1295], y: [680, 780] } }],
       },
       {
         id: "left",
         character: "coilemur",
-        from: [1060, 850],
-        deeds: [{ at: -0.5, orbs: { x: [1030, 1240], y: [805, 880] } }],
+        from: [1090, 860],
+        deeds: [{ at: -0.2, orbs: { x: [1060, 1240], y: [800, 925] } }],
       },
     ],
-    look: { over: [1215, 790] },
+    zoom: 1.7,
+    look: { over: [1225, 770] },
   },
 };

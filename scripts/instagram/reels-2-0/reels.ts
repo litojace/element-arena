@@ -8,6 +8,7 @@ import { onBeats, songFrom } from "./beats";
 import { CHAMPION_REELS } from "./champion-reels";
 import { STOP_BEATS } from "./lineup-layout";
 import { FPS } from "./plan";
+import { PLAZA_REEL } from "./plaza-reel";
 import { BLOW, PLAY_FREE, cutsOn, type Reel } from "./reel";
 import { ELEMENTS } from "./words";
 
@@ -123,5 +124,6 @@ export const REELS: Record<string, Reel> = {
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2, cut: true },
   },
+  "4-plaza": PLAZA_REEL,
   ...CHAMPION_REELS,
 };

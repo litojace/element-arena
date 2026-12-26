@@ -22,11 +22,14 @@ export type Deed = { at: number } & (
   | { lap: number; trips?: number[] }
   | { jump: true }
   | { dash: true }
+  /** Shoots the ball this way, if it is near enough (the KICK button). */
+  | { kick: Place }
   | { emote: PlazaEmote }
   | { pair: PlazaPairEmoteId; with: string }
   | { gift: "golden" | "rainbow" }
 );
 export type Visitor = {
+  /** Its name too, which a goal and the stage's screen show. */
   id: string;
   character: CharacterId;
   from: Place;
@@ -45,10 +48,11 @@ export type PlazaScene = {
    * people, a little behind them, as the game's own camera is; the player who
    * watches stands clear of it, left of `watchedFrom`. */
   look: { over: Place } | { follow: Place; watchedFrom: Place };
+  /** How many points of the filmed page a step of the Plaza takes, 2 at most
+   * (the ground turns soft): the picture is 540 / zoom by 960 / zoom. */
+  zoom: number;
   /** The ball where the shot's warm-up starts, instead of the middle. */
   ball?: Place;
-  /** The pitch's four own players take part. */
-  pitch?: true;
   /** What the game leaves to chance is drawn from this. */
   seed: number;
 };

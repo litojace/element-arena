@@ -16,8 +16,8 @@
  * charge" fix (#1796): cast it on a game that has it, or it runs sideways.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Look, Scene } from "./scene";
-import { scripted, type Fight } from "./scripted";
+import type { Look } from "./scene";
+import { seenFrom, type Fight } from "./scripted";
 
 /** Seconds (the film's) at which each charge sets off down its lane. */
 const FIRST = 1.4,
@@ -108,11 +108,9 @@ const PATHS: Record<string, Look[]> = {
     [10.0, 1130, 500, 880],
     [10.45, 1085, 510, 760],
   ],
+  // The Reel's cover: just before the first charge meets the stone, near, and
+  // below the court's wall, which is soft from this near.
+  "cragmuff-cover": [[0, 1128, 384, 690]],
 };
 
-export const CRAGMUFF_REEL: Record<string, Scene> = Object.fromEntries(
-  Object.entries(PATHS).map(([name, path]) => [
-    name,
-    scripted({ ...STORY, path }),
-  ]),
-);
+export const CRAGMUFF_REEL = seenFrom(STORY, PATHS);

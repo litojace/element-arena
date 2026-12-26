@@ -77,3 +77,15 @@ export function scripted(fight: Fight): Scene {
     ultNames: false,
   };
 }
+
+/** One fight filmed once for each camera: what it is called, and its path. */
+export const seenFrom = (
+  story: Omit<Fight, "path">,
+  paths: Record<string, Look[]>,
+): Record<string, Scene> =>
+  Object.fromEntries(
+    Object.entries(paths).map(([name, path]) => [
+      name,
+      scripted({ ...story, path }),
+    ]),
+  );

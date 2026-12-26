@@ -9,6 +9,8 @@ export const SONGS = {
   // Measured too; its bars open on its second beat, as its first strong hit
   // does (9.0 s: docs/music.md, the story's cue).
   pvp: { bpm: 140, first: 60 / 140 },
+  // Exactly 75 bars from its first sample (docs/music.md).
+  lobby: { bpm: 105, first: 0 },
 } as const;
 export type Song = keyof typeof SONGS;
 

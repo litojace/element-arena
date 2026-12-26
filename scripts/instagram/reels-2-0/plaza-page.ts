@@ -4,6 +4,7 @@
  */
 import { expect, type Browser, type Page } from "@playwright/test";
 import { ORB_SHOWER } from "../../../packages/shared/src/plaza";
+import { PLAZA_BALL_RULES } from "../../../packages/shared/src/plaza-ball";
 import { openPlaza } from "../../../tests/visual/helpers";
 import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
@@ -11,12 +12,17 @@ import { player } from "../../app-store/scenes";
 import { PAGE } from "./plan";
 import type { PlazaScene, Visitor } from "./plaza-scene";
 
-/** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
-const NEAREST = 99;
 /** How far left of the picture's middle the one who watches stands (px). */
 const ASIDE = 430;
 
 const FILMED: Patches = {
+  "plaza/plaza-surround.ts": [
+    [
+      "Math.min(base * 1.8, 1.5)",
+      "2",
+      "nearer than a player may zoom, for a picture this tall",
+    ],
+  ],
   "plaza/plaza-scene.ts": [
     [
       "cam.x += (want.x - cam.x) * camK(5);",
@@ -49,16 +55,21 @@ const FILMED: Patches = {
   ],
 };
 
-/** Chance, from a seed (mulberry32), before the page's own scripts run. */
+/**
+ * Chance, from a seed (mulberry32), before the page's own scripts run. How
+ * often they ask while they load differs from run to run, so `gather` gives
+ * the Plaza a chance of its own (`__chance`).
+ */
 const seeded = (page: Page, seed: number) =>
   page.addInitScript((seed) => {
-    let a = seed;
-    Math.random = () => {
+    const chance = (a: number) => () => {
       a = (a + 0x6d2b79f5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
     };
+    (window as any).__chance = chance;
+    Math.random = chance(seed);
   }, seed);
 
 /**
@@ -86,7 +97,10 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
     content: `body *:not(:has(#pz-cv)):not(#pz-cv) { visibility: hidden !important; }
       #pz-cv { visibility: visible !important; }`,
   });
-  await page.evaluate((z) => (window as any).__plaza.setZoom(z), NEAREST);
+  await page.evaluate((zoom) => {
+    const { setZoom, zoomRange } = (window as any).__plaza;
+    setZoom(zoom / zoomRange().base);
+  }, scene.zoom);
   return { page, context };
 }
 
@@ -96,30 +110,33 @@ export async function gather(page: Page, scene: PlazaScene) {
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
   const watch = [x - ASIDE, y];
   await page.evaluate(
-    ({ people, watch, tod, ball, pitch }) => {
+    ({ people, watch, tod, ball, seed, rules }) => {
       const w = window as any,
         world = w.__plazaWorld;
       w.__plaza.setTod(tod);
       w.__plazaPosition(watch[0], watch[1]);
       w.__plaza.place({ x: watch[0], y: watch[1], vx: 0, vy: 0 });
       for (const { id, character, from } of people as Visitor[]) {
-        world.join(id, `acct-${id}`, {
+        const profile = {
           name: id,
           title: null,
           titleColor: null,
           level: 9,
           character,
           skin: null,
-        });
+        };
+        world.join(id, `acct-${id}`, profile, Date.now(), rules);
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
       }
       // The Plaza would send its own townsfolk in, in outfits.
       world.syncFolk = () => {};
+      world.random = w.__chance(seed);
       for (const copy of world.copies.values()) {
         copy.folk = [];
-        if (!pitch) copy.bots = [];
+        const { match } = copy.pitch;
+        match.bots = [];
         if (ball)
-          Object.assign(copy.ball, { x: ball[0], y: ball[1], vx: 0, vy: 0 });
+          Object.assign(match.ball, { x: ball[0], y: ball[1], vx: 0, vy: 0 });
       }
     },
     {
@@ -127,7 +144,8 @@ export async function gather(page: Page, scene: PlazaScene) {
       watch,
       tod: scene.tod,
       ball: scene.ball,
-      pitch: scene.pitch,
+      seed: scene.seed,
+      rules: PLAZA_BALL_RULES,
     },
   );
 }
@@ -149,7 +167,7 @@ export const everybodyReady = (page: Page, people: Visitor[]) =>
           },
           people.map((p) => p.character),
         ),
-      { timeout: 120_000 },
+      { timeout: 300_000 },
     )
     .toEqual([]);
 

@@ -13,6 +13,9 @@ import { OUT } from "./plan";
 import { EDITS } from "./trials";
 import { cutsOf, framesOf } from "./timing";
 
+/** Whose first snapshot a moment sounds on, in a Reel that hears no fight. */
+const ANY_FIGHT = "roster-duel";
+
 for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
   test(name, async ({ page }) => {
     test.setTimeout(600_000);
@@ -29,5 +32,5 @@ for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
     const moments = new Set(reel.hits.flatMap((h) => Object.keys(h.sounds)));
     for (const moment of moments as Set<MomentName>)
       // prettier-ignore
-      await renderMoment(page, `${OUT}/sound/${moment}.wav`, moment, heard[0].film);
+      await renderMoment(page, `${OUT}/sound/${moment}.wav`, moment, heard[0]?.film ?? ANY_FIGHT);
   });
