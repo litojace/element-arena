@@ -41,8 +41,22 @@ export const blossom = (k: Kit) =>
   }) +
   dot(0, 0, 3, 3, "#c9782c") +
   dot(-0.8, -0.8, 1, 1, "#ffe3a0");
-/** On the cloth: a bundle of three short sticks of the bark, tied. */
+/** A curled quill lying on its side, the roll of it showing at one end. */
+const curled =
+  line("M-2.6 0H4.4", "#8f5230", 4.4) +
+  line("M-2.6 0H4.4", "#d59a6a", 3.2) +
+  line("M-1.4 -0.7H4.2", "#efc79c", 0.8) +
+  dot(-3, 0, 2.5, 2.5, "#8f5230") +
+  dot(-3, 0, 1.8, 1.8, "#efc79c") +
+  line("M-3.9 0.2Q-3.2 -1.3 -2.2 -0.3Q-2 0.9 -3 0.8", "#8f5230", 0.7);
+/** Star anise: six pods, a seed in each of the open ones. */
+const anise = Array.from({ length: 6 }, (_, i) =>
+  group(
+    dot(0, -2.1, 0.95, 1.8, "#c98a5c") + dot(0, -2.3, 0.45, 0.6, "#6b351d"),
+    `rotate(${i * 60})`,
+  ),
+).join("");
+/** On the cloth: a quill of the bark with a star anise beside it. */
 export const PRINT =
-  line("M-2.4 -3.4V3.4M2.4 -3.4V3.4", "#d59a6a", 2) +
-  line("M0 -4.4V4.4", "#efc79c", 2.2) +
-  line("M-3.6 0.4H3.6", "#f2a6bf", 1.5);
+  group(curled, "translate(-1.6 1.6) rotate(-14)") +
+  group(anise, "translate(4 -3.4)");

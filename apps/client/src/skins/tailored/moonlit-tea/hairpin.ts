@@ -24,12 +24,15 @@ export const hairpin =
     art: (k: Kit) => string,
     size = 1,
     at: Record<RedesignView, PinSpot> = TEMPLE,
+    /** Over the right temple: the art turned over. */
+    onRight = false,
   ) =>
   (dir: RedesignView) =>
   (k: Kit) => {
-    const [x, y, turn] = at[dir];
+    const [x, y, turn] = at[dir],
+      flip = (dir === "up") !== onRight ? -1 : 1;
     return group(
       art(k),
-      `translate(${x} ${y}) rotate(${turn}) scale(${dir === "up" ? -size : size} ${size})`,
+      `translate(${x} ${y}) rotate(${turn}) scale(${flip * size} ${size})`,
     );
   };

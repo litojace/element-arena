@@ -14,7 +14,7 @@ One garment and one accessory: a summer robe and a hairpin (a comb for Tidefin).
 No light, no rich pattern, plainer than any costume of
 [Wa no Kokoro](wa-no-kokoro-references.md), the Legendary of the same region.
 What a champion wears on its head of its own goes for the hairpin; its weapon or
-signature stays (Tidefin's blade, Astrabun's mallet, Duskveil's lantern,
+signature stays (Tidefin's blade, Coilemur's magnet, Astrabun's mallet, Duskveil's lantern,
 Shadopus's blindfold, Pyranda's temple glyph and tail flame).
 
 ## For all of them
@@ -31,7 +31,7 @@ Shadopus's blindfold, Pyranda's temple glyph and tail flame).
   names it for formal dress.
 - **The hairpin is a kanzashi:** one ornament on a stick that ends in a bead
   (tama). Our choice: a fresh blossom in place of folded silk, and its place over
-  the left temple.
+  the left temple (the right one for Coilemur, whose magnet has the left ear).
 - Our choice: the tea greens, the pink obi for all, and a print at the hem alone.
 - No family crest: the chrysanthemum is only ever drawn from the side.
 
@@ -44,26 +44,26 @@ Sources: [Yukata](https://en.wikipedia.org/wiki/Yukata),
 
 ## Each tea, its flower and its hem
 
-| Champion  | Tea              | By the ear                                 | At the hem           |
-| --------- | ---------------- | ------------------------------------------ | -------------------- |
-| Voltkit   | Yuzu             | Yuzu blossom and a small yuzu              | Yuzu with a leaf     |
-| Cindrake  | Hibiscus         | Hibiscus                                   | Open flowers         |
-| Tidefin   | Seafoam          | A half-moon comb with foam painted on it   | Bubbles              |
-| Auralynx  | Lavender         | Three spikes in a twist of paper string    | Sprigs               |
-| Lumoth    | Jasmine          | Three jasmine stars                        | Jasmine              |
-| Mystowl   | Plum Blossom     | A plum twig                                | Round blossoms       |
-| Terradon  | Matcha           | The tea plant's white flower               | Two leaves and a bud |
-| Duskveil  | Black Sesame     | Sesame's hanging bells                     | Sesame seeds         |
-| Coilemur  | Honey Citrus     | Orange blossom on a slice of orange        | Honeycomb            |
-| Pyranda   | Cinnamon         | Cinnamon blossom and quills of bark        | Tied sticks          |
-| Glacelle  | Blue Peony       | A blue peony                               | Fallen petals        |
-| Halcyra   | Lotus            | A lotus from the side                      | A petal on water     |
-| Sunbara   | Osmanthus        | A sprig of orange osmanthus                | Fallen florets       |
-| Astrabun  | Sakura Mochi     | Cherry blossom and a rice cake in its leaf | Cherry petals        |
-| Wombolder | Roasted Chestnut | A chestnut, its leaves and catkins         | Chestnuts            |
-| Shadopus  | Indigo           | The indigo plant's rose pink flowers       | Rings of tie-dye     |
-| Pangrove  | Bamboo           | A pin cut from the cane, its leaves on     | Bamboo leaves        |
-| Mossloth  | Chrysanthemum    | A chrysanthemum from the side              | Loose petals         |
+| Champion  | Tea              | By the ear                                 | At the hem                      |
+| --------- | ---------------- | ------------------------------------------ | ------------------------------- |
+| Voltkit   | Yuzu             | Yuzu blossom and a small yuzu              | Yuzu with a leaf                |
+| Cindrake  | Hibiscus         | Hibiscus                                   | Open flowers                    |
+| Tidefin   | Seafoam          | A half-moon comb with foam painted on it   | Bubbles                         |
+| Auralynx  | Lavender         | Three spikes in a twist of paper string    | Sprigs                          |
+| Lumoth    | Jasmine          | Three jasmine stars                        | Jasmine                         |
+| Mystowl   | Plum Blossom     | A plum twig                                | Round blossoms                  |
+| Terradon  | Matcha           | The tea plant's white flower               | Two leaves and a bud            |
+| Duskveil  | Black Sesame     | Sesame's hanging bells                     | Sesame seeds                    |
+| Coilemur  | Honey Citrus     | Orange blossom on a slice of orange        | Honeycomb                       |
+| Pyranda   | Cinnamon         | Cinnamon blossom and quills of bark        | A curled quill and a star anise |
+| Glacelle  | Blue Peony       | A blue peony                               | Fallen petals                   |
+| Halcyra   | Lotus            | A lotus from the side                      | A petal on water                |
+| Sunbara   | Osmanthus        | A sprig of orange osmanthus                | Fallen florets                  |
+| Astrabun  | Sakura Mochi     | Cherry blossom and a rice cake in its leaf | Cherry petals                   |
+| Wombolder | Roasted Chestnut | A chestnut, its leaves and catkins         | Chestnuts                       |
+| Shadopus  | Indigo           | The indigo plant's rose pink flowers       | Rings of tie-dye                |
+| Pangrove  | Bamboo           | A pin cut from the cane, its leaves on     | Bamboo leaves                   |
+| Mossloth  | Chrysanthemum    | A chrysanthemum from the side              | Loose petals                    |
 
 - The tea plant's petals are white round many yellow stamens
   ([Tea plant](https://en.wikipedia.com/wiki/Tea_plant)). The indigo plant

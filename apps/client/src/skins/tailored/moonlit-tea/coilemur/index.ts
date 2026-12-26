@@ -18,7 +18,12 @@ export const COILEMUR = teaCostume({
   sleeves: SLEEVES.long,
   arms: { front, left, near: side, far },
   bow: tied(butterfly),
-  pin: hairpin(blossom, 0.86),
-  bareHead: true,
+  // By the other ear than its magnet.
+  pin: hairpin(
+    blossom,
+    0.86,
+    { down: [66, 67, -10], left: [93, 55.6, 0], up: [134, 67, 10] },
+    true,
+  ),
   more: { bareWrists: true },
 });
