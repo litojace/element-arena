@@ -22,6 +22,13 @@ export const KEEPER_NOTES = {
   ti: 11,
 } as const;
 
+/**
+ * The hum's `volume` on every chapter's "In the dark" page, where it is all
+ * that happens: the owner's choice by ear out of 1, 2.5 and 5 (22 Dec, #320).
+ * Everywhere else it stays at its own faint level.
+ */
+export const HUM_IN_THE_DARK = 2.5;
+
 export const NOTE_CUES = {
   mm: {
     recording: "story-mm",

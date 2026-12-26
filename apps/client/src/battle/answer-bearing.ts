@@ -9,6 +9,7 @@ import { setHudHidden, setHudStyle } from "../hud-dom";
 import { reducedMotion } from "../reduced-motion";
 import { underControls, type ControlSides } from "../raid-camera";
 import { keeperAnswer } from "../story/keeper-phase";
+import type { AnswerFrom } from "../story/keepers/keeper-view";
 
 /** What the phone's raid camera shows this frame (game px), and what covers it. */
 export interface AnswerViewport {
@@ -54,7 +55,7 @@ export function answerTarget(
 export function raidAnswer(
   raid: RaidState,
   now: number,
-  from: AnswerSpot,
+  from: AnswerFrom,
   v: AnswerViewport,
   follow: boolean,
 ): AnswerSpot | undefined {

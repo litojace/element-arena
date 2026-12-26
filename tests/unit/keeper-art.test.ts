@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { valueOf } from "../../apps/client/src/story/keeper-art/art-record";
 import {
@@ -35,6 +35,22 @@ describe("the Keepers' shipped art", () => {
       () => ({}) as HTMLCanvasElement,
     );
     expect(() => valueOf(record, canvases)).not.toThrow();
+  });
+
+  it.each(KEEPER_ART_IDS)("%s's pictures are packed", (id) => {
+    const { pictures } = JSON.parse(
+      readFileSync(`${PAINTED_DIR}${id}.json`, "utf8"),
+    );
+    const { packed } = JSON.parse(readFileSync(inputsNote(id), "utf8"));
+    expect(
+      packed,
+      `${id}'s pictures are as the browser wrote them: run \`python3 scripts/keeper-paint/pack.py ${id}\` (no pixel changes) and commit story/keeper-art/painted/`,
+    ).toEqual(
+      Array.from(
+        { length: pictures },
+        (_, n) => statSync(`${PAINTED_DIR}${id}-${n}.webp`).size,
+      ),
+    );
   });
 
   it("says which picture is missing", () => {

@@ -1,9 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { ECHO_ALPHA } from "../../apps/client/src/story/comic/comic-timing";
 import { previously } from "../../apps/client/src/story/comic/previously";
 import { MAX_SHEET_PIXELS } from "../../apps/client/src/story/comic/still-sheet";
 import { openComic } from "./comic-reading";
+import type { FigureAsk } from "./harness/comic-figures";
 
 // The figures of a panel that plays, on a phone: smooth outlines (LEAD,
 // 22 Dec: the champion's were in steps). A canvas skips pixels of a picture
@@ -231,4 +232,64 @@ test("Cragmuff has no glow round it in a comic", async ({ browser }) => {
     });
   expect(soft).toBeLessThan(0.012);
   await context.close();
+});
+
+/** Each ask as a comic paints it, on a page of their own. */
+async function figuresOf(page: Page, asks: readonly FigureAsk[]) {
+  await page.route("**/comic-figures-page", (r) =>
+    r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+  );
+  await page.goto("/comic-figures-page");
+  return page.evaluate(async (asks) => {
+    const path = "/comic-figures.ts";
+    const { comicFigures } = (await import(
+      /* @vite-ignore */ path
+    )) as typeof import("./harness/comic-figures");
+    return comicFigures(asks);
+  }, asks);
+}
+
+// A villager's wave and dance are little hops. Its still stood in the air,
+// and the panel, which stands a figure by its still, had it land that much
+// under its spot: Coral waved with her feet off the boardwalk (23 Dec).
+test("a villager that waves or dances stands where it stands idle", async ({
+  page,
+}) => {
+  const POSES = ["idle", "wave", "victory"] as const;
+  const WHO = ["coral", "puddle", "flurry", "snowball"] as const;
+  const asks = WHO.flatMap((who) =>
+    // (0.3 s in: when a comic takes its stills, high in the wave's hop.)
+    POSES.map((pose): FigureAsk => ({ who, pose, skin: null, at: 0.3 })),
+  );
+  const seen = await figuresOf(page, asks);
+  asks.forEach(({ who, pose }, i) => {
+    const idle = seen[i - (i % POSES.length)].figure;
+    // (A rig unit is about a hundredth of the villager.)
+    expect
+      .soft(
+        Math.abs(seen[i].figure.bottom - idle.bottom),
+        `${who}'s feet in its ${pose}, rig units from where it stands idle`,
+      )
+      .toBeLessThan(2);
+  });
+});
+
+// Tidelotl's shadow lies on the ground its rig stands on. Arms up it was held
+// over that ground, so the panel, which puts its lowest part on its spot, had
+// the shadow far below, down the front of the wall (LEAD, 23 Dec).
+test("Tidelotl with its arms up is as near its shadow as standing", async ({
+  page,
+}) => {
+  const [standing, armsUp] = await figuresOf(
+    page,
+    (["idle", "victory"] as const).map((pose): FigureAsk => ({
+      who: "tidelotl",
+      pose,
+      skin: null,
+    })),
+  );
+  expect(
+    Math.abs(armsUp.figure.bottom - standing.figure.bottom),
+    "rig units between its lowest part arms up and standing",
+  ).toBeLessThan(2);
 });

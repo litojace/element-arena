@@ -6,14 +6,15 @@
  */
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
-import { panelCaption } from "./comic-caption";
 import { BACKDROPS } from "./backdrops";
+import { panelCaption } from "./comic-caption";
 import type {
   ActorLeg,
   CameraShot,
   ComicActor,
   ComicPanel,
   Facing,
+  ThingInHand,
 } from "./comic-types";
 import { timingEnds, type PictureTiming } from "./timed-picture";
 
@@ -92,6 +93,7 @@ export function motionEnds(panel: ComicPanel) {
     for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
       if (s) ends.push(s.at + s.ms);
     for (const t of a.turns ?? []) ends.push(t.at);
+    if (a.has) ends.push(a.has.from ?? 0, a.has.until ?? 0);
     for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
       ends.push(b.at + 700);
     for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
@@ -99,7 +101,8 @@ export function motionEnds(panel: ComicPanel) {
   }
   for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
+  for (const b of panel.bubbles ?? [])
+    ends.push((b.until ?? b.at ?? 0) + BUBBLE_MS);
   if (panel.caption || panel.nextChapter)
     ends.push((panel.captionAt ?? 0) + 300);
   for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
@@ -137,6 +140,23 @@ export function shadeLeft(aloft: number, alpha: number, hop = 0) {
   };
 }
 
+/** How soon the shadow in a Keeper's own drawing is gone as it leaves the
+ *  ground, ms. */
+const OFF_GROUND_MS = 130;
+
+/**
+ * How much there is at `ms` of the shadow a Keeper's own drawing has under
+ * it. One without a shadow where it ends (in the water) has it only while it
+ * still stands where it `begins`: on its way over ice and through the air it
+ * would hang there, level with its feet (Tidelotl, 25 Dec).
+ */
+export function ownShadeAt(a: ComicActor, ms: number) {
+  if (!a.noShadow) return 1;
+  const leaves = a.begins && a.legs?.[0]?.at;
+  if (leaves === undefined) return 0;
+  return Math.min(1, Math.max(0, 1 - (ms - leaves) / OFF_GROUND_MS));
+}
+
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
   /** The move it plays from its pose flags now (idle, wave, victory, walk). */
@@ -148,6 +168,8 @@ export interface ActorFrame {
   dy: number;
   /** How high off the ground it is on its way, in percent of the panel. */
   aloft: number;
+  /** How much there is of its own drawing's shadow (ownShadeAt). */
+  ownShade: number;
   alpha: number;
   facing: Facing;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
@@ -208,6 +230,10 @@ export function heldAt(a: ComicActor, ms: number): AnimationState {
   for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
   return pose;
 }
+
+/** Whether a thing is in its hands `ms` into the panel (it may be handed on). */
+export const inHand = ({ from = 0, until }: ThingInHand, ms = Infinity) =>
+  ms >= from && (until === undefined || ms < until);
 
 /** Which way an actor looks at `ms`: its last turn by then, or its first way. */
 export function facingAt(a: ComicActor, ms: number): Facing {
@@ -305,6 +331,7 @@ export function actorFrame(
     dx: 0,
     dy: 0,
     aloft: a.floats ?? 0,
+    ownShade: ownShadeAt(a, still ? Infinity : ms),
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,

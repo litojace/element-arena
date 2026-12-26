@@ -1,16 +1,34 @@
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { fxFor } from "./fx-engine";
 import { noteTidelotl } from "./tidelotl-attack-fx";
-import { lowGraphics } from "./graphics-quality";
 import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
   highTideRise,
+  isRaider,
   TIDEWYRM,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
+import { inCompany } from "../../../packages/shared/src/raid-company";
+import {
+  drawPops,
+  popBubble,
+  soapBubble,
+  type Pop,
+} from "./world-art/tide-bubbles";
+import {
+  highAndDry,
+  seaLevel,
+} from "../../../packages/shared/src/story/nobody-leaves";
+import {
+  drawFifthIsland,
+  drawReefLine,
+  drawSeabedFrame,
+  putDuneFoot,
+  seabedPieces,
+} from "./story/keepers/tidelotl-sand";
 import type { RaidBossCue } from "./raid-boss-motion";
 import {
   beginMapFrame,
@@ -101,9 +119,18 @@ const progressOf = (w: RaidWarning, now: number) =>
  * the battle's density and the atlas near 7 MB of GPU memory (2 cost 13-15).
  */
 const LAGOON_K = 1.5;
-const lagoonKey = (R: number) => `lagoon-atlas-${R}`;
-const lagoonAtlas = (scene: Phaser.Scene, R: number) =>
-  mapAtlas(scene, lagoonKey(R), () => lagoonPieces(R), LAGOON_K);
+/** The islands' pieces for this raid; a story room's have its dry seabed too. */
+function lagoonAtlas(scene: Phaser.Scene, state: Snapshot) {
+  const R = islandRadius(state);
+  return state.story
+    ? mapAtlas(
+        scene,
+        `lagoon-atlas-${R}-story`,
+        () => [...lagoonPieces(R), ...seabedPieces(R)],
+        LAGOON_K,
+      )
+    : mapAtlas(scene, `lagoon-atlas-${R}`, () => lagoonPieces(R), LAGOON_K);
+}
 /** The islands' radius in this raid (Spring Tide makes them bigger). */
 const islandRadius = (state: Snapshot) =>
   state.raid?.islands?.[0]?.radius ??
@@ -112,11 +139,13 @@ const islandRadius = (state: Snapshot) =>
     : TIDEWYRM.islandRadius);
 /** Draw the lagoon's atlas now (the arena scene is being created), not mid-fight. */
 export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
-  if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, islandRadius(state));
+  if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, state);
 }
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;
+/** Tidelotl's size once the sea has left it: small enough for its own bubble. */
+const RESCUE_SIZE = 0.47;
 /** How long an island takes to go under, or to come back up (seconds). */
 const SINK_SECONDS = 0.9;
 interface IslandMemory {
@@ -143,8 +172,7 @@ export function drawLagoon(
   const islands = r.islands ?? [];
   const scene = g.scene;
   if (!scene) return;
-  const R0 = islandRadius(state);
-  const layers = beginMapFrame(g, lagoonAtlas(scene, R0));
+  const layers = beginMapFrame(g, lagoonAtlas(scene, state));
   if (!layers) return;
   const L = layers.under;
   const low = raidMapLow();
@@ -157,6 +185,7 @@ export function drawLagoon(
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
+  const together = inCompany(r, state.players.filter(isRaider).length);
   const rise = highTideRise(r, t);
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
@@ -169,6 +198,9 @@ export function drawLagoon(
     for (let j = 0; j < 7; j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
+  drawSeabedFrame(L, state, reduced);
+  // The shallows, ripples and foam round an island go out with the sea.
+  const sea = seaLevel(r.story?.rescue, t);
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;
@@ -219,7 +251,8 @@ export function drawLagoon(
     }
     if (dry <= 0) continue;
     const sb = an ? 0.955 + 0.045 * dry : 1;
-    L.put(N.base(R), x, y, { a: (flooded ? 0.4 : 1) * dry });
+    if (sea < 1) putDuneFoot(L, isl, (1 - sea) * dry);
+    L.put(N.base(R), x, y, { a: (flooded ? 0.4 : 1) * dry * sea });
     if (!flooded && !an && !low)
       for (let r2 = 0; r2 < 2; r2++) {
         const ph = reduced
@@ -228,7 +261,7 @@ export function drawLagoon(
         L.put("ripple", x, y, {
           s: (R + 5 + ph * 30) / 100,
           rot: r2 * 2.1 + i,
-          a: 0.5 * (1 - ph) * Math.min(1, ph * 5),
+          a: 0.5 * (1 - ph) * Math.min(1, ph * 5) * sea,
         });
       }
     // Foam where the flood laps at the shore, at R + 10.
@@ -248,11 +281,11 @@ export function drawLagoon(
       });
     const f = 0.5 + 0.5 * Math.sin(t * 1.3 * m + i * 1.7),
       fs = 1 + m * 0.01 * Math.sin(t * 1.4 + i);
-    L.put(N.foamA(R), x, y, { s: fs * sb, a: (0.45 + 0.55 * f) * dry });
+    L.put(N.foamA(R), x, y, { s: fs * sb, a: (0.45 + 0.55 * f) * dry * sea });
     L.put(N.foamB(R), x, y, {
       s: fs * sb,
       rot: 0.4,
-      a: (0.45 + 0.55 * (1 - f)) * dry,
+      a: (0.45 + 0.55 * (1 - f)) * dry * sea,
     });
     if (!low) {
       const gl = reduced ? 0.6 : Math.max(0, Math.sin(t * 2.3 + i * 2.1));
@@ -268,7 +301,7 @@ export function drawLagoon(
       );
     }
     // Under High Tide, show how full each island is (two fit).
-    if (flooded && r.partySize > 1 && !isl.sunk) {
+    if (flooded && together && !isl.sunk) {
       const on = state.players.filter(
         (pl) => !pl.raidBoss && pl.hp > 0 && Math.hypot(pl.x - x, pl.y - y) < R,
       ).length;
@@ -282,6 +315,8 @@ export function drawLagoon(
       }
     }
   }
+  drawReefLine(L, state, reduced);
+  drawFifthIsland(L, state, reduced);
 }
 
 /** High Tide's warning: the water's edge glows all round; get on an island. */
@@ -586,67 +621,6 @@ function whirlpool(
     .strokePath();
 }
 
-/**
- * An iridescent soap bubble (Tidelotl's): a clear, faintly tinted skin, a
- * rim that shifts pink, aqua and lavender round the edge, a bright window
- * of shine and a glint. `wob` squashes it a little (0 holds it still).
- */
-function soapBubble(
-  g: G,
-  x: number,
-  y: number,
-  r: number,
-  wob: number,
-  big = false,
-) {
-  const w = r * 2 * (1 + wob),
-    h = r * 2 * (1 - wob);
-  g.fillStyle(0xaaf0ff, big ? 0.14 : 0.18).fillEllipse(x, y, w, h);
-  g.lineStyle(r * 0.22, 0xd2f8ff, 0.16).strokeEllipse(x, y, w * 0.86, h * 0.86);
-  const arc = (
-    a0: number,
-    a1: number,
-    color: number,
-    lw: number,
-    alpha: number,
-  ) => {
-    g.lineStyle(lw, color, alpha).beginPath();
-    for (let i = 0; i <= 10; i++) {
-      const a = a0 + ((a1 - a0) * i) / 10,
-        px = x + (Math.cos(a) * w) / 2,
-        py = y + (Math.sin(a) * h) / 2;
-      if (i === 0) g.moveTo(px, py);
-      else g.lineTo(px, py);
-    }
-    g.strokePath();
-  };
-  const lw = big ? 3.5 : 2.6;
-  arc(Math.PI * 0.55, Math.PI * 1.25, 0xffa6d6, lw, 0.9);
-  arc(Math.PI * 1.25, Math.PI * 1.85, 0xb9c4ff, lw, 0.85);
-  arc(-Math.PI * 0.15, Math.PI * 0.55, 0x8ff3e6, lw, 0.9);
-  g.lineStyle(1.2, 0xffffff, 0.55).strokeEllipse(x, y, w, h);
-  g.fillStyle(0xffffff, 0.9).fillEllipse(
-    x - r * 0.36,
-    y - r * 0.4,
-    r * 0.55,
-    r * 0.32,
-  );
-  g.fillStyle(0xffffff, 0.8).fillCircle(
-    x + r * 0.38,
-    y + r * 0.36,
-    Math.max(1.4, r * 0.09),
-  );
-  g.lineStyle(Math.max(1, r * 0.07), 0xffffff, 0.45)
-    .beginPath()
-    .arc(x, y, r * 0.78, Math.PI * 0.15, Math.PI * 0.55, false)
-    .strokePath();
-}
-interface Pop {
-  x: number;
-  y: number;
-  r: number;
-  at: number;
-}
 /** What the bubbles and prisons were last frame, to pop the ones that went. */
 const popMemory = new WeakMap<
   G,
@@ -657,58 +631,6 @@ const popMemory = new WeakMap<
     pops: Pop[];
   }
 >();
-/** A bubble breaks: a ring of film, spray and a few shiny drops. */
-function popBubble(
-  g: G,
-  mem: { pops: Pop[] },
-  x: number,
-  y: number,
-  r: number,
-  at: number,
-  reduced: boolean,
-) {
-  if (reduced) return;
-  mem.pops.push({ x, y, r, at });
-  if (mem.pops.length > 24) mem.pops.shift();
-  const low = lowGraphics();
-  fxFor(g.scene).burst({
-    x,
-    y,
-    z: 10,
-    count: (low ? 4 : 8) + Math.round(r / 10),
-    kind: "drop",
-    color: [0xe6fbff, 0x9fe8f4, 0xffd6ea],
-    speed: [60, 60 + r * 4],
-    up: [60, 160],
-    life: [0.35, 0.6],
-    size: [1.5, 3],
-    grav: 600,
-  });
-}
-function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
-  mem.pops = mem.pops.filter((p) => t - p.at < 0.32 && t >= p.at);
-  for (const p of mem.pops) {
-    const u = (t - p.at) / 0.32,
-      rr = p.r * (1 + u * 0.8);
-    g.lineStyle(3 * (1 - u) + 1, 0xffffff, 0.85 * (1 - u)).strokeCircle(
-      p.x,
-      p.y,
-      rr,
-    );
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4 + p.r,
-        r0 = rr * 1.05,
-        r1 = rr * (1.2 + 0.25 * (1 - u));
-      g.lineStyle(2, 0xd8fbff, 0.8 * (1 - u)).lineBetween(
-        p.x + Math.cos(a) * r0,
-        p.y + Math.sin(a) * r0,
-        p.x + Math.cos(a) * r1,
-        p.y + Math.sin(a) * r1,
-      );
-    }
-  }
-}
-
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const r = state.raid!;
@@ -850,6 +772,8 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
         prison.y - 72,
         6,
       );
+    // In a story's phase a friend waits for you: no mashing out, no clock.
+    if (r.story?.rescue) continue;
     g.fillStyle(0x0c1b32, 0.9).fillRect(prison.x - 36, prison.y + 40, 72, 7);
     g.fillStyle(0x7dffb0, 1).fillRect(
       prison.x - 36,
@@ -951,7 +875,8 @@ export function drawTidewyrm(
       m.sinking.set(island.x * 7 + island.y, m.time);
       m.splash(island.x, island.y, 18, reduced);
     } else if (!island.sunk) m.sinking.delete(island.x * 7 + island.y);
-  const dead = r.result === "victory";
+  // A story's Keeper isn't beaten down: it is let out, and stays with you.
+  const dead = r.result === "victory" && !r.story?.rescue;
   if (dead && m.deathAt < 0) {
     m.deathAt = m.time;
     cues.push("fall");
@@ -1056,6 +981,8 @@ export function drawTidewyrm(
   );
   const cast = life.action.casts[life.action.casts.length - 1];
   const islands = (r.islands ?? []).filter((i) => !i.sunk && !i.gone);
+  // Left on the sand (story chapter 2): once it is out of what sea there was.
+  const dry = highAndDry(r) && rise >= 1;
   const head = paintTidelotl(g, {
     x: boss.x + Math.sin(hurt * Math.PI * 3) * hurt * 6 * motion,
     y: boss.y + 12,
@@ -1069,6 +996,8 @@ export function drawTidewyrm(
     castKind: cast?.kind,
     castAge: cast?.age ?? 99,
     stranded,
+    beached: dry && r.story?.rescue?.islandAt === undefined,
+    size: r.story?.rescue ? RESCUE_SIZE : 1,
     stagger,
     hurt,
     dead,
@@ -1079,7 +1008,7 @@ export function drawTidewyrm(
     look: r.variant === "ascendant" ? "ascendant" : "raid",
     // Water everywhere but the islands' sand.
     wet: (x, y) =>
-      !islands.some((i) => Math.hypot(x - i.x, y - i.y) < i.radius),
+      !dry && !islands.some((i) => Math.hypot(x - i.x, y - i.y) < i.radius),
   });
   if (head) {
     noteTidelotl(g.scene, { mouth: head.mouth, head: head.head });

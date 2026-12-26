@@ -160,6 +160,7 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
+import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -188,9 +189,9 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
+import { drawCarriedGems, drawLyingGems } from "./rush-gems";
 import { shownObjects } from "./shown-objects";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
-import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
@@ -1912,7 +1913,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 vy: (follow ?? me)?.vy ?? 0,
               }
             : undefined,
-          raidBoss ? (this.positions.get(raidBoss.id) ?? raidBoss) : undefined,
+          raidBoss && {
+            ...(this.positions.get(raidBoss.id) ?? raidBoss),
+            headroom: keeperHeadroom(state.raid),
+          },
           `${state.code}:${state.round ?? 0}:${myId ?? ""}`,
           delta,
           reducedMotion,
@@ -2482,13 +2486,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      const bob = reducedMotion ? 0 : Math.sin(_time / 200) * 3;
-      for (const gem of state.gems) {
-        const y = gem.y + bob;
-        g.fillStyle(0xc58cff, 0.22).fillCircle(gem.x, y, 22);
-        g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
-        g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
-      }
+      drawLyingGems(g, state.gems, state.story?.stageId, _time, reducedMotion);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -3456,7 +3454,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         drawMossCount(g, counter, stacks);
       }
       if (state.gems && serverPlayer.hp > 0)
-        drawCarriedGems(g, viewer, serverPlayer, counter);
+        drawCarriedGems(g, viewer, serverPlayer, counter, state.story?.stageId);
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
@@ -3582,12 +3580,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        plateOpacity(
-          p.hp > 0,
-          behindCallout(calloutBox(), plate),
-          // Never while they fight, however late a greeting began.
-          state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
-        ),
+        `${
+          Number(
+            plateOpacity(
+              p.hp > 0,
+              behindCallout(calloutBox(), plate),
+              // Never while they fight, however late a greeting began.
+              state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+            ),
+          ) * keeperPlate(state, p.id)
+        }`,
       );
     }
     // The raiders' signals over the plates just placed.

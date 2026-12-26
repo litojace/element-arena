@@ -184,10 +184,12 @@ export function trailStops(
     ]);
 }
 
-/** Whether a comic opens its chapter: it plays before the first stage. */
-export const startsChapter = (comic: Pick<Comic, "place">) =>
-  "before" in comic.place &&
-  storyStage(comic.place.before)?.chapter.stages[0].id === comic.place.before;
+/** Whether a comic is the story's first: chapter 1's, before its first stage. */
+export const startsStory = (comic: Pick<Comic, "place">) => {
+  if (!("before" in comic.place)) return false;
+  const chapter = storyStage(comic.place.before)?.chapter;
+  return chapter?.order === 1 && chapter.stages[0].id === comic.place.before;
+};
 
 const cleared = (s: StoryStageState | undefined) =>
   !!s && starCount(s.stars) > 0;
@@ -260,4 +262,31 @@ export function returnView(
     (c) => c.region.order === region && c.status.kind === "open",
   );
   return { tab: "map", region, place: open ? "trail" : "world", stop: null };
+}
+
+/**
+ * Where the map goes when comic `comicId`, read on region `region`'s trail,
+ * closes: on to the stop after it. The first reading of a chapter's last
+ * comic goes on to the next chapter: its trail when it is open, else its
+ * region on the world, which says when it opens. Read again, the last comic
+ * stays picked. Null when the comic isn't on this trail.
+ */
+export function viewAfterComic(
+  comicId: string,
+  first: boolean,
+  region: number,
+  stops: readonly TrailStop[],
+  cards: readonly RegionCard[],
+): Pick<WorldView, "region" | "place" | "stop"> | null {
+  const at = stops.findIndex((stop) => stopId(stop) === comicId);
+  if (at < 0) return null;
+  const last = at === stops.length - 1;
+  const next = cards.find((c) => c.region.order === region + 1);
+  if (first && last && next)
+    return {
+      region: next.region.order,
+      place: next.status.kind === "open" ? "trail" : "world",
+      stop: null,
+    };
+  return { region, place: "trail", stop: stopId(stops[at + 1] ?? stops[at]) };
 }

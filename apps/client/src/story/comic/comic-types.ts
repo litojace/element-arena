@@ -81,6 +81,12 @@ export interface ThingInHand {
   tilt?: number;
   /** Under its near arm, over its body (one with no arm: behind it). */
   tucked?: boolean;
+  /**
+   * It is handed over in the panel: in its hands only from, or until, this
+   * many ms (none: all along). A still shows whose it is in the end.
+   */
+  from?: number;
+  until?: number;
   /** It takes the hands of who has it: what a champion's own look holds is
    *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
   fillsHands?: true;
@@ -220,6 +226,11 @@ export interface ComicActor {
    */
   begins?: { x?: number; up?: number };
   legs?: ActorLeg[];
+  /**
+   * Turned over by this many degrees about its own middle, as one figure,
+   * whatever it does: washed up on its head, or (180) its own reflection.
+   */
+  turned?: number;
   /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
   comes?: { at: number; ms: number };
   /**
