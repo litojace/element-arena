@@ -1,19 +1,20 @@
-From 185ecf7ec75fb5f18cfa166d8b7fd903054183e5 Mon Sep 17 00:00:00 2001
+From 6989084081f633d09b311051def1fe1557e38d73 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 21:29:25 +0000
-Subject: [PATCH] Wombolder's Mythicals wear no mark that reads as a letter
- [skip ci]
+Subject: [PATCH] Wombolder's Mythicals wear no mark that reads as a letter or
+ a badge [skip ci]
 
 The gold plate on the Goldmend cap carries grown topaz, not a pick of bare
-strokes; the Saturnine boiler door's straps run right across it.
+strokes; the Saturnine boiler door's straps run right across it, and its
+hand wheel has five spokes and a knob.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01GGURqR3xbaruw1FLKunHdU
 ---
- .../src/skins/tailored/goldmend/wombolder/cap.ts  | 10 +++++++---
- .../src/skins/tailored/void/wombolder/boiler.ts   | 15 ++++++++++++---
- scripts/rig-bounds/rig-bounds.inputs.json         | 12 ++++++------
- 3 files changed, 25 insertions(+), 12 deletions(-)
+ .../skins/tailored/goldmend/wombolder/cap.ts  | 10 ++++---
+ .../skins/tailored/void/wombolder/boiler.ts   | 26 +++++++++++++++----
+ scripts/rig-bounds/rig-bounds.inputs.json     | 12 ++++-----
+ 3 files changed, 34 insertions(+), 14 deletions(-)
 
 diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
 index 54b94d9a..67d6fdd2 100644
@@ -40,20 +41,25 @@ index 54b94d9a..67d6fdd2 100644
    );
  const brim = (k: Kit, dir: TailorView["dir"]) =>
 diff --git a/apps/client/src/skins/tailored/void/wombolder/boiler.ts b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
-index 01322a3f..ad4c43e8 100644
+index 01322a3f..9fedadc2 100644
 --- a/apps/client/src/skins/tailored/void/wombolder/boiler.ts
 +++ b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
-@@ -19,7 +19,8 @@ const around = (count: number, r: number, from = 0) =>
+@@ -19,7 +19,13 @@ const around = (count: number, r: number, from = 0) =>
        +(-Math.cos(a) * r).toFixed(1),
      ] as const;
    });
 -const STRAP = "M-25 -4.6H6Q11 0 6 4.6H-25Z";
 +/** Right across the door: short ones and the wheel together read as a letter. */
 +const STRAP = "M-25 -4.4H15Q20 0 15 4.4H-25Z";
++/** Its hand wheel: five spokes, and a knob on the rim to turn it by. */
++const HAND_SPOKES = around(5, 8.6)
++    .map(([x, y]) => `M0 0L${x} ${y}`)
++    .join(""),
++  [KNOB] = around(1, 9.4, 0.9);
  const door = (k: Kit) =>
    group(
      plate(k, "ring", circle(42), IRON, { span: [-34, -30, 34, 30], rim: 2 }) +
-@@ -33,9 +34,17 @@ const door = (k: Kit) =>
+@@ -33,18 +39,28 @@ const door = (k: Kit) =>
          .map((y, i) =>
            group(
              plate(k, `strap${i}`, STRAP, BRASS, {
@@ -73,8 +79,21 @@ index 01322a3f..ad4c43e8 100644
              `translate(0 ${y})`,
            ),
          )
+         .join("") +
+       // The wheel that shuts it.
+       line(circle(8.6), INK, 6) +
++      line(HAND_SPOKES, INK, 3.4) +
++      line(HAND_SPOKES, BRASS.light, 1.5) +
+       line(circle(8.6), BRASS.light, 2.8) +
+-      line("M0 0V-8M0 0L7 4M0 0L-7 4", INK, 4.4) +
+-      line("M0 0V-8M0 0L7 4M0 0L-7 4", BRASS.light, 1.8) +
++      dot(...KNOB, 3.3, 3.3, INK) +
++      dot(...KNOB, 1.9, 1.9, BRASS.light) +
+       dot(0, 0, 3.4, 3.4, INK) +
+       dot(0, 0, 2, 2, IRON.rune),
+     "translate(100 134)",
 diff --git a/scripts/rig-bounds/rig-bounds.inputs.json b/scripts/rig-bounds/rig-bounds.inputs.json
-index 43caa59a..792d4644 100644
+index 43caa59a..2db1028e 100644
 --- a/scripts/rig-bounds/rig-bounds.inputs.json
 +++ b/scripts/rig-bounds/rig-bounds.inputs.json
 @@ -570,9 +570,9 @@
@@ -97,9 +116,9 @@ index 43caa59a..792d4644 100644
 -  "wombolder~wombolder-saturnine~1": "1cfe08d7aa4935",
 -  "wombolder~wombolder-saturnine~2": "151cce5b2eeac2",
 -  "wombolder~wombolder-saturnine~3": "1cba50bcb276eb",
-+  "wombolder~wombolder-saturnine~1": "068a66de6e081a",
-+  "wombolder~wombolder-saturnine~2": "152777116cfd91",
-+  "wombolder~wombolder-saturnine~3": "08d6e265fe2f53",
++  "wombolder~wombolder-saturnine~1": "1a0e84293ca3bc",
++  "wombolder~wombolder-saturnine~2": "09864e18b377d1",
++  "wombolder~wombolder-saturnine~3": "17e80edeb44839",
    "wombolder~wombolder-sky-pirates": "0b0724984df851",
    "wombolder~wombolder-snowplough": "1b8219212846cb",
    "wombolder~wombolder-starlight-idol": "1114f191993515",
