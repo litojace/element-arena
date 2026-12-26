@@ -41,7 +41,8 @@ export const armor =
     });
 
 /** A bastion on each shoulder; from Stage III glass breaks out of it. */
-const bastion = (k: Kit, name: string, stage: number) =>
+/** `teeth`: how tall its battlements are; in profile the cheek is over them. */
+const bastion = (k: Kit, name: string, stage: number, teeth = 7) =>
   (stage < 3
     ? ""
     : shard(k, `${name}g`, { x: 143, y: 117, tall: 25, half: 5.4, turn: 38 }) +
@@ -57,7 +58,7 @@ const bastion = (k: Kit, name: string, stage: number) =>
     plate(
       k,
       `${name}a`,
-      `${merlons([110, 112], 38, 3, 7)}L151 128Q130 119 108 126Z`,
+      `${merlons([110, 119 - teeth], 38, 3, teeth)}L151 128Q130 119 108 126Z`,
       STEEL,
       {
         span: [110, 108, 150, 126],
@@ -81,7 +82,7 @@ export const shoulders =
   (k) =>
     dir === "left"
       ? group(
-          bastion(k, "pn", Math.min(stage, 2)),
-          "translate(107 124) scale(.84 1) translate(-130 -120)",
+          bastion(k, "pn", Math.min(stage, 2), 3.6),
+          "translate(107 128) scale(.84 .86) translate(-130 -120)",
         )
       : bastion(k, "pr", stage) + mirrored(bastion(k, "pl", stage));

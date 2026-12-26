@@ -22,13 +22,13 @@ interface Roof {
 const TEMPLE: Record<1 | 2 | 3, readonly Roof[]> = {
   1: [{ half: 57, y: 76, top: 45, neck: 17 }],
   2: [
-    { half: 58, y: 78, top: 57, neck: 26 },
-    { half: 37, y: 54, top: 39, neck: 11 },
+    { half: 58, y: 79, top: 60, neck: 26 },
+    { half: 37, y: 57, top: 43, neck: 11 },
   ],
   3: [
-    { half: 60, y: 80, top: 64, neck: 30 },
-    { half: 44, y: 61, top: 50, neck: 20 },
-    { half: 31, y: 47, top: 36.4, neck: 8 },
+    { half: 60, y: 81, top: 67, neck: 30 },
+    { half: 44, y: 65, top: 55, neck: 20 },
+    { half: 31, y: 52.4, top: 43, neck: 8 },
   ],
 };
 /** How far its corners turn up. */
@@ -122,8 +122,8 @@ const BAND = {
 };
 /** Its halo, from Stage II, over the spire. */
 const HALO: Record<2 | 3, Halo> = {
-  2: { x: 100, y: 13, rx: 22, ry: 4, light: WARE.light, ink: INK },
-  3: { x: 100, y: 8.4, rx: 29, ry: 4.4, light: WARE.light, ink: INK },
+  2: { x: 100, y: 16.4, rx: 22, ry: 4, light: WARE.light, ink: INK },
+  3: { x: 100, y: 16.6, rx: 29, ry: 4.3, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, stage: 2 | 3) => {
   const h = HALO[stage];

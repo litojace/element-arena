@@ -156,7 +156,7 @@ export const shoulders =
     if (dir === "left")
       return group(
         pauldron(k, "pn", 1),
-        "translate(108 124) scale(.8 .98) translate(-129 -119)",
+        "translate(108 125.4) scale(.8 .94) translate(-129 -119)",
       );
     // The steel is on its left arm: the viewer's right, but for behind.
     const steel = pauldron(k, "p", stage),

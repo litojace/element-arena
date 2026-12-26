@@ -79,8 +79,8 @@ const rim = (side: boolean) => {
 };
 /** Its halo, from Stage II: between the ends of the boat, clear of the star. */
 const HALO: Record<2 | 3, Halo> = {
-  2: { x: 100, y: 14, rx: 24, ry: 4, light: WARE.light, ink: INK },
-  3: { x: 100, y: 12.4, rx: 32, ry: 4.6, light: WARE.light, ink: INK },
+  2: { x: 100, y: 16.4, rx: 24, ry: 4, light: WARE.light, ink: INK },
+  3: { x: 100, y: 16.6, rx: 32, ry: 4.3, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, stage: 2 | 3) => {
   const h = HALO[stage];

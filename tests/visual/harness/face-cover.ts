@@ -7,6 +7,8 @@ import {
   creatureSvgRenderer,
   type SkinLook,
 } from "../../../apps/client/src/creature-design";
+import { FACE } from "../../../apps/client/src/art/creature-scale";
+import { DUSKVEIL_FACE } from "../../../apps/client/src/champion-redesign/plush/duskveil";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 
 const [, Y, W, H] = CREATURE_VIEWBOX.split(" ").map(Number);
@@ -22,6 +24,18 @@ const HEAD_EDGE = 3,
  * helm, a hood or a veil (`HEADDRESS`) goes round the cheek. */
 const CHEEK = 12;
 const HEADDRESS = "[data-headdress]";
+/** A champion whose head is a hood has its face in the dark of it: on the
+ * hood's cloth no face is covered. */
+const inTheHood = (id: CharacterId, view: Facing, x: number, y: number) => {
+  if (id !== "duskveil") return true;
+  const [cx, cy, rx, ry] = DUSKVEIL_FACE[view === "left" ? "side" : "front"],
+    // Where the art's (x, y) is before a head is drawn larger.
+    [u, v] = [
+      (x - FACE.cx) / FACE.s + FACE.cx,
+      (y - FACE.cy) / FACE.s + FACE.cy,
+    ];
+  return ((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
+};
 /** How far a pixel's three colors must move together to count as covered. */
 const CHANGED = 90;
 const PX_W = W * SCALE,
@@ -67,7 +81,8 @@ function ring(reach: number) {
   ];
 }
 /** Where the bare champion's muzzle (1) and eyes (2) are, clear of edges, and
- * in profile (it looks left) the cheek behind the eye (3). */
+ * in profile (it looks left) the cheek behind the eye (3); and the cloth of a
+ * head that is a hood (4), which a headdress takes the place of. */
 async function faceOf(id: CharacterId, view: Facing) {
   const draw = creatureSvgRenderer(id, view, "normal", null);
   const head = await pixels(draw("head", CREATURE_VIEWBOX)),
@@ -88,7 +103,11 @@ async function faceOf(id: CharacterId, view: Facing) {
       const solid = (data: Uint8ClampedArray, around: number[][]) =>
         around.every(([u, v]) => data[((y + v) * PX_W + x + u) * 4 + 3] > 200);
       if (y >= (LOWER_FACE - Y) * SCALE && solid(head, ofHead))
-        face[y * PX_W + x] = x > faceEnd ? 3 : 1;
+        face[y * PX_W + x] = !inTheHood(id, view, x / SCALE, y / SCALE + Y)
+          ? 4
+          : x > faceEnd
+            ? 3
+            : 1;
       else if (solid(eyes, ofEyes)) face[y * PX_W + x] = 2;
     }
   return face;
@@ -132,7 +151,7 @@ export async function faceCover(
   let muzzle = 0,
     onEyes = 0;
   for (let i = 0; i < face.length; i++) {
-    if (!face[i]) continue;
+    if (!face[i] || (hides && face[i] === 4)) continue;
     if (apart(face[i] === 3 ? others : worn, bare, i) <= CHANGED) continue;
     if (face[i] === 2) onEyes++;
     else muzzle++;

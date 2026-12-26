@@ -83,8 +83,8 @@ export const cradle = (view: TailorView): TailoredLayer => {
 /** The same boat on its brow, with a mast and the evening star for a sail. */
 const SMALL = "M-55 -27Q-41 12 0 14Q41 12 55 -27Q38 -5 0 -4Q-38 -5 -55 -27Z";
 export const headboat = (k: Kit, stage: number) =>
-  goldLine("M0 -4V-20", 3) +
-  stone(k, "star", WARE, [0, -23], 5 + stage * 0.8) +
+  goldLine("M0 -4V-16", 3) +
+  stone(k, "star", WARE, [0, -18], 4.6 + stage * 0.6) +
   tile(k, "boat", SMALL, WARE, {
     span: [-44, -18, 44, 14],
     rim: 1.8,

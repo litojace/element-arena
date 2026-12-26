@@ -109,12 +109,11 @@ const fringe = (edge: Edge, long: number) =>
       );
     })
     .join("");
-const SIZE = [1, 1.1, 1.26] as const;
-const grown = (art: string, stage: number) =>
-  group(
-    art,
-    `translate(112 131) scale(${SIZE[stage - 1]}) translate(-112 -131)`,
-  );
+const SIZE = [1, 1.1, 1.26] as const,
+  /** In profile a wing reaches further out of the picture. */
+  SIDE = [1, 1.1, 1.2] as const;
+const grown = (art: string, size: number) =>
+  group(art, `translate(112 131) scale(${size}) translate(-112 -131)`);
 const lower = (k: Kit, name: string, stage: number) =>
   (stage < 3 ? "" : fringe(LOWER.slice(1, 3), 12)) +
   shade(k, `${name}l`, LOWER, 1);
@@ -128,10 +127,10 @@ export const wings = ({ dir, stage }: TailorView): TailoredLayer => ({
       return grown(
         group(lower(k, "n", stage), "translate(-5 1) rotate(-3 112 130)") +
           group(upper(k, "n", stage), "translate(-4 2) rotate(17 112 130)"),
-        stage,
+        SIDE[stage - 1]!,
       );
     const one = (name: string) =>
-      grown(lower(k, name, stage) + upper(k, name, stage), stage);
+      grown(lower(k, name, stage) + upper(k, name, stage), SIZE[stage - 1]!);
     return paired(dir, one("r"), one("l"));
   },
 });

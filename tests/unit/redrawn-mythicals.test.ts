@@ -40,13 +40,13 @@ const boxOf = (shapes: [number, number][][]) => {
     Math.max(...at(1)),
   ] as const;
 };
-/** A drawing without what it draws through a clip: that shows only inside the
- * piece it is drawn on, however far its own points reach. */
+/** A drawing without what a piece draws inside its own outline (`k.form`'s
+ * numbered clips): that shows only there, however far its points reach. */
 const unclipped = (svg: string) => {
   const hidden: boolean[] = [];
   return svg.replace(/<defs>.*?<\/defs>/gs, "").replace(/<[^>]+>/g, (tag) => {
     const inside = hidden.at(-1) ?? false,
-      clipped = inside || tag.includes("clip-path=");
+      clipped = inside || /clip-path="url\(#[^)]*clip\d/.test(tag);
     if (tag === "</g>") hidden.pop();
     else if (tag.startsWith("<g")) hidden.push(clipped);
     else if (clipped) return "";

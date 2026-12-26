@@ -47,11 +47,11 @@ const tower = (k: Kit, side: boolean, back: boolean) =>
       ));
 /** What grows out of the tower, one stage's worth after another. */
 const GROWTH: readonly Shard[] = [
-  { x: 92, y: 38, tall: 25, half: 6, turn: -10 },
-  { x: 109, y: 38, tall: 19, half: 5.4, turn: 13 },
-  { x: 101, y: 39, tall: 37, half: 6.8, turn: 2 },
-  { x: 82, y: 39, tall: 21, half: 5, turn: -23 },
-  { x: 119, y: 39, tall: 24, half: 5, turn: 25 },
+  { x: 92, y: 38, tall: 22, half: 6, turn: -10 },
+  { x: 109, y: 38, tall: 16.6, half: 5.4, turn: 13 },
+  { x: 101, y: 39, tall: 30, half: 6.8, turn: 2 },
+  { x: 82, y: 39, tall: 19, half: 5, turn: -23 },
+  { x: 119, y: 39, tall: 21, half: 5, turn: 25 },
 ];
 const growth = (k: Kit, stage: number) =>
   GROWTH.slice(0, [2, 3, 5][stage - 1])

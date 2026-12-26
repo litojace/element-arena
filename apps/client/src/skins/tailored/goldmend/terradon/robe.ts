@@ -62,7 +62,7 @@ const ROWS = {
 } as const;
 const inProfile = (row: readonly (readonly [number, number, number])[]) =>
   row.map(
-    ([x, y, turn]) => [100 + (x - 100) * 0.8, y + 1, turn * 0.8] as const,
+    ([x, y, turn]) => [100 + (x - 100) * 0.8, y + 3, turn * 0.8] as const,
   );
 export const cloudCollar =
   ({ dir, stage }: TailorView): Piece =>
