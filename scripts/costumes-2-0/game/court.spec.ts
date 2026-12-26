@@ -1,4 +1,4 @@
-/** The three side by side on a pale court and a dark one, facing the player,
+/** The skins side by side on a pale court and a dark one, facing the player,
  * to the left and away; and what a frame costs with six of them fighting. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -6,7 +6,8 @@ import { test } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
 import type { Fight } from "../../champion-redesign/court/fights";
 import { frameCost } from "../../champion-redesign/court/frame-cost";
-import { COSTUMED } from "../champions";
+import { STAGE, WORN } from "../champions";
+import { championOf } from "../groups";
 import { onFixedClock } from "./fixed-clock";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
@@ -14,11 +15,11 @@ const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
 /** Each view's picture, well inside its second (VIEWS, arena-page.ts). */
 const SHOTS = { front: 24, side: 54, back: 84 };
-/** The player's own fighter keeps its aim; the three turn, to the right of it. */
-const STANDING: Fight["cast"] = ["voltkit", ...COSTUMED];
-const worn = (cast: Fight["cast"]) => ({
-  name: "hon-viet",
-  ids: cast.map((id) => `${id}-hon-viet`),
+/** The player's own fighter keeps its aim; the others turn, to the right of it. */
+const STANDING = [WORN.skins[0]!, ...WORN.skins];
+const wearing = (skins: readonly string[]) => ({
+  cast: skins.map(championOf),
+  skins: { name: WORN.name, ids: [...skins], stage: STAGE },
 });
 
 /** What a player can set: how much is drawn, and how much moves. */
@@ -38,8 +39,7 @@ for (const court of ["frostbite-lake", "lantern-yard"])
           {
             mode: "ffa",
             court,
-            cast: STANDING,
-            skins: worn(STANDING),
+            ...wearing(STANDING),
             standing: { x: 700, y: 640 },
           },
           "polished",
@@ -70,7 +70,11 @@ for (const court of ["frostbite-lake", "lantern-yard"])
       });
 
 test("cost", async ({ browser }) => {
-  const cast = [...COSTUMED, ...COSTUMED],
+  // GRAPHICS=low|medium: another level than High.
+  const graphics = (process.env.GRAPHICS ?? "high") as
+    "high" | "medium" | "low";
+  // Six fighters, whatever the group's size.
+  const six = [0, 1, 2, 3, 4, 5].map((i) => WORN.skins[i % WORN.skins.length]!),
     rows: object[] = [];
   const crops = Object.fromEntries(
     await Promise.all(
@@ -84,13 +88,17 @@ test("cost", async ({ browser }) => {
     ))
       await withFight(
         browser,
-        { mode: "ffa", court: "lantern-yard", cast, skins: worn(cast) },
+        { mode: "ffa", court: "lantern-yard", ...wearing(six) },
         "polished",
         async (page) => {
-          rows.push({ version, round, ...(await frameCost(page)) });
+          rows.push({ graphics, version, round, ...(await frameCost(page)) });
           console.log(JSON.stringify(rows.at(-1)));
           writeFileSync(join(OUT, "cost.json"), JSON.stringify(rows, null, 2));
         },
-        { crops: crops[version], prepare: (page) => ask(page, version) },
+        {
+          graphics,
+          crops: crops[version],
+          prepare: (page) => ask(page, version),
+        },
       );
 });

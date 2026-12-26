@@ -218,7 +218,7 @@ const ring = (t: Tones) => {
       .join("")
   );
 };
-const TAIL: Spine = [
+export const AURALYNX_TAIL: Spine = [
   [112, 158, 6],
   [132, 163, 7.6],
   [148, 156, 8.6],
@@ -227,7 +227,7 @@ const TAIL: Spine = [
 ];
 const tail = (k: Kit, t: Tones) =>
   k.form(
-    ribbon(TAIL),
+    ribbon(AURALYNX_TAIL),
     k.linear(
       "tail",
       [0, 126, 0, 170],

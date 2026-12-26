@@ -19,6 +19,7 @@ import {
   type MarkKind,
 } from "../../apps/client/src/skins/pattern-marks";
 import { MARK_SPOTS } from "../../apps/client/src/skins/mark-spots.data";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
 
 /** The picture's box (art units) and how finely it is measured. */
@@ -71,7 +72,8 @@ export interface PrintedSkin {
   color: string;
   parts: CreaturePart[];
 }
-/** Every skin whose print is made of marks, of the champions asked. */
+/** Every skin whose print is made of marks and shows, of the champions asked:
+ * a Mythical drawn anew is dressed all over, and shows none. */
 export const printedSkins = (ids: readonly CharacterId[]): PrintedSkin[] =>
   ids.flatMap((id) =>
     Object.keys(SKIN_ART)
@@ -79,6 +81,7 @@ export const printedSkins = (ids: readonly CharacterId[]): PrintedSkin[] =>
       .flatMap((skin) => {
         const pattern = SKIN_ART[skin].pattern;
         if (!pattern || !isMarkPrint(pattern.kind)) return [];
+        if (tailoredFor(skin)?.whole) return [];
         return [
           {
             skin,

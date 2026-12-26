@@ -10,9 +10,11 @@ import type { Pt } from "../../ultimate-fx/solids";
  */
 const WOOD = 0xc48a58,
   LIT = 0xe9bd88,
-  DARK = 0x8a5638,
-  /** The rabbit's paws. */
-  FUR = 0xf1e4ff;
+  DARK = 0x8a5638;
+/** The rabbit's paws: the white its fur ends in, whatever costume it wears. */
+export const PAW_FUR = 0xfffdff;
+/** How far the dark line shows past the paw, and past the handle (px). */
+const LINE = { paw: 0.9, handle: 1.2 };
 
 /** Half of the barrel's length, and of its width (px). */
 export const BARREL = { long: 19, wide: 12 };
@@ -57,8 +59,10 @@ export const grip = (at: Follow | undefined, body: Pt): Pt =>
 
 /** How far the handle goes on past the paw, to a round end (px). */
 const BUTT = 9;
+/** Half of its width, and the round end's (px). */
+const WIDE = { handle: 2.4, end: 3.6 };
 /** The paw closed round the handle: half of it along the wood, and across. */
-const FIST = { along: 4.6, across: 6 };
+const FIST = { along: 3.7, across: 4.9 };
 /** The rabbit's paw at `hand`, closed over a handle that runs along `way`. */
 function fist(g: G, hand: Pt, way: number, alpha: number) {
   const [ux, uy] = [Math.cos(way), Math.sin(way)],
@@ -74,11 +78,11 @@ function fist(g: G, hand: Pt, way: number, alpha: number) {
           Math.sin(turn) * (FIST.across + grow),
         );
       });
-  g.fillStyle(MOONLIT.ink, alpha).fillPoints(round(1.6), true);
-  g.fillStyle(FUR, alpha).fillPoints(round(0), true);
+  g.fillStyle(MOONLIT.ink, alpha).fillPoints(round(LINE.paw), true);
+  g.fillStyle(PAW_FUR, alpha).fillPoints(round(0), true);
   // Between its toes, where they come round the wood.
-  g.lineStyle(1.2, MOONLIT.ink, 0.8 * alpha);
-  for (const along of [-1.6, 1.6]) {
+  g.lineStyle(0.8, MOONLIT.ink, 0.6 * alpha);
+  for (const along of [-1.3, 1.3]) {
     const [from, to] = [at(along, 1.2), at(along, FIST.across - 1)];
     g.lineBetween(from.x, from.y, to.x, to.y);
   }
@@ -91,10 +95,24 @@ function handle(g: G, hand: Pt, to: Pt, alpha: number) {
       x: hand.x - Math.cos(way) * BUTT,
       y: hand.y - Math.sin(way) * BUTT,
     };
-  g.fillStyle(MOONLIT.ink, alpha).fillCircle(end.x, end.y, 5.4);
-  g.lineStyle(8.4, MOONLIT.ink, alpha).lineBetween(end.x, end.y, to.x, to.y);
-  g.fillStyle(WOOD, alpha).fillCircle(end.x, end.y, 3.6);
-  g.lineStyle(4.8, WOOD, alpha).lineBetween(end.x, end.y, to.x, to.y);
+  g.fillStyle(MOONLIT.ink, alpha).fillCircle(
+    end.x,
+    end.y,
+    WIDE.end + LINE.handle,
+  );
+  g.lineStyle(2 * (WIDE.handle + LINE.handle), MOONLIT.ink, alpha).lineBetween(
+    end.x,
+    end.y,
+    to.x,
+    to.y,
+  );
+  g.fillStyle(WOOD, alpha).fillCircle(end.x, end.y, WIDE.end);
+  g.lineStyle(2 * WIDE.handle, WOOD, alpha).lineBetween(
+    end.x,
+    end.y,
+    to.x,
+    to.y,
+  );
   g.lineStyle(1.6, LIT, alpha).lineBetween(
     end.x - 0.8,
     end.y - 1.2,

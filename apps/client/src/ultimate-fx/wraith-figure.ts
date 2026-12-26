@@ -29,13 +29,12 @@ export interface WraithPose {
   long: number;
   /** Where its hem is dragged by its flight. */
   drag: Pt;
-  /** -1 looks left, 1 right. */
+  /** -1 looks left, 1 right; between, it is turning round. */
   face: number;
   /** How far its head is bent forward, 0 to 1. */
   bow: number;
   /** Seconds. */
   time: number;
-  seed: number;
 }
 const NODES = 7,
   TAILS = 6;
@@ -49,10 +48,7 @@ interface Rib {
 /** The cloak's line, from the neck to the hem. */
 function spine(w: WraithPose): Rib[] {
   const at = (s: number): Pt => ({
-      x:
-        w.x +
-        w.drag.x * s ** 1.4 +
-        6 * s * Math.sin(w.time * 3.2 - s * 3 + w.seed),
+      x: w.x + w.drag.x * s ** 1.4 + 6 * s * Math.sin(w.time * 3.2 - s * 3),
       y: w.y + 6 + w.long * s + w.drag.y * s ** 1.4,
     }),
     size = Math.min(1, w.long / 40);
@@ -81,10 +77,7 @@ function cloak(g: Pen, w: WraithPose, ribs: Rib[], alpha: number) {
         p = across(hem, v),
         n = i % 2 ? 1 : 0,
         long =
-          n *
-          (12 +
-            16 * hash(i * 3.3 + w.seed) +
-            5 * Math.sin(w.time * 7 + i * 1.7));
+          n * (12 + 16 * hash(i * 3.3) + 5 * Math.sin(w.time * 7 + i * 1.7));
       return { x: p.x + hem.down.x * long, y: p.y + hem.down.y * long };
     }),
     edge = (v: number) => ribs.map((r) => across(r, v)),
@@ -114,90 +107,108 @@ function cloak(g: Pen, w: WraithPose, ribs: Rib[], alpha: number) {
   g.lineStyle(1.8, WRAITH.rim, 0.9 * alpha).strokePoints(left, false);
 }
 
-const HOOD: [number, number][] = [
-  [-20, -31],
-  [-4, -25],
-  [10, -18],
-  [17, -5],
-  [17, 8],
-  [9, 17],
-  [-2, 20],
-  [-14, 17],
-  [-21, 6],
-  [-23, -8],
+/**
+ * A place on its head as it looks right and as it looks left, how far down it
+ * is, and its x between the two while it turns round: its face comes past the
+ * front, not from one side to the other at once.
+ */
+type OnTurn = [right: number, left: number, y: number];
+/** From these rows, right down one side and up the other: its left, its right. */
+const HOOD_ROWS: [left: number, right: number, y: number][] = [
+  [-20, -20, -31],
+  [-21.2, -4, -25],
+  [-22.2, 10, -18],
+  [-22.8, 17, -5],
+  [-21.4, 17, 8],
+  [-14, 9, 17],
+  [-2, -2, 20],
 ];
-const HOLLOW: [number, number][] = [
-  [2, -15],
-  [12, -8],
-  [14, 4],
-  [9, 13],
-  [1, 14],
-  [-7, 8],
-  [-8, -5],
+const HOLLOW_ROWS: [left: number, right: number, y: number][] = [
+  [2, 2, -15],
+  [-4, 12, -8],
+  [-8, 13.4, 2],
+  [-7, 9, 11],
+  [1, 1, 14],
+];
+/**
+ * Its outline from those, begun at the foot, where a corner in its line shows
+ * least. Looking left it is the other way round, so its sides change places.
+ */
+function outlineOf(rows: typeof HOOD_ROWS): OnTurn[] {
+  const inner = rows.slice(1, -1),
+    [tip] = rows,
+    foot = rows[rows.length - 1],
+    one = ([x, , y]: (typeof rows)[number]): OnTurn => [x, -x, y];
+  return [
+    one(foot),
+    ...inner.map(([l, r, y]): OnTurn => [l, -r, y]).reverse(),
+    one(tip),
+    ...inner.map(([l, r, y]): OnTurn => [r, -l, y]),
+  ];
+}
+const HOOD = outlineOf(HOOD_ROWS),
+  HOLLOW = outlineOf(HOLLOW_ROWS);
+/** Where the hood turns up to the light. */
+const LIT: OnTurn[] = [
+  [-20, 20, -30],
+  [-21, 4, -21.5],
+  [-22, -10, -13],
+  [-20.5, -16, -3.5],
+  [-19, -14, 5],
+  [-14, -12, -2],
+  [-8, -10, -11],
+  [4, 4, -17],
+  [-4, 13, -24],
 ];
 /** How far down it can bend its head (radians), and lower it. */
 const BENDS = 0.8,
   SINKS = 18;
-/** A place on its head, `x` toward where it looks, bent about its neck. */
-export function onHead(w: WraithPose, x: number, y: number): Pt {
-  const a = BENDS * w.bow,
+/** A place on its head, `x` from its middle as seen, bent about its neck. */
+function bent(w: WraithPose, x: number, y: number): Pt {
+  const a = BENDS * w.bow * w.face,
     // The neck sits low at the back of the hood.
-    dx = x + 4,
+    neck = -4 * w.face,
+    dx = x - neck,
     dy = y - 14;
   return {
-    x: w.x + (dx * Math.cos(a) - dy * Math.sin(a) - 4) * w.face,
+    x: w.x + dx * Math.cos(a) - dy * Math.sin(a) + neck,
     y: w.y + dx * Math.sin(a) + dy * Math.cos(a) + 14 + SINKS * w.bow,
   };
 }
+/** A place on its head, `x` toward where it looks. */
+export const onHead = (w: WraithPose, x: number, y: number) =>
+  bent(w, x * w.face, y);
+
 function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
-  const put = (pts: [number, number][]) =>
-      rounded(pts.map(([x, y]) => onHead(w, x, y))),
-    outer = put(HOOD);
+  const turned = (1 + w.face) / 2,
+    put = (pts: OnTurn[], passes?: number) =>
+      rounded(
+        pts.map(([right, left, y]) =>
+          bent(w, left + (right - left) * turned, y),
+        ),
+        passes,
+      ),
+    outer = put(HOOD),
+    hollow = put(HOLLOW);
   g.lineStyle(4.6, WRAITH.ink, alpha).strokePoints(outer, true, true);
   g.fillStyle(WRAITH.mid, alpha).fillPoints(outer, true);
-  // Lit where it turns up to the light.
-  g.fillStyle(WRAITH.lit, alpha).fillPoints(
-    rounded(
-      (w.face > 0
-        ? [
-            [-20, -30],
-            [-4, -24],
-            [4, -17],
-            [-8, -14],
-            [-14, -2],
-            [-19, 6],
-            [-22, -8],
-          ]
-        : [
-            [20, -30],
-            [4, -24],
-            [-10, -18],
-            [-16, -5],
-            [-14, 4],
-            [-10, -8],
-            [4, -17],
-          ]
-      ).map(([x, y]) => onHead(w, x * w.face, y)),
-      1,
-    ),
-    true,
-  );
-  g.fillStyle(WRAITH.hollow, alpha).fillPoints(put(HOLLOW), true);
-  g.lineStyle(1.8, WRAITH.rim, 0.85 * alpha).strokePoints(put(HOLLOW), true);
+  g.fillStyle(WRAITH.lit, alpha).fillPoints(put(LIT, 1), true);
+  g.fillStyle(WRAITH.hollow, alpha).fillPoints(hollow, true);
+  g.lineStyle(1.8, WRAITH.rim, 0.85 * alpha).strokePoints(hollow, true, true);
   // Two slanted eyes looking down at its prey.
-  for (const [x, tilt] of [
-    [0, 1],
-    [8, -1],
-  ])
-    g.fillStyle(WRAITH.cold, eyes * alpha).fillPoints(
+  g.fillStyle(WRAITH.cold, eyes * alpha);
+  for (const side of [-1, 1]) {
+    const x = 4 * w.face + 4 * side;
+    g.fillPoints(
       [
-        onHead(w, x - 3, -tilt * 1.5),
-        onHead(w, x + 0.5, -1.8),
-        onHead(w, x + 3, tilt * 1.5),
-        onHead(w, x, 3),
+        bent(w, x - 3, side * 1.5),
+        bent(w, x - 0.5 * side, -1.8),
+        bent(w, x + 3, -side * 1.5),
+        bent(w, x, 3),
       ],
       true,
     );
+  }
 }
 
 /** Along an arm from its shoulder: `u` toward its hand, `v` across. */

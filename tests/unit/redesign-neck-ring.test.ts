@@ -10,6 +10,7 @@ import {
 import { neckRing } from "../../apps/client/src/skins/neck-ring";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
+import { isRedrawn } from "./redrawn-mythicals";
 
 drawClassic();
 const IDS = Object.keys(CHARACTERS) as CharacterId[];
@@ -27,7 +28,8 @@ describe("a collar goes round a redesigned neck", () => {
     expect(COLLARED).toHaveLength(IDS.length * 2);
   });
 
-  it.each(COLLARED)(
+  // A Mythical drawn anew has a collar of its own (redrawn-mythicals.test.ts).
+  it.each(COLLARED.filter(([skin]) => !isRedrawn(skin)))(
     "%s: under the arms and the back from behind, over them elsewhere",
     (skin, id) => {
       const worn = (dir: (typeof VIEWS)[number], part: "body" | "scarf") =>

@@ -36,6 +36,8 @@ const LIGHT = 0.13,
  * one calm slope, all of it this strip's water. */
 const FOAMS = [18, 40] as const,
   CALM = 3;
+/** It is only a ripple up to this high, and a solid wave from this high. */
+const RIPPLE = [0.5, 9] as const;
 const litStrips = new Map<number, number[]>();
 /** Every strip of water of this colour in every light, darkest first. */
 function litOf(color: number) {
@@ -72,10 +74,12 @@ export function breakingWave(
   lane: Lane,
   pose: WavePose,
   color: number,
-  alpha: number,
+  shown: number,
 ) {
-  if (alpha <= 0 || pose.high < 1) return;
-  const n = fx.lavish ? LAVISH : PLAIN,
+  if (shown <= 0 || pose.high < 1) return;
+  // The first of it is a ripple in clear water, not a dark pole on the floor.
+  const alpha = shown * smoothstep(...RIPPLE, pose.high),
+    n = fx.lavish ? LAVISH : PLAIN,
     leftward = lane.dx < 0,
     // Rolling toward the camera its face shows; away from it, its back does.
     toward = lane.dy,

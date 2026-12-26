@@ -4,7 +4,7 @@ import {
   creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
 import "../../apps/client/src/skins/tailored";
-import { takenOffBy } from "../../apps/client/src/skins/tailored/own-crest";
+import { takenOffBy } from "../../apps/client/src/skins/tailored/older-look";
 import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 
 // The older drawing put Lumoth's turban in the place of the fluff on its
