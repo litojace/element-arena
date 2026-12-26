@@ -5,6 +5,7 @@ import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
+import { takenOffBy } from "./skins/tailored/own-crest";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
@@ -1205,7 +1206,10 @@ export function creatureLayers(
     glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
     skin: look?.skin ?? null,
-    replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
+    replaced: takenOffBy(look?.skin, [
+      ...(art?.replaces ?? []),
+      ...(art?.replacesRedesigned ?? []),
+    ]),
     crowned: !!art?.mythic,
     arms,
     // A tailored costume sews its own.
@@ -1274,7 +1278,7 @@ function dressLayers(
   // (its own transforms and mirroring), and goes back on top of the
   // costume at the end, as the beak sits in front of collars and badges.
   const kept: [CreaturePart, string][] = [];
-  for (const part of art.replaces ?? []) {
+  for (const part of takenOffBy(look.skin, art.replaces)) {
     if (layers[part].includes("data-keep"))
       kept.push([
         part,

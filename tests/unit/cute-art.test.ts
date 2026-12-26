@@ -23,6 +23,7 @@ import {
   raisedDrawingsOf,
   redesignOf,
 } from "../../apps/client/src/champion-redesign/registry";
+import { dressesShoulders } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { borrowedParts, emptyParts } from "./shown-parts";
 describe("cute proportions", () => {
@@ -113,7 +114,7 @@ describe("cute proportions", () => {
             !!redesignOf(id)?.backWeapon ||
             carriedLayer(id) === "backpiece"
           ) +
-          +!!redesignOf(id)?.shoulderPiece,
+          +(!!redesignOf(id)?.shoulderPiece || dressesShoulders(id)),
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);

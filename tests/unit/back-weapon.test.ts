@@ -336,7 +336,6 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hon-viet",
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
   "cindrake-wa-no-kokoro",

@@ -95,17 +95,18 @@ describe("a redesigned champion in a costume", () => {
 
   it("sews sleeves on every arm a costume dresses, whatever its shape", () => {
     const paths = (svg: string) => svg.match(/<path/g)?.length ?? 0;
-    for (const id of [
-      "sunbara",
-      "shadopus",
-      "pangrove",
-      "mossloth",
-      "duskveil",
+    for (const [id, costume] of [
+      ["sunbara", "hon-viet"],
+      // Its Hồn Việt armor leaves the tentacles bare.
+      ["shadopus", "wa-no-kokoro"],
+      ["pangrove", "hon-viet"],
+      ["mossloth", "hon-viet"],
+      ["duskveil", "hon-viet"],
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       for (const dir of ["down", "left"] as const)
         expect(
-          paths(drawn(id, dir, "hon-viet")("armR")),
+          paths(drawn(id, dir, costume)("armR")),
           `${id} ${dir}`,
         ).toBeGreaterThan(paths(drawn(id, dir)("armR")));
     }

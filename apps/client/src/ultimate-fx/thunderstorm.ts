@@ -15,9 +15,11 @@ import {
   type FxKit,
   type G,
 } from "../fx-kits";
+import { faded } from "../boss-skills/kit/calm";
 import { floorEdge } from "./floor-edge";
 import { laidOver } from "./laid-over";
 import { SQ } from "./solids";
+import { comesIn, givesWay } from "./still-fade";
 import {
   SOLID,
   burnFigure,
@@ -313,10 +315,15 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
   const seconds = fx.reduced ? 0.7 : STAYS;
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds;
-    lightningFlower(fx, z, burn, t, seconds);
-    boltStands(fx, bolt, y, c, size, t);
-    if (t < 0.1) fx.glow(x, y, 15, PALE, 0.6 * (1 - t / 0.1));
-    if (t < 0.45) fx.glow(x, y, r * 0.75, c, 0.45 * (1 - t / 0.45), true);
+    // Reduce motion: the mark gives way to the strike, neither in one frame.
+    const come = fx.reduced ? comesIn(t) : 1,
+      mark = fx.reduced ? givesWay(t) : 0;
+    if (mark > 0) warning(faded(fx, mark), z, 1);
+    lightningFlower(fx, z, burn, t, seconds, come);
+    boltStands(fx, bolt, y, c, size, t, come);
+    if (t < 0.1) fx.glow(x, y, 15, PALE, 0.6 * come * (1 - t / 0.1));
+    if (t < 0.45)
+      fx.glow(x, y, r * 0.75, c, 0.45 * come * (1 - t / 0.45), true);
   });
 }
 
@@ -328,6 +335,8 @@ function boltStands(
   c: number,
   size: number,
   t: number,
+  /** How strongly it shows, 0 to 1. */
+  come: number,
 ) {
   if (t > 0.42) return;
   const g = fx.stand(y - BEHIND),
@@ -335,7 +344,7 @@ function boltStands(
     wide = 15 * size * (1 - 0.62 * cool),
     // It goes out from the cloud down.
     show = (p: Piece) =>
-      1 - smoothstep(0.16 + p.far * 0.12, 0.28 + p.far * 0.14, t);
+      come * (1 - smoothstep(0.16 + p.far * 0.12, 0.28 + p.far * 0.14, t));
   strokePieces(g, bolt, wide + 6, INK, 0.75, show);
   strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), 1, show);
   strokePieces(g, bolt, wide * 0.62, PALE, 1, show);
@@ -349,20 +358,22 @@ function lightningFlower(
   burn: Burn,
   t: number,
   seconds: number,
+  /** How strongly it shows, 0 to 1: with Reduce motion it doesn't run out. */
+  come: number,
 ) {
   const g = fx.floorSolid,
-    out = ease(Math.min(1, t / 0.14)),
+    out = fx.reduced ? 1 : ease(Math.min(1, t / 0.14)),
     stroke = (g: G, wide: number, color: number, alpha: number) =>
       out < 1
         ? strokePieces(g, burn.here, wide, color, alpha, (p) =>
             p.far <= out ? 1 : 0,
           )
         : putBurn(g, z, burn, wide, color, alpha),
-    stay = 1 - smoothstep(seconds * 0.72, seconds, t),
+    stay = come * (1 - smoothstep(seconds * 0.72, seconds, t)),
     heat = 1 - smoothstep(0.12, BURNS, t),
     white = 1 - smoothstep(0.06, 0.2, t);
   // The floor it hit, lit to its edge as it hits.
-  const hit = 1 - smoothstep(0.05, 0.42, t);
+  const hit = come * (1 - smoothstep(0.05, 0.42, t));
   if (hit > 0)
     fx.essential(() => {
       g.fillStyle(z.color, 0.3 * hit).fillEllipse(
@@ -388,9 +399,9 @@ function lightningFlower(
     mixColour(GOLD, WHITE, white),
     smoothstep(0.35, 0.8, heat),
   );
-  if (fx.lavish) stroke(fx.floor, 15, z.color, 0.2 * heat);
-  stroke(g, 5.4, glow, Math.min(1, heat * 2.5));
-  if (heat > 0.6) stroke(g, 2, WHITE, Math.min(1, (heat - 0.6) * 4));
+  if (fx.lavish) stroke(fx.floor, 15, z.color, 0.2 * come * heat);
+  stroke(g, 5.4, glow, come * Math.min(1, heat * 2.5));
+  if (heat > 0.6) stroke(g, 2, WHITE, come * Math.min(1, (heat - 0.6) * 4));
 }
 
 /** Bits of floor thrown up, and sparks that skip away. */
@@ -534,9 +545,11 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     size: [1, 1.8],
     grav: 700,
   });
-  shot(fx.reduced ? 220 : 300, (k) => {
-    boltStands(fx, up, y, color, 0.75, 0.06 + k * 0.38);
-    fx.glow(x, y - 30, 44, PALE, 0.6 * (1 - k) ** 2);
+  const lasts = fx.reduced ? 220 : 300;
+  shot(lasts, (k) => {
+    const come = fx.reduced ? comesIn((k * lasts) / 1000) : 1;
+    boltStands(fx, up, y, color, 0.75, 0.06 + k * 0.38, come);
+    fx.glow(x, y - 30, 44, PALE, 0.6 * come * (1 - k) ** 2);
   });
 };
 

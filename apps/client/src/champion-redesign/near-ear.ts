@@ -11,6 +11,11 @@ export interface NearEar {
 const IN_FRONT = '<g data-mark="near-ear">';
 /** Whether a layer holds an ear that comes out in front of a hat. */
 export const isNearEar = (svg: string) => svg.includes(IN_FRONT);
+/**
+ * Something a costume puts on the ears' own layer that must not swing: the
+ * ears, and whatever hangs on their far layer, then turn a little only.
+ */
+export const holdsEars = (art: string) => `${IN_FRONT}${art}</g>`;
 const ALL = "M-100 -100H300V300H-100Z";
 
 /**

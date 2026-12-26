@@ -5,8 +5,10 @@ import { StillDrawings } from "../graphics-list/still-drawings";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
+import { faded } from "../boss-skills/kit/calm";
 import { hold, type Moment } from "./held";
 import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
+import { comesIn } from "./still-fade";
 
 /**
  * Coilemur · Electromagnet: a horseshoe magnet as tall as two fighters comes
@@ -433,7 +435,9 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     jolt = (1 - beat) * 3 * (fx.reduced ? 0 : Math.sin(beat * 20)),
     foot = { x: at.x + jolt, y: at.y },
     sunk = BEDDED + (TALL - BEDDED) * Math.max(1 - up, under),
-    g = fx.stand(z.y - z.radius * SQ),
+    // Reduce motion: it stands there, and fades in.
+    come = fx.reduced ? comesIn(m.age) : 1,
+    g = (come < 1 ? faded(fx, come) : fx).stand(z.y - z.radius * SQ),
     shown = (1 - smoothstep(0, 0.4, m.gone)) * Math.min(1, m.age / 0.12);
   if (shown > 0) {
     fx.essential(() => {
@@ -459,7 +463,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     field(fx, z, z.radius, now, shown, z.color);
     crackle(fx, z, now, shown);
   }
-  footShade(fx, at.x, at.y, 120, 1.3 * (1 - under) * Math.min(1, up));
+  footShade(fx, at.x, at.y, 120, 1.3 * (1 - under) * come * Math.min(1, up));
   horseshoe(g, foot, sunk, z.color);
   drawBits(fx, g, z, foot, sunk, m);
   if (!m.gone && up > 0.8) sparks(fx, foot, sunk, z, now, beat);
