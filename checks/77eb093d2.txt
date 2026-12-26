@@ -7,3 +7,4 @@ fight: exit 0 23:50
 pace: exit 0 23:54
 every: exit 0 00:12
 match: exit 0 00:19
+story: exit 1 01:18
