@@ -781,6 +781,11 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
 - **A wing is an arm.** Mystowl's gown ends in a cap on each wing, drawn on
   the wing's own layer and marked `onTheWing` (`skins/carry-strap.ts`), so
   that it moves with the wing and isn't taken for a thing on the back.
+- What lies on the shoulders (flaps, a cloud collar) goes on the `shoulder`
+  layer from the front and the side, and the costume says `onShoulders`, or the
+  game doesn't draw that layer though every still picture does. From behind
+  there is no such layer: draw it with the garment on `body`.
+- A hat worn round the champion's own crest says `ownCrest`.
 - **A sleeve leaves only the paw** of the champion's own arm (`keep`), or fur
   shows at the armhole.
 - **A hem is an edge with a thickness** (`hem`): a turned band, lit along its

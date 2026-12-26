@@ -97,10 +97,24 @@ Source: [Thánh Gióng](https://vi.wikipedia.org/wiki/Th%C3%A1nh_Gi%C3%B3ng).
 - Our choice: the turned wooden caps and the tassel are drawn from the lanterns
   as sold; no source we read describes them.
 
+- **The gown is an áo nhật bình**, the court robe worn with that turban. It
+  opens down the middle; its broad collar makes a rectangle on the chest, tied
+  under it with cloth ties, and two strips (thùy lưu) hang from the ties.
+- For an empress or empress dowager it was gold gauze with **phoenix
+  medallions** (phượng ổ) on the body, phoenixes on the collar and strips, and
+  **three peaks over standing water** (tam sơn thủy ba) at the hem. Lesser
+  ranks wore five-color bands on the sleeves; an empress's robe had none, so
+  Lumoth's has none.
+- Our choice: the jade of the collar and of the sleeve ends, the clouds on the
+  collar, the red bow, and white trousers under it.
+
 Sources: [Báo Văn Hóa](https://baovanhoa.vn/khi-den-long-hoi-an-thay-ao.html),
 [Hội An Heritage](https://hoianheritage.net/vi/trao-doi-chuyen-nganh/chuyen-de-nghien-cuu-trao-doi/den-long-trong-tet-trung-thu-o-hoi-an-1168.html),
 [Sông Hương on the turbans of Huế](http://www.tapchisonghuong.com.vn/tin-tuc/p2/c15/n2588/Bui-to-cu-kieu-va-vanh-khan-van-ngay-xua-cua-cac-cu-o-Hue.html),
-[Khăn vấn](https://en.wikipedia.org/wiki/Kh%C4%83n_v%E1%BA%A5n).
+[Khăn vấn](https://en.wikipedia.org/wiki/Kh%C4%83n_v%E1%BA%A5n),
+[the empress dowager's robe](https://vanhoanghethuat.vn/hoa-van-trang-tri-tren-ao-nhat-binh-cua-doan-huy-hoang-thai-hau-trieu-nguyen-1802-1945-77758106.html),
+[áo nhật bình](https://vanhoavn.blog/ao-nhat-binh/) and
+[its parts](https://khamphalichsu.com/ao-nhat-binh/).
 
 ## Duskveil: đèn kéo quân
 
@@ -115,9 +129,18 @@ Sources: [Báo Văn Hóa](https://baovanhoa.vn/khi-den-long-hoi-an-thay-ao.html)
 - **Khăn đóng**, worn with the áo the: the man's wound turban, its turns crossed
   in the letter nhân over the brow. We wind it round the hood, in black silk.
 
+- **Áo the**: a long black gown of thin gauze, a little see-through, worn over a
+  white tunic with white trousers and a khăn xếp. Five panels, a low standing
+  collar, five buttons down the wearer's right side. The white shows at the
+  neck, the slit, the sleeve ends and the hem.
+- Our choice: gold buttons, and the small flower woven in the gauze.
+
 Sources: [VnExpress, the makers](https://vnexpress.net/nghe-nhan-lam-den-keo-quan-3281089.html),
 [VOV](https://vov.vn/di-san/chiec-den-keo-quan-luu-giu-tuoi-tho-moi-dip-trung-thu-434368.vov),
-[how it turns](https://longdenviet.com/blog/cach-lam-den-keo-quan).
+[how it turns](https://longdenviet.com/blog/cach-lam-den-keo-quan),
+[VOV4 on the men's dress](https://vov4.vov.vn/gioi-thieu/dan-toc-kinh-112.vov4),
+[áo the over white](https://overabridal.com/ao-dai-nam-mau-den/),
+[five panels, five buttons](https://vjol.info.vn/tcgiaoducnghethuat/vi/article/download/255724/229033/404990).
 
 ## Astrabun: Thỏ Ngọc cung trăng
 
@@ -129,8 +152,20 @@ Sources: [VnExpress, the makers](https://vnexpress.net/nghe-nhan-lam-den-keo-qua
 - Our choice: the rabbit's pose, its painted face, the paper fringe, the bamboo
   rod, and the hairpin (a gold crescent with jade).
 
+- **Áo giao lĩnh**: the crossed-collar robe, its left front laid over the right,
+  tied with a sash, a pleated skirt showing under it.
+- **Vân kiên**, the cloud collar worn over it: lobes shaped like như ý heads
+  (the commonest is "tứ hợp như ý", four of them) with strands of beads (anh
+  lạc) between. The statue of Queen Trịnh Thị Ngọc Trúc wears one.
+- Our choice: jade and gold for the collar, the lotus bud on each lobe, the
+  jade ring on the sash, and the clouds on the robe.
+
 Sources: [Nhân Dân](https://nhandan.vn/tim-lai-anh-den-trung-thu-xua-post619021.html),
-[Tiền Phong](https://tienphong.vn/khoi-phuc-den-trung-thu-chuan-viet-post1466050.tpo).
+[Tiền Phong](https://tienphong.vn/khoi-phuc-den-trung-thu-chuan-viet-post1466050.tpo),
+[the queen's statue](https://dsvh.gov.vn/tuong-hoang-hau-trinh-thi-ngoc-truc-3051),
+[vân kiên](https://www.vietphucthanhphong.com/post/van-kien-la-gi) and
+[its bead strands](https://hoanghiemvietphuc.com/van-kien-mon-phu-kien-khong-the-thieu-trong-co-phuc-viet/),
+[áo giao lĩnh](https://en.wikipedia.org/wiki/%C3%81o_giao_l%C4%A9nh).
 
 These three were read through search excerpts: the sites are closed to the
 session that drew them. Compare the drawings with photos before they ship.
