@@ -17,7 +17,6 @@ import { drawOlder } from "./older-drawing";
  */
 const IDS = Object.keys(POLISHED) as CharacterId[];
 const CARRIED: [CharacterId, skin: string, mark: string][] = [
-  ["wombolder", "sky-pirates", 'stroke="#5a6270"'],
   ["auralynx", "nova-vanguard", 'fill="#1a2a6a40"'],
 ];
 const layer = (id: CharacterId, part: CreaturePart, skin: string | null) =>

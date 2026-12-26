@@ -11,7 +11,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "auralynx-hua-yun": "the ends of its headband hang on the cheek fur",
   "cindrake-arirang": "the ribbons of its flower crown beside the cheek",
-  "cindrake-starlight-idol": "a headset mic",
   "cindrake-sun-dynasty":
     "the side lock hangs beside the cheek, behind the eye",
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",
@@ -40,7 +39,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "sunbara-daybreak": "the cheek guards of its round helm",
   "shadopus-wa-no-kokoro": "a shinobi's hood, wound round the face",
   "sunbara-arirang": "a headscarf whose edge lies on the brow",
-  "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "terradon-wa-no-kokoro":
     "the helmet's neck guard, turned back beside the cheek",

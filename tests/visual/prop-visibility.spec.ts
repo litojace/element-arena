@@ -53,6 +53,8 @@ const LESS: Record<string, number> = {
   // The quiver on its back: its mouth and the arrows show past the wing.
   "halcyra-wa-no-kokoro left quiver": 0.28,
   "halcyra-wa-no-kokoro right quiver": 0.28,
+  "halcyra-neon-campus left quiver": 0.55,
+  "halcyra-neon-campus right quiver": 0.55,
   // Tied flat on the back: from the front its wing tips and tail show past
   // the body.
   "halcyra-hua-yun down swallow-kite": 0.4,
@@ -90,6 +92,21 @@ const LESS: Record<string, number> = {
   "terradon-nova-vanguard down greenhouse": 0.08,
   "terradon-nova-vanguard left greenhouse": 0.5,
   "terradon-nova-vanguard right greenhouse": 0.5,
+  // Played in front, across the belly: from behind only the end of the neck
+  // shows, in the paw.
+  "voltkit-starlight-idol up electric-guitar": 0.12,
+  "coilemur-starlight-idol up keytar": 0.07,
+  "pangrove-starlight-idol up ukulele": 0.12,
+  // In the paw in front: from behind a membrane or a wing hangs between.
+  "voltkit-sky-pirates up storm-compass": 0.25,
+  "lumoth-sky-pirates up lantern": 0.3,
+  // Strapped to its back: its two ends show past the body.
+  "mystowl-sky-pirates down map-tube": 0.25,
+  "mystowl-sky-pirates left map-tube": 0.25,
+  "mystowl-sky-pirates right map-tube": 0.25,
+  "mossloth-sky-pirates down hammock": 0.4,
+  // A small pack between its wings, for the back and the sides.
+  "halcyra-sky-pirates down propeller-pack": 0.01,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -151,6 +168,25 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "wombolder-stars-stripes left football",
     "shadopus-stars-stripes down deck",
     "mossloth-stars-stripes down guitar",
+    "voltkit-starlight-idol down electric-guitar",
+    "coilemur-starlight-idol down keytar",
+    "pangrove-starlight-idol down ukulele",
+    "sunbara-starlight-idol down tambourine",
+    "voltkit-sky-pirates left storm-compass",
+    "cindrake-sky-pirates left burner",
+    "auralynx-sky-pirates left spyglass",
+    "lumoth-sky-pirates left lantern",
+    "terradon-sky-pirates left speaking-trumpet",
+    "coilemur-sky-pirates left rope-coil",
+    "pyranda-sky-pirates left spice-ball",
+    "glacelle-sky-pirates left sail-needle",
+    "halcyra-sky-pirates up propeller-pack",
+    "sunbara-sky-pirates left parrot",
+    "wombolder-sky-pirates left balloon-anchor",
+    "shadopus-sky-pirates left treasure-chest",
+    "pangrove-sky-pirates left ships-bell",
+    "mossloth-sky-pirates left cocoa",
+    "mossloth-sky-pirates up hammock",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     // Sun Dynasty, a line a held thing.
@@ -181,6 +217,20 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "astrabun-hua-yun down mortar",
     "wombolder-hua-yun left cuju",
     "voltkit-hua-yun left firecrackers",
+    "cindrake-neon-campus left flask",
+    "auralynx-neon-campus left gavel",
+    "terradon-neon-campus left basketball",
+    "coilemur-neon-campus left robot",
+    "duskveil-neon-campus left comedy-mask",
+    "wombolder-neon-campus left watering-can",
+    "pangrove-neon-campus down drum",
+    "pangrove-neon-campus left drumstick",
+    "mossloth-neon-campus left pillow",
+    "pyranda-neon-campus down cake",
+    "glacelle-neon-campus left songbook",
+    "halcyra-neon-campus left quiver",
+    "sunbara-neon-campus down palette",
+    "shadopus-neon-campus left magnifier",
     // Abyssal Expedition, a line a held thing.
     "voltkit-abyssal-expedition left welding-torch",
     "lumoth-abyssal-expedition left plankton-jar",
