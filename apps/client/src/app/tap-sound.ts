@@ -1,0 +1,26 @@
+/**
+ * The sound of a button, on the click and not on the finger going down: a
+ * list scrolled by a finger that lands on a button is no tap.
+ */
+interface TapAudio {
+  unlock(): void;
+  cue(id: "ui"): void;
+}
+
+/**
+ * Its button, when the player pressed one that sounds as a tap. Battle's
+ * touch buttons sound as what they do, and a click the game makes itself
+ * (`button.click()`) is nobody's tap.
+ */
+export function tapped(event: Pick<Event, "target" | "isTrusted">) {
+  if (!event.isTrusted) return null;
+  const button = (event.target as Element | null)?.closest?.("button");
+  return button && !button.closest(".touch-buttons") ? button : null;
+}
+export function wireTapSound(page: Document, audio: TapAudio) {
+  page.addEventListener("pointerdown", (event) => {
+    if ((event.target as Element).closest("button")) audio.unlock();
+  });
+  // On the way down: a button whose handler stops the click still sounds.
+  page.addEventListener("click", (e) => tapped(e) && audio.cue("ui"), true);
+}

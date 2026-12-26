@@ -1,0 +1,319 @@
+import { it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import {
+  JOURNEY_ITEMS,
+  JOURNEY_ITEM_BY_ID,
+  LEVEL_ITEMS,
+  LEVEL_MILESTONES,
+  itemLevel,
+  levelThreshold,
+  milestoneCoins,
+  milestoneNames,
+  type Journey,
+} from "../../packages/shared/src/journey";
+import {
+  cosmeticTier,
+  tierRank,
+} from "../../packages/shared/src/cosmetic-tier";
+import { framePortrait } from "../../apps/client/src/portraits";
+import { mainSourceText } from "./source-files";
+import {
+  journeyMarkup,
+  journeyView,
+} from "../../apps/client/src/screens/journey-view";
+import {
+  FIT_SLOTS,
+  ownedFor,
+} from "../../apps/client/src/screens/fitting-room-view";
+// Everything the Wardrobe (the fitting room) lists for a fighter, all slots.
+const wardrobeOwned = (e: any, p: null, champion: any) =>
+  FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
+import {
+  drawCollectionVictory,
+  hasOwnFinale,
+  playCollectionEntrance,
+} from "../../apps/client/src/skins/collection-fx";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
+import { recorder } from "./fx-recorder";
+function graphics() {
+  const commands: any[] = [];
+  const g: any = new Proxy(
+    {},
+    {
+      get:
+        (_t, k) =>
+        (...args: any[]) => {
+          commands.push([k, ...args]);
+          return g;
+        },
+    },
+  );
+  return { g, commands };
+}
+it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
+  "draws the real $id finale and emits its initial particles only once",
+  (item) => {
+    // A scene of its own (docs/signature-effects.md) throws no particles.
+    const opening = hasOwnFinale(item.id) ? 0 : 12;
+    const a = graphics(),
+      emit = vi.fn();
+    expect(
+      drawCollectionVictory(
+        a.g,
+        a.g,
+        emit,
+        // No random extras: count only the finale's own opening burst.
+        () => false,
+        item.id,
+        0,
+        0,
+        1,
+        1,
+        1 / 60,
+        true,
+      ),
+    ).toBe(true);
+    expect(a.commands.length).toBeGreaterThan(0);
+    expect(emit).toHaveBeenCalledTimes(opening);
+    drawCollectionVictory(
+      a.g,
+      a.g,
+      emit,
+      () => false,
+      item.id,
+      0,
+      0,
+      1,
+      1.1,
+      1 / 60,
+      false,
+    );
+    expect(emit).toHaveBeenCalledTimes(opening);
+  },
+);
+it("draws the Comet arrival entrance as a scene, with no burst of stars", () => {
+  const emit = vi.fn();
+  expect(playCollectionEntrance(emit, "comet-arrival", 0, 0, 1)).toBe(true);
+  expect(emit).not.toHaveBeenCalled();
+  expect(SIGNATURE_ENTRANCES["comet-arrival"]).toBeTruthy();
+});
+
+// ── The Lv 55–100 rewards (docs/hub-redesign/PLAN.md decision 10). ──
+const ENDGAME = [
+  [55, "prism-frame", "Prism frame", "frame"],
+  [65, "nova-entrance", "Nova entrance", "entrance"],
+  [80, "solar-aura", "Solar aura", "aura"],
+  [85, "eclipse-finale", "Eclipse finale", "victory"],
+  [95, "prismatic-laurel", "Prismatic laurel", "frame"],
+  [100, "element-master-frame", "Element Master frame", "frame"],
+] as const;
+const journeyAt = (xp: number, recent: Journey["recent"] = []): Journey => ({
+  xp,
+  recent,
+  season: {
+    id: "2026-12",
+    xp: 0,
+    week: "2026-11-30",
+    goals: {},
+    completed: [],
+  },
+  unlocked: [],
+});
+
+it("puts each Lv 55–100 cosmetic at its level, beside the titles at 60, 75, 90 and 100", () => {
+  for (const [level, id, name, slot] of ENDGAME) {
+    const m = LEVEL_MILESTONES.find((x) => x.level === level)!;
+    expect(m.item, `level ${level}`).toBe(id);
+    expect(JOURNEY_ITEM_BY_ID[id]).toMatchObject({ name, slot });
+    expect(LEVEL_ITEMS.map((i) => i.id)).toContain(id);
+    expect(itemLevel(id)).toBe(level);
+  }
+  expect(
+    LEVEL_MILESTONES.filter((m) => m.level > 50 && m.title).map((m) => [
+      m.level,
+      m.title,
+    ]),
+  ).toEqual([
+    [60, "Arena Veteran"],
+    [75, "Mythic Champion"],
+    [90, "Ascendant"],
+    [100, "Element Master"],
+  ]);
+  // Lv 100 gives both, in that order.
+  expect(milestoneNames(LEVEL_MILESTONES.at(-1)!)).toEqual([
+    "Element Master",
+    "Element Master frame",
+  ]);
+  expect(itemLevel("season-ember-frame")).toBeUndefined();
+});
+
+it("matches the level rewards in the hub redesign numbers (NUMBERS.md)", () => {
+  const line = readFileSync("docs/hub-redesign/NUMBERS.md", "utf8")
+    .split("\n")
+    .find((l) => l.includes("Level rewards (cosmetics/titles):"))!;
+  const rewards = [...line.matchAll(/Lv (\d+) ([^·]+?)(?= ·|\.?$)/g)].map(
+    ([, level, text]) => [Number(level), text.trim()] as const,
+  );
+  expect(rewards.length).toBe(18); // Lv 15–100
+  for (const [level, text] of rewards) {
+    const m = LEVEL_MILESTONES.find((x) => x.level === level)!;
+    if (level === 100) {
+      // "Title: Element Master + prismatic frame": the frame is named after
+      // the title so it can't be mistaken for the Lv 55 Prism frame.
+      expect(text).toBe("Title: Element Master + prismatic frame");
+      expect(m.title).toBe("Element Master");
+      expect(JOURNEY_ITEM_BY_ID[m.item!].slot).toBe("frame");
+      expect(JOURNEY_ITEM_BY_ID[m.item!].description).toMatch(/prismatic/i);
+    } else if (text.startsWith("Title: ")) expect(m.title).toBe(text.slice(7));
+    // Lv 25 and 70 pay coins once (Colors' replacement, 16 Dec 2026).
+    else if (/^[\d,]+ coins$/.test(text))
+      expect(milestoneCoins(m), `level ${level}`).toBe(
+        Number(text.replace(/\D/g, "")),
+      );
+    else expect(JOURNEY_ITEM_BY_ID[m.item!]?.name, `level ${level}`).toBe(text);
+  }
+});
+
+it("ranks the endgame rewards Mythical, above every Lv 10–45 reward", () => {
+  for (const [, id] of ENDGAME) expect(cosmeticTier(id), id).toBe("mythic");
+  for (const m of LEVEL_MILESTONES)
+    if (m.item && m.level < 55)
+      expect(tierRank(cosmeticTier(m.item)), m.item).toBeLessThan(
+        tierRank("mythic"),
+      );
+});
+
+it("gathers the Nova entrance's light in, then bursts wider than three fighters", () => {
+  const nova: any[] = [];
+  expect(
+    playCollectionEntrance((p) => nova.push(p), "nova-entrance", 0, 0, 1),
+  ).toBe(true);
+  // All drawn (skins/signature/nova.ts): no shared burst.
+  expect(nova).toEqual([]);
+  /** How wide it is off the floor at `t`. */
+  const wide = (t: number) => {
+    const { g, points } = recorder();
+    SIGNATURE_ENTRANCES["nova-entrance"].draw(g as never, 0, 0, 1, t);
+    const xs = points()
+      .filter(([, y]) => y < -50 && y > -68)
+      .map(([x]) => x);
+    return xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+  };
+  // The held breath: a bead. The burst: blades to both sides.
+  expect(wide(0.58)).toBeLessThan(60);
+  expect(wide(0.9)).toBeGreaterThan(200);
+});
+
+it("plays the Eclipse finale: the moon slides over the sun, hides it, and slides on", () => {
+  /** How far apart the sun's face and the moon are at `t`, middle to middle. */
+  const apart = (t: number) => {
+    const under = graphics();
+    drawCollectionVictory(
+      graphics().g,
+      under.g,
+      () => {},
+      () => false,
+      "eclipse-finale",
+      0,
+      0,
+      1,
+      t,
+      1 / 60,
+      false,
+    );
+    /** Its middle: the first shape filled in its colour. */
+    const middle = (colour: number) => {
+      const { commands } = under,
+        at = commands.findIndex(([k, c]) => k === "fillStyle" && c === colour),
+        [kind, first] = commands[at + 1];
+      if (kind !== "fillPoints") return first as number;
+      const xs = (first as { x: number }[]).map((p) => p.x);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    };
+    return middle(0x0b0d1c) - middle(0xff9d2e);
+  };
+  expect(apart(0.3)).toBeGreaterThan(40);
+  // Total: exactly over it, for a good second.
+  for (const t of [0.75, 1.2, 1.7]) expect(Math.abs(apart(t))).toBeLessThan(2);
+  expect(apart(2.3)).toBeLessThan(-20);
+});
+
+it("frames the portrait with each new frame's own artwork", () => {
+  const css = readFileSync("apps/client/src/journey-frames.css", "utf8");
+  expect(mainSourceText()).toContain('import "./journey-frames.css";');
+  for (const id of [
+    "prism-frame",
+    "prismatic-laurel",
+    "element-master-frame",
+  ]) {
+    expect(framePortrait("<svg></svg>", id)).toContain(
+      `data-portrait-frame="${id}"`,
+    );
+    for (const part of ["::before", "::after"])
+      expect(css).toMatch(
+        new RegExp(
+          `\\[data-cosmetic="${id}"\\]${part} \\{[^}]*url\\("\\./frames/journey-[\\w-]+\\.svg"\\)`,
+        ),
+      );
+  }
+});
+
+it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on level-ups", () => {
+  const e = {
+    journey: journeyAt(levelThreshold(100)),
+    balance: 0,
+    owned: [],
+  } as any;
+  const html = journeyMarkup(journeyView("levels"), {
+    economy: e,
+    look: {},
+    champion: "voltkit",
+  });
+  for (const [level, , name] of ENDGAME)
+    expect(html).toContain(
+      `<small>Level ${level}</small><b>${name}</b><em>✓ Earned</em>`,
+    );
+  // The title in its tier's look, as everywhere (title-tag.ts).
+  expect(html).toMatch(
+    /<small>Level 100<\/small><b><span class="title-tag is-fit is-still" data-tier="\w+"[^>]*>(<i[^>]*>✦<\/i>)?<span>Element Master<\/span>/,
+  );
+  // One card per title, per cosmetic and per coin milestone.
+  const cards = LEVEL_MILESTONES.reduce(
+    (n, m) =>
+      n + (m.title ? 1 : 0) + (m.item ? 1 : 0) + (milestoneCoins(m) ? 1 : 0),
+    0,
+  );
+  for (const [level, coins] of [
+    [25, "500"],
+    [70, "1,500"],
+  ] as const)
+    expect(html).toContain(
+      `<small>Level ${level}</small><b>${coins} coins</b><em>✓ Earned</em>`,
+    );
+  expect(html.match(/class="journey-prize[ "]/g)).toHaveLength(cards);
+  expect(html.match(/✓ Earned/g)).toHaveLength(cards);
+});
+
+it("shows owned Journey rewards in the Wardrobe, for every fighter", () => {
+  const e = {
+    owned: ["prism-frame", "solar-aura", "season-ember-frame", "galaxy-aura"],
+  } as any;
+  for (const champion of ["voltkit", "duskveil"] as const) {
+    const ids = wardrobeOwned(e, null, champion).map((i) => i.id);
+    expect(ids).toEqual(
+      expect.arrayContaining([
+        "prism-frame",
+        "solar-aura",
+        "season-ember-frame",
+        "galaxy-aura",
+      ]),
+    );
+    expect(ids).not.toContain("eclipse-finale");
+    expect(
+      wardrobeOwned(e, null, champion).find((i) => i.id === "solar-aura"),
+    ).toMatchObject({
+      slot: "aura",
+      source: "Journey reward",
+    });
+  }
+});

@@ -1,0 +1,137 @@
+/**
+ * One preview fight as the server simulates it (README.md here): the
+ * arena, every fighter played by the game's own bot at Hard, health held
+ * over a floor (nobody is knocked out mid-shot, no round card covers the
+ * fight), and ultimates on cue. cast.ts plays it in Node and dumps the
+ * chosen fight's snapshots, which the recorder replays (battles.ts).
+ */
+import { Arena } from "../../../apps/server/src/simulation";
+import { createRaidArena } from "../../../apps/server/src/raid-bosses";
+import { createSpireArena } from "../../../apps/server/src/spire";
+import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
+import { BotBrain } from "../../../apps/server/src/bot";
+import { SteadyBrain } from "./steady-brain";
+import {
+  RULES,
+  ULT_SLOT,
+  blankInput,
+} from "../../../packages/shared/src/index";
+
+export type Battle = {
+  kind: "pvp" | "raid" | "spire";
+  /** pvp: duel, teams or ffa. */
+  mode?: "duel" | "teams" | "ffa";
+  /** pvp: the court (packages/shared ARENAS). */
+  arena?: string;
+  /** raid: the boss id (packages/shared/src/raid-roster.ts). */
+  boss?: string;
+  /** spire: the floor the party fights on (packages/shared/src/spire.ts). */
+  floor?: number;
+  /** [name, champion] by seat; the first is "me", whom the camera follows. */
+  fighters: [string, string][];
+  /** Health floor as a share of full, by seat (default 0.3). */
+  floors?: number[];
+};
+
+export const SEATS = ["me", "p2", "p3", "p4"];
+
+/** Where a fighter stands in a tick, for the director (director.ts). */
+export type Spot = {
+  id: string;
+  x: number;
+  y: number;
+  alive: boolean;
+  boss: boolean;
+};
+
+/** Every fighter's spot now. */
+export function spots(a: any): Spot[] {
+  return a.players.map((p: any) => ({
+    id: p.id,
+    x: Math.round(p.x),
+    y: Math.round(p.y),
+    alive: p.hp > 0 && !p.out,
+    boss: !!p.raidBoss,
+  }));
+}
+
+/** Damage each fighter took in the last tick, before the floor lifted it. */
+export type TickDamage = Map<string, number>;
+
+export function buildBattle(b: Battle, seed: number, serial = 0) {
+  const a: any =
+    b.kind === "raid"
+      ? createRaidArena("RAID42", b.boss as any)
+      : b.kind === "spire"
+        ? createSpireArena("SPIRE42", spireZoneOf(b.floor ?? 1))
+        : new Arena("PVP123", b.mode as any);
+  // Carry on the event numbering, or the client skips the casts.
+  a.serial = serial;
+  if (b.arena) a.arenaId = b.arena;
+  b.fighters.forEach(([name, champion], i) => {
+    a.add(SEATS[i], name, champion);
+    // The game's bot, steadied for film (steady-brain.ts).
+    a.bots.set(
+      SEATS[i],
+      new SteadyBrain(new BotBrain(SEATS[i], "hard", seed * 1009 + i)),
+    );
+  });
+  if (b.kind === "raid") a.configure(1);
+  if (b.kind === "spire") {
+    // The climb starts on the floor asked for; its Echoes play themselves.
+    const floor = b.floor ?? 1;
+    a.configureSpire({
+      startFloor: floor,
+      ceiling: spireZoneTop(spireZoneOf(floor)) - 1,
+    });
+    a.start();
+    b.fighters.forEach((_, i) => a.acknowledgeInstructions(SEATS[i]));
+    for (let t = 0; t < 600 && a.phase !== "playing"; t++) a.tick();
+  } else {
+    a.start();
+    a.phase = "playing";
+    // A PvP round's clock from the top, as the game starts one; it then
+    // runs down live (a raid and the Spire keep their own clocks).
+    if (b.kind === "pvp") a.deadline = a.time + RULES.roundSeconds;
+  }
+  if (b.kind === "raid") a.raid.gilded = false;
+  // The fighters the bots play (a Spire's Echoes and a raid's boss are
+  // the room's own and may fall).
+  const heroes: any[] = a.players.filter((p: any) => SEATS.includes(p.id));
+  const full = heroes.map((p) => p.hp);
+
+  /** One tick; `ultFor` seats cast their ultimate at the nearest foe. */
+  function tick(ultFor: string[] = []): TickDamage {
+    // A forced ultimate: that seat's bot steps aside for one tick.
+    const forced: [string, unknown][] = [];
+    for (const id of ultFor) {
+      const p = a.players.find((q: any) => q.id === id);
+      forced.push([id, a.bots.get(id)]);
+      a.bots.delete(id);
+      const foe = a.players
+        .filter((q: any) => q !== p && q.team !== p.team && q.hp > 0)
+        .sort(
+          (x: any, y: any) =>
+            Math.hypot(x.x - p.x, x.y - p.y) - Math.hypot(y.x - p.x, y.y - p.y),
+        )[0];
+      p.ult = 100;
+      a.submit(p, {
+        ...blankInput(),
+        seq: p.ack + 1,
+        aimX: foe?.x ?? p.x,
+        aimY: foe?.y ?? p.y,
+        skill: ULT_SLOT,
+      });
+    }
+    const before = new Map(a.players.map((p: any) => [p.id, p.hp]));
+    a.tick();
+    for (const [id, brain] of forced) a.bots.set(id, brain);
+    const damage: TickDamage = new Map();
+    for (const p of a.players)
+      damage.set(p.id, Math.max(0, (before.get(p.id) as number) - p.hp));
+    for (const [i, h] of heroes.entries())
+      h.hp = Math.max(h.hp, full[i] * (b.floors?.[i] ?? 0.3));
+    return damage;
+  }
+  return { arena: a, tick };
+}

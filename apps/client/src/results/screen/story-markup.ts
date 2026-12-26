@@ -1,0 +1,49 @@
+/**
+ * What a story stage adds to its end: its three goals, each with its star,
+ * and what the first clear and the star chests gave. Their show is
+ * story-show.ts's; its parts are here at rest.
+ */
+import { cosmeticPicture } from "../../cosmetic-picture";
+import { t } from "../../i18n";
+import { chestArt } from "../../story/chest-art";
+import { esc, price, shardPrice, tag } from "../../ui/components";
+import type { StarGoal, StoryPart } from "../end/view";
+import { num } from "../end/progress";
+
+/** A star and its glint: an empty slot, and the gold one laid over it. */
+const STAR =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
+const WON_STAR = STAR.replace("<svg ", '<svg class="story-star-won" ');
+
+const goal = ({ text, lit, isNew }: StarGoal, i: number) =>
+  `<li${lit ? ` class="is-met" data-goal="${i}"` : ""}>${lit ? '<b class="story-goal-glow" aria-hidden="true"></b>' : ""}<i class="story-goal-star" aria-hidden="true">${STAR}${lit ? `${WON_STAR}<b class="story-star-ring"></b>` : ""}</i><span class="story-goal-words">${esc(text)}</span>${isNew ? tag(t("story.result.new"), "new") : ""}</li>`;
+
+/**
+ * The goals, one under the other: their stars are the stage's. `starsOnly`:
+ * side by side, their words for whoever can't see them.
+ */
+export function goalsMarkup({ goals }: StoryPart, starsOnly = false) {
+  const held = goals.filter((g) => g.lit).length;
+  return goals.length
+    ? `<ul class="rx-goals${starsOnly ? " is-stars" : ""}" aria-label="${esc(t("story.result.stars", { n: held }))}">${held === goals.length ? '<li class="story-stars-glow" aria-hidden="true" role="presentation"></li>' : ""}${goals.map(goal).join("")}</ul>`
+    : "";
+}
+
+const pictures = (items: readonly string[]) =>
+  items.length
+    ? `<span class="rx-items">${items.map((id) => cosmeticPicture(id)).join("")}</span>`
+    : "";
+const chest = ({ stars, paid, titles }: StoryPart["chests"][number]) =>
+  `<li class="rx-chest"><span class="rx-chest-art">${chestArt(false, " story-chest-closed")}${chestArt(true, " story-chest-open")}</span><b>${esc(t("storymap.chest.opening", { n: stars }))}</b><p class="rx-chest-prizes">${[
+    paid.coins ? price(paid.coins) : "",
+    paid.shards ? shardPrice(paid.shards) : "",
+    paid.xp
+      ? `<span class="rx-chest-xp">${esc(t("story.result.xp", { n: num(paid.xp) }))}</span>`
+      : "",
+    ...titles.map((name) => `<span>${esc(name)}</span>`),
+    pictures(paid.items),
+  ].join("")}</p></li>`;
+
+/** The first clear's cosmetics, then each chest this win opened. */
+export const prizesMarkup = ({ items, chests }: StoryPart) =>
+  `${pictures(items)}${chests.length ? `<ul class="rx-chests">${chests.map(chest).join("")}</ul>` : ""}`;

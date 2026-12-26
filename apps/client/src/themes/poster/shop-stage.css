@@ -1,0 +1,637 @@
+/* The Shop's and the Wardrobe's stage on a phone held sideways (owner,
+   28 Nov 2026: "on mobile the skin preview box is still cramped: make it a
+   bit wider and line up the right-hand side"). On an iPhone Pro Max
+   (932×430) the stage was 210 px wide with its buttons over the fighter,
+   four narrow cards a row with the second row cut off, and the tabs, the
+   portraits, the filters and the cards each starting on a different pixel.
+
+   - The stage takes 30% of the screen's width, from 210 px up to 290 px.
+   - Its buttons keep the right edge as a rail and the fighter stands in the
+     room left of it, so nothing sits over the fighter.
+   - Entrance, Victory and Ultimate are bare icons (cream, an ink outline, a
+     hard shadow; gold when chosen), one size, as the game's other icons in
+     the world.
+   - Three cards a row, each a little shorter, so a whole row shows above
+     the action bar with its name and price.
+   - One left and right edge for the tabs, the portraits, the filters, the
+     cards and the action bar. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ui-panel.is-split.fit-room {
+    --stage-w: clamp(210px, 30vw, 290px);
+    /* Whole pixels where the browser can round (30vw of 852 is 255.6 px,
+       and everything right of the stage stood on a fraction). */
+    --stage-w: clamp(210px, round(30vw, 1px), 290px);
+    /* The rail: 40 px of buttons and the 8 px they stand in from the edge. */
+    --fit-rail: 48px;
+  }
+  /* The fighter stands in the room left of the rail only when the rail
+     has buttons beside its body (a Mythical's awakening stages:
+     has-tall-rail, fitting-room-view.ts). With Entrance, Victory and a
+     Legendary's Ultimate alone, small icons in the corner above its head,
+     it stands in the middle of the stage: moved over it only looked
+     off-centre (owner, 29 Nov and 15 Dec). */
+  :root[data-ui="poster"]
+    .fit-room
+    .fit-stage.has-tall-rail
+    > .shop-live-stage:not(.is-frame) {
+    left: calc(50% - var(--fit-rail) / 2);
+  }
+
+  /* Bare icons. The three values are the game's bare-icon tokens (the top
+     bar's chat and gear, the battle's corner icons); they are set here on
+     the stage's own buttons until those tokens are on every screen. */
+  :root[data-ui="poster"] .fit-plays {
+    --bare-ink: var(--paper);
+    --bare-hot: var(--gold);
+    --bare-icon-edge: drop-shadow(1px 0 0 var(--ink))
+      drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink))
+      drop-shadow(0 -1px 0 var(--ink))
+      drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
+  }
+  :root[data-ui="poster"] .fit-plays .ui-btn.is-s {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--bare-ink);
+  }
+  :root[data-ui="poster"] .fit-plays .ui-btn.is-s > svg {
+    width: 26px;
+    height: 26px;
+    color: inherit;
+    filter: var(--bare-icon-edge);
+  }
+  :root[data-ui="poster"]
+    .fit-plays
+    .ui-btn.is-s:is([aria-pressed="true"], :hover, :focus-visible, :active) {
+    background: none;
+    color: var(--bare-hot);
+  }
+
+  /* Revert (it shows once something is tried on) stands in the stage's
+     other top corner. As a fourth icon in the rail it ran into the
+     III / II / I bars on every phone under 400 px tall. */
+  :root[data-ui="poster"] .fit-plays > [data-fit-revert] {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* The chosen card: its cream frame goes around the card, not inside it,
+     where it lay over the first letter of the name (the frame is 3 px, the
+     card's padding 4). */
+  :root[data-ui="poster"]
+    .fit-grid
+    .ui-tile:is([aria-pressed="true"], .is-selected, [aria-current="true"]) {
+    box-shadow:
+      0 0 0 3px var(--el),
+      5px 5px 0 var(--el);
+  }
+
+  /* Three cards a row, and a card's picture wider than tall: a row with
+     its name and price is about 160 px, which shows whole above the action
+     bar on a 390 px-tall phone. */
+  :root[data-ui="poster"] .fit-grid[style*="--cols:5"],
+  :root[data-ui="poster"] .fit-grid[style*="--cols:4"] {
+    --cols: 3 !important;
+  }
+  :root[data-ui="poster"] .fit-grid .ui-tile-art {
+    /* 9:5, not 5:3: at 932×430 a 5:3 picture put the first row's foot on
+       the action bar's top edge, with no air between a price and the bar. */
+    aspect-ratio: 9 / 5;
+  }
+
+  /* One edge, 8 px in from the panel's: the head's first control (the
+     Shop's tabs, the Wardrobe's switch) starts where the cards do, and the portraits scroll between the cards' two
+     edges (they ran to the panel's own edge, past the cards). */
+  :root[data-ui="poster"] .fit-room .fit-head {
+    padding-left: 8px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-fighters {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+/* The Wardrobe's five slots: with the wider stage a fifth of the right side
+   is under 70 px on a phone held sideways behind its safe area, and "Chiến
+   thắng" was cut (852×393 with the Dynamic Island, 17 Dec 2026; with six
+   slots "ENTRANCE" was cut to "ENTRA…"). Three a row on every phone held
+   sideways. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .fit-room .fit-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Equip is the button to press: gold with ink words, as PLAY is. It was a
+   green fill, and green is kept for "done" (the owner's colour standard).
+   Every size, not only phones. */
+:root[data-ui="poster"] .fit-room .ui-panel-foot .ui-btn.is-ok {
+  background: var(--gold);
+  box-shadow: 4px 4px 0 var(--hot);
+  color: var(--ink);
+}
+
+/* A row that scrolls sideways in the Shop's head and body (the tabs, the
+   portraits): where more of it is hidden, the last 48 px fade out, so a
+   half-seen tab or portrait reads as "more this way", not as a cut. The
+   shared fade is 32 px, less than one portrait. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-room
+    :is(.ui-tabs, .fit-fighters).has-more-right {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 calc(100% - 48px),
+      transparent
+    );
+    mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  }
+  :root[data-ui="poster"]
+    .fit-room
+    :is(.ui-tabs, .fit-fighters).has-more-left.has-more-right {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 32px,
+      #000 calc(100% - 48px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 32px,
+      #000 calc(100% - 48px),
+      transparent
+    );
+  }
+}
+
+/* Phones under 400 px tall (844×390, 852×393, 667×375): with a skin chosen
+   and the action bar up, the portraits and the filters above the cards
+   left about 118 px for a 148 px card, so the first row's name and price
+   were cut (the owner's screenshot). The portraits and filters already
+   scroll away with the cards; here they are tighter and the pictures a
+   little flatter, so a whole first row shows before any scrolling. */
+@media (max-height: 400px) {
+  :root[data-ui="poster"] .fit-room .fit-body {
+    gap: 4px;
+    padding-block: 4px;
+  }
+  /* The portraits' hit areas (40 px drawn, 44 px to a finger): ui/phone-fit.css
+     pulls a chip row 9 px both ways, for its own 9 px of padding, and at
+     -9 px under 3 px of padding the slots below rose over the portraits'
+     bottom edge (a tap there chose the Skin slot). Here the row keeps 4 px
+     above the portraits and 2 px below, gives back 6 px under it, and each
+     hit area reaches up from the portrait's bottom edge instead of round
+     its middle: 44 px tall, every bit inside the row (it clips sideways
+     scrolling), for 3 px of height in all, so the first card row still
+     clears the action bar (fitting-room.spec.ts). */
+  :root[data-ui="poster"] .fit-room .fit-fighters {
+    padding-block: 4px 2px;
+    margin-bottom: -6px;
+  }
+  /* body:not(#_) always matches: it weighs one id, as ui/phone-fit.css's
+     hit-area list does (its :is() holds #hub-scenes), so this wins. */
+  :root[data-ui="poster"] body:not(#_) .fit-room .fit-fighter::after {
+    top: auto;
+    bottom: -1px;
+    height: 44px;
+    transform: translateX(-50%);
+  }
+  :root[data-ui="poster"] .fit-room .fit-filters .ui-seg {
+    --h: 32px;
+    height: 32px;
+  }
+  :root[data-ui="poster"] .fit-grid .ui-tile-art {
+    aspect-ratio: 21 / 10;
+  }
+}
+
+/* Phones held sideways: the Shop's five tabs and Close share the row (the
+   Shop has no switch since 16 Dec; the Wardrobe's Outfit | My Pets has no
+   tabs beside it). "Mythic Hall" says "Mythic" up to 900 px wide, and the
+   tabs stand a touch closer there, so all five fit with a notch's inset
+   too (852×393), longest in Spanish and Vietnamese. The row keeps its own
+   4 px at each end: the chosen tab's slanted block leans into it
+   (poster-masthead-tabs.spec). */
+@media (max-height: 500px) and (max-width: 900px) {
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
+    padding-inline: 6px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
+    display: none;
+  }
+}
+
+/* Tablets held sideways (an iPad, 1024–1200 px wide; fitting-room.css
+   tightens the tabs there): every tab keeps a finger's room, 48 px, past
+   the 44 px floor (the Pets tab, the shortest word, sat at 43–44 px and
+   failed poster-shop-tablet on CI, 17 Dec). Mythic Hall says its short
+   word here, as on phones, which pays for that room and keeps the five
+   tabs clear of Close in Vietnamese too (at 1024 px "Điện Thần thoại"
+   pushed the row 20 px past it). All five share the one rule, each word
+   centred in its tab. The room is every tablet's and desktop's: Korean's
+   one-letter Pets was 41 px on the largest iPad. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
+    min-width: 48px;
+    /* A word narrower than that sits in the middle of its tab, so the
+       gaps between the five words stay even ("SET" sat at the left). */
+    justify-content: center;
+  }
+}
+@media (max-width: 1200px) and (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
+    display: none;
+  }
+}
+/* Japanese's words are the longest: at 1024 px Pets stood 29 px past the
+   row, faded out. */
+@media (max-width: 1100px) and (min-height: 501px) {
+  :root[data-ui="poster"]:lang(ja)
+    .fit-room
+    .fit-head
+    .ui-tabs
+    > button[role="tab"] {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}
+
+/* Hold to compare, on the stage: a bare icon and word, no block
+   (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option B). The stage is
+   dark art, where cream with the ink outline reads; the button keeps its
+   box. Gold while held, under a finger or with focus. */
+:root[data-ui="poster"] .fit-stage .fit-stage-tools [data-preview-compare] {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]
+  > svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]:is(
+    [aria-pressed="true"],
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  background: none;
+  color: var(--bare-hot);
+}
+
+/* Phones: with the stage's right-hand rail up (a Mythical's awakening
+   stages), Hold to compare keeps clear of it, and a label longer than the
+   room left breaks onto a second line instead of running under the
+   rail: "MANTÉN PARA COMPARAR" went under the I button to read "COMPARA"
+   (667×375, 10 Dec). The rail is 40 px wide, 8 px in. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-stage.has-tall-rail
+    .fit-stage-tools
+    [data-preview-compare] {
+    max-width: calc(100% - 48px);
+    height: auto;
+    min-height: var(--h);
+    padding-block: 2px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.1;
+  }
+}
+
+/* Void Shards (MYTHIC_SHARDS; components.ts shardPrice): what a Mythical
+   costs instead of coins. A violet gem where coins have a gold disc, the
+   same size, so a price reads the same either way. */
+:root[data-ui="poster"] .ui-shard {
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0.11em;
+  flex: none;
+  display: inline-block;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #f6e3ff, #b06cff 45%, #5b1fa8);
+  box-shadow: inset 0 0 0 1.5px #3b0f73;
+}
+/* Mythic Hall's fighter row: enough shards to unlock (gold), beside the
+   owned mark (mythic) and the ring for shards under way. */
+:root[data-ui="poster"] .fit-fighter-mark.is-ready {
+  background: #ffd65b;
+  box-shadow: 0 0 0 1.5px #8a6410;
+}
+/* Mythic Hall's one line and How to earn (fitting-room-view.ts
+   shardsIntro): the line takes the room, the button sits at its end. */
+:root[data-ui="poster"] .fit-shards-intro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:root[data-ui="poster"] .fit-shards-intro > .ui-note {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+:root[data-ui="poster"] .fit-shards-intro > .ui-btn {
+  flex: none;
+  min-height: 44px;
+}
+
+/* A frame on the stage, whole (owner, 3 Dec 2026: the Polar-Star Frame's
+   star was cut off at its top). The portrait was sized on the portrait
+   alone, pushed up 10%, in a host that started 42-70 px below the stage's
+   top and clipped what left it, while a frame's art reaches well past the
+   portrait: the ring 20% of it on every side, an ornament on top up to 34%
+   above it (Borealis, Crown: collection-frames.css), 26% below it at most.
+   So the host takes the stage's whole height above its words, and the
+   portrait is sized and placed by the frame's whole art: 1.4 portraits
+   wide, 1.6 tall. It stands 14% of itself below the host's middle, so the
+   room left over goes above it and the turn button in the corner stays
+   clear of a boss frame's horns, wave and lanterns
+   (1.8 = 2 × (26% + 14%) + the portrait). */
+:root[data-ui="poster"] .fit-stage > .shop-live-stage.is-frame {
+  top: 0;
+}
+:root[data-ui="poster"] .fit-frame-avatar {
+  width: min(260px, (100cqw - 24px) / 1.4, (100cqh - 16px) / 1.8);
+  transform: translateY(14%);
+}
+
+/* The Shop's action bar on a phone when Earn coins stands beside Buy
+   (852×393, 4 Dec 2026): the name had about 65 px and read "XA PHU …",
+   "STORM CHAR…". Where the bar's info is that narrow (the phones make it a
+   container, ui/phone-fit.css), the rarity (the picked card says it too)
+   gives up its line and the name takes two, a little smaller, whole. Narrower still (under
+   96 px), the info folds away as before. Not the Wardrobe's bar or the
+   cart's: their first line is a count. */
+@media (max-height: 500px) {
+  @container (max-width: 200px) {
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .ui-panel-foot:not([data-cart])
+      .fit-foot-text
+      > .ui-rarity {
+      display: none;
+    }
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .ui-panel-foot:not([data-cart])
+      .fit-foot-text
+      .ui-h {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      /* A little smaller: "XUNG ĐIỆN" fills the line by itself. */
+      font-size: calc(14px * var(--text-scale, 1));
+      line-height: 1.05;
+    }
+  }
+}
+
+/* Names read in full on a tablet and a desktop, on as many rows as they
+   take (tests/visual/item-words-tablet.spec.ts): one row on the stage cut
+   "NORTHERN-LIGHTS AURA" on every tablet. --name-row is how close the rows
+   may stand: a dot below stays clear of two marks under it (VỰC over THẲM).
+   The margins hold the first row and the line below in place at any
+   --name-row, clear of what stands above a tall mark (ĐÈN ÔNG SAO). */
+@media (min-height: 501px) {
+  /* Every language's Shop sells the Vietnamese-named Hồn Việt skins; on the
+     stage only Vietnamese puts two rows of tall marks together. */
+  :root[data-ui="poster"] .fit-room {
+    --name-row: 1.41;
+  }
+  :root[data-ui="poster"] .fit-stage-info {
+    --name-row: 1.2;
+  }
+  :root[data-ui="poster"]:lang(vi) .fit-stage-info {
+    --name-row: 1.38;
+  }
+  :root[data-ui="poster"] .fit-room .fit-stage-info > .fit-stage-name,
+  :root[data-ui="poster"] .fit-room .fit-grid .ui-tile > .ui-tile-name,
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .fit-foot-text
+    > .ui-h {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: var(--name-row);
+    padding-block: 0;
+    margin-block: calc((1.6em - var(--name-row) * 1em) / 2)
+      calc((0.95em - var(--name-row) * 1em) / 2);
+  }
+  /* Their box's own width: a long word (Japanese) breaks in it, not past
+     its edge. */
+  :root[data-ui="poster"] .fit-stage-info {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  /* The five slots share their row by need: the one with a long word
+     ("CHRYSANTHEMUM") is as wide as that word. (Korean's "anywhere",
+     fonts.css, would let a slot be one letter wide; "break-word" drops a last
+     letter for a hundredth of a pixel.) */
+  :root[data-ui="poster"] .fit-room .fit-slots {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  :root[data-ui="poster"] .fit-slot {
+    flex: 1 1 60px;
+    min-width: min-content;
+    grid-template-columns: minmax(min-content, 1fr);
+    overflow-wrap: normal;
+  }
+  :root[data-ui="poster"] .fit-grid .ui-tile-sub {
+    overflow: visible;
+    white-space: normal;
+  }
+  :root[data-ui="poster"] .fit-slot b {
+    display: block;
+    overflow: visible;
+    line-height: 1.45;
+  }
+
+  /* Small print is whole or not there, never "Đồ …": what doesn't fit wraps
+     past its box, which hides it (a screen reader still reads it). The
+     Wardrobe's hint, beside an empty item that holds its one row. */
+  :root[data-ui="poster"] .fit-head .fit-hint {
+    display: flex;
+    flex-wrap: wrap;
+    height: 1.4em;
+    overflow: hidden;
+    line-height: 1.4;
+  }
+  :root[data-ui="poster"] .fit-head .fit-hint::before {
+    content: "";
+    width: 1px;
+    height: 100%;
+  }
+  /* The bar's note, under the name: a second column, so the name stays in
+     the bar's middle without it. Room for a note of two rows, under a name
+     of one in the Wardrobe and of two in the Shop. */
+  :root[data-ui="poster"] .fit-foot-text {
+    display: flex;
+    flex-flow: column wrap;
+    justify-content: center;
+    /* The rarity's gem stands a little left of the words. */
+    padding-left: 4px;
+    margin-left: -4px;
+    max-height: calc(80px * var(--text-scale, 1));
+    overflow: hidden;
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .fit-foot-text {
+    max-height: calc(106px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .fit-foot-text > * {
+    width: 100%;
+  }
+  :root[data-ui="poster"] .fit-foot-text > .ui-note {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+}
+/* The Shop's bar beside two buttons (Earn coins and Buy at 1024x768 left it
+   70 px: the picture and the rarity ran under Earn coins): the picture goes
+   first and the name is a little smaller ("CHRYSANTHEMUM TEA" was cut at
+   1133x744), then, under 96 px, all of it, as on phones (ui/phone-fit.css).
+   The stage shows the item, its name and its rarity. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-foot-info {
+    container-type: inline-size;
+  }
+  @container (max-width: 200px) {
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .fit-foot-art {
+      display: none;
+    }
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .fit-foot-text
+      > .ui-h {
+      font-size: calc(16px * var(--text-scale, 1));
+    }
+  }
+  @container (max-width: 96px) {
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .fit-foot-text {
+      display: none;
+    }
+  }
+}
+/* Buy with too few coins is grey and casts no shadow: its block takes the
+   shadow's room, as tall as Earn coins beside it, its label in the middle. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    .ui-btn.is-primary:disabled {
+    padding-inline: calc(6px + 1.1em);
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    .ui-btn.is-primary:disabled::before {
+    inset: 0 4px;
+  }
+}
+/* On a small tablet two buttons leave the words no room: they share the bar. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot:has(> .ui-actions > .ui-btn + .ui-btn)
+    > .ui-foot-info {
+    flex: 0 0 0;
+    margin-right: calc(-1 * var(--sp-3));
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot
+    > .ui-actions:has(> .ui-btn + .ui-btn) {
+    flex: 1;
+  }
+}
+/* The Wardrobe's bar on a small tablet: 74 px beside Revert and Equip, for a
+   fighter's name of one word (WOMBOLDER) and no note; the slot and the stage
+   say what changed. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="wardrobe"]
+    .fit-foot-text
+    > .ui-h {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="wardrobe"]
+    .fit-foot-text
+    > .ui-note {
+    display: none;
+  }
+}
+/* A tablet's panel is too narrow for four tiles a row: at 1024x768 a tile
+   was 91 px wide, under "MYTHICAL" and "Equipped". Three, as on a phone. */
+@media (min-height: 501px) and (max-width: 1200px) {
+  :root[data-ui="poster"] .fit-grid[style*="--cols:5"],
+  :root[data-ui="poster"] .fit-grid[style*="--cols:4"] {
+    --cols: 3 !important;
+  }
+  /* Five long Japanese phrases don't fit the slots' one row: here they may
+     break between letters. */
+  :root[data-ui="poster"]:lang(ja) .fit-slot b {
+    word-break: normal;
+    line-break: strict;
+  }
+}
+/* On the smallest, a tile's longest word fits its 109 px at 15 px, not 17,
+   and the longest word in each slot at once still fits their one row. The
+   longest of all are skins ("Chrysanthemum"): their slot keeps more room. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-room .fit-slots {
+    gap: 3px;
+  }
+  :root[data-ui="poster"] .fit-slot {
+    padding-inline: 2px;
+  }
+  :root[data-ui="poster"] .fit-slot[data-fit-slot="champion"] {
+    padding-inline: 4px;
+  }
+  :root[data-ui="poster"] .fit-room .fit-grid .ui-tile > .ui-tile-name {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+}
+
+/* Words and marks that say something wear their color (docs/ui-themes.md,
+   "Text colour"): what you wear, its rarity's; the tick of "Equipped", the
+   word's own green. */
+:root[data-ui="poster"] .fit-slot b[data-rarity] {
+  color: var(--r);
+}
+:root[data-ui="poster"] .ui-tile-foot.is-ok svg {
+  color: inherit;
+}

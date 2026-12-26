@@ -1,0 +1,68 @@
+// The redesigns by the letter the owner knows them by.
+import {
+  useBossRedesign,
+  type BossDesigns,
+} from "../../../apps/client/src/boss-redesign/registry";
+import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+
+export const DESIGNS: Record<string, Partial<BossDesigns>> = {
+  "": {},
+  a: BOSSES_2_0,
+};
+/**
+ * Draw the bosses in this redesign (none: version 1's): from the drawings as they
+ * are now, or `shipped`, from the pictures last made of them.
+ */
+export function showDesign(look = "", shipped = false) {
+  const designs = DESIGNS[look];
+  if (!designs) throw Error(`no boss redesign "${look}"`);
+  const {
+    grumblecrag,
+    tidewyrm,
+    gloomshade,
+    somnara,
+    prismatail,
+    emberwing,
+    "storm-twins": twins,
+  } = designs;
+  useBossRedesign(
+    "grumblecrag",
+    grumblecrag
+      ? { ...grumblecrag, pictures: shipped ? grumblecrag.pictures : {} }
+      : null,
+  );
+  useBossRedesign(
+    "tidewyrm",
+    tidewyrm
+      ? { ...tidewyrm, pictures: shipped ? tidewyrm.pictures : {} }
+      : null,
+  );
+  useBossRedesign(
+    "gloomshade",
+    gloomshade
+      ? { ...gloomshade, picture: shipped ? gloomshade.picture : undefined }
+      : null,
+  );
+  useBossRedesign(
+    "somnara",
+    somnara
+      ? { ...somnara, picture: shipped ? somnara.picture : undefined }
+      : null,
+  );
+  useBossRedesign(
+    "prismatail",
+    prismatail
+      ? { ...prismatail, picture: shipped ? prismatail.picture : undefined }
+      : null,
+  );
+  useBossRedesign(
+    "emberwing",
+    emberwing
+      ? { ...emberwing, picture: shipped ? emberwing.picture : undefined }
+      : null,
+  );
+  useBossRedesign(
+    "storm-twins",
+    twins ? { ...twins, picture: shipped ? twins.picture : undefined } : null,
+  );
+}

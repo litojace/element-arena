@@ -1,0 +1,117 @@
+/* Poster audit, slice 2 (28 Nov 2026): what Fighters, the Shop and the
+   Wardrobe still took from the look underneath. Their stages and cards keep
+   the fighter's own colour (owner, 27 Nov: the fighter's colour on its own
+   things); these are the leftovers around them. roster.css and
+   fitting-room.css keep their rules for the look underneath. */
+
+/* A fighter's range (close or long): the glyph says which, so the badge is
+   one ink square with a cream glyph. It was a round badge in a blue or an
+   orange tint, a colour that meant nothing else in the game. */
+:root[data-ui="poster"] .roster-range-badge {
+  border-radius: 0;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .roster-range-badge:is(.is-long, .is-close) {
+  color: var(--paper);
+}
+
+/* A skill's key cap and its picture: square, no soft shadow. */
+:root[data-ui="poster"] .roster-key {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .roster-skill-icon .skill-icon {
+  box-shadow: none;
+}
+/* A skill row opens the skill large (skills-window.ts, owner 2 Dec 2026): it
+   reads as a button, a chevron at its end, a lighter row under a finger. */
+:root[data-ui="poster"] .roster-skill {
+  cursor: pointer;
+}
+:root[data-ui="poster"] .roster-skill:is(:hover, :focus-visible) {
+  border-color: var(--paper);
+}
+:root[data-ui="poster"] .roster-skill:active {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .roster-skill-more {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  color: var(--ui-dim);
+  font-size: calc(22px * var(--text-scale, 1));
+  line-height: 1;
+}
+
+/* Today's deal: flat ink inside its cream frame, not a sheen from the
+   corner, and a hard shadow in place of a halo. */
+:root[data-ui="poster"] .fit-deal {
+  background: var(--ink-1);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] .fit-deal[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+/* Its name reads in full, on as many rows as it takes: it was held to one,
+   which cut most of what the Shop sells on an iPad. The rows are far enough
+   apart for a dot below over two marks (VỰC over THẲM); the margins take
+   that room back, but for what keeps a tall mark (ĐÈN ÔNG SAO) off the tags
+   above: tests/visual/item-words.ts. */
+:root[data-ui="poster"] .fit-deal-name {
+  overflow: visible;
+  white-space: normal;
+  line-height: 1.45;
+  margin-block: -0.215em -0.345em;
+}
+/* So does its line, on a tablet and a desktop. A phone's card shows none. */
+@media (min-height: 501px) {
+  :root[data-ui="poster"] .fit-deal-text .ui-note {
+    display: block;
+    overflow: visible;
+  }
+  /* A long word (スリップストリーム) breaks in the card, not past it. */
+  :root[data-ui="poster"] .fit-deal-text {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+/* A narrow card: the words get the wider column, not the picture. */
+@media (min-height: 501px) and (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-deal {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 14px;
+  }
+  :root[data-ui="poster"] .fit-deal-name {
+    font-size: calc(28px * var(--text-scale, 1));
+  }
+}
+/* On a small phone the longest name (HÀO QUANG BẮC CỰC QUANG) takes one row
+   this way, and stays bigger than the price. */
+@media (max-height: 500px) and (max-width: 760px) {
+  :root[data-ui="poster"] .fit-deal {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  :root[data-ui="poster"] .fit-deal-name {
+    font-size: calc(20px * var(--text-scale, 1));
+  }
+}
+
+/* A collection's set: flat ink, its rarity as one thick edge on the left
+   (a thin sheen and a thin outline in the rarity's colour before). */
+:root[data-ui="poster"] .fit-bundle,
+:root[data-ui="poster"]
+  .fit-bundle:is([data-rarity="legendary"], [data-rarity="mythical"]) {
+  border: 0;
+  border-left: 6px solid var(--r);
+  background: var(--ink-1);
+}
+
+/* Text colour (tokens.css, --tx-*): the deal of the day is a limited
+   offer, so its clock reads in the urgent red, beside the red sale tag. */
+:root[data-ui="poster"] .fit-deal-timer .ui-timer {
+  color: var(--tx-hot);
+}

@@ -1,0 +1,113 @@
+# Story rewards: what a chapter pays, and how players see it
+
+Owner, 21 Dec: make Story mode's rewards worth tapping in for, with unique
+items where that helps. This page holds the numbers and the screens. The
+numbers live in data (`packages/shared/src/story/chapters/c1.ts`); the
+server pays each one once (`arena_story_record_stage`, migration
+`20261218120000_story_progress.sql`). Story mode is still off for players
+(`story/story-flag.ts`), so all of this ships dark.
+
+## Chapter 1, Stonewool Vale
+
+| Source                        |    Coins |  XP | Void Shards | Paid                       |
+| ----------------------------- | -------: | --: | ----------: | -------------------------- |
+| Each of 7 stages, first clear |       50 | 100 |           2 | once per stage             |
+| The Keeper (T8), first clear  |      150 | 200 |           8 | once                       |
+| 6-star chest                  |       60 |     |             | once, at 6 of the 24 stars |
+| 12-star chest                 |      100 |     |             | once                       |
+| 18-star chest                 |      140 |     |          10 | once                       |
+| 24-star chest (every star)    |      200 |     |             | once                       |
+| **Chapter total**             | **1000** | 900 |      **32** |                            |
+
+Before this change the chests sat at 8, 16 and 24 stars (80, 120 and 200
+coins, no shards): 900 coins and 22 shards in all. A chest every 6 stars
+means one is never more than about two stages' stars away, and the first
+comes on a plain first pass. On 21 Dec, production had no story claims and
+no saved stages (a read-only count), so moving the steps touched no one.
+
+### What only Story mode gives
+
+Each chapter's prizes include something no other mode pays and the Shop
+never sells, so players see it on others and want it:
+
+| Prize                           | Where         | Tier      | What it is                                                                                                                                        |
+| ------------------------------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                                          |
+| The **Stonewool Stickers**      | 6-star chest  | Rare      | Four faces from the chapter's comic to send in a battle, in chat and in the Plaza ([story-stickers.md](story-stickers.md))                        |
+| The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
+| The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |
+
+They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
+`arena_shop_items` at price 0, inactive and in no collection (migration
+`20261221120000_story_items.sql`), so the Shop never lists them and only
+`arena_story_pay` hands them out. The title is a row in `arena_titles`
+(tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
+`scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
+entrance is `trails-end-entrance`, drawn in `skins/signature/trails-end.ts`
+(solid, inked wool, never soft smoke; docs/signature-effects.md).
+
+The entrance was planned as Epic and ships Legendary, the game's first
+Legendary entrance: it is the prize for every star of the chapter, the
+hardest thing Story mode asks. Its tier gives it the room of a Legendary
+scene (docs/signature-effects.md); in the Shop, Epic
+entrances cost 1,600 coins and Mythic ones 2,500.
+
+### The chapter stamp
+
+Beating a chapter's Keeper stamps your player card with the Keeper's note
+(DO for chapter 1) in that Keeper's colour. Every star of the chapter
+turns the stamp gold with a star on it, the Keeper's colour kept as a ring
+(the star is there because two Keepers are yellow: gold is never told by
+its colour alone). Friends see it on your card, so it says at a glance how
+far you got, and it can't be bought. It pays no coins, shards or XP.
+
+It is read from what the chapter already paid, so nothing new is stored
+and players who finish before a change keep theirs:
+
+| Stamp         | Comes from the claim                  | Chapter 1     |
+| ------------- | ------------------------------------- | ------------- |
+| Keeper's note | the finale's first clear              | `stage:c1-t8` |
+| Gold and star | the chapter's last (every-star) chest | `chest:c1:24` |
+
+One job a file: which claims make a stamp
+(`packages/shared/src/story/stamps.ts`), how one is drawn
+(`story/chapter-stamp.ts`, `themes/poster/story-stamp.css`, shared with the
+World Notebook), reading them (`story/load-stamps.ts`: nothing is asked
+while story screens are off) and the server's side
+([story-server.md](story-server.md), "Stamps on a card"). A new chapter
+gets its stamp from its own data: its order, its finale and its last chest.
+The card has room for all eight. `tests/visual/story-stamp.spec.ts` holds
+that no portrait frame reaches under chapter 1's stamp, and that every note
+fits its stamp, clear of the star, in the six languages.
+
+### Is it worth the time?
+
+Fight time, measured by the Normal bot over 18 tries a stage
+(`npx tsx scripts/balance/story-stages.ts normal 18`): about 10 minutes of
+fighting for one win of each stage, about 13 with the losses on the way.
+With picking, the comic and the result screens, a first pass is an
+estimated 20 minutes (not measured), and pays its 500 first-clear coins
+plus the 6- and usually the 12-star chest: about 660 coins, some 30 coins a
+minute. A match against people pays about 5 coins a minute
+([pvp-rewards.md](pvp-rewards.md)), so a first pass reads as a goal, not
+"a bit extra". The last stars take replays that pay nothing but the
+chests, which is where the 18- and 24-star chests sit.
+
+All of it is paid once per account: the whole chapter is 1000 coins, about
+18% of a Legendary skin (5,500). Farming it means a new account each time,
+for coins that stay on that account.
+
+## How players see the prizes
+
+- **On the trail** (`story/world/chest-bar.ts`): a bar in the sky, fixed
+  while the trail pans, filling with the chapter's stars, with a chest at
+  each step. A chest to win is gold (a prize, rule 2); an opened one is
+  cream with a check. Tapping one shows its card beside the trail: the
+  stars still to go and what it holds.
+- **On a stage's card** (`story/world/reward-view.ts`): the coins, shards
+  and XP of the first clear, then each title and item as a button. Tapping
+  it opens the item preview with how to get it ("only in Story mode").
+- **On the result screen** (`story/chest-reveal.ts`): a chest the win
+  opened gets its own card after the stars: it fades up, the closed chest
+  fades into the open one, and what it held comes in one by one. Reduce
+  motion or low graphics show it open at once.

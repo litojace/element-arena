@@ -1,0 +1,94 @@
+# Effect sheets
+
+Stills of every entrance, victory and ultimate, filmed in a real match on the
+visual harness and laid out as labelled contact sheets, to compare effects
+side by side and to see which ones look alike.
+
+```bash
+export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+RUN="npx playwright test --config scripts/effect-sheets/playwright.config.ts --trace off"
+
+OUT=/tmp/battle $RUN effect-sheets.spec                       # a phone, 844×390
+OUT=/tmp/close WIDTH=1688 HEIGHT=780 $RUN effect-sheets.spec  # twice as large
+OUT=/tmp/ults $RUN ultimates.spec
+
+npx tsx scripts/effect-sheets/labels.ts > /tmp/labels.json
+python3 scripts/effect-sheets/sheet.py /tmp/battle /tmp/entrances.webp entrance \
+  --labels /tmp/labels.json
+python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
+  entrance --labels /tmp/labels.json --zoom 1.8
+```
+
+- The page's clock moves only in steps of 1/30 s, so a still taken "0.55 s in"
+  is that moment whatever this machine's speed.
+- Entrances and victories: three fighters a match, each with its own piece and
+  its own crop. The Legendary and Mythical skins of `CHAMPION` (default
+  voltkit) come after the pieces, for their own landings and victories.
+- Ultimates: the whole screen every 0.2 s from the cast, at a target at the
+  distance the ultimate reaches. `SKIN=<collection>` dresses every caster.
+- Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
+  `MOTION=reduced`, `WORKERS` (default 3).
+
+## Auras
+
+```bash
+# The auras worn in a match, in the Lobby, the Shop and the Plaza, and on a card.
+# An earned one has no place in the Shop: SHOTS=card shows its card.
+ONLY=candy-aura,rune-aura COURT=neon-rooftop OUT=/tmp/new $RUN auras.spec
+MOMENTS=0,3,6 ONLY=rune-aura OUT=/tmp/turn $RUN auras.spec # seconds; a whole turn takes 9
+SHOTS=lobby,shop,wardrobe,plaza WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
+SHOTS=plaza ALONE=1 OUT=/tmp/plaza $RUN auras.spec # one aura at a time, all on CHAMPION
+# On other fighters and their skins, from the front, the side and the back.
+SHOTS=wearers WEARERS=wombolder,glacelle:<collection> OUT=/tmp/worn $RUN auras.spec
+# Three times as large, on every floor, as a silhouette, on Low and still.
+OUT=/tmp/bench $RUN aura-bench.spec
+# ms a frame that six of one add, against main served at OLD_URL.
+OLD_URL=http://localhost:4180 $RUN aura-cost.spec --workers=1
+
+python3 scripts/effect-sheets/compare.py /tmp/auras.webp \
+  --part "Before=/tmp/old" --part "After=/tmp/new" --labels /tmp/labels.json
+```
+
+`aura-cost.spec.ts` needs the machine to itself. `GRAPHICS=low` measures Low.
+What a good aura is: [docs/shop-auras.md](../../docs/shop-auras.md).
+
+## Clips
+
+`clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
+(main's and the branch's, say) side by side, with the game's own sound:
+
+```bash
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/new FILM_SECONDS=3.8 $RUN clips.spec
+# main's: the harness of a worktree of main, on another port
+PIECE=ultimate:lumoth COURT=neon-rooftop OUT=/tmp/old FILM_SECONDS=3.8 \
+  VISUAL_PORT=4180 $RUN clips.spec
+ROUND=/tmp/new/round.json OUT=/tmp/new PLAYER=0 ONLY=new npx playwright test \
+  --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts
+mv /tmp/new/new.wav /tmp/new/audio.wav
+python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
+  --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
+```
+
+`PIECE` is `entrance:<id>`, `victory:<id>`, `ultimate:<champion>`,
+`skill:<champion>:<move>`, the move being `basic` (held for the whole film) or a
+skill's slot, `0` to `2`, or `aura:<id>` (one wearer stands, one walks; nine
+seconds are a whole turn). `SKIN=<skin id>` dresses the caster. `PRIME=<slot>`
+casts a skill just before the ultimate (Lumoth's Kindle is 2),
+`BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
+puts the first one there, a court's edge for example. `SLOW=4` films four
+pictures of each frame's time: slow motion, for what is over in a frame or two. `MORE='[{"id":"b",…}]'`
+seats more fighters in an ultimate's film (the fields of `Seat` in stage.ts),
+to have two cast at once or someone walk through it.
+
+## Aims
+
+`aims.spec.ts` casts basics and skills in all eight directions and keeps ten
+stills of the caster from each move's first two thirds of a second: whether a
+move leaves the paw or the jewel it should, and never lies over a face or the
+back of a head. Judge it before a move is called done; a sheet shot to one
+side can't show it.
+
+```bash
+ONLY=auralynx:basic,tidefin:0 WAYS="up left,down" COURT=frostbite-lake \
+  OUT=/tmp/aims $RUN aims.spec
+```
