@@ -90,6 +90,15 @@ describe("Void Shards in the Shop", () => {
     // Spending them on the unlock is not news.
     expect(shardsGained(before, economy({ shards: {} }))).toBeNull();
   });
+
+  it("say after a story stage, whose results list them, only that a Mythical is ready", () => {
+    const at = (voltkit: number) => economy({ shards: { voltkit } });
+    const { need } = MYTHIC_SHARDS;
+    expect(shardsGained(at(20), at(22), true)).toBeNull();
+    expect(shardsGained(at(need - 2), at(need), true)).toBe(
+      shardsGained(at(need - 2), at(need)),
+    );
+  });
 });
 
 describe("win streaks and bounties", () => {

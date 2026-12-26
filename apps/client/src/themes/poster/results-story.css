@@ -159,20 +159,19 @@
 :root[data-ui="poster"] .rx-chest-art {
   position: relative;
   grid-row: 1 / 3;
-  height: calc(40 * var(--u));
+  /* The chest's own shape (story-chests.css). */
+  aspect-ratio: 44 / 40;
   /* Its ink edge is lost on a dark ground: a faint cream rim. */
   filter: drop-shadow(
     0 0 1px color-mix(in srgb, var(--paper) 55%, transparent)
   );
 }
-:root[data-ui="poster"] .rx-chest-art .wt-chest-art {
+:root[data-ui="poster"] .rx-chest-art > .chest-art {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  margin: 0;
 }
-:root[data-ui="poster"] .story-chest-closed {
+:root[data-ui="poster"] .rx-chest-art > .is-ready {
   opacity: 0;
 }
 :root[data-ui="poster"] .rx-chest-prizes {

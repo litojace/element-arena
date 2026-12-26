@@ -1,12 +1,13 @@
 import { group, line } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { slungProp } from "../../../modern-designs";
 import { PLATES } from "../../costumes/terradon/shell";
 import { holding } from "../../holding";
+import { onOpenPalm } from "../../open-palm";
 import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
-import type { Kit, TailoredCostume } from "../../types";
-import { onPalm } from "../held";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { bowlHat, COBALT, flower, glaze, jar, YELLOW } from "../props/talavera";
 import { BLUE, CREAM, INK, PAW } from "./cloth";
 import { smock } from "./smock";
@@ -48,16 +49,17 @@ const sleeves = sleevesPawOut(
   },
 );
 /** The jar on its palm, carried as something heavy is. */
-const carried = onPalm(
-  "jar",
-  PAW,
-  (k) => group(jar(k), "translate(16.5 -13.4)"),
-  {
-    down: { at: [45, 157], wrist: [60.4, 141] },
-    left: { at: [49, 157], wrist: [65.6, 141] },
-    up: { at: [155, 157], wrist: [139.6, 141] },
-  },
-);
+const carried = (view: TailorView) =>
+  onOpenPalm(
+    view,
+    {
+      down: { palm: [45, 157], wrist: [60.4, 141] },
+      left: { palm: [49, 157], wrist: [65.6, 141] },
+    },
+    { fur: PAW.fur, size: 1.14 },
+    (k, [x, y]) =>
+      slungProp("jar", group(jar(k), `translate(${x + 16.5} ${y - 13.4})`)),
+  );
 /** The middle of a plate, from the places it is drawn through. */
 const middleOf = (plate: string) => {
   const at = [...plate.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [

@@ -3,27 +3,28 @@ import { battleCurves } from "../battle-curves";
 import {
   STILL_FADE_MS,
   STILL_PIECE_S,
-  stillPiece,
   type PieceSlot,
+  type StillPiece,
   type StillView,
 } from "../skins/still-piece";
 import { approach, eased } from "./presence-fade";
 import { RIG_TIER } from "./rig-depth";
 
 /**
- * A fighter's Entrance or Victory with Reduce motion: its still version
- * (skins/still-piece.ts) on two layers of its own, behind the fighter and in
+ * A fighter's Entrance or Victory with Reduce motion, or its skin's own: its
+ * still version (skins/still-piece.ts) on two layers of its own, behind the fighter and in
  * front, that only fade. Drawn once when it starts, then only placed.
  */
 export interface MomentAsked {
   slot: PieceSlot;
   id: string;
+  piece: StillPiece;
   /** Seconds since the greeting or the victory began. */
   t: number;
 }
 export class StillMoment {
   private level = 0;
-  private playing?: { slot: PieceSlot; id: string };
+  private playing?: MomentAsked;
   private layers?: [Phaser.GameObjects.Graphics, Phaser.GameObjects.Graphics];
   /** Whether the layers hold the piece playing. */
   private drawn = false;
@@ -53,7 +54,7 @@ export class StillMoment {
       asked?.slot === this.playing?.slot && asked?.id === this.playing?.id;
     // Another piece waits for the one still fading out.
     if (on && !same && (whole || this.level <= 0)) {
-      this.playing = { slot: asked!.slot, id: asked!.id };
+      this.playing = asked;
       this.drawn = false;
       same = true;
     }
@@ -83,8 +84,8 @@ export class StillMoment {
       this.drawn = true;
       follow = true;
       for (const g of layers) g.clear();
-      const { slot, id } = this.playing!;
-      stillPiece(slot, id).draw(layers[0], layers[1], view);
+      this.setDepth(this.depth);
+      this.playing!.piece.draw(layers[0], layers[1], view);
     }
     for (const g of layers) {
       if (follow) g.setPosition(x, y).setScale(sc);
@@ -99,10 +100,14 @@ export class StillMoment {
     this.setDepth(this.depth);
     return layers;
   }
-  /** Behind the fighter, just over its other ground effects, and in front. */
+  /** Behind the fighter, just over its other ground effects (or under all it
+   *  wears, for a piece that stands behind its halo), and in front. */
   setDepth(depth: number) {
     this.depth = depth;
-    this.layers?.[0].setDepth(depth + RIG_TIER.under);
+    this.layers?.[0].setDepth(
+      depth +
+        (this.playing?.piece.behindHalo ? RIG_TIER.scene : RIG_TIER.under),
+    );
     this.layers?.[1].setDepth(depth + RIG_TIER.front);
   }
   setVisible(visible: boolean) {

@@ -1,4 +1,4 @@
-import { dismissToast } from "../app/toast";
+import { dismissToast, toastBox } from "../app/toast";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -701,6 +701,7 @@ function syncPlaza(want: boolean, hub = want) {
     },
     toast,
     dismissToast,
+    toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
     onClose: (failed) => {
       plaza = undefined;
