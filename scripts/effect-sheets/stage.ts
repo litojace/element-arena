@@ -109,7 +109,7 @@ export async function openMatch(
   const context = await browser.newContext({
     ...(baseURL ? { baseURL } : {}),
     viewport: VIEW,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: Number(process.env.DSF) || 2,
     isMobile: true,
     hasTouch: true,
   });
