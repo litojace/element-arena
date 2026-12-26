@@ -8,13 +8,11 @@ import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type { Palette } from "./skin-art";
 
-/** The collections drawn here: Wayfarer is tailored (tailored/wayfarer/). */
-export type DrawnCollection = Exclude<FashionCollection, "wayfarer">;
-export type FashionAccessory = `fashion-${DrawnCollection}`;
+export type FashionAccessory = `fashion-${FashionCollection}`;
 
 /** Outfits stay on the existing body/scarf/head joints, in the same crop boxes. */
 export function fashionOutfit(
-  collection: DrawnCollection,
+  collection: FashionCollection,
   id: CharacterId,
   dir: Facing,
   p: Palette,

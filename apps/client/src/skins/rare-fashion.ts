@@ -8,24 +8,26 @@ import { redesignOf } from "../champion-redesign/registry";
 import { haloHeight } from "./halo-height";
 import type { Palette } from "./skin-art";
 
-export type RareCollection = "moonlit-tea" | "astral-court";
+export type RareCollection = "wayfarer" | "moonlit-tea" | "astral-court";
 
 /**
- * Two of the Rare costume collections, each with its own silhouette so they
+ * The three Rare costume collections, each with its own silhouette so they
  * read apart at a glance, even at battle size where a chibi champion's body
  * is small under a big head:
  *
+ *  - Wayfarer: a big trail pack with a bedroll sticking out either side of
+ *    the head, a short field jacket with a cross strap and belt, a red
+ *    neckerchief with tails, and a satchel at the hip.
  *  - Moonlit Tea: a wrapped kimono with long furisode sleeves hanging at the
  *    sides, a wide obi whose butterfly bow shows past the waist (and fills the
  *    back), and a kanzashi hairpin with dangling blossoms.
  *  - Astral Court: a long velvet robe with gold trim, a starry shoulder mantle
  *    with gold epaulettes, and a floating star circlet over the head.
  *
- * The third, Wayfarer, is tailored for the 2.0 bodies (tailored/wayfarer/).
  * Every piece is fitted to the champion's own torso cut (fashion-fits.ts) and
  * head anchor in each facing, and sits on a part the rig keeps steady (body,
  * flame), inside that part's crop box. `under` pieces go behind the part's
- * own art (sleeves behind the arms).
+ * own art (a pack behind the torso, sleeves behind the arms).
  */
 /** Marks an accessory's SVG to be drawn under its part's own art. */
 export const UNDER = "<!--under-->";
@@ -71,12 +73,17 @@ const EMBROIDERY_DROP = 8;
 const PIN_IN = 3;
 /** How much further out and up it goes where wide-set eyes come under its strands. */
 const PIN_CLEAR: Partial<Record<CharacterId, readonly [number, number]>> = { pangrove: [9, 4] };
-/** The cloth of a Rare robe and the edge of its sleeves. */
+/** How much closer a pack sits to it in profile: its back slopes away under the head. */
+const PACK_IN = 11;
+/** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
 export function rareCloth(collection: RareCollection, id: CharacterId) {
   if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
   if (collection === "astral-court") return { cloth: "#161a36", trim: "#e6c46a" };
   return null;
 }
+
+/** Wayfarer's field jacket: short, and without sleeves. */
+export const jacketCloth = (id: CharacterId) => (isBulky(id) ? "#55704f" : "#5f7a52");
 
 /** Half its width in profile at most: a barrel is widest at the hips, not the shoulders. */
 const MANTLE_IN_PROFILE = 36;
@@ -159,15 +166,96 @@ export function rareFashion(
   const clipId = `rare-${collection}-${id}-${dir}`;
   const { line: open, seam } = garmentLine(id, dir, cut, robe ? "sewn" : "bare");
   const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
-  const torso = (svg: string) =>
+  // A garment shorter than the cut ends at `hemY`: on a redesigned body its line
+  // stops there too, instead of going on across the belly.
+  const torso = (svg: string, hemY?: number) => {
+    const short = hemY !== undefined && !!redesignOf(id);
+    const outline = onCut(path(open, "none", ink, 1.2));
     put(
       "body",
       `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}</g>` +
         onCut(seamed(seam)) +
-        onCut(path(open, "none", ink, 1.2)),
+        (short
+          ? `<defs><clipPath id="${clipId}-hem"><path d="M0 0H200V${hemY}H0Z"/></clipPath></defs><g clip-path="url(#${clipId}-hem)">${outline}</g>`
+          : outline),
     );
+  };
 
   switch (collection) {
+    case "wayfarer": {
+      const jacket = jacketCloth(id),
+        leather = "#7a4e2c",
+        bedroll = "#b8533a",
+        stripe = "#f0d9a8",
+        kerchief = "#d24a3a";
+      // Short field jacket: the lower third is the champion's own body.
+      const hemY = T + (B - T) * 0.68;
+      torso(
+        rect(L - 2, T - 2, R - L + 4, hemY - T + 2, 0, jacket, "none") +
+          rect(L - 2, hemY - 3, R - L + 4, 4.5, 0, leather) +
+          rect(C - 2.6, hemY - 3.4, 5.2, 5, 1, "#e2c36f", ink, 0.7) +
+          (back
+            ? ""
+            : side
+              ? line(`M${C + side * 3} ${T + 2}V${hemY - 3}`, "#3f5238", 1) +
+                rect(C + side * (W - 9), T + 9, 7, 6, 1, "#6c8a5e", ink, 0.7)
+              : // Chest pockets and the satchel strap crossing the chest.
+                rect(L + 4, T + 7, 8, 6, 1, "#6c8a5e", ink, 0.7) +
+                rect(R - 12, T + 7, 8, 6, 1, "#6c8a5e", ink, 0.7) +
+                line(`M${L + 3} ${T + 1}L${R - 4} ${hemY - 2}`, leather, 3.4) +
+                line(`M${L + 3} ${T + 1}L${R - 4} ${hemY - 2}`, "#a3714a", 1)),
+        hemY + 2,
+      );
+      // The trail pack: a bedroll across the shoulders shows either side of
+      // the head from the front; from behind the whole pack covers the back.
+      const roll = (x0: number, x1: number, y: number) =>
+        rect(x0, y - 6, x1 - x0, 12, 6, bedroll) +
+        [0.22, 0.78].map((k) => line(`M${x0 + (x1 - x0) * k} ${y - 6}V${y + 6}`, leather, 2.2)).join("") +
+        line(`M${x0 + 4} ${y}H${x1 - 4}`, stripe, 0.9) +
+        ellipse(x0 + 2.5, y, 2.5, 6, "#9a4330", ink, 0.8) +
+        ellipse(x1 - 2.5, y, 2.5, 6, "#9a4330", ink, 0.8);
+      if (back) {
+        put(
+          backPart,
+          rect(C - 19, T - 3, 38, B - T - 4, 6, "#8a6038") +
+            path(`M${C - 19} ${T + 2}H${C + 19}V${T + 12}Q${C} ${T + 17} ${C - 19} ${T + 12}Z`, "#a3714a") +
+            rect(C - 3, T + 11, 6, 6, 1, "#e2c36f", ink, 0.7) +
+            rect(C - 13, T + 21, 26, 10, 3, "#7a5530") +
+            roll(C - 27, C + 27, T - 6),
+        );
+      } else if (side) {
+        // Pack on the back, bedroll on top of it; the jacket hides its front.
+        // Against a wide body's fur, its strap over the shoulder and back under the arm.
+        const snug = redesignOf(id)?.girth ? PACK_IN : 0;
+        const px = C - side * (W + 6 - snug);
+        put("body", rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") + roll(px - 9, px + 9, T - 7) + rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"), true);
+        if (snug) {
+          const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 17} ${T + 18} ${C - side * 2} ${T + 32}`;
+          put("body", line(strap, ink, 5.4) + line(strap, leather, 3.4) + line(strap, "#a3714a", 1));
+        }
+      } else {
+        put("body", roll(head.cx - 55, head.cx + 55, T - 6) + rect(L - 5, T - 4, 7, 22, 3, "#8a6038") + rect(R - 2, T - 4, 7, 22, 3, "#8a6038"), true);
+      }
+      // Satchel at the hip, on its strap.
+      if (!back) {
+        const sx = side ? C + side * (W - 4) : R - 3;
+        put("body", rect(sx - 6, hemY - 1, 12, 10, 3, "#9b6a3e") + path(`M${sx - 6} ${hemY + 1}H${sx + 6}V${hemY + 5}Q${sx} ${hemY + 8} ${sx - 6} ${hemY + 5}Z`, "#b9844f") + circle(sx, hemY + 5, 1.2, "#e2c36f", ink, 0.5));
+      }
+      // Neckerchief: a knot under the chin with tails that fly to one side.
+      const ky = T + 2,
+        kx = back ? C : C + (side || 1) * 4;
+      const tail = side ? -side : 1;
+      put(
+        back ? "scarf" : "body",
+        back
+          ? path(`M${C - 12} ${ky - 2}L${C + 12} ${ky - 2}L${C} ${ky + 12}Z`, kerchief)
+          : path(`M${C - 13} ${ky - 3}Q${C} ${ky + 4} ${C + 13} ${ky - 3}L${C + 9} ${ky + 3}Q${C} ${ky + 8} ${C - 9} ${ky + 3}Z`, kerchief) +
+              circle(kx, ky + 3, 3, "#b33a2d") +
+              path(`M${kx} ${ky + 4}q${tail * 8} 2 ${tail * 13} 9l${-tail * 4} 2q${-tail * 4} -6 ${-tail * 9} -8Z`, kerchief) +
+              path(`M${kx} ${ky + 4}q${tail * 3} 6 ${tail * 4} 13l${-tail * 4} 0q0 -7 ${-tail * 2} -11Z`, "#e05a48"),
+      );
+      break;
+    }
     case "moonlit-tea": {
       const silk = robe!.cloth,
         lining = robe!.trim,

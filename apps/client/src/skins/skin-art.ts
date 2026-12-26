@@ -26,11 +26,8 @@ import { onTheirSide } from "./one-side-costumes";
 import { BACK_TRAIT } from "./modern-designs";
 import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
-import {
-  fashionOutfit,
-  type DrawnCollection,
-  type FashionAccessory,
-} from "./fashion-outfits";
+import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
+import type { FashionCollection } from "../../../../packages/shared/src/shop";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
@@ -2639,7 +2636,7 @@ function drawnAccessory(
     );
   if (a.startsWith("fashion-"))
     return fashionOutfit(
-      a.slice(8) as DrawnCollection,
+      a.slice(8) as FashionCollection,
       id,
       dir,
       p,

@@ -174,10 +174,7 @@ const artFor = (
   };
   const common = {
     palette,
-    // Wayfarer's costume is tailored (tailored/wayfarer/).
-    accessories: (collection === "wayfarer"
-      ? []
-      : [`fashion-${collection}`]) as SkinArt["accessories"],
+    accessories: [`fashion-${collection}`] as SkinArt["accessories"],
     // The coat takes the neck: a default scarf or towel would sit over it.
     replaces: ["scarf"] as SkinArt["replaces"],
   };
