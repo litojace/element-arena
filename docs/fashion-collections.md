@@ -722,6 +722,31 @@ Version 1's drawings are still in `campus-art.ts`, `modern-designs.ts` and
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.
 
+## Rare: the garden's single skins
+
+The thirteen Rares of the Garden set are one of a kind, one for a champion. On
+the 2.0 bodies each is a tailored costume (`skins/tailored/rare-garden/`,
+[costume-tailoring.md](costume-tailoring.md)): one garment and one accessory,
+nothing lit, and the print its fur already had. That print stays on the fur:
+`art/pattern-over.ts` keeps it off what a champion holds and off the cloth it
+wears by nature (`wornCloth`, Shadopus's blindfold).
+
+| Champion  | Skin             | Garment                                                   | Accessory                                        |
+| --------- | ---------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| Cindrake  | Chili Pepper     | A pod vest of red satin                                   | A pepper's green stalk cap                       |
+| Tidefin   | Koi Pond         | A half-coat with a koi's patches, its hem ending in a fin | A water-lily clasp                               |
+| Auralynx  | Cherry Blossom   | A loose robe of blossom-pink silk with a petal collar     | One open blossom for its clasp                   |
+| Lumoth    | Rosy Maple       | A velvet smock in butter and pink                         | A maple key for a pin                            |
+| Mystowl   | Witch's Familiar | A short plum cloak lined in potion green                  | A crooked witch's hat, a plum band and no buckle |
+| Terradon  | Bonsai           | An old hemp apron, snips in its pocket                    | The bonsai on its head                           |
+| Pyranda   | Chestnut Grove   | A ribbed wool waistcoat with chestnut buttons             | Half a chestnut's spiny husk for a cap           |
+| Glacelle  | Water Lily       | A dress of satin petals, row over row                     | An open lily by its ear                          |
+| Astrabun  | Clover           | Linen overalls, a four-leaf clover on the bib             | A crown of white clover and leaves               |
+| Wombolder | Mushroom Hollow  | A cream smock pleated like gills                          | A red toadstool cap with cream warts             |
+| Shadopus  | Tide Pool        | A sand-colored linen wrap hemmed in shells                | A starfish clip                                  |
+| Pangrove  | Blossom          | A rose pinafore over a white blouse                       | A crown of large cherry blossoms                 |
+| Mossloth  | Acorn Nap        | A flannel nightshirt with acorn buttons                   | An acorn's cup for a nightcap                    |
+
 ## The Epic finish
 
 Epic (3,500) sits between Rare (1,500) and Legendary (5,500). Next to a Rare

@@ -677,7 +677,7 @@ export const shop = {
   "shop.skin.pyranda-plum.text": "Plum fur, peach face",
   "shop.skin.pyranda-chestnut-grove": "Chestnut Grove",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
   "shop.skin.pyranda-street-vendor": "Street Vendor",
   "shop.skin.pyranda-street-vendor.text":
     "A folded paper hat and a striped coat; dashing puffs spice",

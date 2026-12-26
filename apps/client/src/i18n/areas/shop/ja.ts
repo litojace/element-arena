@@ -654,7 +654,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "プラム色の毛並み、ピーチの顔",
   "shop.skin.pyranda-chestnut-grove": "栗の林",
   "shop.skin.pyranda-chestnut-grove.text":
-    "どんぐり帽の栗色。ダッシュで葉っぱが落ちる",
+    "ふわとげイガ帽の栗色。ダッシュで葉っぱが落ちる",
   "shop.skin.pyranda-street-vendor": "屋台",
   "shop.skin.pyranda-street-vendor.text":
     "折り紙の帽子としまのコート。ダッシュでスパイスがふわっ",

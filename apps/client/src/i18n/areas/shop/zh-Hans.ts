@@ -631,7 +631,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum": "李子",
   "shop.skin.pyranda-plum.text": "李子色毛发，蜜桃脸",
   "shop.skin.pyranda-chestnut-grove": "栗子林",
-  "shop.skin.pyranda-chestnut-grove.text": "栗棕色配橡果帽；冲刺落叶纷飞",
+  "shop.skin.pyranda-chestnut-grove.text": "栗棕色配软刺栗壳帽；冲刺落叶纷飞",
   "shop.skin.pyranda-street-vendor": "街头小贩",
   "shop.skin.pyranda-street-vendor.text": "折纸帽和条纹外套；冲刺喷出香料",
   "shop.skin.pyranda-fireside-knit": "炉边毛衣",

@@ -157,6 +157,22 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "cindrake-neon-campus": [FOLDS, "#93a6b8"],
   "lumoth-neon-campus": [FOLDS, "#17473a"],
   "astrabun-neon-campus": [FOLDS, "#151a48"],
+  "astrabun-clover": [
+    ROUND,
+    "#2e5a2a",
+    "#fff7f2",
+    "#ffc4d4",
+    "#5fb84f",
+    "#8fd46a",
+  ],
+  "wombolder-mushroom-hollow": [FOLDS, "#c0a072"],
+  "shadopus-tide-pool": [FOLDS, "#ad8352"],
+  "pangrove-blossom": [
+    "a fold of the pinafore, and leaves in a wreath right round the head",
+    "#8a2450",
+    "#79b85a",
+  ],
+  "mossloth-acorn-nap": [FOLDS, "#b99260"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };

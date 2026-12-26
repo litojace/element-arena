@@ -667,7 +667,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "Pelaje ciruela, cara durazno",
   "shop.skin.pyranda-chestnut-grove": "Bosque de Castaños",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Café castaño con gorro de bellota; caen hojas con el impulso",
+    "Café castaño con gorro de erizo de castaña; caen hojas con el impulso",
   "shop.skin.pyranda-street-vendor": "Puesto Callejero",
   "shop.skin.pyranda-street-vendor.text":
     "Gorro de papel doblado y saco a rayas; el impulso suelta especias",
