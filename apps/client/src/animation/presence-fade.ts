@@ -55,6 +55,11 @@ export class PresenceFades {
     return eased(level);
   }
 
+  /** Gone at once, for what must not linger. */
+  forget(key: string) {
+    this.levels.delete(key);
+  }
+
   /** Forget marks not stepped since `before` (players who left, etc.). */
   prune(before: number) {
     for (const [key, v] of this.levels)
