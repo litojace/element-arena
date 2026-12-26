@@ -15,7 +15,6 @@ import { drawOlder } from "./older-drawing";
 
 drawClassic();
 const CARRIED = [
-  ["mossloth", "hero-squad", "clock"],
   ["halcyra", "nova-vanguard", "vane"],
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
