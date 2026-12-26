@@ -1,6 +1,6 @@
 // The new bodies in the story comic's own pose painter (comic-rig-game.ts):
-// a sheet of its poses for each champion, and how near each comes to the
-// edge of the comic's cell. Needs the visual harness running:
+// a sheet of its poses for each champion, whole, as the panels cut them.
+// Needs the visual harness running:
 //   npx vite --config tests/visual/vite.config.ts
 //   npx tsx scripts/champion-redesign/comic-poses.ts <outDir> [champion,champion,…]
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -11,16 +11,22 @@ import { saveSheet } from "./sheet";
 
 const HARNESS = process.env.HARNESS ?? "http://localhost:4179/";
 const STORY = `/@fs${process.cwd()}/apps/client/src/story/comic/`;
-/** Every kind of move a panel can ask for, at its fullest. */
+/**
+ * Every kind of move a panel can ask for, at its fullest, and at a moment
+ * every champion is in sight: Shadopus and Duskveil vanish as they celebrate.
+ */
 const MOVES: [PoseOrder["pose"], number, PoseOrder["facing"]][] = [
   ["idle", 0.3, "down"],
-  ["wave", 0.4, "down"],
-  ["victory", 0.5, "down"],
+  ["wave", 0.9, "down"],
+  ["victory", 1.9, "down"],
   ["hurt", 0.15, "down"],
   ["basic", 0.2, "right"],
   ["skill0", 0.3, "left"],
   ["skill3", 0.35, "down"],
   ["idle", 0.3, "up"],
+  ["sit", 1, "down"],
+  ["sit", 1, "right"],
+  ["sit", 1, "up"],
 ];
 const [, , out, only] = process.argv;
 const ids = (only?.split(",") ?? Object.keys(POLISHED)) as CharacterId[];
@@ -32,7 +38,7 @@ await withPage({ width: 844, height: 390 }, async (page) => {
   await page.goto(HARNESS, { waitUntil: "load" });
   for (const id of ids) {
     const orders: PoseOrder[] = MOVES.map(([pose, at, facing]) => ({
-      champion: id,
+      who: id,
       skin: null,
       pose,
       at,
@@ -42,38 +48,24 @@ await withPage({ width: 844, height: 390 }, async (page) => {
     if (id === "terradon") orders.push({ ...orders[0], shell: true });
     const poses = await page.evaluate(
       async ([story, orders]) => {
-        const [{ ComicRigGame }, { CELL, ANCHOR_X, ANCHOR_Y, poseKey }] =
-          await Promise.all([
-            import(/* @vite-ignore */ `${story}comic-rig-game.ts`),
-            import(/* @vite-ignore */ `${story}comic-actors.ts`),
-          ]);
+        const [{ ComicRigGame }, { poseKey }] = await Promise.all([
+          import(/* @vite-ignore */ `${story}comic-rig-game.ts`),
+          import(/* @vite-ignore */ `${story}comic-actors.ts`),
+        ]);
         const game = await ComicRigGame.boot(orders, 3);
         const stills = game.paintStills();
-        return orders.map((order) => {
-          const { canvas, box } = stills.get(poseKey(order));
-          return {
-            image: canvas.toDataURL() as string,
-            /** Empty rig units left on each side of the cell. */
-            room: [
-              CELL * ANCHOR_X + box.left,
-              CELL * (1 - ANCHOR_X) - box.right,
-              CELL * ANCHOR_Y + box.top,
-              CELL * (1 - ANCHOR_Y) - box.bottom,
-            ].map(Math.round),
-            high: Math.round(box.bottom - box.top),
-          };
-        });
+        return orders.map(
+          (order) => stills.get(poseKey(order)).canvas.toDataURL() as string,
+        );
       },
       [STORY, orders] as const,
     );
-    const tightest = Math.min(...poses.flatMap(({ room }) => room));
-    console.log(id, "least room to the cell's edge:", tightest, "units");
     await saveSheet(
       `${out}/comic-${id}.png`,
       `<h1>${CHARACTERS[id].name} in the story comic's poses</h1><div class="row">${poses
         .map(
-          ({ image, room, high }, i) =>
-            `<div><figure style="width:190px;height:230px"><img src="${image}"></figure>${orders[i].shell ? "shell" : `${orders[i].pose}, ${orders[i].facing}`}<br>${high} high, ${Math.min(...room)} to edge</div>`,
+          (image, i) =>
+            `<div><figure style="width:190px;height:230px"><img src="${image}"></figure>${orders[i].shell ? "shell" : `${orders[i].pose}, ${orders[i].facing}`}</div>`,
         )
         .join("")}</div>`,
       "img{width:100%;height:100%;object-fit:contain}",
