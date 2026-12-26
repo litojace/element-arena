@@ -69,7 +69,7 @@ Winter, Festival, Garden, Candy, Retro Pixel, Galaxy).
 | 4   | **Borealis**       | Look set (5)     | Tier 2: 750 / 2,250 / 2,500 / 2,000 / 4,500 | The second showcase set beside Galaxy: curtains of northern light                                                                           |
 | 5   | **Birthstone**     | 18 skins + set   | Common / 500                                | A gem palette per champion: a cheap first purchase for every champion                                                                       |
 | 6   | **Rainy Day**      | 18 skins + set   | Rare / 1,500                                | Raincoats, boots and umbrellas: cosy, readable silhouettes, a droplet trail                                                                 |
-| 7   | **Grand Prix**     | 18 skins + set   | Epic / 3,500                                | Racing suits and helmets with lit numbers: speed suits a dash trail                                                                         |
+| 7   | **Grand Prix**     | 18 skins + set   | Epic / 3,500                                | A race-day job each, with one lit detail: speed suits a dash trail                                                                          |
 | 8   | **Sun Dynasty**    | 18 skins + set   | Legendary / 5,500                           | A desert kingdom in gold and lapis: gold is the Legendary finish                                                                            |
 | 9   | **Singles**        | 8 pieces, no set | Tier 0–2: 800 to 4,500                      | A theme of its own each, priced like a set's piece of its slot and tier; a Singles chip after the sets in Collections                       |
 

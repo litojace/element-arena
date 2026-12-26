@@ -4,12 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
 
 /** What reaches over a redesigned face ends in something: a headset's boom in
  * its mic, never a bare line. */
 const ENDS: [id: CharacterId, skin: string, stroke: string, width: string][] = [
   ["shadopus", "grand-prix", "#2a2a36", "1.6"],
 ];
+drawOlder(...ENDS.map(([id, skin]) => `${id}-${skin}`));
 afterEach(() => {
   for (const [id] of ENDS) useRedesign(id, null);
 });
