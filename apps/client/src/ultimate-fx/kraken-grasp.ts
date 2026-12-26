@@ -19,7 +19,6 @@ import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { clearOfFighters } from "./fighter-spots";
 import { ARM, betweenPoses, krakenArm, type ArmPose } from "./kraken-arm";
 import { coils } from "./kraken-coils";
-import { SQ } from "./solids";
 import { comesIn, givesWay } from "./still-fade";
 
 /**
@@ -570,7 +569,7 @@ function impact(
       stay = come * (1 - smoothstep(seconds * 0.62, seconds, t));
     inkPool(
       fx,
-      { x, y, r, angle: 0, half: Math.PI, reach: out, seed: 7, flat: SQ },
+      { x, y, r, angle: 0, half: Math.PI, reach: out, seed: 7 },
       stay,
     );
     fx.essential(() =>
@@ -603,7 +602,7 @@ function crown(fx: Fx, x: number, y: number, r: number, t: number) {
       return {
         i,
         x: x + Math.cos(ang) * round,
-        y: y + Math.sin(ang) * round * SQ,
+        y: y + Math.sin(ang) * round,
         out: Math.cos(ang),
       };
     }).sort((p, q) => p.y - q.y);

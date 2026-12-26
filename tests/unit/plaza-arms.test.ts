@@ -22,7 +22,7 @@ import {
   emotePose,
   restPose,
 } from "../../apps/client/src/plaza/plaza-emote-moves";
-import { frontOrder } from "../../apps/client/src/plaza/plaza-rig";
+import { frontOrder } from "../../apps/client/src/plaza/plaza-rig-paint";
 import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
 import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
 import { RAIN } from "../../apps/client/src/skins/modern-rain";

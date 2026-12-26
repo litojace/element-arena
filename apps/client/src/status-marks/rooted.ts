@@ -16,7 +16,9 @@ const INK = 0x24150b,
   LIT = 0xd39a5c,
   LEAF = 0x8fd45e,
   SOIL = 0x4a2f1c,
-  CRUMB = 0x7a5233;
+  CRUMB = 0x7a5233,
+  /** Soil with a little of the shade under it showing through. */
+  BED_SOIL = 0x482e1b;
 
 interface Bark {
   bark: number;
@@ -57,7 +59,7 @@ const FRONT: readonly Root[] = [
 /** The thick root its leaves grow on, and how far along it. */
 const LEAFY = FRONT[2]!,
   LEAF_AT = 0.3;
-const STEPS = 10;
+const STEPS = 8;
 const shape = new BandShape();
 
 /** A layer of a root: how much wider than it, or a strip along its lit side. */
@@ -103,25 +105,36 @@ function crumbs(g: G, at: Pt, wide: number, alpha: number) {
       CRUMB_POINTS,
     );
   g.fillStyle(SOIL, alpha);
-  crumb(-0.55, 0.15, 1.2, 0.75);
-  crumb(0.5, 0.25, 1.3, 0.75);
+  crumb(0, 0.2, 2.3, 0.8);
   g.fillStyle(CRUMB, alpha);
   crumb(-0.5, 0.05, 0.6, 0.3);
 }
 
-/** The torn earth they grow in. */
+/** Its edge, and the soil inside, which lies over the edge's shade too. */
+const RIM = { r: 34, drop: 1.5 },
+  BED = { r: 31, drop: 0 };
+/** The torn earth they grow in: nothing under it is painted twice. */
 function earth(g: G, alpha: number) {
-  const patch = (r: number, drop: number) =>
-    Array.from({ length: 18 }, (_, i) => {
-      const a = (i / 18) * TAU,
+  const CORNERS = 18,
+    corner = ({ r, drop }: typeof RIM, i: number): Pt => {
+      const a = (i / CORNERS) * TAU,
         far = r * (i % 2 ? 1 : 0.92);
       return {
         x: Math.cos(a) * far,
         y: drop + Math.sin(a) * far * SQ * 0.62,
       };
-    });
-  g.fillStyle(INK, 0.35 * alpha).fillPoints(patch(34, 1.5), true);
-  g.fillStyle(SOIL, 0.85 * alpha).fillPoints(patch(31, 0), true);
+    };
+  shape.begin();
+  for (let i = 0; i <= CORNERS; i++) {
+    const out = corner(RIM, i % CORNERS),
+      into = corner(BED, i % CORNERS);
+    shape.add(out.x, out.y, into.x, into.y);
+  }
+  shape.fill(g.fillStyle(INK, 0.35 * alpha));
+  g.fillStyle(BED_SOIL, 0.9 * alpha).fillPoints(
+    Array.from({ length: CORNERS }, (_, i) => corner(BED, i)),
+    true,
+  );
 }
 
 /** One root, its first `long` steps out of the ground. */

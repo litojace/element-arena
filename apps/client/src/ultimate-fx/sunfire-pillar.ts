@@ -20,7 +20,7 @@ import { FIRE, flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
 import { burntPath, walked, type BurntSpot } from "./burnt-path";
 import { lavaFloor } from "./lava-floor";
-import { SQ, onRing } from "./solids";
+import { onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
 import { viewTop } from "./view-top";
 
@@ -84,7 +84,7 @@ function carvedSun(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, (0.1 + 0.16 * k) * alpha)
-      .fillEllipse(x, y, r * 2, r * 2 * SQ, 48);
+      .fillEllipse(x, y, r * 2, r * 2, 48);
     goldRim(fx, x, y, r, alpha);
     const ray = (i: number, grow: number) => {
       const a = (i * TAU) / RAYS - Math.PI / 2,
@@ -108,10 +108,10 @@ function carvedSun(
     const heart = r * 0.42;
     fx.floorSolid
       .fillStyle(INK, 0.62 * alpha)
-      .fillEllipse(x, y, heart * 2 + 5, heart * 2 * SQ + 5, 30);
+      .fillEllipse(x, y, heart * 2 + 5, heart * 2 + 5, 30);
     fx.floorSolid
       .fillStyle(mixColour(LAVA, FIRE.gold, k), alpha)
-      .fillEllipse(x, y, heart * 2 * k, heart * 2 * SQ * k, 30);
+      .fillEllipse(x, y, heart * 2 * k, heart * 2 * k, 30);
   });
 }
 
@@ -339,7 +339,7 @@ function burning(
   fx.trail(`sun-ember${z.id}`, 0.08, () =>
     fx.burst({
       x: z.x + (Math.random() - 0.5) * r,
-      y: z.y + (Math.random() - 0.5) * r * SQ,
+      y: z.y + (Math.random() - 0.5) * r,
       z: 8,
       count: 2,
       kind: "ember",

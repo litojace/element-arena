@@ -20,6 +20,7 @@ import {
   pt,
   smallPicture,
 } from "./kit.mjs";
+import { pastPortrait } from "../frame-portrait.mjs";
 
 const INK = "#0a2a3a";
 const SEA = { light: "#a9f6f4", mid: "#2fb6c4", dark: "#0d5a78", ink: INK };
@@ -346,9 +347,9 @@ export const reef = {
     brow: picture(brow()),
     nacre: picture(nacre()),
     garden: picture(garden()),
-    "gills-high": picture(GILLS.high()),
-    "gills-middle": picture(GILLS.middle()),
-    "gills-low": picture(GILLS.low()),
+    "gills-high": picture(pastPortrait("gills", GILLS.high())),
+    "gills-middle": picture(pastPortrait("gills", GILLS.middle())),
+    "gills-low": picture(pastPortrait("gills", GILLS.low())),
     wave: picture(wave()),
     "bubbles-a": picture(bubbles(5, 8)),
     "bubbles-b": picture(bubbles(23, 5)),
