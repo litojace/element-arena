@@ -10,4 +10,4 @@ before 2.0 is out and the owner has approved each Reel.
 | 2, the raid bosses  | Ready to review: `2-raid-bosses/` (its README.md) |
 | 3, Pyranda          | Remade, ready to review: `3-pyranda-2/`           |
 | 5, Terradon         | Approved by the coordinator: `5-terradon-3/`      |
-| 6, Sunbara          | Remade, ready to review: `6-sunbara-2/`           |
+| 6, Sunbara          | Third take, ready to review: `6-sunbara-3/`       |
