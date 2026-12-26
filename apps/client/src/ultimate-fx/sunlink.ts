@@ -63,7 +63,8 @@ function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
   if (self) sunsRound(fx, at, open, now);
   else {
     const path = pathOf(r, len);
-    band(fx, r, path, ease(rolled), out, now);
+    // It lets go slowly: its roll grows as it comes away from the yuzu.
+    band(fx, r, path, smoothstep(0, 1, rolled), out, now);
   }
   if (rolled === 0 && open > 0.6) healing(fx, r, now);
 }
@@ -151,7 +152,11 @@ function band(
     spots.map((s) => {
       const p = ground(s.t),
         long = Math.max(1, Math.hypot(r.tx - r.x, r.ty - r.y)),
-        d = (side * 4 * s.wide) / long;
+        // Thin where the ribbon is still rolled up, not cut off.
+        open =
+          (a > 0 ? smoothstep(a, a + 0.15, s.t) : 1) *
+          (b < 1 ? 1 - smoothstep(b - 0.15, b, s.t) : 1),
+        d = (side * 4 * s.wide * open) / long;
       return { x: p.x - (r.ty - r.y) * d, y: p.y + (r.tx - r.x) * d };
     });
   fx.floorSolid
