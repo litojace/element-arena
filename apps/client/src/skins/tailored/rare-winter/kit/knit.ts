@@ -1,4 +1,4 @@
-import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import { line, type Pt } from "../../../../champion-redesign/kit";
 import type { Drape } from "../../drape";
 import type { Fabric } from "../../fabric";
 
@@ -18,22 +18,6 @@ export const knitRoll = (
   `<g transform="translate(0 ${n(wide * 0.28)})">${line(d, cloth.deep, wide * 0.36, 0.45)}</g>` +
   `<path d="${d}" fill="none" stroke="${cloth.deep}" stroke-width="${n(wide - 0.4)}" stroke-linecap="butt" stroke-dasharray="${rib} ${gap}" opacity=".6"/>` +
   `<g transform="translate(0 ${n(-wide * 0.24)})">${line(d, cloth.light, wide * 0.2, 0.75)}</g>`;
-
-/** Thick ribs down a cloth: a hollow, and the lit ridge beside it. */
-export const ribsDown = (
-  on: Drape,
-  { deep, light }: Fabric,
-  [from, to]: readonly [number, number],
-  count: number,
-) => {
-  const runs = (by: number) =>
-    Array.from({ length: count }, (_, i) =>
-      smooth(on.down(-0.94 + (i * 1.88) / (count - 1) + by, from, to), false),
-    ).join("");
-  return (
-    line(runs(0), deep, 1.8, 0.6) + line(runs(0.88 / count), light, 1.5, 0.55)
-  );
-};
 
 /** Plain knitting: rows of small stitches, each a V. */
 export const plainKnit = (

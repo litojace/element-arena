@@ -1,3 +1,4 @@
+import { PROPORTIONS } from "../../../../art/creature-scale";
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, type Fabric } from "../../fabric";
@@ -109,3 +110,15 @@ export const scarfLoop = (
     rib,
   }: { low?: number; past?: number; rib?: readonly [number, number] } = {},
 ) => knitRoll(roundNeck(dir, low, past), cloth, ink, wide, rib);
+
+/**
+ * What is round the neck, drawn on the head's layer: over the arms and under
+ * the chin. The head has a scale of its own, so it is put back to the body's.
+ */
+export const underChin = (worn: string) => {
+  const { body, head } = PROPORTIONS,
+    s = body.s / head.s,
+    shift = (at: "cx" | "cy") =>
+      (body[at] * (1 - body.s) - head[at] * (1 - head.s)) / head.s;
+  return `<g transform="matrix(${s.toFixed(4)} 0 0 ${s.toFixed(4)} ${shift("cx").toFixed(3)} ${shift("cy").toFixed(3)})">${worn}</g>`;
+};

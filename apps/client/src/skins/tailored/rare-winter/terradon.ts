@@ -11,7 +11,7 @@ import { RED } from "./kit/cloth";
 import { pile } from "./kit/fluff";
 import { knitRoll } from "./kit/knit";
 import { puffed } from "./kit/puffed";
-import { scarfEnd, scarfLoop, type Yarn } from "./kit/scarf";
+import { scarfEnd, scarfLoop, underChin, type Yarn } from "./kit/scarf";
 
 const INK = "#3a4a5a";
 const FLEECE = fabric("cotton", "#eef4fc", {
@@ -67,7 +67,8 @@ const pullover = (k: Kit, dir: RedesignView) =>
 
 /**
  * Its belly below the hem. The rest of its own body comes off with the mossy
- * stones on its shoulders, which would lie over the scarf.
+ * stones on its shoulders, which would lie over the scarf; the scarf stays on
+ * the body, as its shoulder layer rides on the near arm.
  */
 const BELLY = {
   down: "M70 146H130V159Q100 176.2 70 159Z",
@@ -76,8 +77,8 @@ const BELLY = {
 const belly = (dir: "down" | "left") => path(BELLY[dir], "#f1f5fb");
 
 const YARN: Yarn = { cloth: RED, ink: INK, ribs: 3, fringe: 5 };
-const scarf = (k: Kit, dir: RedesignView) =>
-  (dir === "down"
+const ends = (k: Kit, dir: RedesignView) =>
+  dir === "down"
     ? scarfEnd(
         k,
         "enda",
@@ -87,22 +88,34 @@ const scarf = (k: Kit, dir: RedesignView) =>
       scarfEnd(k, "endb", { at: [117, 119], long: 16, wide: 12, lean: 3 }, YARN)
     : dir === "left"
       ? scarfEnd(k, "enda", { at: [84, 121], long: 23, wide: 12 }, YARN)
-      : "") + scarfLoop(dir, YARN, 11, { low: 1.4, past: 1, rib: [2, 3.6] });
+      : "";
+const loop = (dir: RedesignView) =>
+  scarfLoop(dir, YARN, 11, { low: 1.4, past: 1, rib: [2, 3.6] });
 
 /** Terradon "Snowball": a fleece pullover as round as one, and a thick red scarf. */
 export const TERRADON: TailoredCostume = {
   ownCrest: true,
-  onShoulders: true,
   dress: (view) => {
     const { dir } = view;
+    if (dir === "up")
+      return {
+        ...sleeves(view),
+        body: { over: (k) => pullover(k, dir) + loop(dir) },
+      };
+    const side = dir === "left";
     return {
       ...sleeves(view),
-      ...(dir === "up"
-        ? { body: { over: (k: Kit) => pullover(k, dir) + scarf(k, dir) } }
-        : {
-            body: { keep: "", over: (k: Kit) => belly(dir) + pullover(k, dir) },
-            shoulder: { keep: "", over: (k: Kit) => scarf(k, dir) },
-          }),
+      body: {
+        keep: "",
+        over: (k) =>
+          belly(dir) +
+          pullover(k, dir) +
+          ends(k, dir) +
+          (side ? "" : loop(dir)),
+      },
+      shoulder: { keep: "" },
+      // Side on, the near sleeve would cover the loop: it goes under the chin.
+      ...(side && { head: { under: () => underChin(loop(dir)) } }),
     };
   },
 };
