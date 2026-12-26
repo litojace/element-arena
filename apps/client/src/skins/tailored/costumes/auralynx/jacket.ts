@@ -1,7 +1,7 @@
 import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { bodice } from "../../bodice";
-import { collarBand } from "../../collar-band";
+import { crossedFront } from "../../crossed-front";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam, stitches } from "../../folds";
@@ -137,48 +137,22 @@ const FOLDS: Record<RedesignView, Folds> = {
   ],
 };
 
-/** The band: piped along both edges, and sewn through in rows. */
-const band = (k: Kit, name: string, run: readonly Pt[], wide: number) =>
-  collarBand(k, name, run, {
-    cloth: BAND,
-    on: BLUE,
-    wide,
-    worked: (lineAt) =>
-      [-0.5, 0.5].map((at) => line(lineAt(at), PIPING, 0.9)).join("") +
-      [-0.2, 0.2].map((at) => stitches(lineAt(at), THREAD, 0.7, 1.8)).join(""),
+/** Its band is piped along both edges, and sewn through in rows. */
+const crossing = (k: Kit, dir: "down" | "left") =>
+  crossedFront(k, dir, {
+    // Its own white chest.
+    neck: "#e9ecf5",
+    shade: INK,
+    band: {
+      cloth: BAND,
+      on: BLUE,
+      worked: (lineAt) =>
+        [-0.5, 0.5].map((at) => line(lineAt(at), PIPING, 0.9)).join("") +
+        [-0.2, 0.2]
+          .map((at) => stitches(lineAt(at), THREAD, 0.7, 1.8))
+          .join(""),
+    },
   });
-/** The two fronts from the front: the under one shows only at the neck. */
-const UNDER_FRONT: readonly Pt[] = [
-  [84.6, 112],
-  [91, 122],
-  [99.4, 131],
-];
-const OVER_FRONT: readonly Pt[] = [
-  [115.4, 112],
-  [108, 123],
-  [96, 135],
-  [80.4, 146],
-];
-/** In profile it runs from the neck to the far hip. */
-const OVER_SIDE: readonly Pt[] = [
-  [101, 112],
-  [94, 124],
-  [86, 136],
-  [77, 146],
-];
-const NECK: Record<"down" | "left", string> = {
-  down: "M86 106H114L98 131Z",
-  left: "M80 106H100L82 133L76 124Z",
-};
-const crossing = (k: Kit, dir: "down" | "left") => {
-  // Its own white chest in the open neck.
-  const chest = flat(NECK[dir], "#e9ecf5") + flat(NECK[dir], INK, 0.16);
-  return dir === "down"
-    ? chest +
-        band(k, "underband", UNDER_FRONT, 6.4) +
-        band(k, "overband", OVER_FRONT, 6.8)
-    : chest + band(k, "overband", OVER_SIDE, 6.6);
-};
 
 /** A slit at the hip: the cloth open over its dark inside. */
 const slit = (on: Drape, u: number) => {
