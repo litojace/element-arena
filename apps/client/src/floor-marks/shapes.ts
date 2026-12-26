@@ -1,9 +1,8 @@
 import { TAU, hash, type G } from "../fx-kits";
-import { fillBetween } from "../graphics-list/band-shape";
+import { BandShape, fillBetween } from "../graphics-list/band-shape";
 import { StillDrawings } from "../graphics-list/still-drawings";
-import { rounded, thinned } from "../ultimate-fx/rounded";
+import { thinned } from "../ultimate-fx/rounded";
 import { SQ, onRing, type Pt } from "../ultimate-fx/solids";
-import { drawSoot, sootOf } from "../ultimate-fx/soot";
 
 /**
  * The shapes marks are made of, each round (0, 0) on the floor. None is an
@@ -32,24 +31,48 @@ export function lay(
   drawn.put(g, name, at.x, at.y, alpha, draw, { wider: grown, higher: grown });
 }
 
+/** The waves an outline is made of: how many times round, and how deep. */
+const WAVES = [
+  [2, 0.3],
+  [3, 0.27],
+  [5, 0.2],
+  [7, 0.13],
+  [11, 0.1],
+] as const;
+/**
+ * How far out a torn outline lies at angle `a`, as a share of its furthest:
+ * waves over one another, so it has bays and tongues and never a rhythm.
+ */
+function reachAt(a: number, seed: number, rough: number) {
+  const wave = WAVES.reduce(
+    (sum, [times, deep], n) =>
+      sum + deep * Math.sin(a * times + TAU * hash(seed + n * 7.3)),
+    0,
+  );
+  return 1 - rough * (0.5 + wave / 2);
+}
+
 /** A torn outline that reaches `r` at its furthest. */
-export function torn(r: number, seed: number, points = 12, rough = 0.45): Pt[] {
+export function torn(r: number, seed: number, rough = 0.45, points = 40): Pt[] {
   return thinned(
-    rounded(
-      Array.from({ length: points }, (_, i) =>
-        onRing(
-          0,
-          0,
-          r * (1 - rough * hash(seed + i * 3.7)),
-          ((i + 0.6 * (hash(seed + i * 1.9) - 0.5)) / points) * TAU,
-        ),
-      ),
-    ),
+    Array.from({ length: points }, (_, i) => {
+      const a = (i / points) * TAU;
+      return onRing(0, 0, r * reachAt(a, seed, rough), a);
+    }),
     UNSEEN,
   );
 }
 
-/** A patch without an edge: thin where it ends, `dark` in its middle. */
+/** A soft patch's rings from its edge in: how far out, and how dark there. */
+const RINGS = [
+  [1, 0],
+  [0.8, 0.34],
+  [0.55, 0.8],
+  [0.3, 1],
+] as const;
+const AROUND = 28;
+const band = new BandShape();
+/** A patch with no edge to it: nothing where it ends, `dark` in its middle. */
 export function softPatch(
   g: G,
   r: number,
@@ -58,23 +81,38 @@ export function softPatch(
   dark: number,
   alpha: number,
 ) {
-  const layers = 5,
-    // As dark as asked where all of them lie on each other.
-    each = 1 - (1 - dark) ** (1 / layers);
-  drawSoot(
-    g,
-    sootOf(
-      Array.from({ length: layers }, (_, n) =>
-        torn(r * (1 - 0.15 * n), seed + n * 31),
-      ),
-      Array.from({ length: layers }, () => each),
-    ),
-    color,
-    alpha,
+  const out = Array.from({ length: AROUND + 1 }, (_, i) => {
+      const a = ((i % AROUND) / AROUND) * TAU;
+      return onRing(0, 0, r * reachAt(a, seed, 0.42), a);
+    }),
+    at = (share: number) => share * dark * alpha;
+  RINGS.slice(1).forEach(([inner, share], n) => {
+    const [outer, outerShare] = RINGS[n];
+    band.begin();
+    for (const p of out)
+      band.add(p.x * outer, p.y * outer, p.x * inner, p.y * inner);
+    // The plain style first: Phaser's Canvas renderer knows no other.
+    g.fillStyle(color, (at(outerShare) + at(share)) / 2);
+    g.fillGradientStyle(
+      color,
+      color,
+      color,
+      color,
+      at(outerShare),
+      at(outerShare),
+      at(share),
+      at(share),
+    );
+    band.fill(g);
+  });
+  const [middle] = RINGS[RINGS.length - 1];
+  g.fillStyle(color, dark * alpha).fillPoints(
+    out.slice(0, AROUND).map((p) => ({ x: p.x * middle, y: p.y * middle })),
+    true,
   );
 }
 
-/** Splashed matter: a body with fingers, and drops thrown off round it. */
+/** Spilt matter: a body with bays and tongues, and a few drops beside it. */
 export function splash(
   g: G,
   r: number,
@@ -82,28 +120,12 @@ export function splash(
   color: number,
   alpha: number,
 ) {
-  const body = rounded(
-    Array.from({ length: 18 }, (_, i) =>
-      onRing(
-        0,
-        0,
-        r *
-          (i % 2
-            ? 0.5 + 0.12 * hash(seed + i)
-            : 0.62 + 0.3 * hash(seed + i * 5)),
-        ((i + 0.5 * (hash(seed + i * 2.3) - 0.5)) / 18) * TAU,
-      ),
-    ),
-  );
-  g.fillStyle(color, alpha).fillPoints(thinned(body, UNSEEN), true);
-  for (let i = 0; i < 5; i++) {
-    const size = r * (0.03 + 0.045 * hash(seed + i * 7)),
-      at = onRing(
-        0,
-        0,
-        r * (0.86 + 0.1 * hash(seed + i * 11)) - size,
-        ((i + 0.7 * hash(seed + i * 13)) / 5) * TAU,
-      );
+  g.fillStyle(color, alpha).fillPoints(torn(r * 0.9, seed, 0.62), true);
+  for (let i = 0; i < 4; i++) {
+    const size = r * (0.03 + 0.05 * hash(seed + i * 7)),
+      a = TAU * hash(seed + i * 13),
+      from = 0.9 * reachAt(a, seed, 0.62) + 0.06,
+      at = onRing(0, 0, Math.min(r * from + size, r - size), a);
     g.fillEllipse(at.x, at.y, size * 2.2, size * 1.7, 10);
   }
 }
@@ -114,7 +136,7 @@ interface Crack {
   /** How wide it gapes at its mouth (px). */
   wide: number;
 }
-/** A crack that runs `from` outward along `way`, `long` px, wandering. */
+/** A crack that runs `from` outward along `way`, `long` px, in sharp turns. */
 function crackAlong(
   from: Pt,
   way: number,
@@ -122,11 +144,11 @@ function crackAlong(
   wide: number,
   seed: number,
 ): Crack {
-  const steps = Math.max(3, Math.round(long / 13)),
+  const steps = Math.max(3, Math.round(long / 20)),
     line = [from];
   let at = from;
   for (let i = 1; i <= steps; i++) {
-    const turn = way + (hash(seed + i * 4.3) - 0.5) * 1.15;
+    const turn = way + (i % 2 ? 1 : -1) * (0.15 + 0.5 * hash(seed + i * 4.3));
     at = onRing(at.x, at.y, long / steps, turn);
     line.push(at);
   }
@@ -149,34 +171,61 @@ function fillCracks(g: G, cracks: Crack[], drop: number, grown = 1) {
     fillBetween(g, side(1), side(-1), drop);
   }
 }
-/** The cracks of a blow that came down on (0, 0), `arms` of them. */
-export function starCracks(r: number, seed: number, arms: number): Crack[] {
-  const wide = 1.8 + r / 34;
-  return Array.from({ length: arms }, (_, i) => {
-    const way = ((i + 0.55 * (hash(seed + i) - 0.5)) / arms) * TAU,
-      long = r * (0.55 + 0.33 * hash(seed + i * 3.1)),
-      main = crackAlong(
-        onRing(0, 0, r * 0.05, way),
+/** Where the arms of a star run: never evenly, and no two as long. */
+const armsOf = (r: number, seed: number, count: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    way: ((i + 0.75 * (hash(seed + i) - 0.5)) / count) * TAU,
+    long: r * (0.42 + 0.44 * hash(seed + i * 3.1)),
+  }));
+
+/** Hair-thin forks out from (0, 0): the way a current ran. */
+export function forks(r: number, seed: number, count: number): Crack[] {
+  return armsOf(r, seed, count).flatMap(({ way, long }, i) => {
+    const main = crackAlong({ x: 0, y: 0 }, way, long, 2.2, seed + i * 17),
+      from = main.line[Math.floor(main.line.length / 2)],
+      side = hash(seed + i * 9) < 0.5 ? 0.7 : -0.7;
+    return [main, crackAlong(from, way + side, long * 0.4, 1.4, seed + i * 23)];
+  });
+}
+
+/** A floor broken by a blow on (0, 0): what gapes, and the plates between. */
+export interface Break {
+  cracks: Crack[];
+  plates: Pt[][];
+}
+export function broken(r: number, seed: number, count: number): Break {
+  const arms = armsOf(r, seed, count),
+    wide = 2.6 + r / 26,
+    // The arms start where the blow was, off its middle, not all in one point.
+    mains = arms.map(({ way, long }, i) =>
+      crackAlong(
+        onRing(0, 0, r * 0.1 * hash(seed + i * 2.7), way + 0.6),
         way,
         long,
-        wide,
+        wide * (0.65 + 0.35 * hash(seed + i * 6)),
         seed + i * 17,
       ),
-      // Every other one forks.
-      fork = main.line[Math.floor(main.line.length / 2)];
-    return i % 2
-      ? [main]
-      : [
-          main,
-          crackAlong(
-            fork,
-            way + (hash(seed + i * 9) < 0.5 ? 0.75 : -0.75),
-            long * 0.36,
-            wide * 0.55,
-            seed + i * 23,
-          ),
-        ];
-  }).flat();
+    ),
+    // Where the plates broke off, across from arm to arm.
+    bends = arms.map(({ way }, i) =>
+      onRing(0, 0, r * (0.26 + 0.14 * hash(seed + i * 8)), way),
+    ),
+    plates: Pt[][] = [],
+    across: Crack[] = [];
+  arms.forEach((_, i) => {
+    const next = (i + 1) % count;
+    if (hash(seed + i * 5.9) < 0.3) return;
+    plates.push([mains[i].line[0], bends[i], bends[next]]);
+    across.push({ line: [bends[i], bends[next]], wide: wide * 0.7 });
+  });
+  const side = mains
+    .filter((_, i) => i % 2 === 0)
+    .map(({ line }, i) => {
+      const from = line[Math.ceil(line.length / 2)],
+        way = Math.atan2(from.y / SQ, from.x) + (i % 2 ? 0.9 : -0.9);
+      return crackAlong(from, way, r * 0.24, wide * 0.5, seed + i * 29);
+    });
+  return { cracks: [...mains, ...across, ...side], plates };
 }
 /** The crack that runs down a strip, with short ones off both its sides. */
 export function longCrack(
@@ -239,4 +288,20 @@ export function drawCracks(
   fillCracks(g, cracks, 1.5);
   g.fillStyle(ink, 0.62 * alpha);
   fillCracks(g, cracks, 0);
+}
+
+/** The plates of a broken floor: some tipped to the light, some away. */
+export function drawPlates(
+  g: G,
+  plates: Pt[][],
+  ink: number,
+  lip: number,
+  alpha: number,
+) {
+  plates.forEach((plate, i) => {
+    g.fillStyle(i % 2 ? ink : lip, (i % 2 ? 0.2 : 0.16) * alpha).fillPoints(
+      plate,
+      true,
+    );
+  });
 }

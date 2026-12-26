@@ -1,10 +1,10 @@
 import { smoothstep } from "../../animation/fade-curves";
 import type { G } from "../../fx-kits";
 import type { MarkLook, MarkView } from "../mark";
-import { WAYS, lay, splash } from "../shapes";
+import { WAYS, lay, softPatch, splash } from "../shapes";
 
 /** Wet boards and wet stone are the same floor, only darker. */
-const WET = 0x14263a,
+const WET = 0x0c1522,
   SKY = 0xeaf7ff;
 /** How much of its width it has lost when it is dry. */
 const DRAWS_IN = 0.16;
@@ -20,8 +20,12 @@ export function wetFloor(g: G, m: MarkView, strength: number) {
     g,
     `wet:${size}:${way}`,
     { x, y },
-    0.3 * alpha,
-    (g, a) => splash(g, r, way * 59, WET, a),
+    alpha,
+    (g, a) => {
+      // Soaked in at its edge, standing in its middle.
+      softPatch(g, r, way * 59, WET, 0.2, a);
+      splash(g, r * 0.86, way * 59, WET, 0.15 * a);
+    },
     drawn,
   );
   if (plain) return;

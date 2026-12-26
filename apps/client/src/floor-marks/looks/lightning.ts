@@ -1,5 +1,5 @@
 import type { MarkLook } from "../mark";
-import { WAYS, drawCracks, lay, softPatch, starCracks } from "../shapes";
+import { WAYS, drawCracks, lay, softPatch, forks } from "../shapes";
 
 const CHAR = 0x17141f,
   ASH = 0xd9d6e4;
@@ -16,16 +16,7 @@ export const BOLT_BURN: MarkLook = {
     if (plain) return;
     // Thin as hair: the way the current went, not a floor broken open.
     lay(g, `forks:${size}:${way}`, { x, y }, 0.8 * alpha, (g, a) =>
-      drawCracks(
-        g,
-        starCracks(r, way * 43 + 5, 6).map((c) => ({
-          ...c,
-          wide: c.wide * 0.55,
-        })),
-        CHAR,
-        ASH,
-        a,
-      ),
+      drawCracks(g, forks(r, way * 43 + 5, 6), CHAR, ASH, a),
     );
   },
 };

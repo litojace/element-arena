@@ -9,7 +9,8 @@ import type {
 } from "../../apps/client/src/floor-marks/mark";
 import {
   longCrack,
-  starCracks,
+  broken,
+  forks,
   torn,
 } from "../../apps/client/src/floor-marks/shapes";
 import { SQ } from "../../apps/client/src/ultimate-fx/solids";
@@ -35,6 +36,9 @@ function floor(plain = false) {
 }
 const alphaAt = (seen: MarkView[], x: number) =>
   seen.find((m) => m.x === x)?.alpha ?? 0;
+
+/** What adding up sines and cosines may be out by, px. */
+const ROUNDING = 1e-6;
 
 describe("marks on the floor", () => {
   it("come with the blow, stay, and fade without a jump", () => {
@@ -87,12 +91,18 @@ describe("the shapes of marks stay inside the hit", () => {
   const out = (p: { x: number; y: number }) => Math.hypot(p.x, p.y / SQ);
   it.each([0, 1, 2, 3])("cut %i", (way) => {
     for (const r of [26, 60, 130, 240]) {
-      for (const p of torn(r, way * 53)) expect(out(p)).toBeLessThanOrEqual(r);
+      for (const p of torn(r, way * 53))
+        expect(out(p)).toBeLessThanOrEqual(r + ROUNDING);
       for (const arms of [5, 7, 9])
-        for (const { line } of starCracks(r, way * 41 + 3, arms))
-          for (const p of line) expect(out(p)).toBeLessThanOrEqual(r);
+        for (const { line } of [
+          ...forks(r, way * 43 + 5, arms),
+          ...broken(r, way * 41 + 3, arms).cracks,
+        ])
+          for (const p of line)
+            expect(out(p)).toBeLessThanOrEqual(r + ROUNDING);
       for (const { line } of longCrack(r, 0, 300, way * 41))
-        for (const p of line) expect(Math.abs(p.y) / SQ).toBeLessThanOrEqual(r);
+        for (const p of line)
+          expect(Math.abs(p.y) / SQ).toBeLessThanOrEqual(r + ROUNDING);
     }
   });
 });
