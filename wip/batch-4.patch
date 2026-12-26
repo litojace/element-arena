@@ -95,25 +95,62 @@ index c141b28a..a2e4ff29 100644
      ? { free: left, holding: right }
      : { free: right, holding: left };
  }
+diff --git a/apps/client/src/skins/tailored/chest.ts b/apps/client/src/skins/tailored/chest.ts
+index 8c43298e..a62e81cb 100644
+--- a/apps/client/src/skins/tailored/chest.ts
++++ b/apps/client/src/skins/tailored/chest.ts
+@@ -32,6 +32,10 @@ interface Chest {
+    * so what is slung on the back lies over it, on one picture with the collar
+    * and over that too. Its cloak goes on the garment. */
+   ownWings?: boolean;
++  /** What is on its back is strapped on over the collar (Wombolder's boiler):
++   * from behind, the collar and what is on its shoulders go on the garment, and
++   * the front's drawing turned round serves both views, as with backTurned. */
++  strapped?: boolean;
+   /** How far under the kit's place its collar and what is on its shoulders sit
+    * in profile, for a jaw that hangs low there. */
+   lower?: number;
+@@ -55,6 +59,7 @@ export const dressedChest = (
+     backTurned,
+     armsOver,
+     ownWings,
++    strapped,
+     lower = 0,
+   }: Chest,
+ ): TailoredLayers => {
+@@ -74,6 +79,11 @@ export const dressedChest = (
+         : { body: { over: (k: Kit) => garment(k) + collared(k) } }),
+       ...hung,
+     };
++  if (dir === "up" && strapped)
++    return {
++      body: { over: (k: Kit) => garment(k) + collared(k) },
++      ...hung,
++    };
+   if (dir === "up" && back && ownWings)
+     return {
+       body: { over: garment },
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..b1855804 100644
+index 97d1f2c9..3a5a4332 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,9 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,10 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
++import { THORN_WARDEN } from "./void/pangrove";
 +import { ABYSS_STALKER } from "./void/shadopus";
 +import { IRON_JUGGERNAUT } from "./void/wombolder";
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +81,9 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +82,10 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
++offerTailored("pangrove-evergrove", THORN_WARDEN);
 +offerTailored("shadopus-nebula", ABYSS_STALKER);
 +offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
  offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
@@ -574,10 +611,10 @@ index 00000000..c0e6736b
 +};
 diff --git a/apps/client/src/skins/tailored/void/astrabun/index.ts b/apps/client/src/skins/tailored/void/astrabun/index.ts
 new file mode 100644
-index 00000000..edab42ee
+index 00000000..c579b439
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/astrabun/index.ts
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,53 @@
 +import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 +import { armoredArms } from "../../armor/arms";
 +import { gorget } from "../../armor/harness";
@@ -585,7 +622,7 @@ index 00000000..edab42ee
 +import { dressedChest } from "../../chest";
 +import type { TailoredCostume } from "../../types";
 +import { armor, swordShoulder } from "./armor";
-+import { drape } from "./cloak";
++import { cloak, drape } from "./cloak";
 +import { headgear } from "./helm";
 +import { rapier } from "./rapier";
 +import { back } from "./rift";
@@ -606,7 +643,14 @@ index 00000000..edab42ee
 +  headdress: true,
 +  heldOff: true,
 +  dress(view) {
-+    const side = view.dir === "left";
++    const side = view.dir === "left",
++      chest = dressedChest(view, {
++        garment: armor(view),
++        shoulders: (k) => swordShoulder(view)(k) + drape(k, view),
++        neck: gorget(view, STEEL),
++        back: back(view),
++        backTurned: view.stage > 2,
++      });
 +    return {
 +      ...armoredArms(view, {
 +        poses: ARM_POSES.astrabun,
@@ -617,12 +661,9 @@ index 00000000..edab42ee
 +      ...headgear(view),
 +      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, STEEL) },
 +      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, STEEL) },
-+      ...dressedChest(view, {
-+        garment: armor(view),
-+        shoulders: (k) => swordShoulder(view)(k) + drape(k, view),
-+        neck: gorget(view, STEEL),
-+        back: back(view),
-+        backTurned: view.stage > 2,
++      ...chest,
++      ...(view.dir === "down" && {
++        body: { ...chest.body, under: (k) => cloak(k, view) },
 +      }),
 +    };
 +  },
@@ -730,10 +771,10 @@ index 00000000..02422e9f
 +};
 diff --git a/apps/client/src/skins/tailored/void/astrabun/rift.ts b/apps/client/src/skins/tailored/void/astrabun/rift.ts
 new file mode 100644
-index 00000000..5149d2f4
+index 00000000..7cbe0e45
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/astrabun/rift.ts
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,81 @@
 +import { group, line } from "../../../../champion-redesign/kit";
 +import { fromBehindToo } from "../../pair";
 +import { plate } from "../../armor/steel";
@@ -811,8 +852,9 @@ index 00000000..5149d2f4
 +          : dir === "left"
 +            ? group(ring(k), "translate(143 0) scale(.36 1) translate(-100 0)")
 +            : fromBehindToo(dir, ring(k));
-+    // From behind the cloak is on the garment, under the door.
-+    return door + (dir === "up" ? "" : cloak(k, view));
++    // From behind the cloak is on the garment, and from the front behind it, so
++    // that the door is one drawing for both views.
++    return door + (dir === "left" ? cloak(k, view) : "");
 +  };
 diff --git a/apps/client/src/skins/tailored/void/astrabun/steel.ts b/apps/client/src/skins/tailored/void/astrabun/steel.ts
 new file mode 100644
@@ -862,6 +904,517 @@ index 00000000..134d0eb8
 +/** Its sign, a keyhole round (0, 0): every cut it makes is a door. */
 +export const KEYHOLE =
 +  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
+diff --git a/apps/client/src/skins/tailored/void/pangrove/armor.ts b/apps/client/src/skins/tailored/void/pangrove/armor.ts
+new file mode 100644
+index 00000000..06b8f9a4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/armor.ts
+@@ -0,0 +1,79 @@
++import { group, mirrored } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { plate, rivets, rune } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { COAT, leafPlate, THORN, thistle } from "./thorn";
++
++/** A breastplate of bark, split down the grain. */
++const BREAST: BreastCut = {
++  front:
++    "M78 111Q100 121 122 111Q130 121 131 133Q130 146 121 152L110 155L100 160L90 155L79 152Q70 146 69 133Q70 121 78 111Z",
++  side: "M80 112Q98 120 113 112Q116 124 115 137L113 151L101 155L92 159L85 154L75 150Q69 143 69.6 133Q71 121 80 112Z",
++  sideBack:
++    "M109 112Q121 114 126.4 127Q130.4 138 128.4 147.6Q120 151 111 150.4Q107 132 109 112Z",
++};
++/** Thistle leaves for a skirt. */
++const skirt = (k: Kit, dir: TailorView["dir"]) => {
++  const one = (name: string, x: number, turn: number, lit: boolean) =>
++    group(
++      leafPlate(k, name, lit),
++      `translate(${x} 148) rotate(${180 - turn}) scale(.66 .54)`,
++    );
++  return dir === "left"
++    ? one("lb", 111, 14, false) + one("la", 80, -8, true)
++    : one("la", 76, -18, false) + one("lc", 124, 18, false) +
++        one("lb", 100, 0, true);
++};
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: THORN, quilt: COAT }, view, {
++      breast: BREAST,
++      emblem: (k, side) =>
++        rune(
++          THORN,
++          side
++            ? "M85 147Q79 142 78 134M89 148Q96 143 98 134"
++            : "M97 149Q88 143 86 133M103 149Q112 143 114 133",
++          1.2,
++        ) +
++        group(
++          thistle(k, "bud"),
++          side
++            ? "translate(87 148) scale(.42 .6)"
++            : "translate(100 149) scale(.6)",
++        ),
++      back: (k) => rune(THORN, "M100 150Q92 141 90 128M100 150Q108 141 110 128", 1.2),
++      hung: skirt,
++    });
++
++/** A leaf over each shoulder; from Stage II two more stand up behind it. */
++const pauldron = (k: Kit, name: string, stage: number) =>
++  (stage < 2
++    ? ""
++    : group(
++        leafPlate(k, `${name}u`, false),
++        "translate(126 124) rotate(38) scale(.74 .84)",
++      ) +
++      group(
++        leafPlate(k, `${name}v`),
++        "translate(126 124) rotate(72) scale(.84 .94)",
++      )) +
++  group(leafPlate(k, `${name}l`), "translate(113 119) rotate(112) scale(1 .96)") +
++  plate(
++    k,
++    `${name}k`,
++    "M108 118Q116 108 127 111Q131 118 127 126Q117 130 110 126Z",
++    THORN,
++    { span: [109, 110, 128, 126], rim: 1.3 },
++  ) +
++  rivets(THORN, [[119, 118.6]], 2);
++export const shoulders =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(
++          pauldron(k, "pn", 1),
++          "translate(107 126) rotate(40) scale(.72 .8) translate(-126 -120)",
++        )
++      : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
+diff --git a/apps/client/src/skins/tailored/void/pangrove/burr.ts b/apps/client/src/skins/tailored/void/pangrove/burr.ts
+new file mode 100644
+index 00000000..4a58b3f1
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/burr.ts
+@@ -0,0 +1,113 @@
++import { flat, group } from "../../../../champion-redesign/kit";
++import { plate, rivets } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { bract, THORN, tuft } from "./thorn";
++
++/**
++ * A thistle for a helm: a cap of scales, each with its thorn, the ones by the
++ * brow over the ones above, and the flower's brush for a plume. Its own ears
++ * come out through it.
++ */
++const CAP = {
++  down: "M54 95Q50 72 64 58Q80 46 100 46Q120 46 136 58Q150 72 146 95L138 91Q134 80 120 77Q100 73 80 77Q66 80 62 91Z",
++  left: "M58 88Q60 64 76 53Q98 42 122 52Q143 64 144 90Q143 106 148 114Q138 121 126 119Q119 108 113 96Q105 84 92 81Q74 78 58 88Z",
++  up: "M54 92Q50 70 64 57Q80 46 100 46Q120 46 136 57Q150 70 146 92Q146 106 141 112Q120 121 100 121Q80 121 59 112Q54 106 54 92Z",
++};
++const RIM = {
++  down: "M52 97Q50 86 56 80Q78 68.6 100 68.6Q122 68.6 144 80Q150 86 148 97L140 92Q136 81 121 78Q100 74 79 78Q64 81 60 92Z",
++  left: "M56 91Q55 82 60 77Q78 70 96 73.6Q112 77 119 88Q126 101 135 112Q141 114 148 112L149 118Q137 124 125 121Q117 109 111 97Q104 86 91 83Q74 80 56 91Z",
++  up: "M57 105Q100 121 143 105L142 114Q121 123 100 123Q79 123 58 114Z",
++};
++/** A scale of it: where, its turn, its size. */
++type Scale = readonly [x: number, y: number, turn: number, size: number];
++const row = (
++  xs: readonly number[],
++  y: number,
++  { size = 1, drop = 0.007, turn = 0.72, center = 100 } = {},
++): Scale[] =>
++  xs.map((x) => {
++    const out = x - center;
++    return [x, +(y + out * out * drop).toFixed(1), out * turn, size];
++  });
++/** From the top row down: each lies over the one before. */
++const SCALES: Record<TailorView["dir"], readonly Scale[]> = {
++  down: [
++    ...row([80, 93, 107, 120], 57, { size: 0.95, drop: 0.012 }),
++    ...row([71, 85.5, 100, 114.5, 129], 66),
++    ...row([62, 77, 92, 108, 123, 138], 75, { size: 0.9 }),
++  ],
++  left: [
++    ...row([82, 95, 108, 121], 56, { size: 0.95, center: 101, drop: 0.012 }),
++    ...row([74, 88, 102, 117, 131], 65, { center: 101, drop: 0.012 }),
++    ...row([66, 80, 95, 135], 75, { center: 100, size: 0.92, drop: 0.006 }),
++    [140, 100, 64, 0.95],
++    [128, 104, 44, 0.9],
++  ],
++  up: [
++    ...row([80, 93, 107, 120], 57, { size: 0.95, drop: 0.012 }),
++    ...row([70, 85, 100, 115, 130], 69),
++    ...row([62, 77, 92, 108, 123, 138], 84, { drop: 0.004, turn: 0.6 }),
++    ...row([70, 85, 100, 115, 130], 99, { drop: 0.002, turn: 0.5 }),
++  ],
++};
++const PLUME = {
++  down: "translate(100 53)",
++  left: "translate(102 53) rotate(6)",
++  up: "translate(100 53)",
++};
++const TALL = [31, 35, 39] as const;
++const STUDS = {
++  down: [
++    [66, 78.6],
++    [83, 73.4],
++    [100, 71.6],
++    [117, 73.4],
++    [134, 78.6],
++  ],
++  left: [
++    [64, 80.6],
++    [80, 77],
++    [97, 78.6],
++    [142, 117],
++  ],
++  up: [
++    [70, 112],
++    [90, 116.4],
++    [110, 116.4],
++    [130, 112],
++  ],
++} as const;
++const SHADE = {
++  down: "M62 92Q64 82 78 78Q100 73 122 78Q136 82 138 92Q124 83 100 83Q76 83 62 92Z",
++  left: "M56 90Q76 76 98 83Q108 88 114 100L111 102Q100 89 84 86Q68 84 56 94Z",
++};
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
++  const plume = (k: Kit) =>
++    group(
++      tuft(k, "plume", TALL[stage - 1]!, { spread: 40 + stage * 10 }),
++      PLUME[dir],
++    );
++  return {
++    head: {
++      ...(dir === "up" && { keep: "" }),
++      over: (k) =>
++        plume(k) +
++        (dir === "up" ? "" : flat(SHADE[dir], THORN.deep, 0.4)) +
++        plate(k, "cap", CAP[dir], THORN, { span: [64, 52, 138, 108] }) +
++        SCALES[dir]
++          .map(([x, y, turn, size], i) =>
++            group(
++              bract(k, `scale${i}`),
++              `translate(${x} ${y}) rotate(${turn.toFixed(1)}) scale(${size})`,
++            ),
++          )
++          .join("") +
++        plate(k, "rim", RIM[dir], THORN, {
++          span: [58, 72, 142, 96],
++          rim: 1.4,
++        }) +
++        rivets(THORN, STUDS[dir], 1.6),
++    },
++    flame: { keep: "" },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/pangrove/hedge.ts b/apps/client/src/skins/tailored/void/pangrove/hedge.ts
+new file mode 100644
+index 00000000..5ce4face
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/hedge.ts
+@@ -0,0 +1,70 @@
++import { group, line, ribbon } from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { plate } from "../../armor/steel";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { INK, leafPlate, THORN, thistle } from "./thorn";
++
++/**
++ * Stage III: the hedge it has kept grows up behind it, a fan of thistles as
++ * tall as a champion, thorns all the way up their stalks.
++ */
++interface Stalk {
++  /** From straight up, in degrees, out from its back. */
++  turn: number;
++  long: number;
++  size: number;
++}
++const ROUND: readonly Stalk[] = [
++  { turn: -84, long: 74, size: 1.05 },
++  { turn: 84, long: 74, size: 1.05 },
++  { turn: -57, long: 92, size: 1.25 },
++  { turn: 57, long: 92, size: 1.25 },
++  { turn: -31, long: 110, size: 1.36 },
++  { turn: 31, long: 110, size: 1.36 },
++];
++const BEHIND: readonly Stalk[] = [
++  { turn: 78, long: 54, size: 1 },
++  { turn: 52, long: 74, size: 1.16 },
++  { turn: 27, long: 96, size: 1.26 },
++];
++const stalk = (k: Kit, name: string, { turn, long, size }: Stalk) => {
++  const spine: Spine = [
++    [0, 0, 5],
++    [turn > 0 ? -2.4 : 2.4, -long / 2, 4.4],
++    [0, -long, 3.6],
++  ];
++  const thorns = [0.42, 0.6, 0.78]
++    .map((v, i) => {
++      const way = i % 2 ? 1 : -1,
++        y = -long * v;
++      return `M${way * 3} ${y + 4}L${way * 11} ${y - 4}L${way * 3} ${y - 4}Z`;
++    })
++    .join("");
++  return group(
++    line(thorns, INK, 3.4) +
++      `<path d="${thorns}" fill="${THORN.light}"/>` +
++      plate(k, name, ribbon(spine), THORN, {
++        span: [-4, 0, 4, 0.1],
++        rim: 1,
++      }) +
++      group(
++        leafPlate(k, `${name}l`, false),
++        `translate(0 ${-long + 6}) rotate(-62) scale(.5 .6)`,
++      ) +
++      group(
++        leafPlate(k, `${name}r`, false),
++        `translate(0 ${-long + 6}) rotate(62) scale(.5 .6)`,
++      ) +
++      group(thistle(k, name), `translate(0 ${-long}) scale(${size})`),
++    `rotate(${turn})`,
++  );
++};
++const fan = (k: Kit, stalks: readonly Stalk[]) =>
++  stalks.map((one, i) => stalk(k, `st${i}`, one)).join("");
++export const hedge =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(fan(k, BEHIND), "translate(120 142)")
++      : fromBehindToo(dir, group(fan(k, ROUND), "translate(100 138)"));
+diff --git a/apps/client/src/skins/tailored/void/pangrove/index.ts b/apps/client/src/skins/tailored/void/pangrove/index.ts
+new file mode 100644
+index 00000000..02c782a6
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/index.ts
+@@ -0,0 +1,45 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, shoulders } from "./armor";
++import { headgear } from "./burr";
++import { hedge } from "./hedge";
++import { shears } from "./shears";
++import { COAT, INK, THORN } from "./thorn";
++
++/**
++ * Pangrove "Thorn Warden": the gardener of a hedge nobody has come through. A
++ * thistle for a helm, toothed leaves for plate, its own leaves kept on its
++ * back, and Last Hedge, a pair of shears.
++ *
++ * - Stage I: the helm, the harness, the shears.
++ * - Stage II: leaves standing up from its shoulders, a fuller plume.
++ * - Stage III: the hedge itself behind it, a fan of thistles.
++ */
++export const THORN_WARDEN: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...armoredArms(view, {
++        poses: ARM_POSES.pangrove,
++        sleeve: { fabric: COAT, ink: INK, ease: [1.6, 1.6, 1.4] },
++        steel: THORN,
++        weapon: shears(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, THORN) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, THORN) },
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: shoulders(view),
++        neck: gorget(view, THORN),
++        ...(view.stage > 2 && { back: hedge(view), backTurned: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/pangrove/shears.ts b/apps/client/src/skins/tailored/void/pangrove/shears.ts
+new file mode 100644
+index 00000000..4eeee62e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/shears.ts
+@@ -0,0 +1,66 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import type { Weapon } from "../../armor/gauntlet";
++import { plate } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { INK, THORN } from "./thorn";
++
++/**
++ * Last Hedge, its garden shears: two blades as long as it is, open a little
++ * more at each stage, a thorn on the back of each, and one bolt of light that
++ * they turn on. The pivot is at (0, 0), the handles go down to the paw.
++ */
++const BLADE = "M-4 6L-7 -4L-13 -12L-8.6 -14Q-10 -36 0 -58Q4.4 -34 3.4 -8L4 6Z";
++const half = (k: Kit, name: string, way: 1 | -1, open: number) =>
++  group(
++    group(
++      line("M1 4L4 42", INK, 7.4) +
++        line("M1 4L4 42", "#6a5735", 4.4) +
++        line("M0 8L3 41", "#c4a973", 1.3, 0.8) +
++        plate(k, name, BLADE, THORN, {
++          span: [-9, -30, 4, -26],
++          rim: 1.4,
++          inner:
++            flat("M0 -58Q4.4 -34 3.4 -8L0 -8Q1.6 -34 0 -58Z", THORN.edge, 0.9) +
++            line("M-3.6 -14Q-4.6 -32 -0.8 -46", THORN.deep, 3.6) +
++            line("M-3.6 -15Q-4.6 -32 -1 -45", THORN.rune, 1.7),
++        }),
++      `rotate(${-open})`,
++    ),
++    way < 0 ? "scale(-1 1)" : "scale(1 1)",
++  );
++const OPEN = [7, 11, 15] as const;
++const SIZE = [0.92, 1, 1.08] as const;
++const HELD = {
++  down: { at: [63, 156], lean: -38, size: 1 },
++  up: { at: [137, 156], lean: 38, size: 1 },
++  left: { at: [68, 155], lean: -86, size: 0.84 },
++} as const;
++/** From the paw up to the pivot. */
++const REACH = 27;
++export const shears = ({ dir, stage }: TailorView): Weapon => {
++  const { at, lean, size } = HELD[dir],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`,
++    open = OPEN[stage - 1]!;
++  return {
++    grip,
++    held: (k) =>
++      heldUp(
++        group(
++          group(
++            half(k, "far", -1, open) +
++              half(k, "near", 1, open) +
++              dot(0, 0, 6, 6, INK) +
++              livingLight(
++                dot(0, 0, 4.2, 4.2, THORN.rune) +
++                  dot(-0.8, -0.9, 2, 2, THORN.hot),
++                THORN.rune,
++              ),
++            `translate(0 ${-REACH * size}) scale(${size * SIZE[stage - 1]!})`,
++          ),
++          grip,
++        ),
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/pangrove/thorn.ts b/apps/client/src/skins/tailored/void/pangrove/thorn.ts
+new file mode 100644
+index 00000000..8f7a7505
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pangrove/thorn.ts
+@@ -0,0 +1,102 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { plate, type Steel } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** The Thorn Warden's blackthorn, as hard as iron, and the sap in it. */
++export const THORN: Steel = {
++  deep: "#0b140d",
++  base: "#2d4130",
++  light: "#86a582",
++  edge: "#e2f2cf",
++  rune: "#7dff3a",
++  hot: "#f0ffd8",
++};
++export const INK = "#070d07";
++/** The gardener's coat under it. */
++export const COAT = fabric("cotton", "#4a3f2c", {
++  light: "#94825c",
++  deep: "#1c170e",
++});
++const n = (v: number) => +v.toFixed(1);
++/**
++ * The brush of a thistle, growing up from (0, 0): fine bristles, `spread`
++ * degrees to each side, dark at the root and glowing at their ends.
++ */
++export const tuft = (
++  k: Kit,
++  name: string,
++  r: number,
++  { spread = 62, count = 9 } = {},
++) => {
++  const points = Array.from({ length: count * 2 - 1 }, (_, i) => {
++    const a = ((-spread + (i * spread) / (count - 1)) * Math.PI) / 180,
++      out = i % 2 ? r * 0.72 : r * (i % 4 ? 0.93 : 1);
++    return [n(Math.sin(a) * out), n(-Math.cos(a) * out)] as const;
++  });
++  const bristles = points
++    .filter((_, i) => i % 2 === 0)
++    .map(([x, y]) => `M${n(x * 0.3)} ${n(y * 0.3)}L${n(x * 0.8)} ${n(y * 0.8)}`)
++    .join("");
++  return k.form(
++    `M${n(-r * 0.24)} 0L${points.map((p) => p.join(" ")).join("L")}L${n(r * 0.24)} 0Z`,
++    k.radial(
++      name,
++      [0, 0, r],
++      [
++        [0, "#1c3a14"],
++        [0.42, "#3f9a22"],
++        [0.76, THORN.rune],
++        [1, THORN.hot],
++      ],
++    ),
++    line(bristles, "#173a10", 1.5, 0.7),
++  );
++};
++/** A thistle on its neck at (0, 0): the scaly bulb and the brush. */
++export const thistle = (k: Kit, name: string) =>
++  group(tuft(k, `${name}t`, 25, { spread: 54, count: 7 }), "translate(0 -15)") +
++  plate(
++    k,
++    `${name}b`,
++    "M-7 1Q-15 -8 -11 -18Q-6 -23 0 -21Q6 -23 11 -18Q15 -8 7 1Q0 5 -7 1Z",
++    THORN,
++    {
++      span: [-11, -16, 11, -4],
++      rim: 1.2,
++      inner: line(
++        "M-14 -6L4 -24M-9 2L12 -19M14 -6L-4 -24M9 2L-12 -19",
++        THORN.deep,
++        1.6,
++      ),
++    },
++  );
++/** A leaf of blackthorn: from its foot at (0, 0) up, toothed, its vein lit. */
++const LEAF =
++  "M-3 2L-8 -5L-14 -5L-12 -13L-17 -17L-11 -23L-13 -30L-6 -33L0 -46L6 -33L13 -30L11 -23L17 -17L12 -13L14 -5L8 -5L3 2Z";
++export const leafPlate = (k: Kit, name: string, lit = true) =>
++  plate(k, name, LEAF, THORN, {
++    span: [-13, -28, 13, -10],
++    rim: 1.3,
++    inner:
++      line(
++        "M0 -8L-9 -14M0 -8L9 -14M0 -18L-8 -25M0 -18L8 -25",
++        THORN.deep,
++        1.8,
++      ) +
++      line("M0 1V-37", THORN.deep, 4) +
++      line("M0 0V-35", lit ? THORN.rune : THORN.light, lit ? 1.9 : 1.3),
++  });
++/** One scale of the burr, its thorn up: `lit` at the tip. */
++export const bract = (k: Kit, name: string) =>
++  plate(
++    k,
++    name,
++    "M-8.4 4Q-10.6 -7 -3.6 -12Q-1 -16 0 -22Q1 -16 3.6 -12Q10.6 -7 8.4 4Q0 8 -8.4 4Z",
++    THORN,
++    {
++      span: [-8, -10, 8, 3],
++      rim: 1.2,
++      inner: flat("M-6 -13H6V-24H-6Z", THORN.rune, 0.85),
++    },
++  );
 diff --git a/apps/client/src/skins/tailored/void/shadopus/carapace.ts b/apps/client/src/skins/tailored/void/shadopus/carapace.ts
 new file mode 100644
 index 00000000..734e3cc4
@@ -1159,7 +1712,7 @@ index 00000000..bba5332d
 +  };
 diff --git a/apps/client/src/skins/tailored/void/shadopus/hood.ts b/apps/client/src/skins/tailored/void/shadopus/hood.ts
 new file mode 100644
-index 00000000..3d22b452
+index 00000000..c9591373
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/shadopus/hood.ts
 @@ -0,0 +1,215 @@
@@ -1247,20 +1800,20 @@ index 00000000..3d22b452
 +};
 +const FEELER = {
 +  round: [
-+    [126, 46, 4.2],
-+    [138, 27, 3.8],
-+    [154, 14, 3.4],
-+    [171, 13, 2.9],
-+    [182, 24, 2.4],
-+    [184, 38, 1.8],
++    [122, 46, 4.2],
++    [130, 27, 3.8],
++    [142, 14, 3.4],
++    [155, 14, 2.9],
++    [162, 25, 2.4],
++    [160, 38, 1.8],
 +  ],
 +  left: [
-+    [80, 44, 4.2],
-+    [70, 26, 3.8],
-+    [54, 14, 3.4],
-+    [37, 14, 2.9],
-+    [26, 26, 2.4],
-+    [25, 40, 1.8],
++    [82, 44, 4.2],
++    [75, 26, 3.8],
++    [64, 13, 3.4],
++    [51, 13, 2.9],
++    [42, 20, 2.4],
++    [38, 30, 1.8],
 +  ],
 +} as const satisfies Record<string, Spine>;
 +const feeler = (k: Kit, name: string, cut: keyof typeof FEELER) => {
@@ -1268,7 +1821,7 @@ index 00000000..3d22b452
 +    [x, y] = spine[spine.length - 1]!;
 +  return (
 +    plate(k, name, ribbon(spine), CHITIN, {
-+      span: cut === "left" ? [26, 14, 80, 46] : [126, 14, 184, 46],
++      span: cut === "left" ? [44, 14, 82, 46] : [122, 14, 162, 46],
 +      rim: 0.9,
 +      inner: line(
 +        alongSpine(spine, 9, [0.12, 0.92])
@@ -1380,7 +1933,7 @@ index 00000000..3d22b452
 +});
 diff --git a/apps/client/src/skins/tailored/void/shadopus/index.ts b/apps/client/src/skins/tailored/void/shadopus/index.ts
 new file mode 100644
-index 00000000..9150d3de
+index 00000000..ffe885cb
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/shadopus/index.ts
 @@ -0,0 +1,40 @@
@@ -1418,7 +1971,7 @@ index 00000000..9150d3de
 +        ...(view.stage > 2 && {
 +          back: onBack(view),
 +          backOn: "wings" as const,
-+          wingless: true,
++          backTurned: true,
 +        }),
 +      }),
 +    };
@@ -2137,10 +2690,10 @@ index 00000000..f52ba24e
 +};
 diff --git a/apps/client/src/skins/tailored/void/wombolder/index.ts b/apps/client/src/skins/tailored/void/wombolder/index.ts
 new file mode 100644
-index 00000000..5db4b6d4
+index 00000000..590e24bc
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/wombolder/index.ts
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,52 @@
 +import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 +import { armoredArms } from "../../armor/arms";
 +import { gorget } from "../../armor/harness";
@@ -2172,8 +2725,9 @@ index 00000000..5db4b6d4
 +        garment: armor(view),
 +        shoulders: shoulders(view),
 +        neck: gorget(view, IRON),
-+        // From behind the boiler is strapped on over the collar.
-+        ...(view.dir === "up" && { back: boiler(view), ownWings: true }),
++        back: boiler(view),
++        backOn: "wings",
++        strapped: true,
 +      });
 +    return {
 +      ...armoredArms(view, {
@@ -2185,9 +2739,9 @@ index 00000000..5db4b6d4
 +      ...headgear(view),
 +      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
 +      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
-+      wings: { keep: "", ...(view.dir !== "up" && { over: boiler(view) }) },
 +      ...chest,
-+      // Its belt and the pouch on it go with its own body.
++      // The boiler for its boulder; its belt goes with its own body.
++      wings: { ...chest.wings, keep: "" },
 +      body: { ...chest.body, keep: "" },
 +    };
 +  },
