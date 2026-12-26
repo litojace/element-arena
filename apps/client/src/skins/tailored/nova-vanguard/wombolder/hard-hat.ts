@@ -91,7 +91,7 @@ const defender = (wide: number) =>
   );
 export const hardHat = (k: Kit, dir: RedesignView) =>
   (dir === "left"
-    ? group(defender(0.96), "translate(116 92)")
+    ? group(defender(0.96), "translate(117 90)")
     : group(defender(0.56), "translate(56 90)") +
       group(defender(0.56), "translate(144 90) scale(-1 1)")) +
   closeCap(k, dir, HAT) +
