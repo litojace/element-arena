@@ -1,3 +1,14 @@
+# Step 2: direction A for all 18 (current)
+
+The real lettering code, each name on five court colors. English at 1.35x of
+its size in the world; every language's sheet is the same 18 in the same order.
+
+![18 names in English](step2/names-en.png)
+
+[Vietnamese](step2/names-vi.png), [Spanish](step2/names-es.png),
+[Japanese](step2/names-ja.png), [Korean](step2/names-ko.png),
+[Simplified Chinese](step2/names-zh-Hans.png)
+
 # The ultimate's name: three directions beside today's
 
 From the real match (scripts/ult-video, 844x390, High). Throwaway code in `spike/`.
