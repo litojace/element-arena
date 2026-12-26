@@ -21,6 +21,7 @@ import { viewOf, type MarkLook } from "../../apps/client/src/floor-marks/mark";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { shotOn } from "../../apps/client/src/fx-kits";
 import { skillFxKit } from "../../apps/client/src/skill-fx";
+import { area, paper } from "./flat-shapes";
 import { fakeScene } from "./ultimate-scene";
 
 const ROUNDING = 1e-6;
@@ -53,6 +54,26 @@ describe("the marks fire leaves", () => {
   it.each(LOOKS)("%s is matt half a second after the blow", (_, look) => {
     expect(painted(look, 0.55).paints.filter(redder)).toEqual([]);
   });
+  it.each(LOOKS)(
+    "%s thins out to nothing: no flat shape near its edge",
+    (_, look) => {
+      const r = 80;
+      for (const seed of [0, 1, 2, 3]) {
+        const { g, shapes } = paper();
+        look.paint(
+          g,
+          viewOf(
+            { look, x: 0, y: 0, r },
+            { seed, age: 1, life: look.life, alpha: 1, plain: true },
+          ),
+        );
+        const wide = shapes.filter(({ points }) => area(points) > 200);
+        expect(wide.length).toBeGreaterThan(0);
+        for (const { x, y } of wide.flatMap(({ points }) => points))
+          expect(Math.hypot(x, y)).toBeLessThan(0.75 * r);
+      }
+    },
+  );
   it("a scorch still has embers in it as it is struck, but not on Low", () => {
     expect(painted(SCORCH, 0.05).ellipses.length).toBeGreaterThan(3);
     expect(painted(SCORCH, 0.05, true).ellipses).toEqual([]);

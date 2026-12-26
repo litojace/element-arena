@@ -2,27 +2,8 @@ import { describe, expect, it } from "vitest";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
+import { area, paper, type Pt } from "./flat-shapes";
 
-type Pt = { x: number; y: number };
-/** A layer that keeps each shape filled on it in one tone, and its colour. */
-function paper() {
-  const shapes: { color: number; points: Pt[] }[] = [];
-  let color = 0,
-    oneTone = true;
-  const g: any = {
-    fillStyle: (c: number) => ((color = c), (oneTone = true), g),
-    fillGradientStyle: () => ((oneTone = false), g),
-    fillPoints: (points: Pt[]) => {
-      if (oneTone) shapes.push({ color, points });
-      return g;
-    },
-    save: () => g,
-    restore: () => g,
-    translateCanvas: () => g,
-    scaleCanvas: () => g,
-  };
-  return { g, shapes };
-}
 function inside({ x, y }: Pt, points: Pt[]) {
   let is = false;
   points.forEach((p, i) => {
@@ -35,13 +16,6 @@ function inside({ x, y }: Pt, points: Pt[]) {
   });
   return is;
 }
-const area = (points: Pt[]) =>
-  Math.abs(
-    points.reduce((sum, p, i) => {
-      const q = points[(i + 1) % points.length];
-      return sum + p.x * q.y - q.x * p.y;
-    }, 0) / 2,
-  );
 type Shapes = ReturnType<typeof paper>["shapes"];
 const covered = (shapes: Shapes) =>
   shapes.reduce((sum, { points }) => sum + area(points), 0);
@@ -69,6 +43,13 @@ describe("fire that isn't painted under other fire", () => {
       expect(seen(solid, 95, 60)).toEqual(seen(laid, 95, 60));
       expect(covered(solid)).toBeLessThan(covered(laid) * 0.85);
     }
+  });
+  it("is one dark tone once it has gone out, not pools in steps", () => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 0, 1, 3, { crust: 0 });
+    expect(shapes.length).toBeGreaterThan(1);
+    expect(new Set(shapes.map((s) => s.color)).size).toBe(1);
   });
 });
 
