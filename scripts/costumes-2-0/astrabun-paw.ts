@@ -39,13 +39,24 @@ interface Place {
   part: number;
   /** From the paw's middle, up its arm. */
   arm: Pt;
+  /** Carried otherwise than now: moved, then turned about the paw. */
+  carried?: { by: Pt; turn: number };
+  /** Where the arm runs into the mitt without a line: from here, this wide. */
+  joined?: {
+    edge: string;
+    cut: number;
+    fade: number;
+    tint: string;
+    foot: number;
+    creases: string;
+  };
 }
 const FRONT: Place = {
   handle: [
     [133.7, 164.6],
     [154.7, 113.3],
   ],
-  part: 0.2,
+  part: +(process.env.PF ?? 0.3),
   arm: [0, -1],
 };
 const PLACES: Record<Shown, Place> = {
@@ -55,10 +66,32 @@ const PLACES: Record<Shown, Place> = {
       [106, 158],
       [60, 142.6],
     ],
-    part: 0.27,
+    part: 0.29,
     arm: [0.45, -0.89],
+    carried: {
+      by: [+(process.env.BX ?? 7.8), +(process.env.BY ?? -5.6)],
+      turn: +(process.env.TURN ?? -12),
+    },
+    joined: {
+      edge: "M100.5 132C100.4 134.4 99.7 135.7 98.4 137.4C95.3 140.2 93.4 143.4 93.4 147.4C93.4 152.2 97 155.2 101.2 155.2C105.6 155.2 108.6 152.2 109.4 148C110.4 145 112.6 141 113.3 138.8C114 136.4 114.4 134.2 114.5 132",
+      cut: 136,
+      fade: 131,
+      tint: "#eadfff",
+      foot: 155,
+      creases: "M98.3 148.9L98 152.4M102.4 149.2L102.3 152.7",
+    },
   },
-  up: FRONT,
+  up: {
+    ...FRONT,
+    joined: {
+      edge: "M127.1 137.5C128.6 140.8 130.9 143.6 131.2 148.6C131.4 153.6 134.8 156.9 139.2 156.9C143.9 156.9 147.2 153.6 147.2 149.2C147.2 145.6 144.3 144 143 141.6C142.5 139.9 142.1 138.5 141.6 137.1",
+      cut: 140.5,
+      fade: 136,
+      tint: "#dfcdff",
+      foot: 157,
+      creases: "",
+    },
+  },
 };
 /** Its everyday paw is no larger than this beside the other one. */
 const OVER_PAW = 1.05;
@@ -75,8 +108,14 @@ const CLOSED: Redesign = {
   draw(asked) {
     const drawn = NOW.draw(asked);
     if (asked.arms === "raised") return drawn;
-    const { handle, part, arm: up } = PLACES[shown],
-      grip = gripOn(...handle, part),
+    const { handle, part, arm: up, carried, joined } = PLACES[shown],
+      now = gripOn(...handle, part),
+      by = carried?.by ?? [0, 0],
+      turn = carried?.turn ?? 0,
+      grip = {
+        at: [now.at[0] + by[0], now.at[1] + by[1]] as Pt,
+        lean: now.lean + turn,
+      },
       k = {
         ...definitions(`${asked.prefix}-paw`),
         wearer: { id: ID, arms: "rest" },
@@ -95,23 +134,20 @@ const CLOSED: Redesign = {
       },
       () => "",
     );
-    // In profile its fingers point down over the handle, as its open paw's do.
-    const creases =
-      shown === "left"
-        ? `<g transform="translate(${grip.at.join(" ")}) rotate(${grip.lean})">${line(CREASES, asked.palette.dark, 1.7, 0.55)}</g>`
-        : "";
     const armR = drawn.layers.armR!,
       // The mallet comes first, in a group of its own; then the arm (base.ts).
       from = armR.lastIndexOf("</g></g>") + "</g></g>".length,
-      mallet = armR.slice(0, from),
+      mallet = `<g transform="rotate(${turn} ${grip.at.join(" ")}) translate(${by.join(" ")})">${armR.slice(0, from)}</g>`,
       [x, y] = grip.at,
       scale = OVER_PAW / fistOverPaw(freePawWide(k.wearer)),
       cut = `${asked.prefix}-forearm`,
       forearm = `<clipPath id="${cut}"><path d="${upTheArm(grip.at, up)}"/></clipPath><g clip-path="url(#${cut})">${armR.slice(from)}</g>`,
-      mitt = `<g transform="translate(${x} ${y}) scale(${scale.toFixed(3)}) translate(${-x} ${-y})">${(paw.over ?? paw.under!)(k)}${creases}</g>`;
+      mitt = `<g transform="translate(${x} ${y}) scale(${scale.toFixed(3)}) translate(${-x} ${-y})">${(paw.over ?? paw.under!)(k)}</g>`,
+      whole = joined
+        ? `<clipPath id="${cut}-up"><path d="M0 0H200V${joined.cut}H0Z"/></clipPath><linearGradient id="${cut}-fur" gradientUnits="userSpaceOnUse" x1="0" y1="${joined.fade}" x2="0" y2="${joined.foot}"><stop offset="0" stop-color="${joined.tint}" stop-opacity="0"/><stop offset=".19" stop-color="${joined.tint}"/><stop offset=".6" stop-color="#fbf8ff"/><stop offset="1" stop-color="#efe6ff"/></linearGradient><g clip-path="url(#${cut}-up)">${armR.slice(from)}</g><path d="${joined.edge}" fill="url(#${cut}-fur)" stroke="${asked.palette.dark}" stroke-width="2.1" stroke-linecap="round"/>${joined.creases ? line(joined.creases, asked.palette.dark, 1.7, 0.55) : ""}`
+        : "";
     // From the front the handle lies in the palm; else it is beyond the arm.
-    const art =
-      shown === "down" ? forearm + mallet + mitt : mallet + forearm + mitt;
+    const art = shown === "down" ? forearm + mallet + mitt : mallet + whole;
     return {
       layers: { ...drawn.layers, armR: art },
       defs: drawn.defs + k.take(),
