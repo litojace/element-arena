@@ -143,7 +143,7 @@ const FIGHTS: Record<string, Fight> = {
         facesUs: true,
       },
     },
-    seconds: 3.1,
+    seconds: 3.4,
     blow: 1.23,
     path: [
       [0, 800, 520, 800],
@@ -157,8 +157,8 @@ const FIGHTS: Record<string, Fight> = {
         champion: "lumoth",
         starts: [760, 560],
         acts: [
-          { at: 0.1, run: [680, 740] },
-          { at: 1.5, cast: ULT_SLOT, aim: "boss" },
+          { at: 0, run: [685, 725] },
+          { at: 0.7, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
