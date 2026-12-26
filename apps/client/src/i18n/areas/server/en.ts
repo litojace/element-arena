@@ -317,6 +317,8 @@ export const server = {
   "server.db.blockMany": "You've blocked 500 players. Unblock someone first.",
   "server.db.owned": "You already own this",
   "server.db.notForSale": "That item is not for sale",
+  "server.db.priceChanged":
+    "That price has changed. Have another look before you buy.",
   "server.db.skinNotForSale": "That skin is not for sale",
   "server.db.skinOther": "That skin is for another champion",
   "server.db.skinNotOwned": "You do not own that skin",
@@ -364,4 +366,7 @@ export const server = {
   "server.founder.refused": "This purchase couldn't be checked with the store.",
   "server.founder.otherAccount":
     "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
+  "server.coins.testLimit":
+    "Test purchases stop at 10 packs a day. This one is safe: it lands the next time you open the game after midnight Pacific.",
+  "server.terms.changed": "The terms have changed. Try again.",
 };

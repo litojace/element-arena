@@ -98,7 +98,8 @@ const lines: Lines<typeof settings> = {
   "settings.instagram.note": "@tussletails：最新情報、新キャラ、神クリップ。",
   "settings.credits": "クレジット",
   "settings.credits.note": "このゲームを作った人と、使ったもの。",
-  "settings.privacy": "プライバシーポリシー",
+  // A break point: on two lines beside the Terms (terms-gate.ts).
+  "settings.privacy": "プライバシー\u200bポリシー",
   "settings.privacy.note": "ゲームが何を保存して、それはなぜか。",
 
   "settings.leave.room": "部屋を出る",

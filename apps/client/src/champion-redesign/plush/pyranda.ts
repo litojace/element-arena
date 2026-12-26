@@ -534,3 +534,5 @@ const pyrandaIn = (b: Build): Redesign => ({
   },
 });
 export const pyrandaPolished = pyrandaIn(BUILD);
+/** Its tail, for what a costume wears on it. */
+export const PYRANDA_TAIL = BUILD.tail;

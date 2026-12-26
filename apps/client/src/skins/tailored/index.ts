@@ -1,3 +1,4 @@
+import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -17,6 +18,14 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { ARCGLAZE } from "./goldmend/coilemur";
+import { HALO_HERALD } from "./goldmend/halcyra";
+import { EMBERKILN } from "./goldmend/pyranda";
+import { DAWNGLAZE } from "./goldmend/sunbara";
+import { VOLT_EXECUTIONER } from "./void/coilemur";
+import { NIGHTFEATHER } from "./void/halcyra";
+import { ASHEN_WARLORD } from "./void/pyranda";
+import { ECLIPSE_TEMPLAR } from "./void/sunbara";
 import { ASTRABUN } from "./costumes/astrabun";
 import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
@@ -51,10 +60,6 @@ offerTailored("auralynx-hon-viet", AURALYNX);
 offerTailored("pyranda-hon-viet", PYRANDA);
 offerTailored("pangrove-hon-viet", PANGROVE);
 
-/** Whole collections drawn anew for 2.0, each listed in its own folder. */
-for (const [skin, costume] of Object.entries({ ...SUN_DYNASTY }))
-  offerTailored(skin, costume);
-
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */
 offerTailored("voltkit-stormcrown", STORM_REVENANT);
@@ -75,3 +80,18 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
+offerTailored("coilemur-goldmend", ARCGLAZE);
+offerTailored("halcyra-goldmend", HALO_HERALD);
+offerTailored("halcyra-starfletch", NIGHTFEATHER);
+offerTailored("pyranda-goldmend", EMBERKILN);
+offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
+offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
+offerTailored("sunbara-goldmend", DAWNGLAZE);
+
+/** Whole collections drawn anew for 2.0, each listed in its own folder. */
+for (const [skin, costume] of Object.entries({
+  ...ALMA_MEXICANA,
+  ...SUN_DYNASTY,
+}))
+  offerTailored(skin, costume);

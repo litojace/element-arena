@@ -3,6 +3,7 @@
 // with its exact edge drawn; then it goes dark and is gone.
 import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
 import type { RaidWarning } from "../../../../../packages/shared/src/raid";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
@@ -112,25 +113,28 @@ function drawWax(stage: Stage, w: Wax, set: number, left: number) {
     }
   }
 }
+/** The exact edge of what it burns. */
+function drawEdge(stage: Stage, w: Wax, alpha: number) {
+  const g = stage.fx.floorSolid;
+  if (alpha <= 0) return;
+  if (w.tx === undefined || w.ty === undefined) {
+    g.lineStyle(5, LANTERN.line, 0.55 * alpha).strokeCircle(w.x, w.y, w.radius);
+    g.lineStyle(3, LANTERN.flame[1], alpha).strokeCircle(w.x, w.y, w.radius);
+    return;
+  }
+  const long = Math.hypot(w.tx - w.x, w.ty - w.y) || 1,
+    nx = (-(w.ty - w.y) / long) * w.radius,
+    ny = ((w.tx - w.x) / long) * w.radius;
+  g.lineStyle(3, LANTERN.flame[1], alpha)
+    .lineBetween(w.x + nx, w.y + ny, w.tx + nx, w.ty + ny)
+    .lineBetween(w.x - nx, w.y - ny, w.tx - nx, w.ty - ny);
+}
 export function drawBurning(stage: Stage, all: readonly Wax[]) {
   for (const w of all) {
     drawWax(stage, w, 0, 1);
     // Its exact edge, an ember's glow round the scorched rim, there from the
     // first moment to the last.
-    stage.fx.essential(() => {
-      const g = stage.fx.floorSolid;
-      if (w.tx === undefined || w.ty === undefined) {
-        g.lineStyle(5, LANTERN.line, 0.55).strokeCircle(w.x, w.y, w.radius);
-        g.lineStyle(3, LANTERN.flame[1], 1).strokeCircle(w.x, w.y, w.radius);
-        return;
-      }
-      const long = Math.hypot(w.tx - w.x, w.ty - w.y) || 1,
-        nx = (-(w.ty - w.y) / long) * w.radius,
-        ny = ((w.tx - w.x) / long) * w.radius;
-      g.lineStyle(3, LANTERN.flame[1], 1)
-        .lineBetween(w.x + nx, w.y + ny, w.tx + nx, w.ty + ny)
-        .lineBetween(w.x - nx, w.y - ny, w.tx - nx, w.ty - ny);
-    });
+    stage.fx.essential(() => drawEdge(stage, w, 1));
     drawFlames(stage, w, 1);
   }
 }
@@ -188,12 +192,14 @@ function drawFlames(stage: Stage, w: Wax, left: number) {
 }
 /** Its time is up: the flame goes first, then the wax sets and fades. */
 export function drawSet(stage: Stage, g: Gone & Wax) {
+  if (g.age >= SETS) return;
   drawWax(
     stage,
     { ...g, ran: 9 },
     smooth(g.age / 0.2),
     1 - smooth((g.age - 0.35) / (SETS - 0.35)),
   );
+  drawEdge(stage, g, edgeLeft(g.age));
   drawFlames(stage, { ...g, ran: 9 }, 1 - smooth(g.age / 0.22));
 }
 /** Scorched Earth: a drop of wax swells at its hem, and falls. */

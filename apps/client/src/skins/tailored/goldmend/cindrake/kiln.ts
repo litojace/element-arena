@@ -1,13 +1,11 @@
-import { group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
+import { flat, group } from "../../../../champion-redesign/kit";
 import { livingLight } from "../../glow";
-import type { Kit, Piece, TailorView } from "../../types";
-import { flat } from "../../../../champion-redesign/kit";
+import type { Kit, TailorView } from "../../types";
+import { haft, type Held } from "../../vestment/held";
 import {
   beads,
   gloss,
   goldLine,
-  goldRod,
   goldwork,
   tile,
 } from "../../vestment/porcelain";
@@ -76,28 +74,25 @@ const kiln = (k: Kit, stage: number) =>
       ));
 
 const HELD = {
-  down: { at: "translate(65 151)", lean: -62, staff: 35 },
-  up: { at: "translate(135 151)", lean: 62, staff: 35 },
-  left: { at: "translate(71 157)", lean: -92, staff: 33 },
+  down: { at: [65, 151], lean: -62, staff: 35 },
+  up: { at: [135, 151], lean: 62, staff: 35 },
+  left: { at: [71, 157], lean: -92, staff: 33 },
 } as const;
 const SIZE = {
   front: [0.92, 1, 1.08],
   // In profile it stands under the muzzle, clear of it.
   side: [0.74, 0.78, 0.82],
 } as const;
-export const hearth =
-  ({ dir, stage }: TailorView): Piece =>
-  (k) => {
-    const { at, lean, staff } = HELD[dir];
-    return heldUp(
+export const hearth = ({ dir, stage }: TailorView): Held => {
+  const { at, lean, staff } = HELD[dir];
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: staff }) +
       group(
-        goldRod(`M0 15V${-staff}`, INK, 5) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          group(
-            kiln(k, stage),
-            `translate(0 ${-staff}) rotate(${-lean}) scale(${SIZE[dir === "left" ? "side" : "front"][stage - 1]}) translate(0 -5)`,
-          ),
-        `${at} rotate(${lean})`,
+        kiln(k, stage),
+        `translate(0 ${-staff}) rotate(${-lean}) scale(${SIZE[dir === "left" ? "side" : "front"][stage - 1]}) translate(0 -5)`,
       ),
-    );
   };
+};

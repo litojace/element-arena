@@ -95,6 +95,17 @@ export interface TailoredCostume {
   /** Keeps the champion's own crest, which the skin's older drawing takes off. */
   ownCrest?: boolean;
   /**
+   * More of the champion's own pieces that come off for it, by their layer
+   * (SkinArt.replaces): Halcyra's lens and gem, not its beak.
+   */
+  takesOff?: readonly CreaturePart[];
+  /**
+   * In profile it covers what only one side of the champion has (Pyranda's
+   * sweat drop on its left temple, Halcyra's lens). That is left out, and one
+   * picture serves both sides (animation/mirrored-art.ts).
+   */
+  sidesAlike?: boolean;
+  /**
    * Lays something on the shoulders, over the arms and under the head, from the
    * front and the side (from behind it goes on the body's layer). The rig
    * gives only the champions that need it that layer (animation/assets.ts

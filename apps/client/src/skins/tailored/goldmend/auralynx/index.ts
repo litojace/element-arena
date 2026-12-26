@@ -9,7 +9,7 @@ import { slipper } from "../../vestment/slipper";
 import { back, collar, glassCoat, shards, shoulders } from "./gown";
 import { headgear } from "./head";
 import { firstPrism } from "./prism";
-import { INK, TWILIGHT, VEIL, WARE } from "./ware";
+import { INK, TWILIGHT, VEIL, WARE, MITT } from "./ware";
 
 /** Wide silk sleeves, the twilight showing at the hem. */
 const SLEEVE: SleeveCut = {
@@ -39,6 +39,7 @@ export const PRISM_RELIQUARY: TailoredCostume = {
         poses: ARM_POSES.auralynx,
         sleeve: SLEEVE,
         thing: firstPrism(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

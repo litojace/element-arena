@@ -34,6 +34,13 @@ export const front = {
   "front.error":
     "We couldn't load your profile. Check your connection and try again.",
   "front.retry": "Try again",
+  "front.terms.name": "Terms of Use",
+  "front.terms.title": "One quick thing",
+  "front.terms.accept":
+    "By pressing Agree, you accept our Terms of Use. They cover playing fair, your account and your coins.",
+  "front.terms.minors":
+    "Under 18? Play and buy only with your parent's or guardian's permission. Read them together.",
+  "front.terms.agree": "Agree",
   "front.unavailable": "Sign-in isn't available right now. Try again in a bit.",
   "front.invite":
     "You're invited to room {room}! Log in or create an account to hop in.",

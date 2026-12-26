@@ -50,7 +50,7 @@ for (const size of [
       await page.click("[data-ui-confirm-ok]");
       await expect
         .poll(() => page.evaluate(() => (window as any).__shop.calls))
-        .toContainEqual(["buy", "auralynx-nova-vanguard"]);
+        .toContainEqual(["buy", "auralynx-nova-vanguard", 6000]);
       await expect
         .poll(() =>
           page.evaluate(() =>

@@ -4,7 +4,7 @@ import { slungProp } from "../../../modern-designs";
 import { bagSleeves } from "../../bag-sleeves";
 import { holding } from "../../holding";
 import type { Piece, TailoredCostume, TailorView } from "../../types";
-import { SHORT } from "../../wa-no-kokoro/sunbara/sleeves";
+import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { CARNELIAN, GILT, GOLD, LAPIS, LINEN, TURQUOISE } from "../metal";
 import { handMirror } from "../props/hand-mirror";
 import { collared } from "../worn-collar";
@@ -23,7 +23,7 @@ const openEnd = (mouth: readonly Pt[]) => {
   );
 };
 const sleeves = bagSleeves({
-  bags: SHORT,
+  bags: SHORT_BAGS,
   raised: {
     fabric: LINEN,
     ink: INK,

@@ -680,7 +680,7 @@ PR (owner, 4 Dec):
   ([docs/pvp-rewards.md](docs/pvp-rewards.md),
   [docs/economy-review.md](docs/economy-review.md)). A reward that pays less
   than the matches that earn it reads as "a bit extra", not a goal.
-- **What it buys.** Its share of a Shop price (a Legendary skin is 5,500
+- **What it buys.** Its share of a Shop price (a Legendary skin is 6,000
   coins) and of a player's day.
 - **Who gets it, and how often:** with today's few players, nearly everyone
   who plays places; a new player and a veteran should both find it worth

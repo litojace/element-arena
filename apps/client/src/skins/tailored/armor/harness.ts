@@ -41,7 +41,7 @@ export interface BreastCut {
   sideBack: string;
 }
 /** One lame of the skirt, `v` its upper edge. */
-const fauld = (
+export const fauld = (
   k: Kit,
   name: string,
   s: Steel,

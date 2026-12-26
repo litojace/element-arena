@@ -57,7 +57,8 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
     // A Mythical's names its stage too.
     suffix = skinSuffix(id, look);
   const sided = [
-    ...(ONE_SIDED[id] ?? []),
+    // Unless its headgear hides that (TailoredCostume.sidesAlike).
+    ...(tailoredFor(skin)?.sidesAlike ? [] : (ONE_SIDED[id] ?? [])),
     ...wornOnTheLeft(skin),
     // Its front closes on one side (TailoredCostume.ownRight).
     ...(tailoredFor(skin)?.ownRight ? ["body"] : []),

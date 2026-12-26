@@ -25,6 +25,18 @@ export const GROUPS = {
     "terradon-goldmend",
     "duskveil-goldmend",
   ],
+  "void-knights-3": [
+    "coilemur-cometcaller",
+    "pyranda-harvest-moon",
+    "halcyra-starfletch",
+    "sunbara-daybreak",
+  ],
+  "goldmend-3": [
+    "coilemur-goldmend",
+    "pyranda-goldmend",
+    "halcyra-goldmend",
+    "sunbara-goldmend",
+  ],
 } as const satisfies Record<string, readonly string[]>;
 export type Group = keyof typeof GROUPS;
 

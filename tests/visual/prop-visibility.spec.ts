@@ -29,6 +29,10 @@ const LESS: Record<string, number> = {
   "voltkit-sun-dynasty up": 0.5,
   "tidefin-sun-dynasty up": 0.5,
   "lumoth-sun-dynasty up": 0,
+  // Played in front: from behind only its neck shows past the jacket.
+  "auralynx-alma-mexicana up": 0.1,
+  // A harvest basket on the back: from the front only its rim shows.
+  "mossloth-alma-mexicana down": 0.1,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -67,6 +71,22 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "coilemur-hon-viet left dan-bau",
     "wombolder-hon-viet left gui",
     "mossloth-hon-viet left scroll",
+    "voltkit-alma-mexicana left rocket",
+    "voltkit-alma-mexicana up wheel",
+    "cindrake-alma-mexicana left brush",
+    "tidefin-alma-mexicana left pole",
+    "auralynx-alma-mexicana down vihuela",
+    "lumoth-alma-mexicana left sprig",
+    "terradon-alma-mexicana left jar",
+    "sunbara-alma-mexicana down concha",
+    "glacelle-alma-mexicana left paleta",
+    "glacelle-alma-mexicana down icebox",
+    "pangrove-alma-mexicana left tunas",
+    "mossloth-alma-mexicana left tray",
+    "mossloth-alma-mexicana up greens",
+    "shadopus-alma-mexicana down marimba",
+    "shadopus-alma-mexicana down mallet",
+    "wombolder-alma-mexicana left ball",
     "mystowl-stars-stripes left pole",
     "halcyra-wa-no-kokoro left bow",
     "lumoth-wa-no-kokoro left uchiwa",
