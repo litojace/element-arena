@@ -164,6 +164,27 @@ describe("a ring of fire", () => {
         Math.hypot(p.x - 800, p.y - (isLow(p) ? 2 : 0) - 450),
       ).toBeLessThan(220 - 4);
   });
+  it.each([160, 220, 340])(
+    "has every flame's foot on the wall, never in the air inside of it, %d wide",
+    (r) => {
+      for (let seed = 0; seed < 12; seed++)
+        for (const p of placed((fx) => fireRing(fx, ring({ r, seed })))) {
+          if (isLow(p)) continue;
+          const [, , , , , , density] = FIRE_SHEETS.molten[p.frame],
+            [half] =
+              SHAPES.molten.clumps[p.frame.startsWith("clump-a") ? 0 : 1],
+            wide = 2 * half * Math.abs(p.scaleX) * density,
+            // Either end of its foot, on the wall's own slope.
+            ends = [-wide / 2, wide / 2].map((along) =>
+              Math.hypot(
+                p.x + along * Math.cos(p.rotation ?? 0) - 800,
+                p.y + along * Math.sin(p.rotation ?? 0) - 450,
+              ),
+            );
+          expect(r - Math.min(...ends), `${seed}`).toBeLessThan(36);
+        }
+    },
+  );
   it("has flames of every height: tall ones, low ones, bare stretches", () => {
     const tall = placed((fx) => fireRing(fx, ring()))
       .filter((p) => /^clump-.-\d/.test(p.frame))
