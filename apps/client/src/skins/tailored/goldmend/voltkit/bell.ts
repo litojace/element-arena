@@ -45,10 +45,11 @@ const bell = (k: Kit) =>
   );
 /** The yoke: two horns of gold that meet over the staff. */
 const HORN = "M0 24Q21 20 21.6 0Q21.4 -13 12.4 -18.6Q8.6 -20.4 7.4 -17.4";
-const yoke = (k: Kit, lean: number, stage: number) =>
+const yoke = (k: Kit, lean: number, stage: number, out: 1 | -1) =>
+  // Rays on its outer side: on the other are the cheek and the veil.
   (stage < 3
     ? ""
-    : [58, 92, -58, -92]
+    : [58 * out, 92 * out]
         .map((a, i) =>
           goldBolt(
             k,
@@ -65,8 +66,8 @@ const yoke = (k: Kit, lean: number, stage: number) =>
   goldwork(k, "knob", "M-5 22Q0 18.6 5 22L4 30Q0 32.6 -4 30Z", [-4, 20, 4, 30]);
 
 const HELD = {
-  down: { at: "translate(65 151)", lean: -50, staff: 43 },
-  up: { at: "translate(135 151)", lean: 50, staff: 43 },
+  down: { at: "translate(65 151)", lean: -58, staff: 36.8 },
+  up: { at: "translate(135 151)", lean: 58, staff: 36.8 },
   left: { at: "translate(71 152)", lean: -90, staff: 31.5 },
 } as const;
 const SIZE = [0.98, 1.04, 1.1] as const;
@@ -82,7 +83,7 @@ export const thunderBell =
         goldRod(`M0 15V${-staff}`, INK, 5) +
           line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
           group(
-            yoke(k, lean * UPRIGHT, stage),
+            yoke(k, lean * UPRIGHT, stage, dir === "up" ? 1 : -1),
             `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size}) translate(0 -25)`,
           ),
         `${at} rotate(${lean})`,

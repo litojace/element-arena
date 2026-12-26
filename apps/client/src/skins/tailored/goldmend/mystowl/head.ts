@@ -124,8 +124,8 @@ const crescent = (k: Kit, { dir, stage }: TailorView) => {
  * a crescent moon stands on it.
  */
 const HALO: Record<"left" | "round", Halo> = {
-  round: { x: 100, y: 33, rx: 19, ry: 4.8, light: WARE.light, ink: INK },
-  left: { x: 84, y: 35, rx: 19, ry: 4.8, light: WARE.light, ink: INK },
+  round: { x: 100, y: 32.4, rx: 14, ry: 4, light: WARE.light, ink: INK },
+  left: { x: 84, y: 33.6, rx: 14, ry: 4, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, { dir, stage }: TailorView) => {
   const h = HALO[dir === "left" ? "left" : "round"];
@@ -142,10 +142,10 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
           ) + spark(0, -15, 5, "#ffffff"),
           `translate(${h.x} ${h.y - h.ry + 1})`,
         )) +
-    halo(h, 3.4) +
+    halo(h, 3) +
     beads(
       [-0.7, 0, 0.7].map((t) => onHalo(h, t)),
-      1.9,
+      1.7,
     )
   );
 };

@@ -1,4 +1,5 @@
 import {
+  dot,
   flat,
   group,
   line,
@@ -19,7 +20,7 @@ import { flame, IRON, MOLTEN } from "./iron";
  */
 const POT = {
   front:
-    "M54.6 95Q53 78 63 67.6L68.6 55Q84 50 100 50Q116 50 131.4 55L137 67.6Q147 78 145.4 95Q145 108 134 118L127.4 110.6Q134.6 101 134 90Q132.6 81.6 124 79.6Q100 74.6 76 79.6Q67.4 81.6 66 90Q65.4 101 72.6 110.6L66 118Q55 108 54.6 95Z",
+    "M54 94Q53 78 63 67.6L68.6 55Q84 50 100 50Q116 50 131.4 55L137 67.6Q147 78 146 94L145.4 107L137 99.4Q134.8 95 134 90Q132.6 81.6 124 79.6Q100 74.6 76 79.6Q67.4 81.6 66 90Q65.2 95 63 99.4L54.6 107L54 94Z",
   side: "M57.6 84Q58.6 72 67 64L71.6 55Q86 50 101 50Q117 50.4 129 56.4L133 64Q144 76 142.6 94Q143 106 150.6 115Q138.6 122 125 121L112.6 118.6L107 119.6Q112 108 108 99Q101 92 98.6 82.6Q88 76.4 72 79.4Q63.6 80.6 57.6 84Z",
   back: "M54.6 95Q53 78 63 67.6L68.6 55Q84 50 100 50Q116 50 131.4 55L137 67.6Q147 78 145.4 95Q145.4 106 141 111Q120 119 100 119Q80 119 59 111Q54.6 106 54.6 95Z",
 };
@@ -86,8 +87,8 @@ const melt = (k: Kit, side: boolean, stage: number) => {
     )
   );
 };
-/** Three slots in the cheek guard with the fire showing. */
-const VENTS = "M59.6 96L64 94.6M60.6 102L65.6 100M63.4 108L68 105.4";
+/** Two slots in the cheek guard with the fire showing. */
+const VENTS = "M57.4 91.4L62.4 90.6M57 97.2L61.4 96.4";
 const lip = (k: Kit, side: boolean) =>
   plate(k, "lip", LIP[side ? "side" : "front"], IRON, {
     span: [66, 44, 130, 64],
@@ -244,7 +245,9 @@ export const headgear = (view: TailorView): TailoredLayers => {
   return {
     ...(!front && { flame: { over: blaze(view) } }),
     head: {
-      ...(view.dir === "up" && { keep: "" }),
+      ...(view.dir === "up"
+        ? { keep: "" }
+        : { faceLight: (k: Kit) => firelight(k, side) }),
       over: (k) => (view.dir === "up" ? "" : shade(side)) + helm(view)(k),
     },
     ...(side
@@ -257,6 +260,33 @@ export const headgear = (view: TailorView): TailoredLayers => {
           },
         }),
   };
+};
+/**
+ * The crucible's own light on the face under it: round both eyes, so their
+ * sockets don't sink into the dark, and on the muzzle.
+ */
+const firelight = (k: Kit, side: boolean) => {
+  const glow = (name: string, x: number, y: number, r: number, power: number) =>
+    dot(
+      x,
+      y,
+      r,
+      r,
+      k.radial(
+        name,
+        [x, y, r],
+        [
+          [0, "#ff9a58", power],
+          [0.6, "#e8683a", power * 0.62],
+          [1, "#c04a2a", 0],
+        ],
+      ),
+    );
+  return side
+    ? glow("fe", 78, 93, 22, 0.8) + glow("fm", 68, 107, 14, 0.62)
+    : glow("fl", 80, 93, 21, 0.8) +
+        glow("fr", 120, 93, 21, 0.8) +
+        glow("fm", 100, 110, 20, 0.62);
 };
 /** The shade the brow throws on the face under it. */
 const shade = (side: boolean) =>

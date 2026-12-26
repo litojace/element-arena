@@ -14,8 +14,8 @@ import { STORM } from "./steel";
  * plume of storm on it, and Stormfang, a glaive forged round a bolt.
  *
  * - Stage I: the whole harness, the helm, the glaive.
- * - Stage II: pauldrons, two blades on the helm, a torn cape, steel bones on
- *   its glider wings.
+ * - Stage II: broad pauldrons, two blades on the helm, a torn cape spread wide
+ *   in place of its own wings, a longer glaive.
  * - Stage III: a crown of blades, spiked shoulders, and the storm's own wings.
  */
 export const STORM_REVENANT: TailoredCostume = {

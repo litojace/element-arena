@@ -2,6 +2,7 @@ import { flat, group, line } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { plate, rivets, rune } from "../../armor/steel";
 import { lit } from "../../glow";
+import type { Weapon } from "../../armor/gauntlet";
 import type { Kit, TailorView } from "../../types";
 import { flame, IRON, LEATHER, MOLTEN } from "./iron";
 
@@ -52,9 +53,9 @@ const block = (k: Kit, stage: number) =>
     1.6,
   );
 const haft = (top: number) =>
-  line(`M0 14V${top}`, "#0c0608", 8.4) +
-  line(`M0 13V${top}`, LEATHER.base, 5.2) +
-  line(`M-1.2 12V${top}`, LEATHER.light, 1.4, 0.85) +
+  line(`M0 22V${top}`, "#0c0608", 8.4) +
+  line(`M0 21V${top}`, LEATHER.base, 5.2) +
+  line(`M-1.2 20V${top}`, LEATHER.light, 1.4, 0.85) +
   line(
     "M-3.4 -9L3.4 -12M-3.4 -4L3.4 -7M-3.4 1L3.4 -2M-3.4 6L3.4 3M-3.4 11L3.4 8",
     "#0c0608",
@@ -63,26 +64,28 @@ const haft = (top: number) =>
 
 /** How it leans out of the paw, how long it is and how large at each stage. */
 const HELD = {
-  down: { at: "translate(65 151) rotate(-45)", haft: 58 },
-  up: { at: "translate(135 151) rotate(45)", haft: 58 },
-  left: { at: "translate(73 152) rotate(-58)", haft: 48 },
+  down: { at: "translate(62 154) rotate(-45)", haft: 55 },
+  up: { at: "translate(138 154) rotate(45)", haft: 55 },
+  left: { at: "translate(70 154) rotate(-58)", haft: 48 },
 } as const;
 const SIZE = [0.86, 0.94, 1] as const;
-export const hammer =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, haft: long } = HELD[dir],
-      size = SIZE[stage - 1];
-    // The hot face looks out, whichever paw is seen holding it.
-    const way = dir === "up" ? -1 : 1;
-    return heldUp(
-      group(
-        haft(-long) +
-          group(
-            block(k, stage),
-            `translate(0 ${-long}) scale(${way * size} ${size})`,
-          ),
-        at,
+export const hammer = ({ dir, stage }: TailorView): Weapon => {
+  const { at, haft: long } = HELD[dir],
+    size = SIZE[stage - 1];
+  // The hot face looks out, whichever paw is seen holding it.
+  const way = dir === "up" ? -1 : 1;
+  return {
+    grip: at,
+    held: (k) =>
+      heldUp(
+        group(
+          haft(-long) +
+            group(
+              block(k, stage),
+              `translate(0 ${-long}) scale(${way * size} ${size})`,
+            ),
+          at,
+        ),
       ),
-    );
   };
+};

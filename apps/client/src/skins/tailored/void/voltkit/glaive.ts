@@ -2,6 +2,7 @@ import { lit } from "../../glow";
 import { group, line } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { opening, plate, rivets } from "../../armor/steel";
+import type { Weapon } from "../../armor/gauntlet";
 import type { Kit, TailorView } from "../../types";
 import { STORM } from "./steel";
 
@@ -15,13 +16,14 @@ const EDGE_LIGHT =
   "M-1 -62L-5.4 -73L-.4 -73.4L-5.6 -90L-.6 -89L2.4 -109L4.4 -90L7.6 -90L3.4 -74L6.6 -73.4L2.4 -62Z";
 const GUARD =
   "M-13 -60Q-9 -52 0 -53Q9 -52 13 -60L15.6 -52Q9 -45 0 -46Q-9 -45 -15.6 -52Z";
+/** Its butt stands on the ground beside the feet, never under it. */
 const haft = (k: Kit, top: number) =>
-  line(`M0 14V${top}`, "#0b0914", 7.4) +
-  line(`M0 13V${top}`, "#4a3f6c", 4.2) +
-  line(`M-1 12V${top}`, "#9d8fd0", 1.2, 0.8) +
-  line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3M-3 11L3 8", "#0b0914", 1.5) +
-  plate(k, "spike", "M-3.6 13H3.6L0 23Z", STORM, {
-    span: [-4, 13, 4, 22],
+  line(`M0 18V${top}`, "#0b0914", 7.4) +
+  line(`M0 17V${top}`, "#4a3f6c", 4.2) +
+  line(`M-1 16V${top}`, "#9d8fd0", 1.2, 0.8) +
+  line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", "#0b0914", 1.5) +
+  plate(k, "spike", "M-3.6 16H3.6L0 26.6Z", STORM, {
+    span: [-4, 16, 4, 26],
     rim: 0.8,
   });
 /** The blade and its guard, standing on (0, 0). */
@@ -38,29 +40,36 @@ const head = (k: Kit) =>
  */
 const HELD = {
   down: {
-    at: "translate(65 150) rotate(-33)",
-    haft: 44,
-    blade: [0.84, 1, 1.1],
+    at: "translate(62 154) rotate(-33)",
+    haft: [42, 47, 47],
+    blade: [0.8, 1.02, 1.12],
   },
-  up: { at: "translate(135 150) rotate(33)", haft: 44, blade: [0.84, 1, 1.1] },
+  up: {
+    at: "translate(138 154) rotate(33)",
+    haft: [42, 47, 47],
+    blade: [0.8, 1.02, 1.12],
+  },
   left: {
-    at: "translate(71 151) rotate(-54)",
-    haft: 32,
-    blade: [0.7, 0.8, 0.9],
+    at: "translate(70 154) rotate(-54)",
+    haft: [32, 34, 33],
+    blade: [0.68, 0.82, 0.9],
   },
 } as const;
-export const glaive =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, haft: above, blade } = HELD[dir];
-    return heldUp(
-      group(
-        haft(k, -above) +
-          group(
-            head(k),
-            `translate(0 ${-above}) scale(${blade[stage - 1]}) translate(0 47)`,
-          ),
-        at,
+export const glaive = ({ dir, stage }: TailorView): Weapon => {
+  const { at, haft: long, blade } = HELD[dir],
+    above = long[stage - 1];
+  return {
+    grip: at,
+    held: (k) =>
+      heldUp(
+        group(
+          haft(k, -above) +
+            group(
+              head(k),
+              `translate(0 ${-above}) scale(${blade[stage - 1]}) translate(0 47)`,
+            ),
+          at,
+        ),
       ),
-    );
   };
+};

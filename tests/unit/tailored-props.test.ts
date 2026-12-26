@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
+import type { Mood } from "../../apps/client/src/creature-design";
 import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   creatureParts,
@@ -245,5 +246,27 @@ describe("Tidefin's lamp and blade", () => {
       .filter((key) => key.includes("-raised"));
     expect(raised.some((key) => key.includes("armR"))).toBe(true);
     expect(raised.filter((key) => key.includes("armL"))).toEqual([]);
+  });
+});
+
+describe("the crucible's light on Hellforge's face", () => {
+  const head = (dir: "down" | "left" | "right" | "up", mood: Mood) =>
+    creatureSvgRenderer("cindrake", dir, mood, {
+      skin: "cindrake-sunforged",
+      stage: 2,
+    })("head", CANVAS);
+  // Painted over the whole face, it once washed the smile out.
+  it("falls under the mouth, happy or beaten, and leaves no mark behind", () => {
+    for (const dir of ["down", "left", "right"] as const)
+      for (const mood of ["normal", "beaten"] as const) {
+        const svg = head(dir, mood);
+        expect(svg, `${dir} ${mood}`).toMatch(
+          mood === "beaten"
+            ? /-f-fm\)" stroke="none"\/><path [^>]*fill="none" stroke="#0c0608"/
+            : /-f-fm\)" stroke="none"\/><path [^>]*fill="#ffffff"/,
+        );
+        expect(svg).not.toContain("under the mouth");
+      }
+    expect(head("up", "normal")).not.toContain("-f-fm");
   });
 });

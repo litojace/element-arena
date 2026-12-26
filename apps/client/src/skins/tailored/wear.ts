@@ -1,4 +1,5 @@
 import { proportion } from "../../art/creature-scale";
+import { underMouth } from "../../art/mouths";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
@@ -17,6 +18,7 @@ interface Wearing {
 interface Worn {
   under: string;
   over: string;
+  faceLight: string;
   keep?: string;
 }
 type WornLayers = Partial<Record<CreaturePart, Worn>>;
@@ -31,7 +33,9 @@ function drawWorn(
   const view = drawnAs(dir);
   const worn: WornLayers = {};
   const dressed = costume.dress({ dir: view, arms, stage, small });
-  for (const [part, { under, over, keep }] of Object.entries(dressed)) {
+  for (const [part, { under, over, faceLight, keep }] of Object.entries(
+    dressed,
+  )) {
     // A raised arm changes its own drawing and nothing else.
     if (arms === "raised" && !isArm(part)) continue;
     const drawn = (piece: Piece | undefined, place: string) => {
@@ -43,6 +47,7 @@ function drawWorn(
     worn[part as CreaturePart] = {
       under: drawn(under, "u"),
       over: drawn(over, "o"),
+      faceLight: drawn(faceLight, "f"),
       keep,
     };
   }
@@ -89,9 +94,10 @@ export function wearTailored(
     // Only a Mythical's costume grows with its Awakening; any other is the
     // same at every stage, and is not drawn again for one.
     stage = costume.whole ? wearing.stage : 1;
-  for (const [name, { under, over, keep }] of Object.entries(
-    wornIn(costume, { ...wearing, stage }),
-  )) {
+  const worn = wornIn(costume, { ...wearing, stage });
+  // Drawn inside the head's own group, which has its proportions already.
+  layers.head = underMouth(layers.head, worn.head?.faceLight ?? "");
+  for (const [name, { under, over, keep }] of Object.entries(worn)) {
     const part = name as CreaturePart;
     const matrix = proportion(part);
     const placed = (art: string) =>

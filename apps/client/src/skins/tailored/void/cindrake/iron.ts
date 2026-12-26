@@ -17,12 +17,21 @@ export const QUILT = fabric("cotton", "#5a2620", {
   CAPE = fabric("cotton", "#7c1f1a", { light: "#d0532f", deep: "#2b0709" });
 export const MOLTEN = "#ffb648";
 
-/** A living flame: its coat of fire, and the white heart that gives light. */
-export const flame = (
+/** A flame: its coat of fire and its white heart. */
+export const smallFlame = (
   k: Kit,
   name: string,
   [coat, heart]: readonly [string, string],
   reach: readonly [root: number, tip: number],
 ) =>
   path(coat, fire(k, name, reach, MOLTEN, mixHex(IRON.rune, "#b3160f", 0.35))) +
+  flat(heart, "#fff0b8", 0.95);
+/** A living flame: its heart gives light (at most three such in a view). */
+export const flame = (
+  k: Kit,
+  name: string,
+  [coat, heart]: readonly [string, string],
+  reach: readonly [root: number, tip: number],
+) =>
+  smallFlame(k, name, [coat, heart], reach) +
   lit(flat(heart, "#fff0b8", 0.95), IRON.rune);

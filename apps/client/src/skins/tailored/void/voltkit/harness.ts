@@ -12,6 +12,8 @@ const BREAST: BreastCut = {
   sideBack:
     "M109 112Q121 114 126.4 127Q130.6 138 129 147.6Q121 151.6 111 151.4Q107 132 109 112Z",
 };
+/** Rune light along the breastplate's edge, one side of it. */
+const SEAM = "M119.6 121.4Q121 127 125.6 131.6";
 /** The cleft bolt, round (0, 0). */
 const BOLT = "M3.4 -13L-7 2.4H-1.6L-4 13L7 -3.4H1.4L5 -13Z";
 const cleft = (k: Kit, at: string, sunk = "") =>
@@ -23,13 +25,17 @@ export const plateArmor = (view: TailorView) => (k: Kit) => {
     emblem: (k, side) =>
       side
         ? cleft(k, "translate(82 137) scale(.6 .84)")
-        : cleft(
+        : rune(STORM, SEAM, 1.2) +
+          mirrored(rune(STORM, SEAM, 1.2)) +
+          cleft(
             k,
             `translate(100 138.4) scale(${size})`,
             dot(0, 0, 11, 13.6, STORM.deep, 0.75),
           ),
   });
 };
+/** They stand out past the arms, and break the line of the shoulder. */
+const BROAD = "translate(110 120) scale(1.2 1.1) translate(-110 -120)";
 /** Pauldrons, from Stage II: three lames and a bolt-shaped spike. */
 const PAULDRON = [
   "M115 124Q131 121 142 134Q145 141 141.6 147Q133 146 126 140Q118 134 115 124Z",
@@ -71,5 +77,8 @@ export const pauldrons =
           }),
         ).join("") + rune(STORM, "M95 121Q106 116.6 118 121.4", 1.1)
       );
-    return pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
+    return (
+      group(pauldron(k, "pr", stage), BROAD) +
+      mirrored(group(pauldron(k, "pl", stage), BROAD))
+    );
   };

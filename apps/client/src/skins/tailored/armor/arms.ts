@@ -6,12 +6,8 @@ import {
 import { UNDER_SHOULDER } from "../../../champion-redesign/plush/joints";
 import type { Sewn } from "../armhole";
 import { raisedArm, sleeved, type SleeveCut } from "../sleeve";
-import type {
-  Piece,
-  TailoredLayer,
-  TailoredLayers,
-  TailorView,
-} from "../types";
+import type { TailoredLayer, TailoredLayers, TailorView } from "../types";
+import { gauntlet, type Weapon } from "./gauntlet";
 import { lames, type Lame } from "./limbs";
 import type { Steel } from "./steel";
 
@@ -30,13 +26,13 @@ interface ArmoredArms {
    * Held up in the paw it casts less with (skins/free-paw.ts): the viewer's
    * left from the front, the far one in profile.
    */
-  held: Piece;
+  weapon: Weapon;
 }
 type Arm = Pick<RestingArm, "spine" | "wrist">;
 /** Both arms in plate, at rest and raised, for a body whose arms hang under it. */
 export const armoredArms = (
   { dir, arms }: TailorView,
-  { poses, sleeve, steel, held }: ArmoredArms,
+  { poses, sleeve, steel, weapon }: ArmoredArms,
 ): TailoredLayers => {
   const armored = (name: string, arm: Arm, sewn: Sewn): TailoredLayer => {
     const coat = sleeved(name, arm, sleeve, sewn);
@@ -46,7 +42,11 @@ export const armoredArms = (
         coat.over!(k) + lames(k, `${name}p`, arm.spine, PLATES, steel),
     };
   };
-  const armed = (layer: TailoredLayer) => ({ ...layer, under: held });
+  const fist = gauntlet(steel, weapon.grip);
+  const armed = (layer: TailoredLayer): TailoredLayer => ({
+    under: weapon.held,
+    over: (k) => layer.over!(k) + fist(k),
+  });
   const isRaised = arms === "raised";
   if (dir === "left")
     return {

@@ -72,18 +72,18 @@ const diadem = (k: Kit, { dir, stage }: TailorView) => {
 const VEIL = {
   /** Behind the head from the front: what shows past the cheeks. */
   down: "M64 70Q50 88 50 108Q49 119 54 125Q63 124 72 117L128 117Q137 124 146 125Q151 119 150 108Q150 88 136 70Z",
-  left: "M96 68Q124 68 138 76Q149 92 148 108Q149 120 156 127Q144 132 133 127Q122 131 112 124Q117 108 110 94Q100 80 96 68Z",
+  left: "M96 68Q124 68 138 76Q149 92 149 108Q149.4 117 151.4 124Q143 130 133 127Q122 131 112 124Q117 108 110 94Q100 80 96 68Z",
   up: "M61 77Q100 64 139 77Q149 92 149 108Q149 120 153 127Q144 133 133 128Q122 135 111 129.6Q100 136 89 129.6Q78 135 67 128Q56 133 47 127Q51 120 51 108Q51 92 61 77Z",
 };
 const VEIL_HEM = {
   down: "M54 125Q63 124 72 117M128 117Q137 124 146 125",
-  left: "M156 127Q144 132 133 127Q122 131 112 124",
+  left: "M151.4 124Q143 130 133 127Q122 131 112 124",
   up: "M153 127Q144 133 133 128Q122 135 111 129.6Q100 136 89 129.6Q78 135 67 128Q56 133 47 127",
 };
 /** Down its back: clouds, then the bolt, then the bolt in its sun. */
 const embroidered = (k: Kit, stage: number) =>
-  cloud("translate(72 114) scale(.95)") +
-  cloud("translate(130 113) scale(.95)") +
+  cloud("translate(74 113) scale(.74)") +
+  cloud("translate(127 113) scale(.74)") +
   (stage === 1
     ? cloud("translate(100 100) scale(1.5)")
     : (stage === 2
@@ -167,8 +167,8 @@ const veil = (k: Kit, { dir, stage }: TailorView) => {
 
 /** Its halo, from Stage II, over the tips of its ears and its bolt. */
 const HALO: Record<2 | 3, Halo> = {
-  2: { x: 100, y: 21, rx: 24, ry: 5.6, light: WARE.light, ink: INK },
-  3: { x: 100, y: 22.2, rx: 32, ry: 5.4, light: WARE.light, ink: INK },
+  2: { x: 100, y: 17.4, rx: 24, ry: 5, light: WARE.light, ink: INK },
+  3: { x: 100, y: 19.4, rx: 32, ry: 4.6, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, { dir, stage }: TailorView) => {
   if (stage < 2) return "";
@@ -189,7 +189,7 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
             return goldBolt(
               k,
               `ray${i}`,
-              `translate(${x} ${y + 1}) rotate(${t * 34}) scale(.46 ${0.3 - Math.abs(t) * 0.05})`,
+              `translate(${x} ${y + 1}) rotate(${t * 34}) scale(.46 ${0.24 - Math.abs(t) * 0.03})`,
             );
           })
           .join("")
@@ -199,7 +199,7 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
     rays +
       halo(h, 3.8) +
       set +
-      (stage === 3 ? stone(k, "hs", WARE, onHalo(h, 0), 2.6) : ""),
+      (stage === 3 ? stone(k, "hs", WARE, onHalo(h, 0), 2) : ""),
     at,
   );
 };

@@ -1214,7 +1214,8 @@ export function creatureLayers(
     nearEarInFront:
       tailoredFor(look?.skin)?.earThrough ?? nearEarInFront(id, art),
   });
-  if (layers.head) layers.head = settleMouths(layers.head, mood);
+  if (layers.head)
+    layers.head = settleMouths(layers.head, mood, !!tailoredFor(look?.skin));
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1286,9 +1287,7 @@ function dressLayers(
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
   const tailored = tailoredFor(look.skin);
-  const off = tailored?.heldOff
-    ? "all"
-    : pieceTakenOff(art, !!redesignOf(id));
+  const off = tailored?.heldOff ? "all" : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);

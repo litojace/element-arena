@@ -16,8 +16,8 @@ import { INK, IRON, QUILT } from "./iron";
  * door in front, a smith's apron, and the hammer all of it was made with.
  *
  * - Stage I: the harness, the crucible, the hammer.
- * - Stage II: domed pauldrons, a cape still smoldering at the hem, more iron
- *   on horns and tail; the melt runs over.
+ * - Stage II: two chimneys burning on its back, domed pauldrons, a cape still
+ *   smoldering at the hem, more iron on horns and tail; the melt runs over.
  * - Stage III: the forge's cog-sun behind it, and the hammer on fire.
  */
 export const HELLFORGE: TailoredCostume = {
@@ -29,7 +29,7 @@ export const HELLFORGE: TailoredCostume = {
         poses: ARM_POSES.cindrake,
         sleeve: { fabric: QUILT, ink: INK, ease: [1.6, 1.6, 1.4] },
         steel: IRON,
-        held: hammer(view),
+        weapon: hammer(view),
       }),
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },

@@ -1,10 +1,19 @@
-import { flat, line, type Pt } from "../../../../champion-redesign/kit";
+import {
+  flat,
+  group,
+  line,
+  mirrored,
+  ribbon,
+  type Pt,
+} from "../../../../champion-redesign/kit";
 import { CINDRAKE_TAIL } from "../../../../champion-redesign/plush/cindrake";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
 import { lames, type Lame } from "../../armor/limbs";
+import { plate, rivets, rune } from "../../armor/steel";
+import type { Spine } from "../../../../champion-redesign/plush/materials";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
-import { CAPE, IRON, MOLTEN } from "./iron";
+import { CAPE, IRON, MOLTEN, smallFlame } from "./iron";
 import { hub, wheel } from "./wheel";
 
 /** The cape, from Stage II: its hem eaten by fire, still smoldering. */
@@ -62,17 +71,83 @@ const cape = (k: Kit, dir: TailorView["dir"]) => {
   );
 };
 
+/**
+ * Stage II: the forge's two chimneys, bent up from its back past the helm,
+ * each with its fire at the mouth. At Stage III the wheel stands there.
+ */
+const FLUE: Record<"round" | "side", Spine> = {
+  round: [
+    [122, 134, 7],
+    [156, 135, 7.6],
+    [175, 122, 7.6],
+    [177, 100, 7.4],
+    [178, 72, 7.4],
+  ],
+  side: [
+    [112, 134, 7],
+    [156, 137, 7.6],
+    [180, 124, 7.6],
+    [185, 100, 7.4],
+    [188, 72, 7.4],
+  ],
+};
+const FIRE_AT_THE_MOUTH = [
+  "M-7 2Q-11 -8 -5 -17Q-3 -12 0 -11Q-1 -20 5 -26Q6 -19 9 -14Q12 -6 7 2Z",
+  "M-4 2Q-6 -5 -2 -10Q0 -7 2 -7Q2 -12 4 -15Q8 -5 4 2Z",
+] as const;
+const flue = (k: Kit, name: string, dir: "round" | "side") => {
+  const spine = FLUE[dir],
+    [x, y] = spine[spine.length - 1];
+  const collar = (v: number, half: number, id: string) =>
+    plate(
+      k,
+      `${name}${id}`,
+      `M${x - half} ${v}H${x + half}V${v + 8}H${x - half}Z`,
+      IRON,
+      { span: [x - half, v, x + half, v + 8], rim: 1.3 },
+    );
+  return (
+    group(
+      smallFlame(k, `${name}f`, FIRE_AT_THE_MOUTH, [2, -24]),
+      `translate(${x} ${y})`,
+    ) +
+    plate(k, name, ribbon(spine), IRON, {
+      span: [x - 8, 100, x + 8, 104],
+      rim: 1.4,
+    }) +
+    collar(y - 2, 10.4, "m") +
+    collar(y + 25, 9.4, "b") +
+    rivets(
+      IRON,
+      [
+        [x - 6.6, y + 2.2],
+        [x + 6.6, y + 2.2],
+      ],
+      1.3,
+    ) +
+    rune(
+      IRON,
+      `M${x - 2.6} ${y + 12}H${x + 2.6}M${x - 2.8} ${y + 18}H${x + 2.4}`,
+      1.5,
+    )
+  );
+};
+const flues = (k: Kit, dir: TailorView["dir"]) =>
+  dir === "left"
+    ? flue(k, "p", "side")
+    : flue(k, "p", "round") + mirrored(flue(k, "q", "round"));
+
 /** Cape and wheel hang from its back; the wheel lies over the head from behind. */
 export const backpiece =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
     const cloth = stage < 2 ? "" : cape(k, dir),
-      sun = stage < 3 ? "" : wheel(k, dir);
+      sun = stage < 2 ? "" : stage === 2 ? flues(k, dir) : wheel(k, dir);
     return dir === "up" ? cloth + sun + (stage < 3 ? "" : hub(k)) : sun + cloth;
   };
-/** Its wings fold away under the wheel. */
+/** Its wings fold away under the forge on its back. */
 export const wings = ({ stage }: TailorView): TailoredLayer =>
-  stage < 3 ? {} : { keep: "" };
+  stage < 2 ? {} : { keep: "" };
 
 /** The guard on its tail: more lames at each stage, its flame left free. */
 const GUARD: readonly Lame[] = [
@@ -82,10 +157,10 @@ const GUARD: readonly Lame[] = [
   { from: 0.38, to: 0.56, ease: [1.6, 2.4] },
   { from: 0.24, to: 0.42, ease: [1.6, 2.4] },
 ];
-/** From the front, at Stage III, its flame burns behind the wheel's rim. */
-const BEHIND_THE_WHEEL = "M90 100H150V138H190V190H90Z";
+/** But from behind, its flame would burn behind the flue or the wheel's rim. */
+const BEHIND_THE_FORGE = "M90 100H150V138H190V190H90Z";
 export const tailGuard = ({ dir, stage }: TailorView): TailoredLayer => ({
-  ...(dir === "down" && stage === 3 && { keep: BEHIND_THE_WHEEL }),
+  ...(dir !== "up" && stage > 1 && { keep: BEHIND_THE_FORGE }),
   over: (k) =>
     lames(
       k,

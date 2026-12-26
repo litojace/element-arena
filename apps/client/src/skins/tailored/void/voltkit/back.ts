@@ -15,50 +15,81 @@ import { plate } from "../../armor/steel";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { CAPE, STORM } from "./steel";
 
-/** The cape, from Stage II: torn into bolts along its hem, off the floor. */
+/** Stage II: the cape spread wide by the storm, torn into bolts at the hem. */
+const SPREAD = {
+  down: "M74 112Q100 124 126 112Q158 112 188 131L174 134L184 150L166 146L170 163L151 156L146 171L130 162L118 170L108 163L100 168L92 163L82 170L70 162L54 171L49 156L30 163L34 146L16 150L26 134L12 131Q42 112 74 112Z",
+  up: "M72 112Q100 126 128 112Q159 112 188 131L174 134L184 150L166 146L170 163L151 156L146 172L130 162L118 172L108 162L100 173L92 162L82 172L70 162L54 172L49 156L30 163L34 146L16 150L26 134L12 131Q41 112 72 112Z",
+  left: "M98 112Q122 108 134 114Q162 120 188 130L174 136L186 148L167 148L172 162L153 157L149 170L134 162L122 171L108 166Q98 142 98 112Z",
+};
+/** Stage III: it hangs between the wings. */
 const CAPE_CUT = {
   down: "M74 118Q100 126 126 118Q140 134 150 154L143 152L146 166L136 158L132 169L122 160L112 167L100 161L88 167L78 160L68 169L64 158L54 166L57 152L50 154Q60 134 74 118Z",
   up: "M72 116Q100 128 128 116Q138 134 146 154L139 152L142 167L132 159L128 171L118 161L109 172L100 162L91 172L82 161L72 171L68 159L58 167L61 152L54 154Q62 134 72 116Z",
   left: "M98 114Q118 112 126 121Q142 136 159 150L150 150.6L159 163L146 160L147 170L135 163L127 171L118 164L108 170Q98 144 98 114Z",
 };
+/** Where its folds run, from the shoulders to the hem. */
+const FOLDS: Record<"side" | "spread" | "round", readonly (readonly Pt[])[]> = {
+  side: [
+    [
+      [112, 120],
+      [122, 144],
+      [130, 170],
+    ],
+    [
+      [120, 120],
+      [142, 138],
+      [166, 156],
+    ],
+  ],
+  spread: [
+    [
+      [78, 118],
+      [52, 132],
+      [26, 142],
+    ],
+    [
+      [86, 122],
+      [72, 144],
+      [60, 166],
+    ],
+    [
+      [114, 122],
+      [128, 144],
+      [140, 166],
+    ],
+    [
+      [122, 118],
+      [148, 132],
+      [174, 142],
+    ],
+  ],
+  round: [
+    [
+      [84, 122],
+      [78, 146],
+      [74, 170],
+    ],
+    [
+      [100, 126],
+      [100, 148],
+      [100, 168],
+    ],
+    [
+      [116, 122],
+      [122, 146],
+      [126, 170],
+    ],
+  ],
+};
 export const cape =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
     if (stage < 2) return "";
-    const folds: readonly (readonly Pt[])[] =
-      dir === "left"
-        ? [
-            [
-              [112, 120],
-              [122, 144],
-              [130, 170],
-            ],
-            [
-              [120, 122],
-              [136, 144],
-              [150, 162],
-            ],
-          ]
-        : [
-            [
-              [84, 122],
-              [78, 146],
-              [74, 170],
-            ],
-            [
-              [100, 126],
-              [100, 148],
-              [100, 168],
-            ],
-            [
-              [116, 122],
-              [122, 146],
-              [126, 170],
-            ],
-          ];
+    const wide = stage === 2,
+      folds = FOLDS[dir === "left" ? "side" : wide ? "spread" : "round"];
     return (
       k.form(
-        CAPE_CUT[dir],
+        (wide ? SPREAD : CAPE_CUT)[dir],
         clothFill(k, "cape", CAPE, [62, 130, 140, 160]),
         folds
           .map((run, i) => fold(k, `cf${i}`, run, 8, CAPE, { depth: 0.8 }))
@@ -74,9 +105,6 @@ export const cape =
     );
   };
 
-/** Its glider wings, plated: bones of steel over its own skin (Stage II). */
-const BONES_ON_ITS_OWN =
-  "M125 122Q147 122 158 137Q163 146 166 155M147 128Q147 142 142 157M136 124Q134 140 129 148";
 /** Stage III: wings of the storm, held high, their skin torn lightning. */
 const BONES: readonly Spine[] = [
   [
@@ -131,9 +159,9 @@ const stormWing = (k: Kit, name: string) =>
     rim: 1,
   });
 /**
- * What covers its own wings, or stands in their place. From behind it is the
- * front's drawing turned round whole, so one texture serves both views
- * (animation/mirrored-art.ts).
+ * Its own wings fold away under the cape; the storm's stand in their place at
+ * Stage III. From behind they are the front's drawing turned round whole, so one
+ * texture serves both views (animation/mirrored-art.ts).
  */
 export const wings = ({ dir, stage }: TailorView): TailoredLayer => {
   const pair = (one: string, other = one) => {
@@ -142,16 +170,7 @@ export const wings = ({ dir, stage }: TailorView): TailoredLayer => {
     return dir === "up" ? mirrored(both) : both;
   };
   const near = (wing: string) => group(wing, "translate(9 7.6) scale(.93 .94)");
-  if (stage === 1) return {};
-  if (stage === 2)
-    return {
-      over: () =>
-        pair(
-          line(BONES_ON_ITS_OWN, "#0b0914", 5.6) +
-            line(BONES_ON_ITS_OWN, STORM.base, 3.4) +
-            line(BONES_ON_ITS_OWN, STORM.light, 1.1, 0.9),
-        ),
-    };
+  if (stage < 3) return stage === 1 ? {} : { keep: "" };
   return {
     keep: "",
     over: (k) =>
@@ -163,10 +182,10 @@ export const wings = ({ dir, stage }: TailorView): TailoredLayer => {
 /** The guard on its tail: more lames at each stage, the bead left free. */
 const GUARD: readonly Lame[] = [
   { from: 0.5, to: 0.64, ease: [1.6, 2.4], rivet: true },
-  { from: 0.6, to: 0.74, ease: [1.8, 2.4] },
+  { from: 0.6, to: 0.74, ease: [1.8, 2.4], seam: true },
   { from: 0.7, to: 0.86, ease: [1.8, 2.4] },
   { from: 0.4, to: 0.54, ease: [1.6, 2.4] },
-  { from: 0.3, to: 0.44, ease: [1.6, 2.4] },
+  { from: 0.3, to: 0.44, ease: [1.6, 2.4], seam: true },
   { from: 0.18, to: 0.34, ease: [1.6, 2.4] },
 ];
 export const tailGuard =

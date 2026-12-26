@@ -7,7 +7,7 @@ import {
 } from "../../../champion-redesign/kit";
 import type { Spine } from "../../../champion-redesign/plush/materials";
 import type { Kit } from "../types";
-import { plate, rivets, type Steel } from "./steel";
+import { plate, rivets, rune, type Steel } from "./steel";
 
 /**
  * Plate for a limb, along the limb's own spine: overlapping lames, the upper
@@ -20,6 +20,8 @@ export interface Lame {
   /** How far it stands off the limb at each end. */
   ease: readonly [number, number];
   rivet?: boolean;
+  /** Rune light engraved across it. */
+  seam?: boolean;
 }
 const PLACES = 5;
 const at = ({ x, y, dx, dy }: SpinePoint, out: number, on = 0): Pt => [
@@ -32,7 +34,7 @@ function lame(
   k: Kit,
   name: string,
   spine: Spine,
-  { from, to, ease, rivet }: Lame,
+  { from, to, ease, rivet, seam }: Lame,
   s: Steel,
 ) {
   const spots = alongSpine(spine, PLACES, [from, to]),
@@ -58,13 +60,19 @@ function lame(
   return plate(k, name, d, s, {
     span,
     rim: 1.4,
-    inner: rivet
-      ? rivets(
+    inner: seam
+      ? rune(
           s,
-          [at(spots[2], wide(2) * 0.45), at(spots[2], -wide(2) * 0.45)],
+          `M${p(at(spots[2], wide(2) * 0.62))}Q${p(at(spots[2], 0, wide(2) * 0.4))} ${p(at(spots[2], -wide(2) * 0.62))}`,
           1.2,
         )
-      : "",
+      : rivet
+        ? rivets(
+            s,
+            [at(spots[2], wide(2) * 0.45), at(spots[2], -wide(2) * 0.45)],
+            1.2,
+          )
+        : "",
   });
 }
 /** The lames of a limb, lowest first. */

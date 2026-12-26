@@ -9,5 +9,5 @@ export const arms = (view: TailorView) =>
     poses: ARM_POSES.voltkit,
     sleeve: { fabric: QUILT, ink: INK, ease: [1.6, 1.6, 1.4] },
     steel: STORM,
-    held: glaive(view),
+    weapon: glaive(view),
   });
