@@ -561,7 +561,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-rosy-maple": "Phong Hồng",
   "shop.skin.lumoth-rosy-maple.text": "Hồng và vàng bơ; bụi phấn bay nhẹ",
   "shop.skin.lumoth-paper-lantern": "Đèn Lồng Giấy",
-  "shop.skin.lumoth-paper-lantern.text": "Cánh như đèn lồng giấy ấm áp",
+  "shop.skin.lumoth-paper-lantern.text":
+    "Váy lồng đèn phồng xinh, cánh như đèn lồng giấy ấm áp",
   "shop.skin.lumoth-aurora": "Cực Quang",
   "shop.skin.lumoth-aurora.text":
     "Khăn choàng trời đêm dệt cực quang, ngôi sao phát sáng và đôi cánh cực quang",
@@ -619,7 +620,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "Lửa xanh ngọc, mũ trùm navy",
   "shop.skin.duskveil-pumpkin-lantern": "Đèn Bí Ngô",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "Ánh bí ngô khắc; lướt là lá thu bay",
+    "Áo bí ngô tròn ủm và cổ lá; lướt là lá thu bay",
   "shop.skin.duskveil-paper-lantern": "Đèn Lồng Giấy",
   "shop.skin.duskveil-paper-lantern.text": "Ánh đèn lồng giấy đỏ và tua rua",
   "shop.skin.duskveil-candlelight": "Ánh Nến",
@@ -660,7 +661,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "Lông màu mận, mặt màu đào",
   "shop.skin.pyranda-chestnut-grove": "Rừng Hạt Dẻ",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Nâu hạt dẻ đội mũ quả sồi; lướt là lá rơi",
+    "Nâu hạt dẻ đội vỏ gai mềm; lướt là lá rơi",
   "shop.skin.pyranda-street-vendor": "Hàng Rong",
   "shop.skin.pyranda-street-vendor.text":
     "Mũ giấy gấp và áo sọc; lướt là phun gia vị",
@@ -723,7 +724,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "Hồng phấn dịu",
   "shop.skin.sunbara-bathhouse": "Nhà Tắm",
   "shop.skin.sunbara-bathhouse.text":
-    "Khăn gấp và sọc hơi nước; lướt là thổi bong bóng",
+    "Áo choàng tắm bông xù và khăn gấp; lướt là thổi bong bóng",
   "shop.skin.sunbara-snow-day": "Ngày Tuyết",
   "shop.skin.sunbara-snow-day.text":
     "Lông phủ tuyết và khăn len; lướt là để lại bông tuyết",

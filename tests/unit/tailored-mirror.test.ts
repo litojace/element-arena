@@ -59,6 +59,8 @@ const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
   "pangrove-arirang": ["flame"],
   // It keeps its own crest, with the brass lens over its left eye.
   "halcyra-wayfarer": ["flame"],
+  // Its own lens, on its left eye only.
+  "halcyra-fletcher": ["flame"],
   // The satba goes round one thigh only.
   "wombolder-arirang": ["legL", "legR"],
 };

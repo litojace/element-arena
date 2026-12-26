@@ -567,7 +567,7 @@ const lines: Lines<typeof shop> = {
     "Rosa y amarillo mantequilla; nubecitas de polvo suave",
   "shop.skin.lumoth-paper-lantern": "Farolillo de Papel",
   "shop.skin.lumoth-paper-lantern.text":
-    "Alas como cálidos farolillos de papel",
+    "Vestido farolillo y alas como cálidos farolillos de papel",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
     "Chal de cielo nocturno tejido con auroras, una estrella que brilla y alas de aurora",
@@ -626,7 +626,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "Llama turquesa, capucha azul marino",
   "shop.skin.duskveil-pumpkin-lantern": "Farol Calabaza",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "Brillo de calabaza tallada; hojas de otoño con el impulso",
+    "Túnica redonda de calabaza y cuello de hojas; hojas de otoño con el impulso",
   "shop.skin.duskveil-paper-lantern": "Farolillo de Papel",
   "shop.skin.duskveil-paper-lantern.text": "Brillo de farolillo rojo y borlas",
   "shop.skin.duskveil-candlelight": "Luz de Vela",
@@ -667,7 +667,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "Pelaje ciruela, cara durazno",
   "shop.skin.pyranda-chestnut-grove": "Bosque de Castaños",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Café castaño con gorro de bellota; caen hojas con el impulso",
+    "Café castaño con gorro de erizo de castaña; caen hojas con el impulso",
   "shop.skin.pyranda-street-vendor": "Puesto Callejero",
   "shop.skin.pyranda-street-vendor.text":
     "Gorro de papel doblado y saco a rayas; el impulso suelta especias",
@@ -730,7 +730,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "Rosa suavecito",
   "shop.skin.sunbara-bathhouse": "Baño Termal",
   "shop.skin.sunbara-bathhouse.text":
-    "Toalla doblada y rayas de vapor; el impulso hace burbujas",
+    "Bata esponjosa y toalla doblada; el impulso hace burbujas",
   "shop.skin.sunbara-snow-day": "Día Nevado",
   "shop.skin.sunbara-snow-day.text":
     "Pelaje nevado y bufanda tejida; el impulso deja copos de nieve",

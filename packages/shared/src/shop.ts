@@ -1182,7 +1182,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "paper-lantern",
     "Paper Lantern",
     "rare",
-    "Wings like warm paper lanterns",
+    "A roomy lantern dress and wings like warm paper lanterns",
     "festival",
   ),
   skin(
@@ -1324,7 +1324,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "pumpkin-lantern",
     "Pumpkin Lantern",
     "rare",
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
     "festival",
   ),
   skin(
@@ -1431,7 +1431,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "chestnut-grove",
     "Chestnut Grove",
     "rare",
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
     "garden",
   ),
   skin(
@@ -1569,7 +1569,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bathhouse",
     "Bathhouse",
     "rare",
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
     "festival",
   ),
   skin(

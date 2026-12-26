@@ -560,7 +560,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-rosy-maple": "ロージー・メープル",
   "shop.skin.lumoth-rosy-maple.text": "ピンクとバター色。ふんわり粉が舞う",
   "shop.skin.lumoth-paper-lantern": "紙ちょうちん",
-  "shop.skin.lumoth-paper-lantern.text": "あたたかい紙ちょうちんみたいな羽",
+  "shop.skin.lumoth-paper-lantern.text":
+    "まんまるちょうちんドレスと、あたたかい紙ちょうちんみたいな羽",
   "shop.skin.lumoth-aurora": "オーロラ",
   "shop.skin.lumoth-aurora.text":
     "オーロラを織り込んだ夜空のショール、光る星とオーロラの羽",
@@ -617,7 +618,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "ティールの炎、ネイビーのフード",
   "shop.skin.duskveil-pumpkin-lantern": "かぼちゃ・ランタン",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "くりぬきかぼちゃの灯り。ダッシュで秋の葉",
+    "まんまるかぼちゃの服と葉っぱのえり。ダッシュで秋の葉",
   "shop.skin.duskveil-paper-lantern": "紙ちょうちん",
   "shop.skin.duskveil-paper-lantern.text": "赤い紙ちょうちんの灯りと房",
   "shop.skin.duskveil-candlelight": "ろうそくの灯",
@@ -658,7 +659,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "プラム色の毛並み、ピーチの顔",
   "shop.skin.pyranda-chestnut-grove": "栗の林",
   "shop.skin.pyranda-chestnut-grove.text":
-    "どんぐり帽の栗色。ダッシュで葉っぱが落ちる",
+    "ふわとげイガ帽の栗色。ダッシュで葉っぱが落ちる",
   "shop.skin.pyranda-street-vendor": "屋台",
   "shop.skin.pyranda-street-vendor.text":
     "折り紙の帽子としまのコート。ダッシュでスパイスがふわっ",
@@ -718,7 +719,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "やさしいローズピンク",
   "shop.skin.sunbara-bathhouse": "銭湯",
   "shop.skin.sunbara-bathhouse.text":
-    "たたんだタオルと湯気のしま。ダッシュで泡がぷくぷく",
+    "ふわふわバスローブとたたんだタオル。ダッシュで泡がぷくぷく",
   "shop.skin.sunbara-snow-day": "雪の日",
   "shop.skin.sunbara-snow-day.text":
     "雪をかぶった毛並みとニットのマフラー。ダッシュで雪の結晶",

@@ -559,7 +559,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-rosy-maple": "로지 메이플",
   "shop.skin.lumoth-rosy-maple.text": "핑크와 버터색, 폴폴 날리는 가루",
   "shop.skin.lumoth-paper-lantern": "종이 등불",
-  "shop.skin.lumoth-paper-lantern.text": "따뜻한 종이 등불 같은 날개",
+  "shop.skin.lumoth-paper-lantern.text":
+    "동글동글 등불 드레스와 따뜻한 종이 등불 같은 날개",
   "shop.skin.lumoth-aurora": "오로라",
   "shop.skin.lumoth-aurora.text":
     "오로라를 짜 넣은 밤하늘 숄, 빛나는 별과 오로라 날개",
@@ -616,7 +617,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "청록 불꽃, 네이비 후드",
   "shop.skin.duskveil-pumpkin-lantern": "호박 등불",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "속을 판 호박 불빛, 대시하면 가을 낙엽",
+    "동글동글 호박 옷과 잎사귀 깃, 대시하면 가을 낙엽",
   "shop.skin.duskveil-paper-lantern": "종이 등불",
   "shop.skin.duskveil-paper-lantern.text": "빨간 종이 등불 빛과 술",
   "shop.skin.duskveil-candlelight": "촛불",
@@ -656,7 +657,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "자두색 털, 피치 얼굴",
   "shop.skin.pyranda-chestnut-grove": "밤나무 숲",
   "shop.skin.pyranda-chestnut-grove.text":
-    "도토리 모자의 밤색, 대시하면 나뭇잎이 떨어져요",
+    "말랑 밤송이 모자의 밤색, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.pyranda-street-vendor": "노점상",
   "shop.skin.pyranda-street-vendor.text":
     "종이접기 모자와 줄무늬 코트, 대시하면 향신료가 폴폴",
@@ -716,7 +717,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "부드러운 로즈 핑크",
   "shop.skin.sunbara-bathhouse": "목욕탕",
   "shop.skin.sunbara-bathhouse.text":
-    "개어 올린 수건과 김 서린 줄무늬, 대시하면 거품이 보글보글",
+    "폭신한 목욕 가운과 개어 올린 수건, 대시하면 거품이 보글보글",
   "shop.skin.sunbara-snow-day": "눈 오는 날",
   "shop.skin.sunbara-snow-day.text":
     "눈 덮인 털과 니트 목도리, 대시하면 눈송이",
