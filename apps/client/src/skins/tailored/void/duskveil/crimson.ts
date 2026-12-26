@@ -3,7 +3,7 @@ import { blackSteel, plate } from "../../armor/steel";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 
-/** The Crimson Sovereign's steel, black with wine in it, and its blood light. */
+/** The Crimson Sovereign's steel, black with wine in it, and its red light. */
 export const STEEL = {
   ...blackSteel("#ff2d55", "#ffe1e6"),
   deep: "#0e0609",
@@ -16,7 +16,7 @@ export const VELVET = fabric("silk", "#2a171e", {
     light: "#7d5563",
     deep: "#080304",
   }),
-  BLOOD = fabric("silk", "#b0152f", { light: "#ff7d8c", deep: "#40040f" });
+  CRIMSON = fabric("silk", "#b0152f", { light: "#ff7d8c", deep: "#40040f" });
 
 /** One thorn, `long` tall, growing up from (x, y), turned by `turn`. */
 export const thorn = (

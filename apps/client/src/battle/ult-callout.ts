@@ -5,27 +5,32 @@
  * name drawn in the canvas went under any plate it crossed (#320, task 3).
  * It stays under the touch controls (.touch-pad), like the plates.
  *
- * Its look and motion are the canvas callout's, in world units scaled by
- * the camera: the name in white capitals, edged in a dark of the
- * champion's colour, sweeps in over a band of that colour, holds a beat and
- * rises away (themes/poster/ult-callout.css). Its place is written through
- * hud-dom.ts, and its width comes from a canvas measure, never the page's
- * layout (CLAUDE.md, "Keeping battles smooth").
+ * Its lettering is ult-name/lettering.ts, sized in world units and scaled by
+ * the camera; its look and motion are themes/poster/ult-callout.css; where
+ * it goes is ult-name/spot.ts. Its place is written through hud-dom.ts, and
+ * its size comes from a canvas measure, never the page's layout (CLAUDE.md,
+ * "Keeping battles smooth").
  */
-import { canvasBody } from "../canvas-fonts";
+import type { CharacterId } from "../../../../packages/shared/src/index";
 import type { CameraView } from "../follow-camera";
 import { setHudStyle } from "../hud-dom";
 import { calloutX } from "../ultimate-moment";
+import {
+  buildName,
+  measureName,
+  ORNAMENT_REACH_PX,
+  type NameMetrics,
+} from "./ult-name/lettering";
+import { namePalette } from "./ult-name/palette";
+import { boxAt, SPOT_GAP, type Box } from "./ult-name/spot";
+import { TOUCHES, ULT_TOUCH } from "./ult-name/touches";
 
-/** The name's size and edge in world px (the canvas callout's). */
-export const CALLOUT_FONT_PX = 26;
-const CALLOUT_EDGE_PX = 7;
-/** How far the band and its tag reach past the name, each side. */
-const CALLOUT_REACH_PX = 28;
-/** How long it shows: sweep in, hold, rise away (ult-callout.css). */
+/** How long it shows: hits, holds, fades (ult-callout.css). */
 export const CALLOUT_MS = 1180;
-/** Reduce motion: shown still, then gone. */
+/** Reduce motion: fades in, stands still, fades out. */
 export const CALLOUT_STILL_MS = 1000;
+/** Someone else's name is this much smaller than your own. */
+export const OTHERS_SCALE = 0.82;
 
 /** The battle canvas's size in its own px, and its CSS px per canvas px. */
 export interface CalloutStage {
@@ -34,91 +39,132 @@ export interface CalloutStage {
   zoom: number;
 }
 
-let measurer: CanvasRenderingContext2D | null | undefined;
-/** The name's width in world px, measured on a canvas (no page layout). */
-function nameWidth(text: string) {
-  measurer ??= document.createElement("canvas").getContext("2d");
-  if (!measurer) return text.length * CALLOUT_FONT_PX * 0.62;
-  measurer.font = `italic 900 ${CALLOUT_FONT_PX}px ${canvasBody()}`;
-  return measurer.measureText(text).width + CALLOUT_EDGE_PX;
+export interface CalloutLook {
+  name: string;
+  champion: CharacterId;
+  /** Its moves' colour: the champion's own, or its skin's. */
+  color: number;
+  /** Cast by the player watching. */
+  mine: boolean;
+  /** Low graphics: the words alone, without the ornaments. */
+  plain: boolean;
+  /** Reduce motion. */
+  still: boolean;
 }
 
-/** A colour number as CSS hex. */
-const hex = (n: number) => `#${(n & 0xffffff).toString(16).padStart(6, "0")}`;
 /** Rounded so the style reads back as written (hud-dom compares). */
 const round = (n: number, places: number) => {
   const f = 10 ** places;
   return Math.round(n * f) / f;
 };
 
+/** World to page and back, as the plates are placed (arena-scene.ts). */
+export const toPage = (
+  x: number,
+  y: number,
+  view: CameraView,
+  stage: CalloutStage,
+) => ({
+  x: ((x - view.x) * view.zoomX + stage.width / 2) * stage.zoom,
+  y: ((y - view.y) * view.zoomY + stage.height / 2) * stage.zoom,
+});
+export const toWorld = (
+  x: number,
+  y: number,
+  view: CameraView,
+  stage: CalloutStage,
+) => ({
+  x: (x / stage.zoom - stage.width / 2) / view.zoomX + view.x,
+  y: (y / stage.zoom - stage.height / 2) / view.zoomY + view.y,
+});
+
 /**
  * Where the name's middle goes on the page (CSS px from the battle box's
- * corner) and its scale, for a callout over world point (x, y): the plates'
- * own conversion (arena-scene.ts), moved in so all of it stays inside the
- * view (calloutX).
+ * corner) and its scale, for a callout at world point (x, y): moved in so
+ * all of it stays inside the view (calloutX), and down from under the
+ * score, which stands still while the camera's punch moves the name.
  */
 export function calloutPlace(
   x: number,
   y: number,
-  halfWidth: number,
+  size: { width: number; height: number },
   view: CameraView,
   stage: CalloutStage,
+  hud: readonly Box[] = [],
 ) {
   const visible = {
     x: view.x - stage.width / 2 / view.zoomX,
     width: stage.width / view.zoomX,
   };
-  const wx = calloutX(x, halfWidth + CALLOUT_REACH_PX, visible);
-  return {
-    left: ((wx - view.x) * view.zoomX + stage.width / 2) * stage.zoom,
-    top: ((y - view.y) * view.zoomY + stage.height / 2) * stage.zoom,
-    scale: view.zoomY * stage.zoom,
-  };
+  const at = toPage(calloutX(x, size.width / 2, visible), y, view, stage),
+    scale = view.zoomY * stage.zoom,
+    w = size.width * scale,
+    h = size.height * scale;
+  let top = at.y;
+  for (const box of hud) {
+    const name = boxAt(at.x, top, w, h);
+    if (name.right > box.left && name.left < box.right && name.top < box.bottom)
+      top = Math.max(top, box.bottom + SPOT_GAP + h / 2);
+  }
+  return { left: at.x, top, scale };
 }
 
 /** One ultimate's name on the page, from its cast until `remove`. */
 export class UltCallout {
   readonly element: HTMLDivElement;
   readonly lifeMs: number;
-  private readonly halfWidth: number;
+  /** Its whole size in world px, ornaments and all. */
+  readonly size: { width: number; height: number };
+  /** Where it stood in the last frame, in CSS px. */
+  box: Box | null = null;
 
-  /**
-   * `color` is the champion's, `edge` the dark of it the name is edged in
-   * (Phaser's Color.darken, as the canvas callout had it).
-   */
-  constructor(
-    host: HTMLElement,
-    name: string,
-    color: number,
-    edge: number,
-    still: boolean,
-  ) {
-    const text = name.toUpperCase();
-    this.halfWidth = nameWidth(text) / 2;
-    this.lifeMs = still ? CALLOUT_STILL_MS : CALLOUT_MS;
+  constructor(host: HTMLElement, look: CalloutLook) {
+    const metrics: NameMetrics = measureName(look.name),
+      own = look.mine ? 1 : OTHERS_SCALE;
+    this.size = {
+      width: (metrics.width + 2 * ORNAMENT_REACH_PX) * own,
+      height: metrics.height * own,
+    };
+    this.lifeMs = look.still ? CALLOUT_STILL_MS : CALLOUT_MS;
     const element = document.createElement("div");
-    element.className = still ? "ult-callout is-still" : "ult-callout";
+    element.className = look.still ? "ult-callout is-still" : "ult-callout";
     element.setAttribute("aria-hidden", "true");
-    element.style.setProperty("--ult-color", hex(color));
-    element.style.setProperty("--ult-edge", hex(edge));
     const box = document.createElement("div");
     box.className = "ult-callout-box";
-    box.innerHTML =
-      '<i class="ult-callout-band"></i><i class="ult-callout-tag"></i><b class="ult-callout-name"></b>';
-    box.querySelector("b")!.textContent = text;
+    box.style.scale = String(own);
+    box.append(
+      buildName(
+        metrics,
+        TOUCHES[ULT_TOUCH[look.champion]],
+        namePalette(look.color),
+        !look.plain,
+      ),
+    );
     element.append(box);
     // Last in the battle box: over every plate there (the same layer).
     host.append(element);
     this.element = element;
   }
 
-  /** Over world point (x, y) in this frame's view. */
-  place(x: number, y: number, view: CameraView, stage: CalloutStage) {
-    const at = calloutPlace(x, y, this.halfWidth, view, stage);
+  /** At world point (x, y) in this frame's view, clear of `hud`. */
+  place(
+    x: number,
+    y: number,
+    view: CameraView,
+    stage: CalloutStage,
+    hud: readonly Box[] = [],
+  ) {
+    const at = calloutPlace(x, y, this.size, view, stage, hud);
+    this.box = boxAt(
+      at.left,
+      at.top,
+      this.size.width * at.scale,
+      this.size.height * at.scale,
+    );
     setHudStyle(
       this.element,
       "transform",
-      `translate3d(${round(at.left, 1)}px, ${round(at.top, 1)}px, 0px) translate(-50%, -50%) scale(${round(at.scale, 3)})`,
+      `translate3d(${round(at.left, 1)}px, ${round(at.top, 1)}px, 0px) scale(${round(at.scale, 3)})`,
     );
   }
 

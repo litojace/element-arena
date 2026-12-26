@@ -14,11 +14,12 @@ import {
  */
 const LIFE = 1180;
 
-function callout() {
+function callout(at = 1) {
   const log = { placed: 0, removed: 0 };
   const shown: ShownCallout = {
     lifeMs: LIFE,
     place: () => log.placed++,
+    box: () => ({ left: 0, top: 0, right: at, bottom: 1 }),
     remove: () => log.removed++,
   };
   return { shown, log };
@@ -92,17 +93,21 @@ describe("the ultimates' names on show", () => {
     expect(board.size).toBe(0);
   });
 
+  it("tell a new name where the other casters' names stand, not its own caster's last", () => {
+    vi.useFakeTimers();
+    const board = new CalloutBoard(() => 0);
+    board.show("p1", callout(10).shown);
+    board.show("p2", callout(20).shown);
+    expect(board.boxes("p1").map((b) => b.right)).toEqual([20]);
+    board.clear();
+  });
+
   it("the scene ends its names through the board, not its own clock", () => {
-    // ArenaScene's ultimateCallout, moved with the other event effects
-    // to battle/scene-events.ts.
-    const scene = readFileSync(
-      new URL("../../apps/client/src/battle/scene-events.ts", import.meta.url),
+    const show = readFileSync(
+      new URL("../../apps/client/src/battle/ult-name/show.ts", import.meta.url),
       "utf8",
     );
-    const start = scene.indexOf("export function ultimateCallout(");
-    const body = scene.slice(start, scene.indexOf("\n}\n", start));
-    expect(start).toBeGreaterThan(0);
-    expect(body).toContain("this.callouts.show(");
-    expect(body).not.toMatch(/this\.time\b/);
+    expect(show).toContain("scene.callouts.show(");
+    expect(show).not.toMatch(/scene\.time\b/);
   });
 });

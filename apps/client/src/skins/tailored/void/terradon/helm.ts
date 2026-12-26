@@ -99,6 +99,9 @@ const horn = (k: Kit, name: string, cut: keyof typeof HORN) => {
 const horns = (k: Kit) =>
   horn(k, "hl", "round") + mirrored(horn(k, "hr", "round"));
 
+/** Its mark, on the back: a small keep, the gate open. */
+const KEEP_MARK =
+  "M91 97V80H95.6V84.6H97.8V80H102.2V84.6H104.4V80H109V97H104V92Q100 87 96 92V97Z";
 const helm =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
@@ -122,11 +125,7 @@ const helm =
           nicks(STEEL, back ? "M74 82l4 -3M122 90l5 -2" : "M126 66l4 3"),
       }) +
       (back
-        ? rune(
-            STEEL,
-            "M100 78V96M100 84L92 78M100 84L108 78M94 90L100 96L106 90",
-            1.7,
-          )
+        ? rune(STEEL, KEEP_MARK, 1.7)
         : plate(k, "brow", BROW[side ? "left" : "down"], STEEL, {
             span: side ? [58, 70, 100, 86] : [60, 68, 134, 90],
             rim: 1.4,
