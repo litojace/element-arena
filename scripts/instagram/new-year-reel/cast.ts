@@ -152,9 +152,14 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   };
   const r = rocketAt(t);
   const chase = ease(t, LAUNCH + 0.15, LAUNCH + 0.9);
-  const back = ease(t, RETURN, RETURN + 1.1);
+  // It stays up after the burst (no way home to the sparkler passes clear of
+  // Auralynx's and Mystowl's faces): it hovers there, on the rocket's left.
+  const back = 0 * ease(t, RETURN, RETURN + 1.1);
   // After the burst it stays where the chase left it, on the rocket's left.
-  const highUp = { x: BURST_AT.x - 175, y: 820 };
+  const highUp = {
+    x: BURST_AT.x - 175 + 14 * Math.sin((t - BURST) * 1.3),
+    y: 820 + 10 * Math.sin((t - BURST) * 2.1),
+  };
   const follow =
     t < BURST
       ? // Beside it, to its left, clear of Tidefin's and everyone's faces.
@@ -162,12 +167,11 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
       : highUp;
   const k = chase * (1 - back);
   // Up first, then across: it climbs clear of everyone's heads before it
-  // crosses the group, on the way out and on the way home.
-  const up =
-    ease(t, LAUNCH + 0.15, LAUNCH + 0.5) *
-    (1 - ease(t, RETURN + 0.6, RETURN + 1.1));
+  // crosses the group. On the way home it goes across first, high, past the
+  // fountain's side of Auralynx, and only then comes down to the sparkler.
+  const up = ease(t, LAUNCH + 0.15, LAUNCH + 0.5) * (1 - back);
   const x = lerp(orbit.x, follow.x, k),
-    y = lerp(lerp(orbit.y, 1180, up), follow.y, k);
+    y = lerp(lerp(orbit.y, 1100, up), follow.y, k);
   // Its feet's height above the ground, in its own units (the rig's y).
   p.y = -((ground - y - size * 0.55) / size) * 100;
   p.wings = Math.sin(t * (16 + 10 * k)) * (0.18 + 0.12 * k);
