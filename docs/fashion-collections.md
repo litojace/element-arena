@@ -466,29 +466,30 @@ the eighth Legendary collection and the third of the language sets
 (Simplified Chinese). "Hua yun" is the charm of Chinese culture. Each
 champion is a figure of its own in `modern-hua.ts`, with a body colour of
 its own (`HUA_YUN_TINTS`, at least 26 ΔE from the champion's other
-bodies). Names are in pinyin without tone marks, so Poster's own faces draw
+bodies). On the 2.0 bodies each wears the costume in
+`skins/tailored/hua-yun/` ([sources](hua-yun-references.md)). Names are in pinyin without tone marks, so Poster's own faces draw
 them in every language.
 
-| Champion  | Skin       | Figure and what glows                                                                                                                           |
-| --------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit   | Bianpao    | New-year firecrackers: a red jacket with gold coins, a string of firecrackers in its paw whose fuses spark in a run, a cap with a sparking fuse |
-| Cindrake  | Wu Long    | A dragon dancer: a gold tunic in dragon scales with a red sash, the dragon's pearl on a pole that glows; its flame crest kept                   |
-| Tidefin   | Longzhou   | A dragon-boat paddler: a river-blue vest with a wave hem, a red headband, its fin-blade turned into a paddle with a painted dragon eye          |
-| Auralynx  | Taiji      | A tai chi master: white silk with ink cuffs and frog knots, a red fan, a hairpin whose light-and-dark disc glows                                |
-| Lumoth    | Yuanxiao   | The Lantern Festival: an orange jacket with plum blossoms, a red lantern lit on each antenna, a bowl of tangyuan                                |
-| Mystowl   | Jingju     | A Peking opera heroine: a crimson robe with white water sleeves, a phoenix crown with trembling jewelled pom-poms, two pheasant plumes          |
-| Terradon  | Bingmayong | A terracotta warrior: clay armour of small plates whose old paint glows, a topknot tied with a band                                             |
-| Duskveil  | Piying     | A shadow puppeteer: an indigo jacket, a leather puppet lit through its cut-outs, its lantern turned into the oil lamp behind the screen         |
-| Coilemur  | Xingshi    | A lion dancer: a gold tunic with fur trim, the lion's head on the head-top with blinking eyes and a horn, an embroidered ball                   |
-| Pyranda   | Tanghulu   | A candied-hawthorn seller: a padded jacket, a straw stand of skewers on a pole, a glazed skewer in hand for its chestnut                        |
-| Glacelle  | Bingdeng   | A Harbin ice lantern: panels like cut ice lit in soft colours, a fur collar, a crown of icicles                                                 |
-| Halcyra   | Fengzheng  | A kite flyer: a spring-green jacket, a swallow kite on its line with glowing wing tips                                                          |
-| Sunbara   | Hongbao    | A lucky new-year visitor: a red silk jacket with gold coins, its orange kept as a lucky tangerine, a red envelope whose gold seal glints        |
-| Astrabun  | Tuer Ye    | Lord Rabbit, the Beijing moon-festival clay figure: gold armour on a red robe, a helmet with a red plume, its mallet a clay-red pestle          |
-| Wombolder | Cuju       | An ancient football player: a magenta court jacket, a headscarf, the feathered leather ball in its paw with lit stitches                        |
-| Shadopus  | Xiake      | A wandering swordsman of the wuxia tales: an ink-blue robe, a wide bamboo douli with a veil, a sword on the back with a jade tassel             |
-| Pangrove  | Caicha     | A tea picker of the terraces: an amber jacket with a green apron, a basket of glowing new shoots, a cone hat                                    |
-| Mossloth  | Penjing    | A bonsai master: a moss-green robe, a tiny potted pine whose needles glow, a soft scholar's cap                                                 |
+| Champion  | Skin       | Figure and what glows                                                                                                                                                           |
+| --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Voltkit   | Bianpao    | New-year firecrackers: a red brocade jacket with coins, a string of firecrackers on a bamboo stick whose end sparks softly, a cap like a firecracker's end with its fuse alight |
+| Cindrake  | Wu Long    | A dragon dancer: a gold tunic in dragon scales with a red sash, the dragon's pearl on a red pole                                                                                |
+| Tidefin   | Longzhou   | A dragon-boat paddler: a river-blue vest with a wave hem, a red headband, a paddle painted with a dragon's eye                                                                  |
+| Auralynx  | Taiji      | A tai chi master: white silk with ink cuffs and frog knots, a red folding fan                                                                                                   |
+| Lumoth    | Yuanxiao   | The Lantern Festival: a vermilion jacket with plum blossoms, a lantern lit on each antenna, a bowl of tangyuan on its palm                                                      |
+| Mystowl   | Jingju     | A Peking opera heroine: a crimson robe with white water sleeves, a headdress of red pompoms and jewels, two pheasant plumes                                                     |
+| Terradon  | Bingmayong | A terracotta warrior: clay armor of small plates with flecks of old paint, a topknot tied with a band, a small clay horse on its palm                                           |
+| Duskveil  | Piying     | A shadow puppeteer: an indigo gown, a leather puppet on its rods, an oil lamp on its crook                                                                                      |
+| Coilemur  | Xingshi    | A lion dancer: a gold tunic with fur trim, the lion's head for a hood, an embroidered ball on its palm                                                                          |
+| Pyranda   | Tanghulu   | A candied-hawthorn seller: a padded jacket, a scarf and a felt hat, a straw stand of skewers tied on its back, a skewer in its paws                                             |
+| Glacelle  | Bingdeng   | A Harbin ice lantern: a skirt of clear panes lit from within, a fur collar, a crown of icicles                                                                                  |
+| Halcyra   | Fengzheng  | A kite flyer: a willow-green jacket, a swallow kite tied on its back and the reel in its wing                                                                                   |
+| Sunbara   | Hongbao    | A lucky new-year visitor: a gold gown under a red jacket with coins, a black melon cap with its tangerine on top, a red envelope                                                |
+| Astrabun  | Tuer Ye    | Lord Rabbit, the Beijing moon-festival clay figure: gold scale armor on a red robe, a gold helmet with a red plume, its own mallet, a mortar and pestle on its palm             |
+| Wombolder | Cuju       | An ancient football player: a magenta coat, its front tucked in the belt, a headscarf, the leather ball on its palm                                                             |
+| Shadopus  | Xiake      | A wandering swordsman of the wuxia tales: an ink-blue robe with leather bracers, a wide bamboo hat with a veil, a sword with a jade tassel tied on its back                     |
+| Pangrove  | Caicha     | A tea picker of the terraces: an amber jacket with a green apron, a wide bamboo hat, a basket of new shoots in its paw                                                          |
+| Mossloth  | Penjing    | A penjing master: a moss-green robe with dark edges, a tall soft scholar's cap, a little potted pine on its palm                                                                |
 
 No flags, state emblems, political figures or symbols, nothing about
 borders, no religious figures or objects, and no written characters: every
