@@ -10,10 +10,13 @@ so nobody takes it for a fact.
 
 ## For all of them
 
-- **Left over right, always.** The wearer's left front lies on top, on the
-  viewer's right. The other way round is how the dead are dressed. The left
-  front is on top in the right view too, though that view is a mirrored picture:
-  from the side the crossing is hardly seen.
+- **Left over right.** The wearer's left front lies on top, on the viewer's
+  right. The other way round is how the dead are dressed. So it is drawn in the
+  front and left views.
+- **Not true yet facing right.** The right view is the left one mirrored, so
+  there the crossing is reversed, as every one-sided thing is; so is the
+  Plaza's mirrored front. To mend it, the right view needs a neckline of its own
+  (`crossed-front.ts`), and the body its own picture there.
 - No family crest, no rising-sun rays, nothing from a shrine, no writing.
 
 Sources: [Kimono](https://www.wikipedia.com/wiki/Kimono),
