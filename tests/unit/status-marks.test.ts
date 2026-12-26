@@ -170,6 +170,13 @@ describe("status marks", () => {
     }
   });
 
+  it("show no crystal squashed flat as the ice comes and goes", () => {
+    const { scene, scales } = fakeScene();
+    drawIce(fxFor(scene), AT, 0.05, 1);
+    for (const [wider, higher] of scales)
+      expect(higher! / wider!).toBeGreaterThan(0.3);
+  });
+
   it("grow with a giant, whole", () => {
     const { scene, scales } = fakeScene(),
       giant = { ...AT, wide: 1.6 };

@@ -39,6 +39,8 @@ const CRYSTALS: readonly Crystal[] = [
 /** The sheet, and each clump, before and behind, for either side. */
 const stills = new StillDrawings<string>(5);
 const FLAT = SQ * 0.62;
+/** How high a crystal is when it first shows: flatter, it is a grey smear. */
+const BUD = 0.35;
 
 function sheet(g: G, alpha: number) {
   g.fillStyle(UNDER, 0.3 * alpha)
@@ -77,7 +79,7 @@ export function drawIce(fx: Fx, m: Marked, lit: number, tall: Side) {
               alpha,
             );
       },
-      { wider: w, higher: w * lit },
+      { wider: w, higher: w * (BUD + (1 - BUD) * lit) },
     );
 }
 
