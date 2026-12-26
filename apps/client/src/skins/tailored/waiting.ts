@@ -1,4 +1,5 @@
 import { offerTailored } from "./preview";
+import { RARE_FESTIVAL } from "./rare-festival";
 import type { TailoredCostume } from "./types";
 
 /**
@@ -6,7 +7,9 @@ import type { TailoredCostume } from "./types";
  * did before. One moves to index.ts when it is approved. Nothing in the game
  * imports this file.
  */
-export const WAITING: Readonly<Record<string, TailoredCostume>> = {};
+export const WAITING: Readonly<Record<string, TailoredCostume>> = {
+  ...RARE_FESTIVAL,
+};
 
 /** For a review and the tests: puts them on, as the game will. */
 export const offerWaiting = () => {
