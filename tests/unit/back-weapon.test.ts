@@ -203,6 +203,14 @@ describe("Tidefin's weapon on its back", () => {
     expect(at("tail")).toBeGreaterThan(at("backpiece"));
   });
 
+  // The loop of a costume that carries it closes over it, and stays there.
+  it("lies under what a costume carries it by from behind", () => {
+    const order = profilePartOrder("up", "tidefin"),
+      at = (part: CreaturePart) => order.indexOf(part);
+    expect(at("shoulder")).toBeGreaterThan(at("backpiece"));
+    expect(at("tail")).toBeGreaterThan(at("shoulder"));
+  });
+
   // They floated on the back, and the pinwheel's stick had no outline.
   it.each(POLES)("has its pole outlined and held by a loop: %s", (skin) => {
     for (const dir of VIEWS) {

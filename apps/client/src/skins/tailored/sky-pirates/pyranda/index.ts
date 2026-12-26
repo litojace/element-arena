@@ -4,7 +4,7 @@ import { bootsOf } from "../kit/boots";
 import { GOLD } from "../kit/gold";
 import { HIDE, INK, LINEN, PAPRIKA, SAFFRON } from "./cloth";
 import { spiceBall } from "./spice-ball";
-import { turban } from "./turban";
+import { cooksCap } from "./cooks-cap";
 import { cooksVest } from "./vest";
 
 const sleeves = foldedSleeves({
@@ -31,7 +31,7 @@ export const PYRANDA: TailoredCostume = {
       ...bootsOf(dir, PAPRIKA, HIDE),
       ...sleeves(view),
       body: { over: (k) => cooksVest(k, dir) + spiceBall(k, dir) },
-      flame: { keep: "", over: (k) => turban(k, dir) },
+      flame: { keep: "", over: (k) => cooksCap(k, dir) },
     };
   },
 };

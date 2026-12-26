@@ -5,7 +5,7 @@ import { bootsOf } from "../kit/boots";
 import { GOLD } from "../kit/gold";
 import { bicorne } from "./bicorne";
 import { BOOT, INK, NAVY, WHITE } from "./cloth";
-import { wornCutlass } from "./cutlass";
+import { cutlassLoop, wornCutlass } from "./cutlass";
 import { epaulettes, tailcoat, tails } from "./tailcoat";
 
 const LONG = 0.7;
@@ -39,7 +39,10 @@ export const TIDEFIN: TailoredCostume = {
         ...(dir !== "up" && { under: (k) => tails(k, dir) }),
         over: (k) => tailcoat(k, dir),
       },
-      ...(dir !== "up" && { shoulder: { over: (k) => epaulettes(k, dir) } }),
+      shoulder: {
+        over: (k) =>
+          cutlassLoop(dir) + (dir === "up" ? "" : epaulettes(k, dir)),
+      },
       backpiece: { keep: "", over: (k) => wornCutlass(k, dir) },
       flame: { keep: "", over: (k) => bicorne(k, dir) },
     };

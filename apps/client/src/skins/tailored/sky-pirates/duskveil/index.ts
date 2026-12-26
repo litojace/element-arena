@@ -1,7 +1,6 @@
 import { group } from "../../../../champion-redesign/kit";
 import type { TailoredCostume } from "../../types";
-import { lantern } from "../kit/lantern";
-import { INK, LAMP } from "./cloth";
+import { ghostFloat } from "./ghost-float";
 import { cavalierHat } from "./hat";
 import { sailCloak, sailSleeves } from "./sail-cloak";
 
@@ -15,8 +14,7 @@ export const DUSKVEIL: TailoredCostume = {
     ...sailSleeves(view),
     body: { over: (k) => sailCloak(k, view.dir) },
     tail: {
-      over: (k) =>
-        group(lantern(k, INK, LAMP), "translate(179 98) scale(1.16)"),
+      over: (k) => group(ghostFloat(k), "translate(179 98) scale(1.16)"),
     },
     flame: { keep: "", over: (k) => cavalierHat(k, view.dir) },
   }),

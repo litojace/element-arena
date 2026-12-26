@@ -1,6 +1,6 @@
 import { fabric } from "../../fabric";
 import { FURS } from "../kit/furs";
-import type { LampLight } from "../kit/lantern";
+import type { LampLight } from "./lantern";
 
 /** A lookout's stripes, sun-bleached canvas, red wool and a warm lamp. */
 export const INK = "#7a6d1c";

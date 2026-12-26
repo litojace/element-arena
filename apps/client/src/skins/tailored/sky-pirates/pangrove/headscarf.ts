@@ -6,11 +6,11 @@ import { roundCap, type RoundCap } from "../kit/round-cap";
 import { INK, SCARF, VINE } from "./cloth";
 import { hibiscus, leaf } from "./plants";
 
-/** Folds pulled toward the knot: from it, or up from the band to the brow. */
+/** Folds pulled toward the knot at its left side. */
 const FOLDS: Record<RedesignView, string> = {
-  down: "M62 58Q72 50 88 49M138 58Q128 50 112 49M66 50Q80 41 100 42Q118 42 130 48",
-  left: "M142 68Q118 56 92 57M142 66Q120 46 98 44M141 63Q130 46 118 40",
-  up: "M100 70Q84 58 66 58M100 70Q116 58 134 58M99 68Q92 50 78 44M101 68Q108 50 122 44",
+  down: "M140 60Q112 46 64 55M140 58Q116 40 78 44M138 56Q126 42 106 40",
+  left: "M134 66Q104 54 68 58M134 64Q112 46 82 44M133 62Q124 48 108 40M135 64Q140 58 138 50",
+  up: "M64 66Q92 54 138 62M64 64Q90 46 124 46M66 62Q78 48 98 40",
 };
 /** Small leaves printed all over it. */
 const PRINT: Record<
@@ -81,22 +81,19 @@ const knot = (k: Kit) =>
   ) +
   line("M-2.4 -3.6Q-3.8 0 -2.2 3M2.6 -3.8Q3.8 0 2.4 3.2", SCARF.deep, 1.3);
 const bloom =
-  leaf(17, 62) + leaf(16, 118) + leaf(14, 6) + group(hibiscus, "scale(.96)");
-/** The knot behind; the flower over its left ear, the viewer's right in front. */
-const KNOT: Partial<Record<RedesignView, string>> = {
-  left: "translate(142 71) rotate(-18)",
-  up: "translate(100 72)",
+  leaf(21, 62) + leaf(20, 118) + leaf(18, 6) + group(hibiscus, "scale(1.08)");
+/** Tied at its left side, behind the ear, the flower tucked in above it. */
+const KNOT: Record<RedesignView, string> = {
+  down: "translate(142 62) rotate(-42)",
+  left: "translate(136 67) rotate(-6)",
+  up: "translate(63 68) rotate(24) scale(-1 1)",
 };
 const BLOOM: Record<RedesignView, string> = {
-  down: "translate(134 58)",
-  left: "translate(96 56)",
-  up: "translate(66 60) scale(-.86 .86)",
+  down: "translate(131 53)",
+  left: "translate(110 52)",
+  up: "translate(72 53) scale(-.9 .9)",
 };
-export const headscarf = (k: Kit, dir: RedesignView) => {
-  const tied = KNOT[dir];
-  return (
-    roundCap(k, dir, SCARF_CAP) +
-    (tied ? group(knot(k), tied) : "") +
-    group(bloom, BLOOM[dir])
-  );
-};
+export const headscarf = (k: Kit, dir: RedesignView) =>
+  roundCap(k, dir, SCARF_CAP) +
+  group(knot(k), KNOT[dir]) +
+  group(bloom, BLOOM[dir]);

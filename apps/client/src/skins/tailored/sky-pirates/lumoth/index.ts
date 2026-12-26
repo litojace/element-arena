@@ -4,7 +4,7 @@ import { sleevesPawOut } from "../../paw-out";
 import type { TailoredCostume } from "../../types";
 import { bootsOf } from "../kit/boots";
 import { hungInPaw } from "../kit/hung-in-paw";
-import { lantern } from "../kit/lantern";
+import { lantern } from "./lantern";
 import { striped } from "../kit/striped-sleeve";
 import { CANVAS, INK, JERSEY, LAMP, PAW, SHOE, STRIPE } from "./cloth";
 import { dungarees } from "./dungarees";

@@ -91,7 +91,7 @@ const rows = (on: Drape, c: number) =>
 const SASH: Record<RedesignView, string> = {
   down: "M121 108Q110 130 68 150",
   left: "M110 108Q104 128 72 148",
-  up: "M79 107Q92 130 133 150",
+  up: "M84 107Q108 122 134 152",
 };
 const star = (k: Kit) =>
   path(

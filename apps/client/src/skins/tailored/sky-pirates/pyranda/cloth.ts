@@ -6,6 +6,7 @@ export const GREEN = fabric("silk", "#1f7a5f", {
     light: "#8fe0bd",
     deep: "#0c3a30",
   }),
+  CANVAS = fabric("cotton", "#f8ebcd", { light: "#ffffff", deep: "#b99868" }),
   LINEN = fabric("cotton", "#fff4df", { light: "#ffffff", deep: "#bfa287" }),
   SAFFRON = fabric("silk", "#f2a52c", { light: "#fff0b0", deep: "#a05410" }),
   PAPRIKA = fabric("cotton", "#c8402a", { light: "#ff9f78", deep: "#6e1713" }),

@@ -7,7 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import { lit } from "../../glow";
 import type { Kit } from "../../types";
-import { GOLD } from "./gold";
+import { GOLD } from "../kit/gold";
 
 /** What burns in it: the light it throws, its glass from the middle, its flame. */
 export interface LampLight {

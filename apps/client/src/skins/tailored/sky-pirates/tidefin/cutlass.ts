@@ -56,12 +56,44 @@ const cutlass = (k: Kit, long: number) =>
   dot(0, 8.4, 4.6, 4.2, INK) +
   dot(0, 8.4, 3.2, 2.8, GOLD.mid) +
   dot(-0.6, 7.6, 1.3, 1.1, SKY.light);
-export const wornCutlass = (k: Kit, dir: RedesignView) => {
+/** Where it lies on the back: its length, and the way there from its grip. */
+const lying = (dir: RedesignView) => {
   const { grip, tip } = TIDEFIN_WEAPON.worn[dir],
     foot = unframed(grip),
     top = unframed(tip);
+  return {
+    long: Math.hypot(top[0] - foot[0], top[1] - foot[1]),
+    there: `translate(${foot[0].toFixed(1)} ${foot[1].toFixed(1)}) rotate(${leanOf({ foot, top }).toFixed(1)})`,
+  };
+};
+export const wornCutlass = (k: Kit, dir: RedesignView) => {
+  const { long, there } = lying(dir);
+  return group(cutlass(k, long), there);
+};
+/** How far down the blade the sash's loop goes round it, in each view. */
+const LOOP: Partial<Record<RedesignView, number>> = { left: 0.4, up: 0.54 };
+/**
+ * The loop of the sash that carries it, buckled round the blade. It is the
+ * coat's: it stays when a paw draws the blade.
+ */
+export const cutlassLoop = (dir: RedesignView) => {
+  const share = LOOP[dir];
+  if (share === undefined) return "";
+  const { long, there } = lying(dir),
+    at = -long * share,
+    round = `M-8 ${at + 1}Q1 ${at + 4} 9.4 ${at + 1}`;
   return group(
-    cutlass(k, Math.hypot(top[0] - foot[0], top[1] - foot[1])),
-    `translate(${foot[0].toFixed(1)} ${foot[1].toFixed(1)}) rotate(${leanOf({ foot, top }).toFixed(1)})`,
+    line(round, INK, 11.6) +
+      line(round, SKY.base, 8) +
+      line(
+        `M-7.6 ${at - 1.6}Q1 ${at + 1.2} 9 ${at - 1.6}`,
+        SKY.light,
+        1.6,
+        0.9,
+      ) +
+      dot(0.8, at + 2.4, 3.6, 3.6, INK) +
+      dot(0.8, at + 2.4, 2.4, 2.4, GOLD.mid) +
+      dot(0.2, at + 1.8, 0.9, 0.9, GOLD.lit),
+    there,
   );
 };
