@@ -43,10 +43,8 @@ const HELD = [
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
-  ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
   ["coilemur", "neon-campus", "#7dff8a", "the robot"],
   ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
-  ["wombolder", "stars-stripes", "#8a4a24", "the football"],
   ["terradon", "neon-campus", "#f07a24", "the basketball"],
   ["cindrake", "neon-campus", "#c8956a", "the flask"],
   ["pyranda", "neon-campus", "#7ad0ff", "the cake's candle"],
@@ -61,48 +59,6 @@ describe("a held thing goes through the fist", () => {
       expect(pawAt(arm), dir).toBeGreaterThan(-1);
       expect(arm, dir).toContain(own);
       expect(arm.indexOf(own), dir).toBeLessThan(pawAt(arm));
-    }
-  });
-
-  /** Where the thing's shape starts, how far on its middle is, and how far past the paw. */
-  const SEEN = [
-    ["lumoth", "stars-stripes", "down", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    ["lumoth", "stars-stripes", "left", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    [
-      "wombolder",
-      "stars-stripes",
-      "down",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
-      8,
-    ],
-    [
-      "wombolder",
-      "stars-stripes",
-      "left",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
-      8,
-    ],
-  ] as const;
-  it.each(SEEN)(
-    "%s, %s (%s): what it holds shows past the fist",
-    (id, skin, dir, shape, half, past) => {
-      polish(id);
-      const from = Number(shape.exec(part(id, dir, skin, "armR"))?.[1]);
-      const [paw] = armSeat(id, dir, "armR")!.rest;
-      expect(Math.abs(from + half - paw!)).toBeGreaterThanOrEqual(past);
-    },
-  );
-
-  it("Wombolder's fist is round the football, not beside it", () => {
-    polish("wombolder");
-    for (const dir of ["down", "left"] as const) {
-      const ball = /<ellipse cx="([\d.]+)"[^>]*#8a4a24/.exec(
-          part("wombolder", dir, "stars-stripes", "armR"),
-        ),
-        [paw] = armSeat("wombolder", dir, "armR")!.rest;
-      expect(Math.abs(Number(ball?.[1]) - paw!), dir).toBeLessThanOrEqual(10);
     }
   });
 

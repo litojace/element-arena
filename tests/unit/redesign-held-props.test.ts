@@ -140,9 +140,7 @@ describe("a big prop on arms that hang", () => {
   const IN_HAND = [
     ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
     ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
-    ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
     ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-    ["wombolder", "stars-stripes", "#8a4a24", "the football"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;
   it.each(IN_HAND)("%s, %s (%s): %s is in the paw", (id, skin, own) => {

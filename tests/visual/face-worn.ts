@@ -21,7 +21,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "duskveil-hua-yun": "the bound rim of its hood, round the face",
   "duskveil-wa-no-kokoro":
     "its hood is a paper lantern, the lacquered ring round its dark",
-  "glacelle-stars-stripes": "the shawl that hangs from its head",
+  "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-hero-squad": "a targeting eyepiece",
   "halcyra-starfletch": "the Star Scope, where its own lens is",
   "mossloth-hon-viet": "round glasses on a cord",
@@ -36,14 +36,12 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "sunbara-daybreak": "the cheek guards of its round helm",
   "shadopus-wa-no-kokoro": "a shinobi's hood, wound round the face",
   "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
-  "sunbara-stars-stripes": "star-shaped glasses",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "terradon-wa-no-kokoro":
     "the helmet's neck guard, turned back beside the cheek",
   "tidefin-hon-viet": "the chin strap of its poem hat",
   "voltkit-neon-campus": "headphones over the ears",
-  "voltkit-stars-stripes": "a helmet's headset mic",
+  "voltkit-stars-stripes": "a headset's microphone",
   "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",
-  "wombolder-stars-stripes": "the neck cloth of its cap",
   "wombolder-wa-no-kokoro": "a padded hood, its edge round the face",
 };

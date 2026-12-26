@@ -59,6 +59,15 @@ const LESS: Record<string, number> = {
   "astrabun-hua-yun right mortar": 0.5,
   // Its wings hang over both paws from behind.
   "lumoth-hua-yun up tangyuan": 0,
+  // On a palm in front: from behind the champion's own membrane or wing
+  // hangs between.
+  "voltkit-stars-stripes up rocket": 0.25,
+  "lumoth-stars-stripes up milkshake": 0.02,
+  // Under both arms at play, in profile.
+  "shadopus-stars-stripes left deck": 0.55,
+  "shadopus-stars-stripes right deck": 0.55,
+  // On its strap in front: from behind its neck shows past the elbow.
+  "mossloth-stars-stripes up guitar": 0.05,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -113,7 +122,13 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "shadopus-alma-mexicana down marimba",
     "shadopus-alma-mexicana down mallet",
     "wombolder-alma-mexicana left ball",
-    "mystowl-stars-stripes left pole",
+    "voltkit-stars-stripes left rocket",
+    "cindrake-stars-stripes left flag",
+    "lumoth-stars-stripes left milkshake",
+    "sunbara-stars-stripes down pie",
+    "wombolder-stars-stripes left football",
+    "shadopus-stars-stripes down deck",
+    "mossloth-stars-stripes down guitar",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     "tidefin-wa-no-kokoro down pinwheel",

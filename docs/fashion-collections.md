@@ -591,29 +591,30 @@ the skins and their set.
 
 American popular culture at 5,500 coins (`STARS_STRIPES_SKINS` in
 `shop.ts`, `stars-art.ts`), the fourth Legendary collection. Every champion
-is a figure of its own (`modern-designs.ts` for five of them,
-`modern-stars.ts` for the rest), with glowing pieces (lume layers):
+is a figure of its own (`skins/tailored/stars-stripes/`, one folder each;
+where each piece comes from:
+[stars-stripes-references.md](stars-stripes-references.md)):
 
-| Champion  | Skin            | Its motif on the ultimate              |
-| --------- | --------------- | -------------------------------------- |
-| Voltkit   | Space Ranger    | A rocket climbing behind               |
-| Cindrake  | Hot-Rod Racer   | A checkered flag                       |
-| Tidefin   | Malibu Surfer   | A curling wave                         |
-| Auralynx  | Jazz Cat        | Notes rising from the saxophone        |
-| Lumoth    | Neon Diner      | A neon milkshake sign                  |
-| Mystowl   | Lady Liberty    | The torch raised high                  |
-| Terradon  | Sheriff         | A sheriff's star turning on the ground |
-| Duskveil  | Film Noir       | A film reel                            |
-| Coilemur  | Rodeo Rider     | A lasso loop overhead                  |
-| Pyranda   | Ace Pitcher     | A fastball streaking round             |
-| Glacelle  | Aurora Alaska   | Northern lights                        |
-| Halcyra   | Barnstormer     | A biplane looping with a smoke trail   |
-| Sunbara   | Fourth of July  | A sparkler fountain                    |
-| Astrabun  | Stage Magician  | A fan of playing cards                 |
-| Wombolder | Linebacker      | A spiral pass                          |
-| Shadopus  | Times Square DJ | Equalizer bars                         |
-| Pangrove  | Park Ranger     | A ridge of pines round a campfire glow |
-| Mossloth  | Woodstock Folk  | A ring of flowers                      |
+| Champion  | Skin            | Figure, as drawn for 2.0                                                                                   | Its motif on the ultimate              |
+| --------- | --------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| Voltkit   | Space Ranger    | A white flight suit with its pack, a cap with headphones and a microphone, a toy rocket on the palm        | A rocket climbing behind               |
+| Cindrake  | Hot-Rod Racer   | A leather jacket with painted flames, a checkered scarf, goggles, the checkered flag; its flame crest kept | A checkered flag                       |
+| Tidefin   | Malibu Surfer   | A printed beach shirt and board shorts, pink shades up on the head, the surfboard on its back              | A curling wave                         |
+| Auralynx  | Jazz Cat        | Shirt sleeves and a pinstriped waistcoat, a hat with a note in its band, a golden saxophone                | Notes rising from the saxophone        |
+| Lumoth    | Neon Diner      | An aqua diner dress with a frilled apron, a folded paper cap with cherries, a strawberry shake             | A neon milkshake sign                  |
+| Mystowl   | Lady Liberty    | A draped gown in green copper, a crown of seven rays with lit windows, the torch in its wing               | The torch raised high                  |
+| Terradon  | Sheriff         | A fringed vest with a star of its own, a brown cattleman hat, a ring of the jail's keys, no gun            | A sheriff's star turning on the ground |
+| Duskveil  | Film Noir       | A belted trench coat, a dark fedora with a red feather, its lantern a brass street lamp                    | A film reel                            |
+| Coilemur  | Rodeo Rider     | A fringed vest, a trophy buckle, a cream hat with a feather, the lasso coiled in its paw                   | A lasso loop overhead                  |
+| Pyranda   | Ace Pitcher     | Pinstripes and a starred cap, the ball in a leather glove                                                  | A fastball streaking round             |
+| Glacelle  | Aurora Alaska   | A parka, fur round the whole face and northern lights along its hem, a mug of cocoa                        | Northern lights                        |
+| Halcyra   | Barnstormer     | A sheepskin jacket, a leather flying cap with goggles, a long silk scarf                                   | A biplane looping with a smoke trail   |
+| Sunbara   | Fourth of July  | A starred jacket, a striped top hat with star shades and a sparkler, a cherry pie                          | A sparkler fountain                    |
+| Astrabun  | Stage Magician  | Tails and a red bow tie, a top hat with a card in its band, a star-tipped wand for its mallet              | A fan of playing cards                 |
+| Wombolder | Linebacker      | Shoulder pads under a starred jersey, a helmet open round the face, a football on its palm                 | A spiral pass                          |
+| Shadopus  | Times Square DJ | A cropped jacket, a backwards cap with headphones, a turntable with faders at its belly                    | Equalizer bars                         |
+| Pangrove  | Park Ranger     | Khaki with a green neckerchief, a flat-brimmed hat with a leaf, binoculars, a walking staff                | A ridge of pines round a campfire glow |
+| Mossloth  | Woodstock Folk  | Tie-dye and a fringed vest, flowers round its head, an old guitar on its strap                             | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
 one on the Walk of Fame while two spotlights sweep behind. Victory:
@@ -801,9 +802,9 @@ and cloud). Some examples:
   Gióng's iron band with a Đông Sơn star; a Huế poem hat for Hoa Đăng;
   Chim Lạc's plumes and drum patterns; a checked khăn rằn; H'Mông
   cross-stitch, silver coins and a khóa bạc; the scroll mounted in silk.
-- Stars & Stripes: the Sheriff's tooled band and silver conchos; Liberty's
-  gilded torch cage and lit crown windows; a satin top hat with a peeking
-  card; a backwards snapback for the Times Square DJ.
+- Stars & Stripes: the Sheriff's band of silver conchos; Liberty's lit crown
+  windows; a top hat with a card in its band; a backwards cap for the Times
+  Square DJ.
 
 Astrabun's mallet is re-forged for each Legendary, as Hồn Việt first did
 with its rabbit lantern: Nova's Comet Strider holds a comet staff (a silver
@@ -823,8 +824,8 @@ takes it off so the design can hand over its own (`bladeLine`,
 | Champion                                | Nova Vanguard                       | Sky Pirates                               | Hồn Việt                                           | Stars & Stripes                        |
 | --------------------------------------- | ----------------------------------- | ----------------------------------------- | -------------------------------------------------- | -------------------------------------- |
 | Tidefin (fin-blade)                     | a riptide blade of hard light       | a cutlass with a gold basket hilt         | the lotus lamp (drawn over it)                     | none: its surfboard is what it carries |
-| Pyranda (chestnut, front)               | an ember flask with a medic's cross | a round bomb with a lit fuse              | its own chestnut (the figure is a chestnut seller) | a fastball on fire                     |
-| Duskveil (lantern body; its glow stays) | a signal beacon in a hex cage       | a brass ship's lantern, ghost-green flame | a red silk lồng đèn                                | an art-deco lamp in black and chrome   |
+| Pyranda (chestnut, front)               | an ember flask with a medic's cross | a round bomb with a lit fuse              | its own chestnut (the figure is a chestnut seller) | a baseball in its glove                |
+| Duskveil (lantern body; its glow stays) | a signal beacon in a hex cage       | a brass ship's lantern, ghost-green flame | a red silk lồng đèn                                | a brass street lamp of the thirties    |
 
 The other champions hold nothing but their own paws, claws, wings or
 tentacles, so there is nothing of theirs to re-forge.
