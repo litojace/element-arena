@@ -148,8 +148,9 @@ export interface Wearer {
   vx?: number;
   vy?: number;
   face?: number;
-  /** Drawn mirrored this frame (a pair emote with an umbrella:
-   *  plaza-arms.ts `turnsOutward`). */
+  /** Drawn the other way round from its face this frame: a pair emote with an
+   *  umbrella (plaza-arms.ts `standsTurned`), a robe that is never mirrored
+   *  (plaza-one-way.ts). */
   turned?: boolean;
   dash?: number;
   stun?: number;
