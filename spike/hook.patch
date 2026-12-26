@@ -1,0 +1,53 @@
+diff --git a/apps/client/src/battle/scene-events.ts b/apps/client/src/battle/scene-events.ts
+index 6ba17a3a..9a4e1863 100644
+--- a/apps/client/src/battle/scene-events.ts
++++ b/apps/client/src/battle/scene-events.ts
+@@ -683,6 +683,7 @@ export function ultimateCallout(
+     color,
+     Ph.Display.Color.IntegerToColor(color).darken(55).color,
+     reducedMotion,
++    owner.character,
+   );
+   // Kept over the caster's spot and inside the view every frame: over a
+   // caster at the court's edge it would be cut in half, the more as your
+diff --git a/apps/client/src/battle/ult-callout.ts b/apps/client/src/battle/ult-callout.ts
+index e47a8fcc..9665b98f 100644
+--- a/apps/client/src/battle/ult-callout.ts
++++ b/apps/client/src/battle/ult-callout.ts
+@@ -92,7 +92,18 @@ export class UltCallout {
+     color: number,
+     edge: number,
+     still: boolean,
++    champion?: string,
+   ) {
++    const spike = (window as any).__ultLook,
++      look = (window as any).__calloutLook;
++    if (spike && look) {
++      const made = spike(look, name, champion, hex(color));
++      this.halfWidth = made.__half;
++      this.lifeMs = still ? CALLOUT_STILL_MS : CALLOUT_MS;
++      host.append(made);
++      this.element = made;
++      return;
++    }
+     const text = name.toUpperCase();
+     this.halfWidth = nameWidth(text) / 2;
+     this.lifeMs = still ? CALLOUT_STILL_MS : CALLOUT_MS;
+diff --git a/scripts/ult-video/ult-video.spec.ts b/scripts/ult-video/ult-video.spec.ts
+index b9a3ed43..2ef145cb 100644
+--- a/scripts/ult-video/ult-video.spec.ts
++++ b/scripts/ult-video/ult-video.spec.ts
+@@ -118,6 +118,13 @@ test("ultimate clips", async ({ browser }) => {
+     },
+     [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
+   );
++  if (process.env.LOOK) {
++    await page.addInitScript(
++      (l) => ((window as any).__calloutLook = l),
++      process.env.LOOK,
++    );
++    await page.addInitScript({ path: process.env.LOOK_JS! });
++  }
+   await page.clock.install();
+   await openHub(page);
+   await page.evaluate(() =>
