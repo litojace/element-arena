@@ -75,13 +75,14 @@ const clothes = (k: Kit, dir: RedesignView) =>
   seat(k, dir, EARTH) +
   garment(k, dir, { cut: SHIRT, cloth: OLIVE, ink: INK }) +
   guard(k, dir);
-/** Its own sprig of green, through the crown. */
-const sprig = group(
-  path("M0 2Q-10 -2 -9 -13Q1 -11 0 2Z", "#8fce58", ' stroke-width="1.9"') +
-    path("M0 2Q-1 -10 10 -14Q13 -2 0 2Z", "#8fce58", ' stroke-width="1.9"') +
-    line("M0 1Q-4 -5 -6 -9M0 1Q4 -6 8 -10", "#e2f8a8", 1.1),
-  "translate(102 40)",
-);
+/** Its own sprig of green, through the crown: a leaf leans, so it turns over behind. */
+const sprig = (dir: RedesignView) =>
+  group(
+    path("M0 2Q-10 -2 -9 -13Q1 -11 0 2Z", "#8fce58", ' stroke-width="1.9"') +
+      path("M0 2Q-1 -10 10 -14Q13 -2 0 2Z", "#8fce58", ' stroke-width="1.9"') +
+      line("M0 1Q-4 -5 -6 -9M0 1Q4 -6 8 -10", "#e2f8a8", 1.1),
+    dir === "up" ? "translate(98 40) scale(-1 1)" : "translate(102 40)",
+  );
 /** The long peak of an off-road helmet, against sun and mud. */
 const peak = (k: Kit, dir: RedesignView) => {
   if (dir === "up") return "";
@@ -107,7 +108,7 @@ const peak = (k: Kit, dir: RedesignView) => {
       );
 };
 const helmet = (k: Kit, dir: RedesignView) =>
-  sprig +
+  sprig(dir) +
   openHelmet(k, dir, {
     ink: INK,
     rim: EARTH.base,

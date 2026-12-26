@@ -5,6 +5,7 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { ABYSSAL_TEAM } from "../../apps/client/src/skins/collection-colours";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { isTailored } from "./redrawn-mythicals";
 import { EPIC_PROPS } from "../../apps/client/src/skins/epic-props";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
@@ -22,9 +23,10 @@ describe("Epic skins (3,500 coins)", () => {
     }
   });
 
-  it("tailor Hero Squad, Neon Campus, Starlight Idol, Grand Prix and the champions' own costumes front and back", () => {
-    const tailored = epics.filter((s) => SKIN_ART[s.id].accessories?.some((a) => a === "modern-hero" || a === "modern-campus" || a === "modern-idol" || a === "modern-racing" || a === "modern-kit"));
-    expect(tailored.length).toBe(18 * 4 + 11);
+  it("tailor Hero Squad, Neon Campus, Starlight Idol and the champions' own costumes front and back", () => {
+    // One drawn anew for 2.0 has its own cloth (skins/tailored/).
+    const tailored = epics.filter((s) => !isTailored(s.id) && SKIN_ART[s.id].accessories?.some((a) => a === "modern-hero" || a === "modern-campus" || a === "modern-idol" || a === "modern-racing" || a === "modern-kit"));
+    expect(tailored.length).toBe(18 * 3 + 11);
     // Costumes that are not a garment over the body: a wax capelet, a knitted
     // scarf, a jelly collar and cape, a geode on the shell.
     const pieces = ["duskveil-candlelight", "pyranda-fireside-knit", "glacelle-deep-glow"];

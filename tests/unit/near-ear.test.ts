@@ -39,9 +39,7 @@ const FULL_CROWNS = [
   "auralynx-stars-stripes",
 ];
 drawClassic();
-afterEach(() =>
-  [...EARED, "cindrake" as const].forEach((id) => useRedesign(id, null)),
-);
+afterEach(() => EARED.forEach((id) => useRedesign(id, null)));
 
 const drawn = (id: CharacterId, dir: Facing, skin?: string) => {
   useRedesign(id, POLISHED[id]!);
@@ -109,18 +107,6 @@ describe("the near ear and a hat", () => {
       ears.indexOf("near-ear"),
     );
     expect(flame).not.toContain("data-over-ear");
-  });
-
-  // Cindrake's horn grows from the side of its head: every other band and
-  // helmet went round under it already.
-  it("puts Cindrake's racing helmet on under its near horn", () => {
-    const { head, hat, flame } = drawn(
-      "cindrake",
-      "left",
-      "cindrake-grand-prix",
-    );
-    expect(head).toContain("skin-modern-racing");
-    expect(hat + flame).not.toContain("skin-modern-racing");
   });
 
   // It leant back off the head as it cheered, and the skull's line showed

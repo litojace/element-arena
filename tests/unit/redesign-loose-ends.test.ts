@@ -6,11 +6,10 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 
 /** What hangs or reaches over a redesigned face ends in something: a gat's
- * string in its bead, a headset's boom in its mic, never a bare line. */
+ * string in its bead, never a bare line. */
 const ENDS: [id: CharacterId, skin: string, stroke: string, width: string][] = [
   ["halcyra", "arirang", "#e8d0a0", "1"],
   ["mystowl", "arirang", "#e8d0a0", "1"],
-  ["shadopus", "grand-prix", "#2a2a36", "1.6"],
 ];
 afterEach(() => {
   for (const [id] of ENDS) useRedesign(id, null);
@@ -37,7 +36,7 @@ const circles = (svg: string) =>
     Number(m[2]),
   ]);
 
-describe("a line over a redesigned face ends in its bead or mic", () => {
+describe("a line over a redesigned face ends in its bead", () => {
   for (const [id, skin, stroke, width] of ENDS)
     it.each(["down", "left"] as const)(`${id} ${skin}, %s`, (dir) => {
       useRedesign(id, POLISHED[id]!);

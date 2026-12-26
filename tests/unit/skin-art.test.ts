@@ -114,8 +114,9 @@ describe("champion skin art", () => {
         ]);
       if (s.rarity === "epic")
         expect(
-          // An animated detail, the new collections' own signature, or
-          // costume pieces that light up in play (lume layers).
+          // An animated detail, the new collections' own signature, costume
+          // pieces that light up in play (lume layers), or a tailored
+          // costume's one steady light (grand-prix/props/soft-glow.ts).
           [
             extras,
             !!art.trail,
@@ -125,7 +126,11 @@ describe("champion skin art", () => {
               art.signature ||
               rigAssets(s.champion, { skin: s.id, stage: 1 }, ["down"]).some(
                 (a) => a.key.includes("~lume-"),
-              )
+              ) ||
+              creatureSvg(s.champion, "left", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('class="soft-glow"')
             ),
             art.mythic,
           ],

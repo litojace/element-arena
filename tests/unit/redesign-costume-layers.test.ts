@@ -104,7 +104,6 @@ describe("costumes on the redesigned champions", () => {
     ["hero-squad", "skin-modern-hero"],
     ["sky-pirates", "skin-modern-pirates"],
     ["sun-dynasty", "skin-modern-sun"],
-    ["grand-prix", "skin-modern-racing"],
   ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
     expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
       piece,

@@ -8,6 +8,7 @@ import { bandOf, fullCap, placesOf, type FullCap } from "../props/full-cap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { raceSuit, SUIT, zipFlap } from "../props/race-suit";
+import { steady } from "../props/soft-glow";
 import { BOULDER, tire } from "./tire";
 
 const INK = "#432a1a";
@@ -29,7 +30,9 @@ const zigzag = (on: Drape) => {
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linejoin="round" opacity="${seen}"/>`;
   // Its paint shines, softly and steadily, on the black.
   return (
-    [17, 15, 13, 11, 9].map((wide) => drawn(LIME.base, wide, 0.11)).join("") +
+    steady(
+      [17, 15, 13, 11, 9].map((wide) => drawn(LIME.base, wide, 0.11)).join(""),
+    ) +
     drawn(BLACK.deep, 6.6) +
     drawn(LIME.base, 4.2) +
     drawn("#fbffd8", 1.3, 0.9)
