@@ -672,6 +672,385 @@ index 00000000..26680bd9
 +    ),
 +  };
 +};
+diff --git a/apps/client/src/skins/tailored/arirang/duskveil/cloth.ts b/apps/client/src/skins/tailored/arirang/duskveil/cloth.ts
+new file mode 100644
+index 00000000..d9b4c9a1
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/duskveil/cloth.ts
+@@ -0,0 +1,21 @@
++import { fabric } from "../../fabric";
++
++/** Duskveil's outline in this skin. */
++export const INK = "#040e11";
++export const SHADE = [112, 134] as const;
++/** The rough vest: ramie dyed with persimmon juice. */
++export const PERSIMMON = fabric("hemp", "#d98a34", {
++    light: "#ffd08a",
++    deep: "#74380f",
++  }),
++  /** The sleeves: the same cloth before its dye. */
++  RAMIE = fabric("hemp", "#e9d9b4", { light: "#fffbe8", deep: "#8f7a54" }),
++  /** Its robe, in its own blue. */
++  BLUE = fabric("cotton", "#2391b8", { light: "#86dcf2", deep: "#0d3f57" });
++/** What it is mended with. */
++export const PATCHES = {
++  red: { base: "#c9503e", thread: "#ffe2b8" },
++  green: { base: "#5f8f4a", thread: "#f2f3c4" },
++  straw: { base: "#e6bd5c", thread: "#7d4f1a" },
++} as const;
++export const WOOD = { base: "#6b4a2c", lit: "#c79a62" };
+diff --git a/apps/client/src/skins/tailored/arirang/duskveil/dress.ts b/apps/client/src/skins/tailored/arirang/duskveil/dress.ts
+new file mode 100644
+index 00000000..2d5ea04c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/duskveil/dress.ts
+@@ -0,0 +1,197 @@
++import {
++  flat,
++  group,
++  line,
++  path,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { shoulderCloth } from "../../bodice";
++import { sewn, type Spot } from "../../drape";
++import { clothFill } from "../../fabric";
++import { fold, headShade, stitches } from "../../folds";
++import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
++import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
++import { jeogori, ROUND, sideOf, type Side } from "../jeogori";
++import { goblinClub } from "../props/goblin-club";
++import { rope } from "../props/straw";
++import { BLUE, INK, PATCHES, PERSIMMON, RAMIE, SHADE } from "./cloth";
++
++/**
++ * A goblin that has worn its one suit of clothes for a few hundred years: a
++ * torn vest, a robe mended all over, and its club through a belt of straw rope.
++ */
++type Patch = keyof typeof PATCHES;
++const patch = (kind: Patch, at: Spot, size: number, turn: number) => {
++  const { base, thread } = PATCHES[kind];
++  return sewn(
++    group(
++      path(
++        "M-6 -5Q0 -5.8 6 -4.8L5.8 5Q0 5.8 -5.8 5.2Z",
++        base,
++        ` stroke="${INK}" stroke-width="1"`,
++      ) +
++        stitches(
++          "M-4.4 -3.4Q0 -4.2 4.4 -3.2L4.2 3.5Q0 4.2 -4.2 3.7Z",
++          thread,
++          1,
++          1.9,
++        ),
++      `rotate(${turn})`,
++    ),
++    at,
++    size,
++  );
++};
++type Sewn = readonly [
++  kind: Patch,
++  u: number,
++  v: number,
++  size: number,
++  turn: number,
++];
++const ON_ROBE: Record<RedesignView, readonly Sewn[]> = {
++  down: [
++    ["red", 0.34, 157, 1.05, 8],
++    ["straw", -0.44, 161, 0.9, -12],
++  ],
++  left: [
++    ["red", -0.06, 158, 1, 8],
++    ["straw", 0.76, 160, 0.9, -10],
++  ],
++  up: [
++    ["green", -0.36, 156, 1.1, -8],
++    ["red", 0.4, 160, 0.95, 10],
++  ],
++};
++const ON_VEST: Record<RedesignView, readonly Sewn[]> = {
++  down: [["green", 0.56, 133, 0.86, -8]],
++  left: [["green", 0.5, 132, 0.86, 8]],
++  up: [
++    ["straw", 0.3, 128, 1, 8],
++    ["green", -0.5, 136, 0.86, -10],
++  ],
++};
++const mended = (patches: readonly Sewn[], side: Side) =>
++  patches
++    .map(([kind, u, v, size, turn]) =>
++      patch(kind, ROUND[side].spot(u, v), size, turn),
++    )
++    .join("");
++/** The vest's hem, worn to points. */
++const TORN: Record<Side, string> = {
++  front:
++    "M68.6 146L74 154L79 148.6L85 157L91 151L98 159L104 152L110 157.6L116 150.6L122 156L126 149L131.4 146",
++  side: "M71.6 146L77 154L82 149L88 157L95 151.6L102 159L108 152L114 157L120 150.6L125 155L131.4 146",
++};
++const FOOT = 146;
++const vest = jeogori({
++  cloth: PERSIMMON,
++  collar: RAMIE,
++  ink: INK,
++  shade: SHADE,
++  foot: FOOT,
++  hemmed: TORN,
++  over: (_, __, { dir }) => mended(ON_VEST[dir], sideOf(dir)),
++});
++/** The rope round it, its two ends hanging. */
++const belt = (dir: RedesignView) => {
++  const on = ROUND[sideOf(dir)],
++    round = rope(on.along(140), 4.8, INK);
++  if (dir === "up") return round;
++  const { x, y } = on.spot(dir === "left" ? 0.36 : -0.3, 140);
++  const end = (lean: number, long: number) =>
++    rope(
++      [
++        [x, y],
++        [x + lean * 0.6, y + long * 0.5],
++        [x + lean, y + long],
++      ],
++      3.4,
++      INK,
++    ) +
++    line(
++      `M${x + lean} ${y + long}l-2.4 5M${x + lean} ${y + long}l0.4 5.6M${x + lean} ${y + long}l2.8 4.6`,
++      INK,
++      2.6,
++    ) +
++    line(
++      `M${x + lean} ${y + long}l-2.4 5M${x + lean} ${y + long}l0.4 5.6M${x + lean} ${y + long}l2.8 4.6`,
++      "#e6bd5c",
++      1.2,
++    );
++  return (
++    round +
++    end(-5, 13) +
++    end(4, 17) +
++    rope(
++      [
++        [x - 3, y - 3.4],
++        [x + 0.4, y],
++        [x + 3, y + 3.6],
++      ],
++      4.4,
++      INK,
++    )
++  );
++};
++/** Its club, thrust through the belt behind it. */
++const CLUB: Record<RedesignView, readonly [at: Pt, turn: number]> = {
++  down: [[80, 147], -58],
++  left: [[110, 146], 60],
++  up: [[120, 147], 58],
++};
++const club = (dir: RedesignView): Piece => {
++  const [[x, y], turn] = CLUB[dir];
++  return (k) =>
++    group(goblinClub(k, INK), `translate(${x} ${y}) rotate(${turn})`);
++};
++export const dress = (view: TailorView) => {
++  const { dir } = view,
++    worn = (k: Kit) =>
++      wraithRobe(k, dir, BLUE, mended(ON_ROBE[dir], sideOf(dir))) +
++      vest(view)(k) +
++      belt(dir);
++  return dir === "up"
++    ? { over: (k: Kit) => worn(k) + club(dir)(k) }
++    : { under: club(dir), over: worn };
++};
++
++/** Wide sleeves of undyed ramie, a patch at the elbow. */
++const sleeve: Piece = (k) =>
++  k.form(
++    `${WRAITH_SLEEVE.edge}Z`,
++    clothFill(k, "sleeve", RAMIE, [116, 120, 150, 156]),
++    fold(
++      k,
++      "sf",
++      [
++        [122, 122],
++        [136, 134],
++        [138, 156],
++      ],
++      9,
++      RAMIE,
++    ) +
++      shoulderCloth(k, RAMIE) +
++      headShade(k, RAMIE, SHADE) +
++      group(
++        path(
++          "M-4.4 -4Q0 -4.6 4.4 -3.8L4.2 4Q0 4.6 -4.2 4.2Z",
++          PATCHES.red.base,
++          ` stroke="${INK}" stroke-width="1"`,
++        ) +
++          stitches(
++            "M-3 -2.6Q0 -3.2 3 -2.4L2.8 2.6Q0 3.2 -2.8 2.8Z",
++            PATCHES.red.thread,
++            0.9,
++            1.6,
++          ),
++        "translate(141 141) rotate(28)",
++      ) +
++      flat(WRAITH_SLEEVE.cuff, RAMIE.deep, 0.35) +
++      line("M126 148.4Q140 153.4 152 145.6", RAMIE.deep, 1.3, 0.9),
++    { outline: WRAITH_SLEEVE.edge },
++  );
++export const sleeves = (view: TailorView): TailoredLayers =>
++  wraithSleeves(view, sleeve);
+diff --git a/apps/client/src/skins/tailored/arirang/duskveil/headwear.ts b/apps/client/src/skins/tailored/arirang/duskveil/headwear.ts
+new file mode 100644
+index 00000000..4e418afc
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/duskveil/headwear.ts
+@@ -0,0 +1,92 @@
++import type { Pt } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import type { TailoredLayers, TailorView } from "../../types";
++import { strawCap, type StrawCap } from "../props/straw";
++import { INK } from "./cloth";
++
++/**
++ * A cap of straw pulled down over its own hood, whose tip comes out through
++ * the tuft. (Its horn is gone: horns came to the dokkaebi with pictures of
++ * Japan's oni.)
++ */
++const across = (points: readonly Pt[]): Pt[] =>
++  points.map(([x, y]): Pt => [200 - x, y]).reverse();
++const FRONT: Omit<StrawCap, "ink"> = {
++  neck: [
++    [91.4, 38],
++    [113.6, 40],
++  ],
++  swell: [
++    [67, 47],
++    [133, 46],
++  ],
++  foot: [
++    [51.4, 80],
++    [61, 71],
++    [78, 63.6],
++    [100, 60.6],
++    [122, 63],
++    [139, 70.6],
++    [148.6, 80],
++  ],
++  tuft: [
++    [84, 30],
++    [91, 22.6],
++    [102, 28],
++    [114, 25],
++    [121, 32],
++  ],
++};
++const CAP: Record<RedesignView, Omit<StrawCap, "ink">> = {
++  down: FRONT,
++  up: {
++    neck: [FRONT.neck[1], FRONT.neck[0]].map(([x, y]): Pt => [200 - x, y]) as [
++      Pt,
++      Pt,
++    ],
++    swell: [
++      [67, 46],
++      [133, 47],
++    ],
++    // Above the moon on its hood.
++    foot: [
++      [53, 71],
++      [64, 71.6],
++      [82, 71],
++      [100, 70.4],
++      [118, 71],
++      [136, 71.6],
++      [147.4, 71],
++    ],
++    tuft: across(FRONT.tuft),
++  },
++  left: {
++    neck: [
++      [85.6, 40],
++      [111, 41],
++    ],
++    swell: [
++      [66, 50],
++      [135, 49],
++    ],
++    foot: [
++      [53, 77],
++      [62, 67],
++      [78, 61],
++      [98, 63],
++      [118, 72],
++      [133, 82],
++      [143.6, 92],
++    ],
++    tuft: [
++      [77, 32],
++      [85, 24],
++      [98, 29],
++      [111, 26],
++      [119, 34],
++    ],
++  },
++};
++export const headwear = ({ dir }: TailorView): TailoredLayers => ({
++  head: { over: (k) => strawCap(k, { ...CAP[dir], ink: INK }) },
++});
+diff --git a/apps/client/src/skins/tailored/arirang/duskveil/index.ts b/apps/client/src/skins/tailored/arirang/duskveil/index.ts
+new file mode 100644
+index 00000000..7c0b851c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/duskveil/index.ts
+@@ -0,0 +1,19 @@
++import type { TailoredCostume } from "../../types";
++import { dress, sleeves } from "./dress";
++import { headwear } from "./headwear";
++import { lantern } from "./lantern";
++
++/**
++ * Duskveil "Dokkaebi": the playful goblin of the old tales in a torn vest and
++ * a mended robe, a straw cap on its hood, its knotted club through a rope belt
++ * and a goblin fire in its gourd lantern.
++ */
++export const DUSKVEIL: TailoredCostume = {
++  ownRight: true,
++  dress: (view) => ({
++    ...headwear(view),
++    ...lantern(view),
++    ...sleeves(view),
++    body: dress(view),
++  }),
++};
+diff --git a/apps/client/src/skins/tailored/arirang/duskveil/lantern.ts b/apps/client/src/skins/tailored/arirang/duskveil/lantern.ts
+new file mode 100644
+index 00000000..a5ec66e0
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/duskveil/lantern.ts
+@@ -0,0 +1,20 @@
++import { line } from "../../../../champion-redesign/kit";
++import type { TailoredLayers, TailorView } from "../../types";
++import { wraithCrook } from "../../wraith";
++import { gourdLantern } from "../props/gourd-lantern";
++import { INK, WOOD } from "./cloth";
++
++/** The goblin fire in its gourd, on its own crook in its own lamp's place. */
++export const lantern = ({ dir }: TailorView): TailoredLayers => {
++  const crook = wraithCrook(dir);
++  return {
++    tail: {
++      keep: "",
++      over: (k) =>
++        line(crook, INK, 7.4) +
++        line(crook, WOOD.base, 4.2) +
++        line("M155 124Q159 101 169 95", WOOD.lit, 1.6) +
++        gourdLantern(k, { from: [179, 99], ink: INK, back: dir === "up" }),
++    },
++  };
++};
 diff --git a/apps/client/src/skins/tailored/arirang/glacelle/cloth.ts b/apps/client/src/skins/tailored/arirang/glacelle/cloth.ts
 new file mode 100644
 index 00000000..d6a8adc1
@@ -1333,13 +1712,14 @@ index 00000000..48ea48d3
 +  });
 diff --git a/apps/client/src/skins/tailored/arirang/index.ts b/apps/client/src/skins/tailored/arirang/index.ts
 new file mode 100644
-index 00000000..0ac2c976
+index 00000000..d81af06d
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/index.ts
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,29 @@
 +import type { TailoredCostume } from "../types";
 +import { ASTRABUN } from "./astrabun";
 +import { COILEMUR } from "./coilemur";
++import { DUSKVEIL } from "./duskveil";
 +import { GLACELLE } from "./glacelle";
 +import { HALCYRA } from "./halcyra";
 +import { LUMOTH } from "./lumoth";
@@ -1348,11 +1728,13 @@ index 00000000..0ac2c976
 +import { TERRADON } from "./terradon";
 +import { TIDEFIN } from "./tidefin";
 +import { VOLTKIT } from "./voltkit";
++import { WOMBOLDER } from "./wombolder";
 +
 +/** Arirang, drawn anew for 2.0 (docs/arirang-references.md). */
 +export const ARIRANG: Readonly<Record<string, TailoredCostume>> = {
 +  "astrabun-arirang": ASTRABUN,
 +  "coilemur-arirang": COILEMUR,
++  "duskveil-arirang": DUSKVEIL,
 +  "glacelle-arirang": GLACELLE,
 +  "halcyra-arirang": HALCYRA,
 +  "lumoth-arirang": LUMOTH,
@@ -1361,6 +1743,7 @@ index 00000000..0ac2c976
 +  "terradon-arirang": TERRADON,
 +  "tidefin-arirang": TIDEFIN,
 +  "voltkit-arirang": VOLTKIT,
++  "wombolder-arirang": WOMBOLDER,
 +};
 diff --git a/apps/client/src/skins/tailored/arirang/jeogori.ts b/apps/client/src/skins/tailored/arirang/jeogori.ts
 new file mode 100644
@@ -2778,6 +3161,312 @@ index 00000000..5d3dc222
 +    ink,
 +    0.3,
 +  );
+diff --git a/apps/client/src/skins/tailored/arirang/props/goblin-club.ts b/apps/client/src/skins/tailored/arirang/props/goblin-club.ts
+new file mode 100644
+index 00000000..fa387d39
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/goblin-club.ts
+@@ -0,0 +1,41 @@
++import { dot, flat, line } from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++
++/**
++ * The dokkaebi's club: a branch as it grew, thick and full of knots at one end.
++ * Its grip is at (0, 0), its head up at (0, -44).
++ */
++const KNOTS = [
++  [-6.4, -45, 3.2],
++  [5.6, -39, 3],
++  [-5.4, -31.6, 2.6],
++  [3.8, -50, 2.4],
++] as const;
++export const goblinClub = (k: Kit, ink: string) =>
++  KNOTS.map(([x, y, r]) => dot(x * 1.2, y, r + 1.4, r + 1.4, ink)).join("") +
++  k.form(
++    "M-3.4 6Q-4.2 -8 -5.4 -20Q-9.6 -30 -9 -42Q-8.4 -53.6 0 -54Q8.8 -53.6 9 -42Q9.4 -30 5.2 -20Q4.2 -8 3.6 6Q0 8.4 -3.4 6Z",
++    k.linear(
++      "club",
++      [-9, -30, 9, -26],
++      [
++        [0, "#d79a5e"],
++        [0.4, "#9a6234"],
++        [1, "#4e2c16"],
++      ],
++    ),
++    line(
++      "M-2 2Q-2.6 -14 -4.6 -26M1.4 0Q1.8 -16 4.6 -30Q5.6 -38 3 -46",
++      "#4e2c16",
++      1.1,
++      0.6,
++    ) +
++      line("M-5.4 -46Q-4 -51 0.6 -51.4", "#ffdcae", 1.6, 0.8) +
++      flat("M4 -20Q9 -32 8 -46Q7 -52 1 -54H12V6H3Z", "#3a1f10", 0.24),
++  ) +
++  KNOTS.map(
++    ([x, y, r]) =>
++      dot(x, y, r, r * 0.92, "#b97b45") +
++      dot(x, y, r * 0.52, r * 0.48, "#5a3218") +
++      dot(x - r * 0.36, y - r * 0.4, r * 0.26, r * 0.22, "#ffe3bd"),
++  ).join("");
+diff --git a/apps/client/src/skins/tailored/arirang/props/golden-bull.ts b/apps/client/src/skins/tailored/arirang/props/golden-bull.ts
+new file mode 100644
+index 00000000..200e0888
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/golden-bull.ts
+@@ -0,0 +1,41 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++
++/**
++ * A little golden bull on a red cord: a champion wrestler of the ring wins a
++ * bull. It walks to the left; its cord's loop is at (0, 0).
++ */
++const BODY =
++  "M-9 11.6Q-9.6 8.2 -6.4 7.4Q-4 6.6 -2 7.4Q3 5.8 8 7.4Q10.6 8.6 10.4 12.4L10.2 19.6H6.8L6.4 15.8Q2.6 17.2 -0.6 15.8L-1 19.6H-4.4L-4.8 15.4Q-6.4 15.8 -8.2 14.6Q-9.4 13.6 -9 11.6Z";
++export const goldenBull = (
++  k: Kit,
++  { ink, size = 1 }: { ink: string; size?: number },
++) =>
++  line("M0 -1V6.4", ink, 3) +
++  line("M0 -1V6.4", "#e0413a", 1.5) +
++  group(
++    line("M-7.4 7.6Q-10.8 6.6 -10.6 3.4", ink, 3.2) +
++      line("M-4 7Q-1.8 5.6 -2.6 2.8", ink, 3.2) +
++      line("M-7.4 7.6Q-10.8 6.6 -10.6 3.4", "#fff0b8", 1.5) +
++      line("M-4 7Q-1.8 5.6 -2.6 2.8", "#fff0b8", 1.5) +
++      k.form(
++        BODY,
++        k.linear(
++          "bull",
++          [-6, 6, 5, 19],
++          [
++            [0, "#fff4b8"],
++            [0.4, "#f4c242"],
++            [1, "#a86a14"],
++          ],
++        ),
++        flat(
++          "M-1 15.8Q3 17.2 6.4 15.8L6.8 19.6H10.2V13Q6 15.6 -0.6 13.6Z",
++          "#8f5410",
++          0.4,
++        ) + line("M-2.4 8.6Q3 7 7.6 8.6", "#fffbe0", 1.1, 0.9),
++        { kind: "seam" },
++      ) +
++      dot(-6.4, 10.6, 0.9, 1, ink),
++    `scale(${size})`,
++  );
+diff --git a/apps/client/src/skins/tailored/arirang/props/gourd-lantern.ts b/apps/client/src/skins/tailored/arirang/props/gourd-lantern.ts
+new file mode 100644
+index 00000000..3e991aa5
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/gourd-lantern.ts
+@@ -0,0 +1,74 @@
++import {
++  airLight,
++  flat,
++  group,
++  line,
++  path,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { lit } from "../../glow";
++import type { Kit } from "../../types";
++
++/**
++ * A dried gourd hollowed out for a lantern, a round window cut in its side,
++ * with a goblin fire (dokkaebi-bul) for its light.
++ */
++const GOURD =
++  "M-3 6Q-8.6 8.4 -9 14Q-9 17.4 -7 19.6Q-15.6 23.4 -15.8 32.6Q-15.4 44.4 0 44.8Q15.4 44.4 15.8 32.6Q15.6 23.4 7 19.6Q9 17.4 9 14Q8.6 8.4 3 6Z";
++const WINDOW = "M-9.4 32.6A9.4 8.8 0 1 1 9.4 32.6A9.4 8.8 0 1 1 -9.4 32.6Z";
++const FLAME =
++    "M0 40Q-6.8 39.6 -6.4 33.6Q-6 29.8 -3 28.4Q-3 31 -1.4 31.4Q-1.8 26 2.4 23.6Q2 27.4 4.6 29.8Q7 32.4 6.2 35.6Q5 39.8 0 40Z",
++  HEART =
++    "M0.2 39Q-3.4 38.6 -3.2 35.4Q-2.6 33 -0.4 32.4Q0.2 30.4 1.6 29.6Q1.8 32 3.2 33.8Q4 38 0.2 39Z";
++export interface GourdLantern {
++  /** The end of what it hangs from. */
++  from: Pt;
++  ink: string;
++  /** Seen from behind, its window is on the other side. */
++  back?: boolean;
++}
++export const gourdLantern = (
++  k: Kit,
++  { from: [x, y], ink, back = false }: GourdLantern,
++) =>
++  group(
++    airLight(
++      0,
++      32,
++      26,
++      k.radial(
++        "goblin",
++        [0, 32, 26],
++        [
++          [0, "#5fd8ff", 0.5],
++          [1, "#5fd8ff", 0],
++        ],
++      ),
++    ) +
++      line("M0 -1V7", ink, 3.6) +
++      line("M0 -1V7", "#e6bd5c", 1.7) +
++      k.form(
++        GOURD,
++        k.radial(
++          "gourd",
++          [-5, 24, 26],
++          [
++            [0, "#fff0c2"],
++            [0.45, "#eeb95a"],
++            [1, "#a35f22"],
++          ],
++        ),
++        line("M-7.4 19.4Q0 22.6 7.4 19.4", "#8a4c18", 1.4, 0.6) +
++          line("M-5.8 11Q-5 8.8 -2.6 8.4", "#ffffff", 1.6, 0.8) +
++          (back
++            ? line("M-12 30Q-11 25 -7 23.4", "#ffffff", 1.8, 0.7)
++            : path(WINDOW, "#123a5c", ` stroke="${ink}" stroke-width="1.8"`) +
++              lit(flat(FLAME, "#3fb8ff") + flat(HEART, "#e4fbff"), "#5fd8ff")),
++      ) +
++      path(
++        "M-3.6 4.6Q0 3.2 3.6 4.6L3 7.6Q0 8.6 -3 7.6Z",
++        "#6b8f3a",
++        ` stroke="${ink}" stroke-width="1.4"`,
++      ),
++    `translate(${x} ${y})`,
++  );
+diff --git a/apps/client/src/skins/tailored/arirang/props/headband.ts b/apps/client/src/skins/tailored/arirang/props/headband.ts
+new file mode 100644
+index 00000000..549e552c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/headband.ts
+@@ -0,0 +1,126 @@
++import {
++  flat,
++  line,
++  path,
++  smooth,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { clothFill, type Fabric } from "../../fabric";
++import { flying } from "../../ribbon";
++import { headPast } from "../../round-head";
++import type { Kit } from "../../types";
++
++/**
++ * A wrestler's or a fighter's headband: a flat band that goes on round the
++ * head, knotted behind, its two ends hanging.
++ */
++export interface Headband {
++  cloth: Fabric;
++  ink: string;
++  /** Its upper edge over the brow, and how deep it is. */
++  y: number;
++  deep: number;
++  /** The same behind, where it sits lower. */
++  behind: number;
++}
++/** Its upper edge round the head in each view, from where it is highest. */
++const ROUND: Record<RedesignView, readonly Pt[]> = {
++  down: [
++    [48, 8],
++    [78, 0.8],
++    [100, 0],
++    [122, 0.8],
++    [152, 8],
++  ],
++  left: [
++    [48, 6],
++    [80, 0.6],
++    [102, 0.8],
++    [124, 4],
++    [152, 14],
++  ],
++  up: [
++    [48, -10],
++    [78, -1],
++    [100, 0],
++    [122, -1],
++    [152, -10],
++  ],
++};
++/** Where it is tied, measured from that edge's own height. */
++const TIED: Record<"left" | "up", Pt> = { left: [139.4, 9], up: [100, 0] };
++/** How each end runs from the knot. */
++const ENDS: Record<"left" | "up", readonly (readonly Pt[])[]> = {
++  left: [
++    [
++      [0, 0],
++      [9, 3],
++      [15, 12],
++      [14, 22],
++    ],
++    [
++      [0, 1],
++      [5, 9],
++      [6, 19],
++      [2, 28],
++    ],
++  ],
++  up: [
++    [
++      [-1, 1],
++      [-6, 9],
++      [-8, 20],
++      [-13, 29],
++    ],
++    [
++      [1, 1],
++      [6, 10],
++      [7, 20],
++      [12, 27],
++    ],
++  ],
++};
++const KNOT = "M-4.4 -4Q0 -6 4.4 -4Q6 0 4.4 4.2Q0 6 -4.4 4.2Q-6 0 -4.4 -4Z";
++export const headband = (
++  k: Kit,
++  dir: RedesignView,
++  { cloth, ink, y, deep, behind }: Headband,
++) => {
++  const top = dir === "up" ? behind : y,
++    at = (down: number) =>
++      smooth(
++        ROUND[dir].map(([px, py]): Pt => [px, top + py + down]),
++        false,
++      ),
++    middle = at(deep / 2);
++  const band =
++    k.cut(line(middle, ink, deep + 3.4), headPast(dir, 3)) +
++    k.cut(
++      line(middle, cloth.base, deep) +
++        line(at(deep * 0.24), cloth.light, deep * 0.2, 0.7) +
++        line(at(deep * 0.54), cloth.deep, 1, 0.5) +
++        line(at(deep * 0.88), cloth.deep, deep * 0.24, 0.45),
++      headPast(dir, 1.3),
++    );
++  if (dir === "down") return band;
++  const [x, low] = TIED[dir],
++    knotY = top + low + deep / 2;
++  const ends = ENDS[dir]
++    .map((run, i) =>
++      flying(
++        k,
++        `end${i}`,
++        run.map(([dx, dy]): Pt => [x + dx, knotY + dy]),
++        [5, 8.4],
++        cloth,
++      ),
++    )
++    .join("");
++  const knot = `<g transform="translate(${x} ${knotY})">${
++    path(KNOT, clothFill(k, "bandknot", cloth, [-4, -4, 4, 4])) +
++    flat("M-1.6 -4.4Q0.6 0 -1.6 4.8L0 4.8Q2 0 0 -4.6Z", cloth.deep, 0.7)
++  }</g>`;
++  // The ends hang from behind the band in profile, over the head from behind.
++  return dir === "left" ? ends + band + knot : band + ends + knot;
++};
 diff --git a/apps/client/src/skins/tailored/arirang/props/lucky-pouch.ts b/apps/client/src/skins/tailored/arirang/props/lucky-pouch.ts
 new file mode 100644
 index 00000000..ffd833fa
@@ -3387,6 +4076,127 @@ index 00000000..ca115347
 +    `translate(${x} ${y}) rotate(${lean.toFixed(1)})`,
 +  );
 +}
+diff --git a/apps/client/src/skins/tailored/arirang/props/straw.ts b/apps/client/src/skins/tailored/arirang/props/straw.ts
+new file mode 100644
+index 00000000..a5374340
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/straw.ts
+@@ -0,0 +1,115 @@
++import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
++import { twistedCord } from "../../edging";
++import type { Kit } from "../../types";
++
++/** Rice straw, as thatch, rope and rain capes are made of it. */
++export const STRAW = {
++  lit: "#fff0b4",
++  base: "#e6bd5c",
++  mid: "#c48f35",
++  deep: "#7d4f1a",
++};
++const n = (v: number) => v.toFixed(1);
++const between = (points: readonly Pt[], t: number): Pt => {
++  const at = t * (points.length - 1),
++    i = Math.min(points.length - 2, Math.floor(at)),
++    f = at - i,
++    [a, b] = [points[i], points[i + 1]];
++  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
++};
++/** The cut ends of straw along a line, each blade a little longer or shorter. */
++const LENGTHS = [3.6, 5.4, 3, 5, 4, 5.8, 3.2];
++const fringe = (edge: readonly Pt[], blades: number, down: 1 | -1) =>
++  Array.from({ length: blades }, (_, i) => {
++    const [x, y] = between(edge, (i + 0.5) / blades),
++      [gx, gy] = between(edge, (i + 1) / blades);
++    return `L${n(x)} ${n(y + LENGTHS[i % LENGTHS.length] * down)}L${n(gx)} ${n(gy)}`;
++  }).join("");
++
++/**
++ * The cone of straw that keeps rain off a sauce jar, worn as a cap: tied near
++ * its top, where the ends of the straw stand up in a tuft.
++ */
++export interface StrawCap {
++  /** Where it is tied, from left to right. */
++  neck: readonly [Pt, Pt];
++  /** How each side swells on its way down. */
++  swell: readonly [Pt, Pt];
++  /** Its lower edge, from left to right. */
++  foot: readonly Pt[];
++  /** The tips of the tuft over the knot. */
++  tuft: readonly Pt[];
++  ink: string;
++}
++const COLORS = (k: Kit, name: string, box: [number, number, number, number]) =>
++  k.linear(name, box, [
++    [0, STRAW.lit],
++    [0.42, STRAW.base],
++    [1, STRAW.mid],
++  ]);
++const curve = ([ax, ay]: Pt, [sx, sy]: Pt, [bx, by]: Pt) =>
++  `M${n(ax)} ${n(ay)}Q${n(sx)} ${n(sy)} ${n(bx)} ${n(by)}`;
++export function strawCap(k: Kit, { neck, swell, foot, tuft, ink }: StrawCap) {
++  const [l, r] = neck,
++    first = foot[0],
++    last = foot[foot.length - 1],
++    blades = 14;
++  /** One stalk from the knot to the lower edge, `t` across. */
++  const stalk = (t: number, reach = 1) => {
++    const end = between(foot, t),
++      from = between(neck, t),
++      by = between(swell, t);
++    return curve(from, by, [
++      by[0] + (end[0] - by[0]) * reach,
++      by[1] + (end[1] - by[1]) * reach,
++    ]);
++  };
++  const row = (from: number, count: number) =>
++    Array.from({ length: count }, (_, i) =>
++      stalk((i + from) / count, i % 3 === 1 ? 0.72 : 0.94),
++    ).join("");
++  const cone = k.form(
++    `${curve(l, swell[0], first)}${fringe(foot, blades, 1)}Q${n(swell[1][0])} ${n(swell[1][1])} ${n(r[0])} ${n(r[1])}Z`,
++    COLORS(k, "cone", [first[0] + 14, l[1], last[0] - 8, last[1]]),
++    line(row(0.5, 13), STRAW.mid, 1.5, 0.75) +
++      line(row(0.1, 11), STRAW.lit, 1.2, 0.8) +
++      line(row(0.35, 9), STRAW.deep, 0.9, 0.55) +
++      flat(
++        `${smooth(foot, false)}L${n(last[0])} ${n(last[1] + 9)}L${n(first[0])} ${n(first[1] + 9)}Z`,
++        STRAW.deep,
++        0.22,
++      ),
++  );
++  const stalks = tuft.map((tip, i) => {
++    const [x, y] = between(neck, (i + 0.5) / tuft.length);
++    return `M${n(x)} ${n(y)}Q${n(x + (tip[0] - x) * 0.3)} ${n(y + (tip[1] - y) * 0.6)} ${n(tip[0])} ${n(tip[1])}`;
++  });
++  // Each stalk over the last, from the outside in.
++  const spray = [...stalks.keys()]
++    .sort(
++      (a, b) =>
++        Math.abs(b - (stalks.length - 1) / 2) -
++        Math.abs(a - (stalks.length - 1) / 2),
++    )
++    .map(
++      (i) =>
++        line(stalks[i], ink, 7) +
++        line(stalks[i], i % 2 ? STRAW.base : STRAW.lit, 3.6) +
++        line(stalks[i], STRAW.mid, 0.9, 0.7),
++    )
++    .join("");
++  const tie: Pt[] = [
++    [l[0] - 1.4, l[1] - 1],
++    [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2 + 1.8],
++    [r[0] + 1.4, r[1] - 1],
++  ];
++  return cone + spray + rope(tie, 5.4, ink);
++}
++/** Rope laid from it. */
++export const rope = (run: readonly Pt[], width: number, ink: string) =>
++  twistedCord(
++    run,
++    width,
++    [STRAW.base, STRAW.deep, ink],
++    Math.max(6, Math.round(width * 1.6)),
++  );
 diff --git a/apps/client/src/skins/tailored/arirang/props/tal.ts b/apps/client/src/skins/tailored/arirang/props/tal.ts
 new file mode 100644
 index 00000000..25a8df31
@@ -4157,10 +4967,10 @@ index 00000000..9f909a26
 +};
 diff --git a/apps/client/src/skins/tailored/arirang/tidefin/arms.ts b/apps/client/src/skins/tailored/arirang/tidefin/arms.ts
 new file mode 100644
-index 00000000..c43e201d
+index 00000000..5a9edb6b
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/tidefin/arms.ts
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,70 @@
 +import type { Pt } from "../../../../champion-redesign/kit";
 +import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 +import { slungProp } from "../../../modern-designs";
@@ -4215,14 +5025,18 @@ index 00000000..c43e201d
 +  down: { float: [43.6, 144], paw: [53, 138], wrist: [60, 130.6] },
 +  left: { float: [45, 145], paw: [54, 139], wrist: [61, 131] },
 +};
-+const float = ({ armsDir, small }: TailorView): TailoredLayers => {
++const float = (view: TailorView): TailoredLayers => {
 +  // Its arms are never drawn from behind (TailorView.armsDir).
-+  const dir = armsDir === "left" ? "left" : "down",
++  const dir = view.armsDir === "left" ? "left" : "down",
 +    { float: at, paw, wrist } = HELD[dir];
 +  return inPawOut(
-+    dir,
-+    { fur: PAW, at: paw, lean: -24, back: 1, wrist, size: 0.88 },
-+    (k) => slungProp("tewak", tewak(k, { at, r: 14.6, ink: INK, small })),
++    view,
++    { fur: PAW, at: paw, lean: -24, wrist, size: 0.88 },
++    (k) =>
++      slungProp(
++        "tewak",
++        tewak(k, { at, r: 14.6, ink: INK, small: view.small }),
++      ),
 +  );
 +};
 +export const arms = (view: TailorView): TailoredLayers =>
@@ -4658,10 +5472,10 @@ index 00000000..51efd717
 +  seatOf(k, view.dir, SUIT) + jacket(view)(k);
 diff --git a/apps/client/src/skins/tailored/arirang/voltkit/arms.ts b/apps/client/src/skins/tailored/arirang/voltkit/arms.ts
 new file mode 100644
-index 00000000..d58f9a24
+index 00000000..7b4d6670
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/voltkit/arms.ts
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,57 @@
 +import type { Pt } from "../../../../champion-redesign/kit";
 +import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 +import type { RedesignView } from "../../../../champion-redesign/registry";
@@ -4689,7 +5503,6 @@ index 00000000..d58f9a24
 +  foot: Pt;
 +  paw: Pt;
 +  wrist: Pt;
-+  back: 1 | -1;
 +}
 +const HELD: Record<RedesignView, Held> = {
 +  down: {
@@ -4697,34 +5510,29 @@ index 00000000..d58f9a24
 +    foot: [60, 160],
 +    paw: [54.6, 151],
 +    wrist: [61, 140],
-+    back: 1,
 +  },
 +  left: {
 +    drum: [44, 132],
 +    foot: [60, 162],
 +    paw: [55, 153],
 +    wrist: [64, 140],
-+    back: 1,
 +  },
 +  up: {
 +    drum: [157, 129],
 +    foot: [140, 160],
 +    paw: [145.4, 151],
 +    wrist: [139, 140],
-+    back: -1,
 +  },
 +};
-+const drum = (dir: RedesignView): TailoredLayers => {
-+  const { drum: at, foot, paw, wrist, back } = HELD[dir],
++const drum = (view: TailorView): TailoredLayers => {
++  const { drum: at, foot, paw, wrist } = HELD[view.armsDir],
 +    lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-+  return inPawOut(
-+    dir,
-+    { fur: PAW, at: paw, lean, back, wrist, size: 0.9 },
-+    (k) => slungProp("sogo", sogo(k, { at, foot, r: 15, ink: INK })),
++  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.9 }, (k) =>
++    slungProp("sogo", sogo(k, { at, foot, r: 15, ink: INK })),
 +  );
 +};
 +export const arms = (view: TailorView): TailoredLayers =>
-+  holding(sleeves(view), drum(view.armsDir));
++  holding(sleeves(view), drum(view));
 diff --git a/apps/client/src/skins/tailored/arirang/voltkit/cloth.ts b/apps/client/src/skins/tailored/arirang/voltkit/cloth.ts
 new file mode 100644
 index 00000000..c2dcef64
@@ -5215,6 +6023,386 @@ index 00000000..1dd568f3
 +    0.28,
 +  );
 +};
+diff --git a/apps/client/src/skins/tailored/arirang/wombolder/cloth.ts b/apps/client/src/skins/tailored/arirang/wombolder/cloth.ts
+new file mode 100644
+index 00000000..9e179f74
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/wombolder/cloth.ts
+@@ -0,0 +1,16 @@
++import { fabric } from "../../fabric";
++
++/** Wombolder's outline in this skin. */
++export const INK = "#155257";
++/** How far down the head shades jacket and sleeves. */
++export const SHADE = [113, 131] as const;
++/** The short work jacket: bleached hemp. */
++export const WHITE = fabric("cotton", "#f8f4e8", {
++    light: "#ffffff",
++    deep: "#a3a396",
++  }),
++  /** The shorts of the blue side. */
++  BLUE = fabric("cotton", "#2c62c8", { light: "#8fb8ff", deep: "#142e70" }),
++  /** The band the other wrestler takes hold of. */
++  RED = fabric("cotton", "#dc3a34", { light: "#ff9d88", deep: "#7e1622" }),
++  TOWEL = fabric("cotton", "#fdfaf0", { light: "#ffffff", deep: "#b3aca0" });
+diff --git a/apps/client/src/skins/tailored/arirang/wombolder/dress.ts b/apps/client/src/skins/tailored/arirang/wombolder/dress.ts
+new file mode 100644
+index 00000000..834d82b1
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/wombolder/dress.ts
+@@ -0,0 +1,118 @@
++import { line, type Pt } from "../../../../champion-redesign/kit";
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
++import type { SleeveCut } from "../../sleeve";
++import type { Kit, TailorView } from "../../types";
++import { jeogori, ROUND, sideOf } from "../jeogori";
++import { BLUE, INK, SHADE, TOWEL, WHITE } from "./cloth";
++import { charm, waistRound } from "./satba";
++import { seat } from "./shorts";
++
++/**
++ * As the wrestlers in the old genre paintings: a short white jacket with its
++ * sleeves pushed up, tucked under the satba, and a towel round the neck.
++ */
++const FOOT = 147;
++/** Each end of the towel, from the neck down. */
++const TOWEL_ENDS: Record<
++  Exclude<TailorView["facing"], "up">,
++  readonly (readonly [run: readonly Pt[], wide: number])[]
++> = {
++  down: [
++    [
++      [
++        [84, 106],
++        [79.6, 118],
++        [78, 139],
++      ],
++      6,
++    ],
++    [
++      [
++        [116, 106],
++        [120.4, 118],
++        [121, 135],
++      ],
++      6,
++    ],
++  ],
++  left: [
++    [
++      [
++        [98, 106],
++        [92, 118],
++        [88, 137],
++      ],
++      6,
++    ],
++  ],
++  right: [
++    [
++      [
++        [98, 106],
++        [92, 118],
++        [88, 137],
++      ],
++      6,
++    ],
++  ],
++};
++const towel = (k: Kit, facing: TailorView["facing"]) =>
++  facing === "up"
++    ? ""
++    : TOWEL_ENDS[facing]
++        .map(([[a, b, c], half], i) => {
++          const stripe = (y: number) =>
++            line(
++              `M${c[0] - half} ${c[1] + y}L${c[0] + half} ${c[1] + y + 0.6}`,
++              BLUE.base,
++              1.7,
++            );
++          return k.form(
++            `M${a[0] - half + 1} ${a[1]}Q${b[0] - half} ${b[1]} ${c[0] - half} ${c[1]}L${c[0] + half} ${c[1] + 0.6}Q${b[0] + half} ${b[1]} ${a[0] + half - 1} ${a[1]}Z`,
++            clothFill(k, `towel${i}`, TOWEL, [
++              c[0] - half,
++              b[1] - 4,
++              c[0] + half,
++              c[1],
++            ]),
++            fold(k, `towelf${i}`, [a, b, c], 4, TOWEL, { depth: 0.55 }) +
++              stripe(-5.6) +
++              stripe(-3),
++          );
++        })
++        .join("");
++const jacket = jeogori({
++  cloth: WHITE,
++  collar: WHITE,
++  ink: INK,
++  shade: SHADE,
++  foot: FOOT,
++});
++export const dress = (view: TailorView) => (k: Kit) => {
++  const on = ROUND[sideOf(view.dir)];
++  return (
++    seat(k, view) +
++    jacket(view)(k) +
++    towel(k, view.facing) +
++    waistRound(k, on, view.facing) +
++    charm(k, on, view.dir)
++  );
++};
++
++const SLEEVE: SleeveCut = {
++  fabric: WHITE,
++  ink: INK,
++  ease: [2.4, 3, 4],
++  cuff: { fabric: WHITE, share: 0.26, line: WHITE.deep },
++  crush: 0.5,
++};
++const PUSHED_UP = 0.46;
++const { front, side, far } = ARM_POSES.wombolder;
++export const sleeves = pairOfSleeves(SLEEVE, {
++  front: endingAt(front, PUSHED_UP),
++  near: endingAt(side, PUSHED_UP),
++  far: endingAt(far, PUSHED_UP),
++});
+diff --git a/apps/client/src/skins/tailored/arirang/wombolder/index.ts b/apps/client/src/skins/tailored/arirang/wombolder/index.ts
+new file mode 100644
+index 00000000..247ed3e6
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/wombolder/index.ts
+@@ -0,0 +1,30 @@
++import type { TailoredCostume } from "../../types";
++import { headband } from "../props/headband";
++import { INK, RED } from "./cloth";
++import { dress, sleeves } from "./dress";
++import { shorts } from "./shorts";
++
++/**
++ * Wombolder "Ssireum": a wrestler of the sand ring in white jacket and blue
++ * shorts, the red satba round waist and thigh, a towel round the neck, and the
++ * golden bull it won.
++ */
++export const WOMBOLDER: TailoredCostume = {
++  ownCrest: true,
++  ownRight: true,
++  dress: (view) => ({
++    ...sleeves(view),
++    ...shorts(view),
++    body: { over: dress(view) },
++    head: {
++      over: (k) =>
++        headband(k, view.dir, {
++          cloth: RED,
++          ink: INK,
++          y: 61,
++          deep: 9,
++          behind: 68,
++        }),
++    },
++  }),
++};
+diff --git a/apps/client/src/skins/tailored/arirang/wombolder/satba.ts b/apps/client/src/skins/tailored/arirang/wombolder/satba.ts
+new file mode 100644
+index 00000000..f165dece
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/wombolder/satba.ts
+@@ -0,0 +1,82 @@
++import { line, type Pt } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import type { Drape } from "../../drape";
++import { clothFill } from "../../fabric";
++import { fading, fold } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldenBull } from "../props/golden-bull";
++import { INK, RED } from "./cloth";
++
++/**
++ * The satba, a long band of cotton that goes once round the waist and once
++ * round the right thigh: each wrestler holds on to the other's.
++ */
++const n = (v: number) => v.toFixed(1);
++/** Where the two rounds meet, on the wearer's right hip. */
++const HIP: Partial<Record<TailorView["facing"], number>> = {
++  down: -0.62,
++  right: 0.34,
++  up: 0.66,
++};
++export const waistRound = (k: Kit, on: Drape, facing: TailorView["facing"]) => {
++  const round = k.form(
++    on.band(137, 146.4),
++    clothFill(k, "satba", RED, [70, 138, 130, 146]),
++    line(on.level(139.6), RED.light, 1.1, 0.75) +
++      line(on.level(142), RED.deep, 1, 0.7) +
++      line(on.level(145), RED.deep, 1.4, 0.55) +
++      fading(k, "satbafar", on.down(1, 134, 150), 13, RED.deep, 0.6, true),
++  );
++  const hip = HIP[facing];
++  if (hip === undefined) return round;
++  // From the knot, the band goes on down to the thigh.
++  const { x, y } = on.spot(hip, 142),
++    down: readonly Pt[] = [
++      [x, y],
++      [x - 1.4, y + 7],
++      [x - 1, y + 13],
++    ];
++  return (
++    round +
++    k.form(
++      `M${n(x - 5)} ${n(y - 1)}Q${n(x - 6.6)} ${n(y + 6)} ${n(x - 6)} ${n(y + 13)}H${n(x + 4.6)}Q${n(x + 4)} ${n(y + 6)} ${n(x + 5)} ${n(y - 1)}Z`,
++      clothFill(k, "satbadown", RED, [x - 6, y, x + 5, y + 12]),
++      fold(k, "satbaf", down, 4, RED, { depth: 0.6 }),
++    ) +
++    k.form(
++      `M${n(x - 6.4)} ${n(y - 5)}Q${n(x)} ${n(y - 8)} ${n(x + 6.4)} ${n(y - 5)}Q${n(x + 8.4)} ${n(y)} ${n(x + 6)} ${n(y + 5)}Q${n(x)} ${n(y + 7.4)} ${n(x - 6)} ${n(y + 5)}Q${n(x - 8.4)} ${n(y)} ${n(x - 6.4)} ${n(y - 5)}Z`,
++      clothFill(k, "satbaknot", RED, [x - 6, y - 6, x + 6, y + 6]),
++      line(
++        `M${n(x - 2)} ${n(y - 6)}Q${n(x + 1)} ${n(y)} ${n(x - 2)} ${n(y + 6)}`,
++        RED.deep,
++        1.2,
++        0.9,
++      ),
++    )
++  );
++};
++/** The round on the thigh, over the leg of the shorts whose middle is at `x`. */
++export const thighRound =
++  (x: number): Piece =>
++  (k) =>
++    k.form(
++      `M${x - 16} 151.4Q${x} 155.8 ${x + 15} 151.4L${x + 15} 157.4Q${x} 162 ${x - 16.6} 157.4Z`,
++      clothFill(k, "thigh", RED, [x - 14, 152, x + 14, 161]),
++      line(`M${x - 15} 153.4Q${x} 157.8 ${x + 15} 153.4`, RED.light, 1, 0.7) +
++        line(`M${x - 15} 155.4Q${x} 159.8 ${x + 15} 155.4`, RED.deep, 1, 0.75),
++    );
++/** Which leg wears it: the wearer's right, near when it faces right. */
++export const thighOf = (facing: TailorView["facing"]): "legL" | "legR" =>
++  facing === "down" || facing === "left" ? "legL" : "legR";
++/** The prize hangs from the band, on the other hip. */
++const CHARM: Record<RedesignView, readonly [u: number, size: number] | null> = {
++  down: [0.5, 1],
++  left: [-0.6, 0.94],
++  up: null,
++};
++export const charm = (k: Kit, on: Drape, dir: RedesignView) => {
++  const at = CHARM[dir];
++  if (!at) return "";
++  const { x, y } = on.spot(at[0], 143);
++  return `<g transform="translate(${n(x)} ${n(y)})">${goldenBull(k, { ink: INK, size: at[1] })}</g>`;
++};
+diff --git a/apps/client/src/skins/tailored/arirang/wombolder/shorts.ts b/apps/client/src/skins/tailored/arirang/wombolder/shorts.ts
+new file mode 100644
+index 00000000..a30fc676
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/wombolder/shorts.ts
+@@ -0,0 +1,104 @@
++import { flat, line } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
++import { BLUE } from "./cloth";
++import { thighOf, thighRound } from "./satba";
++
++/**
++ * Wide cotton shorts that end above the knee, a white line round each leg. The
++ * belly lies over the legs, so both wear them.
++ */
++const leg =
++  (x: number): Piece =>
++  (k) => {
++    const hem = (y: number) =>
++      `M${x - 16.4} ${y}Q${x} ${y + 4.6} ${x + 16.4} ${y}`;
++    return k.form(
++      `M${x - 13} 146H${x + 13}Q${x + 15.6} 154 ${x + 16.6} 164.4Q${x} 169.4 ${x - 16.6} 164.4Q${x - 15.6} 154 ${x - 13} 146Z`,
++      clothFill(k, "short", BLUE, [x - 14, 150, x + 14, 164]),
++      fold(
++        k,
++        "sf",
++        [
++          [x + 3, 150],
++          [x + 5, 158],
++          [x + 4, 167],
++        ],
++        6,
++        BLUE,
++        { depth: 0.6 },
++      ) +
++        line(hem(162), "#ffffff", 2) +
++        flat(
++          `M${x - 18} 164.6Q${x} 169 ${x + 18} 164.6V170H${x - 18}Z`,
++          BLUE.deep,
++          0.4,
++        ),
++    );
++  };
++const MIDDLE: Record<RedesignView, readonly [number, number]> = {
++  down: [83, 117],
++  left: [88, 112],
++  up: [83, 117],
++};
++export const shorts = ({ dir, facing }: TailorView): TailoredLayers => {
++  const [left, right] = MIDDLE[dir],
++    bound = thighOf(facing);
++  const worn = (x: number, part: typeof bound): Piece =>
++    part === bound ? (k) => leg(x)(k) + thighRound(x)(k) : leg(x);
++  return {
++    legL: { over: worn(left, "legL") },
++    legR: { over: worn(right, "legR") },
++  };
++};
++
++/** The part on the belly, cut between the legs. */
++const CUT: Record<"front" | "side", { seat: string; hem: string }> = {
++  front: {
++    seat: "M69 144H131L134 163Q118 169 102.6 165L100 158.6L97.4 165Q82 169 66 163Z",
++    hem: "M67 160.4Q82 166.4 98.4 162.2M133 160.4Q118 166.4 101.6 162.2",
++  },
++  side: {
++    seat: "M71.4 144H131L133.6 163Q118 169 102.6 165.4L100 161L97.4 165.4Q83 169 69.4 163.4Z",
++    hem: "M70 160.8Q83 166.4 98.2 162.8M133 160.4Q118 166.4 101.8 162.8",
++  },
++};
++export const seat = (k: Kit, { dir, facing }: TailorView) => {
++  const { seat: cut, hem } = CUT[dir === "left" ? "side" : "front"],
++    [left, right] = MIDDLE[dir];
++  return k.form(
++    cut,
++    clothFill(k, "seat", BLUE, [70, 148, 130, 162]),
++    fold(
++      k,
++      "seatl",
++      [
++        [80, 148],
++        [77, 156],
++        [78, 167],
++      ],
++      -5,
++      BLUE,
++      { depth: 0.6 },
++    ) +
++      fold(
++        k,
++        "seatr",
++        [
++          [120, 148],
++          [123, 156],
++          [122, 167],
++        ],
++        5,
++        BLUE,
++        { depth: 0.6 },
++      ) +
++      line("M100 146V160", BLUE.deep, 1.3, 0.8) +
++      line(hem, "#ffffff", 2) +
++      (facing === "left"
++        ? ""
++        : thighRound(facing === "down" ? left : right)(k)),
++  );
++};
 diff --git a/apps/client/src/skins/tailored/bodice.ts b/apps/client/src/skins/tailored/bodice.ts
 index e99d2150..0e0824da 100644
 --- a/apps/client/src/skins/tailored/bodice.ts
@@ -5347,50 +6535,3 @@ index ff559700..b8707fc9 100644
  
  /** For a review and the tests: puts them on, as the game will. */
  export const offerWaiting = () => {
-diff --git a/tests/visual/backdrop-behind-head.spec.ts b/tests/visual/backdrop-behind-head.spec.ts
-index 2f9b806b..352bfa40 100644
---- a/tests/visual/backdrop-behind-head.spec.ts
-+++ b/tests/visual/backdrop-behind-head.spec.ts
-@@ -1,5 +1,5 @@
- import { expect, test } from "@playwright/test";
--import { showAskedCast } from "./cast";
-+import { showVersionOne } from "./cast";
- import { resolve } from "node:path";
- import { fileURLToPath } from "node:url";
- 
-@@ -11,6 +11,10 @@ import { fileURLToPath } from "node:url";
-  * missing). Backdrops are placed by skins/head-fit.ts `backdropBehindHead`,
-  * which marks them `data-backdrop="x y r"`. Measured in pixels: each head
-  * layer drawn on its own against the marked disc.
-+ *
-+ * Both moons belong to version 1's drawings: on the 2.0 bodies the tailored
-+ * costumes took their place (skins/tailored/preview.ts), so this asks for
-+ * version 1's champions.
-  */
- const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
- 
-@@ -22,7 +26,7 @@ test("backdrops behind the head show at least two thirds in profile", async ({
-     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
-   );
-   await page.goto("/backdrop-page");
--  await showAskedCast(page);
-+  await showVersionOne(page);
-   // tsx names inner functions with a helper the page lacks.
-   await page.evaluate("window.__name = (f) => f");
-   const found: { key: string; hidden: number }[] = await page.evaluate(
-diff --git a/tests/visual/cast.ts b/tests/visual/cast.ts
-index 164267dc..7909f585 100644
---- a/tests/visual/cast.ts
-+++ b/tests/visual/cast.ts
-@@ -22,3 +22,11 @@ export async function showAskedCast(page: Page) {
-   if (VISUAL_CAST)
-     await page.evaluate(() => import("/redesign.ts" as string).then(() => {}));
- }
-+
-+/** Version 1's champions and bosses in any run, for a spec about their own drawings. */
-+export async function showVersionOne(page: Page) {
-+  await page.evaluate(() => {
-+    (window as { __redesign?: null }).__redesign = null;
-+    return import("/redesign.ts" as string).then(() => {});
-+  });
-+}
