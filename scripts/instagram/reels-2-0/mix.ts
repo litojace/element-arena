@@ -1,0 +1,77 @@
+/**
+ * Mixes a 2.0 Reel's sound (README.md here) from what sound.spec.ts rendered:
+ * its song, its fights' own sounds, each under its picture, and its few other
+ * hits (reels.ts), by ../hits-mix.ts. Writes OUT/sound/<reel>.wav, which
+ * edit.ts levels, and lists what sounds when.
+ */
+import { readFileSync } from "node:fs";
+import { mixHits, type TimedHit } from "../hits-mix";
+import {
+  RATE,
+  loudest,
+  readWav,
+  writeWav,
+  type Sound,
+} from "../launch-reel/pcm";
+import { FPS, OUT } from "./plan";
+import type { Reel } from "./reel";
+import { SCENES } from "./scenes";
+import { cutsOf, framesOf } from "./timing";
+
+/** A fight's sound rings on past its last frame this long (s), fading. */
+const RING_ON = 0.4;
+/** The window its loudest moment is found by (s), as hits-mix.ts places it. */
+const PEAK = 0.02;
+
+/** `sound` from `from` for `seconds`, and then its ring, fading out. */
+export function part(sound: Sound, from: number, seconds: number): Sound {
+  const a = Math.round(from * RATE) * 2;
+  const full = Math.round(seconds * RATE) * 2;
+  const ring = Math.round(RING_ON * RATE) * 2;
+  return sound
+    .slice(a, a + full + ring)
+    .map((v, i) => (i < full ? v : v * (1 - (i - full) / ring)));
+}
+
+export function mix(name: string, reel: Reel) {
+  const cuts = cutsOf(reel);
+  const read = (file: string) => readWav(`${OUT}/sound/${file}.wav`);
+  const fights = reel.shots.flatMap(({ film, sound: db }, i) => {
+    if (db === undefined) return [];
+    const { start, from, frames } = cuts[i];
+    const sound = part(
+      read(film),
+      (SCENES[film].warm + from) / FPS,
+      frames / FPS,
+    );
+    const at = start / FPS + loudest(sound, PEAK).at;
+    const { blows } = JSON.parse(
+      readFileSync(`${OUT}/dumps/${film}-pick.json`, "utf8"),
+    ) as { blows: number[] };
+    // The song steps back for each blow the shot shows.
+    const steps = blows
+      .map((blow) => blow - from / FPS)
+      .filter((blow) => blow >= 0 && blow < frames / FPS)
+      .map((blow) => ({
+        what: `${film}: a blow`,
+        at: start / FPS + blow,
+        sounds: [],
+      }));
+    return [{ what: film, at, soft: true, sounds: [{ sound, db }] }, ...steps];
+  });
+  const others = reel.hits.map(({ what, shot, at, sounds, soft }) => ({
+    what,
+    at: (cuts.at(shot)!.start + at) / FPS,
+    soft,
+    sounds: Object.entries(sounds).map(([clip, db]) => ({
+      sound: read(clip),
+      db,
+    })),
+  }));
+  const timed: (TimedHit & { what: string })[] = [...fights, ...others];
+  for (const { what, at } of timed)
+    console.log(`  ${at.toFixed(2)} s  ${what}`);
+  const file = `${OUT}/sound/${name}.wav`;
+  writeWav(file, mixHits(read(`${name}-song`), timed, framesOf(cuts) / FPS));
+  return file;
+}

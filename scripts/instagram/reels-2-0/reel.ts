@@ -1,0 +1,62 @@
+/** What a 2.0 Reel is (README.md here), and how it is cut on its song. */
+import { beatFrames, type Song } from "./beats";
+import type { MomentName } from "./game-sound";
+import { FPS } from "./plan";
+import type { Line } from "./words";
+
+export type Reel = {
+  /** The song, and how many seconds into it the Reel starts. */
+  song: { track: Song; from: number };
+  /**
+   * The few game sounds that no fight makes, each on frame `at` of its shot
+   * (-1: the end card), its loudest moment against the song's level (dB).
+   */
+  hits: {
+    what: string;
+    shot: number;
+    at: number;
+    sounds: Partial<Record<MomentName, number>>;
+    /** Small enough that the song stays as it is under it. */
+    soft?: true;
+  }[];
+  /** Each shot's film (OUT/raw/<film>.mp4), and the part of it that shows. */
+  shots: {
+    film: string;
+    from: number;
+    seconds: number;
+    cut?: boolean;
+    /** Its fight is heard, its loudest moment at this level (as `hits`). */
+    sound?: number;
+  }[];
+  /** The lines, each over the shots `on` (first and last, from 0). */
+  lines: (Line & {
+    on: [first: number, last: number];
+    /** Its film draws it, behind its figures (lineup-picture.py). */
+    behind?: true;
+  })[];
+  /** `cut`: it starts where the last shot's picture already is, no crossfade. */
+  end: { colour: string; seconds: number; cut?: boolean };
+};
+
+/**
+ * A Reel opens on a blow, `BLOW` frames in, on its song's downbeat; its cuts
+ * fall on beats counted from there.
+ */
+export const BLOW = 9;
+export const cutsOn = (song: Song) => {
+  const onBeat = (n: number) => Math.round(BLOW + n * beatFrames(song));
+  return {
+    /** Seconds to beat `n`. */
+    until: (n: number) => onBeat(n) / FPS,
+    /** Seconds between two beats. */
+    beats: (from: number, to: number) => (onBeat(to) - onBeat(from)) / FPS,
+  };
+};
+
+/** The end card's call to play, and what is heard under it. */
+export const PLAY_FREE: Reel["hits"][number] = {
+  what: "Play free",
+  shot: -1,
+  at: 0,
+  sounds: { go: 0, knockout: -2 },
+};

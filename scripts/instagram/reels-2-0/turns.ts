@@ -1,0 +1,156 @@
+/**
+ * How calmly a filmed fight's fighters turn (README.md here), from its
+ * snapshots: the owner stopped a Reel whose fighters turned nearly every
+ * frame. cast.ts refuses a play that is not calm.
+ */
+import {
+  AnimationController,
+  facing,
+} from "../../../apps/client/src/animation/controller";
+import {
+  CHARACTERS,
+  unpackSnapshot,
+  type Fighter,
+  type WireSnapshot,
+} from "../../../packages/shared/src/index";
+import { FPS } from "./plan";
+
+/** Milliseconds a cast's pose lasts, as the game's own (controls.ts, castDuration). */
+const CAST = { basic: 220, skill: 360, ultimate: 650 };
+/** Slower than this a fighter stands, and looks where it aims (arena-scene.ts). */
+const STANDS = 12;
+
+/** The shortest a facing may last (s), and the most turns a second. */
+export const CALM = { held: 0.25, turns: 1.5 };
+
+export type Turns = {
+  /** Its turns a second. */
+  rate: number;
+  /** Facings that last less than CALM.held. */
+  flicks: number;
+  /** Times it walks back the way it just came, within CALM.held. */
+  reversals: number;
+};
+
+/** Whether it walks itself; one that moves without is thrown by a hit. */
+const wishes = ({ lastInput }: Fighter) =>
+  Math.hypot(lastInput?.dx ?? 0, lastInput?.dy ?? 0) > 0;
+
+/**
+ * Each fighter's facing in every snapshot, as the game's rig picks it. One
+ * that a hit throws keeps the facing it had: that turn is the hit's.
+ */
+export function facings(snaps: WireSnapshot[]): Map<string, string[]> {
+  const rigs = new Map<string, AnimationController>();
+  const seen = new Map<string, string[]>();
+  const hp = new Map<string, number>();
+  let last = -1;
+  snaps.forEach((wire, i) => {
+    const now = (i * 1000) / FPS;
+    const { players, events, time } = unpackSnapshot(wire);
+    const casts = events.filter((e) => e.kind === "cast" && e.id > last);
+    last = Math.max(last, ...events.map((e) => e.id));
+    for (const p of players) {
+      const rig = rigs.get(p.id) ?? new AnimationController();
+      rigs.set(p.id, rig);
+      if (p.hp < (hp.get(p.id) ?? p.hp)) rig.trigger("hurt", now, 160);
+      hp.set(p.id, p.hp);
+      const { basic, skills, speed: runs } = CHARACTERS[p.character];
+      for (const cast of casts.filter((e) => e.owner === p.id)) {
+        const slot = skills.findIndex((a) => a.id === cast.abilityId);
+        if (slot >= 0)
+          rig.trigger(
+            `skill${slot}` as "skill0",
+            now,
+            slot === 3 ? CAST.ultimate : CAST.skill,
+            cast.id,
+          );
+        else if (cast.abilityId === basic.id)
+          rig.trigger("basic", now, CAST.basic, cast.id);
+      }
+      const speed = Math.hypot(p.vx, p.vy);
+      const casting =
+        rig.state === "basic" || rig.state.startsWith("skill") || !!p.charge;
+      const before = seen.get(p.id) ?? [];
+      const looks =
+        before.length && speed > STANDS && !casting && !wishes(p)
+          ? before[before.length - 1]
+          : facing(
+              speed > STANDS && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
+            );
+      seen.set(p.id, [...before, looks]);
+      rig.update(
+        {
+          hp: p.hp,
+          speed,
+          angle: p.angle,
+          dash: p.dashUntil > time,
+          jump: p.jumpUntil > time,
+          charging: !!p.charge,
+        },
+        now,
+        runs * 0.65,
+      );
+    }
+  });
+  return seen;
+}
+
+/** The turns in a row of facings, one a frame. */
+export function countTurns(looks: string[]): Pick<Turns, "rate" | "flicks"> {
+  const at = looks.flatMap((l, i) => (i && l !== looks[i - 1] ? [i] : []));
+  return {
+    rate: at.length / (looks.length / FPS),
+    flicks: at.filter((f, i) => i && f - at[i - 1] < CALM.held * FPS).length,
+  };
+}
+
+/** The times a walk (never a dash: a shell bounces) turns back within CALM.held. */
+function countReversals(
+  ways: { vx: number; vy: number; dashes: boolean }[],
+): number {
+  let count = 0;
+  let walked: { vx: number; vy: number; at: number } | undefined;
+  ways.forEach(({ vx, vy, dashes }, at) => {
+    const speed = Math.hypot(vx, vy);
+    if (dashes) walked = undefined;
+    if (dashes || speed <= STANDS) return;
+    if (walked && at - walked.at < CALM.held * FPS) {
+      const along =
+        (vx * walked.vx + vy * walked.vy) /
+        (speed * Math.hypot(walked.vx, walked.vy));
+      if (along < -0.5) count++;
+    }
+    walked = { vx, vy, at };
+  });
+  return count;
+}
+
+/** How each of `who` turns over the snapshots shown. */
+export function turnsOf(
+  snaps: WireSnapshot[],
+  warm: number,
+  who: (id: string) => boolean = () => true,
+): Map<string, Turns> {
+  const shown = snaps.slice(warm).map((s) => {
+    const { players, time } = unpackSnapshot(s);
+    return players.map((p) => ({ ...p, dashes: p.dashUntil > time }));
+  });
+  return new Map(
+    [...facings(snaps)]
+      .filter(([id]) => who(id))
+      .map(([id, looks]) => [
+        id,
+        {
+          ...countTurns(looks.slice(warm)),
+          reversals: countReversals(
+            shown.flatMap((all) => all.find((p) => p.id === id) ?? []),
+          ),
+        },
+      ]),
+  );
+}
+
+/** Whether a viewer sees it stand, step and turn on purpose. */
+export const calm = ({ rate, flicks, reversals }: Turns) =>
+  rate <= CALM.turns && flicks === 0 && reversals === 0;

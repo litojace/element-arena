@@ -1,0 +1,146 @@
+# The Reels of update 2.0
+
+Six short upright films for people who have never seen the game: the picture
+alone says what it is in the first seconds, and each ends on "Play free".
+Nothing here posts anything, and nothing filmed here is shown before 2.0 is
+out and the owner has approved it. The films go to `reels-2-0/` (not
+committed; `REEL_OUT` for another folder).
+
+The fights are real: `cast.ts` plays them on the game's own server code with
+its bots, and `record.spec.ts` replays them in the real client, one stopped
+frame at a time, at High graphics. The game only runs held sideways, so the
+Reel is the middle of a sideways screen filmed 1920 pixels high.
+
+| File                                                | Its job                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `plan.ts`                                           | the frame, the filmed page, the folder                                                |
+| `scene.ts`                                          | what a fight is, as data                                                              |
+| `scenes.ts`, `raid-scenes.ts`, `champion-scenes.ts` | each fight: who, where, what is cast, the camera                                      |
+| `play.ts`                                           | plays one fight; `boss.ts` has a raid boss attack on cue                              |
+| `footwork.ts`                                       | how the filmed fighters move: they stand and face, and take a clear step now and then |
+| `standing.ts`                                       | where one may stand: in sight, clear of the others, their blows and fire              |
+| `turns.ts`                                          | counts how often each one turns; `cast.ts` refuses a fight that is not calm           |
+| `faces.ts`                                          | counts the faces a boss holds too shortly to be read                                  |
+| `marks.ts`                                          | the warning circles a fighter stands in, and walks out of                             |
+| `lull.ts`                                           | how long a fight goes quiet, and one fighter only stands there                        |
+| `cast.ts`                                           | plays each fight: its `seed`, or the best of many                                     |
+| `camera.ts`                                         | the upright picture's camera, for the film and for the casting                        |
+| `record.spec.ts`                                    | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                |
+| `lineup-layout.ts`, `lineup.ts`                     | films all 18 champions on the game's rig                                              |
+| `lineup_film.py`                                    | measures those films: feet, reach, how much shows                                     |
+| `lineup-picture.py`                                 | one element at a time, snapping on the song's beat                                    |
+| `lineup_shadow.py`                                  | the one soft shadow under each                                                        |
+| `beats.ts`                                          | a song's beats in the Reel's frames                                                   |
+| `words.ts`, `draw.ts`                               | the lines, bands and end card, and their pictures                                     |
+| `reel.ts`                                           | what a Reel is, and what all six share                                                |
+| `reels.ts`, `champion-reels.ts`                     | the Reels as data: shots, lines, song, end card                                       |
+| `quiet.ts`                                          | the filmed fight with only its own move and its boss left to hear                     |
+| `game-sound.ts`, `sound.spec.ts`                    | plays that through the game's own audio code, and the song                            |
+| `mix.ts`                                            | the song, the fights under their pictures, the few other sounds                       |
+| `timing.ts`                                         | when each shot shows                                                                  |
+| `edit.ts`                                           | joins it all into `<reel>.mp4`                                                        |
+
+`openFight`, the words' look and the sound tools are Reel 30's
+(`../launch-reel/`); the sound's level is `../level.ts`.
+
+## Calm fighters
+
+The game's bots shuffle all the time, and turn to their aim at each shot and
+back again. From close up that is jerking, and the owner stopped a Reel for it.
+So a filmed fighter stands and faces its foe, and one at a time takes a clear
+step to a free spot in the picture, swinging only while it stands. `turns.ts`
+replays the game's own facing rule over the finished fight, and `cast.ts` keeps
+none where a fighter looks one way for under a quarter of a second, walks back
+the way it just came, or turns more than `CALM.turns` times a second. A turn
+that a hit's push makes is not counted.
+
+No step ends on a friend's way to its foe, whose blows would cover it, in a
+burning pool, or where a boss that dives comes up (`standing.ts`).
+Where a scene says so (`leaves`), one that stands in a warning circle sees it
+after a moment and walks out; one that sees it late is caught.
+Nobody may stand behind one of the court's blocks from its foe: shots and blows
+stop at it.
+
+## Reel 1
+
+The moon lands on a beat (`BLOW` in `reels.ts`), and every cut and snap after
+it falls on one. The fights show only their art: no names, health bars,
+numbers, rings, combo targets or status dots (`../launch-reel/bare-fight.ts`); an ultimate's name stays only where it is clear of every face
+(`ultNames` in `scenes.ts`). To choose another take, drop the scene's `seed`
+and give `cast.ts` a number of seeds to try.
+
+```bash
+export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+npx tsx scripts/instagram/reels-2-0/cast.ts 1 roster-duel,roster-brawl
+SCENES=roster-duel,roster-brawl npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
+npx tsx scripts/instagram/reels-2-0/lineup.ts
+npx tsx scripts/instagram/reels-2-0/draw.ts 1-roster
+python3 scripts/instagram/reels-2-0/lineup-picture.py
+REELS=1-roster npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts sound.spec.ts
+npx tsx scripts/instagram/reels-2-0/edit.ts 1-roster
+```
+
+Any other Reel is the same without its line-up: `cast.ts`, `record.spec.ts`,
+`draw.ts`, `sound.spec.ts`, `edit.ts`.
+
+## Reel 2
+
+Four friends (Easy bots, basic attacks only) against each of the
+seven raid bosses, one attack each, two for the first and the last. The boss
+stands where `raid-scenes.ts` puts it and attacks only on cue, so each blow
+falls two beats after its cut. Prismell's is its light shield bursting: the
+script answers the relay at once, as if the party had carried the light over.
+
+A boss pulls a hurt face for 0.17 s at each blow, so blows one by one make its
+face twitch. The party strikes in volleys instead (`volleys`), with a rest
+between, and `cast.ts` keeps no fight whose boss holds more than two faces for
+under 0.2 s (`faces.ts`). Snoozaku's stars fall in a ring wider than the usual
+picture, so its shot stands further back, with three friends on the ring. Read
+that shot with the words over it: the front stars and the nightcap leave
+little room under the line.
+
+The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
+standing between the slabs, which the game draws see-through over whoever is
+under one. Its frame is 1.67 s in, once no speck of earth lies on a friend, with the Reel's first line over it:
+
+```bash
+ffmpeg -ss 1.6667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+```
+
+A champion Reel's cover is a frame of its own ultimate, enlarged (Pyranda's):
+
+```bash
+ffmpeg -ss 1.30 -i reels-2-0/raw/pyranda-storm.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]crop=900:1600:50:120,scale=1080:1920:flags=lanczos[a];[a][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+```
+
+## Reels 3, 5 and 6
+
+One champion each, three moves (`champion-scenes.ts`), the camera still over
+the spot so that no effect is cut at the frame's edge. Each move is cast on
+cue; `blow` is when its best moment shows, two beats after the cut.
+
+The champion stands above its foes in the picture, so it looks at us: from
+below, a Reel about it would show only its back. `cast.ts` keeps the fight it
+comes off best in (`hero`), since nobody wants to play the one who stands there
+being hit. It refuses a fight where, once the move has come, nobody strikes for
+more than `LULL.all` seconds or somebody only stands for more than `LULL.one`
+(`lull.ts`; a burn's ticks are nobody's strike): heroes who only stand look
+dead.
+
+It also refuses one where the words lie over a head for more than a tenth of a
+second (`underTheLine` in `standing.ts`). A fighter's feet can be well inside
+the picture while its ears are under the plate, so the check goes by the head.
+When no seed passes, move the camera up the court (`over`, a smaller second
+number) before trying more seeds.
+
+And it refuses one where somebody else stands over the champion's face for more
+than 0.3 s in all (`behindSomebody` in `standing.ts`): start them further
+apart. What the champion's own wall or curtain hides is not measured, so look
+for it in the frames.
+
+A champion whose court doesn't suit one move can have that move elsewhere
+(`arena` on the move): Terradon's ricochet needs rocks close enough together
+for the picture to stay near.
+
+The strongest move opens the Reel. A move with little after it gets fewer
+beats (`champion-reels.ts`) rather than a tail of small shots.
