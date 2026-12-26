@@ -5,15 +5,18 @@ import { clothFill, type Fabric } from "../fabric";
 import { flying } from "../ribbon";
 import type { Kit } from "../types";
 
-/** A faja: a woven sash wound at the waist, knotted at one hip, its ends hanging. */
+/**
+ * A faja: a woven sash wound at the waist, knotted at one hip, its ends
+ * hanging. `hip`: where the knot is in profile.
+ */
 export const faja = (
   k: Kit,
   on: Drape,
   dir: RedesignView,
   cloth: Fabric,
-  { v = 148, wide = 8, stripe = "#ffffff" } = {},
+  { v = 148, wide = 8, stripe = "#ffffff", hip = -0.2 } = {},
 ) => {
-  const u = dir === "left" ? -0.2 : 0.3,
+  const u = dir === "left" ? hip : 0.3,
     { x, y } = on.spot(u, v + wide / 2);
   const end = (name: string, dx: number, long: number) =>
     flying(

@@ -18,7 +18,7 @@ import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { downAt, garment, SHIRT } from "../garment";
-import { ASIDE, heldAside, stood } from "../held";
+import { stickInPaw } from "../held";
 import { headKerchief } from "../props/paliacate";
 import { faja } from "../sash";
 
@@ -108,45 +108,48 @@ const carried = (dir: RedesignView) =>
       : group(wheel(17), "translate(136 134) rotate(8) scale(.5 1)"),
   );
 /** A cohete: a paper tube on a long reed, its fuse curling out. */
-const rocket = (k: Kit, dir: RedesignView) =>
-  stood(ASIDE[dir], (long) => {
-    const top = -long;
-    const reed = `M0 0V${top}`;
-    return (
-      line(reed, INK, 4.6) +
-      line(reed, "#d9a752", 2.6) +
-      line(reed, "#fff0bd", 0.8) +
-      line(
-        `M-4 ${top + 6}Q-9 ${top + 10} -7 ${top + 15}Q-5 ${top + 19} -9 ${top + 22}`,
-        "#f6e8cb",
-        1.6,
-      ) +
-      k.form(
-        `M-6 ${top + 6}H6V${top - 20}H-6Z`,
-        k.linear(
-          "tube",
-          [-6, 0, 6, 0],
-          [
-            [0, "#ff9a8c"],
-            [0.5, "#e2344a"],
-            [1, "#8f142c"],
-          ],
+/** Its own paw under this skin's tint. */
+const PAW = {
+  fur: { lit: "#e8d3dd", mid: "#dca6dd", deep: "#cd69dd", ink: INK },
+};
+const rocket = stickInPaw("rocket", PAW, (k, long) => {
+  const top = -long;
+  const reed = `M0 0V${top}`;
+  return (
+    line(reed, INK, 4.6) +
+    line(reed, "#d9a752", 2.6) +
+    line(reed, "#fff0bd", 0.8) +
+    line(
+      `M-4 ${top + 6}Q-9 ${top + 10} -7 ${top + 15}Q-5 ${top + 19} -9 ${top + 22}`,
+      "#f6e8cb",
+      1.6,
+    ) +
+    k.form(
+      `M-6 ${top + 6}H6V${top - 20}H-6Z`,
+      k.linear(
+        "tube",
+        [-6, 0, 6, 0],
+        [
+          [0, "#ff9a8c"],
+          [0.5, "#e2344a"],
+          [1, "#8f142c"],
+        ],
+      ),
+      line(`M-7 ${top + 3}H7M-7 ${top - 17}H7`, "#ffc93a", 3) +
+        line(
+          `M-7 ${top - 3}L7 ${top - 9}M-7 ${top - 9}L7 ${top - 15}`,
+          "#fff3d2",
+          2,
         ),
-        line(`M-7 ${top + 3}H7M-7 ${top - 17}H7`, "#ffc93a", 3) +
-          line(
-            `M-7 ${top - 3}L7 ${top - 9}M-7 ${top - 9}L7 ${top - 15}`,
-            "#fff3d2",
-            2,
-          ),
-      ) +
-      path(
-        `M-8 ${top - 19}L0 ${top - 36}L8 ${top - 19}Q0 ${top - 16} -8 ${top - 19}Z`,
-        "#ffc93a",
-        ' stroke-width="1.8"',
-      ) +
-      line(`M-3.4 ${top - 21}L-.4 ${top - 30}`, "#fff6c4", 1.6)
-    );
-  });
+    ) +
+    path(
+      `M-8 ${top - 19}L0 ${top - 36}L8 ${top - 19}Q0 ${top - 16} -8 ${top - 19}Z`,
+      "#ffc93a",
+      ' stroke-width="1.8"',
+    ) +
+    line(`M-3.4 ${top - 21}L-.4 ${top - 30}`, "#fff6c4", 1.6)
+  );
+});
 const { front, side, far } = ARM_POSES.voltkit;
 const sleeves = pairOfSleeves(
   {
@@ -172,7 +175,7 @@ export const VOLTKIT: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, CREAM),
-      ...holding(sleeves(view), heldAside("rocket", rocket)(view)),
+      ...holding(sleeves(view), rocket(view)),
       body: {
         ...(dir === "left" && { under: () => carried(dir) }),
         over: (k) =>

@@ -4,27 +4,20 @@ import {
   group,
   line,
   path,
-  type Pt,
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { HOLDS_UP } from "../../costumes/mossloth/sleeves";
-import { closedOn } from "../../closed-paw";
 import { sewn } from "../../drape";
 import { fabric } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { seatOf, trousersOf } from "../../trousers";
-import type {
-  Kit,
-  TailoredCostume,
-  TailoredLayers,
-  TailorView,
-} from "../../types";
+import type { Kit, TailoredCostume } from "../../types";
 import { garment, SHIRT } from "../garment";
+import { hungFromPaw } from "../held";
 import { marigold, SUN } from "../props/flowers";
 import { STRAW, strawHat, type StrawHat } from "../props/straw-hat";
 import { faja } from "../sash";
@@ -104,33 +97,20 @@ const PAW = {
   claws: "#fbf1d6",
 };
 /** Hung by a cord from the raised paw, which closes round it. */
-const HUNG: Record<RedesignView, { at: Pt; wrist: Pt; back: 1 | -1 }> = {
-  down: { at: [53, 142], wrist: [57, 133], back: 1 },
-  left: { at: [57, 142], wrist: [61, 133], back: 1 },
-  up: { at: [147, 142], wrist: [143, 133], back: -1 },
-};
 const CORD = "M-15 17Q-13 4 0 0Q13 4 15 17";
-const carried = ({ armsDir }: TailorView): TailoredLayers => {
-  const { at, wrist, back } = HUNG[armsDir];
-  return {
-    [armsDir === "up" ? "armR" : "armL"]: closedOn(
-      { ...PAW, at, lean: -90 * back, back, wrist, size: 0.94 },
-      // It stays low in a strike, clear of the face.
-      (k) =>
-        heldUp(
-          slungProp(
-            "tray",
-            group(
-              group(tray(k), "translate(0 20)") +
-                line(CORD, INK, 3.4) +
-                line(CORD, "#f0c070", 1.7),
-              `translate(${at.join(" ")})`,
-            ),
-          ),
-        ),
-    ),
-  };
-};
+const carried = hungFromPaw(
+  "tray",
+  PAW,
+  (k) =>
+    group(tray(k), "translate(0 20)") +
+    line(CORD, INK, 3.4) +
+    line(CORD, "#f0c070", 1.7),
+  {
+    down: { at: [53, 142], wrist: [57, 133] },
+    left: { at: [57, 142], wrist: [61, 133] },
+    up: { at: [147, 142], wrist: [143, 133] },
+  },
+);
 const CUT = {
   fabric: MANTA,
   ink: INK,

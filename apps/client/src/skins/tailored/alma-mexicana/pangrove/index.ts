@@ -7,14 +7,13 @@ import {
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { heldUp } from "../../../free-paw";
-import { slungProp } from "../../../modern-designs";
 import { fabric } from "../../fabric";
 import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { ringEdges, type TiltedRing } from "../../props/tilted-ring";
-import type { Kit, TailoredCostume, TailorView } from "../../types";
+import type { Kit, TailoredCostume } from "../../types";
 import { garment, SHIRT } from "../garment";
+import { hungFromPaw } from "../held";
 import { garland, ribbons } from "../props/embroidery";
 import { dahlia, SUN } from "../props/flowers";
 import { standingRound } from "../props/round-crown";
@@ -160,8 +159,8 @@ const sleeves = pairOfSleeves(
 );
 /** A small basket of the fruit, hung from the paw that never casts. */
 const basket = (k: Kit) =>
-  line("M-12 13Q-11 -1 0 0Q11 -1 12 13", INK, 4.4) +
-  line("M-12 13Q-11 -1 0 0Q11 -1 12 13", "#c98a4a", 2.4) +
+  line("M-12.6 13Q-9 -2 0 -5Q9 -2 12.6 13", INK, 4.4) +
+  line("M-12.6 13Q-9 -2 0 -5Q9 -2 12.6 13", "#c98a4a", 2.4) +
   group(tuna(), "translate(-6.4 16) rotate(-16)") +
   group(tuna("#ff9a2e", "#ffe08a"), "translate(6.4 16) rotate(14)") +
   group(tuna("#a83ad0", "#e8a8ff"), "translate(0 16)") +
@@ -179,20 +178,20 @@ const basket = (k: Kit) =>
     line("M-14 18.4H14M-13 23H13", "#86491f", 1.1, 0.8) +
       flat("M-14 13H14V15.6H-14Z", "#e8387e"),
   );
-const HUNG: Record<RedesignView, string> = {
-  down: "translate(56 146)",
-  left: "translate(58 146)",
-  up: "translate(144 146)",
+/** Its own paw under this skin's tint. */
+const PAW = {
+  fur: { lit: "#c6d3cc", mid: "#a9adc4", deep: "#8f84b7", ink: INK },
 };
-const carried = ({ armsDir, arms }: TailorView) =>
-  arms === "raised"
-    ? {}
-    : {
-        [armsDir === "up" ? "armR" : "armL"]: {
-          under: (k: Kit) =>
-            heldUp(slungProp("tunas", group(basket(k), HUNG[armsDir]))),
-        },
-      };
+const carried = hungFromPaw(
+  "tunas",
+  PAW,
+  (k) => group(basket(k), "translate(0 6)"),
+  {
+    down: { at: [55, 141], wrist: [66, 132] },
+    left: { at: [57, 141], wrist: [72, 133] },
+    up: { at: [145, 141], wrist: [134, 132] },
+  },
+);
 
 /**
  * Pangrove "Nopal": the prickly pear itself, in fruit and in flower, dressed

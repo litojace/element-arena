@@ -72,11 +72,16 @@ const fan = () =>
       group(card(i), `rotate(${-48 + i * 26}) translate(0 -19) scale(1.12)`),
     )
     .join("");
+/** A feather of the wing, folded over the corner they are held by. */
+const feather =
+  path("M15 9Q9 -9 -8 -14Q-15 -10 -11 -3Q-4 8 6 12Q12 13 15 9Z", "#84481d") +
+  line("M12 8Q3 -2 -9 -9", "#c98a52", 1.4) +
+  line("M2 -7L1 -3M7 -2L5 2M-4 -10L-5 -7", "#4a2410", 1.1, 0.8);
 /** In the wing, on its own layer, so it goes with it. */
 const cards = (dir: RedesignView) =>
   onTheWing(
     group(
-      fan(),
+      fan() + feather,
       dir === "down"
         ? "translate(54 158) rotate(-10)"
         : dir === "up"

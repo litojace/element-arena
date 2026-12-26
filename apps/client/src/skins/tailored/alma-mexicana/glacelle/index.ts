@@ -10,6 +10,7 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import type { Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
@@ -138,8 +139,8 @@ const FIN = {
 // ------------------------------------------------------------- What it sells
 /** A strawberry paleta on its stick, slices of fruit frozen in, one bite out. */
 const paleta = () =>
-  line("M0 0V13", INK, 5.4) +
-  line("M0 0V13", "#e8c08a", 3.2) +
+  line("M0 0V25", INK, 5.4) +
+  line("M0 0V25", "#e8c08a", 3.2) +
   path(
     "M-10 1V-20Q-10 -31 0 -31Q2 -31 3.6 -30.6Q3 -26 7 -25.6Q7.4 -22 10 -22V1Q0 4 -10 1Z",
     PINK,
@@ -273,32 +274,50 @@ const peaked = (k: Kit, dir: RedesignView) => {
   }</g>`;
 };
 
-/** The paleta is held out at the tip of the fin that never casts. */
+/** Held in the fin that never casts, its stick through the fold of the tip. */
 const PALETA = {
-  down: "translate(35 117) rotate(-12)",
-  up: "translate(165 117) rotate(12)",
-  left: "translate(66 146) rotate(-22)",
+  down: "translate(37 118) rotate(-10)",
+  up: "translate(163 118) rotate(10)",
+  left: "translate(61 138) rotate(-22)",
 } as const;
-const fins = (dir: RedesignView): TailoredLayers => {
-  const held = slungProp("paleta", group(paleta(), PALETA[dir]));
-  if (dir === "left")
-    return {
-      armR: { over: (k) => group(cap(k), FIN.near) },
-      armL: { over: (k) => group(cap(k), FIN.far) },
-    };
-  return {
-    armR: {
-      keep: PAST_CAP,
-      ...(dir === "up" && { under: () => held }),
-      over: cap,
-    },
-    armL: {
-      keep: mirroredPath(PAST_CAP),
-      ...(dir === "down" && { under: () => held }),
-      over: (k) => mirrored(cap(k)),
-    },
-  };
-};
+/** The tip of the fin folded round the stick, its end showing below. */
+const foldedTip = (k: Kit) =>
+  k.form(
+    "M20 6Q8 5 -3 7Q-9 9 -8 13.6Q-6.6 18 0 18Q10 18.6 21 20Q24 12 20 6Z",
+    k.linear(
+      "fold",
+      [-8, 8, 20, 18],
+      [
+        [0, "#ffb994"],
+        [1, "#f58d7c"],
+      ],
+    ),
+    line("M-3 10.6Q6 9.4 18 10.4M-2 14.6Q8 14 18 15.6", "#ffe3cf", 1.3, 0.85),
+  );
+const held = (dir: RedesignView) => (k: Kit) =>
+  heldUp(
+    slungProp(
+      "paleta",
+      group(paleta() + (dir === "up" ? "" : foldedTip(k)), PALETA[dir]),
+    ),
+  );
+const fins = (dir: RedesignView): TailoredLayers =>
+  dir === "left"
+    ? {
+        armR: { over: (k) => group(cap(k), FIN.near) },
+        armL: { over: (k) => group(cap(k), FIN.far) },
+      }
+    : {
+        armR: {
+          keep: PAST_CAP,
+          ...(dir === "up" && { under: held(dir) }),
+          over: cap,
+        },
+        armL: {
+          keep: mirroredPath(PAST_CAP),
+          over: (k) => mirrored(cap(k)) + (dir === "down" ? held(dir)(k) : ""),
+        },
+      };
 
 /**
  * Glacelle "Paletero": the ice-pop seller whose bells are heard before the
@@ -310,7 +329,7 @@ export const GLACELLE: TailoredCostume = {
     ...fins(dir),
     body: {
       ...(dir === "left" && {
-        under: () => slungProp("paleta", group(paleta(), PALETA.left)),
+        under: held(dir),
       }),
       over: (k) => jacket(k, dir) + collar(k, dir) + box(k, dir),
     },

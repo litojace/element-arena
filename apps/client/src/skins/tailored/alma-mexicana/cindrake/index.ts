@@ -15,8 +15,8 @@ import { holding } from "../../holding";
 import { endingAt, pairOfSleeves, RAISED } from "../../pair-of-sleeves";
 import { ringEdges } from "../../props/tilted-ring";
 import { seatOf, trousersOf } from "../../trousers";
-import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
-import { ASIDE, heldAside, stood } from "../held";
+import type { TailoredCostume, TailoredLayers } from "../../types";
+import { ASIDE, stickInPaw } from "../held";
 import { breastplate, brush, wings } from "./carving";
 import { AQUA, INK, ORANGE, PINK, TEAL, WHITE, WOOD, YELLOW } from "./paint";
 
@@ -96,8 +96,16 @@ const horns = (dir: RedesignView): TailoredLayers =>
         ears: { over: () => group(HORN_DOTS, "translate(-17 -8)") },
       }
     : { earFar: { over: () => HORN_DOTS + mirrored(HORN_DOTS) } };
-const held = (k: Kit, dir: RedesignView) =>
-  stood(ASIDE[dir], (long) => brush(k, long));
+/** Its own paw under this skin's tint. */
+const PAW = {
+  fur: { lit: "#bfdad7", mid: "#c79dc0", deep: "#d065ad", ink: INK },
+};
+const held = stickInPaw("brush", PAW, brush, {
+  // Its sleeves are short: the arm shows up to them.
+  down: { ...ASIDE.down, wrist: [66, 127] },
+  left: { ...ASIDE.left, wrist: [75, 129] },
+  up: { ...ASIDE.up, wrist: [134, 127] },
+});
 
 /**
  * Cindrake "Alebrije": one of the painted beasts of copal wood come to life,
@@ -107,7 +115,7 @@ export const CINDRAKE: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...holding(sleeves(view), heldAside("brush", held)(view)),
+      ...holding(sleeves(view), held(view)),
       ...horns(dir),
       wings: { keep: "", over: (k) => wings(k, dir) },
       ...trousersOf(dir, WOOD),

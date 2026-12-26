@@ -8,7 +8,7 @@ import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { BLOUSE, garment } from "../garment";
-import { heldAside, stood, type Stick } from "../held";
+import { stickInPaw, type HeldStick } from "../held";
 import { garland, ribbons } from "../props/embroidery";
 import {
   at,
@@ -108,13 +108,19 @@ const flowers = (k: Kit) => [
   marigold(k, SUN),
 ];
 /** The boatman's pole of pine, a garland wound down it for the fiesta. */
-const POLE: Record<RedesignView, Stick> = {
-  down: { foot: [64, 166], top: [0, 62] },
-  left: { foot: [62, 166], top: [2, 64] },
-  up: { foot: [136, 166], top: [200, 62] },
+const POLE: Record<RedesignView, HeldStick> = {
+  down: { foot: [60, 166], top: [0, 62], at: [51, 150.4], wrist: [62, 139] },
+  left: { foot: [66, 164], top: [4, 64], at: [57, 149.5], wrist: [70, 139] },
+  up: { foot: [140, 166], top: [200, 62], at: [149, 150.4], wrist: [138, 139] },
 };
-const pole = (k: Kit, dir: RedesignView) =>
-  stood(POLE[dir], (long) => {
+/** Its own paw under this skin's tint. */
+const PAW = {
+  fur: { lit: "#ecd0ba", mid: "#e494a9", deep: "#de5aa7", ink: INK },
+};
+const pole = stickInPaw(
+  "pole",
+  PAW,
+  (k, long) => {
     const d = `M0 0V${-long}`;
     const turns = Array.from({ length: 4 }, (_, i) => -long + 10 + i * 13);
     return (
@@ -138,7 +144,9 @@ const pole = (k: Kit, dir: RedesignView) =>
         )
         .join("")
     );
-  });
+  },
+  POLE,
+);
 
 /**
  * Tidefin "Xochimilco": poling a flower-laden trajinera down the canals, in an
@@ -149,7 +157,7 @@ export const TIDEFIN: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, PALE),
-      ...holding(sleeves(view), heldAside("pole", pole)(view)),
+      ...holding(sleeves(view), pole(view)),
       body: {
         over: (k) =>
           skirt(k, dir, {
@@ -175,6 +183,8 @@ export const TIDEFIN: TailoredCostume = {
             v: 139,
             wide: 6.6,
             stripe: "#e5327f",
+            // Clear of the near paw.
+            hip: -0.62,
           }),
       },
       head: {

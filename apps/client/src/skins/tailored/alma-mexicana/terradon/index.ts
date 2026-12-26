@@ -1,19 +1,18 @@
 import { group, line } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { slungProp } from "../../../modern-designs";
-import type { ClosedPaw } from "../../closed-paw";
 import { PLATES } from "../../costumes/terradon/shell";
 import { holding } from "../../holding";
-import { inPawOut, sleevesPawOut } from "../../paw-out";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
+import { onPalm } from "../held";
 import { bowlHat, COBALT, flower, glaze, jar, YELLOW } from "../props/talavera";
 import { BLUE, CREAM, INK, PAW } from "./cloth";
 import { smock } from "./smock";
 
 const { front, side } = ARM_POSES.terradon;
-/** Its heavy arm bent at the elbow, the jar's ear in the paw. */
+/** Its heavy arm bent at the elbow, the jar on its palm. */
 const sleeves = sleevesPawOut(
   {
     fabric: CREAM,
@@ -48,25 +47,17 @@ const sleeves = sleevesPawOut(
     },
   },
 );
-const GRIP: Record<RedesignView, ClosedPaw> = {
-  down: { ...PAW, at: [59, 150], lean: 0, wrist: [60.4, 141], size: 1.14 },
-  left: { ...PAW, at: [63, 150], lean: 0, wrist: [65.6, 141], size: 1.1 },
-  up: {
-    ...PAW,
-    at: [141, 150],
-    lean: 0,
-    back: -1,
-    wrist: [139.6, 141],
-    size: 1.14,
+/** The jar on its palm, carried as something heavy is. */
+const carried = onPalm(
+  "jar",
+  PAW,
+  (k) => group(jar(k), "translate(16.5 -13.4)"),
+  {
+    down: { at: [45, 157], wrist: [60.4, 141] },
+    left: { at: [49, 157], wrist: [65.6, 141] },
+    up: { at: [155, 157], wrist: [139.6, 141] },
   },
-};
-const held = (dir: RedesignView) => (k: Kit) => {
-  const [x, y] = GRIP[dir].at;
-  return slungProp(
-    "jar",
-    group(jar(k), `translate(${x} ${y}) scale(${dir === "up" ? -1 : 1} 1)`),
-  );
-};
+);
 /** The middle of a plate, from the places it is drawn through. */
 const middleOf = (plate: string) => {
   const at = [...plate.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [
@@ -101,7 +92,7 @@ export const TERRADON: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, BLUE),
-      ...holding(sleeves(view), inPawOut(dir, GRIP[dir], held(dir))),
+      ...holding(sleeves(view), carried(view)),
       body: { over: (k) => smock(k, dir) },
       wings: { over: (k) => shell(k, dir) },
       flame: {
