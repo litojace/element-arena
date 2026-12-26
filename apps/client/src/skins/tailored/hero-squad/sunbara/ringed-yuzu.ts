@@ -29,7 +29,7 @@ export const ringedYuzu = (k: Kit, dir: RedesignView) => {
   return group(
     softGlow(
       k,
-      { r: 32, color: "#ffd85a" },
+      { r: 30, color: "#ffd85a" },
       group(arc(false), `rotate(${-10 * way})`) +
         yuzu(k, "yuzu", { at: [0, 0], size: 1.3, ink: INK, leaf: way }) +
         group(arc(true), `rotate(${-10 * way})`),

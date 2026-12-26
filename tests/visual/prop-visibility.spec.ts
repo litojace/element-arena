@@ -64,6 +64,7 @@ const LESS: Record<string, number> = {
   "astrabun-hua-yun right mortar": 0.5,
   // Its wings hang over both paws from behind.
   "lumoth-hua-yun up tangyuan": 0,
+  "lumoth-hero-squad up hand-lantern": 0.1,
   // On a palm in front: from behind the champion's own membrane or wing
   // hangs between.
   "voltkit-stars-stripes up rocket": 0.25,
