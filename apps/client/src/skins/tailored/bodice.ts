@@ -63,25 +63,31 @@ const SHOULDERS: readonly Pt[] = [
   [79, 124],
   [121, 124],
 ];
-/**
- * The cloth's plain color round both shoulders: drawn on the bodice and on the
- * sleeve alike, so that the one runs into the other.
- */
-export const shoulderCloth = (k: Kit, { base }: Fabric) =>
-  SHOULDERS.map(([x, y], i) =>
-    flat(
-      `M${x - 24} ${y - 24}h48v48h-48Z`,
-      k.radial(
-        `shoulder${i}`,
-        [x, y, 20],
-        [
-          [0, base, 1],
-          [0.5, base, 0.92],
-          [1, base, 0],
-        ],
-      ),
+/** The cloth's plain color round one place, with no fold or shade in it. */
+export const plainCloth = (
+  k: Kit,
+  name: string,
+  { base }: Fabric,
+  [x, y]: Pt,
+) =>
+  flat(
+    `M${x - 24} ${y - 24}h48v48h-48Z`,
+    k.radial(
+      name,
+      [x, y, 20],
+      [
+        [0, base, 1],
+        [0.5, base, 0.92],
+        [1, base, 0],
+      ],
     ),
-  ).join("");
+  );
+/**
+ * That color round both shoulders: drawn on the bodice and on the sleeve
+ * alike, so that the one runs into the other.
+ */
+export const shoulderCloth = (k: Kit, fabric: Fabric) =>
+  SHOULDERS.map((at, i) => plainCloth(k, `shoulder${i}`, fabric, at)).join("");
 
 interface BodiceCut {
   fabric: Fabric;
