@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, mix, span } from "../fx-timing";
+import { easeOut, leave, mix, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   billow,
@@ -13,20 +13,27 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import { pinata } from "./star-pinata";
 
 /**
  * Alma Mexicana's victory: two ribboned poles in clay pots of marigolds, and
  * papel picado on the line between them, over the winner's head and under
- * the health bar. The paper drops open from the middle out and flutters.
+ * the health bar. The paper drops open from the middle out and flutters. Then
+ * the party: a star piñata swings down on each side of the winner and bursts
+ * into sweets and marigold petals (star-pinata.ts).
  *
- * Seconds: poles up by 0.28, the paper open 0.25 to 0.75, still flying at
- * 1.5; the paper fades from 1.4, and poles, pots and line together, evenly,
- * from 1.55 to 1.9.
+ * Seconds: poles up by 0.28, the paper open 0.25 to 0.85, still flying at
+ * 2; the piñatas come down at 0.7 and burst at 1.3 and 1.42; the paper rolls
+ * up into the line from 2.05, the poles go down into their pots from 2.25, and
+ * the pots sink last.
  */
-const LENGTH = 1.9;
-/** When what stands begins to fade, all of it at one strength (LEAVES to
- *  LENGTH): nothing hangs over the floor without its foot. */
-const LEAVES = 1.55;
+const LENGTH = 2.6;
+/** When the paper goes. */
+const PAPER_GOES = [2.05, 2.3] as const;
+/** When the poles go down, and then the pots: no pole ever hangs over the floor
+ *  without its pot. */
+const POLES_GO = [2.22, 2.46] as const,
+  POTS_GO = [2.42, 2.7] as const;
 
 const WOOD = { ink: 0x3d2212, base: 0xa9683a, lit: 0xd79a62, shade: 0x7c4826 };
 const RIBBON = { base: 0xff4a94 };
@@ -47,20 +54,24 @@ const PAPER = [
 ];
 
 /** Where the poles stand, how tall, and how far the line sags. */
-const POLE = { x: 78, tall: 106, half: 2.6 };
+const POLE = { x: 122, tall: 106, half: 3.2 };
 const SAG = 9;
 /** How far under the floor a pole waits. */
 const DEEP = POLE.tall + 14;
 const CLAY = { ink: 0x4a1d10, base: 0xc8623a, lit: 0xee9468, shade: 0x8f3d20 };
 /** The clay pot a pole stands in: half its width, its height. */
-const POT = { half: 10, tall: 15 };
-const SHEETS = 7,
-  SHEET = { half: 10, tall: 29 };
+const POT = { half: 14, tall: 20 };
+const SHEETS = 9,
+  SHEET = { half: 12.4, tall: 32 };
+/** How far from the line's middle, along it, each piñata hangs. */
+const PINATA_AT = 0.295;
 /** Strips a sheet is painted in, so light runs over its folds. */
 const FOLDS = 5;
 
-/** How far out of the floor the poles stand. */
-const upAt = (t: number) => easeOut(span(t, 0, 0.28));
+/** How far out of the floor poles and pots come, and they go down in turn. */
+const risen = (t: number) => easeOut(span(t, 0, 0.28));
+const polesUp = (t: number) => risen(t) * leave(t, ...POLES_GO);
+const potsUp = (t: number) => risen(t) * leave(t, ...POTS_GO);
 /** The line from pole to pole, `k` (0 to 1) along it. */
 const cordAt = (k: number, up: number): Pt => ({
   x: mix(-POLE.x, POLE.x, k),
@@ -68,14 +79,19 @@ const cordAt = (k: number, up: number): Pt => ({
 });
 
 /** A pole wound with ribbon, in a clay pot of marigolds. */
-function pole(g: G, s: Stage, way: -1 | 1, up: number, plain: boolean) {
+function pole(g: G, s: Stage, way: -1 | 1, t: number, plain: boolean) {
   const x = way * POLE.x,
+    up = polesUp(t),
     down = (1 - up) * DEEP,
     // Its first stump fades in as it comes up.
-    pen =
-      up < 1
-        ? faded(aboveFloor(g, s.at({ x, y: 1 }).y), smoothstep(0.02, 0.2, up))
+    out = (share: number) =>
+      share < 1
+        ? faded(
+            aboveFloor(g, s.at({ x, y: 1 }).y),
+            smoothstep(0.02, 0.2, risen(t)),
+          )
         : g,
+    pen = out(up),
     at = (u: number, v: number) =>
       s.at({ x: x + u * POLE.half, y: -v * POLE.tall + down }),
     side = (u0: number, u1: number) => [
@@ -97,22 +113,18 @@ function pole(g: G, s: Stage, way: -1 | 1, up: number, plain: boolean) {
   }
   pen.fillStyle(0xffffff, 0.3).fillPoints(side(-0.85, -0.35), true);
   pen.fillStyle(WOOD.ink, 0.35).fillPoints(side(0.35, 1), true);
-  marigold(pen, s, { x, y: -POLE.tall + down }, 6.4, plain);
-  pot(g, pen, s, x, down, up, plain);
+  marigold(pen, s, { x, y: -POLE.tall + down }, 8, plain);
+  // The last of its flowers fade as they go under.
+  const above = POT.tall + 9 - (1 - potsUp(t)) * DEEP,
+    gone = t > POTS_GO[0] ? span(above, 2, 14) : 1;
+  if (gone > 0) pot(g, faded(out(potsUp(t)), gone), s, x, potsUp(t), plain);
 }
-function pot(
-  g: G,
-  pen: G,
-  s: Stage,
-  x: number,
-  down: number,
-  up: number,
-  plain: boolean,
-) {
-  const at = (u: number, v: number) =>
+function pot(g: G, pen: G, s: Stage, x: number, up: number, plain: boolean) {
+  const down = (1 - up) * DEEP,
+    at = (u: number, v: number) =>
       s.at({ x: x + u * POT.half, y: 2 - v * POT.tall + down }),
     out = smoothstep(0.6, 1, up);
-  contactShadow(g, s, { x, y: 1, w: 17 * out }, out);
+  contactShadow(g, s, { x, y: 1, w: 24 * out }, out);
   for (const [u, v] of plain
     ? [[0, 1.3]]
     : [
@@ -124,7 +136,7 @@ function pot(
       pen,
       s,
       { x: x + u * POT.half, y: 2 - v * POT.tall + down },
-      5,
+      7,
       plain,
     );
   solidShape(
@@ -209,9 +221,10 @@ function sheet(
   const k = (i + 0.5) / SHEETS,
     // From the middle out.
     late = 0.25 + 0.07 * Math.abs(i - (SHEETS - 1) / 2),
-    open = easeOut(span(t, late, late + 0.28)),
-    a = smoothstep(late, late + 0.1, t) * (1 - smoothstep(1.4, 1.68, t));
-  if (a <= 0) return;
+    // It rolls up into the line again.
+    open = easeOut(span(t, late, late + 0.28)) * leave(t, ...PAPER_GOES),
+    a = smoothstep(late, late + 0.1, t);
+  if (a <= 0 || open < 0.05) return;
   const pen = faded(g, a),
     tone = PAPER[i % PAPER.length],
     top = cordAt(k, up),
@@ -224,12 +237,12 @@ function sheet(
         x:
           top.x +
           u * SHEET.half * (1 - 0.06 * v) +
-          v * v * 3.4 * Math.sin(wind(0, v)),
+          v * v * open * 3.4 * Math.sin(wind(0, v)),
         y:
           top.y +
           u * SHEET.half * slope +
           v * SHEET.tall * open +
-          v * 1.7 * Math.sin(wind(u * 2.2, v)),
+          v * open * 1.7 * Math.sin(wind(u * 2.2, v)),
       }),
     // The lower edge is cut in four round tongues.
     hem = (u: number) =>
@@ -282,15 +295,13 @@ function sheet(
 
 export const PAPER_FLAGS: DrawnVictory = {
   length: LENGTH,
-  still: 1,
-  reach: { w: 190, h: 126, feet: 0.77 },
-  draw(ground, x, y, sc, t, _flat, plain = false) {
+  still: 1.55,
+  reach: { w: 292, h: 148, feet: 0.75 },
+  draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
-      up = upAt(t),
-      left = 1 - span(t, LEAVES, LENGTH);
-    if (up <= 0.02 || left <= 0) return;
-    const under = faded(ground, left),
-      cord = Array.from({ length: 9 }, (_, i) => cordAt(i / 8, up)),
+      up = polesUp(t);
+    if (potsUp(t) <= 0.02) return;
+    const cord = Array.from({ length: 9 }, (_, i) => cordAt(i / 8, up)),
       pen = up < 1 ? aboveFloor(under, s.floor) : under,
       seen = smoothstep(0.3, 0.6, up);
     for (const [half, color] of [
@@ -301,6 +312,8 @@ export const PAPER_FLAGS: DrawnVictory = {
         .fillStyle(color, seen)
         .fillPoints(limb(cord, () => half, 14).map(s.at), true);
     for (let i = 0; i < SHEETS; i++) sheet(pen, s, i, t, up, plain);
-    for (const way of [-1, 1] as const) pole(under, s, way, up, plain);
+    for (const way of [-1, 1] as const) pole(under, s, way, t, plain);
+    for (const way of [-1, 1] as const)
+      pinata(under, s, way, cordAt(0.5 + way * PINATA_AT, up), t, plain);
   },
 };

@@ -83,7 +83,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "Đồ đua màu đội, bảng số phát sáng, mũ riêng và vệt khói lốp",
   "shop.collection.sun-dynasty.skinText":
-    "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và mặt trời có cánh ăn mừng",
+    "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và mặt trời hoàng cung xoè tia ăn mừng",
   "shop.collection.wa-no-kokoro.skinText":
     "Một nhân vật di sản Nhật Bản trong trang phục đầy đủ, kèm đạo cụ kể chuyện, lồng đèn và đồ thêu phát sáng, màn đáp giữa vòng lồng đèn và pháo hoa hanabi ăn mừng",
   "shop.collection.arirang.skinText":
