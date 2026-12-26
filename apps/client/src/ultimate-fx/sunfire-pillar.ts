@@ -2,21 +2,22 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { fxFor, type Fx } from "../fx-engine";
+import { fxFor, STAND_STEP, type Fx } from "../fx-engine";
 import {
   TAU,
   ease,
-  hash,
   lifeOf,
   shotOn,
   skyOver,
   type FxKit,
   type G,
 } from "../fx-kits";
-import { fireColumn } from "./fire-column";
+import { fireColumn } from "../fire/burning";
+import { fireRing } from "../fire/ring";
 import { fireDrake } from "./fire-drake";
 import { standHidingNoOne } from "./fighter-spots";
-import { FIRE, flameTongue } from "./flames";
+import { FIRE } from "../fire/tones";
+import { flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
 import { burntPath, walked, type BurntSpot } from "./burnt-path";
 import { lavaFloor } from "./lava-floor";
@@ -115,33 +116,19 @@ function carvedSun(
   });
 }
 
-/** Low flames round the edge, far ones or near ones: they mark what burns. */
-function flameLip(
-  fx: Fx,
-  z: { x: number; y: number },
-  r: number,
-  half: "far" | "near",
-  k: number,
-  time: number,
-) {
-  const n = fx.lavish ? 11 : 6;
-  for (let i = 0; i < n; i++) {
-    const a =
-        Math.PI *
-        ((i + 0.3 + 0.4 * hash(i * 2.3)) / n) *
-        (half === "far" ? -1 : 1),
-      p = onRing(z.x, z.y, r * 0.96, a),
-      tall = 25 * (0.55 + 0.8 * hash(i * 3.7 + (half === "far" ? 1 : 0))) * k;
-    flameTongue(
-      fx.stand(p.y),
-      p.x,
-      p.y + 2,
-      (4 + 3.5 * hash(i * 1.9)) * Math.min(1, k * 2),
-      tall,
-      time / 95 + i * 1.9,
-    );
-  }
-}
+/** One low wall of fire round the edge: it marks what burns. */
+const flameLip = (fx: Fx, z: Zone, high: number, time: number) =>
+  fireRing(fx, {
+    x: z.x,
+    y: z.y,
+    r: z.radius,
+    tall: 46,
+    high,
+    apart: 46,
+    seed: z.id,
+    time,
+    tones: FIRE,
+  });
 
 /** Landed: what it throws up, once. */
 function landing(fx: Fx, z: Zone) {
@@ -195,8 +182,11 @@ const pillars = drawnMemory(
         y,
         r,
         1 - smoothstep(0, COOLS, k * seconds),
-        1 - smoothstep(0.6, 1, k),
+        1 - smoothstep(0.75, 1, k),
         id,
+        // Its crust lies plate over plate: in a fade they would show through
+        // one another, so it crumbles away first.
+        { crust: 1 - smoothstep(0.5, 0.78, k) },
       );
       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });
@@ -249,13 +239,14 @@ function comingDown(
   if (k <= 0 || fx.reduced) return;
   const r = z.radius,
     top = viewTop(scene, z.y);
-  fireColumn(fx.stand(standsAt(fx, z, top, r * 0.7)), {
+  fireColumn(fx, {
     x: z.x,
     foot: top + (footOf(z) - top) * k * k,
     top,
-    wide: r * WIDE * 0.4,
+    half: r * WIDE * 0.5,
     time: now,
-    rich: fx.lavish,
+    tones: FIRE,
+    depth: fx.standDepth(standsAt(fx, z, top, r * 0.7)),
   });
 }
 /** Sunlight narrows onto the carved sun before the fire comes down it. */
@@ -304,11 +295,11 @@ function burning(
   lavaFloor(fx, z.x, z.y, r, 1, melted, z.id);
   fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
-  flameLip(fx, z, r, "far", grown * lip, time);
+  flameLip(fx, z, grown * lip, time);
   const round = r * 0.62,
     size = (1.12 * r) / 90,
     // As wide as the drake's coils.
-    g = fx.stand(standsAt(fx, z, top, round + 14 * size)),
+    stands = standsAt(fx, z, top, round + 14 * size),
     path = {
       x: z.x,
       foot: foot + 6,
@@ -323,18 +314,21 @@ function burning(
     // Out of the lava with a fade, into the sky with one.
     seen =
       smoothstep(-0.02, 0.06, t) * (1 - smoothstep(CLIMB * 0.72, CLIMB, t));
-  if (drake) fireDrake(g, path, head, "behind", size, seen);
-  fireColumn(g, {
+  if (drake)
+    fireDrake(fx.stand(stands - STAND_STEP), path, head, "behind", size, seen);
+  fireColumn(fx, {
     x: z.x,
     foot: foot - (foot - top) * go,
     top,
-    wide: r * WIDE * (0.4 + 0.6 * grown) * (1 - 0.7 * go),
+    half: r * WIDE * (0.5 + 0.62 * grown) * (1 - 0.6 * go),
     time,
-    rich: fx.lavish,
+    tones: FIRE,
+    alpha: 1 - go * go,
+    // Between the drake's coils behind it and those in front.
+    depth: fx.standDepth(stands) - 1e-8,
   });
-  if (drake) fireDrake(g, path, head, "before", size, seen);
+  if (drake) fireDrake(fx.stand(stands), path, head, "before", size, seen);
   fx.glow(z.x, foot - 40, r * 0.8, z.color, 0.35 * (1 - go));
-  flameLip(fx, z, r, "near", grown * lip, time);
   if (go > 0) return;
   fx.trail(`sun-ember${z.id}`, 0.08, () =>
     fx.burst({
