@@ -33,7 +33,8 @@ const PLAIN_HALO = [1.2, 0.97].flatMap((k, i) => {
   });
   return i ? edge.reverse() : edge;
 });
-const MOON = { face: 0xcf8f2e, lit: 0xe5ae4a, seas: 0xad701f };
+/** Deeper than the gold its wearer has on, which stands out before it. */
+const MOON = { face: 0xc1872a, lit: 0xd89e33, seas: 0xa06321 };
 const MOON_SEAMS: Pt[][] = [
   [
     { x: -0.98, y: -0.18 },
