@@ -1,10 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
-import {
-  RUSH_LANE,
-  alongLegs,
-  legsOf,
-  type DashLeg,
-} from "../battle/dash-path";
+import { RUSH_LANE, alongLegs, laneSides, legsOf } from "../battle/dash-path";
 import { SAND } from "../fx-bits/earth";
 import { SOIL_TONES } from "../fx-bits/soil";
 import type { Fx } from "../fx-engine";
@@ -21,23 +16,6 @@ const GATHERS = 22;
 /** Arrows on a lane that no wall cuts short. */
 const ARROWS = 5;
 
-/** The corners of `legs` moved `by` px to their right, still sharp. */
-function beside(legs: readonly DashLeg[], by: number): Pt[] {
-  const corner = (p: Pt, before: number, after: number) => {
-    const bend = Math.atan2(Math.sin(after - before), Math.cos(after - before)),
-      way = before + bend / 2,
-      out = by / Math.max(0.5, Math.cos(bend / 2));
-    return { x: p.x - Math.sin(way) * out, y: p.y + Math.cos(way) * out };
-  };
-  const last = legs[legs.length - 1];
-  return [
-    ...legs.map((leg, i) =>
-      corner(leg.from, legs[Math.max(0, i - 1)].angle, leg.angle),
-    ),
-    corner(alongLegs(legs, Infinity) ?? last.from, last.angle, last.angle),
-  ];
-}
-
 /** The lane along `path`, `k` 0 to 1 of the way to going, and where it ends. */
 export function chargeLane(
   fx: Fx,
@@ -48,9 +26,7 @@ export function chargeLane(
   const floor = fx.floorSolid,
     legs = legsOf(path),
     end = path[path.length - 1],
-    sides = legs.length
-      ? [beside(legs, RUSH_LANE), beside(legs, -RUSH_LANE)]
-      : [];
+    sides = laneSides(legs, RUSH_LANE);
   fx.essential(() => {
     if (sides.length)
       floor

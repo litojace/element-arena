@@ -1,5 +1,5 @@
 import { RULES, blocked, move, type Ability } from "@arena/shared";
-import { thinnedLine } from "../ultimate-fx/rounded";
+import { thinnedLine } from "./thin-line";
 
 type Pt = { x: number; y: number };
 /** One straight stretch of a dash. */
@@ -85,3 +85,24 @@ export function alongLegs(legs: readonly DashLeg[], gone: number) {
   }
   return undefined;
 }
+
+/** The corners of `legs` moved `by` px to their right, still sharp. */
+function beside(legs: readonly DashLeg[], by: number): Pt[] {
+  const corner = (p: Pt, before: number, after: number) => {
+    const bend = Math.atan2(Math.sin(after - before), Math.cos(after - before)),
+      way = before + bend / 2,
+      out = by / Math.max(0.5, Math.cos(bend / 2));
+    return { x: p.x - Math.sin(way) * out, y: p.y + Math.cos(way) * out };
+  };
+  const last = legs[legs.length - 1];
+  return [
+    ...legs.map((leg, i) =>
+      corner(leg.from, legs[Math.max(0, i - 1)].angle, leg.angle),
+    ),
+    corner(alongLegs(legs, Infinity) ?? last.from, last.angle, last.angle),
+  ];
+}
+
+/** The right and left edges of a lane along `legs`, `half` px to each side. */
+export const laneSides = (legs: readonly DashLeg[], half: number) =>
+  legs.length ? [beside(legs, half), beside(legs, -half)] : [];
