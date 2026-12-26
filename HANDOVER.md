@@ -1,39 +1,30 @@
-# Signature effects: hand-over (26 Dec 2026, 11:20 AM PT)
+# Signature effects: hand-over (26 Dec 2026, 12:10 PM PT)
 
 For whoever takes this over. The coordinator of account 2 decides what is next;
 account 1's merges, from heads named on issue #320. This session never merges.
 The rules for drawing are in `docs/signature-effects.md` and
 `docs/fashion-collections.md`; tools for sheets, films and tiles are in `tools/`.
 
-## Waiting to merge into 2.0 (`claude/game-2-0`)
+## In 2.0 (`claude/game-2-0`)
 
-Each with a merge commit. 2.0 pull requests skip CI, so the checks are by hand
-and written in each PR.
+#1859 the Legendary skins' entrances and grander victories, #1866 the Shop's tiles, #1871 a skin's
+motif once per ultimate. Nothing of ours is waiting there.
 
-| PR    | Branch, head                          | What                                                          |
-| ----- | ------------------------------------- | ------------------------------------------------------------- |
-| #1866 | `claude/shop-tile-ranks`, `695524635` | Shop and Wardrobe tiles show the scene, larger by tier        |
-| #1871 | `claude/motif-once`, `cf4c12ac1`      | a skin's motif, burst and ring once per ultimate; after #1868 |
+## Waiting for a turn on main
 
-Merged before them: #1859, the Legendary skins' entrances and grander victories.
-
-## Waiting for a turn on main, no PR yet
-
-Both are pushed, FULL lane, and merge cleanly with main at `bc72cd212`. Their
-tests have not run on that main: merge it in, run them, then open each on its own.
+Two drafts, FULL lane, stacked on main at `bc72cd212`: #1878 (the clean-up) under #1879 (the pets). One full run on
+#1879 covers both; the coordinator of account 2 calls it. Then #1878 merges, #1879 right after, as merge commits.
 
 | Branch, head                             | What                                                                                                                             | When 2.0 then takes main                                                                                                                                                                                                                  |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude/pet-arrivals`, `fc9906e84`       | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts`: keep `priceStart.watch`, then `petRig.sync()`, then `fidget.sync()` once                                                                                                                          |
-| `claude/victory-parameters`, `caf688057` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide                             | conflicts in `cosmetic-fx-preview.ts` (with #1866: keep #1866's loop over the particles, it has no `paint` any more) and in the imports of `tests/unit/signature-effects.test.ts` (keep `LEGEND_ENTRANCES`, drop `drawCollectionVictory`) |
+| `claude/pet-arrivals`, `9c8a78f45`       | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts`: keep `priceStart.watch`, then `petRig.sync()`, then `fidget.sync()` once                                                                                                                          |
+| `claude/victory-parameters`, `9e1b50295` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide                             | conflicts in `cosmetic-fx-preview.ts` (from #1866: keep #1866's loop over the particles, it has no `paint` any more) and in the imports of `tests/unit/signature-effects.test.ts` (keep `LEGEND_ENTRANCES`, drop `drawCollectionVictory`) |
 
 ## Left
 
 - **Main has the motif fault too** (one line in `animation/rig.ts`). Nothing is
   opened there; 2.0 brings the mend.
-- **Two real rune letters** on the Void Knights' stones, asked for by account 1
-  on #320 (8100850584), no hurry: `rune()` in
-  `skins/mythic-moments/void-stone.ts`, shapes 1 and 3. Not started.
+- **The two rune letters** on the Void Knights' stones are with the "Skin Mythic" session.
 - **The owner may still object** to the Legendary scenes' film
   (`rarity-ladder/legendary-again.mp4`); a change is a follow-up.
 - **Ideas kept** for a later shared victory: the treasure chest and the lantern dragon.
