@@ -18,7 +18,8 @@ const draws = (page: Page) =>
     await new Promise((r) => setTimeout(r, 1000));
     return w.__glDraws - from;
   });
-/** The match's next snapshot; what the court drew before the browser paints. */
+/** The match's next snapshot; what the court drew before the browser paints
+ *  (this frame's callback comes after the court's own). */
 const push = (page: Page, over: object) =>
   page.evaluate(async (over) => {
     const w = window as any,
@@ -26,7 +27,7 @@ const push = (page: Page, over: object) =>
     delete w.__snap.practice;
     Object.assign(w.__snap, over);
     w.__push();
-    await Promise.resolve();
+    await new Promise(requestAnimationFrame);
     return w.__glDraws - from;
   }, over);
 
@@ -59,7 +60,7 @@ async function restedResults(page: Page) {
     vsBot: true,
     scores: { me: 3, "target-ABC123": 0 },
   });
-  await expect(page.locator(".action-overlay h2")).toBeVisible();
+  await expect(page.locator(".rx-head h2")).toBeVisible();
   await expect
     .poll(() => draws(page), { timeout: 20_000, message: "resting" })
     .toBe(0);
@@ -72,10 +73,10 @@ test("the court rests behind the results and wakes for the rematch", async ({
   const errors = await restedResults(page);
   // What it rests behind covers all of it, with nothing seen through.
   const cover = await page.evaluate(() => {
-    const overlay = document.getElementById("arena-overlay")!,
-      { x, y, width, height } = overlay.getBoundingClientRect(),
+    const results = document.querySelector("#arena-overlay .rx")!,
+      { x, y, width, height } = results.getBoundingClientRect(),
       c = document.createElement("canvas").getContext("2d")!;
-    c.fillStyle = getComputedStyle(overlay).backgroundColor;
+    c.fillStyle = getComputedStyle(results).backgroundColor;
     c.fillRect(0, 0, 1, 1);
     return {
       box: [x, y, width, height],
