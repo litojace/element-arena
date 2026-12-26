@@ -24,6 +24,19 @@ const LESS: Record<string, number> = {
   // A longbow as tall as the body, slung along its side: from the front
   // its limbs show above and below the arm (37%).
   "halcyra-wa-no-kokoro down": 0.3,
+  // Played in front: from behind only its neck shows past the jacket.
+  "auralynx-alma-mexicana up": 0.1,
+  // A harvest basket on the back: from the front only its rim shows.
+  "mossloth-alma-mexicana down": 0.1,
+  // On a palm in front: from behind the champion's own membrane or wing
+  // hangs between.
+  "voltkit-stars-stripes up": 0.25,
+  "lumoth-stars-stripes up": 0.02,
+  // Under both arms at play, in profile.
+  "shadopus-stars-stripes left": 0.55,
+  "shadopus-stars-stripes right": 0.55,
+  // On its strap in front: from behind its neck shows past the elbow.
+  "mossloth-stars-stripes up": 0.05,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -62,7 +75,29 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "coilemur-hon-viet left dan-bau",
     "wombolder-hon-viet left gui",
     "mossloth-hon-viet left scroll",
-    "mystowl-stars-stripes left pole",
+    "voltkit-alma-mexicana left rocket",
+    "voltkit-alma-mexicana up wheel",
+    "cindrake-alma-mexicana left brush",
+    "tidefin-alma-mexicana left pole",
+    "auralynx-alma-mexicana down vihuela",
+    "lumoth-alma-mexicana left sprig",
+    "terradon-alma-mexicana left jar",
+    "sunbara-alma-mexicana down concha",
+    "glacelle-alma-mexicana left paleta",
+    "glacelle-alma-mexicana down icebox",
+    "pangrove-alma-mexicana left tunas",
+    "mossloth-alma-mexicana left tray",
+    "mossloth-alma-mexicana up greens",
+    "shadopus-alma-mexicana down marimba",
+    "shadopus-alma-mexicana down mallet",
+    "wombolder-alma-mexicana left ball",
+    "voltkit-stars-stripes left rocket",
+    "cindrake-stars-stripes left flag",
+    "lumoth-stars-stripes left milkshake",
+    "sunbara-stars-stripes down pie",
+    "wombolder-stars-stripes left football",
+    "shadopus-stars-stripes down deck",
+    "mossloth-stars-stripes down guitar",
     "halcyra-wa-no-kokoro left bow",
     "lumoth-wa-no-kokoro left uchiwa",
     "tidefin-wa-no-kokoro down pinwheel",

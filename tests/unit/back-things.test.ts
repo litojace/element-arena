@@ -26,17 +26,11 @@ const CARRIED = [
   ["halcyra", "wa-no-kokoro", "bow"],
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
-  ["auralynx", "alma-mexicana", "violin"],
   ["halcyra", "arirang", "drum"],
-  ["mossloth", "alma-mexicana", "basket"],
   ["pangrove", "hua-yun", "basket"],
-  ["sunbara", "alma-mexicana", "tray"],
-  ["voltkit", "stars-stripes", "jetpack"],
 ] as const;
 /** Straps across a thing, studded down on both sides of it. */
-const STRAPPED_ACROSS = CARRIED.filter(([, , thing]) =>
-  ["violin", "basket", "jetpack"].includes(thing),
-);
+const STRAPPED_ACROSS = CARRIED.filter(([, , thing]) => thing === "basket");
 type Champion = (typeof CARRIED)[number][0];
 /** Where a champion stands. */
 const FLOOR = 172;
@@ -45,7 +39,12 @@ const CARRIED_THING = /data-prop="([^"]+)"/g;
 /** The stud at each end of a strap (carry-strap.ts). */
 const STUD = /<circle cx="([\d.]+)" cy="([\d.]+)" r="1\.3" fill="#f3c15a"/g;
 /** Worn in front, over the body. */
-const IN_THE_SASH = ["lumoth-wa-no-kokoro: uchiwa"];
+const IN_FRONT = [
+  "lumoth-wa-no-kokoro: uchiwa",
+  // On its strap, where it is played.
+  "auralynx-alma-mexicana: vihuela",
+  "mossloth-stars-stripes: guitar",
+];
 /** Where the shell on its moss ends in profile, facing left. */
 const SHELL_ENDS = 146;
 const VIEWS = ["down", "left", "up"] as const;
@@ -162,7 +161,7 @@ describe("what a costume carries on its back or at its hip", () => {
           .filter((part) => part !== "armR")
           .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
           .map(([, thing]) => `${id}: ${thing}`)
-          .filter((worn) => !IN_THE_SASH.includes(worn))
+          .filter((worn) => !IN_FRONT.includes(worn))
       );
     });
     expect([...new Set(over)]).toEqual([]);

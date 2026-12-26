@@ -235,7 +235,6 @@ test("headwear sits clear of the eyes", async ({ page }) => {
   }, art);
   // Eyewear, worn over the eyes on purpose.
   const EYEWEAR = new Set([
-    "sunbara-stars-stripes", // Fourth of July: star sunglasses
     "halcyra-hero-squad", // Skysight: a targeting lens
     "mossloth-hon-viet", // Ông Đồ: round spectacles
     "mystowl-neon-campus", // Library Prefect: round glasses
@@ -318,12 +317,7 @@ test("a full helmet covers the back of a redesigned skull", async ({
   const helmets = Object.entries(RACERS)
     .filter(([, racer]) => racer.head === "helmet")
     .map(([id]) => `${id}-grand-prix`);
-  const deep = [
-    ...helmets,
-    "coilemur-sun-dynasty",
-    "lumoth-sun-dynasty",
-    "coilemur-alma-mexicana",
-  ];
+  const deep = [...helmets, "coilemur-sun-dynasty", "lumoth-sun-dynasty"];
   const drawn = new Set(full.map((a) => a.key.split("/")[0]));
   expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
 });

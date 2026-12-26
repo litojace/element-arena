@@ -172,10 +172,8 @@ describe("a big prop on arms that hang", () => {
     ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
     ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
     ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
-    ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
     ["coilemur", "neon-campus", "#7dff8a", "the robot"],
     ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
-    ["wombolder", "stars-stripes", "#8a4a24", "the football"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;
   it.each(IN_HAND)("%s, %s (%s): %s is in the paw", (id, skin, own) => {

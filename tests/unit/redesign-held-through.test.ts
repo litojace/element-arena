@@ -44,12 +44,10 @@ const HELD = [
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
-  ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
   ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
   ["coilemur", "neon-campus", "#7dff8a", "the robot"],
   ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
   ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
-  ["wombolder", "stars-stripes", "#8a4a24", "the football"],
   ["wombolder", "hua-yun", "#c8823a", "the ball"],
   ["terradon", "neon-campus", "#f07a24", "the basketball"],
   ["cindrake", "neon-campus", "#c8956a", "the flask"],
@@ -70,8 +68,6 @@ describe("a held thing goes through the fist", () => {
 
   /** Where the thing's shape starts, how far on its middle is, and how far past the paw. */
   const SEEN = [
-    ["lumoth", "stars-stripes", "down", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    ["lumoth", "stars-stripes", "left", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
     [
       "lumoth",
       "hua-yun",
@@ -86,22 +82,6 @@ describe("a held thing goes through the fist", () => {
       "left",
       /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
       7,
-      8,
-    ],
-    [
-      "wombolder",
-      "stars-stripes",
-      "down",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
-      8,
-    ],
-    [
-      "wombolder",
-      "stars-stripes",
-      "left",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
       8,
     ],
   ] as const;
@@ -114,17 +94,6 @@ describe("a held thing goes through the fist", () => {
       expect(Math.abs(from + half - paw!)).toBeGreaterThanOrEqual(past);
     },
   );
-
-  it("Wombolder's fist is round the football, not beside it", () => {
-    polish("wombolder");
-    for (const dir of ["down", "left"] as const) {
-      const ball = /<ellipse cx="([\d.]+)"[^>]*#8a4a24/.exec(
-          part("wombolder", dir, "stars-stripes", "armR"),
-        ),
-        [paw] = armSeat("wombolder", dir, "armR")!.rest;
-      expect(Math.abs(Number(ball?.[1]) - paw!), dir).toBeLessThanOrEqual(10);
-    }
-  });
 
   it("Lumoth's lantern pole shows between the fist and the lantern", () => {
     polish("lumoth");

@@ -51,11 +51,9 @@ drawClassic();
 const PAW_ITEMS = [
   "nova-vanguard",
   "sky-pirates",
-  "stars-stripes",
   "sun-dynasty",
   "wa-no-kokoro",
   "hua-yun",
-  "alma-mexicana",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);

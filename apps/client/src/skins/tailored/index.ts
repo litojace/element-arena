@@ -1,3 +1,4 @@
+import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -17,6 +18,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
 import { EMBERKILN } from "./goldmend/pyranda";
@@ -86,3 +88,11 @@ offerTailored("pyranda-goldmend", EMBERKILN);
 offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
 offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
 offerTailored("sunbara-goldmend", DAWNGLAZE);
+
+/** Alma Mexicana, all eighteen (26 Dec 2026). */
+for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+  offerTailored(skin, costume);
+
+/** Stars & Stripes, all eighteen (26 Dec 2026). */
+for (const [skin, costume] of Object.entries(STARS_STRIPES))
+  offerTailored(skin, costume);

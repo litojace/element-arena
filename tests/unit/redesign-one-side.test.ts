@@ -23,8 +23,48 @@ const IDS = Object.keys(POLISHED) as CharacterId[];
 /** Same side of the picture from behind, and right: why, and which paints. */
 const MOSS = "a white flower on the moss of its shoulders and of its back";
 const GLINTS = "stars and glints strewn over it, a set with no side of its own";
-const EMBROIDERY = "one flower of a row sewn right across";
+const BLOSSOMS = [
+  "#ee3f7c",
+  "#97154b",
+  "#ff9dbd",
+  "#e23440",
+  "#861226",
+  "#ffd23c",
+  "#c07a10",
+  "#fff3a0",
+  "#ff9d1f",
+  "#bf4c08",
+  "#ffd45c",
+  "#9a55dc",
+  "#4f2390",
+];
+const ROUND =
+  "flowers in a row right round it, others on its back than in front";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
+  "tidefin-alma-mexicana": [ROUND, ...BLOSSOMS],
+  "lumoth-alma-mexicana": [ROUND, ...BLOSSOMS, "#c29a90"],
+  "duskveil-alma-mexicana": [ROUND, ...BLOSSOMS],
+  "halcyra-alma-mexicana": [ROUND, ...BLOSSOMS, "#c06a12"],
+  "mossloth-alma-mexicana": [ROUND, ...BLOSSOMS],
+  "pangrove-alma-mexicana": [ROUND, ...BLOSSOMS],
+  "mystowl-alma-mexicana": [
+    "paper banners on a string right round the hem",
+    "#ffc93a",
+    "#5a6df0",
+    "#a04fe0",
+    "#ff4f8b",
+  ],
+  "sunbara-alma-mexicana": ["the light on the loaf", "#ffffff"],
+  "terradon-alma-mexicana": ["the light on the bowl", "#ffffff", "#a99a9f"],
+  "astrabun-alma-mexicana": ["the light on the ball", "#ffffff"],
+  "wombolder-alma-mexicana": ["the light on the dome", "#ffffff"],
+  "tidefin-stars-stripes": [
+    "flowers and leaves printed on the shirt",
+    "#25c4cf",
+    "#fff6dc",
+  ],
+  "lumoth-stars-stripes": ["a fold of the skirt", "#1c7c96"],
+  "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
   "sunbara-neon-campus": [
@@ -44,24 +84,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#a72458",
     "#c4527c",
   ],
-  "tidefin-alma-mexicana": [
-    EMBROIDERY,
-    "#ff3a8a",
-    "#ff9a1a",
-    "#8a3ad8",
-    "#2a9a4a",
-    "#1ab0a8",
-    "#d8323a",
-  ],
-  "lumoth-alma-mexicana": [
-    EMBROIDERY,
-    "#ff3a8a",
-    "#ff9a1a",
-    "#8a3ad8",
-    "#2a9a4a",
-    "#1ab0a8",
-    "#d8323a",
-  ],
   "lumoth-hon-viet": [
     "the waves and folds of a hem, the same all the way round",
     "#b96e18",
@@ -77,25 +99,16 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
-  "duskveil-alma-mexicana": [
-    "a row of marigolds right across the brim",
-    "#ff9a1a",
-    "#ffc04a",
-  ],
   "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
-  "duskveil-stars-stripes": ["a glint", "#ffffff"],
-  "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
-  "pangrove-alma-mexicana": ["a pair, one leaf each side", "#2a9a4a"],
   "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],
   "pangrove-sky-pirates": [
     "leaves: at the jar in front, on the blade behind",
     "#5fae4a",
   ],
-  "mossloth-alma-mexicana": [MOSS, "#ffffff"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };
