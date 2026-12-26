@@ -207,8 +207,10 @@ export function playBall(o: BallOptions): BallResult {
   const stream = (seed: number) => () =>
       (seed = (seed * 16807) % 2147483647) / 2147483647,
     random = stream((o.seed ?? 7) * 7919 + 13),
-    // The Plaza's own dice (its townsfolk's day), apart from the shots and
-    // the link: a townsperson more or less changes neither.
+    // The Plaza's own dice (its townsfolk's day and how each match starts,
+    // drawShots), apart from the player's shots and the link. A townsperson
+    // more or less gives other matches at the same seed, by the same odds:
+    // compare such a change over many seeds.
     plazaRandom = stream((o.seed ?? 7) * 104_729 + 17);
   const normal = () =>
     Math.sqrt(-2 * Math.log(random() || 1e-9)) *
