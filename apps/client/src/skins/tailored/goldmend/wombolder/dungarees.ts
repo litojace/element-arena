@@ -179,7 +179,7 @@ export const kerchief =
   (k) =>
     k.form(
       SCARF[dir],
-      clothFill(k, "scarf", KERCHIEF, [68, 114, 132, 134]),
+      clothFill(k, "collar", KERCHIEF, [68, 114, 132, 134]),
       DOTS[dir]
         .map(([x, y]) => flat(`M${x} ${y - 2}l2 2l-2 2l-2 -2Z`, "#ffffff"))
         .join("") + line(SCARF[dir], KERCHIEF.deep, 3, 0.35),

@@ -91,12 +91,12 @@ const NEAR: Leaf = [
     [216, 150],
     [177, 168],
   ];
-const hinges = (k: Kit, x: number, ys: readonly number[]) =>
+const hinges = (k: Kit, name: string, x: number, ys: readonly number[]) =>
   ys
     .map((y, i) =>
       goldwork(
         k,
-        `hinge${x}-${i}`,
+        `${name}h${i}`,
         `M${x - 4} ${y}H${x + 4}V${y + 10}H${x - 4}Z`,
         [x - 4, y, x + 4, y + 10],
       ),
@@ -163,12 +163,13 @@ export const onBack =
           ? ""
           : leafOf(k, "pn", PROFILE.near, { turned: true }) +
             leafOf(k, "po", PROFILE.out, { moon: true }) +
-            hinges(k, 150, [32, 128])) + rollEnd(k)
+            hinges(k, "p", 150, [32, 128])) + rollEnd(k)
       : fromBehindToo(
           dir,
           (stage < 3
             ? ""
             : half(k, "r") +
-              hinges(k, 177, [30, 128]) +
-              mirrored(half(k, "l") + hinges(k, 177, [31, 129]))) + roll(k),
+              hinges(k, "r", 177, [30, 128]) +
+              mirrored(half(k, "l") + hinges(k, "l", 177, [31, 129]))) +
+            roll(k),
         );

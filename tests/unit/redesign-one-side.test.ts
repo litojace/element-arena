@@ -90,12 +90,17 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
   "pangrove-alma-mexicana": ["a pair, one leaf each side", "#2a9a4a"],
-  "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],
   "pangrove-sky-pirates": [
     "leaves: at the jar in front, on the blade behind",
     "#5fae4a",
   ],
   "mossloth-alma-mexicana": [MOSS, "#ffffff"],
+  "mossloth-goldmend": [
+    "drops of water strewn over a lily pad, and a light in a frog's eye",
+    "#37753f",
+    "#dff8ff",
+    "#ffffff",
+  ],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };

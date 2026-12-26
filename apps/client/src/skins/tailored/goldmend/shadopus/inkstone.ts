@@ -1,4 +1,5 @@
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
+import { fromBehindToo } from "../../pair";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
@@ -83,7 +84,11 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
         span: [60, 50, 142, 84],
         rim: 1.4,
         inner: flat(RUN[dir], WASH[0]) + line(RUN[dir], WASH[1], 1.6, 0.8),
-      }) + group(slab(k), "translate(100 62) scale(.93) translate(-100 -62)"),
+      }) +
+      fromBehindToo(
+        dir,
+        group(slab(k), "translate(100 62) scale(.93) translate(-100 -62)"),
+      ),
   },
   flame: {
     keep: "",

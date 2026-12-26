@@ -129,7 +129,7 @@ export const ribbon =
   ({ dir }: TailorView): Piece =>
   (k) =>
     line(NECK[dir], INK, 9.4) +
-    line(NECK[dir], PEONY.base, 6.4) +
+    line(NECK[dir], clothFill(k, "collar", PEONY, [72, 112, 130, 126]), 6.4) +
     line(NECK[dir], PEONY.light, 1.6, 0.8) +
     (dir === "up"
       ? ""

@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { opening, plate, rivets } from "../../armor/steel";
+import { fromBehindToo } from "../../pair";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { crystal, type Crystal } from "../../crystal";
 import { BARK, GLOW, grain, mushroom } from "./deadwood";
@@ -123,16 +124,19 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
         ),
       ),
     }) +
-    CROWNED[cut]
-      .map((one, i) =>
-        crystal(
-          k,
-          `cr${i}`,
-          { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) },
-          GLOW,
-        ),
-      )
-      .join("");
+    fromBehindToo(
+      dir,
+      CROWNED[cut]
+        .map((one, i) =>
+          crystal(
+            k,
+            `cr${i}`,
+            { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) },
+            GLOW,
+          ),
+        )
+        .join(""),
+    );
   return {
     head: {
       ...(dir === "up" && { keep: "" }),

@@ -56,8 +56,6 @@ export const BLOOMGLAZE: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
       legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
-      // Its leaves lie under the great peony from behind.
-      ...(view.dir === "up" && view.stage > 2 && { wings: { keep: "" } }),
       ...dressedChest(view, {
         garment: smock(view),
         shoulders: leafCollar(view),

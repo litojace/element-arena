@@ -128,6 +128,6 @@ export const neckband =
   (k) =>
     k.form(
       NECK[dir],
-      clothFill(k, "neck", PAPER, [78, 112, 122, 126]),
+      clothFill(k, "collar", PAPER, [78, 112, 122, 126]),
       goldLine(NECK[dir], 2.6),
     );

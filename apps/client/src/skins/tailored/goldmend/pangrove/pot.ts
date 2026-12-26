@@ -1,6 +1,7 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
 import { leaf } from "../../../../champion-redesign/plants";
 import { livingLight } from "../../glow";
+import { fromBehindToo } from "../../pair";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
@@ -126,9 +127,12 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
           }[dir],
         ),
       }) +
-      group(
-        goldLine("M-9 0Q0 -3 9 0", 2) + bloom(k, stage),
-        dir === "left" ? "translate(105 43)" : "translate(100 43)",
+      fromBehindToo(
+        dir,
+        group(
+          goldLine("M-9 0Q0 -3 9 0", 2) + bloom(k, stage),
+          dir === "left" ? "translate(105 43)" : "translate(100 43)",
+        ),
       ),
   },
   flame: {

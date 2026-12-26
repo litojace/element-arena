@@ -2,6 +2,7 @@ import { flat, group, line } from "../../../../champion-redesign/kit";
 import { leaf } from "../../../../champion-redesign/plants";
 import { crystal } from "../../crystal";
 import { livingLight } from "../../glow";
+import { fromBehindToo } from "../../pair";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import {
@@ -119,7 +120,7 @@ const cap = (k: Kit, { dir, stage }: TailorView) => {
   const side = dir === "left",
     back = dir === "up";
   return (
-    (stage < 2 ? "" : grown(k, side)) +
+    (stage < 2 ? "" : fromBehindToo(dir, grown(k, side))) +
     tile(k, "dome", DOME[dir], WARE, {
       span: [66, 40, 138, 88],
       rim: 1.4,
