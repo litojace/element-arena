@@ -3,6 +3,8 @@ import { CLASSIC, showAskedCast } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import "../../apps/client/src/skins/tailored/index";
+import { dressesShoulders } from "../../apps/client/src/skins/tailored/preview";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import {
   ANIMATED_CRESTS,
@@ -74,7 +76,7 @@ async function openReview(page: Page, canvas: boolean, group: number) {
 /**
  * The champions with a still layer on their back (their weapon, or what a skin
  * carries behind arms that come out from under the torso), and with something
- * on a shoulder.
+ * on a shoulder (their own, or what a tailored costume lays there).
  */
 const stillBack = new Set(
   CLASSIC
@@ -84,7 +86,11 @@ const stillBack = new Set(
       ),
 );
 const shouldered = new Set(
-  CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.shoulderPiece),
+  CLASSIC
+    ? []
+    : FIGHTER_IDS.filter(
+        (id) => POLISHED[id]?.shoulderPiece || dressesShoulders(id),
+      ),
 );
 const SKINNED = {
   rare: new Set(
@@ -202,7 +208,7 @@ for (const canvas of [false, true])
             // creature-design.ts) also draw a hat layer for skin headwear,
             // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
             // who wear their weapon or carry a skin's things there (2.0's), a
-            // back piece layer, and 2.0's Terradon one for the stone on its shoulder.
+            // back piece layer, and those with something on a shoulder one for that.
             expect(r.points).toHaveLength(
               13 +
                 +ANIMATED_CRESTS.has(r.id) +

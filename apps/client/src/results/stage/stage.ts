@@ -48,7 +48,7 @@ export class ResultsStage {
   private work: (() => void | Promise<void>)[] = [];
   private working = false;
   private disposed = false;
-  /** When the results came on (performance.now), while they show. */
+  /** When the results come on (performance.now), once the match is over. */
   private shownAt?: number;
   /** Who has the stage alone, until its victory scene is over. */
   private soloist?: StageActor;
@@ -161,7 +161,7 @@ export class ResultsStage {
 
   /** The match is over: everyone where they ended up, moving `after` ms on. */
   show(cast: Cast, into: Element, after = 0) {
-    this.shownAt ??= performance.now();
+    this.shownAt ??= performance.now() + after;
     this.element.classList.remove("is-waiting", "is-asleep");
     into.prepend(this.element);
     const members = cast.kind === "podium" ? cast.places : cast.members,

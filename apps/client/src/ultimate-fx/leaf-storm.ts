@@ -7,6 +7,7 @@ import { fillBetween } from "../graphics-list/band-shape";
 import { LEAF, broadLeaf } from "./broad-leaf";
 import { floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
+import { comesIn } from "./still-fade";
 
 /**
  * Pangrove · Leaf Storm: "Leaf blades circle you, then burst." Its scales
@@ -42,6 +43,12 @@ const FULL = slotsOf(15),
 
 /** How far out its blades hit. */
 const reachOf = (a: Ability) => a.radius + (a.cyclone?.blade ?? 26);
+/** How far out its burst hits: the server's own reach, well past the blades. */
+const burstOf = (a: Ability) => a.explosion ?? 300;
+/** Seconds before the burst its reach starts to show, and is all there. */
+const BURST_TOLD = { from: 0.5, by: 0.3 };
+/** How strong that ring stands: the burst's own edge takes over from there. */
+const TOLD = 0.7;
 
 /** Where each storm's blades were last, for its burst to break up. */
 interface Storm {
@@ -192,6 +199,24 @@ function bladeRib(
 const bladeStands = (fx: Fx, y: number, angle: number, reach: number) =>
   fx.stand(y + Math.sin(angle) * reach * 0.6);
 
+/** One blade with every leaf in its place, held still (Reduce motion). */
+function stillBlade(
+  fx: Fx,
+  x: number,
+  y: number,
+  angle: number,
+  reach: number,
+  soon: number,
+  shown: number,
+) {
+  if (shown <= 0.01) return;
+  const g = bladeStands(fx, y, angle, reach);
+  bladeShade(fx, x, y, angle, reach, 1, shown);
+  for (const slot of fx.lavish ? FULL : SPARE)
+    drawLeaf(g, onBlade(x, y, angle, reach, slot, 1, 0, soon), shown);
+  bladeRib(g, x, y, angle, reach, 1, shown);
+}
+
 /** One blade along its spoke, `t` seconds after the storm began. */
 function blade(
   fx: Fx,
@@ -202,13 +227,12 @@ function blade(
   t: number,
   soon: number,
 ) {
+  if (fx.reduced) return stillBlade(fx, x, y, b.angle, reach, soon, comesIn(t));
   const g = bladeStands(fx, y, b.angle, reach),
-    locked = fx.reduced ? 1 : smoothstep(0, LOCK, t);
+    locked = smoothstep(0, LOCK, t);
   bladeShade(fx, x, y, b.angle, reach, locked, locked);
   for (const slot of fx.lavish ? FULL : SPARE) {
-    const k = fx.reduced
-      ? 1
-      : smoothstep(0, 1, (t - 0.1 * slot.t) / (LOCK - 0.1));
+    const k = smoothstep(0, 1, (t - 0.1 * slot.t) / (LOCK - 0.1));
     drawLeaf(
       g,
       onBlade(x, y, b.angle, reach, slot, k, t, soon),
@@ -268,6 +292,7 @@ export function drawLeafStorm(
   const storm = { x, y, angles: blades.map((b) => b.angle) };
   remember(scene, id, storm);
   stormEdge(fx, x, y + FEET, reach, soon, 1);
+  burstEdge(fx, x, y + FEET, burstOf(a), left);
   if (fx.lavish) windOnFloor(fx, x, y + FEET, reach, spin, soon);
   for (const b of blades) blade(fx, x, y, b, reach, t, soon);
   if (!reduced) stormAir(fx, x, y, storm.angles, reach, t, 1);
@@ -300,6 +325,22 @@ function stormEdge(
       (0.6 + 0.4 * soon) * shown,
     );
   });
+}
+
+/** How far the burst will reach, told in the storm's last half second. */
+function burstEdge(fx: Fx, x: number, floor: number, r: number, left: number) {
+  const told = smoothstep(BURST_TOLD.from, BURST_TOLD.by, left);
+  if (told <= 0) return;
+  fx.essential(() =>
+    floorEdge(
+      fx,
+      x,
+      floor,
+      r,
+      { width: 2.5, color: LEAF.lit, ink: LEAF.ink },
+      TOLD * told,
+    ),
+  );
 }
 
 /** The air behind each blade, and loose leaves carried round in it. */
@@ -412,7 +453,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
   shot,
 ) => {
   const fx = fxFor(scene),
-    R = a.explosion ?? 300,
+    R = burstOf(a),
     floor = y + FEET,
     angles = anglesAt(scene, x, y),
     reach = reachOf(a),
@@ -454,12 +495,15 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
         floor,
         R,
         { width: 4, color: LEAF.lit, ink: LEAF.ink },
-        (0.4 + 0.6 * smoothstep(0, 0.05, t)) * (1 - smoothstep(0.2, 0.5, t)),
+        (TOLD + (1 - TOLD) * smoothstep(0, 0.05, t)) *
+          (1 - smoothstep(0.2, 0.5, t)),
       ),
     );
-    const calm = fx.reduced ? 0 : 1 - smoothstep(0, CALMS, t);
-    if (calm > 0) {
-      stormEdge(fx, x, floor, reach, 1, calm);
+    const calm = 1 - smoothstep(0, CALMS, t);
+    if (calm > 0) stormEdge(fx, x, floor, reach, 1, calm);
+    if (calm > 0 && fx.reduced)
+      for (const from of angles) stillBlade(fx, x, y, from, reach, 1, calm);
+    else if (calm > 0) {
       stormAir(fx, x, y, angles, reach, a.duration, calm);
       for (const from of angles) {
         bladeShade(fx, x, y, from, reach, 1, calm);
@@ -469,9 +513,13 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     if (!fx.reduced) gale(fx, x, floor, R, t, angles);
     if (t < 0.16) fx.glow(x, y - 12, 28, color, 0.4 * (1 - t / 0.16));
     for (const l of leaves) {
-      const f = fx.reduced ? 1 : ease(Math.min(1, t / (FLY + l.late)));
+      if (fx.reduced) {
+        stuck(fx, l, 9, t, gone * comesIn(t));
+        continue;
+      }
+      const f = ease(Math.min(1, t / (FLY + l.late)));
       if (f < 1) flying(fx, x, y, l, f);
-      else stuck(fx, l, fx.reduced ? 9 : t - FLY - l.late, t, gone);
+      else stuck(fx, l, t - FLY - l.late, t, gone);
     }
   });
 };

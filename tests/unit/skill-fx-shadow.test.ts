@@ -223,6 +223,9 @@ describe.each(Object.entries(LOOKS))("shadow moves with %s", (_name, look) => {
     const [right, left] = open.at;
     expect(left[0]).toBeCloseTo(AT.x - (right[0] - AT.x));
     expect(left[1]).toBe(right[1]);
+    // In front of its feet (18 under its middle): its own player and allies
+    // see Shadopus there, thin, and behind it they glowed through its cheeks.
+    expect(left[1] - left[3] / 2).toBeGreaterThan(AT.y + 18);
     // They fade in and out: faint first and last, shut before the cloud goes.
     expect(eyes(0.03)!.strengths.at(-1)).toBeLessThan(0.75);
     expect(eyes(0.6)!.strengths.at(-1)).toBeLessThan(0.5);

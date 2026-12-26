@@ -361,6 +361,8 @@ interface Thing {
   draw: (fx: Fx, foot: Pt, storm: Storm) => void;
 }
 const layouts = keepFew<Thing[]>(8);
+/** How long a drift is, `share` of its height piled up: from one spot. */
+const spread = (share: number) => Math.min(1, share * 3);
 
 /** Everything standing on the storm's edge and at its middle. */
 function standing(fx: Fx, z: Zone, storm: Storm) {
@@ -382,13 +384,16 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
       thing: Standing = {
         name: `drift ${wide} ${h} ${steps}`,
         draw: (g, foot, share, alpha) =>
-          drift(g, foot, wide, h * share, alpha, steps),
-        put: (g, foot, share) => putDrift(g, foot, rich, i, r, share),
+          drift(g, foot, wide * spread(share), h * share, alpha, steps),
+        put: (g, foot, share) =>
+          putDrift(g, foot, rich, i, r * spread(share), share),
       };
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
-      draw: (fx, foot, { piled, left }) =>
-        standAt(fx, thing, foot, { share: piled * left, alpha: left }, 1),
+      draw: (fx, foot, { piled, left }) => {
+        const share = piled * left;
+        standAt(fx, thing, foot, { share, alpha: left }, spread(share));
+      },
     });
   });
   const flower = (
@@ -439,9 +444,10 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
   for (let i = 0; i < 7; i++) {
     const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
       long = z.radius * 0.82 * ease(k),
-      p = onRing(z.x, z.y, 30, a),
+      p = onRing(z.x, z.y, 8, a),
       q = onRing(z.x, z.y, 30 + long, a);
-    g.lineStyle(3, WHITE, 0.9 * alpha).lineBetween(p.x, p.y, q.x, q.y);
+    // Needles of ice, sharp at both ends.
+    leaf(g, p, q, 2.2, WHITE, 0.9 * alpha, 0);
     for (const share of [0.35, 0.6, 0.82]) {
       const from = onRing(z.x, z.y, 30 + long * share, a);
       for (const side of [-1, 1]) {
@@ -449,12 +455,7 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
           x: from.x + Math.cos(a + side * 0.8) * 24 * (1.1 - share) * k,
           y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k * SQ,
         };
-        g.lineStyle(2.2, WHITE, 0.8 * alpha).lineBetween(
-          from.x,
-          from.y,
-          to.x,
-          to.y,
-        );
+        leaf(g, from, to, 1.6, WHITE, 0.8 * alpha);
       }
     }
   }
@@ -480,7 +481,7 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
   if (calm > 0) edge(fx, z, z.radius, z.color, calm);
   frost(fx, z, frozen, 0.8 * left * (1 - smoothstep(0.45, 1, since)));
   standing(fx, z, {
-    piled: 0.25 + 0.75 * smoothstep(0, 1.6, age),
+    piled: 0.25 * smoothstep(0, 0.3, age) + 0.75 * smoothstep(0, 1.6, age),
     frozen,
     left,
   });

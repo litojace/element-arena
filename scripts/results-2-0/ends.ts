@@ -13,7 +13,8 @@ import {
   skipTour,
 } from "../../tests/visual/helpers";
 import { ISLAND, setInsets, type Insets } from "../../tests/visual/ui-measure";
-import type { ArenaId } from "../../packages/shared/src/index";
+import type { ArenaId, CharacterId } from "../../packages/shared/src/index";
+import type { ChampionLook } from "../../packages/shared/src/shop";
 import { FOUR_PRIZES } from "../../tests/visual/story-four-prizes";
 import { STORY_FRAME } from "../../packages/shared/src/journey";
 import {
@@ -486,6 +487,8 @@ export interface Look {
   lang: "en" | "vi" | "es";
   /** The victory scene you own (skins/signature.ts), played on a win. */
   victory?: string;
+  /** The skins you wear, by champion. */
+  skins?: Partial<Record<CharacterId, ChampionLook>>;
   /** The match's court, when not the harness's own. */
   court?: ArenaId;
 }
@@ -496,15 +499,16 @@ export const SMALL = { width: 667, height: 375 };
 export const NO_INSET: Insets = { left: 0, right: 0, bottom: 0, top: 0 };
 
 /** The account before the match, and what it holds once saved. */
-async function account(page: Page, end: End, victory?: string) {
+async function account(page: Page, end: End, { victory, skins }: Look) {
   const pay = end.pay ?? { xpBefore: 5200, coins: 0 };
   await page.addInitScript(
-    ({ journey, pay, rating, guest, victory }) => {
+    ({ journey, pay, rating, guest, victory, skins }) => {
       const w = window as any;
       if (guest) w.__accountPatch = { guest };
       w.__economyPatch = {
         journey: { ...journey, xp: pay.xpBefore, recent: [] },
         balance: 1200,
+        ...(skins && { looks: skins }),
       };
       if (victory)
         w.__raids = {
@@ -536,6 +540,7 @@ async function account(page: Page, end: End, victory?: string) {
       rating: end.rating,
       guest: end.guest ?? false,
       victory,
+      skins,
     },
   );
 }
@@ -543,7 +548,7 @@ async function account(page: Page, end: End, victory?: string) {
 /** Opens the client and plays `end` out, up to its results on the screen. */
 export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await skipTour(page);
-  await account(page, end, look.victory);
+  await account(page, end, look);
   await page.addInitScript(
     (lang) => localStorage.setItem("ea-locale", lang),
     look.lang,
