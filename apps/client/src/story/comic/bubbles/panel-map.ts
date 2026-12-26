@@ -1,8 +1,8 @@
 /**
  * What a panel shows, on a grid of small squares: where each figure's face
- * and body are, the lettered sounds, the caption and the props, and how bad
- * it is to cover each. Read from the panel as it stands once its camera has
- * come to rest (at-rest.ts).
+ * and body are, the lettered sounds, the caption, the props and what the page
+ * speaks of, and how bad it is to cover each. Read from the panel as it stands
+ * once its camera has come to rest (at-rest.ts).
  */
 import type { FaceSpot } from "../cast/guest";
 import { SOLID_ALPHA } from "../figure-box";
@@ -12,7 +12,7 @@ import type { Point } from "./oval";
 /** The grid's squares, px. */
 const CELL = 4;
 /** How bad covering a px² is, by what is there. */
-const WEIGHT = { words: 1.4, face: 1, body: 0.3, thing: 0.12 };
+const WEIGHT = { words: 1.4, face: 1, beside: 0.6, body: 0.3, thing: 0.12 };
 /**
  * A figure's head, in shares of its height from its ears' tips down: the
  * champions' chins are at 0.49 to 0.75 (skins/head-shape.ts), so all but
@@ -27,6 +27,11 @@ const OVER = {
 };
 /** Clear px round lettering. */
 const WORDS_ROOM = 2;
+/** Clear px round a small thing the page speaks of (ScenePiece.keepClear). */
+const KEEP_ROOM = 2;
+/** Clear room round the narrator's band, in its letters' size: nearer, a name
+ *  under it reads as one more line of it. */
+const BAND_ROOM = 0.45;
 
 export interface Figure {
   who: string;
@@ -349,17 +354,25 @@ export function mapPanel(panel: HTMLElement): PanelMap {
     const figure = figureOf(canvas, at, solid, grid);
     if (figure) figures.push(figure);
   });
+  for (const e of all(panel, "[data-keep-clear]"))
+    grid.block(rectOf(e), WEIGHT.face, KEEP_ROOM);
   // Sounds that go again leave room for the words that follow them.
   const lettering =
     ".sc-lettered, .sc-you, .sc-sound:not(.is-drift, .is-brief)";
   for (const e of all(panel, lettering))
     grid.block(rectOf(e), WEIGHT.words, WORDS_ROOM);
   for (const caption of all(panel, ".sc-caption")) {
-    // Its lines, not its box: that is as wide as the panel.
+    // As wide as its lines, up to the panel's top. (Its box is as wide as the
+    // panel.)
     const range = document.createRange();
     range.selectNodeContents(caption);
-    for (const line of Array.from(range.getClientRects()))
-      grid.block(inPanel(line), WEIGHT.words, WORDS_ROOM);
+    const lines = inPanel(range.getBoundingClientRect());
+    const band = { ...lines, top: 0, height: lines.top + lines.height };
+    const room = BAND_ROOM * parseFloat(getComputedStyle(caption).fontSize);
+    grid.block(band, WEIGHT.words, room);
+    // Beside them too, if it can: a name in their row reads as part of them.
+    const row = { ...band, left: 0, width: panel.clientWidth };
+    grid.block(row, WEIGHT.beside, room);
   }
   return {
     width: panel.clientWidth,

@@ -148,6 +148,8 @@ export const plaza = {
   "plaza.album.button": "Album",
   "plaza.album.buttonAria": "Photo album",
   "plaza.dash": "Dash",
+  // At the pitch, with the ball at your feet: in Dash's place.
+  "plaza.kick": "Kick",
   "plaza.jump": "Jump",
   "plaza.card.aria": "Player",
   "plaza.ask.aria": "Pair emote request",
@@ -174,7 +176,7 @@ export const plaza = {
   "plaza.folk.striker": "Striker",
   "plaza.folk.winger": "Winger",
   "plaza.folk.captain": "Captain",
-  "plaza.folk.playmaker": "Playmaker",
+  "plaza.folk.goalie": "Goalie",
   "plaza.coins": "+{coins} coins",
   "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 
@@ -202,7 +204,7 @@ export const plaza = {
   "plaza.feed.title": "Title earned: {title}",
   "plaza.toast.bookDone": "Fish book complete! The {title} title is yours!",
   "plaza.fx.goal": "GOAL!",
-  "plaza.toast.goal": "GOAL! You scored",
+  "plaza.aloud.goal": "GOAL! You scored",
   "plaza.feed.goal": "{name} scored a goal on the pitch",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "New record: {s} s!",

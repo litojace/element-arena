@@ -49,6 +49,7 @@ import {
 } from "./art/skin-piece-layer";
 import { UNDER } from "./skins/rare-fashion";
 import { HEAD_MARK } from "./art/head-mark";
+import { wearFootballKit, type FootballKit } from "./skins/football-kit";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
@@ -196,6 +197,8 @@ export const MOODS: Mood[] = ["happy", "hurt", "dizzy", "focus"];
 export interface SkinLook {
   skin: string;
   stage?: number;
+  /** A Plaza pitch bot's football kit, over its own look. */
+  kit?: FootballKit;
 }
 /** The palette a champion wears (its own, or a skin's over it). */
 export function paletteFor(id: CharacterId, look?: SkinLook | null): Palette {
@@ -1252,6 +1255,7 @@ export function creatureLayers(
       if (layers[part])
         layers[part] =
           `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${+(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3)} 0)">${layers[part]}</g>`;
+  if (worn?.kit) wearFootballKit(layers, worn.kit, dir, prefix);
   return { defs, layers };
 }
 /**

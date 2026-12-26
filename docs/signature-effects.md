@@ -24,7 +24,13 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
    specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
-   140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
+   140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
+   is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
+   scenes: "dù đẹp nhưng chưa hoành tráng hơn legendary"). It is measured, not
+   argued: at its best moment a Mythical's scene covers at least 25% more
+   of the picture than any Legendary's of its kind (`tests/unit/covered-area.ts`, held by
+   `tests/unit/signature-effects.test.ts`). A new Mythical starts from that
+   number; a new Legendary that passes one makes the test fail.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
    shows one still picture of it, the moment its `still` names, fading in and
    out; so does Low's Wardrobe (docs/network-performance.md, section 31).
@@ -98,6 +104,70 @@ offset. Paws are read off the arms as they are drawn (`pawSpots`,
 `champion-redesign/plush/arm-poses.ts`), so an arm that rests another way takes
 its moves along; every other point is measured on the art.
 
+## Legendary skins' own victories
+
+A Legendary skin brings a victory of its own, which plays where its winner
+wears none ("One big scene at a time", below). All nine are scenes by the rules above, in
+`apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
+fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
+Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
+(the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"); Hồn Việt's water-puppet
+pavilion with chú Tễu and a lotus, Sun Dynasty's winged sun, Nova Vanguard's
+crest of armour plates and Arirang's maedeup knot (the same day: "Hồn Việt B,
+còn lại A"). They keep close to the
+fighter, under its name and health bar (`CEILING`), where main's drew up to two
+thirds of a frame behind the bar until 24 Dec 2026, and leave the front of the
+winner's own ring and Aura uncovered (`tests/unit/legend-victories.test.ts`). The landings are in
+`skins/legend-moments/`, a file a collection.
+With Reduce motion each landing and victory shows still and fades, as
+worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`).
+
+## The Mythicals' own
+
+Each Mythical arrives and wins its own way, at every stage, in its champion's
+colours (`skins/mythic-moments/`; the owner's picks, 24 Dec 2026: "Duyệt cả
+bốn", and 25 Dec, for the grand ones they are now: "Bình B, còn lại A"):
+
+| Set         | Entrance                                                                                                                                                  | Victory                                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Void Knight | a great gate of black stone rises behind the knight, chained shut to two standing stones; the chains burst and its doors swing open on the turning void   | a greatsword as tall as the scene drops out of a rift behind the knight; the floor splits and lesser blades shoot up to both sides |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open on a great gold-veined moon in its halo, banks of cloud and cranes | the pieces of a great plate come together behind the winner, gold mends them, and it opens like a flower of porcelain petals       |
+
+Each has a build-up, a great moment and an echo, in 2.6 s: inside the
+countdown and the shortest pause between rounds. The sword's guard has a shape
+for each knight's crest. The jar is the one scene drawn over its own fighter:
+it shuts at about 0.4 s and breaks at 0.92. Its champion fades out as the belly
+closes and is back as it breaks (`seen`, told to the fight and the Plaza by
+`FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
+
+**In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
+wider than it (a Legendary's too) plays on the whole panel: the stage grows
+over the list in 0.2 s and goes back as the scene ends, or at once on a tap or
+Escape (`screens/wide-stage.ts`), so the fighter keeps at least four fifths of
+its size. With Reduce motion the wide stage fades in. A new scene needs
+nothing for it: its `reach` says how wide it is
+(`tests/visual/wide-stage.spec.ts`).
+
+**Taller than the name.** The gate, the sword, the jar's moon and the plate stand past the
+height a scene may have (`CEILING`), so their wearer's own name and bar fade
+while they do (`plate`, told to the fight by `FxContext.showPlate`), and come
+back as the scene fades. Only that fighter's own, and never in a fight: a scene
+that began late (a player who came back mid-countdown) goes within 0.25 s of
+the fight's start and gives the name back (`playScene`, `FxContext.fighting`).
+Between the neighbours a scene has about 110 units to each side at the height
+of their names. Nothing is drawn over the fighters beside it.
+
+**In the Lobby** a scene that doesn't fit is framed by `lobby/scene-framing.ts`:
+the tabs over the fighter make way, the scene is drawn a little smaller from
+the floor it stands on, and the camera steps back at most to four fifths, so
+the fighter stays large. Its line waits until the scene is over.
+
+A scene is a `MythicScene` (`scene.ts`): `length`, `still`, `reach`, `draw`
+with its colours; `mythicScene(slot, art)` gives a skin's.
+`tests/unit/mythic-moments.test.ts` holds them clear of every name and health
+bar that shows, off the front of the winner's own ring, and still with Reduce
+motion; `tests/unit/scene-framing.test.ts` holds them whole in the Lobby.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
@@ -114,7 +184,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                              |
 | Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                                |
 | Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star                          |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star                         |
+| Nova (`nova-entrance`)                           | entrance | threads fill a bead by your head; it slips behind and bursts, a star                       |
 | Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                                     |
 | Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                                |
 | Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it                         |
@@ -237,8 +307,51 @@ menu goes only for a move your own tap started.
 At Low and with Reduce motion the scene is its still version
 (`lobby/still-stage.ts`), and they make way all the while it shows, if the
 one moment it holds reaches them.
+They come back by the stage's own clock, which runs behind the wall's on a
+phone too slow for it, so never under a scene still being drawn.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
+
+**One big scene at a time.** The Entrance or Victory a player picked is the
+scene: a skin's own stays out while one is worn in that slot, and keeps its
+small signs (its ring, runes, halo and sparks, a Legendary's landing at its
+feet). With nothing worn there, the skin's own plays whole. Each slot decides
+for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
+Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
+Until 25 Dec both played, and Goldmend's jar covered the flower it stood in
+(owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
+
+**In the Plaza's crowd neither plays.** A scene there plays for you and the five
+nearest to you, picked or a skin's own alike: twenty at once took three to seven
+times as long to draw as twenty standing (25 Dec 2026, a canvas without a GPU).
+The rest keep their small signs, a Legendary's landing and a burst in the
+skin's own shape. Who is near is settled as the scene starts and holds until it
+is over, so none appears, goes or thins out because somebody walked past
+(`settleNear` in `plaza/plaza-cosmetics.ts`, `tests/unit/plaza-crowd.test.ts`).
+
+The Wardrobe says which one plays (`screens/own-scene-slot.ts`): with a skin
+that brings its own, the "none" choice of that slot is that scene, named
+(`fighters.scene.*`, six languages) and pictured (`art/scene-picture.ts`), and
+plays on the stage when picked; a piece picked instead says whose place it
+takes. A new scene needs its name there.
+
+A scene a skin brings of its own (a Mythical's entrance and victory, a
+Legendary collection's victory) is treated as a worn one on every stage:
+`skins/own-scene.ts` gives its length, its still moment and its `reach`. By
+those it plays on the Lobby's scene canvas, zooms the Shop's and the
+Wardrobe's stage out, and is in the table below. A new one gets all three by
+being listed in `LEGEND_VICTORIES` or `mythicScene`
+(`tests/unit/own-scene.test.ts`, `tests/visual/lobby-own-scenes.spec.ts`).
+Until 25 Dec they were drawn on the fighter's canvas, which cut the sky ship
+and the silk dragon at both sides.
+The Lobby (yours, and a friend's as they join), the Shop and the Wardrobe are
+the stages that play them. The roster and the pick room only idle, the
+results have no stage of their own, and the Plaza draws them straight into
+its world, which has no edge to cut them.
+
+An effect that plays over many frames remembers its start by
+`wearerKey(ctx)` (`skins/fx-wearer.ts`), never by the layer it draws on: a
+Mythical's ring pictures move a stage's frame on to other layers.
 
 How far each scene reaches, to each side, at three heights, every tenth of a
 second, is measured from the drawings, so no frame reads the canvas or the

@@ -47,8 +47,7 @@ export const pairLabel = (p: { id: string; label: string }) =>
   translated(`plaza.pair.${p.id}`, p.label);
 /**
  * The townsfolk and the pitch bots are named for their role, in English, by
- * the game server (apps/server/src/plaza.ts TOWNSFOLK and PITCH_BOTS): each
- * name's key. Only a bot's name goes through here, so a player who calls
+ * the shared cast (plaza-cast.ts TOWNSFOLK and PITCH_BOTS): each name's key. Only a bot's name goes through here, so a player who calls
  * themselves "Captain" keeps their name.
  */
 export const FOLK_KEYS: Readonly<Record<string, string>> = {
@@ -63,7 +62,7 @@ export const FOLK_KEYS: Readonly<Record<string, string>> = {
   Striker: "striker",
   Winger: "winger",
   Captain: "captain",
-  Playmaker: "playmaker",
+  Goalie: "goalie",
 };
 export const folkName = (name: string) =>
   Object.hasOwn(FOLK_KEYS, name)

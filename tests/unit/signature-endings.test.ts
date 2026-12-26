@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
 import {
   SIGNATURE_ENTRANCES,
   SIGNATURE_VICTORIES,
 } from "../../apps/client/src/skins/signature";
 import { pileHeight } from "../../apps/client/src/skins/signature/rockslide";
+import type { DrawnVictory } from "../../apps/client/src/skins/signature/victory";
 import type { G, Pt } from "../../apps/client/src/skins/signature/shapes";
 
 /**
@@ -54,14 +56,18 @@ function shapesOf(draw: (g: G) => void) {
   return shapes;
 }
 
-const ALL = Object.entries({ ...SIGNATURE_ENTRANCES, ...SIGNATURE_VICTORIES });
+const VICTORIES: Record<string, DrawnVictory> = {
+  ...SIGNATURE_VICTORIES,
+  ...LEGEND_VICTORIES,
+};
+const ALL = Object.entries({ ...SIGNATURE_ENTRANCES, ...VICTORIES });
 /** Its last things are grains of dust, each fading where it lies. */
 const DUST = new Set(["nova-entrance"]);
 const SOLID_ENDS = ALL.filter(([id]) => !DUST.has(id));
 const drawAt = (id: string, t: number) =>
   shapesOf((g) =>
-    id in SIGNATURE_VICTORIES
-      ? SIGNATURE_VICTORIES[id].draw(g, 0, 0, 1, t)
+    id in VICTORIES
+      ? VICTORIES[id].draw(g, 0, 0, 1, t)
       : SIGNATURE_ENTRANCES[id].draw(g, 0, 0, 1, t),
   );
 
