@@ -12,7 +12,9 @@ const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs: Facing[] = ["down", "left", "right", "up"];
 const epics = CHAMPION_SKINS.filter((s) => s.rarity === "epic");
 const all = (skin: string, id: CharacterId, dir: Facing) =>
-  Object.values(creatureLayers(id, dir, "normal", { skin, stage: 1 }).layers).join("");
+  Object.values(
+    creatureLayers(id, dir, "normal", { skin, stage: 1 }).layers,
+  ).join("");
 
 describe("Epic skins (3,500 coins)", () => {
   it("dress every Epic in a costume piece: none is a recolour alone", () => {
@@ -25,18 +27,38 @@ describe("Epic skins (3,500 coins)", () => {
 
   // Those drawn anew for 2.0 are sewn by the kit (tailored-*.test.ts).
   it("tailor Hero Squad, Neon Campus, Starlight Idol, Grand Prix and the champions' own costumes front and back", () => {
-    const tailored = epics.filter((s) => SKIN_ART[s.id].accessories?.some((a) => a === "modern-hero" || a === "modern-campus" || a === "modern-idol" || a === "modern-racing" || a === "modern-kit"));
+    const tailored = epics.filter((s) =>
+      SKIN_ART[s.id].accessories?.some(
+        (a) =>
+          a === "modern-hero" ||
+          a === "modern-campus" ||
+          a === "modern-idol" ||
+          a === "modern-racing" ||
+          a === "modern-kit",
+      ),
+    );
     expect(tailored.length).toBe(18 * 4 + 11);
     // Costumes that are not a garment over the body: a wax capelet, a knitted
     // scarf, a jelly collar and cape, a geode on the shell.
-    const pieces = ["duskveil-candlelight", "pyranda-fireside-knit", "glacelle-deep-glow"];
+    const pieces = [
+      "duskveil-candlelight",
+      "pyranda-fireside-knit",
+      "glacelle-deep-glow",
+    ];
+    // A costume drawn anew for 2.0 is cut and stitched by the tailored kit.
     const miss: string[] = [];
-    for (const s of tailored.filter((s) => !pieces.includes(s.id) && !isTailored(s.id)))
+    for (const s of tailored.filter(
+      (s) => !pieces.includes(s.id) && !isTailored(s.id),
+    ))
       for (const dir of dirs) {
         if (s.id === "terradon-geode" && dir === "up") continue;
         const svg = all(s.id, s.champion, dir);
         // Cloth shading (a lighter one on white cloth), and stitching (front hem or back topstitch).
-        if (!/epic-(cloth|pale)-v/.test(svg) || !svg.includes('stroke-dasharray="1.8 1.5"')) miss.push(`${s.id} ${dir}`);
+        if (
+          !/epic-(cloth|pale)-v/.test(svg) ||
+          !svg.includes('stroke-dasharray="1.8 1.5"')
+        )
+          miss.push(`${s.id} ${dir}`);
       }
     expect(miss).toEqual([]);
   });
@@ -50,23 +72,61 @@ describe("Epic skins (3,500 coins)", () => {
     const calls = (fn: (k: any) => void, side: number, back: boolean) => {
       const parts: string[] = [];
       const svg = () => "<g/>";
-      fn({ id: "voltkit", side, back, hx: 100, ht: 44, C: 100, T: 121, B: 164, W: 25, L: 75, R: 125, ink: "#000", epic: true,
-        put: (part: string) => parts.push(part), path: svg, line: svg, circle: svg, rect: svg, lume: svg, garment: svg, star: () => "M0 0Z" });
+      fn({
+        id: "voltkit",
+        side,
+        back,
+        hx: 100,
+        ht: 44,
+        C: 100,
+        T: 121,
+        B: 164,
+        W: 25,
+        L: 75,
+        R: 125,
+        ink: "#000",
+        epic: true,
+        put: (part: string) => parts.push(part),
+        path: svg,
+        line: svg,
+        circle: svg,
+        rect: svg,
+        lume: svg,
+        garment: svg,
+        star: () => "M0 0Z",
+      });
       return parts;
     };
     for (const [theme, table] of Object.entries(EPIC_PROPS))
       for (const [id, fn] of Object.entries(table))
-        for (const [side, back] of [[0, false], [-1, false], [1, false], [0, true]] as const)
-          expect(calls(fn as (k: any) => void, side, back).length, `${theme} ${id} ${side} ${back}`).toBeGreaterThan(0);
+        for (const [side, back] of [
+          [0, false],
+          [-1, false],
+          [1, false],
+          [0, true],
+        ] as const)
+          expect(
+            calls(fn as (k: any) => void, side, back).length,
+            `${theme} ${id} ${side} ${back}`,
+          ).toBeGreaterThan(0);
   });
 
   it("hand Stargazer its telescope and Moon Blink its moon staff in place of the mallet", () => {
     // The mallet's head: its path, as the champion draws it front and side.
     const MALLET = /fill="#d29a5c"/;
     for (const dir of dirs) {
-      expect(all("astrabun-neon-campus", "astrabun", dir), `campus ${dir}`).not.toMatch(MALLET);
-      expect(all("astrabun-hero-squad", "astrabun", dir), `hero ${dir}`).not.toMatch(MALLET);
-      expect(Object.values(creatureLayers("astrabun", dir).layers).join(""), `own ${dir}`).toMatch(MALLET);
+      expect(
+        all("astrabun-neon-campus", "astrabun", dir),
+        `campus ${dir}`,
+      ).not.toMatch(MALLET);
+      expect(
+        all("astrabun-hero-squad", "astrabun", dir),
+        `hero ${dir}`,
+      ).not.toMatch(MALLET);
+      expect(
+        Object.values(creatureLayers("astrabun", dir).layers).join(""),
+        `own ${dir}`,
+      ).toMatch(MALLET);
     }
   });
 
@@ -76,15 +136,21 @@ describe("Epic skins (3,500 coins)", () => {
       expect(art.signature, s.id).toBeUndefined();
       expect(art.vanguard, s.id).toBeUndefined();
       const svg = all(s.id, s.champion, "down");
-      expect(svg, s.id).not.toContain("#f2c14e\" stroke-width=\"3.2\"");
+      expect(svg, s.id).not.toContain('#f2c14e" stroke-width="3.2"');
     }
   });
 
   it("give each Abyssal diver its own sea and team colour, so the eighteen tell apart", () => {
-    const mids = ids.map((id) => SKIN_ART[`${id}-abyssal-expedition`].palette.mid!);
+    const mids = ids.map(
+      (id) => SKIN_ART[`${id}-abyssal-expedition`].palette.mid!,
+    );
     expect(new Set(mids).size).toBe(ids.length);
-    expect(new Set(ids.map((id) => ABYSSAL_TEAM[id].hue)).size).toBe(ids.length);
+    expect(new Set(ids.map((id) => ABYSSAL_TEAM[id].hue)).size).toBe(
+      ids.length,
+    );
     for (const id of ids)
-      expect(all(`${id}-abyssal-expedition`, id, "up"), id).toContain(ABYSSAL_TEAM[id].team);
+      expect(all(`${id}-abyssal-expedition`, id, "up"), id).toContain(
+        ABYSSAL_TEAM[id].team,
+      );
   });
 });

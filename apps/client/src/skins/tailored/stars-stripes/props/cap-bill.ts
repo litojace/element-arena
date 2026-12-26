@@ -19,6 +19,8 @@ export const capBill = (
   }: { cloth: Fabric; long: number; backwards?: boolean },
 ) => {
   if (dir === (backwards ? "down" : "up")) return "";
+  // A deerstalker has both.
+  const name = backwards ? "bill-back" : "bill";
   const [ax, ay] = edge[0],
     [bx, by] = edge[edge.length - 1],
     m = (ax + bx) / 2;
@@ -30,7 +32,7 @@ export const capBill = (
     const shape = `M${at(-20, 1.6)}Q${at(-6, -3)} ${at(1, -3)}Q${at(long * 0.7, -2)} ${at(long, 4)}Q${at(long + 1, 7)} ${at(long - 3, 7)}Q${at(4, 6)} ${at(-20, 1.6)}Z`;
     return k.form(
       shape,
-      clothFill(k, "bill", cloth, [x - long, y - 4, x + long, y + 7]),
+      clothFill(k, name, cloth, [x - long, y - 4, x + long, y + 7]),
       line(
         `M${at(-14, -0.4)}Q${at(long * 0.6, -0.4)} ${at(long - 2, 4.6)}`,
         cloth.light,
@@ -45,7 +47,7 @@ export const capBill = (
   const v = (dy: number) => (y + dy).toFixed(1);
   return k.form(
     `M${x(-1)} ${v(-2.6)}Q${m} ${v(2)} ${x(1)} ${v(-2.6)}Q${x(1.02)} ${v(long * 0.3)} ${x(0.72)} ${v(long * 0.42)}Q${m} ${v(long * 0.62)} ${x(-0.72)} ${v(long * 0.42)}Q${x(-1.02)} ${v(long * 0.3)} ${x(-1)} ${v(-2.6)}Z`,
-    clothFill(k, "bill", cloth, [m - wide, y - 4, m + wide, y + 8]),
+    clothFill(k, name, cloth, [m - wide, y - 4, m + wide, y + 8]),
     line(
       `M${x(-0.86)} ${v(long * 0.2)}Q${m} ${v(long * 0.42)} ${x(0.86)} ${v(long * 0.2)}`,
       cloth.light,

@@ -21,10 +21,7 @@ const POSES = ["idle", "sit"] as const;
 const HEM = { idle: 6, sit: 2.5 } as const;
 /** Sitting, what isn't cloth: held in a paw that rests by the ground, or the
  *  champion's own toes (too thin to count in its plain look). */
-const NOT_CLOTH: Record<string, string> = {
-  "pangrove-sky-pirates": "a cutlass",
-  "halcyra-sky-pirates": "its toes",
-};
+const NOT_CLOTH: Record<string, string> = {};
 /** The edges of the cell a pose is painted in, rig units from its anchor. */
 const TOP = -ROOM.top,
   SIDE = ROOM.left;

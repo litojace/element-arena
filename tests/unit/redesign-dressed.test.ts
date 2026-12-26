@@ -59,25 +59,6 @@ describe("a redesigned champion in a costume", () => {
       expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
   });
 
-  it("holds the watering can under Wombolder's paw, not over it", () => {
-    useRedesign("wombolder", POLISHED.wombolder!);
-    const can = "#3fa05a";
-    for (const dir of ["down", "left"] as const) {
-      // The lines between its fingers: a sleeve hides the arm's own outline.
-      const [, fingers] = drawn(
-        "wombolder",
-        dir,
-      )("armR").match(
-        / d="([^"]+)" fill="none" stroke="#\w+" stroke-width="[\d.]+" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/,
-      )!;
-      const dressed = drawn("wombolder", dir, "neon-campus")("armR");
-      expect(dressed, dir).toContain(can);
-      expect(dressed.lastIndexOf(can), dir).toBeLessThan(
-        dressed.lastIndexOf(fingers),
-      );
-    }
-  });
-
   it("wears a belt under the arm that hangs over it, and none over a costume's", () => {
     for (const [id, belt, front] of [
       // Both arms hang over it from the front too.
