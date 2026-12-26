@@ -117,37 +117,55 @@ export function runes(
     g.lineStyle(1.8 * wide * s.u, tone.hot, on).strokePoints(pts);
   }
 }
-/** One rune of the knights' own alphabet, by number, round (u, v). */
-export function rune(i: number, u: number, v: number, k = 1): Uv[] {
-  const shapes: Uv[][] = [
+/** A dot of a mark, about as tall as the light round it is wide. */
+export const dot = (u: number, v: number): Uv[] => [
+  [u, v - 1.5],
+  [u, v + 1.5],
+];
+/** A bar of a mark, straight up. */
+export const upright = (u: number, v = 0, half = 4.4): Uv[] => [
+  [u, v - half],
+  [u, v + half],
+];
+const level = (u: number, v: number, half = 1.9): Uv[] => [
+  [u - half, v],
+  [u + half, v],
+];
+/**
+ * The knights' own marks, made up for the game: bars, dots, dashes and a
+ * diamond, far enough apart that their light never joins them on a phone.
+ * None is a letter of a real script. An open bend reads as one at once
+ * (Kaunan), and so does a branch on a stave (Laguz), a bare diamond (Ingwaz),
+ * a dot whose light bridges two bars (H) or a ring between them (IOI).
+ * All slant one way: two that lean apart make a bend one above the other.
+ */
+export const MARKS: readonly Uv[][][] = [
+  // A dot between two bars.
+  [upright(-5.8), dot(0, 0), upright(5.8)],
+  // A dash, a dot low on one side and high on the other.
+  [dot(-4.6, -5.2), level(0, 0, 2.6), dot(4.6, 5.2)],
+  // Three dashes, a step up each.
+  [level(-3, -4.6), level(0, 0), level(3, 4.6)],
+  // A small solid diamond, a bar low on one side and high on the other.
+  [
+    upright(-5.6, -2.6, 2.6),
     [
-      [-3, -4],
-      [3, 0],
-      [-3, 4],
+      [-1.3, 0],
+      [0, 2],
+      [1.3, 0],
+      [0, -2],
+      [-1.3, 0],
     ],
-    [
-      [3, -4],
-      [-3, 0],
-      [3, 4],
-    ],
-    [
-      [-3, 4],
-      [0, -4],
-      [3, 4],
-    ],
-    [
-      [0, -5],
-      [0, 5],
-      [3.4, 1.6],
-    ],
-    [
-      [-3, -3],
-      [0, 4],
-      [3, -3],
-    ],
-  ];
-  return shapes[i % shapes.length].map(([a, b]) => [u + a * k, v + b * k]);
-}
+    upright(5.6, 2.6, 2.6),
+  ],
+  // Two short bars, one low and one high.
+  [upright(-2.8, -2.4, 2.8), upright(2.8, 2.4, 2.8)],
+];
+/** One of the knights' marks, by number, round (u, v): its strokes. */
+export const rune = (i: number, u: number, v: number, k = 1): Uv[][] =>
+  MARKS[i % MARKS.length].map((stroke) =>
+    stroke.map(([a, b]): Uv => [u + a * k, v + b * k]),
+  );
 
 /** A loose block, turned by `a`: a lit top left, a shaded foot. */
 export function chunk(
