@@ -7,13 +7,14 @@ import { fading, fold } from "../folds";
 import type { Kit } from "../types";
 
 /**
- * The obi: a stiff wide sash wound round a kimono, a soft scarf (obiage) tucked
- * along its upper edge and a cord (obijime) tied round its middle.
+ * The obi: a stiff wide sash wound round a kimono. A formal one has a soft scarf
+ * (obiage) tucked along its upper edge and a cord (obijime) tied round its
+ * middle; a yukata's half-width one has neither.
  */
 export interface Obi {
   cloth: Fabric;
-  scarf: Fabric;
-  cord: readonly [one: string, other: string, ink: string];
+  scarf?: Fabric;
+  cord?: readonly [one: string, other: string, ink: string];
   ink: string;
   /** Its upper and its lower edge. */
   from: number;
@@ -46,11 +47,13 @@ export const obi = (k: Kit, on: Drape, dir: RedesignView, made: Obi) => {
     line(on.level(to + 1.4), ink, 2.6, 0.35) +
     band +
     // The scarf shows as a soft roll above it.
-    line(on.level(from + 0.2), ink, 5.4) +
-    line(on.level(from + 0.2), scarf.base, 3) +
-    line(on.level(from - 0.5), scarf.light, 0.9, 0.8) +
-    twistedCord(on.along(middle, -0.95, 0.95, 7), 2.6, cord, 24) +
-    (dir === "up"
+    (scarf
+      ? line(on.level(from + 0.2), ink, 5.4) +
+        line(on.level(from + 0.2), scarf.base, 3) +
+        line(on.level(from - 0.5), scarf.light, 0.9, 0.8)
+      : "") +
+    (cord ? twistedCord(on.along(middle, -0.95, 0.95, 7), 2.6, cord, 24) : "") +
+    (dir === "up" || !cord
       ? ""
       : path(
           `M${n(knot.x - 3.4)} ${n(knot.y - 2.6)}Q${n(knot.x)} ${n(knot.y - 4)} ${n(knot.x + 3.4)} ${n(knot.y - 2.6)}V${n(knot.y + 2.6)}Q${n(knot.x)} ${n(knot.y + 4)} ${n(knot.x - 3.4)} ${n(knot.y + 2.6)}Z`,
