@@ -39,7 +39,7 @@ const sun = (k: Kit) =>
     k,
     "crack",
     STEEL,
-    "M-1 -9L3.4 -2.6L.4 0L4 8.6L-2.6 1.6L.2 -1Z",
+    "M-1.2 -9Q1.8 -5 1.4 -1Q4 2 4.6 7Q2 3.6 .2 2.6Q-1.4 4 -3 8Q-3.4 3 -1.4 0Q-.4 -4 -1.2 -9Z",
     [0, 0, 9],
   );
 export const armor = (view: TailorView) => (k: Kit) =>
@@ -53,7 +53,7 @@ export const armor = (view: TailorView) => (k: Kit) =>
     back: () =>
       view.stage > 1
         ? ""
-        : rune(STEEL, "M88 124L100 130L112 124M100 130V148", 1.4),
+        : rune(STEEL, "M100 124V129M100 134V139M100 144V149", 1.4),
     hung: (k, dir) => sash(k, dir) + tassets(k, STEEL, dir),
   }) +
   (view.dir === "up" && view.stage > 1

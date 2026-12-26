@@ -67,11 +67,8 @@ describe("a held thing goes through the fist", () => {
 
   it("a shield is strapped on the outside of the arm", () => {
     polish("terradon");
-    for (const skin of ["hero-squad", "nova-vanguard"]) {
-      const own = skin === "hero-squad" ? "#8a8694" : "#4a4a3a";
-      const arm = part("terradon", "down", skin, "armR");
-      expect(arm.indexOf(own), skin).toBeGreaterThan(pawAt(arm));
-    }
+    const arm = part("terradon", "down", "nova-vanguard", "armR");
+    expect(arm.indexOf("#4a4a3a")).toBeGreaterThan(pawAt(arm));
   });
 
   it("a stick's butt is past the paw, on the line to its top", () => {

@@ -559,21 +559,30 @@ export function playHit(
   reduced: boolean,
   move?: string,
   at?: Follow,
+  /** Where the struck body is, read live: a push slides it (ride-slide.ts). */
+  body: () => { x: number; y: number } = () => ({ x, y }),
 ) {
   const own = move === undefined ? undefined : moveHits[move];
   if (own) return own(scene, x, y, color, shotIn(scene), at);
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
-    kit(scene, x, y, color, shotIn(scene));
+    kit(scene, x, y, color, (ms, draw) =>
+      shotIn(scene)(ms, (k) => {
+        const at = body();
+        draw(k, at.x, at.y);
+      }),
+    );
     if (!reduced) physicalHit(scene, element, x, y);
     return;
   }
   if (reduced) return;
-  const cy = y - 12;
   oneShot(
     scene,
     320,
     (g, k) => {
+      const at = body(),
+        x = at.x,
+        cy = at.y - 12;
       for (let i = 0; i < 7; i++) {
         const aa = (i * TAU) / 7 + hash(i) * 0.5,
           d = 10 + k * 38,

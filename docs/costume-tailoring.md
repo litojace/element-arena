@@ -150,6 +150,13 @@ over it hid the arm that casts.
   turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
   costume, at rest and raised).
 
+- **A bare arm and its mitt are one shape** (26 Dec 2026): where a wrist shows between
+  a short sleeve and the paw, its fur runs into the mitt with no line across, and the
+  mitt's middle lies on the haft. The kit does both: it reads the sleeve's end
+  (`cuffEnds`, set by `sleeved` and passed on by `holding`), and `stickInPaw` puts the
+  fist on the line between the stick's `foot` and `top`, so move the stick to move the
+  fist. Say `crossed: true` on the paw where a bracer, or the thing itself, lies over
+  the wrist: there the mitt keeps its line.
 - **No paw has a thumb**, open or closed, from any side (owner, 26 Dec 2026: "Thôi bỏ
   ngón cái"). The kit draws none: never add one in a costume.
 - `lean` points to the first finger's end of the fist, where a blade, a brush or a fan

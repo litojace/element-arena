@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import { type Ability } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
 import { landmark } from "./fx-bits/landmarks";
-import { type Follow, type FxKit, type Shot } from "./fx-kits";
+import { type Follow, type FxKit, type HitShot, type Shot } from "./fx-kits";
 import { LEAF_STORM } from "./ultimate-fx/leaf-storm";
 /**
  * The Nature kit (Pangrove and Mossloth): leaf scales, a tongue, seedlings,
@@ -86,11 +86,11 @@ function natureHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   leaves(fx, x, y, 5, [40, 150]);
-  shot(200, (k) => {
+  shot(200, (k, x, y) => {
     fx.glow(x, y, 26 * (1 - k * 0.5), color, 0.6 * (1 - k));
     fx.g
       .lineStyle(3 * (1 - k) + 1, LEAF_LIGHT, 0.8 * (1 - k))

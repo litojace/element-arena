@@ -44,6 +44,8 @@ export const arms = (view: TailorView): TailoredLayers => {
       view,
       {
         fur: PAW,
+        // The rim runs over its wrist.
+        crossed: true,
         at: at(paw),
         lean: behind ? -45 : 45,
         wrist: at(wrist),
