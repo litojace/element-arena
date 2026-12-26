@@ -4,7 +4,7 @@
  *
  * - "drawn": six of one champion, counted. Counts come out the same on every
  *   machine, where milliseconds jump.
- * - "timed": all of CHAMPIONS together, a frame's milliseconds, the new
+ * - "timed": two of each of CHAMPIONS together, a frame's milliseconds, the new
  *   costumes first and last. The "cost" test runs in real time, where a slow
  *   frame has more ticks of the fight to catch up on and gets slower still.
  *
@@ -128,10 +128,11 @@ for (const id of COSTUMED)
 
 test("timed", async ({ browser }) => {
   const rows: object[] = [];
+  const twice = [...COSTUMED, ...COSTUMED];
   const turns: Version[] = ["pick", "today", "today", "pick"];
   for (let round = 0; round < (Number(process.env.ROUNDS) || 2); round++)
     for (const version of turns)
-      await fightIn(browser, version, COSTUMED, async (page) => {
+      await fightIn(browser, version, twice, async (page) => {
         rows.push({ version, round, ...(await timeFight(page)) });
         console.log(JSON.stringify(rows.at(-1)));
         save("timed", rows);
