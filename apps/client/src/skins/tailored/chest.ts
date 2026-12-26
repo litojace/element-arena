@@ -1,22 +1,54 @@
-import type { Piece, TailoredLayers, TailorView } from "./types";
+import type { Piece, TailoredLayer, TailoredLayers, TailorView } from "./types";
 
+interface Chest {
+  garment: Piece;
+  /** On its shoulders: a mantle, pauldrons. */
+  shoulders: Piece;
+  /** Closed round the neck. */
+  neck: Piece;
+  /** Hung on the back of one without wings: a cape, a wheel. */
+  back?: Piece;
+}
 /**
- * A garment, what lies on its shoulders (a mantle, pauldrons) and what closes
- * round the neck. The rigs have no layer for the shoulders (all but
- * Terradon's), so from the front they lie on the garment, under the chin; in
- * profile and from behind they go with the neckpiece, which lies over the
- * near arm and over what is on the back.
+ * What the torso wears, in as few pictures as the view allows: each is one
+ * texture more that a fighter draws. The rigs have no layer for the shoulders
+ * (all but Terradon's). From the front they lie on the garment with the
+ * neckpiece, under the chin; from behind both lie on what is on the back; in
+ * profile that is behind the body, and they are over the near arm.
  */
 export const dressedChest = (
   { dir }: TailorView,
-  { garment, shoulders, neck }: Record<"garment" | "shoulders" | "neck", Piece>,
+  { garment, shoulders, neck, back }: Chest,
+): TailoredLayers => {
+  if (dir === "down")
+    return {
+      body: { over: (k) => garment(k) + shoulders(k) + neck(k) },
+      ...(back && { backpiece: { over: back } }),
+    };
+  const collared: Piece = (k) => shoulders(k) + neck(k);
+  if (dir === "up" && back)
+    return {
+      body: { over: garment },
+      backpiece: { over: (k) => back(k) + collared(k) },
+    };
+  return {
+    body: { over: garment },
+    scarf: { over: collared },
+    ...(back && { backpiece: { over: back } }),
+  };
+};
+
+/**
+ * Wings and the cape between them. In profile the cape lies right over the
+ * wing, so they are one picture; from the front and from behind the wings are
+ * the same drawing turned round, one texture for both (mirrored-art.ts), and
+ * the cape stays its own.
+ */
+export const cloakedWings = (
+  { dir }: TailorView,
+  wings: TailoredLayer,
+  cape: Piece,
 ): TailoredLayers =>
-  dir === "down"
-    ? {
-        body: { over: (k) => garment(k) + shoulders(k) },
-        scarf: { over: neck },
-      }
-    : {
-        body: { over: garment },
-        scarf: { over: (k) => shoulders(k) + neck(k) },
-      };
+  dir === "left"
+    ? { wings: { ...wings, over: (k) => (wings.over?.(k) ?? "") + cape(k) } }
+    : { wings, backpiece: { over: cape } };

@@ -2,7 +2,7 @@ import { line, type Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold, hem } from "../../folds";
 import { fromBehindToo, paired } from "../../pair";
-import type { Kit, TailoredLayer, TailorView } from "../../types";
+import type { Kit, Piece, TailoredLayer, TailorView } from "../../types";
 import { fringe, type Fringe } from "../../vestment/feathers";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { goldLine } from "../../vestment/porcelain";
@@ -79,25 +79,23 @@ const copeRuns: Record<"round" | "left", readonly (readonly Pt[])[]> = {
     ],
   ],
 };
-export const cope = ({ dir, stage }: TailorView): TailoredLayer => {
-  if (stage < 2) return {};
-  const cut = dir === "left" ? "left" : "round";
-  return {
-    over: (k) => {
-      const art = k.form(
-        COPE[cut],
-        clothFill(k, "cope", IVORY, [56, 128, 146, 164]),
-        copeRuns[cut]
-          .map((run, i) => fold(k, `co${i}`, run, 9, IVORY, { depth: 0.7 }))
-          .join("") +
-          line(COPE_HEM[cut], WARE.pool, 15, 0.95) +
-          line(COPE_HEM[cut], WARE.glaze, 9) +
-          hem(COPE_HEM[cut], STORM_SILK, "#eab03a", "#fff6cc", 1.8),
-      );
-      return dir === "left" ? art : fromBehindToo(dir, art);
-    },
+export const cope =
+  ({ dir, stage }: TailorView): Piece =>
+  (k) => {
+    if (stage < 2) return "";
+    const cut = dir === "left" ? "left" : "round";
+    const art = k.form(
+      COPE[cut],
+      clothFill(k, "cope", IVORY, [56, 128, 146, 164]),
+      copeRuns[cut]
+        .map((run, i) => fold(k, `co${i}`, run, 9, IVORY, { depth: 0.7 }))
+        .join("") +
+        line(COPE_HEM[cut], WARE.pool, 15, 0.95) +
+        line(COPE_HEM[cut], WARE.glaze, 9) +
+        hem(COPE_HEM[cut], STORM_SILK, "#eab03a", "#fff6cc", 1.8),
+    );
+    return dir === "left" ? art : fromBehindToo(dir, art);
   };
-};
 
 /**
  * Its own glider wings turned an angel's: bound in gold, and from Stage II

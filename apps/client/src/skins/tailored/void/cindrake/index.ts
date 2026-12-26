@@ -37,11 +37,11 @@ export const HELLFORGE: TailoredCostume = {
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
       wings: wings(view),
       tail: tailGuard(view),
-      backpiece: { over: backpiece(view) },
       ...dressedChest(view, {
         garment: boiler(view),
         shoulders: pauldrons(view),
         neck: gorget(view, IRON),
+        back: backpiece(view),
       }),
     };
   },

@@ -5,7 +5,7 @@ import {
 } from "../../../../champion-redesign/plush/arm-rest";
 import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
 import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
-import { dressedChest } from "../../chest";
+import { cloakedWings, dressedChest } from "../../chest";
 import { raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type { TailoredCostume, TailoredLayer, TailorView } from "../../types";
 import { mantle } from "../../vestment/mantle";
@@ -80,9 +80,8 @@ export const THUNDERGLAZE: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
       legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
-      wings: wings(view),
+      ...cloakedWings(view, wings(view), cope(view)),
       tail: { over: () => rings(VOLTKIT_TAIL, 2 + view.stage, INK, WARE) },
-      backpiece: cope(view),
       ...dressedChest(view, {
         garment: robe(view),
         shoulders: (k) => mantle(k, view, WARE),

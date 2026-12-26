@@ -232,19 +232,18 @@ const socket = (k: Kit) =>
   lames(k, "socket", ROOT, [{ from: 0, to: 1, ease: [0, 0] }], IRON);
 
 /**
- * The pot is drawn on the head itself; its fire stands behind it on the
- * crest's own layer, and the horns keep theirs.
+ * The pot is drawn on the head itself, its fire behind it in the same picture;
+ * the horns keep their own layer.
  */
 export const headgear = (view: TailorView): TailoredLayers => {
   const side = view.dir === "left";
   const near = (k: Kit) =>
     group(socket(k) + rings(k, "near", view.stage), "translate(-17 -8)");
-  // From the front the crest's layer lies over the head: there the fire goes
-  // behind it, with the horns.
+  // From the front the horns stand behind the head with the fire: one picture.
   const front = view.dir === "down";
   return {
-    ...(!front && { flame: { over: blaze(view) } }),
     head: {
+      ...(!front && { under: blaze(view) }),
       ...(view.dir === "up"
         ? { keep: "" }
         : { faceLight: (k: Kit) => firelight(k, side) }),

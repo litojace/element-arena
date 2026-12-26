@@ -1,3 +1,5 @@
+import { alongSpine } from "../../../champion-redesign/kit";
+import type { Spine } from "../../../champion-redesign/plush/materials";
 import {
   armIn,
   type ArmRest,
@@ -29,6 +31,12 @@ interface ArmoredArms {
   weapon: Weapon;
 }
 type Arm = Pick<RestingArm, "spine" | "wrist">;
+/** Where an empty fist closes: over the paw, across the arm. */
+const fistAt = (spine: Spine) => {
+  const [{ x, y, half, dx, dy }] = alongSpine(spine, 1, [0.84, 0.84]),
+    turn = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+  return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${((half + 2) / 9.6).toFixed(2)})`;
+};
 /** Both arms in plate, at rest and raised, for a body whose arms hang under it. */
 export const armoredArms = (
   { dir, arms }: TailorView,
@@ -42,22 +50,25 @@ export const armoredArms = (
         coat.over!(k) + lames(k, `${name}p`, arm.spine, PLATES, steel),
     };
   };
+  /** The free hand wears the same glove, closed along its own arm. */
+  const gloved = (layer: TailoredLayer, { spine }: Arm): TailoredLayer => ({
+    ...layer,
+    over: (k) => layer.over!(k) + gauntlet(steel, fistAt(spine))(k),
+  });
   const fist = gauntlet(steel, weapon.grip);
   const armed = (layer: TailoredLayer): TailoredLayer => ({
     under: weapon.held,
     over: (k) => layer.over!(k) + fist(k),
   });
   const isRaised = arms === "raised";
-  if (dir === "left")
+  if (dir === "left") {
+    const near = isRaised ? raisedArm([105, 126], 38) : armIn(poses, dir);
     return {
-      armR: armored(
-        "near",
-        isRaised ? raisedArm([105, 126], 38) : armIn(poses, dir),
-        "across",
-      ),
+      armR: gloved(armored("near", near, "across"), near),
       ...(!isRaised &&
         poses.far && { armL: armed(armored("far", poses.far, "under")) }),
     };
+  }
   const raised = (way: 1 | -1) =>
     raisedArm(
       [100 + way * (UNDER_SHOULDER[0] - 100), UNDER_SHOULDER[1]],
@@ -65,14 +76,12 @@ export const armoredArms = (
       way,
       4,
     );
-  const right = armored("r", isRaised ? raised(1) : armIn(poses, dir), "under"),
-    left = armored(
-      "l",
-      isRaised ? raised(-1) : armIn(poses, dir, true),
-      "under",
-    );
+  const one = isRaised ? raised(1) : armIn(poses, dir),
+    other = isRaised ? raised(-1) : armIn(poses, dir, true),
+    right = armored("r", one, "under"),
+    left = armored("l", other, "under");
   // From behind, the paw that holds is on the other side of the picture.
   return dir === "up"
-    ? { armR: armed(right), armL: left }
-    : { armR: right, armL: armed(left) };
+    ? { armR: armed(right), armL: gloved(left, other) }
+    : { armR: gloved(right, one), armL: armed(left) };
 };

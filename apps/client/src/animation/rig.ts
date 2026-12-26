@@ -1746,7 +1746,7 @@ export class FighterRig {
           if (!twin) {
             twin = sizeByResolution(
               this.scene.add.image(0, 0, l.key),
-            ).setBlendMode("ADD");
+            ).setBlendMode(l.living ? "NORMAL" : "ADD");
             this.glows.set(l.key, twin);
             this.twins.add(twin);
           }

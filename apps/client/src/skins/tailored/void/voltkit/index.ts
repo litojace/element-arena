@@ -1,6 +1,6 @@
 import { gorget } from "../../armor/harness";
 import { sabaton } from "../../armor/limbs";
-import { dressedChest } from "../../chest";
+import { cloakedWings, dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { arms } from "./arms";
 import { cape, tailGuard, wings } from "./back";
@@ -29,9 +29,8 @@ export const STORM_REVENANT: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, STORM) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, STORM) },
-      wings: wings(view),
+      ...cloakedWings(view, wings(view), cape(view)),
       tail: { over: tailGuard(view) },
-      backpiece: { over: cape(view) },
       ...dressedChest(view, {
         garment: plateArmor(view),
         shoulders: pauldrons(view),
