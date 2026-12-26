@@ -1,4 +1,9 @@
 import type { TailoredCostume } from "../types";
+import { STAINED_GLASS } from "./auralynx";
+import { TESLA_COIL } from "./coilemur";
+import { CLOCKWORK } from "./mystowl";
+import { GEODE } from "./terradon";
+import { NEON_ARCADE } from "./voltkit";
 
 const TODO: TailoredCostume = { dress: () => ({}) };
 /**
@@ -6,11 +11,11 @@ const TODO: TailoredCostume = { dress: () => ({}) };
  * trade or a place of its own.
  */
 export const SINGLES: Readonly<Record<string, TailoredCostume>> = {
-  "voltkit-neon-arcade": TODO,
-  "auralynx-stained-glass": TODO,
-  "mystowl-clockwork": TODO,
-  "terradon-geode": TODO,
-  "coilemur-tesla-coil": TODO,
+  "voltkit-neon-arcade": NEON_ARCADE,
+  "auralynx-stained-glass": STAINED_GLASS,
+  "mystowl-clockwork": CLOCKWORK,
+  "terradon-geode": GEODE,
+  "coilemur-tesla-coil": TESLA_COIL,
   "glacelle-deep-glow": TODO,
   "astrabun-space-cadet": TODO,
   "wombolder-gold-rush": TODO,
