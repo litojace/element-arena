@@ -106,8 +106,9 @@ describe("from one pose of an ultimate to the next", () => {
         skin ? { skin, stage: 3 } : null,
       );
       // The light on its other paw, which ends in the fur's own white; a paw
-      // closed on something has its own (skins/tailored/closed-paw.ts).
-      const light = /url\(#([^)]+-(?:armLLight|hand))\)/.exec(
+      // closed on something, or open under it, has its own
+      // (skins/tailored/closed-paw.ts, open-palm.ts).
+      const light = /url\(#([^)]+-(?:armLLight|hand|palm))\)/.exec(
           `${layers.armL}`,
         )?.[1],
         [, stops] = `${defs}${layers.armL}`.split(`id="${light}"`);
