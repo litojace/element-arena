@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { cutTo } from "../../nova-vanguard/kit/cuts";
 import { standCollar } from "../../nova-vanguard/kit/collar";
 import { clothFill } from "../../fabric";
+import { headShade } from "../../folds";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { WING_SLEEVE } from "../../wing-sleeve";
 import { EDGE, VELVET } from "../kit/cloth";
@@ -37,7 +38,7 @@ const cap = (k: Kit, name: string, view: keyof typeof WING_SLEEVE) => {
   return k.form(
     shape,
     clothFill(k, name, VELVET, [100, 112, 148, 138]),
-    bound(hem, 2.8),
+    headShade(k, VELVET, [110, 126]) + bound(hem, 2.8),
     { outline: `${outline}${hem}` },
   );
 };
@@ -73,7 +74,7 @@ export const HALCYRA: TailoredCostume = {
         velvet(k, dir, {
           cut: WAISTCOAT,
           edges: WAISTCOAT.on[dir === "left" ? "side" : "front"].level(149.4),
-          sign: { of: GLIDER, at: [0, 139] },
+          sign: { of: GLIDER, at: [0, 138] },
         }) + collar(k, dir),
     },
     head: { over: (k) => diadem(k, dir, DIADEM) },

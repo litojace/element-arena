@@ -24,9 +24,9 @@ const DIADEM: Diadem = {
   brow: 68,
   nape: 76,
   crystals: [
-    { round: 0, tall: 13, wide: 9 },
-    { round: -20, tall: 10, wide: 8, lean: -8 },
-    { round: 20, tall: 10, wide: 8, lean: 8 },
+    { round: 0, tall: 16, wide: 10 },
+    { round: -20, tall: 12, wide: 8.6, lean: -8 },
+    { round: 20, tall: 12, wide: 8.6, lean: 8 },
   ],
 };
 const sleeves = foldedSleeves({
@@ -43,6 +43,7 @@ const sleeves = foldedSleeves({
 
 /** Pyranda "Ember Constellation": a coat-dress with bell sleeves, an ember on its skirt. */
 export const PYRANDA: TailoredCostume = {
+  heldOff: true,
   dress: (view) => {
     const { dir } = view;
     return {
@@ -54,8 +55,8 @@ export const PYRANDA: TailoredCostume = {
             edges: COAT.on[dir === "left" ? "side" : "front"].level(163.4),
             sign: {
               of: EMBER,
-              at: [dir === "left" ? 0.5 : 0.42, 153],
-              size: 0.95,
+              at: [dir === "left" ? 0.5 : 0, 153.4],
+              size: 0.86,
             },
           }) +
           standCollar(k, dir, {

@@ -41,7 +41,7 @@ const DIADEM: Diadem = {
 const bands = (dir: RedesignView) => {
   if (dir === "up") return "";
   const c = frontOf(dir);
-  return [-0.26, 0.26]
+  return [-0.36, 0.36]
     .map((u) =>
       corded(ROUND.down(c + (dir === "left" ? u * 0.7 : u), 118, 178), 2.2),
     )
@@ -55,7 +55,12 @@ const robe = (k: Kit, dir: RedesignView) =>
     bands(dir) +
       (dir === "up"
         ? ""
-        : constellation(ROUND, ECLIPSE, [frontOf(dir) + 0.02, 146], 1)),
+        : constellation(
+            ROUND,
+            ECLIPSE,
+            [dir === "left" ? 0.42 : 0, 146],
+            1.15,
+          )),
   );
 const sleeve = (k: Kit) =>
   k.form(

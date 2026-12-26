@@ -87,7 +87,7 @@ const drapery = (k: Kit, dir: RedesignView) => {
 /** Its loose end, thrown over that shoulder and down the shell. */
 const END = {
   left: "M108 108Q124 107 131 117Q139 131 141 150Q133 154 124 152.6Q123 132 108 119Z",
-  up: "M78 104Q92 102 98 107Q99 130 97 152Q86 156.6 74 152Q73 126 78 104Z",
+  up: "M75 108Q78 99 87 98.6Q96 99 98 107Q99 130 97 152Q86 156.6 74 152Q73 130 75 108Z",
 } as const;
 const HEM = {
   left: "M141 150Q133 154 124 152.6",
@@ -118,6 +118,7 @@ export const TERRADON: TailoredCostume = {
   dress: ({ dir }) => ({
     body: { over: (k) => drapery(k, dir) },
     ...(dir !== "down" && { wings: { over: (k: Kit) => looseEnd(k, dir) } }),
-    head: { over: (k) => diadem(k, dir, DIADEM) },
+    // Over what grows on its head, which stands behind the brow.
+    flame: { over: (k) => diadem(k, dir, DIADEM) },
   }),
 };

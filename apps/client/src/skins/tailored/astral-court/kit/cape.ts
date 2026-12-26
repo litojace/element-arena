@@ -20,10 +20,14 @@ export interface Cape {
   /** How far a place on the hem hangs below the rest: scallops, a point. */
   falls?: (u: number, dir: RedesignView) => number;
   folds?: readonly number[];
+  /** Worn under the arms, its far front is behind them in profile: left out. */
+  underArms?: boolean;
   sign: {
     of: Constellation;
     at: readonly [u: number, v: number];
     size?: number;
+    /** Sewn on its back, not on its front. */
+    onBack?: boolean;
   };
 }
 const NECK = 106,
@@ -127,7 +131,7 @@ export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
         ) +
         headShade(k, VELVET, [110, 128]) +
         bound(edge) +
-        (dir === "up" || (gap && name === "far")
+        ((dir === "up") !== !!sign.onBack || name === "far"
           ? ""
           : constellation(
               on,
@@ -144,19 +148,20 @@ export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
       () => 1,
       [],
     );
+  const near = part(
+    "near",
+    (v) => c + open(v),
+    () => 1,
+    ["from"],
+  );
+  if (dir === "left" && made.underArms) return near;
   return (
     part(
       "far",
       () => -1,
       (v) => Math.max(-0.97, c - open(v)),
       ["to"],
-    ) +
-    part(
-      "near",
-      (v) => c + open(v),
-      () => 1,
-      ["from"],
-    )
+    ) + near
   );
 };
 /** The bar and stud that close it at the throat. */

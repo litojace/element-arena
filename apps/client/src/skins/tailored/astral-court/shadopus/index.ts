@@ -20,8 +20,9 @@ const SPIRAL: Constellation = {
 const CAPE: Cape = {
   hem: 153,
   wide: { front: 44, side: 40 },
-  gap: [0.14, 0.4],
-  sign: { of: SPIRAL, at: [0.62, 140], size: 1 },
+  gap: [0.12, 0.26],
+  underArms: true,
+  sign: { of: SPIRAL, at: [0.06, 132], size: 1.4, onBack: true },
 };
 const DIADEM: Diadem = {
   head: "shadopus",

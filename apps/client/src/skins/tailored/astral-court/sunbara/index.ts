@@ -60,25 +60,25 @@ const PARTS: Record<RedesignView, readonly { shape: string; edge: string }[]> =
 /** A low rise over a level line. */
 const DAWN: Constellation = {
   dots: [
-    [-9, 4, 1.6],
-    [-6, -2.6, 1.4],
-    [0, -6, 2.1],
-    [6, -2.6, 1.4],
-    [9, 4, 1.6],
+    [-9, 3, 1.6],
+    [-5, -1, 1.3],
+    [0, -3, 1.9],
+    [5, -1, 1.3],
+    [9, 3, 1.6],
   ],
   runs: [[4, 0, 1, 2, 3, 4]],
 };
 const DIADEM: Diadem = {
   head: "sunbara",
-  brow: 66,
-  nape: 72,
+  brow: 71,
+  nape: 76,
   dip: -3,
   crystals: [
-    { round: 0, tall: 9, wide: 13, cut: "round" },
-    { round: -20, tall: 7.6, wide: 11, cut: "round" },
-    { round: 20, tall: 7.6, wide: 11, cut: "round" },
-    { round: -38, tall: 6.4, wide: 9.6, cut: "round" },
-    { round: 38, tall: 6.4, wide: 9.6, cut: "round" },
+    { round: 0, tall: 13, wide: 14, cut: "round" },
+    { round: -20, tall: 10.4, wide: 12, cut: "round" },
+    { round: 20, tall: 10.4, wide: 12, cut: "round" },
+    { round: -38, tall: 8, wide: 10, cut: "round" },
+    { round: 38, tall: 8, wide: 10, cut: "round" },
   ],
 };
 const FOLDS: Record<RedesignView, readonly number[]> = {
@@ -116,7 +116,7 @@ const mantle = (k: Kit, dir: RedesignView) => {
             : constellation(
                 on,
                 DAWN,
-                [dir === "left" ? 0.36 : 0.44, 157],
+                [dir === "left" ? 0.36 : 0.5, 158.4],
                 0.95,
               )) +
           headShade(k, VELVET, SHADE),
@@ -163,7 +163,8 @@ export const SUNBARA: TailoredCostume = {
         keep: CUT[dir === "left" ? "side" : "front"],
         over: (k) => lining(dir) + mantle(k, dir),
       },
-      head: { over: (k) => diadem(k, dir, DIADEM) },
+      // The near half of the ring is in front of the fruit on its head.
+      flame: { over: (k) => diadem(k, dir, DIADEM) },
     };
   },
 };

@@ -100,7 +100,8 @@ export const diadem = (
 ) => {
   const ring: TiltedRing = {
     head,
-    brow: dir === "left" ? sideBrow : brow,
+    // In profile the dip is at the front end itself, on the head as wide there.
+    brow: dir === "left" ? sideBrow + dip : brow,
     nape,
     tall,
     thick: 0.6,
@@ -108,8 +109,8 @@ export const diadem = (
   const edges = ringEdges(ring, dir);
   /** How much of the dip a place along the ring has: all in the middle of the brow. */
   const dipped = (along: number) => {
-    if (dir === "up") return 0;
-    const off = dir === "left" ? along * 2 : Math.abs(along - 0.5) * 2;
+    if (dir !== "down") return 0;
+    const off = Math.abs(along - 0.5) * 2;
     return dip * Math.exp(-((off / 0.3) ** 2));
   };
   const at = (t: number) =>

@@ -61,7 +61,8 @@ export const MOSSLOTH: TailoredCostume = {
             sign: { of: BALANCE, at: [0, 153], size: 0.85 },
           }),
       },
-      head: { over: (k) => diadem(k, dir, DIADEM) },
+      // Over what grows on its head, which stands behind the brow.
+      flame: { over: (k) => diadem(k, dir, DIADEM) },
     };
   },
 };

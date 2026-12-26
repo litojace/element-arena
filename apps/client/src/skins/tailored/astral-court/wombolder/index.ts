@@ -81,7 +81,11 @@ export const WOMBOLDER: TailoredCostume = {
             cut: GOWN,
             edges: GOWN.on[dir === "left" ? "side" : "front"].level(163.6),
             sewnOn: (_, on) => closing(on, dir),
-            sign: { of: METEOR, at: [0.64, 154], size: 0.9 },
+            sign: {
+              of: METEOR,
+              at: [dir === "left" ? 1.2 : -0.52, 152],
+              size: 1,
+            },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,

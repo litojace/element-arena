@@ -25,7 +25,7 @@ const DIADEM: Diadem = {
   brow: 68,
   nape: 77,
   dip: 2,
-  crystals: [{ round: 4, tall: 19, wide: 11, cut: "leaf", lean: 34 }],
+  crystals: [{ round: 4, tall: 23, wide: 13, cut: "leaf", lean: 34 }],
 };
 const { front, side, far } = ARM_POSES.coilemur;
 const sleeves = pairOfSleeves(
@@ -44,6 +44,7 @@ const sleeves = pairOfSleeves(
 
 /** Coilemur "Comet Acrobat": a short-sleeved tunic, its skirt fluted to leap in. */
 export const COILEMUR: TailoredCostume = {
+  ownCrest: true,
   dress: (view) => {
     const { dir } = view;
     return {
@@ -68,7 +69,7 @@ export const COILEMUR: TailoredCostume = {
             edge: EDGE.base,
           }),
       },
-      flame: { keep: "", over: (k) => diadem(k, dir, DIADEM) },
+      head: { over: (k) => diadem(k, dir, DIADEM) },
     };
   },
 };

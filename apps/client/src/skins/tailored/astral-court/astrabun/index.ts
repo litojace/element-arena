@@ -1,6 +1,6 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { BLOUSE } from "../../alma-mexicana/garment";
-import { skirt } from "../../alma-mexicana/skirt";
+import { skirt, skirtDrape } from "../../alma-mexicana/skirt";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { TailoredCostume, TailoredLayers } from "../../types";
 import { EDGE, INK, VELVET } from "../kit/cloth";
@@ -55,7 +55,8 @@ const overWholeArms = (worn: TailoredLayers): TailoredLayers =>
       { ...layer, keep: undefined },
     ]),
   );
-const WAIST = 137;
+const WAIST = 137,
+  SKIRT = { waist: WAIST, hem: 165, flare: 17 };
 
 /** Astrabun "Moon Princess": a ball gown with puffed sleeves, a princess's tiara. */
 export const ASTRABUN: TailoredCostume = {
@@ -72,21 +73,19 @@ export const ASTRABUN: TailoredCostume = {
             sewnOn: (_, on) => corded(on.along(114, -0.7, 0.7), 2.4),
           }) +
           skirt(k, dir, {
+            ...SKIRT,
             cloth: VELVET,
-            waist: WAIST,
-            hem: 165,
-            flare: 17,
-            sewnOn: (_, on) =>
-              bound(on.level(164.4), 3) +
-              (dir === "up"
-                ? ""
-                : constellation(
-                    on,
-                    CRESCENT,
-                    [dir === "left" ? -0.4 : 0, 152],
-                    1.1,
-                  )),
+            sewnOn: (_, on) => bound(on.level(164.4), 3),
           }) +
+          // Over the skirt's folds, so that each stitch stays whole.
+          (dir === "up"
+            ? ""
+            : constellation(
+                skirtDrape(dir, SKIRT),
+                CRESCENT,
+                [dir === "left" ? -0.5 : 0, 151],
+                1.1,
+              )) +
           corded(BLOUSE.on[side].along(WAIST), 2.6),
       },
       flame: { keep: "", over: (k) => diadem(k, dir, DIADEM) },
