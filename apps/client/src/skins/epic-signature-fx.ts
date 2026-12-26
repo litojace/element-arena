@@ -2384,7 +2384,7 @@ const hua: Record<CharacterId, Signature> = {
     h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // A carved jade ring turns behind the head, red tassels flying from it.
+      // A carved jade ring sways behind the head, a red tassel at each side.
       const s = f.s * f.boost;
       jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },

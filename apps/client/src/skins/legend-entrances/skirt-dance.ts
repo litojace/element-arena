@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeIn, easeOut, hash, leave, life, mix, span } from "../fx-timing";
+import { easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import { between, faded } from "../signature/pens";
 import {
@@ -25,19 +25,25 @@ import {
  * folklórico dance whirls open round their waist with the turn, its folds
  * running round and dust curling at its hem. They lift one side, then the
  * other; then a full spin flings both high at once, with a shower of marigold
- * petals. It falls to the floor round their feet, and the last of the turn
- * winds it in under them.
+ * petals. It falls to the floor round their feet, the last of the turn draws
+ * it in, and it is let go: it lies round the feet a moment and is gone.
  *
  * Seconds: it whirls open by 0.36, one side up by 0.7 and the other by 1.02,
- * both up 1.12 to 1.62, down by 1.82, wound in by 2.08; the petals land by
+ * both up 1.12 to 1.62, down by 1.82, drawn in by 1.95, let go
+ * by 2.03, gone at 2.13; the petals land by
  * 2.4.
  */
 const LENGTH = 2.4;
 const THROWN = 1.16;
-/** When both sides come down, are on the floor, and are wound in. */
+/** When both sides come down, are on the floor, are drawn in, when the
+ *  waistband has dropped too, and when it is all gone. */
 const FALLS = 1.62,
   DOWN = 1.82,
-  GONE = 2.08;
+  DRAWN = 1.95,
+  LIES = 2.03,
+  GONE = 2.13;
+/** How wide it is drawn in to: never to a strip before the belly. */
+const NARROW = 0.55;
 /** Where the hem then lies: how far out at either side, and how low. */
 const FALLEN: Pt = { x: 68, y: 2 };
 /** Half how much of it is in front of the wearer. */
@@ -74,7 +80,8 @@ export function skirtAt(t: number, hop: number): Skirt {
     left: held(t, -1),
     right: held(t, 1),
     open: easeOut(span(t, 0.02, 0.36)),
-    wide: leave(t, DOWN - 0.04, GONE),
+    wide: mix(1, NARROW, smoothstep(DOWN - 0.04, DRAWN, t)),
+    dropped: easeIn(span(t, DRAWN, LIES)),
     hop,
     lag:
       1.4 * (1 - easeOut(span(t, 0.02, 0.4))) +
@@ -157,6 +164,7 @@ export const SKIRT_DANCE: DrawnEntrance = {
   draw(under, x, y, sc, t, front, flat = 0.42, plain = false, hop = 0) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
+      left = 1 - span(t, LIES, GONE),
       skirt = skirtAt(t, hop);
     softPool(
       under,
@@ -171,16 +179,22 @@ export const SKIRT_DANCE: DrawnEntrance = {
       s,
       // Under the hem's front, and as wide.
       { x: 0, y: FLOOR - 3, w: 150 * skirt.open * skirt.wide },
-      0.6 * Math.min(1, 3 * skirt.open, 4 * skirt.wide),
+      0.6 * Math.min(1, 3 * skirt.open) * left,
     );
     swirl(under, s, t, flat, plain);
-    drawSkirtBack(under, s, skirt, t);
-    drawSkirt(under, s, skirt, t, plain);
+    if (left > 0) {
+      drawSkirtBack(faded(under, left), s, skirt, t);
+      drawSkirt(faded(under, left), s, skirt, t, plain);
+    }
     // Worn: its front hangs before the belly and the feet. Only that part is
     // drawn over the fighters, so its sides never cover the next one.
-    if (front && front !== under)
+    if (left > 0 && front && front !== under)
       drawSkirt(
-        between(front, s.at({ x: -WORN, y: 0 }).x, s.at({ x: WORN, y: 0 }).x),
+        between(
+          faded(front, left),
+          s.at({ x: -WORN, y: 0 }).x,
+          s.at({ x: WORN, y: 0 }).x,
+        ),
         s,
         skirt,
         t,

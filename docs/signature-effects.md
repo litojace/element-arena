@@ -27,7 +27,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    solid specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
    What a **Legendary** skin brings never turns see-through where it stands:
    it goes the way such a thing goes, in about 0.4 s. It sinks where it rose,
-   folds up, is wound in, leaves for the distance, or goes at its full size
+   folds up, drops to the floor, leaves for the distance, or goes at its full size
    into a cloud that then thins (`signature/cloud-bank.ts`: the buffalo's
    dust, the dragon's gold cloud, the cannon's smoke). It never shrinks to a
    toy beside or behind the fighter. Only its last spark, its light, its dust

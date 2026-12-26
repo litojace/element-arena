@@ -23,8 +23,11 @@ export interface Skirt {
   right: Pt;
   /** How far it has whirled open, 0 (gathered at the waist) to 1. */
   open: number;
-  /** How wide it still is as the last of the turn winds it in, 1 to 0. */
+  /** How wide it still is as the last of the turn winds it in, 1 at first. */
   wide: number;
+  /** How far its waistband has dropped, 0 (worn) to 1: the cloth then lies on
+   *  the floor as a low ring round the feet. */
+  dropped: number;
   /** How high the wearer is off the floor: the waist goes with them, the hem
    *  stays down. */
   hop: number;
@@ -35,6 +38,8 @@ export interface Skirt {
 }
 /** The band round the waist: half how wide, and how high it sits. */
 const WAIST = { half: 15, y: -21 };
+/** The same of the band once it lies on the floor. */
+const LYING = { half: 21, y: -2 };
 /** How many flutes its hem falls in, across the front. */
 const FLUTES = 11;
 /** Where the hem reaches the floor, in front of the feet. */
@@ -57,8 +62,12 @@ export function onSkirt(skirt: Skirt, k: number, v: number, t: number): Pt {
     // Fluted all round, the flutes going with the turn.
     flute = 2.6 * k * k * Math.sin((v - 2 * skirt.turned) * FLUTES * Math.PI),
     hip = {
-      x: side * WAIST.half * Math.min(1, 3 * skirt.wide) * Math.sin(round),
-      y: WAIST.y + 4 * Math.cos(round) - skirt.hop,
+      x: side * mix(WAIST.half, LYING.half, skirt.dropped) * Math.sin(round),
+      y: mix(
+        WAIST.y + 4 * Math.cos(round) - skirt.hop,
+        LYING.y + 3 * Math.cos(round),
+        skirt.dropped,
+      ),
     },
     hem = {
       x: side * hand.x * skirt.wide * Math.sin(round) ** 0.86 * wave,
@@ -80,7 +89,7 @@ export function onSkirt(skirt: Skirt, k: number, v: number, t: number): Pt {
 
 /** Its far side, seen inside over the front's edge: under the wearer. */
 export function drawSkirtBack(g: G, s: Stage, skirt: Skirt, t: number) {
-  if (skirt.open < 0.03 || skirt.wide < 0.04) return;
+  if (skirt.open < 0.03) return;
   const edge = (v: number, rise: number) =>
       [0, 0.2, 0.4, 0.6, 0.8, 0.97].map((k) => {
         const p = onSkirt(skirt, k, v, t);
@@ -107,7 +116,7 @@ export function drawSkirt(
   t: number,
   plain: boolean,
 ) {
-  if (skirt.open < 0.03 || skirt.wide < 0.04) return;
+  if (skirt.open < 0.03) return;
   const steps = plain ? 22 : 44,
     folds = FLUTES,
     lace = 0.035,

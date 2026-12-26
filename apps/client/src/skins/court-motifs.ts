@@ -1,5 +1,6 @@
 import { HUA_RED, SUN_GOLD, SUN_LAPIS, TAU } from "./legend-shapes";
-import type { G } from "./signature/shapes";
+import { mixColour } from "../animation/colour-cycle";
+import type { G, Pt } from "./signature/shapes";
 
 /**
  * Two motifs out of a palace's treasury: Sun Dynasty's small palace sun
@@ -10,7 +11,10 @@ const GOLD_INK = 0x6a3a0a,
 export const JADE = 0x79cfa0;
 const JADE_INK = 0x23684c,
   JADE_LIT = 0xd9f7e2,
-  JADE_SHADE = 0x4fae82;
+  JADE_SHADE = 0x4fae82,
+  RED_INK = 0x6e1420;
+/** How many beads are carved round the disc. */
+const BEADS = 10;
 
 /** How many rays the small sun has, and how far they lean to each side. */
 const RAYS = 7,
@@ -56,48 +60,79 @@ export function palaceSunAt(
   g.fillStyle(0xffffff, 0.7).fillCircle(x - 1.2 * s, y - 1.4 * s, 1.2 * s);
 }
 
-/** A tassel on the disc's rim at `a`, blown back by its turn. */
-function tassel(g: G, x: number, y: number, r: number, a: number, s: number) {
-  const on = (out: number, back: number) => ({
-    x: x + Math.cos(a) * (r + out * s) + Math.sin(a) * back * s,
-    y: y + Math.sin(a) * (r + out * s) - Math.cos(a) * back * s,
+/** A red tassel that hangs from `p`, `swing` radians off straight down. */
+function tassel(g: G, p: Pt, swing: number, s: number) {
+  const on = (down: number, side: number) => ({
+    x: p.x + (Math.sin(swing) * down + Math.cos(swing) * side) * s,
+    y: p.y + (Math.cos(swing) * down - Math.sin(swing) * side) * s,
   });
-  g.fillStyle(HUA_RED, 1).fillPoints(
-    [on(1, 1), on(4.6, 4), on(8.4, 13), on(5, 13.6), on(1.6, 13), on(1, 4)],
+  g.fillStyle(RED_INK, 1).fillPoints(
+    [on(0, -2.1), on(14.8, -3.7), on(15.4, 0), on(14.8, 3.7), on(0, 2.1)],
     true,
   );
-  const knot = on(1.2, 1.4);
-  g.fillStyle(SUN_GOLD, 1).fillCircle(knot.x, knot.y, 2.2 * s);
+  g.fillStyle(HUA_RED, 1).fillPoints(
+    [on(0, -1.4), on(14, -2.9), on(14.6, 0), on(14, 2.9), on(0, 1.4)],
+    true,
+  );
+  // Its threads, and the gold cap they are tied under.
+  g.lineStyle(0.7 * s, RED_INK, 0.8);
+  for (const side of [-0.45, 0.45])
+    g.strokePoints([on(4, side * 1.6), on(14, side * 2.6)]);
+  g.lineStyle(1.8 * s, SUN_GOLD, 1).strokePoints([on(3.6, -1.9), on(3.6, 1.9)]);
+  g.fillStyle(SUN_GOLD, 1).fillCircle(p.x, p.y, 2.3 * s);
 }
 
+/** How far the disc sways to each side, and its tassels after it (radians). */
+const SWAY = 0.09,
+  SWING = 0.2;
+
 /**
- * A carved ring of jade, `r` across its half, turned to `turn`: a row of
- * beads round it, light along its top, a red tassel at two sides.
+ * A carved ring of jade, `r` across its half, hanging behind the head at
+ * `time` (the turn of its sway): it sways a few degrees, a light travels round
+ * its beads, and two red tassels hang straight down from its sides, outside
+ * the wearer's ears, swinging a little after it.
  */
 export function jadeDiscAt(
   g: G,
   x: number,
   y: number,
   r: number,
-  turn: number,
+  time: number,
   s: number,
 ) {
-  for (const side of [0, Math.PI]) tassel(g, x, y, r, turn + side, s);
+  const turn = SWAY * Math.sin(time),
+    /** `out` (1 its rim) from the middle, at `a` on the disc. */
+    at = (a: number, out: number): Pt => ({
+      x: x + Math.cos(a + turn) * r * out,
+      y: y + Math.sin(a + turn) * r * out,
+    });
+  for (const side of [0, Math.PI]) {
+    const knot = at(side, 1.36);
+    g.lineStyle(2 * s, HUA_RED, 1).strokePoints([at(side, 0.9), knot]);
+    tassel(g, knot, SWING * Math.sin(time - 0.9), s);
+  }
   // Its hole shows what is behind it: it is a line, as broad as the ring.
-  const ring = (mid: number, wide: number, c: number, a = 1) =>
-    g.lineStyle(wide * r, c, a).strokeCircle(x, y, mid * r);
+  const ring = (mid: number, wide: number, c: number) =>
+    g.lineStyle(wide * r, c, 1).strokeCircle(x, y, mid * r);
   ring(0.71, 0.58, JADE_INK);
   ring(0.71, 0.48, JADE);
   ring(0.54, 0.09, JADE_SHADE);
   ring(0.89, 0.07, JADE_SHADE);
-  for (let i = 0; i < 10; i++) {
-    const a = turn + (i / 10) * TAU,
-      bx = x + Math.cos(a) * r * 0.71,
-      by = y + Math.sin(a) * r * 0.71;
-    g.fillStyle(JADE_SHADE, 1).fillCircle(bx, by + 0.02 * r, r * 0.085);
-    g.fillStyle(JADE_LIT, 1).fillCircle(bx, by - 0.01 * r, r * 0.06);
+  for (let i = 0; i < BEADS; i++) {
+    const a = (i / BEADS) * TAU,
+      p = at(a, 0.71),
+      // 1 where the travelling light is, falling off over a quarter turn.
+      lit = Math.max(0, Math.cos(a - time)) ** 6;
+    g.fillStyle(JADE_SHADE, 1).fillCircle(p.x, p.y + 0.02 * r, r * 0.085);
+    if (lit > 0.02)
+      g.fillStyle(JADE_LIT, 0.45 * lit).fillCircle(p.x, p.y, r * 0.17);
+    g.fillStyle(mixColour(JADE_LIT, 0xffffff, lit), 1).fillCircle(
+      p.x,
+      p.y - 0.01 * r,
+      r * (0.06 + 0.025 * lit),
+    );
   }
-  // The light stays over it as it turns.
+  // The sky's light stays over it.
   g.lineStyle(r * 0.07, JADE_LIT, 0.95).strokePoints(
     Array.from({ length: 9 }, (_, i) => {
       const a = -Math.PI * (0.85 - (0.42 * i) / 8);

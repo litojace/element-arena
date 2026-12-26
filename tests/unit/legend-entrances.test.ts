@@ -48,6 +48,10 @@ describe("Legendary skins' entrances", () => {
         Math.abs(onSkirt(skirtAt(t, 0), 1, 0, t).y - FLOOR),
         `${t}`,
       ).toBeLessThan(4);
+    // Never a strip before the belly: it is let go before it is that narrow.
+    const half = (t: number) => onSkirt(skirtAt(t, 0), 1, 0.98, t).x;
+    for (let t = 0.3; t < 2.1; t += 1 / 60)
+      expect(half(t), `${t}`).toBeGreaterThan(30);
     const waist = (hop: number) => onSkirt(skirtAt(1.4, hop), 0, 0, 1.4).y,
       hem = (hop: number) => onSkirt(skirtAt(1.4, hop), 1, 0, 1.4).y;
     expect(waist(12)).toBeCloseTo(waist(0) - 12);
