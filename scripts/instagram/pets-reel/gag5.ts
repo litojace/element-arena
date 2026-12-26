@@ -21,9 +21,9 @@ import { makePlaza, toFilm, type View } from "./plaza";
 import { G5 } from "./story";
 
 const [PX, PY] = PLAZA_PADS[0];
-const VIEW: View = { x: PX - 20, y: PY - 84, scale: 4.2 };
-const CHAMP = 580;
-const PET = 380;
+const VIEW: View = { x: PX - 8, y: PY - 76, scale: 3.8 };
+const CHAMP = 520;
+const PET = 350;
 /** A throw's flight as the game flies it: up and down in PLAZA.pad.seconds. */
 const FLY = PLAZA.pad.seconds;
 const arc = (t: number, t0: number, len: number) => {
@@ -39,7 +39,9 @@ export async function makeGag5() {
   ]);
   const pad = toFilm(VIEW, PX, PY);
   const landX = toFilm(VIEW, PX - 80, PY).x;
-  const pupHome = toFilm(VIEW, PX + 78, PY + 6);
+  const pupHome = toFilm(VIEW, PX + 88, PY + 6);
+  // Where the pup bounces: on the pad, a little right of its middle, clear of Tidefin's gills.
+  const pupPad = toFilm(VIEW, PX + 8, PY);
   const rise = PLAZA.pad.height * VIEW.scale;
 
   const champAt = (t: number) => {
@@ -72,9 +74,9 @@ export async function makeGag5() {
   };
   // The pup: at home, then trotting to the pad and bouncing on it.
   const pupX = (t: number) =>
-    lerp(pupHome.x, pad.x, ease(t, G5.trot, G5.bounce));
+    lerp(pupHome.x, pupPad.x, ease(t, G5.trot, G5.bounce));
   const pupY = (t: number) =>
-    lerp(pupHome.y, pad.y, ease(t, G5.trot, G5.bounce));
+    lerp(pupHome.y, pupPad.y, ease(t, G5.trot, G5.bounce));
   const pupHop = (t: number) =>
     90 * arc(t, G5.land + 0.04, 0.42) + 300 * arc(t, G5.bounce + 0.05, 0.85);
   const cue = (t: number): PetCue => {

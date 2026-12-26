@@ -224,7 +224,8 @@ export async function makeGag1() {
   return { length: G1.end, frame };
 }
 
-function star(g: G, x: number, y: number, r: number, a: number) {
+/** A little gold star, `a` its alpha (the bonk's; gag 2's dizzy stars). */
+export function star(g: G, x: number, y: number, r: number, a: number) {
   g.save();
   g.globalAlpha = a;
   g.fillStyle = "#ffe27a";

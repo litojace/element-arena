@@ -24,9 +24,9 @@ import { makePet, type PetCue } from "./pet";
 import { makePlaza, toFilm, type View } from "./plaza";
 import { G4 } from "./story";
 
-const VIEW: View = { x: 1000, y: 395, scale: 4.2 };
-const CHAMP = 680;
-const PET = 410;
+const VIEW: View = { x: 1000, y: 440, scale: 4.5 };
+const CHAMP = 740;
+const PET = 450;
 
 export async function makeGag4() {
   const [plaza, pyranda, pyrandaSide, sprout] = await Promise.all([
@@ -39,8 +39,8 @@ export async function makeGag4() {
   const feet = toFilm(VIEW, PLAZA_PHOTO.x - 10, PLAZA_PHOTO.y + 14);
   // The Sproutling hides right behind her, then pops up beside her head
   // (screen left) at the flash.
-  const hideX = feet.x + 10,
-    upX = feet.x - 290;
+  const hideX = feet.x + 12,
+    upX = feet.x - 330;
 
   const champ = (t: number) => {
     const p: FilmPose = filmPose();
@@ -58,7 +58,8 @@ export async function makeGag4() {
     p.armL = lerp(p.armL, 2.5, up);
     p.armR = lerp(p.armR, -2.5, up);
     hop(p, t, [G4.laugh + 0.02], 10, 0.32);
-    p.mood = t >= G4.laugh ? "happy" : "normal";
+    // Laughing, then eyes open again for the second picture.
+    p.mood = t >= G4.laugh && t < G4.pose ? "happy" : "normal";
     return {
       rig: looking ? pyrandaSide : pyranda,
       pose: p,
@@ -95,7 +96,7 @@ export async function makeGag4() {
     const bob = 8 * Math.sin(t * 3.4);
     return {
       x: lerp(hideX, upX, k),
-      y: lerp(feet.y - 150, feet.y - 500, k) - bob,
+      y: lerp(feet.y - 170, feet.y - 570, k) - bob,
       k,
     };
   };
@@ -169,23 +170,8 @@ export async function makeGag4() {
     frame(g: G, t: number) {
       t0 = t;
       plaza.ground(g, VIEW);
-      // The cherry tree north-west of the arch (905, 210) stands out of the
-      // picture; its painted shadow on the grass would be a shadow of
-      // nothing, so plain grass from just east of it covers it.
-      const a0 = toFilm(VIEW, 830, 150),
-        a1 = toFilm(VIEW, 975, 245),
-        dx = 150 * VIEW.scale;
-      g.drawImage(
-        g.canvas,
-        a0.x + dx,
-        a0.y,
-        a1.x - a0.x,
-        a1.y - a0.y,
-        a0.x,
-        a0.y,
-        a1.x - a0.x,
-        a1.y - a0.y,
-      );
+      // (The cherry tree north-west of the arch, 905, 210, and its painted
+      // shadow stand just above the picture.)
       plaza.put(g, VIEW, arch, PLAZA_PHOTO.x, PLAZA_PHOTO.y);
       const c = champ(t);
       const s = sproutAt(t);

@@ -11,15 +11,23 @@ import { makeGag3 } from "./gag3";
 import { makeGag4 } from "./gag4";
 import { makeGag5 } from "./gag5";
 import { makeEndCard } from "./endcard";
-import { GAGS } from "./story";
+import { GAGS, ORDER } from "./story";
 
 export type Gag = { length: number; frame: (g: G, t: number) => void };
 
 export async function makeFilm() {
-  const [all, endCard] = await Promise.all([
+  const [made, endCard] = await Promise.all([
     Promise.all([makeGag1(), makeGag2(), makeGag3(), makeGag4(), makeGag5()]),
     makeEndCard(),
   ]);
+  const byName = {
+    G1: made[0],
+    G2: made[1],
+    G3: made[2],
+    G4: made[3],
+    G5: made[4],
+  };
+  const all = ORDER.map((k) => byName[k]);
   const gagsEnd = GAGS.reduce((a, b) => a + b, 0);
   const out = canvas(W, H);
   function frame(t: number) {

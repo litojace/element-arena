@@ -22,31 +22,42 @@ export const G1 = {
   end: 3.3,
 };
 /**
- * Gag 2, the stage: Glacelle dances, her Sproutling hovering beside starts
- * dancing too; she stops short, sees it, grins and joins in; they finish
- * with a leap and a cheer.
+ * Gag 2, the stage (LEAD, 26 Dec): Glacelle strikes one pose and holds; her
+ * Sproutling copies it a beat later; she spins; it spins too, too fast,
+ * wobbles dizzy and topples; she leans in and laughs; it bobs back up and
+ * they finish arms and leaves up.
  */
 export const G2 = {
-  copies: 0.7,
-  notices: 1.2,
-  joins: 1.85,
-  finish: 2.7,
-  end: 3.3,
+  pose: 0.15,
+  copy: 0.6,
+  spin: 1.05,
+  petSpin: 1.25,
+  dizzy: 1.95,
+  topple: 2.2,
+  lean: 2.35,
+  laugh: 2.4,
+  up: 2.75,
+  finish: 2.95,
+  end: 3.5,
 };
 /**
- * Gag 3, the lily pond: Terradon's Shellkin plods to the water and sniffs;
- * a duck paddles up with a quack and it pulls into its shell; Terradon
- * looks round for it, one way, then the other; the shell peeks out and
- * Terradon laughs.
+ * Gag 3, the lily pond (LEAD, 26 Dec): close on the bank. The Shellkin
+ * sniffs at the edge; a duck paddles up right under its nose and quacks; it
+ * flinches back into its shell, and Terradon jumps too; Terradon looks round
+ * for it; the shell peeks out; the duck comes back with a second quack and
+ * it tucks in again; Terradon laughs.
  */
 export const G3 = {
-  sniff: 0.55,
-  quack: 0.95,
-  tuck: 1.05,
-  look: 1.3,
-  peek: 2.45,
-  laugh: 2.6,
-  end: 3.3,
+  sniff: 0.35,
+  quack: 0.8,
+  tuck: 0.85,
+  look: 1.25,
+  peek: 2.05,
+  back: 2.3,
+  quack2: 2.55,
+  tuck2: 2.6,
+  laugh: 2.7,
+  end: 3.2,
 };
 /**
  * Gag 4, the Photo Spot: Pyranda poses under the flower arch; at the flash
@@ -78,12 +89,15 @@ export const G5 = {
   laugh: 2.0,
   trot: 2.5,
   bounce: 2.75,
-  end: 3.7,
+  end: 3.6,
 };
 /** Each gag's length, in film order. */
-export const GAGS = [G1.end, G2.end, G3.end, G4.end, G5.end];
+/** The order they play in: strongest first and last (LEAD, 26 Dec). */
+export const ORDER = ["G1", "G4", "G3", "G2", "G5"] as const;
+const BY_NAME = { G1, G2, G3, G4, G5 };
+export const GAGS = ORDER.map((k) => BY_NAME[k].end);
 /** The end card over the last gag's scene (endcard.ts END). */
-export const END_CARD = 2.2;
+export const END_CARD = 2.1;
 export const LENGTH = GAGS.reduce((a, b) => a + b, 0) + END_CARD;
 /** Seconds into the rendered song (music.spec.ts, MUSIC_SONG=lobby). */
 export const SONG_FROM = 0;

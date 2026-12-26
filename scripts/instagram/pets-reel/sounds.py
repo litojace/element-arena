@@ -29,9 +29,10 @@ G = {
     for name, body in re.findall(r"export const (G\d) = \{([^}]*)\}", _STORY)
 }
 END_CARD = float(re.search(r"export const END_CARD = ([\d.]+)", _STORY).group(1))
+ORDER = re.findall(r'"(G\d)"', re.search(r"export const ORDER = \[([^\]]*)\]", _STORY).group(1))
 START = {}
 _t = 0.0
-for _k in sorted(G):
+for _k in ORDER:
     START[_k] = _t
     _t += G[_k]["end"]
 LENGTH = _t + END_CARD
@@ -124,44 +125,62 @@ def rustle(n=0.85):
 
 
 def gag2(fx, table, s, g):
-    """The stage: Glacelle dances; the Sproutling copies; the stop; joining; the finish."""
-    place(fx, chime((1568, 2093), 0.4, 0.12), s + g["copies"], 0.13, 0.25)
-    table.append(("sparkle as the pet starts dancing (made here: new)", s + g["copies"], ""))
-    place(fx, thump(), s + g["notices"] + 0.33, 0.35, -0.2)
-    place(fx, boop(700, 1300, 0.12), s + g["notices"] + 0.05, 0.22, -0.2)
-    table.append(("surprise hop: boop + landing thump (made here: new)", s + g["notices"], "she stops short"))
-    place(fx, whoosh(0.35, 1500, 6000), s + g["joins"] - 0.1, 0.2, 0)
-    table.append(("swish as she joins in (made here: new)", s + g["joins"] - 0.1, ""))
+    """The stage: the pose, the copy, her spin, its too-fast spin, dizzy, the topple, the laugh, the finish."""
+    place(fx, whoosh(0.22, 1500, 6000), s + g["pose"] - 0.05, 0.2, -0.25)
+    place(fx, chime((1568,), 0.25, 0.08), s + g["pose"] + 0.08, 0.12, -0.25)
+    place(fx, chime((1760,), 0.25, 0.08), s + g["copy"] + 0.08, 0.12, 0.3)
+    table.append(("pose ping, copied a note higher (made here: new)", s + g["pose"], f"copy at {s + g['copy']:.2f}"))
+    place(fx, whoosh(0.5, 800, 5000), s + g["spin"], 0.25, -0.25)
+    table.append(("her spin swish (made here: new)", s + g["spin"], ""))
+    m = secs(g["dizzy"] - g["petSpin"])
+    tt = np.arange(m) / RATE
+    whirl = fft_band(noise(m), 1200, 6000) * (0.5 + 0.5 * np.sin(2 * np.pi * (6 + 10 * tt) * tt)) * np.minimum(1, tt / 0.1)
+    place(fx, whirl, s + g["petSpin"], 0.25, 0.3)
+    table.append(("pet's whirring spin, speeding up (made here: new)", s + g["petSpin"], ""))
+    m = secs(0.5)
+    tt = np.arange(m) / RATE
+    wobble = np.sin(2 * np.pi * (700 + 120 * np.sin(2 * np.pi * 5 * tt)) * tt) * env(m, 0.02, 0.2)
+    place(fx, wobble, s + g["dizzy"], 0.18, 0.3)
+    table.append(("dizzy wobble tone (made here: new)", s + g["dizzy"], ""))
+    place(fx, thump(0.14), s + g["topple"] + 0.16, 0.5, 0.3)
+    place(fx, tick(600, 2500, 0.06, 0.02), s + g["topple"] + 0.38, 0.3, 0.3)
+    table.append(("topple: bump on the boards + little bounce (made here: new)", s + g["topple"] + 0.16, ""))
+    place(fx, boop(500, 1000, 0.14), s + g["up"], 0.3, 0.3)
     place(fx, echo(chime((1046.5, 1318.5, 1568, 2093), 0.9, 0.3), 0.4), s + g["finish"], 0.2, 0)
-    place(fx, thump(), s + g["finish"] + 0.42, 0.3, -0.2)
-    table.append(("finish: ta-da chime + landing (made here: new)", s + g["finish"], ""))
+    place(fx, thump(), s + g["finish"] + 0.41, 0.3, -0.2)
+    table.append(("bob up boop, ta-da chime + landing (made here: new)", s + g["finish"], ""))
 
 
 def gag3(fx, table, s, g):
-    """The pond: plodding, sniffs, the quack, the tuck, the peek, the laugh."""
+    """The pond: plod, sniffs, quack, flinch, Terradon's jump, the peek, the second quack and tuck."""
     m = secs(g["end"])
     lap = lowpass(noise(m), 700) * (0.55 + 0.45 * np.sin(np.arange(m) / RATE * 2 * np.pi * 0.7))
     place(fx, lap, s, 0.12, 0.2)
     table.append(("pond water lapping (made here: new)", s, "under the whole gag"))
     t = 0.05
     while t < g["sniff"]:
-        place(fx, tick(500, 2000, 0.05, 0.015), s + t, 0.25, 0.3)
+        place(fx, tick(500, 2000, 0.05, 0.015), s + t, 0.25, 0.1)
         t += 0.2
     for i in range(3):
-        place(fx, sniff(), s + g["sniff"] + 0.06 + 0.13 * i, 0.3, 0.3)
+        place(fx, sniff(), s + g["sniff"] + 0.05 + 0.13 * i, 0.3, 0.1)
     table.append(("plod + three sniffs (made here: new)", s + g["sniff"], ""))
-    for i, at in enumerate((g["quack"], g["quack"] + 0.17)):
-        place(fx, echo(quack(f0=380 - 20 * i), 0.3), s + at, 0.5, 0.4)
-    table.append(("duck quack-quack (made here: new)", s + g["quack"], "listen: the most unusual one"))
-    place(fx, tick(400, 1800, 0.09, 0.03), s + g["tuck"], 0.6, 0.3)
-    place(fx, whoosh(0.18, 800, 3500, up=False), s + g["tuck"] - 0.05, 0.22, 0.3)
-    table.append(("shell tuck: hollow knock (made here: new)", s + g["tuck"], ""))
-    place(fx, ny.load("new-year-splash-small"), s + g["tuck"] + 0.3, 0.25, 0.5)
-    table.append(("small splash as the duck turns (recorded, sound session)", s + g["tuck"] + 0.3, ""))
-    place(fx, boop(450, 950, 0.15), s + g["peek"], 0.35, 0.3)
-    table.append(("peek-out boop (made here: new)", s + g["peek"], ""))
+    for at in (g["quack"], g["quack2"]):
+        place(fx, echo(quack(), 0.3), s + at, 0.55, 0.35)
+    table.append(("duck quack (made here: new)", s + g["quack"], f"again at {s + g['quack2']:.2f}"))
+    place(fx, tick(400, 1800, 0.09, 0.03), s + g["tuck"], 0.6, 0.1)
+    place(fx, thump(0.1), s + g["tuck"] + 0.26, 0.35, 0.1)
+    table.append(("shell flinch: hollow knock + hop landing (made here: new)", s + g["tuck"], ""))
+    place(fx, boop(800, 1400, 0.12), s + g["tuck"] + 0.03, 0.2, -0.3)
+    place(fx, thump(), s + g["tuck"] + 0.37, 0.35, -0.3)
+    table.append(("Terradon's jump: boop + landing (made here: new)", s + g["tuck"] + 0.03, ""))
+    place(fx, ny.load("new-year-splash-small"), s + g["tuck"] + 0.2, 0.22, 0.4)
+    table.append(("small splash as the duck turns away (recorded, sound session)", s + g["tuck"] + 0.2, ""))
+    place(fx, boop(450, 950, 0.15), s + g["peek"] - 0.05, 0.35, 0.1)
+    table.append(("peek-out boop (made here: new)", s + g["peek"] - 0.05, ""))
+    place(fx, tick(400, 1800, 0.09, 0.03), s + g["tuck2"], 0.5, 0.1)
+    table.append(("second tuck knock (made here: new)", s + g["tuck2"], ""))
     place(fx, echo(chime(), 0.5), s + g["laugh"] + 0.05, 0.14, 0)
-    table.append(("laugh chime (same as gag 1's heart chime)", s + g["laugh"] + 0.05, ""))
+    table.append(("laugh chime (gag 1's heart chime)", s + g["laugh"] + 0.05, ""))
 
 
 def gag4(fx, table, s, g):

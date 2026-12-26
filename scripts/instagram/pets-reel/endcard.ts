@@ -72,7 +72,7 @@ export async function makeEndCard() {
     g.save();
     if (a) {
       g.globalAlpha = a;
-      g.font = "400 70px Anton";
+      g.font = "400 93px Anton";
       g.textAlign = "center";
       const tw = g.measureText("TUSSLETAILS").width,
         left = W / 2 - tw / 2,
@@ -84,9 +84,9 @@ export async function makeEndCard() {
         ["TAILS", left + tussle, GOLD.top],
       ] as const) {
         g.fillStyle = "rgba(0,0,0,.45)";
-        g.fillText(text, x + 5, 360 + 7);
+        g.fillText(text, x + 6, 360 + 8);
         g.strokeStyle = INK;
-        g.lineWidth = 10;
+        g.lineWidth = 13;
         g.strokeText(text, x, 360);
         g.fillStyle = fill;
         g.fillText(text, x, 360);

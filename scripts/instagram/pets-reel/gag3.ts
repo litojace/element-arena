@@ -20,9 +20,9 @@ import { makePet, type PetCue } from "./pet";
 import { makePlaza, toFilm, type View } from "./plaza";
 import { G3 } from "./story";
 
-const VIEW: View = { x: 2178, y: 1390, scale: 4.6 };
-const CHAMP = 600;
-const PET = 380;
+const VIEW: View = { x: 2170, y: 1322, scale: 6.4 };
+const CHAMP = 680;
+const PET = 480;
 /** The Plaza's lily pads round the pond's middle: x, y, radius (plaza-scene.ts LILIES). */
 const LILIES: [number, number, number][] = [
   [-110, -55, 22],
@@ -45,25 +45,48 @@ export async function makeGag3() {
   );
   const duckL = await plaza.sprite("duck3:false");
 
-  // Both on the pond's far (north) bank, the water toward the camera:
+  // Close on the pond's far (north) bank, the water toward the camera:
   // Terradon on the rim, the Shellkin plods from beside it to the stones.
   const feet = (wx: number, wy: number) => toFilm(VIEW, wx, wy);
-  const cAt = feet(2122, 1320);
+  const cAt = feet(2120, 1320);
   const champAt = { x: cAt.x, y: cAt.y, size: CHAMP };
-  const s0 = feet(2185, 1318),
-    s1 = feet(2235, 1324);
-  const shellX = (t: number) => lerp(s0.x, s1.x, ease(t, 0, G3.sniff));
-  const shellY = (t: number) => lerp(s0.y, s1.y, ease(t, 0, G3.sniff));
+  const s0 = feet(2173, 1318),
+    s1 = feet(2182, 1323),
+    s2 = feet(2177, 1321);
+  /** Plods to the edge, then flinches back from the quack with a hop. */
+  const shellX = (t: number) =>
+    lerp(
+      lerp(s0.x, s1.x, ease(t, 0, G3.sniff)),
+      s2.x,
+      ease(t, G3.tuck, G3.tuck + 0.22),
+    );
+  const shellY = (t: number) =>
+    lerp(
+      lerp(s0.y, s1.y, ease(t, 0, G3.sniff)),
+      s2.y,
+      ease(t, G3.tuck, G3.tuck + 0.22),
+    );
+  const shellHop = (t: number) => {
+    const u = (t - G3.tuck) / 0.26;
+    return u > 0 && u < 1 ? 70 * 4 * u * (1 - u) : 0;
+  };
 
   const champ = (t: number) => {
     const p: FilmPose = filmPose();
-    // It looks round for its pet: away to the left (0.5 s), front on
-    // (0.45 s), then back to the shell, which peeks out.
-    const away = t >= G3.look && t < G3.look + 0.5;
-    const front = t >= G3.look + 0.5 && t < G3.look + 0.95;
+    // It jumps at the quack too.
+    hop(p, t, [G3.tuck + 0.03], 20, 0.34);
+    // It looks round for its pet: away to the left, then front on, then
+    // back to the shell as it peeks out.
+    const away = t >= G3.look && t < G3.look + 0.38;
+    const front = t >= G3.look + 0.38 && t < G3.peek;
     if (away || front) p.head = 0.12;
-    hop(p, t, [G3.laugh + 0.05, G3.laugh + 0.45], 12, 0.32);
-    p.mood = t >= G3.laugh ? "happy" : "normal";
+    hop(p, t, [G3.laugh + 0.03, G3.laugh + 0.3], 10, 0.26);
+    p.mood =
+      t >= G3.laugh
+        ? "happy"
+        : t >= G3.tuck && t < G3.tuck + 0.35
+          ? "hurt"
+          : "normal";
     return {
       rig: front ? terradonFront : terradon,
       pose: p,
@@ -71,38 +94,47 @@ export async function makeGag3() {
     };
   };
   const cue = (t: number): PetCue => {
-    const walking = t < G3.sniff;
-    const sniff = t >= G3.sniff && t < G3.tuck;
-    const tuck = t >= G3.tuck && t < G3.tuck + 1.8;
+    const side = { speed: 0, flip: true, view: "side" as const };
+    if (t < G3.sniff) return { ...side, speed: 0.9, trick: null, trickP: 0 };
+    if (t < G3.tuck)
+      return { ...side, trick: "sniff", trickP: (t - G3.sniff) / 2 };
+    // In its shell, the tuck played a little quicker, ending in its peek.
+    if (t < G3.peek)
+      return {
+        ...side,
+        view: "front",
+        trick: "tuck",
+        trickP: (t - G3.tuck) / (G3.peek - G3.tuck),
+      };
+    if (t < G3.tuck2) return { ...side, view: "front", trick: null, trickP: 0 };
     return {
-      speed: walking ? 0.9 : 0,
-      flip: true,
-      view: walking || sniff ? "side" : "front",
-      trick: sniff
-        ? "sniff"
-        : tuck
-          ? "tuck"
-          : t >= G3.tuck + 1.8
-            ? "love"
-            : null,
-      trickP: sniff
-        ? (t - G3.sniff) / 2
-        : tuck
-          ? (t - G3.tuck) / 1.8
-          : (t - G3.tuck - 1.8) / 1.4,
+      ...side,
+      view: "front",
+      trick: "tuck",
+      trickP: Math.min(0.5, (t - G3.tuck2) / 1.8),
     };
   };
-  /** The duck: paddles up toward the Shellkin, then turns and paddles off. */
+  /** The duck: up under its nose, off out of the picture, back for more. */
+  // (Under its nose on open water, clear of the lily pad at 2240, 1390.)
+  const NOSE = { x: 2215, y: 1362 },
+    AWAY = { x: 2305, y: 1415 };
   const duck = (t: number) => {
-    // From the near water up toward the Shellkin, then back off the way it came.
-    const back = t > G3.tuck + 0.25;
-    const k = back
-      ? 1 - ease(t, G3.tuck + 0.25, G3.end + 0.6)
-      : ease(t, 0, G3.quack);
-    // (It stops on open water, clear of the lily pad at 2240, 1390.)
-    const x = lerp(2330, 2190, k);
-    const y = lerp(1560, 1405, k) + 2 * Math.sin(t * 4);
-    return { x, y, right: back };
+    let k: number, left: boolean;
+    if (t < G3.tuck + 0.15) {
+      k = ease(t, 0, G3.quack);
+      left = true;
+    } else if (t < G3.back) {
+      k = 1 - ease(t, G3.tuck + 0.15, G3.tuck + 0.95);
+      left = false;
+    } else {
+      k = ease(t, G3.back, G3.quack2);
+      left = true;
+    }
+    return {
+      x: lerp(AWAY.x, NOSE.x, k),
+      y: lerp(AWAY.y, NOSE.y, k) + 2 * Math.sin(t * 4),
+      right: !left,
+    };
   };
 
   return {
@@ -153,21 +185,22 @@ export async function makeGag3() {
         g.restore();
       } else plaza.put(g, VIEW, duckL, d.x, d.y);
       g.restore();
-      // A ring on the water where the duck quacks.
-      const ring = (t - G3.quack) / 0.6;
-      if (ring > 0 && ring < 1) {
-        const p = toFilm(VIEW, 2195, 1408);
+      // A ring on the water round the duck at each quack.
+      for (const at of [G3.quack, G3.quack2]) {
+        const ring = (t - at) / 0.6;
+        if (ring <= 0 || ring >= 1) continue;
+        const p = toFilm(VIEW, NOSE.x + 4, NOSE.y + 4);
         g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - ring)})`;
-        g.lineWidth = 5;
+        g.lineWidth = 6;
         g.beginPath();
-        g.ellipse(p.x, p.y, 40 + 120 * ring, 16 + 46 * ring, 0, 0, 7);
+        g.ellipse(p.x, p.y, 60 + 160 * ring, 22 + 60 * ring, 0, 0, 7);
         g.stroke();
       }
       const c = champ(t);
       const sx = shellX(t),
         sy = shellY(t);
       roundShadow(g, sx, sy + 2, PET * 0.32);
-      shell.draw(g, t, cue, sx, sy, PET);
+      shell.draw(g, t, cue, sx, sy, PET, { hop: shellHop(t) });
       friendShadow(g, { at: c.at, pose: c.pose } as never);
       drawFilmRig(g, c.rig, c.pose, c.at);
     },

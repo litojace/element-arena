@@ -1,15 +1,12 @@
 /**
- * Gag 2, the stage (story.ts G2): Glacelle dances the Plaza's own dance
- * (plaza-emote-moves.ts "💃"); her Mint Sproutling hovers beside her and
- * starts the same dance (the pets' own dance trick); she stops short and
- * turns to it, wide-eyed, grins and joins in; they finish together, the
- * Sproutling's leaves-up cheer and her arms up.
+ * Gag 2, the stage (story.ts G2, LEAD 26 Dec): Glacelle strikes one pose and
+ * holds it; her Mint Sproutling, a body's width away, copies it a beat
+ * later (the pets' own cheer, held); she spins; it spins too (the pets' own
+ * spin), far too fast, wobbles dizzy and topples to the boards; she turns to
+ * it, leans in and laughs; it bobs back up and they finish together, her
+ * arms up and its leaves up.
  */
-import {
-  EMOTE_MOVES,
-  emotePose,
-} from "../../../apps/client/src/plaza/plaza-emote-moves";
-import { bump, ease, lerp, type G } from "../christmas-reel/kit";
+import { ease, lerp, type G } from "../christmas-reel/kit";
 import { hop } from "../christmas-reel/cast";
 import {
   drawFilmRig,
@@ -19,70 +16,116 @@ import {
 } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { makePet, type PetCue } from "./pet";
+import { star } from "./gag1";
 import { makePlaza, type View } from "./plaza";
 import { G2 } from "./story";
 
 const LED = { x0: 1130, y0: 150, x1: 1570, y1: 300 };
-const VIEW: View = { x: 1350, y: 318, scale: 4.4 };
-const FLOOR = 1440;
-const CHAMP = 640;
-const PET = 430;
-/** The Sproutling hovers this high over the stage (film px). */
-const HOVER = 120;
+const VIEW: View = { x: 1350, y: 379, scale: 5.7 };
+/** The stage's boards under their feet (world y 430). */
+const FLOOR = 960 + (430 - 379) * 5.7;
+const CHAMP = 830;
+const PET = 560;
+/** The Sproutling hovers this high over the boards (film px). */
+const HOVER = 150;
 
 export async function makeGag2() {
-  const [plaza, glacelle, glacelleSide, sprout] = await Promise.all([
+  const [plaza, front, side, back, sprout] = await Promise.all([
     makePlaza(),
     filmRig("glacelle", "down", ["normal", "happy", "focus", "hurt"]),
     filmRig("glacelle", "left", ["normal", "happy", "focus", "hurt"]),
+    filmRig("glacelle", "up", ["normal", "happy", "focus", "hurt"]),
     makePet("pet-sproutling-mint", 11),
   ]);
   const rig = await plaza.sprite("led-rig:1130:150:1570:300:340");
-  const dance = EMOTE_MOVES["💃"];
-  const gx = 400,
-    sx = 760;
+  const gx = 290,
+    sx = 830;
 
   const champ = (t: number) => {
     const p: FilmPose = filmPose();
-    // Dancing, then a stop short as she sees it, then dancing with it.
-    const on =
-      1 -
-      ease(t, G2.notices, G2.notices + 0.15) +
-      ease(t, G2.joins, G2.joins + 0.15);
-    if (on > 0.01) Object.assign(p, emotePose(dance, t, 9), { mood: p.mood });
-    const surprise = bump(t, G2.notices, G2.joins + 0.05);
-    p.head += 0.16 * surprise;
-    p.tilt += 0.05 * surprise;
-    hop(p, t, [G2.notices + 0.05], 14, 0.3);
-    // The finish: arms up with it.
-    const up = ease(t, G2.finish, G2.finish + 0.15);
-    p.armL = lerp(p.armL, 2.6, up);
-    p.armR = lerp(p.armR, -2.6, up);
-    hop(p, t, [G2.finish + 0.05], 20, 0.4);
-    p.mood = t >= G2.joins ? "happy" : "normal";
-    // She turns to see it (her profile, facing it), leaning in, then back.
-    const looking = t >= G2.notices + 0.08 && t < G2.joins;
+    // The pose: one arm up, a hip out, held.
+    const pose =
+      ease(t, G2.pose, G2.pose + 0.12) * (1 - ease(t, G2.spin - 0.05, G2.spin));
+    p.armR = lerp(p.armR, -2.7, pose);
+    p.armL = lerp(p.armL, 0.6, pose);
+    p.tilt += 0.3 * pose;
+    p.head += 0.12 * pose;
+    hop(p, t, [G2.pose - 0.02], 8, 0.25);
+    // The spin: front, side, back, side, front, with a little hop.
+    let rigNow = front,
+      flip = false;
+    const u = (t - G2.spin) / 0.5;
+    if (u > 0 && u < 1) {
+      const q = Math.floor(u * 4);
+      rigNow = [side, back, side, front][q];
+      flip = q === 2;
+    }
+    hop(p, t, [G2.spin], 14, 0.5);
+    // She turns to it (her profile, facing it), leans in and laughs.
+    const looking = t >= G2.lean && t < G2.finish;
     if (looking) {
-      p.tilt -= 0.12;
+      rigNow = side;
+      flip = true;
+      p.tilt -= 0.14 * ease(t, G2.lean, G2.lean + 0.15);
       p.head -= 0.1;
     }
-    return {
-      rig: looking ? glacelleSide : glacelle,
-      pose: p,
-      at: { x: gx, y: FLOOR, size: CHAMP, flip: looking },
-    };
+    hop(p, t, [G2.laugh + 0.05, G2.laugh + 0.3], 6, 0.2);
+    // The finish: both arms up.
+    const up = ease(t, G2.finish, G2.finish + 0.12);
+    p.armL = lerp(p.armL, 2.6, up);
+    p.armR = lerp(p.armR, -2.6, up);
+    hop(p, t, [G2.finish + 0.03], 18, 0.38);
+    p.mood = t >= G2.laugh ? "happy" : t >= G2.dizzy ? "normal" : "happy";
+    return { rig: rigNow, pose: p, at: { x: gx, y: FLOOR, size: CHAMP, flip } };
   };
   const cue = (t: number): PetCue => {
-    const dancing = t >= G2.copies && t < G2.finish;
-    return {
+    const base = {
       speed: 0,
       flip: false,
-      view: "front",
-      trick: dancing ? "dance" : t >= G2.finish ? "cheer" : null,
-      trickP: dancing ? (t - G2.copies) / 3 : (t - G2.finish) / 0.7,
+      view: "front" as const,
       airborne: true,
       air: 1,
       flight: 0,
+    };
+    // Copies her pose: the cheer, held at its height.
+    if (t >= G2.copy && t < G2.petSpin)
+      return {
+        ...base,
+        trick: "cheer",
+        trickP: Math.min(0.45, (t - G2.copy) / 0.7),
+      };
+    // Spins far too fast: the spin, two and a half times over.
+    if (t >= G2.petSpin && t < G2.dizzy)
+      return { ...base, trick: "spin", trickP: ((t - G2.petSpin) * 3.6) % 1 };
+    if (t >= G2.finish)
+      return { ...base, trick: "cheer", trickP: (t - G2.finish) / 0.7 };
+    return { ...base, trick: null, trickP: 0 };
+  };
+  /** Its place: hovering, wobbling dizzy, toppled on the boards, back up. */
+  const sproutAt = (t: number) => {
+    const bob = 10 * Math.sin(t * 3.2);
+    const down =
+      ease(t, G2.topple, G2.topple + 0.16) * (1 - ease(t, G2.up, G2.up + 0.2));
+    const wob =
+      Math.max(0, Math.min(1, (t - G2.dizzy) / 0.2)) *
+      (1 - ease(t, G2.topple, G2.topple + 0.1));
+    // Its copy of her pose: the same lean, held.
+    const copy =
+      ease(t, G2.copy, G2.copy + 0.15) *
+      (1 - ease(t, G2.petSpin - 0.05, G2.petSpin));
+    const rot =
+      0.3 * copy + wob * 0.22 * Math.sin((t - G2.dizzy) * 17) + 1.35 * down;
+    // A little bounce as it lands on its side.
+    const bounce =
+      26 *
+      Math.max(0, Math.sin(((t - G2.topple - 0.16) / 0.22) * Math.PI)) *
+      (t > G2.topple + 0.16 && t < G2.topple + 0.38 ? 1 : 0);
+    const hover = (HOVER + bob) * (1 - down) + 40 * down;
+    return {
+      x: sx + 18 * wob * Math.sin((t - G2.dizzy) * 8.5) + 40 * down,
+      y: FLOOR - hover - bounce,
+      rot,
+      down,
     };
   };
 
@@ -120,11 +163,23 @@ export async function makeGag2() {
       }
       g.restore();
       const c = champ(t);
-      const bob = 10 * Math.sin(t * 3.2);
+      const sp = sproutAt(t);
       friendShadow(g, { at: c.at, pose: c.pose } as never);
-      roundShadow(g, sx, FLOOR + 2, PET * 0.26, 0.45);
+      roundShadow(g, sp.x, FLOOR + 2, PET * (0.26 + 0.08 * sp.down), 0.45);
       drawFilmRig(g, c.rig, c.pose, c.at);
-      sprout.draw(g, t, cue, sx, FLOOR - HOVER - bob, PET);
+      sprout.draw(g, t, cue, sp.x, sp.y, PET, { rot: sp.rot });
+      // Dizzy: three little stars circling over it, fading in and out.
+      const dz =
+        ease(t, G2.dizzy, G2.dizzy + 0.15) *
+        (1 - ease(t, G2.lean + 0.2, G2.lean + 0.45));
+      if (dz > 0) {
+        for (let i = 0; i < 3; i++) {
+          const a = t * 7 + (i * Math.PI * 2) / 3;
+          const x = sp.x + Math.cos(a) * 95 + 30 * sp.down,
+            y = sp.y - PET * 0.62 * (1 - 0.55 * sp.down) + Math.sin(a) * 24;
+          star(g, x, y, 22, dz);
+        }
+      }
     },
   };
 }
