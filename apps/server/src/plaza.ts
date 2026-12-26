@@ -68,7 +68,6 @@ import {
 import {
   PitchGame,
   askKick,
-  ballRulesOf,
   pitchVisitor,
   type PitchPlayer,
   type PitchVisitor,
@@ -559,7 +558,7 @@ export class PlazaWorld {
       lastTreat: -Infinity,
       lap: new LapTimer(),
       run: [],
-      pitch: pitchVisitor(ballRulesOf(ball)),
+      pitch: pitchVisitor(ball),
       cheerIn: PLAZA_CHEER_SECONDS,
       cheers: 0,
       claps: 0,
@@ -617,7 +616,7 @@ export class PlazaWorld {
     }
     c = {
       id,
-      pitch: new PitchGame(id, now, () => this.nextId++),
+      pitch: new PitchGame(id, now, () => this.nextId++, this.random),
       folk: [],
       shower: null,
       orbs: new Map(),

@@ -107,8 +107,8 @@ export class OrbBall {
   }
   /** Where a pitch bot is drawn: in your timeline, as the ball is. Anyone
    * else (and any bot of an older server): undefined. */
-  botAt(id: number): Way | undefined {
-    return this.bots.get(id);
+  botAt(id: number | undefined): Way | undefined {
+    return id === undefined ? undefined : this.bots.get(id);
   }
   /** Goals this visit of someone at the pitch (0: none, or not there). */
   goalsOf(id: number | null | undefined) {

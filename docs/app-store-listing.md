@@ -290,15 +290,16 @@ approved on 24 Dec, from before Orb Ball. Later the same day the owner approved
 two more sentences: how the reviewer reaches Orb Ball (the Plaza opens at
 level 4, `feature-unlocks.ts`), and the description's skins line. Last, the two
 sentences on Orb Ball's bots: they always play and people join in, which is
-right with today's three bots and with the four that follow on the server.
+right with the build's four bots (#1761).
 
 **Paste for 1.2:** What's New and the notes from this section, and the
 [description](#description-2259--4000) from section 3, which is whole and up to date.
 A change of meaning in any of them goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
-checked against `main` at `cbaf9b8`. **Read both again against the build that
-goes out** before you paste them.
+checked against `main` at `cbaf9b8` and again at 1.2's commit, `3b6a3e2`
+(build 587). **If another build goes out, read both against it** before you
+paste them.
 
 ### What's New, 1.2
 
@@ -325,20 +326,20 @@ See you on the court!
 
 Where each line comes from:
 
-| Line                | Change                                                                                                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Orb Ball            | #1733: `packages/shared/src/plaza-pitch.ts`, three bots (`apps/server/src/plaza-pitch.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
-| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part                                                                                      |
-| Bigger finishes     | #1694, #1698: `skins/legend-victories/index.ts` (nine sets), `skins/mythic-moments/`; neither folder is in 1.1                                                                                 |
-| Your own pick       | #1712: `skins/own-scene.ts`; a skin's own scene plays whole when nothing is worn in that slot                                                                                                  |
-| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE; since #1694 for a skin's own scene too                                                                        |
-| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                                                                                                                  |
-| Ember Festival aura | #1727: `skins/auras/season-ember.ts`; a season reward, so only its owners see it on themselves                                                                                                 |
-| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                                                                                                            |
-| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory                                                                                              |
-| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                                                                                                                 |
-| Not Common          | #1722: `cosmetic-tier.ts`, the window that opens from Fighters › Skins                                                                                                                         |
-| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                                                                                                          |
+| Line                | Change                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orb Ball            | #1733, #1761: `packages/shared/src/plaza-pitch.ts`, four bots (`packages/shared/src/plaza-cast.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
+| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part                                                                                               |
+| Bigger finishes     | #1694, #1698: `skins/legend-victories/index.ts` (nine sets), `skins/mythic-moments/`; neither folder is in 1.1                                                                                          |
+| Your own pick       | #1712: `skins/own-scene.ts`; a skin's own scene plays whole when nothing is worn in that slot                                                                                                           |
+| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE; since #1694 for a skin's own scene too                                                                                 |
+| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                                                                                                                           |
+| Ember Festival aura | #1727: `skins/auras/season-ember.ts`; a season reward, so only its owners see it on themselves                                                                                                          |
+| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                                                                                                                     |
+| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory                                                                                                       |
+| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                                                                                                                          |
+| Not Common          | #1722: `cosmetic-tier.ts`, the window that opens from Fighters › Skins                                                                                                                                  |
+| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                                                                                                                   |
 
 Left out on purpose:
 
@@ -406,7 +407,7 @@ and its files read.
   is built. A reward's name shows only to a player who owns it, and only
   story stages give them.
 
-Checked again on 1.2's commit, `f96f222`, with `STORY_MODE_ON` off: the same.
+Checked again on 1.2's commit, `3b6a3e2` (build 587), with `STORY_MODE_ON` off: the same.
 If another commit goes out, check it there.
 
 ## 4. Age rating
@@ -464,12 +465,16 @@ shows the rating it computes, and you can choose a higher one there.
 
 Apple moved regulatory declarations to this page on 16 Nov 2026.
 
-- **EU Digital Services Act: "This is not a trader account."** The
-  owner's choice (8 Dec), made when the game sold nothing. A trader shows
-  an address, phone and email on the EU store. **OWNER:** revisit before
-  the Founder Pack goes on sale (section 9): selling an In-App Purchase
-  may make the account a trader under the DSA. This is a legal call, not
-  checked here.
+- **EU Digital Services Act (trader status):** being verified by Apple, see
+  App Store Connect (Business) for today's state. The owner's first answer
+  (8 Dec), made when the game sold nothing, was "This is not a trader
+  account." A trader shows an address, phone and email on the EU store, and
+  selling an In-App Purchase may make the account a trader under the DSA.
+  On 25 Dec 2026 (PT) the owner took the Founder Pack off sale in the 27
+  EU countries; the pack's Availability reads "148 of 175 countries or
+  regions selected". The app itself stays in the EU stores. Which
+  status is right is a legal call, not checked here. **OWNER:** settle it
+  before anything is sold in the EU again.
 - **China mainland** (ICP, game licence, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
   availability (section 9). Games there need a Chinese game licence.
@@ -605,7 +610,8 @@ the Advertising Identifier (IDFA)?" **No.**
   coins, the Founder frame, the Founder aura and the "Founder" title
   (`packages/shared/src/founder-pack.ts`). Sold in the app
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
-  must save their account first. Coins and Void Shards are otherwise
+  must save their account first. Not sold in the 27 EU countries since
+  25 Dec 2026 (section 4b). Coins and Void Shards are otherwise
   earned in the game, and nothing else is sold.
 - **On sale with 1.1**: the server switch `FOUNDER_PACK_ENABLED` is on in
   production since 24 Dec 2026, 1:31 AM PT.
@@ -633,5 +639,5 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
 - [ ] App Privacy answered as in section 5, Purchase History included (the privacy policy names pictures and phone model since 8 Dec).
 - [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
-- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: trader status revisited (section 4b).
+- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: the trader status as Apple shows it, and nothing sold in the 27 EU countries until it is settled (section 4b): a new In-App Purchase leaves them out too.
 - [ ] Game server awake; then Add for Review and Submit.
