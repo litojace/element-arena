@@ -22,6 +22,7 @@ import {
 } from "../../apps/client/src/story/comic/cast/champion";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { drawOlder } from "./older-drawing";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
@@ -78,8 +79,12 @@ describe("a weapon on the back", () => {
     }
   });
 
-  it("has a texture for each view where a costume puts its own there", () => {
-    expect(bladesOf("sky-pirates")).toHaveLength(4);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("tidefin-sky-pirates");
+
+    it("has a texture for each view where it puts its own there", () => {
+      expect(bladesOf("sky-pirates")).toHaveLength(4);
+    });
   });
 
   it("has its own texture when the view it mirrors isn't asked for", () => {

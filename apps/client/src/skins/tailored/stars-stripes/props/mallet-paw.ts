@@ -3,7 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Fur } from "../../../../champion-redesign/plush/soft";
 import { leanOf, type Stick } from "../../alma-mexicana/held";
 import { closedOn } from "../../closed-paw";
-import type { TailoredLayer, TailorView } from "../../types";
+import type { Kit, TailoredLayer, TailorView } from "../../types";
 
 /** Where Astrabun's mallet is, for a stick in its stead, and its fist on it. */
 export const MALLET: Record<RedesignView, Stick> = {
@@ -22,13 +22,13 @@ export const inMalletPaw = (
   { dir, arms }: TailorView,
   sleeve: TailoredLayer | undefined,
   fur: Pick<Fur, "lit" | "mid" | "deep" | "ink">,
-  drawn: (dir: RedesignView) => string,
+  drawn: (dir: RedesignView, k: Kit) => string,
 ): TailoredLayer => {
-  if (arms === "raised") return { ...sleeve, under: () => drawn(dir) };
+  if (arms === "raised") return { ...sleeve, under: (k) => drawn(dir, k) };
   const paw = closedOn(
     { dir, arm: "armR" },
     { fur, ...GRIP[dir], lean: leanOf(MALLET[dir]), size: 1.1 },
-    () => drawn(dir),
+    (k) => drawn(dir, k),
   );
   return {
     ...paw,
