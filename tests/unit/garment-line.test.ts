@@ -58,8 +58,7 @@ describe("a garment's line, its sleeves coming out from under it", () => {
   it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
     expect(worn("shadopus-arirang", "up").length).toBeGreaterThan(0);
   });
-  it("one goes all the way round a jersey, and round a shirt in profile", () => {
-    expect(worn("terradon-neon-campus", "down").length).toBeGreaterThan(0);
+  it("one goes all the way round a shirt in profile", () => {
     expect(worn("voltkit-arirang", "left").length).toBeGreaterThan(0);
   });
 

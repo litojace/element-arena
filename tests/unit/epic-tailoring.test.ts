@@ -5,6 +5,7 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { ABYSSAL_TEAM } from "../../apps/client/src/skins/collection-colours";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_PROPS } from "../../apps/client/src/skins/epic-props";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
@@ -28,8 +29,9 @@ describe("Epic skins (3,500 coins)", () => {
     // Costumes that are not a garment over the body: a wax capelet, a knitted
     // scarf, a jelly collar and cape, a geode on the shell.
     const pieces = ["duskveil-candlelight", "pyranda-fireside-knit", "glacelle-deep-glow"];
+    // A costume drawn anew for 2.0 is cut and stitched by the tailored kit.
     const miss: string[] = [];
-    for (const s of tailored.filter((s) => !pieces.includes(s.id)))
+    for (const s of tailored.filter((s) => !pieces.includes(s.id) && !tailoredFor(s.id)))
       for (const dir of dirs) {
         if (s.id === "terradon-geode" && dir === "up") continue;
         const svg = all(s.id, s.champion, dir);

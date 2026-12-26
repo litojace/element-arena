@@ -301,18 +301,14 @@ describe("a strike with it", () => {
 
 /** Every costume that carries something slung on a pole, by its champion. */
 const SLUNG = [
-  "auralynx-neon-campus",
   "cindrake-hero-squad",
   "cindrake-nova-vanguard",
-  "halcyra-neon-campus",
   "lumoth-hero-squad",
   "mossloth-sun-dynasty",
   "mystowl-hero-squad",
-  "pangrove-neon-campus",
   "pangrove-starlight-idol",
   "pyranda-hero-squad",
   "shadopus-hero-squad",
-  "shadopus-neon-campus",
   "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.

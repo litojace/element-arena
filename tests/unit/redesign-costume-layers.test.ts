@@ -38,7 +38,6 @@ describe("costumes on the redesigned champions", () => {
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
     ["cindrake", "sun-dynasty", "hat", "skin-modern-sun"],
-    ["cindrake", "neon-campus", "hat", "skin-modern-campus"],
     ["pangrove", "sun-dynasty", "flame", "skin-modern-sun"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
   ] as const)(
@@ -203,7 +202,6 @@ describe("costumes on the redesigned champions", () => {
     for (const [id, skin] of [
       ["astrabun", "starlight-idol"],
       ["glacelle", "starlight-idol"],
-      ["cindrake", "neon-campus"],
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
@@ -215,15 +213,5 @@ describe("costumes on the redesigned champions", () => {
       stage: 1,
     });
     expect(dark).toContain("url(#epic-cloth-h)");
-  });
-
-  it("the peak of Pangrove's shako grows from the hat in profile", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const top = part("pangrove", "neon-campus", "left", "flame");
-    // The crown's foot, then the peak's inner end.
-    const [, foot] = /A[\d.]+ [\d.]+ 0 0 1 [\d.]+ ([\d.]+)Z/.exec(top)!;
-    const [, inner] =
-      /<path d="M[^"]* ([\d.]+)Z" fill="#2a2a36"(?![^]*#2a2a36)/.exec(top)!;
-    expect(Number(inner)).toBeLessThan(Number(foot) + 2.5);
   });
 });

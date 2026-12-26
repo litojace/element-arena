@@ -42,13 +42,6 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 const HELD = [
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
-  ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
-  ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-  ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
-  ["terradon", "neon-campus", "#f07a24", "the basketball"],
-  ["cindrake", "neon-campus", "#c8956a", "the flask"],
-  ["pyranda", "neon-campus", "#7ad0ff", "the cake's candle"],
-  ["sunbara", "neon-campus", "#ff4f6a", "the palette's brush"],
 ] as const;
 
 describe("a held thing goes through the fist", () => {
@@ -197,16 +190,5 @@ describe("what hangs at the hip is under the arm that hangs over it", () => {
       hook.exec(part("coilemur", "down", "sky-pirates", "body"))?.[1],
     );
     expect(seat - x).toBeGreaterThan(15);
-  });
-
-  // Its end stuck up over the back of the head, cut off in the air.
-  it("Mystowl's book strap crosses the back, never the head, from behind", () => {
-    polish("mystowl");
-    const STRAP = 'stroke="#8a5a2a"';
-    const back = part("mystowl", "up", "neon-campus", "body");
-    expect(back).toContain(STRAP);
-    // Only the buckled loop round the books is left with them.
-    const books = part("mystowl", "up", "neon-campus", "scarf");
-    expect(books.split(STRAP).length - 1).toBe(1);
   });
 });
