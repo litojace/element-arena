@@ -40,3 +40,55 @@ export const snowRing = (
     (arms ? line(crystal, arms, 1) : "")
   );
 };
+
+/**
+ * Blue ocean waves (seigaiha): rows of overlapping arcs, one inside another,
+ * each row half a wave along and over the one above it.
+ */
+export const waves = (
+  on: Drape,
+  {
+    from,
+    rows,
+    tall,
+    count,
+  }: {
+    /** The crest of the first row. */
+    from: number;
+    rows: number;
+    tall: number;
+    /** How many waves go round what is seen. */
+    count: number;
+  },
+  { ground, foam }: { ground: string; foam: string },
+) => {
+  const half = 1 / count,
+    n = (v: number) => v.toFixed(1);
+  const arc = (mid: number, foot: number, share: number) => {
+    const points = Array.from({ length: 7 }, (_, i): Pt => {
+      const a = Math.PI * (i / 6);
+      const { x, y } = on.spot(
+        mid - Math.cos(a) * half * share,
+        foot - Math.sin(a) * tall * share,
+      );
+      return [x, y];
+    });
+    return points;
+  };
+  let art = "";
+  for (let row = 0; row < rows; row++) {
+    const foot = from + tall + row * tall * 0.62;
+    let fills = "",
+      crests = "";
+    for (let i = 0; i <= count; i++) {
+      const mid = -1 + (2 * i + (row % 2 ? 1 : 0)) / count;
+      if (mid > 1.01) continue;
+      const wave = arc(mid, foot, 1),
+        [x, y] = wave[6];
+      fills += `${smooth(wave, false)}L${n(x)} ${n(y + tall)}L${n(wave[0][0])} ${n(wave[0][1] + tall)}Z`;
+      crests += smooth(wave, false) + smooth(arc(mid, foot, 0.52), false);
+    }
+    art += flat(fills, ground) + line(crests, foam, 1.2);
+  }
+  return art;
+};
