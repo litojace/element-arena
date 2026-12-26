@@ -110,3 +110,71 @@ Sources: [Kabuto](https://en.wikipedia.com/wiki/Kabuto),
 [Japanese armour](https://wikipedia.com/wiki/Samurai_armor),
 [Kyoto National Museum's guide to armor](https://www.kyohaku.go.jp/eng/learn/assets/guides/2025_armor_guide_en.pdf),
 [Gunsen](https://www.historyofwar.org/articles/weapons_gunsen.html).
+
+## Voltkit: the thunder beast (raijū)
+
+- **Raijū**: an animal of thunder in folklore, told of in many shapes, a weasel
+  or a cat among them. It comes down with lightning.
+- **Drums** belong to the thunder god Raijin, who beats a ring of them. Voltkit
+  holds one small one, a toy pellet drum, instead of the ring.
+- **Lightning fret**: a squared spiral, drawn round the haori's hem.
+- Our choice, no source found yet: the toy drum's name and make, and the little
+  cloud worn on the brow.
+
+Sources: [Raijū](https://en.wikipedia.org/wiki/Raij%C5%AB),
+[Raijin](https://en.wikipedia.org/wiki/Raijin),
+[raijū, Kokugakuin University Museum](https://d-museum.kokugakuin.ac.jp/eos/detail/?id=9976).
+
+## Lumoth: a summer night with fireflies
+
+- **Yukata**: one layer of cotton for summer, worn with a **half-width obi**
+  (hanhaba), which has no scarf (obiage) and usually no cord (obijime).
+- **Uchiwa**: a flat round fan of paper on split bamboo.
+- Our choice, no source found yet: the morning glory hairpin.
+
+Sources:
+[Hanhaba obi](<https://japanese-wiki-corpus.github.io/culture/Hanhaba%20obi%20(a%20half-width%20sash).html>),
+[Uchiwa](https://japantimes.co.jp/life/2019/07/13/lifestyle/uchiwa).
+
+## Coilemur: a clockwork figure (karakuri)
+
+- **Karakuri**: figures moved by wooden gears and a spring of whale baleen,
+  among them the one that carries tea. Ours has brass gears, which read at phone
+  size.
+- Our choice, no source found: the key in its back (the sources speak of
+  winding, not of a key left standing there), and the haori over a hakama.
+
+Sources: [Karakuri puppet](https://en.wikipedia.org/wiki/Karakuri_puppet),
+[Karakuri, nippon.com](https://www.nippon.com/en/views/b00907/).
+
+## Tidefin: the carp streamer (koinobori)
+
+- **Koinobori**: a carp of cloth or paper, open at the mouth, where a hoop holds
+  it to the wind, and at the tail. It flies for Children's Day, 5 May.
+- Our choice, no source found yet: the scales' gold edges, the pointed red apron
+  and the paper pinwheel (streamers fly under one on their pole).
+
+Sources: [Koinobori](https://www.wikipedia.org/wiki/Koinobori),
+[a streamer at the Horniman Museum](https://www.horniman.ac.uk/object/nn17364).
+
+## Mystowl: the star festival (Tanabata)
+
+- **Tanzaku**: strips of paper with wishes, hung on bamboo, in five colors:
+  blue or green, red, yellow, white, and purple or black. Ours carry no writing.
+- **The river of stars** on the kimono parts the two stars of the tale, who meet
+  once a year.
+- Our choice, no source found yet: the hairpin's star and its strings of beads.
+
+Sources: [Tanabata, nippon.com](https://www.nippon.com/en/guide-to-japan/cs00009/).
+
+## Duskveil: the lantern ghost (chōchin obake)
+
+- **Chōchin obake**: an old paper lantern come to life, with an eye or two and a
+  long tongue. Ours winks and shows the tip of its tongue: friendly, never
+  creepy.
+- **Chōchin**: paper over hoops of split bamboo, a dark ring at the top and the
+  foot. Duskveil's own hood is made the same way.
+- Our choice: the ghost fires round the haori's hem, and the ash haori.
+
+Sources: [Chōchin'obake](https://en.wikipedia.org/wiki/Ch%C5%8Dchin%27obake),
+[yokai.jp](https://yokai.jp/en/yokai/chochin-obake).
