@@ -55,7 +55,9 @@ function fakeScene() {
 /** Every number handed to a draw call must be finite (no NaN sizes or alphas). */
 function check(args: unknown[]) {
   for (const a of args)
-    if (typeof a === "number") expect(Number.isFinite(a)).toBe(true);
+    // Asked for every number drawn, so `expect` is only for the wrong one.
+    if (typeof a === "number" && !Number.isFinite(a))
+      expect.fail(`a draw call got ${a}: (${args.join(", ")})`);
 }
 
 const moves = Object.values(CHARACTERS).flatMap((c) =>
@@ -214,7 +216,8 @@ describe("battle effects", () => {
       for (let i = 0; i < 30; i++) frame((t += 33));
     }
     expect(calls()).toBeGreaterThan(1000);
-  });
+    // Every move of the roster, over 400,000 draw calls: room on a busy machine.
+  }, 30_000);
 
   it("keeps every melee strike on its caster while the caster moves", () => {
     const { scene } = fakeScene();

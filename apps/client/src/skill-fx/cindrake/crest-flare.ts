@@ -1,12 +1,15 @@
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
-import type { Fx } from "../../fx-engine";
+import { fxFor, type Fx } from "../../fx-engine";
 import { ease, type Follow, type G } from "../../fx-kits";
 import { fireBreath } from "../../fire/burning";
+import { SINGED } from "../../floor-marks/looks/fire";
+import { leftBurnt } from "../../fire/left-burnt";
 import { casterKey } from "../../fx-bits/caster-key";
 import { floorCone } from "../../fx-bits/floor-cone";
 import { landmark } from "../../fx-bits/landmarks";
 import { fireTones, type FireTones } from "../../fire/tones";
+import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/solids";
@@ -25,7 +28,9 @@ const ROLLS = 0.26,
   /** Where it comes down, in front of its feet (px). */
   MOUTH = 14,
   /** It goes on by this much of its reach as it burns out. */
-  RUNS_ON = 0.08;
+  RUNS_ON = 0.08,
+  /** How far it singes the floor, of its reach and of its spread. */
+  SINGES = { out: 0.94, aside: 0.86 };
 
 interface Breath extends Pt {
   a: Ability;
@@ -116,6 +121,18 @@ function breath(fx: Fx, b: Breath, age: number, gone: number) {
     });
 }
 
+/** Its breath is over: the floor it rolled over is singed. */
+const breaths = drawnMemory<Breath & { key: string }, null>(
+  ({ key }) => key,
+  () => null,
+  (scene, { x, y, a, angle, color }) =>
+    leftBurnt(fxFor(scene), SINGED, fireTones(color, "molten"), {
+      ...{ x, y, angle },
+      r: a.range * SINGES.out,
+      spread: Math.acos(a.arc ?? 0.7) * SINGES.aside,
+    }),
+);
+
 const breathes = (
   g: G,
   a: Ability,
@@ -125,14 +142,14 @@ const breathes = (
   color: number,
   _now: number,
   at?: Follow,
-) =>
-  hold(
-    g.scene,
-    `crest-flare${casterKey(at)}`,
-    { a, x, y, angle, color, at } as Breath,
-    GOES,
-    (fx, { held, age, gone }) => breath(fx, held, age, gone),
+) => {
+  const key = `crest-flare${casterKey(at)}`,
+    now: Breath = { a, x, y, angle, color, at };
+  breaths.of(g.scene, { ...now, key });
+  hold(g.scene, key, now, GOES, (fx, { held, age, gone }) =>
+    breath(fx, held, age, gone),
   );
+};
 
 export const crestFlare: MoveFx = {
   channel: breathes,

@@ -19,9 +19,10 @@ import { standHidingNoOne } from "./fighter-spots";
 import { FIRE } from "../fire/tones";
 import { flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
-import { burntPath, walked, type BurntSpot } from "./burnt-path";
+import { BURNT_DENT, SCORCH } from "../floor-marks/looks/fire";
+import { leftBurnt } from "../fire/left-burnt";
 import { lavaFloor } from "./lava-floor";
-import { onRing } from "./solids";
+import { onRing, type Pt } from "./solids";
 import { drawnMemory } from "./drawn-memory";
 import { viewTop } from "./view-top";
 
@@ -64,7 +65,7 @@ const FALLS = 0.08,
  * floor that is over must not look as if it still hits.
  */
 const COOLS = 0.3,
-  CRUSTED = 1.2;
+  CRUSTED = 0.95;
 /** How much of the sun is lit when the cast lets go. */
 const CARVED = 0.35;
 
@@ -165,28 +166,49 @@ function landing(fx: Fx, z: Zone) {
   });
 }
 
+/**
+ * How far out it burns the floor (shares of its radius): where it last stood,
+ * and in the spots along its way, that far apart, one wide and one narrow.
+ */
+const BURNT = { stood: 0.98, spots: [0.56, 0.44], apart: 0.62 };
+/** It scorches the floor it leaves behind; `last` is where it last did. */
+function walkedOn(fx: Fx, z: Zone, last: Pt) {
+  if (Math.hypot(z.x - last.x, z.y - last.y) < z.radius * BURNT.apart) return;
+  const nth = Math.round((z.x + z.y) / (z.radius * BURNT.apart));
+  // Under the pillar as it goes: no smoke, and by the time it has moved on
+  // its embers are out.
+  fx.mark({
+    look: SCORCH,
+    color: FIRE.body,
+    ...last,
+    r: z.radius * BURNT.spots[Math.abs(nth) % BURNT.spots.length],
+  });
+  last.x = z.x;
+  last.y = z.y;
+}
+
 /** What the floor keeps when the pillar has gone: it crusts and goes out. */
 const pillars = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  () => ({ landed: false, path: [] as BurntSpot[] }),
+  (z) => ({ landed: false, burnt: { x: z.x, y: z.y } }),
   (scene, z, kept) => {
     if (!kept.landed) return;
     const fx = fxFor(scene),
       seconds = fx.reduced ? 0.5 : CRUSTED,
       { x, y, radius: r, id } = z;
+    leftBurnt(fx, BURNT_DENT, FIRE, { x, y, r: r * BURNT.stood });
     shotOn(scene)(seconds * 1000, (k) => {
-      burntPath(fx, kept.path, r, id, 1 - smoothstep(0.6, 1, k));
       lavaFloor(
         fx,
         x,
         y,
         r,
         1 - smoothstep(0, COOLS, k * seconds),
-        1 - smoothstep(0.75, 1, k),
+        1 - smoothstep(0.55, 1, k),
         id,
         // Its crust lies plate over plate: in a fade they would show through
         // one another, so it crumbles away first.
-        { crust: 1 - smoothstep(0.5, 0.78, k) },
+        { crust: 1 - smoothstep(0.32, 0.58, k) },
       );
       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });
@@ -214,8 +236,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept.landed = true;
     landing(fx, z);
   }
-  walked(kept.path, z, fx.time);
-  burntPath(fx, kept.path, r, z.id);
+  walkedOn(fx, z, kept.burnt);
   burning(fx, scene, z, t - waits, life - t, now);
 }
 /** Where the pillar stands: whoever is behind it is seen in front of it. */

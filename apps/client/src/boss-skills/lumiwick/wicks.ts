@@ -5,6 +5,7 @@ import {
   EMBERWING as E,
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 import type { Landing } from "../kit/landings";
 import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -162,7 +163,8 @@ function drawBackdraft(
 export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
   const { cast: c, age, warning, kept } = hit,
     bound = boundOf(stage, warning),
-    hot = 1 - smooth(age / 0.45),
+    hot = 1 - smooth(age / 0.36),
+    edge = struckEdge(age),
     g = stage.fx.floorSolid;
   for (const [i, b] of bound.entries()) {
     // All of its circle, at once.
@@ -172,7 +174,7 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
       b.y,
       c.radius * 0.6 * hot,
     );
-    g.lineStyle(7 * hot + 1, LANTERN.flame[3], hot).strokeCircle(
+    g.lineStyle(7 * hot + 1, LANTERN.flame[3], edge).strokeCircle(
       b.x,
       b.y,
       c.radius,

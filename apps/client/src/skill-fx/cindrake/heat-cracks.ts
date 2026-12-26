@@ -234,6 +234,12 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
     );
 }
 
+/** The whole area, a shade warmer while it burns. */
+const tint = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
+  fx.floorSolid
+    .fillStyle(tones.deep, alpha)
+    .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 56);
+
 const edge = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
   floorEdge(
     fx,
@@ -262,6 +268,8 @@ const splitFloors = drawnMemory<Zone, Split>(
         { open: 1 - smoothstep(0.1, 1, k), heat },
         tones,
       );
+      tint(fx, z, tones, 0.13 * heat);
+      fx.glow(z.x, z.y, z.radius * 0.7, tones.body, 0.22 * heat, true);
       edge(fx, z, tones, heat);
     }),
 );
@@ -281,9 +289,7 @@ function burning(g: G, z: Zone, progress: number) {
   walked(split.path, z, fx.time);
   leftBehind(fx, split, z.radius, tones);
   fx.essential(() => {
-    fx.floorSolid
-      .fillStyle(tones.deep, 0.13 + 0.08 * swell)
-      .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 56);
+    tint(fx, z, tones, 0.13 + 0.08 * swell);
     cracks(
       fx,
       split.here,
