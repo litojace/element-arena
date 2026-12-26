@@ -14,10 +14,11 @@ const INK = 0x1c2744,
   FOAM = 0xf4fbff;
 
 export function returnedSwordMotif(f: Frame) {
-  const g = f.under,
+  // Beside it and in front, or its own mountains (Mountain Wake) hide the sword.
+  const g = f.g,
     { s } = f;
-  const side = f.fy < -0.5 || f.fx > 0.5 ? 1 : -1;
-  const x = f.x + side * 27 * s,
+  const side = f.fy < -0.5 || f.fx < -0.5 ? 1 : -1;
+  const x = f.x + side * 30 * s,
     water = f.ground - 5 * s,
     bob = Math.sin(f.t / 380) * 1.2 * s;
   const guard = water - 15 * s + bob,

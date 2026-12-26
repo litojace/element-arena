@@ -262,13 +262,14 @@ describe("Terradon's returned sword", () => {
     expect(back.x).toBeCloseTo(200 - front.x, 1);
     expect(back.y).toBeCloseTo(front.y, 1);
   });
-  it.each(["down", "left", "up"] as const)(
-    "stays in the paw that strikes, level until the arm is out: %s",
-    (dir) => {
-      // Level, out from the body: to the right in front, else to the left.
-      const { turn } = sword(dir, "raised");
-      const level = dir === "down" ? 0 : 180;
-      expect(Math.abs(Math.abs(turn) - level)).toBeLessThan(12);
-    },
-  );
+  it.each([
+    // Level, out from the body: upright once the arm is out to the side.
+    ["down", 0],
+    ["up", 180],
+    // Down and ahead: ahead of the face once the arm is, never behind it.
+    ["left", 135],
+  ] as const)("stays in the paw that strikes: %s", (dir, along) => {
+    const { turn } = sword(dir, "raised");
+    expect(Math.abs(Math.abs(turn) - along)).toBeLessThan(12);
+  });
 });

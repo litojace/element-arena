@@ -14,8 +14,10 @@ interface Place {
 }
 /**
  * The sword it came up from the lake for, upright in its paw. A raised arm is
- * drawn hanging and then turned out to the side, or forward in profile: there
- * the blade lies level, so that it stands up again once the arm is out.
+ * drawn hanging and then turned out to the side: there the blade lies level, so
+ * that it stands up again once the arm is out. In profile the arm comes up
+ * under the chin: the blade points down and ahead, so that it ends up ahead of
+ * the face and not behind it.
  */
 const HELD: Record<RedesignView, Record<ArmPose, Place>> = {
   down: {
@@ -24,7 +26,7 @@ const HELD: Record<RedesignView, Record<ArmPose, Place>> = {
   },
   left: {
     rest: { foot: [104, 164], tip: [16, 122] },
-    raised: { foot: [106, 153], tip: [12, 140] },
+    raised: { foot: [109, 147], tip: [42, 217] },
   },
   up: {
     rest: { foot: [68, 167.6], tip: [14, 85] },

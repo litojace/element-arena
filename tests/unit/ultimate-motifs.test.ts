@@ -16,7 +16,6 @@ const MOTIFS = {
   "command flags": commandFlagsMotif,
   "silk lanterns": silkLanternsMotif,
   "jade mortar": jadeMortarMotif,
-  "returned sword": returnedSwordMotif,
   "mai in bloom": maiBloomMotif,
 };
 /**
@@ -98,6 +97,7 @@ describe("Hồn Việt's motifs drawn from the tailored costumes", () => {
   it.each([
     ["the lantern's panes", marchingHorsemenMotif],
     ["the Lạc birds", lacBirdsMotif],
+    ["the returned sword", returnedSwordMotif],
   ])("%s pass in front too, within the same budget", (_, motif) => {
     for (const t of [0, 333, 2900])
       expectWithin(motif, { t, boost: 1.7 }, true);
@@ -105,9 +105,18 @@ describe("Hồn Việt's motifs drawn from the tailored costumes", () => {
 
   it("the sword rises away from the paw that holds one", () => {
     const at = (fy: number) =>
-      drawn(returnedSwordMotif, { fy }).find(([n]) => n === "fillEllipse")![1];
+      drawn(returnedSwordMotif, { fy }, true).find(
+        ([n]) => n === "fillEllipse",
+      )![1];
     expect(at(1)).toBeLessThan(200);
     expect(at(-1)).toBeGreaterThan(200);
+    // In profile the paw is ahead of it.
+    const beside = (fx: number) =>
+      drawn(returnedSwordMotif, { fx, fy: 0 }, true).find(
+        ([n]) => n === "fillEllipse",
+      )![1];
+    expect(beside(1)).toBeLessThan(200);
+    expect(beside(-1)).toBeGreaterThan(200);
   });
 
   it("the four flags change sides from behind", () => {

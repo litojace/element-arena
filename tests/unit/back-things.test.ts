@@ -103,11 +103,15 @@ describe("what a costume carries on its back or at its hip", () => {
         order = frontPartOrder(champion),
         // Mystowl's wings are its arms.
         arm = order.indexOf(champion === "mystowl" ? "wings" : "armL");
-      return order
-        .slice(arm + 1, order.indexOf("body") + 1)
-        .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
-        .map(([, thing]) => `${id}: ${thing}`)
-        .filter((worn) => !IN_THE_SASH.includes(worn));
+      return (
+        order
+          .slice(arm + 1, order.indexOf("body") + 1)
+          // On an arm's own layer it is in the paw, and goes with it.
+          .filter((part) => part !== "armR")
+          .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
+          .map(([, thing]) => `${id}: ${thing}`)
+          .filter((worn) => !IN_THE_SASH.includes(worn))
+      );
     });
     expect([...new Set(over)]).toEqual([]);
   });
