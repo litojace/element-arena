@@ -115,6 +115,8 @@ import {
 } from "./plaza-album";
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawPlazaBubble } from "./plaza-bubble";
+import { bodyCover, petCover, type Cover } from "./plaza-bulb-cover";
+import { bulbPainter, type LitBulb } from "./plaza-bulbs";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
@@ -4910,26 +4912,6 @@ export function openPlaza(options: PlazaScreenOptions) {
      each bulb glows with a pre-painted halo (one image draw a bulb) and
      twinkles; Low graphics keeps the bulbs and drops the halos, and
      reduced motion holds them steady. */
-  const BULB = [
-    "#ffd65b",
-    "#ff8fb8",
-    "#7fe7ff",
-    "#b6f36b",
-    "#c9a3ff",
-    "#fff3c4",
-  ];
-  const HALO = BULB.map((c) => {
-    const s = document.createElement("canvas");
-    s.width = s.height = 64;
-    const hg = canvas2d(s, "a string-light halo"),
-      gr = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, c + "ff");
-    gr.addColorStop(0.22, c + "8c");
-    gr.addColorStop(1, c + "00");
-    hg.fillStyle = gr;
-    hg.fillRect(0, 0, 64, 64);
-    return s;
-  });
   /** Wired strings: a curve (a → b through control c) or a chain of points. */
   const STRINGS: LightString[] = [];
   /** Bulbs on props (arches, the stage's edge): lit at night only. */
@@ -5065,7 +5047,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       SPARKS.push({ x, y, c: 1, chase: (i >> 1) + 4, r: 9 }),
     );
   }
-  /** The strings, wires and bulbs; at night (n > 0) lit, with halos. */
+  const drawBulbs = bulbPainter(kept.drawnBy);
+  /** The strings, wires and bulbs; at night (n > 0) lit, with halos.
+   *  `covers`: who may stand in front of the stage's and runway's bulbs. */
   function drawStringLights(
     g: CanvasRenderingContext2D,
     time: number,
@@ -5074,6 +5058,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     vy0: number,
     vx1: number,
     vy1: number,
+    covers: readonly Cover[] = [],
   ) {
     const seen = (b: Box) =>
       b[2] > vx0 && b[0] < vx1 && b[3] > vy0 && b[1] < vy1;
@@ -5094,7 +5079,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.stroke();
     const tw = (ph: number) =>
       reduced ? 1 : 0.72 + 0.28 * Math.sin(time * 2.4 + ph);
-    const lit = [];
+    const lit: LitBulb[] = [];
     for (const st of strings)
       for (const b of st.bulbs) lit.push({ ...b, k: tw(b.ph), r: 13 });
     if (n > 0)
@@ -5114,32 +5099,7 @@ export function openPlaza(options: PlazaScreenOptions) {
               : 0.45 + 0.55 * Math.max(0, Math.sin(time * 4 - s.chase * 0.7));
         lit.push({ ...s, k });
       }
-    if (n > 0 && !low) {
-      g.globalCompositeOperation = "lighter";
-      for (const b of lit) {
-        g.globalAlpha = Math.min(1, 0.62 * n * b.k);
-        g.drawImage(HALO[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
-      }
-      g.globalCompositeOperation = "source-over";
-    }
-    for (const b of lit) {
-      if (n <= 0 && b.chase != null) continue;
-      g.fillStyle = BULB[b.c];
-      g.globalAlpha = n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45;
-      g.beginPath();
-      g.arc(b.x, b.y, b.chase != null ? 2.8 : 3.2, 0, 7);
-      g.fill();
-    }
-    if (n > 0) {
-      // A white-hot centre makes them read as lit LEDs.
-      g.fillStyle = "#fff";
-      for (const b of lit) {
-        g.globalAlpha = 0.85 * n * b.k;
-        g.beginPath();
-        g.arc(b.x, b.y, 1.3, 0, 7);
-        g.fill();
-      }
-    }
+    drawBulbs(g, lit, n, !low, covers);
     g.restore();
   }
   /** The world on `g`, only as much of it as the canvas shows (`room` more
@@ -5786,7 +5746,14 @@ export function openPlaza(options: PlazaScreenOptions) {
         );
       gifts.glows(glow, n);
       g.restore();
-      drawStringLights(g, time, n, vx0, vy0, vx1, vy1);
+      drawStringLights(g, time, n, vx0, vy0, vx1, vy1, [
+        ...BODIES().flatMap((b) =>
+          b.look?.time === time ? [bodyCover(b.y, b.look)] : [],
+        ),
+        ...[...pets.values()].map((b) =>
+          petCover(b.pet, (to) => drawPet(b, to)),
+        ),
+      ]);
     } else {
       // daytime: string lights unlit, butterflies
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);

@@ -14,6 +14,7 @@
 
 import { drawPlazaRig, type PlazaRig } from "./plaza-rig";
 import type { EmotePose } from "./plaza-emote-moves";
+import type { SeenBox } from "./plaza-in-view";
 import { placeSprite, spriteRect } from "./plaza-sprite";
 import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
 
@@ -66,6 +67,45 @@ export function drawFigure(g: CanvasRenderingContext2D, look: FigureLook) {
  *  in sprite widths. */
 const POSE_ROOM = 0.25;
 
+/** All a look can be drawn on (Plaza px): the sprite's frame from its feet,
+ *  mirrored either way, with room for a pose. */
+export function figureBox(look: FigureLook): SeenBox {
+  const r = spriteRect(PLAZA_SPRITE_PX),
+    room = PLAZA_SPRITE_PX * POSE_ROOM,
+    half = Math.max(-r.x, r.x + r.w) + room;
+  return {
+    x0: look.x - half,
+    y0: look.feet + r.y - room,
+    x1: look.x + half,
+    y1: look.feet + r.y + r.h + room,
+  };
+}
+
+/** The whole pixels a box of the Plaza lies on under `m` (any transform: its
+ *  four corners). */
+export function pixelBox(m: DOMMatrix, box: SeenBox) {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const [wx, wy] of [
+    [box.x0, box.y0],
+    [box.x1, box.y0],
+    [box.x0, box.y1],
+    [box.x1, box.y1],
+  ]) {
+    const px = m.a * wx + m.c * wy + m.e,
+      py = m.b * wx + m.d * wy + m.f;
+    x0 = Math.min(x0, px);
+    y0 = Math.min(y0, py);
+    x1 = Math.max(x1, px);
+    y1 = Math.max(y1, py);
+  }
+  const x = Math.floor(x0),
+    y = Math.floor(y0);
+  return { x, y, w: Math.ceil(x1) - x, h: Math.ceil(y1) - y };
+}
+
 /**
  * Draws a look part way (alpha under 1) as one picture: the look is put
  * together at full strength in a scratch canvas, then stamped once. Each
@@ -86,36 +126,8 @@ export function figureStamp(drawnBy: (q: CanvasRenderingContext2D) => void) {
   /** Stamp `look` into `g` at `alpha` (g's transform: world to pixels). */
   function stamp(g: CanvasRenderingContext2D, look: FigureLook, alpha: number) {
     if (look.seen <= 0) return;
-    const m = g.getTransform();
-    // The figure's box in the world, from the feet: the sprite's frame,
-    // mirrored either way, with room for a pose.
-    const r = spriteRect(PLAZA_SPRITE_PX),
-      room = PLAZA_SPRITE_PX * POSE_ROOM,
-      half = Math.max(-r.x, r.x + r.w) + room,
-      top = look.feet + r.y - room,
-      bottom = look.feet + r.y + r.h + room;
-    // That box on the canvas's pixels (any transform: its four corners).
-    let x0 = Infinity,
-      y0 = Infinity,
-      x1 = -Infinity,
-      y1 = -Infinity;
-    for (const [wx, wy] of [
-      [look.x - half, top],
-      [look.x + half, top],
-      [look.x - half, bottom],
-      [look.x + half, bottom],
-    ]) {
-      const px = m.a * wx + m.c * wy + m.e,
-        py = m.b * wx + m.d * wy + m.f;
-      x0 = Math.min(x0, px);
-      y0 = Math.min(y0, py);
-      x1 = Math.max(x1, px);
-      y1 = Math.max(y1, py);
-    }
-    const ix = Math.floor(x0),
-      iy = Math.floor(y0),
-      w = Math.ceil(x1) - ix,
-      h = Math.ceil(y1) - iy;
+    const m = g.getTransform(),
+      { x: ix, y: iy, w, h } = pixelBox(m, figureBox(look));
     if (w <= 0 || h <= 0) return;
     if (scratch.width < w || scratch.height < h) {
       scratch.width = Math.max(scratch.width, w);
