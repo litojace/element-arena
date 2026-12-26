@@ -203,6 +203,12 @@ export interface Redesign {
    * the arm (`shoulder`): how much of the arm's turn it takes.
    */
   shoulderPiece?: { share: number };
+  /**
+   * Its shell in profile when it has pulled into it (Shell Up): the middle of
+   * its foot, in the finished picture's units, which goes where the champion
+   * stood, and how much larger it is drawn, to be as large as from the front.
+   */
+  tuckedShell?: { foot: Point; size: number };
   /** A weapon on its back, which its paw takes for a strike. */
   backWeapon?: BackWeapon;
   /**
