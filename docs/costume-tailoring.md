@@ -51,7 +51,8 @@ a script asks for it.
 | Trousers, long or rolled, their seat        | `trousers.ts`: `trousersOf`, `seatOf` under a coat that ends above the belly                                            |
 | A pleated skirt                             | `pleats.ts`                                                                                                             |
 | Something held in an open paw               | `holding.ts`: `holding(sleeves, held)`                                                                                  |
-| Something gripped                           | `closed-paw.ts`: `closedOn` (the hand, the thing, then three toes over it)                                              |
+| Something gripped                           | `closed-paw.ts`: `closedOn({ dir, arm }, paw, held)`; in the arm held out, `paw-out.ts`: `inPawOut(view, paw, held)`    |
+| Something standing on a flat palm           | `open-palm.ts`: `onOpenPalm(view, places, paw, held)`                                                                   |
 | A wrapped headcloth                         | `props/wound-cloth.ts`, `props/khan-dong.ts`; a band round the measured head: `props/tilted-ring.ts`                    |
 | Ribbons that fly, two of a kind             | `ribbon.ts`; `pair.ts`                                                                                                  |
 | A light                                     | `glow.ts`                                                                                                               |
@@ -129,6 +130,28 @@ over it hid the arm that casts.
 - **Held, not stuck on**: draw the fingers closed over the grip (`closed-paw.ts`),
   with the guard and the grip in front of the cuff. Nothing that hangs from it
   comes lower than the shoes.
+- **The hand is the right way round** (owner, 26 Dec 2026: "cẩn thận bàn tay tướng
+  cầm đồ bị ngược với thực tế nha"). An arm hangs with its palm toward the body, so:
+  - from the front the back of the hand is outside, the fingers cross before the
+    grip and their tips end on the belly's side; the two hands mirror each other;
+  - in profile the near paw shows its back, knuckles ahead and no fingertips; the
+    far one its inside, its tips over the grip toward the body;
+  - from behind the thing is beyond the hand: its back shows, no fingertips.
+
+  `closedOn` works this out from the arm and the view (`gripOf`): give it `view.dir`,
+  not `armsDir`, and the arm's own layer. Never draw a hand of your own, and never
+  turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
+  costume, at rest and raised).
+
+- `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
+  out. What hangs down from the fist keeps the paw's lean upright and is drawn
+  hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
+- On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
+  lean from the thing itself, a part of the way up from its foot. A short sleeve
+  leaves a bare `forearm` of the champion's own; a handle that goes up behind the
+  cuff is `behindCuff`.
+- A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
+  With the palm up the thumb is on the far side: it shows only from behind.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
   (`skins/free-paw.ts`), which keeps that paw low.
 - Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the

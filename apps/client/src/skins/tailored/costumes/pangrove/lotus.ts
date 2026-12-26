@@ -1,6 +1,6 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { closedOn } from "../../closed-paw";
+import { closedOn, gripOf } from "../../closed-paw";
 import { leafHat, lotusStem, type LeafHat } from "../../props/lotus-pond";
 import type { TailoredLayers, TailorView } from "../../types";
 import { PAW } from "./cloth";
@@ -104,9 +104,9 @@ const RAISED: Picked = {
   at: [118, 151],
   lean: 86,
 };
-const PROFILE: Record<TailorView["arms"], Pick<Picked, "foot" | "tip">> = {
-  rest: { foot: [106, 160], tip: [38, 134] },
-  raised: { foot: [97, 140], tip: [74, 199] },
+const PROFILE: Record<TailorView["arms"], Picked> = {
+  rest: { foot: [106, 160], tip: [38, 134], at: [95.4, 156], lean: -69 },
+  raised: { foot: [97, 140], tip: [74, 199], at: [92, 153], lean: -159 },
 };
 const SIZE = 1.05;
 const mirrored = ({ foot, tip, at, lean }: Picked): Picked => {
@@ -114,22 +114,22 @@ const mirrored = ({ foot, tip, at, lean }: Picked): Picked => {
   return { foot: over(foot), tip: over(tip), at: over(at), lean: -lean };
 };
 export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
-  const raised = arms === "raised";
-  if (dir === "left") {
-    const { foot, tip } = PROFILE[arms];
-    return { armR: { under: (k) => lotusStem(k, foot, tip, SIZE) } };
-  }
-  const back = dir === "up" ? -1 : 1,
+  const raised = arms === "raised",
     front = raised ? RAISED : REST,
-    { foot, tip, at, lean } = back < 0 ? mirrored(front) : front;
+    { foot, tip, at, lean } =
+      dir === "left" ? PROFILE[arms] : dir === "up" ? mirrored(front) : front,
+    arm = dir === "up" ? "armL" : "armR",
+    { knuckles } = gripOf({ dir, arm });
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
+    [arm]: closedOn(
+      { dir, arm },
       {
         ...PAW,
         at,
         lean,
-        back,
-        wrist: raised ? [at[0], at[1] - 14] : [at[0] - back * 2, at[1] - 9],
+        wrist: raised
+          ? [at[0], at[1] - 14]
+          : [at[0] - knuckles * 3, at[1] - 12],
         size: raised ? 1.3 : 1,
       },
       (k) => lotusStem(k, foot, tip, SIZE),
