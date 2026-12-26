@@ -1,6 +1,7 @@
 import { COILEMUR } from "./costumes/coilemur";
 import { MOSSLOTH } from "./costumes/mossloth";
 import { WOMBOLDER } from "./costumes/wombolder";
+import { NOVA_VANGUARD } from "./nova-vanguard";
 import { offerTailored } from "./preview";
 import type { TailoredCostume } from "./types";
 import { WA_NO_KOKORO } from "./wa-no-kokoro";
@@ -15,6 +16,7 @@ export const WAITING: Readonly<Record<string, TailoredCostume>> = {
   "wombolder-hon-viet": WOMBOLDER,
   "mossloth-hon-viet": MOSSLOTH,
   ...WA_NO_KOKORO,
+  ...NOVA_VANGUARD,
 };
 
 /** For a review and the tests: puts them on, as the game will. */
