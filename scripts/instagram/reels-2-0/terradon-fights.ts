@@ -14,187 +14,182 @@ const WING_DUST = 0;
 const FOCUS_SHOT = 1;
 
 export const TERRADON_FIGHTS: Record<string, Fight> = {
-  // Two run up and beat on the sleeper. It wakes up as a mountain and walks
-  // through them, and through a third who comes too late.
+  // It dozes. Two hit it, one after the other; it wakes as a mountain, stands
+  // there a moment and walks through all three.
   "terradon-wake": {
     on: { arena: "frostbite-lake" },
-    seconds: 3.4,
+    seconds: 4.8,
     warm: 40,
-    blow: 1.25,
+    blow: 2.15,
     path: [
-      // Its peak stays below the words.
-      [0, 290, 352, 620],
-      [1.75, 290, 352, 620],
-      [2.5, 405, 408, 640],
+      [0, 300, 335, 450],
+      [2.45, 300, 335, 450],
+      [3.4, 310, 518, 560],
     ],
     actors: [
       {
         name: "tofu_tank",
         champion: "terradon",
-        starts: [235, 330],
+        starts: [300, 290],
         acts: [
-          { at: -1, look: [235, 700] },
-          { at: 1.05, cast: ULT_SLOT, aim: [235, 700] },
-          { at: 1.4, run: [235, 395] },
-          { at: 1.9, run: [365, 390] },
-          { at: 2.17, run: [430, 425] },
+          { at: -1, look: [300, 700] },
+          { at: 1.95, cast: ULT_SLOT, aim: [300, 700] },
+          { at: 2.6, run: [285, 380] },
+          { at: 2.95, run: [325, 425] },
+          { at: 3.4, run: [318, 520] },
+          { at: 3.9, look: [300, 900] },
         ],
       },
       {
         name: "inkling",
         champion: "shadopus",
         side: 1,
-        starts: [255, 690],
+        starts: [250, 640],
         acts: [
-          { at: -0.6, run: [250, 440] },
-          { at: 0.4, strike: "me" },
-          { at: 1.4, strike: null },
-          { at: 2.05, run: [190, 800] },
+          { at: 0.1, run: [280, 400] },
+          { at: 1.05, strike: "me" },
+          { at: 1.2, strike: null },
         ],
       },
       {
         name: "shiny_",
         champion: "auralynx",
         side: 1,
-        starts: [410, 660],
+        starts: [380, 690],
         acts: [
-          { at: -0.6, run: [335, 345] },
-          { at: 0.7, strike: "me" },
-          { at: 1.4, strike: null },
-          { at: 2.8, run: [600, 150] },
+          { at: 0.1, run: [345, 375] },
+          { at: 1.5, strike: "me" },
+          { at: 1.65, strike: null },
+          { at: 2.3, run: [345, 480] },
         ],
       },
-      // It stops short as the mountain turns to it.
       {
         name: "fern",
         champion: "pangrove",
         side: 1,
-        starts: [440, 800],
-        acts: [
-          { at: 0.4, run: [415, 470] },
-          { at: 2.0, strike: "me" },
-          { at: 2.35, strike: null },
-        ],
+        starts: [330, 850],
+        acts: [{ at: 2, run: [300, 555] }],
       },
     ],
   },
-  // Three keep their distance from the slowest one there is. Its shell goes
-  // through two of them, off a wall, and through the third.
+  // Three keep their distance from the slowest one there is and take turns. It
+  // stands there unmoved. Then its shell goes through two of them, off a wall,
+  // and through the third.
   "terradon-bank": {
     on: { arena: "neon-rooftop" },
-    seconds: 2.9,
-    // The upper rail has just had its spark, the lower one's comes after.
-    warm: 128,
-    blow: 1.65,
+    seconds: 5,
+    // No rail sparks where the picture is.
+    warm: 225,
+    blow: 2.83,
     path: [
-      [0, 880, 370, 680],
-      [1.65, 880, 370, 680],
-      [2.45, 870, 555, 680],
+      [0, 895, 250, 500],
+      [2.65, 895, 250, 500],
+      [3, 875, 430, 500],
+      [3.45, 775, 690, 500],
     ],
     actors: [
       {
         name: "tofu_tank",
         champion: "terradon",
-        starts: [820, 120],
+        starts: [845, 200],
         acts: [
-          { at: -1, look: [860, 700] },
-          { at: -0.4, run: [835, 135] },
-          { at: 0.7, run: [835, 125] },
-          { at: 1.45, cast: RICOCHET, aim: [976, 420] },
-          { at: 2.2, look: [790, 1200] },
+          { at: -1, look: [825, 700] },
+          { at: 2.7, cast: RICOCHET, aim: [976, 420] },
+          { at: 3.45, look: [790, 1200] },
         ],
       },
       {
         name: "snowdrop",
         champion: "glacelle",
         side: 1,
-        starts: [890, 310],
+        starts: [905, 305],
         acts: [
           { at: -1, look: "me" },
-          { at: -0.15, run: [905, 295] },
-          { at: 0.1, strike: "me" },
-          { at: 0.7, strike: null },
+          { at: 0.55, strike: "me" },
+          { at: 0.65, strike: null },
+          { at: 2.6, look: "me" },
         ],
       },
       {
-        name: "hoot",
+        name: "napoleon",
         champion: "mystowl",
         side: 1,
-        starts: [945, 320],
+        starts: [956, 387],
         acts: [
           { at: -1, look: "me" },
-          { at: 0.1, run: [955, 380] },
-          { at: 0.5, strike: "me" },
-          { at: 1.1, strike: null },
+          { at: 1.05, strike: "me" },
+          { at: 1.15, strike: null },
         ],
       },
       {
-        name: "splash",
+        name: "bubbles",
         champion: "tidefin",
         side: 1,
-        starts: [910, 505],
+        starts: [925, 465],
         acts: [
           { at: -1, look: "me" },
-          { at: 0.9, strike: "me" },
-          { at: 1.2, strike: null },
-          { at: 1.45, look: [830, 100] },
-          { at: 2.5, look: "me" },
+          { at: 1.55, strike: "me" },
+          { at: 1.65, strike: null },
+          { at: 2.5, look: [860, -300] },
+          { at: 3.7, look: "me" },
         ],
       },
     ],
   },
-  // Its back to a rock: everything they have breaks on its shell. They come
-  // closer to look, and it bursts out.
+  // Off for a nap: it tucks in, and three big shots break on its shell. All is
+  // quiet. They come and look.
   "terradon-shell": {
     on: { arena: "tide-pools" },
-    seconds: 3,
-    warm: 40,
-    blow: 2.06,
-    path: [[0, 815, 380, 700]],
+    seconds: 4.8,
+    // Between two of the pools' bubblings.
+    warm: 150,
+    blow: 3.13,
+    path: [
+      [0, 745, 305, 460],
+      [2.3, 745, 305, 460],
+      [3.1, 738, 434, 575],
+    ],
     actors: [
       {
         name: "tofu_tank",
         champion: "terradon",
-        starts: [800, 268],
+        starts: [745, 268],
         acts: [
-          { at: -1, look: [800, 700] },
-          { at: 0.5, cast: SHELL_UP, aim: [800, 700] },
+          { at: -1, look: [745, 700] },
+          { at: 1.6, cast: SHELL_UP, aim: [745, 700] },
         ],
       },
       {
         name: "moth_",
         champion: "lumoth",
         side: 1,
-        starts: [800, 540],
+        starts: [745, 640],
         acts: [
-          { at: -0.3, strike: "me" },
-          { at: 0.05, strike: null },
-          { at: 0.65, cast: WING_DUST, aim: "me" },
-          { at: 1.3, run: [813, 405] },
+          { at: 0.2, run: [745, 468] },
+          { at: 1.75, cast: WING_DUST, aim: "me" },
+          { at: 2.4, run: [745, 398] },
         ],
       },
       {
         name: "zappy_z",
         champion: "voltkit",
         side: 1,
-        starts: [675, 480],
+        starts: [620, 640],
         acts: [
-          { at: -0.15, strike: "me" },
-          { at: 0.05, strike: null },
-          { at: 0.95, cast: STATIC_LANCE, aim: "me" },
-          { at: 1.3, run: [768, 363] },
+          { at: 0.35, run: [660, 440] },
+          { at: 1.95, cast: STATIC_LANCE, aim: "me" },
+          { at: 2.45, run: [711, 344] },
         ],
       },
       {
         name: "skye",
         champion: "halcyra",
         side: 1,
-        starts: [925, 480],
+        starts: [850, 640],
         acts: [
-          { at: -0.15, strike: "me" },
-          { at: 0.05, strike: null },
-          { at: 0.8, cast: FOCUS_SHOT, aim: "me" },
-          { at: 1.4, run: [857, 363] },
+          { at: 0.45, run: [830, 440] },
+          { at: 1.9, cast: FOCUS_SHOT, aim: "me" },
+          { at: 2.5, run: [776, 335] },
         ],
       },
     ],

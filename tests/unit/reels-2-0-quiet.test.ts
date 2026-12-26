@@ -46,4 +46,15 @@ describe("a fight as a Reel hears it", () => {
     const [snap] = quiet([{ ...SNAP, events }], scene);
     expect(snap.events).toEqual([events[0], events[1], events[3]]);
   });
+
+  it("keeps the basic attacks a script asks for, and only those", () => {
+    const scene = SCENES["terradon-wake"];
+    const events = [
+      { kind: "hit", source: "p2", abilityId: "tentacle-lash" },
+      { kind: "hit", source: "p3", abilityId: "prism-jab" },
+      { kind: "hit", source: "p2", abilityId: "kraken-grasp" },
+    ];
+    const [snap] = quiet([{ ...SNAP, events }], scene);
+    expect(snap.events).toEqual([events[0], events[1]]);
+  });
 });

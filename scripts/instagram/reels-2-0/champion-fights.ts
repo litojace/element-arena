@@ -7,6 +7,7 @@
 import { ULT_SLOT } from "../../../packages/shared/src/index";
 import type { Scene } from "./scene";
 import { scripted, type Fight } from "./scripted";
+import { SUNBARA_FIGHTS } from "./sunbara-fights";
 import { TERRADON_FIGHTS } from "./terradon-fights";
 
 const FIGHTS: Record<string, Fight> = {
@@ -67,6 +68,7 @@ const FIGHTS: Record<string, Fight> = {
     ],
   },
   ...TERRADON_FIGHTS,
+  ...SUNBARA_FIGHTS,
 };
 
 /** By film. */
