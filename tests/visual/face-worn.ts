@@ -6,6 +6,7 @@
  * of the champion's build is moved instead.
  */
 export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
+  "auralynx-abyssal-expedition": "a hood, its fleece round the whole face",
   "auralynx-celestial-sage":
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "auralynx-hua-yun": "the ends of its headband hang on the cheek fur",
@@ -14,6 +15,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "cindrake-sun-dynasty":
     "the side lock hangs beside the cheek, behind the eye",
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",
+  "duskveil-abyssal-expedition": "a diving bell's bolted window round its face",
   "duskveil-hua-yun": "the bound rim of its hood, round the face",
   "duskveil-nova-vanguard": "a headset mic",
   "duskveil-wa-no-kokoro":
@@ -25,6 +27,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "halcyra-starfletch": "the Star Scope, where its own lens is",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",
+  "mystowl-abyssal-expedition": "headphones over the ears",
   "mystowl-arirang": "the string of beads that holds its gat",
   "mystowl-hon-viet": "the tassel of its hat",
   "mystowl-neon-campus": "round glasses",

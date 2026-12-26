@@ -75,6 +75,8 @@ const LESS: Record<string, number> = {
   "mossloth-stars-stripes up guitar": 0.05,
   // In the far paw from behind: its own wings are before most of it.
   "lumoth-nova-vanguard up lamp-staff": 0.3,
+  // The same wings hang before its jar.
+  "lumoth-abyssal-expedition up plankton-jar": 0.25,
   // On its palm: from behind, the skin it glides on hangs before it.
   "voltkit-nova-vanguard up parcel": 0.1,
   // Flat across its back, whole from behind: one end over the shoulder.
