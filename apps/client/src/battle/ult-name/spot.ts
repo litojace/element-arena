@@ -1,9 +1,11 @@
+import { calloutX } from "../../ultimate-moment";
+
 /**
- * Where an ultimate's name goes when it is cast: over its caster's name
- * plate, or the nearest place where it covers no score, health bar or name, nor a
- * fighter where there is room.
+ * Where an ultimate's name stands in a frame: over its own caster's head,
+ * centered, right above that caster's name plate, and there as the caster
+ * moves (owner, 26 Dec: they like it over the champion's head).
  * Pure, in CSS px from the battle box's corner; boxes come from what the
- * last frame drew, never from the page's layout.
+ * frame drew, never from the page's layout.
  */
 export interface Box {
   left: number;
@@ -13,31 +15,35 @@ export interface Box {
 }
 
 export interface SpotScene {
-  /** The caster's plate (its middle across), and its feet. */
-  plate: Box;
-  feet: number;
+  /** The middle of the caster's plate across, and its top. */
+  anchor: { x: number; top: number };
   /** The name's whole size. */
   width: number;
   height: number;
-  view: { width: number; height: number };
-  /** The score, a raid's bars: nothing may ever cover these. */
+  /** The view's width. */
+  viewWidth: number;
+  /** The score, a raid's bars: the name never covers these. */
   hud: readonly Box[];
-  /** The touch buttons, which are drawn over the name. */
-  controls: readonly Box[];
-  /** The other fighters' plates. */
-  plates: readonly Box[];
-  /** The other names on show. */
+  /** The names already placed in this frame: this one steps up over them. */
   names: readonly Box[];
-  /** The caster's body, and the other fighters': covered only for want of
-   * room. */
-  body: Box;
-  bodies: readonly Box[];
+  /** How far it was stepped up in the last frame (null in its first), and
+   * how much of the way to its new line it goes in this one (0–1). */
+  lift: number | null;
+  ease: number;
 }
 
-/** Room left between the name and what is beside it. */
+export interface Spot {
+  /** The name's middle, and how much smaller it is drawn. */
+  x: number;
+  y: number;
+  shrink: number;
+  lift: number;
+}
+
+/** Room left between the name and what is under or over it. */
 export const SPOT_GAP = 3;
-/** And beside a plate, whose name an ornament would run into. */
-const BESIDE_GAP = 8;
+/** With no room over the plate a name shrinks to this before it comes down. */
+export const MIN_SHRINK = 0.72;
 
 export const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -55,67 +61,45 @@ export const boxAt = (
   bottom: y + height / 2,
 });
 
-/** How far apart two boxes are (0 when they touch). */
-const gap = (a: Box, b: Box) =>
-  Math.hypot(
-    Math.max(0, a.left - b.right, b.left - a.right),
-    Math.max(0, a.top - b.bottom, b.top - a.bottom),
-  );
+/** How far up a name goes to clear every name in its way. */
+function stepUp(box: Box, names: readonly Box[]) {
+  let up = 0;
+  // Lowest first: over one it may meet the next.
+  for (const other of [...names].sort((a, b) => b.bottom - a.bottom)) {
+    const raised = { ...box, top: box.top - up, bottom: box.bottom - up };
+    if (overlap(raised, other) > 0) up = box.bottom - other.top + SPOT_GAP;
+  }
+  return up;
+}
 
-const sum = (box: Box, others: readonly Box[]) =>
-  others.reduce((total, other) => total + overlap(box, other), 0);
+/** How far down `box` has to come from under the score and the view's top. */
+function pushDown(box: Box, hud: readonly Box[]) {
+  let down = Math.max(0, -box.top);
+  for (const over of hud) {
+    // No more than twice as far as it reaches in from the side: a name
+    // carried along under the score slides, never jumps.
+    const inside =
+      Math.min(box.right, over.right) - Math.max(box.left, over.left);
+    if (inside > 0)
+      down = Math.max(
+        down,
+        Math.min(over.bottom + SPOT_GAP - box.top, 2 * inside),
+      );
+  }
+  return down;
+}
 
-/** The name's middle. */
-export function nameSpot(s: SpotScene): { x: number; y: number } {
-  const inView = (x: number) =>
-    s.view.width <= s.width
-      ? s.view.width / 2
-      : Math.min(Math.max(x, s.width / 2), s.view.width - s.width / 2);
-  const middle = (s.plate.left + s.plate.right) / 2,
-    half = s.height / 2 + SPOT_GAP,
-    above = s.plate.top - half,
-    beside = (s.plate.top + s.plate.bottom) / 2,
-    aside = (s.plate.right - s.plate.left + s.width) / 2 + BESIDE_GAP;
-  // Nearest first: a tie keeps the earlier one. Over the plate, slid along
-  // it, over a plate that is in the way, under the feet and slid along them,
-  // beside the plate.
-  const spots: { x: number; y: number }[] = [
-    { x: middle, y: above },
-    ...[-0.3, 0.3, -0.55, 0.55].map((by) => ({
-      x: middle + by * s.width,
-      y: above,
-    })),
-    ...[...s.plates, ...s.names]
-      .filter((p) => p.top < s.plate.top)
-      .map((p) => ({ x: middle, y: Math.min(above, p.top - half) })),
-    ...[0, -0.3, 0.3, -0.55, 0.55].map((by) => ({
-      x: middle + by * s.width,
-      y: s.feet + half,
-    })),
-    { x: middle - aside, y: beside },
-    { x: middle + aside, y: beside },
-  ].map((spot) => ({ x: inView(spot.x), y: spot.y }));
-  const cost = (spot: { x: number; y: number }) => {
-    const box = boxAt(spot.x, spot.y, s.width, s.height);
-    const outside =
-      s.width *
-      (Math.max(0, -box.top) + Math.max(0, box.bottom - s.view.height));
-    const far = Math.hypot(spot.x - middle, spot.y - above);
-    // Whose it is shows by whom it stands next to: nobody else is nearer.
-    const own = Math.min(gap(box, s.plate), gap(box, s.body));
-    const other = Math.min(
-      ...[...s.plates, ...s.bodies].map((b) => gap(box, b)),
-    );
-    return (
-      6 * (sum(box, s.hud) + sum(box, s.controls) + outside) +
-      3 * (sum(box, s.plates) + overlap(box, s.plate)) +
-      2 * sum(box, s.names) +
-      sum(box, s.bodies) +
-      overlap(box, s.body) +
-      s.width * Math.max(0, own - other) +
-      // Near its caster is worth a little of a fighter covered.
-      8 * far
-    );
-  };
-  return spots.reduce((best, spot) => (cost(spot) < cost(best) ? spot : best));
+export function nameSpot(s: SpotScene): Spot {
+  const x = calloutX(s.anchor.x, s.width / 2, { x: 0, width: s.viewWidth }),
+    foot = s.anchor.top - SPOT_GAP,
+    over = boxAt(x, foot - s.height / 2, s.width, s.height),
+    line = stepUp(over, s.names),
+    lift = s.lift === null ? line : s.lift + (line - s.lift) * s.ease,
+    raised = { ...over, top: over.top - lift, bottom: over.bottom - lift },
+    down = pushDown(raised, s.hud),
+    // Smaller first, on the same foot; only then down over the plate.
+    shrink = Math.max(MIN_SHRINK, 1 - down / s.height),
+    height = s.height * shrink,
+    lower = Math.max(0, down - (s.height - height));
+  return { x, y: raised.bottom - height / 2 + lower, shrink, lift };
 }

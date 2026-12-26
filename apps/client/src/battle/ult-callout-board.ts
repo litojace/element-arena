@@ -17,8 +17,11 @@ import type { Box } from "./ult-name/spot";
 export interface ShownCallout {
   /** How long it shows (ms, real time). */
   readonly lifeMs: number;
-  /** Put it over its caster in this frame's view. */
-  place(): void;
+  /** Cast by the player watching: it keeps the lowest line. */
+  readonly mine: boolean;
+  /** Put it over its caster in this frame's view, clear of the names
+   * already placed; `now` is the board's clock. */
+  place(names: readonly Box[], now: number): void;
   /** Where it stands on the page (CSS px), once placed. */
   box(): Box | null;
   /** Its drawing on the page. */
@@ -47,13 +50,6 @@ export class CalloutBoard {
     return this.shown.size;
   }
 
-  /** Where the other casters' names stand. */
-  boxes(except: string): Box[] {
-    return [...this.shown]
-      .filter(([caster]) => caster !== except)
-      .flatMap(([, { callout }]) => callout.box() ?? []);
-  }
-
   /** Show `callout` over `caster`, in place of that caster's last name. */
   show(caster: string, callout: ShownCallout) {
     this.end(caster);
@@ -66,7 +62,7 @@ export class CalloutBoard {
       endsAt: this.clock() + callout.lifeMs,
       timer,
     });
-    callout.place();
+    this.place();
   }
 
   /** A frame: end the names past their time, place the others. */
@@ -74,7 +70,22 @@ export class CalloutBoard {
     const now = this.clock();
     for (const [caster, entry] of [...this.shown])
       if (now >= entry.endsAt) this.end(caster);
-      else entry.callout.place();
+    this.place();
+  }
+
+  /** Place every name, the first in line lowest: yours, then as cast. */
+  private place() {
+    const now = this.clock(),
+      callouts = [...this.shown.values()].map((entry) => entry.callout),
+      placed: Box[] = [];
+    for (const callout of [
+      ...callouts.filter((c) => c.mine),
+      ...callouts.filter((c) => !c.mine),
+    ]) {
+      callout.place(placed, now);
+      const box = callout.box();
+      if (box) placed.push(box);
+    }
   }
 
   /** End every name (the scene is going). */

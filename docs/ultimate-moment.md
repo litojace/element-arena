@@ -28,23 +28,22 @@ all the ultimates. Two decisions came with it:
 - **Name over the caster** (`showUltimateName` in `battle/ult-name/show.ts`,
   drawn by `battle/ult-callout.ts`): in its moves' colour (the champion's or
   its skin's), it lands hard, settles, holds and fades in about a second. Its
-  lettering is below. It is HTML in the name plates' layer, after them, so
-  it is drawn over a plate that passes under it (in the canvas it went under
-  them, #320); its place follows the plates' world-to-page conversion every
-  frame, written through `hud-dom.ts`, and its size is measured on a canvas,
+  lettering is below. It is HTML one layer under the name plates, so it
+  never hides a name or a health bar; its place is written every frame
+  through `hud-dom.ts`, and its size is measured on a canvas,
   never from the page's layout. It goes after its time on the real clock
   (`battle/ult-callout-board.ts`), never the scene's, which a slow renderer
   counts short (on CI about twenty names piled up in one fight), and a caster
   shows one name at a time: a new ultimate's replaces the last.
-- **Its place** (`battle/ult-name/spot.ts`): right over the caster's plate,
-  or the nearest spot (slid along it, under the feet, beside it) that covers
-  no score, plate, health bar, other ultimate's name, touch button or
-  fighter. Near counts: no other fighter stands closer to it than its caster,
-  so it shows who cast it. It is picked
-  once, at the cast, and stays there on the court; the score is kept clear
-  every frame, since the camera moves (the name slides under it, never
-  jumps). Someone else's name is 0.82 of yours
-  (`OTHERS_SCALE`).
+- **Its place** (`battle/ult-name/spot.ts`): over its caster's head, centered
+  right above that caster's plate, and it follows the caster while it shows
+  (owner, 26 Dec 2026). Where two names would meet, the later one steps up a
+  line, easing there; yours keeps the lowest line. With no room under the
+  score it shrinks on the same foot (to `MIN_SHRINK`), and only then comes
+  down behind the plate. At the view's sides it slides in just enough to stay
+  whole. While its caster's plate is hidden (stealth, off screen) it stays
+  where it last was, so it gives nobody away. Someone else's name is 0.82 of
+  yours (`OTHERS_SCALE`).
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
@@ -62,8 +61,9 @@ Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`,
 `tests/unit/ult-callout-board.test.ts`, `tests/unit/ult-name.test.ts` (the
 places, the cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
 alone, with others just above, at the court's top, in its corner, near
-either side and four at once in a 3v3, at 667×375, 844×390, 852×393 and desktop, with the longest
-Vietnamese, Spanish and Japanese names, at Low and with Reduce motion;
+either side, beside DASH and four at once in a 3v3, at 667×375, 844×390,
+852×393 and desktop, with the longest Vietnamese, Spanish and Japanese
+names, at Low and with Reduce motion, and walks a caster under its name;
 `tests/visual/pet-battle.spec.ts` sees it over a caster.
 
 ## The name's lettering

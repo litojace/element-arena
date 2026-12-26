@@ -47,10 +47,6 @@ export interface BadgeClear {
   /** The badge and its note, each by itself: the note is narrower. */
   boxes: { left: number; right: number; top: number; bottom: number }[];
 }
-/** The touch buttons, in the arena's pixels ([] without touch controls). */
-export let touchBoxes: BadgeClear["boxes"] = [];
-export const setTouchBoxes = (value: BadgeClear["boxes"]) =>
-  (touchBoxes = value);
 export let badgeClear: BadgeClear | null = null;
 export const setBadgeClear = (value: BadgeClear | null) => (badgeClear = value);
 

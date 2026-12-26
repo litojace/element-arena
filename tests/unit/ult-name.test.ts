@@ -6,8 +6,9 @@ import {
 import { namePalette } from "../../apps/client/src/battle/ult-name/palette";
 import {
   boxAt,
+  MIN_SHRINK,
   nameSpot,
-  overlap,
+  SPOT_GAP,
   type SpotScene,
 } from "../../apps/client/src/battle/ult-name/spot";
 import {
@@ -86,88 +87,79 @@ describe("an ultimate's lettering", () => {
 });
 
 describe("where an ultimate's name goes", () => {
-  const plate = boxAt(300, 200, 80, 30);
   const scene = (over: Partial<SpotScene> = {}): SpotScene => ({
-    plate,
-    feet: 280,
+    anchor: { x: 300, top: 185 },
     width: 160,
     height: 40,
-    view: { width: 667, height: 375 },
+    viewWidth: 667,
     hud: [],
-    controls: [],
-    plates: [],
     names: [],
-    body: boxAt(300, 247, 50, 65),
-    bodies: [],
+    lift: null,
+    ease: 1,
     ...over,
   });
   const boxOf = (s: SpotScene) => {
     const at = nameSpot(s);
-    return boxAt(at.x, at.y, s.width, s.height);
+    return boxAt(at.x, at.y, s.width * at.shrink, s.height * at.shrink);
   };
-  const clearOf = (s: SpotScene) => {
-    const box = boxOf(s);
-    for (const other of [
-      s.plate,
-      ...s.hud,
-      ...s.controls,
-      ...s.plates,
-      ...s.names,
-      s.body,
-      ...s.bodies,
-    ])
-      expect(overlap(box, other)).toBe(0);
-    expect(box.top).toBeGreaterThanOrEqual(0);
-    expect(box.bottom).toBeLessThanOrEqual(s.view.height);
-    expect(box.left).toBeGreaterThanOrEqual(0);
-    expect(box.right).toBeLessThanOrEqual(s.view.width);
-    return box;
-  };
+  const score = { left: 200, right: 460, top: 0, bottom: 50 };
 
-  it("is right over the caster's plate when nothing is in the way", () => {
-    const box = clearOf(scene());
-    expect((box.left + box.right) / 2).toBe(300);
-    expect(box.bottom).toBeLessThan(plate.top);
+  it("is centered right over its caster's plate, wherever the caster goes", () => {
+    for (const anchor of [
+      { x: 300, top: 185 },
+      { x: 420, top: 240 },
+    ]) {
+      const at = nameSpot(scene({ anchor }));
+      expect(at.x).toBe(anchor.x);
+      expect(boxOf(scene({ anchor })).bottom).toBe(anchor.top - SPOT_GAP);
+      expect(at.shrink).toBe(1);
+    }
   });
 
-  it("finds a clear place past another plate, the score, or another name", () => {
-    clearOf(scene({ plates: [boxAt(300, 165, 80, 30)] }));
-    clearOf(scene({ controls: [boxAt(400, 165, 60, 60)] }));
-    clearOf(scene({ names: [boxAt(300, 160, 160, 40)] }));
-    const high = boxAt(300, 70, 80, 30);
-    clearOf(
-      scene({
-        plate: high,
-        feet: 150,
-        body: boxAt(300, 117, 50, 65),
-        hud: [{ left: 200, right: 460, top: 0, bottom: 50 }],
-      }),
+  it("slides in at the view's edge just enough to stay whole", () => {
+    expect(boxOf(scene({ anchor: { x: 20, top: 185 } })).left).toBe(0);
+    expect(boxOf(scene({ anchor: { x: 650, top: 185 } })).right).toBe(667);
+  });
+
+  it("steps up over the names already there, still over its caster", () => {
+    const first = boxOf(scene()),
+      second = boxOf(scene({ anchor: { x: 340, top: 190 }, names: [first] }));
+    expect(second.bottom).toBe(first.top - SPOT_GAP);
+    expect((second.left + second.right) / 2).toBe(340);
+    // And over the next, when that is where the step up leads.
+    const third = boxOf(
+      scene({ anchor: { x: 320, top: 188 }, names: [second, first] }),
     );
+    expect(third.bottom).toBe(second.top - SPOT_GAP);
   });
 
-  it("does not stand on another fighter where there is room beside it", () => {
-    clearOf(scene({ bodies: [boxAt(300, 150, 50, 65)] }));
+  it("moves to a new line bit by bit, never at once", () => {
+    const names = [boxAt(300, 160, 160, 40)];
+    const at = nameSpot(scene({ names, lift: 0, ease: 0.25 }));
+    const whole = nameSpot(scene({ names })).lift;
+    expect(at.lift).toBeCloseTo(whole / 4);
   });
 
-  it("stays by its caster: no other fighter is nearer to it", () => {
-    // Another fighter's plate right above: past it, the name would be theirs.
-    const s = scene({
-      plates: [boxAt(300, 100, 80, 30)],
-      bodies: [boxAt(300, 147, 50, 65)],
-    });
-    const box = clearOf(s);
-    const away = (b: { top: number; bottom: number }) =>
-      Math.max(0, b.top - box.bottom, box.top - b.bottom);
-    expect(Math.min(away(s.plate), away(s.body))).toBeLessThan(10);
+  it("shrinks where there is no room under the score, on the same foot", () => {
+    const s = scene({ anchor: { x: 300, top: 90 }, hud: [score] }),
+      box = boxOf(s);
+    expect(box.top).toBeCloseTo(score.bottom + SPOT_GAP);
+    expect(box.bottom).toBeCloseTo(90 - SPOT_GAP);
   });
 
-  it("stays in the view for a caster in the corner", () => {
-    clearOf(
-      scene({
-        plate: boxAt(45, 20, 80, 30),
-        feet: 100,
-        body: boxAt(45, 67, 50, 65),
-      }),
-    );
+  it("comes down over the plate only past its smallest size", () => {
+    const s = scene({ anchor: { x: 300, top: 60 }, hud: [score] }),
+      box = boxOf(s);
+    expect(nameSpot(s).shrink).toBe(MIN_SHRINK);
+    expect(box.top).toBeCloseTo(score.bottom + SPOT_GAP);
+  });
+
+  it("slides under the score as the caster walks there, and never jumps", () => {
+    let last: number | null = null;
+    for (let x = 60; x < 400; x++) {
+      const { y } = nameSpot(scene({ anchor: { x, top: 60 }, hud: [score] }));
+      if (last !== null) expect(Math.abs(y - last)).toBeLessThanOrEqual(2.01);
+      last = y;
+    }
   });
 });

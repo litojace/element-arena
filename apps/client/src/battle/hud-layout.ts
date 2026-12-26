@@ -1,4 +1,4 @@
-import { badgeClear, setBadgeClear, setTouchBoxes } from "./battle-state";
+import { badgeClear, setBadgeClear } from "./battle-state";
 import { fitRenderer, placeArenaFrame } from "./battle-renderer";
 import { type PlateBox } from "./arena-scene";
 import type { BattleLayoutDeps as Deps } from "../main";
@@ -59,17 +59,6 @@ export function scheduleBattleLayout() {
         })),
       });
     } else setBadgeClear(null);
-    setTouchBoxes(
-      Array.from(document.querySelectorAll(".touch-buttons button"))
-        .map((button) => button.getBoundingClientRect())
-        .filter((r) => frame && r.width > 0)
-        .map((r) => ({
-          left: r.left - frame!.left,
-          right: r.right - frame!.left,
-          top: r.top - frame!.top,
-          bottom: r.bottom - frame!.top,
-        })),
-    );
     fitRenderer();
   });
 }
