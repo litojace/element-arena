@@ -1,8 +1,8 @@
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { TailoredCostume } from "../../types";
 import { IVORY } from "./cloth";
 import { instrument, instrumentBehind } from "./dan-bau";
-import { gown, waist } from "./gown";
+import { gown } from "./gown";
 import { headwear } from "./headwear";
 import { sleeves } from "./sleeves";
 
@@ -19,7 +19,9 @@ export const COILEMUR: TailoredCostume = {
     body: {
       under: (k) => instrumentBehind(k, view.dir),
       over: (k) =>
-        waist(k, view.dir) + gown(k, view.dir) + instrument(k, view.dir),
+        seatOf(k, view.dir, IVORY) +
+        gown(k, view.dir) +
+        instrument(k, view.dir),
     },
   }),
 };

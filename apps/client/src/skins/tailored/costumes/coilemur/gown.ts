@@ -1,10 +1,7 @@
-import { flat, line } from "../../../../champion-redesign/kit";
-import type { RedesignView } from "../../../../champion-redesign/registry";
+import { line } from "../../../../champion-redesign/kit";
 import { drape, sewn, type Drape } from "../../drape";
-import { clothFill } from "../../fabric";
 import { fivePanelGown } from "../../five-panel-gown";
 import { hem } from "../../folds";
-import type { Kit } from "../../types";
 import { BROWN, FIGURE, GOLD, INK, IVORY, SHADE } from "./cloth";
 import { sash } from "./sash";
 
@@ -106,14 +103,3 @@ export const gown = fivePanelGown({
     [71.4, 153.4],
   ],
 });
-
-/** The seat of his trousers, in the shade of a gown this short. */
-export const waist = (k: Kit, dir: RedesignView) =>
-  k.form(
-    dir === "left"
-      ? "M72 150H131V164Q101 176 74 164Z"
-      : "M70 150H130V164Q100 176 70 164Z",
-    clothFill(k, "waist", IVORY, [70, 156, 132, 164]),
-    flat("M60 146H140V178H60Z", IVORY.deep, 0.55),
-    { outline: "" },
-  );
