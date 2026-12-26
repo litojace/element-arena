@@ -1,5 +1,6 @@
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { slungProp } from "../../../modern-designs";
 import { danBau, type DanBau } from "../../props/dan-bau";
 import type { Kit } from "../../types";
 import { INK, WINE } from "./cloth";
@@ -54,6 +55,8 @@ const strap = (runs: readonly (readonly Pt[])[]) =>
     .join("");
 /** In front of the gown; from behind only its end shows, past his side. */
 export const instrument = (k: Kit, dir: RedesignView) =>
-  dir === "up" ? "" : strap(STRAP[dir]) + danBau(k, HELD[dir]);
+  dir === "up"
+    ? ""
+    : strap(STRAP[dir]) + slungProp("dan-bau", danBau(k, HELD[dir]));
 export const instrumentBehind = (k: Kit, dir: RedesignView) =>
   dir === "up" ? danBau(k, HELD.up) : "";

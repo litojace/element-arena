@@ -1,5 +1,6 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { slungProp } from "../../../modern-designs";
 import { closedOn } from "../../closed-paw";
 import {
   hangingWord,
@@ -53,7 +54,7 @@ const heldUp = ({ word, wrist, back }: Held, small: boolean): TailoredLayer => {
     paper = { ...word, small };
   const paw = closedOn(
     { ...PAW, at: [x, y - CORD], lean: -90 * back, back, wrist, size: 0.94 },
-    (k) => hangingWord(k, { ...paper, written: false }),
+    (k) => slungProp("scroll", hangingWord(k, { ...paper, written: false })),
   );
   return {
     ...paw,
@@ -65,7 +66,7 @@ export const writing = ({ dir, small }: TailorView): TailoredLayers => {
   const held = HELD[dir],
     { foot, tip } = held.brush;
   const brush: TailoredLayer = {
-    under: (k: Kit) => writingBrush(k, foot, tip),
+    under: (k: Kit) => slungProp("brush", writingBrush(k, foot, tip)),
   };
   const word = heldUp(held, small);
   return dir === "up"

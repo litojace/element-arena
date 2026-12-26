@@ -1,4 +1,5 @@
 import type { Pt } from "../../../../champion-redesign/kit";
+import { slungProp } from "../../../modern-designs";
 import { closedOn } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
 import type {
@@ -47,7 +48,7 @@ const mirrored = ({ at: [x, y], turn, size }: Held): Held => ({
 const drawn =
   (tool: Tool, held: Held, over = false) =>
   (k: Kit) =>
-    DRAWN[tool](k, { ...held, over });
+    slungProp(tool, DRAWN[tool](k, { ...held, over }));
 /** `back`: which side of the tool the back of the hand is on. */
 const closed = (
   tool: Tool,
