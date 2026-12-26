@@ -21,7 +21,7 @@ import { drawCloudShot } from "./cloud-smoke";
 import { drawTreasure } from "./treasure-heap";
 
 /**
- * Sky Pirates' entrance: the ship's great cannon rolls up beside the captain,
+ * Sky Pirates' entrance: the ship's great cannon rolls out from behind the captain,
  * its fuse burns down, and it fires a bank of cloud with the crew's gold in
  * it. The cloud thins, and there is the treasure, their flag on top.
  *
@@ -201,7 +201,7 @@ function fuse(g: G, s: Stage, dx: number, t: number) {
     tip = line[6];
   g.lineStyle(3.4 * s.u, WOOD.ink).strokePoints(line);
   g.lineStyle(1.7 * s.u, 0xf4e6c8).strokePoints(line);
-  const r = (7 + 1.6 * Math.sin(t * 44)) * smoothstep(0.1, 0.2, t);
+  const r = (7 + 1.2 * Math.sin(t * 16)) * smoothstep(0.1, 0.2, t);
   g.fillStyle(0xffa63c, 0.3);
   disc(g, tip.x, tip.y, r * 1.5 * s.u);
   cutStar(
@@ -249,8 +249,8 @@ export const SKY_CANNON: DrawnEntrance = {
       stay = 1 - smoothstep(2.1, LENGTH, t),
       g = faded(under, stay),
       gun = faded(g, smoothstep(0, 0.14, t)),
-      // It rolls up, and the shot kicks it back, to creep forward again.
-      roll = -4 * (1 - easeOut(span(t, 0, 0.36))) * 8,
+      // It rolls out, and the shot kicks it back, to creep forward again.
+      roll = 74 * (1 - easeOut(span(t, 0, 0.36))),
       kick =
         -13 * life(t, FIRES, FIRES + 0.05, FIRES + 0.09, FIRES + 0.5) +
         0.8 * Math.sin(t * 60) * life(t, 0.4, 0.55, 0.58, FIRES),

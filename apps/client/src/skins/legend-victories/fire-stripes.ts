@@ -50,16 +50,24 @@ function stripe(g: G, s: Stage, i: number, t: number, plain: boolean) {
     tone = i % 2 ? WHITE : RED;
   if (head - root < 0.01) return;
   const n = plain ? 16 : 28,
+    /** The last of it goes thin and faint, never as a stub. */
+    left = smoothstep(0, 0.34, head - root),
     pts = Array.from({ length: n + 1 }, (_, j) =>
       s.at(at(i, mix(root, head, j / n), t)),
     ),
     /** It fades in along its first part: a trail has no cut end. */
     half = (w: number) => (k: number) =>
-      (w / 2) * s.u * Math.min(1, 0.05 + 5 * k, 0.45 + (1 - k) * 6);
-  g.fillStyle(tone.ink, 0.9).fillPoints(ribbon(pts, half(WIDE + 2.6)), true);
-  g.fillStyle(tone.base).fillPoints(ribbon(pts, half(WIDE)), true);
+      (w / 2) *
+      mix(0.2, 1, left) *
+      s.u *
+      Math.min(1, 0.05 + 5 * k, 0.45 + (1 - k) * 6);
+  g.fillStyle(tone.ink, 0.9 * left).fillPoints(
+    ribbon(pts, half(WIDE + 2.6)),
+    true,
+  );
+  g.fillStyle(tone.base, left).fillPoints(ribbon(pts, half(WIDE)), true);
   if (!plain)
-    g.fillStyle(tone.lit, 0.85).fillPoints(
+    g.fillStyle(tone.lit, 0.85 * left).fillPoints(
       ribbon(
         pts.map((p) => ({ x: p.x, y: p.y - WIDE * 0.2 * s.u })),
         half(WIDE * 0.3),

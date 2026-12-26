@@ -172,7 +172,12 @@ function fallen(at: Pt, i: number, way: number, k: number): Pt {
   };
 }
 function spill(g: G, s: Stage, at: Pt, way: -1 | 1, k: number, plain: boolean) {
-  const a = Math.min(1, k * 14) * (1 - smoothstep(0.84, 1, k));
+  // Each goes in its own time. The left piñata breaks first, so its sweets
+  // lie a little longer: both sides clear together.
+  const a = (i: number) => {
+    const from = (way < 0 ? 0.71 : 0.6) + 0.16 * hash(i + 21);
+    return Math.min(1, k * 14) * (1 - smoothstep(from, from + 0.13, k));
+  };
   // Its cones fly off, shrinking to nothing.
   const off = span(k, 0, 0.34);
   if (off < 1)
@@ -205,8 +210,11 @@ function spill(g: G, s: Stage, at: Pt, way: -1 | 1, k: number, plain: boolean) {
           (q) => 2.3 * grow * Math.sin(Math.PI * q) ** 0.6 * s.u,
           5,
         );
-    g.fillStyle(PETAL.ink, 0.85 * a).fillPoints(petal(1.4), true);
-    g.fillStyle(i % 3 ? PETAL.base : PETAL.lit, a).fillPoints(petal(1), true);
+    g.fillStyle(PETAL.ink, 0.85 * a(i + 40)).fillPoints(petal(1.4), true);
+    g.fillStyle(i % 3 ? PETAL.base : PETAL.lit, a(i + 40)).fillPoints(
+      petal(1),
+      true,
+    );
   }
   for (let i = 0; i < (plain ? 5 : 10); i++)
     sweet(
@@ -215,7 +223,7 @@ function spill(g: G, s: Stage, at: Pt, way: -1 | 1, k: number, plain: boolean) {
       (3.9 + 1.2 * hash(i + 14)) * s.u,
       i * 2 + 9 * Math.min(0.62, k),
       i,
-      a,
+      a(i + (way < 0 ? 0 : 60)),
     );
 }
 
