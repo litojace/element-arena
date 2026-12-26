@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { closeContext } from "./close-context";
 import {
   allowBrowse,
   createRoom,
@@ -25,6 +26,7 @@ import {
   type StickerScreen,
 } from "./sticker-page";
 import { expectMarksWhole } from "./marks-cut";
+import { snapStill } from "./still-snap";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // Story mode's comic stickers (docs/story-stickers.md): the row in a
@@ -193,7 +195,7 @@ for (const size of SIZES) {
       await expect(page.locator(".battle-chat-feed li")).toContainText("Rae");
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 
@@ -229,7 +231,7 @@ for (const size of SIZES) {
           true,
         );
       }
-      await snap(page, info, `sticker-plaza-wheel-${label(size)}`);
+      await snapStill(page, info, `sticker-plaza-wheel-${label(size)}`);
       await page.click('#pz-wheel-stickers [data-sticker="c4-surprise"]');
       expect(await sent(page)).toEqual([
         { channel: "place", quick: "laugh", sticker: "c4-surprise" },
@@ -241,7 +243,7 @@ for (const size of SIZES) {
         });
       expect(await mine()).toEqual(["😂", "c4-surprise"]);
       await page.waitForTimeout(400);
-      await snap(page, info, `sticker-plaza-${label(size)}`);
+      await snapStill(page, info, `sticker-plaza-${label(size)}`);
 
       // The drawer: the tray sends, or picks the four at hand.
       await page.click("#chat-button");
@@ -254,7 +256,7 @@ for (const size of SIZES) {
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await tray.locator('[data-sticker="c1-hmph"]').click();
       await painted(page, ".chat-lines");
-      await snap(page, info, `sticker-tray-${label(size)}`);
+      await snapStill(page, info, `sticker-tray-${label(size)}`);
       const order = () =>
         tray
           .locator("[data-sticker]")
@@ -277,7 +279,7 @@ for (const size of SIZES) {
       await expect(
         tray.locator('[aria-pressed="true"][data-sticker]'),
       ).toHaveCount(4);
-      await snap(page, info, `sticker-pick-${label(size)}`);
+      await snapStill(page, info, `sticker-pick-${label(size)}`);
       expect(
         await page.evaluate(() =>
           JSON.parse(localStorage.getItem("ea-sticker-picks")!),
@@ -285,7 +287,7 @@ for (const size of SIZES) {
       ).toEqual(["c4-mochi", "c4-surprise", "c4-help", "c1-hmph"]);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 }
@@ -397,7 +399,7 @@ for (const size of RAID_SIZES)
       await snap(page, info, `sticker-raid-signal-${label(size)}`);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 // Inkpurr's own call ("That's the real one") is the longest of the bosses'.
@@ -419,7 +421,7 @@ for (const lang of LOCALES_667)
       await snap(page, info, `sticker-raid-inkpurr-${lang}`);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 
@@ -469,13 +471,13 @@ for (const size of [SIZES[1], SIZES[3], SIZES[4]])
       await settle(page);
       await painted(page, '.wm-card.is-chest [data-wm-item="stickers-c1"]');
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
-      await snap(page, info, `sticker-chest-${label(size)}`);
+      await snapStill(page, info, `sticker-chest-${label(size)}`);
       await prize.click();
       await settle(page);
-      await snap(page, info, `sticker-preview-${label(size)}`);
+      await snapStill(page, info, `sticker-preview-${label(size)}`);
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 
@@ -516,7 +518,7 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
       }
       expect(errors).toEqual([]);
     } finally {
-      await context.close();
+      await closeContext(context);
     }
   });
 
@@ -551,6 +553,6 @@ test("without a pack, quick chat and the wheel are as they were", async ({
     await expect(page.locator('[data-line="92"]')).toContainText("😂");
     expect(errors).toEqual([]);
   } finally {
-    await context.close();
+    await closeContext(context);
   }
 });
