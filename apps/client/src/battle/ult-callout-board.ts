@@ -11,12 +11,16 @@
  * ultimate replaces the last one's name.
  */
 
+import type { Box } from "./ult-name/spot";
+
 /** What the board needs of a name on show. */
 export interface ShownCallout {
   /** How long it shows (ms, real time). */
   readonly lifeMs: number;
   /** Put it over its caster in this frame's view. */
   place(): void;
+  /** Where it stands on the page (CSS px), once placed. */
+  box(): Box | null;
   /** Take it off the page. */
   remove(): void;
 }
@@ -39,6 +43,13 @@ export class CalloutBoard {
   /** How many names are on show. */
   get size() {
     return this.shown.size;
+  }
+
+  /** Where the other casters' names stand. */
+  boxes(except: string): Box[] {
+    return [...this.shown]
+      .filter(([caster]) => caster !== except)
+      .flatMap(([, { callout }]) => callout.box() ?? []);
   }
 
   /** Show `callout` over `caster`, in place of that caster's last name. */

@@ -7,7 +7,7 @@ all the ultimates. Two decisions came with it:
    had a slanted band at the top of the screen with the champion's portrait;
    the owner turned it down (4 Dec): it covers more and pulls the eye away
    from the court just when a player has to dodge. Every ultimate, yours and
-   theirs, shows its name over its caster instead (`ultimateCallout`).
+   theirs, shows its name over its caster instead (`showUltimateName`).
 2. **Samples first, then approval.** The shared moment goes to all 18
    champions; the art of two ultimates (Voltkit's Thunderstorm, Cindrake's
    Sunfire Pillar) is raised as samples, shown to the owner as before/after
@@ -25,18 +25,23 @@ all the ultimates. Two decisions came with it:
 | A teammate     | yes              | none         | 0.14        | 180 ms, 0.004 | none   |
 | The other side | yes              | none         | 0.14        | 180 ms, 0.004 | none   |
 
-- **Name over the caster** (`ultimateCallout` in `battle/arena-scene.ts`,
-  drawn by `battle/ult-callout.ts`): above the caster's name plate, in the
-  champion's colour; it sweeps in, holds a beat and rises away in about a
-  second, never over the controls. It is HTML in the name plates' layer,
-  after them, so it is drawn over every plate and health bar it crosses
-  (in the canvas it went under them, #320); its place follows the plates'
-  world-to-page conversion every frame, written through `hud-dom.ts`, and
-  its width is measured on a canvas, never from the page's layout. Its look
-  is `themes/poster/ult-callout.css`. It goes after its time on the real
-  clock (`battle/ult-callout-board.ts`), never the scene's, which a slow
-  renderer counts short (on CI about twenty names piled up in one fight),
-  and a caster shows one name at a time: a new ultimate's replaces the last.
+- **Name over the caster** (`showUltimateName` in `battle/ult-name/show.ts`,
+  drawn by `battle/ult-callout.ts`): in its moves' colour (the champion's or
+  its skin's), it lands hard, settles, holds and fades in about a second. Its
+  lettering is below. It is HTML in the name plates' layer, after them, so
+  it is drawn over a plate that passes under it (in the canvas it went under
+  them, #320); its place follows the plates' world-to-page conversion every
+  frame, written through `hud-dom.ts`, and its size is measured on a canvas,
+  never from the page's layout. It goes after its time on the real clock
+  (`battle/ult-callout-board.ts`), never the scene's, which a slow renderer
+  counts short (on CI about twenty names piled up in one fight), and a caster
+  shows one name at a time: a new ultimate's replaces the last.
+- **Its place** (`battle/ult-name/spot.ts`): right over the caster's plate,
+  or the nearest spot (slid along it, under the feet, beside it) that covers
+  no score, plate, health bar, other ultimate's name or fighter. It is picked
+  once, at the cast, and stays there on the court; the score is kept clear
+  every frame, since the camera moves. Someone else's name is 0.82 of yours
+  (`OTHERS_SCALE`).
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
@@ -51,11 +56,34 @@ all the ultimates. Two decisions came with it:
 - **Never** slow motion or a freeze: the server keeps running.
 
 Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`,
-`tests/unit/ult-callout-board.test.ts`;
-`tests/visual/ult-callout.spec.ts` sees the name over the other fighters'
-plates, under the touch controls and clear of its caster's plate, at
-667×375, 844×390, 852×393 and desktop, in Vietnamese and Spanish too;
+`tests/unit/ult-callout-board.test.ts`, `tests/unit/ult-name.test.ts` (the
+places, the cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
+alone, with others just above, at the court's top, in its corner and four at
+once in a 3v3, at 667×375, 844×390, 852×393 and desktop, with the longest
+Vietnamese, Spanish and Japanese names, at Low and with Reduce motion;
 `tests/visual/pet-battle.spec.ts` sees it over a caster.
+
+## The name's lettering
+
+The owner (25 Dec 2026) asked for a cooler name. It is a title now, one
+system for all 18 (`battle/ult-name/`), with no strip behind it:
+
+- **Built of four copies of the words** (`lettering.ts`): an ink edge, a
+  solid shaded side, a cream face, and a coloured foot cut in the shape of
+  the champion's element. In the theme's own display fonts (Anton; Oswald in
+  Vietnamese; the phone's font for Chinese, Japanese and Korean).
+- **Its touch** (`touches.ts`): `TOUCHES` holds each cut and its ornament
+  (bolt, flame, wave, frost, prism, sunray, spiral, moon, rock, torn shreds,
+  tentacle, leaf); `ULT_TOUCH` gives each champion one. A new champion is one
+  line there, or a new touch if none fits its move.
+- **Its colours** (`palette.ts`): light, foot and side from the move's one
+  colour. Dull and dark colours are lifted, pale ones held down.
+- **Dense scripts** (Chinese, Japanese, Korean) are never slanted, the cut is
+  half as tall and the side half as deep, so small strokes stay open.
+- **A name longer than 400 world px** is set smaller, so it always fits.
+- **Cost:** nothing is loaded; once painted, only transform and opacity move
+  (`themes/poster/ult-callout.css`). Low drops the ornaments and keeps the
+  words. Reduce motion fades it in and out where it stands.
 
 ## Raising an ultimate's art (phase 2)
 
