@@ -18,10 +18,12 @@ beat. For review only. It replaces `../6-sunbara-2/`.
 2. **Other foes in shot 2:** Coilemur, Duskveil and Halcyra. Wombolder is only the
    friend now. None of the three is a foe elsewhere in this Reel. Duskveil also
    shows in Pyranda, and Halcyra in one shot of Terradon.
-3. **Daybreak's throw is seen.** It wasn't small: the game throws each foe about 80
-   units, but the camera pulled back in the same moment and hid it. Now the
-   camera is wide before the light comes and stands still through it, so all
-   three visibly fly outwards. Nothing is faked. The end is held 0.4 s longer.
+3. **Daybreak's throw is not seen as a flight yet.** The game throws each foe about
+   80 units, but draws it in one frame of this film (two at 60 frames a second), so
+   they jump instead of fly. An earlier version of this note said they visibly fly
+   outwards; that was wrong. It is the game's own drawing of every push on another
+   fighter, not the film's. The end is held 0.4 s longer. To be filmed again once
+   it is decided.
 
 ## What happens
 
