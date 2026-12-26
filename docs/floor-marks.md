@@ -18,7 +18,8 @@ rule: a mark is there to say what struck, then to be gone.
 4. **The edge goes first.** A bright line or tint says "this hurts". It is read
    as the blow lands and gone about a third of a second later (`struckEdge`;
    `edgeLeft` for an area that lasted, both in `ultimate-fx/floor-edge.ts`).
-   Only quiet, matt marks stay.
+   Only quiet, matt marks stay. An ultimate's area drawn in `fx.essential` keeps
+   its own timing, and an edge stays for as long as it can hit.
 5. **Everything fades,** in about one to three seconds; nothing is cut in one
    frame. Something live that ends (a flood, a safe ring) goes through
    `Lingering` (`apps/client/src/lingering.ts`) or `kit/vanished.ts`.
@@ -101,7 +102,7 @@ by.
 | Pyranda   | all five                               | soot 1.5 (Chestnut Storm), otherwise little; glows cut                                 | Fire                                                                                    |
 | Lumoth    | Glint, Wing Dust, Kindle               | nothing                                                                                | Fine: light and dust                                                                    |
 |           | Eyespot Flash                          | rays and gold edge 220 px to 0.53                                                      | Lighter: edge gone by 0.35                                                              |
-|           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Lighter: edge first, wings as before                                                    |
+|           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Fine: its edge is the server's true area (`fx.essential`), so its timing stays          |
 | Sunbara   | Sunseed                                | nothing                                                                                | Fine                                                                                    |
 |           | Yuzu Toss                              | juice 0.31 / 0.62, a bright ring as long                                               | Lighter: ring first, juice stays to dry                                                 |
 |           | Warm Spring                            | fades 0.56, steam cut in one frame                                                     | Mend: steam fades too                                                                   |
@@ -150,7 +151,7 @@ by.
 | Shadopus  | Tentacle Lash                          | nothing                                                                                | Fine                                                                                    |
 |           | Ink Jet, Ink Strike                    | ink, 0.3 / 0.62                                                                        | Fine                                                                                    |
 |           | Ink Cloud                              | pool, 1.2                                                                              | Fine                                                                                    |
-|           | Kraken Grasp (ult)                     | pool 90 px 0.59 / 0.95, bright edge 0.2 / 0.5                                          | Lighter: edge gone by 0.3; the ink stays                                                |
+|           | Kraken Grasp (ult)                     | pool 90 px 0.59 / 0.95, bright edge 0.2 / 0.5                                          | Fine: the same                                                                          |
 | Pangrove  | Scale Swipe                            | cuts, 0.30                                                                             | Fine                                                                                    |
 |           | Tongue Grapple                         | nothing                                                                                | Fine                                                                                    |
 |           | Scale Shrapnel                         | leaf plates, 0.62                                                                      | Fine                                                                                    |

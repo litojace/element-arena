@@ -14,7 +14,7 @@ import {
   type G,
   type Shot,
 } from "../fx-kits";
-import { floorEdge, struckEdge } from "./floor-edge";
+import { floorEdge } from "./floor-edge";
 import { SQ, landingOf, onRing, type Pt } from "./solids";
 import { mothBody, mothWings, type WingLook } from "./moth-wings";
 import { comesIn } from "./still-fade";
@@ -580,14 +580,7 @@ function burstOpen(
       fx.floorSolid
         .fillStyle(GOLD, 0.3 * gone)
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
-      floorEdge(
-        fx,
-        x,
-        y,
-        r,
-        { width: 6, color: SUN, ink: INK },
-        gone * struckEdge(t),
-      );
+      floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
     });
     // Over it, the edge and the light of the lure go: one turns to the other.
     if (hung && stays > 0) {
