@@ -1,0 +1,7 @@
+   0.00  f  0  steps and patter (made here: new)  to the brake
+   0.42  f 13  skid (made here: new)  it brakes hard
+   0.72  f 22  bonk boing (made here: new)  it runs into the tail
+   0.80  f 24  quill rattle (made here: new)  it pops into its ball
+   0.85  f 26  roll + rock knocks (made here: new)  
+   2.38  f 71  shake-off rustle (made here: new)  
+   2.80  f 84  heart chime (made here: new)  a heart rises
