@@ -97,6 +97,7 @@ import {
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
 import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
+import { EndSlides } from "./end-slide";
 import {
   ARENA_BACKGROUND,
   arenaClock,
@@ -1162,6 +1163,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Your next step comes in pushed by a hit: draw the push as a shove. */
   shoveSelf(dx: number, dy: number) {
     this.selfDraw.shove(dx, dy);
+  }
+  /** The bodies knocked away by the blow that ended the round (end-slide.ts). */
+  private endSlides = new EndSlides();
+  /** A round ended, or began: `pushes`, whom its last hits knocked away. */
+  endPushes(next: Snapshot, pushes?: ReadonlyMap<string, unknown>) {
+    this.endSlides.clear();
+    for (const p of next.players) {
+      const drawn = pushes?.has(p.id) && this.positions.get(p.id);
+      if (drawn) this.endSlides.begin(p.id, drawn, p);
+    }
+  }
+  /** How far a pushed fighter's body has slid, for what rides on it. */
+  slidBy(id: string) {
+    return state?.phase === "playing"
+      ? remoteFrames.slid(id)
+      : this.endSlides.slid(id);
   }
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
@@ -2599,7 +2616,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
-      if (!pos || state.phase !== "playing") pos = { x: p.x, y: p.y };
+      const resting = state.phase !== "playing";
+      if (resting) pos = this.endSlides.drawn(p.id, p, this.feelClock);
+      else if (!pos) pos = { x: p.x, y: p.y };
       const factor = 1 - Math.exp(-delta / 30);
       const interpolated =
         p.id !== myId && state.phase === "playing"
@@ -2609,8 +2628,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         p === local && state.phase === "playing"
           ? this.selfDraw.sample(sampledAt)
           : undefined;
-      if (stopped) {
-        // Hit-stop: hold everyone in place for a few frames.
+      if (stopped || resting) {
+        // Hit-stop: hold everyone in place for a few frames. Out of play:
+        // where the snapshot has them, or sliding there.
       } else if (interpolated) {
         pos.x = interpolated.x;
         pos.y = interpolated.y;

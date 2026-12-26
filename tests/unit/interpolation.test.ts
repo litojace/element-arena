@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   INTERPOLATION,
   InterpolationBuffer,
@@ -184,4 +184,100 @@ it("resumes from a backgrounded tab on the newest frames without rewinding", () 
   expect(after).toBeGreaterThan(100 + 300 * 4);
   const next = b.sample("remote", 23017)!.x;
   expect(next).toBeGreaterThanOrEqual(after);
+});
+
+/**
+ * A push as every other fighter's is drawn (measured-push.ts, battle/shove.ts):
+ * snapshots 30 times a second, a push of `push` px in the one at tick 30, the
+ * fighter standing, or running down at `vy` px/s.
+ */
+function pushed(options: {
+  push: number;
+  hz: number;
+  jitter?: number;
+  vy?: number;
+  again?: number;
+  blinkAt?: number;
+}) {
+  const { push, hz, jitter = 0, vy = 0, again, blinkAt } = options;
+  const arena = new Arena("PUSH"),
+    p = arena.add("remote", "Remote"),
+    b = new InterpolationBuffer();
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const queue: { at: number; send: () => void }[] = [];
+  let last = 0;
+  for (let i = 0; i <= 60; i++) {
+    const hit = i === 30 || i === again;
+    if (hit) p.x += push;
+    if (i === blinkAt) p.x -= 500;
+    arena.time = i / 30;
+    p.y = 200 + vy * arena.time;
+    p.vy = vy;
+    const snap = structuredClone(arena.snapshot());
+    last = Math.max(last, 1000 + (i * 1000) / 30 + random() * jitter);
+    const at = last;
+    queue.push({
+      at,
+      send: () =>
+        b.add(
+          snap,
+          at,
+          hit ? new Map([["remote", { x: push, y: 0 }]]) : undefined,
+        ),
+    });
+  }
+  const drawn: { x: number; y: number; slid: number }[] = [];
+  for (let now = 1000; now < last; now += 1000 / hz) {
+    while (queue.length && queue[0].at <= now) queue.shift()!.send();
+    const at = b.sample("remote", now);
+    if (at) drawn.push({ x: at.x, y: at.y, slid: b.slid("remote")?.x ?? 0 });
+  }
+  const steps = drawn.slice(1).map((d, i) => d.x - drawn[i].x);
+  return { drawn, steps, start: drawn[0].x, end: p.x };
+}
+describe("another fighter's push", () => {
+  for (const hz of [30, 60, 120])
+    for (const jitter of [0, 40])
+      it(`slides at ${hz} Hz, ${jitter ? "late snapshots and all" : "steadily"}`, () => {
+        for (const push of [20, 80, 300]) {
+          const { steps, start, end, drawn } = pushed({ push, hz, jitter });
+          expect(drawn.at(-1)!.x).toBeCloseTo(end, 3);
+          expect(end - start).toBeCloseTo(push, 3);
+          // Never back, and never most of the way in one frame.
+          expect(Math.min(...steps)).toBeGreaterThan(-1e-6);
+          const moving = steps.filter((s) => s > 0.01);
+          const ms = push < 100 ? 100 : 175;
+          expect((moving.length * 1000) / hz).toBeGreaterThan(ms - 1000 / hz);
+          expect((moving.length * 1000) / hz).toBeLessThan(ms + 2000 / hz + 10);
+          // Fast first, settling: each step no longer than the one before.
+          for (let i = 1; i < moving.length; i++)
+            expect(moving[i]).toBeLessThanOrEqual(moving[i - 1] + 1e-6);
+        }
+      });
+  it("leaves its own running as it was", () => {
+    const run = pushed({ push: 80, hz: 60, vy: 240 }),
+      still = pushed({ push: 0, hz: 60, vy: 240 });
+    run.drawn.forEach((d, i) => expect(d.y).toBeCloseTo(still.drawn[i].y, 6));
+  });
+  it("adds a second push to the first, and restarts nothing", () => {
+    const { steps, start, end, drawn } = pushed({
+      push: 80,
+      hz: 60,
+      again: 32,
+    });
+    expect(end - start).toBeCloseTo(160, 3);
+    expect(drawn.at(-1)!.x).toBeCloseTo(end, 3);
+    const moving = steps.filter((s) => s > 0.01);
+    // One run of frames with no stop between the two pushes.
+    const first = steps.findIndex((s) => s > 0.01);
+    expect(steps.slice(first, first + moving.length)).toEqual(moving);
+  });
+  it("doesn't follow a fighter that blinks away mid-slide", () => {
+    const { drawn, end } = pushed({ push: 300, hz: 120, blinkAt: 32 });
+    expect(drawn.at(-1)!.x).toBeCloseTo(end, 3);
+    // From the leap's own frames on it stands where it blinked to.
+    const landed = drawn.findIndex((d) => Math.abs(d.x - end) < 0.01);
+    for (const d of drawn.slice(landed)) expect(d.x).toBeCloseTo(end, 3);
+  });
 });

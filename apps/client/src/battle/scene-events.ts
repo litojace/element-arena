@@ -45,6 +45,7 @@ import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
+import { rideSlide } from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
 import { thisScreen } from "./this-screen";
@@ -388,6 +389,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       )
       .setOrigin(0.5)
       .setDepth(45);
+    if (event.kind === "hit") rideSlide(this, event.target, label);
     this.tweens.add({
       targets: label,
       y: reducedMotion ? event.y - 45 : event.y - 95,
@@ -505,6 +507,7 @@ export function comboText(
     )
     .setOrigin(0.5)
     .setDepth(40);
+  if (event.kind === "hit") rideSlide(this, event.target, label);
   if (reducedMotion) {
     this.time.delayedCall(800, () => label.destroy());
     return;
@@ -697,12 +700,10 @@ export function surfaceEffect(
     const target = state?.players.find((p) => p.id === event.target);
     // Bosses are big; their hits don't need a puff at their feet.
     if (!target || target.raidBoss) return;
-    // Your own fighter's puff is at its feet as drawn: its knockback is
-    // drawn as a shove (predicted-draw.ts), so the server's spot, already
-    // pushed, would kick dust up ahead of it.
-    ({ x, y } =
-      (target.id === myId ? this.positions.get(target.id) : undefined) ??
-      target);
+    // The puff is at its feet as drawn: a knockback is drawn as a shove
+    // (shove.ts), so the server's spot, already pushed, would kick dust up
+    // ahead of it.
+    ({ x, y } = this.positions.get(target.id) ?? target);
     kind = event.ko ? "ko" : "hit";
   } else if (event.kind === "land") kind = "land";
   else if (event.kind === "dash") kind = "dash";
