@@ -1,5 +1,7 @@
 # Cragmuff, fourth version: a real fight, with the back-step
 
+**Superseded by `../cragmuff-5/`.**
+
 After the owner's "trong trận bình thường thì mấy tướng vẫn phải đánh chứ đâu
 đứng yên như vậy rồi xài chiêu cuối". 14.2 s: 12.2 s of fight, then the end card.
 For review only, nothing posted before 2.0.
