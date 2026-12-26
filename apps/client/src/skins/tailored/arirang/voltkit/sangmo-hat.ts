@@ -103,7 +103,7 @@ const pivot = ([x, y]: Pt) =>
 
 /**
  * The ribbon's run, from the pivot: once round over the hat, then away to one
- * side where its end curls. Drawn as a flat strip of paper: `wide` at each
+ * side where its end curls. A flat loop: a rounder one leaves the picture. Drawn as a flat strip of paper: `wide` at each
  * point, thin where it turns edge on.
  */
 interface Turn {
@@ -137,35 +137,35 @@ const LOOP: readonly Turn[] = [
   {
     far: true,
     run: [
-      [60, 19],
-      [70, 10.6],
-      [86, 6.4],
-      [104, 5.6],
-      [122, 8],
-      [138, 14.6],
-      [143, 21],
+      [60, 23],
+      [70, 17],
+      [86, 14],
+      [104, 13.4],
+      [122, 15],
+      [138, 19.4],
+      [143, 24.4],
     ],
     wide: [1.4, 4, 5.2, 5.6, 5.2, 4, 1.4],
   },
   {
     run: [
       [100, 22.4],
-      [112, 27],
-      [126, 29.4],
-      [138, 27],
-      [143.4, 20.4],
+      [112, 28],
+      [126, 31],
+      [138, 29.4],
+      [143.4, 23.8],
     ],
     wide: [1, 3.6, 5.2, 5.4, 1.4],
   },
   {
     run: [
-      [59.4, 18.4],
-      [62, 26],
-      [56, 32],
-      [46, 33],
-      [37, 31.6],
-      [30, 35],
-      [27, 43],
+      [59.4, 22.4],
+      [62, 29],
+      [56, 34.4],
+      [46, 35.2],
+      [37, 33.6],
+      [30, 36.8],
+      [27, 44.6],
     ],
     wide: [1.4, 4.4, 5.8, 6, 5.6, 5, 1.6],
   },
