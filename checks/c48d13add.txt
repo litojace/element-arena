@@ -1,0 +1,9 @@
+c48d13add
+types: exit 0 18:34
+test-types: exit 1 18:35
+vitest: exit 0 (run by hand before the commit)
+build: exit 0 18:36
+fight: exit 0 18:39
+every: exit 0 18:54
+story: exit 0 19:51
+why: exit 0 20:30
