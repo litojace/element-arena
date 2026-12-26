@@ -46,6 +46,13 @@ const FILMED: Patches = {
       "",
       "the bubble over whoever plays an emote",
     ],
+    // Several at once lie over each other and over the costumes. It is the last
+    // thing the dance starts.
+    [
+      "b.dance = PLAZA.emoteSeconds;",
+      "b.dance = PLAZA.emoteSeconds; return;",
+      "the celebration a dance plays",
+    ],
     // They crowd the square and draw the eye off whoever runs there.
     ["{ length: 9 },\n    (", "{ length: 0 },\n    (", "the square's pigeons"],
     ["if (!flock && ", "if (false && ", "the wild birds that fly over"],
@@ -131,14 +138,14 @@ export async function gather(page: Page, scene: PlazaScene) {
       w.__plaza.setTod(tod);
       w.__plazaPosition(watch[0], watch[1]);
       w.__plaza.place({ x: watch[0], y: watch[1], vx: 0, vy: 0 });
-      for (const { id, character, from } of people as Visitor[]) {
+      for (const { id, character, skin, from } of people as Visitor[]) {
         const profile = {
           name: id,
           title: null,
           titleColor: null,
           level: 9,
           character,
-          skin: null,
+          skin: skin ? { skin } : null,
         };
         world.join(id, `acct-${id}`, profile, Date.now(), rules);
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
@@ -181,11 +188,16 @@ export const everybodyReady = (page: Page, people: Visitor[]) =>
         page.evaluate(
           (who) => {
             const { gaitStrip } = (window as any).__plaza;
-            return who.filter((c) =>
-              ["down", "left", "up"].some((view) => !gaitStrip(c, view, [0])),
+            return who.filter(({ character, skin }) =>
+              ["down", "left", "up"].some(
+                (view) => !gaitStrip(character, view, [0], { skin }),
+              ),
             );
           },
-          people.map((p) => p.character),
+          people.map(({ character, skin }) => ({
+            character,
+            skin: skin ? { skin } : null,
+          })),
         ),
       { timeout: 300_000 },
     )

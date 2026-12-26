@@ -229,7 +229,8 @@ ffmpeg -ss 2.9 -i reels-2-0/raw/pyranda-cover.mp4 -i reels-2-0/words/3-pyranda-l
 
 A day off in the Plaza, from noon to night: a goal, a race, an Orb Shower, a
 dance (`plaza-scenes.ts`). It is the game's own Plaza with its own rules, and
-only our people in it, in their default looks; `plaza-direct.ts` presses their
+only our people in it, in their default looks but for three on
+the stage (`skin`: a costume that holds nothing); `plaza-direct.ts` presses their
 sticks and buttons. It draws its chances from the shot's `seed`, so a shot comes
 out the same each time.
 
@@ -237,6 +238,9 @@ Each place has a small story: somebody sets off, something happens, somebody
 else's face pays for it. No pigeons, corgi or wild birds, and in the orb shot
 only the orbs that `orbs` names: one runner is enough to follow. "GG" (a
 scowl) is the game's nearest to a loser's face, "💃" a winner's.
+
+In the game a dance in a costume also plays the costume's celebration. Three at
+once cover each other and the costumes, so the film leaves them out.
 
 The camera goes nearer than a player may zoom (`zoom`), or nobody would be big
 enough on a phone. Its `path` goes from place to place, as a fight's does. The

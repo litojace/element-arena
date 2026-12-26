@@ -35,6 +35,8 @@ export type Visitor = {
   /** Its name too, which a goal and the stage's screen show. */
   id: string;
   character: CharacterId;
+  /** The costume it wears, by its Shop id; its default look if left out. */
+  skin?: string;
   from: Place;
   deeds?: Deed[];
 };

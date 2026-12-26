@@ -7,6 +7,9 @@ const dancing = (from: number): Deed[] =>
 
 export const PLAZA_SCENES: Record<string, PlazaScene> = {
   // Night: everybody on the stage, and the first of them on the big screen.
+  // Three have dressed up for it, none in a costume that fills the paws.
+  // The stage ends at y 452: feet, or the rings at them, past it hang over its
+  // front wall.
   "plaza-dance": {
     seconds: 5,
     warm: 2.5,
@@ -16,31 +19,34 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Rin",
         character: "tidefin",
-        from: [1228, 385],
+        from: [1216, 380],
         deeds: dancing(-2),
       },
       {
         id: "Moss",
         character: "pyranda",
-        from: [1418, 385],
+        from: [1430, 380],
         deeds: dancing(-1.4),
       },
       {
         id: "Zap",
         character: "lumoth",
-        from: [1323, 405],
+        skin: "lumoth-arirang",
+        from: [1323, 380],
         deeds: dancing(-1.7),
       },
       {
-        id: "Ink",
-        character: "shadopus",
-        from: [1300, 468],
+        id: "Coil",
+        character: "coilemur",
+        skin: "coilemur-alma-mexicana",
+        from: [1261, 435],
         deeds: dancing(-2.2),
       },
       {
-        id: "Hoot",
-        character: "terradon",
-        from: [1366, 472],
+        id: "Boulder",
+        character: "wombolder",
+        skin: "wombolder-sun-dynasty",
+        from: [1384, 435],
         deeds: dancing(-1.1),
       },
     ],

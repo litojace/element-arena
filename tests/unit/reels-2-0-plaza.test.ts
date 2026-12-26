@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
   lookNext,
   type Place,
@@ -92,5 +93,18 @@ describe("Reel 4", () => {
     const total = shots.reduce((sum, s) => sum + s.seconds, end.seconds);
     expect(total).toBeGreaterThan(10);
     expect(total).toBeLessThan(20);
+  });
+});
+
+describe("the Plaza's costumes", () => {
+  it("are ones the Shop has for that champion", () => {
+    const worn = Object.values(PLAZA_SCENES).flatMap(({ people }) =>
+      people.filter((p) => p.skin),
+    );
+    expect(worn.length).toBeGreaterThan(0);
+    for (const { skin, character } of worn)
+      expect(CHAMPION_SKINS.find((s) => s.id === skin)?.champion, skin).toBe(
+        character,
+      );
   });
 });
