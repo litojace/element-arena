@@ -7,6 +7,7 @@ import { token } from "../../tiktok/tokens";
 import { beatFrames, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
 import { CRAGMUFF_EDITS } from "./cragmuff-edit";
+import { FISHING_EDITS } from "./fishing-edit";
 import { ORB_EDITS } from "./orb-edit";
 import { FPS } from "./plan";
 import { RAID_FIGHTS } from "./raid-fights";
@@ -76,4 +77,5 @@ export const EDITS: Record<string, Reel> = {
   ...TRIALS,
   ...CRAGMUFF_EDITS,
   ...ORB_EDITS,
+  ...FISHING_EDITS,
 };

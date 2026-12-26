@@ -55,6 +55,12 @@ const FILMED: Patches = {
       })}] }`,
       "the GOAL! sign's screen",
     ],
+    // The film gives the page's own player's emote (fishing.spec.ts).
+    [
+      "const freshEmote = (b, e) =>",
+      "window.__myEmote = (e) => emote(e); const freshEmote = (b, e) =>",
+      "your own emote",
+    ],
     // What Orb Ball would sound like (the game's PitchAudio calls), kept for
     // the Reel's sound (orb-sound.ts): heard from the picture's middle.
     [
@@ -75,7 +81,7 @@ const FILMED: Patches = {
     // Its words and pictures would lie over whoever stands behind.
     [
       "drawPlazaBubble(g, b, ny - 26 - lift);",
-      "",
+      "window.__plazaBubbles && drawPlazaBubble(g, b, ny - 26 - lift);",
       "the bubble over whoever plays an emote",
     ],
     // The game walks the five nearest you on their legs; in a film nobody is
@@ -84,6 +90,25 @@ const FILMED: Patches = {
       "const FULL_FX_NEAREST = 5;",
       "const FULL_FX_NEAREST = 40;",
       "how many walk on their legs",
+    ],
+  ],
+  // Gone fishing: the shortest waits the game has for a nibble, each told
+  // to the film (the friend hops at it).
+  "plaza/plaza-fishing.ts": [
+    [
+      "nibbleIn = 1 + Math.random() * 1.6;",
+      "nibbleIn = 1;",
+      "the first nibble",
+    ],
+    [
+      "nibbleIn = 0.9 + Math.random() * 2.2;",
+      "nibbleIn = 0.9;",
+      "the next nibbles",
+    ],
+    [
+      "nibbleT = 0;",
+      "(nibbleT = 0, window.__nibbles = (window.__nibbles || 0) + 1);",
+      "a nibble, told",
     ],
   ],
 };
