@@ -188,6 +188,7 @@ picture, and the review sheet needs the same list in the same order.
 | The same on the rig: at rest, walking, waving, casting, hit, celebrating | `NEW_ONLY=1 npx tsx scripts/champion-redesign/skin-moves.ts <out.png> <champion> $COLLECTION`     |
 | Texture area (at most 194,036, less if lower)                            | `COST_SKIN=$COLLECTION npx tsx scripts/champion-redesign/cost.ts <champion>`                      |
 | Its place in the ranks                                                   | `SKINS=$COLLECTION npx tsx scripts/costumes-2-0/tier-lineup.ts <out.png> <champion>…`             |
+| The whole collection on one sheet, each beside its Hồn Việt              | `COLLECTION=$COLLECTION npx tsx scripts/costumes-2-0/collection-sheet.ts <out.png>`               |
 | **The review sheet**                                                     | `npx tsx scripts/costumes-2-0/review-sheet.ts <out.png> <champion> <folder of the game pictures>` |
 
 Courts at every graphics level, the Lobby, the Plaza, fades, walking and a
