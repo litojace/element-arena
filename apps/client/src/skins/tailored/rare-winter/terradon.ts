@@ -1,0 +1,108 @@
+import { path } from "../../../champion-redesign/kit";
+import { ARM_POSES } from "../../../champion-redesign/plush/arm-poses";
+import type { RedesignView } from "../../../champion-redesign/registry";
+import { sideOf } from "../alma-mexicana/garment";
+import type { Drape } from "../drape";
+import { fabric } from "../fabric";
+import { cutTo } from "../nova-vanguard/kit/cuts";
+import { endingAt, pairOfSleeves } from "../pair-of-sleeves";
+import type { Kit, TailoredCostume } from "../types";
+import { RED } from "./kit/cloth";
+import { pile } from "./kit/fluff";
+import { knitRoll } from "./kit/knit";
+import { puffed } from "./kit/puffed";
+import { scarfEnd, scarfLoop, type Yarn } from "./kit/scarf";
+
+const INK = "#3a4a5a";
+const FLEECE = fabric("cotton", "#eef4fc", {
+    light: "#ffffff",
+    deep: "#9cb2cf",
+  }),
+  RIB = fabric("cotton", "#c9dbee", { light: "#f6fbff", deep: "#7892b4" });
+const BALL = cutTo({ hem: 155, wide: [31, 30.4], sag: 6 });
+const { front, side, far } = ARM_POSES.terradon;
+const LONG = 0.62;
+const sleeves = pairOfSleeves(
+  {
+    fabric: FLEECE,
+    ink: INK,
+    ease: [3.4, 5, 3],
+    cuff: { fabric: RIB, share: 0.16, line: RIB.deep },
+    worn: (spots) =>
+      pile(
+        spots
+          .slice(1, -2)
+          .flatMap(({ x, y, half }, i) =>
+            i % 2
+              ? [[x, y] as const]
+              : [[x - half * 0.5, y] as const, [x + half * 0.5, y] as const],
+          ),
+        FLEECE,
+      ),
+  },
+  {
+    front: endingAt(front, LONG),
+    near: endingAt(side, LONG),
+    far: endingAt(far, LONG),
+  },
+);
+const curls = (on: Drape) =>
+  [124, 130.4, 136.8, 143.2, 149.6].flatMap((v, row) =>
+    Array.from({ length: 7 }, (_, i) => {
+      const { x, y } = on.spot(-0.84 + i * 0.28 + (row % 2) * 0.14, v);
+      return [x, y] as const;
+    }),
+  );
+/** As round as a snowball, drawn in at the hem by a knitted band. */
+const pullover = (k: Kit, dir: RedesignView) =>
+  puffed(k, dir, {
+    cut: BALL,
+    cloth: FLEECE,
+    ink: INK,
+    seams: [115, 155],
+    swell: 6.6,
+    sleeved: true,
+    worn: (_, on) => pile(curls(on), FLEECE),
+  }) + knitRoll(BALL.on[sideOf(dir)].level(154.4), RIB, INK, 6.4);
+
+/**
+ * Its belly below the hem. The rest of its own body comes off with the mossy
+ * stones on its shoulders, which would lie over the scarf.
+ */
+const BELLY = {
+  down: "M70 146H130V159Q100 176.2 70 159Z",
+  left: "M74 146H126V159Q100 176.2 74 159Z",
+};
+const belly = (dir: "down" | "left") => path(BELLY[dir], "#f1f5fb");
+
+const YARN: Yarn = { cloth: RED, ink: INK, ribs: 3, fringe: 5 };
+const scarf = (k: Kit, dir: RedesignView) =>
+  (dir === "down"
+    ? scarfEnd(
+        k,
+        "enda",
+        { at: [108, 121], long: 23, wide: 13, lean: -1 },
+        YARN,
+      ) +
+      scarfEnd(k, "endb", { at: [117, 119], long: 16, wide: 12, lean: 3 }, YARN)
+    : dir === "left"
+      ? scarfEnd(k, "enda", { at: [84, 121], long: 23, wide: 12 }, YARN)
+      : "") + scarfLoop(dir, YARN, 11, { low: 1.4, past: 1, rib: [2, 3.6] });
+
+/** Terradon "Snowball": a fleece pullover as round as one, and a thick red scarf. */
+export const TERRADON: TailoredCostume = {
+  ownCrest: true,
+  onShoulders: true,
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...sleeves(view),
+      ...(dir === "up"
+        ? { body: { over: (k: Kit) => pullover(k, dir) + scarf(k, dir) } }
+        : {
+            body: { keep: "", over: (k: Kit) => belly(dir) + pullover(k, dir) },
+            shoulder: { keep: "", over: (k: Kit) => scarf(k, dir) },
+          }),
+    };
+  },
+};
