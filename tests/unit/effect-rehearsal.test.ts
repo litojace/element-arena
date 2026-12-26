@@ -21,6 +21,11 @@ const all = FIGHTER_IDS.map((champion) => ({
   color: CHARACTERS[champion].color,
 }));
 const HIGH = { particles: 1 };
+/**
+ * The whole cast takes 4 to 6 s here on a quiet machine, and passed the
+ * suite's 10 s on a busy one (ms).
+ */
+const WHOLE_CAST_MS = 60_000;
 
 describe("effects rehearsed behind the loading screen", () => {
   let failed: ReturnType<typeof vi.spyOn>;
@@ -45,6 +50,7 @@ describe("effects rehearsed behind the loading screen", () => {
       expect(failed.mock.calls).toEqual([]);
       expect(asked).toEqual([]);
     },
+    WHOLE_CAST_MS,
   );
 
   it("leaves nothing behind: no layer, no listener, no random number taken", async () => {
@@ -175,30 +181,35 @@ describe("effects rehearsed behind the loading screen", () => {
     expect(alive.size).toBe(0);
   });
 
-  it("plays every drawing the champions' moves have", async () => {
-    const { EffectRehearsal } = await fresh(),
-      { effectKit: kit } = await import("../../apps/client/src/skill-effects"),
-      { moveHits } = await import("../../apps/client/src/skill-fx"),
-      moves = new Set(
-        FIGHTER_IDS.flatMap((id) =>
-          [CHARACTERS[id].basic, ...CHARACTERS[id].skills].map((a) => a.id),
+  it(
+    "plays every drawing the champions' moves have",
+    async () => {
+      const { EffectRehearsal } = await fresh(),
+        { effectKit: kit } =
+          await import("../../apps/client/src/skill-effects"),
+        { moveHits } = await import("../../apps/client/src/skill-fx"),
+        moves = new Set(
+          FIGHTER_IDS.flatMap((id) =>
+            [CHARACTERS[id].basic, ...CHARACTERS[id].skills].map((a) => a.id),
+          ),
         ),
-      ),
-      unplayed = new Set<string>();
-    for (const [part, drawings] of Object.entries({ ...kit, hits: moveHits }))
-      for (const [id, draw] of Object.entries(drawings)) {
-        if (!moves.has(id)) continue;
-        unplayed.add(`${part} ${id}`);
-        (drawings as Record<string, unknown>)[id] = (...args: never[]) => {
-          unplayed.delete(`${part} ${id}`);
-          return (draw as (...a: never[]) => unknown)(...args);
-        };
-      }
-    expect(unplayed.size).toBeGreaterThan(200);
-    const rehearsal = new EffectRehearsal(battle().scene);
-    while (!rehearsal.ready(all, HIGH)) rehearsal.step(1000);
-    expect([...unplayed]).toEqual([]);
-  });
+        unplayed = new Set<string>();
+      for (const [part, drawings] of Object.entries({ ...kit, hits: moveHits }))
+        for (const [id, draw] of Object.entries(drawings)) {
+          if (!moves.has(id)) continue;
+          unplayed.add(`${part} ${id}`);
+          (drawings as Record<string, unknown>)[id] = (...args: never[]) => {
+            unplayed.delete(`${part} ${id}`);
+            return (draw as (...a: never[]) => unknown)(...args);
+          };
+        }
+      expect(unplayed.size).toBeGreaterThan(200);
+      const rehearsal = new EffectRehearsal(battle().scene);
+      while (!rehearsal.ready(all, HIGH)) rehearsal.step(1000);
+      expect([...unplayed]).toEqual([]);
+    },
+    WHOLE_CAST_MS,
+  );
 
   it("knows only moves that exist among those that hold on", async () => {
     await fresh();
