@@ -1035,7 +1035,7 @@ battle rig, the Lobby, the Shop preview and its equipped portraits spin
 `style.css`). A skin's back pieces drawn on `wings` spun with it: the
 Spectral Warden's cape and Stage III sword fan, the Prism Mech's pack
 (owner, 7 Dec). For these champions (`SPINNING_WINGS` in
-`creature-design.ts`) a skin's pieces on `wings` go on a `backpiece`
+`creature-profile.ts`) a skin's pieces on `wings` go on a `backpiece`
 layer instead (`skinPieceLayer`): behind the body and legs in front and
 in profile, on the back under the ring from behind, moving, leaning and
 breathing with the torso on its joint and never turning. Draw back pieces
@@ -1064,10 +1064,11 @@ is measured from what it draws in each look and view (docs/rig-bounds.md),
 so the fan's blades get the room they reach. `tests/unit/mythic-sword-fan.test.ts` checks the
 layer in every view and the blades against `partLayout`'s crop
 (`tests/unit/svg-reach.ts`); `scripts/skins/mythic-back-sheet.ts` draws
-the 18 Void Knights from the front, the side and behind. Mystowl's fan
-still shows over its body in profile: its `wings` layer is its near wing,
-over the body, and its rig has no other layer behind the body but its
-tail (a follow-up).
+the 18 Void Knights from the front, the side and behind. Mystowl's own
+`wings` layer is its near wing, over the body in profile, so its back
+pieces go on `backpiece`, behind the body (`BACK_PIECE_LAYER`,
+`art/skin-piece-layer.ts`). Where a redesigned champion's pieces go:
+[champion-style-2-0.md](champion-style-2-0.md), "Dressing the new bodies".
 
 ## Body colours
 
