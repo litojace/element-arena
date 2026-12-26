@@ -9,6 +9,7 @@ import { PLUME, feather } from "../fx-bits/feather";
 import { lane } from "../fx-bits/lane";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { footShade, leaf, type Pt } from "./solids";
+import { comesIn, givesWay } from "./still-fade";
 
 /**
  * Halcyra · Skyline Lance: "A lance of aura across the whole court." While it
@@ -419,13 +420,26 @@ export function skylineLance(
       wake(g, from, tip, back, a.radius, t, color);
       shed(fx, from, end, t, color);
     }
+    // It doesn't fly: it goes from the hand as it comes in the floor.
+    if (fx.reduced)
+      lance(
+        g,
+        {
+          tip: { x: from.x + cos * DRAWN, y: from.y + sin * DRAWN },
+          back: { x: -cos, y: -sin },
+          ...{ size, alpha: givesWay(t), made: 1, loose: 0, sunk: 0 },
+        },
+        color,
+      );
     lance(
       g,
       {
         tip,
         back,
         size,
-        alpha: 1 - smoothstep(lasts - 0.12, lasts, t),
+        alpha:
+          (fx.reduced ? comesIn(t) : 1) *
+          (1 - smoothstep(lasts - 0.12, lasts, t)),
         made: 1,
         loose: smoothstep(STANDS, lasts, t),
         sunk,
