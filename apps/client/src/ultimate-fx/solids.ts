@@ -1,8 +1,9 @@
-import { blinkLanding, type Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
+
+export { landingOf } from "./landing";
 
 /**
  * Solid things for the ultimates redrawn as scenes (docs/signature-effects.md,
@@ -189,26 +190,6 @@ export function floorBand(
     true,
   );
 }
-
-/** What the server stops short of a wall on its way; the rest goes over. */
-const STOPS_SHORT: ReadonlySet<Ability["kind"]> = new Set([
-  "blink",
-  "lure",
-  "garden",
-]);
-/** Where a leap or a throw comes down: toward the aim, up to its range. */
-export const landingOf = (
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-): Pt => {
-  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
-  if (STOPS_SHORT.has(a.kind)) return blinkLanding({ x, y }, angle, d);
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-};
 
 /** How wide a leaf is at its foot, against its middle, unless told. */
 const STEM = 0.7;

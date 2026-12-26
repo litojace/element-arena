@@ -48,9 +48,10 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
+/** What plays over a time, as the scene's tweens are asked for it. */
 interface Tween {
   duration: number;
-  onUpdate: (t: { getValue(): number }) => void;
+  onUpdate: (tween: { getValue(): number }) => void;
 }
 function fakeScene() {
   const tweens: Tween[] = [];
@@ -119,12 +120,12 @@ function fakeScene() {
         worldView: { x: 0, y: 0, width: 1280, height: 720, top: 0 },
       }),
     },
-    tweens: { addCounter: (cfg: Tween) => tweens.push(cfg) },
+    tweens: { addCounter: (tween: Tween) => void tweens.push(tween) },
   });
-  /** Draws every tween begun so far as it is `ms` after its start. */
+  /** Draws what plays as it is `ms` after it began, not only its start. */
   const drawAt = (ms: number) => {
-    for (const { duration, onUpdate } of tweens.slice())
-      if (ms <= duration) onUpdate({ getValue: () => ms / duration });
+    for (const { duration, onUpdate } of tweens)
+      onUpdate({ getValue: () => Math.min(1, ms / duration) });
   };
   return { scene, graphics, drawn, drawAt };
 }
@@ -264,8 +265,7 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
       Object.assign(fxFor(scene), settings);
       if (rite) expect(move.explosion).toBeGreaterThan(plain.explosion!);
       playImpact(scene, move, AT.x, AT.y, CHARACTERS.wombolder.color, false);
-      // Reduce motion fades it in, for a tenth.
-      drawn.edges.length = 0;
+      // Its edge may fade in, for a tenth.
       drawAt(120);
       expect(shownAt(drawn, move.explosion!)).toBe(1);
     },

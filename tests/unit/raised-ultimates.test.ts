@@ -369,22 +369,19 @@ describe("the raised ultimates draw the true edge", () => {
       expect(sides()).toEqual([400 - wide, 400 + wide]);
     });
 
-  it("pangrove: the blades' reach while they turn, then the burst", () => {
+  it("pangrove: the blades' reach while they turn, and its burst's as it nears", () => {
     const ability = ultimate("pangrove"),
       { scene, widths } = fakeScene(),
       blades = [0, 2, 4].map((angle) => ({ x: 600, y: 400, angle }));
-    const reach = 2 * (ability.radius + ability.cyclone!.blade),
-      ringsAt = (left: number) => {
-        widths.length = 0;
-        drawLeafStorm(scene, "me", 500, 400, blades, ability, left, false);
-        return widths.map(Math.round);
-      };
-    for (const left of [2.4, 1])
-      expect(Math.max(...ringsAt(left))).toBe(Math.round(reach));
-    // Just before it bursts it tells how far that will reach as well.
-    const last = ringsAt(0.05);
-    expect(last).toContain(Math.round(reach));
-    expect(Math.max(...last)).toBe(2 * ability.explosion!);
+    for (const left of [2.4, 1, 0.05]) {
+      widths.length = 0;
+      drawLeafStorm(scene, "me", 500, 400, blades, ability, left, false);
+      const reach = ability.radius + ability.cyclone!.blade,
+        edges = left < 0.5 ? [reach, ability.explosion!] : [reach];
+      for (const edge of edges)
+        expect(widths).toContainEqual(expect.closeTo(2 * edge, 5));
+      expect(Math.max(...widths)).toBeCloseTo(2 * Math.max(...edges), 5);
+    }
     widths.length = 0;
     playImpact(scene, ability, 500, 400, 0x7fd36b, false);
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
