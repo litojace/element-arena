@@ -81,8 +81,6 @@ function fight(
   const body = bodies[0];
   let now = 16;
   return {
-    /** Its ultimate goes off now. */
-    trigger: () => rig.trigger("skill3", now, 1300),
     /** Plays `ms`; what each frame showed: its own layers, the still
      *  piece's strength, and where the body was. */
     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
@@ -258,27 +256,6 @@ describe("Reduce motion in a fight", () => {
       expect(y).toBeGreaterThan(neck + 2);
       expect(y).toBeLessThan(neck + WORLD_ART.fighterFeet);
     }
-  });
-
-  it("shows a stage's Ultimate still, and lets it go when the fighter stands", () => {
-    // (Lightning zigzags at random each time it is drawn.)
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
-    // A Mythical's strike, and a Legendary's motif.
-    for (const skin of [
-      { skin: "voltkit-goldmend", stage: 3 },
-      { skin: "voltkit-stormcrown", stage: 3 },
-      { skin: LEGENDARY.id, stage: 1 },
-    ]) {
-      const stage = fight({ skin, oneFrame: true }, championOf(skin.skin));
-      const stands = stage.play(16)[0].fx;
-      stage.trigger();
-      const strikes = stage.play(200).at(-1)!.fx;
-      expect(strikes, skin.skin).not.toEqual(stands);
-      expect(stage.play(2500).at(-1)!.fx, skin.skin).toEqual(stands);
-      stage.trigger();
-      expect(stage.play(200).at(-1)!.fx, skin.skin).toEqual(strikes);
-    }
-    vi.restoreAllMocks();
   });
 
   it("draws nothing for a fighter who wears nothing", () => {

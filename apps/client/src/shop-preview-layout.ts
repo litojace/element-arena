@@ -171,10 +171,8 @@ export function lobbyBounds(pad: LobbyPad) {
 }
 
 export function previewZoom(action: string) {
-  // Room for what plays around the fighter (an ultimate's sword or sun).
-  return action === "entrance" || action === "victory" || action === "ultimate"
-    ? 0.78
-    : 1;
+  // Room for what plays around the fighter.
+  return action === "entrance" || action === "victory" ? 0.78 : 1;
 }
 
 /**
@@ -257,8 +255,7 @@ export function shopPreviewZoom(action: string, height: number) {
 }
 
 /**
- * How far above the rig's centre an entrance, victory or ultimate plays, in
- * the rig's own units (times its scale): the tallest finales reach about
+ * How far above the rig's centre an entrance or a victory plays, in the rig's own units (times its scale): the tallest finales reach about
  * 146 (Meteor victory's sky, Trophy victory's glow at 142, a disco ball
  * dropping in from 150). Particles that fly on past it may leave the frame.
  */
@@ -279,7 +276,7 @@ const PREVIEW_FX_MARGIN = 6;
  * itself was moved down (it left that band empty: a finale was cut off in a
  * straight line, owner, 26 Nov).
  *
- * An entrance, victory or ultimate also fits everything it plays, from
+ * An entrance or a victory also fits everything it plays, from
  * PREVIEW_FX_TOP above the fighter to the floor under its feet, inside the
  * whole canvas: the camera moves up for it, and zooms out if the canvas is
  * too short for it (the trophy of Trophy victory rose out of the frame).

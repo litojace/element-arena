@@ -2,7 +2,7 @@
  * The skin showcase Reel (docs/instagram.md, post 24): one skin from each
  * set, on the champion it looks best on (owner, 9 Dec), each tried on in the game's own fitting room, turned front,
  * side, back and round to the front, then playing its Entrance or Victory;
- * the Mythical at Stage III ends on its Ultimate.
+ * the Mythical, at Stage III, plays both.
  *
  *   npx playwright test --config scripts/instagram/playwright.config.ts showcase
  *   python3 scripts/instagram/make-showcase.py
@@ -17,6 +17,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import { lookShown, openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
 
@@ -25,9 +26,8 @@ const FPS = 30;
 /** Two whole rAF ticks of the fake clock per frame (skins.spec.ts). */
 const STEP = 32;
 const CLIP = { x: 400, y: 200, width: 1200, height: 1500 };
-type Play = "entrance" | "victory" | "ultimate";
-/** The skins on the Reel, in order, and what each plays after its turn. A
- * play with "ultimate" is a Mythical, shown at Stage III. */
+type Play = "entrance" | "victory";
+/** The skins on the Reel, in order, and what each plays after its turn. */
 export const SHOWCASE: [skin: string, plays: Play[]][] = [
   ["tidefin-nova-vanguard", ["entrance"]],
   ["cindrake-sun-dynasty", ["victory"]],
@@ -36,7 +36,7 @@ export const SHOWCASE: [skin: string, plays: Play[]][] = [
   ["lumoth-wa-no-kokoro", ["entrance"]],
   ["mystowl-stars-stripes", ["victory"]],
   ["halcyra-hon-viet", ["entrance"]],
-  ["glacelle-polaris", ["entrance", "ultimate"]],
+  ["glacelle-polaris", ["entrance", "victory"]],
 ];
 /** The turn: each facing held this long (ms), as the rig's angle. */
 /** Slow enough to see each side (owner, 9 Dec: the first cut turned too
@@ -101,7 +101,8 @@ for (const [skin, plays] of SHOWCASE.filter(
       const item = page.locator(`.fit-room [data-ui-item="${skin}"]`);
       await item.scrollIntoViewIfNeeded();
       await item.click();
-      if (plays.includes("ultimate")) {
+      // A Mythical is shown at Stage III.
+      if (CHAMPION_SKIN_BY_ID[skin].rarity === "mythical") {
         await page.click('[data-fit-awaken="3"]');
         await expect(page.locator('[data-fit-awaken="3"]')).toHaveAttribute(
           "aria-pressed",

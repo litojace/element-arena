@@ -29,6 +29,7 @@ import {
   type FitData,
   type FitView,
 } from "../../apps/client/src/screens/fitting-room-view";
+import { ownScene, ownSceneKey } from "../../apps/client/src/skins/own-scene";
 
 // The fitting room (UI remodel step 2): Shop + Wardrobe in one screen. These
 // cover what the old shop-ui and wardrobe-ui tests covered, on the new
@@ -768,38 +769,105 @@ describe("a fighter with no skins in the Shop yet", () => {
 });
 
 describe("the stage's animation buttons", () => {
-  it("offers a Mythical's ultimate, and says which animation is playing", () => {
-    const mythic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-stormcrown" }, action: "ultimate" }),
-      data(),
+  const stageOf = (
+    champion: string | null,
+    extra: Partial<FitView> = {},
+    more: Partial<FitData> = {},
+  ) =>
+    fittingRoomParts(
+      shop({ ...(champion ? { tryOn: { champion } } : {}), ...extra }),
+      data(economy(), more),
     ).stage;
-    expect(mythic).toMatch(/data-fit-play="ultimate"[^>]*aria-pressed="true"/);
-    expect(mythic).toMatch(/data-fit-play="entrance"[^>]*aria-pressed="false"/);
-    // Another rarity has no ultimate of its own to show.
-    const epic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-neon-arcade" }, action: "victory" }),
-      data(),
-    ).stage;
-    expect(epic).not.toContain('data-fit-play="ultimate"');
-    expect(epic).toMatch(/data-fit-play="victory"[^>]*aria-pressed="true"/);
+  const buttonFor = (html: string, slot: string) =>
+    html.match(
+      new RegExp(`<button [^>]*data-fit-play="${slot}".*?</button>`),
+    )![0];
+
+  it("says which animation is playing", () => {
+    const html = stageOf("voltkit-neon-arcade", { action: "victory" });
+    expect(buttonFor(html, "victory")).toContain('aria-pressed="true"');
+    expect(buttonFor(html, "entrance")).toContain('aria-pressed="false"');
   });
 
-  it("offers a Legendary's ultimate (its champion's motif), titled without a Stage", () => {
-    const legendary = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-sky-pirates" }, action: "ultimate" }),
-      data(),
-    ).stage;
-    expect(legendary).toMatch(
-      /data-fit-play="ultimate"[^>]*aria-pressed="true"[^>]*title="Ultimate"/,
-    );
-    // A Mythical's keeps "Ultimate (Stage III)".
-    const mythic = fittingRoomParts(
-      shop({ tryOn: { champion: "voltkit-stormcrown" } }),
-      data(),
-    ).stage;
-    expect(mythic).toMatch(
-      /data-fit-play="ultimate"[^>]*title="Ultimate \(Stage III\)"/,
-    );
+  // Owner, 26 Dec: "bỏ nút ultimate đi": the Shop sells none, so its stage
+  // shows none, whatever the rarity.
+  it("has an Entrance and a Victory, and no Ultimate", () => {
+    for (const skin of [
+      "voltkit-stormcrown",
+      "voltkit-sky-pirates",
+      "voltkit-neon-arcade",
+    ])
+      expect(
+        [...stageOf(skin).matchAll(/data-fit-play="(\w+)"/g)].map((m) => m[1]),
+        skin,
+      ).toEqual(["entrance", "victory"]);
+  });
+
+  // Owner, 26 Dec: "nên có indicator ở 2 nút đó trong shop để người chơi
+  // biết bấm vào xem thử" (screens/own-scene-mark.ts).
+  describe("the mark for a scene the skin brings", () => {
+    const marked = (html: string) =>
+      ["entrance", "victory"].filter((slot) =>
+        buttonFor(html, slot).includes("fit-own-mark"),
+      );
+
+    it("is on every button that plays a skin's own scene, and on no other", () => {
+      for (const { id, champion, rarity } of CHAMPION_SKINS) {
+        const html = fittingRoomParts(
+          fitView("shop", champion, { tryOn: { champion: id } }),
+          data(),
+        ).stage;
+        const own = (["entrance", "victory"] as const).filter((slot) =>
+          ownScene(slot, id),
+        );
+        expect(marked(html), id).toEqual(own);
+        for (const slot of own) {
+          const button = buttonFor(html, slot);
+          expect(button, id).toContain(`data-rarity="${rarity}"`);
+          // Heard too, and starting with the word that is seen.
+          expect(button, id).toMatch(
+            slot === "entrance"
+              ? /aria-label="Entrance: this skin brings its own/
+              : /aria-label="Victory: this skin brings its own/,
+          );
+        }
+      }
+      expect(marked(stageOf("voltkit-stormcrown"))).toHaveLength(2);
+      expect(marked(stageOf("voltkit-sky-pirates"))).toEqual(["victory"]);
+      expect(marked(stageOf("voltkit-neon-arcade"))).toEqual([]);
+      expect(marked(stageOf(null))).toEqual([]);
+    });
+
+    it("is gone where the player's own piece plays instead", () => {
+      const html = stageOf("voltkit-stormcrown", {
+        tryOn: { champion: "voltkit-stormcrown", victory: "winter-victory" },
+      });
+      expect(marked(html)).toEqual(["entrance"]);
+      expect(buttonFor(html, "victory")).not.toContain("aria-label");
+    });
+
+    it("glows until that skin's scene has been played", () => {
+      const fresh = (watched: string[]) => {
+        const html = stageOf(
+          "voltkit-stormcrown",
+          {},
+          { watched: new Set(watched) },
+        );
+        return ["entrance", "victory"].map((slot) =>
+          buttonFor(html, slot).includes("data-fresh"),
+        );
+      };
+      expect(fresh([])).toEqual([true, true]);
+      expect(fresh([ownSceneKey("victory", "voltkit-stormcrown")])).toEqual([
+        true,
+        false,
+      ]);
+      // Another skin's scene is another scene to see.
+      expect(fresh([ownSceneKey("victory", "voltkit-goldmend")])).toEqual([
+        true,
+        true,
+      ]);
+    });
   });
 
   // Owner, 15 Dec: a Legendary's fighter stood left of the stage's middle,
@@ -808,12 +876,8 @@ describe("the stage's animation buttons", () => {
   // (has-tall-rail; themes/poster/shop-stage.css), so a Legendary stands in
   // the middle like a plain look.
   it("moves the fighter aside only for the stage picker, never for a Legendary", () => {
-    const stageOf = (champion: string | null) =>
-      fittingRoomParts(shop(champion ? { tryOn: { champion } } : {}), data())
-        .stage;
     const section = (html: string) => html.match(/<section [^>]*>/)![0];
     const legendary = stageOf("voltkit-sky-pirates");
-    expect(legendary).toContain('data-fit-play="ultimate"');
     expect(legendary).not.toContain("fit-awaken");
     expect(section(legendary)).not.toContain("has-tall-rail");
     const mythic = stageOf("voltkit-stormcrown");
