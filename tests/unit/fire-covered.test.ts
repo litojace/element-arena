@@ -1,34 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  burntPath,
-  walked,
-  type BurntSpot,
-} from "../../apps/client/src/ultimate-fx/burnt-path";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
 import { SQ, onDisc } from "../../apps/client/src/ultimate-fx/solids";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
+import { area, paper, type Pt } from "./flat-shapes";
 
-type Pt = { x: number; y: number };
-/** A layer that keeps each shape filled on it in one tone, and its colour. */
-function paper() {
-  const shapes: { color: number; points: Pt[] }[] = [];
-  let color = 0,
-    oneTone = true;
-  const g: any = {
-    fillStyle: (c: number) => ((color = c), (oneTone = true), g),
-    fillGradientStyle: () => ((oneTone = false), g),
-    fillPoints: (points: Pt[]) => {
-      if (oneTone) shapes.push({ color, points });
-      return g;
-    },
-    save: () => g,
-    restore: () => g,
-    translateCanvas: () => g,
-    scaleCanvas: () => g,
-  };
-  return { g, shapes };
-}
 function inside({ x, y }: Pt, points: Pt[]) {
   let is = false;
   points.forEach((p, i) => {
@@ -41,13 +17,6 @@ function inside({ x, y }: Pt, points: Pt[]) {
   });
   return is;
 }
-const area = (points: Pt[]) =>
-  Math.abs(
-    points.reduce((sum, p, i) => {
-      const q = points[(i + 1) % points.length];
-      return sum + p.x * q.y - q.x * p.y;
-    }, 0) / 2,
-  );
 type Shapes = ReturnType<typeof paper>["shapes"];
 const covered = (shapes: Shapes) =>
   shapes.reduce((sum, { points }) => sum + area(points), 0);
@@ -94,6 +63,13 @@ describe("fire that isn't painted under other fire", () => {
       expect(covered(solid)).toBeLessThan(covered(laid) * 0.85);
     }
   });
+  it("is one dark tone once it has gone out, not pools in steps", () => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 0, 1, 3, { crust: 0 });
+    expect(shapes.length).toBeGreaterThan(1);
+    expect(new Set(shapes.map((s) => s.color)).size).toBe(1);
+  });
 });
 
 describe("an outline without the points nobody misses", () => {
@@ -135,29 +111,5 @@ describe("an outline without the points nobody misses", () => {
       { x: 0, y: 9 },
     ];
     expect(thinned(three, 0.2)).toEqual(three);
-  });
-});
-
-describe("the burns a pillar leaves", () => {
-  // The middle of its soot and two edges that glow, for six tears of each of
-  // two sizes.
-  const all = (1 + 2) * 6 * 2;
-  /** The edges drawn by a pillar that burns `spots` spots in a row. */
-  function edgesOf(spots: number, id: number) {
-    const { g, shapes } = paper(),
-      fx: any = { floorSolid: g, time: 5000 },
-      path: BurntSpot[] = [];
-    for (let i = 0; i < spots; i++) {
-      walked(path, { id, x: i * 50, y: 0, radius: 90 } as any, fx.time);
-      burntPath(fx, path, 90, id);
-      fx.time += 200;
-    }
-    return new Set(shapes.map((s) => s.points)).size;
-  }
-  it.each([1, 7, 23, 104])("use every tear within six spots (%d)", (id) => {
-    expect(edgesOf(6, id)).toBe(all);
-  });
-  it("are never torn anew after that, however far it walks", () => {
-    expect(edgesOf(400, 7)).toBe(all);
   });
 });

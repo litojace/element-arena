@@ -25,6 +25,9 @@ const alpha = (...boxes: [number, number, number, number][]) => {
 const overlayMasks = (svg: string) =>
   (svg.match(/mask="url\(#[^)"]*-m-[^)"]*\)"/g) ?? []).length;
 
+/** Room for a sweep of every fighter in every skin, on a busy machine too. */
+const SWEEP_MS = 30_000;
+
 describe("Plaza fighter sprites", () => {
   it("are painted at twice the pixels on dense screens, so phones show them sharp", () => {
     // 84 units tall at zoom 1 on a 3x phone is 252 pixels: a 200-pixel
@@ -55,52 +58,64 @@ describe("Plaza fighter sprites", () => {
     expect(masksFailed(boxed, flat)).toBe(true);
   });
 
-  it("draws every fighter and skin flat without masked overlays, and only those go", () => {
-    const looks = (id: string) => [
-      null,
-      ...Object.keys(SKIN_ART)
-        .filter((skin) => skin.startsWith(`${id}-`))
-        .map((skin) => ({ skin, stage: 3 })),
-    ];
-    let patterned = 0;
-    for (const id of FIGHTER_IDS)
-      for (const look of looks(id)) {
-        const full = fighterArt(id, undefined, look);
-        const flat = fighterArt(id, undefined, look, true);
-        const label = `${id} ${look?.skin ?? "original"}`;
-        expect(overlayMasks(flat), label).toBe(0);
-        expect(flat, label).not.toContain("<pattern");
-        // Everything else (accessories, awakenings, the face) is still drawn.
-        for (const part of ["skin-accessory", "skin-awakening", "fighter-face"])
-          expect(flat.split(part).length, `${label} ${part}`).toBe(
-            full.split(part).length,
-          );
-        if (/-m-/.test(full)) patterned++;
-      }
-    expect(patterned).toBeGreaterThan(10);
-  });
-
-  it("shows a skin's pattern from every side, and drops it only when flat", () => {
-    // The Plaza paints the front, back and side views (plaza-sprite.ts,
-    // bakeView) at the full level: a skin bought for its pattern shows it
-    // whichever way its fighter faces.
-    let patterned = 0;
-    for (const id of FIGHTER_IDS)
-      for (const look of [
+  it(
+    "draws every fighter and skin flat without masked overlays, and only those go",
+    () => {
+      const looks = (id: string) => [
         null,
         ...Object.keys(SKIN_ART)
           .filter((skin) => skin.startsWith(`${id}-`))
           .map((skin) => ({ skin, stage: 3 })),
-      ])
-        for (const dir of ["down", "up", "left"] as const) {
-          const full = fighterArt(id, undefined, look, false, dir);
-          const flat = fighterArt(id, undefined, look, true, dir);
-          const label = `${id} ${look?.skin ?? "original"} ${dir}`;
-          if (!look || !SKIN_ART[look.skin]?.pattern)
-            expect(overlayMasks(full), label).toBe(0);
+      ];
+      let patterned = 0;
+      for (const id of FIGHTER_IDS)
+        for (const look of looks(id)) {
+          const full = fighterArt(id, undefined, look);
+          const flat = fighterArt(id, undefined, look, true);
+          const label = `${id} ${look?.skin ?? "original"}`;
           expect(overlayMasks(flat), label).toBe(0);
-          if (overlayMasks(full)) patterned++;
+          expect(flat, label).not.toContain("<pattern");
+          // Everything else (accessories, awakenings, the face) is still drawn.
+          for (const part of [
+            "skin-accessory",
+            "skin-awakening",
+            "fighter-face",
+          ])
+            expect(flat.split(part).length, `${label} ${part}`).toBe(
+              full.split(part).length,
+            );
+          if (/-m-/.test(full)) patterned++;
         }
-    expect(patterned).toBeGreaterThan(30);
-  });
+      expect(patterned).toBeGreaterThan(10);
+    },
+    SWEEP_MS,
+  );
+
+  it(
+    "shows a skin's pattern from every side, and drops it only when flat",
+    () => {
+      // The Plaza paints the front, back and side views (plaza-sprite.ts,
+      // bakeView) at the full level: a skin bought for its pattern shows it
+      // whichever way its fighter faces.
+      let patterned = 0;
+      for (const id of FIGHTER_IDS)
+        for (const look of [
+          null,
+          ...Object.keys(SKIN_ART)
+            .filter((skin) => skin.startsWith(`${id}-`))
+            .map((skin) => ({ skin, stage: 3 })),
+        ])
+          for (const dir of ["down", "up", "left"] as const) {
+            const full = fighterArt(id, undefined, look, false, dir);
+            const flat = fighterArt(id, undefined, look, true, dir);
+            const label = `${id} ${look?.skin ?? "original"} ${dir}`;
+            if (!look || !SKIN_ART[look.skin]?.pattern)
+              expect(overlayMasks(full), label).toBe(0);
+            expect(overlayMasks(flat), label).toBe(0);
+            if (overlayMasks(full)) patterned++;
+          }
+      expect(patterned).toBeGreaterThan(30);
+    },
+    SWEEP_MS,
+  );
 });

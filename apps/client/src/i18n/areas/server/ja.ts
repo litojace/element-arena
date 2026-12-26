@@ -303,6 +303,7 @@ const lines: Lines<typeof server> = {
     "500人ブロック済みだよ。先に誰かのブロックを解除してね。",
   "server.db.owned": "もう持ってるよ",
   "server.db.notForSale": "そのアイテムは売ってないよ",
+  "server.db.priceChanged": "値段が変わったよ。買う前にもう一度見てね。",
   "server.db.skinNotForSale": "そのスキンは売ってないよ",
   "server.db.skinOther": "そのスキンは別のキャラ用だよ",
   "server.db.skinNotOwned": "そのスキンは持ってないよ",
@@ -347,7 +348,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
   "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",
   "server.founder.refused": "ストアでこの購入を確認できませんでした。",
+  "server.coins.testLimit":
+    "テスト購入は1日10パックまで。この購入は無事だよ。太平洋時間の深夜0時以降にゲームを開くと届くよ。",
   "server.founder.otherAccount":
     "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
+  "server.terms.changed": "利用規約が変わったよ。もう一度試してね。",
 };
 export default lines;

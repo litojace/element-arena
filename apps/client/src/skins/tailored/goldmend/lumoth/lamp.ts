@@ -1,7 +1,7 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
+import { binding, type Held } from "../../vestment/held";
 import {
   beads,
   gloss,
@@ -43,30 +43,28 @@ const lamp = (k: Kit, stage: number) =>
   beads([[0, 33]], 2.8);
 const CROOK = "M0 16V-34Q0 -52 -15 -52Q-28 -51 -26.6 -39";
 const HELD = {
-  down: { at: "translate(63 152)", lean: -22 },
-  up: { at: "translate(137 152)", lean: 22 },
-  left: { at: "translate(71 153)", lean: -40 },
+  down: { at: [63, 152], lean: -22 },
+  up: { at: [137, 152], lean: 22 },
+  left: { at: [71, 153], lean: -40 },
 } as const;
 const SIZE = [0.86, 0.96, 1.06] as const;
-export const vigil =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean } = HELD[dir],
-      size = SIZE[stage - 1]!,
-      out = dir === "up" ? -1 : 1;
-    return heldUp(
+export const vigil = ({ dir, stage }: TailorView): Held => {
+  const { at, lean } = HELD[dir],
+    size = SIZE[stage - 1]!,
+    out = dir === "up" ? -1 : 1;
+  return {
+    at,
+    lean,
+    draw: (k) =>
       group(
-        group(
-          goldRod(CROOK, INK, 4.8) +
-            line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-            beads([[0, -34]], 3) +
-            group(
-              lamp(k, stage),
-              `translate(-26.6 -38) rotate(${-lean * out}) scale(${size}) translate(0 9)`,
-            ),
-          `scale(${out} 1)`,
-        ),
-        `${at} rotate(${lean})`,
+        goldRod(CROOK, INK, 4.8) +
+          binding(WARE) +
+          beads([[0, -34]], 3) +
+          group(
+            lamp(k, stage),
+            `translate(-26.6 -38) rotate(${-lean * out}) scale(${size}) translate(0 9)`,
+          ),
+        `scale(${out} 1)`,
       ),
-    );
   };
+};

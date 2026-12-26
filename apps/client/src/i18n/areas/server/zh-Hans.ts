@@ -271,6 +271,7 @@ const lines: Lines<typeof server> = {
   "server.db.blockMany": "你已经屏蔽了 500 名玩家，请先解除屏蔽一些。",
   "server.db.owned": "你已经拥有这个了",
   "server.db.notForSale": "这件物品不出售",
+  "server.db.priceChanged": "价格刚刚变了，再看一眼再买吧。",
   "server.db.skinNotForSale": "这款皮肤不出售",
   "server.db.skinOther": "这款皮肤属于别的英雄",
   "server.db.skinNotOwned": "你还没有这款皮肤",
@@ -314,7 +315,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "这笔购买没有关联账号。",
   "server.founder.notSetUp": "此服务器尚未开通购买。",
   "server.founder.refused": "无法向商店核实这笔购买。",
+  "server.coins.testLimit":
+    "测试购买每天最多 10 个礼包。这一笔很安全：太平洋时间午夜之后再次打开游戏时就会到账。",
   "server.founder.otherAccount":
     "此商店账号已为另一个游戏账号买过礼包，礼包在那个账号里。请登录那个账号，再点“恢复购买”。",
+  "server.terms.changed": "条款有更新，请再试一次。",
 };
 export default lines;

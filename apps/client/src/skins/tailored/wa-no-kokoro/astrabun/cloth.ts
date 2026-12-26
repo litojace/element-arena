@@ -15,10 +15,10 @@ export const MOONLIT = fabric("silk", "#fff7e2", {
 export const PLUME = { lit: "#fff6dc", base: "#e2bb6c", deep: "#a97a2c" },
   STALK = "#a58a3c";
 export const SHADE = [112, 132] as const;
-/** The paler paws of this skin. */
+/** As white as the paw on the mallet, which an ultimate closes (mallet.ts). */
 export const PAW = {
-  lit: "#fffdf4",
-  mid: "#eee3c2",
-  deep: "#c3ae78",
+  lit: "#fffdff",
+  mid: "#f8f3e8",
+  deep: "#d6cbac",
   ink: INK,
 };

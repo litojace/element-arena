@@ -19,7 +19,8 @@ import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
-import { isRedrawn } from "./redrawn-mythicals";
+import { drawOlder } from "./older-drawing";
+import { isTailored } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 // These tests draw the 2.0 Tidefin beside version 1's.
@@ -55,6 +56,7 @@ function loopIn(svg: string) {
       ]);
   return { cloth, studs };
 }
+drawOlder("tidefin-nova-vanguard", "cindrake-nova-vanguard");
 beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 
@@ -100,9 +102,8 @@ describe("Tidefin's weapon on its back", () => {
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
     ["sky-pirates", "#dfe6ee", "the cutlass"],
-    ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
-    ["wa-no-kokoro", "#ff5a4a", "the pinwheel"],
     ["hero-squad", "#c8902a", "the trident"],
+    ["stars-stripes", "#e8c08a", "the surfboard"],
   ] as const;
   it.each(RE_FORGED)(
     "is a costume's own in its place: %s (%s)",
@@ -116,43 +117,6 @@ describe("Tidefin's weapon on its back", () => {
       }
     },
   );
-
-  // Its surfboard is no weapon: its paw struck with nothing in it.
-  it("is still its fin-blade in the surfer's costume", () => {
-    for (const dir of VIEWS) {
-      const part = drawn(dir, "stars-stripes");
-      expect(part("backpiece"), dir).toContain('data-held="1"');
-      expect(part("body"), dir).toContain('data-held="1"');
-    }
-    expect(SKIN_ART["tidefin-stars-stripes"].onPole).toBeUndefined();
-  });
-
-  // It hung in the air beside the head, with nothing round it.
-  it("has its surfboard strapped to its back in the surfer's costume", () => {
-    const BOARD = /rx="8" ry="30"[^>]*rotate\((-?[\d.]+) ([\d.]+) ([\d.]+)\)/;
-    for (const dir of VIEWS) {
-      const part = drawn(dir, "stars-stripes"),
-        board = BOARD.exec(part(dir === "up" ? "scarf" : "wings"))!;
-      expect(board, dir).toBeTruthy();
-      const [turn, x, y] = board.slice(1).map(Number),
-        a = (turn * Math.PI) / 180,
-        ends = [-1, 1].map((end): [number, number] => [
-          x - end * 24 * Math.sin(a),
-          y + end * 24 * Math.cos(a),
-        ]);
-      const back = [...shapesOf(part("body"))];
-      expect(
-        ends.filter((at) => back.some((s) => inside(at, s))).length,
-        `${dir}: one end on the back`,
-      ).toBe(1);
-      expect(part("body") + part("scarf"), dir).toContain(
-        'data-strap="surfboard"',
-      );
-      if (dir === "up") expect(part("scarf")).toContain("data-loop");
-    }
-    useRedesign("tidefin", null);
-    expect(drawn("down", "stars-stripes")("body")).not.toContain("data-strap");
-  });
 
   it("strikes without stretching what a costume has on its back", () => {
     const { part, frame, start } = fakeRig("tidefin", {
@@ -182,8 +146,8 @@ describe("Tidefin's weapon on its back", () => {
     (skin) =>
       skin.startsWith("tidefin-") &&
       SKIN_ART[skin].onPole &&
-      // Its ewer is in the paw (redrawn-mythicals.test.ts).
-      !isRedrawn(skin),
+      // What a tailored costume holds is in the paw (tailored-props.test.ts).
+      !isTailored(skin),
   );
   it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
@@ -341,27 +305,15 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hua-yun",
   "cindrake-nova-vanguard",
-  "cindrake-wa-no-kokoro",
-  "glacelle-alma-mexicana",
-  "halcyra-hua-yun",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
-  "mossloth-stars-stripes",
-  "mossloth-sun-dynasty",
   "mystowl-hero-squad",
-  "mystowl-stars-stripes",
-  "mystowl-wa-no-kokoro",
   "pangrove-neon-campus",
   "pangrove-starlight-idol",
-  "pangrove-wa-no-kokoro",
   "pyranda-hero-squad",
-  "pyranda-hua-yun",
   "shadopus-hero-squad",
-  "shadopus-hua-yun",
   "shadopus-neon-campus",
-  "voltkit-alma-mexicana",
   "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.

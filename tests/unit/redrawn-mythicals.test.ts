@@ -118,9 +118,11 @@ describe.each(SKINS)("%s", (skin) => {
       };
       // Not what stands behind the head from the front (a veil, a crest):
       // from behind it is one with the helm or the hood.
-      const front = dressed("down").filter((part) => part !== "earFar");
+      const front = dressed("down").filter(
+        (part) => part !== "earFar" && !ON_THE_FACE[skin]?.includes(part),
+      );
       expect(dressed("up"), `stage ${stage}`).toEqual(
-        expect.arrayContaining(front),
+        expect.arrayContaining(front.map((part) => fromBehind(id, part))),
       );
     }
   });
@@ -184,3 +186,19 @@ it("halos are marked, or the test of them would be empty", () => {
   );
   expect(halos.length).toBeGreaterThan(0);
 });
+
+/**
+ * Where what a layer shows in front is from behind. The rig draws no shoulder
+ * layer there: it is one with the collar (chest.ts). Halcyra's wings are its
+ * arms, on the wings' layer from behind.
+ */
+const fromBehind = (id: CharacterId, part: CreaturePart): CreaturePart =>
+  part === "shoulder"
+    ? "scarf"
+    : id === "halcyra" && part.startsWith("arm")
+      ? "wings"
+      : part;
+/** Worn over the face, which nobody sees from behind: a scope over one eye. */
+const ON_THE_FACE: Record<string, readonly CreaturePart[]> = {
+  "halcyra-starfletch": ["flame"],
+};

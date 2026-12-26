@@ -30,6 +30,13 @@ const lines: Lines<typeof front> = {
   "front.error":
     "프로필을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
   "front.retry": "다시 시도",
+  "front.terms.name": "이용약관",
+  "front.terms.title": "하나만 확인할게요",
+  "front.terms.accept":
+    "동의를 누르면 이용약관을 받아들이는 거예요. 공정한 플레이, 계정, 코인에 관한 내용이에요.",
+  "front.terms.minors":
+    "18세 미만인가요? 부모님이나 보호자의 허락을 받고 플레이하고 구매하세요. 함께 읽어 보세요.",
+  "front.terms.agree": "동의",
   "front.unavailable": "지금은 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "front.invite":
     "{room} 방에 초대받았어요. 로그인하거나 계정을 만들면 들어갈 수 있어요.",

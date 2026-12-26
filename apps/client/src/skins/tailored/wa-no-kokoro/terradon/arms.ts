@@ -1,7 +1,7 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
-import { closedOn } from "../../closed-paw";
+import { closedOn, type HandOf } from "../../closed-paw";
 import { drape } from "../../drape";
 import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
@@ -96,14 +96,15 @@ const FRONT: Record<TailorView["arms"], Held> = {
     rest: { grip: [90.4, 155], points: 212, wrist: [97, 146], size: 1 },
     raised: { grip: [92, 154], points: 137, wrist: [97, 138], size: 1.25 },
   };
-const fanIn = ({ grip: [x, y], points, wrist, size }: Held, back: 1 | -1) => {
+const fanIn = (whose: HandOf, { grip: [x, y], points, wrist, size }: Held) => {
   const a = (points * Math.PI) / 180;
   const at = (along: number): Pt => [
     x + Math.cos(a) * along,
     y + Math.sin(a) * along,
   ];
   return closedOn(
-    { ...PAW, at: [x, y], lean: points + 90, back, wrist, size },
+    whose,
+    { ...PAW, at: [x, y], lean: points + 90, wrist, size },
     (k) => slungProp("fan", warFan(k, at(-FAN.below), at(FAN.above))),
   );
 };
@@ -114,10 +115,11 @@ const otherSide = ({ grip, points, wrist, size }: Held): Held => ({
   size,
 });
 const fan = ({ dir, arms }: TailorView): TailoredLayers => {
-  if (dir === "left") return { armR: fanIn(PROFILE[arms], 1) };
+  if (dir === "left")
+    return { armR: fanIn({ dir, arm: "armR" }, PROFILE[arms]) };
   return dir === "up"
-    ? { armL: fanIn(otherSide(FRONT[arms]), -1) }
-    : { armR: fanIn(FRONT[arms], 1) };
+    ? { armL: fanIn({ dir, arm: "armL" }, otherSide(FRONT[arms])) }
+    : { armR: fanIn({ dir, arm: "armR" }, FRONT[arms]) };
 };
 /** The guards hang over sleeve and paw alike. */
 const guarded = (

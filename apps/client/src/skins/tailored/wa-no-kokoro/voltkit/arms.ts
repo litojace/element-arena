@@ -26,7 +26,6 @@ interface Held {
   foot: Pt;
   paw: Pt;
   wrist: Pt;
-  back: 1 | -1;
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
@@ -34,21 +33,18 @@ const HELD: Record<RedesignView, Held> = {
     foot: [60, 161],
     paw: [54.4, 151],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     drum: [43, 131],
     foot: [60, 164],
     paw: [54.6, 153],
     wrist: [64, 140],
-    back: 1,
   },
   up: {
     drum: [161, 124],
     foot: [140, 161],
     paw: [145.6, 151],
     wrist: [139, 140],
-    back: -1,
   },
 };
 const painted = (k: Kit) =>
@@ -57,18 +53,15 @@ const painted = (k: Kit) =>
     "#5d6fc4",
     1.6,
   ) + group(bolt(k, "skinbolt", GILT), "scale(.72)");
-const drum = (dir: RedesignView): TailoredLayers => {
-  const { drum: at, foot, paw, wrist, back } = HELD[dir],
+const drum = (view: TailorView): TailoredLayers => {
+  const { drum: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(
-    dir,
-    { fur: PAW, at: paw, lean, back, wrist, size: 0.9 },
-    (k) =>
-      slungProp(
-        "drum",
-        pelletDrum(k, { at, foot, r: 14.6, ink: INK, painted: painted(k) }),
-      ),
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.9 }, (k) =>
+    slungProp(
+      "drum",
+      pelletDrum(k, { at, foot, r: 14.6, ink: INK, painted: painted(k) }),
+    ),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>
-  holding(sleeves(view), drum(view.dir));
+  holding(sleeves(view), drum(view));

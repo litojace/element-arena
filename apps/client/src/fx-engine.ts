@@ -9,7 +9,7 @@ import { reducedMotion } from "./reduced-motion";
 import { FloorMarks } from "./floor-marks/floor-marks";
 import type { Mark } from "./floor-marks/mark";
 import { ScreenVeil, makeVeil } from "./screen-veil";
-import { smoothstep } from "./animation/fade-curves";
+import { fadeInOut, smoothstep } from "./animation/fade-curves";
 import { RULES } from "@arena/shared";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
@@ -62,6 +62,19 @@ interface Particle {
   dotCore: boolean;
   /** Tokens: which piece (fx-tokens.ts). */
   token?: TokenShape;
+  /** Tokens: laid in place (Fx.lay), turned this far (radians). */
+  laid?: number;
+}
+/** Themed pieces that stay where they are laid (Fx.lay). */
+export interface LayOptions {
+  token: TokenShape;
+  /** Each piece's place, its height over the ground and its turn. */
+  at: readonly { x: number; y: number; z?: number; turn?: number }[];
+  /** One colour a piece, in turn. */
+  colors: readonly number[];
+  size: number;
+  /** Seconds from the start of its fade in to the end of its fade out. */
+  life: number;
 }
 export interface BurstOptions {
   x: number;
@@ -779,6 +792,39 @@ export class Fx {
     }
   }
 
+  /**
+   * Lay themed pieces where they are to be seen: they fade in, hold still and
+   * fade out. What Reduce motion shows in place of pieces that fly, so the
+   * count is never thinned.
+   */
+  lay({ token, at, colors, size, life }: LayOptions) {
+    at.forEach(({ x, y, z = 0, turn = 0 }, i) => {
+      if (this.particles.length >= MAX_PARTICLES) return;
+      this.particles.push({
+        kind: "token",
+        x,
+        y,
+        z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        age: 0,
+        fresh: true,
+        life,
+        size,
+        color: colors[i % colors.length],
+        drag: 0,
+        grav: 0,
+        bounce: 0,
+        spin: 0,
+        glow: 0,
+        dotCore: false,
+        token,
+        laid: turn,
+      });
+    });
+  }
+
   /** Emit at most once per `every` seconds for a moving source (trails). */
   trail(key: string | number, every: number, emit: () => void) {
     const last = this.lastEmit.get(key) ?? -Infinity;
@@ -904,7 +950,18 @@ export class Fx {
           break;
         }
         case "token":
-          if (p.token)
+          if (p.token && p.laid !== undefined)
+            drawToken(
+              this.solid,
+              p.token,
+              sx,
+              sy,
+              p.size,
+              p.laid,
+              p.color,
+              fadeInOut(k, 0.25, 0.45),
+            );
+          else if (p.token)
             drawToken(
               this.solid,
               p.token,

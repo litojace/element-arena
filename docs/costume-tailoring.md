@@ -51,7 +51,8 @@ a script asks for it.
 | Trousers, long or rolled, their seat        | `trousers.ts`: `trousersOf`, `seatOf` under a coat that ends above the belly                                            |
 | A pleated skirt                             | `pleats.ts`                                                                                                             |
 | Something held in an open paw               | `holding.ts`: `holding(sleeves, held)`                                                                                  |
-| Something gripped                           | `closed-paw.ts`: `closedOn` (the hand, the thing, then three toes over it)                                              |
+| Something gripped                           | `closed-paw.ts`: `closedOn({ dir, arm }, paw, held)`; in the arm held out, `paw-out.ts`: `inPawOut(view, paw, held)`    |
+| Something standing on a flat palm           | `open-palm.ts`: `onOpenPalm(view, places, paw, held)`                                                                   |
 | A wrapped headcloth                         | `props/wound-cloth.ts`, `props/khan-dong.ts`; a band round the measured head: `props/tilted-ring.ts`                    |
 | Ribbons that fly, two of a kind             | `ribbon.ts`; `pair.ts`                                                                                                  |
 | A light                                     | `glow.ts`                                                                                                               |
@@ -129,6 +130,28 @@ over it hid the arm that casts.
 - **Held, not stuck on**: draw the fingers closed over the grip (`closed-paw.ts`),
   with the guard and the grip in front of the cuff. Nothing that hangs from it
   comes lower than the shoes.
+- **The hand is the right way round** (owner, 26 Dec 2026: "cẩn thận bàn tay tướng
+  cầm đồ bị ngược với thực tế nha"). An arm hangs with its palm toward the body, so:
+  - from the front the back of the hand is outside, the fingers cross before the
+    grip and their tips end on the belly's side; the two hands mirror each other;
+  - in profile the near paw shows its back, knuckles ahead and no fingertips; the
+    far one its inside, its tips over the grip toward the body;
+  - from behind the thing is beyond the hand: its back shows, no fingertips.
+
+  `closedOn` works this out from the arm and the view (`gripOf`): give it `view.dir`,
+  not `armsDir`, and the arm's own layer. Never draw a hand of your own, and never
+  turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
+  costume, at rest and raised).
+
+- `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
+  out. What hangs down from the fist keeps the paw's lean upright and is drawn
+  hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
+- On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
+  lean from the thing itself, a part of the way up from its foot. A short sleeve
+  leaves a bare `forearm` of the champion's own; a handle that goes up behind the
+  cuff is `behindCuff`.
+- A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
+  With the palm up the thumb is on the far side: it shows only from behind.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
   (`skins/free-paw.ts`), which keeps that paw low.
 - Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the
@@ -146,7 +169,7 @@ over it hid the arm that casts.
 | A thing floats beside its paw                     | Close the paw on it (`closedOn`), or hang it from a strap that is drawn                                                                                                                                                                                                                    |
 | It points down, or through the face, in a strike  | The near arm turns about 80° forward in profile: draw the thing for that in the raised drawing (`arms === "raised"`), hooked or pointed away from the face. Mossloth has no raised drawing, nor does a far arm in profile: hold the thing near its end, or keep that paw low with `heldUp` |
 | A headcloth lies under the brows                  | Raise its lower edge at the temples: the brows are drawn over it                                                                                                                                                                                                                           |
-| Letters read backwards                            | Never write a word. Views are mirrored (the right one, the Plaza's front): use a mark that is the same mirrored                                                                                                                                                                            |
+| Letters read backwards                            | Never write a word. Views are mirrored (the right one; the Plaza's front and back, but for an `ownRight` costume): use a mark that is the same mirrored                                                                                                                                    |
 | A bead or petal changes sides                     | `leftSide`                                                                                                                                                                                                                                                                                 |
 | The old outfit in a picture, or a rod cut off     | It is waiting: the page must be asked with `ask(page, version, await cropsOf(browser, version))`                                                                                                                                                                                           |
 | Two champions, or two costumes of one, look alike | Change length, cloth and hem, not only the color; judge at 50 px                                                                                                                                                                                                                           |
@@ -237,7 +260,7 @@ One session owns a collection and its folder. What they share:
 | File                                                                        | How not to collide                                                                                                                                                                    |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `waiting.ts`, `index.ts`                                                    | `skins/tailored/<collection>/index.ts` exports one record of its skins; each of the two holds one line a collection                                                                   |
-| `animation/rig-bounds.data.ts`, `scripts/rig-bounds/rig-bounds.inputs.json` | Generated. On a conflict take the other branch's, then measure your own champions again on the merged code; never merge them by hand                                                  |
+| `animation/rig-bounds.data.ts`, `scripts/rig-bounds/rig-bounds.inputs.json` | Generated. On a conflict run `npx tsx scripts/rig-bounds/merge.ts`, and measure again only what it or `rig-bounds-fresh.test.ts` names; never merge them by hand                      |
 | The kit (`tailored/*.ts`)                                                   | Only add: a new optional field, or a new file. Say so to the other sessions, and show that the fingerprint is the same. Taking a shared piece out of a costume is a commit of its own |
 | `props/`                                                                    | One file a thing. Look there first; put a collection's own in `<collection>/props/` until a second one wants it                                                                       |
 | `epic-signature-fx.ts`                                                      | Over 4,000 lines: never add a drawing to it. A motif is a file in `ultimate-motifs/`, held to 32 shapes (18 on Low) by `ultimate-motifs.test.ts`; the table gets one line             |

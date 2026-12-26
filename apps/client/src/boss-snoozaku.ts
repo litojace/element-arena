@@ -361,7 +361,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     P.zz = 0;
     P.notes = P.bubbles = 0;
   }
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.expr) && !c.dead && !c.reduced) {
     P.expr = "hurt";
     P.mouth = "grit";
   }

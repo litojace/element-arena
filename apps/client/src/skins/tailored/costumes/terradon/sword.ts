@@ -1,6 +1,11 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import { slungProp } from "../../../modern-designs";
-import { closedOn, type ClosedPaw } from "../../closed-paw";
+import {
+  closedOn,
+  gripOf,
+  type ClosedPaw,
+  type HandOf,
+} from "../../closed-paw";
 import { HEAVEN_SWORD, heavenSword } from "../../props/heaven-sword";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { PAW } from "./cloth";
@@ -53,26 +58,26 @@ const drawn =
     );
   };
 const pawOn = (
+  whose: HandOf,
   { grip, points }: Held,
   raised: boolean,
-  back: 1 | -1,
 ): ClosedPaw => ({
   ...PAW,
   at: grip,
   lean: points + 90,
-  back,
-  wrist: raised ? [grip[0], grip[1] - 14] : [grip[0] - back * 2, grip[1] - 9],
+  wrist: raised
+    ? [grip[0], grip[1] - 14]
+    : [grip[0] - gripOf(whose).knuckles * 3, grip[1] - 12],
   size: raised ? 1.3 : 1,
 });
 export const sword = ({ dir, arms }: TailorView): TailoredLayers => {
-  const raised = arms === "raised";
-  if (dir === "left") return { armR: { under: drawn(PROFILE[arms], raised) } };
-  const front = raised ? RAISED : REST,
-    held = dir === "up" ? mirrored(front) : front;
+  const raised = arms === "raised",
+    front = raised ? RAISED : REST,
+    held =
+      dir === "left" ? PROFILE[arms] : dir === "up" ? mirrored(front) : front,
+    arm = dir === "up" ? "armL" : "armR",
+    whose = { dir, arm } as const;
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
-      pawOn(held, raised, dir === "up" ? -1 : 1),
-      drawn(held, raised),
-    ),
+    [arm]: closedOn(whose, pawOn(whose, held, raised), drawn(held, raised)),
   };
 };

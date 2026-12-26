@@ -1,3 +1,4 @@
+import { flameHeartFx } from "./flame-heart-fx";
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
@@ -231,17 +232,17 @@ const vanguard: Record<CharacterId, Signature> = {
     },
   },
   pyranda: {
-    name: "Medic cross",
+    name: "Flame heart",
     c: 0xffffff,
     h: 0xff6a7a,
     burst: "dot",
     draw: (f) => {
-      // A medic's cross hovers overhead, beating like a heart.
+      // The medics' flame-heart hovers overhead, beating.
       const k = wave(f.t / 1000);
       const s = (4 + k * 1.2) * f.s * f.boost;
       const cy = f.headY - 16 * f.s;
       f.g.fillStyle(f.h, 0.3).fillCircle(f.headX, cy, s * 2.2);
-      f.g.fillStyle(f.c, 0.95).fillRect(f.headX - s * 0.4, cy - s * 1.2, s * 0.8, s * 2.4).fillRect(f.headX - s * 1.2, cy - s * 0.4, s * 2.4, s * 0.8);
+      flameHeartFx(f.g, f.headX, cy, s * 1.2, f.h, f.c);
       if (f.full && f.ctx.chance(2, f.ctx.dt))
         f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 40 * f.s, y: f.body, vx: 0, vy: -24, life: 0.9, size: 1.8 * f.s, color: f.h, shape: "dot" });
     },
@@ -1464,21 +1465,27 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Winged sun",
+    name: "Herald's sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
     draw: (f) => {
-      // A sun disc spreads gold falcon wings above the head.
+      // A plain sun stands clear above the crest, gold and lapis rays by turns.
       const s = f.s * f.boost,
         x = f.x,
-        y = f.headY - 12 * f.s,
-        flap = Math.sin(f.t / 500) * 2 * s;
-      for (const side of [-1, 1]) {
-        f.under.fillStyle(f.h, 1).fillTriangle(x + side * 5 * s, y - 3 * s, x + side * 30 * s, y - 8 * s - flap, x + side * 24 * s, y + 2 * s);
-        f.under.fillStyle(SUN_LAPIS, 1).fillTriangle(x + side * 5 * s, y + s, x + side * 20 * s, y - s - flap * 0.5, x + side * 14 * s, y + 5 * s);
+        y = f.headY - 23 * f.s,
+        n = 12,
+        rot = (f.t / 6000) * TAU,
+        breath = Math.sin(f.t / 500) * 1.2 * s;
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU,
+          gold = i % 2 === 0,
+          root = 9.5 * s,
+          tip = (gold ? 24 : 17) * s + breath;
+        f.under.fillStyle(gold ? f.h : SUN_LAPIS, 1);
+        f.under.fillTriangle(x + Math.cos(a - 0.24) * root, y + Math.sin(a - 0.24) * root, x + Math.cos(a + 0.24) * root, y + Math.sin(a + 0.24) * root, x + Math.cos(a) * tip, y + Math.sin(a) * tip);
       }
-      glowDot(f.under, x, y, 5 * s, f.c);
+      glowDot(f.under, x, y, 7 * s, f.c);
     },
   },
   sunbara: {
@@ -2274,13 +2281,16 @@ const hua: Record<CharacterId, Signature> = {
         x = f.x + 22 * f.s,
         top = f.headY - 8 * f.s,
         n = f.full ? 6 : 4,
-        pop = Math.floor(f.t / 140) % n;
+        beat = (f.t / 340) % n;
       f.under.lineStyle(0.8 * f.s, HUA_GOLD, 1).lineBetween(x, top, x, top + n * 6 * s);
       for (let i = 0; i < n; i++) {
         const y = top + 3 * s + i * 6 * s,
           side = i % 2 ? 1 : -1;
         f.under.fillStyle(f.c, 1).fillRect(x + side * 4 * s - 2.5 * s, y - 1.4 * s, 5 * s, 2.8 * s);
-        if (i === pop) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h);
+        // Each glows up and dies down while the next one starts: no blink.
+        const away = Math.min(Math.abs(beat - i), n - Math.abs(beat - i)),
+          glow = Math.max(0, 1 - away) ** 2;
+        if (glow > 0.02) sparkle(f.under, x + side * 7 * s, y, (1.6 + 1.4 * glow) * f.s, f.h, glow);
       }
     },
   },
@@ -2323,28 +2333,23 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Taiji disc",
+    name: "Jade ring",
     c: 0xffffff,
     h: 0x24222c,
     burst: "star",
     draw: (f) => {
-      // The taiji turns behind, light and dark chasing each other.
+      // A ring of white jade turns behind, dark veins in the stone.
       const s = f.s * f.boost,
         x = f.x,
         y = f.headY - 2 * f.s,
-        r = 18 * s,
+        r = 14 * s,
         rot = f.t / 900;
-      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, r);
-      f.under.fillStyle(f.h, 0.95).fillPoints(curve(12, (u) => {
-        const a = rot - Math.PI / 2 + u * Math.PI;
-        return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r };
-      }), true);
-      const cx = Math.cos(rot - Math.PI / 2) * r * 0.5,
-        cy = Math.sin(rot - Math.PI / 2) * r * 0.5;
-      f.under.fillStyle(f.h, 0.95).fillCircle(x + cx, y + cy, r * 0.5);
-      f.under.fillStyle(f.c, 0.95).fillCircle(x - cx, y - cy, r * 0.5);
-      f.under.fillStyle(f.c, 1).fillCircle(x + cx, y + cy, r * 0.14);
-      f.under.fillStyle(f.h, 1).fillCircle(x - cx, y - cy, r * 0.14);
+      const arc = (at: number, from: number, long: number) =>
+        curve(10, (u) => ({ x: x + Math.cos(from + u * long) * at, y: y + Math.sin(from + u * long) * at }));
+      f.under.lineStyle(9.4 * s, f.h, 0.95).strokeCircle(x, y, r);
+      f.under.lineStyle(7 * s, f.c, 0.95).strokeCircle(x, y, r);
+      for (const [turn, at] of [[0, 1.5], [2.2, -1.2], [4.1, 0.6]])
+        f.under.lineStyle(1.3 * s, f.h, 0.4).strokePoints(arc(r + at * s, rot + turn, 1), false);
     },
   },
   lumoth: {

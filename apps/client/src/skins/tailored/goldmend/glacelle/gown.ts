@@ -18,6 +18,7 @@ import {
   goldwork,
   tile,
 } from "../../vestment/porcelain";
+import { bow } from "./bow";
 import { crystal, goldFlake, INK, LACE, laceFlake, SNOW, WARE } from "./ware";
 
 /**
@@ -123,7 +124,9 @@ export const gown =
           beads([[100, 135]], 3)
         : "");
     if (dir === "up")
-      return snowBefore(view) ? art + goldCollar(k, dir, WARE) : art;
+      return snowBefore(view)
+        ? art + goldCollar(k, dir, WARE)
+        : art + (stage < 2 ? bow(k, dir) : "");
     return dir === "left"
       ? group(art, "translate(6 0) scale(.94 1)") +
           group(winterHeart(k, stage), "translate(89 137) scale(.68 .9)")
@@ -363,5 +366,9 @@ export const back =
               ? "translate(138 92) rotate(8) scale(.5 1)"
               : "translate(100 86)",
           );
-    return dir === "up" ? train(k, dir) + flake : flake + train(k, dir);
+    // The bow is under the great snowflake: from behind, only without it.
+    const hung =
+      (stage < 2 ? "" : train(k, dir)) +
+      (dir === "left" || stage === 2 ? bow(k, dir) : "");
+    return dir === "up" ? hung + flake : flake + hung;
   };

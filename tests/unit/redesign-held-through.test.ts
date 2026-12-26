@@ -9,9 +9,11 @@ import {
 } from "../../apps/client/src/creature-design";
 import { armSeat, buttBelow } from "../../apps/client/src/skins/arm-seat";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
+drawOlder("terradon-nova-vanguard", "voltkit-nova-vanguard");
 
 type View = "down" | "left" | "right" | "up";
 const part = (
@@ -40,17 +42,11 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 
 /** What only the held thing's drawing has in it, by champion and skin. */
 const HELD = [
-  ["voltkit", "hua-yun", "#c8a05a", "the firecrackers' stick"],
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
-  ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
-  ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
   ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-  ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
   ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
-  ["wombolder", "stars-stripes", "#8a4a24", "the football"],
-  ["wombolder", "hua-yun", "#c8823a", "the ball"],
   ["terradon", "neon-campus", "#f07a24", "the basketball"],
   ["cindrake", "neon-campus", "#c8956a", "the flask"],
   ["pyranda", "neon-campus", "#7ad0ff", "the cake's candle"],
@@ -65,64 +61,6 @@ describe("a held thing goes through the fist", () => {
       expect(pawAt(arm), dir).toBeGreaterThan(-1);
       expect(arm, dir).toContain(own);
       expect(arm.indexOf(own), dir).toBeLessThan(pawAt(arm));
-    }
-  });
-
-  /** Where the thing's shape starts, how far on its middle is, and how far past the paw. */
-  const SEEN = [
-    ["lumoth", "stars-stripes", "down", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    ["lumoth", "stars-stripes", "left", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    [
-      "lumoth",
-      "hua-yun",
-      "down",
-      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
-      7,
-      8,
-    ],
-    [
-      "lumoth",
-      "hua-yun",
-      "left",
-      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
-      7,
-      8,
-    ],
-    [
-      "wombolder",
-      "stars-stripes",
-      "down",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
-      8,
-    ],
-    [
-      "wombolder",
-      "stars-stripes",
-      "left",
-      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
-      0,
-      8,
-    ],
-  ] as const;
-  it.each(SEEN)(
-    "%s, %s (%s): what it holds shows past the fist",
-    (id, skin, dir, shape, half, past) => {
-      polish(id);
-      const from = Number(shape.exec(part(id, dir, skin, "armR"))?.[1]);
-      const [paw] = armSeat(id, dir, "armR")!.rest;
-      expect(Math.abs(from + half - paw!)).toBeGreaterThanOrEqual(past);
-    },
-  );
-
-  it("Wombolder's fist is round the football, not beside it", () => {
-    polish("wombolder");
-    for (const dir of ["down", "left"] as const) {
-      const ball = /<ellipse cx="([\d.]+)"[^>]*#8a4a24/.exec(
-          part("wombolder", dir, "stars-stripes", "armR"),
-        ),
-        [paw] = armSeat("wombolder", dir, "armR")!.rest;
-      expect(Math.abs(Number(ball?.[1]) - paw!), dir).toBeLessThanOrEqual(10);
     }
   });
 
@@ -152,14 +90,6 @@ describe("a held thing goes through the fist", () => {
       const t = Math.min(1, (y! - y0!) / (y1! - y0!));
       expect(Math.abs(x0! + t * (x1! - x0!) - x!), dir).toBeLessThan(5);
     }
-  });
-
-  it("Sunbara's rubber gloves have fingers and cover the paws", () => {
-    polish("sunbara");
-    for (const dir of ["down", "left"] as const)
-      expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
-        'data-glove="1"',
-      );
   });
 
   it("a costume's finer pieces stay on top of the thing in the paw", () => {

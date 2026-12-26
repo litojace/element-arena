@@ -1,6 +1,5 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
 import { inPawOut, sleevesPawOut } from "../../paw-out";
@@ -25,39 +24,29 @@ interface Held {
   foot: Pt;
   paw: Pt;
   wrist: Pt;
-  back: 1 | -1;
 }
-const HELD: Record<RedesignView, Held> = {
+const HELD: Record<"down" | "left", Held> = {
   down: {
     wheel: [37, 128],
     foot: [60, 163],
     paw: [54.4, 154],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     wheel: [40, 133],
     foot: [60, 166],
     paw: [55, 156],
     wrist: [64, 140],
-    back: 1,
-  },
-  up: {
-    wheel: [163, 128],
-    foot: [140, 163],
-    paw: [145.6, 154],
-    wrist: [139, 140],
-    back: -1,
   },
 };
-const wheel = (dir: RedesignView): TailoredLayers => {
-  const { wheel: at, foot, paw, wrist, back } = HELD[dir],
+const wheel = (view: TailorView): TailoredLayers => {
+  // Its arms are never drawn from behind (TailorView.armsDir).
+  const dir = view.armsDir === "left" ? "left" : "down",
+    { wheel: at, foot, paw, wrist } = HELD[dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(
-    dir,
-    { fur: PAW, at: paw, lean, back, wrist, size: 0.88 },
-    () => slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, () =>
+    slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>
-  holding(sleeves(view), wheel(view.dir));
+  holding(sleeves(view), wheel(view));

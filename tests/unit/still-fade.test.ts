@@ -73,6 +73,8 @@ const middle = (o: Outline) => ({
   x: o.reduce((sum, p) => sum + p.x, 0) / o.length,
   y: o.reduce((sum, p) => sum + p.y, 0) / o.length,
 });
+const wide = (o: Outline) =>
+  Math.max(...o.map((p) => p.x)) - Math.min(...o.map((p) => p.x));
 /** The share of `before` that is still where it was in `now`. */
 const stays = (before: Outline[], now: Outline[]) => {
   const spots = now.map(middle);
@@ -225,10 +227,10 @@ describe("with Reduce motion", () => {
       made = stillScene();
     for (const k of [0.5, 0.75, 1]) {
       const { outlines } = windUp(made, "astrabun", k),
-        moon = outlines.reduce((a, b) => (b.length > a.length ? b : a));
-      expect(Math.abs(middle(moon).y - AT.y), `at ${k}`).toBeLessThan(
-        move.radius / 4,
-      );
+        // The moon itself: its shaded side has more points, but is no wider.
+        moon = outlines.reduce((a, b) => (wide(b) > wide(a) ? b : a));
+      expect(wide(moon), `at ${k}`).toBeGreaterThan(move.radius);
+      expect(Math.abs(middle(moon).y - AT.y), `at ${k}`).toBeLessThan(1);
     }
   });
 

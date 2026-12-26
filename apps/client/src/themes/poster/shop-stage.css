@@ -405,6 +405,16 @@
       line-height: 1.05;
     }
   }
+  /* Beside the short "Mua xu" (Buy coins, 667x375) the picture left the
+     name 45 px: the picked card shows it too, so it goes, as on tablets. */
+  @container (max-width: 140px) {
+    :root[data-ui="poster"]
+      .fit-room:not([data-fit-mode="wardrobe"])
+      .ui-panel-foot:not([data-cart])
+      .fit-foot-art {
+      display: none;
+    }
+  }
 }
 
 /* Names read in full on a tablet and a desktop, on as many rows as they

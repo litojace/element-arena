@@ -133,7 +133,8 @@ const SHOULDER: Record<"front" | "side", Pt> = {
   front: [134, 124],
   side: [109, 127],
 };
-const UP = longer(raisedArm(SHOULDER.front, 0, 1, 4), SHOULDER.front),
+/** Both arms raised, down to the toes, for what is worn on them. */
+export const UP = longer(raisedArm(SHOULDER.front, 0, 1, 4), SHOULDER.front),
   UP_NEAR = longer(raisedArm(SHOULDER.side, 38), SHOULDER.side);
 export const bagSleeves = (made: BagSleeves) => {
   const raised = pairOfSleeves(made.raised, {

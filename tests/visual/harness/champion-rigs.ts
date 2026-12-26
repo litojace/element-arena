@@ -4,6 +4,7 @@ import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import { drawsNothing } from "../../../apps/client/src/animation/empty-art";
 import { limbOverlaps } from "./rig-seams";
 import {
   creatureLayers,
@@ -43,7 +44,9 @@ export function reviewChampions(canvas = false, group?: number) {
       key = JSON.stringify([id, dir, look]);
     if (!layersOf.has(key))
       layersOf.set(key, creatureLayers(id, dir, "normal", look).layers);
-    return !!layersOf.get(key)![part];
+    // A costume that takes a champion's own weapon off leaves its frames, with
+    // nothing in them.
+    return !drawsNothing(`<svg>${layersOf.get(key)![part]}</svg>`);
   };
   let scene: Phaser.Scene;
   let ready!: () => void;
@@ -186,10 +189,14 @@ export function reviewChampions(canvas = false, group?: number) {
           finite: images.every(([, v]) =>
             [v.x, v.y, v.rotation, v.scaleX, v.scaleY].every(Number.isFinite),
           ),
-          // What it draws shows; a layer with nothing on it isn't drawn.
-          visible: images.every(
-            ([part, v]) => v.visible === drawn(r.id, (r.rig as any).dir, part),
-          ),
+          // What it draws shows; a layer with nothing on it isn't drawn. The
+          // layers that do otherwise.
+          misdrawn: images
+            .filter(
+              ([part, v]) =>
+                v.visible !== drawn(r.id, (r.rig as any).dir, part),
+            )
+            .map(([part, v]) => `${part} ${v.visible ? "shows" : "is hidden"}`),
           key: images.find(([p]) => p === "body")![1].texture.key,
           points: images.map(([part, v]) => ({
             part,

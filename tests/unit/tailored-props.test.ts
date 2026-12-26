@@ -295,18 +295,23 @@ describe("a closed paw", () => {
       skin: "terradon-hon-viet",
       stage: 1,
     })(LAYER[dir], CANVAS);
-  it.each(["down", "up"] as const)(
-    "holds the sword over the cuff, its toes over the hilt: %s",
-    (dir) => {
-      const art = arm(dir),
-        cuff = art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
-        sword = art.indexOf('data-prop="sword"'),
-        toes = art.lastIndexOf("-toes)");
-      expect(cuff).toBeGreaterThan(0);
-      expect(sword).toBeGreaterThan(cuff);
-      expect(toes).toBeGreaterThan(sword);
-    },
-  );
+  const placesIn = (art: string) => ({
+    cuff: art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
+    sword: art.indexOf('data-prop="sword"'),
+    toes: art.lastIndexOf("-toes)"),
+  });
+  it("holds the sword over the cuff, its toes over the hilt, from the front", () => {
+    const { cuff, sword, toes } = placesIn(arm("down"));
+    expect(cuff).toBeGreaterThan(0);
+    expect(sword).toBeGreaterThan(cuff);
+    expect(toes).toBeGreaterThan(sword);
+  });
+  it("has the sword beyond hand and cuff from behind, no toes over it", () => {
+    const { cuff, sword, toes } = placesIn(arm("up"));
+    expect(sword).toBeGreaterThan(0);
+    expect(cuff).toBeGreaterThan(sword);
+    expect(toes).toBe(-1);
+  });
   it("covers what a sleeve has and keeps the sleeve", () => {
     const { armR } = holding(
       { armR: { over: () => "sleeve " } },
@@ -364,5 +369,26 @@ describe("the Lạc bird on Halcyra's brow", () => {
     expect(layer("head", "down")).toContain(WING);
     expect(layer("head", "up")).not.toContain(WING);
     expect(layer("earFar", "up")).toContain(WING);
+  });
+});
+
+// A sword, a stand and a kite lay on the back with nothing round them.
+describe("what Hua Yun's costumes carry on their backs", () => {
+  it.each([
+    ["shadopus", "jian"],
+    ["pyranda", "straw-stand"],
+    ["halcyra", "swallow-kite"],
+  ] as const)("%s's %s is tied on, over the thing", (id, thing) => {
+    const behind = creatureParts.map((part) =>
+        creatureSvgRenderer(id, "up", "normal", {
+          skin: `${id}-hua-yun`,
+          stage: 1,
+        })(part, CANVAS),
+      ),
+      layer = behind.find((svg) => svg.includes(`data-prop="${thing}"`))!;
+    expect(layer).toBeDefined();
+    expect(layer.indexOf(`data-strap="${thing}"`)).toBeGreaterThan(
+      layer.indexOf(`data-prop="${thing}"`),
+    );
   });
 });

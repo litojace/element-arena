@@ -52,15 +52,15 @@ describe("a garment's line, its sleeves coming out from under it", () => {
       PLUSH_CUT[dir],
     );
   it("no line parts a shirt from its own sleeves", () => {
-    expect(worn("voltkit-arirang", "down")).toEqual([]);
-    expect(worn("voltkit-arirang", "up")).toEqual([]);
+    expect(worn("voltkit-grand-prix", "down")).toEqual([]);
+    expect(worn("voltkit-grand-prix", "up")).toEqual([]);
   });
   it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
-    expect(worn("shadopus-arirang", "up").length).toBeGreaterThan(0);
+    expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
   });
   it("one goes all the way round a jersey, and round a shirt in profile", () => {
     expect(worn("terradon-neon-campus", "down").length).toBeGreaterThan(0);
-    expect(worn("voltkit-arirang", "left").length).toBeGreaterThan(0);
+    expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);
   });
 
   it.each(Object.keys(CHAMPION_SKIN_BY_ID))(

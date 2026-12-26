@@ -1,5 +1,11 @@
 import type { Pt } from "../../../../champion-redesign/kit";
-import { closedOn, type ClosedPaw } from "../../closed-paw";
+import {
+  closedOn,
+  gripOf,
+  gripOn,
+  type ClosedPaw,
+  type HandOf,
+} from "../../closed-paw";
 import { longStaff } from "../../props/long-staff";
 import type { TailoredLayers, TailorView } from "../../types";
 import { PAW } from "./cloth";
@@ -29,35 +35,30 @@ const mirrored = ({ foot, tip, grip }: Held): Held => ({
   grip,
 });
 const pawOn = (
-  { foot: [fx, fy], tip: [tx, ty], grip }: Held,
+  whose: HandOf,
+  { foot, tip, grip }: Held,
   raised: boolean,
-  back: 1 | -1,
 ): ClosedPaw => {
-  const at: Pt = [
-    +(fx + (tx - fx) * grip).toFixed(1),
-    +(fy + (ty - fy) * grip).toFixed(1),
-  ];
+  const { at, lean } = gripOn(foot, tip, grip);
   return {
     ...PAW,
     at,
-    lean: +((Math.atan2(ty - fy, tx - fx) * 180) / Math.PI + 90).toFixed(1),
-    back,
-    wrist: raised ? [at[0], at[1] - 14] : [at[0] - back * 3, at[1] - 9],
+    lean,
+    wrist: raised
+      ? [at[0], at[1] - 14]
+      : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
     size: raised ? 1.3 : 1,
   };
 };
 export const staff = ({ dir, arms }: TailorView): TailoredLayers => {
   const raised = arms === "raised",
-    held = (raised ? RAISED : REST)[dir === "left" ? "side" : "front"];
-  if (dir === "left")
-    return {
-      armR: { under: () => longStaff(held.foot, held.tip, held.grip) },
-    };
-  const inPaw = dir === "up" ? mirrored(held) : held;
+    place = (raised ? RAISED : REST)[dir === "left" ? "side" : "front"],
+    held = dir === "up" ? mirrored(place) : place,
+    arm = dir === "up" ? "armL" : "armR",
+    whose = { dir, arm } as const;
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
-      pawOn(inPaw, raised, dir === "up" ? -1 : 1),
-      () => longStaff(inPaw.foot, inPaw.tip, inPaw.grip),
+    [arm]: closedOn(whose, pawOn(whose, held, raised), () =>
+      longStaff(held.foot, held.tip, held.grip),
     ),
   };
 };

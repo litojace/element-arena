@@ -27,7 +27,6 @@ interface Held {
   foot: Pt;
   paw: Pt;
   wrist: Pt;
-  back: 1 | -1;
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
@@ -35,21 +34,18 @@ const HELD: Record<RedesignView, Held> = {
     foot: [61, 163],
     paw: [54.6, 153],
     wrist: [61, 141],
-    back: 1,
   },
   left: {
     fan: [41, 130],
     foot: [62, 166],
     paw: [55.4, 154.6],
     wrist: [64, 141],
-    back: 1,
   },
   up: {
     fan: [164, 124],
     foot: [139, 163],
     paw: [145.4, 153],
     wrist: [139, 141],
-    back: -1,
   },
 };
 /** Reeds by a stream at dusk, one firefly over them. */
@@ -62,25 +58,22 @@ const printed = (k: Kit) =>
     1.8,
   ) +
   firefly(k, [5.6, -5], 2.4);
-const fan = (dir: RedesignView): TailoredLayers => {
-  const { fan: at, foot, paw, wrist, back } = HELD[dir],
+const fan = (view: TailorView): TailoredLayers => {
+  const { fan: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(
-    dir,
-    { fur: PAW, at: paw, lean, back, wrist, size: 0.88 },
-    (k) =>
-      slungProp(
-        "uchiwa",
-        roundFan(k, {
-          at,
-          foot,
-          r: 17,
-          ink: INK,
-          paper: { lit: "#f4fbff", base: "#a9cdf2", edge: REED },
-          printed: printed(k),
-        }),
-      ),
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, (k) =>
+    slungProp(
+      "uchiwa",
+      roundFan(k, {
+        at,
+        foot,
+        r: 17,
+        ink: INK,
+        paper: { lit: "#f4fbff", base: "#a9cdf2", edge: REED },
+        printed: printed(k),
+      }),
+    ),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>
-  holding(sleeves(view), fan(view.dir));
+  holding(sleeves(view), fan(view));

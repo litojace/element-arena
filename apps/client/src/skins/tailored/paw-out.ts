@@ -1,4 +1,3 @@
-import type { RedesignView } from "../../champion-redesign/registry";
 import { heldUp } from "../free-paw";
 import { closedOn, type ClosedPaw } from "./closed-paw";
 import { endingAt, pairOfSleeves, type SleevedArm } from "./pair-of-sleeves";
@@ -8,7 +7,8 @@ import type { Kit, TailoredLayers, TailorView } from "./types";
 /**
  * The paw that does not strike, held out with something that must stay as it
  * is held: a bowl, a drum, a fan. In profile it is the far one; from behind it
- * is on the viewer's right.
+ * is on the viewer's right. Both work in the view the arms are drawn in
+ * (TailorView.armsDir).
  */
 interface Arms {
   /** Resting, as ARM_POSES gives them; the sleeve ends `long` of the way down. */
@@ -54,14 +54,17 @@ export const sleevesPawOut = (
       far: out.side,
     }),
     away = pairOfSleeves(cut, { front: out.front, left: resting, near });
-  return (view: TailorView) => (view.dir === "up" ? away : facing)(view);
+  return (view: TailorView) => {
+    const dir = view.armsDir;
+    return (dir === "up" ? away : facing)({ ...view, dir });
+  };
 };
 /** What that paw is closed on: it stays low in a strike, so nothing tips over. */
 export const inPawOut = (
-  dir: RedesignView,
+  { dir, armsDir }: Pick<TailorView, "dir" | "armsDir">,
   paw: ClosedPaw,
   held: (k: Kit) => string,
 ): TailoredLayers => {
-  const arm = closedOn(paw, (k) => heldUp(held(k)));
-  return dir === "up" ? { armR: arm } : { armL: arm };
+  const arm = armsDir === "up" ? "armR" : "armL";
+  return { [arm]: closedOn({ dir, arm }, paw, (k) => heldUp(held(k))) };
 };

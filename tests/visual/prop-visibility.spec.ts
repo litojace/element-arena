@@ -19,11 +19,75 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
  * beside its tail (legend-details.ts `poleInHand`).
  */
 const SHOWN = 0.6;
-/** Pictures that show less on purpose, at least this share, and why. */
+/** Props that show less in a view on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
-  // A longbow as tall as the body, slung along its side: from the front
-  // its limbs show above and below the arm (37%).
-  "halcyra-wa-no-kokoro down": 0.3,
+  // Held in front: from behind the champion's own membrane, tail or wing
+  // hangs between.
+  "voltkit-sun-dynasty up chariot-wheel": 0.5,
+  "tidefin-sun-dynasty up sounding-pole": 0.5,
+  "lumoth-sun-dynasty up hand-lamp": 0,
+  // Played in front: from behind only its neck shows past the jacket.
+  "auralynx-alma-mexicana up vihuela": 0.1,
+  // A harvest basket on the back: from the front only its rim shows.
+  "mossloth-alma-mexicana down greens": 0.1,
+  // Held out in front, seen past what it has on its back: a boulder, wings.
+  "wombolder-hon-viet up sheaf": 0.35,
+  "wombolder-wa-no-kokoro up daruma": 0.45,
+  "lumoth-wa-no-kokoro up uchiwa": 0.22,
+  // In the far paw, behind the mallet in the near one.
+  "astrabun-wa-no-kokoro left dango": 0.5,
+  "astrabun-wa-no-kokoro right dango": 0.5,
+  // An arm is wound round the scroll, so its two ends show.
+  "shadopus-wa-no-kokoro down scroll": 0.5,
+  "shadopus-wa-no-kokoro left scroll": 0.5,
+  "shadopus-wa-no-kokoro right scroll": 0.5,
+  "shadopus-wa-no-kokoro up scroll": 0.5,
+  // An open umbrella as wide as the body, laid on the shoulder behind the
+  // head: its rim stands out all round. Its handle runs down behind the paw.
+  "pangrove-wa-no-kokoro down wagasa": 0.35,
+  "pangrove-wa-no-kokoro left wagasa": 0.4,
+  "pangrove-wa-no-kokoro right wagasa": 0.4,
+  "pangrove-wa-no-kokoro left wagasa-handle": 0.28,
+  "pangrove-wa-no-kokoro right wagasa-handle": 0.28,
+  "pangrove-wa-no-kokoro up wagasa-handle": 0.45,
+  // The quiver on its back: its mouth and the arrows show past the wing.
+  "halcyra-wa-no-kokoro left quiver": 0.28,
+  "halcyra-wa-no-kokoro right quiver": 0.28,
+  // Tied flat on the back: from the front its wing tips and tail show past
+  // the body.
+  "halcyra-hua-yun down swallow-kite": 0.4,
+  // Slung across the back: the hilt shows over one shoulder, the foot under
+  // the other arm.
+  "shadopus-hua-yun down jian": 0.4,
+  // In the far paw in profile, behind the head of its own mallet.
+  "astrabun-hua-yun left mortar": 0.5,
+  "astrabun-hua-yun right mortar": 0.5,
+  // Its wings hang over both paws from behind.
+  "lumoth-hua-yun up tangyuan": 0,
+  // On a palm in front: from behind the champion's own membrane or wing
+  // hangs between.
+  "voltkit-stars-stripes up rocket": 0.25,
+  "lumoth-stars-stripes up milkshake": 0.02,
+  // Under both arms at play, in profile.
+  "shadopus-stars-stripes left deck": 0.55,
+  "shadopus-stars-stripes right deck": 0.55,
+  // On its strap in front: from behind its neck shows past the elbow.
+  "mossloth-stars-stripes up guitar": 0.05,
+  // In the far paw from behind: its own wings are before most of it.
+  "lumoth-nova-vanguard up lamp-staff": 0.3,
+  // On its palm: from behind, the skin it glides on hangs before it.
+  "voltkit-nova-vanguard up parcel": 0.1,
+  // Flat across its back, whole from behind: one end over the shoulder.
+  "mystowl-nova-vanguard down chart-tube": 0.25,
+  "mystowl-nova-vanguard left chart-tube": 0.25,
+  "mystowl-nova-vanguard right chart-tube": 0.25,
+  // On its back, whole from behind: past the body in profile.
+  "pyranda-nova-vanguard left first-aid": 0.5,
+  "pyranda-nova-vanguard right first-aid": 0.5,
+  // Over the garden on its shell, whole from behind.
+  "terradon-nova-vanguard down greenhouse": 0.08,
+  "terradon-nova-vanguard left greenhouse": 0.5,
+  "terradon-nova-vanguard right greenhouse": 0.5,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -60,20 +124,88 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "cindrake-hon-viet left bamboo",
     "terradon-hon-viet left sword",
     "coilemur-hon-viet left dan-bau",
-    "wombolder-hon-viet left gui",
+    "wombolder-hon-viet left sickle",
     "mossloth-hon-viet left scroll",
-    "mystowl-stars-stripes left pole",
-    "halcyra-wa-no-kokoro left bow",
+    "voltkit-alma-mexicana left rocket",
+    "voltkit-alma-mexicana up wheel",
+    "cindrake-alma-mexicana left brush",
+    "tidefin-alma-mexicana left pole",
+    "auralynx-alma-mexicana down vihuela",
+    "lumoth-alma-mexicana left sprig",
+    "terradon-alma-mexicana left jar",
+    "sunbara-alma-mexicana down concha",
+    "glacelle-alma-mexicana left paleta",
+    "glacelle-alma-mexicana down icebox",
+    "pangrove-alma-mexicana left tunas",
+    "mossloth-alma-mexicana left tray",
+    "mossloth-alma-mexicana up greens",
+    "shadopus-alma-mexicana down marimba",
+    "shadopus-alma-mexicana down mallet",
+    "wombolder-alma-mexicana left ball",
+    "voltkit-stars-stripes left rocket",
+    "cindrake-stars-stripes left flag",
+    "lumoth-stars-stripes left milkshake",
+    "sunbara-stars-stripes down pie",
+    "wombolder-stars-stripes left football",
+    "shadopus-stars-stripes down deck",
+    "mossloth-stars-stripes down guitar",
+    "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
+    // Sun Dynasty, a line a held thing.
+    "tidefin-sun-dynasty left sounding-pole",
+    "cindrake-sun-dynasty left feather-fan",
+    "auralynx-sun-dynasty left toy-mouse",
+    "lumoth-sun-dynasty left hand-lamp",
+    "terradon-sun-dynasty left mallet",
+    "terradon-sun-dynasty left obelisk",
+    "duskveil-sun-dynasty left moon-lamp",
+    "coilemur-sun-dynasty left water-jar",
+    "pyranda-sun-dynasty left pomegranate",
+    "halcyra-sun-dynasty left trumpet",
+    "sunbara-sun-dynasty left hand-mirror",
+    "astrabun-sun-dynasty left lotus-sceptre",
+    "shadopus-sun-dynasty left papyrus-roll",
+    "shadopus-sun-dynasty left scribe-kit",
+    "pangrove-sun-dynasty left date-cluster",
+    "mossloth-sun-dynasty left shade-fan",
+    "voltkit-sun-dynasty left chariot-wheel",
     "tidefin-wa-no-kokoro down pinwheel",
-    "tidefin-arirang down float",
+    "tidefin-arirang down tewak",
+    "shadopus-hua-yun left jian",
+    "halcyra-hua-yun left swallow-kite",
+    "pyranda-hua-yun left straw-stand",
+    "pangrove-hua-yun left tea-basket",
+    "mossloth-hua-yun left penjing",
+    "astrabun-hua-yun down mortar",
+    "wombolder-hua-yun left cuju",
+    "voltkit-hua-yun left firecrackers",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
-    "tidefin-arirang up float",
+    "tidefin-arirang up tewak",
+    // Nova Vanguard.
+    "auralynx-nova-vanguard left shield",
+    "cindrake-nova-vanguard left hammer",
+    "coilemur-nova-vanguard left relay-baton",
+    "glacelle-nova-vanguard left spindle",
+    "halcyra-nova-vanguard left wind-vane",
+    "lumoth-nova-vanguard left lamp-staff",
+    "mossloth-nova-vanguard left cloud-jar",
+    "mystowl-nova-vanguard left chart-tube",
+    "mystowl-nova-vanguard left sky-globe",
+    "pangrove-nova-vanguard left buckler",
+    "pyranda-nova-vanguard left ember-flask",
+    "pyranda-nova-vanguard left first-aid",
+    "shadopus-nova-vanguard left sonar-globe",
+    "sunbara-nova-vanguard left small-sun",
+    "terradon-nova-vanguard left greenhouse",
+    "terradon-nova-vanguard left seedling",
+    "voltkit-nova-vanguard left parcel",
+    "voltkit-nova-vanguard left satchel",
+    "wombolder-nova-vanguard left marshal-wand",
   ])
     expect(keys).toContain(key);
   const bad = seen
-    .filter((p) => p.shown < (LESS[p.key] ?? SHOWN))
+    .filter((p) => p.shown < (LESS[`${p.key} ${p.prop}`] ?? SHOWN))
     .map((p) => `${p.key} ${p.prop}: ${Math.round(p.shown * 100)}% shows`);
   expect(bad).toEqual([]);
 });

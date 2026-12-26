@@ -37,9 +37,7 @@ afterEach(() => {
 describe("costumes on the redesigned champions", () => {
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["cindrake", "sun-dynasty", "hat", "skin-modern-sun"],
     ["cindrake", "neon-campus", "hat", "skin-modern-campus"],
-    ["pangrove", "sun-dynasty", "flame", "skin-modern-sun"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
   ] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
@@ -103,7 +101,6 @@ describe("costumes on the redesigned champions", () => {
   it.each([
     ["hero-squad", "skin-modern-hero"],
     ["sky-pirates", "skin-modern-pirates"],
-    ["sun-dynasty", "skin-modern-sun"],
     ["grand-prix", "skin-modern-racing"],
   ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
     expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
@@ -122,23 +119,7 @@ describe("costumes on the redesigned champions", () => {
     }
   });
 
-  it.each([["astrabun", "wa-no-kokoro", "#fff3c4"]] as const)(
-    "%s, %s: the moon behind its head is seen from behind",
-    (id, skin, moon) => {
-      const disc = () =>
-        part(id, skin, "up", "wings")
-          .split("<circle")
-          .some((c) => c.includes("data-backdrop") && c.includes(moon));
-      expect(disc(), "today").toBe(false);
-      useRedesign(id, POLISHED[id]!);
-      expect(disc()).toBe(true);
-    },
-  );
-
-  it.each([
-    ["starlight-idol", "#d79a4e", "the ukulele"],
-    ["hua-yun", "#c8a060", "the tea basket"],
-  ] as const)(
+  it.each([["starlight-idol", "#d79a4e", "the ukulele"]] as const)(
     "pangrove, %s (%s): %s is on its back in profile",
     (skin, own) => {
       expect(part("pangrove", skin, "left", "wings"), "today").not.toContain(
@@ -148,32 +129,6 @@ describe("costumes on the redesigned champions", () => {
       expect(part("pangrove", skin, "left", "wings")).toContain(own);
     },
   );
-
-  it("Tidefin's flower crown is of flowers in profile too", () => {
-    const petals = () =>
-      part("tidefin", "alma-mexicana", "left", "flame").split("<circle").length;
-    const today = petals();
-    useRedesign("tidefin", POLISHED.tidefin!);
-    expect(petals()).toBeGreaterThan(today * 4);
-  });
-
-  it("Pangrove's parasol is on its pole in every view", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    for (const [dir, layer] of [
-      ["down", carriedLayer("pangrove")],
-      ["left", "body"],
-      ["up", "scarf"],
-    ] as const) {
-      const prop = part("pangrove", "wa-no-kokoro", dir, layer).split(
-        'data-prop="pole"',
-      )[1]!;
-      const [, y] = /L[\d.]+ ([\d.]+)" fill="none" stroke="#7a5a3a"/.exec(
-        prop,
-      )!;
-      const [, rim] = /M[\d.]+ ([\d.]+)Q[^"]*" fill="#d8283e"/.exec(prop)!;
-      expect(Number(y), dir).toBeLessThan(Number(rim));
-    }
-  });
 
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [
@@ -203,38 +158,6 @@ describe("costumes on the redesigned champions", () => {
       part("pangrove", "starlight-idol", "down", "flame"),
     )!;
     expect(Number(flower[1])).toBeGreaterThan(110);
-  });
-
-  it("Tidefin's koi hat is one koi, lying the same way from behind", () => {
-    useRedesign("tidefin", POLISHED.tidefin!);
-    const mouth = (dir: View) => {
-      const [, x] = /<ellipse cx="([\d.]+)"[^>]*rx="3.4"/.exec(
-        part("tidefin", "wa-no-kokoro", dir, "flame"),
-      )!;
-      return Number(x);
-    };
-    expect(mouth("down")).toBeLessThan(80);
-    expect(mouth("up")).toBeCloseTo(200 - mouth("down"), 0);
-  });
-
-  it("Astrabun's moon hangs at one height in every view", () => {
-    useRedesign("astrabun", POLISHED.astrabun!);
-    const [front, side, back] = (["down", "left", "up"] as const).map(
-      (dir) =>
-        /data-backdrop="[\d.]+ ([-\d.]+)/.exec(
-          part("astrabun", "wa-no-kokoro", dir, "wings"),
-        )![1],
-    );
-    expect(side).toBe(front);
-    expect(back).toBe(front);
-  });
-
-  it("Astrabun's pampas has inked plumes", () => {
-    useRedesign("astrabun", POLISHED.astrabun!);
-    const plumes = part("astrabun", "wa-no-kokoro", "down", "flame").match(
-      /data-plume="1"[^>]*stroke="#[^"]+" stroke-width/g,
-    );
-    expect(plumes).toHaveLength(2);
   });
 
   it("Pangrove's golden sap has one stem, not the body's sprout too", () => {
