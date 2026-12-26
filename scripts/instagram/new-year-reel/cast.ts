@@ -20,7 +20,18 @@ import {
 } from "../christmas-reel/rig";
 import { blinking, breathe, hop } from "../christmas-reel/cast";
 import { partyHat, type PAPERS } from "./party-hat";
-import { BURST, FUSE, LAUNCH, POPS, RETURN, TITLE } from "./story";
+import {
+  BURST,
+  FUSE,
+  GRIN,
+  LAUNCH,
+  LIFT,
+  LOOK,
+  POPS,
+  RETURN,
+  TITLE,
+  TOUCH,
+} from "./story";
 
 const MOODS: Mood[] = ["normal", "happy", "hurt", "focus"];
 const HATS: Partial<Record<CharacterId, keyof typeof PAPERS>> = {
@@ -31,7 +42,6 @@ const HATS: Partial<Record<CharacterId, keyof typeof PAPERS>> = {
 export const CAST: [CharacterId, View][] = [
   ["auralynx", "down"],
   ["lumoth", "down"],
-  ["cindrake", "left"],
   ["mystowl", "down"],
   ["tidefin", "down"],
   ["coilemur", "down"],
@@ -57,7 +67,9 @@ export interface Actor {
 }
 
 /** Where the rocket stands, and where it is once it has gone up. */
-export const ROCKET = { x: 752, foot: 1740 };
+export const ROCKET = { x: 625, foot: 1740, size: 2.4 };
+/** From the rocket's foot to its head (its cone), at its size. */
+export const ROCKET_TALL = 70 * ROCKET.size;
 export const BURST_AT = { x: 560, y: 430 };
 /** The rocket's climb, 0 on the ground to 1 at the burst. */
 export const climb = (t: number) => ease(t, LAUNCH, BURST);
@@ -67,7 +79,7 @@ export function rocketAt(t: number) {
   const q = k * k;
   return {
     x: lerp(ROCKET.x, BURST_AT.x, q) + 12 * Math.sin(k * 5),
-    y: lerp(ROCKET.foot - 70, BURST_AT.y, q),
+    y: lerp(ROCKET.foot - ROCKET_TALL, BURST_AT.y, q),
     gone: t >= BURST,
   };
 }
@@ -150,55 +162,67 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   return { id: "lumoth", view: "down", at: { x, y: ground, size }, pose: p };
 }
 
-/** Cindrake swings its burning tail onto the fuse, watches the rocket go
- *  up, and turns round to us, beaming, after the burst. */
-export const CINDRAKE_TURN = BURST + 0.9;
+/**
+ * Cindrake lights the rocket with its tail, told so it reads without sound
+ * (story.ts): it faces us the whole film (its front view, mirrored so the
+ * tail is on the rocket's side), looks at the rocket, grins at us, lifts its
+ * tail as the flame grows, swings the flame down onto the fuse's end and
+ * watches it there, then hops back with its ears covered, and cheers.
+ */
+export const CINDRAKE_AT = { x: 890, y: 1680, size: 380, flip: true };
+/** The tail's turn that lays its flame on the snow beside its feet. */
+export const TAIL_DOWN = 1.75;
+/** The tail's flame tip, as a share of its part's box. */
+export const TIP = { fx: 1, fy: 0.1 };
+/** How bright the tail's flame burns: it grows as the tail lifts, flares at
+ *  the touch, and settles once the fuse has caught. */
+export const flameOf = (t: number) =>
+  0.25 +
+  0.55 * ease(t, LIFT, LIFT + 0.3) * (1 - ease(t, FUSE, FUSE + 0.4)) +
+  0.6 * bump(t, TOUCH - 0.05, TOUCH + 0.35);
 export function cindrake(t: number): Actor {
-  const at = { x: 905, y: 1680, size: 380, flip: true };
-  if (t >= CINDRAKE_TURN) {
-    // Turned to us: a little hop as it lands from the turn, then cheering.
-    const p = filmPose();
-    const rise = 0.14 * (1 - spring(t, CINDRAKE_TURN, 0.45));
-    p.sx *= 1 + rise * 0.7;
-    p.sy *= 1 - rise;
-    const joy = cheer(t);
-    p.armL = 2.0 * joy * (0.85 + 0.15 * Math.sin(t * 9));
-    p.armR = -1.8 * joy * (0.85 + 0.15 * Math.sin(t * 9));
-    hop(p, t, [CINDRAKE_TURN + 0.5, CINDRAKE_TURN + 1.1], 8, 0.4);
-    breathe(p, t, 1.1);
-    p.mood = "happy";
-    return {
-      id: "cindrake",
-      view: "down",
-      at: { x: at.x, y: at.y, size: at.size },
-      pose: p,
-    };
-  }
   const p = filmPose();
-  // The tail sweeps back and down onto the fuse's end, and away.
-  const swing = bump(t, FUSE - 0.35, FUSE + 0.35);
-  p.tail = 0.05 * Math.sin(t * 3) + 0.9 * swing;
-  p.head = 0.1 * swing;
-  // Waiting for it: bouncing on its feet. Then it watches the rocket climb,
-  // (on this flipped rig a negative turn lifts the snout)
-  // head back, eyes wide, and cheers at the burst.
-  hop(p, t, [FUSE + 0.55, FUSE + 0.95, FUSE + 1.35], 5, 0.32);
-  const watch = ease(t, LAUNCH, LAUNCH + 0.3);
-  p.head -= 0.4 * watch;
+  // On this mirrored front view a positive turn of the head leans it toward
+  // the tail's side, where the rocket and the fuse are.
+  const atRocket =
+    ease(t, LOOK, LOOK + 0.2) * (1 - ease(t, GRIN - 0.12, GRIN + 0.08));
+  const lift = ease(t, LIFT, LIFT + 0.3);
+  const down = ease(t, TOUCH - 0.3, TOUCH);
+  const away = ease(t, FUSE, FUSE + 0.35);
+  p.tail =
+    0.05 * Math.sin(t * 3) * (1 - lift) +
+    -0.35 * lift * (1 - down) +
+    TAIL_DOWN * down * (1 - away);
+  p.tailSize = 1 + 0.14 * lift * (1 - away);
+  const watching =
+    ease(t, TOUCH - 0.35, TOUCH - 0.15) *
+    (1 - ease(t, FUSE + 0.05, FUSE + 0.25));
+  p.head = 0.26 * atRocket + 0.2 * watching;
+  // Hops back from it and covers its ears till the rocket is away.
+  const ears =
+    ease(t, FUSE + 0.1, FUSE + 0.3) *
+    (1 - ease(t, LAUNCH + 0.25, LAUNCH + 0.5));
+  p.armL = 2.7 * ears;
+  p.armR = -2.7 * ears;
+  hop(p, t, [FUSE + 0.12], 9, 0.36);
+  p.x = -16 * ease(t, FUSE + 0.12, FUSE + 0.45);
+  // Waiting, then watching it climb; the burst and its cheer.
   const joy = cheer(t);
-  p.armL += 2.0 * joy;
-  p.armR += 1.8 * joy;
-  hop(p, t, [BURST + 0.1], 9, 0.4);
+  p.armL += 2.0 * joy * (0.85 + 0.15 * Math.sin(t * 9));
+  p.armR -= 1.8 * joy * (0.85 + 0.15 * Math.sin(t * 9));
+  hop(p, t, [BURST + 0.1, BURST + 0.75, BURST + 1.35], 8, 0.4);
   breathe(p, t, 1.1);
   p.mood =
-    t > LAUNCH && t < BURST + 0.35
-      ? "normal"
-      : joy > 0.2
-        ? "happy"
-        : t > FUSE + 0.4
-          ? "focus"
-          : "normal";
-  return { id: "cindrake", view: "left", at, pose: p };
+    t >= GRIN && t < LIFT + 0.25
+      ? "happy"
+      : t >= TOUCH - 0.35 && t < FUSE + 0.1
+        ? "focus"
+        : ears > 0.5 && t < LAUNCH + 0.15
+          ? "hurt"
+          : joy > 0.2 || t > TITLE
+            ? "happy"
+            : "normal";
+  return { id: "cindrake", view: "down", at: CINDRAKE_AT, pose: p };
 }
 
 /** Mystowl, a night owl: up past midnight, a party horn at the burst. */
@@ -247,7 +271,7 @@ export function tidefin(t: number): Actor {
   return {
     id: "tidefin",
     view: "down",
-    at: { x: 925, y: 1320, size: 280 },
+    at: { x: 815, y: 1290, size: 275 },
     pose: p,
   };
 }
@@ -267,7 +291,7 @@ export function coilemur(t: number): Actor {
   return {
     id: "coilemur",
     view: "down",
-    at: { x: 585, y: 1715, size: 300 },
+    at: { x: 985, y: 1365, size: 255 },
     pose: p,
   };
 }

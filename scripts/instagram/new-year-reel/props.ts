@@ -77,14 +77,23 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
 }
 
 /** The rocket: a red and gold tube with a cone, on its stick. */
-export function rocket(g: G, x: number, foot: number, t: number, stickOut = 0) {
+export function rocket(
+  g: G,
+  x: number,
+  foot: number,
+  t: number,
+  stickOut = 0,
+  size = 1,
+) {
   const h = 62,
     w = 20;
   g.save();
   g.translate(x, foot);
+  g.scale(size, size);
   g.lineJoin = "round";
   g.strokeStyle = INK;
-  g.lineWidth = 2;
+  // The pen stays near its usual width at any size.
+  g.lineWidth = 2.6 / size;
   // The stick.
   g.fillStyle = "#b48a5a";
   g.fillRect(w / 2 - 1, -h + 20, 4, h + stickOut);
@@ -121,14 +130,15 @@ export function fuse(
     ay = end.y;
   const bx = x - 6,
     by = foot - 18;
+  // It lies on the snow in a long lazy curl, nearer us in the middle.
   const at = (k: number) => [
-    ax + (bx - ax) * k,
-    ay + (by - ay) * k - 14 * Math.sin(Math.PI * k),
+    ax + (bx - ax) * k + 10 * Math.sin(Math.PI * 2 * k),
+    ay + (by - ay) * k + 30 * Math.sin(Math.PI * k),
   ];
   g.save();
   g.lineCap = "round";
   g.strokeStyle = "#5a4636";
-  g.lineWidth = 3;
+  g.lineWidth = 4;
   g.beginPath();
   for (let i = 0; i <= 20; i++) {
     const k = burnt + ((1 - burnt) * i) / 20;
@@ -140,7 +150,7 @@ export function fuse(
   g.restore();
   if (burnt > 0 && burnt < 1) {
     const [sx, sy] = at(burnt);
-    glow(g, sx, sy, 34, "255,200,110", 0.85);
+    glow(g, sx, sy, 44, "255,200,110", 0.9);
     g.save();
     g.globalCompositeOperation = "lighter";
     for (let i = 0; i < 10; i++) {

@@ -8,8 +8,11 @@ import {
   loadCast,
   lumoth,
   mystowl,
+  flameOf,
   ROCKET,
+  ROCKET_TALL,
   rocketAt,
+  TIP,
   splash as splashAt,
   tidefin,
   type Actor,
@@ -17,6 +20,7 @@ import {
 import { paintBackdropLayers } from "../christmas-reel/backdrop";
 import {
   canvas,
+  bump,
   clamp01,
   ellipse,
   ease,
@@ -46,6 +50,7 @@ import {
   PULL,
   THERE,
   TITLE,
+  TOUCH,
   WIDE,
 } from "./story";
 
@@ -163,11 +168,32 @@ const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
   { t: PULL, x: 292, y: 1440, zoom: 2.05 },
   { t: WIDE, x: 540, y: 960, zoom: 1.0 },
   { t: LEAN, x: 540, y: 960, zoom: 1.0 },
-  { t: THERE, x: 762, y: 1355, zoom: 1.7 },
-  { t: BACK, x: 762, y: 1355, zoom: 1.72 },
+  { t: THERE, x: 800, y: 1463, zoom: 2.1 },
+  { t: BACK, x: 800, y: 1463, zoom: 2.12 },
   { t: HOME, x: 540, y: 960, zoom: 1.0 },
 ];
+/** The close framing on Cindrake and the rocket (THERE to BACK). */
+const CLOSE = { x: 800, y: 1463, zoom: 2.12 };
 function camera(t: number) {
+  // Up with the rocket: it stays in the picture as the camera opens out to
+  // the whole sky for the burst; a small shake as it leaves the snow.
+  if (t > BACK && t < HOME) {
+    const k = ease(t, BACK, HOME);
+    const zoom = Math.exp(lerp(Math.log(CLOSE.zoom), 0, k));
+    const r = rocketAt(t);
+    const half = H / 2 / zoom,
+      halfW = W / 2 / zoom;
+    const shake =
+      7 *
+      Math.exp(-(t - LAUNCH) * 9) *
+      Math.sin((t - LAUNCH) * 70) *
+      (t > LAUNCH ? 1 : 0);
+    return {
+      zoom,
+      x: Math.min(W - halfW, Math.max(halfW, lerp(CLOSE.x, W / 2, k))) + shake,
+      y: Math.min(H - half, Math.max(half, r.y + 170)),
+    };
+  }
   let i = 0;
   while (i + 1 < SHOTS.length && SHOTS[i + 1].t <= t) i++;
   const a = SHOTS[i],
@@ -231,7 +257,7 @@ export async function makeFilm() {
   };
 
   // The fuse's end lies exactly where Cindrake's tail tip lands at FUSE.
-  const fuseEnd = spot(cindrake(FUSE), "tail", 1, 0.1);
+  const fuseEnd = spot(cindrake(TOUCH), "tail", TIP.fx, TIP.fy);
 
   /** `drop` lowers the words, for a story still clear of Instagram's top bar. */
   function frame(t: number, drop = 0) {
@@ -282,25 +308,26 @@ export async function makeFilm() {
     put(c, my);
     friendShadow(c, ti);
     put(c, ti);
+    // Coilemur stands back, right of Tidefin, out of the lighting's way.
+    friendShadow(c, co);
+    put(c, co);
     friendShadow(c, ci);
     put(c, ci);
 
     friendShadow(c, au);
     put(c, au);
-    friendShadow(c, co);
-    put(c, co);
     // The rocket on clear snow in front, between Coilemur and Cindrake, in
     // sight from the start: the tail lights its fuse, the spark runs, it goes.
     const burnt = clamp01((t - FUSE) / (LAUNCH - FUSE));
     // One drawing from standing to flying: its foot rises with it, the stick
     // slides out of the snow, and its shade fades over a fifth of a second.
     if (!r.gone) {
-      const foot = t < LAUNCH ? ROCKET.foot : r.y + 70;
+      const foot = t < LAUNCH ? ROCKET.foot : r.y + ROCKET_TALL;
       const shade = 1 - ease(t, LAUNCH, LAUNCH + 0.2);
       if (shade > 0) {
         c.save();
         c.globalAlpha = shade;
-        roundShadow(c, ROCKET.x, ROCKET.foot, 26);
+        roundShadow(c, ROCKET.x, ROCKET.foot, 26 * ROCKET.size);
         c.restore();
       }
       rocket(
@@ -308,10 +335,19 @@ export async function makeFilm() {
         t < LAUNCH ? ROCKET.x : r.x,
         foot,
         t,
-        Math.min(30, ROCKET.foot - foot),
+        Math.min(30, (ROCKET.foot - foot) / ROCKET.size),
+        ROCKET.size,
       );
     }
-    fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t, fuseEnd);
+    // (fuse() ties on 18 px above the foot it is given: the big tube's base.)
+    fuse(
+      c,
+      ROCKET.x + 14,
+      ROCKET.foot - 18 * (ROCKET.size - 1),
+      t < FUSE ? 0 : burnt,
+      t,
+      fuseEnd,
+    );
     // The moth flies: a soft, wide, faint shade under it, fainter the higher.
     {
       const hi = clamp01((-lu.pose.y * lu.at.size) / 100 / 400);
@@ -372,9 +408,62 @@ export async function makeFilm() {
 
     // The sparkler in Auralynx's paw, and the moth on its way round it.
     // The moth first, then the sparkler held in front of it.
+    // The tail's flame: it grows as the tail lifts, and where it rests on the
+    // fuse a burst of sparks lights Cindrake's face and the snow.
+    {
+      const tip = spot(ci, "tail", TIP.fx, TIP.fy);
+      const f = flameOf(t);
+      glow(g, tip.x, tip.y, 36 + 40 * f, "255,170,70", 0.5 * f);
+      glow(g, tip.x, tip.y, 14 + 12 * f, "255,236,180", 0.6 * f);
+      const hit = bump(t, TOUCH - 0.02, TOUCH + 0.4);
+      if (hit > 0) {
+        glow(g, tip.x, tip.y - 120, 210, "255,190,110", 0.22 * hit);
+        g.save();
+        g.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 16; i++) {
+          const a = -Math.PI * (0.1 + 0.8 * ((i * 0.618) % 1));
+          const age = clamp01((t - TOUCH) / 0.45);
+          const d = 10 + 60 * age * (0.6 + 0.4 * ((i * 0.37) % 1));
+          ellipse(
+            g,
+            tip.x + Math.cos(a) * d,
+            tip.y + Math.sin(a) * d + 40 * age * age,
+            2.2,
+            2.2,
+            `rgba(255,226,150,${0.9 * (1 - age)})`,
+          );
+        }
+        g.restore();
+      }
+    }
+    // Lift-off: fire and a puff of smoke at its foot.
+    if (t > LAUNCH - 0.08 && t < LAUNCH + 1.4) {
+      const a = t - LAUNCH;
+      glow(
+        g,
+        ROCKET.x,
+        ROCKET.foot - 10,
+        90,
+        "255,170,80",
+        0.7 * bump(t, LAUNCH - 0.08, LAUNCH + 0.35),
+      );
+      for (let i = 0; i < 7; i++) {
+        const k = clamp01(a / 1.3);
+        const dx = (i - 3) * 22 * (0.4 + k),
+          dy = -10 - 30 * k * (0.5 + ((i * 0.43) % 1));
+        ellipse(
+          g,
+          ROCKET.x + dx,
+          ROCKET.foot + dy,
+          26 + 30 * k,
+          18 + 20 * k,
+          `rgba(214,220,238,${0.55 * (1 - k) * clamp01(a / 0.06)})`,
+        );
+      }
+    }
     // The rocket's fire on its way up (the rocket itself is with the cast).
     if (t >= LAUNCH && !r.gone) {
-      drawTrail(g, r.x, r.y + 52, ROCKET.foot, t);
+      drawTrail(g, r.x, r.y + ROCKET_TALL - 18 * ROCKET.size, ROCKET.foot, t);
     }
     put(g, lu);
     sparkler(g, paw.x, paw.y, t, -0.75);
