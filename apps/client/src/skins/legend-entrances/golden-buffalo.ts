@@ -12,7 +12,9 @@ import {
   type G,
   type Stage,
 } from "../signature/shapes";
-import { drawBuffalo, type Body } from "./buffalo-body";
+import { drawBuffaloBody } from "./buffalo-body";
+import { drawBuffaloHead } from "./buffalo-head";
+import type { Body, Pose } from "./buffalo-tones";
 import { drawRice } from "./golden-rice";
 
 /**
@@ -27,6 +29,8 @@ import { drawRice } from "./golden-rice";
 const LENGTH = 2.4;
 const THERE = 0.62,
   STAMP = 0.92;
+/** Where its hoof comes down: the ring runs out, and the rice up, from here. */
+const HOOF = { x: 52, y: 0 };
 /** Where it is first seen, and how small. */
 const FAR = { x: -84, y: -44, size: 0.34 };
 const DUST = { ink: 0xa77b3c, base: 0xf6dfa8, lit: 0xfff6d8 };
@@ -61,8 +65,8 @@ function drumRings(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   for (const late of plain ? [0] : [0, 0.1, 0.2]) {
     const k = span(t, STAMP + late, STAMP + late + 0.55);
     if (k <= 0 || k >= 1) continue;
-    const r = mix(20, 94, easeOut(k)),
-      c = s.at({ x: 0, y: 3 });
+    const r = mix(12, 82, easeOut(k)),
+      c = s.at(HOOF);
     g.lineStyle(
       mix(4.4, 1.4, k) * s.u,
       0xffd65a,
@@ -96,9 +100,8 @@ export const GOLDEN_BUFFALO: DrawnEntrance = {
             y: foot.y + (dy - dx * Math.sin(brake) * 0.6) * size - hop * size,
           }),
       },
-      rear = life(t, STAMP - 0.22, STAMP - 0.08, STAMP - 0.07, STAMP),
+      rear = life(t, STAMP - 0.3, STAMP - 0.17, STAMP - 0.06, STAMP),
       toss =
-        -0.22 * rear +
         0.2 * life(t, STAMP - 0.02, STAMP + 0.05, STAMP + 0.1, STAMP + 0.34) +
         0.03 * Math.sin(t * 3);
     softPool(
@@ -117,18 +120,17 @@ export const GOLDEN_BUFFALO: DrawnEntrance = {
       { x: foot.x - 8 * size, y: foot.y, w: 164 * size },
       0.75 * smoothstep(0.05, 0.3, t),
     );
-    drawBuffalo(
-      faded(g, smoothstep(0, 0.16, t)),
-      body,
-      {
+    const pose: Pose = {
         gait,
         run,
         paw: rear,
         toss,
         glow: smoothstep(STAMP, STAMP + 0.2, t),
       },
-      plain,
-    );
-    drawRice(g, s, t - STAMP - 0.04, plain);
+      seen = faded(g, smoothstep(0, 0.16, t));
+    drawBuffaloBody(seen, body, pose, plain);
+    drawRice(g, s, t - STAMP - 0.04, HOOF.x, plain);
+    // Its head hangs over the rice.
+    drawBuffaloHead(seen, body, pose, plain);
   },
 };

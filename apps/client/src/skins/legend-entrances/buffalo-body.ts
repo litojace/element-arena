@@ -1,4 +1,5 @@
 import { mix } from "../fx-timing";
+import { faded } from "../signature/pens";
 import {
   arc,
   disc,
@@ -10,41 +11,15 @@ import {
   type G,
   type Pt,
 } from "../signature/shapes";
+import { GOLD, HAIR, SILK, type Body, type Pose } from "./buffalo-tones";
 
 /**
- * The Golden Buffalo itself (golden-buffalo.ts plays it): a water buffalo
- * from its side, its face turned to the player, horns like a moon lying on
- * its back, the sun of the Đông Sơn drums on its flank.
+ * The Golden Buffalo's body (golden-buffalo.ts plays it): a water buffalo
+ * from its side, deep in the belly, the sun of the Đông Sơn drums on its
+ * flank.
  */
-const GOLD = {
-  ink: 0x5a2c08,
-  base: 0xf2b43a,
-  lit: 0xffe594,
-  shade: 0xcf8426,
-  far: 0xb06a1e,
-};
-const HORN = { ink: 0x4a2a12, base: 0xfff0cc, shade: 0xd9b27a };
 const HOOF = 0x5b3418;
-const SILK = { ink: 0x5a0f14, base: 0xd8342f, lit: 0xff7a5a };
 const BELL = { ink: 0x3d2a10, base: 0xb98a34, lit: 0xf6dc8a };
-
-/** Where a point of the buffalo is on the screen, and how long a unit is. */
-export interface Body {
-  at: (x: number, y: number) => Pt;
-  u: number;
-}
-/** How it stands at a moment. */
-export interface Pose {
-  /** Where in its gallop it is (radians), and how much of one it does. */
-  gait: number;
-  run: number;
-  /** How high its near forefoot is held (0 to 1). */
-  paw: number;
-  /** How far its head is turned down (radians; up is negative). */
-  toss: number;
-  /** How bright the drum's sun on its flank burns (0 to 1). */
-  glow: number;
-}
 
 /** Hip to hoof: `x` where it hangs, `y` where it leaves the body. */
 interface Leg {
@@ -58,18 +33,23 @@ const LEGS: Leg[] = [
   { x: -58, y: -44, beat: 2.6, far: true },
   { x: 32, y: -42, beat: 0.4, far: true },
   { x: -76, y: -46, beat: 3.4, far: false },
-  { x: 50, y: -44, beat: 1.2, far: false },
+  { x: 55, y: -46, beat: 1.2, far: false },
 ];
+
+const NEAR_FORE = LEGS[3];
 
 function leg(g: G, b: Body, l: Leg, { gait, run, paw }: Pose) {
   const swing = Math.sin(gait + l.beat) * run,
-    lift =
-      Math.max(0, Math.cos(gait + l.beat)) * 13 * run +
-      (!l.far && l.x > 0 ? 17 * paw : 0),
-    foot = { x: l.x + 24 * swing + 0.4 * lift, y: -lift - (l.far ? 4 : 0) },
+    lift = Math.max(0, Math.cos(gait + l.beat)) * 13 * run,
+    // The near foreleg is held out to stamp, the knee high.
+    held = !l.far && l.x > 0 ? paw : 0,
+    foot = {
+      x: l.x + 24 * swing + 0.4 * lift + 32 * held,
+      y: -lift - (l.far ? 4 : 0) - 15 * held,
+    },
     knee = {
-      x: mix(l.x, foot.x, 0.55) + 0.45 * lift,
-      y: mix(l.y, foot.y, 0.55),
+      x: mix(l.x, foot.x, 0.55) + 0.45 * lift + 4 * held,
+      y: mix(l.y, foot.y, 0.55) - 9 * held,
     },
     p = ({ x, y }: Pt) => b.at(x, y);
   solidShape(
@@ -105,11 +85,11 @@ const TRUNK: Pt[] = [
   { x: 24, y: -95 },
   { x: 52, y: -90 },
   { x: 74, y: -74 },
-  { x: 70, y: -46 },
-  { x: 46, y: -33 },
-  { x: 0, y: -28 },
-  { x: -48, y: -32 },
-  { x: -88, y: -42 },
+  { x: 70, y: -44 },
+  { x: 46, y: -28 },
+  { x: 0, y: -21 },
+  { x: -48, y: -25 },
+  { x: -88, y: -40 },
 ];
 
 function trunk(g: G, b: Body, plain: boolean) {
@@ -119,16 +99,16 @@ function trunk(g: G, b: Body, plain: boolean) {
   // The belly's shade, and the light along its back.
   g.fillStyle(GOLD.shade).fillPoints(
     shape([
-      { x: -93, y: -52 },
-      { x: -50, y: -46 },
-      { x: 0, y: -42 },
-      { x: 44, y: -48 },
-      { x: 70, y: -58 },
-      { x: 67, y: -46 },
-      { x: 45, y: -34 },
-      { x: 0, y: -29.4 },
-      { x: -47, y: -33.4 },
-      { x: -86, y: -43 },
+      { x: -93, y: -50 },
+      { x: -50, y: -41 },
+      { x: 0, y: -36 },
+      { x: 44, y: -43 },
+      { x: 70, y: -57 },
+      { x: 67, y: -44 },
+      { x: 45, y: -29 },
+      { x: 0, y: -22.4 },
+      { x: -47, y: -26.4 },
+      { x: -86, y: -41 },
     ]),
     true,
   );
@@ -212,9 +192,9 @@ function tail(g: G, b: Body, { gait, run, toss }: Pose) {
   const q = turned(line[3], (-s * Math.PI) / 60 + 1.1 * run, b.u);
   solidShape(
     g,
-    [q(-2, -2), q(-5, 6), q(-1, 15), q(4, 7), q(2, -2)],
-    SILK.base,
-    SILK.ink,
+    [q(-2, -3), q(-6, 6), q(-1, 16), q(5, 7), q(2, -3)],
+    HAIR,
+    GOLD.ink,
     1.2 * b.u,
   );
 }
@@ -246,137 +226,24 @@ function collar(g: G, b: Body, gait: number, run: number) {
   disc(g.fillStyle(BELL.ink), clap.x, clap.y, 2.6 * b.u);
 }
 
-/** The face, turned to the player. */
-function head(g: G, b: Body, { toss }: Pose, plain: boolean) {
-  // It drops its head to swing it: the horns stay under the rider's bar.
-  const p = turned(b.at(93, -59 + 38 * Math.abs(toss)), toss, b.u),
-    both = (draw: (x: (v: number) => number) => void) => {
-      for (const way of [-1, 1]) draw((v) => v * way);
-    };
-  // Ears, under the horns.
-  both((x) => {
-    solidShape(
-      g,
-      roundOff(
-        [p(x(15), -6), p(x(28), -9), p(x(37), -2), p(x(27), 4), p(x(16), 2)],
-        3,
-      ),
-      GOLD.shade,
-      GOLD.ink,
-      1.5 * b.u,
-    );
-  });
-  // The horns: out, up, and in again.
-  both((x) => {
-    const line = [
-      p(x(7), -14),
-      p(x(27), -15),
-      p(x(43), -24),
-      p(x(45), -37),
-      p(x(35), -45),
-    ];
-    solidShape(
-      g,
-      limb(line, (k) => mix(7.4, 0.5, k ** 1.3) * b.u, plain ? 9 : 14),
-      HORN.base,
-      HORN.ink,
-      1.8 * b.u,
-    );
-    if (plain) return;
-    for (const k of [0.22, 0.36, 0.5, 0.64]) {
-      const c = limb(line, (q) => mix(7.4, 0.5, q ** 1.3) * b.u, 50),
-        i = Math.round(k * 50);
-      g.lineStyle(1.1 * b.u, HORN.shade).strokePoints([c[i], c[101 - i]]);
-    }
-  });
-  solidShape(
-    g,
-    roundOff(
-      [
-        p(-16, -17),
-        p(0, -20),
-        p(16, -17),
-        p(20, -2),
-        p(14, 14),
-        p(16, 27),
-        p(0, 34),
-        p(-16, 27),
-        p(-14, 14),
-        p(-20, -2),
-      ],
-      plain ? 2 : 4,
-    ),
-    GOLD.base,
-    GOLD.ink,
-    1.9 * b.u,
-  );
-  // Light on its brow, a tuft between the horns.
-  g.fillStyle(GOLD.lit).fillPoints(
-    roundOff(
-      [p(-10, -13), p(0, -16), p(9, -13), p(4, 2), p(0, 13), p(-5, 2)],
-      3,
-    ),
-    true,
-  );
-  solidShape(
-    g,
-    [
-      p(-8, -19),
-      p(-4, -11),
-      p(-1, -15),
-      p(3, -8),
-      p(5, -15),
-      p(9, -18),
-      p(0, -22),
-    ],
-    SILK.base,
-    SILK.ink,
-    1.1 * b.u,
-  );
-  // The muzzle, its nostrils and a gold ring.
-  solidShape(
-    g,
-    roundOff(
-      [p(-14, 18), p(0, 14), p(14, 18), p(15, 27), p(0, 33), p(-15, 27)],
-      plain ? 2 : 4,
-    ),
-    0xffe2b4,
-    GOLD.ink,
-    1.2 * b.u,
-  );
-  g.fillStyle(GOLD.ink);
-  both((x) => {
-    const n = p(x(6), 20.5);
-    g.fillEllipse(n.x, n.y, 4.6 * b.u, 3.6 * b.u, 10);
-  });
-  g.lineStyle(3.4 * b.u, GOLD.ink).strokePoints(
-    arc(p(0, 24), 5 * b.u, 5.4 * b.u, 0.1, Math.PI - 0.1, 9),
-  );
-  g.lineStyle(1.7 * b.u, 0xffd23c).strokePoints(
-    arc(p(0, 24), 5 * b.u, 5.4 * b.u, 0.1, Math.PI - 0.1, 9),
-  );
-  // Eyes that mean it, under a set brow.
-  both((x) => {
-    const e = p(x(10.5), 3);
-    g.fillStyle(0x2a1206).fillEllipse(e.x, e.y, 8.4 * b.u, 9.6 * b.u, 16);
-    const w = p(x(10.5) - 1.6, 1);
-    disc(g.fillStyle(0xffffff), w.x, w.y, 1.9 * b.u);
-    solidShape(
-      g,
-      [p(x(4), -1), p(x(16), -7), p(x(17), -4), p(x(5), 2)],
-      GOLD.ink,
-      GOLD.ink,
-      0.6 * b.u,
-    );
-  });
+/** The near foreleg as it is held out: over the chest and the bell, its
+ *  shoulder one with the body. */
+function stampingLeg(g: G, b: Body, pose: Pose) {
+  if (pose.paw < 0.02) return;
+  const pen = faded(g, Math.min(1, pose.paw * 5)),
+    joint = b.at(NEAR_FORE.x + 1, NEAR_FORE.y - 1);
+  leg(pen, b, NEAR_FORE, pose);
+  disc(pen.fillStyle(GOLD.base), joint.x, joint.y, 13.4 * b.u);
 }
 
-export function drawBuffalo(g: G, b: Body, pose: Pose, plain: boolean) {
+/** All of it but its head, which hangs over what grows at its feet
+ *  (buffalo-head.ts). */
+export function drawBuffaloBody(g: G, b: Body, pose: Pose, plain: boolean) {
   tail(g, b, pose);
   for (const l of LEGS) leg(g, b, l, pose);
   trunk(g, b, plain);
   saddle(g, b, plain);
   sunMark(g, b, pose.glow, plain);
   collar(g, b, pose.gait, pose.run);
-  head(g, b, pose, plain);
+  stampingLeg(g, b, pose);
 }

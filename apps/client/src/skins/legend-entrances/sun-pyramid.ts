@@ -275,7 +275,7 @@ export const SUN_PYRAMID: DrawnEntrance = {
       plain ? 5 : 11,
     );
     rays(ground, low, t, plain);
-    contactShadow(under, s, { x: 0, y: -4, w: 214 }, 0.7 * a * (1 - gone));
+    contactShadow(under, s, { x: 0, y: 1, w: 214 }, a * (1 - gone));
     for (let i = 0; i < COURSES; i++) drawCourse(ground, low, i, t, plain);
     inlay(ground, low, t, plain);
     cap(ground, low, t);

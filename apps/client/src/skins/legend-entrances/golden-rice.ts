@@ -35,26 +35,30 @@ export const RICE: Stalk[] = [-1, 1].flatMap((way) =>
 function stalk(g: G, s: Stage, r: Stalk, i: number, t: number, plain: boolean) {
   const up = pop(span(t, 0, 0.26));
   if (up <= 0) return;
-  const sway =
-      3 * Math.sin(t * 5 + i) + 9 * Math.exp(-3 * t) * Math.sin(t * 16 + i),
+  // It grows whole: as short a leaf as the stalk it is on.
+  const grown = Math.min(1, up),
+    way = r.way * grown,
+    sway =
+      grown *
+      (3 * Math.sin(t * 5 + i) + 9 * Math.exp(-3 * t) * Math.sin(t * 16 + i)),
     h = r.tall * up,
     line: Pt[] = [
       { x: r.x, y: r.y },
-      { x: r.x + r.way * 2 + sway * 0.3, y: r.y - h * 0.6 },
-      { x: r.x + r.way * 8 + sway * 0.8, y: r.y - h },
-      { x: r.x + r.way * 19 + sway, y: r.y - h * 0.94 },
-      { x: r.x + r.way * 26 + sway, y: r.y - h * 0.66 },
+      { x: r.x + way * 2 + sway * 0.3, y: r.y - h * 0.6 },
+      { x: r.x + way * 8 + sway * 0.8, y: r.y - h },
+      { x: r.x + way * 19 + sway, y: r.y - h * 0.94 },
+      { x: r.x + way * 26 + sway, y: r.y - h * 0.66 },
     ],
     at = line.map(s.at);
   // Blades at its foot.
-  for (const way of plain ? [r.way] : [-1, 1])
+  for (const side of plain ? [Math.sign(r.way)] : [-1, 1])
     solidShape(
       g,
       limb(
         [
           at[0],
-          s.at({ x: r.x + way * 7, y: r.y - h * 0.34 }),
-          s.at({ x: r.x + way * 16 + sway * 0.4, y: r.y - h * 0.42 }),
+          s.at({ x: r.x + side * 7 * grown, y: r.y - h * 0.34 }),
+          s.at({ x: r.x + side * 16 * grown + sway * 0.4, y: r.y - h * 0.42 }),
         ],
         (k) => mix(2.4, 0.3, k) * s.u,
         5,
@@ -89,11 +93,17 @@ function stalk(g: G, s: Stage, r: Stalk, i: number, t: number, plain: boolean) {
     }
 }
 
-/** The whole field, from the buffalo's hoof outward. */
-export function drawRice(g: G, s: Stage, t: number, plain: boolean) {
+/** The whole field, outward from `hoof`, `t` seconds after it came down. */
+export function drawRice(
+  g: G,
+  s: Stage,
+  t: number,
+  hoof: number,
+  plain: boolean,
+) {
   for (const [i, r] of RICE.entries()) {
     if (plain && i % EACH_SIDE === 3) continue;
-    const from = Math.abs(r.x) / 102;
-    stalk(g, s, r, i, t - 0.28 * from, plain);
+    const far = Math.abs(r.x - hoof) / 150;
+    stalk(g, s, r, i, t - 0.32 * far, plain);
   }
 }

@@ -39,8 +39,9 @@ const BRASS = {
 const WOOD = { ink: 0x2c1509, base: 0xa8482c, lit: 0xd97b4a, shade: 0x74301e };
 const IRON = 0x3d3a4c;
 /** Where the barrel is hung, and how it is aimed (radians, up). */
-const PIVOT = { x: -92, y: -46 },
-  AIM = -0.42;
+const PIVOT = { x: -92, y: -48 },
+  /** Past the captain's head, not at it. */
+  AIM = -0.78;
 /** How far along the barrel its mouth is. */
 const BARREL = 66;
 
@@ -215,25 +216,24 @@ function fuse(g: G, s: Stage, dx: number, t: number) {
 }
 
 /** The flash at the mouth: a burst of points, there and gone. */
-function flash(g: G, s: Stage, t: number) {
+function flash(g: G, s: Stage, c: Pt, t: number) {
   const k = span(t, FIRES - 0.03, FIRES + 0.24),
     a = Math.sin(Math.PI * k ** 0.55);
   if (a <= 0.01) return;
-  const c = mouthAt(0),
-    burst = (r: number) =>
-      Array.from({ length: 22 }, (_, i) => {
-        const at = AIM + (i / 22) * TAU,
-          // Longest the way it fires.
-          d =
-            r *
-            mix(0.5, 1, k) *
-            (i % 2 ? 0.52 : 1) *
-            (0.75 + 0.6 * Math.max(0, Math.cos(at - AIM)));
-        return s.at({
-          x: c.x + 8 + Math.cos(at) * d,
-          y: Math.max(-112, c.y + Math.sin(at) * d),
-        });
+  const burst = (r: number) =>
+    Array.from({ length: 22 }, (_, i) => {
+      const at = AIM + (i / 22) * TAU,
+        // Longest the way it fires.
+        d =
+          r *
+          mix(0.5, 1, k) *
+          (i % 2 ? 0.52 : 1) *
+          (0.75 + 0.6 * Math.max(0, Math.cos(at - AIM)));
+      return s.at({
+        x: c.x + 5 + Math.cos(at) * d,
+        y: Math.max(-112, c.y + Math.sin(at) * d),
       });
+    });
   g.fillStyle(0xf0642e, 0.9 * a).fillPoints(burst(40), true);
   g.fillStyle(0xffc53a, a).fillPoints(burst(30), true);
   g.fillStyle(0xfffbe0, a).fillPoints(burst(18), true);
@@ -268,8 +268,8 @@ export const SKY_CANNON: DrawnEntrance = {
       plain ? 4 : 9,
     );
     contactShadow(gun, s, { x: -90 + dx, y: 2, w: 64 }, 0.8);
-    drawTreasure(g, s, mouthAt(12), since, 0.73, plain);
-    drawCloudShot(g, s, mouthAt(12), since, 1.05, plain);
+    drawTreasure(g, s, mouthAt(dx), since, 0.73, plain);
+    drawCloudShot(g, s, mouthAt(dx), since, 1.05, plain);
     wheel(gun, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
     carriage(gun, lifted, dx);
     barrel(
@@ -281,6 +281,6 @@ export const SKY_CANNON: DrawnEntrance = {
     );
     fuse(gun, lifted, dx, t);
     wheel(gun, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
-    flash(g, s, t);
+    flash(g, s, mouthAt(dx), t);
   },
 };

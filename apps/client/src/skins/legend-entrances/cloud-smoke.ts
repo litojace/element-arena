@@ -13,6 +13,8 @@ const CLOUD = {
 };
 /** Each puff: where it rolls to, how large it gets, and how late it is. */
 const PUFFS = [
+  { x: -30, y: -94, r: 12, late: 0 },
+  { x: -8, y: -92, r: 17, late: 0 },
   { x: 20, y: -78, r: 21, late: 0 },
   { x: 48, y: -84, r: 24, late: 0.03 },
   { x: 78, y: -86, r: 24, late: 0.07 },
