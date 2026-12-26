@@ -13,6 +13,7 @@ import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 import { commandFlagsMotif } from "./ultimate-motifs/command-flags";
 import { goldenBambooMotif } from "./ultimate-motifs/golden-bamboo";
 import { palmHatMotif } from "./ultimate-motifs/palm-hat";
+import { lightBehind } from "./light-behind";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3731,8 +3732,8 @@ function legendaryGroundAura(f: Frame, collection: string | Heritage["mark"], mo
 function legendaryBodyLight(f: Frame) {
   const { s, t } = f;
   const breathe = auraBreath(f);
-  // A soft light behind the shoulders.
-  f.under.fillStyle(f.c, 0.07 + 0.05 * breathe).fillCircle(f.x, f.chest, f.headR * 1.7);
+  // A soft light behind the shoulders, gone before its rim.
+  lightBehind(f.under, { x: f.x, y: f.chest }, f.headR * 1.9, f.c, 0.2 + 0.12 * breathe);
   // Two glints rise either side of the body, fading in and out.
   for (const side of [-1, 1]) {
     const k = (t / 1700 + (side > 0 ? 0.5 : 0)) % 1;
