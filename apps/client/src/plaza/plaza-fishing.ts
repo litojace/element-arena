@@ -562,7 +562,7 @@ export function createFishing(deps: FishingDeps) {
       }
       drawBobber(g, B.x, y, dip);
     },
-    /** Over the bodies: the rod in the angler's hands, the line, and "!" over the head. */
+    /** Over the bodies: the rod in the angler's hands, the line. */
     drawRod(
       g: CanvasRenderingContext2D,
       me: { x: number; y: number; z: number },
@@ -670,6 +670,12 @@ export function createFishing(deps: FishingDeps) {
         g.fillText(MISSED, me.x, y);
         g.restore();
       }
+    },
+    /** The bite's signal, over the night too: never dimmed by it. */
+    drawSignal(
+      g: CanvasRenderingContext2D,
+      me: { x: number; y: number; z: number },
+    ) {
       // "!" over the angler's head while the bite lasts.
       if (phase === "bite" && t < PLAZA_FISHING.windowMs / 1000) {
         const s = 1 + Math.max(0, 0.35 - t) * 1.5,

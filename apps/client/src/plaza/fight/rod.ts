@@ -6,7 +6,7 @@
  * the rings under the rod to its tip. It bends with the tension.
  */
 import type { FightView } from "../plaza-fishing";
-import { mouthOf, type FishSpot } from "./fish";
+import { mouthOf, roundSnout, type FishSpot } from "./fish-pose";
 import { mix, tackleScale, type Scene } from "./scene";
 
 type G = CanvasRenderingContext2D;
@@ -104,22 +104,61 @@ function turned(
   g.stroke();
 }
 
-/** The line, from the tip to the fish's mouth: slack it sags, tight it
- * hums, near snapping it goes red. */
+/** Whether the line comes to it from behind: it faces away from the rod. */
+export const lineBehind = (v: FightView, f: FishSpot, s: Scene) =>
+  (curve(v, s).at(1).x - f.x) * f.dir < 0;
+
+/** How the line looks now: taut, slack, or red as it nears snapping. */
+function lineState(v: FightView) {
+  return {
+    hot: v.strain > 0 || v.tension >= 0.93,
+    slack: v.tension < v.lo,
+  };
+}
+/** Stroke a run of the line; `path` lays it out, `dy` lower. */
+function strokeLine(g: G, v: FightView, s: Scene, path: (dy: number) => void) {
+  const { hot, slack } = lineState(v),
+    a0 = g.globalAlpha;
+  g.lineCap = "round";
+  // A dark edge under it, so it reads over the bright bank and glints.
+  g.strokeStyle = "rgba(6,34,56,.55)";
+  g.lineWidth = (hot ? 3.6 : 2.8) * (0.7 + s.h / 1300);
+  path(0.6);
+  g.stroke();
+  g.strokeStyle = hot ? "#ff786e" : "#ffffff";
+  g.globalAlpha = a0 * (slack ? 0.75 : 1);
+  g.lineWidth = (hot ? 2 : 1.4) * (0.7 + s.h / 1300);
+  path(0);
+  g.stroke();
+  g.globalAlpha = a0;
+}
+
+/** The line's last bit, over the fish: from its brow round to its mouth. */
+export function drawLineEnd(g: G, v: FightView, f: FishSpot, s: Scene) {
+  const { brow, bend } = roundSnout(f),
+    m = mouthOf(f);
+  strokeLine(g, v, s, (dy) => {
+    g.beginPath();
+    g.moveTo(brow.x, brow.y + dy);
+    g.quadraticCurveTo(bend.x, bend.y + dy, m.x, m.y + dy);
+  });
+}
+
+/** The line, from the tip to the fish's mouth (to its brow, from behind):
+ * slack it sags, tight it hums, near snapping it goes red. */
 export function drawLine(
   g: G,
   v: FightView,
   f: FishSpot,
   s: Scene,
   clock: number,
+  behind = false,
 ) {
   const tip = curve(v, s).at(1),
-    m = mouthOf(f),
-    hot = v.strain > 0 || v.tension >= 0.93,
-    slack = v.tension < v.lo,
-    hum = hot && !s.calm ? Math.sin(clock * 90) * 2.5 : 0,
-    a0 = g.globalAlpha;
-  const path = (dy: number) => {
+    m = behind ? roundSnout(f).brow : mouthOf(f),
+    { hot, slack } = lineState(v),
+    hum = hot && !s.calm ? Math.sin(clock * 90) * 2.5 : 0;
+  strokeLine(g, v, s, (dy) => {
     g.beginPath();
     g.moveTo(tip.x, tip.y + dy);
     if (slack)
@@ -136,21 +175,9 @@ export function drawLine(
         m.x,
         m.y + dy,
       );
-  };
-  g.lineCap = "round";
-  // A dark edge under it, so it reads over the bright bank and glints.
-  g.strokeStyle = "rgba(6,34,56,.55)";
-  g.lineWidth = (hot ? 3.6 : 2.8) * (0.7 + s.h / 1300);
-  path(0.6);
-  g.stroke();
-  g.strokeStyle = hot ? "#ff786e" : "#ffffff";
-  g.globalAlpha = a0 * (slack ? 0.75 : 1);
-  g.lineWidth = (hot ? 2 : 1.4) * (0.7 + s.h / 1300);
-  path(0);
-  g.stroke();
-  g.globalAlpha = a0;
+  });
   // Where it cuts the water.
-  if (!s.low && !v.thrash) {
+  if (!s.low && f.foam <= 0) {
     g.strokeStyle = "rgba(244,252,255,.65)";
     g.lineWidth = 1.1;
     g.beginPath();

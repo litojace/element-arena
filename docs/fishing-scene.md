@@ -27,9 +27,9 @@ comic's backdrops are ([scenery-style.md](scenery-style.md)).
   the line runs from the reel through the rings to the tip. The reel's
   spool wears the fish's tier.
 - **The fish** keeps its rarity's colours, never its own pattern: the server
-  says which fish it is only once it is landed. Breaking out, it is hauled
-  round to face the rod, so the line meets its mouth and never crosses its
-  face.
+  says which fish it is only once it is landed. It leaps the
+  way it swam. Facing away from the rod, the line comes from behind it, over
+  its brow and round its snout to its mouth, clear of its eye.
 
 The gauge, the rules, the timing and the server are as they were.
 
@@ -38,19 +38,20 @@ The gauge, the rules, the timing and the server are as they were.
 `apps/client/src/plaza/plaza-fight-view.ts` says in what order a frame is
 drawn. Its parts are in `plaza/fight/`:
 
-| File                | Its job                                                    |
-| ------------------- | ---------------------------------------------------------- |
-| `scene-frame.ts`    | The picture's size, horizon, light and lamps; the fit      |
-| `pieces.ts`         | The near pieces and their sizes                            |
-| `fight-pictures.ts` | Loads the pictures, with the Plaza's own                   |
-| `backdrop.ts`       | Lays them out for a screen and an hour; clouds and shimmer |
-| `life.ts`           | Lamp light, ripples, glints, fireflies                     |
-| `creatures.ts`      | The duck, in the hour's light, and the dragonflies         |
-| `fish.ts`           | The fish under the water and out of it                     |
-| `splash.ts`         | Wake, bubbles, the crown of water, foam, spray             |
-| `rod.ts`            | The rod, the reel and the line                             |
-| `gauge.ts`          | The tension gauge and how close the fish is                |
-| `paint/`            | The painters. Only the script loads them                   |
+| File                | Its job                                                     |
+| ------------------- | ----------------------------------------------------------- |
+| `scene-frame.ts`    | The picture's size, horizon, light and lamps; the fit       |
+| `pieces.ts`         | The near pieces and their sizes                             |
+| `fight-pictures.ts` | Loads the pictures, with the Plaza's own                    |
+| `backdrop.ts`       | Lays them out for a screen and an hour; clouds and shimmer  |
+| `life.ts`           | Lamp light, ripples, glints, fireflies                      |
+| `creatures.ts`      | The duck, in the hour's light, and the dragonflies          |
+| `fish-pose.ts`      | Where the fish is, its facing, a leap's timeline, its mouth |
+| `fish.ts`           | Draws the fish under the water and out of it                |
+| `splash.ts`         | Wake, bubbles, the crown of water, foam, spray              |
+| `rod.ts`            | The rod, the reel and the line                              |
+| `gauge.ts`          | The tension gauge and how close the fish is                 |
+| `paint/`            | The painters. Only the script loads them                    |
 
 ## Painted once
 
@@ -91,9 +92,11 @@ is slower and calmer, never empty.
 
 ## Nothing blinks
 
-The crown of water rises and sinks over a few frames, the fish comes about
-rather than flipping, and the close-up fades in at the bite and out over the
-Plaza at the end. What of a leaping fish is under the front wave shows only
+A leap is one timeline (`fish-pose.ts`): the foam comes up over the shape,
+the fish rises through it, thrashes, sinks behind the front wave, and the
+foam falls. The shape under the water stays below all the foam, faint until
+it is gone, and only then does the fish come about, over a few frames. The
+close-up fades in at the bite and out over the Plaza at the end. What of a leaping fish is under the front wave shows only
 as a dim shape through the water (`clipAtWater`). `fishing-scene.test.ts`
 holds these.
 

@@ -3,7 +3,7 @@
  * the crown it throws up, the foam, rings and spray when it breaks out.
  */
 import type { FightView } from "../plaza-fishing";
-import type { FishSpot } from "./fish";
+import type { FishSpot } from "./fish-pose";
 import type { Scene } from "./scene";
 
 type G = CanvasRenderingContext2D;
@@ -58,9 +58,7 @@ export function createSplash() {
     rings: Ring[] = [],
     bubbles: Drop[] = [];
   let was = false,
-    bubbleIn = 0,
-    /** How far the crown stands, 0 flat .. 1 whole: it rises and falls. */
-    up = 0;
+    bubbleIn = 0;
 
   /** Step each and draw it, letting go of those whose life is over. */
   function each(list: Drop[], dt: number, draw: (d: Drop) => void) {
@@ -84,7 +82,7 @@ export function createSplash() {
     near: boolean,
   ) {
     const { s } = f,
-      a0 = g.globalAlpha * up,
+      a0 = g.globalAlpha * f.foam,
       n = near ? 7 : 6,
       depth = near ? BOW : -7,
       /** Round the crown at u (-1 left .. 1 right), `rise` above the water. */
@@ -104,7 +102,7 @@ export function createSplash() {
             ? (near ? 11 + Math.abs(u) * 8 : 34 - Math.abs(u) * 6) *
               (1 + jig * 0.16)
             : (near ? 3 : 11) * edge;
-      const p = at(u, high * up);
+      const p = at(u, high * f.foam);
       rim.push(p);
       if (i % 2) peaks.push(p);
     }
@@ -209,22 +207,15 @@ export function createSplash() {
   }
 
   return {
-    /** Behind the fish: wake and bubbles, or the crown's far side. */
-    behind(
-      g: G,
-      v: FightView,
-      f: FishSpot,
-      sc: Scene,
-      clock: number,
-      dt: number,
-    ) {
+    /** On the water, under its shape: the wake and bubbles. */
+    wake(g: G, f: FishSpot, sc: Scene, clock: number, dt: number) {
       const { s } = f,
         a0 = g.globalAlpha;
-      if (!v.thrash && !sc.low) {
+      if (f.foam < 1 && !sc.low) {
         g.strokeStyle = "#f2fcff";
         g.lineCap = "round";
         for (const [i, side] of [-1, 1].entries()) {
-          g.globalAlpha = a0 * 0.42;
+          g.globalAlpha = a0 * 0.42 * (1 - f.foam);
           g.lineWidth = 1.6 * s;
           g.beginPath();
           g.moveTo(f.x + f.dir * 6 * s, f.y + side * 13 * s);
@@ -262,9 +253,20 @@ export function createSplash() {
         g.fill();
       });
       g.globalAlpha = a0;
-      up = Math.max(0, Math.min(1, up + (v.thrash ? dt / 0.1 : -dt / 0.22)));
-      if (up > 0) {
-        g.fillStyle = `rgba(6,52,78,${0.34 * up})`;
+    },
+    /** Behind the leaping fish: the crown's far side, spray and rings. */
+    behind(
+      g: G,
+      v: FightView,
+      f: FishSpot,
+      sc: Scene,
+      clock: number,
+      dt: number,
+    ) {
+      const { s } = f,
+        a0 = g.globalAlpha;
+      if (f.foam > 0) {
+        g.fillStyle = `rgba(6,52,78,${0.34 * f.foam})`;
         g.beginPath();
         g.ellipse(f.x, f.y + 13 * s, 66 * s, 12 * s, 0, 0, 7);
         g.fill();
@@ -313,13 +315,13 @@ export function createSplash() {
     },
     /** In front of it: the crown's near lip, low round its belly. */
     before(g: G, f: FishSpot, sc: Scene, clock: number) {
-      if (up > 0) crown(g, f, clock, sc.calm, true);
+      if (f.foam > 0) crown(g, f, clock, sc.calm, true);
     },
     /** A new fight: nothing left of the last one's. */
     reset() {
       spray.length = rings.length = bubbles.length = 0;
       was = false;
-      bubbleIn = up = 0;
+      bubbleIn = 0;
     },
   };
 }

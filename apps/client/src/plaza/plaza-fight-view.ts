@@ -16,11 +16,12 @@
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import { smoothstep } from "../animation/fade-curves";
 import { createBackdrop } from "./fight/backdrop";
-import { drawOut, drawSunk, drawUnder, fishAt } from "./fight/fish";
+import { drawOut, drawSunk, drawUnder } from "./fight/fish";
 import { drawGauge, type FightRoom } from "./fight/gauge";
 import { drawLife } from "./fight/life";
-import { drawLine, drawRod } from "./fight/rod";
+import { drawLine, drawLineEnd, lineBehind, drawRod } from "./fight/rod";
 import type { Scene } from "./fight/scene";
+import { createFishPose } from "./fight/fish-pose";
 import { clipAtWater, createSplash } from "./fight/splash";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import type { FightView } from "./plaza-fishing";
@@ -38,7 +39,8 @@ export interface FightFrame extends Scene {
 
 export function createFightView() {
   const backdrop = createBackdrop(),
-    splash = createSplash();
+    splash = createSplash(),
+    pose = createFishPose();
   let last = 0,
     /** The fight as last drawn, for the way out. */
     shown: FightView | null = null,
@@ -73,9 +75,14 @@ export function createFightView() {
     backdrop.draw(g, frame);
     drawLife(g, frame);
     backdrop.reeds(g, frame);
-    const f = fishAt(v, frame, time);
+    const f = pose.step(v, frame, time, dt),
+      behind = f.out > 0 && lineBehind(v, f, frame);
+    // What is under the water lies under all the foam.
+    splash.wake(g, f, frame, time, dt);
+    drawUnder(g, f, body, time, frame.night);
     splash.behind(g, v, f, frame, time, dt);
-    if (v.thrash) {
+    if (behind) drawLine(g, v, f, frame, time, true);
+    if (f.out > 0) {
       // Under the surface its shape shows dim through the water.
       g.save();
       clipAtWater(g, f, frame, false);
@@ -85,9 +92,10 @@ export function createFightView() {
       clipAtWater(g, f, frame, true);
       drawOut(g, f, body, time, calm);
       g.restore();
-    } else drawUnder(g, f, body, time, frame.night);
+    }
     splash.before(g, f, frame, time);
-    drawLine(g, v, f, frame, time);
+    if (behind) drawLineEnd(g, v, f, frame);
+    else drawLine(g, v, f, frame, time);
     drawRod(g, v, frame, time, tier);
     g.restore();
     // The gauge fades in as the fight opens, never pops.
@@ -114,7 +122,10 @@ export function createFightView() {
       else shown = null;
     },
     /** Spray, rings and bubbles start fresh with the next fight. */
-    reset: splash.reset,
+    reset() {
+      splash.reset();
+      pose.reset();
+    },
     /** Fishing is over: let the scene's canvas go. */
     release() {
       shown = null;

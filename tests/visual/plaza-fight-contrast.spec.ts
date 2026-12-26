@@ -31,7 +31,7 @@ for (const [name, night] of [
         const pictures = await load("fight/fight-pictures.ts");
         await pictures.fightPicturesReady();
         const { createFightView } = await load("plaza-fight-view.ts"),
-          { fishAt, mouthOf } = await load("fight/fish.ts");
+          { createFishPose, mouthOf } = await load("fight/fish-pose.ts");
         const w = 844,
           h = 390,
           ratio = 2,
@@ -53,6 +53,8 @@ for (const [name, night] of [
           // Each is a fight of its own: no splash left from the last one, and
           // the same spray every run.
           view.reset();
+          const pose = createFishPose();
+          let spot: any;
           let roll = 1;
           Math.random = () => (roll = (roll * 16807) % 2147483647) / 2147483647;
           const fish: number[] = [],
@@ -70,11 +72,16 @@ for (const [name, night] of [
                 hi: 0.72,
                 holding: true,
               };
-            view.draw(g, v, {
-              ...scene,
-              k: 1,
-              room: { gx: 36, gy0: 110, gy1: 300 },
-            });
+            // Up to this moment in frames, so a leap or a turn is finished.
+            for (let back = 12; back >= 0; back--) {
+              const at = { ...scene, time: time - back * 0.05 };
+              spot = pose.step(v, at, at.time, back === 12 ? 0 : 0.05);
+              view.draw(g, v, {
+                ...at,
+                k: 1,
+                room: { gx: 36, gy0: 110, gy1: 300 },
+              });
+            }
             const d = g.getImageData(0, 0, cv.width, cv.height).data,
               light = (x: number, y: number) => {
                 const p =
@@ -86,7 +93,7 @@ for (const [name, night] of [
                   0.0722 * lin(d[p + 2])
                 );
               };
-            const f = fishAt(v, scene, time),
+            const f = spot,
               body: number[] = [],
               round: number[] = [];
             for (let lx = -16; lx <= 28; lx += 4) {

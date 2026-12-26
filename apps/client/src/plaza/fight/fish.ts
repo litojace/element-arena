@@ -4,58 +4,10 @@
  * right as the scene is. It stays in its rarity's colours, never its own
  * pattern: which fish it is, the server says only once it is landed.
  */
-import type { FightView } from "../plaza-fishing";
-import { HORIZON } from "./scene-frame";
-import { mix, tackleScale, type Scene } from "./scene";
+import { sunkBy, type FishSpot } from "./fish-pose";
+import { mix } from "./scene";
 
 type G = CanvasRenderingContext2D;
-
-/** Where the fish is, how large, which way it swims (1 right, -1 left). */
-export interface FishSpot {
-  x: number;
-  y: number;
-  s: number;
-  dir: number;
-  /** How far its nose tips (radians, down is positive), out of the water. */
-  tilt: number;
-}
-/** Which way it faces as it swings from side to side (`dx` its speed): it
- * comes about over a few frames, never flips in one. */
-function turning(dx: number) {
-  const t = Math.max(-1, Math.min(1, dx * 4));
-  // Never edge-on, where it would thin to a line.
-  return (t < 0 ? -1 : 1) * Math.max(0.3, Math.abs(t));
-}
-/** The fish's place on the water for its progress (far to near). */
-export function fishAt(v: FightView, s: Scene, clock: number): FishSpot {
-  const { w, h } = s,
-    hz = h * HORIZON,
-    k = v.progress,
-    dx = Math.cos(clock * 1.3);
-  return {
-    x:
-      w * 0.36 +
-      Math.sin(clock * 1.3) * w * (0.18 - k * 0.07) +
-      (v.thrash ? Math.sin(clock * 28) * (s.calm ? 3 : 10) : 0),
-    y: hz + (h - hz) * (0.14 + 0.58 * k),
-    s: (0.6 + k * 1.0) * tackleScale(s),
-    // Breaking out it is hauled round by the line, to face the rod.
-    dir: v.thrash ? 1 : turning(dx),
-    tilt: v.thrash
-      ? Math.sin(clock * (s.calm ? 5 : 14)) * (s.calm ? 0.1 : 0.25) - 0.2
-      : 0,
-  };
-}
-/** Where the line is hooked: its mouth. */
-export function mouthOf(f: FishSpot) {
-  const [mx, my] = [42, 1],
-    cos = Math.cos(f.tilt),
-    sin = Math.sin(f.tilt);
-  return {
-    x: f.x + f.dir * (mx * cos - my * sin) * f.s,
-    y: f.y + (mx * sin + my * cos) * f.s,
-  };
-}
 
 /** A fish's outline (head toward +x), its tail bent by `wag`. */
 export function fishPath(g: G, wag: number) {
@@ -85,11 +37,15 @@ export function drawUnder(
   clock: number,
   night: number,
 ) {
+  // Under a splash it is a faint shape, smaller as it leaves for the air.
+  const shown = (1 - f.foam * 0.7) * (1 - f.out);
+  if (shown <= 0) return;
   const wag = Math.sin(clock * 7) * 0.25,
-    a = g.globalAlpha;
+    a = g.globalAlpha * shown,
+    size = f.s * (1 - f.foam * 0.15);
   g.save();
   g.translate(f.x, f.y);
-  g.scale(f.s * f.dir, f.s);
+  g.scale(size * f.dir, size);
   g.lineJoin = "round";
   fishPath(g, wag);
   // At night the water is as dark as a shadow: the moon's pale light round
@@ -165,10 +121,10 @@ export function drawSunk(
   night: number,
 ) {
   g.save();
-  g.translate(f.x, f.y);
+  g.translate(f.x, f.y + sunkBy(f) * f.s);
   g.scale(f.s * f.dir, f.s);
   g.rotate(f.tilt);
-  g.globalAlpha *= 0.42;
+  g.globalAlpha *= 0.42 * f.out ** 3;
   g.fillStyle = mix(mix(colour, "#0b4f78", 0.72), "#0a1c46", night * 0.6);
   finPath(g, BELLY_FIN);
   g.fill();
@@ -189,7 +145,7 @@ export function drawOut(
     deep = mix(colour, "#33180c", 0.62),
     line = mix(colour, "#33180c", 0.72);
   g.save();
-  g.translate(f.x, f.y);
+  g.translate(f.x, f.y + sunkBy(f) * f.s);
   g.scale(f.s * f.dir, f.s);
   g.rotate(f.tilt);
   g.lineJoin = g.lineCap = "round";

@@ -5791,6 +5791,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
       drawTreeButterflies(g, TREES, time, seen);
     }
+    // Last: the one thing a player waits for reads the same at any hour.
+    if (!photo) fishing.drawSignal(g, P);
   }
   function starSkin(b: Figure) {
     return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
