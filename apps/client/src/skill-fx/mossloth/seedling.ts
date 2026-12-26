@@ -14,7 +14,7 @@ import type { HitFx, MoveFx } from "../move";
 import { GREEN, mossHit, mossOf } from "./moss";
 import { shedsMoss } from "./sheds";
 import { CLENCHED, snapper, stalk } from "./snapper";
-import { FALLEN } from "../../floor-marks/looks/plant";
+import { LEAVES } from "../../floor-marks/looks/plant";
 
 /**
  * Seedling: a mound with a sprout, then a bud, then a flytrap that yawns. It
@@ -159,7 +159,7 @@ function snaps(
     long = r * 0.45;
   rocks(fx, x, y, 7, [60, 180], [110, 250], { size: [1.8, 3.8] });
   let prey: Bitten | undefined;
-  fx.mark({ look: FALLEN, x, y, r: r * SHED });
+  fx.mark({ look: LEAVES, x, y, r: r * SHED });
   const lasts = fx.reduced ? 340 : SNAP;
   shot(lasts, (k) => {
     const ms = k * SNAP,

@@ -14,7 +14,7 @@ import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { plateHit } from "./plate";
-import { FALLEN } from "../../floor-marks/looks/plant";
+import { LEAVES } from "../../floor-marks/looks/plant";
 
 /**
  * Tunnel: a round burrow opens under Pangrove, earth heaped round its mouth,
@@ -173,7 +173,7 @@ function comesUp(
   dust(fx, x, y + 6, 6, [90, 190], { size: [11, 18] });
   fx.shake(140, 0.006);
   // The turf falls back as it was; what the burst shook down lies on it.
-  fx.mark({ look: FALLEN, x, y, r: r * STREWN });
+  fx.mark({ look: LEAVES, x, y, r: r * STREWN });
   const lasts = fx.reduced ? 360 : BURST;
   shot(lasts, (k) => {
     const ms = k * BURST,

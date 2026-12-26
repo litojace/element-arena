@@ -3,7 +3,7 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
-import { FALLEN } from "../floor-marks/looks/plant";
+import { GARDEN_LEFT } from "../floor-marks/looks/plant";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
@@ -408,7 +408,7 @@ export function gardenSnap(
     at = { x, y };
   fx.shake(200, 0.006);
   // Under the turf until that has gone (0.95 s).
-  fx.mark({ look: FALLEN, x, y, r: r * STREWN, life: 2.9 });
+  fx.mark({ look: GARDEN_LEFT, x, y, r: r * STREWN, life: 2.9 });
   // Petals and torn leaves thrown up as the ground opens.
   for (const v of VINES)
     fx.burst({

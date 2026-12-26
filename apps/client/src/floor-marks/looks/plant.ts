@@ -69,12 +69,9 @@ function bloom(g: G, at: Pt, r: number, turn: number, dry: number, a: number) {
   );
 }
 
-/** Wider than this a whole garden stood there, and flowers fell too (px). */
-const GARDEN = 80;
 /** What lies there: a few single things, spread over the ground. */
-function fallen({ x, y, r, seed, plain }: MarkView) {
-  const garden = r > GARDEN,
-    count = (garden ? 6 : 3) / (plain ? 2 : 1);
+function strewn({ x, y, r, seed, plain }: MarkView, garden: boolean) {
+  const count = (garden ? 6 : 3) / (plain ? 2 : 1);
   return Array.from({ length: Math.ceil(count) }, (_, i) => ({
     n: i,
     flower: garden && i % 2 === 0,
@@ -88,16 +85,15 @@ function fallen({ x, y, r, seed, plain }: MarkView) {
     size: 0.85 + 0.3 * hash(seed + i * 7),
   }));
 }
-
-/** Something grew here: a few leaves and flowers fell, wither and are gone. */
-export const FALLEN: MarkLook = {
+/** They fell, wither and are gone; a garden's flowers fell too. */
+const withering = (garden: boolean): MarkLook => ({
   life: 2.1,
   paint(g, m) {
     const { k, alpha, plain, seed } = m,
       dry = plain ? 0.5 : smoothstep(0.1, 0.8, k);
-    for (const { n, flower, at, turn, size } of fallen(m)) {
-      // Two of them stained the floor with their sap.
-      if (!plain && n < 2 && m.r > GARDEN) {
+    for (const { n, flower, at, turn, size } of strewn(m, garden)) {
+      // Two of a garden's stained the floor with their sap.
+      if (garden && !plain && n < 2) {
         const way = (seed + n) % WAYS;
         lay(g, `sap:${way}`, at, alpha, (g, a) =>
           softPatch(g, 24, way * 79, SAP, 0.3, a),
@@ -107,4 +103,8 @@ export const FALLEN: MarkLook = {
       else leaf(g, at, 21 * size, turn, dry, alpha);
     }
   },
-};
+});
+/** Something green was here: a few leaves. */
+export const LEAVES = withering(false);
+/** A whole garden stood here: leaves and flowers. */
+export const GARDEN_LEFT = withering(true);

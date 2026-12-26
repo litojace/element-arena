@@ -64,6 +64,7 @@ const HITS: [RaidBossId, RaidWarning["kind"][]][] = [
   ["gloomshade", ["pounce", "curse", "pulse"]],
   ["somnara", ["twin-dream", "falling-stars", "dream-sequence"]],
   ["prismatail", ["eclipse"]],
+  ["emberwing", ["ember-rain", "heat-mark"]],
   ["storm-twins", ["static-field", "thunderclap"]],
 ];
 const REACH = 200,
