@@ -370,9 +370,9 @@ export const HON_VIET_SKINS: ChampionSkin[] = (
 }));
 
 /**
- * Hero Squad (Epic): one squad, one language (a suit with a glowing chest
- * emblem on a white plate, a lit buckle), and a hero of its own for every
- * champion, drawn from its power. Every name and mark is original.
+ * Hero Squad (Epic): one squad, and a hero of its own for every champion: the
+ * suit and the gear for its power, with one small light on it. Every name and
+ * mark is original.
  */
 export const HERO_SQUAD_NAMES = {
   voltkit: "Volt Streak",
@@ -403,7 +403,7 @@ export const HERO_SQUAD_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "hero-squad",
   description:
-    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
+    "An original hero suit with the gear for its own power, one small light shining on it, and a star trail",
 }));
 
 /**

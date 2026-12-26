@@ -102,7 +102,11 @@ const crown = (k: Kit, stage: number, back: boolean) =>
         rim: 1.2,
       }) +
       opening(k, "stone", STEEL, "M0 -6.4L5 0L0 7L-5 0Z", [0, 0, 7]) +
-      line("M-1 -6L1.4 -1.4L-1.6 1L.8 6.6", STEEL.deep, 1.3));
+      line(
+        "M0 -6Q1 -2 0 1M0 1Q-1.6 2 -2.4 4M0 1Q1.6 2.4 1.6 5",
+        STEEL.deep,
+        1.3,
+      ));
 const WORN = {
   down: "translate(101 56) rotate(11)",
   up: "translate(99 56) rotate(-11)",

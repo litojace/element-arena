@@ -47,6 +47,7 @@ vi.mock("../../apps/client/src/battle/scene-deps", () => ({
 
 const { effect, petPowerText, surfaceEffect } =
   await import("../../apps/client/src/battle/scene-events");
+const { struckBody } = await import("../../apps/client/src/battle/ride-slide");
 const { setMyId, setState } =
   await import("../../apps/client/src/app/app-state");
 const { thisScreen } = await import("../../apps/client/src/battle/this-screen");
@@ -164,4 +165,44 @@ describe("a strike still playing when its caster goes into stealth", () => {
     for (const side of ["hider", "mate"])
       expect(strike(side).hidden).toEqual([320, 380]);
   });
+});
+
+describe("a damage number on a pushed fighter that goes into stealth", () => {
+  /** How far along a 200 px push it stands, hiding half way. */
+  function rides(viewer: string) {
+    const arena = new Arena("HIDE", "duel"),
+      hider = arena.add("hider", "Hider", "shadopus");
+    arena.add("foe", "Foe", "glacelle");
+    setMyId(viewer);
+    setState(arena.snapshot());
+    const slid = { x: 0, y: 0 },
+      body = struckBody(
+        { slidBy: () => slid, slidAt: () => ({ ...slid }) },
+        {
+          id: 1,
+          at: 0,
+          kind: "hit",
+          target: "hider",
+          x: 500,
+          y: 300,
+          color: 0,
+        },
+      );
+    slid.x = 90;
+    const seen = body();
+    hider.statuses.push({ kind: "stealth", until: 99 });
+    setState(arena.snapshot());
+    slid.x = 200;
+    return [seen, body()];
+  }
+  it("stays where the enemy last saw them", () =>
+    expect(rides("foe")).toEqual([
+      { x: 590, y: 300 },
+      { x: 590, y: 300 },
+    ]));
+  it("goes with them on their own screen", () =>
+    expect(rides("hider")).toEqual([
+      { x: 590, y: 300 },
+      { x: 700, y: 300 },
+    ]));
 });

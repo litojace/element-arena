@@ -18,7 +18,7 @@ const blade = (k: Kit) =>
     span: [-8, -80, 9, -30],
     rim: 1.5,
     inner: flat("M0 -98L8 -84V-24H0Z", STEEL.deep, 0.42),
-  }) + rune(STEEL, "M0 -36V-80M0 -46L-3.4 -50M0 -56L3.4 -60M0 -66L-3 -70", 1.4);
+  }) + rune(STEEL, "M0 -36V-50M0 -55V-68M0 -73V-80", 1.4);
 const candle = (k: Kit, name: string, x: number, y: number, tall: number) =>
   group(
     k.form(

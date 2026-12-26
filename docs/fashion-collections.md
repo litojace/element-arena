@@ -16,7 +16,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                  |
 | Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                           |
 | Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                              |
-| Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                         |
+| Hero Squad         | Epic / 3,500        | An original hero per champion in the suit and gear for its own power; one ornament of each glows softly, a star dash trail                                                                                                                             |
 | Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                    |
 | Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                          |
 | Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                      |
@@ -564,32 +564,12 @@ colossal head, marimba bars, a nopal in bloom, a floating garden).
 
 ## Epic: Hero Squad
 
-Original superheroes at 3,500 coins (`HERO_SQUAD_SKINS` in `shop.ts`,
-`hero-art.ts`). The squad shares one language: a suit with a glowing chest
-emblem on a white diamond plate and a lit belt buckle. Each hero shows its
-own power (`modern-designs.ts` for five of them, `modern-hero.ts` for the
-rest). Every name and mark is original; nothing borrows a published hero's.
-
-| Champion  | Hero           | Its own power, and what glows                                                      |
-| --------- | -------------- | ---------------------------------------------------------------------------------- |
-| Voltkit   | Volt Streak    | A winged visor; a lightning bolt running down the suit                             |
-| Cindrake  | Blaze Breaker  | A vented collar with magma lit in a run; its flame crest kept as the hero's hair   |
-| Tidefin   | Tide Guardian  | A fin-crested helm lit along its edge, a trident emblem, a belt of wave lights     |
-| Auralynx  | Prism Fist     | Crystal pauldrons, a gem emblem and a crystal on the brow                          |
-| Lumoth    | Lumina         | A lantern-core emblem, a glittering sash, a star tiara between the antennae        |
-| Mystowl   | Third Eye      | A star-lined high collar cape, a rune amulet, a circlet with a gem                 |
-| Terradon  | Iron Bulwark   | Stone pauldrons and chest plate with lava in the cracks, a horned helm             |
-| Duskveil  | Duskwatch      | A dark cape lit along its edge, a crescent emblem                                  |
-| Coilemur  | Magnetail      | A magnet emblem, coil stripes lit in a run, arc earpieces                          |
-| Pyranda   | Chestnut Comet | Aviator goggles with lit lenses, a launcher on the back with an ember at its mouth |
-| Glacelle  | Frost Sentinel | An ice crown whose spikes light in turn, a snowflake emblem, a frosted cape        |
-| Halcyra   | Skysight       | A targeting lens with a lit crosshair, a wing emblem, a streaming scarf            |
-| Sunbara   | Solar Flare    | The yuzu as a solar core ringed with running rays, a sun emblem, a short cape      |
-| Astrabun  | Moon Blink     | A crescent moon between the ears, a belt of moon phases lit in turn                |
-| Wombolder | Bulldozer      | A hard-hat helmet with a headlamp, a belt of hazard stripes running in light       |
-| Shadopus  | Inkshade       | An ink-drop emblem, a ninja headband with streaming tails, smoke pellets           |
-| Pangrove  | Leaf Ranger    | Leaf armour, a crown of leaves with lit veins                                      |
-| Mossloth  | Chrono Keeper  | A clock emblem whose hand sweeps in light, a pocket-watch chain, a gear halo       |
+Original superheroes at 3,500 coins (`HERO_SQUAD_SKINS` in `shop.ts`), drawn
+anew for the 2.0 bodies in `skins/tailored/hero-squad/`, one folder each. Every
+hero wears the working clothes of what it does for the squad and one small,
+steady light. The outfits, what glows, the real things behind them and the marks
+we never draw: [hero-squad-references.md](hero-squad-references.md). Every name
+and mark is original; nothing borrows a published hero's.
 
 A short star trail on a dash. Migration `20261118160000_hero_squad.sql` adds
 the skins and their set.
@@ -734,7 +714,7 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   for the Epic themes `campus`, `hero` and `kit`): light on the shoulders,
   shade at the hem and the sides, princess or side seams, a stitched hem and
   topstitching round the garment's edge in the cloth's own light. From
-  behind, a Hero Squad or Neon Campus back panel has sloped shoulders, a
+  behind, a Neon Campus back panel has sloped shoulders, a
   curved hem and a collar, and the panel or cape gains a yoke seam, a
   centre back seam and fold lines, so it reads as a jacket or a cape rather
   than a flat block. A see-through piece (Deep Glow's jelly bell) is not
@@ -761,45 +741,44 @@ the gold rim and clasp, a two-tone body, a summoned motif).
 | Glacelle | Deep Glow     | A frilled jelly collar and a bell cape trailing tendrils, dotted with twinkling lights; a jellyfish hairpin                                         |
 | Halcyra  | Paper Crane   | A crimson origami tabard with a paper obi and a crane folded on its back; a paper crane at the side of the head                                     |
 
-- **A signature prop per Hero Squad and Neon Campus skin** (`epic-props.ts`),
+- **A signature prop per Neon Campus skin** (`epic-props.ts`),
   big enough to read at battle size and changing the outline, its lit part
   in lume. The chibi head hides the shoulders from the front, so pieces sit
   at the hand (`held`), spread beside the body below the head and out past
   the line of the back in profile (`onBack`),
   or on a shaft across the back with the head beside the face (`slung`):
 
-| Champion  | Hero Squad prop                                                    | Neon Campus prop                                                                 |
-| --------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Voltkit   | Lightning-bolt fins off the visor                                  | An RGB gaming backpack, lit straps and side pockets                              |
-| Cindrake  | A molten greatsword on the back                                    | A great bubbling flask                                                           |
-| Tidefin   | A golden trident, prongs lit                                       | A striped swim ring round the waist                                              |
-| Auralynx  | Prism crystals rising off the back, beside the arms from the front | The school banner on a staff                                                     |
-| Lumoth    | A lantern staff, a cold white flame in an iron frame               | A big camera with a long lens, flash blinking                                    |
-| Mystowl   | A seer's staff with a crescent and star                            | A stack of books                                                                 |
-| Terradon  | A stone tower shield with lava cracks                              | The game ball                                                                    |
-| Duskveil  | Tattered night wings off the cape                                  | A stage-red velvet cape with tassels                                             |
-| Coilemur  | A horseshoe magnet on the back, sparking                           | A robot buddy clipped at its side                                                |
-| Pyranda   | Twin chestnut boosters, nozzles burning                            | A strawberry layer cake, candle lit                                              |
-| Glacelle  | Wings of ice shards, fanning backward in profile                   | Its choir robe flaring into a bell                                               |
-| Halcyra   | A long red scarf streaming in the wind                             | A longbow on the back                                                            |
-| Sunbara   | Tongues of fire at the cape's hem                                  | A paint palette and brush, paint glowing                                         |
-| Astrabun  | A moon staff in place of its mallet                                | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
-| Wombolder | A giant spanner on the back                                        | A watering can                                                                   |
-| Shadopus  | A katana on the back                                               | A giant magnifying glass                                                         |
-| Pangrove  | Two great lit-veined leaves off the back                           | Drumsticks crossed on the back                                                   |
-| Mossloth  | A great clock on the back, hands lit                               | A big striped pillow                                                             |
+| Champion  | Neon Campus prop                                                                 |
+| --------- | -------------------------------------------------------------------------------- |
+| Voltkit   | An RGB gaming backpack, lit straps and side pockets                              |
+| Cindrake  | A great bubbling flask                                                           |
+| Tidefin   | A striped swim ring round the waist                                              |
+| Auralynx  | The school banner on a staff                                                     |
+| Lumoth    | A big camera with a long lens, flash blinking                                    |
+| Mystowl   | A stack of books                                                                 |
+| Terradon  | The game ball                                                                    |
+| Duskveil  | A stage-red velvet cape with tassels                                             |
+| Coilemur  | A robot buddy clipped at its side                                                |
+| Pyranda   | A strawberry layer cake, candle lit                                              |
+| Glacelle  | Its choir robe flaring into a bell                                               |
+| Halcyra   | A longbow on the back                                                            |
+| Sunbara   | A paint palette and brush, paint glowing                                         |
+| Astrabun  | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
+| Wombolder | A watering can                                                                   |
+| Shadopus  | A giant magnifying glass                                                         |
+| Pangrove  | Drumsticks crossed on the back                                                   |
+| Mossloth  | A big striped pillow                                                             |
 
 Props are built like objects, not cut paper: each solid shape takes light at
 its top left and shade at its bottom right (`shadeProp`), and the props carry
 their construction (the watering can's riveted bands, label, filler cap and
 pierced rose; the cake's dripping cream tiers and strawberries; the camera's
-leather grip and ringed lens; the shield's iron rim and boss; the katana's
-pierced guard and cord; the clock's gear rim and pendulum...). Bake Club
-Chef's chestnut comes off (`heldOff`) so its cake sits in that hand. Astrabun's mallet is a held piece too (`data-held`), so Stargazer and Moon
-Blink take it off and hold their own piece along its line (`inMalletFrame`),
-turning with the paw in every view.
+leather grip and ringed lens...). Bake Club Chef's chestnut comes off
+(`heldOff`) so its cake sits in that hand. Astrabun's mallet is a held piece too
+(`data-held`), so Stargazer takes it off and holds its own piece along its line
+(`inMalletFrame`), turning with the paw in every view.
 
-Goggle and lens straps (Chestnut Comet, Lab Prodigy, Skysight) run round the
+Goggle straps (Lab Prodigy) run round the
 head in every view (`headStrap`): in profile they stop at the head's edge,
 and from behind they cross the back of the head.
 

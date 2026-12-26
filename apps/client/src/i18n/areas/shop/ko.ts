@@ -71,7 +71,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 수상 인형극 피날레",
   "shop.collection.hero-squad.skinText":
-    "능력이 보이는 오리지널 히어로 슈트, 빛나는 가슴 엠블럼, 빛나는 장비",
+    "오리지널 히어로 슈트와 능력에 맞는 장비, 그 위에 빛나는 작은 불빛 하나와 별 궤적",
   "shop.collection.neon-campus.skinText":
     "캐릭터마다 다른 동아리, 동아리 소품과 빛나는 포인트",
   "shop.collection.stars-stripes.skinText":

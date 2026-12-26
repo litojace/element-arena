@@ -135,24 +135,11 @@ describe("a redesigned champion in a costume", () => {
       .map(([, x]) => +x);
     return Math.min(...low);
   };
-  it.each([
-    ["mystowl", "hero-squad", "#1b1438"],
-    ["coilemur", "alma-mexicana", "#d83a8a"],
-  ] as const)(
+  it.each([["coilemur", "alma-mexicana", "#d83a8a"]] as const)(
     "keeps %s's cape (%s) off its legs and chest",
     (id, skin, color) => {
       useRedesign(id, POLISHED[id]!);
       expect(reachesTo(id, skin, color)).toBeGreaterThan(100);
     },
   );
-
-  it("slings Mystowl's staff behind it", () => {
-    const SHAFT = "#3a3070";
-    useRedesign("mystowl", POLISHED.mystowl!);
-    const { body, backpiece } = creatureLayers("mystowl", "down", "normal", {
-      skin: "mystowl-hero-squad",
-    }).layers;
-    expect(body).not.toContain(SHAFT);
-    expect(backpiece).toContain(SHAFT);
-  });
 });

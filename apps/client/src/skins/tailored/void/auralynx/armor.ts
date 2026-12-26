@@ -40,7 +40,12 @@ export const armor = (view: TailorView) => (k: Kit) =>
             { span: [89, 126, 111, 148], rim: 1.2 },
           ) +
           keyhole(k, "lock", "translate(100 135) scale(1.5)"),
-    back: () => rune(IRON, "M100 126V148M100 148H106M100 143H105", 1.6),
+    back: () =>
+      rune(
+        IRON,
+        "M100 133V149M100 149H106M100 144H105M100 123A5 5 0 1 1 100 133A5 5 0 1 1 100 123Z",
+        1.6,
+      ),
     hung: (k, dir) =>
       tassets(k, IRON, dir) +
       liftedSeated(

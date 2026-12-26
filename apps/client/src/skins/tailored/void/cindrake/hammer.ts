@@ -39,7 +39,11 @@ const block = (k: Kit, stage: number) =>
     ),
   ) +
   livingLight(line("M-21.4 -10V10", "#fff6d6", 2.2), IRON.rune) +
-  rune(IRON, "M-14 -5L-8 -1L-10 4M12 -8L15 -2L12 3L16 8", 1.2) +
+  rune(
+    IRON,
+    "M-15 -4Q-11 -3 -8 1M-11 -2.4Q-12 1 -11 4M12 -8Q15 -3 13 1Q12 5 15 8",
+    1.2,
+  ) +
   plate(k, "band", "M-4.6 -12.4H5V12.4H-4.6Z", IRON, {
     span: [-5, -12, 5, 12],
     rim: 1.2,
