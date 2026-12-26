@@ -32,7 +32,7 @@ export function lavaFloor(
   {
     /** How much of its size it has opened to. */
     grown = 1,
-    /** How much of its crust is left: 0 once it has crumbled away. */
+    /** How much of its crust is seen: 0 once it is one with the dark floor. */
     crust = 1,
     /** Where its points lie: `onDisc` for a hole, which tells of no reach. */
     round = onRing,
@@ -139,12 +139,18 @@ function meltedFloor(
     ring.fill(g);
   });
   if (crust <= 0) return;
-  // Plates of crust adrift on it; as it cools they grow and close.
+  // Plates of crust adrift on it; as it cools they grow and close. They go at
+  // their size: first to the tone of the floor that has gone out, or they would
+  // show through one another, then clear.
+  const melted = Math.min(1, 1.1 * (1 - crust)),
+    seen = alpha * Math.min(1, 10 * crust),
+    ink = mixColour(INK, COLD, melted),
+    tone = mixColour(CRUST, COLD, melted);
   for (let i = 0; i < plates; i++) {
     const a = (i / 9) * TAU + hash(seed + i) * 0.8,
       d = r * (0.46 + 0.36 * hash(seed + i * 5)),
       p = round(x, y, d, a),
-      s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot)) * crust;
+      s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot));
     const plate = (grow: number, down: number) =>
       Array.from({ length: 6 }, (_, c) => {
         const b = (c / 6) * TAU + hash(seed + i * 11),
@@ -154,7 +160,7 @@ function meltedFloor(
           y: p.y + down + Math.sin(b) * w * SQ,
         };
       });
-    g.fillStyle(INK, 0.8 * alpha).fillPoints(plate(1.5, 2), true);
-    g.fillStyle(CRUST, alpha).fillPoints(plate(0, 0), true);
+    g.fillStyle(ink, 0.8 * seen).fillPoints(plate(1.5, 2), true);
+    g.fillStyle(tone, seen).fillPoints(plate(0, 0), true);
   }
 }
