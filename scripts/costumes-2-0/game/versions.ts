@@ -8,8 +8,13 @@ import { GROUPS, tailoredLooks, type Group, type Version } from "../looks";
 const group = (process.env.GROUP ?? "hon-viet") as Group;
 if (!(group in GROUPS))
   throw new Error(`GROUP=${group}: one of ${Object.keys(GROUPS).join(", ")}`);
+/** One skin of the group on its own (SKIN=lumoth-goldmend), to tell which of
+ * them a cost comes from. */
+const only = process.env.SKIN,
+  skins = only ? GROUPS[group].filter((skin) => skin === only) : GROUPS[group];
+if (!skins.length) throw new Error(`SKIN=${only}: not in GROUP=${group}`);
 /** The skins worn: GROUP=mythicals for another group than the trial's. */
-export const WORN = { name: group, skins: GROUPS[group] };
+export const WORN = { name: group, skins };
 /** The Awakening stage they are worn at, STAGE=1 for the first. */
 export const STAGE = Number(process.env.STAGE) || 3;
 

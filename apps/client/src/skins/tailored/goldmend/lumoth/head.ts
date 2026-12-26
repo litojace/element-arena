@@ -64,14 +64,14 @@ const candles = (k: Kit, dir: TailorView["dir"], stage: number) => {
         ? [
             [124, 65, tall - 3],
             [76, 65.6, tall - 1],
-            [100, 62, tall + 2],
+            [100, 62, tall + 0.6],
           ]
         : [
             [70, 67.6, tall - 3],
             [130, 67.6, tall - 3],
             [84, 63.4, tall],
             [116, 63.4, tall],
-            [100, 61.6, tall + 4],
+            [100, 61.6, tall + 1.4],
           ];
   return row
     .map(([x, y, long], i) =>
