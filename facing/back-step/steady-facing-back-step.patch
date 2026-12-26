@@ -1,0 +1,1605 @@
+diff --git a/apps/client/src/animation/controller.ts b/apps/client/src/animation/controller.ts
+index 940bdc72..5ed8f09c 100644
+--- a/apps/client/src/animation/controller.ts
++++ b/apps/client/src/animation/controller.ts
+@@ -70,6 +70,9 @@ export interface AnimationPose {
+   hp: number;
+   speed: number;
+   angle: number;
++  /** The way it goes, where that isn't the way it faces: it walks backwards
++   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
++  moveAngle?: number;
+   dash: boolean;
+   jump: boolean;
+   victory?: boolean;
+diff --git a/apps/client/src/animation/footwork.ts b/apps/client/src/animation/footwork.ts
+new file mode 100644
+index 00000000..8e4b2bd4
+--- /dev/null
++++ b/apps/client/src/animation/footwork.ts
+@@ -0,0 +1,91 @@
++/**
++ * How a fighter's legs go when it doesn't walk the way it faces: in a fight it
++ * watches its aim (battle/steady-facing.ts) and backs away from a foe or goes
++ * round one. A step has a direction only in when the foot lifts: a walk swung
++ * by one sine looks the same forwards and backwards, and slides. So a
++ * back-step lifts each foot as it goes back and plants it as the body goes
++ * over it. Drawing only.
++ */
++
++/** The walk points away from the face past this (cosine between the two), and
++ * along with it past as much the other way; it goes sideways in between. */
++export const AWAY = 0.3;
++/** How long one way of stepping takes to become another (s). */
++const TURNS_INTO = 0.1;
++/** How far a leg swings (radians), and how high its foot lifts (rig units).
++ * Legs this short show a step by the lift: more than in a run, whose bounce
++ * says the rest. A heavy one's feet stay lower. */
++const LIGHT_STEP = { swing: 0.36, lifts: 5, rise: 2.2 };
++const HEAVY_STEP = { swing: 0.24, lifts: 3.4, rise: 1.3 };
++/** How far the body leans to the foe as it backs away (radians). */
++const GUARDED = 0.16;
++/** Seen from the front or back a leg can't swing along the walk: it splays a
++ * little, and the lift says the rest. */
++const SPLAY = 0.4;
++
++const TAU = Math.PI * 2;
++
++export interface Going {
++  /** The way it faces, and the way it goes (undefined: as it faces). */
++  angle: number;
++  moveAngle?: number;
++  /** On its feet and walking, in an attack's pose or not. */
++  walks: boolean;
++  /** Steps a second. */
++  pace: number;
++  heavy: boolean;
++  /** Drawn from its side. */
++  lateral: boolean;
++}
++
++/** What the pose takes from its feet. `share`: how much of the legs is theirs. */
++export interface Feet {
++  share: number;
++  legL: { turn: number; lift: number };
++  legR: { turn: number; lift: number };
++  /** The arms' swing against the legs, -1 to 1. */
++  arms: number;
++  rise: number;
++  /** How far the body leans the way it faces (radians), instead of its run's
++   * lean by `share`. */
++  lean: number;
++}
++
++/** `now` a step nearer to `goal`, at a steady pace. */
++const near = (now: number, goal: number, step: number) =>
++  now < goal ? Math.min(goal, now + step) : Math.max(goal, now - step);
++
++export class Footwork {
++  private back = 0;
++  private side = 0;
++  private phase = 0;
++
++  /** One frame of `dt` seconds. */
++  step(dt: number, going: Going): Feet | undefined {
++    const { angle, moveAngle, walks, pace, heavy, lateral } = going,
++      along =
++        walks && moveAngle !== undefined ? Math.cos(moveAngle - angle) : 1,
++      by = dt / TURNS_INTO;
++    this.back = near(this.back, along < -AWAY ? 1 : 0, by);
++    this.side = near(this.side, Math.abs(along) <= AWAY ? 1 : 0, by);
++    const share = Math.min(1, this.back + this.side);
++    if (!share) {
++      this.phase = 0;
++      return undefined;
++    }
++    this.phase = (this.phase + dt * pace * TAU) % TAU;
++    const [sin, cos] = [Math.sin(this.phase), Math.cos(this.phase)],
++      back = this.back / (this.back + this.side),
++      // Sideways the feet close and open: they lift, and hardly swing.
++      { swing, lifts, rise } = heavy ? HEAVY_STEP : LIGHT_STEP,
++      turn = sin * swing * (lateral ? back : SPLAY);
++    return {
++      share,
++      legL: { turn: -turn, lift: Math.max(0, -cos) * lifts },
++      legR: { turn, lift: Math.max(0, cos) * lifts },
++      arms: sin,
++      rise: Math.abs(cos) * rise,
++      lean: GUARDED * back,
++    };
++  }
++}
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index e12f2246..a90e4836 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -115,6 +115,8 @@ import {
+   swingLimbs,
+ } from "../champion-redesign/rig-limbs";
+ import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
++import { trailBack } from "../skins/trail-back";
++import { Footwork } from "./footwork";
+ import { RIG_TIER } from "./rig-depth";
+ import { TwinOrder } from "./twin-order";
+ import {
+@@ -311,6 +313,8 @@ export class FighterRig {
+   private lastRender = 0;
+   private blinkAt = 0;
+   private blinkUntil = 0;
++  /** Its feet when it backs away or goes round a foe (footwork.ts). */
++  private readonly footwork = new Footwork();
+   /** Spring state (angle, angular velocity) per follow-through part. */
+   private springs = new Map<Part, { a: number; v: number }>();
+   private particles: Particle[] = [];
+@@ -802,12 +806,9 @@ export class FighterRig {
+       this.character === "terradon" || this.character === "wombolder";
+     // Floating champions keep their feet tucked and glide instead of stepping.
+     const floats = HOVERING.includes(this.character);
+-    const step = Math.sin(
+-      t *
+-        Math.PI *
+-        2 *
+-        (heavy ? (state === "run" ? 4 : 3) : state === "run" ? 7 : 5),
+-    );
++    // Steps a second.
++    const stepsAt = (runs: boolean) => (heavy ? (runs ? 4 : 3) : runs ? 7 : 5);
++    const step = Math.sin(t * Math.PI * 2 * stepsAt(state === "run"));
+     const idle = Math.sin(now / 430);
+     const progress = Math.min(
+       1,
+@@ -953,7 +954,8 @@ export class FighterRig {
+       }
+       body.rotation = aimX * 0.055;
+       wings.rotation = -step * 0.045;
+-      scarf.rotation = aimX * 0.16;
++      // Cloth streams behind the walk, whichever way the face looks.
++      scarf.rotation = Math.cos(pose.moveAngle ?? pose.angle) * 0.16;
+       // A little bounce on every step (not for hoverers).
+       if (!floats) offsetY -= Math.abs(step) * (heavy ? 1 : 1.6);
+     }
+@@ -1076,6 +1078,40 @@ export class FighterRig {
+         offsetX += (Math.random() - 0.5) * 2;
+       }
+     }
++    // ---- Backing away or going round a foe: its feet go their own way.
++    const feet = reduced
++      ? undefined
++      : this.footwork.step(dt, {
++          angle: pose.angle,
++          moveAngle: pose.moveAngle,
++          walks: (moving || attack) && pose.speed > 12,
++          pace: stepsAt(pose.speed > speed * 0.65),
++          heavy,
++          lateral: isLateral(dir),
++        });
++    if (feet) {
++      const mix = (own: number, theirs: number) =>
++        own + (theirs - own) * feet.share;
++      if (!floats) {
++        for (const [part, leg, foot] of [
++          ["legL", legL, feet.legL],
++          ["legR", legR, feet.legR],
++        ] as const) {
++          leg.rotation = mix(leg.rotation, foot.turn);
++          leg.y = mix(leg.y, this.layer(dir, part)!.y - foot.lift);
++        }
++        const run = moving ? Math.abs(step) * (heavy ? 1 : 1.6) : 0;
++        offsetY += run * feet.share - feet.rise * feet.share;
++      }
++      if (attack) body.rotation += aimX * feet.lean * feet.share;
++      else {
++        body.rotation = mix(body.rotation, aimX * feet.lean);
++        if (!floats) {
++          armL.rotation = mix(armL.rotation, feet.arms * 0.3);
++          armR.rotation = mix(armR.rotation, -feet.arms * 0.3);
++        }
++      }
++    }
+     // ---- Signature idles.
+     if (this.character === "auralynx") {
+       if (!reduced) {
+@@ -2059,7 +2095,10 @@ export class FighterRig {
+     }
+     if (this.character === "tidefin" && moving && this.chance(7, dt)) {
+       this.emit({
+-        x: x - Math.cos(pose.angle) * 14 * sc + (Math.random() - 0.5) * 10 * sc,
++        x:
++          x +
++          Math.cos(trailBack(pose)) * 14 * sc +
++          (Math.random() - 0.5) * 10 * sc,
+         y: y + 16 * sc,
+         vx: (Math.random() - 0.5) * 10,
+         vy: -14 - Math.random() * 10,
+@@ -2160,6 +2199,7 @@ export class FighterRig {
+         now,
+         dt,
+         angle: pose.angle,
++        moveAngle: pose.moveAngle,
+         moving,
+         dashing: state === "dash",
+         hurt: state === "hurt",
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 2c231d4b..ec2ef137 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -139,6 +139,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
+ import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
+ import { FighterShadows } from "./fighter-shadow-layer";
+ import { MossRing } from "./moss-ring";
++import { SteadyFacing } from "./steady-facing";
+ import { drawPassiveCount } from "./passive-marks";
+ import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
+ import { lowHealthNow } from "../low-health";
+@@ -1151,6 +1152,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+    *  over a head) ease in and out by fighter and kind: blinks fade. */
+   private statusFades = new PresenceFades(100, 150);
+   private mossRing = new MossRing();
++  private steadyFacing = new SteadyFacing();
+   /** Orbs grow in when they appear and fade where they were when taken. */
+   private orbFades = new PresenceFades(150, 150);
+   private orbsShown = new Map<number, Orb>();
+@@ -2309,6 +2311,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         this.labels.delete(id);
+         this.positions.delete(id);
+         this.unseen.delete(id);
++        this.steadyFacing.forget(id);
+         this.plates.delete(id);
+       }
+     pollPad();
+@@ -3019,12 +3022,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         const casting =
+           rig.controller.state === "basic" ||
+           rig.controller.state.startsWith("skill") ||
+-          pose.charging;
+-        const turned =
+-          pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle;
++          pose.charging ||
++          // A breath goes on after its pose has let the legs run.
++          !!serverPlayer.channel;
++        const walk = pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined;
++        const turned = this.steadyFacing.angleOf(p.id, this.feelClock, {
++          aim: p.angle,
++          walk,
++          attacking: casting,
++          nextAttackIn: (serverPlayer.basicAt - serverTime) * 1000,
++          dashing: pose.dash,
++          charging: pose.dash && rig.controller.state.startsWith("skill"),
++          mine: p.id === myId,
++        });
+         pos.looks = facing(turned);
+         rig.render(
+-          { ...pose, angle: turned },
++          { ...pose, angle: turned, moveAngle: walk },
+           x,
+           y - jump,
+           this.feelClock,
+diff --git a/apps/client/src/battle/steady-facing.ts b/apps/client/src/battle/steady-facing.ts
+new file mode 100644
+index 00000000..050d28bf
+--- /dev/null
++++ b/apps/client/src/battle/steady-facing.ts
+@@ -0,0 +1,140 @@
++import { facing, type Facing } from "../animation/controller";
++
++/**
++ * Which way a fighter is drawn in a fight: to its aim for every attack, and
++ * where it walks when it only walks. Turning back between two shots of a burst
++ * made a fighter who walks one way and shoots another snap round several times
++ * a second, and a bot's small sidesteps did the same (25 Dec 2026). So it
++ * watches its aim until the burst is over, and other turns wait until they are
++ * meant. Drawing only: where shots go and what they hit never read this.
++ */
++
++/**
++ * After an attack a walking fighter faces its aim until its next basic could
++ * come, so a held attack button is one burst at any champion's pace. `late`
++ * is for a next shot a frame or a snapshot behind; the whole wait since the
++ * attack's pose stays between `least` and `most` (ms).
++ */
++export const WATCHES_AIM = { late: 90, least: 350, most: 600 };
++/** How far past a diagonal a new way has to be to turn to it (radians). */
++export const CLEAR_TURN = (12 * Math.PI) / 180;
++/** And for how long it has been so (ms). Your own fighter doesn't wait: it
++ * answers your thumb. */
++export const MEANT_AFTER = 100;
++
++export interface FighterHeading {
++  /** The way it aims. */
++  aim: number;
++  /** The way it walks, or undefined standing still. */
++  walk?: number;
++  /** An attack's or a wind-up's pose shows. */
++  attacking: boolean;
++  /** Until the server lets it attack again (ms), 0 when it may now. The server
++   * counts in all that changes its pace: the mode, Kindle, a partner's gift. */
++  nextAttackIn: number;
++  /** Dashing: it goes head first. */
++  dashing: boolean;
++  /** A skill's own dash carries it. */
++  charging: boolean;
++  /** You play it. */
++  mine: boolean;
++}
++
++const VIEW_ANGLE: Record<Facing, number> = {
++  right: 0,
++  down: Math.PI / 2,
++  left: Math.PI,
++  up: -Math.PI / 2,
++};
++
++/** How far `angle` is from the middle of `view` (radians, −π to π). */
++function offMiddle(view: Facing, angle: number) {
++  const off = angle - VIEW_ANGLE[view];
++  return Math.atan2(Math.sin(off), Math.cos(off));
++}
++
++interface Drawn {
++  angle: number;
++  /** When its last attack's pose showed, and when its next basic could come. */
++  attackedAt: number;
++  nextAttackAt: number;
++  charging: boolean;
++  /** The view it is about to turn to, and since when. */
++  next?: { view: Facing; since: number };
++}
++
++/** Its aim turns back to a foe while its charge still goes the other way. */
++const againstCharge = (aim: number, walk?: number) =>
++  walk !== undefined && Math.cos(aim - walk) < 0;
++
++/** Until when it faces its aim, walking or not. */
++function watchesUntil({ attackedAt, nextAttackAt }: Drawn) {
++  const { late, least, most } = WATCHES_AIM,
++    wait = nextAttackAt + late - attackedAt;
++  return attackedAt + Math.min(most, Math.max(least, wait));
++}
++
++export class SteadyFacing {
++  private readonly drawn = new Map<string, Drawn>();
++
++  /** The angle to draw fighter `id` at, `now` on the clock its rig runs on. */
++  angleOf(id: string, now: number, heading: FighterHeading) {
++    const { aim, walk, attacking, nextAttackIn, dashing, charging, mine } =
++        heading,
++      last = this.drawn.get(id),
++      // Your own attack shows before the server's word on the next one comes.
++      nextAttackAt =
++        nextAttackIn > 0 ? now + nextAttackIn : (last?.nextAttackAt ?? 0);
++    // An attack is drawn at its very aim, at once; a charge to its end as it
++    // set off.
++    if (attacking || !last) {
++      const angle = !attacking
++        ? (walk ?? aim)
++        : charging && last?.charging && againstCharge(aim, walk)
++          ? last.angle
++          : aim;
++      this.drawn.set(id, {
++        angle,
++        attackedAt: attacking ? now : -Infinity,
++        nextAttackAt,
++        charging,
++      });
++      return angle;
++    }
++    last.nextAttackAt = nextAttackAt;
++    last.charging = false;
++    const goesItsWay =
++      walk !== undefined && (dashing || now >= watchesUntil(last));
++    if (goesItsWay && dashing) {
++      last.angle = walk;
++      last.next = undefined;
++    } else last.angle = this.settled(last, goesItsWay ? walk : aim, now, mine);
++    return last.angle;
++  }
++
++  /** `angle` if it is in the view drawn now or a turn that is meant; until
++   * then, the edge of the view drawn now nearest to it. */
++  private settled(last: Drawn, angle: number, now: number, mine: boolean) {
++    const held = facing(last.angle),
++      view = facing(angle);
++    if (view === held) {
++      last.next = undefined;
++      return angle;
++    }
++    if (last.next?.view !== view) last.next = { view, since: now };
++    const off = offMiddle(held, angle);
++    if (
++      Math.abs(off) > Math.PI / 4 + CLEAR_TURN &&
++      (mine || now - last.next.since >= MEANT_AFTER)
++    ) {
++      last.next = undefined;
++      return angle;
++    }
++    return VIEW_ANGLE[held] + Math.sign(off) * (Math.PI / 4 - 0.001);
++  }
++
++  /** Fighter `id` has left. */
++  forget(id: string) {
++    this.drawn.delete(id);
++  }
++}
+diff --git a/apps/client/src/skins/epic-signature-fx.ts b/apps/client/src/skins/epic-signature-fx.ts
+index db457f05..c8bf474b 100644
+--- a/apps/client/src/skins/epic-signature-fx.ts
++++ b/apps/client/src/skins/epic-signature-fx.ts
+@@ -1,6 +1,7 @@
+ import type Phaser from "phaser";
+ import type { CharacterId } from "@arena/shared";
+ import type { FxContext, FxShape } from "./skin-fx";
++import { trailBack } from "./trail-back";
+ import { fxGroundY } from "./fx-ground";
+ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+ import { groundHalfRing } from "./ground-arc";
+@@ -3120,7 +3121,7 @@ const HERITAGE: Record<string, Heritage> = {
+         ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.7 ? WA_SAKURA : 0xffffff, to: 0xffe0ea, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
+       if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
+       }
+     },
+@@ -3197,7 +3198,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       collarGlint(f, 0xc8ffe0, 1600);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -24 - Math.random() * 20, life: 0.8, size: 1.8 * ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: (Math.random() - 0.5) * 10, behind: true, drag: 2, fadeIn: 0.1 });
+       }
+     },
+@@ -3260,7 +3261,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       collarGlint(f, 0xffe08a, 1600);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 2, grow: 0.3 });
+       }
+     },
+@@ -3320,7 +3321,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       collarGlint(f, 0xffd27a, 1600);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 1, size: 1.8 * ctx.sc, color: Math.random() < 0.75 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind: true, drag: 1.4, fadeIn: 0.1, sway: 3 });
+       }
+     },
+@@ -3771,7 +3772,7 @@ function novaSuit(f: Frame) {
+     const side = Math.random() < 0.5 ? -1 : 1;
+     ctx.emit({ x: f.x + side * 5 * s, y: f.ground, vx: 0, vy: 0, life: 0.5, size: 3 * ctx.sc, color: f.c, shape: "shock", behind: true });
+     if (ctx.dashing) {
+-      const back = ctx.angle + Math.PI;
++      const back = trailBack(ctx);
+       ctx.emit({ x: f.x, y: f.body, vx: Math.cos(back) * 160, vy: Math.sin(back) * 60, life: 0.3, size: 3 * ctx.sc, color: f.h, shape: "ray", glow: true, behind: true, drag: 3 });
+     }
+   }
+@@ -3804,7 +3805,7 @@ function pirateSuit(f: Frame) {
+     ctx.emit({ x: f.x + (Math.random() - 0.5) * 22 * s, y: f.body + (Math.random() - 0.3) * 10 * s, vx: (Math.random() - 0.5) * 8, vy: 10 + Math.random() * 8, life: 1.4, size: 1.2 * s, color: 0xffe08a, to: 0xffb347, shape: "dot", fadeIn: 0.3, grow: 0.4, sway: 3 });
+   // Moving: sea-spray puffs that bloom and thin out, with gold dust.
+   if (ctx.dashing ? ctx.chance(30, ctx.dt) : ctx.moving && ctx.chance(f.full ? 7 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 2 * s, vx: Math.cos(back) * 30 + (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 10, life: 0.7, size: 1.5 * ctx.sc, color: 0xeef8ff, to: 0xbfe3f2, shape: "puff", behind: true, drag: 3, grow: 1.4, fadeIn: 0.15, sway: 1.5 });
+     if (Math.random() < 0.7)
+       ctx.emit({ x: f.x + (Math.random() - 0.5) * 12 * s, y: f.ground - 4 * s, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 30, life: 0.6, size: 1.2 * ctx.sc, color: 0xfff3c4, to: 0xffb347, shape: "dot", glow: true, drag: 2.5, grow: 0.4 });
+@@ -3891,7 +3892,7 @@ function vietSuit(f: Frame, skin: string) {
+     ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a, to: 0xffffff, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
+   if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
+   }
+ }
+@@ -3948,7 +3949,7 @@ function starsSuit(f: Frame) {
+   const { ctx, s } = f;
+   collarGlint(f, 0xfff3a8, 1500);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     const color = [RED, 0xffffff, 0x3a6ad0][Math.floor(Math.random() * 3)];
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, life: 0.7, size: 2 * ctx.sc, color, shape: "star", glow: true, behind: true, drag: 2, grow: 0.4 });
+   }
+@@ -4023,7 +4024,7 @@ function sunSuit(f: Frame) {
+   const { ctx, s } = f;
+   collarGlint(f, 0xfff3a8, 1500);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     const color = [SUN_GOLD, SAND, 0x3a6ad0][Math.floor(Math.random() * 3)];
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color, shape: "spark", glow: color !== SAND, behind: true, drag: 2, grow: 0.3 });
+   }
+diff --git a/apps/client/src/skins/skin-fx.ts b/apps/client/src/skins/skin-fx.ts
+index a1632ad4..b4bcaa6b 100644
+--- a/apps/client/src/skins/skin-fx.ts
++++ b/apps/client/src/skins/skin-fx.ts
+@@ -6,6 +6,7 @@ import {
+   orbit,
+ } from "./fx-ground";
+ import { drawEpicSignature } from "./epic-signature-fx";
++import { trailBack } from "./trail-back";
+ import type { CreaturePart } from "../creature-design";
+ import type { Facing } from "../animation/controller";
+ import type Phaser from "phaser";
+@@ -127,6 +128,8 @@ export interface FxContext {
+   now: number;
+   dt: number;
+   angle: number;
++  /** The way it goes, where that isn't the way it faces (trail-back.ts). */
++  moveAngle?: number;
+   moving: boolean;
+   dashing: boolean;
+   hurt: boolean;
+@@ -219,7 +222,7 @@ function trail(ctx: FxContext, art: SkinArt) {
+   if (!art.trail || ctx.defeated || art.signature) return;
+   const rate = ctx.dashing ? 40 : ctx.moving ? 6 : 0;
+   if (!rate || !ctx.chance(rate, ctx.dt)) return;
+-  const back = ctx.angle + Math.PI;
++  const back = trailBack(ctx);
+   const shape = TRAIL_SHAPE[art.trail.kind];
+   ctx.emit({
+     x:
+diff --git a/apps/client/src/skins/trail-back.ts b/apps/client/src/skins/trail-back.ts
+new file mode 100644
+index 00000000..59841970
+--- /dev/null
++++ b/apps/client/src/skins/trail-back.ts
+@@ -0,0 +1,7 @@
++/**
++ * Where a trail lies: behind the way a fighter goes. That is behind its back,
++ * except in a fight, where it can walk backwards with its eyes on a foe
++ * (battle/steady-facing.ts), and then `moveAngle` says which way it goes.
++ */
++export const trailBack = (mover: { angle: number; moveAngle?: number }) =>
++  (mover.moveAngle ?? mover.angle) + Math.PI;
+diff --git a/scripts/facing-clip/README.md b/scripts/facing-clip/README.md
+new file mode 100644
+index 00000000..04e7b733
+--- /dev/null
++++ b/scripts/facing-clip/README.md
+@@ -0,0 +1,44 @@
++# Facing clip
++
++Counts how often fighters turn in a fight, as drawn, and films it at 844×390,
++30 frames a second. The fight runs on the game's own server code in the page,
++with its chance seeded, so two builds play the same fight.
++
++```bash
++OUT=/tmp/facing NAME=duel FILM=1 PW_CHROMIUM=/opt/pw-browsers/chromium \
++  npx playwright test --config scripts/facing-clip/playwright.config.ts --trace off
++```
++
++It prints, for each fighter, `turns` (changes of view a second) and `jerks`
++(turned back to the view it had within 0.35 s), and writes every frame's view,
++pose, walk and aim to `<NAME>.json`.
++
++| Variable     | What                                                                                                                                                                                                                                                                                                                                                                                   |
++| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| `WHO`        | `bots` (all are bots, watched), `person` (two thumbs: you walk to and fro past a foe who stands 150 units away, the attack held), `flee` (you run from a foe and tap the attack), `cast` (you run and cast your skills and ultimate in turn), `circle` (you go round a foe, the attack held) or `parade` (four walk left and attack to the right: walking backwards; use `MODE=teams`) |
++| `MODE`       | `duel`, `teams` or `raid` (`BOSS` says which)                                                                                                                                                                                                                                                                                                                                          |
++| `BOT`        | the bots' level, `hard` unless said                                                                                                                                                                                                                                                                                                                                                    |
++| `HEROES`     | champions, comma separated                                                                                                                                                                                                                                                                                                                                                             |
++| `SKINS`      | a skin for each, without the champion's name (`SKINS=wayfarer,moonlit-tea`)                                                                                                                                                                                                                                                                                                            |
++| `COURT`      | the court's id; `classic` unless said, `cloud-deck` has nothing standing on it                                                                                                                                                                                                                                                                                                         |
++| `SEED`       | the fight                                                                                                                                                                                                                                                                                                                                                                              |
++| `SECONDS`    | how long, 20 unless said                                                                                                                                                                                                                                                                                                                                                               |
++| `TAP`        | `flee`: seconds between two taps, 0.9 unless said; 0 holds it                                                                                                                                                                                                                                                                                                                          |
++| `GRAPHICS`   | `low` (unless said), `medium`, `high`                                                                                                                                                                                                                                                                                                                                                  |
++| `SCALE`      | pixels to a point, 2 unless said; 3 for a close-up                                                                                                                                                                                                                                                                                                                                     |
++| `FILM=1`     | also `<NAME>.mp4` (needs ffmpeg), and its frames for `close-up.py`                                                                                                                                                                                                                                                                                                                     |
++| `LABEL`      | words for the close-up's corner                                                                                                                                                                                                                                                                                                                                                        |
++| `BEFORE=1`   | draws the angle as before `battle/steady-facing.ts`: the walking direction between two shots                                                                                                                                                                                                                                                                                           |
++| `TRAIL=face` | draws trails behind the face, as before `skins/trail-back.ts`                                                                                                                                                                                                                                                                                                                          |
++| `FEET=run`   | walks backwards with the legs of a run, as before `animation/footwork.ts`                                                                                                                                                                                                                                                                                                              |
++
++`close-up.py` puts films of one fight into one close-up, one above the
++other (its first lines say how). Films of the same fight stay in step.
++
++The rule itself: `apps/client/src/battle/steady-facing.ts`, tested by
++`tests/unit/steady-facing.test.ts`.
++Where trails lie: `apps/client/src/skins/trail-back.ts`, tested by
++`tests/unit/trail-back.test.ts`.
++How a fighter steps when it walks away from what it faces:
++`apps/client/src/animation/footwork.ts`, tested by
++`tests/unit/footwork.test.ts`.
+diff --git a/scripts/facing-clip/close-up.py b/scripts/facing-clip/close-up.py
+new file mode 100644
+index 00000000..75a7b54e
+--- /dev/null
++++ b/scripts/facing-clip/close-up.py
+@@ -0,0 +1,77 @@
++#!/usr/bin/env python3
++"""Films of one fight as one close-up, one above the other.
++
++    close-up.py OUT FILE WIDTH FIRST LAST NAME...
++
++OUT is the folder facing-clip.spec.ts wrote to, the NAMEs its films from top to
++bottom, FIRST and LAST the frames to show, WIDTH how much of the 844-wide
++screen each shows. All show the same place: it follows the middle of the first
++film's fighters, or whoever is played, smoothly.
++"""
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++from PIL import Image
++
++SCREEN, PANE = (844, 390), (844, 390)
++FPS = 30
++SCOREBOARD = 43  # how far down the screen it reaches
++BUTTONS = 572  # where they start, when you play
++CALM = 0.12  # how much of the way to the fighters the view goes in a frame
++
++
++def view_centres(drawn, only):
++    """Where the view looks in each frame, 0 to 1 across the screen."""
++    at = None
++    for frame in drawn:
++        spots = [f["at"] for f in frame if f["at"] and (not only or f["id"] in only)]
++        goal = [(min(s[i] for s in spots) + max(s[i] for s in spots)) / 2 for i in (0, 1)]
++        at = [a + (g - a) * CALM for a, g in zip(at or goal, goal)]
++        yield at
++
++
++def crop(path, centre, width, right_edge):
++    picture = Image.open(path).convert("RGB")
++    scale = picture.width / SCREEN[0]
++    w, h = width * scale, width * PANE[1] / PANE[0] * scale
++    x = min(max(centre[0] * picture.width - w / 2, 0), right_edge * scale - w)
++    # A fighter's feet are its place; its name stands above. The scoreboard stays out.
++    y = min(max(centre[1] * picture.height - h * 0.68, SCOREBOARD * scale), picture.height - h)
++    return picture.resize(PANE, Image.LANCZOS, box=(x, y, x + w, y + h))
++
++
++def main(out, file, width, first, last, *names):
++    out = Path(out)
++    films = [json.loads((out / f"{name}.json").read_text()) for name in names]
++    # Whoever is played stays in view; else everyone does.
++    mine = {f["id"] for f in films[0]["drawn"][0] if f["id"] == "me"}
++    centres = list(view_centres(films[0]["drawn"], mine if films[0]["who"] in ("flee", "circle") else None))
++    writer = subprocess.Popen(
++        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24"]
++        + ["-s", f"{PANE[0]}x{PANE[1] * len(names)}", "-r", str(FPS), "-i", "-"]
++        + "-c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart".split()
++        + [file],
++        stdin=subprocess.PIPE,
++    )
++    for n in range(int(first), min(int(last), len(centres))):
++        sheet = Image.new("RGB", (PANE[0], PANE[1] * len(names)))
++        for i, name in enumerate(names):
++            sheet.paste(crop(out / f"{name}-frames" / f"{n:04d}.jpg", centres[n], float(width), BUTTONS if mine else SCREEN[0]), (0, i * PANE[1]))
++            words = out / f"{name}.png"
++            if words.exists():
++                mark = Image.open(words).convert("RGBA")
++                # Low on the left: names stand above the fighters.
++                sheet.paste(mark, (6, (i + 1) * PANE[1] - mark.height - 2), mark)
++        writer.stdin.write(sheet.tobytes())
++    writer.stdin.close()
++    if writer.wait():
++        sys.exit(f"ffmpeg could not write {file}")
++
++
++if __name__ == "__main__":
++    if len(sys.argv) < 7:
++        sys.exit(__doc__)
++    main(*sys.argv[1:])
+diff --git a/scripts/facing-clip/facing-clip.spec.ts b/scripts/facing-clip/facing-clip.spec.ts
+new file mode 100644
+index 00000000..f717dba9
+--- /dev/null
++++ b/scripts/facing-clip/facing-clip.spec.ts
+@@ -0,0 +1,83 @@
++/**
++ * How often fighters turn in a fight, as drawn, and a film of it
++ * (README.md beside this file). The game's server runs in the page on
++ * Playwright's clock, its chance seeded, so two builds play the same fight.
++ */
++import { test } from "@playwright/test";
++import { mkdirSync, rmSync, writeFileSync } from "node:fs";
++import { join } from "node:path";
++import { exposeBattleGame, openHub } from "../../tests/visual/helpers";
++import { pauseClock } from "../../tests/visual/paused-clock";
++import { film, label } from "./film";
++import { openFight } from "./fight";
++import { FPS, OPTIONS as o, VIEW } from "./options";
++import { goRound, runAndCast, runAway, toAndFro } from "./thumbs";
++import { turnsOf, type Drawn } from "./turns";
++
++/** Radians a second: about once round a foe 190 units away in 5 s. */
++const ROUND = 1.3;
++
++test("facing clip", async ({ browser }) => {
++  test.setTimeout(900_000);
++  const context = await browser.newContext({
++    viewport: VIEW,
++    deviceScaleFactor: o.scale,
++    isMobile: true,
++    hasTouch: true,
++  });
++  const page = await context.newPage();
++  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
++  await page.addInitScript((graphics) => {
++    localStorage.setItem("ea-graphics", graphics);
++    let s = 0x5eed;
++    Math.random = () =>
++      (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
++  }, o.graphics);
++  await page.clock.install();
++  await exposeBattleGame(page, "__battle");
++  await openHub(page);
++  await openFight(page, o);
++  // The fighters' art loads; then only our steps move the clock.
++  await page.waitForTimeout(o.skins.length ? 6000 : 1500);
++  await pauseClock(page);
++  for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
++  await page.waitForTimeout(1500);
++  await page.evaluate(() => (window as any).__begin());
++  const thumbs =
++    o.who === "person"
++      ? await toAndFro(page)
++      : o.who === "flee"
++        ? await runAway(page, o.tap)
++        : o.who === "cast"
++          ? await runAndCast(page)
++          : o.who === "circle"
++            ? await goRound(page, ROUND)
++            : undefined;
++
++  const frames = join(o.out, `${o.name}-frames`);
++  rmSync(frames, { recursive: true, force: true });
++  mkdirSync(frames, { recursive: true });
++  const drawn: Drawn[][] = [];
++  for (let f = 0; f < o.seconds * FPS; f++) {
++    await thumbs?.(f);
++    await page.clock.runFor(1000 / FPS);
++    drawn.push(await page.evaluate(() => (window as any).__drawn()));
++    if (o.film)
++      await page.screenshot({
++        path: join(frames, `${String(f).padStart(4, "0")}.jpg`),
++        animations: "allow",
++        type: "jpeg",
++        quality: 95,
++      });
++  }
++  const counts = turnsOf(drawn, FPS);
++  writeFileSync(
++    join(o.out, `${o.name}.json`),
++    JSON.stringify({ ...o, counts, drawn }),
++  );
++  console.log(JSON.stringify({ NAME: o.name, counts }));
++  if (o.film) film(frames, join(o.out, `${o.name}.mp4`));
++  else rmSync(frames, { recursive: true, force: true });
++  if (o.label) await label(browser, o.label, join(o.out, `${o.name}.png`));
++  await context.close();
++});
+diff --git a/scripts/facing-clip/fight.ts b/scripts/facing-clip/fight.ts
+new file mode 100644
+index 00000000..0d749fed
+--- /dev/null
++++ b/scripts/facing-clip/fight.ts
+@@ -0,0 +1,196 @@
++/**
++ * Opens a fight in the page and hands over its clock: `__begin()` starts it,
++ * 30 ticks a second, and `__drawn()` says how each fighter is drawn now.
++ */
++import type { Page } from "@playwright/test";
++import {
++  createRoom,
++  openPlayPanel,
++  pushUntilBattle,
++} from "../../tests/visual/helpers";
++import type { OPTIONS } from "./options";
++
++type Options = typeof OPTIONS;
++
++/** You watch, unless you play: the page draws "me" from its own inputs. */
++export const watched = (o: Options) => o.who === "bots" || o.who === "parade";
++
++/** Nobody's room but theirs: you watch it (as watch-countdown.spec.ts does). */
++async function watchRoom(page: Page) {
++  await page.evaluate(() => {
++    const w = window as any,
++      reply = w.__reply;
++    w.__snap.code = "WATCH1";
++    for (const p of w.__snap.players) if (p.id === "me") p.id = "p0";
++    w.__reply = (ev: string, d: unknown) =>
++      ev === "watch" ? { ok: true, code: w.__snap.code } : reply(ev, d);
++  });
++  await page.fill("#code", "WATCH1");
++  await page.click("#watch");
++}
++
++export async function openFight(page: Page, o: Options) {
++  await page.evaluate(
++    ([mode, arena, boss]) =>
++      mode === "raid"
++        ? (window as any).__room("raid", { boss, phase: "playing" })
++        : (window as any).__room("pvp", { mode, arena, phase: "playing" }),
++    [o.mode, o.court, o.boss] as const,
++  );
++  await openPlayPanel(page);
++  if (watched(o)) await watchRoom(page);
++  else await createRoom(page);
++  await pushUntilBattle(page);
++  await page.evaluate(
++    async ({ o, watched }) => {
++      const w = window as any,
++        m = await import("/rooms.ts" as string),
++        raid = o.mode === "raid",
++        code = watched ? "WATCH1" : "PVP123",
++        a = raid ? m.createRaidArena(code, o.boss) : new m.Arena(code, o.mode),
++        scene = w.__battle.scene.getScene("arena");
++      // Past every event the page has seen: it skips ids it knows.
++      a.serial = 10_000;
++      o.heroes
++        .slice(0, o.mode === "duel" ? 2 : 4)
++        .forEach((hero: string, i: number) => {
++          const id = i || watched ? `p${i + 1}` : "me";
++          a.add(id, hero[0]!.toUpperCase() + hero.slice(1), hero);
++          const skin = o.skins[i];
++          if (skin)
++            a.players[i].championLooks = {
++              [hero]: { skin: `${hero}-${skin}`, stage: 3 },
++            };
++          if (o.who === "bots")
++            a.bots.set(id, new m.BotBrain(id, o.bot, o.seed + i));
++        });
++      if (raid) {
++        a.configure(1);
++        a.raid.seed = o.seed;
++      }
++      a.start();
++      if (!raid) a.arenaId = o.court;
++      a.phase = "playing";
++      a.deadline = a.time + 170;
++      const people = a.players.filter((p: any) => !p.raidBoss);
++      // On the classic court, where nothing stands between them.
++      const spots: Record<string, number[][]> = {
++        // The foe stands below your line, clear of your name and the scoreboard.
++        person: [
++          [200, 330],
++          [410, 480],
++        ],
++        flee: [
++          [830, 350],
++          [960, 350],
++        ],
++        cast: [
++          [830, 350],
++          [960, 350],
++        ],
++        circle: [
++          [500, 450],
++          [690, 450],
++        ],
++        // Rows apart, on a court with nothing standing on it (cloud-deck).
++        parade: [
++          [1000, 230],
++          [1180, 380],
++          [1000, 530],
++          [1180, 680],
++        ],
++        bots:
++          o.mode === "teams"
++            ? [
++                [520, 370],
++                [520, 500],
++                [860, 370],
++                [860, 500],
++              ]
++            : [
++                [520, 370],
++                [860, 370],
++              ],
++      };
++      people.forEach((p: any, i: number) => {
++        if (o.mode === "teams") p.team = i < 2 ? 0 : 1;
++        if (!raid) [p.x, p.y] = spots[o.who]![i]!;
++      });
++      w.__emit = (ev: string, d: unknown) => {
++        if (ev === "input" && !watched) a.enqueue(people[0], d);
++      };
++      const full = new Map(a.players.map((p: any) => [p.id, p.hp]));
++      let tick = 0;
++      const send = () => {
++        w.__snap = JSON.parse(JSON.stringify(m.packSnapshot(a.snapshot())));
++        w.__push();
++      };
++      const walksBackwards = (p: any) =>
++        a.submit(p, {
++          ...m.blankInput(),
++          seq: p.ack + 1,
++          dx: -1,
++          dy: 0,
++          aimX: p.x + 400,
++          aimY: p.y,
++          basic: true,
++        });
++      const play = () => {
++        const visual = Math.random;
++        let s = 0x51a7 + o.seed * 104729 + ++tick * 7919;
++        Math.random = () =>
++          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
++        // Nobody falls: the fight goes on.
++        for (const p of a.players) p.hp = full.get(p.id) ?? p.hp;
++        if (o.who === "cast") people[0].ult = 100;
++        if (o.who === "parade") people.forEach(walksBackwards);
++        // Your inputs arrive in a queue; the server takes them before each tick.
++        a.drainInputs();
++        a.tick();
++        // Your hits push: the one you play against goes back to its spot.
++        if (!raid && !watched) [people[1].x, people[1].y] = spots[o.who]![1]!;
++        Math.random = visual;
++        send();
++      };
++      w.__begin = () => setInterval(play, 1000 / 30);
++      send();
++      const steady = scene.steadyFacing;
++      if (o.drawn.before && steady)
++        steady.angleOf = (_: string, _now: number, h: any) =>
++          h.attacking ? h.aim : (h.walk ?? h.aim);
++      const runs = (rig: any) => {
++        if (o.drawn.runs && rig?.footwork) rig.footwork.step = () => undefined;
++      };
++      const byFace = (rig: any) => {
++        if (!o.drawn.trailByFace || !rig || rig.trailByFace) return;
++        const render = rig.render.bind(rig);
++        rig.trailByFace = true;
++        rig.render = (pose: any, ...rest: unknown[]) =>
++          render({ ...pose, moveAngle: undefined }, ...rest);
++      };
++      w.__drawn = () =>
++        people.map((p: any) => {
++          const rig = scene.rigs.get(p.id),
++            seen = scene.cameras.main.worldView;
++          byFace(rig);
++          runs(rig);
++          return {
++            id: p.id,
++            hero: p.character,
++            view: rig?.dir ?? null,
++            state: rig?.controller.state ?? null,
++            aim: p.angle,
++            vx: p.vx,
++            vy: p.vy,
++            dash: p.dashUntil > a.time,
++            // Where it stands in the picture, 0 to 1.
++            at: rig && [
++              (rig.root.x - seen.x) / seen.width,
++              (rig.root.y - seen.y) / seen.height,
++            ],
++          };
++        });
++    },
++    { o, watched: watched(o) },
++  );
++}
+diff --git a/scripts/facing-clip/film.ts b/scripts/facing-clip/film.ts
+new file mode 100644
+index 00000000..91709af9
+--- /dev/null
++++ b/scripts/facing-clip/film.ts
+@@ -0,0 +1,39 @@
++import type { Browser } from "@playwright/test";
++import { execFileSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { FPS } from "./options";
++
++/** A folder of numbered frames as a film. */
++export function film(frames: string, file: string) {
++  execFileSync(process.env.FFMPEG ?? "ffmpeg", [
++    ..."-y -loglevel error -framerate".split(" "),
++    String(FPS),
++    "-i",
++    join(frames, "%04d.jpg"),
++    ..."-c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart".split(" "),
++    file,
++  ]);
++}
++
++const font = (subset: string) =>
++  `url(data:font/woff2;base64,${readFileSync(
++    `apps/client/src/themes/poster/fonts/oswald-${subset}-700-normal.woff2`,
++  ).toString("base64")})`;
++
++/** The word on a film: white with a black outline, no box, in the game's
++ *  Vietnamese heading font. */
++export async function label(browser: Browser, words: string, file: string) {
++  const page = await browser.newPage();
++  await page.setContent(`<style>
++    @font-face { font-family: Oswald; font-weight: 700; src: ${font("latin")}; }
++    @font-face { font-family: OswaldVi; font-weight: 700; src: ${font("vietnamese")}; }
++    body { margin: 0; background: none; }
++    b { display: inline-block; padding: 8px 10px; font: 700 34px/1.5 Oswald, OswaldVi;
++      color: #fff; -webkit-text-stroke: 7px #000; paint-order: stroke fill; }
++  </style><b></b>`);
++  await page.locator("b").evaluate((b, text) => (b.textContent = text), words);
++  await page.evaluate(() => document.fonts.ready);
++  await page.locator("b").screenshot({ path: file, omitBackground: true });
++  await page.close();
++}
+diff --git a/scripts/facing-clip/options.ts b/scripts/facing-clip/options.ts
+new file mode 100644
+index 00000000..52b8b544
+--- /dev/null
++++ b/scripts/facing-clip/options.ts
+@@ -0,0 +1,40 @@
++/** What to play and how to draw it, from the environment (README.md). */
++import { resolve } from "node:path";
++
++const env = process.env,
++  list = (value: string | undefined) => (value ? value.split(",") : []);
++
++/**
++ * bots: all are bots, and you watch. person: you walk to and fro past a foe,
++ * the attack held. flee: you run from a foe and tap the attack, or hold it
++ * (TAP=0). cast: you run and cast your skills and ultimate in turn. circle: you go round a foe, the attack held. parade: all walk left
++ * and attack to the right, and you watch.
++ */
++export type Who = "bots" | "person" | "flee" | "cast" | "circle" | "parade";
++
++export const FPS = 30;
++export const VIEW = { width: 844, height: 390 };
++export const OPTIONS = {
++  out: resolve(env.OUT ?? "facing-clip"),
++  name: env.NAME ?? "facing",
++  mode: env.MODE ?? "duel",
++  who: (env.WHO ?? "bots") as Who,
++  bot: env.BOT ?? "hard",
++  seed: Number(env.SEED ?? 1),
++  heroes: list(env.HEROES ?? "pyranda,mystowl,astrabun,pangrove"),
++  skins: list(env.SKINS),
++  court: env.COURT ?? "classic",
++  boss: env.BOSS ?? "grumblecrag",
++  seconds: Number(env.SECONDS ?? 20),
++  graphics: env.GRAPHICS ?? "low",
++  scale: Number(env.SCALE ?? 2),
++  film: env.FILM === "1",
++  label: env.LABEL,
++  tap: Number(env.TAP ?? 0.9),
++  /** How it is drawn, for comparing: as built where unset. */
++  drawn: {
++    before: env.BEFORE === "1",
++    trailByFace: env.TRAIL === "face",
++    runs: env.FEET === "run",
++  },
++};
+diff --git a/scripts/facing-clip/playwright.config.ts b/scripts/facing-clip/playwright.config.ts
+new file mode 100644
+index 00000000..74973838
+--- /dev/null
++++ b/scripts/facing-clip/playwright.config.ts
+@@ -0,0 +1,20 @@
++import { defineConfig } from "@playwright/test";
++import visual from "../../tests/visual/playwright.config";
++
++/**
++ * How often fighters turn in a fight, and a clip of it (scripts/facing-clip/README.md):
++ *
++ *   OUT=/tmp/facing npx playwright test --config scripts/facing-clip/playwright.config.ts
++ */
++export default defineConfig({
++  ...visual,
++  testDir: ".",
++  testMatch: "*.spec.ts",
++  timeout: 600_000,
++  fullyParallel: false,
++  workers: 1,
++  retries: 0,
++  reporter: "list",
++  outputDir: "../../test-results/facing-clip",
++  webServer: { ...visual.webServer!, cwd: "../.." } as any,
++});
+diff --git a/scripts/facing-clip/thumbs.ts b/scripts/facing-clip/thumbs.ts
+new file mode 100644
+index 00000000..f19e8cfe
+--- /dev/null
++++ b/scripts/facing-clip/thumbs.ts
+@@ -0,0 +1,92 @@
++import type { Page } from "@playwright/test";
++import { FPS } from "./options";
++
++type Point = { x: number; y: number };
++
++/** Two thumbs on the touch controls: one walks, the other attacks. */
++async function hands(page: Page) {
++  const cdp = await page.context().newCDPSession(page),
++    middle = async (selector: string): Promise<Point> => {
++      const box = (await page.locator(selector).boundingBox())!;
++      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
++    },
++    stick = await middle(".touch-pad .joystick"),
++    fire = await middle('.touch-buttons [data-action="attack"]');
++  let walk = { x: 0, y: 0 },
++    attacks = false;
++  const thumb = () => ({ x: stick.x + walk.x, y: stick.y + walk.y, id: 1 }),
++    finger = { ...fire, id: 2 },
++    send = (type: string, touchPoints: unknown[]) =>
++      cdp.send("Input.dispatchTouchEvent", { type, touchPoints } as never),
++    down = () => [thumb(), ...(attacks ? [finger] : [])];
++  await send("touchStart", down());
++  return {
++    /** Walks along `way` (radians, 0 to the right). */
++    async walk(way: number) {
++      walk = { x: 50 * Math.cos(way), y: 50 * Math.sin(way) };
++      await send("touchMove", down());
++    },
++    /** A tap on skill `slot` (3: the ultimate), on for a call and off for one. */
++    async cast(slot: number, on: boolean) {
++      const button = {
++        ...(await middle(`.touch-buttons [data-skill="${slot}"]`)),
++        id: 3,
++      };
++      await (on
++        ? send("touchStart", [thumb(), button])
++        : send("touchEnd", [button]));
++    },
++    async attack(on: boolean) {
++      attacks = on;
++      // A "touchEnd" lists the points that lift.
++      await (on ? send("touchStart", down()) : send("touchEnd", [finger]));
++    },
++  };
++}
++
++/** Walks right for 2 s, then left, and so on; holds the attack, which aims at
++ *  the nearest foe by itself. */
++export async function toAndFro(page: Page) {
++  const { walk, attack } = await hands(page),
++    leg = 2 * FPS;
++  await attack(true);
++  return async (frame: number) => {
++    if (frame % leg === 0) await walk((frame / leg) % 2 === 0 ? 0 : Math.PI);
++  };
++}
++
++/** Runs left, and taps the attack every `tap` seconds, or holds it (0). */
++export async function runAway(page: Page, tap: number) {
++  const { walk, attack } = await hands(page),
++    every = Math.round(tap * FPS);
++  return async (frame: number) => {
++    if (!frame) await walk(Math.PI);
++    if (!every) {
++      if (frame === 5) await attack(true);
++      return;
++    }
++    if (frame % every === 5) await attack(true);
++    if (frame % every === 8) await attack(false);
++  };
++}
++
++/** Goes round a foe who stands to the right, `turn` radians a second, the
++ *  attack held. */
++export async function goRound(page: Page, turn: number) {
++  const { walk, attack } = await hands(page);
++  await attack(true);
++  return async (frame: number) => walk(-Math.PI / 2 + (frame / FPS) * turn);
++}
++
++/** Runs left and casts the three skills and the ultimate in turn. */
++export async function runAndCast(page: Page) {
++  const { walk, cast } = await hands(page),
++    every = Math.round(0.75 * FPS);
++  return async (frame: number) => {
++    if (!frame) await walk(Math.PI);
++    const slot = Math.floor(frame / every);
++    if (slot > 3) return;
++    if (frame % every === 4) await cast(slot, true);
++    if (frame % every === 7) await cast(slot, false);
++  };
++}
+diff --git a/scripts/facing-clip/turns.ts b/scripts/facing-clip/turns.ts
+new file mode 100644
+index 00000000..32f1243d
+--- /dev/null
++++ b/scripts/facing-clip/turns.ts
+@@ -0,0 +1,40 @@
++/** One fighter in one drawn frame. */
++export interface Drawn {
++  id: string;
++  hero: string;
++  /** The view its rig shows: "up", "down", "left" or "right". */
++  view: string | null;
++  state: string | null;
++  aim: number;
++  vx: number;
++  vy: number;
++  dash: boolean;
++}
++
++/** A turn undone within this long reads as a jerk (s). */
++const JERK = 0.35;
++
++/** For each fighter: turns a second, and those of them that were turned back at once. */
++export function turnsOf(frames: Drawn[][], fps: number) {
++  return Object.fromEntries(
++    (frames[0] ?? []).map(({ id, hero }, i) => {
++      const views = frames.map((f) => f[i]!.view),
++        turns: { at: number; from: string | null }[] = [];
++      views.forEach((view, f) => {
++        if (f && view !== views[f - 1])
++          turns.push({ at: f, from: views[f - 1]! });
++      });
++      const back = turns.filter((t, k) => {
++        const next = turns[k + 1];
++        return (
++          next && next.at - t.at <= JERK * fps && views[next.at] === t.from
++        );
++      });
++      const per = (n: number) => +((n * fps) / frames.length).toFixed(2);
++      return [
++        `${id} ${hero}`,
++        { turns: per(turns.length), jerks: per(back.length) },
++      ];
++    }),
++  );
++}
+diff --git a/tests/unit/footwork.test.ts b/tests/unit/footwork.test.ts
+new file mode 100644
+index 00000000..dd5528b8
+--- /dev/null
++++ b/tests/unit/footwork.test.ts
+@@ -0,0 +1,72 @@
++import { describe, expect, it } from "vitest";
++import { Footwork, type Going } from "../../apps/client/src/animation/footwork";
++
++const FPS = 60;
++const walk = (more: Partial<Going> = {}): Going => ({
++  angle: 0,
++  moveAngle: Math.PI,
++  walks: true,
++  pace: 7,
++  heavy: false,
++  lateral: true,
++  ...more,
++});
++/** The feet, frame by frame, for `seconds`. */
++const go = (feet: Footwork, going: Going, seconds: number) =>
++  Array.from({ length: Math.round(seconds * FPS) }, () =>
++    feet.step(1 / FPS, going),
++  );
++
++describe("footwork", () => {
++  it("leaves a walk that goes as it faces, and a stand, alone", () => {
++    for (const going of [
++      walk({ moveAngle: 0 }),
++      walk({ moveAngle: 1 }),
++      walk({ moveAngle: undefined }),
++      walk({ walks: false }),
++    ])
++      expect(go(new Footwork(), going, 1).every((f) => !f)).toBe(true);
++  });
++
++  it("lifts each foot as it goes back, and plants it as it comes forward", () => {
++    // A positive turn takes a foot back (the leg hangs from the hip).
++    const steps = go(new Footwork(), walk(), 1).slice(12);
++    for (const leg of ["legL", "legR"] as const)
++      for (let i = 1; i < steps.length; i++) {
++        const [was, is] = [steps[i - 1]![leg], steps[i]![leg]];
++        if (was.lift > 0.5 && is.lift > 0.5)
++          expect(is.turn).toBeGreaterThan(was.turn);
++        if (!was.lift && !is.lift) expect(is.turn).toBeLessThan(was.turn);
++      }
++  });
++
++  it("keeps one foot on the floor", () => {
++    for (const heavy of [false, true])
++      for (const moveAngle of [Math.PI, Math.PI / 2])
++        for (const f of go(new Footwork(), walk({ heavy, moveAngle }), 1))
++          expect(Math.min(f!.legL.lift, f!.legR.lift)).toBe(0);
++  });
++
++  it("leans to the foe backing away, not going round", () => {
++    const lean = (moveAngle: number) =>
++      go(new Footwork(), walk({ moveAngle }), 1).at(-1)!.lean;
++    expect(lean(Math.PI)).toBeGreaterThan(0);
++    expect(lean(Math.PI / 2)).toBe(0);
++  });
++
++  it("comes and goes over a tenth of a second, never at once", () => {
++    const feet = new Footwork(),
++      share = (going: Going, seconds: number) =>
++        go(feet, going, seconds).map((f) => f?.share ?? 0),
++      shares = [
++        0,
++        ...share(walk(), 0.3),
++        ...share(walk({ moveAngle: Math.PI / 2 }), 0.3),
++        ...share(walk({ moveAngle: 0 }), 0.3),
++      ];
++    for (let i = 1; i < shares.length; i++)
++      expect(Math.abs(shares[i]! - shares[i - 1]!)).toBeLessThanOrEqual(0.2);
++    expect(shares[Math.round(0.12 * FPS)]).toBe(1);
++    expect(shares.at(-1)).toBe(0);
++  });
++});
+diff --git a/tests/unit/steady-facing.test.ts b/tests/unit/steady-facing.test.ts
+new file mode 100644
+index 00000000..1925c7f2
+--- /dev/null
++++ b/tests/unit/steady-facing.test.ts
+@@ -0,0 +1,200 @@
++import { describe, expect, it } from "vitest";
++import {
++  RUN_THROUGH_AFTER,
++  facing,
++} from "../../apps/client/src/animation/controller";
++import {
++  CLEAR_TURN,
++  MEANT_AFTER,
++  SteadyFacing,
++  WATCHES_AIM,
++  type FighterHeading,
++} from "../../apps/client/src/battle/steady-facing";
++import {
++  CHARACTERS,
++  ELEMENT_GIFTS,
++  STATUS_RULES,
++  basicInterval,
++  type MatchMode,
++} from "../../packages/shared/src/index";
++
++const RIGHT = 0,
++  DOWN = Math.PI / 2,
++  LEFT = Math.PI,
++  FRAME = 1000 / 60;
++
++/** The views drawn, frame by frame, for `ms` of a fight. */
++function views(ms: number, heading: (now: number) => Partial<FighterHeading>) {
++  const steady = new SteadyFacing(),
++    seen: string[] = [];
++  for (let now = 0; now < ms; now += FRAME)
++    seen.push(
++      facing(
++        steady.angleOf("a", now, {
++          aim: RIGHT,
++          attacking: false,
++          nextAttackIn: 0,
++          dashing: false,
++          charging: false,
++          charging: false,
++          mine: false,
++          ...heading(now),
++        }),
++      ),
++    );
++  return seen;
++}
++/** The attack held, one every `interval` ms, walking the other way. */
++const held = (now: number, interval: number) => ({
++  walk: LEFT,
++  attacking: now % interval < RUN_THROUGH_AFTER.basic!,
++  nextAttackIn: interval - (now % interval),
++});
++const gift = ELEMENT_GIFTS.Electric!.value;
++const turns = (seen: string[]) =>
++  seen.filter((view, i) => i && view !== seen[i - 1]).length;
++
++describe("the way a fighter is drawn", () => {
++  it("keeps a charge's way to its end, though the aim turns back to the foe", () => {
++    const seen = views(900, (now) => ({
++      // It charges left for 0.6 s; its aim is on the foe behind it from 0.4 s.
++      aim: now < 400 ? LEFT : RIGHT,
++      walk: LEFT,
++      attacking: now < 560,
++      charging: now < 560,
++      dashing: now < 600,
++    }));
++    expect(seen.slice(0, Math.floor(590 / FRAME))).not.toContain("right");
++    expect(seen.at(-1)).toBe("right");
++    expect(turns(seen)).toBe(1);
++  });
++
++  it("doesn't turn back between two shots of a burst, for any champion at any pace", () => {
++    const modes: [MatchMode, number][] = [
++      ["duel", 2],
++      ["teams", 4],
++      ["ffa", 3],
++      ["ffa", 4],
++      ["ffa", 6],
++    ];
++    for (const champion of Object.values(CHARACTERS))
++      for (const [mode, players] of modes)
++        for (const pace of [1, STATUS_RULES.empowerInterval, gift])
++          for (const mine of [true, false]) {
++            const interval =
++                basicInterval(champion, false, mode, players) * 1000 * pace,
++              seen = views(6000, (now) => ({ ...held(now, interval), mine })),
++              who = `${champion.id}, ${mode} of ${players}, ${interval} ms`;
++            expect(turns(seen), who).toBe(0);
++            expect(seen[0], who).toBe("right");
++          }
++  });
++
++  it("holds your burst together though the server's word on it comes late", () => {
++    const interval = CHARACTERS.terradon.basic.interval! * 1000,
++      seen = views(6000, (now) => ({
++        ...held(now, interval),
++        // It hears of each attack 200 ms after it showed: its pose is over.
++        nextAttackIn:
++          now % interval < 200 ? 0 : interval - (now % interval) + 200,
++        mine: true,
++      }));
++    expect(turns(seen)).toBe(0);
++  });
++
++  it("goes its way sooner after a quick attack than after a slow one", () => {
++    const back = (id: "pyranda" | "terradon") => {
++      const interval = CHARACTERS[id].basic.interval! * 1000,
++        seen = views(1500, (now) => ({
++          walk: LEFT,
++          attacking: now < RUN_THROUGH_AFTER.basic!,
++          nextAttackIn: Math.max(0, interval - now),
++          mine: true,
++        }));
++      expect(turns(seen), id).toBe(1);
++      return seen.indexOf("left") * FRAME;
++    };
++    expect(back("pyranda")).toBeLessThan(540);
++    expect(back("terradon")).toBeGreaterThan(600);
++  });
++
++  it("goes its way if it never attacked, whatever the server says", () => {
++    for (const nextAttackIn of [-5000, 0, 400])
++      expect(new Set(views(500, () => ({ walk: LEFT, nextAttackIn })))).toEqual(
++        new Set(["left"]),
++      );
++  });
++
++  it("goes its way again once the burst is over", () => {
++    const seen = views(1500, (now) => ({ walk: LEFT, attacking: now < 100 }));
++    expect(turns(seen)).toBe(1);
++    const at = seen.indexOf("left") * FRAME;
++    expect(at).toBeGreaterThan(WATCHES_AIM.least);
++    expect(at).toBeLessThan(100 + WATCHES_AIM.least + MEANT_AFTER + 3 * FRAME);
++  });
++
++  it("faces an attack's aim and a dash's way in the same frame", () => {
++    const steady = new SteadyFacing(),
++      at = (now: number, heading: Partial<FighterHeading>) =>
++        steady.angleOf("a", now, {
++          aim: RIGHT,
++          walk: LEFT,
++          attacking: false,
++          nextAttackIn: 0,
++          dashing: false,
++          charging: false,
++          charging: false,
++          mine: false,
++          ...heading,
++        });
++    expect(at(0, {})).toBe(LEFT);
++    expect(at(16, { attacking: true })).toBe(RIGHT);
++    expect(at(32, { dashing: true, walk: DOWN })).toBe(DOWN);
++    // An attack's angle is its aim to the last digit, near a diagonal too.
++    const nearDiagonal = Math.PI / 4 + CLEAR_TURN / 2;
++    expect(at(48, { attacking: true, aim: nearDiagonal })).toBe(nearDiagonal);
++  });
++
++  it("doesn't flicker along a diagonal or for a bot's quick sidesteps", () => {
++    const wobble = views(3000, (now) => ({
++      walk: Math.PI / 4 + (CLEAR_TURN / 2) * Math.sin(now / 40),
++    }));
++    expect(turns(wobble)).toBe(0);
++    const sidesteps = views(3000, (now) => ({
++      walk: now % 400 < 66 && now > 100 ? LEFT : RIGHT,
++    }));
++    expect(turns(sidesteps)).toBe(0);
++  });
++
++  it("turns for good soon after a clear change of direction", () => {
++    const seen = views(1000, (now) => ({ walk: now < 300 ? RIGHT : LEFT }));
++    expect(turns(seen)).toBe(1);
++    expect(seen.indexOf("left") * FRAME).toBeLessThan(
++      300 + MEANT_AFTER + 3 * FRAME,
++    );
++  });
++
++  it("turns your own fighter in the frame you change direction", () => {
++    const seen = views(400, (now) => ({
++      walk: now < 190 ? RIGHT : LEFT,
++      mine: true,
++    }));
++    expect(turns(seen)).toBe(1);
++    expect(seen.indexOf("left") * FRAME).toBeLessThan(190 + FRAME);
++  });
++
++  it("starts afresh for a fighter who left and came back", () => {
++    const steady = new SteadyFacing(),
++      walkingLeft = {
++        aim: RIGHT,
++        attacking: false,
++        nextAttackIn: 0,
++        dashing: false,
++        charging: false,
++        mine: false,
++      };
++    steady.angleOf("a", 0, { ...walkingLeft, attacking: true });
++    steady.forget("a");
++    expect(steady.angleOf("a", 16, { ...walkingLeft, walk: LEFT })).toBe(LEFT);
++  });
++});
+diff --git a/tests/unit/trail-back.test.ts b/tests/unit/trail-back.test.ts
+new file mode 100644
+index 00000000..54a5ba46
+--- /dev/null
++++ b/tests/unit/trail-back.test.ts
+@@ -0,0 +1,73 @@
++import { afterEach, describe, expect, it, vi } from "vitest";
++import {
++  drawSkinFx,
++  type FxContext,
++  type FxParticle,
++} from "../../apps/client/src/skins/skin-fx";
++import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
++
++const RIGHT = 0,
++  LEFT = Math.PI;
++
++/** Any drawing call is taken, and drawn nowhere. */
++const nowhere = () => {
++  const g: any = new Proxy({}, { get: () => () => g });
++  return g;
++};
++
++/** How fast a skin's trail flies across, on average, over 2 s of a dash. */
++function drift(skin: string, way: { angle: number; moveAngle?: number }) {
++  let s = 7;
++  vi.spyOn(Math, "random").mockImplementation(
++    () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296,
++  );
++  const shed: FxParticle[] = [];
++  for (let now = 3000; now < 5000; now += 16)
++    drawSkinFx(
++      {
++        g: nowhere(),
++        under: nowhere(),
++        emit: (p) => shed.push(p),
++        chance: () => true,
++        x: 0,
++        y: 0,
++        headX: 0,
++        headY: -48,
++        sc: 1,
++        now,
++        dt: 0.016,
++        moving: true,
++        dashing: true,
++        hurt: false,
++        defeated: false,
++        greeting: false,
++        celebrating: false,
++        knockedOut: false,
++        ultimate: false,
++        ambient: false,
++        ...way,
++      } as FxContext,
++      SKIN_ART[skin]!,
++      1,
++    );
++  expect(shed.length, skin).toBeGreaterThan(50);
++  return shed.reduce((sum, p) => sum + p.vx, 0) / shed.length;
++}
++
++afterEach(() => vi.restoreAllMocks());
++
++describe("a skin's trail", () => {
++  const trailed = Object.keys(SKIN_ART).filter((id) => SKIN_ART[id]!.trail);
++
++  it("lies behind the way its wearer goes, for every skin that has one", () => {
++    expect(trailed.length).toBeGreaterThan(300);
++    for (const skin of trailed) {
++      // Walking left: the trail flies right, whichever way the eyes look.
++      expect(drift(skin, { angle: LEFT }), skin).toBeGreaterThan(5);
++      expect(
++        drift(skin, { angle: RIGHT, moveAngle: LEFT }),
++        `${skin}, walking backwards`,
++      ).toBeGreaterThan(5);
++    }
++  });
++});
