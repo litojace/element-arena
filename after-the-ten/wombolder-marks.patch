@@ -1,0 +1,108 @@
+From 185ecf7ec75fb5f18cfa166d8b7fd903054183e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 21:29:25 +0000
+Subject: [PATCH] Wombolder's Mythicals wear no mark that reads as a letter
+ [skip ci]
+
+The gold plate on the Goldmend cap carries grown topaz, not a pick of bare
+strokes; the Saturnine boiler door's straps run right across it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01GGURqR3xbaruw1FLKunHdU
+---
+ .../src/skins/tailored/goldmend/wombolder/cap.ts  | 10 +++++++---
+ .../src/skins/tailored/void/wombolder/boiler.ts   | 15 ++++++++++++---
+ scripts/rig-bounds/rig-bounds.inputs.json         | 12 ++++++------
+ 3 files changed, 25 insertions(+), 12 deletions(-)
+
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
+index 54b94d9a..67d6fdd2 100644
+--- a/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
+@@ -91,12 +91,16 @@ const grown = (k: Kit, side: boolean) => {
+     ? one("ca", 121, 26, 19) + one("cb", 128, 48, 14)
+     : one("ca", 125, 30, 17) + one("cb", 132, 50, 13);
+ };
+-/** On the back of the cap, its number: one pick, as it is a crew of one. */
++/** On the back of the cap: topaz grown over a gold plate, as in its geode. */
++const BADGE = [
++  { x: -4, y: 7, tall: 13, half: 3.8, turn: -38 },
++  { x: 4, y: 7, tall: 13, half: 3.8, turn: 38 },
++  { x: 0, y: 8, tall: 20, half: 5.2, turn: 0 },
++] as const;
+ const badge = (k: Kit) =>
+   group(
+     goldwork(k, "plate", "M-15 -9H15V9Q0 14 -15 9Z", [-14, -9, 14, 12]) +
+-      line("M-7 4.6Q-2 -8 9 -4", INK, 3.4) +
+-      line("M1 -5.6L4 8", INK, 2.6),
++      BADGE.map((one, i) => crystal(k, `badge${i}`, one, TOPAZ)).join(""),
+     "translate(100 74)",
+   );
+ const brim = (k: Kit, dir: TailorView["dir"]) =>
+diff --git a/apps/client/src/skins/tailored/void/wombolder/boiler.ts b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
+index 01322a3f..ad4c43e8 100644
+--- a/apps/client/src/skins/tailored/void/wombolder/boiler.ts
++++ b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
+@@ -19,7 +19,8 @@ const around = (count: number, r: number, from = 0) =>
+       +(-Math.cos(a) * r).toFixed(1),
+     ] as const;
+   });
+-const STRAP = "M-25 -4.6H6Q11 0 6 4.6H-25Z";
++/** Right across the door: short ones and the wheel together read as a letter. */
++const STRAP = "M-25 -4.4H15Q20 0 15 4.4H-25Z";
+ const door = (k: Kit) =>
+   group(
+     plate(k, "ring", circle(42), IRON, { span: [-34, -30, 34, 30], rim: 2 }) +
+@@ -33,9 +34,17 @@ const door = (k: Kit) =>
+         .map((y, i) =>
+           group(
+             plate(k, `strap${i}`, STRAP, BRASS, {
+-              span: [-24, -4, 8, 4],
++              span: [-24, -4, 18, 4],
+               rim: 1,
+-            }) + rivets(IRON, [[-19, 0]], 1.6),
++            }) +
++              rivets(
++                IRON,
++                [
++                  [-19, 0],
++                  [13, 0],
++                ],
++                1.6,
++              ),
+             `translate(0 ${y})`,
+           ),
+         )
+diff --git a/scripts/rig-bounds/rig-bounds.inputs.json b/scripts/rig-bounds/rig-bounds.inputs.json
+index 43caa59a..792d4644 100644
+--- a/scripts/rig-bounds/rig-bounds.inputs.json
++++ b/scripts/rig-bounds/rig-bounds.inputs.json
+@@ -570,9 +570,9 @@
+   "wombolder~wombolder-bulldozer": "08f5b298efca53",
+   "wombolder~wombolder-coal": "02431a1b6c7b2c",
+   "wombolder~wombolder-gold-rush": "1c778e650c7008",
+-  "wombolder~wombolder-goldmend~1": "12d0866a5ddc36",
+-  "wombolder~wombolder-goldmend~2": "1e33949e23ea76",
+-  "wombolder~wombolder-goldmend~3": "193d324fae1742",
++  "wombolder~wombolder-goldmend~1": "153661e870ab60",
++  "wombolder~wombolder-goldmend~2": "0b5bb6aef58aeb",
++  "wombolder~wombolder-goldmend~3": "09a19500f82a9d",
+   "wombolder~wombolder-grand-prix": "1f729ee9f14a55",
+   "wombolder~wombolder-hero-squad": "075f6a803e3102",
+   "wombolder~wombolder-hon-viet": "177e0af9daae30",
+@@ -584,9 +584,9 @@
+   "wombolder~wombolder-ochre": "1676da43d10c4d",
+   "wombolder~wombolder-rainy-day": "0200021d06e528",
+   "wombolder~wombolder-sandy": "1dcbd9815c3c4a",
+-  "wombolder~wombolder-saturnine~1": "1cfe08d7aa4935",
+-  "wombolder~wombolder-saturnine~2": "151cce5b2eeac2",
+-  "wombolder~wombolder-saturnine~3": "1cba50bcb276eb",
++  "wombolder~wombolder-saturnine~1": "068a66de6e081a",
++  "wombolder~wombolder-saturnine~2": "152777116cfd91",
++  "wombolder~wombolder-saturnine~3": "08d6e265fe2f53",
+   "wombolder~wombolder-sky-pirates": "0b0724984df851",
+   "wombolder~wombolder-snowplough": "1b8219212846cb",
+   "wombolder~wombolder-starlight-idol": "1114f191993515",
+-- 
+2.43.0
+
