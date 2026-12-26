@@ -15,6 +15,8 @@ export interface Piece {
   wide: number;
   /** 0 where the lightning starts, 1 at its furthest tip. */
   far: number;
+  /** The end of it that runs out to a point, if one does. */
+  point?: "a" | "b";
 }
 
 /** A crooked line from `from` to `to`: kinks sharp and uneven, never a wave. */
@@ -67,6 +69,8 @@ export function forkedBolt(
       (k) => 1 - 0.3 * k,
       (k) => k,
     );
+  // It strikes with a point: a blunt end would be a finger laid on the floor.
+  out.at(-1)!.point = "b";
   for (let f = 0; f < forks; f++) {
     const side = f % 2 ? 1 : -1,
       root = trunk[2 + Math.floor((f * 4) / Math.max(1, forks))],
@@ -89,14 +93,18 @@ export function forkedBolt(
 
 /**
  * A thread of static that climbs from the floor at `foot` and ends in the air
- * at `tip`, in a point: broad only where it stands.
+ * at `tip`: out of a point, broad low down, and into one.
  */
-export const feeler = (foot: Pt, tip: Pt, seed: number) =>
-  pieces(
+export function feeler(foot: Pt, tip: Pt, seed: number) {
+  const line = pieces(
     crooked(foot, tip, 6, 0.13, seed),
     (k) => 1 - 0.85 * k,
     (k) => k,
   );
+  line[0].point = "a";
+  line.at(-1)!.point = "b";
+  return line;
+}
 
 /**
  * The burn lightning leaves (a Lichtenberg figure): limbs that fork again and
@@ -148,6 +156,22 @@ export function burnFigure(seed: number, limbs: number): Piece[] {
   return out;
 }
 
+/** A piece `w` wide at one end, and a point at the other. */
+function pointed(g: G, { a, b, point }: Piece, w: number) {
+  const [tip, foot] = point === "a" ? [a, b] : [b, a],
+    long = Math.max(0.01, Math.hypot(tip.x - foot.x, tip.y - foot.y)),
+    nx = (((foot.y - tip.y) / long) * w) / 2,
+    ny = (((tip.x - foot.x) / long) * w) / 2;
+  g.fillPoints(
+    [
+      { x: foot.x + nx, y: foot.y + ny },
+      tip,
+      { x: foot.x - nx, y: foot.y - ny },
+    ],
+    true,
+  );
+}
+
 /** From this alpha on lightning counts as solid. */
 export const SOLID = 0.98;
 /**
@@ -167,6 +191,10 @@ export function strokePieces(
     const k = show(p) * alpha;
     if (k <= 0.02) continue;
     const w = p.wide * wide;
+    if (p.point) {
+      pointed(g.fillStyle(color, k), p, w);
+      continue;
+    }
     g.lineStyle(w, color, k).lineBetween(p.a.x, p.a.y, p.b.x, p.b.y);
     if (w > 3 && (round ?? k > SOLID))
       g.fillStyle(color, k).fillEllipse(p.b.x, p.b.y, w, w, 8);

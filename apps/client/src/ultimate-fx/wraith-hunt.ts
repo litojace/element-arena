@@ -59,9 +59,25 @@ const DEEP = 192;
 /** The sweep starts this long before its touch hurts. */
 const BEFORE = 0.11;
 
+/** Where the tear it climbs out of was last drawn, and when (`fx.time`). */
+const tears = new WeakMap<Phaser.Scene, Pt & { time: number }>();
+/**
+ * Where a wraith let go at `z` comes out of the floor: at the tear drawn for
+ * its call, since the server's spot can be a few steps from the fighter's.
+ */
+function tearOf(scene: Phaser.Scene, z: Pt): Pt {
+  const tear = tears.get(scene),
+    its =
+      tear &&
+      fxFor(scene).time - tear.time < 150 &&
+      Math.hypot(tear.x - z.x, tear.y - z.y) < 60;
+  return its ? { x: tear.x, y: tear.y } : { x: z.x, y: z.y };
+}
+
 interface Hunt extends Taking {
-  /** Where it came out of the floor. */
+  /** Where it came out of the floor, and how far that is from its spot. */
   from: Pt;
+  off: Pt;
   at: Pt;
   /** How it flies, smoothed (units a second). */
   fly: Pt;
@@ -78,16 +94,20 @@ interface Hunt extends Taking {
 }
 const hunts = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  (z, scene): Hunt => ({
-    from: { x: z.x, y: z.y },
-    at: { x: z.x, y: z.y },
-    fly: { x: 0, y: 0 },
-    face: 1,
-    turn: 1,
-    age: 0,
-    time: fxFor(scene).time,
-    since: fxFor(scene).time,
-  }),
+  (z, scene): Hunt => {
+    const from = tearOf(scene, z);
+    return {
+      from,
+      off: { x: from.x - z.x, y: from.y - z.y },
+      at: { x: z.x, y: z.y },
+      fly: { x: 0, y: 0 },
+      face: 1,
+      turn: 1,
+      age: 0,
+      time: fxFor(scene).time,
+      since: fxFor(scene).time,
+    };
+  },
   (scene, z, kept) => goDown(scene, z, kept),
 );
 
@@ -190,6 +210,7 @@ function windup(
     open = ease(Math.min(1, k * 1.3)),
     floor = y - 12;
   slit(fx, x, floor, 24 + 22 * open, open);
+  tears.set(g.scene, { x, y, time: fx.time });
   // Cold light lies round it, off Duskveil's face, and the hood's tip comes
   // up behind.
   fx.glow(x, floor, 24 + 34 * k, WRAITH.cold, 0.25 + 0.3 * k, true);
@@ -314,7 +335,10 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   reach(fx, z, shown);
   const fly = fx.reduced ? { x: 0, y: 0 } : kept.fly,
     bow = bowing(kept, fx.time),
-    p = pose(z, up, fly, kept.turn, time, bow.down),
+    // Out of its tear, and over to its spot as it climbs.
+    still = 1 - smoothstep(0, CLIMB, t),
+    at = { x: z.x + kept.off.x * still, y: z.y + kept.off.y * still },
+    p = pose(at, up, fly, kept.turn, time, bow.down),
     blow = fx.reduced ? undefined : blowNow(z, kept, born, t, bow.down),
     rear = standsAt(fx, z, p);
   if (blow) cutAir(fx, z, blow, rear);
@@ -497,12 +521,16 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   fx.ultimate(color, 900, true);
   fx.shake(200, 0.004);
   // Out of the slit's two ends, clear of Duskveil's face between them.
-  for (const side of [-1, 1])
+  // Each from its own spot: all at once from one they'd be a white ball.
+  const motes = fx.lavish ? 14 : 6;
+  for (let i = 0; i < motes; i++) {
+    const side = i % 2 ? 1 : -1;
     fx.burst({
-      x: x + 34 * side,
+      x: x + side * (22 + 26 * Math.random()),
       y: y - 12,
-      z: 6,
-      count: 7,
+      z: 4 + 30 * Math.random(),
+      count: 1,
+      fixed: true,
       kind: "mote",
       color: [WRAITH.cold, WRAITH.rim],
       angle: side > 0 ? 0 : Math.PI,
@@ -513,6 +541,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       size: [1.4, 2.4],
       drag: 1.8,
     });
+  }
   shot(fx.reduced ? 200 : 480, (k) => {
     fx.glow(x, y - 12, 44, WRAITH.cold, 0.4 * (1 - k), true);
     if (fx.reduced) return;

@@ -221,13 +221,32 @@ function stretched(g: G, s: Standing, alpha: number) {
 const EDGE_ON = 8,
   /** ...and from this wide it is all there. */
   FACING = 22;
+/**
+ * Its points and the panes between them, the furthest first. A pane stands
+ * just behind both of its points, so it runs from the one's edge to the
+ * other's and never across a face of either.
+ */
+function fence(
+  fx: Fx,
+  ring: Standing[],
+  slide: number,
+  /** How strongly the points show, and the panes. */
+  points: number,
+  panes: number,
+) {
+  for (const s of ring) {
+    const next = ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!;
+    pane(fx, s, next, slide + s.p.i * 0.37, panes);
+  }
+  for (const s of ring) grow(fx, s, points);
+}
 /** A thin pane between two points: clear, with light sliding over it. */
 function pane(fx: Fx, a: Standing, b: Standing, slide: number, shown: number) {
   const low = Math.min(a.high, b.high),
     alpha = shown * smoothstep(EDGE_ON, FACING, Math.abs(a.x - b.x));
   if (low < 12 || alpha <= 0) return;
   const [l, r] = a.x <= b.x ? [a, b] : [b, a],
-    g = fx.stand((a.y + b.y) / 2 - 1),
+    g = fx.stand(Math.min(a.y, b.y) - 1),
     at = (u: number, v: number): Pt => ({
       x: l.x + (r.x - l.x) * u + (l.lean + (r.lean - l.lean) * u) * v,
       y: l.y + (r.y - l.y) * u - (l.high + (r.high - l.high) * u) * v,
@@ -322,14 +341,25 @@ function tipFlash(fx: Fx, ring: Standing[], t: number) {
     const tip = tipOf(s);
     fx.glow(tip.x, tip.y + 4, 13 + 9 * lit, WHITE, 0.9 * lit);
     if (s.p.way > 0.93)
-      star(fx, tip, 26 * lit * (1 - smoothstep(1.05, 1.35, k)));
+      star(fx.solid, tip, 26 * lit * (1 - smoothstep(1.05, 1.35, k)));
+  }
+}
+/** Seconds from one glint to the next, and how long each lasts. */
+const GLINT = { every: 0.16, lasts: 0.7 };
+/** Light catching a tip here and there: each stays on its own point. */
+function glints(fx: Fx, ring: Standing[], id: number, t: number) {
+  for (let n = Math.floor(t / GLINT.every); n >= 0; n--) {
+    const k = (t - n * GLINT.every) / GLINT.lasts;
+    if (k >= 1) return;
+    const s = ring[Math.floor(hash(id * 7 + n * 1.3) * ring.length)];
+    star(fx.stand(s.y), tipOf(s), 9 * Math.sin(k * Math.PI));
   }
 }
 /** A cut glint: four thin points. */
-function star(fx: Fx, at: Pt, r: number) {
+function star(g: G, at: Pt, r: number) {
   if (r < 2) return;
   const w = r * 0.13;
-  fx.solid.fillStyle(WHITE, 0.95).fillPoints(
+  g.fillStyle(WHITE, 0.95).fillPoints(
     [
       { x: at.x, y: at.y - r },
       { x: at.x + w, y: at.y - w },
@@ -415,31 +445,10 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   crackRound(fx, z.x, z.y, r, z.color, 1, 1 - smoothstep(0.2, 0.7, t));
   const slide = whole ? 1 : now / 1300,
     panes = smoothstep(WAVE + RISE * 0.6, SHUT + 0.1, t);
-  // Sorted by where they stand: a pane goes with its further point.
-  for (const s of ring) {
-    grow(fx, s, 1);
-    const next = ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!;
-    pane(fx, s, next, slide + s.p.i * 0.37, panes);
-    if (left < CRACKS) cracked(fx, s, 1 - left / CRACKS);
-  }
+  fence(fx, ring, slide, 1, panes);
+  if (left < CRACKS) for (const s of ring) cracked(fx, s, 1 - left / CRACKS);
   if (!whole) tipFlash(fx, ring, t);
-  if (fx.lavish)
-    fx.trail(`cage-glint${z.id}`, 0.16, () => {
-      const s = ring[Math.floor(Math.random() * ring.length)],
-        tip = tipOf(s);
-      fx.burst({
-        x: tip.x,
-        y: s.y,
-        z: s.high * 0.8,
-        count: 1,
-        kind: "mote",
-        color: [WHITE, s.tones.core],
-        speed: [2, 14],
-        up: [6, 30],
-        life: [0.5, 0.9],
-        size: [1, 1.9],
-      });
-    });
+  if (fx.lavish && !whole) glints(fx, ring, z.id, t);
 }
 
 /** Bits of floor thrown up where each point comes through. */
@@ -588,17 +597,8 @@ function burst(scene: Phaser.Scene, z: Zone) {
       apart = smoothstep(-SHATTERS * 0.1, SHATTERS * 0.6, t);
     if (whole > 0) {
       const ring = RING.map((p) => standing({ x, y, color }, r, p, 1));
-      ring.forEach((s, i) => {
-        grow(fx, s, whole);
-        pane(
-          fx,
-          s,
-          ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!,
-          i,
-          whole,
-        );
-        cracked(fx, s, 1, whole);
-      });
+      fence(fx, ring, 0, whole, whole);
+      for (const s of ring) cracked(fx, s, 1, whole);
     }
     for (const q of pieces) {
       const at = pieceAt(q, t),
@@ -643,7 +643,8 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   fx.burst({
     x,
     y: y - 10,
-    z: 16,
+    // Over the tips of its ears: they all start in one spot.
+    z: 64,
     count: 18,
     kind: "spark",
     color: [GLASS, ...PRISM],

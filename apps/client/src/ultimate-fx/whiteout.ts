@@ -266,20 +266,23 @@ function driven(
       x = at.x + (k * 2 - 1) * wide * r,
       // Each on its own wavering way, as light things fly.
       y = at.y + v * r * SQ - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      long = i % 4 ? 0 : 14 + 20 * far,
+      // Only over the storm's own ground, the whole length of it.
+      off = Math.hypot(x - long - at.x, (y - at.y) / SQ) / r,
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
+        clamp01((1 - off) / 0.12) *
         force *
         (i < FIRST ? 1 : more) *
         (0.2 + 0.8 * clearOfFighters(fighters, x, y));
     // A dark edge under each, or white would be lost on the snow.
-    if (i % 4) {
+    if (!long) {
       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
       g.fillStyle(DEEP, 0.55 * shown).fillCircle(x, y, size + 1.2);
       g.fillStyle(WHITE, shown).fillCircle(x, y, size);
       continue;
     }
-    const long = 14 + 20 * far,
-      thin = 1.6 + far;
+    const thin = 1.6 + far;
     leaf(
       g,
       { x: x - long, y: y - 5 },
@@ -287,8 +290,9 @@ function driven(
       thin + 1.3,
       DEEP,
       0.5 * shown,
+      0,
     );
-    leaf(g, { x: x - long, y: y - 5 }, { x, y }, thin, WHITE, shown);
+    leaf(g, { x: x - long, y: y - 5 }, { x, y }, thin, WHITE, shown, 0);
   }
 }
 
@@ -455,10 +459,9 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
       // From nothing: how far out it has run, and how far it will.
       out = ease(k),
       long = z.radius * 0.82 * out,
-      p = onRing(z.x, z.y, 8 * out, a),
       q = onRing(z.x, z.y, 30 * out + long, a);
-    // Needles of ice, sharp at both ends.
-    leaf(g, p, q, 2.2, WHITE, 0.9 * alpha, 0);
+    // Needles of ice that all grow out of one spot, each to a point.
+    leaf(g, z, q, 2.2, WHITE, 0.9 * alpha, 0.9);
     for (const share of [0.35, 0.6, 0.82]) {
       const from = onRing(z.x, z.y, 30 * out + long * share, a);
       for (const side of [-1, 1]) {

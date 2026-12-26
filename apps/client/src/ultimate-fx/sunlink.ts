@@ -35,6 +35,8 @@ const HALF = 5;
 /** How far its light spreads past its edge, and its ink line's width. */
 const SOFT = 4;
 const LINE = 1.2;
+/** How near the middle of the flower it ends: at its dark heart. */
+const HEART = 22;
 /** The yuzu on Sunbara's head, over the point it sorts by. */
 const YUZU = 38;
 
@@ -43,6 +45,8 @@ interface Ends {
   y: number;
   tx: number;
   ty: number;
+  /** Who the ally is: what is left once it lets go stays with them. */
+  ally?: string;
 }
 
 /** `id`'s sun is linked this frame, from (x, y) to the ally at (tx, ty). */
@@ -50,13 +54,16 @@ export function holdSunlink(scene: Phaser.Scene, id: string, ends: Ends) {
   hold(scene, `sunlink:${id}`, ends, UP, drawRibbon);
 }
 
-function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
-  const feet = WORLD_ART.fighterFeet,
+function drawRibbon(fx: Fx, { held, age, gone: rolled }: Moment<Ends>) {
+  // Where the ally is by now, if this screen still shows them.
+  const here = rolled > 0 && held.ally ? fx.follow(held.ally)() : undefined,
+    r = here ? { ...held, tx: here.x, ty: here.y } : held,
+    feet = WORLD_ART.fighterFeet,
     at = { x: r.tx, y: r.ty + feet },
     len = Math.hypot(r.tx - r.x, r.ty - r.y),
     now = fx.reduced ? 0 : fx.time,
     out = fx.reduced ? 1 : ease(clamp01(age / OUT)),
-    self = len < 4,
+    self = Math.hypot(held.tx - held.x, held.ty - held.y) < 4,
     open =
       pop(clamp01(self ? age / 0.3 : (age - OUT * 0.8) / 0.3)) *
       (1 - smoothstep(0.5, 1, rolled));
@@ -76,8 +83,8 @@ function pathOf(r: Ends, len: number): (t: number) => Pt {
     uy = (r.ty - r.y) / len,
     from = { x: r.x, y: r.y - YUZU },
     to = {
-      x: r.tx - ux * 38,
-      y: r.ty + WORLD_ART.fighterFeet - uy * 38 * SQ - 2,
+      x: r.tx - ux * HEART,
+      y: r.ty + WORLD_ART.fighterFeet - uy * HEART * SQ - 2,
     },
     lift = Math.min(64, 22 + len * 0.13),
     c1 = { x: from.x + (to.x - from.x) * 0.3, y: from.y - lift },

@@ -66,10 +66,14 @@ const BEHIND = 17;
  */
 const CALLED = 200,
   FALLEN = 300;
+/** How long it then takes to get up to speed (ms): it never darts off. */
+const SETS_OFF = 140;
 /** Seconds a bolt stands whole, and until it has thinned to nothing. */
 const STANDS = 0.1,
   OUT = 0.3;
-/** Where a fighter struck at `y` has its feet, and the bolt its foot. */
+/** Thinner than this (px) it fades too: a hairline breaks up into dots. */
+const HAIR = 3;
+/** How far below its spot a fighter has its feet. */
 const FOOT = 12;
 /**
  * Seconds a burn glows, and stays. Out before the next bolt falls on it, then
@@ -143,7 +147,9 @@ function float(scene: Phaser.Scene, storm: Storm) {
     if (left <= 0) return;
     // It runs after its mark and is over it well before the bolt falls.
     const age = fx.time - born,
-      pull = fx.time < storm.stays ? 0 : 1 - Math.exp(-dt / 75);
+      pull =
+        smoothstep(0, SETS_OFF, fx.time - storm.stays) *
+        (1 - Math.exp(-dt / 75));
     storm.x += (storm.to.x - storm.x) * pull;
     storm.y += (storm.to.y - storm.y) * pull;
     storm.charge *= Math.exp(-dt / 260);
@@ -248,7 +254,7 @@ function warning(fx: Fx, z: Zone, k: number) {
 function feelers(fx: Fx, z: Zone, sky: number, k: number, show = 1) {
   const up = smoothstep(0.55, 1, k);
   if (up <= 0) return;
-  const fighters = fx.fighters();
+  const fighters = [...fx.fighters()];
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * TAU + hash(z.id + i) * 0.8,
       d = i ? z.radius * (0.3 + 0.45 * hash(z.id * 3 + i)) : 0,
@@ -317,7 +323,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
     side = nth % 2 ? 1 : -1,
     bolt = forkedBolt(
       { x: storm.x + side * CLOUD * 0.36, y: sky },
-      { x, y: y + FOOT },
+      { x, y },
       fx.lavish ? (last ? 5 : 3) : 1,
       id,
       { x: x + side * BESIDE.x, y: y - BESIDE.y },
@@ -367,7 +373,7 @@ const reachOf = (bolt: Piece[]) => {
 
 /**
  * The bolt: ink round it, gold, pale, a white core. It cools and thins to
- * nothing all along at once, its two ends in the cloud and on the floor.
+ * nothing all along at once, its two ends in the cloud and in its burn.
  */
 function boltStands(
   fx: Fx,
@@ -384,11 +390,12 @@ function boltStands(
   const g = fx.stand(rear),
     cool = smoothstep(STANDS, OUT, t),
     left = 1 - cool,
-    wide = 15 * size * left;
-  strokePieces(g, bolt, wide + 6 * left, INK, come);
-  strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), come);
-  strokePieces(g, bolt, wide * 0.62, PALE, come);
-  strokePieces(g, bolt, wide * 0.3, WHITE, come);
+    wide = 15 * size * left,
+    alpha = come * Math.min(1, wide / HAIR);
+  strokePieces(g, bolt, wide + 6 * left, INK, alpha);
+  strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), alpha);
+  strokePieces(g, bolt, wide * 0.62, PALE, alpha);
+  strokePieces(g, bolt, wide * 0.3, WHITE, alpha);
 }
 
 /** The burn: it runs out to the true edge, glows, cools and stays a while. */

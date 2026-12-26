@@ -7,9 +7,10 @@ import {
 } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import * as crystals from "../../apps/client/src/ultimate-fx/crystal";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
+import { holdSunlink } from "../../apps/client/src/ultimate-fx/sunlink";
 import * as lightning from "../../apps/client/src/ultimate-fx/lightning";
 import * as solids from "../../apps/client/src/ultimate-fx/solids";
-import { thundercloud } from "../../apps/client/src/ultimate-fx/thundercloud";
+import * as clouds from "../../apps/client/src/ultimate-fx/thundercloud";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import { whiteout } from "../../apps/client/src/ultimate-fx/whiteout";
 import { WRAITH_HUNT } from "../../apps/client/src/ultimate-fx/wraith-hunt";
@@ -19,6 +20,7 @@ import { fakeScene } from "./ultimate-scene";
 vi.mock("../../apps/client/src/ultimate-fx/crystal", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/lightning", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/solids", { spy: true });
+vi.mock("../../apps/client/src/ultimate-fx/thundercloud", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/wraith-scythe", { spy: true });
 
 /*
@@ -47,13 +49,35 @@ describe("an ultimate's parts, as they begin and end", () => {
     fxFor(scene).time += tickDelay * 1000 + 2;
     vi.mocked(solids.leaf).mockClear();
     whiteout(graphics(), z, (tickDelay + 0.002) / duration);
-    // Sharp at both ends: no other leaf there is.
+    // Out of its very middle, all of them: no hole where they meet.
     const needles = vi
       .mocked(solids.leaf)
-      .mock.calls.filter((c) => c[6] === 0)
+      .mock.calls.filter(([, a]) => apart(a, z) < 0.01)
       .map(([, a, b]) => apart(a, b));
     expect(needles.length).toBe(7);
     expect(Math.max(...needles)).toBeLessThan(12);
+  });
+
+  it("blow Glacelle's snow over the storm's own ground only", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      z = zoneOf("glacelle");
+    let shown = 0;
+    for (let i = 0; i < 60; i++) {
+      fxFor(scene).time += FRAME;
+      vi.mocked(solids.leaf).mockClear();
+      whiteout(graphics(), z, (i * FRAME) / 1000 / z.ability.duration);
+      // The long flakes: each tail 5 or 6 over its tip, and a point.
+      for (const [, tail, tip, , , alpha, stem] of vi.mocked(solids.leaf).mock
+        .calls) {
+        const falls = Math.round((tip.y - tail.y) * 100) / 100;
+        if ((falls !== 5 && falls !== 6) || alpha <= 0.02) continue;
+        shown++;
+        expect(stem).toBe(0);
+        const off = Math.hypot(tail.x - z.x, (tail.y - z.y) / 0.82) / z.radius;
+        expect(off).toBeLessThan(1.05);
+      }
+    }
+    expect(shown).toBeGreaterThan(100);
   });
 
   it("stand Voltkit's feelers on the floor, and end them in a point", () => {
@@ -64,6 +88,73 @@ describe("an ultimate's parts, as they begin and end", () => {
     expect(line.at(-1)!.b).toEqual(tip);
     expect(line[0].wide).toBeGreaterThan(0.85);
     expect(line.at(-1)!.wide).toBeLessThan(0.25);
+    // Neither end is cut off square.
+    expect([line[0].point, line.at(-1)!.point]).toEqual(["a", "b"]);
+  });
+
+  it("run a piece of lightning out to its point", () => {
+    const { graphics, outlines, lines } = fakeScene({ held: true }),
+      a = { x: 0, y: 0 },
+      b = { x: 0, y: 50 },
+      piece = { a, b, wide: 1, far: 1, point: "b" as const };
+    lightning.strokePieces(graphics(), [piece], 10, 0, 1);
+    expect(lines).toEqual([]);
+    const [one, tip, other] = outlines[0];
+    expect(tip).toEqual(b);
+    expect(apart(one, other)).toBeCloseTo(10);
+    expect((one.y + other.y) / 2).toBeCloseTo(0);
+  });
+
+  it("bring Voltkit's bolt down in the heart of its burn", () => {
+    const { graphics } = fakeScene({ held: true }),
+      z = zoneOf("voltkit", { radius: 90 });
+    vi.mocked(lightning.forkedBolt).mockClear();
+    THUNDERSTORM.zone(graphics(), z, 1);
+    const { calls, results } = vi.mocked(lightning.forkedBolt).mock;
+    expect(calls[0][1]).toEqual({ x: z.x, y: z.y });
+    const bolt = results[0].value as lightning.Piece[];
+    expect(bolt.find((p) => apart(p.b, z) < 0.01)?.point).toBe("b");
+  });
+
+  it("stand all of Voltkit's feelers behind whoever is there", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      z = zoneOf("voltkit", { radius: 90 }),
+      fx = fxFor(scene),
+      stand = vi.spyOn(fx, "stand"),
+      // A crowd wherever a feeler could climb, further off than their feet.
+      crowd = Array.from({ length: 30 }, (_, i) => [
+        `foe${i}`,
+        { x: z.x - 120 + (i % 10) * 26, y: z.y - 100 + 40 * (i % 3) },
+      ]) as [string, Pt][];
+    fx.setFighters(new Map(crowd) as never);
+    vi.mocked(lightning.feeler).mockClear();
+    THUNDERSTORM.zone(graphics(), z, 0.19);
+    const feet = vi.mocked(lightning.feeler).mock.calls.map(([foot]) => foot.y),
+      rows = stand.mock.calls.slice(-5).map(([y]) => y!);
+    expect(feet.length).toBe(5);
+    rows.forEach((row, i) => expect(row).toBeLessThan(feet[i] - 30));
+  });
+
+  it("set Voltkit's cloud off gently, not at its full speed", () => {
+    const { scene, graphics, runFrame } = fakeScene({ held: true }),
+      far = zoneOf("voltkit", { radius: 90, x: 900 }),
+      seen = vi.mocked(clouds.thundercloud),
+      at = () => seen.mock.calls.at(-1)![1];
+    fxFor(scene).time = 1000;
+    THUNDERSTORM.zone(graphics(), zoneOf("voltkit", { radius: 0 }), 0.1);
+    const xs: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      fxFor(scene).time += FRAME;
+      THUNDERSTORM.zone(graphics(), { ...far, id: 8 }, 0.01);
+      runFrame(FRAME);
+      xs.push(at());
+    }
+    const steps = xs.slice(1).map((x, i) => x - xs[i]),
+      first = steps.findIndex((d) => d > 0.01);
+    // 400 to go: at full speed at once its first step would be over 70.
+    expect(first).toBeGreaterThan(0);
+    expect(steps[first]).toBeLessThan(10);
+    expect(xs.at(-1)).toBeGreaterThan(890);
   });
 
   it("keep Voltkit's mark for a moment under the bolt that hits it", () => {
@@ -95,7 +186,8 @@ describe("an ultimate's parts, as they begin and end", () => {
         ([, all]) => all.length >= 8 && all[0].a.y < 300 && all[0].a.x > 300,
       );
       if (!ink) break;
-      expect(ink[4]).toBe(1);
+      // Only a hairline of it, which would break up into dots, fades.
+      if (ink[2] > 5) expect(ink[4]).toBe(1);
       wide.push(ink[2]);
     }
     expect(wide[0]).toBeGreaterThan(20);
@@ -106,10 +198,18 @@ describe("an ultimate's parts, as they begin and end", () => {
   });
 
   it("hide the bellies of Voltkit's billows behind the cloud's flat base", () => {
-    for (const heap of [0.3, 0.55, 0.8, 1]) {
+    // Heaped or not, and while it still gathers.
+    for (const [heap, thin] of [
+      [0.3, 0],
+      [0.48, 0.25],
+      [0.5, 0.15],
+      [0.55, 0],
+      [0.8, 0],
+      [1, 0],
+    ]) {
       const { graphics, ellipses } = fakeScene({ held: true });
-      thundercloud(graphics(), 0, 0, {
-        ...{ wide: 100, heap, charge: 0, apart: 0, alpha: 1, time: 0 },
+      clouds.thundercloud(graphics(), 0, 0, {
+        ...{ wide: 100, heap, charge: 0, apart: thin, alpha: 1, time: 0 },
       });
       const base = ellipses.at(-1)!,
         low = ([, y, , high]: number[]) => y + high / 2;
@@ -144,6 +244,67 @@ describe("an ultimate's parts, as they begin and end", () => {
     drawLetGo(scene);
     expect(strong(1)).toBeLessThan(0.2);
     expect(strong(100)).toBe(1);
+  });
+
+  it("keep Auralynx's glints on their points as the ring closes", () => {
+    const { graphics, outlines } = fakeScene({ held: true }),
+      z = zoneOf("auralynx"),
+      // A glint has eight corners: its first and fifth over and under it.
+      glints = (radius: number) => {
+        outlines.length = 0;
+        CRYSTAL_CAGE.zone(graphics(), { ...z, radius }, 0.4, 2000);
+        return outlines
+          .splice(0)
+          .filter((o) => o.length === 8 && o[0].x === o[4].x)
+          .map((o) => (o[0].x - z.x) / radius);
+      },
+      wide = glints(180),
+      closed = glints(100);
+    expect(wide.length).toBeGreaterThan(1);
+    expect(closed.length).toBe(wide.length);
+    // The same points of the ring, wherever it has closed to.
+    wide.forEach((x, i) => expect(Math.abs(closed[i] - x)).toBeLessThan(0.1));
+  });
+
+  it("bring Duskveil's wraith out of the tear its call opened", () => {
+    const { graphics, outlines } = fakeScene({ held: true }),
+      z = zoneOf("duskveil"),
+      g = graphics(),
+      // The tear is the first thing drawn: how far left its ink goes.
+      left = (draw: () => void) => {
+        outlines.length = 0;
+        draw();
+        return Math.min(...outlines[0].map((p) => p.x));
+      },
+      called = left(() =>
+        WRAITH_HUNT.windup(g, z.ability, 492, 397, 0, 0, 0, z.color, 1, 1000),
+      );
+    expect(left(() => WRAITH_HUNT.zone(g, z, 0.001, 1000))).toBeCloseTo(
+      called,
+      0,
+    );
+  });
+
+  it("keep Sunbara's flower under a friend who is pushed as it goes", () => {
+    const { scene, ellipses, circles } = fakeScene({ held: true }),
+      fx = fxFor(scene),
+      friend = { x: 700, y: 400 },
+      middle = () => {
+        const all = [...ellipses.splice(0), ...circles.splice(0)];
+        return all.reduce((sum, [x]) => sum + x, 0) / all.length;
+      };
+    fx.setFighters(new Map([["ally", friend]]) as never);
+    const ends = { x: 400, y: 400, tx: 700, ty: 400, ally: "ally" };
+    holdSunlink(scene, "me", ends);
+    fx.time += 400;
+    holdSunlink(scene, "me", ends);
+    middle();
+    fx.time += FRAME;
+    drawLetGo(scene);
+    const before = middle();
+    friend.x += 40;
+    drawLetGo(scene);
+    expect(middle() - before).toBeGreaterThan(20);
   });
 
   it("bring Duskveil's scythe in with a fade", () => {
