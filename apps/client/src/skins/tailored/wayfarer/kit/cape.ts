@@ -1,4 +1,4 @@
-import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
