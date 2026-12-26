@@ -63,7 +63,7 @@ const sleeves = sleevesPawOut(SLEEVE, { front, side, long: LONG });
  */
 const LAMP: Record<"down" | "left", OnPalm> = {
   down: { palm: [55.3, 145], wrist: [68.5, 135] },
-  left: { palm: [57.6, 146], wrist: [70.8, 135] },
+  left: { palm: [61.2, 143.1], wrist: [70.8, 135] },
 };
 /** The lamp's half width, and from its middle down to under its leaf. */
 const LAMP_R = 18.7,

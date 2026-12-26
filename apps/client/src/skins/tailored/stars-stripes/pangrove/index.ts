@@ -111,7 +111,7 @@ const glasses = (on: Drape, dir: RedesignView) => {
 /** In profile it leans well forward, under the long nose. */
 const STAFF = {
   ...ASIDE,
-  left: { ...ASIDE.left, foot: [72.6, 157.8], top: [12.6, 97.8] },
+  left: { ...ASIDE.left, foot: [76.4, 154.2], top: [16.4, 94.2] },
 } satisfies typeof ASIDE;
 const staff = stickInPaw(
   "staff",

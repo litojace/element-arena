@@ -56,7 +56,7 @@ const sleeves = sleevesPawOut(
 );
 const PALM: Record<"down" | "left", OnPalm> = {
   down: { palm: [56.9, 147.4], wrist: [66.9, 132.4] },
-  left: { palm: [60.4, 147.7], wrist: [71.4, 132.7] },
+  left: { palm: [62, 145.6], wrist: [71.4, 132.7] },
 };
 const seedling = (view: TailorView) =>
   onOpenPalm(view, PALM, PAW, (k, [x, y]) =>

@@ -106,9 +106,9 @@ const RAISED: Picked = {
 };
 const PROFILE: Record<TailorView["arms"], Picked> = {
   rest: {
-    foot: [106.5, 158.9],
-    tip: [38.5, 132.9],
-    at: [95.9, 154.9],
+    foot: [109.6, 153.7],
+    tip: [41.6, 127.7],
+    at: [99, 149.7],
     lean: -69,
   },
   raised: { foot: [97, 140], tip: [74, 199], at: [92, 153], lean: -159 },

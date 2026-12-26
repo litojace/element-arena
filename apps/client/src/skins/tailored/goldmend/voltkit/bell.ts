@@ -68,7 +68,7 @@ const yoke = (k: Kit, lean: number, stage: number, out: 1 | -1) =>
 const HELD = {
   down: { at: [62.6, 146], lean: -58, staff: 36.8 },
   up: { at: [137.4, 146], lean: 58, staff: 36.8 },
-  left: { at: [71, 152], lean: -90, staff: 31.5 },
+  left: { at: [71.6, 150.6], lean: -90, staff: 31.5 },
 } as const;
 const SIZE = [0.98, 1.04, 1.1] as const;
 /** How much of the lean the yoke keeps; it stands up on its staff. */

@@ -119,7 +119,7 @@ const shake = onPalm(
   milkshake,
   {
     down: { palm: [58, 143.6], wrist: [77, 123.5] },
-    left: { palm: [59, 145.2], wrist: [80.4, 124.2] },
+    left: { palm: [61.1, 143], wrist: [80.4, 124.2] },
   },
   { lean: 13, size: 0.84 },
 );

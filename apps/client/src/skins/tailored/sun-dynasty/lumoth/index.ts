@@ -32,7 +32,7 @@ const sleeves = sleevesPawOut(
 );
 const HELD = {
   down: { palm: [57.3, 142.4], wrist: [67.7, 134.3] },
-  left: { palm: [58.6, 142.6], wrist: [70.3, 133.4] },
+  left: { palm: [60, 141.7], wrist: [70.3, 133.4] },
 } as const;
 const arms = (view: TailorView) =>
   holding(

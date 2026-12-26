@@ -3,7 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
-import { inPawOut, sleevesPawOut } from "../../paw-out";
+import { HELD_OUT, inPawOut, sleevesPawOut } from "../../paw-out";
 import { pelletDrum } from "../../props/pellet-drum";
 import { bolt } from "../../props/storm-cloud";
 import type { SleeveCut } from "../../sleeve";
@@ -20,7 +20,20 @@ const SLEEVE: SleeveCut = {
   crush: 0.6,
 };
 const { front, side } = ARM_POSES.voltkit;
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66 });
+/** The arm with the drum comes further out than most, clear of the wide coat. */
+const OUT = {
+  ...HELD_OUT,
+  front: {
+    spine: [
+      [112, 119.6, 6.2],
+      [121.5, 124, 7.2],
+      [129, 131, 6.8],
+      [133, 137.5, 5.8],
+    ],
+    wrist: 1,
+  },
+} as const;
+const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66, out: OUT });
 interface Held {
   drum: Pt;
   foot: Pt;
@@ -29,22 +42,22 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    drum: [45.6, 118.8],
-    foot: [66.6, 155.8],
-    paw: [61, 145.8],
-    wrist: [67.5, 134.9],
+    drum: [39.6, 117],
+    foot: [66, 157.5],
+    paw: [57.6, 144.6],
+    wrist: [66, 131],
   },
   left: {
-    drum: [49.4, 125.3],
-    foot: [66.4, 158.3],
-    paw: [61, 147.3],
-    wrist: [69.8, 135],
+    drum: [43, 126.9],
+    foot: [75.6, 150.5],
+    paw: [64.6, 142.5],
+    wrist: [72, 130.4],
   },
   up: {
-    drum: [154.4, 118.8],
-    foot: [133.4, 155.8],
-    paw: [139, 145.8],
-    wrist: [132.5, 134.9],
+    drum: [160.4, 117],
+    foot: [134, 157.5],
+    paw: [142.4, 144.6],
+    wrist: [134, 131],
   },
 };
 const painted = (k: Kit) =>

@@ -5,7 +5,9 @@ import {
   definitions,
   type Pt,
 } from "../../apps/client/src/champion-redesign/kit";
+import type { RedesignView } from "../../apps/client/src/champion-redesign/registry";
 import { isHeldUp } from "../../apps/client/src/skins/free-paw";
+import { UNDER_MITT } from "../../apps/client/src/skins/tailored/closed-paw";
 import type {
   handShape,
   palmShape,
@@ -84,6 +86,7 @@ const COSTUMES = [
 ];
 interface Arm {
   where: string;
+  dir: RedesignView;
   wearer: Wearer;
   hands: Drawn<typeof handShape>;
   palms: Drawn<typeof palmShape>;
@@ -118,6 +121,7 @@ function* everyArm(): Generator<Arm> {
           const where = `${skin} ${dir} ${arms} ${part}`;
           yield {
             where,
+            dir,
             wearer,
             hands: [...drawn.hands],
             palms: [...drawn.palms],
@@ -139,9 +143,9 @@ it("closes a large paw to its own size, any other a little wider", () => {
   const share = (id: CharacterId) =>
     fistOverPaw(freePawWide({ id, arms: "rest" }));
   for (const id of ["terradon", "wombolder", "mossloth"] as const)
-    expect(share(id), id).toBeCloseTo(1.04);
+    expect(share(id), id).toBeCloseTo(1);
   for (const id of ["lumoth", "voltkit", "coilemur"] as const)
-    expect(share(id), id).toBeCloseTo(1.16);
+    expect(share(id), id).toBeCloseTo(1.12);
 });
 
 it("gives every fist, hooked paw and open palm the size of the other paw", () => {
@@ -153,7 +157,10 @@ it("gives every fist, hooked paw and open palm the size of the other paw", () =>
     seen.fists += hands.length;
     seen.palms += palms.length;
     for (const [, , half] of hands)
-      expect((half * 2) / free, where).toBeCloseTo(share, 1);
+      expect(((half / UNDER_MITT) * DRAWN_WIDE) / free, where).toBeCloseTo(
+        share,
+        1,
+      );
     for (const [, , size] of palms)
       expect((size * DRAWN_WIDE) / free, where).toBeCloseTo(share, 1);
   }
@@ -247,8 +254,8 @@ const reachOf = (wrist: Pt, middle: Pt, sleeves: Arm["sleeves"]) => {
 it("holds nothing further out than the champion's own arm reaches", () => {
   const over: string[] = [];
   let measured = 0;
-  for (const { where, wearer, hands, palms, sleeves } of everyArm()) {
-    const own = ownArmLength(wearer.id);
+  for (const { where, dir, wearer, hands, palms, sleeves } of everyArm()) {
+    const own = ownArmLength(wearer.id, dir);
     if (!own) continue;
     for (const [wrist, middle] of [...hands, ...palms]) {
       const reach = reachOf(wrist, middle, sleeves);

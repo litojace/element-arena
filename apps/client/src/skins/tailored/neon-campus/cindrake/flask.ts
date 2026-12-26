@@ -73,9 +73,9 @@ const HELD: Record<RedesignView, HeldStick> = {
     wrist: [68.5, 135],
   },
   left: {
-    foot: [58.4, 171],
-    top: [58.4, 136],
-    at: [58.8, 144],
+    foot: [62.2, 168.4],
+    top: [62.2, 133.4],
+    at: [62.6, 141.4],
     wrist: [70.8, 135],
   },
   up: {

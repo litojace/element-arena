@@ -36,7 +36,7 @@ const sleeves = courtArms({
 /** The toy stands on the palm, rolling outward. */
 const HELD = {
   down: { palm: [52.6, 146.3], wrist: [67.7, 134.3] },
-  left: { palm: [53.2, 146.2], wrist: [70.3, 133.4] },
+  left: { palm: [57.1, 143.3], wrist: [70.3, 133.4] },
 } as const;
 const arms = (view: TailorView) =>
   holding(

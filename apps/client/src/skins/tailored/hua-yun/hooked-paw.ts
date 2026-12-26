@@ -1,15 +1,10 @@
-import { group, line, path, type Pt } from "../../../champion-redesign/kit";
+import type { Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
-import type { ClosedPaw } from "../closed-paw";
-import { handShape } from "../hand-shape";
-import { DRAWN_WIDE, handSize } from "../hand-size";
+import { closedOn, hangingFrom, type ClosedPaw } from "../closed-paw";
 import type { Kit, TailoredLayers } from "../types";
 
-/**
- * A paw that carries something by a hoop: the hand comes down behind the hoop
- * and its toes are hooked under it, so the thing hangs straight from them.
- */
+/** A paw that carries something by a hoop, which hangs straight from it. */
 export interface OnHoop {
   /** The top of the hoop, and the wrist, up under the cuff. */
   hoop: Pt;
@@ -20,56 +15,20 @@ const turned = ({ hoop, wrist }: OnHoop): OnHoop => ({
   hoop: [200 - hoop[0], hoop[1]],
   wrist: [200 - wrist[0], wrist[1]],
 });
-/** Its hand, behind the hoop: it ends a little way under the hoop's top. */
-const hand = (
-  k: Kit,
-  { hoop: [x, y], wrist }: OnHoop,
-  fur: ClosedPaw["fur"],
-) => {
-  const half = (DRAWN_WIDE / 2) * handSize(k.wearer),
-    middle: Pt = [x, y - half * 0.42];
-  return k.form(
-    handShape(wrist, middle, half),
-    k.linear(
-      "hookhand",
-      [x, y - 9, x, y + 5],
-      [
-        [0, fur.lit],
-        [0.5, fur.mid],
-        [1, fur.deep],
-      ],
-    ),
-    "",
-  );
-};
-/** Three short toes, side by side, turned up over the hoop. */
-const toes = (k: Kit, { hoop }: OnHoop, { mid, lit }: ClosedPaw["fur"]) =>
-  group(
-    [-4.8, 0, 4.8]
-      .map(
-        (x) =>
-          path(
-            `M${x - 2.3} 3.4V-0.6Q${x} -4.4 ${x + 2.3} -0.6V3.4Q${x} 6.4 ${x - 2.3} 3.4Z`,
-            mid,
-            ' stroke-width="1.6"',
-          ) + line(`M${x - 0.6} -1V2`, lit, 1.2, 0.8),
-      )
-      .join(""),
-    `translate(${hoop.join(" ")}) scale(${handSize(k.wearer)})`,
-  );
 export const onHoop = (
   dir: RedesignView,
   { down, left }: Record<"down" | "left", OnHoop>,
   { fur }: Pick<ClosedPaw, "fur">,
   held: (k: Kit, at: Pt) => string,
 ): TailoredLayers => {
-  const at = dir === "up" ? turned(down) : dir === "left" ? left : down;
-  const layer = {
-    keep: "",
-    under: (k: Kit) => hand(k, at, fur),
-    // From behind its toes are on the far side of the hoop.
-    over: (k: Kit) =>
-      heldUp(held(k, at.hoop)) + (dir === "up" ? "" : toes(k, at, fur)),
+  const { hoop, wrist } =
+      dir === "up" ? turned(down) : dir === "left" ? left : down,
+    whose = { dir, arm: dir === "up" ? "armR" : "armL" } as const;
+  return {
+    [whose.arm]: closedOn(
+      whose,
+      { fur, at: hoop, lean: hangingFrom(whose), wrist },
+      (k) => heldUp(held(k, hoop)),
+    ),
   };
-  return dir === "up" ? { armR: layer } : { armL: layer };
 };

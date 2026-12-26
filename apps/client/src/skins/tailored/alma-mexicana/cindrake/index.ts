@@ -102,9 +102,9 @@ const PAW = {
 };
 const held = stickInPaw("brush", PAW, brush, {
   // Its sleeves are short: the arm shows up to them.
-  down: { ...ASIDE.down, wrist: [70.8, 124] },
+  down: { ...ASIDE.down, wrist: [71.8, 124.2] },
   left: { ...ASIDE.left, wrist: [75.8, 126] },
-  up: { ...ASIDE.up, wrist: [129, 124] },
+  up: { ...ASIDE.up, wrist: [128, 124.2] },
 });
 
 /**

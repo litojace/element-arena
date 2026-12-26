@@ -56,7 +56,7 @@ interface Stick {
 /** From the front clear of the coat, which lies over the arms; in profile over the skin. */
 const REST: Record<"front" | "near" | "far", Stick> = {
   front: { butt: [130.6, 155.8], tip: [150.6, 122.8], wrist: [132.8, 132.9] },
-  near: { butt: [109, 157], tip: [73, 137], wrist: [104.4, 135] },
+  near: { butt: [111.2, 152.2], tip: [75.2, 132.2], wrist: [105, 133] },
   far: { butt: [81, 158], tip: [50, 137], wrist: [76.4, 139] },
 };
 /** A raised arm is drawn hanging: the rig turns it out, and the stick up. */

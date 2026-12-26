@@ -31,7 +31,7 @@ const RAISED: Held = { grip: [118, 152], points: -4, long: 94 };
  * so that it ends up ahead of the face and not behind it.
  */
 const PROFILE: Record<TailorView["arms"], Held> = {
-  rest: { grip: [92.7, 153], points: 205.5, long: 101 },
+  rest: { grip: [96, 147.6], points: 205.5, long: 101 },
   raised: { grip: [93.4, 157], points: 133.7, long: 96 },
 };
 /** From behind it is in the same paw, on the other side. */

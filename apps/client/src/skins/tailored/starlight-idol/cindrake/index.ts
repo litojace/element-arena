@@ -80,9 +80,9 @@ const MIC: Record<RedesignView, HeldStick> = {
     wrist: [68.5, 135],
   },
   left: {
-    foot: [67.6, 158],
-    top: [43.6, 120],
-    at: [60.2, 146],
+    foot: [71.2, 154.5],
+    top: [47.2, 116.5],
+    at: [63.8, 142.5],
     wrist: [70.8, 135],
   },
   up: {

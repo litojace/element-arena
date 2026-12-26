@@ -25,7 +25,7 @@ const held = hungInPaw(
   "ships-bell",
   PAW,
   {
-    down: { at: [57.5, 135.9], wrist: [68.5, 128.9] },
+    down: { at: [58, 138.4], wrist: [68.5, 128.9] },
     left: { at: [60.8, 137], wrist: [71.8, 127] },
   },
   (k) => group(shipsBell(k), "scale(.94)"),

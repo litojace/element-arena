@@ -13,6 +13,6 @@ const SLEEVE: SleeveCut = {
 const { front, side, far } = ARM_POSES.pangrove;
 export const sleeves = pairOfSleeves(SLEEVE, {
   front: endingAt(front, 0.62),
-  near: endingAt(side, 0.64),
+  near: endingAt(side, 0.55),
   far,
 });

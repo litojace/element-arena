@@ -30,7 +30,8 @@ export interface Played {
   /** How much thicker than the shared build its arms are. */
   build?: number;
 }
-const LONG = 0.8;
+const LONG = 0.8,
+  NEAR_LONG = 0.66;
 const arm = (spine: Spine, build: number): SleevedArm => ({
   spine: spine.map(([x, y, half]) => [x, y, half * build] as const),
   wrist: LONG,
@@ -46,10 +47,10 @@ const AT_NECK: Record<"front" | "near", Spine> = {
   ],
   near: [
     [104.6, 115, 7],
-    [105, 123, 7.4],
-    [99.4, 131, 7],
-    [90, 135, 6.4],
-    [79, 135.4, 6],
+    [103.4, 122.4, 7.4],
+    [97.6, 129, 7],
+    [89.6, 133.4, 6.4],
+    [81, 135.6, 6],
   ],
 };
 /** The playing arm, over the torso and the instrument. */
@@ -76,8 +77,8 @@ interface Fist {
 }
 const FISTS: Record<"strum" | "neck" | "nearNeck" | "rearNeck", Fist> = {
   strum: { at: [90, 148], wrist: [79, 146], lean: 24 },
-  neck: { at: [144.4, 128.4], wrist: [141, 135.8], lean: 68 },
-  nearNeck: { at: [77, 134.2], wrist: [87, 135.4], lean: -72 },
+  neck: { at: [144.4, 128.4], wrist: [140.6, 135.8], lean: 68 },
+  nearNeck: { at: [82, 135.6], wrist: [90.8, 132.8], lean: -72 },
   // As if its arm came from above (fromBelow).
   rearNeck: { at: [55.6, 128.4], wrist: [59, 121], lean: 68 },
 };
@@ -99,7 +100,7 @@ export const played = ({
   body: (clothes: Piece) => TailoredLayer;
 }) => {
   const front = arm(AT_NECK.front, build),
-    near = arm(AT_NECK.near, build),
+    near = { ...arm(AT_NECK.near, build), wrist: NEAR_LONG },
     playing = arm(PLAYING.front, build);
   const sleeves = pairOfSleeves(cut, { front, near });
   const thing = (k: Kit, dir: TailorView["dir"]) =>

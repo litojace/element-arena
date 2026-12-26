@@ -42,10 +42,10 @@ const FRONT: Record<TailorView["arms"], Record<Tool, Held>> = {
  * it reaches ahead and hooks down, as it reaps, clear of the snout.
  */
 const NEAR: Record<TailorView["arms"], Held & { over: boolean }> = {
-  rest: { at: [96.4, 154.6], size: 1, turn: -104, over: false },
-  raised: { at: [92, 159], size: 1.06, turn: -152, over: true },
+  rest: { at: [99, 148.6], size: 1, turn: -104, over: false },
+  raised: { at: [92.6, 154.6], size: 1.06, turn: -152, over: true },
 };
-const FAR: Held = { at: [62, 151], size: 0.94, turn: -12 };
+const FAR: Held = { at: [64, 149.2], size: 0.94, turn: -12 };
 
 const mirrored = ({ at: [x, y], turn, size }: Held): Held => ({
   at: [200 - x, y],

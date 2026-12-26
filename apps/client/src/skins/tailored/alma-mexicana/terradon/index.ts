@@ -54,7 +54,7 @@ const carried = (view: TailorView) =>
     view,
     {
       down: { palm: [54.9, 148.1], wrist: [66.8, 135.7] },
-      left: { palm: [57.3, 149.6], wrist: [71.3, 136] },
+      left: { palm: [62, 145.2], wrist: [71.3, 136] },
     },
     { fur: PAW.fur },
     (k, [x, y]) =>

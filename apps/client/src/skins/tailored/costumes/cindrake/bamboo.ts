@@ -19,8 +19,8 @@ const PLACE: Record<
     forearm: "M46 100L93 147H20V100Z",
   },
   left: {
-    foot: [66, 158],
-    top: [6, 72],
+    foot: [70.7, 155.5],
+    top: [10.7, 69.5],
     half: 5,
     wrist: [73, 145],
     forearm: "M20 105L104 149H20Z",

@@ -88,9 +88,9 @@ const sticks = stickInPaw("drumsticks", PAW, pair, {
     wrist: [68.5, 135.9],
   },
   left: {
-    foot: [70.8, 159],
-    top: [41.8, 111],
-    at: [63.8, 147.4],
+    foot: [71.7, 157.6],
+    top: [42.7, 109.6],
+    at: [64.7, 146],
     wrist: [71.8, 136],
   },
   up: {

@@ -12,7 +12,7 @@ interface Held {
 }
 const REST: Record<"front" | "near" | "far", Held> = {
   front: { at: [138.4, 151], lean: 14, size: 0.94 },
-  near: { at: [108, 155], lean: -20, size: 0.96 },
+  near: { at: [107.4, 152.6], lean: -20, size: 0.96 },
   far: { at: [69, 153], lean: -16, size: 0.86 },
 };
 /**

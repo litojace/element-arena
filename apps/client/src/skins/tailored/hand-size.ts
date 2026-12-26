@@ -32,7 +32,7 @@ export const freePawWide = ({ id, arms }: Wearer): number => {
  * that is large already stays as it is, or it reads as a boxing glove. Between
  * the two widths of the free paw the share falls evenly.
  */
-export const FIST_OVER_PAW = { ordinary: 1.16, large: 1.04 };
+export const FIST_OVER_PAW = { ordinary: 1.12, large: 1 };
 const FROM_WIDE = 15.6,
   TO_WIDE = 17.4;
 export const fistOverPaw = (wide: number) => {
@@ -40,7 +40,7 @@ export const fistOverPaw = (wide: number) => {
     t = Math.min(1, Math.max(0, (wide - FROM_WIDE) / (TO_WIDE - FROM_WIDE)));
   return ordinary + (large - ordinary) * t;
 };
-/** How wide every hand of this kit is drawn, before it is sized. */
+/** How wide every hand of this kit is drawn across, before it is sized. */
 export const DRAWN_WIDE = 16;
 /**
  * How large a costume draws a hand of its champion. It follows from the

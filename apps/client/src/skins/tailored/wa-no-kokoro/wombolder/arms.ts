@@ -33,7 +33,7 @@ const sleeves = pairOfSleeves(SLEEVE, {
 /** The doll stands on the open palm. */
 const DOLL: Record<"down" | "left", OnPalm> = {
   down: { palm: [53.2, 143.6], wrist: [67.5, 133.9] },
-  left: { palm: [54.2, 144.6], wrist: [68.8, 134] },
+  left: { palm: [59.3, 141.7], wrist: [68.8, 134] },
 };
 /** From the middle of the doll down to where it stands. */
 const DOLL_TALL = 13;
@@ -73,7 +73,7 @@ const BRUSH: Record<TailorView["arms"], Brush> = {
 };
 /** In profile it points at the eye it has painted, and ahead in a strike. */
 const NEAR_BRUSH: Record<TailorView["arms"], Brush> = {
-  rest: { at: [96.9, 154.4], lean: -46, wrist: [101.5, 137] },
+  rest: { at: [99.8, 148.7], lean: -46, wrist: [104, 137] },
   raised: { at: [94, 156], lean: -140, wrist: [97, 141] },
 };
 const brush = ({ dir, arms }: TailorView): TailoredLayers => {

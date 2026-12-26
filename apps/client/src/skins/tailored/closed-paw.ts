@@ -1,4 +1,4 @@
-import { flat, group, line, path, type Pt } from "../../champion-redesign/kit";
+import { group, line, path, type Pt } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import type { Fur } from "../../champion-redesign/plush/soft";
 import { handShape } from "./hand-shape";
@@ -55,20 +55,24 @@ export const gripOf = ({ dir, arm }: HandOf): Grip => {
   if (dir === "left") return { knuckles: -1, tips: right ? "hidden" : "shown" };
   return { knuckles: right ? 1 : -1, tips: dir === "up" ? "hidden" : "shown" };
 };
-/** Its three toes over a haft that stands upright at (0, 0). */
-const TOES = [
-  { y: -4.3, reach: 5.6 },
-  { y: 0, reach: 6.4 },
-  { y: 4.3, reach: 5.6 },
-];
-const HALF = 2.5;
+/**
+ * The closed paw is one soft round mitt over a haft that stands upright at
+ * (0, 0), its fingertips on the left, with no toes of its own and no thumb (the
+ * owner, 26 Dec 2026). Two short creases say where the fingers end.
+ */
+const MITT =
+  "M1 -7.2C-5 -7.2 -8 -4 -8 0C-8 4.4 -5 7.6 1 7.6C7 7.6 9.6 4.4 9.6 0C9.6 -4.4 7 -7.2 1 -7.2Z";
+const CREASES = "M-6.8 -2.2H-3.2M-6.8 2.6H-3.2";
+/** Between and beside the creases, one claw to each finger. */
+const FINGERS = [-4.4, 0.2, 4.8];
+/** The hand under it, half as wide: it shows no second edge past the mitt. */
+export const UNDER_MITT = 6.6;
 const n = (v: number) => +v.toFixed(1);
-/** The knuckles, from the toes back into the hand. */
-const KNUCKLES = "M4.6 -6Q8 -6 8.6 0Q8 6 4.6 6Z";
 /** A paw as it is drawn on its champion. */
 type SizedPaw = ClosedPaw & { size: number };
-/** How far its longest toe reaches past the haft, at size 1. */
-const REACH = Math.max(...TOES.map(({ reach }) => reach));
+/** How far its fingertips reach past the haft, at size 1, and past a cord. */
+const REACH = 8,
+  OVER_CORD = 6.4;
 /** Over a cord a larger paw grows up from its fingertips, off what hangs there. */
 const sized = (
   k: Kit,
@@ -79,7 +83,7 @@ const sized = (
     [x, y] = paw.at;
   return {
     ...paw,
-    at: hangs(paw, knuckles) ? [x, n(y - REACH * (size - 1))] : paw.at,
+    at: hangs(paw, knuckles) ? [x, n(y - (REACH * size - OVER_CORD))] : paw.at,
     size,
   };
 };
@@ -91,27 +95,21 @@ const placed = ({ at, lean, size }: SizedPaw, knuckles: Grip["knuckles"]) =>
 const middle = (paw: SizedPaw, knuckles: Grip["knuckles"]) => {
   const {
     at: [x, y],
-    wrist: [wx, wy],
     lean,
     size,
   } = paw;
-  const out = knuckles * 1.6 * size,
+  const out = knuckles * 0.8 * size,
     a = (lean * Math.PI) / 180;
-  // Over a cord, the more its wrist is to the side the nearer the hand is to
-  // it: its end meets the edge of the last toe, and shows no line past it.
-  const back = hangs(paw, knuckles)
-    ? (1.4 * size * (wx - x)) / (Math.hypot(wx - x, wy - y) || 1)
-    : 0;
   return {
-    cx: x + out * Math.cos(a) + back,
+    cx: x + out * Math.cos(a),
     cy: y + out * Math.sin(a),
-    r: 8 * size,
+    r: UNDER_MITT * size,
   };
 };
 type Stops = Parameters<Kit["linear"]>[2];
 /**
  * The light across the whole hand, from the picture's upper left, in the fist's
- * own frame: however it is turned, its toes are lit as the hand is.
+ * own frame: however it is turned, the mitt is lit as the hand is.
  */
 const lightOnFist = (
   k: Kit,
@@ -151,28 +149,26 @@ const hand = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
     "",
   );
 };
-/** Its toes closed over the haft, a claw at the end of each. */
-const toes = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
-  const { claws } = paw,
-    fill = lightOnFist(k, "toes", paw, knuckles, coatOf(paw));
+/** The mitt over the haft; its fingertips show where it closes toward us. */
+const mitt = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
+  const { claws, fur } = paw,
+    shown = tips === "shown";
   return group(
-    TOES.map(
-      ({ y, reach }) =>
-        (claws
-          ? path(
-              `M${-reach + 1} ${y - 1.7}Q${-reach - 3.4} ${y - 1} ${-reach - 2.6} ${y + 1}Q${-reach - 1} ${y + 2} ${-reach + 1} ${y + 1.7}Z`,
-              claws,
-              ' stroke-width="1.5"',
-            )
-          : "") +
-        path(
-          `M${-reach + HALF} ${y - HALF}H${reach}Q${reach + 1.4} ${y} ${reach} ${y + HALF}H${-reach + HALF}Q${-reach} ${y + HALF} ${-reach} ${y}Q${-reach} ${y - HALF} ${-reach + HALF} ${y - HALF}Z`,
-          fill,
-          ' stroke-width="1.7"',
-        ),
-    ).join("") +
-      // The knuckles run back into the hand: no line across them.
-      flat(KNUCKLES, fill),
+    (claws && shown
+      ? FINGERS.map((y) =>
+          path(
+            `M-6.4 ${n(y - 1.6)}Q-10 ${n(y - 1)} -9.8 ${n(y + 0.8)}Q-8.4 ${n(y + 1.9)} -6.4 ${n(y + 1.6)}Z`,
+            claws,
+            ' stroke-width="1.5"',
+          ),
+        ).join("")
+      : "") +
+      path(
+        MITT,
+        lightOnFist(k, "mitt", paw, knuckles, coatOf(paw)),
+        ' stroke-width="2.1"',
+      ) +
+      (shown ? line(CREASES, fur.ink, 1.7, 0.55) : ""),
     placed(paw, knuckles),
   );
 };
@@ -184,32 +180,6 @@ export const hangingFrom = (whose: HandOf) =>
   KNUCKLES_UP * gripOf(whose).knuckles;
 const hangs = ({ lean }: ClosedPaw, knuckles: Grip["knuckles"]) =>
   lean === KNUCKLES_UP * knuckles;
-
-/**
- * The knuckles' own edge, under the hand: it shows only where they stand out
- * past the hand, as over a handle with the wrist far to the side. Twice the
- * pen's width, since the toes drawn over it hide its inner half.
- */
-const knuckleEdge = (paw: SizedPaw, knuckles: Grip["knuckles"]) =>
-  group(
-    path(KNUCKLES, paw.fur.mid, ' stroke-width="3.4"'),
-    placed(paw, knuckles),
-  );
-
-/** The same paw from its back: its fingers go round the haft, out of sight. */
-const fingerLines = (paw: SizedPaw, knuckles: Grip["knuckles"]) =>
-  // Over a cord its knuckles are at the wrist, and under the cuff.
-  hangs(paw, knuckles)
-    ? ""
-    : group(
-        line(
-          "M4.4 -2.2Q6.6 -2.6 8.6 -2M4.4 2.2Q6.6 2.4 8.4 2.4",
-          paw.fur.ink,
-          1.7,
-          0.5,
-        ),
-        placed(paw, knuckles),
-      );
 
 /**
  * The wrist of a paw on a raised arm, which is drawn hanging before the rig
@@ -230,7 +200,7 @@ export const gripOn = (
 
 /**
  * What an arm holds in it. Where its fingertips show: the hand, the cuff over
- * it, then the thing with the toes closed over it. Where they don't, the thing
+ * it, then the thing with the mitt closed over it. Where they don't, the thing
  * is on the far side of hand and cuff.
  */
 export const closedOn = (
@@ -238,29 +208,26 @@ export const closedOn = (
   paw: ClosedPaw,
   held: (k: Kit) => string,
 ): TailoredLayer => {
-  const { knuckles, tips } = gripOf(whose);
+  const grip = gripOf(whose),
+    { knuckles, tips } = grip;
   const keep = paw.forearm ?? "";
   if (tips === "hidden")
     return {
       keep,
       under: (k) => {
         const own = sized(k, paw, knuckles);
-        return held(k) + hand(k, own, knuckles) + fingerLines(own, knuckles);
+        return held(k) + hand(k, own, knuckles) + mitt(k, own, grip);
       },
     };
   return {
     keep,
     under: (k) => {
       const own = sized(k, paw, knuckles);
-      return (
-        knuckleEdge(own, knuckles) +
-        hand(k, own, knuckles) +
-        (paw.behindCuff ? held(k) : "")
-      );
+      return hand(k, own, knuckles) + (paw.behindCuff ? held(k) : "");
     },
     over: (k) => {
       const own = sized(k, paw, knuckles);
-      return (paw.behindCuff ? "" : held(k)) + toes(k, own, knuckles);
+      return (paw.behindCuff ? "" : held(k)) + mitt(k, own, grip);
     },
   };
 };

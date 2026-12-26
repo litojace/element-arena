@@ -115,7 +115,12 @@ const POLE: Record<RedesignView, HeldStick> = {
     at: [55.6, 144.4],
     wrist: [64.4, 135.2],
   },
-  left: { foot: [66, 164], top: [4, 64], at: [57, 149.5], wrist: [70, 139] },
+  left: {
+    foot: [72.1, 161],
+    top: [10.1, 61],
+    at: [63.1, 146.5],
+    wrist: [70, 139],
+  },
   up: {
     foot: [135.4, 160],
     top: [195.4, 56],

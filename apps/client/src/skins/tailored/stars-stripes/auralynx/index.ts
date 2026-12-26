@@ -140,7 +140,12 @@ const HORN: Record<RedesignView, HeldStick> = {
     at: [58.9, 146],
     wrist: [68.5, 135],
   },
-  left: { foot: [64, 163], top: [49, 115], at: [59, 146], wrist: [70.8, 135] },
+  left: {
+    foot: [64.9, 162.2],
+    top: [49.9, 114.2],
+    at: [59.9, 145.2],
+    wrist: [70.8, 135],
+  },
   up: {
     foot: [136.5, 164],
     top: [151.5, 114],

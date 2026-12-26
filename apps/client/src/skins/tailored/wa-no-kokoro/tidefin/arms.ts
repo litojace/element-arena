@@ -33,9 +33,9 @@ const HELD: Record<"down" | "left", Held> = {
     wrist: [67.5, 134.9],
   },
   left: {
-    wheel: [46.4, 127],
-    foot: [66.4, 160],
-    paw: [61.4, 150],
+    wheel: [49.7, 122.3],
+    foot: [69.7, 155.3],
+    paw: [64.7, 145.3],
     wrist: [69.8, 135],
   },
 };

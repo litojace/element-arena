@@ -34,9 +34,9 @@ const HELD: Record<RedesignView, Held> = {
     wrist: [67.5, 134.9],
   },
   left: {
-    drum: [50.2, 126.4],
-    foot: [66.2, 156.4],
-    paw: [61.2, 147.4],
+    drum: [54, 122],
+    foot: [70, 152],
+    paw: [65, 143],
     wrist: [69.8, 135],
   },
   up: {
