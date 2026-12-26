@@ -2,6 +2,7 @@
 // came while the fight ran): asked for again a few times, with a longer pause
 // each time. The rigs show its shape meanwhile (silhouette.ts).
 import type Phaser from "phaser";
+import { pictureReady } from "../../art/picture-ready";
 
 /** How long before each try, in milliseconds; after the last, the shape stays. */
 export const PAUSES = [0, 1000, 3000, 8000, 20000];
@@ -55,6 +56,6 @@ export async function pictureNow(key: string, url: string) {
 async function decoded(url: string) {
   const image = new Image();
   image.src = url;
-  await image.decode();
+  await pictureReady(image);
   return image;
 }

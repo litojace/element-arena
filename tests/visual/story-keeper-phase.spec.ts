@@ -409,7 +409,7 @@ for (const reduced of [false, true])
   });
 
 // The stage's end: you walk in, it lands split four ways, and the stage's
-// own results (story/story-results.ts) read the phase's last line, not a
+// own results (results/end/story-end.ts) read the phase's last line, not a
 // raid's "defeated".
 const T8_PAY = payoutOf(
   stageRef("c1-t8"),
