@@ -8,6 +8,12 @@ import { COILEMUR } from "./coilemur";
 import { PYRANDA } from "./pyranda";
 import { GLACELLE } from "./glacelle";
 import { HALCYRA } from "./halcyra";
+import { SUNBARA } from "./sunbara";
+import { ASTRABUN } from "./astrabun";
+import { WOMBOLDER } from "./wombolder";
+import { SHADOPUS } from "./shadopus";
+import { PANGROVE } from "./pangrove";
+import { MOSSLOTH } from "./mossloth";
 import { MYSTOWL } from "./mystowl";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
@@ -26,4 +32,10 @@ export const NOVA_VANGUARD: Readonly<Record<string, TailoredCostume>> = {
   "pyranda-nova-vanguard": PYRANDA,
   "glacelle-nova-vanguard": GLACELLE,
   "halcyra-nova-vanguard": HALCYRA,
+  "sunbara-nova-vanguard": SUNBARA,
+  "astrabun-nova-vanguard": ASTRABUN,
+  "wombolder-nova-vanguard": WOMBOLDER,
+  "shadopus-nova-vanguard": SHADOPUS,
+  "pangrove-nova-vanguard": PANGROVE,
+  "mossloth-nova-vanguard": MOSSLOTH,
 };
