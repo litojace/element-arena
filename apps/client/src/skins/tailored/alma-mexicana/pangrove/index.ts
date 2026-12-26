@@ -78,17 +78,22 @@ const crown = (k: Kit, dir: RedesignView) => {
   )(0.5)
     .map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`)
     .join("L")}`;
+  // From behind, each pad and its fruit are on the other side of the picture.
+  const way = dir === "up" ? -1 : 1;
   const fruit = (x: number, turn: number, color?: string, lit?: string) =>
-    group(tuna(color, lit), `translate(${x} -25) rotate(${turn}) scale(.86)`);
+    group(
+      tuna(color, lit),
+      `translate(${x * way} -25) rotate(${turn * way}) scale(.86)`,
+    );
   return (
     standingRound(
       dir,
       RING,
       [
-        { art: pad(k, "p1", fruit(-3, -14)), u: -0.72, size: 0.8 },
+        { art: pad(k, "p1", fruit(-3, -14)), u: -0.72 * way, size: 0.8 },
         {
           art: pad(k, "p5", fruit(3, 14, "#ff9a2e", "#ffe08a")),
-          u: 0.72,
+          u: 0.72 * way,
           size: 0.8,
         },
         {
@@ -97,12 +102,12 @@ const crown = (k: Kit, dir: RedesignView) => {
             "p2",
             fruit(-4, -20, "#ff9a2e", "#ffe08a") + fruit(4, 16),
           ),
-          u: -0.38,
+          u: -0.38 * way,
           size: 0.98,
         },
         {
           art: pad(k, "p4", fruit(-3, -14) + fruit(5, 20)),
-          u: 0.38,
+          u: 0.38 * way,
           size: 0.98,
         },
         {
