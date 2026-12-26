@@ -743,6 +743,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
       return at.s;
     },
+    hear: (moment, dt) =>
+      options.pitch?.observe(options.onScreen() ? moment : null, dt, {
+        x: P.x,
+        y: P.y,
+        me: meId,
+        isBot: (id) => !!profiles.get(id)?.bot,
+      }),
   });
   let score = [0, 0];
   const FX: PlazaFx[] = [];
@@ -1147,6 +1154,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
+        if (options.onScreen()) options.pitch?.goal(mouth, P);
         // The sign says it, and whose it is: no box of words over the match.
         sayAloud(
           n.id === meId
