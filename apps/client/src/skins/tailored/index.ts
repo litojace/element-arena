@@ -1,3 +1,4 @@
+import { ARIRANG } from "./arirang";
 import { offerTailored } from "./preview";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -57,7 +58,7 @@ offerTailored("coilemur-hon-viet", COILEMUR);
 offerTailored("wombolder-hon-viet", WOMBOLDER);
 offerTailored("mossloth-hon-viet", MOSSLOTH);
 
-for (const [skin, costume] of Object.entries(WA_NO_KOKORO))
+for (const [skin, costume] of Object.entries({ ...WA_NO_KOKORO, ...ARIRANG }))
   offerTailored(skin, costume);
 
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those

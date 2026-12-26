@@ -48,7 +48,7 @@ export const MOSSLOTH: TailoredCostume = {
           apron(k, ROUND[sideOf(dir)], dir),
       },
       wings: jar(dir),
-      hat: {
+      head: {
         over: (k) =>
           headband(k, dir, {
             cloth: INDIGO,

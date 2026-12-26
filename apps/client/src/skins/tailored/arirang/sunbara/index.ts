@@ -11,7 +11,6 @@ import { scarf } from "./scarf";
  * a great cabbage with the red seasoning between its leaves.
  */
 export const SUNBARA: TailoredCostume = {
-  ownRight: true,
   dress(view) {
     const { dir } = view,
       inFront = dir === "down" ? "front" : dir === "left" ? "side" : undefined;

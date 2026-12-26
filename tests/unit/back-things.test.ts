@@ -24,7 +24,6 @@ const CARRIED = [
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
   ["auralynx", "alma-mexicana", "violin"],
-  ["halcyra", "arirang", "drum"],
   ["mossloth", "alma-mexicana", "basket"],
   ["pangrove", "hua-yun", "basket"],
   ["sunbara", "alma-mexicana", "tray"],

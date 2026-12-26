@@ -255,7 +255,7 @@ export const jeogori =
         ) +
         seam(frontEdge(on, crossing, foot), cloth, 1.3) +
         (crossing.under
-          ? banded(k, "under", crossing.under, collar, cloth)
+          ? banded(k, "underCollar", crossing.under, collar, cloth)
           : "") +
         banded(k, "over", crossing.over, collar, cloth)
       : seam(on.down(0, 108, foot + 4), cloth, 1.1) +

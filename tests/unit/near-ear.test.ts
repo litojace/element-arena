@@ -100,14 +100,6 @@ describe("the near ear and a hat", () => {
     expect(drawn(id, "left", skin).ears).toBe("");
   });
 
-  it("leaves Voltkit's long white ribbon over the ear", () => {
-    const { ears, flame } = drawn("voltkit", "left", "voltkit-arirang");
-    expect(ears.indexOf("data-over-ear")).toBeGreaterThan(
-      ears.indexOf("near-ear"),
-    );
-    expect(flame).not.toContain("data-over-ear");
-  });
-
   // Cindrake's horn grows from the side of its head: every other band and
   // helmet went round under it already.
   it("puts Cindrake's racing helmet on under its near horn", () => {

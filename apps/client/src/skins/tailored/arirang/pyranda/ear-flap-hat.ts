@@ -107,14 +107,14 @@ const CORDS: Partial<Record<RedesignView, readonly string[]>> = {
 };
 const cords = (k: Kit, dir: RedesignView) =>
   (CORDS[dir] ?? [])
-    .map((d) => {
+    .map((d, i) => {
       const [x, y] = d.split(" ").slice(-2).map(Number);
       return (
         line(d, INK, 4) +
         line(d, SUEDE.light, 1.8) +
         path(
           `M${x - 3.4} ${y - 1}Q${x} ${y - 4} ${x + 3.4} ${y - 1}Q${x + 4} ${y + 4} ${x} ${y + 5}Q${x - 4} ${y + 4} ${x - 3.4} ${y - 1}Z`,
-          clothFill(k, "pompon", FLEECE, [x - 4, y - 3, x + 4, y + 5]),
+          clothFill(k, `pompon${i}`, FLEECE, [x - 4, y - 3, x + 4, y + 5]),
           ' stroke-width="1.6"',
         )
       );
