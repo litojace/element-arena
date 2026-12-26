@@ -9,6 +9,11 @@ export type Sound = Float32Array;
 /** A WAV as game-sound.ts writes it: 48 kHz, stereo, 16-bit, a 44-byte header. */
 export function readWav(file: string): Sound {
   const b = readFileSync(file);
+  // Read past it, a longer header shifts the sound and swaps left and right.
+  if (b.toString("latin1", 36, 40) !== "data")
+    throw new Error(
+      `${file}: its header holds more than the format; write it with ffmpeg -bitexact`,
+    );
   const rate = b.readUInt32LE(24),
     channels = b.readUInt16LE(22),
     bits = b.readUInt16LE(34);

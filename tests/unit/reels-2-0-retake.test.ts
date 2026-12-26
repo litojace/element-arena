@@ -1,0 +1,24 @@
+import { expect, test } from "vitest";
+import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
+import { soundsOf } from "../../scripts/instagram/reels-2-0/mix";
+import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
+import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
+
+// A retake that lacked "go" and "knockout" stopped after 20 minutes of filming.
+test("a Reel's sounds are its song, its fights and what its moments play", () => {
+  expect(soundsOf("cragmuff", EDITS.cragmuff)).toEqual([
+    "cragmuff-song",
+    "cragmuff-pillars",
+    "go",
+    "knockout",
+  ]);
+});
+
+test("every cover is a frame its fight has, of a Reel with a first line", () => {
+  for (const [reel, { film, frame }] of Object.entries(COVERS)) {
+    expect(SCENES[film], film).toBeDefined();
+    expect(frame / FPS, reel).toBeLessThan(SCENES[film].seconds);
+    expect(EDITS[reel].lines.length, reel).toBeGreaterThan(0);
+  }
+});

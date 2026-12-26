@@ -6,12 +6,12 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { ORB_SHOWER } from "../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../packages/shared/src/plaza-ball";
 import { openPlaza } from "../../../tests/visual/helpers";
-import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE } from "./plan";
 import { BALL_FILMED } from "./plaza-ball";
 import type { PlazaScene, Visitor } from "./plaza-scene";
+import { seeded, stopClockAt } from "./repeatable";
 
 /** How far left of the picture's middle the one who watches stands (px). */
 const ASIDE = 430;
@@ -76,23 +76,6 @@ const FILMED: Patches = {
     ],
   ],
 };
-
-/**
- * Chance, from a seed (mulberry32), before the page's own scripts run. How
- * often they ask while they load differs from run to run, so `gather` gives
- * the Plaza a chance of its own (`__chance`).
- */
-const seeded = (page: Page, seed: number) =>
-  page.addInitScript((seed) => {
-    const chance = (a: number) => () => {
-      a = (a + 0x6d2b79f5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-    };
-    (window as any).__chance = chance;
-    Math.random = chance(seed);
-  }, seed);
 
 /**
  * A quarter past, this far (ms) into its Orb Shower as the shot opens; or five
@@ -205,7 +188,5 @@ export const everybodyReady = (page: Page, people: Visitor[]) =>
 
 /** Stops the clock at the scene's own time, `warm` seconds before it opens. */
 export async function stopTheClock(page: Page, scene: PlazaScene) {
-  // freezeClock stops it a second on from now.
-  await page.clock.pauseAt(clockAt(scene) - 1000);
-  await freezeClock(page);
+  await stopClockAt(page, clockAt(scene));
 }

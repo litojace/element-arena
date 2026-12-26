@@ -12,14 +12,19 @@ import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { cameraView, showSteered } from "../../app-store/preview/battles";
-import { film, freezeClock, step } from "../../app-store/preview/film";
+import { film, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
 import { track } from "./camera";
 import { FPS, OUT, PAGE, PART } from "./plan";
+import { dealAgain, stopClockAfter } from "./repeatable";
 import type { Scene } from "./scene";
 import { SCENES } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
+/** How long (ms) a fight has to load, by the page's clock, before that stops:
+ * the same for every take (repeatable.ts). */
+const LOADS = 600_000;
+
 /** The scene's camera (camera.ts), counted from the game's own zoom. */
 async function cameraFor(page: Page, scene: Scene, where: Spot[][]) {
   const own = (await cameraView(page)).height / scene.camera.widest;
@@ -40,7 +45,8 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
     try {
       // The clock stops before the warm-up, so every snapshot arrives 1/FPS
       // apart (scripts/app-store/preview/record.spec.ts).
-      await freezeClock(page);
+      await stopClockAfter(page, LOADS);
+      await dealAgain(page, scene.seed ?? 1);
       const camera = await cameraFor(page, scene, where);
       const show = (f: number) =>
         showSteered(page, scene.warm + f, camera[scene.warm + f]);

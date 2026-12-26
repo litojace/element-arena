@@ -50,6 +50,9 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `heard.ts`                                            | what `mix.ts` knows of a film's sound, a fight's or a Plaza shot's                                              |
 | `plaza-reel.ts`                                       | Reel 4 as data                                                                                                  |
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
+| `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time             |
+| `retake.ts`, `covers.ts`                              | films a finished Reel again from its kept fights; its cover                                                     |
+| `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                               |
 
 `openFight`, the words' look and the sound tools are Reel 30's
 (`../launch-reel/`); the sound's level is `../level.ts`.
@@ -224,6 +227,29 @@ the line would lie over a face, film the fight again with another camera
 ```bash
 ffmpeg -ss 2.9 -i reels-2-0/raw/pyranda-cover.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]format=gbrp[a];[a][1]overlay=format=gbrp" -frames:v 1 -q:v 2 cover.jpg
 ```
+
+## Filming a take again
+
+When the game draws one fighter anew, a finished Reel is filmed again, never cast
+again: `OUT/dumps/` holds every snapshot of its fights, so the fight, its pace
+and its camera are the same. The kept fights and the approved sound track are in
+`kept-fights/<reel>/` on `claude/instagram-2-0-reels-pictures`, packed. Unpack
+them into `OUT/dumps/` and `OUT/sound/`, then:
+
+```bash
+npx tsx scripts/instagram/reels-2-0/retake.ts cragmuff mochi
+```
+
+It films, draws the words, cuts, lays the approved sound track under the new
+picture (or renders the sound, if none is kept), makes the cover (`covers.ts`),
+and compares each
+new film with the one before, away from the fighters named (`mochi` is the
+seat's name in the scene). A retake shows everything the game has changed since,
+not only that fighter. To see one change alone, run it on the game just before
+that change, then on the game just after.
+
+Two takes on one game are alike but for each fighter's place in its breathing
+and how a broken pillar's chips scatter: about 0.3% of the picture.
 
 ## Reel 4
 

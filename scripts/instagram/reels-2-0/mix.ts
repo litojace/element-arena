@@ -32,6 +32,15 @@ export function part(sound: Sound, from: number, seconds: number): Sound {
     .map((v, i) => (i < full ? v : v * (1 - (i - full) / ring)));
 }
 
+/** Every sound a Reel is mixed from, by its name in OUT/sound/. */
+export const soundsOf = (name: string, reel: Reel) => [
+  `${name}-song`,
+  ...new Set([
+    ...reel.shots.filter((s) => s.sound !== undefined).map((s) => s.film),
+    ...reel.hits.flatMap((hit) => Object.keys(hit.sounds)),
+  ]),
+];
+
 export function mix(name: string, reel: Reel) {
   const cuts = cutsOf(reel);
   const read = (file: string) => readWav(`${OUT}/sound/${file}.wav`);
