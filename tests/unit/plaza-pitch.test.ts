@@ -314,12 +314,17 @@ describe("two even sides", () => {
     expect(new Set(ways)).toEqual(new Set([1, -1]));
   });
 
-  it("the bots alone score about once in 60 to 90 seconds, at both ends", () => {
+  it("the bots alone score about once in 40 to 70 seconds, at both ends", () => {
     const { every, blue } = botsAlone(16);
-    expect(every).toBeGreaterThan(50);
-    expect(every).toBeLessThan(95);
+    expect(every).toBeGreaterThan(35);
+    expect(every).toBeLessThan(80);
     expect(blue).toBeGreaterThan(0.4);
     expect(blue).toBeLessThan(0.6);
+  }, 60_000);
+
+  it("and don't stop scoring for somebody who only stands by the pitch", () => {
+    // About 80 s; once in nine minutes while the bots stood off for them.
+    expect(botsAlone(10, { x: 2280, y: 670 }).every).toBeLessThan(130);
   }, 60_000);
 });
 

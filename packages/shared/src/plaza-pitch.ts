@@ -135,13 +135,14 @@ export const PITCH_BOT = {
   round: 75,
 } as const;
 /**
- * With nobody but the bots on the pitch, a ball that comes into a side's end
- * (PITCH_BOT.clear) isn't booted out again at once: within the first `band`
- * px of it that side's bots rest for `wait` seconds. Booting it to and fro
- * they scored once in over two minutes. (By their rest, not by another
- * `clear`: an app without this rule is told of it, and guesses right.)
+ * With nobody but the bots at the ball (nobody within `near` px of it), a ball
+ * that comes into a side's end (PITCH_BOT.clear) isn't booted out again at
+ * once: within the first `band` px of it that side's bots rest for `wait`
+ * seconds. Booting it to and fro they scored once in over two minutes. (By
+ * their rest, not by another `clear`: an app without this rule is told of it,
+ * and guesses right.)
  */
-export const ALONE = { band: 40, wait: 0.5 } as const;
+export const ALONE = { band: 40, wait: 0.42, near: 150 } as const;
 /**
  * The shot count (PitchMatch.shots) is where the bots' misses come from. The
  * server draws where it starts for each kick-off, below `down` or from there
@@ -197,7 +198,7 @@ export const PITCH_WEIGHT = {
   /** It reads a rolling ball: goes for where it will be in so long (s), a
    * keeper in so long. */
   reads: 0.3,
-  keeperReads: 0.22,
+  keeperReads: 0.19,
   /** It looks another way once it goes over so much of full speed across. */
   face: 0.2,
 } as const;
@@ -409,12 +410,11 @@ export function sideRunAt(ball: Way, body: BallBody): PitchSide {
   return ball.x + way * PITCH_YOURS.ahead > MID_X ? 1 : 0;
 }
 
-/** Whether anybody plays: a person on the pitch. */
+/** Whether anybody plays: a person near the ball. (Not merely on the pitch:
+ * with somebody waiting at its edge the bots stood off for them, and scored
+ * once in nine minutes.) */
 const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
-  people.some((p) => {
-    const b = p.at(m.t);
-    return inPitch(b.x, b.y);
-  });
+  people.some((p) => apart(p.at(m.t), m.ball) < ALONE.near);
 
 /** Whether the ball is in the half this side defends. */
 const defends = (m: PitchMatch, side: PitchSide) =>
