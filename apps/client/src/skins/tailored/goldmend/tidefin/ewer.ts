@@ -78,18 +78,17 @@ const conch = (k: Kit, stage: number) =>
   ) +
   (stage < 2 ? "" : pearl(k, "tip", 19, -38, 2 + stage * 0.4));
 
+/** Its arms are drawn as from the front from behind too (TailorView.armsDir). */
 const HELD = {
-  down: { at: "translate(41 143)", way: 1 },
-  up: { at: "translate(159 143)", way: -1 },
-  left: { at: "translate(49 149)", way: 1 },
+  down: { at: "translate(41 143)" },
+  left: { at: "translate(49 149)" },
 } as const;
-const SIZE = { front: [1, 1.08, 1.16], side: [0.76, 0.8, 0.84] } as const;
+const SIZE = { down: [1, 1.08, 1.16], left: [0.76, 0.8, 0.84] } as const;
 export const ewer =
-  ({ dir, stage }: TailorView): Piece =>
+  ({ armsDir, stage }: TailorView): Piece =>
   (k) => {
-    const { at, way } = HELD[dir],
-      size = SIZE[dir === "left" ? "side" : "front"][stage - 1];
-    return heldUp(
-      group(water(k) + conch(k, stage), `${at} scale(${way * size} ${size})`),
-    );
+    const view = armsDir === "left" ? "left" : "down",
+      { at } = HELD[view],
+      size = SIZE[view][stage - 1];
+    return heldUp(group(water(k) + conch(k, stage), `${at} scale(${size})`));
   };

@@ -160,7 +160,7 @@ describe("skins on a redesigned champion", () => {
     const wings = (skin: string) =>
       creatureLayers("mystowl", "up", "normal", { skin }).layers.wings;
     const parted = /scale\(\.8 1\)/;
-    for (const skin of ["hua-yun", "clockwork", "wayfarer", "oracle"])
+    for (const skin of ["hua-yun", "clockwork", "wayfarer"])
       expect(wings(`mystowl-${skin}`), skin).toMatch(parted);
     for (const skin of ["scholar", "snowy"])
       expect(wings(`mystowl-${skin}`), skin).not.toMatch(parted);

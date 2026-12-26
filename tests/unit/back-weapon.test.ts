@@ -18,6 +18,7 @@ import { inside } from "./inside-shape";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
+import { isRedrawn } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 // These tests draw the 2.0 Tidefin beside version 1's.
@@ -177,7 +178,11 @@ describe("Tidefin's weapon on its back", () => {
   // The shafts ran to a point below: a trident's cord hung beside its own, and
   // a pinwheel's stick missed the hub.
   const POLES = Object.keys(SKIN_ART).filter(
-    (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
+    (skin) =>
+      skin.startsWith("tidefin-") &&
+      SKIN_ART[skin].onPole &&
+      // Its ewer is in the paw (redrawn-mythicals.test.ts).
+      !isRedrawn(skin),
   );
   it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {

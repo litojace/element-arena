@@ -70,9 +70,9 @@ const FEATHERS: Record<2 | 3, readonly Feather[]> = {
   3: [
     { at: [134, 126], turn: -18, long: 38 },
     { at: [146, 116], turn: -34, long: 48 },
-    { at: [157, 105], turn: -50, long: 54 },
-    { at: [167, 94], turn: -68, long: 54 },
-    { at: [175, 84], turn: -92, long: 46 },
+    { at: [157, 105], turn: -50, long: 48 },
+    { at: [165, 94], turn: -68, long: 48 },
+    { at: [173, 84], turn: -92, long: 41 },
     { at: [180, 75], turn: -124, long: 36 },
   ],
 };

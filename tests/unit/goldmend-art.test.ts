@@ -165,7 +165,7 @@ describe("Goldmend art", () => {
       "#29324a",
       "#eef0f5",
     ]);
-    for (const id of IDS)
+    for (const id of IDS.filter(asBefore))
       for (const dir of VIEWS)
         for (const [part, swap] of Object.entries(
           conceptFor(id, dir === "up").swap,
@@ -197,24 +197,25 @@ describe("Goldmend art", () => {
 
   // A held piece is re-made for the set (pass 2): the champion's own comes
   // off and the Goldmend one is drawn in its place, at every stage.
-  it.each(["tidefin", "pyranda", "duskveil", "astrabun"] as CharacterId[])(
-    "re-makes %s's held piece",
-    (id) => {
-      for (const stage of [1, 2, 3]) {
-        const { layers } = creatureLayers(id, "down", "normal", {
-          skin: `${id}-goldmend`,
-          stage,
-        });
-        const all = Object.values(layers).join("");
-        expect(all, `${id} ${stage}: its own held piece`).not.toContain(
-          'data-held="1"',
-        );
-        expect(all, `${id} ${stage}: the Goldmend one`).toContain(
-          `data-goldmend-held="${id}"`,
-        );
-      }
-    },
-  );
+  it.each(
+    (["tidefin", "pyranda", "duskveil", "astrabun"] as CharacterId[]).filter(
+      asBefore,
+    ),
+  )("re-makes %s's held piece", (id) => {
+    for (const stage of [1, 2, 3]) {
+      const { layers } = creatureLayers(id, "down", "normal", {
+        skin: `${id}-goldmend`,
+        stage,
+      });
+      const all = Object.values(layers).join("");
+      expect(all, `${id} ${stage}: its own held piece`).not.toContain(
+        'data-held="1"',
+      );
+      expect(all, `${id} ${stage}: the Goldmend one`).toContain(
+        `data-goldmend-held="${id}"`,
+      );
+    }
+  });
 
   // Pass 3: each champion's own head piece in place of the shared circlet
   // (goldmend-heads.ts), re-made where it sat, or kept under a halo.

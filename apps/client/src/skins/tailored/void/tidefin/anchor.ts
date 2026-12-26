@@ -48,26 +48,22 @@ const shank = (top: number) =>
   line("M-6 25.4A6 6 0 1 1 6 25.4A6 6 0 1 1 -6 25.4Z", INK, 5.4) +
   line("M-6 25.4A6 6 0 1 1 6 25.4A6 6 0 1 1 -6 25.4Z", IRON.edge, 2.4);
 
+/** Its arms are drawn as from the front from behind too (TailorView.armsDir). */
 const HELD = {
   down: { at: "translate(62 153) rotate(-40)", shank: 52 },
-  up: { at: "translate(138 153) rotate(40)", shank: 52 },
   left: { at: "translate(70 153) rotate(-64)", shank: 46 },
 } as const;
 const SIZE = [0.84, 0.92, 1] as const;
-export const anchor = ({ dir, stage }: TailorView): Weapon => {
-  const { at, shank: long } = HELD[dir],
-    size = SIZE[stage - 1],
-    way = dir === "up" ? -1 : 1;
+export const anchor = ({ armsDir, stage }: TailorView): Weapon => {
+  const { at, shank: long } = HELD[armsDir === "left" ? "left" : "down"],
+    size = SIZE[stage - 1];
   return {
     grip: at,
     held: (k) =>
       heldUp(
         group(
           shank(-long) +
-            group(
-              head(k, stage),
-              `translate(0 ${-long}) scale(${way * size} ${size})`,
-            ),
+            group(head(k, stage), `translate(0 ${-long}) scale(${size})`),
           at,
         ),
       ),

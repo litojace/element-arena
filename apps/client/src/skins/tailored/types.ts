@@ -12,6 +12,12 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
+  /**
+   * The view its arms are drawn in: a champion whose arms are turned over from
+   * behind (REAR_ARMS_MIRRORED) has them drawn there as from the front, with
+   * all they hold.
+   */
+  armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
   /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */

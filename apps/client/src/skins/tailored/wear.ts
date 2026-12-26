@@ -1,12 +1,15 @@
+import type { CharacterId } from "@arena/shared";
 import { proportion } from "../../art/creature-scale";
 import { underMouth } from "../../art/mouths";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { CreaturePart } from "../../creature-design";
+import { REAR_ARMS_MIRRORED } from "../../creature-profile";
 import type { Piece, TailoredCostume } from "./types";
 
 interface Wearing {
+  id: CharacterId;
   dir: Facing;
   arms: ArmPose;
   stage: number;
@@ -24,15 +27,24 @@ interface Worn {
 type WornLayers = Partial<Record<CreaturePart, Worn>>;
 /** Right views are the left drawing mirrored. */
 const drawnAs = (dir: Facing): RedesignView => (dir === "right" ? "left" : dir);
+/** TailorView.armsDir. */
+export const armsDrawnAs = (id: CharacterId, view: RedesignView) =>
+  view === "up" && REAR_ARMS_MIRRORED.has(id) ? "down" : view;
 const isArm = (part: string) => part === "armL" || part === "armR";
 
 function drawWorn(
   costume: TailoredCostume,
-  { dir, arms, stage, small, outfit }: Wearing,
+  { id, dir, arms, stage, small, outfit }: Wearing,
 ): WornLayers {
   const view = drawnAs(dir);
   const worn: WornLayers = {};
-  const dressed = costume.dress({ dir: view, arms, stage, small });
+  const dressed = costume.dress({
+    dir: view,
+    armsDir: armsDrawnAs(id, view),
+    arms,
+    stage,
+    small,
+  });
   for (const [part, { under, over, faceLight, keep }] of Object.entries(
     dressed,
   )) {

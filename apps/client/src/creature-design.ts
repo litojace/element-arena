@@ -1303,6 +1303,7 @@ function dressLayers(
   ];
   if (tailored)
     wearTailored(layers, tailored, {
+      id,
       dir,
       arms: raised ? "raised" : "rest",
       stage,

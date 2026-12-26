@@ -8,6 +8,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
+import { armsDrawnAs } from "../../apps/client/src/skins/tailored/wear";
 import {
   championOf,
   GROUPS,
@@ -32,6 +33,7 @@ describe.each(skins)("%s", (skin) => {
       for (const dir of VIEWS) {
         const dressed = tailoredFor(skin)!.dress({
           dir,
+          armsDir: armsDrawnAs(championOf(skin), dir),
           stage,
           arms: "rest",
           small: false,
