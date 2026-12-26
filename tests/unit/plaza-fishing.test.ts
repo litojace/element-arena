@@ -131,7 +131,7 @@ describe("the fish table", () => {
     for (const f of PLAZA_FISH) {
       for (const known of [true, false]) {
         const svg = fishArt(f, known);
-        expect(svg).toMatch(/^<svg viewBox="0 0 64 40"[^]*<\/svg>$/);
+        expect(svg).toMatch(/^<svg viewBox="[-\d. ]+"[^]*<\/svg>$/);
         expect(svg).not.toMatch(/NaN|undefined/);
         ids.push(...[...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
         // Not caught yet: a shadow, never its colours.

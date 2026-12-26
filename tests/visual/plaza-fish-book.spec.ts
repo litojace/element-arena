@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fishArt } from "../../apps/client/src/plaza/plaza-fish-art";
 import { openPlaza, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -377,3 +378,50 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
       await context.close();
     }
   });
+
+// Every fish is whole in its picture: no fin, foot or outline on the edge
+// (Teapot Hermit's feet were cut flat, 26 Dec). In colour and as a shadow.
+test("no fish is cut at its picture's edge", async ({ page }) => {
+  const drawings = PLAZA_FISH.flatMap((f) =>
+    [true, false].map((known) => [
+      `${f.id}${known ? "" : " (shadow)"}`,
+      fishArt(f, known),
+    ]),
+  );
+  const cut = await page.evaluate(async (drawings) => {
+    const w = 640,
+      h = 400,
+      cut: string[] = [];
+    for (const [name, svg] of drawings) {
+      const img = new Image();
+      img.src =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          svg.replace(
+            "<svg ",
+            `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `,
+          ),
+        );
+      await img.decode();
+      const g = Object.assign(document.createElement("canvas"), {
+        width: w,
+        height: h,
+      }).getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(img, 0, 0, w, h);
+      // The outer 4 px of 640 (half a pixel on a card) hold nothing solid.
+      const solid = [
+        [0, 0, w, 4],
+        [0, h - 4, w, 4],
+        [0, 0, 4, h],
+        [w - 4, 0, 4, h],
+      ].some(([x, y, bw, bh]) => {
+        const d = g.getImageData(x, y, bw, bh).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 100) return true;
+        return false;
+      });
+      if (solid) cut.push(name);
+    }
+    return cut;
+  }, drawings);
+  expect(cut).toEqual([]);
+});

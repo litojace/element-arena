@@ -100,17 +100,14 @@ const bobaOctopus: FishDrawing = (p, color, fin) => {
       ],
       0.8,
     ) +
-    p.form(
-      "M12 20C7.5 9 16 2 26 2.5C37 3 41.5 11 38.5 19.5C36.5 26 31 28.5 25 28.5C19 28.5 14.2 26 12 20Z",
-      color,
-      {
-        inner:
-          p.mark(oval(18, 7, 2.4, 1.6), "#fff", 0.35) +
-          p.mark(oval(30, 6.5, 1.7, 1.2), tone(color, -0.2), 0.5) +
-          p.mark(oval(34, 10, 1.2, 0.9), tone(color, -0.2), 0.5) +
-          p.mark(oval(25.5, 5, 1, 0.7), tone(color, -0.2), 0.5),
-      },
-    ) +
+    // One arm goes behind the cup; its tip curls round the front of it.
+    arm([
+      [31, 21, 6],
+      [39, 25.5, 5.4],
+      [49, 26, 4.8],
+      [58, 23.5, 4.2],
+      [61.5, 21.5, 3.6],
+    ]) +
     // The cup: tea, pearls at the bottom, a lid and a fat straw.
     p.limb("M52 15L55.5 2.8", fin, 2.2) +
     p.form("M43.5 13.5H60.5L58 34.5Q52 37 46 34.5Z", "#d9a878", {
@@ -141,24 +138,33 @@ const bobaOctopus: FishDrawing = (p, color, fin) => {
       "#dff4fb",
       { ink: "#5a7a8a", low: 0.12, line: 0.8 },
     ) +
-    p.form(
-      tube([
-        [33, 22, 6],
-        [40, 26, 5.4],
-        [48, 24.5, 4.6],
-        [56, 21.5, 4],
-        [61.5, 22, 2.2],
-      ]),
-      color,
-    ) +
+    arm([
+      [60.5, 20, 3.4],
+      [60.5, 24, 4],
+      [56, 26.6, 3.9],
+      [51, 26, 3.2],
+      [48.5, 23.8, 1.8],
+    ]) +
     pearls(
       [
-        [43, 26.8],
-        [47.5, 25.8],
-        [52, 24.2],
-        [56, 22.7],
+        [41.5, 27.4],
+        [59.2, 26],
+        [55.6, 27.6],
+        [52, 27],
       ],
       0.8,
+    ) +
+    // The head, over the roots of all its arms.
+    p.form(
+      "M12 20C7.5 9 16 2 26 2.5C37 3 41.5 11 38.5 19.5C36.5 26 31 28.5 25 28.5C19 28.5 14.2 26 12 20Z",
+      color,
+      {
+        inner:
+          p.mark(oval(18, 7, 2.4, 1.6), "#fff", 0.35) +
+          p.mark(oval(30, 6.5, 1.7, 1.2), tone(color, -0.2), 0.5) +
+          p.mark(oval(34, 10, 1.2, 0.9), tone(color, -0.2), 0.5) +
+          p.mark(oval(25.5, 5, 1, 0.7), tone(color, -0.2), 0.5),
+      },
     ) +
     p.eye(20.8, 17.2, 3.5) +
     p.eye(31.8, 17.2, 3.5) +
@@ -352,7 +358,6 @@ const geodeLobster: FishDrawing = (p, color, fin) => {
     p.limb("M45 22C49 20 50 18 51 15.5", color, 2.8) +
     p.limb("M45 27C49 28.5 50 29.5 51.5 31", color, 2.8) +
     claw(50.5, 11.5) +
-    claw(50.5, 31) +
     // Its back, cracked open: crystals from the seam.
     p.glow(28, 14, 12, fin, 0.55) +
     gem(22, 19, 17.5, 8.5, 4) +
@@ -381,9 +386,11 @@ const geodeLobster: FishDrawing = (p, color, fin) => {
       0.8,
       0.6,
     ) +
+    // The near claw.
+    claw(52.1, 31) +
     p.eye(44, 22.8, 3.1) +
-    p.blush(40.5, 27.3, 1.6) +
-    p.smile(46, 27.8, 1.5, ink)
+    p.blush(40, 27.3, 1.6) +
+    p.smile(44.6, 28, 1.5, ink)
   );
 };
 
@@ -567,6 +574,10 @@ const phantomOarfish: FishDrawing = (p, color, fin) => {
     plume(26, 5.5, 25.5, 1.2) +
     plume(32, 7, 33, 2.5) +
     plume(38, 9.5, 40, 5) +
+    // A feeler from under its chin.
+    p.line("M50 19C52 28 49 31 52 37", ink, 1.9) +
+    p.line("M50 19C52 28 49 31 52 37", fin, 0.9) +
+    p.form(oval(52.2, 37, 1.7, 1.5), fin, { line: 0.7 }) +
     p.form(tube(ribbon), color, {
       ink,
       inner:
@@ -596,9 +607,6 @@ const phantomOarfish: FishDrawing = (p, color, fin) => {
     p.form(flame(47, 13.5, 41.5, 1.5, 3.5, 0.2), fin, { line: 0.8 }) +
     p.form(flame(50, 13.5, 49, 0.8, 3.5, 0.1), fin, { line: 0.8 }) +
     p.form(flame(53, 14.5, 57.5, 3, 3.5, -0.1), fin, { line: 0.8 }) +
-    p.line("M50 22C52 28 49 31 52 37", ink, 1.9) +
-    p.line("M50 22C52 28 49 31 52 37", fin, 0.9) +
-    p.form(oval(52.2, 37, 1.7, 1.5), fin, { line: 0.7 }) +
     p.eye(52, 17.3, 3) +
     p.blush(50, 21.3, 1.3) +
     p.line("M61 21.6Q58.5 23 56.5 21.6", ink, 0.9) +
@@ -633,6 +641,12 @@ const wishhornNarwhal: FishDrawing = (p, color, fin) => {
       "#ffe27a",
       { ink: "#8a6a2e", line: 0.8 },
     ) +
+    // The far flipper.
+    p.form(
+      "M43 31.5C46 33.3 46.5 36.7 44 39C40.5 38 38.5 35.3 39 32Z",
+      tone(color, -0.1),
+      { line: 0.8 },
+    ) +
     p.form(
       "M51.5 25C52.5 17 44.5 12.5 34.5 12.8C24.5 13 17 18.5 8 19C9 28.5 18.5 36.5 33 36.5C44.5 36.5 50.5 32 51.5 25Z",
       color,
@@ -661,11 +675,6 @@ const wishhornNarwhal: FishDrawing = (p, color, fin) => {
     p.form("M33 27.5C36 32 34.5 37 28.5 39C25 36.5 25 31 28 27Z", color, {
       line: 0.9,
     }) +
-    p.form(
-      "M43 31.5C46 33.3 46.5 36.7 44 39C40.5 38 38.5 35.3 39 32Z",
-      tone(color, -0.1),
-      { line: 0.8 },
-    ) +
     // A shooting star going by.
     p.line("M22 8.5 31 4.5", "#fff1a8", 1.3, 0.55) +
     p.line("M25 9.5 31.5 5.5", "#fff", 0.7, 0.7) +
