@@ -98,7 +98,7 @@ const crown = (k: Kit, dir: RedesignView) => {
     ink: INK,
     green: "#5f9a4a",
     flowers: [sakura(k, [0, 0], 0.86), leaf],
-    size: 0.86,
+    size: 1.04,
   });
 };
 
