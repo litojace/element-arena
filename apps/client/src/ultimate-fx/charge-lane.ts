@@ -1,5 +1,11 @@
 import { mixColour } from "../animation/colour-cycle";
-import { RUSH_LANE, alongLegs, laneSides, legsOf } from "../battle/dash-path";
+import {
+  RUSH_LANE,
+  alongLegs,
+  laneSides,
+  legsOf,
+  type DashLeg,
+} from "../battle/dash-path";
 import { SAND } from "../fx-bits/earth";
 import { SOIL_TONES } from "../fx-bits/soil";
 import type { Fx } from "../fx-engine";
@@ -16,6 +22,19 @@ const GATHERS = 22;
 /** Arrows on a lane that no wall cuts short. */
 const ARROWS = 5;
 
+/** The lane's rounded end, from its one side to the other: filled as far as it
+ * hits, not cut straight across its end ring. */
+export function roundEnd(legs: readonly DashLeg[], end: Pt): Pt[] {
+  const heading = legs[legs.length - 1].angle;
+  return Array.from({ length: 13 }, (_, i) => {
+    const angle = heading + Math.PI / 2 - (i / 12) * Math.PI;
+    return {
+      x: end.x + Math.cos(angle) * RUSH_LANE,
+      y: end.y + Math.sin(angle) * RUSH_LANE,
+    };
+  });
+}
+
 /** The lane along `path`, `k` 0 to 1 of the way to going, and where it ends. */
 export function chargeLane(
   fx: Fx,
@@ -31,7 +50,10 @@ export function chargeLane(
     if (sides.length)
       floor
         .fillStyle(SOIL_TONES.stone, (0.16 + 0.2 * k) * shown)
-        .fillPoints([...sides[0], ...[...sides[1]].reverse()], true);
+        .fillPoints(
+          [...sides[0], ...roundEnd(legs, end), ...[...sides[1]].reverse()],
+          true,
+        );
     for (const [w, c, alpha] of [
       [5, SOIL_TONES.ink, 0.5],
       [2.4, PALE, 0.65 + 0.35 * k],
