@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   FIGHT_DIR,
@@ -34,17 +35,21 @@ describe("the fishing close-up's painted pictures", () => {
   });
 
   it("the game never paints it itself", () => {
-    const plaza = FIGHT_DIR.replace(/fight\/$/, "");
-    for (const dir of [plaza, FIGHT_DIR])
-      for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts")))
-        expect(
-          readFileSync(dir + f, "utf8"),
-          `${f} imports a painter`,
-        ).not.toMatch(
-          dir === FIGHT_DIR
-            ? /(from|import\()\s*["']\.\/paint\//
-            : /(from|import\()\s*["']\.\/fight\/paint\//,
+    // Only the script loads the painters: no other client file imports them.
+    const PAINTERS = FIGHT_DIR + "paint",
+      client = join(FIGHT_DIR, "../../"),
+      importers = readdirSync(client, { recursive: true, encoding: "utf8" })
+        .filter((f) => f.endsWith(".ts"))
+        .map((f) => join(client, f))
+        .filter((f) => dirname(f) !== PAINTERS)
+        .filter((f) =>
+          [
+            ...readFileSync(f, "utf8").matchAll(
+              /(?:from|import\()\s*["'](\.[^"']+)["']/g,
+            ),
+          ].some(([, to]) => dirname(join(dirname(f), to)) === PAINTERS),
         );
+    expect(importers).toEqual([]);
   });
 });
 

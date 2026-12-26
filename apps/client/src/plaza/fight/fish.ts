@@ -116,7 +116,7 @@ export function drawUnder(
       g.lineWidth = wide;
       g.stroke();
     }
-  g.globalAlpha = a * (0.78 + night * 0.18);
+  g.globalAlpha = a * (0.88 + night * 0.08);
   g.fill();
   const paddle = Math.sin(clock * 9) * 0.4;
   g.beginPath();

@@ -73,6 +73,9 @@ where it was; only the paint changed.
   sheet once filled between the streams is gone too: the streams alone
   read as falling water (`tests/unit/plaza-fountain.test.ts`).
 
+The close-up of the pond while a fish fights is painted the same way:
+[fishing-scene.md](fishing-scene.md).
+
 ## Pens
 
 - Trees, bushes, boulders and ducks keep the Plaza's tree pen, `rim()` at
