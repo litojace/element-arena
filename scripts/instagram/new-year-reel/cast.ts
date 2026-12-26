@@ -70,7 +70,8 @@ export interface Actor {
 export const ROCKET = { x: 625, foot: 1740, size: 2.4 };
 /** From the rocket's foot to its head (its cone), at its size. */
 export const ROCKET_TALL = 70 * ROCKET.size;
-export const BURST_AT = { x: 560, y: 430 };
+import { BURST_AT } from "./bursts";
+export { BURST_AT };
 /** The rocket's climb, 0 on the ground to 1 at the burst. */
 export const climb = (t: number) => ease(t, LAUNCH, BURST);
 export function rocketAt(t: number) {
