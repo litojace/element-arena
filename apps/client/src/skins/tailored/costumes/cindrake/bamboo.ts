@@ -4,11 +4,11 @@ import { slungProp } from "../../../modern-designs";
 import { goldenBamboo, type BambooPlace } from "../../props/golden-bamboo";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 
-/** The bamboo, stood on the ground beside it in the paw that never casts. */
+/** The bamboo, held clear of cheek and feet in the paw that never casts. */
 const PLACE: Record<RedesignView, BambooPlace> = {
-  down: { root: [73, 170], top: [28, 66], half: 5 },
-  left: { root: [75, 170], top: [24, 66], half: 5 },
-  up: { root: [127, 170], top: [172, 66], half: 5 },
+  down: { foot: [62, 157], top: [12, 68], half: 5 },
+  left: { foot: [66, 158], top: [6, 72], half: 5 },
+  up: { foot: [138, 157], top: [188, 68], half: 5 },
 };
 export const bamboo = ({ dir, small }: TailorView): TailoredLayers => ({
   // The same paw from behind, where it is on the viewer's right (free-paw.ts).

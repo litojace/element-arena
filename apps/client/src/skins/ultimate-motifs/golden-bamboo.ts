@@ -1,16 +1,16 @@
 import type { Frame } from "../epic-signature-fx";
 
 /**
- * Cindrake's ultimate in Hồn Việt: the golden bamboo Thánh Gióng pulled up by
- * the roots stands up behind it, the earth still on it, on the side its own
- * paw doesn't hold one (tailored/props/golden-bamboo.ts, drawn small).
+ * Cindrake's ultimate in Hồn Việt: the golden bamboo Thánh Gióng fought on
+ * with stands up behind it, on the side its own paw doesn't hold one: stalk
+ * and leaves only, cut clean at the foot (tailored/props/golden-bamboo.ts).
  */
 const INK = 0x5a3110,
   GOLD = 0xf0c238,
   LIT = 0xfff0a0,
   LEAF = 0x5fae3c,
   LEAF_LIT = 0xa4d85a,
-  EARTH = 0x6e4529;
+  CUT = 0xfff3c4;
 /** Leaves in one shape: [turn in degrees, length], all from one stem. */
 type Leaves = readonly (readonly [number, number])[];
 const CROWN: Leaves = [
@@ -32,7 +32,7 @@ export function goldenBambooMotif(f: Frame) {
     { s } = f;
   const side = f.fy < -0.5 || f.fx > 0.5 ? -1 : 1;
   const sway = Math.sin(f.t / 420) * 1.6 * s;
-  const foot = { x: f.x + side * 19 * s, y: f.ground - 3 * s };
+  const foot = { x: f.x + side * 19 * s, y: f.ground - 9 * s };
   const top = {
     x: f.x + side * 29 * s + sway,
     y: f.headY - 14 * s * f.boost,
@@ -73,13 +73,7 @@ export function goldenBambooMotif(f: Frame) {
       fan(NEAR.slice(side > 0 ? 2 : 0, side > 0 ? 4 : 2), 0.66, 0.8),
       true,
     );
-  // The clod it came up with, lit on top.
-  g.fillStyle(EARTH, 1).fillEllipse(foot.x, foot.y, 13 * s, 8 * s);
-  if (f.full)
-    g.fillStyle(0xa5714a, 1).fillEllipse(
-      foot.x - 1.5 * s,
-      foot.y - 1.6 * s,
-      7 * s,
-      3 * s,
-    );
+  // Its clean cut: a dark edge, and the pale wall inside.
+  g.fillStyle(INK, 1).fillEllipse(foot.x, foot.y, 7 * s, 4 * s);
+  g.fillStyle(CUT, 1).fillEllipse(foot.x, foot.y, 4.8 * s, 2.2 * s);
 }

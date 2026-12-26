@@ -1,5 +1,4 @@
 import {
-  dot,
   flat,
   group,
   line,
@@ -225,7 +224,10 @@ export const armor =
     );
   };
 
-/** A half-round flap with a maned guardian's face (mặt bợm), over an arm's root. */
+/**
+ * A half-round flap over an arm's root, with a plain satin cloud: a guardian's
+ * face on each, as many real ones have, would drown out the one on the chest.
+ */
 const FLAP =
   "M-9.6 -9.4Q0 -13.4 9.6 -9.4Q14.4 0 11.4 7Q6.4 13.4 0 13.4Q-6.4 13.4 -11.4 7Q-14.4 0 -9.6 -9.4Z";
 const flap = (k: Kit, name: string, transform: string) =>
@@ -233,12 +235,7 @@ const flap = (k: Kit, name: string, transform: string) =>
     k.form(
       FLAP,
       clothFill(k, name, VELVET, [-12, -6, 12, 8]),
-      bound(FLAP, 5.2) +
-        group(
-          tigerFace(k, `${name}face`, SATIN.green),
-          "translate(0 -.4) scale(.56)",
-        ) +
-        dot(0, 9.6, 1.1, 1.1, SATIN.white),
+      bound(FLAP, 5.2) + satinCloud(SATIN.yellow, [0.4, 1], 0, 1.05),
     ) + flat("M-8 -9.4Q0 -12.6 8 -9.4Q0 -9 -8 -9.4Z", CORD, 0.5),
     transform,
   );

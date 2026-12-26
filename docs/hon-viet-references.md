@@ -69,6 +69,9 @@ Sources: [giáp nam and giáp nữ](https://disanketnoi.vn/bo-suu-tap/hoa-tiet-t
 - The tale names his gear, never its shape: an iron horse, a **giáp sắt** (iron
   armor), a **nón sắt** (an iron hat: a nón, not a crested helmet) and an iron
   whip or sword. When the whip breaks he pulls up bamboo by the roots.
+  We draw the stalks and leaves only, cut clean at a joint: the owner found
+  roots by the feet creepy (25 Dec). The same holds for every costume: nothing
+  that looks like it crawls near the feet.
 - **Tre đằng ngà**: that bamboo, burned golden by the horse's fire, still marked
   with scorched spots.
 - He takes the armor off on Mount Sóc before he rides up to heaven.
@@ -199,9 +202,7 @@ These four, too, were read through search excerpts only.
   a feathered hat. Đông Sơn breastplates are few: rectangular with loops, or
   square with holes to tie them by. For the body, later.
 - Our reading: one upright tuft of tall slim plumes, behind a Lạc bird in flight
-  cast in bronze, on a band with the drums' small circles. The boat dancers of
-  the drums are often shown with tall plumes; we found no description exact
-  enough to copy.
+  cast in bronze, on a band with the drums' small circles.
 - **Keep away from** feathers fanned or spread along a band: they read
   as the war bonnet of the North American Plains, which this is not.
 

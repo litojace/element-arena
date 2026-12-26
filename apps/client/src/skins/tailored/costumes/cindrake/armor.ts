@@ -174,7 +174,7 @@ const coat = (k: Kit, dir: RedesignView, { coat, on, star }: ArmorCut) => {
     badge
   );
 };
-/** One hanging plate: two rows of scales in a bronze binding. */
+/** One hanging plate: a row of broad scales in a bright bronze binding. */
 const tasset = (
   k: Kit,
   name: string,
@@ -207,18 +207,17 @@ const tasset = (
       return `M${at(a, v)}L${at(a, v + tall * 0.6)}Q${at(a, v + tall)} ${at(m, v + tall)}Q${at(b, v + tall)} ${at(b, v + tall * 0.6)}L${at(b, v)}`;
     }).join("");
   };
+  const scales = row(150.4, 9.4, 2);
   const { x: x1 } = own.spot(-1, 156),
     { x: x2 } = own.spot(1, 156);
   return k.form(
     edge,
     metal(k, name, x1, x2),
-    [row(155.4, 8, 3), row(147.4, 8.6, 3)]
-      .map(
-        (d) =>
-          line(d, IRON.deep, 1.8) +
-          `<path d="${d}" transform="translate(-.8 -1.2)" fill="none" stroke="${IRON.lit}" stroke-width=".8" opacity=".7"/>`,
-      )
-      .join("") + bronzeEdge(edge, 3.2),
+    line(scales, IRON.deep, 1.8) +
+      `<path d="${scales}" transform="translate(-.8 -1.3)" fill="none" stroke="${IRON.lit}" stroke-width="1.1" opacity=".85"/>` +
+      bronzeEdge(edge, 3.2) +
+      // The one line of it that reads from afar.
+      line(skirt.level(foot - 1.4, from, to), BRONZE.lit, 1.7),
   );
 };
 const gown = (k: Kit, dir: RedesignView, { gown, skirt }: ArmorCut) =>

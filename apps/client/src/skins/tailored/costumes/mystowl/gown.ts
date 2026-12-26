@@ -12,6 +12,7 @@ import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
 import type { Kit } from "../../types";
 import { BROWN, INK, LEMON, LOTUS, SHADE, SKIRT, YEM } from "./cloth";
+import { panelSeams, wovenSprigs } from "./weave";
 
 /**
  * The buttoned five-panel gown (áo năm thân) of a Quan Họ singer. Its front
@@ -206,6 +207,8 @@ const openNeck = (k: Kit) => {
   );
 };
 
+/** Where its panels meet, round the body from in front or behind. */
+const SEAMS = [-0.42, 0.42] as const;
 /** The black skirt under the gowns, to the feet. */
 const skirt = (k: Kit, side: boolean) =>
   k.form(
@@ -227,7 +230,9 @@ const front = (k: Kit) => {
     skirt(k, false) +
     whole(
       k,
-      layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
+      wovenSprigs(on) +
+        panelSeams(on, SEAMS) +
+        layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
         layered(smooth([[66, 165], ...on.along(165.6), [134, 165]], false)) +
         fading(k, "far", on.down(0.99, 138, 168), 12, BROWN.deep, 0.55, true) +
         openNeck(k) +
@@ -249,7 +254,9 @@ const profile = (k: Kit) => {
       "back",
       behind,
       [98, 134],
-      layered("M102 146Q104 157 105.4 172") +
+      wovenSprigs(on, 0.08, 1) +
+        panelSeams(on, [0.56]) +
+        layered("M102 146Q104 157 105.4 172") +
         layered(smooth(on.along(165.6, 0.1, 1), false)),
       behind.shape
         .replace("M100 106L98 128L102 146", "M102 146")
@@ -260,7 +267,9 @@ const profile = (k: Kit) => {
       "front",
       ahead,
       [72, 112],
-      layered("M102 146Q99.6 156 96.6 172") +
+      wovenSprigs(on, -1, 0) +
+        panelSeams(on, [-0.5]) +
+        layered("M102 146Q99.6 156 96.6 172") +
         layered(smooth(on.along(165.6, -1, 0), false)) +
         // The breast cloth and the three edges, turned toward the chest.
         flat(
@@ -288,7 +297,9 @@ const back = (k: Kit) => {
     napeCollar(k) +
     whole(
       k,
-      layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
+      wovenSprigs(on) +
+        panelSeams(on, SEAMS) +
+        layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
         layered(smooth([[66, 165], ...on.along(165.6), [134, 165]], false)) +
         // Its two back panels are joined down the middle.
         seam(on.down(0, 112, 164), BROWN, 1.3),

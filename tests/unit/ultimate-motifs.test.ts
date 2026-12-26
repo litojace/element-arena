@@ -77,10 +77,10 @@ describe("Hồn Việt's motifs drawn from the tailored costumes", () => {
   });
 
   it("the bamboo stands away from the paw that holds one", () => {
-    // The clod of earth: right of it from in front, left of it from behind.
-    const clod = (fy: number) =>
+    // Its cut foot: right of the fighter from in front, left of it from behind.
+    const foot = (fy: number) =>
       drawn(goldenBambooMotif, { fy }).find(([n]) => n === "fillEllipse")![1];
-    expect(clod(1)).toBeGreaterThan(200);
-    expect(clod(-1)).toBeLessThan(200);
+    expect(foot(1)).toBeGreaterThan(200);
+    expect(foot(-1)).toBeLessThan(200);
   });
 });
