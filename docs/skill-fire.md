@@ -33,8 +33,8 @@ Shape and tempo first, color second (`fire/shapes.ts`, `fire/tones.ts`).
 | `candle` | Lumiwick | soft, rounded, golden tongues that lean and breathe     | 11                |
 
 A skin recolors its champion's fire: `fireTones(color, burns)`. A warm color
-burns in the owner's own tones, a cold one in tones made from it. Cindrake's
-ultimate stays sunfire, whatever it wears.
+burns in the owner's own tones, a cold one in tones made from it. The two
+ultimates, Sunfire Pillar and Chestnut Storm, keep their fire whatever is worn.
 
 ## Drawing one
 

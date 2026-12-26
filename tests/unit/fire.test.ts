@@ -188,6 +188,14 @@ describe("a ring of fire", () => {
     expect(alphas).toEqual([...alphas].sort((a, b) => a - b));
     expect(alphas.at(-1)).toBe(1);
   });
+  it("stands without its low fire where the floor burns itself", () => {
+    const bare = placed((fx) => fireRing(fx, ring({ bare: true })));
+    expect(bare.filter(isLow)).toEqual([]);
+    // The flames that rise out of it are the same ones, none missing.
+    const joined = placed((fx) => fireRing(fx, ring()));
+    expect(bare.length).toBeGreaterThan(4);
+    expect(joined).toEqual(expect.arrayContaining(bare));
+  });
   it("goes out by a fade, its low fire never a flat streak", () => {
     const last = [0.4, 0.3, 0.2, 0.1, 0.02].map((high) => {
       const all = placed((fx) => fireRing(fx, ring({ high }))),
