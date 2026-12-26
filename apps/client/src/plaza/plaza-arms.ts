@@ -198,6 +198,13 @@ export function freePaw(id: CharacterId, redesign: Redesign, arm: ArmPose) {
     y: rest.shoulder[1] + down * cos - out * sin,
   };
 }
+/** An arm as the other side's would be, mirrored: `freePaw` then finds the right
+ *  paw, seen from the other side. */
+export const mirroredArm = (arm: ArmPose): ArmPose => ({
+  ...arm,
+  x: -arm.x,
+  rotation: -arm.rotation,
+});
 /** The raised drawing takes over with its paw where the resting one was, and
  *  straightens as it rises: without this, a paw that rests out to the side
  *  jumps in to the belly for a frame and back out. */
@@ -237,10 +244,16 @@ const freePawUp = ({ keys }: EmoteMove) =>
 const freePawAlone = (move: EmoteMove) =>
   freePawUp(move) && move.keys.every(({ armR = 0 }) => armR > -UP);
 
-/** With a partner the free paw is the near one: whoever holds something up in it
- *  stands turned for the move, that to the outside and the other paw to them. */
-export const turnsOutward = (move: EmoteMove, low: LowArms) =>
-  !!move.meet && low.armL;
+/** Whether a fighter plays a move with a partner drawn the other way round from
+ *  its `face`. With a partner the free paw is the near one: whoever holds
+ *  something up in it stands turned, that to the outside and the other paw to
+ *  them. A robe that is never mirrored (plaza-one-way.ts) has no choice: it is
+ *  turned whenever it faces right. */
+export const standsTurned = (
+  move: EmoteMove,
+  { low, oneWay }: { low: LowArms; oneWay?: boolean },
+  face: number,
+) => !!move.meet && (oneWay ? face > 0 : low.armL);
 
 /** Whether a champion's right paw holds something of its own: a prop, or
  *  Duskveil's lantern pole. */
@@ -254,18 +267,24 @@ export const otherPawHolds = ({
 
 /** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
  *  Where that one holds something up, the other paw makes them, as in battle,
- *  unless it holds something too; the body then leans the other way. */
+ *  unless it holds something too; the body then leans the other way. `turned`:
+ *  it is drawn the other way round from its face (`standsTurned`). */
 export function gestureWithOtherPaw(
   move: EmoteMove,
   pose: EmotePose,
   { id, low, prop }: { id: CharacterId; low: LowArms; prop?: object },
+  turned: boolean,
 ) {
-  if (!low.armL) return pose;
-  if (turnsOutward(move, low))
+  if (turned)
     // Still toward the partner, for a body drawn turned.
     for (const lean of ["x", "tilt", "head", "body"] as const)
       pose[lean] = -pose[lean];
-  if (otherPawHolds({ id, prop })) return pose;
+  if ((!low.armL && !turned) || otherPawHolds({ id, prop })) return pose;
+  if (!low.armL) {
+    // Neither holds a thing up: each does what the other would.
+    if (!low.armR) [pose.armL, pose.armR] = [-pose.armR, -pose.armL];
+    return pose;
+  }
   const raise = Math.max(pose.armL, -pose.armR);
   pose.armR = -raise;
   if (!freePawUp(move)) return pose;
@@ -300,8 +319,8 @@ export function plazaArms(
       lean: -pose.tilt,
       fallen: 0,
     });
-    if (low?.armL) keepLow(armL);
-    if (low?.armR) keepLow(armR);
+    if (low?.armL) keepLow(armL, view);
+    if (low?.armR) keepLow(armR, view);
     pose.raised = reachLimbs(redesign, arms, view, pose.raised ?? NONE, {
       drawn,
       still: holds ? "armR" : undefined,

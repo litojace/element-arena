@@ -33,6 +33,7 @@ import {
 import { itemPicture } from "../../../apps/client/src/shop-ui";
 import { picksCountdown } from "../../../apps/client/src/shop-ui";
 import { CHAMPION_SKINS, skinPrice } from "../../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../../packages/shared/src/shop-prices";
 
 const STATE: Record<string, "owned" | "equipped"> = {
   "voltkit-midnight": "owned",
@@ -45,7 +46,7 @@ const SKINS = CHAMPION_SKINS.filter((s) => s.champion === "voltkit").map(
       s.name,
       s.rarity,
       "Voltkit skin",
-      STATE[s.id] ?? skinPrice(s),
+      STATE[s.id] ?? skinPrice(s, SHOP_PRICES),
     ] as const,
 );
 

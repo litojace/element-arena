@@ -25,12 +25,15 @@ const IDS: string[] = CAST.map(({ id }) => id);
 /** The picture round them (CSS px): the lawn's middle, 130 px for each. */
 const CLIP = { middle: 420, y: 325, each: 130, height: 225 };
 const YOU = { x: AT.x, y: AT.y - 100 };
-/** Each walk's step every 40 ms (world px), and the view it is seen from (side
- * on, `face` says which way: 1 right, -1 left). */
+/** Each walk's step every 40 ms (world px), the view it is seen from, and the
+ * way they last turned (1 right, -1 left), which the Plaza mirrors a view by. */
 const WALKS = {
   right: { step: [6, 0], view: "left", face: 1 },
   left: { step: [-6, 0], view: "left", face: -1 },
-  back: { step: [0, -3], view: "up", face: 0 },
+  "front-right": { step: [0, 3], view: "down", face: 1 },
+  "front-left": { step: [0, 3], view: "down", face: -1 },
+  "back-right": { step: [0, -3], view: "up", face: 1 },
+  "back-left": { step: [0, -3], view: "up", face: -1 },
 } as const;
 /** How far they walk before they start again from where they stood. */
 const FAR = 60;
@@ -59,7 +62,7 @@ for (const version of VERSIONS)
       });
     await shot("standing");
     for (const [way, { step, view, face }] of Object.entries(WALKS)) {
-      await walk(page, step);
+      await walk(page, step, face);
       await seenFrom(page, view, face);
       await shot(way);
     }
@@ -120,9 +123,13 @@ async function all(page: Page, painted: "sprite" | "rig") {
 }
 
 /** They all walk one way, over and over; or stand where they stood. */
-async function walk(page: Page, step: readonly [number, number] | null) {
+async function walk(
+  page: Page,
+  step: readonly [number, number] | null,
+  face = 1,
+) {
   await page.evaluate(
-    ([cast, y, far, step]) => {
+    ([cast, y, far, step, face]) => {
       const w = window as any;
       clearInterval(w.__trialWalk);
       const bodies = cast.map(({ id }) => w.__plazaWorld.bodyOf(`trial-${id}`));
@@ -135,14 +142,14 @@ async function walk(page: Page, step: readonly [number, number] | null) {
           }),
         );
       stand();
-      if (step?.[0]) for (const b of bodies) b.face = Math.sign(step[0]);
+      for (const b of bodies) b.face = face;
       if (step)
         w.__trialWalk = setInterval(() => {
           gone = (gone + Math.hypot(...step)) % far;
           stand();
         }, 40);
     },
-    [CAST, AT.y, FAR, step] as const,
+    [CAST, AT.y, FAR, step, face] as const,
   );
   if (!step) await page.waitForTimeout(1500);
 }
@@ -157,9 +164,8 @@ const seenFrom = (page: Page, view: string, face: number) =>
             [...(window as any).__plaza.others.values()].filter(
               (o: any) =>
                 trial.includes(o.name) &&
-                o.view === view &&
-                (!face || Math.sign(o.face) === face) &&
-                o.img?.views?.get(view)?.sprite,
+                o.shown === view &&
+                Math.sign(o.face) === face,
             ).length,
           [IDS, view, face] as const,
         ),

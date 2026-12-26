@@ -6,6 +6,7 @@ import {
   SHOP_BUNDLES,
   type Economy,
 } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import type { RaidProgress } from "../../packages/shared/src/raid";
 import { isNewArrival, NEW_DAYS } from "../../apps/client/src/shop-arrivals";
 import {
@@ -35,6 +36,8 @@ import {
 // markup, plus the confirmation's numbers and the Wardrobe's pending changes.
 const economy = (extra: Partial<Economy> = {}): Economy => ({
   balance: 2000,
+  // Version 2.0's prices have started (price-list.test.ts: before and at).
+  newPricesFrom: "2026-01-01T00:00:00.000Z",
   owned: [],
   picks: {
     day: "2026-10-17",
@@ -118,19 +121,19 @@ describe("prices and the purchase confirmation", () => {
   it("shows the server's price rules: today's 20% off, sets at 80% of what you don't own", () => {
     const e = economy();
     expect(purchase("voltkit-snowcap", e)).toMatchObject({
-      price: 1200,
-      was: 1500,
+      price: 1360,
+      pays: 1360,
+      was: 1700,
       balance: 2000,
-      after: 800,
+      after: 640,
       short: 0,
       unlimited: false,
       locked: false,
     });
-    // The database charges 2,880 for a Candy set when the aura is owned
-    // (colors-off-sale.test.ts).
+    // The database charges the same (shop-price-lists.test.ts).
     const set = purchase("candy-set", economy({ owned: ["candy-aura"] }))!;
-    expect(set.price).toBe(2880);
-    expect(set.was).toBe(3600);
+    expect(set.price).toBe(3360);
+    expect(set.was).toBe(4200);
     // Owned items and complete sets have nothing to buy.
     expect(
       purchase("voltkit-snowcap", economy({ owned: ["voltkit-snowcap"] })),
@@ -138,9 +141,15 @@ describe("prices and the purchase confirmation", () => {
     const all = SHOP_BUNDLES.find((b) => b.id === "candy-set")!.items;
     expect(purchase("candy-set", economy({ owned: all }))).toBeNull();
   });
+  it("sends the server a Mythical's Void Shards, not the coins that rank it", () => {
+    const mythical = CHAMPION_SKINS.find((s) => s.rarity === "mythical")!;
+    const p = purchase(mythical.id, economy());
+    // The database compares it with the same (shop-price-lists.test.ts).
+    expect(p).toMatchObject({ pays: MYTHIC_SHARDS.need });
+  });
   it("says how many coins are missing, and testers with unlimited coins never are", () => {
     expect(purchase("voltkit-snowcap", economy({ balance: 100 }))!.short).toBe(
-      1100,
+      1260,
     );
     const free = purchase(
       "voltkit-snowcap",
@@ -156,13 +165,13 @@ describe("prices and the purchase confirmation", () => {
     const foot = fittingRoomParts(view, data()).foot;
     expect(foot).toMatch(/data-fit-buy="voltkit-snowcap"/);
     expect(foot).not.toMatch(/data-fit-buy="voltkit-snowcap"[^>]*disabled/);
-    expect(foot).toContain("1,200");
+    expect(foot).toContain("1,360");
     expect(foot).toContain("Try-ons are free");
     const short = fittingRoomParts(view, data(economy({ balance: 100 }))).foot;
     expect(short).toMatch(
       /<button[^>]*disabled[^>]*data-fit-buy="voltkit-snowcap"/,
     );
-    expect(short).toContain("You need 1,100 more coins");
+    expect(short).toContain("You need 1,260 more coins");
     // Earn coins sits beside Buy, the same size (one action group).
     expect(short).toContain("data-fit-missions");
     expect(short.match(/class="ui-actions"/g)).toHaveLength(1);
@@ -336,7 +345,7 @@ describe("the Shop's catalogue", () => {
     );
     expect(body).toMatch(/class="fit-deal"[^>]*data-ui-item="voltkit-snowcap"/);
     expect(body).toMatch(
-      /<s><span class="sr-only">was <\/span>1,500<\/s><span>1,200/,
+      /<s><span class="sr-only">was <\/span>1,700<\/s><span>1,360/,
     );
     expect(body).toContain("Ends in");
     expect(body).toContain("New picks in");
@@ -976,6 +985,7 @@ describe("rarity and order in the catalogue", () => {
     const sorted = sortSkins(
       skins,
       "rarity",
+      SHOP_PRICES,
       (id) => id === "voltkit-stars-stripes",
     ).map((s) => s.id);
     const legendary = sorted.filter(
@@ -1106,7 +1116,7 @@ describe("the cart", () => {
     const lines = cartLines(view, data());
     expect(lines.map((l) => l.id)).toEqual(["voltkit-snowcap", "galaxy-aura"]);
     // Today's deal at its deal price, the old one beside it.
-    expect(lines[0]).toMatchObject({ price: 1200, was: 1500 });
+    expect(lines[0]).toMatchObject({ price: 1360, was: 1700 });
     const bill = cartBill(view, data());
     expect(bill.total).toBe(lines[0].price + lines[1].price);
     expect(bill.after).toBe(2000 - bill.total);

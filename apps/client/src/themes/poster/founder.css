@@ -45,7 +45,9 @@
   grid-template-columns: minmax(max-content, 40%) minmax(0, 1fr);
   grid-template-areas:
     "stage text"
+    "why why"
     "actions actions"
+    "license license"
     "note note";
 }
 
@@ -262,21 +264,24 @@
   min-height: 44px;
   white-space: nowrap;
 }
-:root[data-ui="poster"] .founder-owned,
-:root[data-ui="poster"] .founder-guest {
+:root[data-ui="poster"] .founder-owned {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
   min-height: 44px;
   font-weight: 700;
-}
-:root[data-ui="poster"] .founder-owned {
   color: var(--tx-ok);
 }
+/* Why a guest saves the account first: a line of its own over the row. */
 :root[data-ui="poster"] .founder-guest {
-  font-weight: 400;
+  grid-area: why;
+  margin: 0;
+  padding: 10px 14px 0;
   color: var(--paper);
+}
+:root[data-ui="poster"] .founder-guest + .founder-actions {
+  padding-top: 8px;
 }
 :root[data-ui="poster"] .founder-note {
   grid-area: note;
@@ -381,6 +386,9 @@
   :root[data-ui="poster"] .founder-actions {
     padding: 10px 12px;
   }
+  :root[data-ui="poster"] .founder-guest {
+    padding-inline: 12px;
+  }
   :root[data-ui="poster"] .founder-plate .title-tag {
     font-size: 10px;
     letter-spacing: 0.02em;
@@ -391,7 +399,7 @@
 @container founder-card (max-width: 340px) {
   :root[data-ui="poster"] .founder-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "text" "actions" "note";
+    grid-template-areas: "stage" "text" "why" "actions" "license" "note";
   }
   :root[data-ui="poster"] .founder-stage {
     padding-bottom: 8px;

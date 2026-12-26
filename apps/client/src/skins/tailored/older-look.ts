@@ -8,17 +8,16 @@ import type { TailoredCostume } from "./types";
 /**
  * The parts a skin takes off its champion. An older drawing puts its hat in
  * the crest's own place; a tailored one that keeps the crest
- * (TailoredCostume.ownCrest) is worn round it, and one whose hat covers a
- * crest the older drawing left on takes it off (crestOff).
+ * (TailoredCostume.ownCrest) is worn round it, and one may take off more
+ * (TailoredCostume.takesOff).
  */
 export const takenOffBy = (
   skin: string | undefined,
   parts: readonly CreaturePart[] = [],
 ): readonly CreaturePart[] => {
-  const { ownCrest, crestOff } = tailoredFor(skin) ?? {};
-  if (!ownCrest && !crestOff) return parts;
-  const others = parts.filter((part) => part !== "flame");
-  return crestOff ? [...others, "flame"] : others;
+  const costume = tailoredFor(skin),
+    off = costume?.ownCrest ? parts.filter((part) => part !== "flame") : parts;
+  return [...new Set([...off, ...(costume?.takesOff ?? [])])];
 };
 
 /**

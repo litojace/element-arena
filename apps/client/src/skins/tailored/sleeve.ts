@@ -228,12 +228,14 @@ const RAISED: Spine = [
  * That arm where the champion holds it: turned by `turn` degrees at `at`, or
  * mirrored. `reach`: how much further back its sleeve begins, to lie on the
  * cloth it is sewn to (less than 0: further down the arm, clear of bare fur).
+ * `size`: how large its body draws it (plush/raised-arm.ts).
  */
 export const raisedArm = (
   [x, y]: Pt,
   turn = 0,
   way: Side = 1,
   reach = 0,
+  size = 1,
 ): Pick<RestingArm, "spine" | "wrist"> => {
   const a = (turn * Math.PI) / 180,
     [[, root, wide], , ...rest] = RAISED,
@@ -246,9 +248,9 @@ export const raisedArm = (
   return {
     wrist: 0.7,
     spine: spine.map(([lx, ly, half]) => [
-      x + way * (lx * Math.cos(a) - ly * Math.sin(a)),
-      y + lx * Math.sin(a) + ly * Math.cos(a),
-      half,
+      x + way * size * (lx * Math.cos(a) - ly * Math.sin(a)),
+      y + size * (lx * Math.sin(a) + ly * Math.cos(a)),
+      half * size,
     ]),
   };
 };

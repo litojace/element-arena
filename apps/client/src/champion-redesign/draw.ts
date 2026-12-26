@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
+import { tailoredFor } from "../skins/tailored/preview";
 import { mirrored } from "./kit";
 import { redesignOf, type RedesignContext } from "./registry";
 
@@ -41,7 +42,8 @@ export function layRedesign(
     // Its own ids: the game's drawing defines some of the same names.
     prefix: `${drawing.prefix}-new`,
     dir: dir === "right" ? "left" : dir,
-    leftNear: dir !== "right",
+    leftNear:
+      dir !== "right" && !tailoredFor(drawing.skin ?? undefined)?.sidesAlike,
   });
   Object.assign(layers, EMPTY, drawn);
   if (dir === "right")

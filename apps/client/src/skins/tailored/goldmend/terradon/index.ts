@@ -8,7 +8,7 @@ import { headgear } from "./hat";
 import { cloudCollar, collar, robe } from "./robe";
 import { shell } from "./shell";
 import { firstPine } from "./staff";
-import { INK, IVORY, MOSS, WARE } from "./ware";
+import { INK, IVORY, MOSS, WARE, MITT } from "./ware";
 
 /** A scholar's wide sleeves, moss at the hem. */
 const SLEEVE: SleeveCut = {
@@ -42,6 +42,7 @@ export const MENDED_MOUNTAIN: TailoredCostume = {
         poses: ARM_POSES.terradon,
         sleeve: SLEEVE,
         thing: firstPine(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

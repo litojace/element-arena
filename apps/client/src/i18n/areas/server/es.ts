@@ -314,6 +314,8 @@ const lines: Lines<typeof server> = {
     "Ya bloqueaste a 500 jugadores. Desbloquea a alguien primero.",
   "server.db.owned": "Ya tienes esto",
   "server.db.notForSale": "Ese objeto no está a la venta",
+  "server.db.priceChanged":
+    "Ese precio ha cambiado. Échale otro vistazo antes de comprar.",
   "server.db.skinNotForSale": "Esa skin no está a la venta",
   "server.db.skinOther": "Esa skin es de otro luchador",
   "server.db.skinNotOwned": "No tienes esa skin",
@@ -363,7 +365,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notSetUp":
     "Las compras aún no están configuradas en este servidor.",
   "server.founder.refused": "No pudimos verificar esta compra con la tienda.",
+  "server.coins.testLimit":
+    "Las compras de prueba llegan hasta 10 packs al día. Esta está a salvo: llegará la próxima vez que abras el juego después de la medianoche del Pacífico.",
   "server.founder.otherAccount":
     "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
+  "server.terms.changed": "Los términos cambiaron. Inténtalo de nuevo.",
 };
 export default lines;

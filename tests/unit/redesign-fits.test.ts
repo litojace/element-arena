@@ -48,7 +48,8 @@ import { drawOlder } from "./older-drawing";
 drawClassic();
 drawOlder("pyranda-nova-vanguard");
 
-/** The skins that hand Pyranda something in place of its chestnut. */
+/** The skins that hand Pyranda something in place of its chestnut. (Emberkiln
+ * is a tailored costume: redrawn-mythicals.test.ts looks at what it holds.) */
 const PAW_ITEMS = [
   "nova-vanguard",
   "sky-pirates",
@@ -57,7 +58,6 @@ const PAW_ITEMS = [
   "wa-no-kokoro",
   "hua-yun",
   "alma-mexicana",
-  "goldmend",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);

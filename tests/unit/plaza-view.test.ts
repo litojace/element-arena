@@ -71,12 +71,12 @@ describe("Plaza fighters' views", () => {
     expect(go(-20, 180, 1)).toBe("down 1");
   });
 
-  it("never mirror a back with a number on it", () => {
-    expect(drawnFace("up", 1, true)).toBe(drawnFace("up", -1, true));
+  it("never mirror a view that is drawn one way only", () => {
+    expect(drawnFace("up", 1, ["up"])).toBe(drawnFace("up", -1, ["up"]));
     // The art itself faces left: unmirrored.
-    expect(drawnFace("up", 1, true)).toBe(-1);
-    expect(drawnFace("left", 1, true)).toBe(1);
-    expect(drawnFace("up", 1, false)).toBe(1);
+    expect(drawnFace("up", 1, ["up"])).toBe(-1);
+    expect(drawnFace("left", 1, ["up"])).toBe(1);
+    expect(drawnFace("up", 1, [])).toBe(1);
   });
   it("both sides use the left view (the Plaza mirrors it by face)", () => {
     expect(plazaView("left")).toBe("left");

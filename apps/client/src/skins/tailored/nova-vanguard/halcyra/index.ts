@@ -63,7 +63,7 @@ const peakedCap = (k: Kit, dir: RedesignView) =>
  */
 export const HALCYRA: TailoredCostume = {
   // Its sighting lens would lie over the cap.
-  crestOff: true,
+  takesOff: ["flame"],
   dress: ({ dir }) => ({
     ...captainsWings(dir),
     body: {

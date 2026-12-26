@@ -119,15 +119,15 @@ export function shownView(
 
 /**
  * Which way a fighter is drawn: art faces left (-1) and is mirrored to face
- * right (1). A back is the same either way, so one with a number on it is
- * never mirrored: the number would read backwards.
+ * right (1), but for the views its look is only drawn one way in
+ * (plaza-one-way.ts).
  */
 export function drawnFace(
   shown: PlazaView | undefined,
   face: number,
-  numbered: boolean,
+  oneWay: readonly PlazaView[],
 ) {
-  return numbered && shown === "up" ? -1 : face;
+  return shown && oneWay.includes(shown) ? -1 : face;
 }
 
 /**

@@ -11,7 +11,7 @@
   container-type: size;
 }
 /* The stage by rarity (data-rarity: the item in focus, else the skin worn).
-   A 5,500-coin skin used to stand on the same stage as a 500-coin one: the
+   A Legendary skin used to stand on the same stage as a Common one: the
    stage only knew the fighter's element. One still layer behind everything,
    richer with each tier; the element's light and floor ring stay.
    Common     nothing added

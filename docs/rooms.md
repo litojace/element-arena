@@ -58,7 +58,7 @@ The server decides who joins (`party-list`, `party-unlist`, `party-join` in `app
 
 The owner decided on 5 Dec 2026 that **custom rooms are unranked**. A custom room is one a player made for themselves: listed in Rooms, or a code room made outside a party.
 
-- **Coins and XP stay as for any match against people.** A win pays 20 coins and 130 XP, a loss 10 coins and 80 XP, and a Free-for-all loss with a round won 14 coins and 100 XP. Up to 15 paid matches a day, and Golden Hour doubles the pay. A match takes about 3 minutes, so that's about 5 coins a minute at an even record, the most a day's cap allows being 300 coins (a Legendary skin is 5,500).
+- **Coins and XP stay as for any match against people.** A win pays 20 coins and 130 XP, a loss 10 coins and 80 XP, and a Free-for-all loss with a round won 14 coins and 100 XP. Up to 15 paid matches a day, and Golden Hour doubles the pay. A match takes about 3 minutes, so that's about 5 coins a minute at an even record, the most a day's cap allows being 300 coins (a Legendary skin is 6,000 since 2.0).
 - **Rank doesn't move.** The game server marks a custom room's match summary with `custom: true`. Players never send it. Migration `20261207090000_custom_rooms_unranked.sql` makes `arena_apply_ratings` skip marked matches. The match is still recorded for history, records and achievements.
 - **Still ranked:** matchmade rooms (Quick Match, a searched 2v2 or Free-for-all), and a party's own room, made by its leader while two or more are in the party and not listed.
 - **Bots:** a room the host filled with bots pays what a bot match pays.

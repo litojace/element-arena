@@ -3,6 +3,7 @@ import { flat, path } from "../../../../champion-redesign/kit";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Kilnheart: white ware under an ember glaze, straight from its own kiln. */
 export const WARE: Porcelain = {
@@ -13,6 +14,10 @@ export const WARE: Porcelain = {
   light: "#ffd36a",
 };
 export const INK = "#4a1f14";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#ffefe1", mid: "#ffd7ca", deep: "#d5a89b", ink: "#5e2316" },
+};
 export const IVORY = fabric("silk", "#fbead2", {
     light: "#ffffff",
     deep: "#b0805c",
