@@ -55,10 +55,9 @@ describe("a costume's sleeves", () => {
     expect(luminance(sleeve)).toBeGreaterThan(luminance(front) * 1.4);
   });
 
-  it("are worn with the Rare robes, not with the field jacket", () => {
+  it("are worn with the Rare kimono, not with the field jacket", () => {
     useRedesign("pyranda", POLISHED.pyranda!);
     expect(worn("pyranda", "moonlit-tea")?.cut).toBe("wide");
-    expect(worn("pyranda", "astral-court")?.cut).toBe("fitted");
     expect(worn("pyranda", "wayfarer")).toBeNull();
   });
 

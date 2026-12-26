@@ -46,10 +46,4 @@ describe("the stones on Terradon's shoulders", () => {
       expect(placed("body", "down", skin)).toEqual(placed("body", "down"));
     },
   );
-  it("sit so in profile too, over the Astral Court's mantle", () => {
-    expect(placed("shoulder", "left")).toHaveLength(1);
-    expect(placed("shoulder", "left", "terradon-astral-court")).toEqual(
-      placed("shoulder", "left"),
-    );
-  });
 });

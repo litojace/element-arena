@@ -133,12 +133,6 @@ describe("the parts behind a body, from the right", () => {
       useRedesign(id, null);
     },
   );
-
-  it("are its own where a costume's pattern isn't mirrored", () => {
-    useRedesign("cindrake", POLISHED.cindrake!);
-    expect(borrowed("cindrake", "cindrake-astral-court")).not.toContain("tail");
-    useRedesign("cindrake", null);
-  });
 });
 
 // The joint of a wing is lower from behind than from the front: measured from

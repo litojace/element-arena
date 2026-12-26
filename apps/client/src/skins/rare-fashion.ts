@@ -5,13 +5,12 @@ import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { redesignOf } from "../champion-redesign/registry";
-import { haloHeight } from "./halo-height";
 import type { Palette } from "./skin-art";
 
-export type RareCollection = "wayfarer" | "moonlit-tea" | "astral-court";
+export type RareCollection = "wayfarer" | "moonlit-tea";
 
 /**
- * The three Rare costume collections, each with its own silhouette so they
+ * Two of the Rare costume collections, each with its own silhouette so they
  * read apart at a glance, even at battle size where a chibi champion's body
  * is small under a big head:
  *
@@ -21,8 +20,8 @@ export type RareCollection = "wayfarer" | "moonlit-tea" | "astral-court";
  *  - Moonlit Tea: a wrapped kimono with long furisode sleeves hanging at the
  *    sides, a wide obi whose butterfly bow shows past the waist (and fills the
  *    back), and a kanzashi hairpin with dangling blossoms.
- *  - Astral Court: a long velvet robe with gold trim, a starry shoulder mantle
- *    with gold epaulettes, and a floating star circlet over the head.
+ *
+ * The third, Astral Court, is tailored for the 2.0 bodies (tailored/astral-court/).
  *
  * Every piece is fitted to the champion's own torso cut (fashion-fits.ts) and
  * head anchor in each facing, and sits on a part the rig keeps steady (body,
@@ -78,33 +77,11 @@ const PACK_IN = 11;
 /** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
 export function rareCloth(collection: RareCollection, id: CharacterId) {
   if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
-  if (collection === "astral-court") return { cloth: "#161a36", trim: "#e6c46a" };
   return null;
 }
 
 /** Wayfarer's field jacket: short, and without sleeves. */
 export const jacketCloth = (id: CharacterId) => (isBulky(id) ? "#55704f" : "#5f7a52");
-
-/** Half its width in profile at most: a barrel is widest at the hips, not the shoulders. */
-const MANTLE_IN_PROFILE = 36;
-/** The Astral Court's shoulder mantle on a torso this wide. */
-export function mantleShape(torso: ReturnType<typeof cutBox>, dir: Facing) {
-  const C = 100 + (dir === "left" ? -7 : dir === "right" ? 7 : 0) + (torso.x0 + torso.x1) / 2,
-    past = (torso.x1 - torso.x0) / 2 + 9,
-    half = dir === "left" || dir === "right" ? Math.min(past, MANTLE_IN_PROFILE) : past,
-    top = torso.y0 - 3;
-  // The scalloped hem, from right to left.
-  const hem = Array.from({ length: 6 }, (_, i) => {
-    const x0 = C + half - (i * half) / 3,
-      x1 = x0 - half / 3;
-    return `Q${(x0 + x1) / 2} ${top + 19} ${x1} ${top + 13}`;
-  }).join("");
-  return {
-    half,
-    top,
-    path: `M${C - half} ${top + 13}Q${C - half} ${top - 1} ${C} ${top - 2}Q${C + half} ${top - 1} ${C + half} ${top + 13}${hem}Z`,
-  };
-}
 
 /** `cut` is the garment's outline; `hip`, the same ending at the hips, places what is worn at the waist. */
 export function rareFashion(
@@ -156,12 +133,6 @@ export function rareFashion(
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
   const rect = (x: number, y: number, w: number, h: number, r: number, fill: string, stroke = ink, sw = 1.1) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const star = (x: number, y: number, r: number, fill: string) =>
-    path(
-      `M${x} ${y - r}L${x + r * 0.3} ${y - r * 0.3}L${x + r} ${y}L${x + r * 0.3} ${y + r * 0.3}L${x} ${y + r}L${x - r * 0.3} ${y + r * 0.3}L${x - r} ${y}L${x - r * 0.3} ${y - r * 0.3}Z`,
-      fill,
-      "none",
-    );
   // The torso garment, clipped to the champion's own cut.
   const clipId = `rare-${collection}-${id}-${dir}`;
   const { line: open, seam } = garmentLine(id, dir, cut, robe ? "sewn" : "bare");
@@ -324,62 +295,6 @@ export function rareFashion(
             .join("") +
           blossom(kx, ky, 6.5, lining) +
           blossom(kx + ks * 6, ky - 4, 4.5, "#fbf1e4"),
-      );
-      break;
-    }
-    case "astral-court": {
-      const velvet = robe!.cloth,
-        mantle = "#2a3170",
-        gold = robe!.trim,
-        pale = "#cfe6ff";
-      // A long robe: gold-trimmed opening, star embroidery, a jewelled clasp.
-      torso(
-        rect(clothL, T - 2, clothW, B + hem - T + 4, 0, velvet, "none") +
-          (back
-            ? line(`M${C - 6} ${T + 4}L${C} ${B + hem}L${C + 6} ${T + 4}`, gold, 0.9)
-            : line(`M${C + (side * 4 || -2)} ${T}V${B + hem}`, gold, 1.4) + (side ? "" : line(`M${C + 2} ${T}V${B + hem}`, gold, 1.4))) +
-          line(`M${L - hem} ${B + hem - 2}H${R + hem}`, gold, 1.6) +
-          [
-            [L + 6, T + 10],
-            [R - 7, T + 14],
-            [L + 9, B - 9 + low],
-            [R - 9, B - 8 + low],
-          ]
-            .map(([x, y]) => star(x, y, 2, pale))
-            .join(""),
-      );
-      // Shoulder mantle, scalloped, with fringed gold epaulettes. It sits on
-      // the shoulders, under the chin, so it never paints over the face.
-      const { path: mantlePath, half: mW, top: mY } = mantleShape(box, dir);
-      put(
-        backPart,
-        path(mantlePath, mantle) +
-          path(`M${C - mW + 2} ${mY + 12}Q${C} ${mY + 17} ${C + mW - 2} ${mY + 12}`, "none", gold, 1.2) +
-          [0.25, 0.5, 0.75].map((k) => star(C - mW + mW * 2 * k, mY + 7 + (k === 0.5 ? 1 : 0), 1.5, pale)).join("") +
-          (side
-            ? ""
-            : [-1, 1]
-                .map((s) =>
-                  ellipse(C + s * (mW - 3), mY + 5, 5.5, 3.5, gold) +
-                  [0, 1, 2].map((i) => line(`M${C + s * (mW - 6 + i * 3)} ${mY + 8}v4`, gold, 0.9)).join(""),
-                )
-                .join("")) +
-          (back ? "" : circle(side ? C + side * 5 : C, mY + 3, 2.6, "#7fb6ff", gold, 1)),
-      );
-      // A circlet of stars floats over the head, tilted toward the viewer.
-      const cy = haloHeight(id, Math.max(10, head.top - 9)),
-        rx = side ? 12 : 17,
-        ry = 4.5;
-      put(
-        "flame",
-        // Over a redesigned champion's pale ears in profile: a dark line under the gold.
-        (redesignOf(id) ? ellipse(head.cx, cy, rx, ry, "none", ink, 3.2) : "") +
-          ellipse(head.cx, cy, rx, ry, "none", gold, redesignOf(id) ? 1.9 : 1.4) +
-          ellipse(head.cx, cy, rx, ry, "none", "#fff3c4", 0.5) +
-          Array.from({ length: 5 }, (_, i) => {
-            const a = Math.PI * (0.15 + (i / 4) * 0.7);
-            return star(head.cx + Math.cos(a) * rx * (i % 2 ? 1 : 0.98), cy + Math.sin(a) * ry, i === 2 ? 3.6 : 2.2, i === 2 ? "#fff3c4" : gold);
-          }).join(""),
       );
       break;
     }

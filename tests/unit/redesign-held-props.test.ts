@@ -93,7 +93,7 @@ describe("a big prop on arms that hang", () => {
     for (const id of Object.keys(POLISHED) as CharacterId[]) {
       useRedesign(id, POLISHED[id]!);
       try {
-        for (const skin of ["moonlit-tea", "astral-court"] as const)
+        for (const skin of ["moonlit-tea"] as const)
           for (const dir of ["down", "left", "up"] as const) {
             const body = part(id, dir, skin, "body");
             const [, cloth] = body.split(/<clipPath id="[^"]*rare-/);
