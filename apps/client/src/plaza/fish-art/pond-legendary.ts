@@ -1,6 +1,127 @@
 /** The first pond's Legendary fish (kit.ts). */
 import { flame, oval, star, tone, type FishDrawing } from "./kit";
 
+/** Every wish made over the pond is written down its side. */
+const starlightSturgeon: FishDrawing = (p, color, fin) => {
+  const ink = "#0b1030",
+    night = ["#4a5cb0", color, "#141c46"],
+    veil = ["#fffbe4", fin, "#e0b860"],
+    gold = "#8a6420",
+    /** The star plates down its back: x, y, size. */
+    plates = [
+      [15.4, 16.6, 3],
+      [21.4, 12.8, 3.6],
+      [28.2, 10.4, 4.2],
+      [35.6, 9.8, 3.8],
+      [42.2, 11.4, 3],
+    ],
+    /** Its constellation. */
+    wish = [
+      [16.6, 23],
+      [22, 19.4],
+      [27.6, 22],
+      [32, 17.4],
+      [38, 20],
+    ];
+  return (
+    p.glow(31, 20, 20, "#8fa8ff", 0.4) +
+    // Its tail is a comet's.
+    p.form(
+      "M15 20.4C10.4 14.6 6.6 7.4 1.2 3.4C1.6 8 3 11.4 4.8 14.2C2.6 14.6 1.6 16 1.2 18C3.6 18.8 4.8 20 5.8 21.8C3.6 23 2.4 25.4 2.2 28.6C7.6 29 12 27 15.4 24Z",
+      fin,
+      {
+        ink: gold,
+        stops: veil,
+        inner: p.line(
+          "M5 9 13 20M4.4 17.4 12.4 21.6M5.4 26.6 12.8 23.2",
+          "#c8963a",
+          0.8,
+          0.7,
+        ),
+      },
+    ) +
+    p.form("M20 28C19.4 32.4 21.6 36.4 26 38C28 35 29 31.8 29 29Z", fin, {
+      ink: gold,
+      stops: veil,
+      line: 0.8,
+    }) +
+    plates
+      .map(([x, y, r]) =>
+        p.form(star(x, y, r * 1.35), fin, {
+          ink: gold,
+          stops: ["#ffffff", fin],
+          line: 0.7,
+        }),
+      )
+      .join("") +
+    p.form(
+      "M12 22C17 14.4 30 10.8 42 12.8C48 13.8 52.4 15.4 56 15.4C59.4 15.2 61.4 12.6 63 12.8C63.6 16.4 61.6 20.6 57.6 23C52 27.4 42 30 32 30C23 29.8 15.4 27 12 22Z",
+      color,
+      {
+        ink,
+        stops: night,
+        inner:
+          p.glow(24, 20, 10, "#6a7cff", 0.6) +
+          p.glow(37, 18, 8, "#a88aff", 0.45) +
+          p.mark("M12 25.6C28 27.6 44 26.6 60 19V34H12Z", "#cfd8ff", 0.8) +
+          p.line(
+            wish.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(""),
+            "#cfe0ff",
+            0.6,
+            0.85,
+          ) +
+          wish
+            .map(([x, y], i) =>
+              p.mark(star(x, y, i % 2 ? 2.4 : 1.7), "#fff6c8"),
+            )
+            .join("") +
+          (
+            [
+              [19, 17],
+              [25.4, 16],
+              [35.6, 14.8],
+              [28.4, 26],
+              [40.6, 16.4],
+            ] as const
+          )
+            .map(([x, y]) => p.mark(oval(x, y, 0.55), "#ffffff"))
+            .join(""),
+      },
+    ) +
+    p.line("M43.4 15.2Q41 20.6 43.2 26.8", "#8fa0e8", 0.9, 0.8) +
+    p.form(
+      "M40.4 24.6C38.4 30 33.6 34.2 27.4 35.6C28 30.6 33 24.6 40.4 24.6Z",
+      fin,
+      {
+        ink: gold,
+        stops: veil,
+        line: 0.9,
+        inner: p.line("M30.4 33 38 26.2M34 31.8 39 27.2", "#c8963a", 0.8, 0.7),
+      },
+    ) +
+    p.eye(48.6, 19, 3) +
+    p.line("M45.4 15.4Q48.6 14 51.6 16", "#8fa0e8", 1) +
+    p.blush(46, 24, 1.6) +
+    p.line("M57.4 21.8Q55 24.4 52.4 23.4", ink, 1) +
+    // Whiskers with a spark at the end of each.
+    p.line(
+      "M57 23.2Q57.4 27.4 60.4 29.4M53.6 25.4Q53.4 29.8 55.6 32.6",
+      gold,
+      1.7,
+    ) +
+    p.line(
+      "M57 23.2Q57.4 27.4 60.4 29.4M53.6 25.4Q53.4 29.8 55.6 32.6",
+      fin,
+      0.8,
+    ) +
+    p.mark(star(60.8, 29.8, 1.7), "#fff6c8") +
+    p.mark(star(55.8, 33.2, 1.7), "#fff6c8") +
+    p.mark(star(53, 6.4, 2.2), "#fff6c8") +
+    p.mark(star(11, 33.6, 1.5), "#cfe0ff") +
+    p.mark(star(9.6, 5.6, 1.2), "#ffffff")
+  );
+};
+
 /** Carries the sunrise on its back, and is never late. */
 const solarMarlin: FishDrawing = (p, color, fin) => {
   const ink = "#7a3410",
@@ -106,5 +227,6 @@ const solarMarlin: FishDrawing = (p, color, fin) => {
 };
 
 export const POND_LEGENDARY: Record<string, FishDrawing> = {
+  "starlight-sturgeon": starlightSturgeon,
   "solar-marlin": solarMarlin,
 };
