@@ -190,17 +190,15 @@ function diamond(g: G, s: Stage, t: number, a: number) {
     smoothstep(TOTAL[0] - 0.04, TOTAL[0] + 0.12, t) *
     (1 - smoothstep(0.95, 1.3, t));
   if (k <= 0) return;
-  const b = -2.32,
+  // Low enough on the rim that its points stay clear of the winner's bar.
+  const b = -2.68,
     p = s.at({
       x: AT.x + Math.cos(b) * (R + 1),
       y: AT.y + Math.sin(b) * (R + 1),
     });
-  for (const [r, alpha] of [
-    [22, 0.16],
-    [16, 0.26],
-    [10, 0.45],
-  ])
-    disc(g.fillStyle(CORONA.near, alpha * a * k), p.x, p.y, r * s.u);
+  // Light with no edge round it.
+  for (let r = 23; r > 6; r -= 2)
+    disc(g.fillStyle(CORONA.near, 0.1 * a * k), p.x, p.y, r * s.u);
   cutStar(
     g,
     p.x,
@@ -352,7 +350,7 @@ export const ECLIPSE: DrawnVictory = {
       0.42 * a * up * (1 - dark),
       steps,
     );
-    nightfall(under, s, dark, a, plain ? 7 : 15);
+    nightfall(under, s, dark, a, plain ? 8 : 26);
     horizon(under, s, dark, a, plain ? 4 : 9);
     specks(under, s, bite, from, flat, a * up, plain);
     stars(under, s, t, dark, a, plain);
