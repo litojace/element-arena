@@ -27,6 +27,7 @@ import { clamp01 } from "../../skins/fx-timing";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, type Pt } from "../../ultimate-fx/solids";
+import { CRACKED } from "../../floor-marks/looks/stone";
 
 /**
  * Aftershock: "The ground around you shakes for 3 seconds." The floor inside
@@ -43,6 +44,8 @@ const RUN = 0.24;
 /** The floor breaks open in this long, and settles in this long after. */
 const OPENS = 0.24;
 const SETTLES = 420;
+/** How wide a crack the last jolt leaves, of its reach. */
+const LEAVES = 0.34;
 /** The edge cuts a gap down to a stub: shorter than this it is a speck. */
 const STUB = 14;
 
@@ -217,14 +220,17 @@ const edge = (fx: Fx, z: Zone, tones: StoneTones, alpha: number) =>
 const quakes = drawnMemory<Zone, null>(
   (z) => String(z.id),
   () => null,
-  (scene, z) =>
+  (scene, z) => {
+    // The last jolt leaves its crack where it began, quieter than the shaking.
+    fxFor(scene).mark({ look: CRACKED, x: z.x, y: z.y, r: z.radius * LEAVES });
     shotOn(scene)(SETTLES, (k) => {
       const fx = fxFor(scene),
         tones = stoneOf(z.color),
         left = 1 - smoothstep(0.2, 1, k);
       brokenFloor(fx, z, OPENS, (k * SETTLES) / 1000, tones, left);
       edge(fx, z, tones, 1 - smoothstep(0, 0.6, k));
-    }),
+    });
+  },
 );
 
 function shaking(g: G, z: Zone, progress: number) {

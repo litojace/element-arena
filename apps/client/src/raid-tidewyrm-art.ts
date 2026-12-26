@@ -27,6 +27,7 @@ import {
   drawBreakerWall,
 } from "./ascendant-tidelotl-art";
 import { paintAscendantTideAura } from "./boss-spell-art";
+import { Lingering } from "./lingering";
 
 /**
  * Tidewyrm (shown as Tidelotl) and the Lagoon Court, drawn live each frame: the islands (they
@@ -148,8 +149,10 @@ interface IslandMemory {
 }
 const lagoonMemory = new WeakMap<
   G,
-  { seed: number; islands: IslandMemory[] }
+  { seed: number; islands: IslandMemory[]; flood: Lingering<number> }
 >();
+/** How long the water takes to drain once High Tide is over (s). */
+const DRAINS = 0.55;
 const ease = (p: number) => p * p * (3 - 2 * p);
 /** Beaten, it is gone this long after (s); held still, it is whole at first. */
 const FALL_SECONDS = 2.2,
@@ -190,23 +193,31 @@ export function drawLagoon(
   // What changed since the last frame: an island going under or coming back.
   let mem = lagoonMemory.get(g);
   if (!mem || mem.seed !== r.seed || mem.islands.length !== islands.length) {
-    mem = { seed: r.seed, islands: islands.map((i) => ({ sunk: !!i.sunk })) };
+    mem = {
+      seed: r.seed,
+      islands: islands.map((i) => ({ sunk: !!i.sunk })),
+      flood: new Lingering(DRAINS),
+    };
     lagoonMemory.set(g, mem);
   }
   const flooded = (r.floodUntil ?? 0) > t;
-  const rise = highTideRise(r, t);
-  if (flooded) {
+  // Over, it drains off the floor rather than being gone from one frame.
+  const water = mem.flood.follow(flooded ? highTideRise(r, t) : undefined, t);
+  if (water) {
+    const { it: rise, left } = water;
     // Water over the whole floor; islands stay dry above it.
     // A clearly visible tint: the flood piece three times over.
     // The first of them was there already (tideSeeps).
-    L.put("flood", FLOOD.x, FLOOD.y);
-    L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
-    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise });
+    L.put("flood", FLOOD.x, FLOOD.y, { a: left });
+    L.put("flood", FLOOD.x, FLOOD.y, { a: rise * left });
+    L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise * left });
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
     for (let j = 0; j < 7 && !drawnAnew(state.raid!); j++)
-      L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
+      L.put("swell", 60 + off - 90, 70 + j * 116 - 24, {
+        a: 0.7 * rise * left,
+      });
   }
   // Before it comes the floor is already wet, and wetter by the moment: wall to
   // wall round the dry islands, so it is plain that all of it will hurt.
@@ -262,7 +273,7 @@ export function drawLagoon(
     }
     if (dry <= 0) continue;
     const sb = an ? 0.955 + 0.045 * dry : 1;
-    L.put(N.base(R), x, y, { a: (flooded ? 0.4 : 1) * dry });
+    L.put(N.base(R), x, y, { a: (1 - 0.6 * (water?.left ?? 0)) * dry });
     if (!flooded && !an && !low)
       for (let r2 = 0; r2 < 2; r2++) {
         const ph = reduced
@@ -275,10 +286,10 @@ export function drawLagoon(
         });
       }
     // Foam where the flood laps at the shore, at R + 10.
-    if (flooded)
+    if (water)
       L.put(N.surf(R), x, y, {
         s: (R + 10 + m * Math.sin(t * 4 + i) * 2) / (R + 10),
-        a: Math.min(1, rise * 1.4) * dry,
+        a: Math.min(1, water.it * 1.4) * water.left * dry,
       });
     L.put(N.body(R), x, y, { s: sb, a: dry });
     // Cracks from strands: one more and it sinks.
