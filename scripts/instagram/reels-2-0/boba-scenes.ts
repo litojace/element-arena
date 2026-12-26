@@ -64,7 +64,8 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
     seconds: 3.7,
     warm: 0.1,
     tod: 0.42,
-    seed: 3,
+    // No birds fly behind the line in this one.
+    seed: 1,
     now: true,
     you: "slow",
     bubbles: true,
