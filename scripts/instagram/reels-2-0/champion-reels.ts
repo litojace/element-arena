@@ -56,7 +56,7 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     song: "pvp",
     bar: 20,
     moves: [
-      { film: "pyranda-mortar", beats: 10, line: "This is Pyranda. Very shy." },
+      { film: "pyranda-mortar", beats: 9, line: "This is Pyranda. Very shy." },
       { film: "pyranda-curtain", beats: 10, line: "Your shots? Toast." },
       { film: "pyranda-storm", beats: 10, line: "Still shy. Promise." },
     ],

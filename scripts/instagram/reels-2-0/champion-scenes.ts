@@ -21,6 +21,10 @@ type Move = {
   /** When it is at its best in the picture (s). */
   blow: number;
   at?: Cue["at"];
+  /** A second skill, which chases what the first one started. */
+  then?: { slot: number; cast: number };
+  /** By seat: how long a foe takes to run from a warning circle (s). */
+  leaves?: Scene["leaves"];
   lands?: Scene["lands"];
   /** Where each fighter starts, the champion first. */
   starts: Place[];
@@ -56,45 +60,49 @@ const CHAMPIONS: Champion[] = [
       ["lullabye", "duskveil"],
     ],
     moves: [
-      // Two of them hide behind a stone frog. It lobs over it.
+      // One hides behind a stone frog, one beside it. It lobs over it; the
+      // other has a clear way to fight back afterwards.
       {
         film: "pyranda-mortar",
-        seed: 71,
+        seed: 47,
         slot: 0,
         cast: 0.35,
         blow: 1.0,
-        seconds: 5.4,
+        seconds: 4.95,
         lands: { ability: "chestnut-mortar", from: 0.9, to: 1.2 },
         starts: [
-          [800, 610],
-          [765, 785],
-          [845, 790],
+          [745, 600],
+          [785, 785],
+          [705, 780],
         ],
-        over: [805, 672],
-        high: [520, 470],
+        over: [757, 708],
+        high: [550, 510],
+        // Both run, and are caught at its edge.
+        leaves: { p2: 0.48, p3: 0.3 },
+        fire: 1.3,
         roam: 90,
       },
       // Their shots burn up in it.
       {
         film: "pyranda-curtain",
-        seed: 94,
+        seed: 48,
         slot: 2,
         cast: 0.9,
         blow: 0.9,
-        seconds: 4.8,
+        seconds: 4.6,
         starts: [
           [800, 400],
           [765, 575],
           [835, 585],
         ],
-        over: [800, 442],
-        high: [520, 490],
+        over: [790, 475],
+        high: [560, 530],
         roam: 90,
       },
       // Its chestnuts walk away from it, down the picture, at us.
       {
         film: "pyranda-storm",
-        seed: 4,
+        seed: 98,
         slot: ULT_SLOT,
         cast: 0.1,
         blow: 1.03,
@@ -102,12 +110,13 @@ const CHAMPIONS: Champion[] = [
         lands: { ability: "chestnut-storm", from: 0.8, to: 1.3 },
         starts: [
           [800, 340],
-          [800, 480],
-          [805, 580],
+          [790, 480],
+          [812, 580],
         ],
-        over: [800, 430],
-        high: [600, 560],
-        fire: 1.6,
+        over: [795, 472],
+        high: [620, 580],
+        leaves: { p2: 0.45, p3: 0.4 },
+        fire: 1.3,
         roam: 90,
       },
     ],
@@ -255,6 +264,8 @@ function moveScene(
     blow,
     seconds,
     at,
+    then,
+    leaves,
     lands,
     starts,
     over,
@@ -281,7 +292,11 @@ function moveScene(
     // Once its move is done they move about.
     opens: { steps: blow + 0.2, fire },
     charges,
-    cues: [[cast, "me", slot, at]],
+    cues: [
+      [cast, "me", slot, at],
+      ...(then ? [[then.cast, "me", then.slot] as Scene["cues"][number]] : []),
+    ],
+    leaves,
     lands,
     blow,
     basicsOnly: true,

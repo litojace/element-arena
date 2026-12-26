@@ -8,6 +8,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { FACES } from "./faces";
+import { LULL, type Lulls } from "./lull";
 import { play } from "./play";
 import { OUT } from "./plan";
 import { quiet } from "./quiet";
@@ -22,8 +23,8 @@ const WINS = 4;
 /**
  * Score lost for a whole shot with one fighter out of good sight, for one with
  * two lost to the eye, when the scene's own hit misses its time, for each
- * fighter that turns too much, and for a boss whose face twitches: none of the
- * last three is ever kept.
+ * fighter that turns too much, for a boss whose face twitches, and for a
+ * champion's fight that goes quiet: none of the last four is ever kept.
  */
 const COSTS = {
   unseen: 500,
@@ -31,15 +32,18 @@ const COSTS = {
   missed: 10_000,
   jerky: 10_000,
   twitchy: 10_000,
+  dull: 10_000,
 };
+
+const dull = ({ all, one }: Lulls) => all > LULL.all || one > LULL.one;
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "hurt" | "unseen" | "lands" | "lost" | "twitches"
+  "hurt" | "unseen" | "lands" | "lost" | "twitches" | "lull"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, hurt, unseen, lands, lost, turns, twitches } = play(
+  const { damage, hurt, unseen, lands, lost, turns, twitches, lull } = play(
     name,
     seed,
   );
@@ -51,6 +55,7 @@ function take(name: string, seed: number): Take {
     COSTS.lost * lost -
     COSTS.jerky * jerky -
     (twitches > FACES.twitches ? COSTS.twitchy : 0) -
+    (hero && dull(lull) ? COSTS.dull : 0) -
     (own && lands === null ? COSTS.missed : 0);
   return {
     seed,
@@ -62,6 +67,7 @@ function take(name: string, seed: number): Take {
     lands,
     lost,
     twitches,
+    lull,
   };
 }
 
@@ -91,6 +97,10 @@ for (const name of only) {
   if (kept.twitches > FACES.twitches)
     throw new Error(
       `${name}: its boss's face twitches ${kept.twitches} times in the calmest of ${takes.length} fights`,
+    );
+  if (scene.hero && dull(kept.lull))
+    throw new Error(
+      `${name}: too quiet, even the liveliest of ${takes.length} fights: nobody strikes for ${kept.lull.all} s, one only stands for ${kept.lull.one} s`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));

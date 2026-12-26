@@ -15,7 +15,7 @@ const SNAP = {
   ],
   zones: [
     { owner: "me", abilityId: "full-moon" },
-    { owner: "p2", abilityId: "aftershock" },
+    { owner: "p2", abilityId: "shell-up" },
   ],
   projectiles: [{ owner: "p2", abilityId: "sunseed" }],
 };

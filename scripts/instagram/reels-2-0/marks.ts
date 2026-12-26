@@ -9,6 +9,10 @@ export type Mark = { x: number; y: number; radius: number };
 /** Raid attacks whose warning is one whole circle a blow falls on. */
 const RAID_CIRCLES = ["falling-stars"];
 
+/** A foe's zone that hurts whoever stays in it, and stays where it lies. */
+const burns = ({ ability }: any) =>
+  ability.kind === "zone" && ability.damage > 0 && !ability.follow;
+
 /** The nearest mark over a seat that it has had `sees` seconds to notice. */
 export function markOver(
   arena: any,
@@ -17,10 +21,15 @@ export function markOver(
 ): Mark | undefined {
   const me = arena.players.find((p: any) => p.id === seat);
   if (!me || me.hp <= 0) return undefined;
-  const thrown = arena.zones.flatMap((z: any) => {
-    const mark = hostileZone(arena, me, z) && markOf(z);
-    return mark ? [{ x: z.x, y: z.y, radius: mark.r, from: z.born }] : [];
-  });
+  const thrown = arena.zones
+    .filter((z: any) => hostileZone(arena, me, z) && (markOf(z) || burns(z)))
+    .map(({ x, y, radius, born, until, ability }: any) => ({
+      x,
+      y,
+      radius,
+      // Not every zone says when it was thrown.
+      from: born ?? until - ability.duration,
+    }));
   const raid = (arena.raid?.warnings ?? [])
     .filter((w: any) => RAID_CIRCLES.includes(w.kind))
     .map(({ x, y, radius, startedAt }: any) => ({

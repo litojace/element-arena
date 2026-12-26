@@ -18,6 +18,7 @@ import { bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
 import { twitches } from "./faces";
 import { steady } from "./footwork";
+import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
 import { WARM_UP, type Scene } from "./scene";
 import { SCENES } from "./scenes";
@@ -76,6 +77,8 @@ export type Play = {
   blows: number[];
   /** Faces its boss held too shortly to be read (faces.ts). */
   twitches: number;
+  /** How long it goes quiet, once its big moment has come (lull.ts). */
+  lull: Lulls;
   /** How each fighter turns; a boss is a script's, not its own. */
   turns: Map<string, Turns>;
   /** Every tick, warm-up first: what the client is sent, and who is where. */
@@ -184,6 +187,7 @@ export function play(name: string, seed: number): Play {
       scene.boss?.attacks.map(({ lands }) => lands) ??
       [scene.blow ?? lands ?? []].flat(),
     twitches: twitches(snaps, scene.warm),
+    lull: lulls(snaps, scene.warm, scene.blow ?? lands ?? 0),
     turns: turnsOf(snaps, scene.warm, (id) => SEATS.includes(id)),
     snaps,
     where,

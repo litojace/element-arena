@@ -33,6 +33,36 @@ describe("a warning circle round a filmed fighter", () => {
     expect(markOver(arena(1.6, 200), "me", 0.5)).toBeUndefined();
   });
 
+  it("is noticed too when it is ground that keeps burning", () => {
+    const zone = (ability: object, thrown: object) => ({
+      owner: "p2",
+      x: 0,
+      y: 0,
+      radius: 60,
+      ...thrown,
+      nextTick: 1.5,
+      until: 5,
+      ability: { kind: "zone", damage: 6, ...ability },
+    });
+    const over = (ability: object, thrown: object = { born: 1 }) =>
+      markOver(
+        {
+          ...arena(1.6),
+          raid: undefined,
+          zones: [zone(ability, thrown)],
+          teamOf: ({ id }: { id: string }) => id,
+        },
+        "me",
+        0.5,
+      );
+    expect(over({})).toMatchObject({ x: 0, y: 0, radius: 60 });
+    // Thrown at 1 s, though it does not say so.
+    expect(over({ duration: 4 }, {})).toMatchObject({ x: 0, y: 0 });
+    expect(over({ duration: 3.6 }, {})).toBeUndefined();
+    // One that follows its owner cannot be walked out of.
+    expect(over({ follow: true })).toBeUndefined();
+  });
+
   it("is left by one straight way out, and the fighter then stands again", () => {
     const feet = new Footwork([10, 0], () => true, { steps: 999, fire: 0 });
     const at = { x: 10, y: 0 };
