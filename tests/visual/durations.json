@@ -567,7 +567,7 @@
   "glow-round-pieces.spec.ts › tidefin: glow layers light round their pieces, not on them": 3.5,
   "glow-round-pieces.spec.ts › voltkit: glow layers light round their pieces, not on them": 3.9,
   "glow-round-pieces.spec.ts › wombolder: glow layers light round their pieces, not on them": 2.1,
-  "goldmend-clear-of-head.spec.ts › Goldmend pieces on and beside the head stay clear of it": 6.2,
+  "goldmend-clear-of-head.spec.ts › no part of a champion covers its Goldmend's halo": 6.2,
   "graphics-quality.spec.ts › Auto switches a slow device to Low and remembers it": 34.8,
   "graphics-quality.spec.ts › Low draws an Android battle at 1.25×, High at 2×, switching mid-battle": 24.4,
   "graphics-quality.spec.ts › Settings picks the Plaza's graphics; the Plaza reloads at once": 10.6,

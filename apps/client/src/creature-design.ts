@@ -1250,7 +1250,7 @@ export function creatureLayers(
   if (back && layers.tail)
     layers.tail = `<g transform="matrix(-1 0 0 1 200 0)">${layers.tail}</g>`;
   if (profile) widenProfileFace(layers);
-  if (worn?.kit) wearFootballKit(layers, worn.kit, dir, prefix);
+  if (worn?.kit) wearFootballKit(layers, worn.kit, id, dir, prefix);
   return { defs, layers };
 }
 /**

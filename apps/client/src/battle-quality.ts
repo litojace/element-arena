@@ -54,7 +54,8 @@ export interface BattleQualityKnobs {
   trails: number;
   /** Mythical skins whose extra ambient motes are drawn (you first). */
   mythicAmbient: number;
-  /** The light a Mythical holds breathes; otherwise it is painted lit. */
+  /** The light another's Mythical holds breathes too; otherwise it is painted
+   * lit. Yours breathes at every level. */
   livingLights: boolean;
   /** Stop purely decorative background animation (the stands' crowd). */
   stillBackground: boolean;

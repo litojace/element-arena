@@ -156,6 +156,47 @@ test.describe("at 667×375", () => {
     await expect(page.locator(".fit-room")).toBeHidden();
   });
 
+  // The closing picture is laid where the live one is. On a slow phone the
+  // timer came before the move's last frames, and a second, faded fighter
+  // stood beside the first.
+  test("the closing picture lies on the fighter, however slow the move", async ({
+    page,
+  }) => {
+    await wardrobeIn(page, "voltkit-stormcrown");
+    /** Where the closing picture lay, its moves run at `rate`. */
+    const leftAt = async (rate: number) => {
+      await press(page, "victory");
+      await expect.poll(phase(page)).toBe("open");
+      await page.waitForTimeout(400);
+      await page.evaluate((rate) => {
+        const w = window as any;
+        w.__left = null;
+        const room = document.querySelector<HTMLElement>(".fit-room")!;
+        new MutationObserver((_, seen) => {
+          if (room.dataset.wideStage !== "closing") return;
+          seen.disconnect();
+          for (const move of room.getAnimations({ subtree: true }))
+            move.playbackRate *= rate;
+        }).observe(room, { attributeFilter: ["data-wide-stage"] });
+        new MutationObserver((_, seen) => {
+          const copy = document.querySelector(".wide-stage-left canvas");
+          if (!copy) return;
+          seen.disconnect();
+          const { left, top, width } = copy.getBoundingClientRect();
+          w.__left = [left, top, width].map(Math.round);
+        }).observe(document.body, { childList: true });
+      }, rate);
+      await page.keyboard.press("Escape");
+      await expect.poll(phase(page)).toBe("");
+      return page.evaluate(() => (window as any).__left as number[] | null);
+    };
+    const done = await leftAt(20);
+    expect(done).not.toBeNull();
+    const slow = (await leftAt(0.3))!;
+    for (const [i, at] of done!.entries())
+      expect(Math.abs(slow[i] - at)).toBeLessThanOrEqual(1);
+  });
+
   test("a chosen tile plays its scene again at one press", async ({ page }) => {
     await wardrobeIn(page, "voltkit-stormcrown");
     await page.locator('[data-fit-slot="victory"]').tap();

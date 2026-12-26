@@ -22,8 +22,8 @@ export const lit = (
  * A Mythical's one living light: what its champion holds. A light layer laid on
  * by adding breaks the rig's batch, two more draws a fighter; this one is laid
  * on as any other picture is, so it costs one texture. All its other lights are
- * painted lit; and it breathes on High alone, painted lit like the others below
- * it (battle-quality.ts, `livingLights`).
+ * painted lit. Yours breathes at every level; another's on High alone, painted
+ * lit below it (battle-quality.ts, `livingLights`).
  */
 export const livingLight = (art: string, color: string) =>
   `<g class="lume" data-lume="pulse" data-i="0" data-living="1" data-color="${color}">${art}</g>`;
