@@ -2,6 +2,11 @@ import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
 import { vihuela, type Vihuela } from "../../alma-mexicana/props/vihuela";
+import {
+  STRAW,
+  strawHat,
+  type StrawHat,
+} from "../../alma-mexicana/props/straw-hat";
 import { sewn, type Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { frontOf } from "../../stars-stripes/props/open-vest";
@@ -15,6 +20,7 @@ import { softGlow } from "../props/soft-glow";
 const INK = "#492012";
 const TEAL = fabric("cotton", "#1fa7a0", { light: "#9ff0dc", deep: "#0c5a62" }),
   CREAM = fabric("cotton", "#fff1d6", { light: "#ffffff", deep: "#bf9a7e" });
+const RIBBON = fabric("silk", "#d8413a", { light: "#ffa694", deep: "#7f1d24" });
 const LEAF = "#8fe0b4",
   LEAF_DEEP = "#0f7a78";
 /** Its own paw under this skin's tint. */
@@ -140,9 +146,34 @@ const lei = (k: Kit, dir: RedesignView) => {
   }).join("");
 };
 
+// ------------------------------------------------------------ The straw hat
+/** A boater: flat on top, a red ribbon round it. */
+const HAT: StrawHat = {
+  head: "pangrove",
+  straw: STRAW,
+  y: 60,
+  brim: 13,
+  crown: 17,
+  cut: [0.94, 0.98],
+  dome: 1.6,
+  band: { cloth: RIBBON, wide: 5.6 },
+};
+/** The hat, a flower of the lei in its ribbon on the left. */
+const boater = (k: Kit, dir: RedesignView) =>
+  strawHat(k, dir, {
+    ...HAT,
+    worn: (_, on) =>
+      dir === "up"
+        ? ""
+        : sewn(
+            group(flower(FLOWERS[0]), "scale(1.35)"),
+            on.spot(dir === "left" ? 0 : 0.56, 55),
+          ),
+  });
+
 /**
- * Pangrove "Island Serenader": songs for the sunset, in an aloha shirt and a
- * lei, the ukulele never out of its paws.
+ * Pangrove "Island Serenader": songs for the sunset, in an aloha shirt, a lei
+ * and a straw hat, the ukulele never out of its paws.
  */
 export const PANGROVE: TailoredCostume = {
   onShoulders: true,
@@ -153,6 +184,7 @@ export const PANGROVE: TailoredCostume = {
     return {
       ...trousersOf(dir, CREAM, true),
       ...arms,
+      flame: { keep: "", over: (k) => boater(k, dir) },
       // Round the neck, over the sleeves as well.
       ...(dir === "left"
         ? { body: worn, shoulder: { over: (k) => lei(k, dir) } }
