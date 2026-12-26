@@ -56,6 +56,13 @@ export const REACH = {
   smallButterfly: { side: 12, up: 6, down: 6 },
   /** A dragonfly 34 px over its shadow. */
   dragonfly: { side: 40, up: 76, down: 12 },
+  /** A clap's heart on its way to the runway's star (26 × 26, drawn 24 px
+   *  up from its point). */
+  heart: { side: 14, up: 25, down: 3 },
+  /** Small words with an icon after them, rising from a catch: "+1" and an
+   *  orb, the lucky coin's line (Spanish's is the longest, about 270 px
+   *  with its coin, in 24 px letters). */
+  iconWords: { side: 200, up: 30, down: 12 },
   /** A bird of the flock crossing the Plaza, its shadow far below. */
   flockBird: { side: 40, up: 40, down: 170 },
 } as const satisfies Record<string, Reach>;
