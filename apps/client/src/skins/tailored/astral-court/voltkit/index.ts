@@ -1,0 +1,108 @@
+import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
+import type { RedesignView } from "../../../../champion-redesign/registry";
+import type { Cut } from "../../alma-mexicana/garment";
+import { drape } from "../../drape";
+import { standCollar } from "../../nova-vanguard/kit/collar";
+import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import type { TailoredCostume } from "../../types";
+import { EDGE, INK, VELVET } from "../kit/cloth";
+import type { Constellation } from "../kit/constellation";
+import { diadem, type Diadem } from "../kit/diadem";
+import { velvet } from "../kit/velvet";
+
+const on: Cut["on"] = {
+  front: drape([
+    [110, 80, 120, 4],
+    [121, 74, 126, 5],
+    [145, 69, 131, 5],
+    [167, 63, 137, 3],
+  ]),
+  side: drape([
+    [110, 82, 116, 4],
+    [121, 77, 123.2, 5],
+    [145, 73, 131, 5],
+    [167, 70, 137, 3],
+  ]),
+};
+/** Cut away in front from the waist, and two tails behind. */
+const FRONT: Cut = {
+    shape: {
+      front:
+        "M85 107Q78 112 74 120.6Q70 132 69 145Q67 157 63 166.4Q71 171 80.4 169Q83 153 100 143Q117 153 119.6 169Q129 171 137 166.4Q133 157 131 145Q130 132 126 120.6Q122 112 115 107Z",
+      side: "M88 107Q81 112 77 121.6Q74 131 74.4 142Q92 147 103 168.4Q120 172.4 137.6 166.4Q133 156 130.6 145Q129.6 130 123 120.6Q119 112 112 107Z",
+    },
+    on,
+    hem: 166,
+  },
+  BACK: Cut = {
+    ...FRONT,
+    shape: {
+      ...FRONT.shape,
+      front:
+        "M85 107Q78 112 74 120.6Q70 132 69 145Q67 157 63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4Q133 157 131 145Q130 132 126 120.6Q122 112 115 107Z",
+    },
+  };
+const EDGES: Record<RedesignView, string> = {
+  down: "M63 166.4Q71 171 80.4 169Q83 153 100 143Q117 153 119.6 169Q129 171 137 166.4M100 143V108",
+  left: "M74.4 142Q92 147 103 168.4Q120 172.4 137.6 166.4M85 143.6Q82 126 84 108",
+  up: "M63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4",
+};
+/** A bolt, bent twice. */
+const BOLT: Constellation = {
+  dots: [
+    [2.6, -9, 1.7],
+    [-4.4, -1.6, 1.5],
+    [3.4, 0.6, 2.1],
+    [-2, 8.8, 1.6],
+  ],
+  runs: [[0, 1, 2, 3]],
+};
+const DIADEM: Diadem = {
+  head: "voltkit",
+  brow: 69,
+  nape: 77,
+  dip: 1.6,
+  crystals: [
+    { round: 0, tall: 22, wide: 11.6 },
+    { round: -24, tall: 13, wide: 9, lean: -14 },
+    { round: 24, tall: 13, wide: 9, lean: 14 },
+  ],
+};
+const { front, side, far } = ARM_POSES.voltkit;
+const sleeves = pairOfSleeves(
+  {
+    fabric: VELVET,
+    ink: INK,
+    ease: [2.6, 3.4, 3.4],
+    cuff: { fabric: VELVET, share: 0.2, line: EDGE.base },
+  },
+  {
+    front: endingAt(front, 0.68),
+    near: endingAt(side, 0.68),
+    far: endingAt(far, 0.68),
+  },
+);
+
+/** Voltkit "Storm Astronomer": a cutaway tailcoat, a bent bolt on its breast. */
+export const VOLTKIT: TailoredCostume = {
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...sleeves(view),
+      body: {
+        over: (k) =>
+          velvet(k, dir, {
+            cut: dir === "up" ? BACK : FRONT,
+            edges: EDGES[dir],
+            sign: { of: BOLT, at: [0.52, 135], size: 0.9 },
+          }) +
+          standCollar(k, dir, {
+            cloth: VELVET,
+            lining: VELVET.deep,
+            edge: EDGE.base,
+          }),
+      },
+      flame: { keep: "", over: (k) => diadem(k, dir, DIADEM) },
+    };
+  },
+};
