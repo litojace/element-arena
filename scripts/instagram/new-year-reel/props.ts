@@ -77,13 +77,7 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
 }
 
 /** The rocket: a red and gold tube with a cone, on its stick. */
-export function rocket(
-  g: G,
-  x: number,
-  foot: number,
-  t: number,
-  flying: boolean,
-) {
+export function rocket(g: G, x: number, foot: number, t: number, stickOut = 0) {
   const h = 62,
     w = 20;
   g.save();
@@ -93,8 +87,8 @@ export function rocket(
   g.lineWidth = 2;
   // The stick.
   g.fillStyle = "#b48a5a";
-  g.fillRect(w / 2 - 1, -h + 20, 4, h + (flying ? 30 : 0));
-  g.strokeRect(w / 2 - 1, -h + 20, 4, h + (flying ? 30 : 0));
+  g.fillRect(w / 2 - 1, -h + 20, 4, h + stickOut);
+  g.strokeRect(w / 2 - 1, -h + 20, 4, h + stickOut);
   // The tube, its stripes and the cone.
   g.fillStyle = "#e8413a";
   g.fillRect(-w / 2, -h, w, h - 18);

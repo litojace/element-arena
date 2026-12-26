@@ -110,7 +110,15 @@ const GOLD = { top: "#ffdc70", foot: "#ffc33c" };
 /** (The fonts are loaded first: loadFonts.) Another film passes its own
  *  words and moments (the New Year film: new-year-reel/). */
 export function makeTitles(
-  o: { words?: string; title?: number; mark?: number; snow?: number } = {},
+  o: {
+    words?: string;
+    title?: number;
+    mark?: number;
+    snow?: number;
+    /** Fade the words in from light (added light first), never as dark
+     *  letters on the night: the New Year film. */
+    lightIn?: boolean;
+  } = {},
 ) {
   const words = o.words ?? WORDS,
     at = o.title ?? TITLE,
@@ -128,17 +136,24 @@ export function makeTitles(
     MARK_SIZE,
     { height: 120, line: 80 },
   );
+  /** At `k` of the way in: (with lightIn) the words as added light while
+   *  they are faint, the painted words taking over as they firm up. */
+  const fadeIn = (g: G, k: number, draw: () => void) => {
+    if (o.lightIn && k < 1) {
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = 1.4 * k * (1 - k);
+      draw();
+      g.restore();
+      g.globalAlpha = k * k;
+    } else g.globalAlpha = k;
+    draw();
+  };
   return (g: G, t: number) => {
     const a = ease(t, at, at + 0.6);
-    if (a) {
-      g.globalAlpha = a;
-      heading(g, LINE_Y - 14 * (1 - a));
-    }
+    if (a) fadeIn(g, a, () => heading(g, LINE_Y - 14 * (1 - a)));
     const b = ease(t, markAt, markAt + 0.4);
-    if (b) {
-      g.globalAlpha = b;
-      mark(g, MARK_Y);
-    }
+    if (b) fadeIn(g, b, () => mark(g, MARK_Y));
     g.globalAlpha = 1;
   };
 }

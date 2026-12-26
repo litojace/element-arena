@@ -125,7 +125,8 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   const highUp = { x: BURST_AT.x + 140, y: 900 };
   const follow =
     t < BURST
-      ? { x: r.x + 60, y: Math.min(1180, Math.max(r.y - 120, 820)) }
+      ? // Beside it, to its right, so both stay in sight on the way up.
+        { x: r.x + 165, y: Math.min(1180, Math.max(r.y + 30, 820)) }
       : highUp;
   const k = chase * (1 - back);
   // Up first, then across: it climbs clear of everyone's heads before it

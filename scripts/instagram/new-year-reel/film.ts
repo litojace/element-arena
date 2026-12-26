@@ -117,7 +117,7 @@ const BURSTS: Burst[] = [
   // Through the words: two soft ones, then two full ones either side under
   // the words for the last frame (the cover).
   {
-    t: TITLE + 1.1,
+    t: TITLE + 1.0,
     x: 170,
     y: 560,
     r: 120,
@@ -127,7 +127,7 @@ const BURSTS: Burst[] = [
     salt: 7,
   },
   {
-    t: TITLE + 1.9,
+    t: TITLE + 1.25,
     x: 915,
     y: 560,
     r: 125,
@@ -137,7 +137,7 @@ const BURSTS: Burst[] = [
     salt: 8,
   },
   {
-    t: LENGTH - 0.9,
+    t: LENGTH - 0.48,
     x: 215,
     y: 610,
     r: 165,
@@ -147,7 +147,7 @@ const BURSTS: Burst[] = [
     salt: 9,
   },
   {
-    t: LENGTH - 0.78,
+    t: LENGTH - 0.43,
     x: 865,
     y: 600,
     r: 165,
@@ -216,6 +216,7 @@ export async function makeFilm() {
     title: TITLE,
     mark: MARK,
     snow: 0,
+    lightIn: true,
   });
   const out = canvas(W, H);
   const cast = canvas(W, H);
@@ -289,9 +290,24 @@ export async function makeFilm() {
     // The rocket on clear snow in front, between Coilemur and Cindrake, in
     // sight from the start: the tail lights its fuse, the spark runs, it goes.
     const burnt = clamp01((t - FUSE) / (LAUNCH - FUSE));
-    if (t < LAUNCH) {
-      roundShadow(c, ROCKET.x, ROCKET.foot, 26);
-      rocket(c, ROCKET.x, ROCKET.foot, t, false);
+    // One drawing from standing to flying: its foot rises with it, the stick
+    // slides out of the snow, and its shade fades over a fifth of a second.
+    if (!r.gone) {
+      const foot = t < LAUNCH ? ROCKET.foot : r.y + 70;
+      const shade = 1 - ease(t, LAUNCH, LAUNCH + 0.2);
+      if (shade > 0) {
+        c.save();
+        c.globalAlpha = shade;
+        roundShadow(c, ROCKET.x, ROCKET.foot, 26);
+        c.restore();
+      }
+      rocket(
+        c,
+        t < LAUNCH ? ROCKET.x : r.x,
+        foot,
+        t,
+        Math.min(30, ROCKET.foot - foot),
+      );
     }
     fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t, fuseEnd);
     // The moth flies: a soft, wide, faint shade under it, fainter the higher.
@@ -354,11 +370,9 @@ export async function makeFilm() {
 
     // The sparkler in Auralynx's paw, and the moth on its way round it.
     // The moth first, then the sparkler held in front of it.
-    // The rocket on its way up, lit by its own fire, in front of the houses.
+    // The rocket's fire on its way up (the rocket itself is with the cast).
     if (t >= LAUNCH && !r.gone) {
-      const base = r.y + 70;
-      rocket(g, r.x, base + 18, t, true);
-      drawTrail(g, r.x, base, ROCKET.foot, t);
+      drawTrail(g, r.x, r.y + 52, ROCKET.foot, t);
     }
     put(g, lu);
     sparkler(g, paw.x, paw.y, t, -0.75);
