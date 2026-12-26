@@ -1,7 +1,8 @@
 From 8e888d939b8a4f0549e62cde03f502ad16a570be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 23:42:04 +0000
-Subject: [PATCH] Fighters keep facing their aim between two shots [skip ci]
+Subject: [PATCH 1/3] Fighters keep facing their aim between two shots [skip
+ ci]
 
 A walking fighter turned to its aim for each basic attack and back to its walk after it, several times a second. It now watches its aim until 0.55 s after the last attack, and turns only for a clear change of direction. Drawing only: shots, hits and rules never read this angle. For the owner to judge the feel; not for 1.2.
 
@@ -655,6 +656,1101 @@ index 00000000..be108a1d
 +    expect(steady.angleOf("a", 16, { ...walkingLeft, walk: LEFT })).toBe(LEFT);
 +  });
 +});
+-- 
+2.43.0
+
+
+From a48b339244a6a34d97b92a1d63eca61c377f2fd8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 00:47:07 +0000
+Subject: [PATCH 2/3] A trail lies behind the walk, not behind the face [skip
+ ci]
+
+Fighters now keep their eyes on a foe while they walk backwards, and their skins' trails went ahead of them. The pose says which way it goes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/animation/controller.ts    |  3 +
+ apps/client/src/animation/rig.ts           |  7 ++-
+ apps/client/src/battle/arena-scene.ts      |  4 +-
+ apps/client/src/skins/epic-signature-fx.ts | 19 +++---
+ apps/client/src/skins/skin-fx.ts           |  5 +-
+ apps/client/src/skins/trail-back.ts        |  7 +++
+ tests/unit/trail-back.test.ts              | 73 ++++++++++++++++++++++
+ 7 files changed, 106 insertions(+), 12 deletions(-)
+ create mode 100644 apps/client/src/skins/trail-back.ts
+ create mode 100644 tests/unit/trail-back.test.ts
+
+diff --git a/apps/client/src/animation/controller.ts b/apps/client/src/animation/controller.ts
+index 4ab80481..b235fbd9 100644
+--- a/apps/client/src/animation/controller.ts
++++ b/apps/client/src/animation/controller.ts
+@@ -68,6 +68,9 @@ export interface AnimationPose {
+   hp: number;
+   speed: number;
+   angle: number;
++  /** The way it goes, where that isn't the way it faces: it walks backwards
++   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
++  moveAngle?: number;
+   dash: boolean;
+   jump: boolean;
+   victory?: boolean;
+diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
+index d7d65da5..9246ea60 100644
+--- a/apps/client/src/animation/rig.ts
++++ b/apps/client/src/animation/rig.ts
+@@ -57,6 +57,7 @@ import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
+ import { rigGroundDrop } from "../ground";
+ import { ownScene } from "../skins/own-scene";
+ import { hexToNumber, wornArt } from "../skins/skin-art";
++import { trailBack } from "../skins/trail-back";
+ import { RIG_TIER } from "./rig-depth";
+ import { TwinOrder } from "./twin-order";
+ import {
+@@ -1851,7 +1852,10 @@ export class FighterRig {
+     }
+     if (this.character === "tidefin" && moving && this.chance(7, dt)) {
+       this.emit({
+-        x: x - Math.cos(pose.angle) * 14 * sc + (Math.random() - 0.5) * 10 * sc,
++        x:
++          x +
++          Math.cos(trailBack(pose)) * 14 * sc +
++          (Math.random() - 0.5) * 10 * sc,
+         y: y + 16 * sc,
+         vx: (Math.random() - 0.5) * 10,
+         vy: -14 - Math.random() * 10,
+@@ -1952,6 +1956,7 @@ export class FighterRig {
+         now,
+         dt,
+         angle: pose.angle,
++        moveAngle: pose.moveAngle,
+         moving,
+         dashing: state === "dash",
+         hurt: state === "hurt",
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index e9b6203b..0f6be4ea 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -2884,12 +2884,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+           rig.controller.state === "basic" ||
+           rig.controller.state.startsWith("skill") ||
+           pose.charging;
++        const walk = pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined;
+         rig.render(
+           {
+             ...pose,
++            moveAngle: walk,
+             angle: this.steadyFacing.angleOf(p.id, this.feelClock, {
+               aim: p.angle,
+-              walk: pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined,
++              walk,
+               attacking: casting,
+               dashing: pose.dash,
+               mine: p.id === myId,
+diff --git a/apps/client/src/skins/epic-signature-fx.ts b/apps/client/src/skins/epic-signature-fx.ts
+index 52e46644..900fbeb3 100644
+--- a/apps/client/src/skins/epic-signature-fx.ts
++++ b/apps/client/src/skins/epic-signature-fx.ts
+@@ -1,6 +1,7 @@
+ import type Phaser from "phaser";
+ import type { CharacterId } from "@arena/shared";
+ import type { FxContext, FxShape } from "./skin-fx";
++import { trailBack } from "./trail-back";
+ import { fxGroundY } from "./fx-ground";
+ import { TAU, wave, on, dot, poly, curve, flatRing, faded, easeOutBack, lanternAt, drumSun, RED, NAVY, starPts, SAND, SUN_GOLD, SUN_LAPIS, WA_GOLD, WA_RED, WA_SAKURA, chochinAt, OBANG, HUA_RED, HUA_GOLD, MEX_MARIGOLD, MEX_PINK, MEX_FIESTA, marigoldAt, type Frame } from "./legend-shapes";
+ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+@@ -3021,7 +3022,7 @@ const HERITAGE: Record<string, Heritage> = {
+         ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.7 ? WA_SAKURA : 0xffffff, to: 0xffe0ea, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
+       if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
+       }
+     },
+@@ -3033,7 +3034,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       f.g.fillStyle(0xc8ffe0, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -24 - Math.random() * 20, life: 0.8, size: 1.8 * ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: (Math.random() - 0.5) * 10, behind: true, drag: 2, fadeIn: 0.1 });
+       }
+     },
+@@ -3045,7 +3046,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 2, grow: 0.3 });
+       }
+     },
+@@ -3057,7 +3058,7 @@ const HERITAGE: Record<string, Heritage> = {
+       const { ctx, s } = f;
+       f.g.fillStyle(0xffd27a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-        const back = ctx.angle + Math.PI;
++        const back = trailBack(ctx);
+         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 1, size: 1.8 * ctx.sc, color: Math.random() < 0.75 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind: true, drag: 1.4, fadeIn: 0.1, sway: 3 });
+       }
+     },
+@@ -3374,7 +3375,7 @@ function novaSuit(f: Frame) {
+     const side = Math.random() < 0.5 ? -1 : 1;
+     ctx.emit({ x: f.x + side * 5 * s, y: f.ground, vx: 0, vy: 0, life: 0.5, size: 3 * ctx.sc, color: f.c, shape: "shock", behind: true });
+     if (ctx.dashing) {
+-      const back = ctx.angle + Math.PI;
++      const back = trailBack(ctx);
+       ctx.emit({ x: f.x, y: f.body, vx: Math.cos(back) * 160, vy: Math.sin(back) * 60, life: 0.3, size: 3 * ctx.sc, color: f.h, shape: "ray", glow: true, behind: true, drag: 3 });
+     }
+   }
+@@ -3407,7 +3408,7 @@ function pirateSuit(f: Frame) {
+     ctx.emit({ x: f.x + (Math.random() - 0.5) * 22 * s, y: f.body + (Math.random() - 0.3) * 10 * s, vx: (Math.random() - 0.5) * 8, vy: 10 + Math.random() * 8, life: 1.4, size: 1.2 * s, color: 0xffe08a, to: 0xffb347, shape: "dot", fadeIn: 0.3, grow: 0.4, sway: 3 });
+   // Moving: sea-spray puffs that bloom and thin out, with gold dust.
+   if (ctx.dashing ? ctx.chance(30, ctx.dt) : ctx.moving && ctx.chance(f.full ? 7 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 2 * s, vx: Math.cos(back) * 30 + (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 10, life: 0.7, size: 1.5 * ctx.sc, color: 0xeef8ff, to: 0xbfe3f2, shape: "puff", behind: true, drag: 3, grow: 1.4, fadeIn: 0.15, sway: 1.5 });
+     if (Math.random() < 0.7)
+       ctx.emit({ x: f.x + (Math.random() - 0.5) * 12 * s, y: f.ground - 4 * s, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 30, life: 0.6, size: 1.2 * ctx.sc, color: 0xfff3c4, to: 0xffb347, shape: "dot", glow: true, drag: 2.5, grow: 0.4 });
+@@ -3426,7 +3427,7 @@ function vietSuit(f: Frame) {
+     ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a, to: 0xffffff, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
+   if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
+   }
+ }
+@@ -3440,7 +3441,7 @@ function starsSuit(f: Frame) {
+   const { ctx, s } = f;
+   f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     const color = [RED, 0xffffff, 0x3a6ad0][Math.floor(Math.random() * 3)];
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, life: 0.7, size: 2 * ctx.sc, color, shape: "star", glow: true, behind: true, drag: 2, grow: 0.4 });
+   }
+@@ -3455,7 +3456,7 @@ function sunSuit(f: Frame) {
+   const { ctx, s } = f;
+   f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+-    const back = ctx.angle + Math.PI;
++    const back = trailBack(ctx);
+     const color = [SUN_GOLD, SAND, 0x3a6ad0][Math.floor(Math.random() * 3)];
+     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color, shape: "spark", glow: color !== SAND, behind: true, drag: 2, grow: 0.3 });
+   }
+diff --git a/apps/client/src/skins/skin-fx.ts b/apps/client/src/skins/skin-fx.ts
+index 1bf1658f..23b33d0d 100644
+--- a/apps/client/src/skins/skin-fx.ts
++++ b/apps/client/src/skins/skin-fx.ts
+@@ -6,6 +6,7 @@ import {
+   orbit,
+ } from "./fx-ground";
+ import { drawEpicSignature } from "./epic-signature-fx";
++import { trailBack } from "./trail-back";
+ import type { CreaturePart } from "../creature-design";
+ import type { Facing } from "../animation/controller";
+ import type Phaser from "phaser";
+@@ -132,6 +133,8 @@ export interface FxContext {
+   now: number;
+   dt: number;
+   angle: number;
++  /** The way it goes, where that isn't the way it faces (trail-back.ts). */
++  moveAngle?: number;
+   moving: boolean;
+   dashing: boolean;
+   hurt: boolean;
+@@ -242,7 +245,7 @@ function trail(ctx: FxContext, art: SkinArt) {
+   if (!art.trail || ctx.defeated || art.signature) return;
+   const rate = ctx.dashing ? 40 : ctx.moving ? 6 : 0;
+   if (!rate || !ctx.chance(rate, ctx.dt)) return;
+-  const back = ctx.angle + Math.PI;
++  const back = trailBack(ctx);
+   const shape = TRAIL_SHAPE[art.trail.kind];
+   ctx.emit({
+     x:
+diff --git a/apps/client/src/skins/trail-back.ts b/apps/client/src/skins/trail-back.ts
+new file mode 100644
+index 00000000..59841970
+--- /dev/null
++++ b/apps/client/src/skins/trail-back.ts
+@@ -0,0 +1,7 @@
++/**
++ * Where a trail lies: behind the way a fighter goes. That is behind its back,
++ * except in a fight, where it can walk backwards with its eyes on a foe
++ * (battle/steady-facing.ts), and then `moveAngle` says which way it goes.
++ */
++export const trailBack = (mover: { angle: number; moveAngle?: number }) =>
++  (mover.moveAngle ?? mover.angle) + Math.PI;
+diff --git a/tests/unit/trail-back.test.ts b/tests/unit/trail-back.test.ts
+new file mode 100644
+index 00000000..54a5ba46
+--- /dev/null
++++ b/tests/unit/trail-back.test.ts
+@@ -0,0 +1,73 @@
++import { afterEach, describe, expect, it, vi } from "vitest";
++import {
++  drawSkinFx,
++  type FxContext,
++  type FxParticle,
++} from "../../apps/client/src/skins/skin-fx";
++import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
++
++const RIGHT = 0,
++  LEFT = Math.PI;
++
++/** Any drawing call is taken, and drawn nowhere. */
++const nowhere = () => {
++  const g: any = new Proxy({}, { get: () => () => g });
++  return g;
++};
++
++/** How fast a skin's trail flies across, on average, over 2 s of a dash. */
++function drift(skin: string, way: { angle: number; moveAngle?: number }) {
++  let s = 7;
++  vi.spyOn(Math, "random").mockImplementation(
++    () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296,
++  );
++  const shed: FxParticle[] = [];
++  for (let now = 3000; now < 5000; now += 16)
++    drawSkinFx(
++      {
++        g: nowhere(),
++        under: nowhere(),
++        emit: (p) => shed.push(p),
++        chance: () => true,
++        x: 0,
++        y: 0,
++        headX: 0,
++        headY: -48,
++        sc: 1,
++        now,
++        dt: 0.016,
++        moving: true,
++        dashing: true,
++        hurt: false,
++        defeated: false,
++        greeting: false,
++        celebrating: false,
++        knockedOut: false,
++        ultimate: false,
++        ambient: false,
++        ...way,
++      } as FxContext,
++      SKIN_ART[skin]!,
++      1,
++    );
++  expect(shed.length, skin).toBeGreaterThan(50);
++  return shed.reduce((sum, p) => sum + p.vx, 0) / shed.length;
++}
++
++afterEach(() => vi.restoreAllMocks());
++
++describe("a skin's trail", () => {
++  const trailed = Object.keys(SKIN_ART).filter((id) => SKIN_ART[id]!.trail);
++
++  it("lies behind the way its wearer goes, for every skin that has one", () => {
++    expect(trailed.length).toBeGreaterThan(300);
++    for (const skin of trailed) {
++      // Walking left: the trail flies right, whichever way the eyes look.
++      expect(drift(skin, { angle: LEFT }), skin).toBeGreaterThan(5);
++      expect(
++        drift(skin, { angle: RIGHT, moveAngle: LEFT }),
++        `${skin}, walking backwards`,
++      ).toBeGreaterThan(5);
++    }
++  });
++});
+-- 
+2.43.0
+
+
+From e2cc6f8d0ba423d498f36d69f9bde8a631ea9e83 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 00:47:07 +0000
+Subject: [PATCH 3/3] Facing clip: runaway, raid, parade and close-ups; inputs
+ through the queue [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/battle/steady-facing.ts |   5 +-
+ scripts/facing-clip/README.md           |  34 ++--
+ scripts/facing-clip/close-up.py         |  74 ++++++++
+ scripts/facing-clip/facing-clip.spec.ts | 227 ++++--------------------
+ scripts/facing-clip/fight.ts            | 183 +++++++++++++++++++
+ scripts/facing-clip/film.ts             |  39 ++++
+ scripts/facing-clip/options.ts          |  39 ++++
+ scripts/facing-clip/thumbs.ts           |  56 ++++++
+ 8 files changed, 452 insertions(+), 205 deletions(-)
+ create mode 100644 scripts/facing-clip/close-up.py
+ create mode 100644 scripts/facing-clip/fight.ts
+ create mode 100644 scripts/facing-clip/film.ts
+ create mode 100644 scripts/facing-clip/options.ts
+ create mode 100644 scripts/facing-clip/thumbs.ts
+
+diff --git a/apps/client/src/battle/steady-facing.ts b/apps/client/src/battle/steady-facing.ts
+index 7deb527a..f1f26afc 100644
+--- a/apps/client/src/battle/steady-facing.ts
++++ b/apps/client/src/battle/steady-facing.ts
+@@ -56,6 +56,9 @@ interface Drawn {
+ }
+ 
+ export class SteadyFacing {
++  /** `watchesAim` (ms): scripts/facing-clip compares others. */
++  constructor(private readonly watchesAim = WATCHES_AIM) {}
++
+   private readonly drawn = new Map<string, Drawn>();
+ 
+   /** The angle to draw fighter `id` at, `now` on the clock its rig runs on. */
+@@ -67,7 +70,7 @@ export class SteadyFacing {
+       const angle = attacking ? aim : (walk ?? aim);
+       this.drawn.set(id, {
+         angle,
+-        watchesUntil: attacking ? now + WATCHES_AIM : -Infinity,
++        watchesUntil: attacking ? now + this.watchesAim : -Infinity,
+       });
+       return angle;
+     }
+diff --git a/scripts/facing-clip/README.md b/scripts/facing-clip/README.md
+index 5444fdc5..ffd71f72 100644
+--- a/scripts/facing-clip/README.md
++++ b/scripts/facing-clip/README.md
+@@ -13,17 +13,29 @@ It prints, for each fighter, `turns` (changes of view a second) and `jerks`
+ (turned back to the view it had within 0.35 s), and writes every frame's view,
+ pose, walk and aim to `<NAME>.json`.
+ 
+-| Variable   | What                                                                                                                      |
+-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+-| `WHO`      | `bots` (all are bots, watched) or `person` (two thumbs: you walk to and fro past a foe who stands still, the attack held) |
+-| `MODE`     | `duel` or `teams`                                                                                                         |
+-| `BOT`      | the bots' level, `hard` unless said                                                                                       |
+-| `HEROES`   | champions, comma separated                                                                                                |
+-| `SEED`     | the fight                                                                                                                 |
+-| `SECONDS`  | how long, 20 unless said                                                                                                  |
+-| `GRAPHICS` | `low` (unless said), `medium`, `high`                                                                                     |
+-| `FILM=1`   | also `<NAME>.mp4` (needs ffmpeg)                                                                                          |
+-| `BEFORE=1` | draws the angle as before `battle/steady-facing.ts`: the walking direction between two shots                              |
++| Variable     | What                                                                                                                                                                                                                                                                       |
++| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| `WHO`        | `bots` (all are bots, watched), `person` (two thumbs: you walk to and fro past a foe who stands 150 units away, the attack held), `flee` (you run from a foe and tap the attack) or `parade` (four walk left and attack to the right: walking backwards; use `MODE=teams`) |
++| `MODE`       | `duel`, `teams` or `raid` (`BOSS` says which)                                                                                                                                                                                                                              |
++| `BOT`        | the bots' level, `hard` unless said                                                                                                                                                                                                                                        |
++| `HEROES`     | champions, comma separated                                                                                                                                                                                                                                                 |
++| `SKINS`      | a skin for each, without the champion's name (`SKINS=wayfarer,moonlit-tea`)                                                                                                                                                                                                |
++| `COURT`      | the court's id; `classic` unless said, `cloud-deck` has nothing standing on it                                                                                                                                                                                             |
++| `SEED`       | the fight                                                                                                                                                                                                                                                                  |
++| `SECONDS`    | how long, 20 unless said                                                                                                                                                                                                                                                   |
++| `TAP`        | `flee`: seconds between two taps, 0.9 unless said                                                                                                                                                                                                                          |
++| `GRAPHICS`   | `low` (unless said), `medium`, `high`                                                                                                                                                                                                                                      |
++| `SCALE`      | pixels to a point, 2 unless said; 3 for a close-up                                                                                                                                                                                                                         |
++| `FILM=1`     | also `<NAME>.mp4` (needs ffmpeg), and its frames for `close-up.py`                                                                                                                                                                                                         |
++| `LABEL`      | words for the close-up's corner                                                                                                                                                                                                                                            |
++| `BEFORE=1`   | draws the angle as before `battle/steady-facing.ts`: the walking direction between two shots                                                                                                                                                                               |
++| `HOLD`       | how long a fighter watches its aim after an attack, in ms, to compare                                                                                                                                                                                                      |
++| `TRAIL=face` | draws trails behind the face, as before `skins/trail-back.ts`                                                                                                                                                                                                              |
++
++`close-up.py` puts two filmed fights into one close-up, the first above the
++second (its first lines say how). Films of the same fight stay in step.
+ 
+ The rule itself: `apps/client/src/battle/steady-facing.ts`, tested by
+ `tests/unit/steady-facing.test.ts`.
++Where trails lie: `apps/client/src/skins/trail-back.ts`, tested by
++`tests/unit/trail-back.test.ts`.
+diff --git a/scripts/facing-clip/close-up.py b/scripts/facing-clip/close-up.py
+new file mode 100644
+index 00000000..fef21387
+--- /dev/null
++++ b/scripts/facing-clip/close-up.py
+@@ -0,0 +1,74 @@
++#!/usr/bin/env python3
++"""Two filmed fights as one close-up: the first above, the second below.
++
++    close-up.py OUT TOP BOTTOM FILE WIDTH [FIRST LAST]
++
++OUT is the folder facing-clip.spec.ts wrote to, TOP and BOTTOM two of its
++NAMEs, WIDTH how much of the 844-wide screen each half shows. Both halves show
++the same place: it follows the middle of the first film's fighters, smoothly.
++"""
++
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++from PIL import Image
++
++SCREEN, HALF = (844, 390), (844, 390)
++FPS = 30
++SCOREBOARD = 43  # how far down the screen it reaches
++CALM = 0.12  # how much of the way to the fighters the view goes in a frame
++
++
++def view_centres(drawn, only):
++    """Where the view looks in each frame, 0 to 1 across the screen."""
++    at = None
++    for frame in drawn:
++        spots = [f["at"] for f in frame if f["at"] and (not only or f["id"] in only)]
++        goal = [(min(s[i] for s in spots) + max(s[i] for s in spots)) / 2 for i in (0, 1)]
++        at = [a + (g - a) * CALM for a, g in zip(at or goal, goal)]
++        yield at
++
++
++def crop(path, centre, width):
++    picture = Image.open(path).convert("RGB")
++    scale = picture.width / SCREEN[0]
++    w, h = width * scale, width * HALF[1] / HALF[0] * scale
++    x = min(max(centre[0] * picture.width - w / 2, 0), picture.width - w)
++    # A fighter's feet are its place; its name stands above. The scoreboard stays out.
++    y = min(max(centre[1] * picture.height - h * 0.62, SCOREBOARD * scale), picture.height - h)
++    return picture.resize(HALF, Image.LANCZOS, box=(x, y, x + w, y + h))
++
++
++def main(out, top, bottom, file, width, first=0, last=None):
++    out = Path(out)
++    films = [json.loads((out / f"{name}.json").read_text()) for name in (top, bottom)]
++    # Whoever is played stays in view; else everyone does.
++    mine = {f["id"] for f in films[0]["drawn"][0] if f["id"] == "me"}
++    centres = list(view_centres(films[0]["drawn"], mine if films[0]["who"] == "flee" else None))
++    writer = subprocess.Popen(
++        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24"]
++        + ["-s", f"{HALF[0]}x{HALF[1] * 2}", "-r", str(FPS), "-i", "-"]
++        + "-c:v libx264 -pix_fmt yuv420p -crf 17 -movflags +faststart".split()
++        + [file],
++        stdin=subprocess.PIPE,
++    )
++    for n in range(int(first), int(last or len(centres))):
++        sheet = Image.new("RGB", (HALF[0], HALF[1] * 2))
++        for i, name in enumerate((top, bottom)):
++            sheet.paste(crop(out / f"{name}-frames" / f"{n:04d}.jpg", centres[n], float(width)), (0, i * HALF[1]))
++            words = out / f"{name}.png"
++            if words.exists():
++                mark = Image.open(words).convert("RGBA")
++                sheet.paste(mark, (6, i * HALF[1] + 2), mark)
++        writer.stdin.write(sheet.tobytes())
++    writer.stdin.close()
++    if writer.wait():
++        sys.exit(f"ffmpeg could not write {file}")
++
++
++if __name__ == "__main__":
++    if len(sys.argv) not in (6, 8):
++        sys.exit(__doc__)
++    main(*sys.argv[1:])
+diff --git a/scripts/facing-clip/facing-clip.spec.ts b/scripts/facing-clip/facing-clip.spec.ts
+index c3bae141..9571fa87 100644
+--- a/scripts/facing-clip/facing-clip.spec.ts
++++ b/scripts/facing-clip/facing-clip.spec.ts
+@@ -1,46 +1,24 @@
+ /**
+- * How often fighters turn in a fight, as drawn, and a clip of it
++ * How often fighters turn in a fight, as drawn, and a film of it
+  * (README.md beside this file). The game's server runs in the page on
+  * Playwright's clock, its chance seeded, so two builds play the same fight.
+  */
+-import { test, type Page } from "@playwright/test";
+-import { execFileSync } from "node:child_process";
++import { test } from "@playwright/test";
+ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+-import { join, resolve } from "node:path";
+-import {
+-  createRoom,
+-  exposeBattleGame,
+-  openHub,
+-  openPlayPanel,
+-  pushUntilBattle,
+-} from "../../tests/visual/helpers";
++import { join } from "node:path";
++import { exposeBattleGame, openHub } from "../../tests/visual/helpers";
+ import { pauseClock } from "../../tests/visual/paused-clock";
++import { film, label } from "./film";
++import { openFight } from "./fight";
++import { FPS, OPTIONS as o, VIEW } from "./options";
++import { runAway, toAndFro } from "./thumbs";
+ import { turnsOf, type Drawn } from "./turns";
+ 
+-const OUT = resolve(process.env.OUT ?? "facing-clip");
+-const NAME = process.env.NAME ?? "facing";
+-const MODE = process.env.MODE ?? "duel";
+-/** "bots": everyone is one. "person": you walk to and fro past a foe you shoot. */
+-const WHO = process.env.WHO ?? "bots";
+-const BOT = process.env.BOT ?? "hard";
+-const SEED = Number(process.env.SEED ?? 1);
+-const HEROES = (
+-  process.env.HEROES ?? "pyranda,mystowl,astrabun,pangrove"
+-).split(",");
+-const COURT = process.env.COURT ?? "classic";
+-const SECONDS = Number(process.env.SECONDS ?? 20);
+-const GRAPHICS = process.env.GRAPHICS ?? "low";
+-const FILM = process.env.FILM === "1";
+-/** Draw it as before steady-facing.ts, on a build that has it. */
+-const BEFORE = process.env.BEFORE === "1";
+-const FPS = 30;
+-const VIEW = { width: 844, height: 390 };
+-
+ test("facing clip", async ({ browser }) => {
+   test.setTimeout(900_000);
+   const context = await browser.newContext({
+     viewport: VIEW,
+-    deviceScaleFactor: 2,
++    deviceScaleFactor: o.scale,
+     isMobile: true,
+     hasTouch: true,
+   });
+@@ -51,185 +29,48 @@ test("facing clip", async ({ browser }) => {
+     let s = 0x5eed;
+     Math.random = () =>
+       (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+-  }, GRAPHICS);
++  }, o.graphics);
+   await page.clock.install();
+   await exposeBattleGame(page, "__battle");
+   await openHub(page);
+-  await openFight(page);
++  await openFight(page, o);
+   // The fighters' art loads; then only our steps move the clock.
+-  await page.waitForTimeout(1500);
++  await page.waitForTimeout(o.skins.length ? 6000 : 1500);
+   await pauseClock(page);
+   for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
+   await page.waitForTimeout(1500);
+   await page.evaluate(() => (window as any).__begin());
+-  const walk = WHO === "person" ? await thumbs(page) : undefined;
++  const thumbs =
++    o.who === "person"
++      ? await toAndFro(page)
++      : o.who === "flee"
++        ? await runAway(page, o.tap)
++        : undefined;
+ 
+-  const frames = join(OUT, `${NAME}-frames`);
++  const frames = join(o.out, `${o.name}-frames`);
+   rmSync(frames, { recursive: true, force: true });
+   mkdirSync(frames, { recursive: true });
+   const drawn: Drawn[][] = [];
+-  for (let f = 0; f < SECONDS * FPS; f++) {
+-    await walk?.(f);
++  for (let f = 0; f < o.seconds * FPS; f++) {
++    await thumbs?.(f);
+     await page.clock.runFor(1000 / FPS);
+     drawn.push(await page.evaluate(() => (window as any).__drawn()));
+-    if (FILM)
+-      writeFileSync(
+-        join(frames, `${String(f).padStart(4, "0")}.jpg`),
+-        await page.screenshot({
+-          animations: "allow",
+-          type: "jpeg",
+-          quality: 95,
+-        }),
+-      );
++    if (o.film)
++      await page.screenshot({
++        path: join(frames, `${String(f).padStart(4, "0")}.jpg`),
++        animations: "allow",
++        type: "jpeg",
++        quality: 95,
++      });
+   }
+   const counts = turnsOf(drawn, FPS);
+   writeFileSync(
+-    join(OUT, `${NAME}.json`),
+-    JSON.stringify({ NAME, MODE, WHO, BOT, SEED, HEROES, counts, drawn }),
++    join(o.out, `${o.name}.json`),
++    JSON.stringify({ ...o, counts, drawn }),
+   );
+-  console.log(JSON.stringify({ NAME, counts }));
+-  if (FILM) film(frames, join(OUT, `${NAME}.mp4`));
+-  rmSync(frames, { recursive: true, force: true });
++  console.log(JSON.stringify({ NAME: o.name, counts }));
++  if (o.film) film(frames, join(o.out, `${o.name}.mp4`));
++  else rmSync(frames, { recursive: true, force: true });
++  if (o.label) await label(browser, o.label, join(o.out, `${o.name}.png`));
+   await context.close();
+ });
+-
+-/**
+- * Two thumbs: the left walks right for 2.5 s, then left, and so on; the right
+- * holds the basic attack, which aims at the nearest foe by itself.
+- */
+-async function thumbs(page: Page) {
+-  const cdp = await page.context().newCDPSession(page),
+-    middle = async (selector: string) => {
+-      const box = (await page.locator(selector).boundingBox())!;
+-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+-    },
+-    stick = await middle(".touch-pad .joystick"),
+-    fire = await middle('.touch-buttons [data-action="attack"]'),
+-    put = (type: string, dx: number) =>
+-      cdp.send("Input.dispatchTouchEvent", {
+-        type,
+-        touchPoints: [
+-          { x: stick.x + dx, y: stick.y, id: 1 },
+-          { ...fire, id: 2 },
+-        ],
+-      } as never);
+-  await put("touchStart", 0);
+-  const leg = 2.5 * FPS;
+-  return async (frame: number) => {
+-    if (frame % leg === 0)
+-      await put("touchMove", (frame / leg) % 2 === 0 ? 50 : -50);
+-  };
+-}
+-
+-/** Nobody's room but theirs: you watch it (as watch-countdown.spec.ts does). */
+-async function watchRoom(page: Page) {
+-  await page.evaluate(() => {
+-    const w = window as any,
+-      reply = w.__reply;
+-    w.__snap.code = "WATCH1";
+-    for (const p of w.__snap.players) if (p.id === "me") p.id = "p0";
+-    w.__reply = (ev: string, d: unknown) =>
+-      ev === "watch" ? { ok: true, code: w.__snap.code } : reply(ev, d);
+-  });
+-  await page.fill("#code", "WATCH1");
+-  await page.click("#watch");
+-}
+-
+-function film(frames: string, file: string) {
+-  execFileSync(process.env.FFMPEG ?? "ffmpeg", [
+-    ..."-y -loglevel error -framerate".split(" "),
+-    String(FPS),
+-    "-i",
+-    join(frames, "%04d.jpg"),
+-    ..."-c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart".split(" "),
+-    file,
+-  ]);
+-}
+-
+-/** Into the battle; then `__begin()` starts the fight, 30 ticks a second. */
+-async function openFight(page: Page) {
+-  await page.evaluate(
+-    ([mode, arena]) =>
+-      (window as any).__room("pvp", { mode, arena, phase: "playing" }),
+-    [MODE, COURT] as const,
+-  );
+-  await openPlayPanel(page);
+-  if (WHO === "bots") await watchRoom(page);
+-  else await createRoom(page);
+-  await pushUntilBattle(page);
+-  await page.evaluate(
+-    async ({ mode, court, heroes, who, bot, seed, before }) => {
+-      const w = window as any,
+-        m = await import("/rooms.ts" as string),
+-        a = new m.Arena(who === "bots" ? "WATCH1" : "PVP123", mode),
+-        scene = w.__battle.scene.getScene("arena");
+-      // Past every event the page has seen: it skips ids it knows.
+-      a.serial = 10_000;
+-      heroes
+-        .slice(0, mode === "duel" ? 2 : 4)
+-        .forEach((hero: string, i: number) => {
+-          // The page draws "me" from its own inputs: it only watches bots.
+-          const id = i || who === "bots" ? `p${i + 1}` : "me";
+-          a.add(id, hero[0]!.toUpperCase() + hero.slice(1), hero);
+-          if (who === "bots") a.bots.set(id, new m.BotBrain(id, bot, seed + i));
+-        });
+-      a.start();
+-      a.arenaId = court;
+-      a.phase = "playing";
+-      a.deadline = a.time + 170;
+-      a.players.forEach((p: any, i: number) => {
+-        if (mode === "teams") p.team = i < 2 ? 0 : 1;
+-        p.x = (mode === "teams" ? i < 2 : !i) ? 520 : 860;
+-        p.y = 370 + (mode === "teams" ? (i % 2) * 130 : 0);
+-      });
+-      w.__arena = a;
+-      w.__emit = (ev: string, d: unknown) => {
+-        if (ev === "input" && who === "person") a.enqueue(a.players[0], d);
+-      };
+-      let tick = 0;
+-      const send = () => {
+-        w.__snap = JSON.parse(JSON.stringify(m.packSnapshot(a.snapshot())));
+-        w.__push();
+-      };
+-      const play = () => {
+-        const visual = Math.random;
+-        let s = 0x51a7 + seed * 104729 + ++tick * 7919;
+-        Math.random = () =>
+-          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+-        // Nobody falls: the fight goes on.
+-        for (const p of a.players) p.hp = Math.max(p.hp, 400);
+-        a.tick();
+-        Math.random = visual;
+-        send();
+-      };
+-      w.__begin = () => setInterval(play, 1000 / 30);
+-      send();
+-      if (before && scene.steadyFacing)
+-        scene.steadyFacing.angleOf = (_: string, _now: number, h: any) =>
+-          h.attacking ? h.aim : (h.walk ?? h.aim);
+-      w.__drawn = () =>
+-        a.players.map((p: any) => {
+-          const rig = scene.rigs.get(p.id);
+-          return {
+-            id: p.id,
+-            hero: p.character,
+-            view: rig?.dir ?? null,
+-            state: rig?.controller.state ?? null,
+-            aim: p.angle,
+-            vx: p.vx,
+-            vy: p.vy,
+-            dash: p.dashUntil > a.time,
+-          };
+-        });
+-    },
+-    {
+-      mode: MODE,
+-      court: COURT,
+-      heroes: HEROES,
+-      who: WHO,
+-      bot: BOT,
+-      seed: SEED,
+-      before: BEFORE,
+-    },
+-  );
+-}
+diff --git a/scripts/facing-clip/fight.ts b/scripts/facing-clip/fight.ts
+new file mode 100644
+index 00000000..9732e7e1
+--- /dev/null
++++ b/scripts/facing-clip/fight.ts
+@@ -0,0 +1,183 @@
++/**
++ * Opens a fight in the page and hands over its clock: `__begin()` starts it,
++ * 30 ticks a second, and `__drawn()` says how each fighter is drawn now.
++ */
++import type { Page } from "@playwright/test";
++import {
++  createRoom,
++  openPlayPanel,
++  pushUntilBattle,
++} from "../../tests/visual/helpers";
++import type { OPTIONS } from "./options";
++
++type Options = typeof OPTIONS;
++
++/** You watch, unless you play: the page draws "me" from its own inputs. */
++export const watched = (o: Options) => o.who === "bots" || o.who === "parade";
++
++/** Nobody's room but theirs: you watch it (as watch-countdown.spec.ts does). */
++async function watchRoom(page: Page) {
++  await page.evaluate(() => {
++    const w = window as any,
++      reply = w.__reply;
++    w.__snap.code = "WATCH1";
++    for (const p of w.__snap.players) if (p.id === "me") p.id = "p0";
++    w.__reply = (ev: string, d: unknown) =>
++      ev === "watch" ? { ok: true, code: w.__snap.code } : reply(ev, d);
++  });
++  await page.fill("#code", "WATCH1");
++  await page.click("#watch");
++}
++
++export async function openFight(page: Page, o: Options) {
++  await page.evaluate(
++    ([mode, arena, boss]) =>
++      mode === "raid"
++        ? (window as any).__room("raid", { boss, phase: "playing" })
++        : (window as any).__room("pvp", { mode, arena, phase: "playing" }),
++    [o.mode, o.court, o.boss] as const,
++  );
++  await openPlayPanel(page);
++  if (watched(o)) await watchRoom(page);
++  else await createRoom(page);
++  await pushUntilBattle(page);
++  await page.evaluate(
++    async ({ o, watched }) => {
++      const w = window as any,
++        m = await import("/rooms.ts" as string),
++        raid = o.mode === "raid",
++        code = watched ? "WATCH1" : "PVP123",
++        a = raid ? m.createRaidArena(code, o.boss) : new m.Arena(code, o.mode),
++        scene = w.__battle.scene.getScene("arena");
++      // Past every event the page has seen: it skips ids it knows.
++      a.serial = 10_000;
++      o.heroes
++        .slice(0, o.mode === "duel" ? 2 : 4)
++        .forEach((hero: string, i: number) => {
++          const id = i || watched ? `p${i + 1}` : "me";
++          a.add(id, hero[0]!.toUpperCase() + hero.slice(1), hero);
++          const skin = o.skins[i];
++          if (skin)
++            a.players[i].championLooks = {
++              [hero]: { skin: `${hero}-${skin}`, stage: 3 },
++            };
++          if (o.who === "bots")
++            a.bots.set(id, new m.BotBrain(id, o.bot, o.seed + i));
++        });
++      if (raid) {
++        a.configure(1);
++        a.raid.seed = o.seed;
++      }
++      a.start();
++      if (!raid) a.arenaId = o.court;
++      a.phase = "playing";
++      a.deadline = a.time + 170;
++      const people = a.players.filter((p: any) => !p.raidBoss);
++      // On the classic court, where nothing stands between them.
++      const spots: Record<string, number[][]> = {
++        person: [
++          [200, 440],
++          [450, 290],
++        ],
++        flee: [
++          [830, 350],
++          [960, 350],
++        ],
++        // Rows apart, on a court with nothing standing on it (cloud-deck).
++        parade: [
++          [1000, 230],
++          [1180, 380],
++          [1000, 530],
++          [1180, 680],
++        ],
++        bots:
++          o.mode === "teams"
++            ? [
++                [520, 370],
++                [520, 500],
++                [860, 370],
++                [860, 500],
++              ]
++            : [
++                [520, 370],
++                [860, 370],
++              ],
++      };
++      people.forEach((p: any, i: number) => {
++        if (o.mode === "teams") p.team = i < 2 ? 0 : 1;
++        if (!raid) [p.x, p.y] = spots[o.who]![i]!;
++      });
++      w.__emit = (ev: string, d: unknown) => {
++        if (ev === "input" && !watched) a.enqueue(people[0], d);
++      };
++      const full = new Map(a.players.map((p: any) => [p.id, p.hp]));
++      let tick = 0;
++      const send = () => {
++        w.__snap = JSON.parse(JSON.stringify(m.packSnapshot(a.snapshot())));
++        w.__push();
++      };
++      const walksBackwards = (p: any) =>
++        a.submit(p, {
++          ...m.blankInput(),
++          seq: p.ack + 1,
++          dx: -1,
++          dy: 0,
++          aimX: p.x + 400,
++          aimY: p.y,
++          basic: true,
++        });
++      const play = () => {
++        const visual = Math.random;
++        let s = 0x51a7 + o.seed * 104729 + ++tick * 7919;
++        Math.random = () =>
++          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
++        // Nobody falls: the fight goes on.
++        for (const p of a.players) p.hp = full.get(p.id) ?? p.hp;
++        if (o.who === "parade") people.forEach(walksBackwards);
++        // Your inputs arrive in a queue; the server takes them before each tick.
++        a.drainInputs();
++        a.tick();
++        // Your hits push: the one you play against goes back to its spot.
++        if (!raid && !watched) [people[1].x, people[1].y] = spots[o.who]![1]!;
++        Math.random = visual;
++        send();
++      };
++      w.__begin = () => setInterval(play, 1000 / 30);
++      send();
++      const steady = scene.steadyFacing;
++      if (o.drawn.hold !== undefined) steady.watchesAim = o.drawn.hold;
++      if (o.drawn.before && steady)
++        steady.angleOf = (_: string, _now: number, h: any) =>
++          h.attacking ? h.aim : (h.walk ?? h.aim);
++      const byFace = (rig: any) => {
++        if (!o.drawn.trailByFace || !rig || rig.trailByFace) return;
++        const render = rig.render.bind(rig);
++        rig.trailByFace = true;
++        rig.render = (pose: any, ...rest: unknown[]) =>
++          render({ ...pose, moveAngle: undefined }, ...rest);
++      };
++      w.__drawn = () =>
++        people.map((p: any) => {
++          const rig = scene.rigs.get(p.id),
++            seen = scene.cameras.main.worldView;
++          byFace(rig);
++          return {
++            id: p.id,
++            hero: p.character,
++            view: rig?.dir ?? null,
++            state: rig?.controller.state ?? null,
++            aim: p.angle,
++            vx: p.vx,
++            vy: p.vy,
++            dash: p.dashUntil > a.time,
++            // Where it stands in the picture, 0 to 1.
++            at: rig && [
++              (rig.root.x - seen.x) / seen.width,
++              (rig.root.y - seen.y) / seen.height,
++            ],
++          };
++        });
++    },
++    { o, watched: watched(o) },
++  );
++}
+diff --git a/scripts/facing-clip/film.ts b/scripts/facing-clip/film.ts
+new file mode 100644
+index 00000000..91709af9
+--- /dev/null
++++ b/scripts/facing-clip/film.ts
+@@ -0,0 +1,39 @@
++import type { Browser } from "@playwright/test";
++import { execFileSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { FPS } from "./options";
++
++/** A folder of numbered frames as a film. */
++export function film(frames: string, file: string) {
++  execFileSync(process.env.FFMPEG ?? "ffmpeg", [
++    ..."-y -loglevel error -framerate".split(" "),
++    String(FPS),
++    "-i",
++    join(frames, "%04d.jpg"),
++    ..."-c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart".split(" "),
++    file,
++  ]);
++}
++
++const font = (subset: string) =>
++  `url(data:font/woff2;base64,${readFileSync(
++    `apps/client/src/themes/poster/fonts/oswald-${subset}-700-normal.woff2`,
++  ).toString("base64")})`;
++
++/** The word on a film: white with a black outline, no box, in the game's
++ *  Vietnamese heading font. */
++export async function label(browser: Browser, words: string, file: string) {
++  const page = await browser.newPage();
++  await page.setContent(`<style>
++    @font-face { font-family: Oswald; font-weight: 700; src: ${font("latin")}; }
++    @font-face { font-family: OswaldVi; font-weight: 700; src: ${font("vietnamese")}; }
++    body { margin: 0; background: none; }
++    b { display: inline-block; padding: 8px 10px; font: 700 34px/1.5 Oswald, OswaldVi;
++      color: #fff; -webkit-text-stroke: 7px #000; paint-order: stroke fill; }
++  </style><b></b>`);
++  await page.locator("b").evaluate((b, text) => (b.textContent = text), words);
++  await page.evaluate(() => document.fonts.ready);
++  await page.locator("b").screenshot({ path: file, omitBackground: true });
++  await page.close();
++}
+diff --git a/scripts/facing-clip/options.ts b/scripts/facing-clip/options.ts
+new file mode 100644
+index 00000000..08658ef4
+--- /dev/null
++++ b/scripts/facing-clip/options.ts
+@@ -0,0 +1,39 @@
++/** What to play and how to draw it, from the environment (README.md). */
++import { resolve } from "node:path";
++
++const env = process.env,
++  list = (value: string | undefined) => (value ? value.split(",") : []);
++
++/**
++ * bots: all are bots, and you watch. person: you walk to and fro past a foe,
++ * the attack held. flee: you run from a foe and tap the attack. parade: all
++ * walk left and attack to the right, and you watch.
++ */
++export type Who = "bots" | "person" | "flee" | "parade";
++
++export const FPS = 30;
++export const VIEW = { width: 844, height: 390 };
++export const OPTIONS = {
++  out: resolve(env.OUT ?? "facing-clip"),
++  name: env.NAME ?? "facing",
++  mode: env.MODE ?? "duel",
++  who: (env.WHO ?? "bots") as Who,
++  bot: env.BOT ?? "hard",
++  seed: Number(env.SEED ?? 1),
++  heroes: list(env.HEROES ?? "pyranda,mystowl,astrabun,pangrove"),
++  skins: list(env.SKINS),
++  court: env.COURT ?? "classic",
++  boss: env.BOSS ?? "grumblecrag",
++  seconds: Number(env.SECONDS ?? 20),
++  graphics: env.GRAPHICS ?? "low",
++  scale: Number(env.SCALE ?? 2),
++  film: env.FILM === "1",
++  label: env.LABEL,
++  tap: Number(env.TAP ?? 0.9),
++  /** How it is drawn, for comparing: as built where unset. */
++  drawn: {
++    before: env.BEFORE === "1",
++    trailByFace: env.TRAIL === "face",
++    hold: env.HOLD ? Number(env.HOLD) : undefined,
++  },
++};
+diff --git a/scripts/facing-clip/thumbs.ts b/scripts/facing-clip/thumbs.ts
+new file mode 100644
+index 00000000..0245ae12
+--- /dev/null
++++ b/scripts/facing-clip/thumbs.ts
+@@ -0,0 +1,56 @@
++import type { Page } from "@playwright/test";
++import { FPS } from "./options";
++
++type Point = { x: number; y: number };
++
++/** Two thumbs on the touch controls: one walks, the other attacks. */
++async function hands(page: Page) {
++  const cdp = await page.context().newCDPSession(page),
++    middle = async (selector: string): Promise<Point> => {
++      const box = (await page.locator(selector).boundingBox())!;
++      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
++    },
++    stick = await middle(".touch-pad .joystick"),
++    fire = await middle('.touch-buttons [data-action="attack"]');
++  let walk = 0,
++    attacks = false;
++  const thumb = () => ({ x: stick.x + walk, y: stick.y, id: 1 }),
++    finger = { ...fire, id: 2 },
++    send = (type: string, touchPoints: unknown[]) =>
++      cdp.send("Input.dispatchTouchEvent", { type, touchPoints } as never),
++    down = () => [thumb(), ...(attacks ? [finger] : [])];
++  await send("touchStart", down());
++  return {
++    async walk(way: -1 | 1) {
++      walk = 50 * way;
++      await send("touchMove", down());
++    },
++    async attack(on: boolean) {
++      attacks = on;
++      // A "touchEnd" lists the points that lift.
++      await (on ? send("touchStart", down()) : send("touchEnd", [finger]));
++    },
++  };
++}
++
++/** Walks right for 2 s, then left, and so on; holds the attack, which aims at
++ *  the nearest foe by itself. */
++export async function toAndFro(page: Page) {
++  const { walk, attack } = await hands(page),
++    leg = 2 * FPS;
++  await attack(true);
++  return async (frame: number) => {
++    if (frame % leg === 0) await walk((frame / leg) % 2 === 0 ? 1 : -1);
++  };
++}
++
++/** Runs left, and taps the attack every `tap` seconds. */
++export async function runAway(page: Page, tap: number) {
++  const { walk, attack } = await hands(page),
++    every = Math.round(tap * FPS);
++  return async (frame: number) => {
++    if (!frame) await walk(-1);
++    if (frame % every === 5) await attack(true);
++    if (frame % every === 8) await attack(false);
++  };
++}
 -- 
 2.43.0
 
