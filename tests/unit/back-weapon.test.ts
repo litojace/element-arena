@@ -306,7 +306,6 @@ const SLUNG = [
   "cindrake-nova-vanguard",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
-  "mossloth-sun-dynasty",
   "mystowl-hero-squad",
   "pangrove-neon-campus",
   "pangrove-starlight-idol",

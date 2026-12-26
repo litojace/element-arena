@@ -1464,21 +1464,27 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Winged sun",
+    name: "Herald's sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
     draw: (f) => {
-      // A sun disc spreads gold falcon wings above the head.
+      // A plain sun stands clear above the crest, gold and lapis rays by turns.
       const s = f.s * f.boost,
         x = f.x,
-        y = f.headY - 12 * f.s,
-        flap = Math.sin(f.t / 500) * 2 * s;
-      for (const side of [-1, 1]) {
-        f.under.fillStyle(f.h, 1).fillTriangle(x + side * 5 * s, y - 3 * s, x + side * 30 * s, y - 8 * s - flap, x + side * 24 * s, y + 2 * s);
-        f.under.fillStyle(SUN_LAPIS, 1).fillTriangle(x + side * 5 * s, y + s, x + side * 20 * s, y - s - flap * 0.5, x + side * 14 * s, y + 5 * s);
+        y = f.headY - 23 * f.s,
+        n = 12,
+        rot = (f.t / 6000) * TAU,
+        breath = Math.sin(f.t / 500) * 1.2 * s;
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU,
+          gold = i % 2 === 0,
+          root = 9.5 * s,
+          tip = (gold ? 24 : 17) * s + breath;
+        f.under.fillStyle(gold ? f.h : SUN_LAPIS, 1);
+        f.under.fillTriangle(x + Math.cos(a - 0.24) * root, y + Math.sin(a - 0.24) * root, x + Math.cos(a + 0.24) * root, y + Math.sin(a + 0.24) * root, x + Math.cos(a) * tip, y + Math.sin(a) * tip);
       }
-      glowDot(f.under, x, y, 5 * s, f.c);
+      glowDot(f.under, x, y, 7 * s, f.c);
     },
   },
   sunbara: {

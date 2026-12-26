@@ -21,6 +21,11 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
 const SHOWN = 0.6;
 /** Props that show less in a view on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
+  // Held in front: from behind the champion's own membrane, tail or wing
+  // hangs between.
+  "voltkit-sun-dynasty up chariot-wheel": 0.5,
+  "tidefin-sun-dynasty up sounding-pole": 0.5,
+  "lumoth-sun-dynasty up hand-lamp": 0,
   // Played in front: from behind only its neck shows past the jacket.
   "auralynx-alma-mexicana up vihuela": 0.1,
   // A harvest basket on the back: from the front only its rim shows.
@@ -131,6 +136,24 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mossloth-stars-stripes down guitar",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
+    // Sun Dynasty, a line a held thing.
+    "tidefin-sun-dynasty left sounding-pole",
+    "cindrake-sun-dynasty left feather-fan",
+    "auralynx-sun-dynasty left toy-mouse",
+    "lumoth-sun-dynasty left hand-lamp",
+    "terradon-sun-dynasty left mallet",
+    "terradon-sun-dynasty left obelisk",
+    "duskveil-sun-dynasty left moon-lamp",
+    "coilemur-sun-dynasty left water-jar",
+    "pyranda-sun-dynasty left pomegranate",
+    "halcyra-sun-dynasty left trumpet",
+    "sunbara-sun-dynasty left hand-mirror",
+    "astrabun-sun-dynasty left lotus-sceptre",
+    "shadopus-sun-dynasty left papyrus-roll",
+    "shadopus-sun-dynasty left scribe-kit",
+    "pangrove-sun-dynasty left date-cluster",
+    "mossloth-sun-dynasty left shade-fan",
+    "voltkit-sun-dynasty left chariot-wheel",
     "tidefin-wa-no-kokoro down pinwheel",
     "tidefin-arirang down float",
     "shadopus-hua-yun left jian",
