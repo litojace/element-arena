@@ -27,8 +27,8 @@ const MARSH: PracticeCourt = {
   layout: { obstacles: ARENAS["tide-pools"].obstacles, hazards: [] },
   // On the clear lane between the two logs, the target's name off the log.
   spots: [
-    { x: 610, y: 450 },
-    { x: 910, y: 450 },
+    { x: 590, y: 450 },
+    { x: 890, y: 450 },
   ],
 };
 /** For a build that can't read a court from the state: the court it draws on
