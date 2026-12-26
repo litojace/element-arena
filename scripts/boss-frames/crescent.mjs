@@ -25,6 +25,7 @@ import {
   star,
   tube,
 } from "./kit.mjs";
+import { pastPortrait } from "../frame-portrait.mjs";
 
 const NIGHT = {
   light: "#8fb0ff",
@@ -179,13 +180,13 @@ export const crescentFrame = {
     moon: picture(crownMoon(14.6)),
     // The tail lifts a bigger one.
     "big-moon": picture(at(3, 1, 0, crownMoon(17))),
-    ears: picture(ears()),
+    ears: picture(pastPortrait("ears", ears())),
     lanterns: picture(lanterns()),
     "lantern-light": picture(lanternLight()),
     ink: picture(glossyInk()),
-    tail: picture(tailCradle()),
-    "tail-up": picture(tailUp()),
-    "full-moon": picture(fullMoon()),
+    tail: picture(pastPortrait("tail", tailCradle())),
+    "tail-up": picture(pastPortrait("tail", tailUp())),
+    "full-moon": picture(pastPortrait("moon", fullMoon())),
     kittens: picture(kittens()),
     "kitten-eyes": picture(kittenEyes()),
   },

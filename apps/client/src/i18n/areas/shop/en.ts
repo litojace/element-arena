@@ -1027,7 +1027,7 @@ export const shop = {
   "shop.reward.season-aurora-aura.text":
     "Two little stars sled around you on a snowy trail between the pines",
   "shop.reward.season-ember-aura.text":
-    "A paper festival dragon wiggles and dances around you",
+    "A paper festival dragon sleeps curled up around you, all warm inside",
   "shop.reward.season-tide-aura.text":
     "You stand on an old sea chart while a tiny ship sails around you",
   "shop.reward.season-astral-aura.text":
@@ -1256,6 +1256,17 @@ export const shop = {
   "shop.title.ascendant": "Ascendant",
   "shop.title.element-master": "Element Master",
   "shop.title.master-angler": "Master Angler",
+  "shop.title.first-nibble": "First Nibble",
+  "shop.title.pond-pal": "Pond Pal",
+  "shop.title.steady-paws": "Steady Paws",
+  "shop.title.hooked": "Hooked",
+  "shop.title.big-fish-energy": "Big Fish Energy",
+  "shop.title.fish-whisperer": "Fish Whisperer",
+  "shop.title.night-shift": "Night Shift",
+  "shop.title.rare-breed": "Rare Breed",
+  "shop.title.gone-fishing": "Gone Fishing",
+  "shop.title.old-salt": "Old Salt",
+  "shop.title.legend-of-the-pond": "Legend of the Pond",
   "shop.title.first-victory": "First Victory",
   "shop.title.seasoned-brawler": "Seasoned Brawler",
   "shop.title.arena-legend": "Arena Legend",

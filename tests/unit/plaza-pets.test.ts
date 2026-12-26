@@ -7,7 +7,8 @@ vi.mock("../../apps/client/src/pets/pet-paint", () => ({
   paintPetParts: () => Promise.resolve(undefined),
 }));
 
-import { PlazaWorld, TOWNSFOLK } from "../../apps/server/src/plaza";
+import { PlazaWorld } from "../../apps/server/src/plaza";
+import { TOWNSFOLK } from "../../packages/shared/src/plaza-cast";
 import { PLAZA, PLAZA_DOCK, PLAZA_POND } from "../../packages/shared/src/plaza";
 import {
   PET_SKIN_BY_ID,

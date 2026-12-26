@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { smoothstep } from "../../animation/fade-curves";
 
 /**
  * Tools the signature effects are drawn with (docs/signature-effects.md):
@@ -85,6 +86,26 @@ export function limb(line: Pt[], half: (k: number) => number, n = 12): Pt[] {
       cut.map((c) => ({ x: c.p.x + c.nx * way, y: c.p.y + c.ny * way }));
   return [...side(1), ...side(-1).reverse()];
 }
+
+/** The outline of a line drawn `half(k)` wide to each side, `k` along it. */
+export function ribbon(pts: Pt[], half: (k: number) => number): Pt[] {
+  const last = pts.length - 1,
+    side = (way: number) =>
+      pts.map((p, i) => {
+        const a = pts[Math.max(0, i - 1)],
+          b = pts[Math.min(last, i + 1)],
+          l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+          w = half(i / last) * way;
+        return {
+          x: p.x + ((b.y - a.y) / l) * w,
+          y: p.y - ((b.x - a.x) / l) * w,
+        };
+      });
+  return [...side(1), ...side(-1).reverse()];
+}
+/** A line `wide` that runs out to a point at both ends, over `ends` of it. */
+export const tapered = (pts: Pt[], wide: number, ends = 0.14): Pt[] =>
+  ribbon(pts, (k) => (wide / 2) * smoothstep(0, ends, Math.min(k, 1 - k)));
 
 /** A solid shape with its ink outline round it, `line` wide outside it. */
 export function solidShape(

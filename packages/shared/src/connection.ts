@@ -295,6 +295,12 @@ export const battlePerfSchema = z
     softSlow: z.number().min(0).max(1000).optional(),
     particlesP50: z.number().int().min(0).max(1_000_000).optional(),
     particlesSlow: z.number().int().min(0).max(1_000_000).optional(),
+    shownP50: z.number().int().min(0).max(1_000_000).optional(),
+    shownSlow: z.number().int().min(0).max(1_000_000).optional(),
+    /**
+     * What apps 1.0 and 1.1 and older pages send instead: the scene's whole
+     * list, hidden objects too, which grows from match to match. Not a cost.
+     */
     objectsP50: z.number().int().min(0).max(1_000_000).optional(),
     objectsSlow: z.number().int().min(0).max(1_000_000).optional(),
     /** Per raid boss phase: seconds, frames per second, stutter share. */

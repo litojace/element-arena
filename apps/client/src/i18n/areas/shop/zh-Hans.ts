@@ -911,7 +911,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura": "极光之径光环",
   "shop.reward.season-aurora-aura.text":
     "两颗小星星坐着雪橇，沿松树间的雪径绕着你滑",
-  "shop.reward.season-ember-aura.text": "节日纸龙扭来扭去，绕着你跳舞",
+  "shop.reward.season-ember-aura.text":
+    "节日纸龙蜷成一圈围着你睡觉，肚子里暖融融",
   "shop.reward.season-tide-aura.text":
     "站在古老的航海图上，一艘小帆船绕着你航行",
   "shop.reward.season-astral-aura.text":
@@ -1105,6 +1106,17 @@ const lines: Lines<typeof shop> = {
   "shop.title.ascendant": "飞升者",
   "shop.title.element-master": "元素大师",
   "shop.title.master-angler": "钓鱼大师",
+  "shop.title.first-nibble": "初次咬钩",
+  "shop.title.pond-pal": "池塘好友",
+  "shop.title.steady-paws": "稳稳的爪",
+  "shop.title.hooked": "钓鱼上瘾",
+  "shop.title.big-fish-energy": "大鱼气场",
+  "shop.title.fish-whisperer": "鱼语者",
+  "shop.title.night-shift": "夜班钓手",
+  "shop.title.rare-breed": "稀有品种",
+  "shop.title.gone-fishing": "钓鱼去了",
+  "shop.title.old-salt": "江湖老钓",
+  "shop.title.legend-of-the-pond": "池塘传说",
   "shop.title.first-victory": "首胜",
   "shop.title.seasoned-brawler": "身经百战",
   "shop.title.arena-legend": "竞技场传奇",

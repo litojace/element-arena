@@ -168,6 +168,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.thanks": "ありがとう！報告は運営に届いたよ。",
   "welcome.report.failed": "報告を送れなかったよ。",
   "welcome.shards.gained": "虚空のカケラ+{got} · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne": "虚空のカケラ+1 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "虚空のカケラ+{got} · {fighter} {have}/{need}：ミシック解放OK",
   "welcome.rival.beat": "ライバルに勝った！+{coins}コイン",

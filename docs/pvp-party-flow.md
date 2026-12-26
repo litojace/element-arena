@@ -32,8 +32,8 @@ Teams prioritize a living teammate. This keeps the participant's existing room
 seat. Its viewing control now sits at the lower left in the space released by
 the joystick, alongside the bottom utilities rather than over the upper court.
 The phone PvP camera uses a 1.2× follow zoom instead of 1.65×: a 37.5% wider world view at the same viewport size. Projection and combat hitboxes stay in
-the same world coordinates. Practice and the full-court raid camera keep their
-existing views.
+the same world coordinates. The full-court raid camera keeps its
+existing view; practice took the match's zoom on 25 Dec 2026.
 
 [Confirmed pick](party-lock-mobile.webp) · [Invite friends](party-friends-mobile.webp) · [Incoming invitation](party-invitation-mobile.webp) · [Survivor view](pvp-spectator-mobile.webp) · [Wider PvP view](pvp-view-mobile.webp)
 

@@ -31,6 +31,9 @@ const lines: Lines<typeof front> = {
   "front.error":
     "No pudimos cargar tu perfil. Revisa tu conexión e inténtalo otra vez.",
   "front.retry": "Reintentar",
+  "front.suspended.title": "Esta cuenta está suspendida",
+  "front.suspended.text":
+    "No puedes jugar con ella. Aún puedes borrarla, con todo lo que tiene.",
   "front.unavailable":
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":

@@ -1548,6 +1548,7 @@ export function createArenaServer(
               : error instanceof ZodError
                 ? "Invalid request."
                 : "Account service failed. Please try again.",
+          code: error instanceof AccountError ? error.code : undefined,
         });
     },
   );
@@ -2804,6 +2805,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,

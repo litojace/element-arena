@@ -959,7 +959,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "꼬마 별 둘이 썰매를 타고 소나무 사이 눈길을 빙글빙글 돌아요",
   "shop.reward.season-ember-aura.text":
-    "축제의 종이 용이 꿈틀꿈틀 주위를 돌며 춤춰요",
+    "축제의 종이 용이 주위에 몸을 말고 쿨쿨 자요. 속은 따끈따끈해요",
   "shop.reward.season-tide-aura.text":
     "오래된 바다 지도 위에 서면 꼬마 돛단배가 주위를 항해해요",
   "shop.reward.season-astral-aura.text":
@@ -1171,6 +1171,17 @@ const lines: Lines<typeof shop> = {
   "shop.title.ascendant": "승천자",
   "shop.title.element-master": "원소 마스터",
   "shop.title.master-angler": "낚시 달인",
+  "shop.title.first-nibble": "첫 입질",
+  "shop.title.pond-pal": "연못 단짝",
+  "shop.title.steady-paws": "흔들림 없는 발바닥",
+  "shop.title.hooked": "낚시에 낚임",
+  "shop.title.big-fish-energy": "월척의 기운",
+  "shop.title.fish-whisperer": "물고기 통역사",
+  "shop.title.night-shift": "야간 근무",
+  "shop.title.rare-breed": "희귀종",
+  "shop.title.gone-fishing": "낚시하러 감",
+  "shop.title.old-salt": "짠내 나는 베테랑",
+  "shop.title.legend-of-the-pond": "연못의 전설",
   "shop.title.first-victory": "첫 승리",
   "shop.title.seasoned-brawler": "노련한 싸움꾼",
   "shop.title.arena-legend": "아레나의 전설",

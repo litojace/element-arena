@@ -274,9 +274,10 @@ export const NIGHT: ComicPage[] = [
           { at: 1900, cue: "cork" },
         ],
         camera: {
-          // (The idol ends up right of the narrator's words.)
+          // (The idol ends up right of the narrator's words, its second eye
+          // whole in the shot or whole outside it.)
           from: { x: 11, y: -2, zoom: 1.23 },
-          to: { x: 16.5, y: -5, zoom: 1.35 },
+          to: { x: 17.5, y: -5, zoom: 1.35 },
           ms: 1700,
         },
         actors: [
@@ -323,8 +324,9 @@ export const NIGHT: ComicPage[] = [
         backdrop: "shallows-idol-note",
         width: 1,
         ms: 4600,
+        // From as near as keeps the moon out on the widest phone.
         camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
+          from: { x: 0, y: 0, zoom: 1.06 },
           to: { x: 0, y: 0, zoom: 1.08 },
           ms: 2000,
         },

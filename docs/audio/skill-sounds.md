@@ -97,6 +97,12 @@ How it plays:
 player only (`yoursOnly`): the water of Ink Cloud, its end, a wind-up begun
 inside it. A clamp on somebody hidden is heard at its caster.
 
+**A boss never sounds as a champion.** Tidelotl's and Inkpurr's blows borrow
+Riptide Wave's and Wraith Hunt's ids for the damage rules, so their hits name
+a champion's skill. The tracker plays nothing for a raid boss's own events:
+its blows sound from its own sheet (`game-audio/raid-audio.ts`). A raider's
+guard still answers them (`tests/unit/boss-skill-sounds.test.ts`).
+
 **Room in a crowded fight** (`skill-audio/make-room.ts`). Every skill having
 its real sounds filled the gaps that make a hit stand out. So:
 

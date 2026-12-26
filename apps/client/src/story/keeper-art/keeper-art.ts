@@ -7,6 +7,7 @@
  * A picture goes where a raid's painted-ahead atlas goes (boss-prepaint.ts),
  * so the rigs take it without knowing.
  */
+import { pictureReady } from "../../art/picture-ready";
 import { keepPrepainted, prepaintedKeys } from "../../boss-prepaint";
 import { canvasOf } from "../comic/scenery/picture-canvas";
 import { valueOf } from "./art-record";
@@ -25,7 +26,7 @@ const RECORDS = import.meta.glob<{ pictures: number; record: unknown }>(
 async function picture(name: string) {
   const image = new Image();
   image.src = PICTURES[`./painted/${name}.webp`];
-  await image.decode();
+  await pictureReady(image);
   return canvasOf(image);
 }
 
