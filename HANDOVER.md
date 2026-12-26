@@ -1,30 +1,44 @@
-# Signature effects: hand-over (25 Dec 2026, 10:35 UTC)
+# Signature effects: hand-over (26 Dec 2026, 11:20 AM PT)
 
-For whoever takes this over. LEAD (account 2) gives the CI slots; account 1's
-LEAD merges, from heads named on issue #320. We never merge ourselves.
+For whoever takes this over. The coordinator of account 2 decides what is next;
+account 1's merges, from heads named on issue #320. This session never merges.
+The rules for drawing are in `docs/signature-effects.md` and
+`docs/fashion-collections.md`; tools for sheets, films and tiles are in `tools/`.
 
-## Pull requests, in merge order
+## Waiting to merge into 2.0 (`claude/game-2-0`)
 
-| PR | Branch, head | State |
+Each with a merge commit. 2.0 pull requests skip CI, so the checks are by hand
+and written in each PR.
+
+| PR | Branch, head | What |
 | --- | --- | --- |
-| #1709, #1694, #1698, #1719, #1722, #1712 | | merged |
-| #1748 (polish) | `claude/firebird-chest`, `8e95fe477` | FAST; name the head on #320 when verify and the local reruns are green |
-| victory parameters (clean-up) | `claude/victory-parameters`, `10660e702` | on the polish; tests pass, no conflict with `claude/mythic-scenes`. Opens once #1748 is on main |
+| #1866 | `claude/shop-tile-ranks`, `695524635` | Shop and Wardrobe tiles show the scene, larger by tier |
+| #1871 | `claude/motif-once`, `cf4c12ac1` | a skin's motif, burst and ring once per ultimate; after #1868 |
 
-## What one-scene (#1712) holds
+Merged before them: #1859, the Legendary skins' entrances and grander victories.
 
-1. Only the scene worn plays; the skin's own stays out (`skins/own-scene.ts`).
-2. The Wardrobe names and pictures a skin's own scene.
-3. An empty still with Reduce motion (`runUp` in `skins/still-skin.ts`), its own commit.
-4. The Plaza's crowd: own scenes play for you and the nearest five, settled as
-   the scene starts (`settleNear` in `plaza/plaza-cosmetics.ts`,
-   `tests/unit/plaza-crowd.test.ts`). Twenty winning at once, ms a frame in the
-   browser without a GPU: Legendaries 14 to 28 before, 7.4 to 12.3 after; Void
-   Knights 13 to 9; Goldmend 30 to 14.4 (14 before #1694). The crowd throws a
-   burst instead (`skins/crowd-burst.ts`). Standing 3.3 to 4.6 (Mythicals 6 to 7).
-5. Two Japanese Shop cards.
+## Waiting for a turn on main, no PR yet
 
-Pictures for its PR: `one-scene/` on this branch (approved by LEAD).
+Both are pushed, FULL lane, and merge cleanly with main at `bc72cd212`. Their
+tests have not run on that main: merge it in, run them, then open each on its own.
+
+| Branch, head | What | When 2.0 then takes main |
+| --- | --- | --- |
+| `claude/pet-arrivals`, `fc9906e84` | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts` |
+| `claude/victory-parameters`, `caf688057` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide | conflicts in `cosmetic-fx-preview.ts` (with #1866: keep #1866's, which no longer draws victories there) and `tests/unit/signature-effects.test.ts` |
+
+## Left
+
+- **Main has the motif fault too** (one line in `animation/rig.ts`). Nothing is
+  opened there; 2.0 brings the mend.
+- **Two real rune letters** on the Void Knights' stones, asked for by account 1
+  on #320 (8100850584), no hurry: `rune()` in
+  `skins/mythic-moments/void-stone.ts`, shapes 1 and 3. Not started.
+- **The owner may still object** to the Legendary scenes' film
+  (`rarity-ladder/legendary-again.mp4`); a change is a follow-up.
+- **Ideas kept** for a later shared victory: the treasure chest and the lantern dragon.
+- **Close-ups of a paw that holds something** wait for `claude/hands-2-0`.
+- **Not checked on a real phone:** any of it.
 
 ## The four Mythical scenes: why each has its size
 
@@ -56,17 +70,3 @@ fighters side by side stand about 157 units apart.
 - **The polish branch** (`claude/firebird-chest`) changes `moon-jar.ts` and
   `mythic-moments.test.ts` (gold and glaze stay on the jar, its foot follows
   it): merge it in, or start from it.
-
-## Left after those
-
-- The pets' arrivals (25 Dec): built on `claude/pet-arrivals` as LEAD asked (18:56 UTC):
-  the lower stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low.
-  Pictures in `pet-arrivals/` (`new-places`, `stage-main-and-new`, `low-and-reduce-motion`,
-  `new-arrivals.mp4`), tools in `tools/pet-arrivals/` (copy the spec and its config into
-  `scripts/pets/` to run). FULL lane. No PR until the 1.2 build has started; the clean-up
-  (`claude/victory-parameters`) touches none of its files, so each is a PR of its own.
-- #1748 is on main (137695d60, 19:44 UTC 25 Dec).
-- Ideas kept: the polish branch's treasure chest and lantern dragon, for a later
-  shared victory.
-- Nothing measured, filmed or photographed of 2.0 until "PICTURES 2.0: GO" on #320.
-- Not checked on a real phone: any of it.
