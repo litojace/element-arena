@@ -191,6 +191,8 @@ def gag4(fx, table, s, g):
     table.append(("camera shutter + flash (made here: new)", s + g["flash"], f"and again at {s + g['flash2']:.2f}"))
     place(fx, boop(600, 1500, 0.16), s + g["flash"] - 0.1, 0.35, -0.2)
     table.append(("pop-up boop (made here: new)", s + g["flash"] - 0.1, ""))
+    place(fx, boop(900, 500, 0.12) * 0.7 + np.pad(thump(0.1), (0, max(0, secs(0.12) - secs(0.1))))[: secs(0.12)], s + g["flash"] + 0.35, 0.35, -0.1)
+    table.append(("it lands on her head: soft plop (made here: new)", s + g["flash"] + 0.35, ""))
     place(fx, thump(), s + g["turns"] + 0.3, 0.3, 0)
     table.append(("surprise hop landing (made here: new)", s + g["turns"] + 0.3, ""))
     place(fx, giggle(), s + g["giggle"], 0.22, -0.2)

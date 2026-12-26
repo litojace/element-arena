@@ -21,7 +21,7 @@ import { makePlaza, toFilm, type View } from "./plaza";
 import { G5 } from "./story";
 
 const [PX, PY] = PLAZA_PADS[0];
-const VIEW: View = { x: PX - 8, y: PY - 76, scale: 3.8 };
+const VIEW: View = { x: PX - 18, y: PY - 76, scale: 3.8 };
 const CHAMP = 520;
 const PET = 350;
 /** A throw's flight as the game flies it: up and down in PLAZA.pad.seconds. */

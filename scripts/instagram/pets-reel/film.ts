@@ -13,6 +13,9 @@ import { makeGag5 } from "./gag5";
 import { makeEndCard } from "./endcard";
 import { GAGS, ORDER } from "./story";
 
+/** The story still's words: lowered from the top to below the fighters' feet. */
+const STORY_WORDS = 1040;
+
 export type Gag = { length: number; frame: (g: G, t: number) => void };
 
 export async function makeFilm() {
@@ -30,14 +33,17 @@ export async function makeFilm() {
   const all = ORDER.map((k) => byName[k]);
   const gagsEnd = GAGS.reduce((a, b) => a + b, 0);
   const out = canvas(W, H);
-  function frame(t: number) {
+  /** A moment of the film; with `story`, the story still: that moment with
+   *  the end card's words whole, set low under the fighters. */
+  function frame(t: number, story?: number) {
     let start = 0;
     for (const gag of all) {
       if (t < start + gag.length || gag === all[all.length - 1]) {
         out.g.setTransform(1, 0, 0, 1, 0, 0);
         gag.frame(out.g, t - start);
         // The end card over the last scene as it plays on.
-        if (t >= gagsEnd) endCard(out.g, t - gagsEnd);
+        if (story) endCard(out.g, 9, STORY_WORDS);
+        else if (t >= gagsEnd) endCard(out.g, t - gagsEnd);
         break;
       }
       start += gag.length;

@@ -58,9 +58,13 @@ export async function makeEndCard() {
     g.fillStyle = fill;
     g.fillText(text, W / 2, y);
   };
-  return (g: G, t: number) => {
-    // A soft shade at the top so the words read over any scene.
-    const s = ease(t, 0, 0.4);
+  /** `dy` moves the words down (the story still sets them under the fighters). */
+  return (g: G, t: number, dy = 0) => {
+    g.save();
+    g.translate(0, dy);
+    // A soft shade behind the words so they read over any scene (the film's
+    // top; the story's words, low on the paving, read on their ink edge).
+    const s = dy ? 0 : ease(t, 0, 0.4);
     const shade = g.createLinearGradient(0, 180, 0, 760);
     shade.addColorStop(0, `rgba(20,14,40,${0.55 * s})`);
     shade.addColorStop(1, "rgba(20,14,40,0)");
@@ -95,6 +99,7 @@ export async function makeEndCard() {
     if (b) {
       g.globalAlpha = b;
       const k = 0.92 + 0.08 * b;
+      g.save();
       g.translate(W / 2, 505);
       g.scale(k, k);
       g.translate(-W / 2, -505);
@@ -102,7 +107,7 @@ export async function makeEndCard() {
       gold.addColorStop(0, GOLD.top);
       gold.addColorStop(1, GOLD.foot);
       words(g, "PLAY FREE", 505, 132, gold, 14);
-      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.restore();
     }
     if (c) {
       g.globalAlpha = c;
@@ -115,6 +120,7 @@ export async function makeEndCard() {
       g.fillStyle = CREAM;
       g.fillText("In-App Purchases", W / 2, 572);
     }
+    g.restore();
     g.restore();
   };
 }

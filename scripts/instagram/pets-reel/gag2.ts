@@ -16,6 +16,7 @@ import {
 } from "../christmas-reel/rig";
 import { friendShadow, roundShadow } from "../christmas-reel/shadows";
 import { makePet, type PetCue } from "./pet";
+import { PET_FLIGHT } from "../../../apps/client/src/pets/pet-gait";
 import { star } from "./gag1";
 import { makePlaza, type View } from "./plaza";
 import { G2 } from "./story";
@@ -26,8 +27,10 @@ const VIEW: View = { x: 1350, y: 379, scale: 5.7 };
 const FLOOR = 960 + (430 - 379) * 5.7;
 const CHAMP = 830;
 const PET = 560;
-/** The Sproutling hovers this high over the boards (film px). */
-const HOVER = 150;
+/** The Sproutling hovers as in the game: PET_FLIGHT.hoverHeight (6 px)
+ *  with its 2 px bob (pets/pet-gait.ts), at this view's scale. */
+const HOVER = PET_FLIGHT.hoverHeight * 5.7;
+const BOB = PET_FLIGHT.hover * 5.7;
 
 export async function makeGag2() {
   const [plaza, front, side, back, sprout] = await Promise.all([
@@ -103,7 +106,7 @@ export async function makeGag2() {
   };
   /** Its place: hovering, wobbling dizzy, toppled on the boards, back up. */
   const sproutAt = (t: number) => {
-    const bob = 10 * Math.sin(t * 3.2);
+    const bob = BOB * Math.sin(t * 3.2);
     const down =
       ease(t, G2.topple, G2.topple + 0.16) * (1 - ease(t, G2.up, G2.up + 0.2));
     const wob =
@@ -114,15 +117,16 @@ export async function makeGag2() {
       ease(t, G2.copy, G2.copy + 0.15) *
       (1 - ease(t, G2.petSpin - 0.05, G2.petSpin));
     const rot =
-      0.3 * copy + wob * 0.22 * Math.sin((t - G2.dizzy) * 17) + 1.35 * down;
+      0.3 * copy + wob * 0.22 * Math.sin((t - G2.dizzy) * 17) - 1.35 * down;
     // A little bounce as it lands on its side.
     const bounce =
       26 *
       Math.max(0, Math.sin(((t - G2.topple - 0.16) / 0.22) * Math.PI)) *
       (t > G2.topple + 0.16 && t < G2.topple + 0.38 ? 1 : 0);
-    const hover = (HOVER + bob) * (1 - down) + 40 * down;
+    const hover = (HOVER + bob) * (1 - down);
     return {
-      x: sx + 18 * wob * Math.sin((t - G2.dizzy) * 8.5) + 40 * down,
+      // It topples towards her, its leaf clear of the frame's edge.
+      x: sx + 18 * wob * Math.sin((t - G2.dizzy) * 8.5) - 30 * down,
       y: FLOOR - hover - bounce,
       rot,
       down,
@@ -165,7 +169,7 @@ export async function makeGag2() {
       const c = champ(t);
       const sp = sproutAt(t);
       friendShadow(g, { at: c.at, pose: c.pose } as never);
-      roundShadow(g, sp.x, FLOOR + 2, PET * (0.26 + 0.08 * sp.down), 0.45);
+      roundShadow(g, sp.x, FLOOR + 2, PET * (0.26 + 0.08 * sp.down), 0.7);
       drawFilmRig(g, c.rig, c.pose, c.at);
       sprout.draw(g, t, cue, sp.x, sp.y, PET, { rot: sp.rot });
       // Dizzy: three little stars circling over it, fading in and out.
