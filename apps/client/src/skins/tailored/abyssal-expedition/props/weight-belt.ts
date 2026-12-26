@@ -4,6 +4,7 @@ import { sewn, type Drape } from "../../drape";
 import type { Fabric } from "../../fabric";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { inked } from "../../neon-campus/props/inked";
+import { buckle } from "./buckle";
 
 /** A diver's belt: webbing with lead blocks threaded on it, a metal buckle. */
 export const weightBelt = (
@@ -26,10 +27,6 @@ export const weightBelt = (
       ink,
       1.8,
     ) + line("M-3.6 -2.6H3.4", "#d5dee8", 1.5);
-  const buckle =
-    inked(path("M-5 -4.4H5V4.4H-5Z", metal.base), ink, 1.8) +
-    line("M-3.4 -2.4H3.2", metal.light, 1.3) +
-    line("M0 -1V2.6", ink, 1.6);
   return (
     line(on.level(v), ink, 8.4) +
     line(on.level(v), web.base, 5.4) +
@@ -42,6 +39,6 @@ export const weightBelt = (
     )
       .map((u) => sewn(block, on.spot(u, v)))
       .join("") +
-    (dir === "up" ? "" : sewn(buckle, on.spot(c, v)))
+    (dir === "up" ? "" : sewn(buckle(metal, ink), on.spot(c, v)))
   );
 };
