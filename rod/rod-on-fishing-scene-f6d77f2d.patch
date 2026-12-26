@@ -1,0 +1,928 @@
+From f5b9ca3999ba4eb31cb4a59829c1d228f0babfcb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:05:18 +0000
+Subject: [PATCH] The fishing rod is held: a real rod and reel, and a paw
+ closed over the grip [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJq3ZceDqRStndUXEYE
+---
+ apps/client/src/plaza/fight/rod.ts      |   2 +-
+ apps/client/src/plaza/plaza-fishing.ts  | 148 +++++++------
+ apps/client/src/plaza/plaza-rig.ts      |  42 ++--
+ apps/client/src/plaza/plaza-rod-art.ts  | 271 ++++++++++++++++++++++++
+ apps/client/src/plaza/plaza-rod-hand.ts | 123 +++++++++++
+ apps/client/src/plaza/plaza-scene.ts    |   6 +-
+ tests/unit/plaza-rod.test.ts            | 156 ++++++++++++++
+ 7 files changed, 670 insertions(+), 78 deletions(-)
+ create mode 100644 apps/client/src/plaza/plaza-rod-art.ts
+ create mode 100644 apps/client/src/plaza/plaza-rod-hand.ts
+ create mode 100644 tests/unit/plaza-rod.test.ts
+
+diff --git a/apps/client/src/plaza/fight/rod.ts b/apps/client/src/plaza/fight/rod.ts
+index 105a55b9..227db6fc 100644
+--- a/apps/client/src/plaza/fight/rod.ts
++++ b/apps/client/src/plaza/fight/rod.ts
+@@ -1,6 +1,6 @@
+ /**
+  * The rod in your hands and the line to the fish: the Plaza's brown wood
+- * rod with its cork grip and dark reel (plaza-fishing.ts drawRod), close
++ * rod with its cork grip and dark reel (plaza-rod-art.ts), close
+  * up. The grip runs down out of the picture to where you hold it; the reel
+  * hangs under it just above your hands; the line runs from the reel through
+  * the rings under the rod to its tip. It bends with the tension.
+diff --git a/apps/client/src/plaza/plaza-fishing.ts b/apps/client/src/plaza/plaza-fishing.ts
+index a3924cc0..5018b797 100644
+--- a/apps/client/src/plaza/plaza-fishing.ts
++++ b/apps/client/src/plaza/plaza-fishing.ts
+@@ -5,7 +5,7 @@
+  * reel, stop); this only shows it. Kept apart from plaza-scene.ts, which
+  * wires it in: the spot (PLAZA_SPOTS "fish") enters the mode, the scene
+  * zooms the camera in on the line while it lasts, and draws the water
+- * (after the pond), the rod (over the bodies) and the catch (over all).
++ * (after the pond), the rod (with the angler), its line (over the bodies) and the catch (over all).
+  *
+  * As in the big games' fishing: the camera comes in close (Genshin Impact's
+  * fishing mode, with its own buttons and a way out), the bobber nibbles
+@@ -41,6 +41,11 @@ import { fishRarity } from "./plaza-words";
+ import { canvasDisplay } from "../canvas-fonts";
+ import { reducedMotion } from "../reduced-motion";
+ import { GFX } from "../hub-art/gfx";
++import type { CharacterId } from "@arena/shared";
++import type { EmotePose } from "./plaza-emote-moves";
++import type { FigureLook } from "./plaza-figure";
++import { drawRodArt } from "./plaza-rod-art";
++import { drawGrip, fistOf, holdRod } from "./plaza-rod-hand";
+ 
+ /** A line in the player's language (createFishing keeps its own `t`, the
+  * phase's clock). */
+@@ -49,12 +54,12 @@ const words = (key: MessageKey, params?: Record<string, string | number>) =>
+ 
+ export const FISH_SPOT = PLAZA_SPOTS.find((s) => s.id === "fish")!;
+ /**
+- * The rod as held (world px, from the angler's feet): the paw a little
+- * forward and low, the rod 84 long out over the water at rest, its grip
+- * reaching back past the paw.
++ * The rod (world px): 84 long out over the water at rest, its grip reaching
++ * back past the paw that holds it (plaza-rod-hand.ts). `hand`: where most
++ * champions' paws hold it, from the feet.
+  */
+ export const ROD = {
+-  hand: { x: 20, y: 24 },
++  hand: { x: 21, y: 12 },
+   length: 84,
+   butt: 12,
+   rest: -0.62,
+@@ -192,9 +197,50 @@ export function createFishing(deps: FishingDeps) {
+      * fish's escape. The clock runs as ever. */
+     landingHeld = false;
+   const B = PLAZA_FISHING.bobber;
++  /** The rod's tip as last drawn: the line starts there. */
++  let rodTip: { x: number; y: number } | null = null;
+   /** Floats over the angler after a miss (worded once, drawn per frame). */
+   const MISSED = words("plaza.fish.missed");
+ 
++  /** The rod's angle (0 = level toward the water, up is negative) and bend:
++   * held out, swung back on the cast, then whipped forward; bent by a fish. */
++  function rodPose(): { angle: number; bend: number } {
++    switch (phase) {
++      case "cast": {
++        const k = t / WIND_SECONDS;
++        return {
++          angle:
++            k < 1
++              ? ROD.rest - k * 0.75
++              : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0,
++          bend: 0,
++        };
++      }
++      case "bite":
++        return { angle: -0.3 + Math.sin(t * 30) * 0.06, bend: 1 };
++      // Held against the fish, under the close-up as it comes in and goes.
++      case "fight":
++        return { angle: -0.42, bend: 1 };
++      case "miss":
++        return { angle: -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3, bend: 0 };
++      case "leap":
++        return {
++          angle: -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35,
++          bend: 1,
++        };
++      default:
++        return { angle: ROD.rest, bend: 0 };
++    }
++  }
++  /** The reel's crank: it winds the line in after a miss or with a fish. */
++  const crankTurn = () =>
++    0.9 +
++    (phase === "leap"
++      ? Math.min(t, LEAP_SECONDS) * 12
++      : phase === "miss"
++        ? Math.min(t, LINE_IN_SECONDS) * 14
++        : 0);
++
+   const set = (p: FishingPhase) => {
+     phase = p;
+     t = 0;
+@@ -562,67 +608,43 @@ export function createFishing(deps: FishingDeps) {
+       }
+       drawBobber(g, B.x, y, dip);
+     },
+-    /** Over the bodies: the rod in the angler's hands, the line. */
+-    drawRod(
++    /** Lift the angler's paw to the rod, in the pose they are drawn in. */
++    holdRod(id: CharacterId, pose: EmotePose) {
++      if (active) holdRod(id, pose, ROD.rest - rodPose().angle);
++    },
++    /** With the angler's body, drawn as `look`: the rod in their paw. */
++    drawRod(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
++      if (!active) return;
++      const d = B.x >= look.x ? 1 : -1,
++        { angle, bend } = rodPose(),
++        fist = fistOf(id, look),
++        along = { x: Math.cos(angle) * d, y: Math.sin(angle) };
++      rodTip = {
++        x: fist.x + along.x * ROD.length,
++        y: fist.y + along.y * ROD.length,
++      };
++      g.save();
++      g.translate(fist.x, fist.y);
++      g.scale(d, 1);
++      g.rotate(angle);
++      drawRodArt(g, {
++        length: ROD.length,
++        butt: ROD.butt,
++        bend,
++        crank: crankTurn(),
++        line: phase !== "idle",
++      });
++      g.restore();
++      drawGrip(g, look, fist, along);
++    },
++    /** Over the bodies: the line from the rod's tip, and "Missed!". */
++    drawLine(
+       g: CanvasRenderingContext2D,
+       me: { x: number; y: number; z: number },
+     ) {
+-      if (!active) return;
+-      // Held in the front paw, low at the body's side, so the rod leans out
+-      // over the water and clear of the face (it used to start at the chest
+-      // and run up across the cheek).
+-      const d = B.x >= me.x ? 1 : -1,
+-        hx = me.x + d * ROD.hand.x,
+-        hy = me.y - ROD.hand.y - me.z;
+-      // The rod's angle (0 = level toward the water, up is negative): held
+-      // out, swung back on the cast, then whipped forward; bent on a bite.
+-      let ang: number = ROD.rest;
+-      if (phase === "cast") {
+-        const k = t / WIND_SECONDS;
+-        ang =
+-          k < 1
+-            ? ROD.rest - k * 0.75
+-            : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0;
+-      } else if (phase === "bite") ang = -0.3 + Math.sin(t * 30) * 0.06;
+-      else if (phase === "miss")
+-        ang = -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3;
+-      else if (phase === "leap")
+-        ang = -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35;
+-      const L = ROD.length,
+-        cx = Math.cos(ang) * d,
+-        cy = Math.sin(ang),
+-        tx = hx + cx * L,
+-        ty = hy + cy * L,
+-        // The butt end, a little behind the paw: a grip to hold.
+-        bx0 = hx - cx * ROD.butt,
+-        by0 = hy - cy * ROD.butt;
+-      g.lineCap = "round";
+-      g.strokeStyle = "#6a4426";
+-      g.lineWidth = 3;
+-      g.beginPath();
+-      g.moveTo(hx, hy);
+-      // A bent rod on a bite or a leap: a curve, not a line.
+-      if (phase === "bite" || phase === "leap")
+-        g.quadraticCurveTo(
+-          hx + Math.cos(ang - 0.4) * L * 0.6 * d,
+-          hy + Math.sin(ang - 0.4) * L * 0.6,
+-          tx,
+-          ty,
+-        );
+-      else g.lineTo(tx, ty);
+-      g.stroke();
+-      // The grip (cork) from the butt to the paw, then the reel under it.
+-      g.strokeStyle = "#c98a4e";
+-      g.lineWidth = 4.5;
+-      g.beginPath();
+-      g.moveTo(bx0, by0);
+-      g.lineTo(hx + cx * 3, hy + cy * 3);
+-      g.stroke();
+-      g.fillStyle = "#3a2a1a";
+-      g.beginPath();
+-      g.arc(hx + cx * 6 - cy * d * 4, hy + cy * 6 + Math.abs(cx) * 4, 3, 0, 7);
+-      g.fill();
+-      // The line: to the bobber in flight, on the water, or to the leaping fish.
++      if (!active || !rodTip) return;
++      const { x: tx, y: ty } = rodTip;
++      // To the bobber in flight, on the water, or to the leaping fish.
+       let bx = B.x,
+         by = B.y,
+         line = phase !== "idle",
+diff --git a/apps/client/src/plaza/plaza-rig.ts b/apps/client/src/plaza/plaza-rig.ts
+index 6ff185e5..1f05f611 100644
+--- a/apps/client/src/plaza/plaza-rig.ts
++++ b/apps/client/src/plaza/plaza-rig.ts
+@@ -107,7 +107,8 @@ export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
+ /** Every view a fighter is drawn in. */
+ const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
+ 
+-const idOf = (character: string) =>
++/** The champion a body is drawn as (Voltkit for one we don't know). */
++export const idOf = (character: string) =>
+   (Object.hasOwn(CHARACTERS, character) ? character : "voltkit") as CharacterId;
+ const keyOf = (id: CharacterId, look: SkinLook | null, view: PlazaView) =>
+   `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${view}`;
+@@ -207,11 +208,27 @@ export function plazaRigsRunning(on: boolean) {
+     }
+ }
+ 
++/** Art units → px from the feet, unmirrored (`s` and `top` as in
++ *  `drawPlazaRig`). */
++export function rigScale(s: number, top: number) {
++  const A = s / 200,
++    // Vertically, and the art y the feet sit on.
++    Ay = (s * PLAZA_SPRITE_TALL) / 202,
++    ground = -12 + (top * s) / Ay;
++  return {
++    A,
++    Ay,
++    tx: (ax: number) => (ax - 100) * A,
++    ty: (ay: number) => (ay - ground) * Ay,
++  };
++}
++
+ /**
+  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
+  * art's 200-unit width, `top` the sprite frame's top above the feet in
+  * sprite widths (PLAZA_SPRITE_TOP; its 202 units are PLAZA_SPRITE_TALL·s
+- * high), mirrored to face right when `face` > 0, as the sprite is.
++ * high), mirrored to face right when `face` > 0, as the sprite is. `only`:
++ * that part by itself, where it is on the whole fighter.
+  */
+ export function drawPlazaRig(
+   g: CanvasRenderingContext2D,
+@@ -222,23 +239,21 @@ export function drawPlazaRig(
+   s: number,
+   top: number,
+   face: number,
++  only?: CreaturePart,
+ ) {
+-  const A = s / 200,
+-    // Art units → px vertically, and the art y the feet sit on.
+-    Ay = (s * PLAZA_SPRITE_TALL) / 202,
+-    ground = -12 + (top * s) / Ay,
++  const { A, Ay, tx, ty } = rigScale(s, top),
+     R = 2 * A; // a rig unit is half an art unit
+-  const tx = (ax: number) => (ax - 100) * A,
+-    ty = (ay: number) => (ay - ground) * Ay;
+   g.save();
+   g.translate(x, feet);
+   if (face > 0) g.scale(-1, 1);
+   // The art's own ground shadow stays on the ground through a hop.
+-  const sh = rig.shadow;
+-  g.fillStyle = "rgba(6,13,36,.25)";
+-  g.beginPath();
+-  g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
+-  g.fill();
++  if (!only) {
++    const sh = rig.shadow;
++    g.fillStyle = "rgba(6,13,36,.25)";
++    g.beginPath();
++    g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
++    g.fill();
++  }
+   // The whole fighter: shift, then lean about its middle (between head and
+   // hips, as champion-moves' `tilt`), then squash about the feet.
+   g.translate(pose.x * R, pose.y * R);
+@@ -249,6 +264,7 @@ export function drawPlazaRig(
+     g.translate(0, -mid);
+   }
+   for (const p of rig.parts) {
++    if (only && p.part !== only) continue;
+     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : p.image;
+     if (!im) continue;
+     g.save();
+diff --git a/apps/client/src/plaza/plaza-rod-art.ts b/apps/client/src/plaza/plaza-rod-art.ts
+new file mode 100644
+index 00000000..204096ea
+--- /dev/null
++++ b/apps/client/src/plaza/plaza-rod-art.ts
+@@ -0,0 +1,271 @@
++/**
++ * The fishing rod an angler holds in the Plaza (plaza-fishing.ts): a wooden
++ * blank with its grain, red thread at the line's guides, a cork grip and a
++ * small round reel with a crank. The same tackle as the fight's close-up
++ * (fight/rod.ts), at the size it has in the world.
++ *
++ * Drawn from the paw that holds it (0, 0) out to the tip along +x, the reel's
++ * side down (+y); the caller turns and mirrors it. One rod a frame: a few
++ * dozen small fills, no gradients made anew and no glow.
++ */
++type G = CanvasRenderingContext2D;
++
++const INK = "#2c1a10";
++/** The outline past the wood (world px): a champion's own line at this size. */
++const EDGE = 0.7;
++/** Along the rod (px from the paw): the cork, the reel's seat, the guides. */
++const CORK_END = 8,
++  SEAT = { from: 8, to: 17 },
++  REEL = { drop: 6.4, r: 4.1 },
++  GUIDES = [33, 49, 62, 72, 79];
++
++export interface RodShape {
++  /** Paw to tip, and how far the grip reaches back past the paw (px). */
++  length: number;
++  butt: number;
++  /** How far it bends under a fish: 0 straight, 1 the most. */
++  bend: number;
++  /** The reel's crank (radians). */
++  crank: number;
++  /** The line runs through the guides (it is out). */
++  line: boolean;
++}
++
++/** The rod's middle at `x` px along it: a curve that ends at the tip. */
++function curve({ length: L, bend }: RodShape) {
++  // Bent, its middle lifts as the tip is pulled down.
++  const cx = L * 0.5 + L * 0.05 * bend,
++    cy = -L * 0.234 * bend;
++  return (x: number) => {
++    if (x <= 0) {
++      // The grip runs straight on, the way the rod leaves the paw.
++      const k = Math.hypot(cx, cy);
++      return { x: (x * cx) / k, y: (x * cy) / k, nx: -cy / k, ny: cx / k };
++    }
++    const u = Math.min(1, x / L),
++      dx = 2 * (1 - u) * cx + 2 * u * (L - cx),
++      dy = 2 * (1 - u) * cy - 2 * u * cy,
++      k = Math.hypot(dx, dy) || 1;
++    return {
++      x: 2 * u * (1 - u) * cx + u * u * L,
++      y: 2 * u * (1 - u) * cy,
++      // Its underside.
++      nx: -dy / k,
++      ny: dx / k,
++    };
++  };
++}
++
++export function drawRodArt(g: G, rod: RodShape) {
++  const at = curve(rod),
++    L = rod.length;
++  /** Half its thickness at x: the blank thins to the tip. */
++  const half = (x: number) => 1.75 - 1.2 * Math.max(0, x / L) ** 0.8;
++  /** A strip along it, between two offsets across it. */
++  const strip = (
++    x0: number,
++    x1: number,
++    a: (x: number) => number,
++    b: (x: number) => number,
++    fill: string,
++  ) => {
++    const n = Math.max(1, Math.ceil((x1 - x0) / 7));
++    g.beginPath();
++    for (let i = 0; i <= n; i++) {
++      const x = x0 + ((x1 - x0) * i) / n,
++        p = at(x);
++      g.lineTo(p.x + p.nx * a(x), p.y + p.ny * a(x));
++    }
++    for (let i = n; i >= 0; i--) {
++      const x = x0 + ((x1 - x0) * i) / n,
++        p = at(x);
++      g.lineTo(p.x + p.nx * b(x), p.y + p.ny * b(x));
++    }
++    g.closePath();
++    g.fillStyle = fill;
++    g.fill();
++  };
++  /** A round length: inked, its colour, shaded below and lit on top. */
++  const turned = (
++    x0: number,
++    x1: number,
++    r: (x: number) => number,
++    colour: string,
++  ) => {
++    strip(
++      x0 - EDGE,
++      x1 + EDGE,
++      (x) => -r(x) - EDGE,
++      (x) => r(x) + EDGE,
++      INK,
++    );
++    strip(
++      x0,
++      x1,
++      (x) => -r(x),
++      (x) => r(x),
++      colour,
++    );
++    strip(
++      x0,
++      x1,
++      (x) => r(x) * 0.25,
++      (x) => r(x),
++      "rgba(46,22,10,.36)",
++    );
++    strip(
++      x0,
++      x1,
++      (x) => -r(x) * 0.72,
++      (x) => -r(x) * 0.2,
++      "rgba(255,238,204,.5)",
++    );
++  };
++
++  g.lineCap = "round";
++  g.lineJoin = "round";
++  // The reel hangs under its seat, whichever way the rod bends there.
++  const seat = at((SEAT.from + SEAT.to) / 2),
++    turn = Math.atan2(-seat.nx, seat.ny),
++    spool = {
++      x: seat.x + seat.nx * REEL.drop,
++      y: seat.y + seat.ny * REEL.drop,
++    };
++  g.save();
++  g.translate(seat.x, seat.y);
++  g.rotate(turn);
++  drawReel(g, rod.crank);
++  g.restore();
++  // The blank: brown wood and two long streaks of its grain.
++  turned(SEAT.to, L, half, "#8a5630");
++  for (const [from, to, off] of [
++    [20, 45, 0.05],
++    [38, 66, 0.4],
++  ])
++    strip(
++      from,
++      to,
++      (x) => half(x) * off - 0.14,
++      (x) => half(x) * off + 0.14,
++      "rgba(66,34,14,.7)",
++    );
++  // The line's guides: rings under the rod, bound with red thread.
++  const eye = (x: number) => {
++    const p = at(x),
++      drop = half(x) + 1.7 - x / 90;
++    return { x: p.x + p.nx * drop, y: p.y + p.ny * drop, r: 1.75 - x / 90 };
++  };
++  if (rod.line) {
++    g.strokeStyle = "rgba(255,255,255,.85)";
++    g.lineWidth = 0.55;
++    g.beginPath();
++    g.moveTo(
++      spool.x + (seat.ny - seat.nx) * 2.4,
++      spool.y - (seat.nx + seat.ny) * 2.4,
++    );
++    for (const x of GUIDES) {
++      const e = eye(x);
++      g.lineTo(e.x, e.y);
++    }
++    const tip = at(L);
++    g.lineTo(tip.x, tip.y);
++    g.stroke();
++  }
++  for (const x of GUIDES) {
++    const e = eye(x);
++    for (const [colour, width] of [
++      [INK, 1.3],
++      ["#e4e8f0", 0.6],
++    ] as const) {
++      g.strokeStyle = colour;
++      g.lineWidth = width;
++      g.beginPath();
++      g.arc(e.x, e.y, e.r, 0, 7);
++      g.stroke();
++    }
++    strip(
++      x - 1.5,
++      x + 1.5,
++      (u) => -half(u) - 0.25,
++      (u) => half(u) + 0.25,
++      "#b8362e",
++    );
++  }
++  // The reel's seat: dark metal, a brass ring at each end.
++  turned(SEAT.from, SEAT.to, () => 1.9, "#5a525e");
++  for (const x of [SEAT.from + 0.6, SEAT.to - 0.6])
++    turned(x - 0.55, x + 0.55, () => 2.25, "#dcb45c");
++  // The cork, its glued rings, and a dark cap on the butt.
++  const cork = (x: number) => 2.35 + 0.25 * Math.cos(x * 0.28);
++  turned(-rod.butt, CORK_END, cork, "#dcae74");
++  g.strokeStyle = "rgba(112,66,30,.75)";
++  g.lineWidth = 0.4;
++  g.beginPath();
++  for (let x = 3 - rod.butt; x < CORK_END - 1; x += 2.9) {
++    const p = at(x);
++    g.moveTo(p.x - p.nx * 2.2, p.y - p.ny * 2.2);
++    g.lineTo(p.x + p.nx * 2.2, p.y + p.ny * 2.2);
++  }
++  g.stroke();
++  turned(-rod.butt, 1.6 - rod.butt, () => 2.5, "#5b3620");
++}
++
++/** The reel, hanging on its foot under the seat's middle (0, 0). */
++function drawReel(g: G, crank: number) {
++  const { drop: y, r } = REEL,
++    x = 0;
++  for (const [colour, width] of [
++    [INK, 3.2],
++    ["#8d8592", 1.8],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.lineWidth = width;
++    g.beginPath();
++    g.moveTo(x, 1);
++    g.lineTo(x, y);
++    g.stroke();
++  }
++  const disc = (cx: number, cy: number, rad: number, colour: string) => {
++    g.beginPath();
++    g.arc(cx, cy, rad, 0, 7);
++    g.fillStyle = colour;
++    g.fill();
++  };
++  // Its rim, lit from above and shaded below, and the wound line in it.
++  disc(x, y, r + EDGE, INK);
++  disc(x, y, r, "#77707e");
++  g.lineWidth = 0.8;
++  for (const [from, to, colour] of [
++    [3.5, 5.6, "#d9d3da"],
++    [0.4, 2.5, "#443d4a"],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.beginPath();
++    g.arc(x, y, r - 0.5, from, to);
++    g.stroke();
++  }
++  disc(x, y, 2.75, INK);
++  disc(x, y, 2.35, "#efe3c4");
++  g.strokeStyle = "rgba(120,84,44,.7)";
++  g.lineWidth = 0.3;
++  g.beginPath();
++  g.arc(x, y, 1.7, 0, 7);
++  g.stroke();
++  // The crank and its red knob.
++  const kx = x + Math.cos(crank) * 4.6,
++    ky = y + Math.sin(crank) * 4.6;
++  for (const [colour, width] of [
++    [INK, 2],
++    ["#e6e2dc", 0.9],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.lineWidth = width;
++    g.beginPath();
++    g.moveTo(x, y);
++    g.lineTo(kx, ky);
++    g.stroke();
++  }
++  disc(kx, ky, 1.95, INK);
++  disc(kx, ky, 1.35, "#c23f34");
++  disc(kx - 0.4, ky - 0.45, 0.45, "rgba(255,255,255,.75)");
++}
+diff --git a/apps/client/src/plaza/plaza-rod-hand.ts b/apps/client/src/plaza/plaza-rod-hand.ts
+new file mode 100644
+index 00000000..12b519c0
+--- /dev/null
++++ b/apps/client/src/plaza/plaza-rod-hand.ts
+@@ -0,0 +1,123 @@
++/**
++ * The paw that holds the fishing rod: the one nearer the water, lifted out
++ * from the body so the rod clears the face, and closed round the grip. The
++ * body is drawn, then the rod from its fist (`fistOf`), then the paw again
++ * over the grip (`drawGrip`), so the rod goes through the paw.
++ */
++import type { CharacterId } from "@arena/shared";
++import type { CreaturePart } from "../creature-design";
++import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
++import type { EmotePose } from "./plaza-emote-moves";
++import type { FigureLook } from "./plaza-figure";
++import { drawPlazaRig, rigScale } from "./plaza-rig";
++
++interface RodPaw {
++  /** The part the paw is on. */
++  part: CreaturePart;
++  /** The middle of the fist with the arm at rest (art units). */
++  fist: readonly [x: number, y: number];
++  /** How far the arm lifts to hold the rod (radians). */
++  raise: number;
++  /** A round paw: its fingers show, closed over the grip. */
++  fingers?: boolean;
++}
++/** An arm that hangs at the side, as most do. */
++const ARM: RodPaw = {
++  part: "armL",
++  fist: [71.5, 152.5],
++  raise: 1.2,
++  fingers: true,
++};
++/** Paws of another shape: a wing, a tentacle, claws, a sleeve's small hand. */
++const PLAIN = { part: "armL" } as const;
++const OTHERS: Partial<Record<CharacterId, RodPaw>> = {
++  terradon: { ...ARM, fist: [74, 152] },
++  duskveil: { ...PLAIN, fist: [64, 156], raise: 0.95 },
++  wombolder: { ...PLAIN, fist: [65, 155], raise: 1.1 },
++  pangrove: { ...PLAIN, fist: [70, 156], raise: 1.2 },
++  mossloth: { ...PLAIN, fist: [67.5, 160], raise: 1.1 },
++  halcyra: { ...PLAIN, fist: [66, 157], raise: 1.1 },
++  glacelle: { ...PLAIN, fist: [50, 138], raise: 0.25 },
++  shadopus: { ...PLAIN, fist: [52, 137], raise: 0.2 },
++  // Its wings are its arms and don't turn: one closes round the rod as it is.
++  mystowl: { part: "wings", fist: [57, 150], raise: 0 },
++};
++const pawOf = (id: CharacterId) => OTHERS[id] ?? ARM;
++/** Round the fist, all of the paw (art units): what closes over the grip. */
++const PAW_REACH = 11;
++/** The arm goes along with the rod's swing, by this much of it. */
++const ARM_SWING = 0.5;
++
++/** Lift the rod's paw in `pose`; `swing`: the rod's angle up from its rest. */
++export function holdRod(id: CharacterId, pose: EmotePose, swing: number) {
++  const { part, raise } = pawOf(id);
++  if (part === "armL") pose.armL = raise + swing * ARM_SWING;
++}
++
++/** The middle of the fist of `id`, drawn as `look` (Plaza px): on its rig from
++ *  the front, else where that paw rests on its picture. */
++export function fistOf(id: CharacterId, look: FigureLook) {
++  const { part, fist } = pawOf(id),
++    { A, Ay, tx, ty } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP),
++    pose = look.rig?.pose,
++    arm = look.rig?.rig.parts.find((p) => p.part === part);
++  let x = tx(fist[0]),
++    y = ty(fist[1]);
++  if (pose && arm) {
++    // As drawPlazaRig turns that part.
++    const turn = part === "armL" ? pose.armL : pose.wings,
++      dx = (fist[0] - arm.jx) * A,
++      dy = (fist[1] - arm.jy) * Ay,
++      cos = Math.cos(turn),
++      sin = Math.sin(turn);
++    x = (tx(arm.jx) + dx * cos - dy * sin) * pose.sx + pose.x * 2 * A;
++    y = (ty(arm.jy) + dx * sin + dy * cos) * pose.sy + pose.y * 2 * A;
++  }
++  return { x: look.x + (look.face > 0 ? -x : x), y: look.feet + y };
++}
++
++/** The paw over the grip at `fist`, and its fingers; `along`: the rod's way
++ *  out of it (a unit vector). */
++export function drawGrip(
++  g: CanvasRenderingContext2D,
++  look: FigureLook,
++  fist: { x: number; y: number },
++  along: { x: number; y: number },
++) {
++  // (A picture, until its parts are painted: the rod lies on the paw.)
++  if (look.rig?.rig.view !== "down") return;
++  const { rig, pose } = look.rig,
++    paw = pawOf(rig.id),
++    { A } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP);
++  g.save();
++  g.beginPath();
++  g.arc(fist.x, fist.y, PAW_REACH * A, 0, 7);
++  g.clip();
++  drawPlazaRig(
++    g,
++    rig,
++    pose,
++    look.x,
++    look.feet,
++    PLAZA_SPRITE_PX,
++    PLAZA_SPRITE_TOP,
++    look.face,
++    paw.part,
++  );
++  if (paw.fingers) {
++    // Between three fingers, from the paw's lower edge up over the grip.
++    const down = { x: -along.y * Math.sign(along.x), y: Math.abs(along.x) };
++    g.strokeStyle = "rgba(40,18,24,.5)";
++    g.lineWidth = 0.55;
++    g.lineCap = "round";
++    g.beginPath();
++    for (const at of [-1.1, 1.1]) {
++      const x = fist.x + along.x * at,
++        y = fist.y + along.y * at;
++      g.moveTo(x + down.x * 0.2, y + down.y * 0.2);
++      g.lineTo(x + down.x * 2.7, y + down.y * 2.7);
++    }
++    g.stroke();
++  }
++  g.restore();
++}
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index 3def3490..4321a1e7 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -125,6 +125,7 @@ import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+ import { hideLapTime, showLapTime } from "./plaza-lap-timer";
+ import {
+   drawPlazaRig,
++  idOf,
+   paintRigsAhead,
+   plazaRig,
+   plazaRigsRunning,
+@@ -4337,6 +4338,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+     };
+     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
+     else drawFigure(g, b.look);
++    if (b === P && !photo) fishing.drawRod(g, idOf(b.character), b.look);
+     drawWornFront(g, b, worn);
+     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
+     // tag, so nobody mistakes them for players.
+@@ -4479,6 +4481,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       }
+     }
+     b.rigStep = step; // (tests)
++    if (b === P) fishing.holdRod(rig.id, b.pose);
+     return { pose: b.pose, step };
+   }
+   /**
+@@ -4506,6 +4509,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       },
+       b.gaitPose ?? restPose(),
+     );
++    if (b === P && view === "down") fishing.holdRod(rig.id, b.gaitPose);
+     return { rig, pose: b.gaitPose };
+   }
+   function drawBall(g: CanvasRenderingContext2D) {
+@@ -5620,7 +5624,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
+     }
+     for (const i of sorted) i.draw();
+-    if (!photo) fishing.drawRod(g, P);
++    if (!photo) fishing.drawLine(g, P);
+     BUTTER.forEach((b) => {
+       if (inSeen(seen, b.x, b.y, REACH.butterfly))
+         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+diff --git a/tests/unit/plaza-rod.test.ts b/tests/unit/plaza-rod.test.ts
+new file mode 100644
+index 00000000..82b2dfe1
+--- /dev/null
++++ b/tests/unit/plaza-rod.test.ts
+@@ -0,0 +1,156 @@
++import { CHARACTERS, type CharacterId } from "@arena/shared";
++import { describe, expect, it } from "vitest";
++import { restPose } from "../../apps/client/src/plaza/plaza-emote-moves";
++import type { FigureLook } from "../../apps/client/src/plaza/plaza-figure";
++import { ROD } from "../../apps/client/src/plaza/plaza-fishing";
++import type { PlazaRig } from "../../apps/client/src/plaza/plaza-rig";
++import { drawRodArt } from "../../apps/client/src/plaza/plaza-rod-art";
++import {
++  drawGrip,
++  fistOf,
++  holdRod,
++} from "../../apps/client/src/plaza/plaza-rod-hand";
++
++type M = [number, number, number, number, number, number];
++/** A canvas context that notes its transform at each picture and fill. */
++function recorder() {
++  let m: M = [1, 0, 0, 1, 0, 0];
++  const kept: M[] = [],
++    calls: { what: string; m: M; args: any[] }[] = [];
++  const by = ([a, b, c, d, e, f]: M) => {
++    const [A, B, C, D, E, F] = m;
++    m = [
++      A * a + C * b,
++      B * a + D * b,
++      A * c + C * d,
++      B * c + D * d,
++      A * e + C * f + E,
++      B * e + D * f + F,
++    ];
++  };
++  const own: Record<string, any> = {
++    save: () => kept.push(m),
++    restore: () => (m = kept.pop()!),
++    translate: (x: number, y: number) => by([1, 0, 0, 1, x, y]),
++    scale: (x: number, y: number) => by([x, 0, 0, y, 0, 0]),
++    rotate: (t: number) =>
++      by([Math.cos(t), Math.sin(t), -Math.sin(t), Math.cos(t), 0, 0]),
++    drawImage: (...args: any[]) => calls.push({ what: "image", m, args }),
++    arc: (...args: any[]) => calls.push({ what: "arc", m, args }),
++  };
++  const g = new Proxy(own, {
++    get: (o, k: string) => o[k] ?? (() => {}),
++    set: () => true,
++  }) as unknown as CanvasRenderingContext2D;
++  return { g, calls };
++}
++const on = ([a, b, c, d, e, f]: M, x: number, y: number) => ({
++  x: a * x + c * y + e,
++  y: b * x + d * y + f,
++});
++
++/** A rig of two parts with the arm's joint where the champions have it. */
++function lookOf(id: CharacterId, face: number): FigureLook {
++  const box = { ix: 0, iy: 0, bx: 0, by: 0, bw: 200, bh: 202 },
++    part = (name: string) => ({
++      ...box,
++      part: name,
++      image: { name },
++      iw: 200,
++      ih: 202,
++      jx: 69.9,
++      jy: 129,
++    }),
++    pose = restPose();
++  holdRod(id, pose, 0);
++  return {
++    time: 0,
++    sprite: {} as CanvasImageSource,
++    rig: {
++      rig: {
++        id,
++        view: "down",
++        ready: true,
++        parts: [part("wings"), part("body"), part("armL")],
++        shadow: { cx: 100, cy: 176, rx: 40, ry: 8 },
++        mirrorArms: false,
++      } as unknown as PlazaRig,
++      pose,
++    },
++    x: 300,
++    feet: 500,
++    face,
++    rot: 0,
++    sq: 0,
++    seen: 1,
++  };
++}
++const ALONG = { x: Math.cos(ROD.rest), y: Math.sin(ROD.rest) };
++
++describe("the paw on the fishing rod", () => {
++  it.each(Object.keys(CHARACTERS) as CharacterId[])(
++    "%s holds it out from the body, low",
++    (id) => {
++      const fist = fistOf(id, lookOf(id, 1));
++      // Toward the water, clear of the cheek, off the ground.
++      expect(fist.x - 300).toBeGreaterThan(16);
++      expect(fist.x - 300).toBeLessThan(28);
++      expect(500 - fist.y).toBeGreaterThan(5);
++      expect(500 - fist.y).toBeLessThan(22);
++      // Facing the other way it is the mirror.
++      expect(fistOf(id, lookOf(id, -1)).x).toBeCloseTo(600 - fist.x);
++    },
++  );
++
++  it("closes the paw over the grip where the rig draws it", () => {
++    for (const face of [1, -1]) {
++      const look = lookOf("voltkit", face),
++        pose = look.rig!.pose;
++      Object.assign(pose, { sx: 1.05, sy: 0.93, x: 3, y: -4 });
++      const fist = fistOf("voltkit", look),
++        { g, calls } = recorder();
++      drawGrip(g, look, fist, ALONG);
++      const drawn = calls.filter((c) => c.what === "image");
++      // The arm alone: not the body or the head again over the rod.
++      expect(drawn.map((c) => c.args[0].name)).toEqual(["armL"]);
++      // The fist's own point in that picture lands where the rod starts.
++      const [, x, y, w, h] = drawn[0].args,
++        at = on(drawn[0].m, x + (71.5 / 200) * w, y + (152.5 / 202) * h);
++      expect(at.x).toBeCloseTo(fist.x);
++      expect(at.y).toBeCloseTo(fist.y);
++    }
++  });
++
++  it("lifts with the rod's swing", () => {
++    const look = lookOf("voltkit", 1),
++      rest = fistOf("voltkit", look);
++    holdRod("voltkit", look.rig!.pose, 0.75);
++    expect(fistOf("voltkit", look).y).toBeLessThan(rest.y - 2);
++  });
++
++  it("starts at the resting paw until the parts are painted", () => {
++    const fist = fistOf("voltkit", { ...lookOf("voltkit", 1), rig: null });
++    expect(fist.x - 300).toBeGreaterThan(8);
++    expect(500 - fist.y).toBeLessThan(12);
++  });
++});
++
++describe("the fishing rod", () => {
++  it.each([0, 1])("carries its reel under the seat, bend %d", (bend) => {
++    const { g, calls } = recorder();
++    drawRodArt(g, { length: 84, butt: 12, bend, crank: 0, line: true });
++    // The reel is the first round thing drawn: its middle, a set way from the
++    // rod's curve at the seat.
++    const reel = calls.find((c) => c.what === "arc")!,
++      at = on(reel.m, reel.args[0], reel.args[1]),
++      u = 12.5 / 84,
++      cx = 42 + 4.2 * bend,
++      cy = -84 * 0.234 * bend,
++      seat = {
++        x: 2 * u * (1 - u) * cx + u * u * 84,
++        y: 2 * u * (1 - u) * cy,
++      };
++    expect(Math.hypot(at.x - seat.x, at.y - seat.y)).toBeCloseTo(6.4);
++    expect(at.y).toBeGreaterThan(seat.y);
++  });
++});
+-- 
+2.43.0
+

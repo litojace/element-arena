@@ -1,0 +1,1590 @@
+diff --git a/apps/client/src/plaza/plaza-fishing.ts b/apps/client/src/plaza/plaza-fishing.ts
+index 33f34f6d..d8e89ab6 100644
+--- a/apps/client/src/plaza/plaza-fishing.ts
++++ b/apps/client/src/plaza/plaza-fishing.ts
+@@ -5,7 +5,7 @@
+  * reel, stop); this only shows it. Kept apart from plaza-scene.ts, which
+  * wires it in: the spot (PLAZA_SPOTS "fish") enters the mode, the scene
+  * zooms the camera in on the line while it lasts, and draws the water
+- * (after the pond), the rod (over the bodies) and the catch (over all).
++ * (after the pond), the rod (with the angler), its line (over the bodies) and the catch (over all).
+  *
+  * As in the big games' fishing: the camera comes in close (Genshin Impact's
+  * fishing mode, with its own buttons and a way out), the bobber nibbles
+@@ -19,9 +19,7 @@
+  */
+ import {
+   PLAZA_DOCK,
+-  PLAZA_FISH,
+   PLAZA_FISH_BY_ID,
+-  PLAZA_FISH_RARITY,
+   PLAZA_FISHING,
+   PLAZA_POND,
+   PLAZA_SPOTS,
+@@ -35,17 +33,20 @@ import {
+   type PlazaFight,
+   type PlazaFightRarity,
+ } from "../../../../packages/shared/src/plaza-fight";
+-import { fishArt } from "./plaza-fish-art";
+-import { FISH_TIER_COLOR } from "./fish-tier-color";
++import { leapPicture } from "./plaza-leap-picture";
++import { drawLeap, LEAP_GONE, leapPose, LEAP_SECONDS } from "./plaza-leap";
+ import { buzz } from "../game-feel";
+ import { t, type MessageKey } from "../i18n";
+-import { fishElement, fishName, fishRarity } from "./plaza-words";
++import { fishRarity } from "./plaza-words";
+ import { canvasDisplay } from "../canvas-fonts";
+-import { fadeInOut } from "../animation/fade-curves";
++import { reducedMotion } from "../reduced-motion";
+ import { GFX } from "../hub-art/gfx";
++import type { CharacterId } from "@arena/shared";
++import type { EmotePose } from "./plaza-emote-moves";
++import type { FigureLook } from "./plaza-figure";
+ import type { PlazaRig } from "./plaza-rig";
+-import { rodHand, rodPaw } from "./plaza-rod-hand";
+-import type { PlazaView } from "./plaza-view";
++import { drawRodArt } from "./plaza-rod-art";
++import { drawGrip, fistOf, holdRod } from "./plaza-rod-hand";
+ 
+ /** A line in the player's language (createFishing keeps its own `t`, the
+  * phase's clock). */
+@@ -54,12 +55,12 @@ const words = (key: MessageKey, params?: Record<string, string | number>) =>
+ 
+ export const FISH_SPOT = PLAZA_SPOTS.find((s) => s.id === "fish")!;
+ /**
+- * The rod as held (world px, from the angler's feet): the paw a little
+- * forward and low, the rod 84 long out over the water at rest, its grip
+- * reaching back past the paw.
++ * The rod (world px): 84 long out over the water at rest, its grip reaching
++ * back past the paw that holds it (plaza-rod-hand.ts). `hand`: where most
++ * champions' paws hold it, from the feet.
+  */
+ export const ROD = {
+-  hand: { x: 20, y: 24 },
++  hand: { x: 21, y: 12 },
+   length: 84,
+   butt: 12,
+   rest: -0.62,
+@@ -84,11 +85,11 @@ export function fishingLineZone() {
+     by: B.y,
+   };
+ }
++/** The side of the dock's angler the water is on: 1 right, -1 left. */
++const SIDE = PLAZA_FISHING.bobber.x >= PLAZA_DOCK.stand.x ? 1 : -1;
+ /** The cast: the rod swings back, then the bobber flies (s). */
+ const WIND_SECONDS = 0.28;
+ const FLY_SECONDS = 0.42;
+-/** A caught fish leaps from the water to the angler (s). */
+-const LEAP_SECONDS = 0.9;
+ /** A lost fish: the line comes in slack (LINE_IN_SECONDS), the fish's
+  * shadow darts off across the water and "Missed!" floats up (s). */
+ const MISS_SECONDS = 1.1;
+@@ -133,7 +134,7 @@ export interface FishingDeps {
+   toast(message: string): void;
+   /** A fish came in (after its leap): show the catch card. `first`: new to
+    * the book when it was reeled in. */
+-  caught(fish: PlazaFish, first: boolean): void;
++  caught(fish: PlazaFish, first: boolean, receipt?: string): void;
+   /** Not in the Fish book yet (asked as it is reeled in, before the
+    * server's progress counts it). */
+   isNew(fish: PlazaFish): boolean;
+@@ -174,9 +175,13 @@ export function createFishing(deps: FishingDeps) {
+     /** Waiting: the next nibble, and how far into the current one (s). */
+     nibbleIn = 0,
+     nibbleT = -1,
+-    /** The fish leaping in. */
++    /** The fish leaping in (plaza-leap.ts). */
+     leapFish: PlazaFish | null = null,
+     leapNew = false,
++    /** The fish whose card is open: still in the paws while it fades. */
++    leaving: { fish: PlazaFish; t: number } | null = null,
++    /** This catch's receipt: a prize paid with it names it. */
++    leapReceipt: string | undefined,
+     /** A short word on the HUD after a miss ("Too soon!"…). */
+     note = "",
+     /** The fight to land a hooked fish: its steps, the presses and
+@@ -195,9 +200,50 @@ export function createFishing(deps: FishingDeps) {
+      * fish's escape. The clock runs as ever. */
+     landingHeld = false;
+   const B = PLAZA_FISHING.bobber;
++  /** The rod's tip as last drawn: the line starts there. */
++  let rodTip: { x: number; y: number } | null = null;
+   /** Floats over the angler after a miss (worded once, drawn per frame). */
+   const MISSED = words("plaza.fish.missed");
+ 
++  /** The rod's angle (0 = level toward the water, up is negative) and bend:
++   * held out, swung back on the cast, then whipped forward; bent by a fish. */
++  function rodPose(): { angle: number; bend: number } {
++    switch (phase) {
++      case "cast": {
++        const k = t / WIND_SECONDS;
++        return {
++          angle:
++            k < 1
++              ? ROD.rest - k * 0.75
++              : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0,
++          bend: 0,
++        };
++      }
++      case "bite":
++        return { angle: -0.3 + Math.sin(t * 30) * 0.06, bend: 1 };
++      // Held against the fish, under the close-up as it comes in and goes.
++      case "fight":
++        return { angle: -0.42, bend: 1 };
++      case "miss":
++        return { angle: -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3, bend: 0 };
++      case "leap":
++        return {
++          angle: -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35,
++          bend: 1,
++        };
++      default:
++        return { angle: ROD.rest, bend: 0 };
++    }
++  }
++  /** The reel's crank: it winds the line in after a miss or with a fish. */
++  const crankTurn = () =>
++    0.9 +
++    (phase === "leap"
++      ? Math.min(t, LEAP_SECONDS) * 12
++      : phase === "miss"
++        ? Math.min(t, LINE_IN_SECONDS) * 14
++        : 0);
++
+   const set = (p: FishingPhase) => {
+     phase = p;
+     t = 0;
+@@ -207,6 +253,16 @@ export function createFishing(deps: FishingDeps) {
+     }
+     deps.changed();
+   };
++  /** The fish on its way in is yours: its card opens, and it fades in the
++   * paws (nothing with none on its way). */
++  const handOver = () => {
++    const fish = leapFish;
++    if (!fish) return;
++    leaving = { fish, t };
++    leapFish = null;
++    set("idle");
++    deps.caught(fish, leapNew, leapReceipt);
++  };
+   const lose = (word: string) => {
+     note = word;
+     set("miss");
+@@ -279,6 +335,8 @@ export function createFishing(deps: FishingDeps) {
+           );
+         leapFish = fish;
+         leapNew = deps.isNew(fish);
++        leapReceipt = r.receipt;
++        leapPicture(fish);
+         buzz(30);
+         set("leap");
+       });
+@@ -361,8 +419,9 @@ export function createFishing(deps: FishingDeps) {
+       )
+         deps.socket.emit("plaza-fish", { act: "stop" });
+       active = false;
++      // Caught is caught: its card still opens, with its prize.
++      handOver();
+       phase = "idle";
+-      leapFish = null;
+       fight = null;
+       landing = false;
+       busy = false;
+@@ -416,6 +475,7 @@ export function createFishing(deps: FishingDeps) {
+       }
+     },
+     update(dt: number) {
++      if (leaving && (leaving.t += dt) >= LEAP_GONE) leaving = null;
+       if (!active) return;
+       clock += dt;
+       t += dt;
+@@ -451,10 +511,7 @@ export function createFishing(deps: FishingDeps) {
+           }
+         } else if ((nibbleIn -= dt) <= 0) nibbleT = 0;
+       } else if (phase === "leap" && t >= LEAP_SECONDS) {
+-        const fish = leapFish!;
+-        leapFish = null;
+-        set("idle");
+-        deps.caught(fish, leapNew);
++        handOver();
+       } else if (phase === "miss" && t >= MISS_SECONDS) set("idle");
+     },
+ 
+@@ -465,6 +522,7 @@ export function createFishing(deps: FishingDeps) {
+       phase = "idle";
+       busy = false;
+       leapFish = null;
++      leaving = null;
+       fight = null;
+     },
+     /** On the water, right after the pond: the dock, the bobber and its ripples. */
+@@ -553,91 +611,57 @@ export function createFishing(deps: FishingDeps) {
+       }
+       drawBobber(g, B.x, y, dip);
+     },
+-    /** Over the bodies: the rod in the angler's hands, the line, and "!" over the head. */
+-    drawRod(
++    /** Lift the angler's paw to the rod, in the pose they are drawn in. */
++    holdRod(rig: PlazaRig, pose: EmotePose) {
++      if (active) holdRod(rig, pose, SIDE, ROD.rest - rodPose().angle);
++    },
++    /** With the angler's body, drawn as `look`: the rod in their paw. */
++    drawRod(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
++      if (!active) return;
++      const d = SIDE,
++        { angle, bend } = rodPose(),
++        fist = fistOf(id, look, d),
++        along = { x: Math.cos(angle) * d, y: Math.sin(angle) };
++      rodTip = {
++        x: fist.x + along.x * ROD.length,
++        y: fist.y + along.y * ROD.length,
++      };
++      g.save();
++      g.translate(fist.x, fist.y);
++      g.scale(d, 1);
++      g.rotate(angle);
++      drawRodArt(g, {
++        length: ROD.length,
++        butt: ROD.butt,
++        bend,
++        crank: crankTurn(),
++        line: phase !== "idle",
++      });
++      g.restore();
++      drawGrip(g, look, fist, along, d);
++    },
++    /** Over the bodies: the line from the rod's tip, and "Missed!". */
++    drawLine(
+       g: CanvasRenderingContext2D,
+-      me: {
+-        x: number;
+-        y: number;
+-        z: number;
+-        character: string;
+-        view?: PlazaView;
+-      },
+-      rig?: PlazaRig,
++      me: { x: number; y: number; z: number },
+     ) {
+-      if (!active) return;
+-      // Held in the front paw, low at the body's side, so the rod leans out
+-      // over the water and clear of the face (it used to start at the chest
+-      // and run up across the cheek).
+-      const d = B.x >= me.x ? 1 : -1,
+-        paw =
+-          (me.view ?? "down") === "down"
+-            ? rodHand(me.character, rig?.low, rig && rodPaw(rig, d))
+-            : null,
+-        hand = paw ?? ROD.hand,
+-        hx = me.x + d * hand.x,
+-        hy = me.y - hand.y - me.z;
+-      // The rod's angle (0 = level toward the water, up is negative): held
+-      // out, swung back on the cast, then whipped forward; bent on a bite.
+-      let ang: number = ROD.rest;
+-      if (phase === "cast") {
+-        const k = t / WIND_SECONDS;
+-        ang =
+-          k < 1
+-            ? ROD.rest - k * 0.75
+-            : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0;
+-      } else if (phase === "bite") ang = -0.3 + Math.sin(t * 30) * 0.06;
+-      else if (phase === "miss")
+-        ang = -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3;
+-      else if (phase === "leap")
+-        ang = -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35;
+-      const L = ROD.length,
+-        cx = Math.cos(ang) * d,
+-        cy = Math.sin(ang),
+-        tx = hx + cx * L,
+-        ty = hy + cy * L,
+-        // The butt end, a little behind the paw: a grip to hold.
+-        bx0 = hx - cx * ROD.butt,
+-        by0 = hy - cy * ROD.butt;
+-      g.lineCap = "round";
+-      g.strokeStyle = "#6a4426";
+-      g.lineWidth = 3;
+-      g.beginPath();
+-      g.moveTo(hx, hy);
+-      // A bent rod on a bite or a leap: a curve, not a line.
+-      if (phase === "bite" || phase === "leap")
+-        g.quadraticCurveTo(
+-          hx + Math.cos(ang - 0.4) * L * 0.6 * d,
+-          hy + Math.sin(ang - 0.4) * L * 0.6,
+-          tx,
+-          ty,
+-        );
+-      else g.lineTo(tx, ty);
+-      g.stroke();
+-      // The grip (cork) from the butt to the paw, then the reel under it.
+-      g.strokeStyle = "#c98a4e";
+-      g.lineWidth = 4.5;
+-      g.beginPath();
+-      g.moveTo(bx0, by0);
+-      g.lineTo(hx + cx * 3, hy + cy * 3);
+-      g.stroke();
+-      g.fillStyle = "#3a2a1a";
+-      g.beginPath();
+-      g.arc(hx + cx * 6 - cy * d * 4, hy + cy * 6 + Math.abs(cx) * 4, 3, 0, 7);
+-      g.fill();
+-      // The line: to the bobber in flight, on the water, or to the leaping fish.
++      if (!active || !rodTip) return;
++      const { x: tx, y: ty } = rodTip;
++      // To the bobber in flight, on the water, or to the leaping fish.
+       let bx = B.x,
+         by = B.y,
+-        line = phase !== "idle";
++        line = phase !== "idle",
++        lineAlpha = 0.8;
+       if (phase === "cast") {
+         const k = Math.max(0, (t - WIND_SECONDS) / FLY_SECONDS);
+         bx = tx + (B.x - tx) * k;
+         by = ty + (B.y - ty) * k - Math.sin(k * Math.PI) * 70;
+         if (k <= 0) line = false;
+       } else if (phase === "leap") {
+-        const p = leapPoint(t / LEAP_SECONDS, me);
++        const p = leapPose(t, B, me, reducedMotion());
+         bx = p.x;
+         by = p.y;
++        lineAlpha *= p.line;
+       } else if (phase === "miss") {
+         const k = Math.min(1, t / LINE_IN_SECONDS);
+         bx = B.x + (tx - B.x) * k;
+@@ -645,7 +669,7 @@ export function createFishing(deps: FishingDeps) {
+         if (k >= 1) line = false;
+       }
+       if (line) {
+-        g.strokeStyle = "rgba(255,255,255,.8)";
++        g.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
+         g.lineWidth = 1;
+         g.beginPath();
+         g.moveTo(tx, ty);
+@@ -671,6 +695,12 @@ export function createFishing(deps: FishingDeps) {
+         g.fillText(MISSED, me.x, y);
+         g.restore();
+       }
++    },
++    /** The bite's signal, over the night too: never dimmed by it. */
++    drawSignal(
++      g: CanvasRenderingContext2D,
++      me: { x: number; y: number; z: number },
++    ) {
+       // "!" over the angler's head while the bite lasts.
+       if (phase === "bite" && t < PLAZA_FISHING.windowMs / 1000) {
+         const s = 1 + Math.max(0, 0.35 - t) * 1.5,
+@@ -708,59 +738,17 @@ export function createFishing(deps: FishingDeps) {
+         g.restore();
+       }
+     },
+-    /** Over everything: the fish leaping out of the water on a catch. */
++    /** Over everything: a caught fish, from the water into the paws. */
+     drawCatch(
+       g: CanvasRenderingContext2D,
+       me: { x: number; y: number; z: number },
+     ) {
+-      if (!active || phase !== "leap" || !leapFish) return;
+-      const k = Math.min(1, t / LEAP_SECONDS),
+-        p = leapPoint(k, me),
+-        img = fishImage(leapFish),
+-        w = 54,
+-        h = 34;
+-      if (!deps.low()) {
+-        // A splash where it left the water, sparkles round it.
+-        const s = Math.min(1, t / 0.4);
+-        if (s < 1) {
+-          g.strokeStyle = `rgba(255,255,255,${0.85 * (1 - s)})`;
+-          g.lineWidth = 3;
+-          g.beginPath();
+-          g.ellipse(B.x, B.y + 2, 10 + s * 36, 4 + s * 12, 0, 0, 7);
+-          g.stroke();
+-        }
+-        g.fillStyle = FISH_TIER_COLOR[leapFish.rarity];
+-        for (let i = 0; i < 5; i++) {
+-          const a = clock * 6 + (i * Math.PI * 2) / 5,
+-            r = 30 + Math.sin(clock * 9 + i) * 4;
+-          // They gather as it leaps and fade as it lands (never pop).
+-          g.globalAlpha = 0.8 * fadeInOut(k, 0.1, 0.15);
+-          g.beginPath();
+-          g.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.7, 2.5, 0, 7);
+-          g.fill();
+-        }
+-        g.globalAlpha = 1;
+-      }
+-      if (img.complete && img.naturalWidth) {
+-        g.save();
+-        g.translate(p.x, p.y);
+-        // Head first along its arc, flipping to face the angler.
+-        const d = me.x >= B.x ? 1 : -1;
+-        g.rotate((k - 0.5) * 1.2 * d);
+-        g.scale(d, 1);
+-        g.drawImage(img, -w / 2, -h / 2, w, h);
+-        g.restore();
+-      }
++      const style = { low: deps.low(), still: reducedMotion() };
++      if (active && phase === "leap" && leapFish)
++        drawLeap(g, leapFish, t, B, me, style);
++      else if (leaving) drawLeap(g, leaving.fish, leaving.t, B, me, style);
+     },
+   };
+-
+-  /** The leaping fish's place, from the bobber up and over to the angler. */
+-  function leapPoint(k: number, me: { x: number; y: number; z: number }) {
+-    const e = 1 - (1 - k) * (1 - k),
+-      x = B.x + (me.x - B.x) * e * 0.8,
+-      y = B.y + (me.y - me.z - 70 - B.y) * e - Math.sin(k * Math.PI) * 50;
+-    return { x, y };
+-  }
+ }
+ 
+ function drawBobber(
+@@ -787,25 +775,6 @@ function drawBobber(
+   g.stroke();
+ }
+ 
+-/** The fish's picture for the canvas (its Fish book art), made once. */
+-const images = new Map<string, HTMLImageElement>();
+-function fishImage(f: PlazaFish) {
+-  let img = images.get(f.id);
+-  if (!img) {
+-    img = new Image();
+-    img.src =
+-      "data:image/svg+xml;charset=utf-8," +
+-      encodeURIComponent(
+-        fishArt(f, true).replace(
+-          "<svg ",
+-          '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="80" ',
+-        ),
+-      );
+-    images.set(f.id, img);
+-  }
+-  return img;
+-}
+-
+ /** The dock's near edge, in px below its deck. */
+ const DOCK_EDGE = 6;
+ /**
+@@ -860,35 +829,3 @@ export function dockSprite() {
+ function drawDock(g: CanvasRenderingContext2D) {
+   GFX.blit(g, dockSprite(), PLAZA_DOCK.x0, PLAZA_DOCK.y0);
+ }
+-
+-const esc = (s: string) =>
+-  s.replace(
+-    /[&<>"']/g,
+-    (c) =>
+-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+-        c
+-      ]!,
+-  );
+-/** The Fish book's cards and its "caught / all" count, from the progress. */
+-export function fishBook(book: Record<string, number> | undefined) {
+-  const seen = (f: PlazaFish) => book?.[f.id] !== undefined;
+-  const caught = PLAZA_FISH.filter(seen).length;
+-  const cards = PLAZA_FISH.map((f) => {
+-    const known = seen(f),
+-      r = PLAZA_FISH_RARITY[f.rarity],
+-      when =
+-        f.time === "night"
+-          ? words("plaza.fish.nightOnly")
+-          : f.time === "day"
+-            ? words("plaza.fish.dayOnly")
+-            : "";
+-    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(fishName(f)) : "???"}</b><small><span class="rar">${fishRarity(f.rarity)}</span>${known ? ` · ${esc(fishElement(f))}` : ""}</small><small>${!known ? when || words("plaza.fish.notCaught") : book![f.id] ? words("plaza.fish.caughtTimes", { n: book![f.id] }) : words("plaza.fish.caught")}</small>${known ? "" : `<small class="first">${words("plaza.fish.firstCoins", { coins: r.firstCoins })}</small>`}</li>`;
+-  }).join("");
+-  return { caught, total: PLAZA_FISH.length, html: cards };
+-}
+-/** The card that pops up with a catch: the fish, its name and rarity, and
+- * its first-catch coins when it is new to the book. */
+-export function catchCard(f: PlazaFish, first = false) {
+-  const r = PLAZA_FISH_RARITY[f.rarity];
+-  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? `<span class="badge">${words("plaza.fish.new")}</span>` : ""}${fishArt(f, true)}<small>${words(first ? "plaza.fish.firstCatch" : "plaza.fish.youCaught")}</small><b>${esc(fishName(f))}</b><span class="meta"><i>${fishRarity(f.rarity)}</i> · ${esc(fishElement(f))}</span>${first ? `<em>${words("plaza.coins", { coins: r.firstCoins })}</em>` : ""}</div>`;
+-}
+diff --git a/apps/client/src/plaza/plaza-gait.ts b/apps/client/src/plaza/plaza-gait.ts
+index f34aa32f..adbeda92 100644
+--- a/apps/client/src/plaza/plaza-gait.ts
++++ b/apps/client/src/plaza/plaza-gait.ts
+@@ -31,8 +31,6 @@ import { HOVERING } from "../creature-design";
+ import type { CharacterId } from "@arena/shared";
+ import { MIN_WIDTH } from "../animation/champion-moves";
+ import { CALM_SIZE, restPose, type EmotePose } from "./plaza-emote-moves";
+-import type { Arm } from "./plaza-arms";
+-import { holdRod } from "./plaza-rod-hand";
+ import type { PlazaView } from "./plaza-view";
+ 
+ /** Steps: radians a second, as the walk's bob (plaza-scene.ts). */
+@@ -54,8 +52,6 @@ export interface GaitInput {
+   view: PlazaView;
+   id: CharacterId;
+   calm?: boolean;
+-  /** It fishes: the paw nearer the water, which holds the rod. */
+-  rod?: Arm;
+   /** The prop paw's range (PlazaRig.prop). */
+   prop?: { front: number; swing: number; side: number; sideSwing: number };
+ }
+@@ -146,7 +142,6 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
+       : [o.prop.front, o.prop.swing];
+     out.armR = clamp(out.armR * 0.5, mid - range, mid + range);
+   }
+-  if (o.rod && o.view === "down") holdRod(o.id, out, o.rod);
+   out.sx = Math.max(MIN_WIDTH, 1 + out.sq * 0.8);
+   out.sy = 1 - out.sq;
+   out.mood = "normal";
+diff --git a/apps/client/src/plaza/plaza-rig.ts b/apps/client/src/plaza/plaza-rig.ts
+index e9a32dac..418244fc 100644
+--- a/apps/client/src/plaza/plaza-rig.ts
++++ b/apps/client/src/plaza/plaza-rig.ts
+@@ -137,7 +137,8 @@ export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
+ /** Every view a fighter is drawn in. */
+ const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
+ 
+-const idOf = (character: string) =>
++/** The champion a body is drawn as (Voltkit for one we don't know). */
++export const idOf = (character: string) =>
+   (Object.hasOwn(CHARACTERS, character) ? character : "voltkit") as CharacterId;
+ const keyOf = (id: CharacterId, look: SkinLook | null, view: PlazaView) =>
+   `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${view}`;
+@@ -306,7 +307,8 @@ export function poseOffGround(pose: EmotePose, face: number) {
+  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
+  * art's 200-unit width, `top` the sprite frame's top above the feet in
+  * sprite widths (PLAZA_SPRITE_TOP; its 202 units are PLAZA_SPRITE_TALL·s
+- * high), mirrored to face right when `face` > 0, as the sprite is.
++ * high), mirrored to face right when `face` > 0, as the sprite is. `only`:
++ * that arm by itself, where it is on the whole fighter.
+  */
+ export function drawPlazaRig(
+   g: CanvasRenderingContext2D,
+@@ -317,6 +319,7 @@ export function drawPlazaRig(
+   s: number,
+   top: number,
+   face: number,
++  only?: Arm,
+ ) {
+   const { A, Ay, tx, ty } = rigScale(s, top),
+     R = 2 * A; // a rig unit is half an art unit
+@@ -335,6 +338,7 @@ export function drawPlazaRig(
+   }
+   const arms = rigArms(rig, pose);
+   for (const p of rig.parts) {
++    if (only && p.arm !== only) continue;
+     const arm = p.arm ? arms[p.arm] : null,
+       art = (arm?.raised && p.raised) || (face > 0 && p.fromRight) || p;
+     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
+diff --git a/apps/client/src/plaza/plaza-rod-art.ts b/apps/client/src/plaza/plaza-rod-art.ts
+new file mode 100644
+index 00000000..204096ea
+--- /dev/null
++++ b/apps/client/src/plaza/plaza-rod-art.ts
+@@ -0,0 +1,271 @@
++/**
++ * The fishing rod an angler holds in the Plaza (plaza-fishing.ts): a wooden
++ * blank with its grain, red thread at the line's guides, a cork grip and a
++ * small round reel with a crank. The same tackle as the fight's close-up
++ * (fight/rod.ts), at the size it has in the world.
++ *
++ * Drawn from the paw that holds it (0, 0) out to the tip along +x, the reel's
++ * side down (+y); the caller turns and mirrors it. One rod a frame: a few
++ * dozen small fills, no gradients made anew and no glow.
++ */
++type G = CanvasRenderingContext2D;
++
++const INK = "#2c1a10";
++/** The outline past the wood (world px): a champion's own line at this size. */
++const EDGE = 0.7;
++/** Along the rod (px from the paw): the cork, the reel's seat, the guides. */
++const CORK_END = 8,
++  SEAT = { from: 8, to: 17 },
++  REEL = { drop: 6.4, r: 4.1 },
++  GUIDES = [33, 49, 62, 72, 79];
++
++export interface RodShape {
++  /** Paw to tip, and how far the grip reaches back past the paw (px). */
++  length: number;
++  butt: number;
++  /** How far it bends under a fish: 0 straight, 1 the most. */
++  bend: number;
++  /** The reel's crank (radians). */
++  crank: number;
++  /** The line runs through the guides (it is out). */
++  line: boolean;
++}
++
++/** The rod's middle at `x` px along it: a curve that ends at the tip. */
++function curve({ length: L, bend }: RodShape) {
++  // Bent, its middle lifts as the tip is pulled down.
++  const cx = L * 0.5 + L * 0.05 * bend,
++    cy = -L * 0.234 * bend;
++  return (x: number) => {
++    if (x <= 0) {
++      // The grip runs straight on, the way the rod leaves the paw.
++      const k = Math.hypot(cx, cy);
++      return { x: (x * cx) / k, y: (x * cy) / k, nx: -cy / k, ny: cx / k };
++    }
++    const u = Math.min(1, x / L),
++      dx = 2 * (1 - u) * cx + 2 * u * (L - cx),
++      dy = 2 * (1 - u) * cy - 2 * u * cy,
++      k = Math.hypot(dx, dy) || 1;
++    return {
++      x: 2 * u * (1 - u) * cx + u * u * L,
++      y: 2 * u * (1 - u) * cy,
++      // Its underside.
++      nx: -dy / k,
++      ny: dx / k,
++    };
++  };
++}
++
++export function drawRodArt(g: G, rod: RodShape) {
++  const at = curve(rod),
++    L = rod.length;
++  /** Half its thickness at x: the blank thins to the tip. */
++  const half = (x: number) => 1.75 - 1.2 * Math.max(0, x / L) ** 0.8;
++  /** A strip along it, between two offsets across it. */
++  const strip = (
++    x0: number,
++    x1: number,
++    a: (x: number) => number,
++    b: (x: number) => number,
++    fill: string,
++  ) => {
++    const n = Math.max(1, Math.ceil((x1 - x0) / 7));
++    g.beginPath();
++    for (let i = 0; i <= n; i++) {
++      const x = x0 + ((x1 - x0) * i) / n,
++        p = at(x);
++      g.lineTo(p.x + p.nx * a(x), p.y + p.ny * a(x));
++    }
++    for (let i = n; i >= 0; i--) {
++      const x = x0 + ((x1 - x0) * i) / n,
++        p = at(x);
++      g.lineTo(p.x + p.nx * b(x), p.y + p.ny * b(x));
++    }
++    g.closePath();
++    g.fillStyle = fill;
++    g.fill();
++  };
++  /** A round length: inked, its colour, shaded below and lit on top. */
++  const turned = (
++    x0: number,
++    x1: number,
++    r: (x: number) => number,
++    colour: string,
++  ) => {
++    strip(
++      x0 - EDGE,
++      x1 + EDGE,
++      (x) => -r(x) - EDGE,
++      (x) => r(x) + EDGE,
++      INK,
++    );
++    strip(
++      x0,
++      x1,
++      (x) => -r(x),
++      (x) => r(x),
++      colour,
++    );
++    strip(
++      x0,
++      x1,
++      (x) => r(x) * 0.25,
++      (x) => r(x),
++      "rgba(46,22,10,.36)",
++    );
++    strip(
++      x0,
++      x1,
++      (x) => -r(x) * 0.72,
++      (x) => -r(x) * 0.2,
++      "rgba(255,238,204,.5)",
++    );
++  };
++
++  g.lineCap = "round";
++  g.lineJoin = "round";
++  // The reel hangs under its seat, whichever way the rod bends there.
++  const seat = at((SEAT.from + SEAT.to) / 2),
++    turn = Math.atan2(-seat.nx, seat.ny),
++    spool = {
++      x: seat.x + seat.nx * REEL.drop,
++      y: seat.y + seat.ny * REEL.drop,
++    };
++  g.save();
++  g.translate(seat.x, seat.y);
++  g.rotate(turn);
++  drawReel(g, rod.crank);
++  g.restore();
++  // The blank: brown wood and two long streaks of its grain.
++  turned(SEAT.to, L, half, "#8a5630");
++  for (const [from, to, off] of [
++    [20, 45, 0.05],
++    [38, 66, 0.4],
++  ])
++    strip(
++      from,
++      to,
++      (x) => half(x) * off - 0.14,
++      (x) => half(x) * off + 0.14,
++      "rgba(66,34,14,.7)",
++    );
++  // The line's guides: rings under the rod, bound with red thread.
++  const eye = (x: number) => {
++    const p = at(x),
++      drop = half(x) + 1.7 - x / 90;
++    return { x: p.x + p.nx * drop, y: p.y + p.ny * drop, r: 1.75 - x / 90 };
++  };
++  if (rod.line) {
++    g.strokeStyle = "rgba(255,255,255,.85)";
++    g.lineWidth = 0.55;
++    g.beginPath();
++    g.moveTo(
++      spool.x + (seat.ny - seat.nx) * 2.4,
++      spool.y - (seat.nx + seat.ny) * 2.4,
++    );
++    for (const x of GUIDES) {
++      const e = eye(x);
++      g.lineTo(e.x, e.y);
++    }
++    const tip = at(L);
++    g.lineTo(tip.x, tip.y);
++    g.stroke();
++  }
++  for (const x of GUIDES) {
++    const e = eye(x);
++    for (const [colour, width] of [
++      [INK, 1.3],
++      ["#e4e8f0", 0.6],
++    ] as const) {
++      g.strokeStyle = colour;
++      g.lineWidth = width;
++      g.beginPath();
++      g.arc(e.x, e.y, e.r, 0, 7);
++      g.stroke();
++    }
++    strip(
++      x - 1.5,
++      x + 1.5,
++      (u) => -half(u) - 0.25,
++      (u) => half(u) + 0.25,
++      "#b8362e",
++    );
++  }
++  // The reel's seat: dark metal, a brass ring at each end.
++  turned(SEAT.from, SEAT.to, () => 1.9, "#5a525e");
++  for (const x of [SEAT.from + 0.6, SEAT.to - 0.6])
++    turned(x - 0.55, x + 0.55, () => 2.25, "#dcb45c");
++  // The cork, its glued rings, and a dark cap on the butt.
++  const cork = (x: number) => 2.35 + 0.25 * Math.cos(x * 0.28);
++  turned(-rod.butt, CORK_END, cork, "#dcae74");
++  g.strokeStyle = "rgba(112,66,30,.75)";
++  g.lineWidth = 0.4;
++  g.beginPath();
++  for (let x = 3 - rod.butt; x < CORK_END - 1; x += 2.9) {
++    const p = at(x);
++    g.moveTo(p.x - p.nx * 2.2, p.y - p.ny * 2.2);
++    g.lineTo(p.x + p.nx * 2.2, p.y + p.ny * 2.2);
++  }
++  g.stroke();
++  turned(-rod.butt, 1.6 - rod.butt, () => 2.5, "#5b3620");
++}
++
++/** The reel, hanging on its foot under the seat's middle (0, 0). */
++function drawReel(g: G, crank: number) {
++  const { drop: y, r } = REEL,
++    x = 0;
++  for (const [colour, width] of [
++    [INK, 3.2],
++    ["#8d8592", 1.8],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.lineWidth = width;
++    g.beginPath();
++    g.moveTo(x, 1);
++    g.lineTo(x, y);
++    g.stroke();
++  }
++  const disc = (cx: number, cy: number, rad: number, colour: string) => {
++    g.beginPath();
++    g.arc(cx, cy, rad, 0, 7);
++    g.fillStyle = colour;
++    g.fill();
++  };
++  // Its rim, lit from above and shaded below, and the wound line in it.
++  disc(x, y, r + EDGE, INK);
++  disc(x, y, r, "#77707e");
++  g.lineWidth = 0.8;
++  for (const [from, to, colour] of [
++    [3.5, 5.6, "#d9d3da"],
++    [0.4, 2.5, "#443d4a"],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.beginPath();
++    g.arc(x, y, r - 0.5, from, to);
++    g.stroke();
++  }
++  disc(x, y, 2.75, INK);
++  disc(x, y, 2.35, "#efe3c4");
++  g.strokeStyle = "rgba(120,84,44,.7)";
++  g.lineWidth = 0.3;
++  g.beginPath();
++  g.arc(x, y, 1.7, 0, 7);
++  g.stroke();
++  // The crank and its red knob.
++  const kx = x + Math.cos(crank) * 4.6,
++    ky = y + Math.sin(crank) * 4.6;
++  for (const [colour, width] of [
++    [INK, 2],
++    ["#e6e2dc", 0.9],
++  ] as const) {
++    g.strokeStyle = colour;
++    g.lineWidth = width;
++    g.beginPath();
++    g.moveTo(x, y);
++    g.lineTo(kx, ky);
++    g.stroke();
++  }
++  disc(kx, ky, 1.95, INK);
++  disc(kx, ky, 1.35, "#c23f34");
++  disc(kx - 0.4, ky - 0.45, 0.45, "rgba(255,255,255,.75)");
++}
+diff --git a/apps/client/src/plaza/plaza-rod-hand.ts b/apps/client/src/plaza/plaza-rod-hand.ts
+index 6b3f952b..86ee8140 100644
+--- a/apps/client/src/plaza/plaza-rod-hand.ts
++++ b/apps/client/src/plaza/plaza-rod-hand.ts
+@@ -1,74 +1,172 @@
+ /**
+- * The paw that holds the fishing rod. A 2.0 champion's paw rests at its hip,
+- * under a head wide enough for the rod to cross its cheek: it lifts the paw
+- * nearer the water and the rod starts in it. Today's champions hold the rod
+- * where they always did (plaza-fishing.ts, ROD).
++ * The paw that holds the fishing rod: the one nearer the water, lifted out
++ * from the body so the rod clears the face, and closed round the grip. The
++ * body is drawn, then the rod from its fist (`fistOf`), then the paw again
++ * over the grip (`drawGrip`), so the rod goes through the paw.
+  */
+ import type { CharacterId } from "@arena/shared";
+-import { risingArms } from "../animation/assets";
+-import { redesignOf } from "../champion-redesign/registry";
++import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
++import type { EmotePose } from "./plaza-emote-moves";
++import type { FigureLook } from "./plaza-figure";
+ import {
+   freePaw,
+   mirroredArm,
+   otherPawHolds,
+-  plazaArms,
+   plazaDesign,
+-  plazaProp,
+   rodRaise,
+   type Arm,
+-  type LowArms,
++  type ArmPose,
+ } from "./plaza-arms";
+-import {
+-  knownCharacter,
+-  PLAZA_SPRITE_PX,
+-  PLAZA_SPRITE_TOP,
+-} from "./plaza-cosmetics";
+-import { restPose, type EmotePose } from "./plaza-emote-moves";
+-import { rigScale } from "./plaza-rig";
++import { drawPlazaRig, rigArms, rigScale, type PlazaRig } from "./plaza-rig";
++
++interface RodPaw {
++  /** The middle of the fist with the arm at rest (art units). */
++  fist: readonly [x: number, y: number];
++  /** How far the arm lifts to hold the rod (radians). */
++  raise: number;
++  /** A round paw: its fingers show, closed over the grip. */
++  fingers?: boolean;
++}
++/** Today's champions. An arm that hangs at the side, as most do. */
++const ARM: RodPaw = {
++  fist: [71.5, 152.5],
++  raise: 1.2,
++  fingers: true,
++};
++/** Paws of another shape: a wing, a tentacle, claws, a sleeve's small hand. */
++const PLAIN = {};
++const OTHERS: Partial<Record<CharacterId, RodPaw>> = {
++  terradon: { ...ARM, fist: [74, 152] },
++  duskveil: { ...PLAIN, fist: [64, 156], raise: 0.95 },
++  wombolder: { ...PLAIN, fist: [65, 155], raise: 1.1 },
++  pangrove: { ...PLAIN, fist: [70, 156], raise: 1.2 },
++  mossloth: { ...PLAIN, fist: [67.5, 160], raise: 1.1 },
++  halcyra: { ...PLAIN, fist: [66, 157], raise: 1.1 },
++  glacelle: { ...PLAIN, fist: [50, 138], raise: 0.25 },
++  shadopus: { ...PLAIN, fist: [52, 137], raise: 0.2 },
++  // Its wings are its arms and don't turn: one closes round the rod as it is.
++  mystowl: { fist: [57, 150], raise: 0 },
++};
++const pawOf = (id: CharacterId) => OTHERS[id] ?? ARM;
++/** Round the fist, all of the paw (art units): what closes over the grip. */
++const PAW_REACH = 11;
++/** The arm goes along with the rod's swing, by this much of it. */
++const ARM_SWING = 0.5;
+ 
+ /** Which paw is nearer the water for a fighter facing `face`: the free one, or
+  *  the other for a robe that is never mirrored (plaza-one-way.ts). */
+ export const rodPaw = (rig: { oneWay: boolean }, face: number): Arm =>
+   rig.oneWay && face > 0 ? "armR" : "armL";
+ 
+-/** Lift that paw of `pose` to the rod, if this champion does. One that holds
+- *  something already stays down with it. */
+-export function holdRod(id: CharacterId, pose: EmotePose, paw: Arm) {
+-  const redesign = redesignOf(id);
+-  if (!redesign) return;
+-  if (paw === "armL") pose.armL = rodRaise(id);
+-  else if (!otherPawHolds({ id, prop: plazaProp(id, redesign) }))
+-    pose.armR = -rodRaise(id);
++type Holder = Pick<PlazaRig, "id" | "oneWay" | "redesign" | "prop">;
++/** Lift the rod's paw in `pose`, for an angler facing `face`; `swing`: the
++ *  rod's angle up from its rest. A right paw that holds something of its own
++ *  stays down with it. */
++export function holdRod(
++  rig: Holder,
++  pose: EmotePose,
++  face: number,
++  swing: number,
++) {
++  const paw = rodPaw(rig, face),
++    raise = rig.redesign ? rodRaise(rig.id) : pawOf(rig.id).raise,
++    lift = raise + (raise ? swing * ARM_SWING : 0);
++  if (paw === "armL") pose.armL = lift;
++  else if (!otherPawHolds(rig)) pose.armR = -lift;
+ }
+ 
+-/** Where that paw is: how far out toward the water and up from the feet
+- *  (Plaza px). Null for a champion that holds the rod the old way. `low`: the
+- *  paws that hold a costume's thing up, which stay down with the rod too. */
+-export function rodHand(character: string, low?: LowArms, paw: Arm = "armL") {
+-  const id = knownCharacter(character),
+-    redesign = id && plazaDesign(id);
+-  if (!id || !redesign) return null;
+-  const pose = restPose();
+-  holdRod(id, pose, paw);
+-  const rising = risingArms(id, "down");
+-  const arms = plazaArms(
+-    {
+-      view: "down",
+-      redesign,
+-      drawn: { armL: rising.includes("armL"), armR: rising.includes("armR") },
+-      holds: !!plazaProp(id, redesign),
+-      low,
+-      mirrored: false,
+-    },
++/** The rod's paw on `look`, for an angler facing `face`. (Drawn facing the
++ *  other way, it is a robe that is never mirrored.) */
++const pawOn = (look: FigureLook, face: number) =>
++  rodPaw({ oneWay: look.face !== face }, face);
++
++/** The middle of the fist on the art (art units), for an angler facing `face`
++ *  drawn as `look`. */
++function fistOnArt(id: CharacterId, look: FigureLook, face: number) {
++  const paw = pawOn(look, face),
++    right = paw === "armR",
++    // The art is the same either side of its middle.
++    side = (x: number) => (right ? 200 - x : x),
++    redesign = plazaDesign(id),
++    { fist } = pawOf(id),
++    rested = redesign && freePaw(id, redesign, RESTING),
++    rest = rested ?? { x: fist[0], y: fist[1] },
++    still = { x: side(rest.x), y: rest.y };
++  if (look.rig?.rig.view !== "down") return still;
++  const { rig, pose } = look.rig,
++    arm = rigArms(rig, pose)[paw];
++  if (redesign) {
++    const at = freePaw(id, redesign, right ? mirroredArm(arm) : arm);
++    return at ? { x: side(at.x), y: at.y } : still;
++  }
++  const part = rig.parts.find((p) => p.part === paw);
++  if (!part) return still;
++  // As drawPlazaRig turns that part.
++  const cos = Math.cos(arm.rotation),
++    sin = Math.sin(arm.rotation);
++  return {
++    x: part.jx + (still.x - part.jx) * cos - (still.y - part.jy) * sin,
++    y: part.jy + (still.x - part.jx) * sin + (still.y - part.jy) * cos,
++  };
++}
++const RESTING: ArmPose = { x: 0, rotation: 0, scaleY: 1, raised: false };
++
++/** The middle of the fist of `id`, drawn as `look` (Plaza px): on its rig from
++ *  the front, else where that paw rests on its picture. */
++export function fistOf(id: CharacterId, look: FigureLook, face: number) {
++  const { A, tx, ty } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP),
++    { sx, sy, x, y } = look.rig?.pose ?? { sx: 1, sy: 1, x: 0, y: 0 },
++    at = fistOnArt(id, look, face),
++    out = tx(at.x) * sx + x * 2 * A;
++  return {
++    x: look.x + (look.face > 0 ? -out : out),
++    y: look.feet + ty(at.y) * sy + y * 2 * A,
++  };
++}
++
++/** The paw over the grip at `fist`, and its fingers; `along`: the rod's way
++ *  out of it (a unit vector). */
++export function drawGrip(
++  g: CanvasRenderingContext2D,
++  look: FigureLook,
++  fist: { x: number; y: number },
++  along: { x: number; y: number },
++  face: number,
++) {
++  // (A picture, until its parts are painted: the rod lies on the paw.)
++  if (look.rig?.rig.view !== "down") return;
++  const { rig, pose } = look.rig,
++    paw = pawOf(rig.id),
++    { A } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP);
++  g.save();
++  g.beginPath();
++  g.arc(fist.x, fist.y, PAW_REACH * A, 0, 7);
++  g.clip();
++  drawPlazaRig(
++    g,
++    rig,
+     pose,
++    look.x,
++    look.feet,
++    PLAZA_SPRITE_PX,
++    PLAZA_SPRITE_TOP,
++    look.face,
++    pawOn(look, face),
+   );
+-  const at = freePaw(
+-    id,
+-    redesign,
+-    paw === "armL" ? arms.armL : mirroredArm(arms.armR),
+-  );
+-  if (!at) return null;
+-  // The art faces left, so its free paw is on that side.
+-  const { tx, ty } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP);
+-  return { x: -tx(at.x), y: -ty(at.y) };
++  if (paw.fingers) {
++    // Between three fingers, from the paw's lower edge up over the grip.
++    const down = { x: -along.y * Math.sign(along.x), y: Math.abs(along.x) };
++    g.strokeStyle = "rgba(40,18,24,.5)";
++    g.lineWidth = 0.55;
++    g.lineCap = "round";
++    g.beginPath();
++    for (const at of [-1.1, 1.1]) {
++      const x = fist.x + along.x * at,
++        y = fist.y + along.y * at;
++      g.moveTo(x + down.x * 0.2, y + down.y * 0.2);
++      g.lineTo(x + down.x * 2.7, y + down.y * 2.7);
++    }
++    g.stroke();
++  }
++  g.restore();
+ }
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index 16736818..d92895f5 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -125,6 +125,7 @@ import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+ import { hideLapTime, showLapTime } from "./plaza-lap-timer";
+ import {
+   drawPlazaRig,
++  idOf,
+   paintRigsAhead,
+   plazaRig,
+   plazaRigsRunning,
+@@ -141,7 +142,6 @@ import {
+ import { standsTurned } from "./plaza-arms";
+ import { pairMeet } from "./plaza-clap";
+ import { artSide, oneWayViews } from "./plaza-one-way";
+-import { rodPaw } from "./plaza-rod-hand";
+ import { gaitPose } from "./plaza-gait";
+ import { fitPlazaToScreen } from "./plaza-screen-size";
+ import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
+@@ -175,7 +175,6 @@ import "./plaza.css";
+ import { t } from "../i18n";
+ import { EMOTE_KEYS, PLAZA_HTML, wheelStickers } from "./plaza-markup";
+ import {
+-  fishTitle,
+   fishName,
+   fitText,
+   folkName,
+@@ -188,12 +187,15 @@ import {
+   spotLabel,
+ } from "./plaza-words";
+ import { fadeIn } from "../ui/motion";
++import { keepTabIn } from "../ui/keep-tab";
++import { titleName } from "../cosmetic-names";
+ import { setInner } from "../ui/patch";
+ import { memoryConstrained, sceneDensity } from "../render-budget";
+ import { FrameCap } from "../frame-cap";
+ import { LowPace } from "./plaza-low-pace";
+ import { PreviewPerf } from "../preview-perf";
+ import { sceneLines, setPerfSource } from "../perf-hud";
++import { StayPace } from "../perf/stay-pace";
+ import { depthSort, slices, spot } from "./plaza-depth";
+ import {
+   PET_MEET,
+@@ -206,7 +208,7 @@ import {
+ } from "./plaza-pets";
+ import { petBadge, petLine } from "../pets/pet-badge";
+ import { petMoves } from "../pets/pet-rig";
+-import { createFightView } from "./plaza-fight-view";
++import { createFightView, type FightFrame } from "./plaza-fight-view";
+ import { plazaPath } from "./plaza-path";
+ import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
+ import { PlazaPrediction } from "./plaza-predict";
+@@ -227,10 +229,12 @@ import {
+   fishingFrame,
+   fishingLineZone,
+   FISH_SPOT,
+-  catchCard,
+   createFishing,
+-  fishBook,
++  type FightView,
+ } from "./plaza-fishing";
++import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
++import { createCatchCard } from "./plaza-catch-card";
++import { createHeadline } from "./plaza-headline";
+ import { drawGroundMarks } from "./plaza-ground-marks";
+ import { drawGoalTally } from "./plaza-goal-tally";
+ import {
+@@ -750,6 +754,13 @@ export function openPlaza(options: PlazaScreenOptions) {
+       socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
+       return at.s;
+     },
++    hear: (moment, dt) =>
++      options.pitch?.observe(options.onScreen() ? moment : null, dt, {
++        x: P.x,
++        y: P.y,
++        me: meId,
++        isBot: (id) => !!profiles.get(id)?.bot,
++      }),
+   });
+   let score = [0, 0];
+   const FX: PlazaFx[] = [];
+@@ -876,8 +887,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+   }
+   if (low) goLow();
+   let claps = 0,
+-    runwayOn = false,
+-    bannerT = 0;
++    runwayOn = false;
+   // Time of day follows the device clock; the clock button previews day or night for 2 minutes.
+   const realTod = () => {
+     const d = new Date();
+@@ -1073,7 +1083,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+           pzToast(t("plaza.coins", { coins: x.coins }));
+           paid = true;
+         }
+-    // Fishing: a first catch pays coins once; the whole book earns a title.
++    // Fishing: a first catch pays coins once, a catch can bring a prize, and
++    // the Fish book's titles are earned along the way.
+     if (before) {
+       for (const f of PLAZA_FISH)
+         if (
+@@ -1091,19 +1102,32 @@ export function openPlaza(options: PlazaScreenOptions) {
+           );
+           paid = true;
+         }
+-      if (p.fishTitle && !before.fishTitle) {
+-        feed(
+-          null,
+-          t("plaza.feed.title", { title: `<b>${esc(fishTitle())}</b>` }),
+-        );
+-        pzToast(t("plaza.toast.bookDone", { title: fishTitle() }));
++      const had = fishTitlesHeld(before),
++        titles = fishTitlesHeld(p)
++          .filter((name) => !had.includes(name))
++          .map(titleName);
++      for (const title of titles)
++        feed(null, t("plaza.feed.title", { title: `<b>${esc(title)}</b>` }));
++      const leaping = fishing.phase === "leap";
++      if (p.fishPrize) {
++        catchCard.prize(p.fishPrize, leaping);
++        // A shard's new count is said after its card, coins count at once.
++        if (p.fishPrize.kind === "shard")
++          catchCard.after(() => options.onCoins?.(), leaping);
++        else paid = true;
+       }
++      if (titles.length)
++        catchCard.after(
++          () =>
++            pzToast(t("plaza.toast.fishTitle", { title: titles.join(" · ") })),
++          leaping,
++        );
+     }
+     // Quests pay coins on the server: the top bar's balance follows.
+     if (paid) options.onCoins?.();
+     renderQuests();
+     if (fishing.active) renderFishHud();
+-    if (!need("pz-fishbook").hidden) renderFishBook();
++    fishBook.render();
+   }
+   socket.on("plaza-progress", setProgress);
+   const bestLap = () =>
+@@ -1129,15 +1153,6 @@ export function openPlaza(options: PlazaScreenOptions) {
+   };
+   /** An event's headline for a moment: its name between two glowing orbs,
+    * popping in, and its line rising under it (themes/poster/plaza.css). */
+-  function banner(name: string, sub: string, color: string) {
+-    const b = need("pz-banner");
+-    b.style.setProperty("--zc", color);
+-    const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
+-    b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
+-    b.classList.add("on");
+-    clearTimeout(bannerT);
+-    bannerT = setTimeout(() => b.classList.remove("on"), 2800);
+-  }
+   socket.on("plaza-news", onNews);
+   function onNews(n: PlazaNews) {
+     const bot = profiles.get(n.id);
+@@ -1154,6 +1169,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       const mouth = goalMouth(n.side === 0 ? 0 : 1);
+       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
+       else {
++        if (options.onScreen()) options.pitch?.goal(mouth, P);
+         // The sign says it, and whose it is: no box of words over the match.
+         sayAloud(
+           n.id === meId
+@@ -1327,9 +1343,10 @@ export function openPlaza(options: PlazaScreenOptions) {
+     const k = e.key.toLowerCase();
+     const albumOpen = !need("pz-album").hidden,
+       photoOpen = !need("pz-photo").hidden;
+-    // Over the album or a polaroid, Space and Enter press the focused button.
++    // Over the album, a polaroid or the Fish book, Space and Enter press the
++    // focused button.
+     const onButton =
+-      (albumOpen || photoOpen) &&
++      (albumOpen || photoOpen || fishBook.open) &&
+       e.target instanceof Element &&
+       e.target.closest("button, a[href]");
+     if (
+@@ -1346,7 +1363,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       e.preventDefault();
+     if (albumOpen) {
+       if (k === "escape") albumBack();
+-      else if (k === "tab") keepTabInAlbum(e);
++      else if (k === "tab") keepTabIn(need("pz-album"), e);
+       return;
+     }
+     if (mapOpen()) {
+@@ -1358,15 +1375,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       showQuests(false);
+       return;
+     }
+-    if (!need("pz-fishbook").hidden) {
+-      if (k === "escape") hideFishBook();
+-      else if (k === "tab") {
+-        // Its only button: Tab stays on it, not on the HUD behind.
+-        e.preventDefault();
+-        within(need("pz-fishbook"), '[data-fb="close"]').focus();
+-      }
+-      return;
+-    }
++    if (fishBook.open) return fishBook.key(e);
+     // Fishing mode: its own keys. E, Space or Enter casts and reels; Esc
+     // or a step leaves.
+     if (fishing.active) {
+@@ -2234,14 +2243,20 @@ export function openPlaza(options: PlazaScreenOptions) {
+   ];
+   // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
+   // camera in close; the server picks the bite and the fish.
+-  let catchTimer = 0;
++  const catchCard = createCatchCard(need("pz-catch"), pzToast);
++  const headline = createHeadline(need("pz-banner"), (run) =>
++    catchCard.after(run, fishing.phase === "leap"),
++  );
+   const fishing = createFishing({
+     socket,
+     toast: pzToast,
+     low: () => low,
+-    changed: () => renderFishHud(),
++    changed: () => {
++      if (fishing.phase === "leap") headline.stepAside();
++      renderFishHud();
++    },
+     isNew: (f) => progress?.fishBook?.[f.id] === undefined,
+-    caught: (f, first) => {
++    caught: (f, first, receipt) => {
+       // Your pet cheers your catch.
+       P.pet?.play("cheer");
+       // Low graphics: the name only, no splash of particles.
+@@ -2255,15 +2270,12 @@ export function openPlaza(options: PlazaScreenOptions) {
+           f.color,
+         );
+       // The fish itself, drawn in full, for a moment over the Plaza.
+-      const card = need("pz-catch");
+-      // New to the book: its first-catch coins (the server pays them).
+-      card.innerHTML = catchCard(f, first);
+-      card.hidden = false;
+-      clearTimeout(catchTimer);
+-      catchTimer = setTimeout(() => (card.hidden = true), 2600);
++      catchCard.show(f, first, receipt);
+     },
+   });
+   const fightView = createFightView();
++  /** Pictures and tests only: the fight as if at this moment (holdFight). */
++  let heldFight: FightView | null = null;
+   /** Where the fight's gauge stands: over the Leave button (measured once
+    * as the fight starts, never per frame). */
+   let fightRoom = { gx: 0, gy0: 0, gy1: 0 };
+@@ -2272,6 +2284,18 @@ export function openPlaza(options: PlazaScreenOptions) {
+     label: spotLabel(FISH_SPOT),
+     act: () => enterFishing(),
+   });
++  /** What the close-up is drawn with now, `k` (0..1) of the way in. */
++  const fightFrame = (k: number): FightFrame => ({
++    w: NW,
++    h: NH,
++    ratio: PS,
++    time: T,
++    night: night(),
++    low,
++    calm: reduced,
++    room: fightRoom,
++    k,
++  });
+   /** Walking out onto the dock for fishing: turn to the water on arrival. */
+   let toDock = false;
+   function enterFishing() {
+@@ -2329,12 +2353,15 @@ export function openPlaza(options: PlazaScreenOptions) {
+     layer.classList.toggle("fishing", on);
+     layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
+     need("pz-fishhud").hidden = !on;
+-    if (!on) return;
+-    // A new cast puts the last catch's card away (it would hide the "!").
+-    if (fishing.phase === "cast") {
+-      clearTimeout(catchTimer);
+-      need("pz-catch").hidden = true;
++    if (!on) {
++      fightView.release();
++      return;
+     }
++    // The close-up's scene, put together while the line is out, so a bite
++    // finds it ready.
++    if (fishing.phase === "wait") fightView.prepare(fightFrame(1));
++    // A new cast puts the last catch's card away (it would hide the "!").
++    if (fishing.phase === "cast") catchCard.putAway();
+     const b = fishing.button(),
+       act = need<HTMLButtonElement>("pz-fish-act");
+     need("pz-fishhud").dataset.phase = fishing.phase;
+@@ -2389,32 +2416,19 @@ export function openPlaza(options: PlazaScreenOptions) {
+   const onFish = (note: Parameters<typeof fishing.onNote>[0]) =>
+     fishing.onNote(note);
+   socket.on("plaza-fish", onFish);
+-  function renderFishBook() {
+-    const b = fishBook(progress?.fishBook);
+-    need("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
+-    setInner(need("pz-fishbook-list"), b.html);
+-    need("pz-fishbook-note").textContent = t(
+-      progress?.fishTitle ? "plaza.fish.noteEarned" : "plaza.fish.noteGoal",
+-      {
+-        title: fishTitle(),
+-        total: b.total,
+-        n: Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
+-        max: PLAZA_FISHING.perDay,
+-      },
+-    );
+-  }
++  const fishBook = createFishBook({
++    root: need("pz-fishbook"),
++    progress: () => progress,
++    wornTitle: options.titles?.worn,
++    wearTitle: options.titles?.wear,
++    toast: pzToast,
++    closed: () => screen.focus({ preventScroll: true }),
++  });
+   function showFishBook() {
+     toggleWheel(false);
+     hideCard();
+-    need("pz-fishbook").hidden = false;
+-    renderFishBook();
+-    within(need("pz-fishbook"), '[data-fb="close"]').focus();
+-  }
+-  function hideFishBook() {
+-    need("pz-fishbook").hidden = true;
+-    screen.focus({ preventScroll: true });
++    fishBook.show();
+   }
+-  within(need("pz-fishbook"), '[data-fb="close"]').onclick = hideFishBook;
+ 
+   /* ---------- the Plaza map (plaza-map.ts): every place, and Go ---------- */
+   let mapPic: HTMLCanvasElement | HTMLImageElement | null = null,
+@@ -2509,14 +2523,9 @@ export function openPlaza(options: PlazaScreenOptions) {
+   /** Once per device, with boxes to toss: what they are for. */
+   const hint = giftHint(
+     (cb) => readyWaiters.push(cb),
+-    () => {
+-      feed(
+-        null,
+-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
+-      );
+-      // Phones show no feed.
+-      pzToast(t("plaza.gift.hintToast"));
+-    },
++    // The toast alone: phones show no feed, and where one shows, a line there
++    // said the same words beside the toast, over it on an open fold.
++    () => pzToast(t("plaza.gift.hintToast")),
+     () => options.onScreen(),
+   );
+   function tossGift() {
+@@ -2722,7 +2731,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+   }
+   // A tap on the dimmed background around the polaroid puts it away.
+   onBackdrop(need("pz-photo"), (t) => t.id === "pz-photo", closePhoto);
+-  onBackdrop(need("pz-fishbook"), (t) => t.id === "pz-fishbook", hideFishBook);
++  onBackdrop(need("pz-fishbook"), (t) => t.id === "pz-fishbook", fishBook.hide);
+   onBackdrop(need("pz-map"), (t) => t.id === "pz-map", hideMap);
+ 
+   /* the photo album: on this device only (plaza-album.ts, PLAN.md) */
+@@ -2790,19 +2799,6 @@ export function openPlaza(options: PlazaScreenOptions) {
+     albumPhotos = [];
+     screen.focus({ preventScroll: true });
+   }
+-  /** Tab goes round the album's buttons, not to the HUD behind it. */
+-  function keepTabInAlbum(e: KeyboardEvent) {
+-    const all = Array.from(
+-      need("pz-album").querySelectorAll<HTMLButtonElement>("button, a[href]"),
+-    ).filter((el) => el.offsetParent !== null && !el.disabled);
+-    if (!all.length) return;
+-    const i = all.indexOf(document.activeElement as HTMLButtonElement),
+-      last = all.length - 1;
+-    if (i === -1 || (e.shiftKey ? i === 0 : i === last)) {
+-      e.preventDefault();
+-      all[e.shiftKey ? last : 0].focus();
+-    }
+-  }
+   /** Escape or Back: from a photo to the grid, from the grid out. */
+   function albumBack() {
+     if (viewing) {
+@@ -3347,7 +3343,11 @@ export function openPlaza(options: PlazaScreenOptions) {
+     }
+     if (!wasOn) {
+       wasOn = true;
+-      banner(t("plaza.event.banner"), t("plaza.event.bannerSub"), "#c047ff");
++      headline.show({
++        name: t("plaza.event.banner"),
++        sub: t("plaza.event.bannerSub"),
++        color: "#c047ff",
++      });
+       // Sparkles off the fountain as the shower starts (fewer on Low and
+       // with Reduce motion, as every burst).
+       burst(FOUNT.x, FOUNT.y, 60, "✦", low ? 6 : 16, "#c047ff", 0.9);
+@@ -4364,6 +4364,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+     };
+     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
+     else drawFigure(g, b.look);
++    if (b === P && !photo) fishing.drawRod(g, idOf(b.character), b.look);
+     stepped(() => drawWornFront(g, b, worn));
+     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
+     // tag, so nobody mistakes them for players.
+@@ -4515,6 +4516,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       }
+     }
+     b.rigStep = step; // (tests)
++    if (b === P) fishing.holdRod(rig, b.pose);
+     return { pose: b.pose, step, turned: standsTurned(m, rig, b.face) };
+   }
+   /**
+@@ -4539,10 +4541,10 @@ export function openPlaza(options: PlazaScreenOptions) {
+         id: rig.id,
+         calm: reduced,
+         prop: rig.prop,
+-        rod: b === P && fishing.active ? rodPaw(rig, b.face) : undefined,
+       },
+       b.gaitPose ?? restPose(),
+     );
++    if (b === P && view === "down") fishing.holdRod(rig, b.gaitPose);
+     return { rig, pose: b.gaitPose };
+   }
+   function drawBall(g: CanvasRenderingContext2D) {
+@@ -5657,8 +5659,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
+     }
+     for (const i of sorted) i.draw();
+-    if (!photo && fishing.active)
+-      fishing.drawRod(g, P, plazaRig(P.character, P.skin));
++    if (!photo) fishing.drawLine(g, P);
+     BUTTER.forEach((b) => {
+       if (inSeen(seen, b.x, b.y, REACH.butterfly))
+         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+@@ -5829,6 +5830,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
+       drawTreeButterflies(g, TREES, time, seen);
+     }
++    // Last: the one thing a player waits for reads the same at any hour.
++    if (!photo) fishing.drawSignal(g, P);
+   }
+   function starSkin(b: Figure) {
+     return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
+@@ -5859,10 +5862,11 @@ export function openPlaza(options: PlazaScreenOptions) {
+   const cap = new FrameCap();
+   const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
+   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
+-  const drawn = new PreviewPerf();
++  const drawn = new PreviewPerf(),
++    stay = new StayPace();
+   setPerfSource("plaza", () =>
+     running
+-      ? sceneLines("plaza", drawn, cv, probe) +
++      ? `${sceneLines("plaza", drawn, cv, probe)}\n${stay.line()}` +
+         (low ? `\n${lowPace.describe()}` : "")
+       : undefined,
+   );
+@@ -5901,6 +5905,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       due = low ? lowPace.draw(now, paused) : cap.draw(now);
+     if (!due && !under.uncovers(covered())) return;
+     reach("drawn");
++    stay.frame(now, paused);
+     if (probe) {
+       if (covered() || document.hidden) probe.pause();
+       else {
+@@ -6280,9 +6285,10 @@ export function openPlaza(options: PlazaScreenOptions) {
+     ctx.imageSmoothingQuality = "high";
+     // A hooked fish's fight: its close-up comes in over the Plaza, then
+     // stands in for it (one scene to paint, not two).
+-    const fv = fishing.fightView();
++    const live = fishing.fightView(),
++      fv = live && (heldFight ?? live);
+     if (fv && fv.t >= FIGHT_IN_SECONDS) {
+-      fightView.draw(ctx, fv, NW, NH, T, low, fightRoom, 1, PS, night());
++      fightView.draw(ctx, fv, fightFrame(1));
+       return;
+     }
+     ctx.fillStyle = "#24452a";
+@@ -6294,19 +6300,8 @@ export function openPlaza(options: PlazaScreenOptions) {
+     drawWorld(ctx, T);
+     ctx.restore();
+     drawVignette(ctx, NW, NH);
+-    if (fv)
+-      fightView.draw(
+-        ctx,
+-        fv,
+-        NW,
+-        NH,
+-        T,
+-        low,
+-        fightRoom,
+-        fv.t / FIGHT_IN_SECONDS,
+-        PS,
+-        night(),
+-      );
++    if (fv) fightView.draw(ctx, fv, fightFrame(fv.t / FIGHT_IN_SECONDS));
++    else fightView.fadeOut(ctx, fightFrame(1));
+   }
+ 
+   /* ---------- size, enter, leave ---------- */
+@@ -6555,7 +6550,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       socket.off("plaza-potd", onPotd);
+       socket.off("plaza-gift-gone", onGiftGone);
+       socket.off("plaza-fish", onFish);
+-      clearTimeout(catchTimer);
++      catchCard.clear();
+       fishing.reset();
+       socket.off("plaza-pair-ask", onPairAsk);
+       socket.off("plaza-pair", onPair);
+@@ -6972,6 +6967,9 @@ export function openPlaza(options: PlazaScreenOptions) {
+       /** A fight that is over waits to land while held (tests judge its
+        * clock past the fish's escape: plaza-fishing.spec.ts). */
+       holdFishLanding: (on: boolean) => fishing.holdLanding(on),
++      /** Draw the fight at this moment, whatever the real one does (null:
++       * the real one again). Drawing only: scripts/fishing-scene. */
++      holdFight: (v: FightView | null) => (heldFight = v),
+       get fishingMode() {
+         return {
+           active: fishing.active,
