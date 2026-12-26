@@ -84,7 +84,7 @@ const conch = (k: Kit, stage: number) =>
  */
 const HANDLE = [24.8, 3] as const;
 const HELD = {
-  down: { at: [65.5, 146], size: [1, 1.08, 1.16] },
+  down: { at: [65.5, 146], size: [1, 1.06, 1.12] },
   left: { at: [68, 151], size: [0.76, 0.8, 0.84] },
 } as const;
 /** How the handle runs there. */

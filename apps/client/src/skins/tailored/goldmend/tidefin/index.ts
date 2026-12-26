@@ -34,7 +34,9 @@ export const CELADON_TIDE: TailoredCostume = {
   headdress: true,
   heldOff: true,
   dress(view) {
-    const side = view.dir === "left";
+    const side = view.dir === "left",
+      // From behind the train hides them.
+      finned = !side && !(view.dir === "up" && view.stage > 1);
     return {
       ...vestedArms(view, {
         poses: ARM_POSES.tidefin,
@@ -45,12 +47,12 @@ export const CELADON_TIDE: TailoredCostume = {
       ...headgear(view),
       legL: {
         over: (k) =>
-          (side ? "" : legFin(k, "legL")) +
+          (finned ? legFin(k, "legL") : "") +
           slipper(k, "shoe", side ? 88 : 83, WARE),
       },
       legR: {
         over: (k) =>
-          (side ? "" : legFin(k, "legR")) +
+          (finned ? legFin(k, "legR") : "") +
           slipper(k, "shoe", side ? 112 : 117, WARE),
       },
       ...dressedChest(view, {
