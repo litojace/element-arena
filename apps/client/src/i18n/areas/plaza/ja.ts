@@ -186,9 +186,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "行く",
   "plaza.map.goTo": "{place}へ行く",
   "plaza.map.walking": "{place}へ移動中",
-  "plaza.gift.hintTitle": "ギフトボックス：",
-  "plaza.gift.hintFeed":
-    "{title}近くのプレイヤーに投げよう。オーブをキャッチしてもらうとコインがもらえるよ！",
   "plaza.gift.hintToast":
     "近くのプレイヤーにギフトボックスを投げよう：オーブをキャッチしてもらうとコインがもらえるよ！",
   "plaza.gift.none":
