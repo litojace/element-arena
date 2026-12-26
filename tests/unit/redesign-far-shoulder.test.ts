@@ -7,6 +7,7 @@ import {
   skinPieceLayer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
 
 /**
  * What a redesigned champion carries on its right is on the far shoulder in
@@ -32,6 +33,8 @@ const layer = (id: CharacterId, part: CreaturePart, skin: string | null) =>
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 
 describe("a thing on the far shoulder, in profile", () => {
+  drawOlder("auralynx-nova-vanguard");
+
   it.each(CARRIED)("%s %s: is behind the body", (id, skin, mark) => {
     useRedesign(id, POLISHED[id]!);
     const parts: CreaturePart[] = [

@@ -353,7 +353,7 @@ export function twinPose(c: TwinCue): TwinPose {
     q.droop = 0.8;
     q.stars = true;
   }
-  if (showsHurt(c) && !c.dead && !c.down && !c.reduced) {
+  if (showsHurt(c, q.look) && !c.dead && !c.down && !c.reduced) {
     q.look = "hurt";
     q.mouth = fizz ? "o" : "grit";
   }

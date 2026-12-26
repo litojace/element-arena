@@ -1,0 +1,105 @@
+import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
+import { dot, line, type Pt } from "../../../../champion-redesign/kit";
+import type { RedesignView } from "../../../../champion-redesign/registry";
+import type { Drape } from "../../drape";
+import { holding } from "../../holding";
+import { slungProp } from "../../../modern-designs";
+import { LONG } from "../../hua-yun/middle-jacket";
+import { onOpenPalm } from "../../open-palm";
+import { sash } from "../../hua-yun/sash";
+import { sleevesPawOut } from "../../paw-out";
+import type { Kit, TailoredCostume, TailorView } from "../../types";
+import { browBeads } from "../brow-beads";
+import { headCloth } from "../head-cloth";
+import { CARNELIAN, GILT, GOLD, TURQUOISE } from "../metal";
+import { handLamp } from "../props/hand-lamp";
+import { tunic } from "../tunic";
+import { collared } from "../worn-collar";
+import { AMBER, FLAME, FLAX, INK, PAW } from "./cloth";
+
+/** Wide linen sleeves, an amber line round each. */
+const { front, side } = ARM_POSES.lumoth;
+const sleeves = sleevesPawOut(
+  {
+    fabric: FLAX,
+    ink: INK,
+    ease: [2.8, 4.8, 7],
+    cuff: { fabric: AMBER, share: 0.2, line: GOLD.lit },
+    bow: 3,
+    crush: 0.6,
+  },
+  { front, side, long: 0.6 },
+);
+const HELD = {
+  down: { palm: [46, 152], wrist: [61, 140] },
+  left: { palm: [45, 153], wrist: [64, 139] },
+} as const;
+const arms = (view: TailorView) =>
+  holding(
+    sleeves(view),
+    onOpenPalm(view, HELD, { fur: PAW }, (k, [x, y]) =>
+      slungProp("hand-lamp", handLamp(k, [x, y + 1], INK, FLAME)),
+    ),
+  );
+const robe = (dir: RedesignView) => (k: Kit) => {
+  let cloth: Drape | undefined;
+  const worn = tunic(k, dir, {
+    cloth: FLAX,
+    ink: INK,
+    cut: LONG,
+    foot: 166,
+    worn: (_, on) => {
+      cloth = on;
+      return (
+        line(on.level(156.4), AMBER.base, 4) +
+        line(on.level(160.6), TURQUOISE, 1.8) +
+        line(on.level(164.2), AMBER.base, 1.8)
+      );
+    },
+  });
+  return (
+    worn +
+    sash(k, cloth!, dir, {
+      cloth: AMBER,
+      from: 136.4,
+      to: 144.4,
+      tip: "#fff3d6",
+    })
+  );
+};
+/** A glazed bead hung on the hood's gilt edge. */
+const bead = ([x, y]: Pt, i: number) =>
+  dot(x, y + 5, 3, 3.4, INK) +
+  dot(x, y + 5, 1.9, 2.3, i % 2 ? TURQUOISE : CARNELIAN) +
+  dot(x - 0.6, y + 4.2, 0.6, 0.7, "#fff", 0.9);
+/**
+ * Lumoth "Lamp Keeper": the one who lights the palace lamps at dusk, in wide
+ * linen with an amber sash and a beaded hood, a small lamp alight on its palm.
+ */
+export const LUMOTH: TailoredCostume = {
+  onShoulders: true,
+  headdress: true,
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...arms(view),
+      ...collared(dir, robe(dir), {
+        rows: [TURQUOISE, "#fff3d6", "#f2952a"],
+        drops: CARNELIAN,
+        ink: INK,
+        weight: FLAME,
+      }),
+      head: {
+        over: (k) =>
+          browBeads(dir, 3, bead) +
+          headCloth(k, dir, {
+            cloth: FLAX,
+            band: GILT,
+            ink: INK,
+            lift: 3,
+            tied: false,
+          }),
+      },
+    };
+  },
+};
