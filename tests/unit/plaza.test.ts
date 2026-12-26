@@ -3,6 +3,8 @@ import {
   LapTimer,
   ORB_SHOWER,
   PLAZA,
+  PLAZA_HURDLE_SEGMENTS,
+  PLAZA_OBSTACLES,
   PLAZA_BUSHES,
   PLAZA_FOUNTAIN,
   PLAZA_GATE,
@@ -19,7 +21,8 @@ import {
   orbHeight,
   orbShower,
   plazaBallStart,
-  plazaBallStep,
+  plazaBallBump,
+  plazaBallRoll,
   plazaBody,
   plazaCollide,
   plazaDash,
@@ -403,35 +406,31 @@ describe("Orb Shower and Orb Ball", () => {
     expect(orbHeight(0)).toBe(ORB_SHOWER.height);
     expect(orbHeight(2000)).toBe(0);
   });
-  it("scores when the ball crosses a goal mouth and names the last touch", () => {
+  it("scores when the ball crosses a goal mouth, then waits and starts again", () => {
     const ball = plazaBallStart(),
-      kicker = plazaBody(ball.x - 38, ball.y),
-      last: { key?: string } = {};
+      kicker = plazaBody(ball.x - 38, ball.y);
     kicker.dash = 0.18;
-    let goal: ReturnType<typeof plazaBallStep<string>> = {};
-    for (let t = 0; t < 5 && goal.goal === undefined; t += 0.05) {
-      goal = plazaBallStep(ball, [{ key: "me", body: kicker }], 0.05, last);
-      kicker.x = -999; // touch once
-    }
-    expect(goal).toEqual({ goal: 0, scorer: "me" });
+    plazaBallBump(ball, kicker, 1, 0);
+    let goal: number | undefined;
+    for (let t = 0; t < 5 && goal === undefined; t += 0.05)
+      goal = plazaBallRoll(ball, 0.05);
+    expect(goal).toBe(0);
     expect(ball.x).toBeGreaterThan(PLAZA_PITCH.x1);
-    for (let t = 0; t < 2; t += 0.05) plazaBallStep(ball, [], 0.05, last);
+    for (let t = 0; t < 2; t += 0.05) plazaBallRoll(ball, 0.05);
     expect(ball).toMatchObject(plazaBallStart());
   });
   // Owner, 23 Nov: "kicked it into the net, it didn't count, it slid out".
   it("counts a slow ball whose middle is over the goal line", () => {
-    const P = PLAZA_PITCH,
-      last = {};
+    const P = PLAZA_PITCH;
     const ball = { ...plazaBallStart(), x: P.x1 - 60, y: 900, vx: 57 };
-    let goal: ReturnType<typeof plazaBallStep> = {};
-    for (let t = 0; t < 5 && goal.goal === undefined; t += 0.05)
-      goal = plazaBallStep(ball, [], 0.05, last);
+    let goal: number | undefined;
+    for (let t = 0; t < 5 && goal === undefined; t += 0.05)
+      goal = plazaBallRoll(ball, 0.05);
     // It used to stop 6 px over the line, half in the net, and not count.
-    expect(goal.goal).toBe(0);
+    expect(goal).toBe(0);
   });
   it("keeps a ball in the goal's mouth when it drifts at a post: no pull back onto the pitch", () => {
-    const P = PLAZA_PITCH,
-      last = {};
+    const P = PLAZA_PITCH;
     // In the mouth, just short of the line, drifting down at the far post.
     const ball = {
       ...plazaBallStart(),
@@ -440,29 +439,70 @@ describe("Orb Shower and Orb Ball", () => {
       vx: 120,
       vy: 300,
     };
-    let goal: ReturnType<typeof plazaBallStep> = {},
+    let goal: number | undefined,
       minX = ball.x;
-    for (let t = 0; t < 3 && goal.goal === undefined; t += 0.05) {
-      goal = plazaBallStep(ball, [], 0.05, last);
+    for (let t = 0; t < 3 && goal === undefined; t += 0.05) {
+      goal = plazaBallRoll(ball, 0.05);
       minX = Math.min(minX, ball.x);
       expect(ball.y).toBeLessThan(P.gy1);
     }
-    expect(goal.goal).toBe(0);
+    expect(goal).toBe(0);
     // It used to be put back 12 px out, at the end line's inner edge.
     expect(minX).toBeGreaterThanOrEqual(P.x1 - 10);
   });
   it("turns a ball back at the end line beside the goal, and doesn't pull it into the mouth", () => {
-    const P = PLAZA_PITCH,
-      last = {};
+    const P = PLAZA_PITCH;
     // Pushed past the line in a corner (a body behind it): back to the line.
     const ball = { ...plazaBallStart(), x: P.x1 - 5, y: P.gy0 - 80 };
-    plazaBallStep(ball, [], 0.05, last);
+    plazaBallRoll(ball, 0.05);
     expect(ball.x).toBe(P.x1 - PLAZA_BALL.radius);
     expect(ball.y).toBeCloseTo(P.gy0 - 80, 3);
     // Rolling at the end line beside the goal: bounces back.
     const b2 = { ...plazaBallStart(), x: P.x1 - 40, y: P.y0 + 60, vx: 500 };
-    for (let t = 0; t < 1; t += 0.05) plazaBallStep(b2, [], 0.05, last);
+    for (let t = 0; t < 1; t += 0.05) plazaBallRoll(b2, 0.05);
     expect(b2.x).toBeLessThan(P.x1 - PLAZA_BALL.radius);
     expect(b2.lock).toBe(0);
+  });
+});
+
+describe("walking into things, checked quickly", () => {
+  // plazaCollide and plazaStep pass over what is nowhere near: they must
+  // still find all that is.
+  it("nobody is left inside an obstacle, and no one is moved in the open", () => {
+    const deep = (x: number, y: number) =>
+      PLAZA_OBSTACLES.filter(
+        (o) =>
+          Math.hypot(x - o.x, (y - o.y) * (o.sy || 1)) <
+          o.r + PLAZA.radius - 1e-6,
+      ).length;
+    let pushed = 0;
+    for (const o of PLAZA_OBSTACLES)
+      for (let a = 0; a < 6.28; a += 0.7)
+        for (const k of [0.3, 0.98, 1.02]) {
+          const far = (o.r + PLAZA.radius) * k,
+            at = {
+              x: o.x + Math.cos(a) * far,
+              y: o.y + (Math.sin(a) * far) / (o.sy || 1),
+            };
+          // One obstacle alone: a row of them can push you into the next.
+          if (deep(at.x, at.y) !== 1) continue;
+          const b = plazaCollide({ ...at });
+          expect(b).not.toEqual(at);
+          pushed++;
+        }
+    expect(pushed).toBeGreaterThan(200);
+  });
+  it("every hurdle still trips whoever runs into it", () => {
+    for (const [a, b] of PLAZA_HURDLE_SEGMENTS) {
+      const x = (a.x + b.x) / 2,
+        y = (a.y + b.y) / 2,
+        l = Math.hypot(b.x - a.x, b.y - a.y),
+        way = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l },
+        body = plazaBody(x - way.x * 60, y - way.y * 60);
+      let tripped = false;
+      for (let i = 0; i < 60 && !tripped; i++)
+        tripped = !!plazaStep(body, way, 0.01).tripped;
+      expect(tripped, `the hurdle at ${x | 0}, ${y | 0}`).toBe(true);
+    }
   });
 });

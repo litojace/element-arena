@@ -105,6 +105,10 @@
   --mode-spire: #a98bf0;
   --mode-spire-deep: #5b3fa0;
   --mode-room: #5eead4;
+  /* A Void Shard's violet: its gem (shop-stage.css .ui-shard) and the band
+     that gives one at the pond (catch-prize.css). Cream words on both. */
+  --shard: #5b1fa8;
+  --shard-deep: #3b0f73;
   /* The Plaza's interact button (Fish, Take photo, Volt Boba, the map, the
      leaderboard, the Story's Trailhead): pond blue, the Fish button's own
      since 5 Dec, now on every spot's button (owner, 21 Dec 2026: "nên được

@@ -18,13 +18,14 @@
  * Legendary plays its victory, a victory item plays on its fighter, and the
  * Classic look plays the champion's own entrance and then its victory.
  * Writes site-clips/skins/<name>/NNN.jpg and meta.json (each action's
- * frames, the stage's internal clock at each frame).
+ * frames, the stage's internal clock at each frame, the thumbnail's square).
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
-import { CLIPS, CUT, TALL, type Action, type Clip } from "./skin-clips";
+import { CLIPS, cutOf, squareOn, type Action, type Clip } from "./skin-clips";
+import { thumbCut } from "./thumb-cut";
 
 const OUT = "site-clips/skins";
 /** The fitting room's showcase cycle (shop-preview.ts: clock % 4400). */
@@ -94,19 +95,11 @@ for (const clip of CLIPS.filter((c) => !ONLY || ONLY.includes(c.name)))
     try {
       const page = await context.newPage();
       await open(page, clip);
-      const box = (await page.locator(".fit-stage").boundingBox())!;
-      const c = {
-        ...CUT,
-        ...(TALL[clip.name] ?? TALL[clip.champion]),
-        ...clip.cut,
+      const boxes = {
+        stage: (await page.locator(".fit-stage").boundingBox())!,
+        canvas: (await stage(page).boundingBox())!,
       };
-      const side = Math.round(box.width * c.side);
-      const cut = {
-        x: Math.round(box.x + box.width * c.cx - side / 2),
-        y: Math.round(box.y + box.height * c.cy - side / 2),
-        width: side,
-        height: side,
-      };
+      const cut = squareOn(boxes.stage, cutOf(clip));
       const dir = `${OUT}/${clip.name}`;
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
@@ -157,6 +150,7 @@ for (const clip of CLIPS.filter((c) => !ONLY || ONLY.includes(c.name)))
           cycleMs: CYCLE_MS,
           segments,
           cut,
+          thumb: thumbCut(boxes, clip),
           clocks,
         }),
       );

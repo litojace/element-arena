@@ -102,6 +102,8 @@ export interface AnimationPose {
   softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** The fight is on: a scene still playing leaves at once. */
+  fighting?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */
   asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */

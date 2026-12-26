@@ -33,9 +33,13 @@ describe("effect spreads", () => {
     30_000,
   );
 
-  it.each(own)("%s %s is seen as far as its table says", (slot, id) => {
-    expect(measureOwnSpread(slot, id)).toEqual(EFFECT_SPREADS[id]);
-  });
+  it.each(own)(
+    "%s %s is seen as far as its table says",
+    (slot, id) => {
+      expect(measureOwnSpread(slot, id)).toEqual(EFFECT_SPREADS[id]);
+    },
+    30_000,
+  );
 
   it("lists only effects a fighter can wear or a skin brings", () => {
     const ids: string[] = [...worn, ...own].map(([, id]) => id);

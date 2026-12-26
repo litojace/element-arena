@@ -128,3 +128,84 @@ for (const [width, height] of [
       expect(strip.gaps.filter((g) => g.air < AIR)).toEqual([]);
       expect(strip.cut, "words cut").toEqual([]);
     });
+
+/** Every look the select screen names: the Classic look by its champion. */
+const lookNames = (lang: string) =>
+  (
+    JSON.parse(
+      readFileSync(
+        path.join(SITE, lang === "en" ? "" : lang, "data/champions.json"),
+        "utf8",
+      ),
+    ) as { name: string; skins: { name: string }[] }[]
+  ).flatMap((c) => [c.name, ...c.skins.map((s) => s.name)]);
+
+// The look's name lies over its picture, so it takes one line at every size.
+// On two it covered the masts of Sky Pirates' ship at 667x375 (25 Dec).
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [667, 375],
+  [844, 390],
+  [1280, 800],
+])
+  test(`a look's name takes one line in its frame, ${width}x${height}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height });
+    for (const lang of ["en", ...LANGS]) {
+      await openSite(page, lang === "en" ? "" : `${lang}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const looks = page.locator("#champ-skins button"),
+        rarities = new Set<string>();
+      for (let i = 0; i < (await looks.count()); i++) {
+        await looks.nth(i).click();
+        rarities.add((await page.locator("#champ-look b").textContent())!);
+        // Its rarity is the colour its thumbnail wears, not the element's.
+        expect(
+          await page.evaluate(() => {
+            const r = (s: string) =>
+              getComputedStyle(document.querySelector(s)!)
+                .getPropertyValue("--r")
+                .trim();
+            return (
+              r("#champ-look") === r('#champ-skins button[aria-pressed="true"]')
+            );
+          }),
+          `${lang}, look ${i}`,
+        ).toBe(true);
+      }
+      const bad = await page.evaluate(
+        ({ names, rarities }) => {
+          const tag = document.querySelector<HTMLElement>("#champ-look")!,
+            edge = document
+              .querySelector("#champ-show")!
+              .getBoundingClientRect().right;
+          return names.flatMap((name) =>
+            rarities.flatMap((rarity) => {
+              tag.querySelector("b")!.textContent = rarity;
+              tag.lastChild!.textContent = name;
+              const words = document.createRange();
+              words.selectNodeContents(tag.lastChild!);
+              const lines = new Set(
+                [...words.getClientRects()].map((r) => Math.round(r.top)),
+              );
+              const past = words.getBoundingClientRect().right - edge;
+              return lines.size > 1 || past > -4
+                ? [`${rarity} ${name}: ${lines.size} lines, ${past} px past`]
+                : [];
+            }),
+          );
+        },
+        { names: lookNames(lang), rarities: [...rarities] },
+      );
+      expect(bad, lang).toEqual([]);
+    }
+    // The stage's corner tick would stick out under the name.
+    expect(
+      await page
+        .locator("#champ-show")
+        .evaluate((s) => getComputedStyle(s, "::after").backgroundSize),
+    ).toMatch(/^0px 3px, 3px 0px,/);
+    await snap(page, info, `website-look-name-${width}`);
+  });

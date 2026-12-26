@@ -318,6 +318,46 @@ describe("the server's side of the grid", () => {
     const r = play(open, [{ t: 1000, stick: { x: 0, y: 0 }, late: 760 }], 1000);
     expect(leadOf(r.world)).toBeCloseTo(60, 6);
   });
+
+  describe("after a stop that came alone, 0.8 s late", () => {
+    // Nothing else came in the two seconds before it: the lead took it for
+    // the link's usual lateness.
+    const stalled: Act[] = [
+      { t: 1000, stick: { x: 0.2, y: 0 } },
+      { t: 3500, stick: { x: 0, y: 0 }, late: 800 },
+    ];
+    /** A second's walk, its start and its stop this late. */
+    const walk = (start: number, stop: number) =>
+      play(
+        open,
+        [
+          ...stalled,
+          { t: 7000, stick: { x: 0, y: 1 }, late: start },
+          { t: 8000, stick: { x: 0, y: 0 }, late: stop },
+        ],
+        8000,
+      );
+
+    it("teaches the long lead", () => {
+      expect(leadOf(play(open, stalled, 5000).world)).toBeCloseTo(800, 6);
+    });
+
+    it("the next walk ends where you are, its start late too", () => {
+      const r = walk(740, 60);
+      expect(r.C.y - open.y).toBeCloseTo(PLAZA.speed, 6);
+      // Before: 82 px. The start was held to the lead, the stop to 0.4 s.
+      expect(r.apart).toBeLessThan(1e-9);
+    });
+
+    it("the next walk ends where you are, its stop late", () => {
+      // Before: 58 px.
+      expect(walk(60, 300).apart).toBeLessThan(1e-9);
+    });
+
+    it("a start on time brings the lead down at once", () => {
+      expect(leadOf(walk(60, 60).world)).toBeCloseTo(60, 6);
+    });
+  });
 });
 
 describe("a hurdle on the grid", () => {

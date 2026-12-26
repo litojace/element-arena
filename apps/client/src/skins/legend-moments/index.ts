@@ -43,6 +43,8 @@ export function beginMoment(
   let p = playing.get(wearerKey(ctx));
   if (p?.of !== of) playing.set(wearerKey(ctx), (p = { of }));
   const slot = ctx.greeting ? "land" : "win";
+  // The landing stays at the feet; the victory is a scene (own-scene.ts).
+  if (slot === "win" && ctx.sceneOut) return;
   p[slot] = ctx.now;
   of[slot].burst?.(ctx, ground, sig);
 }

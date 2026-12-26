@@ -34,6 +34,10 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
  * map card and in each kind of room's briefing, whole, with the longest line
  * any chapter has, and nothing at all where a stage has none.
  */
+// A Keeper's room took 72 s on a quick CI runner, and a slow one is up to half
+// again as slow: well past the suite's 90 s.
+test.setTimeout(180_000);
+
 type Size = { name: string; width: number; height: number; inset?: Insets };
 const SIZES: Size[] = [
   { name: "667x375", width: 667, height: 375 },

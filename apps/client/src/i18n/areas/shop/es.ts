@@ -1016,7 +1016,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
   "shop.reward.season-ember-aura.text":
-    "Un dragón de feria hecho de papel baila serpenteando a tu alrededor",
+    "Un dragón de papel de feria duerme enroscado a tu alrededor, calentito por dentro",
   "shop.reward.season-tide-aura.text":
     "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
   "shop.reward.season-astral-aura.text":
@@ -1255,6 +1255,17 @@ const lines: Lines<typeof shop> = {
   "shop.title.ascendant": "Ascendido",
   "shop.title.element-master": "Maestro Elemental",
   "shop.title.master-angler": "As de la Pesca",
+  "shop.title.first-nibble": "Primera Picada",
+  "shop.title.pond-pal": "Amistad del Estanque",
+  "shop.title.steady-paws": "Patitas Firmes",
+  "shop.title.hooked": "Enganche Total",
+  "shop.title.big-fish-energy": "Energía de Pez Gordo",
+  "shop.title.fish-whisperer": "Voz de los Peces",
+  "shop.title.night-shift": "Turno de Noche",
+  "shop.title.rare-breed": "Rara Especie",
+  "shop.title.gone-fishing": "Me Fui de Pesca",
+  "shop.title.old-salt": "Vieja Marea",
+  "shop.title.legend-of-the-pond": "Leyenda del Estanque",
   "shop.title.first-victory": "Primera Victoria",
   "shop.title.seasoned-brawler": "Peleador Curtido",
   "shop.title.arena-legend": "Leyenda de la Arena",

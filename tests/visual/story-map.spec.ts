@@ -387,6 +387,26 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
     });
   });
 
+/** What stands beside the chosen region's name with under 1 px between: a
+ *  renderer that draws letters a hair wider lays one on the other. */
+const nameNeighbours = (page: Page) =>
+  page.evaluate(() => {
+    const name = document.querySelector(".wm-region.is-picked .wm-name")!,
+      a = name.getBoundingClientRect();
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        ".wm-region:not(.is-picked) :is(.wm-count, .wm-note)",
+      ),
+    ].flatMap((e) => {
+      const b = e.getBoundingClientRect(),
+        across = Math.max(b.left - a.right, a.left - b.right),
+        down = Math.max(b.top - a.bottom, a.top - b.bottom);
+      return b.width && across < 1 && down < 0
+        ? [`"${name.textContent}" / "${e.textContent}": ${across.toFixed(2)}`]
+        : [];
+    });
+  });
+
 /** The map once every chapter is out: seven open regions, `picked` chosen. */
 async function openEveryRegion(page: Page, picked: number) {
   await page.evaluate((picked) => {
@@ -404,8 +424,8 @@ async function openEveryRegion(page: Page, picked: number) {
   }, picked);
 }
 // Chapter 2's two-line name pushed its stars under chapter 1's medallion
-// (22 Dec), and seven names don't fit a phone: every region's name and stars fit the smallest phone with
-// every chapter out, whichever one is chosen.
+// (22 Dec), and seven names don't fit a phone: every region's name and stars
+// fit the smallest phone with every chapter out, whichever one is chosen.
 for (const size of SIZES)
   for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
     test.describe(`every region open at ${size.name} in ${lang}`, () => {
@@ -424,6 +444,7 @@ for (const size of SIZES)
           expect(
             (await shapeProblems(page)).map((p) => `${picked} picked: ${p}`),
           ).toEqual([]);
+          expect(await nameNeighbours(page)).toEqual([]);
           expect(
             await layoutProblems(page, {
               inset: size.inset,
