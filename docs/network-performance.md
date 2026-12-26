@@ -343,7 +343,11 @@ from players' phones:
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
-  for a player to screenshot.
+  for a player to screenshot. A second table, over every screen
+  (`perf-hud.ts`; also five taps on Settings → Graphics), shows in the Plaza
+  how the frame rate held over the stay, its first minute against its last
+  (`stay 14 min: 60 → 47 fps`, `perf/stay-pace.ts`): a browser tells no
+  temperature, but a phone that heats up slows down. Shown only, never sent.
 
 The Plaza's wishing-fountain fireworks (20 Nov 2026) were taken out with
 the wishing fountain on 23 Nov 2026. Their own drawing had stayed small
@@ -2551,6 +2555,16 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+  While a skin's own scene plays, for which the Lobby's camera steps back, it
+  reaches at least 32 px past the screen (26 Dec). It is measured before the
+  camera moves on for the same frame, so the strip that came into view was
+  missing from it, and a Void Knight's rift was cut flat for one frame.
+  Timed with that room and without, turn about, 12 taps each, CPU slowed
+  four times: 50.9 → 50.9 ms a frame for the greatsword on an iPhone SE's
+  screen and 114.1 → 119.0 on an iPhone 17 Pro Max's; 51.9 → 52.7 and
+  128.5 → 131.3 for the gate. A worn scene moves no camera and gets none: it
+  would only pay for it, and where the two canvases meet fell between
+  pixels, a shade darker.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the
@@ -2600,7 +2614,7 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
 fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
-`lobby-rig-edges.spec.ts` (every entrance, none cut),
+`lobby-rig-edges.spec.ts` (every entrance and your fighter's moves, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)

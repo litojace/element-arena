@@ -142,6 +142,13 @@ export interface FxContext {
   /** Why a scene of the skin's own doesn't begin with this move, if it
    *  doesn't (own-scene.ts). */
   sceneOut?: SceneOut;
+  /** How large a scene of the skin's own is drawn, from the floor it stands
+   *  on: smaller where the stage has less room over it (scene-framing.ts).
+   *  Unset: its own size. */
+  sceneSize?: number;
+  /** How long the fight has been on, seconds; 0 or unset outside one. A scene
+   *  that began late leaves then. */
+  fighting?: number;
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;
@@ -192,6 +199,9 @@ export interface FxContext {
    * bar are not part of it. Not called: the wearer shows whole.
    */
   showWearer?: (seen: number) => void;
+  /** How much of its own name and bar shows this frame, 0 to 1, for a scene
+   *  that stands past them. Not called: they show whole. */
+  showPlate?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;

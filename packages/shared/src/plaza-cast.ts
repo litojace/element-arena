@@ -5,7 +5,7 @@
  * (plaza-words.ts).
  */
 /** What a townsperson does all day (the prototype's NPC brains). */
-export type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe" | "photo";
+export type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe";
 
 /** The pitch bots, named as the townsfolk are: a role, not "Blue Bot" ("Red
  * Bot scored a goal" read as a test). Two a side for good, blue (0) and red
@@ -70,12 +70,6 @@ export const TOWNSFOLK: readonly {
     character: "lumoth",
     skin: { skin: "lumoth-rosy-maple", stage: 1 },
     ai: "cafe",
-  },
-  {
-    name: "Photographer",
-    character: "halcyra",
-    skin: { skin: "halcyra-paper-crane", stage: 1 },
-    ai: "photo",
   },
   {
     name: "Sightseer",
