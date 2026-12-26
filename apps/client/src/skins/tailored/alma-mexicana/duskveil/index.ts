@@ -353,6 +353,6 @@ export const DUSKVEIL: TailoredCostume = {
     body: { over: (k) => gown(k, view.dir) },
     tail: { over: basket },
     head: { keep: UNDER_HAT },
-    hat: { over: (k) => strawHat(k, view.dir, HAT) },
+    flame: { over: (k) => strawHat(k, view.dir, HAT) },
   }),
 };

@@ -171,6 +171,7 @@ const sleeves = foldedSleeves({
  * its stick.
  */
 export const PYRANDA: TailoredCostume = {
+  earThrough: false,
   dress: (view) => {
     const { dir } = view;
     const on = SHIRT.on[sideOf(dir)];
@@ -190,7 +191,7 @@ export const PYRANDA: TailoredCostume = {
           neckKerchief(k, dir, RED) +
           (dir === "up" ? "" : group(elote(), HELD[dir])),
       },
-      hat: { over: (k) => strawHat(k, dir, HAT) },
+      flame: { over: (k) => strawHat(k, dir, HAT) },
     };
   },
 };

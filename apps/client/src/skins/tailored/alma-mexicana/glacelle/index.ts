@@ -305,6 +305,7 @@ const fins = (dir: RedesignView): TailoredLayers => {
  * box is seen.
  */
 export const GLACELLE: TailoredCostume = {
+  earThrough: false,
   dress: ({ dir }) => ({
     ...fins(dir),
     body: {
@@ -313,7 +314,6 @@ export const GLACELLE: TailoredCostume = {
       }),
       over: (k) => jacket(k, dir) + collar(k, dir) + box(k, dir),
     },
-    flame: { keep: "" },
-    hat: { over: (k) => peaked(k, dir) },
+    flame: { keep: "", over: (k) => peaked(k, dir) },
   }),
 };
