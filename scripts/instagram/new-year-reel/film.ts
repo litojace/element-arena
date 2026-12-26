@@ -221,9 +221,13 @@ export async function makeFilm() {
       const foot = t < LAUNCH ? ROCKET.foot : r.y + ROCKET_TALL;
       const shade = 1 - ease(t, LAUNCH, LAUNCH + 0.2);
       if (shade > 0) {
+        // One small shade where the stick enters the snow, and a little
+        // mound of snow holding it.
+        const sx = ROCKET.x + 11 * ROCKET.size,
+          sy = ROCKET.foot + 20 * ROCKET.size;
         c.save();
         c.globalAlpha = shade;
-        roundShadow(c, ROCKET.x, ROCKET.foot, 26 * ROCKET.size);
+        roundShadow(c, sx, sy, 15);
         c.restore();
       }
       rocket(
@@ -234,6 +238,17 @@ export async function makeFilm() {
         Math.min(30, (ROCKET.foot - foot) / ROCKET.size),
         ROCKET.size,
       );
+      // The little mound of snow holding the stick, over its foot.
+      if (shade > 0) {
+        const sx = ROCKET.x + 11 * ROCKET.size,
+          sy = ROCKET.foot + 20 * ROCKET.size;
+        c.save();
+        c.globalAlpha = shade;
+        ellipse(c, sx, sy + 2, 18, 7, "rgba(150,164,210,.6)");
+        ellipse(c, sx - 1, sy - 1, 16, 7, "rgba(246,249,255,1)");
+        ellipse(c, sx - 4, sy - 3, 8, 3, "rgba(255,255,255,1)");
+        c.restore();
+      }
     }
     // (fuse() ties on 18 px above the foot it is given: the big tube's base.)
     fuse(
@@ -343,23 +358,65 @@ export async function makeFilm() {
         "255,170,80",
         0.7 * bump(t, LAUNCH - 0.08, LAUNCH + 0.35),
       );
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 9; i++) {
         const k = clamp01(a / 1.3);
-        const dx = (i - 3) * 22 * (0.4 + k),
+        const dx = (i - 4) * 20 * (0.4 + k),
           dy = -10 - 30 * k * (0.5 + ((i * 0.43) % 1));
         ellipse(
           g,
           ROCKET.x + dx,
           ROCKET.foot + dy,
+          40 + 46 * k,
           26 + 30 * k,
-          18 + 20 * k,
-          `rgba(214,220,238,${0.55 * (1 - k) * clamp01(a / 0.06)})`,
+          `rgba(222,226,240,${0.8 * (1 - k) * clamp01(a / 0.06)})`,
         );
       }
     }
     // The rocket's fire on its way up (the rocket itself is with the cast).
     if (t >= LAUNCH && !r.gone) {
-      drawTrail(g, r.x, r.y + ROCKET_TALL - 18 * ROCKET.size, ROCKET.foot, t);
+      // A tail of fire under it, and its sparks hanging in the air behind
+      // for about 0.4 s, bright enough to read up to the burst.
+      const base = r.y + ROCKET_TALL - 18 * ROCKET.size;
+      for (let d = 0.42; d >= 0; d -= 0.014) {
+        const q = rocketAt(t - d);
+        if (t - d < LAUNCH) continue;
+        const age = d / 0.42;
+        const jx = (Math.sin((t - d) * 91) + Math.sin((t - d) * 57)) * 3 * age;
+        const y = q.y + ROCKET_TALL - 18 * ROCKET.size + 30 * age * age;
+        // Painted over, not added: on pale snow they stay fire-coloured.
+        const hot = 1 - age;
+        ellipse(
+          g,
+          q.x + jx,
+          y,
+          7 * hot + 2,
+          7 * hot + 2,
+          `rgba(255,${Math.round(150 + 60 * hot)},40,${0.35 * hot})`,
+        );
+        ellipse(
+          g,
+          q.x + jx,
+          y,
+          3.4 * hot + 1.2,
+          3.4 * hot + 1.2,
+          `rgba(255,${Math.round(196 + 50 * hot)},${Math.round(90 + 100 * hot)},${0.95 * hot})`,
+        );
+      }
+      const speed = Math.min(1, (r.y - rocketAt(t + 0.05).y) / 40);
+      g.save();
+      const flame = g.createLinearGradient(0, base, 0, base + 40 + 70 * speed);
+      flame.addColorStop(0, "rgba(255,236,150,1)");
+      flame.addColorStop(0.3, "rgba(255,150,40,.95)");
+      flame.addColorStop(1, "rgba(235,70,20,0)");
+      g.fillStyle = flame;
+      g.beginPath();
+      g.moveTo(r.x - 12, base);
+      g.quadraticCurveTo(r.x, base + 50 + 80 * speed, r.x + 12, base);
+      g.closePath();
+      g.fill();
+      g.restore();
+      glow(g, r.x, base + 10, 50, "255,170,70", 0.35);
+      void drawTrail;
     }
     put(g, lu);
     sparkler(g, paw.x, paw.y, t, -0.75);

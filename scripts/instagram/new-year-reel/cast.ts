@@ -75,14 +75,31 @@ export { BURST_AT };
 /** The rocket's climb, 0 on the ground to 1 at the burst. */
 export const climb = (t: number) => ease(t, LAUNCH, BURST);
 export function rocketAt(t: number) {
+  const span = BURST - LAUNCH;
+  const s = Math.min(1, Math.max(0, (t - LAUNCH) / span));
+  // A slow first 0.15 s out of the tube, then a dash that keeps speeding up.
+  const slow = 0.15 / span;
+  const q =
+    s < slow
+      ? 0.025 * (s / slow) ** 2
+      : 0.025 + 0.975 * ((s - slow) / (1 - slow)) ** 1.15;
   const k = climb(t);
-  // It leaves slowly, then flies, curving a little toward the fountain.
-  const q = k * k;
   return {
     x: lerp(ROCKET.x, BURST_AT.x, q) + 12 * Math.sin(k * 5),
     y: lerp(ROCKET.foot - ROCKET_TALL, BURST_AT.y, q),
     gone: t >= BURST,
   };
+}
+
+/** Everyone watches the rocket climb: eyes wide open, craning up a little. */
+function watchUp(p: FilmPose, t: number) {
+  const w =
+    ease(t, LAUNCH + 0.1, LAUNCH + 0.4) * (1 - ease(t, BURST, BURST + 0.2));
+  if (w <= 0) return;
+  p.sy *= 1 + 0.035 * w;
+  p.sx *= 1 - 0.015 * w;
+  p.y -= 4 * w;
+  if (w > 0.5) p.mood = "normal";
 }
 
 /** Everyone's small cheer at each pop over the roofs, and the big one. */
@@ -113,6 +130,7 @@ export function auralynx(t: number): Actor {
         : blinking(t, [1.2])
           ? "happy"
           : "normal";
+  watchUp(p, t);
   return {
     id: "auralynx",
     view: "down",
@@ -138,8 +156,8 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   const highUp = { x: BURST_AT.x + 140, y: 900 };
   const follow =
     t < BURST
-      ? // Beside it, to its right, so both stay in sight on the way up.
-        { x: r.x + 165, y: Math.min(1180, Math.max(r.y + 30, 820)) }
+      ? // Beside it, to its left, clear of Tidefin's and everyone's faces.
+        { x: r.x - 175, y: Math.min(1180, Math.max(r.y + 30, 820)) }
       : highUp;
   const k = chase * (1 - back);
   // Up first, then across: it climbs clear of everyone's heads before it
@@ -158,8 +176,7 @@ export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
   p.armL = 0.6 + 0.3 * k;
   p.armR = -0.6 - 0.3 * k;
   breathe(p, t, 2, 0.01);
-  p.mood =
-    k > 0.4 && t < BURST + 0.6 ? "focus" : t > BURST ? "happy" : "normal";
+  p.mood = t > BURST + 0.1 ? "happy" : "normal";
   return { id: "lumoth", view: "down", at: { x, y: ground, size }, pose: p };
 }
 
@@ -203,8 +220,12 @@ export function cindrake(t: number): Actor {
   const ears =
     ease(t, FUSE + 0.1, FUSE + 0.3) *
     (1 - ease(t, LAUNCH + 0.25, LAUNCH + 0.5));
-  p.armL = 2.7 * ears;
-  p.armR = -2.7 * ears;
+  // Paws pressed to the sides of its head, over its face (the front view's
+  // arms are short: the horns are out of reach, the cheeks are not).
+  p.armL = 2.15 * ears;
+  p.armR = -2.15 * ears;
+  p.sink += 6 * ears;
+  p.armsFront = ears > 0.35;
   hop(p, t, [FUSE + 0.12], 9, 0.36);
   p.x = -16 * ease(t, FUSE + 0.12, FUSE + 0.45);
   // Waiting, then watching it climb; the burst and its cheer.
@@ -241,6 +262,7 @@ export function mystowl(t: number): Actor {
       : blinking(t, [0.4, 3.6, 9.4])
         ? "happy"
         : "normal";
+  watchUp(p, t);
   return {
     id: "mystowl",
     view: "down",
@@ -269,6 +291,7 @@ export function tidefin(t: number): Actor {
   hop(p, t, [BURST + 0.75], 6, 0.36);
   breathe(p, t, 3.1);
   p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
+  watchUp(p, t);
   return {
     id: "tidefin",
     view: "down",
@@ -289,6 +312,7 @@ export function coilemur(t: number): Actor {
   hop(p, t, [...POPS.map((q) => q + 0.12), BURST + 0.2, BURST + 0.75], 7, 0.38);
   breathe(p, t, 4.2);
   p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
+  watchUp(p, t);
   return {
     id: "coilemur",
     view: "down",

@@ -184,7 +184,29 @@ def write_wav(path: Path, x: np.ndarray):
         w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
+SFX = None  # the sound session's recorded sounds, when given (SFX=<folder>)
+
+
+def load(name: str, speed: float = 1.0) -> np.ndarray:
+    """One of the sound session's WAVs, mono, at 48 kHz; `speed` > 1 plays it
+    faster and higher (a semitone is 2 ** (1 / 12))."""
+    with wave.open(str(SFX / f"{name}.wav")) as w:
+        rate = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels())
+    x = x.mean(1) / 32768
+    n = int(len(x) * RATE / rate / speed)
+    return np.interp(np.arange(n) * rate * speed / RATE, np.arange(len(x)), x)
+
+
+def loop(name: str, n: int) -> np.ndarray:
+    x = load(name)
+    return np.tile(x, n // len(x) + 1)[:n]
+
+
 def main():
+    global SFX
+    import os
+    SFX = Path(os.environ["SFX"]) if os.environ.get("SFX") else None
     cues = json.loads(Path(sys.argv[1]).read_text())
     song_path, film, out = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
     sounds_out = Path(sys.argv[5]) if len(sys.argv) > 5 else out.with_name(out.stem + "-sounds.wav")
@@ -193,38 +215,77 @@ def main():
     fx = np.zeros((n, 2))
     table = []
 
-    # The fountain's water, all through, faint.
-    place(fx, water(n), 0, 1.0)
-    # The sparkler: close at the start, faint once the camera is back.
-    spark = crackle(n, 70, 1.0, 3000, 12000)
-    near = np.interp(np.arange(n) / RATE, [0, cues["PULL"], cues["WIDE"], L], [0.5, 0.5, 0.12, 0.12])
-    place(fx, spark * near, 0, 0.6, -0.3)
-    table.append(("sparkler crackle", 0.0, "close till %.1f s, faint after" % cues["WIDE"]))
-    # The flame catching the fuse: a soft whump with a fizz.
-    m = secs(0.5)
-    catch = lowpass(noise(m), 700) * env(m, 0.02, 0.12) * 0.9 + crackle(m, 120, 0.8)
-    place(fx, catch, cues["TOUCH"], 0.7, 0.2)
-    table.append(("flame catches the fuse", cues["TOUCH"], "the flame rests on the fuse's end"))
-    # The fuse's hiss, as the spark runs.
-    place(fx, hiss(secs(cues["LAUNCH"] - cues["FUSE"] + 0.05)), cues["FUSE"], 1.0, 0.1)
-    table.append(("fuse hiss", cues["FUSE"], "to %.2f s" % cues["LAUNCH"]))
-    # Lift-off and the climb.
-    place(fx, whistle(secs(cues["BURST"] - cues["LAUNCH"])), cues["LAUNCH"], 0.9, 0.0)
-    table.append(("rocket whoosh + rising whistle", cues["LAUNCH"], "to the burst"))
-    # The bursts: the big one at its first frame, the others a touch late (far).
-    for i, b in enumerate(cues["bursts"]):
-        if b["big"]:
-            place(fx, boom(True, i), b["t"], 1.0)
-            table.append(("BIG BURST boom + crackle tail", b["t"], "first frame of its light"))
-        else:
-            lag = 0.1 + 0.08 * ((i * 0.37) % 1)
-            pan = ((i * 0.61) % 1 - 0.5) * 0.8
-            place(fx, boom(False, i), b["t"] + lag, 0.38 + 0.12 * ((i * 0.53) % 1), pan)
-            table.append(("pop", round(b["t"] + lag, 2), "burst at %.2f s, far" % b["t"]))
-    place(fx, horn(secs(1.6)), cues["horn"], 0.55, -0.5)
-    table.append(("Mystowl's party horn", cues["horn"], "it blows"))
-    place(fx, splash(secs(0.8)), cues["splash"], 0.5, 0.45)
-    table.append(("Tidefin's splash", cues["splash"], "paw in the water"))
+    if SFX:
+        t_all = np.arange(n) / RATE
+        place(fx, loop("new-year-fountain-loop", n), 0, 0.05)
+        near = np.interp(t_all, [0, cues["PULL"], cues["WIDE"], L], [1, 1, 0.3, 0.3])
+        place(fx, loop("new-year-sparkler-loop", n) * near, 0, 0.32, -0.3)
+        table.append(("sparkler (recorded loop)", 0.0, "close till %.1f s, faint after" % cues["WIDE"]))
+        m = secs(0.5)
+        catch = lowpass(noise(m), 700) * env(m, 0.02, 0.12) * 0.9 + crackle(m, 120, 0.8)
+        place(fx, catch, cues["TOUCH"], 0.6, 0.2)
+        table.append(("flame catches the fuse (made here)", cues["TOUCH"], "the flame rests on the fuse's end"))
+        hiss_n = secs(cues["LAUNCH"] - cues["FUSE"] + 0.05)
+        h = loop("new-year-fuse-hiss-loop", hiss_n)
+        h *= np.minimum(1, np.minimum(np.arange(hiss_n), hiss_n - np.arange(hiss_n)) / secs(0.05))
+        place(fx, h, cues["FUSE"], 0.22, 0.1)
+        table.append(("fuse hiss (recorded loop)", cues["FUSE"], "to %.2f s" % cues["LAUNCH"]))
+        # The rise lasts 2.55 s with its boom due at 2.5 s; the climb here is
+        # LAUNCH to BURST, so it plays that much faster.
+        climb = cues["BURST"] - cues["LAUNCH"]
+        place(fx, load("new-year-rocket-rise", 2.5 / climb), cues["LAUNCH"], 0.6)
+        table.append(("rocket rise (recorded, x%.2f)" % (2.5 / climb), cues["LAUNCH"], "to the burst"))
+        pops = ["new-year-far-pop-1", "new-year-far-pop-2", "new-year-far-pop-3", "new-year-far-pop-4"]
+        shifts = [2, -1, 3, -2, 1, -3, 2, -1, 1]
+        k = 0
+        for i, b in enumerate(cues["bursts"]):
+            if b["big"]:
+                place(fx, load("new-year-boom-gold-2"), b["t"], 1.0)
+                table.append(("BIG BURST: boom-gold-2", b["t"], "first frame of its light"))
+            else:
+                lag = 0.1 + 0.08 * ((i * 0.37) % 1)
+                pan = ((i * 0.61) % 1 - 0.5) * 0.9
+                st = shifts[k % len(shifts)]
+                place(fx, load(pops[k % 4], 2 ** (st / 12)), b["t"] + lag, 0.34 + 0.12 * ((i * 0.53) % 1), pan)
+                table.append((f"{pops[k % 4]} {st:+d} st", round(b["t"] + lag, 2), "burst at %.2f s, far" % b["t"]))
+                k += 1
+        place(fx, load("new-year-party-horn-2"), cues["horn"] - 0.03, 0.42, -0.5)
+        table.append(("Mystowl's party horn (horn-2)", cues["horn"], "it blows"))
+        place(fx, load("new-year-splash-small"), cues["splash"] - 0.01, 0.5, 0.45)
+        table.append(("Tidefin's splash (splash-small)", cues["splash"], "paw in the water"))
+    else:
+        # The fountain's water, all through, faint.
+        place(fx, water(n), 0, 1.0)
+        # The sparkler: close at the start, faint once the camera is back.
+        spark = crackle(n, 70, 1.0, 3000, 12000)
+        near = np.interp(np.arange(n) / RATE, [0, cues["PULL"], cues["WIDE"], L], [0.5, 0.5, 0.12, 0.12])
+        place(fx, spark * near, 0, 0.6, -0.3)
+        table.append(("sparkler crackle", 0.0, "close till %.1f s, faint after" % cues["WIDE"]))
+        # The flame catching the fuse: a soft whump with a fizz.
+        m = secs(0.5)
+        catch = lowpass(noise(m), 700) * env(m, 0.02, 0.12) * 0.9 + crackle(m, 120, 0.8)
+        place(fx, catch, cues["TOUCH"], 0.7, 0.2)
+        table.append(("flame catches the fuse", cues["TOUCH"], "the flame rests on the fuse's end"))
+        # The fuse's hiss, as the spark runs.
+        place(fx, hiss(secs(cues["LAUNCH"] - cues["FUSE"] + 0.05)), cues["FUSE"], 1.0, 0.1)
+        table.append(("fuse hiss", cues["FUSE"], "to %.2f s" % cues["LAUNCH"]))
+        # Lift-off and the climb.
+        place(fx, whistle(secs(cues["BURST"] - cues["LAUNCH"])), cues["LAUNCH"], 0.9, 0.0)
+        table.append(("rocket whoosh + rising whistle", cues["LAUNCH"], "to the burst"))
+        # The bursts: the big one at its first frame, the others a touch late (far).
+        for i, b in enumerate(cues["bursts"]):
+            if b["big"]:
+                place(fx, boom(True, i), b["t"], 1.0)
+                table.append(("BIG BURST boom + crackle tail", b["t"], "first frame of its light"))
+            else:
+                lag = 0.1 + 0.08 * ((i * 0.37) % 1)
+                pan = ((i * 0.61) % 1 - 0.5) * 0.8
+                place(fx, boom(False, i), b["t"] + lag, 0.38 + 0.12 * ((i * 0.53) % 1), pan)
+                table.append(("pop", round(b["t"] + lag, 2), "burst at %.2f s, far" % b["t"]))
+        place(fx, horn(secs(1.6)), cues["horn"], 0.55, -0.5)
+        table.append(("Mystowl's party horn", cues["horn"], "it blows"))
+        place(fx, splash(secs(0.8)), cues["splash"], 0.5, 0.45)
+        table.append(("Tidefin's splash", cues["splash"], "paw in the water"))
 
     song = read_wav(song_path, cues["SONG_FROM"], L)
     if len(song) < n:
@@ -234,10 +295,12 @@ def main():
     B = cues["BURST"]
     duck = 10 ** (-3.5 / 20 * np.interp(t, [B - 0.04, B, B + 0.5, B + 0.75], [0, 1, 1, 0]))
     mix = song[:n] * duck[:, None] + fx * 0.55
+    # Never clipped on the way: scaled under full scale before levelling.
+    mix *= min(1.0, 0.9 / np.abs(mix).max())
     work = out.with_suffix(".mix.wav")
     write_wav(work, mix)
     write_wav(sounds_out, fx * 0.55)
-    fade = f"afade=t=in:d=0.04,afade=t=out:st={L - 1.1:.2f}:d=1.05,loudnorm=I=-14:TP=-2:LRA=11,alimiter=limit=0.75:level=false:attack=1:release=60"
+    fade = f"afade=t=in:d=0.04,afade=t=out:st={L - 1.1:.2f}:d=1.05,loudnorm=I=-14:TP=-2:LRA=11,aresample=48000,alimiter=limit=0.75:level=false:attack=1:release=60"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(film), "-i", str(work), "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-af", fade, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", f"{L:.3f}",
                     str(out)], check=True)

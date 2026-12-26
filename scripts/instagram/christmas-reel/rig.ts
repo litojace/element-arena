@@ -78,12 +78,15 @@ export interface FilmPose extends EmotePose {
   hat: number;
   /** The tail's size about its joint. */
   tailSize: number;
+  /** Paws drawn over the head (hands on the ears): a front view only. */
+  armsFront: boolean;
 }
 export const filmPose = (p: Partial<FilmPose> = {}): FilmPose => ({
   ...restPose(),
   ears: 0,
   hat: 0,
   tailSize: 1,
+  armsFront: false,
   ...p,
 });
 
@@ -232,7 +235,11 @@ export function drawFilmRig(
   pose: FilmPose,
   at: Stand,
 ) {
-  for (const p of rig.parts) {
+  const arms = (q: Drawn) => q.part === "armL" || q.part === "armR";
+  const order = pose.armsFront
+    ? [...rig.parts.filter((q) => !arms(q)), ...rig.parts.filter(arms)]
+    : rig.parts;
+  for (const p of order) {
     const im = p.pictures.get(pose.mood) ?? p.pictures.get("normal");
     if (!im) continue;
     const m = partMatrix(rig, p, pose, at);
