@@ -115,6 +115,12 @@ the tabs over the fighter make way, the scene is drawn a little smaller from
 the floor it stands on, and the camera steps back at most to four fifths, so
 the fighter stays large. Its line waits until the scene is over.
 
+**Marks are never letters.** The marks cut in the knights' stone and steel are
+bars, dots, dashes and a small diamond that never touch (`MARKS` in
+`void-stone.ts`). A bend, a chevron or a branch on a stave is a real rune.
+Judge marks at phone size too: a dot whose light bridges two bars reads as H, a
+ring between bars as IOI, and two marks that lean apart as one big "<".
+
 A scene is a `MythicScene` (`scene.ts`): `length`, `still`, `reach`, `draw`
 with its colours; `mythicScene(slot, art)` gives a skin's.
 `tests/unit/mythic-moments.test.ts` holds them clear of every name and health

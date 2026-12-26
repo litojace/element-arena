@@ -218,22 +218,29 @@ merge-base --is-ancestor <commit> <the app's commit>`). If it doesn't, wait
 for the version that does, or don't say "App Store" in the caption.
 
 The January Reels, a working list: Tuesdays and Saturdays, 5:40 PM PT. Each
-goes into `plan.json` only once the owner has approved that film. "1.2" is
-build 589 (`2e6ad54`), sent to Apple's review on 26 Dec.
+goes into `plan.json` only once the owner has approved that film, and shows
+nothing that 1.2 (build 589, `2e6ad54`, sent to Apple's review on 26 Dec)
+lacks: check it against that commit, not main.
 
-| Day    | Reel                                | App version that has it                                                                                           |
-| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 2 Jan  | Orb Ball                            | 1.2; its kick, save and goal sounds (#1805) come after it. "App Store" in the caption only if 1.2 is out by 1 Jan |
-| 5 Jan  | Gone fishing                        | after 1.2: the new fish (#1817) and the close-up's new scene, neither on main yet                                 |
-| 9 Jan  | Volt Boba, then the Dash Track      | 1.2                                                                                                               |
-| 12 Jan | Orb Shower                          | 1.2                                                                                                               |
-| 16 Jan | Photo Spot                          | after 1.2: the photographer is gone and nobody steps into the photo (#1753)                                       |
-| 19 Jan | Five courts, five tricks (no duels) | 1.2                                                                                                               |
-| 23 Jan | Your den                            | 1.2, for the dens on main today                                                                                   |
-| 26 Jan | Roulette reveals                    | 1.2                                                                                                               |
-| 30 Jan | Spare                               |                                                                                                                   |
+| Day    | Reel                                |
+| ------ | ----------------------------------- |
+| 2 Jan  | Orb Ball                            |
+| 5 Jan  | Volt Boba, then the Dash Track      |
+| 9 Jan  | Orb Shower                          |
+| 12 Jan | Five courts, five tricks (no duels) |
+| 16 Jan | Your den                            |
+| 19 Jan | Roulette reveals                    |
+| 23 Jan | Open                                |
+| 26 Jan | Open                                |
+| 30 Jan | Open                                |
 
-**Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
+- Orb Ball's kick, save and goal sounds (#1805) came after 1.2 and stay in
+  the film; "App Store" goes in its caption only if 1.2 is out by 1 Jan.
+- Held for a later app version: Reel 29 Goldmend (its scenes, #1768), Gone
+  fishing (the new fish, #1817, and the pond's close-up) and the Photo Spot
+  (nobody steps into the photo, #1753).
+
+**Reel 29, Goldmend** (held 25 Dec, off the plan until it is refilmed on the skins' new Lobby scenes and approved again; first approved 21 Dec for Mon 28 Dec 5:40 PM PT): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
