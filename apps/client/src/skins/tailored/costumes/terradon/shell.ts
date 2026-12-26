@@ -7,7 +7,7 @@ import { GOLD } from "./cloth";
  * Kim Quy, the Golden Turtle: gold leaf on the plates of its shell, each laid
  * a little inside its plate, so the shell's own seams stay between them.
  */
-const PLATES: Record<RedesignView, readonly string[]> = {
+export const PLATES: Record<RedesignView, readonly string[]> = {
   // The gown hides these, but Shell Up draws the body in and leaves them.
   down: [
     "M88.6 128.6L100 123L111.4 128.6V139.6L100 146L88.6 139.6Z",
