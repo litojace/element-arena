@@ -92,6 +92,10 @@ Each costume's `index.ts` says what every stage adds.
 - **A rune can say more than you mean.** No Y on a stem (the Algiz rune), no
   six-pointed star, nothing like a cross: a bolt, a key, a small castle or two
   curves of thorn do the same job.
+  In the knights' scenes the marks are bars, dots, dashes and a small diamond
+  that never touch (`MARKS` in `skins/mythic-moments/void-stone.ts`). Judge
+  them at phone size: a dot whose light bridges two bars reads as H, a ring
+  between bars as IOI, and two marks that lean apart as one big "<".
 - **A line down the middle crosses the seams.** An upright rune over two level
   seams on the back of a helm made a barred cross: let it run level too.
 - **What only one side shows costs a picture.** A helm that covers Pyranda's
