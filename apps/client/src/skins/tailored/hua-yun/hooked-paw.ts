@@ -2,7 +2,8 @@ import { group, line, path, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
 import type { ClosedPaw } from "../closed-paw";
-import { handSize } from "../hand-size";
+import { handShape } from "../hand-shape";
+import { DRAWN_WIDE, handSize } from "../hand-size";
 import type { Kit, TailoredLayers } from "../types";
 
 /**
@@ -21,18 +22,16 @@ const turned = ({ hoop, wrist }: OnHoop): OnHoop => ({
   hoop: [200 - hoop[0], hoop[1]],
   wrist: [200 - wrist[0], wrist[1]],
 });
-/** Its hand, drawn with the hoop's top at (0, 0). */
+/** Its hand, behind the hoop: it ends a little way under the hoop's top. */
 const hand = (
   k: Kit,
-  { hoop: [x, y], wrist: [wx, wy] }: OnHoop,
+  { hoop: [x, y], wrist }: OnHoop,
   fur: ClosedPaw["fur"],
 ) => {
-  const size = sizeOf(k),
-    X = (dx: number) => (x + dx * size).toFixed(1),
-    Y = (dy: number) => (y + dy * size).toFixed(1),
-    W = (dx: number) => (wx + dx * size).toFixed(1);
+  const half = (DRAWN_WIDE / 2) * sizeOf(k),
+    middle: Pt = [x, y - half * 0.42];
   return k.form(
-    `M${W(-5.6)} ${wy}H${W(5.6)}Q${X(9.4)} ${Y(-5)} ${X(8)} ${Y(1.4)}Q${X(5)} ${Y(4.6)} ${x} ${Y(4.6)}Q${X(-5)} ${Y(4.6)} ${X(-8)} ${Y(1.4)}Q${X(-9.4)} ${Y(-5)} ${W(-5.6)} ${wy}Z`,
+    handShape(wrist, middle, half),
     k.linear(
       "hookhand",
       [x, y - 9, x, y + 5],

@@ -2,6 +2,7 @@ import { mixHex } from "../../champion-markings";
 import { flat, group, line, path, type Pt } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import type { Fur } from "../../champion-redesign/plush/soft";
+import { handShape } from "./hand-shape";
 import { handSize } from "./hand-size";
 import type { Kit, TailoredLayer } from "./types";
 
@@ -69,19 +70,37 @@ const n = (v: number) => +v.toFixed(1);
 const KNUCKLES = "M4.6 -6Q8 -6 8.6 0Q8 6 4.6 6Z";
 /** A paw as it is drawn on its champion. */
 type SizedPaw = ClosedPaw & { size: number };
-const sized = (k: Kit, paw: ClosedPaw): SizedPaw => ({
-  ...paw,
-  size: handSize(paw.staysLow ? { ...k.wearer, arms: "rest" } : k.wearer),
-});
+/** How far its longest toe reaches past the haft, at size 1. */
+const REACH = Math.max(...TOES.map(({ reach }) => reach));
+/** Over a cord a larger paw grows up from its fingertips, off what hangs there. */
+const sized = (
+  k: Kit,
+  paw: ClosedPaw,
+  knuckles: Grip["knuckles"],
+): SizedPaw => {
+  const size = handSize(
+      paw.staysLow ? { ...k.wearer, arms: "rest" } : k.wearer,
+    ),
+    [x, y] = paw.at;
+  return {
+    ...paw,
+    at: hangs(paw, knuckles) ? [x, n(y - REACH * (size - 1))] : paw.at,
+    size,
+  };
+};
 /** From a haft that stands upright at (0, 0), its knuckles on the right. */
 const placed = ({ at, lean, size }: SizedPaw, knuckles: Grip["knuckles"]) =>
   `translate(${at.join(" ")}) rotate(${lean}) scale(${knuckles * size} ${size})`;
 
 /** The middle of the hand, on the knuckles' side of the haft, and its half. */
 const middle = (
-  { at: [x, y], size }: SizedPaw,
+  { at: [x, y], lean, size }: SizedPaw,
   knuckles: Grip["knuckles"],
-) => ({ cx: x + knuckles * 1.6 * size, y, r: 8 * size });
+) => {
+  const out = knuckles * 1.6 * size,
+    a = (lean * Math.PI) / 180;
+  return { cx: x + out * Math.cos(a), cy: y + out * Math.sin(a), r: 8 * size };
+};
 type Stops = Parameters<Kit["linear"]>[2];
 /**
  * The light across the whole hand, from the picture's upper left, in the fist's
@@ -94,7 +113,7 @@ const lightOnFist = (
   knuckles: Grip["knuckles"],
   stops: Stops,
 ) => {
-  const { cx, y, r } = middle(paw, knuckles),
+  const { cx, cy, r } = middle(paw, knuckles),
     a = (-paw.lean * Math.PI) / 180;
   const local = (px: number, py: number) => {
     const dx = (px - paw.at[0]) / paw.size,
@@ -106,7 +125,7 @@ const lightOnFist = (
   };
   return k.linear(
     name,
-    [...local(cx - r, y - r), ...local(cx + r, y + r)],
+    [...local(cx - r, cy - r), ...local(cx + r, cy + r)],
     stops,
   );
 };
@@ -118,14 +137,10 @@ const coatOf = ({ fur }: ClosedPaw): Stops => [
 
 /** The back of the hand, and the wrist up into the sleeve. */
 const hand = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
-  const { cx, y, r } = middle(paw, knuckles),
-    [wx, wy] = paw.wrist;
-  // Rounded where it goes into the cuff: a short sleeve shows no cut edge.
-  const cap = n(wy - r * 0.6);
-  const shape = `M${n(wx - r * 0.9)} ${wy}C${n(wx - r * 0.7)} ${cap} ${n(wx + r * 0.7)} ${cap} ${n(wx + r * 0.9)} ${wy}Q${n(cx + r * 1.15)} ${n(y - r * 0.4)} ${n(cx + r)} ${n(y + r * 0.3)}Q${n(cx + r * 0.7)} ${n(y + r)} ${n(cx)} ${n(y + r)}Q${n(cx - r * 0.7)} ${n(y + r)} ${n(cx - r)} ${n(y + r * 0.3)}Q${n(cx - r * 1.15)} ${n(y - r * 0.4)} ${n(wx - r * 0.9)} ${wy}Z`;
+  const { cx, cy, r } = middle(paw, knuckles);
   return k.form(
-    shape,
-    k.linear("hand", [n(cx - r), n(y - r), n(cx + r), n(y + r)], coatOf(paw)),
+    handShape(paw.wrist, [cx, cy], r),
+    k.linear("hand", [n(cx - r), n(cy - r), n(cx + r), n(cy + r)], coatOf(paw)),
     "",
   );
 };
@@ -238,14 +253,14 @@ export const closedOn = (
     return {
       keep,
       under: (k) => {
-        const own = sized(k, paw);
+        const own = sized(k, paw, knuckles);
         return held(k) + hand(k, own, knuckles) + fingerLines(own, knuckles);
       },
     };
   return {
     keep,
     under: (k) => {
-      const own = sized(k, paw);
+      const own = sized(k, paw, knuckles);
       return (
         knuckleEdge(own, knuckles) +
         hand(k, own, knuckles) +
@@ -253,7 +268,7 @@ export const closedOn = (
       );
     },
     over: (k) => {
-      const own = sized(k, paw);
+      const own = sized(k, paw, knuckles);
       return (
         (paw.behindCuff ? "" : held(k)) +
         toes(k, own, knuckles) +
