@@ -33,8 +33,6 @@ import { turnsOf, type Turns } from "./turns";
 
 /** Event ids well above any the harness's client has seen. */
 const SERIAL = 100_000;
-/** How long a volley's swings are let off (s). */
-const VOLLEY = 0.2;
 /** A cooldown (s) no scene is long enough to see the end of. */
 const NOT_YET = 60;
 
@@ -121,12 +119,7 @@ export function play(name: string, seed: number): Play {
     steady(
       arena,
       (seat, end, taken) => mayStepTo(arena, scene, seat, end, taken),
-      new Map(
-        (scene.battle.starts ?? []).map((at, i) => [
-          SEATS[i],
-          scene.homes?.[SEATS[i]] ?? at,
-        ]),
-      ),
+      new Map((scene.battle.starts ?? []).map((at, i) => [SEATS[i], at])),
       {
         steps: scene.opens ? ticks(scene.opens.steps) : 0,
         fire: scene.opens ? ticks(scene.opens.fire) : 0,
@@ -138,9 +131,6 @@ export function play(name: string, seed: number): Play {
             .filter((cue) => cue[1] === seat)
             .map(([at]) => Math.round(at * FPS) - frame)
             .find((left) => left > 0),
-          holds: scene.volleys?.every(
-            (at) => frame < at * FPS || frame > (at + VOLLEY) * FPS,
-          ),
           marked:
             scene.leaves && seat in scene.leaves
               ? markOver(arena, seat, scene.leaves[seat])

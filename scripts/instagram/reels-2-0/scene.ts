@@ -33,10 +33,6 @@ export type Scene = {
   roam?: number;
   /** Till then (s) they all stand where they start, and hold their fire. */
   opens?: { steps: number; fire: number };
-  /** The place a seat walks to as soon as it may step, if not its start. */
-  homes?: Record<string, [x: number, y: number]>;
-  /** When they all strike, together (s); they hold their blows between. */
-  volleys?: number[];
   /** By seat: the seconds it takes to see a warning circle round it and walk
    * out; the others stay where they are (marks.ts). */
   leaves?: Record<string, number>;

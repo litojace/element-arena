@@ -55,8 +55,6 @@ const turnedBy = (a: number, b: number) =>
 export type News = {
   /** Ticks to its next cue, if it has one. */
   cueIn?: number;
-  /** It keeps its blows for later. */
-  holds?: boolean;
   /** The middle of a warning circle it stands in, and has noticed. */
   marked?: At;
 };
@@ -81,7 +79,7 @@ export class Footwork {
   }
 
   move(input: Input, at: At, tick: number, news: News = {}): Input {
-    const { cueIn = Infinity, holds, marked } = news;
+    const { cueIn = Infinity, marked } = news;
     const poised = cueIn > 0 && cueIn <= POISED;
     const { part, since } = this.stance;
     if (marked) this.leave(marked, at, tick);
@@ -99,10 +97,7 @@ export class Footwork {
     }
     const walks = this.stance.part === "walk";
     const fights =
-      this.stance.part === "stand" &&
-      !poised &&
-      !holds &&
-      tick >= this.opens.fire;
+      this.stance.part === "stand" && !poised && tick >= this.opens.fire;
     return {
       ...input,
       ...this.steadyAim(input, at, tick),
