@@ -5,6 +5,7 @@ import { fold } from "../../folds";
 import { sides } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
 import { INK, MOON } from "./cloth";
+import { softGlow } from "../props/soft-glow";
 
 const FELT = fabric("cotton", "#4a2a7a", { light: "#a883e0", deep: "#241046" }),
   RIBBON = fabric("silk", "#c9a3e7", { light: "#f6e4ff", deep: "#7c52ab" });
@@ -83,6 +84,6 @@ export const pointedHat = (k: Kit, dir: RedesignView) => {
         line(rim(6), RIBBON.light, 1.2, 0.9),
     ) +
     dot(middle + way * 35, Y - TALL + 17, 2.6, 2.6, INK) +
-    `<g transform="translate(${n(middle + way * 35)} ${n(Y - TALL + 18)})">${crescent}</g>`
+    `<g transform="translate(${n(middle + way * 35)} ${n(Y - TALL + 18)})">${softGlow(k, { at: [0, 15], r: 16, color: MOON }, crescent)}</g>`
   }</g>`;
 };

@@ -20,6 +20,7 @@ import type {
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { BROWN, INK, SHADE, SUN, WHITE } from "./cloth";
 import { dress } from "./dress";
+import { softGlow } from "../props/soft-glow";
 
 /** White eyelet at the mouth of each sleeve. */
 const openEnd = (mouth: readonly Pt[]) => {
@@ -107,7 +108,10 @@ const tambourine = (k: Kit) => {
 const drum = (x: number, y: number, seen: number) => (k: Kit) =>
   slungProp(
     "tambourine",
-    group(tambourine(k), `translate(${x} ${y}) scale(${seen} 1)`),
+    group(
+      softGlow(k, { r: 29, color: "#fffbd0" }, tambourine(k)),
+      `translate(${x} ${y}) scale(${seen} 1)`,
+    ),
   );
 /** Between its folded paws; in profile the far one is behind the dress. */
 const played = ({ dir, arms }: TailorView): TailoredLayers =>

@@ -18,6 +18,7 @@ import { inMalletPaw, MALLET } from "../../stars-stripes/props/mallet-paw";
 import { seat } from "../../stars-stripes/props/seat";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit, TailoredCostume } from "../../types";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#17030b";
 const WHITE = fabric("cotton", "#fff8fb", {
@@ -98,7 +99,7 @@ const dress = (k: Kit, dir: RedesignView) =>
         dir === "left" ? 0.72 : 1,
       ));
 /** Where the mallet was: a clear pink ball on a white grip, a star inside. */
-const lightStick = (dir: RedesignView) =>
+const lightStick = (dir: RedesignView, k: Kit) =>
   stood(MALLET[dir], (long) => {
     const grip = `M0 0V${-long + 14}`;
     return (
@@ -107,13 +108,17 @@ const lightStick = (dir: RedesignView) =>
       line(`M1.8 -2V${-long + 16}`, "#dcb4c8", 2) +
       line("M0 -1V-7", PINK.base, 6.6) +
       group(
-        dot(0, 0, 16.6, 16.6, INK) +
-          dot(0, 0, 14.6, 14.6, "#ff9cc8") +
-          dot(-1.4, -1.6, 11.6, 11.4, "#ffc9e0") +
-          path(star(9.4, 0.54), LEMON, ' stroke-linejoin="round"') +
-          line("M-10.6 -3Q-9.4 -8.6 -4.4 -10.8", "#ffffff", 2.6) +
-          path("M-8.4 11.4Q0 16 8.4 11.4L6.6 19H-6.6Z", PINK.base) +
-          line("M-6 14.6Q0 17.4 6 14.6", "#ffd6e8", 1.3),
+        softGlow(
+          k,
+          { r: 28, color: "#ffb8dc" },
+          dot(0, 0, 16.6, 16.6, INK) +
+            dot(0, 0, 14.6, 14.6, "#ff9cc8") +
+            dot(-1.4, -1.6, 11.6, 11.4, "#ffc9e0") +
+            path(star(9.4, 0.54), LEMON, ' stroke-linejoin="round"') +
+            line("M-10.6 -3Q-9.4 -8.6 -4.4 -10.8", "#ffffff", 2.6) +
+            path("M-8.4 11.4Q0 16 8.4 11.4L6.6 19H-6.6Z", PINK.base) +
+            line("M-6 14.6Q0 17.4 6 14.6", "#ffd6e8", 1.3),
+        ),
         `translate(0 ${-long + 2})`,
       )
     );

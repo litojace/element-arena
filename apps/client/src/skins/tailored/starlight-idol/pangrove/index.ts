@@ -10,6 +10,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { lapels } from "../props/lapels";
 import { played } from "../props/played";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#492012";
 const TEAL = fabric("cotton", "#1fa7a0", { light: "#9ff0dc", deep: "#0c5a62" }),
@@ -123,12 +124,17 @@ const LEI: Record<RedesignView, (t: number) => readonly [number, number]> = {
   left: (t) => [74 + 51 * t, 112 + 13 * Math.sin(Math.PI * (t * 0.86 + 0.1))],
   up: (t) => [71 + 58 * t, 114 + 9 * Math.sin(Math.PI * t)],
 };
-const lei = (dir: RedesignView) => {
+/** The one that shines, at the breast. */
+const SHINING: Record<RedesignView, number> = { down: 4, left: 2, up: 4 };
+const lei = (k: Kit, dir: RedesignView) => {
   const count = 8;
   return Array.from({ length: count }, (_, i) => {
     const [x, y] = LEI[dir](i / (count - 1));
+    const bloom = flower(FLOWERS[i % FLOWERS.length]);
     return group(
-      flower(FLOWERS[i % FLOWERS.length]),
+      i === SHINING[dir]
+        ? softGlow(k, { r: 17, color: "#fff4b0" }, bloom)
+        : bloom,
       `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${i * 31}) scale(.92)`,
     );
   }).join("");
@@ -149,8 +155,8 @@ export const PANGROVE: TailoredCostume = {
       ...arms,
       // Round the neck, over the sleeves as well.
       ...(dir === "left"
-        ? { body: worn, shoulder: { over: () => lei(dir) } }
-        : { body: { ...worn, over: (k: Kit) => worn.over!(k) + lei(dir) } }),
+        ? { body: worn, shoulder: { over: (k) => lei(k, dir) } }
+        : { body: { ...worn, over: (k: Kit) => worn.over!(k) + lei(k, dir) } }),
     };
   },
 };

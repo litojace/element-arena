@@ -12,6 +12,7 @@ import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { lapels, type OnFront } from "../props/lapels";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#331343";
 const CRIMSON = fabric("silk", "#b3202e", {
@@ -143,26 +144,32 @@ const coat = (k: Kit, dir: RedesignView) => {
         0.8,
       ),
     ) +
-    (dir === "up" ? "" : cravat(dir))
+    (dir === "up" ? "" : cravat(k, dir))
   );
 };
-const cravat = (dir: RedesignView) => {
+const cravat = (k: Kit, dir: RedesignView) => {
   const x = dir === "left" ? 84 : 100,
     half = dir === "left" ? 0.72 : 1;
   const at = (dx: number, y: number) => `${x + dx * half} ${y}`;
   return (
     path(
-      `M${at(-6, 114)}H${x + 6 * half}L${at(8, 127)}Q${at(4, 125)} ${at(2, 130)}Q${at(-1, 126)} ${at(-4, 129)}Q${at(-5, 125)} ${at(-8, 126)}Z`,
+      `M${at(-6, 114)}H${x + 6 * half}L${at(8, 132)}Q${at(4, 130)} ${at(2, 135)}Q${at(-1, 131)} ${at(-4, 134)}Q${at(-5, 130)} ${at(-8, 131)}Z`,
       SHIRTING.base,
       ' stroke-width="1.8"',
     ) +
     line(
-      `M${at(-2, 119)}L${at(-3, 126)}M${at(2, 119)}L${at(3, 126)}`,
+      `M${at(-2, 124)}L${at(-3, 131)}M${at(2, 124)}L${at(3, 131)}`,
       SHIRTING.deep,
       1.1,
     ) +
-    dot(x, 117, 3.4 * half, 3.4, INK) +
-    dot(x, 117, 2.3 * half, 2.3, "#ff6a3c")
+    // The fire opal that holds it.
+    softGlow(
+      k,
+      { at: [x, 124], r: 11, color: "#ffb03c" },
+      dot(x, 124, 4.2 * half, 4.2, INK) +
+        dot(x, 124, 3 * half, 3, "#ff7a3c") +
+        dot(x - 0.8 * half, 123, 1.1, 1.1, "#fff0c0"),
+    )
   );
 };
 /** The coat's two tails, behind the legs from the front. */

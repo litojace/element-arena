@@ -9,6 +9,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { played } from "../props/played";
 import { CYAN, INK, MAGENTA, NIGHT, PAW, SLACKS, TOP } from "./cloth";
 import { keytar, strap } from "./keytar";
+import { visor } from "./visor";
 
 const playing = played({
   name: "keytar",
@@ -78,6 +79,7 @@ export const COILEMUR: TailoredCostume = {
     return {
       ...trousersOf(dir, SLACKS),
       ...arms,
+      flame: { keep: "", over: (k) => visor(k, dir) },
       body: body((k) => jacket(k, dir)),
     };
   },

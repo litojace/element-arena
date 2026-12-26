@@ -13,6 +13,7 @@ import { otherArm, sleeved, type SleeveCut } from "../../sleeve";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 
+import { edgeGlow } from "../props/soft-glow";
 const INK = "#2d1106";
 const BLACK = fabric("silk", "#262238", { light: "#8f88c4", deep: "#0c0a16" }),
   IVORY = fabric("silk", "#fff9ee", { light: "#ffffff", deep: "#b9a8bd" });
@@ -119,7 +120,7 @@ const neonRing = (dir: RedesignView) => {
     `M${x - wide} ${y}A${wide} ${deep} 0 0 ${over} ${x + wide} ${y}`;
   const ring = `${arc(1)}A${wide} ${deep} 0 0 1 ${x - wide} ${y}Z`;
   return (
-    line(ring, MAGENTA, 11, 0.16) +
+    edgeGlow(ring, CYAN) +
     line(ring, INK, 6.6) +
     line(arc(1), "#2fb4d8", 4) +
     line(arc(0), CYAN, 4) +

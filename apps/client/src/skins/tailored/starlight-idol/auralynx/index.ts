@@ -1,6 +1,7 @@
 import {
   dot,
   flat,
+  group,
   line,
   path,
   type SpinePoint,
@@ -19,6 +20,11 @@ import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { lapels, onFront } from "../props/lapels";
+import { softGlow } from "../props/soft-glow";
+import { headband } from "../props/headband";
+import { standingRound } from "../../alma-mexicana/props/round-crown";
+import type { TiltedRing } from "../../props/tilted-ring";
+import { star } from "../../stars-stripes/props/star";
 
 const INK = "#1c595c";
 const NIGHT = fabric("silk", "#2f2a66", { light: "#8d86dc", deep: "#15102f" }),
@@ -54,7 +60,7 @@ const sleeves = pairOfSleeves(
   },
 );
 /** A glass triangle on its loop, light going in white and coming out in color. */
-const triangle = (k: Kit) => {
+const glassTriangle = (k: Kit) => {
   const glass = "M0 7L15 32H-15Z",
     hole = "M0 15.4L8 28.2H-8Z";
   return (
@@ -80,11 +86,41 @@ const triangle = (k: Kit) => {
     line(hole, INK, 1.8)
   );
 };
+const triangle = (k: Kit) =>
+  softGlow(k, { at: [0, 23], r: 18, color: "#e8fbff" }, glassTriangle(k));
 const hung = hungFromPaw("triangle", PAW, triangle, {
-  down: { at: [54, 141], wrist: [64, 133] },
-  left: { at: [57, 141], wrist: [69, 133] },
-  up: { at: [146, 141], wrist: [136, 133] },
+  down: { at: [55, 141], wrist: [61, 131] },
+  left: { at: [57, 142], wrist: [63, 133] },
+  up: { at: [145, 141], wrist: [139, 131] },
 });
+const GOLD = fabric("silk", "#f2c14e", { light: "#fff3b8", deep: "#a8641a" });
+const BAND: TiltedRing = {
+  head: "auralynx",
+  brow: 66,
+  nape: 72,
+  tall: 4.4,
+  thick: 0.5,
+};
+/** A slim band of gold, one star over the brow. */
+const starBand = (k: Kit, dir: RedesignView) =>
+  headband(k, dir, BAND, GOLD) +
+  standingRound(
+    dir,
+    BAND,
+    dir === "up"
+      ? []
+      : [
+          {
+            art: group(
+              path(star(9.6, 0.5), GOLD.base, ' stroke-linejoin="round"') +
+                flat(star(5, 0.5), GOLD.light),
+              "translate(0 -1)",
+            ),
+            u: dir === "left" ? -0.6 : 0,
+          },
+        ],
+    0,
+  );
 /** The beater, kept in the breast pocket. */
 const beater =
   line("M0 5L5 -10", INK, 4) +
@@ -156,6 +192,7 @@ export const AURALYNX: TailoredCostume = {
       ...trousersOf(dir, NIGHT),
       ...holding(sleeves(view), hung(view)),
       body: { over: (k) => seat(k, dir, NIGHT) + jacket(k, dir) },
+      flame: { keep: "", over: (k) => starBand(k, dir) },
     };
   },
 };

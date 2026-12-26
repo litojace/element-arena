@@ -18,6 +18,7 @@ import { fold } from "../../folds";
 import type { TiltedRing } from "../../props/tilted-ring";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { headband } from "../props/headband";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#6b224a";
 const SATIN = fabric("silk", "#fdfbff", { light: "#ffffff", deep: "#b9a6d6" }),
@@ -139,7 +140,10 @@ const tiara = (k: Kit, dir: RedesignView) =>
       ? []
       : [
           {
-            art: group(gem(4.8), "translate(0 1)"),
+            art: group(
+              softGlow(k, { r: 14, color: "#ffc4e4" }, gem(4.8)),
+              "translate(0 1)",
+            ),
             u: dir === "left" ? -0.6 : 0,
           },
         ],

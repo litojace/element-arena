@@ -15,6 +15,7 @@ import type { TiltedRing } from "../../props/tilted-ring";
 import { fur } from "../../stars-stripes/props/fur";
 import type { Kit, TailoredCostume } from "../../types";
 import { headband } from "../props/headband";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#0a2a2b";
 const MAGENTA = fabric("silk", "#d6337f", {
@@ -108,7 +109,14 @@ const headdress = (k: Kit, dir: RedesignView) => {
     standingRound(
       dir,
       RING,
-      dir === "up" ? [] : [{ art: jewel, u: dir === "left" ? -0.52 : 0 }],
+      dir === "up"
+        ? []
+        : [
+            {
+              art: softGlow(k, { r: 13, color: "#a8fbff" }, jewel),
+              u: dir === "left" ? -0.52 : 0,
+            },
+          ],
       0,
     )
   );

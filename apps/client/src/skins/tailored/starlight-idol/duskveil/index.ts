@@ -24,6 +24,7 @@ import type {
   TailorView,
 } from "../../types";
 import { lapels, onFront } from "../props/lapels";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#372612";
 const BLACK = fabric("cotton", "#2a2736", {
@@ -200,11 +201,14 @@ const HAT: StrawHat = {
   tipInside: true,
   plaited: false,
   band: { cloth: RED, wide: 6.4 },
-  worn: (_, on, dir) =>
+  worn: (k, on, dir) =>
     dir === "up"
       ? ""
       : sewn(
-          group(rose, "translate(0 2)"),
+          group(
+            softGlow(k, { at: [0, -4], r: 19, color: "#ff8a72" }, rose),
+            "translate(0 2)",
+          ),
           on.spot(dir === "left" ? -0.1 : 0.5, 55),
           1.08,
         ),

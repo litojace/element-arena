@@ -15,6 +15,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { headband } from "../props/headband";
 import { lapels, type OnFront } from "../props/lapels";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#070a13";
 const DENIM = fabric("cotton", "#2f3448", {
@@ -50,22 +51,26 @@ const drumstick = (k: Kit, name: string, long: number) =>
   line(`M0 0V${-long + 8}`, "#e3b078", 4.2) +
   line(`M-1 -1V${-long + 9}`, "#ffe3b4", 1.2) +
   line("M0 0V-9", RED.base, 4.2) +
-  k.form(
-    `M0 ${-long - 6}L5 ${-long + 1}L3.4 ${-long + 9}H-3.4L-5 ${-long + 1}Z`,
-    k.linear(
-      name,
-      [-5, -long - 6, 5, -long + 9],
-      [
-        [0, "#ffffff"],
-        [0.45, CRYSTAL],
-        [1, "#2f9f9a"],
-      ],
-    ),
-    line(
-      `M0 ${-long - 6}L-1 ${-long + 9}M-5 ${-long + 1}L-.6 ${-long + 3}L5 ${-long + 1}`,
-      "#ffffff",
-      1,
-      0.85,
+  softGlow(
+    k,
+    { name: `${name}glow`, at: [0, -long], r: 13, color: "#b8fff4" },
+    k.form(
+      `M0 ${-long - 6}L5 ${-long + 1}L3.4 ${-long + 9}H-3.4L-5 ${-long + 1}Z`,
+      k.linear(
+        name,
+        [-5, -long - 6, 5, -long + 9],
+        [
+          [0, "#ffffff"],
+          [0.45, CRYSTAL],
+          [1, "#2f9f9a"],
+        ],
+      ),
+      line(
+        `M0 ${-long - 6}L-1 ${-long + 9}M-5 ${-long + 1}L-.6 ${-long + 3}L5 ${-long + 1}`,
+        "#ffffff",
+        1,
+        0.85,
+      ),
     ),
   );
 /** Both in one fist, crossing where it closes. */

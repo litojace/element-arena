@@ -111,7 +111,7 @@ export const MOSSLOTH: TailoredCostume = {
       body: { over: (k) => seat(k, dir, JOGGERS) + cardigan(k, dir) },
       head: { over: (k) => beanie(k, dir) },
       // Over the ears, as headphones are.
-      flame: { keep: "", over: () => headphones(dir) },
+      flame: { keep: "", over: (k) => headphones(k, dir) },
     };
   },
 };

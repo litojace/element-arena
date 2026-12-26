@@ -2,6 +2,7 @@ import { flat, line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
 import { dome, type Dome } from "../props/dome";
+import { softGlow } from "../props/soft-glow";
 
 const GROUT = "#5b4a94";
 /** Each mirror catches its own light: the room's, the stage's, the dark. */
@@ -64,6 +65,15 @@ export const mirrorCap = (k: Kit, dir: RedesignView) => {
             ],
           ),
         ),
-    ) + (dir === "up" ? "" : glint(spot(-0.42, 0.56), 7))
+    ) +
+    softGlow(
+      k,
+      {
+        at: spot(dir === "up" ? 0.42 : -0.42, 0.56),
+        r: 15,
+        color: "#fdf6ff",
+      },
+      dir === "up" ? "" : glint(spot(-0.42, 0.56), 7),
+    )
   }</g>`;
 };

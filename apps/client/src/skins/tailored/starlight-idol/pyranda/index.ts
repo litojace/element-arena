@@ -24,6 +24,7 @@ import { star } from "../../stars-stripes/props/star";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { neckChain } from "../props/neck-chain";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#170a1f";
 const ORANGE = fabric("cotton", "#ffa92e", {
@@ -148,7 +149,11 @@ export const PYRANDA: TailoredCostume = {
             wide: 3.6,
             tones: GOLD,
             ink: INK,
-            pendant: group(chestnut, "scale(.98)"),
+            pendant: softGlow(
+              k,
+              { r: 17, color: "#fff0a0" },
+              group(chestnut, "scale(.98)"),
+            ),
           }),
       },
       flame: { keep: "", over: (k) => cap(k, dir) },

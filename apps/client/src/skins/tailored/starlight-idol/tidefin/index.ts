@@ -17,6 +17,7 @@ import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { TiltedRing } from "../../props/tilted-ring";
 import type { Kit, TailoredCostume } from "../../types";
 import { headband } from "../props/headband";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#2c0e3b";
 const FOAM = fabric("silk", "#7fd8e0", { light: "#e6fffa", deep: "#3b86a8" }),
@@ -117,7 +118,13 @@ const tiara = (k: Kit, dir: RedesignView) => {
     standingRound(
       dir,
       RING,
-      shells.map(([u, r]) => ({ art: pearl(0, 0, r > 18 ? 4.4 : 2.4), u })),
+      shells.map(([u, r]) => ({
+        art:
+          r > 18
+            ? softGlow(k, { r: 13, color: "#fffbe6" }, pearl(0, 0, 4.4))
+            : pearl(0, 0, 2.4),
+        u,
+      })),
       0,
     )
   }</g>`;

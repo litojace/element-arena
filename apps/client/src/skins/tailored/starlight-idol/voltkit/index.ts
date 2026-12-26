@@ -11,6 +11,7 @@ import { lapels, type OnFront } from "../props/lapels";
 import { played } from "../props/played";
 import { INK, JEANS, LEATHER, PAW, STEEL, TEE } from "./cloth";
 import { boltPatch, guitar, strap } from "./guitar";
+import { starClips } from "./star-clips";
 
 const playing = played({
   name: "electric-guitar",
@@ -93,6 +94,7 @@ export const VOLTKIT: TailoredCostume = {
       ...trousersOf(dir, JEANS),
       ...arms,
       body: body((k) => clothes(k, dir)),
+      flame: { over: (k) => starClips(k, dir) },
     };
   },
 };
