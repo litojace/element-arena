@@ -22,7 +22,8 @@ How it fits together:
 - The champion's own held piece comes off with `SkinArt.heldOff` (set in
   `goldmend-art.ts` for `holdsGoldmend(id)`), and `goldmendHeld` draws the
   new one where it was (`modern-goldmend.ts`). Each is marked
-  `data-gm-held="<name>"` (`tests/unit/goldmend-held-pieces.test.ts`).
+  `data-gm-held="<name>"`. The 2.0 redraw has them all replaced
+  ([mythicals-2-0.md](../../mythicals-2-0.md)).
 - Astrabun's scepter swings with the arm like the mallet did
   (`UPRIGHT_PROP_ARM` in `animation/rig.ts`): about as wide as the mallet
   head, its star a little higher.

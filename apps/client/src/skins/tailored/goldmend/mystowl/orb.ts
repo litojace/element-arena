@@ -2,7 +2,8 @@ import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
 import { beads, goldRod, goldwork } from "../../vestment/porcelain";
-import { constellation, INK, WARE } from "./ware";
+import { constellation } from "../../vestment/stars";
+import { INK, WARE } from "./ware";
 
 /**
  * What it carries: the Seeing Orb, a night sky in a ball of glass, turning

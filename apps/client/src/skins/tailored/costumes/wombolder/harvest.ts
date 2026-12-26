@@ -75,6 +75,8 @@ const closed = (
     whose,
     {
       ...PAW,
+      // Its straw bracer comes down over the wrist.
+      crossed: true,
       at: held.at,
       lean: held.turn,
       wrist: raised

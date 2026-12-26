@@ -85,4 +85,6 @@ const HELD: Record<RedesignView, HeldStick> = {
     wrist: [131.5, 135],
   },
 };
-export const heldFlask = stickInPaw("flask", PAW, flask, HELD);
+/** Its bubbles rise over the wrist. */
+const BUBBLED = { ...PAW, crossed: true };
+export const heldFlask = stickInPaw("flask", BUBBLED, flask, HELD);
