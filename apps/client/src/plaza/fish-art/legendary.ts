@@ -47,6 +47,14 @@ const islandTurtle: FishDrawing = (p, color, fin) => {
         ]),
       },
     ) +
+    // The near flipper, from under the shell.
+    p.form("M38 28C43 30 44 35 40 39C33 39.5 27.5 36 27 30.5Z", color, {
+      inner: scales([
+        [33, 32.5, 1.8],
+        [36.5, 34.5, 1.5],
+        [35, 37, 1.2],
+      ]),
+    }) +
     // The shell and its rim.
     p.form(
       "M6.5 25.5C8 17 19 13.5 30 13.5C42 13.5 51.5 17.5 52.5 25.5C47 31.5 13 32.5 6.5 25.5Z",
@@ -116,14 +124,6 @@ const islandTurtle: FishDrawing = (p, color, fin) => {
     palm(44.5, 0.8, 0.1) +
     p.mark(oval(43.2, 6.8, 0.9), "#7a4a2a") +
     p.mark(oval(45, 6.9, 0.9), "#7a4a2a") +
-    // The near flipper.
-    p.form("M38 28C43 30 44 35 40 39C33 39.5 27.5 36 27 30.5Z", color, {
-      inner: scales([
-        [33, 32.5, 1.8],
-        [36.5, 34.5, 1.5],
-        [35, 37, 1.2],
-      ]),
-    }) +
     p.eye(57.6, 21.3, 2.4) +
     p.line("M55.5 18.4Q57.8 17.3 60 18.7", ink, 0.9) +
     p.blush(55.3, 25, 1.4) +

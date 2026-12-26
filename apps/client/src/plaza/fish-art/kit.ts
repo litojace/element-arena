@@ -118,6 +118,10 @@ export const mirror = (d: string) =>
 export const star = (x: number, y: number, r: number) =>
   `M${f2(x)} ${f2(y - r)}Q${f2(x + r * 0.18)} ${f2(y - r * 0.18)} ${f2(x + r)} ${f2(y)}Q${f2(x + r * 0.18)} ${f2(y + r * 0.18)} ${f2(x)} ${f2(y + r)}Q${f2(x - r * 0.18)} ${f2(y + r * 0.18)} ${f2(x - r)} ${f2(y)}Q${f2(x - r * 0.18)} ${f2(y - r * 0.18)} ${f2(x)} ${f2(y - r)}Z`;
 
+/** The box as shown: a little air round it, so no fin, foot or outline is
+ * cut at the picture's edge. */
+const VIEW = "-1.6 -1 67.2 42";
+
 interface FormLook {
   /** How much lighter its top and darker its underside are. */
   top?: number;
@@ -229,7 +233,7 @@ export class FishPen {
 
   /** The finished picture. */
   picture(body: string) {
-    return `<svg viewBox="0 0 64 40" aria-hidden="true"><defs>${this.defs.join("")}</defs>${body}</svg>`;
+    return `<svg viewBox="${VIEW}" aria-hidden="true"><defs>${this.defs.join("")}</defs>${body}</svg>`;
   }
   /** Its shadow: the parts together, one plain shape. */
   shadow() {
@@ -241,7 +245,7 @@ export class FishPen {
             : `<path d="${d}" stroke-width="${f1(0.4 + grow)}"/>`,
         )
         .join("");
-    return `<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="#3a4468" stroke="#3a4468" stroke-linejoin="round">${all(1.4)}</g><g fill="#28304e" stroke="#28304e" stroke-linejoin="round">${all(0)}</g></svg>`;
+    return `<svg viewBox="${VIEW}" aria-hidden="true"><g fill="#3a4468" stroke="#3a4468" stroke-linejoin="round">${all(1.4)}</g><g fill="#28304e" stroke="#28304e" stroke-linejoin="round">${all(0)}</g></svg>`;
   }
 }
 /** Draws one fish; its two colours are its row's in PLAZA_FISH. */

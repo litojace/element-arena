@@ -4,16 +4,14 @@
  * and the far lamps by night. None of it on Low but the lamps; all of it
  * calmer with Reduce motion. Everything fades in and out.
  */
-import { GFX } from "../../hub-art/gfx";
 import { fadeInOut, riseThenThin } from "../../animation/fade-curves";
 import { LILIES } from "./backdrop";
+import { dragonflies, duck } from "./creatures";
 import { HORIZON, LAMPS, LIGHT, nearScale, viewFit } from "./scene-frame";
 import { PIECES } from "./pieces";
-import { glow, tackleScale, type Scene } from "./scene";
+import { glow, wrap, type Scene } from "./scene";
 
 type G = CanvasRenderingContext2D;
-/** `v` wrapped into 0..1. */
-const wrap = (v: number) => ((v % 1) + 1) % 1;
 
 export function drawLife(g: G, s: Scene) {
   if (s.night > 0) lampLight(g, s);
@@ -148,59 +146,6 @@ function lilyRings(g: G, { w, h, time, calm }: Scene) {
     g.stroke();
   });
   g.globalAlpha = a0;
-}
-
-/** One of the Plaza's ducks, far off, paddling across. */
-function duck(g: G, { w, h, time, night, calm }: Scene) {
-  const { k } = viewFit(w, h),
-    run = wrap(time * (calm ? 0.004 : 0.009) + 0.2) * 2,
-    out = run < 1,
-    size = 1.15 * k,
-    x = -40 + (out ? run : 2 - run) * (w + 80),
-    y = h * HORIZON + 58 * k,
-    a0 = g.globalAlpha;
-  g.save();
-  g.translate(x, y);
-  g.globalAlpha = a0 * (1 - night * 0.35);
-  GFX.duck(g, "drake", "swim", time, 0, 0, size, out ? 1 : -1);
-  g.restore();
-}
-
-/** Two of the pond's dragonflies, hovering and darting. */
-function dragonflies(g: G, s: Scene) {
-  const { w, h, time, calm } = s,
-    t0 = calm ? time * 0.4 : time,
-    k = tackleScale(s) * 1.5;
-  for (let d = 0; d < 2; d++) {
-    const t = t0 * (0.5 + d * 0.2) + d * 3,
-      // It hovers, then darts: time that lingers at each spot.
-      hop = Math.floor(t) + Math.min(1, wrap(t) * 3.5) ** 2,
-      at = (n: number) => Math.sin(n * 2.4 + d * 1.9),
-      from = Math.floor(hop),
-      e = hop - from,
-      x =
-        w *
-        (0.32 + d * 0.5 + (at(from) + (at(from + 1) - at(from)) * e) * 0.11),
-      y =
-        h *
-          (HORIZON +
-            0.13 +
-            d * 0.05 +
-            (at(from + 7) + (at(from + 8) - at(from + 7)) * e) * 0.05) +
-        Math.sin(time * 5 + d) * 1.5;
-    g.save();
-    g.translate(x, y);
-    g.scale(k, k);
-    GFX.dragonfly(
-      g,
-      time,
-      0,
-      0,
-      at(from + 1) > at(from) ? 1 : -1,
-      d ? "#4fd0ff" : "#ff7fb8",
-    );
-    g.restore();
-  }
 }
 
 /** Fireflies over the far bank and by the reeds, each breathing its light. */

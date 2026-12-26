@@ -309,7 +309,7 @@ const cinderSnail: FishDrawing = (p, color, fin) => {
 const staticUrchin: FishDrawing = (p, color, fin) => {
   const ink = tone(color, -0.6),
     cx = 32,
-    cy = 21,
+    cy = 20.6,
     spine = (
       i: number,
       n: number,
@@ -339,10 +339,10 @@ const staticUrchin: FishDrawing = (p, color, fin) => {
   return (
     p.glow(32, 20, 20, fin, 0.35) +
     [...Array(15)]
-      .map((_, i) => spine(i, 15, 7, i % 2 ? 19.8 : 17.8, 0.5, 2.1, fin))
+      .map((_, i) => spine(i, 15, 7, i % 2 ? 18.8 : 17.2, 0.5, 2.1, fin))
       .join("") +
     [...Array(15)]
-      .map((_, i) => spine(i, 15, 7, 15.5, 0, 2.2, tone(fin, 0.3)))
+      .map((_, i) => spine(i, 15, 7, 15.2, 0, 2.2, tone(fin, 0.3)))
       .join("") +
     p.form(oval(cx, cy, 11, 10), color, {
       inner:
@@ -484,12 +484,12 @@ const malletPup: FishDrawing = (p, color, fin) => {
 const sunnyStarfish: FishDrawing = (p, color, fin) => {
   const ink = tone(color, -0.65),
     cx = 32,
-    cy = 21.5,
+    cy = 21.4,
     arm = (k: number, r: number, wide = 1) => {
       const a = -Math.PI / 2 + (k * Math.PI) / 5;
       return [
-        cx + Math.cos(a) * r * 1.18 * wide,
-        cy + Math.sin(a) * r,
+        cx + Math.cos(a) * r * 1.16 * wide,
+        cy + Math.sin(a) * r * 0.97,
       ] as const;
     },
     f = (q: readonly [number, number]) =>
@@ -624,18 +624,6 @@ const inkdropSquid: FishDrawing = (p, color, fin) => {
     arm([44, 27, 4.5], [50, 31, 3.8], [56, 30.5, 3], [60, 33.5, 2]) +
     arm([41, 29, 4.5], [45, 34.5, 3.8], [51, 35.8, 3], [54, 38.5, 1.8]) +
     arm([37, 30.5, 4.5], [38, 35.5, 3.6], [43, 38, 2.4]) +
-    // A drop of ink with a face.
-    p.form(
-      "M9 4.5C17 6 28 7.5 36.5 12.5C45 17.5 47.5 24 44 29C40 34.5 31 34 24.5 28C17 21.5 14 11 9 4.5Z",
-      color,
-      {
-        inner:
-          p.mark(oval(21, 14, 2.2, 1.5), fin, 0.55) +
-          p.mark(oval(26, 11.5, 1.3, 0.9), fin, 0.55) +
-          p.mark(oval(23.5, 20, 1.4, 1), fin, 0.55) +
-          p.mark(oval(30, 14.5, 1, 0.7), fin, 0.55),
-      },
-    ) +
     // The quill it holds.
     p.form(
       "M58.5 3C61.5 6.5 60.5 13 55.5 18L52.5 22 52 21.3 53.2 16.5C52.5 11 54.5 6 58.5 3Z",
@@ -652,14 +640,26 @@ const inkdropSquid: FishDrawing = (p, color, fin) => {
     ) +
     p.form(
       tube([
-        [43, 24.5, 4.5],
-        [49, 25.5, 3.8],
+        [39, 24, 4.5],
+        [48.5, 25.8, 3.8],
         [54, 23, 3],
         [54.5, 19, 2.4],
         [51.5, 18.5, 1.7],
       ]),
       tone(color, 0.12),
       { line: 0.8, ink },
+    ) +
+    // A drop of ink with a face, over the roots of all its arms.
+    p.form(
+      "M9 4.5C17 6 28 7.5 36.5 12.5C45 17.5 47.5 24 44 29C40 34.5 31 34 24.5 28C17 21.5 14 11 9 4.5Z",
+      color,
+      {
+        inner:
+          p.mark(oval(21, 14, 2.2, 1.5), fin, 0.55) +
+          p.mark(oval(26, 11.5, 1.3, 0.9), fin, 0.55) +
+          p.mark(oval(23.5, 20, 1.4, 1), fin, 0.55) +
+          p.mark(oval(30, 14.5, 1, 0.7), fin, 0.55),
+      },
     ) +
     drop(52, 27.5, 1) +
     drop(8.5, 29, 2.3) +

@@ -16,12 +16,12 @@
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import { smoothstep } from "../animation/fade-curves";
 import { createBackdrop } from "./fight/backdrop";
-import { drawOut, drawUnder, fishAt } from "./fight/fish";
+import { drawOut, drawSunk, drawUnder, fishAt } from "./fight/fish";
 import { drawGauge, type FightRoom } from "./fight/gauge";
 import { drawLife } from "./fight/life";
 import { drawLine, drawRod } from "./fight/rod";
 import type { Scene } from "./fight/scene";
-import { createSplash } from "./fight/splash";
+import { clipAtWater, createSplash } from "./fight/splash";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import type { FightView } from "./plaza-fishing";
 
@@ -71,8 +71,17 @@ export function createFightView() {
       backdrop.reeds(g, frame);
       const f = fishAt(v, frame, time);
       splash.behind(g, v, f, frame, time, dt);
-      if (v.thrash) drawOut(g, f, body, time, calm);
-      else drawUnder(g, f, body, time, frame.night);
+      if (v.thrash) {
+        // Under the surface its shape shows dim through the water.
+        g.save();
+        clipAtWater(g, f, frame, false);
+        drawSunk(g, f, body, time, calm, frame.night);
+        g.restore();
+        g.save();
+        clipAtWater(g, f, frame, true);
+        drawOut(g, f, body, time, calm);
+        g.restore();
+      } else drawUnder(g, f, body, time, frame.night);
       splash.before(g, v, f, frame, time, dt);
       drawLine(g, v, f, frame, time);
       drawRod(g, v, frame, time, tier);

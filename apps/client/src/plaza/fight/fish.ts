@@ -132,6 +132,31 @@ export function drawUnder(
   g.restore();
 }
 
+/** How far its tail is swung as it thrashes. */
+const thrashWag = (clock: number, calm: boolean) =>
+  Math.sin(clock * (calm ? 8 : 30)) * 0.5;
+
+/** What of a leaping fish is still under the water: its shape alone, dim
+ * and in the water's colour (drawn under the waterline: splash.ts). */
+export function drawSunk(
+  g: G,
+  f: FishSpot,
+  colour: string,
+  clock: number,
+  calm: boolean,
+  night: number,
+) {
+  g.save();
+  g.translate(f.x, f.y);
+  g.scale(f.s * f.dir, f.s);
+  g.rotate(f.tilt);
+  g.globalAlpha *= 0.42;
+  g.fillStyle = mix(mix(colour, "#0b4f78", 0.72), "#0a1c46", night * 0.6);
+  fishPath(g, thrashWag(clock, calm));
+  g.fill();
+  g.restore();
+}
+
 /** Out of the water: shaded back, its colour, a pale belly, scales, fins. */
 export function drawOut(
   g: G,
@@ -140,7 +165,7 @@ export function drawOut(
   clock: number,
   calm: boolean,
 ) {
-  const wag = Math.sin(clock * (calm ? 8 : 30)) * 0.5,
+  const wag = thrashWag(clock, calm),
     deep = mix(colour, "#33180c", 0.62),
     line = mix(colour, "#33180c", 0.72);
   g.save();

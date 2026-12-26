@@ -25,6 +25,34 @@ const FOAM = "#f4fcff",
   EDGE = "#2f86a8";
 const RING_SECONDS = 1.2;
 
+/** The splash's half width and how far its front bows toward you (fish px). */
+const HALF = 60,
+  BOW = 15,
+  LEVEL = 9;
+
+/**
+ * Keep what is drawn next to one side of the water's surface in front of a
+ * leaping fish: `above` it, or under it.
+ */
+export function clipAtWater(g: G, f: FishSpot, sc: Scene, above: boolean) {
+  const { s } = f,
+    far = above ? -sc.h : sc.h * 2;
+  g.beginPath();
+  g.moveTo(-sc.w, f.y + LEVEL * s);
+  for (let i = 0; i <= 16; i++) {
+    const u = i / 8 - 1;
+    g.lineTo(
+      f.x + u * HALF * s,
+      f.y + (LEVEL + Math.sqrt(1 - u * u) * BOW) * s,
+    );
+  }
+  g.lineTo(sc.w * 2, f.y + LEVEL * s);
+  g.lineTo(sc.w * 2, far);
+  g.lineTo(-sc.w, far);
+  g.closePath();
+  g.clip();
+}
+
 export function createSplash() {
   const spray: Drop[] = [],
     rings: Ring[] = [],
@@ -56,11 +84,11 @@ export function createSplash() {
     const { s } = f,
       a0 = g.globalAlpha,
       n = near ? 7 : 6,
-      depth = near ? 15 : -7,
+      depth = near ? BOW : -7,
       /** Round the crown at u (-1 left .. 1 right), `up` above the water. */
       at = (u: number, up: number) => ({
-        x: f.x + (u * 60 + u * up * 0.55) * s,
-        y: f.y + (9 + Math.sqrt(Math.max(0, 1 - u * u)) * depth - up) * s,
+        x: f.x + (u * HALF + u * up * 0.55) * s,
+        y: f.y + (LEVEL + Math.sqrt(Math.max(0, 1 - u * u)) * depth - up) * s,
       }),
       // Valley, peak, valley ... from the left end to the right.
       rim: { x: number; y: number }[] = [],

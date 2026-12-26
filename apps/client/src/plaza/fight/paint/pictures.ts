@@ -37,22 +37,23 @@ const BOAT = { x: 1110, y: 17, k: 0.95 } as const;
 function boatMirrored(c: Ctx) {
   const boat = canvas(VIEW.w, 80, (b) => rowboat(b, BOAT.x, 60, BOAT.k));
   c.save();
-  c.globalAlpha = 0.55;
-  c.translate(0, BOAT.y);
-  c.scale(1, -0.9);
-  // In rows, each a little aside, as the ripples break it.
-  for (let y = 0; y < 60; y += 2)
+  c.globalAlpha = 0.72;
+  // Row by row down from its waterline: each shows the boat's row as far
+  // above it, a little aside, as the ripples break it.
+  for (let y = 0; y < 52; y += 2) {
+    c.globalAlpha = 0.72 - (y / 52) * 0.3;
     c.drawImage(
       boat,
       0,
       58 - y,
       VIEW.w,
       2,
-      Math.sin(y * 1.1) * (0.4 + y * 0.05),
-      y,
+      Math.sin(y * 1.1) * (0.6 + y * 0.07),
+      BOAT.y + y,
       VIEW.w,
       2.2,
     );
+  }
   c.restore();
 }
 

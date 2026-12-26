@@ -20,6 +20,9 @@ export interface Scene {
 export const tackleScale = ({ w, h }: Pick<Scene, "w" | "h">) =>
   Math.min(1.9, Math.max(0.95, Math.min(w, h) / 390));
 
+/** `v` wrapped into 0..1. */
+export const wrap = (v: number) => ((v % 1) + 1) % 1;
+
 /** Two "#rrggbb" colours mixed (k = 0 is a, 1 is b), as "#rrggbb". */
 export function mix(a: string, b: string, k: number) {
   const p = (c: string) =>

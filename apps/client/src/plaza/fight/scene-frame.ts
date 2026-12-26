@@ -18,8 +18,9 @@ export const HY = Math.round(VIEW.h * HORIZON);
 /** How far under the horizon the land's picture goes (the bank's stones). */
 export const LAND_FOOT = 22;
 /** Where the sun or the moon stands: shares of the screen. Light comes
- * from its side (the right), and its glints lie on the water under it. */
-export const LIGHT = { x: 0.72, y: 0.052 } as const;
+ * from its side (the right), and its glints lie on the water under it. On
+ * every phone it hangs whole between the Lobby/Plaza tabs and the coins. */
+export const LIGHT = { x: 0.66, y: 0.058 } as const;
 
 /** The view's scale and left edge on a `w` × `h` screen. */
 export function viewFit(w: number, h: number) {
