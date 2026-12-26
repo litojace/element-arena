@@ -1,5 +1,7 @@
+import type { Fighter, Snapshot } from "@arena/shared";
 import type { Fx } from "../fx-engine";
 import { legendTouchOf, type LegendTouch } from "../skins/legend-touch";
+import { dealerOf, hitSkillColor } from "./scene-draw";
 
 /**
  * A Legendary's cast and hits
@@ -127,4 +129,20 @@ export function legendHit(
     drag: 2,
     bounce: 0.25,
   });
+}
+
+/** A hit as the server tells it: the pieces of whoever dealt it, if it struck. */
+export function legendBlow(
+  fx: Fx,
+  hit: Snapshot["events"][number],
+  fighters: readonly Fighter[] = [],
+) {
+  if (hit.miss) return;
+  legendHit(
+    fx,
+    dealerOf(hit, fighters),
+    hit.x,
+    hit.y,
+    hitSkillColor(hit, fighters),
+  );
 }

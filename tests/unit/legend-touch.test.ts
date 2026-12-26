@@ -9,7 +9,12 @@ import {
   LEGEND_TOUCH,
   legendTouchOf,
 } from "../../apps/client/src/skins/legend-touch";
-import { legendCast, legendHit } from "../../apps/client/src/battle/legend-fx";
+import {
+  legendBlow,
+  legendCast,
+  legendHit,
+} from "../../apps/client/src/battle/legend-fx";
+import { Arena } from "../../apps/server/src/simulation";
 import {
   drawToken,
   type TokenShape,
@@ -109,6 +114,25 @@ describe("Legendary touch (prototype)", () => {
         token: "petal",
       });
     }
+  });
+
+  // The server names who dealt a hit as its source, never its owner: read as
+  // the owner, no Legendary's hit ever showed a piece (26 Dec).
+  it("throws the pieces of whoever dealt a hit, as the server tells it", () => {
+    const arena = new Arena("PVP123", "duel");
+    arena.add("a", "A", "voltkit");
+    arena.add("b", "B", "mossloth");
+    const [a, b] = arena.players;
+    a.championLooks = { voltkit: { skin: "voltkit-sky-pirates" } };
+    arena.phase = "playing";
+    arena.damage(b, 5, a.id);
+    const hit = arena.events.find((e) => e.kind === "hit")!;
+    expect(hit).toMatchObject({ source: "a", target: "b" });
+    const { fx, burst } = fxStub(true);
+    legendBlow(fx, { ...hit, miss: true }, arena.players);
+    expect(burst).not.toHaveBeenCalled();
+    legendBlow(fx, hit, arena.players);
+    expect(burst.mock.calls[0]?.[0]).toMatchObject({ token: "coin" });
   });
 
   it("lays 3 still pieces for a cast and a hit with Reduce motion, for every collection", () => {
