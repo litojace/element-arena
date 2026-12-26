@@ -73,6 +73,9 @@ Once a fire is out, its burn stays a moment, drawn by the shared floor marks
 | `SINGED`                           | fire that ran over it: a strip, a cone or a spot, a shade                    |
 | `SINGED_STONE`                     | the same on dark stone (Lumiwick's terrace), where a light singe is not seen |
 
+Soot is laid with `softPatch` and `frayedPatch` only: it thins out to nothing at
+a frayed edge. A flat torn shape shows its straight sides at 3×.
+
 Its embers are out within half a second, then it is matt: gold and red on the
 floor mean it still burns, so they never outlast the damage. Fire that burns on
 (the lava, the coals, burning wax) is drawn by its own skill, not as a mark.
