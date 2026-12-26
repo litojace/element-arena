@@ -21,7 +21,8 @@ const skirt = (k: Kit, dir: TailorView["dir"]) => {
     );
   return dir === "left"
     ? one("lb", 111, 14, false) + one("la", 80, -8, true)
-    : one("la", 76, -18, false) + one("lc", 124, 18, false) +
+    : one("la", 76, -18, false) +
+        one("lc", 124, 18, false) +
         one("lb", 100, 0, true);
 };
 export const armor =
@@ -43,7 +44,8 @@ export const armor =
             ? "translate(87 148) scale(.42 .6)"
             : "translate(100 149) scale(.6)",
         ),
-      back: (k) => rune(THORN, "M100 150Q92 141 90 128M100 150Q108 141 110 128", 1.2),
+      back: (k) =>
+        rune(THORN, "M100 150Q92 141 90 128M100 150Q108 141 110 128", 1.2),
       hung: skirt,
     });
 
@@ -59,7 +61,10 @@ const pauldron = (k: Kit, name: string, stage: number) =>
         leafPlate(k, `${name}v`),
         "translate(126 124) rotate(72) scale(.84 .94)",
       )) +
-  group(leafPlate(k, `${name}l`), "translate(113 119) rotate(112) scale(1 .96)") +
+  group(
+    leafPlate(k, `${name}l`),
+    "translate(113 119) rotate(112) scale(1 .96)",
+  ) +
   plate(
     k,
     `${name}k`,

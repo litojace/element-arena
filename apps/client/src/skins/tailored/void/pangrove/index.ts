@@ -23,14 +23,17 @@ export const THORN_WARDEN: TailoredCostume = {
   whole: true,
   headdress: true,
   dress(view) {
-    const side = view.dir === "left";
-    return {
-      ...armoredArms(view, {
+    const side = view.dir === "left",
+      arms = armoredArms(view, {
         poses: ARM_POSES.pangrove,
         sleeve: { fabric: COAT, ink: INK, ease: [1.6, 1.6, 1.4] },
         steel: THORN,
         weapon: shears(view),
-      }),
+      });
+    return {
+      ...arms,
+      // Its long claws would come out under the near glove.
+      ...(side && { armR: { ...arms.armR, keep: "" } }),
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, THORN) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, THORN) },

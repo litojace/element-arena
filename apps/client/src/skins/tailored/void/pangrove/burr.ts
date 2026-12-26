@@ -1,7 +1,7 @@
 import { flat, group } from "../../../../champion-redesign/kit";
 import { plate, rivets } from "../../armor/steel";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
-import { bract, THORN, tuft } from "./thorn";
+import { bract, brush, THORN } from "./thorn";
 
 /**
  * A thistle for a helm: a cap of scales, each with its thorn, the ones by the
@@ -55,7 +55,12 @@ const PLUME = {
   left: "translate(102 53) rotate(6)",
   up: "translate(100 53)",
 };
-const TALL = [31, 35, 39] as const;
+/** Fuller at each stage. */
+const BRUSH = [
+  { root: 15, half: 23, tall: 32, count: 12 },
+  { root: 17, half: 28, tall: 36, count: 14 },
+  { root: 19, half: 34, tall: 40, count: 16 },
+] as const;
 const STUDS = {
   down: [
     [66, 78.6],
@@ -83,10 +88,7 @@ const SHADE = {
 };
 export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
   const plume = (k: Kit) =>
-    group(
-      tuft(k, "plume", TALL[stage - 1]!, { spread: 40 + stage * 10 }),
-      PLUME[dir],
-    );
+    group(brush(k, "plume", BRUSH[stage - 1]!), PLUME[dir]);
   return {
     head: {
       ...(dir === "up" && { keep: "" }),

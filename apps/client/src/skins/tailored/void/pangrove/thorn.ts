@@ -19,43 +19,61 @@ export const COAT = fabric("cotton", "#4a3f2c", {
   deep: "#1c170e",
 });
 const n = (v: number) => +v.toFixed(1);
+interface Brush {
+  /** Half as wide at its root, and at its ends. */
+  root: number;
+  half: number;
+  tall: number;
+  /** How many bristles across. */
+  count: number;
+}
 /**
- * The brush of a thistle, growing up from (0, 0): fine bristles, `spread`
- * degrees to each side, dark at the root and glowing at their ends.
+ * The brush of a thistle, growing up from (0, 0): fine straight bristles packed
+ * close, like a shaving brush, dark at the root and glowing at their ends.
  */
-export const tuft = (
+export const brush = (
   k: Kit,
   name: string,
-  r: number,
-  { spread = 62, count = 9 } = {},
+  { root, half, tall, count }: Brush,
 ) => {
-  const points = Array.from({ length: count * 2 - 1 }, (_, i) => {
-    const a = ((-spread + (i * spread) / (count - 1)) * Math.PI) / 180,
-      out = i % 2 ? r * 0.72 : r * (i % 4 ? 0.93 : 1);
-    return [n(Math.sin(a) * out), n(-Math.cos(a) * out)] as const;
-  });
-  const bristles = points
-    .filter((_, i) => i % 2 === 0)
-    .map(([x, y]) => `M${n(x * 0.3)} ${n(y * 0.3)}L${n(x * 0.8)} ${n(y * 0.8)}`)
-    .join("");
+  const tip = (i: number, share = 1): readonly [number, number] => {
+    const u = (2 * i) / (count - 1) - 1;
+    return [
+      n(u * half * share),
+      n(-tall * (1 - 0.34 * u * u) * share * (i % 2 ? 0.92 : 1)),
+    ];
+  };
+  const ends = Array.from({ length: count }, (_, i) => {
+    const [x, y] = tip(i),
+      [nx, ny] = tip(Math.min(i + 0.5, count - 1));
+    return i === count - 1 ? `${x} ${y}` : `${x} ${y}L${n(nx)} ${n(ny * 0.84)}`;
+  }).join("L");
+  const bristles = Array.from({ length: count - 1 }, (_, i) => {
+    const u = (2 * (i + 0.5)) / (count - 1) - 1,
+      [x, y] = tip(i + 0.5, 0.8);
+    return `M${n(u * root * 0.9)} ${n(-tall * 0.1)}Q${n(u * root * 1.2)} ${n(-tall * 0.45)} ${x} ${y}`;
+  }).join("");
   return k.form(
-    `M${n(-r * 0.24)} 0L${points.map((p) => p.join(" ")).join("L")}L${n(r * 0.24)} 0Z`,
-    k.radial(
+    `M${-root} 2Q${n(-root * 1.15)} ${n(-tall * 0.36)} ${ends}Q${n(root * 1.15)} ${n(-tall * 0.36)} ${root} 2Z`,
+    k.linear(
       name,
-      [0, 0, r],
+      [0, 0, 0, -tall],
       [
         [0, "#1c3a14"],
-        [0.42, "#3f9a22"],
-        [0.76, THORN.rune],
+        [0.3, "#3f9a22"],
+        [0.72, THORN.rune],
         [1, THORN.hot],
       ],
     ),
-    line(bristles, "#173a10", 1.5, 0.7),
+    line(bristles, "#1b4a10", 1.3, 0.75),
   );
 };
 /** A thistle on its neck at (0, 0): the scaly bulb and the brush. */
 export const thistle = (k: Kit, name: string) =>
-  group(tuft(k, `${name}t`, 25, { spread: 54, count: 7 }), "translate(0 -15)") +
+  group(
+    brush(k, `${name}t`, { root: 8.4, half: 16, tall: 24, count: 8 }),
+    "translate(0 -17)",
+  ) +
   plate(
     k,
     `${name}b`,
