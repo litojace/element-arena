@@ -902,6 +902,487 @@ index 00000000..2d792d30
 +    deep: "#b49ad6",
 +  }),
 +  DUSK = fabric("silk", "#8a63d8", { light: "#d9c2ff", deep: "#42268c" });
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/great-lotus.ts b/apps/client/src/skins/tailored/goldmend/mossloth/great-lotus.ts
+new file mode 100644
+index 00000000..6b1cdd3b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/great-lotus.ts
+@@ -0,0 +1,31 @@
++import { group } from "../../../../champion-redesign/kit";
++import { leaf } from "../../../../champion-redesign/plants";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { bothWays, lotus, type LotusPetal } from "./lotus";
++import { LEAF } from "./ware";
++
++/**
++ * Stage III: the great lotus its garden was all along, open behind it: a cup
++ * of broad petals, the lowest nearly level with the water.
++ */
++const CUP: readonly LotusPetal[] = [
++  { turn: 0, long: 142, half: 27 },
++  ...bothWays({ turn: 27, long: 140, half: 27 }),
++  ...bothWays({ turn: 52, long: 126, half: 26 }),
++  ...bothWays({ turn: 14, long: 122, half: 25 }),
++  ...bothWays({ turn: 40, long: 112, half: 25 }),
++  ...bothWays({ turn: 74, long: 104, half: 21 }),
++  ...bothWays({ turn: 22, long: 86, half: 21, inner: true }),
++  { turn: 0, long: 80, half: 21, inner: true },
++];
++const flower = (k: Kit) =>
++  leaf([0, 0], [-64, 12], 11, LEAF) +
++  leaf([0, 0], [64, 12], 11, LEAF) +
++  lotus(k, "great", CUP);
++export const greatLotus =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(flower(k), "translate(126 158) rotate(10) scale(.46 .94)")
++      : fromBehindToo(dir, group(flower(k), "translate(100 158)"));
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/index.ts b/apps/client/src/skins/tailored/goldmend/mossloth/index.ts
+new file mode 100644
+index 00000000..ab1975c4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/index.ts
+@@ -0,0 +1,63 @@
++import { endingAt } from "../../pair-of-sleeves";
++import { dressedChest } from "../../chest";
++import type { SleeveCut } from "../../sleeve";
++import { SLOTH_ARMS } from "../../sloth-arms";
++import type { TailoredCostume } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { goldCollar, mantle } from "../../vestment/mantle";
++import { slipper } from "../../vestment/slipper";
++import { greatLotus } from "./great-lotus";
++import { headgear } from "./lily-pad";
++import { fiveMoreMinutes } from "./parasol";
++import { robe } from "./robe";
++import { INK, LINEN, MITT, WARE, WATER } from "./ware";
++
++/** Wide sleeves that come down over the paw: only its hooks look out. */
++const LONG = 0.93,
++  POSES = {
++    ...SLOTH_ARMS,
++    front: endingAt(SLOTH_ARMS.front, LONG),
++    side: endingAt(SLOTH_ARMS.side!, LONG),
++  };
++const SLEEVE: SleeveCut = {
++  fabric: LINEN,
++  ink: INK,
++  ease: [2, 3, 7],
++  cuff: { fabric: WATER, share: 0.22, line: "#ffdf7e" },
++};
++/**
++ * Mossloth "Lotus Relic": a pond that got up and went for a walk. A lily pad
++ * for a hat with the frog still on it, a robe with water down the front, its
++ * garden and the snail kept, and Five More Minutes, a parasol like a bud.
++ *
++ * - Stage I: the pad and the frog, the robe, the bud shut.
++ * - Stage II: its halo, a lotus by the frog, a second row of petals, the bud
++ *   half open.
++ * - Stage III: the bud open, and behind it the great lotus.
++ */
++export const LOTUS_RELIC: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...vestedArms(view, {
++        poses: POSES,
++        sleeve: SLEEVE,
++        thing: fiveMoreMinutes(view),
++        mitt: MITT,
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      ...dressedChest(view, {
++        garment: robe(view),
++        shoulders: (k) => mantle(k, view, WARE),
++        neck: (k) => goldCollar(k, view.dir, WARE),
++        // The garden grows over the collar.
++        strapped: true,
++        ...(view.stage > 2 && { back: greatLotus(view) }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/lily-pad.ts b/apps/client/src/skins/tailored/goldmend/mossloth/lily-pad.ts
+new file mode 100644
+index 00000000..9efda8f6
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/lily-pad.ts
+@@ -0,0 +1,158 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import { beads, gloss, goldLine } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { bothWays, lotus } from "./lotus";
++import { INK, PAD, WARE } from "./ware";
++
++/**
++ * A lily pad for a hat, still wet, with the frog that was on it. It was there
++ * first, so it stays.
++ */
++const PADS = {
++  down: "M42 68Q44 49 72 43Q100 38 128 43Q156 49 158 68Q157 78 146 76Q137 70 128 72Q114 66 100 69Q86 66 72 72Q63 70 54 76Q43 78 42 68Z",
++  left: "M44 68Q47 48 78 43Q110 39 136 55Q159 71 160 93Q157 102 147 97Q142 86 131 83Q120 73 106 74Q92 69 79 74Q68 71 56 77Q45 78 44 68Z",
++  up: "M40 76Q40 50 70 43Q100 38 130 43Q160 50 160 76Q160 95 149 99Q138 92 127 97Q114 91 100 96Q86 91 73 97Q62 92 51 99Q40 95 40 76Z",
++};
++/** The top of it, inside its turned-up edge. */
++const TOP = {
++  down: "M51 62Q56 51 78 48Q100 45 122 48Q144 51 149 62Q126 58 100 58Q74 58 51 62Z",
++  left: "M53 62Q60 51 82 48Q110 45 132 59Q147 70 151 84Q132 68 104 63Q78 58 53 62Z",
++  up: "M49 78Q50 55 74 49Q100 45 126 49Q150 55 151 78Q126 84 100 84Q74 84 49 78Z",
++};
++const VEINS = {
++  down: "M100 48L58 64M100 48L78 66M100 48L100 65M100 48L122 66M100 48L142 64",
++  left: "M100 47L52 66M100 47L80 68M100 47L108 68M100 47L134 78M100 47L153 88",
++  up: "M100 48L48 82M100 48L66 91M100 48L88 91M100 48L112 91M100 48L134 91M100 48L152 82",
++};
++const DROPS = {
++  down: [
++    [74, 57, 3],
++    [86, 63, 2],
++  ],
++  left: [
++    [76, 58, 3],
++    [142, 80, 2.6],
++  ],
++  up: [
++    [70, 68, 3.2],
++    [118, 76, 2.4],
++    [92, 82, 2],
++  ],
++} as const;
++const drops = (dir: TailorView["dir"]) =>
++  DROPS[dir]
++    .map(
++      ([x, y, r]) =>
++        dot(x, y, r + 0.9, r + 0.7, PAD.deep) +
++        dot(x, y, r, r * 0.84, "#dff8ff") +
++        dot(x - r * 0.3, y - r * 0.3, r * 0.34, r * 0.3, "#ffffff"),
++    )
++    .join("");
++/** The frog, in porcelain, its feet at (0, 0), looking to the viewer's left. */
++const FROG =
++  "M-12 0Q-15 -8 -9 -12Q-9 -19 -3 -18Q0 -17 1 -14Q3 -17 7 -16Q11 -14 10 -9Q15 -4 13 0Z";
++const frog = (k: Kit, back: boolean) =>
++  k.form(
++    FROG,
++    k.linear(
++      "frog",
++      [-8, -18, 8, 0],
++      [
++        [0, "#e2ffd2"],
++        [0.5, "#9ddb83"],
++        [1, "#4f9e5b"],
++      ],
++    ),
++    (back ? "" : flat("M-12 0Q-13 -6 -6 -6Q2 -6 3 0Z", "#fffbe6")) +
++      line("M9 0Q4 -7 10 -7", "#3f8a4e", 1.6),
++  ) +
++  (back
++    ? line("M-3 -12Q0 -10 3 -12", "#3f8a4e", 1.4)
++    : dot(-4.6, -14, 3, 3.2, "#ffffff") +
++      dot(-5, -13.8, 1.9, 2.2, INK) +
++      dot(-5.6, -14.6, 0.7, 0.7, "#ffffff") +
++      dot(5.6, -12.4, 2.6, 2.9, "#ffffff") +
++      dot(5.2, -12.2, 1.7, 2, INK) +
++      dot(4.6, -13, 0.6, 0.6, "#ffffff") +
++      line("M-9 -7.4Q-3 -4.4 4 -7.4", INK, 1.5) +
++      dot(-9.4, -8.6, 1.6, 1.1, "#ffa9a0", 0.9) +
++      // A crown would be too much. One gold bead is enough.
++      beads([[0.6, -18.6]], 1.7));
++/** From Stage II a lotus of its own, by the frog. */
++const bloom = (k: Kit) =>
++  lotus(k, "hat", [
++    ...bothWays({ turn: 66, long: 17, half: 5 }),
++    ...bothWays({ turn: 38, long: 20, half: 6 }),
++    { turn: 0, long: 23, half: 7 },
++    ...bothWays({ turn: 24, long: 15, half: 5.4, inner: true }),
++  ]);
++const HALO: Halo = {
++  x: 100,
++  y: 11.4,
++  rx: 20,
++  ry: 3.8,
++  light: WARE.light,
++  ink: INK,
++};
++const glory = (k: Kit, stage: number) =>
++  halo(HALO, 2.6) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 1.9))
++    .join("");
++const pad = (k: Kit, dir: TailorView["dir"]) =>
++  k.form(
++    PADS[dir],
++    k.linear(
++      "under",
++      [50, 60, 150, 92],
++      [
++        [0, "#a9e0a0"],
++        [0.5, WARE.glaze],
++        [1, WARE.pool],
++      ],
++    ),
++    line(PADS[dir], WARE.light, 4, 0.35) + goldLine(PADS[dir], 1.6),
++  ) +
++  flat(
++    TOP[dir],
++    k.linear(
++      "pad",
++      [60, 44, 140, 80],
++      [
++        [0, PAD.lit],
++        [0.55, PAD.base],
++        [1, PAD.deep],
++      ],
++    ),
++  ) +
++  k.cut(line(VEINS[dir], PAD.deep, 1.7, 0.7), TOP[dir]) +
++  line(TOP[dir], PAD.deep, 1.5, 0.8) +
++  gloss(
++    dir === "up" ? "M56 70Q58 58 74 53" : "M60 57Q68 52 80 50.6",
++    2.4,
++    0.8,
++  ) +
++  drops(dir);
++const PLACE = {
++  down: { frog: "translate(126 53)", bloom: "translate(82 53) rotate(-10)" },
++  left: {
++    frog: "translate(122 56) rotate(8)",
++    bloom: "translate(94 53) rotate(-6)",
++  },
++  // The one drawing turned round: the frog is on its own left.
++  up: { frog: "translate(74 58)", bloom: "translate(116 56) rotate(10)" },
++} as const;
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
++  head: {
++    over: (k) =>
++      pad(k, dir) +
++      (stage < 2 ? "" : group(bloom(k), PLACE[dir].bloom)) +
++      group(frog(k, dir === "up"), PLACE[dir].frog),
++  },
++  flame: {
++    keep: "",
++    ...(stage > 1 && { over: (k) => glory(k, stage) }),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/lotus.ts b/apps/client/src/skins/tailored/goldmend/mossloth/lotus.ts
+new file mode 100644
+index 00000000..f2e46ef7
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/lotus.ts
+@@ -0,0 +1,60 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++import { gloss, tile } from "../../vestment/porcelain";
++import { DUSK, WARE } from "./ware";
++
++/** One petal of a lotus, from its foot at (0, 0) up to its point. */
++export interface LotusPetal {
++  turn: number;
++  long: number;
++  half: number;
++  /** One further in: its shade is deeper. */
++  inner?: boolean;
++}
++const shape = (half: number, long: number) => {
++  const at = (x: number, y: number) =>
++    `${+(x * half).toFixed(1)} ${+(-y * long).toFixed(1)}`;
++  return `M${at(-0.34, 0)}C${at(-1.1, 0.24)} ${at(-1.24, 0.62)} ${at(-0.5, 0.86)}Q${at(-0.14, 0.94)} ${at(0, 1)}Q${at(0.14, 0.94)} ${at(0.5, 0.86)}C${at(1.24, 0.62)} ${at(1.1, 0.24)} ${at(0.34, 0)}Z`;
++};
++const petal = (k: Kit, name: string, { long, half, inner }: LotusPetal) => {
++  const y = (share: number) => +(-share * long).toFixed(1),
++    x = (share: number) => +(share * half).toFixed(1);
++  return tile(k, name, shape(half, long), WARE, {
++    span: [0, y(1), 0, 0],
++    rim: +Math.min(1.5, 0.7 + long * 0.008).toFixed(2),
++    inner:
++      flat(
++        shape(half, long),
++        k.linear(
++          `${name}t`,
++          [0, y(1), 0, 0],
++          [
++            [0, DUSK.deep],
++            [0.24, DUSK.pale],
++            [0.56, WARE.white],
++            [1, inner ? WARE.light : WARE.shade],
++          ],
++        ),
++      ) +
++      line(
++        `M0 ${y(0.06)}V${y(0.8)}M${x(-0.2)} ${y(0.06)}Q${x(-0.72)} ${y(0.4)} ${x(-0.4)} ${y(0.72)}M${x(0.2)} ${y(0.06)}Q${x(0.72)} ${y(0.4)} ${x(0.4)} ${y(0.72)}`,
++        DUSK.deep,
++        1,
++        0.42,
++      ) +
++      gloss(
++        `M${x(-0.68)} ${y(0.34)}Q${x(-0.8)} ${y(0.54)} ${x(-0.56)} ${y(0.72)}`,
++        +Math.min(2.6, 0.8 + long * 0.016).toFixed(1),
++      ),
++  });
++};
++/** Petals from one foot, the first ones furthest behind. */
++export const lotus = (k: Kit, name: string, petals: readonly LotusPetal[]) =>
++  petals
++    .map((one, i) => group(petal(k, `${name}${i}`, one), `rotate(${one.turn})`))
++    .join("");
++/** The same petal on both sides. */
++export const bothWays = (petal: LotusPetal): readonly LotusPetal[] => [
++  { ...petal, turn: -petal.turn },
++  petal,
++];
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/parasol.ts b/apps/client/src/skins/tailored/goldmend/mossloth/parasol.ts
+new file mode 100644
+index 00000000..6733757e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/parasol.ts
+@@ -0,0 +1,65 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { haft, type Held } from "../../vestment/held";
++import { goldRod, goldwork } from "../../vestment/porcelain";
++import { bothWays, lotus, type LotusPetal } from "./lotus";
++import { INK, WARE } from "./ware";
++
++/**
++ * Five More Minutes, a parasol shut like a lotus bud. It opens a little more
++ * at each stage, and there is a light on in it.
++ */
++const SHUT: readonly LotusPetal[] = [
++    { turn: 0, long: 40, half: 11 },
++    ...bothWays({ turn: 11, long: 35, half: 9.4 }),
++    { turn: 0, long: 29, half: 9, inner: true },
++  ],
++  AJAR: readonly LotusPetal[] = [
++    { turn: 0, long: 42, half: 11 },
++    ...bothWays({ turn: 21, long: 39, half: 10 }),
++    ...bothWays({ turn: 40, long: 33, half: 9 }),
++    ...bothWays({ turn: 13, long: 27, half: 8.4, inner: true }),
++  ],
++  OPEN: readonly LotusPetal[] = [
++    { turn: 0, long: 44, half: 11.4 },
++    ...bothWays({ turn: 24, long: 42, half: 10.6 }),
++    ...bothWays({ turn: 48, long: 38, half: 10 }),
++    ...bothWays({ turn: 72, long: 32, half: 8.6 }),
++    ...bothWays({ turn: 16, long: 27, half: 8.6, inner: true }),
++  ];
++const HEAD = [SHUT, AJAR, OPEN] as const;
++const FLAME = "M0 -25Q6 -15 3.6 -8Q0 -4 -3.6 -8Q-6 -15 0 -25Z";
++const bud = (k: Kit, stage: number) =>
++  // The ribs it is held open by.
++  lotus(k, "bud", HEAD[stage - 1]!) +
++  livingLight(
++    flat(FLAME, "#ffd76a") +
++      group(flat(FLAME, "#ffffff"), "translate(0 -4) scale(.5 .62)"),
++    WARE.light,
++  ) +
++  goldwork(
++    k,
++    "cup",
++    "M-9 -5Q0 1 9 -5Q8 5 3.4 7H-3.4Q-8 5 -9 -5Z",
++    [-8, -5, 8, 7],
++  );
++/** A crook to hang it up by. */
++const CROOK = "M0 8V12Q0 18 5.4 18Q10 18 10 13.6";
++const HELD = {
++  down: { at: [64, 160], lean: -40, above: 40, size: 0.96 },
++  up: { at: [136, 160], lean: 40, above: 40, size: 0.96 },
++  left: { at: [70, 158], lean: -80, above: 26, size: 0.8 },
++} as const;
++export const fiveMoreMinutes = ({ dir, stage }: TailorView): Held => {
++  const { at, lean, above, size } = HELD[dir];
++  return {
++    at,
++    lean,
++    draw: (k) =>
++      goldRod(CROOK, INK, 4.6) +
++      haft({ ink: INK, ware: WARE, above, below: 9, thick: 5 }) +
++      line("M0 -14V-22", WARE.glaze, 2.2) +
++      group(bud(k, stage), `translate(0 ${-above}) scale(${size})`),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/robe.ts b/apps/client/src/skins/tailored/goldmend/mossloth/robe.ts
+new file mode 100644
+index 00000000..0014f923
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/robe.ts
+@@ -0,0 +1,34 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import type { Piece, TailorView } from "../../types";
++import { goldLine } from "../../vestment/porcelain";
++import { pleatedRobe, silkPanel } from "../../vestment/robe";
++import { LINEN, PAD, WARE, WATER } from "./ware";
++
++/** Rings on still water, where something small has just gone in. */
++const ripples =
++  [
++    [19, 8],
++    [12, 5],
++    [5.6, 2.2],
++  ]
++    .map(
++      ([rx, ry]) =>
++        `<ellipse rx="${rx}" ry="${ry}" fill="none" stroke="${WARE.light}" stroke-width="1.7"/>`,
++    )
++    .join("") + flat("M0 -17Q4 -11 0 -8Q-4 -11 0 -17Z", "#ffffff");
++/** Reeds round the hem, worked in green. */
++const REEDS = {
++  round:
++    "M70 164V152M74 166V156M78 167V150M122 167V150M126 166V156M130 164V152",
++  left: "M104 169V152M109 169V157M114 168V150M119 168V156M124 167V151M129 166V155",
++};
++export const robe =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    pleatedRobe(k, dir, LINEN, WATER.base) +
++    line(REEDS[dir === "left" ? "left" : "round"], PAD.deep, 2.4) +
++    line(REEDS[dir === "left" ? "left" : "round"], PAD.base, 1.2) +
++    silkPanel(k, dir, WATER, group(ripples, "translate(0 2)")) +
++    (dir === "left"
++      ? goldLine("M97 141Q112 145 128 140", 2.4)
++      : goldLine("M71 141L83 143M117 143L129 141", 2.4));
+diff --git a/apps/client/src/skins/tailored/goldmend/mossloth/ware.ts b/apps/client/src/skins/tailored/goldmend/mossloth/ware.ts
+new file mode 100644
+index 00000000..9f279fda
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/mossloth/ware.ts
+@@ -0,0 +1,28 @@
++import type { LeafTones } from "../../../../champion-redesign/plants";
++import { fabric } from "../../fabric";
++import type { Mitt } from "../../vestment/held";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Lotus Relic: white ware under a glaze as deep as its pond, and pads on it. */
++export const WARE: Porcelain = {
++  white: "#fffdf6",
++  shade: "#cfdcd8",
++  glaze: "#35a39c",
++  pool: "#124e58",
++  light: "#fff2b0",
++};
++export const INK = "#2b3a34";
++/** What a night lotus has at the tip of each petal. */
++export const DUSK = { pale: "#d5dbff", deep: "#8f9df2" };
++export const PAD = { lit: "#c3e47c", base: "#7fbf55", deep: "#37753f" };
++export const LEAF: LeafTones = { blade: PAD.base, vein: PAD.deep };
++/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
++export const MITT: Mitt = {
++  fur: { lit: "#fefbf3", mid: "#ece4d7", deep: "#b9a684", ink: "#46351f" },
++  claws: "#8d7350",
++};
++export const LINEN = fabric("cotton", "#fdf8ea", {
++    light: "#ffffff",
++    deep: "#a5b3a6",
++  }),
++  WATER = fabric("silk", "#2f9c98", { light: "#a4ebe0", deep: "#114a55" });
 diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/head.ts b/apps/client/src/skins/tailored/goldmend/mystowl/head.ts
 index 6ac4308f..b4544db3 100644
 --- a/apps/client/src/skins/tailored/goldmend/mystowl/head.ts
@@ -3021,15 +3502,16 @@ index 00000000..4edb5e6a
 +  DENIM = fabric("cotton", "#c9743f", { light: "#f0a876", deep: "#7a3818" }),
 +  KERCHIEF = fabric("cotton", "#4a9aa0", { light: "#9fd9d6", deep: "#1f5058" });
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..59720eed 100644
+index 97d1f2c9..a39fa4f7 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,15 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,16 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
 +import { STARLIT_RELIC } from "./goldmend/astrabun";
++import { LOTUS_RELIC } from "./goldmend/mossloth";
 +import { BLOOMGLAZE } from "./goldmend/pangrove";
 +import { INKGLAZE } from "./goldmend/shadopus";
 +import { BEDROCK_RELIC } from "./goldmend/wombolder";
@@ -3040,12 +3522,13 @@ index 97d1f2c9..59720eed 100644
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +87,15 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +88,16 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
 +offerTailored("astrabun-goldmend", STARLIT_RELIC);
++offerTailored("mossloth-goldmend", LOTUS_RELIC);
 +offerTailored("pangrove-goldmend", BLOOMGLAZE);
 +offerTailored("shadopus-goldmend", INKGLAZE);
 +offerTailored("wombolder-goldmend", BEDROCK_RELIC);
@@ -3056,6 +3539,33 @@ index 97d1f2c9..59720eed 100644
  offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
  offerTailored("coilemur-goldmend", ARCGLAZE);
  offerTailored("halcyra-goldmend", HALO_HERALD);
+diff --git a/apps/client/src/skins/tailored/sloth-arms.ts b/apps/client/src/skins/tailored/sloth-arms.ts
+new file mode 100644
+index 00000000..66d01ace
+--- /dev/null
++++ b/apps/client/src/skins/tailored/sloth-arms.ts
+@@ -0,0 +1,21 @@
++import { ARM_POSES } from "../../champion-redesign/plush/arm-poses";
++import type { ArmRest } from "../../champion-redesign/plush/arm-rest";
++
++/**
++ * Mossloth's arms for a costume that holds something: in profile its own far
++ * arm is out of sight, and this one has what it holds.
++ */
++export const SLOTH_ARMS: ArmRest = {
++  ...ARM_POSES.mossloth,
++  far: {
++    spine: [
++      [88, 124, 8],
++      [80, 132, 8.2],
++      [74.4, 142, 8.2],
++      [71.4, 151.6, 8.6],
++      [70.4, 158.4, 7.8],
++    ],
++    wrist: 0.8,
++    smooth: true,
++  },
++};
 diff --git a/apps/client/src/skins/tailored/vestment/arms.ts b/apps/client/src/skins/tailored/vestment/arms.ts
 index 497dbb67..303c8706 100644
 --- a/apps/client/src/skins/tailored/vestment/arms.ts
@@ -3997,16 +4507,11 @@ index 00000000..fe26bb17
 +      : fromBehindToo(dir, bough(k, "br") + mirrored(bough(k, "bl")));
 diff --git a/apps/client/src/skins/tailored/void/mossloth/deadwood.ts b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
 new file mode 100644
-index 00000000..9d7be18d
+index 00000000..2cfa3b7a
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
-@@ -0,0 +1,91 @@
-+import {
-+  dot,
-+  group,
-+  line,
-+  path,
-+} from "../../../../champion-redesign/kit";
+@@ -0,0 +1,86 @@
++import { dot, group, line, path } from "../../../../champion-redesign/kit";
 +import { plate, type Steel } from "../../armor/steel";
 +import type { CrystalLight } from "../../crystal";
 +import { fabric } from "../../fabric";
@@ -4094,38 +4599,21 @@ index 00000000..9d7be18d
 +  );
 diff --git a/apps/client/src/skins/tailored/void/mossloth/index.ts b/apps/client/src/skins/tailored/void/mossloth/index.ts
 new file mode 100644
-index 00000000..762a6cfb
+index 00000000..46f4b622
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/index.ts
-@@ -0,0 +1,67 @@
-+import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-+import type { ArmRest } from "../../../../champion-redesign/plush/arm-rest";
+@@ -0,0 +1,50 @@
 +import { armoredArms } from "../../armor/arms";
 +import { gorget } from "../../armor/harness";
 +import { sabaton } from "../../armor/limbs";
 +import { dressedChest } from "../../chest";
++import { SLOTH_ARMS } from "../../sloth-arms";
 +import type { TailoredCostume } from "../../types";
 +import { armor, shoulders } from "./armor";
 +import { boughs } from "./branches";
 +import { BARK, FELT, INK } from "./deadwood";
 +import { staff } from "./staff";
 +import { headgear } from "./stump";
-+
-+/** In profile its own far arm is out of sight; this one has the staff. */
-+const ARMS: ArmRest = {
-+  ...ARM_POSES.mossloth,
-+  far: {
-+    spine: [
-+      [88, 124, 8],
-+      [80, 132, 8.2],
-+      [74.4, 142, 8.2],
-+      [71.4, 151.6, 8.6],
-+      [70.4, 158.4, 7.8],
-+    ],
-+    wrist: 0.8,
-+    smooth: true,
-+  },
-+};
 +
 +/**
 + * Mossloth "Blight Sentinel": the night watch of a wood that died. It hasn't
@@ -4142,7 +4630,7 @@ index 00000000..762a6cfb
 +  dress(view) {
 +    const side = view.dir === "left",
 +      { armL, armR } = armoredArms(view, {
-+        poses: ARMS,
++        poses: SLOTH_ARMS,
 +        sleeve: { fabric: FELT, ink: INK, ease: [1.4, 1.4, 1.2] },
 +        steel: BARK,
 +        weapon: staff(view),
@@ -4167,10 +4655,10 @@ index 00000000..762a6cfb
 +};
 diff --git a/apps/client/src/skins/tailored/void/mossloth/staff.ts b/apps/client/src/skins/tailored/void/mossloth/staff.ts
 new file mode 100644
-index 00000000..d0598fcb
+index 00000000..7459e68d
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/staff.ts
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,85 @@
 +import { group, line, ribbon } from "../../../../champion-redesign/kit";
 +import type { Spine } from "../../../../champion-redesign/plush/materials";
 +import { heldUp } from "../../../free-paw";
@@ -4199,10 +4687,20 @@ index 00000000..d0598fcb
 +    crystal(k, "gem", { x: 0, y: -4, tall: 30, half: 8, turn: 0 }, GLOW) +
 +      (stage < 2
 +        ? ""
-+        : crystal(k, "gem2", { x: 5, y: -4, tall: 21, half: 5, turn: 30 }, GLOW)) +
++        : crystal(
++            k,
++            "gem2",
++            { x: 5, y: -4, tall: 21, half: 5, turn: 30 },
++            GLOW,
++          )) +
 +      (stage < 3
 +        ? ""
-+        : crystal(k, "gem3", { x: -5, y: -4, tall: 22, half: 5, turn: -32 }, GLOW)),
++        : crystal(
++            k,
++            "gem3",
++            { x: -5, y: -4, tall: 22, half: 5, turn: -32 },
++            GLOW,
++          )),
 +    BARK.rune,
 +  ) +
 +  plate(k, "fr", ribbon(FINGER), BARK, {
@@ -4248,10 +4746,10 @@ index 00000000..d0598fcb
 +};
 diff --git a/apps/client/src/skins/tailored/void/mossloth/stump.ts b/apps/client/src/skins/tailored/void/mossloth/stump.ts
 new file mode 100644
-index 00000000..51444795
+index 00000000..e2507660
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/stump.ts
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,173 @@
 +import {
 +  flat,
 +  group,
@@ -4379,7 +4877,12 @@ index 00000000..51444795
 +    }) +
 +    CROWNED[cut]
 +      .map((one, i) =>
-+        crystal(k, `cr${i}`, { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) }, GLOW),
++        crystal(
++          k,
++          `cr${i}`,
++          { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) },
++          GLOW,
++        ),
 +      )
 +      .join("");
 +  return {
