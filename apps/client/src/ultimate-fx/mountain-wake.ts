@@ -18,6 +18,7 @@ import { inBackOf, inFrontOf } from "../fx-bits/around";
 import { DARK, dust, rocks } from "../fx-bits/earth";
 import { MOUNTAIN_STONE } from "../fx-bits/stone";
 import { clamp01, pop } from "../skins/fx-timing";
+import { drawnMemory } from "./drawn-memory";
 import { SQ, footShade, type Pt } from "./solids";
 
 /**
@@ -198,7 +199,9 @@ export const MOUNTAIN_RING = 88;
 export interface Mountain {
   id: string;
   x: number;
-  /** Where Terradon's feet are drawn. */
+  /** Its middle on the court: fighters and stone blocks sort by it. */
+  middle: number;
+  /** Where Terradon's feet are drawn: lower for a giant than for others. */
   feetY: number;
   /** Its size as it is drawn now against a giant's full size (0 to 1). */
   size: number;
@@ -213,15 +216,12 @@ export interface Mountain {
 
 /**
  * What of the mountain stands behind Terradon and what before it, wherever on
- * the court its `feetY` are.
+ * the court its `middle` is.
  */
-const around = (fx: Fx, feetY: number) => {
-  const middle = feetY - WORLD_ART.fighterFeet;
-  return {
-    back: fx.stand(inBackOf(middle)),
-    front: fx.stand(inFrontOf(middle)),
-  };
-};
+const around = (fx: Fx, middle: number) => ({
+  back: fx.stand(inBackOf(middle)),
+  front: fx.stand(inFrontOf(middle)),
+});
 /** Where a slab stands round the foot of the mountain. */
 const slabFoot = (foot: Pt, s: (typeof SLABS)[number], size: number): Pt => ({
   x: foot.x + Math.cos(s.a) * s.out * size,
@@ -229,14 +229,30 @@ const slabFoot = (foot: Pt, s: (typeof SLABS)[number], size: number): Pt => ({
 });
 const isFront = (s: (typeof SLABS)[number]) => Math.sin(s.a) > 0.15;
 
+/**
+ * When each mountain woke, on the engine's clock (ms): the server tells its
+ * age some 30 times a second, and it would rise in steps.
+ */
+const wokeAt = drawnMemory(
+  (m: Mountain) => m.id,
+  (m, scene) => fxFor(scene).time - m.age * 1000,
+  () => {},
+);
+/** Seconds it takes to stand up. */
+const WAKES = 0.42;
+
 /** The walking mountain this frame, round the fighter the rig draws. */
 export function drawMountain(scene: Phaser.Scene, m: Mountain) {
   const fx = fxFor(scene),
-    woke = fx.reduced ? 1 : clamp01(m.age / 0.42),
+    woke = fx.reduced
+      ? 1
+      : clamp01((fx.time - wokeAt.of(scene, m)) / 1000 / WAKES),
     foot = { x: m.x, y: m.feetY };
   // As it goes down all of it is left where it stood, to sink and to fall.
   if (!m.standing && m.alpha >= 1) {
-    fx.trail(`wake-end${m.id}`, 1.5, () => mountainFalls(scene, foot, m.size));
+    fx.trail(`wake-end${m.id}`, 1.5, () =>
+      mountainFalls(scene, foot, m.middle, m.size),
+    );
     return;
   }
   // Each stride lifts it and sets it down.
@@ -244,7 +260,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       m.walking && !fx.reduced
         ? Math.sin(((fx.time / 1000 / STEP) % 1) * Math.PI)
         : 0,
-    { back, front } = around(fx, m.feetY);
+    { back, front } = around(fx, m.middle);
   footShade(
     fx,
     foot.x,
@@ -258,7 +274,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       { x: foot.x, y: foot.y - 5 - lift * 3 },
       p,
       m.size,
-      pop(clamp01(woke * 1.5 - i * 0.2)) * m.stood,
+      pop(smoothstep(0, 1, woke * 1.15 - i * 0.075)) * m.stood,
       m.alpha,
     ),
   );
@@ -271,7 +287,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       { x: at.x, y: at.y - hop },
       s,
       m.size,
-      pop(clamp01(woke * 1.6 - s.late)) * m.stood,
+      pop(smoothstep(0, 1, woke * 1.6 - s.late)) * m.stood,
       0,
       m.alpha,
     );
@@ -302,13 +318,18 @@ const SUNK = 0.15;
  * It ends where it stands: the ridge sinks into the floor, the slabs round it
  * go over outward, lie a moment and are gone with the dust.
  */
-function mountainFalls(scene: Phaser.Scene, foot: Pt, size: number) {
+function mountainFalls(
+  scene: Phaser.Scene,
+  foot: Pt,
+  middle: number,
+  size: number,
+) {
   const fx = fxFor(scene),
     /** Each slab once it is down: from then on it only goes. */
     lying = new StillDrawings<(typeof SLABS)[number]>(SLABS.length);
   dust(fx, foot.x, foot.y, 9, [70, 190], { size: [11, 19] });
   shotOn(scene)(fx.reduced ? 500 : 1300, (k) => {
-    const { back, front } = around(fx, foot.y),
+    const { back, front } = around(fx, middle),
       up = 1 - smoothstep(0, SUNK, k),
       gone = 1 - smoothstep(0.62, 1, k);
     // The shade under it goes as it does.

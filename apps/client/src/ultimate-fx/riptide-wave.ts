@@ -26,12 +26,14 @@ import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 const HIGH = 82,
   /** The swell under Tidefin as it lets go. */
   SWELL = 16.4;
-/** Seconds: a wall no swell went before (the second) comes up as high as
- * one, and its foam and its lane come with it. */
+/** Seconds: a wall no swell went before (the second) fades in as it comes up
+ * as high as one, and its foam and its lane come with it. */
 const RISES = 0.1;
 /** How far down the lane is marked: as it is let go, then ahead of the wall. */
 const MARKED = 520,
-  AHEAD = 360;
+  AHEAD = 360,
+  /** Where it is marked no further, its mark thins out over this. */
+  THINS = 90;
 /** Seconds: up out of the floor, then its lip comes over. */
 const REAR = 0.2,
   OVER = 0.34;
@@ -47,6 +49,38 @@ const SURGE = 60;
 export const DEEP = SURGE + 74;
 
 const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
+
+/**
+ * The lane from `from` to `to`, marked; where it runs on past that (to `end`),
+ * the mark thins out: cut off square it looked like the end of the lane.
+ */
+function laneAhead(
+  fx: Fx,
+  l: Lane,
+  from: number,
+  to: number,
+  end: number,
+  color: number,
+  fill: number,
+  edge: number,
+) {
+  laneMark(fx, l, from, Math.min(end, to), color, fill, edge);
+  const steps = fx.lavish ? 6 : 3,
+    long = THINS / steps;
+  for (let i = 0; i < steps; i++) {
+    const left = 1 - (i + 1) / (steps + 1),
+      at = to + i * long;
+    laneMark(
+      fx,
+      l,
+      Math.max(from, at),
+      Math.min(end, at + long),
+      color,
+      fill * left,
+      edge * left,
+    );
+  }
+}
 
 /** The lane from `from` to `to` along it, filled, with its two true edges. */
 function laneMark(
@@ -172,7 +206,7 @@ function windup(
     long = Math.min(a.range, MARKED) * (0.4 + k * 0.6),
     time = now / 1000;
   fx.essential(() => {
-    laneMark(fx, l, 0, long, color, 0.1 + k * 0.12, 0.4 + 0.6 * k);
+    laneAhead(fx, l, 0, long, a.range, color, 0.1 + k * 0.12, 0.4 + 0.6 * k);
     arrows(fx, l, long, now, 0.3 + k * 0.5);
   });
   swells.set(g.scene, { x, y, at: fx.time });
@@ -295,7 +329,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     risen = kept.swell ? 1 : boils,
     // Reduce motion: the wall stands at its full height, and fades in.
     grown = fx.reduced ? 1 : risen,
-    shown = fx.reduced ? comesIn(seen) : 1,
+    shown = fx.reduced ? comesIn(seen) : ease(risen),
     rear = fx.reduced ? 1 : smoothstep(0, REAR, t),
     swell = fx.reduced
       ? 0
@@ -305,11 +339,12 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     // The lane still ahead of it (it crosses the whole court): jump it.
     const before = kept.swell ? 1 - smoothstep(0, 0.25, seen) : 0,
       ahead = AHEAD + (MARKED - AHEAD) * before;
-    laneMark(
+    laneAhead(
       fx,
       l,
       front,
-      Math.min(a.range, front + ahead),
+      front + ahead,
+      a.range,
       z.color,
       0.13 * risen,
       0.9 * risen,

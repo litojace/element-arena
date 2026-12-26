@@ -1311,7 +1311,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   aimView: CameraView | undefined;
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
-  private plates = new Map<string, PlateBox>();
+  plates = new Map<string, PlateBox>();
   /** Comic stickers over the fighters' heads. */
   readonly stickers = new StickerPops(this);
   hydrateNextSnapshot() {
@@ -1862,9 +1862,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   ultimateMoment(owner: Fighter) {
     return events.ultimateMoment.call(this, owner);
-  }
-  ultimateCallout(owner: Fighter, name: string, color: number) {
-    return events.ultimateCallout.call(this, owner, name, color);
   }
   surfaceEffect(event: Snapshot["events"][number]) {
     return events.surfaceEffect.call(this, event);
@@ -3107,6 +3104,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         kit.drawMountain(this, {
           id: p.id,
           x,
+          middle: y,
           feetY: feetY - jump,
           size: (giant / STATUS_RULES.giantSize) * view.fighterX,
           age: wake ? kit.giantLasts(p) - wakeLeft : Infinity,

@@ -49,7 +49,8 @@ describe("ultimates' small parts", () => {
     const shapes = (standing: boolean) => {
       const { scene, outlines } = fakeScene({ held: true });
       drawMountain(scene, {
-        ...{ id: "t", x: 400, feetY: 300, size: 1, age: 3 },
+        ...{ id: "t", x: 400, middle: 279, feetY: 300 },
+        ...{ size: 1, age: 3 },
         ...{ standing, stood: 1, walking: false, alpha: 1 },
       });
       return outlines.length;
@@ -111,7 +112,7 @@ describe("ultimates' small parts", () => {
     for (let middle = 200; middle < 260; middle++) {
       stood.length = 0;
       drawMountain(scene, {
-        ...{ id: "t", x: 400, feetY: middle + WORLD_ART.fighterFeet },
+        ...{ id: "t", x: 400, middle, feetY: middle + WORLD_ART.fighterFeet },
         ...{ size: 1, age: 3, standing: true, stood: 1 },
         ...{ walking: false, alpha: 1 },
       });
@@ -125,7 +126,8 @@ describe("ultimates' small parts", () => {
     const { scene, outlines, runFrame } = fakeScene({ held: true }),
       fall = (x: number) =>
         drawMountain(scene, {
-          ...{ id: "t", x, feetY: 300, size: 1, age: 3 },
+          ...{ id: "t", x, middle: 279, feetY: 300 },
+          ...{ size: 1, age: 3 },
           ...{ standing: false, stood: 0.5, walking: true, alpha: 1 },
         });
     fall(400);

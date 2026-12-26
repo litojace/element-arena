@@ -465,7 +465,9 @@ const FLY = 0.34,
   BROWN = 0.55,
   OVER = 1.5;
 /** Seconds for what is left of the storm itself to blow away. */
-const CALMS = 0.16;
+const CALMS = 0.16,
+  /** And for the ribs its leaves were on. */
+  BARES = 0.05;
 
 /** It bursts: the blades come apart, and their leaves mark the true edge. */
 const impact: NonNullable<FxKit["impact"]>[string] = (
@@ -485,9 +487,9 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     each = slots.length,
     seconds = fx.reduced ? 0.6 : OVER,
     share = TAU / angles.length;
-  const leaves = angles
-    .flatMap((from, b) =>
-      slots.map((slot, m) => {
+  const blades = angles.map((from, b) => ({
+      from,
+      leaves: slots.map((slot, m): Flown => {
         const i = each - 1 - m,
           n = b * 31 + i,
           // Together they go all the way round.
@@ -506,8 +508,10 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
           lean: 0.55 * (hash(n + 7) - 0.5) + Math.cos(to) * 0.5,
         };
       }),
-    )
-    .sort((p, q) => p.land.y - q.land.y);
+    })),
+    landing = blades
+      .flatMap((b) => b.leaves)
+      .sort((p, q) => p.land.y - q.land.y);
   fx.shake(190, 0.006);
   shot(seconds * 1000, (k) => {
     const t = k * seconds,
@@ -527,23 +531,32 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     if (calm > 0) stormEdge(fx, x, floor, reach, 1, calm);
     if (calm > 0 && fx.reduced)
       for (const from of angles) stillBlade(fx, x, y, from, reach, 1, calm);
-    else if (calm > 0) {
-      stormAir(fx, x, y, angles, reach, a.duration, calm);
-      for (const from of angles) {
-        // Bare as its leaves let go, the rib springs back.
+    const flown = (l: Flown) => letGo(t / (FLY + l.late));
+    if (calm > 0 && !fx.reduced) {
+      const bare = 1 - smoothstep(0, BARES, t);
+      for (const { from, leaves } of blades) {
+        // As the storm drew it: leaf over leaf, under their rib. Bare as they
+        // let go, the rib springs back.
+        const g = bladeStands(fx, y, from, reach);
         bladeShade(fx, x, y, from, reach, calm, calm);
-        bladeRib(bladeStands(fx, y, from, reach), x, y, from, reach, calm, 1);
+        for (const l of leaves) {
+          const f = flown(l);
+          if (f < LEAVES) flying(fx, g, x, y, l, f);
+        }
+        if (bare > 0) bladeRib(g, x, y, from, reach, bare, 1);
       }
+      stormAir(fx, x, y, angles, reach, a.duration, calm);
     }
     if (!fx.reduced) gale(fx, x, floor, R, t, angles);
     if (t < 0.16) fx.glow(x, y - 12, 28, color, 0.4 * (1 - t / 0.16));
-    for (const l of leaves) {
+    for (const l of landing) {
       if (fx.reduced) {
         stuck(fx, l, 9, t, gone * comesIn(t));
         continue;
       }
-      const f = letGo(t / (FLY + l.late));
-      if (f < 1) flying(fx, x, y, l, f);
+      const f = flown(l);
+      if (f < LEAVES) continue;
+      if (f < 1) flying(fx, undefined, x, y, l, f);
       else stuck(fx, l, t - FLY - l.late, t, gone);
     }
   });
@@ -551,7 +564,9 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
 
 /** How far each leaf has flown, `k` 0 to 1 of its time: off its blade in a
  * few frames, not torn from it in one. */
-const letGo = (k: number) => ease(Math.min(1, k)) * smoothstep(0, 0.25, k);
+const letGo = (k: number) => ease(Math.min(1, k)) * smoothstep(0, 0.15, k);
+/** Up to here on its way a leaf is still one of its blade's. */
+const LEAVES = 0.2;
 
 interface Flown {
   n: number;
@@ -567,7 +582,15 @@ interface Flown {
   lean: number;
 }
 /** On its way out, tip first, still swinging round the way the blade went. */
-function flying(fx: Fx, x: number, y: number, l: Flown, f: number) {
+function flying(
+  fx: Fx,
+  /** Its blade's layer while it is still on it. */
+  blade: G | undefined,
+  x: number,
+  y: number,
+  l: Flown,
+  f: number,
+) {
   const ang = l.from + (l.to - l.from) * Math.min(1, f * 1.15),
     r = l.start + (l.reach - l.start) * f,
     p = onRing(x, y + FEET, r, ang),
@@ -597,7 +620,7 @@ function flying(fx: Fx, x: number, y: number, l: Flown, f: number) {
   fx.floorSolid
     .fillStyle(LEAF.ink, 0.22 * free)
     .fillEllipse(p.x, p.y + 2, l.long * 0.8, l.long * 0.35, 10);
-  const g = fx.stand(p.y);
+  const g = blade ?? fx.stand(p.y);
   // The air it cuts, drawn out behind it.
   g.lineStyle(3, 0xf4ffe0, 0.55 * Math.sin(Math.PI * f)).lineBetween(
     p.x,
