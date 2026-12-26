@@ -160,7 +160,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "Người chạy bộ",
   "plaza.folk.dancer": "Vũ công",
   "plaza.folk.cafeRegular": "Khách quen quán",
-  "plaza.folk.photographer": "Thợ ảnh",
   "plaza.folk.sightseer": "Khách tham quan",
   "plaza.folk.sprinter": "Người chạy nhanh",
   "plaza.folk.striker": "Tiền đạo",

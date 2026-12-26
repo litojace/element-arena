@@ -160,7 +160,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "ジョガー",
   "plaza.folk.dancer": "ダンサー",
   "plaza.folk.cafeRegular": "カフェの常連",
-  "plaza.folk.photographer": "カメラマン",
   "plaza.folk.sightseer": "観光客",
   "plaza.folk.sprinter": "スプリンター",
   "plaza.folk.striker": "ストライカー",

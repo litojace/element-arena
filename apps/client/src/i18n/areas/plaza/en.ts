@@ -199,7 +199,6 @@ export const plaza = {
   "plaza.folk.jogger": "Jogger",
   "plaza.folk.dancer": "Dancer",
   "plaza.folk.cafeRegular": "Café Regular",
-  "plaza.folk.photographer": "Photographer",
   "plaza.folk.sightseer": "Sightseer",
   "plaza.folk.sprinter": "Sprinter",
   "plaza.folk.striker": "Striker",
