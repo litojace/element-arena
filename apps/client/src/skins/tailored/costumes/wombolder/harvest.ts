@@ -1,4 +1,5 @@
 import type { Pt } from "../../../../champion-redesign/kit";
+import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { closedOn } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
@@ -79,8 +80,11 @@ export const harvest = ({ dir, arms }: TailorView): TailoredLayers => {
   if (dir === "left")
     return {
       armR: { under: drawn("sickle", NEAR[arms], NEAR[arms].over) },
-      // The far arm stays as it rests.
-      ...(!raised && { armL: { under: drawn("sheaf", FAR) } }),
+      // The far arm stays as it rests, and low in a strike: raised, it took the
+      // sheaf behind the face.
+      ...(!raised && {
+        armL: { under: (k) => heldUp(drawn("sheaf", FAR)(k)) },
+      }),
     };
   const held = FRONT[arms];
   return dir === "up"
