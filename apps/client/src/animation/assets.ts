@@ -652,15 +652,18 @@ export const raisedArt = new Map<string, RaisedArt>();
 const NEAR_ARM = "armR";
 /**
  * Whether a look can show this raised drawing: what a skin puts on the arm
- * needs a place on it, and a paw that holds something up isn't raised (the
- * Plaza's rig asks too, plaza-rig.ts).
+ * needs a place on it (a tailored sleeve is cut for the raised arm and has it),
+ * and a paw that holds something up isn't raised (the Plaza's rig asks too,
+ * plaza-rig.ts).
  */
 export const raisedArmFits = (
   id: CharacterId,
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) => !WORN.test(svg) || (!isHeldUp(svg) && !!armSeat(id, dir, arm));
+) =>
+  !WORN.test(svg) ||
+  (!isHeldUp(svg) && (svg.includes(TAILORED) || !!armSeat(id, dir, arm)));
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(

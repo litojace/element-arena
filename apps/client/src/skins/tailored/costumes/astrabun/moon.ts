@@ -4,6 +4,7 @@ import {
   flat,
   group,
   line,
+  mirrored,
   path,
   type Pt,
 } from "../../../../champion-redesign/kit";
@@ -104,10 +105,14 @@ const hairpin = (k: Kit, x: number, y: number) =>
   dot(x, y + 12, 2.6, 3, "#1f5a44") +
   dot(x, y + 12, 1.7, 2.1, "#8be0b8");
 
+/** From behind it is the same moon, its other face turned to us. */
+const moonBehind = (k: Kit, dir: RedesignView) =>
+  dir === "up" ? mirrored(moon(k, MOON.up)) : moon(k, MOON[dir]);
+
 export const moonlit = ({ dir }: TailorView): TailoredLayers => ({
   // The nearest thing of all from behind, as anything on the back is.
   [dir === "up" ? "flame" : "earFar"]: {
-    [dir === "up" ? "over" : "under"]: (k: Kit) => moon(k, MOON[dir]),
+    [dir === "up" ? "over" : "under"]: (k: Kit) => moonBehind(k, dir),
   },
   ...(dir !== "up" && {
     // The moon rides its ears, and the pin keeps them from swinging it.
