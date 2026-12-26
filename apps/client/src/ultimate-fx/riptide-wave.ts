@@ -307,9 +307,12 @@ const waves = drawnMemory(
   },
   (scene, z) => {
     const fx = fxFor(scene),
-      l = laneOf(z);
-    shotOn(scene)(WET * 1000, (k) =>
-      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k),
+      l = laneOf(z),
+      { range, speed } = z.ability,
+      // The last floor it left, a wall's depth behind its front, dries too.
+      dries = WET + DEEP / speed;
+    shotOn(scene)(dries * 1000, (k) =>
+      wake(fx, l, z, range + speed * dries * k),
     );
   },
 );
