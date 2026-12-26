@@ -1,6 +1,7 @@
 import type { TailoredCostume } from "../types";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
+import { COILEMUR } from "./coilemur";
 import { GLACELLE } from "./glacelle";
 import { HALCYRA } from "./halcyra";
 import { LUMOTH } from "./lumoth";
@@ -12,6 +13,7 @@ import { VOLTKIT } from "./voltkit";
 export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
   "auralynx-wa-no-kokoro": AURALYNX,
   "cindrake-wa-no-kokoro": CINDRAKE,
+  "coilemur-wa-no-kokoro": COILEMUR,
   "glacelle-wa-no-kokoro": GLACELLE,
   "halcyra-wa-no-kokoro": HALCYRA,
   "lumoth-wa-no-kokoro": LUMOTH,
