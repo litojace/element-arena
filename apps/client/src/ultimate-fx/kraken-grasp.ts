@@ -14,7 +14,7 @@ import {
 import { fillQuad } from "../graphics-list/band-shape";
 import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { floorEdge, warnedAt } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
 import { SQ } from "./solids";
@@ -177,10 +177,12 @@ function windup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    time = fx.reduced ? 0 : now;
-  reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, 0.55 + 0.45 * k);
+    time = fx.reduced ? 0 : now,
+    begun = warnedAt(k);
+  const shown = (0.55 + 0.45 * k) * begun;
+  reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, shown);
   const ink = spillOf(a, x, y, angle, ease(k));
-  inkPool(fx, ink, 0.9);
+  inkPool(fx, ink, 0.9 * begun);
   // The ink heaves where each arm is coming, and its tip feels about.
   for (const r of roots(a, x, y, angle)) {
     const up = smoothstep(0.35 + 0.3 * hash(r.i), 1, k);

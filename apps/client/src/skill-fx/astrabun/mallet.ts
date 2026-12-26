@@ -47,15 +47,17 @@ export function flourTrail(
 }
 
 /**
- * Where the rabbit holds it: between its paws, a little up its belly and
- * toward the blow. From behind it is in the one paw that shows holding it.
+ * Where the rabbit holds it. From the side its paws are together: between
+ * them, a little up its belly. From the front and from behind they hang at its
+ * sides: in the one that holds the small mallet, never on its bare belly.
  * `body` stands in when the rabbit isn't drawn.
  */
 export function grip(at: Follow | undefined, body: Pt, way: number): Pt {
   const left = landmark(at, "astrabun", "pawL"),
     right = landmark(at, "astrabun", "pawR");
   if (!left || !right) return toward({ x: body.x, y: body.y + 9 }, way);
-  if (at?.looks?.() === "up") return toward(right, way);
+  const looks = at?.looks?.();
+  if (looks === "up" || looks === "down") return toward(right, way);
   const between = {
     x: (left.x + right.x) / 2,
     y: (left.y + right.y) / 2 - 3,
@@ -67,6 +69,8 @@ const toward = (from: Pt, way: number): Pt => ({
   y: from.y + Math.sin(way) * 2,
 });
 
+/** How far the handle goes on past the paw, to a round end (px). */
+const BUTT = 5;
 /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
 export function mallet(
   g: G,
@@ -105,16 +109,23 @@ export function mallet(
         at(-l, -w + cut),
       ];
     };
+  const out = Math.hypot(head.x - hand.x, head.y - hand.y) || 1,
+    end = {
+      x: hand.x - ((head.x - hand.x) / out) * BUTT,
+      y: hand.y - ((head.y - hand.y) / out) * BUTT,
+    };
+  g.fillStyle(MOONLIT.ink, alpha).fillCircle(end.x, end.y, 5.4);
   g.lineStyle(8.4, MOONLIT.ink, alpha).lineBetween(
-    hand.x,
-    hand.y,
+    end.x,
+    end.y,
     head.x,
     head.y,
   );
-  g.lineStyle(4.8, WOOD, alpha).lineBetween(hand.x, hand.y, head.x, head.y);
+  g.fillStyle(WOOD, alpha).fillCircle(end.x, end.y, 3.6);
+  g.lineStyle(4.8, WOOD, alpha).lineBetween(end.x, end.y, head.x, head.y);
   g.lineStyle(1.6, LIT, alpha).lineBetween(
-    hand.x - 0.8,
-    hand.y - 1.2,
+    end.x - 0.8,
+    end.y - 1.2,
     head.x - 0.8,
     head.y - 1.2,
   );
