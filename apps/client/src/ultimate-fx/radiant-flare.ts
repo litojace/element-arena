@@ -15,7 +15,7 @@ import {
   type Shot,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
-import { SQ, onRing } from "./solids";
+import { SQ, landingOf, onRing } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
 import { comesIn } from "./still-fade";
 
@@ -49,18 +49,6 @@ const wingLook = (color: number): WingLook => ({
   light: WHITE,
   gold: GOLD,
 });
-/** Where the ability's aim puts it (the server clamps it the same way). */
-function aimSpot(
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-) {
-  const d = Math.min(a.range, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-}
 
 const line = new SmoothLine();
 /** The outer edge, where the pull begins: short dashes turning inward. */
@@ -257,7 +245,7 @@ function windup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    spot = aimSpot(a, x, y, angle, aimX, aimY),
+    spot = landingOf(a, x, y, angle, aimX, aimY),
     look = wingLook(color);
   fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
   fx.floorSolid
