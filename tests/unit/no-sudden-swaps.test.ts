@@ -107,11 +107,11 @@ describe("from one pose of an ultimate to the next", () => {
       );
       // The light on its other paw, which ends in the fur's own white; a paw
       // closed on something, or open under it, has its own
-      // (skins/tailored/closed-paw.ts, open-palm.ts).
-      const light = /url\(#([^)]+-(?:armLLight|hand|palm))\)/.exec(
-          `${layers.armL}`,
-        )?.[1],
-        [, stops] = `${defs}${layers.armL}`.split(`id="${light}"`);
+      // (skins/tailored/closed-paw.ts, open-palm.ts), and a costume that
+      // draws that paw open with a thing on it leaves the mallet's.
+      const paws = `${layers.armL}${layers.armR}`,
+        light = /url\(#([^)]+-(?:arm[LR]Light|hand|palm))\)/.exec(paws)?.[1],
+        [, stops] = `${defs}${paws}`.split(`id="${light}"`);
       expect(stops?.split("Gradient>")[0], skin ?? "its own look").toContain(
         fur,
       );

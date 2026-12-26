@@ -40,17 +40,13 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 
 /** What only the held thing's drawing has in it, by champion and skin. */
 const HELD = [
-  ["voltkit", "hua-yun", "#c8a05a", "the firecrackers' stick"],
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
   ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
-  ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
   ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-  ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
   ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
   ["wombolder", "stars-stripes", "#8a4a24", "the football"],
-  ["wombolder", "hua-yun", "#c8823a", "the ball"],
   ["terradon", "neon-campus", "#f07a24", "the basketball"],
   ["cindrake", "neon-campus", "#c8956a", "the flask"],
   ["pyranda", "neon-campus", "#7ad0ff", "the cake's candle"],
@@ -72,22 +68,6 @@ describe("a held thing goes through the fist", () => {
   const SEEN = [
     ["lumoth", "stars-stripes", "down", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
     ["lumoth", "stars-stripes", "left", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
-    [
-      "lumoth",
-      "hua-yun",
-      "down",
-      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
-      7,
-      8,
-    ],
-    [
-      "lumoth",
-      "hua-yun",
-      "left",
-      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
-      7,
-      8,
-    ],
     [
       "wombolder",
       "stars-stripes",

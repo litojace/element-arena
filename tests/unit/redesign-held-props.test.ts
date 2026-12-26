@@ -76,37 +76,6 @@ describe("a big prop on arms that hang", () => {
     },
   );
 
-  it("Wombolder's ball is out past its thick arm in every view", () => {
-    useRedesign("wombolder", POLISHED.wombolder!);
-    for (const [dir, arm, ahead] of [
-      ["down", "armR", 1],
-      ["left", "armR", -1],
-      ["up", "armL", -1],
-    ] as const) {
-      const ball = /cx="([\d.]+)"[^>]*fill="#c8823a"/.exec(
-        part("wombolder", dir, "hua-yun", arm),
-      );
-      const paw = armSeat("wombolder", dir, arm)!.rest[0];
-      expect((Number(ball?.[1]) - paw) * ahead, dir).toBeGreaterThan(10);
-    }
-  });
-
-  it("Voltkit's firecrackers hang where its sleeve doesn't hide them", () => {
-    const lamp = 'fill="#fff36a"';
-    expect(part("voltkit", "left", "hua-yun", "body")).toContain(lamp);
-    useRedesign("voltkit", POLISHED.voltkit!);
-    try {
-      for (const dir of ["down", "left"] as const) {
-        expect(part("voltkit", dir, "hua-yun", "armR"), dir).toContain(lamp);
-        expect(part("voltkit", dir, "hua-yun", "body"), dir).not.toContain(
-          lamp,
-        );
-      }
-    } finally {
-      useRedesign("voltkit", null);
-    }
-  });
-
   it("a kimono's sleeves are on the arms, with no empty ones beside them", () => {
     const LOOSE = /q-?9 0 -?14 4l/;
     for (const id of Object.keys(POLISHED) as CharacterId[]) {
@@ -171,10 +140,8 @@ describe("a big prop on arms that hang", () => {
   const IN_HAND = [
     ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
     ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
-    ["lumoth", "hua-yun", "#5a8ad0", "the bowl"],
     ["lumoth", "stars-stripes", "#ffb3cf", "the milkshake"],
     ["coilemur", "neon-campus", "#7dff8a", "the robot"],
-    ["coilemur", "hua-yun", "#ff8ab8", "the silk ball"],
     ["wombolder", "stars-stripes", "#8a4a24", "the football"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;

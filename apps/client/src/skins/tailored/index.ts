@@ -1,5 +1,6 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
+import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
 import { CELADON_TIDE } from "./goldmend/tidefin";
@@ -66,9 +67,6 @@ offerTailored("coilemur-hon-viet", COILEMUR);
 offerTailored("wombolder-hon-viet", WOMBOLDER);
 offerTailored("mossloth-hon-viet", MOSSLOTH);
 
-for (const [skin, costume] of Object.entries(WA_NO_KOKORO))
-  offerTailored(skin, costume);
-
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */
 offerTailored("voltkit-stormcrown", STORM_REVENANT);
@@ -98,6 +96,10 @@ offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
 offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
 offerTailored("sunbara-goldmend", DAWNGLAZE);
 
-/** Alma Mexicana, all eighteen (26 Dec 2026). */
-for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+/** Whole collections drawn anew for 2.0, each listed in its own folder. */
+for (const [skin, costume] of Object.entries({
+  ...ALMA_MEXICANA,
+  ...WA_NO_KOKORO,
+  ...HUA_YUN,
+}))
   offerTailored(skin, costume);

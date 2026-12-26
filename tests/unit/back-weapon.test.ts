@@ -100,7 +100,6 @@ describe("Tidefin's weapon on its back", () => {
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
     ["sky-pirates", "#dfe6ee", "the cutlass"],
-    ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
     ["hero-squad", "#c8902a", "the trident"],
   ] as const;
   it.each(RE_FORGED)(
@@ -340,9 +339,7 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hua-yun",
   "cindrake-nova-vanguard",
-  "halcyra-hua-yun",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
   "mossloth-stars-stripes",
@@ -352,9 +349,7 @@ const SLUNG = [
   "pangrove-neon-campus",
   "pangrove-starlight-idol",
   "pyranda-hero-squad",
-  "pyranda-hua-yun",
   "shadopus-hero-squad",
-  "shadopus-hua-yun",
   "shadopus-neon-campus",
   "wombolder-hero-squad",
 ];

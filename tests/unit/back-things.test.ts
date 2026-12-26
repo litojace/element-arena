@@ -24,7 +24,6 @@ const CARRIED = [
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
   ["halcyra", "arirang", "drum"],
-  ["pangrove", "hua-yun", "basket"],
   ["voltkit", "stars-stripes", "jetpack"],
 ] as const;
 /** Straps across a thing, studded down on both sides of it. */
@@ -90,16 +89,6 @@ describe("what a costume carries on its back or at its hip", () => {
       }
     },
   );
-
-  it("shows the strap round Pangrove's tea basket from the side too", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    for (const dir of ["left", "right"] as const) {
-      const { layers } = creatureLayers("pangrove", dir, "normal", {
-        skin: "pangrove-hua-yun",
-      });
-      expect(layers.wings, dir).toContain('data-strap="basket"');
-    }
-  });
 
   it("keeps Mystowl's projector above its feet in every view", () => {
     useRedesign("mystowl", POLISHED.mystowl!);
