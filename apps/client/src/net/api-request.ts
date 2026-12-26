@@ -39,11 +39,9 @@ export async function askApi(
   } catch {
     throw unreadable(path, response.status);
   }
-  if (!response.ok)
-    throw refused(
-      path,
-      response.status,
-      (answer as { error?: unknown } | null)?.error,
-    );
+  if (!response.ok) {
+    const said = answer as { error?: unknown; code?: unknown } | null;
+    throw refused(path, response.status, said?.error, said?.code);
+  }
   return answer;
 }
