@@ -228,9 +228,6 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
   await expect
     .poll(() => layers(page, YOU), { timeout: 20_000 })
     .toEqual(["behind", "fighter", "front"]);
-  // The first fighter's Entrance and Victory may still be being painted ahead:
-  // they wait for the swipes to end too, then what was begun is finished.
-  const begun = await page.locator("image.still-fx:not([href])").count();
   await page.evaluate(() => {
     const made = ((window as any).__made = [] as number[]);
     const toBlob = HTMLCanvasElement.prototype.toBlob;
@@ -239,28 +236,19 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
       return toBlob.apply(this, args);
     };
   });
-  const swipes = await page.evaluate(async () => {
-    const at: number[] = [];
+  const lastSwipe = await page.evaluate(async () => {
     for (let i = 0; i < 6; i++) {
-      at.push(performance.now());
       document.querySelector<HTMLElement>('[data-lobby-step="1"]')!.click();
       await new Promise((r) => setTimeout(r, 200));
     }
-    return at;
+    return performance.now() - 200;
   });
   await page.waitForTimeout(2500);
   const made: number[] = await page.evaluate(() => (window as any).__made);
-  // Each picture against the swipe before it, not the last one: a slow
-  // runner can pause between two swipes for longer than the game waits, and
-  // the game may then paint the fighter it paused on (CI, 25 Dec).
-  for (const at of made)
-    expect(at - Math.max(...swipes.filter((s) => s <= at))).toBeGreaterThan(
-      300,
-    );
-  // Only a fighter you stopped on: a picture behind it, one in front.
-  const stops = swipes.filter((s, i) => (swipes[i + 1] ?? Infinity) - s > 300);
-  expect(made.length).toBeLessThanOrEqual(2 * stops.length + begun);
-  expect(made.filter((at) => at > swipes.at(-1)!).length).toBeGreaterThan(0);
+  for (const at of made) expect(at).toBeGreaterThan(lastSwipe + 300);
+  // Only the fighter you stopped on: a picture behind it, one in front.
+  expect(made.length).toBeGreaterThan(0);
+  expect(made.length).toBeLessThanOrEqual(2);
 });
 
 test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge", async ({

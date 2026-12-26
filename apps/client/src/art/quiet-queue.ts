@@ -12,21 +12,6 @@ export const QUIET_MS = 350;
 /** The longest a step waits for an idle moment. */
 const IDLE_MS = 500;
 
-/** The player's last pick. Queues that share one wait for the same swipe. */
-export interface Quiet {
-  /** A job was added: the wait starts over. */
-  stir(): void;
-  /** How long it still has to stay quiet, in ms; 0 or less: long enough. */
-  left(): number;
-}
-export function createQuiet(): Quiet {
-  let stirredAt = 0;
-  return {
-    stir: () => void (stirredAt = performance.now()),
-    left: () => stirredAt + QUIET_MS - performance.now(),
-  };
-}
-
 export interface QuietJob {
   /** What it is, for the log if it fails. */
   name: string;
@@ -52,8 +37,9 @@ const whenIdle = () =>
   );
 const sleep = (ms: number) => new Promise<void>((run) => setTimeout(run, ms));
 
-export function createQuietQueue(quiet = createQuiet()): QuietQueue {
+export function createQuietQueue(): QuietQueue {
   const jobs: QuietJob[] = [];
+  let addedAt = 0;
   /** The work under way, if any; `hurry` stops it waiting between steps. */
   let running: Promise<void> | undefined;
   let hurry = false;
@@ -65,28 +51,25 @@ export function createQuietQueue(quiet = createQuiet()): QuietQueue {
     return () => void waiting.delete(run);
   };
 
-  const quietMoment = async () => {
-    const { left } = quiet;
-    do {
-      while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
-      if (hurry) return;
-      // A page still starting up may not be idle for seconds: `finish` ends
-      // this wait too.
-      await new Promise<void>((go) => {
-        const takeBack = onHurry(go);
-        void whenIdle().then(() => (takeBack(), go()));
-      });
-      // (A swipe may have come during that wait: then it waits again.)
-    } while (left() > 0 && !hurry);
+  const quiet = async () => {
+    const left = () => addedAt + QUIET_MS - performance.now();
+    while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
+    if (hurry) return;
+    // A page still starting up may not be idle for seconds: `finish` ends
+    // this wait too.
+    await new Promise<void>((go) => {
+      const takeBack = onHurry(go);
+      void whenIdle().then(() => (takeBack(), go()));
+    });
   };
   const run = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      await quietMoment();
+      await quiet();
       if (!job.wanted()) continue;
       try {
         for (let step = job.steps.next(); !step.done; step = job.steps.next()) {
           await step.value;
-          await quietMoment();
+          await quiet();
         }
       } catch (error) {
         // One job that fails never holds up the rest.
@@ -104,7 +87,7 @@ export function createQuietQueue(quiet = createQuiet()): QuietQueue {
   return {
     add(job) {
       jobs.push(job);
-      quiet.stir();
+      addedAt = performance.now();
       void start();
     },
     async finish() {
