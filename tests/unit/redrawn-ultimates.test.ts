@@ -48,7 +48,12 @@ function deep(own: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
+interface Tween {
+  duration: number;
+  onUpdate: (t: { getValue(): number }) => void;
+}
 function fakeScene() {
+  const tweens: Tween[] = [];
   const drawn: Drawn = { edges: [], white: [], walls: [], lines: [], snow: [] };
   const graphics = () => {
     let fill = { color: 0, alpha: 0 },
@@ -114,9 +119,14 @@ function fakeScene() {
         worldView: { x: 0, y: 0, width: 1280, height: 720, top: 0 },
       }),
     },
-    tweens: { addCounter: () => undefined },
+    tweens: { addCounter: (cfg: Tween) => tweens.push(cfg) },
   });
-  return { scene, graphics, drawn };
+  /** Draws every tween begun so far as it is `ms` after its start. */
+  const drawAt = (ms: number) => {
+    for (const { duration, onUpdate } of tweens.slice())
+      if (ms <= duration) onUpdate({ getValue: () => ms / duration });
+  };
+  return { scene, graphics, drawn, drawAt };
 }
 
 /** The shares of the way round with an edge drawn `r` out (within 1%). */
@@ -250,10 +260,13 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
       const plain = CHARACTERS.wombolder.skills[ULT_SLOT],
         rite = RITES.find((r) => r.name === name),
         move = rite ? kitAbility("wombolder", [rite.id], plain.id)! : plain,
-        { scene, drawn } = fakeScene();
+        { scene, drawn, drawAt } = fakeScene();
       Object.assign(fxFor(scene), settings);
       if (rite) expect(move.explosion).toBeGreaterThan(plain.explosion!);
       playImpact(scene, move, AT.x, AT.y, CHARACTERS.wombolder.color, false);
+      // Reduce motion fades it in, for a tenth.
+      drawn.edges.length = 0;
+      drawAt(120);
       expect(shownAt(drawn, move.explosion!)).toBe(1);
     },
   );

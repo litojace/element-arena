@@ -26,8 +26,9 @@ const ORANGE = 0xf08a24;
 const BROWN = 0x6b3a1a;
 const LEAF = 0x7ccf5a;
 
-/** Seconds to roll out, and to roll up again. */
-const OUT = 0.32;
+/** Seconds to roll out (its ally heals from the first moment), and to roll up
+ * again. */
+const OUT = 0.16;
 const UP = 0.4;
 /** Half the ribbon's width. */
 const HALF = 5;

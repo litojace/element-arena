@@ -15,7 +15,7 @@ import {
   type Shot,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
-import { SQ, landingOf, onRing } from "./solids";
+import { SQ, landingOf, onRing, type Pt } from "./solids";
 import { mothWings, type WingLook } from "./moth-wings";
 import { comesIn } from "./still-fade";
 
@@ -231,6 +231,9 @@ function lantern(
 
 /** How lit the floor it will pull from is, fully wound up. */
 const WOUND = 0.18;
+/** The light Lumoth gathers, `k` 0 to 1; `left` 1 to 0 once it is let go. */
+const gathered = (fx: Fx, { x, y }: Pt, k: number, left: number) =>
+  fx.glow(x, y - 30, 20 + k * 26, SUN, (0.3 + k * 0.4) * left);
 /** Charging: where it will hang, and all the floor it will pull from. */
 function windup(
   g: G,
@@ -247,7 +250,7 @@ function windup(
   const fx = fxFor(g.scene),
     spot = landingOf(a, x, y, angle, aimX, aimY),
     look = wingLook(color);
-  fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
+  gathered(fx, { x, y }, k, 1);
   fx.floorSolid
     .fillStyle(color, 0.08 + k * (WOUND - 0.08))
     .fillEllipse(spot.x, spot.y, a.radius * 2, a.radius * 2 * SQ);
@@ -274,23 +277,26 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   _angle,
   color,
   shot,
+  at,
 ) => {
   const fx = fxFor(scene);
   fx.ultimate(SUN);
   const still = fx.reduced,
     lasts = still ? 320 : 420;
   shot(lasts, (k) => {
+    const p = at?.() ?? { x, y };
+    gathered(fx, p, 1, 1 - smoothstep(0, 0.4, k));
     mothWings(
       fx.floorSolid,
-      x,
-      y - 22,
+      p.x,
+      p.y - 22,
       46 + 22 * (still ? 1 : ease(k)),
       still ? 1 : ease(Math.min(1, k * 2.2)),
       wingLook(color),
       0.9 *
         (still
           ? comesIn((k * lasts) / 1000) * (1 - smoothstep(0.4, 1, k))
-          : 1 - k),
+          : smoothstep(-0.02, 0.14, k) * (1 - k)),
     );
   });
   fx.burst({
@@ -372,6 +378,8 @@ function lure(g: G, z: Zone, progress: number, now: number) {
 const COMES = 0.2,
   TOLD = 0.1,
   GOES = 0.16;
+/** Seconds until the wings of the burst reach whoever it hits. */
+const OPENS = 0.07;
 
 /**
  * The floor it pulls from (its edge `pulls` strong, 0 to 1) and the floor it
@@ -508,14 +516,11 @@ function burstOpen(
   fx.shake(200, 0.005);
   const lasts = fx.reduced ? 420 : 620;
   shot(lasts, (k) => {
-    const stays = 1 - smoothstep(0, GOES, (k * lasts) / 1000);
-    if (hung && stays > 0) {
-      lureFloor(fx, hung, stays, stays, stays);
-      hungLantern(fx, hung, 1, stays);
-    }
     // Reduce motion: the wings lie open, and fade in.
-    const come = fx.reduced ? comesIn((k * lasts) / 1000) : 1,
-      out = fx.reduced ? 1 : ease(Math.min(1, k * 4.5)),
+    const t = (k * lasts) / 1000,
+      stays = 1 - smoothstep(0, GOES, t),
+      come = fx.reduced ? comesIn(t) : 1,
+      out = fx.reduced ? 1 : ease(Math.min(1, t / OPENS)),
       gone = come * Math.min(1, (1 - k) * 2.2);
     fx.glow(x, y - 30, 56, WHITE, 0.6 * come * Math.max(0, 1 - k / 0.16));
     fx.glow(x, y, r * 0.9, GOLD, 0.35 * come * (1 - k), true);
@@ -526,6 +531,11 @@ function burstOpen(
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
       floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
     });
+    // Over it, the edge and the light of the lure go: one turns to the other.
+    if (hung && stays > 0) {
+      lureFloor(fx, hung, stays, stays, stays);
+      hungLantern(fx, hung, 1, stays);
+    }
     mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
     if (!fx.lavish) return;
     // The paper it was, torn and drifting out and down.

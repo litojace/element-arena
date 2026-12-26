@@ -65,12 +65,15 @@ export function coils(
   at: { x: number; y: number },
   side: keyof typeof PARTS,
   grip: number,
+  shown = 1,
 ) {
   if (grip <= 0.08) return;
   for (const [from, to] of PARTS[side]) {
     const line = coilLine(at, from, to, grip),
       band = (tone: number, low: number, high: number, grow = 0) =>
-        g.fillStyle(tone, 1).fillPoints(ribbon(line, low, high, grow), true);
+        g
+          .fillStyle(tone, shown)
+          .fillPoints(ribbon(line, low, high, grow), true);
     band(ARM.ink, -1, 1, 2.5 * grip);
     if (side === "behind") {
       band(ARM.belly, -1, 1);
@@ -81,7 +84,7 @@ export function coils(
     band(ARM.back, 0.24, 0.92);
     line.forEach((p, i) => {
       if (i % 2 && i > 1 && i < line.length - 2)
-        g.fillStyle(ARM.sucker, 1).fillEllipse(
+        g.fillStyle(ARM.sucker, shown).fillEllipse(
           p.x,
           p.y + p.half * 0.36,
           4.4 * grip,

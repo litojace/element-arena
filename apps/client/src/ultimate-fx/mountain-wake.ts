@@ -317,7 +317,7 @@ function mountainFalls(scene: Phaser.Scene, foot: Pt, size: number) {
       foot.x,
       foot.y + 4,
       128 * size,
-      0.75 * (1 - smoothstep(0, 0.4, k)),
+      0.75 * (1 - smoothstep(0, 0.28, k)),
     );
     for (const p of RIDGE)
       peak(back, { x: foot.x, y: foot.y - 5 }, p, size, up, 1);
