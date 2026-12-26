@@ -42,6 +42,7 @@ past work.
 - [Private-room invitations and knockout flow](pvp-party-flow.md): inviting friends and what a knocked-out player sees.
 - [Hidden picks](hidden-picks.md): fighter picks kept hidden until the match.
 - [Live PvP motion](pvp-live-motion.md): keeping fighters moving smoothly through strong hits.
+- [Stealth](stealth.md): what enemies see and hear of a hidden fighter.
 - [Match history](match-history.md): your matches on your player card.
 - [The rank road](rank-road.md): the ranks players climb and what each tier gives.
 - [In-game chat](chat-plan.md): the approved chat plan.

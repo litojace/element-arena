@@ -46,6 +46,8 @@ import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
+import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
 import { ultimateFeel, ultimateRole } from "../ultimate-moment";
@@ -170,6 +172,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       );
   }
   const owner = state?.players.find((p) => p.id === event.owner);
+  if (showsHidden(thisScreen(), event, owner)) return;
   const ability = event.abilityId
     ? eventMove(owner, event.abilityId)
     : undefined;
@@ -294,7 +297,15 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.color,
       reducedMotion,
       // Where the caster is drawn now (smoothed, and predicted for you).
-      caster ? () => this.positions.get(caster) : undefined,
+      caster
+        ? whereSeen(
+            () => {
+              const p = state?.players.find((q) => q.id === caster);
+              return !!p && hiddenFrom(thisScreen(), p);
+            },
+            () => this.positions.get(caster),
+          )
+        : undefined,
     );
   }
   // Your shot's blast may already have played when the drawn shot reached
