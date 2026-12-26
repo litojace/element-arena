@@ -178,3 +178,69 @@ Sources: [Tanabata, nippon.com](https://www.nippon.com/en/guide-to-japan/cs00009
 
 Sources: [Chōchin'obake](https://en.wikipedia.org/wiki/Ch%C5%8Dchin%27obake),
 [yokai.jp](https://yokai.jp/en/yokai/chochin-obake).
+
+## Pyranda: the fish-cake seller (taiyaki)
+
+- **Maekake**: the indigo canvas apron of breweries and shops, tied low with a
+  dense woven band, its lower edge left as a fringe.
+- **Tenugui**: a cotton cloth drawn back over the head, its two ends tied over
+  the forehead.
+- Our choice, no source found: the red and white stripe of the band, and the
+  cord that holds the sleeves.
+
+Sources: [Maekake, Japan Objects](https://japanobjects.com/features/maekake),
+[Maekake, The Japan Times](https://www.japantimes.co.jp/life/2021/07/04/style/anything-maekake-apron-japan),
+[Tenugui](https://www.wikipedia.org/wiki/Tenugui).
+
+## Sunbara: the yuzu bath (yuzu-yu)
+
+- **Yuzu bath**: whole yuzu float in the bath on the winter solstice; capybaras
+  in zoos are given one each winter.
+- Our choice, no source found: the folded towel on the head, the wooden pail and
+  the striped yukata of an inn.
+
+Sources: [Yuzu bath](https://en.wikipedia.org/wiki/Yuzu_bath),
+[nippon.com](https://www.nippon.com/en/views/b06004/).
+
+## Astrabun: the harvest moon (tsukimi)
+
+- **Dango** stacked in a pyramid on a raised stand, **pampas grass** for the
+  rice, and the rabbit in the moon that pounds mochi: its mallet stays.
+- Our choice: the moon and the grass dyed on the kimono.
+
+Sources: [Tsukimi, nippon.com](https://www.nippon.com/en/features/jg00115/tsukimi-the-japanese-tradition-of-autumn-moon-viewing.html),
+[Japan Experience](https://www.japan-experience.com/plan-your-trip/to-know/understanding-japan/o-tsukimi-moon-festival),
+[Kikkoman](https://www.kikkoman.com/en/culture/foodforum/close-up-japan/35-2.html).
+
+## Wombolder: the daruma
+
+- **Daruma**: a round red doll that rights itself, its brows a crane and its
+  beard a turtle. One eye is painted with a wish, the other when it comes true.
+  Many carry gold writing; ours carries none.
+- Our choice: the quilted coat and hood in the doll's own colors, its gold
+  swirls, and the brush.
+
+Sources: [Daruma doll](https://en.wikipedia.org/wiki/Daruma_doll),
+[Smithsonian Folklife Festival](https://festival.si.edu/storied-objects/daruma),
+[Takasaki daruma, JNTO](https://www.japan.travel/en/blog/try-your-luck-with-takasaki-daruma).
+
+## Shadopus: the shinobi
+
+- **Navy, not black**: navy blue or brown was worn at night; the all-black
+  figure comes from pictures of the early nineteenth century.
+- **Zukin**: a long cloth wound round the head until little but the eyes is
+  left. Ours leaves the whole face free, so that its mood can be read.
+- Our choice: the steel plate on the brow, which we found only in games and
+  which the skin already had; the scroll and the throwing star.
+
+Sources: [Iga-ryu Ninja Museum](https://www.ninja-museum.com/ninja-database-en/?p=517),
+[Warriors and Legends](https://warriorsandlegends.com/japanese-warriors/ninja-warriors/ninja-warrior-clothing-and-costume).
+
+## Pangrove: under the cherry trees (hanami)
+
+- **Wagasa**: oiled washi over many thin ribs of bamboo. The white ring is the
+  **janome**, the snake's eye.
+- Our choice: the green obi with its red cord, and the twig behind the ear.
+
+Sources: [Wagasa, Government of Japan](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202306/202306_02_en.html),
+[Google Arts & Culture](https://artsandculture.google.com/story/qQXx6lZ2nxHUIg).
