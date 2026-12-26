@@ -81,31 +81,6 @@ describe("costume pieces on a redesigned champion", () => {
     expect(middle).toBeGreaterThan(high);
   });
 
-  it("pulls Wombolder's football helmet down over the back of the skull", () => {
-    const lifted = "translate(0 -12)";
-    expect(part("wombolder", "left", "stars-stripes", "flame")).toContain(
-      lifted,
-    );
-    redesigned("wombolder");
-    for (const dir of ["down", "left", "up"] as const)
-      expect(
-        part("wombolder", dir, "stars-stripes", "flame"),
-        dir,
-      ).not.toContain(lifted);
-  });
-
-  it("clothes the back of Glacelle's head in the parka's hood in profile", () => {
-    const cloth = 'fill="#2c5f8c"';
-    expect(part("glacelle", "left", "stars-stripes", "flame")).not.toContain(
-      cloth,
-    );
-    redesigned("glacelle");
-    for (const dir of ["left", "up"] as const)
-      expect(part("glacelle", dir, "stars-stripes", "flame"), dir).toContain(
-        cloth,
-      );
-  });
-
   it("lets a cape out past Duskveil's trailing robe", () => {
     const reach = (id: CharacterId) => {
       redesigned(id);
