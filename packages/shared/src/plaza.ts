@@ -1,6 +1,7 @@
 import type { RaidLoadout } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
 import type { PetSpecies } from "./pets.js";
+import type { PlazaFishPaid, PlazaFishPrize } from "./plaza-fish-prizes.js";
 
 /**
  * The new Plaza (hub redesign phase 3): a 2700 × 1700 painted playground with
@@ -1626,8 +1627,11 @@ export const PLAZA_FISHING = {
     y: PLAZA_POND.y + 4,
   },
 } as const;
-/* The fish themselves: their table, rarities and odds. */
+/* The fish themselves (table, rarities, odds), what a catch may bring, and
+ * the titles they earn. */
 export * from "./plaza-fish.js";
+export * from "./plaza-fish-prizes.js";
+export * from "./plaza-fish-titles.js";
 /**
  * The time of day on the player's own clock (0 = midnight .. 1), from server
  * time and the browser's UTC offset (Date#getTimezoneOffset, minutes): the
@@ -1962,8 +1966,13 @@ export interface PlazaProgress {
   fishToday?: number;
   /** The Fish book: counted catches of each fish ever caught, by id. */
   fishBook?: Record<string, number>;
-  /** Has the Fish book's title (PLAZA_FISH_TITLE). */
+  /** Has the first Fish book's title (PLAZA_FISH_TITLE); what apps 1.0 to
+   * 1.2 read. */
   fishTitle?: boolean;
+  /** The Fish book's titles held, by name (PLAZA_FISH_TITLES). */
+  fishTitles?: string[];
+  /** The prize paid with the catch just recorded, if one was. */
+  fishPrize?: PlazaFishPaid;
   /** Gift boxes still to toss today (PLAZA_GIFT; older databases: none). */
   gifts?: number;
   /** Orbs others caught from your boxes today (PLAZA_GIFT.thanksEvery). */
@@ -1993,10 +2002,16 @@ export interface PlazaRecord {
   run?: number;
   /** Cheers so far today. */
   n?: number;
-  /** Fish: coins for a first catch of this fish (paid once), and how many
-   * fish the book holds (catching them all earns PLAZA_FISH_TITLE). */
+  /** Fish: coins for a first catch of this fish (paid once). */
   coins?: number;
-  bookSize?: number;
+  /** Fish: this catch's own id: the same catch sent again changes nothing. */
+  receipt?: string;
+  /** Fish: the prize the server rolled for it (plazaFishPrize), and the
+   * champion being played, whose bar takes a shard. */
+  prize?: PlazaFishPrize;
+  character?: string;
+  /** Fish: landed without the line leaving the green (PLAZA_FISH_TITLES). */
+  perfect?: boolean;
   /** Fish: a Rare or Legendary one, which earns a gift box (PLAZA_GIFT). */
   gift?: boolean;
   /** Orbs: an Orb Shower's (its 10th that counts earns a gift box). */

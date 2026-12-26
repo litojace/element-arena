@@ -32,6 +32,7 @@ import {
   plazaBody,
   plazaCollide,
   plazaDash,
+  plazaFishKnown,
   plazaFishPick,
   PLAZA_FISH_BY_ID,
   plazaIsNight,
@@ -150,6 +151,8 @@ interface Visitor {
   /** A fishing line in the pond, and when the next cast may go (ms). */
   line: FishingLine | null;
   nextCast: number;
+  /** The newest batch of fish their browser knows (PLAZA_FISH_KNOWN). */
+  fishKnown: number;
   profile: PlazaProfile;
   version: number;
 }
@@ -246,7 +249,7 @@ export type PlazaReel =
   | { ok: false; error: string; why?: "early" | "late" };
 /** The fight's end: the fish, or why it got away. */
 export type PlazaLand =
-  | { ok: true; fish: string }
+  | { ok: true; fish: string; perfect: boolean }
   | { ok: false; error: string; why?: "snap" | "escape" | "bad" };
 /** How much sooner than its own length a fight may end (network, ms). */
 const FIGHT_SLACK_MS = 600;
@@ -500,6 +503,8 @@ export class PlazaWorld {
     now = Date.now(),
     /** The ball rules their browser says it knows (plaza-ball.ts). */
     ball?: unknown,
+    /** The fish their browser says it knows (PLAZA_FISH_KNOWN). */
+    fish?: unknown,
   ) {
     const existing = this.visitors.get(key);
     if (existing) return existing;
@@ -557,6 +562,7 @@ export class PlazaWorld {
       orbs: new Map(),
       line: null,
       nextCast: -Infinity,
+      fishKnown: plazaFishKnown(fish),
       profile: {
         // Back within a few minutes: their pet comes back with them, as the
         // database last said, instead of a profile without one until the
@@ -1259,7 +1265,7 @@ export class PlazaWorld {
   }
   /**
    * Cast a line at the pond. The server picks the fish now (by rarity, and
-   * by the time of day on the player's clock: `tzOffsetMin` is the
+   * among the fish their browser knows, by the time of day on the player's clock: `tzOffsetMin` is the
    * browser's Date#getTimezoneOffset) and when it bites; the browser hears
    * of the bite from `step` and of the fish only once it is caught.
    */
@@ -1275,7 +1281,7 @@ export class PlazaWorld {
       night = plazaIsNight(plazaTimeOfDay(now, tz)),
       { biteMinMs, biteMaxMs } = PLAZA_FISHING;
     v.line = {
-      fish: plazaFishPick(this.random(), night).id,
+      fish: plazaFishPick(this.random(), night, v.fishKnown).id,
       biteAt: now + biteMinMs + this.random() * (biteMaxMs - biteMinMs),
       bitAt: null,
       hookedAt: null,
@@ -1341,7 +1347,7 @@ export class PlazaWorld {
       return { ok: false, error: "It got away.", why: "escape" };
     if (now - line.hookedAt < f.tick * PLAZA_FIGHT.tickMs - FIGHT_SLACK_MS)
       return { ok: false, error: "The line tangled.", why: "bad" };
-    return { ok: true, fish: line.fish };
+    return { ok: true, fish: line.fish, perfect: f.perfect };
   }
   /** Leaving fishing mode: the line comes in quietly (no catch, no news). */
   stopFishing(key: string, now: number) {
@@ -1350,6 +1356,11 @@ export class PlazaWorld {
     v.line = null;
     v.nextCast = now + PLAZA_FISHING.castGapMs;
     return true;
+  }
+  /** Who is fishing, for what a catch may bring (plaza-catch.ts). */
+  anglerOf(key: string) {
+    const v = this.visitors.get(key);
+    return v && { known: v.fishKnown, character: v.profile.character };
   }
   /** Fishing state (tests): the line, if any. */
   lineOf(key: string) {

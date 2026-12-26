@@ -1,0 +1,174 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, expect, it } from "vitest";
+import {
+  PLAZA_FISH_PRIZE,
+  PLAZA_FISHING,
+  type PlazaFishPrize,
+} from "../../packages/shared/src/plaza";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
+import { fishDb, type FishDb } from "./plaza-fish-db";
+
+// Migration 20261226120000: the prize the game server rolls with a catch
+// (PLAZA_FISH_PRIZE) is paid once a catch, within the day's caps.
+let f: FishDb;
+beforeAll(async () => {
+  f = await fishDb();
+}, 60_000);
+afterAll(async () => f.db.close());
+
+const caught = (
+  player: string,
+  prize?: PlazaFishPrize,
+  receipt: string = randomUUID(),
+  character = "voltkit",
+) =>
+  f.record({
+    player,
+    kind: "fish",
+    ref: "tide-guppy",
+    receipt,
+    ...(prize ? { prize, character } : {}),
+  });
+const paid = async (table: string, reason: string, id: string) =>
+  (
+    await f.admin<{ n: number; s: number }>(
+      `select count(*)::int n, coalesce(sum(amount),0)::int s from public.${table} where player_id=$1 and ${table === "arena_xp_ledger" ? "source" : "reason"}=$2`,
+      [id, reason],
+    )
+  )[0];
+const coins = (id: string) => paid("arena_coin_ledger", "plaza-fish", id);
+const xp = (id: string) => paid("arena_xp_ledger", "plaza-fish", id);
+const shards = (id: string) => paid("arena_mythic_shard_ledger", "fish", id);
+
+it("pays XP, coins or a shard with the catch, and says what it paid", async () => {
+  const id = await f.player("Prizes");
+  const receipt = randomUUID();
+  let p = await caught(id, { kind: "coins", amount: 5 }, receipt);
+  expect(p.fishPrize).toEqual({ receipt, kind: "coins", amount: 5 });
+  expect(await coins(id)).toEqual({ n: 1, s: 5 });
+  p = await caught(id, { kind: "xp", amount: 10 });
+  expect(p.fishPrize).toMatchObject({ kind: "xp", amount: 10 });
+  expect(await xp(id)).toEqual({ n: 1, s: 10 });
+  p = await caught(id, { kind: "shard", amount: 1 });
+  expect(p.fishPrize).toMatchObject({
+    kind: "shard",
+    amount: 1,
+    champion: "voltkit",
+  });
+  expect(await shards(id)).toEqual({ n: 1, s: 1 });
+  // No prize rolled: nothing in the progress, as apps 1.0 to 1.2 expect.
+  p = await caught(id);
+  expect(p).not.toHaveProperty("fishPrize");
+  expect(p.fishToday).toBe(4);
+});
+
+it("changes nothing when the same catch is sent again", async () => {
+  const id = await f.player("Twice"),
+    receipt = randomUUID();
+  const first = await caught(id, { kind: "coins", amount: 25 }, receipt);
+  for (let i = 0; i < 3; i++)
+    expect(await caught(id, { kind: "coins", amount: 25 }, receipt)).toEqual(
+      first,
+    );
+  // Nor with another prize on it.
+  await caught(id, { kind: "shard", amount: 1 }, receipt);
+  expect(await coins(id)).toEqual({ n: 1, s: 25 });
+  expect((await shards(id)).n).toBe(0);
+  expect(first.fishToday).toBe(1);
+  expect(first.fishBook).toEqual({ "tide-guppy": 1 });
+});
+
+it("holds each kind to its day's cap, and pays no prize past the catches that count", async () => {
+  const cap = PLAZA_FISH_PRIZE.perDay,
+    most = PLAZA_FISH_PRIZE.most;
+  for (const [kind, sum] of [
+    ["coins", coins],
+    ["xp", xp],
+    ["shard", shards],
+  ] as const) {
+    const id = await f.player(`Cap ${kind}`);
+    const over = Math.ceil(cap[kind] / most[kind]) + 2;
+    let last;
+    for (let i = 0; i < over; i++)
+      last = await caught(id, { kind, amount: most[kind] });
+    expect((await sum(id)).s, kind).toBe(cap[kind]);
+    expect(last, kind).not.toHaveProperty("fishPrize");
+    // Tomorrow pays again.
+    await f.admin(
+      "update public.arena_plaza_catches set day = day - 1 where player_id = $1",
+      [id],
+    );
+    await caught(id, { kind, amount: 1 });
+    expect((await sum(id)).s, kind).toBe(cap[kind] + 1);
+  }
+  const id = await f.player("Full day");
+  for (let i = 0; i < PLAZA_FISHING.perDay; i++) await caught(id);
+  const p = await caught(id, { kind: "coins", amount: 5 });
+  expect(p.fishToday).toBe(PLAZA_FISHING.perDay);
+  expect(p).not.toHaveProperty("fishPrize");
+  expect((await coins(id)).n).toBe(0);
+});
+
+it("gives a shard the champion can't take to the fullest bar that can, else as coins", async () => {
+  const id = await f.player("Shards");
+  const bar = (champion: string, n: number) =>
+    f.admin(
+      "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1,$2,$3) on conflict (player_id, champion) do update set shards = excluded.shards",
+      [id, champion, n],
+    );
+  await bar("voltkit", MYTHIC_SHARDS.need);
+  await bar("astrabun", 40);
+  await bar("tidalotl", MYTHIC_SHARDS.need);
+  let p = await caught(id, { kind: "shard", amount: 1 });
+  expect(p.fishPrize).toMatchObject({ kind: "shard", champion: "astrabun" });
+  // Every bar full: coins, and it still used up one of the day's shards.
+  await bar("astrabun", MYTHIC_SHARDS.need);
+  p = await caught(id, { kind: "shard", amount: 1 });
+  expect(p.fishPrize).toMatchObject({
+    kind: "coins",
+    amount: PLAZA_FISH_PRIZE.shardAsCoins,
+  });
+  p = await caught(id, { kind: "shard", amount: 1 });
+  expect(p).not.toHaveProperty("fishPrize");
+  expect((await coins(id)).s).toBe(PLAZA_FISH_PRIZE.shardAsCoins);
+});
+
+it("refuses a prize bigger than the table's or of a kind it doesn't know, whole", async () => {
+  const id = await f.player("Bad"),
+    most = PLAZA_FISH_PRIZE.most;
+  for (const prize of [
+    { kind: "coins", amount: most.coins + 1 },
+    { kind: "xp", amount: most.xp + 1 },
+    { kind: "shard", amount: most.shard + 1 },
+    { kind: "coins", amount: -5 },
+    { kind: "gems", amount: 1 },
+  ])
+    await expect(caught(id, prize as PlazaFishPrize)).rejects.toThrow(
+      /Bad fish prize/,
+    );
+  await expect(
+    caught(id, { kind: "coins", amount: 3 }, "not-a-receipt"),
+  ).rejects.toThrow(/Bad catch receipt/);
+  expect((await coins(id)).n).toBe(0);
+  // The table's own prizes all fit.
+  for (const row of Object.values(PLAZA_FISH_PRIZE.amount))
+    for (const kind of ["shard", "coins", "xp"] as const)
+      expect(row[kind]).toBeLessThanOrEqual(most[kind]);
+});
+
+it("is the game server's alone: a player can neither record a catch nor pay themselves", async () => {
+  const id = await f.player("Cheat");
+  await f.db.exec("reset role;set role authenticated");
+  for (const call of [
+    `arena_plaza_record('{"player":"${id}","kind":"fish","ref":"tide-guppy"}')`,
+    `arena_plaza_catch('${id}', '{}', 0, current_date)`,
+    `arena_plaza_fish_prize('${id}', '{"kind":"coins","amount":5}', 'voltkit', gen_random_uuid(), current_date)`,
+    `arena_fish_titles_grant('${id}', true)`,
+  ])
+    await expect(f.db.query(`select public.${call}`)).rejects.toThrow(
+      /permission denied/,
+    );
+  await expect(
+    f.db.query("select * from public.arena_plaza_catches"),
+  ).rejects.toThrow(/permission denied/);
+});

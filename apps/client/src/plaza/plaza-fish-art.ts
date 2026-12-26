@@ -1,15 +1,18 @@
 /**
  * The pond's fish, drawn for the Fish book and the catch card (SVG, in the
- * page, never on the Plaza's canvas: no cost to the scene). Each fish in
- * PLAZA_FISH names a body shape and its markings; its two colours tint
- * them. Head to the right, in a 64 × 40 box. A fish not caught yet is its
- * shape alone, in shadow.
+ * page, never on the Plaza's canvas: no cost to the scene). A fish of the
+ * first pond names a body shape and its markings in PLAZA_FISH, and its two
+ * colours tint them; every later one has a drawing of its own (fish-art/).
+ * Head to the right, in a 64 × 40 box. A fish not caught yet is its shape
+ * alone, in shadow.
  */
 import type {
   PlazaFish,
   PlazaFishMark,
   PlazaFishShape,
 } from "../../../../packages/shared/src/plaza";
+import { FISH_DRAWINGS } from "./fish-art/index";
+import { FishPen, mix } from "./fish-art/kit";
 
 interface ShapeArt {
   /** The body outline. */
@@ -284,23 +287,6 @@ const SHAPES: Record<PlazaFishShape, ShapeArt> = {
   },
 };
 
-/** Mix a colour toward another (0 = a, 1 = b). */
-function mix(a: string, b: string, k: number) {
-  const n = (h: string) => parseInt(h.slice(1, 7), 16),
-    x = n(a),
-    y = n(b);
-  return (
-    "#" +
-    [16, 8, 0]
-      .map((s) =>
-        Math.round(((x >> s) & 255) * (1 - k) + ((y >> s) & 255) * k)
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-}
-
 function marks(mark: PlazaFishMark, a: ShapeArt, fin: string, dark: string) {
   const [x0, x1, cy, h] = a.span,
     w = x1 - x0;
@@ -357,7 +343,15 @@ function marks(mark: PlazaFishMark, a: ShapeArt, fin: string, dark: string) {
 
 /** One fish, as SVG: its colours if caught, a shadow of its shape if not. */
 export function fishArt(f: PlazaFish, known: boolean) {
-  const a = SHAPES[f.shape] ?? SHAPES.minnow,
+  const draw = FISH_DRAWINGS[f.id];
+  if (!draw) return pondFish(f, known);
+  const pen = new FishPen(`pzf-${f.id}`),
+    body = draw(pen, f.color, f.fin);
+  return known ? pen.picture(body) : pen.shadow();
+}
+/** A fish of the first pond: its shared body, its markings, its colours. */
+function pondFish(f: PlazaFish, known: boolean) {
+  const a = SHAPES[f.shape ?? "minnow"],
     id = `pzf-${f.id}${known ? "" : "-x"}`;
   if (!known)
     return `<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="#28304e" stroke="#3a4468" stroke-width=".8">${a.fins.map((d) => `<path d="${d}"/>`).join("")}<path d="${a.body}"/></g><circle cx="${a.eye[0]}" cy="${a.eye[1]}" r="${a.eye[2] * 0.6}" fill="#3a4468"/></svg>`;
@@ -366,5 +360,5 @@ export function fishArt(f: PlazaFish, known: boolean) {
     belly = mix(f.color, "#ffffff", 0.6),
     finDark = mix(f.fin, "#10142a", 0.35),
     [ex, ey, er] = a.eye;
-  return `<svg viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="${id}-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset=".45" stop-color="${f.color}"/><stop offset="1" stop-color="${belly}"/></linearGradient><linearGradient id="${id}-f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${f.fin}" stop-opacity=".75"/><stop offset="1" stop-color="${f.fin}"/></linearGradient><clipPath id="${id}-c"><path d="${a.body}"/></clipPath></defs><g fill="url(#${id}-f)" stroke="${finDark}" stroke-width=".8" stroke-linejoin="round">${a.fins.map((d) => `<path d="${d}"/>`).join("")}</g><path d="${a.rays}" fill="none" stroke="${finDark}" stroke-width=".55" stroke-linecap="round" opacity=".8"/><path d="${a.body}" fill="url(#${id}-b)"/><g clip-path="url(#${id}-c)">${marks(f.mark, a, f.fin, dark)}<path d="${a.body}" fill="none" stroke="#fff" stroke-width="3" opacity=".18" transform="translate(0 -2.2)"/></g><path d="${a.body}" fill="none" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/><path d="${a.gill}" fill="none" stroke="${dark}" stroke-width=".9" stroke-linecap="round" opacity=".8"/>${a.front ? `<path d="${a.front}" fill="${f.fin}" stroke="${finDark}" stroke-width=".7"/>` : ""}<path d="${a.mouth}" fill="none" stroke="${dark}" stroke-width=".9" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${er}" fill="#fff" stroke="${dark}" stroke-width=".6"/><circle cx="${ex + er * 0.15}" cy="${ey}" r="${er * 0.62}" fill="#0b1020"/><circle cx="${ex + er * 0.35}" cy="${ey - er * 0.3}" r="${er * 0.25}" fill="#fff"/>${a.extra ? a.extra(f.fin, dark) : ""}</svg>`;
+  return `<svg viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="${id}-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset=".45" stop-color="${f.color}"/><stop offset="1" stop-color="${belly}"/></linearGradient><linearGradient id="${id}-f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${f.fin}" stop-opacity=".75"/><stop offset="1" stop-color="${f.fin}"/></linearGradient><clipPath id="${id}-c"><path d="${a.body}"/></clipPath></defs><g fill="url(#${id}-f)" stroke="${finDark}" stroke-width=".8" stroke-linejoin="round">${a.fins.map((d) => `<path d="${d}"/>`).join("")}</g><path d="${a.rays}" fill="none" stroke="${finDark}" stroke-width=".55" stroke-linecap="round" opacity=".8"/><path d="${a.body}" fill="url(#${id}-b)"/><g clip-path="url(#${id}-c)">${f.mark ? marks(f.mark, a, f.fin, dark) : ""}<path d="${a.body}" fill="none" stroke="#fff" stroke-width="3" opacity=".18" transform="translate(0 -2.2)"/></g><path d="${a.body}" fill="none" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/><path d="${a.gill}" fill="none" stroke="${dark}" stroke-width=".9" stroke-linecap="round" opacity=".8"/>${a.front ? `<path d="${a.front}" fill="${f.fin}" stroke="${finDark}" stroke-width=".7"/>` : ""}<path d="${a.mouth}" fill="none" stroke="${dark}" stroke-width=".9" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="${er}" fill="#fff" stroke="${dark}" stroke-width=".6"/><circle cx="${ex + er * 0.15}" cy="${ey}" r="${er * 0.62}" fill="#0b1020"/><circle cx="${ex + er * 0.35}" cy="${ey - er * 0.3}" r="${er * 0.25}" fill="#fff"/>${a.extra ? a.extra(f.fin, dark) : ""}</svg>`;
 }
