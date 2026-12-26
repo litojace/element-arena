@@ -86,10 +86,10 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     "tidefin-wa-no-kokoro down pinwheel",
-    "tidefin-arirang down float",
+    "tidefin-arirang down tewak",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
-    "tidefin-arirang up float",
+    "tidefin-arirang up tewak",
   ])
     expect(keys).toContain(key);
   const bad = seen
