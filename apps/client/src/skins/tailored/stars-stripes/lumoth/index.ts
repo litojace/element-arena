@@ -113,10 +113,16 @@ const milkshake = (k: Kit) => {
     line("M-1 -44Q0 -48 -3 -50", "#2f8a55", 1.5)
   );
 };
-const shake = onPalm("milkshake", PAW, milkshake, {
-  down: { palm: [59, 143.9], wrist: [77, 123.5] },
-  left: { palm: [60, 146.2], wrist: [80.4, 124.2] },
-});
+const shake = onPalm(
+  "milkshake",
+  PAW,
+  milkshake,
+  {
+    down: { palm: [58, 143.6], wrist: [77, 123.5] },
+    left: { palm: [59, 145.2], wrist: [80.4, 124.2] },
+  },
+  { lean: 13, size: 0.84 },
+);
 
 /** The white apron over the skirt, frilled, two cherries on its pocket. */
 const apron = (k: Kit, dir: RedesignView) => {
