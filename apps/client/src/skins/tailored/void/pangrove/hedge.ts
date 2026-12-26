@@ -16,10 +16,10 @@ interface Stalk {
   size: number;
 }
 const ROUND: readonly Stalk[] = [
-  { turn: -84, long: 74, size: 1.05 },
-  { turn: 84, long: 74, size: 1.05 },
-  { turn: -57, long: 92, size: 1.25 },
-  { turn: 57, long: 92, size: 1.25 },
+  { turn: -84, long: 66, size: 1 },
+  { turn: 84, long: 66, size: 1 },
+  { turn: -57, long: 81, size: 1.18 },
+  { turn: 57, long: 81, size: 1.18 },
   { turn: -31, long: 110, size: 1.36 },
   { turn: 31, long: 110, size: 1.36 },
 ];

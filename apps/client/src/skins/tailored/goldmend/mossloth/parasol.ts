@@ -57,7 +57,8 @@ export const fiveMoreMinutes = ({ dir, stage }: TailorView): Held => {
     at,
     lean,
     draw: (k) =>
-      goldRod(CROOK, INK, 4.6) +
+      // From behind, a leaf hides it: all but the tip, a bit of gold alone.
+      (dir === "up" ? "" : goldRod(CROOK, INK, 4.6)) +
       haft({ ink: INK, ware: WARE, above, below: 9, thick: 5 }) +
       line("M0 -14V-22", WARE.glaze, 2.2) +
       group(bud(k, stage), `translate(0 ${-above}) scale(${size})`),

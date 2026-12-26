@@ -87,8 +87,8 @@ const NEAR: Leaf = [
   ],
   OUT: Leaf = [
     [177, 4],
-    [216, 19],
-    [216, 150],
+    [213, 18],
+    [213, 151],
     [177, 168],
   ];
 const hinges = (k: Kit, name: string, x: number, ys: readonly number[]) =>

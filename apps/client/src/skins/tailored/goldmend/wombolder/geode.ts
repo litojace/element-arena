@@ -134,7 +134,7 @@ const RINGS = [
 ] as const;
 const RIM: readonly Crystal[] = [
   { x: 24, y: -48, tall: 21, half: 5.4, turn: 28 },
-  { x: 40, y: -20, tall: 27, half: 6.4, turn: 64 },
+  { x: 40, y: -20, tall: 20, half: 6.4, turn: 64 },
   { x: 41, y: 12, tall: 20, half: 5.4, turn: 92 },
 ];
 /** Rooted along the wall of the hollow, up and in to the cut. */
@@ -168,7 +168,7 @@ const half = (k: Kit, name: string) =>
           ),
       }) +
       cluster(k, `${name}c`, BED),
-    "translate(156 72) rotate(12)",
+    "translate(150 72) rotate(12)",
   );
 const halves = (k: Kit) => {
   const right = half(k, "gr");
@@ -182,7 +182,7 @@ export const geode =
           ? ""
           : group(
               half(k, "gn"),
-              "translate(150 -4) scale(.72 .96) translate(-156 0)",
+              "translate(150 -4) scale(.72 .96) translate(-150 0)",
             )) +
         CLUSTER.map((one, i) =>
           crystal(
