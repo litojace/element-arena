@@ -151,6 +151,15 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mossloth-stars-stripes down guitar",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
+    // Hero Squad, a line a held thing.
+    "cindrake-hero-squad left molten-greatsword",
+    "tidefin-hero-squad left pearl-trident",
+    "lumoth-hero-squad left hand-lantern",
+    "terradon-hero-squad left stone-shield",
+    "coilemur-hero-squad left hand-magnet",
+    "wombolder-hero-squad left spanner",
+    "pangrove-hero-squad left leaf-boomerang",
+    "mossloth-hero-squad left pocket-watch",
     // Sun Dynasty, a line a held thing.
     "tidefin-sun-dynasty left sounding-pole",
     "cindrake-sun-dynasty left feather-fan",

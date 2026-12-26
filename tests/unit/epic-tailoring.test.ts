@@ -6,6 +6,7 @@ import { creatureLayers } from "../../apps/client/src/creature-design";
 import { ABYSSAL_TEAM } from "../../apps/client/src/skins/collection-colours";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { EPIC_PROPS } from "../../apps/client/src/skins/epic-props";
+import { isTailored } from "./redrawn-mythicals";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs: Facing[] = ["down", "left", "right", "up"];
@@ -22,6 +23,7 @@ describe("Epic skins (3,500 coins)", () => {
     }
   });
 
+  // Those drawn anew for 2.0 are sewn by the kit (tailored-*.test.ts).
   it("tailor Hero Squad, Neon Campus, Starlight Idol, Grand Prix and the champions' own costumes front and back", () => {
     const tailored = epics.filter((s) => SKIN_ART[s.id].accessories?.some((a) => a === "modern-hero" || a === "modern-campus" || a === "modern-idol" || a === "modern-racing" || a === "modern-kit"));
     expect(tailored.length).toBe(18 * 4 + 11);
@@ -29,7 +31,7 @@ describe("Epic skins (3,500 coins)", () => {
     // scarf, a jelly collar and cape, a geode on the shell.
     const pieces = ["duskveil-candlelight", "pyranda-fireside-knit", "glacelle-deep-glow"];
     const miss: string[] = [];
-    for (const s of tailored.filter((s) => !pieces.includes(s.id)))
+    for (const s of tailored.filter((s) => !pieces.includes(s.id) && !isTailored(s.id)))
       for (const dir of dirs) {
         if (s.id === "terradon-geode" && dir === "up") continue;
         const svg = all(s.id, s.champion, dir);

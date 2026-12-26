@@ -28,7 +28,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "glacelle-arirang": "a winter cap whose fur-edged flaps cover the ears",
   "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-arirang": "the string of beads that holds its gat",
-  "halcyra-hero-squad": "a targeting eyepiece",
   "halcyra-starfletch": "the Star Scope, where its own lens is",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",

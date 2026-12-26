@@ -38,7 +38,6 @@ const part = (
 
 /** What only the prop's drawing has in it. */
 const PROPS = [
-  ["terradon", "hero-squad", "#8a8694"],
   ["terradon", "neon-campus", "#f07a24"],
   ["cindrake", "neon-campus", "#c8956a"],
   ["lumoth", "neon-campus", "#8ab4d8"],

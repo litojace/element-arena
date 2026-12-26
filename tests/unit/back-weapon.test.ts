@@ -102,7 +102,6 @@ describe("Tidefin's weapon on its back", () => {
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
     ["sky-pirates", "#dfe6ee", "the cutlass"],
-    ["hero-squad", "#c8902a", "the trident"],
     ["stars-stripes", "#e8c08a", "the surfboard"],
   ] as const;
   it.each(RE_FORGED)(
@@ -304,17 +303,11 @@ describe("a strike with it", () => {
 /** Every costume that carries something slung on a pole, by its champion. */
 const SLUNG = [
   "auralynx-neon-campus",
-  "cindrake-hero-squad",
   "cindrake-nova-vanguard",
   "halcyra-neon-campus",
-  "lumoth-hero-squad",
-  "mystowl-hero-squad",
   "pangrove-neon-campus",
   "pangrove-starlight-idol",
-  "pyranda-hero-squad",
-  "shadopus-hero-squad",
   "shadopus-neon-campus",
-  "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.
 describe("what the other champions carry slung on their back", () => {
