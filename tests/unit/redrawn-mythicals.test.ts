@@ -14,7 +14,7 @@ import {
 } from "../../apps/client/src/skins/tailored/waiting";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GROUPS } from "../../scripts/costumes-2-0/groups";
-import { REDRAWN } from "./redrawn-mythicals";
+import { isMythical, REDRAWN } from "./redrawn-mythicals";
 
 /**
  * What every Mythical drawn anew for 2.0 keeps to: the rules its pieces from
@@ -73,7 +73,10 @@ const all = (layers: Record<CreaturePart, string>) =>
   Object.values(layers).join("");
 
 // The ones waiting for a yes are held to the same: the game's skins first.
-const SKINS = [...REDRAWN.map(({ id }) => id), ...Object.keys(WAITING)];
+const SKINS = [
+  ...REDRAWN.map(({ id }) => id),
+  ...Object.keys(WAITING).filter(isMythical),
+];
 offerWaiting();
 
 describe.each(SKINS)("%s", (skin) => {

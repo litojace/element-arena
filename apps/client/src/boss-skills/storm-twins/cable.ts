@@ -14,6 +14,7 @@ import { thrownRound } from "../kit/thrown";
 import { drawJump, drawSparks, drawStar } from "./current";
 import { STORM } from "./palette";
 import { between, feetOf, type Point, raiderAt } from "./twins";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 
 export const SHORT_LIFE = 1.2;
 /** A length of it as painted, its torn middle, and how far each way (px). */
@@ -161,7 +162,12 @@ export function drawShort(
     alpha: left,
     tint: blend(0xffffff, 0x56607a, smooth((age - 0.15) / 0.35)),
   });
-  edges(stage, c, kept.shared === false ? STORM.blue[2] : STORM.gold[2], hot);
+  edges(
+    stage,
+    c,
+    kept.shared === false ? STORM.blue[2] : STORM.gold[2],
+    struckEdge(age),
+  );
   // To each who shares it, or to everyone.
   const beat = stage.calm ? 1 : Math.floor(age / 0.09),
     reach = stage.calm ? 1 : easeOut(age / 0.08);

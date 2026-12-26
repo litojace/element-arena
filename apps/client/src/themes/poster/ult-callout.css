@@ -1,7 +1,7 @@
 /* An ultimate's name over its caster (battle/ult-callout.ts): HTML in the
    name plates' layer (style.css .battle-nameplate, 19) and after them, so
-   it is drawn over every plate and health bar it crosses (#320, task 3),
-   and under the touch controls (.touch-pad, 20) as the plates are. The
+   it is drawn over every plate it crosses (#320, task 3), and under the
+   touch controls (.touch-pad, 20) as the plates are. The
    script writes its place and scale (world px to CSS px) every frame; every
    size here is in world px and matches battle/ult-name/lettering.ts.
 
@@ -27,7 +27,6 @@
   position: absolute;
   font-family: var(--font-display);
   font-weight: 400;
-  rotate: -3deg;
   animation: ult-callout-hit 260ms both;
 }
 :root[data-ui="poster"] .ult-callout-words {
@@ -101,6 +100,9 @@
 :root[data-ui="poster"] .ult-callout-ornament .is-light {
   fill: var(--ult-light);
 }
+:root[data-ui="poster"] .ult-callout-ornament .is-cream {
+  fill: var(--bare-ink);
+}
 /* Its holes stay open (a torn cloth). */
 :root[data-ui="poster"] .ult-callout-ornament path {
   fill-rule: evenodd;
@@ -130,14 +132,14 @@
 @keyframes ult-callout-hit {
   0% {
     opacity: 0;
-    transform: translate(-14px, -10px) scale(1.75);
+    transform: translate(-14px, -10px) rotate(-6deg) scale(1.75);
   }
   38% {
     opacity: 1;
-    transform: translate(1px, 1px) scale(0.93);
+    transform: translate(1px, 1px) rotate(-3deg) scale(0.93);
   }
   68% {
-    transform: scale(1.03);
+    transform: rotate(0.6deg) scale(1.03);
   }
   100% {
     opacity: 1;

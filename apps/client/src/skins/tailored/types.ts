@@ -1,4 +1,5 @@
 import type { CreaturePart } from "../../creature-design";
+import type { Facing } from "../../animation/controller";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { Kit } from "../../champion-redesign/plush/soft";
 
@@ -12,6 +13,12 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
+  /**
+   * The way it truly faces. "right" only reaches a costume that asks for it
+   * (`ownRight`): it is drawn facing left and mirrored all the same, with the
+   * wearer's right side toward the viewer.
+   */
+  facing: Facing;
   /**
    * The view its arms are drawn in: a champion whose arms are turned over from
    * behind (REAR_ARMS_MIRRORED) has them drawn there as from the front, with
@@ -35,6 +42,11 @@ export interface TailoredLayer {
   /** Behind the champion's own part. */
   under?: Piece;
   over?: Piece;
+  /**
+   * Over all that, what the champion wears on its left side alone (Pyranda's
+   * bead of worry): the right view, else the left one mirrored, leaves it out.
+   */
+  leftSide?: Piece;
   /** On the head: light falling on the champion's own face, under its mouth. */
   faceLight?: Piece;
   /**
@@ -59,6 +71,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
+  bareWrists?: boolean;
   /**
    * The whole look is its own: the pattern and the stage pieces the skin had
    * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.
@@ -70,6 +84,12 @@ export interface TailoredCostume {
    * (tests/visual/face-clear.spec.ts).
    */
   headdress?: boolean;
+  /**
+   * What closes on one side of it differs from the right (a kimono crosses
+   * left over right, crossed-front.ts). The layers it draws otherwise there
+   * get a picture of their own; the others still share the left one's.
+   */
+  ownRight?: boolean;
   /** In profile the near ear comes out through its helm (ear-and-hat.ts). */
   earThrough?: boolean;
   /** Keeps the champion's own crest, which the skin's older drawing takes off. */

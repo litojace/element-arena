@@ -28,7 +28,13 @@ export interface SleeveCut {
   /** How much wider than the arm: at the shoulder, the elbow and the hem. */
   ease: readonly [number, number, number];
   /** The cuff's cloth and how much of the sleeve it takes (0 to 1). */
-  cuff?: { fabric: Fabric; share: number; line?: string };
+  cuff?: {
+    fabric: Fabric;
+    share: number;
+    line?: string;
+    /** On the cuff itself, by where it ends. */
+    worn?: (end: SpinePoint) => string;
+  };
   /** Drawn on the cloth, inside it, by where it is on the arm. */
   worn?: (spots: readonly SpinePoint[]) => string;
   /** How far the open end bows toward the paw. */
@@ -148,7 +154,8 @@ function sleeve(
           +ey.toFixed(1),
         ]),
       ) +
-      line(rim, cuff.line ?? cuff.fabric.light, 1.3, 0.95);
+      line(rim, cuff.line ?? cuff.fabric.light, 1.3, 0.95) +
+      (cuff.worn?.(end) ?? "");
   }
   // Its shade on the paw keeps inside the paw, which is narrower.
   const paw = { ...end, half: end.half - hem - 0.8 };

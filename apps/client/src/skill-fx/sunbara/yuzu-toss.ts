@@ -5,7 +5,7 @@ import { fxFor } from "../../fx-engine";
 import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { rounded } from "../../ultimate-fx/rounded";
 import { SQ, footShade } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -91,7 +91,7 @@ function bursts(
         y,
         r,
         { width: 3, color: tones.lit, ink: tones.ink },
-        fadeInOut(k, 0.04, 0.6),
+        smoothstep(0, 0.04, k) * struckEdge((k * BURSTS) / 1000),
       );
     });
     fx.glow(x, y, r * 0.7, color, 0.7 * fadeInOut(k, 0.05, 0.7));

@@ -117,6 +117,7 @@ import {
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
+import type { StatusMarks } from "../status-marks";
 import {
   canBasic,
   canCastSkill,
@@ -139,6 +140,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
 import { FighterShadows } from "./fighter-shadow-layer";
 import { MossRing } from "./moss-ring";
+import { SteadyFacing } from "./steady-facing";
 import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
@@ -1150,7 +1152,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Status marks (shield, counter, roots, empower, combo marks, the pips
    *  over a head) ease in and out by fighter and kind: blinks fade. */
   private statusFades = new PresenceFades(100, 150);
+  /** Rooted, frozen and confused, drawn on whoever is. */
+  private statusMarks!: StatusMarks;
   private mossRing = new MossRing();
+  private steadyFacing = new SteadyFacing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
   private orbsShown = new Map<number, Orb>();
@@ -1564,6 +1569,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
+    this.statusMarks = new kit.StatusMarks(this);
     kit
       .fxFor(this)
       .setFighters(
@@ -2306,6 +2312,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         this.labels.delete(id);
         this.positions.delete(id);
         this.unseen.delete(id);
+        this.steadyFacing.forget(id);
         this.plates.delete(id);
       }
     pollPad();
@@ -2720,6 +2727,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
+    this.statusMarks.begin(_time);
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -2806,11 +2814,26 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
+      const marks = this.statusMarks.step({
+        id: p.id,
+        statuses: serverPlayer.statuses,
+        time: state.time,
+        now: _time,
+        looks: pos.looks,
+        colorOf: (by) => {
+          const caster = state!.players.find((q) => q.id === by);
+          return caster && moveColorOf(caster);
+        },
+      });
+      // Spire Echoes: the champion in a dark violet shade (pale on
+      // zone 3's dark court).
+      const echo = serverPlayer.echo
+        ? spireEchoTint(this.spireView?.zone)
+        : undefined;
       const pose = {
         hp: p.hp,
-        // Spire Echoes: the champion in a dark violet shade (pale on
-        // zone 3's dark court).
-        ...(serverPlayer.echo ? spireEchoTint(this.spireView?.zone) : {}),
+        ...echo,
+        ...this.statusMarks.tint(marks.freeze, echo?.tint),
         look: p.raidLook,
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
@@ -3017,12 +3040,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const casting =
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
-          pose.charging;
-        const turned =
-          pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle;
+          pose.charging ||
+          // A breath goes on after its pose has let the legs run.
+          !!serverPlayer.channel;
+        const walk = pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined;
+        const turned = this.steadyFacing.angleOf(p.id, this.feelClock, {
+          aim: p.angle,
+          walk,
+          attacking: casting,
+          nextAttackIn: (serverPlayer.basicAt - serverTime) * 1000,
+          dashing: pose.dash,
+          charging: pose.dash && rig.controller.state.startsWith("skill"),
+          mine: p.id === myId,
+        });
         pos.looks = facing(turned);
         rig.render(
-          { ...pose, angle: turned },
+          { ...pose, angle: turned, moveAngle: walk },
           x,
           y - jump,
           this.feelClock,
@@ -3033,6 +3066,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           feetY,
         );
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
+        this.statusMarks.frost(rig.root, marks.freeze);
         // The captain: a crown of violet crystals over its head (in front
         // of the rig) and a small halo through the effects engine.
         if (
@@ -3194,40 +3228,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           0xffffff,
           (0.55 + Math.sin(_time / 60) * 0.25) * counterLit,
         ).strokeCircle(x, y - jump - 10, 40);
-      // Rooted: bark roots coil up round the feet until it wears off.
-      const rootLit = statusLit(
-        "root",
-        serverPlayer.statuses.some(
-          (s) => s.kind === "root" && s.until > state!.time,
-        ),
-      );
-      if (rootLit > 0) {
-        g.lineStyle(3, 0x7fcf6a, 0.7 * rootLit).strokeEllipse(
+      this.statusMarks.draw(
+        kit.fxFor(this),
+        p.id,
+        {
           x,
+          y: y - jump,
           feetY,
-          70,
-          groundHeight(70),
-        );
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2 + 0.3,
-            bx = x + Math.cos(a) * 30,
-            by = feetY + Math.sin(a) * groundHeight(30),
-            lean = -Math.cos(a) * 8;
-          g.lineStyle(5, 0x2a1a0e, 0.85 * rootLit).lineBetween(
-            bx,
-            by,
-            bx + lean,
-            by - 20,
-          );
-          g.lineStyle(3, 0x8a5a30, rootLit).lineBetween(
-            bx,
-            by,
-            bx + lean,
-            by - 20,
-          );
-          g.fillStyle(0x7fcf6a, rootLit).fillCircle(bx + lean, by - 21, 2.6);
-        }
-      }
+          standsAt: y + WORLD_ART.fighterFeet,
+          wide: wide * giant,
+          now: _time,
+          still: reducedMotion,
+        },
+        marks,
+      );
       // Kindle: the veins of its wings burn for as long as it is stronger.
       const empower = serverPlayer.statuses.find(
         (s) => s.kind === "empower" && s.until > serverTime,
@@ -3418,25 +3432,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         at: { x, y },
         lift: jump,
       });
-      // Mind Maze: little question marks circling its head while confused.
-      if (
-        serverPlayer.statuses.some(
-          (s) => s.kind === "confuse" && s.until > serverTime,
-        )
-      ) {
-        const spin = reducedMotion ? 0 : _time / 260;
-        for (let k = 0; k < 3; k++) {
-          const a0 = spin + (k * Math.PI * 2) / 3,
-            qx = x + Math.cos(a0) * 20,
-            qy = y - 66 - jump + Math.sin(a0) * 6;
-          g.lineStyle(3, 0xff9de2, 0.95);
-          g.beginPath();
-          g.arc(qx, qy - 4, 4, Math.PI, Math.PI * 0.4, false);
-          g.lineTo(qx, qy + 2);
-          g.strokePath();
-          g.fillStyle(0xff9de2, 0.95).fillCircle(qx, qy + 6, 1.6);
-        }
-      }
       // Black Ice: a sliding fighter skids on a glint of ice.
       if (
         serverPlayer.statuses.some(

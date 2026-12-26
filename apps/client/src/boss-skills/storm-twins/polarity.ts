@@ -71,7 +71,7 @@ export const halvesNow = (stage: Stage): Held[] =>
 
 export function drawPolarity(stage: Stage, gone: readonly Gone[]) {
   const r = stage.state.raid!;
-  if (r.polarityPad) drawDock(stage, r.polarityPad);
+  for (const pad of docksNow(stage)) drawDock(stage, pad, 1);
   for (const m of r.polarities ?? []) {
     const p = raiderAt(stage, m.playerId);
     if (!p) continue;
@@ -102,26 +102,38 @@ export function drawPolarity(stage: Stage, gone: readonly Gone[]) {
     }
   }
 }
-function drawDock(
-  stage: Stage,
-  pad: { x: number; y: number; sign: number; until: number },
-) {
+export interface Dock extends Thing {
+  sign: number;
+  until: number;
+}
+/** The dock on the floor, if there is one. */
+export const docksNow = (stage: Stage): Dock[] => {
+  const pad = stage.state.raid!.polarityPad;
+  return pad
+    ? [{ ...pad, key: "dock", kind: "dock", radius: S.polarity.padRadius }]
+    : [];
+};
+/** How long it takes to go (s). */
+export const DOCK_GONE = 0.3;
+export const drawDockGone = (stage: Stage, g: Gone & Dock) =>
+  drawDock(stage, g, 1 - smooth(g.age / DOCK_GONE));
+function drawDock(stage: Stage, pad: Dock, left: number) {
   const age = S.polarity.seconds - (pad.until - stage.time),
     pulse = 0.7 + 0.3 * Math.sin(stage.sway * 5);
   stage.put(pad.sign > 0 ? "dock-0" : "dock-1", pad.x, pad.y, 0, {
     scale: S.polarity.padRadius / DOCK,
-    alpha: smooth(age / 0.2),
+    alpha: smooth(age / 0.2) * left,
     depth: LYING + 0.003,
   });
   stage.fx.essential(() =>
     stage.fx.floorSolid
-      .lineStyle(3, signColor(pad.sign), pulse)
+      .lineStyle(3, signColor(pad.sign), pulse * left)
       .strokeCircle(pad.x, pad.y, S.polarity.padRadius + 5),
   );
   // The half that is waiting there, over its spring.
   stage.put(halfOf(pad.sign), pad.x, pad.y, 34 + 5 * Math.sin(stage.sway * 3), {
     scale: 1.1,
-    alpha: smooth(age / 0.3),
+    alpha: smooth(age / 0.3) * left,
     clear: true,
   });
 }
