@@ -19,6 +19,14 @@ import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
 import { STARS_STRIPES } from "./stars-stripes";
+import { ARCGLAZE } from "./goldmend/coilemur";
+import { HALO_HERALD } from "./goldmend/halcyra";
+import { EMBERKILN } from "./goldmend/pyranda";
+import { DAWNGLAZE } from "./goldmend/sunbara";
+import { VOLT_EXECUTIONER } from "./void/coilemur";
+import { NIGHTFEATHER } from "./void/halcyra";
+import { ASHEN_WARLORD } from "./void/pyranda";
+import { ECLIPSE_TEMPLAR } from "./void/sunbara";
 import { ASTRABUN } from "./costumes/astrabun";
 import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
@@ -72,6 +80,14 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
+offerTailored("coilemur-goldmend", ARCGLAZE);
+offerTailored("halcyra-goldmend", HALO_HERALD);
+offerTailored("halcyra-starfletch", NIGHTFEATHER);
+offerTailored("pyranda-goldmend", EMBERKILN);
+offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
+offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
+offerTailored("sunbara-goldmend", DAWNGLAZE);
 
 /** Alma Mexicana, all eighteen (26 Dec 2026). */
 for (const [skin, costume] of Object.entries(ALMA_MEXICANA))

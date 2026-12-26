@@ -4,7 +4,7 @@ import type { ArmRest } from "../../../champion-redesign/plush/arm-rest";
 import { armsIn, type PlacedArm } from "../arms-in";
 import { sleeved, type SleeveCut } from "../sleeve";
 import type { TailoredLayer, TailoredLayers, TailorView } from "../types";
-import { gauntlet, type Weapon } from "./gauntlet";
+import { gauntlet, type FistSeen, type Weapon } from "./gauntlet";
 import { lames, type Lame } from "./limbs";
 import type { Steel } from "./steel";
 
@@ -28,6 +28,11 @@ const fistAt = (spine: Spine) => {
     turn = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
   return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${((half + 2) / 9.6).toFixed(2)})`;
 };
+/** Which side of its fist an arm shows in a view. */
+const fistSeen = ({ dir }: TailorView, name: PlacedArm["name"]): FistSeen => ({
+  shows: dir === "up" || name === "near" ? "back" : "fingers",
+  knuckles: name === "r" ? 1 : -1,
+});
 /** Both arms in plate, at rest and raised, for a body whose arms hang under it. */
 export const armoredArms = (
   view: TailorView,
@@ -40,7 +45,7 @@ export const armoredArms = (
     grip: string,
   ): TailoredLayer => {
     const coat = sleeved(name, arm, sleeve, sewn),
-      glove = gauntlet(steel, grip);
+      glove = gauntlet(steel, grip, fistSeen(view, name));
     return {
       ...coat,
       over: (k) =>

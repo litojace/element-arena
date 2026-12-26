@@ -19,6 +19,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",
   "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-hero-squad": "a targeting eyepiece",
+  "halcyra-starfletch": "the Star Scope, where its own lens is",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",
   "mystowl-hon-viet": "the tassel of its hat",
@@ -27,6 +28,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "shadopus-hon-viet":
     "an opera general's face paint, and the helmet's guard round the cheek",
   "shadopus-masquerade": "a masquerade mask, its holes round the eyes",
+  "sunbara-daybreak": "the cheek guards of its round helm",
   "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "tidefin-hon-viet": "the chin strap of its poem hat",
