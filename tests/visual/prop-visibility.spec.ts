@@ -234,6 +234,14 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "wombolder-hero-squad left spanner",
     "pangrove-hero-squad left leaf-boomerang",
     "mossloth-hero-squad left pocket-watch",
+    // Rainy Day: what keeps the rain off, held up.
+    "cindrake-rainy-day left umbrella",
+    "tidefin-rainy-day left umbrella",
+    "lumoth-rainy-day left leaf",
+    "terradon-rainy-day left lily-pad",
+    "duskveil-rainy-day left umbrella",
+    "astrabun-rainy-day left umbrella",
+    "pangrove-rainy-day left toadstool",
     // Sun Dynasty, a line a held thing.
     "tidefin-sun-dynasty left sounding-pole",
     "cindrake-sun-dynasty left feather-fan",

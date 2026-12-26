@@ -20,6 +20,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "duskveil-wa-no-kokoro":
     "its hood is a paper lantern, the lacquered ring round its dark",
   "glacelle-arirang": "a winter cap whose fur-edged flaps cover the ears",
+  "glacelle-rainy-day": "the ribbons of its bonnet, tied under the chin",
   "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-arirang": "the string of beads that holds its gat",
   "halcyra-starfletch": "the Star Scope, where its own lens is",

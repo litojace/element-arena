@@ -51,6 +51,8 @@ const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
 };
 /** The same for a costume. */
 const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
+  // Its own monocle, kept under the hat, is on its left eye only.
+  "halcyra-rainy-day": ["flame"],
   // The wind chime hangs from one corner of the roof only.
   "pangrove-arirang": ["flame"],
   // The satba goes round one thigh only.
