@@ -34,7 +34,11 @@ import {
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
  * (getImageData, but the one pixel Phaser reads from each new canvas
- * texture), files fetched, and audio decoded.
+ * texture), sheets to draw on, files fetched, and audio decoded.
+ *
+ * In the teams fight everyone slips in and out of stealth all the time: a
+ * fading figure is drawn whole on a sheet first (animation/fade-sheet.ts),
+ * the one sheet made behind the loading screen.
  *
  * The Spire is a climb: its first floor is fought, cleared, and the second
  * fought. The next floor's sky and court are painted once a floor is
@@ -43,6 +47,8 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/** The teams fight: how long everyone is in stealth, then out of it, steps. */
+const VEIL_STEPS = 12;
 /**
  * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
  * apps still carry their ids until the reward change sets them to none.
@@ -96,7 +102,19 @@ async function instrument(page: Page) {
       reads: [] as string[],
       fetched: [] as string[],
       decodes: 0,
+      sheets: 0,
     };
+    for (const proto of [
+      w.WebGLRenderingContext?.prototype,
+      w.WebGL2RenderingContext?.prototype,
+    ]) {
+      if (!proto) continue;
+      const make = proto.createFramebuffer;
+      proto.createFramebuffer = function () {
+        if (w.__live) w.__made.sheets++;
+        return make.call(this);
+      };
+    }
     const read = CanvasRenderingContext2D.prototype.getImageData;
     CanvasRenderingContext2D.prototype.getImageData = function (
       ...args: Parameters<typeof read>
@@ -362,7 +380,7 @@ const champions = (page: Page): Promise<string[]> =>
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode }) => {
+    async ({ tickHz, snapshotHz, mode, veilSteps }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
@@ -433,6 +451,13 @@ async function fight(page: Page, mode: Mode) {
           if (cleared === undefined && spire.clearedAt !== undefined)
             w.__holdUntil = performance.now() + 400;
         }
+        // (After the step: whoever acts in one is out of stealth.)
+        if (mode === "teams")
+          for (const p of a.players) {
+            p.statuses = p.statuses.filter((s: any) => s.kind !== "stealth");
+            if (Math.floor(tick / veilSteps) % 2)
+              p.statuses.push({ kind: "stealth", until: a.time + 1, value: 1 });
+          }
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -448,7 +473,12 @@ async function fight(page: Page, mode: Mode) {
         }
       }, 1000 / tickHz);
     },
-    { tickHz: RULES.tick, snapshotHz: RULES.snapshot, mode },
+    {
+      tickHz: RULES.tick,
+      snapshotHz: RULES.snapshot,
+      mode,
+      veilSteps: VEIL_STEPS,
+    },
   );
 }
 
@@ -479,6 +509,19 @@ async function madeDuring(page: Page, ms: number) {
             (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
         );
     });
+    // How often a figure on the screen began to fade.
+    w.__fades = 0;
+    const scene = w.__perfGame.scene.getScene("arena"),
+      faint = new Set<unknown>();
+    w.__perfGame.events.on("poststep", () => {
+      for (const o of scene.children.list) {
+        if (o.type !== "Container" || o.list.length < 10) continue;
+        const fades = o.visible && o.alpha > 0 && o.alpha < 1;
+        if (fades && !faint.has(o)) w.__fades++;
+        if (fades) faint.add(o);
+        else faint.delete(o);
+      }
+    });
     w.__live = true;
   }, BETWEEN);
   await page.waitForTimeout(ms);
@@ -494,11 +537,14 @@ async function madeDuring(page: Page, ms: number) {
         reads: string[];
         fetched: string[];
         decodes: number;
+        /** Sheets to draw on (framebuffers). */
+        sheets: number;
         /** Ultimates' names shown (HTML, battle/ult-callout.ts). */
         callouts: number;
         /** The first few textures made, each with where it was made. */
         from: string[];
       },
+      fades: w.__fades as number,
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
@@ -617,6 +663,8 @@ for (const [mode, repaired] of [
           callouts: r.made.callouts,
           reads: r.made.reads.length,
           fetched: r.made.fetched,
+          drawingSheets: r.made.sheets,
+          fades: r.fades,
           decodes: r.made.decodes,
           sheets: heard,
         }),
@@ -669,6 +717,9 @@ for (const [mode, repaired] of [
         expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
       }
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
+      expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
+      if (mode === "teams")
+        expect(r.fades, "figures that began to fade").toBeGreaterThan(8);
       expect(
         r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
         "files fetched in the fight",

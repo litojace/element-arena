@@ -1,6 +1,7 @@
 import { mixColour } from "../animation/colour-cycle";
 import { TAU, hash, type G } from "../fx-kits";
 import { FIRE } from "./flames";
+import { hull } from "../skins/auras/solid";
 import { rounded } from "./rounded";
 import { SQ, type Pt } from "./solids";
 
@@ -130,23 +131,60 @@ export function huskQuarter(
       at(0, 0.25),
     ],
     shell = rounded(rim, 2);
-  // Spines stick out all round its rim.
-  for (let i = 0; i < 13; i++) {
-    const p = shell[Math.floor(((i + 0.5) / 13) * shell.length)],
-      c = at(0.5, 0),
-      dx = p.x - c.x,
-      dy = p.y - c.y,
-      d = Math.hypot(dx, dy) || 1,
-      out = 6 + 3 * hash(i * 2.1);
-    const tip = { x: p.x + (dx / d) * out, y: p.y + (dy / d) * out };
-    g.lineStyle(4, HUSK.ink, alpha).lineBetween(p.x, p.y, tip.x, tip.y);
-    g.lineStyle(1.8, burnt(HUSK.spine), alpha).lineBetween(
-      p.x,
-      p.y,
-      tip.x,
-      tip.y,
-    );
+  // It is a bowl: raised, it shows its round back past its rim, so it never
+  // thins to a line as it turns over.
+  const middle = at(0.5, 0),
+    raised = Math.sin(tilt),
+    deep = 0.3 * long * raised,
+    bulge = (k: number, out: number): Pt[] =>
+      rim.map((p) => ({
+        x: middle.x + (p.x - middle.x) * k + Math.cos(angle) * raised * out,
+        y:
+          middle.y +
+          (p.y - middle.y) * k +
+          (Math.sin(angle) * raised * SQ + flat) * out,
+      })),
+    away = along.x * side.y <= along.y * side.x,
+    spines = (from: Pt[], count: number, long: number) => {
+      for (let i = 0; i < count; i++) {
+        const p = from[Math.floor(((i + 0.5) / count) * from.length)],
+          dx = p.x - middle.x,
+          dy = p.y - middle.y,
+          d = Math.hypot(dx, dy) || 1,
+          out = long * (1 + 0.5 * hash(i * 2.1)),
+          tip = { x: p.x + (dx / d) * out, y: p.y + (dy / d) * out };
+        g.lineStyle(4, HUSK.ink, alpha).lineBetween(p.x, p.y, tip.x, tip.y);
+        g.lineStyle(1.8, burnt(HUSK.spine), alpha).lineBetween(
+          p.x,
+          p.y,
+          tip.x,
+          tip.y,
+        );
+      }
+    },
+    itsBack = () => {
+      const outline = rounded(
+        hull([...rim, ...bulge(0.86, deep * 0.6), ...bulge(0.5, deep)]),
+        2,
+      );
+      g.lineStyle(4.4, HUSK.ink, alpha).strokePoints(outline, true, true);
+      g.fillStyle(burnt(HUSK.shade), alpha).fillPoints(outline, true);
+      if (raised < 0.3) return;
+      const lit = rounded(
+        hull([...bulge(0.7, deep * 0.35), ...bulge(0.4, deep * 0.8)]),
+        2,
+      );
+      g.fillStyle(burnt(HUSK.mid), alpha).fillPoints(lit, true);
+      spines(bulge(0.6, deep * 0.8), 5, 5);
+    };
+  // Its back to us, it hides its rim and its pale lining.
+  if (away) {
+    spines(shell, 13, 6);
+    itsBack();
+    return;
   }
+  itsBack();
+  spines(shell, 13, 6);
   g.lineStyle(4.4, HUSK.ink, alpha).strokePoints(shell, true, true);
   g.fillStyle(burnt(HUSK.mid), alpha).fillPoints(shell, true);
   const inner = (k: number, shift: number) =>

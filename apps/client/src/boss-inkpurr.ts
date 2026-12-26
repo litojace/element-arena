@@ -13,6 +13,7 @@
  * facings are mirrors. The face is never squashed: when the body squashes
  * and stretches, the face only moves with it, as one group.
  */
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import { nextFacing, turnToward } from "./boss-vector-grumble";
 import { running, runsNow } from "./boss-redesign/inkpurr/runs";
 import { risen } from "./boss-redesign/kit/riser";
@@ -49,7 +50,7 @@ export const INK_SCALE = 0.64;
 
 // ════════════════════════ the pose ════════════════════════
 /** What the battle tells the rig each frame (all cosmetic). */
-export interface InkCue {
+export interface InkCue extends HurtCue {
   clock: number;
   phase: number;
   reduced: boolean;
@@ -59,7 +60,6 @@ export interface InkCue {
   castAge: number;
   stagger: boolean;
   exposed: boolean;
-  hurt: number;
   dead: boolean;
   deadAge: number;
   roarAge: number;
@@ -271,9 +271,11 @@ export function inkPose(c: InkCue) {
     P.brot += c.reduced ? 0.06 : Math.sin(c.clock * 3.2) * 0.1;
     P.lean += c.reduced ? 0 : Math.sin(c.clock * 2.1) * 0.05;
   }
-  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
+  if (showsHurt(c) && !c.dead && !c.reduced) {
     P.look = "hurt";
     P.mouth = "o";
+  }
+  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
     P.brot -= 0.12 * c.hurt;
     P.sy -= 0.16 * c.hurt;
     P.sx += 0.14 * c.hurt;
