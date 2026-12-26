@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  blowsOf,
   bossOnCue,
   type BossCue,
 } from "../../scripts/instagram/reels-2-0/boss";
+import { play } from "../../scripts/instagram/reels-2-0/play";
 
 /** A raid of two and their boss that writes down whom it goes for. */
 function raid() {
@@ -82,5 +84,24 @@ describe("a boss that attacks on cue", () => {
     const { arena } = raid();
     const boss = bossOnCue(cue({ stagger: 90 }), () => raid().arena);
     expect(() => boss.before(arena, 0)).toThrow("no twins to wear");
+  });
+});
+
+describe("when a blow is felt", () => {
+  const charge = (lands: number) => ({ kind: "charge" as const, lands });
+
+  it("is when the ram meets its stone, not when it sets off", () => {
+    expect(blowsOf([charge(0.9), charge(5)], [1.07, 6.83])).toEqual([
+      1.07, 6.83,
+    ]);
+  });
+
+  it("is the end of its warning when the game tells of no impact", () => {
+    expect(blowsOf([charge(0.86)], [])).toEqual([0.86]);
+  });
+
+  it("is told by the game, frame by frame, for a real charge", () => {
+    const { blows } = play("cragmuff-charge", 1);
+    expect(blows[0]).toBeCloseTo(1.1, 1);
   });
 });

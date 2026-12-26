@@ -14,7 +14,7 @@ import {
 } from "../../app-store/preview/battle-sim";
 import type { Shot } from "../../app-store/preview/director";
 import { FPS } from "../../app-store/preview/film";
-import { bossOnCue, seedRolls } from "./boss";
+import { blowsOf, bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
 import { steady } from "./footwork";
 import { lulls, type Lulls } from "./lull";
@@ -151,7 +151,8 @@ export function play(name: string, seed: number): Play {
   const frames = Math.round(scene.seconds * FPS);
   const snaps: WireSnapshot[] = [],
     where: Spot[][] = [],
-    struck = new Map<string, number>();
+    struck = new Map<string, number>(),
+    impacts: number[] = [];
   let damage = 0,
     hurt = 0,
     lost = 0,
@@ -179,10 +180,11 @@ export function play(name: string, seed: number): Play {
     for (const d of hits.values()) damage += d;
     hurt += hits.get("me") ?? 0;
     const s = f / FPS,
-      own = scene.lands;
-    const landed = arena.events.some(
-      (e: any) =>
-        e.id > seen && e.kind === "hit" && e.abilityId === own?.ability,
+      own = scene.lands,
+      news = arena.events.filter((e: any) => e.id > seen);
+    if (news.some((e: any) => e.kind === "raid-impact")) impacts.push(s);
+    const landed = news.some(
+      (e: any) => e.kind === "hit" && e.abilityId === own?.ability,
     );
     if (own && landed && s >= own.from && s <= own.to) lands ??= +s.toFixed(2);
   }
@@ -211,7 +213,7 @@ export function play(name: string, seed: number): Play {
     lands,
     lost: +(lost / frames).toFixed(2),
     blows:
-      scene.boss?.attacks.map(({ lands }) => lands) ??
+      (scene.boss && blowsOf(scene.boss.attacks, impacts)) ??
       [scene.blow ?? lands ?? []].flat(),
     lull: lulls(snaps, scene.warm, scene.blow ?? lands ?? 0),
     turns: turnsOf(snaps, scene.warm, (id) => SEATS.includes(id)),

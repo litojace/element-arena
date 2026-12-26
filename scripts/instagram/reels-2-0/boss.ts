@@ -99,6 +99,15 @@ function begin(arena: any, { kind, target = 0 }: BossAttack): number {
 }
 
 /**
+ * When each attack is felt (s): the game's first impact once its warning is
+ * over. A charge sets off then, and meets its stone later.
+ */
+export const blowsOf = (attacks: BossAttack[], impacts: number[]) =>
+  attacks.map(
+    ({ lands }) => impacts.find((at) => at >= lands - 1 / FPS) ?? lands,
+  );
+
+/**
  * Runs a scene's boss (frame 0 is the first filmed one): it waits, then starts
  * each attack in time for its blow. `rehearsal` makes a fresh arena of the
  * same fight, to learn how long each attack winds up.
