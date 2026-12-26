@@ -91,6 +91,12 @@ const FILMED: Patches = {
       "window.__plazaBubbles && drawPlazaBubble(g, b, ny - 26 - lift);",
       "the bubble over whoever plays an emote",
     ],
+    // The colours chance gives the shower's orbs (scene.gold).
+    [
+      "c: pick(ORB_COLORS)",
+      "c: window.__orbColour ? window.__orbColour(x, y, ORB_COLORS) : pick(ORB_COLORS)",
+      "an orb's colour",
+    ],
     // The harness's made-up lap times: the signs as before anybody ran.
     [
       "progress?.bestLapMs ? progress.bestLapMs / 1e3 : null",
@@ -200,7 +206,7 @@ export async function gather(page: Page, scene: PlazaScene) {
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
   const watch = [x - ASIDE, y];
   await page.evaluate(
-    ({ people, watch, tod, ball, pitch, you, bubbles, chances }) => {
+    ({ people, watch, tod, ball, pitch, you, bubbles, chances, gold }) => {
       const w = window as any,
         world = w.__plazaWorld;
       w.__plaza.setTod(tod);
@@ -225,6 +231,11 @@ export async function gather(page: Page, scene: PlazaScene) {
         );
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
       }
+      if (gold)
+        w.__orbColour = (x: number, y: number, [first, ...rest]: string[]) =>
+          Math.hypot(x - gold[0], y - gold[1]) < 3
+            ? first
+            : rest[Math.floor(Math.random() * rest.length)];
       if (chances.length) {
         const any = world.random;
         world.random = () => chances.shift() ?? any();
@@ -249,6 +260,7 @@ export async function gather(page: Page, scene: PlazaScene) {
       pitch: scene.pitch,
       you: scene.you,
       bubbles: scene.bubbles,
+      gold: scene.gold,
       chances: (scene.orbs ?? []).flatMap(orbChances),
     },
   );

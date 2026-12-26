@@ -80,6 +80,10 @@ export type PlazaScene = {
   pitch?: true;
   /** Our people drawn where they are now, not a moment in the past. */
   now?: true;
+  /** The Plaza's corgi keeps out of the picture, here. */
+  dog?: Place;
+  /** The orb that falls here is gold (chance picks its colour too). */
+  gold?: Place;
   /** Where chance drops the shower's orbs, in turn (then anywhere). */
   orbs?: Place[];
   /** The bubble over whoever plays an emote shows. */

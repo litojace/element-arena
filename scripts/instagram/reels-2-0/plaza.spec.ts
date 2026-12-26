@@ -39,6 +39,11 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       if (scene.pitch || scene.now) await keepThemNow(page, scene.people);
       const { frame } = director(scene);
       const live = async (f: number) => {
+        if (scene.dog)
+          await page.evaluate(
+            ([x, y]) => (window as any).__plaza.sendPet(x, y, x, y),
+            scene.dog,
+          );
         await page.evaluate((t) => ((window as any).__filmT = t), f / FPS);
         return frame(page, f / FPS, 1 / FPS);
       };
