@@ -44,7 +44,16 @@ export function playedScenes(
 
 /**
  * How long a tapped fighter's move plays (ms): long enough for the entrance
- * or victory it brings to leave with its own fade, never cut off mid-scene.
+ * or victory it brings, or its skin's `own` scene, to leave with its own fade,
+ * never cut off mid-scene.
  */
-export const fighterMoveMs = (move: QuipMove, effect?: string | null) =>
-  Math.max(QUIP_MOVE_MS[move], sceneSeconds(effect) * 1000);
+export const fighterMoveMs = (
+  move: QuipMove,
+  effect?: string | null,
+  own?: { length: number },
+) =>
+  Math.max(
+    QUIP_MOVE_MS[move],
+    sceneSeconds(effect) * 1000,
+    (own?.length ?? 0) * 1000,
+  );
