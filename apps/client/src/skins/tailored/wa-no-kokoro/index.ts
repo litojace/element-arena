@@ -9,6 +9,7 @@ import { HALCYRA } from "./halcyra";
 import { LUMOTH } from "./lumoth";
 import { MOSSLOTH } from "./mossloth";
 import { MYSTOWL } from "./mystowl";
+import { PANGROVE } from "./pangrove";
 import { PYRANDA } from "./pyranda";
 import { SHADOPUS } from "./shadopus";
 import { SUNBARA } from "./sunbara";
@@ -29,6 +30,7 @@ export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
   "lumoth-wa-no-kokoro": LUMOTH,
   "mossloth-wa-no-kokoro": MOSSLOTH,
   "mystowl-wa-no-kokoro": MYSTOWL,
+  "pangrove-wa-no-kokoro": PANGROVE,
   "pyranda-wa-no-kokoro": PYRANDA,
   "shadopus-wa-no-kokoro": SHADOPUS,
   "sunbara-wa-no-kokoro": SUNBARA,
