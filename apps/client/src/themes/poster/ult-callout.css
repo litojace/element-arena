@@ -2,14 +2,15 @@
    name plates' layer (style.css .battle-nameplate, 19) and after them, so
    it is drawn over every plate and health bar it crosses (#320, task 3),
    and under the touch controls (.touch-pad, 20) as the plates are. The
-   script writes its place and scale (world px to CSS px) every frame; its
-   size here is in world px, as the canvas callout's was.
+   script writes its place and scale (world px to CSS px) every frame; every
+   size here is in world px and matches battle/ult-name/lettering.ts.
 
-   Bare words over the court (no ink box): Poster's cream, edged in a dark
-   of the champion's colour, over a band of that colour. It sweeps in,
-   holds a beat and rises away, fading in and out (CLAUDE.md, "Effects
-   fade in and out"). Static rules on classes only, no :has()
-   (battle-style-budget). */
+   Drawn like a title (docs/ultimate-moment.md, "The name's lettering"): the
+   words four times, one on another: an ink edge, a solid side, a cream face
+   and a foot in the champion's colour. No strip behind them. It hits, settles
+   and fades out (CLAUDE.md, "Effects fade in and out"). Only transform and
+   opacity move, so the words are painted once. Static rules on classes only,
+   no :has() (battle-style-budget). */
 :root[data-ui="poster"] .ult-callout {
   position: absolute;
   left: 0;
@@ -20,81 +21,136 @@
   will-change: transform;
 }
 :root[data-ui="poster"] .ult-callout-box {
-  position: relative;
-  animation: ult-callout-away 360ms cubic-bezier(0.32, 0, 0.67, 0) 820ms both;
+  animation: ult-callout-away 260ms cubic-bezier(0.4, 0, 1, 1) 920ms both;
+}
+:root[data-ui="poster"] .ult-callout-title {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 400;
+  rotate: -3deg;
+  animation: ult-callout-hit 260ms both;
+}
+:root[data-ui="poster"] .ult-callout-words {
+  position: absolute;
+  inset: 0;
+  letter-spacing: 1px;
+  word-spacing: -5px;
+  /* A lean of the whole drawing, not a slanted font: Anton has no italic. */
+  transform: skewX(-9deg);
+}
+/* Chinese, Japanese and Korean stand upright: a lean breaks their strokes. */
+:root[data-ui="poster"] .ult-callout-words.is-dense {
+  transform: none;
+}
+:root[data-ui="poster"] .ult-callout-words b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: inherit;
+}
+:root[data-ui="poster"] .ult-callout-ink {
+  color: var(--ink);
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    1px 2px 0 var(--ink),
+    2px 4px 0 var(--ink);
+}
+:root[data-ui="poster"] .ult-callout-side {
+  color: var(--ult-side);
+  text-shadow:
+    0.5px 1px 0 var(--ult-side),
+    1px 2px 0 var(--ult-side),
+    1.5px 3px 0 var(--ult-side),
+    2px 4px 0 var(--ult-side);
+}
+/* A deep side fills a dense character's gaps: theirs is half as deep. */
+:root[data-ui="poster"] .is-dense .ult-callout-side {
+  text-shadow:
+    0.5px 1px 0 var(--ult-side),
+    1px 2px 0 var(--ult-side);
 }
 :root[data-ui="poster"] .ult-callout-name {
-  position: relative;
-  display: block;
-  padding: 3px 0;
-  font-family: var(--font-body);
-  font-size: 26px;
-  font-style: italic;
-  font-weight: 900;
-  /* Archivo has no italic file: slanted from its upright, as the canvas
-     callout drew it (the theme turns synthesis off elsewhere). */
-  font-synthesis: style;
-  line-height: 1.25;
   color: var(--bare-ink);
-  -webkit-text-stroke: 7px var(--ult-edge);
-  paint-order: stroke fill;
-  animation: ult-callout-in 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-/* A band of the champion's colour behind the name, drawn across. */
-:root[data-ui="poster"] .ult-callout-band {
+:root[data-ui="poster"] .ult-callout-foot {
+  color: var(--ult-foot);
+}
+/* The element's ornament off each end: it pops out once the words land. */
+:root[data-ui="poster"] .ult-callout-ornament {
   position: absolute;
-  left: -18px;
-  right: -18px;
-  top: 17%;
-  bottom: 13%;
-  background: var(--ult-color);
-  opacity: 0.42;
-  animation: ult-callout-band 180ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  overflow: visible;
+  transform-origin: 50% 77%;
+  animation: ult-callout-grow 220ms cubic-bezier(0.2, 1.5, 0.5, 1) 110ms both;
 }
-/* Its tag: a cream stroke at the band's front. */
-:root[data-ui="poster"] .ult-callout-tag {
-  position: absolute;
-  left: -17px;
-  width: 6px;
-  top: 17%;
-  bottom: 13%;
-  background: var(--bare-ink);
-  animation: ult-callout-tag 220ms cubic-bezier(0.33, 1, 0.68, 1) both;
+:root[data-ui="poster"] .ult-callout-ornament.is-end {
+  animation-delay: 150ms;
 }
-/* Reduce motion: the name alone, still. */
-:root[data-ui="poster"] .ult-callout.is-still .ult-callout-band,
-:root[data-ui="poster"] .ult-callout.is-still .ult-callout-tag {
-  display: none;
+:root[data-ui="poster"] .ult-callout-ornament .is-ink {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
-:root[data-ui="poster"] .ult-callout.is-still .ult-callout-box,
-:root[data-ui="poster"] .ult-callout.is-still .ult-callout-name {
+:root[data-ui="poster"] .ult-callout-ornament .is-side {
+  fill: var(--ult-side);
+}
+:root[data-ui="poster"] .ult-callout-ornament .is-foot {
+  fill: var(--ult-foot);
+}
+:root[data-ui="poster"] .ult-callout-ornament .is-light {
+  fill: var(--ult-light);
+}
+/* Its holes stay open (a torn cloth). */
+:root[data-ui="poster"] .ult-callout-ornament path {
+  fill-rule: evenodd;
+}
+/* A piece drawn as a line: its tone is the line's (its width is its own). */
+:root[data-ui="poster"] .ult-callout-ornament .is-line {
+  fill: none;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .ult-callout-ornament .is-side.is-line {
+  stroke: var(--ult-side);
+}
+:root[data-ui="poster"] .ult-callout-ornament .is-foot.is-line {
+  stroke: var(--ult-foot);
+}
+:root[data-ui="poster"] .ult-callout-ornament .is-light.is-line {
+  stroke: var(--ult-light);
+}
+/* Reduce motion: the whole title, still; it only fades in and out. */
+:root[data-ui="poster"] .ult-callout.is-still .ult-callout-title,
+:root[data-ui="poster"] .ult-callout.is-still .ult-callout-ornament {
   animation: none;
 }
-@keyframes ult-callout-in {
-  from {
+:root[data-ui="poster"] .ult-callout.is-still .ult-callout-box {
+  animation: ult-callout-fade 1000ms linear both;
+}
+@keyframes ult-callout-hit {
+  0% {
     opacity: 0;
-    transform: translateX(-36px) scale(1.35, 0.8);
+    transform: translate(-14px, -10px) scale(1.75);
   }
-  to {
+  38% {
+    opacity: 1;
+    transform: translate(1px, 1px) scale(0.93);
+  }
+  68% {
+    transform: scale(1.03);
+  }
+  100% {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes ult-callout-band {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes ult-callout-tag {
+@keyframes ult-callout-grow {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: scale(0.2);
   }
   to {
-    opacity: 0.9;
+    opacity: 1;
     transform: none;
   }
 }
@@ -105,6 +161,16 @@
   }
   to {
     opacity: 0;
-    transform: translateY(-26px);
+    transform: translate(14px, -8px);
+  }
+}
+@keyframes ult-callout-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
   }
 }

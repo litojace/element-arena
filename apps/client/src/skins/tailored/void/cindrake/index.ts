@@ -4,11 +4,12 @@ import { gorget } from "../../armor/harness";
 import { sabaton } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
-import { backpiece, tailGuard, wings } from "./back";
+import { backpiece, wings } from "./back";
 import { boiler, pauldrons } from "./body";
 import { hammer } from "./hammer";
 import { headgear } from "./helm";
 import { INK, IRON, QUILT } from "./iron";
+import { tail } from "./tail";
 
 /**
  * Cindrake "Hellforge": the smith and the forge in one. A crucible for a
@@ -17,7 +18,8 @@ import { INK, IRON, QUILT } from "./iron";
  *
  * - Stage I: the harness, the crucible, the hammer.
  * - Stage II: two chimneys burning on its back, domed pauldrons, a cape still
- *   smoldering at the hem, more iron on horns and tail; the melt runs over.
+ *   smoldering at the hem, more iron on the horns; the melt runs over; a tail
+ *   all in iron, out past the chimneys with its flame.
  * - Stage III: the forge's cog-sun behind it, and the hammer on fire.
  */
 export const HELLFORGE: TailoredCostume = {
@@ -36,7 +38,7 @@ export const HELLFORGE: TailoredCostume = {
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
       wings: wings(view),
-      tail: tailGuard(view),
+      tail: tail(view),
       ...dressedChest(view, {
         garment: boiler(view),
         shoulders: pauldrons(view),
