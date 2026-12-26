@@ -25,7 +25,7 @@ export const browBand = (
     close = CLOSE[dir],
     at = (t: number) =>
       edges(t).map(([x, y]): Pt => [100 + (x - 100) * close, y]);
-  return `<g data-hat="worn">${k.form(
+  return k.form(
     `${smooth(at(0), false)}${smooth([...at(1)].reverse(), false).replace("M", "L")}Z`,
     clothFill(k, "band", cloth, [60, 62, 140, 72]),
     line(smooth(at(0.94), false), cloth.deep, 2, 0.7) +
@@ -33,5 +33,5 @@ export const browBand = (
       stripes
         .map(([t, color, wide]) => line(smooth(at(t), false), color, wide))
         .join(""),
-  )}</g>`;
+  );
 };

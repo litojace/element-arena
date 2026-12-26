@@ -21,7 +21,7 @@ const PUFFS: readonly Pt[] = [
 ];
 /** Where its pleats run, from the band to the puffs. */
 const PLEATS = [-0.84, -0.6, -0.36, -0.12, 0.12, 0.36, 0.6, 0.84];
-const TALL = 34;
+const TALL = 33;
 /** A chef's toque: a starched band round the skull, puffed high above it. */
 export const toque = (k: Kit, dir: RedesignView) => {
   const [a, b] = sides("pyranda", dir, Y),

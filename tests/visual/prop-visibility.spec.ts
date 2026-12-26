@@ -48,6 +48,8 @@ const LESS: Record<string, number> = {
   // The quiver on its back: its mouth and the arrows show past the wing.
   "halcyra-wa-no-kokoro left quiver": 0.28,
   "halcyra-wa-no-kokoro right quiver": 0.28,
+  "halcyra-neon-campus left quiver": 0.55,
+  "halcyra-neon-campus right quiver": 0.55,
   // Tied flat on the back: from the front its wing tips and tail show past
   // the body.
   "halcyra-hua-yun down swallow-kite": 0.4,

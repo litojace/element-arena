@@ -10,7 +10,7 @@ import { FELT, GOLD, INK, RED } from "./cloth";
 import { softLight } from "../props/soft-light";
 
 const Y = 59,
-  TALL = 27;
+  TALL = 25;
 /** A plume as round as a brush, fluffed at its rim, in its gold socket. */
 const plume =
   path(
@@ -71,13 +71,15 @@ const crown = (k: Kit, dir: RedesignView) => {
     capBill(k, dir, { edge: on.along(Y) }, { cloth: FELT, long: 15 })
   );
 };
+/** Low enough to stay in the picture's frame from behind, where it stands higher. */
+const PLUME_SIZE = 0.86;
 const PLUME: Record<RedesignView, string> = {
   down: `translate(100 ${Y - TALL + 3})`,
   left: `translate(82 ${Y - TALL + 3}) rotate(-6)`,
-  up: `translate(100 ${Y - TALL - 1})`,
+  up: `translate(100 ${Y - TALL})`,
 };
 export const shako = (k: Kit, dir: RedesignView) => {
-  const feather = group(plume, PLUME[dir]),
+  const feather = group(plume, `${PLUME[dir]} scale(${PLUME_SIZE})`),
     hat = `<g data-hat="worn">${crown(k, dir)}</g>`;
   // From behind it stands on the far side of the crown.
   return dir === "up" ? feather + hat : hat + feather;
