@@ -8,9 +8,18 @@ import { GOLD } from "./cloth";
  * a little inside its plate, so the shell's own seams stay between them.
  */
 const PLATES: Record<RedesignView, readonly string[]> = {
-  // The gown hides the shell from the front.
-  down: [],
+  // The gown hides these, but Shell Up draws the body in and leaves them.
+  down: [
+    "M88.6 128.6L100 123L111.4 128.6V139.6L100 146L88.6 139.6Z",
+    "M57.4 128.2L72 124.8L83.4 128.8V138L74 135.2L58.4 138.6Z",
+    "M142.6 128.2L128 124.8L116.6 128.8V138L126 135.2L141.6 138.6Z",
+    "M61.4 144.4L74 141.2L84.6 143.8L97.4 151V154.6Q76 154.4 64 148.6Z",
+    "M138.6 144.4L126 141.2L115.4 143.8L102.6 151V154.6Q124 154.4 136 148.6Z",
+  ],
   left: [
+    // The first two are ahead of the middle plate: only Shell Up shows them.
+    "M109 121L125 122.4L119.6 129.2H109Z",
+    "M109 135H120.4L126.6 143.6L121.6 153.6Q114 152.6 109.4 150.6Z",
     "M131 124.6L143 122.2L150.4 130.6L144.6 141.4L131.4 140.4L125 132Z",
     "M155.4 133H165.4Q165.4 143 159 151.4L149.4 143.8Z",
     "M133.4 146L144.6 147L151.6 154.4Q138 158.4 127.6 157.6Z",

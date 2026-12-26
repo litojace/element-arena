@@ -18,16 +18,17 @@ export function returnedSwordMotif(f: Frame) {
   const g = f.g,
     { s } = f;
   const side = f.fy < -0.5 || f.fx < -0.5 ? 1 : -1;
-  const x = f.x + side * 30 * s,
+  const x = f.x + side * 31 * s,
     water = f.ground - 5 * s,
     bob = Math.sin(f.t / 380) * 1.2 * s;
   const guard = water - 15 * s + bob,
     tip = Math.min(guard - 30 * s, f.headY - 8 * s * f.boost) + bob,
     half = 3.4 * s;
-  // The rings it leaves on the lake.
-  g.fillStyle(WATER, 0.55).fillEllipse(x, water, 30 * s, 9 * s);
+  // A small pool of the lake, clear of the feet: nothing whole on the floor may
+  // lie over a fighter.
+  g.fillStyle(WATER, 0.55).fillEllipse(x, water, 19 * s, 6.6 * s);
   if (f.full)
-    g.lineStyle(1.1 * s, FOAM, 0.7).strokeEllipse(x, water, 25 * s, 7 * s);
+    g.lineStyle(1.1 * s, FOAM, 0.7).strokeEllipse(x, water, 15.6 * s, 5 * s);
   const blade = (by: number, point: number) => [
     { x: x - half - by, y: guard },
     { x: x - half - by, y: tip + 8 * s },
@@ -59,8 +60,8 @@ export function returnedSwordMotif(f: Frame) {
     Array.from({ length: 9 }, (_, i) => {
       const turn = (i / 8) * Math.PI;
       return {
-        x: x + Math.cos(turn) * 7 * s,
-        y: water - s + Math.sin(turn) * 2.6 * s,
+        x: x + Math.cos(turn) * 6 * s,
+        y: water - s + Math.sin(turn) * 2 * s,
       };
     }),
   );
