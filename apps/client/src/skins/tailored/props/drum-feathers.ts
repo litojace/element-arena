@@ -35,7 +35,7 @@ const plume = (k: Kit, { root, lean, bow: bent, long }: Plume, i: number) => {
     k.form(
       vane,
       k.linear(
-        "plume",
+        `plume${i}`,
         [0, 0, 0, -long],
         [
           [0, VANE.deep],

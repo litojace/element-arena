@@ -238,3 +238,37 @@ describe("Tidefin's lamp and blade", () => {
     expect(raised.filter((key) => key.includes("armL"))).toEqual([]);
   });
 });
+
+describe("Terradon's returned sword", () => {
+  const sword = (dir: "down" | "left" | "up", arms: "rest" | "raised") => {
+    const layer = dir === "up" ? "armL" : "armR";
+    const art = creatureSvgRenderer(
+      "terradon",
+      dir,
+      "normal",
+      { skin: "terradon-hon-viet", stage: 1 },
+      false,
+      arms,
+    )(layer, CANVAS);
+    const [, x, y, turn] =
+      /data-prop="sword"><g transform="translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)/.exec(
+        art,
+      )!;
+    return { x: Number(x), y: Number(y), turn: Number(turn) };
+  };
+  it("is in the same paw from behind, as high and as far out", () => {
+    const front = sword("down", "rest"),
+      back = sword("up", "rest");
+    expect(back.x).toBeCloseTo(200 - front.x, 1);
+    expect(back.y).toBeCloseTo(front.y, 1);
+  });
+  it.each(["down", "left", "up"] as const)(
+    "stays in the paw that strikes, level until the arm is out: %s",
+    (dir) => {
+      // Level, out from the body: to the right in front, else to the left.
+      const { turn } = sword(dir, "raised");
+      const level = dir === "down" ? 0 : 180;
+      expect(Math.abs(Math.abs(turn) - level)).toBeLessThan(12);
+    },
+  );
+});

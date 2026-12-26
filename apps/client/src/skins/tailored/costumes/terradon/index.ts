@@ -18,7 +18,7 @@ export const TERRADON: TailoredCostume = {
     ...headwear(view),
     ...shell(view),
     ...trousersOf(view.dir, WHITE),
-    ...holding(view, sleeves(view), sword(view)),
+    ...holding(sleeves(view), sword(view)),
     body: { over: gown[view.dir] },
   }),
 };

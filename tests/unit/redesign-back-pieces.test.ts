@@ -9,6 +9,8 @@ import {
   creatureSvgRenderer,
   frontPartOrder,
 } from "../../apps/client/src/creature-design";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
+import "../../apps/client/src/skins/tailored";
 import { drawClassic } from "./classic-cast";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
@@ -75,10 +77,13 @@ describe("the sword on a redesigned Terradon's back", () => {
     "has an outlined blade: %s",
     (dir) => {
       redraw("terradon");
+      // As it was: its tailored costume has the sword in its paw.
+      previewUntailored("terradon-hon-viet", true);
       const { layers } = creatureLayers("terradon", dir, "normal", {
         skin: "terradon-hon-viet",
         stage: 1,
       });
+      previewUntailored("terradon-hon-viet", false);
       const blade = [
         ...`${layers.body}${layers.backpiece}${layers.scarf}`.matchAll(
           /<path [^>]*#cfe8ff[^>]*>/g,

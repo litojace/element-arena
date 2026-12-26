@@ -17,21 +17,24 @@ import type { Kit } from "../types";
 const STEEL = { lit: "#ffffff", base: "#cfe2ee", deep: "#7f9db4" },
   GOLD = { lit: "#fff0a8", base: "#f0b63a", deep: "#a86a14" },
   JADE = { lit: "#b6f5cf", base: "#3fb882" };
-/** From the end of its hilt to its point. */
-export function heavenSword(k: Kit, foot: Pt, tip: Pt) {
+/**
+ * From the end of its hilt to its point. Its cord hangs plumb in the picture;
+ * on an arm the rig turns out, `trails`, back from the blade, which is down by then.
+ */
+export function heavenSword(k: Kit, foot: Pt, tip: Pt, trails = false) {
   const long = Math.hypot(tip[0] - foot[0], tip[1] - foot[1]),
     turn = (Math.atan2(tip[1] - foot[1], tip[0] - foot[0]) * 180) / Math.PI,
     GUARD = 25,
     n = (v: number) => +v.toFixed(1);
   const blade = `M${GUARD} -5H${n(long - 11)}Q${n(long - 4)} -4 ${n(long)} 0Q${n(long - 4)} 4 ${n(long - 11)} 5H${GUARD}Z`;
   return group(
-    // The red cord and its tassel hang plumb, however the sword is held.
+    // The red cord and its tassel.
     group(
       line("M0 0V8", "#7d1118", 3) +
         line("M0 0V8", "#e2302b", 1.4) +
         path("M-2 7H2L3.2 14.4H-3.2Z", "#d8262c", ' stroke-width="1.5"') +
         line("M-1 9V13.4M1 9V13.4", "#8d1420", 0.9),
-      `rotate(${(-turn).toFixed(1)})`,
+      `rotate(${trails ? 90 : (-turn).toFixed(1)})`,
     ) +
       k.form(
         blade,

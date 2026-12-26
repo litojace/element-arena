@@ -15,7 +15,10 @@ import { goldenBambooMotif } from "./ultimate-motifs/golden-bamboo";
 import { jadeMortarMotif } from "./ultimate-motifs/jade-mortar";
 import { marchingHorsemenMotif } from "./ultimate-motifs/marching-horsemen";
 import { silkLanternsMotif } from "./ultimate-motifs/silk-lanterns";
+import { lacBirdsMotif } from "./ultimate-motifs/lac-birds";
+import { maiBloomMotif } from "./ultimate-motifs/mai-bloom";
 import { palmHatMotif } from "./ultimate-motifs/palm-hat";
+import { returnedSwordMotif } from "./ultimate-motifs/returned-sword";
 import { lightBehind } from "./light-behind";
 
 /**
@@ -893,15 +896,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xcfe8ff,
     h: 0xf2c14e,
     burst: "spark",
-    draw: (f) => {
-      // The sword rises behind, point up, ringed by gold.
-      const x = f.x + 26 * f.s,
-        top = f.headY - 20 * f.s * f.boost;
-      f.under.fillStyle(f.c, 0.3).fillCircle(x, top + 20 * f.s, 12 * f.s);
-      f.under.lineStyle(3.4 * f.s, f.c, 1).lineBetween(x, top, x, f.body);
-      f.under.lineStyle(2.4 * f.s, f.h, 1).lineBetween(x - 6 * f.s, f.body, x + 6 * f.s, f.body);
-      f.under.lineStyle(3 * f.s, 0x5a3a22, 1).lineBetween(x, f.body, x, f.body + 8 * f.s);
-    },
+    draw: returnedSwordMotif,
   },
   duskveil: {
     name: "Revolving lantern figures",
@@ -955,27 +950,14 @@ const viet: Record<CharacterId, Signature> = {
     c: 0x6a4a1c,
     h: 0xf2c14e,
     burst: "star",
-    draw: (f) => {
-      // Lạc birds of the drum fly round in a ring, beaks forward.
-      for (let i = 0; i < (f.full ? 4 : 2); i++) {
-        const o = orbit(f, i, f.full ? 4 : 2, 3000, 34, 10, -20);
-        const g = on(f, o.front);
-        const d = Math.cos(o.a + Math.PI / 2) > 0 ? 1 : -1;
-        const s = f.s * f.boost;
-        g.fillStyle(f.h, 1).fillTriangle(o.x + d * 8 * s, o.y, o.x - d * 5 * s, o.y - 3 * s, o.x - d * 5 * s, o.y + 3 * s);
-        g.fillStyle(f.c, 1).fillTriangle(o.x - d * 2 * s, o.y, o.x - d * 6 * s, o.y - 7 * s * (0.6 + 0.4 * wave(f.t / 300)), o.x + d * 2 * s, o.y);
-      }
-    },
+    draw: lacBirdsMotif,
   },
   sunbara: {
     name: "Mai in full bloom",
     c: 0xffd84a,
     h: 0xff8a1a,
     burst: "leaf",
-    draw: (f) => {
-      // A great hoa mai opens behind the head.
-      bloomAt(f.under, f.headX, f.headCY - 4 * f.s, 14 * f.s * f.boost, f.c, f.h);
-    },
+    draw: maiBloomMotif,
   },
   astrabun: {
     name: "Jade mortar and pestle",

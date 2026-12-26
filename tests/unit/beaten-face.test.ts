@@ -135,8 +135,9 @@ describe("a beaten champion's face", () => {
         noGround: true,
         chinDown,
       } as any as FxContext;
-      // Sunbara: a tailored costume (Voltkit's Hồn Việt) has no collar light.
-      drawEpicSignature(ctx, `sunbara-${collection}`);
+      // A tailored costume (Sunbara's own Hồn Việt) has no collar light.
+      const wearer = collection === "hon-viet" ? "pangrove" : "sunbara";
+      drawEpicSignature(ctx, `${wearer}-${collection}`);
       return drawn;
     };
     expect(dots(false)).toBe(dots(true) + 1);

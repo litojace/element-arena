@@ -13,7 +13,7 @@ import { sleeves } from "./sleeves";
 export const CINDRAKE: TailoredCostume = {
   dress: (view) => ({
     ...headwear(view),
-    ...holding(view, sleeves(view), bamboo(view)),
+    ...holding(sleeves(view), bamboo(view)),
     body: { over: armor(view.dir) },
   }),
 };
