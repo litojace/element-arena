@@ -72,6 +72,9 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces: it walks backwards
+   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
+  moveAngle?: number;
   dash: boolean;
   jump: boolean;
   victory?: boolean;
