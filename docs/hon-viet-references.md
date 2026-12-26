@@ -235,13 +235,21 @@ These four, too, were read through search excerpts only.
 - **People in feathers** (người hóa trang lông chim) go round the bands of the
   Đông Sơn drums, some with spears, axes and bows; a figure leading a rite wears
   a feathered hat. Đông Sơn breastplates are few: rectangular with loops, or
-  square with holes to tie them by. For the body, later.
+  square with holes to tie them by.
+- **The dress** is that of the woman who is the hilt of the bronze short sword
+  from Núi Nưa (Thanh Hóa): buttons from the neck to the belt, a long narrow
+  skirt with groups of parallel lines and dots, two small circles, and a broad
+  sash whose ends hang to the hem in front and behind.
+- Our choice: the dress in bronze brown with its lines in gold, the sash in the
+  green of old bronze with a sun-star clasp, more circles than the sword has;
+  the wings bare, so they read as wings.
 - Our reading: one upright tuft of tall slim plumes, behind a Lạc bird in flight
   cast in bronze, on a band with the drums' small circles.
 - **Keep away from** feathers fanned or spread along a band: they read
   as the war bonnet of the North American Plains, which this is not.
 
-Sources: [National Museum of History, bulletin](https://baotanglichsu.vn/DataFiles/2026/02/News/Tieng%20Viet/6.2.2026/Thong%20bao%20KH/003.pdf),
+Sources: [the sword from Núi Nưa](https://dsvh.gov.vn/kiem-ngan-nui-nua-3044),
+[National Museum of History, bulletin](https://baotanglichsu.vn/DataFiles/2026/02/News/Tieng%20Viet/6.2.2026/Thong%20bao%20KH/003.pdf),
 [Bùi Văn Liêm, Đông Sơn weapons](https://storage-vnportal.vnpt.vn/vass/6475/FileQuanTriTinTuc/305.V%C5%A8%20KH%C3%8D%20%C4%90%C3%94NG%20S%C6%A0N%20-%20B%C3%99I%20V%C4%82N%20LI%C3%8AM.docx),
 [Musée Cernuschi, a breastplate](https://www.cernuschi.paris.fr/en/node/445).
 
@@ -250,11 +258,17 @@ Sources: [National Museum of History, bulletin](https://baotanglichsu.vn/DataFil
 - **The legend**: the Golden Turtle (Rùa Vàng) rises from Tả Vọng lake and asks
   Lê Lợi for the Dragon King's sword; he holds it out, and the turtle takes it in
   its mouth and dives. The blade is engraved "thuận thiên".
+- **The gown** is a man's áo ngũ thân: a low stand collar, five buttons down the
+  wearer's right, narrow sleeves, slits at both sides, white trousers under it.
+- Our choice: navy, with a gold long-life medallion on the chest and the lake in
+  striped standing water and waves round the hem; gold leaf on the shell's
+  plates, which lies over the gown.
 - Our choice: the turtle holds the sword in its paw, so its face stays clear; a
   gold line stands for the engraving, too small to write; the jade in the hilt;
   the navy khăn đóng, which the skin has always had.
 
-Sources: [An Ninh Thủ Đô](https://www.anninhthudo.vn/chuyen-quanh-ho-guom-post449399.antd),
+Sources: [Nhân Dân, the áo dài](https://nhandan.vn/ao-dai-nam-trong-dong-chay-van-hoa-viet-post640003.html),
+[An Ninh Thủ Đô](https://www.anninhthudo.vn/chuyen-quanh-ho-guom-post449399.antd),
 [VietNamNet](https://vietnamnet.vn/co-nhieu-truyen-thuyet-ve-su-tich-ho-guom-159345.html),
 [the tale as schools tell it](https://loigiaihay.com/su-tich-ho-guom-truyen-co-tich-the-gioi-a182987.html).
 
@@ -262,10 +276,14 @@ Sources: [An Ninh Thủ Đô](https://www.anninhthudo.vn/chuyen-quanh-ho-guom-po
 
 - **Mai vàng**, the South's flower for Tết: five soft yellow petals, small
   stamens, round buds among the first young leaves.
-- Our choice: the spray worn on a red khăn vấn, and the red envelope (bao lì xì)
-  with a coin on it.
+- **The robe** is an áo tấc: five straight panels, a stand collar about 3 cm
+  high, buttons on the wearer's right, and sleeves as long as the body.
+- Our choice: red, for Tết; one branch of mai in gold thread, growing from the
+  hem; the spray worn on a red khăn vấn, and the red envelope (bao lì xì) with a
+  coin on it.
 
-Sources: [Kinh tế Tài chính, mai xuân](https://thitruongtaichinhtiente.vn/mai-xuan-44068.html),
+Sources: [men's gowns under the Nguyễn, photographs](https://www.diendan.org/phe-binh-nghien-cuu/ao-dai-thoi-nguyen-cho-nam-gioi/Bo%20suu%20tap%20ao%20dai%20nam%20trieu%20Nguyen.pdf),
+[Kinh tế Tài chính, mai xuân](https://thitruongtaichinhtiente.vn/mai-xuan-44068.html),
 [Bách Hóa Xanh](https://www.bachhoaxanh.com/kinh-nghiem-hay/hoa-mai-vang-y-nghia-cach-trong-va-cham-soc-hoa-mai-vang-1507686).
 
 ## Wombolder: mùa lúa chín

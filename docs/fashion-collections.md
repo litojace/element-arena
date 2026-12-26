@@ -749,7 +749,7 @@ marks an Epic never has, so its price shows on the fighter itself:
 ## Tailoring for the 2.0 bodies
 
 A tailored costume is drawn on the 2.0 body itself, in the body's own art
-units, so its lines, light and scale are the champion's. The first six are
+units, so its lines, light and scale are the champion's. The first ones are
 Hồn Việt's Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus (25 Dec
 2026; `tailoredSkins()` lists them all). Start the next one
 from this kit (`apps/client/src/skins/tailored/`), not from zero:
@@ -759,6 +759,9 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
 | `types.ts`, `wear.ts`                | What a costume is; putting its pieces on the champion's layers      |
 | `bodice.ts`, `armhole.ts`            | The garment's front or back, and how a sleeve joins it              |
 | `sleeve.ts`                          | A sleeve along the arm's own spine, resting or raised               |
+| `pair-of-sleeves.ts`                 | Both sleeves in every view, at rest and raised                      |
+| `five-panel.ts`, `trousers.ts`       | A five-panel gown's collar, front edge and buttons; trousers        |
+| `holding.ts`                         | Putting what a paw holds under its sleeve                           |
 | `fabric.ts`, `folds.ts`, `pleats.ts` | Silk, cotton and hemp; folds, hems, seams, the head's shade; pleats |
 | `drape.ts`                           | Where a print or a stitch lands on cloth that goes round a body     |
 | `glow.ts`, `ribbon.ts`, `props/`     | What gives light; flying ribbons; hats, lamps, masks, iron, silver  |
@@ -786,6 +789,10 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
   game doesn't draw that layer though every still picture does. From behind
   there is no such layer: draw it with the garment on `body`.
 - A hat worn round the champion's own crest says `ownCrest`.
+- **A raised arm is drawn hanging and turned by the rig**, out to the side in
+  front and forward in profile. A small held thing is left out of that drawing.
+  A long one stays in the paw if it is drawn level there (Terradon's `sword.ts`),
+  so that it stands up once the arm is out.
 - **A sleeve leaves only the paw** of the champion's own arm (`keep`), or fur
   shows at the armhole.
 - **A hem is an edge with a thickness** (`hem`): a turned band, lit along its
