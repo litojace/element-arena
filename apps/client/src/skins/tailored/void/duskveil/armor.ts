@@ -5,7 +5,7 @@ import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
 import type { Kit, Piece, TailorView } from "../../types";
 import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
-import { BLOOD, STEEL, thorn, VELVET } from "./crimson";
+import { CRIMSON, STEEL, thorn, VELVET } from "./crimson";
 
 /** A breastplate drawn in at the waist, a drop of light on the heart. */
 const BREAST: BreastCut = {
@@ -29,7 +29,7 @@ const tabard = (k: Kit, dir: TailorView["dir"]) => {
     side
       ? "M86 142L108 144L111 168L103 163L97 175L91 164L83 168Z"
       : "M86 142H114L119 168L109 163L100 177L91 163L81 168Z",
-    clothFill(k, "tab", BLOOD, [84, 142, 118, 172]),
+    clothFill(k, "tab", CRIMSON, [84, 142, 118, 172]),
     fold(
       k,
       "tf",
@@ -39,7 +39,7 @@ const tabard = (k: Kit, dir: TailorView["dir"]) => {
         [side ? 97 : 100, 176],
       ],
       9,
-      BLOOD,
+      CRIMSON,
     ),
   );
 };
@@ -51,7 +51,7 @@ export const armor =
       k,
       view.dir,
       VELVET,
-      line(HEM, STEEL.rune, 13, 0.32) + line(HEM, BLOOD.base, 7, 0.7),
+      line(HEM, STEEL.rune, 13, 0.32) + line(HEM, CRIMSON.base, 7, 0.7),
     ) +
     harness(k, { steel: STEEL, quilt: VELVET }, view, {
       breast: BREAST,
@@ -63,7 +63,7 @@ export const armor =
             : "translate(100 135) scale(.94)",
         ),
       back: () =>
-        rune(STEEL, "M100 122V150M100 130L90 124M100 130L110 124", 1.5),
+        rune(STEEL, "M94 123Q89 137 99 150M106 123Q111 137 101 150", 1.5),
       hung: tabard,
     });
 
@@ -90,7 +90,7 @@ const claws = (k: Kit) =>
       ),
     )
     .join("");
-/** A wide velvet sleeve lined with blood, two lames down the arm. */
+/** A wide velvet sleeve lined with crimson, two lames down the arm. */
 const sleeve =
   (stage: number): Piece =>
   (k) =>
@@ -98,8 +98,8 @@ const sleeve =
     k.form(
       `${WRAITH_SLEEVE.edge}Z`,
       clothFill(k, "sleeve", VELVET, [116, 120, 150, 156]),
-      flat(WRAITH_SLEEVE.cuff, BLOOD.base) +
-        line("M126 149Q140 154 152 146", BLOOD.light, 1.8, 0.9),
+      flat(WRAITH_SLEEVE.cuff, CRIMSON.base) +
+        line("M126 149Q140 154 152 146", CRIMSON.light, 1.8, 0.9),
       { outline: WRAITH_SLEEVE.edge },
     ) +
     plate(
