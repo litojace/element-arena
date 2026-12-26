@@ -7,35 +7,36 @@ import {
 } from "../../../../../packages/shared/src/raid";
 import { drawBand, drawFade, drawWavy } from "../kit/band";
 import type { Landing } from "../kit/landings";
-import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
+import { clamp, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { drawFlame, FOOT } from "./lantern";
+import { drawFlame } from "./lantern";
+import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
 import {
-  CROWN_LIFE,
+  BURST_LIFE,
   drawBreath,
-  drawCrown,
+  drawBurst,
   drawWake,
   lightWreath,
   spreadOf,
 } from "./ring-show";
 
-export const RING_LIFE = CROWN_LIFE;
+export const RING_LIFE = BURST_LIFE;
 /** How long its flames take to gutter once it has run its way (s). */
 export const GUTTERS = 0.4;
-/** How far apart its flames stand (px). */
-const APART = { high: 40, low: 62 };
-/** How tall they are, and how much taller some; the signature's, so the tallest. */
-const TALL = { grand: [1.6, 1.5], calm: [1.24, 0.53], low: [0.96, 0.41] };
-/** A flame of size 1 is this tall (px). */
-const FLAME = 58;
-/** They stand this far inside of its middle, so none hides its outer edge (px). */
-const STANDS_IN = 14;
-/** Of their height, at the far side: there they rise across the edge. */
-const FAR_SIDE = 0.68;
+/** How far apart its flames rise, and how tall they are (px). */
+const FLAMES = {
+  grand: { apart: 60, tall: 104 },
+  calm: { apart: 66, tall: 80 },
+  low: { apart: 100, tall: 56 },
+};
+/** Its fire stands no further out than this past its middle (px). */
+const STANDS_OUT = 4;
 /** What is left of their height once the ring is wide, where they are tallest. */
-const THINNED = 0.7;
+const THINNED = 0.82;
+/** As it starts they leap this much higher, until it is this wide (px). */
+const LEAPS = { by: 0.55, until: 190 };
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -46,52 +47,24 @@ export const ringsNow = (stage: Stage): Thing[] =>
     radius: r.radius,
   }));
 
-/** The flames in view, evenly round it; the count never jumps as it grows. */
-export function wreath(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
-  const apart = stage.low ? APART.low : APART.high,
-    // Twice as many each time there is room: the new ones rise between the old.
-    want = Math.max(6, (TAU * r.radius) / apart),
-    level = Math.max(0, Math.log2(want / 6)),
-    whole = Math.floor(level),
-    young = smooth((level - whole) / 0.45),
-    count = 6 * 2 ** whole,
-    flames: { x: number; y: number; a: number; size: number; seed: number }[] =
-      [];
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * TAU + 0.2,
-      out = Math.max(0, r.radius - STANDS_IN),
-      x = r.x + Math.cos(a) * out,
-      y = r.y + Math.sin(a) * out;
-    if (!stage.sees(x, y, 30, 80)) continue;
-    // The odd ones came last.
-    const size = whole && i % 2 ? young : 1;
-    flames.push({ x, y, a, size, seed: hash((i * 8192) / count) * 97 });
-  }
-  return flames;
-}
 function drawWreath(
   stage: Stage,
   r: Pick<Thing, "x" | "y" | "radius">,
   high: number,
 ) {
-  const flames = wreath(stage, r),
-    [least, more] = stage.grand ? TALL.grand : stage.low ? TALL.low : TALL.calm,
-    spread = spreadOf(r.radius),
-    tall = stage.grand ? mix(1, THINNED, spread) : 1;
-  if (stage.grand) lightWreath(stage, flames, high, spread);
-  for (const f of flames) {
-    const far = mix(1, FAR_SIDE, clamp(-Math.sin(f.a))),
-      // Never up behind the words that say when to jump.
-      room = Math.max(0, (f.y + 6 - stage.underNotice) / FLAME);
-    drawFlame(stage, f.x, f.y + 6, 0, {
-      size: Math.min(
-        room,
-        (least + more * hash(f.seed)) * f.size * high * tall * far,
-      ),
-      lean: Math.cos(f.a) * 0.3,
-      seed: f.seed,
-    });
-  }
+  const spread = spreadOf(r.radius),
+    leap = 1 + LEAPS.by * (1 - smooth(r.radius / LEAPS.until));
+  if (stage.grand) lightWreath(stage, r, high, spread);
+  lanternRing(stage, {
+    x: r.x,
+    y: r.y,
+    r: r.radius + STANDS_OUT,
+    ...(stage.grand ? FLAMES.grand : stage.low ? FLAMES.low : FLAMES.calm),
+    high: high * (stage.grand ? mix(leap, THINNED, spread) : 1),
+    seed: 5,
+    // The words that say when to jump stay clear of it.
+    ceiling: stage.underNotice,
+  });
 }
 /** Before it goes, flames are lit one by one round its foot. */
 export function ringWarning(stage: Stage, w: RaidWarning) {
@@ -110,16 +83,9 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/**
- * The first of it: a crown of flames, and hot wax under it. Without the crown
- * the wax would lie there bare, a flat oval; the ring itself is start enough.
- */
-export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
-  if (!stage.grand) return;
-  drawCrown(stage, c, age);
-  stage.fx.floorSolid
-    .fillStyle(LANTERN.flame[1], 0.6 * (1 - smooth(age / 0.4)))
-    .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
+/** The first of it: a burst of light under its own flames, which leap up. */
+export function drawRingStart(stage: Stage, { cast, age }: Landing) {
+  if (stage.grand) drawBurst(stage, cast, age);
 }
 /** The soot behind it: how far behind its middle it is gone (px), how dark. */
 const SOOT = { behind: 85, alpha: 0.36, low: { behind: 63, alpha: 0.4 } };

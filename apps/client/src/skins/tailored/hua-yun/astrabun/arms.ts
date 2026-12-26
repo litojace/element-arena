@@ -3,10 +3,10 @@ import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import type { TailoredLayers, TailorView } from "../../types";
-import { MALLET } from "../../wa-no-kokoro/astrabun/arms";
 import { onOpenPalm } from "../../open-palm";
+import { MALLET, malletInPaw } from "../../own-mallet";
 import { medicineMortar } from "../props/medicine-mortar";
-import { GILT, INK, PAW, RED } from "./cloth";
+import { GILT, HANDLE, INK, PAW, RED } from "./cloth";
 
 /**
  * Narrow red sleeves bound in gold: its own mallet in one paw, and on the
@@ -30,13 +30,29 @@ const HELD = {
 export const arms = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
   const dir = view.armsDir === "left" ? "left" : "down",
-    worn = holding(
-      sleeves({ ...view, dir }),
-      onOpenPalm(view, HELD, { fur: PAW }, (k, at) =>
-        slungProp("mortar", medicineMortar(k, at, { ink: INK })),
-      ),
-    );
+    mortar = onOpenPalm(view, HELD, { fur: PAW }, (k, at) =>
+      slungProp("mortar", medicineMortar(k, at, { ink: INK })),
+    ),
+    sleeved = sleeves({ ...view, dir }),
+    worn = holding(sleeved, mortar);
   if (dir === "left" || view.arms === "raised") return worn;
+  if (view.dir === "down")
+    return holding(sleeved, {
+      ...mortar,
+      armR: malletInPaw({
+        fur: PAW,
+        ink: INK,
+        wood: HANDLE,
+        at: [136.4, 158],
+        lean: 22.3,
+        wrist: [138, 144],
+        handle: [
+          [147, 132],
+          [133.9, 164.2],
+        ],
+      }),
+    });
+  // From behind its own paw is right: the handle is beyond it.
   return {
     ...worn,
     armR: { ...worn.armR, keep: `${worn.armR?.keep ?? ""}${MALLET}` },

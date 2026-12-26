@@ -3,11 +3,13 @@ import { fabric } from "../../fabric";
 /** Astrabun's outline in this skin (hua-art.ts), and its paws. */
 export const INK = "#110503";
 export const PAW = {
-  lit: "#fbe6cb",
-  mid: "#eb9378",
-  deep: "#b35848",
+  lit: "#fffaf4",
+  mid: "#fbe4d8",
+  deep: "#e8a893",
   ink: INK,
 };
+/** Its mallet's handle, as this skin paints it. */
+export const HANDLE = { base: "#c8402e", ink: "#4a0f0c" };
 /** The robe under the armor, as the clay toy is painted. */
 export const RED = fabric("cotton", "#cc2f2b", {
     light: "#ff8a6e",

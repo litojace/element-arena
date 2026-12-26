@@ -1,6 +1,6 @@
 import type { Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
-import type { ClosedPaw } from "../closed-paw";
+import { gripOn, type ClosedPaw } from "../closed-paw";
 import { inPawOut } from "../paw-out";
 import type { Kit, TailoredLayers, TailorView } from "../types";
 
@@ -32,10 +32,9 @@ export const onStick = (
   const dir: RedesignView = view.armsDir,
     at = dir === "up" ? turned(down) : dir === "left" ? left : down,
     { top, foot, paw, wrist } = at;
-  const lean = (Math.atan2(top[0] - foot[0], foot[1] - top[1]) * 180) / Math.PI;
   return inPawOut(
     view,
-    { fur, at: paw, lean: +lean.toFixed(1), wrist, size },
+    { fur, at: paw, lean: gripOn(foot, top, 0).lean, wrist, size },
     (k) => held(k, at),
   );
 };

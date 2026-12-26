@@ -1,6 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { hash, type G } from "../../fx-kits";
-import type { FireTones } from "../../ultimate-fx/flames";
+import type { FireTones } from "../../fire/tones";
 import { SQ, type Pt } from "../../ultimate-fx/solids";
 
 /** Cooled crust, as thick as a paving stone, with fire on its broken side. */

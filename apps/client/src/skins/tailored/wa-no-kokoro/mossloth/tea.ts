@@ -4,6 +4,7 @@ import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
 import type { SleevedArm } from "../../pair-of-sleeves";
+import { closedOn, gripOn, type HandOf } from "../../closed-paw";
 import { onOpenPalm, type OnPalm } from "../../open-palm";
 import { sleevesPawOut } from "../../paw-out";
 import { teaBowl, teaWhisk } from "../../props/tea-things";
@@ -47,17 +48,17 @@ export const OUT: Record<"front" | "side", SleevedArm> = {
 const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.76, out: OUT });
 
 interface Held {
-  whisk: { foot: Pt; tip: Pt };
+  whisk: { foot: Pt; tip: Pt; wrist: Pt };
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    whisk: { foot: [137, 171], tip: [161, 133] },
+    whisk: { foot: [137, 171], tip: [161, 133], wrist: [135, 145] },
   },
   left: {
-    whisk: { foot: [101, 170], tip: [66, 133] },
+    whisk: { foot: [101, 170], tip: [66, 133], wrist: [98, 148] },
   },
   up: {
-    whisk: { foot: [63, 171], tip: [39, 133] },
+    whisk: { foot: [63, 171], tip: [39, 133], wrist: [65, 145] },
   },
 };
 /** The bowl stands on the open palm of the other. */
@@ -67,20 +68,28 @@ const OFFERED: Record<"down" | "left", OnPalm> = {
 };
 /** From the middle of the bowl's mouth down to its foot. */
 const BOWL_TALL = 13.4;
+/** Low on its bamboo handle, clear of the tines. */
+const WHISK_GRIP = 0.2;
 const inPaws = (view: TailorView): TailoredLayers => {
   const { dir } = view,
     { whisk } = HELD[dir];
-  const stirs = {
-    under: (k: Parameters<typeof teaWhisk>[0]) =>
-      slungProp("whisk", teaWhisk(k, whisk.foot, whisk.tip)),
-  };
+  const { foot, tip, wrist } = whisk;
+  const stirs = (arm: HandOf["arm"]) =>
+    closedOn(
+      { dir, arm },
+      { ...PAW, ...gripOn(foot, tip, WHISK_GRIP), wrist, size: 1.05 },
+      (k) => slungProp("whisk", teaWhisk(k, foot, tip)),
+    );
   const offers = onOpenPalm(
     view,
     OFFERED,
     { ...PAW, size: 0.95 },
     (k, [x, y]) => slungProp("bowl", teaBowl(k, [x, y - BOWL_TALL])),
   );
-  return { ...offers, ...(dir === "up" ? { armL: stirs } : { armR: stirs }) };
+  return {
+    ...offers,
+    ...(dir === "up" ? { armL: stirs("armL") } : { armR: stirs("armR") }),
+  };
 };
 export const arms = (view: TailorView): TailoredLayers =>
   holding(sleeves(view), inPaws(view));
