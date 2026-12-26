@@ -5,17 +5,19 @@
  * a battle's quick chat and on the Plaza's wheel (sticker-picks.ts). A
  * player with no stickers has neither the chip nor the tray. The newest
  * chapter's come first; picking starts with the ones already picked. A pack
- * not looked at yet wears the "new" mark: on the chip, then on its stickers
- * for as long as the tray stays open (new-packs.ts).
+ * not looked at yet is marked NEW (docs/new-marks.md): quietly on the chip,
+ * and on its stickers until one of them is tapped.
  */
 import {
   newestFirst,
+  stickerById,
   STICKER_PICKS,
   type Sticker,
 } from "../../../../packages/shared/src/stickers";
 import { t } from "../i18n";
 import { esc } from "../ui/components";
-import { newStickers, noteStickersSeen } from "../story/stickers/new-packs";
+import { showItemMark, showWayMark } from "../new-marks/live-marks";
+import type { NewItems } from "../new-marks/new-items";
 import { stickerUrl } from "../story/stickers/sticker-pictures";
 import { pickedStickers, togglePick } from "../story/stickers/sticker-picks";
 import { stickerMarkup, stickerName } from "../story/stickers/sticker-view";
@@ -26,24 +28,26 @@ export interface StickerTray {
   element: HTMLElement;
   /** What the player owns now; `usable` while something can be sent. */
   sync(owned: readonly Sticker[], usable: boolean): void;
+  /** The player's NEW marks changed. */
+  markNew(): void;
   close(): void;
 }
 
-/** The game's own "new" mark (themes/poster/badges.css). */
-const NEW = '<i class="lobby-badge is-new" aria-hidden="true"></i>';
 const named = (name: string, isNew: boolean) =>
   isNew ? `${name} (${t("storystickers.new")})` : name;
+/** A sticker's pack, the thing the player received. */
+const packOf = ({ id }: Sticker) => stickerById(id)!.pack.item;
 
-export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
+export function stickerTray(
+  send: (sticker: Sticker) => void,
+  news: Pick<NewItems, "ids" | "looked">,
+): StickerTray {
   /** The player's stickers, newest chapter first. */
   let owned: readonly Sticker[] = [];
   let picking = false;
   /** While picking: those picked when it began, then the rest. The order
    * holds until it ends, so none moves from under a finger. */
   let choices: readonly Sticker[] = [];
-
-  /** The new ones in the open tray, marked until it closes. */
-  let fresh: readonly Sticker[] = [];
 
   const chip = document.createElement("button");
   chip.type = "button";
@@ -55,17 +59,32 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
   element.setAttribute("aria-label", t("storystickers.title"));
   element.hidden = true;
 
-  /** The chip's picture: the newest sticker, marked while one is new. */
+  const isNew = (s: Sticker) => news.ids().has(packOf(s));
+  /** The chip's picture: the newest sticker. */
   function renderChip() {
-    const isNew = element.hidden && newStickers(owned).length > 0;
-    chip.innerHTML = owned.length
-      ? stickerMarkup(owned[0]!.id) + (isNew ? NEW : "")
-      : "";
-    chip.setAttribute("aria-label", named(t("storystickers.title"), isNew));
+    chip.innerHTML = owned.length ? stickerMarkup(owned[0]!.id) : "";
   }
-  function render() {
-    fresh = [...fresh, ...newStickers(owned)];
-    noteStickersSeen(owned);
+  /** The NEW marks, set where they stand so they fade; `still`: the tray was
+   * drawn again under them. */
+  function markNew(still = false) {
+    const any = owned.some(isNew);
+    showWayMark(chip, any);
+    chip.setAttribute("aria-label", named(t("storystickers.title"), any));
+    for (const button of Array.from(
+      element.querySelectorAll<HTMLElement>("[data-sticker]"),
+    )) {
+      const sticker = owned.find((s) => s.id === button.dataset.sticker);
+      const fresh = !!sticker && isNew(sticker);
+      showItemMark(button, fresh, still);
+      // Stays once set, so the sticker doesn't grow under the finger.
+      if (fresh) button.classList.add("is-marked");
+      button.setAttribute(
+        "aria-label",
+        named(stickerName(button.dataset.sticker!), fresh),
+      );
+    }
+  }
+  function render(still = false) {
     const picked = pickedStickers(owned).map((s) => s.id);
     element.innerHTML = `<header><b>${esc(picking ? t("storystickers.picked", { n: picked.length, max: STICKER_PICKS }) : t("storystickers.title"))}</b><button type="button" class="chat-sticker-pick" aria-pressed="${picking}">${esc(picking ? t("storystickers.done") : t("storystickers.pick"))}</button></header><div class="chat-sticker-grid">${(picking
       ? choices
@@ -73,17 +92,16 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
     )
       .map(
         (s) =>
-          `<button type="button" data-sticker="${s.id}" aria-label="${esc(named(stickerName(s.id), fresh.includes(s)))}"${picking ? ` aria-pressed="${picked.includes(s.id)}"` : ""}>${stickerMarkup(s.id)}${fresh.includes(s) ? NEW : ""}</button>`,
+          `<button type="button" data-sticker="${s.id}" aria-label="${esc(stickerName(s.id))}"${picking ? ` aria-pressed="${picked.includes(s.id)}"` : ""}>${stickerMarkup(s.id)}</button>`,
       )
       .join("")}</div>`;
+    markNew(still);
   }
   function setOpen(open: boolean) {
     if (open === !element.hidden) return;
     picking = false;
-    fresh = [];
     if (open) render();
     element.hidden = !open;
-    renderChip();
     chip.setAttribute("aria-expanded", String(open));
   }
   chip.addEventListener("click", () => setOpen(element.hidden));
@@ -93,19 +111,20 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
       picking = !picking;
       const picked = pickedStickers(owned);
       choices = [...picked, ...owned.filter((s) => !picked.includes(s))];
-      render();
+      render(true);
       return;
     } else {
       const id =
         pressed.closest<HTMLElement>("[data-sticker]")?.dataset.sticker;
       const sticker = owned.find((s) => s.id === id);
       if (!sticker) return;
+      news.looked([packOf(sticker)]);
       if (!picking) return send(sticker);
       togglePick(owned, sticker.id);
     }
     // Drawn again in place: the list keeps where it was scrolled to.
     const scrolled = element.querySelector(".chat-sticker-grid")!.scrollTop;
-    render();
+    render(true);
     element.querySelector(".chat-sticker-grid")!.scrollTop = scrolled;
   });
 
@@ -118,12 +137,14 @@ export function stickerTray(send: (sticker: Sticker) => void): StickerTray {
         now.map((s) => s.id).join() !== owned.map((s) => s.id).join();
       owned = now;
       if (changed) {
-        if (!element.hidden) render();
         renderChip();
+        if (!element.hidden) render(true);
       }
+      markNew();
       chip.hidden = !now.length;
       if (!now.length || !usable) setOpen(false);
     },
+    markNew: () => markNew(),
     close: () => setOpen(false),
   };
 }

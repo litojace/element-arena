@@ -10,6 +10,7 @@ import {
   said,
   type StickerScreen,
 } from "./sticker-page";
+import { shopServer } from "./shop-server";
 import { layoutProblems } from "./ui-measure";
 
 // The finale's stickers show Fawnfare, so whoever hasn't finished the
@@ -51,6 +52,7 @@ const storyOf = (viewer: Viewer): StoryState | null =>
 
 async function openedBy(browser: Browser, viewer: Viewer) {
   const at = await opened(browser, SIZE, PACKS);
+  await shopServer(at.page, { owned: PACKS, fresh: ["stickers-finale"] });
   await at.page.addInitScript((story) => {
     (window as any).__story = story;
   }, storyOf(viewer));
@@ -172,9 +174,6 @@ for (const viewer of VIEWERS) {
       expect(await holdsIt(page)).toBe(sees);
       // Finished while the chat is open: the line and the tray show it now.
       if (viewer === "not finished") {
-        // (The tray opened again, so chapter 1's is new no more.)
-        await page.click(".chat-chip.is-stickers");
-        await page.click(".chat-chip.is-stickers");
         await page.evaluate(async () => {
           // @ts-expect-error served by the visual harness
           (await import("/sticker-packs.ts")).finishFinale();
@@ -282,7 +281,7 @@ for (const viewer of VIEWERS) {
   });
 }
 
-test("a pack is new on the chip until the tray has shown it", async ({
+test("a pack is new until one of its stickers is tapped", async ({
   browser,
 }, info) => {
   const { context, page } = await openedBy(browser, "not finished");
@@ -292,12 +291,9 @@ test("a pack is new on the chip until the tray has shown it", async ({
     await page.click("#chat-button");
     const chip = page.locator(".chat-chip.is-stickers");
     const mark = chip.locator(".is-new");
-    // Theirs since before: new once, then never again.
-    await expect(mark).toHaveCount(1);
-    await chip.click();
-    await chip.click();
+    // One they own but may not see yet: nothing tells of it.
+    await expect(chip).toHaveAccessibleName("Stickers");
     await expect(mark).toHaveCount(0);
-    // The finale finished, the tray closed: the mark is back.
     await page.evaluate(async () => {
       // @ts-expect-error served by the visual harness
       (await import("/sticker-packs.ts")).finishFinale();
@@ -308,15 +304,24 @@ test("a pack is new on the chip until the tray has shown it", async ({
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
     await snap(page, info, "secret-new-on-chip");
     await chip.click();
-    await expect(page.locator(".chat-stickers .is-new")).toHaveCount(4);
+    const marked = page.locator(".chat-stickers .is-new:not(.is-gone)");
+    // Opening the tray is no look at the pack.
+    await expect(marked).toHaveCount(4);
     await chip.click();
     await chip.click();
-    await expect(page.locator(".chat-stickers .is-new")).toHaveCount(0);
-    expect(
-      await page.evaluate(() =>
-        JSON.parse(localStorage.getItem("ea-sticker-packs-seen")!),
-      ),
-    ).toEqual(["stickers-c1", "stickers-finale"]);
+    await expect(marked).toHaveCount(4);
+    await page.click('[data-sticker="finale-hug"]');
+    await expect(marked).toHaveCount(0);
+    await expect(chip).toHaveAccessibleName("Stickers");
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (window as any).__shop.calls.filter(
+            ([kind]: string[]) => kind === "seen",
+          ),
+        ),
+      )
+      .toEqual([["seen", ["stickers-finale"]]]);
   } finally {
     await context.close();
   }

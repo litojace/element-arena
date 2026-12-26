@@ -173,7 +173,7 @@ export function followRoomSnapshots(
     )
       recoverSnapshotMeta(snapshot.code, snapshot.metaRev);
     scene()?.observeSnapshot(state, previous);
-    pwa.sync();
+    pwa.snapshot();
     const receivedAt = performance.now();
     remoteFrames.add(state, receivedAt);
     netMeter.snapshot(

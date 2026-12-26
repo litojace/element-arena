@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { CharacterId } from "@arena/shared";
+import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
+import { CLASSIC } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { partLayout, partsFor } from "../../apps/client/src/animation/assets";
 import {
@@ -9,6 +10,7 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { isNearEar } from "../../apps/client/src/champion-redesign/near-ear";
 
 // Owner, 9 Dec: Pyranda's ears, zoomed in while they swayed, had a gap
 // where they met the head, and the ear's bottom had no outline, as if cut.
@@ -92,6 +94,8 @@ function layers(
 async function faults(
   page: Page,
   cases: { name: string; layers: Layer[]; stalks?: boolean }[],
+  sways = SWAYS,
+  stretch = STRETCH,
 ) {
   return page.evaluate(
     async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE }) => {
@@ -121,13 +125,19 @@ async function faults(
         const images = new Map<string, HTMLImageElement>();
         // Antennae: only the stalks meet the head (data-stalk); the fronds
         // along them float on purpose.
-        const only = (svg: string) => {
+        // Drawn stalks only: a skin's pattern keeps a copy of its part as a mask.
+        const STALK = "[data-stalk]:not(mask *, clipPath *, defs *)";
+        const only = (svg: string, nth?: number) => {
           const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
           for (const el of [
             ...doc.querySelectorAll("path, circle, ellipse, rect, polygon"),
           ])
             if (!el.hasAttribute("data-stalk") && !el.closest("defs"))
               el.remove();
+          if (nth !== undefined)
+            doc
+              .querySelectorAll(STALK)
+              .forEach((el, i) => i !== nth && el.remove());
           return new XMLSerializer().serializeToString(doc);
         };
         for (const l of layers)
@@ -174,6 +184,31 @@ async function faults(
           }
         const cx = sx / n,
           cy = sy0 / n;
+        if (stalks) {
+          // Each stalk alone: its root stays on the head through the sway.
+          let seen = 0;
+          for (const l of ears) {
+            const n = new DOMParser()
+              .parseFromString(l.svg, "image/svg+xml")
+              .querySelectorAll(STALK).length;
+            for (let i = 0; i < n; i++, seen++) {
+              images.set(l.part, await load(only(l.svg, i)));
+              for (const rot of SWAYS)
+                for (const st of STRETCH) {
+                  const e = canvas((g) => put(g, l, rot, st));
+                  let on = 0;
+                  for (let p = 3; p < e.length; p += 4)
+                    if (e[p] > 128 && h[p] > 128) on++;
+                  if (on < 6 * K * K)
+                    out.push(
+                      `${name} stalk ${i} sway ${rot} stretch ${st}: ${on} px of it on the head`,
+                    );
+                }
+            }
+            images.set(l.part, await load(only(l.svg)));
+          }
+          if (seen < 2) out.push(`${name}: ${seen} stalks found`);
+        }
         for (const rot of SWAYS)
           for (const st of STRETCH) {
             const e = canvas((g) => ears.forEach((l) => put(g, l, rot, st)));
@@ -254,8 +289,8 @@ async function faults(
     },
     {
       cases,
-      SWAYS,
-      STRETCH,
+      SWAYS: sways,
+      STRETCH: stretch,
       K,
       FRAME,
       MEASURE: !!process.env.EAR_JOINT_MEASURE,
@@ -283,13 +318,68 @@ for (const id of TUCKED)
         (s) => ({ skin: s.id }) as SkinLook,
       ),
     ];
-    const cases = looks.flatMap((look) =>
-      DIRS.map((dir) => ({
-        name: `${id} ${look?.skin ?? "own look"} ${dir}`,
-        layers: layers(id, dir, look),
-        stalks: id === "lumoth",
-      })),
-    );
+    const cases = looks
+      .flatMap((look) =>
+        DIRS.map((dir) => ({
+          name: `${id} ${look?.skin ?? "own look"} ${dir}`,
+          layers: layers(id, dir, look),
+          stalks: id === "lumoth",
+        })),
+      )
+      // An ear that comes out of a hat barely sways: looked at below.
+      .filter(({ layers }) => !layers.some(({ svg }) => isNearEar(svg)));
     expect(cases.length).toBeGreaterThan(40);
     expect(await faults(page, cases)).toEqual([]);
+  });
+
+// The near ear over a hat it comes out of (champion-redesign/near-ear.ts) is
+// the one ear cut along the head: LEAD's exception, 25 Dec 2026, to the owner's
+// rule of 9 Dec above. The hat holds it to 0.04 rad (rig-limbs.ts `holdInHat`);
+// its cut root stays on the head's line half as far again. Looked at without
+// the whole ear that stands behind it, which would hide a gap.
+/** Without the ribbon tied over it (Voltkit, Arirang), which stands off the head. */
+const bareEar = (svg: string) =>
+  svg.replace("data-over-ear", 'display="none" data-over-ear');
+const HELD_SWAYS = [-0.06, -0.04, 0, 0.04, 0.06];
+if (!CLASSIC)
+  test("the near ear over a hat keeps its root on the head", async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await page.setContent("<!doctype html><title>ears</title>");
+    const cases = CHAMPION_SKINS.flatMap((s) =>
+      (["left", "right"] as const).map((dir) => ({
+        name: `${s.id} ${dir}`,
+        layers: layers(s.champion as CharacterId, dir, { skin: s.id })
+          .filter(({ part, svg }) => part === "head" || isNearEar(svg))
+          .map((l) => (l.part === "ears" ? { ...l, svg: bareEar(l.svg) } : l)),
+      })),
+    ).filter(({ layers }) => layers.length > 1);
+    // Forty skins, facing either way.
+    expect(cases).toHaveLength(80);
+    expect(await faults(page, cases, HELD_SWAYS, [1, 1.06])).toEqual([]);
+  });
+
+// Every 2.0 champion's ears stand behind its head, so all of them are looked
+// at, as far as the rig really turns them (measured over every pose of
+// champion-animation.spec.ts, 23 Dec 2026: 0.22 rad and 1.06x for Astrabun,
+// Voltkit and Tidefin, 0.09 rad for the rest). Not Tidefin: the scallops of
+// its gills count as gaps (see the top of this file); looked at by eye.
+if (!CLASSIC)
+  test("every redesigned champion's ears stay joined to the head", async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await page.setContent("<!doctype html><title>ears</title>");
+    const cases = FIGHTER_IDS.filter(
+      (id) => id !== "tidefin" && !TUCKED.includes(id),
+    ).flatMap((id) =>
+      DIRS.map((dir) => ({
+        name: `${id} own look ${dir}`,
+        layers: layers(id, dir, null),
+      })),
+    );
+    expect(
+      await faults(page, cases, [-0.22, -0.09, 0, 0.09, 0.22], [1, 1.06]),
+    ).toEqual([]);
   });

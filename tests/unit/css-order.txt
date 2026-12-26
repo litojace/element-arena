@@ -41,7 +41,6 @@ cosmetic-fx.css
 quick-match.css
 battle-coach.css
 screens/roster.css
-result-rewards.css
 chat/chat.css
 ui/aero.css
 ui/light-effects.css

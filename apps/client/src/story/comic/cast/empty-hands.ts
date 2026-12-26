@@ -13,6 +13,9 @@ import {
   type RigAsset,
 } from "../../../animation/assets";
 
+import { renameEmpty } from "../../../animation/empty-art";
+import { renameMirrored } from "../../../animation/mirrored-art";
+
 /** After a texture's key: the part without its held piece. */
 const EMPTY = "~empty-handed";
 const SVG = "data:image/svg+xml;base64,";
@@ -40,6 +43,11 @@ export function emptyHandedAssets(champion: CharacterId): RigAsset[] {
   });
   if (!held)
     throw new Error(`empty-hands: ${champion}'s art marks nothing it holds`);
+  const emptied = (key: string) => key + EMPTY,
+    ownLook = (key: string) =>
+      key.startsWith(`rig-${champion}-`) && !key.includes("~");
+  renameMirrored(own, emptied);
+  renameEmpty(ownLook, emptied);
   made.set(own, assets);
   return assets;
 }

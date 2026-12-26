@@ -25,6 +25,7 @@ import { t } from "../i18n";
 import { teamOf } from "../room/teams";
 import { toast } from "./toast";
 import { mailbox } from "./mail-wiring";
+import { newItems } from "./new-marks-wiring";
 import { sayClaimed } from "./mail-claimed";
 import type { ChatDeps as Deps } from "../main";
 
@@ -40,6 +41,7 @@ import type { ChatDeps as Deps } from "../main";
 let chat!: Deps["chat"], battleChat!: Deps["battleChat"];
 export function bindChat(deps: Deps) {
   ({ chat, battleChat } = deps);
+  newItems().onChange(() => chat.markNew());
 }
 
 /** The server's key for notifications (null: it sends none). */
@@ -69,6 +71,7 @@ export function chatHooks(socket: Socket): ChatHooks {
       return reply.ok && Array.isArray(reply.friends) ? reply.friends : null;
     },
     stickers: myStickers,
+    newItems: newItems(),
     read: (to) => {
       if (socket.connected) socket.emit("chat-read", { to });
     },

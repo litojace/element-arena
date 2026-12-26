@@ -6,6 +6,13 @@ and the version together that day, and `FOUNDER_PACK_ENABLED` is `on` on
 Render since 1:31 AM PT. The website, the browser game and the
 Android app sell none.
 
+**Not sold in the 27 EU countries** since 25 Dec 2026 (PT): the owner took
+them off the pack's Availability in App Store Connect ("148 of 175 countries
+or regions selected"; trader status:
+[app-store-listing.md](app-store-listing.md), section 4b). The app stays in
+the EU stores. Apple gives the game no price for the pack there, so the Shop
+shows no Founder card, only Restore Purchases (`founder-card.ts`).
+
 | What         | Value                                                                  |
 | ------------ | ---------------------------------------------------------------------- |
 | Price        | $9.99 USD. The game shows the store's own localized price string.      |
@@ -143,7 +150,8 @@ outside the repo. Nothing here was done by a session.
    - Reference Name: `Founder Pack`;
    - Product ID: `com.litojace.elementarena.founder` (it can never be
      changed or reused, even after deletion);
-   - Price: **$9.99** (USD), availability as the app's;
+   - Price: **$9.99** (USD), availability as the app's, less the 27 EU
+     countries (above);
    - Display Name and Description: the store text below, once approved;
    - **Review screenshot**: the Shop's Founder card in the app, at an iPhone
      screenshot size: `docs/founder/iap-review/founder-iap-2868x1320.png`

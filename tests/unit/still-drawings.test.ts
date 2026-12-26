@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import {
+  OWN_COLOURS,
   meshOf,
   setStillCutter,
 } from "../../apps/client/src/graphics-list/stills";
@@ -69,7 +70,7 @@ it("draws the triangles the drawing would, wherever it is put", () => {
   }
   expect(make).toHaveBeenCalledTimes(1);
   // One short command each is all that is left in the list.
-  expect(g.commandBuffer).toHaveLength(9 * 7);
+  expect(g.commandBuffer).toHaveLength(9 * 8);
   const ours = drawn(g.commandBuffer, 0.5),
     theirs = drawn(live.commandBuffer, 0.5);
   expect(ours.at).toHaveLength(theirs.at.length);
@@ -89,7 +90,7 @@ it("draws another name anew, and lets the oldest go", () => {
   for (const name of [1, 2, 1, 2, 3, 3, 1]) stills.put(g, name, 0, 0, 1, make);
   // 1, 2 and 3 once each, and 1 again once it had gone.
   expect(make).toHaveBeenCalledTimes(4);
-  expect(meshOf(g.commandBuffer.at(-6))!.vertices).toBeGreaterThan(0);
+  expect(meshOf(g.commandBuffer.at(-7))!.vertices).toBeGreaterThan(0);
   stills.put(g, 4, 0, 0, 0, make);
   expect(make, "nothing to see").toHaveBeenCalledTimes(4);
 });
@@ -101,8 +102,8 @@ it("draws it live where Phaser's own renderer reads the list", () => {
   stills.put(g, "thing", 7, 8, 0.5, make);
   stills.put(g, "thing", 7, 8, 0.5, make);
   expect(make.mock.calls).toEqual([
-    [g, 0.5],
-    [g, 0.5],
+    [g, 0.5, OWN_COLOURS],
+    [g, 0.5, OWN_COLOURS],
   ]);
   expect(g.calls.slice(0, 4)).toEqual([
     ["save"],
@@ -117,11 +118,26 @@ it("puts one drawing at any width and height", () => {
     g = layer(),
     box = (g: any, alpha: number) =>
       void g.commandBuffer.push(7, 0x3366cc, alpha, 3, -1, -1, 2, 2);
-  stills.put(g, "box", 100, 50, 1, box, -20, 10);
+  stills.put(g, "box", 100, 50, 1, box, { wider: -20, higher: 10 });
   const { at } = drawn(g.commandBuffer),
     xs = at.filter((_, i) => i % 2 === 0),
     ys = at.filter((_, i) => i % 2 === 1);
   // From 80 to 120 and 40 to 60, seen 2.5 times the size.
   expect([Math.min(...xs), Math.max(...xs)]).toEqual([160, 260]);
   expect([Math.min(...ys), Math.max(...ys)]).toEqual([112.5, 162.5]);
+});
+
+it("puts one drawing in any colour, its own alphas kept", () => {
+  const stills = new StillDrawings<string>(4),
+    g = layer(),
+    live = layer(),
+    box = (g: any, alpha: number, color: number) =>
+      void g.commandBuffer.push(7, color, 0.5 * alpha, 3, 0, 0, 2, 2),
+    make = vi.fn(box);
+  for (const color of [0x3366cc, 0xffcc00]) {
+    stills.put(g, "box", 0, 0, 1, make, { color });
+    box(live, 1, color);
+  }
+  expect(make).toHaveBeenCalledTimes(1);
+  expect(drawn(g.commandBuffer)).toEqual(drawn(live.commandBuffer));
 });

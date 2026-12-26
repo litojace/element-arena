@@ -81,6 +81,9 @@ Pages are keyed on `(played_at, id)`, newest first, ten at a time (at most
 30). The cursor is the database's own timestamp text, microseconds and all:
 a JavaScript `Date` would round them and skip or repeat a match. The first
 page also carries the player's totals and rating for the card's head.
+Each fighter in the totals also says `mastery`, the matches that count for
+mastery (Easy bots don't: `arena_mastery_count`), so a friend's badge is the
+one they see on their own card (migration 20261224230000).
 
 The server (`GET /api/matches/history?player=&kind=&at=&id=`,
 `apps/server/src/match-history.ts`) turns rows into the player's side of

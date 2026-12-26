@@ -10,8 +10,9 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
-import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import { headOutline } from "../../apps/client/src/skins/head-fit";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { withoutMarks } from "./head-shape-measure";
 
 export const HEADWEAR_VIEWS: Facing[] = ["down", "left", "right", "up"];
 /** Parts whose skin pieces are worn on the head. */
@@ -48,12 +49,16 @@ export interface HeadwearArt {
   key: string;
   /** Which of the skin's pieces are measured as headwear (a selector). */
   wear: string;
+  /** It covers the whole skull (skins/full-headwear.ts), the back of it too. */
+  full: boolean;
   /** The head comes out through the hat (Duskveil's hood): only the hat's own height is judged. */
   through: boolean;
   viewBox: string;
+  /** Which way a profile looks: -1 left, 1 right; 0 from the front and behind. */
+  facing: number;
   top: number;
   brow: number;
-  /** The champion's own skull (no skin). */
+  /** The champion's own skull (no skin), without a tuft: a hat takes its place. */
   skull: string;
   /** Every part drawn after the skull, in order, as the skin wears it. */
   over: { part: string; head: boolean; svg: string }[];
@@ -71,7 +76,11 @@ export function headwearArt(
   const viewBox = base().match(/viewBox="([^"]+)"/)![1];
   const order = dir === "down" ? FRONT_ORDER : profilePartOrder(dir, id);
   const from = order.indexOf("head");
-  const shape = HEAD_SHAPE[id][dir];
+  const shape = headOutline({
+    id,
+    side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
+    back: dir === "up",
+  });
   const over = order.slice(from).map((part) => ({
     part,
     head: HEAD_PARTS.includes(part),
@@ -80,11 +89,13 @@ export function headwearArt(
   return {
     key: `${look.skin}/${dir}`,
     wear,
+    full: over.some((o) => o.svg.includes('data-hat="full"')),
     through: over.some((o) => o.svg.includes('data-hat="through"')),
     viewBox,
+    facing: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     top: shape.top,
     brow: shape.brow,
-    skull: base("head", viewBox),
+    skull: withoutMarks(base("head", viewBox)),
     // The head's own layer too: a skin's pieces on it lie over the skull.
     over,
   };
@@ -93,6 +104,9 @@ export function headwearArt(
 export interface HeadwearFit {
   /** Share of the skull's top cap (its first 3 units) the headwear covers. */
   cap: number;
+  /** In profile, the share of the back of the skull it covers: the half away from
+   * the face, from the top to a third of the way from the brow to the chin. */
+  rear: number;
   /** Bare scalp above the brow with headwear below it in its column (units²). */
   scalp: number;
   /** The same, counting only the rows below the headwear's own top edge. */
@@ -176,6 +190,22 @@ export async function measureHeadwear(items: HeadwearArt[]) {
           capAll++;
           if (wear[y * W + x]) capOn++;
         }
+    // The back of the skull: the half away from the face, down past the brow.
+    const chin = Math.floor(skull.lastIndexOf(1) / W),
+      behind = brow + (chin - brow) / 3;
+    let rearAll = 0,
+      rearOn = 0;
+    if (it.facing)
+      for (let y = top; y < behind; y++) {
+        const on: number[] = [];
+        for (let x = 0; x < W; x++) if (skull[y * W + x]) on.push(x);
+        const middle = (on[0] + on[on.length - 1]) / 2;
+        for (const x of on)
+          if ((x - middle) * it.facing < 0) {
+            rearAll++;
+            if (wear[y * W + x]) rearOn++;
+          }
+      }
     // Bare scalp above the brow with headwear below it in the same column.
     let scalp = 0,
       best = 0,
@@ -234,6 +264,7 @@ export async function measureHeadwear(items: HeadwearArt[]) {
     const u = (v: number) => Math.round(v * 10) / 10;
     out[it.key] = {
       cap: capAll ? u(capOn / capAll) : 0,
+      rear: rearAll ? Math.round((rearOn / rearAll) * 100) / 100 : 0,
       scalp: u(scalp / (K * K)),
       scalpIn: u(scalpIn / (K * K)),
       scalpWidth: u(best / K),

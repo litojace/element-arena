@@ -1,9 +1,21 @@
 import { expect, it } from "vitest";
 import {
   cosmeticTier,
+  knownTier,
   tierRank,
 } from "../../packages/shared/src/cosmetic-tier";
-import { LOOK_ITEMS, lookPrice } from "../../packages/shared/src/shop";
+import {
+  CUP_FRAME,
+  JOURNEY_ITEM_BY_ID,
+} from "../../packages/shared/src/journey";
+import { RAID_REWARDS } from "../../packages/shared/src/raid";
+import {
+  CHAMPION_SKIN_BY_ID,
+  CHAMPION_SKINS,
+  LOOK_ITEMS,
+  lookPrice,
+} from "../../packages/shared/src/shop";
+import { STICKER_PACKS } from "../../packages/shared/src/stickers";
 import {
   SHOP_PRICES,
   SHOP_PRICES_1X,
@@ -25,6 +37,28 @@ it("shop pieces follow their rarity, and pricier sets rank higher", () => {
               lookPrice(b, list),
             );
   }
+});
+
+it("a champion's skin has its own rarity, not Common", () => {
+  expect(CHAMPION_SKINS.length).toBeGreaterThan(400);
+  for (const { id } of CHAMPION_SKINS) {
+    const { rarity } = CHAMPION_SKIN_BY_ID[id];
+    expect(cosmeticTier(id), id).toBe(
+      rarity === "mythical" ? "mythic" : rarity,
+    );
+  }
+});
+
+it("no item there is falls through to Common", () => {
+  const ids = [
+    ...CHAMPION_SKINS.map((s) => s.id),
+    ...LOOK_ITEMS.map((i) => i.id),
+    ...RAID_REWARDS.map((r) => r.id),
+    ...Object.keys(JOURNEY_ITEM_BY_ID),
+    ...STICKER_PACKS.map((p) => p.item),
+    CUP_FRAME.id,
+  ];
+  expect(ids.filter((id) => !knownTier(id))).toEqual([]);
 });
 
 it("boss rewards follow how hard they are, and boss frames climb with stars", () => {
@@ -54,5 +88,7 @@ it("journey rewards follow their level (Lv 55–100 Mythical); season pieces are
     expect(cosmeticTier(id), id).toBe("mythic");
   expect(cosmeticTier("season-ember-frame")).toBe("epic");
   expect(cosmeticTier("season-ember-entrance")).toBe("epic");
+  // An id from a newer version than this one.
+  expect(knownTier("unknown")).toBeUndefined();
   expect(cosmeticTier("unknown")).toBe("common");
 });

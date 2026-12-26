@@ -6,6 +6,10 @@ import {
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import {
+  previewUntailored,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_SIGNATURES } from "../../apps/client/src/skins/epic-signature-fx";
 import { SKY_SHIP } from "../../apps/client/src/skins/legend-victories/sky-ship";
 
@@ -69,6 +73,21 @@ const finite = (commands: unknown[][]) =>
             : true,
       ),
   );
+
+/** How often Hồn Việt's gold glint is drawn at the collar in a frame. */
+const collarGlints = (skin: string) => {
+  const { ctx, commands } = frame(1000, true);
+  drawSkinFx(ctx, { ...SKIN_ART[skin], trail: undefined }, 1);
+  return commands.filter(([name, color], i) => {
+    const [next, x] = commands[i + 1] ?? [];
+    return (
+      name === "fillStyle" &&
+      color === 0xffe08a &&
+      next === "fillCircle" &&
+      x === ctx.x
+    );
+  }).length;
+};
 
 describe("Legendary signature effects", () => {
   it("gives each Legendary skin its own signature, and Epics only the small glint", () => {
@@ -647,6 +666,17 @@ describe("Legendary signature effects", () => {
         cast.commands.some(([k, , c]) => k === "lineStyle" && c === 0xffbf3c),
         id,
       ).toBe(true);
+    }
+  });
+
+  it("glints at the collar only where Hồn Việt has a medallion there", () => {
+    const honViet = tailoredSkins().filter((s) => s.endsWith("-hon-viet"));
+    expect(honViet).not.toEqual([]);
+    for (const skin of honViet) {
+      expect(collarGlints(skin), skin).toBe(0);
+      previewUntailored(skin, true);
+      expect(collarGlints(skin), `${skin}, as it was`).toBe(1);
+      previewUntailored(skin, false);
     }
   });
 

@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { calloutPlace } from "../../apps/client/src/battle/ult-callout";
+import {
+  calloutPlace,
+  PLATE_GAP,
+  toPage,
+  toWorld,
+} from "../../apps/client/src/battle/ult-callout";
 
-// The ultimate's name as HTML over the plates (battle/ult-callout.ts): the
-// plates' own world-to-page conversion, kept inside the view.
-describe("the ultimate's name on the page", () => {
+// The ultimate's name keeps its caster's place on the court while the plate
+// it follows is hidden: the plates' own world-to-page conversion, both ways.
+describe("the court's points on the page", () => {
   // An 800×450 canvas at 1.5 CSS px per px, the camera at (1000, 500), 2×.
   const view = {
     x: 1000,
@@ -15,19 +20,68 @@ describe("the ultimate's name on the page", () => {
   };
   const stage = { width: 800, height: 450, zoom: 1.5 };
 
-  it("sits where a plate over the same world point sits, at the camera's scale", () => {
+  it("are where a plate over the same point sits, and come back the same", () => {
     // 50 world px right of and 30 above the camera's middle.
-    const at = calloutPlace(1050, 470, 20, view, stage);
-    expect(at.left).toBe(((1050 - 1000) * 2 + 400) * 1.5);
-    expect(at.top).toBe(((470 - 500) * 2 + 225) * 1.5);
-    expect(at.scale).toBe(3);
+    const at = toPage(1050, 470, view, stage);
+    expect(at).toEqual({
+      x: ((1050 - 1000) * 2 + 400) * 1.5,
+      y: ((470 - 500) * 2 + 225) * 1.5,
+    });
+    expect(toWorld(at.x, at.y, view, stage)).toEqual({ x: 1050, y: 470 });
+  });
+});
+
+describe("the ultimate's name over its caster's head", () => {
+  const size = { width: 160, height: 40 };
+
+  it("is centered right above the caster's plate, wherever that is", () => {
+    for (const over of [
+      { x: 300, y: 185 },
+      { x: 420, y: 240 },
+    ])
+      expect(calloutPlace(over, size, 667)).toEqual({
+        x: over.x,
+        y: over.y - PLATE_GAP - 20,
+      });
   });
 
-  it("moves in from the view's edge so the name and its band stay whole", () => {
-    // The view shows world x 800–1200; the name reaches 100 + 28 each side.
-    const at = calloutPlace(1190, 470, 100, view, stage);
-    expect(at.left).toBe(((1200 - 128 - 1000) * 2 + 400) * 1.5);
-    const left = calloutPlace(790, 470, 100, view, stage);
-    expect(left.left).toBe(((800 + 128 - 1000) * 2 + 400) * 1.5);
+  it("comes in only so far that all of it stays on the screen", () => {
+    expect(calloutPlace({ x: 20, y: 185 }, size, 667).x).toBe(80);
+    expect(calloutPlace({ x: 650, y: 185 }, size, 667).x).toBe(587);
+    expect(calloutPlace({ x: 300, y: 10 }, size, 667).y).toBe(20);
+  });
+
+  const score = { left: 200, right: 460, bottom: 50 };
+
+  it("comes down under the score, whole, over its caster's plate", () => {
+    expect(calloutPlace({ x: 300, y: 60 }, size, 667, [score]).y).toBe(70);
+    // Lower on the court, or beside the score, it stays where it is.
+    for (const over of [
+      { x: 300, y: 185 },
+      { x: 90, y: 60 },
+    ])
+      expect(calloutPlace(over, size, 667, [score])).toEqual(
+        calloutPlace(over, size, 667),
+      );
+  });
+
+  it("clears each part of the score by itself: the note under it is narrower", () => {
+    const note = { left: 280, right: 380, bottom: 90 };
+    // Under the score's end, past the note: only the score counts.
+    expect(calloutPlace({ x: 470, y: 100 }, size, 667, [score, note])).toEqual(
+      calloutPlace({ x: 470, y: 100 }, size, 667),
+    );
+    expect(calloutPlace({ x: 330, y: 100 }, size, 667, [score, note]).y).toBe(
+      note.bottom + 20,
+    );
+  });
+
+  it("slides under the score as its caster walks there, and never jumps", () => {
+    let last = calloutPlace({ x: 90, y: 60 }, size, 667, [score]).y;
+    for (let x = 91; x < 400; x++) {
+      const { y } = calloutPlace({ x, y: 60 }, size, 667, [score]);
+      expect(Math.abs(y - last)).toBeLessThanOrEqual(2);
+      last = y;
+    }
   });
 });

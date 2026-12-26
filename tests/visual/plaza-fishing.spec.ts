@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { plazaGround } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { openPlaza, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
@@ -982,6 +983,7 @@ for (const size of [
           n,
           ring: { x: (toX(l) + toX(r + 1)) / 2, bottom: toY(b + 1) },
           me: { x: w.__plaza.P.x, y: w.__plaza.P.y },
+          character: w.__plaza.P.character as string,
         };
       },
       { x0: D.x0, x1: D.x1, y0: D.y0, y1: D.y1 },
@@ -989,7 +991,8 @@ for (const size of [
     await snap(page, info, `fishing-dock-stand-${name}`);
     expect(at.n, "the ring shows on the dock").toBeGreaterThan(20);
     const mid = { x: (D.x0 + D.x1) / 2, y: (D.y0 + D.y1) / 2 },
-      ringY = at.ring.bottom - 11 - 1.25;
+      // The spot the ring is drawn for: it lies on the champion's own ground.
+      ringY = at.ring.bottom - 11 - 1.25 - plazaGround(at.character).drop;
     // Drawn where the feet are, whoever the champion (drawBody centres the
     // ring, the shadow and the art on them)...
     expect(Math.abs(at.ring.x - at.me.x), JSON.stringify(at)).toBeLessThan(1.5);
@@ -997,8 +1000,9 @@ for (const size of [
     // ... and those a little past the deck's middle toward the water (the
     // stand is 9 px past it), give or take where the walk stopped: never
     // back at 19 px, where it stood before, nor at the very middle. On the
-    // deck's middle line (it was 10 px toward the near edge). The ring is 29 by 11 round the feet (plaza-scene.ts drawBody),
-    // drawn 2.5 px thick: its middle, across and from its lowest edge.
+    // deck's middle line (it was 10 px toward the near edge). The ring is
+    // 29 by 11 round the feet (plaza-scene.ts drawBody), drawn 2.5 px thick:
+    // its middle, across and from its lowest edge.
     const past = at.ring.x - mid.x,
       why = `ring drawn at x ${at.ring.x.toFixed(1)}, the dock's middle ${mid.x} (${JSON.stringify(at)})`;
     expect(past, why).toBeGreaterThan(3);

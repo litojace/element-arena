@@ -77,11 +77,13 @@ def make(cut):
     # The double bobs there: small bubbles, far between.
     bob = even(lowpass(speed(gurgle, 0.9), 3000)[: int(3.4 * SR)], 0.3, 0.5)
     sheet.bed("double-bob", loop(bob, 2.4, 0.6))
-    # It bursts.
+    # It bursts, slumps, and 0.2 s on drops back into its puddle.
+    drops_in = lowpass(cut.load(WATER + "splash_13.ogg", 0.02, 0.4), 5000)
     sheet.once("double-pop", mix(
         (cut.load(POPS + "pop5.ogg"), 0, 0.8),
         (fade(cut.load(WATER + "splash_14.ogg", 0, 0.3), 0, 0.15), 0.01, 0.45),
         (bubble(560, 0.09), 0.03, 0.35),
+        (fade(drops_in, 0.004, 0.2), 0.17, 1.0),
     ))
 
     # The sea pulls back.

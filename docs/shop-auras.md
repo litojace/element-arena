@@ -1,9 +1,9 @@
 # The auras
 
 An aura is worn all match, every match, so it is a thing you like having at
-your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells
-and the 14 players earn are a drawing each, in `apps/client/src/skins/auras/`.
-The Founder pack's keeps its own (`founder-aura-fx.ts`).
+your feet: detailed, calm, and never in anybody's way. The 13 the Shop sells,
+the 14 players earn and the Founder pack's are a drawing each, in
+`apps/client/src/skins/auras/`.
 
 ## The 13 the Shop sells
 
@@ -42,11 +42,26 @@ entrance, finale or frame already shows.
 | Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
 | Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
 | Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other               | `season-aurora.ts` |
-| Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                  | `season-ember.ts`  |
+| Ember Festival  | Season      | Epic      | A paper festival dragon asleep in a ring round you, chin on its tail, a warm light wandering in it | `season-ember.ts`  |
 | Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
 | Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
 
-`auras/index.ts` lists them (`SHOP_AURAS`, `EARNED_AURAS`), and `drawCollectionAura`
+## The Founder pack's
+
+| Aura    | Rarity    | What it is                                                                                                             | File         |
+| ------- | --------- | ---------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Founder | Legendary | A ring of ten little stone arches, each held up by its keystone; lamplight strolls round it and lights a heart in each | `founder.ts` |
+
+It is sold for real money ([founder-pack.md](founder-pack.md)), so its id
+(`founder-aura`) stays: whoever bought the pack wears the new drawing. It is in
+the frame's and the title's midnight indigo and platinum (`founder-heart.ts`).
+Its arches are cut finer in the menus (every joint, a heart on every keystone);
+in a match, where an arch is under 20 pixels wide, a dark line and a pale sill
+set each opening off from the floor. Six on High take 3.03 ± 0.15 ms a frame,
+the Ember aura 3.39 ± 0.13 in the same run, and the aura it replaces took
+2.20 ± 0.15 (a cloud container, 24 Dec 2026).
+
+`auras/index.ts` lists them all (`SHOP_AURAS`, `EARNED_AURAS`, `PACK_AURAS`), and `drawCollectionAura`
 (`collection-fx.ts`) draws them wherever an aura shows: a match, the Plaza, the
 Lobby, the Wardrobe, the Shop and its cards.
 
@@ -63,7 +78,8 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **Never a warning.** No red light lies on the floor, and violet only as part
   of a thing you can name (Nebula's clouds), never as a ring or a patch of its
   own. No ring pulses, nothing closes in. All turn at one slow speed
-  (`aura-turn.ts`).
+  (`aura-turn.ts`); a thing that lies still all the way round (the sleeping
+  dragon) has its light go round at that speed instead.
 - **On the floor, round the body.** What lies on the floor follows how flat the
   floor is drawn (`flat`: 0.2 in the menus, 18/48 on the Plaza, 0.42 on a card,
   0.65 in a match), and must look right on all of them. What goes round is
@@ -145,7 +161,7 @@ draws on its CPU, so only the comparison means anything.
 ## A new aura
 
 1. Draw it in a file of its own in `auras/`, with the tools in `aura-kit.ts`.
-2. Add it to `SHOP_AURAS` or `EARNED_AURAS`, with how far it reaches on a card. The test says so
+2. Add it to `SHOP_AURAS`, `EARNED_AURAS` or `PACK_AURAS`, with how far it reaches on a card. The test says so
    when the reach is wrong. Its description names what is drawn, in all six
    languages.
 3. Look at it on every floor with `aura-bench.spec.ts`, then worn in a match on

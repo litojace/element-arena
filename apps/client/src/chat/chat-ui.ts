@@ -43,6 +43,7 @@ import type { MailboxStore } from "./mailbox";
 import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
 import { mailRows } from "./mailbox-view";
 import { quickLine, refusalLine } from "./quick-line";
+import type { NewItems } from "../new-marks/new-items";
 import { stickerTray } from "./sticker-tray";
 import { stickerElement } from "../story/stickers/sticker-view";
 import { locale, t } from "../i18n";
@@ -72,6 +73,8 @@ export interface ChatHooks {
   read(friendId: string): void;
   /** The comic stickers this player owns (docs/story-stickers.md). */
   stickers(): Sticker[];
+  /** Which of their things are NEW (docs/new-marks.md): sticker packs here. */
+  newItems: Pick<NewItems, "ids" | "looked">;
   /** The signed-in player, or null. */
   me(): { id: string; guest: boolean } | null;
   /** Block a player (it asks first); resolves true once blocked. */
@@ -115,6 +118,8 @@ export interface ChatView {
   placeButton(x: number, y: number): void;
   /** Draw the lines and stickers again: what this player may see changed. */
   redraw(): void;
+  /** The player's NEW marks changed (a sticker pack's). */
+  markNew(): void;
   isOpen(): boolean;
   close(): void;
 }
@@ -200,6 +205,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
   // Comic stickers: their chip leads the quick row, their tray opens under it.
   const stickers = stickerTray(
     (s) => void sendQuick({ quick: s.standIn, sticker: s.id }),
+    hooks.newItems,
   );
   quick.prepend(stickers.chip);
   quick.after(stickers.element);
@@ -990,6 +996,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
       renderLines();
       renderForm();
     },
+    markNew: () => stickers.markNew(),
     isOpen: () => !drawer.hidden,
     close: () => setOpen(false),
   };

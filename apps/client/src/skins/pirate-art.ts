@@ -28,7 +28,7 @@ export const PIRATE_ART: Record<string, SkinArt> = Object.fromEntries(
         // Takes off the held piece its design re-forges (legend-details).
         ...(id === "tidefin" || id === "pyranda" || id === "duskveil" ? { heldOff: true } : {}),
         // Astrabun's mallet becomes a moonsail mast (legend-details-pirates.ts).
-        ...(id === "astrabun" ? { weapon: { handle: "#6a4424", head: "#f4ecd8" } } : {}),
+        ...(id === "astrabun" ? { weapon: { handle: "#6a4424", head: "#f4ecd8", covered: "head" } } : {}),
       } satisfies SkinArt,
     ];
   }),

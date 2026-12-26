@@ -2,10 +2,13 @@ import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type { Palette } from "./skin-art";
+import { armholeOf } from "./armholes";
 import { fashionCut } from "./fashion-fits";
+import { garmentLine, seamed } from "./garment-line";
 import { cutBox, UNDER } from "./rare-fashion";
-import { DESIGNS, aoDaiBack, aoDaiPanel, tailorBack, type Kit } from "./modern-designs";
 import { drape } from "./drape";
+import { isLong } from "./long-garments";
+import { DESIGNS, aoDaiBack, aoDaiPanel, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import "./modern-viet";
@@ -200,19 +203,33 @@ function star(x: number, y: number, r: number, n: number, inner = 0.45) {
   return d + "Z";
 }
 
+/**
+ * What a costume's front is cut from, and the metal it is edged in, for what
+ * else is sewn from the same cloth (sleeves.ts). None: it has no cut cloth.
+ */
+export function outfitCloth(theme: ModernTheme, id: CharacterId, p: Palette) {
+  let cloth: string | undefined;
+  modernOutfit(theme, id, "down", p, { cx: 100, top: 40 }, (kit) => (cloth = kit.cloth));
+  return cloth ? { cloth, trim: legendTrim(theme, id)?.band } : null;
+}
+
 export function modernOutfit(
   theme: ModernTheme,
   id: CharacterId,
   dir: Facing,
   p: Palette,
   head: { cx: number; top: number },
+  seen?: (kit: Kit) => void,
 ): [CreaturePart, string][] {
   const look = LOOK[id];
   const side = dir === "left" ? -1 : dir === "right" ? 1 : 0;
   const back = dir === "up";
   const bx = 100 + side * 7;
-  const cut = fashionCut(id, dir, "wayfarer");
-  const box = cutBox(cut);
+  const long = isLong(theme, id);
+  const cut = fashionCut(id, dir, "wayfarer", long);
+  // Measured on the hip-length cut, so that a robe's belt stays at the waist.
+  const box = cutBox(fashionCut(id, dir, "wayfarer"));
+  const hem = long ? cutBox(cut).y1 - box.y1 : 0;
   const L = bx + box.x0,
     R = bx + box.x1,
     T = box.y0,
@@ -247,26 +264,39 @@ export function modernOutfit(
   const clipId = `modern-${theme}-${id}-${dir}`;
   const trim = legendTrim(theme, id);
   const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
+  /** The line round a cut, open where this outfit's sleeves come out from under it. */
+  const lineRound = (d: string) => {
+    const sewnFrom = back ? outfitCloth(theme, id, p)?.cloth : kit.cloth;
+    return garmentLine(id, dir, d, sewnFrom ? armholeOf(theme, id) : "bare");
+  };
   // Clipped to the garment, so only the inner half of each stroke shows.
-  const edge = trim
-    ? onCut(path(cut, "none", trim.bevel, 5)) +
-      (trim.glow ? lume("pulse", onCut(path(cut, "none", trim.band, 3.2)), 1, trim.band) : onCut(path(cut, "none", trim.band, 3.2)))
+  const edgeOn = (edgeLine: string) => trim
+    ? onCut(path(edgeLine, "none", trim.bevel, 5)) +
+      (trim.glow ? lume("pulse", onCut(path(edgeLine, "none", trim.band, 3.2)), 1, trim.band) : onCut(path(edgeLine, "none", trim.band, 3.2)))
     : epic
       ? // Epic: topstitching in the cloth's own light, inside a shaded edge.
-        onCut(`<path d="${cut}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`) +
-        onCut(`<path d="${cut}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`)
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`) +
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`)
       : "";
-  const garment = (svg: string) =>
-    `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edge}</g>` +
-    onCut(path(cut, "none", ink, 1.2));
+  /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
+  const cutOf = (d: string, fill: string) => {
+    const { line: open, seam } = lineRound(d);
+    return open === d ? path(d, fill) : path(d, fill, "none") + seamed(seam) + path(open, "none");
+  };
+  const garment = (svg: string) => {
+    const { line: open, seam } = lineRound(cut);
+    return `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edgeOn(open)}</g>` +
+      onCut(seamed(seam)) + onCut(path(open, "none", ink, 1.2));
+  };
   const hx = head.cx,
     ht = Math.max(head.top, 16);
   const ox = side * 4;
   // A champion's own design in this collection, where one is drawn.
   const design = DESIGNS[theme]?.[id];
-  const kit: Kit = { id, side, back, hx, ht, C, T, B, W, L, R, ink, put, path, line, circle, rect, lume, garment, star, epic };
+  const kit: Kit = { id, side, back, hx, ht, C, T, B, hem, W, L, R, ink, put, path, line, circle, rect, lume, garment, cutOf, star, epic };
   if (design) {
     design(kit);
+    seen?.(kit);
     if (trim && !back && !CLASP_SKIP.has(`${theme}:${id}`)) {
       const [x, y] = [C + side * 5, T + 5];
       put("body", `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${legendClasp(theme, x, y, trim.band, ink, { path, circle, rect, lume })}</g>`);

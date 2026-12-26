@@ -11,8 +11,13 @@ export const SHADOPUS_SOUNDS: ChampionSounds = {
     "tentacle-lash": {
       cast: { clips: ["lash-1", "lash-2", "lash-3"], db: LEVEL.basic },
     },
-    // A squirt and a gloop.
-    "ink-jet": { cast: { clips: ["ink-squirt"], db: LEVEL.skill } },
+    // A squirt and a gloop; "splat" where it lands.
+    "ink-jet": {
+      cast: { clips: ["ink-squirt"], db: LEVEL.skill },
+      shots: {
+        land: { clips: ["ink-splat-1", "ink-splat-2"], db: LEVEL.landing - 3 },
+      },
+    },
     // A swish and a stab, suckers popping off.
     "ink-strike": { cast: { clips: ["strike"], db: LEVEL.skill } },
     // "Poof". Hidden, it is silent to everybody else: only its own player

@@ -325,13 +325,16 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),
       ).toBe("poster");
+      // The picture first: an ultimate's name is only up for a moment, and the
+      // check below takes longer than that on a slow machine.
+      const picture = EYES.has(scene.name)
+        ? await eyesOpenShot(page)
+        : await page.screenshot();
       // No word in a fallback font (font-fallback.ts); in the languages
       // scene (Japanese) only the CJK letters may use the system's fonts.
       await assertNoFontFallback(page, `readme ${scene.name}`);
       mkdirSync(OUT, { recursive: true });
-      if (EYES.has(scene.name))
-        writeFileSync(`${OUT}/${scene.name}.png`, await eyesOpenShot(page));
-      else await page.screenshot({ path: `${OUT}/${scene.name}.png` });
+      writeFileSync(`${OUT}/${scene.name}.png`, picture);
     } finally {
       await context.close();
     }

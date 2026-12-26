@@ -77,6 +77,7 @@ const anything = (): any => {
     scaleY: 1,
     alpha: 1,
     texture: { key: "" },
+    frame: { source: { resolution: 1 } },
     setPosition(x: number, y: number) {
       target.x = x;
       target.y = y;
@@ -102,6 +103,8 @@ const anything = (): any => {
   return proxy;
 };
 
+/** Every filled circle (Duskveil's wisps among them). */
+const dots: { x: number; y: number; r: number }[] = [];
 /** A Graphics that records each strokeEllipse's centre y, and where each
  * path starts: a ring on the ground drawn in halves (fx-ground.ts
  * strokeGroundRing) starts each half at a side point, on its centre line.
@@ -120,7 +123,9 @@ function graphics(): any {
           ? (_x: number, y: number) => (ellipses.push(y), g)
           : k === "moveTo"
             ? (_x: number, y: number) => (halves.push({ y, layer }), g)
-            : () => g,
+            : k === "fillCircle"
+              ? (x: number, y: number, r: number) => (dots.push({ x, y, r }), g)
+              : () => g,
     },
   );
   return g;
@@ -214,6 +219,7 @@ beforeEach(() => {
   ellipses.length = 0;
   halves.length = 0;
   placed.length = 0;
+  dots.length = 0;
 });
 
 // Every champion skin with effects, at each Awakening stage: the data, not
@@ -389,5 +395,47 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
     const rig = rigFor(id, look);
     rig.render(basePose(look), X, Y, BREATH_UP, 1, false);
     expect(fxGroundY(seen.skin.at(-1)!)).toBeCloseTo(shadowY(id), 6);
+  });
+});
+
+describe("on the results' stage", () => {
+  const look = { skin: "voltkit-goldmend", stage: 3 };
+  /** The skin's ground in the middle of Voltkit's sideways hops. */
+  const hop = (follows: boolean) => {
+    const rig = rigFor("voltkit", look);
+    rig.groundFollows = follows;
+    for (const now of [5000, 5016])
+      rig.render(basePose(look), X, Y, now, 1, false, shadowY("voltkit"));
+    rig.trigger("victory", 5016, Infinity);
+    for (let now = 5032; now < 5300; now += 16)
+      rig.render(basePose(look), X, Y, now, 1, false, shadowY("voltkit"));
+    return { aside: rig.aside, x: seen.skin.at(-1)!.x - X };
+  };
+  it("a victory's sideways hop takes the ground under it along", () => {
+    const { aside, x } = hop(true);
+    expect(Math.abs(aside)).toBeGreaterThan(8);
+    expect(x).toBeCloseTo(aside * 0.7, 6);
+  });
+  it("anywhere else the ground stays where it stands", () => {
+    expect(hop(false).x).toBe(0);
+  });
+  it("Duskveil's wisps circle clear of a beaten mouth", () => {
+    // The lowest its mouth hangs, over a wisp's glow: rig units above the
+    // feet line's origin.
+    const rig = rigFor("duskveil", null);
+    rig.render(basePose(null), X, Y, 5000, 1, false, shadowY("duskveil"));
+    rig.trigger("beaten", 5016, Infinity);
+    for (let now = 5016; now < 7000; now += 16)
+      rig.render(basePose(null), X, Y, now, 1, false, shadowY("duskveil"));
+    dots.length = 0;
+    for (let now = 7000; now < 12000; now += 16)
+      rig.render(basePose(null), X, Y, now, 1, false, shadowY("duskveil"));
+    // Those in front of it are the near half of the circle: below its middle.
+    const near = dots.filter((d) => d.y > Y - 3 * 0.7);
+    expect(near.length).toBeGreaterThan(100);
+    const over = near.filter(
+      (d) => Math.abs(d.x - X) < 8 && d.y - d.r < Y - 0.5 * 0.7,
+    );
+    expect(over).toEqual([]);
   });
 });

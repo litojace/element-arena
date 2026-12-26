@@ -33,8 +33,8 @@ describe("Epic skins (3,500 coins)", () => {
       for (const dir of dirs) {
         if (s.id === "terradon-geode" && dir === "up") continue;
         const svg = all(s.id, s.champion, dir);
-        // Cloth shading, and stitching (front hem or back topstitch).
-        if (!svg.includes("epic-cloth-v") || !svg.includes('stroke-dasharray="1.8 1.5"')) miss.push(`${s.id} ${dir}`);
+        // Cloth shading (a lighter one on white cloth), and stitching (front hem or back topstitch).
+        if (!/epic-(cloth|pale)-v/.test(svg) || !svg.includes('stroke-dasharray="1.8 1.5"')) miss.push(`${s.id} ${dir}`);
       }
     expect(miss).toEqual([]);
   });

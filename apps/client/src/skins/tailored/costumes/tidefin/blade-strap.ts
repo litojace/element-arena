@@ -1,0 +1,45 @@
+import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import type { TailorView } from "../../types";
+import { INK, VIOLET } from "./ao-dai";
+
+/**
+ * The silk cord that carries the champion's own blade on its back: over the
+ * shoulder its paw draws from, across the dress and under the other arm.
+ */
+const RUN: Record<TailorView["dir"], readonly Pt[]> = {
+  down: [
+    [123, 110],
+    [108, 128],
+    [88, 141],
+    [66, 149],
+  ],
+  left: [
+    [101, 110],
+    [95, 126],
+    [84, 137],
+    [66, 145],
+  ],
+  up: [
+    [77, 110],
+    [92, 128],
+    [112, 141],
+    [134, 149],
+  ],
+};
+export const bladeStrap = (dir: TailorView["dir"]) => {
+  const run = RUN[dir],
+    d = smooth(run, false);
+  return (
+    line(d, INK, 6.6) +
+    line(d, VIOLET.base, 3.8) +
+    line(
+      smooth(
+        run.map(([x, y]): Pt => [x - 0.5, y - 0.9]),
+        false,
+      ),
+      VIOLET.light,
+      1,
+      0.8,
+    )
+  );
+};

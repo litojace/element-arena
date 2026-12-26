@@ -26,6 +26,26 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
 
+## The rarity ladder
+
+A skin's rank has to be readable at a glance, in the Shop and in a match: a
+prettier skin still fits its place (owner, 25 Dec 2026: "dù đẹp hơn nhưng nhớ
+design phù hợp theo ranking nha"). Mythical > Legendary > Epic > Rare > Common,
+and a lower one never outshines a higher one beside it.
+
+| Rarity    | What it wears                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common    | The champion in other colors; nothing worn                                                                                                                                           |
+| Rare      | One well-cut garment and one accessory, in good cloth with real folds. No light, and no effects beyond the dash trail it has                                                         |
+| Epic      | A full outfit with headwear or a held thing, two materials, and one ornament that catches the eye; at most a small, still shine                                                      |
+| Legendary | A full tailored costume with headwear and a held or back piece, rich materials and pattern, and a motif of its own for the ultimate. The 2.0 Hồn Việt costumes are the mark to match |
+| Mythical  | A whole transformation in three stages, with living light, a halo or a back piece, and scenes of its own. Only here                                                                  |
+
+Drawing work, layers and texture area climb the same ladder, so a Rare stays the
+lightest. Before a wave of new costumes is drawn, put one champion in a skin of
+each rank side by side, at Shop size and at battle size
+(`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
+
 ## Line weight
 
 Skins are drawn at the usual stroke widths. The game draws every line at
@@ -279,26 +299,31 @@ with its own costume and accessories (`modern-designs.ts` for five of them,
 `modern-viet.ts` for the rest), and a body colour of its own (see Body
 colours below).
 
-| Champion  | Skin                | Figure and what glows                                                              |
-| --------- | ------------------- | ---------------------------------------------------------------------------------- |
-| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, a star lantern on a pole (candle glow)                        |
-| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes     |
-| Tidefin   | Hoa Đăng            | Áo dài with carp-scale embroidery, nón lá crowned by a lotus lamp                  |
-| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                            |
-| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna              |
-| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân        |
-| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing     |
-| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                |
-| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                  |
-| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers         |
-| Glacelle  | Sương Sa Pa         | Indigo H'Mông blouse with embroidered bands, a silver neck ring that shines        |
-| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate        |
-| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất           |
-| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake |
-| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                    |
-| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                               |
-| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                       |
-| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows               |
+| Champion  | Skin                | Figure and what glows                                                                |
+| --------- | ------------------- | ------------------------------------------------------------------------------------ |
+| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, an Ông Địa mask, a star lantern slung on a rod (living flame)   |
+| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes       |
+| Tidefin   | Hoa Đăng            | Silk áo dài with river scales, a lotus collar, a poem hat, a lotus lamp on a palm    |
+| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                              |
+| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna                |
+| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân          |
+| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing       |
+| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                  |
+| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                    |
+| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers           |
+| Glacelle  | Sương Sa Pa         | Black H'Mông hemp: cross-stitch, a pleated batik skirt, a turban, silver that shines |
+| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate          |
+| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất             |
+| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake   |
+| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                      |
+| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                                 |
+| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                         |
+| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows                 |
+
+Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus wear tailored
+costumes on the 2.0 bodies ([costume-tailoring.md](costume-tailoring.md)); the rest
+are still drawn the older way, as are those six on a champion in version 1's
+body.
 
 As a Legendary some champions trade their own prop for one of their story (`modern-viet-legend.ts`): Astrabun's mallet becomes a Trung Thu
 rabbit lantern on a bamboo rod (its head repainted, a lantern drawn over it),
@@ -323,8 +348,11 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
   sword, revolving lantern figures, a monochord wave, chestnut embers,
   silver rings, Lạc birds, a hoa mai in bloom, the full moon and jade pestle,
   ripe rice, the general's flags, a lotus pond, a calligraphy stroke).
+  The bamboo, the palm hat and the flags are drawn from the tailored costumes'
+  own props, small, in `skins/ultimate-motifs/`, one file each: at most 22
+  drawing calls a frame, 18 on Low (`tests/unit/ultimate-motifs.test.ts`).
 - Moving: a trail of petals at the feet; idle, a soft gold glint at the
-  collar and, with the ambient budget, a petal now and then. Names are
+  collar (not on a tailored costume, which has no medallion there) and, with the ambient budget, a petal now and then. Names are
   Vietnamese: the display face loads its Vietnamese letters
   (`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
   their clip for marks above and below. Migration
@@ -745,6 +773,12 @@ marks an Epic never has, so its price shows on the fighter itself:
   red knot, Stars & Stripes' star medal on a ribbon; its gem glints.
   `CLASP_SKIP` lists any costume whose own collar piece it would crowd.
 
+## Tailoring for the 2.0 bodies
+
+A costume drawn on the 2.0 body itself, in the body's own art units: how to cut
+one, the kit it is made with, the files it touches and its checks are in
+[costume-tailoring.md](costume-tailoring.md).
+
 ## Legendary headwear and props
 
 Every Legendary's own headwear and signature prop is worked up past its
@@ -931,7 +965,7 @@ battle rig, the Lobby, the Shop preview and its equipped portraits spin
 `style.css`). A skin's back pieces drawn on `wings` spun with it: the
 Spectral Warden's cape and Stage III sword fan, the Prism Mech's pack
 (owner, 7 Dec). For these champions (`SPINNING_WINGS` in
-`creature-design.ts`) a skin's pieces on `wings` go on a `backpiece`
+`creature-profile.ts`) a skin's pieces on `wings` go on a `backpiece`
 layer instead (`skinPieceLayer`): behind the body and legs in front and
 in profile, on the back under the ring from behind, moving, leaning and
 breathing with the torso on its joint and never turning. Draw back pieces
@@ -960,10 +994,11 @@ is measured from what it draws in each look and view (docs/rig-bounds.md),
 so the fan's blades get the room they reach. `tests/unit/mythic-sword-fan.test.ts` checks the
 layer in every view and the blades against `partLayout`'s crop
 (`tests/unit/svg-reach.ts`); `scripts/skins/mythic-back-sheet.ts` draws
-the 18 Void Knights from the front, the side and behind. Mystowl's fan
-still shows over its body in profile: its `wings` layer is its near wing,
-over the body, and its rig has no other layer behind the body but its
-tail (a follow-up).
+the 18 Void Knights from the front, the side and behind. Mystowl's own
+`wings` layer is its near wing, over the body in profile, so its back
+pieces go on `backpiece`, behind the body (`BACK_PIECE_LAYER`,
+`art/skin-piece-layer.ts`). Where a redesigned champion's pieces go:
+[champion-style-2-0.md](champion-style-2-0.md), "Dressing the new bodies".
 
 ## Body colours
 

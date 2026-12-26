@@ -3,6 +3,7 @@ import { artWidths, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   loadRigTextures,
   setRigTextureScale,
+  showTexture,
   textureResolution,
 } from "../../apps/client/src/animation/rig-textures";
 
@@ -102,4 +103,34 @@ describe("sharper rig textures for the previews", () => {
     // Anything that isn't a rig part.
     expect(textureResolution("not-a-rig-part", 500)).toBe(1);
   });
+});
+
+describe("a mirrored part (a raised left arm is the right one mirrored)", () => {
+  const ART = 114;
+  /** The part's left and right edge from its joint, as Phaser draws it. */
+  const edges = (resolution: number, origin: number, flipX: boolean) => {
+    const image = {
+      originX: 0,
+      flipX: false,
+      frame: { realWidth: ART * resolution, source: { resolution } },
+      setTexture: () => image,
+      setFlipX: (on: boolean) => ((image.flipX = on), image),
+      setOrigin: (x: number) => ((image.originX = x), image),
+    };
+    showTexture(image as never, "arm", [origin, 0.7], flipX);
+    // CanvasRenderer.batchSprite: the frame drawn from x, flipped about 0.
+    const joint = image.originX * ART;
+    const x = -joint + (image.flipX ? -image.frame.realWidth + joint * 2 : 0);
+    return image.flipX ? [-(x + ART), -x] : [x, x + ART];
+  };
+
+  it.each([1, 1.5, 3])(
+    "covers the same box as an unmirrored one, with textures %s times as sharp",
+    (resolution) => {
+      const plain = edges(resolution, 0.44, false);
+      const mirrored = edges(resolution, 0.44, true);
+      expect(mirrored[0]).toBeCloseTo(plain[0]);
+      expect(mirrored[1]).toBeCloseTo(plain[1]);
+    },
+  );
 });

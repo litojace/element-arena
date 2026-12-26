@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 
 // Auralynx's "wings" layer is its aura ring, which the rig spins. A skin's
@@ -20,6 +21,7 @@ test("Auralynx's ring spins while its Mythic cape stays on its back", async ({
     }),
   );
   await page.goto("/champion-review");
+  await showAskedCast(page);
   await page.evaluate(async (group) => {
     const { reviewChampions } = await import("/champion-rigs.ts");
     const review = ((window as any).review = reviewChampions(false, group));

@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "./champion-redesign/registry";
 
 /**
  * The ground a champion stands on: ONE rule for every view (owner, 27 Nov
@@ -24,23 +25,15 @@ import type { CharacterId } from "@arena/shared";
  * A champion that floats keeps the same ellipse: only its body hovers above
  * it (HOVERING in creature-design.ts).
  *
- * Fix the numbers here; no view special-cases a champion or keeps its own
+ * Fix the numbers here (the two a painted Plaza needs are in
+ * hub-art/ground-shadow.ts); no view special-cases a champion or keeps its own
  * flatness. tests/unit/ground.test.ts holds the views to this file.
  */
 
-/**
- * Height over width of a champion's shadow and aura in battle and on the
- * Plaza: the court's 48 × 18 shadow.
- */
-export const BATTLE_GROUND_FLAT = 18 / 48;
-/**
- * How dark a shadow on the Plaza's ground is: a champion's (plaza-ground-
- * marks.ts) and every still thing's and prop's (hub-art/gfx.ts `shadow`),
- * one sun straight overhead for all of them (owner, 21 Dec: "Bóng của tất
- * cả vật thể của plaza ... đi theo mặt trời chiếu từ trên xuống ... Cho hợp
- * với bóng của tướng").
- */
-export const PLAZA_SHADOW_ALPHA = 0.28;
+export {
+  BATTLE_GROUND_FLAT,
+  PLAZA_SHADOW_ALPHA,
+} from "./hub-art/ground-shadow";
 /**
  * Height over width of a champion's shadow and aura on the menus' stages:
  * flatter, as their camera looks at the champion from the front (owner's
@@ -94,6 +87,22 @@ const DROP: Partial<Record<CharacterId, number>> = {
  */
 export const STAGE_FLOOR_Y = 172;
 export const LOBBY_FLOOR_Y = 0.9307 * 202 - 12;
+/**
+ * The Lobby's ground in its fighter's box (the 200 by 202 art box), as
+ * shares of the box's height: how far down the feet stand, and this
+ * champion's shadow round that point.
+ */
+export const lobbyGround = (id: CharacterId) => {
+  const box = 202,
+    wide = (2 * menuFootprint(id)) / box;
+  return {
+    line: (LOBBY_FLOOR_Y + 12) / box,
+    wide,
+    deep: wide * MENU_GROUND_FLAT,
+  };
+};
+/** Rig units (two art units each) as a share of that box. */
+export const boxShare = (rigUnits: number) => (2 * rigUnits) / 202;
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
   wombolder: 38,
@@ -104,7 +113,8 @@ const WIDE: Partial<Record<CharacterId, number>> = {
 };
 
 /** Art units from the standard feet line down to this champion's ground. */
-export const groundDrop = (id: CharacterId) => DROP[id] ?? 0;
+export const groundDrop = (id: CharacterId) =>
+  redesignOf(id)?.groundDrop ?? DROP[id] ?? 0;
 /**
  * The same in rig units (a rig unit is two art units): what the rig and its
  * effects add below `WORLD_ART.fighterFeet` to reach the champion's ground,

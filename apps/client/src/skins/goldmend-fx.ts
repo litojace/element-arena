@@ -9,12 +9,10 @@ import {
   type StrikeKind,
 } from "./goldmend-look";
 import { ringSize, type RingSink } from "./ring-bake";
-import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
+import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 import { span } from "./fx-timing";
-import { goldTone } from "./mythic-moments";
-import { MENDED_PLATE } from "./mythic-moments/mended-plate";
-import { MOON_JAR } from "./mythic-moments/moon-jar";
+import { goldScene, goldTone } from "./mythic-moments";
 import type { GoldTone } from "./mythic-moments/porcelain";
 import { playScene } from "./mythic-moments/scene";
 import { wearerKey } from "./fx-wearer";
@@ -52,9 +50,7 @@ import { wearerKey } from "./fx-wearer";
  *    monoliths rising in a ring, Shadow a crescent blade sweeping round
  *    under an eclipse.
  */
-const ENTRANCE_MS = MOON_JAR.length * 1000,
-  VICTORY_MS = MENDED_PLATE.length * 1000,
-  ULTIMATE_MS = 1000;
+const ULTIMATE_MS = 1000;
 const MOMENTS = new WeakMap<
   object,
   { entrance?: number; victory?: number; ultimate?: number }
@@ -158,7 +154,7 @@ const haloReach = (sc: number, scale = 1) =>
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
   return {
-    x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
+    x: ctx.headX - Math.cos(ctx.angle) * sealAcross(ctx) * ctx.sc,
     y: Math.min(
       ctx.headY + SEAL_BELOW_HEAD_TOP * ctx.sc,
       fxGroundY(ctx) - reach,
@@ -517,11 +513,11 @@ function entrance(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
       0.4 + 0.6 * ease(bloom) + 0.16 * bump(k, 0.5, 0.9),
       3 - 2 * bloom,
     );
-  playScene(ctx, MOON_JAR, k, tone);
+  playScene(ctx, goldScene("entrance"), k, tone);
 }
 
 function victory(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
-  playScene(ctx, MENDED_PLATE, k, tone);
+  playScene(ctx, goldScene("victory"), k, tone);
   // The halo flares over it: bigger, spinning up.
   const flare = bump(k, 0.12, 0.85);
   backHalo(
@@ -756,15 +752,15 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   const wearer = wearerKey(ctx);
   let m = MOMENTS.get(wearer);
   if (!m) MOMENTS.set(wearer, (m = {}));
-  if (ctx.greeting) m.entrance = ctx.now;
-  if (ctx.celebrating) m.victory = ctx.now;
+  if (ctx.greeting && !ctx.sceneOut) m.entrance = ctx.now;
+  if (ctx.celebrating && !ctx.sceneOut) m.victory = ctx.now;
   if (ctx.ultimate && stage >= 3) m.ultimate = ctx.now;
   if (ctx.defeated) return;
   const progress = (start: number | undefined, ms: number) =>
     start === undefined ? -1 : (ctx.now - start) / ms;
   const playing = (k: number) => k >= 0 && k <= 1;
-  const e = progress(m.entrance, ENTRANCE_MS),
-    v = progress(m.victory, VICTORY_MS),
+  const e = progress(m.entrance, goldScene("entrance").length * 1000),
+    v = progress(m.victory, goldScene("victory").length * 1000),
     u = progress(m.ultimate, ULTIMATE_MS);
   if (!playing(e)) m.entrance = undefined;
   if (!playing(v)) m.victory = undefined;

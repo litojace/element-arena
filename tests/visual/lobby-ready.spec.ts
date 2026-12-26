@@ -290,6 +290,47 @@ test("the screens' code is in before the curtain lifts", async ({ page }) => {
     expect(ms!, `${screen}: loaded before the lift`).toBeLessThanOrEqual(0);
 });
 
+// Every fighter's card (the Fighters screen) and portrait (the Wardrobe's
+// row) is drawn before the curtain lifts (accounts.ts warmLobby,
+// art/fighter-pictures-warm.ts): drawn on the tap, the eighteen were a third
+// of the wait for either screen (24 Dec 2026).
+for (const screen of ["fighters", "wardrobe"])
+  test(`${screen}: its fighters are drawn before the curtain lifts`, async ({
+    page,
+  }) => {
+    test.skip(MEASURE, "LOBBY_READY_MEASURE: measuring instead");
+    await page.setViewportSize({ width: 844, height: 390 });
+    await prepare(page, 60);
+    await page.addInitScript(() => {
+      const make = URL.createObjectURL.bind(URL);
+      (window as any).__drawings = [];
+      URL.createObjectURL = (blob: Blob) => {
+        if (blob.type === "image/svg+xml")
+          (window as any).__drawings.push(blob);
+        return make(blob);
+      };
+    });
+    await start(page);
+    const { shown, drawn } = await page.evaluate(async (tap) => {
+      const drawings = (window as any).__drawings as Blob[];
+      const before = drawings.length;
+      new Function(tap)();
+      const onTap = await Promise.all(
+        drawings.slice(before).map((b) => b.text()),
+      );
+      return {
+        shown: document.querySelectorAll(
+          ".roster-card-art [data-fighter], .fit-fighters [data-fighter]",
+        ).length,
+        drawn: onTap
+          .map((svg) => /^<svg role="img" data-fighter="(\w+)"/.exec(svg)?.[1])
+          .filter(Boolean),
+      };
+    }, rail(screen));
+    expect(shown, "the fighters shown").toBe(18);
+    expect(drawn, "fighters drawn on the tap").toEqual([]);
+  });
+
 // What a tap deeper in would still wait for comes in behind the curtain
 // too (owner, 5 Dec: the game is light, load what a tap would wait for):
 // every picture Raids shows (the hall's cards and the Spire's poster, each

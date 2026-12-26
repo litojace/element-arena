@@ -226,7 +226,7 @@ export const VANGUARD_ART: Record<string, SkinArt> = Object.fromEntries(
         // Takes off the held piece its design re-forges (legend-details).
         ...(id === "tidefin" || id === "pyranda" || id === "duskveil" ? { heldOff: true } : {}),
         // Astrabun's mallet becomes a comet staff (legend-details-vanguard.ts).
-        ...(id === "astrabun" ? { weapon: { handle: "#9fb4d0", head: "#1c2850" } } : {}),
+        ...(id === "astrabun" ? { weapon: { handle: "#9fb4d0", head: "#1c2850", covered: "head" } } : {}),
       } satisfies SkinArt,
     ];
   }),

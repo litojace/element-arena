@@ -1,3 +1,10 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { putInPaw } from "./arm-seat";
+import { strappedAcross } from "./carry-strap";
+import { backLoop } from "./pole-loop";
+import { capeInProfile } from "./hero-cape";
+import { pastNewHead } from "./head-stretch";
+import { turnedRound, turnOver } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -7,7 +14,8 @@ import {
   type Design,
   type Kit,
 } from "./modern-designs";
-import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { lanternSpot, malletHead } from "./legend-details";
+import { fullHeadwear, type FullHeadwear } from "./full-headwear";
 import {
   hatOn,
   headSpan,
@@ -45,6 +53,44 @@ const FIESTA = [PINK, MARIGOLD, TEAL, "#8a3ad8", GREEN, RED];
 
 const f = (v: number) => +v.toFixed(1);
 const cx = (k: Kit) => k.C + k.side * 3;
+/**
+ * A wrestler's hood on a redesigned head, laced up the back, flames rising
+ * from its edge in front.
+ */
+function wrestlerHood(k: Kit, on: FullHeadwear) {
+  const tongues = k.side ? 5 : 8,
+    [from, to] = k.side ? [-0.1, 0.96] : [-0.94, 0.94];
+  const u = (i: number) => from + ((to - from) * i) / tongues;
+  const flames = Array.from({ length: tongues }, (_, i) => {
+    const tip = on.at(u(i + 0.5), i % 2 ? 0.42 : 0.28);
+    return `L${tip.join(" ")}L${on.at(u(i + 1), 0.03).join(" ")}`;
+  }).join("");
+  const seam = `M${on.at(0, 0.03).join(" ")}L${on.at(0, 0.97).join(" ")}`;
+  const laces = [0.12, 0.26, 0.4, 0.54]
+    .map((v) => {
+      const [x, y] = on.at(0, v);
+      return `M${x - 5} ${y - 3}L${x + 5} ${y + 3}M${x + 5} ${y - 3}L${x - 5} ${y + 3}`;
+    })
+    .join("");
+  return on.wrap(
+    k.path(on.outline, "#d83a8a", k.ink, 0.8) +
+      k.line(k.side ? on.round(0.95, -0.7, 0.8) : seam, GOLD, 1.4) +
+      k.line(on.round(0.02, -0.98, 0.98), GOLD, 1.6) +
+      (k.back
+        ? k.line(laces, "#fff3d6", 1.4)
+        : k.lume(
+            "pulse",
+            k.path(
+              `M${on.at(from, 0.03).join(" ")}${flames}Z`,
+              MARIGOLD,
+              k.ink,
+              0.6,
+            ),
+            0,
+            "#ffc04a",
+          )),
+  );
+}
 const hx = (k: Kit) => k.hx + k.side * 2;
 const glint = (
   k: Kit,
@@ -215,11 +261,10 @@ function marigoldBasket(k: Kit) {
 }
 /** The Elotero's chestnut becomes an elote: corn on a stick, dusted red. */
 function elote(k: Kit) {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  k.put(
-    "armR",
-    k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
+  putInPaw(
+    k,
+    (x, y) =>
+      k.line(`M${x} ${y + 12}V${y + 4}`, "#e8d0a0", 1.6) +
       `<ellipse cx="${x}" cy="${y - 4}" rx="5" ry="10" fill="#ffd84a" stroke="${k.ink}" stroke-width=".8"/>` +
       k.line(
         `M${x - 3} ${y - 10}h6M${x - 4} ${y - 6}h8M${x - 4} ${y - 2}h8M${x - 3} ${y + 2}h6`,
@@ -270,48 +315,52 @@ export const MEX: Record<CharacterId, Design> = {
             k.circle(cx(k) + 4, k.T + 3, 1, WHITE, "none", 0),
         ),
       );
-    onPole(k, (px, py) => {
-      const arms = [0, 1, 2, 3]
-        .map((i) => {
-          const a = (i / 4) * Math.PI * 2;
-          return (
-            k.line(
-              `M${px} ${py}L${f(px + Math.cos(a) * 9)} ${f(py + Math.sin(a) * 9)}`,
-              WOOD,
-              1.2,
-            ) +
-            k.rect(
-              px + Math.cos(a) * 9 - 2,
-              py + Math.sin(a) * 9 - 2,
-              4,
-              4,
-              1,
-              FIESTA[i],
-              k.ink,
-              0.3,
-            ) +
-            k.lume(
-              "chase",
-              k.path(
-                k.star(
-                  px + Math.cos(a + 0.4) * 12,
-                  py + Math.sin(a + 0.4) * 12,
-                  2.4,
-                  4,
-                  0.3,
+    onPole(
+      k,
+      (px, py) => {
+        const arms = [0, 1, 2, 3]
+          .map((i) => {
+            const a = (i / 4) * Math.PI * 2;
+            return (
+              k.line(
+                `M${px} ${py}L${f(px + Math.cos(a) * 9)} ${f(py + Math.sin(a) * 9)}`,
+                WOOD,
+                1.2,
+              ) +
+              k.rect(
+                px + Math.cos(a) * 9 - 2,
+                py + Math.sin(a) * 9 - 2,
+                4,
+                4,
+                1,
+                FIESTA[i],
+                k.ink,
+                0.3,
+              ) +
+              k.lume(
+                "chase",
+                k.path(
+                  k.star(
+                    px + Math.cos(a + 0.4) * 12,
+                    py + Math.sin(a + 0.4) * 12,
+                    2.4,
+                    4,
+                    0.3,
+                  ),
+                  "#fff36a",
+                  "none",
+                  0,
                 ),
+                i,
                 "#fff36a",
-                "none",
-                0,
-              ),
-              i,
-              "#fff36a",
-            )
-          );
-        })
-        .join("");
-      return arms + k.circle(px, py, 2, GOLD, k.ink, 0.4);
-    });
+              )
+            );
+          })
+          .join("");
+        return arms + k.circle(px, py, 2, GOLD, k.ink, 0.4);
+      },
+      RED,
+    );
     const x = hx(k),
       y = k.ht + 20,
       w = k.side ? 32 : 38;
@@ -383,40 +432,35 @@ export const MEX: Record<CharacterId, Design> = {
     else k.put("body", torso(k, blouse, huipil(k, 5) + flowers(k, k.B - 4, 4)));
     const x = hx(k),
       y = k.ht + 8;
-    const crown = [-24, -14, -4, 6, 16, 26]
-      .map((d, i) =>
-        k.lume(
-          "chase",
-          [0, 1, 2, 3, 4]
-            .map((j) => {
-              const a = (j / 5) * Math.PI * 2;
-              return k.circle(
-                x + d + Math.cos(a) * 2.6,
-                y - Math.abs(d) * 0.2 + Math.sin(a) * 2.6,
-                2,
-                FIESTA[i],
-                k.ink,
-                0.25,
-              );
-            })
-            .join("") +
-            k.circle(x + d, y - Math.abs(d) * 0.2, 1.2, GOLD, "none", 0),
-          i,
-          FIESTA[i],
-        ),
-      )
-      .join("");
-    k.put(
-      "flame",
-      (k.side ? "" : crown) +
-        (k.side
-          ? [-6, 4, 14]
-              .map((d, i) =>
-                k.circle(x - k.side * d, y, 3.4, FIESTA[i], k.ink, 0.3),
-              )
-              .join("")
-          : ""),
-    );
+    const flower = (at: number, up: number, i: number) =>
+      k.lume(
+        "chase",
+        [0, 1, 2, 3, 4]
+          .map((j) => {
+            const a = (j / 5) * Math.PI * 2;
+            return k.circle(
+              at + Math.cos(a) * 2.6,
+              up + Math.sin(a) * 2.6,
+              2,
+              FIESTA[i],
+              k.ink,
+              0.25,
+            );
+          })
+          .join("") + k.circle(at, up, 1.2, GOLD, "none", 0),
+        i,
+        FIESTA[i],
+      );
+    const crown = !k.side
+      ? [-24, -14, -4, 6, 16, 26].map((d, i) =>
+          flower(x + d, y - Math.abs(d) * 0.2, i),
+        )
+      : redesignOf(k.id)
+        ? [-22, -12, -2, 8, 18].map((d, i) => flower(x - k.side * d, y, i))
+        : [-6, 4, 14].map((d, i) =>
+            k.circle(x - k.side * d, y, 3.4, FIESTA[i], k.ink, 0.3),
+          );
+    k.put("flame", crown.join(""));
   },
   // Mariachi: a black charro suit with silver botonadura buttons down the
   // sides that glint in a run, a wide red bow tie, a violin on the back,
@@ -443,7 +487,8 @@ export const MEX: Record<CharacterId, Design> = {
           "#a85a2a",
           k.ink,
           0.7,
-        ) + k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4),
+        ) + k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4) +
+          strappedAcross(k, "violin", [k.C, k.T + 10], 12, RED),
       );
     } else {
       k.put(
@@ -498,11 +543,12 @@ export const MEX: Record<CharacterId, Design> = {
         ? fly(hx(k) + k.side * 6, k.ht + 8, 0)
         : fly(hx(k) - 24, k.ht + 8, 0) + fly(hx(k) + 24, k.ht + 8, 1),
     );
-    if (!k.back)
+    // A marigold on each wing, on both its faces for a redesigned one.
+    if (!k.back || redesignOf(k.id))
       k.put(
         "wings",
         (k.side
-          ? [[k.C - k.side * 30, k.T - 4]]
+          ? [[pastNewHead(k, k.C - k.side * 30, k.T - 4, -k.side, 8), k.T - 4]]
           : [
               [k.L - 24, k.T - 2],
               [k.R + 24, k.T - 2],
@@ -692,24 +738,25 @@ export const MEX: Record<CharacterId, Design> = {
         return marigold(k, mx, my - 3.4, r);
       })
       .join("");
-    k.put(
-      "flame",
+    const worn =
       hat.wrap(
         k.path(hat.brim, BLACK, k.ink, 1) +
           k.path(hat.brimAt(0.8), "none", "#4a4460", 0.7) +
           k.path(hat.crown, BLACK, k.ink, 0.8) +
           k.line(hat.ring(3.4, -0.96, 0.96), PINK, 1.6),
       ) +
-        // The plume stands on the hat, the marigolds are heaped on its brim.
-        hat.drape(
-          k.path(
-            `M${px} ${py}Q${f(px + 18)} ${f(py - 24)} ${f(px + 34)} ${f(py - 16)}Q${f(px + 18)} ${f(py - 12)} ${f(px + 5)} ${f(py + 3)}Z`,
-            "#e8e0f0",
-            k.ink,
-            0.6,
-          ) + k.lume("pulse", heap, 0, "#ffc04a"),
-        ),
-    );
+      // The plume stands on the hat, the marigolds are heaped on its brim.
+      hat.drape(
+        k.path(
+          `M${px} ${py}Q${f(px + 18)} ${f(py - 24)} ${f(px + 34)} ${f(py - 16)}Q${f(px + 18)} ${f(py - 12)} ${f(px + 5)} ${f(py + 3)}Z`,
+          "#e8e0f0",
+          k.ink,
+          0.6,
+        ) + k.lume("pulse", heap, 0, "#ffc04a"),
+      );
+    // From behind it is turned round where it sits: the hood leans, so its
+    // middle there is not the head's.
+    k.put("flame", turnedRound(k) ? turnOver(worn, hat.on(0, 0)[0]) : worn);
     marigoldBasket(k);
   },
   // Luchador, the masked wrestler: a sparkly cape in lightning colours, a
@@ -721,22 +768,18 @@ export const MEX: Record<CharacterId, Design> = {
     // behind the body from the front and the side, its edges showing past
     // the arms, so every view wears the same costume.
     const cape = (c: number, flare = 8) =>
-      k.path(
-        `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`,
-        "#d83a8a",
-        k.ink,
-        0.8,
-      );
+      `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`;
+    const silk = (d: string, line: number) => k.path(d, "#d83a8a", k.ink, line);
     if (!k.back) {
       // Behind the body, flaring past it; from the front its edges fall
       // over the shoulders from a gold tie at the collar.
-      k.put("body", cape(k.C - k.side * 8, k.side ? 12 : 16), true);
+      const behind =
+        capeInProfile(k) ?? cape(k.C - k.side * 8, k.side ? 12 : 16);
+      k.put("body", silk(behind, 0.8), true);
       const c = cx(k);
       const drape = (s: number) =>
-        k.path(
+        silk(
           `M${c + s * 7} ${k.T - 1}Q${c + s * (k.W - 2)} ${k.T - 3} ${c + s * (k.W + 3)} ${k.T + 6}L${c + s * (k.W - 3)} ${k.T + 9}Q${c + s * (k.W - 8)} ${k.T + 3} ${c + s * 7} ${k.T + 3}Z`,
-          "#d83a8a",
-          k.ink,
           0.7,
         );
       k.put(
@@ -749,7 +792,7 @@ export const MEX: Record<CharacterId, Design> = {
       backUnder(k, tights);
       k.put(
         "scarf",
-        cape(k.C) +
+        silk(cape(k.C), 0.8) +
           [0, 1, 2, 3, 4]
             .map((i) =>
               k.lume(
@@ -792,6 +835,11 @@ export const MEX: Record<CharacterId, Design> = {
           k.circle(cx(k), k.B - 12.5, 2.4, RED, "none", 0) +
           glint(k, cx(k) - 3, k.B - 14, 1.4, 2),
       );
+    }
+    const full = fullHeadwear(k, { open: 4, nape: 0.72, thick: 2.8 });
+    if (full) {
+      k.put("flame", wrestlerHood(k, full));
+      return;
     }
     const x = hx(k),
       y = k.ht + 22,
@@ -925,23 +973,26 @@ export const MEX: Record<CharacterId, Design> = {
               .join(""),
         ),
       );
-    onPole(k, (px, py) =>
-      ["#ff5a8a", "#ffd84a", "#7ae07a", "#9a6aff"]
-        .map((c, i) => {
-          const a = -0.6 + i * 0.4,
-            x = px + Math.sin(a) * 10,
-            y = py - Math.cos(a) * 4;
-          return (
-            k.line(`M${px} ${py + 10}L${f(x)} ${f(y + 4)}`, "#e8d0a0", 1) +
-            k.lume(
-              "chase",
-              k.rect(x - 3, y - 8, 6, 11, 2.4, c, k.ink, 0.4),
-              i,
-              c,
-            )
-          );
-        })
-        .join(""),
+    onPole(
+      k,
+      (px, py) =>
+        ["#ff5a8a", "#ffd84a", "#7ae07a", "#9a6aff"]
+          .map((c, i) => {
+            const a = -0.6 + i * 0.4,
+              x = px + Math.sin(a) * 10,
+              y = py - Math.cos(a) * 4;
+            return (
+              k.line(`M${px} ${py + 10}L${f(x)} ${f(y + 4)}`, "#e8d0a0", 1) +
+              k.lume(
+                "chase",
+                k.rect(x - 3, y - 8, 6, 11, 2.4, c, k.ink, 0.4),
+                i,
+                c,
+              )
+            );
+          })
+          .join(""),
+      TEAL,
     );
     const x = hx(k),
       y = k.ht + 14,
@@ -1036,6 +1087,10 @@ export const MEX: Record<CharacterId, Design> = {
               (d, i) =>
                 `<ellipse cx="${k.C + d}" cy="${k.T + 4}" rx="5" ry="3.4" fill="${["#ffd0e0", "#f0d8a0", "#8a5a3a"][i]}" stroke="${k.ink}" stroke-width=".5"/>`,
             )
+            .join("") +
+          // Its foot is held on the jacket, a loop at each end.
+          [-11, 11]
+            .map((d) => backLoop(k, [k.C + d, k.T + 13], 0, "#f0e8d8", 0.8))
             .join(""),
       );
     } else
@@ -1134,21 +1189,19 @@ export const MEX: Record<CharacterId, Design> = {
       })
       .join("");
     k.put("flame", cones + k.circle(x, y, 7, GOLD, k.ink, 0.7));
-    // Ribbons tied below the mallet's head.
+    // Ribbons tied below the mallet's head: they go where it goes.
     const { x: mx, y: my } = malletHead(k);
-    k.put(
-      "armR",
-      [0, 1, 2]
-        .map((i) =>
-          k.path(
-            `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
-            "none",
-            FIESTA[i],
-            1.4,
-          ),
-        )
-        .join(""),
-    );
+    const ribbons = [0, 1, 2]
+      .map((i) =>
+        k.path(
+          `M${mx} ${my + 14}q${(i - 1) * 6} 6 ${(i - 1) * 4} 14`,
+          "none",
+          FIESTA[i],
+          1.4,
+        ),
+      )
+      .join("");
+    k.put("armR", `<g data-held="1">${ribbons}</g>`);
   },
   // Olmeca, the colossal head of the Olmec: a basalt helmet carved with
   // its bands and ear spools, a stone collar, and old jade inlay that
@@ -1357,7 +1410,8 @@ export const MEX: Record<CharacterId, Design> = {
             0.7,
           ) +
           marigold(k, k.C - 6, k.T - 2, 4) +
-          marigold(k, k.C + 6, k.T - 3, 4),
+          marigold(k, k.C + 6, k.T - 3, 4) +
+          strappedAcross(k, "basket", [k.C, k.T + 12], 17, GREEN),
       );
     } else {
       k.put(

@@ -95,6 +95,7 @@ import {
   SKILL_INPUT_BUFFER,
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
+import { practiceCourtFor, type PracticeCourt } from "./practice-court.js";
 import { projectileContact } from "./projectile-collision.js";
 import { planSpawns, rushGoalsFor } from "./spawns.js";
 import { isAnchored, isRaider } from "../../../packages/shared/src/raid.js";
@@ -373,7 +374,8 @@ export class Arena {
   /** Rites: random source for offers. Seeded per room so bot replays repeat. */
   random: () => number;
   roundEndedAt = 0;
-  /** Arena for this match. Real rooms rotate (`rotateArenas`); tests stay on Classic. */
+  /** Arena for this match. Real rooms rotate (`rotateArenas`), practice has
+   * its own court (practice-court.ts); tests stay on Classic. */
   arenaId: ArenaId = "classic";
   rotateArenas = false;
   /** A court every match of this room plays instead (a story stage's). */
@@ -389,6 +391,8 @@ export class Arena {
   legacyCourts = false;
   /** Orb Rush goals this round when not `rushGoals(mode)` (free-for-all on a court). */
   courtGoals?: Vec[];
+  /** Solo practice's court and starting spots, chosen at each start. */
+  private practiceCourt?: PracticeCourt;
   /** The layout sent in the state, made once per match. */
   private courtSent?: CourtLayout;
   /** When the live round began: hazards and the shifting wall run from here. */
@@ -679,9 +683,11 @@ export class Arena {
         .filter((p) => !this.bots.has(p.id))
         .map((p) => this.courtsVersion(p.id)),
     );
-    if (this.fixedCourt) this.arenaId = this.fixedCourt;
+    this.practiceCourt = this.practice ? practiceCourtFor(version) : undefined;
+    if (this.practiceCourt) this.arenaId = this.practiceCourt.arena;
+    else if (this.fixedCourt) this.arenaId = this.fixedCourt;
     else if (this.rule("calm")) this.arenaId = "classic";
-    else if (this.rotateArenas && !this.practice) {
+    else if (this.rotateArenas) {
       // A random court each match from those every seat can draw, never
       // the one this room just played.
       this.arenaId = drawCourt(courtPool(version), this.lastCourt, this.random);
@@ -692,13 +698,14 @@ export class Arena {
     // The court it plays, legacy or not: a new build in a room with an old
     // one draws what the server plays; old builds ignore the key.
     const layout = this.layout();
-    this.courtSent = this.playsCourts()
-      ? {
-          obstacles: layout.obstacles,
-          hazards: layout.hazards,
-          ...(layout.shifting ? { shifting: layout.shifting } : {}),
-        }
-      : undefined;
+    this.courtSent =
+      this.playsCourts() || this.practiceCourt
+        ? {
+            obstacles: layout.obstacles,
+            hazards: layout.hazards,
+            ...(layout.shifting ? { shifting: layout.shifting } : {}),
+          }
+        : undefined;
     this.scores = Object.fromEntries(this.players.map((p) => [p.id, 0]));
     this.round = 1;
     this.winner = null;
@@ -731,11 +738,13 @@ export class Arena {
     this.start();
     this.phase = "playing";
     this.deadline = 0;
-    this.players[0].x = 650;
-    this.players[0].y = 180;
-    this.players[1].x = 950;
-    this.players[1].y = 180;
+    this.players.forEach((_, seat) => this.toPracticeSpot(seat));
     this.nextPracticeZone = this.time + 3;
+  }
+  /** Stand practice's fighter `seat` (0 you, 1 the target) where it starts. */
+  private toPracticeSpot(seat: number) {
+    const spot = this.practiceCourt?.spots[seat];
+    if (spot) Object.assign(this.players[seat], { x: spot.x, y: spot.y });
   }
   resetRound() {
     this.clearBufferedSkills();
@@ -2772,6 +2781,7 @@ export class Arena {
   }
   /** The court this match plays: as old builds know it in a legacy room. */
   layout(): CourtLayout {
+    if (this.practiceCourt) return this.practiceCourt.layout;
     return this.legacyCourts && isLegacyCourt(this.arenaId)
       ? LEGACY_ARENAS[this.arenaId]
       : ARENAS[this.arenaId];
@@ -4507,8 +4517,7 @@ export class Arena {
       for (const [i, p] of this.players.entries())
         if (p.hp <= 0) {
           p.hp = fullHealthOf(p, this.mode, this.players.length);
-          p.x = i === 0 ? 650 : 950;
-          p.y = 180;
+          this.toPracticeSpot(i);
           p.vx = p.vy = 0;
           p.statuses = [];
           p.clone = undefined;

@@ -8,6 +8,7 @@ import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { RigImage } from "./rig-stage";
 
 const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
+const MYTHICALS = CHAMPION_SKINS.filter((s) => s.rarity === "mythical");
 const championOf = (id: string) =>
   CHAMPION_SKINS.find((s) => s.id === id)!.champion;
 
@@ -105,6 +106,7 @@ function fight(
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
           body: body.alpha,
+          plate: rig.plateSeen,
           under: layers[1].state.depth,
           pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
@@ -173,6 +175,24 @@ describe("Reduce motion in a fight", () => {
     }
   });
 
+  // The still gate, sword, moon and plate stood behind their wearer's own name;
+  // a scene no taller than its room leaves it up.
+  it.each([
+    ["voltkit-stormcrown", { greet: true }, 0],
+    ["voltkit-stormcrown", { victory: true }, 0],
+    ["voltkit-goldmend", { greet: true }, 0],
+    ["voltkit-goldmend", { victory: true }, 0],
+    ["voltkit-hon-viet", { victory: true }, 1],
+  ] as const)("fades the name for %s's still scene (%o)", (skin, on, least) => {
+    const seen = fight({ skin: { skin, stage: 3 }, ...on })
+      .play(4000)
+      .map((f) => f.plate);
+    expect(Math.min(...seen)).toBe(least);
+    expect(seen.at(-1)).toBe(1);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(0.09);
+  });
+
   // The closed jar had Tidefin's gills and Lumoth's feelers beside it.
   it("hides a Goldmend inside its shut jar, and never with Reduce motion", () => {
     const greet = { skin: { skin: "tidefin-goldmend", stage: 1 }, greet: true },
@@ -183,13 +203,45 @@ describe("Reduce motion in a fight", () => {
     const moving = seen(false);
     expect(Math.min(...moving)).toBe(0);
     expect(moving[0]).toBe(1);
-    // Never gone for long, and it fades: no jump from frame to frame.
-    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(480);
+    // Never gone for long (the jar is mended before it breaks), and it fades:
+    // no jump from frame to frame.
+    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(600);
     moving.forEach((a, i) =>
       expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
     );
     expect(moving.at(-1)).toBe(1);
     expect(Math.min(...seen(true))).toBe(1);
+  });
+
+  // One big scene at a time (skins/own-scene.ts).
+  it("never shuts a Goldmend in its jar over the entrance it wears", () => {
+    const seen = (reduced: boolean) =>
+      fight(
+        {
+          skin: { skin: "tidefin-goldmend", stage: 1 },
+          look: { entrance: "garden-entrance" },
+          greet: true,
+        },
+        "tidefin",
+        reduced,
+      )
+        .play(1600)
+        .map((f) => f.body);
+    for (const reduced of [false, true])
+      expect(Math.min(...seen(reduced))).toBe(1);
+  });
+
+  // A Stage I Mythical shows only what it sheds (a knight's smoke, a
+  // Goldmend's gold). Its still used to be shed by luck, and a knight's was
+  // empty about once in 1,000 fights, from start to end.
+  it("holds what a Stage I Mythical sheds however the dice fall", () => {
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    for (const { id, champion } of MYTHICALS)
+      expect(
+        fight({ skin: { skin: id, stage: 1 } }, champion).play(16)[0].fx.length,
+        id,
+      ).toBeGreaterThan(0);
+    dice.mockRestore();
   });
 
   it("rests a scan line on the chest, not across the face", () => {

@@ -139,7 +139,8 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
-    auraText: "A paper festival dragon wiggles and dances around you",
+    auraText:
+      "A paper festival dragon sleeps curled up around you, all warm inside",
     entranceText: "Falling stars feed a festival bonfire behind you",
     victoryText: "A firebird rises from the coals and spreads its wings",
   },
@@ -396,7 +397,7 @@ export const FOUNDER_ITEMS = [
     FOUNDER_PACK.auraId,
     "Founder aura",
     "aura",
-    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "A ring of little stone arches round you, a heart on every keystone. Lamplight strolls through, and a heart glows in each arch. We built this with you",
     "#8c9bff",
     "#eef2fb",
   ),

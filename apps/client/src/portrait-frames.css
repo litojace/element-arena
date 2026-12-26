@@ -62,26 +62,16 @@ body.lobby-active #account-profile:has(.portrait-frame) {
 }
 
 /* Identity widgets share one circular portrait at every responsive size. */
-:is(
-  .account-avatar,
-  .player-avatar,
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .fr-avatar
-) {
+:is(.account-avatar, .player-avatar, .raid-party-avatar, .fr-avatar) {
   border-radius: 50% !important;
   overflow: visible;
   flex-shrink: 0;
   position: relative;
   aspect-ratio: 1;
 }
-:is(
-  .account-avatar,
-  .player-avatar,
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .fr-avatar
-):has(> .portrait-frame) {
+:is(.account-avatar, .player-avatar, .raid-party-avatar, .fr-avatar):has(
+  > .portrait-frame
+) {
   border-color: transparent;
   background: transparent;
 }

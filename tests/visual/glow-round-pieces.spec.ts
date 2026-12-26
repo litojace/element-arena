@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHARACTERS } from "../../packages/shared/src/characters";
@@ -26,6 +27,7 @@ for (const id of Object.keys(CHARACTERS).sort())
       r.fulfill({ contentType: "text/html", body: "<body></body>" }),
     );
     await page.goto("/glow-round-page");
+    await showAskedCast(page);
     // esbuild's keepNames helper, which page.evaluate's code may call.
     await page.evaluate("window.__name = (f) => f");
     const lit: string[] = await page.evaluate(

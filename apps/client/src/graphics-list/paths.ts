@@ -1,9 +1,10 @@
 import { arcSegments } from "./arc-segments";
+import type { LayerList } from "./command-list";
 import { COMMAND } from "./commands";
 
 /**
  * The paths Phaser 3.90's Graphics writes into its list of commands, the same
- * commands with less work: an effect writes thousands of points a frame.
+ * shapes with less work: an effect writes thousands of points a frame.
  */
 
 const roundTables = new Map<number, Float64Array>();
@@ -37,46 +38,22 @@ export const ellipsePoints = (width: number, height: number) =>
   );
 
 /**
- * The path of strokeEllipse: `smoothness` points round the
- * ellipse, closed by a line back to the first, without a new Ellipse and a
- * new point object per point on every call.
- */
-export function ellipsePath(
-  buffer: number[],
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  smoothness: number,
-) {
-  const hw = width / 2,
-    hh = height / 2;
-  buffer.push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x + hw, y);
-  const round = roundTable(smoothness);
-  for (let i = 1; i < smoothness; i++)
-    buffer.push(
-      COMMAND.LINE_TO,
-      x + hw * round[i * 2],
-      y + hh * round[i * 2 + 1],
-    );
-  buffer.push(COMMAND.LINE_TO, x + hw, y);
-}
-
-/**
- * The path of fillPoints and strokePoints, written straight into the list
- * instead of through one call for each point.
+ * fillPoints and strokePoints as one `command` with all its points, where
+ * Phaser writes a command for each: a list that is read faster too.
  */
 export function pointsPath(
-  buffer: number[],
+  buffer: LayerList,
+  command: typeof COMMAND.FILL_POINTS | typeof COMMAND.STROKE_POINTS,
   points: readonly { x: number; y: number }[],
   closeShape = false,
   closePath = false,
   endIndex = points.length,
 ) {
-  const first = points[0];
-  buffer.push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, first.x, first.y);
-  for (let i = 1; i < endIndex; i++)
-    buffer.push(COMMAND.LINE_TO, points[i].x, points[i].y);
-  if (closeShape) buffer.push(COMMAND.LINE_TO, first.x, first.y);
-  if (closePath) buffer.push(COMMAND.CLOSE_PATH);
+  const first = points[0],
+    // Phaser begins at the first point whatever the end is.
+    count = Math.max(1, endIndex);
+  buffer.push(command, closeShape ? count + 1 : count, closePath ? 1 : 0);
+  buffer.push(first.x, first.y);
+  for (let i = 1; i < count; i++) buffer.push(points[i].x, points[i].y);
+  if (closeShape) buffer.push(first.x, first.y);
 }

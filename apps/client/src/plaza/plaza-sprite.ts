@@ -32,12 +32,18 @@ const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
 const FRAME = fighterFrame(["down", "left", "right", "up"]);
 export const SPRITE_W = FRAME[2];
 export const SPRITE_H = FRAME[3];
-/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME. */
+/** The shadow a fighter's picture carries (creature-design.ts). */
+const ART_SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME,
+ *  without the shadow: the Plaza casts it (plaza-ground-marks.ts), and a
+ *  second one rose with each jump and left its spot in a pair emote. */
 export function inSpriteFrame(url: string) {
   const comma = url.indexOf(",");
   const head = url.slice(0, comma + 1),
     body = url.slice(comma + 1);
-  const svg = head.includes(";base64,") ? atob(body) : decodeURIComponent(body);
+  const svg = (
+    head.includes(";base64,") ? atob(body) : decodeURIComponent(body)
+  ).replace(ART_SHADOW, "");
   const card = `viewBox="${CREATURE_VIEWBOX}"`;
   const framed = svg.includes(card)
     ? svg.replace(card, `viewBox="${frameViewBox(FRAME)}"`)
@@ -160,26 +166,49 @@ export function load(url: string): Promise<HTMLImageElement> {
     im.src = url;
   });
 }
+/** How many bands a sprite is painted in, and how long one task may go on
+ *  painting them (ms). */
+const BANDS = 12;
+const TASK_MS = 8;
+/** Let the page draw and answer before going on. */
+const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve));
 /**
  * willReadFrequently keeps these small canvases in CPU memory: the check
  * reads their pixels back, and reading a GPU canvas stalls the frame (it
  * cost the Plaza seconds of frames while the townsfolk's sprites baked).
  * Drawing them into the Plaza's canvas is a single upload each.
+ *
+ * Painted a band at a time, each in a task of its own: a patterned skin's
+ * dozens of masks each fill the whole picture, 47–84 ms of the page's
+ * thread in one task (four times that on a slow phone), a frame lost each
+ * time you met somebody new. Whole on return, so nothing shows half made.
  */
-function paint(im: CanvasImageSource): HTMLCanvasElement {
+async function paint(im: CanvasImageSource): Promise<HTMLCanvasElement> {
   const k = spriteScale(
       typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
     ),
     c = document.createElement("canvas");
   c.width = SPRITE_W * k;
   c.height = SPRITE_H * k;
-  c.getContext("2d", { willReadFrequently: true })!.drawImage(
-    im,
-    0,
-    0,
-    c.width,
-    c.height,
-  );
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  let started = performance.now();
+  for (let i = 0; i < BANDS; i++) {
+    if (performance.now() - started > TASK_MS) {
+      await nextTask();
+      started = performance.now();
+    }
+    const top = Math.round((c.height * i) / BANDS),
+      bottom = Math.round((c.height * (i + 1)) / BANDS);
+    g.save();
+    g.beginPath();
+    g.rect(0, top, c.width, bottom - top);
+    g.clip();
+    g.drawImage(im, 0, 0, c.width, c.height);
+    g.restore();
+    // A canvas paints what it was asked for only when it is read: read a
+    // pixel, so this band is painted in this task.
+    g.getImageData(0, top, 1, 1);
+  }
   return c;
 }
 const pixels = (c: HTMLCanvasElement) =>
@@ -219,20 +248,22 @@ export async function bakeSprite(
       full.addEventListener("load", resolve, { once: true });
       full.addEventListener("error", reject, { once: true });
     });
-  if (flatOnly) return handOver(paint(await load(inSpriteFrame(flatUrl))));
+  if (flatOnly)
+    return handOver(await paint(await load(inSpriteFrame(flatUrl))));
   // Painted in the sprite's frame, wider than the card's `full` shows.
   const framed = await load(inSpriteFrame(full.src));
   // No masks left to fail (a fighter with no skin pattern): one paint,
   // nothing to compare.
-  if (full.getAttribute("src") === flatUrl) return handOver(paint(framed));
-  const fullSprite = paint(framed);
+  if (full.getAttribute("src") === flatUrl)
+    return handOver(await paint(framed));
+  const fullSprite = await paint(framed);
   let flat: HTMLImageElement;
   try {
     flat = await load(inSpriteFrame(flatUrl));
   } catch {
     return handOver(fullSprite);
   }
-  const flatSprite = paint(flat);
+  const flatSprite = await paint(flat);
   let failed = false;
   try {
     failed = masksFailed(pixels(fullSprite), pixels(flatSprite));
@@ -256,5 +287,5 @@ export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
 ): Promise<BakedSprite> {
-  return handOver(paint(await load(inSpriteFrame(art(flatOnly)))));
+  return handOver(await paint(await load(inSpriteFrame(art(flatOnly)))));
 }

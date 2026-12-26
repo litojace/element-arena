@@ -1,4 +1,4 @@
-import { dismissToast } from "../app/toast";
+import { dismissToast, toastBox } from "../app/toast";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -101,7 +101,9 @@ import {
   type DenPickerHooks,
   denPickerOpen,
   openDenPicker,
+  refreshDenPicker,
 } from "../lobby-den-picker";
+import { setHudAttribute } from "../hud-dom";
 import {
   type LobbyHandle,
   openLobby,
@@ -128,7 +130,11 @@ import { rankChip } from "../rank-chip";
 import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
-import { openRoster, type RosterScreen } from "../screens/roster";
+import {
+  openRoster,
+  type RosterHooks,
+  type RosterScreen,
+} from "../screens/roster";
 import { pricesNow } from "../screens/price-list";
 import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
@@ -144,6 +150,10 @@ import {
 } from "../title-screen";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
+import { newItems } from "../app/new-marks-wiring";
+import { denItem, inWardrobe } from "../new-marks/item-place";
+import { showWayMark } from "../new-marks/live-marks";
+import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
 
@@ -727,6 +737,7 @@ function syncPlaza(want: boolean, hub = want) {
     },
     toast,
     dismissToast,
+    toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
     onClose: (failed) => {
       plaza = undefined;
@@ -766,6 +777,22 @@ export let lobby: LobbyHandle | undefined;
 /** Friend requests waiting, for the rail's Friends badge. */
 let lobbyFriends = { requests: 0 };
 let lobbyFriendsTimer: ReturnType<typeof setInterval> | undefined;
+/** The den icon's quiet NEW mark, and the sheet's own if it is open. */
+export function markNewDens() {
+  refreshDenPicker(denHooks);
+  const den = $("hub-scenes").querySelector<HTMLElement>("[data-hub-den]");
+  if (!den) return;
+  const isNew = holdsNew(
+    { fresh: newItems().ids() },
+    (p) => p.picker === "dens",
+  );
+  showWayMark(den, isNew);
+  setHudAttribute(
+    den,
+    "aria-label",
+    `${t("hub.den.aria")}${isNew ? `, ${t("fighters.new")}` : ""}`,
+  );
+}
 function syncHubScenes(hub: boolean) {
   const nav = $("hub-scenes");
   nav.hidden = !hub;
@@ -786,6 +813,7 @@ function syncHubScenes(hub: boolean) {
     sceneSwitchShown = markup;
   }
   markHubScene(nav, hubScene);
+  markNewDens();
   // Centred, or between the player card and the pills on narrow phones.
   placeSceneSwitch ??= watchSceneSwitch(nav);
   placeSceneSwitch();
@@ -885,6 +913,7 @@ function lobbyView() {
     economy: accountsUI().economy ?? undefined,
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
+    wardrobeNew: holdsNew({ fresh: newItems().ids() }, inWardrobe),
     guide: guide.view(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
@@ -928,6 +957,7 @@ export const denHooks: DenPickerHooks = {
     balance: accountsUI().economy?.balance,
     unlimited: !!accountsUI().economy?.unlimitedCoins,
   }),
+  isNew: (id) => newItems().ids().has(denItem(id)),
   choose: (id) => accountsUI().chooseDen(id),
   buy: (id) => accountsUI().buyDen(id),
   toast: (message, kind) => toast(message, kind),
@@ -1033,7 +1063,11 @@ function loadGift() {
 /** The gift's state changed: Missions' card and its rail dot follow. */
 function giftChanged() {
   accountsUI()?.refreshMissions();
-  if (lobby) lobby.update(lobbyView());
+  refreshLobby();
+}
+/** Draw the open Lobby again from what is known now. */
+export function refreshLobby() {
+  lobby?.update(lobbyView());
 }
 /** This account's calendar, once loaded (Missions' card). */
 export function giftState() {
@@ -1122,7 +1156,7 @@ export function maybeShowGift() {
     return;
   showGift();
 }
-/** What the result sheet says about the gift (result-rewards.ts). */
+/** What the results say about the gift (results/end/pvp-end.ts). */
 export function giftNote() {
   const account = accountsUI()?.account?.id;
   if (!account || gift?.account !== account) return undefined;
@@ -1183,8 +1217,9 @@ export function syncLobby(want: boolean, park = false) {
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
 export let rosterScreen: RosterScreen | undefined;
-export function openRosterScreen() {
-  rosterScreen = openRoster({
+/** On the list, or straight on one fighter's page. */
+export function openRosterScreen(fighter?: CharacterId) {
+  const hooks: RosterHooks = {
     data: () => {
       const bindings = controlPrefs().bindings;
       return {
@@ -1223,5 +1258,9 @@ export function openRosterScreen() {
       void lobbyPlay("practice");
     },
     onClose: () => (rosterScreen = undefined),
-  });
+  };
+  rosterScreen = openRoster(
+    hooks,
+    fighter ? { focus: fighter, mode: "detail" } : {},
+  );
 }

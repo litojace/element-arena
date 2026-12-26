@@ -92,7 +92,7 @@ export class BossPerformance {
           continue;
         }
         if (due >= 0) {
-          if (due < 0.3 && !reduced) {
+          if (due < 0.3) {
             this.bursts.push({
               id,
               kind: w.kind,
@@ -113,6 +113,7 @@ export class BossPerformance {
     if (this.fired.size > 256) this.fired = new Set(relevant.map((w) => w.id));
     if (cancelled && !paused) this.pending.clear();
     this.bursts = this.bursts.slice(-8);
+    const landed = alive ? this.bursts.map((e) => ({ ...e })) : [];
     const latest = this.bursts[this.bursts.length - 1];
     const age = latest?.age ?? 10;
     const strike = alive && !reduced ? Math.exp(-age * 12) : 0;
@@ -125,7 +126,9 @@ export class BossPerformance {
       recoil: reduced ? 0 : this.recoil,
       enrage: reduced || !alive ? 0 : Math.max(0, 1 - this.phaseAge / 1.2),
       locomotion: reduced || !alive ? 0 : clamp(this.velocity / 170),
-      casts: reduced || !alive ? [] : this.bursts.map((e) => ({ ...e })),
+      casts: reduced ? [] : landed,
+      /** The same whatever the motion: for what is drawn still (boss-skills/). */
+      landed,
     };
   }
 }

@@ -54,6 +54,8 @@ export interface BattleQualityKnobs {
   trails: number;
   /** Mythical skins whose extra ambient motes are drawn (you first). */
   mythicAmbient: number;
+  /** The light a Mythical holds breathes; otherwise it is painted lit. */
+  livingLights: boolean;
   /** Stop purely decorative background animation (the stands' crowd). */
   stillBackground: boolean;
   /** Most canvas pixels per CSS pixel (the screen's own density is lower on
@@ -72,6 +74,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     particles: 1,
     trails: 1,
     mythicAmbient: 2,
+    livingLights: true,
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
@@ -81,6 +84,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     particles: 0.6,
     trails: 1.6,
     mythicAmbient: 1,
+    livingLights: false,
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
@@ -90,6 +94,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     particles: 0.35,
     trails: 2.5,
     mythicAmbient: 0,
+    livingLights: false,
     stillBackground: true,
     // Below the iPhone cap (1.5 at every level: render-budget.ts), so Low
     // fills fewer pixels on iPhones too: 1.5 left them exactly as at High

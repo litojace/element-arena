@@ -7,6 +7,7 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { showAskedCast } from "../../tests/visual/cast";
 import {
   BOUNDS_FILE,
   INPUTS_FILE,
@@ -36,6 +37,7 @@ async function harnessPage(context: BrowserContext) {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/rig-bounds-page");
+  await showAskedCast(page);
   // esbuild's keepNames helper, which page.evaluate's code may call.
   await page.evaluate("window.__name = (f) => f");
   return page;

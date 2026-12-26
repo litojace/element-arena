@@ -7,7 +7,9 @@
  * A picture goes where a raid's painted-ahead atlas goes (boss-prepaint.ts),
  * so the rigs take it without knowing.
  */
+import { pictureReady } from "../../art/picture-ready";
 import { keepPrepainted, prepaintedKeys } from "../../boss-prepaint";
+import { bossRedesignOf } from "../../boss-redesign/registry";
 import { canvasOf } from "../comic/scenery/picture-canvas";
 import { valueOf } from "./art-record";
 import { KEEPER_ART, type KeeperArtId } from "./keeper-art-table";
@@ -25,7 +27,7 @@ const RECORDS = import.meta.glob<{ pictures: number; record: unknown }>(
 async function picture(name: string) {
   const image = new Image();
   image.src = PICTURES[`./painted/${name}.webp`];
-  await image.decode();
+  await pictureReady(image);
   return canvasOf(image);
 }
 
@@ -34,7 +36,8 @@ async function picture(name: string) {
  * the rig paints it in code, as in a raid.
  */
 async function holdKeeperArt(id: KeeperArtId) {
-  const { key } = KEEPER_ART[id];
+  const { boss, key } = KEEPER_ART[id];
+  if (bossRedesignOf(boss)) return; // Its design ships a page of its own.
   if (prepaintedKeys().includes(key)) return;
   try {
     const { pictures, record } = await RECORDS[`./painted/${id}.json`]();

@@ -41,6 +41,8 @@
   min-width: 14px;
   width: 14px;
   height: 14px;
+  /* The count's side padding pushed the ✦ off the square's middle. */
+  padding: 0;
   background: var(--badge-news);
   box-shadow: var(--badge-edge);
 }

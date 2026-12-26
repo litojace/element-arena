@@ -24,7 +24,7 @@ const CAPS: Record<string, number> = {
   // capped like the hubs, at its size then plus 200.
   "packages/shared/src/characters.ts": 1_762,
   "apps/server/src/simulation.ts": 5_005,
-  "apps/client/src/plaza/plaza-scene.ts": 7_209, // 8,032 less M1 (72) + T3 types P4 (+108), P5 (+65): no code; less H1 (924: the ground painter and the layout names)
+  "apps/client/src/plaza/plaza-scene.ts": 7_000, // 8,032 less M1 (72) + T3 types P4 (+108), P5 (+65): no code; less H1 (924: the ground painter and the layout names) and H2 (209: the spotlights, the falling leaves, the dragonflies and the small butterflies); H3 (41: the Photo Spot's camera) went to room for #1714
 };
 
 /**
@@ -32,7 +32,7 @@ const CAPS: Record<string, number> = {
  * (section 6, "Where new code goes"). This count may only fall: lower it
  * when a file moves into a folder or goes.
  */
-const FLAT_CLIENT_FILES = 314;
+const FLAT_CLIENT_FILES = 313;
 
 /** A new file stays under this, unless it is art (below). */
 const NEW_FILE_LINES = 1_500;

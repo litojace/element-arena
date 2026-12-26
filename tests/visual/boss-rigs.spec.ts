@@ -7,30 +7,14 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
+import { CLASSIC } from "./cast";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
 // the boss-review harness; vector-<boss>.spec.ts covers each rig in depth.
 
-async function review(page: Page) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.route("**/boss-review-page", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<body style="margin:0"></body>',
-    }),
-  );
-  await page.goto("/boss-review-page");
-  await page.evaluate(async () => {
-    const { reviewBosses } = await import("/boss-review.ts");
-    const w = window as any;
-    w.__bossReview = reviewBosses(true);
-    await w.__bossReview.loaded;
-    w.__bossReview.game.loop.sleep();
-  });
-  return errors;
-}
 /** The root names of the rigs: one per boss; Gloomshade's real body and each
  * Storm Twin have their own. */
 const ROOTS = {
@@ -43,6 +27,8 @@ const ROOTS = {
   fizz: "vector-boss-twin-0",
   crackle: "vector-boss-twin-1",
 } as const;
+/** Tidelotl's eyes: one picture of both in 2.0. */
+const TIDELOTL_EYES = CLASSIC ? "eyen" : "eyes";
 type Rig = keyof typeof ROOTS;
 const ALL = Object.keys(ROOTS) as Rig[];
 /** A rig's root and its visible image parts (null when it has none). */
@@ -98,7 +84,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
   page,
 }, info) => {
   await page.setViewportSize({ width: 1600, height: 2000 });
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await page.evaluate(() => (window as any).__bossReview.frame(1, 0, false));
   // no painted boss is left: nothing is drawn from a boss atlas
   expect(
@@ -240,7 +226,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
     ["grumblecrag", ["legs", "body", "head", "eyes"]],
     ["tidewyrm", ["head", "body", "mouth", "tail"]],
     ["prismatail", ["body", "shell", "head", "eyes"]],
-    ["emberwing", ["body", "eyes", "curl"]],
+    ["emberwing", ["body", "eyes", CLASSIC ? "curl" : "flame"]],
   ] as const)
     for (const k of keys) {
       expect(retry[id]!.parts[k].x, `${id} ${k}`).toBeCloseTo(
@@ -258,7 +244,7 @@ test("all seven bosses' rigs animate, hold a pause and keep combat snapshots imm
 test("copies, submerging and fades cannot leave stale boss sprites on cleared layers", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await page.evaluate(() => {
     const r = (window as any).__bossReview;
     const gloom = r.rows.find((o: any) => o.id === "gloomshade");
@@ -370,7 +356,9 @@ for (const mobile of [false, true])
               k.startsWith("lumiwick-"),
           ),
       );
-      expect(textures).toEqual(["lumiwick-atlas"]);
+      expect(textures).toEqual([
+        CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
+      ]);
       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
       // Reproduce the real server steering back toward centre while a locked
       // Hot Gust points north. The lantern must keep showing its BACK (facing 4).
@@ -427,12 +415,12 @@ for (const mobile of [false, true])
               ([n]: [string]) => n === "vector-part-body",
             )?.[1],
         )
-        .toBe("body_4");
+        .toMatch(/^body_4(_calm)?$/);
       const locked = await read();
       expect(locked.facing).toBe(4);
       expect(
         locked.parts.find(([n]: [string]) => n === "vector-part-body")?.[1],
-      ).toBe("body_4");
+      ).toMatch(/^body_4(_calm)?$/);
       expect(
         locked.parts.some(([n]: [string]) => n.startsWith("vector-part-eyes")),
       ).toBe(false);
@@ -452,7 +440,7 @@ for (const mobile of [false, true])
 test("stranded Tidewyrm is one complete grounded creature in both directions", async ({
   page,
 }, info) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   // Floating in the water, side-on: how high its head reaches (the yardstick).
   await page.evaluate(() => {
     const r = (window as any).__bossReview,
@@ -481,8 +469,13 @@ test("stranded Tidewyrm is one complete grounded creature in both directions", a
     expect(v.facing).toBe(facing > 0 ? 2 : 6);
     expect(Math.sign(v.parts.head.x - v.parts.body.x)).toBe(facing);
     // out on the sand: legs splayed, tail flopped, nothing under water
-    expect(v.parts.legFL.frame).toMatch(/_F_splay$/);
-    expect(v.parts.tail.frame).toMatch(/_flop$/);
+    if (CLASSIC) {
+      expect(v.parts.legFL.frame).toMatch(/_F_splay$/);
+      expect(v.parts.tail.frame).toMatch(/_flop$/);
+    } else {
+      expect(Math.abs(v.parts.legFL.rotation)).toBeGreaterThan(0.5);
+      expect(v.parts.leaf.y).toBeGreaterThan(v.parts.tail.y);
+    }
     expect(v.parts.veilh).toBeUndefined();
     // belly-flat: the head sits lower than when it floats
     expect(v.parts.head.y).toBeGreaterThan(up.parts.head.y - 10);
@@ -503,7 +496,8 @@ test("stranded Tidewyrm is one complete grounded creature in both directions", a
 test("confirmed casts have flipbook impacts, interrupted casts do not, and pause freezes the effect", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   await page.evaluate(() => {
     const r = (window as any).__bossReview,
       row = r.rows.find((o: any) => o.id === "gloomshade");
@@ -576,7 +570,7 @@ test("confirmed casts have flipbook impacts, interrupted casts do not, and pause
 test("all seven bosses turn to each of the four main facings, with no face from behind", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   for (const [view, angle] of [
     ["front", Math.PI / 2],
     ["back", -Math.PI / 2],
@@ -608,16 +602,17 @@ test("all seven bosses turn to each of the four main facings, with no face from 
       );
     const t = rigs.tidewyrm!;
     if (view === "front")
-      expect(t.parts.eyen && t.parts.eyef && t.parts.pearl).toBeTruthy();
-    if (view === "back") expect(t.parts.eyen ?? t.parts.mouth).toBeUndefined();
+      expect(t.parts[TIDELOTL_EYES] && t.parts.pearl).toBeTruthy();
+    if (view === "back")
+      expect(t.parts[TIDELOTL_EYES] ?? t.parts.mouth).toBeUndefined();
     if (view === "left" || view === "right")
       expect(Math.sign(t.parts.head.x - t.parts.body.x)).toBe(
         view === "right" ? 1 : -1,
       );
     for (const id of ["gloomshade", "somnara", "fizz", "crackle"] as const) {
-      // Inkpurr (id "gloomshade") and Snoozaku (id "somnara") draw their
-      // eyes as one face piece
-      const eye = id === "gloomshade" || id === "somnara" ? "eyes" : "eyen";
+      // eyes drawn as one face piece, but for version 1's twins
+      const eye =
+        CLASSIC && (id === "fizz" || id === "crackle") ? "eyen" : "eyes";
       if (view === "back") expect(rigs[id]!.parts[eye], id).toBeUndefined();
       else expect(rigs[id]!.parts[eye], id).toBeTruthy();
     }
@@ -659,7 +654,7 @@ test("all seven bosses turn to each of the four main facings, with no face from 
 test("lantern back and profile keep fluttering, then sink low facing the same way", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   for (const [view, angle] of [
     ["back", -Math.PI / 2],
     ["right", 0],

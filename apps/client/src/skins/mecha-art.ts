@@ -1,8 +1,11 @@
+import { headSeat } from "./head-seat";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
-import { HEAD, type Palette } from "./skin-art";
+import { neckRing, type NeckRing } from "./neck-ring";
+import { redesignOf } from "../champion-redesign/registry";
+import { type Palette } from "./skin-art";
 
 /**
  * The Cyber Mecha Epics: each champion in its own paint over chrome, with
@@ -20,7 +23,15 @@ export type MechaPiece = "mecha-helm" | "mecha-core" | "mecha-pack";
 type Sensor = "vfin" | "antenna" | "fin" | "dish";
 const MECHA: Record<
   CharacterId,
-  { sensor: Sensor; band?: [number, number]; neck?: number }
+  {
+    sensor: Sensor;
+    band?: [number, number];
+    neck?: number;
+    /** How much higher the helm sits on a redesigned head: off its eyes. */
+    newLift?: number;
+    /** The collar's top under a redesigned head that hangs lower. */
+    newNeck?: number;
+  }
 > = {
   voltkit: { sensor: "vfin", band: [26, 14] },
   cindrake: { sensor: "fin", band: [24, 12] },
@@ -29,7 +40,7 @@ const MECHA: Record<
   lumoth: { sensor: "antenna", band: [18, 12] },
   mystowl: { sensor: "antenna", band: [21, 13] },
   terradon: { sensor: "dish", band: [23, 12] },
-  duskveil: { sensor: "antenna", band: [18, 40], neck: 121 },
+  duskveil: { sensor: "antenna", band: [18, 40], neck: 121, newNeck: 126 },
   coilemur: { sensor: "antenna", band: [21, 13] },
   pyranda: { sensor: "vfin", band: [21, 13] },
   glacelle: { sensor: "vfin", band: [22, 12] },
@@ -38,7 +49,7 @@ const MECHA: Record<
   astrabun: { sensor: "vfin", band: [16, 14] },
   wombolder: { sensor: "fin", band: [29, 12], neck: 127 },
   shadopus: { sensor: "antenna", band: [27, 12], neck: 128 },
-  pangrove: { sensor: "vfin", band: [24, 12] },
+  pangrove: { sensor: "vfin", band: [24, 12], newLift: 5 },
   mossloth: { sensor: "dish", band: [24, 10] },
 };
 
@@ -69,24 +80,26 @@ export function mechaSvg(
   const back = dir === "up";
   const spec = MECHA[id];
   const c = p.glow;
+  const redesigned = !!redesignOf(id);
+  const neck = (redesigned ? spec.newNeck : undefined) ?? spec.neck ?? 124;
   switch (piece) {
     case "mecha-helm": {
       // On the head itself where the champion's own crest sits behind it (Cindrake).
+      const { cx, top } = headSeat(id, dir);
+      const seat = { cx, top: top - (redesigned ? (spec.newLift ?? 0) : 0) };
       const order = dir === "down" ? [] : profileFaceOrder(id, dir);
       const behind =
         order.includes("flame") &&
         order.indexOf("flame") < order.indexOf("head");
-      return [
-        [
-          behind ? "head" : "flame",
-          helm(spec, HEAD[id][dir], side, back, c, p),
-        ],
-      ];
+      return [[behind ? "head" : "flame", helm(spec, seat, side, back, c, p)]];
     }
-    case "mecha-core":
-      return [["scarf", core(spec.neck ?? 124, side, back, c, p)]];
+    case "mecha-core": {
+      if (!redesigned) return [["scarf", core(neck, side, back, c, p)]];
+      const ring = neckRing(id, dir);
+      return [[ring.part, coreRound(ring, back, c, p)]];
+    }
     case "mecha-pack":
-      return [["wings", pack(side, back, c, p, spec.neck ?? 124)]];
+      return [["wings", pack(side, back, c, p, neck, redesigned)]];
   }
 }
 
@@ -220,13 +233,29 @@ function core(y: number, side: number, back: boolean, c: string, p: Palette) {
   );
   if (back)
     return out + neon(`M${pt(P(side, -8), y + 13)}H${n(P(side, 8))}`, c, 1);
-  // The core: a ringed light on the chest.
-  const x = side ? P(side, side * 15) : 100,
-    cy = y + (side ? 13 : 16);
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="7.5" fill="${p.mid}" stroke="${INK}" stroke-width="1.4"/>`;
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="9" fill="${c}" opacity=".25" stroke="none"/>`;
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="4.4" fill="${c}" stroke="${INK}" stroke-width="1"/><circle cx="${n(x)}" cy="${n(cy)}" r="2" fill="#ffffff" stroke="none"/>`;
-  return out;
+  return (
+    out + coreLight(side ? P(side, side * 15) : 100, y + (side ? 13 : 16), c, p)
+  );
+}
+/** The core: a ringed light on the chest. */
+const coreLight = (x: number, cy: number, c: string, p: Palette) =>
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="7.5" fill="${p.mid}" stroke="${INK}" stroke-width="1.4"/>` +
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="9" fill="${c}" opacity=".25" stroke="none"/>` +
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="4.4" fill="${c}" stroke="${INK}" stroke-width="1"/><circle cx="${n(x)}" cy="${n(cy)}" r="2" fill="#ffffff" stroke="none"/>`;
+/** A redesigned champion's collar, round its neck. */
+function coreRound(ring: NeckRing, back: boolean, c: string, p: Palette) {
+  const [x, y] = ring.at(ring.clasp, 0.9);
+  const seams = [0.14, 0.28, 0.42, 0.58, 0.72, 0.86].map(
+    (t) => `M${pt(...ring.at(t, 0.1))}L${pt(...ring.at(t, 0.9))}`,
+  );
+  return (
+    `<g data-neck-ring="1">` +
+    shape(ring.band, CHROME) +
+    line(seams.join(""), DARK, 1, 0.55) +
+    line(ring.along(0.2), "#ffffff", 0.9, 0.7) +
+    (back ? "" : coreLight(x, y, c, p)) +
+    "</g>"
+  );
 }
 
 /** Two thrusters behind the shoulders; from behind, the whole pack. */
@@ -236,9 +265,13 @@ function pack(
   c: string,
   p: Palette,
   neck: number,
+  redesigned: boolean,
 ) {
   const y0 = neck - 4,
     y1 = neck + 30;
+  // The painted stripe's round ends stop inside the shell's outline; on
+  // today's champions they show past it.
+  const inset = redesigned ? 2.2 : 0;
   const thruster = (x: number, w: number) =>
     shape(
       `M${pt(x - w, y0 + 4)}Q${pt(x, y0 - 4)} ${pt(x + w, y0 + 4)}L${pt(x + w, y1)}L${pt(x - w, y1)}Z`,
@@ -251,7 +284,7 @@ function pack(
       1.2,
     ) +
     neon(`M${pt(x - w + 2, y1 + 4)}H${n(x + w - 2)}`, c, 1) +
-    line(`M${pt(x - w, y0 + 14)}H${n(x + w)}`, p.mid, 3);
+    line(`M${pt(x - w + inset, y0 + 14)}H${n(x + w - inset)}`, p.mid, 3);
   if (back)
     return (
       thruster(100 - 25, 7) +

@@ -1,7 +1,13 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { slungOn } from "./one-side";
+import { tiedRound } from "./head-stretch";
+import { redesignOf } from "../champion-redesign/registry";
+import { antennaLanterns } from "./antenna-hang";
+import { cordKnot } from "./carry-strap";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
-import { legendDetails, lanternSpot, type Details } from "./legend-details";
+import { rabbitLantern } from "./hung-lights";
+import { bladeUnseen, legendDetails, lanternSpot, lotusSpot, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import "./modern-viet-legend";
 
@@ -48,6 +54,25 @@ const onBand = (k: Kit, y: number, _w: number, h: number, u: number) => onWrapBa
 
 /** Coilemur's khăn xếp: a wrapped turban on the skull, a little narrower at its top. */
 const KHAN_XEP: HatOptions = { depth: 16, rise: 22, taper: 0.9, round: 7 };
+
+/**
+ * Lumoth's khăn vấn on its redesigned head: a thick roll of amber silk wound
+ * round the crown, its turns slanting, the antennae rising out of the middle.
+ */
+const woundTurban = (k: Kit) => {
+  const hat = hatOn(k, { depth: 13, rise: 17, taper: 0.94, round: 8 });
+  const turn = (u: number) => {
+    const [x0, y0] = hat.on(1, u - 0.09),
+      [x1, y1] = hat.on(hat.rise - 1.5, u + 0.09);
+    return `M${f(x0)} ${f(y0)}Q${f(x0 - 1)} ${f((y0 + y1) / 2)} ${f(x1)} ${f(y1)}`;
+  };
+  return hat.wrap(
+    k.path(hat.crown, "#d9861c", k.ink, 1.1) +
+      k.line([-0.78, -0.52, -0.26, 0, 0.26, 0.52, 0.78].map(turn).join(""), "#93520c", 1.3) +
+      k.line(hat.ring(hat.rise * 0.72, -0.86, -0.2), "#ffd98a", 1.5) +
+      k.line(hat.ring(0.8, -0.96, 0.96), GOLD_LIGHT, 1),
+  );
+};
 
 const DETAILS: Details = {
   // Trung Thu child: the star lantern's bamboo frame, its paper tassels and
@@ -153,12 +178,10 @@ const DETAILS: Details = {
     // Silk ties down the sides of the head, off the face.
     if (!k.side) hat += [-1, 1].map((s) => k.path(`M${x + s * w * 0.9} ${y + 3}Q${x + s * w * 1.04} ${y + 22} ${x + s * w * 0.98} ${y + 36}`, "none", "#2f7fb8", 1.6)).join("");
     k.put("flame", hat);
-    if (k.back) return;
-    const tip = k.side ? [84, 130] : [150, 128];
-    const bx = k.side < 0 ? 200 - tip[0] : tip[0],
-      by = tip[1];
+    if (bladeUnseen(k)) return;
+    const { x: bx, y: by, part } = lotusSpot(k);
     const petal = (s: number, len: number, fill: string) => k.path(`M${bx} ${by + 4}Q${bx + s * 12} ${by} ${bx + s * len} ${by - 8}Q${bx + s * 3} ${by - 2} ${bx} ${by + 4}Z`, fill, k.ink, 0.5);
-    k.put("armR", `<g transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` +
+    k.put(part, `<g transform="translate(${bx} ${by}) scale(1.7) translate(${-bx} ${-by})">` +
       `<ellipse cx="${bx}" cy="${by + 4.5}" rx="12" ry="3" fill="#3f8a4f" stroke="${k.ink}" stroke-width="0.6"/>` + k.line(`M${bx - 9} ${by + 4.5}H${bx + 9}M${bx} ${by + 2}V${by + 7}`, "#2f6a3a", 0.4) +
       [-1.25, 1.25].map((s) => petal(s, 8, "#e8709a")).join("") +
       [-1, -0.5, 0.5, 1].map((s) => k.line(`M${bx} ${by + 3}Q${bx + s * 6} ${by - 1} ${bx + s * 6} ${by - 6}`, "#d85a88", 0.4)).join("") +
@@ -206,8 +229,6 @@ const DETAILS: Details = {
   // Hội An lantern maker: a gold khăn vấn wound round the head, and silk
   // lanterns with curved bamboo ribs, gold caps and red tassels.
   lumoth(k) {
-    const xs = k.side ? [k.hx + k.side * 22] : [k.hx - 42, k.hx + 42],
-      ly = k.ht - 2;
     // The khăn vấn: a wound silk turban, each turn of it shown.
     const y = k.ht + 6,
       w = k.side ? 41 : 47,
@@ -216,12 +237,12 @@ const DETAILS: Details = {
       const [tx, ty] = onBand(k, y, w, h, u);
       return k.path(`M${f(tx - 4)} ${f(ty - h / 2 + 0.6)}Q${f(tx + 1)} ${f(ty - 1)} ${f(tx + 3)} ${f(ty + h / 2 - 0.6)}`, "none", "#a8761a", 1.1);
     }).join("");
-    const lanterns = xs.map((x) => {
+    const lanterns = antennaLanterns(k).map(([x, ly]) => {
       const ribs = [-3.2, 0, 3.2].map((dx) => `M${x + dx * 0.6} ${ly - 6}Q${x + dx * 1.5} ${ly} ${x + dx * 0.6} ${ly + 6}`).join("");
       return k.line(ribs, "#7a2a14", 0.5) + k.rect(x - 3.6, ly - 8.4, 7.2, 2.4, 0.8, GOLD, GOLD_DARK, 0.4) + k.line(`M${x - 2} ${ly - 8.4}Q${x} ${ly - 12} ${x + 2} ${ly - 8.4}`, GOLD, 0.7) +
         tassel(k, x, ly + 7.6, 9, "#c8202e");
     }).join("");
-    k.put("flame", k.path(bandPath(k, y, w, h), "#e8b830", k.ink, 0.9) + turns + k.line(bandLine(k, y, w, h, 0.5, 4), "#fff0a8", 0.6) + lanterns);
+    k.put("flame", (redesignOf(k.id) ? woundTurban(k) : k.path(bandPath(k, y, w, h), "#e8b830", k.ink, 0.9) + turns + k.line(bandLine(k, y, w, h, 0.5, 4), "#fff0a8", 0.6)) + lanterns);
   },
 
   // Quan họ Kinh Bắc: the nón quai thao's rings of palm leaf and lacquered
@@ -275,7 +296,7 @@ const DETAILS: Details = {
     const px = hx0 + s * 7,
       py = hy0 - 12;
     const wraps = [0.25, 0.5, 0.75].map((u) => k.line(`M${f(hx0 + s * 7 * u - 1.8)} ${f(hy0 - 12 * u - 0.6)}l3.6 1.2`, GOLD, 0.7)).join("");
-    k.put(k.back ? "scarf" : "body", wraps +
+    k.put(slungOn(k), wraps +
       // Guard with cloud-curled ends.
       k.circle(hx0 - 5.4, hy0 + 2.2, 1.6, GOLD, GOLD_DARK, 0.5) + k.circle(hx0 + 5.4, hy0 - 2.2, 1.6, GOLD, GOLD_DARK, 0.5) +
       k.circle(px, py, 2.6, GOLD, GOLD_DARK, 0.6) + k.lume("twinkle", k.circle(px, py, 1.3, "#5fd89a", "none", 0), 3, "#c8ffe0") +
@@ -369,7 +390,7 @@ const DETAILS: Details = {
       const [px, py] = along(0.06);
       return shows(px, py) ? k.circle(px, py, 2, "#3a1a0c", GOLD, 0.6) : "";
     })();
-    k.put(k.back ? "scarf" : "body", lacquer + inlay + strings + slungProp("dan-bau", rod + gourd) + peg);
+    k.put(slungOn(k), lacquer + inlay + strings + slungProp("dan-bau", rod + gourd) + peg);
   },
 
   // Hạt dẻ seller: the khăn mỏ quạ's folds and the knot at the nape; woven
@@ -538,8 +559,12 @@ const DETAILS: Details = {
     const ky = k.ht + 8,
       w = k.side ? 42 : 48;
     const us = k.side ? [-0.6, -0.3, 0, 0.3, 0.6] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
+    // On the band as wound (modern-designs.ts), which spans a new head.
+    const mid = k.hx + k.side * 2,
+      wound = tiedRound(k, ky + 10, [mid - w, mid + w]);
     k.put("flame", us.map((u) => {
-      const [px, py] = onBand(k, ky - 1, w, 9, u);
+      const [bx, py] = onBand(k, ky - 1, w, 9, u),
+        px = wound.at(bx);
       return k.path(`M${px} ${py - 2}L${px + 1.8} ${py}L${px} ${py + 2}L${px - 1.8} ${py}Z`, GOLD, GOLD_DARK, 0.4);
     }).join(""));
     if (k.back) return;
@@ -553,7 +578,7 @@ const DETAILS: Details = {
   // with a jade bead between the ears, and the rabbit lantern's face, its
   // gold cloud and paper fringe.
   astrabun(k) {
-    if (!k.back) {
+    if (!k.back || redesignOf(k.id)) {
       const mx = k.hx - (k.side ? k.side * 18 : 0),
         my = k.ht - 20;
       // Cây đa: a trunk and spreading crown on the moon's face, where it
@@ -571,10 +596,8 @@ const DETAILS: Details = {
       : k.path(`M${hx - 7} ${hy - 1}A7 7 0 0 0 ${hx + 7} ${hy - 1}A5.6 5.6 0 0 1 ${hx - 7} ${hy - 1}Z`, GOLD, GOLD_DARK, 0.6) +
         k.path(`M${hx - 7} ${hy - 1}q-3 -1 -2.4 -3.4q1.6 -1 2.4 1M${hx + 7} ${hy - 1}q3 -1 2.4 -3.4q-1.6 -1 -2.4 1`, "none", GOLD, 1) +
         k.circle(hx, hy + 4.4, 1.9, "#5fb88a", GOLD_DARK, 0.5) + k.lume("twinkle", k.circle(hx - 0.6, hy + 3.8, 0.6, "#ffffff", "none", 0), 4, "#c8ffe0")) + "</g>");
-    // The rabbit lantern (modern-viet-legend.ts measures where it hangs).
-    const spot = k.back ? [143, 99] : k.side ? [54, 106] : [150.7, 101.5];
-    const cx = k.side < 0 ? 200 - spot[0] : spot[0],
-      cy = spot[1],
+    // The rabbit lantern (hung-lights.ts).
+    const { x: cx, y: cy, hung } = rabbitLantern(k),
       w = 19,
       h = 17;
     const face = k.back ? "" : (() => {
@@ -586,7 +609,7 @@ const DETAILS: Details = {
     })();
     const cloud = k.path(`M${cx - 10} ${cy + 7}q1 -4 5 -2.4q2 -3.6 6 -1q4 -1.4 4.6 2.4q-7.6 2 -15.6 1Z`, "none", GOLD, 0.9);
     const fringe = Array.from({ length: 7 }, (_, i) => k.line(`M${f(cx - w * 0.54 + i * w * 0.18)} ${cy + h + 1}v${4 + (i % 2) * 2}`, i % 2 ? "#ffd84a" : "#e8322a", 1)).join("");
-    k.put("armR", fringe + cloud + face);
+    k.put("armR", hung(fringe + cloud + face));
   },
 
   // Rice farmer: the head cloth turned into a checked khăn rằn knotted at
@@ -615,7 +638,7 @@ const DETAILS: Details = {
       [-6, -2, 2, 6].map((dx) => k.line(`M${gx + dx} ${gy + 1}L${gx + dx * 0.72} ${gy + 19}`, "#d8b878", 0.7)).join("");
     const panicle = (px: number, py: number, d: number) => k.path(`M${px} ${py}q${d * 4} -2 ${d * 6} 4`, "none", "#c8a83a", 1) +
       [0.3, 0.6, 0.9].map((u) => `<ellipse cx="${f(px + d * 6 * u)}" cy="${f(py + 4 * u * u - 1)}" rx="1.1" ry="0.7" fill="#f2c84a" stroke="#a8823a" stroke-width="0.3"/>`).join("");
-    k.put(k.back ? "scarf" : "body", weave + k.rect(gx - 11.6, gy - 1.4, 23.2, 3.2, 1, "#6a4a24", k.ink, 0.6) +
+    k.put(slungOn(k), weave + k.rect(gx - 11.6, gy - 1.4, 23.2, 3.2, 1, "#6a4a24", k.ink, 0.6) +
       panicle(gx - 12, gy - 18, -1) + panicle(gx + 12, gy - 18, 1) + panicle(gx - 4, gy - 18, -1) + panicle(gx + 4, gy - 18, 1));
   },
 
@@ -705,10 +728,10 @@ const DETAILS: Details = {
       k.line(`M${x - 7} ${y + 4.4}H${x + 7}M${x - 7} ${y + 25.6}H${x + 7}`, GOLD, 0.6) +
       k.line(`M${x - 6.4} ${y + 5}V${y + 25}M${x + 6.4} ${y + 5}V${y + 25}`, "#2f5f8a", 1.2);
     const seal = k.rect(x - 5, y + 19.4, 3.6, 3.6, 0.4, "#c8202e", "none", 0) + k.line(`M${x - 4.2} ${y + 20.4}h2M${x - 3.2} ${y + 20.4}v2`, "#f4ead0", 0.4);
-    const cord = k.path(`M${x - 8} ${y - 2}L${x} ${y - 9}L${x + 8} ${y - 2}`, "none", "#c8202e", 0.7);
+    const cord = k.path(`M${x - 8} ${y - 2}L${x} ${y - 9}L${x + 8} ${y - 2}`, "none", "#c8202e", 0.7) + mossCord(k, [x, y - 9], "#c8202e");
     const brush = k.back ? "" : k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#c8a060", 1.6) + k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#8a6a3a", 0.4) +
       k.path(`M${x + s * 16 - 1} ${y + 6}l${s * 1.6} -6l${s * 0.6} 6Z`, "#1a1a22", k.ink, 0.4) + k.line(`M${x + s * 15.4} ${y + 7}h${s * 1.6}`, GOLD, 0.8);
-    k.put(k.back ? "scarf" : "body", cord + silk + seal + knobs + brush);
+    k.put(slungOn(k), cord + silk + seal + knobs + brush);
     // The spectacles in tortoiseshell (đồi mồi) with gold hinges, and the
     // silk cord old scholars hang them by.
     if (k.back) return;
@@ -725,6 +748,14 @@ const DETAILS: Details = {
     k.put("flame", rims + arm + cords + hinges.map((hx) => k.circle(hx, ly - 1, 1.4, GOLD, GOLD_DARK, 0.4)).join(""));
   },
 };
+
+/** The end of the scroll's cord, tied to the moss: past its snail in profile. */
+function mossCord(k: Kit, [x, y]: readonly [number, number], cord: string) {
+  if (k.back) return cordKnot(k, "scroll", [x, y], cord);
+  if (!k.side || !redesignOf(k.id)) return "";
+  const knot = [x + k.side * 10, y + 2] as const;
+  return k.line(`M${x} ${y}L${knot[0]} ${knot[1]}`, cord, 0.9) + cordKnot(k, "scroll", knot, cord);
+}
 
 /**
  * Đèn Kéo Quân's own lantern on its crook becomes a red silk lồng đèn (its

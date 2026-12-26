@@ -1027,7 +1027,7 @@ export const shop = {
   "shop.reward.season-aurora-aura.text":
     "Two little stars sled around you on a snowy trail between the pines",
   "shop.reward.season-ember-aura.text":
-    "A paper festival dragon wiggles and dances around you",
+    "A paper festival dragon sleeps curled up around you, all warm inside",
   "shop.reward.season-tide-aura.text":
     "You stand on an old sea chart while a tiny ship sails around you",
   "shop.reward.season-astral-aura.text":
@@ -1079,7 +1079,7 @@ export const shop = {
     "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
   "shop.reward.founder-aura": "Founder aura",
   "shop.reward.founder-aura.text":
-    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "A ring of little stone arches round you, a heart on every keystone. Lamplight strolls through, and a heart glows in each arch. We built this with you",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",

@@ -1016,7 +1016,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
   "shop.reward.season-ember-aura.text":
-    "Un dragón de feria hecho de papel baila serpenteando a tu alrededor",
+    "Un dragón de papel de feria duerme enroscado a tu alrededor, calentito por dentro",
   "shop.reward.season-tide-aura.text":
     "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
   "shop.reward.season-astral-aura.text":
@@ -1068,7 +1068,7 @@ const lines: Lines<typeof shop> = {
     "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
   "shop.reward.founder-aura": "Aura Fundadora",
   "shop.reward.founder-aura.text":
-    "Ocho gemas pequeñas giran a tu alrededor como una corona, gemas angulares con un corazón y brillantes de platino. Puro protagonismo por apoyarnos",
+    "Un anillo de arquitos de piedra te rodea, con un corazón en cada clave. La luz pasea por ellos y en cada arco brilla un corazón. Esto lo construimos contigo",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",

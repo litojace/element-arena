@@ -5,7 +5,7 @@ import numpy as np
 from skill_sheet import Sheet, bell, even, loop, noise, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
-from .recordings import CREATURES, FIRE, FLAME, GHOST, SFX, SPELLS, SWISHES, WOOD_METAL
+from .recordings import CREATURES, FIRE, FLAME, GHOST, POPS, SFX, SPELLS, SWISHES, WATER, WOOD_METAL
 
 LOW, HIGH = 880.0, 1046.5
 
@@ -52,6 +52,14 @@ def make(cut):
         )
     )))
 
+    # A little ghost lands: "poof", and a small cloud is all that is left.
+    puff = lowpass(cut.load(CREATURES + "breath.ogg", 0.04), 4500)
+    for i, rate in enumerate((1.0, 1.14)):
+        sheet.once(f"ghost-poof-{i + 1}", mix(
+            (fade(speed(puff, 1.3 * rate)[: int(0.24 * SR)], 0.004, 0.16), 0, 0.8),
+            (tone(560 * rate, 250 * rate, 0.13, 0.004, 0.11, "soft"), 0, 0.25),
+        ))
+
     # The lantern creaks onto its hook, and the ghost sings.
     sheet.once("lantern-hang", mix(
         (cut.load(WOOD_METAL + "wood_squeak_01.ogg", 0.07), 0, 0.5),
@@ -69,11 +77,15 @@ def make(cut):
         (tone(660, 660, n, 0, 1e6, "sine", (2.5, 0.02)), 0, 0.12),
     )[: len(t)] * (0.8 + 0.2 * np.sin(2 * np.pi * 1.25 * t))
     sheet.bed("lantern-flame", loop(faint, 2.4, 0.6))
-    # A wisp leaves the lantern: a clink, and a small "oo".
+    # A paper bat leaves the lantern: a clink, a small "oo", and three beats
+    # of its wings.
+    paper = lowpass(cut.load(SFX + "paper_03.ogg", 0.09, 0.2), 5500)
+    beat = fade(paper / np.abs(paper).max(), 0.008, 0.06)
     for i, rate in enumerate((1.0, 1.12, 0.89)):
         sheet.once(f"lantern-wisp-{i + 1}", mix(
             (fade(cut.load(SFX + "glass_02.ogg"), 0, 0.2), 0, 0.35),
             (oo(LOW * rate, 0.2), 0, 0.8),
+            *((speed(beat, rate * (1.1 - 0.08 * k)), 0.1 + 0.1 * k, 1.1 - 0.2 * k) for k in range(3)),
         ))
     # Blown out.
     sheet.once("lantern-out", mix(
@@ -124,4 +136,11 @@ def make(cut):
         (oo(LOW, 0.2), 0, 0.4),
         (tone(LOW, 587, 0.32, 0.03, 0.27, "soft", (6, 0.02)), 0.12, 0.4),
     ))
+    # The shadow's mitten pops up out of its pool and hugs their feet.
+    for i, (pop, rate) in enumerate((("pop5", 0.8), ("pop7", 0.74))):
+        sheet.once(f"crawl-grab-{i + 1}", mix(
+            (fade(lowpass(speed(cut.load(WATER + "slime_16.ogg"), 0.8 * rate), 2200)[: int(0.22 * SR)], 0.004, 0.12), 0, 0.5),
+            (lowpass(speed(cut.load(POPS + f"{pop}.ogg"), rate), 2600), 0.06, 0.8),
+            (tone(300 * rate, 620 * rate, 0.09, 0.004, 0.07, "soft"), 0.06, 0.5),
+        ))
     return sheet

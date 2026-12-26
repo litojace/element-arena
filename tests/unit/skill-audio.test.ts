@@ -202,6 +202,32 @@ function snapshots(champion: CharacterId, press: Press) {
   return all;
 }
 
+describe("Mind Maze's walls", () => {
+  it("slide back once, as soon as the maze is gone", async () => {
+    const { audio, played } = await skillAudio(["mystowl"]);
+    const standing = (s: Snapshot) =>
+      s.zones.some((z) => z.ability.id === "mind-maze");
+    let stood = false,
+      gone = false;
+    for (const { s, at } of snapshots("mystowl", 3)) {
+      ctx.currentTime = at;
+      audio.observe(s, "me");
+      stood ||= standing(s);
+      gone = stood && !standing(s);
+      expect(parts(played, "mind-maze").includes("end"), `at ${at} s`).toBe(
+        gone,
+      );
+    }
+    expect(gone).toBe(true);
+    expect(parts(played, "mind-maze")).toEqual([
+      "windUp",
+      "cast",
+      "tick",
+      "end",
+    ]);
+  });
+});
+
 describe("your own cast", () => {
   it("sounds once: on the press, not again when the server confirms", async () => {
     const { audio, played } = await skillAudio(["pyranda"]);
@@ -330,6 +356,24 @@ describe("your own cast", () => {
     const { audio } = await skillAudio(["voltkit"]);
     expect(audio.press("hot-coals", "me", "cast")).toBe(false);
     expect(audio.press("tide-needle", "me", "cast")).toBe(false);
+  });
+});
+
+describe("Whiteout", () => {
+  it("freezes on its first gust only", async () => {
+    const { audio, played } = await skillAudio(["glacelle"]);
+    for (const { s, at } of snapshots("glacelle", 3)) {
+      ctx.currentTime = at;
+      audio.observe(s, "me");
+    }
+    const { at: freeze } =
+      CHAMPION_SOUNDS.glacelle!.sheet.clips["white-freeze"];
+    const gusts = played
+      .filter((c) => c.key.endsWith(":whiteout:tick"))
+      .map((c) => c.span!.at);
+    expect(gusts).toHaveLength(6);
+    expect(gusts[0]).toBe(freeze);
+    expect(gusts.slice(1)).not.toContain(freeze);
   });
 });
 

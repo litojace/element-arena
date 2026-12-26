@@ -5,6 +5,7 @@ import {
   BUFF_RING_R,
   drawGroundMarks,
   SHADOW_R,
+  shadowAt,
   YOU_RING_R,
 } from "../../apps/client/src/plaza/plaza-ground-marks";
 import {
@@ -17,19 +18,29 @@ import { BATTLE_GROUND_FLAT } from "../../apps/client/src/ground";
 import { PlazaGifts } from "../../apps/client/src/plaza/plaza-gifts";
 import { GIFT_RING_R } from "../../apps/client/src/plaza/plaza-ground-marks";
 
-/** A 2D context that records its ellipses. */
+/** A 2D context that records its ellipses, where they land. */
 function recorder() {
   const ellipses: { x: number; y: number; rx: number; ry: number }[] = [];
-  const g: any = new Proxy(
+  let at = { x: 0, y: 0, sx: 1, sy: 1 };
+  const kept: (typeof at)[] = [];
+  const does: Record<string, (...a: number[]) => unknown> = {
+    save: () => kept.push(at),
+    restore: () => (at = kept.pop()!),
+    translate: (x, y) =>
+      (at = { ...at, x: at.x + x * at.sx, y: at.y + y * at.sy }),
+    scale: (x, y) => (at = { ...at, sx: at.sx * x, sy: at.sy * y }),
+    createRadialGradient: () => ({ addColorStop: () => {} }),
+    ellipse: (x, y, rx, ry) =>
+      ellipses.push({
+        x: at.x + x * at.sx,
+        y: at.y + y * at.sy,
+        rx: rx * at.sx,
+        ry: ry * at.sy,
+      }),
+  };
+  const g = new Proxy(
     {},
-    {
-      get: (_t, key: string) =>
-        key === "ellipse"
-          ? (x: number, y: number, rx: number, ry: number) =>
-              ellipses.push({ x, y, rx, ry })
-          : () => {},
-      set: () => true,
-    },
+    { get: (_t, key: string) => does[key] ?? (() => {}), set: () => true },
   );
   return { g: g as CanvasRenderingContext2D, ellipses };
 }
@@ -55,13 +66,40 @@ describe("a Plaza fighter's ground marks", () => {
         }
         expect(ring.rx).toBeCloseTo(YOU_RING_R * wide, 9);
         expect(outer.rx).toBeCloseTo(BUFF_RING_R * wide, 9);
-        expect(shadow.rx).toBeCloseTo(
-          SHADOW_R * wide * (1 - Math.min(0.6, z / 220)),
-          9,
-        );
+        expect(shadow.rx).toBeCloseTo(SHADOW_R * wide * shadowAt(z).size, 9);
       }
     },
   );
+
+  // Two shadows each: one stayed, empty, where the player stood while the
+  // body stepped to its partner (25 Dec).
+  it("the shadow goes with a body its pose moves off the ground point", () => {
+    const b = { x: 300, y: 200, z: 0, character: "voltkit" };
+    const r = recorder();
+    const mine = { me: true, buff: 0, time: 0 };
+    drawGroundMarks(r.g, b, mine, { aside: 22, hop: 10 });
+    drawGroundMarks(r.g, b, mine);
+    const [moved, ring, still] = r.ellipses;
+    expect(r.ellipses).toHaveLength(4);
+    expect(moved.x).toBe(322);
+    expect(moved.y).toBe(still.y);
+    expect(moved.rx).toBeLessThan(still.rx);
+    expect(ring.x).toBe(300);
+  });
+
+  it("the shadow shrinks and lightens with height, and never goes", () => {
+    let last = shadowAt(0);
+    expect(last).toEqual({ size: 1, strength: 1 });
+    for (let height = 5; height <= 60; height += 5) {
+      const now = shadowAt(height);
+      expect(now.size).toBeLessThan(last.size);
+      expect(now.strength).toBeLessThan(last.strength);
+      last = now;
+    }
+    expect(shadowAt(500).size).toBeCloseTo(0.4);
+    // (A crouch or a breath below the line changes nothing.)
+    expect(shadowAt(-3)).toEqual(shadowAt(0));
+  });
 
   it("your rings lie further out while you wear an aura, and only then", () => {
     const at = { x: 0, y: 0, z: 0, character: "voltkit" };

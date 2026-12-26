@@ -3,21 +3,24 @@ import { arcSegments } from "./arc-segments";
 import { COMMAND } from "./commands";
 import { convexPath } from "./convex-path";
 import { PathPoints, STRIDE } from "./path-points";
+import { strokeRing } from "./ring";
 import { meshOf, writeMesh } from "./stills";
 import {
+  fillBand,
   fillCut,
   fillEllipse,
-  fillFan,
+  fillConvex,
   fillRect,
-  fillTriangle,
+  fillTriangles,
   strokePath,
+  TRIANGLE,
   type ShapePipeline,
 } from "./vertices";
 
 type Matrix = Phaser.GameObjects.Components.TransformMatrix;
 /** Writes a layer's list of commands into a pipeline's vertices. */
 export type DrawCommands = (
-  commands: number[],
+  commands: ArrayLike<number>,
   pipeline: ShapePipeline,
   /** From the layer's own space to the screen. */
   calcMatrix: Matrix,
@@ -67,29 +70,24 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           pathOpen = false;
           if (begun) points.close();
           break;
-        case COMMAND.FILL_PATH: {
-          const matrix = shapeMatrix();
-          for (let p = 0; p < points.paths; p++) {
-            const from = points.from(p),
-              length = points.length(p);
-            if (convexPath(points.xyw, from, length))
-              fillFan(pipeline, points.xyw, from, length, matrix);
-            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
-          }
+        case COMMAND.FILL_PATH:
+          fillPaths(pipeline, points, shapeMatrix(), earcut);
           break;
-        }
-        case COMMAND.STROKE_PATH: {
-          const matrix = shapeMatrix();
-          for (let p = 0; p < points.paths; p++)
-            strokePath(
-              pipeline,
-              points.xyw,
-              points.from(p),
-              points.length(p),
-              lineWidth,
-              pathOpen,
-              matrix,
-            );
+        case COMMAND.STROKE_PATH:
+          strokePaths(pipeline, points, lineWidth, pathOpen, shapeMatrix());
+          break;
+        case COMMAND.FILL_POINTS:
+        case COMMAND.STROKE_POINTS: {
+          const filled = commands[i] === COMMAND.FILL_POINTS,
+            count = commands[++i];
+          pathOpen = commands[++i] === 0;
+          points.through(commands, i + 1, count, lineWidth);
+          i += count * 2;
+          begun = true;
+          if (!pathOpen) points.close();
+          if (filled) fillPaths(pipeline, points, shapeMatrix(), earcut);
+          else
+            strokePaths(pipeline, points, lineWidth, pathOpen, shapeMatrix());
           break;
         }
         case COMMAND.LINE_STYLE: {
@@ -183,18 +181,15 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             shapeMatrix(),
           );
           break;
-        case COMMAND.FILL_TRIANGLE:
-          fillTriangle(
-            pipeline,
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            shapeMatrix(),
-          );
+        case COMMAND.FILL_TRIANGLE: {
+          // An aura is hundreds of them in one colour, one after another.
+          let count = 1;
+          while (commands[i + count * TRIANGLE] === COMMAND.FILL_TRIANGLE)
+            count++;
+          fillTriangles(pipeline, commands, i, count, shapeMatrix());
+          i += count * TRIANGLE - 1;
           break;
+        }
         case COMMAND.STROKE_TRIANGLE: {
           for (let n = 0; n < 4; n++) {
             const from = i + 1 + (n % 3) * 2;
@@ -212,7 +207,8 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
             y = commands[++i],
             wider = commands[++i],
             higher = commands[++i],
-            share = commands[++i] * alpha;
+            share = commands[++i] * alpha,
+            color = commands[++i];
           if (mesh)
             writeMesh(
               pipeline,
@@ -222,21 +218,43 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
               wider,
               higher,
               share,
+              color,
               shapeMatrix(),
             );
           break;
         }
-        case COMMAND.FILL_ELLIPSE:
-          fillEllipse(
-            pipeline,
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            commands[++i],
-            shapeMatrix(),
-          );
+        case COMMAND.FILL_BAND: {
+          const stations = commands[++i];
+          fillBand(pipeline, commands, i + 1, stations, shapeMatrix());
+          i += stations * 4;
           break;
+        }
+        case COMMAND.FILL_ELLIPSE:
+        case COMMAND.STROKE_ELLIPSE: {
+          const filled = commands[i] === COMMAND.FILL_ELLIPSE,
+            x = commands[++i],
+            y = commands[++i],
+            halfWidth = commands[++i],
+            halfHeight = commands[++i],
+            most = Math.max(Math.abs(halfWidth), Math.abs(halfHeight)),
+            // It asked for the sharpest screen there is: no more than this one shows.
+            round = Math.min(commands[++i], arcSegments(most * unitScale)),
+            matrix = shapeMatrix();
+          if (filled)
+            fillEllipse(pipeline, x, y, halfWidth, halfHeight, round, matrix);
+          else
+            strokeRing(
+              pipeline,
+              x,
+              y,
+              halfWidth,
+              halfHeight,
+              round,
+              lineWidth,
+              matrix,
+            );
+          break;
+        }
         case COMMAND.LINE_TO:
           if (begun) points.add(commands[++i], commands[++i], lineWidth);
           else {
@@ -272,6 +290,39 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
       }
     }
   };
+}
+
+function fillPaths(
+  pipeline: ShapePipeline,
+  points: PathPoints,
+  matrix: Matrix,
+  earcut: (flat: number[]) => number[],
+) {
+  for (let p = 0; p < points.paths; p++) {
+    const from = points.from(p),
+      length = points.length(p);
+    if (convexPath(points.xyw, from, length))
+      fillConvex(pipeline, points.xyw, from, length, matrix);
+    else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
+  }
+}
+function strokePaths(
+  pipeline: ShapePipeline,
+  points: PathPoints,
+  width: number,
+  open: boolean,
+  matrix: Matrix,
+) {
+  for (let p = 0; p < points.paths; p++)
+    strokePath(
+      pipeline,
+      points.xyw,
+      points.from(p),
+      points.length(p),
+      width,
+      open,
+      matrix,
+    );
 }
 
 /** The larger of a combined transform's two axis scales (screen px per unit). */

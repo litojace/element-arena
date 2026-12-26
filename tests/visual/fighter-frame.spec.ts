@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +23,7 @@ test("every look's still lies inside the measured fighter frame", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/fighter-frame-page");
+  await showAskedCast(page);
   // esbuild's keepNames helper, which page.evaluate's code may call.
   await page.evaluate("window.__name = (f) => f");
   const cut: string[] = await page.evaluate(

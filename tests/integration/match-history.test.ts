@@ -33,7 +33,10 @@ type Page = {
   totals: {
     matches: number;
     wins: number;
-    fighters: Record<string, { matches: number; wins: number }>;
+    fighters: Record<
+      string,
+      { matches: number; wins: number; mastery?: number }
+    >;
   } | null;
   rating: { rating: number; rank: string } | null;
 };
@@ -173,7 +176,8 @@ it("lists your matches newest first, with the rating each one moved", async () =
   expect(page.totals).toEqual({
     matches: 7,
     wins: 4,
-    fighters: { voltkit: { matches: 7, wins: 4 } },
+    // Played before the mastery rule (the migrations ran just now): all count.
+    fighters: { voltkit: { matches: 7, wins: 4, mastery: 7 } },
   });
   expect(page.rating?.rank).toBeTruthy();
 });
@@ -249,6 +253,29 @@ it("a friend may read your history; a stranger is refused", async () => {
   await expect(
     db.query("select public.arena_match_history($1)", [ana]),
   ).rejects.toThrow(/permission denied/);
+});
+
+it("tells a friend the matches that count for mastery, as your own card does", async () => {
+  // Every match here was played after the rule (Easy bots don't count).
+  await db.exec(
+    "reset role;update public.arena_mastery_since set since = now() - interval '1 day'",
+  );
+  try {
+    const seen = (await history(ben, ana)).totals!.fighters.voltkit;
+    // Five against people and one against a Hard bot; not the Easy one.
+    expect(seen).toEqual({ matches: 7, wins: 4, mastery: 6 });
+    await as(ana);
+    const own = (
+      await db.query<{ v: { fighters: Record<string, unknown> } }>(
+        "select public.arena_my_progress() as v",
+      )
+    ).rows[0].v.fighters.voltkit;
+    expect(seen).toEqual(own);
+  } finally {
+    await db.exec(
+      "reset role;update public.arena_mastery_since set since = now()",
+    );
+  }
 });
 
 it("ending the friendship ends the access", async () => {

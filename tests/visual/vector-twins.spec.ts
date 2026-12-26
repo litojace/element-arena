@@ -1,29 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBossReview } from "./boss-review-page";
+import { CLASSIC } from "./cast";
 
 // The Storm Twins are vector art (boss-vector-twins.ts, boss-vector-twins-rig.ts),
-// like Tidewyrm (vector-tide.spec.ts): one atlas per phase holds both twins'
-// pieces; each twin has its own rig and facing, posed every frame.
+// like Tidewyrm (tidelotl.spec.ts): one atlas holds both twins' pieces (one
+// per phase in version 1, one for all of them in 2.0); each twin has its own
+// rig and facing, posed every frame.
+const atlasIn = (phase: number) => `vtwins-atlas-${CLASSIC ? phase : "a"}`;
+/** Its largest piece, which leads the rest: the bell. */
+const BELL = CLASSIC ? "head" : "bell";
+/** Its eyes: one picture of both in 2.0. */
+const EYES = CLASSIC ? "eyen" : "eyes";
 const SHOTS = process.env.VISUAL_SHOTS;
-async function review(page: Page, requests: string[]) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (r) => requests.push(r.url()));
-  await page.route("**/boss-review-page", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<body style="margin:0"></body>',
-    }),
-  );
-  await page.goto("/boss-review-page");
-  await page.evaluate(async () => {
-    const { reviewBosses } = await import("/boss-review.ts");
-    const w = window as any;
-    w.__bossReview = reviewBosses(true);
-    await w.__bossReview.loaded;
-    w.__bossReview.game.loop.sleep();
-  });
-  return errors;
-}
 /** Set the twins' state and draw them for `frames` frames from `clock`. */
 const draw = (
   page: Page,
@@ -120,7 +108,7 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
 }) => {
   await page.setViewportSize({ width: 1600, height: 2000 });
   const requests: string[] = [];
-  const errors = await review(page, requests);
+  const errors = await openBossReview(page, requests);
   await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2], frames: 3 });
   const front = await rigs(page);
   await shot(page, "front");
@@ -129,25 +117,39 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
   expect(
     requests.filter((u) => /raid-(whole|directions)-storm-twins/.test(u)),
   ).toEqual([]);
-  expect(front.textures).toEqual(["vtwins-atlas-1"]);
+  expect(front.textures).toEqual([atlasIn(1)]);
   for (const [i, t] of front.twins.entries()) {
     const pre = i ? "ck" : "fz";
     expect(t.visible).toBe(true);
     expect(t.facing).toBe(0);
     expect(t.view).toBe("front");
     // one bell, six tentacles, a curl, two eyes and a mouth, all from one atlas
-    expect(t.parts.head.frame).toBe(`${pre}_bell`);
-    expect(ids(t.parts, /^tent\d$/)).toHaveLength(6);
-    expect(t.parts.curl.frame).toBe(`${pre}_curl`);
-    expect(t.parts.eyen && t.parts.eyef && t.parts.mouth).toBeTruthy();
+    if (CLASSIC) {
+      expect(t.parts.head.frame).toBe(`${pre}_bell`);
+      expect(t.parts.curl.frame).toBe(`${pre}_curl`);
+      expect(t.parts.eyef).toBeTruthy();
+    } else {
+      expect(t.parts.bell.frame).toBe(`${pre}_bell_calm`);
+      expect(t.parts.knot.frame).toBe(`${pre}_knot_0_soft_calm`);
+    }
+    // (a long tentacle is a root and a tail in 2.0)
+    expect(ids(t.parts, /^tent\d(root|whole)?$/)).toHaveLength(6);
+    expect(t.parts[EYES] && t.parts.mouth).toBeTruthy();
     expect(
-      Object.values(t.parts).every((p: any) => p.texture === "vtwins-atlas-1"),
+      Object.values(t.parts).every((p: any) => p.texture === atlasIn(1)),
     ).toBe(true);
   }
   // Fizz laughs with arched eyes; Crackle glowers under a flat lid.
-  expect(front.twins[0].parts.eyen.frame).toBe("fz_eye_front_idle");
-  expect(front.twins[0].parts.mouth.frame).toBe("fz_mouth_front_smile");
-  expect(front.twins[1].parts.mouth.frame).toBe("ck_mouth_front_smile");
+  const [fizz, crackle] = front.twins.map((t) => t.parts);
+  expect(fizz[EYES].frame).toBe(
+    CLASSIC ? "fz_eye_front_idle" : "fz_eyes_0_idle",
+  );
+  expect(fizz.mouth.frame).toBe(
+    CLASSIC ? "fz_mouth_front_smile" : "fz_mouth_0_smile",
+  );
+  expect(crackle.mouth.frame).toBe(
+    CLASSIC ? "ck_mouth_front_smile" : "ck_mouth_0_smile",
+  );
 
   // Each twin turns on its own: eight facings, one per 45 degrees.
   const seen: number[][] = [[], []];
@@ -173,12 +175,16 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
     frames: 6,
   });
   const tq = (await rigs(page)).twins[0];
-  expect(tq.parts.eyen.frame).toBe("fz_eye_near_idle");
-  expect(tq.parts.eyef.frame).toBe("fz_eye_far_idle");
+  if (CLASSIC) {
+    expect(tq.parts.eyen.frame).toBe("fz_eye_near_idle");
+    expect(tq.parts.eyef.frame).toBe("fz_eye_far_idle");
+  } else expect(tq.parts.eyes.frame).toBe("fz_eyes_1_idle");
   await draw(page, { clock: 11, angles: [0, Math.PI / 2], frames: 6 });
   const side = (await rigs(page)).twins[0];
   expect(side.view).toBe("side");
-  expect(side.parts.eyen.frame).toBe("fz_eye_side_idle");
+  expect(side.parts[EYES].frame).toBe(
+    CLASSIC ? "fz_eye_side_idle" : "fz_eyes_2_idle",
+  );
   expect(side.parts.eyef).toBeUndefined();
   await draw(page, {
     clock: 12,
@@ -188,7 +194,9 @@ test("the Storm Twins are vector art from the battle's own state, each in eight 
   const back = (await rigs(page)).twins[0];
   expect(back.facing).toBe(4);
   expect(ids(back.parts, /^(eye|mouth)/)).toEqual([]);
-  expect(back.parts.head && back.parts.curl).toBeTruthy();
+  expect(
+    back.parts[BELL] && back.parts[CLASSIC ? "curl" : "knot"],
+  ).toBeTruthy();
   expect(errors).toEqual([]);
 });
 
@@ -196,7 +204,7 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 2000 });
-  const errors = await review(page, []);
+  const errors = await openBossReview(page, []);
   await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2], frames: 6 });
   const calm = await rigs(page);
   expect(calm.twins.map((t) => t.ring)).toEqual([0, 0]);
@@ -211,7 +219,8 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   await shot(page, "exposed");
   expect(exposed.twins[0].ring).toBe(0);
   expect(exposed.twins[1].ring).toBeGreaterThan(0);
-  expect(exposed.twins[1].parts.eyen.frame).toBe("ck_eye_front_wide");
+  expect(exposed.twins[1].parts[EYES].frame).toMatch(/^ck_.*_wide$/);
+  expect(exposed.twins[0].parts[EYES].frame).toMatch(/^fz_.*_idle$/);
 
   // Staggered: dizzy eyes and stars on both.
   await draw(page, {
@@ -223,7 +232,7 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   const dizzy = await rigs(page);
   await shot(page, "stagger");
   for (const t of dizzy.twins) {
-    expect(t.parts.eyen.frame).toMatch(/_eye_front_dizzy$/);
+    expect(t.parts[EYES].frame).toMatch(/_dizzy$/);
     expect(ids(t.parts, /^star\d$/)).toHaveLength(3);
   }
 
@@ -236,17 +245,17 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   });
   const down = await rigs(page);
   await shot(page, "one-down");
-  expect(down.twins[0].parts.eyen.frame).toBe("fz_eye_front_closed");
-  expect(down.twins[0].parts.head.alpha).toBeLessThan(0.7);
-  expect(down.twins[0].parts.head.y).toBeGreaterThan(
-    calm.twins[0].parts.head.y + 25,
+  expect(down.twins[0].parts[EYES].frame).toMatch(/^fz_.*_closed$/);
+  expect(down.twins[0].parts[BELL].alpha).toBeLessThan(0.7);
+  expect(down.twins[0].parts[BELL].y).toBeGreaterThan(
+    calm.twins[0].parts[BELL].y + 25,
   );
-  expect(down.twins[1].parts.head.alpha).toBe(1);
-  expect(down.twins[1].parts.eyen.frame).not.toMatch(/closed/);
+  expect(down.twins[1].parts[BELL].alpha).toBe(1);
+  expect(down.twins[1].parts[EYES].frame).not.toMatch(/closed/);
 
   // Revived, then both beaten: both sink with their eyes shut.
   await draw(page, { clock: 5, frames: 6, setup: "twins[0].hp = 500" });
-  expect((await rigs(page)).twins[0].parts.head.alpha).toBe(1);
+  expect((await rigs(page)).twins[0].parts[BELL].alpha).toBe(1);
   await draw(page, {
     clock: 6,
     frames: 40,
@@ -257,8 +266,8 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   await shot(page, "defeat");
   for (const [i, t] of beaten.twins.entries()) {
     expect(t.ring).toBe(0);
-    expect(t.parts.eyen.frame).toMatch(/_eye_front_closed$/);
-    expect(t.parts.head.y).toBeGreaterThan(calm.twins[i].parts.head.y + 45);
+    expect(t.parts[EYES].frame).toMatch(/_closed$/);
+    expect(t.parts[BELL].y).toBeGreaterThan(calm.twins[i].parts[BELL].y + 45);
   }
   expect(errors).toEqual([]);
 });
@@ -267,16 +276,16 @@ test("phases keep one atlas for both twins; reduced motion holds them still", as
   page,
 }) => {
   await page.setViewportSize({ width: 1600, height: 2000 });
-  const errors = await review(page, []);
+  const errors = await openBossReview(page, []);
   await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2], frames: 3 });
-  expect((await rigs(page)).textures).toEqual(["vtwins-atlas-1"]);
+  expect((await rigs(page)).textures).toEqual([atlasIn(1)]);
   await draw(page, { phase: 3, clock: 1, frames: 4 });
   const three = await rigs(page);
   await shot(page, "phase3");
-  expect(three.textures).toEqual(["vtwins-atlas-3"]);
+  expect(three.textures).toEqual([atlasIn(3)]);
   for (const t of three.twins)
     expect(
-      Object.values(t.parts).every((p: any) => p.texture === "vtwins-atlas-3"),
+      Object.values(t.parts).every((p: any) => p.texture === atlasIn(3)),
     ).toBe(true);
   await draw(page, { phase: 1, clock: 2, frames: 2, reduced: true });
   const a = await rigs(page);

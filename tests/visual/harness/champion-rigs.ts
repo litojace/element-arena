@@ -2,18 +2,18 @@
 import Phaser from "phaser";
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
+import { FighterRig } from "../../../apps/client/src/animation/rig";
+import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import { limbOverlaps } from "./rig-seams";
 import {
-  FighterRig,
-  UPRIGHT_PROP_ARM,
-} from "../../../apps/client/src/animation/rig";
-import {
-  rigAssets,
-  rigKey,
-  rigPoint,
-} from "../../../apps/client/src/animation/assets";
-import type { SkinLook } from "../../../apps/client/src/creature-design";
-import { profilePivot } from "../../../apps/client/src/creature-profile";
-import type { AnimationState } from "../../../apps/client/src/animation/controller";
+  creatureLayers,
+  type CreaturePart,
+  type SkinLook,
+} from "../../../apps/client/src/creature-design";
+import type {
+  AnimationState,
+  Facing,
+} from "../../../apps/client/src/animation/controller";
 
 /**
  * `group` reviews eight champions at a time (0: the first eight, 1: the
@@ -33,6 +33,18 @@ export function reviewChampions(canvas = false, group?: number) {
     rig: FighterRig;
   }[] = [];
   const looks = new Map<CharacterId, SkinLook>();
+  const layersOf = new Map<
+    string,
+    ReturnType<typeof creatureLayers>["layers"]
+  >();
+  /** Whether a champion, as it is dressed now, has anything on a layer. */
+  const drawn = (id: CharacterId, dir: Facing, part: CreaturePart) => {
+    const look = looks.get(id),
+      key = JSON.stringify([id, dir, look]);
+    if (!layersOf.has(key))
+      layersOf.set(key, creatureLayers(id, dir, "normal", look).layers);
+    return !!layersOf.get(key)![part];
+  };
   let scene: Phaser.Scene;
   let ready!: () => void;
   const loaded = new Promise<void>((resolve) => {
@@ -160,20 +172,24 @@ export function reviewChampions(canvas = false, group?: number) {
     audit() {
       return rigs.map((r) => {
         const images = [...(r.rig as any).images] as [
-          string,
+          CreaturePart,
           Phaser.GameObjects.Image,
         ][];
         return {
           id: r.id,
           dir: (r.rig as any).dir,
-          /** Where an upright prop's arm is held in greetings and victories. */
-          propArm: UPRIGHT_PROP_ARM[r.id] ?? null,
+          /** Where an upright prop's arm is held in greetings and victories:
+           *  as the rig has it (one with its weapon on its back holds none). */
+          propArm: (r.rig as any).propArm ?? null,
           anchorY: r.y,
           rootY: r.rig.root.y,
           finite: images.every(([, v]) =>
             [v.x, v.y, v.rotation, v.scaleX, v.scaleY].every(Number.isFinite),
           ),
-          visible: images.every(([, v]) => v.visible),
+          // What it draws shows; a layer with nothing on it isn't drawn.
+          visible: images.every(
+            ([part, v]) => v.visible === drawn(r.id, (r.rig as any).dir, part),
+          ),
           key: images.find(([p]) => p === "body")![1].texture.key,
           points: images.map(([part, v]) => ({
             part,
@@ -183,7 +199,6 @@ export function reviewChampions(canvas = false, group?: number) {
             scaleX: v.scaleX,
             scaleY: v.scaleY,
           })),
-          parts: images.filter(([, v]) => v.visible).map(([p]) => p),
           whole: images.some(([, v]) => v.texture.key.includes("whole")),
           headwearAttached:
             !["voltkit", "tidefin", "auralynx"].includes(r.id) ||
@@ -193,6 +208,14 @@ export function reviewChampions(canvas = false, group?: number) {
             ) < 1e-6,
         };
       });
+    },
+    /** How much of each limb lies on the body in the pose shown now. */
+    seams() {
+      return rigs.map((r) => ({
+        id: r.id,
+        dir: (r.rig as any).dir as string,
+        limbs: limbOverlaps((r.rig as any).images, r.x, r.y),
+      }));
     },
     coverage() {
       const rows: {
@@ -289,11 +312,11 @@ export function reviewChampions(canvas = false, group?: number) {
             (part === "armL" || part === "armR")
           )
             continue;
-          const joint = profilePivot(r.id, dir, part)!;
-          const point = rigPoint(part, ...joint);
-          const x = point.x * 2 + 100,
-            y = point.y * 2 + 130;
           const a = list.find((a) => a.key === rigKey(r.id, dir, part))!;
+          // The joint the rig turns this limb on: a redesigned champion has
+          // its own (champion-redesign/plush/joints.ts).
+          const x = a.x * 2 + 100,
+            y = a.y * 2 + 130;
           rows.push({
             id: r.id,
             dir,

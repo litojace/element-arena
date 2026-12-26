@@ -11,6 +11,7 @@ import {
 } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
@@ -28,6 +29,16 @@ export type Size = {
 };
 export const label = (s: Size) =>
   `${s.width}x${s.height}${s.inset ? "-island" : ""}`;
+
+/** The game's comics by their chapter ("ch7"), in the trail's order. */
+export function comicsByChapter(): Map<string, Comic[]> {
+  const chapters = new Map<string, Comic[]>();
+  for (const comic of COMICS) {
+    const chapter = comic.id.split(".")[0]!;
+    chapters.set(chapter, [...(chapters.get(chapter) ?? []), comic]);
+  }
+  return chapters;
+}
 
 /** Open a comic over what is on the page: one of the game's by its id, or
  *  one a test wrote. */
@@ -63,7 +74,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    /** Done in the Lobby, right before the comic opens. */
+    inLobby,
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    inLobby?: (page: Page) => Promise<unknown>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -79,6 +96,7 @@ export async function openComic(
   if (before) await page.addInitScript(before);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
+  await inLobby?.(page);
   await openOver(page, comic);
   return { context, page, errors };
 }

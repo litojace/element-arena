@@ -139,6 +139,7 @@ import { iapBodies } from "./iap/route-kit.js";
 import { installIapRoutes, type IapOptions } from "./iap/routes.js";
 import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
@@ -1425,6 +1426,8 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
+  // The NEW marks (new-marks/routes.ts).
+  installNewMarksRoutes(app, accounts);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
@@ -2808,6 +2811,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,

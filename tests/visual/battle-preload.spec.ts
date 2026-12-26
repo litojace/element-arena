@@ -6,6 +6,11 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { CLASSIC } from "./cast";
+
+/** The bosses' atlases, by the cast the suite draws. */
+const LUMIWICK_ATLAS = CLASSIC ? "lumiwick-atlas" : "lumiwick-atlas-a",
+  CRAGMUFF_ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-a";
 
 // What a battle needs is ready behind the loading screen, not on its first
 // frames: the Shop skins the fighters wear (a rig used to ask for them on
@@ -30,7 +35,7 @@ test("worn skins and the boss's atlas are ready before the battle's first frame"
         body: body.replace(
           marker,
           marker +
-            " window.__atCreate = { skins: this.textures.getTextureKeys().filter((k) => k.includes('~')).length, atlas: this.textures.exists('lumiwick-atlas') };",
+            ` window.__atCreate = { skins: this.textures.getTextureKeys().filter((k) => k.includes('~')).length, atlas: this.textures.exists('${LUMIWICK_ATLAS}') };`,
         ),
       });
     },
@@ -96,7 +101,7 @@ test("Cragmuff's atlas is painted before the battle's first frame", async ({
         body: body.replace(
           marker,
           marker +
-            " window.__atCreate = { atlas: this.textures.exists('cragmuff-atlas') };",
+            ` window.__atCreate = { atlas: this.textures.exists('${CRAGMUFF_ATLAS}') };`,
         ),
       });
     },

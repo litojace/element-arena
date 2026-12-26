@@ -18,6 +18,7 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
+  | "beaten"
   | "wave"
   | "sit";
 const priority: Record<AnimationState, number> = {
@@ -28,6 +29,7 @@ const priority: Record<AnimationState, number> = {
   sit: 5,
   wave: 10,
   victory: 15,
+  beaten: 15,
   basic: 50,
   skill0: 55,
   skill1: 55,
@@ -60,6 +62,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** The light a Mythical holds breathes (High, and the menus' stages). */
+  livingLights?: boolean;
   /** A stage that draws one still frame (Reduce motion in the menus): an
    *  Entrance or Victory shows at full strength, with no frames to fade in. */
   oneFrame?: boolean;
@@ -68,6 +72,9 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces: it walks backwards
+   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
+  moveAngle?: number;
   dash: boolean;
   jump: boolean;
   victory?: boolean;
@@ -85,6 +92,9 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /** A floating champion stands on the ground (the results' stage, where it
+   *  shares a line with fighters who stand), as Reduce motion shows it. */
+  landed?: boolean;
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
@@ -102,6 +112,8 @@ export interface AnimationPose {
   softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** The fight is on: a scene still playing leaves at once. */
+  fighting?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */
   asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */
@@ -115,6 +127,8 @@ export interface AnimationPose {
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
   mound?: { churn: number; heading: number };
+  /** A move swings its mallet grown large: the one in its paw is put away. */
+  swinging?: boolean;
   /** A tint over the whole fighter (Spire Echoes), and the one it flashes when hit. */
   tint?: number;
   hurtTint?: number;

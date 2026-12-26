@@ -1,7 +1,7 @@
 /*
  * A story star chest (story/chest/chest-art.ts), wherever it shows: on the
  * trail's bar (story-trail.css, .wt-chests) and on the result screen
- * (story-results.css, .story-chest). The place sizes .chest-art; this file
+ * (results-story.css, .rx-chest-art). The place sizes .chest-art; this file
  * is the chest's own: its shadow, how calm a closed one is, and a ready
  * one's glow.
  *

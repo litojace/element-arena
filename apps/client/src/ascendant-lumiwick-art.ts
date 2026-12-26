@@ -18,6 +18,7 @@
  * go through the effects engine; the glows that say where to stand or not
  * to stand are inside fx.essential, so Low's glow budget never shrinks them.
  */
+import { bossSkillsOf } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -262,6 +263,8 @@ export function drawAscendantLumiwickWarning(
           p(Math.min(s + 9, s1)).x,
           p(Math.min(s + 9, s1)).y,
         );
+      // Boss skills 2.0 lays its own plaited wick over the link.
+      if (bossSkillsOf("emberwing")) continue;
       g.lineStyle(3, ASH, 0.9);
       g.lineBetween(p(s0).x, p(s0).y, p(s0 + burnt).x, p(s0 + burnt).y);
       g.lineBetween(p(s1 - burnt).x, p(s1 - burnt).y, p(s1).x, p(s1).y);
@@ -325,6 +328,8 @@ export function drawAscendantLumiwickFx(
 ) {
   const r = state.raid;
   if (!r) return;
+  // Boss skills 2.0: only the lights that say where to stand stay.
+  const anew: boolean = bossSkillsOf("emberwing");
   const braziers = r.braziers ?? [];
   for (const w of r.warnings) {
     const k = progressOf(w, state.time);
@@ -335,6 +340,7 @@ export function drawAscendantLumiwickFx(
         fx.essential(() =>
           glow(b.x, b.y, R * 1.1, GOLD, 0.18 + 0.16 * k, true),
         );
+      if (anew) continue;
       fx.trail(`lumi-gale-${w.id}`, low ? 0.3 : 0.12, () => {
         const s = Math.random();
         fx.burst({
@@ -359,8 +365,11 @@ export function drawAscendantLumiwickFx(
       const b = braziers[i];
       if (!b) continue;
       fx.essential(() => {
-        glow(b.x, b.y, R * 1.05, GOLD, 0.16, true);
-        if (left < 1.6)
+        // The redrawn wick ends in a flame at each bowl, which says it.
+        if (!anew) glow(b.x, b.y, R * 1.05, GOLD, 0.16, true);
+        // Only a softer red under the circle's own fill and edge: three bowls
+        // of it are too much for an old phone.
+        if (left < 1.6 && !(anew && low))
           glow(
             b.x,
             b.y,
@@ -371,6 +380,7 @@ export function drawAscendantLumiwickFx(
           );
       });
     }
+    if (anew) continue;
     fx.trail(`lumi-wick-${w.id}`, low ? 0.4 : 0.16, () => {
       const [a, c] = (w.braziers ?? []).map((i) => braziers[i]);
       if (!a || !c) return;
@@ -389,7 +399,7 @@ export function drawAscendantLumiwickFx(
       });
     });
   }
-  for (const c of casts) {
+  for (const c of anew ? [] : casts) {
     if (c.kind !== "bound-wicks") continue;
     // the wick snaps: a ring of fire breaking out of each brazier
     const k = clamp(c.age / 0.5);
