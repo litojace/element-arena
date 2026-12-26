@@ -15,6 +15,7 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { inside } from "./inside-shape";
+import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
@@ -360,14 +361,6 @@ const SLUNG = [
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.
 describe("what the other champions carry slung on their back", () => {
-  /** Wings that beat, which a loop can't hold on to (the rest are shells). */
-  const BEATING: readonly CharacterId[] = [
-    "cindrake",
-    "halcyra",
-    "lumoth",
-    "mystowl",
-    "voltkit",
-  ];
   /** Plain leather, the same on every costume at first. */
   const LEATHER = "#b0703c";
   it.each(SLUNG)("is held by a loop from behind: %s", (skin) => {
