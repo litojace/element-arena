@@ -103,6 +103,8 @@ export class FadeSheet {
     const { x, y, width, height, atX, atY } = place,
       { target, renderer } = this;
     if (!width || !height) return true;
+    // As Phaser does before a container: what was drawn last may be a light.
+    renderer.setBlendMode(NORMAL);
     const pipeline = renderer.pipelines.set(
         renderer.pipelines.default,
       ) as Pipeline,
