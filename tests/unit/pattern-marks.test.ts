@@ -18,7 +18,7 @@ import { isRedrawn } from "./redrawn-mythicals";
 // The small marks of the skins' prints have a place each on the 2.0 bodies
 // (docs/pattern-marks.md); tests/visual/pattern-marks.spec.ts looks at the
 // finished pictures.
-// A Mythical drawn anew is dressed all over and shows no print: no marks.
+// A skin drawn anew as a whole costume is dressed all over and shows no print: no marks.
 const champions = Object.keys(CHARACTERS) as CharacterId[];
 const printed = champions.flatMap((id) =>
   Object.keys(SKIN_ART).flatMap((skin) => {

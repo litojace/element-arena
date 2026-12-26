@@ -36,6 +36,9 @@ afterEach(() => {
 });
 
 describe("costumes on the redesigned champions", () => {
+  // Its tailored costume has none of these pieces.
+  drawOlder("cindrake-volcano-forge", "pangrove-golden-sap");
+
   it.each([["cindrake", "volcano-forge", "hat", "skin-goggles"]] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
     (id, skin, top, piece) => {

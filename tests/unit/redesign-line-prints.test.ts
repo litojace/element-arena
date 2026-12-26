@@ -8,6 +8,8 @@ import {
 } from "../../apps/client/src/creature-design";
 import { isLinePrint } from "../../apps/client/src/skins/line-prints";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawOlder } from "./older-drawing";
+import { isTailored } from "./redrawn-mythicals";
 
 /**
  * A vein, a crack or a circuit's trace stays on one part of a redesigned
@@ -42,6 +44,9 @@ afterEach(() =>
 );
 
 describe("a print of long lines on a redesigned champion", () => {
+  // A tailored costume shows no print: these are drawn as before theirs.
+  drawOlder(...PRINTED.map(([skin]) => skin).filter(isTailored));
+
   it("is worn by some costumes", () => expect(PRINTED).not.toHaveLength(0));
 
   it.each(PRINTED)("%s: each line is on one part", (skin, { pattern }) => {

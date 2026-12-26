@@ -133,6 +133,10 @@ const LESS: Record<string, number> = {
   "mossloth-sky-pirates down hammock": 0.4,
   // A small pack between its wings, for the back and the sides.
   "halcyra-sky-pirates down propeller-pack": 0.01,
+  // The champions' own Epics. In the paw in front: from behind a membrane or
+  // the body stands between.
+  "voltkit-neon-arcade up joystick": 0.03,
+  "wombolder-gold-rush up pan": 0.3,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -304,6 +308,13 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "voltkit-nova-vanguard left parcel",
     "voltkit-nova-vanguard left satchel",
     "wombolder-nova-vanguard left marshal-wand",
+    // The champions' own Epics (skins/tailored/singles).
+    "voltkit-neon-arcade left joystick",
+    "wombolder-gold-rush left pan",
+    "cindrake-volcano-forge left blowpipe",
+    "pyranda-fireside-knit down mug",
+    "sunbara-sunflower down sack",
+    "pangrove-golden-sap left pail",
   ])
     expect(keys).toContain(key);
   const bad = seen

@@ -26,6 +26,7 @@ import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
 import { GRAND_PRIX } from "./grand-prix";
+import { SINGLES } from "./singles";
 import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
@@ -141,5 +142,6 @@ for (const [skin, costume] of Object.entries({
   ...SKY_PIRATES,
   ...GRAND_PRIX,
   ...HERO_SQUAD,
+  ...SINGLES,
 }))
   offerTailored(skin, costume);

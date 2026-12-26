@@ -485,7 +485,7 @@ const lines: Lines<typeof shop> = {
     "종이 연 줄무늬와 휘날리는 리본, 대시하면 색종이",
   "shop.skin.voltkit-neon-arcade": "네온 아케이드",
   "shop.skin.voltkit-neon-arcade.text":
-    "신스웨이브 격자 털, 마젠타 스킬, 픽셀 타격 불꽃",
+    "네온 단 봄버, 핑크 선글라스와 빛나는 조이스틱, 픽셀 타격 불꽃",
   "shop.skin.voltkit-arc-unit": "아크 유닛",
   "shop.skin.voltkit-arc-unit.text":
     "금빛 도색의 크롬, V핀 헤드셋, 아크 코어 목걸이와 제트팩",
@@ -505,7 +505,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-blue-flame.text": "시원한 파란 볏과 백열 스킬",
   "shop.skin.cindrake-volcano-forge": "화산 대장간",
   "shop.skin.cindrake-volcano-forge.text":
-    "대장장이 고글과 녹은 금속, 타격하면 모루 불꽃",
+    "유리 공예가 롱코트와 녹은 유리가 빛나는 대롱, 타격하면 불꽃",
   "shop.skin.cindrake-reactor": "리액터",
   "shop.skin.cindrake-reactor.text":
     "빨간 장갑판, 불꽃 대신 크롬 볏 핀과 리액터 코어",
@@ -522,7 +522,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-corsair": "사략선장",
   "shop.skin.tidefin-corsair.text": "삼각모, 금화 물보라",
   "shop.skin.tidefin-glacier": "빙하",
-  "shop.skin.tidefin-glacier.text": "수정 얼음 몸, 스킬이 얼음과 눈으로",
+  "shop.skin.tidefin-glacier.text":
+    "복슬복슬 파카, 얼음 왕관과 빛나는 얼음 단추, 스킬이 얼음과 눈으로",
   "shop.skin.tidefin-hydro-frame": "하이드로 프레임",
   "shop.skin.tidefin-hydro-frame.text":
     "청록 선체 장갑판, 볏 핀 헤드셋과 마젠타 추진기",
@@ -541,7 +542,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.auralynx-jade-temple.text": "비취 주먹과 빨간 술",
   "shop.skin.auralynx-stained-glass": "스테인드글라스",
   "shop.skin.auralynx-stained-glass.text":
-    "스테인드글라스 주먹과 도복, 타격하면 유리 조각",
+    "유리장이의 스테인드글라스 로브와 빛나는 작은 창, 유리 조각 타격",
   "shop.skin.auralynx-prism-mech": "프리즘 메카",
   "shop.skin.auralynx-prism-mech.text":
     "페리윙클 장갑판, V핀 헤드셋, 시안 프리즘 코어",
@@ -559,7 +560,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-paper-lantern": "종이 등불",
   "shop.skin.lumoth-paper-lantern.text": "따뜻한 종이 등불 같은 날개",
   "shop.skin.lumoth-aurora": "오로라",
-  "shop.skin.lumoth-aurora.text": "오로라 빛으로 일렁이는 날개",
+  "shop.skin.lumoth-aurora.text":
+    "오로라를 짜 넣은 밤하늘 숄, 빛나는 별과 오로라 날개",
   "shop.skin.lumoth-photon": "포톤",
   "shop.skin.lumoth-photon.text":
     "민트 장갑판, 노랗게 빛나는 두 더듬이와 제트팩",
@@ -577,7 +579,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mystowl-witchs-familiar": "마녀의 사역마",
   "shop.skin.mystowl-witchs-familiar.text": "뾰족 모자와 물약 거품",
   "shop.skin.mystowl-clockwork": "태엽 장치",
-  "shop.skin.mystowl-clockwork.text": "황동 톱니와 금빛 시곗바늘 제3의 눈 광선",
+  "shop.skin.mystowl-clockwork.text":
+    "시계공 조끼, 실크해트와 빛나는 회중시계, 시곗바늘 제3의 눈 광선",
   "shop.skin.mystowl-psi-core": "사이킥 코어",
   "shop.skin.mystowl-psi-core.text":
     "핑크 장갑판, 센서 더듬이와 시안 사이킥 코어",
@@ -596,7 +599,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-snowball": "눈뭉치",
   "shop.skin.terradon-snowball.text": "눈 등딱지와 니트 목도리",
   "shop.skin.terradon-geode": "정동석",
-  "shop.skin.terradon-geode.text": "빛나는 자수정 틈, 수정 기둥과 지진",
+  "shop.skin.terradon-geode.text":
+    "동굴 탐험가 재킷, 갈라진 등딱지 속 빛나는 자수정, 수정 기둥",
   "shop.skin.terradon-tank-mk2": "탱크 Mk II",
   "shop.skin.terradon-tank-mk2.text":
     "올리브 장갑판, 새싹 대신 레이더와 주황 불빛",
@@ -615,7 +619,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-paper-lantern": "종이 등불",
   "shop.skin.duskveil-paper-lantern.text": "빨간 종이 등불 빛과 술",
   "shop.skin.duskveil-candlelight": "촛불",
-  "shop.skin.duskveil-candlelight.text": "녹아내린 양초 후드, 촛불 유령불",
+  "shop.skin.duskveil-candlelight.text":
+    "촛농 흐르는 로브와 놋쇠 촛대, 후드 끝의 불꽃, 촛불 유령불",
   "shop.skin.duskveil-phantom-os": "팬텀 OS",
   "shop.skin.duskveil-phantom-os.text": "보라 장갑판, 후드 더듬이와 초록 코어",
   "shop.skin.duskveil-eclipse": "진홍의 군주",
@@ -634,7 +639,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-frost-fuse.text": "얼음 털과 방울 모자, 대시하면 눈송이",
   "shop.skin.coilemur-tesla-coil": "테슬라 코일",
   "shop.skin.coilemur-tesla-coil.text":
-    "빛나는 회로의 건메탈 털, 청록 스킬과 찌릿찌릿 전기",
+    "발명가의 고무 앞치마, 고글과 빛나는 구리 코일, 찌릿찌릿 전기",
   "shop.skin.coilemur-tesla-frame": "테슬라 프레임",
   "shop.skin.coilemur-tesla-frame.text":
     "헤어라인 강철, 코일 더듬이와 노란 테슬라 불빛",
@@ -655,7 +660,7 @@ const lines: Lines<typeof shop> = {
     "종이접기 모자와 줄무늬 코트, 대시하면 향신료가 폴폴",
   "shop.skin.pyranda-fireside-knit": "벽난로 니트",
   "shop.skin.pyranda-fireside-knit.text":
-    "꽈배기 니트 스웨터, 코코아 골드 스킬과 일렁이는 불씨",
+    "꽈배기 스웨터, 방울 모자와 김 나는 코코아, 코코아 골드 스킬",
   "shop.skin.pyranda-afterburner": "애프터버너",
   "shop.skin.pyranda-afterburner.text":
     "녹슨 주황빛 장갑판, V핀과 시안 애프터버너",
@@ -674,7 +679,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-snow-globe.text":
     "유리 몸 안에 눈이 펑펑, 대시하면 눈송이",
   "shop.skin.glacelle-deep-glow": "심해의 빛",
-  "shop.skin.glacelle-deep-glow.text": "네온 반점의 심해 몸과 마젠타 스킬",
+  "shop.skin.glacelle-deep-glow.text":
+    "심해 무용수 드레스, 다시마 리본 소매와 빛나는 진주, 마젠타 스킬",
   "shop.skin.glacelle-cryo-unit": "크라이오 유닛",
   "shop.skin.glacelle-cryo-unit.text":
     "얼음빛 하얀 장갑판, V핀과 핑크 크라이오 불빛",
@@ -694,7 +700,7 @@ const lines: Lines<typeof shop> = {
     "서리처럼 하얀 깃털과 귀마개, 대시하면 눈송이",
   "shop.skin.halcyra-paper-crane": "종이학",
   "shop.skin.halcyra-paper-crane.text":
-    "종이접기 깃털, 진홍 스킬과 반짝이는 볏",
+    "빳빳하게 접은 종이 코트, 이마에 빛나는 작은 종이학, 진홍 스킬",
   "shop.skin.halcyra-sniper-drone": "스나이퍼 드론",
   "shop.skin.halcyra-sniper-drone.text": "코발트 장갑판, 레이더와 주황 추진기",
   "shop.skin.halcyra-starfletch": "밤의 깃털",
@@ -712,7 +718,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-snow-day.text":
     "눈 덮인 털과 니트 목도리, 대시하면 눈송이",
   "shop.skin.sunbara-sunflower": "해바라기",
-  "shop.skin.sunbara-sunflower.text": "해바라기 꽃, 금빛 스킬과 반짝임",
+  "shop.skin.sunbara-sunflower.text":
+    "커다란 해바라기가 빛나는 밀짚모자, 초록 앞치마와 씨앗 자루",
   "shop.skin.sunbara-solar-mech": "솔라 메카",
   "shop.skin.sunbara-solar-mech.text":
     "황갈색 장갑판, 유자 대신 레이더와 청록 태양 코어",
@@ -731,7 +738,7 @@ const lines: Lines<typeof shop> = {
     "클로버색 점과 화관, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.astrabun-space-cadet": "우주 생도",
   "shop.skin.astrabun-space-cadet.text":
-    "안테나 달린 별무늬 슈트, 시안 스킬과 반짝임",
+    "폭신한 우주복, 달 패치와 빛나는 안테나 모자, 시안 스킬",
   "shop.skin.astrabun-warp-unit": "워프 유닛",
   "shop.skin.astrabun-warp-unit.text":
     "라일락 장갑판, 귀 사이 V핀과 핑크 워프 제트",
@@ -750,7 +757,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-snowplough.text":
     "서리 털과 방울 모자, 대시하면 눈을 팍팍",
   "shop.skin.wombolder-gold-rush": "골드러시",
-  "shop.skin.wombolder-gold-rush.text": "광부 램프 헬멧, 금맥 털과 금빛 스킬",
+  "shop.skin.wombolder-gold-rush.text":
+    "구깃한 펠트 모자, 멜빵과 빛나는 금덩이 담긴 사금 접시, 금빛 스킬",
   "shop.skin.wombolder-bulldozer": "불도저",
   "shop.skin.wombolder-bulldozer.text":
     "갈색 중장비 장갑판, 돌 대신 볏 핀과 라임 불빛",
@@ -769,7 +777,7 @@ const lines: Lines<typeof shop> = {
     "바위 얼룩과 불가사리 핀, 대시하면 거품이 보글보글",
   "shop.skin.shadopus-anglerlight": "아귀 불빛",
   "shop.skin.shadopus-anglerlight.text":
-    "빛나는 미끼, 심해 청록빛 스킬과 깜빡임",
+    "밤낚시꾼 우비, 허리춤의 그물과 빛나는 미끼, 심해 청록빛 스킬",
   "shop.skin.shadopus-stealth-mk": "스텔스 Mk",
   "shop.skin.shadopus-stealth-mk.text":
     "남색 스텔스 장갑판, 더듬이와 빨간 센서 불빛",
@@ -789,7 +797,7 @@ const lines: Lines<typeof shop> = {
     "축제 빨강 비늘과 등불 술, 대시하면 색종이",
   "shop.skin.pangrove-golden-sap": "황금 수액",
   "shop.skin.pangrove-golden-sap.text":
-    "수액 줄무늬 호박색 비늘, 금빛 줄기, 금빛 스킬과 반짝임",
+    "나뭇잎 모자, 호박색 스카프와 빛나는 수액 양동이, 금빛 스킬",
   "shop.skin.pangrove-scaleroller": "스케일 롤러",
   "shop.skin.pangrove-scaleroller.text":
     "초록 장갑판 비늘, V핀 헤드셋과 라임 추진기",
@@ -808,7 +816,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-cozy-knit.text": "서리 털에 니트 목도리, 대시하면 눈송이",
   "shop.skin.mossloth-bonsai-keeper": "분재 지킴이",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "머리 위 작은 분재, 꽃 스킬과 은은한 반짝임",
+    "정원사 앞치마, 허리춤의 전지가위와 머리 위 꽃 핀 분재, 꽃 스킬",
   "shop.skin.mossloth-treehugger": "트리허거 Mk",
   "shop.skin.mossloth-treehugger.text": "카키 갑옷, 귀덮개 헤드셋과 민트 코어",
   "shop.skin.mossloth-moonbloom": "시듦의 파수꾼",
