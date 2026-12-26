@@ -127,6 +127,8 @@ for (const id of COSTUMED)
       ));
 
 test("timed", async ({ browser }) => {
+  // Eight fights of a minute and a half.
+  test.setTimeout(1_800_000);
   const rows: object[] = [];
   const twice = [...COSTUMED, ...COSTUMED];
   const turns: Version[] = ["pick", "today", "today", "pick"];
