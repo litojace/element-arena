@@ -7,6 +7,7 @@ import {
   smooth,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { clothFill, fabric } from "../../fabric";
 import { foldedSleeves } from "../../folded-sleeves";
@@ -90,7 +91,7 @@ const BOARD = { r: 15 };
 const paddle = (k: Kit) => {
   const { r } = BOARD;
   return (
-    softGlow(k, "board", "#ffb49a", [0, 0, r + 10], 1) +
+    softGlow(k, "board", "#ffb49a", [0, 0, r + 6.5], 0.8) +
     line(`M0 ${r - 3}V32`, INK, 7.6) +
     line(`M0 ${r - 3}V31.6`, "#d9a566", 4.6) +
     line(`M-1.2 ${r}V30`, "#ffdfae", 1.4) +
@@ -131,8 +132,9 @@ const HELD: Record<"down" | "left", string> = {
   down: "translate(100 135)",
   left: "translate(77 134) rotate(-7) scale(.86 1)",
 };
-const board = (k: Kit, dir: RedesignView) =>
-  dir === "up" ? "" : slungProp("board", group(paddle(k), HELD[dir]));
+/** In the near paw, which stays on it when the other one waves. */
+const board = (dir: "down" | "left") => (k: Kit) =>
+  heldUp(slungProp("board", group(paddle(k), HELD[dir])));
 
 /** The radio clipped to the belt behind. */
 const radio = () =>
@@ -152,13 +154,19 @@ const radio = () =>
 export const PYRANDA: TailoredCostume = {
   heldOff: true,
   dress: (view) => {
-    const { dir } = view;
+    const { dir } = view,
+      worn = sleeves(view);
     return {
       ...trousersOf(dir, BRICK),
-      ...sleeves(view),
+      ...worn,
+      ...(dir !== "up" && {
+        armR: {
+          ...worn.armR,
+          under: (k: Kit) => board(dir)(k) + (worn.armR?.under?.(k) ?? ""),
+        },
+      }),
       body: {
-        over: (k) =>
-          overall(k, dir) + (dir === "up" ? radio() : "") + board(k, dir),
+        over: (k) => overall(k, dir) + (dir === "up" ? radio() : ""),
       },
       flame: { over: (k) => defenders(k, dir) },
     };
