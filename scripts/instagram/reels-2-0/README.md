@@ -31,6 +31,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                               |
 | `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                  |
 | `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                          |
+| `throws.ts`, `drawn.spec.ts`                          | finds the hits that push a fighter, and measures how the client draws each push (`HZ=30` or `60`)               |
 | `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                        |
 | `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                               |
 | `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                                              |
