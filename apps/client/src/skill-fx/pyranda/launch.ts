@@ -38,9 +38,9 @@ export function tailKindles(
       fx.soft(
         tip.x + side * (5 + 13 * k),
         tip.y - 5 - 12 * k,
-        9 + 13 * k,
+        13 + 17 * k,
         SMOKE[0],
-        0.55 * left,
+        0.85 * left,
         1,
         // Behind her flame.
         g.depth - HAIR,
