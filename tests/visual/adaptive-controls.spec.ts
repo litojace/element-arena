@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { controlGrowth } from "../../apps/client/src/input/control-growth";
 import { PRISM_NAMES, prismNameContrast, prismNameRoom } from "./prism-names";
 import {
   createRoom,
@@ -77,6 +78,22 @@ const measure = (page: Page) =>
   });
 type Measured = Awaited<ReturnType<typeof measure>>;
 
+/**
+ * Once the controls are laid out for `screen`. The page's sides move with the
+ * window before that, so a button's place doesn't tell (CI, 26 Dec 2026).
+ */
+const laidOutFor = (page: Page, screen: { width: number; height: number }) =>
+  expect
+    .poll(() =>
+      page.evaluate(() =>
+        Number.parseFloat(
+          document
+            .querySelector(".touch-pad")!
+            .parentElement!.style.getPropertyValue("--control-lift"),
+        ),
+      ),
+    )
+    .toBeCloseTo(controlGrowth(screen.width, screen.height).lift, 3);
 /**
  * Dash's left side as `--dash-reach` tells it: that far from where a phone's
  * pad ends, 16 px in (no safe area here).
@@ -171,11 +188,7 @@ for (const kind of ["duel", "prismatail"] as const)
       // opened, then each larger screen, then the phone again.
       for (const screen of [SCREENS[1], SCREENS[0], ...SCREENS.slice(2)]) {
         await page.setViewportSize(screen);
-        // Laid out again: the basic attack moves with the screen's side (its
-        // size stops growing at a tablet's).
-        await expect
-          .poll(async () => leftOf(await measure(page), "attack"))
-          .not.toBe(leftOf(last, "attack"));
+        await laidOutFor(page, screen);
         const now = await settled(page);
         expectClear(now, screen);
         // What a raid's quick chat keeps clear of is where Dash really is.
