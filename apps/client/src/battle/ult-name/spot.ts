@@ -32,6 +32,8 @@ export interface SpotScene {
 
 /** Room left between the name and what is beside it. */
 export const SPOT_GAP = 3;
+/** And beside a plate, whose name an ornament would run into. */
+const BESIDE_GAP = 8;
 
 export const overlap = (a: Box, b: Box) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
@@ -62,7 +64,7 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
     half = s.height / 2 + SPOT_GAP,
     above = s.plate.top - half,
     beside = (s.plate.top + s.plate.bottom) / 2,
-    aside = (s.plate.right - s.plate.left + s.width) / 2 + SPOT_GAP;
+    aside = (s.plate.right - s.plate.left + s.width) / 2 + BESIDE_GAP;
   // Nearest first: a tie keeps the earlier one. Over the plate, slid along
   // it, over a plate that is in the way, under the feet and slid along them,
   // beside the plate.
