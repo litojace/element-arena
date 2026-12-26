@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
+import { SQ, onDisc } from "../../apps/client/src/ultimate-fx/solids";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
 import { area, paper, type Pt } from "./flat-shapes";
@@ -29,6 +30,24 @@ function seen(shapes: Shapes, w: number, h: number) {
 }
 /** So nearly solid that it looks it, but drawn tone over tone. */
 const ALMOST = 1 - 1e-9;
+
+describe("melted floor", () => {
+  const tallness = (at?: typeof onDisc) => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 1, ALMOST, 3, at && { round: at });
+    const all = shapes[0].points,
+      across = (of: "x" | "y") =>
+        Math.max(...all.map((p) => p[of])) - Math.min(...all.map((p) => p[of]));
+    return across("y") / across("x");
+  };
+  it("is as high as wide where it fills what burns, as the hit is", () => {
+    expect(tallness()).toBeGreaterThan(0.95);
+  });
+  it("lies flat as a hole", () => {
+    expect(tallness(onDisc) / tallness()).toBeCloseTo(SQ, 1);
+  });
+});
 
 describe("fire that isn't painted under other fire", () => {
   it.each([1, 0.6, 0.2, 0])("shows the same lava, %d hot", (hot) => {

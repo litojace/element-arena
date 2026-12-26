@@ -7,7 +7,6 @@ import { TAU, hash, type G } from "../../fx-kits";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import {
-  SQ,
   floorRing,
   landingOf,
   onRing,
@@ -44,7 +43,7 @@ function petal(
         a = [Math.cos(way), Math.sin(way)];
       return {
         x: at.x + a[0] * r - a[1] * side * wide,
-        y: at.y + (a[1] * r + a[0] * side * wide) * SQ,
+        y: at.y + a[1] * r + a[0] * side * wide,
       };
     },
     edge = [
@@ -109,7 +108,7 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
       at.x,
       at.y,
       r * 2,
-      r * 2 * SQ,
+      r * 2,
       56,
     );
     floorRing(g, at, r, 5, ice.ink, 0.6 * line);
@@ -212,7 +211,7 @@ function windup(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(ice.ink, 0.14 * shown)
-      .fillEllipse(at.x, at.y, a.radius * 2, a.radius * 2 * SQ, 56);
+      .fillEllipse(at.x, at.y, a.radius * 2, a.radius * 2, 56);
     floorRing(fx.floorSolid, at, a.radius, 5, ice.ink, 0.6 * shown);
     floorRing(fx.floorSolid, at, a.radius, 2.6, ice.lit, shown);
     heart(fx.floorSolid, at, a.radius * 0.07 * shown, ice, shown);

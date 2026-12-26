@@ -23,7 +23,7 @@ import { standHidingNoOne } from "./fighter-spots";
 import { COALS } from "../fire/tones";
 import { flameTongue } from "./flames";
 import { struckEdge, floorEdge } from "./floor-edge";
-import { SQ, onRing, type Pt } from "./solids";
+import { onRing, type Pt } from "./solids";
 import { viewTop } from "./view-top";
 
 /**
@@ -101,7 +101,7 @@ function mark(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, (0.08 + (MARKED - 0.08) * k) * alpha)
-      .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+      .fillEllipse(x, y, r * 2, r * 2, 40);
     floorEdge(
       fx,
       x,
@@ -188,9 +188,9 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     const w = z.radius * 2 * (1 - 0.8 * k);
     fx.floorSolid
       .lineStyle(5, COALS.ink, 0.35)
-      .strokeEllipse(z.x, z.y + 1, w, w * SQ, 40)
+      .strokeEllipse(z.x, z.y + 1, w, w, 40)
       .lineStyle(3, COALS.gold, 0.5 + 0.5 * k)
-      .strokeEllipse(z.x, z.y, w, w * SQ, 40);
+      .strokeEllipse(z.x, z.y, w, w, 40);
     // Its shadow: small and faint, then as big as it is.
     const s = 14 + 52 * k * k;
     fx.floorSolid
@@ -327,7 +327,7 @@ function land(scene: Phaser.Scene, z: Zone) {
       if (marked > 0)
         fx.floorSolid
           .fillStyle(color, marked)
-          .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+          .fillEllipse(x, y, r * 2, r * 2, 40);
       floorEdge(
         fx,
         x,
@@ -376,7 +376,7 @@ function wallLeft(
   let left = 1;
   for (const o of all)
     if (o !== own && o.reach > 0) {
-      const away = Math.hypot(x - o.x, (y - o.y) / SQ) / o.reach;
+      const away = Math.hypot(x - o.x, y - o.y) / o.reach;
       left = Math.min(left, 1 - o.left * (1 - smoothstep(0.78, 1, away)));
     }
   return left;
@@ -410,7 +410,6 @@ function firesOut(fx: Fx, fire: Burning, r: number, t: number, seed: number) {
     x,
     y,
     r: r * out,
-    squash: SQ,
     tall: 58,
     high,
     apart: fx.lavish ? 48 : 70,
@@ -428,7 +427,7 @@ function firesOut(fx: Fx, fire: Burning, r: number, t: number, seed: number) {
     Array.from({ length: spots }, (_, i): Flame => {
       const a = ((i + 0.6 * hash(seed + i)) / spots) * TAU,
         away = r * out * (0.46 + 0.16 * hash(seed + i * 3)),
-        at = { x: x + Math.cos(a) * away, y: y + Math.sin(a) * away * SQ };
+        at = { x: x + Math.cos(a) * away, y: y + Math.sin(a) * away };
       return {
         ...at,
         wide: 46 + 22 * hash(seed + i * 5),

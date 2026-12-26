@@ -18,7 +18,8 @@ your own: outlined tongues side by side read as teeth.
   seam, and no two flames side by side are on the same beat.
 - **It goes out as a flame.** It fades while it still has a flame's shape. It is
   never squashed to a streak, and never blinks.
-- **The danger zone's edge stays as clear as before.** Fire stands inside it.
+- **The danger zone's edge stays as clear as before.** Fire stands inside it,
+  round to it on every side: a true circle, as the hit is.
   Whoever stands behind a flame is seen through it.
 
 ## Whose fire it is
