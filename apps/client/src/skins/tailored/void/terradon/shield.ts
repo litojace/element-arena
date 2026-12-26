@@ -37,7 +37,7 @@ const front = (k: Kit) =>
     span: [-14, -26, 16, 28],
     rim: 1.2,
   }) +
-  rune(STEEL, "M-7 -21L0 -24L7 -21M0 21V29M-10 14L-6 20M10 14L6 20", 1.4) +
+  rune(STEEL, "M-7 -21L0 -24L7 -21M-10 14L-6 20M10 14L6 20", 1.4) +
   rivets(
     STEEL,
     [

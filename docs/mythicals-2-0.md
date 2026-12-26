@@ -65,6 +65,11 @@ Each costume's `index.ts` says what every stage adds.
 
 ## Learned while drawing
 
+- **No real runes** (LEAD, 26 Dec). They are letters, and extremist groups took
+  some of them over. A line of light in the steel is a crack, a seam or a plain
+  bar: no stave with slanted branches, none crossed by an X, no Y on a stave, no
+  lone zigzag. The seal's marks are made up (`skins/rune-seal.ts`), and the old
+  rune print is on no redrawn skin (`tests/unit/redrawn-mythicals.test.ts`).
 - **Not every rig draws a back piece.** On Duskveil, Pyranda, Glacelle,
   Halcyra, Sunbara and Shadopus a piece on `backpiece` shows on a sheet and
   not in the game: pass `backOn: "wings"` to `dressedChest`
