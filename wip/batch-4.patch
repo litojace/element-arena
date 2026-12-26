@@ -1,0 +1,830 @@
+diff --git a/apps/client/src/skins/tailored/armor/arms.ts b/apps/client/src/skins/tailored/armor/arms.ts
+index 3053a06c..5ad2e005 100644
+--- a/apps/client/src/skins/tailored/armor/arms.ts
++++ b/apps/client/src/skins/tailored/armor/arms.ts
+@@ -56,7 +56,9 @@ export const armoredArms = (
+   };
+   return {
+     // The free hand wears the same glove, closed along its own arm.
+-    [free.part]: armored(free, fistAt(free.arm.spine)),
++    ...(free && {
++      [free.part]: armored(free, fistAt(free.arm.spine)),
++    }),
+     ...(holding && {
+       [holding.part]: {
+         ...armored(holding, weapon.grip),
+diff --git a/apps/client/src/skins/tailored/arms-in.ts b/apps/client/src/skins/tailored/arms-in.ts
+index c141b28a..a2e4ff29 100644
+--- a/apps/client/src/skins/tailored/arms-in.ts
++++ b/apps/client/src/skins/tailored/arms-in.ts
+@@ -22,12 +22,16 @@ export interface PlacedArm {
+  * folded over it (folded-arms.ts).
+  * `holding` is the one it casts less with (skins/free-paw.ts): the viewer's
+  * left from the front, the far one in profile, where a raised near arm is
+- * drawn alone.
++ * drawn alone. A champion that comes with a weapon (`hold`: Astrabun's mallet)
++ * holds in that weapon's arm instead, the one it strikes with: the near one in
++ * profile, where the other doesn't show. The rig turns it and never raises it.
+  */
+ export function armsIn(
+   { armsDir: dir, arms }: TailorView,
+   poses: ArmRest | FoldedArms,
+-): { free: PlacedArm; holding?: PlacedArm } {
++): { free?: PlacedArm; holding?: PlacedArm } {
++  const { hold, holdSide }: Pick<ArmRest, "hold" | "holdSide"> =
++    "raised" in poses ? {} : poses;
+   const isRaised = arms === "raised",
+     { front, side, reach, size } =
+       "raised" in poses
+@@ -38,6 +42,10 @@ export function armsIn(
+             reach: 4,
+             size: 1,
+           };
++  if (dir === "left" && holdSide)
++    return {
++      holding: { part: "armR", name: "near", arm: holdSide, sewn: "across" },
++    };
+   if (dir === "left") {
+     const near = isRaised ? raisedArm(side, 38, 1, 0, size) : armIn(poses, dir);
+     return {
+@@ -53,7 +61,7 @@ export function armsIn(
+   const right: PlacedArm = {
+       part: "armR",
+       name: "r",
+-      arm: isRaised ? raised(1) : armIn(poses, dir),
++      arm: hold ?? (isRaised ? raised(1) : armIn(poses, dir)),
+       sewn: "under",
+     },
+     left: PlacedArm = {
+@@ -63,7 +71,7 @@ export function armsIn(
+       sewn: "under",
+     };
+   // From behind, the paw that holds is on the other side of the picture.
+-  return dir === "up"
++  return dir === "up" || hold
+     ? { free: left, holding: right }
+     : { free: right, holding: left };
+ }
+diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
+index 97d1f2c9..cd65698b 100644
+--- a/apps/client/src/skins/tailored/index.ts
++++ b/apps/client/src/skins/tailored/index.ts
+@@ -21,6 +21,7 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+ import { HALO_HERALD } from "./goldmend/halcyra";
+ import { EMBERKILN } from "./goldmend/pyranda";
+ import { DAWNGLAZE } from "./goldmend/sunbara";
++import { RIFT_DUELIST } from "./void/astrabun";
+ import { VOLT_EXECUTIONER } from "./void/coilemur";
+ import { NIGHTFEATHER } from "./void/halcyra";
+ import { ASHEN_WARLORD } from "./void/pyranda";
+@@ -78,6 +79,7 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+ offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
+ offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
+ offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
++offerTailored("astrabun-full-moon", RIFT_DUELIST);
+ offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
+ offerTailored("coilemur-goldmend", ARCGLAZE);
+ offerTailored("halcyra-goldmend", HALO_HERALD);
+diff --git a/apps/client/src/skins/tailored/vestment/arms.ts b/apps/client/src/skins/tailored/vestment/arms.ts
+index 497dbb67..303c8706 100644
+--- a/apps/client/src/skins/tailored/vestment/arms.ts
++++ b/apps/client/src/skins/tailored/vestment/arms.ts
+@@ -20,9 +20,10 @@ export const vestedArms = (
+   const { free, holding } = armsIn(view, poses);
+   const inSleeve = ({ name, arm, sewn }: PlacedArm) =>
+     sleeved(name, arm, sleeve, sewn);
+-  if (!holding) return { [free.part]: inSleeve(free) };
++  const alone = free && { [free.part]: inSleeve(free) };
++  if (!holding) return { ...alone };
+   return inPaws(
+-    { [free.part]: inSleeve(free), [holding.part]: inSleeve(holding) },
++    { ...alone, [holding.part]: inSleeve(holding) },
+     { [holding.part]: inMitt(view, holding, mitt, thing) },
+   );
+ };
+diff --git a/apps/client/src/skins/tailored/void/astrabun/armor.ts b/apps/client/src/skins/tailored/void/astrabun/armor.ts
+new file mode 100644
+index 00000000..6fb44836
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/armor.ts
+@@ -0,0 +1,88 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { opening, plate, rivets, rune } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { cloak } from "./cloak";
++import { DOUBLET, KEYHOLE, STEEL } from "./steel";
++
++/** A breastplate that comes to a point over the belt, as duelists wore them. */
++const BREAST: BreastCut = {
++  front:
++    "M80 111Q100 120 120 111Q128 121 128 133Q126 145 114 151L100 163L86 151Q74 145 72 133Q72 121 80 111Z",
++  side: "M82 112Q99 120 113 112Q116 124 115 136L112 150L92 161L79 150Q71.4 142 73 131Q75 119 82 112Z",
++  sideBack:
++    "M110 112Q121 114 126 127Q129 138 126 147Q119 151 111 150.6Q107 132 110 112Z",
++};
++const lock = (k: Kit) =>
++  plate(
++    k,
++    "lock",
++    "M0 -17Q12 -16 13 -4Q13 6 9 14Q4 19 0 21Q-4 19 -9 14Q-13 6 -13 -4Q-12 -16 0 -17Z",
++    STEEL,
++    { span: [-11, -13, 11, 16], rim: 1.4 },
++  ) +
++  opening(k, "keyhole", STEEL, KEYHOLE, [0, 0, 12]) +
++  rivets(
++    STEEL,
++    [
++      [-9, -7],
++      [9, -7],
++    ],
++    1.2,
++  );
++const fluting = "M84 122Q80 136 88 148M116 122Q120 136 112 148";
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: STEEL, quilt: DOUBLET }, view, {
++      breast: BREAST,
++      emblem: (k, side) =>
++        side
++          ? group(lock(k), "translate(85 135) scale(.62 .9)")
++          : line(fluting, STEEL.deep, 2.4) +
++            line(fluting, STEEL.light, 0.9, 0.7) +
++            group(lock(k), "translate(100 135) scale(.92)"),
++      back: () => rune(STEEL, "M100 122V127M100 131V146", 1.6),
++    }) + (view.dir === "up" ? cloak(k, view) : "");
++
++/** From Stage II, on the sword's shoulder: a plate split by the same rift. */
++const pauldron = (k: Kit, name: string, stage: number) =>
++  (stage < 3
++    ? ""
++    : plate(k, `${name}s`, "M131 112L147 92L144 116Z", STEEL, {
++        span: [132, 98, 147, 112],
++        rim: 1.1,
++      })) +
++  plate(k, `${name}u`, "M137 113L160 101L149 124Z", STEEL, {
++    span: [138, 104, 158, 120],
++    rim: 1.1,
++  }) +
++  plate(
++    k,
++    `${name}b`,
++    "M116 124Q134 120 149 131Q150 141 145 147Q131 143 122 137Q117 132 116 124Z",
++    STEEL,
++    { span: [116, 120, 148, 143], rim: 1.3 },
++  ) +
++  plate(
++    k,
++    `${name}a`,
++    "M110 119Q120 105.4 136 109.4Q150 114.6 152 131Q134 121 113 126Z",
++    STEEL,
++    { span: [112, 107, 149, 129], rim: 1.6 },
++  ) +
++  rune(STEEL, "M121 116Q134 113 144 122", 1.3);
++/** The cloak's own shoulder: how it lies there is cloak.ts's. */
++export const swordShoulder =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    stage < 2
++      ? ""
++      : dir === "left"
++        ? group(
++            pauldron(k, "pn", stage),
++            "translate(109 126) scale(.74 .92) translate(-131 -122)",
++          )
++        : dir === "up"
++          ? group(pauldron(k, "pr", stage), "translate(200 0) scale(-1 1)")
++          : pauldron(k, "pr", stage);
+diff --git a/apps/client/src/skins/tailored/void/astrabun/cloak.ts b/apps/client/src/skins/tailored/void/astrabun/cloak.ts
+new file mode 100644
+index 00000000..a1d4fc94
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/cloak.ts
+@@ -0,0 +1,104 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { opening, plate } from "../../armor/steel";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit, TailorView } from "../../types";
++import { CLOAK, INK, LINING, STEEL } from "./steel";
++
++/**
++ * A short cloak off one shoulder, so the sword arm is free: black silk lined
++ * with violet, pinned under the chin. Its hem is cut to points, longer from
++ * Stage II on.
++ */
++const HANG = {
++  /** From behind, off the viewer's right shoulder and down across the back. */
++  up: {
++    1: "M82 113Q104 122 128 114Q142 122 148 140L152 160L141 156L137 167L126 159L118 169L109 159L98 164Q96 140 82 113Z",
++    2: "M82 113Q104 122 128 114Q146 122 154 142L164 170L150 164L146 177L132 167L122 179L111 167L96 173Q96 140 82 113Z",
++  },
++  left: {
++    1: "M101 113Q120 112 128 120Q140 136 148 157L138 154L136 165L126 158L118 167L109 159Q102 138 101 113Z",
++    2: "M101 113Q120 112 129 120Q148 138 166 164L151 160L149 173L136 165L126 177L115 167L106 171Q101 140 101 113Z",
++  },
++  /** From the front, what shows past the body on that side: its lining. */
++  down: {
++    1: "M82 114Q58 120 50 140L46 160L56 156L60 166L72 160L84 166Z",
++    2: "M82 114Q54 120 44 142L34 169L49 163L54 176L68 166L84 174Z",
++  },
++} as const;
++const FOLDS = {
++  up: [
++    [112, 122, 128, 144, 134, 168],
++    [104, 126, 114, 146, 116, 168],
++    [124, 120, 142, 140, 150, 162],
++  ],
++  left: [
++    [114, 122, 124, 144, 127, 168],
++    [122, 120, 138, 142, 148, 166],
++  ],
++  down: [
++    [74, 124, 60, 144, 54, 166],
++    [80, 130, 72, 150, 70, 168],
++  ],
++} as const;
++export const cloak = (k: Kit, { dir, stage }: TailorView) => {
++  const cloth = dir === "down" ? LINING : CLOAK,
++    d = HANG[dir][stage < 2 ? 1 : 2];
++  return k.form(
++    d,
++    clothFill(
++      k,
++      "cloak",
++      cloth,
++      dir === "down" ? [44, 130, 84, 150] : [92, 122, 152, 162],
++    ),
++    FOLDS[dir]
++      .map(([a, b, c, e, f, g], i) =>
++        fold(
++          k,
++          `cl${i}`,
++          [
++            [a, b],
++            [c, e],
++            [f, g],
++          ],
++          9,
++          cloth,
++        ),
++      )
++      .join("") + line(d, dir === "down" ? CLOAK.base : LINING.base, 4.6),
++  );
++};
++/** Over the shoulder it hangs from, and the pin that holds it. */
++const DRAPE = {
++  down: "M108 118Q88 128 70 133Q55 138 49.6 148Q46 134 53 122Q62 111 78 110Q92 117 108 118Z",
++  up: "M88 113Q104 121 122 110Q138 111 147 122Q154 134 150.4 148Q145 138 130 133Q108 128 88 113Z",
++  left: "M88 119Q102 122 114 113Q124 114 130 124Q132 134 130 141Q122 130 108 128Q96 127 88 119Z",
++};
++export const drape = (k: Kit, { dir }: TailorView) =>
++  k.form(
++    DRAPE[dir],
++    clothFill(
++      k,
++      "drape",
++      CLOAK,
++      dir === "down"
++        ? [52, 114, 100, 140]
++        : dir === "up"
++          ? [92, 112, 148, 142]
++          : [90, 114, 130, 134],
++    ),
++    line(DRAPE[dir], LINING.base, 3.6),
++  ) +
++  (dir === "up"
++    ? ""
++    : group(
++        line("M-9 -2L9 2", INK, 6) +
++          line("M-9 -2L9 2", STEEL.edge, 2.6) +
++          plate(k, "pin", "M0 -7.6L7.6 0L0 7.6L-7.6 0Z", STEEL, {
++            span: [-6, -5, 6, 6],
++            rim: 1.1,
++          }) +
++          opening(k, "pinned", STEEL, "M0 -3.6L3.6 0L0 3.6L-3.6 0Z", [0, 0, 5]),
++        dir === "left" ? "translate(88 123) scale(.86)" : "translate(108 122)",
++      ));
+diff --git a/apps/client/src/skins/tailored/void/astrabun/ears.ts b/apps/client/src/skins/tailored/void/astrabun/ears.ts
+new file mode 100644
+index 00000000..9305a5db
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/ears.ts
+@@ -0,0 +1,67 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { plate, rivets, rune } from "../../armor/steel";
++import type { Kit, TailoredLayer, TailorView } from "../../types";
++import { STEEL } from "./steel";
++
++/**
++ * A scabbard on each ear: the back of it a shell of steel that ends in a
++ * point, a band across it in front. The tall ear fills its own; the other
++ * flops out of the mouth of its as it always did.
++ */
++const SHELL = {
++  tall: "M74 72Q56.6 36 65.6 11Q70 -1 75.4 -11Q83.4 -1 89.4 14Q98 38 96 70Z",
++  short:
++    "M105 70Q103 42 112.6 23Q116 15 122.6 9Q128 15 132.6 24Q136 44 130 70Z",
++};
++const RIDGE = { tall: "M80 60Q71 32 76 6", short: "M116 60Q115 40 122 21" };
++const shell = (k: Kit, name: string, cut: keyof typeof SHELL, seen: boolean) =>
++  plate(k, name, SHELL[cut], STEEL, {
++    span: cut === "tall" ? [62, 20, 97, 34] : [103, 34, 135, 46],
++    rim: 1.8,
++    inner: seen
++      ? line(RIDGE[cut], STEEL.deep, 3.4) + line(RIDGE[cut], STEEL.light, 1.2)
++      : "",
++  }) + (seen ? rune(STEEL, RIDGE[cut], 1.2) : "");
++/** The band that holds it on, over the ear. */
++const BAND = {
++  tall: "M66 47Q80 41 95 45L96 56Q82 52 69.6 58Z",
++  short: "M103.6 50Q117 45 134 49L133.6 60Q118 56 104 61Z",
++};
++const band = (k: Kit, name: string, cut: keyof typeof BAND) =>
++  plate(k, name, BAND[cut], STEEL, {
++    span: cut === "tall" ? [66, 42, 96, 56] : [104, 46, 134, 60],
++    rim: 1.2,
++  }) +
++  rivets(
++    STEEL,
++    cut === "tall"
++      ? [
++          [72, 50.6],
++          [90, 49],
++        ]
++      : [
++          [109, 53.6],
++          [128, 53.6],
++        ],
++    1.4,
++  );
++/** In profile the tall ear is the far one (plush/astrabun.ts). */
++const PLACE = {
++  left: { tall: "translate(11 0)", short: "translate(-1 0)" },
++  round: { tall: "", short: "" },
++};
++export const scabbards = ({ dir }: TailorView): TailoredLayer => {
++  const back = dir === "up",
++    at = PLACE[dir === "left" ? "left" : "round"],
++    both = (one: (cut: "tall" | "short") => string) =>
++      group(one("tall"), at.tall) + group(one("short"), at.short);
++  // From behind one sees the shells alone, and the end of the ear that flops.
++  if (back)
++    return {
++      over: (k) => mirrored(both((cut) => shell(k, cut, cut, true))),
++    };
++  return {
++    under: (k) => both((cut) => shell(k, cut, cut, false)),
++    over: (k) => both((cut) => band(k, `${cut}b`, cut)),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/astrabun/helm.ts b/apps/client/src/skins/tailored/void/astrabun/helm.ts
+new file mode 100644
+index 00000000..c0e6736b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/helm.ts
+@@ -0,0 +1,153 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { nicks, opening, plate, rivets } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { scabbards } from "./ears";
++import { KEYHOLE, STEEL } from "./steel";
++
++/**
++ * A morion, the open helm of those who settle things one to one: a round cap,
++ * a tall comb, and a brim that sweeps up before and behind like a young moon.
++ * A rift has cut the comb, and its light holds the two halves together.
++ */
++const CAP = {
++  front:
++    "M54.6 97Q52 72 66 59.6Q80 49 100 49Q120 49 134 59.6Q148 72 145.4 97L143 109Q136.6 105 137 95Q137 84 131 78.6Q116 72 100 72Q84 72 69 78.6Q63 84 63 95Q63.4 105 57 109Z",
++  side: "M57 83Q59 66 72 56.6Q84 49 100 49Q124 49.4 135.4 66Q143 78 141.6 94Q141.6 106 146 113Q136 121 123 120L112 117.4Q115.6 106 110.6 97Q105 88 97 81Q80 74.6 57 83Z",
++  up: "M54.6 95Q52 73 65 60.6Q79 49 100 49Q121 49 135 60.6Q148 73 145.4 95Q145.4 106 140 111Q120 119 100 119Q80 119 60 111Q54.6 106 54.6 95Z",
++};
++/** The brim: from the front its peak stands up in the middle of the brow. */
++const BRIM = {
++  front:
++    "M45 88Q42 78 52 75Q76 70 88 58Q95 50 100 41Q105 50 112 58Q124 70 148 75Q158 78 155 88Q132 87 116 75Q107 68 100 65Q93 68 84 75Q68 87 45 88Z",
++  side: "M40 54Q46 70 64 75.6Q92 82 118 77Q142 71 158 52Q159 68 147 80Q130 93 102 91.6Q76 90.6 58 80Q42 69 40 54Z",
++};
++const COMB = {
++  front: "M94.6 54Q95.6 36 100 24Q104.4 36 105.4 54Z",
++  /** Its two halves, before the cut and behind it. */
++  side: [
++    "M66 61Q70 40 90 31L97 30.6L88.6 51.4Q76 54 66 61Z",
++    "M101.4 30Q125 31 136.6 53L137.6 69Q121 51.6 93 50.6Z",
++  ],
++};
++const comb = (k: Kit, side: boolean) =>
++  side
++    ? line("M97.8 33L90 54", STEEL.rune, 6) +
++      line("M97.8 33L90 54", STEEL.hot, 2.6) +
++      COMB.side
++        .map((d, i) =>
++          plate(k, `comb${i}`, d, STEEL, {
++            span: [70, 32, 134, 60],
++            rim: 1.4,
++          }),
++        )
++        .join("")
++    : plate(k, "comb", COMB.front, STEEL, {
++        span: [94, 26, 106, 50],
++        rim: 1.2,
++      });
++/** Its own moon, cut through the peak with the light behind it. */
++const MOON = "M4 -11Q-9 -8 -8.6 1Q-7.6 10.4 5.6 11Q-0.6 6 -0.4 0Q0 -7 4 -11Z";
++const moon = (k: Kit, transform: string) =>
++  group(opening(k, "moon", STEEL, MOON, [-3, 0, 12]), transform);
++const brim = (k: Kit, cut: keyof typeof BRIM) =>
++  plate(k, "brim", BRIM[cut], STEEL, {
++    span: cut === "side" ? [50, 60, 146, 84] : [52, 56, 148, 84],
++    rim: 1.8,
++    inner: nicks(
++      STEEL,
++      cut === "side" ? "M120 86l5 -2M125 87l3 -1" : "M130 80l4 2M134 79l3 1",
++    ),
++  }) +
++  rivets(
++    STEEL,
++    cut === "side"
++      ? [
++          [66, 80],
++          [84, 84.6],
++          [104, 85.6],
++          [124, 82],
++          [140, 73.6],
++        ]
++      : [
++          [56, 82],
++          [70, 79.4],
++          [130, 79.4],
++          [144, 82],
++        ],
++    1.4,
++  );
++const NECK = [
++  "M57 111Q100 130 143 111L147 118.6Q100 138 53 118.6Z",
++  "M58 104.6Q100 123 142 104.6L144.6 113Q100 132 55.4 113Z",
++];
++/** From behind the brim's other peak rises over the nape. */
++const BRIM_BACK =
++  "M45 86Q42 76 52 74Q76 72 88 63Q95 57 100 49Q105 57 112 63Q124 72 148 74Q158 76 155 86Q132 90 114 83Q106 79 100 78Q94 79 86 83Q68 90 45 86Z";
++const helm = (dir: TailorView["dir"]) => (k: Kit) => {
++  const cap = (cut: keyof typeof CAP, inner = "") =>
++    plate(k, "cap", CAP[cut], STEEL, {
++      span: cut === "side" ? [66, 54, 138, 112] : [62, 54, 138, 106],
++      inner,
++    });
++  if (dir === "left")
++    return (
++      comb(k, true) +
++      cap("side") +
++      rivets(STEEL, [
++        [121, 113],
++        [135, 110],
++      ]) +
++      brim(k, "side")
++    );
++  if (dir === "up")
++    return (
++      NECK.map((d, i) =>
++        plate(k, `neck${i}`, d, STEEL, {
++          span: [60, 106, 134, 128],
++          rim: 1.3,
++        }),
++      ).join("") +
++      comb(k, false) +
++      cap("up", line("M58 88Q100 100 142 88", STEEL.deep, 2.4)) +
++      group(
++        opening(k, "keyhole", STEEL, KEYHOLE, [0, 0, 12]),
++        "translate(100 98) scale(.86)",
++      ) +
++      plate(k, "brim", BRIM_BACK, STEEL, {
++        span: [52, 56, 148, 86],
++        rim: 1.8,
++      }) +
++      rivets(STEEL, [
++        [56, 80],
++        [72, 79],
++        [128, 79],
++        [144, 80],
++      ])
++    );
++  return (
++    comb(k, false) +
++    cap("front") +
++    brim(k, "front") +
++    moon(k, "translate(100.6 58) scale(.66)")
++  );
++};
++/** The shade the brim throws on the fur. */
++const shade = (dir: "down" | "left") =>
++  flat(
++    dir === "left"
++      ? "M57 82Q78 92 104 90L107 96Q80 97 56.4 88Z"
++      : "M60 88Q84 88 100 68Q116 88 140 88Q138 94 130 92Q112 90 100 76Q88 90 70 92Q62 94 60 88Z",
++    STEEL.deep,
++    0.3,
++  );
++export const headgear = (view: TailorView): TailoredLayers => {
++  const { dir } = view;
++  return {
++    earFar: scabbards(view),
++    head: {
++      ...(dir === "up" && { keep: "" }),
++      over: (k) => (dir === "up" ? "" : shade(dir)) + helm(dir)(k),
++    },
++    flame: { keep: "" },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/astrabun/index.ts b/apps/client/src/skins/tailored/void/astrabun/index.ts
+new file mode 100644
+index 00000000..edab42ee
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/index.ts
+@@ -0,0 +1,49 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, swordShoulder } from "./armor";
++import { drape } from "./cloak";
++import { headgear } from "./helm";
++import { rapier } from "./rapier";
++import { back } from "./rift";
++import { DOUBLET, INK, STEEL } from "./steel";
++
++/**
++ * Astrabun "Rift Duelist": it fights one to one, and cuts its own doors in
++ * the air to be on time. A morion with a brim like a young moon, scabbards on
++ * its ears, a cloak off one shoulder, a keyhole on the breast, and Thin Air, a
++ * rapier that is not all there.
++ *
++ * - Stage I: the helm, the scabbards, the harness, the cloak, the rapier.
++ * - Stage II: a split plate on the sword's shoulder, a longer cloak.
++ * - Stage III: the torn door behind it, its splinters round it.
++ */
++export const RIFT_DUELIST: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  heldOff: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...armoredArms(view, {
++        poses: ARM_POSES.astrabun,
++        sleeve: { fabric: DOUBLET, ink: INK, ease: [1.6, 1.6, 1.4] },
++        steel: STEEL,
++        weapon: rapier(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, STEEL) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, STEEL) },
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: (k) => swordShoulder(view)(k) + drape(k, view),
++        neck: gorget(view, STEEL),
++        back: back(view),
++        backTurned: view.stage > 2,
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/astrabun/rapier.ts b/apps/client/src/skins/tailored/void/astrabun/rapier.ts
+new file mode 100644
+index 00000000..02422e9f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/rapier.ts
+@@ -0,0 +1,95 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import type { Weapon } from "../../armor/gauntlet";
++import { plate, rune } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { INK, STEEL } from "./steel";
++
++/**
++ * Thin Air: a rapier with a deep cup for its hand. Here and there its blade
++ * is missing, and the light goes on where the steel has gone through a door.
++ */
++const BLADE = 78;
++/** The gaps in it, from the cup up, one more at each stage. */
++const GAPS = [
++  [52, 44],
++  [34, 27],
++  [66, 60],
++] as const;
++const HALF = 4.6;
++/** Half the blade's width that far up. */
++const half = (y: number) => HALF - (y / BLADE) * 1.6;
++const lengths = (stage: number) => {
++  const gaps = GAPS.slice(0, stage)
++    .map(([to, from]) => ({ from, to }))
++    .sort((a, b) => a.from - b.from);
++  return [...gaps, { from: BLADE, to: BLADE }].map(({ from }, i) => ({
++    from: i ? gaps[i - 1]!.to : 0,
++    to: from,
++  }));
++};
++const blade = (k: Kit, stage: number) =>
++  livingLight(
++    line(`M0 0V${-BLADE + 6}`, STEEL.rune, 5) +
++      line(`M0 0V${-BLADE + 6}`, STEEL.hot, 2.4),
++    STEEL.rune,
++  ) +
++  lengths(stage)
++    .map(({ from, to }, i) => {
++      const a = half(from),
++        b = half(to),
++        last = to === BLADE,
++        // Broken on the slant, as glass is.
++        d = last
++          ? `M${-a} ${-from - 2}L${a} ${-from + 2}L${b} ${-to + 10}L0 ${-to}L${-b} ${-to + 10}Z`
++          : `M${-a} ${-from - (i ? 2 : 0)}L${a} ${-from + (i ? 2 : 0)}L${b} ${-to + 2}L${-b} ${-to - 2}Z`;
++      return (
++        plate(k, `bl${i}`, d, STEEL, {
++          span: [-a, -from - 10, a, -from - 8],
++          rim: 1,
++        }) + line(`M0 ${-from - 3}V${-to + (last ? 11 : 5)}`, STEEL.deep, 1.4)
++      );
++    })
++    .join("");
++const CUP = "M-14.6 -8Q-15 -20 -5 -24H5Q15 -20 14.6 -8Q0 -3 -14.6 -8Z";
++const hilt = (k: Kit) =>
++  // The bow that goes round the knuckles, down to the pommel.
++  line("M-12 -10Q-19 4 -3 17", INK, 6) +
++  line("M-12 -10Q-19 4 -3 17", STEEL.light, 2.8) +
++  line("M0 -9V15", INK, 7.4) +
++  line("M0 -9V15", "#4b3568", 4.2) +
++  line("M-3 -5L3 -8M-3 0L3 -3M-3 5L3 2M-3 10L3 7", STEEL.edge, 1.1, 0.7) +
++  plate(k, "pommel", "M-4 13H4L6 18L0 24L-6 18Z", STEEL, {
++    span: [-5, 14, 5, 22],
++    rim: 1,
++  });
++const cup = (k: Kit) =>
++  plate(k, "cup", CUP, STEEL, { span: [-13, -20, 13, -8], rim: 1.5 }) +
++  rune(
++    STEEL,
++    "M-7.6 -19Q-10 -15 -9.6 -10.6M0 -20V-9.6M7.6 -19Q10 -15 9.6 -10.6",
++    1.1,
++  );
++/** From behind it is drawn as from the front (TailorView.armsDir). Up at its side from the front; before the belly in profile, on guard. */
++const HELD = {
++  down: { at: [134.6, 155], lean: 36, size: 1 },
++  left: { at: [97, 150], lean: -98, size: 0.92 },
++} as const;
++const LONG = [1, 1.1, 1.2] as const;
++export const rapier = ({ armsDir, stage }: TailorView): Weapon => {
++  const side = armsDir === "left",
++    { at, lean, size } = HELD[side ? "left" : "down"],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`,
++    long = +(LONG[stage - 1]! * size).toFixed(2);
++  return {
++    grip,
++    held: (k) =>
++      group(
++        hilt(k) +
++          group(blade(k, stage), `translate(0 -21) scale(1 ${long})`) +
++          // The hand's bow is on the knuckles' side, away from the body.
++          cup(k),
++        side ? grip : `${grip} scale(-1 1)`,
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/astrabun/rift.ts b/apps/client/src/skins/tailored/void/astrabun/rift.ts
+new file mode 100644
+index 00000000..5149d2f4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/rift.ts
+@@ -0,0 +1,80 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { fromBehindToo } from "../../pair";
++import { plate } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { cloak } from "./cloak";
++import { beyond, INK, STEEL } from "./steel";
++
++/**
++ * Stage III: the door it came in by, still open behind it. The air is torn in
++ * a ring, its edges broken like glass, and one sees the night on the other
++ * side in the tear.
++ */
++const n = (v: number) => +v.toFixed(1);
++const at = (turn: number, r: number) => {
++  const a = (turn * Math.PI) / 180;
++  return `${n(100 + r * Math.sin(a))} ${n(84 - r * Math.cos(a))}`;
++};
++/** The tear: from one angle to another, wide in the middle, sharp at its ends. */
++const TEARS = [
++  { from: -152, to: -58, wide: 13 },
++  { from: -44, to: 38, wide: 15 },
++  { from: 52, to: 150, wide: 13 },
++] as const;
++const RADIUS = 76;
++const tear = ({ from, to, wide }: (typeof TEARS)[number]) => {
++  const steps = 8,
++    turn = (i: number) => from + ((to - from) * i) / steps,
++    out = (i: number, way: number) =>
++      RADIUS +
++      way * wide * Math.sin((Math.PI * i) / steps) * (i % 2 ? 1 : 0.62);
++  const edge = (way: number) =>
++    Array.from({ length: steps + 1 }, (_, i) => at(turn(i), out(i, way)));
++  return `M${[...edge(1), ...edge(-1).reverse().slice(1, -1)].join("L")}Z`;
++};
++/** Splinters of the air that was there: turn, how far out, size, own turn. */
++const SHARDS = [
++  [-50, 88, 1.1, -30],
++  [45, 90, 1.2, 24],
++  [-100, 97, 0.8, 70],
++  [98, 97, 0.85, -60],
++  [-20, 98, 0.7, 10],
++  [14, 99, 0.8, -14],
++] as const;
++const shard = (k: Kit, i: number) => {
++  const [turn, r, size, own] = SHARDS[i]!;
++  return group(
++    plate(k, `sh${i}`, "M0 -12L6 -1L2 11L-6 3Z", STEEL, {
++      span: [-5, -8, 5, 8],
++      rim: 1.2,
++    }) + line("M0 -8L4 -1L1 7", STEEL.rune, 1.6, 0.9),
++    `translate(${at(turn, r)}) rotate(${turn + own}) scale(${size})`,
++  );
++};
++/** Far stars in the tear. */
++const stars = [-118, -90, -20, 6, 24, 84, 118]
++  .map((turn, i) => {
++    const [x, y] = at(turn, RADIUS + (i % 2 ? 4 : -3)).split(" ");
++    return `M${x} ${y}v.1`;
++  })
++  .join("");
++const ring = (k: Kit) =>
++  TEARS.map((each, i) => {
++    const d = tear(each);
++    return line(d, INK, 6) + beyond(k, `tear${i}`, d, [100, 84, 96]);
++  }).join("") +
++  line(stars, "#ffffff", 3) +
++  SHARDS.map((_, i) => shard(k, i)).join("");
++export const back =
++  (view: TailorView): Piece =>
++  (k) => {
++    const { dir, stage } = view,
++      door =
++        stage < 3
++          ? ""
++          : dir === "left"
++            ? group(ring(k), "translate(143 0) scale(.36 1) translate(-100 0)")
++            : fromBehindToo(dir, ring(k));
++    // From behind the cloak is on the garment, under the door.
++    return door + (dir === "up" ? "" : cloak(k, view));
++  };
+diff --git a/apps/client/src/skins/tailored/void/astrabun/steel.ts b/apps/client/src/skins/tailored/void/astrabun/steel.ts
+new file mode 100644
+index 00000000..134d0eb8
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/astrabun/steel.ts
+@@ -0,0 +1,42 @@
++import { flat, line } from "../../../../champion-redesign/kit";
++import { fabric } from "../../fabric";
++import { blackSteel } from "../../armor/steel";
++import type { Kit } from "../../types";
++
++/** The Rift Duelist's blue-black steel, the violet of a rift, its two silks. */
++export const STEEL = blackSteel("#c86bff", "#f8e4ff");
++export const INK = "#0b0614";
++export const DOUBLET = fabric("silk", "#2c2140", {
++  light: "#75609c",
++  deep: "#0d0718",
++});
++export const CLOAK = fabric("silk", "#35194f", {
++  light: "#8f5cc4",
++  deep: "#12071f",
++});
++export const LINING = fabric("silk", "#a24be0", {
++  light: "#ecc0ff",
++  deep: "#4a1680",
++});
++/** What one sees through a cut in the air: deep violet, a few far stars. */
++export const beyond = (
++  k: Kit,
++  name: string,
++  d: string,
++  [x, y, r]: readonly [number, number, number],
++) =>
++  flat(
++    d,
++    k.radial(
++      name,
++      [x, y, r],
++      [
++        [0, "#8f3fe0"],
++        [0.55, "#3d1470"],
++        [1, "#13062a"],
++      ],
++    ),
++  ) + line(d, STEEL.hot, 2.2);
++/** Its sign, a keyhole round (0, 0): every cut it makes is a door. */
++export const KEYHOLE =
++  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
