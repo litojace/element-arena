@@ -102,9 +102,13 @@ const monstrance = (k: Kit, stage: number) =>
   ) +
   goldLine("M-13 0A13 13 0 1 1 13 0A13 13 0 1 1 -13 0Z", 2.6) +
   line("M-8 -6Q-5 -10 0 -10", "#ffffff", 1.8, 0.9);
+/** From behind, the great snowflake of Stage III stands before its shoulders:
+ * its collar goes with the gown, under it, and its epaulets don't show. */
+const snowBefore = ({ dir, stage }: TailorView) => dir === "up" && stage > 2;
 export const gown =
-  ({ dir, stage }: TailorView): Piece =>
+  (view: TailorView): Piece =>
   (k) => {
+    const { dir, stage } = view;
     const art =
       TIERS.map((t, i) => tier(k, `t${i}`, t)).join("") +
       tile(k, "bodice", BODICE, WARE, {
@@ -118,16 +122,17 @@ export const gown =
         ? group(goldFlake(15, 2.6), "translate(100 135)") +
           beads([[100, 135]], 3)
         : "");
-    if (dir === "up") return art;
+    if (dir === "up")
+      return snowBefore(view) ? art + goldCollar(k, dir, WARE) : art;
     return dir === "left"
       ? group(art, "translate(6 0) scale(.94 1)") +
           group(monstrance(k, stage), "translate(89 137) scale(.68 .9)")
       : art + group(monstrance(k, stage), "translate(100 137)");
   };
 export const collar =
-  ({ dir }: TailorView): Piece =>
+  (view: TailorView): Piece =>
   (k) =>
-    goldCollar(k, dir, WARE);
+    snowBefore(view) ? "" : goldCollar(k, view.dir, WARE);
 
 /** A puffed sleeve of lace that the fin comes out of, bound in gold. */
 export const puff: Piece = (k) =>
@@ -203,16 +208,16 @@ const epaulet = (k: Kit, name: string, stage: number) =>
     [114, 114, 140, 124],
   );
 export const epaulets =
-  ({ dir, stage }: TailorView): Piece =>
+  (view: TailorView): Piece =>
   (k) =>
-    stage < 2
+    view.stage < 2 || snowBefore(view)
       ? ""
-      : dir === "left"
+      : view.dir === "left"
         ? group(
-            epaulet(k, "en", stage),
+            epaulet(k, "en", view.stage),
             "translate(134 131) rotate(84) scale(.8) translate(-128 -122)",
           )
-        : epaulet(k, "er", stage) + mirrored(epaulet(k, "el", stage));
+        : epaulet(k, "er", view.stage) + mirrored(epaulet(k, "el", view.stage));
 
 /** The train, from Stage II: lace over snow-blue silk, in a long point. */
 const TRAIN = {
@@ -298,7 +303,32 @@ const ARMS = [
   [60, 1.16],
   [-60, 1.16],
 ] as const;
-/** The gold ring that holds them, a band of glazed ware in it. */
+/** What the arms meet in: without it, two of them and the bare middle read as
+ * a frown. A warm stone, as in the monstrance in front. */
+const hub = (k: Kit) =>
+  tile(k, "hub", "M0 -32L27.7 -16V16L0 32L-27.7 16V-16Z", WARE, {
+    span: [-26, -28, 26, 28],
+    rim: 2.4,
+  }) +
+  group(goldFlake(24, 3, 10), "") +
+  dot(0, 0, 10.6, 10.6, INK) +
+  dot(
+    0,
+    0,
+    9,
+    9,
+    k.radial(
+      "ember",
+      [-2, -3, 11],
+      [
+        [0, "#fff6e4"],
+        [0.45, "#ffb27a"],
+        [1, "#ef6a45"],
+      ],
+    ),
+  );
+/** The rim that holds them, plain ware and glaze: in a match the skin's gold
+ * halo (goldmend, skin-fx.ts) turns right over it, and two gold rings tangle. */
 const RING = "M-74 0A74 74 0 1 1 74 0A74 74 0 1 1 -74 0Z";
 const firstSnow = (k: Kit) =>
   // A disc of white ware, plain, that the arms are set on.
@@ -320,18 +350,10 @@ const firstSnow = (k: Kit) =>
   line(RING, INK, 16) +
   line(RING, WARE.white, 13) +
   line(RING, WARE.glaze, 6) +
-  goldLine("M-80 0A80 80 0 1 1 80 0A80 80 0 1 1 -80 0Z", 2.8) +
-  goldLine("M-68 0A68 68 0 1 1 68 0A68 68 0 1 1 -68 0Z", 2.4) +
-  beads(
-    Array.from({ length: 12 }, (_, i) => {
-      const a = ((i * 30 + 15) * Math.PI) / 180;
-      return [+(Math.sin(a) * 74).toFixed(1), +(Math.cos(a) * 74).toFixed(1)];
-    }),
-    3,
-  ) +
   ARMS.map(([turn, long], i) =>
     group(arm(k, `a${i}`), `rotate(${turn}) scale(1.3 ${long})`),
-  ).join("");
+  ).join("") +
+  hub(k);
 export const back =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {

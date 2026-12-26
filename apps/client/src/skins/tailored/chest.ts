@@ -8,6 +8,9 @@ interface Chest {
   neck: Piece;
   /** Hung on the back of one without wings: a cape, a wheel. */
   back?: Piece;
+  /** Its layer. Not every rig draws a back piece (partsFor,
+   * animation/assets.ts): on the others it lies under what is on the wings'. */
+  backOn?: "backpiece" | "wings";
 }
 /**
  * What the torso wears, in as few pictures as the view allows: each is one
@@ -18,15 +21,20 @@ interface Chest {
  */
 export const dressedChest = (
   { dir }: TailorView,
-  { garment, shoulders, neck, back }: Chest,
+  { garment, shoulders, neck, back, backOn = "backpiece" }: Chest,
 ): TailoredLayers => {
+  const hung: TailoredLayers = !back
+    ? {}
+    : backOn === "wings"
+      ? { wings: { under: back } }
+      : { backpiece: { over: back } };
   if (dir === "down")
     return {
       body: { over: (k) => garment(k) + shoulders(k) + neck(k) },
-      ...(back && { backpiece: { over: back } }),
+      ...hung,
     };
   const collared: Piece = (k) => shoulders(k) + neck(k);
-  if (dir === "up" && back)
+  if (dir === "up" && back && backOn === "backpiece")
     return {
       body: { over: garment },
       backpiece: { over: (k) => back(k) + collared(k) },
@@ -34,7 +42,7 @@ export const dressedChest = (
   return {
     body: { over: garment },
     scarf: { over: collared },
-    ...(back && { backpiece: { over: back } }),
+    ...hung,
   };
 };
 

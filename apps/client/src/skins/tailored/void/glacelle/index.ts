@@ -22,16 +22,18 @@ export const RIMEBANE: TailoredCostume = {
   whole: true,
   headdress: true,
   dress(view) {
+    const chest = dressedChest(view, {
+      garment: armor(view),
+      shoulders: shoulders(view),
+      neck: gorget(view, IRON),
+      ...(view.stage > 1 && { back: cloak(view) }),
+      backOn: "wings",
+    });
     return {
       ...onFins(view, finBlades, { keep: "" }),
       ...headgear(view),
-      wings: splinters(view),
-      ...dressedChest(view, {
-        garment: armor(view),
-        shoulders: shoulders(view),
-        neck: gorget(view, IRON),
-        ...(view.stage > 1 && { back: cloak(view) }),
-      }),
+      ...chest,
+      wings: { ...chest.wings, ...splinters(view) },
     };
   },
 };

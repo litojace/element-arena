@@ -9,6 +9,7 @@ import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { mainShape } from "../../apps/client/src/skins/svg-points";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { GROUPS } from "../../scripts/costumes-2-0/looks";
 import { REDRAWN } from "./redrawn-mythicals";
 
 /**
@@ -41,6 +42,12 @@ describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
         for (const stage of STAGES)
           look(dir, stage, `${skin} ${dir}, stage ${stage}`);
     };
+
+  // tailored-layers.test.ts reads the groups: outside them, a piece on a layer
+  // its rig doesn't draw goes unseen (Rimebane's cloak, 26 Dec).
+  it("is in a group of game pictures", () => {
+    expect(Object.values(GROUPS).flat()).toContain(skin);
+  });
 
   // Owner, 14 Dec: nothing of an angel is lost from behind or from the side;
   // 15 Dec: every Goldmend's garment and head piece at every stage.

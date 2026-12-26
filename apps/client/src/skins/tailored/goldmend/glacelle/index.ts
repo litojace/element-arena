@@ -26,6 +26,7 @@ export const FROSTGLAZE: TailoredCostume = {
         shoulders: epaulets(view),
         neck: collar(view),
         ...(view.stage > 1 && { back: back(view) }),
+        backOn: "wings",
       }),
     };
   },
