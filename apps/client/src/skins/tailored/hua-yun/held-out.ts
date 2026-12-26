@@ -27,14 +27,13 @@ export const onStick = (
   { down, left }: Record<"down" | "left", OnStick>,
   fur: ClosedPaw["fur"],
   held: (k: Kit, at: OnStick) => string,
-  size = 0.9,
 ): TailoredLayers => {
   const dir: RedesignView = view.armsDir,
     at = dir === "up" ? turned(down) : dir === "left" ? left : down,
     { top, foot, paw, wrist } = at;
   return inPawOut(
     view,
-    { fur, at: paw, lean: gripOn(foot, top, 0).lean, wrist, size },
+    { fur, at: paw, lean: gripOn(foot, top, 0).lean, wrist },
     (k) => held(k, at),
   );
 };

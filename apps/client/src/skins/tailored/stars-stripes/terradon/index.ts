@@ -52,18 +52,18 @@ const sleeves = sleevesPawOut(
       front: {
         spine: [
           [114, 119.6, 8.4],
-          [126, 123, 9],
-          [134, 129, 8.2],
-          [138, 135, 7.2],
+          [123, 122.2, 9],
+          [129, 126.7, 8.2],
+          [132, 131.2, 7.2],
         ],
         wrist: 0.92,
       },
       side: {
         spine: [
           [89, 121, 8.4],
-          [79, 125, 8.4],
-          [71, 130, 7.8],
-          [67, 135, 6.8],
+          [81.5, 124, 8.4],
+          [75.5, 127.8, 7.8],
+          [72.5, 131.5, 6.8],
         ],
         wrist: 0.92,
       },
@@ -94,11 +94,17 @@ const keys = () =>
   group(key(SILVER, -1), "translate(-5.6 13) rotate(16)") +
   group(key(BRASS, 1), "translate(6 12.4) rotate(-15)") +
   group(key(BRASS, 1), "translate(.4 15)");
-const carried = hungFromPaw("keys", PAW, keys, {
-  down: { at: [54, 146], wrist: [62, 134] },
-  left: { at: [57, 146], wrist: [68, 134] },
-  up: { at: [146, 146], wrist: [138, 134] },
-});
+/** The ring hangs from the fingers, its round seen under them. */
+const carried = hungFromPaw(
+  "keys",
+  PAW,
+  () => group(keys(), "translate(0 3)"),
+  {
+    down: { at: [59.9, 142.4], wrist: [67.9, 130.4] },
+    left: { at: [62.4, 142.7], wrist: [73.4, 130.7] },
+    up: { at: [140.1, 142.4], wrist: [132.1, 130.4] },
+  },
+);
 
 /** A star of our own: six points, a ball on each, a ring round a paw print. */
 const badge = (() => {

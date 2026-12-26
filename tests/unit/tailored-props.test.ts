@@ -1,3 +1,4 @@
+import { CREASES } from "../../apps/client/src/skins/tailored/closed-paw";
 import { holding } from "../../apps/client/src/skins/tailored/holding";
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
@@ -298,19 +299,22 @@ describe("a closed paw", () => {
   const placesIn = (art: string) => ({
     cuff: art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
     sword: art.indexOf('data-prop="sword"'),
-    toes: art.lastIndexOf("-toes)"),
+    mitt: art.lastIndexOf("-mitt)"),
+    creases: art.lastIndexOf(CREASES),
   });
-  it("holds the sword over the cuff, its toes over the hilt, from the front", () => {
-    const { cuff, sword, toes } = placesIn(arm("down"));
+  it("holds the sword over the cuff, its mitt over the hilt, from the front", () => {
+    const { cuff, sword, mitt, creases } = placesIn(arm("down"));
     expect(cuff).toBeGreaterThan(0);
     expect(sword).toBeGreaterThan(cuff);
-    expect(toes).toBeGreaterThan(sword);
+    expect(mitt).toBeGreaterThan(sword);
+    expect(creases).toBeGreaterThan(mitt);
   });
-  it("has the sword beyond hand and cuff from behind, no toes over it", () => {
-    const { cuff, sword, toes } = placesIn(arm("up"));
+  it("has the sword beyond hand and cuff from behind, no creases over it", () => {
+    const { cuff, sword, mitt, creases } = placesIn(arm("up"));
     expect(sword).toBeGreaterThan(0);
     expect(cuff).toBeGreaterThan(sword);
-    expect(toes).toBe(-1);
+    expect(mitt).toBeGreaterThan(sword);
+    expect(creases).toBe(-1);
   });
   it("covers what a sleeve has and keeps the sleeve", () => {
     const { armR } = holding(

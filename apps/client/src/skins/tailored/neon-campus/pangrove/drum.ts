@@ -21,13 +21,23 @@ const drumstick = (long: number) =>
   dot(0, -long, 2.7, 3.3, STICK.mid) +
   dot(-0.8, -long - 1, 0.9, 1.1, "#ffffff");
 const STICKS: Record<RedesignView, HeldStick> = {
-  down: { foot: [58, 168], top: [36, 118], at: [52.4, 153], wrist: [61, 142] },
-  left: { foot: [62, 167], top: [38, 119], at: [55.4, 152], wrist: [68, 141] },
+  down: {
+    foot: [64.5, 162.9],
+    top: [42.5, 112.9],
+    at: [58.9, 147.9],
+    wrist: [67.5, 136.9],
+  },
+  left: {
+    foot: [68.8, 160.9],
+    top: [44.8, 112.9],
+    at: [62.1, 145.9],
+    wrist: [73.8, 136],
+  },
   up: {
-    foot: [142, 168],
-    top: [164, 118],
-    at: [147.6, 153],
-    wrist: [139, 142],
+    foot: [135.5, 162.9],
+    top: [157.5, 112.9],
+    at: [141.1, 147.9],
+    wrist: [132.5, 136.9],
   },
 };
 export const heldStick = stickInPaw(

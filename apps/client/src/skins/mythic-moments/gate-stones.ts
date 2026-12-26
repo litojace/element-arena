@@ -104,7 +104,11 @@ export function anchors(
       pen,
       s,
       (u, v) => stone(way * u, v),
-      [rune(1, -1, 44), rune(3, -1, 27), rune(4, 0, 12, 0.8)],
+      [
+        ...rune(4, -1, 44),
+        ...rune(0, -1, 27),
+        ...(plain ? [] : rune(2, 0, 11, 0.8)),
+      ],
       lit,
       tone,
     );

@@ -22,11 +22,11 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.66 },
 );
 const PALM: Record<"down" | "left", OnPalm> = {
-  down: { palm: [51, 154], wrist: [62, 139] },
-  left: { palm: [52, 154], wrist: [64, 139] },
+  down: { palm: [59.4, 146.5], wrist: [68.5, 133.9] },
+  left: { palm: [63.7, 142.8], wrist: [69.8, 134] },
 };
 const delivery = (view: TailorView) =>
-  onOpenPalm(view, PALM, { ...PAW, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, PALM, PAW, (k, [x, y]) =>
     slungProp("parcel", group(parcel(k), `translate(${x} ${y})`)),
   );
 

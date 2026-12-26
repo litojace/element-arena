@@ -1,5 +1,5 @@
 import type { Pt } from "../../../../champion-redesign/kit";
-import { closedOn, gripOf, type HandOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist, type HandOf } from "../../closed-paw";
 import type { TailoredLayers, TailorView } from "../../types";
 import { pineBoard } from "../props/pine-board";
 import { INK, PAW } from "./cloth";
@@ -11,8 +11,8 @@ interface Held {
   size: number;
 }
 const REST: Record<"front" | "near" | "far", Held> = {
-  front: { at: [139, 153], lean: 14, size: 0.94 },
-  near: { at: [108, 155], lean: -20, size: 0.96 },
+  front: { at: [138.4, 151], lean: 14, size: 0.94 },
+  near: { at: [107.4, 152.6], lean: -20, size: 0.96 },
   far: { at: [69, 153], lean: -16, size: 0.86 },
 };
 /**
@@ -35,9 +35,8 @@ const half = (
       at,
       lean,
       wrist: raised
-        ? [at[0], at[1] - 14]
+        ? raisedWrist(whose, at)
         : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
-      size: raised ? 1.24 : 1,
     },
     (k) =>
       pineBoard(k, `pine${whose.arm}`, {

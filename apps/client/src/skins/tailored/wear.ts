@@ -6,7 +6,7 @@ import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { CreaturePart } from "../../creature-design";
 import { REAR_ARMS_MIRRORED } from "../../creature-profile";
-import type { Piece, TailoredCostume } from "./types";
+import type { Kit, Piece, TailoredCostume } from "./types";
 
 interface Wearing {
   id: CharacterId;
@@ -54,7 +54,10 @@ function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
     if (arms === "raised" && !isArm(part)) continue;
     const drawn = (piece: Piece | undefined, place: string) => {
       if (!piece) return "";
-      const k = definitions(`${outfit}-${view}-${part}-${place}`),
+      const k: Kit = {
+          ...definitions(`${outfit}-${view}-${part}-${place}`),
+          wearer: { id, arms },
+        },
         art = piece(k);
       return art && k.take() + art;
     };

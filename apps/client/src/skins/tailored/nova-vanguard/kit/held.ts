@@ -24,7 +24,7 @@ const across = ([x, y]: Pt): Pt => [200 - x, y];
 export const stickInPaw =
   (
     name: string,
-    paw: Pick<ClosedPaw, "fur" | "claws" | "size">,
+    paw: Pick<ClosedPaw, "fur" | "claws">,
     sticks: Record<"down" | "left", HeldStick>,
     drawn: (k: Kit, long: number) => string,
   ) =>
