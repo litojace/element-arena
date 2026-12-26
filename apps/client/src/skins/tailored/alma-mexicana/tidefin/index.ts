@@ -1,17 +1,10 @@
-import {
-  flat,
-  group,
-  line,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { bladeStrap } from "../../costumes/tidefin/blade-strap";
 import { fabric } from "../../fabric";
 import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import { ringEdges } from "../../props/tilted-ring";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { BLOUSE, garment } from "../garment";
@@ -26,6 +19,7 @@ import {
   SUN,
   VIOLET,
 } from "../props/flowers";
+import { wreath } from "../props/wreath";
 import { faja } from "../sash";
 import { skirt } from "../skirt";
 
@@ -107,27 +101,12 @@ const crownAt: Record<RedesignView, string> = {
   left: "translate(88 59) rotate(-5) scale(.62 1)",
   up: "translate(100 60)",
 };
-const wreath = (k: Kit, dir: RedesignView) => {
-  const run = ringEdges(RING, dir)(0.5),
-    d = smooth(run, false);
-  return (
-    line(d, INK, 6.4) +
-    line(d, GREEN.base, 3.8) +
-    run
-      .map(([x, y], i) =>
-        at(
-          i % 2
-            ? marigold(k, i % 4 === 1 ? undefined : SUN)
-            : dahlia(k, i % 4 ? ROSE : VIOLET),
-          x,
-          y,
-          i === 0 || i === run.length - 1 ? 0.5 : 0.66,
-          i * 30,
-        ),
-      )
-      .join("")
-  );
-};
+const flowers = (k: Kit) => [
+  dahlia(k, VIOLET),
+  marigold(k),
+  dahlia(k, ROSE),
+  marigold(k, SUN),
+];
 /** The boatman's pole of pine, a garland wound down it for the fiesta. */
 const POLE: Record<RedesignView, Stick> = {
   down: { foot: [64, 166], top: [0, 62] },
@@ -198,7 +177,15 @@ export const TIDEFIN: TailoredCostume = {
             stripe: "#e5327f",
           }),
       },
-      head: { over: (k) => wreath(k, dir) },
+      head: {
+        over: (k) =>
+          wreath(dir, {
+            ring: RING,
+            ink: INK,
+            green: GREEN.base,
+            flowers: flowers(k),
+          }),
+      },
       flame: {
         over: (k) => (dir === "up" ? "" : group(board(k), crownAt[dir])),
         ...(dir === "up" && {

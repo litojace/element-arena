@@ -10,13 +10,13 @@ import type { Kit, TailoredLayers, TailorView } from "../types";
  */
 export const heldAside =
   (name: string, drawn: (k: Kit, dir: RedesignView) => string) =>
-  ({ dir, arms }: TailorView): TailoredLayers =>
+  ({ armsDir, arms }: TailorView): TailoredLayers =>
     arms === "raised"
       ? {}
       : {
           // The same paw from behind, where it is on the viewer's right.
-          [dir === "up" ? "armR" : "armL"]: {
-            under: (k: Kit) => heldUp(slungProp(name, drawn(k, dir))),
+          [armsDir === "up" ? "armR" : "armL"]: {
+            under: (k: Kit) => heldUp(slungProp(name, drawn(k, armsDir))),
           },
         };
 /** Where a stick stands: its lower end, and the end it points to. */
