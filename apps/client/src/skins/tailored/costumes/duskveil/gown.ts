@@ -29,25 +29,25 @@ interface Cut {
   on: Drape;
 }
 const FRONT: Cut = {
-  gown: "M84 106Q77 112 74 121Q69 132 66.4 141Q63 150 59.4 158.6Q79 163.6 100 163.6Q121 163.6 140.6 158.6Q137 150 133.6 141Q131 132 126 121Q123 112 116 106Z",
+  gown: "M84 106Q77 112 74 121Q69 132 66.4 141Q63.6 148.6 60.6 155.4Q79 160.4 100 160.4Q121 160.4 139.4 155.4Q136.4 148.6 133.6 141Q131 132 126 121Q123 112 116 106Z",
   tunic:
     "M84 106Q77 112 74 121Q69 132 66.4 141Q62 153 57.4 163.4Q78 169 100 169Q122 169 142.6 163.4Q138 153 133.6 141Q131 132 126 121Q123 112 116 106Z",
   on: drape([
     [108, 80, 120, 4],
     [121, 74, 126, 5],
     [141, 66.4, 133.6, 5.6],
-    [158.6, 59.4, 140.6, 5],
+    [155.4, 60.6, 139.4, 5],
   ]),
 };
 const SIDE: Cut = {
-  gown: "M86 104Q81.4 112 79 121Q75.4 133 74 142Q72.4 151 71 159Q88 164 104 163Q123 162 138.6 157.4Q133 145 127 133Q121 121 117.4 112L114 104Z",
+  gown: "M86 104Q81.4 112 79 121Q75.4 133 74 142Q72.6 149 71.5 155.8Q88 160.8 104 159.8Q122 158.8 137 154.2Q132.6 144.6 127 133Q121 121 117.4 112L114 104Z",
   tunic:
     "M86 104Q81.4 112 79 121Q75.4 133 74 142Q71.6 154 69.6 164Q88 169.4 104 168.6Q124 167.6 141.4 162Q134 146 127 133Q121 121 117.4 112L114 104Z",
   on: drape([
     [108, 83, 116, 3],
     [121, 79, 121.6, 4],
     [142, 74, 131.6, 5],
-    [159, 71, 138.6, 4.6],
+    [155.8, 71.5, 137, 4.6],
   ]),
 };
 const folds = (k: Kit, cloth: Fabric, side: boolean) => {
@@ -115,6 +115,15 @@ const tunic = (k: Kit, { tunic: cut }: Cut, side: boolean) =>
     clothFill(k, "tunic", WHITE, span(66, 134)),
     folds(k, WHITE, side),
   );
+/** How far down the rows of flowers lie. */
+const FLOWERS = [132, 138.6, 145.2, 151];
+/**
+ * Light along both sides, inside the ink: on a dark court black cloth is lost
+ * without it.
+ */
+const rims = (on: Drape) =>
+  line(smooth(on.down(-0.9, 128, 155), false), GAUZE.light, 1.7, 0.95) +
+  line(smooth(on.down(0.9, 128, 155), false), GAUZE.light, 1.4, 0.8);
 /** A gauze edge: its turned hem, twice as dark, and the light on its fold. */
 const edge = (d: string) =>
   line(d, GAUZE.deep, 5) + line(d, GAUZE.light, 1, 0.8);
@@ -176,10 +185,11 @@ const front = (k: Kit) => {
         ink: INK,
         shade: SHADE,
         sewnOn:
-          figured(on, [133, 140, 147, 154]) +
+          figured(on, FLOWERS) +
           fading(k, "far", on.down(0.99, 122, 160), 12, GAUZE.deep, 0.6, true) +
           placket() +
-          edge(on.level(158)),
+          rims(on) +
+          edge(on.level(154.8)),
       },
     ) +
     collar(k, false) +
@@ -195,9 +205,10 @@ const profile = (k: Kit) => {
       clothFill(k, "gown", GAUZE, span(72, 132)),
       showsThrough(gown) +
         folds(k, GAUZE, true) +
-        figured(on, [133, 140, 147, 154]) +
+        figured(on, FLOWERS) +
         fading(k, "far", on.down(0.99, 122, 160), 11, GAUZE.deep, 0.6, true) +
-        edge(on.level(157.8)) +
+        rims(on) +
+        edge(on.level(154.6)) +
         // The slit, the white between its two edges.
         flat(
           "M103.6 144Q100.6 156 99.4 170H110.6Q108 156 105 144Z",
@@ -233,11 +244,12 @@ const back = (k: Kit) => {
         ink: INK,
         shade: SHADE,
         sewnOn:
-          figured(on, [133, 140, 147, 154]) +
+          figured(on, FLOWERS) +
           fading(k, "far", on.down(0.99, 122, 160), 12, GAUZE.deep, 0.6, true) +
           // Its two back panels are joined down the middle.
           seam(on.down(0, 114, 158), GAUZE, 1.4) +
-          edge(on.level(158)),
+          rims(on) +
+          edge(on.level(154.8)),
       },
     ) +
     collar(k, false)

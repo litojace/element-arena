@@ -15,7 +15,7 @@ import { showsThrough } from "./gauze";
 type Cut = (typeof DRESS_SLEEVES)[keyof typeof DRESS_SLEEVES];
 /** Drawn up, clear of the pale hands that come out of them. */
 const DRAWN_UP = "matrix(1 0 0 .87 0 15.3)",
-  LONGER = "translate(.4 5.6)",
+  LONGER = { front: "translate(1.3 5.4)", side: "translate(-1.3 5.4)" },
   /**
    * Only its end shows, below the gauze's own slanted one: higher up it would
    * glint past the sleeve's inner side.
@@ -27,7 +27,7 @@ const DRAWN_UP = "matrix(1 0 0 .87 0 15.3)",
 const sleeve = (
   k: Kit,
   name: string,
-  end: string,
+  view: "front" | "side",
   { cloth, edge, ends, cuff, folds, light }: Cut,
 ) =>
   group(
@@ -36,9 +36,9 @@ const sleeve = (
         k.form(cloth, clothFill(k, `${name}w`, WHITE, light), "", {
           outline: edge,
         }),
-        LONGER,
+        LONGER[view],
       ),
-      end,
+      END[view],
     ) +
       k.form(
         cloth,
@@ -47,7 +47,7 @@ const sleeve = (
           shoulderCloth(k, GAUZE) +
           line(folds.split(/(?=M)/)[0], GAUZE.deep, 1.1, 0.45) +
           line(cuff, GAUZE.deep, 0.9, 0.55) +
-          line(edge, GAUZE.light, 4.4, 0.35) +
+          line(edge, GAUZE.light, 4.8, 0.8) +
           headShade(k, GAUZE, SHADE),
         { outline: edge },
       ) +
@@ -61,17 +61,17 @@ export const sleeves = ({ dir }: TailorView): TailoredLayers => {
     return {
       armR: {
         keep: "M40 146H122V200H40Z",
-        over: (k) => sleeve(k, "near", END.side, side),
+        over: (k) => sleeve(k, "near", "side", side),
       },
     };
   return {
     armR: {
       keep: "M100 146H180V200H100Z",
-      over: (k) => sleeve(k, "r", END.front, front),
+      over: (k) => sleeve(k, "r", "front", front),
     },
     armL: {
       keep: "M100 146L20 146L20 200L100 200Z",
-      over: (k) => mirrored(sleeve(k, "l", END.front, front)),
+      over: (k) => mirrored(sleeve(k, "l", "front", front)),
     },
   };
 };
