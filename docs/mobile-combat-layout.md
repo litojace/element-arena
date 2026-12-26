@@ -108,6 +108,19 @@ stick / Cast / Hold in CSS px:
 | iPad 11 1210×834    | 105  | 139  | 146   | 151        | 174  |
 | iPad Pro 13, 900 up | 112  | 148  | 150   | 162        | 186  |
 
+**Where the Plaza's stand** (25 Dec 2026): the button of the spot you are by,
+Dash (KICK) and Jump keep those sizes, and on a tablet or an open fold stand
+as much further in and higher as a fight's: `controlGrowth`'s own `inset` and
+`lift`, which `plazaControls` (`plaza/plaza-screen-size.ts`) hands to
+`plaza.css` as `--pz-inset` and `--pz-lift`. A thumb coming from a fight finds
+Jump's middle within 20 px of where the basic attack's was, on both axes. A
+phone and a computer get 0 of both. The runway's card rises with the row, and
+the toast takes the free strip under it. The stick has no place of its own to
+move: its ring comes up under the thumb, wherever that lands in the lower left
+of the screen. Fishing's own buttons (Cast, Reel, Hold) stay in the corner,
+for the close-up is framed between them (`fishingFrame`).
+`tests/visual/plaza-control-place.spec.ts` holds all of this.
+
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
 View dragged): the controls are laid out again once. A finger the browser
 still has on its control keeps it, and the stick stays under the thumb at its
