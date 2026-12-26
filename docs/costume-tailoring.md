@@ -127,16 +127,19 @@ over it hid the arm that casts.
 ### Held things
 
 - Choose the paw the champion does not cast or draw its weapon with.
-- **Held, not stuck on**: draw the fingers closed over the grip (`closed-paw.ts`),
-  with the guard and the grip in front of the cuff. Nothing that hangs from it
+- **Held, not stuck on**: close the paw over the grip (`closed-paw.ts`), with the guard and the grip in front of the cuff. Nothing that hangs from it
   comes lower than the shoes.
+- **The closed paw is one soft round mitt** (owner, 26 Dec 2026), like the free paw:
+  one smooth shape and fill over the grip, with two short soft creases at the
+  fingertips' end. No separate toes and no knuckles. Claws only where the free paw
+  shows them (`claws`), small, at the fingertips' end.
 - **The hand is the right way round** (owner, 26 Dec 2026: "cẩn thận bàn tay tướng
   cầm đồ bị ngược với thực tế nha"). An arm hangs with its palm toward the body, so:
-  - from the front the back of the hand is outside, the fingers cross before the
-    grip and their tips end on the belly's side; the two hands mirror each other;
-  - in profile the near paw shows its back, knuckles ahead and no fingertips; the
-    far one its inside, its tips over the grip toward the body;
-  - from behind the thing is beyond the hand: its back shows, no fingertips.
+  - from the front the back of the hand is outside, the paw crosses before the
+    grip and its creases are on the belly's side; the two hands mirror each other;
+  - in profile the near paw shows its back, knuckles ahead and no creases; the
+    far one its inside, its creases toward the body;
+  - from behind the thing is beyond the hand: its back shows, no creases.
 
   `closedOn` works this out from the arm and the view (`gripOf`): give it `view.dir`,
   not `armsDir`, and the arm's own layer. Never draw a hand of your own, and never
@@ -152,7 +155,7 @@ over it hid the arm that casts.
 - **The hand is as large as the other one** (owner, 26 Dec 2026: "Bàn tay cầm nắm vật
   còn hơi nhỏ so với bàn tay bên tay còn lại"). The kit draws every fist, hooked paw
   and open palm a little wider than the champion's own free paw (`fistOverPaw` in
-  `hand-size.ts`): 1.16 times for an ordinary paw, falling to 1.04 for a paw that is
+  `hand-size.ts`): 1.12 times for an ordinary paw, falling to 1.0 for a paw that is
   large already (Terradon, Wombolder, Mossloth), which would read as a boxing glove.
   A costume gives no size. If the hand then hides a guard, a knot or a tassel, move
   the grip along the thing; the thing keeps its size.
@@ -164,7 +167,8 @@ over it hid the arm that casts.
   listed there with its reason.
 - **An arm that holds is as long as the champion's own** (owner, 26 Dec 2026): along its
   bend, from the shoulder to the middle of the paw, 1.1 times at most, in every view; in
-  profile it is held against the arm from the front (`own-arm.ts`). To bring a hand
+  profile against the free arm as drawn in that same profile, which is shorter than
+  from the front (`own-arm.ts`). To bring a hand
   in, bend the elbow and move the paw up and toward the body, the thing with it: hold
   it out on `sleevesPawOut` (its `HELD_OUT` arm), or end that sleeve earlier. Never
   stretch the arm to clear a cheek: lean the thing out or make it a little smaller. An
