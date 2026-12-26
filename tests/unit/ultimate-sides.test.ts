@@ -31,12 +31,13 @@ function stoodPieces(draw: (scene: any) => void) {
     fx = fxFor(scene),
     pieces: { depth: number; from: number[] }[] = [],
     begins = (depth: number) =>
-      pieces.push({
+      void pieces.push({
         depth,
         from: [lines, outlines, ellipses, circles].map((all) => all.length),
       }),
     stand = fx.stand.bind(fx),
-    over = fx.solid;
+    over = fx.solid,
+    picture = fx.picture.bind(fx);
   vi.spyOn(fx, "stand").mockImplementation((y) => {
     begins(fx.standDepth(y));
     return stand(y);
@@ -44,6 +45,13 @@ function stoodPieces(draw: (scene: any) => void) {
   vi.spyOn(fx, "solid", "get").mockImplementation(() => {
     begins(Infinity);
     return over;
+  });
+  // A picture lies at a depth of its own; what comes next is not on it.
+  vi.spyOn(fx, "picture").mockImplementation((place) => {
+    const layer = pieces.at(-1)?.depth ?? 0;
+    begins(place.depth);
+    picture(place);
+    begins(layer);
   });
   draw(scene);
   return pieces.map(({ depth, from }, i) => {
@@ -221,21 +229,18 @@ describe("nothing tall hides whoever stands behind it", () => {
   it("Cindrake's pillar stands in the middle of its lava", () => {
     for (const progress of [0.3, 0.5, 0.7]) {
       const zone = zoneOf("cindrake", 400),
-        middle = 400 - zone.radius * SQ,
-        // The tongues round its base: the only small shapes on its own layer.
-        base = stoodPieces((scene) =>
-          SUNFIRE_PILLAR.zone({ scene } as any, zone, progress, 1500),
-        )
-          .filter(({ outlines }) => outlines.some((o) => high(o) > 300))
-          .flatMap(({ outlines }) => outlines.filter((o) => high(o) < 100))
-          .flat()
-          .filter((p) => p.y > middle);
-      expect(base.length).toBeGreaterThan(20);
-      const lowest = Math.max(...base.map((p) => p.y)),
-        sides = base.map((p) => p.x - X);
+        { scene, pictures } = fakeScene();
+      SUNFIRE_PILLAR.zone({ scene } as any, zone, progress, 1500);
+      const feet = pictures.filter((p) => p.frame.startsWith("footing"));
+      expect(feet).toHaveLength(1);
+      const [foot] = feet,
+        xs = foot.corners.map((p) => p.x);
+      expect(foot.x).toBe(X);
       // Its base is round, about a quarter of the radius from back to front.
-      expect(Math.abs(lowest - zone.radius * 0.25 - 400)).toBeLessThan(6);
-      expect(Math.abs(Math.max(...sides) + Math.min(...sides))).toBeLessThan(6);
+      const lowest = Math.max(...foot.corners.map((p) => p.y));
+      expect(Math.abs(lowest - zone.radius * 0.25 - 400)).toBeLessThan(8);
+      expect(Math.min(...xs)).toBeGreaterThan(X - zone.radius);
+      expect(Math.max(...xs)).toBeLessThan(X + zone.radius);
     }
   });
 

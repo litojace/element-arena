@@ -5,8 +5,9 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import { heldUp } from "../../../free-paw";
 import { fabric } from "../../fabric";
+import { holding } from "../../holding";
+import { onOpenPalm, type OnPalm } from "../../open-palm";
 import { endingAt, pairOfSleeves, RAISED } from "../../pair-of-sleeves";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
@@ -49,6 +50,8 @@ const SLEEVE: SleeveCut = {
   },
   crush: 0.6,
 };
+/** Its own pale paw, a touch of the fins' rose in its shade. */
+const PAW = { lit: "#d8d6c4", mid: "#c6c0b2", deep: "#a98a92", ink: INK };
 /** Longer than the arms' own cuff lines. */
 const LONG = 0.68;
 const { front, side, far } = ARM_POSES.tidefin;
@@ -63,25 +66,27 @@ const sleeves = pairOfSleeves(SLEEVE, {
  * The lamp, in the paw that never draws the blade: its leaf lies in the palm.
  * Held up, so that paw never rises and the lamp stays level.
  */
-interface LampPlace {
-  x: number;
-  y: number;
-  r: number;
-}
-const LAMP: Record<TailorView["dir"], LampPlace> = {
-  down: { x: 43.4, y: 149, r: 18.7 },
-  left: { x: 54, y: 146, r: 18.7 },
-  up: { x: 43.4, y: 149, r: 18.7 },
+const LAMP: Record<"down" | "left", OnPalm> = {
+  down: { palm: [48, 154], wrist: [64, 142] },
+  left: { palm: [54, 153], wrist: [74, 142] },
 };
-const lampIn =
-  (place: LampPlace, small: boolean): Piece =>
-  (k) =>
-    heldUp(lotusLamp(k, "lamp", { ...place, small }));
+/** The lamp's half width, and from its middle down to under its leaf. */
+const LAMP_R = 18.7,
+  LAMP_TALL = 9;
+const lamp = (view: TailorView) =>
+  onOpenPalm(view, LAMP, { fur: PAW, size: 1.15 }, (k, [x, y]) =>
+    lotusLamp(k, "lamp", {
+      x,
+      y: y - LAMP_TALL,
+      r: LAMP_R,
+      small: view.small,
+    }),
+  );
 const armsOf = (view: TailorView): TailoredLayers => {
-  const { armR, armL } = sleeves(view);
+  const worn = sleeves(view);
   // The paw that holds the lamp never rises.
-  if (view.arms === "raised") return { armR };
-  return { armR, armL: { ...armL, under: lampIn(LAMP[view.dir], view.small) } };
+  if (view.arms === "raised") return { armR: worn.armR };
+  return holding(worn, lamp(view));
 };
 
 const HAT: Record<TailorView["dir"], HatFit> = {

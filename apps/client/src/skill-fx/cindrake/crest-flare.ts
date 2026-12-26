@@ -1,35 +1,31 @@
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
-import { hash, type Follow, type G } from "../../fx-kits";
+import { ease, type Follow, type G } from "../../fx-kits";
+import { fireBreath } from "../../fire/burning";
 import { casterKey } from "../../fx-bits/caster-key";
 import { floorCone } from "../../fx-bits/floor-cone";
 import { landmark } from "../../fx-bits/landmarks";
-import {
-  fireTones,
-  flameTail,
-  flare,
-  type FireTones,
-  type FlameShape,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 
 /**
- * Cindrake · Crest Flare: the flame on its head is thrown forward. Tongues of
- * it come down in front of Cindrake and roll out over the floor, fanned over
- * the whole opening and growing as they go, as far as they burn.
+ * Cindrake · Crest Flare: the flame on its head is thrown forward. It comes
+ * down in front of Cindrake as one breath of fire and pours out over the whole
+ * opening, torn into tongues at its far edge, as far as it burns.
  */
-/** A tongue's way from the crest to the end of the reach (s). */
-const ROLLS = 0.3,
+/** How long it takes to run out to the end of its reach (s). */
+const ROLLS = 0.26,
   /** The fire already on its way when the breath stops burns out in this. */
   GOES = 0.22,
-  /** By this share of its way it is on the floor. */
-  LANDS = 0.32;
-const SHAPES: readonly FlameShape[] = ["lick", "fork", "curl"];
+  /** Where it comes down, in front of its feet (px). */
+  MOUTH = 14,
+  /** It goes on by this much of its reach as it burns out. */
+  RUNS_ON = 0.08;
 
 interface Breath extends Pt {
   a: Ability;
@@ -38,61 +34,40 @@ interface Breath extends Pt {
   at?: Follow;
 }
 
-/** What a tongue at `p` stands behind: whoever it rolls over stays in sight,
- * and so does the head it leaves (`from`). */
-function behindWhoItBurns(fx: Fx, p: Pt, from?: Pt) {
-  let row = from ? Math.min(p.y, from.y - 2) : p.y;
-  for (const f of fx.fighters())
-    if (Math.abs(f.x - p.x) < 44 && p.y > f.y && p.y < f.y + 62)
+/** What it is drawn behind: everybody it can roll over stays in sight, and so
+ * does the head it leaves. */
+function behindWhoItBurns(fx: Fx, { x, y, a, angle }: Breath) {
+  const towards = Math.cos(Math.min(1.5, Math.acos(a.arc ?? 0.7) + 0.35));
+  let row = y - 2;
+  for (const f of fx.fighters()) {
+    const far = Math.hypot(f.x - x, f.y - y),
+      ahead = (f.x - x) * Math.cos(angle) + (f.y - y) * Math.sin(angle);
+    if (far < a.range + 40 && ahead > far * towards)
       row = Math.min(row, f.y - 2);
+  }
   return row;
 }
 
-/** One tongue, `u` of its way out: 0 on the crest, 1 at the end. */
-function tongue(
-  fx: Fx,
-  b: Breath,
-  crest: Pt,
-  n: number,
-  u: number,
-  tones: FireTones,
-  alpha: number,
-) {
-  // Spread over the whole opening, no two running in one line.
-  const side = ((n * 0.618) % 1) * 2 - 1,
-    way = b.angle + side * Math.acos(b.a.arc ?? 0.7) * 0.88,
-    { tall, alpha: burns } = flare(u, 0.2, 0.7),
-    long = (36 + 46 * u) * (0.7 + 0.6 * hash(n * 3.1)) * tall,
-    // Its tip never past the reach.
-    out = 22 + (b.a.range - 22 - long * 1.2) * u,
-    air = (1 - Math.min(1, u / LANDS)) ** 2,
-    p = {
-      x: b.x + Math.cos(way) * out + (crest.x - b.x) * air,
-      y: b.y + Math.sin(way) * out + (crest.y - b.y) * air,
-    };
-  flameTail(
-    fx.stand(behindWhoItBurns(fx, p, u < LANDS ? b : undefined)),
-    p.x,
-    p.y,
-    (8 + 11 * u) * (0.75 + 0.5 * hash(n * 7.7)) * tall,
-    long,
-    // Outward over the floor, its tip lifting a little as fire does.
-    Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)),
-    fx.reduced ? n : u * 5 + n * 1.9,
-    alpha * burns,
-    tones,
-    SHAPES[n % SHAPES.length],
-  );
+/** The fire itself, `out` of its way (0 to 1). */
+function pour(fx: Fx, b: Breath, tones: FireTones, out: number, alpha: number) {
+  const { angle, a } = b,
+    spread = Math.acos(a.arc ?? 0.7),
+    depth = fx.standDepth(behindWhoItBurns(fx, b)),
+    reach = (a.range - MOUTH) * out;
+  fireBreath(fx, {
+    x: b.x + Math.cos(angle) * MOUTH,
+    y: b.y + Math.sin(angle) * MOUTH,
+    ...{ way: angle, reach, spread: spread * 0.94, seed: 0, depth },
+    time: fx.reduced ? 0 : fx.time,
+    ...{ tones, alpha },
+  });
 }
 
 function breath(fx: Fx, b: Breath, age: number, gone: number) {
-  const tones = fireTones(b.color),
+  const tones = fireTones(b.color, "molten"),
     crest = landmark(b.at, "cindrake", "crest") ?? { x: b.x, y: b.y - 45 },
     shows = smoothstep(0, 0.05, age) * edgeLeft(gone * GOES),
-    alpha = 1 - smoothstep(0.3, 1, gone),
-    apart = ROLLS / (fx.lavish ? 17 : 9),
-    // The last one left as the breath stopped.
-    last = Math.floor((age - gone * GOES) / apart);
+    alpha = 1 - smoothstep(0.1, 1, gone);
   fx.essential(() =>
     floorCone(
       fx,
@@ -118,14 +93,9 @@ function breath(fx: Fx, b: Breath, age: number, gone: number) {
     0.3 * shows,
     true,
   );
-  if (fx.reduced) {
-    // The same fire standing still.
-    for (let n = 0; n < 9; n++)
-      tongue(fx, b, crest, n, 0.35 + 0.4 * hash(n * 5.3), tones, shows);
-    return;
-  }
-  for (let n = Math.max(0, Math.ceil((age - ROLLS) / apart)); n <= last; n++)
-    tongue(fx, b, crest, n, (age - n * apart) / ROLLS, tones, alpha);
+  const out = fx.reduced ? 1 : ease(Math.min(1, (age + 0.03) / ROLLS));
+  pour(fx, b, tones, out * (1 - RUNS_ON * (1 - gone)), shows * alpha);
+  if (fx.reduced) return;
   if (fx.lavish && !gone)
     fx.trail(`crest-embers${casterKey(b.at)}`, 0.07, () => {
       const way = b.angle + (Math.random() - 0.5) * 1.2,
@@ -164,4 +134,7 @@ const breathes = (
     (fx, { held, age, gone }) => breath(fx, held, age, gone),
   );
 
-export const crestFlare: MoveFx = { channel: breathes, hit: scorched(2) };
+export const crestFlare: MoveFx = {
+  channel: breathes,
+  hit: scorched(2, "molten"),
+};
