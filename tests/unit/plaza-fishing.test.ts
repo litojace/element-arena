@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PlazaWorld } from "../../apps/server/src/plaza";
+import { FISH_DRAWINGS } from "../../apps/client/src/plaza/fish-art/index";
 import { fishArt } from "../../apps/client/src/plaza/plaza-fish-art";
 import {
   PLAZA_FIGHT,
@@ -14,11 +15,12 @@ import {
   PLAZA_DOCK,
   PLAZA_FISH,
   PLAZA_FISH_BY_ID,
+  PLAZA_FISH_KNOWN,
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_SHAPES,
   PLAZA_FISHING,
   PLAZA_PATHS,
   PLAZA_POND,
+  PLAZA_PONDS,
   PLAZA_QUESTS,
   PLAZA_SPOTS,
   plazaCollide,
@@ -119,56 +121,59 @@ describe("the fish table", () => {
   });
 
   it("draws every fish, each looking its own, with ids unique on the page", () => {
-    const shapes = new Set<string>();
+    const looks = new Set<string>();
     const ids: string[] = [];
+    // No fish without its drawing, and no drawing without its fish.
+    expect(PLAZA_FISH.filter((f) => !f.since)).toHaveLength(22);
+    expect(Object.keys(FISH_DRAWINGS).sort()).toEqual(
+      PLAZA_FISH.map((f) => f.id).sort(),
+    );
     for (const f of PLAZA_FISH) {
-      expect(PLAZA_FISH_SHAPES, f.id).toContain(f.shape);
-      shapes.add(f.shape);
       for (const known of [true, false]) {
         const svg = fishArt(f, known);
-        expect(svg).toMatch(/^<svg viewBox="0 0 64 40"[^]*<\/svg>$/);
+        expect(svg).toMatch(/^<svg viewBox="[-\d. ]+"[^]*<\/svg>$/);
         expect(svg).not.toMatch(/NaN|undefined/);
         ids.push(...[...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
         // Not caught yet: a shadow, never its colours.
-        if (!known) expect(svg).not.toContain(f.color);
+        if (!known)
+          expect([...svg.matchAll(/#[0-9a-f]{3,6}/g)].map((m) => m[0])).toEqual(
+            expect.not.arrayContaining([f.color, f.fin]),
+          );
+        else looks.add(svg.replaceAll(f.id, ""));
       }
     }
-    // Every shape is used, and no two fish look alike (shape, mark and
-    // colour together).
-    expect(shapes.size).toBe(PLAZA_FISH_SHAPES.length);
-    expect(
-      new Set(PLAZA_FISH.map((f) => `${f.shape}/${f.mark}/${f.color}`)).size,
-    ).toBe(PLAZA_FISH.length);
+    // No two fish look alike.
+    expect(looks.size).toBe(PLAZA_FISH.length);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("picks by rarity weight, from the fish that bite at that time", () => {
-    const count = (night: boolean) => {
-      const n: Record<string, number> = {};
-      for (let i = 0; i < 10_000; i++) {
-        const f = plazaFishPick((i + 0.5) / 10_000, night);
-        n[f.id] = (n[f.id] ?? 0) + 1;
+  it.each([1, PLAZA_FISH_KNOWN])(
+    "picks a rarity by its odds, then any of its fish that bite now (batch %i)",
+    (known) => {
+      const odds = known === 1 ? PLAZA_PONDS.first : PLAZA_PONDS.full,
+        N = 100_000;
+      expect(Object.values(odds).reduce((a, b) => a + b)).toBeCloseTo(100, 6);
+      for (const night of [false, true]) {
+        const n: Record<string, number> = {};
+        for (let i = 0; i < N; i++) {
+          const f = plazaFishPick((i + 0.5) / N, night, known);
+          n[f.id] = (n[f.id] ?? 0) + 1;
+        }
+        const pool = plazaFishFor(night, known);
+        expect(Object.keys(n).sort()).toEqual(pool.map((f) => f.id).sort());
+        for (const f of pool)
+          expect(n[f.id] / N, f.id).toBeCloseTo(
+            odds[f.rarity] /
+              100 /
+              pool.filter((x) => x.rarity === f.rarity).length,
+            3,
+          );
       }
-      return n;
-    };
-    for (const night of [false, true]) {
-      const n = count(night),
-        pool = plazaFishFor(night),
-        total = pool.reduce(
-          (s, f) => s + PLAZA_FISH_RARITY[f.rarity].weight,
-          0,
-        );
-      expect(Object.keys(n).sort()).toEqual(pool.map((f) => f.id).sort());
-      for (const f of pool)
-        expect(n[f.id] / 10_000).toBeCloseTo(
-          PLAZA_FISH_RARITY[f.rarity].weight / total,
-          2,
-        );
-    }
-    // Out-of-range numbers still give a fish.
-    expect(plazaFishPick(-1, false)).toBe(plazaFishFor(false)[0]);
-    expect(plazaFishPick(1, true)).toBe(plazaFishFor(true).at(-1));
-  });
+      // Out-of-range numbers still give a fish.
+      expect(plazaFishPick(-1, false, known).rarity).toBe("common");
+      expect(plazaFishPick(1, true, known).rarity).toBe("legendary");
+    },
+  );
 
   it("tells night from day on the player's own clock", () => {
     expect(plazaTimeOfDay(NOON)).toBeCloseTo(14 / 24, 6);
@@ -304,6 +309,24 @@ describe("landing a hooked fish", () => {
     expect(f.tick * PLAZA_FIGHT.tickMs).toBeLessThan(9000);
   });
 
+  it("calls a landing perfect only when the needle never left the green", () => {
+    let perfect = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const { moves, f } = play(seed * 7919, "common", 2);
+      if (f.perfect && f.result === "caught") perfect++;
+      // The server's own run of it says the same.
+      expect(plazaFightReplay(seed * 7919, "common", moves).perfect).toBe(
+        f.perfect,
+      );
+    }
+    // A quick player manages it often, never every time.
+    expect(perfect).toBeGreaterThan(80);
+    expect(perfect).toBeLessThan(200);
+    // Held over the green, or let slip under it after reaching it: not one.
+    expect(plazaFightReplay(7, "common", [0]).perfect).toBe(false);
+    expect(plazaFightReplay(7, "common", [0, 20]).perfect).toBe(false);
+  });
+
   it("gets harder with rarity, and a quick player lands even the legendary one", () => {
     const rate = (r: PlazaFightRarity, delay: number) => {
       let n = 0;
@@ -368,6 +391,7 @@ describe("fishing on the server", () => {
     expect(w.land("s1", now + f.tick * PLAZA_FIGHT.tickMs, moves)).toEqual({
       ok: true,
       fish: line.fish,
+      perfect: f.perfect,
     });
     expect(w.lineOf("s1")).toBeNull();
   });

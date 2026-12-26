@@ -139,22 +139,25 @@ for (const size of [
       await expect(page.locator("#pz-fishbook")).toBeHidden();
 
       // The catch card, one of each tier, from the client's own markup
-      // (plaza-fishing.ts catchCard, the module the page loaded).
+      // (plaza-catch-card.ts, the module the page loaded).
       const url = await page.evaluate(() =>
         performance
           .getEntriesByType("resource")
           .map((e) => e.name)
-          .find((n) => n.includes("/apps/client/src/plaza/plaza-fishing.ts"))!,
+          .find((n) =>
+            n.includes("/apps/client/src/plaza/plaza-catch-card.ts"),
+          )!,
       );
-      expect(url, "plaza-fishing.ts loaded").toBeTruthy();
+      expect(url, "plaza-catch-card.ts loaded").toBeTruthy();
       const picks = TIERS.map((t) => PLAZA_FISH.find((f) => f.rarity === t)!);
       for (const [i, f] of picks.entries()) {
         await page.evaluate(
           async ([url, f, first]) => {
-            const { catchCard } = await import(url as string);
-            const card = document.getElementById("pz-catch")!;
-            card.innerHTML = catchCard(f, first);
-            card.hidden = false;
+            const { createCatchCard } = await import(url as string);
+            const w = window as any;
+            w.__card?.clear();
+            w.__card = createCatchCard(document.getElementById("pz-catch")!);
+            w.__card.show(f, first);
           },
           [url, f, i === 0] as const,
         );

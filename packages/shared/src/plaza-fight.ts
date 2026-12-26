@@ -129,6 +129,11 @@ export interface PlazaFight {
   lo: number;
   hi: number;
   phase: number;
+  /** Whether the tension has come up into the green yet, and whether it has
+   * stayed in it since (a caught fish that kept it to the end is a perfect
+   * landing). Only watched: it changes nothing in the fight. */
+  inGreen: boolean;
+  perfect: boolean;
   result: PlazaFightResult;
   /** The fish's next thrash: when it starts and ends (steps). */
   next: number;
@@ -150,6 +155,8 @@ export function plazaFightStart(
     lo: PLAZA_FIGHT.fish[rarity].lo,
     hi: PLAZA_FIGHT.fish[rarity].hi,
     phase: 0,
+    inGreen: false,
+    perfect: true,
     result: "going",
     next: 0,
     until: 0,
@@ -195,6 +202,9 @@ export function plazaFightStep(f: PlazaFight, holding: boolean) {
     );
   f.lo = mid - half;
   f.hi = mid + half;
+  const green = f.tension >= f.lo && f.tension <= f.hi;
+  if (green) f.inGreen = true;
+  else if (f.inGreen || f.tension > f.hi) f.perfect = false;
   if (f.tension < f.lo) f.progress -= PLAZA_FIGHT.loss * dt;
   else if (f.tension <= f.hi) f.progress += k.gain * dt;
   else f.progress += k.gain * PLAZA_FIGHT.overGain * dt;

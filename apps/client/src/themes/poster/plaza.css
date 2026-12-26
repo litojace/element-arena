@@ -207,7 +207,6 @@
     .pz-start,
     .pz-runcard,
     .pz-album-panel,
-    .pz-fishbook-panel,
     .pz-map-panel,
     .pz-catch-card,
     .pz-album-empty
@@ -217,7 +216,7 @@
 }
 :root[data-ui="poster"]
   .plaza-layer
-  :is(.pz-album-panel, .pz-fishbook-panel, .pz-map-panel, .pz-start) {
+  :is(.pz-album-panel, .pz-map-panel, .pz-start) {
   border: 0;
   background: var(--ink);
 }
@@ -525,12 +524,7 @@
 }
 :root[data-ui="poster"]
   .plaza-layer
-  :is(
-    .pz-fish,
-    .pz-album-grid .slot,
-    .pz-catch-card .badge,
-    .pz-catch-card em
-  ) {
+  :is(.pz-album-grid .slot, .pz-catch-card .badge, .pz-catch-card em) {
   border-radius: 0;
 }
 
