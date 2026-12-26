@@ -1,67 +1,110 @@
+import { mixColour } from "../../animation/colour-cycle";
+import { smoothstep } from "../../animation/fade-curves";
 import { hash, type G } from "../../fx-kits";
-import { onRing, type Pt } from "../../ultimate-fx/solids";
+import { fillPetals } from "../../ultimate-fx/petals";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { MarkLook, MarkView } from "../mark";
-import { WAYS, lay, softPatch, torn } from "../shapes";
+import { WAYS, lay, outTo, softPatch } from "../shapes";
 
-const EARTH = 0x33230f,
-  MOSS = 0x4c7238,
-  SUNLIT = 0x86ab55;
+/** Each color as it falls, and once it has withered. */
+const LEAF = [0x5cb552, 0x9a8a4e],
+  VEIN = [0x2f6a35, 0x6d5c35],
+  PETAL = [0xff7d68, 0xa8786a],
+  HEART = [0xffd65a, 0x9a7a45],
+  SAP = 0x4c7238;
 
-/** Crumbs of moss, thick in the middle and few at the edge, lit from above. */
-function crumbs(g: G, r: number, seed: number, alpha: number) {
-  const count = Math.round(16 + r / 2),
-    each = Array.from({ length: count }, (_, i) => {
-      const size = Math.min(5.5, r * 0.12) * (0.4 + 0.75 * hash(seed + i * 7)),
-        far = (r - size) * hash(seed + i * 5) ** 0.8;
-      return { size, at: onRing(0, 0, far, i * 2.4 + hash(seed + i)), seed: i };
-    }).sort((a, b) => a.at.y - b.at.y);
-  for (const { size, at, seed } of each)
-    for (const [color, grown, off, share] of [
-      [MOSS, 1, 0, 0.7],
-      [SUNLIT, 0.55, -size * 0.25, 0.45],
-    ])
-      g.fillStyle(color, share * alpha).fillPoints(
-        torn(size * grown, seed, 0.5, 10).map((p) => ({
-          x: at.x + p.x + off,
-          y: at.y + p.y + off,
-        })),
-        true,
-      );
+/** A leaf lying on the floor, `long` from its stalk to its tip. */
+function leaf(g: G, at: Pt, long: number, way: number, dry: number, a: number) {
+  const along = (out: number, side: number): Pt => ({
+    x: at.x + Math.cos(way) * out * long - Math.sin(way) * side * long,
+    y: at.y + Math.sin(way) * out * long + Math.cos(way) * side * long,
+  });
+  // It curls up at its sides as it dries.
+  const wide = 0.24 * (1 - 0.35 * dry),
+    side = (s: number) => [
+      along(-0.28, 0.75 * wide * s),
+      along(0, wide * s),
+      along(0.28, 0.6 * wide * s),
+    ];
+  const outline = [
+    along(-0.5, 0),
+    ...side(1),
+    along(0.5, 0),
+    ...side(-1).reverse(),
+  ];
+  g.fillStyle(mixColour(VEIN[0], VEIN[1], dry), 0.45 * a).fillPoints(
+    outline.map((p) => ({ x: p.x + 0.6, y: p.y + 1.8 })),
+    true,
+  );
+  g.fillStyle(mixColour(LEAF[0], LEAF[1], dry), a).fillPoints(outline, true);
+  const from = along(-0.62, 0),
+    to = along(0.36, 0);
+  g.lineStyle(1.2, mixColour(VEIN[0], VEIN[1], dry), 0.8 * a).lineBetween(
+    from.x,
+    from.y,
+    to.x,
+    to.y,
+  );
+}
+/** A flower's head fallen on its back, its petals drawing in as it withers. */
+function bloom(g: G, at: Pt, r: number, turn: number, dry: number, a: number) {
+  const petals = {
+    count: 5,
+    turn,
+    wide: r * (0.56 - 0.14 * dry),
+    high: r * (0.56 - 0.14 * dry),
+    r: r * (0.42 - 0.08 * dry),
+  };
+  const petal = mixColour(PETAL[0], PETAL[1], dry);
+  fillPetals(
+    g.fillStyle(mixColour(petal, 0x3a1a26, 0.6), 0.6 * a),
+    { x: at.x, y: at.y + 1.8 },
+    petals,
+  );
+  fillPetals(g.fillStyle(petal, a), at, petals);
+  g.fillStyle(mixColour(HEART[0], HEART[1], dry), a).fillCircle(
+    at.x,
+    at.y,
+    r * 0.28,
+  );
 }
 
-/** One hole something grew out of: `r` px of turned earth, moss left on it. */
-function hole(g: G, at: Pt, r: number, way: number, m: MarkView) {
-  const size = Math.round(r);
-  lay(g, `earth:${size}:${way}`, at, m.alpha, (g, a) => {
-    softPatch(g, r, way * 79, EARTH, 0.5, a);
-    // Dug up in its middle.
-    g.fillStyle(EARTH, 0.4 * a).fillPoints(torn(r * 0.55, way * 31, 0.6), true);
-  });
-  if (!m.plain)
-    lay(g, `moss:${size}:${way}`, at, m.alpha, (g, a) =>
-      crumbs(g, r, way * 83, a),
-    );
+/** Wider than this a whole garden stood there, and flowers fell too (px). */
+const GARDEN = 80;
+/** What lies there: a few single things, spread over the ground. */
+function fallen({ x, y, r, seed, plain }: MarkView) {
+  const garden = r > GARDEN,
+    count = (garden ? 6 : 3) / (plain ? 2 : 1);
+  return Array.from({ length: Math.ceil(count) }, (_, i) => ({
+    n: i,
+    flower: garden && i % 2 === 0,
+    at: outTo(
+      x,
+      y,
+      (r - 12) * Math.sqrt((i + 0.45) / count),
+      seed + i * 2.4 + 0.5 * hash(seed + i),
+    ),
+    turn: 6.3 * hash(seed + i * 5),
+    size: 0.85 + 0.3 * hash(seed + i * 7),
+  }));
 }
 
-/** Wider than this it was a whole bed: it leaves holes here and there (px). */
-const BED = 80;
-const HOLES = 8;
-/** Where a bed's holes are, spread over it, and how wide each. */
-const holesOf = ({ x, y, r, seed }: MarkView) =>
-  Array.from({ length: HOLES }, (_, i) => {
-    const wide = r * (0.13 + 0.07 * hash(seed + i * 3)),
-      out = (r - wide) * Math.sqrt((i + 0.6) / HOLES);
-    return { at: onRing(x, y, out, seed + i * 2.4), wide };
-  });
-
-/** Something grew here and is gone: turned earth, with moss left on it. */
-export const MOSSY: MarkLook = {
-  life: 2.8,
+/** Something grew here: a few leaves and flowers fell, wither and are gone. */
+export const FALLEN: MarkLook = {
+  life: 2.1,
   paint(g, m) {
-    if (m.r <= BED) return hole(g, m, m.r, m.seed % WAYS, m);
-    // On Low every other one.
-    holesOf(m).forEach(({ at, wide }, i) => {
-      if (!m.plain || i % 2) hole(g, at, wide, (m.seed + i) % WAYS, m);
-    });
+    const { k, alpha, plain, seed } = m,
+      dry = plain ? 0.5 : smoothstep(0.1, 0.8, k);
+    for (const { n, flower, at, turn, size } of fallen(m)) {
+      // Two of them stained the floor with their sap.
+      if (!plain && n < 2 && m.r > GARDEN) {
+        const way = (seed + n) % WAYS;
+        lay(g, `sap:${way}`, at, alpha, (g, a) =>
+          softPatch(g, 24, way * 79, SAP, 0.3, a),
+        );
+      }
+      if (flower) bloom(g, at, 11 * size, turn, dry, alpha);
+      else leaf(g, at, 21 * size, turn, dry, alpha);
+    }
   },
 };

@@ -1,6 +1,5 @@
 import { smoothstep } from "../animation/fade-curves";
 import type { G } from "../fx-kits";
-import { middleOfCone } from "./shapes";
 import { viewOf, type Mark, type MarkView } from "./mark";
 
 /** How many lie on the floor at once, in full and where little is drawn. */
@@ -80,13 +79,10 @@ function leave(m: Lying) {
 }
 
 /** Where it lies: its middle, whatever its shape. */
-const middleOf = ({ x, y, r, angle = 0, long = 0, spread = 0 }: Mark) =>
-  spread
-    ? middleOfCone({ x, y, r, angle, spread })
-    : {
-        x: x + (Math.cos(angle) * long) / 2,
-        y: y + (Math.sin(angle) * long) / 2,
-      };
+const middleOf = ({ x, y, r, angle = 0, long = 0, spread = 0 }: Mark) => {
+  const out = spread ? (2 * r * Math.sin(spread)) / (3 * spread) : long / 2;
+  return { x: x + Math.cos(angle) * out, y: y + Math.sin(angle) * out };
+};
 function onEachOther(a: Mark, b: Mark) {
   const p = middleOf(a),
     q = middleOf(b);

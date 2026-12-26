@@ -16,7 +16,7 @@ import type { Lane } from "./trunk-line";
 
 export const SLAM_LIFE = AFTERMATH;
 /** How far the floor splits, of the lane it struck: how wide, and from where to where. */
-const SPLIT = { wide: 0.7, from: 0.16, to: 0.98 };
+const SPLIT = { wide: 0.85, from: 0.16, to: 0.98 };
 /** How long the down thrown up takes to come down (s). */
 const DOWN_LIFE = 1.2;
 /** The share of its warning when it starts to come down. */
@@ -54,6 +54,7 @@ function split(stage: Stage, hit: Landing) {
     { wide, from, to } = SPLIT;
   drawMark(stage, hit, {
     look: CRACKED,
+    dark: DREAM.fur[0],
     x: mix(x, tx, from),
     y: mix(y, ty, from),
     r: radius * wide,

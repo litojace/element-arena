@@ -21,7 +21,7 @@ import {
   type Pt,
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge, warnedAt } from "./floor-edge";
+import { floorEdge, warnedAt, edgeLeft } from "./floor-edge";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
@@ -588,6 +588,8 @@ function burst(scene: Phaser.Scene, z: Zone) {
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       fade = 1 - smoothstep(seconds * 0.72, seconds, t);
+    // It holds nobody now: its edge and tint go at once, but not in one frame.
+    ringEdge(fx, { x, y, color }, r, 0.05, edgeLeft(t));
     lying.put(fx.floorSolid, ploughed, x, y, fade, (g, alpha) =>
       furrows(g, HERE, from, r, alpha, fx.lavish),
     );

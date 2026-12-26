@@ -24,11 +24,16 @@ export const stillWarned = (state: Snapshot, cast: { id: number }) =>
 
 /**
  * The age at which what this hit left starts to go, having struck at age
- * `from`: earlier once the next warning is on the floor, and never later again.
+ * `from`: in time to be gone before the hit is no longer drawn; earlier once
+ * the next warning is on the floor, and never later again.
  */
 export function clearsAt(hit: Landing, state: Snapshot, from = 0) {
   if (warned(state)) hit.warned ??= Math.max(hit.age, STRIKE);
-  return Math.min(from + AFTERMATH - GOES, hit.warned ?? Infinity);
+  return Math.min(
+    from + AFTERMATH - GOES,
+    (hit.life ?? Infinity) - GOES,
+    hit.warned ?? Infinity,
+  );
 }
 /** The age at which nothing of it is left. */
 export const goneBy = (clears: number) => clears + GOES;

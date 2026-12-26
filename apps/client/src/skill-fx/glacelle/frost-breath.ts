@@ -2,7 +2,7 @@ import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { iceTones } from "../../fx-bits/crystal";
 import { fxFor, type Fx } from "../../fx-engine";
-import { FROSTED } from "../../floor-marks/looks/frost";
+import { FROSTED } from "../../floor-marks/looks/settled";
 import { hash, type G } from "../../fx-kits";
 import { BandShape } from "../../graphics-list/band-shape";
 import type { CrystalTones } from "../../ultimate-fx/crystal";

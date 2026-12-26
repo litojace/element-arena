@@ -3,7 +3,7 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
-import { MOSSY } from "../floor-marks/looks/plant";
+import { FALLEN } from "../floor-marks/looks/plant";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
@@ -392,8 +392,8 @@ const VINES: Spot[] = [
   })),
 ].sort((p, q) => Math.sin(p.a) * p.d - Math.sin(q.a) * q.d);
 
-/** The turned earth and moss that lie bare once the turf has gone. */
-const TURNED = { reach: 0.86, life: 3 };
+/** How far out leaves and flowers lie once the turf has gone, of its reach. */
+const STREWN = 0.8;
 /** Its last moment: the vines whip up and root whoever is still on it. */
 export function gardenSnap(
   scene: Phaser.Scene,
@@ -407,7 +407,8 @@ export function gardenSnap(
     r = a.radius,
     at = { x, y };
   fx.shake(200, 0.006);
-  fx.mark({ look: MOSSY, x, y, r: r * TURNED.reach, life: TURNED.life });
+  // Under the turf until that has gone (0.95 s).
+  fx.mark({ look: FALLEN, x, y, r: r * STREWN, life: 2.9 });
   // Petals and torn leaves thrown up as the ground opens.
   for (const v of VINES)
     fx.burst({

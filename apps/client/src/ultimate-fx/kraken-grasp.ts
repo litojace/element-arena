@@ -14,7 +14,7 @@ import {
 import { fillQuad } from "../graphics-list/band-shape";
 import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge, warnedAt } from "./floor-edge";
+import { floorEdge, warnedAt, struckEdge } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { clearOfFighters } from "./fighter-spots";
 import { ARM, betweenPoses, krakenArm, type ArmPose } from "./kraken-arm";
@@ -329,7 +329,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       stay = 1 - smoothstep(seconds - goes, seconds, t),
       come = fx.reduced ? comesIn(t) : 1,
       tips = fx.reduced ? givesWay(t) : 0;
-    // The dusk is the warning's and goes with the catch; its line stays longer.
+    // The dusk is the warning's and goes with the catch, its line with the blow.
     reachEdge(
       fx,
       a,
@@ -338,7 +338,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       angle,
       color,
       0.3 * (1 - smoothstep(0, 0.2, t)),
-      1 - smoothstep(0.3, 0.55, t),
+      struckEdge(t),
     );
     inkPool(fx, ink, stay);
     catching(fx, a, x, y, angle, color, t);

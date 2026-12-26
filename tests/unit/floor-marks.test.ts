@@ -8,14 +8,12 @@ import type {
   MarkView,
 } from "../../apps/client/src/floor-marks/mark";
 import {
-  longCrack,
   broken,
   forks,
-  middleOfCone,
-  torn,
-  tornCone,
-} from "../../apps/client/src/floor-marks/shapes";
-import { SQ } from "../../apps/client/src/ultimate-fx/solids";
+  longCrack,
+} from "../../apps/client/src/floor-marks/cracks";
+import { patchesOn } from "../../apps/client/src/floor-marks/patches";
+import { torn } from "../../apps/client/src/floor-marks/shapes";
 
 const FRAME = 1 / 60;
 /** A floor whose marks say how they were painted in the last frame. */
@@ -89,13 +87,13 @@ describe("marks on the floor", () => {
   });
 });
 
-describe("the shapes of marks stay inside the hit", () => {
-  const out = (p: { x: number; y: number }) => Math.hypot(p.x, p.y / SQ);
+describe("the shapes of marks stay inside the hit, a true circle", () => {
+  const out = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
   it.each([0, 1, 2, 3])("cut %i", (way) => {
     for (const r of [26, 60, 130, 240]) {
       for (const p of torn(r, way * 53))
         expect(out(p)).toBeLessThanOrEqual(r + ROUNDING);
-      for (const arms of [5, 7, 9])
+      for (const arms of [5, 6, 8])
         for (const { line } of [
           ...forks(r, way * 43 + 5, arms),
           ...broken(r, way * 41 + 3, arms).cracks,
@@ -104,22 +102,23 @@ describe("the shapes of marks stay inside the hit", () => {
             expect(out(p)).toBeLessThanOrEqual(r + ROUNDING);
       for (const { line } of longCrack(r, 0, 300, way * 41))
         for (const p of line)
-          expect(Math.abs(p.y) / SQ).toBeLessThanOrEqual(r + ROUNDING);
+          expect(Math.abs(p.y)).toBeLessThanOrEqual(r + ROUNDING);
     }
   });
 
-  it.each([0.3, 0.8, 1.2])("in a cone %f rad to either side", (spread) => {
-    const cone = { x: 40, y: -20, r: 270, angle: 2.2, spread },
-      middle = middleOfCone(cone);
-    for (const seed of [0, 59, 122])
-      for (const p of tornCone(cone, seed)) {
-        const dx = middle.x + p.x - cone.x,
-          dy = middle.y + p.y - cone.y,
-          off = Math.atan2(dy, dx) - cone.angle;
-        expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(cone.r + ROUNDING);
-        expect(Math.cos(off)).toBeGreaterThanOrEqual(
-          Math.cos(spread) - ROUNDING,
-        );
-      }
-  });
+  it.each([0, 0.3, 0.8, 1.2])(
+    "patches on a cone %f rad to either side (0: all round)",
+    (spread) => {
+      const ground = { r: 270, angle: 2.2, spread };
+      for (const seed of [0, 61, 122, 183])
+        for (const { outline } of patchesOn(ground, seed, 26))
+          for (const p of outline) {
+            expect(out(p)).toBeLessThanOrEqual(ground.r + ROUNDING);
+            if (spread)
+              expect(
+                Math.cos(Math.atan2(p.y, p.x) - ground.angle),
+              ).toBeGreaterThanOrEqual(Math.cos(spread + 0.01));
+          }
+    },
+  );
 });

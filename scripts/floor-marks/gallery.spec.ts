@@ -36,7 +36,7 @@ async function strikeAll({ root, size }: { root: string; size: number }) {
     looks = Object.assign(
       {},
       ...(await Promise.all(
-        "stone,fire,lightning,water,frost,plant,shadow,light"
+        "stone,fire,lightning,water,settled,plant,shadow,light"
           .split(",")
           .map((name) => at(`floor-marks/looks/${name}.ts`)),
       )),

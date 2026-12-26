@@ -14,6 +14,8 @@ export interface Mark {
   r: number;
   /** The move's own color, for a look that takes one. */
   color?: number;
+  /** The dark in the floor's own tint, for a look that breaks it open. */
+  dark?: number;
   /** How long it is there, coming and going too (s), if not as its look says. */
   life?: number;
   /** A strip instead of a round: which way it runs from (x, y), and how far. */
@@ -30,6 +32,7 @@ export interface MarkView {
   y: number;
   r: number;
   color: number;
+  dark?: number;
   angle: number;
   long: number;
   spread: number;
@@ -64,13 +67,14 @@ export interface Standing {
 }
 /** `mark` as its look is to paint it. */
 export const viewOf = (
-  { x, y, r, color = 0xffffff, angle = 0, long = 0, spread = 0 }: Mark,
+  { x, y, r, color = 0xffffff, dark, angle = 0, long = 0, spread = 0 }: Mark,
   { life, ...now }: Standing,
 ): MarkView => ({
   x,
   y,
   r,
   color,
+  dark,
   angle,
   long,
   spread,

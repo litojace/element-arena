@@ -1,5 +1,6 @@
 import type { MarkLook } from "../mark";
-import { WAYS, drawCracks, lay, softPatch, forks } from "../shapes";
+import { drawCracks, forks } from "../cracks";
+import { WAYS, lay, softPatch } from "../shapes";
 
 const CHAR = 0x17141f,
   ASH = 0xd9d6e4;

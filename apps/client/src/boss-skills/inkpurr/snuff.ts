@@ -7,6 +7,7 @@ import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { drawRun, FOOT, nth } from "./ink";
 import { INK } from "./palette";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 
 export const SNUFF_LIFE = 1.3;
 /** How far below its lamp's place a post stands, and how high its lamp is (px). */
@@ -83,7 +84,7 @@ export function drawSnuff(stage: Stage, hit: Landing) {
     fx.floorSolid
       .fillStyle(INK.body[0], 0.5 * dark)
       .fillCircle(cast.x, cast.y, cast.radius)
-      .lineStyle(6 * (1 - u) + 1.5, INK.lilac, 0.8 * dark)
+      .lineStyle(6 * (1 - u) + 1.5, INK.lilac, 0.8 * dark * struckEdge(age))
       .strokeCircle(cast.x, cast.y, cast.radius - 3);
   }
   const held = 0.5;
