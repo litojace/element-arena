@@ -15,10 +15,10 @@ import type { MythicScene } from "./scene";
 import {
   heaved,
   placed,
-  rune,
   runes,
   standing,
   STEEL,
+  upright,
   type Uv,
 } from "./void-stone";
 
@@ -128,7 +128,11 @@ function blade(
       g,
       s,
       at,
-      [rune(b.x, 0, h * 0.34, 0.9), rune(b.x + 2, 0, h * 0.56, 0.9)],
+      // Dashes beside its line of light, never on it: a bend or a bar across
+      // a line is a letter (an arrow is Tiwaz).
+      [0.26, 0.38, 0.5, 0.62].map((k, i) =>
+        upright(i % 2 ? 3.8 : -3.8, h * k, 2.6),
+      ),
       on,
       tone,
       0.7,
