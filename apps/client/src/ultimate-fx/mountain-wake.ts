@@ -93,6 +93,8 @@ function peak(
     ledgeR = bump(along(right, 0.6), 0.04, 0),
     outline = [top, ledgeL, left, right, ledgeR];
   g.lineStyle(4.4 * size, INK, alpha).strokePoints(outline, true);
+  // Its two lines meet at the top in a round point, not in two horns.
+  g.fillStyle(INK, alpha).fillCircle(top.x, top.y, 2.2 * size);
   g.fillStyle(STONE, alpha).fillPoints([top, ledgeL, left, keel], true);
   g.fillStyle(SHADE, alpha).fillPoints([top, keel, right, ledgeR], true);
   // Facets: a pale one that catches the light, a darker one under a ledge.

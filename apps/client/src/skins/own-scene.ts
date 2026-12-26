@@ -84,9 +84,9 @@ function legendVictory(skin: string): OwnScene | undefined {
 /** One skin's scene as an item's id, for its picture (cosmetic-fx-preview.ts). */
 export const ownSceneKey = (slot: PieceSlot, skin: string) =>
   `own-${slot}:${skin}`;
-/** The scene such an id names, and its slot; undefined for an item's id. */
+/** The scene such an id names, its slot and its skin; undefined for an item's id. */
 export function ownSceneOfKey(key: string) {
   const [, slot, skin] = /^own-(entrance|victory):(.+)$/.exec(key) ?? [];
   const own = slot ? ownScene(slot as PieceSlot, skin) : undefined;
-  return own && { kind: slot as PieceSlot, own };
+  return own && { kind: slot as PieceSlot, skin, own };
 }

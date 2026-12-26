@@ -249,7 +249,10 @@ export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
     drag: 2.6,
   });
 
-/** It lands, sits a beat, and sinks; with Reduce motion it fades instead. */
+/** How deep it sinks: it fades on the way there, still half as wide as it is.
+ * Sunk all the way, the last of it is a ball under Astrabun's feet. */
+const SINKS = 0.86;
+/** It lands, sits a beat, and sinks; with Reduce motion it only fades. */
 const SITS = 1150;
 /** How long the floor it broke is seen: under the moon, and a while on (s). */
 const BROKEN = 3.4;
@@ -318,10 +321,11 @@ export function moonLands(
     const k = (ms - drop) / sits,
       g = fx.ground,
       sink = smoothstep(0.34, 0.86, k),
-      stays = fx.reduced ? 1 - smoothstep(0.55, 1, k) : 1,
+      stays =
+        1 - (fx.reduced ? smoothstep(0.55, 1, k) : smoothstep(0.6, 0.84, k)),
       // Pressed in by the blow, and back up a little.
       press = 0.18 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
-      under = fx.reduced ? 0 : press + (1 - press) * sink;
+      under = fx.reduced ? 0 : press + (SINKS - press) * sink;
     fx.essential(() => {
       // The ground it hit, at its real edge, as the blow lands.
       const lit = 1 - smoothstep(0.04, 0.3, k);
@@ -334,10 +338,13 @@ export function moonLands(
       [1.1, 0.18],
       [1.04, 0.28],
     ])
-      g.fillStyle(
-        INK,
-        share * stays * (1 - smoothstep(0.8, 0.95, k)),
-      ).fillEllipse(x + 3, y + 6, shows * 2 * wide, shows * 2 * wide, 48);
+      g.fillStyle(INK, share * stays).fillEllipse(
+        x + 3,
+        y + 6,
+        shows * 2 * wide,
+        shows * 2 * wide,
+        48,
+      );
     moonBall(
       g,
       at,

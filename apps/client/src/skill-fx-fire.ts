@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { SMOKE } from "./fire/smoke";
 import { fxFor, type Fx } from "./fx-engine";
 import type { FxKit, Shot } from "./fx-kits";
 import { CHESTNUT_STORM } from "./ultimate-fx/chestnut-storm";
@@ -9,7 +10,6 @@ import { SUNFIRE_PILLAR } from "./ultimate-fx/sunfire-pillar";
  */
 const GOLD = 0xffc65a;
 const HOT = 0xfff4c8;
-const SMOKE = 0x4a4240;
 
 function embers(
   fx: Fx,
@@ -47,7 +47,7 @@ function smoke(
     z: 14,
     count: n,
     kind: "smoke",
-    color: SMOKE,
+    color: SMOKE[0],
     speed: [5, 30],
     up: [20, 50],
     life: [0.9, 1.6],

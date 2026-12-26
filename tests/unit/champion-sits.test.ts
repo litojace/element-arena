@@ -3,6 +3,8 @@ import { FIGHTER_IDS } from "@arena/shared";
 import { AnimationController } from "../../apps/client/src/animation/controller";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import { seatOf } from "../../apps/client/src/animation/champion-sits";
+import { SEAT_LIFTS } from "../../apps/client/src/animation/seat-lifts";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { posedRig } from "../helpers/rig-scene";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -23,6 +25,10 @@ describe("champions sitting", () => {
           `${id} ${facing}`,
         ).toBe(true);
     }
+  });
+  it("lifts what only costumes in the game hold", () => {
+    for (const skin of Object.keys(SEAT_LIFTS))
+      expect(SKIN_ART[skin], skin).toBeDefined();
   });
   it("is held while the pose asks for it, and ends when it stops", () => {
     const c = new AnimationController();
