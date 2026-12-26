@@ -17,6 +17,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "cindrake-starlight-idol": "a headset mic",
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",
+  "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-hero-squad": "a targeting eyepiece",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",
@@ -30,5 +31,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "tidefin-hon-viet": "the chin strap of its poem hat",
   "voltkit-neon-campus": "headphones over the ears",
+  "voltkit-stars-stripes": "a headset's microphone",
   "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",
 };

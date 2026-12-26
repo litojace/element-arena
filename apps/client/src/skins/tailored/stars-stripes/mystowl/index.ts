@@ -119,7 +119,7 @@ const RING: TiltedRing = {
   tall: 10,
   thick: 1.4,
 };
-/** Seven rays, for the seven seas and continents. */
+/** One of the seven rays. */
 const ray = (k: Kit, i: number) =>
   k.form(
     "M-3.6 2L-1 -27Q0 -29.4 1 -27L3.6 2Z",
@@ -135,6 +135,7 @@ const ray = (k: Kit, i: number) =>
     line("M0 1V-24", COPPER.light, 0.9, 0.8),
   );
 const RAYS = [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9];
+/** A ring of rays, open at the top: no hat over the skull. */
 const crown = (k: Kit, dir: RedesignView) => {
   const at = ringEdges(RING, dir);
   const run = (t: number) => smooth(at(t), false);
@@ -149,7 +150,7 @@ const crown = (k: Kit, dir: RedesignView) => {
       );
     })
     .join("");
-  return `<g data-hat="worn">${
+  return `<g>${
     standingRound(
       dir,
       RING,

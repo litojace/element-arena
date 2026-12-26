@@ -272,6 +272,7 @@ const flyingCap = (k: Kit, dir: RedesignView) =>
  * leather cap, its long silk scarf thrown back.
  */
 export const HALCYRA: TailoredCostume = {
+  headdress: true,
   dress: ({ dir }) => ({
     ...wings(dir),
     body: {

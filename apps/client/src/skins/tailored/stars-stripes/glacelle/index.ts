@@ -69,7 +69,7 @@ const hem = (dir: RedesignView) =>
 /** Open round the whole face, its edge deep in fur; the ears come out of it. */
 const FACE = {
   down: "M59.6 94Q57 74 73 66Q86 60.4 100 60.4Q114 60.4 127 66Q143 74 140.4 94Q140 108 128 116.4Q115 121.6 100 121.6Q85 121.6 72 116.4Q60 108 59.6 94Z",
-  left: "M20 62L78 60Q98 64 103 82Q106 98 98 110Q92 118 82 121L20 124Z",
+  left: "M20 62L78 60Q98 64 103 82Q106 98 98 110Q92 118 82 121L78 140H20Z",
 } as const;
 const EDGE = {
   down: FACE.down,

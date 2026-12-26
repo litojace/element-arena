@@ -28,6 +28,15 @@ const LESS: Record<string, number> = {
   "auralynx-alma-mexicana up": 0.1,
   // A harvest basket on the back: from the front only its rim shows.
   "mossloth-alma-mexicana down": 0.1,
+  // On a palm in front: from behind the champion's own membrane or wing
+  // hangs between.
+  "voltkit-stars-stripes up": 0.25,
+  "lumoth-stars-stripes up": 0.02,
+  // Under both arms at play, in profile.
+  "shadopus-stars-stripes left": 0.55,
+  "shadopus-stars-stripes right": 0.55,
+  // On its strap in front: from behind its neck shows past the elbow.
+  "mossloth-stars-stripes up": 0.05,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({

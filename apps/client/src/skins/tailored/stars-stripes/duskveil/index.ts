@@ -14,6 +14,7 @@ const HAT: StrawHat = {
   crown: 22,
   cut: [0.72, 0.9],
   dome: 3,
+  tipInside: true,
   band: { cloth: BAND, wide: 7 },
   plaited: false,
   // Pinched in front, a small feather in the band.
