@@ -94,11 +94,16 @@ const coin = ([x, y]: Pt) =>
   dot(x, y + 5.4, 3.7, 3.7, INK) +
   dot(x, y + 5.4, 2.6, 2.6, GOLD.base) +
   dot(x - 0.6, y + 4.7, 1.2, 1.1, GOLD.lit);
-/** Its bead of worry, over the scarf that would cut it. */
+/**
+ * Its bead of worry, once more where its head has it: the scarf would cut that
+ * one. No coin hangs under it.
+ */
 const WORRY_AT: Record<"down" | "left", Pt> = {
   down: [135, 76],
   left: [119, 78],
 };
+const underWorry = (dir: RedesignView, [x]: Pt) =>
+  dir !== "up" && Math.abs(x - WORRY_AT[dir][0]) < 6.5;
 const worry = (dir: "down" | "left") =>
   pyrandaSweat(
     ...WORRY_AT[dir],
@@ -141,7 +146,7 @@ export const PYRANDA: TailoredCostume = {
       ),
       head: {
         over: (k) =>
-          browBeads(dir, 2, coin) +
+          browBeads(dir, 2, (at) => (underWorry(dir, at) ? "" : coin(at))) +
           headCloth(k, dir, {
             cloth: SCARF,
             band: GILT,

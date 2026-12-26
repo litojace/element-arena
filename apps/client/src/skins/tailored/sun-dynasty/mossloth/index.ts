@@ -7,6 +7,7 @@ import { holding } from "../../holding";
 import { onStick } from "../../hua-yun/held-out";
 import { LONG } from "../../hua-yun/middle-jacket";
 import { sash } from "../../hua-yun/sash";
+import type { SleevedArm } from "../../pair-of-sleeves";
 import { sleevesPawOut } from "../../paw-out";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { OUT } from "../../wa-no-kokoro/mossloth/tea";
@@ -19,6 +20,16 @@ import { collared } from "../worn-collar";
 import { INK, PAW, PLUMES, ROSE } from "./cloth";
 
 const { front, side } = ARM_POSES.mossloth;
+/** In profile that arm reaches well ahead: the pole passes clear of the nose. */
+const REACH: SleevedArm = {
+  spine: [
+    [88, 119, 6.4],
+    [75, 124.4, 7],
+    [58, 131.4, 6.8],
+    [39, 137.4, 5.6],
+  ],
+  wrist: 1,
+};
 const sleeves = sleevesPawOut(
   {
     fabric: ROSE,
@@ -28,7 +39,7 @@ const sleeves = sleevesPawOut(
     bow: 3,
     crush: 0.6,
   },
-  { front, side, long: 0.7, out: OUT },
+  { front, side, long: 0.7, out: { front: OUT.front, side: REACH } },
 );
 const HELD = {
   down: {
@@ -38,10 +49,10 @@ const HELD = {
     wrist: [60, 139],
   },
   left: {
-    top: [29, 53],
-    foot: [55, 174],
-    paw: [50, 152],
-    wrist: [63, 139],
+    top: [20, 55],
+    foot: [21, 174],
+    paw: [20.8, 150],
+    wrist: [36, 138.6],
   },
 } as const;
 const arms = (view: TailorView) =>
@@ -56,7 +67,7 @@ const arms = (view: TailorView) =>
           tones: PLUMES,
           inlay: TURQUOISE,
           ink: INK,
-          size: 1.12,
+          size: 1.04,
         }),
       ),
     ),

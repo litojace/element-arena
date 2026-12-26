@@ -15,6 +15,7 @@ import { CARNELIAN, GILT, GOLD, LAPIS, LINEN, TURQUOISE } from "../metal";
 import { toyMouse } from "../props/toy-mouse";
 import { tunic } from "../tunic";
 import { collared } from "../worn-collar";
+import { guarded } from "../wrist-guard";
 import { BLUE, INK, PAW, PRISM } from "./cloth";
 
 const { front, side } = ARM_POSES.auralynx;
@@ -39,7 +40,7 @@ const HELD = {
 } as const;
 const arms = (view: TailorView) =>
   holding(
-    sleeves(view),
+    guarded(view, sleeves(view), GILT, INK),
     onOpenPalm(view, HELD, { fur: PAW }, (k, [x, y]) =>
       slungProp("toy-mouse", toyMouse(k, [x, y + 1], INK, x < 100 ? 1 : -1)),
     ),
@@ -68,15 +69,24 @@ const dress = (dir: RedesignView) => (k: Kit) => {
     sash(k, cloth!, dir, { cloth: BLUE, from: 136.4, to: 144.4, tip: GOLD.lit })
   );
 };
-/** The gem at its brow, and the hoop in the ear on its left. */
+/** The gem at its brow, and the two hoops in the ear on its left. */
 const STONE: Partial<Record<RedesignView, readonly [Pt, number]>> = {
   down: [[100, 67], 1],
   left: [[71, 69], 0.8],
 };
-const HOOP: Record<RedesignView, Pt> = {
-  down: [138, 48],
-  left: [130, 45],
-  up: [62, 48],
+const HOOPS: Record<RedesignView, readonly Pt[]> = {
+  down: [
+    [138, 50],
+    [140, 34],
+  ],
+  left: [
+    [131, 48],
+    [130, 32],
+  ],
+  up: [
+    [62, 50],
+    [60, 34],
+  ],
 };
 /** Through the ear at `[x, y]`, hanging from there. */
 const hoop = ([x, y]: Pt) =>
@@ -88,7 +98,7 @@ const ring = (x: number, y: number, r: number, color: string, wide: number) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${color}" stroke-width="${wide}"/>`;
 /**
  * Auralynx "Temple Cat": the palace's own cat in pleated white linen, a gem of
- * light on its diadem, a gold hoop in one ear and its wooden mouse on wheels.
+ * light on its diadem, two gold hoops in one ear, a gold guard on the wrist and its wooden mouse on wheels.
  */
 export const AURALYNX: TailoredCostume = {
   bareWrists: true,
@@ -108,7 +118,7 @@ export const AURALYNX: TailoredCostume = {
         over: (k) =>
           circlet(k, dir, { ink: INK, inlay: LAPIS }) +
           (stone ? browStone(stone[0], PRISM, INK, 4.8, stone[1]) : ""),
-        leftSide: () => hoop(HOOP[dir]),
+        leftSide: () => HOOPS[dir].map(hoop).join(""),
       },
     };
   },

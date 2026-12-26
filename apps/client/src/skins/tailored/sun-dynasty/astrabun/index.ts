@@ -1,7 +1,6 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { flat, line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { slungProp } from "../../../modern-designs";
 import { sewn, type Drape } from "../../drape";
 import { LONG } from "../../hua-yun/middle-jacket";
 import { sash } from "../../hua-yun/sash";
@@ -9,19 +8,19 @@ import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { Kit, TailoredCostume } from "../../types";
 import { circlet } from "../circlet";
 import { CARNELIAN, GILT, GOLD, LINEN, TURQUOISE } from "../metal";
-import { lotusSceptre } from "../props/lotus-sceptre";
 import { waterLily } from "../props/water-lily";
 import { tunic } from "../tunic";
 import { collared } from "../worn-collar";
 import { INK, LOTUS, SEA } from "./cloth";
+import { sceptreInPaw } from "./sceptre-paw";
 
-const LENGTH = 0.44;
+const LENGTH = 0.68;
 const { front, hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = pairOfSleeves(
   {
     fabric: LINEN,
     ink: INK,
-    ease: [2.6, 4, 5],
+    ease: [2.6, 4, 6],
     cuff: { fabric: GILT, share: 0.2, line: TURQUOISE },
   },
   {
@@ -30,14 +29,6 @@ const sleeves = pairOfSleeves(
     near: endingAt(holdSide!, LENGTH),
   },
 );
-/** The sceptre stands where its mallet would, in the same closed paw. */
-const FRONT = { foot: [130, 169], head: [163, 105] } as const;
-const SCEPTRE: Record<RedesignView, { foot: Pt; head: Pt }> = {
-  down: FRONT,
-  left: { foot: [111, 157.4], head: [38, 129] },
-  // Its arm is mirrored from behind.
-  up: FRONT,
-};
 /** A row of open lotus along the hem: petals on an arc, seen from the side. */
 const petals = [-58, -30, 0, 30, 58]
   .map(
@@ -95,18 +86,10 @@ export const ASTRABUN: TailoredCostume = {
   onShoulders: true,
   dress: (view) => {
     const { dir } = view,
-      worn = sleeves(view),
-      at = SCEPTRE[dir];
+      worn = sleeves(view);
     return {
       ...worn,
-      armR: {
-        ...worn.armR,
-        under: (k) =>
-          slungProp(
-            "lotus-sceptre",
-            lotusSceptre(k, { ...at, size: 1.06 }, LOTUS, INK),
-          ),
-      },
+      armR: sceptreInPaw(view, worn.armR),
       ...collared(dir, robe(dir), {
         rows: [TURQUOISE, "#fff3d6", LOTUS.base],
         drops: CARNELIAN,

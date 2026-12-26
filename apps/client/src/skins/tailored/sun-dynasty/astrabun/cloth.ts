@@ -7,3 +7,10 @@ export const SEA = fabric("silk", "#1f9c94", {
   light: "#9af0e2",
   deep: "#0a4a52",
 });
+/** The white mitts at the ends of its arms. */
+export const MITT = {
+  lit: "#ffffff",
+  mid: "#e6f7f8",
+  deep: "#9fd3d6",
+  ink: INK,
+};
