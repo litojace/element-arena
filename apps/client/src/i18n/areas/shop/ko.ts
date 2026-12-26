@@ -63,7 +63,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.astral-court.skinText":
     "한밤의 벨벳, 별자리 자수, 크리스탈 티아라",
   "shop.collection.abyssal-expedition.skinText":
-    "잠수복, 유리 바이저, 캐릭터별 심해 장비",
+    "심해 탐험대 한 팀, 저마다 맡은 일과 작은 불빛 하나씩",
   "shop.collection.nova-vanguard.skinText":
     "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 피날레",
   "shop.collection.sky-pirates.skinText":
@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "우비와 캐릭터마다 다른 비 가리개, 대시하면 빗방울 자국",
   "shop.collection.grand-prix.skinText":
-    "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
+    "저마다의 레이스 데이 의상, 은은하게 빛나는 포인트와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
     "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 궁전의 태양 피날레",
   "shop.collection.wa-no-kokoro.skinText":

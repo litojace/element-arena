@@ -25,16 +25,16 @@ const sleeves = sleevesPawOut(
 /** The handle, from the feather's socket down past the paw. */
 const HELD = {
   down: {
-    top: [42, 126],
-    foot: [62, 165],
-    paw: [54, 150],
-    wrist: [61, 140],
+    top: [48.6, 120.3],
+    foot: [68.7, 159.3],
+    paw: [60.6, 144.3],
+    wrist: [67.7, 134.3],
   },
   left: {
-    top: [32, 132],
-    foot: [63, 164],
-    paw: [54, 152.4],
-    wrist: [64, 140],
+    top: [42.1, 122.3],
+    foot: [73.1, 154.3],
+    paw: [64.1, 142.7],
+    wrist: [70.3, 134.4],
   },
 } as const;
 /** How the feather goes on from there; in profile clear of the muzzle. */

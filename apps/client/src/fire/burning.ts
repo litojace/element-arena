@@ -137,6 +137,8 @@ export interface Column {
   tones: FireTones;
   alpha?: number;
   depth: number;
+  /** It is off the floor: its end is torn into tongues, not a foot. */
+  loose?: boolean;
 }
 /** A column of molten fire from its foot up to `top`. */
 export function fireColumn(fx: Fx, c: Column) {
@@ -149,7 +151,7 @@ export function fireColumn(fx: Fx, c: Column) {
   // From the top down, so what stands on the floor covers the seam.
   for (let n = Math.ceil((c.foot - c.top) / lap) - 1; n > 0; n--)
     at("column", c.foot - n * lap);
-  at("footing", c.foot);
+  at(c.loose ? "torn" : "footing", c.foot);
 }
 
 /**

@@ -15,10 +15,10 @@ interface Rod {
 }
 /** The rabbit lantern on its bamboo rod, in the paw that held the mallet. */
 const FRONT: Rod = {
-  foot: [130, 169],
-  tip: [175, 82],
+  foot: [128.7, 161],
+  tip: [173.7, 74],
   grip: 0.14,
-  wrist: [134.6, 145],
+  wrist: [133.6, 138.5],
 };
 const ROD: Record<RedesignView, Rod> = {
   down: FRONT,
@@ -43,7 +43,7 @@ const RAISED: Record<"front" | "side", Rod & { hangs: number }> = {
     foot: [101, 143],
     tip: [64, 210],
     grip: 0.16,
-    wrist: [97, 139],
+    wrist: [100, 141],
     hangs: -80,
   },
 };
@@ -60,7 +60,6 @@ export const lantern = ({ dir, arms }: TailorView): TailoredLayers => {
         fur: PAW,
         ...gripOn(foot, tip, grip),
         wrist,
-        size: arms === "raised" ? 1.25 : 1,
       },
       (k) =>
         bambooRod(foot, tip, 3.2) +

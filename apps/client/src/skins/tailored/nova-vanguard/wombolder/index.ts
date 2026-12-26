@@ -21,10 +21,20 @@ const sleeves = sleevesPawOut(
 );
 const signal = stickInPaw(
   "marshal-wand",
-  { ...PAW, size: 1.1 },
+  PAW,
   {
-    down: { foot: [56, 163], top: [32, 108], at: [51, 151], wrist: [62, 137] },
-    left: { foot: [61, 164], top: [22, 119], at: [53, 153], wrist: [66, 138] },
+    down: {
+      foot: [63.7, 156.5],
+      top: [39.7, 101.5],
+      at: [59.9, 147.3],
+      wrist: [68.5, 131.9],
+    },
+    left: {
+      foot: [70.2, 154.2],
+      top: [31.2, 109.2],
+      at: [64.2, 145.5],
+      wrist: [71.8, 133],
+    },
   },
   wand,
 );

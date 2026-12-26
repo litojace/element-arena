@@ -25,12 +25,17 @@ const held = stickInPaw(
   "spyglass",
   PAW,
   {
-    down: { foot: [62, 165], top: [31, 110], at: [54, 151], wrist: [62, 139] },
+    down: {
+      foot: [68.5, 159.9],
+      top: [37.5, 104.9],
+      at: [60.5, 145.9],
+      wrist: [68.5, 133.9],
+    },
     left: {
-      foot: [66, 163],
-      top: [24, 121],
-      at: [56.6, 153],
-      wrist: [65, 139],
+      foot: [71.8, 158],
+      top: [29.8, 116],
+      at: [62.4, 148],
+      wrist: [70.8, 134],
     },
   },
   spyglass,

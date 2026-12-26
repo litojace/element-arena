@@ -21,16 +21,16 @@ const { front, side } = ARM_POSES.tidefin;
 const bareArms = courtArms({ paw: PAW, front, side });
 const HELD = {
   down: {
-    top: [30, 113],
-    foot: [64, 166],
-    paw: [54, 150.6],
-    wrist: [61, 139],
+    top: [36.6, 107.3],
+    foot: [70.7, 160.3],
+    paw: [60.6, 144.9],
+    wrist: [67.7, 133.3],
   },
   left: {
-    top: [31, 118],
-    foot: [64, 167],
-    paw: [54.6, 153],
-    wrist: [64, 140],
+    top: [37.4, 112.4],
+    foot: [70.3, 161.4],
+    paw: [61, 147.4],
+    wrist: [70.3, 134.4],
   },
 } as const;
 const arms = (view: TailorView) =>

@@ -140,7 +140,11 @@ describe("champion skin art", () => {
               creatureSvg(s.champion, "down", undefined, undefined, "normal", {
                 skin: s.id,
                 stage: 1,
-              }).includes('data-light="1"')
+              }).includes('data-light="1"') ||
+              creatureSvg(s.champion, "left", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('class="soft-glow"')
             ),
             art.mythic,
           ],

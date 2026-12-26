@@ -170,34 +170,9 @@ describe("Glacelle's fins out of a garment", () => {
   );
 });
 
-it("Pyranda's raised arm is whole over a diving suit, with its seam round it", () => {
-  useRedesign("pyranda", POLISHED.pyranda!);
-  const raised = (skin: string | null) =>
-    creatureLayers(
-      "pyranda",
-      "left",
-      "normal",
-      skin ? { skin } : null,
-      false,
-      "raised",
-    ).layers.armR;
-  const seam = /stroke-width="1\.1"/;
-  expect(raised(null)).not.toMatch(seam);
-  expect(raised("pyranda-abyssal-expedition")).toMatch(seam);
-  useRedesign("pyranda", null);
-});
-
 describe.each([
   ["cindrake-volcano-forge", "a smith's apron"],
   ["auralynx-stained-glass", "a tabard of glass"],
-  ["voltkit-abyssal-expedition", "a diving suit"],
-  ["cindrake-abyssal-expedition", "a diving suit"],
-  ["auralynx-abyssal-expedition", "a diving suit"],
-  ["lumoth-abyssal-expedition", "a diving suit"],
-  ["terradon-abyssal-expedition", "a diving suit"],
-  ["coilemur-abyssal-expedition", "a diving suit"],
-  ["wombolder-abyssal-expedition", "a diving suit"],
-  ["pangrove-abyssal-expedition", "a diving suit"],
 ] as const)("a bare arm out of %s, %s", (skin) => {
   const id = skin.split("-")[0] as CharacterId;
   afterEach(() => useRedesign(id, null));
