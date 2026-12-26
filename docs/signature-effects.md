@@ -27,9 +27,12 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    solid specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
    What a **Legendary** skin brings never turns see-through where it stands:
    it goes the way such a thing goes, in about 0.4 s. It sinks where it rose,
-   folds up, is wound in, or leaves for the distance (`leave` in
-   `fx-timing.ts`, `sized` in `signature/shapes.ts`); only its last spark, its
-   light, its dust and its clouds fade.
+   folds up, is wound in, leaves for the distance, or goes at its full size
+   into a cloud that then thins (`signature/cloud-bank.ts`: the buffalo's
+   dust, the dragon's gold cloud, the cannon's smoke). It never shrinks to a
+   toy beside or behind the fighter. Only its last spark, its light, its dust
+   and its clouds fade. What is **worn** stays on the body: a scene is told
+   how high the fighter is off the floor (`hop`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
    is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
@@ -86,7 +89,11 @@ silhouette from the others and from its own victory:
 No scene carries a god or a sign of a faith (the owner's rule for 2.0, kept
 for the costumes too): Sun Dynasty's is the court's, so its sun has rays that
 open like a palace fan and no wings, eye, ankh, scarab or cobra, and palms
-stand by its pyramid where jackals did until 26 Dec 2026.
+stand by its pyramid where jackals did until 26 Dec 2026. The same day
+Halcyra's motif in it became a small palace sun, Auralynx's in Hua Yun a
+carved jade disc (a taiji before; both in `skins/court-motifs.ts`), and Alma
+Mexicana's piñatas got five cones: seven is a Christmas one's, and six points
+make a star of a faith too.
 
 It plays where the fighter wears none. Where the scene stays out, the
 collection's small mark at the feet stands in: in `skins/legend-moments/`,
