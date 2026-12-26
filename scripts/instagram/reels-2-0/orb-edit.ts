@@ -35,10 +35,11 @@ export const ORB_EDITS: Record<string, Reel> = {
         sound: PITCH_OVER_SONG,
       },
     ],
-    // On the grass, one at a time, gone well before each GOAL! sign.
+    // On plain grass in one place, one at a time, gone before each GOAL!
+    // sign. The second waits until the camera has left the penalty box.
     lines: [
-      { text: "JUMP IN.", on: [0, 0], after: 0.1, stays: 1.6, top: 1400 },
-      { text: "EITHER GOAL.", on: [1, 1], stays: 1.8, top: 1440 },
+      { text: "JUMP IN.", on: [0, 0], after: 0.1, stays: 1.6, top: 1415 },
+      { text: "EITHER GOAL.", on: [1, 1], after: 1, stays: 1.5, top: 1415 },
     ],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },
