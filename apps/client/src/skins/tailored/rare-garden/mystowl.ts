@@ -91,7 +91,7 @@ const hat = (k: Kit, dir: RedesignView) => {
     });
   const way = dir === "up" ? -1 : 1,
     at = (x: number, up: number): Pt => [m + way * x, y - up];
-  const w = half * 0.86,
+  const w = half * 0.93,
     left = way > 0 ? foot[0] : foot[last],
     right = way > 0 ? foot[last] : foot[0],
     pull = ([x, fy]: Pt): Pt => [m + ((x - m) * w) / half, fy - 1];
