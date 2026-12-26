@@ -18,21 +18,32 @@ interface RodPaw {
   fist: readonly [x: number, y: number];
   /** How far the arm lifts to hold the rod (radians). */
   raise: number;
-  /** A round paw: its fingers show, closed over the grip. */
-  fingers?: boolean;
+  /** A round paw: its fingers show, closed over the grip, this long (Plaza
+   *  px, from the fist's middle to the paw's lower edge). */
+  fingers?: number;
+  /** A hand too small to close round the grip, an ellipse about the fist (art
+   *  units, its outline too): how much larger it is drawn there. */
+  small?: { rx: number; ry: number; grow: number };
 }
 /** An arm that hangs at the side, as most do. */
 const ARM: RodPaw = {
   part: "armL",
   fist: [71.5, 152.5],
   raise: 1.2,
-  fingers: true,
+  fingers: 2.7,
 };
 /** Paws of another shape: a wing, a tentacle, claws, a sleeve's small hand. */
 const PLAIN = { part: "armL" } as const;
 const OTHERS: Partial<Record<CharacterId, RodPaw>> = {
   terradon: { ...ARM, fist: [74, 152] },
-  duskveil: { ...PLAIN, fist: [64, 156], raise: 0.95 },
+  // As it is, its little hand on the cork reads as the sleeve's cut end.
+  duskveil: {
+    ...PLAIN,
+    fist: [65.6, 156.5],
+    raise: 0.95,
+    fingers: 2.4,
+    small: { rx: 5.7, ry: 5, grow: 1.5 },
+  },
   wombolder: { ...PLAIN, fist: [65, 155], raise: 1.1 },
   pangrove: { ...PLAIN, fist: [70, 156], raise: 1.2 },
   mossloth: { ...PLAIN, fist: [67.5, 160], raise: 1.1 },
@@ -93,17 +104,32 @@ export function drawGrip(
   g.beginPath();
   g.arc(fist.x, fist.y, PAW_REACH * A, 0, 7);
   g.clip();
-  drawPlazaRig(
-    g,
-    rig,
-    pose,
-    look.x,
-    look.feet,
-    PLAZA_SPRITE_PX,
-    PLAZA_SPRITE_TOP,
-    look.face,
-    paw.part,
-  );
+  const drawArm = () =>
+    drawPlazaRig(
+      g,
+      rig,
+      pose,
+      look.x,
+      look.feet,
+      PLAZA_SPRITE_PX,
+      PLAZA_SPRITE_TOP,
+      look.face,
+      paw.part,
+    );
+  drawArm();
+  if (paw.small) {
+    const { rx, ry, grow } = paw.small,
+      turn = look.face > 0 ? -pose.armL : pose.armL;
+    g.save();
+    g.translate(fist.x, fist.y);
+    g.scale(grow, grow);
+    g.translate(-fist.x, -fist.y);
+    g.beginPath();
+    g.ellipse(fist.x, fist.y, rx * A, ry * A, turn, 0, 7);
+    g.clip();
+    drawArm();
+    g.restore();
+  }
   if (paw.fingers) {
     // Between three fingers, from the paw's lower edge up over the grip.
     const down = { x: -along.y * Math.sign(along.x), y: Math.abs(along.x) };
@@ -115,7 +141,7 @@ export function drawGrip(
       const x = fist.x + along.x * at,
         y = fist.y + along.y * at;
       g.moveTo(x + down.x * 0.2, y + down.y * 0.2);
-      g.lineTo(x + down.x * 2.7, y + down.y * 2.7);
+      g.lineTo(x + down.x * paw.fingers, y + down.y * paw.fingers);
     }
     g.stroke();
   }
