@@ -14,6 +14,7 @@ import {
 } from "../../../packages/shared/src/plaza-ball.js";
 import {
   PITCH_BOT,
+  PITCH_JOB,
   PITCH_NEAR,
   WalkLog,
   drawShots,
@@ -91,6 +92,8 @@ const pitchBot = (
     stick: { x: 0, y: 0 },
     aim: { x: inward, y: 0 },
     rest: 0,
+    job: keeper ? PITCH_JOB.guards : PITCH_JOB.goes,
+    kept: 0,
     profile: {
       id,
       name,
@@ -205,6 +208,8 @@ export class PitchGame {
         r(b.stick.y, 1000),
         r(b.rest),
         b.keeper ? 1 : 0,
+        b.job,
+        r(b.kept),
       ]),
       players: players
         .filter((p) => {

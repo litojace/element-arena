@@ -2233,8 +2233,13 @@ export interface PlazaPitchState {
   goals: number;
   /** [id, side (0 blue, attacks right; 1 red), 0 (1: benched, which only a
    * server from that day says), x, y, its stick x and y, seconds until it may
-   * shoot again, keeps its goal (1)]. */
-  bots: [number, 0 | 1, 0 | 1, number, number, number, number, number, 0 | 1][];
+   * shoot again, keeps its goal (1), its job (PITCH_JOB) and for how much
+   * longer it keeps that (ms): an older server doesn't say those two]. */
+  bots: [
+    ...[number, 0 | 1, 0 | 1, number, number, number, number, number, 0 | 1],
+    job?: number,
+    kept?: number,
+  ][];
   /** The other players at the pitch: [id, -1, ball rules, their goals this
    * visit]. */
   players: [number, -1, 1 | 2, number][];

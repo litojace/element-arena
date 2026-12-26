@@ -31,10 +31,12 @@ import {
   type Way,
 } from "../../../../packages/shared/src/plaza-ball";
 import {
+  PITCH_JOB,
   WalkLog,
   botAim,
   pitchMatch,
   stepPitch,
+  type PitchJob,
   type PitchKick,
   type PitchMatch,
   type PitchPerson,
@@ -148,7 +150,7 @@ export class PlazaBallView {
       bots: (p?.bots ?? [])
         // (A server not yet replaced still benches some: they don't play.)
         .filter(([, , benched]) => !benched)
-        .map(([id, side, , bx, by, sx, sy, rest, keeper]) => ({
+        .map(([id, side, , bx, by, sx, sy, rest, keeper, job, kept]) => ({
           id,
           side,
           keeper: !!keeper,
@@ -156,6 +158,8 @@ export class PlazaBallView {
           stick: { x: sx, y: sy },
           aim: { x: 0, y: 0 },
           rest,
+          job: (job ?? PITCH_JOB.goes) as PitchJob,
+          kept: kept ?? 0,
         })),
       last: p?.last || null,
       shy: p?.shy ? { id: p.shy[0], left: p.shy[1] } : null,
