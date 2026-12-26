@@ -42,7 +42,7 @@ describe("the arm drawn without its mallet", () => {
       ]),
     );
 
-  it.each([undefined, "alma-mexicana", "starlight-idol", "full-moon"])(
+  it.each([undefined, "starlight-idol", "full-moon"])(
     "is there from every side, in %s",
     (collection) => {
       const art = drawn(collection);
@@ -61,7 +61,7 @@ describe("the arm drawn without its mallet", () => {
     },
   );
 
-  it.each(["goldmend", "stars-stripes", "hon-viet"])(
+  it.each(["goldmend", "stars-stripes", "hon-viet", "alma-mexicana"])(
     "is not made in %s, which holds something else",
     (collection) => {
       const away = [...drawn(collection).keys()].filter((key) =>

@@ -34,8 +34,14 @@ export function lay(
   alpha: number,
   draw: (g: G, alpha: number) => void,
   grown = 1,
+  /** All of it in this one, which its name need not say. */
+  color?: number,
 ) {
-  drawn.put(g, name, at.x, at.y, alpha, draw, { wider: grown, higher: grown });
+  drawn.put(g, name, at.x, at.y, alpha, draw, {
+    wider: grown,
+    higher: grown,
+    color,
+  });
 }
 
 /** The waves an outline is made of: how many times round, and how deep. */
@@ -62,42 +68,49 @@ function reachAt(a: number, seed: number, rough: number) {
 /** A torn outline that reaches `r` at its furthest. */
 export function torn(r: number, seed: number, rough = 0.45, points = 40): Pt[] {
   return thinned(
-    Array.from({ length: points }, (_, i) => {
-      const a = (i / points) * TAU;
-      return outTo(0, 0, r * reachAt(a, seed, rough), a);
-    }),
+    allRound(r, points, (a) => reachAt(a, seed, rough)),
     UNSEEN,
   );
 }
 
-/** A soft patch's rings from its edge in: how far out, and how dark there. */
-const RINGS = [
+/** Rings from an edge in: how far out each lies, and how dark it is there. */
+type Rings = readonly (readonly [out: number, share: number])[];
+const SOFT: Rings = [
   [1, 0],
   [0.8, 0.34],
   [0.55, 0.8],
   [0.3, 1],
-] as const;
-const AROUND = 28;
+];
+const FRAYED: Rings = [
+  [1, 0],
+  [0.88, 0.55],
+  [0.7, 1],
+];
 const band = new BandShape();
-/** A patch with no edge to it: nothing where it ends, `dark` in its middle. */
-export function softPatch(
+/** A shape with no edge to it: nothing at `outline`, `dark` in its middle. */
+function fading(
   g: G,
-  r: number,
-  seed: number,
+  outline: readonly Pt[],
+  rings: Rings,
   color: number,
   dark: number,
   alpha: number,
+  /** Its middle. */
+  { x, y }: Pt = { x: 0, y: 0 },
 ) {
-  const out = Array.from({ length: AROUND + 1 }, (_, i) => {
-      const a = ((i % AROUND) / AROUND) * TAU;
-      return outTo(0, 0, r * reachAt(a, seed, 0.42), a);
-    }),
-    at = (share: number) => share * dark * alpha;
-  RINGS.slice(1).forEach(([inner, share], n) => {
-    const [outer, outerShare] = RINGS[n];
+  const at = (share: number) => share * dark * alpha;
+  rings.slice(1).forEach(([inner, share], n) => {
+    const [outer, outerShare] = rings[n];
     band.begin();
-    for (const p of out)
-      band.add(p.x * outer, p.y * outer, p.x * inner, p.y * inner);
+    for (let i = 0; i <= outline.length; i++) {
+      const p = outline[i % outline.length];
+      band.add(
+        x + p.x * outer,
+        y + p.y * outer,
+        x + p.x * inner,
+        y + p.y * inner,
+      );
+    }
     // The plain style first: Phaser's Canvas renderer knows no other.
     g.fillStyle(color, (at(outerShare) + at(share)) / 2);
     g.fillGradientStyle(
@@ -112,11 +125,62 @@ export function softPatch(
     );
     band.fill(g);
   });
-  const [middle] = RINGS[RINGS.length - 1];
+  const [middle] = rings[rings.length - 1];
   g.fillStyle(color, dark * alpha).fillPoints(
-    out.slice(0, AROUND).map((p) => ({ x: p.x * middle, y: p.y * middle })),
+    outline.map((p) => ({ x: x + p.x * middle, y: y + p.y * middle })),
     true,
   );
+}
+
+/** The points all round, `reach` of `r` out at each angle. */
+const allRound = (r: number, points: number, reach: (a: number) => number) =>
+  Array.from({ length: points }, (_, i) => {
+    const a = (i / points) * TAU;
+    return outTo(0, 0, r * reach(a), a);
+  });
+
+/** A patch with no edge to it: nothing where it ends, `dark` in its middle. */
+export function softPatch(
+  g: G,
+  r: number,
+  seed: number,
+  color: number,
+  dark: number,
+  alpha: number,
+  at?: Pt,
+) {
+  const out = allRound(r, 28, (a) => reachAt(a, seed, 0.42));
+  fading(g, out, SOFT, color, dark, alpha, at);
+}
+
+/** How deep the small frays bite into a frayed edge, as a share of it. */
+const FRAY = 0.13;
+/**
+ * Soot or dust that thins out to nothing at a torn edge, with small frays all
+ * along it, so no side of it is ever straight.
+ */
+export function frayedPatch(
+  g: G,
+  r: number,
+  seed: number,
+  rough: number,
+  color: number,
+  dark: number,
+  alpha: number,
+  at?: Pt,
+) {
+  const out = allRound(
+    r,
+    r < 30 ? 36 : 64,
+    (a) =>
+      reachAt(a, seed, rough) *
+      (1 -
+        FRAY *
+          (0.5 +
+            0.3 * Math.sin(17 * a + TAU * hash(seed + 41)) +
+            0.2 * Math.sin(27 * a + TAU * hash(seed + 47)))),
+  );
+  fading(g, out, FRAYED, color, dark, alpha, at);
 }
 
 /** Spilt matter: a body with bays and tongues, and a few drops beside it. */
