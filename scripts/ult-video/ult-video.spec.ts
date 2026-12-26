@@ -88,6 +88,8 @@ const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
 };
+/** How far the clock jumps as it is stopped (ms): past what the page has run. */
+const CLOCK_JUMP = 1000;
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 
 test("ultimate clips", async ({ browser }) => {
@@ -166,6 +168,12 @@ test("ultimate clips", async ({ browser }) => {
         w.__walk = [0, 0];
         w.__casts = [];
         w.__frame = 0;
+        // Answer the inputs the page sends, as the server does: unanswered,
+        // it draws 0.3 s ahead, and a warning shows its end from its start.
+        let heard = 0;
+        w.__emit = (event: string, input: any) => {
+          if (event === "input") heard = Math.max(heard, input.seq);
+        };
         w.__tick = () => {
           if (w.__walk.some(Boolean)) {
             dummy.x = me.x + w.__walk[0] * 260;
@@ -181,7 +189,7 @@ test("ultimate clips", async ({ browser }) => {
             if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
             a.submit(p, {
               ...m.blankInput(),
-              seq: p.ack + 1,
+              seq: Math.max(p.ack + 1, key === "me" ? heard : 0),
               ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
               aimX: other.x,
               aimY: other.y,
@@ -218,7 +226,12 @@ test("ultimate clips", async ({ browser }) => {
     }
     await page.waitForTimeout(1500);
     // From here time moves only in frame steps.
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.clock.pauseAt(
+      (await page.evaluate(() => Date.now())) + CLOCK_JUMP,
+    );
+    // Now and then the battle draws nothing until the clock has run on by as
+    // much as it jumped, and the film misses the warning: that time goes first.
+    await page.clock.runFor(CLOCK_JUMP + 100);
     const dir = join(OUT, `${name}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });

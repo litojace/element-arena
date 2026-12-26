@@ -11,6 +11,7 @@ import { drawnMemory } from "./drawn-memory";
 import { foamLace, type Lace } from "./foam-lace";
 import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
 import { SQ } from "./solids";
+import { comesIn } from "./still-fade";
 import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 
 /**
@@ -101,8 +102,9 @@ function tideLine(
 
 /** Foam arrowheads down the lane: the way the wall will go. */
 function arrows(fx: Fx, l: Lane, long: number, now: number, shown: number) {
+  const run = fx.reduced ? 0 : now / 700;
   for (let i = 0; i < 4; i++) {
-    const t = ((now / 700 + i / 4) % 1) * long,
+    const t = ((run + i / 4) % 1) * long,
       tip = onLane(l, t, 0),
       show = shown * fadeInOut(t / long, 0.15, 0.7);
     for (const side of [-1, 1]) {
@@ -136,6 +138,23 @@ function swelled(scene: Phaser.Scene, z: Zone) {
   );
 }
 
+/** The swell under Tidefin, `up` of it out of the floor. */
+const swellUp = (
+  fx: Fx,
+  l: Lane,
+  color: number,
+  up: number,
+  time: number,
+  alpha: number,
+) =>
+  breakingWave(
+    fx,
+    l,
+    { front: 0, high: SWELL * up * lowered(l), curl: 0, time, seed: 1 },
+    color,
+    alpha,
+  );
+
 function windup(
   g: G,
   a: Ability,
@@ -162,19 +181,7 @@ function windup(
   // From under the swell, whose foot bows back at its two ends.
   laneMark(fx, l, -16, back, mixColour(color, WATER.deep, 0.4), 0.3 * k, 0);
   tideLine(fx, l, back, 14, time, 0.4 + 0.6 * k);
-  breakingWave(
-    fx,
-    l,
-    {
-      front: 0,
-      high: SWELL * smoothstep(0.35, 1, k) * lowered(l),
-      curl: 0,
-      time,
-      seed: 1,
-    },
-    color,
-    1,
-  );
+  swellUp(fx, l, color, smoothstep(0.35, 1, k), time, 1);
   fx.glow(x, y - 12, 22 + k * 20, color, 0.3 + k * 0.3);
 }
 
@@ -284,8 +291,11 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     time = now / 1000,
     // By how long it has been seen here: the network can bring it late.
     seen = (fx.time - kept.since) / 1000,
-    boils = fx.reduced ? 1 : smoothstep(-RISES / 6, RISES, seen),
-    risen = kept.swell || fx.reduced ? 1 : boils,
+    boils = smoothstep(-RISES / 6, RISES, seen),
+    risen = kept.swell ? 1 : boils,
+    // Reduce motion: the wall stands at its full height, and fades in.
+    grown = fx.reduced ? 1 : risen,
+    shown = fx.reduced ? comesIn(seen) : 1,
     rear = fx.reduced ? 1 : smoothstep(0, REAR, t),
     swell = fx.reduced
       ? 0
@@ -307,13 +317,16 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     if (before > 0) arrows(fx, l, MARKED, now, 0.8 * before);
     tideLine(fx, l, front, 0, time, risen);
   });
-  const high = (SWELL * risen + HIGH * (0.8 * rear + swell)) * lowered(l),
+  const high = (SWELL * grown + HIGH * (0.8 * rear + swell)) * lowered(l),
     // Where the wall stands: it drops back behind the surge as it rears.
     wall = front - SURGE * rear;
   // It crosses the whole court: rolled off the screen, it is only its lane.
   if (!laneInView(scene, l, wall - DEEP, front + high, high * 2)) return;
   if (!fx.reduced) surge(fx, l, z, front, time, boils);
-  shade(fx, l, wall, high, risen);
+  shade(fx, l, wall, high, Math.min(risen, shown));
+  // The swell goes as fast as the wall comes: kept longer, its slices stand
+  // in front of the wall's and show as dark wedges in it.
+  if (fx.reduced && kept.swell) swellUp(fx, l, z.color, 1, time, 1 - shown);
   breakingWave(
     fx,
     l,
@@ -325,7 +338,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
       seed: z.id % 7,
     },
     z.color,
-    1,
+    shown,
   );
   if (!fx.reduced) foot(fx, l, z, wall, high, boils);
 }
