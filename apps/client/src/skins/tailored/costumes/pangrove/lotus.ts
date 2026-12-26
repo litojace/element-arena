@@ -106,7 +106,7 @@ const RAISED: Picked = {
 };
 const PROFILE: Record<TailorView["arms"], Pick<Picked, "foot" | "tip">> = {
   rest: { foot: [106, 160], tip: [38, 134] },
-  raised: { foot: [101, 142], tip: [50, 190] },
+  raised: { foot: [97, 140], tip: [74, 199] },
 };
 const SIZE = 1.05;
 const mirrored = ({ foot, tip, at, lean }: Picked): Picked => {
