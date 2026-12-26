@@ -1340,7 +1340,8 @@ export class FighterRig {
       };
       const neck = head.y;
       ownMove?.(stage);
-      if (seated) seatPose(this.character, stage, seated);
+      if (seated)
+        seatPose(this.character, stage, seated, skinOfSuffix(this.suffix));
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
