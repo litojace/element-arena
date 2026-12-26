@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "レインコートと自分流の雨よけ。ダッシュすると雨粒の跡",
   "shop.collection.grand-prix.skinText":
-    "チームカラーのレーシングスーツ、光るゼッケン、専用ヘッドギアとタイヤスモーク",
+    "それぞれのレースデー衣装、やさしく光るワンポイントとタイヤスモーク",
   "shop.collection.sun-dynasty.skinText":
     "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼ある太陽の勝利演出",
   "shop.collection.wa-no-kokoro.skinText":

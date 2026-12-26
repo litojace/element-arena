@@ -609,7 +609,7 @@ the last column.
 | Coilemur  | Drift driver, cap back to front, a wheel in the paw | the wheel's horn button     |
 | Pyranda   | Pit crew chief with ear guards and a stop board     | the board                   |
 | Glacelle  | Snow racer in a down jacket                         | the wide goggle             |
-| Halcyra   | Air racer in a harness                              | the sun on the helmet       |
+| Halcyra   | Air racer in a harness                              | the feather on the helmet   |
 | Sunbara   | Old-timer rally driver in a dust coat               | the cap's sun badge         |
 | Astrabun  | Kart racer                                          | the helmet's star           |
 | Wombolder | Monster truck driver, its boulder in a tire         | the zigzag on the suit      |

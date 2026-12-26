@@ -79,7 +79,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "一件雨衣和专属的防雨妙招；冲刺留下一串雨滴",
   "shop.collection.grand-prix.skinText":
-    "车队配色赛车服、会亮的号码牌、专属头盔和一道轮胎烟雾",
+    "专属比赛日装扮、一处柔光点缀和一道轮胎烟雾",
   "shop.collection.sun-dynasty.skinText":
     "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼太阳庆祝",
   "shop.collection.wa-no-kokoro.skinText":

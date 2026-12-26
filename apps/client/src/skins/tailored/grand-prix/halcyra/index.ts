@@ -1,5 +1,6 @@
 import {
   dot,
+  flat,
   group,
   line,
   mirrored,
@@ -14,7 +15,6 @@ import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { raceSuit, standCollar, SUIT, zipFlap } from "../props/race-suit";
-import { smallSun } from "../props/small-sun";
 import { softGlow } from "../props/soft-glow";
 
 const INK = "#1d2a63";
@@ -142,22 +142,55 @@ const wings = (dir: RedesignView): TailoredLayers =>
           },
         };
 
-/** A small sun on the shell: on the brow, at the side, and behind. */
-const SUN: Record<RedesignView, string> = {
-  down: "translate(100 52.6) scale(.74)",
-  left: "translate(127 76)",
-  up: "translate(100 74) scale(1.3)",
+/** One pale-gold feather, its quill at the lower end, round (0, 0). */
+const PLUME = {
+  /** Slim and bent, round at the tip, its barbs split on both edges. */
+  vane: "M-2.4 12.6Q-7.4 9.6 -7.4 4L-4.6 4.4L-7.8 0Q-8 -8 -3.6 -14.6Q.4 -20.6 6.4 -21.4Q10.6 -21 10 -15.4Q9.4 -9.6 6.6 -4.6L3.8 -5L5.4 -1.6Q3.4 5 1.6 9.4Q.4 12.4 -2.4 12.6Z",
+  shaft: "M-4.4 21.4Q-3 6 1 -5Q3.4 -12 7 -17.6",
+  /** The far half of the vane, a little in the shade. */
+  shade:
+    "M-2.4 12.6Q-1.6 2 1 -5Q3.4 -12 7 -17.6L10.6 -20V-15Q9.4 -9.6 6.6 -4.6L5.4 -1.6Q3.4 5 1.6 9.4Q.4 12.4 -2.4 12.6Z",
+  /** The soft down at its foot. */
+  down: "M-3 14Q-8.6 14.6 -8.2 10Q-5.6 11 -2.8 9.6Q.6 10.6 3.4 9Q4.2 13.8 -3 14Z",
+};
+const feather = (k: Kit) =>
+  softGlow(k, "feather", "#ffe9a6", [0, -2, 21], 0.8) +
+  line(PLUME.shaft, INK, 4.6) +
+  path(PLUME.down, "#fffdf2", ` stroke="${INK}" stroke-width="1.8"`) +
+  path(
+    PLUME.vane,
+    k.linear(
+      "vane",
+      [-4, 13, 7, -20],
+      [
+        [0, "#fff6cf"],
+        [0.6, "#ffe69a"],
+        [1, "#f6c659"],
+      ],
+    ),
+    ' stroke="none"',
+  ) +
+  flat(PLUME.shade, "#e2a63c", 0.38) +
+  path(PLUME.vane, "none", ` stroke="${INK}" stroke-width="2"`) +
+  line(
+    "M-6 -2.6L-1.6 1.4M-5.4 -8L.2 -3.6M-2.4 -13.6L2.4 -9.4",
+    "#fffbe6",
+    1.2,
+    0.9,
+  ) +
+  line(PLUME.shaft, "#fffdf2", 1.7);
+/** Swept back over the shell: from the brow, along the side, and behind. */
+const FEATHER: Record<RedesignView, string> = {
+  down: "translate(99 51.4) rotate(50) scale(.66)",
+  left: "translate(122.4 74) rotate(48) scale(.74)",
+  up: "translate(100 73) rotate(-14) scale(1.16)",
 };
 const helmet = (k: Kit, dir: RedesignView) =>
   openHelmet(k, dir, {
     shell: { lit: "#5fa6cc", base: NAVY.base, deep: NAVY.deep },
     ink: INK,
     rim: ORANGE.base,
-    painted: () =>
-      group(
-        softGlow(k, "sun", "#ffe48a", [0, 0, 24]) + smallSun(13, INK),
-        SUN[dir],
-      ),
+    painted: () => group(feather(k), FEATHER[dir]),
   });
 
 /**

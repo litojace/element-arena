@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "Áo mưa và kiểu tránh ướt riêng; lướt là để lại vệt giọt mưa",
   "shop.collection.grand-prix.skinText":
-    "Đồ đua màu đội, bảng số phát sáng, mũ riêng và vệt khói lốp",
+    "Bộ đồ ngày đua của riêng mình, một chi tiết sáng dịu và vệt khói lốp",
   "shop.collection.sun-dynasty.skinText":
     "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và mặt trời có cánh ăn mừng",
   "shop.collection.wa-no-kokoro.skinText":
