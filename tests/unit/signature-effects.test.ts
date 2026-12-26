@@ -131,9 +131,10 @@ const ROOM = {
 /**
  * The most corners a frame of one may have. Drawing is redone every frame, on
  * the phone's processor: before discs asked for the corners their size needs
- * (shapes.ts, `disc`), a scene had 14,000.
+ * (shapes.ts, `disc`), a scene had 14,000. A Rare, the smallest and the most
+ * worn, costs half as much as the rest at most.
  */
-const CORNERS = { high: 6000, low: 4000 };
+const CORNERS = { high: 6000, low: 4000, rare: 3000 };
 /** Drops, sparks and soft edges may pass the room by this much. */
 const SPARE = 1.12;
 
@@ -229,7 +230,13 @@ describe("signature effects", () => {
         expect(
           most.corners,
           `${id}${plain ? " (Low)" : ""} at ${most.at.toFixed(3)} s`,
-        ).toBeLessThan(plain ? CORNERS.low : CORNERS.high);
+        ).toBeLessThan(
+          tierOf(id) === "rare"
+            ? CORNERS.rare
+            : plain
+              ? CORNERS.low
+              : CORNERS.high,
+        );
       }
     },
   );

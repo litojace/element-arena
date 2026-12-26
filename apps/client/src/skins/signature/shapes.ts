@@ -107,6 +107,39 @@ export function ribbon(pts: Pt[], half: (k: number) => number): Pt[] {
 export const tapered = (pts: Pt[], wide: number, ends = 0.14): Pt[] =>
   ribbon(pts, (k) => (wide / 2) * smoothstep(0, ends, Math.min(k, 1 - k)));
 
+/**
+ * The same line with fewer corners: leaves out each point that lies within
+ * `off` of the straight line past it. Sample a curve finely enough for its
+ * points and notches, then draw only the corners it needs.
+ */
+export function fewer(pts: Pt[], off: number): Pt[] {
+  if (pts.length < 3) return pts;
+  const kept = [pts[0]];
+  let from = 0;
+  for (let i = 2; i < pts.length; i++) {
+    const a = pts[from],
+      dx = pts[i].x - a.x,
+      dy = pts[i].y - a.y,
+      far = off * Math.hypot(dx, dy);
+    for (let j = from + 1; j < i; j++) {
+      const p = pts[j],
+        // Past either end of the stretch, a point is a turn back, not on it.
+        on = (p.x - a.x) * dx + (p.y - a.y) * dy;
+      if (
+        Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx) <= far &&
+        on >= 0 &&
+        on <= dx * dx + dy * dy
+      )
+        continue;
+      kept.push(pts[i - 1]);
+      from = i - 1;
+      break;
+    }
+  }
+  kept.push(pts[pts.length - 1]);
+  return kept;
+}
+
 /** A solid shape with its ink outline round it, `line` wide outside it. */
 export function solidShape(
   g: G,
@@ -180,7 +213,14 @@ export function softPool(
   g.fillStyle(color, alpha / steps);
   for (let i = 0; i < steps; i++) {
     const wide = w * s.u * (1 - i / (steps + 1));
-    g.fillEllipse(p.x, p.y, wide, wide * flat, 24);
+    // As many corners as its size needs: a small ring needs few.
+    g.fillEllipse(
+      p.x,
+      p.y,
+      wide,
+      wide * flat,
+      Math.round(Math.max(12, Math.min(24, 8 + 0.08 * wide))),
+    );
   }
 }
 

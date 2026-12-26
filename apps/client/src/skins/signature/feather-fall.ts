@@ -5,13 +5,14 @@ import { easeOut, hash, mix, span } from "../fx-timing";
 import {
   curveAt,
   cutStar,
-  softPool,
-  solidShape,
-  stageAt,
-  TAU,
+  fewer,
   type G,
   type Pt,
+  softPool,
+  solidShape,
   type Stage,
+  stageAt,
+  TAU,
 } from "./shapes";
 import type { DrawnVictory } from "./victory";
 
@@ -157,8 +158,11 @@ function plume(
     },
     edge = (off: number, start: number, end: number) => {
       const m = Math.max(3, Math.ceil(n * (end - start)));
-      return Array.from({ length: m + 1 }, (_, i) =>
-        across(mix(start, end, i / m), off),
+      return fewer(
+        Array.from({ length: m + 1 }, (_, i) =>
+          across(mix(start, end, i / m), off),
+        ),
+        0.1 * u,
       );
     },
     strip = (up: number, down: number, start: number, end: number) => [
@@ -184,7 +188,7 @@ function plume(
   g.lineStyle(1.4 * u, FIRE.gold, a).strokePoints(edge(0, from, 0.9));
   // The eye near its tip, a small flame of its own, breathing.
   const glow = 0.94 + 0.06 * Math.sin(t * 6 + long),
-    m = plain ? 10 : 16,
+    m = plain ? 10 : 12,
     drop = (r: number) =>
       Array.from({ length: m }, (_, i) => {
         const b = (i / m) * TAU,

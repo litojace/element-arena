@@ -165,7 +165,7 @@ function fountain(
         x: o.x + reach * k,
         y: foot - high * 4 * 0.27 * k * (2 - k) * 0.926 + high * 0.75 * k ** 3,
       }),
-      n = 11,
+      n = 7,
       edge = (way: number, w: number) =>
         Array.from({ length: n + 1 }, (_, j) => {
           const k = j / n,

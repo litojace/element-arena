@@ -6,15 +6,16 @@ import type { DrawnEntrance } from "../raid-entrance-fx";
 import { aboveFloor, faded } from "./pens";
 import {
   contactShadow,
-  disc,
   curveAt,
+  disc,
+  fewer,
+  type G,
   limb,
+  type Pt,
   softPool,
   solidShape,
-  stageAt,
-  type G,
-  type Pt,
   type Stage,
+  stageAt,
 } from "./shapes";
 
 /**
@@ -160,6 +161,7 @@ function petal(
     face = smoothstep(0.12, 0.45, o),
     base = mixColour(PETAL.out, PETAL.in, face),
     shade = mixColour(PETAL.outShade, PETAL.inShade, face),
+    lean = (pts: Pt[]) => fewer(pts, 0.16 * s.u),
     all = limb(line, half, n),
     edge = all.slice(0, n + 1),
     far = all.slice(n + 1).reverse(),
@@ -177,9 +179,9 @@ function petal(
             ? []
             : [{ x: mix(q.x, far[i].x, f(k)), y: mix(q.y, far[i].y, f(k)) }];
         });
-      return [...at(a), ...at(b).reverse()];
+      return [...lean(at(a)), ...lean(at(b).reverse())];
     };
-  solidShape(g, all, base, PETAL.ink, 1.8 * s.u);
+  solidShape(g, lean(all), base, PETAL.ink, 1.8 * s.u);
   // The side turned from the light (upper left).
   const lee = edge[n >> 1].x + edge[n >> 1].y > far[n >> 1].x + far[n >> 1].y;
   g.fillStyle(shade).fillPoints(
@@ -214,7 +216,7 @@ function petal(
             m = mix(0.5, v, Math.min(1, (i + 1) / 5));
           return { x: mix(q.x, f.x, m), y: mix(q.y, f.y, m) };
         });
-      g.strokePoints(vein);
+      g.strokePoints(lean(vein));
     }
   }
 }
@@ -243,7 +245,7 @@ function leaves(g: G, s: Stage, o: number, plain: boolean) {
         x: (q.x + all[all.length - 1 - i].x) / 2,
         y: (q.y + all[all.length - 1 - i].y) / 2,
       }));
-    solidShape(g, all, GREEN.base, GREEN.ink, 1.7 * s.u);
+    solidShape(g, fewer(all, 0.16 * s.u), GREEN.base, GREEN.ink, 1.7 * s.u);
     g.fillStyle(way < 0 ? GREEN.shade : GREEN.lit, 0.75).fillPoints(
       [...all.slice(0, n + 1), ...mid.slice().reverse()],
       true,

@@ -71,7 +71,7 @@ export function branches(
   const row = (w: number, color: number, alpha: number) => {
     g.fillStyle(color, alpha);
     for (const p of paths)
-      g.fillPoints(limb(p, (f) => w * half(f), plain ? 7 : 12).map(s.at), true);
+      g.fillPoints(limb(p, (f) => w * half(f), plain ? 7 : 8).map(s.at), true);
   };
   row(2.5, tone.ink, 0.75 * a);
   row(1.35, tone.base, a);
