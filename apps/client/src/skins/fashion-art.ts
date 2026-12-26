@@ -160,12 +160,6 @@ const artFor = (
       replaces: EPIC_REPLACED_PROPS.includes(champion)
         ? ["flame", "scarf"]
         : ["scarf"],
-      pattern: {
-        kind: "bands",
-        color: "#82bfbc",
-        opacity: 0.12,
-        parts: ["tail", "wings"],
-      },
       trail: { kind: "bubble", colors: [0x72f2de, color(ABYSSAL_TEAM[champion].team)] },
       skill: 0x72dfd3,
       // The small glint every Epic has; moving signature motifs are kept
