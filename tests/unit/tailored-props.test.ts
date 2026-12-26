@@ -1,3 +1,4 @@
+import { holding } from "../../apps/client/src/skins/tailored/holding";
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import type { Mood } from "../../apps/client/src/creature-design";
@@ -281,6 +282,34 @@ describe("Terradon's returned sword", () => {
   ] as const)("stays in the paw that strikes: %s", (dir, along) => {
     const { turn } = sword(dir, "raised");
     expect(Math.abs(Math.abs(turn) - along)).toBeLessThan(12);
+  });
+});
+
+describe("a closed paw", () => {
+  const LAYER = { down: "armR", up: "armL" } as const;
+  const arm = (dir: "down" | "up") =>
+    creatureSvgRenderer("terradon", dir, "normal", {
+      skin: "terradon-hon-viet",
+      stage: 1,
+    })(LAYER[dir], CANVAS);
+  it.each(["down", "up"] as const)(
+    "holds the sword over the cuff, its toes over the hilt: %s",
+    (dir) => {
+      const art = arm(dir),
+        cuff = art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
+        sword = art.indexOf('data-prop="sword"'),
+        toes = art.lastIndexOf("-toes)");
+      expect(cuff).toBeGreaterThan(0);
+      expect(sword).toBeGreaterThan(cuff);
+      expect(toes).toBeGreaterThan(sword);
+    },
+  );
+  it("covers what a sleeve has and keeps the sleeve", () => {
+    const { armR } = holding(
+      { armR: { over: () => "sleeve " } },
+      { armR: { over: () => "held" } },
+    );
+    expect(armR?.over?.({} as never)).toBe("sleeve held");
   });
 });
 

@@ -3,6 +3,11 @@ import type { WaterTones } from "../../props/standing-water";
 
 /** Terradon's outline in this skin. */
 export const INK = "#382c0b";
+/** Its paw and claws, as its own arms are painted. */
+export const PAW = {
+  fur: { lit: "#cbe3c0", mid: "#b8ddb1", deep: "#8fae86", ink: INK },
+  claws: "#87681c",
+};
 /** The gown: navy brocade, bluer than the black of a scholar's. */
 export const NAVY = fabric("silk", "#2b4590", {
     light: "#8fb0f0",

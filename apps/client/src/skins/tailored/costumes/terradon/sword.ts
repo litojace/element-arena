@@ -1,44 +1,78 @@
 import type { Pt } from "../../../../champion-redesign/kit";
-import type {
-  ArmPose,
-  RedesignView,
-} from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
-import { heavenSword } from "../../props/heaven-sword";
+import { closedOn, type ClosedPaw } from "../../closed-paw";
+import { HEAVEN_SWORD, heavenSword } from "../../props/heaven-sword";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
+import { PAW } from "./cloth";
 
-interface Place {
-  /** The end of the hilt, and the point. */
-  foot: Pt;
-  tip: Pt;
+interface Held {
+  /** Where the paw closes on the hilt. */
+  grip: Pt;
+  /** Which way the blade points from there: 0 to the right, -90 up. */
+  points: number;
+  /** From the end of the hilt to the point. */
+  long: number;
 }
+/** The sword it came up from the lake for, in the paw on the viewer's right. */
+const REST: Held = { grip: [141.6, 154.8], points: -47, long: 90 };
 /**
- * The sword it came up from the lake for, upright in its paw. A raised arm is
- * drawn hanging and then turned out to the side: there the blade lies level, so
- * that it stands up again once the arm is out. In profile the arm comes up
- * under the chin: the blade points down and ahead, so that it ends up ahead of
- * the face and not behind it.
+ * A raised arm is drawn hanging and then turned out to the side: there the blade
+ * lies level, so that it stands up again once the arm is out.
  */
-const HELD: Record<RedesignView, Record<ArmPose, Place>> = {
-  down: {
-    rest: { foot: [132, 167.6], tip: [186, 85] },
-    raised: { foot: [99, 152], tip: [193, 146] },
-  },
-  left: {
-    rest: { foot: [104, 164], tip: [16, 122] },
-    raised: { foot: [109, 147], tip: [42, 217] },
-  },
-  up: {
-    rest: { foot: [68, 167.6], tip: [14, 85] },
-    raised: { foot: [101, 152], tip: [7, 146] },
-  },
+const RAISED: Held = { grip: [118, 152], points: -4, long: 94 };
+/**
+ * In profile the arm comes up under the chin: the blade points down and ahead,
+ * so that it ends up ahead of the face and not behind it.
+ */
+const PROFILE: Record<TailorView["arms"], Held> = {
+  rest: { grip: [90.4, 156.4], points: 205.5, long: 97 },
+  raised: { grip: [98.4, 158], points: 133.7, long: 96 },
 };
+/** From behind it is in the same paw, on the other side. */
+const mirrored = ({ grip: [x, y], points, long }: Held): Held => ({
+  grip: [200 - x, y],
+  points: 180 - points,
+  long,
+});
+const drawn =
+  ({ grip: [x, y], points, long }: Held, trails: boolean) =>
+  (k: Kit) => {
+    const a = (points * Math.PI) / 180;
+    const at = (along: number): Pt => [
+      +(x + Math.cos(a) * along).toFixed(1),
+      +(y + Math.sin(a) * along).toFixed(1),
+    ];
+    return slungProp(
+      "sword",
+      heavenSword(
+        k,
+        at(-HEAVEN_SWORD.grip),
+        at(long - HEAVEN_SWORD.grip),
+        trails,
+      ),
+    );
+  };
+const pawOn = (
+  { grip, points }: Held,
+  raised: boolean,
+  back: 1 | -1,
+): ClosedPaw => ({
+  ...PAW,
+  at: grip,
+  lean: points + 90,
+  back,
+  wrist: raised ? [grip[0], grip[1] - 14] : [grip[0] - back * 2, grip[1] - 9],
+  size: raised ? 1.3 : 1,
+});
 export const sword = ({ dir, arms }: TailorView): TailoredLayers => {
-  const { foot, tip } = HELD[dir][arms];
+  const raised = arms === "raised";
+  if (dir === "left") return { armR: { under: drawn(PROFILE[arms], raised) } };
+  const front = raised ? RAISED : REST,
+    held = dir === "up" ? mirrored(front) : front;
   return {
-    [dir === "up" ? "armL" : "armR"]: {
-      under: (k: Kit) =>
-        slungProp("sword", heavenSword(k, foot, tip, arms === "raised")),
-    },
+    [dir === "up" ? "armL" : "armR"]: closedOn(
+      pawOn(held, raised, dir === "up" ? -1 : 1),
+      drawn(held, raised),
+    ),
   };
 };
