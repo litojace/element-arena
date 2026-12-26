@@ -1,3 +1,4 @@
+import { BOLT_BURN } from "../../floor-marks/looks/lightning";
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
@@ -174,7 +175,7 @@ function goesOff(
     tones = boltTones(color),
     seed = Math.round(x * 3 + y);
   fx.shake(120, 0.004);
-  fx.decal({ kind: "scorch", x, y: y + FEET, r: 26, color, life: 2.5 });
+  fx.mark({ look: BOLT_BURN, x, y: y + FEET, r: 26 });
   if (fx.lavish)
     fx.burst({
       x,
