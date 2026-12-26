@@ -17,6 +17,32 @@ const FLAGS = [
   { out: 41, up: -11, color: 0xdc2f2f },
 ] as const;
 
+/**
+ * How the cloth takes the light: its lower half in shade, and a slanting fold
+ * that catches it. Corners as `at` takes them.
+ */
+const LIGHT = [
+  {
+    tone: 0x1d0c10,
+    alpha: 0.24,
+    shape: [
+      [0.8, 8.9],
+      [10.6, 8.8],
+      [0.8, 14.6],
+    ],
+  },
+  {
+    tone: 0xffffff,
+    alpha: 0.34,
+    shape: [
+      [3.4, 4.25],
+      [5.6, 5.64],
+      [4.2, 12.6],
+      [2.6, 13.5],
+    ],
+  },
+] as const;
+
 export function commandFlagsMotif(f: Frame) {
   const g = f.under,
     { s } = f;
@@ -73,4 +99,13 @@ export function commandFlagsMotif(f: Frame) {
       [at(0.8, 2.6), at(10.6, 8.8), at(0.8, 14.6)],
       true,
     );
+  if (!f.full) return;
+  for (const { tone, alpha, shape } of LIGHT) {
+    g.fillStyle(tone, alpha);
+    for (const { at } of flags)
+      g.fillPoints(
+        shape.map(([away, down]) => at(away, down)),
+        true,
+      );
+  }
 }

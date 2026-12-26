@@ -1,4 +1,5 @@
 import type { Frame } from "../epic-signature-fx";
+import { lightBehind } from "../light-behind";
 
 /**
  * Duskveil's ultimate in Hồn Việt: its marching lantern opens and turns round
@@ -7,6 +8,7 @@ import type { Frame } from "../epic-signature-fx";
  */
 const PAPER = 0xffe3a0,
   FRAME = 0xc9252b,
+  GILT = 0xf2b53c,
   SHADOW = 0x3a1f16;
 const TAU = Math.PI * 2;
 /** One rider that goes right, a unit's distance round the saddle. */
@@ -51,8 +53,17 @@ export function marchingHorsemenMotif(f: Frame) {
     const half = 10.6 * Math.abs(wide),
       top = y - 13 * s,
       tall = 23 * s;
+    // The candle's light round the pane, and its gilt edge inside the frame.
+    if (f.full) lightBehind(g, { x, y: top + tall / 2 }, 21 * s, PAPER, 0.5);
     g.fillStyle(PAPER, 0.88).fillRect(x - half, top, half * 2, tall);
     g.lineStyle(1.7 * s, FRAME, 1).strokeRect(x - half, top, half * 2, tall);
+    if (f.full)
+      g.lineStyle(0.9 * s, GILT, 1).strokeRect(
+        x - half + 1.3 * s,
+        top + 1.3 * s,
+        Math.max(0, half * 2 - 2.6 * s),
+        tall - 2.6 * s,
+      );
     g.fillStyle(SHADOW, 0.95).fillPoints(
       HORSE.map(([dx, dy]) => ({ x: x + dx * wide, y: y + dy * s })),
       true,

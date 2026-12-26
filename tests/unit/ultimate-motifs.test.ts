@@ -2,18 +2,33 @@ import { describe, expect, it } from "vitest";
 import type { Frame } from "../../apps/client/src/skins/epic-signature-fx";
 import { commandFlagsMotif } from "../../apps/client/src/skins/ultimate-motifs/command-flags";
 import { goldenBambooMotif } from "../../apps/client/src/skins/ultimate-motifs/golden-bamboo";
+import { jadeMortarMotif } from "../../apps/client/src/skins/ultimate-motifs/jade-mortar";
+import { marchingHorsemenMotif } from "../../apps/client/src/skins/ultimate-motifs/marching-horsemen";
 import { palmHatMotif } from "../../apps/client/src/skins/ultimate-motifs/palm-hat";
+import { silkLanternsMotif } from "../../apps/client/src/skins/ultimate-motifs/silk-lanterns";
 
 const MOTIFS = {
   "golden bamboo": goldenBambooMotif,
   "palm hat": palmHatMotif,
   "command flags": commandFlagsMotif,
+  "silk lanterns": silkLanternsMotif,
+  "jade mortar": jadeMortarMotif,
 };
-/** Graphics calls a frame: the costliest of the ones they replaced took 22. */
-const MOST_CALLS = { full: 22, compact: 18 };
+/**
+ * Shapes a frame, most: well under the heaviest motifs other Legendary skins
+ * already ship (40 with the ambient budget, 25 without). Setting a style draws
+ * nothing, so it isn't counted.
+ */
+const MOST_SHAPES = { full: 32, compact: 18 };
+const shapes = (calls: [name: string, ...args: any[]][]) =>
+  calls.filter(([name]) => !name.endsWith("Style")).length;
 
-/** Every call a motif makes on the layer behind the fighter. */
-function drawn(motif: (f: Frame) => void, frame: Partial<Frame> = {}) {
+/** Every call a motif makes, on the layer behind the fighter unless it says. */
+function drawn(
+  motif: (f: Frame) => void,
+  frame: Partial<Frame> = {},
+  inFront = false,
+) {
   const calls: [name: string, ...args: any[]][] = [];
   const under: any = new Proxy(
     {},
@@ -29,6 +44,7 @@ function drawn(motif: (f: Frame) => void, frame: Partial<Frame> = {}) {
   motif({
     under,
     get g() {
+      if (inFront) return under;
       throw new Error("a motif stays behind the fighter, off its face");
     },
     x: 200,
@@ -51,20 +67,33 @@ function drawn(motif: (f: Frame) => void, frame: Partial<Frame> = {}) {
   return calls;
 }
 
+function expectWithin(
+  motif: (f: Frame) => void,
+  frame: Partial<Frame>,
+  inFront = false,
+) {
+  const full = shapes(drawn(motif, frame, inFront));
+  expect(full).toBeLessThanOrEqual(MOST_SHAPES.full);
+  const low = shapes(drawn(motif, { ...frame, full: false }, inFront));
+  expect(low).toBeGreaterThan(5);
+  expect(low).toBeLessThanOrEqual(MOST_SHAPES.compact);
+}
+
 describe("Hồn Việt's motifs drawn from the tailored costumes", () => {
   it.each(Object.entries(MOTIFS))(
     "%s: stays behind the fighter and within its drawing budget",
     (_, motif) => {
       for (const t of [0, 333, 2900])
         for (const boost of [0.6, 1, 1.7]) {
-          const full = drawn(motif, { t, boost }).length;
-          expect(full).toBeLessThanOrEqual(MOST_CALLS.full);
-          const low = drawn(motif, { t, boost, full: false }).length;
-          expect(low).toBeGreaterThan(8);
-          expect(low).toBeLessThanOrEqual(MOST_CALLS.compact);
+          expectWithin(motif, { t, boost });
         }
     },
   );
+
+  it("the lantern's panes pass in front too, within the same budget", () => {
+    for (const t of [0, 333, 2900])
+      expectWithin(marchingHorsemenMotif, { t, boost: 1.7 }, true);
+  });
 
   it("the four flags change sides from behind", () => {
     const sideOf = (fy: number, color: number) => {
