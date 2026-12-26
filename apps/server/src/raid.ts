@@ -1210,6 +1210,22 @@ export class RaidArena extends Arena {
     const r = this.raid,
       boss = this.boss()!;
     boss.lastInput = blankInput();
+    // The movement step turns every fighter to its input's aim, and a blank
+    // input aims at the arena's middle: a charge's lane, warned or running,
+    // is where Cragmuff looks instead, or a run away from the middle would
+    // slide backwards.
+    const lane =
+      this.charging ?? r.warnings.find((w) => raidChargeKind(w.kind));
+    if (lane) {
+      // A point past the lane's end, so it still looks on down the lane
+      // once it gets there this tick; at the end, the way it came.
+      const dx = lane.tx - boss.x,
+        dy = lane.ty - boss.y,
+        far = Math.hypot(dx, dy),
+        way = far > 1 ? Math.atan2(dy, dx) : boss.angle;
+      boss.lastInput.aimX = boss.x + Math.cos(way) * (far + 200);
+      boss.lastInput.aimY = boss.y + Math.sin(way) * (far + 200);
+    }
     if (r.stagger >= 100 && r.staggerUntil <= this.time) {
       r.stagger = 0;
       r.staggerUntil = this.time + RAID.staggerSeconds;
