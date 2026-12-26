@@ -16,7 +16,9 @@ import {
   PITCH_BOT,
   PITCH_NEAR,
   WalkLog,
+  ownLine,
   pitchMatch,
+  played,
   stepPitch,
   type PitchBot,
   type PitchKick,
@@ -108,6 +110,15 @@ const pitchBot = (
  * which the next one is, and every app reads it from the match. */
 const MISSES = 1000;
 
+/**
+ * With nobody but them on the pitch, a bot boots the ball away only this near
+ * its own goal line (px, not PITCH_BOT.clear) and plays it out from further
+ * up: booting it to and fro they hardly scored. It does so by resting this
+ * long (s, more than a browser runs ahead): what an app is told already, so
+ * the ones out there guess it right too.
+ */
+const ALONE = { clear: 205, rest: 0.3 } as const;
+
 export class PitchGame {
   readonly match: Omit<PitchMatch, "bots"> & { bots: GameBot[] };
   /** Blue's goals and red's: a person's count for the side whose goal they
@@ -136,6 +147,15 @@ export class PitchGame {
     this.match.shots = Math.floor(this.random() * MISSES);
   }
 
+  /** The bots alone keep the ball down on their way out (ALONE). */
+  private playOut() {
+    for (const bot of this.match.bots) {
+      const out = Math.abs(this.match.ball.x - ownLine(bot.side));
+      if (out > ALONE.clear && out < PITCH_BOT.clear)
+        bot.rest = Math.max(bot.rest, ALONE.rest);
+    }
+  }
+
   /** Who scored, by walker id. */
   private keyOf(id: number | null, players: readonly PitchPlayer[]) {
     return (
@@ -161,6 +181,7 @@ export class PitchGame {
       })
       .map((p) => this.person(p));
     while (m.t + PLAZA_STEP_MS <= now + 1e-6) {
+      if (!played(m, people)) this.playOut();
       const { shots } = m,
         goal = stepPitch(m, people);
       if (m.shots !== shots) this.drawMiss();

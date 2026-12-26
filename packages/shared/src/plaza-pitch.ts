@@ -112,11 +112,8 @@ export const PITCH_BOT = {
    * whoever leaves this much room beside the shot (px). */
   corner: 45,
   gap: 26,
-  /** With the ball this near its own goal line it boots it away (px): from
-   * further out while a person plays, so the ball comes loose for them. The
-   * bots alone play it out, or they boot it to and fro and hardly score. */
+  /** With the ball this near its own goal line it boots it away (px). */
   clear: 240,
-  clearAlone: 130,
   /** Keeping goal: how far off the line (nearer, the crossbar covers an end
    * of the longest name, "Đội trưởng"), and how far either way of the middle
    * (px). */
@@ -271,7 +268,7 @@ const MID_X = (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
   MID_Y = (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2,
   MOUTH_Y = (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2;
 /** The goal line `side` defends. */
-const ownLine = (side: PitchSide) =>
+export const ownLine = (side: PitchSide) =>
   side === 0 ? PLAZA_PITCH.x0 : PLAZA_PITCH.x1;
 const turnedBy = (w: Way, a: number): Way => ({
   x: w.x * Math.cos(a) - w.y * Math.sin(a),
@@ -334,7 +331,7 @@ export function sideRunAt(ball: Way, body: BallBody): PitchSide {
 }
 
 /** Whether anybody plays: a person on the pitch. */
-const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
+export const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
   people.some((p) => {
     const b = p.at(m.t);
     return inPitch(b.x, b.y);
@@ -486,16 +483,14 @@ function think(
 ) {
   const b = bot.body,
     ball = m.ball,
-    B = PITCH_BOT,
-    withPeople = played(m, people);
+    B = PITCH_BOT;
   if (ball.lock > 0 || !inPitch(ball.x, ball.y, 40)) {
     bot.stick = toward(b, homeX(bot), MID_Y, B.guard);
     return;
   }
   bot.aim = botAim(m, bot, people);
   if (
-    Math.abs(ball.x - ownLine(bot.side)) <
-      (withPeople ? B.clear : B.clearAlone) &&
+    Math.abs(ball.x - ownLine(bot.side)) < B.clear &&
     bot.rest <= 0 &&
     atFeet(m, b) &&
     (ball.x - b.x) * (bot.side === 0 ? 1 : -1) > -10
@@ -503,7 +498,7 @@ function think(
     botShoots(m, bot, bot.aim);
   if (person ? bot.keeper : !chases(m, bot)) guards(m, bot);
   else if (person && sideRunAt(ball, person) !== bot.side) goesAlong(m, bot);
-  else if (!person && !bot.keeper && withPeople && second(m, bot))
+  else if (!person && !bot.keeper && played(m, people) && second(m, bot))
     standsOff(m, bot);
   else goesFor(m, bot, people);
 }
