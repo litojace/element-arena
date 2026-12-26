@@ -9,6 +9,7 @@ import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
 import { fightPicturesReady } from "./fight/fight-pictures";
 import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
+import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
@@ -56,6 +57,8 @@ export interface PlazaScreenOptions {
   /** The title you wear, and wearing one you hold, by name (the Fish
    *  book's Titles). */
   titles?: { worn(): string | null; wear(name: string): Promise<void> };
+  /** What Orb Ball sounds like (game-audio/pitch-audio.ts); none: silent. */
+  pitch?: PitchAudio;
   /** The Plaza paid coins, XP or a shard (on the server): refresh them. */
   onCoins?(): void;
   /**

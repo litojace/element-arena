@@ -160,7 +160,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "조깅러",
   "plaza.folk.dancer": "댄서",
   "plaza.folk.cafeRegular": "카페 단골",
-  "plaza.folk.photographer": "사진작가",
   "plaza.folk.sightseer": "관광객",
   "plaza.folk.sprinter": "스프린터",
   "plaza.folk.striker": "스트라이커",
@@ -215,9 +214,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "가기",
   "plaza.map.goTo": "이동: {place}",
   "plaza.map.walking": "이동 중: {place}",
-  "plaza.gift.hintTitle": "선물 상자:",
-  "plaza.gift.hintFeed":
-    "{title} 근처 플레이어에게 하나 던져 봐요. 오브를 잡아 주면 코인을 받아요!",
   "plaza.gift.hintToast":
     "근처 플레이어에게 선물 상자를 던져요: 오브를 잡아 주면 코인을 받아요!",
   "plaza.gift.none":

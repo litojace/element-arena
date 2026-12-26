@@ -51,7 +51,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     </div>
     <div class="pz-actions">
       <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">${KICK_BALL}<span class="word">${t("plaza.dash")}</span><small>Shift</small></button>
+      <button type="button" class="pz-act" id="pz-dash" data-own-sound>${KICK_BALL}<span class="word">${t("plaza.dash")}</span><small>Shift</small></button>
       <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
     </div>
     <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>

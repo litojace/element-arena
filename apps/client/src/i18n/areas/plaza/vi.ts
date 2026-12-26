@@ -160,7 +160,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "Người chạy bộ",
   "plaza.folk.dancer": "Vũ công",
   "plaza.folk.cafeRegular": "Khách quen quán",
-  "plaza.folk.photographer": "Thợ ảnh",
   "plaza.folk.sightseer": "Khách tham quan",
   "plaza.folk.sprinter": "Người chạy nhanh",
   "plaza.folk.striker": "Tiền đạo",
@@ -215,9 +214,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "Đi",
   "plaza.map.goTo": "Đi tới {place}",
   "plaza.map.walking": "Đang đi tới {place}",
-  "plaza.gift.hintTitle": "Hộp quà:",
-  "plaza.gift.hintFeed":
-    "{title} tung một hộp cho người chơi gần bạn. Họ hứng ngọc là bạn có xu!",
   "plaza.gift.hintToast":
     "Tung hộp quà cho người chơi gần bạn: họ hứng ngọc là bạn có xu!",
   "plaza.gift.none":

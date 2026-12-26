@@ -160,7 +160,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "慢跑者",
   "plaza.folk.dancer": "舞者",
   "plaza.folk.cafeRegular": "咖啡馆常客",
-  "plaza.folk.photographer": "摄影师",
   "plaza.folk.sightseer": "游客",
   "plaza.folk.sprinter": "短跑选手",
   "plaza.folk.striker": "前锋",
@@ -214,9 +213,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "前往",
   "plaza.map.goTo": "前往{place}",
   "plaza.map.walking": "正在走向{place}",
-  "plaza.gift.hintTitle": "礼物盒：",
-  "plaza.gift.hintFeed":
-    "{title}扔一个给附近的玩家。他们接住里面的球，你就能赚金币！",
   "plaza.gift.hintToast": "把礼物盒扔给附近的玩家：他们接住球，你就能赚金币！",
   "plaza.gift.none": "今天的礼物盒用完啦。广场任务和稀有鱼能拿到更多！",
   "plaza.gift.failed": "礼物盒没扔出去，再试一次吧。",

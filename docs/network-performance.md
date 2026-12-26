@@ -343,7 +343,11 @@ from players' phones:
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
-  for a player to screenshot.
+  for a player to screenshot. A second table, over every screen
+  (`perf-hud.ts`; also five taps on Settings → Graphics), shows in the Plaza
+  how the frame rate held over the stay, its first minute against its last
+  (`stay 14 min: 60 → 47 fps`, `perf/stay-pace.ts`): a browser tells no
+  temperature, but a phone that heats up slows down. Shown only, never sent.
 
 The Plaza's wishing-fountain fireworks (20 Nov 2026) were taken out with
 the wishing fountain on 23 Nov 2026. Their own drawing had stayed small

@@ -42,6 +42,7 @@ import {
   type PitchMatch,
   type PitchPerson,
 } from "../../../../packages/shared/src/plaza-pitch";
+import type { BallMoment } from "../game-audio/pitch-tracker";
 
 export const BALL_VIEW = {
   /** News never replays more than this (ms): past it, a lost stream. */
@@ -261,6 +262,15 @@ export class PlazaBallView {
       z: b.z,
       lock: b.lock,
     };
+  }
+  /** The ball in play as it moves now, and who had it last, for its sounds
+   * (game-audio/pitch-tracker.ts); null: no news of it. */
+  moment(): BallMoment | null {
+    if (!this.started) return null;
+    const { ball, last, bots } = this.match,
+      { x, y, vx, vy, lock } = ball;
+    const keeper = bots.some((b) => b.id === last && b.keeper);
+    return { x, y, vx, vy, lock, last, keeper };
   }
   /** The pitch bots in your timeline, as drawn (none from an older server). */
   bots(rest = 0) {

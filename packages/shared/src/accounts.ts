@@ -6,6 +6,8 @@ export const avatarField = z.string().max(60).nullable().optional();
 import { nameAllowed, NAME_NOT_ALLOWED } from "./name-filter.js";
 import { DEN_IDS } from "./lobby-dens.js";
 import { PET_SPECIES_IDS } from "./pets.js";
+/** The `code` beside the words when the server refuses a suspended account. */
+export const SUSPENDED_CODE = "suspended";
 /**
  * The five tiers a title can have, lowest first: the Shop's rarities
  * (cosmetic-tier.ts holds their names and colours; tests/unit/title-tier
