@@ -64,6 +64,8 @@ const BOSSES: [RedrawnBoss, typeof drawCragmuffSkills, Kind[]][] = [
   ],
 ];
 const LANDS = 10,
+  /** How far each hit reaches. */
+  REACH = 120,
   STEP = 1 / 30,
   /** It holds its strike this long, and by then it is over (s after the hit). */
   STRUCK = 0.3,
@@ -82,7 +84,7 @@ function played(
       vanished: new Vanished(),
     },
     warning: Partial<RaidWarning> = {
-      ...cast(kind, { x: 500, tx: 900, radius: 120 }),
+      ...cast(kind, { x: 500, tx: 900, radius: REACH }),
       at: LANDS,
       startedAt: LANDS - 1.4,
       pools: [{ x: 300, y: 300, radius: 90 }],
@@ -100,7 +102,7 @@ function played(
     const age = time - LANDS,
       casts = age >= 0 && age < 0.85 ? [{ ...warning, age } as BossCast] : [];
     const glows: number[] = [],
-      flat: Flat = { circles: [], boxes: [] };
+      flat: Flat = { circles: [], boxes: [], pens: [] };
     let trunkLent = false;
     const placed = pictured(
       false,
@@ -174,6 +176,13 @@ for (const [boss, draw, kinds] of BOSSES)
         }
       },
     );
+    it.each(kinds)("%s keeps no line at its edge once it is over", (kind) => {
+      const lines = played(boss, draw, kind, true)
+        .filter((f) => f.time >= LANDS + OVER)
+        .flatMap((f) => f.flat.pens!)
+        .filter((pen) => Math.abs(pen.r - REACH) < 6);
+      expect(Math.max(0, ...lines.map((pen) => pen.alpha))).toBeLessThan(0.05);
+    });
     it("moves without it", () => {
       const seen = new Set(
         played(boss, draw, kinds[0], false)
