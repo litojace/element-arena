@@ -4,6 +4,12 @@ import { CINDRAKE } from "./cindrake";
 import { LUMOTH } from "./lumoth";
 import { MYSTOWL } from "./mystowl";
 import { TIDEFIN } from "./tidefin";
+import { SUNBARA } from "./sunbara";
+import { ASTRABUN } from "./astrabun";
+import { WOMBOLDER } from "./wombolder";
+import { SHADOPUS } from "./shadopus";
+import { PANGROVE } from "./pangrove";
+import { MOSSLOTH } from "./mossloth";
 import { TERRADON } from "./terradon";
 import { COILEMUR } from "./coilemur";
 import { DUSKVEIL } from "./duskveil";
@@ -26,4 +32,10 @@ export const HUA_YUN: Readonly<Record<string, TailoredCostume>> = {
   "pyranda-hua-yun": PYRANDA,
   "glacelle-hua-yun": GLACELLE,
   "halcyra-hua-yun": HALCYRA,
+  "sunbara-hua-yun": SUNBARA,
+  "astrabun-hua-yun": ASTRABUN,
+  "wombolder-hua-yun": WOMBOLDER,
+  "shadopus-hua-yun": SHADOPUS,
+  "pangrove-hua-yun": PANGROVE,
+  "mossloth-hua-yun": MOSSLOTH,
 };

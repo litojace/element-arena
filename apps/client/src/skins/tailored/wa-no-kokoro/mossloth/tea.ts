@@ -23,7 +23,7 @@ const SLEEVE: SleeveCut = {
   crush: 0.6,
 };
 const { front, side } = ARM_POSES.mossloth;
-const OUT: Record<"front" | "side", SleevedArm> = {
+export const OUT: Record<"front" | "side", SleevedArm> = {
   front: {
     spine: [
       [112, 119.6, 6.4],

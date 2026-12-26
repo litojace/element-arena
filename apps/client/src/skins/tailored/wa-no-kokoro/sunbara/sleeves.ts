@@ -3,7 +3,7 @@ import { bagSleeves, type Bag, type Bags } from "../../bag-sleeves";
 import { BLUE, INK, SHADE, WHITE } from "./cloth";
 
 /** A bathing robe's sleeves: square and short, open wide at the paw. */
-const SHORT: Bags = {
+export const SHORT: Bags = {
   front: {
     shape:
       "M118 110Q142 112 150 127Q155 139 154.6 152Q142 159.4 127.4 156Q124 148 117.4 141Q124 130 118 110Z",

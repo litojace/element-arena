@@ -3,9 +3,9 @@ import { fabric } from "../../fabric";
 /** Duskveil's outline in this skin (hua-art.ts), and its small pale hand. */
 export const INK = "#120c03";
 export const PAW = {
-  lit: "#f4fbfa",
-  mid: "#d3e2e2",
-  deep: "#b4c8ca",
+  lit: "#a9bbe0",
+  mid: "#6f83b8",
+  deep: "#42527f",
   ink: INK,
 };
 /** The puppeteer's plain gown, and its lining turned back at the cuffs. */

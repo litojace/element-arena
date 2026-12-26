@@ -108,6 +108,8 @@ export interface MiddleJacket {
   /** The buttons' cord, and how far down each is. */
   cord: string;
   buttonsAt: readonly number[];
+  /** In place of all that: how it closes, if not down the middle. */
+  closing?: (on: Drape) => string;
   /** Printed, sewn or edged on the cloth, under the closing. */
   worn?: (k: Kit, on: Drape, dir: RedesignView) => string;
   /** Tied or hung over the whole of it. */
@@ -147,8 +149,9 @@ export const middleJacket =
         }),
       )
       .join("");
-    const closing =
-      dir === "up"
+    const closing = made.closing
+      ? made.closing(on)
+      : dir === "up"
         ? seam(on.down(0, 110, foot + 6), cloth, 1.1)
         : seam(on.down(u, 112, foot + 6), cloth, 1.5) +
           buttonsAt

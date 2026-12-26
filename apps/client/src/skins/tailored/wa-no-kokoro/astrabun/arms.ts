@@ -57,7 +57,7 @@ const dumplings = (view: TailorView): TailoredLayers => {
  * From the front its mallet stands up past the sleeve, which would leave only
  * the paw.
  */
-const MALLET = "M138 40V136H220V40Z";
+export const MALLET = "M138 40V136H220V40Z";
 export const arms = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
   const dir = view.armsDir === "left" ? "left" : "down",
