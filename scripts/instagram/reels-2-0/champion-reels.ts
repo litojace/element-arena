@@ -124,7 +124,7 @@ export const CHAMPION_REELS: Record<string, Reel> = {
       {
         film: "sunbara-morning",
         lead: 6.5,
-        after: 3.5,
+        after: 4.5,
         line: { text: "Rise and shine.", stays: 1.5 },
       },
       {
