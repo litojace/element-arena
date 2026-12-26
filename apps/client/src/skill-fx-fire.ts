@@ -5,6 +5,7 @@ import {
   TAU,
   ease,
   hash,
+  shotOn,
   type FxKit,
   type G,
   type Shot,
@@ -637,19 +638,6 @@ const NUT_DARK = 0x3a1a0c;
 const NUT_BASE = 0xd9b48a;
 const RUST = 0xc4522a;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** A chestnut: glossy brown shell, pale base, pointed tip, glowing seams. */
 function chestnut(
   fx: Fx,

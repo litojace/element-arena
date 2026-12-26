@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { muzzleOf } from "./battle/muzzle";
 import { fxFor, type Fx } from "./fx-engine";
-import type { FxKit, Follow, Shot } from "./fx-kits";
+import { shotOn, type FxKit, type Follow, type Shot } from "./fx-kits";
 /**
  * Voltkit's kit: plasma, branching arcs and real light. Every size still comes
  * from the shared ability (radius, range, explosion), so what players see
@@ -466,19 +466,6 @@ const FUR = 0xe9e4da;
 const MAG = 0xff5f57;
 const STEEL = 0xd4dde9;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** A ring-tail: alternating dark and pale bands along a polyline. */
 function ringTail(
   fx: Fx,
