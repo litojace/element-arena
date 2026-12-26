@@ -185,7 +185,7 @@ describe("Legendary signature effects", () => {
       if (id.endsWith("-sky-pirates") || id.endsWith("-hon-viet") || id.endsWith("-stars-stripes") || id.endsWith("-sun-dynasty") || id.endsWith("-wa-no-kokoro") || id.endsWith("-arirang") || id.endsWith("-hua-yun") || id.endsWith("-alma-mexicana")) continue;
       const art = { ...SKIN_ART[id], trail: undefined };
       // Ambient off: no idle particles, so every emission is the moment's.
-      const land = frame(3000, false, Math.PI / 2, { greeting: true });
+      const land = frame(3000, false, Math.PI / 2, told("greeting"));
       drawSkinFx(land.ctx, art, 1);
       const landShapes = land.emit.mock.calls.map(([p]) => p.shape);
       const win = frame(3000, false, Math.PI / 2, { celebrating: true });
@@ -353,7 +353,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // The Walk-of-Fame star and the fireworks are the whole moment:
         // neither brings Nova's column of light, shock ring or star fan.
@@ -384,7 +384,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws sakura petals behind the feet; neither moment
@@ -421,7 +421,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws confetti in the five colours behind the feet; neither moment
@@ -458,7 +458,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws red and gold confetti behind the feet; neither moment
@@ -495,7 +495,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws marigold petals behind the feet; neither moment

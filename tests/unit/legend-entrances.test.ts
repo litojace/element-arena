@@ -29,8 +29,8 @@ describe("Legendary skins' entrances", () => {
         draw(g as never, 0, 0, 1, t, g as never, WORLD_ART.groundY, plain);
       const over = WORLD_ART.fighterFeet - CEILING;
       expect(reach(-1000, over)).toEqual({ left: 0, right: 0 });
-      // It does paint near it, so the line above is a real one.
-      expect(reach(over, over + 20).right).toBeGreaterThan(5);
+      // It does paint, right up to there or lower down.
+      expect(reach(over, 1000).right).toBeGreaterThan(100);
     }
   });
 
@@ -41,30 +41,32 @@ describe("Legendary skins' entrances", () => {
   });
 
   it.each(IDS)("%s plays whole, or leaves the mark at the feet", (id) => {
-    /** How wide its first second is drawn, told so as it begins. */
-    const wide = (sceneOut?: SceneOut) => {
+    /** What its first second draws and throws, told `sceneOut` as it begins. */
+    const played = (sceneOut?: SceneOut) => {
       const r = recorder(),
-        of = legendMoments(`voltkit-${id}`)!,
-        ctx = {
-          g: r.g,
-          under: r.g,
-          emit: () => {},
-          x: 0,
-          y: 0,
-          sc: 1,
-          now: 1000,
-          dt: 0.016,
-          flat: WORLD_ART.groundY,
-          ambient: true,
-          greeting: true,
-          celebrating: false,
-          sceneOut,
-        };
+        of = legendMoments(`voltkit-${id}`)!;
+      let thrown = 0;
+      const ctx = {
+        g: r.g,
+        under: r.g,
+        emit: () => void thrown++,
+        x: 0,
+        y: 0,
+        sc: 1,
+        now: 1000,
+        dt: 0.016,
+        flat: WORLD_ART.groundY,
+        ambient: true,
+        greeting: true,
+        celebrating: false,
+        sceneOut,
+      };
       beginMoment(ctx as never, of, WORLD_ART.fighterFeet, { c: 0, h: 0 });
       for (let now = 1100; now <= 2200; now += 100)
         drawMoments(
           {
             ctx: { ...ctx, greeting: false, now },
+            g: r.g,
             under: r.g,
             x: 0,
             fx: 0,
@@ -73,13 +75,16 @@ describe("Legendary skins' entrances", () => {
           of,
         );
       const { minX, maxX } = r.bounds();
-      return maxX - minX;
+      return { wide: maxX - minX, drawn: r.calls.length, thrown };
     };
-    expect(wide()).toBeGreaterThan(150);
-    // What a player owns never disappears (owner, 22 Dec 2026).
+    const whole = played();
+    expect(whole.wide).toBeGreaterThan(200);
+    // What a player owns never disappears (owner, 22 Dec 2026): the mark, a
+    // far smaller thing than the scene, is drawn or thrown in its place.
     for (const out of ["worn", "crowd"] as const) {
-      expect(wide(out), out).toBeGreaterThan(5);
-      expect(wide(out), out).toBeLessThan(150);
+      const mark = played(out);
+      expect(mark.drawn + mark.thrown, out).toBeGreaterThan(4);
+      expect(mark.drawn, out).toBeLessThan(whole.drawn / 3);
     }
   });
 

@@ -10,7 +10,7 @@ import {
   chochinAt,
 } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 
 /**
  * Wa no Kokoro's landing and victory. Landing: sakura petals off the ground
@@ -68,5 +68,6 @@ export const WA_NO_KOKORO: LegendMoments = {
       }
     },
   },
+  arrive: collectionArrival("wa-no-kokoro"),
   win: { ms: WIN.ms, draw: WIN.draw },
 };

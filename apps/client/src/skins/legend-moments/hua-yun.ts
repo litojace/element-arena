@@ -1,6 +1,6 @@
 import type { LegendMoments } from "./moment";
 import { TAU, easeOutBack, HUA_RED, HUA_GOLD } from "../legend-shapes";
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 
 /**
@@ -67,5 +67,6 @@ export const HUA_YUN: LegendMoments = {
         .strokeEllipse(f.x, f.ground, r * 2.1, r * 2.1 * flat);
     },
   },
+  arrive: collectionArrival("hua-yun"),
   win: collectionScene("hua-yun"),
 };
