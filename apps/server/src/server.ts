@@ -2804,6 +2804,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,

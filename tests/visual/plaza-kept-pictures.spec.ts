@@ -50,6 +50,26 @@ const standAt = async (page: Page, x: number, y: number) => {
   );
 };
 
+/**
+ * Auto measures this machine for real, and a slow one (CI draws a few frames
+ * a second) steps down within half a minute, before a test has looked at the
+ * sharp canvas. From here Auto finds the device slow when the test says so:
+ * `__autoFindsSlow = true`.
+ */
+const autoWaitsForTheTest = (page: Page) =>
+  page.evaluate(async () => {
+    const served = performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .find((name) => name.includes("/graphics-quality.ts"))!;
+    const { FrameRateProbe } = await import(served);
+    FrameRateProbe.prototype.frame = function () {
+      if (!(window as any).__autoFindsSlow) return;
+      this.lastFps = 20;
+      return "low";
+    };
+  });
+
 /** What was asked for a frame, over the next `frames` drawn. */
 const askedOver = (page: Page, frames: number) =>
   page.evaluate(async (frames) => {
@@ -116,6 +136,7 @@ test("the kept ground follows the screen's size and Auto's level, and goes with 
   await page.addInitScript(() => ((window as any).__graphicsAuto = true));
   await countDraws(page);
   await openPlaza(page);
+  await autoWaitsForTheTest(page);
   await standAt(page, 1350, 1100);
   const rested = () =>
     expect
@@ -167,17 +188,8 @@ test("the kept ground follows the screen's size and Auto's level, and goes with 
       () => (document.getElementById("pz-cv") as HTMLCanvasElement).width,
     );
   const sharp = await wide();
-  await page.evaluate(async () => {
-    const served = performance
-      .getEntriesByType("resource")
-      .map((e) => e.name)
-      .find((name) => name.includes("/graphics-quality.ts"))!;
-    const { FrameRateProbe } = await import(served);
-    FrameRateProbe.prototype.frame = function () {
-      this.lastFps = 20;
-      return "low";
-    };
-  });
+  expect(sharp, "Auto stepped down before the test asked").toBe(2 * 932);
+  await page.evaluate(() => ((window as any).__autoFindsSlow = true));
   await expect(page.locator(".plaza-layer")).toHaveAttribute(
     "data-graphics",
     "low",

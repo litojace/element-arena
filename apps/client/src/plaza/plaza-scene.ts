@@ -137,7 +137,7 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -3239,7 +3239,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tx = x;
       b.ty = y;
       b.tz = z;
-      b.face = face;
+      if (!orbBall.botAt(id)) b.face = face;
       b.flags = flags;
       b.sp = speed;
       b.dash = flags & PLAZA_FLAG.dash ? 1 : 0;
@@ -5654,8 +5654,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         const at =
             f.screen && !photo ? underScreen({ cam, Z, NW, NH }, f.screen) : f,
           y = at.y - k * SIGN.rise;
-        if (f.icon) textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
-        else {
+        if (f.icon) {
+          if (inSeen(seen, at.x, y, REACH.iconWords))
+            textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
+        } else {
           g.lineJoin = "round";
           g.strokeText(f.text, at.x, y);
           g.fillText(f.text, at.x, y);
@@ -5669,6 +5671,8 @@ export function openPlaza(options: PlazaScreenOptions) {
             ((f.ty as number) - f.y) * k -
             Math.sin(k * Math.PI) * 120 -
             60;
+        // (Still flying to where you stood, after you have left.)
+        if (!inSeen(seen, x, y, REACH.heart)) continue;
         g.globalAlpha = 1 - k * 0.5;
         g.fillStyle = "#ff6fae";
         {
@@ -6103,7 +6107,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
-        b.view = stepPlazaView(
+        b.view = (orbBall.botAt(b.id) ? stepBotView : stepPlazaView)(
           b,
           dt,
           (b.pairT as number) > 0 ||
@@ -6909,6 +6913,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         visibility: document.visibilityState,
       }),
       confetti: () => FX.filter((f) => f.cf).length,
+      /** Hearts flying to the runway's star now (tests). */
+      hearts: () => FX.filter((f) => f.heart).length,
       /** Words over the ground now ("GOAL!"), which goal's, and where on
        * the canvas (CSS px) one held on the screen stands (tests). */
       signs: () =>

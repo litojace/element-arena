@@ -38,7 +38,7 @@ mà trận đó cũng đẩy lên.
 | Raid qua boss                      | 60 xu, 200 XP, 6/8/10 mảnh theo sao (+2 nhóm)                  | 5 lần có xu/ngày; mảnh 50/ngày      |    **~24** (5 lần đầu) |        **~80** | ~190                |
 | Raid thua (≥ 60 giây)              | 20–60 XP theo pha, 2 mảnh                                      | chung trần mảnh raid                |                      0 |            ~15 | ~50                 |
 | Nhiệm vụ ngày (6)                  | 2×40, 2×70, 2×120, +50 đủ 6, +300 mỗi 7 ngày liền              | 6/ngày, đổi 5 lần                   |       ~8,5 (cộng thêm) | 50 XP/nhiệm vụ | 0                   |
-| Nhiệm vụ Plaza (6)                 | 30+20+20+15+10+5 = 100                                         | 100/ngày                            |                    4–6 |              0 | 0                   |
+| Nhiệm vụ Plaza (6)                 | 30+30+20+20+10+5 = 115 (trước 25/12: 100)                      | 115/ngày                            |                    5–8 |              0 | 0                   |
 | Quà 7 ngày                         | 50, 100 XP, 75, 150 XP, 100, 200 XP, 200 (tuần đầu: aura)      | 1 lần/ngày                          | (425 xu + 450 XP/tuần) |              — | 0                   |
 | Truy nã (kết thúc chuỗi ≥ 3)       | 10 xu × chuỗi (≤ 50), mảnh = chuỗi (≤ 5)                       | 150 xu/ngày; **mảnh 15/ngày (mới)** |                      — |              — | —                   |
 | Đối thủ truyền kiếp                | 50 xu lần đầu thắng mỗi rival, danh hiệu Rival Slayer          | 150 xu/ngày, mỗi rival một lần      |                      — |              — | 0                   |
@@ -119,7 +119,7 @@ thật hiện ở dưới mức "Ít" (trung vị 220).
 | Nhiệm vụ Lobby          | 2 dễ = 80                | 2 dễ + 2 vừa = 220 | cả 6 + 50 + chuỗi 300/7 ≈ 553     |
 | Raid                    | 0                        | 2 lần qua = 120    | 5 lần = 300                       |
 | PvP                     | 1 thắng 1 thua = 30      | 4 trận = 60        | 15 trận, 60 % thắng = 240         |
-| Plaza                   | 45                       | 70                 | 100                               |
+| Plaza (trước 25/12)     | 45                       | 70                 | 100                               |
 | Quà 7 ngày (425/7)      | 61                       | 61                 | 61                                |
 | Cấp độ                  | ~30                      | ~50                | ~60                               |
 | Season (đến trần tháng) | ~37                      | ~55                | ~50                               |
