@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, snap } from "./helpers";
+import { partyOf } from "./party-joins";
 
 // A friend who joins your party arrives on your Lobby stage with their
 // entrance (owner, 5 Dec: "mỗi lần ai vào party nếu có hiệu ứng xuất hiện
 // thì cũng phải hiện lên"): their rig plays the greeting, which bursts the
 // equipped entrance, once, not on every Lobby update. Reduce motion keeps
 // the stage still. ENTRANCE_CLIP=<folder> records the join as a video.
-const ME = "11111111-1111-4111-8111-111111111111";
 const PAL = "33333333-3333-4333-8333-333333333333";
 const BO = "66666666-6666-4666-8666-666666666666";
 const pal = {
@@ -17,19 +17,6 @@ const pal = {
 };
 const bo = { id: BO, name: "Bo", character: "lumoth" };
 
-const fireParty = (page: Page, members: unknown[]) =>
-  page.evaluate(
-    ([me, members]) =>
-      (window as any).__sock.fire("party", {
-        code: "PARTYE",
-        leader: me,
-        members: [
-          { id: me, name: "tester", character: "voltkit" },
-          ...(members as unknown[]),
-        ],
-      }),
-    [ME, members] as const,
-  );
 const seatState = (page: Page, seat: number) =>
   page
     .locator(`#lobby-slot-${seat} .lobby-member-art`)
@@ -63,7 +50,7 @@ test("a friend who joins arrives with their entrance, once", async ({
       timeout: 30_000,
     });
     if (clip) await page.waitForTimeout(800);
-    await fireParty(page, [pal]);
+    await partyOf(page, [pal]);
     // Pal's rig loads, then greets: the entrance bursts.
     await expect
       .poll(() => seatState(page, 0), { timeout: 15_000, intervals: [50] })
@@ -75,7 +62,7 @@ test("a friend who joins arrives with their entrance, once", async ({
       .toBe("idle");
     // Bo joins (no entrance, no skin): Pal does not greet again, and Bo
     // just stands there.
-    await fireParty(page, [pal, bo]);
+    await partyOf(page, [pal, bo]);
     await expect(page.locator("#lobby-slot-1 .lobby-member")).toContainText(
       "Bo",
     );
@@ -90,11 +77,11 @@ test("a friend who joins arrives with their entrance, once", async ({
     expect([...palSeen]).not.toContain("wave");
     expect([...boSeen]).not.toContain("wave");
     // Pal leaves and joins again: greeted again.
-    await fireParty(page, [bo]);
+    await partyOf(page, [bo]);
     await expect(page.locator("#lobby-slot-0 .lobby-member")).toContainText(
       "Bo",
     );
-    await fireParty(page, [bo, pal]);
+    await partyOf(page, [bo, pal]);
     await expect
       .poll(() => seatState(page, 1), { timeout: 15_000, intervals: [50] })
       .toBe("wave");
@@ -157,7 +144,7 @@ test("at eight frames a second the greeting still lasts its 3.5 s", async ({
       };
       requestAnimationFrame(tick);
     }, SLOW_FRAME_MS);
-    await fireParty(page, [pal]);
+    await partyOf(page, [pal]);
     const greeting = () =>
       page.evaluate(() => {
         const frames: { at: number; ran: number; state: string }[] = (
@@ -217,7 +204,7 @@ test("with Reduce motion a friend who joins just stands there", async ({
     const page = await context.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     const errors = await openLobby(page);
-    await fireParty(page, [pal]);
+    await partyOf(page, [pal]);
     await expect(page.locator("#lobby-slot-0 .lobby-member")).toContainText(
       "Pal",
     );

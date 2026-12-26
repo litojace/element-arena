@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { fighterArt } from "./fighter-art";
+import { pictureReady } from "./art/picture-ready";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
 import { fighterFrame, frameViewBox } from "./animation/fighter-frame";
 
@@ -342,7 +343,7 @@ async function rasterize(key: string, need: Need): Promise<Bitmap> {
   try {
     const art = new Image();
     art.src = svg;
-    await art.decode();
+    await pictureReady(art);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -359,7 +360,7 @@ async function rasterize(key: string, need: Need): Promise<Bitmap> {
   const image = new Image();
   image.src = url;
   try {
-    await image.decode();
+    await pictureReady(image);
   } catch (e) {
     URL.revokeObjectURL(url);
     throw e;

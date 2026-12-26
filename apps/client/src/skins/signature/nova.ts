@@ -14,11 +14,11 @@ import {
 /**
  * Nova (the journey's level 65, Mythical): "A star gathers into a point of
  * light, then bursts into a nova". Threads of light are pulled up off the
- * floor into one bead behind the fighter; it holds its breath, and bursts
- * into an eight-bladed star of cut light that throws the fighter's shadow
- * toward us.
+ * floor into one bead beside the fighter's head, where it is seen filling; it
+ * slips behind the shoulders and bursts into an eight-bladed star of cut
+ * light that throws the fighter's shadow toward us.
  *
- * Seconds: gathers 0–0.5, holds to 0.6, open by 0.78, blades draw in
+ * Seconds: gathers 0–0.48, slips behind by 0.6, open by 0.78, blades draw in
  * 1.6–2.15, its dust is on the floor and gone by 2.5.
  */
 const LENGTH = 2.5;
@@ -34,6 +34,17 @@ const SHADOW = 0x1b1230;
 
 /** The star's middle: behind the shoulders, so the face stays clear. */
 const HEART: Pt = { x: 0, y: -67 };
+/** Where the bead fills: clear of the widest head, under the health bar. */
+const FILLS: Pt = { x: 54, y: -72 };
+const SLIPS = 0.48;
+/** The bead's middle at `t`: over the shoulder and in behind it. */
+const beadAt = (t: number): Pt => {
+  const k = easeIn(span(t, SLIPS, BURST));
+  return {
+    x: mix(FILLS.x, HEART.x, k),
+    y: mix(FILLS.y, HEART.y, k) - 14 * Math.sin(Math.PI * k),
+  };
+};
 /**
  * The eight blades, from straight up, clockwise: which way (degrees from up)
  * and how long. The upper slanting ones lean out, so they show under the
@@ -121,8 +132,8 @@ function gather(g: G, s: Stage, t: number, flat: number, plain: boolean) {
           a = turn + 1.1 * q,
           r = far * (1 - q);
         return s.at({
-          x: HEART.x * q + Math.cos(a) * r,
-          y: HEART.y * q * (2 - q) + Math.sin(a) * r * flat,
+          x: FILLS.x * q + Math.cos(a) * r,
+          y: FILLS.y * q * (2 - q) + Math.sin(a) * r * flat,
         });
       },
       points = Array.from({ length: 7 }, (_, j) =>
@@ -139,11 +150,11 @@ function gather(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 /** The bead: swells as it is fed, and is squeezed small before it bursts. */
 function bead(g: G, s: Stage, t: number) {
   const fed = easeOut(span(t, 0.08, 0.46)),
-    held = span(t, 0.48, BURST),
+    held = span(t, SLIPS, BURST),
     a = 1 - span(t, BURST, BURST + 0.08),
     r = fed * mix(15, 5, easeIn(held)) * s.u;
   if (r <= 0 || a <= 0) return;
-  const p = s.at(HEART);
+  const p = s.at(beadAt(t));
   g.fillStyle(AMBER, 0.07 * a);
   for (let k = 1.6; k < 3.8; k += 0.3) disc(g, p.x, p.y, r * k);
   disc(g.fillStyle(INK, 0.8 * a), p.x, p.y, r * 1.22);

@@ -501,9 +501,10 @@ what was on screen. Each report now also carries:
   rendering, in ms). Long frames with short work mean the graphics chip or
   heat set the pace; long work means our code.
 - `glowP50`/`glowSlow`, `softP50`/`softSlow`, `particlesP50`/`particlesSlow`
-  and `objectsP50`/`objectsSlow`: the effects engine's cover and particles
-  and the scene's display-list size at the median frame and over the
-  slowest 5% of frames.
+  and `shownP50`/`shownSlow`: the effects engine's cover and particles and
+  the scene's objects that show, at the median frame and over the slowest 5%
+  of frames. Apps 1.0 and 1.1 and older pages send `objectsP50`/`objectsSlow`
+  instead: the whole list, hidden pictures too, so not a cost (last section).
 - In raids, `phases` (seconds, frame rate and stutter per boss phase) and
   `attacksSlow`, the boss attacks most often being warned of in the slowest
   frames.
@@ -1971,6 +1972,29 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+#### A late packet that came alone (25 Dec 2026)
+
+The server plays each stick at its stamp plus a lead, which it learns while
+you stand from the last two seconds' arrivals. A stop that came 0.8 s late
+with nothing else in those two seconds was the only word on the link, so the
+lead became 0.8 s. On the next walk a stick on time was held only 0.4 s
+(`holdMs`) and one that came late the whole lead, so the server walked you a
+different time than your screen did and drew you after it as you stopped.
+
+- The first input that comes as you stand now brings the lead down again.
+- `holdMs` is 1 s, as far as a rewind reaches: a walk that set out on a long
+  lead keeps it to its stop.
+
+Modelled (the real server, step clock and prediction; a quarter of your
+packets 0.3 to 0.9 s late): 58 of 400 walks ended more than 4 px off, up to
+113 px, and now none, with nothing to correct. With no late packets, before
+and after, none. `tests/unit/plaza-step-grid.test.ts`, "after a stop that came
+alone", fails without either change.
+
+Apps 1.0 (`1957671`) and 1.1 (`cfb6c90`) gain from it as they are: only the
+server changes, no message does, and their prediction and step clock
+(`plaza-predict.ts`, `plaza-step-clock.ts`) are the files measured here.
+
 ### 28. A stage's rig is painted once (15 Dec 2026)
 
 The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
@@ -2274,14 +2298,16 @@ main, which paints none, and no task over 50 ms after stopping
 
 **The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
 moment: a second pair of pictures under and over the worn one
-(`art/still-piece-paint.ts`). A piece's button shows only while that piece is
-worn; there is nothing else for it to change. Pictures are cut to the part
+(`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
+while one is worn or the skin brings its own (a Legendary's landing or scene,
+`skins/still-skin-piece.ts`): there is nothing else for it to change. Pictures are cut to the part
 painted (`art/painted-part.ts`).
 
 **A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
 fighter's Entrance or Victory as the same still picture, behind it and in
 front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
-450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+450 ms, the times of a fight's. What a Legendary skin brings itself is in the same
+picture, under the worn piece, or alone. No live rig starts and nothing is drawn per
 frame. A friend who joins shows theirs, one after another when several join.
 Your own two are painted ahead in a queue of their own: the loading curtain
 doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
@@ -2529,13 +2555,24 @@ fighter's own met the pixel budget (`PREVIEW_PIXEL_BUDGET`).
 need, that no scene ever touches. The scene is drawn on a second one behind
 it (`stage-scene/scene-canvas.ts`), only while it plays:
 
-- The rig draws the entrance or victory it wears on two layers of their own
+- The rig draws the entrance or victory it wears, and the one its skin brings
+  (since 25 Dec, `skins/own-scene.ts`), on two layers of their own
   (`FighterRig.worn`): behind the fighter, and in front of it. The one behind
   goes to the scene's canvas. The one in front stays on the fighter's, over
   the fighter; what of it reaches past the fighter's canvas goes on on the
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+  While a skin's own scene plays, for which the Lobby's camera steps back, it
+  reaches at least 32 px past the screen (26 Dec). It is measured before the
+  camera moves on for the same frame, so the strip that came into view was
+  missing from it, and a Void Knight's rift was cut flat for one frame.
+  Timed with that room and without, turn about, 12 taps each, CPU slowed
+  four times: 50.9 → 50.9 ms a frame for the greatsword on an iPhone SE's
+  screen and 114.1 → 119.0 on an iPhone 17 Pro Max's; 51.9 → 52.7 and
+  128.5 → 131.3 for the gate. A worn scene moves no camera and gets none: it
+  would only pay for it, and where the two canvases meet fell between
+  pixels, a shade darker.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the
@@ -2584,7 +2621,8 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
-fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
+fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
+`lobby-rig-edges.spec.ts` (every entrance and your fighter's moves, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)
@@ -2668,6 +2706,89 @@ right until the first match and wrong after it.
 `tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
 renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
 worn piece on those stages before and after a match.
+
+### 36. The Plaza round the Dash Track (25 Dec 2026)
+
+The owner's phones (S26 Ultra, Moto G Stylus 2025) dropped frames on a timed
+lap, worst on the track's upper and lower bends, while the read-out said
+"main 3% busy". Two things were hidden:
+
+- **"main busy" counted only frames of 50 ms and more.** A page whose every
+  frame takes 17–49 ms read as idle. The line is now called **long frames**,
+  and two more say the rest: `frames p95` (95 of 100 of the browser's frames
+  came no later than this) and `our code … ms a frame (p95 …)`, the Plaza's own.
+- **Meeting somebody new was one long task.** All 12–21 drawings of a look's
+  moving parts started loading together, and Chrome reads and lays out an SVG
+  image on the page's thread the moment it starts loading. The top and bottom
+  bends are where the townsfolk and the pitch come into view.
+
+What changed, the picture the same:
+
+- **Painted one picture a task** (`plaza-paint-queue.ts`): a job does one small
+  step in a quiet moment, 8 ms at most, then lets the page draw. What somebody
+  waits for goes first, then who is near. The Plaza's own people
+  (`packages/shared/src/plaza-cast.ts`) are painted ahead, only in time the
+  frames leave over, never on Low or where memory is short. Until then they
+  are the still sprite they were before. Sprites are painted in 12 bands.
+- **Drawn only where it can show** (`plaza-in-view.ts`): the pond, pads,
+  spotlights, gantry, butterflies, dragonflies and birds. A new thing in
+  `drawWorld` asks `inSeen(seen, x, y, REACH.…)` first, with room for its
+  shadow, glow and moving parts.
+- **The lap timer writes its digits** (`plaza-lap-timer.ts`), never its markup.
+
+The gantry's sign stays drawn live: its time changes every frame of a lap, so
+a kept picture would be repainted as often.
+
+Measured with `scripts/perf/plaza-lap` (its README), the CPU slowed 4 times,
+High, 832×384, the page's thread in ms a frame. Ratios only: this machine's
+GPU is a software one.
+
+| Where (everything ahead painted) | Mean |  p95 | Tasks over 50 ms | Longest |
+| -------------------------------- | ---: | ---: | ---------------: | ------: |
+| The top, day, before             | 28.6 | 39.4 |               10 |  143 ms |
+| The top, day, after              | 25.6 | 32.9 |                3 |   57 ms |
+| The right side, day, before      | 33.0 | 41.9 |                9 |   90 ms |
+| The right side, day, after       | 28.8 | 38.8 |                4 |   71 ms |
+| The bottom, day, before          | 26.9 | 38.7 |                8 |  103 ms |
+| The bottom, day, after           | 21.0 | 29.8 |                0 |       – |
+| The left side, day, before       | 23.1 | 29.7 |                4 |  127 ms |
+| The left side, day, after        | 19.5 | 30.1 |                4 |   66 ms |
+| Whole lap, day, before           | 27.6 | 37.1 |               31 |  143 ms |
+| Whole lap, day, after            | 23.5 | 32.6 |               11 |   71 ms |
+| Whole lap, night, before         | 31.4 | 42.6 |               66 |  181 ms |
+| Whole lap, night, after          | 24.8 | 33.2 |               23 |   92 ms |
+| The ball pitch, day, before      | 16.2 | 25.9 |                8 |  219 ms |
+| The ball pitch, day, after       | 10.8 | 16.9 |                6 |  301 ms |
+| The ball pitch, night, before    | 18.1 | 29.3 |                9 |   79 ms |
+| The ball pitch, night, after     | 15.1 | 25.5 |                9 |  452 ms |
+
+(Before is main with the kept ground and pictures of "Heat", c0e862758. Two
+runs of two laps, day and night, turn about, and two at the pitch; p95 is the
+places' own, averaged. The same code differs by about 10% from run to run,
+the pitch by more.)
+
+Just arrived, while the Plaza's people are still being painted, the mean is
+the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
+culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
+
+**Memory:** bitmaps held after standing still where you arrive settle at 46 MB,
+from 32 (High, a pixel ratio of 2.81).
+
+**What is left.** Chrome's own full garbage collections, before and after
+alike. In six traced visits of 100 s to the pitch each: 24 before and 17
+after, the longest 318 and 301 ms; the visit's longest task was one in 4 and
+in 6 of the six (the longest, 549 ms after, was only partly the collection).
+The pictures kept ahead don't make one dearer: forced with nothing to throw
+away it takes 187 ms before, 183 after, and 181 with nobody painted ahead.
+One that lands while people are still being painted may be longer (389 ms
+after, 331 before, 305 with nobody painted ahead; six each, and the ranges
+overlap). The night pitch keeps its long tasks. The right side stays the
+dearest: the fountain's falls and rings are about 3 ms of script a frame at
+this slowdown, and a quarter of the GPU's time there.
+
+`tests/visual/plaza-lap-pace.spec.ts` counts the work: pictures a task, markup
+written by the timer, pictures put out of sight; and compares 24 places round
+the lap, and nine more, with and without what lies off the screen.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
@@ -3028,3 +3149,283 @@ container's Chromium, CPU 4× slower, ten rounds each way in turn, medians):
 
 Not checked: a real phone. `tests/visual/whole-fade.spec.ts` holds the look:
 every pixel is the whole figure's mixed with the floor's.
+
+## A refused decode is not a missing picture (24 Dec 2026)
+
+`img.decode()` readies a painted picture before it shows. Chromium before
+version 150 (May 2026) refuses it, with "EncodingError: The source image
+cannot be decoded", once a page is decoding more than it may hold: 128 MB on
+Android, 256 MB on a desktop with 4 GB of memory or more
+(`cc/tiles/image_decode_cache_utils.cc`; Chromium's change cb0c0d8 stopped
+it). The picture has loaded and still draws. So the client asks through
+`pictureReady` (`art/picture-ready.ts`), which fails only for a picture that
+can't be shown, and `tests/unit/picture-ready.test.ts` fails on a bare
+`decode()`.
+
+Measured in Chromium 141:
+
+- **Which pictures:** with the limit full, 200 of 200 PNGs were refused and
+  drew right all the same; 0 of 400 SVG drawings were. Files that decode only
+  SVG (pets, rigs, stage pictures) keep their own `decode()`.
+- **In play:** the Lobby and chapter 1's opening ask for 392 decodes, about
+  100 MB in all but not at once: none refused.
+- **With the limit kept full:** 320 were refused. The comic's panels lost
+  every backdrop, and the Lobby fell back to its ink den.
+
+It matters most for the story's comics, which decode all their pictures as
+they open, up to 145 MB for one still to come. Not checked: a real Android
+phone, and Safari.
+
+## A part kept its whole sheet (24 Dec 2026)
+
+A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
+98% of it empty: up to 9.6 MB on a 3× phone, five or more sheets a pet. The
+sheet was emptied after the cut, yet its pixels could stay: a browser may
+keep a canvas's drawing as a note and draw it only when somebody uses the
+canvas, and the note holds what it draws from. Most of a pet's views are
+never shown, so their parts held their sheets until the page closed.
+
+`finishDrawing` (`pets/finish-drawing.ts`) draws each part once into a canvas of
+one pixel, which makes the browser finish it, before the sheet goes. Nothing
+is read back. Use it wherever a picture that is kept is drawn from one that
+is let go.
+
+Twelve pets painted at 3.2 px a unit, their parts 11 MB in all, memory of all
+the browser's processes:
+
+| Chromium with its test experiments | before → after painting |
+| ---------------------------------- | ----------------------- |
+| without `finishDrawing`            | 617 → 1,112 MB          |
+| with it                            | 522 → 548 MB            |
+
+Only Chromium with Google's test experiments on kept the sheets
+(`--disable-field-trial-config`, which Playwright passes, turns them off, and
+then nothing stayed). Chrome tries such experiments on some of its players;
+which of them have this one, and what Safari does, is not known. So this
+guards against it, and is not proof that phones lost this memory.
+`tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
+with the experiments on.
+
+## The same fight on two builds (25 Dec 2026)
+
+On 24 Dec a Moto G Stylus 2025 ran three battles in Chrome on e7abe1e far
+below its pace of 21 Dec. Had something merged in between made battles
+dearer to draw? One seeded fight was replayed on both builds, 965×434 at
+2.81, on one machine without a graphics chip, so counts and ratios only
+(`scripts/perf/battle-pace`, its numbers in `runs/`). "Dressed": one
+fighter wears Borealis, Goldmend and a Comet King Quillpup. One run a case.
+
+| Low, dressed | Draws, 4925826 → e7abe1e | Triangles       | Filled, screens | Our step, ms |
+| ------------ | ------------------------ | --------------- | --------------- | ------------ |
+| Duel         | 48 → 53                  | 10,025 → 9,982  | 1.98 → 2.03     | 3.6 → 2.9    |
+| 2v2          | 85 → 90                  | 14,280 → 13,733 | 2.53 → 2.50     | 4.9 → 3.8    |
+| Free-for-all | 90 → 96                  | 13,892 → 13,462 | 2.47 → 2.54     | 4.7 → 3.6    |
+
+- **No case got dearer.** At Medium and High (duel, 2v2) draws differ by
+  about one at most, triangles fell 15–21% and filled area stayed within 3%.
+  54b059d, the build of the phone's smooth Chrome matches, counts like
+  4925826 at Low.
+- **The few draws more at Low** are your own pet's aura and skin's light,
+  which stay at Low since #1592 (four to five draws, under 0.01 screens),
+  and the shadows' one picture (#1616).
+- **Any aura or skin:** 23 auras and 28 of Pyranda's skins, standing still
+  at Low, differ by at most five draws and 0.01 screens between the builds.
+- **Round the canvas** the browser puts together fewer tiles a frame (Low
+  duel: 1.18 → 0.68 screens) and rasters less (416 → 159 tasks in 6 s).
+- **Sound** (#1595) takes no more of a core: 2.5% → 2.1% in a duel, 3.9% →
+  2.4% in 2v2 (means of two runs).
+- **A session leaves nothing behind:** Plaza, Lobby, two duels, a 2v2: the
+  old WebGL contexts are gone, a battle's textures stay at 42–46 MB.
+
+What the phone's own reports add (`arena_perf_reports`): in the slow frames
+our work was no longer than in the others, and on 21 Dec it held 83 fps at
+High where on 24 Dec it could not hold 60 at Low, which fills far fewer
+pixels. So the graphics side was slower whatever was drawn. The phone was
+already hot from the Plaza when these three began.
+
+**Heat is not the whole of it.** An hour later (1cd886b, 25 Dec, straight
+into 2v2s with Hard bots, no Plaza) the first 15 s already ran at 47.6 fps,
+the two matches at 51.3 and 55.6 fps with 12% stutter, and the second one's
+last seconds were back at 59.9 with none: heat does not mend itself in a
+match, a lighter court does. This phone has no older match of four in the
+reports, so four fighters may always have been too much for it. The same
+seeded 2v2 at Low, everyone standing and one a side down:
+
+| Low, one dressed              | Draws | Triangles | Filled, screens | Vertices sent, KB |
+| ----------------------------- | ----- | --------- | --------------- | ----------------- |
+| Duel                          | 53    | 10,010    | 1.98            | 821               |
+| 2v2, four up                  | 90    | 13,726    | 2.40            | 1,126             |
+| 2v2, two down                 | 85    | 10,890    | 2.01            | 893               |
+| 2v2, two down, you among them | 72    | 4,517     | 1.65            | 371               |
+
+The last two rows have as many standing. What went in the last one is the
+dressed Pyranda, her aura and her skills: well over half the triangles, nearly
+all of them shapes built anew each frame (Phaser Graphics).
+
+Of the 0.39 screens between four up and two down, 0.30 are an ultimate's dimming and
+wash, two fills of the whole view. (In this fight somebody casts one every
+few seconds, more than people do.)
+
+**Which of these the phone is slow at, only the phone can say:** open the
+game with `?perf=1&try=1` and play a match against bots
+(`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
+undrawn (the names, everything of the page over the canvas, glows, rings and
+auras, fighters, particles, the court, or all of it), or draws at density 1,
+or sends its vertices another way, with a normal stretch before and after
+each. When the match ends a table says what each was worth against the
+normal stretches beside it; a second match adds to it. Gains that differ much
+from one time to the next are chance. It sends no match report, saves
+nothing and leaves Auto's level alone. A round takes a minute.
+
+What it looked like in the rows, all on Auto: 58.8 fps in the first 15 s
+(duel, Low), about 54 once Auto had climbed to Medium; 53 → 48 in the next
+duel, which ended at Low; 51 → 41 within a minute in a 2v2 at Low, and flat
+from there. The second duel's `start` says Low too, but it repeats the first
+one's (a rematch keeps the scene, #1584): Auto had just climbed, and the 2v2
+after it began at a Low it had `measured`. So Auto most likely stepped down
+during that duel, and the pace did not come back.
+
+Compare Chrome with Chrome and the app with the app: every match on this
+class of phone from 21 Dec, 3:30 AM PT, to 23 Dec was in the Android app, the ones
+before and after in Chrome.
+
+Not measured: a real phone's graphics chip, its browser's version, and the
+frames near hits (section 33).
+
+**`objectsP50` in a report is not a cost.** It counts the scene's whole list,
+hidden pooled pictures too, and grows from match to match: 87 to 203 over
+five matches on 21 Dec, at the same pace. Newer builds send `shownP50`, only
+what shows (`battle/shown-objects.ts`).
+
+**The budget:** `tests/visual/low-frame-budget.spec.ts` holds four dressed
+fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
+filled a frame. Both builds pass it. It fails when Low draws at 1.5 pixels
+instead of 1.25 (2.4 megapixels).
+
+## Heat: what a resting screen costs (25 Dec 2026)
+
+A fast phone ran hot with the game open and dropped a few frames in the
+Plaza, though its match held 59.5 fps. Heat is the total work a second, on
+every thread and the GPU, so a frame rate that holds says nothing of it.
+`scripts/perf/heat/` measures it for each screen a player rests on (its
+README says how, and how far to trust it).
+
+Work of the GPU process for each frame drawn, on a **software GPU: ratios
+only**, not a phone's milliseconds; one run each, 832×384 at 2.81, before the
+mends below:
+
+| Screen (High unless said)  | whole process | its main thread alone |
+| -------------------------- | ------------- | --------------------- |
+| Lobby, club den            | 42            | 2                     |
+| Lobby, a Mythical worn     | 89            | 7                     |
+| Lobby, three friends       | 57            | 3                     |
+| Fighters, over the Lobby   | 25            | 1                     |
+| Settings, over the Lobby   | 28            | 1                     |
+| Duel                       | 124           | 15                    |
+| Plaza, day, standing still | 665           | 47                    |
+| Plaza, night               | 1,025         | 63                    |
+| Plaza, day, Low            | 214           | 32                    |
+
+The Plaza is the hot screen, and standing still cost as much as walking.
+
+**The ground, enlarged 60 times a second** (`plaza/still-ground.ts`). One
+picture, a pixel to a world unit, drawn over the whole screen with "high"
+smoothing. While the camera rests its pixels are kept on a canvas the
+screen's size and copied. Taking turns in one page, three times each:
+759 → 569 a frame. The kept pixels are at most 1 level in 255 away.
+
+**Shrunk pictures, blended again for every draw** (`plaza/kept-shrinks.ts`).
+With "high" smoothing Chromium draws a picture under about 0.7 of its size
+from smaller copies (mipmaps). A canvas or ImageBitmap brings none, so it
+makes them for every draw, each in a render pass of its own: 60 to 75 a frame
+in the Plaza at Low (its canvas is half as dense), 120 to 140 in a crowd at
+High. The blend is made once and kept, up to 24 MB. Taking turns: 220 → 163 a
+frame at Low, 601 → 420 in a crowd at High; the main thread about a third
+less in both. A picture that may be painted again is never kept
+(`still-pictures.ts`). Chromium only: another engine blends its own way.
+
+That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
+ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs
+through many scales, and each got its own picture, up to 32 of one part and
+several in one frame, 1 to 2.5 ms apiece. Now a picture made within 15% of the
+size stands in, a size gets its own once it has stood for 60 frames, and one is
+made a frame (the others draw themselves until their turn). The other half was
+the asking: a bitmap's `width` is dear to read, so it is read once. 11.5 ms a
+frame at High, 8.2 at Low, and the frames a second #1714 won stay
+(`docs/perf/heat/kept-shrinks-page-time.txt`). What is left is mostly
+`getTransform` at each draw.
+
+When the room is full of pictures in use, the rest draw themselves as before, so
+a crowd too big for it never makes one twice. All of it goes when the page is
+hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
+
+`tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
+
+**The night's light map, painted again for lamps that stand still**
+(`world-light.ts`). The darkness over the whole screen, with every lamp cut
+out of it, was made in each frame. Now the map is painted again only when a
+light moved, the camera included, and it and the widest glows are enlarged
+with plain smoothing: they are soft, so it doesn't show. Taking turns, three
+times each, at High: 767 → 510 a frame standing still at night. Walking is not
+measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
+paintings.
+
+**The Plaza under its open Shop** (`plaza/under-panel.ts`,
+`plaza/skip-hidden.ts`). The Shop's panel is opaque and covers three quarters
+of a phone, and the Plaza went on drawing whole behind it. While the panel
+rests there, each picture and shape that would land wholly under it is left
+out, and what covers all of it (the ground, the night) is drawn only in the
+four pieces round it. The strips that show keep their full rate. Taking turns,
+five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
+384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
+asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed no cost could be
+measured, and it opens as fast as before. Past the panel the pixels are the
+same to the bit, compared at 70 spots at both levels, by day and at night (but
+for the Dash Track's running clock, which moves on between any two drawings).
+While the panel opens or closes the Plaza is drawn whole, and what a smaller
+panel or a turned phone uncovers is drawn before the browser paints
+(`tests/visual/plaza-under-panel.spec.ts`).
+
+Tried first, and worse: one clip round the panel cost the GPU more than no clip
+(406 → 589 at High). Drawing the whole scene in four clipped strips cost it
+less (389 → 226), but ran the scene's code four times (2.9 → 8.1 ms a frame),
+which an older phone can't spare; choosing what each strip draws by where
+things stand lost the stage's speakers and the pads' beams, which reach
+further than their places say.
+
+**Tried, and no gain:** the fountain's strokes joined (its glints, splash
+rings, coins and swell lines, each kind as one path or all of them: within the
+noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same); the string lights' bulbs drawn
+colour by colour at night at High (499 a frame against 501, twelve turns each;
+without any string lights 460: `docs/perf/heat/string-lights.txt`).
+
+**The fountain is all water.** It is 42% of a resting frame at Low and 34% at
+High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
+120 at High. The rest moves in every frame, so there is nothing still left to
+keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
+13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
+a player could see that, so it is not done.
+
+**Not known:** a real phone's GPU, watts or temperature; Safari.
+
+## The court rests behind the results (25 Dec 2026)
+
+The results are a sheet over the whole screen, and a player reads them for as
+long as they like. Behind it the battle went on drawing 60 times a second:
+about 2,300 ms of GPU-process work a second (a **software GPU**, so not a
+phone's figure), for nothing on the glass.
+
+Once the results' stage has faded in over the court (`stageCovers`,
+`results/screen/stage-keeper.ts`), `battle/battle-renderer.ts` puts the
+battle's loop to sleep, and that work falls to 0. It wakes with the next
+phase: a rematch's first snapshot. Someone watching sees the court round a
+small card, so there it never sleeps. The results' own animations are CSS and
+canvases of their own, and the sounds have their own clock.
+
+Change fighter is the rematch itself, so its art loads in the next briefing as
+before: a median of 362 ms with the court awake and 361 ms after a rest, 32
+loads each.
+
+`tests/visual/results-rest.spec.ts` holds it: it counts WebGL draws.
