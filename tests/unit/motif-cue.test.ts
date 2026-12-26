@@ -19,10 +19,17 @@ vi.mock("../../apps/client/src/skins/epic-signature-fx", async (load) => {
   return {
     ...real,
     drawEpicSignature: (ctx: FxContext, skin: string) => {
-      real.drawEpicSignature(ctx, skin);
+      // The burst and its ring on the ground go out together.
+      let rings = 0;
+      const emit: FxContext["emit"] = (p) => {
+        if (p.shape === "shock") rings++;
+        ctx.emit(p);
+      };
+      real.drawEpicSignature({ ...ctx, emit }, skin);
       seen.frames.push({
         now: ctx.now,
         alpha: motifOut(ctx)?.seen ?? 0,
+        rings,
         wentOff: ctx.ultimate,
       });
     },
@@ -31,6 +38,8 @@ vi.mock("../../apps/client/src/skins/epic-signature-fx", async (load) => {
 interface Frame {
   now: number;
   alpha: number;
+  rings: number;
+  /** What a Mythical's strike starts on. */
   wentOff: boolean;
 }
 
@@ -115,8 +124,13 @@ const jump = (frames: Frame[]) =>
   Math.max(
     ...frames.slice(1).map(({ alpha }, i) => Math.abs(alpha - frames[i].alpha)),
   );
-const wentOff = (frames: Frame[]) =>
-  frames.filter((f) => f.wentOff).map((f) => f.now);
+/** When the ultimate went off, its burst and ring thrown in that frame. */
+const wentOff = (frames: Frame[]) => {
+  const at = frames.filter((f) => f.wentOff);
+  expect(frames.filter((f) => f.rings)).toEqual(at);
+  expect(at.every((f) => f.rings === 1)).toBe(true);
+  return at.map((f) => f.now);
+};
 
 const champions = Object.keys(CHARACTERS) as CharacterId[];
 const windsUp = champions.filter((id) => CHARACTERS[id].skills[3].cast > 0);
@@ -168,13 +182,13 @@ describe("a motif answers its ultimate once", () => {
     expect(showings(f.frames).ms).toBeGreaterThan(MOTIF_MS - 4 * STEP);
   });
 
-  it("fades out when the cast is called off", () => {
-    const f = fight("halcyra");
-    f.windUp(3, 300);
+  it.each(windsUp)("%s: fades out when the cast is called off", (id) => {
+    const f = fight(id);
+    f.windUp(3, CHARACTERS[id].skills[3].cast * 500);
     f.play(3000);
     const { times, ms } = showings(f.frames);
     expect(times).toBe(1);
-    expect(ms).toBeLessThan(1000);
+    expect(ms).toBeLessThan(MOTIF_MS / 2);
     expect(jump(f.frames)).toBeLessThan(0.15);
     expect(wentOff(f.frames)).toEqual([]);
   });
@@ -201,6 +215,7 @@ describe("a motif answers its ultimate once", () => {
       const { times, from } = showings(f.frames);
       expect(times).toBe(1);
       expect(from! - cast).toBeGreaterThan(400);
+      expect(wentOff(f.frames)).toHaveLength(1);
     },
   );
 });
