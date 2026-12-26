@@ -273,19 +273,26 @@ function watchArenaLoad() {
     }
   }, 250);
 }
+/** On Auto: the level this match started at, and why (battle-quality.ts),
+ *  so a report shows whether Auto began Low or stepped down to it; and how
+ *  each window was judged. */
+function autoFields() {
+  if (graphicsSetting() !== "auto") return {};
+  const { level, why } = battleQuality.matchStart;
+  return {
+    start: level,
+    startWhy: why,
+    ...(battleQuality.comfort ? { comfort: battleQuality.comfort } : {}),
+  };
+}
 /**
  * At the end of a match, tell the server how smoothly it ran on this device
  * ("arena-perf" in its log): frame rate, slowest frames, stutter, graphics
  * level. Technical numbers only (battle-perf.ts).
  */
-/** On Auto: the level this match started at, and why (battle-quality.ts),
- *  so a report shows whether Auto began Low or stepped down to it. */
-function autoStartFields() {
-  if (graphicsSetting() !== "auto") return {};
-  const { level, why } = battleQuality.matchStart;
-  return { start: level, startWhy: why };
-}
 export function reportBattlePerf() {
+  const auto = autoFields();
+  battleQuality.beginMatch();
   const summary = battlePerf.summary();
   const detail = battlePerf.detail();
   const net = netMeter.summary();
@@ -307,7 +314,7 @@ export function reportBattlePerf() {
     ...net,
     quality: battleQuality.current(),
     setting: graphicsSetting(),
-    ...autoStartFields(),
+    ...auto,
     density: renderScale(),
     // Settings → Reduce motion: no shake, fewer particles.
     reducedMotion,

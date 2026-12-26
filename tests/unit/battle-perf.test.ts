@@ -115,6 +115,13 @@ describe("battle performance meter", () => {
     expect(
       battlePerfSchema.safeParse({ ...report, startWhy: "hunch" }).success,
     ).toBe(false);
+    // Each window's verdict on Auto: digits only.
+    const auto = { ...report, comfort: "0074" };
+    expect(battlePerfSchema.safeParse(auto).success).toBe(true);
+    for (const comfort of ["", "8", "someone", "0".repeat(301)])
+      expect(battlePerfSchema.safeParse({ ...auto, comfort }).success).toBe(
+        false,
+      );
     // Nothing unexpected (like a name) gets through.
     expect(
       battlePerfSchema.safeParse({ ...report, name: "someone" }).success,
