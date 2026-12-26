@@ -13,6 +13,7 @@ import {
   marksSvg,
 } from "../../apps/client/src/skins/pattern-marks";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { isRedrawn } from "./redrawn-mythicals";
 
 // The small marks of the skins' prints have a place each on the 2.0 bodies
 // (docs/pattern-marks.md); tests/visual/pattern-marks.spec.ts looks at the
@@ -70,7 +71,12 @@ describe("the marks of a skin's print", () => {
         for (const part of PATTERN_PARTS) {
           const marks = marksOn(id, skin, dir, part);
           if (marks === "all") throw new Error("only the measuring floods");
-          if (marks.length)
+          // A Mythical drawn anew is dressed all over: no print shows on it.
+          if (marks.length && isRedrawn(skin))
+            expect(layers[part], `${skin} ${dir} ${part}`).not.toContain(
+              marksSvg(kind, marks, color),
+            );
+          else if (marks.length)
             expect(layers[part], `${skin} ${dir} ${part}`).toContain(
               marksSvg(kind, marks, color),
             );

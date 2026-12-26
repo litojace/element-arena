@@ -82,12 +82,10 @@ describe("a champion whose wings spin wears its back pieces still", () => {
       expect(BACK_PIECE_LAYER.has(id), id).toBe(true);
     // Champions without a spinning ring keep their back pieces on "wings".
     const { layers } = creatureLayers("voltkit", "up", "normal", {
-      skin: Object.keys(SKIN_ART).find(
-        (k) => SKIN_ART[k].mythic === "storm-revenant",
-      )!,
+      skin: "voltkit-arc-unit",
       stage: 2,
     });
     expect(layers.backpiece).toBe("");
-    expect(layers.wings).toMatch(/skin-awakening/);
+    expect(layers.wings).toMatch(SKIN_PIECE);
   });
 });

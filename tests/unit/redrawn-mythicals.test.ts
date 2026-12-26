@@ -1,0 +1,134 @@
+import type { CharacterId } from "@arena/shared";
+import { describe, expect, it } from "vitest";
+import { partsFor } from "../../apps/client/src/animation/assets";
+import {
+  creatureLayers,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
+import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
+import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { mainShape } from "../../apps/client/src/skins/svg-points";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { REDRAWN } from "./redrawn-mythicals";
+
+/**
+ * What every Mythical drawn anew for 2.0 keeps to: the rules its pieces from
+ * before were held to, read off the new drawing. In pixels, the visual suite
+ * looks at the same skins: face-clear (no piece on the face: a shoulder's
+ * spike, a collar), rig-crops (nothing cut off) and pattern-marks.
+ */
+const VIEWS = ["down", "left", "right", "up"] as const,
+  STAGES = [1, 2, 3] as const,
+  WORN = 'class="skin-accessory skin-tailored"',
+  HALO = "data-halo";
+type View = (typeof VIEWS)[number];
+
+const layersOf = (skin: string, dir: View, stage: number) =>
+  creatureLayers(champion(skin), dir, "normal", { skin, stage }).layers;
+const champion = (skin: string) =>
+  skin.slice(0, skin.indexOf("-")) as CharacterId;
+const orderOf = (id: CharacterId, dir: View) =>
+  dir === "down" ? frontPartOrder(id) : profilePartOrder(dir, id);
+/** How high each point of a layer's main shape is, on the canvas. */
+const heights = (svg: string) => mainShape(svg)!.map(([, y]) => y);
+const all = (layers: Record<CreaturePart, string>) =>
+  Object.values(layers).join("");
+
+describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
+  const id = champion(skin),
+    each = (look: (dir: View, stage: number, where: string) => void) => {
+      for (const dir of VIEWS)
+        for (const stage of STAGES)
+          look(dir, stage, `${skin} ${dir}, stage ${stage}`);
+    };
+
+  // Owner, 14 Dec: nothing of an angel is lost from behind or from the side;
+  // 15 Dec: every Goldmend's garment and head piece at every stage.
+  it("dresses its body and its head from every side at every stage", () => {
+    each((dir, stage, where) => {
+      const layers = layersOf(skin, dir, stage);
+      for (const part of ["body", "head"] as const)
+        expect(layers[part], `${where}: ${part}`).toContain(WORN);
+    });
+  });
+
+  it("closes a collar round its neck from every side", () => {
+    each((dir, stage, where) =>
+      expect(all(layersOf(skin, dir, stage)), where).toMatch(
+        /id="[^"]*-(?:gorget|collar)"/,
+      ),
+    );
+  });
+
+  it("shows as much from behind as from the front", () => {
+    for (const stage of STAGES) {
+      const dressed = (dir: View) => {
+        const layers = layersOf(skin, dir, stage);
+        return partsFor(id).filter((part) => layers[part]?.includes(WORN));
+      };
+      // Not what stands behind the head from the front (a veil, a crest):
+      // from behind it is one with the helm or the hood.
+      const front = dressed("down").filter((part) => part !== "earFar");
+      expect(dressed("up"), `stage ${stage}`).toEqual(
+        expect.arrayContaining(front),
+      );
+    }
+  });
+
+  // Owner, 14 Dec: "tất cả những gì thuộc về phần lưng đều phải được nằm
+  // trên phần đầu".
+  it("wears its back pieces behind the body, and over the head from behind", () => {
+    each((dir, stage, where) => {
+      const order = orderOf(id, dir),
+        layers = layersOf(skin, dir, stage);
+      const at = (part: CreaturePart) => order.indexOf(part);
+      if (!layers.backpiece?.includes(WORN)) return;
+      if (dir !== "up")
+        return expect(at("backpiece"), where).toBeLessThan(at("body"));
+      for (const part of ["body", "head", "hat"] as const)
+        expect(at("backpiece"), `${where}: over ${part}`).toBeGreaterThan(
+          at(part),
+        );
+    });
+  });
+
+  // Owner, 14 Dec: "vòng hào quang trên đầu ko được bị bộ phận phần đầu
+  // overlay". In profile the near ear's layer lies over the crest's, where the
+  // halo is: there the halo floats clear above the ear.
+  it("has no part of the head over a halo", () => {
+    each((dir, stage, where) => {
+      const order = orderOf(id, dir),
+        layers = layersOf(skin, dir, stage);
+      const on = (Object.keys(layers) as CreaturePart[]).filter((part) =>
+        layers[part].includes(HALO),
+      );
+      if (!on.length) return;
+      expect(on, where).toHaveLength(1);
+      expect(partsFor(id), `${where}: a layer its rig draws`).toContain(on[0]);
+      for (const part of ["head", "ears", "earFar", "eyes"] as const)
+        if (layers[part] && order.indexOf(part) > order.indexOf(on[0]!))
+          expect(
+            Math.max(...heights(layers[on[0]!])),
+            `${where}: clear above ${part}`,
+          ).toBeLessThan(Math.min(...heights(layers[part])));
+    });
+  });
+
+  // The stages differ in outline: what the front draws, not its colors.
+  it("draws something new at each stage", () => {
+    const outlines = STAGES.map((stage) =>
+      [...all(layersOf(skin, "down", stage)).matchAll(/ d="([^"]+)"/g)]
+        .map(([, d]) => d)
+        .sort()
+        .join(),
+    );
+    expect(new Set(outlines).size).toBe(STAGES.length);
+  });
+});
+
+it("halos are marked, or the test of them would be empty", () => {
+  const halos = REDRAWN.filter(({ id }) => SKIN_ART[id]!.goldmend).filter(
+    ({ id }) => all(layersOf(id, "down", 3)).includes(HALO),
+  );
+  expect(halos.length).toBeGreaterThan(0);
+});

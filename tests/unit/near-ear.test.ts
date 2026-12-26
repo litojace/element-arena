@@ -11,6 +11,7 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { isRedrawn } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 
@@ -68,6 +69,8 @@ describe("the near ear and a hat", () => {
     ["glacelle", "glacelle-alma-mexicana"] as const,
     ["coilemur", "coilemur-hon-viet"] as const,
     ["pyranda", "pyranda-chestnut-grove"] as const,
+    ["voltkit", "voltkit-goldmend"] as const,
+    ["voltkit", "voltkit-stormcrown"] as const,
   ])("%s wears %s behind it", (id, skin) => {
     for (const dir of ["left", "right"] as const) {
       const { ears, earFar } = drawn(id, dir, skin);
@@ -89,7 +92,8 @@ describe("the near ear and a hat", () => {
   // An ear covers no halo and no flower, and a bare head has nothing to hide it.
   it.each([
     ...collection("astral-court"),
-    ...collection("goldmend"),
+    // Drawn anew, its veil lies behind the ear: held to the list above.
+    ...collection("goldmend").filter(([, skin]) => !isRedrawn(skin)),
     ...collection("moonlit-tea"),
     ...EARED.map((id) => [id] as const),
   ])("%s %s: nothing is drawn twice", (id, skin?: string) => {

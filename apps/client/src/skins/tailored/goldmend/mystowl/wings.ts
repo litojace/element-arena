@@ -1,5 +1,6 @@
 import { mixHex } from "../../../../champion-markings";
 import { flat, line } from "../../../../champion-redesign/kit";
+import { onTheWing } from "../../../carry-strap";
 import { paired } from "../../pair";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { fringe, type Fringe } from "../../vestment/feathers";
@@ -87,5 +88,6 @@ const wing = (k: Kit, name: string, { dir, stage }: TailorView) => {
 };
 export const wings = (view: TailorView): TailoredLayer => ({
   keep: "",
-  over: (k) => paired(view.dir, wing(k, "f", view), wing(k, "g", view)),
+  over: (k) =>
+    onTheWing(paired(view.dir, wing(k, "f", view), wing(k, "g", view))),
 });

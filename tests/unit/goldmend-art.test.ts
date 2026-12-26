@@ -21,6 +21,7 @@ import {
   creatureParts,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * The Goldmend Mythicals' art (first pass): every view at every Awakening
@@ -30,6 +31,9 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
  * champion keeps its own anatomy colours under the glaze.
  */
 const IDS = Object.keys(GOLDMEND_LOOK) as CharacterId[];
+
+/** One drawn anew has other pieces (redrawn-mythicals.test.ts). */
+const asBefore = (id: CharacterId) => !isRedrawn(`${id}-goldmend`);
 
 const VIEWS = ["down", "left", "right", "up"] as const;
 
@@ -131,7 +135,7 @@ describe("Goldmend art", () => {
   // drawn from the front is drawn from behind and from the side too (the
   // first draft lost Halcyra's wings from behind, and drew Pangrove's olive
   // sprig off its tail there).
-  it.each(Object.keys(GOLDMEND_CONCEPTS) as CharacterId[])(
+  it.each((Object.keys(GOLDMEND_CONCEPTS) as CharacterId[]).filter(asBefore))(
     "draws %s's angel from behind and the side as from the front",
     (id) => {
       for (const stage of [2, 3]) {
@@ -236,7 +240,7 @@ describe("Goldmend art", () => {
     const order = (dir: (typeof VIEWS)[number], id: CharacterId) =>
       dir === "down" ? creatureParts : profilePartOrder(dir, id);
 
-    it.each(IDS)(
+    it.each(IDS.filter(asBefore))(
       "gives %s its own head piece from the front and the side",
       (id) => {
         for (const dir of ["down", "left", "right"] as const) {
@@ -257,7 +261,7 @@ describe("Goldmend art", () => {
     // view and stage, and none of it under the ears. That layer is one the
     // battle rig draws (partsFor): the hat layer only exists in the rig for
     // an animated crest, and a halo there vanished in battle.
-    it.each(HALOS)(
+    it.each(HALOS.filter(asBefore))(
       "draws all of %s's halo over every part of the head",
       (id) => {
         const HEAD_LAYERS = [

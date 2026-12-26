@@ -64,8 +64,8 @@ const haft = (top: number) =>
 
 /** How it leans out of the paw, how long it is and how large at each stage. */
 const HELD = {
-  down: { at: "translate(62 154) rotate(-45)", haft: 55 },
-  up: { at: "translate(138 154) rotate(45)", haft: 55 },
+  down: { at: "translate(62 154) rotate(-45)", haft: 53 },
+  up: { at: "translate(138 154) rotate(45)", haft: 53 },
   left: { at: "translate(70 154) rotate(-58)", haft: 48 },
 } as const;
 const SIZE = [0.86, 0.94, 1] as const;
