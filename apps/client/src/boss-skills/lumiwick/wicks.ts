@@ -22,8 +22,8 @@ const BOWL = 34;
 const SAG = 16;
 /** The backdraft: how far apart its flames rise, and how tall they are (px). */
 const BACKDRAFT = {
-  grand: { apart: 50, tall: 86 },
-  light: { apart: 90, tall: 38 },
+  grand: { apart: 50, tall: 82 },
+  light: { apart: 90, tall: 32 },
 };
 /** And how many scraps of paper fly, out of all of them together. */
 const SCRAPS = { high: 28, low: 12 };

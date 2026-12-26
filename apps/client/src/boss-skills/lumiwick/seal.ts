@@ -27,8 +27,9 @@ const SEAL = {
 };
 /** It softens and spreads by this much before it goes. */
 const SPREADS = { full: 0.1, low: 0.05 };
-/** The fire along the rim: how far apart its flames rise, and how tall. */
-const RIM = { full: { apart: 84, tall: 42 }, low: { apart: 90, tall: 24 } };
+/** The fire along the rim: how far apart its flames rise, and how tall. They
+ * stand on burning wax as gold as they are: that is their bed. */
+const RIM = { full: { apart: 54, tall: 50 }, low: { apart: 90, tall: 46 } };
 /** Drops of wax it throws up. */
 const DROPS = { full: 6, low: 0 };
 /** The candle's top as painted, tall and burnt down (px). */
@@ -125,6 +126,7 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
   });
   lanternRing(stage, {
     ...{ x: c.x, y: c.y, r: c.radius, ...RIM[grade], seed: c.id },
+    bare: true,
     high: smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34)),
   });
   kept.beads ??= thrownRound(

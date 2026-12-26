@@ -21,6 +21,8 @@ export interface Ring {
   high?: number;
   /** How far apart they rise (px). */
   apart: number;
+  /** Without the low fire that joins them: they stand on what burns itself. */
+  bare?: boolean;
   seed: number;
   time: number;
   tones: FireTones;
@@ -136,7 +138,7 @@ export function fireRing(fx: Fx, o: Ring) {
   };
   const run = placesRound(o.r, fx.lavish ? RUN.apart : RUN.low),
     runs = RUN.tall * Math.min(1, 0.2 + (0.8 * o.tall) / RUN.from);
-  for (const spot of run.spots) {
+  for (const spot of o.bare ? [] : run.spots) {
     if (spot.grown < 0.05) continue;
     const front = Math.abs(Math.cos(spot.a)) < 0.75;
     add(

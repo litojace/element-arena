@@ -1,0 +1,90 @@
+# Fire in skills
+
+Every flame a champion or a boss burns with is drawn from one family of painted
+fire (version 2.0; owner, 25 Dec: "t thấy cách vẽ lửa của dàn skill mới cả tướng
+và boss chưa được đẹp"). Before you draw a fire, use this. Don't draw a tongue of
+your own: outlined tongues side by side read as teeth.
+
+## What good fire looks like
+
+- **One body.** A bed of fire that never breaks, out of which tongues rise at
+  clearly different heights and widths, merging at the foot. Never a row of the
+  same clump, and never a foot that ends in a flat cut or a pale round.
+- **A hot heart low, a deep edge high.** The heart starts a little above the
+  foot, golden, pale only in its middle.
+- **An outline only round the whole**, thin, and none at all where the scene is
+  dark (Lumiwick's terrace): there it reads as mud.
+- **It goes up.** Licks split, curl, come loose and burn out. The loop has no
+  seam, and no two flames side by side are on the same beat.
+- **It goes out as a flame.** It fades while it still has a flame's shape. It is
+  never squashed to a streak, and never blinks.
+- **The danger zone's edge stays as clear as before.** Fire stands inside it.
+  Whoever stands behind a flame is seen through it.
+
+## Whose fire it is
+
+Shape and tempo first, color second (`fire/shapes.ts`, `fire/tones.ts`).
+
+| `burns`  | Whose    | How it burns                                            | Pictures a second |
+| -------- | -------- | ------------------------------------------------------- | ----------------- |
+| `molten` | Cindrake | thick and heavy, few broad licks, torn like lava        | 13                |
+| `coals`  | Pyranda  | short, ragged and crackling, sparks jumping off it      | 18                |
+| `ghost`  | Duskveil | slow, thin and cold, drawn out into threads that let go | 10                |
+| `candle` | Lumiwick | soft, rounded, golden tongues that lean and breathe     | 11                |
+
+A skin recolors its champion's fire: `fireTones(color, burns)`. A warm color
+burns in the owner's own tones, a cold one in tones made from it. Cindrake's
+ultimate stays sunfire, whatever it wears.
+
+## Drawing one
+
+Everything goes through the effects engine (`fx.picture`), so the graphics
+levels, the budgets and Reduce motion see it.
+
+| Use                                  | For                                                                |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `fireRing` (`fire/ring.ts`)          | a wall of fire round an edge: runs all the way, near side over far |
+| `flamesTogether` (`fire/burning.ts`) | flames that are one body, wherever you put them                    |
+| `flameTrail`                         | what flies: a round head with its fire streaming back              |
+| `flameAlone`                         | one flame by itself                                                |
+| `fireColumn`                         | a pillar, as tall as you like                                      |
+| `fireBreath`                         | fire breathed out over the floor (Crest Flare)                     |
+| `fireBed`                            | burning coals lying on the floor                                   |
+
+`flameTongue`, `flameTail` and `flare` in `ultimate-fx/flames.ts` are the short
+ways to them for a skill. Lumiwick's rings go through `lanternRing`
+(`boss-skills/lumiwick/lantern-fire.ts`).
+
+- `seed` tells flames apart. Never work it out from a place or a size: a flame
+  that moves would then turn into another one at every step.
+- Low draws fewer flames, lower ones, and no dark edge. Reduce motion stands
+  still on one picture and fades. Neither is ever without its fire.
+
+## Painting it
+
+The four sheets are painted by a script, as heat in grays, and shipped as
+pictures. Behind the loading screen each gets the colors of the fires that
+match can have (`fire/fight-fire.ts`), so nothing is painted in the fight. A
+new fire, or a champion who burns, is added to `firesOf` there.
+
+```bash
+npx tsx scripts/fire/paint/build.ts            # all four
+npx tsx scripts/fire/paint/build.ts molten     # one
+```
+
+`scripts/fire/paint/manners.ts` is how each one burns; `forms.ts` is what they
+share (the noise that loops, the tones, how a foot melts into the floor). Sizes
+the painter and the game both need are in `fire/shapes.ts`. Commit
+`fire/sheet/` with the change. When the script says
+"cut off by its box", a flame touches the edge of its picture: make that box
+larger.
+
+## Checking it
+
+- `tests/unit/fire.test.ts`: a picture for every beat, no flame that jumps as it
+  moves or as a ring grows, no bare stretch in a ring, colors.
+- Film it: `scripts/ult-video/` for a champion, `scripts/boss-skills/film.ts`
+  for a boss, at every graphics level and with Reduce motion.
+- Budgets: `tests/visual/effect-budget.spec.ts` and
+  `tests/visual/boss-effect-budget.spec.ts`; `scripts/boss-skills/heaviest.ts`
+  names what an attack's heaviest frame is made of.

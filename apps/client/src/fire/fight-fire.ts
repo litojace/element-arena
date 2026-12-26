@@ -9,8 +9,11 @@ import { coldFire } from "../skill-fx/duskveil/cold-flame";
 import { prepareFires } from "./fire-sheet";
 import { COALS, FIRE, fireTones, type FireTones } from "./tones";
 
-/** The most pictures of fire a frame of a fight shows at once. */
-const PICTURES = 128;
+/**
+ * About the most pictures of fire on one frame: three blasts of Chestnut Storm
+ * at once. A fuller one makes a few more, of the same texture.
+ */
+const PICTURES = 160;
 /** What each champion that burns can set alight, in a color of its own. */
 const FIRES: Partial<Record<string, (color: number) => FireTones[]>> = {
   // Its ultimate burns as the sun does, whatever it wears.

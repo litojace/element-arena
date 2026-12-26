@@ -6,7 +6,7 @@ import { LANTERN_FIRE } from "./palette";
 
 type LanternRing = Pick<
   Ring,
-  "x" | "y" | "r" | "tall" | "apart" | "high" | "seed" | "ceiling"
+  "x" | "y" | "r" | "tall" | "apart" | "high" | "seed" | "ceiling" | "bare"
 >;
 
 /** A ring of its fire, out to `r`: what no camera sees is left out. */

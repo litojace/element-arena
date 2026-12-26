@@ -30,8 +30,7 @@ export const COALS: FireTones = {
   pale: 0xffeba6,
 };
 
-/** A warm one burns as its owner's does, a skin's
- * cold one in its own tones. */
+/** A warm one burns as its owner's does, a skin's cold one in its own tones. */
 const toned = (color: number, burns: Burns): FireTones =>
   color >> 16 > (color & 0xff) * 1.4
     ? burns === "coals"
