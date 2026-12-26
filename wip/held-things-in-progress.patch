@@ -983,6 +983,21 @@ index cfb9fb43..ff559700 100644
  
  /** For a review and the tests: puts them on, as the game will. */
  export const offerWaiting = () => {
+diff --git a/docs/costume-tailoring.md b/docs/costume-tailoring.md
+index 24665436..87848bc4 100644
+--- a/docs/costume-tailoring.md
++++ b/docs/costume-tailoring.md
+@@ -146,6 +146,10 @@ over it hid the arm that casts.
+ - `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
+   out. What hangs down from the fist keeps the paw's lean upright and is drawn
+   hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
++- On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
++  lean from the thing itself, a part of the way up from its foot. A short sleeve
++  leaves a bare `forearm` of the champion's own; a handle that goes up behind the
++  cuff is `behindCuff`.
+ - A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
+   With the palm up the thumb is on the far side: it shows only from behind.
+ - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
 diff --git a/docs/fashion-collections.md b/docs/fashion-collections.md
 index 93def183..1a53b69e 100644
 --- a/docs/fashion-collections.md
@@ -1620,6 +1635,54 @@ index 13dbf9c5..67300165 100644
 +/** Whether a skin of any rarity wears a tailored costume, which draws all it
 + * carries itself: none of the props of the drawing before it is left. */
 +export const isTailored = (skin: string) => TAILORED.has(skin);
+diff --git a/tests/unit/tailored-hands.test.ts b/tests/unit/tailored-hands.test.ts
+index 47dcf1a8..b9581059 100644
+--- a/tests/unit/tailored-hands.test.ts
++++ b/tests/unit/tailored-hands.test.ts
+@@ -9,6 +9,7 @@ import type {
+ import {
+   closedOn,
+   gripOf,
++  gripOn,
+ } from "../../apps/client/src/skins/tailored/closed-paw";
+ import {
+   onOpenPalm,
+@@ -73,6 +74,35 @@ describe("a closed paw", () => {
+     expect(gripOf({ dir, arm })).toEqual({ knuckles, tips });
+   });
+ 
++  it("takes its place and its lean from a straight thing, thumb to the tip", () => {
++    expect(gripOn([100, 160], [100, 100], 0.25)).toEqual({
++      at: [100, 145],
++      lean: 0,
++    });
++    // Held level, its tip to the viewer's right.
++    expect(gripOn([80, 150], [120, 150], 0.5)).toEqual({
++      at: [100, 150],
++      lean: 90,
++    });
++  });
++
++  it("closes over the cuff, or under it on a handle that goes up behind", () => {
++    const drawnIn = (behindCuff: boolean) => {
++      const layer = closedOn(
++          { dir: "down", arm: "armR" },
++          { fur: FUR, at: [135, 155], lean: 20, wrist: [136, 144], behindCuff },
++          () => "<handle/>",
++        ),
++        k = definitions("cuff");
++      return {
++        under: layer.under!(k).includes("<handle/>"),
++        over: layer.over!(k).includes("<handle/>"),
++      };
++    };
++    expect(drawnIn(false)).toEqual({ under: false, over: true });
++    expect(drawnIn(true)).toEqual({ under: true, over: false });
++  });
++
+   const drawn = (whose: HandOf) => {
+     const layer = closedOn(
+       whose,
 diff --git a/tests/unit/tailored-mirror.test.ts b/tests/unit/tailored-mirror.test.ts
 index d7a80cfe..e0bcc1d6 100644
 --- a/tests/unit/tailored-mirror.test.ts
