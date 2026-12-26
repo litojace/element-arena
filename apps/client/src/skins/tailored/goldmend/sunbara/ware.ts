@@ -1,5 +1,6 @@
 import { fabric } from "../../fabric";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Dawnglaze: white ware, a glaze as yellow as first light, and bath linen. */
 export const WARE: Porcelain = {
@@ -10,6 +11,10 @@ export const WARE: Porcelain = {
   light: "#fffdf0",
 };
 export const INK = "#4a2f1a";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#f7ecdf", mid: "#efddcb", deep: "#bea995", ink: "#4a2e18" },
+};
 export const LINEN = fabric("cotton", "#fff9ec", {
     light: "#ffffff",
     deep: "#c9b08c",

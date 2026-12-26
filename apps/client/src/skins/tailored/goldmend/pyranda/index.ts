@@ -10,7 +10,7 @@ import { headgear } from "./lid";
 import { plates } from "./plates";
 import { cape, collar, hostRobe } from "./robe";
 import { everwarm } from "./teapot";
-import { CREAM, INK, PERSIMMON, WARE } from "./ware";
+import { CREAM, INK, PERSIMMON, WARE, MITT } from "./ware";
 
 const SLEEVE: SleeveCut = {
   fabric: CREAM,
@@ -42,6 +42,7 @@ export const EMBERKILN: TailoredCostume = {
         poses: PYRANDA_ARMS,
         sleeve: SLEEVE,
         thing: everwarm(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

@@ -37,13 +37,13 @@ const haft = (k: Kit, top: number) =>
     rim: 0.9,
   });
 const HELD = {
-  down: { at: [85, 149], lean: -66, haft: 42 },
-  up: { at: [115, 149], lean: 66, haft: 42 },
-  left: { at: [66, 150], lean: -62, haft: 30 },
+  down: { at: [85, 149], lean: -66, haft: 42, size: 1 },
+  up: { at: [115, 149], lean: 66, haft: 42, size: 1 },
+  left: { at: [66, 152], lean: -86, haft: 28, size: 0.93 },
 } as const;
 const SIZE = [0.86, 0.96, 1.06] as const;
 export const mace = ({ dir, stage }: TailorView): Weapon => {
-  const { at, lean, haft: long } = HELD[dir],
+  const { at, lean, haft: long, size } = HELD[dir],
     grip = `translate(${at.join(" ")}) rotate(${lean})`;
   return {
     grip,
@@ -53,7 +53,7 @@ export const mace = ({ dir, stage }: TailorView): Weapon => {
           haft(k, -long) +
             group(
               head(k, stage),
-              `translate(0 ${-long - 8}) scale(${SIZE[stage - 1]})`,
+              `translate(0 ${-long - 8}) scale(${SIZE[stage - 1]! * size})`,
             ),
           grip,
         ),

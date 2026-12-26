@@ -1,8 +1,8 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
-import { gloss, goldLine, goldRod, tile } from "../../vestment/porcelain";
+import { haft, type Held } from "../../vestment/held";
+import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { INK, WARE } from "./ware";
 
 /**
@@ -43,26 +43,23 @@ const cup = (k: Kit, stage: number) =>
   ) +
   goldLine(LIP, 2);
 const HELD = {
-  down: { at: [86, 149], lean: -58, handle: 40 },
-  up: { at: [114, 149], lean: 58, handle: 40 },
-  left: { at: [66, 150], lean: -56, handle: 28 },
+  down: { at: [86, 149], lean: -58, handle: 40, size: 1 },
+  up: { at: [114, 149], lean: 58, handle: 40, size: 1 },
+  left: { at: [66, 152], lean: -76, handle: 29, size: 0.95 },
 } as const;
 const SIZE = [0.94, 1.04, 1.14] as const;
-export const ladle =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean, handle } = HELD[dir],
-      size = SIZE[stage - 1]!,
-      turn = dir === "up" ? -1 : 1;
-    return heldUp(
+export const ladle = ({ dir, stage }: TailorView): Held => {
+  const { at, lean, handle, size: far } = HELD[dir],
+    size = SIZE[stage - 1]! * far,
+    turn = dir === "up" ? -1 : 1;
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: handle, below: 18, thick: 5.4 }) +
       group(
-        goldRod(`M0 18V${-handle}`, INK, 5.4) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          group(
-            cup(k, stage),
-            `translate(0 ${-handle}) rotate(${-lean}) scale(${size * turn} ${size}) translate(-10 0)`,
-          ),
-        `translate(${at.join(" ")}) rotate(${lean})`,
+        cup(k, stage),
+        `translate(0 ${-handle}) rotate(${-lean}) scale(${size * turn} ${size}) translate(-10 0)`,
       ),
-    );
   };
+};

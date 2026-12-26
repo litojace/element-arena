@@ -7,7 +7,7 @@ import { slipper } from "../../vestment/slipper";
 import { back, cloudCape, collar, weatherCoat } from "./coat";
 import { headgear } from "./hat";
 import { stormGlass } from "./storm-glass";
-import { CLOUD, INK, STORM, WARE } from "./ware";
+import { CLOUD, INK, STORM, WARE, MITT } from "./ware";
 
 /** Wide sleeves white as a cloud, the storm showing at the hem. */
 const SLEEVE: SleeveCut = {
@@ -36,6 +36,7 @@ export const ARCGLAZE: TailoredCostume = {
         poses: ARM_POSES.coilemur,
         sleeve: SLEEVE,
         thing: stormGlass(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

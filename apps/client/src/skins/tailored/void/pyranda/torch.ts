@@ -49,16 +49,16 @@ const haft = (k: Kit, top: number) =>
     rim: 0.8,
   });
 const HELD = {
-  down: { at: [86, 149], lean: -60, haft: 36 },
-  up: { at: [114, 149], lean: 60, haft: 36 },
+  down: { at: [86, 149], lean: -60, haft: 36, size: 1 },
+  up: { at: [114, 149], lean: 60, haft: 36, size: 1 },
   // Held low before it: the flame stays off its nose.
-  left: { at: [69, 147], lean: -72, haft: 25 },
+  left: { at: [69, 149], lean: -94, haft: 26, size: 0.9 },
 } as const;
 /** How much of the lean the bowl keeps: coals must not fall out. */
 const UPRIGHT = 0.45;
 const SIZE = [0.74, 0.82, 0.9] as const;
 export const torch = ({ dir, stage }: TailorView): Weapon => {
-  const { at, lean, haft: long } = HELD[dir],
+  const { at, lean, haft: long, size } = HELD[dir],
     grip = `translate(${at.join(" ")}) rotate(${lean})`;
   return {
     grip,
@@ -68,7 +68,7 @@ export const torch = ({ dir, stage }: TailorView): Weapon => {
           haft(k, -long) +
             group(
               head(k, stage),
-              `translate(0 ${-long}) rotate(${-lean * (1 - UPRIGHT)}) scale(${SIZE[stage - 1]}) translate(0 -8)`,
+              `translate(0 ${-long}) rotate(${-lean * (1 - UPRIGHT)}) scale(${SIZE[stage - 1]! * size}) translate(0 -8)`,
             ),
           grip,
         ),

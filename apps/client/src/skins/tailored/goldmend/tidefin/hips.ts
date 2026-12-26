@@ -65,11 +65,14 @@ const buckle = (k: Kit, at: string) =>
       ),
     at,
   );
-/** Under the gown's edge: from the front a pair, in profile the near one. */
-export const hipFins = (k: Kit, dir: TailorView["dir"]) =>
-  dir === "left"
-    ? group(fin(k, "fn"), "translate(-4 0)")
-    : fin(k, "fr") + mirrored(fin(k, "fl"));
+/** In profile the near one, on the gown. */
+export const nearFin = (k: Kit) => group(fin(k, "fn"), "translate(-4 0)");
+/**
+ * From the front and from behind a pair, one with each leg: there they are
+ * under the paws, and the one that holds the ewer stays in sight.
+ */
+export const legFin = (k: Kit, leg: "legL" | "legR") =>
+  leg === "legR" ? fin(k, "fr") : mirrored(fin(k, "fl"));
 export const belt = (k: Kit, dir: TailorView["dir"]) =>
   goldwork(
     k,

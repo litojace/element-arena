@@ -1,14 +1,8 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
-import {
-  gloss,
-  goldLine,
-  goldRod,
-  goldwork,
-  tile,
-} from "../../vestment/porcelain";
+import { haft, type Held } from "../../vestment/held";
+import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
 import { HEARTH_FIRE, INK, WARE } from "./ware";
 
 /**
@@ -63,25 +57,23 @@ const pot = (k: Kit, stage: number) =>
   );
 /** Where the paw has the handle, how it leans, and how long it is. */
 const HELD = {
-  down: { at: [88, 149], lean: -74, handle: 34 },
-  up: { at: [112, 149], lean: 74, handle: 34 },
-  left: { at: [69, 147], lean: -76, handle: 25 },
+  down: { at: [88, 149], lean: -74, handle: 34, size: 1 },
+  up: { at: [112, 149], lean: 74, handle: 34, size: 1 },
+  left: { at: [69, 149], lean: -96, handle: 26, size: 0.93 },
 } as const;
 const SIZE = [0.82, 0.92, 1] as const;
-export const everwarm =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean, handle } = HELD[dir],
-      turn = dir === "up" ? -1 : 1;
-    return heldUp(
+export const everwarm = ({ dir, stage }: TailorView): Held => {
+  const { at, lean, handle, size: far } = HELD[dir],
+    size = SIZE[stage - 1]! * far,
+    turn = dir === "up" ? -1 : 1;
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: handle, below: 13, thick: 5.4 }) +
       group(
-        goldRod(`M0 13V${-handle}`, INK, 5.4) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          group(
-            pot(k, stage),
-            `translate(0 ${-handle}) rotate(${-lean}) scale(${SIZE[stage - 1]! * turn} ${SIZE[stage - 1]}) translate(-12 -5)`,
-          ),
-        `translate(${at.join(" ")}) rotate(${lean})`,
+        pot(k, stage),
+        `translate(0 ${-handle}) rotate(${-lean}) scale(${size * turn} ${size}) translate(-12 -5)`,
       ),
-    );
   };
+};

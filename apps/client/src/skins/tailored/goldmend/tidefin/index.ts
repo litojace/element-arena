@@ -6,8 +6,9 @@ import { vestedArms } from "../../vestment/arms";
 import { slipper } from "../../vestment/slipper";
 import { ewer } from "./ewer";
 import { headgear } from "./head";
+import { legFin } from "./hips";
 import { back, collar, gown, mantle } from "./robe";
-import { FOAM, INK, JADE, WARE } from "./ware";
+import { FOAM, INK, JADE, WARE, MITT } from "./ware";
 
 /** Wide sleeves, the sea showing in them. */
 const SLEEVE: SleeveCut = {
@@ -39,10 +40,19 @@ export const CELADON_TIDE: TailoredCostume = {
         poses: ARM_POSES.tidefin,
         sleeve: SLEEVE,
         thing: ewer(view),
+        mitt: MITT,
       }),
       ...headgear(view),
-      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
-      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
+      legL: {
+        over: (k) =>
+          (side ? "" : legFin(k, "legL")) +
+          slipper(k, "shoe", side ? 88 : 83, WARE),
+      },
+      legR: {
+        over: (k) =>
+          (side ? "" : legFin(k, "legR")) +
+          slipper(k, "shoe", side ? 112 : 117, WARE),
+      },
       ...dressedChest(view, {
         garment: gown(view),
         shoulders: mantle(view),

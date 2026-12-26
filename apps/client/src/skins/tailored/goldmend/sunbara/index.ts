@@ -8,7 +8,7 @@ import { back } from "./dawn";
 import { headgear } from "./hat";
 import { ladle } from "./ladle";
 import { bathrobe, clouds, collar } from "./robe";
-import { INK, LINEN, ROSE, WARE } from "./ware";
+import { INK, LINEN, ROSE, WARE, MITT } from "./ware";
 
 const SLEEVE: SleeveCut = {
   fabric: LINEN,
@@ -39,6 +39,7 @@ export const DAWNGLAZE: TailoredCostume = {
         poses: SUNBARA_ARMS,
         sleeve: SLEEVE,
         thing: ladle(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 86 : 79, WARE) },

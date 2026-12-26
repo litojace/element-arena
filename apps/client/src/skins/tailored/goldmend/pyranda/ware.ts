@@ -1,5 +1,6 @@
 import { fabric } from "../../fabric";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Emberkiln: white ware under a persimmon glaze, and silk of the same. */
 export const WARE: Porcelain = {
@@ -10,6 +11,10 @@ export const WARE: Porcelain = {
   light: "#ffe0b0",
 };
 export const INK = "#40241f";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#c89e92", mid: "#9f7469", deep: "#6f4138", ink: "#4a1a12" },
+};
 export const CREAM = fabric("silk", "#fdf3e6", {
     light: "#ffffff",
     deep: "#bfa294",

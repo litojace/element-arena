@@ -45,15 +45,15 @@ const haft = (k: Kit, top: number) =>
     rim: 0.8,
   });
 const HELD = {
-  down: { at: [64, 155], lean: -34, haft: 40 },
-  up: { at: [136, 155], lean: 34, haft: 40 },
-  left: { at: [71, 156], lean: -57, haft: 32 },
+  down: { at: [64, 155], lean: -34, haft: 40, size: 1 },
+  up: { at: [136, 155], lean: 34, haft: 40, size: 1 },
+  left: { at: [71, 156], lean: -82, haft: 30, size: 0.93 },
 } as const;
 const SIZE = [0.8, 0.9, 1] as const;
 export const fork = ({ dir, stage }: TailorView): Weapon => {
-  const { at, lean, haft: long } = HELD[dir],
+  const { at, lean, haft: long, size: far } = HELD[dir],
     grip = `translate(${at.join(" ")}) rotate(${lean})`,
-    size = SIZE[stage - 1]!;
+    size = SIZE[stage - 1]! * far;
   return {
     grip,
     held: (k) =>
