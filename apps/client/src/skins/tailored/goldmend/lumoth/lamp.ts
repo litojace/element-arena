@@ -43,8 +43,8 @@ const lamp = (k: Kit, stage: number) =>
   beads([[0, 33]], 2.8);
 const CROOK = "M0 16V-34Q0 -52 -15 -52Q-28 -51 -26.6 -39";
 const HELD = {
-  down: { at: [63, 152], lean: -22 },
-  up: { at: [137, 152], lean: 22 },
+  down: { at: [64.4, 145.8], lean: -22 },
+  up: { at: [135.6, 145.8], lean: 22 },
   left: { at: [71, 153], lean: -40 },
 } as const;
 const SIZE = [0.86, 0.96, 1.06] as const;

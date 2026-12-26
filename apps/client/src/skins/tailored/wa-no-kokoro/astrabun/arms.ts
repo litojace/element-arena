@@ -25,17 +25,18 @@ const { hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = sleevesPawOut(SLEEVE, {
   front: hold!,
   side: holdSide!,
-  long: 0.66,
+  long: 0.55,
+  longNear: 0.66,
 });
 /** The stand rests on the open palm. */
 const STAND: Record<"down" | "left", OnPalm> = {
-  down: { palm: [55, 153], wrist: [62, 140] },
-  left: { palm: [60, 156], wrist: [65, 141] },
+  down: { palm: [61.5, 147.9], wrist: [68.5, 134.9] },
+  left: { palm: [65.8, 151], wrist: [70.8, 136] },
 };
 /** From the stand's tray down to its foot. */
 const STAND_TALL = 13.4;
 const dumplings = (view: TailorView): TailoredLayers =>
-  onOpenPalm(view, STAND, { fur: PAW, size: 1.15 }, (k, [x, y]) =>
+  onOpenPalm(view, STAND, { fur: PAW }, (k, [x, y]) =>
     slungProp("dango", dangoStand(k, { at: [x, y - STAND_TALL] })),
   );
 export const arms = (view: TailorView): TailoredLayers => {
@@ -51,12 +52,12 @@ export const arms = (view: TailorView): TailoredLayers => {
         fur: PAW,
         ink: INK,
         wood: { base: "#b98a4c", ink: "#3b2412" },
-        at: [133.4, 158],
+        at: [139, 147.8],
         lean: 21,
-        wrist: [135.4, 144],
+        wrist: [135.4, 136.6],
         handle: [
-          [142, 137],
-          [131.4, 164.8],
+          [147, 132],
+          [133.7, 164.6],
         ],
       }),
     });

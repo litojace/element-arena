@@ -56,7 +56,6 @@ const heldPuppet = (p: Puppet, dir: HandOf["dir"]) => {
     at: p.paw,
     lean: way * -24,
     wrist: p.wrist,
-    size: 0.9,
   };
   return closedOn({ dir, arm: dir === "up" ? "armR" : "armL" }, paw, (k) =>
     heldUp(

@@ -120,7 +120,6 @@ const holdingMask = (
       at: stick.at,
       wrist: stick.wrist,
       lean: leanOf(stick),
-      size: 0.9,
     },
     (k) =>
       heldUp(

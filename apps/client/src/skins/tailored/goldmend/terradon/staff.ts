@@ -35,10 +35,10 @@ const bowl = (k: Kit) =>
   }) + goldwork(k, "lip", "M-15 -9.6H15V-5.4H-15Z", [-14, -10, 14, -5]);
 const SIZE = [0.92, 1.02, 1.12] as const;
 const HELD = {
-  down: { at: [61, 153], lean: -50, size: 1 },
-  up: { at: [139, 153], lean: 50, size: 1 },
+  down: { at: [62, 149.5], lean: -50, size: 1 },
+  up: { at: [138, 149.5], lean: 50, size: 1 },
   // Low before it, so the crown stays clear of the chin at any sway.
-  left: { at: [68, 157], lean: -95, size: 0.8 },
+  left: { at: [69.4, 153.6], lean: -100, size: 0.8 },
 } as const;
 export const firstPine = ({ dir, stage }: TailorView): Held => {
   const { at, lean, size } = HELD[dir];

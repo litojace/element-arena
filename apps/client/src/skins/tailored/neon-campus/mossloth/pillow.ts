@@ -1,7 +1,7 @@
 import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
-import { gripOf } from "../../closed-paw";
+import { hangingFrom } from "../../closed-paw";
 import { clothFill } from "../../fabric";
 import { inPawOut } from "../../paw-out";
 import { star } from "../../stars-stripes/props/star";
@@ -39,9 +39,19 @@ interface Carried {
   lean: number;
 }
 const CARRIED: Record<RedesignView, Carried> = {
-  down: { at: [54, 144], wrist: [64, 138], hangs: [46, 157], lean: 7 },
-  left: { at: [57, 145], wrist: [66.5, 138], hangs: [49, 158], lean: 7 },
-  up: { at: [146, 144], wrist: [136, 138], hangs: [154, 157], lean: -7 },
+  down: {
+    at: [60.5, 138.9],
+    wrist: [68.5, 128.4],
+    hangs: [52.5, 151.9],
+    lean: 7,
+  },
+  left: { at: [62.8, 140], wrist: [71.8, 129], hangs: [54.8, 153], lean: 7 },
+  up: {
+    at: [139.5, 138.9],
+    wrist: [131.5, 128.4],
+    hangs: [147.5, 151.9],
+    lean: -7,
+  },
 };
 const SIZE = 0.86;
 /**
@@ -49,17 +59,17 @@ const SIZE = 0.86;
  * knuckles up.
  */
 export const carriedPillow = (view: TailorView): TailoredLayers => {
-  const { at, wrist, hangs, lean } = CARRIED[view.dir];
-  const { knuckles } = gripOf({
+  const { at, wrist, hangs, lean: tilt } = CARRIED[view.dir];
+  const lean = hangingFrom({
     dir: view.dir,
     arm: view.armsDir === "up" ? "armR" : "armL",
   });
-  return inPawOut(view, { ...PAW, at, wrist, lean: -90 * knuckles }, (k) =>
+  return inPawOut(view, { ...PAW, at, wrist, lean }, (k) =>
     slungProp(
       "pillow",
       group(
         pillow(k),
-        `translate(${hangs.join(" ")}) rotate(${lean}) scale(${SIZE})`,
+        `translate(${hangs.join(" ")}) rotate(${tilt}) scale(${SIZE})`,
       ),
     ),
   );

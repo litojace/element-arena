@@ -21,19 +21,19 @@ const sleeves = sleevesPawOut(
 );
 const staff = stickInPaw(
   "lamp-staff",
-  { ...PAW, size: 0.94 },
+  PAW,
   {
     down: {
-      foot: [62, 170],
-      top: [30, 108],
-      at: [55, 153.4],
-      wrist: [61, 140],
+      foot: [70.3, 161.8],
+      top: [38.3, 99.8],
+      at: [63.3, 145.2],
+      wrist: [67.5, 134.9],
     },
     left: {
-      foot: [64, 169],
-      top: [24, 114],
-      at: [56, 153.6],
-      wrist: [64, 140],
+      foot: [74.6, 158.8],
+      top: [26.6, 109.6],
+      at: [64.2, 145.2],
+      wrist: [69.8, 135],
     },
   },
   lampStaff,
