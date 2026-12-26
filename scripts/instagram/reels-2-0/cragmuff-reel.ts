@@ -2,11 +2,10 @@
  * Four friends against Cragmuff, one thing at a time.
  *
  * 1. "HIDE BEHIND A PILLAR.": it goes for Halcyra, the north-east pillar
- *    (1065, 305) between them, bonks the stone and stands there dizzy. Her
- *    lance, level, from where she hid.
- * 2. It goes for Astrabun, behind the south-east pillar (1065, 595), down
- *    towards us, so that its dizzy face looks at us. Her full moon, then
- *    Glacelle's whiteout.
+ *    (1065, 305) between them, bonks the stone and stands there dizzy. The
+ *    lance, level, from where Halcyra hid.
+ * 2. It goes for Glacelle, behind the south-east pillar (1065, 595), down
+ *    towards us. Astrabun's full moon, then Glacelle's own whiteout.
  *
  * The owner could not make out the champions' moves in the first version, and
  * found the third too fast and muddled. So between two big moments (a charge,
