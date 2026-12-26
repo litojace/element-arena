@@ -171,6 +171,14 @@ class Sheet:
         r = int(ROLL * SR)
         self._lay(name, np.concatenate([y[-r:], y, y[:r]]), before=r, loop=True)
 
+    def listen(self, folder):
+        """Every clip as a WAV of its own."""
+        os.makedirs(folder, exist_ok=True)
+        whole = np.concatenate(self.parts).astype(np.float32)
+        for name, c in self.clips.items():
+            a = int(c["at"] * SR)
+            sf.write(f"{folder}/{self.champion}-{name}.wav", whole[a: a + int(c["length"] * SR)], SR)
+
     def save(self, folder, listing=None, script="bake-skills.py"):
         """The .m4a, and the .ts that says where each clip is (`script` made it)."""
         os.makedirs(folder, exist_ok=True)
@@ -198,9 +206,6 @@ class Sheet:
                 "} satisfies SoundSheet;\n"
             )
         if listing:
-            os.makedirs(listing, exist_ok=True)
-            for name, c in self.clips.items():
-                a = int(c["at"] * SR)
-                sf.write(f"{listing}/{self.champion}-{name}.wav", whole[a: a + int(c["length"] * SR)], SR)
+            self.listen(listing)
         size = os.path.getsize(f"{folder}/{self.champion}.m4a")
         print(f"{self.champion}: {len(self.clips)} clips, {len(whole) / SR:.1f} s, {size / 1024:.0f} KB")

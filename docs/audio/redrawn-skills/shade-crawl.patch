@@ -1,0 +1,211 @@
+From a348fc8c24b3170ecf61e48578868d5d40d53706 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:11:26 +0000
+Subject: [PATCH] Duskveil: Shade Crawl's hand grabs whoever it reaches
+
+The redrawn shadow pops up out of its pool and hugs their feet, at any
+distance; the approved whisper's snap is always 0.29 s after the cast. A soft
+pop on the hit, nothing on a miss. The approved sound stays as it is.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJp7soHLLACFSsPyYSe
+---
+ apps/client/src/skill-audio/kits/duskveil.ts |   9 ++++++++-
+ apps/client/src/sounds/skills/duskveil.m4a   | Bin 125687 -> 130977 bytes
+ apps/client/src/sounds/skills/duskveil.ts    |   2 ++
+ docs/audio/skill-sounds.md                   |   2 +-
+ scripts/sounds/skill_sheets/duskveil.py      |   9 ++++++++-
+ 5 files changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/apps/client/src/skill-audio/kits/duskveil.ts b/apps/client/src/skill-audio/kits/duskveil.ts
+index b61475a92b621052302d294b0719b21c6645da35..27a1eb2bf34bba521c222cfcc4523e4b11b35469 100644
+--- a/apps/client/src/skill-audio/kits/duskveil.ts
++++ b/apps/client/src/skill-audio/kits/duskveil.ts
+@@ -11,9 +11,16 @@ export const DUSKVEIL_SOUNDS: ChampionSounds = {
+     "lantern-wisp": {
+       cast: { clips: ["wisp-1", "wisp-2", "wisp-3"], db: LEVEL.basic },
+     },
+-    // A whisper slithers out, and snaps shut.
++    // A whisper slithers out, and snaps shut; whoever it reaches is hugged by
++    // the feet.
+     "shade-crawl": {
+       cast: { clips: ["crawl-whisper"], db: LEVEL.skill },
++      shots: {
++        hit: {
++          clips: ["crawl-grab-1", "crawl-grab-2"],
++          db: LEVEL.landing - 6,
++        },
++      },
+     },
+     // Three little flames, each a step higher; each goes "poof" where it lands.
+     ghostfire: {
+diff --git a/apps/client/src/sounds/skills/duskveil.m4a b/apps/client/src/sounds/skills/duskveil.m4a
+index 850a5846b9b98b4d7b3f4394985a70179c6ce01d..dcb13104603f48ff221c54d9712b67de5b6716b1 100644
+GIT binary patch
+delta 5506
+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
+M=eYmxtNtJV0}h1{)&Kwi
+
+delta 185
+zcmZ4ZpZ)t)_6hQg{Sy`Bn9K_%Is`Fs@0>VA3B=wJ#%G?-z`(-5z{mgu+=i2780DBI
+zteI@XXw1ZQXL2E<6%*Hj$!i%SS=AXBdDSO#Gb!7qfHgq0tO4qhDK05a25AQZkTF2a
+zlnS9aR{-UzKoStZl)5>asgHAVB98<U&+f_9Jcf*^lh^VTFx_)$mgn6r&&z0ek6l86
+Hoe_uucx5LU
+
+diff --git a/apps/client/src/sounds/skills/duskveil.ts b/apps/client/src/sounds/skills/duskveil.ts
+index 551fe45cdd9d3efc15717380ee694477862d6188..fff6f62f93b14b4a3fc670e8638ddc1bb23d92d5 100644
+--- a/apps/client/src/sounds/skills/duskveil.ts
++++ b/apps/client/src/sounds/skills/duskveil.ts
+@@ -26,5 +26,7 @@ export const DUSKVEIL_SHEET = {
+     "wraith-swipe-3": { at: 12.3166, length: 0.1324, db: -9.2 },
+     "wraith-reap": { at: 12.539, length: 0.8711, db: -7.6 },
+     "wraith-sigh": { at: 13.5001, length: 0.6012, db: -5.5 },
++    "crawl-grab-1": { at: 14.1913, length: 0.2359, db: -7.7 },
++    "crawl-grab-2": { at: 14.5172, length: 0.184, db: -8.6 },
+   },
+ } satisfies SoundSheet;
+diff --git a/docs/audio/skill-sounds.md b/docs/audio/skill-sounds.md
+index 7760e3c3ba9bba11cf0bd1c9d1305af9976569e7..5007085f323e77c35968b71829ba04a4bbddd475 100644
+--- a/docs/audio/skill-sounds.md
++++ b/docs/audio/skill-sounds.md
+@@ -398,7 +398,7 @@ phone). Clips are scheduled at most 6 ms after their snapshot; beds start
+ | Skill           | Sounds, seconds after the press                                                                                   | Bed: starts, ends against its skill |
+ | --------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+ | Lantern Wisp    | wisp 0.00                                                                                                         | –                                   |
+-| Shade Crawl     | crawl-whisper 0.00                                                                                                | –                                   |
++| Shade Crawl     | crawl-whisper 0.00; crawl-grab 0.23                                                                               | –                                   |
+ | Ghostfire       | ghostfire 0.00; ghost-poof 0.43                                                                                   | –                                   |
+ | Haunted Lantern | lantern-hang 0.00; lantern-flame (bed) 0.00; lantern-wisp 0.43, 1.73, 3.03; lantern-out 4.03                      | +13 ms, -30 ms                      |
+ | Wraith Hunt     | wraith-cold 0.00; wraith-wail 0.33; wraith-moan (bed) 0.33; wraith-swipe 1.67, 2.17, 2.67, 3.17; wraith-sigh 3.37 | +18 ms, -30 ms                      |
+diff --git a/scripts/sounds/skill_sheets/duskveil.py b/scripts/sounds/skill_sheets/duskveil.py
+index a5b9231668ec5d2dad07f39d062d35fd3ad8b40c..73886a6e8ad0633dcbbc730dc44e9a65948a6c41 100644
+--- a/scripts/sounds/skill_sheets/duskveil.py
++++ b/scripts/sounds/skill_sheets/duskveil.py
+@@ -5,7 +5,7 @@ import numpy as np
+ from skill_sheet import Sheet, bell, even, loop, noise, tone
+ from sound_cut import SR, fade, highpass, lowpass, mix, speed
+ 
+-from .recordings import CREATURES, FIRE, FLAME, GHOST, SFX, SPELLS, SWISHES, WOOD_METAL
++from .recordings import CREATURES, FIRE, FLAME, GHOST, POPS, SFX, SPELLS, SWISHES, WATER, WOOD_METAL
+ 
+ LOW, HIGH = 880.0, 1046.5
+ 
+@@ -136,4 +136,11 @@ def make(cut):
+         (oo(LOW, 0.2), 0, 0.4),
+         (tone(LOW, 587, 0.32, 0.03, 0.27, "soft", (6, 0.02)), 0.12, 0.4),
+     ))
++    # The shadow's mitten pops up out of its pool and hugs their feet.
++    for i, (pop, rate) in enumerate((("pop5", 0.8), ("pop7", 0.74))):
++        sheet.once(f"crawl-grab-{i + 1}", mix(
++            (fade(lowpass(speed(cut.load(WATER + "slime_16.ogg"), 0.8 * rate), 2200)[: int(0.22 * SR)], 0.004, 0.12), 0, 0.5),
++            (lowpass(speed(cut.load(POPS + f"{pop}.ogg"), rate), 2600), 0.06, 0.8),
++            (tone(300 * rate, 620 * rate, 0.09, 0.004, 0.07, "soft"), 0.06, 0.5),
++        ))
+     return sheet
+-- 
+2.43.0
+
