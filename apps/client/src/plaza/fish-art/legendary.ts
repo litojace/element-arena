@@ -225,7 +225,213 @@ const galaxyDreamwhale: FishDrawing = (p, color, fin) => {
   );
 };
 
+/** When it yawns, it thunders. */
+const thundercrownDragonfish: FishDrawing = (p, color, fin) => {
+  const ink = tone(color, -0.68),
+    body: [number, number, number][] = [
+      [3, 13, 1.2],
+      [7, 18, 4],
+      [10, 25, 6.5],
+      [17, 30, 8.5],
+      [25, 27.5, 9.5],
+      [30, 20.5, 10],
+      [37, 16, 10.5],
+      [45, 16.5, 11],
+      [51, 19, 9],
+    ],
+    mane = (
+      x: number,
+      y: number,
+      tx: number,
+      ty: number,
+      w = 4.5,
+      sway = 0.25,
+    ) => p.form(flame(x, y, tx, ty, w, sway), fin, { line: 0.8 }),
+    whisker = (d: string) => p.line(d, ink, 2) + p.line(d, fin, 0.9),
+    puff = (x: number, y: number, k: number) =>
+      p.form(
+        `M${x - 7 * k} ${y + 2.5 * k}C${x - 9.5 * k} ${y + 2.5 * k} ${x - 9.5 * k} ${y - 1.5 * k} ${x - 6.5 * k} ${y - 1.5 * k}C${x - 6 * k} ${y - 5 * k} ${x - 1 * k} ${y - 5.5 * k} ${x} ${y - 2.8 * k}C${x + 3 * k} ${y - 5 * k} ${x + 7 * k} ${y - 3 * k} ${x + 6.5 * k} ${y}C${x + 9.5 * k} ${y} ${x + 9 * k} ${y + 2.5 * k} ${x + 7 * k} ${y + 2.5 * k}Z`,
+        "#dfe8ff",
+        { ink: "#5a6a9a", line: 0.8, low: 0.12, shadow: false },
+      );
+  return (
+    p.glow(44, 14, 14, fin, 0.45) +
+    // Tail flames, then the fins down its back.
+    p.form(flame(5, 15.5, 1, 3.5, 4.5, 0.2), fin, { line: 0.8 }) +
+    p.form(flame(5.5, 15.5, 9.5, 4.5, 4.5, -0.1), fin, { line: 0.8 }) +
+    mane(7, 23, 1.2, 23.5) +
+    mane(11, 29.5, 5, 33.5) +
+    mane(18, 26, 14.5, 17.5, 4.5, 0.3) +
+    mane(23.5, 23, 18.5, 14.5) +
+    mane(27, 17, 21, 9.5) +
+    mane(32, 12.5, 27.5, 4.5) +
+    p.form(tube(body), color, {
+      inner:
+        p.line(
+          "M9.5 22Q15 35.5 27 31.5Q34 28 36 21Q42 19.5 50 23",
+          "#ffe9a8",
+          4.5,
+          0.95,
+        ) +
+        p.line(
+          "M10 28 13.5 25.5M14.5 33 16.5 29.5M20.5 34 20.5 30M27 32.5 25.5 28.5M32 28.5 29.5 25.5M35 24 32.5 21.5",
+          "#b8862e",
+          0.8,
+          0.8,
+        ) +
+        [
+          [12, 21.5],
+          [17, 26],
+          [23, 23],
+          [26.5, 18.5],
+          [31, 15],
+          [37, 13],
+        ]
+          .map(([x, y]) =>
+            p.line(`M${x - 1.5} ${y}q1.5 2 3 0`, tone(color, 0.55), 0.9, 0.85),
+          )
+          .join(""),
+    }) +
+    p.form("M27 28.5C31 31 32 35 30 38.5C26 38 22.5 35 22.5 31Z", fin, {
+      line: 0.8,
+    }) +
+    // The crown: two antlers of lightning, sparking at the tips.
+    p.form(
+      "M41 11.5 36.5 7.5 39.8 6.5 36 1.2 43 5.2 40.8 6.8 45.5 10.5Z",
+      "#fff0a0",
+      { ink: "#8a6410", line: 0.8 },
+    ) +
+    p.form(
+      "M48.5 11 48.5 5.5 51 6.8 53.5 0.8 55.8 7.5 53.2 7.3 52.5 12.5Z",
+      "#fff0a0",
+      { ink: "#8a6410", line: 0.8 },
+    ) +
+    mane(41, 21, 33.5, 26.5, 5, -0.2) +
+    mane(43, 24, 38.5, 31.5, 5, -0.2) +
+    // Its head.
+    p.form(
+      "M38 16.5C38 11.5 43 9.5 48 10.5C52 11.3 53 14 55.5 14.8C59.5 15 62.5 16.8 62.5 19.5C62.5 23 59 24.5 55.5 24.3C52.5 27.5 46.5 28 42.5 25.5C39.5 23.5 38 20.5 38 16.5Z",
+      color,
+      {
+        inner:
+          p.mark("M44 25.5Q52 25.5 63 21.5V30H42Z", "#ffe9a8", 0.95) +
+          p.mark(oval(43.5, 14.5, 1.5, 1), tone(color, 0.45), 0.7),
+      },
+    ) +
+    whisker("M59 22C61.5 26 57.5 28.5 60.5 33") +
+    whisker("M54 25C54.5 29.5 50 31 52 36.5") +
+    p.line("M61.5 21.2Q57 23.5 52.5 22", ink, 1) +
+    p.mark("M58.7 22.3 59.5 24.4 60.5 21.7Z", "#fff") +
+    p.mark(oval(60.2, 17.9, 0.7, 0.5), ink) +
+    p.eye(49.3, 16.5, 3) +
+    p.line("M45.5 12.8Q49 11.8 52.3 14", ink, 1.2) +
+    p.blush(46.5, 21.5, 1.5) +
+    puff(11, 36.3, 0.95) +
+    puff(42, 36.6, 0.8) +
+    p.line("M27 3 29 1M60 9 62.5 8M14 9.5 15.5 7", "#fff6c0", 1.1)
+  );
+};
+
+/** Thought to be extinct. Was merely being crowned. */
+const crownedCoelacanth: FishDrawing = (p, color, fin) => {
+  const ink = tone(color, -0.7),
+    gold = "#8a5a14",
+    gem = (x: number, y: number, r: number, c: string) =>
+      p.flat(`M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z`, c, {
+        line: 0.6,
+        shadow: false,
+      }) +
+      p.mark(
+        `M${x} ${y - r * 0.7}L${x + r * 0.1} ${y - r * 0.1}L${x - r * 0.7} ${y}Z`,
+        "#fff",
+        0.75,
+      ),
+    lobe = (d: string, rays: string) =>
+      p.form(d, color, { inner: p.line(rays, fin, 0.9, 0.85) }),
+    plate = (x: number) =>
+      p.form(
+        `M${x} 12.5C${x + 4} 12 ${x + 7} 13 ${x + 8} 14.5C${x + 6} 19 ${x + 6} 23 ${x + 8} 28C${x + 6} 29.8 ${x + 3} 30.5 ${x - 0.5} 30C${x - 2.8} 24.5 ${x - 2.8} 18 ${x} 12.5Z`,
+        fin,
+        { ink: gold, line: 0.8, shadow: false },
+      );
+  return (
+    p.glow(33, 20, 20, fin, 0.3) +
+    // A three-part tail and fins on stalks, as no fish has worn for ages.
+    lobe(
+      "M12 17C9 12 5 9 1.5 9.5C1.2 14 1.5 17 2.5 19.3C0.8 19.6 0.8 22.4 2.5 22.7C1.5 25 1.2 28 1.5 32.5C5 33 9 30 12 25Z",
+      "M3 12 11 18.5M2.5 21H11M3 30 11 23.5",
+    ) +
+    lobe(
+      "M22 11.5C20.5 7 22 3 26 1.5C30.5 3 33.5 6.5 33.5 11Z",
+      "M25.5 3 25.5 11M29 4.5 28.5 11",
+    ) +
+    lobe(
+      "M13.5 14.5C11.5 11 12.5 7.5 15.5 6C18.5 7.5 20 10 20 12.5Z",
+      "M15.5 7.5 16.5 13",
+    ) +
+    lobe(
+      "M15 27C12.5 31 13 35 16.5 37.5C20.5 36.5 23 33 23 29.5Z",
+      "M16.5 36 18 29",
+    ) +
+    lobe(
+      "M25 30C23.5 34 25 37.5 28.5 39C32.5 37.5 34.5 34 34 30.5Z",
+      "M28.5 37.5 29 31",
+    ) +
+    p.form(
+      "M10 21C13 14 25 10.5 38 11C49 11.5 58 15.5 60.5 21.5C61.5 24.5 59.5 26.5 57 27.5C52 31 44 32 36 31.8C24 31.5 13 28 10 21Z",
+      color,
+      {
+        inner:
+          [
+            [13, 20],
+            [15, 24],
+            [17, 17.5],
+            [54, 26.5],
+          ]
+            .map(([x, y]) => p.mark(oval(x, y, 1.1, 0.8), "#e8f2f0", 0.7))
+            .join("") +
+          p.mark("M36 34Q50 31 62 25V40H36Z", tone(color, 0.45), 0.6),
+      },
+    ) +
+    plate(18) +
+    plate(25.5) +
+    plate(33) +
+    gem(21.5, 21, 2.3, "#e0506a") +
+    gem(29, 21, 2.7, "#5fc8f0") +
+    gem(36.5, 21, 2.3, "#7fdc8a") +
+    p.line(
+      "M19.5 15.5Q18 21 19.5 27M27 15.5Q25.5 21 27 27.5M34.5 15.5Q33 21 34.5 27.5",
+      "#fff6c8",
+      0.9,
+      0.8,
+    ) +
+    p.form("M42 26.5C38 28 35.5 31.5 36 36.5C41 37 45.5 33.5 47 29Z", color, {
+      line: 0.9,
+      inner: p.line("M38 35 42.5 28.5M41 35.5 45 29.5", fin, 0.9, 0.85),
+    }) +
+    // The crown.
+    p.form(
+      "M41.5 11.8 39.5 3.5 44.3 6.8 48 1.2 51.2 7 56.2 4.5 54 13Q47.5 10 41.5 11.8Z",
+      fin,
+      { ink: gold, line: 0.9 },
+    ) +
+    p.line("M42 9.8Q48 8.2 54.3 10.8", gold, 0.7, 0.8) +
+    gem(48, 6.5, 1.5, "#e0506a") +
+    p.mark(oval(39.7, 3.5, 1.1), "#fff6c8") +
+    p.mark(oval(48, 1.7, 1.1), "#fff6c8") +
+    p.mark(oval(56, 4.6, 1.1), "#fff6c8") +
+    p.eye(50.5, 18, 3.4) +
+    p.line("M46.8 14.2Q50 13 53.5 15", ink, 1.1) +
+    p.blush(48, 24, 1.7) +
+    p.line("M60.3 23.5Q57.5 26.5 53.5 25", ink, 1.1) +
+    p.mark(star(6, 5, 2), "#fff1b0") +
+    p.mark(star(60.5, 34, 2), "#fff1b0")
+  );
+};
+
 export const LEGENDARY: Record<string, FishDrawing> = {
   "island-turtle": islandTurtle,
   "galaxy-dreamwhale": galaxyDreamwhale,
+  "thundercrown-dragonfish": thundercrownDragonfish,
+  "crowned-coelacanth": crownedCoelacanth,
 };
