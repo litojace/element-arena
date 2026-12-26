@@ -258,7 +258,7 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
   fx.essential(() => edge(fx, at, z.radius, z.color, sown, closing));
   // The vines are on their way before they snap.
   const late = (z.until - (z.born ?? z.until - z.ability.duration)) * (1 - k);
-  vines(fx, at, z.radius, () => PEEKS * easeIn(clamp01(1 - late / PEEKING)), 1);
+  vines(fx, at, z.radius, () => PEEKS * easeIn(clamp01(1 - late / PEEKING)));
   // Pollen off the open flowers.
   if (fx.lavish && k > 0.25)
     fx.trail(`pollen${z.id}`, 0.13, () => {
@@ -291,13 +291,7 @@ const PEEKS = 0.8,
   PEEKING = 0.3;
 const stem = new BandShape();
 /** All the vines, each `up` out of the ground. */
-function vines(
-  fx: Fx,
-  at: Pt,
-  r: number,
-  up: (v: Spot) => number,
-  alpha: number,
-) {
+function vines(fx: Fx, at: Pt, r: number, up: (v: Spot) => number, alpha = 1) {
   for (const v of VINES) {
     if (!fx.lavish && v.n % 2) continue;
     const foot = onRing(at.x, at.y, r * v.d, v.a);
@@ -402,6 +396,15 @@ const VINES: Spot[] = [
 
 /** How far out leaves and flowers lie once the turf has gone, of its reach. */
 const STREWN = 0.8;
+/**
+ * The vines going back at `k` of that last moment: how far up they still are,
+ * and how solid. They are under before the ground they came up through has
+ * gone, and faded while they are vines: their last stubs would be twigs.
+ */
+export function goingUnder(k: number) {
+  const under = smoothstep(0.42, 0.74, k);
+  return { up: 1 - under, alpha: 1 - smoothstep(0.2, 0.7, under) };
+}
 /** Its last moment: the vines whip up and root whoever is still on it. */
 export function gardenSnap(
   scene: Phaser.Scene,
@@ -444,15 +447,9 @@ export function gardenSnap(
       const lit = 1 - smoothstep(0, 0.28, k);
       floorRing(fx.floorSolid, at, r, 6, LIME, lit);
     });
+    const { up: standing, alpha } = goingUnder(k);
     const whipped = (v: Spot) =>
       PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.02 * hash(v.n)) / 0.08));
-    vines(
-      fx,
-      at,
-      r,
-      // Under before the ground they came up through has gone.
-      (v) => whipped(v) * (1 - smoothstep(0.42, 0.74, k)),
-      1,
-    );
+    vines(fx, at, r, (v) => whipped(v) * standing, alpha);
   });
 }

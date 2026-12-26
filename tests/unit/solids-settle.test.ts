@@ -7,7 +7,10 @@ import { moonLands } from "../../apps/client/src/ultimate-fx/full-moon";
 import { gardenPictures } from "../../apps/client/src/ultimate-fx/garden-pictures";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { KRAKEN_GRASP } from "../../apps/client/src/ultimate-fx/kraken-grasp";
-import { gardenSnap } from "../../apps/client/src/ultimate-fx/overgrowth";
+import {
+  gardenSnap,
+  goingUnder,
+} from "../../apps/client/src/ultimate-fx/overgrowth";
 import { settling } from "../../apps/client/src/ultimate-fx/settling";
 import { holdSunlink } from "../../apps/client/src/ultimate-fx/sunlink";
 import { whiteout } from "../../apps/client/src/ultimate-fx/whiteout";
@@ -49,7 +52,7 @@ describe("what is solid", () => {
     expect(settling(1)).toEqual({ height: 1, alpha: 1 });
     expect(settling(0).alpha).toBe(0);
     for (let left = 1; left > 0; left -= 0.02)
-      expect(settling(left).height, `${left}`).toBeGreaterThanOrEqual(0.4);
+      expect(settling(left).height, `${left}`).toBeGreaterThanOrEqual(0.6);
   });
 
   it("goes at its own width: the rim Landslide throws up", () => {
@@ -158,6 +161,26 @@ describe("what is solid", () => {
     expect(at(1)).toBeUndefined();
   });
 
+  it("fades at its own size: the drops off the ink where they land", () => {
+    const fake = fakeScene(),
+      ability = ultimate("shadopus"),
+      // Each drop is that much higher than it is wide.
+      drops = (k: number) => {
+        fake.ellipses.length = 0;
+        KRAKEN_GRASP.impact(fake.scene, ability, 500, 400, 0, (_ms, draw) =>
+          draw(k),
+        );
+        return fake.ellipses.filter(
+          ([, , wide, high]) => Math.abs(high! / wide! - 1.15) < 0.001,
+        );
+      };
+    expect(drops(0.2).length).toBeGreaterThan(10);
+    for (let k = 0.05; k < 1; k += 0.01)
+      for (const [, , wide] of drops(k))
+        expect(wide, `at ${k}`).toBeGreaterThanOrEqual(6);
+    expect(drops(0.6)).toEqual([]);
+  });
+
   it("falls and fades at its own size: the scrap off Electromagnet", () => {
     const fake = fakeScene({ held: true }),
       { scene, graphics } = fake,
@@ -221,9 +244,17 @@ describe("what is solid", () => {
       const now = at(k)!;
       if (!now.alpha) continue;
       expect(now.wider, `at ${k}`).toBe(whole.wider);
-      expect(now.higher, `at ${k}`).toBeGreaterThan(0.39 * whole.higher!);
+      expect(now.higher, `at ${k}`).toBeGreaterThan(0.6 * whole.higher!);
     }
     expect(at(0.35)!.alpha).toBe(0);
     put.mockRestore();
+  });
+
+  it("fades while it is a vine, never a twig: the thorns of Overgrowth", () => {
+    for (let k = 0; k <= 1; k += 0.01) {
+      const { up, alpha } = goingUnder(k);
+      if (alpha > 0.5) expect(up, `at ${k}`).toBeGreaterThan(0.5);
+      if (up < 0.3) expect(alpha, `at ${k}`).toBe(0);
+    }
   });
 });
