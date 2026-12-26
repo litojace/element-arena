@@ -2264,7 +2264,14 @@ export class FighterRig {
         sceneSize: this.sceneSize,
         fighting: this.fightingFor,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
-        ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
+        // A wind-up holds the same pose, but nothing has gone off yet.
+        ultimate:
+          skill === 3 &&
+          !this.controller.windingUp &&
+          this.lastProgress < 0.3 &&
+          progress >= 0.3,
+        ultimateWindingUp: this.controller.ultimateWindsUp(pose, now),
+        ultimateAt: this.controller.ultimateAt,
         ambient: pose.ambient !== false,
         plain: pose.plain,
         held,

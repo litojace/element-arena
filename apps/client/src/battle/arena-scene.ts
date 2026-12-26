@@ -1688,11 +1688,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (castPredictor.waiting(action, now)) {
         // Already shown; the server has it.
       } else if (canCastSkill(local, input.skill, time, free)) {
-        this.readyRig(local)?.trigger(
-          windUp > 0 ? "skill3" : (action as "skill0"),
-          this.feelClock,
-          windUp > 0 ? windUp * 1000 : castDuration(c, input.skill),
-        );
+        const rig = this.readyRig(local);
+        if (windUp > 0)
+          rig?.controller.windUp(
+            input.skill === ULT_SLOT,
+            this.feelClock,
+            windUp * 1000,
+          );
+        else
+          rig?.trigger(
+            action as "skill0",
+            this.feelClock,
+            castDuration(c, input.skill),
+          );
         if (windUp <= 0) {
           audio.cast(skill.id, local.id);
           if (input.skill !== ULT_SLOT)
@@ -2782,6 +2790,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? moundChurn(p.id, Math.hypot(p.vx, p.vy), Math.atan2(p.vy, p.vx))
             : undefined,
         charging: !!serverPlayer.charge,
+        chargingUlt: serverPlayer.charge?.skill === ULT_SLOT,
         swinging: kit.fxFor(this).swinging(p.id),
         ultReady:
           (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
@@ -2802,6 +2811,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             dash: false,
             jump: false,
             charging: false,
+            chargingUlt: false,
             victory: false,
             ultReady: false,
             greet: false,
