@@ -140,11 +140,11 @@ const overMantle = (dir: RedesignView) =>
 /** A reed pen, its cut end inked, tucked under the band. */
 const PEN: Record<RedesignView, readonly [foot: Pt, tip: Pt]> = {
   down: [
-    [131, 71],
+    [134, 65],
     [148, 42],
   ],
   left: [
-    [121, 73],
+    [125, 66],
     [139, 44],
   ],
   up: [
