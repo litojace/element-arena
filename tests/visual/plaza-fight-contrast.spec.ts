@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
+import { browserKeepsCanvasesInMemory } from "./memory-canvases";
 
 /*
  * The fishing close-up's play stays clear of its scenery
@@ -9,6 +10,9 @@ import { fileURLToPath } from "node:url";
  * measured (WCAG contrast, the mean over a sway), so new paint can't cost
  * the player anything.
  */
+// It reads every measured frame back: slow from CI's emulated GPU.
+test.use(browserKeepsCanvasesInMemory);
+
 const PLAZA = fileURLToPath(
   new URL("../../apps/client/src/plaza/", import.meta.url),
 );
@@ -73,14 +77,23 @@ for (const [name, night] of [
                 holding: true,
               };
             // Up to this moment in frames, so a leap or a turn is finished.
+            // Only the last is measured, so only it is painted: 1,664 whole
+            // frames took CI's runner over 90 s (26 Dec).
             for (let back = 12; back >= 0; back--) {
               const at = { ...scene, time: time - back * 0.05 };
               spot = pose.step(v, at, at.time, back === 12 ? 0 : 0.05);
+              g.save();
+              if (back > 0) {
+                g.beginPath();
+                g.rect(0, 0, 0, 0);
+                g.clip();
+              }
               view.draw(g, v, {
                 ...at,
                 k: 1,
                 room: { gx: 36, gy0: 110, gy1: 300 },
               });
+              g.restore();
             }
             const d = g.getImageData(0, 0, cv.width, cv.height).data,
               light = (x: number, y: number) => {
