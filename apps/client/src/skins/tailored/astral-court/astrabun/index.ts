@@ -1,8 +1,9 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { BLOUSE } from "../../alma-mexicana/garment";
 import { skirt, skirtDrape } from "../../alma-mexicana/skirt";
+import { malletInPaw } from "../../own-mallet";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import type { TailoredCostume, TailoredLayers } from "../../types";
+import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
 import { EDGE, INK, VELVET } from "../kit/cloth";
 import { constellation, type Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
@@ -32,6 +33,8 @@ const DIADEM: Diadem = {
     { round: 27, tall: 11, wide: 9.4, cut: "drop", lean: 8 },
   ],
 };
+/** Its fur in this skin's own colors. */
+const PAW = { lit: "#fbf9ff", mid: "#e4e0fa", deep: "#a5a0e0", ink: "#1f1a52" };
 const { front, hold, holdSide } = ARM_POSES.astrabun;
 /** Puffed at the shoulder and caught in a band above the elbow. */
 const puffs = pairOfSleeves(
@@ -55,6 +58,36 @@ const overWholeArms = (worn: TailoredLayers): TailoredLayers =>
       { ...layer, keep: undefined },
     ]),
   );
+/** Its own mallet and the bare arm under the puffed sleeve, down to the mitt. */
+const OWN = "M100 40V145H220V40Z";
+/**
+ * From the front its paw closes on its own mallet. In profile and from behind
+ * the handle is beyond the hand, and its own paw is right.
+ */
+const arms = (view: TailorView): TailoredLayers => {
+  const worn = overWholeArms(puffs(view));
+  if (view.arms === "raised" || view.dir !== "down") return worn;
+  const paw = malletInPaw({
+    fur: PAW,
+    ink: PAW.ink,
+    wood: { base: "#b37a45", ink: "#4f2a12" },
+    at: [139, 147.8],
+    lean: 22,
+    wrist: [134.8, 137],
+    handle: [
+      [143.4, 141],
+      [133.7, 164.6],
+    ],
+  });
+  return {
+    ...worn,
+    armR: {
+      ...paw,
+      keep: OWN,
+      over: (k) => (worn.armR?.over?.(k) ?? "") + (paw.over?.(k) ?? ""),
+    },
+  };
+};
 const WAIST = 137,
   SKIRT = { waist: WAIST, hem: 165, flare: 17 };
 
@@ -64,7 +97,7 @@ export const ASTRABUN: TailoredCostume = {
     const { dir } = view,
       side = dir === "left" ? "side" : "front";
     return {
-      ...overWholeArms(puffs(view)),
+      ...arms(view),
       body: {
         over: (k) =>
           velvet(k, dir, {
