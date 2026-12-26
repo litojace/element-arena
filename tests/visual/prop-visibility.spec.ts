@@ -134,7 +134,7 @@ const LESS: Record<string, number> = {
   "halcyra-sky-pirates down propeller-pack": 0.01,
   // The champions' own Epics. In the paw in front: from behind a membrane or
   // the body stands between.
-  "voltkit-neon-arcade up joystick": 0.15,
+  "voltkit-neon-arcade up joystick": 0.03,
   "wombolder-gold-rush up pan": 0.3,
 };
 
