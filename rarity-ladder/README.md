@@ -39,3 +39,13 @@ Tools: `tools/rarity-ladder/` (the specs go to `scripts/ladder/`).
 - `arrive-and-leave.webp`: frames of that film as each thing arrives and leaves, with their seconds.
 - `legendary-beside-mythical.webp`: all nine Legendary skins' entrances and victories beside Void Knights and
   Goldmend, one scale, in a match, on today's bodies.
+
+After LEAD's read (26 Dec), all in a match on 2.0 bodies:
+
+- `legendary-again.mp4` (60 s): ten entrances (Wa no Kokoro, Arirang, Hua Yun, Stars & Stripes, Nova Vanguard, Hồn Việt,
+  Sky Pirates, then Alma Mexicana on Lumoth, Astrabun and Terradon) and seven victories (Sun Dynasty, Nova Vanguard,
+  Arirang, Hồn Việt, Sky Pirates, Hua Yun, Alma Mexicana).
+- `alma-skirt-4x.webp`: Alma's skirt, worn at the waist, at 4x on three bodies.
+- `how-they-leave.webp`: nine scenes as they leave: nothing solid turns see-through.
+- `cheaper-same-look.webp`: five drawings before and after they were cut with fewer corners (`claude/legendary-scenes`,
+  fd9482f45).
