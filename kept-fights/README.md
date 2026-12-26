@@ -1,6 +1,6 @@
 # Kept fights
 
-Every snapshot of a finished Reel's fights and their sound, packed, so that the
+Every snapshot of a finished Reel's fights and its approved sound track, so that the
 Reel can be filmed again without casting it again (`retake.ts` and "Filming a
 take again" in `scripts/instagram/reels-2-0/README.md` on
 `claude/instagram-2-0-reels`). From a checkout of that branch, with this branch
@@ -11,9 +11,7 @@ mkdir -p reels-2-0/dumps reels-2-0/sound
 for f in $PICTURES/kept-fights/cragmuff/*.json.gz; do
   gzip -dc "$f" > "reels-2-0/dumps/$(basename "$f" .gz)"
 done
-for f in $PICTURES/kept-fights/cragmuff/*.flac; do
-  ffmpeg -i "$f" "reels-2-0/sound/$(basename "$f" .flac).wav"
-done
+cp $PICTURES/kept-fights/cragmuff/*.m4a reels-2-0/sound/
 ```
 
 `cragmuff/` is the fight of the approved film and of its cover. `1-roster/` holds
