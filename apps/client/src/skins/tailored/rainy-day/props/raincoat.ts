@@ -156,7 +156,14 @@ export const raincoat = (
     ink,
     folds: FOLDS,
     sewnOn: (kit, on) =>
-      sheen(kit, on, cloth, [120, end - 3], dir === "left" ? -0.12 : -0.52) +
+      sheen(
+        kit,
+        "coat",
+        on,
+        cloth,
+        [120, end - 3],
+        dir === "left" ? -0.12 : -0.52,
+      ) +
       (sewnOn?.(kit, on, dir) ?? "") +
       (dir === "up"
         ? vent(on, cloth, end)
@@ -184,7 +191,7 @@ export const cape = (
     clothFill(k, "cape", cloth, [62, 112, 140, 140]),
     fold(k, "cape0", down(0.46, 118), 6, cloth, { depth: 0.6 }) +
       fold(k, "cape1", down(-0.74, 120), 5, cloth, { depth: 0.6 }) +
-      sheen(k, on, cloth, [112, end - 3], -0.42) +
+      sheen(k, "cape", on, cloth, [112, end - 3], -0.42) +
       headShade(k, cloth, [110, 126]) +
       hem(on.level(end - 0.4), cloth, edge.base, edge.light, 2.2),
   );

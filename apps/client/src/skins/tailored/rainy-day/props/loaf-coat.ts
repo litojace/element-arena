@@ -54,7 +54,7 @@ export const loafCoat = (
         )
         .join("") +
         (dir === "down" ? loafShoulders(k, cloth) : "") +
-        sheen(k, on, cloth, [134, 162], dir === "left" ? 0.1 : -0.42) +
+        sheen(k, "coat", on, cloth, [134, 162], dir === "left" ? 0.1 : -0.42) +
         fading(k, "far", on.down(0.99, 120, 170), 14, cloth.deep, 0.6, true) +
         hem(on.level(164), cloth, edge.base, edge.light, 2.6) +
         (dir === "up"

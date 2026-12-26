@@ -11,9 +11,13 @@ import type { Kit } from "../../types";
 export const rubber = (base: string, deep: string): Fabric =>
   fabric("cotton", base, { light: mixHex(base, "#ffffff", 0.55), deep });
 
-/** The sheen down a coat: soft on both its sides, broader toward the hem. */
+/**
+ * The sheen down a garment, soft on both its sides and broader toward the hem.
+ * `name` is the garment's own: a coat and its cape can share a layer.
+ */
 export const sheen = (
   k: Kit,
+  name: string,
   on: Drape,
   { light }: Fabric,
   [from, to]: readonly [number, number],
@@ -32,7 +36,7 @@ export const sheen = (
   return flat(
     `${smooth(side(-1), false)}${smooth(side(1).reverse(), false).replace("M", "L")}Z`,
     k.linear(
-      "sheen",
+      `${name}sheen`,
       [a[0] - 1, 140, b[0], 140],
       [
         [0, light, 0],
