@@ -83,7 +83,7 @@ export const shop = {
   "shop.collection.hon-viet.skinText":
     "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
   "shop.collection.hero-squad.skinText":
-    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
+    "An original hero suit with the gear for its own power, one small light shining on it, and a star trail",
   "shop.collection.neon-campus.skinText":
     "Its own school club and kit, with something that lights up",
   "shop.collection.stars-stripes.skinText":

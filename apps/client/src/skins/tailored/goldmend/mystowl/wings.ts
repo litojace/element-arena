@@ -5,7 +5,8 @@ import { paired } from "../../pair";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { fringe, type Fringe } from "../../vestment/feathers";
 import { gloss, tile } from "../../vestment/porcelain";
-import { constellation, WARE } from "./ware";
+import { constellation } from "../../vestment/stars";
+import { WARE } from "./ware";
 
 /**
  * Its own wings in enamel: the outline of each kept, the sky on it a chart in

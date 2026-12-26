@@ -7,6 +7,7 @@ import { creatureLayers } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { drawOlder } from "./older-drawing";
 import { coversStones } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -29,6 +30,8 @@ const STONE = /url\(#[^)]*stone\)/;
 // It was drawn on the arm, so a raised paw stood the stone on its end beside
 // the cheek, the moss hanging off its side.
 describe("what lies on Terradon's near shoulder", () => {
+  drawOlder(...HOLDING);
+
   it("is on no arm, resting or raised", () => {
     for (const look of LOOKS.filter((l) => !HOLDING.includes(l?.skin ?? "")))
       for (const dir of ["left", "right"] as const)

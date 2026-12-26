@@ -6,11 +6,13 @@ const inPaw = (
   held: TailoredLayer,
 ): TailoredLayer => {
   const { over } = held,
-    sewn = sleeve?.over;
+    sewn = sleeve?.over,
+    cuffEnds = sleeve?.cuffEnds;
   return {
     ...sleeve,
     ...held,
-    over: over && sewn ? (k) => sewn(k) + over(k) : (over ?? sewn),
+    over:
+      over && sewn ? (k) => sewn(k) + over({ ...k, cuffEnds }) : (over ?? sewn),
   };
 };
 /**

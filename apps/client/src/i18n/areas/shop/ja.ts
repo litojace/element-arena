@@ -71,7 +71,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場と水上人形劇の勝利演出",
   "shop.collection.hero-squad.skinText":
-    "能力が見えるオリジナルのヒーロースーツ、光る胸のエンブレム、光るギア",
+    "オリジナルのヒーロースーツと能力に合ったギア、そこに灯る小さな光がひとつ、そして星の軌跡",
   "shop.collection.neon-campus.skinText":
     "自分だけの部活、そのアイテムと光るポイント付き",
   "shop.collection.stars-stripes.skinText":

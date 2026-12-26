@@ -72,6 +72,10 @@ const meets = (a: Box, b: Box) =>
 const all = (layers: Record<CreaturePart, string>) =>
   Object.values(layers).join("");
 
+/** The mark of the "runes" pattern (pattern-marks.ts `runeMark`), as it is
+ * laid on a champion: its dark edge. */
+const RUNE_PRINT = /stroke="#14101f" stroke-width="3\.3"/;
+
 // The ones waiting for a yes are held to the same: the game's skins first.
 const SKINS = [
   ...REDRAWN.map(({ id }) => id),
@@ -169,6 +173,14 @@ describe.each(SKINS)("%s", (skin) => {
   });
 
   // The stages differ in outline: what the front draws, not its colors.
+  // The marks of that print could come out as letters of a real script.
+  it("wears no mark of the old rune print, from any side at any stage", () => {
+    for (const dir of VIEWS)
+      for (const stage of STAGES)
+        expect(all(layersOf(skin, dir, stage)), `${dir} ${stage}`).not.toMatch(
+          RUNE_PRINT,
+        );
+  });
   it("draws something new at each stage", () => {
     const outlines = STAGES.map((stage) =>
       [...all(layersOf(skin, "down", stage)).matchAll(/ d="([^"]+)"/g)]
