@@ -125,6 +125,7 @@ import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
+  idOf,
   paintRigsAhead,
   plazaRig,
   plazaRigsRunning,
@@ -4337,6 +4338,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
     else drawFigure(g, b.look);
+    if (b === P && !photo) fishing.drawRod(g, idOf(b.character), b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4479,6 +4481,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     b.rigStep = step; // (tests)
+    if (b === P) fishing.holdRod(rig.id, b.pose);
     return { pose: b.pose, step };
   }
   /**
@@ -4506,6 +4509,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
       b.gaitPose ?? restPose(),
     );
+    if (b === P && view === "down") fishing.holdRod(rig.id, b.gaitPose);
     return { rig, pose: b.gaitPose };
   }
   function drawBall(g: CanvasRenderingContext2D) {
@@ -5620,7 +5624,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
     for (const i of sorted) i.draw();
-    if (!photo) fishing.drawRod(g, P);
+    if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
