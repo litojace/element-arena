@@ -995,13 +995,675 @@ index 652bd481..97ad7a1b 100644
  
  /**
   * Its own wings in enamel: the outline of each kept, the sky on it a chart in
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/brush.ts b/apps/client/src/skins/tailored/goldmend/shadopus/brush.ts
+new file mode 100644
+index 00000000..be64f1be
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/brush.ts
+@@ -0,0 +1,97 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import { livingLight } from "../../glow";
++import type { Kit, Piece, TailorView } from "../../types";
++import {
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { INK, WARE } from "./ware";
++
++/**
++ * First Draft, a brush as long as it is tall: a porcelain handle, and hair
++ * that has never been dry. Its smaller sister, Second Thoughts, is in the tail
++ * from Stage II on. The foot of the hair is at (0, 0) and it points up.
++ */
++const HAIR = "M-7 1Q-14 -10 -10 -20Q-6 -29 2 -40Q3 -29 9 -20Q14 -10 7 1Z",
++  WET_TO =
++    "M-11.6 -13Q-8 -18 -4 -14Q0 -10 4 -15Q8 -19 11.4 -14Q11 -18 9 -20Q3 -29 2 -40Q-6 -29 -10 -20Q-12 -16.6 -11.6 -13Z",
++  SHINE = "M1 -33Q-3 -26 -5.6 -20";
++const hair = (k: Kit) =>
++  k.form(
++    HAIR,
++    k.linear(
++      "hair",
++      [-10, 0, 10, 0],
++      [
++        [0, "#fff8ea"],
++        [0.6, "#ecdcc4"],
++        [1, "#b49b86"],
++      ],
++    ),
++    line("M-4 0Q-7 -8 -6 -14M3 0Q5 -8 4 -14", "#b49b86", 1.3, 0.8) +
++      flat(WET_TO, WARE.pool),
++  ) +
++  livingLight(
++    line(SHINE, WARE.light, 3) + line(SHINE, "#ffffff", 1.2),
++    WARE.light,
++  );
++const handle = (k: Kit, long: number) =>
++  tile(
++    k,
++    "handle",
++    `M-4.4 2H4.4L3.4 ${long}Q0 ${long + 4} -3.4 ${long}Z`,
++    WARE,
++    {
++      span: [-4, 0, 4, 1],
++      rim: 1,
++      inner:
++        line(
++          `M-5 ${long * 0.34}Q0 ${long * 0.34 + 4} 5 ${long * 0.34}M-5 ${long * 0.72}Q0 ${long * 0.72 + 4} 5 ${long * 0.72}`,
++          WARE.glaze,
++          5,
++        ) + gloss(`M-1.6 8V${long - 8}`, 1.2),
++    },
++  );
++const brush = (k: Kit, long: number) =>
++  goldRod(
++    `M0 ${long + 2}Q-6 ${long + 6} 0 ${long + 10}Q6 ${long + 6} 0 ${long + 2}`,
++    INK,
++    2.6,
++  ) +
++  handle(k, long) +
++  hair(k) +
++  goldwork(k, "ferrule", "M-7.6 -3H7.6L6 8H-6Z", [-7, -2, 7, 6]);
++
++const HELD = {
++  down: { at: [50, 127], lean: -37, up: 33, long: 72 },
++  up: { at: [150, 127], lean: 37, up: 33, long: 72 },
++  left: { at: [64, 131], lean: -74, up: 26, long: 60 },
++} as const;
++const SIZE = [0.94, 1.06, 1.2] as const;
++export const firstDraft =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const { at, lean, up, long } = HELD[dir];
++    return heldUp(
++      group(
++        brush(k, long),
++        `translate(${at.join(" ")}) rotate(${lean}) translate(0 ${-up}) scale(${SIZE[stage - 1]} 1)`,
++      ),
++    );
++  };
++/** Held by the tail, so no light of its own: one thing glows at a time. */
++export const secondThoughts: Piece = (k) =>
++  group(
++    goldRod("M0 44Q-6 48 0 52Q6 48 0 44", INK, 2.6) +
++      handle(k, 42) +
++      flat(HAIR, INK) +
++      group(flat(HAIR, WARE.pool), "translate(0 -.6) scale(.8 .88)") +
++      line(SHINE, "#8d7fe0", 2) +
++      goldwork(k, "ferrule", "M-7.6 -3H7.6L6 8H-6Z", [-7, -2, 7, 6]) +
++      goldLine("M-3.6 30H3.6", 1),
++    "translate(160 95) rotate(40) scale(.74)",
++  );
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/index.ts b/apps/client/src/skins/tailored/goldmend/shadopus/index.ts
+new file mode 100644
+index 00000000..079ed26b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/index.ts
+@@ -0,0 +1,36 @@
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { headgear } from "./inkstone";
++import { limbs } from "./limbs";
++import { neckband, robe } from "./robe";
++import { onBack } from "./screen";
++
++/**
++ * Shadopus "Inkglaze": the octopus that brought its own ink. A calligrapher in
++ * an inkstone for a hat and a robe with a wet hem, writing with First Draft, a
++ * porcelain brush as long as itself.
++ *
++ * - Stage I: the inkstone, the robe, the brush.
++ * - Stage II: its halo, a second brush in its tail, its work rolled on its back.
++ * - Stage III: that work stood open behind it: a screen with the sea on it.
++ */
++export const INKGLAZE: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    return {
++      ...limbs(view),
++      ...headgear(view),
++      ...dressedChest(view, {
++        garment: robe(view),
++        shoulders: () => "",
++        neck: neckband(view),
++        ...(view.stage > 1 && {
++          back: onBack(view),
++          backOn: "wings" as const,
++          backTurned: true,
++        }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/inkstone.ts b/apps/client/src/skins/tailored/goldmend/shadopus/inkstone.ts
+new file mode 100644
+index 00000000..f2743b5c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/inkstone.ts
+@@ -0,0 +1,92 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { INK, WARE, WASH } from "./ware";
++
++/**
++ * Its inkstone, worn as a hat, so that it is always at hand (at eight hands).
++ * The well is full, and it has run over the edge a little, which is the glaze.
++ */
++const BAND = {
++  down: "M57 83Q54 58 66 48H134Q146 58 143 83Q122 70.6 100 70.6Q78 70.6 57 83Z",
++  left: "M56 85Q54 60 70 48H136Q150 60 145 82Q128 83 112 80Q84 73 56 85Z",
++  up: "M57 87Q53 60 66 48H134Q147 60 143 87Q122 95 100 95Q78 95 57 87Z",
++};
++const RUN = {
++  down: "M64 48H136Q144 54 144 66Q141 77 136 69Q131 62 126 64Q122 73 116 68Q112 62 104 64Q96 69 92 64Q87 61 83 65Q79 76 74 69Q70 63 66 68Q59 76 57 66Q56 54 64 48Z",
++  left: "M68 48H138Q149 56 148 68Q144 79 138 70Q133 64 128 67Q124 79 118 72Q114 64 106 66Q98 71 94 66Q88 62 83 66Q79 78 74 70Q70 64 66 69Q59 78 56 67Q58 54 68 48Z",
++  up: "M64 48H136Q146 56 146 68Q142 80 136 72Q131 64 126 68Q123 86 116 78Q112 66 104 70Q96 76 93 69Q88 64 84 71Q81 88 75 78Q71 66 67 71Q60 80 55 70Q55 56 64 48Z",
++};
++const TOP =
++    "M49 40Q50 28 73 25Q100 22 127 25Q150 28 151 40Q151 50 129 53Q100 56 71 53Q49 50 49 40Z",
++  SIDE =
++    "M49 40Q49 50 71 53Q100 56 129 53Q151 50 151 40V47Q150 59 128 62Q100 65 72 62Q50 59 49 47Z",
++  WELL =
++    "M84 30Q104 27.6 124 30Q142 32.6 142.6 39.6Q142 46 124 48.6Q104 50.6 86 48.6Q95 44 93 39Q92 33.4 84 30Z";
++const slab = (k: Kit) =>
++  tile(k, "side", SIDE, WARE, {
++    span: [52, 44, 146, 62],
++    colored: true,
++    rim: 1.4,
++    inner: gloss("M56 53Q64 58 78 58.6", 2),
++  }) +
++  tile(k, "top", TOP, WARE, {
++    span: [54, 26, 146, 52],
++    rim: 1.6,
++  }) +
++  flat(WELL, INK) +
++  flat(
++    WELL,
++    k.linear(
++      "well",
++      [90, 30, 138, 48],
++      [
++        [0, WARE.pool],
++        [0.6, WASH[0]],
++        [1, WASH[1]],
++      ],
++    ),
++  ) +
++  goldLine(WELL, 1.4) +
++  line("M104 34.6Q118 33 130 36", "#c9befc", 2.2, 0.9) +
++  dot(135, 39.4, 1.6, 1.2, "#ffffff") +
++  // The ink stick it is ground from, left on the dry end.
++  group(
++    goldwork(k, "stickEnd", "M-14 -4H-7V5H-14Z", [-14, -4, -7, 5]) +
++      tile(k, "stick", "M-8 -4H14Q16 0 14 5H-8Z", WARE, {
++        span: [-8, -4, 14, 5],
++        colored: true,
++        rim: 1,
++        inner: gloss("M-4 -1.4H9", 1.4),
++      }),
++    "translate(74 36) rotate(-7)",
++  );
++const HALO: Halo = {
++  x: 100,
++  y: 12.6,
++  rx: 20,
++  ry: 4,
++  light: WARE.light,
++  ink: INK,
++};
++const glory = (k: Kit, stage: number) =>
++  halo(HALO, 2.8) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 2))
++    .join("");
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
++  head: {
++    over: (k) =>
++      tile(k, "band", BAND[dir], WARE, {
++        span: [60, 50, 142, 84],
++        rim: 1.4,
++        inner: flat(RUN[dir], WASH[0]) + line(RUN[dir], WASH[1], 1.6, 0.8),
++      }) + group(slab(k), "translate(100 62) scale(.93) translate(-100 -62)"),
++  },
++  flame: {
++    keep: "",
++    ...(stage > 1 && { over: (k) => glory(k, stage) }),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/limbs.ts b/apps/client/src/skins/tailored/goldmend/shadopus/limbs.ts
+new file mode 100644
+index 00000000..0199b68d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/limbs.ts
+@@ -0,0 +1,69 @@
++import { alongSpine, type Pt } from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import {
++  CURL,
++  FAR_REACH,
++  NEAR_REACH,
++  OUTER,
++  REACH,
++} from "../../../../champion-redesign/plush/shadopus";
++import { sleeved, type SleeveCut } from "../../sleeve";
++import type { TailoredLayers, TailorView } from "../../types";
++import { goldRod } from "../../vestment/porcelain";
++import { firstDraft, secondThoughts } from "./brush";
++import { INK, PAPER, WET } from "./ware";
++
++/** Wide sleeves to the bend of each arm, their mouths dipped in ink. */
++const SLEEVE: SleeveCut = {
++  fabric: PAPER,
++  ink: INK,
++  ease: [2, 4, 6.4],
++  cuff: { fabric: WET, share: 0.3, line: "#ffdf7e" },
++};
++const WRIST = 0.5;
++/** A gold ring round an arm, across it at `t`. */
++const bangle = (spine: Spine, t: number) => {
++  const [{ x, y, half, dx, dy }] = alongSpine(spine, 1, [t, t]) as [
++    { x: number; y: number; half: number; dx: number; dy: number },
++  ];
++  const end = (way: number): Pt => [
++    +(x - dy * half * way).toFixed(1),
++    +(y + dx * half * way).toFixed(1),
++  ];
++  const bow: Pt = [+(x + dx * 3).toFixed(1), +(y + dy * 3).toFixed(1)];
++  return goldRod(
++    `M${end(-1).join(" ")}Q${bow.join(" ")} ${end(1).join(" ")}`,
++    INK,
++    3,
++  );
++};
++const over = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
++const back = (by: number, spine: Spine): Spine =>
++  spine.map(([x, y, r]) => [x + by, y, r]);
++export const limbs = (view: TailorView): TailoredLayers => {
++  const side = view.dir === "left",
++    [r, l] = side ? [NEAR_REACH, FAR_REACH] : [REACH, over(REACH)],
++    // From behind, what it holds is on the other side of the picture.
++    holds = view.dir === "up" ? "armR" : "armL";
++  const sleeve = (name: string, spine: Spine, near = false) => ({
++    over: sleeved(
++      name,
++      { spine, wrist: WRIST },
++      SLEEVE,
++      near ? "across" : "under",
++    ).over!,
++  });
++  const arms = { armR: sleeve("sr", r, side), armL: sleeve("sl", l) };
++  const leg = (turn: (s: Spine) => Spine) => () =>
++    bangle(back(side ? 2 : 0, turn(OUTER)), 0.62);
++  return {
++    ...arms,
++    [holds]: { ...arms[holds], under: firstDraft(view) },
++    legL: { over: leg(over) },
++    legR: { over: leg((s) => s) },
++    tail: {
++      ...(view.stage > 1 && { under: secondThoughts }),
++      over: () => bangle(CURL, 0.5),
++    },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/robe.ts b/apps/client/src/skins/tailored/goldmend/shadopus/robe.ts
+new file mode 100644
+index 00000000..8991c2ae
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/robe.ts
+@@ -0,0 +1,133 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import { fold, headShade } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldLine, goldRod, goldwork, tile } from "../../vestment/porcelain";
++import { INK, PAPER, WARE, WASH, WET } from "./ware";
++
++/** A writer's robe, crossed in front, that has trailed through the ink. */
++const ROBE = {
++  round:
++    "M84 110Q78 114 74.6 122Q71 133 71 143Q69 153 64 162Q82 169 100 169Q118 169 136 162Q131 153 129 143Q129 133 125.4 122Q122 114 116 110Z",
++  left: "M87 110Q81 114 77 122Q73.4 133 73.6 143Q72 153 67 162Q84 169 101 169Q119 169 135.6 162Q131 153 128.4 143Q128 132 122 121Q118 113 112 110Z",
++};
++/** How far up the ink has climbed, twice: wet, and where it is drying. */
++const SOAKED = {
++  round: [
++    "M56 158Q66 149 74 155Q82 162 90 154Q98 147 107 155Q115 162 123 154Q132 148 144 157V174H56Z",
++    "M56 163Q68 155 77 161Q86 167 94 160Q102 154 110 161Q118 167 126 160Q134 156 144 162V174H56Z",
++  ],
++  left: [
++    "M58 158Q68 149 76 155Q84 162 92 154Q100 147 109 155Q117 162 125 154Q133 148 146 157V174H58Z",
++    "M58 163Q70 155 79 161Q88 167 96 160Q104 154 112 161Q120 167 128 160Q136 156 146 162V174H58Z",
++  ],
++} as const;
++const COLLAR = {
++  down: { under: "M77 116L102 139", over: "M123 116L84 147" },
++  left: { under: "M75 118L84 132", over: "M108 114L77 147" },
++};
++const lapel = (d: string) =>
++  line(d, INK, 11) + line(d, WET.base, 8) + goldLine(d, 1.2);
++const SASH = {
++  round: "M70.6 142Q100 150 129.4 142L130.6 151Q100 159 69.4 151Z",
++  left: "M73 142Q101 150 128.6 142L130 151Q101 159 72 151Z",
++};
++/** Its seal, hung from the sash: it signs everything, the rug too. */
++const seal = (k: Kit) =>
++  goldRod("M0 0V5", INK, 2.4) +
++  tile(k, "seal", "M-6 5H6L7 18H-7Z", WARE, {
++    span: [-6, 5, 6, 18],
++    rim: 1.1,
++    inner: flat("M-9 13H9V20H-9Z", WARE.glaze),
++  }) +
++  dot(0, 9.6, 2, 2, WARE.light);
++/** One wave in a ring, on its back. */
++const wave = () =>
++  dot(0, 0, 15, 15, INK) +
++  dot(0, 0, 13, 13, PAPER.light) +
++  flat(
++    "M-13 3Q-8 -9 2 -9Q9 -8 8 -2Q5 -5 1.6 -3Q-1 0 2 4Q6 7 12.4 4Q9 13 0 13Q-10 12 -13 3Z",
++    WASH[0],
++  ) +
++  line("M-9 5Q-5 -4 1 -5.4", WASH[2], 1.4) +
++  `<circle r="14" fill="none" stroke="#e8b43c" stroke-width="1.8"/>`;
++export const robe =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round",
++      [damp, wet] = SOAKED[cut];
++    return (
++      k.form(
++        ROBE[cut],
++        clothFill(k, "robe", PAPER, [72, 122, 130, 158]),
++        [80, 91, 109, 120]
++          .map((x, i) =>
++            fold(
++              k,
++              `rf${i}`,
++              [
++                [x, 148],
++                [x + (x - 100) * 0.12, 158],
++                [x + (x - 100) * 0.3, 172],
++              ],
++              6,
++              PAPER,
++              { depth: 0.7 },
++            ),
++          )
++          .join("") +
++          flat(damp, WASH[2], 0.9) +
++          flat(wet, WASH[0]) +
++          line(wet, WASH[1], 1.6) +
++          headShade(k, PAPER) +
++          (dir === "up"
++            ? ""
++            : lapel(COLLAR[dir].under) + lapel(COLLAR[dir].over)),
++      ) +
++      // From Stage II its work, rolled up, lies over it.
++      (dir === "up" && stage < 2
++        ? group(wave(), "translate(100 128) scale(.9)")
++        : "") +
++      k.form(
++        SASH[cut],
++        clothFill(k, "sash", WET, [72, 142, 130, 156]),
++        goldLine(
++          cut === "left"
++            ? "M71 147Q101 155 131 147"
++            : "M69 147Q100 155 131 147",
++          1.6,
++        ),
++      ) +
++      (dir === "up"
++        ? ""
++        : group(
++            seal(k),
++            dir === "left"
++              ? "translate(86 150) scale(.86)"
++              : "translate(112 151)",
++          ) +
++          goldwork(
++            k,
++            "knot",
++            dir === "left"
++              ? "M81 146Q86 142 91 147Q90 154 86 154Q82 153 81 146Z"
++              : "M106 147Q112 142 118 147Q117 155 112 155Q107 155 106 147Z",
++            [104, 144, 120, 156],
++          ))
++    );
++  };
++
++/** The band the collar stands up from, bound in gold. */
++const NECK = {
++  down: "M74 111Q100 122 126 111L128 118Q100 131 72 118Z",
++  left: "M77 117Q98 127 122 115L124 122Q100 135 75 124Z",
++  up: "M74 110Q100 118 126 110L128 117Q100 126 72 117Z",
++};
++export const neckband =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    k.form(
++      NECK[dir],
++      clothFill(k, "neck", PAPER, [78, 112, 122, 126]),
++      goldLine(NECK[dir], 2.6),
++    );
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/screen.ts b/apps/client/src/skins/tailored/goldmend/shadopus/screen.ts
+new file mode 100644
+index 00000000..b7be839e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/screen.ts
+@@ -0,0 +1,174 @@
++import {
++  dot,
++  flat,
++  line,
++  mirrored,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldLine, goldwork, tile } from "../../vestment/porcelain";
++import { INK, WARE, WASH } from "./ware";
++
++/**
++ * What it has written so far, rolled up on its back from Stage II. At Stage
++ * III it stands open behind: a folding screen, the sea painted across it in
++ * one breath, with a moon left white.
++ */
++type Leaf = readonly [Pt, Pt, Pt, Pt];
++const outline = (leaf: Leaf) => `M${leaf.map((p) => p.join(" ")).join("L")}Z`;
++/** A leaf's inside, `by` of the way in from its frame. */
++const inside = (leaf: Leaf, by: number): Leaf => {
++  const cx = leaf.reduce((sum, [x]) => sum + x, 0) / 4,
++    cy = leaf.reduce((sum, [, y]) => sum + y, 0) / 4;
++  return leaf.map(([x, y]): Pt => [
++    +(x - Math.sign(x - cx) * by).toFixed(1),
++    +(y - Math.sign(y - cy) * by).toFixed(1),
++  ]) as unknown as Leaf;
++};
++/** A leaf's picture, on paper this large before the leaf turns away. */
++const SHEET = { wide: 34, tall: 118 };
++const SEA = [
++  [WASH[2], "M-1 76Q8 62 18 66Q27 69 35 59V150H-1Z"],
++  [
++    WASH[1],
++    "M-1 98Q1 76 15 74Q28 73 29 85Q24 79 18 83Q15 91 24 93Q31 93 35 86V150H-1Z",
++  ],
++  [WASH[0], "M-1 108Q8 99 17 103Q26 108 35 100V150H-1Z"],
++] as const;
++const FOAM = "M4 88Q8 79 16 78.4Q23 78 26 81M1 105Q9 98 17 101.6Q24 105 30 102";
++const painting = (moon: boolean) =>
++  (moon
++    ? dot(18, 26, 11, 11, WASH[2], 0.7) + dot(18, 26, 8.8, 8.8, "#ffffff")
++    : flat("M-1 60L9 45L15 52L23 40L35 58V64H-1Z", WASH[2]) +
++      line("M7 22Q11 18 14 22Q17 18 22 21", WASH[1], 1.6)) +
++  SEA.map(([color, d]) => flat(d, color)).join("") +
++  line(FOAM, "#ffffff", 1.9, 0.95);
++/** `turned`: the leaf is folded away from the light. */
++const leafOf = (
++  k: Kit,
++  name: string,
++  leaf: Leaf,
++  { moon = false, turned = false },
++) => {
++  const [a, b, , d] = inside(leaf, 4.4),
++    paper = outline(inside(leaf, 4.4));
++  const across = (v: number) => (v / SHEET.wide).toFixed(3),
++    down = (v: number) => (v / SHEET.tall).toFixed(3);
++  return (
++    k.form(
++      outline(leaf),
++      k.linear(
++        `${name}f`,
++        [a[0], a[1], b[0], d[1]],
++        [
++          [0, WASH[1]],
++          [0.3, WARE.pool],
++          [1, WARE.glaze],
++        ],
++      ),
++      "",
++    ) +
++    k.cut(
++      flat(paper, WARE.white) +
++        `<g transform="matrix(${across(b[0] - a[0])} ${across(b[1] - a[1])} 0 ${down(d[1] - a[1])} ${a.join(" ")})">${painting(moon)}</g>` +
++        (turned ? flat(paper, WARE.glaze, 0.2) : ""),
++      paper,
++    ) +
++    goldLine(paper, 1.5)
++  );
++};
++/** The viewer's right half: two leaves, their fold toward us. */
++const NEAR: Leaf = [
++    [139, 18],
++    [177, 4],
++    [177, 168],
++    [139, 152],
++  ],
++  OUT: Leaf = [
++    [177, 4],
++    [216, 19],
++    [216, 150],
++    [177, 168],
++  ];
++const hinges = (k: Kit, x: number, ys: readonly number[]) =>
++  ys
++    .map((y, i) =>
++      goldwork(
++        k,
++        `hinge${x}-${i}`,
++        `M${x - 4} ${y}H${x + 4}V${y + 10}H${x - 4}Z`,
++        [x - 4, y, x + 4, y + 10],
++      ),
++    )
++    .join("");
++const half = (k: Kit, name: string) =>
++  leafOf(k, `${name}n`, NEAR, { turned: true }) +
++  leafOf(k, `${name}o`, OUT, { moon: true });
++const PROFILE = {
++  near: [
++    [128, 20],
++    [150, 6],
++    [150, 166],
++    [128, 154],
++  ] as Leaf,
++  out: [
++    [150, 6],
++    [170, 16],
++    [170, 156],
++    [150, 166],
++  ] as Leaf,
++};
++/** The roll itself, across its back. */
++const roll = (k: Kit) => {
++  const cap = (name: string, x: number) =>
++    goldwork(k, name, `M${x - 3} 125H${x + 3}V147H${x - 3}Z`, [
++      x,
++      126,
++      x + 1,
++      146,
++    ]);
++  return (
++    cap("ca", 57) +
++    cap("cb", 143) +
++    tile(k, "roll", "M59 127Q100 131 141 127V145Q100 149 59 145Z", WARE, {
++      span: [100, 128, 101, 147],
++      rim: 1.2,
++      inner: line("M60 139Q100 143 140 139", WARE.shade, 1.6),
++    }) +
++    [80, 120]
++      .map(
++        (x) => line(`M${x} 127V148`, INK, 7) + goldLine(`M${x} 128V147`, 2.4),
++      )
++      .join("")
++  );
++};
++const rollEnd = (k: Kit) =>
++  tile(
++    k,
++    "end",
++    "M122 128A9.6 9.6 0 1 1 122 147.2A9.6 9.6 0 1 1 122 128Z",
++    WARE,
++    {
++      span: [114, 130, 130, 146],
++      rim: 1.4,
++      inner: line("M122 133A4.6 4.6 0 1 1 117.6 139", WASH[1], 1.6),
++    },
++  );
++export const onBack =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? (stage < 3
++          ? ""
++          : leafOf(k, "pn", PROFILE.near, { turned: true }) +
++            leafOf(k, "po", PROFILE.out, { moon: true }) +
++            hinges(k, 150, [32, 128])) + rollEnd(k)
++      : fromBehindToo(
++          dir,
++          (stage < 3
++            ? ""
++            : half(k, "r") +
++              hinges(k, 177, [30, 128]) +
++              mirrored(half(k, "l") + hinges(k, 177, [31, 129]))) + roll(k),
++        );
+diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/ware.ts b/apps/client/src/skins/tailored/goldmend/shadopus/ware.ts
+new file mode 100644
+index 00000000..30c03ee2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/shadopus/ware.ts
+@@ -0,0 +1,19 @@
++import { fabric } from "../../fabric";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Inkglaze: white ware under a glaze of its own ink, never quite dry. */
++export const WARE: Porcelain = {
++  white: "#fffcf7",
++  shade: "#d3cbe2",
++  glaze: "#3d3276",
++  pool: "#17103a",
++  light: "#ff9fe4",
++};
++export const INK = "#2a1d4a";
++export const PAPER = fabric("cotton", "#fbf5ec", {
++    light: "#ffffff",
++    deep: "#a79bc4",
++  }),
++  WET = fabric("silk", "#3a2f78", { light: "#8d7fe0", deep: "#150e36" });
++/** Ink as it runs out: thick, thinned once, thinned twice. */
++export const WASH = ["#1d1546", "#54489a", "#a79fd6"] as const;
 diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
 new file mode 100644
-index 00000000..694336b0
+index 00000000..d4b41916
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
 @@ -0,0 +1,186 @@
-+import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import { flat, group, line } from "../../../../champion-redesign/kit";
 +import { leaf } from "../../../../champion-redesign/plants";
 +import { crystal } from "../../crystal";
 +import { livingLight } from "../../glow";
@@ -1041,17 +1703,17 @@ index 00000000..694336b0
 +const glass = (k: Kit, r: number) =>
 +  livingLight(
 +    flat(
-+        DISC(r),
-+        k.radial(
-+          "lit",
-+          [-r * 0.2, -r * 0.2, r * 1.2],
-+          [
-+            [0, "#ffffff"],
-+            [0.5, "#fff3c4"],
-+            [1, "#ffb84d"],
-+          ],
-+        ),
++      DISC(r),
++      k.radial(
++        "lit",
++        [-r * 0.2, -r * 0.2, r * 1.2],
++        [
++          [0, "#ffffff"],
++          [0.5, "#fff3c4"],
++          [1, "#ffb84d"],
++        ],
 +      ),
++    ),
 +    "#ffd98a",
 +  );
 +/** The lamp: a gold drum with a reflector, full on or from the side. */
@@ -1784,15 +2446,16 @@ index 00000000..4edb5e6a
 +  DENIM = fabric("cotton", "#c9743f", { light: "#f0a876", deep: "#7a3818" }),
 +  KERCHIEF = fabric("cotton", "#4a9aa0", { light: "#9fd9d6", deep: "#1f5058" });
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..bfeb4fe2 100644
+index 97d1f2c9..75e88eaf 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,13 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,14 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
 +import { STARLIT_RELIC } from "./goldmend/astrabun";
++import { INKGLAZE } from "./goldmend/shadopus";
 +import { BEDROCK_RELIC } from "./goldmend/wombolder";
 +import { BLIGHT_SENTINEL } from "./void/mossloth";
 +import { THORN_WARDEN } from "./void/pangrove";
@@ -1801,12 +2464,13 @@ index 97d1f2c9..bfeb4fe2 100644
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +85,13 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +86,14 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
 +offerTailored("astrabun-goldmend", STARLIT_RELIC);
++offerTailored("shadopus-goldmend", INKGLAZE);
 +offerTailored("wombolder-goldmend", BEDROCK_RELIC);
 +offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
 +offerTailored("pangrove-evergrove", THORN_WARDEN);
