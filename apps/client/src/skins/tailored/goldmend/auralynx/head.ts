@@ -1,130 +1,50 @@
-import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
+import type { Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold, hem } from "../../folds";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
-import { beads, gloss, goldwork, tile } from "../../vestment/porcelain";
+import { goldwork } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
-import { hue, lancet, thrownLight } from "./glass";
+import { thrownLight } from "./glass";
+import { glasshouse } from "./glasshouse";
 import { INK, VEIL as SILK, WARE } from "./ware";
 
 /**
- * A shrine for a crown: a steep gable of white ware over the brow with a
- * window in it, a pinnacle to each side; behind it a veil of white silk with
- * the window's colors thrown on it.
+ * A gold band for the glasshouse to stand on (glasshouse.ts); behind it a veil
+ * of white silk with the light of the panes thrown on it.
  */
 const BAND = {
   round:
-    "M57 79Q60 69 70 66.4Q100 59 130 66.4Q140 69 143 79L139.4 84Q134 76 127 74Q100 67 73 74Q66 76 60.6 84Z",
-  left: "M57.4 80Q60 70.4 69 68.4Q97 61.4 126 69Q138 72.4 143 82L141 88Q132 78 122 75.6Q96 69 71 75.4Q64 77.6 60 84.4Z",
+    "M57 79Q60 69 70 66.4Q100 59 130 66.4Q140 69 143 79L139.4 84Q134 78 127 76Q100 70.6 73 76Q66 76 60.6 84Z",
+  left: "M57.4 80Q60 70.4 69 68.4Q97 61.4 126 69Q138 72.4 143 82L141 88Q132 80 122 77.6Q96 72 71 77Q64 77.6 60 84.4Z",
 };
-const GABLE = "M-23 2Q-22 -4 -18 -6L0 -34L18 -6Q22 -4 23 2Q0 -5 -23 2Z";
-const gable = (k: Kit, stage: number) =>
-  tile(k, "gable", GABLE, WARE, {
-    span: [-16, -28, 18, 2],
-    rim: 1.7,
-    inner:
-      flat("M-23 4L0 -34V4Z", "#ffffff", 0.5) + gloss("M-14 -7L-6 -19", 1.8),
-  }) +
-  lancet(k, "gw", "translate(0 -2.6)", 6.6, 20, [hue(0), hue(4), hue(5)]) +
-  // Crockets climbing its edges, and a cross of light on the point.
-  beads(
-    [
-      [-20.4, -6],
-      [20.4, -6],
-      ...(stage < 2
-        ? []
-        : ([
-            [-13.6, -15],
-            [13.6, -15],
-            [-7, -25],
-            [7, -25],
-          ] as const)),
-    ],
-    2.4,
+/** Drops of clear glass along the band. */
+const STUDS: Record<keyof typeof BAND, readonly Pt[]> = {
+  round: [
+    [70, 71],
+    [85, 67.4],
+    [100, 66.4],
+    [115, 67.4],
+    [130, 71],
+  ],
+  left: [
+    [72, 72.4],
+    [90, 68.4],
+    [108, 69],
+    [125, 73],
+  ],
+};
+const crown = (k: Kit, view: TailorView) =>
+  glasshouse(k, view) +
+  goldwork(
+    k,
+    "band",
+    BAND[view.dir === "left" ? "left" : "round"],
+    [62, 66, 136, 84],
   ) +
-  stone(k, "gs", WARE, [0, -35], 3 + stage * 0.3);
-const PINNACLE = "M-5 4V-9L0 -25L5 -9V4Z";
-const pinnacle = (
-  k: Kit,
-  name: string,
-  [x, y]: Pt,
-  turn: number,
-  size: number,
-  color: string,
-) =>
-  group(
-    tile(k, name, PINNACLE, WARE, {
-      span: [-4, -22, 5, 4],
-      rim: 1.2,
-      inner:
-        flat("M-2.3 1V-7L0 -11L2.3 -7V1Z", color) +
-        line("M-1 0V-7", "#ffffff", 0.9, 0.8),
-    }) + beads([[0, -25]], 1.8),
-    `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
-  );
-const crown = (k: Kit, { dir, stage }: TailorView) => {
-  const side = dir === "left",
-    band = goldwork(
-      k,
-      "band",
-      BAND[side ? "left" : "round"],
-      [62, 66, 136, 84],
-    ),
-    tall = 0.8 + stage * 0.1;
-  if (dir === "up")
-    return (
-      [76, 100, 124]
-        .map((x, i) =>
-          pinnacle(
-            k,
-            `pb${i}`,
-            [x, 66 - (i === 1 ? 2 : 0)],
-            (x - 100) * 0.4,
-            tall * (i === 1 ? 1.1 : 0.9),
-            hue(i * 2),
-          ),
-        )
-        .join("") +
-      band +
-      beads(
-        [
-          [70, 69.6],
-          [85, 66.4],
-          [100, 65.4],
-          [115, 66.4],
-          [130, 69.6],
-        ],
-        1.9,
-      )
-    );
-  return side
-    ? pinnacle(k, "p2", [104, 66], 4, tall * 0.84, hue(4)) +
-        pinnacle(k, "p1", [91, 67], 0, tall, hue(2)) +
-        band +
-        group(gable(k, stage), "translate(71 70.6) rotate(-6) scale(.62 .96)") +
-        beads(
-          [
-            [92, 66.6],
-            [107, 67.4],
-            [123, 71.6],
-          ],
-          1.9,
-        )
-    : pinnacle(k, "pl", [70, 70], -20, tall, hue(1)) +
-        pinnacle(k, "pr", [130, 70], 20, tall, hue(3)) +
-        band +
-        group(gable(k, stage), "translate(100 71)") +
-        beads(
-          [
-            [66, 72],
-            [74.6, 68.4],
-            [125.4, 68.4],
-            [134, 72],
-          ],
-          1.9,
-        );
-};
+  STUDS[view.dir === "left" ? "left" : "round"]
+    .map(([x, y], i) => stone(k, `st${i}`, WARE, [x, y], 2.6))
+    .join("");
 
 const VEIL = {
   down: "M62 72Q47 88 47 108Q46 119 50 127Q61 126 72 117L128 117Q139 126 150 127Q154 119 153 108Q153 88 138 72Z",
@@ -136,7 +56,7 @@ const VEIL_HEM = {
   left: "M153 126Q144 132 133.6 128Q122 133 111 125",
   up: "M154 128Q144 134 133 129.6Q122 137 111 131Q100 138 89 131Q78 137 67 129.6Q56 134 46 128",
 };
-/** Where the window's light falls on it: a rose of lozenges, and strays. */
+/** Where the light of the panes falls on it. */
 const THROWN = {
   down: [],
   left: [

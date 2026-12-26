@@ -15,7 +15,7 @@ import { ANGLE } from "./champion-moves";
 
 export interface FilmStep {
   /** What it does: a pose it keeps, or a cast it makes once. */
-  move: "idle" | "walk" | "wave" | "victory" | AnimationState;
+  move: "idle" | "walk" | "wave" | "victory" | "tucked" | AnimationState;
   seconds: number;
   /** How long a cast's own movement lasts (ms). */
   castMs?: number;
@@ -38,7 +38,13 @@ export interface FilmLook {
   /** The floor line's colour; no line if unset. */
   ground?: number;
 }
-const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
+const POSES = new Set<FilmStep["move"]>([
+  "idle",
+  "walk",
+  "wave",
+  "victory",
+  "tucked",
+]);
 const WALK_SPEED = 190;
 const START = 5000;
 /** The same luck in every film, so two drawings compare frame by frame. */
@@ -123,6 +129,7 @@ export function rigFilm(
             skin: worn,
             greet: step.move === "wave",
             victory: step.move === "victory",
+            shell: step.move === "tucked",
           },
           cell.width * (i + 0.5),
           origin,
