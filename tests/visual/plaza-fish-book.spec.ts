@@ -312,6 +312,29 @@ test("a prize never shows before it is paid, waits for a leaping fish, and is sa
   expect(errors).toEqual([]);
 });
 
+test("with Reduce motion on Low graphics, a shard is still there: it fades in, and nothing moves", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  const errors = await atPlaza(page, SIZES[3]);
+  await expect(page.locator(".plaza-layer")).toHaveAttribute(
+    "data-graphics",
+    "low",
+  );
+  await catchWithPrize(page, "wishhorn-narwhal", false, PRIZES[2][3]);
+  const prize = page.locator('#pz-catch .prize[data-kind="shard"]');
+  await expect(prize).toBeVisible();
+  expect(
+    await prize.evaluate((el) => [
+      getComputedStyle(el).animationName,
+      getComputedStyle(el, "::after").content,
+    ]),
+  ).toEqual(["pz-prize-fade", "none"]);
+  await snap(page, info, "catch-shard-low-reduced");
+  expect(errors).toEqual([]);
+});
+
 for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
   test(`the Fish book and the shard's card in ${lang} at 667x375`, async ({
     browser,

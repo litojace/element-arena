@@ -76,6 +76,7 @@ export function createCatchCard(
     }, ms);
   };
   function put(p: PlazaFishPaid) {
+    box.dataset.prize = p.kind;
     box
       .querySelector(".pz-catch-card")
       ?.insertAdjacentHTML("beforeend", prizeMarkup(p));
@@ -84,6 +85,7 @@ export function createCatchCard(
   return {
     show(f: PlazaFish, first: boolean, receipt?: string) {
       box.innerHTML = cardMarkup(f, first);
+      delete box.dataset.prize;
       box.hidden = false;
       shown = receipt;
       open = true;
@@ -107,6 +109,7 @@ export function createCatchCard(
     putAway() {
       clearTimeout(timer);
       box.hidden = true;
+      delete box.dataset.prize;
       gone();
     },
     /** Leaving the Plaza: what was waiting is dropped. */

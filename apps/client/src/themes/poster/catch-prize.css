@@ -35,6 +35,18 @@
 :root[data-ui="poster"] .plaza-layer .pz-catch-card .prize[data-kind="xp"] {
   color: var(--tx-time);
 }
+/* On a phone a shard's card comes down over the pond's side buttons: they
+   step aside while it shows (they still take a tap). */
+:root[data-ui="poster"] .plaza-layer.phone .pz-fish-side {
+  transition: opacity 0.22s ease-out;
+}
+:root[data-ui="poster"]
+  .plaza-layer.phone
+  .pz-catch[data-prize="shard"]:not(.going)
+  ~ .pz-fishhud
+  .pz-fish-side {
+  opacity: 0;
+}
 @keyframes pz-prize-in {
   from {
     opacity: 0;
@@ -127,6 +139,6 @@
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .plaza-layer
   .pz-catch-card
-  .prize::after {
+  .prize[data-kind="shard"]::after {
   content: none;
 }
