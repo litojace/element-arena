@@ -17,34 +17,29 @@ No two share a silhouette, a head piece or a held thing. None is a sacred thing
 of any faith: no cross, mitre, monstrance, censer or altar piece, and no name
 from one in the code either (owner, 25 Dec).
 
-| Skin             | Champion | Set         | What it is                                                          | Stage III adds                           |
-| ---------------- | -------- | ----------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| Storm Revenant   | Voltkit  | Void Knight | A knight the storm raised: a sallet with a plume of storm, a glaive | A crown of blades, the storm's own wings |
-| Hellforge        | Cindrake | Void Knight | Smith and forge in one: a crucible helm, a furnace door, a hammer   | A cog-sun behind it, the hammer on fire  |
-| Void Inquisitor  | Mystowl  | Void Knight | A hooded judge: third eye, feathers of plate, a sealed book         | A sunburst of quills behind it           |
-| Abyssal Reaver   | Tidefin  | Void Knight | A deep-sea diver: porthole helm, angler's lure, anchor              | A leviathan's jaws round it              |
-| Rimebane         | Glacelle | Void Knight | Winter in armor: rimed helm, ice antlers, a caged heart             | A stag king's antlers, a wide cloak      |
-| Thunderglaze     | Voltkit  | Goldmend    | A storm angel: a pleated robe, a bolt diadem, the Thunder Bell      | A halo of bolts, great wings             |
-| Oracle Porcelain | Mystowl  | Goldmend    | A night oracle: a hood of moon phases, an orb in its armillary      | A moon on the halo, great wings          |
-| Kilnheart        | Cindrake | Goldmend    | A living kiln: a bottle-kiln crown, a small kiln on a staff         | Wide wings of flame feathers             |
-| Celadon Tide     | Tidefin  | Goldmend    | A sea empress in green celadon, a blue train, a ewer that pours     | A great scallop shell behind it          |
-| Frostglaze       | Glacelle | Goldmend    | A snow maiden: kokoshnik, lace veil, the Winter Heart               | The first snowflake, behind it           |
+| Skin                | Champion | Set         | What it is                                                                                   | Stage III adds                              |
+| ------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Storm Revenant      | Voltkit  | Void Knight | A knight the storm raised: a sallet with a plume of storm, a glaive                          | A crown of blades, the storm's own wings    |
+| Hellforge           | Cindrake | Void Knight | Smith and forge in one: a crucible helm, a furnace door, a hammer                            | A cog-sun behind it, the hammer on fire     |
+| Void Inquisitor     | Mystowl  | Void Knight | A hooded judge: third eye, feathers of plate, a sealed book                                  | A sunburst of quills behind it              |
+| Abyssal Reaver      | Tidefin  | Void Knight | A deep-sea diver: porthole helm, angler's lure, anchor                                       | A leviathan's jaws round it                 |
+| Rimebane            | Glacelle | Void Knight | Winter in armor: rimed helm, ice antlers, a caged heart                                      | A stag king's antlers, a wide cloak         |
+| Thunderglaze        | Voltkit  | Goldmend    | A storm angel: a pleated robe, a bolt diadem, the Thunder Bell                               | A halo of bolts, great wings                |
+| Oracle Porcelain    | Mystowl  | Goldmend    | A night oracle: a hood of moon phases, an orb in its armillary                               | A moon on the halo, great wings             |
+| Kilnheart           | Cindrake | Goldmend    | A living kiln: a bottle-kiln crown, a small kiln on a staff                                  | Wide wings of flame feathers                |
+| Celadon Tide        | Tidefin  | Goldmend    | A sea empress in green celadon, a blue train, a ewer that pours                              | A great scallop shell behind it             |
+| Frostglaze          | Glacelle | Goldmend    | A snow maiden: kokoshnik, lace veil, the Winter Heart                                        | The first snowflake, behind it              |
+| Spectral Warden     | Auralynx | Void Knight | A ghosts' jailer: a lantern helm with a ghost inside, a cell door, a halberd                 | The jail's gate behind it                   |
+| Fallen Lightbringer | Lumoth   | Void Knight | A sun that fell: a crooked ray crown, torn steel moth wings, a candle-lit sword              | Wider wings, the second candle lit          |
+| Obsidian Bulwark    | Terradon | Void Knight | A castle on legs: a tower helm with ram horns, a portcullis shell, the shield Last Gate      | Obsidian spires out of the walls            |
+| Crimson Sovereign   | Duskveil | Void Knight | A king of briars: a hood of steel lames in a high collar, bull horns, a caged drop of light  | The throne it brought along, in briar roses |
+| Prism Reliquary     | Auralynx | Goldmend    | A prism lantern that walks: a glasshouse roof, a coat of colored panes, the First Prism      | A kaleidoscope wheel behind it              |
+| Lumen Relic         | Lumoth   | Goldmend    | A candle bearer: a wreath of candles, wings like lampshades, the lamp Vigil on a crook       | Wide wings, a halo of three stones          |
+| Mended Mountain     | Terradon | Goldmend    | A mountain that walks: a pavilion roof for a hat, a cloud collar, a tiny pine in a bowl      | Three roofs, a range of peaks behind it     |
+| Crescent Vessel     | Duskveil | Goldmend    | The ferryman of the moon: a boat on the brow, the month round the shoulders, a ferry lantern | The great boat, a star lamp at each end     |
 
-Drawn, and waiting for the owner's yes (`skins/tailored/waiting.ts`; their skins
-look as they did until then). Approved ones move to `tailored/index.ts`.
-Four of them (Prism Reliquary, Lumen Relic, Mended Mountain, Crescent Vessel)
-are still to be redrawn to the rule above:
-
-| Skin                | Champion | Set         | What it is                                                                              | Stage III adds                              |
-| ------------------- | -------- | ----------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Spectral Warden     | Auralynx | Void Knight | A ghosts' jailer: a lantern helm with a ghost inside, a cell door, a halberd            | The jail's gate behind it                   |
-| Fallen Lightbringer | Lumoth   | Void Knight | A sun that fell: a crooked ray crown, torn steel moth wings, a candle-lit sword         | Wider wings, the second candle lit          |
-| Obsidian Bulwark    | Terradon | Void Knight | A castle on legs: a tower helm with ram horns, a portcullis shell, the shield Last Gate | Obsidian spires out of the walls            |
-| Crimson Sovereign   | Duskveil | Void Knight | A vampire king: a hood of steel lames, a crown of thorns, a caged drop of light         | The throne it brought along, in briar roses |
-| Prism Reliquary     | Auralynx | Goldmend    | A shrine that walks: a gabled crown, a stained-glass cope, the First Prism              | The great rose window behind it             |
-| Lumen Relic         | Lumoth   | Goldmend    | A lamp saint: a wreath of candles, wings like lampshades, the lamp Vigil on a crook     | Wide wings, a halo of three stones          |
-| Mended Mountain     | Terradon | Goldmend    | A mountain shrine: a pagoda hat, a cloud collar, a bonsai with its own small sun        | Three roofs, a range of peaks behind it     |
-| Crescent Vessel     | Duskveil | Goldmend    | The ferryman of the moon: a boat on the brow, the month round the shoulders, a censer   | The great boat, a star lamp at each end     |
+A batch that is drawn but not approved yet goes in `skins/tailored/waiting.ts`:
+its skins look as they did until it moves to `tailored/index.ts`.
 
 Each costume's `index.ts` says what every stage adds.
 
@@ -64,7 +59,14 @@ Each costume's `index.ts` says what every stage adds.
   what lies under it plain, with no gold ring of its own.
 - **Cindrake keeps the flame on its tail.** Wings open above it and head cloth
   ends short of it (`tests/visual/redesign-motion.spec.ts` checks every move).
-  Only the Hellforge's forge stands before it, from Stage II.
+  The Hellforge's forge would stand before it, so there the tail runs
+  along the floor, out past the forge (`void/cindrake/tail.ts`).
+- **A rune can say more than you mean.** No Y on a stem (the Algiz rune), no
+  six-pointed star, nothing like a cross: a bolt, a key, a small castle or two
+  curves of thorn do the same job.
+- **A Mythical stands beside a Legendary.** `scripts/mythicals-2-0/ranks.ts` puts
+  a champion's Hồn Việt beside its Mythicals at Stages I and III: Stage I must
+  already look a step above.
 - After every change, measure the rig's crops again (`scripts/rig-bounds/`).
 
 ## Pictures

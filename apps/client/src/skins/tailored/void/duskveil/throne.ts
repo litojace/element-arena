@@ -1,16 +1,11 @@
-import {
-  dot,
-  flat,
-  group,
-  line,
-  mirrored,
-} from "../../../../champion-redesign/kit";
-import { opening, plate, rivets, rune } from "../../armor/steel";
+import { group, line, mirrored } from "../../../../champion-redesign/kit";
+import { plate, rivets } from "../../armor/steel";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { CRIMSON, INK, STEEL, thorn, VELVET } from "./crimson";
 import { crook } from "./lantern";
+import { rose, roseSeal } from "./roses";
 
 /**
  * Its cape and the collar that stands up behind its hood, black without and
@@ -87,30 +82,11 @@ const cape = (k: Kit, { dir, stage }: TailorView) => {
         ),
       )
       .join("") +
-      line(CAPE[wide], dir === "down" ? VELVET.base : CRIMSON.base, 4.4) +
-      (dir === "down"
-        ? ""
-        : flat("M100 130Q110 144 100 158Q90 144 100 130Z", CRIMSON.base) +
-          line(
-            "M88 136Q80 146 84 160M112 136Q120 146 116 160",
-            CRIMSON.base,
-            2.4,
-          )),
+      line(CAPE[wide], dir === "down" ? VELVET.base : CRIMSON.base, 4.4),
   );
   return dir === "down" ? cloth + collar : collar + cloth;
 };
 
-/** A rose of red light on the briar. */
-const rose = (x: number, y: number, r: number) =>
-  dot(x, y, r + 1.4, r + 1.4, INK) +
-  dot(x, y, r, r, CRIMSON.base) +
-  dot(x - r * 0.2, y - r * 0.2, r * 0.66, r * 0.66, STEEL.rune) +
-  line(
-    `M${x - r * 0.4} ${y}Q${x} ${y - r * 0.8} ${x + r * 0.4} ${y - r * 0.1}Q${x + r * 0.2} ${y + r * 0.5} ${x - r * 0.1} ${y + r * 0.1}`,
-    STEEL.hot,
-    1.1,
-    0.9,
-  );
 const BRIAR =
   "M166 166Q184 158 172 146Q160 136 174 124Q188 114 174 102Q160 92 174 80Q188 70 174 58";
 const post = (k: Kit, name: string) =>
@@ -182,19 +158,7 @@ const throne = (k: Kit, dir: "down" | "up") =>
         line("M52 168V64Q56 48 100 44Q144 48 148 64V168", INK, 5.4) +
           line("M52 168V64Q56 48 100 44Q144 48 148 64V168", CRIMSON.base, 2.6) +
           line(PANEL, STEEL.light, 6),
-      ) +
-      opening(
-        k,
-        "seal",
-        STEEL,
-        "M100 56Q121 86 100 112Q79 86 100 56Z",
-        [100, 88, 30],
-      ) +
-      rune(
-        STEEL,
-        "M80 66Q67 88 84 110M120 66Q133 88 116 110M72 74L62 66M128 74L138 66",
-        2,
-      )) +
+      ) + roseSeal(k, "translate(100 86) scale(1.3)")) +
   post(k, "pr") +
   mirrored(post(k, "pl"));
 const PROFILE = "M150 166L160 44Q168 36 178 44L176 168Z";
