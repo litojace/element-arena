@@ -2551,6 +2551,13 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+  Since 26 Dec it reaches at least 32 px past the screen, where the scene
+  goes that far. It is measured before the Lobby's camera steps back for the
+  same frame, so the strip that came into view was missing from it, and a
+  Void Knight's rift was cut flat for one frame. By the sizes alone, for Nova
+  with your fighter in the middle of the screen: 2.3 → 2.7 million pixels on
+  a 13" iPad, 3.1 → 3.5 on an iPhone 17 Pro Max, 1.1 → 1.5 on an iPhone SE.
+  The table below is from before; what a frame costs wasn't measured again.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the
@@ -2600,7 +2607,7 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
 fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
-`lobby-rig-edges.spec.ts` (every entrance, none cut),
+`lobby-rig-edges.spec.ts` (every entrance and your fighter's moves, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)
