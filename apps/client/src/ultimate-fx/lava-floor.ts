@@ -11,7 +11,10 @@ import { SQ, onRing } from "./solids";
  * lying flat. */
 const INK = 0x3a1408,
   CRUST = 0x4a2016,
-  LAVA = 0xff6a1c;
+  LAVA = 0xff6a1c,
+  /** Gone out: matt and dark, or it would look as if it still burnt, and one
+   * tone all over, or its pools would lie on the floor as flat steps. */
+  COLD = 0x301b13;
 
 const lava = new StillDrawings<string>(24);
 /**
@@ -86,17 +89,22 @@ function meltedFloor(
 ) {
   // Never out past the edge that burns, and each inside the one under it.
   const pools: Pool[] = [
-      { share: 0.98, bay: 0.05, tone: CRUST, alpha: 0.88 },
+      {
+        share: 0.98,
+        bay: 0.05,
+        tone: mixColour(COLD, CRUST, hot),
+        alpha: 0.88,
+      },
       {
         share: 0.86,
         bay: 0.16,
-        tone: mixColour(0x7a2410, FIRE.deep, hot),
+        tone: mixColour(COLD, FIRE.deep, hot),
         alpha: 1,
       },
       {
         share: 0.66,
         bay: 0.24,
-        tone: mixColour(0x8a2c10, LAVA, hot),
+        tone: mixColour(COLD, LAVA, hot),
         alpha: 1,
       },
     ],

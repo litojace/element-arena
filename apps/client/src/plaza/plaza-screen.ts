@@ -7,7 +7,7 @@ import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { openPlaza } from "./plaza-scene";
-import type { PlazaView } from "./plaza-view";
+import type { Facing } from "../animation/controller";
 import type { Flat } from "../creature-design";
 import type { toast } from "../app/toast";
 import type { WindowBox } from "./plaza-hud-cover";
@@ -36,7 +36,7 @@ export interface PlazaScreenOptions {
     skin: { skin: string; stage?: number } | null,
     flat?: Flat,
     /** Which way it faces (plaza-view.ts); the front when left out. */
-    view?: PlazaView,
+    view?: Facing,
   ): string;
   skinName(skin: string): string | null;
   fighterName(character: string): string;

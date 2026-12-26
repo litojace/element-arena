@@ -11,7 +11,7 @@ import {
   plazaDesign,
   plazaProp,
   rodRaise,
-  turnsOutward,
+  standsTurned,
   wingArms,
   type Arm,
   type ArmPose,
@@ -68,6 +68,7 @@ function play(
           EMOTE_MOVES[key],
           emotePose(EMOTE_MOVES[key], age, seconds - age, false, prop, pose),
           { id, low, prop },
+          standsTurned(EMOTE_MOVES[key], { low }, -1),
         ),
       ),
     );
@@ -184,6 +185,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
           EMOTE_MOVES[key],
           emotePose(EMOTE_MOVES[key], 0.5 + i * STEP, 1),
           { id, low },
+          false,
         ),
       );
     for (const key of ["👋", "❤️"])
@@ -219,17 +221,26 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     for (const id of KEEPS_DRY)
       for (const kind of ["highfive", "hug", "dance"]) {
         const move = EMOTE_MOVES[kind];
-        expect(turnsOutward(move, UMBRELLA)).toBe(true);
-        expect(turnsOutward(move, NOTHING_UP)).toBe(false);
+        for (const face of [-1, 1]) {
+          expect(standsTurned(move, { low: UMBRELLA }, face)).toBe(true);
+          expect(standsTurned(move, { low: NOTHING_UP }, face)).toBe(false);
+        }
         const pose = () => emotePose(move, 0.7, 1.3),
           own = pose(),
-          turned = gestureWithOtherPaw(move, pose(), { id, low: UMBRELLA });
+          turned = gestureWithOtherPaw(
+            move,
+            pose(),
+            { id, low: UMBRELLA },
+            true,
+          );
         // Drawn turned, so what leans to the partner leans the other way.
         for (const lean of ["x", "tilt", "head", "body"] as const)
           expect(turned[lean], `${id} ${kind} ${lean}`).toBeCloseTo(-own[lean]);
       }
     for (const key of ["👋", "❤️", "💃"])
-      expect(turnsOutward(EMOTE_MOVES[key], UMBRELLA), key).toBe(false);
+      expect(standsTurned(EMOTE_MOVES[key], { low: UMBRELLA }, 1), key).toBe(
+        false,
+      );
   });
 
   it("an umbrella swings no further than that on a walk, from every side", () => {
@@ -319,7 +330,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
           ground: 1,
           view: "down",
           id,
-          rod: true,
+          rod: "armL",
         });
       // Out past the cheek (about 20 px from the middle) and under it.
       expect(hand.x, id).toBeGreaterThan(20);
