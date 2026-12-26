@@ -302,6 +302,18 @@ describe("two even sides", () => {
     expect(new Set([1, 2, 3, 4, 5, 6].map(place)).size).toBe(6);
   });
 
+  // Always counted up, every miss turned on from the last the same way round:
+  // one side won 59% with a person standing at the pitch's edge.
+  it("counts the shots down in some matches, up in others", () => {
+    const ways = [1, 2, 3, 4, 5, 6].map((seed) => {
+      const game = newMatch(seededDice(seed)),
+        from = game.match.shots;
+      for (let t = TICK; game.match.shots === from; t += TICK) game.step(t, []);
+      return Math.sign(game.match.shots - from);
+    });
+    expect(new Set(ways)).toEqual(new Set([1, -1]));
+  });
+
   it("the bots alone score about once in 60 to 90 seconds, at both ends", () => {
     const { every, blue } = botsAlone(16);
     expect(every).toBeGreaterThan(50);

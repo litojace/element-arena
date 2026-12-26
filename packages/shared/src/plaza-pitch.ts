@@ -80,8 +80,7 @@ export interface PitchMatch {
   shy: { id: number; left: number } | null;
   /** Until the bots think again (ms). */
   think: number;
-  /** Which way the bots' next shot goes wrong: one more after each, until
-   * the server draws another. */
+  /** A number that says how far off the bots' next shot goes (SHOTS). */
   shots: number;
 }
 /** A goal: the side that scored, and who touched the ball last. */
@@ -132,6 +131,26 @@ export const PITCH_BOT = {
   block: 78,
   round: 75,
 } as const;
+/**
+ * With nobody but the bots on the pitch, a ball that comes into a side's end
+ * (PITCH_BOT.clear) isn't booted out again at once: within the first `band`
+ * px of it that side's bots rest for `wait` seconds. Booting it to and fro
+ * they scored once in over two minutes. (By their rest, not by another
+ * `clear`: an app without this rule is told of it, and guesses right.)
+ */
+const ALONE = { band: 10, wait: 0.2 } as const;
+/**
+ * The shot count (PitchMatch.shots) is where the bots' misses come from. The
+ * server draws where it starts for each kick-off, below `down` or from there
+ * on: there it counts down. Always counted up, each miss turned on from the
+ * last the same way round, and one side won 59% with a person looking on.
+ * Far from 0, so it never gets below it.
+ */
+const SHOTS = { from: 100_000, down: 200_000, ways: 1000 } as const;
+/** Where the count starts for a kick-off (`random`: 0 to 1). */
+export const drawShots = (random: () => number) =>
+  Math.floor(random() * SHOTS.ways) +
+  (random() < 0.5 ? SHOTS.from : SHOTS.down + SHOTS.from);
 /** When the ball counts as a person's, and what the bots do then. */
 export const PITCH_YOURS = {
   /** It is theirs while they were the last to touch it and are this near;
@@ -268,7 +287,7 @@ const MID_X = (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
   MID_Y = (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2,
   MOUTH_Y = (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2;
 /** The goal line `side` defends. */
-export const ownLine = (side: PitchSide) =>
+const ownLine = (side: PitchSide) =>
   side === 0 ? PLAZA_PITCH.x0 : PLAZA_PITCH.x1;
 const turnedBy = (w: Way, a: number): Way => ({
   x: w.x * Math.cos(a) - w.y * Math.sin(a),
@@ -285,17 +304,17 @@ const toward = (from: Way, x: number, y: number, pace: number, near = 8) => {
 const apart = (a: Way, b: Way) => Math.hypot(a.x - b.x, a.y - b.y);
 /**
  * The bots in the order their turns come: the nearest to the ball first. The
- * order they are listed in must decide nothing: blue, listed first, took
- * every ball two of them reached at once, and 57% of the goals. Two exactly
- * as near take it in turns, by the shots so far.
+ * order they are listed in must decide nothing: blue, listed first, had the
+ * better of every ball two of them reached at once, and 57% of the goals.
+ * Two exactly as near go by the shot count, odd or even.
  */
-function inTurn(m: PitchMatch): PitchBot[] {
-  const far = new Map(m.bots.map((b) => [b, apart(b.body, m.ball)])),
-    even = m.shots % 2 ? -1 : 1;
-  return [...m.bots].sort(
-    (a, b) => far.get(a)! - far.get(b)! || (a.side - b.side) * even,
+const inTurn = (m: PitchMatch): PitchBot[] =>
+  [...m.bots].sort(
+    (a, b) =>
+      apart(a.body, m.ball) - apart(b.body, m.ball) ||
+      (m.shots % 2 ? b.side - a.side : a.side - b.side),
   );
-}
+
 /** Whether the ball is at this bot's feet. */
 const atFeet = (m: PitchMatch, b: Way) => apart(m.ball, b) < BALL_CONTACT + 10;
 
@@ -331,7 +350,7 @@ export function sideRunAt(ball: Way, body: BallBody): PitchSide {
 }
 
 /** Whether anybody plays: a person on the pitch. */
-export const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
+const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
   people.some((p) => {
     const b = p.at(m.t);
     return inPitch(b.x, b.y);
@@ -424,7 +443,7 @@ function botShoots(m: PitchMatch, bot: PitchBot, way: Way) {
   const B = PITCH_BOT,
     wrong = (((m.shots * 0.618034) % 1) * 2 - 1) * ((B.miss * Math.PI) / 180);
   launchBall(m.ball, turnedBy(way, wrong), B.kick);
-  m.shots++;
+  m.shots += m.shots < SHOTS.down ? 1 : -1;
   m.last = bot.id;
   m.shy = { id: bot.id, left: PLAZA_KICK.shy * 1000 };
   bot.rest = B.every;
@@ -470,6 +489,15 @@ export function botAim(
 ): Way {
   const { x, y } = toGoal(bot.side, m.ball);
   return roundThem(m, bot, people, { x, y });
+}
+
+/** The bots alone take a moment over a ball that comes in (ALONE). */
+function waitAlone(m: PitchMatch) {
+  for (const bot of m.bots) {
+    const inside = PITCH_BOT.clear - Math.abs(m.ball.x - ownLine(bot.side));
+    if (inside > 0 && inside < ALONE.band)
+      bot.rest = Math.max(bot.rest, ALONE.wait);
+  }
 }
 
 /** What a bot does until it thinks again; a shot goes off at once.
@@ -614,6 +642,7 @@ export function stepPitch(
 ): PitchGoal | undefined {
   const dt = ms / 1000,
     end = m.t + ms;
+  if (!played(m, people)) waitAlone(m);
   if (m.think <= 1e-6) {
     const person = ballPerson(m, people);
     for (const bot of inTurn(m)) think(m, bot, people, person);

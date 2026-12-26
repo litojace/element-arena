@@ -16,9 +16,8 @@ import {
   PITCH_BOT,
   PITCH_NEAR,
   WalkLog,
-  ownLine,
+  drawShots,
   pitchMatch,
-  played,
   stepPitch,
   type PitchBot,
   type PitchKick,
@@ -106,27 +105,14 @@ const pitchBot = (
   };
 };
 
-/** How many different misses a bot's shot can have: PitchMatch.shots says
- * which the next one is, and every app reads it from the match. */
-const MISSES = 1000;
-
-/**
- * With nobody but them on the pitch, a bot boots the ball away only this near
- * its own goal line (px, not PITCH_BOT.clear) and plays it out from further
- * up: booting it to and fro they hardly scored. It does so by resting this
- * long (s, more than a browser runs ahead): what an app is told already, so
- * the ones out there guess it right too.
- */
-const ALONE = { clear: 205, rest: 0.3 } as const;
-
 export class PitchGame {
   readonly match: Omit<PitchMatch, "bots"> & { bots: GameBot[] };
   /** Blue's goals and red's: a person's count for the side whose goal they
    * didn't score in. */
   readonly score: [number, number] = [0, 0];
 
-  /** `random` (0 to 1) makes every match another one: the step itself has no
-   * dice, or the browsers couldn't run it too. */
+  /** `random` (0 to 1) makes every match another one (drawShots): the step
+   * itself has no dice, or the browsers couldn't run it too. */
   constructor(
     copy: number,
     now: number,
@@ -137,23 +123,7 @@ export class PitchGame {
       ...pitchMatch(now),
       bots: PITCH_BOTS.map((b, i) => pitchBot(b, `bot:${copy}:${i}`, nextId())),
     };
-    this.drawMiss();
-  }
-
-  /** How far off the bots' next shot goes: drawn for each. In the match's own
-   * order every miss follows from the one before, always turning the same
-   * way, and that alone gave one side 59% with a person looking on. */
-  private drawMiss() {
-    this.match.shots = Math.floor(this.random() * MISSES);
-  }
-
-  /** The bots alone keep the ball down on their way out (ALONE). */
-  private playOut() {
-    for (const bot of this.match.bots) {
-      const out = Math.abs(this.match.ball.x - ownLine(bot.side));
-      if (out > ALONE.clear && out < PITCH_BOT.clear)
-        bot.rest = Math.max(bot.rest, ALONE.rest);
-    }
+    this.match.shots = drawShots(random);
   }
 
   /** Who scored, by walker id. */
@@ -181,12 +151,10 @@ export class PitchGame {
       })
       .map((p) => this.person(p));
     while (m.t + PLAZA_STEP_MS <= now + 1e-6) {
-      if (!played(m, people)) this.playOut();
-      const { shots } = m,
-        goal = stepPitch(m, people);
-      if (m.shots !== shots) this.drawMiss();
+      const goal = stepPitch(m, people);
       if (!goal) continue;
       this.score[goal.side]++;
+      m.shots = drawShots(this.random);
       const person = players.find((p) => p.id === goal.scorer);
       if (person) person.pitch.goals++;
       goals.push({ side: goal.side, scorer: this.keyOf(goal.scorer, players) });

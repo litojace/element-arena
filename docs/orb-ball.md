@@ -14,7 +14,8 @@ the browser with rules of its own, so a kick went one way on your screen and
 another on the server. Now both run the same function:
 
 - `packages/shared/src/plaza-pitch.ts`, `stepPitch`: the ball, the bots and
-  the people, 10 ms at a time (`PLAZA_STEP_MS`). Nothing in it is random.
+  the people, 10 ms at a time (`PLAZA_STEP_MS`). Nothing in it is random: what
+  makes each match another one is drawn by the server ("Even sides").
 - `packages/shared/src/plaza-ball.ts`: one touch, one shot, the dribble and
   the light pull to the goal's mouth, with their numbers.
 - `apps/server/src/plaza-pitch.ts`: the match that counts, its four bots, how
@@ -63,8 +64,7 @@ Away from the pitch no news of the ball comes and none of this runs.
   to a ball no person has, near its goal. With nobody on the pitch both field
   bots play for the ball.
 - A bot shoots at the part of the mouth with the most room, and not at all
-  while somebody stands in every lane (`openShot`). Nothing in the match is
-  random, so two bots shooting at the mouth's middle hit each other for up to
+  while somebody stands in every lane (`openShot`). Two bots shooting at the mouth's middle hit each other for up to
   8 minutes on end with a person looking on; `plaza-pitch.test.ts` plays 15
   minutes of it, three ways.
 - People may take the ball off each other as off a bot.
@@ -161,8 +161,53 @@ it into the open and shoots only from near, and one who only keeps it.
 | … by one who only keeps it, spells > 2 s | not measured    | 20%        | 30%       |
 | The bots' own goals                      | not measured    | 0.5 / min  | 0.2 / min |
 
-A person's shot is what moves the score now. Left alone the bots score
-seven times in 15 minutes (5–2 in the run measured).
+A person's shot is what moves the score now.
+
+### Even sides
+
+`npx tsx scripts/perf/plaza-bots-alone.ts 200` plays the four bots alone, so
+many half-hours, each with its own dice. On main at 2d25b27d there was one
+match, the same each time (8–3 in half an hour); "before" is that code from 60
+different starts.
+
+| The bots alone            | Before      | Now         |
+| ------------------------- | ----------- | ----------- |
+| Blue's share of the goals | 57% (± 3.4) | 50% (± 1.3) |
+| A goal every              | 133 s       | 66 s        |
+
+Four things lean on a side if nobody watches them:
+
+- **Who comes first.** Two bots at the ball in the same step were played in
+  the order they are listed, blue first. Now the nearest goes first
+  (`inTurn`), and of two field bots as near to a loose ball the one attacking
+  goes for it (`second`). A match turned half round, blue where red stood, is
+  now the same match turned half round: `plaza-pitch.test.ts` plays both.
+- **The misses.** Each shot of a bot goes wrong by its number (`shots`), and
+  one more turns the next miss on the same way round. That is no matter with
+  the bots alone, but one side won 59% with a person standing at the pitch's
+  edge. Now it is counted up or down, as the server draws at each kick-off,
+  and from a number it draws: that also makes every match another one. (Drawing each miss
+  by itself was tried: a person scored 5% less.)
+- **A shot's corner.** With both corners as open it was always the lower one;
+  now it is the far one.
+- **One match says little.** Even sides end 8–3 often enough: measure many.
+
+The bots alone booted the ball from end to end. Now that side's bots rest for
+0.2 s when it comes into their end (`ALONE`), so more of it is played. Only
+then: with somebody on the pitch the ball has to come loose for them, and
+booting less cost them 11 to 20% of their goals.
+
+All of this reaches app 1.2 without a new build: the server's match counts, and
+a bot's rest, the shot count and the bots' places are in what the app is told. What it
+guesses between two messages by its own older rules is out by P95 8 px with a
+person playing at 80 ms (7 before); to somebody watching from the side, news
+moves the ball by over 40 px less than once a minute. (A new number in the
+shared code for how far out the bots boot it did that 40 times a minute.)
+
+With a person on the pitch, 144 visits of five minutes each: a goal of theirs
+every 31.8 s over the six styles above (31.2 before, within the noise: those
+who shoot at once 1% more goals, the careful ones 5% fewer), the bots near the
+ball and the time they have it unchanged.
 
 ### What it costs
 

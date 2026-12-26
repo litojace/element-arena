@@ -22,8 +22,7 @@ const TICK = 50,
     skin: null,
   });
 
-function plaza() {
-  let seed = 11;
+function plaza(seed = 11) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
     world = new PlazaWorld(random);
   let now = Date.parse("2026-11-02T21:16:00.000Z");
@@ -50,10 +49,12 @@ const ASIDE = { x: PLAZA_PITCH.x0 - 120, y: PLAZA_PITCH.y0 + 40 };
 
 describe("the bots, run on by the browser", () => {
   it("think as the server's do: 400 ms ahead of the news, they are where the server has them", () => {
-    const p = plaza();
-    p.join("ann", ASIDE.x, ASIDE.y, 2);
-    const offs: number[] = [];
-    for (let round = 0; round < 200; round++) {
+    const offs: number[] = [],
+      // Several matches: each has its own dice, and one says little.
+      matches = [11, 12, 13, 14, 15].map((seed) => plaza(seed));
+    for (const p of matches) p.join("ann", ASIDE.x, ASIDE.y, 2);
+    for (let round = 0; round < 1000; round++) {
+      const p = matches[round % matches.length];
       for (let i = 0; i < 7; i++) p.tick();
       const s = p.state("ann"),
         view = new PlazaBallView();
@@ -71,10 +72,10 @@ describe("the bots, run on by the browser", () => {
       offs.push(off);
     }
     offs.sort((a, b) => a - b);
-    expect(offs.length).toBeGreaterThan(150);
-    // To the hundredth of a pixel the news is sent in. (Once in a hundred
-    // that rounding falls on the edge of a decision and a bot steps the
-    // other way until the next news, 100 ms on: it glides back, below.)
+    expect(offs.length).toBeGreaterThan(750);
+    // To the hundredth of a pixel the news is sent in. (Three or four times in
+    // a hundred that rounding falls on the edge of a decision and a bot steps
+    // the other way until the next news, 100 ms on: it glides back, below.)
     expect(offs[Math.floor(offs.length * 0.95)]).toBeLessThan(0.1);
   });
 
