@@ -28,14 +28,14 @@ const WHOLE_MALLET: Record<RedesignView, string> = {
   left: "M10 90V160H92V90Z",
   up: MALLET,
 };
-/** Its satchel, on its right hip, and the strap across the jacket. */
+/** Its satchel, on its right hip, and the strap from the same shoulder, clear of the pin. */
 const SLUNG: Record<
   RedesignView,
   { at: Pt; lean: number; wide?: number; run: string }
 > = {
-  down: { at: [82, 146], lean: 4, run: "M122 113Q108 134 90 146" },
-  left: { at: [114, 146], lean: -3, run: "M80 118Q90 136 106 146" },
-  up: { at: [118, 146], lean: -4, wide: 0.86, run: "M78 114Q92 134 110 146" },
+  down: { at: [82, 146], lean: 4, run: "M75 118Q80 132 82 146" },
+  left: { at: [114, 146], lean: -3, run: "M108 118Q113 132 114 146" },
+  up: { at: [118, 146], lean: -4, wide: 0.86, run: "M125 118Q121 132 118 146" },
 };
 
 /**

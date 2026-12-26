@@ -20,7 +20,7 @@ export const DUSKVEIL: TailoredCostume = {
     overArms(
       dir,
       (k) =>
-        hipSatchel(k, dir, { ink: INK, size: 0.9, by: [-8, 1] }) +
+        hipSatchel(k, dir, { ink: INK, size: 0.88, by: [-8, 4] }) +
         cape(k, dir, CAPE) +
         neckerchief(k, dir, INK),
     ),

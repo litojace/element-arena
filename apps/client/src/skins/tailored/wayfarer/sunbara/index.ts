@@ -10,7 +10,7 @@ const PONCHO: Cape = {
   ink: INK,
   cut: { hem: 142, front: 54, side: [38, 52], sag: 8, parted: 8 },
 };
-const HAT: TrailHat = { head: "sunbara", y: 60, crown: 20, brim: [12, 7] };
+const HAT: TrailHat = { head: "sunbara", y: 60, crown: 20, brim: [9, 10] };
 
 /**
  * Sunbara "Sunset Rambler": in no hurry to arrive, in a cape as wide as a

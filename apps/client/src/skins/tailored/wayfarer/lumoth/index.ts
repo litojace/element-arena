@@ -27,7 +27,7 @@ export const LUMOTH: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          hipSatchel(k, dir, { ink: INK, size: 0.84, by: [0, 1] }) +
+          hipSatchel(k, dir, { ink: INK, size: 0.84, by: [0, 4] }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },

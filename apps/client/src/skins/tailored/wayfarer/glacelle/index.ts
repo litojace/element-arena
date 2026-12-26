@@ -20,7 +20,7 @@ export const GLACELLE: TailoredCostume = {
     overArms(
       dir,
       (k) =>
-        hipSatchel(k, dir, { ink: INK, size: 0.84, by: [-8, 2] }) +
+        hipSatchel(k, dir, { ink: INK, size: 0.8, by: [-8, 5] }) +
         cape(k, dir, CAPE) +
         neckerchief(k, dir, INK),
     ),

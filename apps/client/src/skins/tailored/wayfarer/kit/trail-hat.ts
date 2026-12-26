@@ -25,6 +25,8 @@ export interface TrailHat {
   worn?: (k: Kit, on: Drape, dir: RedesignView) => string;
 }
 const SAG: Record<RedesignView, number> = { down: 6, left: 5, up: 7 };
+/** How far its soft brim dips and lifts on the way round. */
+const WAVES = 2.3;
 const n = (v: number) => +v.toFixed(1);
 
 export const trailHat = (
@@ -53,7 +55,7 @@ export const trailHat = (
           y +
             slope * t +
             (sag + 2 * t) * Math.cos(turn) +
-            t * 0.9 * Math.sin(4.4 * u + 0.8),
+            t * WAVES * Math.sin(4.4 * u + 0.8),
         ),
       ];
     });
@@ -62,8 +64,8 @@ export const trailHat = (
     (v): Pt => [on.spot(-1, v).x, v],
   );
   const dome: Pt[] = [
-    [n(m - half * 0.44), n(top - 1.6)],
-    [n(m + half * 0.36), n(top - 0.4)],
+    [n(m - half * 0.46), n(top - 2.6)],
+    [n(m + half * 0.34), n(top + 1.2)],
   ];
   const right = [...left].reverse().map(([x, v]): Pt => [2 * m - x, v]);
   const level = (v: number) => smooth(on.along(v), false);

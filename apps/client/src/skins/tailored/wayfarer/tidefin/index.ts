@@ -20,7 +20,7 @@ export const TIDEFIN: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          hipSatchel(k, dir, { ink: INK, by: [-1, 3] }) +
+          hipSatchel(k, dir, { ink: INK, size: 0.88, by: [-1, 5.6] }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },

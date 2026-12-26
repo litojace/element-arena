@@ -20,7 +20,7 @@ export const VOLTKIT: TailoredCostume = {
       ...capeArms(view, CAPE),
       body: {
         over: (k) =>
-          hipSatchel(k, dir, { ink: INK }) +
+          hipSatchel(k, dir, { ink: INK, size: 0.9, by: [0, 3.4] }) +
           cape(k, dir, CAPE) +
           neckerchief(k, dir, INK),
       },
