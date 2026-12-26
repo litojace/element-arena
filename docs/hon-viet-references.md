@@ -200,8 +200,13 @@ Sources: [the ranks and their colors](https://files01.duytan.edu.vn/svruploads/g
   bamboo and later buffalo horn, stands in the **narrow** end and passes through
   the gourd. The one string runs from the rod at the gourd to the bridge at the
   wide end, and round a peg behind.
-- Our choice: it is held before the player, as it is played; the lacquer and
-  the mother-of-pearl; a brown khăn đóng.
+- **The gown**: a short áo ngũ thân, the cut Terradon wears long and in blue
+  (its sources are in that section).
+- Our choice: he carries the đàn bầu on a cloth strap, so it stays with him when
+  a paw lets go to cast (it is played set down before the player); the rod
+  leans out, clear of his face; the lacquer and the mother-of-pearl; a brown
+  khăn đóng; brown silk with round medallions, a wine-red sash and ivory
+  trousers.
 
 Sources: [the State Committee for Overseas Vietnamese](https://scov.gov.vn/ban-sac-van-hoa/gioi-thieu-ban-sac-van-hoa/dan-bau-dam-net-tinh-hoa-van-hoa-viet-nam.html),
 [Viễn Đông](https://viendongonline.com/article/net-doc-dao-cua-dan-bau-ky-1-aFhMsiY7.html),
@@ -232,6 +237,9 @@ Sources: [VnExpress, quang gánh](https://vnexpress.net/doi-quang-ganh-cua-me-32
 
 - **Áo the and khăn đóng**, both black, with a brush, black ink and **red
   paper**, by the roadside before Tết: people ask for a word to bring luck.
+- Our choice: the gown is plain, longer and straighter than Duskveil's, with
+  wide sleeves, so the two black gowns differ in shape; a jade ring on a red
+  cord; an ink stain on the white cuff.
 - Our choice: the word is "Tâm" (heart) in Vietnamese letters, as many write it
   at the scholars' street now. The old scholars wrote chữ Nho.
 - Our choice: the round tortoiseshell spectacles, which the skin has always had.
@@ -306,11 +314,17 @@ Sources: [men's gowns under the Nguyễn, photographs](https://www.diendan.org/p
   field it was coarse brown cloth.
 - **The sickle (liềm)** still cuts rice where machines can't go; the rice is
   tied in sheaves (bó lúa).
-- Our choice: the cloth is pale, as the skin's was, so it stands out on a tan
+- **Áo cánh nâu**: the brown shirt of the northern farmer, dyed with the củ nâu
+  yam, worn with loose trousers rolled up for the field.
+- Our choice: one neat patch, and a waistcloth in the headcloth's own hemp. He
+  is proud of his harvest, not poor. Horn buttons down the middle.
+- Our choice: the headcloth is pale, as the skin's was, so it stands out on a tan
   head. The two ends standing up are our reading of "like an axe head". The sheaf
   takes the place of the small basket (gùi).
 
-Sources: [SGGP, the khăn lương](https://www.sggp.org.vn/cai-khan-luong-34406.html),
+Sources: [Pháp Luật, the brown of the củ nâu](https://baophapluat.vn/chuyen-ben-le-sac-mau-ao-nau-post468474.html),
+[Vietnam Discovery, clothing](https://vietnamdiscovery.com/culture-arts/vietnamese-clothing/),
+[SGGP, the khăn lương](https://www.sggp.org.vn/cai-khan-luong-34406.html),
 [VnExpress, the harvest by sickle](https://vnexpress.net/nong-dan-thu-hoach-lua-som-4086808.html).
 
 ## Pangrove: đầm sen Đồng Tháp
