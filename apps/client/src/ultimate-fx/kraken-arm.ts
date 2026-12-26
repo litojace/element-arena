@@ -43,10 +43,40 @@ export interface ArmPose {
   /** It grows from a body, not out of the floor: its root is a round end. */
   shoulder?: boolean;
 }
+/** The same arm as it is seen, told as reaching the other way. */
+const turnedRound = (p: ArmPose): ArmPose => ({
+  ...p,
+  toward: p.toward + Math.PI,
+  rise: Math.PI - p.rise,
+  bend: -p.bend,
+  sway: -p.sway,
+});
+/** An arm on its way from one pose to another, `k` 0 to 1: it never jumps. */
+export function betweenPoses(from: ArmPose, to: ArmPose, k: number): ArmPose {
+  if (k >= 1) return to;
+  const a = Math.cos(to.toward - from.toward) < 0 ? turnedRound(from) : from,
+    turn = to.toward - a.toward,
+    mix = (
+      key: "x" | "y" | "long" | "wide" | "rise" | "bend" | "sway" | "sunk",
+    ) => a[key] + (to[key] - a[key]) * k;
+  return {
+    ...to,
+    x: mix("x"),
+    y: mix("y"),
+    // The short way round.
+    toward: a.toward + Math.atan2(Math.sin(turn), Math.cos(turn)) * k,
+    long: mix("long"),
+    wide: mix("wide"),
+    rise: mix("rise"),
+    bend: mix("bend"),
+    sway: mix("sway"),
+    sunk: mix("sunk"),
+  };
+}
 const JOINTS = 15;
 /** How far round its shoulder each joint added there is (radians). */
 const SHOULDER = [1.45, 1, 0.5];
-type Joint = Pt & { half: number };
+export type Joint = Pt & { half: number };
 
 /** How far out an arm's root is round where it comes through the floor: the
  * floor's cut across it, seen from the camera. */
@@ -100,7 +130,7 @@ function spine(pose: ArmPose) {
 }
 
 /** A ribbon along the line between two shares of its half width. */
-function ribbon(line: Joint[], from: number, to: number, grow = 0) {
+export function ribbon(line: Joint[], from: number, to: number, grow = 0) {
   const over: Pt[] = [],
     under: Pt[] = [];
   line.forEach((p, i) => {
