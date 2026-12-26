@@ -243,7 +243,8 @@ of its next 200 ms, and its next thought is when it next shoots. App 1.2 with
 one person playing: to and fro 56 → 34 a minute, speed jumps 194 → 93, flips
 of the picture 121 → 76; worse are the frames over full speed, 5 → 41, and its
 ball's gap, P95 5.3 → 5.7 px at 0 ms, 7.8 → 10.8 at 80 ms, 6 → 32 at 200 ms.
-Apps 1.0 and 1.1 draw the bots as walkers: speed jumps 124 → 15, to and fro
+So the 1.2 that goes to
+the stores is one built after this change, not build 587. Apps 1.0 and 1.1 draw the bots as walkers: speed jumps 124 → 15, to and fro
 28 → 3.
 
 ### What it costs
