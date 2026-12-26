@@ -3,6 +3,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CLASSIC, showAskedCast } from "./cast";
 import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import { RACERS } from "../../apps/client/src/skins/modern-racing";
 import {
   headShapeArt,
   measureHeads,
@@ -279,14 +280,17 @@ test("the head outline table matches each champion's art", async ({ page }) => {
   expect(off).toEqual([]);
 });
 
-/** Every hat the designs draw through hatOn, coneOn or fullHeadwear, in all four views. */
-async function measureHats(page: Page) {
+/**
+ * Every hat the designs draw through hatOn, coneOn or fullHeadwear, in all four
+ * views; those of `older` skins as before their tailored costumes.
+ */
+async function measureHats(page: Page, older: string[] = []) {
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
-  const art: HeadwearArt[] = await page.evaluate(async () => {
+  const art: HeadwearArt[] = await page.evaluate(async (older) => {
     const { hatArt } = await import("/costume-audit.ts");
-    return hatArt();
-  });
+    return hatArt(older);
+  }, older);
   expect(new Set(art.map((a) => a.key.split("/")[0])).size).toBeGreaterThan(30);
   expect(art.length % 4).toBe(0);
   const fit: Awaited<ReturnType<typeof measureHeadwear>> = {};
@@ -306,13 +310,19 @@ test("a full helmet covers the back of a redesigned skull", async ({
 }) => {
   test.setTimeout(600_000);
   await open(page, "polished");
-  const { art, fit } = await measureHats(page);
+  // The older drawings: the game wears tailored costumes in their place now.
+  const deep = Object.entries(RACERS)
+    .filter(([, racer]) => racer.head === "helmet")
+    .map(([id]) => `${id}-grand-prix`);
+  const { art, fit } = await measureHats(page, deep);
   const full = art.filter((a) => a.full && a.facing);
-  expect(full.length).toBeGreaterThan(0);
   const bad = full
     .filter((a) => fit[a.key].rear < 0.65)
     .map((a) => `${a.key}: covers ${fit[a.key].rear} of the skull's back`);
   expect(bad).toEqual([]);
+  const drawn = new Set(full.map((a) => a.key.split("/")[0]));
+  expect(deep.length).toBeGreaterThan(0);
+  expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
 });
 
 // A hat is worn (owner, 9 Dec). Measured from the pictures: the champion's

@@ -1,6 +1,7 @@
 // Art for costume-fit.spec.ts: every costume skin's rig crops (as play draws
 // them) beside the champion's default ones, and its whole drawing beside the
 // default one with the default eyes alone, to measure what covers the eyes.
+import { previewUntailored } from "../../../apps/client/src/skins/tailored/preview";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { rigAssets } from "../../../apps/client/src/animation/assets";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
@@ -94,9 +95,11 @@ export function eyeArt(skins = costumeSkins()) {
 /**
  * Every skin and view that wears a hat (a piece marked `data-hat`: hatOn and
  * coneOn in skins/head-fit.ts): the champion's skull, and each part drawn
- * over it, to measure the scalp left bare above the hat.
+ * over it, to measure the scalp left bare above the hat. `older` skins are
+ * drawn as before their tailored costumes.
  */
-export function hatArt() {
+export function hatArt(older: string[]) {
+  older.forEach((skin) => previewUntailored(skin, true));
   return Object.entries(SKIN_ART).flatMap(([skin, art]) => {
     const look = { skin, stage: art.stageAccessories?.length ? 3 : 1 };
     return HEADWEAR_VIEWS.map((dir) =>
