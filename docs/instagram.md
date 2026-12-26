@@ -169,6 +169,15 @@ insights and scheduling.
 
 ## Reels first (owner, 21 Dec)
 
+**Every new post is a Reel first** (owner, 25 Dec: "t nghĩ là từ giờ ưu tiên
+làm reel để thu hút ng mới"). Read from the account on 25 Dec 2026: our 6
+Reels reached 66 to 159 accounts each (mean 113), our 17 pictures and
+carousels 4 to 20 (mean 9). So a new post is a Reel, its still is the cover
+and the story; a still or carousel alone only with a reason (a how-to people
+save, a bug notice). Make each Reel for someone who has never seen the game:
+the first second shows the best moment moving, it reads without sound, what
+the game is shows within 3 s, and it ends on "Play free".
+
 Reels reach far more people than pictures: on 21 Dec the four Reels had
 133–175 views each (reach 112–159), the 18 picture and carousel posts
 5–48 (reach 3–20), from each post's insights. So the plan from 28 Dec is
@@ -191,6 +200,39 @@ cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
 a skill (its name on screen first, then the cast and what it does to the
 target), no flash cuts. Look at the Reel at full speed before sending it.
 
+**Pace** (owner, 26 Dec, through the lead session: "reel cho nhịp độ chậm
+lại xíu, nhanh quá nên bị rối"). Too much at once is what confuses, so give
+it air, never slow motion:
+
+- one big thing at a time: a move, a goal, a line on screen, not two
+  together;
+- about 1.5 s of calm between two big moments in a fight film;
+- a camera move eases over 0.8 s or more;
+- a line on screen stays about 1.5 s or more, on plain ground, off every
+  player.
+
+**Only what players have** (26 Dec). The apps carry their own copy of the
+game, so what merged after an app's build is only in the browser. Before
+filming, check that the app version players have shows the same thing (`git
+merge-base --is-ancestor <commit> <the app's commit>`). If it doesn't, wait
+for the version that does, or don't say "App Store" in the caption.
+
+The January Reels, a working list: Tuesdays and Saturdays, 5:40 PM PT. Each
+goes into `plan.json` only once the owner has approved that film. "1.2" is
+build 589 (`2e6ad54`), sent to Apple's review on 26 Dec.
+
+| Day    | Reel                                | App version that has it                                                                                           |
+| ------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 2 Jan  | Orb Ball                            | 1.2; its kick, save and goal sounds (#1805) come after it. "App Store" in the caption only if 1.2 is out by 1 Jan |
+| 5 Jan  | Gone fishing                        | after 1.2: the new fish (#1817) and the close-up's new scene, neither on main yet                                 |
+| 9 Jan  | Volt Boba, then the Dash Track      | 1.2                                                                                                               |
+| 12 Jan | Orb Shower                          | 1.2                                                                                                               |
+| 16 Jan | Photo Spot                          | after 1.2: the photographer is gone and nobody steps into the photo (#1753)                                       |
+| 19 Jan | Five courts, five tricks (no duels) | 1.2                                                                                                               |
+| 23 Jan | Your den                            | 1.2, for the dens on main today                                                                                   |
+| 26 Jan | Roulette reveals                    | 1.2                                                                                                               |
+| 30 Jan | Spare                               |                                                                                                                   |
+
 **Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
@@ -204,6 +246,39 @@ starts with `pvp-alt`. A Reel already approved keeps the sound it was
 approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
 Stance): post the approved file, or take that song from the commit before
 the change; a new render would play another song.
+
+## Holiday posts (owner, 25 Dec)
+
+"làm 1 post tối nay merry christmas đi, rồi các ngày holiday lớn nữa": a
+picture for each big holiday, its evening at 5:40 PM PT, its story in the same
+run. Each is drawn the game's way, not a contact sheet:
+
+- the champions are the game's own drawings (`creatureSvg`, at the game's
+  line weight), today's looks unless a newer version is live;
+- anything worn for the day (a Santa hat) is fitted with the head-fit kit
+  (`skins/head-fit.ts`) in each champion's view, and is never a Shop item or
+  an event: the picture and caption promise nothing to get;
+- the scenery follows docs/scenery-style.md: a thin warm pen, one main light,
+  shade, snow or weather lying on things, feet on the ground with contact
+  shadows;
+- the words are the greeting and the small wordmark, in the theme's fonts,
+  checked by the no-fallback check before the file is written;
+- kind to people who don't celebrate, no jokes about religion.
+
+Christmas 2026 (Reel 32 and the afternoon's story): the Reel and the story
+picture come from one animated scene, made by a second session on the game's
+live rigs (its scripts: `scripts/instagram/christmas-reel/` on the
+`claude/christmas-reel` branch); the story is a still of that scene and the
+Reel's cover its last frame. `scripts/instagram/holiday/` holds the first
+painted scene (the Plaza's painted houses graded to night, the Plaza's pine
+painter made big, the champions' drawings with fitted Santa hats), kept as a
+fallback and a starting point for the next holiday:
+
+- `npx playwright test --config scripts/instagram/holiday/playwright.config.ts`
+  writes a still (`32-christmas-story.jpg` in `OUT`); `REEL=1` also writes
+  frames, `LAYERS=1` the painted-once parts with where each goes.
+- `MUSIC_SONG=lobby MUSIC_SECONDS=12` for music.spec.ts, then
+  `python3 scripts/instagram/holiday/encode-reel.py <frames> <mp4>`.
 
 ## The posts
 

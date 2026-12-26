@@ -29,6 +29,9 @@ const lines: Lines<typeof front> = {
   "front.connectingPlaza": "正在连接元素广场…",
   "front.error": "没能加载你的资料。检查一下网络再试试。",
   "front.retry": "再试一次",
+  "front.suspended.title": "这个账号已被停用",
+  "front.suspended.text":
+    "你不能用它玩游戏，但仍可以注销它，里面的一切也会一并删除。",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
   "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",

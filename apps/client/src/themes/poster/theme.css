@@ -12,6 +12,8 @@
 @import "./lobby-pet.css";
 @import "./lobby-party-bar.css";
 @import "./shop-stage.css";
+@import "./own-scene-mark.css";
+@import "./wide-stage.css";
 @import "./fit-places.css";
 @import "./roster-stage.css";
 @import "./shop-cart.css";
@@ -31,6 +33,8 @@
 @import "./plaza-album.css";
 @import "./plaza-pitch.css";
 @import "./plaza-lists.css";
+@import "./fish-book.css";
+@import "./catch-prize.css";
 @import "./chat.css";
 @import "./admin.css";
 @import "./dialogs.css";

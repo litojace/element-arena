@@ -31,6 +31,9 @@ const lines: Lines<typeof front> = {
   "front.error":
     "プロフィールを読み込めませんでした。接続を確認してもう一度試してね。",
   "front.retry": "もう一度",
+  "front.suspended.title": "このアカウントは停止中です",
+  "front.suspended.text":
+    "このアカウントではプレイできません。アカウントと中のデータをすべて削除することはできます。",
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
     "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",

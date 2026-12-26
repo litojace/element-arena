@@ -7,6 +7,7 @@ import { aboveFloor, faded } from "./pens";
 import {
   contactShadow,
   disc,
+  curveAt,
   limb,
   softPool,
   solidShape,
@@ -114,6 +115,19 @@ function spine(p: Petal, o: number, flat: number): Pt[] {
   }));
 }
 
+/**
+ * How far along a petal that hangs over toward us its crest is: what lies
+ * behind it is hidden by the rest. 0 when it doesn't hang over itself.
+ */
+function crestOf(line: Pt[]): number {
+  const down = line[3].y - line[0].y;
+  if (Math.abs(line[3].x - line[0].x) >= 0.2 * down) return 0;
+  let best = 0;
+  for (let k = 0; k <= 0.7; k += 0.05)
+    if (curveAt(line, k).y < curveAt(line, best).y) best = k;
+  return best;
+}
+
 function petal(
   g: G,
   s: Stage,
@@ -122,15 +136,26 @@ function petal(
   flat: number,
   plain: boolean,
 ) {
-  const line = spine(p, o, flat).map(s.at),
+  const bent = spine(p, o, flat).map(s.at),
+    crest = crestOf(bent),
+    line =
+      crest > 0
+        ? Array.from({ length: 5 }, (_, i) =>
+            curveAt(bent, mix(crest, 1, i / 4)),
+          )
+        : bent,
     n = plain ? 8 : 14,
     // Broad past the middle, a soft point at its tip; edge on it is narrow.
     side = mix(1, 0.72 + 0.28 * Math.abs(Math.sin(p.a)), o),
-    half = (k: number) =>
+    width = (k: number) =>
       p.wide *
       side *
       s.u *
       Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * k) ** 1.18) ** 0.72,
+    // From its crest on it starts round, not from the foot.
+    half = (k: number) =>
+      width(mix(crest, 1, k)) *
+      (crest > 0 ? Math.sqrt(1 - (1 - Math.min(1, k / 0.3)) ** 2) : 1),
     // Its back shows till it leans out past upright; a near one's for longer.
     face = smoothstep(0.12, 0.45, o),
     base = mixColour(PETAL.out, PETAL.in, face),

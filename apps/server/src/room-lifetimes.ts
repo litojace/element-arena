@@ -222,6 +222,7 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
   botPetGiven: "seat",
   inputTally: "match",
   courtSent: "match",
+  practiceCourt: "match",
   bufferedSkills: "round",
   heldNow: "round",
   lateSteps: "round",

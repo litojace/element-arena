@@ -51,6 +51,9 @@ export interface FighterCanvas {
   scene: LobbyPad;
   /** The screen's density. */
   density: number;
+  /** The Lobby's camera may step back while this scene plays
+   *  (lobby/scene-framing.ts). */
+  camera: boolean;
 }
 /** Phaser's own canvas drawing of a Graphics (private in its types). */
 type Drawn = Phaser.GameObjects.Graphics & {
@@ -169,7 +172,7 @@ export class SceneCanvas {
 
   /** Its box and pixels for the room the scene has now. */
   private fit(canvas: HTMLCanvasElement, fighter: FighterCanvas): SceneView {
-    const { box, framing, unit, held, scene } = fighter,
+    const { box, framing, unit, held, scene, camera } = fighter,
       room = widerRoom(
         this.room,
         roomFor(
@@ -181,6 +184,7 @@ export class SceneCanvas {
             box.width,
             viewportSize(),
           ),
+          camera,
         ),
       ),
       view = sceneView(

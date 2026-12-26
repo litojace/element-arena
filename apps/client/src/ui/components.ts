@@ -136,7 +136,7 @@ export function chips(items: Choice[], label: string, key = "chip") {
 
 /* ------------------------------------------------------ money and state */
 
-const number = (n: number) => n.toLocaleString("en-US");
+export const number = (n: number) => n.toLocaleString("en-US");
 /** A coin amount; `was` shows a struck-through old price before it. */
 export function price(n: number, was?: number) {
   return `<span class="ui-price">${coinIcon()}${was !== undefined && was !== n ? `<s><span class="sr-only">${t("misc.price.was")} </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> ${t("misc.price.coins")}</span></span></span>`;

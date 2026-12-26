@@ -343,7 +343,11 @@ from players' phones:
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
-  for a player to screenshot.
+  for a player to screenshot. A second table, over every screen
+  (`perf-hud.ts`; also five taps on Settings → Graphics), shows in the Plaza
+  how the frame rate held over the stay, its first minute against its last
+  (`stay 14 min: 60 → 47 fps`, `perf/stay-pace.ts`): a browser tells no
+  temperature, but a phone that heats up slows down. Shown only, never sent.
 
 The Plaza's wishing-fountain fireworks (20 Nov 2026) were taken out with
 the wishing fountain on 23 Nov 2026. Their own drawing had stayed small
@@ -2284,7 +2288,7 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
 main, which paints none, and no task over 50 ms after stopping
 (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
-**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+**The Wardrobe at Low** plays the Entrance and Victory as a still
 moment: a second pair of pictures under and over the worn one
 (`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
 while one is worn or the skin brings its own (a Legendary's landing or scene,
@@ -2551,6 +2555,16 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+  While a skin's own scene plays, for which the Lobby's camera steps back, it
+  reaches at least 32 px past the screen (26 Dec). It is measured before the
+  camera moves on for the same frame, so the strip that came into view was
+  missing from it, and a Void Knight's rift was cut flat for one frame.
+  Timed with that room and without, turn about, 12 taps each, CPU slowed
+  four times: 50.9 → 50.9 ms a frame for the greatsword on an iPhone SE's
+  screen and 114.1 → 119.0 on an iPhone 17 Pro Max's; 51.9 → 52.7 and
+  128.5 → 131.3 for the gate. A worn scene moves no camera and gets none: it
+  would only pay for it, and where the two canvases meet fell between
+  pixels, a shade darker.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the
@@ -2600,7 +2614,7 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
 fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
-`lobby-rig-edges.spec.ts` (every entrance, none cut),
+`lobby-rig-edges.spec.ts` (every entrance and your fighter's moves, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)
@@ -2637,6 +2651,97 @@ right until the first match and wrong after it.
 `tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
 renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
 worn piece on those stages before and after a match.
+
+### 36. The Plaza round the Dash Track (25 Dec 2026)
+
+The owner's phones (S26 Ultra, Moto G Stylus 2025) dropped frames on a timed
+lap, worst on the track's upper and lower bends, while the read-out said
+"main 3% busy". Two things were hidden:
+
+- **"main busy" counted only frames of 50 ms and more.** A page whose every
+  frame takes 17–49 ms read as idle. The line is now called **long frames**,
+  and two more say the rest: `frames p95` (95 of 100 of the browser's frames
+  came no later than this) and `our code … ms a frame (p95 …)`, the Plaza's own.
+- **Meeting somebody new was one long task.** All 12–21 drawings of a look's
+  moving parts started loading together, and Chrome reads and lays out an SVG
+  image on the page's thread the moment it starts loading. The top and bottom
+  bends are where the townsfolk and the pitch come into view.
+
+What changed, the picture the same:
+
+- **Painted one picture a task** (`plaza-paint-queue.ts`): a job does one small
+  step in a quiet moment, 8 ms at most, then lets the page draw. What somebody
+  waits for goes first, then who is near. The Plaza's own people
+  (`packages/shared/src/plaza-cast.ts`) are painted ahead, only in time the
+  frames leave over, never on Low or where memory is short. Until then they
+  are the still sprite they were before. Sprites are painted in 12 bands.
+- **Drawn only where it can show** (`plaza-in-view.ts`): the pond, pads,
+  spotlights, gantry, butterflies, dragonflies and birds. A new thing in
+  `drawWorld` asks `inSeen(seen, x, y, REACH.…)` first, with room for its
+  shadow, glow and moving parts.
+- **The lap timer writes its digits** (`plaza-lap-timer.ts`), never its markup.
+
+The gantry's sign stays drawn live: its time changes every frame of a lap, so
+a kept picture would be repainted as often.
+
+Measured with `scripts/perf/plaza-lap` (its README), the CPU slowed 4 times,
+High, 832×384, the page's thread in ms a frame. Ratios only: this machine's
+GPU is a software one.
+
+| Where (everything ahead painted) | Mean |  p95 | Tasks over 50 ms | Longest |
+| -------------------------------- | ---: | ---: | ---------------: | ------: |
+| The top, day, before             | 28.6 | 39.4 |               10 |  143 ms |
+| The top, day, after              | 25.6 | 32.9 |                3 |   57 ms |
+| The right side, day, before      | 33.0 | 41.9 |                9 |   90 ms |
+| The right side, day, after       | 28.8 | 38.8 |                4 |   71 ms |
+| The bottom, day, before          | 26.9 | 38.7 |                8 |  103 ms |
+| The bottom, day, after           | 21.0 | 29.8 |                0 |       – |
+| The left side, day, before       | 23.1 | 29.7 |                4 |  127 ms |
+| The left side, day, after        | 19.5 | 30.1 |                4 |   66 ms |
+| Whole lap, day, before           | 27.6 | 37.1 |               31 |  143 ms |
+| Whole lap, day, after            | 23.5 | 32.6 |               11 |   71 ms |
+| Whole lap, night, before         | 31.4 | 42.6 |               66 |  181 ms |
+| Whole lap, night, after          | 24.8 | 33.2 |               23 |   92 ms |
+| The ball pitch, day, before      | 16.2 | 25.9 |                8 |  219 ms |
+| The ball pitch, day, after       | 10.8 | 16.9 |                6 |  301 ms |
+| The ball pitch, night, before    | 18.1 | 29.3 |                9 |   79 ms |
+| The ball pitch, night, after     | 15.1 | 25.5 |                9 |  452 ms |
+
+(Before is main with the kept ground and pictures of "Heat", c0e862758. Two
+runs of two laps, day and night, turn about, and two at the pitch; p95 is the
+places' own, averaged. The same code differs by about 10% from run to run,
+the pitch by more.)
+
+**On a real phone:** the owner's S26 Ultra, Chrome, `?perf=1`, 25 Dec 10:30 PM
+PT. While running a lap it stays around 58 fps, from about 44 before; both are
+what the owner read off the screen, not a capture, and the other Plaza changes
+since are in it too (Heat, Orb Ball). The one capture is standing still at the
+bottom bend, at night with a gem shower on: 61 fps, frames p95 16.7 ms, our
+code 3.7 ms a frame (p95 5.5), long frames 0% (1664×768, a pixel ratio of
+2.8125, level on Auto). Not measured: the Moto G, the ball pitch.
+
+Just arrived, while the Plaza's people are still being painted, the mean is
+the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
+culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
+
+**Memory:** bitmaps held after standing still where you arrive settle at 46 MB,
+from 32 (High, a pixel ratio of 2.81).
+
+**What is left.** Chrome's own full garbage collections, before and after
+alike. In six traced visits of 100 s to the pitch each: 24 before and 17
+after, the longest 318 and 301 ms; the visit's longest task was one in 4 and
+in 6 of the six (the longest, 549 ms after, was only partly the collection).
+The pictures kept ahead don't make one dearer: forced with nothing to throw
+away it takes 187 ms before, 183 after, and 181 with nobody painted ahead.
+One that lands while people are still being painted may be longer (389 ms
+after, 331 before, 305 with nobody painted ahead; six each, and the ranges
+overlap). The night pitch keeps its long tasks. The right side stays the
+dearest: the fountain's falls and rings are about 3 ms of script a frame at
+this slowdown, and a quarter of the GPU's time there.
+
+`tests/visual/plaza-lap-pace.spec.ts` counts the work: pictures a task, markup
+written by the timer, pictures put out of sight; and compares 24 places round
+the lap, and nine more, with and without what lies off the screen.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
@@ -3064,6 +3169,30 @@ times each, at High: 767 → 510 a frame standing still at night. Walking is not
 measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
 paintings.
 
+**The Plaza under its open Shop** (`plaza/under-panel.ts`,
+`plaza/skip-hidden.ts`). The Shop's panel is opaque and covers three quarters
+of a phone, and the Plaza went on drawing whole behind it. While the panel
+rests there, each picture and shape that would land wholly under it is left
+out, and what covers all of it (the ground, the night) is drawn only in the
+four pieces round it. The strips that show keep their full rate. Taking turns,
+five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
+384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
+asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed no cost could be
+measured, and it opens as fast as before. Past the panel the pixels are the
+same to the bit, compared at 70 spots at both levels, by day and at night (but
+for the Dash Track's running clock, which moves on between any two drawings).
+While the panel opens or closes the Plaza is drawn whole, and what a smaller
+panel or a turned phone uncovers is drawn before the browser paints
+(`tests/visual/plaza-under-panel.spec.ts`).
+
+Tried first, and worse: one clip round the panel cost the GPU more than no clip
+(406 → 589 at High). Drawing the whole scene in four clipped strips cost it
+less (389 → 226), but ran the scene's code four times (2.9 → 8.1 ms a frame),
+which an older phone can't spare; choosing what each strip draws by where
+things stand lost the stage's speakers and the pads' beams, which reach
+further than their places say.
+
 **Tried, and no gain:** the fountain's strokes joined (its glints, splash
 rings, coins and swell lines, each kind as one path or all of them: within the
 noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
@@ -3078,7 +3207,13 @@ keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
 13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
 a player could see that, so it is not done.
 
-**Not known:** a real phone's GPU, watts or temperature; Safari.
+**On a real phone** (Galaxy S26 Ultra, Chrome, 25 Dec 2026, main at dd0c283ec,
+with all the mends above): it no longer heats up fast in the Plaza, as felt by
+hand. How long it was played was not noted, and no temperature was measured.
+Its frame rate that evening is in section 36. Which mend did how much there is
+not known.
+
+**Not known:** a real phone's GPU time, watts or temperature; Safari.
 
 ## The court rests behind the results (25 Dec 2026)
 

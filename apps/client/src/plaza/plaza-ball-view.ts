@@ -28,27 +28,29 @@ import {
   PLAZA_KICK,
   kickAim,
   type BallBody,
-  type PitchSide,
   type Way,
 } from "../../../../packages/shared/src/plaza-ball";
 import {
+  PITCH_HOLD,
+  PITCH_JOB,
   WalkLog,
   botAim,
   pitchMatch,
   stepPitch,
+  type PitchJob,
   type PitchKick,
   type PitchMatch,
   type PitchPerson,
 } from "../../../../packages/shared/src/plaza-pitch";
+import type { BallMoment } from "../game-audio/pitch-tracker";
 
 export const BALL_VIEW = {
-  /** A bot out of the game stands waiting once it is slower than this
-   * (px/s). */
-  waits: 20,
   /** News never replays more than this (ms): past it, a lost stream. */
   replay: 1000,
   /** What the news moved glides in with this time constant (s). */
   ease: 0.09,
+  /** … and a pitch bot with this one, its speed changing as smoothly. */
+  botEase: 0.09,
   /** … and past this it is another place altogether: go there (px). */
   jump: 420,
   /** Your own steps kept (ms), and how often the older ones go. */
@@ -71,6 +73,23 @@ interface Glide {
   x: number;
   y: number;
 }
+/** A bot's: it goes on at the speed it was drawn at and takes up the news's
+ * from there. (Gliding as the ball does, it jerked on with each news.) */
+interface BotGlide extends Glide {
+  vx: number;
+  vy: number;
+}
+/** That glide `dt` seconds on: a spring that doesn't swing. */
+function glideOn(g: BotGlide, dt: number) {
+  const w = 1 / BALL_VIEW.botEase,
+    k = Math.exp(-w * dt),
+    ax = g.vx + w * g.x,
+    ay = g.vy + w * g.y;
+  g.x = (g.x + ax * dt) * k;
+  g.y = (g.y + ay * dt) * k;
+  g.vx = ax * k - w * g.x;
+  g.vy = ay * k - w * g.y;
+}
 
 export class PlazaBallView {
   /** The match at your own moment (ms on your step clock). */
@@ -81,12 +100,11 @@ export class PlazaBallView {
   private offered = false;
   /** Drawn less where it is: what the last news moved, on its way in. */
   private vis: Glide = { x: 0, y: 0 };
-  private botVis = new Map<number, Glide>();
+  private botVis = new Map<number, BotGlide>();
   private others: PitchPerson[] = [];
   /** You as the match asks for you, and all of you (set by the news). */
   private readonly mine: PitchPerson = {
     id: 0,
-    side: null,
     rules: 1,
     at: (t) => this.log.at(t)!,
     kicks: (from, to) =>
@@ -102,13 +120,9 @@ export class PlazaBallView {
    * today's rules (an older one: the first kick, and no KICK). */
   started = false;
   private modern = false;
-  /** Your side: 0 blue (attacks right), 1 red, null not playing. */
-  side: PitchSide | null = null;
-
-  /** The side another player is on (null: not playing). */
-  sideOf(id: number | undefined): PitchSide | null {
-    return this.others.find((p) => p.id === id)?.side ?? null;
-  }
+  /** Goals this visit, by walker id: yours, and those of whoever else is at
+   * the pitch. */
+  readonly goals = new Map<number, number>();
 
   /** Your body after the step that ended at `t` (your step clock). */
   walked(t: number, body: PlazaBody, stick: Way) {
@@ -151,31 +165,39 @@ export class PlazaBallView {
       bots = new Map(this.bots().map((b) => [b.id, b]));
     this.me = s.me;
     this.modern = !!p;
-    this.side = p?.side ?? null;
     const m: PitchMatch = {
       t: from,
       ball: { x, y, z, vx, vy, vz, lock },
-      bots: (p?.bots ?? []).map(([id, side, out, bx, by, sx, sy, rest]) => ({
-        id,
-        side,
-        out: !!out,
-        body: plazaBody(bx, by),
-        stick: { x: sx, y: sy },
-        aim: { x: 0, y: 0 },
-        rest,
-      })),
+      bots: (p?.bots ?? [])
+        // (A server not yet replaced still benches some: they don't play.)
+        .filter(([, , benched]) => !benched)
+        .map(([id, side, , bx, by, sx, sy, rest, keeper, job, kept]) => ({
+          id,
+          side,
+          keeper: !!keeper,
+          body: plazaBody(bx, by),
+          stick: { x: sx, y: sy },
+          aim: { x: 0, y: 0 },
+          rest,
+          job: (job ?? PITCH_JOB.goes) as PitchJob,
+          kept: kept ?? 0,
+        })),
       last: p?.last || null,
       shy: p?.shy ? { id: p.shy[0], left: p.shy[1] } : null,
-      think: p?.think ?? 0,
+      // (An older server's bots, who have no jobs, think another way.)
+      think: p?.bots.some((b) => b[9] === undefined)
+        ? PITCH_HOLD
+        : (p?.think ?? 0),
       shots: p?.shots ?? 0,
     };
-    this.others = (p?.players ?? []).map(([id, side, rules]) =>
-      walkingOn(id, side < 0 ? null : (side as PitchSide), rules, (t) =>
-        place(id, s.now + (t - from)),
-      ),
+    this.others = (p?.players ?? []).map(([id, , rules]) =>
+      walkingOn(id, rules, (t) => place(id, s.now + (t - from))),
     );
+    this.goals.clear();
+    this.goals.set(s.me, p?.goals ?? 0);
+    for (const [id, , , goals] of p?.players ?? [])
+      this.goals.set(id, goals ?? 0);
     this.mine.id = this.me;
-    this.mine.side = this.side;
     this.mine.rules = this.modern ? 2 : 1;
     this.everyone = [this.mine, ...this.others];
     // A shot still on its way when this left the server isn't in it, though
@@ -204,7 +226,12 @@ export class PlazaBallView {
       const gx = w.x - bot.body.x,
         gy = w.y - bot.body.y;
       if (Math.hypot(gx, gy) < BALL_VIEW.jump)
-        this.botVis.set(bot.id, { x: gx, y: gy });
+        this.botVis.set(bot.id, {
+          x: gx,
+          y: gy,
+          vx: w.vx - bot.body.vx,
+          vy: w.vy - bot.body.vy,
+        });
     }
     this.started = true;
   }
@@ -213,7 +240,7 @@ export class PlazaBallView {
   away() {
     this.started = false;
     this.modern = false;
-    this.side = null;
+    this.goals.clear();
     this.match.bots = [];
   }
 
@@ -222,10 +249,7 @@ export class PlazaBallView {
     const k = Math.exp(-dt / BALL_VIEW.ease);
     this.vis.x *= k;
     this.vis.y *= k;
-    for (const g of this.botVis.values()) {
-      g.x *= k;
-      g.y *= k;
-    }
+    for (const g of this.botVis.values()) glideOn(g, dt);
   }
 
   /** The ball as drawn, `rest` seconds past your last whole step. */
@@ -239,15 +263,25 @@ export class PlazaBallView {
       lock: b.lock,
     };
   }
+  /** The ball in play as it moves now, and who had it last, for its sounds
+   * (game-audio/pitch-tracker.ts); null: no news of it. */
+  moment(): BallMoment | null {
+    if (!this.started) return null;
+    const { ball, last, bots } = this.match,
+      { x, y, vx, vy, lock } = ball;
+    const keeper = bots.some((b) => b.id === last && b.keeper);
+    return { x, y, vx, vy, lock, last, keeper };
+  }
   /** The pitch bots in your timeline, as drawn (none from an older server). */
   bots(rest = 0) {
-    return this.match.bots.map(({ id, body, out }) => {
+    return this.match.bots.map(({ id, body }) => {
       const g = this.botVis.get(id);
       return {
         id,
         x: body.x + (g?.x ?? 0) + body.vx * rest,
         y: body.y + (g?.y ?? 0) + body.vy * rest,
-        waits: out && body.speed < BALL_VIEW.waits,
+        vx: body.vx + (g?.vx ?? 0),
+        vy: body.vy + (g?.vy ?? 0),
       };
     });
   }
@@ -285,14 +319,12 @@ export class PlazaBallView {
 /** Another player, walking on from the news along their last way. */
 function walkingOn(
   id: number,
-  side: PitchSide | null,
   rules: 1 | 2,
   place: (t: number) => Way | undefined,
 ): PitchPerson {
   const step = 50;
   return {
     id,
-    side,
     rules,
     kicks: () => NO_KICKS,
     at(t) {

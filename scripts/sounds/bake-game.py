@@ -16,7 +16,7 @@ from sound_cut import Cutter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "../../apps/client/src/sounds/game")
-SHEETS = ["fight", "courts", "match", "menus", "cragmuff", "snoozaku", "twins", "tidelotl", "inkpurr", "prismell", "lumiwick"]
+SHEETS = ["fight", "courts", "match", "menus", "pitch", "cragmuff", "snoozaku", "twins", "tidelotl", "inkpurr", "prismell", "lumiwick"]
 # Where in the kit's noise a sheet begins (0: at its start). A sheet's noise is
 # then its own, whichever sheets are baked with it, and new clips at its end
 # leave the ones before them to the sample. These are the takes the owner

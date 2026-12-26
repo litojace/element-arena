@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { aboveFloor, faded } from "../../apps/client/src/skins/signature/pens";
-import type { G, Pt } from "../../apps/client/src/skins/signature/shapes";
+import {
+  aboveFloor,
+  faded,
+  heldOn,
+} from "../../apps/client/src/skins/signature/pens";
+import {
+  tapered,
+  type G,
+  type Pt,
+} from "../../apps/client/src/skins/signature/shapes";
 
 /** A Graphics that keeps what it was asked to draw. */
 function recorder() {
@@ -53,5 +61,32 @@ describe("the pens a signature effect comes and goes with", () => {
     const { g, alphas } = recorder();
     faded(g, 0.5).fillStyle(1).lineStyle(2, 1, 0.6).fillStyle(1, 0.2);
     expect(alphas).toEqual([0.5, 0.3, 0.1]);
+  });
+  it("keeps a painted line on what it is painted on, to its corners", () => {
+    const { g, shapes, alphas } = recorder(),
+      line = [
+        { x: 0, y: 0 },
+        { x: 30, y: 0 },
+      ];
+    heldOn(g, (p) => ({ x: Math.min(20, p.x), y: p.y }))
+      .lineStyle(8, 1, 0.7)
+      .strokePoints(line);
+    expect(alphas).toEqual([0.7]);
+    expect(Math.max(...shapes[0].map((p) => p.x))).toBe(20);
+    expect(Math.max(...shapes[0].map((p) => p.y))).toBe(4);
+    // One that stays on it is drawn as it was asked for.
+    const short = [line[0], { x: 9, y: 0 }];
+    heldOn(g, (p) => p)
+      .lineStyle(8, 1, 0.7)
+      .strokePoints(short);
+    expect(shapes[1]).toBe(short);
+  });
+  it("runs a tapered line out to a point at both ends", () => {
+    const line = Array.from({ length: 11 }, (_, i) => ({ x: i * 10, y: 0 })),
+      edge = tapered(line, 6),
+      wide = (i: number) => Math.abs(edge[i].y - edge[21 - i].y);
+    expect(wide(0)).toBe(0);
+    expect(wide(10)).toBe(0);
+    expect(wide(5)).toBeCloseTo(6);
   });
 });

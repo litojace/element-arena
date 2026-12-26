@@ -3,7 +3,6 @@
  * pictures, the touch stick, the places you can use, and the props.
  * Kept apart so the scene file stays under its size cap.
  */
-import type { BenchMove } from "./pitch-bench";
 import type { PlazaView, PlazaViewState } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Wearer } from "./plaza-cosmetics";
@@ -101,8 +100,6 @@ export interface TrailMark {
  * fields are written as they are first needed.
  */
 export interface Figure extends PlazaViewState, Wearer {
-  /** Waiting beside the pitch: what its body does (pitch-bench.ts). */
-  bench?: BenchMove | null;
   x: number;
   y: number;
   z: number;
