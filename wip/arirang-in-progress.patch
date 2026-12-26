@@ -2366,7 +2366,7 @@ index 00000000..b7c8ee05
 +};
 diff --git a/apps/client/src/skins/tailored/arirang/jeogori.ts b/apps/client/src/skins/tailored/arirang/jeogori.ts
 new file mode 100644
-index 00000000..87760d37
+index 00000000..0b50ac61
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/jeogori.ts
 @@ -0,0 +1,295 @@
@@ -2627,7 +2627,7 @@ index 00000000..87760d37
 +        ) +
 +        seam(frontEdge(on, crossing, foot), cloth, 1.3) +
 +        (crossing.under
-+          ? banded(k, "under", crossing.under, collar, cloth)
++          ? banded(k, "underCollar", crossing.under, collar, cloth)
 +          : "") +
 +        banded(k, "over", crossing.over, collar, cloth)
 +      : seam(on.down(0, 108, foot + 4), cloth, 1.1) +
@@ -2991,7 +2991,7 @@ index 00000000..9e3677ad
 +export const CLAY = { wet: "#f1ddc4", dry: "#e2c4a2" };
 diff --git a/apps/client/src/skins/tailored/arirang/mossloth/index.ts b/apps/client/src/skins/tailored/arirang/mossloth/index.ts
 new file mode 100644
-index 00000000..8848b767
+index 00000000..9d27505c
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/mossloth/index.ts
 @@ -0,0 +1,63 @@
@@ -3045,7 +3045,7 @@ index 00000000..8848b767
 +          apron(k, ROUND[sideOf(dir)], dir),
 +      },
 +      wings: jar(dir),
-+      hat: {
++      head: {
 +        over: (k) =>
 +          headband(k, dir, {
 +            cloth: INDIGO,
@@ -6295,7 +6295,7 @@ index 00000000..ac5ee3af
 +  DARK = fabric("cotton", "#46506a", { light: "#8d9cc0", deep: "#20263a" });
 diff --git a/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts b/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts
 new file mode 100644
-index 00000000..be8ba14d
+index 00000000..03a9e968
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts
 @@ -0,0 +1,149 @@
@@ -6408,14 +6408,14 @@ index 00000000..be8ba14d
 +};
 +const cords = (k: Kit, dir: RedesignView) =>
 +  (CORDS[dir] ?? [])
-+    .map((d) => {
++    .map((d, i) => {
 +      const [x, y] = d.split(" ").slice(-2).map(Number);
 +      return (
 +        line(d, INK, 4) +
 +        line(d, SUEDE.light, 1.8) +
 +        path(
 +          `M${x - 3.4} ${y - 1}Q${x} ${y - 4} ${x + 3.4} ${y - 1}Q${x + 4} ${y + 4} ${x} ${y + 5}Q${x - 4} ${y + 4} ${x - 3.4} ${y - 1}Z`,
-+          clothFill(k, "pompon", FLEECE, [x - 4, y - 3, x + 4, y + 5]),
++          clothFill(k, `pompon${i}`, FLEECE, [x - 4, y - 3, x + 4, y + 5]),
 +          ' stroke-width="1.6"',
 +        )
 +      );
@@ -7139,10 +7139,10 @@ index 00000000..461e9091
 +  WHITE_BLOOM = { petal: "#ffffff", lit: "#ffffff", heart: "#ffb43a" };
 diff --git a/apps/client/src/skins/tailored/arirang/sunbara/index.ts b/apps/client/src/skins/tailored/arirang/sunbara/index.ts
 new file mode 100644
-index 00000000..b783af19
+index 00000000..cff26cb1
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/sunbara/index.ts
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,27 @@
 +import type { TailoredCostume } from "../../types";
 +import { CUT } from "../../wa-no-kokoro/sunbara/yukata";
 +import { sideOf } from "../jeogori";
@@ -7156,7 +7156,6 @@ index 00000000..b783af19
 + * a great cabbage with the red seasoning between its leaves.
 + */
 +export const SUNBARA: TailoredCostume = {
-+  ownRight: true,
 +  dress(view) {
 +    const { dir } = view,
 +      inFront = dir === "down" ? "front" : dir === "left" ? "side" : undefined;
@@ -9411,6 +9410,24 @@ index 00000000..150132dc
 +    },
 +  };
 +}
+diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
+index 12b0d657..93ce8bba 100644
+--- a/apps/client/src/skins/tailored/index.ts
++++ b/apps/client/src/skins/tailored/index.ts
+@@ -1,3 +1,4 @@
++import { ARIRANG } from "./arirang";
+ import { offerTailored } from "./preview";
+ import { KILNHEART } from "./goldmend/cindrake";
+ import { FROSTGLAZE } from "./goldmend/glacelle";
+@@ -57,7 +58,7 @@ offerTailored("coilemur-hon-viet", COILEMUR);
+ offerTailored("wombolder-hon-viet", WOMBOLDER);
+ offerTailored("mossloth-hon-viet", MOSSLOTH);
+ 
+-for (const [skin, costume] of Object.entries(WA_NO_KOKORO))
++for (const [skin, costume] of Object.entries({ ...WA_NO_KOKORO, ...ARIRANG }))
+   offerTailored(skin, costume);
+ 
+ /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
 diff --git a/apps/client/src/skins/tailored/costumes/auralynx/belt.ts b/apps/client/src/skins/tailored/props/practice-belt.ts
 similarity index 60%
 rename from apps/client/src/skins/tailored/costumes/auralynx/belt.ts
@@ -9541,26 +9558,6 @@ index 09c81a1d..5004e8ca 100644
    front: drape([
      [112, 71, 129, 4],
      [138, 53.6, 146.4, 6],
-diff --git a/apps/client/src/skins/tailored/waiting.ts b/apps/client/src/skins/tailored/waiting.ts
-index ff559700..b8707fc9 100644
---- a/apps/client/src/skins/tailored/waiting.ts
-+++ b/apps/client/src/skins/tailored/waiting.ts
-@@ -1,3 +1,4 @@
-+import { ARIRANG } from "./arirang";
- import { offerTailored } from "./preview";
- import type { TailoredCostume } from "./types";
- 
-@@ -6,7 +7,9 @@ import type { TailoredCostume } from "./types";
-  * did before. One moves to index.ts when it is approved. Nothing in the game
-  * imports this file.
-  */
--export const WAITING: Readonly<Record<string, TailoredCostume>> = {};
-+export const WAITING: Readonly<Record<string, TailoredCostume>> = {
-+  ...ARIRANG,
-+};
- 
- /** For a review and the tests: puts them on, as the game will. */
- export const offerWaiting = () => {
 diff --git a/docs/arirang-references.md b/docs/arirang-references.md
 new file mode 100644
 index 00000000..9d83f33d
@@ -9778,10 +9775,10 @@ index 00000000..9d83f33d
 +[Ceramic Arts Network](https://ceramicartsnetwork.org/ceramics-monthly/ceramics-monthly-article/onggi-through-the-ages),
 +[Smithsonian](https://festival.si.edu/storied-objects/korean-onggi).
 diff --git a/docs/fashion-collections.md b/docs/fashion-collections.md
-index 1a53b69e..379a0923 100644
+index 20879efc..937f1b4e 100644
 --- a/docs/fashion-collections.md
 +++ b/docs/fashion-collections.md
-@@ -418,26 +418,32 @@ figure of its own in `modern-han.ts`, with a body colour of its own
+@@ -420,26 +420,32 @@ figure of its own in `modern-han.ts`, with a body colour of its own
  are in Revised Romanization, which has no diacritics, so Poster's own faces
  draw them in every language; hangul would fall back to the phone's font.
  
@@ -9834,3 +9831,173 @@ index 1a53b69e..379a0923 100644
  
  No flags, national emblems, national flower or written words, and nothing
  from shamanist shrines: every mark is a pattern (saekdong, cloud scrolls,
+diff --git a/tests/unit/back-things.test.ts b/tests/unit/back-things.test.ts
+index 38779cda..7d27c3c1 100644
+--- a/tests/unit/back-things.test.ts
++++ b/tests/unit/back-things.test.ts
+@@ -24,7 +24,6 @@ const CARRIED = [
+   ["lumoth", "nova-vanguard", "lamp"],
+   ["mystowl", "nova-vanguard", "projector"],
+   ["auralynx", "alma-mexicana", "violin"],
+-  ["halcyra", "arirang", "drum"],
+   ["mossloth", "alma-mexicana", "basket"],
+   ["pangrove", "hua-yun", "basket"],
+   ["sunbara", "alma-mexicana", "tray"],
+diff --git a/tests/unit/garment-line.test.ts b/tests/unit/garment-line.test.ts
+index f99ae813..3673a896 100644
+--- a/tests/unit/garment-line.test.ts
++++ b/tests/unit/garment-line.test.ts
+@@ -52,15 +52,15 @@ describe("a garment's line, its sleeves coming out from under it", () => {
+       PLUSH_CUT[dir],
+     );
+   it("no line parts a shirt from its own sleeves", () => {
+-    expect(worn("voltkit-arirang", "down")).toEqual([]);
+-    expect(worn("voltkit-arirang", "up")).toEqual([]);
++    expect(worn("voltkit-grand-prix", "down")).toEqual([]);
++    expect(worn("voltkit-grand-prix", "up")).toEqual([]);
+   });
+   it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
+-    expect(worn("shadopus-arirang", "up").length).toBeGreaterThan(0);
++    expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+   });
+   it("one goes all the way round a jersey, and round a shirt in profile", () => {
+     expect(worn("terradon-neon-campus", "down").length).toBeGreaterThan(0);
+-    expect(worn("voltkit-arirang", "left").length).toBeGreaterThan(0);
++    expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);
+   });
+ 
+   it.each(Object.keys(CHAMPION_SKIN_BY_ID))(
+diff --git a/tests/unit/legendary-finish.test.ts b/tests/unit/legendary-finish.test.ts
+index d7d85be3..900e9867 100644
+--- a/tests/unit/legendary-finish.test.ts
++++ b/tests/unit/legendary-finish.test.ts
+@@ -5,6 +5,7 @@ import { modernOutfit } from "../../apps/client/src/skins/modern-fashion";
+ import { LEGEND_SECOND } from "../../apps/client/src/skins/legend-colours";
+ import { creaturePalette } from "../../apps/client/src/creature-palette";
+ import { creatureLayers } from "../../apps/client/src/creature-design";
++import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
+ 
+ const ids = Object.keys(CHARACTERS) as CharacterId[];
+ const LEGENDARY = ["nova-vanguard", "sky-pirates", "hon-viet", "stars-stripes", "sun-dynasty", "wa-no-kokoro", "arirang", "hua-yun", "alma-mexicana"] as const;
+@@ -101,7 +102,9 @@ describe("the Legendary finish", () => {
+         const worn = all(creatureLayers(id, "down", "normal", { skin: `${id}-${c}`, stage: 1 }).layers);
+         // (The 2.0 surfer keeps its fin-blade beside the surfboard: back-weapon.test.ts.)
+         const kept = SKIN_ART[`${id}-${c}`].heldOffRedesigned === false;
+-        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!off || kept);
++        // A tailored costume says so itself (skins/tailored/types.ts).
++        const swapped = tailoredFor(`${id}-${c}`)?.heldOff === true;
++        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!(off || swapped) || kept);
+       }
+     }
+     // Duskveil keeps its lantern's glow under whatever replaces the body.
+diff --git a/tests/unit/near-ear.test.ts b/tests/unit/near-ear.test.ts
+index c1dd567b..cf3aee24 100644
+--- a/tests/unit/near-ear.test.ts
++++ b/tests/unit/near-ear.test.ts
+@@ -100,14 +100,6 @@ describe("the near ear and a hat", () => {
+     expect(drawn(id, "left", skin).ears).toBe("");
+   });
+ 
+-  it("leaves Voltkit's long white ribbon over the ear", () => {
+-    const { ears, flame } = drawn("voltkit", "left", "voltkit-arirang");
+-    expect(ears.indexOf("data-over-ear")).toBeGreaterThan(
+-      ears.indexOf("near-ear"),
+-    );
+-    expect(flame).not.toContain("data-over-ear");
+-  });
+-
+   // Cindrake's horn grows from the side of its head: every other band and
+   // helmet went round under it already.
+   it("puts Cindrake's racing helmet on under its near horn", () => {
+diff --git a/tests/unit/redesign-held-through.test.ts b/tests/unit/redesign-held-through.test.ts
+index da275f5f..ab05bd67 100644
+--- a/tests/unit/redesign-held-through.test.ts
++++ b/tests/unit/redesign-held-through.test.ts
+@@ -154,14 +154,6 @@ describe("a held thing goes through the fist", () => {
+     }
+   });
+ 
+-  it("Sunbara's rubber gloves have fingers and cover the paws", () => {
+-    polish("sunbara");
+-    for (const dir of ["down", "left"] as const)
+-      expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
+-        'data-glove="1"',
+-      );
+-  });
+-
+   it("a costume's finer pieces stay on top of the thing in the paw", () => {
+     polish("lumoth");
+     for (const dir of ["down", "left"] as const) {
+diff --git a/tests/unit/redesign-loose-ends.test.ts b/tests/unit/redesign-loose-ends.test.ts
+index 7c4bb802..a0cc85ca 100644
+--- a/tests/unit/redesign-loose-ends.test.ts
++++ b/tests/unit/redesign-loose-ends.test.ts
+@@ -5,11 +5,9 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+ import { creatureLayers } from "../../apps/client/src/creature-design";
+ 
+-/** What hangs or reaches over a redesigned face ends in something: a gat's
+- * string in its bead, a headset's boom in its mic, never a bare line. */
++/** What reaches over a redesigned face ends in something: a headset's boom in
++ * its mic, never a bare line. */
+ const ENDS: [id: CharacterId, skin: string, stroke: string, width: string][] = [
+-  ["halcyra", "arirang", "#e8d0a0", "1"],
+-  ["mystowl", "arirang", "#e8d0a0", "1"],
+   ["shadopus", "grand-prix", "#2a2a36", "1.6"],
+ ];
+ afterEach(() => {
+@@ -37,7 +35,7 @@ const circles = (svg: string) =>
+     Number(m[2]),
+   ]);
+ 
+-describe("a line over a redesigned face ends in its bead or mic", () => {
++describe("a line over a redesigned face ends in its mic", () => {
+   for (const [id, skin, stroke, width] of ENDS)
+     it.each(["down", "left"] as const)(`${id} ${skin}, %s`, (dir) => {
+       useRedesign(id, POLISHED[id]!);
+diff --git a/tests/unit/redesign-one-side.test.ts b/tests/unit/redesign-one-side.test.ts
+index 79b58150..c17001d8 100644
+--- a/tests/unit/redesign-one-side.test.ts
++++ b/tests/unit/redesign-one-side.test.ts
+@@ -78,6 +78,15 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
+   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
+   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
+   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
++  "sunbara-arirang": [
++    "flowers printed all over the scarf and the waistcoat",
++    "#ffffff",
++    "#f0528a",
++  ],
++  "coilemur-arirang": [FOLDS, "#aaa9bd"],
++  "halcyra-arirang": ["blossoms woven all over the coat", "#f6fbff"],
++  "glacelle-arirang": ["a line of quilting round the cap", "#151c4c"],
++  "pyranda-arirang": ["a line of quilting round the hat", "#361d0f"],
+   "duskveil-alma-mexicana": [
+     "a row of marigolds right across the brim",
+     "#ff9a1a",
+diff --git a/tests/unit/tailored-mirror.test.ts b/tests/unit/tailored-mirror.test.ts
+index e0bcc1d6..58dd7ad0 100644
+--- a/tests/unit/tailored-mirror.test.ts
++++ b/tests/unit/tailored-mirror.test.ts
+@@ -37,6 +37,13 @@ const TAILORED = tailoredSkins().map(
+ const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
+   pyranda: ["head"],
+ };
++/** The same for a costume. */
++const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
++  // The wind chime hangs from one corner of the roof only.
++  "pangrove-arirang": ["flame"],
++  // The satba goes round one thigh only.
++  "wombolder-arirang": ["legL", "legR"],
++};
+ beforeEach(() => TAILORED.forEach(([, id]) => useRedesign(id, POLISHED[id]!)));
+ afterEach(() => TAILORED.forEach(([, id]) => useRedesign(id, null)));
+ 
+@@ -46,6 +53,7 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
+     suffix = skinSuffix(id, look);
+   const oneSided = [
+     ...(ONE_SIDED[id] ?? []),
++    ...(WORN_ONE_SIDED[skin] ?? []),
+     // Its front closes on one side (TailoredCostume.ownRight).
+     ...(tailoredFor(skin)?.ownRight ? ["body"] : []),
+   ];
