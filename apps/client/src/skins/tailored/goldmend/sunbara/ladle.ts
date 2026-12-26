@@ -43,8 +43,8 @@ const cup = (k: Kit, stage: number) =>
   ) +
   goldLine(LIP, 2);
 const HELD = {
-  down: { at: [77.6, 145], lean: -58, handle: 40, size: 1 },
-  up: { at: [122.4, 145], lean: 58, handle: 40, size: 1 },
+  down: { at: [86, 149], lean: -58, handle: 40, size: 1 },
+  up: { at: [114, 149], lean: 58, handle: 40, size: 1 },
   left: { at: [66, 152], lean: -76, handle: 29, size: 0.95 },
 } as const;
 const SIZE = [0.94, 1.04, 1.14] as const;

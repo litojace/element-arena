@@ -63,8 +63,8 @@ const jar = (k: Kit, stage: number) =>
   }) +
   goldwork(k, "socket", "M-6 5H6L4 13H-4Z", [-5, 5, 5, 13]);
 const HELD = {
-  down: { at: [64.4, 150.8], lean: -64, staff: 30, size: 1 },
-  up: { at: [135.6, 150.8], lean: 64, staff: 30, size: 1 },
+  down: { at: [64, 155], lean: -64, staff: 30, size: 1 },
+  up: { at: [136, 155], lean: 64, staff: 30, size: 1 },
   left: { at: [71, 156], lean: -102, staff: 30, size: 0.78 },
 } as const;
 /** How much of the lean the jar keeps: a storm must stand level. */

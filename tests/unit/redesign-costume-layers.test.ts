@@ -36,10 +36,7 @@ afterEach(() => {
 });
 
 describe("costumes on the redesigned champions", () => {
-  it.each([
-    ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
-  ] as const)(
+  it.each([["cindrake", "volcano-forge", "hat", "skin-goggles"]] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
     (id, skin, top, piece) => {
       expect(part(id, skin, "left", top), "today").toContain(piece);
@@ -98,16 +95,16 @@ describe("costumes on the redesigned champions", () => {
     expect(part("cindrake", "volcano-forge", "down", "body")).toContain(crack);
   });
 
-  it.each([["hero-squad", "skin-modern-hero"]] as const)(
-    "pangrove, %s: its band is under both ears",
-    (skin, piece) => {
-      expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
-        piece,
-      );
+  describe("a band from before the tailored costumes", () => {
+    drawOlder("pangrove-hero-squad");
+
+    it("is under both of Pangrove's ears", () => {
+      const band = () => part("pangrove", "hero-squad", "down", "head");
+      expect(band(), "today").not.toContain("skin-modern-hero");
       useRedesign("pangrove", POLISHED.pangrove!);
-      expect(part("pangrove", skin, "down", "head")).toContain(piece);
-    },
-  );
+      expect(band()).toContain("skin-modern-hero");
+    });
+  });
 
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [

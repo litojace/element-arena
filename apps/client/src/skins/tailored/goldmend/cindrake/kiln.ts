@@ -74,9 +74,9 @@ const kiln = (k: Kit, stage: number) =>
       ));
 
 const HELD = {
-  down: { at: [65.3, 146.8], lean: -62, staff: 35 },
-  up: { at: [134.7, 146.8], lean: 62, staff: 35 },
-  left: { at: [72.4, 152], lean: -100, staff: 35 },
+  down: { at: [65, 151], lean: -62, staff: 35 },
+  up: { at: [135, 151], lean: 62, staff: 35 },
+  left: { at: [71, 157], lean: -92, staff: 33 },
 } as const;
 const SIZE = {
   front: [0.92, 1, 1.08],

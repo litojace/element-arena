@@ -337,7 +337,8 @@ describe("Goldmend art", () => {
           const at = `astrabun ${dir} ${stage}`;
           expect(all, at).not.toContain("data-halo");
           if (dir !== "up")
-            expect(layers.flame, at).toContain('data-gm-piece="moon-glow"');
+            // On the dome over its brow, its one living light (glow.ts).
+            expect(layers.head, at).toMatch(/data-living="1"/);
         }
     });
 
