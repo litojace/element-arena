@@ -19,8 +19,6 @@ export const MOSS = fabric("cotton", "#67834a", {
     light: "#bd8149",
     deep: "#41230f",
   }),
-  /** The hats: the same canvas, undyed. */
-  CANVAS = fabric("cotton", "#dcc391", { light: "#fff4d2", deep: "#8f6b3e" }),
   /** The rolled blanket: undyed wool, one rust stripe near each end. */
   WOOL = fabric("cotton", "#efdcb4", { light: "#fffbe9", deep: "#a98252" });
 export const BRASS = { lit: "#fff0b0", base: "#e5b549", deep: "#93611f" },

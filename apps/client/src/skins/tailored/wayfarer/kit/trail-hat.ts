@@ -6,11 +6,11 @@ import { clothFill, type Fabric } from "../../fabric";
 import { fold, stitches } from "../../folds";
 import { sides } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
-import { CANVAS, LEATHER, LEATHER_DARK } from "./cloth";
+import { LEATHER, LEATHER_DARK, MOSS } from "./cloth";
 
 /**
- * A soft bucket hat of waxed canvas: a low round crown sewn in panels, and a
- * short brim that slopes down all round and never lies quite even. Its foot is
+ * A soft bucket hat of waxed canvas: a low crown sewn in panels, and a short
+ * brim that falls steeply all round and never lies quite even. Its foot is
  * as wide as the champion's own head there, in every view.
  */
 export interface TrailHat {
@@ -30,7 +30,7 @@ const n = (v: number) => +v.toFixed(1);
 export const trailHat = (
   k: Kit,
   dir: RedesignView,
-  { head, y, crown, brim: [out, slope], cloth = CANVAS, worn }: TrailHat,
+  { head, y, crown, brim: [out, slope], cloth = MOSS, worn }: TrailHat,
 ) => {
   const [a, b] = sides(head, dir, y),
     m = (a + b) / 2,
@@ -38,8 +38,8 @@ export const trailHat = (
     top = y - crown,
     sag = SAG[dir];
   const on = drape([
-    [top, m - half * 0.72, m + half * 0.72, 1],
-    [top + crown * 0.4, m - half * 0.94, m + half * 0.94, 3.4],
+    [top, m - half * 0.8, m + half * 0.8, 1],
+    [top + crown * 0.4, m - half * 0.93, m + half * 0.93, 3.4],
     [y, m - half, m + half, sag],
   ]);
   /** The brim round it, from the crown's foot (0) to its own edge (1). */
@@ -62,8 +62,8 @@ export const trailHat = (
     (v): Pt => [on.spot(-1, v).x, v],
   );
   const dome: Pt[] = [
-    [n(m - half * 0.36), n(top - 3)],
-    [n(m + half * 0.3), n(top - 2.4)],
+    [n(m - half * 0.44), n(top - 1.6)],
+    [n(m + half * 0.36), n(top - 0.4)],
   ];
   const right = [...left].reverse().map(([x, v]): Pt => [2 * m - x, v]);
   const level = (v: number) => smooth(on.along(v), false);

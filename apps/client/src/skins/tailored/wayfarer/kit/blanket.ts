@@ -89,9 +89,6 @@ const buckled = (x: number, r: number, ink: string) =>
   ) +
   dot(x + Math.sign(x), 0.6, 2.3, 2, BRASS.base);
 
-/** What is seen of it from the front: its two ends past the shoulders. */
-export const blanketEnds = (k: Kit, blanket: Blanket) =>
-  group(long(k, blanket), `translate(100 ${blanket.up[1] - 4})`);
 export const blanket = (k: Kit, dir: RedesignView, made: Blanket) => {
   if (dir === "down") return "";
   const { thick, half, ink } = made,
