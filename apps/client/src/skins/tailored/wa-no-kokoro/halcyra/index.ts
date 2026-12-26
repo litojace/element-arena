@@ -15,10 +15,11 @@ const quiver = (at: readonly [number, number], turn: number) => (k: Kit) =>
  * indigo hakama, the tall bow in its left wing and a quiver on its back.
  */
 export const HALCYRA: TailoredCostume = {
-  dress: ({ dir }) => ({
-    ...wings(dir),
-    body: { over: practiceClothes(dir) },
-    ...(dir === "up" && { scarf: { over: quiver([113, 117], 20) } }),
-    ...(dir === "left" && { wings: { over: quiver([128, 118], 16) } }),
+  ownRight: true,
+  dress: (view) => ({
+    ...wings(view.dir),
+    body: { over: practiceClothes(view) },
+    ...(view.dir === "up" && { scarf: { over: quiver([113, 117], 20) } }),
+    ...(view.dir === "left" && { wings: { over: quiver([128, 118], 16) } }),
   }),
 };

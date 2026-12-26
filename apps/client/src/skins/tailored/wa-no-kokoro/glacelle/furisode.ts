@@ -10,7 +10,7 @@ import { crossedFront } from "../../crossed-front";
 import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
-import type { Kit, Piece, TailoredLayers } from "../../types";
+import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { bunko, obi, type Obi } from "../obi";
 import { snowRing, type Placed } from "../patterns";
 import { FROST, ICE, INK, RED, SHADE, SNOW } from "./cloth";
@@ -76,19 +76,26 @@ const WAIST: Obi = {
       )
       .join(""),
 };
-/** Where the over front ends, at the wearer's right: it opens on its lining. */
-const OVERLAP = { down: [-0.3, -0.42], left: [-0.62, -0.74] } as const;
-const overlap = (k: Kit, on: Drape, dir: "down" | "left") => {
-  const [top, foot] = OVERLAP[dir];
+/**
+ * Where the over front ends, at the wearer's right: it opens on its lining.
+ * `past` is the way from its edge to the wearer's right.
+ */
+const OVERLAP = {
+  down: { top: -0.3, foot: -0.42, past: -1 },
+  left: { top: -0.62, foot: -0.74, past: -1 },
+  right: { top: -0.3, foot: -0.18, past: 1 },
+} as const;
+const overlap = (k: Kit, on: Drape, facing: keyof typeof OVERLAP) => {
+  const { top, foot, past } = OVERLAP[facing];
   const run = [0, 0.34, 0.67, 1].map((t): Pt => {
     const { x, y } = on.spot(top + (foot - top) * t * t, 145 + 25 * t);
     return [x, y];
   });
   const [x, y] = run[3];
   return (
-    fading(k, "under", run, -9, SNOW.deep, 0.7) +
+    fading(k, "under", run, 9 * past, SNOW.deep, 0.7) +
     flat(
-      `M${run[2].map((v) => v.toFixed(1)).join(" ")}L${(x - 6.4).toFixed(1)} ${(y + 1).toFixed(1)}H${(x + 1).toFixed(1)}Z`,
+      `M${run[2].map((v) => v.toFixed(1)).join(" ")}L${(x + 6.4 * past).toFixed(1)} ${(y + 1).toFixed(1)}H${(x - past).toFixed(1)}Z`,
       RED.base,
     ) +
     seam(run, SNOW, 1.4)
@@ -118,37 +125,39 @@ const rings = (on: Drape, placed: readonly Placed[]) =>
       }),
     )
     .join("");
-export const robe = (dir: RedesignView) => (k: Kit) => {
-  const side: Side = dir === "left" ? "side" : "front",
-    on = ROUND[side],
-    fall = (u: number, name: string, wide: number) =>
-      fold(k, name, on.down(u, 147, 172), wide, SNOW, { depth: 0.55 });
-  return (
-    k.form(
-      CUT[side],
-      clothFill(k, "robe", SNOW, [70, 118, 130, 150]),
-      dipped(k, 168) +
-        rings(on, RINGS[dir]) +
-        fall(0.62, "r0", 6) +
-        (dir === "up" ? fall(-0.6, "r1", -6) : fall(0.2, "r1", 5)) +
-        (dir === "up"
-          ? seam(on.down(0, 110, 172), SNOW, 1.1)
-          : overlap(k, on, dir) +
-            crossedFront(k, dir, {
-              neck: "#ffffff",
-              shade: INK,
-              band: {
-                cloth: ICE,
-                on: SNOW,
-                worked: (lineAt) => line(lineAt(0.42), RED.base, 1.3),
-              },
-            })) +
-        line(on.level(167.4), RED.base, 2.6) +
-        fading(k, "robefar", on.down(1, 110, 174), 13, SNOW.deep, 0.6, true) +
-        headShade(k, SNOW, SHADE),
-    ) + obi(k, on, dir, WAIST)
-  );
-};
+export const robe =
+  ({ dir, facing }: TailorView) =>
+  (k: Kit) => {
+    const side: Side = dir === "left" ? "side" : "front",
+      on = ROUND[side],
+      fall = (u: number, name: string, wide: number) =>
+        fold(k, name, on.down(u, 147, 172), wide, SNOW, { depth: 0.55 });
+    return (
+      k.form(
+        CUT[side],
+        clothFill(k, "robe", SNOW, [70, 118, 130, 150]),
+        dipped(k, 168) +
+          rings(on, RINGS[dir]) +
+          fall(0.62, "r0", 6) +
+          (dir === "up" ? fall(-0.6, "r1", -6) : fall(0.2, "r1", 5)) +
+          (facing === "up"
+            ? seam(on.down(0, 110, 172), SNOW, 1.1)
+            : overlap(k, on, facing) +
+              crossedFront(k, facing, {
+                neck: "#ffffff",
+                shade: INK,
+                band: {
+                  cloth: ICE,
+                  on: SNOW,
+                  worked: (lineAt) => line(lineAt(0.42), RED.base, 1.3),
+                },
+              })) +
+          line(on.level(167.4), RED.base, 2.6) +
+          fading(k, "robefar", on.down(1, 110, 174), 13, SNOW.deep, 0.6, true) +
+          headShade(k, SNOW, SHADE),
+      ) + obi(k, on, dir, WAIST)
+    );
+  };
 
 // ------------------------------------------------------------------- Sleeves
 /**

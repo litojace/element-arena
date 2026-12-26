@@ -8,8 +8,9 @@ import { arms } from "./tea";
  */
 export const MOSSLOTH: TailoredCostume = {
   ownCrest: true,
+  ownRight: true,
   dress: (view) => ({
     ...arms(view),
-    body: { over: teaDress(view.dir) },
+    body: { over: teaDress(view) },
   }),
 };

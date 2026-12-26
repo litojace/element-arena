@@ -13,7 +13,7 @@ import { twistedCord } from "../../edging";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade, hem, seam } from "../../folds";
 import { hakama, type Hakama } from "../../hakama";
-import type { Kit } from "../../types";
+import type { Kit, TailorView } from "../../types";
 import { hempLeaves } from "../patterns";
 import { CREAM, INK, MOSS, NIGHT, RUSSET, SHADE } from "./cloth";
 
@@ -153,32 +153,34 @@ const silkSquare = (k: Kit, [x, y]: Pt) =>
     clothFill(k, "square", RUSSET, [x - 5, y, x + 5, y + 6]),
     line(`M${x - 1} ${y}L${x + 1} ${y + 12}`, RUSSET.deep, 1, 0.7),
   );
-export const teaDress = (dir: RedesignView) => (k: Kit) => {
-  const side: Side = dir === "left" ? "side" : "front";
-  const inner =
-    dir === "up"
-      ? ""
-      : k.form(
-          KIMONO[side],
-          clothFill(k, "kimono", CREAM, [74, 120, 126, 140]),
-          crossedFront(k, dir, {
-            neck: "#fffdf4",
-            shade: INK,
-            band: {
-              cloth: CREAM,
-              on: CREAM,
-              worked: (lineAt) => line(lineAt(0.36), RUSSET.base, 1.1),
-            },
-          }) + headShade(k, CREAM, SHADE),
-          { outline: "" },
-        );
-  return (
-    inner +
-    hakama(k, dir, WIDE_TROUSERS) +
-    (dir === "up"
-      ? ""
-      : silkSquare(k, dir === "left" ? [93, 148] : [110, 148])) +
-    flat(ROUND[side].band(HEM - 4, HEM + 6), NIGHT.deep, 0.4) +
-    haori(k, dir)
-  );
-};
+export const teaDress =
+  ({ dir, facing }: TailorView) =>
+  (k: Kit) => {
+    const side: Side = dir === "left" ? "side" : "front";
+    const inner =
+      facing === "up"
+        ? ""
+        : k.form(
+            KIMONO[side],
+            clothFill(k, "kimono", CREAM, [74, 120, 126, 140]),
+            crossedFront(k, facing, {
+              neck: "#fffdf4",
+              shade: INK,
+              band: {
+                cloth: CREAM,
+                on: CREAM,
+                worked: (lineAt) => line(lineAt(0.36), RUSSET.base, 1.1),
+              },
+            }) + headShade(k, CREAM, SHADE),
+            { outline: "" },
+          );
+    return (
+      inner +
+      hakama(k, dir, WIDE_TROUSERS) +
+      (dir === "up"
+        ? ""
+        : silkSquare(k, dir === "left" ? [93, 148] : [110, 148])) +
+      flat(ROUND[side].band(HEM - 4, HEM + 6), NIGHT.deep, 0.4) +
+      haori(k, dir)
+    );
+  };

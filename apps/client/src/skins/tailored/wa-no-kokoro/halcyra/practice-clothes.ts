@@ -11,7 +11,7 @@ import { drape, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade, seam, stitches } from "../../folds";
 import { hakama, type Hakama } from "../../hakama";
-import type { Kit } from "../../types";
+import type { Kit, TailorView } from "../../types";
 import { BLACK, INDIGO, INK, SHADE, WHITE } from "./cloth";
 
 /**
@@ -112,8 +112,9 @@ const FOLDS: Record<
     ],
   ],
 };
-const jacket = (k: Kit, dir: RedesignView) => {
-  const side: Side = dir === "left" ? "side" : "front",
+const jacket = (k: Kit, facing: TailorView["facing"]) => {
+  const dir = facing === "right" ? "left" : facing,
+    side: Side = dir === "left" ? "side" : "front",
     on = ROUND[side];
   return k.form(
     CUT[side],
@@ -123,9 +124,9 @@ const jacket = (k: Kit, dir: RedesignView) => {
         fold(k, `gi${i}`, run, wide, WHITE, { depth: 0.5 }),
       )
       .join("") +
-      (dir === "up"
+      (facing === "up"
         ? seam(on.down(0, 112, 143), WHITE, 1.1)
-        : crossedFront(k, dir, {
+        : crossedFront(k, facing, {
             neck: "#e7d9ee",
             shade: INK,
             band: {
@@ -197,7 +198,9 @@ const straps = () => {
   );
   return line(d, INK, 4) + line(d, BLACK.base, 2.2);
 };
-export const practiceClothes = (dir: RedesignView) => (k: Kit) =>
-  jacket(k, dir) +
-  (dir === "up" ? straps() : chestGuard(k, dir)) +
-  hakama(k, dir, TROUSERS);
+export const practiceClothes =
+  ({ dir, facing }: TailorView) =>
+  (k: Kit) =>
+    jacket(k, facing) +
+    (dir === "up" ? straps() : chestGuard(k, dir)) +
+    hakama(k, dir, TROUSERS);

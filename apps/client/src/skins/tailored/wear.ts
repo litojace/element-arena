@@ -28,19 +28,21 @@ interface Worn {
 type WornLayers = Partial<Record<CreaturePart, Worn>>;
 /** Right views are the left drawing mirrored. */
 const drawnAs = (dir: Facing): RedesignView => (dir === "right" ? "left" : dir);
+/** TailorView.facing. */
+const facingOf = (costume: TailoredCostume, dir: Facing): Facing =>
+  costume.ownRight ? dir : drawnAs(dir);
 /** TailorView.armsDir. */
 export const armsDrawnAs = (id: CharacterId, view: RedesignView) =>
   view === "up" && REAR_ARMS_MIRRORED.has(id) ? "down" : view;
 const isArm = (part: string) => part === "armL" || part === "armR";
 
-function drawWorn(
-  costume: TailoredCostume,
-  { id, dir, arms, stage, small, outfit }: Wearing,
-): WornLayers {
-  const view = drawnAs(dir);
+function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
+  const { id, dir, arms, stage, small, outfit } = wearing,
+    view = drawnAs(dir);
   const worn: WornLayers = {};
   const dressed = costume.dress({
     dir: view,
+    facing: facingOf(costume, dir),
     armsDir: armsDrawnAs(id, view),
     arms,
     stage,
@@ -76,7 +78,7 @@ function drawWorn(
 const last = { outfit: "", views: new Map<string, WornLayers>() };
 function wornIn(costume: TailoredCostume, wearing: Wearing): WornLayers {
   const outfit = `${wearing.outfit}/${wearing.stage}/${wearing.small}`,
-    view = `${drawnAs(wearing.dir)}/${wearing.arms}`;
+    view = `${facingOf(costume, wearing.dir)}/${wearing.arms}`;
   if (outfit !== last.outfit) {
     last.outfit = outfit;
     last.views.clear();

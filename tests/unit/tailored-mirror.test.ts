@@ -16,7 +16,10 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import "../../apps/client/src/skins/tailored/index";
-import { tailoredSkins } from "../../apps/client/src/skins/tailored/preview";
+import {
+  tailoredFor,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -41,7 +44,11 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
   const look = { skin, stage: 1 },
     // A Mythical's names its stage too.
     suffix = skinSuffix(id, look);
-  const oneSided = ONE_SIDED[id] ?? [];
+  const oneSided = [
+    ...(ONE_SIDED[id] ?? []),
+    // Its front closes on one side (TailoredCostume.ownRight).
+    ...(tailoredFor(skin)?.ownRight ? ["body"] : []),
+  ];
   const make = () =>
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {

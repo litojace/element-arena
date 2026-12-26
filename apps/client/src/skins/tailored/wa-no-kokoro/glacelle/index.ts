@@ -7,11 +7,15 @@ import { backBow, robe, sleeves } from "./furisode";
  * a wide ice-blue obi tied in a bow behind, and a camellia pin.
  */
 export const GLACELLE: TailoredCostume = {
-  dress: ({ dir }) => ({
-    ...sleeves(dir),
-    body: { ...(dir !== "up" && { under: backBow(dir) }), over: robe(dir) },
+  ownRight: true,
+  dress: (view) => ({
+    ...sleeves(view.dir),
+    body: {
+      ...(view.dir !== "up" && { under: backBow(view.dir) }),
+      over: robe(view),
+    },
     // On her back, over the sleeves.
-    ...(dir === "up" && { scarf: { over: backBow(dir) } }),
-    flame: { over: hairpin(dir) },
+    ...(view.dir === "up" && { scarf: { over: backBow(view.dir) } }),
+    flame: { over: hairpin(view.dir) },
   }),
 };

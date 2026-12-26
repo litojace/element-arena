@@ -101,7 +101,8 @@ Sunbara and Shadopus have no `backpiece`, so what they carry there goes on
   front, and prints follow it (`drape`).
 - **Front, side and back are one garment.** Draw the three together. The right
   view is the left one mirrored, so write nothing for it. What the champion has on
-  its left side alone goes in `leftSide`, which the right view leaves out.
+  its left side alone goes in `leftSide`, which the right view leaves out. A
+  front that crosses says `ownRight`: the right view then gets its own neckline.
 - **What is see-through needs its own ground.** Glacelle's fin melts into the
   body at its root; over dark cloth the jacket and the far sleeve showed
   through. A patch of the same ice lies behind it (`nearRoot`).
