@@ -95,6 +95,16 @@ const LESS: Record<string, number> = {
   "voltkit-starlight-idol up electric-guitar": 0.12,
   "coilemur-starlight-idol up keytar": 0.07,
   "pangrove-starlight-idol up ukulele": 0.12,
+  // In the paw in front: from behind a membrane or a wing hangs between.
+  "voltkit-sky-pirates up storm-compass": 0.25,
+  "lumoth-sky-pirates up lantern": 0.3,
+  // Strapped to its back: its two ends show past the body.
+  "mystowl-sky-pirates down map-tube": 0.25,
+  "mystowl-sky-pirates left map-tube": 0.25,
+  "mystowl-sky-pirates right map-tube": 0.25,
+  "mossloth-sky-pirates down hammock": 0.4,
+  // A small pack between its wings, for the back and the sides.
+  "halcyra-sky-pirates down propeller-pack": 0.01,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -160,6 +170,21 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "coilemur-starlight-idol down keytar",
     "pangrove-starlight-idol down ukulele",
     "sunbara-starlight-idol down tambourine",
+    "voltkit-sky-pirates left storm-compass",
+    "cindrake-sky-pirates left burner",
+    "auralynx-sky-pirates left spyglass",
+    "lumoth-sky-pirates left lantern",
+    "terradon-sky-pirates left speaking-trumpet",
+    "coilemur-sky-pirates left rope-coil",
+    "pyranda-sky-pirates left spice-ball",
+    "glacelle-sky-pirates left sail-needle",
+    "halcyra-sky-pirates up propeller-pack",
+    "sunbara-sky-pirates left parrot",
+    "wombolder-sky-pirates left balloon-anchor",
+    "shadopus-sky-pirates left treasure-chest",
+    "pangrove-sky-pirates left ships-bell",
+    "mossloth-sky-pirates left cocoa",
+    "mossloth-sky-pirates up hammock",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     // Sun Dynasty, a line a held thing.

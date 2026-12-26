@@ -100,7 +100,6 @@ describe("costumes on the redesigned champions", () => {
 
   it.each([
     ["hero-squad", "skin-modern-hero"],
-    ["sky-pirates", "skin-modern-pirates"],
     ["grand-prix", "skin-modern-racing"],
   ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
     expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
@@ -108,15 +107,6 @@ describe("costumes on the redesigned champions", () => {
     );
     useRedesign("pangrove", POLISHED.pangrove!);
     expect(part("pangrove", skin, "down", "head")).toContain(piece);
-  });
-
-  it("Pangrove's hibiscus stays over the ear it is tucked by", () => {
-    const petal = "#ff5a8a";
-    useRedesign("pangrove", POLISHED.pangrove!);
-    for (const dir of ["down", "left"] as const) {
-      expect(part("pangrove", "sky-pirates", dir, "flame")).toContain(petal);
-      expect(part("pangrove", "sky-pirates", dir, "head")).not.toContain(petal);
-    }
   });
 
   it("a coat's patches are on the same side of the body from behind", () => {

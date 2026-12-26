@@ -127,10 +127,9 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#fff3a8",
   ],
   "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],
-  "pangrove-sky-pirates": [
-    "leaves: at the jar in front, on the blade behind",
-    "#5fae4a",
-  ],
+  "pangrove-sky-pirates": ["a vine wound right round its belt", "#c8f58a"],
+  "duskveil-sky-pirates": ["patches: others behind than in front", "#5c9a86"],
+  "lumoth-sky-pirates": ["stitches right round the dungarees", "#234468"],
   "voltkit-hua-yun": [FOLDS, "#7a1020"],
   "cindrake-hua-yun": [FOLDS, "#8c3a0c"],
   "tidefin-hua-yun": [FOLDS, "#0d2a66"],

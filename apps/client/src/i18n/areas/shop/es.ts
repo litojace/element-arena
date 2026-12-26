@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Traje y equipo de héroe original, un efecto propio, y su propio aterrizaje y victoria de héroe",
   "shop.collection.sky-pirates.skinText":
-    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
+    "Traje de tripulante de una nave del cielo, cada quien con su oficio, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
   "shop.collection.hon-viet.skinText":
     "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con títeres de agua",
   "shop.collection.hero-squad.skinText":

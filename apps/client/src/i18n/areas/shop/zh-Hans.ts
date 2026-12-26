@@ -65,7 +65,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "原创英雄战衣和装备、专属特效，以及专属英雄落地和胜利特效",
   "shop.collection.sky-pirates.skinText":
-    "天空海盗船长的三角帽和外套、专属特效、船锚登场和天空船庆祝",
+    "天空飞船船员装，每位都有自己的岗位、专属特效、船锚登场和天空船庆祝",
   "shop.collection.hon-viet.skinText":
     "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和水上木偶庆祝",
   "shop.collection.hero-squad.skinText":

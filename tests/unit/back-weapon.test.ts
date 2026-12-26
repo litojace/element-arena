@@ -101,7 +101,7 @@ describe("Tidefin's weapon on its back", () => {
   /** What only the drawing of a costume's own weapon has in it. */
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
-    ["sky-pirates", "#dfe6ee", "the cutlass"],
+    ["sky-pirates", "#8fd3f7", "the cutlass"],
     ["hero-squad", "#c8902a", "the trident"],
     ["stars-stripes", "#e8c08a", "the surfboard"],
   ] as const;
@@ -165,6 +165,14 @@ describe("Tidefin's weapon on its back", () => {
       at = (part: CreaturePart) => order.indexOf(part);
     expect(at("backpiece")).toBeGreaterThan(at("scarf"));
     expect(at("tail")).toBeGreaterThan(at("backpiece"));
+  });
+
+  // The loop of a costume that carries it closes over it, and stays there.
+  it("lies under what a costume carries it by from behind", () => {
+    const order = profilePartOrder("up", "tidefin"),
+      at = (part: CreaturePart) => order.indexOf(part);
+    expect(at("shoulder")).toBeGreaterThan(at("backpiece"));
+    expect(at("tail")).toBeGreaterThan(at("shoulder"));
   });
 
   // They floated on the back, and the pinwheel's stick had no outline.

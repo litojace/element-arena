@@ -79,7 +79,7 @@ export const shop = {
   "shop.collection.nova-vanguard.skinText":
     "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
   "shop.collection.sky-pirates.skinText":
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
+    "An airship crew outfit with a job of its own, a signature effect, an anchor-drop landing and a sky-ship victory",
   "shop.collection.hon-viet.skinText":
     "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
   "shop.collection.hero-squad.skinText":

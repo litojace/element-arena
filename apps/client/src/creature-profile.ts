@@ -100,7 +100,8 @@ export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
 const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
 /**
  * Champions that wear their weapon on their back (champion-redesign's
- * BackWeapon): from behind it goes over a cape (`scarf`).
+ * BackWeapon): from behind it goes over a cape (`scarf`), and under what a
+ * costume carries it by (`shoulder`), which stays when a paw draws it.
  */
 const WEAPON_ON_BACK = new Set<CharacterId>(["tidefin"]);
 export function profilePartOrder(
@@ -152,7 +153,16 @@ export function profilePartOrder(
       : ["backpiece", "wings"];
   const under: CreaturePart[] = ring ? ["wings"] : [];
   if (WEAPON_ON_BACK.has(id))
-    return [...lower, ...face, "hat", "wings", "scarf", "backpiece", "tail"];
+    return [
+      ...lower,
+      ...face,
+      "hat",
+      "wings",
+      "scarf",
+      "backpiece",
+      "shoulder",
+      "tail",
+    ];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
     : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];

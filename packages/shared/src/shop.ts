@@ -326,7 +326,7 @@ export const SKY_PIRATE_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sky-pirates",
   description:
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
+    "An airship crew outfit with a job of its own, a signature effect, an anchor-drop landing and a sky-ship victory",
 }));
 
 /**

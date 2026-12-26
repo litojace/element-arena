@@ -131,22 +131,6 @@ describe("what it is held up by", () => {
 });
 
 describe("the far arm in profile", () => {
-  // With the far arm furthest back, the blade on the far hip lay over its paw.
-  it("closes over the machete on Pangrove's far hip", () => {
-    const BLADE = 'fill="#c9d0da"';
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const render = creatureSvgRenderer("pangrove", "left", "normal", {
-      skin: "pangrove-sky-pirates",
-    });
-    const claws = /<path d="([^"]+)" fill="none"/.exec(
-      creatureSvgRenderer("pangrove", "left", "normal", null)("armL"),
-    )![1];
-    expect(render("wings")).not.toContain(BLADE);
-    const arm = render("armL");
-    expect(arm).toContain(BLADE);
-    expect(arm.indexOf(claws)).toBeGreaterThan(arm.indexOf(BLADE));
-  });
-
   // The stick lay over Terradon's shell and Lumoth's near wing.
   it("is behind what is on the back, but in front of a ring round it", () => {
     const under = (id: CharacterId, part: CreaturePart) => {
