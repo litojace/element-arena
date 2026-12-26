@@ -7,24 +7,24 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 18 champions. Each champion now has 14 skins (3 Common, 5 Rare, 5 Epic and
 1 Mythical). Common and Mythical designs and ownership are unchanged.
 
-| Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                                                                                     |
-| ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                                                                                      |
-| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                                                                                          |
-| Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
-| Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
-| Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
-| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                                                                             |
-| Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                                                                |
-| Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                                                                           |
-| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                                                                      |
-| Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                                                                            |
-| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                                                                        |
-| Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                                                                 |
-| Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
-| Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
-| Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
-| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
+| Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                |
+| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                 |
+| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                     |
+| Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                               |
+| Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                       |
+| Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                               |
+| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                        |
+| Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                           |
+| Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                      |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail |
+| Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                       |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                   |
+| Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail            |
+| Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail            |
+| Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail            |
+| Grand Prix         | Epic / 3,500        | A race day: every champion has its own job at the track or its own kind of racing (`skins/tailored/grand-prix/`, "Epic: Grand Prix" below), with one small, steady glow on its ornament and no numbers; a tyre-smoke dash trail     |
+| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                            |
 
 ## The rarity ladder
 
@@ -586,6 +586,36 @@ rest). Every name and mark is original; nothing borrows a published hero's.
 
 A short star trail on a dash. Migration `20261118160000_hero_squad.sql` adds
 the skins and their set.
+
+## Epic: Grand Prix
+
+One race day, eighteen jobs, at 3,500 coins (`skins/tailored/grand-prix/`, one
+folder each, shared pieces in `props/`). An Epic: a full outfit with headwear
+or a held thing, two materials and one ornament, plainer than a Legendary. No
+numbers or words (some views are mirrored), no real team, sponsor or car. One
+soft glow each, painted and steady (`props/soft-glow.ts`), on the ornament in
+the last column.
+
+| Champion  | Figure                                              | Glows                       |
+| --------- | --------------------------------------------------- | --------------------------- |
+| Voltkit   | Circuit driver, open helmet                         | the bolt on the helmet      |
+| Cindrake  | The winner: laurels, suit let down, a cup           | the cup's star              |
+| Tidefin   | Powerboat racer in a life vest                      | the goggle                  |
+| Auralynx  | Motorcycle racer in white leathers                  | the raised visor            |
+| Lumoth    | Night rally co-driver                               | two brow lamps              |
+| Mystowl   | Rally navigator with a map                          | the small goggles           |
+| Terradon  | Motocross rider, peaked helmet                      | the chest guard's air slots |
+| Duskveil  | Driver of a vintage car, checkered scarf            | the goggles                 |
+| Coilemur  | Drift driver, cap back to front, a wheel in the paw | the wheel's horn button     |
+| Pyranda   | Pit crew chief with ear guards and a stop board     | the board                   |
+| Glacelle  | Snow racer in a down jacket                         | the wide goggle             |
+| Halcyra   | Air racer in a harness                              | the sun on the helmet       |
+| Sunbara   | Old-timer rally driver in a dust coat               | the cap's sun badge         |
+| Astrabun  | Kart racer                                          | the helmet's star           |
+| Wombolder | Monster truck driver, its boulder in a tire         | the zigzag on the suit      |
+| Shadopus  | Pit wall strategist with a headset and a tablet     | the screen                  |
+| Pangrove  | Jungle rally driver, tow rope and spare can         | the leaf on its headband    |
+| Mossloth  | Track marshal in a bucket hat, a snail on its flag  | the lamp on the flagpole    |
 
 ## Legendary: Stars & Stripes
 
