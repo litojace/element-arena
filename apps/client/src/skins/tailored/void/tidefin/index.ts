@@ -43,6 +43,7 @@ export const ABYSSAL_REAVER: TailoredCostume = {
         neck: gorget(view, IRON),
         back: back(view),
         backOn: "wings",
+        wingless: true,
       }),
     };
   },

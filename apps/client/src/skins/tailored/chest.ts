@@ -1,4 +1,10 @@
-import type { Piece, TailoredLayer, TailoredLayers, TailorView } from "./types";
+import type {
+  Kit,
+  Piece,
+  TailoredLayer,
+  TailoredLayers,
+  TailorView,
+} from "./types";
 
 interface Chest {
   garment: Piece;
@@ -12,6 +18,9 @@ interface Chest {
    * animation/assets.ts), and Tidefin's paw takes what is there to strike
    * (Redesign.backWeapon): on these it lies under what is on the wings'. */
   backOn?: "backpiece" | "wings";
+  /** It has no wings of its own: from behind, nothing comes between what is
+   * on its back and the collar, so they are one picture on the wings' layer. */
+  wingless?: boolean;
   /** The front's drawing turned round from behind (pair.ts): one texture for
    * both, so the collar is not drawn on it. */
   backTurned?: boolean;
@@ -25,7 +34,15 @@ interface Chest {
  */
 export const dressedChest = (
   { dir }: TailorView,
-  { garment, shoulders, neck, back, backOn = "backpiece", backTurned }: Chest,
+  {
+    garment,
+    shoulders,
+    neck,
+    back,
+    backOn = "backpiece",
+    wingless,
+    backTurned,
+  }: Chest,
 ): TailoredLayers => {
   const hung: TailoredLayers = !back
     ? {}
@@ -38,10 +55,11 @@ export const dressedChest = (
       ...hung,
     };
   const collared: Piece = (k) => shoulders(k) + neck(k);
-  if (dir === "up" && back && backOn === "backpiece" && !backTurned)
+  const alone = backOn === "backpiece" || wingless;
+  if (dir === "up" && back && alone && !backTurned)
     return {
       body: { over: garment },
-      backpiece: { over: (k) => back(k) + collared(k) },
+      [backOn]: { over: (k: Kit) => back(k) + collared(k) },
     };
   return {
     body: { over: garment },

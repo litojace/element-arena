@@ -46,7 +46,9 @@ export const CELADON_TIDE: TailoredCostume = {
         garment: gown(view),
         shoulders: mantle(view),
         neck: collar(view),
-        ...(view.stage > 1 && { back: back(view), backOn: "wings" }),
+        backOn: "wings",
+        wingless: true,
+        ...(view.stage > 1 && { back: back(view) }),
       }),
     };
   },
