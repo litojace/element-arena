@@ -19,11 +19,14 @@ const HAT: Record<RedesignView, PalmHatFit> = {
   left: { at: [97, 62.4], across: 52, tilt: 6.4, rim: 12, lean: 9 },
   up: { at: [100, 50], across: 58, tilt: 14, rim: 11 },
 };
-/** Its plumes stand up behind the hat; what would come out under it is folded. */
-const PLUMES_OVER: Record<RedesignView, string> = {
-  down: "M-40 -60H240V54H-40Z",
-  left: "M-40 -60H240V51H148L126 58H-40Z",
-  up: "M-40 -60H240V50H-40Z",
+/**
+ * Its two tall plumes a side, down to their roots under the scarf: they stand up
+ * behind the hat and sway. The lowest one is folded away: it would come out
+ * under the hat.
+ */
+const PLUMES = {
+  both: "M-40 -60H240V30H162L158 40L155.2 42.4Q146.9 62.4 122 76L100 90L78 76Q53.1 62.4 44.8 42.4L42 40L38 30H-40Z",
+  one: "M-40 -60H240V30H156L152 40L149.2 42.4Q140.9 62.4 116 76L94 90H-40Z",
 };
 /** Each tassel: where its cords leave the rim, and its knot. */
 const TASSELS: Record<RedesignView, readonly (readonly [Pt, Pt])[]> = {
@@ -58,11 +61,10 @@ export const headwear = ({ dir }: TailorView): TailoredLayers => {
   const hat = HAT[dir],
     behind = dir === "up";
   return {
-    earFar: {
-      keep: PLUMES_OVER[dir],
-      ...(!behind && { over: (k) => palmHatUnder(k, hat) }),
-    },
+    earFar: { keep: dir === "left" ? PLUMES.one : PLUMES.both },
     head: {
+      // The hat's inside goes with the head: it would swing with the plumes.
+      ...(!behind && { under: (k) => palmHatUnder(k, hat) }),
       over: (k) =>
         (behind ? "" : scarfShade(k, dir, "#1d3b2a")) + headscarf(k, dir),
     },
