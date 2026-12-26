@@ -34,11 +34,13 @@ const AHEAD = 92,
   DRAWN = 66;
 /**
  * Seconds: across the court, until it comes apart, and until it is gone. The
- * server has struck when it is thrown: it is under way in the first frame and
- * stands in the floor within 0.04 s.
+ * server has struck when it is thrown: its point is at whoever it hit in the
+ * first frame, the torn air behind it, and in the floor in the next.
  */
 const FLIES = 0.034,
-  THROWN = 0.017;
+  THROWN = 0.031;
+/** Seconds to drop its point from where it flew to the floor. */
+const DROPS = 0.05;
 const STANDS = 0.55;
 const GONE = 1.15;
 
@@ -305,7 +307,7 @@ export function thrown(
     hand = { x: from.x + cos * held, y: from.y + sin * held },
     flown = reduced ? 1 : clamp01((t + THROWN) / FLIES),
     stood = Math.max(0, t + THROWN - FLIES),
-    lean = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, 0.05, stood),
+    lean = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, DROPS, stood),
     shiver = reduced
       ? 0
       : Math.sin(stood * 70) * 0.09 * Math.exp(-stood * 9) * lean,
@@ -392,13 +394,7 @@ export function skylineLance(
   let landed = false;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
-      { tip, back, sunk, flown, stood } = thrown(
-        from,
-        foot,
-        dir,
-        t,
-        fx.reduced,
-      ),
+      { tip, back, sunk, stood } = thrown(from, foot, dir, t, fx.reduced),
       left = 1 - smoothstep(0.04, 0.32, t);
     // All of the lane it warned of fades: it never ends in the open.
     if (left > 0)
@@ -432,7 +428,8 @@ export function skylineLance(
       },
       color,
     );
-    if (flown < 1) return;
+    // The floor breaks as its point gets there, not while it is over it.
+    if (stood < DROPS / 2 && !fx.reduced) return;
     if (!landed) {
       landed = true;
       strikes(fx, foot, dir, color);

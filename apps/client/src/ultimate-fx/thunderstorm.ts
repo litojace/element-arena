@@ -56,8 +56,12 @@ const CLOUD = 108,
 const BESIDE = { x: 74, y: 84 };
 /** One layer behind the cloud over the same spot. */
 const BEHIND = 17;
-/** The bolt called up lights the cloud before the cloud runs (ms). */
-const CALLED = 110;
+/**
+ * How long the cloud stays over a bolt, the one called up and each that falls
+ * (ms): until the bolt has gone out at its top, so none hangs from no cloud.
+ */
+const CALLED = 170,
+  FALLEN = 230;
 /** Where a fighter struck at `y` has its feet, and the bolt its foot. */
 const FOOT = 12;
 /**
@@ -78,6 +82,8 @@ interface Storm {
   fallen: Map<number, boolean>;
   /** Lightning inside it, 0..1. */
   charge: number;
+  /** It stays where it is until then (`fx.time`): a bolt stands under it. */
+  stays: number;
   /** When a zone of this storm was last drawn: it goes once none is. */
   seen: number;
 }
@@ -100,6 +106,7 @@ function stormOf(scene: Phaser.Scene, z: Zone): Storm {
       to: { x: z.x, y: z.y },
       fallen: new Map(),
       charge: 0,
+      stays: fx.time + CALLED,
       seen: fx.time,
     };
     mine.set(z.owner, storm);
@@ -128,7 +135,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
     if (left <= 0) return;
     // It runs after its mark and is over it well before the bolt falls.
     const age = fx.time - born,
-      pull = age < CALLED ? 0 : 1 - Math.exp(-dt / 85);
+      pull = fx.time < storm.stays ? 0 : 1 - Math.exp(-dt / 75);
     storm.x += (storm.to.x - storm.x) * pull;
     storm.y += (storm.to.y - storm.y) * pull;
     storm.charge *= Math.exp(-dt / 260);
@@ -308,6 +315,7 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
       cut: new StillDrawings(6),
     };
   storm.charge = 1;
+  storm.stays = fx.time + FALLEN;
   fx.shake(last ? 190 : 120, last ? 0.006 : 0.004);
   chips(fx, x, y, c, last);
   const seconds = fx.reduced ? 0.7 : STAYS;
@@ -335,7 +343,7 @@ function boltStands(
     wide = 15 * size * (1 - 0.62 * cool),
     // It goes out from the cloud down.
     show = (p: Piece) =>
-      1 - smoothstep(0.16 + p.far * 0.12, 0.28 + p.far * 0.14, t);
+      1 - smoothstep(0.1 + p.far * 0.18, 0.22 + p.far * 0.2, t);
   strokePieces(g, bolt, wide + 6, INK, 0.75, show);
   strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), 1, show);
   strokePieces(g, bolt, wide * 0.62, PALE, 1, show);
@@ -523,15 +531,15 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     x,
     y: y - 30,
     z: 20,
-    count: 18,
+    count: 14,
     kind: "spark",
-    color: [color, WHITE, PALE],
+    color: [color, PALE, GOLD],
     angle: -Math.PI / 2,
     spread: 0.9,
     speed: [60, 200],
     up: [260, 520],
     life: [0.35, 0.7],
-    size: [1, 1.8],
+    size: [0.7, 1.2],
     grav: 700,
   });
   shot(fx.reduced ? 220 : 300, (k) => {

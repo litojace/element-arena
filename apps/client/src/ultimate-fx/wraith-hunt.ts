@@ -3,6 +3,7 @@ import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
+import { clamp01 } from "../skins/fx-timing";
 import { cutAtFloor, type Pen } from "./cut-at-floor";
 import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
@@ -55,7 +56,7 @@ const CLIMB = 0.5,
 /** From the hem of its cloak at rest to the tip of its scythe, and past it. */
 const DEEP = 192;
 /** The sweep starts this long before its touch hurts. */
-const BEFORE = 0.15;
+const BEFORE = 0.11;
 
 interface Hunt extends Taking {
   /** Where it came out of the floor. */
@@ -155,7 +156,7 @@ function windup(
   if (up > 0)
     wraithFigure(
       fx.stand(y - 17),
-      pose({ x, y }, up * 0.42, { x: 0, y: 0 }, 1, now / 1000, 0),
+      pose({ x, y }, up * 0.42, { x: 0, y: 0 }, 1, now / 1000),
       [
         { x, y },
         { x, y },
@@ -206,20 +207,18 @@ function pose(
   fly: Pt,
   face: number,
   time: number,
-  seed: number,
   bow = 0,
 ): WraithPose {
-  const bob = 4 * Math.sin(time * 4 + seed) * up;
+  const bob = 4 * Math.sin(time * 4) * up;
   return {
     // It leans into its flight.
     x: at.x + fly.x * 0.06,
     y: at.y - 14 - (TALL - 14) * up + bob + fly.y * 0.03,
     long: LONG * smoothstep(0.1, 1, up),
     drag: { x: -fly.x * 0.21, y: -Math.abs(fly.x) * 0.06 - fly.y * 0.08 },
-    face: face < 0 ? -1 : 1,
+    face,
     bow,
     time,
-    seed,
   };
 }
 
@@ -280,7 +279,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   reach(fx, z, shown);
   const fly = fx.reduced ? { x: 0, y: 0 } : kept.fly,
     bow = bowing(kept, fx.time),
-    p = pose(z, up, fly, kept.face, time, z.id % 9, bow.down),
+    p = pose(z, up, fly, kept.turn, time, bow.down),
     blow = fx.reduced ? undefined : blowNow(z, kept, born, t, bow.down),
     rear = standsAt(fx, z, p);
   if (blow) cutAir(fx, z, blow, rear);
@@ -320,6 +319,15 @@ interface Armed {
   /** All of it below this is in the ground. */
   floor?: number;
 }
+/**
+ * Where on the court what sweeps `r` wide round `z` is, at `angle`: before
+ * whoever it passes in front of, behind whoever stands nearer still.
+ */
+const sweptAt = (z: Pt, r: number, angle: number) =>
+  z.y + r * Math.sin(angle) * SQ + NEARER;
+/** A little nearer, or the row under a fighter's feet would be a toss-up. */
+const NEARER = 8;
+
 /** The figure and its scythe: before its prey while it sweeps past them. */
 function armed(fx: Fx, a: Armed) {
   const { z, p, blow, rear, alpha = 1, floor } = a,
@@ -328,10 +336,11 @@ function armed(fx: Fx, a: Armed) {
       floor === undefined
         ? fx.stand(depth)
         : cutAtFloor(fx.stand(depth), floor),
+    angle = blow && sweepAngle(blow.side, sweepGone(blow.t)),
     front =
-      blow !== undefined &&
-      blow.t < SWEEP &&
-      Math.sin(sweepAngle(blow.side, sweepGone(blow.t))) > 0,
+      angle !== undefined && blow!.t < SWEEP && Math.sin(angle) > 0
+        ? sweptAt(z, z.radius, angle)
+        : undefined,
     body = pen(rear);
   wraithFigure(
     body,
@@ -339,14 +348,16 @@ function armed(fx: Fx, a: Armed) {
     hold.grips,
     a.light,
     alpha,
-    front ? undefined : () => scythe(body, hold, alpha),
+    front === undefined ? () => scythe(body, hold, alpha) : undefined,
   );
-  if (!front) return;
-  const near = pen(z.y + 40);
+  if (front === undefined) return;
+  const near = pen(front);
   scythe(near, hold, alpha);
   wraithHands(near, p, hold.grips, alpha);
 }
 
+/** How far in from its edge the middle of that cut is. */
+const MIDDLE = 6;
 /** The cut its blow leaves in the air: thin where it began, broad at the blade. */
 function cutAir(fx: Fx, z: Zone, blow: Blow, rear: number) {
   const s = blow.t / SWEEP;
@@ -367,13 +378,20 @@ function cutAir(fx: Fx, z: Zone, blow: Blow, rear: number) {
     const out: Pt[] = [],
       inner: Pt[] = [];
     for (let i = 0; i <= n; i++) {
-      const k = i / n;
-      out.push(on(back + (go - back) * k, r));
-      inner.push(on(back + (go - back) * k, r - 19 * share * k ** 1.3));
+      const k = i / n,
+        // Round where the blade is: no straight end once that has lifted off.
+        nose = Math.sqrt(1 - clamp01((k - 0.86) / 0.14) ** 2),
+        half = (19 / 2) * share * k ** 1.3 * nose;
+      out.push(on(back + (go - back) * k, r - MIDDLE + half));
+      inner.push(on(back + (go - back) * k, r - MIDDLE - half));
     }
     // Only its near half is in front of them, and low.
     for (let i = 0; i < n; i++)
-      fx.stand(out[i].y + 16 > z.y ? z.y + 40 : rear)
+      fx.stand(
+        out[i].y + 16 > z.y
+          ? sweptAt(z, r, sweepAngle(blow.side, back + ((go - back) * i) / n))
+          : rear,
+      )
         .fillStyle(tone, strong * fade)
         .fillPoints([out[i], out[i + 1], inner[i + 1], inner[i]], true);
   }
@@ -394,7 +412,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
         ? { x: 0, y: 0 }
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
       bow = bowing(kept, fx.time),
-      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9, bow.down),
+      p = pose(z, 1, fly, kept.turn, began + k * seconds, bow.down),
       rear = standsAt(fx, z, p),
       figure = { z, p, turn: kept.turn, rear, light: bow.light };
     reach(fx, z, edgeLeft(k * seconds));
@@ -407,7 +425,7 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       z.x,
       floor,
       50,
-      smoothstep(0, 0.16, k) * (1 - smoothstep(0.86, 1, k)),
+      smoothstep(0, 0.16, k) * (1 - smoothstep(0.76, 1, k)),
     );
     // Its hem reaches for the slit first: it never hangs loose over it.
     p.long += 26 * smoothstep(0.02, 0.18, k);

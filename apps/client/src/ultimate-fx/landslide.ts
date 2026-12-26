@@ -10,6 +10,7 @@ import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
+import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
 
 /**
@@ -130,6 +131,24 @@ function laneMark(
   });
 }
 
+/** Arrows running down the lane: the way it will go. */
+function laneArrows(
+  fx: Fx,
+  from: Pt,
+  angle: number,
+  range: number,
+  shown: number,
+) {
+  const at = laneFrom(from, angle);
+  for (let i = 0; i < 5; i++) {
+    const t = ((fx.reduced ? 0 : fx.time / 900) + i / 5) % 1,
+      d = (0.08 + 0.9 * t) * range;
+    fx.floorSolid
+      .lineStyle(5, PALE, 0.75 * shown * Math.sin(t * Math.PI) ** 0.5)
+      .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
+  }
+}
+
 export function landslideWindup(
   g: G,
   a: Ability,
@@ -145,18 +164,9 @@ export function landslideWindup(
   const fx = fxFor(g.scene),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    floor = fx.floorSolid,
-    at = laneFrom({ x, y }, angle),
     shown = Math.min(1, k * 8);
   laneMark(fx, { x, y }, angle, a.range, k, shown);
-  // Arrows running down the lane: the way it will go.
-  for (let i = 0; i < 5; i++) {
-    const t = ((fx.reduced ? 0 : now / 900) + i / 5) % 1,
-      d = (0.08 + 0.9 * t) * a.range;
-    floor
-      .lineStyle(5, PALE, 0.75 * k * Math.sin(t * Math.PI) ** 0.5)
-      .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
-  }
+  laneArrows(fx, { x, y }, angle, a.range, k);
   if (fx.reduced) return;
   // Wombolder scrapes a foot: earth heaps up ahead, clods fly out behind.
   wave(
@@ -343,8 +353,11 @@ export function landslideRuns(
       at = { x: x + cos * head, y: y + sin * head + FEET };
     if (charge.hit) brokeAt ??= t;
     // Its warning goes with a fade once it runs.
-    if (t < UNMARKS)
-      laneMark(fx, { x, y }, angle, a.range, 1, 1 - smoothstep(0, UNMARKS, t));
+    if (t < UNMARKS) {
+      const left = 1 - smoothstep(0, UNMARKS, t);
+      laneMark(fx, { x, y }, angle, a.range, 1, left);
+      laneArrows(fx, { x, y }, angle, a.range, left);
+    }
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
       buried =
@@ -478,7 +491,8 @@ export function landslideBreaks(
       floorRing(fx.floorSolid, at, r, 7, INK, 0.55 * edge);
       floorRing(fx.floorSolid, at, r, 3.4, SAND, edge);
     });
-    const things: { y: number; draw: (g: G) => void }[] = [];
+    const things: { y: number; draw: (g: G) => void }[] = [],
+      fighters = [...fx.fighters()];
     for (const h of heaps) {
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
@@ -513,9 +527,16 @@ export function landslideBreaks(
               ? Math.sin(((go - 0.55) / 0.3) * Math.PI) * s.high * 0.25
               : 0,
         foot = onRing(x, y, 14 + out, s.a),
+        middle = foot.y - s.r * 0.7 - hop,
         turn = (out / s.r) * (Math.cos(s.a) < 0 ? -1 : 1) + s.a;
       things.push({
-        y: foot.y,
+        // It rolls behind whoever it would pass before: over nobody's face.
+        y: standHidingNoOne(fighters, foot.y, {
+          left: foot.x - s.r,
+          right: foot.x + s.r,
+          top: middle - s.r,
+          bottom: middle + s.r,
+        }),
         draw: (g) => {
           footShade(
             fx,
@@ -526,7 +547,7 @@ export function landslideBreaks(
           );
           boulder(
             g,
-            { x: foot.x, y: foot.y - s.r * 0.7 - hop },
+            { x: foot.x, y: middle },
             s.r,
             turn,
             Math.min(1, left * 1.6),

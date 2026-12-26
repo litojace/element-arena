@@ -159,10 +159,10 @@ function slab(
     d = { x: a.x + top.x + w * 0.1, y: a.y + top.y + w * 0.05 },
     back = (p: Pt): Pt => ({ x: p.x + thick, y: p.y - thick * 0.7 }),
     face = mixColour(STONE, SHADE, 0.35 + 0.35 * ox);
-  g.lineStyle(4, INK, alpha).strokePoints(
-    [a, b, back(b), back(c), back(d), d],
-    true,
-  );
+  // Round all of it: fallen toward the camera, its top is its lowest edge.
+  g.lineStyle(4, INK, alpha)
+    .strokePoints([a, b, back(b), back(c), back(d), d], true)
+    .strokePoints([a, b, c, d], true);
   g.fillStyle(mixColour(SHADE, INK, 0.2), alpha).fillPoints(
     [b, back(b), back(c), c],
     true,
@@ -311,6 +311,14 @@ function mountainFalls(scene: Phaser.Scene, foot: Pt, size: number) {
     const { back, front } = around(fx, foot.y),
       up = 1 - smoothstep(0, SUNK, k),
       gone = 1 - smoothstep(0.62, 1, k);
+    // The shade under it goes as it does.
+    footShade(
+      fx,
+      foot.x,
+      foot.y + 4,
+      128 * size,
+      0.75 * (1 - smoothstep(0, 0.4, k)),
+    );
     for (const p of RIDGE)
       peak(back, { x: foot.x, y: foot.y - 5 }, p, size, up, 1);
     for (const s of SLABS) {
@@ -349,7 +357,15 @@ export function mountainRises(
     floor = y + FEET;
   fx.ultimate(color, 900);
   fx.shake(360, 0.01);
-  rocks(fx, x, floor, 22, [90, 320], [240, 560], { size: [3, 6.5] });
+  // Off the slabs as they tear out, away from Terradon: none over its face.
+  for (const s of SLABS) {
+    const at = slabFoot({ x, y: floor }, s, 1);
+    rocks(fx, at.x, at.y, 2, [90, 320], [240, 560], {
+      angle: s.a,
+      spread: 0.5,
+      size: [3, 6.5],
+    });
+  }
   dust(fx, x, floor, 14, [120, 300], { size: [13, 23] });
   // The floor broken open where the slabs came out of it.
   shot(fx.reduced ? 500 : 1500, (k) => {

@@ -1,0 +1,93 @@
+import type { G } from "../fx-kits";
+import { smoothstep } from "../animation/fade-curves";
+import { ARM, ribbon, type Joint } from "./kraken-arm";
+
+/**
+ * The arm of Kraken Grasp wound twice round whoever it holds: one line, up
+ * out of the ink behind them, round before them, and to a tip behind them
+ * again. Tools only.
+ */
+/** Half its width, how far round them it lies, and how much a turn climbs. */
+const WIDE = 7.5,
+  ROUND = 25,
+  CLIMBS = 13;
+/** How high its first turn lies over the floor. */
+const LOW = 6;
+/** Radians round: where it leaves the ink, and its tip (0 is to the right). */
+const ROOT = -1.2,
+  TIP = Math.PI * 4;
+/** Two parts lie a little over each other where one goes on as the next. */
+const LAPS = 0.12;
+const PARTS = {
+  behind: [
+    [ROOT, 0],
+    [Math.PI, Math.PI * 2],
+    [Math.PI * 3, TIP],
+  ],
+  before: [
+    [-LAPS, Math.PI + LAPS],
+    [Math.PI * 2 - LAPS, Math.PI * 3 + LAPS],
+  ],
+} as const;
+
+/** How high it lies `a` round: it climbs behind them, and is level before. */
+function height(a: number) {
+  if (a < 0) return LOW * (1 - a / ROOT);
+  const turn = Math.floor(a / (Math.PI * 2)),
+    round = a - turn * Math.PI * 2;
+  return LOW + CLIMBS * (turn + Math.max(0, round / Math.PI - 1));
+}
+/** Its line from `from` to `to` round `at`; `grip` 0 let go to 1 tight. */
+export function coilLine(
+  at: { x: number; y: number },
+  from: number,
+  to: number,
+  grip: number,
+): Joint[] {
+  const n = 13,
+    r = ROUND + 16 * (1 - grip);
+  return Array.from({ length: n }, (_, i) => {
+    const a = from + ((to - from) * i) / (n - 1),
+      thins =
+        (1 - 0.86 * smoothstep(Math.PI * 2.8, TIP, a)) *
+        (0.7 + 0.3 * smoothstep(ROOT, 0, a));
+    return {
+      x: at.x + Math.cos(a) * r,
+      y: at.y + 16 - height(a) + Math.sin(a) * r * 0.36,
+      half: WIDE * grip * thins,
+    };
+  });
+}
+
+/** The part of it before them, or behind them. */
+export function coils(
+  g: G,
+  at: { x: number; y: number },
+  side: keyof typeof PARTS,
+  grip: number,
+) {
+  if (grip <= 0.08) return;
+  for (const [from, to] of PARTS[side]) {
+    const line = coilLine(at, from, to, grip),
+      band = (tone: number, low: number, high: number, grow = 0) =>
+        g.fillStyle(tone, 1).fillPoints(ribbon(line, low, high, grow), true);
+    band(ARM.ink, -1, 1, 2.5 * grip);
+    if (side === "behind") {
+      band(ARM.belly, -1, 1);
+      continue;
+    }
+    band(ARM.body, -1, 1);
+    band(ARM.belly, -1, -0.62);
+    band(ARM.back, 0.24, 0.92);
+    line.forEach((p, i) => {
+      if (i % 2 && i > 1 && i < line.length - 2)
+        g.fillStyle(ARM.sucker, 1).fillEllipse(
+          p.x,
+          p.y + p.half * 0.36,
+          4.4 * grip,
+          4 * grip,
+          8,
+        );
+    });
+  }
+}

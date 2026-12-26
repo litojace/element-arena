@@ -534,6 +534,8 @@ function brokenRing({ radius, ability }: Zone) {
   return radius - closed < NEARLY ? closed : radius;
 }
 
+/** Seconds until nothing of a point stands once it breaks. */
+const SHATTERS = 0.09;
 /** Over: every point breaks, all at once. */
 function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
@@ -558,6 +560,11 @@ function burst(scene: Phaser.Scene, z: Zone) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
     }
+    // The points themselves are still there as they fly apart, and go.
+    const whole = 1 - smoothstep(0, SHATTERS, t);
+    if (whole > 0)
+      for (const p of RING)
+        grow(fx, standing({ x, y, color }, r, p, 0.5 + 0.5 * whole), whole);
     for (const q of pieces) {
       const at = pieceAt(q, t),
         low = 1 - Math.min(1, at.high / 60);

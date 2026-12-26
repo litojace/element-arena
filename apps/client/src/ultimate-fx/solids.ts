@@ -42,7 +42,8 @@ export interface WallPiece {
   /** The foot of the side that shows, and of the side turned away. */
   near: [Pt, Pt];
   far: [Pt, Pt];
-  h: number;
+  /** How high it stands at its first point, and at its second. */
+  h: readonly [number, number];
   /** Where the wall stops: this piece's first or second point, or both. */
   stops?: [boolean, boolean];
   /** Which half of its courses the joints fall in: turn and turn about. */
@@ -53,9 +54,9 @@ export const footOf = (p: WallPiece) => (p.near[0].y + p.near[1].y) / 2;
 
 /** A piece of wall: its face in two courses of blocks, its top, its edges. */
 export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
-  const h = p.h;
-  if (h <= 0.5 || alpha <= 0) return;
+  if (Math.max(...p.h) <= 0.5 || alpha <= 0) return;
   const flip = p.near[0].x > p.near[1].x,
+    [ha, hb] = flip ? [p.h[1], p.h[0]] : p.h,
     [a, b] = flip ? [p.near[1], p.near[0]] : p.near,
     [c, d] = flip ? [p.far[1], p.far[0]] : p.far,
     [stopA, stopB] = flip
@@ -67,12 +68,12 @@ export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
     face = mixColour(tones.shade, tones.lit, 0.5 + 0.5 * slope),
     line = (from: Pt, to: Pt, z0: number, z1: number) =>
       g.lineBetween(from.x, from.y - z0, to.x, to.y - z1);
-  g.fillStyle(face, alpha).fillPoints([a, b, lift(b, h), lift(a, h)], true);
+  g.fillStyle(face, alpha).fillPoints([a, b, lift(b, hb), lift(a, ha)], true);
   // Where the wall stops with that end toward the camera: its end face, in
   // shade, whole in its ink.
-  for (const [end, on, back] of [
-    stopA ? [a, b, c] : undefined,
-    stopB ? [b, a, d] : undefined,
+  for (const [end, on, back, h] of [
+    stopA ? ([a, b, c, ha] as const) : undefined,
+    stopB ? ([b, a, d, hb] as const) : undefined,
   ].flatMap((e) => (e ? [e] : [])))
     if (end.y - on.y > 0.5)
       g.fillStyle(mixColour(tones.shade, tones.ink, 0.25), alpha)
@@ -82,26 +83,26 @@ export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
         .lineBetween(back.x, back.y, back.x, back.y - h);
   // Darker where it meets the floor.
   g.fillStyle(tones.ink, 0.2 * alpha).fillPoints(
-    [a, b, lift(b, h * 0.4), lift(a, h * 0.4)],
+    [a, b, lift(b, hb * 0.4), lift(a, ha * 0.4)],
     true,
   );
   // The blocks: one course line, and a joint in one course or the other.
   g.lineStyle(1.2, tones.ink, 0.34 * alpha);
-  line(a, b, h * 0.5, h * 0.5);
-  line(b, b, p.odd ? 0 : h * 0.5, p.odd ? h * 0.5 : h);
+  line(a, b, ha * 0.5, hb * 0.5);
+  line(b, b, p.odd ? 0 : hb * 0.5, p.odd ? hb * 0.5 : hb);
   g.fillStyle(tones.top, alpha).fillPoints(
-    [lift(a, h), lift(b, h), lift(d, h), lift(c, h)],
+    [lift(a, ha), lift(b, hb), lift(d, hb), lift(c, ha)],
     true,
   );
   g.lineStyle(1.8, tones.ink, alpha);
   line(a, b, 0, 0);
-  line(c, d, h, h);
-  if (stopA) line(a, a, 0, h);
-  if (stopB) line(b, b, 0, h);
-  if (stopA) line(a, c, h, h);
-  if (stopB) line(b, d, h, h);
+  line(c, d, ha, hb);
+  if (stopA) line(a, a, 0, ha);
+  if (stopB) line(b, b, 0, hb);
+  if (stopA) line(a, c, ha, ha);
+  if (stopB) line(b, d, hb, hb);
   g.lineStyle(1, tones.ink, 0.55 * alpha);
-  line(a, b, h, h);
+  line(a, b, ha, hb);
 }
 
 /** Where a thing's foot meets the floor: a tight dark shadow round it. */

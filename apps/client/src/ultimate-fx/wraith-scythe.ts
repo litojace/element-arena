@@ -163,8 +163,9 @@ export function scythe(g: Pen, hold: Hold, alpha: number) {
     }),
     back = [at(-0.12, 5), at(0.3, 11), at(0.66, 6), at(1, -9)],
     edge = [at(0.62, -3), at(0.3, 0), at(-0.08, -5)];
+  // Its ink goes round the foot of the pole as well.
   g.lineStyle(6.6, WRAITH.ink, alpha);
-  line(g, foot, head);
+  line(g, { x: foot.x - up.x * 1.7, y: foot.y - up.y * 1.7 }, head);
   g.lineStyle(3.2, 0x8a6f9e, alpha);
   line(g, foot, head);
   g.lineStyle(3.8, WRAITH.ink, alpha).strokePoints(
@@ -173,6 +174,11 @@ export function scythe(g: Pen, hold: Hold, alpha: number) {
     true,
   );
   g.fillStyle(WRAITH.steelDark, alpha).fillPoints([...back, ...edge], true);
+  // Seen edge on it has no width to fill: a bar of steel, not only its ink.
+  g.lineStyle(1.8, WRAITH.steel, alpha).strokePoints(
+    [at(-0.02, 1), at(0.31, 4), at(0.64, 1), at(0.97, -8.4)],
+    false,
+  );
   g.fillStyle(WRAITH.steel, alpha).fillPoints(
     [at(0, 1), at(0.32, 5), at(0.66, 1), at(1, -9), ...edge],
     true,

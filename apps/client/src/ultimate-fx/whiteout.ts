@@ -236,21 +236,29 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
   }
 }
 
-/** Snow in the air inside the storm's own ground, driven to the right. */
+/** The flakes its wind-up brings, and what tells one flake from another. */
+const FIRST = 12,
+  FLAKES = 5;
+/**
+ * Snow in the air inside the storm's own ground, driven to the right: the
+ * first flakes are the wind-up's, still flying, and `more` 0 to 1 is how far
+ * the others have come in.
+ */
 function driven(
   fx: Fx,
   at: Pt,
   r: number,
-  seed: number,
   now: number,
   force: number,
-  count: number,
+  count = FIRST,
+  more = 0,
 ) {
   if (force <= 0.02) return;
   const g = fx.solid,
     fighters = [...fx.fighters()];
   for (let i = 0; i < count; i++) {
-    const v = hash(seed + i) * 1.84 - 0.92,
+    const seed = FLAKES,
+      v = hash(seed + i) * 1.84 - 0.92,
       wide = Math.sqrt(1 - v * v),
       far = hash(seed + i * 3.1),
       k = (now / (620 + 460 * far) + hash(seed + i * 7.3)) % 1,
@@ -260,6 +268,7 @@ function driven(
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         force *
+        (i < FIRST ? 1 : more) *
         (0.2 + 0.8 * clearOfFighters(fighters, x, y));
     // A dark edge under each, or white would be lost on the snow.
     if (i % 4) {
@@ -325,13 +334,12 @@ export function whiteoutWindup(
   aimY: number,
   color: number,
   k: number,
-  now: number,
 ) {
   const fx = fxFor(g.scene),
     at = landingOf(a, x, y, angle, aimX, aimY),
     begun = warnedAt(k);
   edge(fx, at, a.radius, color, begun);
-  driven(fx, at, a.radius, 5, fx.reduced ? 0 : now, 0.7 * k, 12);
+  driven(fx, at, a.radius, fx.reduced ? 0 : fx.time, 0.7 * k);
   // Glacelle breathes the cold in: flakes drawn to her from all round.
   if (fx.reduced) return;
   for (let i = 0; i < 9; i++) {
@@ -489,10 +497,10 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
     fx,
     z,
     z.radius,
-    z.id,
     now,
-    Math.min(1, 0.7 + age) * calm * (0.75 + 0.25 * (1 - beat)),
+    Math.min(1, 0.7 + age) * calm * (since < 0 ? 1 : 1 - 0.25 * beat),
     fx.lavish ? 52 : 14,
+    fx.reduced ? 1 : smoothstep(0, 0.35, age),
   );
   if (!gone && !fx.reduced) powder(fx, z, beat, first ? 1 : 0.7);
 }
