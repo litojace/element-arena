@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp đất và ăn mừng riêng",
   "shop.collection.sky-pirates.skinText":
-    "Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu ứng đặc trưng, màn thả neo ra sân và thuyền bay ăn mừng",
+    "Bộ đồ thủy thủ đoàn phi thuyền, mỗi bạn một nghề riêng, hiệu ứng đặc trưng, màn thả neo ra sân và thuyền bay ăn mừng",
   "shop.collection.hon-viet.skinText":
     "Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và múa rối nước ăn mừng",
   "shop.collection.hero-squad.skinText":
@@ -77,7 +77,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "Một hình tượng nước Mỹ trong trang phục đầy đủ, chi tiết phát sáng, màn Đại lộ Danh vọng ra sân và pháo hoa hình sao ăn mừng",
   "shop.collection.starlight-idol.skinText":
-    "Một tiết mục sân khấu riêng với kim sa, đá lấp lánh, đèn sân khấu chiếu sáng trang phục và vệt sao lấp lánh",
+    "Một tiết mục sân khấu riêng với bộ đồ diễn hợp vai, một đốm sáng nhỏ trên trang phục và vệt sao lấp lánh",
   "shop.collection.rainy-day.skinText":
     "Áo mưa và kiểu tránh ướt riêng; lướt là để lại vệt giọt mưa",
   "shop.collection.grand-prix.skinText":
