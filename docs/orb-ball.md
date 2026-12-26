@@ -75,9 +75,10 @@ Away from the pitch no news of the ball comes and none of this runs.
 
 ## Apps already out there
 
-A browser says which ball rules it knows when it joins (`ball: 2`). The
-number is still 2: what changed in the message was only added at the ends of
-its lists, and what it no longer needs is still sent, saying "nobody".
+A browser says which ball rules it knows when it joins: `ball: 3` since the
+bots have weight ("Bots with weight"), 2 in app 1.2. What changed in the
+message was only added at the ends of its lists, and what it no longer needs is
+still sent, saying "nobody".
 
 - **Apps 1.0 and 1.1** say nothing: they get the first touch, the old message,
   and no KICK. They never knew sides, so they see four bots and play as before.
@@ -170,10 +171,10 @@ many half-hours, each with its own dice. On main at 2d25b27d there was one
 match, the same each time (8–3 in half an hour); "before" is that code from 60
 different starts.
 
-| The bots alone            | Before      | Now         |
-| ------------------------- | ----------- | ----------- |
-| Blue's share of the goals | 57% (± 3.4) | 49% (± 1.3) |
-| A goal every              | 133 s       | 67 s        |
+| The bots alone            | Before      | Now           |
+| ------------------------- | ----------- | ------------- |
+| Blue's share of the goals | 57% (± 3.4) | 49.6% (± 1.2) |
+| A goal every              | 133 s       | 53 s          |
 
 Four things lean on a side if nobody watches them:
 
@@ -193,21 +194,57 @@ Four things lean on a side if nobody watches them:
 - **One match says little.** Even sides end 8–3 often enough: measure many.
 
 The bots alone booted the ball from end to end. Now that side's bots rest for
-0.2 s when it comes into their end (`ALONE`), so more of it is played. Only
-then: with somebody on the pitch the ball has to come loose for them, and
-booting less cost them 11 to 20% of their goals.
+0.42 s when it comes into their end (`ALONE`), so more of it is played. Only
+then: with somebody at the ball it has to come loose for them, and booting
+less cost them 11 to 20% of their goals. "At the ball" is a person within
+150 px of it (`ALONE.near`). While it was anybody on the pitch, somebody who
+only stood at its edge saw one goal in about nine minutes; now one in 80 s.
 
-All of this reaches app 1.2 without a new build: the server's match counts, and
-a bot's rest, the shot count and the bots' places are in what the app is told. What it
-guesses between two messages by its own older rules is out by P95 8 px with a
-person playing at 80 ms (7 before); to somebody watching from the side, news
-moves the ball by over 40 px less than once a minute. (A new number in the
-shared code for how far out the bots boot it did that 40 times a minute.)
+### Bots with weight
 
-With a person on the pitch, 144 visits of five minutes each: a goal of theirs
-every 31.7 s over the six styles above (31.2 before, within the noise: those
-who shoot at once 1% more goals, the careful ones 5% fewer), the bots near the
-ball and the time they have it unchanged.
+Owner, 25 Dec 2026: "tránh bot đá banh bị giật giật nhé, kiểu như di chuyển
+nhanh hoặc đổi vị trí nhanh quá". `npx tsx scripts/perf/plaza-bot-jerks.ts`
+counts it as a 60 fps browser draws it on an 80 ms link, each bot a minute,
+eight matches of two minutes. "Before" is the even sides without the rest of
+this section:
+
+| Each bot, a minute                      | Nobody playing | One person | Two people |
+| --------------------------------------- | -------------- | ---------- | ---------- |
+| Turns back on its way                   | 54 → 13        | 74 → 26    | 63 → 25    |
+| … and again within 0.75 s (to and fro)  | 36 → 1.9       | 56 → 5.3   | 42 → 6.7   |
+| Speed jumps (over 100 px/s in a frame)  | 193 → 1.4      | 194 → 1.2  | 147 → 0.8  |
+| Frames drawn faster than it can run     | 5.2 → 1.0      | 5.3 → 0.5  | 83 → 1.4   |
+| Changes of its picture (front, side, …) | 126 → 35       | 169 → 59   | 141 → 54   |
+| … and back within 0.3 s                 | 84 → 0.3       | 121 → 0.8  | 92 → 0.5   |
+
+- **A body turns and gathers speed** (`PITCH_WEIGHT`, `steer`): the stick a
+  bot pushes turns and grows by so much a second, eases off as it arrives, and
+  a bot that is where it wants to be stands still until that is 60 px off.
+- **A job is kept** (`PITCH_JOB`, `jobFor`): guard, go for the ball, stand off
+  above or below it. Another one has to be clearly better, or this one 0.8 s
+  old.
+- **It faces one way:** only a clear push to a side turns it.
+- **On your screen** the glide to the server's news has a speed of its own that
+  never jumps (`glideOn`), and a bot's picture follows its drawn way, with a
+  margin and a short wait (`stepBotView`).
+
+`tests/unit/plaza-bot-jerks.test.ts` holds the numbers.
+
+With a person on the pitch, 144 visits of five minutes in each of the six
+styles above: a goal of theirs every 30.9 s (31.2 before; each style ± 5 to
+6%). The bots' own goals with somebody who shoots are as many as before, 0.21
+to 0.26 a minute; with a careful one about half, 0.12 to 0.13, for the keepers
+read a shot better.
+
+**Apps that don't know this** (1.2 says `ball: 2`, this one 3) would guess the
+bots' next steps by their old thinking and jerk more. So the server looks
+ahead for them (`plaza-pitch-ahead.ts`): the way it sends for a bot is the mean
+of its next 200 ms, and its next thought is when it next shoots. App 1.2 with
+one person playing: to and fro 56 → 34 a minute, speed jumps 194 → 93, flips
+of the picture 121 → 76; worse are the frames over full speed, 5 → 41, and its
+ball's gap, P95 5.3 → 5.7 px at 0 ms, 7.8 → 10.8 at 80 ms, 6 → 32 at 200 ms.
+Apps 1.0 and 1.1 draw the bots as walkers: speed jumps 124 → 15, to and fro
+28 → 3.
 
 ### What it costs
 
