@@ -28,12 +28,9 @@ const CARRIED = [
   ["mystowl", "nova-vanguard", "projector"],
   ["halcyra", "arirang", "drum"],
   ["pangrove", "hua-yun", "basket"],
-  ["voltkit", "stars-stripes", "jetpack"],
 ] as const;
 /** Straps across a thing, studded down on both sides of it. */
-const STRAPPED_ACROSS = CARRIED.filter(([, , thing]) =>
-  ["basket", "jetpack"].includes(thing),
-);
+const STRAPPED_ACROSS = CARRIED.filter(([, , thing]) => thing === "basket");
 type Champion = (typeof CARRIED)[number][0];
 /** Where a champion stands. */
 const FLOOR = 172;
@@ -46,6 +43,7 @@ const IN_FRONT = [
   "lumoth-wa-no-kokoro: uchiwa",
   // On its strap, where it is played.
   "auralynx-alma-mexicana: vihuela",
+  "mossloth-stars-stripes: guitar",
 ];
 /** Where the shell on its moss ends in profile, facing left. */
 const SHELL_ENDS = 146;

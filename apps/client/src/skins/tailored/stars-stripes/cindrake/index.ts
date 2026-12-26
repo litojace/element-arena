@@ -85,11 +85,12 @@ export const CINDRAKE: TailoredCostume = {
       ...trousersOf(dir, DENIM),
       ...holding(sleeves(view), flag(view)),
       body: { over: (k) => jacket(k, dir) },
-      // In profile the flame rises behind the head: they are before both.
+      // In profile the flame rises behind the head: they are before both. From
+      // the front the hat layer keeps them still while the flame burns.
       head: {
         over: (k) => strap(dir) + (dir === "left" ? lenses(k, dir) : ""),
       },
-      ...(dir === "down" && { flame: { over: (k: Kit) => lenses(k, dir) } }),
+      ...(dir === "down" && { hat: { over: (k: Kit) => lenses(k, dir) } }),
     };
   },
 };

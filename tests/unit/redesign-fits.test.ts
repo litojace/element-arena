@@ -50,7 +50,6 @@ drawClassic();
 const PAW_ITEMS = [
   "nova-vanguard",
   "sky-pirates",
-  "stars-stripes",
   "sun-dynasty",
   "wa-no-kokoro",
   "hua-yun",

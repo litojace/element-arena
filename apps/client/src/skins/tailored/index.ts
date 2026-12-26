@@ -18,6 +18,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { STARS_STRIPES } from "./stars-stripes";
 import { ASTRABUN } from "./costumes/astrabun";
 import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
@@ -74,4 +75,8 @@ offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 
 /** Alma Mexicana, all eighteen (26 Dec 2026). */
 for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+  offerTailored(skin, costume);
+
+/** Stars & Stripes, all eighteen (26 Dec 2026). */
+for (const [skin, costume] of Object.entries(STARS_STRIPES))
   offerTailored(skin, costume);
