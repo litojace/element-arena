@@ -127,6 +127,8 @@ export async function film(
   frames: number,
   beforeFrame: (page: Page, f: number) => Promise<void>,
   afterFrame?: (page: Page, f: number) => Promise<void>,
+  /** The part of the page filmed, in CSS px (default: all of it). */
+  part?: { x: number; y: number; width: number; height: number },
 ) {
   // No path: the frames are stepped and measured (afterFrame), not filmed.
   const clip = path ? new Clip(path) : null;
@@ -136,7 +138,7 @@ export async function film(
     await afterFrame?.(page, f);
     if (clip)
       await clip.add(
-        (await page.screenshot({ animations: "allow" })) as Buffer,
+        (await page.screenshot({ animations: "allow", clip: part })) as Buffer,
       );
   }
   await clip?.close();

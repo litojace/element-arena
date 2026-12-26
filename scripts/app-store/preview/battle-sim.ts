@@ -9,7 +9,7 @@ import { Arena } from "../../../apps/server/src/simulation";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { createSpireArena } from "../../../apps/server/src/spire";
 import { spireZoneOf, spireZoneTop } from "../../../packages/shared/src/spire";
-import { BotBrain } from "../../../apps/server/src/bot";
+import { BotBrain, type BotLevel } from "../../../apps/server/src/bot";
 import { SteadyBrain } from "./steady-brain";
 import {
   RULES,
@@ -31,7 +31,21 @@ export type Battle = {
   fighters: [string, string][];
   /** Health floor as a share of full, by seat (default 0.3). */
   floors?: number[];
+  /** Who plays every seat: the game's bot at this level (default Hard). */
+  level?: BotLevel;
+  /** The ultimate's charge each seat starts with (default none, 0 to 100). */
+  charge?: number[];
+  /** teams: each seat's side, 0 or 1; every other seat if unset. */
+  sides?: number[];
+  /** Where each seat stands as the fight opens; the arena's own spots if unset. */
+  starts?: [x: number, y: number][];
 };
+
+/**
+ * A cast on cue: the seat, its skill (0 to 2, or ULT_SLOT), and whom it aims
+ * at: the nearest foe, or the nearest friend.
+ */
+export type Cue = { seat: string; slot: number; at?: "foe" | "friend" };
 
 export const SEATS = ["me", "p2", "p3", "p4"];
 
@@ -73,7 +87,9 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
     // The game's bot, steadied for film (steady-brain.ts).
     a.bots.set(
       SEATS[i],
-      new SteadyBrain(new BotBrain(SEATS[i], "hard", seed * 1009 + i)),
+      new SteadyBrain(
+        new BotBrain(SEATS[i], b.level ?? "hard", seed * 1009 + i),
+      ),
     );
   });
   if (b.kind === "raid") a.configure(1);
@@ -99,28 +115,36 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   // the room's own and may fall).
   const heroes: any[] = a.players.filter((p: any) => SEATS.includes(p.id));
   const full = heroes.map((p) => p.hp);
+  for (const [i, h] of heroes.entries()) h.ult = b.charge?.[i] ?? h.ult;
+  for (const [i, side] of (b.sides ?? []).entries()) heroes[i].team = side;
+  for (const [i, [x, y]] of (b.starts ?? []).entries())
+    Object.assign(heroes[i], { x, y });
 
-  /** One tick; `ultFor` seats cast their ultimate at the nearest foe. */
-  function tick(ultFor: string[] = []): TickDamage {
-    // A forced ultimate: that seat's bot steps aside for one tick.
+  /** One tick; each cue's seat casts its skill at its nearest foe (or friend). */
+  function tick(cues: Cue[] = []): TickDamage {
+    // A forced cast: that seat's bot steps aside for one tick.
     const forced: [string, unknown][] = [];
-    for (const id of ultFor) {
+    for (const { seat: id, slot, at = "foe" } of cues) {
       const p = a.players.find((q: any) => q.id === id);
       forced.push([id, a.bots.get(id)]);
       a.bots.delete(id);
-      const foe = a.players
-        .filter((q: any) => q !== p && q.team !== p.team && q.hp > 0)
+      const target = a.players
+        .filter(
+          (q: any) =>
+            q !== p && (q.team === p.team) === (at === "friend") && q.hp > 0,
+        )
         .sort(
           (x: any, y: any) =>
             Math.hypot(x.x - p.x, x.y - p.y) - Math.hypot(y.x - p.x, y.y - p.y),
         )[0];
-      p.ult = 100;
+      if (slot === ULT_SLOT) p.ult = 100;
+      else p.cooldowns[slot] = 0;
       a.submit(p, {
         ...blankInput(),
         seq: p.ack + 1,
-        aimX: foe?.x ?? p.x,
-        aimY: foe?.y ?? p.y,
-        skill: ULT_SLOT,
+        aimX: target?.x ?? p.x,
+        aimY: target?.y ?? p.y,
+        skill: slot,
       });
     }
     const before = new Map(a.players.map((p: any) => [p.id, p.hp]));
