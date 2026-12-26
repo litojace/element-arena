@@ -205,7 +205,7 @@ export const fighters = {
   "fighters.stars.unlockAt": "Unlock at {wins} wins",
   "fighters.stars.max": "Maximum level earned.",
   "fighters.stars.clears": "{have}/{need} clears",
-  "fighters.play.ultimateTitle": "Ultimate (Stage III)",
+  "fighters.play.own": "{slot}: this skin brings its own. Press to watch.",
   "fighters.yourLook": "Your look",
   "fighters.yourLook.title": "Back to the look you wear",
   "fighters.state.equipped": "Equipped",
