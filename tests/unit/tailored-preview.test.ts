@@ -5,6 +5,9 @@ import {
   creatureSvg,
   creatureSvgRenderer,
 } from "../../apps/client/src/creature-design";
+import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
+import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { partsFor } from "../../apps/client/src/animation/assets";
 import { canonicalIds } from "../../apps/client/src/animation/rig-drawings";
 import "../../apps/client/src/skins/tailored";
 import {
@@ -91,6 +94,27 @@ describe("tailored costumes behind their preview switch", () => {
         .map((m) => m[1])
         .filter((ref) => !ids.includes(ref));
       expect(missing, `${dir}: named but not drawn`).toEqual([]);
+    }
+  });
+  // Shadopus's shoulder flaps were on a layer the rig didn't draw: there in
+  // every still picture, gone in the game.
+  it.each(TAILORED)("puts all of %s's on layers the rig draws", (id) => {
+    for (const dir of ["down", "left", "up"] as const) {
+      const order =
+          dir === "down" ? frontPartOrder(id) : profilePartOrder(dir, id),
+        drawnByRig = partsFor(id).filter((part) => order.includes(part));
+      for (const arms of ["rest", "raised"] as const) {
+        const worn = tailoredFor(skinOf(id))!.dress({
+          dir,
+          arms,
+          small: false,
+        });
+        const lost = Object.entries(worn)
+          .filter(([, { under, over }]) => under || over)
+          .map(([part]) => part)
+          .filter((part) => !drawnByRig.some((p) => p === part));
+        expect(lost, `${dir}, arms ${arms}`).toEqual([]);
+      }
     }
   });
 });

@@ -51,6 +51,7 @@ const sleeves = ({ dir, arms }: TailorView): TailoredLayers => {
  */
 export const ASTRABUN: TailoredCostume = {
   heldOff: true,
+  onShoulders: true,
   dress(view) {
     const { dir } = view,
       worn = sleeves(view),

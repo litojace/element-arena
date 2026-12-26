@@ -37,6 +37,7 @@ import {
   mirroredArt,
   mirroredOrigin,
 } from "./mirrored-art";
+import { dressesShoulders } from "../skins/tailored/preview";
 import { drawsNothing, emptyArt } from "./empty-art";
 export type Part = CreaturePart;
 export const parts = creatureParts;
@@ -46,8 +47,9 @@ export const parts = creatureParts;
  * piece layer only for those whose own wings aren't a back layer
  * (BACK_PIECE_LAYER), who wear a weapon there (Redesign.backWeapon) or whose
  * skins carry things there, behind the arms (carriedLayer), and the
- * shoulder's for those with something on it (Redesign.shoulderPiece), so the
- * rest load no extra textures.
+ * shoulder's for those with something on it, their own (Redesign.shoulderPiece)
+ * or a costume's (TailoredCostume.onShoulders), so the rest load no extra
+ * textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
@@ -57,7 +59,9 @@ export const partsFor = (id: CharacterId): Part[] =>
         BACK_PIECE_LAYER.has(id) ||
         !!redesignOf(id)?.backWeapon ||
         carriedLayer(id) === "backpiece") &&
-      (p !== "shoulder" || !!redesignOf(id)?.shoulderPiece),
+      (p !== "shoulder" ||
+        !!redesignOf(id)?.shoulderPiece ||
+        dressesShoulders(id)),
   );
 export interface RigAsset {
   key: string;

@@ -8,13 +8,24 @@ import { headwear } from "./headwear";
  * bare below the shoulder flaps, or no suckers would show.
  */
 export const SHADOPUS: TailoredCostume = {
+  onShoulders: true,
   dress(view) {
     const { dir } = view,
       worn = headwear(view);
     return {
       ...worn,
-      body: { ...worn.body, over: armor(view) },
-      shoulder: { over: shoulderFlaps(dir) },
+      // From behind the flaps go with the armor, which lies over the arms.
+      ...(dir === "up"
+        ? {
+            body: {
+              ...worn.body,
+              over: (k) => shoulderFlaps(dir)(k) + armor(view)(k),
+            },
+          }
+        : {
+            body: { ...worn.body, over: armor(view) },
+            shoulder: { over: shoulderFlaps(dir) },
+          }),
     };
   },
 };

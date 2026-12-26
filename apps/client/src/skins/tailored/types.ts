@@ -50,5 +50,12 @@ export interface TailoredCostume {
   heldOff?: boolean;
   /** Keeps the champion's own crest, which the skin's older drawing takes off. */
   ownCrest?: boolean;
+  /**
+   * Lays something on the shoulders, over the arms and under the head, from the
+   * front and the side (from behind it goes on the body's layer). The rig
+   * gives only the champions that need it that layer (animation/assets.ts
+   * partsFor).
+   */
+  onShoulders?: boolean;
   dress: (view: TailorView) => TailoredLayers;
 }

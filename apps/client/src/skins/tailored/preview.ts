@@ -17,6 +17,11 @@ export function offerTailored(skin: string, costume: TailoredCostume) {
 }
 /** Every skin with a tailored costume. */
 export const tailoredSkins = () => [...known.keys()];
+/** Whether any of a champion's tailored costumes lies on its shoulders. */
+export const dressesShoulders = (champion: CharacterId) =>
+  [...known].some(
+    ([skin, { onShoulders }]) => onShoulders && skin.startsWith(`${champion}-`),
+  );
 /** For a review: draws a skin as it was before, or as the game does again. */
 export function previewUntailored(skin: string, untailored: boolean) {
   if (!known.has(skin))

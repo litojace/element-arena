@@ -15,7 +15,7 @@ const INK = 0x23573f,
 const OUT = 34,
   WIDE = 9,
   HIGH = 13;
-/** One stroke: a slow lift and a quick fall, 0 at the bottom. */
+/** One stroke: a slow lift and a quick fall, 0 at the bottom. Its foot never leaves the mortar. */
 const stroke = (t: number) => {
   const u = (t % 900) / 900;
   return u < 0.7
@@ -32,12 +32,12 @@ export function jadeMortarMotif(f: Frame) {
       x: x + dx * s,
       y: f.ground - up * s * grown,
     });
-  const lift = stroke(f.t) * 9;
+  const lift = stroke(f.t) * 7;
   if (f.full)
     g.fillStyle(0x000000, 0.18).fillEllipse(x, f.ground, 22 * s, 4.6 * s);
   // The pestle, thick at both ends, stands in the mortar.
-  const foot = at(0.6, HIGH - 3 + lift),
-    top = at(2.6, HIGH + 19 + lift);
+  const foot = at(0.6, HIGH - 8 + lift),
+    top = at(2.6, HIGH + 16 + lift);
   g.lineStyle(5 * s, INK, 1).lineBetween(foot.x, foot.y, top.x, top.y);
   g.lineStyle(3 * s, JADE, 1).lineBetween(foot.x, foot.y, top.x, top.y);
   g.fillStyle(INK, 1).fillEllipse(top.x, top.y, 8.4 * s, 8 * s);
@@ -74,7 +74,7 @@ export function jadeMortarMotif(f: Frame) {
     lip.y,
   );
   // The elixir's light jumps out as the pestle lands and fades as it lifts.
-  const glow = 1 - Math.min(1, lift / 7);
+  const glow = 1 - Math.min(1, lift / 6);
   if (glow > 0.02) {
     g.fillStyle(ELIXIR, 0.9 * glow);
     for (const [dx, up] of [
