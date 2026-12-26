@@ -131,6 +131,65 @@ index 8c43298e..c4cdc7ca 100644
    if (dir === "up" && back && ownWings)
      return {
        body: { over: garment },
+diff --git a/apps/client/src/skins/tailored/crystal.ts b/apps/client/src/skins/tailored/crystal.ts
+new file mode 100644
+index 00000000..8792cd06
+--- /dev/null
++++ b/apps/client/src/skins/tailored/crystal.ts
+@@ -0,0 +1,53 @@
++import { flat, group, line } from "../../champion-redesign/kit";
++import type { Kit } from "./types";
++
++export interface Crystal {
++  x: number;
++  y: number;
++  tall: number;
++  half: number;
++  turn: number;
++}
++/** Its colors from the root up to the tip, and its face away from the light. */
++export interface CrystalLight {
++  root: string;
++  body: string;
++  tip: string;
++  far: string;
++}
++/** A crystal from its foot at (x, y): two faces, a ridge, its light inside. */
++export const crystal = (
++  k: Kit,
++  name: string,
++  { x, y, tall, half, turn }: Crystal,
++  { root, body, tip, far }: CrystalLight,
++) => {
++  const shoulder = -tall * 0.72,
++    at = (value: number) => +value.toFixed(1);
++  return group(
++    k.form(
++      `M${at(-half * 0.7)} 3L${-half} ${at(shoulder)}L${at(-half * 0.1)} ${-tall}L${half} ${at(shoulder + 3)}L${at(half * 0.7)} 3Z`,
++      k.linear(
++        name,
++        [0, 3, 0, -tall],
++        [
++          [0, root],
++          [0.45, body],
++          [1, tip],
++        ],
++      ),
++      flat(
++        `M${at(half * 0.1)} 3L${at(half * 0.2)} ${at(shoulder + 4)}L${at(-half * 0.1)} ${-tall}L${half} ${at(shoulder + 3)}L${at(half * 0.7)} 3Z`,
++        far,
++        0.6,
++      ) +
++        line(
++          `M${at(-half * 0.62)} ${at(-tall * 0.1)}L${at(-half * 0.68)} ${at(shoulder + 2)}`,
++          "#ffffff",
++          1.8,
++          0.9,
++        ),
++    ),
++    `translate(${x} ${y}) rotate(${turn})`,
++  );
++};
 diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/chart.ts b/apps/client/src/skins/tailored/goldmend/astrabun/chart.ts
 new file mode 100644
 index 00000000..7ebeb662
@@ -936,16 +995,805 @@ index 652bd481..97ad7a1b 100644
  
  /**
   * Its own wings in enamel: the outline of each kept, the sky on it a chart in
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
+new file mode 100644
+index 00000000..694336b0
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/cap.ts
+@@ -0,0 +1,186 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import { leaf } from "../../../../champion-redesign/plants";
++import { crystal } from "../../crystal";
++import { livingLight } from "../../glow";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { INK, TOPAZ, WARE } from "./ware";
++
++/**
++ * A miner's cap in glazed ware: three ribs over the crown, a brim all round, a
++ * gold lamp on the front. The leaf that grew by its pebble grows by the lamp.
++ */
++const DOME = {
++  down: "M61 74Q58 36 100 33Q142 36 139 74Q120 65 100 65Q80 65 61 74Z",
++  left: "M64 73Q66 39 101 34.6Q135 37 142 72Q146 90 143 103Q130 84 110 76Q90 68 64 73Z",
++  up: "M55 92Q52 36 100 33Q148 36 145 92Q122 102 100 102Q78 102 55 92Z",
++};
++const RIBS = {
++  down: "M100 33V64M83 36.6Q76 50 76 66M117 36.6Q124 50 124 66",
++  left: "M101 35Q90 48 86 70M116 38Q116 56 124 82M84 40Q75 52 72 71",
++  up: "M100 33V100M80 37Q70 64 74 98M120 37Q130 64 126 98",
++};
++const BRIM = {
++  down: "M52 80Q53 69 70 66.4Q86 61.6 100 61.6Q114 61.6 130 66.4Q147 69 148 80Q147 87 139 84Q121 73.6 100 73.6Q79 73.6 61 84Q53 87 52 80Z",
++  left: "M50 80Q48 71 62 68.6Q90 65 113 74Q136 84 149 109Q149 119 140 116Q126 95 107 86Q86 78 60 84.6Q51 86.6 50 80Z",
++  up: "M51 93Q51 86 56 86Q78 95 100 95Q122 95 144 86Q149 86 149 93Q149 102 141 105Q121 111 100 111Q79 111 59 105Q51 102 51 93Z",
++};
++const DISC = (r: number) =>
++  `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
++const glass = (k: Kit, r: number) =>
++  livingLight(
++    flat(
++        DISC(r),
++        k.radial(
++          "lit",
++          [-r * 0.2, -r * 0.2, r * 1.2],
++          [
++            [0, "#ffffff"],
++            [0.5, "#fff3c4"],
++            [1, "#ffb84d"],
++          ],
++        ),
++      ),
++    "#ffd98a",
++  );
++/** The lamp: a gold drum with a reflector, full on or from the side. */
++const lamp = (k: Kit, side: boolean) =>
++  side
++    ? tile(k, "drum", "M-3 -11H13V11H-3Z", WARE, {
++        span: [0, -10, 0, 12],
++        colored: true,
++        rim: 1.2,
++      }) +
++      goldwork(
++        k,
++        "bell",
++        "M-3 -13.6Q-8 -14 -9 -14.6V14.6Q-8 14 -3 13.6Z",
++        [-6, -14, -5, 14],
++      ) +
++      group(glass(k, 11), "translate(-9 0) scale(.4 1)")
++    : goldwork(k, "drum", DISC(15), [-12, -13, 12, 13]) +
++      flat(DISC(11.8), INK) +
++      glass(k, 10.6) +
++      beads(
++        [0, 60, 120, 180, 240, 300].map((turn) => {
++          const a = (turn * Math.PI) / 180;
++          return [
++            +(Math.sin(a) * 13.4).toFixed(1),
++            +(-Math.cos(a) * 13.4).toFixed(1),
++          ] as const;
++        }),
++        1.1,
++      );
++const sprig = (x: number, y: number) =>
++  leaf([x, y], [x + 15, y - 13], 5, { blade: "#8fc862", vein: "#46701f" }) +
++  leaf([x, y], [x + 2, y - 16], 4, { blade: "#a9d97c", vein: "#46701f" });
++/** From Stage II, topaz that grew through the crown while it slept. */
++const grown = (k: Kit, side: boolean) => {
++  const one = (name: string, x: number, turn: number, tall: number) =>
++    crystal(k, name, { x, y: 44, tall, half: 5, turn }, TOPAZ);
++  return side
++    ? one("ca", 121, 26, 19) + one("cb", 128, 48, 14)
++    : one("ca", 124, 26, 19) + one("cb", 131, 48, 14);
++};
++/** On the back of the cap, its number: one pick, as it is a crew of one. */
++const badge = (k: Kit) =>
++  group(
++    goldwork(k, "plate", "M-15 -9H15V9Q0 14 -15 9Z", [-14, -9, 14, 12]) +
++      line("M-7 4.6Q-2 -8 9 -4", INK, 3.4) +
++      line("M1 -5.6L4 8", INK, 2.6),
++    "translate(100 74)",
++  );
++const brim = (k: Kit, dir: TailorView["dir"]) =>
++  tile(k, "brim", BRIM[dir], WARE, {
++    span: {
++      down: [54, 64, 146, 86],
++      left: [54, 64, 146, 112],
++      up: [54, 64, 146, 108],
++    }[dir] as [number, number, number, number],
++    colored: true,
++    rim: 1.4,
++    inner: gloss(
++      {
++        down: "M58 77Q64 72 76 70",
++        left: "M55 77Q66 72 82 72.6",
++        up: "M58 93Q70 99 86 101",
++      }[dir],
++    ),
++  });
++const cap = (k: Kit, { dir, stage }: TailorView) => {
++  const side = dir === "left",
++    back = dir === "up";
++  return (
++    (stage < 2 ? "" : grown(k, side)) +
++    tile(k, "dome", DOME[dir], WARE, {
++      span: [66, 40, 138, 88],
++      rim: 1.4,
++      inner:
++        line(RIBS[dir], WARE.glaze, 8, 0.85) +
++        goldLine(RIBS[dir], 1.6) +
++        gloss(
++          back
++            ? "M62 72Q62 52 78 43"
++            : side
++              ? "M71 60Q74 48 86 41"
++              : "M66 64Q66 50 78 41.6",
++          3,
++        ),
++    }) +
++    (back ? badge(k) : "") +
++    // Its own brows show under the brim.
++    group(
++      brim(k, dir) +
++        (back
++          ? ""
++          : group(
++              sprig(0, 0),
++              side ? "translate(79 50) scale(.9)" : "translate(110 47)",
++            ) +
++            group(
++              lamp(k, side),
++              side ? "translate(70 57)" : "translate(100 56)",
++            )),
++      back ? "" : side ? "translate(0 -8)" : "translate(0 -6.4)",
++    )
++  );
++};
++const HALO: Halo = {
++  x: 100,
++  y: 14,
++  rx: 19,
++  ry: 4,
++  light: WARE.light,
++  ink: INK,
++};
++const glory = (k: Kit, stage: number) =>
++  halo(HALO, 2.8) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 2))
++    .join("");
++const SHADE = {
++  down: "M62 86Q79 76 100 76Q121 76 138 86L137 91Q120 82 100 82Q80 82 63 91Z",
++  left: "M58 87Q84 80 104 88Q118 94 128 106L124 108Q112 97 100 93Q80 87 59 92Z",
++};
++export const headgear = (view: TailorView): TailoredLayers => ({
++  head: {
++    ...(view.dir === "up" && { keep: "" }),
++    over: (k) =>
++      (view.dir === "up"
++        ? ""
++        : group(flat(SHADE[view.dir], INK, 0.16), "translate(0 -6.4)")) +
++      cap(k, view),
++  },
++  flame: {
++    keep: "",
++    ...(view.stage > 1 && { over: (k) => glory(k, view.stage) }),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/dungarees.ts b/apps/client/src/skins/tailored/goldmend/wombolder/dungarees.ts
+new file mode 100644
+index 00000000..cf13bcdc
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/dungarees.ts
+@@ -0,0 +1,222 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { crystal } from "../../crystal";
++import { clothFill } from "../../fabric";
++import { fold, headShade, stitches } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { DENIM, INK, KERCHIEF, SHIRT, TOPAZ, WARE } from "./ware";
++
++/**
++ * A miner's dungarees over a clean shirt (it is always the same clean shirt),
++ * with a bib of glazed ware and what it found today in the pocket.
++ */
++const SHIRTED = {
++  round:
++    "M81 111Q100 117 119 111Q128 119 130 134Q132 144 132 152H68Q68 144 70 134Q72 119 81 111Z",
++  left: "M85 111Q100 116 115 111Q125 119 128 134Q130 144 131 152H70Q71 142 73 132Q77 118 85 111Z",
++};
++const TROUSERS = {
++  round:
++    "M70 138Q100 148 130 138Q134 152 134.6 167Q119 173.6 104 170L100 163L96 170Q81 173.6 65.4 167Q66 152 70 138Z",
++  left: "M73 138Q100 147 129 138Q134 152 135 167Q120 173.6 106 170L101 163L95 170Q82 173.6 67.6 167Q68 152 73 138Z",
++};
++const TURN_UPS = {
++  round: "M64 164Q81 170 97 167M103 167Q119 170 136 164",
++  left: "M66 164Q82 170 96 167M105 167Q120 170 137 164",
++};
++const BIB = {
++  down: "M83 121Q100 125 117 121L121 147Q100 154 79 147Z",
++  left: "M78 119Q86 122 94 121L97 148Q86 152 75 147Q74 132 78 119Z",
++};
++const STRAPS = {
++  down: "M83 113L87 124M117 113L113 124",
++  left: "M92 112Q98 116 92 124M112 112Q122 128 124 143",
++  up: "M82 113L112 142M118 113L88 142",
++};
++const straps = (dir: TailorView["dir"]) =>
++  line(STRAPS[dir], INK, 9.6) +
++  line(STRAPS[dir], DENIM.base, 6.4) +
++  stitches(STRAPS[dir], WARE.light, 1.1);
++/** The pocket on the bib, and the find of the day looking out of it. */
++const pocket = (k: Kit, stage: number) =>
++  crystal(k, "find", { x: -2, y: -1, tall: 13, half: 3.8, turn: -10 }, TOPAZ) +
++  (stage < 2
++    ? ""
++    : crystal(
++        k,
++        "find2",
++        { x: 5, y: -1, tall: 10, half: 3.2, turn: 18 },
++        TOPAZ,
++      )) +
++  tile(k, "pocket", "M-11 -3Q0 0 11 -3L9.4 9Q0 14 -9.4 9Z", WARE, {
++    span: [-10, -3, 10, 11],
++    colored: true,
++    rim: 1.1,
++    inner: gloss("M-7.6 1.6L-6.8 6", 1.6),
++  });
++const BUCKLES = {
++  down: [
++    [87.4, 125.4],
++    [112.6, 125.4],
++  ],
++  left: [[90.6, 125]],
++} as const;
++export const dungarees =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round";
++    return (
++      k.form(
++        SHIRTED[cut],
++        clothFill(k, "shirt", SHIRT, [72, 114, 128, 146]),
++        headShade(k, SHIRT),
++      ) +
++      straps(dir) +
++      k.form(
++        TROUSERS[cut],
++        clothFill(k, "denim", DENIM, [70, 142, 130, 166]),
++        [76, 90, 110, 124]
++          .map((x, i) =>
++            fold(
++              k,
++              `t${i}`,
++              [
++                [x, 146],
++                [x + (x < 100 ? -2 : 2), 158],
++                [x + (x < 100 ? -3 : 3), 172],
++              ],
++              7,
++              DENIM,
++              { depth: 0.6 },
++            ),
++          )
++          .join("") +
++          line(TURN_UPS[cut], SHIRT.base, 8) +
++          line(TURN_UPS[cut], DENIM.deep, 1.4, 0.6),
++      ) +
++      (dir === "up"
++        ? goldwork(k, "crossing", "M91 124H109V134H91Z", [91, 124, 109, 134])
++        : tile(k, "bib", BIB[dir], WARE, {
++            span: dir === "left" ? [76, 120, 96, 148] : [82, 122, 119, 150],
++            rim: 1.4,
++            inner: gloss(
++              dir === "left" ? "M79 126L78 138" : "M85.6 128L83.6 142",
++              2,
++            ),
++          }) +
++          beads(BUCKLES[dir], 2.6) +
++          group(
++            pocket(k, stage),
++            dir === "left"
++              ? "translate(85 143) scale(.66 .92)"
++              : "translate(100 143)",
++          ))
++    );
++  };
++
++/** A coil of climbing rope on the hip, from Stage II: gold wire, bound once. */
++const TURNS =
++  "M-8 0A8 11 0 1 1 8 0A8 11 0 1 1 -8 0ZM-5 3A7 10 0 1 1 9 3A7 10 0 1 1 -5 3Z";
++const coil = (k: Kit, dir: TailorView["dir"]) =>
++  group(
++    goldRod(TURNS, INK, 4) +
++      tile(k, "bound", "M-5 -13H6V-5H-5Z", WARE, {
++        span: [-5, -13, 6, -5],
++        colored: true,
++        rim: 0.9,
++      }),
++    dir === "left" ? "translate(118 154) scale(.9)" : "translate(126 154)",
++  );
++
++/** The kerchief round its neck, and the points it is tied in. */
++const SCARF = {
++  down: "M70 112Q100 124 130 112Q137 117 135 123Q119 131.6 100 131.6Q81 131.6 65 123Q63 117 70 112Z",
++  left: "M76 114Q98 126 125 113Q133 119 131 127Q112 136 96 132Q88 132 82 129Q74 126 72 120Q73 116 76 114Z",
++  up: "M70 113Q100 122 130 113Q138 119 136 126Q122 134 112 136L100 148L88 136Q78 134 64 126Q62 119 70 113Z",
++};
++const DOTS = {
++  down: [
++    [74, 119],
++    [86, 124.6],
++    [100, 126.4],
++  ],
++  left: [
++    [105, 128],
++    [116, 125],
++    [125, 120],
++  ],
++  up: [
++    [76, 122],
++    [88, 128],
++    [100, 132],
++    [112, 128],
++    [124, 122],
++  ],
++} as const;
++const knot = (k: Kit) => {
++  const end = "M2 2Q12 2 17 11Q8 14 1 6Z";
++  const fill = clothFill(k, "tie", KERCHIEF, [-14, 0, 14, 10]);
++  return (
++    k.form(end, fill, "") +
++    group(k.form(end, fill, ""), "scale(-1 1)") +
++    goldwork(
++      k,
++      "ring",
++      "M-6 0Q-6 -6 0 -6Q6 -6 6 0Q6 6 0 6Q-6 6 -6 0Z",
++      [-5, -5, 5, 5],
++    )
++  );
++};
++export const kerchief =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    k.form(
++      SCARF[dir],
++      clothFill(k, "scarf", KERCHIEF, [68, 114, 132, 134]),
++      DOTS[dir]
++        .map(([x, y]) => flat(`M${x} ${y - 2}l2 2l-2 2l-2 -2Z`, "#ffffff"))
++        .join("") + line(SCARF[dir], KERCHIEF.deep, 3, 0.35),
++    ) +
++    (dir === "up"
++      ? ""
++      : group(
++          knot(k),
++          dir === "left"
++            ? "translate(78 126) scale(.62)"
++            : "translate(119 126) rotate(-14) scale(.84)",
++        ));
++
++/** Pads on its shoulders: two slabs of ware, split along the grain. */
++const SLAB = "M-16 5Q-17 -7 -5 -9Q8 -12 15 -3Q19 5 13 9Q-1 13 -16 5Z";
++const pad = (k: Kit, name: string) =>
++  tile(k, name, SLAB, WARE, {
++    span: [-14, -9, 14, 10],
++    rim: 1.3,
++    inner:
++      line("M-17 5Q0 12 17 6", WARE.glaze, 6, 0.9) +
++      goldLine("M-14 1Q0 7 16 1", 1.1) +
++      gloss("M-11 -2Q-8 -6 -2 -6.4", 2),
++  });
++export const pads =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    if (dir === "left")
++      return (
++        group(pad(k, "pn"), "translate(110 128) scale(.86 .96)") +
++        (stage > 1 ? coil(k, dir) : "")
++      );
++    const one = (name: string) =>
++      group(pad(k, name), "translate(134 125) rotate(26) scale(.86)");
++    return (
++      one("pr") +
++      mirrored(one("pl")) +
++      (stage > 1 && dir === "down" ? coil(k, dir) : "")
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/geode.ts b/apps/client/src/skins/tailored/goldmend/wombolder/geode.ts
+new file mode 100644
+index 00000000..e7a16a46
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/geode.ts
+@@ -0,0 +1,201 @@
++import {
++  flat,
++  group,
++  line,
++  mirrored,
++  stone,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { crystal, type Crystal } from "../../crystal";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { gloss, goldLine, tile } from "../../vestment/porcelain";
++import { spark } from "../../vestment/stars";
++import { AGATE, HOLLOW, TOPAZ, WARE } from "./ware";
++
++/**
++ * It always said that there was something in that boulder. The rock on its back
++ * is a geode, a window broken in it; at Stage III it has come open, and the two
++ * halves stand out behind like wings.
++ */
++/** Crystals that grow from one bed, the ones behind first. */
++const cluster = (k: Kit, name: string, grown: readonly Crystal[]) =>
++  grown.map((one, i) => crystal(k, `${name}${i}`, one, TOPAZ)).join("");
++
++const ROCK: readonly Pt[] = [
++  [50, 116],
++  [70, 97],
++  [101, 90],
++  [131, 98],
++  [150, 117],
++  [156, 141],
++  [147, 161],
++  [124, 172],
++  [98, 174],
++  [72, 171],
++  [53, 160],
++  [44, 140],
++];
++const FACETS = {
++  round: {
++    glaze: "M44 146L62 160L98 168L136 160L156 144V176H44Z",
++    lines:
++      "M50 116L62 122M70 97L78 106M131 98L124 107M150 117L140 122M156 141L146 142M124 172L120 163M72 171L76 162M44 140L55 142",
++    shine: "M55 118Q62 105 74 100",
++  },
++  left: {
++    glaze: "M100 146L122 156L150 156L178 136V174H100Z",
++    lines:
++      "M127 84L134 106L122 126L108 132M134 106L156 110L170 107M156 110L162 132L176 134M162 132L148 156",
++    shine: "M112 104Q118 94 128 90",
++  },
++};
++const SIDE: readonly Pt[] = [
++  [105, 101],
++  [127, 83],
++  [153, 87],
++  [171, 106],
++  [178, 133],
++  [168, 158],
++  [146, 170],
++  [120, 167],
++  [105, 147],
++];
++const rock = (k: Kit, cut: "round" | "left") =>
++  tile(k, "rock", stone(cut === "left" ? SIDE : ROCK, 7), WARE, {
++    span: cut === "left" ? [112, 86, 168, 168] : [58, 98, 146, 170],
++    rim: 1.7,
++    inner:
++      flat(FACETS[cut].glaze, WARE.glaze, 0.4) +
++      line(FACETS[cut].lines, WARE.shade, 3) +
++      line(FACETS[cut].lines, "#b9967a", 1.2, 0.8) +
++      gloss(FACETS[cut].shine, 3),
++  });
++const LARGE = [1, 1.08, 1.16] as const;
++/** The window, broken by a knock: no two edges of it match. */
++const HOLE: readonly Pt[] = [
++  [-27, -8],
++  [-16, -24],
++  [2, -20],
++  [17, -27],
++  [30, -10],
++  [25, 8],
++  [31, 21],
++  [8, 28],
++  [-12, 23],
++  [-31, 19],
++];
++const IN_IT: readonly Crystal[] = [
++  { x: -8, y: 12, tall: 30, half: 6, turn: -24 },
++  { x: 12, y: 12, tall: 32, half: 6.4, turn: 22 },
++  { x: -15, y: 16, tall: 24, half: 5.6, turn: -56 },
++  { x: 18, y: 16, tall: 24, half: 5.6, turn: 58 },
++  { x: 2, y: 17, tall: 38, half: 8, turn: -3 },
++  { x: -7, y: 21, tall: 18, half: 5, turn: -32 },
++  { x: 11, y: 21, tall: 19, half: 5, turn: 28 },
++];
++const window = (k: Kit, stage: number) =>
++  k.form(
++    stone(HOLE, 3),
++    k.radial(
++      "hole",
++      [0, 12, 32],
++      [
++        [0, TOPAZ.body],
++        [0.6, TOPAZ.root],
++        [1, HOLLOW],
++      ],
++    ),
++    line(stone(HOLE, 3), WARE.glaze, 7) + goldLine(stone(HOLE, 3), 2),
++  ) +
++  group(cluster(k, "wc", IN_IT), `scale(${LARGE[stage - 1]})`) +
++  spark(-15, -7, 4.4, "#ffffff");
++const CLUSTER: readonly Crystal[] = [
++  { x: 172, y: 118, tall: 17, half: 5, turn: 54 },
++  { x: 175, y: 146, tall: 15, half: 4.6, turn: 112 },
++  { x: 176, y: 132, tall: 23, half: 6, turn: 84 },
++];
++
++/**
++ * Half of the great geode, sawn through: the straight cut to the middle, the
++ * rings of the agate in it, and the crystals leaning out of its hollow.
++ */
++const cut = (share: number) => {
++  const at = (x: number, y: number) =>
++    `${+(-18 + (x + 18) * share).toFixed(1)} ${+(y * share).toFixed(1)}`;
++  return `M${at(-18, -62)}Q${at(8, -72)} ${at(26, -50)}Q${at(48, -26)} ${at(44, 4)}Q${at(40, 42)} ${at(12, 60)}Q${at(-4, 68)} ${at(-18, 62)}Q${at(-24, 0)} ${at(-18, -62)}Z`;
++};
++const RINGS = [
++  [0.88, WARE.glaze],
++  [0.8, "#fff1dc"],
++  [0.73, AGATE],
++  [0.68, "#fff1dc"],
++  [0.63, WARE.pool],
++] as const;
++const RIM: readonly Crystal[] = [
++  { x: 24, y: -48, tall: 21, half: 5.4, turn: 28 },
++  { x: 40, y: -20, tall: 27, half: 6.4, turn: 64 },
++  { x: 41, y: 12, tall: 20, half: 5.4, turn: 92 },
++];
++/** Rooted along the wall of the hollow, up and in to the cut. */
++const BED: readonly Crystal[] = [
++  { x: 6, y: -26, tall: 22, half: 5.4, turn: -24 },
++  { x: 14, y: -14, tall: 34, half: 7, turn: -42 },
++  { x: 18, y: 2, tall: 30, half: 6.6, turn: -66 },
++  { x: 15, y: 18, tall: 38, half: 8, turn: -50 },
++  { x: 6, y: 30, tall: 32, half: 6.6, turn: -34 },
++  { x: -4, y: 36, tall: 24, half: 5.6, turn: -10 },
++];
++const half = (k: Kit, name: string) =>
++  group(
++    cluster(k, `${name}r`, RIM) +
++      tile(k, name, cut(1), WARE, {
++        span: [-18, -60, 36, 60],
++        rim: 1.7,
++        inner:
++          RINGS.map(([share, color]) => flat(cut(share), color)).join("") +
++          flat(
++            cut(0.57),
++            k.radial(
++              `${name}h`,
++              [-8, 8, 40],
++              [
++                [0, TOPAZ.body],
++                [0.6, TOPAZ.root],
++                [1, HOLLOW],
++              ],
++            ),
++          ),
++      }) +
++      cluster(k, `${name}c`, BED),
++    "translate(156 72) rotate(12)",
++  );
++const halves = (k: Kit) => {
++  const right = half(k, "gr");
++  return right + mirrored(half(k, "gl"));
++};
++export const geode =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? (stage < 3
++          ? ""
++          : group(
++              half(k, "gn"),
++              "translate(150 -4) scale(.72 .96) translate(-156 0)",
++            )) +
++        CLUSTER.map((one, i) =>
++          crystal(
++            k,
++            `cl${i}`,
++            { ...one, tall: +(one.tall * LARGE[stage - 1]!).toFixed(1) },
++            TOPAZ,
++          ),
++        ).join("") +
++        rock(k, "left")
++      : fromBehindToo(
++          dir,
++          (stage < 3 ? "" : halves(k)) +
++            rock(k, "round") +
++            group(window(k, stage), "translate(100 134)"),
++        );
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/index.ts b/apps/client/src/skins/tailored/goldmend/wombolder/index.ts
+new file mode 100644
+index 00000000..7d1d6d92
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/index.ts
+@@ -0,0 +1,58 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { dressedChest } from "../../chest";
++import type { SleeveCut } from "../../sleeve";
++import type { TailoredCostume } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { slipper } from "../../vestment/slipper";
++import { headgear } from "./cap";
++import { dungarees, kerchief, pads } from "./dungarees";
++import { geode } from "./geode";
++import { knockKnock } from "./pick";
++import { DENIM, INK, MITT, SHIRT, WARE } from "./ware";
++
++/** Sleeves rolled up: there is work to do. */
++const SLEEVE: SleeveCut = {
++  fabric: SHIRT,
++  ink: INK,
++  ease: [1.6, 1.8, 2.4],
++  cuff: { fabric: DENIM, share: 0.3, line: "#ffdf7e" },
++};
++/**
++ * Wombolder "Bedrock Relic": a miner of one, who carried the best stone of all
++ * on its back for years. A cap with a lamp, dungarees, a kerchief, Knock Knock,
++ * a gold pick, and its boulder, which turned out to be a geode.
++ *
++ * - Stage I: the cap, the dungarees, a window in the geode, the pick.
++ * - Stage II: its halo, topaz grown through the cap, a rope, a fuller pocket.
++ * - Stage III: the great geode, open, a half on each side.
++ */
++export const BEDROCK_RELIC: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left",
++      chest = dressedChest(view, {
++        garment: dungarees(view),
++        shoulders: pads(view),
++        neck: kerchief(view),
++        back: geode(view),
++        backOn: "wings",
++        strapped: true,
++      });
++    return {
++      ...vestedArms(view, {
++        poses: ARM_POSES.wombolder,
++        sleeve: SLEEVE,
++        thing: knockKnock(view),
++        mitt: MITT,
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      ...chest,
++      // The geode for its boulder; its belt goes with its own body.
++      wings: { ...chest.wings, keep: "" },
++      body: { ...chest.body, keep: "" },
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/pick.ts b/apps/client/src/skins/tailored/goldmend/wombolder/pick.ts
+new file mode 100644
+index 00000000..300641f3
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/pick.ts
+@@ -0,0 +1,51 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailorView } from "../../types";
++import { haft, type Held } from "../../vestment/held";
++import { gloss, goldwork, tile } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { INK, WARE } from "./ware";
++
++/**
++ * Knock Knock, a small pick: a long point that curves down on one side, a
++ * square hammer on the other. It taps first, in case somebody is in.
++ */
++const HEAD = "M-10 -7H8Q24 -5 35 11Q22 5 8 6.4H-10Z",
++  BLOCK = "M-22 -8.6H-8V8H-22Z";
++const head = (k: Kit) =>
++  goldwork(
++    k,
++    "point",
++    HEAD,
++    [-8, -8, 22, 10],
++    line("M-6 -2.6H8Q20 -1 28 6", "#fff6cc", 1.8, 0.9),
++  ) +
++  tile(k, "block", BLOCK, WARE, {
++    span: [-21, -8, -9, 8],
++    rim: 1.3,
++    inner: line("M-10 -9V9", WARE.glaze, 6) + gloss("M-18.6 -5V2", 1.6),
++  }) +
++  tile(k, "eye", "M-7 -10H7L6 10H-6Z", WARE, {
++    span: [-6, -9, 6, 9],
++    colored: true,
++    rim: 1.2,
++  }) +
++  stone(k, "gem", WARE, [0, 0], 3.8);
++const HELD = {
++  down: { at: [62, 156], lean: -46, above: 31, size: 1 },
++  up: { at: [138, 156], lean: 46, above: 31, size: 1 },
++  left: { at: [69, 156], lean: -82, above: 26, size: 0.78 },
++} as const;
++const SIZE = [0.9, 0.98, 1.06] as const;
++export const knockKnock = ({ dir, stage }: TailorView): Held => {
++  const { at, lean, above, size } = HELD[dir],
++    far = +(size * SIZE[stage - 1]!).toFixed(2),
++    // The point hangs down, whichever side it is held on.
++    way = dir === "up" ? 1 : -1;
++  return {
++    at,
++    lean,
++    draw: (k) =>
++      haft({ ink: INK, ware: WARE, above, below: 14, thick: 5.6 }) +
++      group(head(k), `translate(0 ${-above}) scale(${way * far} ${far})`),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/wombolder/ware.ts b/apps/client/src/skins/tailored/goldmend/wombolder/ware.ts
+new file mode 100644
+index 00000000..4edb5e6a
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/wombolder/ware.ts
+@@ -0,0 +1,34 @@
++import type { CrystalLight } from "../../crystal";
++import { fabric } from "../../fabric";
++import type { Mitt } from "../../vestment/held";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Bedrock Relic: white ware under a clay glaze, topaz grown in it. */
++export const WARE: Porcelain = {
++  white: "#fffaf2",
++  shade: "#e0cdb8",
++  glaze: "#e08a4c",
++  pool: "#8a3c1a",
++  light: "#ffe9c4",
++};
++export const INK = "#472617";
++/** The dark round the crystals, and the blue band every agate has. */
++export const HOLLOW = "#5a2410",
++  AGATE = "#3f8f96";
++export const TOPAZ: CrystalLight = {
++  root: "#b4521a",
++  body: "#ffb04f",
++  tip: "#fff6dc",
++  far: "#d8772a",
++};
++/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
++export const MITT: Mitt = {
++  fur: { lit: "#fbf5ed", mid: "#e7dcd0", deep: "#b9a896", ink: "#3e2a1a" },
++  claws: "#8f7f72",
++};
++export const SHIRT = fabric("cotton", "#fbf0de", {
++    light: "#ffffff",
++    deep: "#bf9f7c",
++  }),
++  DENIM = fabric("cotton", "#c9743f", { light: "#f0a876", deep: "#7a3818" }),
++  KERCHIEF = fabric("cotton", "#4a9aa0", { light: "#9fd9d6", deep: "#1f5058" });
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..22f58d17 100644
+index 97d1f2c9..bfeb4fe2 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,12 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,13 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
 +import { STARLIT_RELIC } from "./goldmend/astrabun";
++import { BEDROCK_RELIC } from "./goldmend/wombolder";
 +import { BLIGHT_SENTINEL } from "./void/mossloth";
 +import { THORN_WARDEN } from "./void/pangrove";
 +import { ABYSS_STALKER } from "./void/shadopus";
@@ -953,12 +1801,13 @@ index 97d1f2c9..22f58d17 100644
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +84,12 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +85,13 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
 +offerTailored("astrabun-goldmend", STARLIT_RELIC);
++offerTailored("wombolder-goldmend", BEDROCK_RELIC);
 +offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
 +offerTailored("pangrove-evergrove", THORN_WARDEN);
 +offerTailored("shadopus-nebula", ABYSS_STALKER);
@@ -1907,18 +2756,18 @@ index 00000000..fe26bb17
 +      : fromBehindToo(dir, bough(k, "br") + mirrored(bough(k, "bl")));
 diff --git a/apps/client/src/skins/tailored/void/mossloth/deadwood.ts b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
 new file mode 100644
-index 00000000..78a4c3f3
+index 00000000..9d7be18d
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,91 @@
 +import {
 +  dot,
-+  flat,
 +  group,
 +  line,
 +  path,
 +} from "../../../../champion-redesign/kit";
 +import { plate, type Steel } from "../../armor/steel";
++import type { CrystalLight } from "../../crystal";
 +import { fabric } from "../../fabric";
 +import type { Kit } from "../../types";
 +
@@ -1942,46 +2791,12 @@ index 00000000..78a4c3f3
 +  line(d, BARK.deep, 2.4, 0.9) +
 +  group(line(d, BARK.light, 0.9, 0.7), "translate(1.3 .4)");
 +
-+export interface Crystal {
-+  x: number;
-+  y: number;
-+  tall: number;
-+  half: number;
-+  turn: number;
-+}
-+/** A crystal from its foot at (x, y): two faces, a ridge, its light inside. */
-+export const crystal = (
-+  k: Kit,
-+  name: string,
-+  { x, y, tall, half, turn }: Crystal,
-+) => {
-+  const shoulder = -tall * 0.72;
-+  return group(
-+    k.form(
-+      `M${-half * 0.7} 3L${-half} ${shoulder}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
-+      k.linear(
-+        name,
-+        [0, 3, 0, -tall],
-+        [
-+          [0, "#0e6f58"],
-+          [0.45, BARK.rune],
-+          [1, BARK.hot],
-+        ],
-+      ),
-+      flat(
-+        `M${half * 0.1} 3L${half * 0.2} ${shoulder + 4}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
-+        "#0b8f6e",
-+        0.6,
-+      ) +
-+        line(
-+          `M${-half * 0.62} ${-tall * 0.1}L${-half * 0.68} ${shoulder + 2}`,
-+          "#ffffff",
-+          1.8,
-+          0.9,
-+        ),
-+    ),
-+    `translate(${x} ${y}) rotate(${turn})`,
-+  );
++/** The light its crystals grew round. */
++export const GLOW: CrystalLight = {
++  root: "#0e6f58",
++  body: BARK.rune,
++  tip: BARK.hot,
++  far: "#0b8f6e",
 +};
 +/** A shelf of bracket fungus, seen a little from above, its gills alight. */
 +export const bracket = (k: Kit, name: string) => {
@@ -2111,10 +2926,10 @@ index 00000000..762a6cfb
 +};
 diff --git a/apps/client/src/skins/tailored/void/mossloth/staff.ts b/apps/client/src/skins/tailored/void/mossloth/staff.ts
 new file mode 100644
-index 00000000..484104e0
+index 00000000..d0598fcb
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/staff.ts
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,75 @@
 +import { group, line, ribbon } from "../../../../champion-redesign/kit";
 +import type { Spine } from "../../../../champion-redesign/plush/materials";
 +import { heldUp } from "../../../free-paw";
@@ -2122,7 +2937,8 @@ index 00000000..484104e0
 +import { plate } from "../../armor/steel";
 +import { livingLight } from "../../glow";
 +import type { Kit, TailorView } from "../../types";
-+import { BARK, crystal, INK } from "./deadwood";
++import { crystal } from "../../crystal";
++import { BARK, GLOW, INK } from "./deadwood";
 +
 +/**
 + * Long Watch, its staff: a root pulled up whole, still closed round the crystal
@@ -2139,13 +2955,13 @@ index 00000000..484104e0
 +  spine.map(([x, y, r]) => [-x, y * 0.86, r]);
 +const head = (k: Kit, stage: number) =>
 +  livingLight(
-+    crystal(k, "gem", { x: 0, y: -4, tall: 30, half: 8, turn: 0 }) +
++    crystal(k, "gem", { x: 0, y: -4, tall: 30, half: 8, turn: 0 }, GLOW) +
 +      (stage < 2
 +        ? ""
-+        : crystal(k, "gem2", { x: 5, y: -4, tall: 21, half: 5, turn: 30 })) +
++        : crystal(k, "gem2", { x: 5, y: -4, tall: 21, half: 5, turn: 30 }, GLOW)) +
 +      (stage < 3
 +        ? ""
-+        : crystal(k, "gem3", { x: -5, y: -4, tall: 22, half: 5, turn: -32 })),
++        : crystal(k, "gem3", { x: -5, y: -4, tall: 22, half: 5, turn: -32 }, GLOW)),
 +    BARK.rune,
 +  ) +
 +  plate(k, "fr", ribbon(FINGER), BARK, {
@@ -2191,10 +3007,10 @@ index 00000000..484104e0
 +};
 diff --git a/apps/client/src/skins/tailored/void/mossloth/stump.ts b/apps/client/src/skins/tailored/void/mossloth/stump.ts
 new file mode 100644
-index 00000000..0b4256e4
+index 00000000..51444795
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/mossloth/stump.ts
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,168 @@
 +import {
 +  flat,
 +  group,
@@ -2205,7 +3021,8 @@ index 00000000..0b4256e4
 +import type { Spine } from "../../../../champion-redesign/plush/materials";
 +import { opening, plate, rivets } from "../../armor/steel";
 +import type { Kit, TailoredLayers, TailorView } from "../../types";
-+import { BARK, crystal, grain, mushroom, type Crystal } from "./deadwood";
++import { crystal, type Crystal } from "../../crystal";
++import { BARK, GLOW, grain, mushroom } from "./deadwood";
 +
 +/**
 + * A hollow stump for a helm, broken off high up. Its light is still on inside,
@@ -2321,10 +3138,7 @@ index 00000000..0b4256e4
 +    }) +
 +    CROWNED[cut]
 +      .map((one, i) =>
-+        crystal(k, `cr${i}`, {
-+          ...one,
-+          tall: one.tall * (0.86 + stage * 0.08),
-+        }),
++        crystal(k, `cr${i}`, { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) }, GLOW),
 +      )
 +      .join("");
 +  return {
