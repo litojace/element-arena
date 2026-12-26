@@ -1,4 +1,4 @@
-# Reel 4, the Plaza: first version
+# Reel 4, the Plaza: first version (replaced by `../4-plaza-2/`)
 
 What fighters do on their day off. 14.3 s: 12.3 s of the Plaza, then the end
 card. For review only, nothing posted before 2.0.
@@ -34,7 +34,7 @@ The pond and the fishing rod: they wait for #1823 and the 2.0 grips.
 ## Sound
 
 Song `lobby`, which breaks loose at 0.35 s, as the ball crosses the line. No
-game sounds: the Plaza has none of its own. -14.1 LUFS, peak -2.1 dB, no silent
+game sounds (the pitch has its own on main, #1805: this file said otherwise). -14.1 LUFS, peak -2.1 dB, no silent
 gap. **Nobody has listened to it yet.**
 
 Game: claude/game-2-0 at bafee2d77.
