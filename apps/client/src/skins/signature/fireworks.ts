@@ -313,7 +313,7 @@ function tube(g: G, s: Stage, x: number, t: number, plain: boolean) {
 
 export const FIREWORKS: DrawnVictory = {
   length: LENGTH,
-  still: 0.85,
+  still: 1.25,
   reach: { w: 266, h: 171, feet: 0.713 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
