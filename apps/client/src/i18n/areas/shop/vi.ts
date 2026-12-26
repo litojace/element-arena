@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "Áo choàng phượt, túi da đeo chéo và ghim la bàn tráng men",
   "shop.collection.moonlit-tea.skinText":
-    "Áo lụa vạt chéo, trâm hoa cài tóc và nơ obi thắt gọn",
+    "Áo cotton vạt chéo, trâm hoa cài tóc và nơ obi thắt gọn",
   "shop.collection.astral-court.skinText":
     "Nhung nửa đêm, thêu chòm sao và vương miện pha lê",
   "shop.collection.abyssal-expedition.skinText":

@@ -58,7 +58,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.singles": "단품",
   "shop.collection.wayfarer.skinText": "여행 망토, 가죽 가방, 에나멜 나침반 핀",
   "shop.collection.moonlit-tea.skinText":
-    "겹쳐 입은 비단옷, 꽃 비녀, 매듭 지은 허리띠",
+    "겹쳐 입은 무명옷, 꽃 비녀, 매듭 지은 허리띠",
   "shop.collection.astral-court.skinText":
     "한밤의 벨벳, 별자리 자수, 크리스탈 티아라",
   "shop.collection.abyssal-expedition.skinText":

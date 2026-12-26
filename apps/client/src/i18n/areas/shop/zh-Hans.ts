@@ -58,7 +58,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.singles": "单品",
   "shop.collection.wayfarer.skinText": "旅行斗篷、皮质挎包和珐琅指南针胸针",
   "shop.collection.moonlit-tea.skinText":
-    "交领丝袍、花朵发簪和系好的腰带蝴蝶结",
+    "交领棉袍、花朵发簪和系好的腰带蝴蝶结",
   "shop.collection.astral-court.skinText": "午夜天鹅绒、星座刺绣和水晶头冠",
   "shop.collection.abyssal-expedition.skinText":
     "抗压潜水服、玻璃面罩和各自专属的深海装备",

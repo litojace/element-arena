@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "旅のケープ、革のかばん、エナメルのコンパスピン",
   "shop.collection.moonlit-tea.skinText":
-    "前で合わせる絹の衣、花のかんざし、結んだ帯",
+    "前で合わせる木綿の衣、花のかんざし、結んだ帯",
   "shop.collection.astral-court.skinText":
     "真夜中のベルベット、星座の刺しゅう、クリスタルのティアラ",
   "shop.collection.abyssal-expedition.skinText":

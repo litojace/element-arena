@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "Capas de viaje, morrales de cuero y pines de brújula esmaltados",
   "shop.collection.moonlit-tea.skinText":
-    "Batas de seda cruzadas, pasadores de flores y moños obi",
+    "Batas de algodón cruzadas, pasadores de flores y moños obi",
   "shop.collection.astral-court.skinText":
     "Terciopelo de medianoche, bordados de constelaciones y diademas de cristal",
   "shop.collection.abyssal-expedition.skinText":
