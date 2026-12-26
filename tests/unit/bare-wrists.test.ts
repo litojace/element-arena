@@ -6,6 +6,7 @@ import "../../apps/client/src/skins/tailored/index";
 
 // Auralynx wears a cut crystal on each forearm. Under a long sleeve only its
 // ends showed, past the cloth: the costume takes it off, and no other skin does.
+/** Its free arm: the other one closes on its staff. */
 const arm = (skin: string | null, arms: "rest" | "raised") =>
   creatureSvgRenderer(
     "auralynx",
@@ -14,7 +15,7 @@ const arm = (skin: string | null, arms: "rest" | "raised") =>
     skin ? { skin, stage: 1 } : null,
     false,
     arms,
-  )("armR");
+  )("armL");
 /** The dark cord the crystal hangs on. */
 const CORD = 'd="M-8 1Q0 5 8 1"';
 
