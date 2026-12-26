@@ -88,14 +88,11 @@ const jewel =
   line("M-5 -2.4A5.6 5.6 0 0 1 0 -5.8", GOLD.lit, 1.4) +
   path("M0 -4.6L4.4 0L0 4.6L-4.4 0Z", JEWEL.mid, ' stroke-width="1.5"') +
   flat("M0 -3.4L-3.2 0H0Z", JEWEL.lit, 0.9);
-const PIN: Record<RedesignView, string> = {
-  down: "translate(100 56) scale(1.05)",
-  left: "translate(69 54) scale(1.05)",
-  up: "translate(100 54) scale(-1.05 1.05)",
+/** Pinned in front: from behind the cap hides it. */
+const PIN: Record<"down" | "left", string> = {
+  down: "translate(100 56) scale(.98)",
+  left: "translate(69 54) scale(.98)",
 };
-export const cooksCap = (k: Kit, dir: RedesignView) => {
-  const plume = group(feather(k), PIN[dir]);
-  return dir === "up"
-    ? plume + cap(k, dir)
-    : cap(k, dir) + plume + group(jewel, PIN[dir]);
-};
+export const cooksCap = (k: Kit, dir: RedesignView) =>
+  cap(k, dir) +
+  (dir === "up" ? "" : group(feather(k), PIN[dir]) + group(jewel, PIN[dir]));

@@ -24,9 +24,11 @@ export interface BroadHat {
   /** The same in profile: over the face, and over the nape. */
   sideEnds: readonly [face: number, nape: number];
   band: { cloth: Fabric; wide: number };
+  /** The tip of its hood comes out through the crown (Duskveil). */
+  tipThrough?: boolean;
   /** Along the brim's edge. */
   trim: (d: string) => string;
-  /** Pinned on the band, before the brim. */
+  /** Pinned on the band: not the hat itself, whose fit is measured. */
   worn?: (k: Kit, on: HatPlaces, dir: RedesignView) => string;
 }
 export interface HatPlaces {
@@ -61,7 +63,7 @@ export const broadHat = (k: Kit, dir: RedesignView, hat: BroadHat) => {
   const lip = `M${n(m - reach)} ${n(y + left)}C${n(m - reach + 7)} ${n(y + left + 6)} ${n(m - half * 0.7)} ${n(y + LIP)} ${m} ${n(y + LIP)}C${n(m + half * 0.7)} ${n(y + LIP)} ${n(m + reach - 7)} ${n(y + right + 6)} ${n(m + reach)} ${n(y + right)}`;
   const brimShape = `${lip}C${n(m + reach - 8)} ${n(y + right - 5)} ${n(m + half * 0.8)} ${n(y - FAR)} ${m} ${n(y - FAR)}C${n(m - half * 0.8)} ${n(y - FAR)} ${n(m - reach + 8)} ${n(y + left - 5)} ${n(m - reach)} ${n(y + left)}Z`;
   const bandAt = y - band.wide / 2 - 2;
-  return `<g data-hat="worn">${
+  return `<g data-hat="${hat.tipThrough ? "through" : "worn"}">${
     k.form(
       brimShape,
       clothFill(k, "brim", felt, [m - reach, y - 6, m + reach * 0.9, y + 10]),
@@ -88,7 +90,6 @@ export const broadHat = (k: Kit, dir: RedesignView, hat: BroadHat) => {
           1.1,
           0.85,
         ),
-    ) +
-    (worn?.(k, { middle: m, half, round }, dir) ?? "")
-  }</g>`;
+    )
+  }</g>${worn?.(k, { middle: m, half, round }, dir) ?? ""}`;
 };

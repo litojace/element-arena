@@ -251,43 +251,38 @@ rarity and moves the 18 suits to it; owners keep theirs.
 
 ## Legendary: Sky Pirates
 
-The second Legendary collection (5,500 coins): a crew where every champion
-holds its own post on the ship (`modern-pirates.ts`, `pirate-art.ts`), with
-its own hat, coat, gear and glowing pieces, and a body colour chosen for it
-(`PIRATE_TINTS`): a storm-grey corsair with a lit compass, a bicorne
-admiral worn athwart, a quartermaster with a glowing treasure map, a ghost
-whose torn hem glows, a kraken captain with bioluminescent spots, a
-lookout in a knit cap with a lantern, a bosun with a moon pin and whistle,
-a hammock pirate with string lights... Headwear has its real shape from
-every side: a tricorne in profile is as deep as the head, its point
-forward; the admiral's bicorne shows its end. Things worn on one side keep
-their side from behind, and things on the face never show from behind.
+The second Legendary collection (5,500 coins): the crew of an airship, where
+every champion has a job of its own (`skins/tailored/sky-pirates/`, one folder
+each; where each piece comes from:
+[sky-pirates-references.md](sky-pirates-references.md)) and a body color chosen
+for it (`PIRATE_TINTS`). It is the sky, not the sea: canvas, rope, leather and
+brass. Nobody carries a gun, and there is no skull, hook or missing limb.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
 anchor that drops beside them and bites the ground, and win with their
 ship: it surfaces out of a bank of cloud behind them and its two sails fill
 (`legend-victories/sky-ship.ts`).
 
-| Champion  | Captain             | Signature                       |
-| --------- | ------------------- | ------------------------------- |
-| Voltkit   | Storm Corsair       | Storm compass, needle crackling |
-| Cindrake  | Cinder Buccaneer    | Swinging ship lantern           |
-| Tidefin   | Tide Admiral        | Ship's wheel turning behind     |
-| Auralynx  | Prism Navigator     | Spyglass catching the light     |
-| Lumoth    | Lantern Lookout     | Glowing message in a bottle     |
-| Mystowl   | Chart Quartermaster | Treasure map with a pulsing X   |
-| Terradon  | Ironhull Captain    | Swinging anchor                 |
-| Duskveil  | Ghost Ship Wisp     | Rippling ghost flag             |
-| Coilemur  | Rigging Runner      | Rope lasso overhead             |
-| Pyranda   | Spice Raider        | Doubloons                       |
-| Glacelle  | Frost Privateer     | Billowing sail                  |
-| Halcyra   | Crow's Nest Ace     | Seagull wingman                 |
-| Sunbara   | Sunset Skipper      | Shoulder parrot                 |
-| Astrabun  | Moonsail Bosun      | Tiny moon galleon               |
-| Wombolder | Anchor Warden       | Deck cannon smoke               |
-| Shadopus  | Kraken Captain      | Kraken tentacle                 |
-| Pangrove  | Jungle Corsair      | Ringing ship's bell             |
-| Mossloth  | Hammock Pirate      | Swaying hammock                 |
+| Champion  | Captain             | Its job on the ship, as drawn for 2.0                                                                     | Its motif on the ultimate       |
+| --------- | ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Voltkit   | Storm Corsair       | Weather pilot: a storm-grey coat, a tricorne, a compass on the palm whose needle is a bolt                | Storm compass, needle crackling |
+| Cindrake  | Cinder Buccaneer    | Stoker: a scorched jerkin, a spotted scarf tied behind, a hand burner; its flame crest kept               | Swinging ship lantern           |
+| Tidefin   | Tide Admiral        | Admiral: a tailcoat with epaulettes, a bicorne worn athwart, a cutlass in a loop of its sash              | Ship's wheel turning behind     |
+| Auralynx  | Prism Navigator     | Navigator: a prism sight on the brow, a brass spyglass                                                    | Spyglass catching the light     |
+| Lumoth    | Lantern Lookout     | Night lookout: a striped jersey, canvas dungarees, a wool cap, a ship's lantern                           | Glowing message in a bottle     |
+| Mystowl   | Chart Quartermaster | Quartermaster: a broad hat with a quill, a chart half unrolled in its wing, a map case on its back        | Treasure map with a pulsing X   |
+| Terradon  | Ironhull Captain    | Captain: a cap, a speaking trumpet, its shell strapped in iron like a hull, with a porthole               | Swinging anchor                 |
+| Duskveil  | Ghost Ship Wisp     | The ship that never came down: a cloak cut from its torn sail, a plumed hat, a glass net float for a lamp | Rippling ghost flag             |
+| Coilemur  | Rigging Runner      | Rigger: a climbing harness, a coil of line in its paw                                                     | Rope lasso overhead             |
+| Pyranda   | Spice Raider        | Cook: a puffy canvas cook's cap with a peacock feather, a warm brass spice ball in both paws              | Doubloons                       |
+| Glacelle  | Frost Privateer     | Sailmaker: a fur-trimmed jacket, a skirt of new sailcloth, a big needle                                   | Billowing sail                  |
+| Halcyra   | Crow's Nest Ace     | Scout: a fleece flying jacket, a small propeller pack                                                     | Seagull wingman                 |
+| Sunbara   | Sunset Skipper      | Helm of the evening watch: a long sunset coat, a broad hat with a parrot riding on its brim               | Shoulder parrot                 |
+| Astrabun  | Moonsail Bosun      | Bosun: sailor whites and a cap, its mallet a mast with a moonlit sail                                     | Tiny moon galleon               |
+| Wombolder | Anchor Warden       | Anchor keeper: a navy pea coat, an oilskin hat, sandbags, a small balloon anchor                          | Deck cannon smoke               |
+| Shadopus  | Kraken Captain      | Treasure keeper: a frock coat, a hat a small kraken lives on, an open chest                               | Kraken tentacle                 |
+| Pangrove  | Jungle Corsair      | Gardener: a waistcoat, a leafy scarf tied at the side under a hibiscus, a ship's bell                     | Ringing ship's bell             |
+| Mossloth  | Hammock Pirate      | Night watch: a nightshirt, a nightcap with a sleep mask, a mug of cocoa, its hammock rolled on its back   | Swaying hammock                 |
 
 Migration `20261118120000_sky_pirates.sql` adds the 18 skins and their set.
 

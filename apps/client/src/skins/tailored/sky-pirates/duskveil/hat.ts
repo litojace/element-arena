@@ -1,4 +1,4 @@
-import { dot, flat, group } from "../../../../champion-redesign/kit";
+import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
 import type { Kit } from "../../types";
@@ -38,6 +38,27 @@ const PLUME: Record<RedesignView, readonly [u: number, turn: string]> = {
   left: [0.1, "rotate(6)"],
   up: [-0.7, "scale(-1 1)"],
 };
+/** Rope wound round the tip of its hood, where it comes out of the crown. */
+const TIP_AT: Record<RedesignView, number> = {
+  down: 102.6,
+  left: 99.4,
+  up: 98.4,
+};
+const grommet = (dir: RedesignView) => {
+  const x = TIP_AT[dir],
+    round = `M${x - 9.6} 33.4Q${x} 34.4 ${x + 9.6} 33.4`;
+  return (
+    line(round, INK, 7.4) +
+    line(round, ROPE.base, 4.6) +
+    line(
+      [-7.6, -3.4, 0.8, 5]
+        .map((at) => `M${x + at} 35.4L${x + at + 2.4} 31.8`)
+        .join(""),
+      ROPE.deep,
+      1.2,
+    )
+  );
+};
 const HAT: BroadHat = {
   head: "duskveil",
   felt: FELT,
@@ -47,6 +68,7 @@ const HAT: BroadHat = {
   top: 0.78,
   ends: [6, 3],
   sideEnds: [-1, 8],
+  tipThrough: true,
   band: { cloth: ROPE, wide: 5.6 },
   trim: (d) => braid(d, 2.4),
   worn: (k, { round }, dir) => {
@@ -54,6 +76,7 @@ const HAT: BroadHat = {
       root = round.spot(u, 54),
       pin = round.spot(dir === "left" ? -0.5 : 0, 53);
     return (
+      grommet(dir) +
       group(
         ghostPlume(k),
         `translate(${root.x.toFixed(1)} ${root.y.toFixed(1)}) ${turn}`,

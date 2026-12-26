@@ -66,7 +66,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 피날레",
   "shop.collection.sky-pirates.skinText":
-    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 하늘 해적선 피날레",
+    "저마다 맡은 일이 있는 비행선 선원 의상, 전용 이펙트, 닻 내리는 등장과 하늘 해적선 피날레",
   "shop.collection.hon-viet.skinText":
     "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 수상 인형극 피날레",
   "shop.collection.hero-squad.skinText":

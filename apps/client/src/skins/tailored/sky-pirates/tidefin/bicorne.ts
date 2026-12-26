@@ -74,7 +74,7 @@ const FLAPS = [
 ] as const;
 const profile = (k: Kit) =>
   k.form(
-    "M80 40Q88 33 101 33Q114 33 122 40V72H80Z",
+    "M80 40Q88 33 101 33Q114 33 122 40V72L104 77.6H98L80 72Z",
     clothFill(k, "crown", NAVY, [80, 34, 122, 60]),
     flat("M78 46Q101 52 124 46V76H78Z", NAVY.deep, 0.6),
   ) +

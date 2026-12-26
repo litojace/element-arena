@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp đất và ăn mừng riêng",
   "shop.collection.sky-pirates.skinText":
-    "Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu ứng đặc trưng, màn thả neo ra sân và thuyền bay ăn mừng",
+    "Bộ đồ thủy thủ đoàn phi thuyền, mỗi bạn một nghề riêng, hiệu ứng đặc trưng, màn thả neo ra sân và thuyền bay ăn mừng",
   "shop.collection.hon-viet.skinText":
     "Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và múa rối nước ăn mừng",
   "shop.collection.hero-squad.skinText":

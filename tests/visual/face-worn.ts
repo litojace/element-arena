@@ -35,7 +35,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "shadopus-masquerade": "a masquerade mask, its holes round the eyes",
   "sunbara-daybreak": "the cheek guards of its round helm",
   "shadopus-wa-no-kokoro": "a shinobi's hood, wound round the face",
-  "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "terradon-wa-no-kokoro":
     "the helmet's neck guard, turned back beside the cheek",

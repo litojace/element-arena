@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "オリジナルのヒーロースーツと装備、専用エフェクト、専用のヒーロー着地と勝利演出",
   "shop.collection.sky-pirates.skinText":
-    "空賊船長の三角帽とコート、専用エフェクト、錨を下ろす登場と空飛ぶ船の勝利演出",
+    "飛空船クルーの衣装（それぞれに担当の仕事つき）、専用エフェクト、錨を下ろす登場と空飛ぶ船の勝利演出",
   "shop.collection.hon-viet.skinText":
     "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場と水上人形劇の勝利演出",
   "shop.collection.hero-squad.skinText":
