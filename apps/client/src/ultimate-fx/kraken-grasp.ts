@@ -38,8 +38,10 @@ const UP = 0.14,
   OPEN = 0.5,
   FLUNG = 0.64,
   UNDER = 1.02,
-  /** When the ink starts to drain. */
-  DRAINS = 0.92;
+  /** When the ink starts to drain, and how far its shore draws in by the time
+   * it has soaked away: pulled all the way in, it ends as a speck. */
+  DRAINS = 0.88,
+  DRAWS_IN = 0.3;
 
 const spreadOf = (a: Ability) => Math.min(Math.PI, Math.acos(a.arc ?? 0));
 /** How much ink an arm has round its root: its hole at its widest. */
@@ -322,10 +324,12 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     if (t < FLUNG) origin = at?.() ?? origin;
     const { x, y } = origin,
       time = fx.reduced ? 0 : fx.time,
-      // The pool drains into its middle once the arms are all but under.
+      // The pool soaks into the floor once the arms are all but under.
       drain = fx.reduced ? 0 : smoothstep(DRAINS, UNDER + 0.1, t),
-      ink = spillOf(a, x, y, angle, 1 - drain),
-      stay = 1 - smoothstep(seconds - goes, seconds, t),
+      ink = spillOf(a, x, y, angle, 1 - DRAWS_IN * drain),
+      stay = fx.reduced
+        ? 1 - smoothstep(seconds - goes, seconds, t)
+        : 1 - drain,
       come = fx.reduced ? comesIn(t) : 1,
       tips = fx.reduced ? givesWay(t) : 0;
     // The dusk is the warning's and goes with the catch; its line stays longer.
