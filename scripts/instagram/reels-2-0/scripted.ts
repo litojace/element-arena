@@ -30,6 +30,9 @@ export type Fight = {
   /** The dice its skirmishers are given, once chosen by eye (1); "any": cast.ts
    * tries many. */
   seed?: number | "any";
+  /** Frames it has gone on for as the film opens (50): more where its boss is
+   * to land its first blow at once. */
+  warm?: number;
   /** A real fight (scene.ts): every actor needs its ground (`fight`). */
   live?: true;
 };
@@ -38,7 +41,7 @@ export type Fight = {
 const STANDS = 0.3;
 
 export function scripted(fight: Fight): Scene {
-  const { on, actors, seconds, blow, path, seed = 1, live } = fight;
+  const { on, actors, seconds, blow, path, seed = 1, live, warm = 50 } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
     level: "easy",
@@ -61,7 +64,7 @@ export function scripted(fight: Fight): Scene {
     boss: "boss" in on ? on.cue : undefined,
     live,
     seconds,
-    warm: 50,
+    warm,
     cues: [],
     script: actors.map((a) => a.acts),
     health: actors.map((a) => a.health ?? 1),

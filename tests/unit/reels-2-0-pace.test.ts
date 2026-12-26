@@ -8,21 +8,28 @@ import {
 import { play } from "../../scripts/instagram/reels-2-0/play";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 
-describe("a boss fight leaves the eye time", () => {
-  const scene = SCENES["cragmuff-pillars"];
-  const fight = play("cragmuff-pillars", scene.seed!);
+/** Each boss film, its big moments in order and its camera's moves. */
+const FILMS = [
+  {
+    film: "cragmuff-pillars",
+    story: ["charge", "skyline-lance", "charge", "full-moon", "whiteout"],
+    moves: 3,
+  },
+  {
+    film: "tidelotl-island",
+    story: ["dive", "dive", "leaf-storm", "thunderstorm"],
+    moves: 1,
+  },
+];
+
+describe.each(FILMS)("$film leaves the eye time", (told) => {
+  const scene = SCENES[told.film];
+  const fight = play(told.film, scene.seed!);
   const moments = bigMoments(scene, fight);
   const moves = cameraMoves(track(scene, fight.where).slice(scene.warm));
 
-  it("shows two charges and three ultimates, one after the other", () => {
-    expect(moments.map(({ what }) => what)).toEqual([
-      "charge",
-      "skyline-lance",
-      "charge",
-      "full-moon",
-      "whiteout",
-    ]);
-  });
+  it("shows its big moments one after the other", () =>
+    expect(moments.map(({ what }) => what)).toEqual(told.story));
 
   it("has plain fighting between two big moments", () => {
     const air = moments.slice(1).map(({ from }, i) => from - moments[i].to);
@@ -30,7 +37,7 @@ describe("a boss fight leaves the eye time", () => {
   });
 
   it("moves the camera slowly, and never while something big is shown", () => {
-    expect(moves).toHaveLength(3);
+    expect(moves).toHaveLength(told.moves);
     for (const { from, to } of moves) {
       expect(to - from).toBeGreaterThanOrEqual(PACE.move.least);
       expect(to - from).toBeLessThanOrEqual(PACE.move.most + 1e-6);

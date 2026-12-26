@@ -26,7 +26,8 @@ export type Busy = {
   idle: Map<string, { share: number; longest: number }>;
   /** By fighter: the longest it stays on one spot (s). */
   spot: Map<string, number>;
-  /** The longest the party goes without a basic attack (s). */
+  /** The longest the party goes without a basic attack (s), its boss in
+   * reach: not under water. */
   basics: number;
 };
 
@@ -62,9 +63,14 @@ export function busy(
     basic = warm,
     basics = 0;
   snaps.forEach((wire, tick) => {
-    const { events, players } = unpackSnapshot(wire);
+    const { events, players, raid } = unpackSnapshot(wire);
     const casts = events.filter((e) => e.id > seen && e.kind === "cast");
     seen = Math.max(seen, ...events.map((e) => e.id));
+    // Nobody fires at a boss that is under water.
+    if (raid?.submerged && tick >= basic) {
+      basics = Math.max(basics, tick - basic);
+      basic = tick;
+    }
     for (const p of players.filter(({ id }) => who(id))) {
       const own = casts.filter((e) => e.owner === p.id);
       const { basic: blow } = CHARACTERS[p.character];

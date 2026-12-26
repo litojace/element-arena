@@ -10,6 +10,7 @@ import { CHAMPION_SCENES } from "./champion-scenes";
 import { RAID_FIGHTS } from "./raid-fights";
 import { RAID_SCENES } from "./raid-scenes";
 import type { Scene } from "./scene";
+import { TIDELOTL_REEL } from "./tidelotl-reel";
 
 export const SCENES: Record<string, Scene> = {
   // Reel 1's opening: a bunny with a mallet drops a moon on a tortoise.
@@ -82,6 +83,7 @@ export const SCENES: Record<string, Scene> = {
   ...RAID_SCENES,
   ...RAID_FIGHTS,
   ...CRAGMUFF_REEL,
+  ...TIDELOTL_REEL,
   ...CHAMPION_SCENES,
   ...CHAMPION_FIGHTS,
 };

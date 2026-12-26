@@ -45,18 +45,15 @@ const patchesFor = (
   // part of the screen the Reel shows.
   "battle/ult-callout.ts": [
     [
-      "x: view.x - stage.width / 2 / view.zoomX,",
-      `x: view.x - (stage.width * ${share}) / 2 / view.zoomX,`,
-      "the callout's left limit",
-    ],
-    [
-      "width: stage.width / view.zoomX",
-      `width: (stage.width * ${share}) / view.zoomX`,
+      "{ x: 0, width: viewWidth }",
+      `{ x: (viewWidth * (1 - ${share})) / 2, width: viewWidth * ${share} }`,
       "the callout's room",
     ],
+  ],
+  "battle/ult-name/show.ts": [
     [
-      "const at = calloutPlace(x, y,",
-      `const at = calloutPlace(x, y - ${lift},`,
+      "y: at.y - (plateSeen ? 0 : PLATE_HEIGHT)",
+      `y: at.y - ${lift} * scale - (plateSeen ? 0 : PLATE_HEIGHT)`,
       "the callout's height",
     ],
   ],

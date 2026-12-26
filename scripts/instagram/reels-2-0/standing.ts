@@ -41,13 +41,22 @@ export const behindSomebody = (at: At, others: At[]): boolean =>
       y > at.y &&
       y - at.y < IN_FRONT.down,
   );
-/** A boss's body hides whoever stands this near behind it (world units). */
-const BEHIND = { side: 80, up: 110 };
+/** A boss's body hides whoever stands this near to its side, up the picture
+ * from it, or this little down from it (world units). */
+export type Body = { side: number; up: number; down: number };
+const BODY: Body = { side: 80, up: 110, down: 0 };
+/** Those that are wider: Tidelotl's gills cover who stands beside it. */
+const BODIES: Partial<Record<string, Body>> = {
+  tidewyrm: { side: 155, up: 110, down: 25 },
+};
+export const bodyOf = (boss?: string): Body => BODIES[boss ?? ""] ?? BODY;
 /** Whether a boss stands before it, over all of it. */
-export const behindBoss = (at: At, bosses: At[]): boolean =>
+export const behindBoss = (at: At, bosses: (At & { body?: Body })[]): boolean =>
   bosses.some(
-    ({ x, y }) =>
-      Math.abs(x - at.x) < BEHIND.side && y > at.y && y - at.y < BEHIND.up,
+    ({ x, y, body = BODY }) =>
+      Math.abs(x - at.x) < body.side &&
+      y > at.y - body.down &&
+      y - at.y < body.up,
   );
 /** Room each fighter keeps to the others, to a boss, and to the spot where one
  * that dives comes up (world units). */

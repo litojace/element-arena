@@ -95,7 +95,11 @@ npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 
 `cragmuff-reel.ts` is a whole Reel of one fight, two charges and three ultimates;
 `cragmuff-edit.ts` is its cut (`cragmuff`). Cast it on a game with the fix that
-turns Cragmuff down its charge lane (#1796).
+turns Cragmuff down its charge lane (#1796). `tidelotl-reel.ts` and
+`tidelotl-edit.ts` (`tidelotl`) are Tidelotl's: two dives and two ultimates.
+
+Each boss's film opens on what only that boss does, and has its own story,
+heroes, song and order of moves.
 
 ## A real fight
 
@@ -124,13 +128,18 @@ hides somebody for over half a second. All of it is
 heard, basics too. To look for a take, give the fight `seed: "any"`, `cast.ts` a
 number of seeds, and write down the one you choose.
 
+Tidelotl spends seconds under water. Nobody fires at it there, and that time
+does not count as one without a basic; its gills hide who stands beside it
+(`BODIES` in `standing.ts`). A bait's `run` goes all the way, so that the dive
+lands where the script says.
+
 ## One thing at a time
 
 The owner, on a fight with a big moment every second: "reel cho nhịp độ chậm lại
 xíu, nhanh quá nên bị rối". The game keeps its own speed; there is less in the
 film, and more air (`pace.ts`, `tests/unit/reels-2-0-pace.test.ts`):
 
-- Two charges and three ultimates in about 18 s. Between two of them (from the
+- Four or five big moments in about 18 s, two of them the boss's. Between two of them (from the
   last piece of one to the warning or the cast of the next) at least 1.5 s of
   plain fighting.
 - The camera goes from one picture to the next in 0.8 to 1 s, between two big

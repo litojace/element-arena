@@ -1,7 +1,7 @@
 /**
  * Whether a filmed boss fight leaves the eye time (README.md here, "One thing
  * at a time"), for the tests: the owner found one with a big moment every
- * second "nhanh quá nên bị rối". Its big moments are the boss's charges and
+ * second "nhanh quá nên bị rối". Its big moments are the boss's attacks and
  * the friends' ultimates; between two of them there is only plain fighting,
  * and the camera moves only then.
  */
@@ -12,6 +12,7 @@ import {
   type CharacterId,
 } from "../../../packages/shared/src/index";
 import type { Shot } from "../../app-store/preview/director";
+import type { BossAttack } from "./boss";
 import { FPS } from "./plan";
 import type { Play } from "./play";
 import type { Scene } from "./scene";
@@ -26,25 +27,35 @@ const SHOWS: Record<string, number | "stays"> = {
   "skyline-lance": 1.7,
   "full-moon": 1.6,
   whiteout: "stays",
+  electromagnet: 2.6,
+  "leaf-storm": 3.9,
+  thunderstorm: "stays",
+};
+/** How long an attack of the boss still fills the picture after its blow (s):
+ * a ram stops at its stone, a dive ends in a column of water. */
+const AFTER: Partial<Record<BossAttack["kind"], number>> = {
+  charge: 0,
+  dive: 1,
 };
 
 export type Moment = { what: string; from: number; to: number };
 
-/** Every charge, from its lane's warning to the stone it meets. */
-function charges({ warm }: Scene, { snaps, blows }: Play): Moment[] {
-  const warned = new Set<number>();
+/** Every attack of the boss, from its warning till its blow is over. */
+function attacks({ warm, boss }: Scene, { snaps, blows }: Play): Moment[] {
+  const warned: number[] = [];
   let was = false;
   snaps.forEach((wire, tick) => {
-    const warns = !!unpackSnapshot(wire).raid?.warnings.some(
-      ({ kind }) => kind === "charge",
-    );
-    if (warns && !was) warned.add((tick - warm) / FPS);
+    const warns = !!unpackSnapshot(wire).raid?.warnings.length;
+    if (warns && !was) warned.push((tick - warm) / FPS);
     was = warns;
   });
-  return [...warned].map((from, i) => {
-    if (blows[i] === undefined)
-      throw new Error(`pace: the charge warned at ${from} s meets no stone`);
-    return { what: "charge", from, to: blows[i] };
+  return (boss?.attacks ?? []).map(({ kind }, i) => {
+    const after = AFTER[kind];
+    if (after === undefined)
+      throw new Error(`pace: how long does a ${kind} show? (AFTER)`);
+    if (warned[i] === undefined || blows[i] === undefined)
+      throw new Error(`pace: ${kind} ${i + 1} warns of no blow, or lands none`);
+    return { what: kind, from: warned[i], to: blows[i] + after };
   });
 }
 
@@ -65,7 +76,7 @@ function ultimates({ script = [], battle, seconds }: Scene): Moment[] {
 
 /** The fight's big moments, in order. */
 export const bigMoments = (scene: Scene, play: Play): Moment[] =>
-  [...charges(scene, play), ...ultimates(scene)].sort(
+  [...attacks(scene, play), ...ultimates(scene)].sort(
     (a, b) => a.from - b.from,
   );
 

@@ -3,6 +3,7 @@ import type { Scene } from "../../scripts/instagram/reels-2-0/scene";
 import {
   behindBoss,
   behindSomebody,
+  bodyOf,
   mayStepTo,
   underTheLine,
 } from "../../scripts/instagram/reels-2-0/standing";
@@ -76,6 +77,16 @@ describe("where a filmed fighter may stand", () => {
     expect(behindBoss({ x: 340, y: 330 }, boss)).toBe(false);
     expect(behindBoss({ x: 400, y: 230 }, boss)).toBe(false);
     expect(behindBoss({ x: 340, y: 180 }, boss)).toBe(false);
+  });
+
+  it("knows that Tidelotl's gills hide who stands beside it", () => {
+    const tidelotl = [{ x: 300, y: 300, body: bodyOf("tidewyrm") }];
+    expect(behindBoss({ x: 190, y: 303 }, tidelotl)).toBe(true);
+    expect(behindBoss({ x: 190, y: 340 }, tidelotl)).toBe(false);
+    expect(behindBoss({ x: 130, y: 303 }, tidelotl)).toBe(false);
+    // No other boss has them.
+    const cragmuff = [{ x: 300, y: 300, body: bodyOf("grumblecrag") }];
+    expect(behindBoss({ x: 190, y: 303 }, cragmuff)).toBe(false);
   });
 
   it("keeps it from where a boss that dives comes up", () => {

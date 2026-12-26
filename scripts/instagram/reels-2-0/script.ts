@@ -14,6 +14,7 @@ import {
 } from "../../../packages/shared/src/index";
 import { FPS } from "./plan";
 import { Skirmisher, type At, type Ready } from "./skirmish";
+import { bodyOf, type Body } from "./standing";
 
 export type Place = [x: number, y: number];
 /** Whom or what it turns to: the boss, a seat, or a spot of the court. */
@@ -81,13 +82,16 @@ class Player {
       : this.skirmisher.heads;
   }
 
-  /** Its input for the tick that shows as frame `frame` of the film. */
+  /** Its input for the tick that shows as frame `frame` of the film. `under`:
+   * the boss is under water, where no blow reaches it; `body`: how far that
+   * boss hides who stands by it. */
   press(
     me: any,
     input: Input,
     frame: number,
     players: any[],
     others: At[] = [],
+    { under = false, body }: { under?: boolean; body?: Body } = {},
   ): Input {
     const out: Input = {
       ...input,
@@ -137,8 +141,10 @@ class Player {
       this.looks = this.foe;
       out.basic = out.skill < 0 && this.rests > SETTLE;
     }
-    if (this.ground && !this.goal && !this.casts(me, frame))
-      return { ...out, ...this.skirmish(me, frame, players, others) };
+    if (this.ground && !this.goal && !this.casts(me, frame)) {
+      const fights = this.skirmish(me, frame, players, others, body);
+      return { ...out, ...fights, basic: fights.basic && !under };
+    }
     const to =
       this.looks === undefined ? undefined : placeOf(this.looks, players);
     // With nobody to look at it looks where it goes, or went.
@@ -180,11 +186,18 @@ class Player {
     return left(moves) <= CASTS.steady ? "steady" : "free";
   }
 
-  private skirmish(me: any, frame: number, players: any[], others: At[]) {
+  private skirmish(
+    me: any,
+    frame: number,
+    players: any[],
+    others: At[],
+    body?: Body,
+  ) {
     const { basic } = CHARACTERS[me.character as CharacterId];
+    const { x, y } = placeOf(BOSS, players);
     const steps = this.skirmisher.move(
       me,
-      placeOf(BOSS, players),
+      { x, y, body },
       { ...this.ground!, reach: basic.range - RULES.radius / 2 },
       others,
       frame,
@@ -239,6 +252,8 @@ export function playScript(
   arena.botInput = (bot: any, input: Input) =>
     players
       .get(bot.id)
-      ?.press(bot, input, frame(), arena.players, others(bot.id)) ??
-    decide(bot, input);
+      ?.press(bot, input, frame(), arena.players, others(bot.id), {
+        under: !!arena.raid?.submerged,
+        body: bodyOf(arena.raid?.boss),
+      }) ?? decide(bot, input);
 }

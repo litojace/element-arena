@@ -26,6 +26,7 @@ import { SCENES } from "./scenes";
 import {
   behindBoss,
   behindSomebody,
+  bodyOf,
   BOSS_SIDE,
   mayStepTo,
   underTheLine,
@@ -147,6 +148,8 @@ export function play(name: string, seed: number): Play {
   const frames = Math.round(scene.seconds * FPS);
   const snaps: WireSnapshot[] = [],
     where: Spot[][] = [],
+    /** Whether the boss is under water, where it hides nobody. */
+    under: boolean[] = [],
     struck = new Map<string, number>(),
     impacts: number[] = [];
   let damage = 0,
@@ -169,6 +172,7 @@ export function play(name: string, seed: number): Play {
     const now = spots(arena);
     snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
     where.push(now);
+    under.push(!!arena.raid?.submerged);
     for (const [id, d] of hits) if (d > 0) struck.set(id, f);
     if (f < 0) continue;
     const white = [...struck.values()].filter((at) => f - at < LOST.white);
@@ -200,16 +204,19 @@ export function play(name: string, seed: number): Play {
       others.filter((s) => s.alive),
     ),
   ).length;
+  const body = bodyOf(scene.battle.boss);
   const behind = SEATS.map((seat) => {
     let now = 0,
       longest = 0;
-    for (const at of where.slice(scene.warm)) {
+    for (const [i, at] of where.entries()) {
+      if (i < scene.warm) continue;
       const one = at.find((s) => s.id === seat);
       const hides =
         !!one?.alive &&
+        !under[i] &&
         behindBoss(
           one,
-          at.filter((s) => s.boss),
+          at.filter((s) => s.boss).map(({ x, y }) => ({ x, y, body })),
         );
       now = hides ? now + 1 : 0;
       longest = Math.max(longest, now);

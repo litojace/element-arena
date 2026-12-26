@@ -11,9 +11,11 @@ import {
   type Facing,
 } from "../../../apps/client/src/animation/controller";
 import { RULES, blocked } from "../../../packages/shared/src/index";
-import { behindBoss } from "./standing";
+import { behindBoss, type Body } from "./standing";
 
 export type At = { x: number; y: number };
+/** Its foe; one that is wider than most says how far it hides who is there. */
+export type Foe = At & { body?: Body };
 export type Ground = {
   /** The middle of the ground it fights on, and how far it strays from it. */
   at: At;
@@ -105,8 +107,9 @@ export class Skirmisher {
   /** The tick it last turned on, and the one its step or run began on. */
   private turned = -TICKS.held;
   private since = 0;
-  /** Where it runs to. */
+  /** Where it runs to, and whether it was told to: then it goes all the way. */
   private goal?: At;
+  private told = false;
   /** On this run it fires on, facing its foe; undefined until it sets off. */
   private guns?: boolean;
   private pace = 1;
@@ -136,7 +139,13 @@ export class Skirmisher {
 
   /** Sends it off to a spot, now. */
   send(goal: At, tick: number) {
+    this.setOff(goal, tick);
+    this.told = true;
+  }
+
+  private setOff(goal: At, tick: number) {
     this.goal = goal;
+    this.told = false;
     this.guns = undefined;
     this.since = tick;
   }
@@ -144,7 +153,7 @@ export class Skirmisher {
   /** One tick of it. `others`: where its friends are and head for. */
   move(
     me: At,
-    foe: At,
+    foe: Foe,
     ground: Ground,
     others: At[],
     tick: number,
@@ -167,7 +176,7 @@ export class Skirmisher {
   /** What it would do if it could turn round on the spot. */
   private wish(
     me: At,
-    foe: At,
+    foe: Foe,
     { at, roam, reach }: Ground,
     others: At[],
     tick: number,
@@ -192,7 +201,7 @@ export class Skirmisher {
         this.pick(me, foe, { at, roam, reach }, apart, others) ??
         (strayed && !near && open(me, at) ? at : undefined);
       if (goal) {
-        this.send(goal, tick);
+        this.setOff(goal, tick);
         return this.run(me, foe, reach, tick, ready) ?? stands;
       }
       // Nowhere to go: it presses on, and looks again in a moment.
@@ -209,7 +218,7 @@ export class Skirmisher {
   /** On its spot, facing its foe, and firing if it is in reach. */
   private stand(
     me: At,
-    foe: At,
+    foe: Foe,
     reach: number,
     tick: number,
     ready: Ready,
@@ -234,14 +243,14 @@ export class Skirmisher {
   /** On its way to fresh ground, till it is there. */
   private run(
     me: At,
-    foe: At,
+    foe: Foe,
     reach: number,
     tick: number,
     ready: Ready,
   ): Steps | undefined {
     if (!this.goal) return undefined;
     const ran = tick - this.since;
-    const longest = ready === "free" ? TICKS.run : TICKS.held;
+    const longest = this.told || ready === "free" ? TICKS.run : TICKS.held;
     if (far(me, this.goal) <= THERE || ran >= longest + TICKS.plant) {
       this.goal = undefined;
       this.since = tick;
@@ -277,7 +286,7 @@ export class Skirmisher {
    * past the foe, and never into it, behind it or into a friend. */
   private slant(
     me: At,
-    foe: At,
+    foe: Foe,
     side: Facing,
     others: At[],
     home: At,
@@ -311,7 +320,7 @@ export class Skirmisher {
    * where the foe would hide it from us. */
   private pick(
     me: At,
-    foe: At,
+    foe: Foe,
     { at, roam, reach }: Ground,
     apart: number,
     others: At[],
@@ -344,7 +353,7 @@ export class Skirmisher {
     );
   }
 
-  private free(me: At, foe: At, spot: At, others: At[]) {
+  private free(me: At, foe: Foe, spot: At, others: At[]) {
     return (
       !behindBoss(spot, [foe]) &&
       others.every((o) => far(spot, o) > APART.friend) &&
@@ -353,7 +362,7 @@ export class Skirmisher {
   }
 
   /** The spots a stroll round its foe would take it to, either way. */
-  private round(me: At, foe: At): At[] {
+  private round(me: At, foe: Foe): At[] {
     const turned = ROUND.least + this.roll() * ROUND.more,
       first = this.roll() < 0.5 ? 1 : -1;
     return [first, -first].map((side) => {
