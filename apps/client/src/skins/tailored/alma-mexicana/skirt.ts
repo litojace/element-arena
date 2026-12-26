@@ -9,6 +9,8 @@ import { sideOf, type Side } from "./garment";
 /** A full skirt from the waist to the ankles, gathered at the waist. */
 export interface Skirt {
   cloth: Fabric;
+  /** Its name among the body's gradients, where a costume has two tiers. */
+  name?: string;
   /** Its waist and its hem, and how far the hem stands out on each side. */
   waist?: number;
   hem?: number;
@@ -33,7 +35,7 @@ export const skirtDrape = (
   ]);
 };
 export const skirt = (k: Kit, dir: RedesignView, made: Skirt) => {
-  const { cloth, waist = 141, hem = 165, sewnOn } = made,
+  const { cloth, name = "", waist = 141, hem = 165, sewnOn } = made,
     on = skirtDrape(dir, made);
   const side = (u: number): Pt[] => on.down(u, waist, hem);
   // The hem dips where each fold comes down.
@@ -46,11 +48,11 @@ export const skirt = (k: Kit, dir: RedesignView, made: Skirt) => {
   const [a, b] = WAIST[sideOf(dir)];
   return k.form(
     shape,
-    clothFill(k, "skirt", cloth, [a, waist, b, hem]),
+    clothFill(k, `${name}skirt`, cloth, [a, waist, b, hem]),
     (sewnOn?.(k, on, dir) ?? "") +
       [-0.72, -0.4, -0.1, 0.22, 0.5, 0.78]
         .map((u, i) =>
-          fold(k, `s${i}`, on.down(u, waist + 2, hem + 3), 5.4, cloth, {
+          fold(k, `${name}s${i}`, on.down(u, waist + 2, hem + 3), 5.4, cloth, {
             depth: 0.5,
             crease: 0.9,
           }),
@@ -58,7 +60,7 @@ export const skirt = (k: Kit, dir: RedesignView, made: Skirt) => {
         .join("") +
       fading(
         k,
-        "sfar",
+        `${name}sfar`,
         on.down(0.99, waist, hem + 4),
         12,
         cloth.deep,
