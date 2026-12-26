@@ -466,9 +466,11 @@ export class Fx {
   /**
    * So that what an effect stands up can keep clear of them (see stand). Only
    * those this screen shows: snow parting round nobody gives away who hides.
+   * `but` leaves one out, by id.
    */
-  *fighters() {
-    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
+  *fighters(but?: string) {
+    for (const [id, at] of this.drawnAt)
+      if (id !== but && !this.hidden.has(id)) yield at;
   }
 
   /**

@@ -2,7 +2,7 @@ import { BOLT_BURN } from "./floor-marks/looks/lightning";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { fxFor } from "./fx-engine";
-import type { FxKit } from "./fx-kits";
+import type { FxKit, HitShot } from "./fx-kits";
 import { electromagnet } from "./ultimate-fx/electromagnet";
 /**
  * What still wears the electric element's shared drawings: the jump drill's
@@ -166,10 +166,9 @@ export function electricHit(
   x: number,
   y: number,
   color: number,
-  shot: (ms: number, draw: (k: number) => void) => void,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 18;
+  const fx = fxFor(scene);
   fx.burst({
     x,
     y,
@@ -184,7 +183,8 @@ export function electricHit(
     grav: 1000,
     drag: 2,
   });
-  shot(fx.reduced ? 140 : 360, (k) => {
+  shot(fx.reduced ? 140 : 360, (k, x, y) => {
+    const cy = y - 18;
     fx.glow(x, cy, 40 * (1 - k * 0.5), color, 0.8 * (1 - k));
     fx.glow(x, cy, 14, WHITE, Math.max(0, 1 - k * 2.5));
     const seed = Math.floor((k * 360) / 45);
