@@ -13,9 +13,11 @@ import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
+drawOlder("lumoth-nova-vanguard", "terradon-nova-vanguard");
 
 type View = "down" | "left" | "right" | "up";
 const part = (

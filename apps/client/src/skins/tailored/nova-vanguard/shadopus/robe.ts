@@ -25,7 +25,9 @@ const fish = (way: 1 | -1) =>
 const sonar = (dir: RedesignView) => {
   const on = ROBE.on[sideOf(dir)],
     { x, y } = on.spot(FRONT[dir], dir === "up" ? 134 : 142),
-    half = dir === "left" ? 0.78 : 1;
+    half = dir === "left" ? 0.78 : 1,
+    // On the same side of it from behind.
+    way = dir === "up" ? -1 : 1;
   const ring = (r: number, color: string, wide: number) =>
     lightSeam(
       `M${(x - r * half).toFixed(1)} ${y}A${(r * half).toFixed(1)} ${r} 0 1 1 ${(x + r * half).toFixed(1)} ${y}A${(r * half).toFixed(1)} ${r} 0 1 1 ${(x - r * half).toFixed(1)} ${y}`,
@@ -38,14 +40,20 @@ const sonar = (dir: RedesignView) => {
     ring(16.4, "#7fe0cf", 1.7) +
     ring(8, SONAR, 2) +
     line(
-      `M${x} ${y}L${(x + 17 * half).toFixed(1)} ${y - 14}`,
+      `M${x} ${y}L${(x + 17 * half * way).toFixed(1)} ${y - 14}`,
       SONAR,
       1.6,
       0.8,
     ) +
     dot(x, y, 2.4, 2.4, "#ffffff") +
-    sewn(fish(1), on.spot(FRONT[dir] + 0.5, 137)) +
-    (dir === "left" ? "" : sewn(fish(-1), on.spot(FRONT[dir] - 0.6, 150), 0.8))
+    sewn(fish(way), on.spot(FRONT[dir] + 0.5 * way, 137)) +
+    (dir === "left"
+      ? ""
+      : sewn(
+          fish(way === 1 ? -1 : 1),
+          on.spot(FRONT[dir] - 0.6 * way, 150),
+          0.8,
+        ))
   );
 };
 export const robe = (k: Kit, dir: RedesignView) =>

@@ -20,6 +20,7 @@ import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
 import { isRedrawn } from "./redrawn-mythicals";
+import { drawOlder } from "./older-drawing";
 
 vi.mock("phaser", () => ({ default: {} }));
 // These tests draw the 2.0 Tidefin beside version 1's.
@@ -55,6 +56,7 @@ function loopIn(svg: string) {
       ]);
   return { cloth, studs };
 }
+drawOlder("tidefin-nova-vanguard", "cindrake-nova-vanguard");
 beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 

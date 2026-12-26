@@ -86,7 +86,7 @@ export const jetBoots = (dir: RedesignView): TailoredLayers => {
       line(`M${x - 12.4} 161Q${x} 164.6 ${x + 12.4} 161`, INK, 6.6) +
       line(`M${x - 12} 161Q${x} 164.6 ${x + 12} 161`, SPACE.base, 4.2) +
       line(`M${x - 12} 160.4Q${x} 164 ${x + 12} 160.4`, COMET, 1.3) +
-      (dir === "up" ? lit(dot(x, 168, 2.6, 2, GOLD.mid), COMET) : ""),
+      (dir === "up" ? dot(x, 168, 2.6, 2, GOLD.mid) : ""),
   });
   return {
     legL: boot("legL", middles[0]),

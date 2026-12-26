@@ -70,6 +70,26 @@ test("props carried over the shoulder stay in sight in every view", async ({
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up float",
+    // Nova Vanguard.
+    "auralynx-nova-vanguard left shield",
+    "cindrake-nova-vanguard left hammer",
+    "coilemur-nova-vanguard left relay-baton",
+    "glacelle-nova-vanguard left spindle",
+    "halcyra-nova-vanguard left wind-vane",
+    "lumoth-nova-vanguard left lamp-staff",
+    "mossloth-nova-vanguard left cloud-jar",
+    "mystowl-nova-vanguard left chart-tube",
+    "mystowl-nova-vanguard left sky-globe",
+    "pangrove-nova-vanguard left buckler",
+    "pyranda-nova-vanguard left ember-flask",
+    "pyranda-nova-vanguard left first-aid",
+    "shadopus-nova-vanguard left sonar-globe",
+    "sunbara-nova-vanguard left small-sun",
+    "terradon-nova-vanguard left greenhouse",
+    "terradon-nova-vanguard left seedling",
+    "voltkit-nova-vanguard left parcel",
+    "voltkit-nova-vanguard left satchel",
+    "wombolder-nova-vanguard left marshal-wand",
   ])
     expect(keys).toContain(key);
   const bad = seen

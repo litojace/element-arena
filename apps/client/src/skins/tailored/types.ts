@@ -94,6 +94,8 @@ export interface TailoredCostume {
   earThrough?: boolean;
   /** Keeps the champion's own crest, which the skin's older drawing takes off. */
   ownCrest?: boolean;
+  /** Takes the crest off where the older drawing keeps it, under a hat. */
+  crestOff?: boolean;
   /**
    * Lays something on the shoulders, over the arms and under the head, from the
    * front and the side (from behind it goes on the body's layer). The rig

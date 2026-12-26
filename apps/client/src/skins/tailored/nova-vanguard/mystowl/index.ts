@@ -30,12 +30,13 @@ export const MYSTOWL: TailoredCostume = {
             ? { under: (k) => skyGlobe(k, dir), over: caps }
             : { over: caps },
       body: {
-        ...(dir !== "up" && {
-          under: (k: Kit) =>
-            chartTube(k, dir) + (dir === "left" ? skyGlobe(k, dir) : ""),
+        ...(dir === "left" && {
+          under: (k: Kit) => chartTube(k, dir) + skyGlobe(k, dir),
         }),
         over: (k) => cloak(k, dir) + (dir === "up" ? chartTube(k, dir) : ""),
       },
+      // From the front it is behind the wings, which are its arms.
+      ...(dir === "down" && { backpiece: { over: (k) => chartTube(k, dir) } }),
       flame: { keep: "", over: (k) => starDial(k, dir) },
     };
   },

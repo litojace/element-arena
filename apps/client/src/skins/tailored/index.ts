@@ -32,6 +32,7 @@ import { SUNBARA } from "./costumes/sunbara";
 import { TERRADON } from "./costumes/terradon";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
+import { NOVA_VANGUARD } from "./nova-vanguard";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -70,3 +71,7 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+
+/** Whole collections, a costume for each champion. */
+for (const [skin, costume] of Object.entries(NOVA_VANGUARD))
+  offerTailored(skin, costume);

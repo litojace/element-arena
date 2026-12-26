@@ -153,7 +153,7 @@ The Abyssal Expedition Epics keep the small glint every Epic has.
 | Terradon  | Hex bulwark ring              |
 | Duskveil  | Echo waves                    |
 | Coilemur  | Flux rings                    |
-| Pyranda   | Medic cross                   |
+| Pyranda   | Flame heart                   |
 | Glacelle  | Frost lattice                 |
 | Halcyra   | Gale vortex                   |
 | Sunbara   | Rising dawn                   |

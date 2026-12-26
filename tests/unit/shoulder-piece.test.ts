@@ -21,8 +21,8 @@ const LOOKS = [
     (s) => s.champion === "terradon" && !isRedrawn(s.id),
   ).map((s) => ({ skin: s.id })),
 ];
-/** Looks with a plank or a shield in that paw, in front of the stone. */
-const HOLDING = ["terradon-nova-vanguard", "terradon-hero-squad"];
+/** Looks with a shield in that paw, in front of the stone. */
+const HOLDING = ["terradon-hero-squad"];
 /** Its gray stone, by the gradient that paints it in profile. */
 const STONE = /url\(#[^)]*stone\)/;
 

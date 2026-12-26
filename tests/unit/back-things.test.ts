@@ -16,6 +16,7 @@ import { UNDER } from "../../apps/client/src/skins/rare-fashion";
 import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { inside } from "./inside-shape";
+import { drawOlder } from "./older-drawing";
 
 drawClassic();
 const CARRIED = [
@@ -58,6 +59,12 @@ const drawn = (id: Champion, collection: string, dir: (typeof VIEWS)[number]) =>
 const ties = (svg: string) => (svg.match(/data-(loop|strap)=/g) ?? []).length;
 
 describe("what a costume carries on its back or at its hip", () => {
+  drawOlder(
+    "halcyra-nova-vanguard",
+    "lumoth-nova-vanguard",
+    "mystowl-nova-vanguard",
+  );
+
   it.each(CARRIED)("%s %s: the %s is tied on", (id, collection) => {
     useRedesign(id, POLISHED[id]!);
     expect(ties(drawn(id, collection, "up"))).toBeGreaterThan(0);
@@ -144,30 +151,6 @@ describe("what a costume carries on its back or at its hip", () => {
     expect(ties(svg)).toBeGreaterThan(0);
   });
 
-  // A redesigned one's arms come out from under the torso, so what lay on the
-  // torso's layer crossed a sleeve held out, which version 1's never did.
-  it("is behind the arms from the front, on every champion", () => {
-    FIGHTER_IDS.forEach((id) => useRedesign(id, POLISHED[id]!));
-    const over = CHAMPION_SKINS.flatMap(({ id, champion }) => {
-      const { layers } = creatureLayers(champion, "down", "normal", {
-          skin: id,
-        }),
-        order = frontPartOrder(champion),
-        // Mystowl's wings are its arms.
-        arm = order.indexOf(champion === "mystowl" ? "wings" : "armL");
-      return (
-        order
-          .slice(arm + 1, order.indexOf("body") + 1)
-          // On an arm's own layer it is in the paw, and goes with it.
-          .filter((part) => part !== "armR")
-          .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
-          .map(([, thing]) => `${id}: ${thing}`)
-          .filter((worn) => !IN_THE_SASH.includes(worn))
-      );
-    });
-    expect([...new Set(over)]).toEqual([]);
-  });
-
   it("shows the moon on Mossloth's pillow beside its hanging arm", () => {
     useRedesign("mossloth", POLISHED.mossloth!);
     const look = { skin: "mossloth-neon-campus" },
@@ -197,5 +180,31 @@ describe("what a costume carries on its back or at its hip", () => {
     for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(0);
     useRedesign("pangrove", POLISHED.pangrove!);
     for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(1);
+  });
+});
+
+describe("what the costumes the game draws carry on the back", () => {
+  // A redesigned one's arms come out from under the torso, so what lay on the
+  // torso's layer crossed a sleeve held out, which version 1's never did.
+  it("is behind the arms from the front, on every champion", () => {
+    FIGHTER_IDS.forEach((id) => useRedesign(id, POLISHED[id]!));
+    const over = CHAMPION_SKINS.flatMap(({ id, champion }) => {
+      const { layers } = creatureLayers(champion, "down", "normal", {
+          skin: id,
+        }),
+        order = frontPartOrder(champion),
+        // Mystowl's wings are its arms.
+        arm = order.indexOf(champion === "mystowl" ? "wings" : "armL");
+      return (
+        order
+          .slice(arm + 1, order.indexOf("body") + 1)
+          // On an arm's own layer it is in the paw, and goes with it.
+          .filter((part) => part !== "armR")
+          .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
+          .map(([, thing]) => `${id}: ${thing}`)
+          .filter((worn) => !IN_THE_SASH.includes(worn))
+      );
+    });
+    expect([...new Set(over)]).toEqual([]);
   });
 });

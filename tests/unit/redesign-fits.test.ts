@@ -42,9 +42,11 @@ import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import type { Kit } from "../../apps/client/src/skins/modern-designs";
 import { malletHead } from "../../apps/client/src/skins/legend-details";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
+drawOlder("pyranda-nova-vanguard");
 
 /** The skins that hand Pyranda something in place of its chestnut. */
 const PAW_ITEMS = [

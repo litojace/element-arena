@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
 
 afterEach(() => useRedesign("astrabun", null));
+drawOlder("astrabun-nova-vanguard");
 
 const VIEWS = ["down", "left", "up"] as const;
 const arm = (skin: string | null, view: (typeof VIEWS)[number]) =>

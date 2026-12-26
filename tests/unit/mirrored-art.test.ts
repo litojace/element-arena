@@ -79,7 +79,7 @@ describe("a weapon on the back", () => {
   });
 
   it("has a texture for each view where a costume puts its own there", () => {
-    expect(bladesOf("nova-vanguard")).toHaveLength(4);
+    expect(bladesOf("sky-pirates")).toHaveLength(4);
   });
 
   it("has its own texture when the view it mirrors isn't asked for", () => {

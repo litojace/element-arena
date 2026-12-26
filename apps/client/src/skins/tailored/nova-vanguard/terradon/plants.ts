@@ -86,7 +86,7 @@ export const dome = (k: Kit, half: number, tall: number) => {
       STEEL.mid,
       ' stroke-width="1.8"',
     ) +
-    lit(dot(0, -tall - 1, 1.9, 1.6, SPROUT), SPROUT)
+    dot(0, -tall - 1, 1.9, 1.6, SPROUT)
   );
 };
 /** Two leaves of its cap, and the light between them. */

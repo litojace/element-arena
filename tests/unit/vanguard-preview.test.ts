@@ -8,6 +8,7 @@ import {
   heroPreviewLayers,
   heroPreviewSvg,
 } from "../../apps/client/src/skins/hero-fashion-preview";
+import { drawOlder } from "./older-drawing";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs = ["down", "left", "right", "up"] as const;
@@ -15,6 +16,8 @@ const paths = (svg: string) =>
   [...svg.matchAll(/\sd="([^"]+)"/g)].map((m) => m[1]);
 
 describe("Nova Vanguard review art", () => {
+  drawOlder(...ids.map((id) => `${id}-nova-vanguard`));
+
   it("covers the full roster with individual costumes and multiple articulated pieces", () => {
     expect(Object.keys(HERO_PREVIEWS).sort()).toEqual([...ids].sort());
     expect(new Set(Object.values(HERO_PREVIEWS).map((d) => d.name)).size).toBe(

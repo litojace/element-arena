@@ -62,6 +62,8 @@ const peakedCap = (k: Kit, dir: RedesignView) =>
  * in a double-breasted long coat with a vane at its shoulder.
  */
 export const HALCYRA: TailoredCostume = {
+  // Its sighting lens would lie over the cap.
+  crestOff: true,
   dress: ({ dir }) => ({
     ...captainsWings(dir),
     body: {
