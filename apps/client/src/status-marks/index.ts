@@ -1,8 +1,8 @@
 import type Phaser from "phaser";
 import type { Status, StatusKind } from "@arena/shared";
-import type { Facing } from "../../animation/controller";
-import { PresenceFades } from "../../animation/presence-fade";
-import type { Fx } from "../../fx-engine";
+import type { Facing } from "../animation/controller";
+import { PresenceFades } from "../animation/presence-fade";
+import type { Fx } from "../fx-engine";
 import { drawQuestions } from "./confused";
 import { chilled, drawIce, type Side } from "./frozen";
 import type { Marked } from "./marked";
@@ -76,9 +76,9 @@ export class StatusMarks {
     return lit;
   }
 
-  /** The tint a frozen fighter's art takes: none when it isn't. */
-  static tint(freeze: number) {
-    return freeze > 0 ? { tint: chilled(freeze) } : {};
+  /** The tint a frozen fighter's art takes, over the one it has if any. */
+  tint(freeze: number, own?: number) {
+    return freeze > 0 ? { tint: chilled(freeze, own) } : {};
   }
 
   /** Rime on a rig posed this frame. */

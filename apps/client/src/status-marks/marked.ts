@@ -1,5 +1,5 @@
-import { STAND_STEP } from "../../fx-engine";
-import type { Pt } from "../../ultimate-fx/solids";
+import { STAND_STEP } from "../fx-engine";
+import type { Pt } from "../ultimate-fx/solids";
 
 /** A fighter with a mark on, as the marks need to know it this frame. */
 export interface Marked {

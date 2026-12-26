@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { sizeByResolution } from "../../animation/rig-textures";
+import { sizeByResolution } from "../animation/rig-textures";
 
 /**
  * Rime on a frozen fighter: a band of blue-white along whatever faces up and

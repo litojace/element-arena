@@ -1,9 +1,9 @@
-import { mixColour } from "../../animation/colour-cycle";
-import type { Fx } from "../../fx-engine";
-import { TAU, type G } from "../../fx-kits";
-import { BandShape } from "../../graphics-list/band-shape";
-import { StillDrawings } from "../../graphics-list/still-drawings";
-import { SQ, leaf, type Pt } from "../../ultimate-fx/solids";
+import { mixColour } from "../animation/colour-cycle";
+import type { Fx } from "../fx-engine";
+import { TAU, type G } from "../fx-kits";
+import { BandShape } from "../graphics-list/band-shape";
+import { StillDrawings } from "../graphics-list/still-drawings";
+import { SQ, leaf, type Pt } from "../ultimate-fx/solids";
 import { BEFORE, BEHIND, bend, type Marked } from "./marked";
 
 /**

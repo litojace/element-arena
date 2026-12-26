@@ -4,15 +4,15 @@ import { fxFor } from "../../apps/client/src/fx-engine";
 import {
   StatusMarks,
   type Suffering,
-} from "../../apps/client/src/battle/status-marks";
-import { drawQuestions } from "../../apps/client/src/battle/status-marks/confused";
-import { drawIce } from "../../apps/client/src/battle/status-marks/frozen";
+} from "../../apps/client/src/status-marks";
+import { drawQuestions } from "../../apps/client/src/status-marks/confused";
+import { drawIce } from "../../apps/client/src/status-marks/frozen";
 import {
   BEFORE,
   BEHIND,
   type Marked,
-} from "../../apps/client/src/battle/status-marks/marked";
-import { drawRoots } from "../../apps/client/src/battle/status-marks/rooted";
+} from "../../apps/client/src/status-marks/marked";
+import { drawRoots } from "../../apps/client/src/status-marks/rooted";
 import { STAND_STEP } from "../../apps/client/src/fx-engine";
 import { deep, fakeScene } from "./ultimate-scene";
 
@@ -97,12 +97,24 @@ describe("status marks", () => {
   });
 
   it("cool a frozen fighter's colours only a little, its ink still ink", () => {
-    const marks = StatusMarks.tint(1) as { tint: number };
+    const marks = marksOn(),
+      channels = (tint: number) => [16, 8, 0].map((s) => (tint >> s) & 0xff);
     // A tint multiplies: black ink stays black, and no channel loses a fifth.
+    const cold = marks.tint(1).tint!;
+    for (const c of channels(cold)) expect(c).toBeGreaterThan(0xff * 0.8);
+    expect(marks.tint(1)).not.toHaveProperty("wash");
+    expect(marks.tint(0)).toEqual({});
+  });
+
+  it("cool an Echo from its own shade, never back to plain first", () => {
+    const marks = marksOn(),
+      shade = 0x9a7fd0;
+    expect(marks.tint(0.001, shade).tint).toBe(shade);
+    const cold = marks.tint(1, shade).tint!;
     for (const shift of [16, 8, 0])
-      expect((marks.tint >> shift) & 0xff).toBeGreaterThan(0xff * 0.8);
-    expect(marks).not.toHaveProperty("wash");
-    expect(StatusMarks.tint(0)).toEqual({});
+      expect((cold >> shift) & 0xff).toBeLessThanOrEqual(
+        (shade >> shift) & 0xff,
+      );
   });
 
   it("keep the question marks clear of the name and bar, at every beat", () => {

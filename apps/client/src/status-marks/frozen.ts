@@ -1,9 +1,9 @@
-import { mixColour } from "../../animation/colour-cycle";
-import type { Fx } from "../../fx-engine";
-import type { G } from "../../fx-kits";
-import { StillDrawings } from "../../graphics-list/still-drawings";
-import { iceTones, spike } from "../../fx-bits/crystal";
-import { SQ } from "../../ultimate-fx/solids";
+import { mixColour } from "../animation/colour-cycle";
+import type { Fx } from "../fx-engine";
+import type { G } from "../fx-kits";
+import { StillDrawings } from "../graphics-list/still-drawings";
+import { iceTones, spike } from "../fx-bits/crystal";
+import { SQ } from "../ultimate-fx/solids";
 import { BEFORE, BEHIND, type Marked } from "./marked";
 
 /**
@@ -83,4 +83,13 @@ export function drawIce(fx: Fx, m: Marked, lit: number, tall: Side) {
 
 /** What the cold takes out of its colours; its ink stays ink. */
 const CHILL = 0xd2ebff;
-export const chilled = (lit: number) => mixColour(0xffffff, CHILL, lit);
+/** The tint `own` (none: its own colours), `lit` of the way into the cold. */
+export const chilled = (lit: number, own = 0xffffff) =>
+  mixColour(own, multiplied(own, CHILL), lit);
+
+/** Two tints, one over the other. */
+function multiplied(a: number, b: number) {
+  const at = (shift: number) =>
+    Math.round((((a >> shift) & 0xff) * ((b >> shift) & 0xff)) / 0xff) << shift;
+  return at(16) | at(8) | at(0);
+}

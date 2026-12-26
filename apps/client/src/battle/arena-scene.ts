@@ -117,7 +117,7 @@ import {
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
-import { StatusMarks } from "./status-marks";
+import type { StatusMarks } from "../status-marks";
 import {
   canBasic,
   canCastSkill,
@@ -1567,7 +1567,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
-    this.statusMarks = new StatusMarks(this);
+    this.statusMarks = new kit.StatusMarks(this);
     kit
       .fxFor(this)
       .setFighters(
@@ -2825,12 +2825,15 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           return caster && moveColorOf(caster);
         },
       });
+      // Spire Echoes: the champion in a dark violet shade (pale on
+      // zone 3's dark court).
+      const echo = serverPlayer.echo
+        ? spireEchoTint(this.spireView?.zone)
+        : undefined;
       const pose = {
         hp: p.hp,
-        // Spire Echoes: the champion in a dark violet shade (pale on
-        // zone 3's dark court).
-        ...(serverPlayer.echo ? spireEchoTint(this.spireView?.zone) : {}),
-        ...StatusMarks.tint(marks.freeze),
+        ...echo,
+        ...this.statusMarks.tint(marks.freeze, echo?.tint),
         look: p.raidLook,
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),

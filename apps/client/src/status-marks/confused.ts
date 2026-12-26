@@ -1,6 +1,6 @@
-import type { Fx } from "../../fx-engine";
-import type { G } from "../../fx-kits";
-import type { Pt } from "../../ultimate-fx/solids";
+import type { Fx } from "../fx-engine";
+import type { G } from "../fx-kits";
+import type { Pt } from "../ultimate-fx/solids";
 import type { Marked } from "./marked";
 
 /**
