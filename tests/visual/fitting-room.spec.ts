@@ -843,9 +843,8 @@ for (const size of [SIZES[0], SIZES[2]])
 // middle, unless the right-hand rail has buttons beside its body (a
 // Mythical's awakening stages), when it stands in the room left of the
 // rail. Moved left with only Entrance and Victory in the corner above its
-// head, it just looked off-centre. A Legendary, with its Ultimate as a third
-// icon there and no stages, stands in the middle too (owner, 15 Dec: it
-// stood left like a Mythical's).
+// head, it just looked off-centre. A Legendary, which has no stages, stands
+// in the middle too (owner, 15 Dec: it stood left like a Mythical's).
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
   SIZES[2],
@@ -882,14 +881,11 @@ for (const size of [
         if (size.name.endsWith("island")) await setInsets(page, ISLAND);
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         await expect(page.locator(".fit-live")).toBeVisible();
-        // The stage picker is a Mythical's alone; a Legendary has the
-        // Ultimate's icon too.
+        // The stage picker is a Mythical's alone.
         await expect(page.locator(".fit-awaken .ui-btn")).toHaveCount(
           look === "mythical" ? 3 : 0,
         );
-        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(
-          look === "plain" ? 2 : 3,
-        );
+        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(2);
         await settle(page);
         const dx = await page.evaluate(() => {
           const stage = document
