@@ -158,6 +158,46 @@ describe("the push a snapshot's hits gave another fighter", () => {
     expect(drags[1].push).toBeGreaterThan(250);
   });
 
+  it("is none for a raid boss, which its fight alone moves, nor for a dash", () => {
+    const raid = { raid: {} } as Partial<Snapshot>;
+    const boss = duel();
+    const was = { ...copy(boss.arena), ...raid },
+      seen = boss.arena.serial;
+    boss.target.raidBoss = true;
+    boss.arena.damage(boss.target, 1, "foe", CHARACTERS.tidefin.basic);
+    boss.target.x += 24; // its own charge
+    const now = { ...copy(boss.arena), ...raid };
+    expect(
+      measuredPushes(
+        was,
+        now,
+        now.events.filter((e) => e.id > seen),
+      ),
+    ).toBeUndefined();
+
+    const { arena, target } = duel();
+    submit(arena, target, { dx: 1, dash: true, aimX: 1200, aimY: 370 });
+    for (let i = 0; i < 6; i++) {
+      const before = { ...copy(arena), ...raid },
+        from = arena.serial;
+      // Struck by plain damage before its step, or after it.
+      if (i % 2) arena.damage(target, 1, "foe");
+      submit(arena, target, { dx: 1, aimX: 1200, aimY: 370 });
+      arena.tick();
+      if (!(i % 2)) arena.damage(target, 1, "foe");
+      const after = { ...copy(arena), ...raid };
+      expect(after.players[1].x - before.players[1].x).toBeGreaterThan(5);
+      expect(
+        measuredPushes(
+          before,
+          after,
+          after.events.filter((e) => e.id > from),
+        ),
+        `tick ${i}`,
+      ).toBeUndefined();
+    }
+  });
+
   it("is none for a fighter that blinked or was swapped in the same tick", () => {
     const { arena, target } = duel();
     const { push } = read(arena, () => {

@@ -10,6 +10,13 @@ import { openStage, play, type Drawn } from "../../scripts/push-clip/stage";
  */
 const FPS = 60;
 
+// A phone: with a mouse, your aim would follow it while a cast winds up.
+test.use({
+  viewport: { width: 844, height: 390 },
+  isMobile: true,
+  hasTouch: true,
+});
+
 /** The frames that moved the pushed fighter, and by how far. */
 function moves(drawn: Drawn[]) {
   return drawn
@@ -37,7 +44,6 @@ for (const { name, least, longest, stops = 1 } of [
   test(`${name}: the pushed fighter slides to where the server put it`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
     await page.clock.install();
     const scene = SCENES[name];
     await openStage(page, scene, { latency: 40, jitter: 0 });
@@ -65,7 +71,6 @@ for (const { name, least, longest, stops = 1 } of [
   });
 
 test("a runner slides on still feet, then runs on", async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 });
   await page.clock.install();
   const scene = SCENES.runner;
   await openStage(page, scene, { latency: 40, jitter: 0 });

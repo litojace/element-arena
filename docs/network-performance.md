@@ -623,12 +623,17 @@ before its push, so what lies between it and the next hit, or where the
 fighter ended up less its own step, is the push, whatever gave it
 (`networking/measured-push.ts`). It is taken out of the played-back positions
 (`networking/interpolation.ts`) and drawn apart from the moment the leap would
-have begun. A blink, a swap, a dash, a respawn, a pull (toward whoever dealt
-it) and a fighter held in a grab are drawn as before.
+have begun. Pulls slide too (Magnet Lash, Live Wire's yank, Electromagnet's tugs),
+and so does Kraken Grasp's drag to the arm; its splash, sound and "wall slam"
+wait for the hurled body to land (`onceThere`). A blink, a swap, a dash, a
+respawn, a fighter held in a grab and raid bosses are drawn as before.
 
-What sits on the body goes with it: name, bar, marks, rings, shadow, pet, the
-drawn part of the hit (`HitShot`), and the damage number and combo word
-(`battle/ride-slide.ts`). Sparks that fly off stay where the hit landed. While
+What sits on the body goes with it: name, bar, marks, rings, shadow, the drawn
+part of the hit (`HitShot`), and the damage number and combo word, also those
+of a hit that lands while an earlier push still slides it, ahead of which the
+server already has it (`struckBody`, `battle/ride-slide.ts`). A pet runs after
+its fighter, as before. A wire or tentacle ends on the body it holds, on the
+same frame: `ArenaScene.place` moves everyone before anyone is drawn. Sparks that fly off stay where the hit landed. While
 it slides a fighter keeps the way it faced and its feet are still
 (`ArenaScene.beingPushed`), unless it attacks. The blow that ends a round
 slides its victim too, your own fighter included, once the hit-stop is over
@@ -653,6 +658,8 @@ World px a drawn frame, steady snapshots (up to 45 ms late: the same slide,
 |                    | 60              | 60 153 86 | 56 47 45 39 31 28 22 16 11 6 1 |
 | Into the edge, 140 | 60              | 28 72 40  | 34 28 25 20 15 11 6 2          |
 | Tide Needle, 20    | 60              | 7 10 3    | 6 5 4 3 2 1                    |
+| Magnet Lash, 296   | 60              | 67 151 79 | 55 46 44 38 31 27 22 16 11 5 1 |
+| Live Wire, 210     | 60              | 58 101 52 | 38 36 32 25 22 18 12 9 4       |
 
 A 120 Hz screen shows the 60 row: a fight draws 60 frames a second at most.
 Measured and filmed with `scripts/push-clip`; held by

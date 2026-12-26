@@ -5,6 +5,7 @@ import {
   type Snapshot,
   type Vec,
 } from "../../../../packages/shared/src/index";
+import { isAnchored } from "../../../../packages/shared/src/raid";
 import { abilityNamed, hitMoves } from "./abilities";
 
 /**
@@ -15,13 +16,13 @@ import { abilityNamed, hitMoves } from "./abilities";
  * the fighter ended up) is that hit's push, whatever gave it: a skill's
  * knockback, its burst, a pull, a combo's extra, a boss, a hazard, cut short
  * by a wall or not. A grab moves its target too, from where it stood to the
- * thrower's arm, the tick it takes hold. Every other fighter's push is drawn as a slide from this
- * (interpolation.ts). Your own is worked out ahead of it (expected-push.ts),
- * because its inputs are replayed.
+ * thrower's arm, the tick it takes hold. Every other fighter's push is drawn
+ * as a slide from this (interpolation.ts). Your own is worked out ahead of it
+ * (expected-push.ts), because its inputs are replayed.
  *
- * Left out, so they are drawn as they come: a fighter already held (it goes
- * with the thrower), a swap, blink or rewind in the same tick, and the
- * fighter's own steps.
+ * Left out, so they are drawn as they come: a raid boss (no hit moves it), a
+ * fighter already held (it goes with the thrower), a swap, blink or rewind in
+ * the same tick, and the fighter's own steps.
  */
 
 /** Shorter than this it is a step, not a push worth sliding (world px). */
@@ -67,7 +68,7 @@ export function measuredPushes(
   for (const [id, on] of hits) {
     const before = fighter(was, id),
       after = fighter(now, id);
-    if (!before || !after || held.has(id)) continue;
+    if (!before || !after || held.has(id) || isAnchored(after)) continue;
     const push = pushOf(before, after, on, now, fresh);
     if (push) add(id, push);
   }
