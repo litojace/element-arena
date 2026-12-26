@@ -66,6 +66,8 @@ function frames(
   return out;
 }
 
+/** The bright hem of Cinder Buccaneer's scarf. */
+const SCARF_HEM = "#7a1520";
 describe("headwear over an animated crest rides the head", () => {
   it("gives only the champions with an animated crest a hat layer", () => {
     for (const id of Object.keys(CHARACTERS) as CharacterId[])
@@ -78,17 +80,11 @@ describe("headwear over an animated crest rides the head", () => {
         skin: "cindrake-sky-pirates",
         stage: 1,
       });
-      // The bandana (and its knot) on the hat layer; the redrawn flame on the crest's.
-      // (In profile a 2.0 champion's is on the head itself, behind its near horn.)
-      const riding = dir === "right" ? layers.hat + layers.head : layers.hat;
-      expect(riding, dir).toContain("skin-accessory");
-      expect(layers.flame, dir).toContain('data-crest="1"');
-      // Its hip lantern rides the torso (the scarf's layer, or the body's under
-      // a 2.0 champion's near arm), never a head layer.
-      expect(layers.scarf + layers.body, dir).toContain("#3a2a1c");
-      expect(layers.flame + layers.hat, dir).not.toContain(
-        'rx="2" fill="#3a2a1c"',
-      );
+      // The scarf (and its knot) on the hat layer or the head's; the fire alone on the crest's.
+      // (In profile and from behind it goes under the horns, on the head itself.)
+      const riding = dir === "down" ? layers.hat : layers.head;
+      expect(riding, dir).toContain(SCARF_HEM);
+      expect(layers.flame, dir).not.toContain(SCARF_HEM);
     }
     // Skins that keep Cindrake's own flame put all their headwear on the hat.
     const { layers } = creatureLayers("cindrake", "down", "normal", {

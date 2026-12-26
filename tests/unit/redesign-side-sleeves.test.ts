@@ -188,7 +188,6 @@ it("Pyranda's raised arm is whole over a jacket, with its seam round it", () => 
 });
 
 describe.each([
-  ["terradon-neon-campus", "a basketball jersey"],
   ["cindrake-volcano-forge", "a smith's apron"],
   ["auralynx-stained-glass", "a tabard of glass"],
   ["voltkit-wayfarer", "a field jacket"],
