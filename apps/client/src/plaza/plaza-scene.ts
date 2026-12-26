@@ -125,6 +125,7 @@ import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
 import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
+  idOf,
   paintRigsAhead,
   plazaRig,
   plazaRigsRunning,
@@ -202,7 +203,7 @@ import {
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
 import { petMoves } from "../pets/pet-rig";
-import { createFightView } from "./plaza-fight-view";
+import { createFightView, type FightFrame } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
@@ -224,6 +225,7 @@ import {
   fishingLineZone,
   FISH_SPOT,
   createFishing,
+  type FightView,
 } from "./plaza-fishing";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
@@ -2266,6 +2268,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     },
   });
   const fightView = createFightView();
+  /** Pictures and tests only: the fight as if at this moment (holdFight). */
+  let heldFight: FightView | null = null;
   /** Where the fight's gauge stands: over the Leave button (measured once
    * as the fight starts, never per frame). */
   let fightRoom = { gx: 0, gy0: 0, gy1: 0 };
@@ -2274,8 +2278,18 @@ export function openPlaza(options: PlazaScreenOptions) {
     label: spotLabel(FISH_SPOT),
     act: () => enterFishing(),
   });
-  /** Walking out onto the dock for fishing: turn to the water on arrival. */
-  let toDock = false;
+  /** What the close-up is drawn with now, `k` (0..1) of the way in. */
+  const fightFrame = (k: number): FightFrame => ({
+    w: NW,
+    h: NH,
+    ratio: PS,
+    time: T,
+    night: night(),
+    low,
+    calm: reduced,
+    room: fightRoom,
+    k,
+  });
   function enterFishing() {
     if (fishing.active) return;
     standStill();
@@ -2288,7 +2302,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     // pressed Fish.
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
-    toDock = true;
     screen.focus({ preventScroll: true });
   }
   function exitFishing() {
@@ -2331,7 +2344,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     layer.classList.toggle("fishing", on);
     layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
     need("pz-fishhud").hidden = !on;
-    if (!on) return;
+    if (!on) {
+      fightView.release();
+      return;
+    }
+    // The close-up's scene, put together while the line is out, so a bite
+    // finds it ready.
+    if (fishing.phase === "wait") fightView.prepare(fightFrame(1));
     // A new cast puts the last catch's card away (it would hide the "!").
     if (fishing.phase === "cast") catchCard.putAway();
     const b = fishing.button(),
@@ -4316,6 +4335,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
     else drawFigure(g, b.look);
+    if (b === P && !photo) fishing.drawHeld(g, idOf(b.character), b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4458,6 +4478,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     b.rigStep = step; // (tests)
+    if (b === P) fishing.poseHands(rig.id, b.pose);
     return { pose: b.pose, step };
   }
   /**
@@ -4485,6 +4506,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
       b.gaitPose ?? restPose(),
     );
+    if (b === P && view === "down") fishing.poseHands(rig.id, b.gaitPose);
     return { rig, pose: b.gaitPose };
   }
   function drawBall(g: CanvasRenderingContext2D) {
@@ -5599,7 +5621,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
     for (const i of sorted) i.draw();
-    if (!photo) fishing.drawRod(g, P);
+    if (!photo) fishing.drawLine(g, P);
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
@@ -5673,7 +5695,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.globalAlpha = 1;
       }
     }
-    if (!photo) fishing.drawCatch(g, P);
+    if (!photo) fishing.drawCatch(g);
     // day / night grading and lights
     const n = night();
     // Golden hour: the late sun warms the whole square.
@@ -5770,6 +5792,8 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
       drawTreeButterflies(g, TREES, time, seen);
     }
+    // Last: the one thing a player waits for reads the same at any hour.
+    if (!photo) fishing.drawSignal(g, P);
   }
   function starSkin(b: Figure) {
     return b.skin?.skin ? (options.skinName(b.skin.skin) ?? "") : "";
@@ -6152,11 +6176,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
-      if (toDock && (!fishing.active || !target)) {
-        // On the dock: face the water, where the line goes.
-        if (fishing.active) P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
-        toDock = false;
-      }
+      // On the dock: face the water, where the line goes. Every frame: you
+      // are drawn from the body as stepped (showBody), which still faces the
+      // way it last walked.
+      if (fishing.active && !target)
+        P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
       if (near) {
         if (ib.dataset.id !== near.id) {
           ib.dataset.id = near.id;
@@ -6223,9 +6247,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.imageSmoothingQuality = "high";
     // A hooked fish's fight: its close-up comes in over the Plaza, then
     // stands in for it (one scene to paint, not two).
-    const fv = fishing.fightView();
+    const live = fishing.fightView(),
+      fv = live && (heldFight ?? live);
     if (fv && fv.t >= FIGHT_IN_SECONDS) {
-      fightView.draw(ctx, fv, NW, NH, T, low, fightRoom, 1, PS, night());
+      fightView.draw(ctx, fv, fightFrame(1));
       return;
     }
     ctx.fillStyle = "#24452a";
@@ -6237,19 +6262,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     drawWorld(ctx, T);
     ctx.restore();
     drawVignette(ctx, NW, NH);
-    if (fv)
-      fightView.draw(
-        ctx,
-        fv,
-        NW,
-        NH,
-        T,
-        low,
-        fightRoom,
-        fv.t / FIGHT_IN_SECONDS,
-        PS,
-        night(),
-      );
+    if (fv) fightView.draw(ctx, fv, fightFrame(fv.t / FIGHT_IN_SECONDS));
+    else fightView.fadeOut(ctx, fightFrame(1));
   }
 
   /* ---------- size, enter, leave ---------- */
@@ -6917,6 +6931,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */
       holdFishLanding: (on: boolean) => fishing.holdLanding(on),
+      /** Draw the fight at this moment, whatever the real one does (null:
+       * the real one again). Drawing only: scripts/fishing-scene. */
+      holdFight: (v: FightView | null) => (heldFight = v),
       get fishingMode() {
         return {
           active: fishing.active,

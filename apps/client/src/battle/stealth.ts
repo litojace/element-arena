@@ -1,4 +1,4 @@
-import { TEAMUP, type Fighter, type GameEvent, type Vec } from "@arena/shared";
+import type { Fighter, GameEvent, Vec } from "@arena/shared";
 
 /** Whose screen it is, and who is on their side. */
 export interface Viewer {
@@ -73,15 +73,15 @@ export function rayEnd(
 }
 
 /**
- * The two partners of a 2v2 side a team-up link is drawn between: standing
- * close together, and both of them on this screen.
+ * The two partners of a 2v2 side, if this screen shows both of them: what a
+ * team-up link (team-link.ts) may be drawn between.
  */
-export function linkedPair(
+export function shownPair(
   viewer: Viewer,
   side: readonly Fighter[],
 ): [Fighter, Fighter] | undefined {
-  const [a, b, ...more] = side.filter((p) => p.hp > 0 && !p.out);
+  const [a, b, ...more] = side.filter((p) => !p.out);
   if (!a || !b || more.length) return;
   if (hiddenFrom(viewer, a) || hiddenFrom(viewer, b)) return;
-  return Math.hypot(a.x - b.x, a.y - b.y) <= TEAMUP.range ? [a, b] : undefined;
+  return [a, b];
 }

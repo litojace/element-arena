@@ -107,7 +107,8 @@ export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
 /** Every view a fighter is drawn in. */
 const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
 
-const idOf = (character: string) =>
+/** The champion a body is drawn as (Voltkit for one we don't know). */
+export const idOf = (character: string) =>
   (Object.hasOwn(CHARACTERS, character) ? character : "voltkit") as CharacterId;
 const keyOf = (id: CharacterId, look: SkinLook | null, view: PlazaView) =>
   `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${view}`;
@@ -207,11 +208,27 @@ export function plazaRigsRunning(on: boolean) {
     }
 }
 
+/** Art units → px from the feet, unmirrored (`s` and `top` as in
+ *  `drawPlazaRig`). */
+export function rigScale(s: number, top: number) {
+  const A = s / 200,
+    // Vertically, and the art y the feet sit on.
+    Ay = (s * PLAZA_SPRITE_TALL) / 202,
+    ground = -12 + (top * s) / Ay;
+  return {
+    A,
+    Ay,
+    tx: (ax: number) => (ax - 100) * A,
+    ty: (ay: number) => (ay - ground) * Ay,
+  };
+}
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
  * sprite widths (PLAZA_SPRITE_TOP; its 202 units are PLAZA_SPRITE_TALL·s
- * high), mirrored to face right when `face` > 0, as the sprite is.
+ * high), mirrored to face right when `face` > 0, as the sprite is. `only`:
+ * that part by itself, where it is on the whole fighter.
  */
 export function drawPlazaRig(
   g: CanvasRenderingContext2D,
@@ -222,23 +239,21 @@ export function drawPlazaRig(
   s: number,
   top: number,
   face: number,
+  only?: CreaturePart,
 ) {
-  const A = s / 200,
-    // Art units → px vertically, and the art y the feet sit on.
-    Ay = (s * PLAZA_SPRITE_TALL) / 202,
-    ground = -12 + (top * s) / Ay,
+  const { A, Ay, tx, ty } = rigScale(s, top),
     R = 2 * A; // a rig unit is half an art unit
-  const tx = (ax: number) => (ax - 100) * A,
-    ty = (ay: number) => (ay - ground) * Ay;
   g.save();
   g.translate(x, feet);
   if (face > 0) g.scale(-1, 1);
   // The art's own ground shadow stays on the ground through a hop.
-  const sh = rig.shadow;
-  g.fillStyle = "rgba(6,13,36,.25)";
-  g.beginPath();
-  g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
-  g.fill();
+  if (!only) {
+    const sh = rig.shadow;
+    g.fillStyle = "rgba(6,13,36,.25)";
+    g.beginPath();
+    g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
+    g.fill();
+  }
   // The whole fighter: shift, then lean about its middle (between head and
   // hips, as champion-moves' `tilt`), then squash about the feet.
   g.translate(pose.x * R, pose.y * R);
@@ -249,6 +264,7 @@ export function drawPlazaRig(
     g.translate(0, -mid);
   }
   for (const p of rig.parts) {
+    if (only && p.part !== only) continue;
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : p.image;
     if (!im) continue;
     g.save();
