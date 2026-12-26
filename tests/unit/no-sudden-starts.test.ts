@@ -259,13 +259,17 @@ describe("an ultimate's parts, as they begin and end", () => {
   });
 
   it("leave no billow of Voltkit's cloud behind as the rest have gone", () => {
-    for (const apart of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+    // How strong its strongest may still be, so far thinned out.
+    for (const [apart, strongest] of [
+      [0.6, 0.7],
+      [0.7, 0.2],
+      [0.8, 0.02],
+    ]) {
       const { graphics, strengths } = fakeScene({ held: true });
       clouds.thundercloud(graphics(), 0, 0, {
         ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
       });
-      const most = Math.max(0, ...strengths);
-      expect(most, `${apart}`).toBeLessThan(1.02 - (apart - 0.45) ** 2 * 5);
+      expect(Math.max(0, ...strengths), `${apart}`).toBeLessThan(strongest);
     }
   });
 
