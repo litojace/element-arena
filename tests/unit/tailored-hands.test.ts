@@ -9,6 +9,7 @@ import type {
 import {
   closedOn,
   gripOf,
+  gripOn,
 } from "../../apps/client/src/skins/tailored/closed-paw";
 import {
   onOpenPalm,
@@ -71,6 +72,35 @@ describe("a closed paw", () => {
     ["up", "armR", 1, "hidden"],
   ] as const)("%s, %s", (dir, arm, knuckles, tips) => {
     expect(gripOf({ dir, arm })).toEqual({ knuckles, tips });
+  });
+
+  it("takes its place and its lean from a straight thing, thumb to the tip", () => {
+    expect(gripOn([100, 160], [100, 100], 0.25)).toEqual({
+      at: [100, 145],
+      lean: 0,
+    });
+    // Held level, its tip to the viewer's right.
+    expect(gripOn([80, 150], [120, 150], 0.5)).toEqual({
+      at: [100, 150],
+      lean: 90,
+    });
+  });
+
+  it("closes over the cuff, or under it on a handle that goes up behind", () => {
+    const drawnIn = (behindCuff: boolean) => {
+      const layer = closedOn(
+          { dir: "down", arm: "armR" },
+          { fur: FUR, at: [135, 155], lean: 20, wrist: [136, 144], behindCuff },
+          () => "<handle/>",
+        ),
+        k = definitions("cuff");
+      return {
+        under: layer.under!(k).includes("<handle/>"),
+        over: layer.over!(k).includes("<handle/>"),
+      };
+    };
+    expect(drawnIn(false)).toEqual({ under: false, over: true });
+    expect(drawnIn(true)).toEqual({ under: true, over: false });
   });
 
   const drawn = (whose: HandOf) => {
