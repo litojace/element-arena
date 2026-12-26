@@ -33,6 +33,35 @@ describe("the kraken's arm that lets go", () => {
         );
   });
 
+  it("is as thick as it was while its suckers roll over", () => {
+    const { graphics, outlines } = fakeScene(),
+      /** How wide each colour laid along its middle is there. */
+      bands = (bend: number) => {
+        outlines.length = 0;
+        krakenArm(
+          graphics(),
+          {
+            ...{ x: 500, y: 400, toward: 0, long: 140, wide: 16 },
+            ...{ rise: Math.PI / 2, bend, sway: 0, sunk: 0 },
+          },
+          0x7b5be0,
+          1,
+          true,
+        );
+        // Its ink, its body and its belly.
+        return outlines.slice(0, 3).map((o) => {
+          const at = 8,
+            over = o[at]!,
+            under = o[o.length - 1 - at]!;
+          return Math.hypot(over.x - under.x, over.y - under.y);
+        });
+      };
+    const bent = bands(1);
+    for (const bend of [0.1, 0, -0.1])
+      for (const [i, wide] of bands(bend).entries())
+        expect(wide, `band ${i} at bend ${bend}`).toBeCloseTo(bent[i]!, 0);
+  });
+
   it("whips its coils off as thick as they were, not as thin hoops", () => {
     const thick = (grip: number) =>
       Math.max(

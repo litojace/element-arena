@@ -180,10 +180,13 @@ export function krakenArm(
     root = arm[0],
     inner = pose.suckers ?? suckerSide(root, mid, tip),
     tint = (c: number) => mixColour(c, color, 0.16),
-    band = (c: number, from: number, to: number, a = 1) =>
-      g
-        .fillStyle(c, a * alpha)
-        .fillPoints(ribbon(line, from * inner, to * inner), true);
+    band = (c: number, from: number, to: number) =>
+      g.fillStyle(c, alpha).fillPoints(ribbon(line, from, to), true),
+    // Rolling over, its belly comes across the front as wide as it was, and
+    // its back goes round behind: a strip from its far edge, down to nothing.
+    belly = 0.67 * inner,
+    far = inner < 0 ? 0.94 : -0.94,
+    onBack = (share: number) => far * (1 - share * Math.abs(inner));
   g.fillStyle(ARM.ink, alpha).fillPoints(ribbon(line, -1, 1, 3), true);
   g.fillStyle(ARM.ink, alpha).fillEllipse(
     tip.x,
@@ -193,10 +196,10 @@ export function krakenArm(
     10,
   );
   band(tint(ARM.body), -1, 1);
-  band(ARM.belly, 0.34, 1);
-  band(tint(ARM.back), -0.94, -0.3);
+  band(ARM.belly, belly - 0.33, belly + 0.33);
+  band(tint(ARM.back), far, onBack(0.68));
   // Light caught on wet skin: short dashes along its back.
-  const wet = ribbon(line, -0.72 * inner, -0.52 * inner),
+  const wet = ribbon(line, onBack(0.235), onBack(0.45)),
     n = line.length;
   g.fillStyle(ARM.wet, 0.85 * alpha);
   for (const joint of rich ? [2, 5, 9] : [4]) {
