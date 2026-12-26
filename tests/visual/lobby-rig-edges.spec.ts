@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  CHAMPION_QUIPS,
+  type Quip,
+  type QuipMove,
+} from "../../apps/client/src/lobby-quips";
 import { openLobby } from "./helpers";
 import { readFrames } from "./painted-frames";
 
@@ -48,6 +53,33 @@ const CHARACTERS = ["tidefin", "lumoth", "cindrake"];
 /** The friend who wears it (a player's name is 20 letters at most). */
 const wearerOf = (entrance: string) => entrance.replace(/-entrance$/, "");
 const ME = "11111111-1111-4111-8111-111111111111";
+
+/** Your own fighter's moves: a tap plays a line and a move, picked at random
+ *  in the game (lobby-quips.ts). Here each kind has its turn, the victory
+ *  first: its skin's own scene is the tallest there is. */
+const MOVES: QuipMove[] = ["victory", "wave", "jump", "skill3"];
+/** Tap your Voltkit so it says the line of its own that has each move. */
+async function tapThrough(page: Page) {
+  let last: Quip | undefined;
+  for (const move of MOVES) {
+    // As pickQuip chooses: never the last line again.
+    const lines = CHAMPION_QUIPS.voltkit.filter((line) => line !== last),
+      at = lines.findIndex((line) => line.move === move);
+    last = lines[at];
+    await page.evaluate(
+      (share) => {
+        const real = Math.random,
+          // One of its own lines, then which.
+          picks = [0, share];
+        Math.random = () => picks.shift() ?? real();
+        document.getElementById("lobby-fighter-tap")!.click();
+        Math.random = real;
+      },
+      (at + 0.5) / lines.length,
+    );
+    await page.waitForTimeout(2800);
+  }
+}
 
 for (let g = 0; g < ENTRANCES.length; g += 3) {
   const group = ENTRANCES.slice(g, g + 3),
@@ -149,12 +181,13 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         )
         .toBe(true);
       await page.waitForTimeout(4500);
-      if (g === 0)
-        // Your own fighter's moves (a tap plays a line and a move).
-        for (let i = 0; i < 4; i++) {
-          await page.locator("#lobby-fighter-tap").click({ force: true });
-          await page.waitForTimeout(1600);
-        }
+      if (g === 0) {
+        await tapThrough(page);
+        const yours = await page.evaluate(
+          () => (window as any).__states.you as string[],
+        );
+        expect(yours, "its moves").toEqual(expect.arrayContaining(MOVES));
+      }
       const edges = await page.evaluate(() => {
         const w = window as any;
         w.__stopEdges();

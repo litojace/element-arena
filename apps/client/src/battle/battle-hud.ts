@@ -67,6 +67,7 @@ import { skillName, skillTitle } from "../skill-words";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
+import { bindResultsRest } from "./results-rest";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 import { sayReady, syncOpening } from "./say-ready";
 
@@ -138,6 +139,7 @@ export function bindBattleHud(deps: Deps) {
   } = deps);
   bindMatchOverlays(deps, renderBattle);
   bindKnockoutPause(renderBattle);
+  bindResultsRest(syncBattleLoop);
 }
 
 /** The desktop footer: where this is, and what kind of match. */
@@ -494,7 +496,10 @@ export function renderBattle() {
         : HUD.ready,
     );
   }
-  touch.setPair(!!myId && prismCourt(state));
+  touch.setFight({
+    wholeCourt: !!state.raid,
+    pair: !!myId && prismCourt(state),
+  });
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,

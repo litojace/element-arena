@@ -1,9 +1,11 @@
-# Plaza rewards (21 Nov 2026)
+# Plaza rewards (21 Nov 2026, the goal raised 25 Dec)
 
 The owner set the Plaza's daily quests to an even **100 shop coins a day**,
-with "Catch 10 fish" at 30. This note says how the other 70 were split and
-how the Plaza compares with the Lobby's daily missions. Migration
-`20261121180000_plaza_quests_hundred.sql`; the amounts live in
+with "Catch 10 fish" at 30; since 25 Dec the goal pays 30 too, so a day is
+**115** ("The goal quest", below). This note says how the other 70 were split and
+how the Plaza compares with the Lobby's daily missions. Migrations
+`20261121180000_plaza_quests_hundred.sql` and
+`20261225120000_plaza_goal_thirty.sql`; the amounts live in
 `PLAZA_QUESTS` (`packages/shared/src/plaza.ts`), checked against the
 database by `tests/integration/plaza-rewards.test.ts`.
 
@@ -18,6 +20,8 @@ database by `tests/integration/plaza-rewards.test.ts`.
 | 15 cheers on the runway     | Stand on the runway (a cheer about every 0.6 s): under 10 s                                                                           |      15 |  **10** |
 | Use the Photo Spot          | One tap                                                                                                                               |      10 |   **5** |
 | **A day**                   |                                                                                                                                       | **105** | **100** |
+
+(In 21 Nov's numbers: the goal is 30 since 25 Dec.)
 
 The time-gated and skill quests (fish, orbs, lap) went up or stayed; the ones
 done in seconds (cheers, photo) went down.
@@ -34,6 +38,24 @@ cheers and the Photo Spot already pay the least for the least effort (10 and
 5), and fishing (4 of 20 player-days done) and the orbs (10 of 20) are the
 hardest already.
 
+**The goal quest, 25 Dec 2026: 15 → 30 coins.** Orb Ball has four bots since
+that day, two of them keeping goal, and the owner asked for a little more for
+a goal. Still once a day, and nothing for each goal: the pitch is for fun, not
+for farming.
+
+- **What it takes:** a goal comes every 23 to 45 s for somebody who is at the
+  ball, by how well they shoot (docs/orb-ball.md): with the walk there, one or
+  two minutes for a first goal. The same time in a match against people pays
+  about 7 to 13 coins (a win is 20 for about 3 minutes), so the goal is now
+  worth a detour, once.
+- **What it buys:** the 15 more a day are 450 a month: a Common skin (500).
+  A Legendary (5,500) is 48 full Plaza days away, 55 before.
+- **Who gets it:** anybody who goes to the pitch, new players as well: it asks
+  for no level, and either goal counts.
+- **Farming:** once a Pacific day an account (`arena_plaza_days.paid`), only
+  for a goal the server saw that account score. Coins can't be passed on, so a
+  second account earns the first nothing.
+
 ## Next to the Lobby
 
 The Lobby's six daily missions pay 40 (easy), 70 (medium) and 120 (hard),
@@ -42,13 +64,13 @@ matches and raids (`MISSION_COINS`, `COINS.allMissionsBonus` in
 `packages/shared/src/shop.ts`). A PvP win pays 15.
 
 All six Plaza quests take about 15–25 minutes, most of it waiting for an Orb
-Shower and fishing: about **4–6 coins a minute**, against about **7–8** for
-the Lobby's missions. The Plaza pays a little less per minute on purpose, so
+Shower and fishing: about **5–8 coins a minute** (4–6 before the goal paid 30), against about **7–8** for
+the Lobby's missions. The Plaza pays no more per minute on purpose, so
 it stays the place to relax between battles rather than the better way to
 earn. "Catch 10 fish" (30 for about 5 minutes) is level with an easy Lobby
 mission (40 for 2 matches, 6–10 minutes).
 
-Other Plaza coins, outside the 100:
+Other Plaza coins, outside the 115:
 
 - **First catch of each fish:** 5 / 10 / 25 / 50 by rarity, once per fish
   (22 fish since 22 Nov: 8 common, 7 uncommon, 5 rare, 2 legendary, so
@@ -56,7 +78,7 @@ Other Plaza coins, outside the 100:
   175, not the 220 this note used to say).
 
 The wishing fountain (15 a fill, at most 2 fills a day) was taken out on
-23 Nov 2026, so a Plaza day pays at most 100, and the Fish book 335 once, spread over
+23 Nov 2026, so a Plaza day pays at most 115, and the Fish book 335 once, spread over
 weeks: a given rare fish bites about once in 70 casts and each legendary
 about once in 370, by day or by night only, and rarer fish are harder to
 land (`PLAZA_FIGHT` in `packages/shared/src/plaza-fight.ts`).

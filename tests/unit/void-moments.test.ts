@@ -54,12 +54,19 @@ const ctx = (
 const knights = CHAMPION_SKINS.filter((s) => s.collection === "void");
 const goldmends = CHAMPION_SKINS.filter((s) => s.collection === "goldmend");
 
+/** Past the end of the longest of them. */
+const MOMENT_MS =
+  1000 *
+    Math.max(
+      ...[VOID_GATE, VOID_SWORD, MOON_JAR, MENDED_PLATE].map((s) => s.length),
+    ) +
+  300;
 /** Draw calls in each frame after a moment starts, 50 ms apart. */
 function moment(skin: string, stage: number, start: Partial<FxContext>) {
   const front = graphics(),
     back = graphics();
   const calls: number[] = [];
-  for (let t = 0; t <= 2200; t += 50) {
+  for (let t = 0; t <= MOMENT_MS; t += 50) {
     const before = front.count.n + back.count.n;
     drawSkinFx(
       ctx(front.g, back.g, 10_000 + t, t === 0 ? start : {}),

@@ -131,12 +131,12 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "조깅러",
   "plaza.folk.dancer": "댄서",
   "plaza.folk.cafeRegular": "카페 단골",
-  "plaza.folk.photographer": "사진작가",
   "plaza.folk.sightseer": "관광객",
   "plaza.folk.sprinter": "스프린터",
   "plaza.folk.striker": "스트라이커",
   "plaza.folk.winger": "윙어",
   "plaza.folk.captain": "주장",
+  "plaza.folk.goalie": "골키퍼",
   "plaza.coins": "+{coins} 코인",
   "plaza.tripped": "넘어졌어요! 스페이스 키로 허들을 넘어요.",
   "plaza.today.title": "오늘의 광장",
@@ -160,7 +160,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "칭호 획득: {title}",
   "plaza.toast.bookDone": "물고기 도감 완성! 칭호 획득: {title}",
   "plaza.fx.goal": "골!",
-  "plaza.toast.goal": "골! 득점했어요",
+  "plaza.aloud.goal": "골! 득점했어요",
   "plaza.feed.goal": "{name} 님이 경기장에서 골을 넣었어요",
   "plaza.seconds": "{s}초",
   "plaza.toast.lapRecord": "신기록: {s}초!",
@@ -185,9 +185,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "가기",
   "plaza.map.goTo": "이동: {place}",
   "plaza.map.walking": "이동 중: {place}",
-  "plaza.gift.hintTitle": "선물 상자:",
-  "plaza.gift.hintFeed":
-    "{title} 근처 플레이어에게 하나 던져 봐요. 오브를 잡아 주면 코인을 받아요!",
   "plaza.gift.hintToast":
     "근처 플레이어에게 선물 상자를 던져요: 오브를 잡아 주면 코인을 받아요!",
   "plaza.gift.none":

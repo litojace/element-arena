@@ -131,12 +131,12 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "Corredor",
   "plaza.folk.dancer": "Bailarín",
   "plaza.folk.cafeRegular": "Cliente fiel",
-  "plaza.folk.photographer": "Fotógrafo",
   "plaza.folk.sightseer": "Turista",
   "plaza.folk.sprinter": "Velocista",
   "plaza.folk.striker": "Delantero",
   "plaza.folk.winger": "Extremo",
   "plaza.folk.captain": "Capitán",
+  "plaza.folk.goalie": "Portero",
   "plaza.coins": "+{coins} monedas",
   "plaza.tripped": "¡Tropezaste! Presiona Espacio para saltar las vallas.",
   "plaza.today.title": "Plaza Hoy",
@@ -160,7 +160,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "Título ganado: {title}",
   "plaza.toast.bookDone": "¡Libro de peces completo! Título ganado: {title}",
   "plaza.fx.goal": "¡GOL!",
-  "plaza.toast.goal": "¡GOOOL! Anotaste",
+  "plaza.aloud.goal": "¡GOOOL! Anotaste",
   "plaza.feed.goal": "{name} metió gol en la cancha",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "¡Nuevo récord: {s} s!",
@@ -185,9 +185,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "Ir",
   "plaza.map.goTo": "Ir a {place}",
   "plaza.map.walking": "Caminando a {place}",
-  "plaza.gift.hintTitle": "Cajas de regalo:",
-  "plaza.gift.hintFeed":
-    "{title} lanza una para los jugadores cerca de ti. ¡Ganas monedas cuando atrapan sus orbes!",
   "plaza.gift.hintToast":
     "Lanza cajas de regalo a los jugadores cerca de ti: ¡ganas monedas cuando atrapan los orbes!",
   "plaza.gift.none":

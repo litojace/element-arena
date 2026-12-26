@@ -131,12 +131,12 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.jogger": "ジョガー",
   "plaza.folk.dancer": "ダンサー",
   "plaza.folk.cafeRegular": "カフェの常連",
-  "plaza.folk.photographer": "カメラマン",
   "plaza.folk.sightseer": "観光客",
   "plaza.folk.sprinter": "スプリンター",
   "plaza.folk.striker": "ストライカー",
   "plaza.folk.winger": "ウイング",
   "plaza.folk.captain": "キャプテン",
+  "plaza.folk.goalie": "キーパー",
   "plaza.coins": "+{coins}コイン",
   "plaza.tripped": "つまずいた！スペースキーでハードルを跳ぼう。",
   "plaza.today.title": "今日のプラザ",
@@ -160,7 +160,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "称号ゲット：{title}",
   "plaza.toast.bookDone": "さかな図鑑コンプリート！称号ゲット：{title}",
   "plaza.fx.goal": "ゴール！",
-  "plaza.toast.goal": "ゴール！決めたね",
+  "plaza.aloud.goal": "ゴール！決めたね",
   "plaza.feed.goal": "{name}がピッチでゴールを決めた",
   "plaza.seconds": "{s}秒",
   "plaza.toast.lapRecord": "新記録：{s}秒！",
@@ -185,9 +185,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "行く",
   "plaza.map.goTo": "{place}へ行く",
   "plaza.map.walking": "{place}へ移動中",
-  "plaza.gift.hintTitle": "ギフトボックス：",
-  "plaza.gift.hintFeed":
-    "{title}近くのプレイヤーに投げよう。オーブをキャッチしてもらうとコインがもらえるよ！",
   "plaza.gift.hintToast":
     "近くのプレイヤーにギフトボックスを投げよう：オーブをキャッチしてもらうとコインがもらえるよ！",
   "plaza.gift.none":

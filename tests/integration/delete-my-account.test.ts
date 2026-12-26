@@ -295,6 +295,35 @@ it("deletes the player and everything that is theirs, and keeps Ben's records", 
   expect(await columnsNaming(cy)).toEqual(expect.arrayContaining(FORGOTTEN));
 });
 
+it("deletes a suspended player who asks, and keeps the report about them", async () => {
+  const dana: Player = {
+    id: "da1a1a1a-0000-4000-8000-000000000d02",
+    name: "Danaide",
+  };
+  await signUp(db, dana);
+  const reported = `${dana.name} (${dana.id})`;
+  await as(db, ben.id);
+  await db.query(
+    "select public.arena_submit_report('player','A rude name',$1)",
+    [{ reported }],
+  );
+  await as(db, boss.id);
+  await db.query("select public.arena_admin_set_suspended($1,true)", [dana.id]);
+  await as(db, dana.id);
+  await db.query("select public.arena_delete_my_account()");
+  // What names her still is what moderation keeps after any deletion.
+  expect((await columnsNaming(dana)).sort()).toEqual([
+    "public.arena_admin_audit.target_id",
+    "public.arena_reports.context",
+  ]);
+  expect(
+    await value(
+      "select context as v from public.arena_reports where message='A rude name'",
+      [],
+    ),
+  ).toEqual({ reported });
+});
+
 it("changes only the sender's own lines in a chat report", async () => {
   await db.exec("reset role");
   const short = (p: Player) => `${p.name} (${p.id.slice(0, 8)})`;

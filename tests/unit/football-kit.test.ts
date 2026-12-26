@@ -7,7 +7,9 @@ import { kitLook } from "../../apps/client/src/skins/football-kit";
  * champion's own body, so whoever plays is dressed whole from every side.
  */
 describe("football kits", () => {
-  const dressed = (["voltkit", "cindrake", "tidefin"] as const).flatMap((id) =>
+  const dressed = (
+    ["voltkit", "cindrake", "tidefin", "duskveil"] as const
+  ).flatMap((id) =>
     ([0, 1] as const).flatMap((side) =>
       (["down", "left", "right", "up"] as const).map((view) => ({
         id,

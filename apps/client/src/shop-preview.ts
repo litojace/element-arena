@@ -67,9 +67,13 @@ export interface ShopPreviewHandle {
     keepPose?: boolean,
   ): void;
   suspend(value: boolean): void;
+  /** Keep the size the stage has now while it is moved (screens/wide-stage.ts);
+   *  let go, it is measured again. */
+  hold(on: boolean): void;
   replay(): void;
-  /** Plays one move now (a Lobby tap); false while the rig is not ready. */
-  play(state: AnimationState, ms: number): boolean;
+  /** Plays one move now (a Lobby tap); false while the rig is not ready.
+   *  `sceneSize`: how large a scene of its skin's own is drawn round it. */
+  play(state: AnimationState, ms: number, sceneSize?: number): boolean;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -297,6 +301,8 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
+  /** Its stage is being moved: a size read now is the movement's (hold). */
+  let held = false;
   /** Draw the same moment again now, outside the loop (set once it boots). */
   let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
@@ -308,6 +314,7 @@ export function mountShopPreview(
     // a 400×260 buffer stretched into the stage until another look is chosen.
     if (
       disposed ||
+      held ||
       !game ||
       !scene ||
       host.classList.contains("is-frame") ||
@@ -369,6 +376,7 @@ export function mountShopPreview(
         ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
     }
     scene.paintFloor();
+    scene.pointCamera();
     dirty = true;
     syncLoop();
     // A new size empties the canvas, and the page tells of one after this
@@ -909,6 +917,8 @@ export function mountShopPreview(
           framing,
           held: lobby.held,
           scene: lobbyPad(playing, lobby.moves),
+          // It steps back for a scene of the skin's own alone.
+          camera: !!playing.own,
         },
         !paused && !!(playing.entrance || playing.victory || playing.own),
       );
@@ -932,6 +942,14 @@ export function mountShopPreview(
       this.floor
         .fillStyle(0x040d20, 0.4)
         .fillEllipse(ground.x, ground.y, width, width * MENU_GROUND_FLAT);
+    }
+    /** The camera for the stage's size and what it shows: also as the size
+     *  changes, for the frames drawn while a look is still being set up. */
+    pointCamera() {
+      const view = camera();
+      this.cameras.main
+        .setZoom(view.zoom * resolution)
+        .centerOn(framing.x, view.centerY);
     }
     update(_time: number, delta: number) {
       if (
@@ -984,10 +1002,7 @@ export function mountShopPreview(
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
       };
-      const view = camera();
-      this.cameras.main
-        .setZoom(view.zoom * resolution)
-        .centerOn(framing.x, view.centerY);
+      this.pointCamera();
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
@@ -1141,6 +1156,11 @@ export function mountShopPreview(
         rig?.restart();
         syncLoop();
       },
+      hold(on: boolean) {
+        held = false;
+        resizeStage();
+        held = on;
+      },
       suspend(value: boolean) {
         suspended = value;
         syncLoop();
@@ -1203,10 +1223,11 @@ export function mountShopPreview(
         host.dataset.prepared = "0";
         if (ready && drawn) schedulePrepare();
       },
-      play(state: AnimationState, ms: number) {
+      play(state: AnimationState, ms: number, sceneSize = 1) {
         // Reduced motion: a still fighter (the clock does not run).
         if (!rig || !ready || disposed || paused) return false;
         rig.controller.reset();
+        rig.sceneSize = sceneSize;
         rig.trigger(state, clock, ms);
         dirty = true;
         syncLoop();
