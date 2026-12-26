@@ -147,6 +147,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.thanks": "谢谢！你的反馈已经送到管理员手里了。",
   "welcome.report.failed": "反馈发送失败。",
   "welcome.shards.gained": "+{got} 虚空碎片 · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne": "+1 虚空碎片 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} 虚空碎片 · {fighter} {have}/{need}：神话可以解锁啦",
   "welcome.rival.beat": "你打败了宿敌！+{coins} 金币",

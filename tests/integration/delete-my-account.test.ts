@@ -122,6 +122,8 @@ const OWN_ROW = [
   "public.arena_mail_state.given",
   "public.arena_party_wins.run_id",
   "public.arena_pet_choice.wearing",
+  "public.arena_plaza_catches.prize",
+  "public.arena_plaza_catches.receipt",
   "public.arena_plaza_days.gift_request",
   "public.arena_plaza_treat_days.last_request",
   "public.arena_profiles.display_name",
