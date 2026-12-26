@@ -29,6 +29,8 @@ export type BossCue = {
   /** The raid's chapter and tier, held through the shot: from chapter 2 at
    * peril 3 Cragmuff turns a missed charge round (raid.ts chargeBack). */
   chapter?: { phase: number; peril: number };
+  /** A run without a trait (a real run often has none; raid.ts raidTraitFor). */
+  plain?: true;
 };
 
 /** The raid's own rolls (its seed, its picks), the same ones for each seed. */
@@ -57,7 +59,8 @@ function hold(arena: any, { stands: [x, y] }: BossCue) {
     boss.y = y;
   });
 }
-function chapter(arena: any, { chapter: c }: BossCue) {
+function chapter(arena: any, { chapter: c, plain }: BossCue) {
+  if (plain) arena.raid.trait = undefined;
   if (!c) return;
   arena.raid.phase = c.phase;
   arena.raid.peril = c.peril;
@@ -73,7 +76,10 @@ function begin(arena: any, { kind, target = 0 }: BossAttack): number {
     arena.relayHold = () => 0;
     return 0;
   }
-  arena.startAttack(kind, arena.players.filter((p: any) => !p.raidBoss)[target]);
+  arena.startAttack(
+    kind,
+    arena.players.filter((p: any) => !p.raidBoss)[target],
+  );
   const blows = arena.raid.warnings
     .filter((w: any) => w.kind === kind)
     .map((w: any) => w.at - arena.time);

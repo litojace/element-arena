@@ -20,80 +20,82 @@ import { scripted, type Fight } from "./scripted";
 
 /** Seconds (the film's) at which each charge sets off down its lane. */
 const FIRST = 0.9,
-  SECOND = 5.0;
+  SECOND = 4.6;
 
+// The lanes run up and down the tall picture (LEAD, 26 Dec), so the ram,
+// the bait and the pillar share the frame.
 const FIGHTS: Record<string, Fight> = {
   "cragmuff-pillars": {
     on: {
       boss: "grumblecrag",
       cue: {
-        stands: [1300, 450],
+        stands: [1200, 100],
         attacks: [
           { kind: "charge", lands: FIRST, target: 0 },
           { kind: "charge", lands: SECOND, target: 2 },
         ],
         travels: true,
         chapter: { phase: 2, peril: 3 },
+        plain: true,
       },
     },
-    seconds: 9.4,
-    blow: FIRST + 0.25,
-    // It follows the story: the first bait and pillar, out after it to the
-    // wall where it turns, back with it to the second pillar.
+    seconds: 9.0,
+    blow: FIRST + 0.2,
     path: [
-      [0, 1105, 400, 900],
-      [1.4, 1120, 440, 800],
-      [4.8, 1150, 520, 800],
-      [6.2, 1300, 650, 820],
-      [7.9, 1110, 590, 800],
-      [9.4, 1100, 560, 760],
+      [0, 1110, 420, 820],
+      [1.4, 1115, 400, 780],
+      [3.6, 1130, 490, 800],
+      // The whole ram at the wall as it turns, Astrabun and the SE pillar
+      // in the same picture.
+      [5.3, 1228, 540, 880],
+      [6.0, 1228, 540, 880],
+      [7.0, 1130, 500, 800],
+      [9.0, 1115, 490, 770],
     ],
     actors: [
-      // The first bait: the pillar between it and her, a step aside after
-      // the lane locks.
+      // The first bait: the NE pillar (1065, 305) between it and her; a step
+      // aside once the lane locks, still in the picture.
       {
         name: "halo",
         champion: "halcyra",
-        starts: [937, 226],
+        starts: [1000, 440],
         acts: [
-          { at: 0.55, dash: [822, 96] },
-          { at: 3.3, cast: 1, aim: "boss" },
-          { at: 8.3, jump: true },
+          { at: 0.35, run: [1075, 480] },
+          { at: 3.2, cast: 1, aim: "boss" },
+          { at: 7.4, jump: true },
         ],
       },
       {
         name: "frosty",
         champion: "glacelle",
-        starts: [900, 430],
+        starts: [955, 250],
         acts: [
           { at: 1.4, cast: 2, aim: "boss" },
-          { at: 7.3, cast: 0, aim: "boss" },
-          { at: 8.4, jump: true },
+          { at: 7.0, cast: 0, aim: "boss" },
+          { at: 7.6, jump: true },
         ],
       },
-      // The second bait: no pillar in line, so it runs past her; she is
-      // behind the south-east pillar before it turns round.
+      // The second bait: no pillar in line, so it runs past her to the wall;
+      // her one hop leaves the SE pillar (1065, 595) between them for the
+      // return.
       {
         name: "mochi",
         champion: "astrabun",
-        starts: [1260, 640],
+        starts: [1200, 560],
         acts: [
-          { at: 2.2, cast: 1, aim: "boss" },
-          // Out of the lane sideways once it locks, round the pillar's foot,
-          // and up behind it (the return comes from the wall, 1510, 810).
-          { at: 4.45, dash: [1020, 722] },
-          { at: 5.2, run: [955, 548] },
-          { at: 8.5, jump: true },
+          { at: 2.0, cast: 1, aim: "boss" },
+          { at: 4.1, dash: [1010, 500] },
+          { at: 7.8, jump: true },
         ],
       },
       {
         name: "boulder",
         champion: "wombolder",
-        starts: [1350, 300],
+        starts: [1285, 270],
         acts: [
-          { at: 2.8, cast: 1, aim: "boss" },
-          { at: 7.6, cast: 1, aim: "boss" },
-          { at: 8.6, jump: true },
+          { at: 2.6, cast: 1, aim: "boss" },
+          { at: 7.2, cast: 1, aim: "boss" },
+          { at: 8.0, jump: true },
         ],
       },
     ],
