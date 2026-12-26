@@ -5,7 +5,7 @@ import type { Fx } from "../fx-engine";
 import { TAU, hash } from "../fx-kits";
 import { FIRE } from "./flames";
 import { rounded, thinned } from "./rounded";
-import { SQ, onRing, type Pt } from "./solids";
+import { SQ, onDisc, type Pt } from "./solids";
 import { drawSoot, sootOf, type Soot } from "./soot";
 
 /** The burns Sunfire Pillar leaves in the floor where it has stood. */
@@ -73,7 +73,7 @@ function tornAt(seed: number, unseen: number): Tear {
     thinned(
       rounded(
         Array.from({ length: n }, (_, i) =>
-          onRing(
+          onDisc(
             0,
             0,
             share * (0.55 + 0.75 * hash(seed + layer * 31 + i * 3.7)),
