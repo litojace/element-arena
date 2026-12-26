@@ -30,7 +30,7 @@ const BLUSH = "#ff86a8";
  */
 const BEAK = { ice: "#c9f4ff", deep: "#6f8dff", ink: "#1c2456" };
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+export const tonesOf = (p: Redesign["palette"]) => ({
   p,
   fur: furOf(p, 0.26),
   /** The speckles and the streak: the brightest color it has. */
@@ -41,7 +41,7 @@ const tonesOf = (p: Redesign["palette"]) => ({
   brassLit: mixHex(p.accent, "#fff6e2", 0.8),
 });
 const speckles = (
-  t: Tones,
+  t: Pick<Tones, "azure">,
   places: readonly (readonly [number, number, number])[],
 ) => places.map(([x, y, r]) => dot(x, y, r, r * 0.76, t.azure)).join("");
 
@@ -212,7 +212,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
 };
 
 // ---------------------------------------------------------------------- Wings
-const plumage = (k: Kit, t: Tones, name: string) =>
+const plumage = (k: Kit, t: Pick<Tones, "p" | "fur">, name: string) =>
   k.linear(
     name,
     [0, 116, 0, 172],
@@ -234,9 +234,9 @@ const coverts = {
   side: "M97 134q5 6 10 1q5 5 10-1M99 146q5 6 10 1q6 5 13-1",
   back: "M106 131q5.4 6 11 1q5.6 5 11 0q4 3 8-1M108 144q5.4 6 11 1q5.6 5 11 0q4 3 8-1",
 };
-const wing = (
+export const wing = (
   k: Kit,
-  t: Tones,
+  t: Pick<Tones, "p" | "fur" | "azure">,
   view: keyof typeof WING,
   name: string,
   mirror = false,

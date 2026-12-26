@@ -20,6 +20,8 @@ export interface DanBau {
   lean?: number;
   /** How much of its length is seen: 1 side on, less when it points away. */
   seen?: number;
+  /** How much further out the rod leans, in degrees, to stand clear of a face. */
+  rodOut?: number;
   /** The rod to the viewer's right. */
   turned?: boolean;
 }
@@ -29,7 +31,26 @@ const LACQUER = { lit: "#c4683a", base: "#7f2f1c", deep: "#3f120e" },
   PEARL = "#dff4ee",
   INK = "#2a0d0a";
 
-export function danBau(k: Kit, { foot, lean = 0, seen = 1, turned }: DanBau) {
+/** Where the string leaves the gourd, and what the rod turns round. */
+const MOUTH: Pt = [-3.6, -10.4],
+  ROOT: Pt = [-4, 0];
+const turnedRound = ([x, y]: Pt, [cx, cy]: Pt, degrees: number): Pt => {
+  const a = (degrees * Math.PI) / 180,
+    dx = x - cx,
+    dy = y - cy;
+  return [
+    +(cx + dx * Math.cos(a) - dy * Math.sin(a)).toFixed(1),
+    +(cy + dx * Math.sin(a) + dy * Math.cos(a)).toFixed(1),
+  ];
+};
+
+export function danBau(
+  k: Kit,
+  { foot, lean = 0, seen = 1, rodOut = 0, turned }: DanBau,
+) {
+  const out = (art: string) =>
+    rodOut ? group(art, `rotate(${-rodOut} ${ROOT.join(" ")})`) : art;
+  const [mx, my] = turnedRound(MOUTH, ROOT, -rodOut);
   const end = LONG * seen,
     at = (t: number) => (end * t).toFixed(1);
   const box = `M-6 .6Q-6.6 -.6 -5 -.8Q${at(0.5)} -4.4 ${at(1)} -2.6Q${end + 2} -2.4 ${end + 2} -.6L${end + 1.4} 9Q${end + 1} 10.6 ${end - 1} 10.6L-3.6 7.6Q-5.4 7.4 -5.6 5.8Z`;
@@ -49,18 +70,20 @@ export function danBau(k: Kit, { foot, lean = 0, seen = 1, turned }: DanBau) {
     .join("");
   const art =
     // Rod: springy, thick at its foot, thrown back at the tip.
-    path(
-      "M-2.6 -1Q-2.6 -20 -5.6 -31Q-9 -42 -19 -46.6Q-21.4 -47.4 -21 -45.6Q-20.6 -44.4 -19 -43.6Q-10.6 -39.4 -7.8 -29.6Q-5.4 -19 -6 -1Z",
-      k.linear(
-        "rod",
-        [-9, 0, -2, 0],
-        [
-          [0, "#f3d08a"],
-          [0.5, "#c98d3e"],
-          [1, "#7a4a1c"],
-        ],
+    out(
+      path(
+        "M-2.6 -1Q-2.6 -20 -5.6 -31Q-9 -42 -19 -46.6Q-21.4 -47.4 -21 -45.6Q-20.6 -44.4 -19 -43.6Q-10.6 -39.4 -7.8 -29.6Q-5.4 -19 -6 -1Z",
+        k.linear(
+          "rod",
+          [-9, 0, -2, 0],
+          [
+            [0, "#f3d08a"],
+            [0.5, "#c98d3e"],
+            [1, "#7a4a1c"],
+          ],
+        ),
+        ' stroke-width="1.7"',
       ),
-      ' stroke-width="1.7"',
     ) +
     k.form(
       box,
@@ -84,20 +107,22 @@ export function danBau(k: Kit, { foot, lean = 0, seen = 1, turned }: DanBau) {
       "#f2e3c2",
       ' stroke-width="1.2"',
     ) +
-    line(`M-3.6 -10.4L${(end - 6 * seen).toFixed(1)} -5.8`, "#fff4cf", 1.1) +
+    line(`M${mx} ${my}L${(end - 6 * seen).toFixed(1)} -5.8`, "#fff4cf", 1.1) +
     // The gourd: a bell round the rod, its mouth to the string.
-    k.form(
-      "M-4.4 -17.4Q-9.6 -16 -10 -10.6Q-10 -4.8 -4.4 -4.6Q1.4 -4.8 1.6 -10.2Q1.2 -16 -4.4 -17.4Z",
-      k.radial(
-        "gourd",
-        [-6.6, -13.4, 11],
-        [
-          [0, "#fff0bd"],
-          [0.5, "#e3a94b"],
-          [1, "#94591f"],
-        ],
+    out(
+      k.form(
+        "M-4.4 -17.4Q-9.6 -16 -10 -10.6Q-10 -4.8 -4.4 -4.6Q1.4 -4.8 1.6 -10.2Q1.2 -16 -4.4 -17.4Z",
+        k.radial(
+          "gourd",
+          [-6.6, -13.4, 11],
+          [
+            [0, "#fff0bd"],
+            [0.5, "#e3a94b"],
+            [1, "#94591f"],
+          ],
+        ),
+        dot(-0.2, -10.4, 1.7, 3.4, INK, 0.75),
       ),
-      dot(-0.2, -10.4, 1.7, 3.4, INK, 0.75),
     );
   return group(
     art,

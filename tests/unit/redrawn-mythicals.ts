@@ -13,6 +13,9 @@ export const isRedrawn = (skin: string) => WHOLE.has(skin);
 const MYTHICALS = CHAMPION_SKINS.filter(
   ({ id }) => SKIN_ART[id]?.mythic || SKIN_ART[id]?.goldmend,
 );
+/** Whether a skin is one: a waiting costume may be of any rarity. */
+export const isMythical = (skin: string) =>
+  MYTHICALS.some(({ id }) => id === skin);
 /** Read once, on the cast the game draws: a file that draws version 1's
  * (classic-cast.ts) finds no costume afterwards. */
 export const REDRAWN = MYTHICALS.filter(({ id }) => tailoredFor(id)?.whole);

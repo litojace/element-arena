@@ -96,21 +96,22 @@ const PLUME: readonly Pt[] = [
   [175, 24],
   [180, 37],
 ];
+/** Side on, both arcs stay inside the picture's frame (picture-frame.spec.ts). */
 const PLUME_NEAR: readonly Pt[] = [
   [112, 42],
-  [122, 24],
-  [138, 15],
-  [154, 15],
-  [166, 24],
-  [171, 38],
+  [122.4, 26],
+  [138, 19.4],
+  [154, 19.6],
+  [166, 28.6],
+  [171, 42.6],
 ];
 const PLUME_FAR: readonly Pt[] = [
   [104, 42],
-  [109, 24],
-  [122, 11],
-  [139, 7],
-  [154, 13],
-  [162, 25],
+  [109.4, 26],
+  [122, 15.4],
+  [139, 11.6],
+  [154, 17.6],
+  [162, 29.6],
 ];
 
 const front = (k: Kit) =>

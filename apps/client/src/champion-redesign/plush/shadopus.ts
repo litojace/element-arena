@@ -80,7 +80,7 @@ const flip = (spine: Spine): Spine => spine.map(([x, y, r]) => [200 - x, y, r]);
 const moved = (spine: Spine, by: number): Spine =>
   spine.map(([x, y, r]) => [x + by, y, r]);
 /** The viewer's right of each pair. */
-const REACH: Spine = [
+export const REACH: Spine = [
   [115, 124, 7.6],
   [126, 136, 8],
   [139, 142, 7.4],
@@ -89,7 +89,7 @@ const REACH: Spine = [
   [149, 120, 5],
 ];
 /** In profile both reach forward, the far one higher and further out. */
-const NEAR_REACH: Spine = [
+export const NEAR_REACH: Spine = [
   [104, 115, 6.8],
   [107, 130, 8],
   [102, 143, 8],
@@ -98,7 +98,7 @@ const NEAR_REACH: Spine = [
   [74, 139, 5.8],
   [79, 131, 5],
 ];
-const FAR_REACH: Spine = [
+export const FAR_REACH: Spine = [
   [94, 125, 7.6],
   [88, 138, 8],
   [76, 145, 7.4],
@@ -131,7 +131,7 @@ const CURL: Spine = [
 ];
 
 // ----------------------------------------------------------------------- Head
-const MANTLE = {
+export const MANTLE = {
   front:
     "M100 38Q128 40 138 60Q145 76 143 95Q141 110 128 118Q116 124 100 124Q84 124 72 118Q59 110 57 95Q55 76 62 60Q72 40 100 38Z",
   side: "M104 38Q132 41 141 62Q148 80 141 100Q134 114 122 119Q110 124 95 123.6Q77 123 66 116Q56 108 55.6 95Q56 74 70 57Q84 41 103 38Z",
