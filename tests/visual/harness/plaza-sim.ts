@@ -4,9 +4,11 @@ import { positionPlazaVisitor } from "./plaza-position";
 import { plazaClock, plazaTicker } from "./plaza-ticks";
 import {
   PLAZA_EMOTES,
-  PLAZA_FISH,
+  PLAZA_FISH_TITLE,
+  PLAZA_FISH_TITLES,
   PLAZA_FISHING,
   PLAZA_QUESTS,
+  plazaFishGoalProgress,
 } from "../../../packages/shared/src/plaza";
 import { CHAT_LIMITS, quickText } from "../../../packages/shared/src/chat";
 
@@ -43,6 +45,11 @@ w.__plazaBiteAfter = 0;
 /** Tests: a fish that has bitten waits for the tap instead of swimming off
  * after the window (off: the server's window). */
 w.__plazaBiteHold = false;
+/** Tests: the prize the next catch brings ({ kind, amount, champion }), as
+ * the database would pay it, `__plazaPrizeAfter` ms after the catch. */
+w.__plazaPrize = null;
+w.__plazaPrizeAfter = 0;
+let catches = 0;
 /** Tests: the fish on the line bites at the next step. */
 w.__plazaBiteNow = () => {
   const line = (world as any).visitors.get(ME)?.line;
@@ -94,6 +101,7 @@ const handle = (ev: string, data: any) => {
       },
       Date.now(),
       data.ball,
+      data.fish,
     );
     return { ok: true, plaza: me.plaza, me: me.profile.id };
   }
@@ -190,9 +198,28 @@ const handle = (ev: string, data: any) => {
         q.n = Math.min(max, q.n + 1);
         q.done = q.n >= max;
       } else p.fishBook[r.fish] ??= 0;
-      // The whole book: the title (arena_plaza_record).
-      p.fishTitle = PLAZA_FISH.every((f) => p.fishBook[f.id] !== undefined);
-      setTimeout(() => w.__sock?.fire("plaza-progress", structuredClone(p)));
+      // The Fish book's titles (arena_plaza_record).
+      p.fishTitles = PLAZA_FISH_TITLES.filter((x) => {
+        const { n, max } = plazaFishGoalProgress(x.goal, p.fishBook);
+        return (
+          n >= max ||
+          (x.goal.kind === "perfect" && r.perfect) ||
+          p.fishTitles?.includes(x.name)
+        );
+      }).map((x) => x.name);
+      p.fishTitle = p.fishTitles.includes(PLAZA_FISH_TITLE.name);
+      // A prize goes out with this catch's progress only.
+      const receipt = `catch-${++catches}`;
+      if (w.__plazaPrize?.kind === "shard")
+        p.fishShards = (p.fishShards ?? 0) + 1;
+      const sent = structuredClone(p);
+      if (w.__plazaPrize) sent.fishPrize = { receipt, ...w.__plazaPrize };
+      w.__plazaPrize = null;
+      setTimeout(
+        () => w.__sock?.fire("plaza-progress", sent),
+        w.__plazaPrizeAfter,
+      );
+      return { ok: true, fish: r.fish, receipt };
     }
     return r;
   }

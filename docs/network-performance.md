@@ -2288,7 +2288,7 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
 main, which paints none, and no task over 50 ms after stopping
 (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
-**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+**The Wardrobe at Low** plays the Entrance and Victory as a still
 moment: a second pair of pictures under and over the worn one
 (`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
 while one is worn or the skin brings its own (a Legendary's landing or scene,
@@ -2711,6 +2711,14 @@ GPU is a software one.
 runs of two laps, day and night, turn about, and two at the pitch; p95 is the
 places' own, averaged. The same code differs by about 10% from run to run,
 the pitch by more.)
+
+**On a real phone:** the owner's S26 Ultra, Chrome, `?perf=1`, 25 Dec 10:30 PM
+PT. While running a lap it stays around 58 fps, from about 44 before; both are
+what the owner read off the screen, not a capture, and the other Plaza changes
+since are in it too (Heat, Orb Ball). The one capture is standing still at the
+bottom bend, at night with a gem shower on: 61 fps, frames p95 16.7 ms, our
+code 3.7 ms a frame (p95 5.5), long frames 0% (1664×768, a pixel ratio of
+2.8125, level on Auto). Not measured: the Moto G, the ball pitch.
 
 Just arrived, while the Plaza's people are still being painted, the mean is
 the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
@@ -3199,7 +3207,13 @@ keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
 13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
 a player could see that, so it is not done.
 
-**Not known:** a real phone's GPU, watts or temperature; Safari.
+**On a real phone** (Galaxy S26 Ultra, Chrome, 25 Dec 2026, main at dd0c283ec,
+with all the mends above): it no longer heats up fast in the Plaza, as felt by
+hand. How long it was played was not noted, and no temperature was measured.
+Its frame rate that evening is in section 36. Which mend did how much there is
+not known.
+
+**Not known:** a real phone's GPU time, watts or temperature; Safari.
 
 ## The court rests behind the results (25 Dec 2026)
 
