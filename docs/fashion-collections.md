@@ -771,6 +771,36 @@ Version 1's drawings are still in `campus-art.ts`, `modern-designs.ts` and
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.
 
+## Epic: Cyber Mecha
+
+Toy robots at 4,000 coins (`cyber` in `shop.ts`), each built for a job
+of its own. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/cyber/`, [costume-tailoring.md](costume-tailoring.md)); what is
+sourced and what is our choice: [cyber-references.md](cyber-references.md). The
+helmet has another color than the fur, with a seam and studs, so that head and
+helmet part at fight size.
+
+| Champion  | Skin          | Its job, as drawn                                                                                                       | What is lit                                 |
+| --------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Voltkit   | Arc Unit      | Courier: cream helmet with a tin bolt, a letterbox in the chest, van doors behind                                       | The charge bars of the battery on its palm  |
+| Cindrake  | Reactor       | Boiler: brass helmet with a flue, a pressure gauge, a pipe up its back                                                  | The fire behind the barred chest window     |
+| Tidefin   | Hydro Frame   | Submarine: navy cap with a fin, a porthole, a screw and a paddle behind                                                 | The headlamp                                |
+| Auralynx  | Prism Mech    | Surveyor: silver helmet, visor up, a spirit level on the chest                                                          | The long prism on its palm                  |
+| Lumoth    | Photon        | Signal robot: a helmet and a bell of a skirt                                                                            | The shuttered signal lamp                   |
+| Mystowl   | Psi Core      | Thinker: gears under a glass dome                                                                                       | The heart of the robot chick at its wing    |
+| Terradon  | Tank Mk II    | Tank with no gun: sand turret with a hatch handle, rubber tracks round the shell, one sprig in a bolt hole              | The tip of the dish that only listens       |
+| Duskveil  | Phantom OS    | Ghost in the machine: a screen's frame round its face, a cape of old cables                                             | The small screen in place of its lantern    |
+| Coilemur  | Tesla Frame   | Electrician: a hard cap, a socket in the chest, a tool belt, a big plug                                                 | The ball on the cap's coil                  |
+| Pyranda   | Afterburner   | Rocket mechanic: a nose cone for a hat, two small boosters                                                              | The engine bell it warms its paws on        |
+| Glacelle  | Cryo Unit     | Freezer: a frosted blue helmet, a door in the chest, cooling pipes behind, an ice pop                                   | The thermometer in the door                 |
+| Halcyra   | Sniper Drone  | Lookout: a white helmet, four still rotors on its back; it only shoots the view                                         | The amber lens on the helmet                |
+| Sunbara   | Solar Mech    | Sunshine farmer: a wide hat of solar cells, a rubber coat, a watering can                                               | The teal core on the hat                    |
+| Astrabun  | Warp Unit     | Traveler: a pearl helmet, a suitcase on its back                                                                        | The ring in the mallet's striking face      |
+| Wombolder | Bulldozer     | The machine itself: a glass cab with a flat lime roof, a striped blade, an engine behind, treads for feet, a gear lever | The lamp on the roof                        |
+| Shadopus  | Stealth Mk    | Repair robot: a lilac cap with two feelers, a wrench and a screwdriver                                                  | The dot on the cap                          |
+| Pangrove  | Scale Roller  | Road roller: a drum on the belly, tin scales on the helmet and the back                                                 | The paw print on its paddle                 |
+| Mossloth  | Treehugger Mk | Gardener: a green helmet with a sprout, a trough of plants on its back                                                  | The glass bell over the sapling on its palm |
+
 ## The Epic finish
 
 Epic (3,500) sits between Rare (1,500) and Legendary (5,500). Next to a Rare

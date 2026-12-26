@@ -35,6 +35,11 @@ afterEach(() => {
   for (const id of CHAMPIONS) useRedesign(id, null);
 });
 
+/** The skins drawn with a jetpack on the back. */
+const PACKED = Object.keys(SKIN_ART).filter((skin) =>
+  SKIN_ART[skin].accessories?.includes("mecha-pack"),
+);
+
 describe("costumes on the redesigned champions", () => {
   // Its tailored costume has none of these pieces.
   drawOlder("cindrake-volcano-forge", "pangrove-golden-sap");
@@ -108,33 +113,35 @@ describe("costumes on the redesigned champions", () => {
     expect(top.match(/M100 5[23]Q/g)).toBeNull();
   });
 
-  it("a jetpack's painted stripe ends inside its outline", () => {
-    for (const id of CHAMPIONS) {
-      useRedesign(id, POLISHED[id]!);
-      const skin = Object.keys(SKIN_ART).find(
-        (s) =>
-          s.startsWith(`${id}-`) &&
-          SKIN_ART[s].accessories?.includes("mecha-pack"),
-      )!;
-      for (const dir of ["down", "left", "up"] as const) {
-        const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
-          skin,
-          stage: 1,
-        });
-        // Each thruster: its shell, then the stripe across it.
-        const shells = [
-          ...svg.matchAll(
-            /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
-          ),
-        ];
-        expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
-        for (const [, x0, x1, a, b] of shells) {
-          // Half the stripe's round end, half the outline.
-          expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(+x0 - 0.7);
-          expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+  describe("the Mechas' packs, before their tailored costumes", () => {
+    drawOlder(...PACKED);
+
+    it("a jetpack's painted stripe ends inside its outline", () => {
+      for (const id of CHAMPIONS) {
+        useRedesign(id, POLISHED[id]!);
+        const skin = PACKED.find((s) => s.startsWith(`${id}-`))!;
+        for (const dir of ["down", "left", "up"] as const) {
+          const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
+            skin,
+            stage: 1,
+          });
+          // Each thruster: its shell, then the stripe across it.
+          const shells = [
+            ...svg.matchAll(
+              /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
+            ),
+          ];
+          expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
+          for (const [, x0, x1, a, b] of shells) {
+            // Half the stripe's round end, half the outline.
+            expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(
+              +x0 - 0.7,
+            );
+            expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+          }
         }
       }
-    }
+    });
   });
 });
 

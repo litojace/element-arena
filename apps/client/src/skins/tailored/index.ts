@@ -23,6 +23,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { CYBER } from "./cyber";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
@@ -146,6 +147,7 @@ for (const [skin, costume] of Object.entries({
   ...RAINY_DAY,
   ...WAYFARER,
   ...ASTRAL_COURT,
+  ...CYBER,
   ...GRAND_PRIX,
   ...HERO_SQUAD,
   ...SINGLES,

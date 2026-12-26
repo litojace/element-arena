@@ -13,13 +13,13 @@ import {
   marksSvg,
 } from "../../apps/client/src/skins/pattern-marks";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import "../../apps/client/src/skins/tailored/index";
-import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
+import { drawOlder } from "./older-drawing";
+import { isRedrawn } from "./redrawn-mythicals";
 
 // The small marks of the skins' prints have a place each on the 2.0 bodies
 // (docs/pattern-marks.md); tests/visual/pattern-marks.spec.ts looks at the
 // finished pictures.
-// A costume that is the whole look (TailoredCostume.whole) shows no print: no marks.
+// A skin drawn anew as a whole costume is dressed all over and shows no print: no marks.
 const champions = Object.keys(CHARACTERS) as CharacterId[];
 const printed = champions.flatMap((id) =>
   Object.keys(SKIN_ART).flatMap((skin) => {
@@ -27,7 +27,7 @@ const printed = champions.flatMap((id) =>
     return skin.startsWith(`${id}-`) &&
       pattern &&
       isMarkPrint(pattern.kind) &&
-      !tailoredFor(skin)?.whole
+      !isRedrawn(skin)
       ? [{ id, skin, kind: pattern.kind, color: pattern.color }]
       : [];
   }),
@@ -114,6 +114,9 @@ describe("the marks of a skin's print", () => {
 });
 
 describe("armor plating", () => {
+  // The game draws these two as tailored costumes, without a print.
+  drawOlder("voltkit-arc-unit", "glacelle-cryo-unit");
+
   it("has no seams on paws, toes, or Glacelle's flakes in the air", () => {
     const seams = (
       id: CharacterId,

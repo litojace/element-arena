@@ -137,6 +137,19 @@ const LESS: Record<string, number> = {
   // the body stands between.
   "voltkit-neon-arcade up joystick": 0.03,
   "wombolder-gold-rush up pan": 0.3,
+  // Cyber. In the paw in front: from behind a membrane or a wing hangs between.
+  "voltkit-arc-unit up battery": 0.15,
+  "lumoth-photon up signal-lamp": 0.07,
+  "mystowl-psi-core up robot-chick": 0.45,
+  "glacelle-cryo-unit up ice-pop": 0.5,
+  // One down each side: the body stands between them.
+  "terradon-tank-mk2 down tracks": 0.45,
+  "halcyra-sniper-drone down rotors": 0.55,
+  // An arm is wound round its handle, and its tail curls up beside it.
+  "shadopus-stealth-mk down screwdriver": 0.4,
+  "shadopus-stealth-mk left screwdriver": 0.45,
+  "shadopus-stealth-mk right screwdriver": 0.45,
+  "shadopus-stealth-mk up screwdriver": 0.25,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -323,6 +336,24 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "pyranda-fireside-knit down mug",
     "sunbara-sunflower down sack",
     "pangrove-golden-sap left pail",
+    // Cyber.
+    "voltkit-arc-unit left battery",
+    "auralynx-prism-mech left prism",
+    "lumoth-photon left signal-lamp",
+    "mystowl-psi-core left robot-chick",
+    "terradon-tank-mk2 left tracks",
+    "coilemur-tesla-frame left plug",
+    "pyranda-afterburner left engine-bell",
+    "glacelle-cryo-unit left ice-pop",
+    "halcyra-sniper-drone up rotors",
+    "sunbara-solar-mech left watering-can",
+    "wombolder-bulldozer left blade",
+    "wombolder-bulldozer left gear-lever",
+    "shadopus-stealth-mk left wrench",
+    "shadopus-stealth-mk left screwdriver",
+    "pangrove-scaleroller left drum",
+    "pangrove-scaleroller left paddle",
+    "mossloth-treehugger left sapling",
   ])
     expect(keys).toContain(key);
   const bad = seen
