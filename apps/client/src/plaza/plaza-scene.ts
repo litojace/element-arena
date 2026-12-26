@@ -16,6 +16,7 @@ import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
+import { PLAZA_PHOTO_SHOT } from "../../../../packages/shared/src/plaza-photo";
 import { avatarSrc } from "../portraits";
 import { iconLabel } from "../menu-icons";
 import { titleTag } from "../title-tag";
@@ -742,6 +743,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
       return at.s;
     },
+    hear: (moment, dt) =>
+      options.pitch?.observe(options.onScreen() ? moment : null, dt, {
+        x: P.x,
+        y: P.y,
+        me: meId,
+        isBot: (id) => !!profiles.get(id)?.bot,
+      }),
   });
   let score = [0, 0];
   const FX: PlazaFx[] = [];
@@ -1146,6 +1154,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
+        if (options.onScreen()) options.pitch?.goal(mouth, P);
         // The sign says it, and whose it is: no box of words over the match.
         sayAloud(
           n.id === meId
@@ -2649,15 +2658,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz").append(fl);
     setTimeout(() => fl.remove(), 600);
     const o = document.createElement("canvas"),
-      w = 640,
-      h = 420;
+      { w, h, zoom: z, up } = PLAZA_PHOTO_SHOT;
     o.width = w;
     o.height = h;
-    const g = canvas2d(o, "a Plaza photo"),
-      z = 1.15;
+    const g = canvas2d(o, "a Plaza photo");
     g.translate(w / 2, h / 2);
     g.scale(z, z);
-    g.translate(-P.x, -(P.y - 50));
+    g.translate(-P.x, -(P.y - up));
     drawWorld(g, T, true);
     const people = [...others.values()]
       .filter(
