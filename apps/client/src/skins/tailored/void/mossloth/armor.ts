@@ -94,6 +94,6 @@ export const shoulders =
           ? ""
           : group(
               mushroom(k, "pm"),
-              "translate(122 116) rotate(24) scale(.62)",
+              "translate(127 123) rotate(44) scale(.58)",
             ))
       : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));

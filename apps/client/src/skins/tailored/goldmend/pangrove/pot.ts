@@ -88,7 +88,7 @@ const bloom = (k: Kit, stage: number) =>
   group(livingLight(heart(5), WARE.light), "translate(0 -6)");
 const HALO: Halo = {
   x: 100,
-  y: 10.6,
+  y: 16,
   rx: 20,
   ry: 3.8,
   light: WARE.light,
@@ -130,7 +130,8 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
       fromBehindToo(
         dir,
         group(
-          goldLine("M-9 0Q0 -3 9 0", 2) + bloom(k, stage),
+          goldLine("M-9 0Q0 -3 9 0", 2) +
+            group(bloom(k, stage), "translate(0 2) scale(.86)"),
           dir === "left" ? "translate(105 43)" : "translate(100 43)",
         ),
       ),

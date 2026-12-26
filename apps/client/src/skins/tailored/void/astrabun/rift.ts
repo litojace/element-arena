@@ -38,8 +38,6 @@ const SHARDS = [
   [45, 90, 1.2, 24],
   [-100, 97, 0.8, 70],
   [98, 97, 0.85, -60],
-  [-20, 98, 0.7, 10],
-  [14, 99, 0.8, -14],
 ] as const;
 const shard = (k: Kit, i: number) => {
   const [turn, r, size, own] = SHARDS[i]!;

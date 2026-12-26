@@ -38,12 +38,12 @@ const CROWNED: Record<"round" | "left", readonly Crystal[]> = {
   round: [
     { x: 84, y: 48, tall: 26, half: 5.6, turn: -22 },
     { x: 117, y: 48, tall: 28, half: 6, turn: 20 },
-    { x: 100, y: 48, tall: 38, half: 7.6, turn: -2 },
+    { x: 100, y: 48, tall: 35.6, half: 7.6, turn: -2 },
   ],
   left: [
     { x: 90, y: 48, tall: 26, half: 5.6, turn: -20 },
     { x: 118, y: 48, tall: 28, half: 6, turn: 24 },
-    { x: 104, y: 48, tall: 38, half: 7.6, turn: 3 },
+    { x: 104, y: 48, tall: 35.6, half: 7.6, turn: 3 },
   ],
 };
 const ROOT: Record<"round" | "left", Spine> = {

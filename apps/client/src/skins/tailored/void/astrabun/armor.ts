@@ -46,8 +46,9 @@ export const armor =
     }) + (view.dir === "up" ? cloak(k, view) : "");
 
 /** From Stage II, on the sword's shoulder: a plate split by the same rift. */
-const pauldron = (k: Kit, name: string, stage: number) =>
-  (stage < 3
+const pauldron = (k: Kit, name: string, stage: number, side = false) =>
+  // In profile its top splinter would stand before the jaw.
+  (stage < 3 || side
     ? ""
     : plate(k, `${name}s`, "M131 112L147 92L144 116Z", STEEL, {
         span: [132, 98, 147, 112],
@@ -80,7 +81,7 @@ export const swordShoulder =
       ? ""
       : dir === "left"
         ? group(
-            pauldron(k, "pn", stage),
+            pauldron(k, "pn", stage, true),
             "translate(109 126) scale(.74 .92) translate(-131 -122)",
           )
         : dir === "up"

@@ -28,7 +28,7 @@ const LIGHTS = [
   { x: 193, y: 48, turn: 12, size: 1 },
   { x: 188, y: 10, turn: 10, size: 1.06 },
   { x: 137, y: 14, turn: -16, size: 0.9 },
-  { x: 162, y: -10, turn: 2, size: 1.2 },
+  { x: 162, y: -7, turn: 2, size: 1.14 },
 ] as const;
 const bough = (k: Kit, name: string) =>
   line(TWIGS, INK, 8) +

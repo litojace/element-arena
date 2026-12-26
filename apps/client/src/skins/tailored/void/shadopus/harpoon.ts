@@ -43,12 +43,15 @@ const head = (k: Kit, stage: number) =>
     CHITIN.rune,
   ) +
   rivets(CHITIN, [[0, 0]], 1.5);
-/** The line: wound round the haft, one loop of it hanging. */
-const wound = (y: number) => {
+/**
+ * The line: wound round the haft, one loop of it hanging, `way` of the haft (1
+ * or -1): the side that is down as it is held.
+ */
+const wound = (y: number, way: number) => {
   const turns = [0, 4, 8, 12]
       .map((v) => `M-4.4 ${y + v + 1.6}L4.4 ${y + v - 1.6}`)
       .join(""),
-    loop = `M3 ${y + 12}Q15 ${y + 18} 10 ${y + 30}Q5 ${y + 38} 1 ${y + 28}`;
+    loop = `M${way * 3} ${y + 12}Q${way * 15} ${y + 18} ${way * 10} ${y + 30}Q${way * 5} ${y + 38} ${way} ${y + 28}`;
   return (
     line(loop, INK, 4.6) +
     line(loop, "#d9b9cf", 2.2) +
@@ -58,16 +61,22 @@ const wound = (y: number) => {
 };
 const HELD: Record<
   TailorView["dir"],
-  { at: readonly [number, number]; lean: number; up: number; down: number }
+  {
+    at: readonly [number, number];
+    lean: number;
+    up: number;
+    down: number;
+    size?: number;
+  }
 > = {
   down: { at: [50, 127], lean: -23, up: 56, down: 40 },
   up: { at: [150, 127], lean: 23, up: 56, down: 40 },
-  left: { at: [64, 131], lean: -56, up: 40, down: 40 },
+  left: { at: [64, 131], lean: -80, up: 36, down: 40, size: 0.8 },
 };
 export const harpoon =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
-    const { at, lean, up, down } = HELD[dir],
+    const { at, lean, up, down, size = 1 } = HELD[dir],
       haft = `M0 ${down}V${-up}`;
     return heldUp(
       group(
@@ -78,8 +87,8 @@ export const harpoon =
             span: [-4, down, 4, down + 1],
             rim: 0.9,
           }) +
-          wound(-up + 14) +
-          group(head(k, stage), `translate(0 ${-up})`),
+          wound(-up + 14, dir === "left" ? -1 : 1) +
+          group(head(k, stage), `translate(0 ${-up}) scale(${size})`),
         `translate(${at.join(" ")}) rotate(${lean})`,
       ),
     );

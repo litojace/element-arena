@@ -24,8 +24,8 @@ const ROUND: readonly Stalk[] = [
   { turn: 31, long: 110, size: 1.36 },
 ];
 const BEHIND: readonly Stalk[] = [
-  { turn: 78, long: 54, size: 1 },
-  { turn: 52, long: 74, size: 1.16 },
+  { turn: 78, long: 50, size: 0.94 },
+  { turn: 52, long: 69, size: 1.1 },
   { turn: 27, long: 96, size: 1.26 },
 ];
 const stalk = (k: Kit, name: string, { turn, long, size }: Stalk) => {

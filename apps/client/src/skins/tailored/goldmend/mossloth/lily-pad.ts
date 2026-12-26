@@ -90,7 +90,7 @@ const bloom = (k: Kit) =>
   ]);
 const HALO: Halo = {
   x: 100,
-  y: 11.4,
+  y: 16,
   rx: 20,
   ry: 3.8,
   light: WARE.light,

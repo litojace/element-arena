@@ -90,11 +90,13 @@ const claw = (k: Kit) =>
   rivets(CHITIN, [[3, -20]], 2);
 const CAP =
   "M109 122Q117 107 133 109Q147 113 151 129Q147 134 141 133Q133 124 113 129Z";
-const cap = (k: Kit, name: string) =>
-  spikes(k, `${name}s`, [
-    { at: [142, 117], tall: 15, half: 5, turn: 58 },
-    { at: [130, 111], tall: 15, half: 5, turn: 24 },
-  ]) +
+const SPIKES = [
+  { at: [142, 117], tall: 15, half: 5, turn: 58 },
+  { at: [130, 111], tall: 15, half: 5, turn: 24 },
+] as const;
+/** In profile its front spike would stand before the jaw. */
+const cap = (k: Kit, name: string, side = false) =>
+  spikes(k, `${name}s`, side ? SPIKES.slice(0, 1) : SPIKES) +
   plate(k, name, CAP, CHITIN, {
     span: [112, 108, 148, 132],
     rim: 1.5,
@@ -112,10 +114,10 @@ export const shoulders =
     if (dir === "left")
       return (
         (size
-          ? group(claw(k), `translate(122 123) rotate(56) scale(${size})`)
+          ? group(claw(k), `translate(127 127) rotate(80) scale(${size})`)
           : "") +
         group(
-          cap(k, "cn"),
+          cap(k, "cn", true),
           "translate(108 126) scale(.78 .84) translate(-130 -121)",
         )
       );

@@ -49,7 +49,7 @@ const funnel = (k: Kit, tall: number) =>
     { span: [-10, -14, 10, -13], rim: 1 },
   ) +
   group(mouth(k, "soot", 18, 5), `translate(0 ${-tall})`);
-const TALL = [30, 36, 42] as const;
+const TALL = [29, 33, 36.5] as const;
 
 /** An exhaust pipe, from the temple out and up. */
 const PIPE: Record<"round" | "left", Spine> = {

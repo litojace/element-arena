@@ -66,9 +66,9 @@ const slab = (k: Kit) =>
   );
 const HALO: Halo = {
   x: 100,
-  y: 12.6,
+  y: 16,
   rx: 20,
-  ry: 4,
+  ry: 3.6,
   light: WARE.light,
   ink: INK,
 };
@@ -87,7 +87,7 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
       }) +
       fromBehindToo(
         dir,
-        group(slab(k), "translate(100 62) scale(.93) translate(-100 -62)"),
+        group(slab(k), "translate(100 63) scale(.93) translate(-100 -62)"),
       ),
   },
   flame: {

@@ -89,7 +89,7 @@ const grown = (k: Kit, side: boolean) => {
     crystal(k, name, { x, y: 44, tall, half: 5, turn }, TOPAZ);
   return side
     ? one("ca", 121, 26, 19) + one("cb", 128, 48, 14)
-    : one("ca", 124, 26, 19) + one("cb", 131, 48, 14);
+    : one("ca", 125, 30, 17) + one("cb", 132, 50, 13);
 };
 /** On the back of the cap, its number: one pick, as it is a crew of one. */
 const badge = (k: Kit) =>
@@ -144,7 +144,9 @@ const cap = (k: Kit, { dir, stage }: TailorView) => {
           ? ""
           : group(
               sprig(0, 0),
-              side ? "translate(79 50) scale(.9)" : "translate(110 47)",
+              side
+                ? "translate(79 50) scale(.9)"
+                : "translate(110 48) scale(.84)",
             ) +
             group(
               lamp(k, side),
@@ -156,7 +158,7 @@ const cap = (k: Kit, { dir, stage }: TailorView) => {
 };
 const HALO: Halo = {
   x: 100,
-  y: 14,
+  y: 16,
   rx: 19,
   ry: 4,
   light: WARE.light,
