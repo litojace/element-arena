@@ -93,7 +93,9 @@ describe("a big prop on arms that hang", () => {
     for (const id of Object.keys(POLISHED) as CharacterId[]) {
       useRedesign(id, POLISHED[id]!);
       try {
-        for (const skin of ["moonlit-tea"] as const)
+        // The 2.0 champions wear a tailored one instead of this robe.
+        previewUntailored(`${id}-astral-court`, true);
+        for (const skin of ["moonlit-tea", "astral-court"] as const)
           for (const dir of ["down", "left", "up"] as const) {
             const body = part(id, dir, skin, "body");
             const [, cloth] = body.split(/<clipPath id="[^"]*rare-/);
@@ -107,6 +109,7 @@ describe("a big prop on arms that hang", () => {
             expect(Number(x) + Number(w), at).toBeGreaterThanOrEqual(mid + x1);
           }
       } finally {
+        previewUntailored(`${id}-astral-court`, false);
         useRedesign(id, null);
       }
     }

@@ -1,3 +1,4 @@
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
@@ -70,6 +71,21 @@ describe("a collar goes round a redesigned neck", () => {
     const front = Math.min(...[...body!.matchAll(edge)].map(([, x]) => +x));
     const [chest] = neckRing(id, "left").at(0, 1);
     expect(front).toBeGreaterThanOrEqual(chest);
+  });
+
+  it("Sunbara's Astral Court mantle ends near its back in profile", () => {
+    useRedesign("sunbara", POLISHED.sunbara!);
+    // The drawing from before its tailored costume.
+    previewUntailored("sunbara-astral-court", true);
+    const { body } = creatureLayers("sunbara", "left", "normal", {
+      skin: "sunbara-astral-court",
+    }).layers;
+    previewUntailored("sunbara-astral-court", false);
+    const [, mantle] = /<path d="([^"]+)" fill="#2a3170"/.exec(body!)!;
+    const back = Math.max(
+      ...[...mantle.matchAll(/([\d.]+) [\d.]+/g)].map(([, x]) => +x),
+    );
+    expect(back).toBeLessThan(neckRing("sunbara", "left").at(1, 1)[0] + 14);
   });
 
   it.each([

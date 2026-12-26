@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import type { DrawnFashion } from "./fashion-outfits";
+import type { FashionCollection } from "../../../../packages/shared/src/shop";
 import type { Palette } from "../creature-palette";
 import { redesignOf, type Sleeve } from "../champion-redesign/registry";
 import { APRON_CLOTH, armholeOf } from "./armholes";
@@ -44,7 +44,7 @@ const brighter = (cloth: string) =>
 const apart = (cloth: string) =>
   luminance(cloth) < DARK ? mixHex(brighter(cloth), "#ffffff", 0.08) : cloth;
 
-/** A Rare kimono's hang wide. */
+/** A Rare robe's: a kimono's hang wide, the court's velvet is fitted. */
 function rareSleeve(
   id: CharacterId,
   art: SkinArt | undefined,
@@ -60,7 +60,7 @@ function rareSleeve(
       cloth: apart(robe.cloth),
       ink,
       trim: robe.trim,
-      cut: "wide",
+      cut: collection === "moonlit-tea" ? "wide" : "fitted",
     }
   );
 }
@@ -71,7 +71,7 @@ const themeOf = (art: SkinArt | undefined) =>
     ?.find((a) => a.startsWith("modern-"))
     ?.slice("modern-".length) as ModernTheme | undefined;
 
-const wears = (art: SkinArt | undefined, collection: DrawnFashion) =>
+const wears = (art: SkinArt | undefined, collection: FashionCollection) =>
   !!art?.accessories?.includes(`fashion-${collection}`);
 
 /** The cloth a redesigned champion's bare arms come out of, if any. */

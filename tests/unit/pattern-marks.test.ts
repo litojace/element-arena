@@ -13,12 +13,13 @@ import {
   marksSvg,
 } from "../../apps/client/src/skins/pattern-marks";
 import { PATTERN_PARTS, SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { isRedrawn } from "./redrawn-mythicals";
+import "../../apps/client/src/skins/tailored/index";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 
 // The small marks of the skins' prints have a place each on the 2.0 bodies
 // (docs/pattern-marks.md); tests/visual/pattern-marks.spec.ts looks at the
 // finished pictures.
-// A Mythical drawn anew is dressed all over and shows no print: no marks.
+// A costume that is the whole look (TailoredCostume.whole) shows no print: no marks.
 const champions = Object.keys(CHARACTERS) as CharacterId[];
 const printed = champions.flatMap((id) =>
   Object.keys(SKIN_ART).flatMap((skin) => {
@@ -26,7 +27,7 @@ const printed = champions.flatMap((id) =>
     return skin.startsWith(`${id}-`) &&
       pattern &&
       isMarkPrint(pattern.kind) &&
-      !isRedrawn(skin)
+      !tailoredFor(skin)?.whole
       ? [{ id, skin, kind: pattern.kind, color: pattern.color }]
       : [];
   }),

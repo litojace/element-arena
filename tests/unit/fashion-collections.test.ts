@@ -6,10 +6,7 @@ import {
 } from "../../packages/shared/src/shop";
 import { epicBodyCut } from "../../apps/client/src/skins/epic-fashion";
 import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
-import {
-  fashionOutfit,
-  type DrawnFashion,
-} from "../../apps/client/src/skins/fashion-outfits";
+import { fashionOutfit } from "../../apps/client/src/skins/fashion-outfits";
 import { HEAD, SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   creatureLayers,
@@ -118,8 +115,8 @@ describe("authored fashion collections", () => {
       }
   });
 
-  it("gives each Rare collection drawn here its own silhouette for every champion and facing", () => {
-    const rares = ["wayfarer", "moonlit-tea"] as const;
+  it("gives each Rare collection its own silhouette for every champion and facing", () => {
+    const rares = ["wayfarer", "moonlit-tea", "astral-court"] as const;
     for (const id of ids)
       for (const dir of dirs) {
         const looks = rares.map((c) => {
@@ -134,11 +131,11 @@ describe("authored fashion collections", () => {
         });
         // No two collections share their construction.
         const shapeSets = looks.map((l) => shapes(l.svg));
-        expect(new Set(shapeSets).size, `${id} ${dir}`).toBe(rares.length);
+        expect(new Set(shapeSets).size, `${id} ${dir}`).toBe(3);
         // ...and not merely in a detail: at most a fifth of either's
         // shapes may also appear in another collection.
-        for (let i = 0; i < rares.length; i++)
-          for (let j = i + 1; j < rares.length; j++) {
+        for (let i = 0; i < 3; i++)
+          for (let j = i + 1; j < 3; j++) {
             const A = new Set(shapeSets[i].split("|")),
               B = new Set(shapeSets[j].split("|"));
             const shared = [...A].filter((s) => B.has(s)).length;
@@ -147,16 +144,20 @@ describe("authored fashion collections", () => {
               `${id} ${dir} ${rares[i]}/${rares[j]}`,
             ).toBeLessThan(0.2);
           }
-        const [way, tea] = looks;
+        const [way, tea, court] = looks;
         // Wayfarer: a pack (behind the torso, or over the back from behind).
         expect(way.svg, `${id} ${dir} pack`).toContain('rx="6"');
-        // Moonlit Tea: a kanzashi on the head.
+        // Moonlit Tea: a kanzashi on the head; Astral Court: a star circlet.
         expect(
           tea.layers.some(([p]) => p === "flame"),
           `${id} ${dir} kanzashi`,
         ).toBe(true);
+        expect(
+          court.layers.some(([p]) => p === "flame"),
+          `${id} ${dir} circlet`,
+        ).toBe(true);
         // From behind, shells and glider membranes cover the back, so the
-        // pack and the obi bow sit on the part painted last there.
+        // pack, obi bow and mantle sit on the part painted last there.
         if (dir === "up")
           for (const l of looks)
             expect(
@@ -263,14 +264,12 @@ describe("authored fashion collections", () => {
     drawInUse();
   });
   it("keeps individual equipment on rig joints and does not reuse a painted front from behind", () => {
-    // The Astral Court is tailored: the tailored-*.test.ts files hold it.
     for (const skin of FASHION_SKINS) {
-      if (skin.collection === "astral-court") continue;
       const art = SKIN_ART[skin.id],
         views: string[] = [];
       for (const dir of dirs) {
         const layers = fashionOutfit(
-          skin.collection as DrawnFashion,
+          skin.collection as (typeof FASHION_COLLECTION_IDS)[number],
           skin.champion,
           dir,
           art.palette as any,

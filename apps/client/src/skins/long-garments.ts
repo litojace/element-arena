@@ -44,6 +44,7 @@ const LONG: ReadonlySet<string> = new Set<`${ModernTheme}:${CharacterId}`>([
 /** The Rare collections that are a robe on every champion. */
 const RARE_ROBES: ReadonlySet<string> = new Set<RareCollection>([
   "moonlit-tea",
+  "astral-court",
 ]);
 
 /** Whether this costume reaches the feet: never on today's bodies. */

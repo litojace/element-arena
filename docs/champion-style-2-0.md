@@ -229,8 +229,8 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   no ink across the shoulder and none inside the chest. The outer line runs from the neck into
   the sleeve; the inner one starts at the armpit and thins out. A real seam is a thin line in
   darker cloth at the armhole (`Sleeve.seam`), and none on a Hồn Việt shirt, cut in one piece.
-  Where a costume has a mantle on the shoulders, the hanging arm comes out from under it.
-  The raised drawing follows the same rules: its shoulder is
+  Where a costume has a mantle on the shoulders, the hanging arm comes out from under it
+  (`skins/under-mantle.ts`). The raised drawing follows the same rules: its shoulder is
   whole and round, with the seam right round it, since it turns away from the garment.
 - **A bare arm out of a garment is whole up to the armhole.** On its own body an arm's root
   fades into the coat; over a jersey, a jacket, a diving suit or an apron that fade shows

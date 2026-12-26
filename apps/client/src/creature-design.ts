@@ -8,6 +8,7 @@ import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
 import { olderLook, takenOffBy } from "./skins/tailored/older-look";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
+import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -1268,6 +1269,8 @@ function dressLayers(
   raised: boolean,
   small: boolean,
 ) {
+  const tailored = tailoredFor(look.skin);
+  if (!raised && !tailored) underMantle(id, dir, art, layers, prefix);
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
   // shares a layer with a swappable piece (Halcyra's beak, on the head-top
   // layer with its forehead gem and visor) is marked data-keep, the
@@ -1286,7 +1289,6 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const tailored = tailoredFor(look.skin);
   art = olderLook(art, tailored);
   const off = tailored?.heldOff ? "all" : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);

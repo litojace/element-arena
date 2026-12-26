@@ -174,8 +174,7 @@ const artFor = (
   };
   const common = {
     palette,
-    // The Astral Court's clothes are tailored costumes (tailored/astral-court/).
-    accessories: (collection === "astral-court" ? [] : [`fashion-${collection}`]) as SkinArt["accessories"],
+    accessories: [`fashion-${collection}`] as SkinArt["accessories"],
     // The coat takes the neck: a default scarf or towel would sit over it.
     replaces: ["scarf"] as SkinArt["replaces"],
   };
@@ -199,6 +198,12 @@ const artFor = (
     case "astral-court":
       return {
         ...common,
+        pattern: {
+          kind: "stars",
+          color: "#d6e8ff",
+          opacity: 0.5,
+          parts: ["tail", "wings", "ears"],
+        },
         trail: { kind: "star", colors: [0xbfe8ff, color(accent)] },
       };
   }

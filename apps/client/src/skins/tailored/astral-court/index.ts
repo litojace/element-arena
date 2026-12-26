@@ -18,8 +18,7 @@ import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
 import { WOMBOLDER } from "./wombolder";
 
-/** The Astral Court, drawn anew for 2.0: one velvet garment and a diadem each. */
-export const ASTRAL_COURT: Readonly<Record<string, TailoredCostume>> = {
+const COSTUMES: Readonly<Record<string, TailoredCostume>> = {
   "astrabun-astral-court": ASTRABUN,
   "auralynx-astral-court": AURALYNX,
   "cindrake-astral-court": CINDRAKE,
@@ -39,3 +38,15 @@ export const ASTRAL_COURT: Readonly<Record<string, TailoredCostume>> = {
   "voltkit-astral-court": VOLTKIT,
   "wombolder-astral-court": WOMBOLDER,
 };
+
+/**
+ * The Astral Court, drawn anew for 2.0: one velvet garment and a diadem each.
+ * Every one is the whole look: the star print it had before stays off.
+ */
+export const ASTRAL_COURT: Readonly<Record<string, TailoredCostume>> =
+  Object.fromEntries(
+    Object.entries(COSTUMES).map(([skin, costume]) => [
+      skin,
+      { ...costume, whole: true },
+    ]),
+  );
