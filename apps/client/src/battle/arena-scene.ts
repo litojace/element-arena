@@ -117,9 +117,7 @@ import {
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
-import { coilRoots, gripRoots } from "./status-marks/rooted";
-import { besideHead, turnedAbout } from "./status-marks/confused";
-import { frostOver, iceAtFeet } from "./status-marks/frozen";
+import { StatusMarks } from "./status-marks";
 import {
   canBasic,
   canCastSkill,
@@ -1153,6 +1151,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Status marks (shield, counter, roots, empower, combo marks, the pips
    *  over a head) ease in and out by fighter and kind: blinks fade. */
   private statusFades = new PresenceFades(100, 150);
+  /** Rooted, frozen and confused, drawn on whoever is. */
+  private statusMarks!: StatusMarks;
   private mossRing = new MossRing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
@@ -1567,6 +1567,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   create() {
     battleLoadMarks.create ||= performance.now();
     setScene(this);
+    this.statusMarks = new StatusMarks(this);
     kit
       .fxFor(this)
       .setFighters(
@@ -2726,6 +2727,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
+    this.statusMarks.begin(_time);
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer;
       let pos = this.positions.get(p.id);
@@ -2812,13 +2814,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
-      const frozenLit = this.statusFades.step(`${p.id}:ice`, serverPlayer.statuses.some((s) => s.kind === "freeze" && s.until > state!.time), _time);
+      const marks = this.statusMarks.step({
+        id: p.id,
+        statuses: serverPlayer.statuses,
+        time: state.time,
+        now: _time,
+        looks: pos.looks,
+        colorOf: (by) => {
+          const caster = state!.players.find((q) => q.id === by);
+          return caster && moveColorOf(caster);
+        },
+      });
       const pose = {
         hp: p.hp,
         // Spire Echoes: the champion in a dark violet shade (pale on
         // zone 3's dark court).
         ...(serverPlayer.echo ? spireEchoTint(this.spireView?.zone) : {}),
-        ...(frozenLit > 0 ? { wash: frostOver(frozenLit) } : {}),
+        ...StatusMarks.tint(marks.freeze),
         look: p.raidLook,
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
@@ -3041,6 +3053,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           feetY,
         );
         if ((this.flashUntil.get(p.id) ?? 0) > feelNow) flashWhite(rig.root);
+        this.statusMarks.frost(rig.root, marks.freeze);
         // The captain: a crown of violet crystals over its head (in front
         // of the rig) and a small halo through the effects engine.
         if (
@@ -3202,23 +3215,20 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           0xffffff,
           (0.55 + Math.sin(_time / 60) * 0.25) * counterLit,
         ).strokeCircle(x, y - jump - 10, 40);
-      // Rooted: bark roots coil up round the feet until it wears off.
-      const rootLit = statusLit(
-        "root",
-        serverPlayer.statuses.some(
-          (s) => s.kind === "root" && s.until > state!.time,
-        ),
+      this.statusMarks.draw(
+        kit.fxFor(this),
+        p.id,
+        {
+          x,
+          y: y - jump,
+          feetY,
+          standsAt: y + WORLD_ART.fighterFeet,
+          wide: wide * giant,
+          now: _time,
+          still: reducedMotion,
+        },
+        marks,
       );
-      const marked = (lit: number) => ({ x, y: y - jump, feetY, wide: wide * giant, lit, now: _time, still: reducedMotion });
-      const look = Number((window as any).__foot ?? 0);
-      const rooter = state.players.find((q) => q.id === serverPlayer.statuses.find((s) => s.kind === "root")?.by);
-      if (rootLit > 0) {
-        const tint = look >= 2 && rooter ? moveColorOf(rooter) : undefined;
-        (look % 2 ? coilRoots : gripRoots)(kit.fxFor(this), marked(rootLit), tint);
-      }
-      if (frozenLit > 0) iceAtFeet(kit.fxFor(this), marked(frozenLit));
-      const confusedLit = statusLit("confuse:head", serverPlayer.statuses.some((s) => s.kind === "confuse" && s.until > state!.time));
-      if (confusedLit > 0) (look % 2 ? turnedAbout : besideHead)(kit.fxFor(this), marked(confusedLit));
       // Kindle: the veins of its wings burn for as long as it is stronger.
       const empower = serverPlayer.statuses.find(
         (s) => s.kind === "empower" && s.until > serverTime,
