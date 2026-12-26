@@ -89,6 +89,17 @@ Each costume's `index.ts` says what every stage adds.
   other's mirror. Side on, the near hand shows its back and the far one its
   inside. From behind no fingertip shows. `armor/gauntlet.ts` (`FistSeen`) does
   it for a steel fist and `tests/unit/gauntlet-seen.test.ts` holds it.
+  A Goldmend's bare paw is the kit's closed hand (`closedOn`): each thing says
+  where the paw closes and how its haft leans (`Held`, `vestment/held.ts`), and
+  `vestedArms` closes the paw there, in the skin's own mitt (`MITT`, `ware.ts`).
+- **What is held up stays off the face in profile, at any sway.** A strike keeps
+  that arm lifted all through a cast (`keepLow`: 0.1 rad side on, 0.22 from the
+  front), so hang it low before the body: its haft level or a little down, and
+  the thing a little smaller there (`size` in its `HELD.left`).
+  `tests/visual/held-clear-of-face.spec.ts` turns it as far as the rig does;
+  `HELD_CLEAR_MEASURE=1` prints how much goes in behind the chin.
+- **Nothing on the hips covers a paw.** What hangs there goes with the legs, which
+  lie under the arms (Celadon Tide's fins, `hips.ts`).
 - **A low jaw needs a low collar.** Sunbara's hangs over the kit's collar in
   profile: `lower` in `dressedChest`. `tests/visual/face-clear.spec.ts` finds
   what covers a face, down to three square units.
