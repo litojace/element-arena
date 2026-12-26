@@ -181,3 +181,18 @@ export const lightningFret = (
       return `${j ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
     }).join("");
   }).join("");
+
+/** A carp's scales, each lapping the row below, over a box: cut to what wears them. */
+export const carpScales = (
+  [x0, y0, x1, y1]: readonly [number, number, number, number],
+  wide: number,
+) => {
+  const tall = wide * 0.62,
+    arcs: string[] = [];
+  for (let y = y0, row = 0; y < y1; y += tall, row++)
+    for (let x = x0 - (row % 2 ? wide / 2 : 0); x < x1; x += wide)
+      arcs.push(
+        `M${x.toFixed(1)} ${y.toFixed(1)}q${(wide * 0.06).toFixed(2)} ${(tall * 1.25).toFixed(2)} ${wide / 2} ${(tall * 1.25).toFixed(2)}t${wide / 2} ${(-tall * 1.25).toFixed(2)}`,
+      );
+  return arcs.join("");
+};

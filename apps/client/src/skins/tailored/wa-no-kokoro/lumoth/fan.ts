@@ -3,7 +3,6 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
-import type { SleevedArm } from "../../pair-of-sleeves";
 import { inPawOut, sleevesPawOut } from "../../paw-out";
 import { roundFan } from "../../props/round-fan";
 import type { SleeveCut } from "../../sleeve";
@@ -21,27 +20,7 @@ const SLEEVE: SleeveCut = {
   crush: 0.55,
 };
 const { front, side } = ARM_POSES.lumoth;
-const OUT: Record<"front" | "side", SleevedArm> = {
-  front: {
-    spine: [
-      [112, 119.6, 6.2],
-      [123, 122.4, 7.2],
-      [132, 130, 6.8],
-      [138, 140, 5.8],
-    ],
-    wrist: 1,
-  },
-  side: {
-    spine: [
-      [88, 120, 6.2],
-      [79, 124, 6.8],
-      [70, 131, 6.6],
-      [65, 140, 5.4],
-    ],
-    wrist: 1,
-  },
-};
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66, out: OUT });
+const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66 });
 
 interface Held {
   fan: Pt;

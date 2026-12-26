@@ -3,7 +3,6 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
-import type { SleevedArm } from "../../pair-of-sleeves";
 import { inPawOut, sleevesPawOut } from "../../paw-out";
 import { pelletDrum } from "../../props/pellet-drum";
 import { bolt } from "../../props/storm-cloud";
@@ -21,27 +20,7 @@ const SLEEVE: SleeveCut = {
   crush: 0.6,
 };
 const { front, side } = ARM_POSES.voltkit;
-const OUT: Record<"front" | "side", SleevedArm> = {
-  front: {
-    spine: [
-      [112, 119.6, 6.4],
-      [123, 122.4, 7.4],
-      [132, 130, 7],
-      [138, 140, 6],
-    ],
-    wrist: 1,
-  },
-  side: {
-    spine: [
-      [88, 120, 6.4],
-      [79, 124, 7],
-      [70, 131, 6.8],
-      [65, 140, 5.6],
-    ],
-    wrist: 1,
-  },
-};
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66, out: OUT });
+const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66 });
 interface Held {
   drum: Pt;
   foot: Pt;

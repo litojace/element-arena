@@ -7,6 +7,7 @@ import { HALCYRA } from "./halcyra";
 import { LUMOTH } from "./lumoth";
 import { MOSSLOTH } from "./mossloth";
 import { TERRADON } from "./terradon";
+import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
 
 /** Wa no Kokoro, drawn anew for 2.0 (docs/wa-no-kokoro-references.md). */
@@ -19,5 +20,6 @@ export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
   "lumoth-wa-no-kokoro": LUMOTH,
   "mossloth-wa-no-kokoro": MOSSLOTH,
   "terradon-wa-no-kokoro": TERRADON,
+  "tidefin-wa-no-kokoro": TIDEFIN,
   "voltkit-wa-no-kokoro": VOLTKIT,
 };
