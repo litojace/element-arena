@@ -2,10 +2,9 @@ import { mirrored } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { cutTo } from "../../nova-vanguard/kit/cuts";
 import { standCollar } from "../../nova-vanguard/kit/collar";
-import { clothFill } from "../../fabric";
 import { headShade } from "../../folds";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
-import { WING_SLEEVE } from "../../wing-sleeve";
+import { wingSleeve, type WingSleeve } from "../../wing-sleeves";
 import { EDGE, VELVET } from "../kit/cloth";
 import type { Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
@@ -38,15 +37,11 @@ const DIADEM: Diadem = {
     { round: 30, tall: 15, wide: 9.6, cut: "leaf", lean: 34 },
   ],
 };
-const cap = (k: Kit, name: string, view: keyof typeof WING_SLEEVE) => {
-  const { shape, outline, hem } = WING_SLEEVE[view];
-  return k.form(
-    shape,
-    clothFill(k, name, VELVET, [100, 112, 148, 138]),
-    headShade(k, VELVET, [110, 126]) + bound(hem, 2.8),
-    { outline: `${outline}${hem}` },
-  );
-};
+const cap = (k: Kit, name: string, view: WingSleeve) =>
+  wingSleeve(k, name, view, {
+    cloth: VELVET,
+    edged: (hem) => headShade(k, VELVET, [110, 126]) + bound(hem, 2.8),
+  });
 const collar = (k: Kit, dir: RedesignView) =>
   standCollar(k, dir, {
     cloth: VELVET,

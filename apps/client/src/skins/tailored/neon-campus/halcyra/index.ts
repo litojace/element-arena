@@ -12,9 +12,9 @@ import { sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { arrowQuiver } from "../../props/arrow-quiver";
 import { ringEdges, MIDDLE } from "../../props/tilted-ring";
-import { WING_SLEEVE } from "../../wing-sleeve";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
+import { wingSleeve, type WingSleeve } from "../../wing-sleeves";
 import { browBand } from "../props/brow-band";
 import { inked } from "../props/inked";
 import { shirtCollar } from "../props/shirt-collar";
@@ -81,15 +81,11 @@ const shirt = (k: Kit, dir: RedesignView) =>
   }) + shirtCollar(k, dir, BLUE);
 
 // --------------------------------------------------------------- The wings
-const sleeve = (k: Kit, name: string, view: keyof typeof WING_SLEEVE) => {
-  const { shape, outline, hem } = WING_SLEEVE[view];
-  return k.form(
-    shape,
-    clothFill(k, name, WHITE, [100, 112, 148, 138]),
-    line(hem, BLUE.base, 8) + line(hem, BLUE.light, 1.4, 0.8),
-    { outline: `${outline}${hem}` },
-  );
-};
+const sleeve = (k: Kit, name: string, view: WingSleeve) =>
+  wingSleeve(k, name, view, {
+    cloth: WHITE,
+    edged: (hem) => line(hem, BLUE.base, 8) + line(hem, BLUE.light, 1.4, 0.8),
+  });
 const quiver = (at: readonly [number, number], turn: number) => (k: Kit) =>
   slungProp(
     "quiver",

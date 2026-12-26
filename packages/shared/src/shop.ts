@@ -99,7 +99,7 @@ export const FASHION_COLLECTIONS = {
   "moonlit-tea": {
     name: "Moonlit Tea",
     rarity: "rare",
-    description: "Crossed silk robes, blossom hairpins and tied obi bows",
+    description: "Crossed cotton robes, blossom hairpins and tied obi bows",
   },
   "astral-court": {
     name: "Astral Court",

@@ -26,6 +26,7 @@ import { SPECTRAL_WARDEN } from "./void/auralynx";
 import { CYBER } from "./cyber";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
+import { MOONLIT_TEA } from "./moonlit-tea";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
 import { WAYFARER } from "./wayfarer";
@@ -143,6 +144,7 @@ for (const [skin, costume] of Object.entries({
   ...ARIRANG,
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
+  ...MOONLIT_TEA,
   ...SKY_PIRATES,
   ...RAINY_DAY,
   ...WAYFARER,

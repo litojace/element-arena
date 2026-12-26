@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "여행 망토나 재킷, 나침반 핀, 그리고 가방이나 돌돌 만 담요, 말랑한 모자",
   "shop.collection.moonlit-tea.skinText":
-    "겹쳐 입은 비단옷, 꽃 비녀, 매듭 지은 허리띠",
+    "겹쳐 입은 무명옷, 꽃 비녀, 매듭 지은 허리띠",
   "shop.collection.astral-court.skinText":
     "한밤의 벨벳, 별자리 자수, 크리스탈 티아라",
   "shop.collection.abyssal-expedition.skinText":

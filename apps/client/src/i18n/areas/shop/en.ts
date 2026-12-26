@@ -71,7 +71,7 @@ export const shop = {
   "shop.collection.wayfarer.skinText":
     "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   "shop.collection.moonlit-tea.skinText":
-    "Crossed silk robes, blossom hairpins and tied obi bows",
+    "Crossed cotton robes, blossom hairpins and tied obi bows",
   "shop.collection.astral-court.skinText":
     "Midnight velvet, constellation embroidery and crystal diadems",
   "shop.collection.abyssal-expedition.skinText":
