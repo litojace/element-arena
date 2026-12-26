@@ -24,6 +24,8 @@ const LONG = 0.62;
 const JOINTS = 46;
 /** The most a length may turn (radians) before it is drawn as several. */
 const BEND = 0.25;
+/** Its flank in the shade, behind the column. */
+const SHADED = 0xa82a14;
 
 interface Joint {
   x: number;
@@ -134,15 +136,24 @@ export function fireDrake(
   }
   // It winds one way only, so one side is its back all along: the upper one
   // in front of the column. Behind it only its dark flank shows.
-  const strip = (color: number, from: number, to: number, grow = 0) => {
+  const strip = (
+    color: number,
+    from: number,
+    to: number,
+    grow = 0,
+    /** How much of its width it has at a joint. */
+    wide: (j: Joint) => number = () => 1,
+  ) => {
     g.fillStyle(color, alpha);
     // The outline thins with the tail, or it would end blunt.
     const edge = (j: Joint) => grow * Math.min(1, j.half / 3);
     for (const piece of pieces) {
       stripe.begin();
       for (const j of piece) {
-        const p = side(j, j.half * from + edge(j)),
-          q = side(j, j.half * to - edge(j));
+        const mid = (from + to) / 2,
+          span = ((from - to) / 2) * wide(j),
+          p = side(j, j.half * (mid + span) + edge(j)),
+          q = side(j, j.half * (mid - span) - edge(j));
         stripe.add(p.x, p.y, q.x, q.y);
       }
       stripe.fill(g);
@@ -176,12 +187,28 @@ export function fireDrake(
       tip.y,
     );
   }
-  const flank = half === "before" ? FIRE.deep : 0xa82a14;
+  // One flank all the way round. What only one half shows (the shade behind,
+  // the lit back and belly in front) runs out in a point at each turn.
+  const turned = (j: Joint) =>
+    smoothstep(0, 0.4, half === "before" ? j.front : -j.front);
+  // Still coming out of the lava, it is round where it leaves it.
+  const last = all[all.length - 1];
+  if (head < LONG && lies(all[Math.max(0, all.length - 2)], last))
+    for (const [color, grow] of [
+      [FIRE.ink, 3],
+      [FIRE.deep, 0],
+    ])
+      g.fillStyle(color, alpha).fillCircle(
+        last.x,
+        last.y,
+        (last.half + grow) * size,
+      );
   strip(FIRE.ink, 1, -1, 3);
-  strip(flank, 1, -1);
+  strip(FIRE.deep, 1, -1);
+  if (half === "behind") strip(SHADED, 1, -1, 0, turned);
   if (half === "before") {
-    strip(FIRE.body, 0.82, 0.1);
-    strip(FIRE.pale, -0.42, -0.94);
+    strip(FIRE.body, 0.82, 0.1, 0, turned);
+    strip(FIRE.pale, -0.42, -0.94, 0, turned);
     // Plates across its belly and back.
     g.lineStyle(1.4 * size, FIRE.ink, 0.5 * alpha);
     for (let i = 2; i < all.length; i += 2) {

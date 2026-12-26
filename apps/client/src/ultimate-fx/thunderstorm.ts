@@ -145,6 +145,8 @@ function float(scene: Phaser.Scene, storm: Storm) {
   });
 }
 
+/** How far the cloud's belly hangs under its base: rain comes out below it. */
+const BELLY = 18;
 /** Slanting rain under the cloud, each drop ending in a small splash. */
 function rain(fx: Fx, storm: Storm, sky: number, alpha: number) {
   for (let i = 0; i < 22; i++) {
@@ -159,11 +161,13 @@ function rain(fx: Fx, storm: Storm, sky: number, alpha: number) {
       fall = Math.min(1, k / 0.8),
       top = sky + (y - storm.y) * 0.3,
       py = top + (y - top) * fall,
-      px = x - (y - py) * 0.12;
+      px = x - (y - py) * 0.12,
+      out = Math.min(34, py - sky - BELLY);
     if (fall < 1) {
+      if (out <= 0) continue;
       lay
         .lineStyle(2.4, RAIN, 0.75 * alpha * Math.min(1, fall * 4))
-        .lineBetween(px, py, px - 4, py - 34);
+        .lineBetween(px, py, px - (4 * out) / 34, py - out);
       continue;
     }
     const s = (k - 0.8) / 0.2;

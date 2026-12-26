@@ -168,7 +168,7 @@ describe("nothing tall hides whoever stands behind it", () => {
           CHESTNUT_STORM.zone(
             { scene } as any,
             zoneOf("pyranda", y),
-            0.64,
+            0.72,
             500,
           ),
       ],

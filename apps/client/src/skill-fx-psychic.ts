@@ -1,8 +1,7 @@
 import type Phaser from "phaser";
 import { fxFor, type Fx } from "./fx-engine";
 import { ease, type FxKit, type Shot } from "./fx-kits";
-import { moonHop } from "./skill-fx/astrabun/moon-hop";
-import { moonLands, moonWindup } from "./ultimate-fx/full-moon";
+import { moonLands, moonLeaves, moonWindup } from "./ultimate-fx/full-moon";
 import { mazeWindup, mindMaze } from "./ultimate-fx/mind-maze";
 
 /**
@@ -93,8 +92,7 @@ function psychicHit(
 export const psychicKit: FxKit = {
   zone: { "mind-maze": mindMaze },
   windup: { "mind-maze": mazeWindup, "full-moon": moonWindup },
-  // It leaves for the moon as it hops: off a new moon.
-  cast: { "full-moon": moonHop.cast! },
+  cast: { "full-moon": moonLeaves },
   impact: { "full-moon": moonLands },
   hit: { psychic: psychicHit },
 };

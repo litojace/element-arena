@@ -217,7 +217,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
     foot.x,
     foot.y + 4,
     128 * m.size * woke,
-    0.75 * m.alpha * m.stood,
+    0.75 * m.alpha * m.stood * Math.min(1, woke * 3),
   );
   RIDGE.forEach((p, i) =>
     peak(
@@ -229,7 +229,9 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       m.alpha,
     ),
   );
-  for (const s of SLABS) {
+  // As it goes down its slabs are left where it stood, to fall outward.
+  const falls = !m.standing && m.alpha >= 1;
+  for (const s of falls ? [] : SLABS) {
     const side = Math.cos(s.a) > 0 ? lift : 1 - lift,
       hop = m.walking ? side * 3 : 0;
     slab(
@@ -245,12 +247,10 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       m.alpha,
     );
   }
-  if (m.alpha < 1) return;
-  if (m.walking && m.standing)
-    fx.trail(`wake-step${m.id}`, STEP, () => footfall(fx, foot, m.size));
-  // Once, as it goes down: its slabs are left where it stood.
-  if (!m.standing)
+  if (falls)
     fx.trail(`wake-end${m.id}`, 1.5, () => slabsFall(scene, foot, m.size));
+  if (m.walking && m.standing && m.alpha >= 1)
+    fx.trail(`wake-step${m.id}`, STEP, () => footfall(fx, foot, m.size));
 }
 /** Seconds between two of its steps. */
 const STEP = 0.36;

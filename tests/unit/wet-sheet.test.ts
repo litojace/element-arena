@@ -41,30 +41,41 @@ describe("the wet floor behind the wave", () => {
     expect(wetAt(0)).toBe(1);
   });
 
-  it("covers the lane from end to end once, in one piece", () => {
+  it("covers the lane from end to end once: where it comes in, then the rest", () => {
     const { g, shapes } = recorder();
     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
-    expect(shapes, "two triangles").toHaveLength(2);
+    expect(shapes, "two triangles each").toHaveLength(4);
+    const [came, rest] = [shapes.slice(0, 2), shapes.slice(2)].map((piece) =>
+      piece.flatMap((s) => s.x),
+    );
+    expect(Math.max(...came!)).toBeCloseTo(Math.min(...rest!));
     expect(Math.min(...shapes.flatMap((s) => s.x))).toBeCloseTo(0);
     expect(Math.max(...shapes.flatMap((s) => s.x))).toBeCloseTo(600);
   });
 
-  it("is as wet at each corner as the floor is there", () => {
+  it("is as wet at each corner as the floor is there, and comes in from none", () => {
     const { g, corners } = drawnLayer();
     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
     const drawn = corners();
-    expect(drawn).toHaveLength(6);
+    expect(drawn).toHaveLength(12);
     for (const { x: along, alpha } of drawn)
-      expect(Math.abs(alpha - 0.34 * wetAt(age(along)))).toBeLessThan(1 / 255);
+      expect(
+        Math.abs(alpha - (along < 1 ? 0 : 0.34 * wetAt(age(along)))),
+      ).toBeLessThan(1 / 255);
   });
 
   it("has its ragged sides out to each step's own width, from the sheet's edge", () => {
     const { g, shapes } = recorder(),
       half = wetHalf(lane, age(323), 0);
-    wetSides(g, lane, 0x123456, 300, 346, half, age);
+    wetSides(g, lane, 0x123456, 300, 346, [half, half - 3], age);
     const across = shapes.flatMap((s) => s.y.map(Math.abs));
     expect(Math.max(...across)).toBeCloseTo(half);
     expect(Math.min(...across)).toBeCloseTo(wetHalf(lane, age(300), 1));
     expect(shapes).toHaveLength(4);
+    // No stair between two steps: each ends where the next one begins.
+    const ends = shapes.flatMap((s) =>
+      s.y.filter((_, i) => Math.abs(s.x[i]! - 346) < 0.01).map(Math.abs),
+    );
+    expect(Math.max(...ends)).toBeCloseTo(half - 3);
   });
 });

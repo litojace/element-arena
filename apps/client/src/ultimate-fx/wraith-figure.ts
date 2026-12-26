@@ -5,8 +5,8 @@ import type { Pt } from "./solids";
 
 /**
  * The wraith of Duskveil's ultimate: an empty hood with two cold eyes, a
- * cloak that trails behind where it flies, pale hands and a scythe. Light
- * falls from the upper left. Tools only.
+ * cloak that trails behind where it flies, and pale hands. Light falls from
+ * the upper left. Tools only.
  */
 export const WRAITH = {
   ink: 0x0b0719,
@@ -200,77 +200,101 @@ function hood(g: Pen, w: WraithPose, eyes: number, alpha: number) {
     );
 }
 
-/** A sleeve from its shoulder, and the pale hand out of it. */
-function arm(g: Pen, from: Pt, to: Pt, alpha: number) {
+/** Along an arm from its shoulder: `u` toward its hand, `v` across. */
+function armLine(from: Pt, to: Pt) {
   const d = Math.hypot(to.x - from.x, to.y - from.y) || 1,
     ux = (to.x - from.x) / d,
-    uy = (to.y - from.y) / d,
-    at = (u: number, v: number): Pt => ({
+    uy = (to.y - from.y) / d;
+  return {
+    d,
+    at: (u: number, v: number): Pt => ({
       x: from.x + ux * u - uy * v,
       y: from.y + uy * u + ux * v,
     }),
-    sleeve = [
+  };
+}
+/** A sleeve from its shoulder. */
+function sleeve(g: Pen, from: Pt, to: Pt, size: number, alpha: number) {
+  const { d, at: along } = armLine(from, to),
+    // From the hand back, and across: `size` of it.
+    at = (u: number, v: number) => along(u * size, v * size),
+    end = d / size,
+    cloth = [
       at(-4, -6),
-      at(d - 4, -9),
-      at(d - 8, 0),
-      at(d - 2, 10),
+      at(end - 4, -9),
+      at(end - 8, 0),
+      at(end - 2, 10),
       at(-4, 6),
     ];
-  g.lineStyle(3.8, WRAITH.ink, alpha).strokePoints(sleeve, true, true);
-  g.fillStyle(WRAITH.mid, alpha).fillPoints(sleeve, true);
+  g.lineStyle(3.8, WRAITH.ink, alpha).strokePoints(cloth, true, true);
+  g.fillStyle(WRAITH.mid, alpha).fillPoints(cloth, true);
   g.fillStyle(WRAITH.lit, alpha).fillPoints(
-    [at(-4, -6), at(d - 4, -9), at(d - 7, -3), at(-4, -1)],
-    true,
-  );
-  g.lineStyle(5.6, WRAITH.ink, alpha);
-  for (const v of [-4, 0, 4]) line(g, at(d - 5, v * 0.7), at(d + 5, v));
-  g.lineStyle(3, WRAITH.bone, alpha);
-  for (const v of [-4, 0, 4]) line(g, at(d - 5, v * 0.7), at(d + 5, v));
-}
-const line = (g: Pen, a: Pt, b: Pt) => g.lineBetween(a.x, a.y, b.x, b.y);
-
-/** A scythe from its foot to its head; `hook` is the way its blade points. */
-export function scythe(g: Pen, foot: Pt, head: Pt, hook: Pt, alpha: number) {
-  const d = Math.hypot(head.x - foot.x, head.y - foot.y) || 1,
-    up = { x: (head.x - foot.x) / d, y: (head.y - foot.y) / d },
-    at = (u: number, v: number): Pt => ({
-      x: head.x + hook.x * u + up.x * v,
-      y: head.y + hook.y * u + up.y * v,
-    }),
-    back = [at(-0.12, 5), at(0.3, 11), at(0.66, 6), at(1, -9)],
-    edge = [at(0.62, -3), at(0.3, 0), at(-0.08, -5)];
-  g.lineStyle(6.6, WRAITH.ink, alpha);
-  line(g, foot, head);
-  g.lineStyle(3.2, 0x8a6f9e, alpha);
-  line(g, foot, head);
-  g.lineStyle(3.8, WRAITH.ink, alpha).strokePoints(
-    [...back, ...edge],
-    true,
-    true,
-  );
-  g.fillStyle(WRAITH.steelDark, alpha).fillPoints([...back, ...edge], true);
-  g.fillStyle(WRAITH.steel, alpha).fillPoints(
-    [at(0, 1), at(0.32, 5), at(0.66, 1), at(1, -9), ...edge],
+    [at(-4, -6), at(end - 4, -9), at(end - 7, -3), at(-4, -1)],
     true,
   );
 }
+/** The pale fingers out of it. */
+function fingers(g: Pen, from: Pt, to: Pt, size: number, alpha: number) {
+  const { d, at } = armLine(from, to);
+  for (const [width, tone] of [
+    [5.6, WRAITH.ink],
+    [3, WRAITH.bone],
+  ]) {
+    g.lineStyle(width * size, tone, alpha);
+    for (const v of [-4, 0, 4])
+      line(g, at(d - 5 * size, v * 0.7 * size), at(d + 5 * size, v * size));
+  }
+}
+export const line = (g: Pen, a: Pt, b: Pt) => g.lineBetween(a.x, a.y, b.x, b.y);
 
-/** The whole figure; `grips` are where its two hands are. */
+/** Its two arms: from its shoulders toward `grips`, growing with its cloak. */
+function arms(w: WraithPose, ribs: Rib[], grips: [Pt, Pt]) {
+  const size = Math.min(1, Math.max(0, (w.long - 26) / 30));
+  return size < 0.05
+    ? []
+    : [0.8, -0.8].map((v, i) => {
+        const from = across(ribs[1], v),
+          hand = grips[i];
+        return {
+          size,
+          from,
+          to: {
+            x: from.x + (hand.x - from.x) * size,
+            y: from.y + (hand.y - from.y) * size,
+          },
+        };
+      });
+}
+
+/** Its fingers alone, over what it holds before its prey. */
+export function wraithHands(
+  g: Pen,
+  w: WraithPose,
+  grips: [Pt, Pt],
+  alpha: number,
+) {
+  for (const { from, to, size } of arms(w, spine(w), grips))
+    fingers(g, from, to, size, alpha);
+}
+
+/**
+ * The whole figure; `grips` are where its left and right hand are. What it
+ * holds (`held`) is before its cloak, in its hands and behind its hood.
+ */
 export function wraithFigure(
   g: Pen,
   w: WraithPose,
   grips: [Pt, Pt],
   eyes: number,
   alpha: number,
+  held?: () => void,
 ) {
   if (alpha <= 0) return;
-  const ribs = spine(w);
+  const ribs = spine(w),
+    both = arms(w, ribs, grips);
   cloak(g, w, ribs, alpha);
-  if (w.long > 30)
-    for (const [i, v] of [
-      [0, 0.8],
-      [1, -0.8],
-    ])
-      arm(g, across(ribs[1], v), grips[i], alpha);
+  for (const a of both) sleeve(g, a.from, a.to, a.size, alpha);
+  held?.();
+  for (const a of both) fingers(g, a.from, a.to, a.size, alpha);
   hood(g, w, eyes, alpha);
 }

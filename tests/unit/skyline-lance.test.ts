@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS, ULT_SLOT } from "@arena/shared";
+import { playBeam, drawWindup } from "../../apps/client/src/skill-effects";
+import { thrown } from "../../apps/client/src/ultimate-fx/skyline-lance";
+import { fakeScene } from "./ultimate-scene";
+
+const FRAME = 1 / 60;
+const from = { x: 200, y: 400 },
+  far = { x: 900, y: 440 };
+
+describe("Skyline Lance", () => {
+  const ability = CHARACTERS.halcyra.skills[ULT_SLOT];
+
+  it("is thrown from where it was held, and never goes back", () => {
+    let last = from.x + 60;
+    for (let t = 0; t <= 0.05; t += FRAME / 4) {
+      const { tip } = thrown(from, far, 0, t, false);
+      expect(tip.x, `at ${t}`).toBeGreaterThanOrEqual(last - 1);
+      last = tip.x;
+    }
+  });
+
+  it("is in the floor within 0.04 s of the hit it shows", () => {
+    expect(thrown(from, far, 0, 0, false).flown).toBeGreaterThan(0);
+    expect(thrown(from, far, 0, 0.04, false).flown).toBe(1);
+    expect(thrown(from, far, 0, 0, true).flown, "less motion").toBe(1);
+  });
+
+  it("leaves the whole lane it warned of to fade: no cut end", () => {
+    const longest = (made: ReturnType<typeof fakeScene>) =>
+        Math.max(
+          ...made.outlines.flat().map((p) => p.x),
+          ...made.lines.map((l) => Math.max(l[0], l[2])),
+        ),
+      warned = fakeScene({ held: true }),
+      struck = fakeScene({ moments: [0] });
+    drawWindup(
+      warned.graphics(),
+      ability,
+      ...([200, 400, 0, 900, 400, 0x88aaff, 1, 600] as const),
+    );
+    // Somebody stopped it half way.
+    playBeam(struck.scene, ability, 200, 400, 800, 400, 0x88aaff, false);
+    expect(longest(warned)).toBeGreaterThan(200 + ability.range - 5);
+    expect(longest(struck)).toBeCloseTo(longest(warned), 0);
+  });
+});
