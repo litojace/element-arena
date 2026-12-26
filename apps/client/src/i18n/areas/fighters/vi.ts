@@ -201,7 +201,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "Mở ở {wins} trận thắng",
   "fighters.stars.max": "Max cấp luôn rồi.",
   "fighters.stars.clears": "{have}/{need} lần phá đảo",
-  "fighters.play.ultimateTitle": "Tuyệt chiêu (Giai đoạn III)",
+  "fighters.play.own": "{slot}: skin này có sẵn hiệu ứng riêng. Bấm xem thử.",
   "fighters.yourLook": "Đồ của bạn",
   "fighters.yourLook.title": "Về bộ đồ bạn đang mặc",
   "fighters.state.equipped": "Đã trang bị",

@@ -1,5 +1,5 @@
 import {
-  boxOf,
+  STILL_BOX,
   hasStillCosmetics,
   paintStillCosmetics,
   type StillWearer,
@@ -146,9 +146,8 @@ const wornPair = (wearer: StillWearer): Pair => ({
     wearer.skin?.skin ?? null,
     wearer.skin?.stage ?? 1,
     wearer.aura ?? null,
-    !!wearer.ultimate,
   ]),
-  box: boxOf(wearer),
+  box: STILL_BOX,
   draw: (behind, front) => paintStillCosmetics(behind, front, wearer),
 });
 /** Whether there is anything to show. */

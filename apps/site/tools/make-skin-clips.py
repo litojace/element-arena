@@ -8,8 +8,8 @@ effects").
 For each recording (site-clips/skins/<name>/):
 
 - the loop: one showcase cycle (4.4 s of the stage's clock) for each action
-  recorded: a skin's victory or ultimate, or a Classic look's entrance and
-  then its victory. Each action's first frames are faded in from what comes
+  recorded: a skin's victory, or a Classic look's entrance and then its
+  victory. Each action's first frames are faded in from what comes
   before them, so the loop wraps without a jump.
 - media/skins/<name>.mp4: H.264, which every browser and phone plays,
   720 x 720 at 60 frames a second, no sound. (VP9 and AV1 came out larger
@@ -35,9 +35,9 @@ SIZE = 720
 THUMB = 384  # sharp where the picks draw it ~110 CSS px on a 3x phone
 FPS = 60
 # Where the poster is taken from, in seconds into the loop's first action: a
-# skin's effect in full (the victory's sign, the ultimate after its flash),
+# skin's effect in full (the victory's sign),
 # the Classic look in the ready stance its entrance ends on.
-POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
+POSTER_AT = {"victory": 1.0, "entrance": 2.6}
 # Shadopus is cloaked at 1.0 s of its victory, and back in full by 1.4 s.
 CHAMPION_POSTER_AT = {("shadopus", "victory"): 1.4}
 # The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's

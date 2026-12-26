@@ -2288,7 +2288,7 @@ that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
 main, which paints none, and no task over 50 ms after stopping
 (`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
 
-**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+**The Wardrobe at Low** plays the Entrance and Victory as a still
 moment: a second pair of pictures under and over the worn one
 (`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
 while one is worn or the skin brings its own (a Legendary's landing or scene,

@@ -8,7 +8,7 @@
    - The stage takes 30% of the screen's width, from 210 px up to 290 px.
    - Its buttons keep the right edge as a rail and the fighter stands in the
      room left of it, so nothing sits over the fighter.
-   - Entrance, Victory and Ultimate are bare icons (cream, an ink outline, a
+   - Entrance and Victory are bare icons (cream, an ink outline, a
      hard shadow; gold when chosen), one size, as the game's other icons in
      the world.
    - Three cards a row, each a little shorter, so a whole row shows above
@@ -26,10 +26,10 @@
   }
   /* The fighter stands in the room left of the rail only when the rail
      has buttons beside its body (a Mythical's awakening stages:
-     has-tall-rail, fitting-room-view.ts). With Entrance, Victory and a
-     Legendary's Ultimate alone, small icons in the corner above its head,
-     it stands in the middle of the stage: moved over it only looked
-     off-centre (owner, 29 Nov and 15 Dec). */
+     has-tall-rail, fitting-room-view.ts). With Entrance and Victory
+     alone, small icons in the row above its head, it stands in the
+     middle of the stage: moved over it only looked off-centre (owner,
+     29 Nov and 15 Dec). */
   :root[data-ui="poster"]
     .fit-room
     .fit-stage.has-tall-rail
