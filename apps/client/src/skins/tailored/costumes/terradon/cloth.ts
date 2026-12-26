@@ -2,7 +2,7 @@ import { fabric } from "../../fabric";
 import type { WaterTones } from "../../props/standing-water";
 
 /** Terradon's outline in this skin. */
-export const INK = "#0d1128";
+export const INK = "#382c0b";
 /** The gown: navy brocade, bluer than the black of a scholar's. */
 export const NAVY = fabric("silk", "#2b4590", {
     light: "#8fb0f0",

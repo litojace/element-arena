@@ -1,7 +1,7 @@
 import { fabric } from "../../fabric";
 
 /** Halcyra's outline in this skin. */
-export const INK = "#26120c";
+export const INK = "#110806";
 /** The dress, the brown of old bronze. */
 export const BRONZE = fabric("silk", "#8a5526", {
     light: "#e6b06a",

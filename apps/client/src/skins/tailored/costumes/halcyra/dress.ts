@@ -111,8 +111,8 @@ const left = (k: Kit) => {
       ),
     ) +
     buttons(on, FRONT_SEAM, [126, 132]) +
-    hanging(k, "end", [79.6, 145], { width: 9 }) +
-    clasp(k, 79.4, 146.4)
+    hanging(k, "end", [82, 145.6], { width: 9 }) +
+    clasp(k, 82, 147.2)
   );
 };
 const up = (k: Kit) =>
