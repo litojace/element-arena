@@ -22,7 +22,8 @@ const SLEEVE: SleeveCut = {
  * shoulder, a shell and pearls for a diadem, and the Tide Ewer, a conch that
  * never runs dry. Its own blade stays ashore.
  *
- * - Stage I: the gown, the diadem, the ewer.
+ * - Stage I: the gown with its silk fins and belt of pearls, the diadem, the
+ *   ewer.
  * - Stage II: its halo, a second wave on the shoulders, a train of sea-blue silk.
  * - Stage III: the great shell it was born in open behind it, spray on the
  *   halo.

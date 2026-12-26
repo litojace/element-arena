@@ -48,6 +48,8 @@ export const withRigPage = <T>(
     await page.goto(`${ORIGIN}/blank`);
     await page.evaluate(async (cast) => {
       (window as any).__redesign = cast;
+      // The costumes that wait for a yes too (tests/visual/harness/tailored.ts).
+      (window as any).__tailored = "pick";
       await import("/redesign.ts" as string);
     }, cast);
     return work(page);

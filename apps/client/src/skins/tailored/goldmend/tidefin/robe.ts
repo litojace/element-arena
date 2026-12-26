@@ -6,6 +6,7 @@ import type { Kit, Piece, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
+import { belt, hipFins } from "./hips";
 import { scallop } from "./scallop";
 import { FOAM, SEA, pearl, WARE } from "./ware";
 
@@ -62,6 +63,7 @@ export const gown =
     const cut = dir === "left" ? "left" : "round";
     return (
       pleatedRobe(k, dir, FOAM, WARE.glaze) +
+      (dir === "left" ? "" : hipFins(k, dir)) +
       tile(k, "gown", GOWN[cut], WARE, {
         span: [72, 116, 130, 158],
         rim: 1.3,
@@ -82,7 +84,9 @@ export const gown =
           ) +
           line(EDGE[cut], "#ffffff", 5) +
           goldLine(EDGE[cut], 2.2),
-      })
+      }) +
+      (dir === "left" ? hipFins(k, dir) : "") +
+      belt(k, dir)
     );
   };
 
