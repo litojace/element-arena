@@ -8,6 +8,6 @@ before 2.0 is out and the owner has approved each Reel.
 | ------------------- | ------------------------------------------------- |
 | 1, the 18 champions | Ready to review: `1-roster/` (its own README.md)  |
 | 2, the raid bosses  | Ready to review: `2-raid-bosses/` (its README.md) |
-| 3, Pyranda          | Ready to review: `3-pyranda/` (its README.md)     |
-| 5, Terradon         | Slower and closer, to review: `5-terradon-3/`     |
+| 3, Pyranda          | Remade, ready to review: `3-pyranda-2/`           |
+| 5, Terradon         | Approved by the coordinator: `5-terradon-3/`      |
 | 6, Sunbara          | Remade, ready to review: `6-sunbara-2/`           |
