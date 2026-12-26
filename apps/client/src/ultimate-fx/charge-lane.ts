@@ -1,5 +1,10 @@
 import { mixColour } from "../animation/colour-cycle";
-import { RUSH_LANE, alongLegs, legsOf, type DashLeg } from "../dash-path";
+import {
+  RUSH_LANE,
+  alongLegs,
+  legsOf,
+  type DashLeg,
+} from "../battle/dash-path";
 import { SAND } from "../fx-bits/earth";
 import { SOIL_TONES } from "../fx-bits/soil";
 import type { Fx } from "../fx-engine";
@@ -68,14 +73,13 @@ export function chargeArrows(
   fx: Fx,
   path: readonly Pt[],
   range: number,
-  now: number,
   shown: number,
 ) {
   const legs = legsOf(path),
     long = legs.reduce((sum, leg) => sum + leg.length, 0),
     arrows = Math.ceil((ARROWS * long) / range);
   for (let i = 0; i < arrows; i++) {
-    const t = ((fx.reduced ? 0 : now / 900) + i / arrows) % 1,
+    const t = ((fx.reduced ? 0 : fx.time / 900) + i / arrows) % 1,
       tip = alongLegs(legs, (0.08 + 0.9 * t) * long);
     if (!tip) return;
     const [cos, sin] = [Math.cos(tip.angle), Math.sin(tip.angle)],

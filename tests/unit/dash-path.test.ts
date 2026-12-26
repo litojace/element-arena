@@ -8,7 +8,7 @@ import {
   useObstacles,
 } from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation";
-import { dashPath, legsOf } from "../../apps/client/src/dash-path";
+import { dashPath, legsOf } from "../../apps/client/src/battle/dash-path";
 
 const landslide = CHARACTERS.wombolder.skills[ULT_SLOT];
 type Pt = { x: number; y: number };

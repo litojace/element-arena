@@ -1,6 +1,6 @@
 import { RULES, blinkLanding, blocked, type Ability } from "@arena/shared";
-import { RUSH_LANE, dashPath, legsOf } from "./dash-path";
-import { muzzleOf } from "./muzzle";
+import { RUSH_LANE, dashPath, legsOf } from "./battle/dash-path";
+import { muzzleOf } from "./battle/muzzle";
 
 /**
  * Aim preview: the area a skill will cover if released now, drawn on the

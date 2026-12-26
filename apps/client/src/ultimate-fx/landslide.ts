@@ -3,7 +3,7 @@ import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { dashPath } from "../dash-path";
+import { dashPath } from "../battle/dash-path";
 import { chargeRun, startCharge, stopCharge } from "../fx-bits/charges";
 import { SAND, dust, rocks } from "../fx-bits/earth";
 import { RUN_LATE } from "../fx-bits/run";
@@ -108,7 +108,7 @@ export function landslideWindup(
     sin = Math.sin(angle),
     path = dashPath({ x, y }, angle, a);
   chargeLane(fx, path, k, Math.min(1, k * 8));
-  chargeArrows(fx, path, a.range, now, k);
+  chargeArrows(fx, path, a.range, k);
   if (fx.reduced) return;
   // Wombolder scrapes a foot: earth heaps up ahead, clods fly out behind.
   wave(
@@ -296,7 +296,11 @@ export function landslideRuns(
       at = { x: x + cos * head, y: y + sin * head + FEET };
     if (charge.hit) brokeAt ??= t;
     // Its warning goes with a fade once it runs.
-    if (t < UNMARKS) chargeLane(fx, path, 1, 1 - smoothstep(0, UNMARKS, t));
+    if (t < UNMARKS) {
+      const left = 1 - smoothstep(0, UNMARKS, t);
+      chargeLane(fx, path, 1, left);
+      chargeArrows(fx, path, a.range, left);
+    }
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
       buried =

@@ -1,5 +1,5 @@
 import { RULES, blocked, move, type Ability } from "@arena/shared";
-import { thinnedLine } from "./ultimate-fx/rounded";
+import { thinnedLine } from "../ultimate-fx/rounded";
 
 type Pt = { x: number; y: number };
 /** One straight stretch of a dash. */

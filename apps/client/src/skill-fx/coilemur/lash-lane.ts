@@ -2,7 +2,7 @@ import type { Ability } from "@arena/shared";
 import { INK } from "../../fx-bits/current";
 import { floorLane } from "../../fx-bits/floor-lane";
 import type { Fx } from "../../fx-engine";
-import { muzzleOf } from "../../muzzle";
+import { muzzleOf } from "../../battle/muzzle";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 
 /** The floor a thrown magnet will cross, as its warning: `k` 0..1. It flies
