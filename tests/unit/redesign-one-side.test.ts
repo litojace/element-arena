@@ -62,6 +62,18 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#1ab0a8",
     "#d8323a",
   ],
+  "lumoth-hon-viet": [
+    "the waves and folds of a hem, the same all the way round",
+    "#b96e18",
+    "#3f8fd0",
+    "#dc3b2a",
+  ],
+  "terradon-hon-viet": [
+    "the waters of a hem, the same all the way round",
+    "#2fb0a4",
+    "#1f4fa8",
+    "#3f7fd6",
+  ],
   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],

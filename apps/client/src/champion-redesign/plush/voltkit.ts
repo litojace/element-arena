@@ -131,7 +131,8 @@ const wing = (k: Kit, t: Tones) => {
     { kind: "lobe" },
   );
 };
-const TAIL: Spine = [
+/** A costume that armors the tail follows it too. */
+export const VOLTKIT_TAIL: Spine = [
   [106, 157, 8],
   [128, 163, 12],
   [150, 155, 14.5],
@@ -140,7 +141,7 @@ const TAIL: Spine = [
   [164, 99, 6],
 ];
 const tail = (k: Kit, t: Tones, back: boolean) => {
-  const [tip] = alongSpine(TAIL, 1, [1, 1]);
+  const [tip] = alongSpine(VOLTKIT_TAIL, 1, [1, 1]);
   const [x, y] = [tip.x, tip.y - 7];
   return (
     airLight(
@@ -157,7 +158,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ),
     ) +
     k.form(
-      ribbon(TAIL),
+      ribbon(VOLTKIT_TAIL),
       k.linear(
         "tail",
         [120, 166, 168, 100],
@@ -167,9 +168,15 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
           [1, t.cream],
         ],
       ),
-      line(bars(alongSpine(TAIL, 3, [0.36, 0.76]), 0.5), t.stripe, 5, 0.42) +
-        rounded(TAIL, 13, t.p.dark),
-      { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
+      line(
+        bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5),
+        t.stripe,
+        5,
+        0.42,
+      ) + rounded(VOLTKIT_TAIL, 13, t.p.dark),
+      {
+        outline: back ? ribbon(VOLTKIT_TAIL) : ribbonEdge(VOLTKIT_TAIL, [0, 0]),
+      },
     ) +
     oval(
       x,
@@ -349,7 +356,17 @@ export const voltkitPolished: Redesign = {
   lowLid: 3,
   groundDrop: 5.1,
   earsBehind: true,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, nearEarInFront }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -360,6 +377,7 @@ export const voltkitPolished: Redesign = {
           fur: t.fur,
           belly: t.cream,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.voltkit,
           onArm:
             dir === "left" && !replaced.includes("scarf")
@@ -372,6 +390,7 @@ export const voltkitPolished: Redesign = {
             fur: t.fur,
             pad: t.cream,
             sleeve,
+            sleeveless,
             tucked: true,
           })),
         tail: tail(k, t, back),

@@ -10,6 +10,7 @@ import {
   LANTERN_HALF,
   rabbitLantern,
 } from "../../apps/client/src/skins/hung-lights";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic } from "./classic-cast";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
@@ -18,6 +19,7 @@ drawClassic();
 const HOLDERS: readonly CharacterId[] = ["astrabun", "duskveil"];
 afterEach(() => {
   for (const id of HOLDERS) useRedesign(id, null);
+  previewUntailored("astrabun-hon-viet", false);
 });
 
 type View = "down" | "left" | "up";
@@ -35,6 +37,8 @@ describe("what the redesigned champions hang from a rod or a crook", () => {
   it.each(["down", "left", "up"] as const)(
     "Astrabun's rabbit lantern hangs by a cord under its rod's end, seen from %s",
     (view) => {
+      // The drawing from before its tailored costume (skins/tailored/).
+      previewUntailored("astrabun-hon-viet", true);
       const today = part("astrabun", "hon-viet", view, "armR");
       expect(today).not.toContain("data-hung");
       useRedesign("astrabun", POLISHED.astrabun!);

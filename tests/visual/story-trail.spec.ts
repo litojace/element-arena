@@ -163,6 +163,69 @@ async function underCard(page: Page) {
   });
 }
 
+/** How far a picked chest reaches past the ink inside its cream ring
+ *  (story-trail.css, .is-picked: 3 px of ink), in px. Read off its ink
+ *  outline, the first shape drawn, which goes round all of it. */
+function pastRing(button: Element) {
+  const INK = 3;
+  const b = button.getBoundingClientRect();
+  const from = (p: DOMPoint) =>
+    Math.hypot(p.x - (b.left + b.width / 2), p.y - (b.top + b.height / 2));
+  const reach = Array.from(
+    button.querySelectorAll<SVGPathElement>(
+      ".chest-body > g > g:first-child path",
+    ),
+  ).flatMap((shape) => {
+    const at = shape.getScreenCTM()!;
+    const pen = (parseFloat(getComputedStyle(shape).strokeWidth) / 2) * at.a;
+    const length = shape.getTotalLength();
+    return Array.from(
+      { length: 41 },
+      (_, i) =>
+        from(shape.getPointAtLength((length * i) / 40).matrixTransform(at)) +
+        pen,
+    );
+  });
+  if (!reach.length) throw new Error("no chest drawn in the button");
+  return Math.max(...reach) - (b.width / 2 + INK);
+}
+
+// The page's own pictures are what the trail draws, not the copies the game
+// loads ahead (trail-pictures.ts), which the browser can drop again: shown
+// before they were decoded, the road stood 0.1 to 0.4 s without its land.
+for (const answer of ["decodes", "refuses"] as const)
+  test(`the trail waits for its own pictures, and shows once the browser ${answer} them`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const decode = HTMLImageElement.prototype.decode;
+      const held: PromiseWithResolvers<void>[] = [];
+      (window as any).__held = held;
+      HTMLImageElement.prototype.decode = function () {
+        if (!this.closest(".wt-view")) return decode.call(this);
+        const wait = Promise.withResolvers<void>();
+        held.push(wait);
+        return wait.promise;
+      };
+    });
+    await openTrail(page, { seen: BEFORE });
+    const trail = page.locator(".wt-view");
+    const pictures = await trail.locator(".wt-layer > img").count();
+    expect(pictures).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__held.length), {
+        message: "every picture on the page is asked for",
+      })
+      .toBe(pictures);
+    await expect(trail).toHaveClass(/is-loading/);
+    await page.evaluate((refused) => {
+      for (const wait of (window as any).__held as PromiseWithResolvers<void>[])
+        if (refused) wait.reject(new DOMException("refused", "EncodingError"));
+        else wait.resolve();
+    }, answer === "refuses");
+    await expect(trail).not.toHaveClass(/is-loading/);
+  });
+
 for (const size of SIZES)
   test.describe(`the story trail at ${size.name}`, () => {
     test.use({
@@ -431,10 +494,61 @@ for (const size of SIZES)
       );
       await settle(page);
       await snap(page, info, `story-trail-chest-${size.name}`);
+      // A picked chest stands inside its ring: no crest or foot on the cream.
+      for (const { stars } of STORY_CHAPTERS[0].chests) {
+        const chest = page.locator(`.wt-chest[data-wm-chest="${stars}"]`);
+        await chest.click();
+        await settle(page);
+        expect
+          .soft(
+            await chest.evaluate(pastRing),
+            `the ${stars}-star chest over its ring`,
+          )
+          .toBeLessThanOrEqual(0);
+      }
       // A stop picks back the stop's card.
       await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
     });
+
+    // A chest whose stars are in and that isn't paid (chest-bar.ts): ajar
+    // and glowing, slowly; with Reduce motion or Low graphics it stands
+    // still in its glow. Its rays stay clear of the masthead.
+    for (const still of [false, true])
+      test(`a chest ready to open ${still ? "stands still" : "glows"}`, async ({
+        page,
+      }, info) => {
+        // NOW has seven stars and no chest paid: the first is ready.
+        await openTrail(page, { inset: size.inset, still });
+        await settle(page);
+        const ready = page.locator(".wt-chest .chest-art.is-ready");
+        await expect(ready).toHaveCount(1);
+        const seen = await ready.evaluate((e) => {
+          const title = document.querySelector(".wm-head .pm-heading");
+          return {
+            loops: Array.from(e.querySelectorAll("svg")).map(
+              (s) => getComputedStyle(s).animationIterationCount,
+            ),
+            moving: e.getAnimations({ subtree: true }).length,
+            top: Math.min(
+              ...Array.from(e.querySelectorAll(".chest-shine path")).map(
+                (p) => p.getBoundingClientRect().top,
+              ),
+            ),
+            title: title?.getBoundingClientRect().bottom ?? NaN,
+          };
+        });
+        expect(seen.moving).toBe(still ? 0 : 2);
+        if (!still) expect(seen.loops).toEqual(["infinite", "infinite"]);
+        expect(seen.top, "rays over the title").toBeGreaterThanOrEqual(
+          seen.title,
+        );
+        await snap(
+          page,
+          info,
+          `story-trail-chest-ready-${size.name}${still ? "-still" : ""}`,
+        );
+      });
 
     test("after a win: stars fill, the road draws on, the token hops", async ({
       page,

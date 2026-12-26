@@ -16,8 +16,8 @@ import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
 import type { MoveFx } from "../move";
 import { COPPER, RED, RUBBER, drawCable } from "./hardware";
-import { lashLane } from "./lash-lane";
 import { looped } from "./looped";
+import { wireReach } from "./wire-reach";
 
 /**
  * Coilemur · Live Wire: a black rubber cable from its tail, its copper end
@@ -172,7 +172,7 @@ function windup(
   at?: Follow,
 ) {
   const fx = fxFor(g.scene);
-  fx.essential(() => lashLane(fx, a, x, y, angle, color, k));
+  fx.essential(() => wireReach(fx, a, x, y, angle, color, k));
   // The loose end rears up off the tail like a snake.
   const tip = landmark(at, "coilemur", "tail") ?? { x, y: y - 20 },
     show = smoothstep(0, 0.3, k),

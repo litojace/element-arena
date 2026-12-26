@@ -89,7 +89,9 @@ async function startFight({ mode, court, cast, skins, standing }: Fight) {
   a.serial = w.__arena?.serial ?? 0;
   cast.forEach((id, i) => a.add(i ? `p${i}` : "me", `Player ${i + 1}`, id));
   skins?.ids.forEach((skin, i) => {
-    a.players[i].championLooks = { [cast[i]]: { skin, stage: 3 } };
+    a.players[i].championLooks = {
+      [cast[i]]: { skin, stage: skins.stage ?? 3 },
+    };
   });
   a.fixedCourt = court;
   a.start();

@@ -3,7 +3,7 @@ import { CHARACTERS, type Ability, type Projectile } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { wombolderFx } from "../../apps/client/src/skill-fx/wombolder";
 import { shoveHalf } from "../../apps/client/src/skill-fx/wombolder/rump-bump";
-import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { fakeScene } from "./ultimate-scene";
 
 /**
@@ -39,8 +39,8 @@ describe.each(Object.entries(LOOKS))("Wombolder with %s", (_name, look) => {
     wombolderFx["rump-bump"].cast!(scene, a, AT.x, AT.y, 0, COLOR, shotAt(0.5));
     // What was scraped lies on the floor: heaps stand up from it.
     const scraped = outlines[0].map((p) => ({
-      r: Math.hypot(p.x - AT.x, (p.y - AT.y - 12) / SQ),
-      way: Math.abs(Math.atan2((p.y - AT.y - 12) / SQ, p.x - AT.x)),
+      r: Math.hypot(p.x - AT.x, p.y - AT.y - 12),
+      way: Math.abs(Math.atan2(p.y - AT.y - 12, p.x - AT.x)),
     }));
     expect(Math.max(...scraped.map((p) => p.r))).toBeGreaterThan(a.range * 0.8);
     for (const { r, way } of scraped) {
@@ -121,7 +121,7 @@ describe.each(Object.entries(LOOKS))("Wombolder with %s", (_name, look) => {
     expect(widths).toContain(a.radius * 2);
     const far = outlines
       .flat()
-      .map((p) => Math.hypot(p.x - AT.x, (p.y - AT.y - FEET) / SQ));
+      .map((p) => Math.hypot(p.x - AT.x, p.y - AT.y - FEET));
     // A clod is a few pixels wide and hops up to 44.
     for (const r of far) expect(r).toBeLessThan(a.radius + 40);
   });

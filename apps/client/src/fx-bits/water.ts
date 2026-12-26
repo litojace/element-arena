@@ -35,7 +35,15 @@ export function crown(
         y: y - high * (1 - 0.5 * u * u) * own * (0.4 + 0.6 * head),
       };
     }),
-    pts = [{ x: x - wide * 0.6, y }, ...edge, { x: x + wide * 0.6, y }];
+    // Its foot goes round toward the camera, as a ring on the floor does.
+    foot = Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 10) * Math.PI;
+      return {
+        x: x + Math.cos(a) * wide * 0.6,
+        y: y + Math.sin(a) * Math.min(wide * 0.3, high * 0.45),
+      };
+    }),
+    pts = [...edge, ...foot];
   g.lineStyle(4.5, WATER.ink, alpha).strokePoints(pts, true, true);
   g.fillStyle(mixColour(color, WATER.deep, 0.2), alpha).fillPoints(pts, true);
   g.fillStyle(mixColour(color, WATER.foam, 0.55), alpha).fillPoints(

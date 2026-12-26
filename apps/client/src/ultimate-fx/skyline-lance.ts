@@ -1,5 +1,6 @@
+import { CRACKED } from "../floor-marks/looks/stone";
 import type Phaser from "phaser";
-import type { Ability } from "@arena/shared";
+import { RULES, type Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
@@ -9,6 +10,7 @@ import { PLUME, feather } from "../fx-bits/feather";
 import { lane } from "../fx-bits/lane";
 import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { footShade, leaf, type Pt } from "./solids";
+import { comesIn, givesWay } from "./still-fade";
 
 /**
  * Halcyra · Skyline Lance: "A lance of aura across the whole court." While it
@@ -24,17 +26,37 @@ const { ink: INK, sky: SKY, pale: PALE, rust: ORANGE } = PLUME;
 const WHITE = 0xffffff;
 const LANE = { edge: INK, rim: PALE };
 
+/** How deep its point goes into the floor. */
+const DEEP = 16;
 /** How high over the ground line it is held and flies. */
 const LIFT = 14;
 const FEET = WORLD_ART.fighterFeet;
-/** Seconds: across the court, until it comes apart, and until it is gone. */
-const FLIES = 0.07;
+/** Its tip ahead of Halcyra: as it is put together, and drawn back to throw. */
+const AHEAD = 92,
+  DRAWN = 66;
+/**
+ * Seconds: across the court, until it comes apart, and until it is gone. The
+ * server has struck when it is thrown: its point is at whoever it hit in the
+ * first frame, the torn air behind it, and in the floor in the next.
+ */
+const FLIES = 0.034,
+  THROWN = 0.031;
+/** Seconds until it leans in the floor, and until its point has got there:
+ * whole until then, it goes in only after. */
+const DROPS = 0.1,
+  TOUCHES = 0.05;
+/** How far past where the server stopped it its point goes, at least. */
+const PAST = 14;
 const STANDS = 0.55;
 const GONE = 1.15;
 
 /* The lance, back from its tip at 0 (world units, at its plain width). */
 const POINT = 48;
+/** How long the shaft's own two ends are drawn out. */
+const SPIKE = 12;
 const LONG = 158;
+/** Where the air it tore begins behind its tip: hidden under its feathers. */
+const TORN = 84;
 /** The radius its fletching is drawn at. */
 const RADIUS = 26;
 
@@ -45,7 +67,7 @@ interface Pose {
   /** Its width against its plain one. */
   size: number;
   alpha: number;
-  /** 0 to 1: put together from the tail forward. */
+  /** 0 to 1: put together from the hand out. */
   made: number;
   /** 0 to 1: its feathers let go. */
   loose: number;
@@ -64,17 +86,31 @@ function lance(g: G, p: Pose, color: number) {
     }),
     // Which side across is turned to the light.
     lit = n.x + n.y < 0 ? 1 : -1,
-    from = LONG - (LONG - POINT) * clamp01(p.made / 0.45),
+    // Out of the hand both ways: to the feathers first, then to the point.
+    tail = AHEAD + (LONG - AHEAD) * clamp01(p.made / 0.2),
+    from = AHEAD - (AHEAD - POINT) * clamp01(p.made / 0.45),
     fade = p.alpha * (1 - p.loose);
   // The shaft, from its tail to the collar.
   if (fade > 0) {
-    const bar = (o0: number, o1: number, c: number) =>
-      g
-        .fillStyle(c, fade)
-        .fillPoints([at(from, o0), at(from, o1), at(LONG, o1), at(LONG, o0)]);
-    bar(-4.6, 4.6, INK);
-    bar(-3, 3, color);
-    bar(0.4 * lit, 2.6 * lit, PALE);
+    // Its ink goes round its two ends as well, each drawn out to a point: until
+    // the crystal and the feathers are there, they are all there is to see.
+    const bar = (o0: number, o1: number, c: number, inset: number) => {
+      const point = Math.min(SPIKE, (tail - from) / 2) - inset;
+      if (point <= 0) return;
+      const front = from + inset,
+        back = tail - inset;
+      g.fillStyle(c, fade).fillPoints([
+        at(front, 0),
+        at(front + point, o0),
+        at(back - point, o0),
+        at(back, 0),
+        at(back - point, o1),
+        at(front + point, o1),
+      ]);
+    };
+    bar(-4.6, 4.6, INK, 0);
+    bar(-3, 3, color, 1.6);
+    bar(0.4 * lit, 2.6 * lit, PALE, 1.6);
   }
   // The fletching, the hindmost first: each pair a little wider than the next.
   for (let i = 3; i >= 0; i--) {
@@ -205,7 +241,7 @@ export function lanceWindup(
   lance(
     fx.stand(y + FEET - 10),
     {
-      tip: at(92 - 26 * smoothstep(0.5, 1, made)),
+      tip: at(AHEAD - (AHEAD - DRAWN) * smoothstep(0.5, 1, made)),
       back: { x: -cos, y: -sin },
       size: a.radius / RADIUS,
       alpha: Math.min(1, k * 10),
@@ -257,10 +293,76 @@ function shed(fx: Fx, from: Pt, to: Pt, t: number, color: number) {
   }
 }
 
-/** The air it tore, thinning from Halcyra's end. */
-function wake(fx: Fx, from: Pt, to: Pt, r: number, t: number, color: number) {
-  const k = clamp01(t / 0.3);
-  if (k >= 1) return;
+/** How the lance is `t` seconds after it struck. */
+interface Thrown {
+  /** Its point, `sunk` past the floor's line, and the way to its tail. */
+  tip: Pt;
+  back: Pt;
+  sunk: number;
+  /** 0 to 1 of its way, and how long it has stood in the floor (s). */
+  flown: number;
+  stood: number;
+}
+/**
+ * From where Halcyra held it (`from`, as the wind-up left it) into the floor
+ * at `foot`, where it leans back the way it came, its tail still shivering.
+ */
+export function thrown(
+  from: Pt,
+  foot: Pt,
+  dir: number,
+  t: number,
+  reduced: boolean,
+): Thrown {
+  const cos = Math.cos(dir),
+    sin = Math.sin(dir),
+    held = Math.min(DRAWN, Math.hypot(foot.x - from.x, foot.y - from.y)),
+    hand = { x: from.x + cos * held, y: from.y + sin * held },
+    flown = reduced ? 1 : clamp01((t + THROWN) / FLIES),
+    stood = Math.max(0, t + THROWN - FLIES),
+    lean = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, DROPS, stood),
+    shiver = reduced
+      ? 0
+      : Math.sin(stood * 70) * 0.09 * Math.exp(-stood * 9) * lean,
+    // Shot up the court it leans less, or it would be seen end on.
+    rise = 0.44 - 0.3 * Math.max(0, -sin),
+    axis = { x: -cos * (1 - 0.14 * lean), y: -sin * (1 - 0.3 * lean) },
+    back = {
+      x: axis.x - axis.y * shiver,
+      y: axis.y + axis.x * shiver - rise * lean,
+    },
+    down = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, TOUCHES, stood),
+    sunk =
+      DEEP * (reduced ? 1 : smoothstep(TOUCHES, TOUCHES + DROPS / 2, stood)),
+    // It flies as high as it was held, then its point drops to the floor.
+    high = foot.y - LIFT - FEET + 5,
+    // What shows of it ends at the floor: its point is `sunk` past there.
+    tip = {
+      x: hand.x + (foot.x - hand.x) * flown - back.x * sunk,
+      y:
+        hand.y +
+        (high - hand.y) * flown +
+        (foot.y - high) * down -
+        back.y * sunk,
+    };
+  return { tip, back, sunk, flown, stood };
+}
+
+/** The air it tore, thinning from Halcyra's end to under its feathers. */
+function wake(
+  g: G,
+  from: Pt,
+  tip: Pt,
+  back: Pt,
+  r: number,
+  t: number,
+  color: number,
+) {
+  const to = { x: tip.x + back.x * TORN, y: tip.y + back.y * TORN };
+  const k = clamp01(t / 0.3),
+    // Stopped close by, it stands over all of its way.
+    torn = (to.x - from.x) * (tip.x - to.x) + (to.y - from.y) * (tip.y - to.y);
+  if (k >= 1 || torn <= 0) return;
   const tail = easeIn(k),
     dir = Math.atan2(to.y - from.y, to.x - from.x),
     start = {
@@ -268,7 +370,7 @@ function wake(fx: Fx, from: Pt, to: Pt, r: number, t: number, color: number) {
       y: from.y + (to.y - from.y) * tail,
     },
     slip = (half: number, c: number, alpha: number) =>
-      fx.solid
+      g
         .fillStyle(c, alpha * (1 - k))
         .fillPoints(
           [
@@ -280,6 +382,23 @@ function wake(fx: Fx, from: Pt, to: Pt, r: number, t: number, color: number) {
         );
   slip(r * 0.8 * (1 - k * 0.6), color, 0.35);
   slip(r * 0.42 * (1 - k * 0.6), PALE, 0.6);
+}
+
+/**
+ * How far past `end`, where its edge touched theirs, its point has to go to be
+ * in whoever stopped it: at the hit it is seen in them, not short of them.
+ */
+function pastEnd(fx: Fx, end: Pt, way: Pt, radius: number) {
+  const touches = radius + RULES.radius * 1.5;
+  let past = PAST;
+  for (const at of fx.fighters()) {
+    const x = at.x - end.x,
+      y = at.y - end.y,
+      ahead = x * way.x + y * way.y,
+      aside = Math.abs(x * way.y - y * way.x);
+    if (ahead < touches && aside < touches) past = Math.max(past, ahead);
+  }
+  return past;
 }
 
 export function skylineLance(
@@ -300,71 +419,71 @@ export function skylineLance(
     from = { x, y: y - LIFT },
     end = { x: tx, y: ty - LIFT },
     // It drives into the floor just past where it was stopped.
-    foot = { x: tx + cos * 14, y: ty + sin * 14 + FEET - 5 },
+    past = pastEnd(fx, { x: tx, y: ty }, { x: cos, y: sin }, a.radius),
+    foot = { x: tx + cos * past, y: ty + sin * past + FEET - 5 },
     lasts = fx.reduced ? 0.7 : GONE;
   fx.ultimate(color, 900);
   fx.shake(260, 0.007);
-  strikes(fx, foot, dir, color);
+  let landed = false;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
-      flown = fx.reduced ? 1 : clamp01(t / FLIES),
-      left = 1 - smoothstep(0.12, 0.45, t);
-    if (left > 0) lane(fx, a, from, end, color, left, 1, LANE);
-    wings(fx, x, y, 1 - smoothstep(0, 0.3, t), color);
-    if (!fx.reduced) {
-      wake(
+      { tip, back, sunk, stood } = thrown(from, foot, dir, t, fx.reduced),
+      left = 1 - smoothstep(0.04, 0.32, t);
+    // All of the lane it warned of fades: it never ends in the open.
+    if (left > 0)
+      lane(
         fx,
+        a,
         from,
-        {
-          x: from.x + (end.x - from.x) * flown,
-          y: from.y + (end.y - from.y) * flown,
-        },
-        a.radius,
-        t,
+        { x: from.x + cos * a.range, y: from.y + sin * a.range },
         color,
+        left,
+        1,
+        LANE,
       );
+    wings(fx, x, y, 1 - smoothstep(0, 0.3, t), color);
+    // Behind both ends' fighters: it never lies over a face.
+    const g = fx.stand(Math.min(y, ty) + FEET - 10);
+    if (!fx.reduced) {
+      wake(g, from, tip, back, a.radius, t, color);
       shed(fx, from, end, t, color);
     }
-    // Shot up the court it leans less, or it would be seen end on.
-    const rise = 0.44 - 0.3 * Math.max(0, -sin);
-    // In the floor it leans back the way it came, its tail still shivering.
-    const stood = t - FLIES,
-      shiver =
-        fx.reduced || stood < 0
-          ? 0
-          : Math.sin(stood * 70) * 0.09 * Math.exp(-stood * 9),
-      lean = flown < 1 ? 0 : fx.reduced ? 1 : smoothstep(0, 0.05, stood),
-      axis = { x: -cos * (1 - 0.14 * lean), y: -sin * (1 - 0.3 * lean) },
-      tip =
-        flown < 1
-          ? {
-              x: from.x + (foot.x - from.x) * flown,
-              y: from.y + (end.y - from.y) * flown,
-            }
-          : {
-              x: foot.x,
-              y: end.y + sin * 14 + (foot.y - end.y - sin * 14) * lean,
-            };
+    // It doesn't fly: it goes from the hand as it comes in the floor.
+    if (fx.reduced)
+      lance(
+        g,
+        {
+          tip: { x: from.x + cos * DRAWN, y: from.y + sin * DRAWN },
+          back: { x: -cos, y: -sin },
+          ...{ size, alpha: givesWay(t), made: 1, loose: 0, sunk: 0 },
+        },
+        color,
+      );
     lance(
-      // Behind both ends' fighters: it never lies over a face.
-      fx.stand(Math.min(y, ty) + FEET - 10),
+      g,
       {
         tip,
-        back: {
-          x: axis.x - axis.y * shiver,
-          y: axis.y + axis.x * shiver - rise * lean,
-        },
+        back,
         size,
-        alpha: 1 - smoothstep(lasts - 0.12, lasts, t),
+        alpha:
+          (fx.reduced ? comesIn(t) : 1) *
+          (1 - smoothstep(lasts - 0.12, lasts, t)),
         made: 1,
         loose: smoothstep(STANDS, lasts, t),
-        sunk: 16 * lean,
+        sunk,
       },
       color,
     );
-    if (stood < 0) return;
+    // The floor breaks as its point gets there, not while it is over it.
+    if (stood < TOUCHES && !fx.reduced) return;
+    if (!landed) {
+      landed = true;
+      strikes(fx, foot, dir, color);
+    }
     // Its hole, and its shade lying along the floor behind it.
-    const shade = 1 - smoothstep(STANDS, lasts, t);
+    const shade =
+      (fx.reduced ? 1 : smoothstep(0, 0.06, stood - TOUCHES)) *
+      (1 - smoothstep(STANDS, lasts, t));
     footShade(fx, foot.x, foot.y, 22, shade);
     leaf(
       fx.floorSolid,
@@ -382,7 +501,7 @@ export function skylineLance(
 /** The floor it hit: chips of crystal, a little dust, a crack. */
 function strikes(fx: Fx, foot: Pt, dir: number, color: number) {
   const at = { x: foot.x, y: foot.y };
-  fx.decal({ kind: "crack", ...at, r: 40, color: INK, life: 3 });
+  fx.mark({ look: CRACKED, ...at, r: 40, life: 3 });
   fx.burst({
     ...at,
     z: 4,

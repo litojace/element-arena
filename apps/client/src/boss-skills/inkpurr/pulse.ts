@@ -9,6 +9,7 @@ import type { Stage } from "../kit/stage";
 import type { Body } from "./bodies";
 import { drawGather, drawLick, FOOT } from "./ink";
 import { INK } from "./palette";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 export const PULSE_LIFE = 1;
 /** How long it takes to roll out to its edge (s). */
@@ -64,11 +65,13 @@ function band(
   radius: number,
   wide: number,
   alpha: number,
+  /** How much of its line is left. */
+  edge = 1,
 ) {
   if (alpha <= 0.01) return;
   const g = stage.fx.floorSolid;
   drawBand(stage, x, y, radius - wide / 2, wide, INK.body[1], 0.85 * alpha);
-  g.lineStyle(3.5, INK.lilac, 0.9 * alpha).strokeCircle(
+  g.lineStyle(3.5, INK.lilac, 0.9 * alpha * edge).strokeCircle(
     x,
     y,
     Math.max(1, radius - 1.75),
@@ -93,7 +96,16 @@ export function drawPulse(
   const wet = 1 - smooth((age - 0.12) / 0.6);
   if (wet > 0.01)
     stage.fx.floorSolid.fillStyle(INK.body[0], 0.4 * wet).fillCircle(x, y, r);
-  band(stage, x, y, r, mix(26, 13, u), 1 - smooth((age - ROLLS) / 0.4));
+  band(
+    stage,
+    x,
+    y,
+    r,
+    mix(26, 13, u),
+    1 - smooth((age - ROLLS) / 0.4),
+    // Its reach is read as it gets there, and then the line is the first to go.
+    edgeLeft(age - ROLLS),
+  );
   // A wave all the way round; it sinks away as it reaches its edge.
   const falling = smooth((age - ROLLS * 0.8) / 0.3),
     left = smooth(age / 0.06) * (1 - falling);

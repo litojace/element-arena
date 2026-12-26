@@ -10,17 +10,17 @@ import {
   skinMoments,
   VERSIONS,
 } from "../champion-redesign/skin-film";
-import { TRIAL } from "./looks";
+import { COLLECTION, COSTUMED } from "./champions";
 
 const [, , out] = process.argv;
 const AT = [1.3, 1.6, 1.95, 2.6];
 const [, polished] = VERSIONS[1];
 const rows: string[] = [];
 await withHarness(async () => {
-  for (const id of TRIAL) {
+  for (const id of COSTUMED) {
     const shots = await skinMoments(
       id,
-      "hon-viet",
+      COLLECTION,
       polished,
       [{ move: "idle", seconds: 3 }],
       AT,

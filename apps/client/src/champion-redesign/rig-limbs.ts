@@ -227,8 +227,9 @@ export function settleTail(
   tail: Pick<Limb, "rotation">,
   dir: Facing,
 ) {
-  // From behind the tail lies on the other side: down is the other way.
-  const down = dir === "up" ? -1 : 1;
+  // Facing right and from behind the tail is on the other side: down is the
+  // other way.
+  const down = dir === "right" || dir === "up" ? -1 : 1;
   const turn = tail.rotation * down,
     most = turn > 0 ? tailDrop : tailLift;
   if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
@@ -242,6 +243,36 @@ const SEWN_SWING = 0.07;
  */
 export function sewOn(scarf: Pick<Limb, "rotation">) {
   scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
+}
+/**
+ * Side on, a shell hangs off the back of who wears it. Alone on the court
+ * (Shell Up) it stands where its wearer stood, on the same foot.
+ * `joint` is where its image rests in the rig, half the size of the art.
+ */
+export function standAlone(
+  { tuckedShell }: Redesign,
+  shell: {
+    x: number;
+    y: number;
+    scaleX: number;
+    scaleY: number;
+    setScale(x: number, y: number): unknown;
+  },
+  joint: { readonly x: number; readonly y: number },
+  dir: Facing,
+) {
+  if (!tuckedShell || !isLateral(dir)) return;
+  const {
+      foot: [x, y],
+      size,
+    } = tuckedShell,
+    // The foot from the joint, and from the middle of the champion.
+    fromMiddle = (dir === "right" ? 100 - x : x - 100) / 2,
+    along = fromMiddle - joint.x,
+    down = (y - 130) / 2 - joint.y;
+  shell.x -= fromMiddle + along * (size - 1);
+  shell.y -= down * (size - 1);
+  shell.setScale(shell.scaleX * size, shell.scaleY * size);
 }
 /** Wings open no wider than the design lets them (Redesign.wingSpread). */
 export function foldWings(

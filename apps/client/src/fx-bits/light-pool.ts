@@ -1,14 +1,13 @@
 import type { G } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { roundTable } from "../graphics-list/paths";
-import { SQ } from "../ultimate-fx/solids";
 
 /**
- * A wide pool of light on the floor, stronger in steps towards its middle.
- * It looks as ellipses laid one on the other do, but each spot is painted
- * once, at the strength they add up to, and it is cut into short pieces: a
- * wide pool is the most a small move paints (docs/network-performance.md,
- * section 31).
+ * A wide pool of light on the floor, stronger in steps towards its middle: a
+ * true circle, as an area's edge is. It looks as circles laid one on the other
+ * do, but each spot is painted once, at the strength they add up to, and it is
+ * cut into short pieces: a wide pool is the most a small move paints
+ * (docs/network-performance.md, section 31).
  */
 export interface PoolStep {
   /** How far it reaches across. */
@@ -33,8 +32,7 @@ export function lightPool(
 ) {
   const round = roundTable(CORNERS),
     acrossAt = (r: number, i: number) => x + r * round[(i % CORNERS) * 2],
-    downAt = (r: number, i: number) =>
-      y + r * SQ * round[(i % CORNERS) * 2 + 1],
+    downAt = (r: number, i: number) => y + r * round[(i % CORNERS) * 2 + 1],
     /** What a corner `half` way along lies past each chord `from` long,
      * then past each half of it, until chords are `to` long. */
     slivers = (r: number, from: number, to: number) => {

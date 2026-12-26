@@ -15,9 +15,11 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { inside } from "./inside-shape";
+import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
+import { isRedrawn } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 // These tests draw the 2.0 Tidefin beside version 1's.
@@ -177,7 +179,11 @@ describe("Tidefin's weapon on its back", () => {
   // The shafts ran to a point below: a trident's cord hung beside its own, and
   // a pinwheel's stick missed the hub.
   const POLES = Object.keys(SKIN_ART).filter(
-    (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
+    (skin) =>
+      skin.startsWith("tidefin-") &&
+      SKIN_ART[skin].onPole &&
+      // Its ewer is in the paw (redrawn-mythicals.test.ts).
+      !isRedrawn(skin),
   );
   it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
@@ -335,7 +341,6 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hon-viet",
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
   "cindrake-wa-no-kokoro",
@@ -361,14 +366,6 @@ const SLUNG = [
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.
 describe("what the other champions carry slung on their back", () => {
-  /** Wings that beat, which a loop can't hold on to (the rest are shells). */
-  const BEATING: readonly CharacterId[] = [
-    "cindrake",
-    "halcyra",
-    "lumoth",
-    "mystowl",
-    "voltkit",
-  ];
   /** Plain leather, the same on every costume at first. */
   const LEATHER = "#b0703c";
   it.each(SLUNG)("is held by a loop from behind: %s", (skin) => {

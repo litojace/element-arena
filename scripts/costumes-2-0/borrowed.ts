@@ -17,13 +17,13 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import "../../apps/client/src/skins/tailored";
 import { withPage } from "../champion-redesign/browser";
-import { TRIAL } from "./looks";
+import { COSTUMED, costumeOf } from "./champions";
 
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 const BOX = "-20 -40 240 250";
-const pairs = TRIAL.flatMap((id) => {
+const pairs = COSTUMED.flatMap((id) => {
   useRedesign(id, POLISHED[id]!);
-  const look = { skin: `${id}-hon-viet`, stage: 3 },
+  const look = { skin: costumeOf(id), stage: 3 },
     suffix = skinSuffix(id, look);
   rigAssets(id, look, [...DIRS], true);
   return (["rest", "raised"] as const).flatMap((arms) => {

@@ -3,15 +3,17 @@ import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
+import { GARDEN_LEFT } from "../floor-marks/looks/plant";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
-import { clamp01, pop } from "../skins/fx-timing";
+import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
+import { warnedAt } from "./floor-edge";
 import { bedOfTurf } from "./garden-bed";
 import { fern, flowerHead, flowerWidth, tuft } from "./garden-plants";
 import { GARDEN } from "./garden-tones";
 import { BLOOMS, HEDGE, putBed, putFlower, putHedge } from "./garden-pictures";
-import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
+import { floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
  * Mossloth · Overgrowth: "Grow a whole garden." Turf spreads from the middle
@@ -148,7 +150,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
         p.kind === "hedge"
           ? (s.spread - HEDGE_FROM) / (1 - HEDGE_FROM)
           : (s.spread * 1.25 - p.d) / 0.25,
-      up = pop(clamp01(grown)) * (p.kind === "hedge" ? 1 - s.hedgeDown : alive);
+      up =
+        p.kind === "hedge"
+          ? pop(smoothstep(0, 1, grown)) * (1 - s.hedgeDown)
+          : pop(clamp01(grown)) * alive;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),
@@ -159,7 +164,7 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     else if (p.kind === "fern") fern(g, foot, p.n, up, sway, alpha);
     // Small, a clump is a small bush, not a big one pressed flat.
     else if (p.kind === "hedge")
-      putHedge(fx, foot, p.n, size, Math.min(1, 0.3 + 0.7 * up), up);
+      putHedge(fx, foot, p.n, size, Math.min(1, 0.05 + 1.3 * up), up);
     else {
       const turn = p.n / BLOOMS,
         open = pop(clamp01((s.bloom - turn * 0.85) / 0.15));
@@ -183,7 +188,9 @@ export function gardenWindup(
   const fx = fxFor(g.scene),
     at = landingOf(a, x, y, angle, aimX, aimY),
     r = a.radius;
-  fx.essential(() => edge(fx, at, r, color, 0.2 * k, 0));
+  fx.essential(() =>
+    edge(fx, at, r, color, SOWN * warnedAt(k), 0, warnedAt(k)),
+  );
   shoots(fx, at, r, (i) => ease(clamp01(k * 1.6 - hash(i) * 0.6)));
 }
 
@@ -196,6 +203,8 @@ function shoots(fx: Fx, at: Pt, r: number, up: (i: number) => number) {
   }
 }
 
+/** How dark the ground is where it will grow. */
+const SOWN = 0.24;
 /** The ground it covers, at its real edge, and how near its end is. */
 function edge(
   fx: Fx,
@@ -204,24 +213,19 @@ function edge(
   color: number,
   fill: number,
   closing: number,
+  shown = 1,
 ) {
   const g = fx.floorSolid;
   if (fill > 0)
-    g.fillStyle(SOIL, fill + 0.08).fillEllipse(
-      at.x,
-      at.y,
-      r * 2,
-      r * 2 * SQ,
-      64,
-    );
-  floorRing(g, at, r, 7, INK, 0.55);
+    g.fillStyle(SOIL, fill).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
+  floorRing(g, at, r, 7, INK, 0.55 * shown);
   floorRing(
     g,
     at,
     r,
     3 + closing * 3,
     mixColour(mixColour(color, LIT, 0.4), LIME, closing),
-    0.95,
+    0.95 * shown,
   );
 }
 
@@ -241,7 +245,12 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
     hedgeDown: 0,
     now,
   });
-  fx.essential(() => edge(fx, at, z.radius, z.color, 0, closing));
+  // The ground's shade goes as the turf comes over it.
+  const sown = SOWN * (1 - smoothstep(0.1, 0.6, spread));
+  fx.essential(() => edge(fx, at, z.radius, z.color, sown, closing));
+  // The vines are on their way before they snap.
+  const late = (z.until - (z.born ?? z.until - z.ability.duration)) * (1 - k);
+  vines(fx, at, z.radius, () => PEEKS * easeIn(clamp01(1 - late / PEEKING)), 1);
   // Pollen off the open flowers.
   if (fx.lavish && k > 0.25)
     fx.trail(`pollen${z.id}`, 0.13, () => {
@@ -266,9 +275,36 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
     });
 }
 
+/**
+ * How far out the vines are as they strike, and how long they take to get
+ * there (s): whoever is hurt is hurt by vines they see, not by stubs.
+ */
+const PEEKS = 0.8,
+  PEEKING = 0.3;
 const stem = new BandShape();
+/** All the vines, each `up` out of the ground. */
+function vines(
+  fx: Fx,
+  at: Pt,
+  r: number,
+  up: (v: Spot) => number,
+  alpha: number,
+) {
+  for (const v of VINES) {
+    if (!fx.lavish && v.n % 2) continue;
+    const foot = onRing(at.x, at.y, r * v.d, v.a);
+    thornVine(
+      fx.stand(foot.y),
+      foot,
+      (Math.cos(v.a) > 0 ? -1 : 1) * (34 + 20 * Math.abs(Math.cos(v.a))),
+      (v.d > 0.6 ? 74 : 56) + hash(v.n) * 14,
+      up(v),
+      alpha,
+    );
+  }
+}
 /** A thorn vine: out of the ground, up, and over toward the middle. */
-function thornVine(
+export function thornVine(
   g: G,
   foot: Pt,
   inward: number,
@@ -276,7 +312,9 @@ function thornVine(
   k: number,
   alpha: number,
 ) {
-  if (k <= 0.03 || alpha <= 0) return;
+  if (k <= 0.01 || alpha <= 0) return;
+  // Hardly out of the ground, it is slender and its thorns are small.
+  const stout = Math.min(1, k * 3);
   // The soil it broke open.
   const torn = Math.min(1, k * 3);
   g.fillStyle(SOIL, alpha).fillEllipse(foot.x, foot.y, 30 * torn, 13 * torn);
@@ -304,7 +342,9 @@ function thornVine(
         const q = pts[Math.min(n - 1, i + 1)],
           o = pts[Math.max(0, i - 1)],
           long = Math.max(0.01, Math.hypot(q.x - o.x, q.y - o.y)),
-          w = w0 + (w1 - w0) * (i / (n - 1)),
+          t = i / (n - 1),
+          // It ends in a point, the ink round it too.
+          w = (w0 + (w1 - w0) * t) * Math.min(1, (1 - t) * 4) * stout,
           out = ((q.y - o.y) / long) * w,
           up = ((q.x - o.x) / long) * w;
         stem.add(p.x + dx - out, p.y + up, p.x + dx + out, p.y - up);
@@ -316,22 +356,23 @@ function thornVine(
   for (let i = 2; i < n - 1; i += 2) {
     const p = pts[i],
       side = i % 4 ? 1 : -1,
-      w = 6 * (1 - i / n) + 3;
+      w = 6 * (1 - i / n) + 3,
+      s = stout;
     g.fillStyle(INK, alpha).fillTriangle(
       p.x,
-      p.y - 5,
+      p.y - 5 * s,
       p.x,
-      p.y + 5,
-      p.x + side * (w + 8),
-      p.y - 5,
+      p.y + 5 * s,
+      p.x + side * (w + 8) * s,
+      p.y - 5 * s,
     );
     g.fillStyle(CORAL, alpha).fillTriangle(
       p.x,
-      p.y - 3,
+      p.y - 3 * s,
       p.x,
-      p.y + 3,
-      p.x + side * (w + 5),
-      p.y - 4,
+      p.y + 3 * s,
+      p.x + side * (w + 5) * s,
+      p.y - 4 * s,
     );
   }
   tube(5.8, 1.5, TURF);
@@ -351,6 +392,8 @@ const VINES: Spot[] = [
   })),
 ].sort((p, q) => Math.sin(p.a) * p.d - Math.sin(q.a) * q.d);
 
+/** How far out leaves and flowers lie once the turf has gone, of its reach. */
+const STREWN = 0.8;
 /** Its last moment: the vines whip up and root whoever is still on it. */
 export function gardenSnap(
   scene: Phaser.Scene,
@@ -364,6 +407,8 @@ export function gardenSnap(
     r = a.radius,
     at = { x, y };
   fx.shake(200, 0.006);
+  // Under the turf until that has gone (0.95 s).
+  fx.mark({ look: GARDEN_LEFT, x, y, r: r * STREWN, life: 2.9 });
   // Petals and torn leaves thrown up as the ground opens.
   for (const v of VINES)
     fx.burst({
@@ -391,19 +436,15 @@ export function gardenSnap(
       const lit = 1 - smoothstep(0, 0.28, k);
       floorRing(fx.floorSolid, at, r, 6, LIME, lit);
     });
-    const vines = fx.lavish ? VINES : VINES.filter((v) => v.n % 2 === 0);
-    for (const v of vines) {
-      const foot = onRing(x, y, r * v.d, v.a),
-        up = ease(clamp01((k - 0.05 * hash(v.n)) / 0.16)),
-        down = smoothstep(0.55, 0.95, k);
-      thornVine(
-        fx.stand(foot.y),
-        foot,
-        (Math.cos(v.a) > 0 ? -1 : 1) * (34 + 20 * Math.abs(Math.cos(v.a))),
-        (v.d > 0.6 ? 74 : 56) + hash(v.n) * 14,
-        up * (1 - down),
-        1 - smoothstep(0.85, 1, k),
-      );
-    }
+    const whipped = (v: Spot) =>
+      PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.02 * hash(v.n)) / 0.08));
+    vines(
+      fx,
+      at,
+      r,
+      // Under before the ground they came up through has gone.
+      (v) => whipped(v) * (1 - smoothstep(0.42, 0.74, k)),
+      1,
+    );
   });
 }

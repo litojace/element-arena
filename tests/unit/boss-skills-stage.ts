@@ -34,7 +34,7 @@ export interface Flat {
   /** Circles' lines, if asked for. */
   rings?: { x: number; y: number; r: number }[];
   /** The pen each line round was drawn with, if asked for. */
-  pens?: { r: number; width: number; color: number }[];
+  pens?: { r: number; width: number; color: number; alpha: number }[];
   /** Lines through points, and how strong, if asked for. */
   lines?: { points: { x: number; y: number }[]; alpha: number }[];
   /** Pieces of circles, if asked for. */
@@ -109,7 +109,7 @@ export function pictured(
     fill = { color: 0, alpha: 1 },
     strokeCircle = (x: number, y: number, r: number) => {
       flat.rings?.push({ x, y, r });
-      flat.pens?.push({ r, width: pen.width, color: pen.color });
+      flat.pens?.push({ r, ...pen });
     },
     marks: Record<string, (...at: never[]) => void> = {
       lineStyle: (width: number, color: number, alpha = 1) =>

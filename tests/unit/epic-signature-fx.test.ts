@@ -6,8 +6,12 @@ import {
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
+import {
+  previewUntailored,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_SIGNATURES } from "../../apps/client/src/skins/epic-signature-fx";
+import { SKY_SHIP } from "../../apps/client/src/skins/legend-victories/sky-ship";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const angles = [Math.PI / 2, 0, Math.PI, -Math.PI / 2];
@@ -199,7 +203,6 @@ describe("Legendary signature effects", () => {
       const landShapes = land.emit.mock.calls.map(([p]) => p.shape);
       const win = frame(3000, false, Math.PI / 2, { celebrating: true });
       drawSkinFx(win.ctx, art, 1);
-      const winCalls = win.emit.mock.calls.map(([p]) => p);
       if (legendary) {
         expect(landShapes, id).toContain("beam");
         // The column of light rises behind the hero, never over its face.
@@ -208,15 +211,14 @@ describe("Legendary signature effects", () => {
           id,
         ).toBe(true);
         expect(landShapes, id).toContain("shock");
-        expect(
-          winCalls.filter((p) => p.shape === "star").length,
-          id,
-        ).toBeGreaterThanOrEqual(6);
-        // Victory sparkles stay behind the fighter, off its face.
-        expect(
-          winCalls.every((p) => p.behind),
-          id,
-        ).toBe(true);
+        // The victory is a drawn crest, not a burst: it throws nothing, and is
+        // there partway through.
+        expect(win.emit, id).not.toHaveBeenCalled();
+        const crest = frame(3800, false);
+        drawSkinFx(crest.ctx, art, 1);
+        win.commands.length = 0;
+        drawSkinFx({ ...win.ctx, now: 3800, celebrating: false }, art, 1);
+        expect(win.commands.length, id).toBeGreaterThan(crest.commands.length);
         // The motif is summoned for the moment, then leaves.
         const again = (now: number) => {
           land.commands.length = 0;
@@ -237,14 +239,14 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Sky Pirates with an anchor and wins with a treasure chest, then clears", () => {
+  it("lands Sky Pirates with an anchor and wins with a ship, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
       k.endsWith("-sky-pirates"),
     )) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms, shape] of [
         ["greeting", 1100, "shock"],
-        ["celebrating", 1400, "coin"],
+        ["celebrating", SKY_SHIP.length * 1000, undefined],
       ] as const) {
         const f = frame(1000, false, Math.PI / 2, { [moment]: true });
         drawSkinFx(f.ctx, art, 1);
@@ -254,18 +256,19 @@ describe("Legendary signature effects", () => {
         expect(f.commands.length, `${id} ${moment}`).toBeGreaterThan(
           idle.commands.length,
         );
-        // The anchor bites (or the chest opens) partway through.
+        // The anchor bites partway through; the ship is all drawn.
         let shapes: string[] = [];
         for (let t = 1016; t < 1000 + ms; t += 16) {
           f.emit.mockClear();
           drawSkinFx({ ...f.ctx, now: t, [moment]: false }, art, 1);
           shapes = shapes.concat(f.emit.mock.calls.map(([p]) => p.shape));
-          // Coins and dust stay behind the captain, off its face.
+          // Dust stays behind the captain, off its face.
           for (const [p] of f.emit.mock.calls)
-            if (p.shape === "coin" || p.shape === "puff")
+            if (p.shape === "puff")
               expect(p.behind, `${id} ${moment}`).toBe(true);
         }
-        expect(shapes, `${id} ${moment}`).toContain(shape);
+        if (shape) expect(shapes, `${id} ${moment}`).toContain(shape);
+        else expect(shapes, `${id} ${moment}`).not.toContain("coin");
         // Afterwards the moment is gone: the frame matches an idle one.
         f.commands.length = 0;
         drawSkinFx(
@@ -424,7 +427,7 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Arirang on a bojagi and wins with sangmo ribbons, then clears", () => {
+  it("lands Arirang on a bojagi and wins with a maedeup knot, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-arirang"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
@@ -535,7 +538,7 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Sun Dynasty on a mosaic sun and wins with a winged sunrise, then clears", () => {
+  it("lands Sun Dynasty on a mosaic sun and wins with a winged sun, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-sun-dynasty"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
@@ -568,7 +571,7 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Hồn Việt on a Đông Sơn drum and wins with rising lanterns, then clears", () => {
+  it("lands Hồn Việt on a Đông Sơn drum and wins with a water-puppet pavilion, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
       k.endsWith("-hon-viet"),
     )) {
@@ -667,9 +670,9 @@ describe("Legendary signature effects", () => {
   });
 
   it("glints at the collar only where Hồn Việt has a medallion there", () => {
-    expect(collarGlints("sunbara-hon-viet")).toBe(1);
-    for (const id of ["voltkit", "tidefin", "glacelle"]) {
-      const skin = `${id}-hon-viet`;
+    const honViet = tailoredSkins().filter((s) => s.endsWith("-hon-viet"));
+    expect(honViet).not.toEqual([]);
+    for (const skin of honViet) {
       expect(collarGlints(skin), skin).toBe(0);
       previewUntailored(skin, true);
       expect(collarGlints(skin), `${skin}, as it was`).toBe(1);

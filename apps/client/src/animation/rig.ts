@@ -41,6 +41,7 @@ import {
 } from "./controller";
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
+import { emptyArt } from "./empty-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
@@ -82,6 +83,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
+import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
   castingHand,
@@ -100,6 +102,7 @@ import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
+  standAlone,
   foldWings,
   holdInHat,
   keepLow,
@@ -112,7 +115,10 @@ import {
   sewOn,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
+import { ownScene } from "../skins/own-scene";
 import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
+import { trailBack } from "../skins/trail-back";
+import { Footwork } from "./footwork";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -125,8 +131,18 @@ import {
 import { approach, eased } from "./presence-fade";
 import { drawTunnelMound } from "./tunnel-mound";
 import { StillMoment, type MomentAsked } from "./still-moment";
-import { stillPiece } from "../skins/still-piece";
-import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import {
+  stillPiece,
+  type PieceSlot,
+  type StillWearer,
+} from "../skins/still-piece";
+import { stillSkinPiece } from "../skins/still-skin-piece";
+import {
+  restOffFace,
+  runUp,
+  stillHold,
+  type Chance,
+} from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { pileHeight } from "../skins/signature/rockslide";
@@ -295,6 +311,12 @@ const UNSEEN_MS = 1000;
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
+  /** How much of its name and bar its skin's scene lets show this frame. */
+  plateSeen = 1;
+  /** How large its skin's own scene is drawn (FxContext.sceneSize). */
+  sceneSize = 1;
+  /** How long the fight has been on, seconds. */
+  private fightingFor = 0;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
   private images = new Map<Part, Phaser.GameObjects.Image>();
@@ -309,6 +331,8 @@ export class FighterRig {
   private lastRender = 0;
   private blinkAt = 0;
   private blinkUntil = 0;
+  /** Its feet when it backs away or goes round a foe (footwork.ts). */
+  private readonly footwork = new Footwork();
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   private particles: Particle[] = [];
@@ -379,10 +403,13 @@ export class FighterRig {
   private castLit = 0;
   /** Reduce motion: the Entrance or Victory, still, fading in and out. */
   private moment: StillMoment;
+  /** The victory its skin brings, still, apart from the one it wears. */
+  private skinMoment: StillMoment;
   /** Reduce motion this frame: nothing new is shed... */
   private still = false;
-  /** ...but by a skin, while its own effects run up to the moment held. */
-  private runningUp = false;
+  /** ...but by a skin, while its own effects run up to the moment held: by
+   *  this chance, which has no luck in it (runUp). */
+  private runningUp?: Chance;
   private shedding = false;
   /** What the skin shed, held still, by look and facing (heldSparks). */
   private held = new Map<string, Particle[]>();
@@ -390,6 +417,8 @@ export class FighterRig {
   private holding = "";
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
+  /** Where its head is as it holds still, for a piece round it. */
+  private heldWearer?: StillWearer;
   private castRadius = 6;
   /** The soft light at a redesigned champion's hand as it casts. */
   private castLight?: CastLightImages;
@@ -405,7 +434,8 @@ export class FighterRig {
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
   /**
-   * Where the entrance or victory it wears is drawn, on a stage that plays it
+   * Where the entrance or victory it wears, and the one its skin brings
+   * (skins/own-scene.ts), are drawn, on a stage that plays it
    * on a canvas of its own (scene-canvas.ts), and that canvas's edges, for
    * the entrance's burst (`held`). Unset elsewhere: the rig's own layers.
    */
@@ -420,6 +450,8 @@ export class FighterRig {
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
   private raised: RaisedArms = { armL: false, armR: false };
+  /** The parts with nothing to draw as they are shown now. */
+  private readonly empty = new Set<Part>();
   /**
    * `assets` may be a Shop skin's set (its keys end in the skin's suffix):
    * the rig then starts in it, and the battle needn't load the champion's
@@ -439,6 +471,7 @@ export class FighterRig {
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
     this.root = scene.add.container(0, 0);
+    fadeWhole(scene, this.root);
     this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
@@ -450,6 +483,7 @@ export class FighterRig {
     this.halo = battleCurves(scene.add.graphics());
     if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
     this.moment = new StillMoment(scene);
+    this.skinMoment = new StillMoment(scene);
     this.setDepth(2);
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
@@ -460,6 +494,7 @@ export class FighterRig {
         .setScale(0.5);
       this.images.set(part, image);
       this.root.add(image);
+      if (this.isEmpty("down", part)) this.empty.add(part);
     }
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
@@ -487,6 +522,7 @@ export class FighterRig {
       const image = this.images.get(arm)!;
       const own = rigKey(this.character, dir, arm, this.suffix);
       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+      if (!art && this.empty.has(arm)) continue;
       const lent = art ? undefined : this.lentFor(own);
       const key = art?.key ?? lent?.key ?? own;
       const flipX = !!(art?.flipX || lent);
@@ -525,7 +561,11 @@ export class FighterRig {
   }
   private layer(dir: Facing, part: Part) {
     const key = rigKey(this.character, dir, part, this.layersSuffix);
-    return this.layers.get(key) ?? mirroredArt.get(key);
+    return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
+  private isEmpty(dir: Facing, part: Part) {
+    return emptyArt.has(rigKey(this.character, dir, part, this.suffix));
   }
   /** The picture a view borrows for a part it has none of its own for. */
   private lentFor(own: string) {
@@ -534,6 +574,11 @@ export class FighterRig {
   /** Show a part as this look draws it in a view, or as that view borrows it. */
   private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
     const own = rigKey(this.character, dir, part, this.suffix);
+    if (emptyArt.has(own)) {
+      this.empty.add(part);
+      return;
+    }
+    this.empty.delete(part);
     const lent = this.lentFor(own);
     // The worn texture's own pivot: a costume's crop can be wider.
     const { originX, originY } = lent ?? image,
@@ -572,6 +617,7 @@ export class FighterRig {
     this.halo.setVisible(visible);
     this.rings?.setVisible(visible);
     this.moment.setVisible(visible);
+    this.skinMoment.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
@@ -598,6 +644,7 @@ export class FighterRig {
       over: depth + RIG_TIER.front,
     });
     this.moment.setDepth(depth);
+    this.skinMoment.setDepth(depth);
   }
   destroy() {
     this.root.destroy(true);
@@ -607,6 +654,7 @@ export class FighterRig {
     this.halo.destroy();
     this.rings?.destroy();
     this.moment.destroy();
+    this.skinMoment.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -626,19 +674,23 @@ export class FighterRig {
     this.lastState = "idle";
     this.particles = [];
     this.moment.clear();
+    this.skinMoment.clear();
   }
   /**
    * Of what it wears, what plays now: an entrance until the last of its
-   * burst is gone, a victory while it is held (scene-canvas.ts).
+   * burst is gone, a victory while it is held; and the scene of its skin's
+   * own that goes with the move (scene-canvas.ts).
    */
-  playing(look: PlayedLook): PlayedLook {
-    const { state } = this.controller;
+  playing(look: PlayedLook, skin?: string): PlayedLook {
+    const { state } = this.controller,
+      slot = MOMENT_OF[state];
     return {
       entrance:
         state === "wave" || this.particles.some((p) => p.held)
           ? look.entrance
           : undefined,
       victory: state === "victory" ? look.victory : undefined,
+      own: slot && ownScene(slot, skin, look[slot]),
     };
   }
   private emit(p: Omit<Particle, "age">) {
@@ -648,7 +700,7 @@ export class FighterRig {
   }
   /** Spawn on average `rate` particles a second. */
   private chance(rate: number, dt: number) {
-    return Math.random() < rate * dt;
+    return this.runningUp?.(rate, dt) ?? Math.random() < rate * dt;
   }
   /** How far down it sits now: sinking, seated, or getting up again. */
   private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
@@ -786,12 +838,9 @@ export class FighterRig {
       this.character === "terradon" || this.character === "wombolder";
     // Floating champions keep their feet tucked and glide instead of stepping.
     const floats = HOVERING.includes(this.character);
-    const step = Math.sin(
-      t *
-        Math.PI *
-        2 *
-        (heavy ? (state === "run" ? 4 : 3) : state === "run" ? 7 : 5),
-    );
+    // Steps a second.
+    const stepsAt = (runs: boolean) => (heavy ? (runs ? 4 : 3) : runs ? 7 : 5);
+    const step = Math.sin(t * Math.PI * 2 * stepsAt(state === "run"));
     const idle = Math.sin(now / 430);
     const progress = Math.min(
       1,
@@ -937,7 +986,8 @@ export class FighterRig {
       }
       body.rotation = aimX * 0.055;
       wings.rotation = -step * 0.045;
-      scarf.rotation = aimX * 0.16;
+      // Cloth streams behind the walk, whichever way the face looks.
+      scarf.rotation = Math.cos(pose.moveAngle ?? pose.angle) * 0.16;
       // A little bounce on every step (not for hoverers).
       if (!floats) offsetY -= Math.abs(step) * (heavy ? 1 : 1.6);
     }
@@ -1058,6 +1108,40 @@ export class FighterRig {
         flame.setScale(0.5 + windup * 0.15 + strike * 0.08);
       } else if (this.character === "terradon" && strike > 0.6) {
         offsetX += (Math.random() - 0.5) * 2;
+      }
+    }
+    // ---- Backing away or going round a foe: its feet go their own way.
+    const feet = reduced
+      ? undefined
+      : this.footwork.step(dt, {
+          angle: pose.angle,
+          moveAngle: pose.moveAngle,
+          walks: (moving || attack) && pose.speed > 12,
+          pace: stepsAt(pose.speed > speed * 0.65),
+          heavy,
+          lateral: isLateral(dir),
+        });
+    if (feet) {
+      const mix = (own: number, theirs: number) =>
+        own + (theirs - own) * feet.share;
+      if (!floats) {
+        for (const [part, leg, foot] of [
+          ["legL", legL, feet.legL],
+          ["legR", legR, feet.legR],
+        ] as const) {
+          leg.rotation = mix(leg.rotation, foot.turn);
+          leg.y = mix(leg.y, this.layer(dir, part)!.y - foot.lift);
+        }
+        const run = moving ? Math.abs(step) * (heavy ? 1 : 1.6) : 0;
+        offsetY += run * feet.share - feet.rise * feet.share;
+      }
+      if (attack) body.rotation += aimX * feet.lean * feet.share;
+      else {
+        body.rotation = mix(body.rotation, aimX * feet.lean);
+        if (!floats) {
+          armL.rotation = mix(armL.rotation, feet.arms * 0.3);
+          armR.rotation = mix(armR.rotation, -feet.arms * 0.3);
+        }
       }
     }
     // ---- Signature idles.
@@ -1279,6 +1363,8 @@ export class FighterRig {
     this.still = reduced;
     const asked = reduced ? momentAsked(state, pose, t) : undefined;
     this.moment.step(asked, dt, !!pose.oneFrame);
+    const askedSkin = reduced ? skinMomentAsked(state, pose, t) : undefined;
+    this.skinMoment.step(askedSkin, dt, !!pose.oneFrame);
     const flexing =
       state === "victory" && pose.look?.victory === "rockslide-flex";
     const lastPileT = this.pileT;
@@ -1550,15 +1636,18 @@ export class FighterRig {
         sx,
         sy,
       );
-    for (const image of this.images.values()) image.setVisible(true);
+    for (const [part, image] of this.images)
+      image.setVisible(!this.empty.has(part));
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
-    if (pose.shell)
+    if (pose.shell) {
       for (const [part, image] of this.images)
         if (part !== "wings") image.setVisible(false);
+      if (redesign) standAlone(redesign, wings, this.layer(dir, "wings")!, dir);
+    }
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
-    if (redesign && !this.raised.armR) {
+    if (redesign && !this.raised.armR && !this.empty.has("armR")) {
       const own = rigKey(this.character, dir, "armR", this.suffix);
       this.mallet.show(
         this.lentFor(own)?.key ?? own,
@@ -1567,7 +1656,7 @@ export class FighterRig {
       );
     }
     this.syncWash(pose.wash);
-    this.syncGlow(now, pose.ambient !== false, reduced);
+    this.syncGlow(now, pose, reduced);
     this.effects.clear();
     this.under.clear();
     this.castLight?.clear();
@@ -1579,10 +1668,14 @@ export class FighterRig {
     if (reduced) {
       this.castLit = 0;
       this.holdEffects(pose, state, x, y, ground, dir);
-      this.moment.show(x, ground - FEET * this.baseX, this.baseX, !!asked, {
-        flat: this.groundFlat,
-        plain: pose.plain,
-      });
+      const floor = ground - FEET * this.baseX,
+        view = {
+          flat: this.groundFlat,
+          plain: pose.plain,
+          wearer: this.heldWearer,
+        };
+      this.skinMoment.show(x, floor, this.baseX, !!askedSkin, view);
+      this.moment.show(x, floor, this.baseX, !!asked, view);
       // The ultimate being ready is a signal in play: it shows with less
       // motion too, as a still ring.
       this.drawUltReady(pose, state, x, ground, now, dt, true);
@@ -1645,9 +1738,11 @@ export class FighterRig {
     // goes off again each time, since standing makes its effects forget it.
     if (!sparks || (ultimate && key !== this.holding)) {
       this.particles = [];
-      this.runningUp = true;
-      runUp(draw, hold.at);
-      this.runningUp = false;
+      runUp((now, dt, chance) => {
+        this.runningUp = chance;
+        draw(now, dt);
+      }, hold.at);
+      this.runningUp = undefined;
       sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
         ...p,
         x: p.x - x,
@@ -1712,7 +1807,11 @@ export class FighterRig {
    * so without them the pieces simply hold still. Blinks stay at one flash a
    * second per light, far under the three-flashes-a-second safety line.
    */
-  private syncGlow(now: number, ambient: boolean, reduced: boolean) {
+  private syncGlow(
+    now: number,
+    { ambient = true, livingLights = true }: AnimationPose,
+    reduced: boolean,
+  ) {
     if (!this.glows && (!this.suffix || !ambient)) return;
     const shown = new Set<string>();
     if (ambient && this.suffix)
@@ -1720,13 +1819,14 @@ export class FighterRig {
         const layers = lumeLayers.get(image.texture.key);
         if (!layers) continue;
         for (const l of layers) {
+          if (l.living && !livingLights) continue;
           if (!this.scene.textures.exists(l.key)) continue;
           this.glows ??= new Map();
           let twin = this.glows.get(l.key);
           if (!twin) {
             twin = sizeByResolution(
               this.scene.add.image(0, 0, l.key),
-            ).setBlendMode("ADD");
+            ).setBlendMode(l.living ? "NORMAL" : "ADD");
             this.glows.set(l.key, twin);
             this.twins.add(twin);
           }
@@ -2042,7 +2142,10 @@ export class FighterRig {
     }
     if (this.character === "tidefin" && moving && this.chance(7, dt)) {
       this.emit({
-        x: x - Math.cos(pose.angle) * 14 * sc + (Math.random() - 0.5) * 10 * sc,
+        x:
+          x +
+          Math.cos(trailBack(pose)) * 14 * sc +
+          (Math.random() - 0.5) * 10 * sc,
         y: y + 16 * sc,
         vx: (Math.random() - 0.5) * 10,
         vy: -14 - Math.random() * 10,
@@ -2124,9 +2227,15 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
+    // A still scene past the name fades it by as much as it shows itself.
+    this.plateSeen = this.skinMoment.piece?.piece.overPlate
+      ? 1 - this.skinMoment.lit
+      : 1;
+    this.fightingFor = pose.fighting ? this.fightingFor + dt : 0;
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
+        wearer: this,
         g,
         under,
         halo: this.halo,
@@ -2143,6 +2252,7 @@ export class FighterRig {
         now,
         dt,
         angle: pose.angle,
+        moveAngle: pose.moveAngle,
         moving,
         dashing: state === "dash",
         hurt: state === "hurt",
@@ -2150,9 +2260,13 @@ export class FighterRig {
         chinDown: state === "beaten",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
+        sceneOut: wornIn(state, pose) ? "worn" : undefined,
+        sceneSize: this.sceneSize,
+        fighting: this.fightingFor,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
+        plain: pose.plain,
         held,
         mount,
         facing: dir,
@@ -2160,15 +2274,25 @@ export class FighterRig {
         drop: this.drop,
         groundY: ground,
         noGround: pose.skinGround === false,
+        scene: this.worn,
+        showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
+        showPlate: (seen) => (this.plateSeen = seen),
       };
-      if (held) this.heldFace = faceOf(fx);
+      if (held) {
+        this.heldFace = faceOf(fx);
+        this.heldWearer = {
+          standing: fx.standing! / sc,
+          headX: (top.x - x) / sc,
+          angle: pose.angle,
+        };
+      }
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
         fx,
         Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
         now,
       );
-      this.shedding = this.runningUp;
+      this.shedding = !!this.runningUp;
       drawSkinFx(fx, art, stage);
       this.shedding = false;
       // The rest of the frame draws over any ring picture it placed
@@ -2271,10 +2395,12 @@ export class FighterRig {
         pose.softPuffs,
       );
     }
-    // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
+    // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
+    // dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat") {
       // A beaten head hangs: they circle under its chin, off its mouth.
-      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0;
+      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
+        strength = this.root.alpha;
       for (let i = 0; i < 2; i++) {
         const a = now / 700 + i * Math.PI;
         const wx = x + Math.cos(a) * 30 * sc,
@@ -2283,9 +2409,11 @@ export class FighterRig {
         const near = Math.sin(a),
           layer = near > 0 ? g : under,
           d = 1 + 0.18 * near;
-        layer.fillStyle(glow ?? 0x7dffe1, 0.18).fillCircle(wx, wy, 5 * sc * d);
         layer
-          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
+          .fillStyle(glow ?? 0x7dffe1, 0.18 * strength)
+          .fillCircle(wx, wy, 5 * sc * d);
+        layer
+          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near) * strength)
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
     }
@@ -2372,16 +2500,36 @@ export class FighterRig {
   }
 }
 
+/** Which piece goes with which move. */
+const MOMENT_OF: Partial<Record<AnimationState, PieceSlot>> = {
+  wave: "entrance",
+  victory: "victory",
+};
+/** The Entrance or Victory the fighter wears for what it does now. */
+const wornIn = (state: AnimationState, { look }: AnimationPose) => {
+  const slot = MOMENT_OF[state];
+  return slot && look?.[slot];
+};
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,
-  { look }: AnimationPose,
+  pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
-  if (state === "wave" && look?.entrance)
-    return { slot: "entrance", id: look.entrance, t };
-  if (state === "victory" && look?.victory)
-    return { slot: "victory", id: look.victory, t };
+  const slot = MOMENT_OF[state],
+    id = wornIn(state, pose);
+  if (slot && id) return { slot, id, piece: stillPiece(slot, id), t };
+}
+/** The same for the landing or the victory a Legendary skin brings. */
+function skinMomentAsked(
+  state: AnimationState,
+  pose: AnimationPose,
+  t: number,
+): MomentAsked | undefined {
+  const slot = MOMENT_OF[state],
+    skin = pose.skin?.skin,
+    piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));
+  if (skin && piece) return { slot, id: skin, piece, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

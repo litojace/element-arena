@@ -37,6 +37,8 @@ import {
   mirroredArt,
   mirroredOrigin,
 } from "./mirrored-art";
+import { dressesShoulders } from "../skins/tailored/preview";
+import { drawsNothing, emptyArt } from "./empty-art";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
@@ -45,8 +47,9 @@ export const parts = creatureParts;
  * piece layer only for those whose own wings aren't a back layer
  * (BACK_PIECE_LAYER), who wear a weapon there (Redesign.backWeapon) or whose
  * skins carry things there, behind the arms (carriedLayer), and the
- * shoulder's for those with something on it (Redesign.shoulderPiece), so the
- * rest load no extra textures.
+ * shoulder's for those with something on it, their own (Redesign.shoulderPiece)
+ * or a costume's (TailoredCostume.onShoulders), so the rest load no extra
+ * textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
@@ -56,7 +59,9 @@ export const partsFor = (id: CharacterId): Part[] =>
         BACK_PIECE_LAYER.has(id) ||
         !!redesignOf(id)?.backWeapon ||
         carriedLayer(id) === "backpiece") &&
-      (p !== "shoulder" || !!redesignOf(id)?.shoulderPiece),
+      (p !== "shoulder" ||
+        !!redesignOf(id)?.shoulderPiece ||
+        dressesShoulders(id)),
   );
 export interface RigAsset {
   key: string;
@@ -254,6 +259,12 @@ export const wornLayers = new Set<string>();
 export const holdsUp = new Set<string>();
 /** The ears, by texture key, that come out in front of a hat. */
 export const earsOverHat = new Set<string>();
+/** What the rig must know of a layer, read from its drawing. */
+function noteLayer(key: string, svg: string) {
+  if (WORN.test(svg)) wornLayers.add(key);
+  if (isHeldUp(svg)) holdsUp.add(key);
+  if (isNearEar(svg)) earsOverHat.add(key);
+}
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -276,9 +287,7 @@ function asset(
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
-  if (WORN.test(svg)) wornLayers.add(key);
-  if (isHeldUp(svg)) holdsUp.add(key);
-  if (isNearEar(svg)) earsOverHat.add(key);
+  noteLayer(key, svg);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -303,11 +312,14 @@ export interface LumeLayer {
   key: string;
   kind: LumeKind;
   phase: number;
+  /** A Mythical's (`livingLight`, skins/tailored/glow.ts): only where the
+   * graphics level has room for it. */
+  living?: true;
 }
 /** Light layers by the part texture they sit on. */
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
-  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
+  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"( data-living)?/g;
 /**
  * The glow's region is the whole picture (userSpaceOnUse), never a share of
  * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
@@ -438,7 +450,7 @@ export function lumeDrawings(
     const kind = m[1] as LumeKind;
     const phase = kind === "pulse" ? 0 : +m[2] % 2;
     const key = `~lume-${kind}${phase}`;
-    found.set(key, { key, kind, phase });
+    found.set(key, { key, kind, phase, ...(m[3] && { living: true }) });
   }
   const viewBox = VIEW_BOX.exec(svg)?.[1];
   if (!viewBox)
@@ -547,6 +559,7 @@ function makeRigAssets(
   return [
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
+        if (isEmpty(id, dir, part, look, drawings.get(dir)!)) return [];
         if (borrows(id, dir, part, look, drawings)) return [];
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
         return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
@@ -568,6 +581,21 @@ function makeRigAssets(
       ),
     ...raisedArmAssets(id, look, directions, small),
   ];
+}
+/** Whether a look puts nothing on a layer (empty-art.ts), which it then notes. */
+function isEmpty(
+  id: CharacterId,
+  dir: Facing,
+  part: Part,
+  look: SkinLook | null,
+  render: ReturnType<typeof creatureSvgRenderer>,
+) {
+  const key = rigKey(id, dir, part, skinSuffix(id, look));
+  emptyArt.delete(key);
+  if (!drawsNothing(render(part))) return false;
+  const { box: b, ...place } = partLayout(id, part, dir, look);
+  emptyArt.set(key, { key, width: b[2], height: b[3], ...place });
+  return true;
 }
 /** The face of a champion that has just lost: only the results' stage asks. */
 export function beatenAssets(
@@ -603,16 +631,18 @@ function borrows(
   if (!plain || !isMirrorOf(own, plain, dir, other)) return false;
   if (!tailored && (worn || !holdsMirror(own))) return false;
   const suffix = skinSuffix(id, look),
-    { box: b, originY } = partLayout(id, part, other, look),
+    { box: b } = partLayout(id, part, other, look),
     { x, y } = partLayout(id, part, dir, look),
     ownKey = rigKey(id, dir, part, suffix);
-  if (worn) wornLayers.add(ownKey);
+  // It has no picture of its own, but the rig asks about it all the same.
+  noteLayer(ownKey, own);
   mirroredArt.set(ownKey, {
     key: rigKey(id, other, part, suffix),
     width: b[2],
     height: b[3],
+    // Both about this view's own joint: from behind a wing's is lower.
     originX: mirroredOrigin(b, x * 2 + 100),
-    originY,
+    originY: (y * 2 + 130 - b[1]) / b[3],
     x,
     y,
     flipX: true,
@@ -631,15 +661,18 @@ export const raisedArt = new Map<string, RaisedArt>();
 const NEAR_ARM = "armR";
 /**
  * Whether a look can show this raised drawing: what a skin puts on the arm
- * needs a place on it, and a paw that holds something up isn't raised (the
- * Plaza's rig asks too, plaza-rig.ts).
+ * needs a place on it (a tailored sleeve is cut for the raised arm and has it),
+ * and a paw that holds something up isn't raised (the Plaza's rig asks too,
+ * plaza-rig.ts).
  */
 export const raisedArmFits = (
   id: CharacterId,
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) => !WORN.test(svg) || (!isHeldUp(svg) && !!armSeat(id, dir, arm));
+) =>
+  !WORN.test(svg) ||
+  (!isHeldUp(svg) && (svg.includes(TAILORED) || !!armSeat(id, dir, arm)));
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(

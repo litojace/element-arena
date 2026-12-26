@@ -7,6 +7,7 @@ import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { clearOfFighters } from "./fighter-spots";
+import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
 import { laidOver } from "./laid-over";
@@ -113,8 +114,9 @@ function lying(fx: Fx, z: Zone, cover: number) {
     snowfield(g, HERE, z, 1),
   );
 }
-function snowfield(g: G, at: Pt, z: Zone, cover: number) {
-  const r = z.radius * 0.97,
+export function snowfield(g: G, at: Pt, z: Zone, cover: number) {
+  // Out to the line of its edge: no strip of bare floor between the two.
+  const r = z.radius - 1,
     rim = rimOf(z.id),
     shade = { color: SHADE, alpha: 0.8 * cover },
     white = laidOver({ color: SNOW, alpha: 0.9 * cover }, shade),
@@ -129,13 +131,7 @@ function snowfield(g: G, at: Pt, z: Zone, cover: number) {
       p.y += lower;
       return p;
     };
-  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(
-    at.x,
-    at.y,
-    r * 2,
-    r * 2 * SQ,
-    64,
-  );
+  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
   snow.begin();
   rimShade.begin();
   for (let i = 0; i <= RIM; i++) {
@@ -177,7 +173,7 @@ function ribbon(
       heading = slant + 0.3 * Math.sin(u * 4.4 + seed) - curl * over ** 1.4,
       // Shorter steps as it curls: a tight hook, not a wide loop.
       step = (long / n) * (1 - 0.45 * over),
-      off = Math.hypot(x - z.x, (y - z.y) / SQ) / z.radius,
+      off = Math.hypot(x - z.x, y - z.y) / z.radius,
       half =
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
@@ -225,7 +221,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
         fx,
         fighters,
         z,
-        { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
+        { x: z.x + front * z.radius - long, y: z.y + v * z.radius },
         long,
         4.5 + 10 * hash(s + 6) ** 1.6,
         s,
@@ -235,40 +231,52 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
   }
 }
 
-/** Snow in the air inside the storm's own ground, driven to the right. */
+/** The flakes its wind-up brings, and what tells one flake from another. */
+const FIRST = 12,
+  FLAKES = 5;
+/**
+ * Snow in the air inside the storm's own ground, driven to the right: the
+ * first flakes are the wind-up's, still flying, and `more` 0 to 1 is how far
+ * the others have come in.
+ */
 function driven(
   fx: Fx,
   at: Pt,
   r: number,
-  seed: number,
   now: number,
   force: number,
-  count: number,
+  count = FIRST,
+  more = 0,
 ) {
   if (force <= 0.02) return;
   const g = fx.solid,
     fighters = [...fx.fighters()];
   for (let i = 0; i < count; i++) {
-    const v = hash(seed + i) * 1.84 - 0.92,
+    const seed = FLAKES,
+      v = hash(seed + i) * 1.84 - 0.92,
       wide = Math.sqrt(1 - v * v),
       far = hash(seed + i * 3.1),
       k = (now / (620 + 460 * far) + hash(seed + i * 7.3)) % 1,
       x = at.x + (k * 2 - 1) * wide * r,
       // Each on its own wavering way, as light things fly.
-      y = at.y + v * r * SQ - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      y = at.y + v * r - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      long = i % 4 ? 0 : 14 + 20 * far,
+      // Only over the storm's own ground, the whole length of it.
+      off = Math.hypot(x - long - at.x, y - at.y) / r,
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
+        clamp01((1 - off) / 0.12) *
         force *
+        (i < FIRST ? 1 : more) *
         (0.2 + 0.8 * clearOfFighters(fighters, x, y));
     // A dark edge under each, or white would be lost on the snow.
-    if (i % 4) {
+    if (!long) {
       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
       g.fillStyle(DEEP, 0.55 * shown).fillCircle(x, y, size + 1.2);
       g.fillStyle(WHITE, shown).fillCircle(x, y, size);
       continue;
     }
-    const long = 14 + 20 * far,
-      thin = 1.6 + far;
+    const thin = 1.6 + far;
     leaf(
       g,
       { x: x - long, y: y - 5 },
@@ -276,8 +284,9 @@ function driven(
       thin + 1.3,
       DEEP,
       0.5 * shown,
+      0,
     );
-    leaf(g, { x: x - long, y: y - 5 }, { x, y }, thin, WHITE, shown);
+    leaf(g, { x: x - long, y: y - 5 }, { x, y }, thin, WHITE, shown, 0);
   }
 }
 
@@ -291,7 +300,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       wide = Math.sqrt(1 - v * v),
       // Its front bows out where nothing slows it.
       x = z.x + (k * 2 - 1 - 0.18 * v * v) * wide * z.radius,
-      y = z.y + v * z.radius * SQ - 8;
+      y = z.y + v * z.radius - 8;
     fx.soft(
       x,
       y,
@@ -308,7 +317,7 @@ function edge(fx: Fx, at: Pt, r: number, color: number, shown: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, 0.12 * shown)
-      .fillEllipse(at.x, at.y, r * 2, r * 2 * SQ, 64);
+      .fillEllipse(at.x, at.y, r * 2, r * 2, 64);
     floorRing(fx.floorSolid, at, r, 7, DEEP, 0.6 * shown);
     floorRing(fx.floorSolid, at, r, 3, mixColour(color, WHITE, 0.6), shown);
   });
@@ -324,23 +333,25 @@ export function whiteoutWindup(
   aimY: number,
   color: number,
   k: number,
-  now: number,
 ) {
   const fx = fxFor(g.scene),
-    at = landingOf(a, x, y, angle, aimX, aimY);
-  edge(fx, at, a.radius, color, 1);
-  driven(fx, at, a.radius, 5, fx.reduced ? 0 : now, 0.7 * k, 12);
+    at = landingOf(a, x, y, angle, aimX, aimY),
+    begun = warnedAt(k);
+  edge(fx, at, a.radius, color, begun);
+  driven(fx, at, a.radius, fx.reduced ? 0 : fx.time, 0.7 * k);
   // Glacelle breathes the cold in: flakes drawn to her from all round.
   if (fx.reduced) return;
   for (let i = 0; i < 9; i++) {
     const in_ = (k * 1.6 + hash(i)) % 1,
       a0 = i * 2.4 + in_ * 1.6,
       d = 58 * (1 - in_) + 12,
-      p = { x: x + Math.cos(a0) * d, y: y - 20 + Math.sin(a0) * d * SQ };
+      p = { x: x + Math.cos(a0) * d, y: y - 20 + Math.sin(a0) * d * SQ },
+      // Clearer as it nears, and gone as it is breathed in.
+      shown = begun * in_ * Math.min(1, (1 - in_) * 6);
     fx.solid
-      .fillStyle(DEEP, 0.4 * in_)
+      .fillStyle(DEEP, 0.4 * shown)
       .fillCircle(p.x, p.y, 3.6)
-      .fillStyle(WHITE, in_)
+      .fillStyle(WHITE, shown)
       .fillCircle(p.x, p.y, 2.6);
   }
 }
@@ -351,12 +362,20 @@ interface Storm {
   frozen: number;
   left: number;
 }
+/**
+ * How solid what stands there is with `left` of it: it melts down solid, or
+ * what lies under and behind it would show through, and only the last of it
+ * fades, or it would end as specks.
+ */
+const solidity = (left: number) => smoothstep(0, 0.35, left);
 /** One thing on the edge or at the middle: where it is from there. */
 interface Thing {
   off: Pt;
   draw: (fx: Fx, foot: Pt, storm: Storm) => void;
 }
 const layouts = keepFew<Thing[]>(8);
+/** How long a drift is, `share` of its height piled up: from one spot. */
+const spread = (share: number) => Math.min(1, share * 3);
 
 /** Everything standing on the storm's edge and at its middle. */
 function standing(fx: Fx, z: Zone, storm: Storm) {
@@ -378,13 +397,22 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
       thing: Standing = {
         name: `drift ${wide} ${h} ${steps}`,
         draw: (g, foot, share, alpha) =>
-          drift(g, foot, wide, h * share, alpha, steps),
-        put: (g, foot, share) => putDrift(g, foot, rich, i, r, share),
+          drift(g, foot, wide * spread(share), h * share, alpha, steps),
+        put: (g, foot, share) =>
+          putDrift(g, foot, rich, i, r * spread(share), share),
       };
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
-      draw: (fx, foot, { piled, left }) =>
-        standAt(fx, thing, foot, { share: piled * left, alpha: left }, 1),
+      draw: (fx, foot, { piled, left }) => {
+        const share = piled * left;
+        standAt(
+          fx,
+          thing,
+          foot,
+          { share, alpha: solidity(left) },
+          spread(share),
+        );
+      },
     });
   });
   const flower = (
@@ -397,14 +425,16 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     const { size, seed } = FLOWERS[place][n],
       thing: Standing = {
         name: `flower ${size} ${seed} ${color}`,
-        draw: (g, foot, share) => iceFlower(g, foot, size * share, seed, color),
+        draw: (g, foot, share, alpha) =>
+          iceFlower(g, foot, size * share, seed, color, alpha),
         put: (g, foot, share) => putFlower(g, foot, place, n, share, color),
       };
     things.push({
       off,
       draw: (fx, foot, storm) => {
-        const share = grown(storm) * storm.left;
-        standAt(fx, thing, foot, { share, alpha: 1 }, share);
+        const share = grown(storm) * storm.left,
+          alpha = solidity(storm.left);
+        standAt(fx, thing, foot, { share, alpha }, share);
       },
     });
   };
@@ -434,23 +464,21 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
   const g = fx.floorSolid;
   for (let i = 0; i < 7; i++) {
     const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
-      long = z.radius * 0.82 * ease(k),
-      p = onRing(z.x, z.y, 30, a),
-      q = onRing(z.x, z.y, 30 + long, a);
-    g.lineStyle(3, WHITE, 0.9 * alpha).lineBetween(p.x, p.y, q.x, q.y);
+      // From nothing: how far out it has run, and how far it will.
+      out = ease(k),
+      // Short of the snow piled up along the edge.
+      long = z.radius * 0.6 * out,
+      q = onRing(z.x, z.y, 30 * out + long, a);
+    // Needles of ice that all grow out of one spot, each to a point.
+    leaf(g, z, q, 2.2, WHITE, 0.9 * alpha, 0.9);
     for (const share of [0.35, 0.6, 0.82]) {
-      const from = onRing(z.x, z.y, 30 + long * share, a);
+      const from = onRing(z.x, z.y, 30 * out + long * share, a);
       for (const side of [-1, 1]) {
         const to = {
           x: from.x + Math.cos(a + side * 0.8) * 24 * (1.1 - share) * k,
-          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k * SQ,
+          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k,
         };
-        g.lineStyle(2.2, WHITE, 0.8 * alpha).lineBetween(
-          from.x,
-          from.y,
-          to.x,
-          to.y,
-        );
+        leaf(g, from, to, 1.6, WHITE, 0.8 * alpha);
       }
     }
   }
@@ -476,7 +504,7 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
   if (calm > 0) edge(fx, z, z.radius, z.color, calm);
   frost(fx, z, frozen, 0.8 * left * (1 - smoothstep(0.45, 1, since)));
   standing(fx, z, {
-    piled: 0.25 + 0.75 * smoothstep(0, 1.6, age),
+    piled: 0.25 * smoothstep(0, 0.3, age) + 0.75 * smoothstep(0, 1.6, age),
     frozen,
     left,
   });
@@ -484,10 +512,10 @@ function drawStorm(fx: Fx, { held: z, age, gone }: Moment<Zone>) {
     fx,
     z,
     z.radius,
-    z.id,
     now,
-    Math.min(1, 0.7 + age) * calm * (0.75 + 0.25 * (1 - beat)),
+    Math.min(1, 0.7 + age) * calm * (since < 0 ? 1 : 1 - 0.25 * beat),
     fx.lavish ? 52 : 14,
+    fx.reduced ? 1 : smoothstep(0, 0.35, age),
   );
   if (!gone && !fx.reduced) powder(fx, z, beat, first ? 1 : 0.7);
 }

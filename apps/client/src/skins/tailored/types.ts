@@ -1,4 +1,5 @@
 import type { CreaturePart } from "../../creature-design";
+import type { Facing } from "../../animation/controller";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { Kit } from "../../champion-redesign/plush/soft";
 
@@ -12,8 +13,22 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
+  /**
+   * The way it truly faces. "right" only reaches a costume that asks for it
+   * (`ownRight`): it is drawn facing left and mirrored all the same, with the
+   * wearer's right side toward the viewer.
+   */
+  facing: Facing;
+  /**
+   * The view its arms are drawn in: a champion whose arms are turned over from
+   * behind (REAR_ARMS_MIRRORED) has them drawn there as from the front, with
+   * all they hold.
+   */
+  armsDir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */
+  stage: number;
   /**
    * Painted for a fight, where the whole champion is some 40 to 80 pixels
    * tall: a small prop keeps its shape and its colors, and leaves out what
@@ -28,8 +43,16 @@ export interface TailoredLayer {
   under?: Piece;
   over?: Piece;
   /**
+   * Over all that, what the champion wears on its left side alone (Pyranda's
+   * bead of worry): the right view, else the left one mirrored, leaves it out.
+   */
+  leftSide?: Piece;
+  /** On the head: light falling on the champion's own face, under its mouth. */
+  faceLight?: Piece;
+  /**
    * What stays of the champion's own part, as a path in the body's art units:
-   * a sleeve leaves only the paw, so no fur shows at its armhole.
+   * a sleeve leaves only the paw, so no fur shows at its armhole. An empty path
+   * leaves nothing: what a closed helm hides is not painted either.
    */
   keep?: string;
 }
@@ -48,5 +71,35 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
+  bareWrists?: boolean;
+  /**
+   * The whole look is its own: the pattern and the stage pieces the skin had
+   * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.
+   */
+  whole?: boolean;
+  /**
+   * What it wears on the head goes round it (a helm, a hood, a veil): in
+   * profile that may lie on the cheek behind the eye, as from no other piece
+   * (tests/visual/face-clear.spec.ts).
+   */
+  headdress?: boolean;
+  /**
+   * What closes on one side of it differs from the right (a kimono crosses
+   * left over right, crossed-front.ts). The layers it draws otherwise there
+   * get a picture of their own; the others still share the left one's.
+   */
+  ownRight?: boolean;
+  /** In profile the near ear comes out through its helm (ear-and-hat.ts). */
+  earThrough?: boolean;
+  /** Keeps the champion's own crest, which the skin's older drawing takes off. */
+  ownCrest?: boolean;
+  /**
+   * Lays something on the shoulders, over the arms and under the head, from the
+   * front and the side (from behind it goes on the body's layer). The rig
+   * gives only the champions that need it that layer (animation/assets.ts
+   * partsFor).
+   */
+  onShoulders?: boolean;
   dress: (view: TailorView) => TailoredLayers;
 }

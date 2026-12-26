@@ -14,6 +14,7 @@ import type { Cast, CastMember } from "../end/view";
 import { StageActor } from "./actor";
 import { BossPictures } from "./boss-pictures";
 import { groundPicture } from "./ground";
+import { softGround } from "./soft-ground";
 import type { StagePlan } from "../screen/stage-plan";
 
 /** Canvas pixels per CSS px for the ground: soft paint gains nothing past 2. */
@@ -42,10 +43,12 @@ export class ResultsStage {
   private actors = new Map<string, StageActor>();
   private boss?: BossPictures;
   private groundKey = "";
+  /** The court's picture, and its soft copy behind the words. */
+  private grounds: HTMLCanvasElement[] = [];
   private work: (() => void | Promise<void>)[] = [];
   private working = false;
   private disposed = false;
-  /** When the results came on (performance.now), while they show. */
+  /** When the results come on (performance.now), once the match is over. */
   private shownAt?: number;
   /** Who has the stage alone, until its victory scene is over. */
   private soloist?: StageActor;
@@ -80,12 +83,14 @@ export class ResultsStage {
       key = JSON.stringify([plan.ground, size]);
     if (key === this.groundKey) return;
     this.groundKey = key;
-    const { canvas, steps } = groundPicture(s, size);
-    // Under the one before, which goes once this is painted.
-    this.element.prepend(canvas);
-    this.work.push(...steps, () => {
-      for (const old of Array.from(this.element.querySelectorAll(".rx-ground")))
-        if (old !== canvas) old.remove();
+    const { canvas, steps } = groundPicture(s, size),
+      soft = softGround(canvas),
+      before = this.grounds;
+    this.grounds = [canvas, soft.canvas];
+    // Under the ones before, which go once these are painted.
+    this.element.prepend(...this.grounds);
+    this.work.push(...steps, soft.paint, () => {
+      for (const old of before) old.remove();
     });
   }
   private syncActors(plan: StagePlan) {
@@ -156,7 +161,7 @@ export class ResultsStage {
 
   /** The match is over: everyone where they ended up, moving `after` ms on. */
   show(cast: Cast, into: Element, after = 0) {
-    this.shownAt ??= performance.now();
+    this.shownAt ??= performance.now() + after;
     this.element.classList.remove("is-waiting", "is-asleep");
     into.prepend(this.element);
     const members = cast.kind === "podium" ? cast.places : cast.members,

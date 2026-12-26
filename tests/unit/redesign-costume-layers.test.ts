@@ -122,10 +122,7 @@ describe("costumes on the redesigned champions", () => {
     }
   });
 
-  it.each([
-    ["astrabun", "hon-viet", "#ffe08a"],
-    ["astrabun", "wa-no-kokoro", "#fff3c4"],
-  ] as const)(
+  it.each([["astrabun", "wa-no-kokoro", "#fff3c4"]] as const)(
     "%s, %s: the moon behind its head is seen from behind",
     (id, skin, moon) => {
       const disc = () =>
@@ -220,20 +217,17 @@ describe("costumes on the redesigned champions", () => {
     expect(mouth("up")).toBeCloseTo(200 - mouth("down"), 0);
   });
 
-  it.each(["hon-viet", "wa-no-kokoro"])(
-    "Astrabun's moon hangs at one height in every view: %s",
-    (skin) => {
-      useRedesign("astrabun", POLISHED.astrabun!);
-      const [front, side, back] = (["down", "left", "up"] as const).map(
-        (dir) =>
-          /data-backdrop="[\d.]+ ([-\d.]+)/.exec(
-            part("astrabun", skin, dir, "wings"),
-          )![1],
-      );
-      expect(side).toBe(front);
-      expect(back).toBe(front);
-    },
-  );
+  it("Astrabun's moon hangs at one height in every view", () => {
+    useRedesign("astrabun", POLISHED.astrabun!);
+    const [front, side, back] = (["down", "left", "up"] as const).map(
+      (dir) =>
+        /data-backdrop="[\d.]+ ([-\d.]+)/.exec(
+          part("astrabun", "wa-no-kokoro", dir, "wings"),
+        )![1],
+    );
+    expect(side).toBe(front);
+    expect(back).toBe(front);
+  });
 
   it("Astrabun's pampas has inked plumes", () => {
     useRedesign("astrabun", POLISHED.astrabun!);

@@ -114,30 +114,40 @@ function shapeAt(t: number): Shape {
   return blend(FALLEN, SPREAD, smoothstep(1, 1.34, t));
 }
 
-/** The line `v` of the way from the inside (0) to the back (1), `n` steps. */
-function lineOf(w: Shape, v: number, n: number, from = 0, to = 1): Pt[] {
+/** The line `v` of the way from the inside (0) to the back (1), `n` steps; `v`
+ *  may change along it (0 to 1). */
+function lineOf(
+  w: Shape,
+  v: number | ((along: number) => number),
+  n: number,
+  from = 0,
+  to = 1,
+): Pt[] {
   return Array.from({ length: n + 1 }, (_, i) => {
     const k = mix(from, to, i / n),
       a = curveAt(w.inside, k),
-      b = curveAt(w.back, k);
-    return { x: mix(a.x, b.x, v), y: mix(a.y, b.y, v) };
+      b = curveAt(w.back, k),
+      across = typeof v === "number" ? v : v(i / n);
+    return { x: mix(a.x, b.x, across), y: mix(a.y, b.y, across) };
   });
 }
 
 function breaker(g: G, s: Stage, t: number, a: number, plain: boolean) {
   const w = shapeAt(t),
     n = plain ? 16 : 28,
-    line = (v: number, from = 0, to = 1, m = n) =>
+    line = (v: Parameters<typeof lineOf>[1], from = 0, to = 1, m = n) =>
       lineOf(w, v, m, from, to).map(s.at),
-    band = (u: number, v: number, from = 0, to = 1) => [
-      ...line(u, from, to),
+    band = (u: number, v: number) => [...line(u), ...line(v).reverse()],
+    // Light on its back: it starts as a point and widens inward, up the wave.
+    gleam = (u: number, v: number, from: number, to: number) => [
+      ...line((k) => mix(v, u, smoothstep(0, 0.55, k)), from, to),
       ...line(v, from, to).reverse(),
     ];
   solidShape(g, band(0, 1), SEA.base, SEA.ink, 2 * s.u, a);
   // Inside the curl it is deep; at the back and the thin top light comes in.
   g.fillStyle(SEA.deep, a).fillPoints(band(0, 0.4), true);
-  g.fillStyle(SEA.lit, a).fillPoints(band(0.72, 0.97, 0.12, 0.97), true);
-  g.fillStyle(SEA.thin, a).fillPoints(band(0.84, 0.97, 0.36, 0.93), true);
+  g.fillStyle(SEA.lit, a).fillPoints(gleam(0.72, 0.97, 0.06, 0.97), true);
+  g.fillStyle(SEA.thin, a).fillPoints(gleam(0.84, 0.97, 0.3, 0.93), true);
   // Water drawn up its face, line beside line.
   const pulls = plain ? 2 : 5;
   for (let i = 0; i < pulls; i++) {
@@ -171,6 +181,8 @@ function crest(g: G, s: Stage, w: Shape, t: number, a: number, plain: boolean) {
         (k) =>
           wide *
           grow *
+          // It starts as a point, down the wave's back.
+          smoothstep(-0.02, 0.12, k) *
           mix(1.2, 7.6, smoothstep(0, 0.8, k)) *
           (0.72 + 0.5 * Math.abs(Math.sin(k * 15 + t * 3))),
         n,

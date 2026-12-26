@@ -173,6 +173,11 @@ frame, on the CPU):
   `animation/assets.ts`) moves with what it is worn on: headwear rides the head, and a cape or
   a pack on the scarf's layer gives about 4 degrees (`sewOn`, `champion-redesign/rig-limbs.ts`).
   A champion's own crest and scarf still swing. The Plaza has its own rig, not changed here.
+- **A layer with nothing on it is not drawn.** Every layer is a picture of its own to the
+  graphics card, so an empty one cost a draw a frame for each fighter. Its place stays on the
+  rig for the next look (`animation/empty-art.ts`); a part counts as empty when its SVG holds
+  no shape (`drawsNothing`), so return `""` for what a view doesn't show, never an
+  invisible shape.
 
 ### Goldmend on the new bodies
 
@@ -283,6 +288,12 @@ None reads as a copy. The nearest, all from what the champion already is today:
   (`tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
   legs came off its body there, never in the three still views.
+- A part that is ever shown alone is drawn whole, also where the body hides it at rest: Shell Up
+  leaves only Terradon's shell on the court, and from the front it was a bare box
+  (`tests/unit/redesign-terradon-tucked.test.ts`). Side on it hangs off the back, so its front
+  half, with the holes its head and leg go in by, lies under the body at rest, and the rig stands
+  it where Terradon stood (`tuckedShell`, `standAlone` in `rig-limbs.ts`). A shape that goes on
+  out of sight says what shows of it (`mark`'s `at`), or a skin centers its emblem on the whole.
 
 ## The story comic
 
@@ -308,5 +319,5 @@ What the story needs of each body, and the panels to look at again:
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
 `cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,
-`comic-poses.ts` (the comic's poses, and the room left in its cell),
+`comic-poses.ts` (the comic's poses, seated ones included),
 `cast-courts.ts` (the cast at battle size on real courts), `count-skins.ts`.

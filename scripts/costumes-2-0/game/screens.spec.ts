@@ -10,7 +10,7 @@ import {
   skipTour,
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { TRIAL } from "../looks";
+import { COSTUMED, costumeOf } from "../champions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
@@ -23,7 +23,7 @@ const SIZES = [
 const LIVE_RIG = 2500;
 
 for (const { width, height, phone } of SIZES)
-  for (const id of TRIAL)
+  for (const id of COSTUMED)
     test(`screens ${id} ${width}x${height}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: { width, height },
@@ -33,7 +33,7 @@ for (const { width, height, phone } of SIZES)
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
-      const skin = `${id}-hon-viet`;
+      const skin = costumeOf(id);
       const shot = async (screen: string) => {
         await settle(page);
         await page.waitForTimeout(LIVE_RIG);

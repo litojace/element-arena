@@ -64,10 +64,14 @@ export function fakeScene({
     triangles: number[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
+    /** Each round drawn, stroked or filled: how wide and how high. */
+    rounds: { wide: number; high: number }[] = [],
     /** Every colour filled or stroked with, in order. */
     paints: number[] = [],
     /** How strong each of those is, 0 to 1. */
     strengths: number[] = [],
+    /** How much wider and higher each still drawing is put than it was drawn. */
+    scales: number[][] = [],
     waiting: Counter[] = [],
     lists: number[][] = [];
   const graphics = () => {
@@ -97,6 +101,10 @@ export function fakeScene({
                     rings.push({ wide: a[2], alpha: line });
                   }
                   if (key === "fillEllipse") ellipses.push(a);
+                  if (key === "strokeEllipse" || key === "fillEllipse")
+                    rounds.push({ wide: a[2], high: a[3] });
+                  if (key === "strokeCircle" || key === "fillCircle")
+                    rounds.push({ wide: a[2] * 2, high: a[2] * 2 });
                   if (key === "fillCircle")
                     circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
                   // A copy: a shape may write its next points over these.
@@ -104,6 +112,7 @@ export function fakeScene({
                     outlines.push(
                       a[0].map((p: { x: number; y: number }) => ({ ...p })),
                     );
+                  if (key === "scaleCanvas") scales.push(a);
                   if (key === "arc") arcs.push(a[2]);
                   if (key === "lineBetween") lines.push(a);
                   if (key === "fillTriangle") triangles.push(a);
@@ -167,9 +176,11 @@ export function fakeScene({
       outlines,
       triangles,
       rings,
+      rounds,
     },
     paints,
     strengths,
+    scales,
     runHeld,
     runFrame,
   };

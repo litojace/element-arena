@@ -11,6 +11,10 @@ import type { Pt } from "../../ultimate-fx/solids";
 const WOOD = 0xc48a58,
   LIT = 0xe9bd88,
   DARK = 0x8a5638;
+/** The rabbit's paws: the white its fur ends in, whatever costume it wears. */
+export const PAW_FUR = 0xfffdff;
+/** How far the dark line shows past the paw, and past the handle (px). */
+const LINE = { paw: 0.9, handle: 1.2 };
 
 /** Half of the barrel's length, and of its width (px). */
 export const BARREL = { long: 19, wide: 12 };
@@ -47,25 +51,90 @@ export function flourTrail(
 }
 
 /**
- * Where the rabbit holds it: between its paws, a little up its belly and
- * toward the blow. From behind it is in the one paw that shows holding it.
- * `body` stands in when the rabbit isn't drawn.
+ * Where the rabbit holds it: the paw that has the small mallet, from every
+ * side. `body` stands in when the rabbit isn't drawn.
  */
-export function grip(at: Follow | undefined, body: Pt, way: number): Pt {
-  const left = landmark(at, "astrabun", "pawL"),
-    right = landmark(at, "astrabun", "pawR");
-  if (!left || !right) return toward({ x: body.x, y: body.y + 9 }, way);
-  if (at?.looks?.() === "up") return toward(right, way);
-  const between = {
-    x: (left.x + right.x) / 2,
-    y: (left.y + right.y) / 2 - 3,
-  };
-  return toward(between, way);
+export const grip = (at: Follow | undefined, body: Pt): Pt =>
+  landmark(at, "astrabun", "pawR") ?? { x: body.x, y: body.y + 9 };
+
+/** How far the handle goes on past the paw, to a round end (px). */
+const BUTT = 9;
+/** Half of its width, and the round end's (px). */
+const WIDE = { handle: 2.4, end: 3.6 };
+/** The paw closed round the handle: half of it along the wood, and across. */
+const FIST = { along: 3.7, across: 4.9 };
+/** The rabbit's paw at `hand`, closed over a handle that runs along `way`. */
+function fist(g: G, hand: Pt, way: number, alpha: number) {
+  const [ux, uy] = [Math.cos(way), Math.sin(way)],
+    at = (along: number, across: number): Pt => ({
+      x: hand.x + ux * along - uy * across,
+      y: hand.y + uy * along + ux * across,
+    }),
+    round = (grow: number) =>
+      Array.from({ length: 14 }, (_, i) => {
+        const turn = (i / 14) * Math.PI * 2;
+        return at(
+          Math.cos(turn) * (FIST.along + grow),
+          Math.sin(turn) * (FIST.across + grow),
+        );
+      });
+  g.fillStyle(MOONLIT.ink, alpha).fillPoints(round(LINE.paw), true);
+  g.fillStyle(PAW_FUR, alpha).fillPoints(round(0), true);
+  // Between its toes, where they come round the wood.
+  g.lineStyle(0.8, MOONLIT.ink, 0.6 * alpha);
+  for (const along of [-1.3, 1.3]) {
+    const [from, to] = [at(along, 1.2), at(along, FIST.across - 1)];
+    g.lineBetween(from.x, from.y, to.x, to.y);
+  }
 }
-const toward = (from: Pt, way: number): Pt => ({
-  x: from.x + Math.cos(way) * 3,
-  y: from.y + Math.sin(way) * 2,
-});
+
+/** The handle, from its round end past `hand` as far as `to`, and the paw. */
+function handle(g: G, hand: Pt, to: Pt, alpha: number) {
+  const way = Math.atan2(to.y - hand.y, to.x - hand.x),
+    end = {
+      x: hand.x - Math.cos(way) * BUTT,
+      y: hand.y - Math.sin(way) * BUTT,
+    };
+  g.fillStyle(MOONLIT.ink, alpha).fillCircle(
+    end.x,
+    end.y,
+    WIDE.end + LINE.handle,
+  );
+  g.lineStyle(2 * (WIDE.handle + LINE.handle), MOONLIT.ink, alpha).lineBetween(
+    end.x,
+    end.y,
+    to.x,
+    to.y,
+  );
+  g.fillStyle(WOOD, alpha).fillCircle(end.x, end.y, WIDE.end);
+  g.lineStyle(2 * WIDE.handle, WOOD, alpha).lineBetween(
+    end.x,
+    end.y,
+    to.x,
+    to.y,
+  );
+  g.lineStyle(1.6, LIT, alpha).lineBetween(
+    end.x - 0.8,
+    end.y - 1.2,
+    to.x - 0.8,
+    to.y - 1.2,
+  );
+  fist(g, hand, way, alpha);
+}
+
+/** How far a handle shows before the rabbit's body, and up it (px). */
+const SHOWS = { far: 26, up: 8 };
+/**
+ * The end of a mallet that is drawn behind the rabbit, for the layer before
+ * it: the paw round the wood and the handle past the belly, short of the face.
+ */
+export function heldEnd(g: G, hand: Pt, head: Pt, alpha: number) {
+  if (alpha <= 0) return;
+  const [dx, dy] = [head.x - hand.x, head.y - hand.y],
+    far = Math.hypot(dx, dy) || 1,
+    part = Math.min(1, SHOWS.far / far, dy < 0 ? SHOWS.up / -dy : 1);
+  handle(g, hand, { x: hand.x + dx * part, y: hand.y + dy * part }, alpha);
+}
 
 /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
 export function mallet(
@@ -105,19 +174,7 @@ export function mallet(
         at(-l, -w + cut),
       ];
     };
-  g.lineStyle(8.4, MOONLIT.ink, alpha).lineBetween(
-    hand.x,
-    hand.y,
-    head.x,
-    head.y,
-  );
-  g.lineStyle(4.8, WOOD, alpha).lineBetween(hand.x, hand.y, head.x, head.y);
-  g.lineStyle(1.6, LIT, alpha).lineBetween(
-    hand.x - 0.8,
-    hand.y - 1.2,
-    head.x - 0.8,
-    head.y - 1.2,
-  );
+  handle(g, hand, head, alpha);
   g.fillStyle(MOONLIT.ink, alpha).fillPoints(barrel(2), true);
   g.fillStyle(WOOD, alpha).fillPoints(barrel(0), true);
   g.fillStyle(LIT, alpha).fillPoints(

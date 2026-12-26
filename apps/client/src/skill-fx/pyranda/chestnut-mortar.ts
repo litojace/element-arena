@@ -21,7 +21,7 @@ import {
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
+import { footShade, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 import { flicked, tailKindles, tailTip } from "./launch";
@@ -80,14 +80,14 @@ function mark(fx: Fx, z: Zone, k: number, tones: FireTones, alpha: number) {
       z.x,
       z.y,
       r * 2,
-      r * 2 * SQ,
+      r * 2,
       48,
     );
     g.fillStyle(tones.body, 0.2 * alpha).fillEllipse(
       z.x,
       z.y,
       r * 2 * k,
-      r * 2 * k * SQ,
+      r * 2 * k,
       48,
     );
     floorEdge(

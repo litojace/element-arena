@@ -21,7 +21,7 @@ import {
   type Pt,
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { floorEdge, warnedAt, edgeLeft } from "./floor-edge";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
@@ -73,7 +73,7 @@ function standing(
   const at = onRing(z.x, z.y, r, p.a),
     near = Math.max(0, p.front),
     // Those in front are low, and lower as it closes: never over whoever is in.
-    room = Math.max(24, r * SQ * near * 0.62),
+    room = Math.max(24, r * near * 0.62),
     tall = 58 + 30 * hash(p.i * 3.1) - 34 * near;
   return {
     ...at,
@@ -97,19 +97,33 @@ function crackRound(
   alpha: number,
 ) {
   if (k <= 0 || alpha <= 0) return;
-  const n = 26,
-    show = Math.ceil(n * Math.min(1, k));
+  const n = 26;
   for (const way of [1, -1]) {
-    const pts = Array.from({ length: show + 1 }, (_, i) => {
-      const a = BACK + way * (i / n) * Math.PI;
-      return onRing(x, y, r * (0.985 - 0.045 * hash(i * 1.7 + way)), a);
-    });
-    if (pts.length < 2) continue;
-    fx.floorSolid.lineStyle(9, INK, 0.75 * alpha).strokePoints(pts, false);
-    fx.floorSolid
-      .lineStyle(4.5, mixColour(color, WHITE, 0.45), alpha)
-      .strokePoints(pts, false);
-    fx.floorSolid.lineStyle(1.6, WHITE, alpha).strokePoints(pts, false);
+    const bend = (i: number) => {
+        const a = BACK + way * (i / n) * Math.PI,
+          // Its two halves begin in one place and meet in one.
+          jag = hash(i * 1.7 + (i % n ? way : 0));
+        return onRing(x, y, r * (0.985 - 0.045 * jag), a);
+      },
+      pts = runOn(
+        Array.from({ length: n + 1 }, (_, i) => bend(i)),
+        k,
+      ),
+      end = pts.at(-1)!;
+    for (const [wide, tone, shown] of [
+      [9, INK, 0.75],
+      [4.5, mixColour(color, WHITE, 0.45), 1],
+      [1.6, WHITE, 1],
+    ]) {
+      fx.floorSolid
+        .lineStyle(wide, tone, shown * alpha)
+        .strokePoints(pts, false);
+      // Round where it runs on, till its halves meet.
+      if (k < 1)
+        fx.floorSolid
+          .fillStyle(tone, shown * alpha)
+          .fillCircle(end.x, end.y, wide / 2);
+    }
   }
 }
 
@@ -123,7 +137,7 @@ function ringEdge(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(z.color, fill * alpha)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
+      .fillEllipse(z.x, z.y, r * 2, r * 2, 56);
     floorEdge(fx, z.x, z.y, r, { width: 3.5, color: z.color, ink: INK }, alpha);
   });
 }
@@ -140,9 +154,10 @@ function windup(
   k: number,
 ) {
   const fx = fxFor(g.scene),
-    z = { x, y, color };
-  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, 0.5 + 0.5 * k);
-  crackRound(fx, x, y, a.radius, color, ease(k), 1);
+    z = { x, y, color },
+    begun = warnedAt(k);
+  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, (0.5 + 0.5 * k) * begun);
+  crackRound(fx, x, y, a.radius, color, ease(k), begun);
   // Buds push up through the crack behind the light.
   for (const p of RING) {
     const up = smoothstep(p.way * 0.6, p.way * 0.6 + 0.4, k) * 0.2;
@@ -154,7 +169,14 @@ function windup(
 
 /** One cluster with its shade on the floor. */
 function grow(fx: Fx, s: Standing, alpha: number) {
-  footShade(fx, s.x + 3, s.y + 2, s.wide * 3.4, alpha);
+  // No shade before there is something to cast it.
+  footShade(
+    fx,
+    s.x + 3,
+    s.y + 2,
+    s.wide * 3.4,
+    alpha * Math.min(1, s.high / 10),
+  );
   const g = fx.stand(s.y);
   if (!fx.lavish) return stretched(g, s, alpha);
   cluster(g, s, s, s.wide, s.high, s.lean, alpha);
@@ -195,12 +217,36 @@ function stretched(g: G, s: Standing, alpha: number) {
   );
 }
 
+/** Seen from its edge, narrower than this (px), a pane is not there at all... */
+const EDGE_ON = 8,
+  /** ...and from this wide it is all there. */
+  FACING = 22;
+/**
+ * Its points and the panes between them, the furthest first. A pane stands
+ * just behind both of its points, so it runs from the one's edge to the
+ * other's and never across a face of either.
+ */
+function fence(
+  fx: Fx,
+  ring: Standing[],
+  slide: number,
+  /** How strongly the points show, and the panes. */
+  points: number,
+  panes: number,
+) {
+  for (const s of ring) {
+    const next = ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!;
+    pane(fx, s, next, slide + s.p.i * 0.37, panes);
+  }
+  for (const s of ring) grow(fx, s, points);
+}
 /** A thin pane between two points: clear, with light sliding over it. */
-function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
-  const low = Math.min(a.high, b.high);
+function pane(fx: Fx, a: Standing, b: Standing, slide: number, shown: number) {
+  const low = Math.min(a.high, b.high),
+    alpha = shown * smoothstep(EDGE_ON, FACING, Math.abs(a.x - b.x));
   if (low < 12 || alpha <= 0) return;
   const [l, r] = a.x <= b.x ? [a, b] : [b, a],
-    g = fx.stand((a.y + b.y) / 2 - 1),
+    g = fx.stand(Math.min(a.y, b.y) - 1),
     at = (u: number, v: number): Pt => ({
       x: l.x + (r.x - l.x) * u + (l.lean + (r.lean - l.lean) * u) * v,
       y: l.y + (r.y - l.y) * u - (l.high + (r.high - l.high) * u) * v,
@@ -241,22 +287,32 @@ function furrows(
     const from = r + (start - r) * (0.55 + 0.45 * hash(p.i * 9.7)),
       side = (d: number, w: number) => {
         const c = onRing(z.x, z.y, d, p.a),
-          t = { x: -Math.sin(p.a), y: Math.cos(p.a) * SQ };
+          t = { x: -Math.sin(p.a), y: Math.cos(p.a) };
         return { x: c.x + t.x * w, y: c.y + t.y * w };
       },
+      // Round where its point stood, for when the point is gone.
+      near = (w: number) =>
+        [1, 0.7, 0, -0.7, -1].map((s) =>
+          side(r - w * Math.sqrt(1 - s * s), w * s),
+        ),
       w = 7 + 3 * hash(p.i * 2.7);
     g.fillStyle(INK, 0.3 * alpha).fillPoints(
-      [side(from, 1.5), side(r, w), side(r, -w), side(from, -1.5)],
+      [side(from, 1.5), ...near(w), side(from, -1.5)],
       true,
     );
     g.fillStyle(0x0e0b22, 0.35 * alpha).fillPoints(
-      [side(from * 0.4 + r * 0.6, 0), side(r, w * 0.55), side(r, -w * 0.55)],
+      [side(from * 0.4 + r * 0.6, 0), ...near(w * 0.55)],
       true,
     );
     // A roll of broken floor pushed along in front of it.
     for (let i = 0; i < (lavish ? 3 : 1); i++) {
-      const s = side(r - 9 - 5 * hash(p.i + i), (lavish ? i - 1 : 0) * w * 0.9),
-        size = 3 + 2.5 * hash(p.i * 3 + i);
+      // No two alike or in one line: rubble, never a string of beads.
+      const n = p.i * 3 + i,
+        s = side(
+          r - 5 - 17 * hash(n * 2.3),
+          ((lavish ? i - 1 : 0) + 0.8 * (hash(n * 4.1) - 0.5)) * w,
+        ),
+        size = 1.8 + 4.4 * hash(n * 1.9) ** 2;
       g.fillStyle(INK, 0.75 * alpha).fillEllipse(
         s.x,
         s.y + 1.5,
@@ -285,14 +341,25 @@ function tipFlash(fx: Fx, ring: Standing[], t: number) {
     const tip = tipOf(s);
     fx.glow(tip.x, tip.y + 4, 13 + 9 * lit, WHITE, 0.9 * lit);
     if (s.p.way > 0.93)
-      star(fx, tip, 26 * lit * (1 - smoothstep(1.05, 1.35, k)));
+      star(fx.solid, tip, 26 * lit * (1 - smoothstep(1.05, 1.35, k)));
+  }
+}
+/** Seconds from one glint to the next, and how long each lasts. */
+const GLINT = { every: 0.16, lasts: 0.7 };
+/** Light catching a tip here and there: each stays on its own point. */
+function glints(fx: Fx, ring: Standing[], id: number, t: number) {
+  for (let n = Math.floor(t / GLINT.every); n >= 0; n--) {
+    const k = (t - n * GLINT.every) / GLINT.lasts;
+    if (k >= 1) return;
+    const s = ring[Math.floor(hash(id * 7 + n * 1.3) * ring.length)];
+    star(fx.stand(s.y), tipOf(s), 9 * Math.sin(k * Math.PI));
   }
 }
 /** A cut glint: four thin points. */
-function star(fx: Fx, at: Pt, r: number) {
+function star(g: G, at: Pt, r: number) {
   if (r < 2) return;
   const w = r * 0.13;
-  fx.solid.fillStyle(WHITE, 0.95).fillPoints(
+  g.fillStyle(WHITE, 0.95).fillPoints(
     [
       { x: at.x, y: at.y - r },
       { x: at.x + w, y: at.y - w },
@@ -307,23 +374,39 @@ function star(fx: Fx, at: Pt, r: number) {
   );
 }
 
-/** Dark cracks through a point about to break. */
-function cracked(fx: Fx, s: Standing, k: number) {
-  if (k <= 0) return;
+/** A line as far as it has run: `k` of its bends, 0 to 1. */
+export function runOn(line: Pt[], k: number): Pt[] {
+  const run = (line.length - 1) * Math.min(1, k),
+    past = Math.max(0, Math.ceil(run) - 1),
+    from = line[past],
+    to = line[past + 1],
+    on = run - past;
+  return [
+    ...line.slice(0, past + 1),
+    { x: from.x + (to.x - from.x) * on, y: from.y + (to.y - from.y) * on },
+  ];
+}
+
+/** Dark cracks that run up through a point about to break. */
+function cracked(fx: Fx, s: Standing, k: number, alpha = 1) {
+  if (k <= 0 || alpha <= 0) return;
   const at = (u: number, v: number): Pt => ({
     x: s.x + u * s.wide + s.lean * v,
     y: s.y - s.high * v,
   });
   fx.stand(s.y)
-    .lineStyle(1.8, INK, 0.9)
+    .lineStyle(1.8, INK, 0.9 * alpha)
     .strokePoints(
-      [
-        at(-0.7, 0.2),
-        at(-0.1, 0.2 + 0.12 * k),
-        at(0.15, 0.2 + 0.3 * k),
-        at(-0.2, 0.2 + 0.42 * k),
-        at(0.4, 0.2 + 0.6 * k),
-      ],
+      runOn(
+        [
+          at(-0.7, 0.2),
+          at(-0.1, 0.32),
+          at(0.15, 0.5),
+          at(-0.2, 0.62),
+          at(0.4, 0.8),
+        ],
+        k,
+      ),
       false,
     );
 }
@@ -362,31 +445,10 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   crackRound(fx, z.x, z.y, r, z.color, 1, 1 - smoothstep(0.2, 0.7, t));
   const slide = whole ? 1 : now / 1300,
     panes = smoothstep(WAVE + RISE * 0.6, SHUT + 0.1, t);
-  // Sorted by where they stand: a pane goes with its further point.
-  for (const s of ring) {
-    grow(fx, s, 1);
-    const next = ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!;
-    pane(fx, s, next, slide + s.p.i * 0.37, panes);
-    if (left < CRACKS) cracked(fx, s, 1 - left / CRACKS);
-  }
+  fence(fx, ring, slide, 1, panes);
+  if (left < CRACKS) for (const s of ring) cracked(fx, s, 1 - left / CRACKS);
   if (!whole) tipFlash(fx, ring, t);
-  if (fx.lavish)
-    fx.trail(`cage-glint${z.id}`, 0.16, () => {
-      const s = ring[Math.floor(Math.random() * ring.length)],
-        tip = tipOf(s);
-      fx.burst({
-        x: tip.x,
-        y: s.y,
-        z: s.high * 0.8,
-        count: 1,
-        kind: "mote",
-        color: [WHITE, s.tones.core],
-        speed: [2, 14],
-        up: [6, 30],
-        life: [0.5, 0.9],
-        size: [1, 1.9],
-      });
-    });
+  if (fx.lavish && !whole) glints(fx, ring, z.id, t);
 }
 
 /** Bits of floor thrown up where each point comes through. */
@@ -439,14 +501,16 @@ function brokenPieces(
     return Array.from({ length: each }, (_, j) => {
       const n = p.i * 11 + j,
         out = 30 + 52 * hash(n),
-        v = (j + 0.4) / each;
+        v = (j + 0.4) / each,
+        // Its own spot on the floor, further out than the ring.
+        floor = s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4);
       return {
         name: `${p.i} ${j}/${each} ${r} ${z.color}`,
         s,
         x: s.x + s.lean * v,
-        // Its own spot on the floor, further out than the ring.
-        floor: s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4),
-        high: s.high * v,
+        floor,
+        // Where it was in its point, whatever floor it comes down on.
+        high: Math.max(0, s.high * v + floor - s.y),
         dx: Math.cos(p.a) * out + 26 * (hash(n + 3) - 0.5),
         // The near ones go out low: never up over a face behind them.
         up: (60 + 130 * hash(n + 5)) * (1 - 0.85 * near),
@@ -501,6 +565,12 @@ function brokenRing({ radius, ability }: Zone) {
   return radius - closed < NEARLY ? closed : radius;
 }
 
+/**
+ * Seconds until nothing of a point stands once it breaks, and how long light
+ * bursts out of it: over the moment there are both a point and its pieces.
+ */
+const SHATTERS = 0.07,
+  FLASH = 0.09;
 /** Over: every point breaks, all at once. */
 function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
@@ -518,6 +588,8 @@ function burst(scene: Phaser.Scene, z: Zone) {
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       fade = 1 - smoothstep(seconds * 0.72, seconds, t);
+    // It holds nobody now: its edge and tint go at once, but not in one frame.
+    ringEdge(fx, { x, y, color }, r, 0.05, edgeLeft(t));
     lying.put(fx.floorSolid, ploughed, x, y, fade, (g, alpha) =>
       furrows(g, HERE, from, r, alpha, fx.lavish),
     );
@@ -525,21 +597,49 @@ function burst(scene: Phaser.Scene, z: Zone) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
     }
+    // The points themselves, cracks and panes with them, give way to their
+    // pieces: neither goes nor comes in one frame.
+    const whole = 1 - smoothstep(SHATTERS * 0.35, SHATTERS, t),
+      apart = smoothstep(-SHATTERS * 0.1, SHATTERS * 0.6, t);
+    if (whole > 0) {
+      const ring = RING.map((p) => standing({ x, y, color }, r, p, 1));
+      fence(fx, ring, 0, whole, whole);
+      for (const s of ring) cracked(fx, s, 1, whole);
+    }
     for (const q of pieces) {
       const at = pieceAt(q, t),
         low = 1 - Math.min(1, at.high / 60);
       fx.floorSolid
-        .fillStyle(INK, 0.3 * low * fade)
+        .fillStyle(INK, 0.3 * low * fade * apart)
         .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
-      const g = fx.stand(q.floor),
-        middle = q.floor - at.high - q.size * 0.4;
+      const middle = q.floor - at.high - q.size * 0.4;
       if (t < at.lies)
-        crystalShard(g, at.x, middle, q.size, at.turn, q.s.tones, fade);
+        crystalShard(
+          fx.stand(q.floor),
+          at.x,
+          middle,
+          q.size,
+          at.turn,
+          q.s.tones,
+          fade * apart,
+        );
+      // Down, it is floor: under whoever stands on it.
       else
-        lying.put(g, q.name, at.x, middle, fade, (g, alpha) =>
+        lying.put(fx.floorSolid, q.name, at.x, middle, fade, (g, alpha) =>
           crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
         );
     }
+    if (t < FLASH && fx.lavish)
+      for (const p of RING) {
+        const s = standing({ x, y, color }, r, p, 1);
+        fx.glow(
+          s.x + s.lean / 2,
+          s.y - s.high / 2,
+          26,
+          mixColour(s.tones.core, WHITE, 0.6),
+          0.85 * (1 - t / FLASH),
+        );
+      }
     if (t < 0.12) fx.glow(x, y - 20, 26, WHITE, 0.5 * (1 - t / 0.12));
   });
 }
@@ -560,7 +660,8 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   fx.burst({
     x,
     y: y - 10,
-    z: 16,
+    // Over the tips of its ears: they all start in one spot.
+    z: 64,
     count: 18,
     kind: "spark",
     color: [GLASS, ...PRISM],

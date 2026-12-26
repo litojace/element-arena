@@ -1416,6 +1416,63 @@ test("the Plaza zooms with the wheel, the keys and a pinch", async ({
   }
 });
 
+// A pinch whose first finger lands on somebody opens their card, and the
+// second finger only closed it: the pinch was lost (1 of 16 full runs, 24 Dec,
+// when a townsperson strolled under the finger of the test above).
+test("a pinch zooms though its first finger lands on somebody", async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 1133, height: 744 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await ctx.newPage();
+    const errors = await openPlaza(page);
+    const seen = await page.evaluate(() => {
+      const plaza = (window as any).__plaza;
+      plaza.setZoom(1);
+      const cv = document.querySelector("#pz-cv")!,
+        card = document.querySelector<HTMLElement>("#pz-card")!;
+      const at = (type: string, pointerId: number, clientX: number) =>
+        cv.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId,
+            pointerType: "touch",
+            clientX,
+            clientY: 200,
+            bubbles: true,
+          }),
+        );
+      // Somebody stands under the first finger. All in one task: the
+      // server's next positions would walk them away.
+      const v = plaza.view(),
+        body = [...plaza.others.values()][0];
+      Object.assign(body, { x: v.x0 + 500 / v.z, y: v.y0 + 200 / v.z + 36 });
+      at("pointerdown", 11, 500);
+      const opened = !card.hidden;
+      at("pointerdown", 12, 600);
+      at("pointermove", 11, 450);
+      at("pointermove", 12, 650);
+      at("pointerup", 11, 450);
+      at("pointerup", 12, 650);
+      return {
+        opened,
+        closed: card.hidden,
+        zoom: plaza.view().z,
+        max: plaza.zoomRange().max,
+      };
+    });
+    expect(seen.opened, "the first finger opens the card").toBe(true);
+    expect(seen.closed, "the second finger closes it").toBe(true);
+    expect(seen.zoom).toBeCloseTo(seen.max, 3);
+    expect(errors).toEqual([]);
+  } finally {
+    await ctx.close();
+  }
+});
+
 // The world goes on past the Plaza's edge (plaza-surround*.ts): standing by
 // the north railing, the camera looks out over the river, whose water moves.
 test("past the north edge, the river flows", async ({ page }, info) => {
@@ -1936,14 +1993,34 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
   await snap(page, info, "plaza-skin-entrance-844x390");
   // A dance plays the victory finale.
   await page.waitForTimeout(1500);
-  await page.evaluate(() =>
-    (window as any).__plazaWorld.emote("nova", "💃", Date.now()),
-  );
+  // Counted every frame: the particles born during it, not how many are in
+  // the air at one look. Older ones can still hang there, and between two
+  // pieces the count falls to none for up to 0.6 s (4 of 10 runs, 26 Dec).
+  await page.evaluate(() => {
+    const w = window as any;
+    const b: any = [...w.__plaza.others.values()].find(
+      (x: any) => x.name === "Nova",
+    );
+    const known = new Set<object>();
+    w.__novaFinale = 0;
+    const count = () => {
+      for (const p of b.sfx?.particles ?? []) {
+        if (known.has(p)) continue;
+        known.add(p);
+        if (b.sfx.cheerAt != null) w.__novaFinale++;
+      }
+      requestAnimationFrame(count);
+    };
+    count();
+    w.__plazaWorld.emote("nova", "💃", Date.now());
+  });
   await expect
     .poll(async () => (await nova())?.cheering, { timeout: 10_000 })
     .toBe(true);
   await page.waitForTimeout(900);
-  expect((await nova())!.particles).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => (window as any).__novaFinale),
+  ).toBeGreaterThan(0);
   await snap(page, info, "plaza-skin-victory-844x390");
   // Over after the finale.
   await expect

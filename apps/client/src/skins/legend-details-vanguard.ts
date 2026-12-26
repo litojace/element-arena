@@ -18,6 +18,7 @@ import {
   putStaffLamp,
   stoneCirclet,
   towerSpot,
+  putStarMap,
   starMapSpot,
   vaneLayer,
   vaneSpot,
@@ -485,7 +486,7 @@ const DETAILS: Details = {
       );
     // On the map's own layer: from behind the nearest (`scarf`).
     const spot = starMapSpot(k);
-    k.put(spot.part, map(spot.x, spot.y));
+    putStarMap(k, spot, map(spot.x, spot.y));
     const y = k.ht + 15;
     const gem = (x: number, yy: number) =>
       k.circle(x, yy, 4.2, "#1e2350", GOLD, 1.1) +

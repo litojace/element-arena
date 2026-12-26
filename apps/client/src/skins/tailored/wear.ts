@@ -1,13 +1,18 @@
+import type { CharacterId } from "@arena/shared";
 import { proportion } from "../../art/creature-scale";
+import { underMouth } from "../../art/mouths";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { CreaturePart } from "../../creature-design";
+import { REAR_ARMS_MIRRORED } from "../../creature-profile";
 import type { Piece, TailoredCostume } from "./types";
 
 interface Wearing {
+  id: CharacterId;
   dir: Facing;
   arms: ArmPose;
+  stage: number;
   small: boolean;
   /** The skin and its direction: what every id of the costume starts with. */
   outfit: string;
@@ -16,21 +21,35 @@ interface Wearing {
 interface Worn {
   under: string;
   over: string;
+  leftSide: string;
+  faceLight: string;
   keep?: string;
 }
 type WornLayers = Partial<Record<CreaturePart, Worn>>;
 /** Right views are the left drawing mirrored. */
 const drawnAs = (dir: Facing): RedesignView => (dir === "right" ? "left" : dir);
+/** TailorView.facing. */
+const facingOf = (costume: TailoredCostume, dir: Facing): Facing =>
+  costume.ownRight ? dir : drawnAs(dir);
+/** TailorView.armsDir. */
+export const armsDrawnAs = (id: CharacterId, view: RedesignView) =>
+  view === "up" && REAR_ARMS_MIRRORED.has(id) ? "down" : view;
 const isArm = (part: string) => part === "armL" || part === "armR";
 
-function drawWorn(
-  costume: TailoredCostume,
-  { dir, arms, small, outfit }: Wearing,
-): WornLayers {
-  const view = drawnAs(dir);
+function drawWorn(costume: TailoredCostume, wearing: Wearing): WornLayers {
+  const { id, dir, arms, stage, small, outfit } = wearing,
+    view = drawnAs(dir);
   const worn: WornLayers = {};
-  const dressed = costume.dress({ dir: view, arms, small });
-  for (const [part, { under, over, keep }] of Object.entries(dressed)) {
+  const dressed = costume.dress({
+    dir: view,
+    facing: facingOf(costume, dir),
+    armsDir: armsDrawnAs(id, view),
+    arms,
+    stage,
+    small,
+  });
+  for (const [part, piece] of Object.entries(dressed)) {
+    const { under, over, leftSide, faceLight, keep } = piece;
     // A raised arm changes its own drawing and nothing else.
     if (arms === "raised" && !isArm(part)) continue;
     const drawn = (piece: Piece | undefined, place: string) => {
@@ -42,6 +61,8 @@ function drawWorn(
     worn[part as CreaturePart] = {
       under: drawn(under, "u"),
       over: drawn(over, "o"),
+      leftSide: drawn(leftSide, "l"),
+      faceLight: drawn(faceLight, "f"),
       keep,
     };
   }
@@ -52,12 +73,12 @@ function drawWorn(
  * The last outfit drawn, view by view. A rig asks for a champion's layers once
  * for its parts and again for each expression's eyes and each raised arm
  * (animation/assets.ts); drawing the outfit anew each time took a third of a
- * rig's drawing. It is the same at every stage.
+ * rig's drawing.
  */
 const last = { outfit: "", views: new Map<string, WornLayers>() };
 function wornIn(costume: TailoredCostume, wearing: Wearing): WornLayers {
-  const outfit = `${wearing.outfit}/${wearing.small}`,
-    view = `${drawnAs(wearing.dir)}/${wearing.arms}`;
+  const outfit = `${wearing.outfit}/${wearing.stage}/${wearing.small}`,
+    view = `${facingOf(costume, wearing.dir)}/${wearing.arms}`;
   if (outfit !== last.outfit) {
     last.outfit = outfit;
     last.views.clear();
@@ -84,21 +105,29 @@ export function wearTailored(
   costume: TailoredCostume,
   wearing: Wearing,
 ) {
-  const turned = wearing.dir === "right";
-  for (const [name, { under, over, keep }] of Object.entries(
-    wornIn(costume, wearing),
-  )) {
+  const turned = wearing.dir === "right",
+    // Only a Mythical's costume grows with its Awakening; any other is the
+    // same at every stage, and is not drawn again for one.
+    stage = costume.whole ? wearing.stage : 1;
+  const worn = wornIn(costume, { ...wearing, stage });
+  // Drawn inside the head's own group, which has its proportions already.
+  layers.head = underMouth(layers.head, worn.head?.faceLight ?? "");
+  for (const [name, { under, over, leftSide, keep }] of Object.entries(worn)) {
     const part = name as CreaturePart;
     const matrix = proportion(part);
+    const marks =
+      part === "head" && costume.headdress ? ' data-headdress="1"' : "";
     const placed = (art: string) =>
       art &&
-      `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;
+      `<g class="skin-accessory skin-tailored"${marks}><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;
     const kept = () => {
-      if (!keep) return layers[part];
+      if (keep === undefined) return layers[part];
+      if (!keep) return "";
       const id = `${wearing.outfit}-${wearing.dir}-${part}-keep`,
         turn = turned ? " translate(200 0) scale(-1 1)" : "";
       return `<clipPath id="${id}"><path d="${keep}" transform="${matrix}${turn}"/></clipPath><g clip-path="url(#${id})">${layers[part]}</g>`;
     };
-    layers[part] = placed(under) + kept() + placed(over);
+    layers[part] =
+      placed(under) + kept() + placed(over + (turned ? "" : leftSide));
   }
 }

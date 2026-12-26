@@ -4,7 +4,8 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
-import { sleeveOf } from "./skins/sleeves";
+import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
+import { olderLook, takenOffBy } from "./skins/tailored/older-look";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
@@ -15,8 +16,7 @@ import {
   profileViewBox,
   profilePartOrder,
   SPINNING_WINGS,
-  PROFILE_HEAD_WIDTH,
-  PROFILE_FACE_PARTS,
+  widenProfileFace,
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
@@ -48,6 +48,7 @@ import {
 } from "./art/skin-piece-layer";
 import { UNDER } from "./skins/rare-fashion";
 import { HEAD_MARK } from "./art/head-mark";
+import { wearFootballKit, type FootballKit } from "./skins/football-kit";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
@@ -195,6 +196,8 @@ export const MOODS: Mood[] = ["happy", "hurt", "dizzy", "focus"];
 export interface SkinLook {
   skin: string;
   stage?: number;
+  /** A Plaza pitch bot's football kit, over its own look. */
+  kit?: FootballKit;
 }
 /** The palette a champion wears (its own, or a skin's over it). */
 export function paletteFor(id: CharacterId, look?: SkinLook | null): Palette {
@@ -1192,6 +1195,7 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
+  const costume = tailoredFor(look?.skin);
   // The 2.0 body in place of version 1's (champion-redesign/in-use.ts).
   defs += layRedesign(layers, id, dir, {
     palette: p,
@@ -1205,14 +1209,18 @@ export function creatureLayers(
     glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
     skin: look?.skin ?? null,
-    replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
+    replaced: takenOffBy(look?.skin, [
+      ...(art?.replaces ?? []),
+      ...(art?.replacesRedesigned ?? []),
+    ]),
     crowned: !!art?.mythic,
     arms,
     // A tailored costume sews its own.
-    sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
-    nearEarInFront: nearEarInFront(id, art),
+    sleeve: costume ? null : sleeveOf(id, art, p),
+    sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
-  if (layers.head) layers.head = settleMouths(layers.head, mood);
+  if (layers.head) layers.head = settleMouths(layers.head, mood, !!costume);
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1241,11 +1249,8 @@ export function creatureLayers(
   // left, the viewer's right from the front and left from behind.
   if (back && layers.tail)
     layers.tail = `<g transform="matrix(-1 0 0 1 200 0)">${layers.tail}</g>`;
-  if (profile)
-    for (const part of PROFILE_FACE_PARTS)
-      if (layers[part])
-        layers[part] =
-          `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${+(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3)} 0)">${layers[part]}</g>`;
+  if (profile) widenProfileFace(layers);
+  if (worn?.kit) wearFootballKit(layers, worn.kit, dir, prefix);
   return { defs, layers };
 }
 /**
@@ -1273,7 +1278,7 @@ function dressLayers(
   // (its own transforms and mirroring), and goes back on top of the
   // costume at the end, as the beak sits in front of collars and badges.
   const kept: [CreaturePart, string][] = [];
-  for (const part of art.replaces ?? []) {
+  for (const part of takenOffBy(look.skin, art.replaces)) {
     if (layers[part].includes("data-keep"))
       kept.push([
         part,
@@ -1283,9 +1288,9 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const off = tailoredFor(look.skin)?.heldOff
-    ? "all"
-    : pieceTakenOff(art, !!redesignOf(id));
+  const tailored = tailoredFor(look.skin);
+  art = olderLook(art, tailored);
+  const off = tailored?.heldOff ? "all" : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);
@@ -1298,11 +1303,12 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
-  const tailored = tailoredFor(look.skin);
   if (tailored)
     wearTailored(layers, tailored, {
+      id,
       dir,
       arms: raised ? "raised" : "rest",
+      stage,
       small,
       outfit: look.skin,
     });

@@ -1,19 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CharacterId } from "@arena/shared";
 import {
   partsFor,
   raisedArt,
   raisedKey,
   rigAssets,
   rigKey,
+  skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import type { Facing } from "../../apps/client/src/animation/controller";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import { mirroredArt } from "../../apps/client/src/animation/mirrored-art";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import "../../apps/client/src/skins/tailored/index";
-import { TRIAL } from "../../scripts/costumes-2-0/looks";
+import {
+  tailoredFor,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -21,18 +27,35 @@ vi.mock("phaser", () => ({ default: {} }));
 // A tailored costume's right view is its left one mirrored: the rig shows the
 // left's pictures turned round, and neither paints nor keeps the right's own.
 const VIEWS: Facing[] = ["down", "left", "right", "up"];
-const skinOf = (id: string) => `${id}-hon-viet`;
-beforeEach(() => TRIAL.forEach((id) => useRedesign(id, POLISHED[id]!)));
-afterEach(() => TRIAL.forEach((id) => useRedesign(id, null)));
+const TAILORED = tailoredSkins().map(
+  (skin) => [skin, skin.slice(0, skin.indexOf("-")) as CharacterId] as const,
+);
+/**
+ * What a champion itself has on one side only, so its right view keeps a
+ * picture of its own: the bead of worry on Pyranda's left temple.
+ */
+const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
+  pyranda: ["head"],
+};
+beforeEach(() => TAILORED.forEach(([, id]) => useRedesign(id, POLISHED[id]!)));
+afterEach(() => TAILORED.forEach(([, id]) => useRedesign(id, null)));
 
-describe.each(TRIAL)("%s from the right", (id) => {
-  const look = { skin: skinOf(id), stage: 1 },
-    suffix = `~${look.skin}`;
+describe.each(TAILORED)("%s from the right", (skin, id) => {
+  const look = { skin, stage: 1 },
+    // A Mythical's names its stage too.
+    suffix = skinSuffix(id, look);
+  const oneSided = [
+    ...(ONE_SIDED[id] ?? []),
+    // Its front closes on one side (TailoredCostume.ownRight).
+    ...(tailoredFor(skin)?.ownRight ? ["body"] : []),
+  ];
   const make = () =>
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {
     const own = make().filter((key) => key.startsWith(`rig-${id}-right-`));
-    expect(own.filter((key) => !key.includes("-eyes"))).toEqual([]);
+    expect(own.filter((key) => !key.includes("-eyes"))).toEqual(
+      oneSided.map((part) => `rig-${id}-right-${part}${suffix}`),
+    );
     expect(own).toContain(rigKey(id, "right", "eyes", suffix));
   });
   it("borrows only what is the left view's mirror, point by point", () => {
@@ -51,8 +74,14 @@ describe.each(TRIAL)("%s from the right", (id) => {
           )(part),
         ),
       ].flat();
-    const parts = partsFor(id).filter((part) => part !== "eyes");
+    const parts = partsFor(id).filter(
+      (part) => part !== "eyes" && !oneSided.includes(part),
+    );
     for (const part of parts) {
+      // A layer with nothing on it has no picture, in either view.
+      const empty = emptyArt.has(rigKey(id, "left", part, suffix));
+      expect(emptyArt.has(rigKey(id, "right", part, suffix)), part).toBe(empty);
+      if (empty) continue;
       expect(mirroredArt.get(rigKey(id, "right", part, suffix))?.key).toBe(
         rigKey(id, "left", part, suffix),
       );
@@ -77,7 +106,7 @@ describe.each(TRIAL)("%s from the right", (id) => {
 
 describe("a rig in one, turning right", () => {
   it("shows the left's pictures mirrored, at rest and with an arm up", () => {
-    const skin = skinOf("voltkit"),
+    const skin = "voltkit-hon-viet",
       look = { skin, stage: 1 };
     const { part, frame, start } = fakeRig("voltkit", look),
       [body, arm] = [part(/-body/), part(/-armR/)];

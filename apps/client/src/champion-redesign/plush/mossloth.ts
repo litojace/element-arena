@@ -284,7 +284,7 @@ export const mosslothPolished: Redesign = {
     up: { part: "armR", at: [135, 168], out: 19 },
   },
   groundDrop: 5.6,
-  draw({ dir, eye, prefix, palette, replaced, skin, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -299,6 +299,7 @@ export const mosslothPolished: Redesign = {
           belly: t.belly,
           rest: ARM_POSES.mossloth,
           sleeve,
+          sleeveless,
           underArm: {
             left: hooks(mirroredStrokes(HOOKS.front)),
             right: hooks(HOOKS.front),

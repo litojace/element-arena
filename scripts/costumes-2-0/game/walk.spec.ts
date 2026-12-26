@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test, type Page } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import { TRIAL } from "../looks";
+import { COLLECTION, COSTUMED, costumeOf } from "../champions";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
@@ -57,10 +57,10 @@ for (const version of VERSIONS)
       {
         mode: "ffa",
         court: "frostbite-lake",
-        cast: ["voltkit", ...TRIAL],
+        cast: ["voltkit", ...COSTUMED],
         skins: {
-          name: "hon-viet",
-          ids: ["voltkit", ...TRIAL].map((id) => `${id}-hon-viet`),
+          name: COLLECTION,
+          ids: (["voltkit", ...COSTUMED] as const).map(costumeOf),
         },
         standing: { x: 700, y: 640 },
       },

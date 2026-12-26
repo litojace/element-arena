@@ -56,26 +56,40 @@ for (const id of Object.keys(CHARACTERS).sort())
     expect(found, "background between head and body (art units)").toEqual([]);
   });
 
-test("Cindrake 2.0's tail flame shows whole in every move", async ({
-  page,
-}) => {
-  await open(page, "cindrake");
-  // A part may lie over the flame's very edge. More of it a paw may cross in
-  // passing, as it comes down from a cheer: a frame or two of 60 a second.
-  const EDGE = 0.12,
-    PASSING = 2,
-    CROSSED = 0.25;
-  const hidden: Hidden[] = await page.evaluate(async (edge) => {
-    const { hiddenFlame } = await import("/tail-flame.ts" as string);
-    return hiddenFlame(null, ["down", "left", "right", "up"], edge);
-  }, EDGE);
-  expect(
-    hidden
-      .filter(({ share, frames }) => frames > PASSING || share > CROSSED)
-      .map(
-        ({ view, move, at, share, frames }) =>
-          `${view} ${move} at ${at} ms: ${Math.round(share * 100)}%, ${frames} frames`,
-      ),
-    "the share of the flame another part hides",
-  ).toEqual([]);
-});
+/** Its own look, and the costumes that dress it whole, tail and all. */
+const FLAME_LOOKS = [
+  null,
+  { skin: "cindrake-sunforged", stage: 1 },
+  { skin: "cindrake-sunforged", stage: 2 },
+  { skin: "cindrake-sunforged", stage: 3 },
+  { skin: "cindrake-goldmend", stage: 1 },
+  { skin: "cindrake-goldmend", stage: 2 },
+  { skin: "cindrake-goldmend", stage: 3 },
+];
+for (const look of FLAME_LOOKS)
+  test(`Cindrake 2.0's tail flame shows whole in every move: ${look ? `${look.skin}:${look.stage}` : "its own look"}`, async ({
+    page,
+  }) => {
+    await open(page, "cindrake");
+    // A part may lie over the flame's very edge. More of it a paw may cross in
+    // passing, as it comes down from a cheer: a frame or two of 60 a second.
+    // A costume's sleeve is wider than the paw: four, and a third of it.
+    const EDGE = 0.12,
+      [PASSING, CROSSED] = look ? [4, 0.34] : [2, 0.25];
+    const hidden: Hidden[] = await page.evaluate(
+      async ({ look, edge }) => {
+        const { hiddenFlame } = await import("/tail-flame.ts" as string);
+        return hiddenFlame(look, ["down", "left", "right", "up"], edge);
+      },
+      { look, edge: EDGE },
+    );
+    expect(
+      hidden
+        .filter(({ share, frames }) => frames > PASSING || share > CROSSED)
+        .map(
+          ({ view, move, at, share, frames }) =>
+            `${view} ${move} at ${at} ms: ${Math.round(share * 100)}%, ${frames} frames`,
+        ),
+      "the share of the flame another part hides",
+    ).toEqual([]);
+  });

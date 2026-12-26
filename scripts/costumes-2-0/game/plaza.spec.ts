@@ -5,15 +5,25 @@ import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA, PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
-import { TRIAL } from "../looks";
-import { ask, VERSIONS } from "./versions";
+import { STAGE, WORN } from "../champions";
+import { championOf } from "../groups";
+import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
 /** An open lawn, and how far apart they stand on it. You stand above them, out
  * of the picture (world px). */
-const AT = { x: 1545, y: 1600 };
+const AT = { x: 1590, y: 1600 };
 const APART = 75;
+/** Who stands there: each has its place, left to right. */
+const CAST = WORN.skins.map((skin, i) => ({
+  id: championOf(skin),
+  skin,
+  x: AT.x + (i - (WORN.skins.length - 1) / 2) * APART,
+}));
+const IDS: string[] = CAST.map(({ id }) => id);
+/** The picture round them (CSS px): the lawn's middle, 130 px for each. */
+const CLIP = { middle: 420, y: 325, each: 130, height: 225 };
 const YOU = { x: AT.x, y: AT.y - 100 };
 /** Each walk's step every 40 ms (world px), and the view it is seen from (side
  * on, `face` says which way: 1 right, -1 left). */
@@ -34,13 +44,18 @@ for (const version of VERSIONS)
     });
     const page = await context.newPage();
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
-    await ask(page, version);
+    await ask(page, version, await cropsOf(browser, version));
     await openPlaza(page);
-    await join3(page);
+    await joinAll(page);
     const shot = (name: string) =>
       page.screenshot({
         path: join(OUT, `plaza-${version}-${name}.png`),
-        clip: { x: 225, y: 325, width: 390, height: 225 },
+        clip: {
+          x: CLIP.middle - (CLIP.each * CAST.length) / 2,
+          y: CLIP.y,
+          width: CLIP.each * CAST.length,
+          height: CLIP.height,
+        },
       });
     await shot("standing");
     for (const [way, { step, view, face }] of Object.entries(WALKS)) {
@@ -57,27 +72,24 @@ for (const version of VERSIONS)
     await context.close();
   });
 
-/** The three join, and you stand beside them. */
-async function join3(page: Page) {
+/** They join, and you stand beside them. */
+async function joinAll(page: Page) {
   await page.evaluate(
-    ([trial, at, apart, you]) => {
+    ([cast, stage, y, you]) => {
       const w = window as any;
       w.__plaza.setZoom(1.8);
       w.__plazaPosition(you.x, you.y);
-      trial.forEach((id, i) => {
+      cast.forEach(({ id, skin, x }) => {
         w.__plazaWorld.join(`trial-${id}`, `acct-trial-${id}`, {
           name: id,
           level: 7,
           character: id,
-          skin: { skin: `${id}-hon-viet`, stage: 3 },
+          skin: { skin, stage },
         });
-        Object.assign(w.__plazaWorld.bodyOf(`trial-${id}`), {
-          x: at.x + (i - 1) * apart,
-          y: at.y,
-        });
+        Object.assign(w.__plazaWorld.bodyOf(`trial-${id}`), { x, y });
       });
     },
-    [[...TRIAL], AT, APART, YOU] as const,
+    [CAST, STAGE, AT.y, YOU] as const,
   );
   // Standing, each is one picture; its limbs are made the first time it moves.
   await all(page, "sprite");
@@ -86,7 +98,7 @@ async function join3(page: Page) {
   await page.waitForTimeout(PLAZA.emoteSeconds * 1000 + 500);
 }
 
-/** Waits until each of the three has its picture, or its limbs, painted. */
+/** Waits until each of them has its picture, or its limbs, painted. */
 async function all(page: Page, painted: "sprite" | "rig") {
   await expect
     .poll(
@@ -100,26 +112,26 @@ async function all(page: Page, painted: "sprite" | "rig") {
                 (painted === "rig" ? p.rigReady(o) : !!o.img?.sprite),
             ).length;
           },
-          [[...TRIAL] as string[], painted] as const,
+          [IDS, painted] as const,
         ),
       { timeout: 60_000 },
     )
-    .toBe(TRIAL.length);
+    .toBe(CAST.length);
 }
 
 /** They all walk one way, over and over; or stand where they stood. */
 async function walk(page: Page, step: readonly [number, number] | null) {
   await page.evaluate(
-    ([trial, at, apart, far, step]) => {
+    ([cast, y, far, step]) => {
       const w = window as any;
       clearInterval(w.__trialWalk);
-      const bodies = trial.map((id) => w.__plazaWorld.bodyOf(`trial-${id}`));
+      const bodies = cast.map(({ id }) => w.__plazaWorld.bodyOf(`trial-${id}`));
       let gone = 0;
       const stand = () =>
         bodies.forEach((b, i) =>
           Object.assign(b, {
-            x: at.x + (i - 1) * apart + Math.sign(step?.[0] ?? 0) * gone,
-            y: at.y + Math.sign(step?.[1] ?? 0) * gone,
+            x: cast[i].x + Math.sign(step?.[0] ?? 0) * gone,
+            y: y + Math.sign(step?.[1] ?? 0) * gone,
           }),
         );
       stand();
@@ -130,12 +142,12 @@ async function walk(page: Page, step: readonly [number, number] | null) {
           stand();
         }, 40);
     },
-    [[...TRIAL], AT, APART, FAR, step] as const,
+    [CAST, AT.y, FAR, step] as const,
   );
   if (!step) await page.waitForTimeout(1500);
 }
 
-/** Waits until all three are drawn from that side. */
+/** Waits until all of them are drawn from that side. */
 const seenFrom = (page: Page, view: string, face: number) =>
   expect
     .poll(
@@ -149,11 +161,11 @@ const seenFrom = (page: Page, view: string, face: number) =>
                 (!face || Math.sign(o.face) === face) &&
                 o.img?.views?.get(view)?.sprite,
             ).length,
-          [[...TRIAL] as string[], view, face] as const,
+          [IDS, view, face] as const,
         ),
       { timeout: 60_000, intervals: [100] },
     )
-    .toBe(TRIAL.length);
+    .toBe(CAST.length);
 
 /** Every one of them `left` seconds before the end of an emote. */
 async function emoteAt(page: Page, emote: string, left: number) {
@@ -167,6 +179,6 @@ async function emoteAt(page: Page, emote: string, left: number) {
         }
       await new Promise((r) => requestAnimationFrame(() => r(0)));
     },
-    [[...TRIAL] as string[], emote, left] as const,
+    [IDS, emote, left] as const,
   );
 }

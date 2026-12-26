@@ -62,6 +62,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** The light a Mythical holds breathes (High, and the menus' stages). */
+  livingLights?: boolean;
   /** A stage that draws one still frame (Reduce motion in the menus): an
    *  Entrance or Victory shows at full strength, with no frames to fade in. */
   oneFrame?: boolean;
@@ -70,6 +72,9 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces: it walks backwards
+   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
+  moveAngle?: number;
   dash: boolean;
   jump: boolean;
   victory?: boolean;
@@ -107,6 +112,8 @@ export interface AnimationPose {
   softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** The fight is on: a scene still playing leaves at once. */
+  fighting?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */
   asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */

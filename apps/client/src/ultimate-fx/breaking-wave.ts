@@ -1,4 +1,5 @@
 import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
 import type { Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
@@ -31,6 +32,12 @@ const STRIPS: Shade[] = [
 /** The most a strip is lit or shaded, and in how many steps: each under one of 255. */
 const LIGHT = 0.13,
   STEPS = 34;
+/** Its face breaks into foam from this high to this high: a lower swell is
+ * one calm slope, all of it this strip's water. */
+const FOAMS = [18, 40] as const,
+  CALM = 3;
+/** It is only a ripple up to this high, and a solid wave from this high. */
+const RIPPLE = [0.5, 9] as const;
 const litStrips = new Map<number, number[]>();
 /** Every strip of water of this colour in every light, darkest first. */
 function litOf(color: number) {
@@ -67,10 +74,12 @@ export function breakingWave(
   lane: Lane,
   pose: WavePose,
   color: number,
-  alpha: number,
+  shown: number,
 ) {
-  if (alpha <= 0 || pose.high < 1) return;
-  const n = fx.lavish ? LAVISH : PLAIN,
+  if (shown <= 0 || pose.high < 1) return;
+  // The first of it is a ripple in clear water, not a dark pole on the floor.
+  const alpha = shown * smoothstep(...RIPPLE, pose.high),
+    n = fx.lavish ? LAVISH : PLAIN,
     leftward = lane.dx < 0,
     // Rolling toward the camera its face shows; away from it, its back does.
     toward = lane.dy,
@@ -105,7 +114,8 @@ function water(
   backFirst: boolean,
 ) {
   const { x, y } = slices,
-    lit = litOf(color);
+    lit = litOf(color),
+    foams = smoothstep(...FOAMS, pose.high);
   for (let k = 0; k < LAST; k++) {
     const s = backFirst ? LAST - 1 - k : k,
       a = i * POINTS + s,
@@ -114,8 +124,10 @@ function water(
     if (s < CREST && i > 0 && i < n - 1 && slices.turnedAway(i, s)) continue;
     // Broad lights that slide along it, never a facet of its own.
     const light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
+    const tone = (strip: number) =>
+      lit[strip * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)];
     g.fillStyle(
-      lit[s * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)],
+      s > CREST && foams < 1 ? mixColour(tone(CALM), tone(s), foams) : tone(s),
       alpha,
     );
     fillQuad(g, x[a], y[a], x[b], y[b], x[b + 1], y[b + 1], x[a + 1], y[a + 1]);
