@@ -23,9 +23,9 @@ const PAW = {
 };
 /** A small guitar, before the belly, its neck up to the wearer's left. */
 const PLACE: Record<RedesignView, Omit<Vihuela, "ink">> = {
-  down: { at: [99, 147], points: -24, size: 1 },
-  left: { at: [87, 147.4], points: 200, size: 0.98, seen: 0.7 },
-  up: { at: [100, 147], points: 204, size: 1 },
+  down: { at: [106, 144.4], points: -24.6, size: 1.2 },
+  left: { at: [84.4, 146.4], points: 201, size: 1.12, seen: 0.74 },
+  up: { at: [93, 144.4], points: 205, size: 1.2 },
 };
 const playing = played({
   name: "ukulele",

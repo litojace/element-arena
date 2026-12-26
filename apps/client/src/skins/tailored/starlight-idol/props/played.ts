@@ -1,4 +1,4 @@
-import type { Pt } from "../../../../champion-redesign/kit";
+import { group, type Pt } from "../../../../champion-redesign/kit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
@@ -78,8 +78,13 @@ const FISTS: Record<"strum" | "neck" | "nearNeck" | "rearNeck", Fist> = {
   strum: { at: [90, 148], wrist: [79, 146], lean: 24 },
   neck: { at: [146, 126], wrist: [142.4, 134], lean: 68 },
   nearNeck: { at: [63, 138], wrist: [75, 138], lean: -72 },
-  rearNeck: { at: [54, 126], wrist: [57.6, 134], lean: -68 },
+  // As if its arm came from above (fromBelow).
+  rearNeck: { at: [54, 126], wrist: [57.6, 118], lean: 68 },
 };
+
+/** A fist is drawn with its arm above it; this one's arm comes from below. */
+const fromBelow = (fist: string, y: number) =>
+  group(fist, `matrix(1 0 0 -1 0 ${2 * y})`);
 
 /** Both arms, and the body's layer: the clothes with all that lies on them. */
 export const played = ({
@@ -121,12 +126,18 @@ export const played = ({
       };
     }
     if (dir === "up") {
-      const held = closedOn({ dir, arm: "armL" }, fist("rearNeck"), (k) =>
-        thing(k, dir),
-      );
+      const onNeck = (): TailoredLayer => {
+        const paw = closedOn({ dir, arm: "armL" }, fist("rearNeck"), () => "");
+        return {
+          keep: paw.keep,
+          under: (k) =>
+            thing(k, dir) + fromBelow(paw.under!(k), FISTS.rearNeck.at[1]),
+          over: worn.armL?.over,
+        };
+      };
       return {
         arms: {
-          armL: raised ? worn.armL : { ...held, over: worn.armL?.over },
+          armL: raised ? worn.armL : onNeck(),
           armR: sleeved("r", otherArm(playing), cut, "under"),
         },
         body: (clothes) => ({
