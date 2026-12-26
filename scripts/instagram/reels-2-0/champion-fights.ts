@@ -16,11 +16,11 @@ const FIGHTS: Record<string, Fight> = {
     seconds: 2.45,
     blow: 1.43,
     path: [
-      [0, 590, 490, 720],
-      [0.6, 590, 450, 720],
-      [1.35, 590, 450, 720],
-      [1.7, 600, 535, 720],
-      [2, 600, 535, 720],
+      [0, 590, 475, 720],
+      [0.6, 590, 432, 720],
+      [1.35, 590, 432, 720],
+      [1.7, 590, 535, 720],
+      [2, 590, 535, 720],
       [2.4, 590, 480, 710],
     ],
     actors: [
@@ -29,11 +29,11 @@ const FIGHTS: Record<string, Fight> = {
         champion: "pyranda",
         starts: [500, 410],
         acts: [
-          { at: 0, run: [465, 290] },
+          { at: 0, run: [465, 305] },
           // Down past its side: what falls stays clear of its face.
-          { at: 0.45, cast: ULT_SLOT, aim: [685, 760] },
+          { at: 0.45, cast: ULT_SLOT, aim: [685, 775] },
           // A shy little step towards us.
-          { at: 2.05, run: [485, 345] },
+          { at: 2.05, run: [485, 355] },
         ],
       },
       {
@@ -43,7 +43,7 @@ const FIGHTS: Record<string, Fight> = {
         starts: [650, 760],
         acts: [
           { at: 0, run: [495, 360] },
-          { at: 1.5, run: [445, 510] },
+          { at: 1.5, run: [432, 462] },
         ],
       },
       // Hurt already: this one is knocked out.

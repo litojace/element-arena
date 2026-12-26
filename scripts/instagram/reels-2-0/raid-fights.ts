@@ -22,7 +22,7 @@ const FIGHTS: Record<string, Fight> = {
       },
     },
     seconds: 3.85,
-    blow: 1.23,
+    blow: 1.1,
     path: [
       [0, 1175, 540, 800],
       [0.7, 1175, 545, 800],
