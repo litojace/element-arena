@@ -4,7 +4,8 @@ import { tapped, wireTapSound } from "../../apps/client/src/app/tap-sound";
 /** An element that is, or sits in, each of `selectors`. */
 const inside = (...selectors: string[]) => {
   const element = {
-    closest: (s: string) => (selectors.includes(s) ? element : null),
+    closest: (asked: string) =>
+      asked.split(", ").some((s) => selectors.includes(s)) ? element : null,
   };
   return element as unknown as EventTarget;
 };
@@ -16,6 +17,8 @@ const click = (target: EventTarget, isTrusted = true) => ({
 it("sounds for a button the player clicked, never a battle one", () => {
   expect(tapped(click(inside("button")))).not.toBeNull();
   expect(tapped(click(inside("button", ".touch-buttons")))).toBeNull();
+  // The Plaza's KICK is heard as a kick, not as a menu's button as well.
+  expect(tapped(click(inside("button", "[data-own-sound]")))).toBeNull();
   expect(tapped(click(inside()))).toBeNull();
   expect(tapped(click(inside("button"), false))).toBeNull();
 });
