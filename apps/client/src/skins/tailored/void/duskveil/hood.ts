@@ -12,10 +12,11 @@ import { opening, plate, rivets, rune } from "../../armor/steel";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { keptFace, roundFace } from "../../wraith";
 import { INK, STEEL, thorn } from "./crimson";
+import { roseSeal } from "./roses";
 
 /**
  * Its hood in steel: lames from the peak to the shoulders, like the back of
- * something that rolls up; a crown of thorns round the peak, a dragon's horns,
+ * something that rolls up; a ring of briar spikes round the peak, a dragon's horns,
  * and a rim with two small fangs round the dark. The dark is its own.
  */
 /** Where a lame ends and the next begins, by its height at the middle. */
@@ -145,20 +146,8 @@ const horn = (k: Kit, name: string, cut: keyof typeof HORN) => {
     )
   );
 };
-/** Down the back of the hood: a ridge of thorns lying flat, and its seal. */
-const nape = (k: Kit) =>
-  opening(
-    k,
-    "seal",
-    STEEL,
-    "M100 70Q112 88 100 104Q88 88 100 70Z",
-    [100, 90, 17],
-  ) +
-  rune(
-    STEEL,
-    "M84 82Q80 96 90 108M116 82Q120 96 110 108M88 74L82 66M112 74L118 66",
-    1.6,
-  );
+/** On the back of the hood, its seal. */
+const nape = (k: Kit) => roseSeal(k, "translate(100 88)");
 
 export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
   const side = dir === "left",

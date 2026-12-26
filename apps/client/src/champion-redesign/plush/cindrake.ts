@@ -285,14 +285,14 @@ export const CINDRAKE_TAIL: Spine = [
   [168, 149, 9],
   [172, 137, 5.6],
 ];
-/** Where the tail's flame stands. */
-const wickAt = () => {
-  const [tip] = alongSpine(CINDRAKE_TAIL, 1, [1, 1]);
+/** Where the tail's flame stands; a costume may hold its tail another way. */
+const wickAt = (spine: Spine = CINDRAKE_TAIL) => {
+  const [tip] = alongSpine(spine, 1, [1, 1]);
   return { x: tip.x, y: tip.y - 2 };
 };
 /** Points all over the tail's flame, for the check that nothing hides it. */
-export const tailFlame = (): [number, number][] => {
-  const { x, y } = wickAt();
+export const tailFlame = (spine?: Spine): [number, number][] => {
+  const { x, y } = wickAt(spine);
   return (
     [
       [6, -25],
@@ -337,7 +337,10 @@ export const flamesIn = (glow: string, ember: string) => {
   const t: FireTones = { p: { glow }, ember };
   return {
     crest: (dir: RedesignView) => (k: Kit) => crest(k, t, dir),
-    wick: (k: Kit) => wick(k, t, wickAt().x, wickAt().y),
+    wick: (k: Kit, spine?: Spine) => {
+      const { x, y } = wickAt(spine);
+      return wick(k, t, x, y);
+    },
   };
 };
 /** A crooked little smile with one fang. */

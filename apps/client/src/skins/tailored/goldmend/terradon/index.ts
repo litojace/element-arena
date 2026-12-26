@@ -19,7 +19,7 @@ const SLEEVE: SleeveCut = {
 };
 /**
  * Terradon "Mended Mountain": the mountain broke, and it put it back together
- * and carries it now. A temple roof for a hat, a cloud collar, a shell that is
+ * and carries it now. A pavilion roof for a hat, a cloud collar, a shell that is
  * the mountain in porcelain with a gold river, and the First Pine on a staff.
  *
  * - Stage I: a hat of one roof, the robe and collar, the mountain, the pine.

@@ -3,7 +3,7 @@ import { fromBehindToo } from "../../pair";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { beads, gloss, goldLine, tile } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
-import { crook } from "./censer";
+import { crook } from "./lantern";
 import { INK, stars, WARE, waves } from "./ware";
 
 /**
@@ -54,7 +54,7 @@ const CRADLE = {
   },
 } as const;
 /**
- * The cradle behind it. At Stage III it has its lamps, and the censer hangs in
+ * The cradle behind it. At Stage III it has its lamps, and the lantern hangs in
  * front of it, which it would hide.
  */
 export const cradle = (view: TailorView): TailoredLayer => {

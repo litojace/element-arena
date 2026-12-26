@@ -13,14 +13,15 @@ import { goldCollar, heartOf } from "../../vestment/mantle";
 import { goldLine, goldwork, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
-import { hue, leaded, lozenge, rose, thrownLight } from "./glass";
+import { hue, leaded, lozenge, thrownLight } from "./glass";
+import { kaleidoscope } from "./kaleidoscope";
 import { INK, TWILIGHT, VEIL, WARE } from "./ware";
 
 /**
- * A cope as stiff as a window: white ware and colored glass in gold leads,
+ * A coat as stiff as a window: white ware and colored glass in gold leads,
  * its hem cut to points, over a pleated robe.
  */
-const COPE = {
+const COAT = {
   round:
     "M80 111Q100 118 120 111Q128 117 130.6 131L135 152L123.4 160L111.7 152L100 163L88.3 152L76.6 160L65 152L69.4 131Q72 117 80 111Z",
   left: "M84 111Q100 117 116 111Q123 117 126 130L132 152L121 160L110 152L100 162L89.6 152L79.6 159L69.6 152Q70 143 73 130Q77 117 84 111Z",
@@ -46,13 +47,13 @@ const rounded = (k: Kit) =>
       ],
     ),
   );
-export const cope =
+export const glassCoat =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
     const cut = dir === "left" ? "left" : "round";
     return (
       pleatedRobe(k, dir, VEIL, WARE.glaze) +
-      tile(k, "cope", COPE[cut], WARE, {
+      tile(k, "coat", COAT[cut], WARE, {
         span: [72, 116, 130, 158],
         rim: 1.3,
         inner:
@@ -63,10 +64,10 @@ export const cope =
       (dir === "up" && stage > 1 ? backCloth(k, "train", "up", TRAIN) : "")
     );
   };
-/** The shoulders: a buttress of white ware on each, a second one from II. */
-const BUTTRESS = "M108 118Q121 107 135 112L149 128L143 134Q129 121 110 125Z";
+/** The shoulders: a pane of white ware on each, a second one from II. */
+const PANE = "M108 118Q121 107 135 112L149 128L143 134Q129 121 110 125Z";
 const LOWER = "M112 121Q130 116 142 126L151 142L142 143Q130 134 116 133Z";
-const buttress = (k: Kit, name: string, stage: number) =>
+const shoulderPane = (k: Kit, name: string, stage: number) =>
   (stage < 2
     ? ""
     : tile(k, `${name}w`, LOWER, WARE, {
@@ -77,7 +78,7 @@ const buttress = (k: Kit, name: string, stage: number) =>
           lozenge([124, 127], 4, 4.4, hue(0)) +
           lozenge([136, 133], 4, 4.4, hue(5)),
       })) +
-  tile(k, name, BUTTRESS, WARE, {
+  tile(k, name, PANE, WARE, {
     span: [110, 108, 146, 130],
     rim: 1.4,
     inner:
@@ -89,10 +90,10 @@ export const shoulders =
   (k) =>
     dir === "left"
       ? group(
-          buttress(k, "bn", 1),
+          shoulderPane(k, "bn", 1),
           "translate(108 124) scale(.8 1) translate(-129 -119)",
         )
-      : buttress(k, "br", stage) + mirrored(buttress(k, "bl", stage));
+      : shoulderPane(k, "br", stage) + mirrored(shoulderPane(k, "bl", stage));
 export const collar =
   ({ dir, stage }: TailorView): Piece =>
   (k) =>
@@ -135,19 +136,19 @@ const TRAIN: BackCloth = {
     thrownLight(LIGHT[dir], 4.6) +
     hem(HEM[dir], TWILIGHT, "#ffffff", WARE.light, 4.4),
 };
-/** Stage III: the great rose of the shrine, standing behind it. */
-const window = (k: Kit, dir: TailorView["dir"]) =>
+/** Stage III: the kaleidoscope, standing behind it. */
+const wheel = (k: Kit, dir: TailorView["dir"]) =>
   group(
-    rose(k),
+    kaleidoscope(k),
     dir === "left"
       ? "translate(134 72) rotate(7) scale(.42 1.06)"
       : "translate(100 66) scale(1.12)",
   );
-/** What is on its back: the window, and in profile the train. */
+/** What is on its back: the wheel, and in profile the train. */
 export const back =
   ({ dir, stage }: TailorView): Piece =>
   (k) =>
-    (stage < 3 ? "" : fromBehindToo(dir, window(k, dir))) +
+    (stage < 3 ? "" : fromBehindToo(dir, wheel(k, dir))) +
     (dir === "left" ? backCloth(k, "train", "left", TRAIN) : "");
 
 /** Its ring of shards, each turned to colored glass in gold. */

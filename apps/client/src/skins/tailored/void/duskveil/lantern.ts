@@ -11,7 +11,7 @@ import { INK, STEEL, thorn } from "./crimson";
  */
 const cage = (k: Kit) =>
   livingLight(
-    opening(k, "blood", STEEL, "M0 7Q13 23 0 36Q-13 23 0 7Z", [0, 24, 16]),
+    opening(k, "gem", STEEL, "M0 7Q13 23 0 36Q-13 23 0 7Z", [0, 24, 16]),
     STEEL.rune,
   ) +
   line("M-9 10Q-15 24 -7 37M9 10Q15 24 7 37M0 8V38", INK, 4.6) +

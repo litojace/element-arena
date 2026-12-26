@@ -6,10 +6,8 @@ import {
   ribbon,
   type Pt,
 } from "../../../../champion-redesign/kit";
-import { CINDRAKE_TAIL } from "../../../../champion-redesign/plush/cindrake";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
-import { lames, type Lame } from "../../armor/limbs";
 import { plate, rivets, rune } from "../../armor/steel";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
@@ -84,10 +82,10 @@ const FLUE: Record<"round" | "side", Spine> = {
     [178, 72, 7.4],
   ],
   side: [
-    [112, 134, 7],
-    [156, 137, 7.6],
-    [180, 124, 7.6],
-    [185, 100, 7.4],
+    [112, 130, 7],
+    [156, 131, 7.6],
+    [180, 118, 7.6],
+    [185, 98, 7.4],
     [188, 72, 7.4],
   ],
 };
@@ -148,25 +146,3 @@ export const backpiece =
 /** Its wings fold away under the forge on its back. */
 export const wings = ({ stage }: TailorView): TailoredLayer =>
   stage < 2 ? {} : { keep: "" };
-
-/** The guard on its tail: more lames at each stage, its flame left free. */
-const GUARD: readonly Lame[] = [
-  { from: 0.52, to: 0.68, ease: [1.6, 2.2], rivet: true },
-  { from: 0.64, to: 0.8, ease: [1.6, 2] },
-  { from: 0.76, to: 0.94, ease: [1.4, 1.8] },
-  { from: 0.38, to: 0.56, ease: [1.6, 2.4] },
-  { from: 0.24, to: 0.42, ease: [1.6, 2.4] },
-];
-/** But from behind, its flame would burn behind the flue or the wheel's rim. */
-const BEHIND_THE_FORGE = "M90 100H150V138H190V190H90Z";
-export const tailGuard = ({ dir, stage }: TailorView): TailoredLayer => ({
-  ...(dir !== "up" && stage > 1 && { keep: BEHIND_THE_FORGE }),
-  over: (k) =>
-    lames(
-      k,
-      "tg",
-      CINDRAKE_TAIL,
-      GUARD.slice(0, 2 + stage).sort((a, b) => a.from - b.from),
-      IRON,
-    ),
-});
