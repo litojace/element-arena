@@ -17,8 +17,11 @@ import type { Kit } from "../types";
 const STEEL = { lit: "#ffffff", base: "#cfe2ee", deep: "#7f9db4" },
   GOLD = { lit: "#fff0a8", base: "#f0b63a", deep: "#a86a14" },
   JADE = { lit: "#b6f5cf", base: "#3fb882" };
-/** From the end of its hilt: where a paw closes on it, and its guard. */
-export const HEAVEN_SWORD = { grip: 13.4, guard: 23 } as const;
+/**
+ * From the end of its hilt: where a paw closes on it, and its guard. Between
+ * the jade and the guard there is room for the whole fist.
+ */
+export const HEAVEN_SWORD = { grip: 16, guard: 28.5 } as const;
 const GUARD = HEAVEN_SWORD.guard;
 /**
  * From the end of its hilt to its point. Its tassel hangs plumb in the picture;
@@ -68,7 +71,11 @@ export function heavenSword(k: Kit, foot: Pt, tip: Pt, trails = false) {
         ),
         ' stroke-width="1.8"',
       ) +
-      line("M8 -3.4L11 3.4M13 -3.4L16 3.4M18 -3.4L21 3.4", GOLD.base, 1.2) +
+      line(
+        "M8 -3.4L11 3.4M13 -3.4L16 3.4M18 -3.4L21 3.4M23 -3.4L26 3.4",
+        GOLD.base,
+        1.2,
+      ) +
       // The guard's ends curl like clouds.
       path(
         "M-2.4 0Q-3.4 -5 -1.6 -8.4Q-4.4 -12.6 0 -13Q4.4 -12 2.8 -7.4Q4.4 -4 3.6 0Q4.4 4 2.8 7.4Q4.4 12 0 13Q-4.4 12.6 -1.6 8.4Q-3.4 5 -2.4 0Z",

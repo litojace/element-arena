@@ -18,19 +18,19 @@ export const joystick = (k: Kit) =>
   ) +
   button(8.6, -10.6, "#ffd84a") +
   dot(-3, -11, 5.4, 2.4, INK) +
-  line("M-3 -11.4V-24", INK, 6.4) +
-  line("M-3 -11.4V-24", "#c9cfe8", 3.2) +
-  line("M-3.8 -12V-24", "#ffffff", 1, 0.9) +
-  softGlow(k, "knob", "#ff7fe4", [-3, -28, 15], 0.95) +
-  dot(-3, -28, 7.6, 7.6, INK) +
+  line("M-3 -11.4V-20", INK, 6.4) +
+  line("M-3 -11.4V-20", "#c9cfe8", 3.2) +
+  line("M-3.8 -12V-20", "#ffffff", 1, 0.9) +
+  softGlow(k, "knob", "#ff7fe4", [-3, -23.4, 15], 0.95) +
+  dot(-3, -23.4, 7.6, 7.6, INK) +
   dot(
     -3,
-    -28,
+    -23.4,
     6,
     6,
     k.radial(
       "ball",
-      [-5, -30.4, 9],
+      [-5, -25.8, 9],
       [
         [0, "#ffd0f4"],
         [0.4, "#ff4fd8"],
@@ -38,4 +38,4 @@ export const joystick = (k: Kit) =>
       ],
     ),
   ) +
-  dot(-5, -30.6, 1.7, 1.3, "#ffffff", 0.95);
+  dot(-5, -26, 1.7, 1.3, "#ffffff", 0.95);

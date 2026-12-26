@@ -10,7 +10,12 @@ import { GOLD, INK, JADE, MOON, ROSE, SHADE, THREAD } from "./cloth";
  * shoulders: four curled cloud heads (tứ hợp như ý) round the neck, a string
  * of beads hanging between each two.
  */
-export type Box = readonly [left: number, right: number, top: number, foot: number];
+export type Box = readonly [
+  left: number,
+  right: number,
+  top: number,
+  foot: number,
+];
 /**
  * One cloud head hanging to its foot: two curls, and a point between them.
  */

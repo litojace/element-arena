@@ -63,7 +63,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.astral-court.skinText":
     "Nhung nửa đêm, thêu chòm sao và vương miện pha lê",
   "shop.collection.abyssal-expedition.skinText":
-    "Đồ lặn áp suất, kính mũ thủy tinh và đồ nghề biển sâu riêng từng tướng",
+    "Một đội thám hiểm biển sâu, mỗi tướng một nghề, một đốm sáng riêng",
   "shop.collection.nova-vanguard.skinText":
     "Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp đất và ăn mừng riêng",
   "shop.collection.sky-pirates.skinText":
@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "Áo mưa và kiểu tránh ướt riêng; lướt là để lại vệt giọt mưa",
   "shop.collection.grand-prix.skinText":
-    "Đồ đua màu đội, bảng số phát sáng, mũ riêng và vệt khói lốp",
+    "Bộ đồ ngày đua của riêng mình, một chi tiết sáng dịu và vệt khói lốp",
   "shop.collection.sun-dynasty.skinText":
     "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và mặt trời hoàng cung xoè tia ăn mừng",
   "shop.collection.wa-no-kokoro.skinText":

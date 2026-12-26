@@ -185,8 +185,8 @@ const held = onPalm(
   { fur: pawFur("#f0dcc0", "#9a7a5a", INK) },
   (k) => group(pan(k), "scale(.86)"),
   {
-    down: { palm: [54, 147], wrist: [70, 132] },
-    left: { palm: [55, 147.6], wrist: [73, 132] },
+    down: { palm: [55, 146.6], wrist: [70, 132] },
+    left: { palm: [61, 144.4], wrist: [73.4, 132] },
   },
 );
 

@@ -60,9 +60,9 @@ const arms = (view: TailorView): TailoredLayers => {
     fur: pawFur("#f6f7ff", "#c9caee", INK),
     ink: INK,
     wood: { base: "#a8682f", ink: "#3b2412" },
-    at: [136.2, 158],
+    at: [139.2, 148.6],
     lean: 22,
-    wrist: [136, 144],
+    wrist: [137, 138],
     handle: [
       [147.6, 130.6],
       [133.4, 165.2],
