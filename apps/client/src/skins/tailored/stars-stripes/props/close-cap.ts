@@ -20,6 +20,8 @@ export interface CloseCap {
   /** The top of the crown, and how far the cap stands off the head. */
   top: number;
   past: number;
+  /** How broad the crown is near its top, as a share of its foot. */
+  full?: number;
   /** Seams, panels and badges, inside its outline. */
   worn?: (k: Kit, on: CapPlaces, dir: RedesignView) => string;
 }
@@ -75,7 +77,7 @@ export const capPlaces = (
   return { edge, middle, half, round, rib };
 };
 export const closeCap = (k: Kit, dir: RedesignView, cap: CloseCap) => {
-  const { head, cloth, top, past, worn } = cap;
+  const { head, cloth, top, past, full = 0.4, worn } = cap;
   const on = capPlaces(dir, cap),
     { edge, middle, half } = on;
   const up = (side: 0 | 1): Pt[] => {
@@ -87,7 +89,7 @@ export const closeCap = (k: Kit, dir: RedesignView, cap: CloseCap) => {
       ...steps
         .slice(1)
         .map((v): Pt => [sides(head, dir, v)[side]! + out * past, v]),
-      [middle + out * half * 0.4, top + (SKULL - top) * 0.36],
+      [middle + out * half * full, top + (SKULL - top) * 0.36],
     ];
   };
   const shape = `${smooth([...up(0), [middle, top], ...up(1).reverse()], false)}${smooth([...edge].reverse(), false).replace("M", "L")}Z`;
