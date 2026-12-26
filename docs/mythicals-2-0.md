@@ -31,7 +31,9 @@ from one in the code either (owner, 25 Dec).
 | Frostglaze       | Glacelle | Goldmend    | A snow maiden: kokoshnik, lace veil, the Winter Heart               | The first snowflake, behind it           |
 
 Drawn, and waiting for the owner's yes (`skins/tailored/waiting.ts`; their skins
-look as they did until then). Approved ones move to `tailored/index.ts`:
+look as they did until then). Approved ones move to `tailored/index.ts`.
+Four of them (Prism Reliquary, Lumen Relic, Mended Mountain, Crescent Vessel)
+are still to be redrawn to the rule above:
 
 | Skin                | Champion | Set         | What it is                                                                              | Stage III adds                              |
 | ------------------- | -------- | ----------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
