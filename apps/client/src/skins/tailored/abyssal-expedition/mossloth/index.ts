@@ -26,7 +26,7 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.62 },
 );
 const HOSE: Record<"down" | "left", string> = {
-  down: "M116 121Q128 132 118 149",
+  down: "M116 121Q131 132 126 149",
   left: "M76 121Q69 133 76 149",
 };
 const clothes = (k: Kit, dir: RedesignView) =>

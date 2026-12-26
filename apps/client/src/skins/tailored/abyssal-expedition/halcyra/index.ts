@@ -27,7 +27,7 @@ const COMPASS =
   path("M0 6.4L2.2 0H-2.2Z", "#ffffff", ` stroke="${INK}" stroke-width=".8"`) +
   dot(0, 0, 1.2, 1.2, INK);
 const HOSE: Record<"down" | "left", string> = {
-  down: "M80 122Q71 134 82 149",
+  down: "M81 121Q67 134 73.6 151",
   left: "M75 122Q68 134 75 149",
 };
 const scarf = (k: Kit, dir: RedesignView) =>

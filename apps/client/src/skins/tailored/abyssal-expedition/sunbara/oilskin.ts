@@ -24,7 +24,9 @@ const ROUND: Record<Side, Drape> = {
   ]),
 };
 /** The life ring round its middle, red and white by turns. */
-const RING = { v: 157, wide: 10.4 };
+const RING = { v: 159, wide: 11 };
+/** Where its red patches are, round the body. */
+const PATCHES = [-0.66, -0.22, 0.22, 0.66];
 const lifeRing = (on: Drape) => {
   const { v, wide } = RING;
   const out = (at: number): Pt[] => {
@@ -34,9 +36,7 @@ const lifeRing = (on: Drape) => {
     return run;
   };
   const whole = smooth(out(v), false);
-  const bands = [-0.8, -0.27, 0.27, 0.8]
-    .map((u) => on.level(v, u - 0.13, u + 0.13))
-    .join("");
+  const bands = PATCHES.map((u) => on.level(v, u - 0.11, u + 0.11)).join("");
   const flatEnds = (d: string, color: string, w: number) =>
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="butt"/>`;
   return (
@@ -44,9 +44,7 @@ const lifeRing = (on: Drape) => {
     line(whole, WHITE.base, wide) +
     flatEnds(bands, INK, wide + 1) +
     flatEnds(
-      [-0.8, -0.27, 0.27, 0.8]
-        .map((u) => on.level(v, u - 0.115, u + 0.115))
-        .join(""),
+      PATCHES.map((u) => on.level(v, u - 0.095, u + 0.095)).join(""),
       RED.base,
       wide,
     ) +

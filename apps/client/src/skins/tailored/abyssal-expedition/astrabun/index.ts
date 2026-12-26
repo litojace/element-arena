@@ -29,7 +29,7 @@ const sleeves = pairOfSleeves(
   },
 );
 const HOSE: Record<"down" | "left", string> = {
-  down: "M84 121Q73 133 83 148",
+  down: "M84 121Q69 133 74 148",
   left: "M78 121Q70 134 76 148",
 };
 /** Padded in soft rolls round the body, like a spacesuit for the deep. */
