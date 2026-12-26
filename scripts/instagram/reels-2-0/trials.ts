@@ -52,7 +52,7 @@ export const TRIALS: Record<string, Reel> = {
     film: "cragmuff-charge",
     song: "raid",
     bar: 20,
-    stays: 6,
+    stays: 6.3,
     line: { text: "Tiny team. Big problem.", stays: 1.6 },
     colour: token("--mode-raids"),
   }),
@@ -62,7 +62,7 @@ export const TRIALS: Record<string, Reel> = {
     bar: 20,
     lead: 3,
     stays: 2.3,
-    // Gone before the first big chestnut falls through where they stand.
+    // They fade as the first big chestnut comes down behind them.
     line: { text: "Still shy. Promise.", stays: 1.15 },
     colour: token("--el-fire"),
   }),
