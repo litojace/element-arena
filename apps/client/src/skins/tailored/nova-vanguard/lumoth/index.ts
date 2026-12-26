@@ -1,0 +1,56 @@
+import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
+import { holding } from "../../holding";
+import { sleevesPawOut } from "../../paw-out";
+import { trousersOf } from "../../trousers";
+import type { TailoredCostume } from "../../types";
+import { stickInPaw } from "../kit/held";
+import { keepersCap } from "./cap";
+import { BRASS, CREAM, INK, PAW, TEAL } from "./cloth";
+import { keepersCoat } from "./coat";
+import { lampStaff } from "./lamp";
+
+const { front, side } = ARM_POSES.lumoth;
+const sleeves = sleevesPawOut(
+  {
+    fabric: TEAL,
+    ink: INK,
+    ease: [2.6, 3.8, 5],
+    cuff: { fabric: CREAM, share: 0.24, line: BRASS.mid },
+  },
+  { front, side, long: 0.66 },
+);
+const staff = stickInPaw(
+  "lamp-staff",
+  { ...PAW, size: 0.94 },
+  {
+    down: {
+      foot: [62, 170],
+      top: [30, 108],
+      at: [55, 153.4],
+      wrist: [61, 140],
+    },
+    left: {
+      foot: [64, 169],
+      top: [24, 114],
+      at: [56, 153.6],
+      wrist: [64, 140],
+    },
+  },
+  lampStaff,
+);
+
+/**
+ * Lumoth "Lumen Warden": the crew's light keeper, in a coat that widens like a
+ * bell under a scalloped cape, and the lamp it never lets go out.
+ */
+export const LUMOTH: TailoredCostume = {
+  dress: (view) => {
+    const { dir } = view;
+    return {
+      ...trousersOf(dir, TEAL),
+      ...holding(sleeves(view), staff(view)),
+      body: { over: (k) => keepersCoat(k, dir) },
+      flame: { keep: "", over: (k) => keepersCap(k, dir) },
+    };
+  },
+};

@@ -1,4 +1,5 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
+import { ARIRANG } from "./arirang";
 import { offerTailored } from "./preview";
 import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
@@ -47,6 +48,8 @@ import { TERRADON } from "./costumes/terradon";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
 import { WOMBOLDER } from "./costumes/wombolder";
+import { SUN_DYNASTY } from "./sun-dynasty";
+import { NOVA_VANGUARD } from "./nova-vanguard";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -103,5 +106,8 @@ for (const [skin, costume] of Object.entries({
   ...WA_NO_KOKORO,
   ...HUA_YUN,
   ...STARS_STRIPES,
+  ...SUN_DYNASTY,
+  ...NOVA_VANGUARD,
+  ...ARIRANG,
 }))
   offerTailored(skin, costume);

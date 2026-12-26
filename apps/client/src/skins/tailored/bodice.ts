@@ -98,6 +98,8 @@ interface BodiceCut {
   /** A seam round the armhole; a raglan sleeve has none there. */
   seam?: boolean;
   shade?: Parameters<typeof headShade>[2];
+  /** The cloth that shade falls on, where another lies over the bodice's own. */
+  shadeOn?: Fabric;
 }
 /** That piece: `folds` are the cloth's own, all of it under the head's shade. */
 export function bodice(
@@ -105,7 +107,15 @@ export function bodice(
   cut: string,
   fill: string,
   folds: string,
-  { fabric, ink, shoulders, sewnOn = "", seam = true, shade }: BodiceCut,
+  {
+    fabric,
+    ink,
+    shoulders,
+    sewnOn = "",
+    seam = true,
+    shade,
+    shadeOn = fabric,
+  }: BodiceCut,
 ) {
   const { outline, ends, armholes } = openShoulders(cut, ink, shoulders);
   return (
@@ -115,7 +125,7 @@ export function bodice(
       folds +
         shoulderCloth(k, fabric) +
         sewnOn +
-        headShade(k, fabric, shade) +
+        headShade(k, shadeOn, shade) +
         (seam ? line(armholes, fabric.deep, 2.4, 0.5) : ""),
       { outline },
     ) + ends
