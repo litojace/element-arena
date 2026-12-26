@@ -150,7 +150,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
         p.kind === "hedge"
           ? (s.spread - HEDGE_FROM) / (1 - HEDGE_FROM)
           : (s.spread * 1.25 - p.d) / 0.25,
-      up = pop(clamp01(grown)) * (p.kind === "hedge" ? 1 - s.hedgeDown : alive);
+      up =
+        p.kind === "hedge"
+          ? pop(smoothstep(0, 1, grown)) * (1 - s.hedgeDown)
+          : pop(clamp01(grown)) * alive;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),
@@ -276,8 +279,8 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
  * How far out the vines are as they strike, and how long they take to get
  * there (s): whoever is hurt is hurt by vines they see, not by stubs.
  */
-const PEEKS = 0.66,
-  PEEKING = 0.24;
+const PEEKS = 0.8,
+  PEEKING = 0.3;
 const stem = new BandShape();
 /** All the vines, each `up` out of the ground. */
 function vines(
@@ -433,7 +436,7 @@ export function gardenSnap(
       floorRing(fx.floorSolid, at, r, 6, LIME, lit);
     });
     const whipped = (v: Spot) =>
-      PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.05 * hash(v.n)) / 0.16));
+      PEEKS + (1 - PEEKS) * ease(clamp01((k - 0.02 * hash(v.n)) / 0.08));
     vines(
       fx,
       at,

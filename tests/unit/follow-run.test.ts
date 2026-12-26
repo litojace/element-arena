@@ -19,6 +19,10 @@ const every = (step: number, until = 1.6) =>
   Array.from({ length: Math.ceil(until / step) }, (_, i) => i * step);
 const { min, max } = INTERPOLATION;
 
+/** One by one: a run's points are too many to hand over in one call. */
+const furthestRight = (outlines: { x: number }[][]) =>
+  outlines.flat().reduce((far, p) => Math.max(far, p.x), -Infinity);
+
 describe("following a run", () => {
   const dash = skill("tidefin", "river-dash"),
     runs = dash.range / dash.speed;
@@ -110,7 +114,7 @@ describe("an opponent drawn behind their cast", () => {
       },
       fx.follow("me"),
     );
-    return Math.max(...outlines.flat().map((p) => p.x));
+    return furthestRight(outlines);
   };
   it.each(moves)("%s goes as far as they do", (_name, a, cast) => {
     const own = reach(a, cast, 0);
@@ -166,7 +170,7 @@ describe("an opponent drawn behind their cast who runs into someone", () => {
       outlines.length = 0;
       drawn[0].frame((t * 1000) / drawn[0].ms);
     }
-    return Math.max(...outlines.flat().map((p) => p.x));
+    return furthestRight(outlines);
   };
   const burrow = skill("wombolder", "burrow-rush"),
     slide = skill("wombolder", "landslide");
