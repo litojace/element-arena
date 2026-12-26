@@ -5,7 +5,6 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import {
-  SQ,
   floorRing,
   landingOf,
   onRing,
@@ -69,7 +68,7 @@ function sky(
       end = (u: number) => Math.sqrt(Math.max(0, 0.84 ** 2 - u * u)),
       spot = (u: number, v: number) => ({
         x: at.x + (u * 0.82 + v * 0.5) * r * 0.98,
-        y: at.y + (v * 0.82 - u * 0.5) * r * 0.98 * SQ,
+        y: at.y + (v * 0.82 - u * 0.5) * r * 0.98,
       }),
       a = mid - wide / 2,
       b = mid + wide / 2;
@@ -201,7 +200,7 @@ function windup(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(tones.deep, 0.3 * shown)
-      .fillEllipse(at.x, at.y, a.radius * 2 * k, a.radius * 2 * SQ * k, 48);
+      .fillEllipse(at.x, at.y, a.radius * 2 * k, a.radius * 2 * k, 48);
     floorRing(fx.floorSolid, at, a.radius, 5, tones.ink, 0.6 * shown);
     floorRing(fx.floorSolid, at, a.radius, 2.4, tones.rime, shown);
   });

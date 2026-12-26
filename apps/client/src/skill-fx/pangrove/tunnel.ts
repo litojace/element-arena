@@ -11,7 +11,7 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, onRing, type Pt } from "../../ultimate-fx/solids";
+import { SQ, onRing, onDisc, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { plateHit } from "./plate";
 import { LEAVES } from "../../floor-marks/looks/plant";
@@ -42,13 +42,7 @@ function hole(fx: Fx, at: Pt, r: number, tones: StoneTones, alpha: number) {
   const g = fx.floorSolid,
     half = (from: number, size: number, drop: number) =>
       Array.from({ length: 13 }, (_, i) => {
-        const p = onRing(
-          at.x,
-          at.y + drop,
-          r * size,
-          from + (Math.PI * i) / 12,
-        );
-        return p;
+        return onDisc(at.x, at.y + drop, r * size, from + (Math.PI * i) / 12);
       });
   g.fillStyle(tones.pale, alpha).fillEllipse(at.x, at.y, r * 2.24, r * 1.86);
   g.fillStyle(tones.shade, alpha).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ);
@@ -58,7 +52,7 @@ function hole(fx: Fx, at: Pt, r: number, tones: StoneTones, alpha: number) {
   );
   g.lineStyle(1.8, ROOT, 0.85 * alpha);
   for (const [i, a] of [-2.4, -1.75, -1.1].entries()) {
-    const p = onRing(at.x, at.y, r * 0.97, a);
+    const p = onDisc(at.x, at.y, r * 0.97, a);
     g.lineBetween(p.x, p.y, p.x + (i - 1) * 2, p.y + r * (0.24 + 0.08 * i));
   }
 }
@@ -88,7 +82,7 @@ function digs(
     for (let i = 0; i < 7; i++) {
       const a = (i * TAU) / 7 + 0.25,
         near = Math.sin(a) > 0.5,
-        p = onRing(at.x, at.y, (MOUTH + 7) * open * (1 - 0.72 * shuts), a);
+        p = onDisc(at.x, at.y, (MOUTH + 7) * open * (1 - 0.72 * shuts), a);
       heap(
         near ? fx.stand(inFrontOf(y)) : fx.floorSolid,
         near ? { x: p.x, y: at.y + (p.y - at.y) * BANKED } : p,
@@ -139,7 +133,7 @@ function sod(
     earth = over > 0.5 !== (Math.sin(a) < 0 && over < 0.75),
     g =
       over > 0.15 && over < 0.9
-        ? fx.stand(at.y + Math.sin(a) * r * SQ)
+        ? fx.stand(at.y + Math.sin(a) * r)
         : fx.floorSolid;
   g.lineStyle(3, tones.ink, alpha).strokePoints(outline, true);
   g.fillStyle(earth ? tones.stone : TURF, alpha).fillPoints(outline, true);
@@ -189,7 +183,7 @@ function comesUp(
     // Bare earth where the turf was.
     fx.floorSolid
       .fillStyle(tones.shade, 0.7 * fade)
-      .fillEllipse(x, y, hinge * 2, hinge * 2 * SQ, 32);
+      .fillEllipse(x, y, hinge * 2, hinge * 2, 32);
     hole(
       fx,
       { x, y: y + 6 },

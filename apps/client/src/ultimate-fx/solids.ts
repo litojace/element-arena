@@ -11,10 +11,20 @@ export { landingOf } from "./landing";
  * ultimate is one of these on its own. Light falls from the upper left.
  */
 export type Pt = { x: number; y: number };
-/** The ground's squash as the skill effects draw it. */
+/**
+ * How flat a round *thing* lying on the floor is drawn: a hole, a puddle, a
+ * flower, a footprint. Never an area that hits or a distance on the court:
+ * the server's are true circles, so somebody above or below would be hit
+ * outside a flattened one (docs/signature-effects.md, "True circles").
+ */
 export const SQ = 0.82;
-/** A point `r` out at angle `a` from (x, y) on the floor. */
+/** A point `r` out at angle `a` from (x, y): a true circle, as hits are. */
 export const onRing = (x: number, y: number, r: number, a: number): Pt => ({
+  x: x + Math.cos(a) * r,
+  y: y + Math.sin(a) * r,
+});
+/** A point on the rim of a round thing lying flat, `r` across half of it. */
+export const onDisc = (x: number, y: number, r: number, a: number): Pt => ({
   x: x + Math.cos(a) * r,
   y: y + Math.sin(a) * r * SQ,
 });
@@ -124,7 +134,7 @@ export function footShade(
       .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, w > 60 ? 40 : 18);
 }
 
-/** A whole ring on the floor, round at any size (an area's edge). */
+/** A whole ring on the floor, a true circle at any size (an area's edge). */
 export function floorRing(
   g: G,
   at: Pt,
@@ -138,33 +148,39 @@ export function floorRing(
     at.x,
     at.y,
     r * 2,
-    r * 2 * SQ,
+    r * 2,
     r > 60 ? 64 : 32,
   );
 }
 
+/** A band from angle `a0` to `a1`, its points placed by `onRing` or `onDisc`. */
+const arcAlong =
+  (point: typeof onRing) =>
+  (
+    g: G,
+    x: number,
+    y: number,
+    r: number,
+    a0: number,
+    a1: number,
+    width: number,
+    color: number,
+    alpha: number,
+    /** How far apart its points are: closer for a small arc seen near. */
+    every = 16,
+  ) => {
+    if (alpha <= 0 || a1 - a0 < 0.01) return;
+    const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
+    g.lineStyle(width, color, alpha).strokePoints(
+      Array.from({ length: n + 1 }, (_, i) =>
+        point(x, y, r, a0 + ((a1 - a0) * i) / n),
+      ),
+    );
+  };
 /** A band on the floor from angle `a0` to `a1`, for shades and grooves. */
-export function floorArc(
-  g: G,
-  x: number,
-  y: number,
-  r: number,
-  a0: number,
-  a1: number,
-  width: number,
-  color: number,
-  alpha: number,
-  /** How far apart its points are: closer for a small arc seen near. */
-  every = 16,
-) {
-  if (alpha <= 0 || a1 - a0 < 0.01) return;
-  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
-  g.lineStyle(width, color, alpha).strokePoints(
-    Array.from({ length: n + 1 }, (_, i) =>
-      onRing(x, y, r, a0 + ((a1 - a0) * i) / n),
-    ),
-  );
-}
+export const floorArc = arcAlong(onRing);
+/** The same round a thing lying flat: a ripple, a flower's rim. */
+export const discArc = arcAlong(onDisc);
 
 /**
  * A broad see-through band on the floor from one angle to the other, whole: a

@@ -104,6 +104,25 @@ offset. Paws are read off the arms as they are drawn (`pawSpots`,
 `champion-redesign/plush/arm-poses.ts`), so an arm that rests another way takes
 its moves along; every other point is measured on the art.
 
+### True circles
+
+The server measures every hit as a true circle, and the court is drawn as far
+across as down. So whatever tells a player where a move reaches is a true circle
+too, big or small: its edge, its wash, and what fills it out to that edge
+(Aftershock's plates, Leaf Storm's blades, Electromagnet's sparks). They used to
+be drawn 0.82 as high as wide, and somebody straight above or below was hit up
+to 56 px outside the mark.
+
+- **An area or a distance on the court:** `onRing`, `floorRing`, `floorArc`,
+  `floorEdge`, `lightPool`. All true circles.
+- **A round thing lying flat** (a hole, a puddle, a flower, a dial, a scorch, a
+  foot ring, a shadow): `onDisc` and `discArc`, squashed by `SQ`. It says
+  nothing about who is hit.
+
+`tests/unit/true-circles.test.ts` draws every champion's moves and fails on a
+round as wide as something the move hits that isn't as high. A new mark on the
+floor that it can't see (a cord, a wave) is named there with the reason.
+
 ## Legendary skins' own victories
 
 A Legendary skin brings a victory of its own, which plays where its winner
