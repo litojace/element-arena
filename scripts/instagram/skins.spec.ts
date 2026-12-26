@@ -27,7 +27,13 @@ const FPS = 30;
 const STEP = 32;
 /** The part of the 2000 x 2500 window kept: the fighter, its circle and
  * what rises above it, clear of the Lobby bar at the top (CSS pixels). */
-const CLIP = { x: 400, y: 200, width: 1200, height: 1500 };
+const CLIP = process.env.REEL_CLIP
+  ? // A wider box for scenes that reach further (the Mythic scenes of
+    // claude/mythic-scenes: Goldmend's moon jar and mended plate), still 4:5.
+    (([x, y, width, height]) => ({ x, y, width, height }))(
+      process.env.REEL_CLIP.split(",").map(Number),
+    )
+  : { x: 400, y: 200, width: 1200, height: 1500 };
 /** The skins on the Reel: [skin, its fighter], as on post 8. REEL_SKINS
  * ("skin:fighter,skin:fighter") records another set for another Reel
  * (make-reel.py's REEL presets). */
