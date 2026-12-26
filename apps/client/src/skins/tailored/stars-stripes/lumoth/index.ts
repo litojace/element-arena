@@ -143,8 +143,9 @@ const apron = (k: Kit, dir: RedesignView) => {
       `${smooth(run, false)}Z`,
       clothFill(k, "apron", WHITE, [x - half, 144, x + half, 162]),
       "",
-      { extra: ` stroke="${WHITE.deep}" stroke-width="1.4"` },
+      { outline: "" },
     ) +
+    line(smooth(run, false), WHITE.deep, 1.4) +
     group(
       cherries,
       `translate(${x} 154) scale(${dir === "left" ? 0.9 : 1.1} 1.1)`,
