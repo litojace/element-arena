@@ -1,15 +1,13 @@
-import { flat, line, type Pt } from "../../../../champion-redesign/kit";
+import { line, type Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { hakama, type Hakama } from "../../hakama";
 import type { Kit, TailorView } from "../../types";
 import {
   haori,
-  HAORI_HEM,
-  ROUND,
-  sideOf,
+  hemShade,
+  HAKAMA_UNDER,
   underKimono,
   type Haori,
-  type Side,
   type UnderKimono,
 } from "../haori";
 import { hempLeaves } from "../patterns";
@@ -19,18 +17,10 @@ import { CREAM, INK, MOSS, NIGHT, RUSSET, SHADE } from "./cloth";
  * A tea master's dress: a cream kimono crossed left over right, a hakama
  * woven in hemp leaves, and over them a haori.
  */
-const HAKAMA: Record<Side, string> = {
-  front:
-    "M71 141Q100 149 129 141Q132 154 135.6 167Q118 173.6 100 173.6Q82 173.6 64.4 167Q68 154 71 141Z",
-  side: "M73.6 141Q100 149 129.6 141Q133 154 136.4 167Q118 173.4 101 173.4Q83 173.4 66 167Q70 154 73.6 141Z",
-};
 const WIDE_TROUSERS: Hakama = {
   cloth: NIGHT,
   ink: INK,
-  cut: HAKAMA,
-  on: ROUND,
-  from: 143,
-  to: 168,
+  ...HAKAMA_UNDER,
   under: CREAM.base,
   worked: (on) =>
     line(
@@ -68,11 +58,7 @@ export const teaDress = (view: TailorView) => (k: Kit) => {
     (dir === "up"
       ? ""
       : silkSquare(k, dir === "left" ? [93, 148] : [110, 148])) +
-    flat(
-      ROUND[sideOf(dir)].band(HAORI_HEM - 4, HAORI_HEM + 6),
-      NIGHT.deep,
-      0.4,
-    ) +
+    hemShade(dir, NIGHT) +
     haori(k, dir, COAT)
   );
 };

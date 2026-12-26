@@ -1,4 +1,10 @@
-import { line, path, smooth, type Pt } from "../../../champion-redesign/kit";
+import {
+  flat,
+  line,
+  path,
+  smooth,
+  type Pt,
+} from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { collarBand } from "../collar-band";
 import { crossedFront } from "../crossed-front";
@@ -6,6 +12,7 @@ import { drape, type Drape } from "../drape";
 import { twistedCord } from "../edging";
 import { clothFill, type Fabric } from "../fabric";
 import { fading, fold, headShade, hem, seam } from "../folds";
+import type { Hakama } from "../hakama";
 import type { Kit, TailorView } from "../types";
 
 /**
@@ -52,8 +59,7 @@ const OPEN = {
     [-0.16, -0.24],
   ],
 } as const;
-export const HAORI_HEM = 158;
-const HEM = HAORI_HEM;
+const HEM = 158;
 const edge = (on: Drape, [top, foot]: readonly [number, number]) =>
   [0, 0.35, 0.7, 1].map((t): Pt => {
     const { x, y } = on.spot(top + (foot - top) * t, 107 + (HEM + 2 - 107) * t);
@@ -175,3 +181,18 @@ export const underKimono = (
         }) + headShade(k, cloth, shade),
         { outline: "" },
       );
+
+/** The hakama worn under it, cut to spread past its hem; its cloth is the dress's own. */
+export const HAKAMA_UNDER: Pick<Hakama, "cut" | "on" | "from" | "to"> = {
+  cut: {
+    front:
+      "M71 141Q100 149 129 141Q132 154 135.6 167Q118 173.6 100 173.6Q82 173.6 64.4 167Q68 154 71 141Z",
+    side: "M73.6 141Q100 149 129.6 141Q133 154 136.4 167Q118 173.4 101 173.4Q83 173.4 66 167Q70 154 73.6 141Z",
+  },
+  on: ROUND,
+  from: 143,
+  to: 168,
+};
+/** What the haori's hem lays on it. */
+export const hemShade = (dir: RedesignView, { deep }: Fabric) =>
+  flat(ROUND[sideOf(dir)].band(HEM - 4, HEM + 6), deep, 0.4);
