@@ -1,11 +1,13 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
+import { clothFill } from "../../fabric";
+import { fold, hem } from "../../folds";
 import { woundCloth, type WoundBand } from "../../props/wound-cloth";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { beads, gloss, goldLine, tile } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
 import { steam, yuzu } from "./sun";
-import { INK, WARE } from "./ware";
+import { INK, LINEN, ROSE, WARE } from "./ware";
 
 /**
  * A bath towel wound round its head, a bowl set down on the towel, and the sun
@@ -76,6 +78,44 @@ const TOWEL: Record<TailorView["dir"], Omit<WoundBand, "turns" | "tones">> = {
     ],
   },
 };
+/** The end of the towel, let down over the nape: striped, with a sun on it. */
+const END: Partial<Record<TailorView["dir"], { cloth: string; hem: string }>> =
+  {
+    left: {
+      cloth:
+        "M113 74Q124 80 132 92L137.6 114Q130 119.6 121 116.6Q120 96 113 74Z",
+      hem: "M137.6 114Q130 119.6 121 116.6",
+    },
+    up: {
+      cloth: "M80 84H120Q122 101 125 116Q100 123 75 116Q78 101 80 84Z",
+      hem: "M125 116Q100 123 75 116",
+    },
+  };
+const towelEnd = (k: Kit, dir: TailorView["dir"]) => {
+  const end = END[dir];
+  if (!end) return "";
+  return k.form(
+    end.cloth,
+    clothFill(k, "end", LINEN, [78, 86, 124, 118]),
+    (dir === "up"
+      ? fold(
+          k,
+          "endfold",
+          [
+            [112, 84],
+            [114, 102],
+            [117, 120],
+          ],
+          9,
+          LINEN,
+          { depth: 0.7 },
+        )
+      : "") +
+      group(line(end.hem, ROSE.base, 6.4), "translate(0 -5)") +
+      hem(end.hem, LINEN, WARE.glaze, WARE.pool, 3) +
+      (dir === "up" ? group(yuzu(k, "endsun", 7), "translate(100 101)") : ""),
+  );
+};
 const BOWL =
     "M-31 0Q0 11 31 0Q30 16 17 23L15 29Q0 33 -15 29L-17 23Q-30 16 -31 0Z",
   MOUTH = "M-31 0Q-30 -9 0 -9Q30 -9 31 0Q0 11 -31 0Z",
@@ -138,6 +178,7 @@ const glory = (k: Kit, stage: number) =>
 export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
   head: {
     over: (k) =>
+      towelEnd(k, dir) +
       woundCloth(k, "towel", { ...TOWEL[dir], turns: 3, tones: TONES }) +
       group(
         steam("M-28 -8Q-34 -12 -29 -17Q-25 -21 -30 -25", 2.6) +
