@@ -481,7 +481,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static.text": "Bạc hà và trắng",
   "shop.skin.voltkit-snowcap": "Mũ Tuyết",
   "shop.skin.voltkit-snowcap.text":
-    "Lông phủ sương và bịt tai; lướt là để lại bông tuyết",
+    "Áo phao gi-lê xanh băng và bịt tai lông xù; lướt là để lại bông tuyết",
   "shop.skin.voltkit-kite-runner": "Thả Diều",
   "shop.skin.voltkit-kite-runner.text":
     "Sọc diều giấy và dải ruy băng bay theo; lướt là tung hoa giấy",
@@ -504,7 +504,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-chili-pepper.text":
     "Đỏ bóng với cuống xanh; lướt là phun gia vị",
   "shop.skin.cindrake-blue-flame": "Lửa Xanh",
-  "shop.skin.cindrake-blue-flame.text": "Mào xanh mát lạnh và chiêu trắng rực",
+  "shop.skin.cindrake-blue-flame.text":
+    "Mào xanh mát lạnh, áo khoác viền lông và chiêu trắng rực",
   "shop.skin.cindrake-volcano-forge": "Lò Rèn Núi Lửa",
   "shop.skin.cindrake-volcano-forge.text":
     "Kính thợ rèn và kim loại nóng chảy; trúng đòn tóe lửa đe",
@@ -599,7 +600,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai.text":
     "Cây bonsai tí hon trên đầu; lướt là lá rơi",
   "shop.skin.terradon-snowball": "Quả Cầu Tuyết",
-  "shop.skin.terradon-snowball.text": "Mai phủ tuyết và khăn len",
+  "shop.skin.terradon-snowball.text":
+    "Áo lông cừu tròn vo như cục tuyết và khăn len dày",
   "shop.skin.terradon-geode": "Hốc Tinh Thể",
   "shop.skin.terradon-geode.text":
     "Vết nứt thạch anh tím phát sáng; cột pha lê và động đất",
@@ -640,7 +642,7 @@ const lines: Lines<typeof shop> = {
     "Đỏ may mắn với đuôi viền vàng; lướt là nổ hoa giấy",
   "shop.skin.coilemur-frost-fuse": "Ngòi Băng",
   "shop.skin.coilemur-frost-fuse.text":
-    "Lông băng giá và mũ len quả bông; lướt là để lại bông tuyết",
+    "Áo len xanh băng và mũ len quả bông; lướt là để lại bông tuyết",
   "shop.skin.coilemur-tesla-coil": "Cuộn Tesla",
   "shop.skin.coilemur-tesla-coil.text":
     "Lông xám thép với mạch phát sáng, chiêu xanh ngọc và xung điện lách tách",
@@ -682,7 +684,7 @@ const lines: Lines<typeof shop> = {
     "Hồng cánh hoa với đóa sen; lướt là cánh hoa tung bay",
   "shop.skin.glacelle-snow-globe": "Quả Cầu Tuyết",
   "shop.skin.glacelle-snow-globe.text":
-    "Tuyết bay trong thân thủy tinh; lướt là để lại bông tuyết",
+    "Áo choàng viền tuyết trên thân thủy tinh; lướt là để lại bông tuyết",
   "shop.skin.glacelle-deep-glow": "Ánh Biển Sâu",
   "shop.skin.glacelle-deep-glow.text":
     "Thân vực thẳm đốm neon và chiêu hồng tím",
@@ -703,7 +705,7 @@ const lines: Lines<typeof shop> = {
     "Mũ cung thủ cắm lông và cánh sọc; lướt là để lại bụi vàng",
   "shop.skin.halcyra-winter-plume": "Lông Vũ Mùa Đông",
   "shop.skin.halcyra-winter-plume.text":
-    "Lông trắng sương và bịt tai; lướt là để lại bông tuyết",
+    "Áo phao chần hình lông vũ và bịt tai len; lướt là để lại bông tuyết",
   "shop.skin.halcyra-paper-crane": "Hạc Giấy",
   "shop.skin.halcyra-paper-crane.text":
     "Lông giấy gấp, chiêu đỏ thẫm và mào lấp lánh",
@@ -724,7 +726,7 @@ const lines: Lines<typeof shop> = {
     "Khăn gấp và sọc hơi nước; lướt là thổi bong bóng",
   "shop.skin.sunbara-snow-day": "Ngày Tuyết",
   "shop.skin.sunbara-snow-day.text":
-    "Lông phủ tuyết và khăn len; lướt là để lại bông tuyết",
+    "Áo măng tô nâu cài khuy gỗ và khăn đỏ to bản; lướt là để lại bông tuyết",
   "shop.skin.sunbara-sunflower": "Hướng Dương",
   "shop.skin.sunbara-sunflower.text":
     "Đóa hướng dương, chiêu vàng óng và ánh lấp lánh",
@@ -765,7 +767,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-mushroom-hollow.text": "Mũ nấm chấm bi; lướt là lá rơi",
   "shop.skin.wombolder-snowplough": "Xe Ủi Tuyết",
   "shop.skin.wombolder-snowplough.text":
-    "Lông phủ sương và mũ len quả bông; lướt là tung tuyết",
+    "Áo khoác len dày cộp và mũ len quả bông; lướt là tung tuyết",
   "shop.skin.wombolder-gold-rush": "Cơn Sốt Vàng",
   "shop.skin.wombolder-gold-rush.text":
     "Mũ đèn thợ mỏ, lông vân vàng và chiêu vàng óng",
@@ -827,7 +829,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-acorn-nap.text": "Mũ quả sồi để ngủ trưa; lướt là lá rơi",
   "shop.skin.mossloth-cozy-knit": "Len Ấm Áp",
   "shop.skin.mossloth-cozy-knit.text":
-    "Khăn len trên bộ lông phủ sương; lướt là để lại bông tuyết",
+    "Áo len cardigan rộng rinh và khăn đỏ dài; lướt là để lại bông tuyết",
   "shop.skin.mossloth-bonsai-keeper": "Người Giữ Bonsai",
   "shop.skin.mossloth-bonsai-keeper.text":
     "Cây bonsai nhỏ trên đầu, chiêu hoa nở và ánh lung linh",

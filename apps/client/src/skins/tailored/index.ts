@@ -55,6 +55,7 @@ import { VOLTKIT } from "./costumes/voltkit";
 import { WOMBOLDER } from "./costumes/wombolder";
 import { SUN_DYNASTY } from "./sun-dynasty";
 import { NOVA_VANGUARD } from "./nova-vanguard";
+import { RARE_WINTER } from "./rare-winter";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -119,5 +120,6 @@ for (const [skin, costume] of Object.entries({
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
   ...GRAND_PRIX,
+  ...RARE_WINTER,
 }))
   offerTailored(skin, costume);

@@ -4,6 +4,7 @@ import type { RedesignView } from "../../../champion-redesign/registry";
 import { sideOf } from "../alma-mexicana/garment";
 import type { Drape } from "../drape";
 import { fabric } from "../fabric";
+import { fold } from "../folds";
 import { cutTo } from "../nova-vanguard/kit/cuts";
 import { endingAt, pairOfSleeves } from "../pair-of-sleeves";
 import type { Kit, TailoredCostume } from "../types";
@@ -11,14 +12,21 @@ import { RED } from "./kit/cloth";
 import { pile } from "./kit/fluff";
 import { knitRoll } from "./kit/knit";
 import { puffed } from "./kit/puffed";
-import { scarfEnd, scarfLoop, underChin, type Yarn } from "./kit/scarf";
+import {
+  roundNeck,
+  scarfEnd,
+  scarfLoop,
+  underChin,
+  type Yarn,
+} from "./kit/scarf";
 
 const INK = "#3a4a5a";
 const FLEECE = fabric("cotton", "#eef4fc", {
     light: "#ffffff",
-    deep: "#9cb2cf",
+    deep: "#7fa6d8",
   }),
-  RIB = fabric("cotton", "#c9dbee", { light: "#f6fbff", deep: "#7892b4" });
+  RIB = fabric("cotton", "#93bdea", { light: "#e2f2ff", deep: "#4a78b4" });
+const RIBBED = [1.5, 3] as const;
 const BALL = cutTo({ hem: 155, wide: [31, 30.4], sag: 6 });
 const { front, side, far } = ARM_POSES.terradon;
 const LONG = 0.62;
@@ -27,7 +35,7 @@ const sleeves = pairOfSleeves(
     fabric: FLEECE,
     ink: INK,
     ease: [3.4, 5, 3],
-    cuff: { fabric: RIB, share: 0.16, line: RIB.deep },
+    cuff: { fabric: RIB, share: 0.24, line: RIB.deep },
     worn: (spots) =>
       pile(
         spots
@@ -62,8 +70,16 @@ const pullover = (k: Kit, dir: RedesignView) =>
     seams: [115, 155],
     swell: 6.6,
     sleeved: true,
-    worn: (_, on) => pile(curls(on), FLEECE),
-  }) + knitRoll(BALL.on[sideOf(dir)].level(154.4), RIB, INK, 6.4);
+    worn: (kit, on) =>
+      [-0.66, 0.6]
+        .map((u, i) =>
+          fold(kit, `b${i}`, on.down(u, 126, 158), 13, FLEECE, { depth: 0.45 }),
+        )
+        .join("") + pile(curls(on), FLEECE),
+  }) +
+  knitRoll(BALL.on[sideOf(dir)].level(154.4), RIB, INK, 7.4, RIBBED) +
+  // Its collar shows under the scarf.
+  knitRoll(roundNeck(dir, 6.4, -1.4), RIB, INK, 6.4, RIBBED);
 
 /**
  * Its belly below the hem. The rest of its own body comes off with the mossy

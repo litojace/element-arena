@@ -985,7 +985,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowcap",
     "Snowcap",
     "rare",
-    "Frosty fur and earmuffs; dashing leaves snowflakes",
+    "A puffy ice-blue vest and fleecy earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1037,7 +1037,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "blue-flame",
     "Blue Flame",
     "rare",
-    "A cool blue crest and white-hot skills",
+    "A cool blue crest, a fleecy jacket and white-hot skills",
     "winter",
   ),
   skin(
@@ -1275,7 +1275,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowball",
     "Snowball",
     "rare",
-    "A snowy shell and a knitted scarf",
+    "A fleece as round as a snowball and a thick knitted scarf",
     "winter",
   ),
   skin(
@@ -1394,7 +1394,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "frost-fuse",
     "Frost Fuse",
     "rare",
-    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
+    "A frosty wool sweater and a pom-pom hat; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1482,7 +1482,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-globe",
     "Snow Globe",
     "rare",
-    "Snow drifting inside a glassy body; dashing leaves snowflakes",
+    "A snow-hemmed cape on a glassy body; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1532,7 +1532,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "winter-plume",
     "Winter Plume",
     "rare",
-    "Frost-white feathers and earmuffs; dashing leaves snowflakes",
+    "A feather-quilted jacket and knitted earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1576,7 +1576,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-day",
     "Snow Day",
     "rare",
-    "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
+    "A camel duffel coat and a wide red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1676,7 +1676,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowplough",
     "Snowplough",
     "rare",
-    "Frosted fur and a pom-pom hat; dashing kicks up snow",
+    "A stout wool coat and a pom-pom hat; dashing kicks up snow",
     "winter",
   ),
   skin(
@@ -1820,7 +1820,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "cozy-knit",
     "Cozy Knit",
     "rare",
-    "A knitted scarf over frosty fur; dashing leaves snowflakes",
+    "A big comfy cardigan and a long red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(

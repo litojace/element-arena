@@ -479,7 +479,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static": "민트 스태틱",
   "shop.skin.voltkit-mint-static.text": "민트와 화이트",
   "shop.skin.voltkit-snowcap": "스노캡",
-  "shop.skin.voltkit-snowcap.text": "서리 털과 귀마개, 대시하면 눈송이",
+  "shop.skin.voltkit-snowcap.text":
+    "얼음빛 패딩 조끼와 뽀글이 귀마개, 대시하면 눈송이",
   "shop.skin.voltkit-kite-runner": "연날리기",
   "shop.skin.voltkit-kite-runner.text":
     "종이 연 줄무늬와 휘날리는 리본, 대시하면 색종이",
@@ -502,7 +503,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-chili-pepper.text":
     "반짝이는 빨강에 초록 꼭지, 대시하면 매콤한 향신료",
   "shop.skin.cindrake-blue-flame": "파란 불꽃",
-  "shop.skin.cindrake-blue-flame.text": "시원한 파란 볏과 백열 스킬",
+  "shop.skin.cindrake-blue-flame.text":
+    "시원한 파란 볏, 뽀글이 재킷, 백열 스킬",
   "shop.skin.cindrake-volcano-forge": "화산 대장간",
   "shop.skin.cindrake-volcano-forge.text":
     "대장장이 고글과 녹은 금속, 타격하면 모루 불꽃",
@@ -594,7 +596,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai.text":
     "머리 위 작은 분재, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.terradon-snowball": "눈뭉치",
-  "shop.skin.terradon-snowball.text": "눈 등딱지와 니트 목도리",
+  "shop.skin.terradon-snowball.text":
+    "눈뭉치처럼 동글동글한 플리스와 도톰한 니트 목도리",
   "shop.skin.terradon-geode": "정동석",
   "shop.skin.terradon-geode.text": "빛나는 자수정 틈, 수정 기둥과 지진",
   "shop.skin.terradon-tank-mk2": "탱크 Mk II",
@@ -631,7 +634,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-firecracker.text":
     "행운의 빨강에 금빛 줄무늬 꼬리, 대시하면 색종이가 팡",
   "shop.skin.coilemur-frost-fuse": "서리 도화선",
-  "shop.skin.coilemur-frost-fuse.text": "얼음 털과 방울 모자, 대시하면 눈송이",
+  "shop.skin.coilemur-frost-fuse.text":
+    "얼음빛 스웨터와 방울 모자, 대시하면 눈송이",
   "shop.skin.coilemur-tesla-coil": "테슬라 코일",
   "shop.skin.coilemur-tesla-coil.text":
     "빛나는 회로의 건메탈 털, 청록 스킬과 찌릿찌릿 전기",
@@ -672,7 +676,7 @@ const lines: Lines<typeof shop> = {
     "꽃잎 핑크에 연꽃, 대시하면 꽃잎이 흩날려요",
   "shop.skin.glacelle-snow-globe": "스노볼",
   "shop.skin.glacelle-snow-globe.text":
-    "유리 몸 안에 눈이 펑펑, 대시하면 눈송이",
+    "유리 몸에 눈 테두리 망토, 대시하면 눈송이",
   "shop.skin.glacelle-deep-glow": "심해의 빛",
   "shop.skin.glacelle-deep-glow.text": "네온 반점의 심해 몸과 마젠타 스킬",
   "shop.skin.glacelle-cryo-unit": "크라이오 유닛",
@@ -691,7 +695,7 @@ const lines: Lines<typeof shop> = {
     "깃털 달린 궁수 모자와 줄무늬 날개, 대시하면 금가루",
   "shop.skin.halcyra-winter-plume": "겨울 깃털",
   "shop.skin.halcyra-winter-plume.text":
-    "서리처럼 하얀 깃털과 귀마개, 대시하면 눈송이",
+    "깃털 무늬 패딩과 니트 귀마개, 대시하면 눈송이",
   "shop.skin.halcyra-paper-crane": "종이학",
   "shop.skin.halcyra-paper-crane.text":
     "종이접기 깃털, 진홍 스킬과 반짝이는 볏",
@@ -710,7 +714,7 @@ const lines: Lines<typeof shop> = {
     "개어 올린 수건과 김 서린 줄무늬, 대시하면 거품이 보글보글",
   "shop.skin.sunbara-snow-day": "눈 오는 날",
   "shop.skin.sunbara-snow-day.text":
-    "눈 덮인 털과 니트 목도리, 대시하면 눈송이",
+    "카멜색 더플코트와 넓은 빨간 목도리, 대시하면 눈송이",
   "shop.skin.sunbara-sunflower": "해바라기",
   "shop.skin.sunbara-sunflower.text": "해바라기 꽃, 금빛 스킬과 반짝임",
   "shop.skin.sunbara-solar-mech": "솔라 메카",
@@ -748,7 +752,7 @@ const lines: Lines<typeof shop> = {
     "물방울무늬 버섯 모자, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.wombolder-snowplough": "제설차",
   "shop.skin.wombolder-snowplough.text":
-    "서리 털과 방울 모자, 대시하면 눈을 팍팍",
+    "든든한 울 코트와 방울 모자, 대시하면 눈을 팍팍",
   "shop.skin.wombolder-gold-rush": "골드러시",
   "shop.skin.wombolder-gold-rush.text": "광부 램프 헬멧, 금맥 털과 금빛 스킬",
   "shop.skin.wombolder-bulldozer": "불도저",
@@ -805,7 +809,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-acorn-nap.text":
     "낮잠용 도토리 모자, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.mossloth-cozy-knit": "포근 니트",
-  "shop.skin.mossloth-cozy-knit.text": "서리 털에 니트 목도리, 대시하면 눈송이",
+  "shop.skin.mossloth-cozy-knit.text":
+    "넉넉한 카디건과 긴 빨간 목도리, 대시하면 눈송이",
   "shop.skin.mossloth-bonsai-keeper": "분재 지킴이",
   "shop.skin.mossloth-bonsai-keeper.text":
     "머리 위 작은 분재, 꽃 스킬과 은은한 반짝임",

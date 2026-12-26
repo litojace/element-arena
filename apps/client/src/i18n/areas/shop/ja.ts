@@ -481,7 +481,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static.text": "ミントと白",
   "shop.skin.voltkit-snowcap": "スノーキャップ",
   "shop.skin.voltkit-snowcap.text":
-    "霜の毛並みとイヤーマフ。ダッシュで雪の結晶",
+    "氷色のもこもこベストとふわふわイヤーマフ。ダッシュで雪の結晶",
   "shop.skin.voltkit-kite-runner": "凧あげ",
   "shop.skin.voltkit-kite-runner.text":
     "紙凧のしま模様となびくリボン。ダッシュで紙吹雪",
@@ -504,7 +504,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-chili-pepper.text":
     "つやつやの赤に緑のヘタ。ダッシュでスパイスがふわっ",
   "shop.skin.cindrake-blue-flame": "青い炎",
-  "shop.skin.cindrake-blue-flame.text": "クールな青いトサカと白熱のスキル",
+  "shop.skin.cindrake-blue-flame.text":
+    "クールな青いトサカ、ふわふわ縁のジャケット、白熱のスキル",
   "shop.skin.cindrake-volcano-forge": "火山の鍛冶場",
   "shop.skin.cindrake-volcano-forge.text":
     "鍛冶屋のゴーグルと溶けた金属。ヒットで金床の火花",
@@ -597,7 +598,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai.text":
     "頭にちっちゃな盆栽。ダッシュで葉っぱが落ちる",
   "shop.skin.terradon-snowball": "雪玉",
-  "shop.skin.terradon-snowball.text": "雪の甲羅とニットのマフラー",
+  "shop.skin.terradon-snowball.text":
+    "雪玉みたいにまんまるのフリースと厚手のマフラー",
   "shop.skin.terradon-geode": "ジオード",
   "shop.skin.terradon-geode.text": "光るアメジストの割れ目。水晶の柱と地震",
   "shop.skin.terradon-tank-mk2": "タンク Mk II",
@@ -636,7 +638,7 @@ const lines: Lines<typeof shop> = {
     "縁起のいい赤に金のしましっぽ。ダッシュで紙吹雪がパン",
   "shop.skin.coilemur-frost-fuse": "霜の導火線",
   "shop.skin.coilemur-frost-fuse.text":
-    "氷の毛並みとポンポン帽。ダッシュで雪の結晶",
+    "氷色のセーターとポンポン帽。ダッシュで雪の結晶",
   "shop.skin.coilemur-tesla-coil": "テスラコイル",
   "shop.skin.coilemur-tesla-coil.text":
     "光る回路のガンメタル毛並み、ティールのスキルとパチパチの電撃",
@@ -677,7 +679,7 @@ const lines: Lines<typeof shop> = {
     "花びらピンクに蓮の花。ダッシュで花びらが散る",
   "shop.skin.glacelle-snow-globe": "スノードーム",
   "shop.skin.glacelle-snow-globe.text":
-    "ガラスの体の中で雪が舞う。ダッシュで雪の結晶",
+    "ガラスの体に雪ふちのケープ。ダッシュで雪の結晶",
   "shop.skin.glacelle-deep-glow": "深海の光",
   "shop.skin.glacelle-deep-glow.text":
     "ネオンの斑点の深海ボディとマゼンタのスキル",
@@ -697,7 +699,7 @@ const lines: Lines<typeof shop> = {
     "羽根付きの弓手帽としまの翼。ダッシュで金の粉",
   "shop.skin.halcyra-winter-plume": "冬の羽",
   "shop.skin.halcyra-winter-plume.text":
-    "霜白の羽とイヤーマフ。ダッシュで雪の結晶",
+    "羽根もようのダウンとニットのイヤーマフ。ダッシュで雪の結晶",
   "shop.skin.halcyra-paper-crane": "折り鶴",
   "shop.skin.halcyra-paper-crane.text":
     "折り紙の羽、深紅のスキルときらめくトサカ",
@@ -717,7 +719,7 @@ const lines: Lines<typeof shop> = {
     "たたんだタオルと湯気のしま。ダッシュで泡がぷくぷく",
   "shop.skin.sunbara-snow-day": "雪の日",
   "shop.skin.sunbara-snow-day.text":
-    "雪をかぶった毛並みとニットのマフラー。ダッシュで雪の結晶",
+    "キャメルのダッフルコートと幅広の赤いマフラー。ダッシュで雪の結晶",
   "shop.skin.sunbara-sunflower": "ひまわり",
   "shop.skin.sunbara-sunflower.text": "ひまわりの花、金色のスキルときらめき",
   "shop.skin.sunbara-solar-mech": "ソーラーメカ",
@@ -757,7 +759,7 @@ const lines: Lines<typeof shop> = {
     "水玉のきのこ帽。ダッシュで葉っぱが落ちる",
   "shop.skin.wombolder-snowplough": "除雪車",
   "shop.skin.wombolder-snowplough.text":
-    "霜の毛並みとポンポン帽。ダッシュで雪をけちらす",
+    "がっしりウールコートとポンポン帽。ダッシュで雪をけちらす",
   "shop.skin.wombolder-gold-rush": "ゴールドラッシュ",
   "shop.skin.wombolder-gold-rush.text":
     "鉱夫のランプヘルメット、金脈の毛並みと金色のスキル",
@@ -817,7 +819,7 @@ const lines: Lines<typeof shop> = {
     "昼寝用のどんぐり帽。ダッシュで葉っぱが落ちる",
   "shop.skin.mossloth-cozy-knit": "ぬくぬくニット",
   "shop.skin.mossloth-cozy-knit.text":
-    "霜の毛並みにニットのマフラー。ダッシュで雪の結晶",
+    "ゆるっと大きなカーディガンと長い赤マフラー。ダッシュで雪の結晶",
   "shop.skin.mossloth-bonsai-keeper": "盆栽の番人",
   "shop.skin.mossloth-bonsai-keeper.text":
     "頭に小さな盆栽、花のスキルとかすかなきらめき",
