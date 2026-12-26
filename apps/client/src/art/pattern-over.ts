@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { mirroredWhole, unmirrored } from "../animation/mirrored-art";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
@@ -9,6 +10,7 @@ import {
   type SkinArt,
 } from "../skins/skin-art";
 import { turnOver } from "../skins/one-side";
+import { tailoredFor } from "../skins/tailored/preview";
 import { faceCut } from "./face";
 import { costumeCut } from "./costume-cut";
 import { isLinePrint, withLines } from "../skins/line-prints";
@@ -59,6 +61,33 @@ const PATCHES: ReadonlySet<PatternKind> = new Set(["koi", "spots"]);
 const flood = (color: string) =>
   `<path d="M-40 -60H240V220H-40Z" fill="${color}"/>`;
 
+interface PatternOver {
+  id: CharacterId;
+  layers: Record<CreaturePart, string>;
+  pattern: NonNullable<SkinArt["pattern"]>;
+  look: { skin: string; stage?: number };
+  prefix: string;
+}
+
+/**
+ * A tailored costume's right view is its left one turned over, print and all,
+ * so that the two share their pictures (animation/mirrored-art.ts): the print
+ * is laid on the left's drawing of each part, and both are turned together.
+ * False, with nothing laid, when a part is no mirror of the left's.
+ */
+function layTurnedOver({ id, layers, pattern, look, prefix }: PatternOver) {
+  const parts = coveredParts(pattern).filter((part) => layers[part]),
+    left = { ...layers, eyes: unmirrored(layers.eyes) ?? layers.eyes };
+  for (const part of parts) {
+    const plain = unmirrored(layers[part]);
+    if (plain === null) return false;
+    left[part] = plain;
+  }
+  layPattern(id, left, pattern, look, prefix, "left");
+  for (const part of parts) layers[part] = mirroredWhole(left[part]);
+  return true;
+}
+
 /**
  * A skin's pattern laid over the parts it covers (all the body's by
  * default), each copy masked to its part's shape. A pattern that leaves the
@@ -73,6 +102,13 @@ export function layPattern(
   prefix: string,
   dir: Facing,
 ) {
+  if (
+    dir === "right" &&
+    redesignOf(id) &&
+    tailoredFor(look.skin) &&
+    layTurnedOver({ id, layers, pattern, look, prefix })
+  )
+    return;
   const { kind, color, color2, opacity = 0.6, avoidFace } = pattern;
   const stage = look.stage ?? 1;
   const covered = coveredParts(pattern);
