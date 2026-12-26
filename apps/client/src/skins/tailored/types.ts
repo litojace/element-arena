@@ -80,8 +80,8 @@ export interface TailoredCostume {
    */
   takesOff?: readonly CreaturePart[];
   /**
-   * In profile it covers the mark that only one side of the champion has
-   * (Pyranda's sweat drop, on its left temple). That is left out, and one
+   * In profile it covers what only one side of the champion has (Pyranda's
+   * sweat drop on its left temple, Halcyra's lens). That is left out, and one
    * picture serves both sides (animation/mirrored-art.ts).
    */
   sidesAlike?: boolean;

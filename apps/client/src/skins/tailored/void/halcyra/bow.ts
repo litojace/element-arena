@@ -103,7 +103,7 @@ export const back =
             )) +
         group(
           quiver(k) + bow(k),
-          "translate(126 0) scale(.5 1) translate(-100 0)",
+          "translate(126 7) scale(.5 .93) translate(-100 0)",
         ) +
         (stage > 1 ? cloak(k, "left") : "")
       : fromBehindToo(dir, onBack(k, stage));

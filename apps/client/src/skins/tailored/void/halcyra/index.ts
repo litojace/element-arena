@@ -21,6 +21,7 @@ export const NIGHTFEATHER: TailoredCostume = {
   whole: true,
   headdress: true,
   onShoulders: true,
+  sidesAlike: true,
   dress(view) {
     const side = view.dir === "left",
       collar = gorget(view, DUSK);
