@@ -1,4 +1,4 @@
-import type { RaidWarning } from "../../../packages/shared/src/raid";
+import type { RaidWarning } from "../../../../packages/shared/src/raid";
 
 /**
  * The most time between two landings of one volley, in seconds: embers land

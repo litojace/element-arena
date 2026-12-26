@@ -13,7 +13,7 @@
  * facings are mirrors. The face is never squashed: when the body squashes
  * and stretches, the face only moves with it, as one group.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import { nextFacing, turnToward } from "./boss-vector-grumble";
 import { running, runsNow } from "./boss-redesign/inkpurr/runs";
 import { risen } from "./boss-redesign/kit/riser";

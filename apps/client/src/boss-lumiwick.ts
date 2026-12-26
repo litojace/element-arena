@@ -9,7 +9,7 @@
  * a time read off the attack's warning (its windup) and its cast (the
  * follow-through), 8 facings from 5 drawn views plus mirrors.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ARM_POSE_NAMES,
   L_BOT,

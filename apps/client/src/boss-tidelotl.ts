@@ -9,7 +9,7 @@
  * through the facings smoothly: the facing it is leaving is drawn whole and
  * the next fades in over it.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ATTACH,
   BODY,

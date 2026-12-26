@@ -15,7 +15,7 @@
  * facings are mirrors. The face (eyes and mouth) rides on the head as one
  * group and is never squashed: only the body and shell squash.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import { nextFacing } from "./boss-vector-grumble";
 import { PRISM_COLORS } from "../../../packages/shared/src/raid-prismatail";
 import {

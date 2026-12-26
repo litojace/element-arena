@@ -1,5 +1,5 @@
 import { drawnAnew } from "./boss-skills/switch";
-import type { HurtCue } from "./boss-hurt";
+import type { HurtCue } from "./boss-life/hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,

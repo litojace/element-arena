@@ -13,7 +13,7 @@
  * The face is one group: the head, eyes, mouth, trunk and cap move, turn
  * and bob together and are never scaled, so nothing on the face drifts.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ATT,
   BOSS_SCALE,

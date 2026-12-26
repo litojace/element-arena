@@ -1,7 +1,7 @@
 import { BossPerformance } from "./boss-performance";
 import { BossFacing } from "./boss-facing";
-import { BossHurt } from "./boss-hurt";
-import { BossWindup } from "./boss-windup";
+import { BossHurt } from "./boss-life/hurt";
+import { BossWindup } from "./boss-life/windup";
 import { aimHeldAfter, bossSkillsOf } from "./boss-skills/switch";
 import type { Fighter, Snapshot } from "@arena/shared";
 

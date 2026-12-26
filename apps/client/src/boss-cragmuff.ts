@@ -9,7 +9,7 @@
  * all four), the fleece, the horns behind, the head, the eyes, the mouth and
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   BOSS_SCALE,
   FACING,

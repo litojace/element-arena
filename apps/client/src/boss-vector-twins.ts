@@ -14,7 +14,7 @@
  * Rig units: x right, y up, z towards the camera, from the floor under the
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
-import { showsHurt, type HurtCue } from "./boss-hurt";
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
