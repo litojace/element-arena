@@ -64,6 +64,12 @@ describe("a fight played to a script", () => {
     expect(press(0, 30).basic).toBe(false);
   });
 
+  it("turns to what it is told to look at, without a swing", () => {
+    const { press } = play([[{ at: 0, look: "p2" }], []]);
+    expect(press(0, 0)).toMatchObject({ aimX: 300, basic: false });
+    expect(press(0, 20)).toMatchObject({ aimX: 300, basic: false });
+  });
+
   it("says whom the script names that is not there", () => {
     const { press } = play([[{ at: 0, strike: "p9" }], []]);
     expect(() => press(0, 0)).toThrow('nobody called "p9"');

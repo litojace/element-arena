@@ -6,6 +6,7 @@
 import { token } from "../../tiktok/tokens";
 import { beatFrames, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
+import { CRAGMUFF_EDITS } from "./cragmuff-edit";
 import { FPS } from "./plan";
 import { RAID_FIGHTS } from "./raid-fights";
 import { PLAY_FREE, type Reel } from "./reel";
@@ -69,4 +70,8 @@ export const TRIALS: Record<string, Reel> = {
 };
 
 /** All that draw.ts, sound.spec.ts and edit.ts can make. */
-export const EDITS: Record<string, Reel> = { ...REELS, ...TRIALS };
+export const EDITS: Record<string, Reel> = {
+  ...REELS,
+  ...TRIALS,
+  ...CRAGMUFF_EDITS,
+};

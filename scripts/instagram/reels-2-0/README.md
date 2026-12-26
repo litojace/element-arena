@@ -73,6 +73,10 @@ and somebody comes with less health if it is to be knocked out (`health`,
 `falls`). `cast.ts` still refuses one that turns too much. Only the moves and
 dashes in the script are heard (`quiet.ts`).
 
+A fight's `path` moves its camera: a second, a place and how much of the world
+is in the picture, eased from one to the next. A line `stays` its seconds and
+fades; lay it on bare floor (`top`), never over a face or a stone.
+
 A white flash is a hit: where one move hits several, stand them so that it hits
 them one after the other. Courts with ice carry a runner past its goal.
 
@@ -85,6 +89,11 @@ npx tsx scripts/instagram/reels-2-0/draw.ts trial-cragmuff
 REELS=trial-cragmuff npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts sound.spec.ts
 npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 ```
+
+`cragmuff-reel.ts` is a whole Reel of one fight: two charges, two bonks. One
+staging, three cameras: wide, a tenth closer, and the cover's. `cragmuff-edit.ts`
+cuts the first two (`cragmuff-wide`, `cragmuff-close`). Cast it on a game with
+the fix that turns Cragmuff down its charge lane (#1790).
 
 ## Reel 1
 

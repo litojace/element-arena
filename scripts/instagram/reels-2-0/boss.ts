@@ -14,6 +14,8 @@ export type BossAttack = {
   kind: RaidAttack | "shield";
   /** Its first blow lands this many seconds into the filmed part. */
   lands: number;
+  /** Whom it goes for: the party's nth fighter (the first if left out). */
+  target?: number;
 };
 export type BossCue = {
   /** Its attacks, one after the other. */
@@ -24,6 +26,11 @@ export type BossCue = {
   facesUs?: true;
   /** Its attack carries it off that spot (a dive, a charge). */
   travels?: true;
+  /** The raid's chapter and tier, held through the shot: from chapter 2 at
+   * peril 3 Cragmuff turns a missed charge round (raid.ts chargeBack). */
+  chapter?: { phase: number; peril: number };
+  /** A run without a trait (a real run often has none; raid.ts raidTraitFor). */
+  plain?: true;
 };
 
 /** The raid's own rolls (its seed, its picks), the same ones for each seed. */
@@ -52,21 +59,27 @@ function hold(arena: any, { stands: [x, y] }: BossCue) {
     boss.y = y;
   });
 }
+/** Sets the raid to the scene's chapter, tier and (no) trait. */
+function chapter(arena: any, { chapter: c, plain }: BossCue) {
+  if (plain) arena.raid.trait = undefined;
+  if (!c) return;
+  arena.raid.phase = c.phase;
+  arena.raid.peril = c.peril;
+}
 function lookAtUs(arena: any) {
   for (const p of arena.players) if (p.raidBoss) p.angle = Math.PI / 2;
 }
 
-/** Starts the attack now, at the first seat; the seconds until it lands. */
-function begin(arena: any, { kind }: BossAttack): number {
+/** Starts the attack now, at its target; the seconds until it lands. */
+function begin(arena: any, { kind, target = 0 }: BossAttack): number {
   if (kind === "shield") {
     // The light has been held long enough: the raid's own code does the rest.
     arena.relayHold = () => 0;
     return 0;
   }
-  arena.startAttack(
-    kind,
-    arena.players.find((p: any) => !p.raidBoss),
-  );
+  const fighter = arena.players.filter((p: any) => !p.raidBoss)[target];
+  if (!fighter) throw new Error(`boss: no fighter ${target} for its "${kind}"`);
+  arena.startAttack(kind, fighter);
   const blows = arena.raid.warnings
     .filter((w: any) => w.kind === kind)
     .map((w: any) => w.at - arena.time);
@@ -83,6 +96,7 @@ export function bossOnCue(cue: BossCue, rehearsal: () => any) {
   const starts = cue.attacks.map((attack) => {
     const arena = rehearsal();
     hold(arena, cue);
+    chapter(arena, cue);
     return Math.round((attack.lands - begin(arena, attack)) * FPS);
   });
   return {
@@ -90,6 +104,7 @@ export function bossOnCue(cue: BossCue, rehearsal: () => any) {
     starts: Math.min(...starts),
     before(arena: any, frame: number) {
       arena.nextAttack = Infinity;
+      chapter(arena, cue);
       // One that travels stays put till its warning is over.
       if (!cue.travels || frame < Math.round(cue.attacks[0].lands * FPS))
         hold(arena, cue);
