@@ -96,6 +96,14 @@ const LESS: Record<string, number> = {
   "mossloth-stars-stripes up guitar": 0.05,
   // In the far paw from behind: its own wings are before most of it.
   "lumoth-nova-vanguard up lamp-staff": 0.03,
+  // The same wings hang before its jar.
+  "lumoth-abyssal-expedition up plankton-jar": 0.25,
+  // On an arm no longer than its own: from behind a membrane, a boulder, moss
+  // or a wing covers part of it.
+  "voltkit-abyssal-expedition up welding-torch": 0.56,
+  "wombolder-abyssal-expedition up hand-drill": 0.57,
+  "mossloth-abyssal-expedition up fishbowl": 0.44,
+  "cindrake-grand-prix up cup": 0.48,
   // On its palm: from behind, the skin it glides on hangs before it.
   "voltkit-nova-vanguard up parcel": 0.07,
   // Flat across its back, whole from behind: one end over the shoulder.
@@ -204,6 +212,12 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "pangrove-sky-pirates left ships-bell",
     "mossloth-sky-pirates left cocoa",
     "mossloth-sky-pirates up hammock",
+    "cindrake-grand-prix left cup",
+    "coilemur-grand-prix left wheel",
+    "pyranda-grand-prix down board",
+    "shadopus-grand-prix left tablet",
+    "pangrove-grand-prix left can",
+    "mossloth-grand-prix left flag",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     // Sun Dynasty, a line a held thing.
@@ -248,6 +262,15 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "halcyra-neon-campus left quiver",
     "sunbara-neon-campus down palette",
     "shadopus-neon-campus left magnifier",
+    // Abyssal Expedition, a line a held thing.
+    "voltkit-abyssal-expedition left welding-torch",
+    "lumoth-abyssal-expedition left plankton-jar",
+    "coilemur-abyssal-expedition left sea-cable",
+    "pyranda-abyssal-expedition down starfish",
+    "wombolder-abyssal-expedition left hand-drill",
+    "shadopus-abyssal-expedition down ships-wheel",
+    "pangrove-abyssal-expedition left hatch",
+    "mossloth-abyssal-expedition left fishbowl",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up tewak",
