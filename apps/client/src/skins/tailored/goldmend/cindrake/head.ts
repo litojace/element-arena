@@ -180,7 +180,7 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
             const [x, y] = onHalo(h, t, false);
             return group(
               tongue(k, `hf${i}`),
-              `translate(${x} ${y + 1}) rotate(${t * 26}) scale(.42 ${0.34 - Math.abs(t) * 0.05})`,
+              `translate(${x} ${y + 1}) rotate(${t * 26}) scale(.42 ${0.24 - Math.abs(t) * 0.03})`,
             );
           })
           .join("")) +

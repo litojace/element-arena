@@ -175,15 +175,15 @@ const kokoshnik = (k: Kit, { dir, stage }: TailorView) => {
 
 /** Its halo, from Stage II; at III wider, with more stones. */
 const HALO: Record<2 | 3, Halo> = {
-  2: { x: 100, y: 13.4, rx: 28, ry: 4, light: WARE.light, ink: INK },
-  3: { x: 100, y: 13.4, rx: 46, ry: 4, light: WARE.light, ink: INK },
+  2: { x: 100, y: 15, rx: 28, ry: 3, light: WARE.light, ink: INK },
+  3: { x: 100, y: 15, rx: 46, ry: 3, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, { dir, stage }: TailorView) => {
   const h = HALO[stage as 2 | 3];
   return group(
-    halo(h, 3.8) +
+    halo(h, 3) +
       (stage < 3 ? [-0.66, 0, 0.66] : [-0.84, -0.48, 0, 0.48, 0.84])
-        .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(h, t), t ? 2.8 : 3.4))
+        .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(h, t), t ? 2.6 : 3))
         .join(""),
     dir === "left" ? "translate(-4 0)" : "",
   );

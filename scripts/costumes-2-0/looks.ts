@@ -14,6 +14,9 @@ export const GROUPS = {
     "voltkit-goldmend",
     "mystowl-goldmend",
   ],
+  // Three a group: with the player's own, a court's row holds them all.
+  "void-knights-1": ["mystowl-oracle", "tidefin-moontide", "glacelle-polaris"],
+  "goldmend-1": ["cindrake-goldmend", "tidefin-goldmend", "glacelle-goldmend"],
 } as const satisfies Record<string, readonly string[]>;
 export type Group = keyof typeof GROUPS;
 export const championOf = (skin: string) =>

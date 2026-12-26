@@ -210,7 +210,7 @@ export const epaulets =
       : dir === "left"
         ? group(
             epaulet(k, "en", stage),
-            "translate(-8 9) rotate(40 128 122) scale(.96)",
+            "translate(134 131) rotate(84) scale(.8) translate(-128 -122)",
           )
         : epaulet(k, "er", stage) + mirrored(epaulet(k, "el", stage));
 

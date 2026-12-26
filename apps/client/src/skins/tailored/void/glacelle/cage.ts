@@ -193,6 +193,6 @@ export const shoulders =
       : dir === "left"
         ? group(
             shards(k, "sn", stage),
-            "translate(-7 9) rotate(40 128 122) scale(.96)",
+            "translate(134 131) rotate(84) scale(.8) translate(-128 -122)",
           )
         : shards(k, "sr", stage) + mirrored(shards(k, "sl", stage));
