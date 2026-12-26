@@ -996,6 +996,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         lands: (own?.length ?? down.at) * 1000,
         ends: ms,
         rise: down.rise * (at?.unit ?? 0),
+        clock: rig.clock,
       });
       if (at) {
         for (const { id } of middleScenes(quip.move))
