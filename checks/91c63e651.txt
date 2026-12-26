@@ -11,3 +11,5 @@ touched: exit 1 12:03
 every: exit 0 12:18
 match: exit 0 12:26
 story: exit 1 13:16
+why: exit 0 13:57
+stickers: exit 0 14:08
