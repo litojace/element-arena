@@ -49,8 +49,8 @@ interface Held {
   wrist: Pt;
 }
 const HELD: Record<"down" | "left", Held> = {
-  down: { float: [43.6, 144], paw: [53, 138], wrist: [60, 130.6] },
-  left: { float: [45, 145], paw: [54, 139], wrist: [61, 131] },
+  down: { float: [50.6, 141.2], paw: [60, 135.2], wrist: [67, 127.8] },
+  left: { float: [51.8, 142.2], paw: [60.8, 136.2], wrist: [67.8, 128.2] },
 };
 const float = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).

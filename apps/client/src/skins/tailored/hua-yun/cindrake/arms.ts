@@ -22,16 +22,16 @@ const sleeves = sleevesPawOut(
 );
 const HELD = {
   down: {
-    top: [35, 124],
-    foot: [62, 167],
-    paw: [54.6, 152],
-    wrist: [61, 140],
+    top: [42.1, 118.1],
+    foot: [69.1, 161.1],
+    paw: [61.7, 146.1],
+    wrist: [67.5, 134.9],
   },
   left: {
-    top: [30, 133],
-    foot: [64, 167],
-    paw: [52.6, 155],
-    wrist: [64, 140],
+    top: [38.4, 124.9],
+    foot: [72.4, 158.9],
+    paw: [61, 146.9],
+    wrist: [69.8, 135],
   },
 } as const;
 const pearl = (view: TailorView): TailoredLayers =>

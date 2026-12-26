@@ -28,22 +28,22 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    drum: [43, 129],
-    foot: [60, 160],
-    paw: [54.6, 151],
-    wrist: [61, 140],
+    drum: [49.5, 123.9],
+    foot: [66.5, 154.9],
+    paw: [61.1, 145.9],
+    wrist: [67.5, 134.9],
   },
   left: {
-    drum: [44, 132],
-    foot: [60, 162],
-    paw: [55, 153],
-    wrist: [64, 140],
+    drum: [50.2, 126.4],
+    foot: [66.2, 156.4],
+    paw: [61.2, 147.4],
+    wrist: [69.8, 135],
   },
   up: {
-    drum: [157, 129],
-    foot: [140, 160],
-    paw: [145.4, 151],
-    wrist: [139, 140],
+    drum: [150.5, 123.9],
+    foot: [133.5, 154.9],
+    paw: [138.9, 145.9],
+    wrist: [132.5, 134.9],
   },
 };
 const drum = (view: TailorView): TailoredLayers => {

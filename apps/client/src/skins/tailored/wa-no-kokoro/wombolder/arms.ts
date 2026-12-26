@@ -32,8 +32,8 @@ const sleeves = pairOfSleeves(SLEEVE, {
 });
 /** The doll stands on the open palm. */
 const DOLL: Record<"down" | "left", OnPalm> = {
-  down: { palm: [50, 153], wrist: [61, 139] },
-  left: { palm: [51, 153], wrist: [63, 139] },
+  down: { palm: [57, 147.3], wrist: [67.5, 133.9] },
+  left: { palm: [56.8, 148], wrist: [68.8, 134] },
 };
 /** From the middle of the doll down to where it stands. */
 const DOLL_TALL = 13;

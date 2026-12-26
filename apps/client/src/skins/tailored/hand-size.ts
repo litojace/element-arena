@@ -37,8 +37,19 @@ export const freePawWide = ({ id, arms }: Wearer): number => {
   return wideOf(raisedArm([0, 0], 0, 1, 0, size).spine);
 };
 
-/** A hand that closes on something is a little wider than one that hangs. */
-export const FIST_OVER_PAW = 1.16;
+/**
+ * A hand that closes on something is a little wider than one that hangs; a paw
+ * that is large already stays as it is, or it reads as a boxing glove. Between
+ * the two widths of the free paw the share falls evenly.
+ */
+export const FIST_OVER_PAW = { ordinary: 1.16, large: 1.04 };
+const FROM_WIDE = 15.6,
+  TO_WIDE = 17.4;
+export const fistOverPaw = (wide: number) => {
+  const { ordinary, large } = FIST_OVER_PAW,
+    t = Math.min(1, Math.max(0, (wide - FROM_WIDE) / (TO_WIDE - FROM_WIDE)));
+  return ordinary + (large - ordinary) * t;
+};
 /** How wide every hand of this kit is drawn, before it is sized. */
 export const DRAWN_WIDE = 16;
 /**
@@ -46,5 +57,7 @@ export const DRAWN_WIDE = 16;
  * champion alone (owner, 26 Dec 2026: the paw that holds looked small beside
  * the other), so no costume gives its hands a size.
  */
-export const handSize = (wearer: Wearer) =>
-  +((freePawWide(wearer) * FIST_OVER_PAW) / DRAWN_WIDE).toFixed(3);
+export const handSize = (wearer: Wearer) => {
+  const wide = freePawWide(wearer);
+  return +((wide * fistOverPaw(wide)) / DRAWN_WIDE).toFixed(3);
+};

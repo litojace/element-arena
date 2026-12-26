@@ -21,8 +21,8 @@ const sleeves = sleevesPawOut(
 );
 /** The bowl stands on the palm. */
 const HELD = {
-  down: { palm: [47, 151], wrist: [61, 140] },
-  left: { palm: [46, 152], wrist: [64, 139] },
+  down: { palm: [58.2, 142.5], wrist: [67.5, 134.9] },
+  left: { palm: [57.8, 143.2], wrist: [69.8, 134] },
 } as const;
 export const arms = (view: TailorView): TailoredLayers =>
   holding(

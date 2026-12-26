@@ -29,22 +29,22 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    drum: [39, 124],
-    foot: [60, 161],
-    paw: [54.4, 151],
-    wrist: [61, 140],
+    drum: [45.6, 118.8],
+    foot: [66.6, 155.8],
+    paw: [61, 145.8],
+    wrist: [67.5, 134.9],
   },
   left: {
-    drum: [43, 131],
-    foot: [60, 164],
-    paw: [54.6, 153],
-    wrist: [64, 140],
+    drum: [49.4, 125.3],
+    foot: [66.4, 158.3],
+    paw: [61, 147.3],
+    wrist: [69.8, 135],
   },
   up: {
-    drum: [161, 124],
-    foot: [140, 161],
-    paw: [145.6, 151],
-    wrist: [139, 140],
+    drum: [154.4, 118.8],
+    foot: [133.4, 155.8],
+    paw: [139, 145.8],
+    wrist: [132.5, 134.9],
   },
 };
 const painted = (k: Kit) =>

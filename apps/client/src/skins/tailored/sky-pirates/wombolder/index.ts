@@ -24,8 +24,8 @@ const held = hungInPaw(
   "balloon-anchor",
   PAW,
   {
-    down: { at: [52, 144], wrist: [61, 133] },
-    left: { at: [55, 145], wrist: [66, 133] },
+    down: { at: [58.5, 138.9], wrist: [67.5, 127.9] },
+    left: { at: [60.8, 140], wrist: [71.8, 128] },
   },
   balloonAnchor,
 );

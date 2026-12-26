@@ -29,18 +29,18 @@ export const OUT: Record<"front" | "side", SleevedArm> = {
   front: {
     spine: [
       [112, 119.6, 6.4],
-      [123, 122, 7.6],
-      [133, 129, 7.2],
-      [139, 139, 6],
+      [120.2, 121.4, 7.6],
+      [127.8, 126.7, 7.2],
+      [132.2, 134.2, 6],
     ],
     wrist: 1,
   },
   side: {
     spine: [
       [88, 119, 6.4],
-      [79, 122, 7],
-      [70, 128, 6.8],
-      [65, 137, 5.6],
+      [81.2, 121.2, 7],
+      [74.5, 125.8, 6.8],
+      [70.8, 132.5, 5.6],
     ],
     wrist: 1,
   },
@@ -63,8 +63,8 @@ const HELD: Record<RedesignView, Held> = {
 };
 /** The bowl stands on the open palm of the other. */
 const OFFERED: Record<"down" | "left", OnPalm> = {
-  down: { palm: [48, 154], wrist: [59.6, 138] },
-  left: { palm: [47, 155], wrist: [62, 137] },
+  down: { palm: [58.7, 144.6], wrist: [66.3, 133.2] },
+  left: { palm: [58.6, 144.7], wrist: [67.8, 132.5] },
 };
 /** From the middle of the bowl's mouth down to its foot. */
 const BOWL_TALL = 13.4;

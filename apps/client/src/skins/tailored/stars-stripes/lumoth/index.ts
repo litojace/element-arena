@@ -62,18 +62,18 @@ const sleeves = sleevesPawOut(
       front: {
         spine: [
           [112, 119.6, 6.2],
-          [123, 122.4, 7.2],
-          [132, 130, 6.8],
-          [138, 140, 5.8],
+          [120.2, 121.7, 7.2],
+          [127, 127.4, 6.8],
+          [131.5, 134.9, 5.8],
         ],
         wrist: 0.5,
       },
       side: {
         spine: [
           [88, 120, 6.2],
-          [79, 124, 6.8],
-          [70, 131, 6.6],
-          [65, 140, 5.4],
+          [81.2, 123, 6.8],
+          [74.5, 128.2, 6.6],
+          [70.8, 135, 5.4],
         ],
         wrist: 0.5,
       },
@@ -114,8 +114,8 @@ const milkshake = (k: Kit) => {
   );
 };
 const shake = onPalm("milkshake", PAW, milkshake, {
-  down: { palm: [45, 157], wrist: [73, 125] },
-  left: { palm: [49, 157], wrist: [77, 126] },
+  down: { palm: [59, 143.9], wrist: [77, 123.5] },
+  left: { palm: [60, 146.2], wrist: [80.4, 124.2] },
 });
 
 /** The white apron over the skirt, frilled, two cherries on its pocket. */

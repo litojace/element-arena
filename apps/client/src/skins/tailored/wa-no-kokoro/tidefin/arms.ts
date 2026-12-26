@@ -27,16 +27,16 @@ interface Held {
 }
 const HELD: Record<"down" | "left", Held> = {
   down: {
-    wheel: [37, 128],
-    foot: [60, 163],
-    paw: [54.4, 154],
-    wrist: [61, 140],
+    wheel: [43.9, 122.3],
+    foot: [66.9, 157.3],
+    paw: [61.3, 148.3],
+    wrist: [67.5, 134.9],
   },
   left: {
-    wheel: [40, 133],
-    foot: [60, 166],
-    paw: [55, 156],
-    wrist: [64, 140],
+    wheel: [46.4, 127],
+    foot: [66.4, 160],
+    paw: [61.4, 150],
+    wrist: [69.8, 135],
   },
 };
 const wheel = (view: TailorView): TailoredLayers => {

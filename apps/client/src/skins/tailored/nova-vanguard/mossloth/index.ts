@@ -29,8 +29,8 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.68 },
 );
 const PALM: Record<"down" | "left", OnPalm> = {
-  down: { palm: [51, 153], wrist: [62, 138] },
-  left: { palm: [53, 153], wrist: [65, 138] },
+  down: { palm: [59.4, 145.6], wrist: [68.5, 132.9] },
+  left: { palm: [59.5, 147.1], wrist: [70.8, 133] },
 };
 const kept = (view: TailorView) =>
   onOpenPalm(view, PALM, { fur: PAW.fur }, (k, [x, y]) =>

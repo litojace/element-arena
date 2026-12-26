@@ -19,8 +19,8 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.66 },
 );
 const rocket = onPalm("rocket", PAW, toyRocket, {
-  down: { palm: [45, 157], wrist: [66, 136] },
-  left: { palm: [49, 157], wrist: [70, 136] },
+  down: { palm: [58.1, 145.3], wrist: [72.5, 130.9] },
+  left: { palm: [58.9, 147.6], wrist: [75.8, 131] },
 });
 
 /**

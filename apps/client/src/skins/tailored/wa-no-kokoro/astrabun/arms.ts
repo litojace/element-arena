@@ -29,8 +29,8 @@ const sleeves = sleevesPawOut(SLEEVE, {
 });
 /** The stand rests on the open palm. */
 const STAND: Record<"down" | "left", OnPalm> = {
-  down: { palm: [55, 153], wrist: [62, 140] },
-  left: { palm: [60, 156], wrist: [65, 141] },
+  down: { palm: [61.5, 147.9], wrist: [68.5, 134.9] },
+  left: { palm: [65.8, 151], wrist: [70.8, 136] },
 };
 /** From the stand's tray down to its foot. */
 const STAND_TALL = 13.4;

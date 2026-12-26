@@ -1,4 +1,3 @@
-import { mixHex } from "../../champion-markings";
 import { flat, group, line, path, type Pt } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import type { Fur } from "../../champion-redesign/plush/soft";
@@ -19,7 +18,7 @@ export interface ClosedPaw {
   at: Pt;
   /**
    * The haft's lean from upright, in degrees, toward the end that comes out by
-   * the thumb: the blade of a sword, the leaf of a fan.
+   * the first finger: the blade of a sword, the leaf of a fan.
    */
   lean: number;
   /** From the middle of the grip up to the wrist, under the cuff. */
@@ -112,7 +111,7 @@ const middle = (paw: SizedPaw, knuckles: Grip["knuckles"]) => {
 type Stops = Parameters<Kit["linear"]>[2];
 /**
  * The light across the whole hand, from the picture's upper left, in the fist's
- * own frame: however it is turned, its toes and thumb are lit as the hand is.
+ * own frame: however it is turned, its toes are lit as the hand is.
  */
 const lightOnFist = (
   k: Kit,
@@ -178,17 +177,6 @@ const toes = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
   );
 };
 
-/**
- * Its thumb comes round the haft from the belly's side and lies over the tip of
- * the first finger. On something that hangs from the fist it reaches further
- * round, over the fingertips the cord comes out under.
- */
-const THUMB = {
-  round:
-    "M-7.6 -3.4Q-8.6 -7 -5.6 -8.4Q-1.8 -9.6 0.8 -7.6Q2.6 -5.8 1 -4.2Q-0.6 -3 -3 -3.6Q-4.6 -3.6 -5 -1.6Q-7 -1.4 -7.6 -3.4Z",
-  onCord:
-    "M1 -8.8Q-5 -9.8 -8 -6.4Q-9.6 -3.6 -8.9 -0.4Q-7.8 2 -5.6 0.8Q-4.4 -0.4 -5 -2.6Q-4.4 -4.4 0.6 -4.2Q3 -6.6 1 -8.8Z",
-};
 /** Knuckles up, as a paw lies over a cord or a handle (`hangingFrom`). */
 const KNUCKLES_UP = -90;
 /** The lean of a paw from which something hangs. */
@@ -196,18 +184,6 @@ export const hangingFrom = (whose: HandOf) =>
   KNUCKLES_UP * gripOf(whose).knuckles;
 const hangs = ({ lean }: ClosedPaw, knuckles: Grip["knuckles"]) =>
   lean === KNUCKLES_UP * knuckles;
-const thumb = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) =>
-  group(
-    path(
-      hangs(paw, knuckles) ? THUMB.onCord : THUMB.round,
-      lightOnFist(k, "thumb", paw, knuckles, [
-        [0, mixHex(paw.fur.mid, paw.fur.lit, 0.6)],
-        [1, paw.fur.mid],
-      ]),
-      ' stroke-width="1.7"',
-    ),
-    placed(paw, knuckles),
-  );
 
 /**
  * The knuckles' own edge, under the hand: it shows only where they stand out
@@ -284,11 +260,7 @@ export const closedOn = (
     },
     over: (k) => {
       const own = sized(k, paw, knuckles);
-      return (
-        (paw.behindCuff ? "" : held(k)) +
-        toes(k, own, knuckles) +
-        thumb(k, own, knuckles)
-      );
+      return (paw.behindCuff ? "" : held(k)) + toes(k, own, knuckles);
     },
   };
 };

@@ -24,8 +24,8 @@ const sleeves = sleevesPawOut(
   { front: hold!, side: holdSide!, long: 0.68 },
 );
 const HELD = {
-  down: { palm: [51, 154], wrist: [62, 141] },
-  left: { palm: [50, 155], wrist: [64, 141] },
+  down: { palm: [58.6, 147.5], wrist: [68.5, 135.9] },
+  left: { palm: [57.7, 148.1], wrist: [69.8, 136] },
 } as const;
 export const arms = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).

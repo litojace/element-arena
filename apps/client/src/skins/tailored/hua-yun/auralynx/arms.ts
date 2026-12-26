@@ -22,16 +22,16 @@ const sleeves = sleevesPawOut(
 /** The paw closes on the sticks: `top` is the way the fan opens. */
 const HELD = {
   down: {
-    top: [40, 128],
-    foot: [57, 156],
-    paw: [54.8, 150.4],
-    wrist: [61, 140],
+    top: [46.5, 122.9],
+    foot: [63.5, 150.9],
+    paw: [61.3, 145.3],
+    wrist: [67.5, 134.9],
   },
   left: {
-    top: [40, 130],
-    foot: [57, 158],
-    paw: [54.8, 152.4],
-    wrist: [64, 140],
+    top: [45.8, 125],
+    foot: [62.8, 153],
+    paw: [60.5, 147.4],
+    wrist: [69.8, 135],
   },
 } as const;
 const fan = (view: TailorView): TailoredLayers =>

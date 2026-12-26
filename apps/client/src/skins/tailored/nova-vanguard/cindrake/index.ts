@@ -24,8 +24,18 @@ const held = stickInPaw(
   "hammer",
   PAW,
   {
-    down: { foot: [62, 167], top: [38, 111], at: [55, 151], wrist: [62, 139] },
-    left: { foot: [66, 164], top: [31, 122], at: [57, 151], wrist: [65, 139] },
+    down: {
+      foot: [68.5, 161.9],
+      top: [44.5, 105.9],
+      at: [61.5, 145.9],
+      wrist: [68.5, 133.9],
+    },
+    left: {
+      foot: [71.8, 159],
+      top: [36.8, 117],
+      at: [62.8, 146],
+      wrist: [70.8, 134],
+    },
   },
   hammer,
 );

@@ -61,8 +61,8 @@ const robot = (behind: boolean) => (k: Kit) => {
   );
 };
 const PALM: Parameters<typeof onPalm>[3] = {
-  down: { palm: [44, 157], wrist: [66, 135] },
-  left: { palm: [48, 157], wrist: [70, 135] },
+  down: { palm: [54.8, 147.8], wrist: [72.5, 129.9] },
+  left: { palm: [55.7, 150], wrist: [75.8, 130] },
 };
 const paw = { fur: PAW.fur };
 const faced = onPalm("robot", paw, robot(false), PALM),

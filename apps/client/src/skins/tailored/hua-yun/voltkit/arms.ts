@@ -22,16 +22,16 @@ const sleeves = sleevesPawOut(
 );
 const HELD = {
   down: {
-    top: [36, 111],
-    foot: [61, 163],
-    paw: [54.8, 150.4],
-    wrist: [61, 140],
+    top: [42.5, 105.9],
+    foot: [67.5, 157.9],
+    paw: [61.3, 145.3],
+    wrist: [67.5, 134.9],
   },
   left: {
-    top: [37, 115],
-    foot: [61, 165],
-    paw: [54.8, 152.4],
-    wrist: [64, 140],
+    top: [43, 109.7],
+    foot: [67, 159.7],
+    paw: [60.8, 147.1],
+    wrist: [69.8, 135],
   },
 } as const;
 /** The string hangs from the stick's tip, clear of the paw. */

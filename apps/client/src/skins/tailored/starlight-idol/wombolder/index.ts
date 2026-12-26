@@ -81,9 +81,24 @@ const pair = (k: Kit, long: number) => {
   return turned("beada", 15) + turned("beadb", -11);
 };
 const sticks = stickInPaw("drumsticks", PAW, pair, {
-  down: { foot: [58, 165], top: [38, 112], at: [53, 152], wrist: [62, 141] },
-  left: { foot: [65, 164], top: [36, 116], at: [58, 152.4], wrist: [66, 141] },
-  up: { foot: [142, 165], top: [162, 112], at: [147, 152], wrist: [138, 141] },
+  down: {
+    foot: [64.5, 159.9],
+    top: [44.5, 106.9],
+    at: [59.5, 146.9],
+    wrist: [68.5, 135.9],
+  },
+  left: {
+    foot: [70.8, 159],
+    top: [41.8, 111],
+    at: [63.8, 147.4],
+    wrist: [71.8, 136],
+  },
+  up: {
+    foot: [135.5, 159.9],
+    top: [155.5, 106.9],
+    at: [140.5, 146.9],
+    wrist: [131.5, 135.9],
+  },
 });
 
 // ---------------------------------------------------------------- The vest

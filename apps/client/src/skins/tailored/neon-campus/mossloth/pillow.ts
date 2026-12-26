@@ -39,9 +39,19 @@ interface Carried {
   lean: number;
 }
 const CARRIED: Record<RedesignView, Carried> = {
-  down: { at: [54, 144], wrist: [62, 133.5], hangs: [46, 157], lean: 7 },
-  left: { at: [57, 145], wrist: [66, 134], hangs: [49, 158], lean: 7 },
-  up: { at: [146, 144], wrist: [138, 133.5], hangs: [154, 157], lean: -7 },
+  down: {
+    at: [60.5, 138.9],
+    wrist: [68.5, 128.4],
+    hangs: [52.5, 151.9],
+    lean: 7,
+  },
+  left: { at: [62.8, 140], wrist: [71.8, 129], hangs: [54.8, 153], lean: 7 },
+  up: {
+    at: [139.5, 138.9],
+    wrist: [131.5, 128.4],
+    hangs: [147.5, 151.9],
+    lean: -7,
+  },
 };
 const SIZE = 0.86;
 /**
