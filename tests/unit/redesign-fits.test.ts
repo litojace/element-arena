@@ -48,15 +48,9 @@ drawClassic();
 
 /** The skins that hand Pyranda something in place of its chestnut. (Emberkiln
  * is a tailored costume: redrawn-mythicals.test.ts looks at what it holds.) */
-const PAW_ITEMS = [
-  "nova-vanguard",
-  "sky-pirates",
-  "stars-stripes",
-  "sun-dynasty",
-  "wa-no-kokoro",
-  "hua-yun",
-  "alma-mexicana",
-].map((name) => `pyranda-${name}`);
+const PAW_ITEMS = ["nova-vanguard", "sky-pirates", "sun-dynasty"].map(
+  (name) => `pyranda-${name}`,
+);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
 const raisedOf = (id: CharacterId, skin: string) =>
@@ -206,9 +200,8 @@ describe("skins on a redesigned champion", () => {
     expect(raisedOf("voltkit", "voltkit-wayfarer")).toEqual([
       expect.stringContaining("armR"),
     ]);
-    // Its string of firecrackers hangs on the right arm alone.
+    // Its firecrackers are in the paw that never goes up.
     expect(raisedOf("voltkit", "voltkit-hua-yun")).toEqual([
-      expect.stringContaining("armL"),
       expect.stringContaining("armR"),
     ]);
   });

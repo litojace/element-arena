@@ -1,10 +1,6 @@
-import { COILEMUR } from "./costumes/coilemur";
-import { MOSSLOTH } from "./costumes/mossloth";
-import { WOMBOLDER } from "./costumes/wombolder";
 import { offerTailored } from "./preview";
 import { SKY_PIRATES } from "./sky-pirates";
 import type { TailoredCostume } from "./types";
-import { WA_NO_KOKORO } from "./wa-no-kokoro";
 
 /**
  * Drawn, and waiting for the owner's yes: in the game these skins look as they
@@ -12,10 +8,6 @@ import { WA_NO_KOKORO } from "./wa-no-kokoro";
  * imports this file.
  */
 export const WAITING: Readonly<Record<string, TailoredCostume>> = {
-  "coilemur-hon-viet": COILEMUR,
-  "wombolder-hon-viet": WOMBOLDER,
-  "mossloth-hon-viet": MOSSLOTH,
-  ...WA_NO_KOKORO,
   ...SKY_PIRATES,
 };
 

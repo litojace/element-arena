@@ -5,7 +5,8 @@
  *   COURTS=classic,frostbite-lake OUT=/tmp/marks \
  *     npx playwright test --config scripts/floor-marks/playwright.config.ts gallery
  *
- * GRAPHICS=low and MOTION=reduced as in scripts/ult-video.
+ * GRAPHICS=low and MOTION=reduced as in scripts/ult-video; LOOKS=fire for one
+ * file of looks alone.
  */
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -22,13 +23,24 @@ const COURTS = (
   process.env.COURTS ?? "classic,neon-rooftop,tide-pools,frostbite-lake"
 ).split(",");
 const OUT = resolve(process.env.OUT ?? "floor-marks");
+const LOOKS = (
+  process.env.LOOKS ?? "stone,fire,lightning,water,settled,plant,shadow,light"
+).split(",");
 /** Seconds after the blow. */
 const MOMENTS = [0.15, 1, 2];
 /** An ordinary move's mark and an ultimate's, in turn: together they are over the cap. */
 const SIZES = [34, 64];
 
 /** In the page: every look at once, in a row, each `size` px. */
-async function strikeAll({ root, size }: { root: string; size: number }) {
+async function strikeAll({
+  root,
+  size,
+  files,
+}: {
+  root: string;
+  size: number;
+  files: string[];
+}) {
   const w = window as any,
     at = (file: string) =>
       import(/* @vite-ignore */ `/@fs${root}/apps/client/src/${file}`),
@@ -36,9 +48,7 @@ async function strikeAll({ root, size }: { root: string; size: number }) {
     looks = Object.assign(
       {},
       ...(await Promise.all(
-        "stone,fire,lightning,water,settled,plant,shadow,light"
-          .split(",")
-          .map((name) => at(`floor-marks/looks/${name}.ts`)),
+        files.map((name) => at(`floor-marks/looks/${name}.ts`)),
       )),
     ),
     scene = w.__game.scene.getScene("arena"),
@@ -122,7 +132,11 @@ for (const court of COURTS)
         "body *:not(canvas):not(:has(canvas)) { visibility: hidden !important }",
     });
     for (const size of SIZES) {
-      await page.evaluate(strikeAll, { root: process.cwd(), size });
+      await page.evaluate(strikeAll, {
+        root: process.cwd(),
+        size,
+        files: LOOKS,
+      });
       let past = 0;
       for (const moment of MOMENTS) {
         await run(moment - past);
