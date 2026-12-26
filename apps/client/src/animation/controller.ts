@@ -79,6 +79,8 @@ export interface AnimationPose {
   jump: boolean;
   victory?: boolean;
   charging?: boolean;
+  /** What it charges is its ultimate, not an ordinary skill. */
+  chargingUlt?: boolean;
   /** The ultimate is charged: a focused look and a glow. */
   ultReady?: boolean;
   /**
@@ -152,6 +154,12 @@ export class AnimationController {
   state: AnimationState = "idle";
   started = 0;
   until = 0;
+  /** The skill3 pose it holds is a wind-up: nothing has gone off yet. */
+  windingUp = false;
+  /** When its ultimate last went off, whatever pose it held then. */
+  ultimateAt = -Infinity;
+  /** Its ultimate's wind-up, shown on the press, lasts until then. */
+  private ultWindsUpTo = -Infinity;
   private lastEvent = -1;
   trigger(
     state: AnimationState,
@@ -163,11 +171,30 @@ export class AnimationController {
       if (eventId <= this.lastEvent) return false;
       this.lastEvent = eventId;
     }
+    if (state === "skill3") this.ultimateAt = now;
+    return this.enter(state, now, duration);
+  }
+  /**
+   * A wind-up shown on the press, before the server's charge arrives: the
+   * ultimate's pose, whichever skill it is (as `charging` shows it).
+   */
+  windUp(ultimate: boolean, now: number, duration: number) {
+    if (!this.enter("skill3", now, duration)) return false;
+    this.windingUp = true;
+    if (ultimate) this.ultWindsUpTo = this.until;
+    return true;
+  }
+  /** Its ultimate is winding up: by the server, or shown on the press. */
+  ultimateWindsUp(pose: Pick<AnimationPose, "chargingUlt">, now: number) {
+    return !!pose.chargingUlt || (this.windingUp && now < this.ultWindsUpTo);
+  }
+  private enter(state: AnimationState, now: number, duration: number) {
     if (now < this.until && priority[state] < priority[this.state])
       return false;
     this.state = state;
     this.started = now;
     this.until = now + duration;
+    this.windingUp = false;
     return true;
   }
   update(pose: AnimationPose, now: number, runThreshold: number) {
@@ -213,6 +240,8 @@ export class AnimationController {
     if (this.state !== next) {
       this.state = next;
       this.started = now;
+      // Only a charge brings the skill3 pose here: a cast triggers it.
+      this.windingUp = next === "skill3";
     }
     return this.state;
   }
@@ -224,6 +253,9 @@ export class AnimationController {
     this.state = "idle";
     this.started = 0;
     this.until = 0;
+    this.windingUp = false;
+    this.ultimateAt = -Infinity;
+    this.ultWindsUpTo = -Infinity;
     this.lastEvent = -1;
   }
 }

@@ -208,10 +208,14 @@ below a Mythical (Awakening, rune circle and seal, gate, signature strike):
 - **A rim that reads:** an ink edge under the gold rim, the rim a little
   thicker, the collection's marks larger (3.4 instead of 2.6). In the
   compact aura the ink takes the pool's call, so it stays within 20 calls.
-- **The motif after the flash:** an ultimate's motif comes out 350 ms after
-  the cast, once the ultimate moment's flash has passed, and swells to 1.5×
-  for at most 250 ms before easing back by 650 ms (with the ambient budget
-  only).
+- **The motif, once** (`skins/motif-cue.ts`): it comes out with the
+  ultimate's wind-up and plays on through the cast, or fades out if the cast
+  is called off. An ultimate without a wind-up brings it 350 ms after the
+  cast, once the ultimate moment's flash has passed. It swells to 1.5× for at
+  most 250 ms before easing back by 650 ms (with the ambient budget only).
+  The burst and the ground ring, and a Mythical's strike, stay with the cast.
+  An ordinary skill with a wind-up borrows the ultimate's pose, not its
+  motif (`motif-cue.test.ts`).
 - **Never over the face** (`skins/face-guard.ts`): while a motif is out, a
   shape it draws over the fighter that would cover the face is drawn behind
   the fighter instead. As drawn before, 22 of the 162 motifs crossed the

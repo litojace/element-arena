@@ -32,7 +32,7 @@ import {
 } from "../../../../packages/shared/src/index";
 import { type CastAction } from "../cast-prediction";
 import { KO_FEEL, hitFeel, hitStrength, rumble } from "../game-feel";
-import { showUltimateName } from "./ult-name/show";
+import { showUltimateName, topHud } from "./ult-name/show";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import {
@@ -50,6 +50,7 @@ import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { showsHidden } from "./stealth";
+import { struckAt, wordOverPlate } from "./word-over-plate";
 import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
@@ -292,7 +293,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
     );
   if (event.kind === "burst" && event.slam) {
-    this.comboText(event, t("battle.float.wallSlam"));
+    this.comboText(event, t("battle.float.wallSlam"), true);
     if (!reducedMotion) pushCamera(this.cameras.main, 140, 0.004);
   }
   if (
@@ -486,11 +487,15 @@ export function hazardBurst(
     pushCamera(this.cameras.main, 140, 0.004);
 }
 
-/** "SOAKED!" over a combo payoff, at most once per fighter per moment. */
+/**
+ * "SOAKED!" over a combo payoff, at most once per fighter per moment.
+ * `overPlate`: above the struck fighter's plate, which would cover it.
+ */
 export function comboText(
   this: ArenaScene,
   event: Snapshot["events"][number],
   text?: string,
+  overPlate = false,
 ) {
   const key = `${event.source ?? event.owner}:${text ?? event.combo}`;
   const now = performance.now();
@@ -514,6 +519,19 @@ export function comboText(
     )
     .setOrigin(0.5)
     .setDepth(40);
+  const struck = overPlate
+      ? struckAt(state?.players ?? [], event, event.owner)
+      : undefined,
+    clear =
+      struck &&
+      wordOverPlate(
+        this,
+        struck,
+        { width: label.displayWidth, height: label.displayHeight },
+        topHud(this.scale.width * this.scale.zoom, this.scale.zoom),
+      );
+  if (clear) label.setPosition(clear.x, clear.y);
+  const rises = label.y - 45;
   if (reducedMotion) {
     this.time.delayedCall(800, () => label.destroy());
     return;
@@ -527,7 +545,7 @@ export function comboText(
   });
   this.tweens.add({
     targets: label,
-    y: event.y - 120,
+    y: rises,
     alpha: 0,
     delay: 450,
     duration: 500,
