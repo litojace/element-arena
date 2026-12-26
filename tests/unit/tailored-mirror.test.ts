@@ -67,9 +67,15 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {
     const own = make().filter((key) => key.startsWith(`rig-${id}-right-`));
-    expect(own.filter((key) => !key.includes("-eyes"))).toEqual(
+    // A light on such a part is a picture of its own beside it (Glacelle's).
+    expect(own.filter((key) => !/-eyes|~lume-/.test(key))).toEqual(
       oneSided.map((part) => `rig-${id}-right-${part}${suffix}`),
     );
+    for (const key of own.filter((key) => key.includes("~lume-")))
+      expect(
+        oneSided.some((part) => key.startsWith(`rig-${id}-right-${part}`)),
+        key,
+      ).toBe(true);
     expect(own).toContain(rigKey(id, "right", "eyes", suffix));
   });
   it("borrows only what is the left view's mirror, point by point", () => {
