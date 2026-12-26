@@ -173,6 +173,11 @@ frame, on the CPU):
   `animation/assets.ts`) moves with what it is worn on: headwear rides the head, and a cape or
   a pack on the scarf's layer gives about 4 degrees (`sewOn`, `champion-redesign/rig-limbs.ts`).
   A champion's own crest and scarf still swing. The Plaza has its own rig, not changed here.
+- **A layer with nothing on it is not drawn.** Every layer is a picture of its own to the
+  graphics card, so an empty one cost a draw a frame for each fighter. Its place stays on the
+  rig for the next look (`animation/empty-art.ts`); a part counts as empty when its SVG holds
+  no shape (`drawsNothing`), so return `""` for what a view doesn't show, never an
+  invisible shape.
 
 ### Goldmend on the new bodies
 
@@ -311,5 +316,5 @@ What the story needs of each body, and the panels to look at again:
 
 In `scripts/champion-redesign/`: `rough-sheet.ts` (directions), `look.ts` (one, large),
 `cast-sheet.ts` (all, and in black), `all-skins.ts`, `width.ts`, `cost.ts`,
-`comic-poses.ts` (the comic's poses, and the room left in its cell),
+`comic-poses.ts` (the comic's poses, seated ones included),
 `cast-courts.ts` (the cast at battle size on real courts), `count-skins.ts`.

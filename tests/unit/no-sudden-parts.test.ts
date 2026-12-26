@@ -3,11 +3,18 @@ import { describe, expect, it } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { CRYSTAL_CAGE } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { mazeWindup } from "../../apps/client/src/ultimate-fx/mind-maze";
-import { drawMountain } from "../../apps/client/src/ultimate-fx/mountain-wake";
+import {
+  drawMountain,
+  giantGrown,
+} from "../../apps/client/src/ultimate-fx/mountain-wake";
+import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { lanceWindup } from "../../apps/client/src/ultimate-fx/skyline-lance";
 import { holdSunlink } from "../../apps/client/src/ultimate-fx/sunlink";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
-import { whiteoutWindup } from "../../apps/client/src/ultimate-fx/whiteout";
+import {
+  whiteout,
+  whiteoutWindup,
+} from "../../apps/client/src/ultimate-fx/whiteout";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { skyOver } from "../../apps/client/src/fx-kits";
 import {
@@ -16,6 +23,7 @@ import {
 } from "../../apps/client/src/ultimate-fx/chestnut-storm";
 import { thornVine } from "../../apps/client/src/ultimate-fx/overgrowth";
 import { drawWindup, drawZone } from "../../apps/client/src/skill-effects";
+import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { fakeScene } from "./ultimate-scene";
 
 const ultimate = (id: "mystowl" | "glacelle" | "auralynx" | "halcyra") =>
@@ -47,6 +55,106 @@ describe("ultimates' small parts", () => {
       return outlines.length;
     };
     expect(shapes(false)).toBe(shapes(true));
+  });
+
+  it("pile up Glacelle's drifts from a spot, not at full length", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      // What stands on its edge, apart from the snow on the floor.
+      { graphics: stood, outlines } = fakeScene(),
+      fx = fxFor(scene),
+      ability = ultimate("glacelle"),
+      zone = {
+        ...{ id: 1, owner: "me", x: 500, y: 400, radius: ability.radius },
+        ...{ born: 0, until: 9, nextTick: 0, ability, color: 0x9adcff },
+      },
+      longest = () => {
+        outlines.length = 0;
+        whiteout(graphics(), zone, 0);
+        return Math.max(
+          0,
+          ...outlines.map((o) => {
+            const xs = o.map((p) => p.x);
+            return Math.max(...xs) - Math.min(...xs);
+          }),
+        );
+      };
+    fx.stand = () => stood();
+    longest();
+    fx.time += 50;
+    const early = longest();
+    fx.time += 1000;
+    expect(early).toBeLessThan(longest() / 2);
+  });
+
+  it("let go of Sunbara's ribbon slowly, not with a whole roll", () => {
+    const { scene, circles } = fakeScene(),
+      fx = fxFor(scene),
+      ends = { x: 200, y: 300, tx: 600, ty: 300 };
+    holdSunlink(scene, "s", ends);
+    fx.time += 1000;
+    circles.length = 0;
+    holdSunlink(scene, "s", ends);
+    const held = circles.length;
+    circles.length = 0;
+    fx.time += 17;
+    drawLetGo(scene);
+    expect(circles).toHaveLength(held);
+  });
+
+  // 26 Dec: beside a block's front edge the ridge jumped over Terradon.
+  it("keep Terradon's ridge behind it wherever it walks", () => {
+    const stood: number[] = [],
+      { scene } = fakeScene(),
+      fx = fxFor(scene),
+      stand = fx.stand.bind(fx);
+    fx.stand = (y) => (stood.push(y), stand(y));
+    for (let middle = 200; middle < 260; middle++) {
+      stood.length = 0;
+      drawMountain(scene, {
+        ...{ id: "t", x: 400, feetY: middle + WORLD_ART.fighterFeet },
+        ...{ size: 1, age: 3, standing: true, stood: 1 },
+        ...{ walking: false, alpha: 1 },
+      });
+      // Past a block's front edge all that stands there is raised to it.
+      expect(Math.min(...stood)).toBeLessThan(middle);
+      expect(Math.max(...stood)).toBeGreaterThan(middle);
+    }
+  });
+
+  it("leave Terradon's ridge where it stood as it sinks", () => {
+    const { scene, outlines, runFrame } = fakeScene({ held: true }),
+      fall = (x: number) =>
+        drawMountain(scene, {
+          ...{ id: "t", x, feetY: 300, size: 1, age: 3 },
+          ...{ standing: false, stood: 0.5, walking: true, alpha: 1 },
+        });
+    fall(400);
+    outlines.length = 0;
+    fall(480);
+    runFrame(16);
+    const xs = outlines.flat().map((p) => p.x);
+    expect(Math.max(...xs)).toBeLessThan(400 + 100);
+  });
+
+  it("grow Terradon into a giant, not in one frame", () => {
+    expect(giantGrown(4, 4)).toBe(0);
+    expect(giantGrown(4, 4 - 1 / 60)).toBeLessThan(0.1);
+    expect(giantGrown(4, 3.8)).toBe(1);
+    expect(giantGrown(4, 0.05)).toBeCloseTo(0.2);
+  });
+
+  it("round off Auralynx's crack where it runs on", () => {
+    const crack = (k: number) => {
+      const { graphics, circles } = fakeScene();
+      CRYSTAL_CAGE.windup(
+        graphics(),
+        ultimate("auralynx"),
+        ...([400, 300, 0, 0, 0, 0x9966ff, k] as const),
+      );
+      return circles.filter(([, , wide]) => wide === 9).length;
+    };
+    expect(crack(0.3)).toBe(2);
+    expect(crack(1)).toBe(0);
   });
 
   it("join the two halves of Auralynx's crack", () => {

@@ -67,6 +67,8 @@ export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,
   drawMountain,
+  giantGrown,
+  giantStands,
   giantLasts,
 } from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";
