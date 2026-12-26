@@ -1880,10 +1880,12 @@ test("Nearby chat on the Plaza: the wheel sends quick chat, phrases pop over the
 // A champion skin's own effects, the Entrance slot when someone arrives and
 // the Victory slot when they dance (or score, or finish a lap), drawn on a
 // phone as in a match (plaza-cosmetics.ts).
+/** Draw calls in one frame behind a wearer that only a drawn scene makes. */
+const SCENE_CALLS = 150;
 test("the Plaza plays skins' effects, entrances and victories", async ({
   page,
 }, info) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await openPlaza(page);
   // Someone arrives while you're here (not the crowd you joined).
@@ -1901,15 +1903,30 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
       look: { entrance: "galaxy-entrance", victory: "galaxy-victory" },
     });
     Object.assign(w.__plazaWorld.bodyOf("nova"), { x: me.x + 110, y: me.y });
-    // The most particles Nova has had in the air, counted every frame from
-    // the moment it joins: the burst lasts about a second, and the looks
-    // below come 100 ms to a second apart, after another wait.
-    w.__novaMost = 0;
+    // Both scenes are drawn and shed no particles: what flies off Nova is its
+    // skin's own sparks, by chance none at all. So the calls on the layer
+    // behind it are counted, every frame from the moment it joins, and the
+    // most in one kept for each scene.
+    w.__novaDrew = { entrance: 0, victory: 0 };
+    let layer: any = null,
+      calls = 0;
     const count = () => {
-      const b: any = [...w.__plaza.others.values()].find(
+      const fx = [...w.__plaza.others.values()].find(
         (x: any) => x.name === "Nova",
-      );
-      w.__novaMost = Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
+      )?.sfx;
+      // One at a time: an entrance still going would pass for the victory.
+      const scene =
+        fx?.greetAt != null ? "entrance" : fx?.cheerAt != null && "victory";
+      if (scene) w.__novaDrew[scene] = Math.max(w.__novaDrew[scene], calls);
+      calls = 0;
+      if (fx?.back && fx.back !== layer) {
+        layer = fx.back;
+        for (const [name, draw] of Object.entries<any>(layer))
+          layer[name] = (...args: unknown[]) => {
+            calls++;
+            return draw(...args);
+          };
+      }
       requestAnimationFrame(count);
     };
     requestAnimationFrame(count);
@@ -1924,7 +1941,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
             greeted: !!b.greeted,
             entrance: b.entrance,
             victory: b.victory,
-            particles: b.sfx?.particles.length ?? 0,
+            entering: b.sfx?.greetAt != null,
             cheering: b.sfx?.cheerAt != null,
             sprite: !!b.img?.sprite,
           }
@@ -1950,7 +1967,7 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
               sprite: !!b.img?.sprite,
               greetWaiting: !!b.sfx?.greet,
               particles: b.sfx?.particles.length ?? null,
-              most: w.__novaMost,
+              drew: w.__novaDrew,
               fullFx: w.__plaza.fullFx().has(b),
               far: far(b),
               sinceArrivedMs: Math.round(performance.now() - (b.arrived ?? 0)),
@@ -1964,6 +1981,19 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
         health: w.__plaza.health(),
       });
     });
+  /** That scene showed: its busiest frame has far more draw calls than the
+   *  skin's own effects make there (SCENE_CALLS). A renderer at two frames a
+   *  second took over 10 s to have Nova's picture and start its entrance. */
+  const sceneDrawn = (scene: "entrance" | "victory") =>
+    expect
+      .poll(() => page.evaluate((s) => (window as any).__novaDrew[s], scene), {
+        timeout: 25_000,
+      })
+      .toBeGreaterThan(SCENE_CALLS)
+      .catch(async (e: Error) => {
+        e.message += `\n${await why()}`;
+        throw e;
+      });
   await expect
     .poll(async () => (await nova())?.greeted, { timeout: 15_000 })
     .toBe(true);
@@ -1971,56 +2001,20 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
     entrance: "galaxy-entrance",
     victory: "galaxy-victory",
   });
-  // Its entrance burst (and the skin's landing) is in the air, or was a
-  // moment ago.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const w = window as any;
-          const b: any = [...w.__plaza.others.values()].find(
-            (x: any) => x.name === "Nova",
-          );
-          return Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
-        }),
-      { timeout: 10_000 },
-    )
-    .toBeGreaterThan(0)
-    .catch(async (e: Error) => {
-      e.message += `\n${await why()}`;
-      throw e;
-    });
+  await sceneDrawn("entrance");
   await snap(page, info, "plaza-skin-entrance-844x390");
   // A dance plays the victory finale.
-  await page.waitForTimeout(1500);
-  // Counted every frame: the particles born during it, not how many are in
-  // the air at one look. Older ones can still hang there, and between two
-  // pieces the count falls to none for up to 0.6 s (4 of 10 runs, 26 Dec).
-  await page.evaluate(() => {
-    const w = window as any;
-    const b: any = [...w.__plaza.others.values()].find(
-      (x: any) => x.name === "Nova",
-    );
-    const known = new Set<object>();
-    w.__novaFinale = 0;
-    const count = () => {
-      for (const p of b.sfx?.particles ?? []) {
-        if (known.has(p)) continue;
-        known.add(p);
-        if (b.sfx.cheerAt != null) w.__novaFinale++;
-      }
-      requestAnimationFrame(count);
-    };
-    count();
-    w.__plazaWorld.emote("nova", "💃", Date.now());
-  });
+  await expect
+    .poll(async () => (await nova())?.entering, { timeout: 10_000 })
+    .toBe(false);
+  await page.evaluate(() =>
+    (window as any).__plazaWorld.emote("nova", "💃", Date.now()),
+  );
   await expect
     .poll(async () => (await nova())?.cheering, { timeout: 10_000 })
     .toBe(true);
   await page.waitForTimeout(900);
-  expect(
-    await page.evaluate(() => (window as any).__novaFinale),
-  ).toBeGreaterThan(0);
+  await sceneDrawn("victory");
   await snap(page, info, "plaza-skin-victory-844x390");
   // Over after the finale.
   await expect
