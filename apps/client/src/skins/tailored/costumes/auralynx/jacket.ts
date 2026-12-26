@@ -1,12 +1,7 @@
-import {
-  flat,
-  line,
-  path,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { bodice } from "../../bodice";
+import { collarBand } from "../../collar-band";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam, stitches } from "../../folds";
@@ -142,36 +137,16 @@ const FOLDS: Record<RedesignView, Folds> = {
   ],
 };
 
-/** A stitched band along a line down the cloth, `wide` across. */
-const band = (k: Kit, name: string, run: readonly Pt[], wide: number) => {
-  const beside = (by: number) =>
-    run.map(([x, y], i): Pt => {
-      const [ax, ay] = run[Math.max(0, i - 1)],
-        [bx, by2] = run[Math.min(run.length - 1, i + 1)],
-        long = Math.hypot(bx - ax, by2 - ay) || 1;
-      return [
-        +(x - ((by2 - ay) / long) * by).toFixed(1),
-        +(y + ((bx - ax) / long) * by).toFixed(1),
-      ];
-    });
-  const [a, b] = [beside(-wide / 2), beside(wide / 2)],
-    edge = `${smooth(a, false)}${smooth([...b].reverse(), false).replace("M", "L")}Z`;
-  return (
-    // The shade it throws on the front below it.
-    line(smooth(beside(wide / 2 + 0.8), false), BLUE.deep, 2.6, 0.5) +
-    path(
-      edge,
-      clothFill(k, name, BAND, [84, 118, 116, 140]),
-      ` stroke="${BLUE.deep}" stroke-width="1.5"`,
-    ) +
-    [-0.5, 0.5]
-      .map((at) => line(smooth(beside(wide * at), false), PIPING, 0.9))
-      .join("") +
-    [-0.2, 0.2]
-      .map((at) => stitches(smooth(beside(wide * at), false), THREAD, 0.7, 1.8))
-      .join("")
-  );
-};
+/** The band: piped along both edges, and sewn through in rows. */
+const band = (k: Kit, name: string, run: readonly Pt[], wide: number) =>
+  collarBand(k, name, run, {
+    cloth: BAND,
+    on: BLUE,
+    wide,
+    worked: (lineAt) =>
+      [-0.5, 0.5].map((at) => line(lineAt(at), PIPING, 0.9)).join("") +
+      [-0.2, 0.2].map((at) => stitches(lineAt(at), THREAD, 0.7, 1.8)).join(""),
+  });
 /** The two fronts from the front: the under one shows only at the neck. */
 const UNDER_FRONT: readonly Pt[] = [
   [84.6, 112],
