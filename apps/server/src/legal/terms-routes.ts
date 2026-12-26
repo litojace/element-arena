@@ -10,6 +10,7 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import {
   TERMS_API,
+  TERMS_VERSION,
   agreeTermsSchema,
   type TermsStanding,
 } from "../../../../packages/shared/src/terms.js";
@@ -18,7 +19,8 @@ import { AccountError, authorize, type AccountProvider } from "../accounts.js";
 export function installTermsRoutes(
   app: Express,
   provider: AccountProvider,
-  version: string | null,
+  /** The Terms in force; null asks nobody. */
+  version: string | null = TERMS_VERSION,
 ) {
   const signedIn =
     (answer: (req: Request, token: string) => Promise<unknown>) =>

@@ -1,5 +1,4 @@
 import { petLoadoutOf } from "../../../packages/shared/src/pets.js";
-import { TERMS_VERSION } from "../../../packages/shared/src/terms.js";
 import { FighterAppearance, PortraitChoice } from "./fighter-appearance.js";
 import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
@@ -1411,8 +1410,7 @@ export function createArenaServer(
     connectionLog,
     options.autoTick !== false,
   );
-  const { termsVersion = TERMS_VERSION } = options;
-  installTermsRoutes(app, accounts, termsVersion);
+  installTermsRoutes(app, accounts, options.termsVersion);
   // System mail (mail/routes.ts): open games hear that mail came.
   installMailRoutes(app, accounts, {
     notify(target) {
