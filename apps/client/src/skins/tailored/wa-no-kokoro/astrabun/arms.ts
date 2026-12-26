@@ -1,9 +1,8 @@
-import type { Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
-import { inPawOut, sleevesPawOut } from "../../paw-out";
+import { onOpenPalm, type OnPalm } from "../../open-palm";
+import { sleevesPawOut } from "../../paw-out";
 import { dangoStand } from "../../props/dango-stand";
 import type { SleeveCut } from "../../sleeve";
 import type { TailoredLayers, TailorView } from "../../types";
@@ -27,32 +26,17 @@ const sleeves = sleevesPawOut(SLEEVE, {
   side: holdSide!,
   long: 0.66,
 });
-interface Held {
-  stand: Pt;
-  paw: Pt;
-  wrist: Pt;
-  back: 1 | -1;
-}
-const FRONT: Held = {
-  stand: [56, 138],
-  paw: [57, 154],
-  wrist: [62, 140],
-  back: 1,
+/** The stand rests on the open palm. */
+const STAND: Record<"down" | "left", OnPalm> = {
+  down: { palm: [55, 153], wrist: [62, 140] },
+  left: { palm: [60, 156], wrist: [65, 141] },
 };
-const HELD: Record<RedesignView, Held> = {
-  down: FRONT,
-  left: { stand: [62, 141], paw: [62, 157], wrist: [64, 140], back: 1 },
-  // Its arms are turned over from behind, as from the front.
-  up: FRONT,
-};
-const dumplings = (view: TailorView): TailoredLayers => {
-  const { stand, paw, wrist, back } = HELD[view.dir];
-  return inPawOut(
-    view.armsDir,
-    { fur: PAW, at: paw, lean: 0, back, wrist, size: 0.88 },
-    (k) => slungProp("dango", dangoStand(k, { at: stand })),
+/** From the stand's tray down to its foot. */
+const STAND_TALL = 13.4;
+const dumplings = (view: TailorView): TailoredLayers =>
+  onOpenPalm(view, STAND, { fur: PAW, size: 1.15 }, (k, [x, y]) =>
+    slungProp("dango", dangoStand(k, { at: [x, y - STAND_TALL] })),
   );
-};
 /**
  * From the front its mallet stands up past the sleeve, which would leave only
  * the paw.

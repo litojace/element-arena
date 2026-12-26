@@ -119,17 +119,18 @@ export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
     const { foot, tip } = PROFILE[arms];
     return { armR: { under: (k) => lotusStem(k, foot, tip, SIZE) } };
   }
-  const back = dir === "up" ? -1 : 1,
+  const [arm, out] =
+      dir === "up" ? (["armL", -1] as const) : (["armR", 1] as const),
     front = raised ? RAISED : REST,
-    { foot, tip, at, lean } = back < 0 ? mirrored(front) : front;
+    { foot, tip, at, lean } = out < 0 ? mirrored(front) : front;
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
+    [arm]: closedOn(
+      { dir, arm },
       {
         ...PAW,
         at,
         lean,
-        back,
-        wrist: raised ? [at[0], at[1] - 14] : [at[0] - back * 2, at[1] - 9],
+        wrist: raised ? [at[0], at[1] - 14] : [at[0] - out * 2, at[1] - 9],
         size: raised ? 1.3 : 1,
       },
       (k) => lotusStem(k, foot, tip, SIZE),

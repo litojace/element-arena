@@ -39,15 +39,13 @@ const HELD: Record<"down" | "left", Held> = {
     wrist: [64, 140],
   },
 };
-const wheel = ({ armsDir }: TailorView): TailoredLayers => {
+const wheel = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
-  const dir = armsDir === "left" ? "left" : "down",
+  const dir = view.armsDir === "left" ? "left" : "down",
     { wheel: at, foot, paw, wrist } = HELD[dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(
-    dir,
-    { fur: PAW, at: paw, lean, back: 1, wrist, size: 0.88 },
-    () => slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, () =>
+    slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>

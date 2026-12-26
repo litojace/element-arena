@@ -31,7 +31,7 @@ const mirrored = ({ foot, tip, grip }: Held): Held => ({
 const pawOn = (
   { foot: [fx, fy], tip: [tx, ty], grip }: Held,
   raised: boolean,
-  back: 1 | -1,
+  out: 1 | -1,
 ): ClosedPaw => {
   const at: Pt = [
     +(fx + (tx - fx) * grip).toFixed(1),
@@ -41,8 +41,7 @@ const pawOn = (
     ...PAW,
     at,
     lean: +((Math.atan2(ty - fy, tx - fx) * 180) / Math.PI + 90).toFixed(1),
-    back,
-    wrist: raised ? [at[0], at[1] - 14] : [at[0] - back * 3, at[1] - 9],
+    wrist: raised ? [at[0], at[1] - 14] : [at[0] - out * 3, at[1] - 9],
     size: raised ? 1.3 : 1,
   };
 };
@@ -53,9 +52,11 @@ export const staff = ({ dir, arms }: TailorView): TailoredLayers => {
     return {
       armR: { under: () => longStaff(held.foot, held.tip, held.grip) },
     };
-  const inPaw = dir === "up" ? mirrored(held) : held;
+  const inPaw = dir === "up" ? mirrored(held) : held,
+    arm = dir === "up" ? "armL" : "armR";
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
+    [arm]: closedOn(
+      { dir, arm },
       pawOn(inPaw, raised, dir === "up" ? -1 : 1),
       () => longStaff(inPaw.foot, inPaw.tip, inPaw.grip),
     ),
