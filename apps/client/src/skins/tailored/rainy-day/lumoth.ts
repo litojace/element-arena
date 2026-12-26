@@ -19,8 +19,8 @@ const COAT = coatCut({ hem: 160, flare: 37 }),
 /** Closer in than an umbrella: all of the leaf is on its outer side. */
 const STEM: HeldUp = {
   ...OVERHEAD,
-  down: { ...OVERHEAD.down, top: [23, 34] },
-  up: { ...OVERHEAD.up, top: [177, 34] },
+  down: { ...OVERHEAD.down, top: [25, 34] },
+  up: { ...OVERHEAD.up, top: [175, 34] },
 };
 const { front, side } = ARM_POSES.lumoth;
 const arms = armsOverhead(
