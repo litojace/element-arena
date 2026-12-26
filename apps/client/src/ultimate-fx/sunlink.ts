@@ -122,6 +122,8 @@ function band(
   // Behind both of them, so it never covers a face.
   const g = fx.stand(Math.min(r.y, r.ty) + WORLD_ART.fighterFeet - 16),
     n = 26,
+    // The last of it as it rolls up goes thin, not as a splinter.
+    last = Math.min(1, (b - a) / 0.3),
     // A slow wave runs along it from Sunbara to the ally, still at its ends.
     wave = (t: number) => t * 9 - now / 300,
     at = (t: number): Pt => {
@@ -140,7 +142,7 @@ function band(
       return {
         t,
         p,
-        wide: widthAt(t),
+        wide: widthAt(t) * last,
         nx: -(q.y - o.y) / long,
         ny: (q.x - o.x) / long,
       };
@@ -211,11 +213,21 @@ function band(
   const count = fx.lavish ? 4 : 2;
   for (let i = 0; i < count; i++) {
     const t = (now / 1300 + (i + 0.5) / count) % 1,
-      shown = smoothstep(0, 0.12, t) * (1 - smoothstep(0.9, 1, t));
-    if (t < a + 0.03 || t > b - 0.03) continue;
+      // Small where it comes and goes, also at an end that rolls up or out.
+      shown =
+        last * smoothstep(0, 0.2, t - a) * (1 - smoothstep(-0.1, 0, t - b));
+    if (shown <= 0) continue;
     const p = at(t);
-    littleSun(g, { x: p.x, y: p.y - HALF - 4 * shown }, 5.5 * shown, t * 14);
+    littleSun(
+      g,
+      { x: p.x, y: p.y - HALF * widthAt(t) - 4 * shown },
+      5.5 * shown,
+      t * 14,
+    );
   }
+  // One is its clasp: what it holds on to the flower with.
+  const clasp = smoothstep(0.9, 1, b) * last;
+  littleSun(g, at(b), 5 * clasp, now / 900);
 }
 
 /** The part still rolled up: the end of a roll of ribbon. */

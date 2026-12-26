@@ -56,8 +56,11 @@ const CLIMB = 0.5,
   GOES = 0.66;
 /** From the hem of its cloak at rest to the tip of its scythe, and past it. */
 const DEEP = 192;
-/** The sweep starts this long before its touch hurts. */
-const BEFORE = 0.11;
+/**
+ * The sweep starts this long before its touch hurts. A hit shows some two
+ * frames after its time, and the blade crosses its prey just then, not past it.
+ */
+export const BEFORE = 0.07;
 
 /** Where the tear it climbs out of was last drawn, and when (`fx.time`). */
 const tears = new WeakMap<Phaser.Scene, Pt & { time: number }>();

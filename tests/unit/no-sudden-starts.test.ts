@@ -10,16 +10,21 @@ import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { holdSunlink } from "../../apps/client/src/ultimate-fx/sunlink";
 import * as lightning from "../../apps/client/src/ultimate-fx/lightning";
 import * as solids from "../../apps/client/src/ultimate-fx/solids";
+import * as shapes from "../../apps/client/src/ultimate-fx/storm-shapes";
 import * as clouds from "../../apps/client/src/ultimate-fx/thundercloud";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import { whiteout } from "../../apps/client/src/ultimate-fx/whiteout";
-import { WRAITH_HUNT } from "../../apps/client/src/ultimate-fx/wraith-hunt";
+import {
+  BEFORE,
+  WRAITH_HUNT,
+} from "../../apps/client/src/ultimate-fx/wraith-hunt";
 import * as scythes from "../../apps/client/src/ultimate-fx/wraith-scythe";
 import { fakeScene } from "./ultimate-scene";
 
 vi.mock("../../apps/client/src/ultimate-fx/crystal", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/lightning", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/solids", { spy: true });
+vi.mock("../../apps/client/src/ultimate-fx/storm-shapes", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/thundercloud", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/wraith-scythe", { spy: true });
 
@@ -78,6 +83,35 @@ describe("an ultimate's parts, as they begin and end", () => {
       }
     }
     expect(shown).toBeGreaterThan(100);
+  });
+
+  it("melt Glacelle's snow and ice down solid, and fade only the last", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      z = zoneOf("glacelle"),
+      fx = fxFor(scene),
+      // How solid its drifts and its flowers are, `s` seconds into melting.
+      solid = (s: number) => {
+        vi.mocked(shapes.drift).mockClear();
+        vi.mocked(shapes.iceFlower).mockClear();
+        fx.time = 5000 + s * 1000;
+        drawLetGo(scene);
+        return [
+          vi.mocked(shapes.drift).mock.calls.map((c) => c[4]),
+          vi.mocked(shapes.iceFlower).mock.calls.map((c) => c[5]!),
+        ];
+      };
+    fx.time = 2400;
+    whiteout(graphics(), z, 0);
+    fx.time = 5000;
+    whiteout(graphics(), z, 0.99);
+    for (const drawn of solid(0.45)) {
+      expect(drawn.length).toBeGreaterThan(5);
+      expect(Math.min(...drawn)).toBe(1);
+    }
+    for (const drawn of solid(0.7)) {
+      expect(drawn.length).toBeGreaterThan(5);
+      expect(Math.max(...drawn)).toBeLessThan(0.5);
+    }
   });
 
   it("stand Voltkit's feelers on the floor, and end them in a point", () => {
@@ -224,6 +258,17 @@ describe("an ultimate's parts, as they begin and end", () => {
     }
   });
 
+  it("leave no billow of Voltkit's cloud behind as the rest have gone", () => {
+    for (const apart of [0.5, 0.6, 0.7, 0.8, 0.9]) {
+      const { graphics, strengths } = fakeScene({ held: true });
+      clouds.thundercloud(graphics(), 0, 0, {
+        ...{ wide: 100, heap: 1, charge: 0, apart, alpha: 1, time: 0 },
+      });
+      const most = Math.max(0, ...strengths);
+      expect(most, `${apart}`).toBeLessThan(1.02 - (apart - 0.45) ** 2 * 5);
+    }
+  });
+
   it("run a crack on from its first bend, not in one piece", () => {
     const line = [0, 10, 20, 30].map((x) => ({ x, y: 0 }));
     expect(runOn(line, 0.01).at(-1)!.x).toBeCloseTo(0.3);
@@ -307,6 +352,34 @@ describe("an ultimate's parts, as they begin and end", () => {
     expect(middle() - before).toBeGreaterThan(20);
   });
 
+  it("let no sun on Sunbara's ribbon go at its full size", () => {
+    const { scene, circles } = fakeScene({ held: true }),
+      fx = fxFor(scene),
+      ends = { x: 400, y: 400, tx: 700, ty: 400 },
+      // Each sun's face: the light on it comes next, about half as wide.
+      suns = () =>
+        circles
+          .splice(0)
+          .filter(
+            ([, , wide], i, all) =>
+              Math.abs((all[i + 1]?.[2] ?? 0) / wide - 0.5 / 0.92) < 0.001,
+          ),
+      frames: number[][][] = [];
+    fx.time = 1000;
+    for (let i = 0; i < 70; i++) {
+      fx.time += FRAME;
+      if (i < 40) holdSunlink(scene, "me", ends);
+      else drawLetGo(scene);
+      frames.push(suns());
+    }
+    expect(Math.max(...frames.flat().map((c) => c[2]))).toBeGreaterThan(9);
+    frames.slice(1).forEach((now, i) => {
+      for (const [x, y, wide] of frames[i])
+        if (!now.some((c) => apart({ x, y }, { x: c[0], y: c[1] }) < 14))
+          expect(wide, `at ${Math.round(x)}, frame ${i}`).toBeLessThan(4);
+    });
+  });
+
   it("bring Duskveil's scythe in with a fade", () => {
     const { graphics } = fakeScene({ held: true }),
       z = zoneOf("duskveil"),
@@ -317,6 +390,14 @@ describe("an ultimate's parts, as they begin and end", () => {
       };
     expect(strong(0.005)).toBeLessThan(0.2);
     expect(strong(0.2)).toBe(1);
+  });
+
+  it("have Duskveil's blade before its prey as its touch hurts, not past", () => {
+    // Down in front of the circle's middle, from either side.
+    for (const side of [1, -1]) {
+      const at = scythes.sweepAngle(side, scythes.sweepGone(BEFORE + 0.03));
+      expect(Math.cos(at) * side).toBeLessThan(0);
+    }
   });
 
   it("turn Duskveil's blade over quickly on its way back to rest", () => {

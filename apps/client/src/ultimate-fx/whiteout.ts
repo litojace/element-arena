@@ -368,6 +368,12 @@ interface Storm {
   frozen: number;
   left: number;
 }
+/**
+ * How solid what stands there is with `left` of it: it melts down solid, or
+ * what lies under and behind it would show through, and only the last of it
+ * fades, or it would end as specks.
+ */
+const solidity = (left: number) => smoothstep(0, 0.35, left);
 /** One thing on the edge or at the middle: where it is from there. */
 interface Thing {
   off: Pt;
@@ -405,7 +411,13 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
       draw: (fx, foot, { piled, left }) => {
         const share = piled * left;
-        standAt(fx, thing, foot, { share, alpha: left }, spread(share));
+        standAt(
+          fx,
+          thing,
+          foot,
+          { share, alpha: solidity(left) },
+          spread(share),
+        );
       },
     });
   });
@@ -419,14 +431,16 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     const { size, seed } = FLOWERS[place][n],
       thing: Standing = {
         name: `flower ${size} ${seed} ${color}`,
-        draw: (g, foot, share) => iceFlower(g, foot, size * share, seed, color),
+        draw: (g, foot, share, alpha) =>
+          iceFlower(g, foot, size * share, seed, color, alpha),
         put: (g, foot, share) => putFlower(g, foot, place, n, share, color),
       };
     things.push({
       off,
       draw: (fx, foot, storm) => {
-        const share = grown(storm) * storm.left;
-        standAt(fx, thing, foot, { share, alpha: 1 }, share);
+        const share = grown(storm) * storm.left,
+          alpha = solidity(storm.left);
+        standAt(fx, thing, foot, { share, alpha }, share);
       },
     });
   };
@@ -458,7 +472,8 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
     const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
       // From nothing: how far out it has run, and how far it will.
       out = ease(k),
-      long = z.radius * 0.82 * out,
+      // Short of the snow piled up along the edge.
+      long = z.radius * 0.6 * out,
       q = onRing(z.x, z.y, 30 * out + long, a);
     // Needles of ice that all grow out of one spot, each to a point.
     leaf(g, z, q, 2.2, WHITE, 0.9 * alpha, 0.9);

@@ -565,8 +565,12 @@ function brokenRing({ radius, ability }: Zone) {
   return radius - closed < NEARLY ? closed : radius;
 }
 
-/** Seconds until nothing of a point stands once it breaks. */
-const SHATTERS = 0.12;
+/**
+ * Seconds until nothing of a point stands once it breaks, and how long light
+ * bursts out of it: over the moment there are both a point and its pieces.
+ */
+const SHATTERS = 0.07,
+  FLASH = 0.09;
 /** Over: every point breaks, all at once. */
 function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
@@ -623,6 +627,17 @@ function burst(scene: Phaser.Scene, z: Zone) {
           crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
         );
     }
+    if (t < FLASH && fx.lavish)
+      for (const p of RING) {
+        const s = standing({ x, y, color }, r, p, 1);
+        fx.glow(
+          s.x + s.lean / 2,
+          s.y - s.high / 2,
+          26,
+          mixColour(s.tones.core, WHITE, 0.6),
+          0.85 * (1 - t / FLASH),
+        );
+      }
     if (t < 0.12) fx.glow(x, y - 20, 26, WHITE, 0.5 * (1 - t / 0.12));
   });
 }
