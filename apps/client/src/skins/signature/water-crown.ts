@@ -10,6 +10,7 @@ import {
   stageAt,
   TAU,
   type G,
+  tapered,
   type Pt,
   type Stage,
 } from "./shapes";
@@ -109,7 +110,17 @@ function crown(
     body = (k: number) => [...line((q) => rim(q) * k), ...[...foot].reverse()];
   // Seen through itself: the far wall shows its inside, darker below.
   // Its ink runs along the rim and the foot, never down a cut side.
-  g.lineStyle(3.6 * s.u, SEA.ink, 0.94 * a).strokePoints(line(rim));
+  const edge = (
+    up: (q: number) => number,
+    wide: number,
+    tone: number,
+    alpha: number,
+  ) =>
+    near
+      ? // The near wall's rim thins out where it runs into the far one's.
+        g.fillStyle(tone, alpha).fillPoints(tapered(line(up), wide, 0.05), true)
+      : g.lineStyle(wide, tone, alpha).strokePoints(line(up));
+  edge(rim, 3.6 * s.u, SEA.ink, 0.94 * a);
   g.lineStyle(3.6 * s.u, SEA.ink, 0.94 * a).strokePoints(foot);
   g.fillStyle(near ? SEA.base : SEA.deep, 0.94 * a).fillPoints(body(1), true);
   g.fillStyle(near ? SEA.lit : SEA.base, 0.55 * a).fillPoints(
@@ -135,9 +146,7 @@ function crown(
     );
   }
   // White along the rim.
-  g.lineStyle(2.1 * s.u, SEA.foam, 0.92 * a).strokePoints(
-    line((q) => rim(q) * 0.985),
-  );
+  edge((q) => rim(q) * 0.985, 2.1 * s.u, SEA.foam, 0.92 * a);
 }
 
 /** A bead of water: ink round it, its shade low right, a gleam up left. */

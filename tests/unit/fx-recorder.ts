@@ -18,6 +18,16 @@ function asStrictAsPhaser<T extends object>(g: T): T {
   return g;
 }
 
+/** A gradient that reads as its first stop's color: a round of light
+ * (fx-canvas.ts, `softCircle`) is as strong as its middle. */
+function gradient() {
+  const stops: string[] = [];
+  return {
+    addColorStop: (_at: number, color: string) => void stops.push(color),
+    toString: () => stops[0] ?? "rgba(0,0,0,0)",
+  };
+}
+
 /**
  * A 2D context that records what is drawn and where. `faintest`: paint
  * weaker than this alpha is left out of the bounds (a halo nobody sees).
@@ -52,6 +62,8 @@ export function recorder(faintest = 0) {
   const ctx = new Proxy({} as Record<string, unknown>, {
     get(target, key: string) {
       if (key in target) return target[key];
+      if (key === "createLinearGradient" || key === "createRadialGradient")
+        return gradient;
       return (...a: number[]) => {
         calls.push(key);
         if (key === "beginPath") path = [];

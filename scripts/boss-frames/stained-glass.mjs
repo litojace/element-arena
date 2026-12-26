@@ -23,6 +23,7 @@ import {
   pt,
   tube,
 } from "./kit.mjs";
+import { pastPortrait } from "../frame-portrait.mjs";
 
 const LEAD = "#2a2230";
 const HUES = [
@@ -254,7 +255,7 @@ export const stainedGlass = {
     shell: picture(shell()),
     "shell-shine": picture(shellShine()),
     spikes: picture(spikes()),
-    rainbow: picture(rainbow()),
+    rainbow: picture(pastPortrait("rainbow", rainbow())),
   },
   levels: [
     { still: ["window"], parts: [PRISM] },

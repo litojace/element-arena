@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openHub, snap } from "./helpers";
+import { decodesRefused, refuseDecodes } from "./refuse-decodes";
 import { fontFallbacks, describeFallback } from "./font-fallback";
 
 /**
@@ -758,6 +759,23 @@ for (const size of [
       await context.close();
     }
   });
+
+// The browser may refuse to decode it ahead though it loaded
+// (art/picture-ready.ts): it was taken for a missing one and hidden.
+test("a painting whose decode was refused still shows behind the curtain", async ({
+  page,
+}) => {
+  await refuseDecodes(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("ea-next-art", "teams-hon-viet");
+  });
+  await withPaintings(page, ["teams-hon-viet"]);
+  await page.goto("/");
+  const curtain = page.locator("#server-startup");
+  await expect(curtain).toHaveClass(/has-painting/);
+  await expect(curtain.locator(".server-startup-painting")).toBeVisible();
+  expect(await decodesRefused(page)).toBeGreaterThan(0);
+});
 
 test("the next start's painting is chosen and downloaded once the game is up", async ({
   page,

@@ -157,7 +157,7 @@ describe("the townsfolk", () => {
       ok: false,
       error: "Walk a little closer first.",
     });
-    const bot = p.copy().bots[0];
+    const bot = p.copy().pitch.match.bots[0];
     p.me().x = bot.body.x + 40;
     p.me().y = bot.body.y;
     expect(

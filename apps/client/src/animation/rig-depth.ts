@@ -1,6 +1,7 @@
 /**
  * Where a fighter's layers sit among the scene's objects, as offsets from
  * its body's depth (FighterRig.setDepth, battle/scene-draw.ts fighterDepth):
+ * what stands behind all it wears (a Mythical's still scene, behind its halo),
  * the ground layer under it, then the body, its back halo, its pet and its
  * other effects in front.
  *
@@ -12,6 +13,7 @@
  * apart keep their order.
  */
 export const RIG_TIER = {
+  scene: -0.101,
   under: -0.1,
   halo: 0.002,
   pet: 0.003,

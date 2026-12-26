@@ -17,6 +17,14 @@ export const PROFILE_FACE_PARTS: CreaturePart[] = [
   "flame",
   "hat",
 ];
+/** Draw a profile's face parts that much wider, about the middle. */
+export function widenProfileFace(layers: Record<CreaturePart, string>) {
+  const shift = +(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3);
+  for (const part of PROFILE_FACE_PARTS)
+    if (layers[part])
+      layers[part] =
+        `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${shift} 0)">${layers[part]}</g>`;
+}
 /** The drawing and particle landmarks share this side-head width. */
 function profileArtX(dir: string, part: CreaturePart, x: number) {
   return (dir === "left" || dir === "right") &&

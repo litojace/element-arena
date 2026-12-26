@@ -5,6 +5,7 @@ import { t } from "./i18n";
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
+import { pictureReady } from "./art/picture-ready";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
   runnerArrive,
@@ -306,8 +307,7 @@ export function setCurtainArt(art: LoadingArt | null) {
   if (!art) return void picture.removeAttribute("src");
   picture.style.objectPosition = art.focus ?? "";
   picture.src = art.src;
-  void picture
-    .decode()
+  void pictureReady(picture)
     .then(() => shell.classList.add("has-painting"))
     .catch(() => {
       // Missing or broken: the ink stays behind the same layout.
