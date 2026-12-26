@@ -1,4 +1,4 @@
-# Reel 4, the Plaza: third version
+# Reel 4, the Plaza: third version (replaced by `../4-plaza-4/`)
 
 The second version with a new ending: three of the five dancers have dressed up.
 
