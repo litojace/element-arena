@@ -7,6 +7,7 @@ import { MENDED_MOUNTAIN } from "./goldmend/terradon";
 import { PRISM_RELIQUARY } from "./goldmend/auralynx";
 import { offerTailored } from "./preview";
 import type { TailoredCostume } from "./types";
+import { WA_NO_KOKORO } from "./wa-no-kokoro";
 import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
@@ -29,6 +30,7 @@ export const WAITING: Readonly<Record<string, TailoredCostume>> = {
   "coilemur-hon-viet": COILEMUR,
   "wombolder-hon-viet": WOMBOLDER,
   "mossloth-hon-viet": MOSSLOTH,
+  ...WA_NO_KOKORO,
 };
 
 /** For a review and the tests: puts them on, as the game will. */
