@@ -25,16 +25,16 @@ const { front, side } = ARM_POSES.terradon;
 const bareArms = courtArms({ paw: PAW, front, side });
 const HELD = {
   down: {
-    top: [42, 133],
-    foot: [62, 167],
-    paw: [54.6, 154],
-    wrist: [61, 140],
+    top: [48.6, 127.3],
+    foot: [68.7, 161.3],
+    paw: [61.2, 148.3],
+    wrist: [67.7, 134.3],
   },
   left: {
-    top: [40, 137],
-    foot: [63, 168],
-    paw: [54.6, 156],
-    wrist: [64, 141],
+    top: [47, 130.4],
+    foot: [70, 161.4],
+    paw: [61.6, 149.4],
+    wrist: [70.3, 135.4],
   },
 } as const;
 const arms = (view: TailorView) =>

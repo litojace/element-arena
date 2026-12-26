@@ -81,9 +81,9 @@ const lasso = () => {
   );
 };
 const carried = hungFromPaw("lasso", PAW, lasso, {
-  down: { at: [54, 142], wrist: [66, 131] },
-  left: { at: [57, 142], wrist: [71, 132] },
-  up: { at: [146, 142], wrist: [134, 131] },
+  down: { at: [60.5, 136.9], wrist: [72.5, 125.9] },
+  left: { at: [62.8, 137], wrist: [76.8, 127] },
+  up: { at: [139.5, 136.9], wrist: [127.5, 125.9] },
 });
 /** The trophy buckle: a wide oval, roped round, a star on it. */
 const buckle =

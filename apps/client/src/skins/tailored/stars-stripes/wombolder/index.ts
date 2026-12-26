@@ -67,15 +67,10 @@ const football = (k: Kit) => {
       ),
   );
 };
-const ball = onPalm(
-  "football",
-  { fur: PAW.fur, size: 1.24 },
-  (k) => group(football(k), "scale(1.36)"),
-  {
-    down: { palm: [45, 157], wrist: [66, 136] },
-    left: { palm: [49, 157], wrist: [70, 136] },
-  },
-);
+const ball = onPalm("football", PAW, (k) => group(football(k), "scale(1.36)"), {
+  down: { palm: [56.5, 146.9], wrist: [72.5, 130.9] },
+  left: { palm: [61.7, 144.8], wrist: [75.8, 131] },
+});
 /** The yoke of the pads under it, a star on the chest, laced at the neck. */
 const jersey = (k: Kit, dir: RedesignView) => {
   const on = SHIRT.on[sideOf(dir)],

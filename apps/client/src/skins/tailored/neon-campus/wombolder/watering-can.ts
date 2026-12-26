@@ -49,9 +49,9 @@ const can = (k: Kit) => {
 /** Its spout points ahead, which from behind is the other way. */
 const mirroredCan = (k: Kit) => group(can(k), "scale(-1 1)");
 const GRIPS: Parameters<typeof hungFromPaw>[3] = {
-  down: { at: [50, 146], wrist: [61, 135] },
-  left: { at: [54, 146], wrist: [68, 135] },
-  up: { at: [150, 146], wrist: [139, 135] },
+  down: { at: [56.5, 140.9], wrist: [67.5, 129.9] },
+  left: { at: [59.8, 141], wrist: [71.8, 128] },
+  up: { at: [143.5, 140.9], wrist: [132.5, 129.9] },
 };
 const ahead = hungFromPaw("watering-can", PAW, can, GRIPS),
   behind = hungFromPaw("watering-can", PAW, mirroredCan, GRIPS);

@@ -32,7 +32,7 @@ const sleeves = pairOfSleeves(
     cuff: { fabric: NAVY, share: 0.2, line: LINING.base },
   },
   {
-    front: endingAt(hold!, 0.7),
+    front: endingAt(hold!, 0.63),
     left: endingAt(front, 0.7),
     near: endingAt(holdSide!, 0.7),
   },

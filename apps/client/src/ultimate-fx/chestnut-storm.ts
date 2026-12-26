@@ -211,6 +211,7 @@ const driftOf =
   });
 /** A step behind the burr, on the layer it stands on. */
 const FIRE_BEHIND = 1e-8;
+/** From over the top of the picture: it falls into view, never fades in. */
 const highOver = (z: Zone, sky: number) => Math.max(HIGH, z.y - sky);
 
 /** Seconds the fire over it takes to go once it is down. */
@@ -265,8 +266,6 @@ const smokeBehind = (fx: Fx, g: G, z: Zone, high: number, since: number) =>
  */
 function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
   const high = highOver(z, sky),
-    // Where the picture reaches higher than that, it comes with a fade.
-    shown = Math.min(1, k * 10),
     p = driftOf(z, high)(k),
     g = fx.stand(
       standHidingNoOne(fx.fighters(), inBackOf(z.y), {
@@ -281,7 +280,7 @@ function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
     fireOver(fx, g, z, high, k, time, 1);
   }
   fx.glow(p.x, p.y, 36, COALS.body, 0.3 + 0.25 * k);
-  burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k, shown);
+  burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k);
 }
 
 /** It lands: the husk splits, fire runs out to the true edge. */

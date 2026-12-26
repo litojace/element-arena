@@ -29,8 +29,8 @@ const sleeves = courtArms({
 });
 /** The wheel's hub, and the rim where the paw is closed on it. */
 const HELD: Record<"down" | "left", { hub: Pt; paw: Pt; wrist: Pt }> = {
-  down: { hub: [43, 139], paw: [54, 150], wrist: [61, 139] },
-  left: { hub: [45, 141], paw: [56, 152], wrist: [64, 139] },
+  down: { hub: [49.6, 133.3], paw: [60.6, 144.3], wrist: [67.7, 133.3] },
+  left: { hub: [53.6, 132.7], paw: [64.6, 143.7], wrist: [70.3, 133.4] },
 };
 const R = 15.6;
 export const arms = (view: TailorView): TailoredLayers => {
@@ -47,7 +47,6 @@ export const arms = (view: TailorView): TailoredLayers => {
         at: at(paw),
         lean: behind ? -45 : 45,
         wrist: at(wrist),
-        size: 0.86,
       },
       (k) =>
         slungProp(

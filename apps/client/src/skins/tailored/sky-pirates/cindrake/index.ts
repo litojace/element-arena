@@ -25,8 +25,18 @@ const held = stickInPaw(
   "burner",
   PAW,
   {
-    down: { foot: [61, 166], top: [35, 108], at: [55, 152], wrist: [62, 139] },
-    left: { foot: [65, 164], top: [28, 119], at: [57, 153], wrist: [65, 139] },
+    down: {
+      foot: [67.9, 160.3],
+      top: [41.9, 102.3],
+      at: [61.9, 146.3],
+      wrist: [68.5, 133.9],
+    },
+    left: {
+      foot: [76.9, 151.6],
+      top: [26.7, 122],
+      at: [65.6, 144],
+      wrist: [70.8, 134],
+    },
   },
   burner,
 );

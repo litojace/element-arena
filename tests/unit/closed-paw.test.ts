@@ -17,25 +17,27 @@ const PAW: ClosedPaw = {
 /** Only what the paw asks of the kit. */
 const kit = {
   form: (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`,
-  linear: () => FUR.mid,
+  linear: (name: string) => `url(#${name})`,
+  wearer: { id: "coilemur", arms: "rest" },
 } as unknown as Kit;
 
 describe("a paw closed on a thing", () => {
+  // One soft mitt (owner, 26 Dec 2026): drawn as several shapes, its edge once
+  // broke off where the hand didn't reach behind them.
   it.each<HandOf>([
     { dir: "down", arm: "armL" },
     { dir: "down", arm: "armR" },
     { dir: "left", arm: "armL" },
-  ])("has an ink edge round its knuckles ($dir, $arm)", (whose) => {
-    const layer = closedOn(whose, PAW, () => "");
-    // The knuckles are the last thing laid over the toes, with no line: where
-    // the hand doesn't reach behind them, only an edge under it shows one.
-    const [, place, knuckles] = layer.over!(kit).match(
-      /^<g[^>]*transform="([^"]+)".*<path[^>]*\bd="([^"]+)"[^>]*>(?:<\/path>)?<\/g>$/s,
-    )!;
-    const [edge] = layer.under!(kit).match(/<g.*?<\/g>/s) ?? [""];
-    expect(edge).toContain(`d="${knuckles}"`);
-    expect(edge).toContain(`transform="${place}"`);
-    expect(edge).toMatch(/stroke-width="3\.4"/);
-    expect(edge).not.toMatch(/stroke="none"/);
+    { dir: "left", arm: "armR" },
+    { dir: "up", arm: "armR" },
+  ])("is one shape with an ink edge all round ($dir, $arm)", (whose) => {
+    const layer = closedOn(whose, PAW, () => ""),
+      [mitt, ...more] = (layer.over ?? layer.under!)(kit).match(
+        /<path[^>]*fill="url\(#mitt\)"[^>]*>/g,
+      )!;
+    expect(more).toEqual([]);
+    expect(mitt).toMatch(/\bd="M[^"M]*Z"/);
+    expect(mitt).toMatch(/stroke-width="2\.1"/);
+    expect(mitt).not.toMatch(/stroke="none"/);
   });
 });

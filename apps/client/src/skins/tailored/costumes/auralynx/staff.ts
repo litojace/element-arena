@@ -3,6 +3,7 @@ import {
   closedOn,
   gripOf,
   gripOn,
+  raisedWrist,
   type ClosedPaw,
   type HandOf,
 } from "../../closed-paw";
@@ -18,7 +19,7 @@ interface Held {
 }
 /** The staff it trains with, its foot on the floor beside it. */
 const REST: Record<"front" | "side", Held> = {
-  front: { foot: [132.6, 177], tip: [180.6, 64], grip: 0.23 },
+  front: { foot: [132.6, 177], tip: [180.6, 64], grip: 0.265 },
   side: { foot: [146, 166], tip: [30, 128], grip: 0.36 },
 };
 /**
@@ -45,9 +46,8 @@ const pawOn = (
     at,
     lean,
     wrist: raised
-      ? [at[0], at[1] - 14]
+      ? raisedWrist(whose, at)
       : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
-    size: raised ? 1.3 : 1,
   };
 };
 export const staff = ({ dir, arms }: TailorView): TailoredLayers => {

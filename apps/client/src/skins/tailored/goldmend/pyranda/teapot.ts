@@ -57,8 +57,8 @@ const pot = (k: Kit, stage: number) =>
   );
 /** Where the paw has the handle, how it leans, and how long it is. */
 const HELD = {
-  down: { at: [88, 149], lean: -74, handle: 34, size: 1 },
-  up: { at: [112, 149], lean: 74, handle: 34, size: 1 },
+  down: { at: [83.1, 144.8], lean: -74, handle: 34, size: 1 },
+  up: { at: [116.9, 144.8], lean: 74, handle: 34, size: 1 },
   left: { at: [69, 149], lean: -96, handle: 26, size: 0.93 },
 } as const;
 const SIZE = [0.82, 0.92, 1] as const;

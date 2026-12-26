@@ -21,8 +21,8 @@ const sleeves = sleevesPawOut(
 );
 /** Where the hoop hangs, and the wrist above it. */
 const HELD = {
-  down: { hoop: [56, 151], wrist: [62, 139] },
-  left: { hoop: [57, 151], wrist: [65, 139] },
+  down: { hoop: [62.5, 145.9], wrist: [68.5, 133.9] },
+  left: { hoop: [62.8, 146], wrist: [70.8, 134] },
 } as const;
 export const arms = (view: TailorView): TailoredLayers =>
   holding(

@@ -3,7 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
-import { inPawOut, sleevesPawOut } from "../../paw-out";
+import { HELD_OUT, inPawOut, sleevesPawOut } from "../../paw-out";
 import { pelletDrum } from "../../props/pellet-drum";
 import { bolt } from "../../props/storm-cloud";
 import type { SleeveCut } from "../../sleeve";
@@ -20,7 +20,20 @@ const SLEEVE: SleeveCut = {
   crush: 0.6,
 };
 const { front, side } = ARM_POSES.voltkit;
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66 });
+/** The arm with the drum comes further out than most, clear of the wide coat. */
+const OUT = {
+  ...HELD_OUT,
+  front: {
+    spine: [
+      [112, 119.6, 6.2],
+      [121.5, 124, 7.2],
+      [129, 131, 6.8],
+      [133, 137.5, 5.8],
+    ],
+    wrist: 1,
+  },
+} as const;
+const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.66, out: OUT });
 interface Held {
   drum: Pt;
   foot: Pt;
@@ -29,22 +42,22 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    drum: [39, 124],
-    foot: [60, 161],
-    paw: [54.4, 151],
-    wrist: [61, 140],
+    drum: [39.6, 117],
+    foot: [66, 157.5],
+    paw: [57.6, 144.6],
+    wrist: [66, 131],
   },
   left: {
-    drum: [43, 131],
-    foot: [60, 164],
-    paw: [54.6, 153],
-    wrist: [64, 140],
+    drum: [41.2, 130],
+    foot: [76, 148.7],
+    paw: [64.6, 142.5],
+    wrist: [72, 130.4],
   },
   up: {
-    drum: [161, 124],
-    foot: [140, 161],
-    paw: [145.6, 151],
-    wrist: [139, 140],
+    drum: [160.4, 117],
+    foot: [134, 157.5],
+    paw: [142.4, 144.6],
+    wrist: [134, 131],
   },
 };
 const painted = (k: Kit) =>
@@ -56,7 +69,7 @@ const painted = (k: Kit) =>
 const drum = (view: TailorView): TailoredLayers => {
   const { drum: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.9 }, (k) =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, (k) =>
     slungProp(
       "drum",
       pelletDrum(k, { at, foot, r: 14.6, ink: INK, painted: painted(k) }),
