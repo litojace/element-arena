@@ -14,6 +14,7 @@ import { SUNBARA } from "./sunbara";
 import { TERRADON } from "./terradon";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
+import { WOMBOLDER } from "./wombolder";
 
 /** Wa no Kokoro, drawn anew for 2.0 (docs/wa-no-kokoro-references.md). */
 export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
@@ -32,4 +33,5 @@ export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
   "terradon-wa-no-kokoro": TERRADON,
   "tidefin-wa-no-kokoro": TIDEFIN,
   "voltkit-wa-no-kokoro": VOLTKIT,
+  "wombolder-wa-no-kokoro": WOMBOLDER,
 };

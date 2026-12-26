@@ -20,7 +20,7 @@ interface Arms {
 }
 type ArmsOut = Omit<Arms, "out"> & Partial<Pick<Arms, "out">>;
 /** The usual arm held out: bent at the elbow, the forearm down to the paw. */
-const HELD_OUT: Arms["out"] = {
+export const HELD_OUT: Arms["out"] = {
   front: {
     spine: [
       [112, 119.6, 6.2],
