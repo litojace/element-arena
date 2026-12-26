@@ -22,10 +22,11 @@ export const CRAGMUFF_EDITS: Record<string, Reel> = {
     hits: [PLAY_FREE],
     shots: [{ film: FILM, from: 0, seconds, sound: 0 }],
     lines: [
-      // Over the first bait, gone before the ram runs under it.
-      { text: "HIDE BEHIND A PILLAR.", on: [0, 0], stays: 1.0, top: 400 },
-      // As it turns round at the wall (5.5 s in the fight).
-      { text: "IT TURNS!", on: [0, 0], after: 5.45, stays: 1.1 },
+      // Over the first bait, on the floor above the lane.
+      { text: "HIDE BEHIND A PILLAR.", on: [0, 0], stays: 1.0 },
+      // As it turns round at the top wall (5.7 s), low on the floor beside
+      // its lane, where the eye already is.
+      { text: "IT TURNS!", on: [0, 0], after: 5.65, stays: 1.1, top: 820 },
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2 },
   },

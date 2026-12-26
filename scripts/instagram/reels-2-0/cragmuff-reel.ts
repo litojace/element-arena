@@ -20,16 +20,20 @@ import { scripted, type Fight } from "./scripted";
 
 /** Seconds (the film's) at which each charge sets off down its lane. */
 const FIRST = 0.9,
-  SECOND = 4.6;
+  SECOND = 5.0;
 
-// The lanes run up and down the tall picture (LEAD, 26 Dec), so the ram,
-// the bait and the pillar share the frame.
+// Film 2 (LEAD, 26 Dec): the first charge runs left into the SE pillar
+// (1065, 595); the second runs up past Astrabun to the top wall, and the
+// return comes down into the NE pillar (1065, 305), so the ram ends facing
+// us, its dizzy face toward the camera, not its back. After bonk 2 the
+// answers come one at a time on clear floor, then the pounds alone; its
+// flop holds before the card.
 const FIGHTS: Record<string, Fight> = {
   "cragmuff-pillars": {
     on: {
       boss: "grumblecrag",
       cue: {
-        stands: [1200, 100],
+        stands: [1380, 560],
         attacks: [
           { kind: "charge", lands: FIRST, target: 0 },
           { kind: "charge", lands: SECOND, target: 2 },
@@ -39,76 +43,86 @@ const FIGHTS: Record<string, Fight> = {
         plain: true,
       },
     },
-    seconds: 9.25,
-    blow: FIRST + 0.2,
+    seconds: 11.2,
+    blow: FIRST + 0.3,
     path: [
-      [0, 1095, 420, 820],
-      [1.4, 1098, 400, 800],
-      [3.6, 1110, 490, 820],
-      // The whole ram at the wall as it turns, Astrabun and the SE pillar
-      // in the same picture.
-      [5.3, 1210, 545, 930],
-      [6.0, 1210, 545, 930],
-      [7.0, 1150, 560, 780],
-      // In close as it staggers, so faces show.
-      [8.6, 1160, 590, 700],
-      [9.25, 1160, 590, 700],
+      [0, 1172, 520, 900],
+      [1.5, 1165, 520, 860],
+      [4.2, 1165, 500, 860],
+      // Up with it to the top wall where it turns, Astrabun behind the NE
+      // pillar in the same picture.
+      [5.2, 1160, 300, 820],
+      [6.6, 1160, 300, 820],
+      [7.3, 1120, 380, 800],
+      [9.7, 1108, 290, 700],
+      [11.2, 1108, 290, 700],
     ],
     actors: [
-      // The first bait: the NE pillar (1065, 305) between it and her; she
-      // walks out of the lane to the upper left once it locks, and stays in
-      // the picture.
+      // The first bait: the SE pillar between it and her; she steps down out
+      // of the lane once it locks.
       {
         name: "halo",
         champion: "halcyra",
-        starts: [1000, 440],
+        starts: [955, 608],
         acts: [
-          { at: 0.35, run: [900, 380] },
-          { at: 3.2, cast: 1, aim: "boss" },
-          { at: 6.0, run: [1030, 455] },
-          { at: 7.1, cast: 1, aim: "boss" },
+          { at: 0.35, run: [967, 718] },
+          { at: 3.4, cast: 1, aim: "boss" },
+          { at: 7.3, cast: 1, aim: "boss" },
+          { at: 7.6, run: [952, 330] },
         ],
       },
       {
         name: "frosty",
         champion: "glacelle",
-        starts: [955, 250],
+        starts: [980, 470],
         acts: [
-          { at: 1.4, cast: 2, aim: "boss" },
-          { at: 6.0, run: [1050, 545] },
-          { at: 7.4, cast: 2, aim: "boss" },
+          { at: 1.6, cast: 2, aim: "boss" },
+          // Out of Halcyra's way up the left side.
+          { at: 6.0, run: [1030, 520] },
         ],
       },
-      // The second bait: no pillar in line, so it runs past her to the wall;
-      // she hops over the SE pillar's top and steps in right behind it, on
-      // the return lane's line. Her Mochi Pound's third blow ends it: it
-      // staggers (raid.ts crackTricks, TRICKS.poundStagger).
+      // The second bait: no pillar in line, so it runs up past her to the
+      // top wall; she hops aside and steps in behind the NE pillar, on the
+      // return lane's line. Her third Mochi Pound staggers it (raid.ts
+      // crackTricks, TRICKS.poundStagger).
       {
         name: "mochi",
         champion: "astrabun",
-        starts: [1200, 560],
+        starts: [1200, 380],
         acts: [
-          { at: 2.0, cast: 1, aim: "boss" },
-          { at: 4.1, dash: [1050, 500] },
-          { at: 4.45, run: [985, 535] },
-          { at: 6.9, run: [1062, 705] },
-          { at: 7.9, cast: 1, aim: "boss" },
-          { at: 8.25, cast: 1, aim: "boss" },
-          { at: 8.6, cast: 1, aim: "boss" },
+          // One hop, out of the lane and in behind the NE pillar.
+          { at: 4.4, dash: [990, 440] },
+          { at: 7.2, run: [1040, 248] },
+          { at: 9.0, cast: 1, aim: "boss" },
+          { at: 9.35, cast: 1, aim: "boss" },
+          { at: 9.7, cast: 1, aim: "boss" },
         ],
       },
       {
         name: "boulder",
         champion: "wombolder",
-        starts: [1290, 360],
+        starts: [1330, 720],
         acts: [
-          { at: 2.6, cast: 1, aim: "boss" },
-          { at: 6.0, run: [1270, 560] },
-          { at: 7.7, cast: 1, aim: "boss" },
+          { at: 2.5, cast: 1, aim: "boss" },
+          { at: 6.8, run: [1268, 330] },
+          { at: 7.8, cast: 1, aim: "boss" },
         ],
       },
     ],
   },
+};
+
+// The cover (LEAD, 26 Dec): the same fight, the camera in close on the
+// return run as it comes down at us, Astrabun small behind the pillar in
+// front. Only its stills are used.
+FIGHTS["cragmuff-cover"] = {
+  ...FIGHTS["cragmuff-pillars"],
+  path: [
+    [0, 1172, 520, 900],
+    [6.3, 1160, 300, 820],
+    [6.62, 1130, 300, 600],
+    [7.2, 1130, 300, 600],
+  ],
 };
 
 export const CRAGMUFF_REEL: Record<string, Scene> = Object.fromEntries(
