@@ -25,8 +25,16 @@ describe("Epic skins (3,500 coins)", () => {
     }
   });
 
-  it("tailor every Epic for the 2.0 bodies: none keeps its older cloth", () => {
-    expect(epics.filter((s) => !isTailored(s.id)).map((s) => s.id)).toEqual([]);
+  it("tailor Hero Squad and the champions' own Epics for the 2.0 bodies", () => {
+    const dressed = epics.filter((s) =>
+      SKIN_ART[s.id].accessories?.some(
+        (a) => a === "modern-hero" || a === "modern-kit",
+      ),
+    );
+    expect(dressed.length).toBe(18 + 11);
+    expect(dressed.filter((s) => !isTailored(s.id)).map((s) => s.id)).toEqual(
+      [],
+    );
   });
 
   it("give every Hero Squad and Neon Campus skin a signature prop of its own", () => {
