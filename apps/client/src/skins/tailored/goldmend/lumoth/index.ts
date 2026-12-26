@@ -7,7 +7,7 @@ import { slipper } from "../../vestment/slipper";
 import { headgear } from "./head";
 import { vigil } from "./lamp";
 import { collar, mantle, robe } from "./robe";
-import { INK, LEAF, WARE, WAX } from "./ware";
+import { INK, LEAF, WARE, WAX, MITT } from "./ware";
 import { wings } from "./wings";
 
 /** Wide sleeves the white of wax, the leaf showing at the hem. */
@@ -37,6 +37,7 @@ export const LUMEN_RELIC: TailoredCostume = {
         poses: ARM_POSES.lumoth,
         sleeve: SLEEVE,
         thing: vigil(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
