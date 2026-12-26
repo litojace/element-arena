@@ -52,7 +52,7 @@ export const pauldrons =
       : dir === "left"
         ? group(
             steps(k, "pn", 2),
-            "translate(108 130) scale(.86 .9) translate(-130 -123)",
+            "translate(108 131.4) scale(.86 .9) translate(-130 -123)",
           )
         : steps(k, "pr", stage) + mirrored(steps(k, "pl", stage));
 
