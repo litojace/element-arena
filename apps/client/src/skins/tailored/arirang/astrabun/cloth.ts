@@ -12,3 +12,10 @@ export const JADE = fabric("silk", "#3fae7c", {
   WHITE = fabric("silk", "#fbf7f1", { light: "#ffffff", deep: "#b3a9a4" });
 export const GOLD = { lit: "#fff2b0", base: "#f2c24c", deep: "#a06c17" };
 export const SHADE = [112, 134] as const;
+/** As white as the paw on the mallet, which an ultimate closes (mallet.ts). */
+export const PAW = {
+  lit: "#fffdff",
+  mid: "#eef7ee",
+  deep: "#b4d8bb",
+  ink: INK,
+};
