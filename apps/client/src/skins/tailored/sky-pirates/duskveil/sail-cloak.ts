@@ -122,8 +122,10 @@ export const sailCloak = (k: Kit, dir: RedesignView) => {
         .map((u) => seam(on.down(u, 122, 160), SAIL, 1.3))
         .join("") +
       stitches(on.level(140), SAIL.deep, 1.2, 2.6) +
-      patch(on, dir === "up" ? 0.34 : c + 0.5, 145, 10) +
-      patch(on, dir === "up" ? -0.44 : c - 0.42, 133, -12) +
+      // Another two behind, where a sail tears as well.
+      (dir === "up"
+        ? patch(on, 0.36, 137, -8) + patch(on, -0.3, 149, 14)
+        : patch(on, c + 0.5, 145, 10) + patch(on, c - 0.42, 133, -12)) +
       lit(
         line(edge, GHOST, 6.4, 0.55) + line(edge, "#eafff6", 3.2, 0.95),
         GHOST,
@@ -144,7 +146,9 @@ const sleeve = (
       cloth,
       clothFill(k, name, SAIL, light),
       shoulderCloth(k, SAIL) +
-        lit(line(cuff, GHOST, 6, 0.6) + line(cuff, "#eafff6", 3), GHOST) +
+        // Bright, but not lit: each lit part is one more layer to draw.
+        line(cuff, GHOST, 6, 0.6) +
+        line(cuff, "#eafff6", 3) +
         headShade(k, SAIL, [108, 122]),
       { outline: edge },
     ) + (ends?.map((run) => fadedOut(run, INK)).join("") ?? ""),

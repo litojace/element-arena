@@ -26,6 +26,7 @@ const EARED = [
 ] as const;
 /** A full crown the ears grow out of at the top: the hat keeps its shape. */
 const FULL_CROWNS = [
+  "astrabun-sky-pirates",
   "voltkit-sky-pirates",
   "glacelle-sky-pirates",
   "auralynx-alma-mexicana",
@@ -68,7 +69,6 @@ describe("the near ear and a hat", () => {
 
   it.each([
     ...collection("grand-prix"),
-    ["astrabun", "astrabun-sky-pirates"] as const,
     ["voltkit", "voltkit-rainy-day"] as const,
     ["coilemur", "coilemur-hon-viet"] as const,
     ["pyranda", "pyranda-chestnut-grove"] as const,
@@ -141,7 +141,7 @@ describe("the near ear and a hat", () => {
       }
       return most;
     };
-    expect(swing("astrabun-sky-pirates")).toBeLessThanOrEqual(0.04);
+    expect(swing("astrabun-grand-prix")).toBeLessThanOrEqual(0.04);
     // A bare head's go on as they did.
     expect(swing()).toBeGreaterThan(0.1);
   });

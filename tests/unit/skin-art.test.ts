@@ -312,8 +312,9 @@ describe("champion skin art", () => {
         // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
         if (!noTexture.has(a.key))
           expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
-        const plain = base.find((b) => b.key === a.key.split("~")[0])!;
-        if (a.originY !== plain.originY) moved++;
+        // (A part only costumes dress, Tidefin's shoulders, has no plain one.)
+        const plain = base.find((b) => b.key === a.key.split("~")[0]);
+        if (plain && a.originY !== plain.originY) moved++;
       }
       // The costume really does crop some parts wider (the case this guards).
       expect(moved, id).toBeGreaterThan(0);

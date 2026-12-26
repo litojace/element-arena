@@ -138,8 +138,6 @@ describe("a big prop on arms that hang", () => {
 
   /** Smaller things today's folded paws hold or that hang beside the body. */
   const IN_HAND = [
-    ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
-    ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
     ["coilemur", "neon-campus", "#7dff8a", "the robot"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;

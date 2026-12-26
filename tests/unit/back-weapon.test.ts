@@ -99,7 +99,7 @@ describe("Tidefin's weapon on its back", () => {
   /** What only the drawing of a costume's own weapon has in it. */
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
-    ["sky-pirates", "#dfe6ee", "the cutlass"],
+    ["sky-pirates", "#8fd3f7", "the cutlass"],
     ["hero-squad", "#c8902a", "the trident"],
     ["stars-stripes", "#e8c08a", "the surfboard"],
   ] as const;

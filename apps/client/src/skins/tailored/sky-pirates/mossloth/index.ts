@@ -1,3 +1,4 @@
+import { carriedLayer } from "../../../../art/creature-part-order";
 import { group } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { slungProp } from "../../../modern-designs";
@@ -44,9 +45,9 @@ export const MOSSLOTH: TailoredCostume = {
     return {
       ...holding(sleeves(view), held(view)),
       body: {
-        ...(dir === "down" && { under: rolled }),
         over: (k) => nightshirt(k, dir) + (dir === "left" ? rolled(k) : ""),
       },
+      ...(dir === "down" && { [carriedLayer("mossloth")]: { over: rolled } }),
       ...(dir === "up" && { wings: { over: rolled } }),
       head: { over: (k) => nightcap(k, dir) },
       flame: { keep: "" },

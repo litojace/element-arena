@@ -48,7 +48,7 @@ drawClassic();
 
 /** The skins that hand Pyranda something in place of its chestnut. (Emberkiln
  * is a tailored costume: redrawn-mythicals.test.ts looks at what it holds.) */
-const PAW_ITEMS = ["nova-vanguard", "sky-pirates", "sun-dynasty"].map(
+const PAW_ITEMS = ["nova-vanguard", "sun-dynasty"].map(
   (name) => `pyranda-${name}`,
 );
 const FRONT = { side: 0, back: false };

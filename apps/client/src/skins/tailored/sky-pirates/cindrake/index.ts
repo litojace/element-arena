@@ -44,8 +44,9 @@ export const CINDRAKE: TailoredCostume = {
       ...bootsOf(dir, SOOT, HIDE),
       ...holding(sleeves(view), held(view)),
       body: { over: (k) => jerkin(k, dir) },
-      // In front its flame rises out of the scarf, not over it.
-      [dir === "down" ? "flame" : "head"]: {
+      // In front its flame rises out of the scarf, not over it. The hat layer
+      // keeps still with the head while the flame flickers.
+      [dir === "down" ? "hat" : "head"]: {
         over: (k: Kit) => headscarf(k, dir),
       },
     };

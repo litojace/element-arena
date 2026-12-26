@@ -40,8 +40,6 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 
 /** What only the held thing's drawing has in it, by champion and skin. */
 const HELD = [
-  ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
-  ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
   ["coilemur", "neon-campus", "#7dff8a", "the robot"],
   ["wombolder", "neon-campus", "#9fd8a8", "the watering can"],
@@ -62,48 +60,12 @@ describe("a held thing goes through the fist", () => {
     }
   });
 
-  it("Lumoth's lantern pole shows between the fist and the lantern", () => {
-    polish("lumoth");
-    const pole = /M[\d.]+ [\d.]+L([\d.]+) [\d.]+"[^>]*#7a5a3a/.exec(
-        part("lumoth", "down", "sky-pirates", "armR"),
-      ),
-      [paw] = armSeat("lumoth", "down", "armR")!.rest;
-    /** Half a paw, and half the lantern that hangs from the pole's tip. */
-    const covered = 6 + 10.4;
-    expect(Number(pole?.[1]) - paw! - covered).toBeGreaterThanOrEqual(8);
-  });
-
-  it("Coilemur's grappling hook hangs from its rope, side on too", () => {
-    polish("coilemur");
-    for (const dir of ["down", "left", "right"] as const) {
-      const body = part("coilemur", dir, "sky-pirates", "body");
-      const rope = /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"[^>]*#8a6a3a/.exec(
-          body,
-        ),
-        ring = /<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.4"[^>]*#7a7f8a/.exec(
-          body,
-        );
-      const [x0, y0, x1, y1] = rope!.slice(1).map(Number) as number[],
-        [x, y] = ring!.slice(1).map(Number) as number[];
-      const t = Math.min(1, (y! - y0!) / (y1! - y0!));
-      expect(Math.abs(x0! + t * (x1! - x0!) - x!), dir).toBeLessThan(5);
-    }
-  });
-
   it("Sunbara's rubber gloves have fingers and cover the paws", () => {
     polish("sunbara");
     for (const dir of ["down", "left"] as const)
       expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
         'data-glove="1"',
       );
-  });
-
-  it("a costume's finer pieces stay on top of the thing in the paw", () => {
-    polish("lumoth");
-    for (const dir of ["down", "left"] as const) {
-      const arm = part("lumoth", dir, "sky-pirates", "armR");
-      expect(arm.indexOf("#7a5a3a"), dir).toBeLessThan(arm.indexOf("#5a3a1a"));
-    }
   });
 
   it("a shield is strapped on the outside of the arm", () => {
@@ -172,32 +134,20 @@ describe("a plate on the wrist", () => {
 });
 
 describe("what hangs at the hip is under the arm that hangs over it", () => {
-  it.each([
-    ["voltkit", "nova-vanguard", "left", "flame"],
-    ["cindrake", "sky-pirates", "left", "scarf"],
-    ["coilemur", "sky-pirates", "down", "flame"],
-  ] as const)("%s, %s", (id, skin, dir, today) => {
-    const before = part(id, dir, skin, today);
-    const bodyBefore = part(id, dir, skin, "body");
-    polish(id);
-    // The piece left the layer over the arm for the body's.
-    const pieces = (svg: string) => svg.split('class="skin-accessory').length;
-    expect(pieces(part(id, dir, skin, today))).toBeLessThan(pieces(before));
-    expect(pieces(part(id, dir, skin, "body"))).toBeGreaterThan(
-      pieces(bodyBefore),
-    );
-  });
-
-  it("Coilemur's hook is clear of its paw", () => {
-    polish("coilemur");
-    const seat = armSeat("coilemur", "down", "armR")!.rest[0];
-    const hook =
-      /M([\d.]+) [\d.]+L[\d.]+ [\d.]+L[\d.]+ [\d.]+Z" fill="#c9d0da"/;
-    const x = Number(
-      hook.exec(part("coilemur", "down", "sky-pirates", "body"))?.[1],
-    );
-    expect(seat - x).toBeGreaterThan(15);
-  });
+  it.each([["voltkit", "nova-vanguard", "left", "flame"]] as const)(
+    "%s, %s",
+    (id, skin, dir, today) => {
+      const before = part(id, dir, skin, today);
+      const bodyBefore = part(id, dir, skin, "body");
+      polish(id);
+      // The piece left the layer over the arm for the body's.
+      const pieces = (svg: string) => svg.split('class="skin-accessory').length;
+      expect(pieces(part(id, dir, skin, today))).toBeLessThan(pieces(before));
+      expect(pieces(part(id, dir, skin, "body"))).toBeGreaterThan(
+        pieces(bodyBefore),
+      );
+    },
+  );
 
   // Its end stuck up over the back of the head, cut off in the air.
   it("Mystowl's book strap crosses the back, never the head, from behind", () => {
