@@ -78,9 +78,11 @@ export const smock = (k: Kit, dir: RedesignView) => {
           1.3,
           0.8,
         ) +
-        line(on.level(YOKE), SMOCK.deep, 1.8) +
-        line(on.level(YOKE - 2), "#ffffff", 1.2) +
-        (dir === "down" ? loafShoulders(k, SMOCK) : "") +
+        // From the front the folded arms lie over the yoke's seam.
+        (dir === "down"
+          ? loafShoulders(k, SMOCK)
+          : line(on.level(YOKE), SMOCK.deep, 1.8) +
+            line(on.level(YOKE - 2), "#ffffff", 1.2)) +
         fading(k, "far", on.down(0.99, 120, 170), 14, SMOCK.deep, 0.6, true) +
         DABS[dir]
           .map(([u, v, paint]) =>

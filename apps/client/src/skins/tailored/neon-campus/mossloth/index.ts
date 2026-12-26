@@ -5,7 +5,7 @@ import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { sewn, type Drape } from "../../drape";
 import { holding } from "../../holding";
 import { seam } from "../../folds";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
@@ -13,12 +13,12 @@ import type { Kit, TailoredCostume } from "../../types";
 import { shirtCollar } from "../props/shirt-collar";
 import { FLANNEL, INK, PIPING, WOOL } from "./cloth";
 import { nightcap } from "./nightcap";
-import { tuckedPillow } from "./pillow";
+import { carriedPillow } from "./pillow";
 
 const { front, side } = ARM_POSES.mossloth;
 const LONG = 0.66;
 const spot = (x: number, y: number) => dot(x, y, 1.9, 1.9, WOOL.base);
-const sleeves = pairOfSleeves(
+const sleeves = sleevesPawOut(
   {
     fabric: FLANNEL,
     ink: INK,
@@ -33,7 +33,7 @@ const sleeves = pairOfSleeves(
         })
         .join(""),
   },
-  { front: endingAt(front, LONG), near: endingAt(side, LONG) },
+  { front, side, long: LONG },
 );
 /** White dots, each row set between the last one's. */
 const dots = (on: Drape) =>
@@ -88,7 +88,7 @@ export const MOSSLOTH: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, FLANNEL),
-      ...holding(sleeves(view), tuckedPillow(view)),
+      ...holding(sleeves(view), carriedPillow(view)),
       body: { over: (k) => pajamas(k, dir) },
       flame: { keep: "", over: (k) => nightcap(k, dir) },
     };

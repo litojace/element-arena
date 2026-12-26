@@ -1,11 +1,12 @@
-import { flat, group, line } from "../../../../champion-redesign/kit";
+import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
+import { gripOf } from "../../closed-paw";
 import { clothFill } from "../../fabric";
+import { inPawOut } from "../../paw-out";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
-import { LINEN, MOON, PIPING } from "./cloth";
+import { LINEN, MOON, PAW, PIPING } from "./cloth";
 import { softLight } from "../props/soft-light";
 
 /** A plump pillow standing round (0, 0), a moon and a star sewn on it. */
@@ -28,18 +29,38 @@ const pillow = (k: Kit) =>
       ) +
       group(flat(star(3.4), MOON), "translate(-6.6 -2)"),
   );
-/** Tucked under the arm that never casts, which hangs over it. */
-const PLACE: Record<RedesignView, string> = {
-  down: "translate(48 143) rotate(9)",
-  left: "translate(60 144) rotate(8)",
-  up: "translate(152 143) rotate(-9)",
+/** Carried by its top edge, near the corner by the body. */
+interface Carried {
+  /** The middle of the paw, on that edge. */
+  at: Pt;
+  wrist: Pt;
+  /** The middle of the pillow that hangs from it, and its lean. */
+  hangs: Pt;
+  lean: number;
+}
+const CARRIED: Record<RedesignView, Carried> = {
+  down: { at: [54, 144], wrist: [64, 138], hangs: [46, 157], lean: 7 },
+  left: { at: [57, 145], wrist: [66.5, 138], hangs: [49, 158], lean: 7 },
+  up: { at: [146, 144], wrist: [136, 138], hangs: [154, 157], lean: -7 },
 };
-export const tuckedPillow = ({ armsDir, arms }: TailorView): TailoredLayers =>
-  arms === "raised"
-    ? {}
-    : {
-        [armsDir === "up" ? "armR" : "armL"]: {
-          under: (k: Kit) =>
-            heldUp(slungProp("pillow", group(pillow(k), PLACE[armsDir]))),
-        },
-      };
+const SIZE = 0.86;
+/**
+ * In the paw that never casts: its claws hook over the pillow's edge, the
+ * knuckles up.
+ */
+export const carriedPillow = (view: TailorView): TailoredLayers => {
+  const { at, wrist, hangs, lean } = CARRIED[view.dir];
+  const { knuckles } = gripOf({
+    dir: view.dir,
+    arm: view.armsDir === "up" ? "armR" : "armL",
+  });
+  return inPawOut(view, { ...PAW, at, wrist, lean: -90 * knuckles }, (k) =>
+    slungProp(
+      "pillow",
+      group(
+        pillow(k),
+        `translate(${hangs.join(" ")}) rotate(${lean}) scale(${SIZE})`,
+      ),
+    ),
+  );
+};

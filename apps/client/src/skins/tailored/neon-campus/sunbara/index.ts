@@ -1,6 +1,6 @@
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import { CUT } from "../../alma-mexicana/sunbara/jacket";
-import { bagSleeves } from "../../bag-sleeves";
+import { bagSleeves, type Bags } from "../../bag-sleeves";
 import { holding } from "../../holding";
 import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
@@ -14,8 +14,29 @@ const openEnd = (mouth: readonly Pt[]) => {
   const d = smooth(mouth, false);
   return line(d, SMOCK.deep, 8, 0.6) + line(d, SMOCK.base, 5.4);
 };
+/**
+ * A painter's sleeves stop at the paw with a round end: past it no line runs up
+ * into the smock, where the palette is.
+ */
+const BAGS: Bags = {
+  ...SHORT_BAGS,
+  front: {
+    ...SHORT_BAGS.front,
+    shape:
+      "M124 110Q142 112 150 127Q155 139 154.6 152Q142 159.4 125.4 155.8Q123 148 117.4 141Q123 139.8 130 131Q129 118 124 110Z",
+    outline:
+      "M124 110Q142 112 150 127Q155 139 154.6 152Q142 159.4 125.4 155.8Q123 148 117.4 141",
+    ends: [],
+    mouth: [
+      [117.4, 141],
+      [122.2, 148],
+      [125.4, 155.8],
+    ],
+  },
+  near: { ...SHORT_BAGS.near, ends: SHORT_BAGS.near.ends.slice(0, 1) },
+};
 const sleeves = bagSleeves({
-  bags: SHORT_BAGS,
+  bags: BAGS,
   raised: {
     fabric: SMOCK,
     ink: INK,

@@ -12,7 +12,7 @@ import { softLight } from "../props/soft-light";
 
 /** A brush laid across it, its bristles loaded with paint. */
 const brush = (k: Kit) =>
-  softLight(k, [0, -36, 13], "#a8e4ff") +
+  softLight(k, [0, -36, 10], "#a8e4ff") +
   line("M0 0V-27", INK, 5) +
   line("M0 0V-27", "#8a4a2c", 2.8) +
   line("M0 -25V-31", INK, 6.4) +
@@ -52,7 +52,7 @@ const palette = (k: Kit) =>
       ).join("") +
       dot(-4, 6.4, 3.6, 2.6, INK) +
       flat("M-7 5.6Q-4 3 -1 5.6Q-4 4.8 -7 5.6Z", BEECH.deep),
-  ) + group(brush(k), "translate(-6 9) rotate(62)");
+  ) + group(brush(k), "translate(-8 9) rotate(60) scale(0.85)");
 export const heldPalette =
   (x: number, y: number, size: number) =>
   (k: Kit): string =>
