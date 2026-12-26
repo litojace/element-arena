@@ -11,6 +11,7 @@ import { clamp, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { drawFlame } from "./lantern";
+import { drawSinged } from "./ring-trail";
 import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
 import {
@@ -129,13 +130,16 @@ function drawWax(stage: Stage, x: number, y: number, R: number) {
 export function drawRing(stage: Stage, r: Pick<Thing, "x" | "y" | "radius">) {
   const R = Math.max(1, r.radius),
     grown = clamp(R / 90);
+  drawSinged(stage, r, 0);
   stage.fx.essential(() => drawWax(stage, r.x, r.y, R));
   if (stage.grand) drawWake(stage, { x: r.x, y: r.y, radius: R });
   drawWreath(stage, { x: r.x, y: r.y, radius: R }, 0.55 + 0.45 * grown);
 }
 /** It has run its way: the wax goes dark and the flames sink onto it. */
 export function drawRingGone(stage: Stage, g: Gone) {
+  drawSinged(stage, g, g.age);
   const left = 1 - smooth(g.age / GUTTERS);
+  if (left <= 0) return;
   drawBand(
     stage,
     g.x,

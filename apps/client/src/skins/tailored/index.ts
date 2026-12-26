@@ -1,3 +1,4 @@
+import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -86,3 +87,7 @@ offerTailored("pyranda-goldmend", EMBERKILN);
 offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
 offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
 offerTailored("sunbara-goldmend", DAWNGLAZE);
+
+/** Alma Mexicana, all eighteen (26 Dec 2026). */
+for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+  offerTailored(skin, costume);

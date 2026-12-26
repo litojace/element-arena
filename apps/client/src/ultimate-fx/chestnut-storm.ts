@@ -1,4 +1,5 @@
 import { SCORCH } from "../floor-marks/looks/fire";
+import { leftBurnt } from "../fire/left-burnt";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
@@ -21,7 +22,7 @@ import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
 import { COALS } from "../fire/tones";
 import { flameTongue } from "./flames";
-import { floorEdge } from "./floor-edge";
+import { struckEdge, floorEdge } from "./floor-edge";
 import { onRing, type Pt } from "./solids";
 import { viewTop } from "./view-top";
 
@@ -46,6 +47,8 @@ const RADIUS = 25,
  */
 const FLAMES = 0.5,
   ASHES = 1.5;
+/** How far out a blast scorches the floor, of its radius. */
+const BURNT = 0.84;
 /** The husk splits before its fire and its nut come out (seconds). */
 const SPLITS = 0.04;
 /** When the husks begin to come to rest, and lie still (seconds). */
@@ -301,7 +304,7 @@ function land(scene: Phaser.Scene, z: Zone) {
     high = highOver(z, viewTop(scene, y)),
     fire = lightUp(scene, z);
   fx.shake(150, 0.005);
-  fx.mark({ look: SCORCH, x, y, r: r * 0.62, life: ASHES });
+  leftBurnt(fx, SCORCH, COALS, { x, y, r: r * BURNT });
   fx.burst({
     x,
     y,
@@ -331,7 +334,7 @@ function land(scene: Phaser.Scene, z: Zone) {
         y,
         r,
         { width: 4, color: COALS.gold, ink: COALS.ink },
-        1 - smoothstep(0.15, 0.45, t),
+        struckEdge(t),
       );
     });
     if (t < 0.1) fx.glow(x, y - 8, 30, COALS.pale, 0.9 * (1 - t / 0.1));
