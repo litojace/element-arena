@@ -17,9 +17,12 @@ import {
 import { drawDream, dreamsOf } from "./dreams";
 import {
   drawLullaby,
+  drawRingGone,
   drawRings,
   LULLABY_LIFE,
   lullabyWarning,
+  RING_GONE,
+  ringsNow,
 } from "./lullaby";
 import { drawMoment, MOMENT_LIFE } from "./moments";
 import { drawSlam, SLAM_LIFE, slamWarning } from "./slam";
@@ -83,8 +86,10 @@ export function drawSnoozakuSkills(
   drawAttacks(stage, ATTACKS, landings, casts, clock);
   for (const hit of landings.left("dream-tide")) drawTideSpent(stage, hit);
   drawDreams(stage, now);
-  for (const g of vanished.follow(stage.state, now, clock, POP_LIFE))
-    play(stage, g, POP_LIFE, 0.15, drawPop);
+  const things = [...now, ...ringsNow(stage)];
+  for (const g of vanished.follow(stage.state, things, clock, POP_LIFE))
+    if (g.kind !== "ring") play(stage, g, POP_LIFE, 0.15, drawPop);
+    else if (g.age < RING_GONE) drawRingGone(stage, g);
   for (const m of moments.follow(stage.state, stage.boss, clock, MOMENT_LIFE))
     playMoment(stage, m, MOMENT_LIFE, drawMoment);
 }

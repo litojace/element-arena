@@ -9,6 +9,7 @@ import {
   RIPTIDE_WAVE,
   WET,
 } from "../../apps/client/src/ultimate-fx/riptide-wave";
+import * as wetSheets from "../../apps/client/src/ultimate-fx/wet-sheet";
 import { fakeScene } from "./ultimate-scene";
 
 vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", () => ({
@@ -88,6 +89,19 @@ describe("Riptide Wave", () => {
   it("leaves the floor dry before the second wave comes over it", () => {
     const { speed, wave: waves } = ability;
     expect(DEEP / speed + WET).toBeLessThan(waves!.second);
+  });
+
+  it("dries to the lane's very end before the last of its water goes", () => {
+    const sheet = vi.spyOn(wetSheets, "wetSheet");
+    // Its zone is over after one frame; near the end of what it leaves.
+    wave(fakeScene({ moments: [0.98] }));
+    const atTheEnd = sheet.mock.calls.filter(
+      ([, , , , to]) => to === ability.range,
+    );
+    sheet.mockRestore();
+    expect(atTheEnd).toHaveLength(1);
+    const [[, , , , to, ageAt]] = atTheEnd;
+    expect(ageAt(to), "1 is dry").toBeGreaterThan(0.95);
   });
 
   /** How high the wall stands in the frame just drawn. */

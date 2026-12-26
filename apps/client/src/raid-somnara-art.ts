@@ -23,6 +23,7 @@ import {
   NIGHT_RING_RADIUS,
   cloudDeckPieces,
 } from "./raid-cloud-deck-pieces";
+import { Lingering } from "./lingering";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -147,6 +148,16 @@ const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
   clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
+/** The Quiet Zone on each pen's court, and how long it takes to go (s). */
+const quiets = new WeakMap<G, Lingering<QuietZone>>();
+const QUIET_GOES = 0.4;
+type QuietZone = NonNullable<NonNullable<Snapshot["raid"]>["quietZone"]>;
+function quietOf(g: G) {
+  let quiet = quiets.get(g);
+  if (!quiet) quiets.set(g, (quiet = new Lingering(QUIET_GOES)));
+  return quiet;
+}
+
 /**
  * The Cloud Deck's live floor and markers as painted pieces
  * (raid-cloud-deck-pieces.ts): rune pads (idle, called, a correct or wrong
@@ -191,20 +202,26 @@ export function drawCloudDeck(
       a: clamp01(0.35 + (trail.until - state.time) / 3),
       rot: trail.x * 0.05,
     });
-  if (r.quietZone) {
-    const q = quietZoneAt(r.quietZone, state.time),
-      R = r.quietZone.radius;
+  const quiet = quietOf(g).follow(r.quietZone, state.time);
+  if (quiet) {
+    // Over, it fades where it last stood.
+    const { it: zone, seen, left } = quiet,
+      q = quietZoneAt(zone, seen),
+      R = zone.radius;
     // The song's hush over the deck: one image, wall to wall at every graphics
     // level, since it is what says that the whole court hurts.
     U.stretch("hush", 0, 0, 1600, 900, {
-      a: hushShows(r.quietZone, state.time),
+      a: hushShows(zone, seen) * left,
     });
     if (!low)
-      U.put(`quietGlow-${R}`, q.x, q.y, { a: 0.75 + 0.2 * Math.sin(t * 3) });
-    U.put(`quiet-${R}`, q.x, q.y);
+      U.put(`quietGlow-${R}`, q.x, q.y, {
+        a: (0.75 + 0.2 * Math.sin(t * 3)) * left,
+      });
+    U.put(`quiet-${R}`, q.x, q.y, { a: left });
     U.put("noteMint", q.x - 4, q.y - 6, {
       s: 1.5,
       rot: Math.sin(t * 2) * 0.12,
+      a: left,
     });
     if (!low)
       for (let i = 0; i < 5; i++) {
@@ -213,7 +230,7 @@ export function drawCloudDeck(
           "noteMint",
           q.x + Math.cos(a) * (R - 24),
           q.y + Math.sin(a) * (R - 24) - Math.abs(Math.sin(t * 3 + i)) * 4,
-          { s: 0.7, a: 0.75 },
+          { s: 0.7, a: 0.75 * left },
         );
       }
   }
