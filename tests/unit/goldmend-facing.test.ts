@@ -3,6 +3,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { measure } from "../../apps/client/src/skins/goldmend-piece-kit";
 import { mainShape, shapesOf } from "../../apps/client/src/skins/svg-points";
+import { isRedrawn } from "./redrawn-mythicals";
 
 const middle = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
 type Side = "left" | "right";
@@ -111,7 +112,10 @@ describe("a Goldmend facing right", () => {
         }
       }
     }
-    expect(seen, `${id}: no Goldmend piece found`).toBeGreaterThan(0);
+    // Drawn anew, a piece has no mark of its own, and only a halo is on the
+    // head-top layer: Astrabun has none (tailored-mirror.test.ts).
+    if (!isRedrawn(`${id}-goldmend`))
+      expect(seen, `${id}: no Goldmend piece found`).toBeGreaterThan(0);
     expect(wrong, `${id}, facing right`).toEqual([]);
   });
 

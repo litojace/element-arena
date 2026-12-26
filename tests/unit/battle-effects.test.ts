@@ -239,4 +239,18 @@ describe("battle effects", () => {
       else expect(asked, a.id).toBeGreaterThan(3);
     }
   });
+
+  it("keeps every hit on the struck body while a push slides it away", () => {
+    // A burn's tick and plain damage have no element of their own.
+    for (const element of [...Object.keys(effectKit.hit), ""]) {
+      const { scene, frame } = fakeScene();
+      let asked = 0;
+      // The body slides to the right while its hit plays.
+      const body = () => ({ x: 40 * asked++, y: 0 });
+      playHit(scene, element, 600, 320, 0xffffff, false, "", undefined, body);
+      let t = 0;
+      for (let i = 0; i < 8; i++) frame((t += 33));
+      expect(asked, element).toBeGreaterThan(3);
+    }
+  });
 });

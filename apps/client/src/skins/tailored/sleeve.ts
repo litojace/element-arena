@@ -44,6 +44,8 @@ export interface SleeveCut {
 }
 const LIGHT: Pt = [-0.55, -0.84];
 const PLACES = 11;
+/** How far an open end bows toward the paw, unless its cut says so. */
+const BOW = 3;
 
 type Side = 1 | -1;
 const beside = ({ x, y, half, dx, dy }: SpinePoint, way: number): Pt => [
@@ -66,7 +68,7 @@ function sleeve(
   k: Kit,
   name: string,
   arm: Pick<RestingArm, "spine" | "wrist">,
-  { fabric, ink, ease, cuff, worn, bow = 3, crush = 0.75 }: SleeveCut,
+  { fabric, ink, ease, cuff, worn, bow = BOW, crush = 0.75 }: SleeveCut,
   sewn: Sewn,
 ) {
   const [root, elbow, hem] = ease;
@@ -205,6 +207,17 @@ export const pawOf = (arm: Pick<RestingArm, "spine" | "wrist">) => {
     `${(x + dx * on - dy * out).toFixed(1)} ${(y + dy * on + dx * out).toFixed(1)}`;
   return `M${at(0, far)}L${at(far, far)}L${at(far, -far)}L${at(0, -far)}Z`;
 };
+/** Where the lip of its sleeve is, in the middle of the arm. */
+const lipOf = (
+  arm: Pick<RestingArm, "spine" | "wrist">,
+  { bow = BOW }: SleeveCut,
+): Pt => {
+  const [{ x, y, dx, dy }] = alongSpine(arm.spine as Spine, 1, [
+    arm.wrist,
+    arm.wrist,
+  ]);
+  return [x + dx * bow, y + dy * bow];
+};
 /** An arm in its sleeve, for a costume's layers. */
 export const sleeved = (
   name: string,
@@ -214,6 +227,7 @@ export const sleeved = (
 ): TailoredLayer => ({
   keep: pawOf(arm),
   over: (k) => sleeve(k, name, arm, cut, sewn),
+  cuffEnds: lipOf(arm, cut),
 });
 
 /** A raised arm's spine, from the shoulder at (0, 0) down to the wrist. */

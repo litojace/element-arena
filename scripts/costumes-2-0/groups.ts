@@ -10,7 +10,7 @@ export const GROUPS = {
     "voltkit-goldmend",
     "mystowl-goldmend",
   ],
-  // Three or four a group: with the player's own, a court's row holds them all.
+  // Two to four a group: with the player's own, a court's row holds them all.
   "void-knights-1": ["mystowl-oracle", "tidefin-moontide", "glacelle-polaris"],
   "goldmend-1": ["cindrake-goldmend", "tidefin-goldmend", "glacelle-goldmend"],
   "void-knights-2": [
@@ -37,6 +37,18 @@ export const GROUPS = {
     "halcyra-goldmend",
     "sunbara-goldmend",
   ],
+  "void-knights-4": [
+    "astrabun-full-moon",
+    "wombolder-saturnine",
+    "shadopus-nebula",
+  ],
+  "goldmend-4": [
+    "astrabun-goldmend",
+    "wombolder-goldmend",
+    "shadopus-goldmend",
+  ],
+  "void-knights-5": ["pangrove-evergrove", "mossloth-moonbloom"],
+  "goldmend-5": ["pangrove-goldmend", "mossloth-goldmend"],
 } as const satisfies Record<string, readonly string[]>;
 export type Group = keyof typeof GROUPS;
 

@@ -28,12 +28,23 @@ export const stood = (
 export const leanOf = ({ foot: [x, y], top: [tx, ty] }: Stick) =>
   (Math.atan2(tx - x, y - ty) * 180) / Math.PI;
 
+/** The point of a stick nearest a place: a fist closes on its haft, never beside it. */
+export const onStick = (
+  { foot: [x, y], top: [tx, ty] }: Stick,
+  [px, py]: Pt,
+): Pt => {
+  const dx = tx - x,
+    dy = ty - y,
+    part = ((px - x) * dx + (py - y) * dy) / (dx * dx + dy * dy);
+  return [+(x + dx * part).toFixed(1), +(y + dy * part).toFixed(1)];
+};
+
 /** Something in a fist: where it is closed, and the wrist under the cuff. */
 interface Grip {
   at: Pt;
   wrist: Pt;
 }
-type Paw = Pick<ClosedPaw, "fur" | "claws">;
+type Paw = Pick<ClosedPaw, "fur" | "claws" | "crossed">;
 /**
  * In the paw that never casts, which is on the viewer's right from behind. It
  * is gone in a raised paw: held as at rest it would hang upside down.
@@ -91,7 +102,7 @@ export const stickInPaw =
         whose,
         {
           ...paw,
-          at: stick.at,
+          at: onStick(stick, stick.at),
           wrist: stick.wrist,
           lean: leanOf(stick),
         },

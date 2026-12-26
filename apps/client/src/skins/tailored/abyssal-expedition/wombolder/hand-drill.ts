@@ -40,7 +40,9 @@ const drill = (k: Kit) => {
     )
   );
 };
-export const heldDrill = hungFromPaw("hand-drill", PAW, drill, {
+/** Its thick cuff comes down aslant on the mitt itself. */
+const CUFFED = { ...PAW, crossed: true };
+export const heldDrill = hungFromPaw("hand-drill", CUFFED, drill, {
   down: { at: [51.3, 141.8], wrist: [61, 131] },
   left: { at: [57.6, 141.4], wrist: [68, 131] },
   up: { at: [148.7, 141.8], wrist: [139, 131] },
