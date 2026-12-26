@@ -1,5 +1,6 @@
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { TailorView } from "../../types";
+import type { Fabric } from "../../fabric";
 import { INK, VIOLET } from "./ao-dai";
 
 /**
@@ -26,18 +27,22 @@ const RUN: Record<TailorView["dir"], readonly Pt[]> = {
     [134, 149],
   ],
 };
-export const bladeStrap = (dir: TailorView["dir"]) => {
+export const bladeStrap = (
+  dir: TailorView["dir"],
+  cord: Pick<Fabric, "base" | "light"> = VIOLET,
+  ink = INK,
+) => {
   const run = RUN[dir],
     d = smooth(run, false);
   return (
-    line(d, INK, 6.6) +
-    line(d, VIOLET.base, 3.8) +
+    line(d, ink, 6.6) +
+    line(d, cord.base, 3.8) +
     line(
       smooth(
         run.map(([x, y]): Pt => [x - 0.5, y - 0.9]),
         false,
       ),
-      VIOLET.light,
+      cord.light,
       1,
       0.8,
     )

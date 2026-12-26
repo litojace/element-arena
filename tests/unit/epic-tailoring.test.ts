@@ -25,34 +25,16 @@ describe("Epic skins (3,500 coins)", () => {
     }
   });
 
-  // One drawn anew for 2.0 has its own cloth (skins/tailored/).
-  it("tailor the champions' own costumes front and back", () => {
-    const tailored = epics.filter(
-      (s) =>
-        !isTailored(s.id) &&
-        SKIN_ART[s.id].accessories?.some((a) => a === "modern-kit"),
+  it("tailor Hero Squad and the champions' own Epics for the 2.0 bodies", () => {
+    const dressed = epics.filter((s) =>
+      SKIN_ART[s.id].accessories?.some(
+        (a) => a === "modern-hero" || a === "modern-kit",
+      ),
     );
-    expect(tailored.length).toBe(11);
-    // Costumes that are not a garment over the body: a wax capelet, a knitted
-    // scarf, a jelly collar and cape, a geode on the shell.
-    const pieces = [
-      "duskveil-candlelight",
-      "pyranda-fireside-knit",
-      "glacelle-deep-glow",
-    ];
-    const miss: string[] = [];
-    for (const s of tailored.filter((s) => !pieces.includes(s.id)))
-      for (const dir of dirs) {
-        if (s.id === "terradon-geode" && dir === "up") continue;
-        const svg = all(s.id, s.champion, dir);
-        // Cloth shading (a lighter one on white cloth), and stitching (front hem or back topstitch).
-        if (
-          !/epic-(cloth|pale)-v/.test(svg) ||
-          !svg.includes('stroke-dasharray="1.8 1.5"')
-        )
-          miss.push(`${s.id} ${dir}`);
-      }
-    expect(miss).toEqual([]);
+    expect(dressed.length).toBe(18 + 11);
+    expect(dressed.filter((s) => !isTailored(s.id)).map((s) => s.id)).toEqual(
+      [],
+    );
   });
 
   it("give every Hero Squad and Neon Campus skin a signature prop of its own", () => {

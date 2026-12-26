@@ -34,6 +34,7 @@ import { recorder } from "./fx-recorder";
 import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
 import { allParts, borrowedParts, emptyParts } from "./shown-parts";
+import { tailoredSkins } from "../../apps/client/src/skins/tailored/preview";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -96,12 +97,15 @@ describe("champion skin art", () => {
   });
 
   it("gives each rarity what the design promises", () => {
+    const tailored = new Set(tailoredSkins());
     for (const s of CHAMPION_SKINS) {
       const art = SKIN_ART[s.id];
       const extras = !!(
         art.pattern ||
         art.accessories?.length ||
-        art.stageAccessories?.length
+        art.stageAccessories?.length ||
+        // A costume cut for the 2.0 body.
+        tailored.has(s.id)
       );
       if (s.rarity === "common")
         expect([extras, !!art.trail, art.skill, art.mythic], s.id).toEqual([

@@ -34,13 +34,13 @@ function widestSwing(
 }
 const BACK = [/-scarf/, /-body/] as const,
   HEAD = [/-flame/, /-head/] as const;
-const WAYFARER = { skin: "tidefin-wayfarer", stage: 1 },
+const KIMONO = { skin: "tidefin-moonlit-tea", stage: 1 },
   TOP_HAT = { skin: "astrabun-stars-stripes", stage: 1 };
 
 describe("a costume worn on a redesigned champion", () => {
   it("stays on its back through the greeting", () => {
     useRedesign("tidefin", POLISHED.tidefin!);
-    expect(widestSwing("tidefin", BACK, "wave", WAYFARER)).toBeLessThan(0.08);
+    expect(widestSwing("tidefin", BACK, "wave", KIMONO)).toBeLessThan(0.08);
   });
 
   it("leaves the champion's own sash as lively as it was", () => {
@@ -54,7 +54,7 @@ describe("a costume worn on a redesigned champion", () => {
   });
 
   it("changes nothing in today's drawings", () => {
-    expect(widestSwing("tidefin", BACK, "wave", WAYFARER)).toBeGreaterThan(0.2);
+    expect(widestSwing("tidefin", BACK, "wave", KIMONO)).toBeGreaterThan(0.2);
     expect(widestSwing("astrabun", HEAD, "hurt", TOP_HAT)).toBeGreaterThan(
       0.05,
     );

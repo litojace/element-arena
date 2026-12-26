@@ -23,14 +23,15 @@ const BLUSH = "#ff93bd";
 const PINK = "#ffb9da";
 const GOLD = "#f5c24a";
 type Tones = ReturnType<typeof tonesOf>;
+/** White where the moon lands, today's violet in the shade. */
+export const moonFur = (p: Redesign["palette"]) => ({
+  ...furOf(p, 0.36),
+  lit: "#fffdff",
+  deep: mixHex(p.mid, p.accent, 0.34),
+});
 const tonesOf = (p: Redesign["palette"]) => ({
   p,
-  /** White where the moon lands, today's violet in the shade. */
-  fur: {
-    ...furOf(p, 0.36),
-    lit: "#fffdff",
-    deep: mixHex(p.mid, p.accent, 0.34),
-  },
+  fur: moonFur(p),
   white: "#fffaff",
 });
 
