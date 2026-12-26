@@ -9,7 +9,7 @@ import { onOpenPalm } from "../../hua-yun/open-palm";
 import { sash } from "../../hua-yun/sash";
 import { sleevesPawOut } from "../../paw-out";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
-import { browRun } from "../circlet";
+import { browBeads } from "../brow-beads";
 import { headCloth } from "../head-cloth";
 import { CARNELIAN, GILT, GOLD, TURQUOISE } from "../metal";
 import { handLamp } from "../props/hand-lamp";
@@ -67,34 +67,11 @@ const robe = (dir: RedesignView) => (k: Kit) => {
     })
   );
 };
-/** Beads hung along the hood's gilt edge, over the brow and round behind. */
-const BEADS: Record<RedesignView, readonly number[]> = {
-  down: [62, 74.6, 87.4, 100, 112.6, 125.4, 138],
-  left: [68, 79, 90, 101, 112, 123, 134],
-  up: [62, 74.6, 87.4, 100, 112.6, 125.4, 138],
-};
-const beads = (dir: RedesignView) => {
-  const run = browRun(dir, 3);
-  const at = (x: number): Pt => {
-    const i = Math.max(
-        1,
-        run.findIndex((q) => q[0] >= x),
-      ),
-      [a, b] = [run[i - 1], run[i]],
-      t = (x - a[0]) / (b[0] - a[0]);
-    return [x, a[1] + (b[1] - a[1]) * t];
-  };
-  return BEADS[dir]
-    .map((x, i) => {
-      const [, y] = at(x);
-      return (
-        dot(x, y + 5, 3, 3.4, INK) +
-        dot(x, y + 5, 1.9, 2.3, i % 2 ? TURQUOISE : CARNELIAN) +
-        dot(x - 0.6, y + 4.2, 0.6, 0.7, "#fff", 0.9)
-      );
-    })
-    .join("");
-};
+/** A glazed bead hung on the hood's gilt edge. */
+const bead = ([x, y]: Pt, i: number) =>
+  dot(x, y + 5, 3, 3.4, INK) +
+  dot(x, y + 5, 1.9, 2.3, i % 2 ? TURQUOISE : CARNELIAN) +
+  dot(x - 0.6, y + 4.2, 0.6, 0.7, "#fff", 0.9);
 /**
  * Lumoth "Lamp Keeper": the one who lights the palace lamps at dusk, in wide
  * linen with an amber sash and a beaded hood, a small lamp alight on its palm.
@@ -114,7 +91,7 @@ export const LUMOTH: TailoredCostume = {
       }),
       head: {
         over: (k) =>
-          beads(dir) +
+          browBeads(dir, 3, bead) +
           headCloth(k, dir, {
             cloth: FLAX,
             band: GILT,

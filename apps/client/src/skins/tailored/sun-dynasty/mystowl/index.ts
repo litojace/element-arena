@@ -1,8 +1,9 @@
-import { flat, path, type Pt } from "../../../../champion-redesign/kit";
+import { flat, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
 import type { TailoredCostume } from "../../types";
 import { wingCaps } from "../../wing-caps";
+import { crescent } from "../crescent";
 import { GILT, GOLD } from "../metal";
 import { starPath } from "../star";
 import { tallCap } from "../tall-cap";
@@ -45,19 +46,7 @@ const MOON: Partial<Record<RedesignView, readonly [Pt, number]>> = {
   left: [[82, 48], 0.76],
 };
 const moon = ([[x, y], across]: readonly [Pt, number]) =>
-  `<g transform="translate(${x} ${y}) scale(${across} 1)">${lit(
-    path(
-      "M-11 -5Q-9 9 2.4 9.4Q10 9 11.4 -5Q7 2.6 0.4 2.8Q-6.6 2.8 -11 -5Z",
-      "#fff3c4",
-      ` stroke="${INK}" stroke-width="1.8"`,
-    ) +
-      flat(
-        "M-8.4 -0.6Q-5 6.6 2 7Q7 6.8 9 1Q5 5 0.4 5Q-5 4.6 -8.4 -0.6Z",
-        GOLD.base,
-      ),
-    STARLIGHT,
-    "pulse",
-  )}</g>`;
+  `<g transform="translate(${x} ${y}) scale(${across} 1)">${lit(crescent(INK, { lit: "#fff3c4", base: GOLD.base }), STARLIGHT, "pulse")}</g>`;
 /**
  * Mystowl "Royal Astronomer": it reads the hours of the night by the stars, in
  * a night-blue robe and a tall cap with the young moon, a plumb line at the

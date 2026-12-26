@@ -70,7 +70,7 @@ export const kilt = (
       clothFill(k, "kilt", cloth, [68, 148, 132, 158]),
       folds.relief(TOP - 4, FOOT + 2, cloth.deep, cloth.light) +
         (worn?.(k, on, dir) ?? "") +
-        hem(on.level(FOOT + 0.4), cloth, edge, "#fff6cf", 1.5) +
+        hem(on.level(FOOT - 1.8), cloth, edge, "#fff6cf", 1.5) +
         flat(on.band(TOP, TOP + 7.4), cloth.deep, 0.36) +
         fading(
           k,

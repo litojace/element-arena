@@ -23,10 +23,10 @@ export interface HeadCloth {
   /** Its two ends hang from the knot. */
   tied?: boolean;
 }
-/** The head's outline in each view, grown by that much all round. */
-export const headGrown = (dir: RedesignView, by: number) => {
+/** The head's outline in each view, grown by that much, `up` over the top. */
+export const headGrown = (dir: RedesignView, by: number, up = by) => {
   const wider = 1 + by / 43,
-    taller = 1 + by / 36;
+    taller = 1 + up / 36;
   return HEADS[dir === "left" ? "muzzle" : "front"].replace(
     /(-?[\d.]+) (-?[\d.]+)/g,
     (_, x: string, y: string) =>
