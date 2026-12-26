@@ -8,7 +8,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
-import { BROCADE, INK, RED } from "./cloth";
+import { BROCADE, INK, LINEN, RED } from "./cloth";
 
 /** Its string, from the shoulder it is slung over to the other hip. */
 const SLUNG: Record<RedesignView, readonly Pt[]> = {
@@ -31,7 +31,7 @@ const SLUNG: Record<RedesignView, readonly Pt[]> = {
     [73, 150],
   ],
 };
-/** One paper tube hung by its end from (0, 0), a gold band round each end. */
+/** One paper tube hung by its end from (0, 0), plain red with cream ends. */
 const tube = (k: Kit) =>
   k.form(
     "M-2.7 0Q0 -1.4 2.7 0V9Q0 10.6 -2.7 9Z",
@@ -45,7 +45,7 @@ const tube = (k: Kit) =>
         [1, RED.deep],
       ],
     ),
-    flat("M-3 1.2H3V2.8H-3ZM-3 6.8H3V8.4H-3Z", BROCADE.light),
+    flat("M-3 -2H3V2H-3ZM-3 7.4H3V11H-3Z", LINEN.base),
     { extra: ' stroke-width="1.6"' },
   );
 /** A string of firecrackers, unlit, tied in pairs along a cord. */

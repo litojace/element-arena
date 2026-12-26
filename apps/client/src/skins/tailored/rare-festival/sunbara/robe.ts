@@ -38,17 +38,18 @@ const roll = (d: string, wide: number, cloth: Fabric = CREAM) =>
   `<g transform="translate(0 ${(-wide * 0.24).toFixed(1)})">${line(d, cloth.light, wide * 0.24, 0.9)}</g>`;
 /** The shawl collar, from the nape down to where it crosses at the belt. */
 const COLLAR: Record<RedesignView, readonly (readonly Pt[])[]> = {
+  // Its left front lies over its right, as the living wear a robe.
   down: [
-    [
-      [124, 111],
-      [116, 123],
-      [103, 137],
-    ],
     [
       [76, 111],
       [84, 123],
-      [96, 136],
-      [104, 143],
+      [97, 137],
+    ],
+    [
+      [124, 111],
+      [116, 123],
+      [104, 136],
+      [96, 143],
     ],
   ],
   left: [
