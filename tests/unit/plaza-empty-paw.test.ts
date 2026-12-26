@@ -130,6 +130,19 @@ describe("where the paw is on an arm's picture", () => {
     expect(colours.mid).toBe("rgb(220,120,60)");
   });
 
+  it("says how far up the arm is bare, as far as its cuff", () => {
+    const bare = pawIn(arm(2), { x: 20, y: 0 }, 2, pawSize("voltkit"))!.bare;
+    expect(Math.abs(bare.x)).toBeLessThan(4);
+    expect(bare.y / 2).toBeLessThan(-12);
+    // A white cuff four units above the paw's middle.
+    const cuffed = arm(2);
+    for (let y = 40; y < 54; y++)
+      for (let x = 10; x < 30; x++)
+        cuffed.data.set([250, 250, 250], (y * cuffed.width + x) * 4);
+    const short = pawIn(cuffed, { x: 20, y: 0 }, 2, pawSize("voltkit"))!.bare;
+    expect(short.y / 2).toBeGreaterThan(-8);
+  });
+
   it("finds the claws of a champion that has them", () => {
     const { colours } = pawIn(arm(1), { x: 10, y: 0 }, 1, pawSize("mossloth"))!;
     expect(colours.claws).toBe("rgb(240,235,230)");

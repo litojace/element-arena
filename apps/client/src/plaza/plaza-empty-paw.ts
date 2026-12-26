@@ -78,16 +78,25 @@ export const pawSize = (id: CharacterId) => SIZES[id] ?? USUAL;
 const SOLID = 200;
 type Pixels = Pick<ImageData, "data" | "width" | "height">;
 
+/** A paw as its arm's picture shows it (pixels). */
+export interface PawSeen {
+  /** Its middle. */
+  x: number;
+  y: number;
+  /** From there up the arm, as far as that shows its coat: to its cuff. */
+  bare: { x: number; y: number };
+  colours: PawColours;
+}
 /**
- * The middle of the paw on an arm's picture (pixels) and its colours: of what
- * is farthest from the arm's joint. `k`: pixels an art unit.
+ * The paw on an arm's picture: what is farthest from the arm's joint. `k`:
+ * pixels an art unit.
  */
 export function pawIn(
   { data, width, height }: Pixels,
   joint: { x: number; y: number },
   k: number,
   { long, coat, claws, hangs }: PawSize,
-): { x: number; y: number; colours: PawColours } | null {
+): PawSeen | null {
   const eachSolid = (
     at: (x: number, y: number, far: number, i: number) => void,
   ) => {
@@ -98,27 +107,27 @@ export function pawIn(
   };
   let end = 0;
   eachSolid((_x, _y, far) => (end = Math.max(end, far)));
-  let n = 0,
-    sx = 0,
-    sy = 0;
+  const paw = new Middle(),
+    wrist = new Middle();
   const band: number[] = [],
     tips: number[] = [];
   eachSolid((x, y, far, i) => {
     const inward = (end - far) / k;
     if (inward < claws) tips.push(i);
     else if (inward <= coat) band.push(i);
-    if (inward > long) return;
-    n++;
-    sx += x;
-    sy += y;
+    if (inward <= long) paw.add(x, y);
+    else if (inward <= long + WRIST) wrist.add(x, y);
   });
-  if (!n || !band.length) return null;
-  const ink = shadesOf(data, band)(INK),
-    shades = shadesOf(data, mostOf(data, unlined(data, band, ink))),
+  if (!band.length) return null;
+  const { x, y } = paw.at,
+    ink = shadesOf(data, band)(INK),
+    coated = mostOf(data, unlined(data, band, ink)),
+    shades = shadesOf(data, coated),
     claw = tips.length ? shadesOf(data, tips)(LIT) : null;
   return {
-    x: sx / n,
-    y: sy / n,
+    x,
+    y,
+    bare: coatedTo({ data, width, height }, { x, y }, wrist.at, shades(MID)),
     colours: {
       ink: css(ink),
       deep: css(shades(DEEP)),
@@ -130,6 +139,47 @@ export function pawIn(
     },
   };
 }
+/** The middle of some pixels. */
+class Middle {
+  private n = 0;
+  private sx = 0;
+  private sy = 0;
+  add(x: number, y: number) {
+    this.n++;
+    this.sx += x;
+    this.sy += y;
+  }
+  get at() {
+    const n = Math.max(1, this.n);
+    return { x: this.sx / n, y: this.sy / n };
+  }
+}
+/** How much of the arm past the paw says which way it goes (art units). */
+const WRIST = 7;
+/** The way from `from` toward `to` and on, as far as it is all `coat`. */
+function coatedTo(
+  { data, width, height }: Pixels,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  coat: Rgb,
+) {
+  const long = Math.hypot(to.x - from.x, to.y - from.y);
+  if (!long) return { x: 0, y: 0 };
+  const ux = (to.x - from.x) / long,
+    uy = (to.y - from.y) / long;
+  let on = 0;
+  for (; on < 2 * long; on++) {
+    const x = Math.round(from.x + ux * on),
+      y = Math.round(from.y + uy * on),
+      i = (y * width + x) * 4;
+    if (x < 0 || y < 0 || x >= width || y >= height || data[i + 3] <= SOLID)
+      break;
+    if (apart([data[i], data[i + 1], data[i + 2]], coat) > COAT_APART) break;
+  }
+  return { x: ux * on, y: uy * on };
+}
+/** A coat's own light and shade are nearer than this; its cuff isn't. */
+const COAT_APART = 130;
 /** Those that aren't its outline: a small paw is a good part line. All of a
  *  glove as dark as its line. */
 function unlined(data: Pixels["data"], pixels: number[], ink: Rgb) {

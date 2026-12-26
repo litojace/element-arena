@@ -6,7 +6,13 @@
 import { raisedArmFits, risingArms } from "../animation/assets";
 import { creatureSvgRenderer, type SkinLook } from "../creature-design";
 import type { Arm } from "./plaza-arms";
-import { emptied, pawIn, pawSize, type PawColours } from "./plaza-empty-paw";
+import {
+  emptied,
+  pawIn,
+  pawSize,
+  type PawColours,
+  type PawSeen,
+} from "./plaza-empty-paw";
 import { paintMitt, type Mitt } from "./plaza-mitt";
 import type { PaintJob } from "./plaza-paint-queue";
 import type { PlazaRig, RigArt, RigPart } from "./plaza-rig";
@@ -32,6 +38,8 @@ export interface Hand extends RigArt {
   raised: boolean;
   /** The middle of its paw (art units, in that box). */
   paw: { x: number; y: number };
+  /** From there up the arm, as far as that is bare (art units). */
+  bare: { x: number; y: number };
   /** The paw closed; none for a fin, a tentacle or a wing. */
   mitt: Mitt | null;
 }
@@ -118,7 +126,7 @@ export async function* paintHands(
       const drawn = drawing(arm, way);
       if (!drawn) continue;
       const { svg, box } = drawn;
-      let paw: { x: number; y: number; colours: PawColours } | null = null;
+      let paw: PawSeen | null = null;
       const image: Trimmed | null = paintPart(
         await load(svgUrl(svg)),
         box.bw,
@@ -138,16 +146,13 @@ export async function* paintHands(
       // From here in the rig's own box.
       const dx = box.bx - own.bx,
         dy = box.by - own.by,
-        { x, y, colours } = paw as {
-          x: number;
-          y: number;
-          colours: PawColours;
-        };
+        { x, y, bare, colours } = paw as PawSeen;
       coats[arm] = colours;
       hands[arm] = {
         ...(await placed({ ...image, x: image.x + dx, y: image.y + dy })),
         raised: way.raised,
         paw: { x: x / k + dx, y: y / k + dy },
+        bare: { x: bare.x / k, y: bare.y / k },
         mitt: null,
       };
       if (rig.dropped) return freeHands(hands);
@@ -162,7 +167,7 @@ export async function* paintHands(
     const hand = hands[arm];
     if (!hand) continue;
     const arms = hand.raised ? "raised" : "rest";
-    hand.mitt = await paintMitt({ id, arms }, coat, k);
+    hand.mitt = await paintMitt({ id, arms }, coat, hand.bare, k);
     if (rig.dropped) return freeHands(hands);
     yield;
   }

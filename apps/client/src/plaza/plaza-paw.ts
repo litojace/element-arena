@@ -52,15 +52,15 @@ export const outward = (arm: Arm, x: number) =>
   arm === "armR" ? x - HALF : HALF - x;
 
 /** The paw of `arm` on the art (art units), as `pose` holds it; where it rests
- *  until its picture is painted. */
-function pawOnArt(id: CharacterId, look: FigureLook, arm: Arm): Point {
+ *  until its picture is painted. `up`: that much of the way to its cuff. */
+function pawOnArt(id: CharacterId, look: FigureLook, arm: Arm, up = 0): Point {
   const { rig, pose } = look.rig ?? {},
     part = rig?.parts.find((p) => p.arm === arm),
     hand = rig?.hands?.[arm];
   if (rig && pose && part && hand)
     return onArm(rigArms(rig, pose)[arm], part, {
-      x: part.bx + hand.paw.x,
-      y: part.by + hand.paw.y,
+      x: part.bx + hand.paw.x + hand.bare.x * up,
+      y: part.by + hand.paw.y + hand.bare.y * up,
     });
   const design = plazaDesign(id),
     rest = (design && freePaw(id, design, RESTING)) || USUAL;
@@ -96,8 +96,8 @@ export function onBody(look: FigureLook, at: Point): Point {
   };
 }
 /** The middle of a paw of `id`, drawn as `look` (Plaza px). */
-export const pawAt = (id: CharacterId, look: FigureLook, arm: Arm) =>
-  onBody(look, pawOnArt(id, look, arm));
+export const pawAt = (id: CharacterId, look: FigureLook, arm: Arm, up = 0) =>
+  onBody(look, pawOnArt(id, look, arm, up));
 
 /** The arm that holds the rod: either one lifts as the free one does. */
 export function liftedArm(rig: PlazaRig, arm: Arm, lift: number): ArmPose {
@@ -170,7 +170,14 @@ export function drawPawOver(
   // The knuckles are outside, the fingertips on the belly's side
   // (closed-paw.ts, `gripOf`).
   const right = (arm === "armR") !== look.face > 0;
-  drawMitt(g, hand.mitt, at, haft, !right, PLAZA_SPRITE_PX / 200);
+  // (The arm by itself is still behind the body.)
+  const cuff = under && pawAt(look.rig.rig.id, look, arm, 1);
+  drawMitt(
+    g,
+    hand.mitt,
+    { at, haft, cuff, left: !right },
+    PLAZA_SPRITE_PX / 200,
+  );
 }
 function drawArmOver(
   g: CanvasRenderingContext2D,

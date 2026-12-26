@@ -9,6 +9,9 @@ import type { PlazaRig } from "../../apps/client/src/plaza/plaza-rig";
 import { holdRod } from "../../apps/client/src/plaza/plaza-rod-hand";
 import { hasPaw } from "../../apps/client/src/skins/tailored/hand-size";
 
+// Node has none; what is drawn with it is not looked at here.
+globalThis.Path2D ??= class {} as unknown as typeof Path2D;
+
 type M = [number, number, number, number, number, number];
 /** A canvas context that notes its transform at each picture and fill. */
 export function recorder() {
@@ -85,7 +88,16 @@ export function lookOf(
             x: JOINT[arm] + (arm === "armR" ? REACH.out : -REACH.out),
             y: REACH.y,
           },
-      mitt: hasPaw(id) ? { image: { name: `${arm} mitt` }, half: 11 } : null,
+      bare: { x: 0, y: 0 },
+      mitt: hasPaw(id)
+        ? {
+            image: { name: `${arm} mitt` },
+            half: 11,
+            size: 1,
+            join: null,
+            colours: { ink: "#000" },
+          }
+        : null,
     }),
     rig = {
       id,

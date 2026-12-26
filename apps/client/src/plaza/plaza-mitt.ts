@@ -4,7 +4,14 @@
  * colours of the paw it is on. Painted once, then one picture a frame.
  */
 import { CHAMPION_OUTLINE, OUTLINE_WEIGHT } from "../art-outline";
-import { clawAt, CREASES, FINGERS, MITT } from "../skins/tailored/closed-paw";
+import {
+  clawAt,
+  CREASES,
+  FINGERS,
+  joinOf,
+  MITT,
+  UNDER_MITT,
+} from "../skins/tailored/closed-paw";
 import { handSize, hasPaw, type Wearer } from "../skins/tailored/hand-size";
 import type { PawColours } from "./plaza-empty-paw";
 import { handOver } from "./plaza-sprite";
@@ -15,6 +22,12 @@ export interface Mitt {
   image: CanvasImageSource;
   /** From that middle to each edge of the picture (art units). */
   half: number;
+  /** How large it is drawn (hand-size.ts). */
+  size: number;
+  /** The bare arm going into it, from its middle toward the cuff, over its
+   *  line; none where the cuff comes down to the mitt. */
+  join: { fur: Path2D; sides: Path2D } | null;
+  colours: PawColours;
 }
 /** The mitt, its claws and its line lie within this (its own units). */
 const REACH = 12;
@@ -22,12 +35,21 @@ const REACH = 12;
 /** Null for a champion whose arm ends in no paw. */
 export async function paintMitt(
   wearer: Wearer,
-  { ink, deep, mid, lit, claws }: PawColours,
+  colours: PawColours,
+  /** The bare arm from its paw's middle up to its cuff (art units). */
+  bare: { x: number; y: number },
   /** Pixels an art unit. */
   k: number,
 ): Promise<Mitt | null> {
   if (!hasPaw(wearer.id)) return null;
-  const size = handSize(wearer),
+  const { ink, deep, mid, lit, claws } = colours,
+    size = handSize(wearer),
+    join = joinOf(
+      [0, 0],
+      UNDER_MITT * size,
+      [1, 0],
+      Math.hypot(bare.x, bare.y),
+    ),
     c = document.createElement("canvas");
   c.width = c.height = Math.ceil(2 * REACH * size * k);
   const g = c.getContext("2d")!;
@@ -54,31 +76,65 @@ export async function paintMitt(
   g.fill(mitt);
   g.lineWidth = CHAMPION_OUTLINE;
   g.stroke(mitt);
-  g.globalAlpha = 0.55;
-  g.lineWidth = 1.7 * OUTLINE_WEIGHT;
-  g.stroke(new Path2D(CREASES));
   // (Handed over, the canvas is empty.)
   const half = c.width / 2 / k;
-  return { image: await handOver(c), half };
+  return {
+    image: await handOver(c),
+    half,
+    size,
+    colours,
+    join: join && {
+      fur: new Path2D(join.fur),
+      sides: new Path2D(join.sides),
+    },
+  };
 }
+/** Its two creases, in its own units, made once. */
+let creases: Path2D | undefined;
+const creasesOf = () => (creases ??= new Path2D(CREASES));
 
-/**
- * The mitt closed at `at`, `px` Plaza px an art unit. `haft`: the way what it
- * holds runs, out by the first finger (a unit vector). Its knuckles are on the
- * haft's right, or its left if `left`.
- */
+/** How a mitt closes: its middle, and its cuff's if the arm shows between them
+ *  (Plaza px); the way what it
+ *  holds runs, out by the first finger (a unit vector); and whether its
+ *  knuckles are on that haft's left, not its right. */
+export interface Closing {
+  at: { x: number; y: number };
+  cuff: { x: number; y: number } | null;
+  haft: { x: number; y: number };
+  left: boolean;
+}
+/** The mitt closed, `px` Plaza px an art unit. */
 export function drawMitt(
   g: CanvasRenderingContext2D,
-  { image, half }: Mitt,
-  at: { x: number; y: number },
-  haft: { x: number; y: number },
-  left: boolean,
+  { image, half, size, join, colours }: Mitt,
+  { at, cuff, haft, left }: Closing,
   px: number,
 ) {
+  const upright = Math.atan2(haft.y, haft.x) + Math.PI / 2;
   g.save();
   g.translate(at.x, at.y);
-  g.rotate(Math.atan2(haft.y, haft.x) + Math.PI / 2);
+  g.save();
+  g.rotate(upright);
   g.scale(left ? -px : px, px);
   g.drawImage(image, -half, -half, 2 * half, 2 * half);
+  g.restore();
+  g.strokeStyle = colours.ink;
+  if (join && cuff) {
+    g.save();
+    g.rotate(Math.atan2(cuff.y - at.y, cuff.x - at.x));
+    g.scale(px, px);
+    g.fillStyle = colours.mid;
+    g.fill(join.fur);
+    g.lineWidth = CHAMPION_OUTLINE;
+    g.stroke(join.sides);
+    g.restore();
+  }
+  // Over the fur, wherever the arm comes in.
+  g.rotate(upright);
+  g.scale((left ? -px : px) * size, px * size);
+  g.globalAlpha *= 0.55;
+  g.lineWidth = 1.7 * OUTLINE_WEIGHT;
+  g.lineCap = "round";
+  g.stroke(creasesOf());
   g.restore();
 }
