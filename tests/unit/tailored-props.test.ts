@@ -366,3 +366,24 @@ describe("the Lạc bird on Halcyra's brow", () => {
     expect(layer("earFar", "up")).toContain(WING);
   });
 });
+
+// A sword, a stand and a kite lay on the back with nothing round them.
+describe("what Hua Yun's costumes carry on their backs", () => {
+  it.each([
+    ["shadopus", "jian"],
+    ["pyranda", "straw-stand"],
+    ["halcyra", "swallow-kite"],
+  ] as const)("%s's %s is tied on, over the thing", (id, thing) => {
+    const behind = creatureParts.map((part) =>
+        creatureSvgRenderer(id, "up", "normal", {
+          skin: `${id}-hua-yun`,
+          stage: 1,
+        })(part, CANVAS),
+      ),
+      layer = behind.find((svg) => svg.includes(`data-prop="${thing}"`))!;
+    expect(layer).toBeDefined();
+    expect(layer.indexOf(`data-strap="${thing}"`)).toBeGreaterThan(
+      layer.indexOf(`data-prop="${thing}"`),
+    );
+  });
+});

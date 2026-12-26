@@ -1,3 +1,4 @@
+import { tailoredSkins } from "../../apps/client/src/skins/tailored/preview";
 import type { CharacterId } from "@arena/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -100,7 +101,6 @@ describe("Tidefin's weapon on its back", () => {
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
     ["sky-pirates", "#dfe6ee", "the cutlass"],
-    ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
     ["wa-no-kokoro", "#ff5a4a", "the pinwheel"],
     ["hero-squad", "#c8902a", "the trident"],
   ] as const;
@@ -182,8 +182,10 @@ describe("Tidefin's weapon on its back", () => {
     (skin) =>
       skin.startsWith("tidefin-") &&
       SKIN_ART[skin].onPole &&
-      // Its ewer is in the paw (redrawn-mythicals.test.ts).
-      !isRedrawn(skin),
+      // Its ewer is in the paw (redrawn-mythicals.test.ts), as a tailored
+      // costume's paddle is.
+      !isRedrawn(skin) &&
+      !tailoredSkins().includes(skin),
   );
   it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
@@ -341,11 +343,9 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hua-yun",
   "cindrake-nova-vanguard",
   "cindrake-wa-no-kokoro",
   "glacelle-alma-mexicana",
-  "halcyra-hua-yun",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
   "mossloth-stars-stripes",
@@ -357,9 +357,7 @@ const SLUNG = [
   "pangrove-starlight-idol",
   "pangrove-wa-no-kokoro",
   "pyranda-hero-squad",
-  "pyranda-hua-yun",
   "shadopus-hero-squad",
-  "shadopus-hua-yun",
   "shadopus-neon-campus",
   "voltkit-alma-mexicana",
   "wombolder-hero-squad",

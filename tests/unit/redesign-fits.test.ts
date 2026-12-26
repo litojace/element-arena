@@ -206,9 +206,8 @@ describe("skins on a redesigned champion", () => {
     expect(raisedOf("voltkit", "voltkit-wayfarer")).toEqual([
       expect.stringContaining("armR"),
     ]);
-    // Its string of firecrackers hangs on the right arm alone.
+    // Its firecrackers are in the paw that never goes up.
     expect(raisedOf("voltkit", "voltkit-hua-yun")).toEqual([
-      expect.stringContaining("armL"),
       expect.stringContaining("armR"),
     ]);
   });

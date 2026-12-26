@@ -24,6 +24,7 @@ const IDS = Object.keys(POLISHED) as CharacterId[];
 const MOSS = "a white flower on the moss of its shoulders and of its back";
 const GLINTS = "stars and glints strewn over it, a set with no side of its own";
 const EMBROIDERY = "one flower of a row sewn right across";
+const HEM = "a fold of a hem that falls in folds all the way round";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
@@ -94,6 +95,29 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "pangrove-sky-pirates": [
     "leaves: at the jar in front, on the blade behind",
     "#5fae4a",
+  ],
+  "voltkit-hua-yun": [HEM, "#7a1020"],
+  "cindrake-hua-yun": [HEM, "#8c3a0c"],
+  "tidefin-hua-yun": [HEM, "#0d2a66"],
+  "auralynx-hua-yun": [HEM, "#8f94ac"],
+  "lumoth-hua-yun": [HEM, "#7c1610"],
+  "coilemur-hua-yun": [HEM, "#98500c"],
+  "pyranda-hua-yun": [HEM, "#521833"],
+  "glacelle-hua-yun": [HEM, "#4a8fe6"],
+  "astrabun-hua-yun": [HEM, "#75121b"],
+  "wombolder-hua-yun": [HEM, "#6b1348"],
+  "shadopus-hua-yun": [HEM, "#121b3c"],
+  "pangrove-hua-yun": [HEM, "#a1692a"],
+  "mystowl-hua-yun": [
+    "pompoms, a set right round the headdress, and a fold of the hem",
+    "#650a22",
+    "#3f8fd0",
+    "#5b3fa8",
+  ],
+  "terradon-hua-yun": [
+    "flecks of old paint on the clay, and a fold of the hem",
+    "#94603a",
+    "#5fae94",
   ],
   "mossloth-alma-mexicana": [MOSS, "#ffffff"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],

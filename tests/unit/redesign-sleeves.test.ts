@@ -61,13 +61,13 @@ describe("a costume's sleeves", () => {
 
   it("go up with a raised arm", () => {
     useRedesign("lumoth", POLISHED.lumoth!);
-    const cloth = worn("lumoth", "hua-yun")!.cloth;
+    const cloth = worn("lumoth", "sun-dynasty")!.cloth;
     for (const arms of ["rest", "raised"] as const) {
       const draw = creatureSvgRenderer(
         "lumoth",
         "down",
         "normal",
-        { skin: "lumoth-hua-yun" },
+        { skin: "lumoth-sun-dynasty" },
         false,
         arms,
       );

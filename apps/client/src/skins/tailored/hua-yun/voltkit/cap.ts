@@ -78,7 +78,9 @@ export const cap = (dir: RedesignView) => (k: Kit) => {
     cy = (tl[1] + tr[1]) / 2,
     rx = (tr[0] - tl[0]) / 2;
   const lid = `M${tl.join(" ")}Q${cx - rx * 0.6} ${cy - 9} ${cx} ${cy - 9}Q${cx + rx * 0.6} ${cy - 9} ${tr.join(" ")}Q${cx} ${cy + topBow * 2} ${tl.join(" ")}Z`;
-  const fuse = `M${cx} ${cy - 1}Q${cx - 2} ${cy - 11} ${cx + 5} ${cy - 14}`;
+  // It leans to one side, so from behind to the other.
+  const lean = dir === "up" ? -1 : 1,
+    fuse = `M${cx} ${cy - 1}Q${cx - lean * 2} ${cy - 11} ${cx + lean * 5} ${cy - 14}`;
   const light: readonly [number, number, number, number] = [
     fl[0],
     60,
@@ -129,6 +131,6 @@ export const cap = (dir: RedesignView) => (k: Kit) => {
     ) +
     line(fuse, INK, 4.4) +
     line(fuse, "#f1dcae", 2.2) +
-    spark(cx + 6, cy - 16, 4.6)
+    spark(cx + lean * 6, cy - 16, 4.6)
   );
 };

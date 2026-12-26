@@ -4,8 +4,9 @@ import { slungProp } from "../../../modern-designs";
 import { CUT } from "../../wa-no-kokoro/shadopus/jacket";
 import type { Piece, TailoredCostume } from "../../types";
 import { jian } from "../props/jian";
+import { tiedOn } from "../tied-on";
 import { arms } from "./arms";
-import { INK } from "./cloth";
+import { INK, LEATHER } from "./cloth";
 import { behind, hat } from "./hat";
 import { robe } from "./robe";
 
@@ -15,10 +16,20 @@ const SWORD: Record<RedesignView, { from: Pt; to: Pt }> = {
   left: { from: [153, 100], to: [116, 164] },
   up: { from: [160, 97], to: [54, 163] },
 };
+const STRAP = tiedOn(
+  "jian",
+  [
+    [97, 123],
+    [104, 132],
+    [111, 142],
+  ],
+  { cloth: LEATHER, ink: INK },
+);
 const sword =
   (dir: RedesignView): Piece =>
   (k) =>
-    slungProp("jian", jian(k, { ...SWORD[dir], ink: INK }));
+    slungProp("jian", jian(k, { ...SWORD[dir], ink: INK })) +
+    (dir === "up" ? STRAP : "");
 /**
  * Shadopus "Xiake": the wandering sword of the old tales, in an ink-blue robe
  * and leather bracers, a veiled bamboo hat low over the brow and a sword with a

@@ -8,6 +8,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { strawStand } from "../props/straw-stand";
 import { tanghulu } from "../props/tanghulu";
+import { tiedOn } from "../tied-on";
 import { DARK, INK, PLUM, THREAD } from "./cloth";
 import { feltHat } from "./felt-hat";
 import { jacket } from "./jacket";
@@ -39,7 +40,17 @@ const STAND: Record<RedesignView, { foot: Pt; lean: number; pole: number }> = {
   up: { foot: [98, 152], lean: 42, pole: 68 },
 };
 const stand = (dir: RedesignView) => (k: Kit) =>
-  slungProp("straw-stand", strawStand(k, { ...STAND[dir], ink: INK }));
+  slungProp("straw-stand", strawStand(k, { ...STAND[dir], ink: INK })) +
+  (dir === "up" ? STRAP : "");
+const STRAP = tiedOn(
+  "straw-stand",
+  [
+    [101, 129],
+    [111, 137],
+    [120, 145],
+  ],
+  { cloth: DARK, ink: INK },
+);
 /** Its bead of worry (pyranda-sweat.ts) once more, over
  * the brim that would cut it. */
 const WORRY_AT: Record<"down" | "left", Pt> = {

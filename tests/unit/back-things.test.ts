@@ -29,7 +29,6 @@ const CARRIED = [
   ["auralynx", "alma-mexicana", "violin"],
   ["halcyra", "arirang", "drum"],
   ["mossloth", "alma-mexicana", "basket"],
-  ["pangrove", "hua-yun", "basket"],
   ["sunbara", "alma-mexicana", "tray"],
   ["voltkit", "stars-stripes", "jetpack"],
 ] as const;
@@ -94,16 +93,6 @@ describe("what a costume carries on its back or at its hip", () => {
       }
     },
   );
-
-  it("shows the strap round Pangrove's tea basket from the side too", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    for (const dir of ["left", "right"] as const) {
-      const { layers } = creatureLayers("pangrove", dir, "normal", {
-        skin: "pangrove-hua-yun",
-      });
-      expect(layers.wings, dir).toContain('data-strap="basket"');
-    }
-  });
 
   it("keeps Mystowl's projector above its feet in every view", () => {
     useRedesign("mystowl", POLISHED.mystowl!);

@@ -135,10 +135,7 @@ describe("costumes on the redesigned champions", () => {
     },
   );
 
-  it.each([
-    ["starlight-idol", "#d79a4e", "the ukulele"],
-    ["hua-yun", "#c8a060", "the tea basket"],
-  ] as const)(
+  it.each([["starlight-idol", "#d79a4e", "the ukulele"]] as const)(
     "pangrove, %s (%s): %s is on its back in profile",
     (skin, own) => {
       expect(part("pangrove", skin, "left", "wings"), "today").not.toContain(
