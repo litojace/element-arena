@@ -5,6 +5,7 @@
  * above its foes in the picture, so it faces us.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
+import { PYRANDA_FIGHTS } from "./pyranda-fights";
 import type { Scene } from "./scene";
 import { scripted, type Fight } from "./scripted";
 import { SUNBARA_FIGHTS } from "./sunbara-fights";
@@ -67,6 +68,7 @@ const FIGHTS: Record<string, Fight> = {
       },
     ],
   },
+  ...PYRANDA_FIGHTS,
   ...TERRADON_FIGHTS,
   ...SUNBARA_FIGHTS,
 };

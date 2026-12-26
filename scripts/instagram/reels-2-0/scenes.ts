@@ -6,7 +6,6 @@
 import { ULT_SLOT } from "../../../packages/shared/src/index";
 import { CHAMPION_FIGHTS } from "./champion-fights";
 import { CRAGMUFF_REEL } from "./cragmuff-reel";
-import { CHAMPION_SCENES } from "./champion-scenes";
 import { RAID_FIGHTS } from "./raid-fights";
 import { RAID_SCENES } from "./raid-scenes";
 import type { Scene } from "./scene";
@@ -84,6 +83,5 @@ export const SCENES: Record<string, Scene> = {
   ...RAID_FIGHTS,
   ...CRAGMUFF_REEL,
   ...TIDELOTL_REEL,
-  ...CHAMPION_SCENES,
   ...CHAMPION_FIGHTS,
 };

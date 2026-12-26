@@ -1,15 +1,13 @@
 /**
  * The three champion Reels, as data (README.md here): three moves each, one a
- * shot, and a line over each. Every cut and every move's blow falls on a beat;
- * only the first shot may open later, right on its blow.
+ * shot, and a line over each. Every cut and every move's blow falls on a beat.
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import { beatFrames, onBeats, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
-import { CHAMPION_SCENES } from "./champion-scenes";
 import { FPS } from "./plan";
-import { BLOW, PLAY_FREE, type Reel } from "./reel";
+import { PLAY_FREE, type Reel } from "./reel";
 import { elementColour, type Element } from "./words";
 
 type Move = {
@@ -17,9 +15,9 @@ type Move = {
   /** The beats before its blow, and after it. */
   lead: number;
   after: number;
-  /** The line over it, how far down it sits and how long it stays (words.ts,
-   * reel.ts). */
-  line: Pick<Reel["lines"][number], "text" | "top" | "stays">;
+  /** The line over it, how far down it sits, when it comes in and how long it
+   * stays (words.ts, reel.ts). */
+  line: Pick<Reel["lines"][number], "text" | "top" | "after" | "stays">;
 };
 type ChampionReel = {
   champion: CharacterId;
@@ -29,10 +27,6 @@ type ChampionReel = {
   moves: Move[];
 };
 
-const FILMS = { ...CHAMPION_SCENES, ...CHAMPION_FIGHTS };
-/** The lead of a first shot that opens on its blow (reel.ts), in beats. */
-const opens = (song: Song) => BLOW / beatFrames(song);
-
 function championReel({ champion, song, bar, moves }: ChampionReel): Reel {
   const beat = beatFrames(song);
   const stays = onBeats(
@@ -40,7 +34,7 @@ function championReel({ champion, song, bar, moves }: ChampionReel): Reel {
     moves.map(({ lead, after }) => lead + after),
   );
   const shots = moves.map(({ film, lead }, i) => {
-    const { blow } = FILMS[film];
+    const { blow } = CHAMPION_FIGHTS[film];
     if (blow === undefined) throw new Error(`${film}: its scene has no blow`);
     const from = blow - (lead * beat) / FPS;
     if (from < 0) throw new Error(`${film}: its film starts after its lead`);
@@ -72,21 +66,22 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     moves: [
       {
         film: "pyranda-mortar",
-        lead: opens("pvp"),
-        after: 9,
-        line: { text: "This is Pyranda. Very shy." },
+        lead: 7,
+        after: 4,
+        line: { text: "Meet Pyranda. Very shy.", stays: 1.8 },
       },
       {
         film: "pyranda-curtain",
-        lead: 2,
-        after: 8,
-        line: { text: "Your shots? Toast." },
+        lead: 3,
+        after: 7,
+        line: { text: "Your shots? Toast.", stays: 1.5 },
       },
       {
         film: "pyranda-storm",
-        lead: 2,
-        after: 8,
-        line: { text: "Still shy. Promise." },
+        lead: 5,
+        after: 7,
+        // Once the smoke has gone, over the one still standing there.
+        line: { text: "Still shy. Promise.", after: 3.55 },
       },
     ],
   }),

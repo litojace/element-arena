@@ -11,39 +11,39 @@ its bots, and `record.spec.ts` replays them in the real client, one stopped
 frame at a time, at High graphics. The game only runs held sideways, so the
 Reel is the middle of a sideways screen filmed 1920 pixels high.
 
-| File                                                  | Its job                                                                                         |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `plan.ts`                                             | the frame, the filmed page, the folder                                                          |
-| `scene.ts`                                            | what a fight is, as data                                                                        |
-| `scenes.ts`, `raid-scenes.ts`, `champion-scenes.ts`   | each fight: who, where, what is cast, the camera                                                |
-| `play.ts`                                             | plays one fight; `boss.ts` has a raid boss attack on cue                                        |
-| `footwork.ts`                                         | how the filmed fighters move: they stand and face, and take a clear step now and then           |
-| `standing.ts`                                         | where one may stand: in sight, clear of the others, their blows and fire                        |
-| `turns.ts`                                            | counts how often each one turns; `cast.ts` refuses a fight that is not calm                     |
-| `script.ts`                                           | a fight played second by second: who runs, dashes, casts and strikes when                       |
-| `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                            |
-| `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                               |
-| `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                             |
-| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Reels 5 and 6 have files of their own (`terradon-…`, `sunbara-…`) |
-| `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                           |
-| `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                       |
-| `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                  |
-| `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                               |
-| `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                  |
-| `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                          |
-| `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                        |
-| `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                               |
-| `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                              |
-| `lineup_shadow.py`                                    | the one soft shadow under each                                                                  |
-| `beats.ts`                                            | a song's beats in the Reel's frames                                                             |
-| `words.ts`, `draw.ts`                                 | the lines, bands and end card, and their pictures                                               |
-| `reel.ts`                                             | what a Reel is, and what all six share                                                          |
-| `reels.ts`, `champion-reels.ts`                       | the Reels as data: shots, lines, song, end card                                                 |
-| `quiet.ts`                                            | the filmed fight with only its own move and its boss left to hear (all of a `live` one)         |
-| `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                      |
-| `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                 |
-| `timing.ts`                                           | when each shot shows                                                                            |
-| `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                  |
+| File                                                  | Its job                                                                                                         |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `plan.ts`                                             | the frame, the filmed page, the folder                                                                          |
+| `scene.ts`                                            | what a fight is, as data                                                                                        |
+| `scenes.ts`, `raid-scenes.ts`                         | each fight: who, where, what is cast, the camera                                                                |
+| `play.ts`                                             | plays one fight; `boss.ts` has a raid boss attack on cue                                                        |
+| `footwork.ts`                                         | how the filmed fighters move: they stand and face, and take a clear step now and then                           |
+| `standing.ts`                                         | where one may stand: in sight, clear of the others, their blows and fire                                        |
+| `turns.ts`                                            | counts how often each one turns; `cast.ts` refuses a fight that is not calm                                     |
+| `script.ts`                                           | a fight played second by second: who runs, dashes, casts and strikes when                                       |
+| `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                                            |
+| `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                                               |
+| `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                                             |
+| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Reels 3, 5 and 6 have files of their own (`pyranda-…`, `terradon-…`, `sunbara-…`) |
+| `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                                           |
+| `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                       |
+| `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                  |
+| `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                               |
+| `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                  |
+| `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                          |
+| `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                        |
+| `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                               |
+| `lineup-picture.py`                                   | one element at a time, snapping on the song's beat                                                              |
+| `lineup_shadow.py`                                    | the one soft shadow under each                                                                                  |
+| `beats.ts`                                            | a song's beats in the Reel's frames                                                                             |
+| `words.ts`, `draw.ts`                                 | the lines, bands and end card, and their pictures                                                               |
+| `reel.ts`                                             | what a Reel is, and what all six share                                                                          |
+| `reels.ts`, `champion-reels.ts`                       | the Reels as data: shots, lines, song, end card                                                                 |
+| `quiet.ts`                                            | the filmed fight with only its own move and its boss left to hear (all of a `live` one)                         |
+| `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                                      |
+| `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                 |
+| `timing.ts`                                           | when each shot shows                                                                                            |
+| `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
 
 `openFight`, the words' look and the sound tools are Reel 30's
 (`../launch-reel/`); the sound's level is `../level.ts`.
@@ -208,48 +208,27 @@ under one. Its frame is 1.67 s in, once no speck of earth lies on a friend, with
 ffmpeg -ss 1.6667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
 ```
 
-A champion Reel's cover is a frame of its own ultimate, enlarged (Pyranda's):
+A champion Reel's cover is a frame of its film with the first line on it. When
+the line would lie over a face, film the fight again with another camera
+(`pyranda-cover`):
 
 ```bash
-ffmpeg -ss 1.30 -i reels-2-0/raw/pyranda-storm.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]crop=900:1600:50:120,scale=1080:1920:flags=lanczos[a];[a][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+ffmpeg -ss 2.9 -i reels-2-0/raw/pyranda-cover.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]format=gbrp[a];[a][1]overlay=format=gbrp" -frames:v 1 -q:v 2 cover.jpg
 ```
 
 ## Reels 3, 5 and 6
 
-One champion each, three moves (`champion-scenes.ts`), the camera still over
-the spot so that no effect is cut at the frame's edge. Each move is cast on
-cue; `blow` is when its best moment shows, and each move's `lead` says how many
-beats after the cut that is (`champion-reels.ts`).
-
-Reels 5 and 6 are scripted instead (`terradon-fights.ts`,
-`sunbara-fights.ts`), and 3 is to follow them. Each move is one small story of
+One champion each, three moves, each played to a script (`pyranda-fights.ts`,
+`terradon-fights.ts`, `sunbara-fights.ts`). `blow` is when a move's best moment
+shows, and its `lead` says how many beats after the cut that is
+(`champion-reels.ts`). Each move is one small story of
 about 4.5 s: the champion alone for most of a second, the foes one after
 another, a held breath, the move, and a look at us. The picture is 450 to 580
 units high, so that a phone shows who does what. The game throws a foe in one
 tick, so one that lands outside the picture seems to vanish: place the foes so
 that each throw ends in sight (`tests/unit/reels-2-0-terradon.test.ts`,
-`reels-2-0-sunbara.test.ts`).
-
-What follows is about the unscripted ones.
+`reels-2-0-sunbara.test.ts`, `reels-2-0-pyranda.test.ts`).
 
 The champion stands above its foes in the picture, so it looks at us: from
-below, a Reel about it would show only its back. `cast.ts` keeps the fight it
-comes off best in (`hero`), since nobody wants to play the one who stands there
-being hit. It refuses a fight where, once the move has come, nobody strikes for
-more than `LULL.all` seconds or somebody only stands for more than `LULL.one`
-(`lull.ts`; a burn's ticks are nobody's strike): heroes who only stand look
-dead.
-
-It also refuses one where the words lie over a head for more than a tenth of a
-second (`underTheLine` in `standing.ts`). A fighter's feet can be well inside
-the picture while its ears are under the plate, so the check goes by the head.
-When no seed passes, move the camera up the court (`over`, a smaller second
-number) before trying more seeds.
-
-And it refuses one where somebody else stands over the champion's face for more
-than 0.3 s in all (`behindSomebody` in `standing.ts`): start them further
-apart. What the champion's own wall or curtain hides is not measured, so look
-for it in the frames.
-
-The strongest move opens the Reel. A move with little after it gets fewer
-beats (`champion-reels.ts`) rather than a tail of small shots.
+below, a Reel about it would show only its back. While words show, its feet are
+at least 0.3 of the way down, or they lie over its ears.

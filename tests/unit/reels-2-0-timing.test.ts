@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
-import { CHAMPION_SCENES } from "../../scripts/instagram/reels-2-0/champion-scenes";
+import { CHAMPION_REELS } from "../../scripts/instagram/reels-2-0/champion-reels";
 import { WARM_UP } from "../../scripts/instagram/reels-2-0/scene";
 import { REELS } from "../../scripts/instagram/reels-2-0/reels";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
@@ -66,7 +66,11 @@ describe("the 2.0 Reels' fights", () => {
   });
 
   it("show a champion's face: it stands above its foes, who are below", () => {
-    for (const [name, { battle }] of Object.entries(CHAMPION_SCENES)) {
+    const films = Object.values(CHAMPION_REELS).flatMap(({ shots }) =>
+      shots.map(({ film }) => film),
+    );
+    for (const name of films) {
+      const { battle } = SCENES[name];
       const [[, own], ...others] = battle.starts!;
       others.forEach(([, y], i) => {
         if (battle.sides![i + 1] !== battle.sides![0])
