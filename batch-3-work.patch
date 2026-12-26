@@ -63,28 +63,32 @@ index 6ddcca1c..e641617f 100644
        part: "armR",
        name: "r",
 diff --git a/apps/client/src/skins/tailored/chest.ts b/apps/client/src/skins/tailored/chest.ts
-index 30d008db..4fdf81a9 100644
+index 30d008db..c58a83a7 100644
 --- a/apps/client/src/skins/tailored/chest.ts
 +++ b/apps/client/src/skins/tailored/chest.ts
-@@ -24,6 +24,9 @@ interface Chest {
+@@ -24,6 +24,12 @@ interface Chest {
    /** The front's drawing turned round from behind (pair.ts): one texture for
     * both, so the collar is not drawn on it. */
    backTurned?: boolean;
 +  /** Its arms lie over the torso (folded-arms.ts), so from the front what is on
 +   * its shoulders needs a layer over them (TailoredCostume.onShoulders). */
 +  armsOver?: boolean;
++  /** Its wings are its arms (Halcyra): from behind the wings' layer is theirs,
++   * so what is on the back lies over it, on one picture with the collar. */
++  ownWings?: boolean;
  }
  /**
   * What the torso wears, in as few pictures as the view allows: each is one
-@@ -42,6 +45,7 @@ export const dressedChest = (
+@@ -42,6 +48,8 @@ export const dressedChest = (
      backOn = "backpiece",
      wingless,
      backTurned,
 +    armsOver,
++    ownWings,
    }: Chest,
  ): TailoredLayers => {
    const hung: TailoredLayers = !back
-@@ -49,12 +53,14 @@ export const dressedChest = (
+@@ -49,12 +57,19 @@ export const dressedChest = (
      : backOn === "wings"
        ? { wings: { under: back } }
        : { backpiece: { over: back } };
@@ -98,6 +102,11 @@ index 30d008db..4fdf81a9 100644
        ...hung,
      };
 -  const collared: Piece = (k) => shoulders(k) + neck(k);
++  if (dir === "up" && back && ownWings)
++    return {
++      body: { over: garment },
++      scarf: { over: (k: Kit) => back(k) + collared(k) },
++    };
    const alone = backOn === "backpiece" || wingless;
    if (dir === "up" && back && alone && !backTurned)
      return {
@@ -1969,6 +1978,621 @@ index 00000000..6ae62800
 +            dir,
 +            arcing(LEAP, 3) + arm(k, "ar") + mirrored(arm(k, "al")),
 +          )) + (dir === "left" ? cape(k, "left") : "");
+diff --git a/apps/client/src/skins/tailored/void/halcyra/armor.ts b/apps/client/src/skins/tailored/void/halcyra/armor.ts
+new file mode 100644
+index 00000000..077406bb
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/armor.ts
+@@ -0,0 +1,103 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { plate } from "../../armor/steel";
++import { backCloth, type BackCloth } from "../../back-cloth";
++import type { Kit, Piece, TailorView } from "../../types";
++import { DUSK, INK, NIGHT, QUILT, star } from "./steel";
++
++/** A light breastplate, keeled like a bird's, low under the wings. */
++const KEEL: BreastCut = {
++  front:
++    "M80 112Q100 121 120 112Q129 120 129 133L122 147L110 150L100 160L90 150L78 147L71 133Q71 120 80 112Z",
++  side: "M80 113Q98 121 113 113Q115 124 113.6 134L114 148L100 150L88 157L75 148L70 134Q73 119 80 113Z",
++  sideBack:
++    "M109 112Q122 114 127 127Q130 138 128.6 148Q121 152 111 151.8Q107 132 109 112Z",
++};
++/** The moon on its breast, a day old. */
++const MOON = "M7 -11A13 13 0 1 0 7 11A10 11.6 0 1 1 7 -11Z";
++const moon = (at: string) =>
++  group(
++    line(MOON, INK, 5) +
++      flat(MOON, DUSK.hot) +
++      line(MOON, DUSK.rune, 1.8) +
++      star(5, 0, 3.6),
++    at,
++  );
++/** A strap across the chest, with three small blades to throw. */
++const strap = (k: Kit, side: boolean) => {
++  const run = side ? "M74 122L112 150" : "M78 118L126 150";
++  const spots = side
++    ? ([
++        [84, 129],
++        [94, 137],
++        [104, 144],
++      ] as const)
++    : ([
++        [90, 126],
++        [103, 135],
++        [116, 143],
++      ] as const);
++  return (
++    line(run, INK, 8.6) +
++    line(run, NIGHT.base, 5.6) +
++    line(run, NIGHT.light, 1.1, 0.7) +
++    spots
++      .map(([x, y], i) =>
++        group(
++          plate(k, `dart${i}`, "M-3.4 -8H3.4L4 3L0 12L-4 3Z", DUSK, {
++            span: [-3, -8, 4, 8],
++            rim: 0.9,
++          }) + line("M0 -5V6", DUSK.rune, 1.2),
++          `translate(${x} ${y}) rotate(14)`,
++        ),
++      )
++      .join("")
++  );
++};
++/** On its back, the stars it steers by. */
++const CHART = [
++  [84, 124, 3],
++  [97, 130, 2.4],
++  [110, 125, 3.4],
++  [117, 137, 2.4],
++  [104, 146, 3],
++] as const;
++const chart = () =>
++  line(
++    `M${CHART.map(([x, y]) => `${x} ${y}`).join("L")}`,
++    DUSK.rune,
++    1.3,
++    0.9,
++  ) + CHART.map(([x, y, r]) => star(x, y, r)).join("");
++
++/** From Stage II, a cloak of night sky, its hem cut like flight feathers. */
++const CLOAK: BackCloth = {
++  cloth: NIGHT,
++  cut: {
++    up: "M78 116Q100 126 122 116Q131 138 138 160L131 171L124 163L117 174L109 165L100 175L91 165L83 174L76 163L69 171L62 160Q69 138 78 116Z",
++    left: "M100 114Q120 112 128 121Q143 138 157 159L150 168L143 160L136 171L128 163L120 172L113 165Q102 142 100 114Z",
++  },
++  worked: (dir) =>
++    dir === "up"
++      ? group(chart(), "translate(0 6)") + star(78, 152, 2.4) + star(88, 160, 2)
++      : star(128, 134, 3) + star(136, 148, 2.6) + star(124, 152, 2),
++};
++export const cloak = (k: Kit, dir: "up" | "left") =>
++  backCloth(k, "cloak", dir, CLOAK);
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: DUSK, quilt: QUILT }, view, {
++      breast: KEEL,
++      emblem: (k, side) => strap(k, side),
++      back: chart,
++    }) + (view.dir === "up" && view.stage > 1 ? cloak(k, "up") : "");
++/** At the throat, the moon. */
++export const clasp = ({ dir }: TailorView) =>
++  dir === "up"
++    ? ""
++    : moon(
++        dir === "left"
++          ? "translate(86 126) scale(.46 .6)"
++          : "translate(100 126.6) scale(.64)",
++      );
+diff --git a/apps/client/src/skins/tailored/void/halcyra/bow.ts b/apps/client/src/skins/tailored/void/halcyra/bow.ts
+new file mode 100644
+index 00000000..214ff949
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/bow.ts
+@@ -0,0 +1,109 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { plate, rune } from "../../armor/steel";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { cloak } from "./armor";
++import { blade, DUSK, INK, NIGHT, star } from "./steel";
++
++/**
++ * Hush, its bow, slung across its back: two great blade feathers for limbs and
++ * a string nobody has ever heard. The quiver hangs the other way.
++ */
++const limb = (k: Kit, name: string) =>
++  plate(
++    k,
++    name,
++    "M-4 -8Q-19 -30 -14 -54Q-10 -76 7 -90Q17 -96 25 -92Q14 -88 9 -78Q-1 -60 -1 -44Q-1 -24 5 -8Z",
++    DUSK,
++    {
++      span: [-14, -70, 8, -40],
++      rim: 1.5,
++      inner:
++        line(
++          "M-8 -26L-1 -30M-9.6 -40L-1 -44M-7.6 -55L1 -58M-2 -69L6 -71",
++          DUSK.deep,
++          2,
++        ) + rune(DUSK, "M-6 -22Q-10 -46 -2 -64Q2 -74 9 -81", 1.1),
++    },
++  );
++const bow = (k: Kit) =>
++  group(
++    line("M23 -91V91", INK, 3.4) +
++      line("M23 -91V91", DUSK.hot, 1.5) +
++      limb(k, "bu") +
++      group(limb(k, "bd"), "scale(1 -1)") +
++      plate(
++        k,
++        "grip",
++        "M-6 -12Q-2 -9 5 -12Q8 0 5 12Q-2 9 -6 12Q-9 0 -6 -12Z",
++        DUSK,
++        {
++          span: [-6, -10, 6, 10],
++          rim: 1.2,
++        },
++      ),
++    "translate(108 92) rotate(38)",
++  );
++const quiver = (k: Kit) =>
++  group(
++    [-7, 0, 7]
++      .map((x, i) =>
++        blade(k, `ar${i}`, {
++          at: [x, -20],
++          turn: 180 + x * 1.6,
++          long: 34 - Math.abs(x),
++          half: 5,
++        }),
++      )
++      .join("") +
++      plate(k, "quiver", "M-13 -26H13L9 34Q0 39 -9 34Z", DUSK, {
++        span: [-12, -20, 12, 20],
++        rim: 1.5,
++        inner:
++          line("M-14 -14H14M-12 22H12", NIGHT.base, 6) +
++          line("M-14 -14H14M-12 22H12", DUSK.rune, 1.2),
++      }) +
++      star(0, 4, 5),
++    "translate(78 118) rotate(-34)",
++  );
++
++/** Stage III: a lyrebird's tail in steel, stars on its fine feathers. */
++const PLUME =
++  "M104 154Q152 140 168 106Q178 78 164 50Q156 24 176 9Q190 1 204 12Q192 15 191 27Q192 38 199 53Q212 90 190 126Q164 164 108 172Z";
++const BARS =
++  "M146 141Q158 148 165 157M162 122Q176 127 188 134M171 102Q186 103 202 107M173 80Q188 77 204 80M166 57Q180 51 199 54M165 33Q177 29 190 32";
++const FINE = [
++  { d: "M112 150Q142 104 134 16", tip: [134, 10] },
++  { d: "M104 150Q120 90 112 2", tip: [112, -3] },
++] as const;
++const lyre = (k: Kit, name: string) =>
++  FINE.map(
++    ({ d, tip: [x, y] }) =>
++      line(d, INK, 5.4) + line(d, DUSK.light, 2.6) + star(x, y, 6.4),
++  ).join("") +
++  plate(k, name, PLUME, DUSK, {
++    span: [150, 40, 200, 110],
++    rim: 1.7,
++    inner:
++      line(BARS, INK, 6) + line(BARS, DUSK.rune, 3) + line(BARS, DUSK.hot, 1),
++  });
++const onBack = (k: Kit, stage: number) =>
++  (stage < 3 ? "" : lyre(k, "pr") + mirrored(lyre(k, "pl"))) +
++  quiver(k) +
++  bow(k);
++export const back =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? (stage < 3
++          ? ""
++          : group(
++              lyre(k, "pn"),
++              "translate(120 0) scale(.62 1) translate(-108 0)",
++            )) +
++        group(
++          quiver(k) + bow(k),
++          "translate(126 0) scale(.5 1) translate(-100 0)",
++        ) +
++        (stage > 1 ? cloak(k, "left") : "")
++      : fromBehindToo(dir, onBack(k, stage));
+diff --git a/apps/client/src/skins/tailored/void/halcyra/helm.ts b/apps/client/src/skins/tailored/void/halcyra/helm.ts
+new file mode 100644
+index 00000000..e6c12c1c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/helm.ts
+@@ -0,0 +1,171 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { nicks, plate, rivets, rune } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { blade, DUSK, INK, star, type Blade } from "./steel";
++
++/**
++ * A flight helm drawn down to a beak between the eyes, its own crest cut again
++ * in blades and swept back by the wind; over one eye the Star Scope, in which
++ * it is always a clear night.
++ */
++const SHELL = {
++  down: "M53 91Q51 54 100 49Q149 54 147 91Q143 98 138 91Q131 80 118 78.6L100 90L82 78.6Q69 80 62 91Q57 98 53 91Z",
++  left: "M54 86Q57 57 92 49.6Q130 48 142 78Q147 100 140 119Q130 125 117 121Q119 104 111 93Q103 81 90 79.6L66 85Q57 93 54 86Z",
++  up: "M53 92Q53 55 100 49Q147 55 147 92Q147 111 138 120Q120 127 100 127Q80 127 62 120Q53 111 53 92Z",
++};
++/** Two plates like a bird's brows, one over the other. */
++const BROWS = {
++  down: "M100 60L143 77M100 71L128 73M100 60L57 77M100 71L72 73",
++  left: "M80 60Q112 60 140 82M74 72Q104 70 122 92",
++  up: "M100 62L142 78M100 78L145 96M100 94L142 112M100 62L58 78M100 78L55 96M100 94L58 112",
++};
++const CHEEK = "M54 86L61 84Q60 100 66 110L59 120Q49 104 54 86Z";
++/**
++ * The crest: a fan of blades at each temple, laid back by the wind; how far
++ * each is turned, and how long the longest is, at each stage.
++ */
++interface Fan {
++  at: Blade["at"];
++  turns: readonly number[];
++  long: number;
++}
++const CREST: Record<"round" | "left", readonly Fan[]> = {
++  round: [
++    { at: [128, 70], turns: [254, 236, 218], long: 50 },
++    { at: [128, 70], turns: [262, 246, 230, 214], long: 58 },
++    { at: [128, 70], turns: [268, 252, 236, 220, 204], long: 64 },
++  ],
++  left: [
++    { at: [104, 72], turns: [268, 254, 240], long: 52 },
++    { at: [104, 72], turns: [272, 259, 246, 233], long: 60 },
++    { at: [104, 72], turns: [276, 263, 250, 237, 224], long: 64 },
++  ],
++};
++/** One fan, the longest blade on top, and the boss it turns on. */
++const fan = (k: Kit, name: string, { dir, stage }: TailorView) => {
++  const { at, turns, long } =
++    CREST[dir === "left" ? "left" : "round"][stage - 1]!;
++  return (
++    turns
++      .map((turn, i) =>
++        blade(
++          k,
++          `${name}${i}`,
++          {
++            at,
++            turn,
++            long: long * (0.68 + (0.32 * (i + 1)) / turns.length),
++            half: 7,
++          },
++          i === turns.length - 1,
++        ),
++      )
++      .join("") +
++    group(
++      plate(k, `${name}h`, "M-8 0A8 8 0 1 1 8 0A8 8 0 1 1 -8 0Z", DUSK, {
++        span: [-6, -6, 6, 6],
++        rim: 1.4,
++      }) + star(0, 0, 4),
++      `translate(${at.join(" ")})`,
++    )
++  );
++};
++
++/** The scope, round (0, 0): its ring is the champion's own lens. */
++const ring = (r: number) =>
++  `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;
++const scope = (k: Kit, stage: number) =>
++  flat(ring(16), DUSK.rune, 0.16) +
++  line(ring(17.4), INK, 10.4) +
++  line(
++    ring(17.4),
++    k.linear(
++      "ring",
++      [-14, -14, 14, 14],
++      [
++        [0, DUSK.edge],
++        [0.35, DUSK.light],
++        [0.7, DUSK.base],
++        [1, DUSK.light],
++      ],
++    ),
++    6.4,
++  ) +
++  line(ring(15.4), DUSK.rune, 1.6) +
++  // The turret it is set by, and the marks round the ring.
++  line(
++    "M-17.4 -2.4V2.4M-2.4 17.4H2.4M10.4 14L13.8 10.6M-13.8 -10.6L-10.4 -14",
++    INK,
++    1.8,
++  ) +
++  group(
++    plate(k, "turret", "M-5.4 -5H5.4L6.4 5.6H-6.4Z", DUSK, {
++      span: [-5, -5, 5, 5],
++      rim: 1,
++    }),
++    "translate(13.4 -14.4) rotate(43)",
++  ) +
++  livingLight(star(14, -15, 4.6 + stage * 0.7), DUSK.rune);
++/** What the beak keeps when the lens and the gem go under the steel. */
++const BEAK = {
++  down: "M88 90H112V140H88Z",
++  left: "M28 84H68V112H28Z",
++  up: "",
++};
++export const headgear = (view: TailorView): TailoredLayers => {
++  const { dir, stage } = view;
++  return {
++    earFar: { keep: "" },
++    head: {
++      ...(dir === "up" && { keep: "" }),
++      over: (k) =>
++        (dir === "down"
++          ? plate(k, "cl", CHEEK, DUSK, { span: [51, 86, 62, 118], rim: 1.2 }) +
++            mirrored(
++              plate(k, "cr", CHEEK, DUSK, {
++                span: [62, 86, 51, 118],
++                rim: 1.2,
++              }),
++            )
++          : "") +
++        plate(k, "shell", SHELL[dir], DUSK, {
++          span: [64, 54, 138, dir === "down" ? 92 : 118],
++          rim: 1.6,
++          inner:
++            line(BROWS[dir], DUSK.deep, 2.8) +
++            line(BROWS[dir], DUSK.edge, 0.9, 0.6) +
++            nicks(DUSK, "M70 70l5 -2M72 73l3 -1"),
++        }) +
++        rune(
++          DUSK,
++          dir === "left"
++            ? "M90 53L84 64"
++            : dir === "up"
++              ? "M100 53V68M100 82V90M100 98V110"
++              : "M100 53V76",
++          1.2 + stage * 0.2,
++        ) +
++        rivets(
++          DUSK,
++          dir === "left"
++            ? [
++                [132, 74],
++                [134, 110],
++              ]
++            : [],
++          1.4,
++        ) +
++        (dir === "left"
++          ? fan(k, "fn", view)
++          : fan(k, "fr", view) + mirrored(fan(k, "fl", view))),
++    },
++    flame: {
++      keep: BEAK[dir],
++      ...(dir !== "up" && {
++        over: (k) =>
++          group(scope(k, stage), `translate(${dir === "left" ? 79 : 121} 93)`),
++      }),
++    },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/halcyra/index.ts b/apps/client/src/skins/tailored/void/halcyra/index.ts
+new file mode 100644
+index 00000000..19096401
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/index.ts
+@@ -0,0 +1,43 @@
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, clasp } from "./armor";
++import { back } from "./bow";
++import { headgear } from "./helm";
++import { DUSK } from "./steel";
++import { wings } from "./wings";
++
++/**
++ * Halcyra "Nightfeather": the scout who flies ahead when there is no moon. A
++ * swept flight helm with the Star Scope over one eye, every feather a blade,
++ * and Hush, a bow that makes no sound.
++ *
++ * - Stage I: the helm, the harness and its darts, blade wings, the bow.
++ * - Stage II: a full crest, longer wings, a cloak of night sky.
++ * - Stage III: a lyrebird's tail of steel, a star on each fine feather.
++ */
++export const NIGHTFEATHER: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  onShoulders: true,
++  dress(view) {
++    const side = view.dir === "left",
++      collar = gorget(view, DUSK);
++    return {
++      ...headgear(view),
++      ...wings(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 90 : 87, DUSK, 13) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 109 : 113, DUSK, 13) },
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: () => "",
++        neck: (k) => collar(k) + clasp(view),
++        armsOver: true,
++        back: back(view),
++        backOn: "wings",
++        ownWings: true,
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/halcyra/steel.ts b/apps/client/src/skins/tailored/void/halcyra/steel.ts
+new file mode 100644
+index 00000000..0f249c6d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/steel.ts
+@@ -0,0 +1,64 @@
++import { mixHex } from "../../../../champion-markings";
++import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
++import { blackSteel, plate, rune } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** Nightfeather's steel, blued like the sky after sunset, and its violet light. */
++export const DUSK = {
++  ...blackSteel("#8a7cff", "#e8e4ff"),
++  base: "#39406b",
++  light: "#a3a9dc",
++};
++export const INK = "#0b0a1c";
++export const QUILT = fabric("cotton", "#2c2b55", {
++    light: "#7672b4",
++    deep: "#0f0e24",
++  }),
++  NIGHT = fabric("silk", "#2a2963", { light: "#6e68c8", deep: "#0e0d2a" });
++
++/** How a blade feather hangs: from where, how far turned, how long. */
++export interface Blade {
++  at: Pt;
++  turn: number;
++  long: number;
++  half?: number;
++}
++/**
++ * A feather that is a blade: one edge ground bright, a vane cut out of the
++ * other, light along the quill.
++ */
++export const blade = (
++  k: Kit,
++  name: string,
++  { at: [x, y], turn, long, half = 6 }: Blade,
++  /** Light runs down its quill. */
++  bright = false,
++) => {
++  const n = (v: number) => +v.toFixed(1),
++    d = `M0 0Q${half} ${n(long * 0.16)} ${half} ${n(long * 0.56)}Q${half} ${n(long * 0.8)} 0 ${n(long)}Q${n(-half * 0.9)} ${n(long * 0.86)} ${-half} ${n(long * 0.68)}L${n(-half * 0.55)} ${n(long * 0.6)}L${-half} ${n(long * 0.52)}Q${-half} ${n(long * 0.14)} 0 0Z`;
++  return group(
++    plate(k, name, d, DUSK, {
++      span: [-half, 0, half, n(long * 0.5)],
++      rim: 1.1,
++      inner: flat(
++        `M0 0Q${half} ${n(long * 0.16)} ${half} ${n(long * 0.56)}Q${half} ${n(long * 0.8)} 0 ${n(long)}Z`,
++        mixHex(DUSK.deep, DUSK.base, 0.3),
++        0.32,
++      ),
++    }) +
++      (bright
++        ? rune(DUSK, `M0 ${n(long * 0.16)}V${n(long * 0.74)}`, 1)
++        : line(`M0 ${n(long * 0.14)}V${n(long * 0.8)}`, DUSK.edge, 1, 0.7)),
++    `translate(${x} ${y}) rotate(${turn})`,
++  );
++};
++/** A star as it looks through a glass: five points, soft. */
++export const star = (x: number, y: number, r: number) => {
++  const d = Array.from({ length: 10 }, (_, i) => {
++    const a = (i * Math.PI) / 5,
++      far = i % 2 ? r * 0.45 : r;
++    return `${i ? "L" : "M"}${(x + Math.sin(a) * far).toFixed(1)} ${(y - Math.cos(a) * far).toFixed(1)}`;
++  }).join("");
++  return line(`${d}Z`, INK, 2.6) + flat(`${d}Z`, DUSK.hot);
++};
+diff --git a/apps/client/src/skins/tailored/void/halcyra/wings.ts b/apps/client/src/skins/tailored/void/halcyra/wings.ts
+new file mode 100644
+index 00000000..079d5aeb
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/halcyra/wings.ts
+@@ -0,0 +1,89 @@
++import { group } from "../../../../champion-redesign/kit";
++import { onTheWing } from "../../../carry-strap";
++import { plate, rivets, rune } from "../../armor/steel";
++import { paired } from "../../pair";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { blade, DUSK } from "./steel";
++
++/**
++ * Its wings, each feather a blade: the long ones ground thin so that they pass
++ * through the air without a sound, a plate over the shoulder they hang from.
++ */
++const HANG = {
++  front: { joint: [124, 121], turns: [4, -10, -24, -38, -52], long: 47 },
++  side: { joint: [108, 121], turns: [14, 0, -14, -28, -42], long: 46 },
++  back: { joint: [129, 119], turns: [10, -5, -20, -35, -50], long: 50 },
++} as const;
++const COVERT = {
++  front:
++    "M112 118Q124 109 137 117Q147 126 148 139L141 134L139 143L131 136L127 144L121 136L115 139Q110 128 112 118Z",
++  side: "M97 119Q107 110 119 117Q129 126 131 138L124 134L121 143L114 136L109 143L104 136L98 138Q94 128 97 119Z",
++  back: "M116 116Q129 107 142 116Q151 125 152 139L145 134L142 143L135 136L130 144L125 136L119 139Q113 127 116 116Z",
++};
++const wing = (
++  k: Kit,
++  name: string,
++  how: keyof typeof HANG,
++  { stage }: TailorView,
++) => {
++  const { joint, turns, long } = HANG[how],
++    reach = long + (stage - 1) * 3;
++  return (
++    // The outer blades first: each lies under the one nearer the body.
++    [...turns]
++      .reverse()
++      .slice(stage > 1 ? 0 : 1)
++      .map((turn, i, all) =>
++        blade(
++          k,
++          `${name}${i}`,
++          {
++            at: joint,
++            turn,
++            long: reach - Math.abs(i - (all.length - 1) / 2) * 3,
++            half: 6.8,
++          },
++          i % 2 === 0,
++        ),
++      )
++      .join("") +
++    group(
++      plate(k, `${name}c`, COVERT[how], DUSK, {
++        span: [joint[0] - 12, 112, joint[0] + 20, 142],
++        rim: 1.4,
++      }) +
++        rune(
++          DUSK,
++          `M${joint[0] - 5} 121Q${joint[0] + 8} 119 ${joint[0] + 15} 130`,
++          1.3,
++        ) +
++        rivets(DUSK, [[joint[0] - 6, 127]], 1.4),
++      "",
++    )
++  );
++};
++/** From the front and side they are its arms, from behind its wings. */
++export const wings = (view: TailorView): TailoredLayers =>
++  view.dir === "up"
++    ? {
++        wings: {
++          keep: "",
++          over: (k) =>
++            onTheWing(
++              paired(
++                "up",
++                wing(k, "r", "back", view),
++                wing(k, "l", "back", view),
++              ),
++            ),
++        },
++      }
++    : view.dir === "left"
++      ? { armR: { keep: "", over: (k) => wing(k, "n", "side", view) } }
++      : {
++          armR: { keep: "", over: (k) => wing(k, "r", "front", view) },
++          armL: {
++            keep: "",
++            over: (k) => paired("up", wing(k, "l", "front", view), ""),
++          },
++        };
 diff --git a/apps/client/src/skins/tailored/void/pyranda/armor.ts b/apps/client/src/skins/tailored/void/pyranda/armor.ts
 new file mode 100644
 index 00000000..9a16232b
@@ -2496,15 +3120,16 @@ index 00000000..68d2ff74
 +  };
 +};
 diff --git a/apps/client/src/skins/tailored/waiting.ts b/apps/client/src/skins/tailored/waiting.ts
-index ff559700..54f9dfdb 100644
+index ff559700..ce39a90b 100644
 --- a/apps/client/src/skins/tailored/waiting.ts
 +++ b/apps/client/src/skins/tailored/waiting.ts
-@@ -1,12 +1,21 @@
+@@ -1,12 +1,23 @@
  import { offerTailored } from "./preview";
  import type { TailoredCostume } from "./types";
 +import { ARCGLAZE } from "./goldmend/coilemur/index";
 +import { EMBERKILN } from "./goldmend/pyranda/index";
 +import { VOLT_EXECUTIONER } from "./void/coilemur/index";
++import { NIGHTFEATHER } from "./void/halcyra/index";
 +import { ASHEN_WARLORD } from "./void/pyranda/index";
  
  /**
@@ -2518,6 +3143,7 @@ index ff559700..54f9dfdb 100644
 +  "coilemur-goldmend": ARCGLAZE,
 +  "pyranda-harvest-moon": ASHEN_WARLORD,
 +  "pyranda-goldmend": EMBERKILN,
++  "halcyra-starfletch": NIGHTFEATHER,
 +};
  
  /** For a review and the tests: puts them on, as the game will. */
@@ -2536,14 +3162,18 @@ index 1611329b..b47af72f 100644
      }, cast);
      return work(page);
 diff --git a/scripts/costumes-2-0/groups.ts b/scripts/costumes-2-0/groups.ts
-index 89277b92..77bd5b3b 100644
+index 89277b92..8efa512a 100644
 --- a/scripts/costumes-2-0/groups.ts
 +++ b/scripts/costumes-2-0/groups.ts
-@@ -25,6 +25,8 @@ export const GROUPS = {
+@@ -25,6 +25,12 @@ export const GROUPS = {
      "terradon-goldmend",
      "duskveil-goldmend",
    ],
-+  "void-knights-3": ["coilemur-cometcaller", "pyranda-harvest-moon"],
++  "void-knights-3": [
++    "coilemur-cometcaller",
++    "pyranda-harvest-moon",
++    "halcyra-starfletch",
++  ],
 +  "goldmend-3": ["coilemur-goldmend", "pyranda-goldmend"],
  } as const satisfies Record<string, readonly string[]>;
  export type Group = keyof typeof GROUPS;
