@@ -14,8 +14,7 @@ const brass = (k: Kit, name: string) =>
       [1, BRASS.deep],
     ],
   );
-/** An open pocket watch, round (0, 0): its lid thrown back, its dial shining. */
-export const pocketWatch = (k: Kit) => {
+const dial = () => {
   const ticks = Array.from({ length: 12 }, (_, i) => {
     const a = (i * Math.PI) / 6,
       long = i % 3 ? 1.4 : 2.6;
@@ -24,23 +23,6 @@ export const pocketWatch = (k: Kit) => {
     return `M${at(8.6)}L${at(8.6 - long)}`;
   }).join("");
   return (
-    // The lid, hinged at the side and seen a little from its edge.
-    group(
-      k.form(
-        "M0 -12A8 12 0 0 1 0 12A8 12 0 0 1 0 -12Z",
-        brass(k, "lid"),
-        dot(-0.6, 0, 5.4, 9, BRASS.deep, 0.8) +
-          line("M-3.6 -7Q-6 0 -3.6 7", BRASS.lit, 1.5, 0.9),
-      ),
-      "translate(-18 -1) rotate(-6)",
-    ) +
-    // Crown and bow.
-    line("M0 -14V-18", INK, 6) +
-    line("M0 -14V-17.4", BRASS.base, 3) +
-    `<circle cy="-21" r="3.8" fill="none" stroke="${INK}" stroke-width="4.4"/><circle cy="-21" r="3.8" fill="none" stroke="${BRASS.base}" stroke-width="2"/>` +
-    softGlow(k, "dial", "#c8fbff", [0, 0, 22], 0.95) +
-    dot(0, 0, 14, 14, INK) +
-    dot(0, 0, 12.6, 12.6, brass(k, "case")) +
     dot(0, 0, 10.6, 10.6, INK) +
     dot(0, 0, 9.8, 9.8, "#f2ffff") +
     line(ticks, "#4d5a6a", 1.3) +
@@ -48,6 +30,35 @@ export const pocketWatch = (k: Kit) => {
     dot(0, 0, 1.6, 1.6, "#a03048")
   );
 };
+/** The back of its case: plain brass, one turned ring, lit from above. */
+const caseBack = () =>
+  `<circle r="8.4" fill="none" stroke="${BRASS.deep}" stroke-width="1.6"/>` +
+  line("M-7.4 -7.4Q-2 -11.4 4.6 -9.6", BRASS.lit, 2, 0.9);
+/**
+ * An open pocket watch, round (0, 0): its lid thrown back, its dial shining.
+ * `behind`: seen from behind, where the dial faces away.
+ */
+export const pocketWatch = (k: Kit, behind = false) =>
+  // The lid, hinged at the side and seen a little from its edge.
+  group(
+    k.form(
+      "M0 -12A8 12 0 0 1 0 12A8 12 0 0 1 0 -12Z",
+      brass(k, "lid"),
+      behind
+        ? ""
+        : dot(-0.6, 0, 5.4, 9, BRASS.deep, 0.8) +
+            line("M-3.6 -7Q-6 0 -3.6 7", BRASS.lit, 1.5, 0.9),
+    ),
+    "translate(-18 -1) rotate(-6)",
+  ) +
+  // Crown and bow.
+  line("M0 -14V-18", INK, 6) +
+  line("M0 -14V-17.4", BRASS.base, 3) +
+  `<circle cy="-21" r="3.8" fill="none" stroke="${INK}" stroke-width="4.4"/><circle cy="-21" r="3.8" fill="none" stroke="${BRASS.base}" stroke-width="2"/>` +
+  softGlow(k, "dial", "#c8fbff", [0, 0, 22], 0.95) +
+  dot(0, 0, 14, 14, INK) +
+  dot(0, 0, 12.6, 12.6, brass(k, "case")) +
+  (behind ? caseBack() : dial());
 /** Its chain, link by link along a curve. */
 export const chain = (d: string) =>
   line(d, INK, 4) +

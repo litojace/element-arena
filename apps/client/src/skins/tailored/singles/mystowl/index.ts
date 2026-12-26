@@ -114,7 +114,8 @@ const held = (k: Kit, dir: RedesignView) =>
   onTheWing(
     (HELD[dir].chain && chain(HELD[dir].chain)) +
       group(
-        pocketWatch(k) + group(feathers(FUR), "translate(9 8)"),
+        pocketWatch(k, dir === "up") +
+          (dir === "up" ? "" : group(feathers(FUR), "translate(9 8)")),
         HELD[dir].at,
       ),
   );
