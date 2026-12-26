@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Traje y equipo de héroe original, un efecto propio, y su propio aterrizaje y victoria de héroe",
   "shop.collection.sky-pirates.skinText":
-    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
+    "Traje de tripulante de una nave del cielo, cada quien con su oficio, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
   "shop.collection.hon-viet.skinText":
     "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con títeres de agua",
   "shop.collection.hero-squad.skinText":
@@ -77,13 +77,13 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con estrellas de fuego",
   "shop.collection.starlight-idol.skinText":
-    "Un show propio con lentejuelas y pedrería, luces de escenario que brillan en el traje y una estela de estrellas",
+    "Un show propio con su traje de escenario, una lucecita que brilla en él y una estela de estrellas",
   "shop.collection.rainy-day.skinText":
     "Un impermeable y su propia forma de no mojarse; el impulso deja gotitas de lluvia",
   "shop.collection.grand-prix.skinText":
     "Un traje de carreras con los colores de su equipo, un número que se ilumina, su propio casco y una estela de humo de llantas",
   "shop.collection.sun-dynasty.skinText":
-    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol alado",
+    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol de palacio",
   "shop.collection.wa-no-kokoro.skinText":
     "Una figura de la tradición japonesa con traje completo y los objetos de su historia, farolillos y bordados que brillan, aterrizaje en un anillo de farolillos y victoria con hanabi",
   "shop.collection.arirang.skinText":

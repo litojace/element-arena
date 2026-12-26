@@ -133,6 +133,9 @@ export interface FxContext {
    */
   standing?: number;
   sc: number;
+  /** How high the feet are off the floor this frame, at scale 1: a scene's
+   *  worn things go up with them. Unset: on it. */
+  hop?: number;
   now: number;
   dt: number;
   angle: number;
@@ -158,8 +161,12 @@ export interface FxContext {
    *  that began late leaves then. */
   fighting?: number;
   knockedOut: boolean;
-  /** An ultimate just went off. */
+  /** An ultimate just went off: the frame its blow lands in the pose. */
   ultimate: boolean;
+  /** Its ultimate is winding up. */
+  ultimateWindingUp?: boolean;
+  /** When its ultimate last went off, whatever pose it held then. */
+  ultimateAt?: number;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
   /** Low graphics: a scene's objects themselves, without their extras. */

@@ -59,7 +59,7 @@ export function fakeScene({
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
-    /** Each filled circle, noted as an ellipse is. */
+    /** Each filled circle, noted as an ellipse is, and how strong. */
     circles: number[][] = [],
     outlines: { x: number; y: number }[][] = [],
     /** Each filled triangle's corners: x and y in turn. */
@@ -117,7 +117,10 @@ export function fakeScene({
                     if (key === "strokeCircle" || key === "fillCircle")
                       rounds.push({ wide: a[2] * 2, high: a[2] * 2 });
                     if (key === "fillCircle")
-                      circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
+                      circles.push([
+                        ...[a[0], a[1], a[2] * 2, a[2] * 2],
+                        strengths.at(-1) ?? 1,
+                      ]);
                     // A copy: a shape may write its next points over these.
                     if (key === "fillPoints")
                       outlines.push(

@@ -326,7 +326,7 @@ export const SKY_PIRATE_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sky-pirates",
   description:
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
+    "An airship crew outfit with a job of its own, a signature effect, an anchor-drop landing and a sky-ship victory",
 }));
 
 /**
@@ -480,9 +480,9 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
 
 /**
  * Starlight Idol (Epic): one show, a stage act for every champion (a rock
- * frontman, a disco dancer, a crystal soprano, a DJ...), in sequins,
- * rhinestones and stage lights that glow on the costume. Every name and
- * act is original.
+ * frontman, a disco dancer, a crystal soprano, a street beatmaker...), in
+ * an outfit of its own with one small light on it. Every name and act is
+ * original.
  */
 export const STARLIGHT_IDOL_NAMES = {
   voltkit: "Thunder Riff",
@@ -513,7 +513,7 @@ export const STARLIGHT_IDOL_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "starlight-idol",
   description:
-    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
+    "Its own stage act and the outfit to match, one small light shining on it, and a star trail",
 }));
 
 /**
@@ -627,7 +627,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
  * Sun Dynasty (Legendary): a desert kingdom in gold and lapis, a figure of
  * its court for every champion (the Sun Sovereign, a falcon herald, a royal
  * astronomer, an obelisk builder, a moon vizier...), with a sun-mosaic
- * landing, a winged-sun victory and a motif of its own.
+ * landing, a palace-sun victory and a motif of its own.
  */
 export const SUN_DYNASTY_NAMES = {
   voltkit: "Storm Charioteer",
@@ -658,7 +658,7 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sun-dynasty",
   description:
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
 }));
 
 /**

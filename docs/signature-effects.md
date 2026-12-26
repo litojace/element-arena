@@ -13,8 +13,10 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 2. **Real things.** Form, material, light from above, a shaded side, a shadow
    where it stands. Never a flat shape with an outline.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
-   line. Only what lies on the floor may be drawn in front. The face, the
-   name and the health bar stay clear, the fighter's own and everyone else's.
+   line. Only what lies on the floor may be drawn in front, or the front of
+   something the fighter wears, just as wide as they are (Alma Mexicana's skirt:
+   `between` in `signature/pens.ts`). The face, the name and the health bar
+   stay clear, the fighter's own and everyone else's.
    The fighter's own shadow is the court's: a scene draws none, unless it
    lays a floor that hides it (ice, a pool, a dance floor), and then puts the
    same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
@@ -22,7 +24,15 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
    What is solid sinks whole into the floor (`aboveFloor`) or fades
    (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
-   specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
+   solid specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
+   What a **Legendary** skin brings never turns see-through where it stands:
+   it goes the way such a thing goes, in about 0.4 s. It sinks where it rose,
+   folds up, drops to the floor, leaves for the distance, or goes at its full size
+   into a cloud that then thins (`signature/cloud-bank.ts`: the buffalo's
+   dust, the dragon's gold cloud, the cannon's smoke). It never shrinks to a
+   toy beside or behind the fighter. Only its last spark, its light, its dust
+   and its clouds fade. What is **worn** stays on the body: a scene is told
+   how high the fighter is off the floor (`hop`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
    is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
@@ -35,6 +45,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    shows one still picture of it, the moment its `still` names, fading in and
    out; so does Low's Wardrobe (docs/network-performance.md, section 31).
    Nothing to add for a new piece: give it a good `still`.
+   Its tile in the Shop and the Wardrobe is that same moment, fitted to its
+   outline and larger the higher its tier (`art/tile-fill.ts`,
+   `tests/visual/shop-tile-ranks.spec.ts`): pick one that is full.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
@@ -123,15 +136,45 @@ to 56 px outside the mark.
 round as wide as something the move hits that isn't as high. A new mark on the
 floor that it can't see (a cord, a wave) is named there with the reason.
 
-## Legendary skins' own victories
+## Legendary skins' own entrances and victories
 
-A Legendary skin brings a victory of its own, which plays where its winner
+A Legendary skin brings an entrance of its own, in
+`skins/legend-entrances/`: a fighter in a 5,500-coin skin arrives grander than
+in any Epic, and below the Mythicals. Each tells its own story, in a different
+silhouette from the others and from its own victory:
+
+| Collection      | Entrance                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Hồn Việt        | the Golden Buffalo gallops out of the distance and stamps; ripe rice springs up                                   |
+| Sun Dynasty     | a pyramid builds itself course by course, its gold cap flies on, and two date palms spring up at its foot         |
+| Sky Pirates     | the ship's cannon rolls out and fires a bank of cloud with the crew's gold in it                                  |
+| Wa no Kokoro    | two paper parasols are tossed up, open, and roll round the fighter, shedding petals                               |
+| Arirang         | magpies fly up and make their bridge over the fighter; two stars run up it and meet; the birds fly off            |
+| Alma Mexicana   | a folklórico skirt whirls open round the fighter's waist, one side lifted, then the other, then both, with petals |
+| Hua Yun         | a slim jade sword carries the fighter in over the clouds, and flies on                                            |
+| Stars & Stripes | a red carpet rolls out under the fighter between velvet ropes, to a star lit in the floor and two soft lamps      |
+| Nova Vanguard   | the hero streaks in laying a track of hard light, loops the loop and lands on a star of gold                      |
+
+No scene carries a god or a sign of a faith (the owner's rule for 2.0, kept
+for the costumes too): Sun Dynasty's is the court's, so its sun has rays that
+open like a palace fan and no wings, eye, ankh, scarab or cobra, and palms
+stand by its pyramid where jackals did until 26 Dec 2026. The same day
+Halcyra's motif in it became a small palace sun, Auralynx's in Hua Yun a
+carved jade disc (a taiji before; both in `skins/court-motifs.ts`), and Alma
+Mexicana's piñatas got five cones: seven is a Christmas one's, and six points
+make a star of a faith too.
+
+It plays where the fighter wears none. Where the scene stays out, the
+collection's small mark at the feet stands in: in `skins/legend-moments/`,
+`arrive` is the scene and `land` the mark.
+
+A Legendary skin brings a victory of its own too, which plays where its winner
 wears none ("One big scene at a time", below). All nine are scenes by the rules above, in
 `apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
 Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
 (the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"); Hồn Việt's water-puppet
-pavilion with chú Tễu and a lotus, Sun Dynasty's winged sun, Nova Vanguard's
+pavilion with chú Tễu and a lotus, Sun Dynasty's palace sun, Nova Vanguard's
 crest of armour plates and Arirang's maedeup knot (the same day: "Hồn Việt B,
 còn lại A"). They keep close to the
 fighter, under its name and health bar (`CEILING`), where main's drew up to two

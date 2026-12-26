@@ -24,7 +24,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
 | Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
 | Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
-| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
+| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) each with its own music, instrument or stage style; one ornament of each glows softly, a pink and gold star dash trail                                                                                                    |
 
 ## The rarity ladder
 
@@ -208,10 +208,14 @@ below a Mythical (Awakening, rune circle and seal, gate, signature strike):
 - **A rim that reads:** an ink edge under the gold rim, the rim a little
   thicker, the collection's marks larger (3.4 instead of 2.6). In the
   compact aura the ink takes the pool's call, so it stays within 20 calls.
-- **The motif after the flash:** an ultimate's motif comes out 350 ms after
-  the cast, once the ultimate moment's flash has passed, and swells to 1.5×
-  for at most 250 ms before easing back by 650 ms (with the ambient budget
-  only).
+- **The motif, once** (`skins/motif-cue.ts`): it comes out with the
+  ultimate's wind-up and plays on through the cast, or fades out if the cast
+  is called off. An ultimate without a wind-up brings it 350 ms after the
+  cast, once the ultimate moment's flash has passed. It swells to 1.5× for at
+  most 250 ms before easing back by 650 ms (with the ambient budget only).
+  The burst and the ground ring, and a Mythical's strike, stay with the cast.
+  An ordinary skill with a wind-up borrows the ultimate's pose, not its
+  motif (`motif-cue.test.ts`).
 - **Never over the face** (`skins/face-guard.ts`): while a motif is out, a
   shape it draws over the fighter that would cover the face is drawn behind
   the fighter instead. As drawn before, 22 of the 162 motifs crossed the
@@ -253,43 +257,38 @@ rarity and moves the 18 suits to it; owners keep theirs.
 
 ## Legendary: Sky Pirates
 
-The second Legendary collection (5,500 coins): a crew where every champion
-holds its own post on the ship (`modern-pirates.ts`, `pirate-art.ts`), with
-its own hat, coat, gear and glowing pieces, and a body colour chosen for it
-(`PIRATE_TINTS`): a storm-grey corsair with a lit compass, a bicorne
-admiral worn athwart, a quartermaster with a glowing treasure map, a ghost
-whose torn hem glows, a kraken captain with bioluminescent spots, a
-lookout in a knit cap with a lantern, a bosun with a moon pin and whistle,
-a hammock pirate with string lights... Headwear has its real shape from
-every side: a tricorne in profile is as deep as the head, its point
-forward; the admiral's bicorne shows its end. Things worn on one side keep
-their side from behind, and things on the face never show from behind.
+The second Legendary collection (5,500 coins): the crew of an airship, where
+every champion has a job of its own (`skins/tailored/sky-pirates/`, one folder
+each; where each piece comes from:
+[sky-pirates-references.md](sky-pirates-references.md)) and a body color chosen
+for it (`PIRATE_TINTS`). It is the sky, not the sea: canvas, rope, leather and
+brass. Nobody carries a gun, and there is no skull, hook or missing limb.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
 anchor that drops beside them and bites the ground, and win with their
 ship: it surfaces out of a bank of cloud behind them and its two sails fill
 (`legend-victories/sky-ship.ts`).
 
-| Champion  | Captain             | Signature                       |
-| --------- | ------------------- | ------------------------------- |
-| Voltkit   | Storm Corsair       | Storm compass, needle crackling |
-| Cindrake  | Cinder Buccaneer    | Swinging ship lantern           |
-| Tidefin   | Tide Admiral        | Ship's wheel turning behind     |
-| Auralynx  | Prism Navigator     | Spyglass catching the light     |
-| Lumoth    | Lantern Lookout     | Glowing message in a bottle     |
-| Mystowl   | Chart Quartermaster | Treasure map with a pulsing X   |
-| Terradon  | Ironhull Captain    | Swinging anchor                 |
-| Duskveil  | Ghost Ship Wisp     | Rippling ghost flag             |
-| Coilemur  | Rigging Runner      | Rope lasso overhead             |
-| Pyranda   | Spice Raider        | Doubloons                       |
-| Glacelle  | Frost Privateer     | Billowing sail                  |
-| Halcyra   | Crow's Nest Ace     | Seagull wingman                 |
-| Sunbara   | Sunset Skipper      | Shoulder parrot                 |
-| Astrabun  | Moonsail Bosun      | Tiny moon galleon               |
-| Wombolder | Anchor Warden       | Deck cannon smoke               |
-| Shadopus  | Kraken Captain      | Kraken tentacle                 |
-| Pangrove  | Jungle Corsair      | Ringing ship's bell             |
-| Mossloth  | Hammock Pirate      | Swaying hammock                 |
+| Champion  | Captain             | Its job on the ship, as drawn for 2.0                                                                     | Its motif on the ultimate       |
+| --------- | ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Voltkit   | Storm Corsair       | Weather pilot: a storm-grey coat, a tricorne, a compass on the palm whose needle is a bolt                | Storm compass, needle crackling |
+| Cindrake  | Cinder Buccaneer    | Stoker: a scorched jerkin, a spotted scarf tied behind, a hand burner; its flame crest kept               | Swinging ship lantern           |
+| Tidefin   | Tide Admiral        | Admiral: a tailcoat with epaulettes, a bicorne worn athwart, a cutlass in a loop of its sash              | Ship's wheel turning behind     |
+| Auralynx  | Prism Navigator     | Navigator: a prism sight on the brow, a brass spyglass                                                    | Spyglass catching the light     |
+| Lumoth    | Lantern Lookout     | Night lookout: a striped jersey, canvas dungarees, a wool cap, a ship's lantern                           | Glowing message in a bottle     |
+| Mystowl   | Chart Quartermaster | Quartermaster: a broad hat with a quill, a chart half unrolled in its wing, a map case on its back        | Treasure map with a pulsing X   |
+| Terradon  | Ironhull Captain    | Captain: a cap, a speaking trumpet, its shell strapped in iron like a hull, with a porthole               | Swinging anchor                 |
+| Duskveil  | Ghost Ship Wisp     | The ship that never came down: a cloak cut from its torn sail, a plumed hat, a glass net float for a lamp | Rippling ghost flag             |
+| Coilemur  | Rigging Runner      | Rigger: a climbing harness, a coil of line in its paw                                                     | Rope lasso overhead             |
+| Pyranda   | Spice Raider        | Cook: a puffy canvas cook's cap with a peacock feather, a warm brass spice ball in both paws              | Doubloons                       |
+| Glacelle  | Frost Privateer     | Sailmaker: a fur-trimmed jacket, a skirt of new sailcloth, a big needle                                   | Billowing sail                  |
+| Halcyra   | Crow's Nest Ace     | Scout: a fleece flying jacket, a small propeller pack                                                     | Seagull wingman                 |
+| Sunbara   | Sunset Skipper      | Helm of the evening watch: a long sunset coat, a broad hat with a parrot riding on its brim               | Shoulder parrot                 |
+| Astrabun  | Moonsail Bosun      | Bosun: sailor whites and a cap, its mallet a mast with a moonlit sail                                     | Tiny moon galleon               |
+| Wombolder | Anchor Warden       | Anchor keeper: a navy pea coat, an oilskin hat, sandbags, a small balloon anchor                          | Deck cannon smoke               |
+| Shadopus  | Kraken Captain      | Treasure keeper: a frock coat, a hat a small kraken lives on, an open chest                               | Kraken tentacle                 |
+| Pangrove  | Jungle Corsair      | Gardener: a waistcoat, a leafy scarf tied at the side under a hibiscus, a ship's bell                     | Ringing ship's bell             |
+| Mossloth  | Hammock Pirate      | Night watch: a nightshirt, a nightcap with a sleep mask, a mug of cocoa, its hammock rolled on its back   | Swaying hammock                 |
 
 Migration `20261118120000_sky_pirates.sql` adds the 18 skins and their set.
 
@@ -510,7 +509,7 @@ Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 feet; a victory of a silk dance dragon that chases its pearl round the
 winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
-of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
+of firecrackers, a golden dragon, a dragon boat, a carved jade disc, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
 lanterns, a swallow kite, red envelopes, mooncakes, a juggled cuju ball,
 sword light, tea leaves, a bonsai pine).
@@ -633,31 +632,33 @@ trail of red, white and blue star sparks. Migration
 
 ## Epic: Neon Campus
 
-One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`,
-`campus-art.ts`), and a club of its own for every champion, its kit carrying
-something that lights up (`modern-designs.ts` for five of them,
-`modern-campus.ts` for the rest).
+One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`), and a club of
+its own for every champion. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/neon-campus/`, [costume-tailoring.md](costume-tailoring.md))
+with one small, soft, still light on its one ornament (`props/soft-light.ts`).
+Version 1's drawings are still in `campus-art.ts`, `modern-designs.ts` and
+`modern-campus.ts`.
 
-| Champion  | Skin                | Club, and what glows                                                          |
-| --------- | ------------------- | ----------------------------------------------------------------------------- |
-| Voltkit   | Game Club Ace       | A hoodie with circuit traces lit in a run, a cat-ear LED headset              |
-| Cindrake  | Lab Prodigy         | A lab coat, safety goggles, a bubbling flask; its flame crest kept            |
-| Tidefin   | Swim Team Star      | A swim cap with goggles whose lenses glow, a track jacket and towel           |
-| Auralynx  | Council President   | A blazer, an armband and a glowing council badge, a ribbon                    |
-| Lumoth    | Photo Club Snap     | A cardigan, a camera whose flash blinks                                       |
-| Mystowl   | Library Prefect     | Round glasses that catch the light, an argyle vest, a prefect pin             |
-| Terradon  | Team Captain        | A jersey with a lit number, a sweatband with a glowing stripe, a whistle      |
-| Duskveil  | Drama Club Lead     | A velvet cape, a lit brooch of the two theatre masks, a beret                 |
-| Coilemur  | Robotics Whiz       | Overalls with a tool belt, a robot badge with blinking eyes, an antenna light |
-| Pyranda   | Bake Club Chef      | An apron and toque, a cupcake with a lit candle                               |
-| Glacelle  | Choir Soloist       | A choir robe and stole with music notes that twinkle                          |
-| Halcyra   | Archery Ace         | A chest guard, a quiver whose arrow tips glow, a sweatband                    |
-| Sunbara   | Art Club Painter    | A beret in place of the yuzu, a smock with glow-in-the-dark paint             |
-| Astrabun  | Stargazer           | A navy pinafore with constellation pins lit in turn, a telescope              |
-| Wombolder | Garden Club Keeper  | Overalls, a straw hat, a seedling whose first leaves glow                     |
-| Shadopus  | Mystery Club Sleuth | A deerstalker, a magnifying glass whose lens glints                           |
-| Pangrove  | Band Drummer        | A shako with a plume, a drum whose rim lights run round                       |
-| Mossloth  | Nap Club Captain    | Pyjamas, a nightcap with a glowing star pom, a sleep mask                     |
+| Champion  | Skin                | Club kit; and what is lit                                                          |
+| --------- | ------------------- | ---------------------------------------------------------------------------------- |
+| Voltkit   | Game Club Ace       | A zipped team jacket with a pixel heart on its back; the cups of a cat-ear headset |
+| Cindrake  | Lab Prodigy         | A white lab coat and tie, goggles pushed up on the brow; the brew in its flask     |
+| Tidefin   | Swim Team Star      | A team shirt, a swim cap and goggles; the winner's medal                           |
+| Auralynx  | Council President   | A crested navy blazer and a big red bow; the head of its gavel                     |
+| Lumoth    | Photo Club Snap     | A cardigan over a pleated skirt, a green bow; the camera on its strap              |
+| Mystowl   | Library Prefect     | An argyle vest, round glasses, books strapped at its wing; their star bookmark     |
+| Terradon  | Team Captain        | A green jersey, a striped sweatband, a basketball; the star on its chest           |
+| Duskveil  | Drama Club Lead     | A velvet stage cape; the comedy mask on its stick                                  |
+| Coilemur  | Robotics Whiz       | Denim dungarees, a toy robot on its palm; the lamp on its headband's spring        |
+| Pyranda   | Bake Club Chef      | A scalloped apron, a tall pleated toque; a strawberry cake                         |
+| Glacelle  | Choir Soloist       | A pleated choir robe and gold stole; the note on its open songbook                 |
+| Halcyra   | Archery Ace         | A shooting shirt with a leather guard, a quiver; the target on its sweatband       |
+| Sunbara   | Art Club Painter    | A gathered smock with dabs of paint, a red beret, a palette; the tip of its brush  |
+| Astrabun  | Stargazer           | A duffle coat with a constellation on its hem; the lens of its telescope           |
+| Wombolder | Garden Club Keeper  | Dungarees and a straw hat; the leaf on its watering can                            |
+| Shadopus  | Mystery Club Sleuth | A caped tweed coat, a deerstalker; the lens of its magnifying glass                |
+| Pangrove  | Band Drummer        | A band tunic, a snare drum and stick; the star on its plumed shako                 |
+| Mossloth  | Nap Club Captain    | Dotted flannel pajamas and a nightcap; the moon on its pillow                      |
 
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.

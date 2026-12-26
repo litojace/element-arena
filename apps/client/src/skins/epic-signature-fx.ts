@@ -23,7 +23,8 @@ import { maiBloomMotif } from "./ultimate-motifs/mai-bloom";
 import { palmHatMotif } from "./ultimate-motifs/palm-hat";
 import { returnedSwordMotif } from "./ultimate-motifs/returned-sword";
 import { lightBehind } from "./light-behind";
-import { wearerKey } from "./fx-wearer";
+import { cueMotif, motifOut } from "./motif-cue";
+import { JADE, jadeDiscAt, palaceSunAt } from "./court-motifs";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -1465,28 +1466,13 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Herald's sun",
+    name: "Palace sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
-    draw: (f) => {
-      // A plain sun stands clear above the crest, gold and lapis rays by turns.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 23 * f.s,
-        n = 12,
-        rot = (f.t / 6000) * TAU,
-        breath = Math.sin(f.t / 500) * 1.2 * s;
-      for (let i = 0; i < n; i++) {
-        const a = rot + (i / n) * TAU,
-          gold = i % 2 === 0,
-          root = 9.5 * s,
-          tip = (gold ? 24 : 17) * s + breath;
-        f.under.fillStyle(gold ? f.h : SUN_LAPIS, 1);
-        f.under.fillTriangle(x + Math.cos(a - 0.24) * root, y + Math.sin(a - 0.24) * root, x + Math.cos(a + 0.24) * root, y + Math.sin(a + 0.24) * root, x + Math.cos(a) * tip, y + Math.sin(a) * tip);
-      }
-      glowDot(f.under, x, y, 7 * s, f.c);
-    },
+    draw: (f) =>
+      // A small sun over the head, its inlaid rays opening and closing a little.
+      palaceSunAt(f.under, f.x, f.headY - 12 * f.s, f.s * f.boost, f.c, 1 + 0.06 * Math.sin(f.t / 500)),
   },
   sunbara: {
     name: "Sun of the throne",
@@ -1541,7 +1527,7 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_LAPIS,
     burst: "pebble",
     draw: (f) => {
-      // The guardian stands in a temple gate: two pillars and a lintel.
+      // The guardian stands in a palace gate: two pillars and a lintel.
       const s = f.s * f.boost,
         w = 30 * s,
         top = f.headY - 6 * f.s;
@@ -2333,23 +2319,14 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Jade ring",
-    c: 0xffffff,
-    h: 0x24222c,
+    name: "Jade disc",
+    c: JADE,
+    h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // A ring of white jade turns behind, dark veins in the stone.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 2 * f.s,
-        r = 14 * s,
-        rot = f.t / 900;
-      const arc = (at: number, from: number, long: number) =>
-        curve(10, (u) => ({ x: x + Math.cos(from + u * long) * at, y: y + Math.sin(from + u * long) * at }));
-      f.under.lineStyle(9.4 * s, f.h, 0.95).strokeCircle(x, y, r);
-      f.under.lineStyle(7 * s, f.c, 0.95).strokeCircle(x, y, r);
-      for (const [turn, at] of [[0, 1.5], [2.2, -1.2], [4.1, 0.6]])
-        f.under.lineStyle(1.3 * s, f.h, 0.4).strokePoints(arc(r + at * s, rot + turn, 1), false);
+      // A carved jade ring sways behind the head, a red tassel at each side.
+      const s = f.s * f.boost;
+      jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },
   },
   lumoth: {
@@ -2915,13 +2892,6 @@ export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
   TABLES.flatMap(([suffix, table]) => Object.entries(table).map(([id, sig]) => [`${id}-${suffix}`, sig])),
 );
 
-/** How long a champion's own motif stays out once summoned. */
-const FLOURISH_MS = 1900;
-/** How long after an ultimate goes off its motif comes out (the
- * ultimate moment's flash is 180–220 ms; a caster's own burst a little more). */
-const ULT_MOTIF_DELAY_MS = 350;
-/** Fighters whose motif out now was summoned by an ultimate. */
-const ULT_SUMMONED = new WeakSet<object>();
 /**
  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
  * so it reads at battle size, then eases back to its size by 650 ms. Only
@@ -2933,8 +2903,6 @@ export function ultBoost(ms: number) {
   const k = Math.min(1, (ms - 250) / 400);
   return 1.5 - 0.5 * (1 - (1 - k) * (1 - k));
 }
-/** When each fighter's motif was last summoned (ultimate, landing, win). */
-const FLOURISHES = new WeakMap<object, number>();
 const isPirate = (skin: string) => skin.endsWith("-sky-pirates");
 const isViet = (skin: string) => skin.endsWith("-hon-viet");
 const isStars = (skin: string) => skin.endsWith("-stars-stripes");
@@ -3086,15 +3054,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     sunCourt = isSun(skin),
     heritage = heritageOf(skin),
     moments = legendMoments(skin);
-  // The motif answers the ultimate, and comes out once the ultimate's own
-  // flash has passed, so it is seen. Nova also shows it on landing and win.
-  if (ctx.ultimate) {
-    FLOURISHES.set(wearerKey(ctx), ctx.now + ULT_MOTIF_DELAY_MS);
-    ULT_SUMMONED.add(wearerKey(ctx));
-  } else if (ctx.greeting || ctx.celebrating) {
-    ULT_SUMMONED.delete(wearerKey(ctx));
-    if (moments?.summonsMotif) FLOURISHES.set(wearerKey(ctx), ctx.now);
-  }
+  // The motif answers the ultimate. Nova also shows it on landing and win.
+  cueMotif(ctx, !!moments?.summonsMotif);
   if (moments) beginMoment(ctx, moments, ground, sig);
   if (ctx.ultimate) {
     // One burst in the motif's own shape, plus a ring on the ground.
@@ -3119,12 +3080,11 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const frame = signatureFrame(ctx, sig, ground);
-  const since = ctx.now - (FLOURISHES.get(wearerKey(ctx)) ?? -Infinity);
-  const summoned = since >= 0 && since < FLOURISH_MS;
+  const motif = motifOut(ctx);
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
   // (A story comic draws no skin on the ground: FxContext.noGround.)
-  const auraMode = summoned ? "rim" : ctx.ambient ? "full" : "compact";
+  const auraMode = motif ? "rim" : ctx.ambient ? "full" : "compact";
   if (!ctx.noGround)
     legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
   if (auraMode === "full") legendaryBodyLight(frame);
@@ -3138,16 +3098,15 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   drawLegendProp(ctx, skin);
   // The champion's own motif, summoned: it pops in with a little overshoot
   // as it fades up, holds, then eases back as it fades out.
-  if (since >= 0 && since < FLOURISH_MS) {
-    const k = since / FLOURISH_MS;
-    const a = Math.min(1, k / 0.1, (1 - k) / 0.2);
+  if (motif) {
+    const { since, k } = motif;
     frame.boost =
-      ULT_SUMMONED.has(wearerKey(ctx)) && ctx.ambient
+      motif.ultimate && ctx.ambient
         ? ultBoost(since) * (1 - 0.15 * Math.max(0, (k - 0.8) / 0.2))
         : k < 0.16
           ? 0.6 + 0.4 * easeOutBack(k / 0.16)
           : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
-    drawMotif(sig, frame, a);
+    drawMotif(sig, frame, motif.seen);
     frame.boost = 1;
   }
   if (moments) drawMoments(frame, moments);

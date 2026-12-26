@@ -67,7 +67,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "オリジナルのヒーロースーツと装備、専用エフェクト、専用のヒーロー着地と勝利演出",
   "shop.collection.sky-pirates.skinText":
-    "空賊船長の三角帽とコート、専用エフェクト、錨を下ろす登場と空飛ぶ船の勝利演出",
+    "飛空船クルーの衣装（それぞれに担当の仕事つき）、専用エフェクト、錨を下ろす登場と空飛ぶ船の勝利演出",
   "shop.collection.hon-viet.skinText":
     "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場と水上人形劇の勝利演出",
   "shop.collection.hero-squad.skinText":
@@ -77,13 +77,13 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "アメリカらしい衣装に光るパーツ、ウォーク・オブ・フェームの登場と星の花火の勝利演出",
   "shop.collection.starlight-idol.skinText":
-    "自分だけのステージ、スパンコールとラインストーン、衣装に映えるステージライトと星の軌跡",
+    "自分だけのステージと衣装、そこに灯る小さな光がひとつ、そして星の軌跡",
   "shop.collection.rainy-day.skinText":
     "レインコートと自分流の雨よけ。ダッシュすると雨粒の跡",
   "shop.collection.grand-prix.skinText":
     "チームカラーのレーシングスーツ、光るゼッケン、専用ヘッドギアとタイヤスモーク",
   "shop.collection.sun-dynasty.skinText":
-    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼ある太陽の勝利演出",
+    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と宮殿の太陽の勝利演出",
   "shop.collection.wa-no-kokoro.skinText":
     "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場、しだれ花火の勝利演出",
   "shop.collection.arirang.skinText":

@@ -66,7 +66,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 피날레",
   "shop.collection.sky-pirates.skinText":
-    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 하늘 해적선 피날레",
+    "저마다 맡은 일이 있는 비행선 선원 의상, 전용 이펙트, 닻 내리는 등장과 하늘 해적선 피날레",
   "shop.collection.hon-viet.skinText":
     "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 수상 인형극 피날레",
   "shop.collection.hero-squad.skinText":
@@ -76,13 +76,13 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 별 불꽃놀이 피날레",
   "shop.collection.starlight-idol.skinText":
-    "캐릭터마다 다른 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
+    "캐릭터마다 다른 무대와 의상, 그 위에 빛나는 작은 불빛 하나와 별 궤적",
   "shop.collection.rainy-day.skinText":
     "우비와 캐릭터마다 다른 비 가리개, 대시하면 빗방울 자국",
   "shop.collection.grand-prix.skinText":
     "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
-    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 태양 피날레",
+    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 궁전의 태양 피날레",
   "shop.collection.wa-no-kokoro.skinText":
     "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 버들 불꽃놀이 피날레",
   "shop.collection.arirang.skinText":

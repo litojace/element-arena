@@ -77,13 +77,21 @@ export class PictureSheet<Name extends string> {
     {
       wider = 1,
       higher = 1,
+      alpha = 1,
       color = OWN_COLOURS,
-    }: { wider?: number; higher?: number; color?: number } = {},
+    }: {
+      wider?: number;
+      higher?: number;
+      /** A canvas paints its own at full strength: there it goes half way. */
+      alpha?: number;
+      color?: number;
+    } = {},
   ) {
     const picture = this.pictures.get(name),
       list = ownList(g);
     if (!picture)
       throw new Error(`PictureSheet ${this.key}: it has no picture "${name}"`);
+    if (alpha <= (list ? 0 : 0.5)) return;
     if (!list) {
       drawInPlace(g, x, y, wider, higher, (g) =>
         picture.draw(g, () => {
@@ -95,7 +103,7 @@ export class PictureSheet<Name extends string> {
       return;
     }
     const still = this.addTo(g.scene.textures).stills.get(name)!;
-    list.push(COMMAND.STILL, still.id, x, y, wider, higher, 1, color);
+    list.push(COMMAND.STILL, still.id, x, y, wider, higher, alpha, color);
   }
 
   /** Whether this layer can show its pictures, "screen" ones as sharp as its

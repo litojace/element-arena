@@ -29,7 +29,12 @@ export const legendMoments = (skin: string): LegendMoments | undefined =>
   LEGEND_MOMENTS[skin.slice(skin.indexOf("-") + 1)];
 
 /** What each fighter began, and when (ms), by its wearer. */
-type Playing = { of: LegendMoments; land?: number; win?: number };
+type Playing = {
+  of: LegendMoments;
+  arrive?: number;
+  land?: number;
+  win?: number;
+};
 const playing = new WeakMap<object, Playing>();
 
 /** Begins the landing or the victory this frame starts, if it starts one. */
@@ -42,23 +47,28 @@ export function beginMoment(
   if (!ctx.greeting && !ctx.celebrating) return;
   let p = playing.get(wearerKey(ctx));
   if (p?.of !== of) playing.set(wearerKey(ctx), (p = { of }));
-  const slot = ctx.greeting ? "land" : "win";
-  // The landing stays at the feet; the victory is a scene (own-scene.ts).
+  // The entrance and the victory are scenes (own-scene.ts); the landing at
+  // the feet stands in for the entrance where that is out.
+  const slot = !ctx.greeting
+    ? "win"
+    : of.arrive && !ctx.sceneOut
+      ? "arrive"
+      : "land";
   if (slot === "win" && ctx.sceneOut) return;
   p[slot] = ctx.now;
-  of[slot].burst?.(ctx, ground, sig);
+  of[slot]?.burst?.(ctx, ground, sig);
 }
 
 /** Draws what is under way, over the frames that follow. */
 export function drawMoments(f: Frame, of: LegendMoments) {
   const p = playing.get(wearerKey(f.ctx));
   if (p?.of !== of) return;
-  for (const slot of ["land", "win"] as const) {
+  for (const slot of ["arrive", "land", "win"] as const) {
     const began = p[slot];
     if (began === undefined) continue;
-    const moment: Moment = of[slot],
-      k = (f.ctx.now - began) / moment.ms;
-    if (k >= 0 && k <= 1) moment.draw?.(f, k);
+    const moment: Moment | undefined = of[slot],
+      k = moment ? (f.ctx.now - began) / moment.ms : 2;
+    if (k >= 0 && k <= 1) moment?.draw?.(f, k);
     else p[slot] = undefined;
   }
 }

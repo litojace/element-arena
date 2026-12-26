@@ -60,17 +60,17 @@ export function putBed(fx: Fx, at: Pt, r: number) {
 }
 
 /** Clump `n` of a hedge of clumps `size` large, and its ink edge behind it:
- * `wide` and `high` of its full size, on its way up or down. */
+ * `wide` and `high` of its full size on its way up, `high` and `alpha` on its
+ * way down. */
 export function putHedge(
   fx: Fx,
   foot: Pt,
   n: number,
   size: number,
-  wide: number,
-  high: number,
+  { wide, high, alpha }: { wide: number; high: number; alpha: number },
 ) {
   const share = size / CLUMP,
-    how = { wider: wide * share, higher: high * share };
+    how = { wider: wide * share, higher: high * share, alpha };
   gardenPictures.put(fx.stand(foot.y - 16), "edge", foot.x, foot.y, how);
   gardenPictures.put(fx.stand(foot.y), `clump ${n}`, foot.x, foot.y, how);
 }
