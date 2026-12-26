@@ -24,6 +24,7 @@ const IDS = Object.keys(POLISHED) as CharacterId[];
 const MOSS = "a white flower on the moss of its shoulders and of its back";
 const GLINTS = "stars and glints strewn over it, a set with no side of its own";
 const EMBROIDERY = "one flower of a row sewn right across";
+const FOLDS = "folds and slits of a hem, the same all the way round";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
@@ -87,6 +88,17 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "duskveil-stars-stripes": ["a glint", "#ffffff"],
   "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
+  "mystowl-wa-no-kokoro": [
+    "the river of stars dyed right round the kimono",
+    "#6d80e2",
+    "#b9b4ff",
+    "#f1edff",
+  ],
+  "sunbara-wa-no-kokoro": ["the light on the orange", "#ffffff"],
+  "tidefin-wa-no-kokoro": ["clouds dyed all over the jacket", "#ffffff"],
+  "coilemur-hon-viet": [FOLDS, "#3a1a12"],
+  "mossloth-hon-viet": [FOLDS, "#121017"],
+  "wombolder-hon-viet": [FOLDS, "#472013"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
   "pangrove-alma-mexicana": ["a pair, one leaf each side", "#2a9a4a"],

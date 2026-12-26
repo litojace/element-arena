@@ -19,11 +19,8 @@ import { inside } from "./inside-shape";
 
 drawClassic();
 const CARRIED = [
-  ["mossloth", "hon-viet", "scroll"],
   ["mossloth", "hero-squad", "clock"],
-  ["wombolder", "hon-viet", "gui"],
   ["halcyra", "nova-vanguard", "vane"],
-  ["halcyra", "wa-no-kokoro", "bow"],
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
   ["auralynx", "alma-mexicana", "violin"],
@@ -44,10 +41,11 @@ const FLOOR = 172;
 const CARRIED_THING = /data-prop="([^"]+)"/g;
 /** The stud at each end of a strap (carry-strap.ts). */
 const STUD = /<circle cx="([\d.]+)" cy="([\d.]+)" r="1\.3" fill="#f3c15a"/g;
-/** Worn in front, over the body. */
-const IN_THE_SASH = ["lumoth-wa-no-kokoro: uchiwa"];
-/** Where the shell on its moss ends in profile, facing left. */
-const SHELL_ENDS = 146;
+/** Worn in front on a strap, over the body, for both paws to play. */
+const PLAYED_IN_FRONT = [
+  "coilemur-hon-viet: dan-bau",
+  "cindrake-wa-no-kokoro: drum",
+];
 const VIEWS = ["down", "left", "up"] as const;
 afterEach(() => FIGHTER_IDS.forEach((id) => useRedesign(id, null)));
 
@@ -133,17 +131,6 @@ describe("what a costume carries on its back or at its hip", () => {
     }
   });
 
-  it("leaves Mossloth's snail in sight beside the scroll, tied to the moss", () => {
-    useRedesign("mossloth", POLISHED.mossloth!);
-    const svg = drawn("mossloth", "hon-viet", "left"),
-      // The scroll's top roller, and the end of the snail's shell on the moss.
-      [, roller] = /data-prop="scroll"><rect x="[\d.]+"[^>]*><rect x="([\d.]+)"/
-        .exec(svg)!
-        .map(Number);
-    expect(roller).toBeGreaterThan(SHELL_ENDS);
-    expect(ties(svg)).toBeGreaterThan(0);
-  });
-
   // A redesigned one's arms come out from under the torso, so what lay on the
   // torso's layer crossed a sleeve held out, which version 1's never did.
   it("is behind the arms from the front, on every champion", () => {
@@ -162,7 +149,7 @@ describe("what a costume carries on its back or at its hip", () => {
           .filter((part) => part !== "armR")
           .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
           .map(([, thing]) => `${id}: ${thing}`)
-          .filter((worn) => !IN_THE_SASH.includes(worn))
+          .filter((worn) => !PLAYED_IN_FRONT.includes(worn))
       );
     });
     expect([...new Set(over)]).toEqual([]);

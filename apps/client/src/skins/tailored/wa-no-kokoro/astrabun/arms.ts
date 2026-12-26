@@ -61,7 +61,7 @@ const MALLET = "M138 40V136H220V40Z";
 export const arms = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
   const dir = view.armsDir === "left" ? "left" : "down",
-    worn = holding(sleeves({ ...view, dir }), dumplings(view));
+    worn = holding(sleeves(view), dumplings(view));
   if (dir === "left" || view.arms === "raised") return worn;
   return {
     ...worn,

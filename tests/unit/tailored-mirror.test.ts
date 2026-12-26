@@ -53,8 +53,12 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {
     const own = make().filter((key) => key.startsWith(`rig-${id}-right-`));
-    expect(own.filter((key) => !key.includes("-eyes"))).toEqual(
-      oneSided.map((part) => `rig-${id}-right-${part}${suffix}`),
+    // A light on a part is a picture of its own beside it.
+    const parts = own
+      .filter((key) => !key.includes("-eyes"))
+      .map((key) => key.replace(/~lume-\w+$/, ""));
+    expect(new Set(parts)).toEqual(
+      new Set(oneSided.map((part) => `rig-${id}-right-${part}${suffix}`)),
     );
     expect(own).toContain(rigKey(id, "right", "eyes", suffix));
   });

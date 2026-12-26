@@ -105,9 +105,12 @@ describe("from one pose of an ultimate to the next", () => {
         ...(["astrabun", "down", "normal"] as const),
         skin ? { skin, stage: 3 } : null,
       );
-      // The light on its other paw, which ends in the fur's own white.
-      const light = /url\(#([^)]+-armLLight)\)/.exec(`${layers.armL}`)?.[1],
-        [, stops] = `${defs}`.split(`id="${light}"`);
+      // The light on its other paw, which ends in the fur's own white; a paw
+      // closed on something has its own (skins/tailored/closed-paw.ts).
+      const light = /url\(#([^)]+-(?:armLLight|hand))\)/.exec(
+          `${layers.armL}`,
+        )?.[1],
+        [, stops] = `${defs}${layers.armL}`.split(`id="${light}"`);
       expect(stops?.split("Gradient>")[0], skin ?? "its own look").toContain(
         fur,
       );

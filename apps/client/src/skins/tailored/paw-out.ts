@@ -8,7 +8,8 @@ import type { Kit, TailoredLayers, TailorView } from "./types";
 /**
  * The paw that does not strike, held out with something that must stay as it
  * is held: a bowl, a drum, a fan. In profile it is the far one; from behind it
- * is on the viewer's right.
+ * is on the viewer's right. Both work in the view the arms are drawn in
+ * (TailorView.armsDir), which `inPawOut` has to be given.
  */
 interface Arms {
   /** Resting, as ARM_POSES gives them; the sleeve ends `long` of the way down. */
@@ -54,7 +55,10 @@ export const sleevesPawOut = (
       far: out.side,
     }),
     away = pairOfSleeves(cut, { front: out.front, left: resting, near });
-  return (view: TailorView) => (view.dir === "up" ? away : facing)(view);
+  return (view: TailorView) => {
+    const dir = view.armsDir;
+    return (dir === "up" ? away : facing)({ ...view, dir });
+  };
 };
 /** What that paw is closed on: it stays low in a strike, so nothing tips over. */
 export const inPawOut = (
