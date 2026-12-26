@@ -6,6 +6,7 @@ import {
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawCollectionAura } from "../../apps/client/src/skins/collection-fx";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 
@@ -40,10 +41,15 @@ function layer(which: Hit["layer"], who: string, hits: Hit[]) {
   return g;
 }
 
-describe("floor rings never cover the champion", () => {
-  it("no skin effect draws a whole floor ellipse in front", () => {
+const champions = Object.keys(CHARACTERS) as CharacterId[];
+
+describe("a whole floor ellipse in front of the champion", () => {
+  // A test for each champion: all in one took 6.8 of its 10 s on a slow
+  // runner (25 Dec), and grows with every scene.
+  it.each(champions)("no skin effect of %s does", (champion) => {
     const hits: Hit[] = [];
     for (const skin of CHAMPION_SKINS) {
+      if (skin.champion !== champion) continue;
       const art = SKIN_ART[skin.id];
       if (!art) continue;
       const front = layer("front", skin.id, hits),
@@ -87,7 +93,7 @@ describe("floor rings never cover the champion", () => {
     expect(hits.filter((h) => h.layer === "front")).toEqual([]);
   });
 
-  it("no Aura draws a whole floor ellipse in front", () => {
+  it("no Aura draws one", () => {
     const hits: Hit[] = [];
     const auras = [...LOOK_ITEMS, ...REWARD_ITEMS].filter(
       (i) => i.slot === "aura",

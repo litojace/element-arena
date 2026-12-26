@@ -3,14 +3,29 @@
  * the HUD, the emote wheel and the panels over the scene, built once
  * when the module loads, as it was inside plaza-scene.ts.
  */
+import { KICK_BALL } from "./kick-button";
 import { PLAZA_EMOTES } from "../../../../packages/shared/src/plaza";
+import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+import type { Sticker } from "../../../../packages/shared/src/stickers";
+import { stickerMarkup, stickerName } from "../story/stickers/sticker-view";
 import { t } from "../i18n";
 import { hubIcon as I } from "../hub-art/icons";
-import { iconButton } from "../ui/components";
+import { esc, iconButton } from "../ui/components";
 import { ALBUM_LIMIT } from "./plaza-album";
 
 /** The emotes on the wheel, in order (keys 1-8 send them). */
 export const EMOTE_KEYS = PLAZA_EMOTES;
+
+/** The comic stickers under the wheel (a tap sends one like an emote). */
+export const wheelStickers = (stickers: readonly Sticker[]) =>
+  stickers
+    .map(
+      ({ id, standIn }) =>
+        `<button type="button" data-emote="${PLAZA_EMOTE_OF[standIn]}" data-sticker="${id}" aria-label="${esc(stickerName(id))}">${stickerMarkup(id)}</button>`,
+    )
+    .join("");
+/** A stand-in's emote on the wheel, by its chat id. */
+const PLAZA_EMOTE_OF: Record<string, string> = CHAT_EMOTES;
 
 export const PLAZA_HTML = `<div class="pz" id="pz">
   <canvas id="pz-cv" aria-label="${t("plaza.aria")}"></canvas>
@@ -22,6 +37,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     <button type="button" class="pz-round" id="pz-map-btn" aria-label="${t("plaza.map.buttonAria")}">${I("map")}<small>${t("plaza.map.button")}</small></button>
     <aside class="pz-quests" id="pz-quests"></aside>
     <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
+    <div class="sr-only" id="pz-aloud" aria-live="polite"></div>
     <div class="pz-runcard glass" id="pz-runcard" hidden></div>
     <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
     <div class="pz-left">
@@ -31,10 +47,11 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     </div>
     <div class="pz-wheel" id="pz-wheel" hidden>
       ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="${t("plaza.emote.aria", { emote: e })}">${e}</button>`).join("")}
+      <div class="pz-wheel-stickers" id="pz-wheel-stickers" hidden></div>
     </div>
     <div class="pz-actions">
       <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">${t("plaza.dash")}<small>Shift</small></button>
+      <button type="button" class="pz-act" id="pz-dash" data-own-sound>${KICK_BALL}<span class="word">${t("plaza.dash")}</span><small>Shift</small></button>
       <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
     </div>
     <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>

@@ -81,14 +81,20 @@ w.__plazaOtherGift = (
 };
 const handle = (ev: string, data: any) => {
   if (ev === "plaza-join") {
-    const me = world.join(ME, "acct-me", {
-      name: "tester",
-      title: null,
-      titleColor: null,
-      level: 12,
-      character: data.character,
-      skin: null,
-    });
+    const me = world.join(
+      ME,
+      "acct-me",
+      {
+        name: "tester",
+        title: null,
+        titleColor: null,
+        level: 12,
+        character: data.character,
+        skin: null,
+      },
+      Date.now(),
+      data.ball,
+    );
     return { ok: true, plaza: me.plaza, me: me.profile.id };
   }
   if (ev === "plaza-gift") {
@@ -149,6 +155,7 @@ const handle = (ev: string, data: any) => {
       from: { id: "11111111-1111-4111-8111-111111111111", name: "tester" },
       at: Date.now(),
       quick: data.quick,
+      ...(data.sticker ? { sticker: data.sticker } : {}),
     };
     placeLines.push(line);
     if (placeLines.length > CHAT_LIMITS.history) placeLines.shift();
@@ -212,6 +219,7 @@ w.__emit = (ev: string, data: any) => {
   if (ev === "plaza-input") world.input(ME, data.dx, data.dy, timing);
   else if (ev === "plaza-jump") world.jump(ME, timing);
   else if (ev === "plaza-dash") world.dash(ME, data?.dx, data?.dy, timing);
+  else if (ev === "plaza-kick") world.kick(ME, data?.dx, data?.dy, timing);
   else if (ev === "plaza-trip")
     world.trip(ME, data?.left, timing, data?.g === 1);
   else if (ev === "plaza-fish" && data?.act === "stop")

@@ -25,6 +25,12 @@ export interface StormMirror {
   signs: { playerId: string; sign: 1 | -1 }[];
   twins: { id: string; sign: 1 | -1; need: number; hits: number }[];
 }
+/** A raider's sign right now (alone, it flips at flipAt). */
+export function mirrorSign(m: StormMirror, id: string, now: number) {
+  const s = m.signs.find((x) => x.playerId === id)?.sign;
+  if (s === undefined) return undefined;
+  return m.flipAt !== undefined && now >= m.flipAt ? (-s as 1 | -1) : s;
+}
 /** Ascendant Storm Twins' Short Circuit as it fires (RaidState.stormShort). */
 export interface StormShort {
   x: number;
@@ -77,7 +83,7 @@ export const STORM_TWINS = {
 export function twinKillWindow(
   peril: number,
   partySize: number,
-  trait: string,
+  trait: string | undefined,
 ) {
   return (
     ([15, 15, 12, 7][peril] ?? 7) +

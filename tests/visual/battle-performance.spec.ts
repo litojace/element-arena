@@ -53,6 +53,7 @@ const HEROES =
 const IPHONE_11 = process.env.PERF_DEVICE === "iphone11";
 // PERF_SKIN=<collection> (e.g. hon-viet): every fighter wears its skin of
 // that collection (docs/fashion-collections.md, "Legendary signature effects").
+// PERF_PET=<pet skin> (e.g. pet-quillpup-cometking): every fighter has it.
 
 async function phone(browser: import("@playwright/test").Browser) {
   return browser.newContext({
@@ -158,6 +159,7 @@ async function startFight(page: Page, scenario: Scenario) {
       heroes,
       gpu,
       skin,
+      pet,
     }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
@@ -191,6 +193,9 @@ async function startFight(page: Page, scenario: Scenario) {
             p.championLooks = {
               [p.character]: { skin: `${p.character}-${skin}`, stage: 3 },
             };
+          // PERF_PET: every fighter with that pet.
+          if (pet)
+            p.pet = { species: pet.split("-")[1], skin: pet, power: false };
         });
         if (scenario === "raid4") a.configure(1);
         a.start();
@@ -403,6 +408,7 @@ async function startFight(page: Page, scenario: Scenario) {
       heroes: HEROES,
       gpu: GPU,
       skin: process.env.PERF_SKIN,
+      pet: process.env.PERF_PET,
     },
   );
   if (GPU) {

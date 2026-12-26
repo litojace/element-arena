@@ -5,8 +5,7 @@ import type { results } from "./en";
 const lines: Lines<typeof results> = {
   "results.rewards.aria": "この試合で獲得したもの",
   "results.pending.noXp": "XPなし · 20秒以上しっかりプレイするともらえるよ。",
-  "results.pending.unavailable":
-    "XPを保存できなかったよ。接続とデータベースの更新を確認してね。",
+  "results.pending.unavailable": "XPを保存できなかったよ。通信を確認してね。",
   "results.pending.updating": "XPを更新中…",
   "results.list.separator": "、",
 
@@ -23,7 +22,7 @@ const lines: Lines<typeof results> = {
   "results.xp.burst": "レベルUP!",
 
   "results.rank.label": "ランク",
-  "results.rank.labelPlacement": "ランク · 判定戦 残り{n}",
+  "results.rank.labelPlacement": "ランク決定戦 残り{n}",
   "results.rank.bar": "レート{rating}、{at}で{next}",
   "results.rank.barTop": "レート{rating}",
   "results.rank.shieldHeld": "シールドが守ってくれた",
@@ -54,7 +53,7 @@ const lines: Lines<typeof results> = {
   "results.mastery.next": "{at}試合で{tier}：{reward}",
   "results.mastery.top": "最高段階",
   "results.mastery.easy":
-    "{easy}BOTは熟練度に入らないよ：{normal}か{hard}でどうぞ",
+    "{easy}ボットは熟練度に入らないよ：{normal}か{hard}でどうぞ",
 
   "results.coins.label": "コイン",
   "results.coins.note": "お財布にイン！",
@@ -67,10 +66,10 @@ const lines: Lines<typeof results> = {
   "results.source.season": "シーズンティア{tier}の報酬",
 
   "results.slot.title": "称号",
-  "results.slot.frame": "アイコン枠",
+  "results.slot.frame": "フレーム",
   "results.slot.aura": "オーラ",
   "results.slot.entrance": "登場演出",
-  "results.slot.victory": "勝利ポーズ",
+  "results.slot.victory": "勝利演出",
   "results.slot.coins": "コイン",
   "results.slot.shards": "虚空のカケラ",
   "results.reveal.bossRaids": "ボスレイド",
@@ -110,7 +109,7 @@ const lines: Lines<typeof results> = {
   "results.records.together.other": "{name}と：一緒に{n}試合",
   "results.records.vs": "自分 vs {name}：通算 {score}",
   "results.records.rating": "レート {rating}",
-  "results.records.placementLeft": "判定戦 残り{n}",
+  "results.records.placementLeft": "ランク決定戦 残り{n}",
   "results.records.addFriend": "{name}をフレンドに追加",
   "results.records.unconfirmed": "全員のゲームに保存されたらカウントされるよ。",
   "results.standings.place.1": "1位",

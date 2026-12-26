@@ -571,7 +571,14 @@ describe("the stage", () => {
     const low = fittingRoomParts(view, data(economy(), { low: true })).stage;
     expect(low).toContain("is-still");
     expect(low).toContain('class="shop-preview-fallback fit-original" hidden');
+    // Entrance and Victory: only the ones worn, which show still.
     expect(low).not.toContain("data-fit-play");
+    const worn = fittingRoomParts(
+      { ...view, tryOn: { ...view.tryOn, entrance: "galaxy-entrance" } },
+      data(economy(), { low: true }),
+    ).stage;
+    expect(worn).toContain('data-fit-play="entrance"');
+    expect(worn).not.toContain('data-fit-play="victory"');
     // Low graphics: compare works without the rig, so the button is live.
     expect(low).not.toMatch(/data-preview-compare="hold"[^>]*disabled/);
     const high = fittingRoomParts(view, data()).stage;
@@ -722,7 +729,7 @@ describe("Your look", () => {
     expect(stage(wardrobe({ tryOn: { aura: null } }))).toContain(
       "data-fit-revert",
     );
-    // Low graphics has no Entrance or Victory, but still Your look.
+    // Low graphics, with no Entrance or Victory worn, still has Your look.
     expect(stage(shop({ tryOn: { champion: "voltkit-snowcap" } }))).toContain(
       "data-fit-play",
     );

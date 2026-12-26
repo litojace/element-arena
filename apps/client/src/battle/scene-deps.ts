@@ -63,7 +63,8 @@ export let audio!: Deps["audio"],
   floorBake!: Deps["floorBake"],
   renderScale!: Deps["renderScale"],
   reportBattlePerf!: Deps["reportBattlePerf"],
-  reportBattleLoad!: Deps["reportBattleLoad"];
+  reportBattleLoad!: Deps["reportBattleLoad"],
+  toast!: Deps["toast"];
 export function bindArenaScene(deps: Deps) {
   ({
     audio,
@@ -122,5 +123,6 @@ export function bindArenaScene(deps: Deps) {
     renderScale,
     reportBattlePerf,
     reportBattleLoad,
+    toast,
   } = deps);
 }

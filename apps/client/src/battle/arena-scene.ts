@@ -28,7 +28,6 @@ import {
   RULES,
   RUSH,
   rushGoals,
-  shiftingUp,
   SKILL_INPUT_BUFFER,
   skillReady,
   type Snapshot,
@@ -43,6 +42,7 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import { fighterName } from "./fighter-name";
 import {
   ANSWER_REACH,
   AnswerBearing,
@@ -74,6 +74,7 @@ import {
   state,
   watching,
 } from "../app/app-state";
+import { BattleLoweredNotice } from "./lowered-notice";
 import type { CourtId } from "../arena-courts";
 import type { GroundTextures } from "../court-paint/ground-textures";
 import type { PaintJob } from "../court-paint/jobs";
@@ -127,7 +128,9 @@ import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
-import { MossRing, SHADOW_HALF } from "./moss-ring";
+import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
+import { FighterShadows } from "./fighter-shadow-layer";
+import { MossRing } from "./moss-ring";
 import { drawMossCount, drawPlates } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
@@ -140,10 +143,16 @@ import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { legendCast } from "./legend-fx";
-import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
+import { StickerPops } from "./sticker-pops";
+import {
+  PLATE_OVER_FIGHTER,
+  updateNameplate,
+  updateNameplateHealth,
+} from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
+import { turnMirrorTaps } from "./turn-mirror-taps";
 import type { IllustratedRaidFloor } from "../raid-arena-art";
 import {
   RaidCamera,
@@ -159,6 +168,7 @@ import {
   FEET_BELOW,
 } from "./camera-subject";
 import { knockoutPaused } from "./knockout-pause";
+import { ambientFighters, petAura } from "./own-first";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -178,6 +188,7 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
+import { shownObjects } from "./shown-objects";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
@@ -187,6 +198,7 @@ import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
+import * as blocks from "./court-blocks";
 import * as events from "./scene-events";
 import {
   audio,
@@ -243,6 +255,7 @@ import {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 } from "./scene-deps";
 
 /*
@@ -291,6 +304,8 @@ const aimReadUntil = (a: { cast: number }, now: number) =>
   now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000;
 
 export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
+  /** Under the fighters' feet, below everything drawn on `graphics`. */
+  private shadows!: FighterShadows;
   graphics!: Phaser.GameObjects.Graphics;
   /** A raid boss, sorted with the fighters by where it stands. */
   bossGraphics!: Phaser.GameObjects.Graphics;
@@ -513,37 +528,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }[kind];
     return placed.has(court);
   }
-  /** A court's blocks as pictures to paint (once per court and layout). */
-  private blockJobs(court: CourtId, layout: CourtLayout): PaintJob[] {
-    const layoutKey = kit.courtLayoutKey(court, layout);
-    return kit.courtBlocks(layout).map(({ o, shifting }, index) => ({
-      kind: "block",
-      court,
-      layoutKey,
-      index,
-      foot: o,
-      shifting,
-      bake: floorBake(),
-    }));
+  private blockJobs(court: CourtId, layout: CourtLayout) {
+    return blocks.blockJobs(court, layout);
   }
-  /** Place a court's blocks, painted across frames (once per court and layout). */
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
-    const name = kit.courtLayoutKey(id, layout);
-    if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
-    const made = kit.courtBlocks(layout).map(({ o, shifting }, i) => {
-      const frame = kit.courtBlockFrame(o),
-        key = `court-block-${name}-${i}`;
-      const img = this.add
-        .image(frame.x, frame.y, key)
-        .setOrigin(0)
-        .setScale(1 / (this.floorScale.get(key) ?? 1))
-        // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
-        .setDepth(fighterDepth(o.y + o.h))
-        .setVisible(false);
-      return { img, o, shifting };
-    });
-    this.courtBlocks.set(name, made);
-    return made;
+    return blocks.ensureBlocks.call(this, id, layout);
   }
   /** Duels play on the painted courts; raids keep their own floors. */
   /**
@@ -747,72 +736,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // HUD's place follows in the same step (hud-layout.ts).
     setCourtLayout(standsOn, desktopFill(standsOn));
   }
-  /**
-   * Blocks on show each frame: the Shifting Ruins block only while it's up,
-   * Grumblecrag's pillars crumbling and rising, and the cover effects sort
-   * behind (see Fx.at).
-   */
   private updateBlocks(t: number, pillars?: readonly { broken: boolean }[]) {
-    const spire = this.spireView;
-    if (spire && this.spireRig) {
-      const s = state?.raid?.spire;
-      const cleared = !!s && s.clearedAt !== undefined && s.kind !== "boss";
-      this.spireRig.update(
-        this.time.now,
-        cleared,
-        reducedMotion,
-        battleQuality.current() === "low",
-        kit.fxFor(this),
-      );
-      // While the stairs are open, the next floor is painted (never mid-fight).
-      const after =
-        s && s.clearedAt !== undefined
-          ? kit.nextSpireCourtView(spire)
-          : undefined;
-      // (Only a floor this party may climb to.)
-      const next =
-        after && after.floor <= (s?.ceiling ?? 0) ? after : undefined;
-      const ahead = next ? `${next.floor}` : "";
-      if (next && ahead !== this.spirePrepared) {
-        this.spirePrepared = ahead;
-        this.spireRig.prepare(next);
-        if (next.kind === "boss") {
-          const job = this.floorJob(kit.spireSummitFloorId(next.zone));
-          if (job) this.ground?.ask(job);
-        }
-      }
-      if (spire.kind !== "boss") {
-        kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
-        return;
-      }
-    }
-    if (this.courtRaid && this.pillarRig) {
-      const fronts = this.pillarRig.update(
-        this.time.now,
-        pillars ?? [],
-        reducedMotion,
-        battleQuality.current() === "low",
-      );
-      kit.fxFor(this).setOccluders(fronts, fighterDepth);
-      return;
-    }
-    const list = this.activeBlocks && this.courtBlocks.get(this.activeBlocks);
-    // Effects pass behind the blocks on show (see Fx.at); none off the courts.
-    kit
-      .fxFor(this)
-      .setOccluders(
-        list
-          ? list.filter(({ img }) => img.visible).map(({ o }) => o.y + o.h)
-          : [],
-        fighterDepth,
-      );
-    if (!list) return;
-    for (const { img, shifting } of list) {
-      if (shifting) img.setVisible(shiftingUp(layoutOf(state ?? {}), t));
-      // The stone fills its footprint, so whatever stands behind it is clear
-      // of the picture: blocks stay solid.
-      img.setAlpha(1);
-    }
+    return blocks.updateBlocks.call(this, t, pillars);
   }
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
@@ -951,6 +876,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.actions = { skill: -1, dash: false, jump: false, basic: false };
     const emittedAt = performance.now();
     socket.emit("input", input);
+    if (combatActive)
+      turnMirrorTaps.send(input.seq, (tap) => socket.emit("turn-mirror", tap));
     netMeter.input(input, emittedAt);
     if (combatActive && coach.running) coach.note(input);
     // Show your own cast now (before this step's movement changes the
@@ -1258,6 +1185,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
+  /** Comic stickers over the fighters' heads. */
+  readonly stickers = new StickerPops(this);
   hydrateNextSnapshot() {
     this.needsHydration = true;
   }
@@ -1361,6 +1290,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * Feed live-play frame times to the quality governor (never menus, hidden
    * tabs or rounds not being played) and apply its decoration knobs.
    */
+  private readonly lowered = new BattleLoweredNotice();
   private applyBattleQuality(now: number) {
     const live =
       state?.phase === "playing" &&
@@ -1374,8 +1304,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // 17 Nov 2026); the Plaza measures itself.
     if (live) {
       netMeter.frame(performance.now());
-      battleQuality.frame(now);
-    } else battleQuality.pause();
+      const before = battleQuality.current();
+      if (battleQuality.frame(now)) this.lowered.changed(before);
+    } else {
+      battleQuality.pause();
+      if (state?.phase !== "playing" && !document.hidden)
+        this.lowered.atBreak(battleQuality.current(), toast);
+    }
     const fx = kit.fxFor(this);
     const raid = state?.raid;
     battlePerf.frame(
@@ -1387,7 +1322,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             glow: fx.stats.glowCover,
             soft: fx.stats.softCover,
             particles: fx.stats.particles,
-            objects: this.children.length,
+            shown: shownObjects(this.children.list, this.cameras.main),
             ...(raid
               ? { phase: raid.phase, attacks: raidAttackKey(raid.warnings) }
               : {}),
@@ -1438,6 +1373,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         this.pets.set(id, new kit.PetFollower(this, skin, id));
   }
   observeSnapshot(next: Snapshot, previous?: Snapshot) {
+    audio.observe(next, myId);
     this.requestFighters(next);
     // The match is over: tell the server how smoothly it ran here.
     if (
@@ -1556,6 +1492,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.enemyBearingArrow = this.enemyBearing.querySelector("span")!;
     this.enemyBearingName = this.enemyBearing.querySelector("strong")!;
     $("game").parentElement!.append(this.enemyBearing);
+    // On Android every arrow in it is a layer of its own (match-badge.css).
+    $("game").parentElement!.classList.toggle(
+      "arrow-layers",
+      deviceKind().os === "android",
+    );
     this.cameras.main.setBackgroundColor("#142746");
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
@@ -1598,6 +1539,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     };
     this.events.once(Ph.Scenes.Events.SHUTDOWN, clearDom);
     this.events.once(Ph.Scenes.Events.DESTROY, clearDom);
+    this.shadows = new FighterShadows(this);
     this.graphics = kit.battleCurves(this.add.graphics());
     this.bossGraphics = this.add.graphics();
     // Keys and mouse buttons are read through the player's bindings (see pressAction).
@@ -1691,7 +1633,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           if (input.skill !== ULT_SLOT)
             legendCast(kit.fxFor(this), local, skillColorOf(local));
           this.predictCastEffect(local, skill, input);
-        }
+        } else audio.windUp(skill.id, local.id);
         castPredictor.predict(action, now);
         battlePerf.moment("skill", now);
         if (input.skill !== ULT_SLOT && !free)
@@ -1831,6 +1773,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.loadReported = true;
       reportBattleLoad(sceneFighters(state).length);
     }
+    this.inputClock.frame();
     const feelNow = performance.now();
     // The time this frame really covers, not Phaser's smoothed delta
     // (frame-time.ts: it reads 16.7 ms for 120 frames after every start,
@@ -1995,9 +1938,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           delta,
           reducedMotion,
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
-          // A computer's window shows a match's field of view in practice
-          // too: 1.65 there put the fighter a quarter of the screen tall.
-          (state?.practice && !fill ? 1.65 : PHONE_PVP_ZOOM) * shot,
+          // Practice too: closer in, the target stood under the skills
+          // (owner, 25 Dec 2026: "zoom vào hơi sát").
+          PHONE_PVP_ZOOM * shot,
           (!ringside &&
             touch.enabled &&
             landscape &&
@@ -2239,9 +2182,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // A predicted cast the server never confirmed (it refused) ends early.
     const refused = castPredictor.expired(performance.now());
     if (refused.length && local)
-      for (const action of refused)
+      for (const action of refused) {
+        audio.refused(action, local.character);
         if (action !== "dash" && action !== "charge")
           this.readyRig(local)?.controller.cancel(action);
+      }
     if (!state || state.phase === "lobby") {
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
@@ -2259,6 +2204,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.updateBlocks(arenaClock(), state.raid?.pillars);
     const g = this.graphics;
     g.clear();
+    this.shadows.clear();
     this.bossGraphics.clear();
     kit.retainBossArt(this, state.raid?.boss);
     // In raids the boss and standing scenery sort with the raiders by where they stand.
@@ -2518,7 +2464,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             pair[1].y + 12,
           );
       }
-    // Orb Rush: goals (in each side's colour), gems, and gems being carried.
+    // Orb Rush: goals (in each side's colour) and gems. Those a fighter
+    // carries are drawn with it, below.
     if (state.gems) {
       const goals = state.rushGoals ?? rushGoals(state.mode);
       goals.forEach((goal, side) => {
@@ -2542,7 +2489,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         g.fillStyle(0xb06cff, 1).fillPoints(diamond(gem.x, y, 14), true);
         g.lineStyle(2, 0xf1e2ff, 0.9).strokePoints(diamond(gem.x, y, 14), true);
       }
-      drawCarriedGems(g, viewer, state.players);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -2627,18 +2573,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ),
         );
     }
-    // Ambient costume effects for at most two living fighters (you first).
-    // Mythical ornaments and the compact Epic signatures still animate
-    // outside this budget.
-    const ambient = new Set(
-      [...state.players]
+    // Ambient costume effects for at most two living fighters, you first and
+    // at every level (own-first.ts). Mythical ornaments and the compact Epic
+    // signatures still animate outside this budget.
+    const ambient = ambientFighters(
+      state.players
         .filter((q) => {
           const art = wornArt(q.character, q.championLooks?.[q.character]);
           return q.hp > 0 && (isMythicArt(art) || art?.signature);
         })
-        .sort((a, b) => Number(b.id === myId) - Number(a.id === myId))
-        .slice(0, battleQuality.knobs().mythicAmbient)
         .map((q) => q.id),
+      myId,
+      battleQuality.knobs().mythicAmbient,
     );
     const sampledAt = performance.now();
     // Out of play (a new round, the results), your fighter is drawn where
@@ -2762,6 +2708,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ultReady:
           (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
         greet: state.phase === "countdown",
+        fighting: live,
         victory,
       };
       const clone =
@@ -2812,12 +2759,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.fighterY *
           0.7 *
           giant;
-      g.fillStyle(0x081f19, 0.45 * shown).fillEllipse(
-        x,
-        feetY,
-        (2 * SHADOW_HALF - jump * 0.2) * wide,
-        (2 * SHADOW_HALF * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
-      );
+      this.shadows.place(x, feetY, wide, jump, shown);
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
       if (p.id === myId)
@@ -2988,7 +2930,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 battleAuraScale(view.fighterX * 0.7 * giant) * wide,
                 battleAuraScale(view.fighterY * 0.7 * giant) * wide,
               );
-          // On the shadow's plane (ground.ts): same flatness.
+          // On the shadow's plane (fighter-shadow.ts): same flatness.
           drawCollectionAura(
             g,
             p.raidLook.aura,
@@ -2997,7 +2939,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             _time,
             reducedMotion,
             rig.front,
-            BATTLE_GROUND_FLAT,
+            BATTLE_SHADOW_FLAT,
             0,
             // Extra layers on High and Medium only, as skills' (fx.lavish).
             kit.fxFor(this).lavish,
@@ -3044,6 +2986,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           reduced: reducedMotion,
           fx,
           ambient: fx.density >= 0.6,
+          aura: petAura({
+            mine: p.id === myId,
+            room: fx.density >= 0.6,
+            reduced: reducedMotion,
+          }),
           ground: g,
           flat: BATTLE_GROUND_FLAT,
           // Its wanders keep to open ground: the court's walls and pillars
@@ -3372,13 +3319,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x + skid,
           feetY,
           52,
-          52 * BATTLE_GROUND_FLAT,
+          52 * BATTLE_SHADOW_FLAT,
         );
         g.fillStyle(0xd8f4ff, 0.15).fillEllipse(
           x,
           feetY,
           44,
-          44 * BATTLE_GROUND_FLAT,
+          44 * BATTLE_SHADOW_FLAT,
         );
       }
       // Static Clamp: a crackling ring that tightens as the charge runs out.
@@ -3508,6 +3455,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         });
         drawMossCount(g, counter, stacks);
       }
+      if (state.gems && serverPlayer.hp > 0)
+        drawCarriedGems(g, viewer, serverPlayer, counter);
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
@@ -3520,7 +3469,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       updateNameplate(
         label,
         // A bounty on them (3+ wins in a row against people): its flame.
-        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : p.name,
+        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : fighterName(p),
         p.title,
         p.titleColor,
         p.id === myId,
@@ -3546,8 +3495,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ((y -
           jump -
           view.y -
-          // Leave room below the health row for the status markers.
-          (fighterPack(p.character)?.kind === "layered" ? 68 : 90) * giant) *
+          (fighterPack(p.character)?.kind === "layered"
+            ? PLATE_OVER_FIGHTER.layered
+            : PLATE_OVER_FIGHTER.drawn) *
+            giant) *
           view.zoomY +
           this.scale.height / 2) *
         css;
@@ -3631,7 +3582,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
+        plateOpacity(
+          p.hp > 0,
+          behindCallout(calloutBox(), plate),
+          // Never while they fight, however late a greeting began.
+          state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+        ),
       );
     }
     // The raiders' signals over the plates just placed.
@@ -3651,6 +3607,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     for (const [id, label] of this.labels)
       label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
+    const css = this.scale.zoom;
+    this.stickers.step(
+      this.plates,
+      (px, py) => ({
+        x: (px / css - this.scale.width / 2) / view.zoomX + view.x,
+        y: (py / css - this.scale.height / 2) / view.zoomY + view.y,
+      }),
+      1 / (css * view.zoomX),
+      // Over a signal on the same name, as a chat bubble is.
+      (id) => this.pingBadges.roomOver(id),
+    );
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

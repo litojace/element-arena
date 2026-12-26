@@ -17,6 +17,7 @@ import {
 } from "../../apps/client/src/result-rewards";
 import { xpAward } from "../../apps/client/src/adventure-ui";
 import { recordsMarkup } from "../../apps/client/src/match-recap";
+import { rankColor } from "../../packages/shared/src/accounts";
 import { useLanguage } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { esc } from "../../apps/client/src/ui/components";
@@ -120,6 +121,9 @@ describe("the tiles", () => {
       next: { name: "Spark II", at: 1035 },
     })!;
     expect(up).toMatchObject({ gain: "+8", tone: "up", burst: undefined });
+    // Its mark wears the rank's own color, as its name does.
+    expect(up.mark).toBe(rankColor("Spark III"));
+    expect(up.value).toContain(`color:${up.mark}`);
     expect(style(up.bar!, "from")).toBeCloseTo(12 / 35, 2);
     expect(style(up.bar!, "to")).toBeCloseTo(20 / 35, 2);
     expect(up.note).toBe("Spark II at 1,035");

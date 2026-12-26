@@ -7,9 +7,8 @@
    Colour (CLAUDE.md, rules 2 and 3): the kicker "Story" and the rays wear
    --mode-story, as the Story tile on PLAY does. Gold is Continue, Start,
    Play and Read, the stars and the coins. Cream is what is chosen (the
-   region's or stop's ring, the switch). Each region wears its Keeper's
-   roster colour (RAID_BOSSES[id].color), with its note beside it; a
-   chapter's card its element's (--el-*). Words are ink or cream. */
+   region's or stop's ring, the switch). A region, its Keeper's note and a
+   chapter's card all wear the Keeper's element (--el-*). Words are ink or cream. */
 :root[data-ui="poster"] .wm-screen {
   --rs: var(--mode-story);
   --wm-card-w: 236px;
@@ -44,6 +43,8 @@
 :root[data-ui="poster"] .wm-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--wm-card-w);
+  /* Never past the screen's foot: a card with more to say scrolls. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
   min-height: 0;
 }
@@ -209,10 +210,29 @@
   background: var(--paper);
   color: var(--ink);
 }
-:root[data-ui="poster"] .wm-region:focus-visible,
-:root[data-ui="poster"] .wm-stop:focus-visible {
+:root[data-ui="poster"] .wm-region:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
+}
+/* A stop's focus is a ring round its round marker, not a box round its
+   touch target. */
+:root[data-ui="poster"] .wm-stop:focus-visible {
+  outline: none;
+}
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-dot {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+/* The picked stop's own cream ring is 7 px wide: the gold one goes round it. */
+:root[data-ui="poster"] .wm-stop.is-picked:focus-visible .wm-dot {
+  outline-offset: 7px;
+}
+/* Its stars step down clear of each ring that grows round it. */
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-pips {
+  translate: 0 5px;
+}
+:root[data-ui="poster"] .wm-stop.is-picked .wm-pips {
+  translate: 0 9px;
 }
 
 /* Stars: a gold star (won) or an ink one with a cream edge (not yet). */
@@ -272,6 +292,9 @@
 }
 :root[data-ui="poster"] .wm-stop {
   width: 64px;
+  /* A picked stop's cream ring reaches 7 px past its disc: the stars under
+     it stand clear of it (this and the strip's own 3 px). */
+  gap: 6px;
   transform: translate(-50%, -24px);
 }
 :root[data-ui="poster"] .wm-dot {
@@ -323,7 +346,8 @@
   flex-direction: column;
   gap: 8px;
   min-height: 0;
-  padding: 12px;
+  --wm-card-pad: 12px;
+  padding: var(--wm-card-pad);
   overflow-y: auto;
   background: var(--board-dots), var(--board);
   border-top: 4px solid var(--wm-edge, var(--paper));
@@ -471,6 +495,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: auto;
+  /* In sight while the card's words scroll under it, down to the card's
+     very foot. */
+  position: sticky;
+  bottom: calc(-1 * var(--wm-card-pad));
+  margin-bottom: calc(-1 * var(--wm-card-pad));
+  padding-bottom: var(--wm-card-pad);
+  z-index: 1;
+  background: var(--board);
 }
 :root[data-ui="poster"] .wm-acts.is-one {
   grid-template-columns: 1fr;
@@ -554,38 +586,28 @@
 :root[data-ui="poster"] .wm-spread {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* No taller than the page: the comics scroll in their own column
+     (story/world/book-list.ts), the stamp and the chests stay in sight. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
+  min-height: 0;
 }
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  min-height: 0;
+}
+:root[data-ui="poster"] :is(.wm-comics, .wm-sofar) {
+  /* Every row its full height: a list of limited height squeezes them. */
+  grid-auto-rows: max-content;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
-}
-/* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
-   is beaten (a gold state: the reward). */
-:root[data-ui="poster"] .wm-stamp {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px dashed var(--head-dim);
-  color: var(--head-dim);
-  rotate: -8deg;
-}
-:root[data-ui="poster"] .wm-stamp b {
-  padding-top: 0.15em;
-  font: 400 calc(20px * var(--text-scale, 1)) / 1 var(--font-display);
-}
-:root[data-ui="poster"] .wm-stamp.is-got {
-  border: 4px solid var(--ink);
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--k);
 }
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
@@ -604,10 +626,18 @@
   min-height: 32px;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }
+/* What a chest pays ends at the column's right edge in every row, its prize
+   beside the coins; a prize too wide for that goes under them. */
 :root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wm-chests .wm-prizes {
+  flex-basis: auto;
+  justify-content: flex-end;
 }
 :root[data-ui="poster"] .wm-chest-pay .ui-price {
   color: var(--tx-coin);
@@ -624,16 +654,27 @@
   min-height: 44px;
 }
 
-/* ── small phones held sideways: a narrower card ── */
+/* ── small phones held sideways: a narrower card, wide enough that a
+   stage's reason (story-why.css) takes two lines at most ── */
 @media (max-height: 420px) {
   :root[data-ui="poster"] .wm-screen {
-    --wm-card-w: 212px;
+    --wm-card-w: clamp(236px, 31vw, 264px);
   }
   :root[data-ui="poster"] .wm-card {
     gap: 6px;
-    padding: 10px;
+    --wm-card-pad: 10px;
   }
+  /* A stop's card keeps the room for its own words: its chapter was picked
+     a tap ago. */
+  :root[data-ui="poster"] .wm-card.is-stop .wm-kick {
+    display: none;
+  }
+  /* The fight's kind stands beside the stage's name where both fit. */
   :root[data-ui="poster"] .wm-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     font-size: calc(16px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-disc {
@@ -642,6 +683,44 @@
   }
   :root[data-ui="poster"] .wm-region {
     transform: translate(-50%, -28px);
+  }
+}
+/* Phones held sideways: the Notebook's four chests whole, with room under
+   them. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-chests {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .wm-chests li {
+    min-height: 24px;
+  }
+  /* Three of the four can hold a prize: its button is the smallest a finger
+     can still tap, and its picture keeps the same air inside it. */
+  :root[data-ui="poster"] .wm-chests .wm-prize.is-item {
+    width: 44px;
+    height: 44px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-prize .raid-cosmetic-preview {
+    width: 28px;
+    height: 28px;
+  }
+  :root[data-ui="poster"]
+    .wm-chests
+    .wm-prize
+    .raid-cosmetic-preview[data-frame-stars] {
+    width: 23px;
+    height: 23px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-prize .sticker-pack {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* The smallest phones (667×375): a little less air between a card's parts. */
+@media (max-height: 380px) {
+  :root[data-ui="poster"] .wm-card.is-stop {
+    gap: 5px;
+    --wm-card-pad: 8px;
   }
 }
 /* Narrow screens (portrait, a split window): the card under the map. */
@@ -653,6 +732,8 @@
   }
   :root[data-ui="poster"] .wm-spread {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    flex: none;
   }
 }
 /* A small phone held sideways: eight name plates don't fit round the
@@ -716,7 +797,7 @@
   :root[data-ui="poster"] .wm-card,
   :root[data-ui="poster"] .wm-book-page {
     gap: 12px;
-    padding: 18px;
+    --wm-card-pad: 18px;
   }
   :root[data-ui="poster"] .wm-card-title {
     font-size: calc(26px * var(--text-scale, 1));
@@ -743,11 +824,7 @@
     font-size: calc(18px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-stamp {
-    width: 96px;
-    height: 96px;
-  }
-  :root[data-ui="poster"] .wm-stamp b {
-    font-size: calc(30px * var(--text-scale, 1));
+    --stamp: 96px;
   }
 }
 
@@ -823,6 +900,51 @@
 :root[data-ui="poster"] .wm-reward.is-paid .wm-prizes {
   opacity: 0.7;
 }
+/* A stage's first clear: one row under its coins, so every prize shows
+   above PLAY on a phone (the story's last stage gives four). No boxes, as
+   on the result sheet: the title's words on the left, the pictures ending
+   at the coins' right edge, each still 44 px to tap. A
+   star chest's card has the room for its boxes and keeps them. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prizes {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title {
+  min-width: 0;
+  margin-right: auto;
+}
+/* Its words, or its first star, start where the label over them does, on
+   two lines too. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
+  justify-self: start;
+  text-align: left;
+}
+:root[data-ui="poster"]
+  .wm-card.is-stop
+  .wm-prize.is-title
+  .title-tag
+  > i:first-child {
+  margin-left: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item:last-child {
+  margin-right: -8px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize .raid-cosmetic-preview {
+  width: 28px;
+  height: 28px;
+}
 /* A star chest's card: how many stars to go, then what it holds. */
 :root[data-ui="poster"] .wm-chest-line {
   display: flex;
@@ -835,10 +957,4 @@
 :root[data-ui="poster"] .wm-chest-line svg {
   width: 16px;
   height: 16px;
-}
-:root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
 }

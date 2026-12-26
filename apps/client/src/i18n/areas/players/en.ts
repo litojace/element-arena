@@ -385,7 +385,7 @@ export const players = {
     "Reach {rating} rating in matches against players. A tier you reach once stays yours.",
   "players.ranks.preview.play": "Play a rated match against another player.",
   "players.ranks.preview.where": "Where to wear it",
-  "players.ranks.preview.whereText": "Your Profile, once earned",
+  "players.ranks.preview.whereText": "Your player card, once earned",
   "players.ranks.preview.earnedYours": "Earned · your tier",
   "players.ranks.preview.locked": "Not reached yet",
   "players.ranks.reportPhoto": "{name}'s picture. Report it",

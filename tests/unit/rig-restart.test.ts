@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
+import { RigImage as Image } from "./rig-stage";
 
 vi.mock("phaser", () => ({ default: {} }));
 
@@ -10,55 +11,6 @@ vi.mock("phaser", () => ({ default: {} }));
 // still remembered the greeting it was in, so a replayed entrance came
 // without its burst (Skyfall's column, borealis-entrance; Rainbow's
 // sparkles).
-
-/** Just enough of a Phaser image for the rig to pose its parts. */
-class Image {
-  x = 0;
-  y = 0;
-  rotation = 0;
-  scaleX = 1;
-  scaleY = 1;
-  texture = { key: "" };
-  setRotation(value: number) {
-    this.rotation = value;
-    return this;
-  }
-  setAngle(value: number) {
-    return this.setRotation((value * Math.PI) / 180);
-  }
-  setPosition(x: number, y: number) {
-    this.x = x;
-    this.y = y;
-    return this;
-  }
-  setScale(x: number, y = x) {
-    this.scaleX = x;
-    this.scaleY = y;
-    return this;
-  }
-  setTexture(key: string) {
-    this.texture.key = key;
-    return this;
-  }
-  setOrigin() {
-    return this;
-  }
-  setDepth() {
-    return this;
-  }
-  setVisible() {
-    return this;
-  }
-  setAlpha() {
-    return this;
-  }
-  setTint() {
-    return this;
-  }
-  add() {
-    return this;
-  }
-}
 
 function stage(entrance: string) {
   const graphics: any = new Proxy({}, { get: () => () => graphics });
@@ -93,26 +45,32 @@ function stage(entrance: string) {
   const burst = () =>
     ((rig as any).particles as { held?: boolean }[]).filter((p) => p.held)
       .length;
-  return { rig, play, burst, rewind: () => (now = 0) };
+  /** Time that passes with the rig not drawn. */
+  const wait = (ms: number) => void (now += ms);
+  /** Whether its eyes are shut in the frame drawn last. */
+  const blinking = () => (rig as any).images.get("eyes").scaleY < 0.1;
+  return { rig, play, burst, wait, blinking, rewind: () => (now = 0) };
 }
 
+/** The one entrance that still bursts into particles: the others are drawn. */
+const BURSTS = "rainbow-entrance";
+
 describe("a replayed entrance bursts again", () => {
-  for (const entrance of ["portal-entrance", "rainbow-entrance"])
-    it(entrance, () => {
-      const s = stage(entrance);
-      s.play(32);
-      const first = s.burst();
-      expect(first).toBeGreaterThan(0);
-      // Pressed again a second and a half in, mid-greeting.
-      s.play(1500);
-      s.rewind();
-      s.rig.restart();
-      s.play(32);
-      expect(s.burst()).toBe(first);
-    });
+  it("throws its stars anew", () => {
+    const s = stage(BURSTS);
+    s.play(32);
+    const first = s.burst();
+    expect(first).toBeGreaterThan(0);
+    // Pressed again a second and a half in, mid-greeting.
+    s.play(1500);
+    s.rewind();
+    s.rig.restart();
+    s.play(32);
+    expect(s.burst()).toBe(first);
+  });
 
   it("restarts the greeting itself, not just its clock", () => {
-    const s = stage("portal-entrance");
+    const s = stage(BURSTS);
     s.play(1500);
     s.rewind();
     // What the stage did before: the controller alone. No new burst.
@@ -127,9 +85,24 @@ describe("a replayed entrance bursts again", () => {
   });
 
   it("clears the last play's particles", () => {
-    const s = stage("portal-entrance");
+    const s = stage(BURSTS);
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);
+  });
+});
+
+describe("a rig made ahead of being shown", () => {
+  it("opens with its eyes open, however long it waited, and still blinks", () => {
+    const s = stage("");
+    s.wait(20_000);
+    s.play(16, false);
+    expect(s.blinking()).toBe(false);
+    let blinked = false;
+    for (let ms = 0; ms < 8000; ms += 16) {
+      s.play(16, false);
+      blinked ||= s.blinking();
+    }
+    expect(blinked).toBe(true);
   });
 });

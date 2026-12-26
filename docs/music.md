@@ -79,7 +79,7 @@ Going Home and coming back through the app switcher could leave every sound gone
 
 ### Loading and memory
 
-The music is decoded ahead so it is there at once (owner, 9 Dec: "ráng làm cho nhạc mới có sẵn liền nha"): at launch the Lobby's song first, then a duel's (PLAY most often goes to one) and the three endings, one after another in the background (`audio.ts` `warm`, `WARM_ORDER`). The startup curtain over the Lobby waits for the Lobby's song (`curtainWaitsForMusic`, up to 6 s once the scene is complete; it plays under the title screen too), so the Lobby opens to its music (`startup-curtain.spec.ts`, "the Lobby opens to its song"). A raid's or the Spire's song decodes from its room (`audio.prepare`, `matchMusic`), and a match's loading screen waits until its songs are decoded and no other is downloading or decoding (`audio.idle`), with no cap of its own (only the loading screen's 20 s, docs/match-preload.md), so a fight never opens quiet for a decode still under way and none decodes in a fight (`match-nothing-loads.spec.ts`). Where a song can't be had (its download or decode failed, or a browser that can't decode AAC, as CI's Chromium), that fight is quiet: there is no other music, and it isn't asked for again until the hub. A theme whose recording isn't ready is quiet (the theme being left fades out), and the recording comes in when it is decoded; a result that comes more than 3 s after its moment stays quiet. With the music slider at 0 nothing downloads; turned up, they load and the scene's comes in. The service worker keeps the files once played (`arena-music-v1`), not in the install; their names carry a content hash. (The iOS app has no service worker: its files are in the app.)
+The music is decoded ahead so it is there at once (owner, 9 Dec: "ráng làm cho nhạc mới có sẵn liền nha"): at launch the Lobby's song first, then a duel's (PLAY most often goes to one) and the three endings, one after another in the background (`audio.ts` `warm`, `WARM_ORDER`). Only one battle song is kept decoded, so this warm-up skips a duel's once a match has asked for another (`MusicLibrary.warm`). The startup curtain over the Lobby waits for the Lobby's song (`curtainWaitsForMusic`, up to 6 s once the scene is complete; it plays under the title screen too), so the Lobby opens to its music (`startup-curtain.spec.ts`, "the Lobby opens to its song"). A raid's or the Spire's song decodes from its room (`audio.prepare`, `matchMusic`), and a match's loading screen waits until its songs are decoded and no other is downloading or decoding (`audio.idle`), with no cap of its own (only the loading screen's 20 s, docs/match-preload.md), so a fight never opens quiet for a decode still under way and none decodes in a fight (`match-nothing-loads.spec.ts`). Where a song can't be had (its download or decode failed, or a browser that can't decode AAC, as CI's Chromium), that fight is quiet: there is no other music, and it isn't asked for again until the hub. A theme whose recording isn't ready is quiet (the theme being left fades out), and the recording comes in when it is decoded; a result that comes more than 3 s after its moment stays quiet. With the music slider at 0 nothing downloads; turned up, they load and the scene's comes in. The service worker keeps the files once played (`arena-music-v1`), not in the install; their names carry a content hash. (The iOS app has no service worker: its files are in the app.)
 
 Songs decode **one at a time** (`MusicLibrary`; the downloads run side by side): a room asks for four, and iOS's WebKit has failed, even crashed, decoding several at once (WebKit bug 227636). A failed download or decode is tried again, but never in a fight (nothing may be fetched there): the Lobby's song a few times, 3 s apart, and every song once the player is back in the hub and a scene or room asks for it. Nothing turns the recordings off for good. (CI's Chromium can't decode AAC at all. So the visual harness answers every song's URL with a two-second silent WAV, which every Chromium decodes, and the music loads there as it does on a phone: `tests/visual/song-stand-in.ts`. Before that, 20 Dec, every decode failed on CI and the Lobby's song was asked for again three times on every page, which a test that counts requests saw.)
 
@@ -130,7 +130,7 @@ No court has an ambience: no crowd, sea, forge or wind under a match, and no dru
 
 ## Sound effects
 
-Effects are synthesized, not recorded (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
+Skills, raid bosses, hits and the story are recordings ([docs/audio/skill-sounds.md](audio/skill-sounds.md), [docs/audio/game-sounds.md](audio/game-sounds.md), and below). Every recorded sound also has a synthesized recipe, which plays when its file can't be had; the effects without a recording play their recipe always (`sfx.ts`): a recipe is up to eight short layers, each a tone or filtered noise with its own pitch and filter sweep, and nothing downloads. Each sound costs a handful of Web Audio nodes, released when it ends.
 
 ### Recorded sounds: the story's
 
@@ -142,15 +142,19 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 - **Loading:** none at launch. The screen that plays some asks for them before it shows (`audio.prepareSounds`): a comic its own (`comicRecordings`; it shows once its pictures and its sounds are in, at most 3 seconds after the pictures), a story stage its stars' behind the loading screen (`matchSounds`). So none loads when it is due, and a player who never opens the story fetches none. Until 22 Dec all 13 were loaded at launch, with the story still off: 151 KB, 2.2 MB decoded at 48 kHz.
 - **One decode at a time,** songs and sounds in one line (`music/decode-line.ts`): iOS's WebKit has crashed decoding several at once.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
-- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
-  - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.
-  - The hum and the sour note sit 6 dB under the KRUMP on a phone.
+- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above, but the hum and the sour note: they sit 6 dB under the KRUMP on a phone, far over their recipes, which are below what a phone speaker plays. How to measure, and what an unsettled limiter hides: [story-comics.md](story-comics.md), "A new sound".
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 
-Battle and skill sounds stay synthesized.
+### Recorded sounds: the fight's, the menus' and the bosses'
+
+Hits, moves, the countdown, the tap, a purchase, a match found, and every boss's raid, the Ascendants too (22 Dec): [docs/audio/game-sounds.md](audio/game-sounds.md). A sheet that can't be had leaves the synthesized sound.
 
 ### Skill sounds: every champion its own
+
+All 18 champions have recorded skill sounds in parts, which follow how long a skill lasts and how often it lands (owner, 22 Dec; `skill-audio/kits/`, [docs/audio/skill-sounds.md](audio/skill-sounds.md), "Sounds in parts").
+
+What follows is their stand-in: the synthesized cast a champion plays when its file couldn't be downloaded or decoded (CI's Chromium has no AAC decoder and hears only these). None of the 90 is spare, so none was deleted.
 
 Every skill has its own cast sound, written for what it does and who casts it (owner, 14 Dec: "thiết kế lại âm thanh đặc biệt của từng skill của mỗi tướng"; its design and measurements: [docs/audio/skill-sounds.md](audio/skill-sounds.md)). They live in `apps/client/src/skill-sounds/`, one sheet per champion, one recipe per ability id, built from a few instruments (`instruments.ts`: tone, noise, ping, glass, thump, crack, bubble):
 

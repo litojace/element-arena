@@ -94,8 +94,9 @@
 /* ── Frames shine by rarity ──
    Still light only (owner, 18 Nov 2026): nothing turns or orbits round a
    frame, so a frame costs the same wherever it is drawn and the portrait in
-   the header, a lobby or a match looks like its Shop preview. Two layers,
-   both sized in % of the portrait so they scale with it:
+   the header, a lobby or a match looks like its Shop preview. (A boss
+   frame's own parts sway where one portrait stands alone: boss-frames.css.)
+   Two layers, both sized in % of the portrait so they scale with it:
    .tier-glow  a soft halo behind the frame, brighter with rarity
    .tier-fx    a thin glossy edge on the portrait's rim
    Rare       a polished blue edge with a light sheen, a faint halo

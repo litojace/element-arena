@@ -40,3 +40,14 @@
   filter: grayscale(1);
   opacity: 0.5;
 }
+
+/* A Keeper's phase that counts (raid-hud.ts): the bar is what you have done
+   of it, in the answer arrow's green, not the boss's health in red. */
+:root[data-ui="poster"]
+  body.battle-raid
+  #battle
+  #raid-hud#raid-hud
+  .raid-boss-health.is-story-count
+  > .raid-boss-fill {
+  background: var(--tx-ok);
+}

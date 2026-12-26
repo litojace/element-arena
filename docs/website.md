@@ -99,13 +99,20 @@ app", below).
 
 ## Champion data comes from the game
 
-`data/champions.json` (stats, basic attack, three skills, the ultimate,
+`data/champions.json` (stats, range, basic attack, three skills, the ultimate,
 featured skins), the roster cards, the raid panels and the Shop spotlight in
 `index.html` are written from the game's code:
 
 ```bash
 npx tsx apps/site/tools/gen-data.ts && npx prettier --write apps/site/index.html
 ```
+
+A champion's three bars are the fighter screen's own three: Health, Speed and
+Basic DPS. Its range is the game's word (Ranged or Close) beside the element,
+with no number (owner, 23 Dec). Both come from
+`apps/client/src/screens/fighter-facts.ts`, which the game reads too. The word is
+translated by the game's key, not by its English line: "Close" is also a ×
+button's word.
 
 `tests/unit/site.test.ts` fails when the JSON no longer matches
 `packages/shared` (a balance change, a renamed skill, a new skin), so CI
@@ -187,7 +194,10 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 - **The cut** leaves room above the head: a move that hops (Voltkit's glide
   rises a third of its height) stays in the picture. Cindrake (its crest
   flame), Astrabun (its ears) and Sunbara's Mythical (the eclipse over its
-  head) get a taller one (`TALL` in skins.spec.ts). After recording, each
+  head) get a taller one (`TALL` in skin-clips.ts). A set whose own victory
+  is wider than that square gets a wider one (`VICTORY_CUT`, 25 Dec): Sky
+  Pirates and the heritage sets nearly the stage's whole width, Nova
+  Vanguard 0.9 of it. After recording, each
   loop's frames were checked for the fighter touching the picture's edge,
   and every champion's moves looked at on a sheet of frames against the
   owner's rules (nothing leaves the body, the head on the neck, no spin, no
@@ -212,8 +222,18 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   the cloud container's Chrome for Testing plays it.)
 - **Posters and thumbnails:** `img/skins/<name>.webp` is a frame with the
   effect in full (shown until the loop plays, in Low Power Mode, and while
-  motion is paused); `<name>-thumb.webp` (192 px, cut closer) is the skin
-  strip's and the spotlight picks' picture.
+  motion is paused); `<name>-thumb.webp` (384 px, cut closer) is the skin
+  strip's and the spotlight picks' picture. The strip shows a champion's
+  looks side by side, so the fighter is one size in all of them: the
+  recorder works out the thumbnail's square from the champion's own cut and
+  how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
+  Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
+  (`CHAMPION_POSTER_AT`).
+- **Recorded again on 25 Dec**, from 19b61ed66 (#1694, #1698): the 42 loops
+  whose skin's own victory was redrawn, the 18 of Sky Pirates and the 18 of
+  Nova Vanguard, and the six heritage figures (Sun Dynasty, Hồn Việt, Wa no
+  Kokoro, Arirang, Hua Yun, Alma Mexicana). Void Knights and Goldmend play
+  their ultimates here, so their new victories aren't in these loops.
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),
@@ -226,7 +246,9 @@ The roster is a fighting game's select screen, in the page (it was a
 `<dialog>` over it until 18 Dec). The cards pick; the panel shows the
 champion picked: the champion's colour with halftone and its name huge and
 outlined behind a framed stage (the loop of the look on show, its name in a
-tag across the frame's corner, the pause switch), the skin strip (Classic,
+tag across the frame's corner, always on one line and, on a small frame,
+with the rarity as the colour of its edge instead of a word; the pause
+switch), the skin strip (Classic,
 then the featured skins, rarest first), previous / count / next under it;
 the details in an ink column (element tag, name, role, stats as slanted
 bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on
@@ -995,13 +1017,25 @@ analytics services", and "Website visits" under Technical information).
   has no sign-in), so a determined person could inflate them; nobody but an
   admin can read them, and nobody can read the table directly.
 - **Reading them:** `tussletails.com/stats/` (`stats/index.html`,
-  `src/stats.ts` bundled to `stats/stats.js` by `tools/build-account.mjs`),
+  `src/stats.ts` and `src/stats/` bundled to `stats/stats.js` by `tools/build-account.mjs`),
   `noindex` and out of the sitemap. It uses the session the account page and
   the game share; signed out, it sends you to `/account/`. The database
   answers `site_visit_stats(days)` only for an account in `arena_admins`.
-  It shows visitors today, visitors and page views over 7, 30 or 90 days, a
-  bar per day (hover or focus a bar for its numbers), and the top pages and
-  sources.
+  It shows visitors today, then visitors, page views and visits to the App
+  Store over 7, 30 or 90 days, a bar per day from the first day counted
+  (hover or focus a bar for its numbers), and the sources and pages.
+- **How it looks** (owner, 23 Dec 2026: "màu sắc sinh động dễ đọc hơn"):
+  `stats/stats.css`, `src/stats/`. One thing, one color in every tile, bar,
+  icon and list, set once as `--stat-*`: today green, visitors blue, page
+  views violet, the game and its App Store page orange; sources by kind:
+  search teal, direct yellow, social pink, this site and other sites gray.
+  Color sits on numbers, icons and bars; words stay cream, cards ink, and
+  cream fills only the chosen period. Every color has its icon and word
+  beside it.
+- **Names** (`src/stats/names.ts`): one source's many addresses are one line
+  (`ig` and `l.instagram.com` are Instagram, `yandex.kz` and `ya.ru`
+  Yandex); a campaign tag it doesn't know (`ig-reel`) keeps its own. Hover a
+  name for the raw ones. Add new pages and sources there.
 - **Campaign links:** add `?utm_source=<name>` to a link you share (for
   example `https://tussletails.com/?utm_source=instagram`) and its
   visits show under that name: Instagram's in-app browser usually sends no
@@ -1012,7 +1046,8 @@ analytics services", and "Website visits" under Technical information).
   junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
   page sends, from the first sign of a person; robots, Claude and an
   admin's device sending nothing; and the stats page at phone and desktop
-  sizes) and
+  sizes), `tests/unit/site-stats.test.ts` (names, shares, averages, the
+  chart's days and axis) and
   `tests/unit/site.test.ts` (every page loads it; the bundle is current).
 
 ## What we took from big games' sites

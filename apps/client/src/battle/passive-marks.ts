@@ -16,17 +16,26 @@ type G = Phaser.GameObjects.Graphics;
 const RING = 80;
 const ECHO_RING = 88;
 const GAP = 2;
+/** Half a leaf's height, and a dot's. */
+const LEAF = 6;
+const DOT = 3;
 /** The middle of a counter `half` tall under the ring at `feetY`. */
 export const counterY = (feetY: number, half: number, echo = false) =>
   feetY + groundHeight(echo ? ECHO_RING : RING) / 2 + GAP + half;
+/** How tall the counter a passive has there is: what goes under it starts
+ *  that much lower (Orb Rush's gems, rush-gems.ts). */
+export const counterHeight = (passive?: string) =>
+  passive === "plates"
+    ? 2 * LEAF + GAP
+    : passive === "moss"
+      ? 2 * DOT + GAP
+      : 0;
 /** Whose counter: where its ground is, and whether it is an Echo. */
 export interface CounterAt {
   x: number;
   feetY: number;
   echo?: boolean;
 }
-const LEAF = 6;
-const DOT = 3;
 
 /** Pangrove's leaves: lit while the plate holds, an empty outline after. */
 export function drawPlates(g: G, at: CounterAt, plates: number) {

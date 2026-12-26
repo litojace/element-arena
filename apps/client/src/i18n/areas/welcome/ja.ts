@@ -4,7 +4,6 @@ import type { welcome } from "./en";
 
 const lines: Lines<typeof welcome> = {
   "welcome.cancel": "キャンセル",
-  "welcome.requestFailed": "リクエストに失敗したよ。",
   "welcome.age.month": "月",
   "welcome.age.year": "年",
   "welcome.age.cancel": "キャンセル",
@@ -30,7 +29,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.email.placeholder": "アドレス",
   "welcome.auth.password": "パスワード",
   "welcome.auth.newPassword": "新しいパスワード",
-  "welcome.auth.password.placeholder": "8文字",
+  "welcome.auth.password.placeholder": "8字〜",
   "welcome.auth.confirmPassword": "パスワード確認",
   "welcome.auth.confirmPassword.placeholder": "再入力",
   "welcome.auth.showPassword": "パスワードを表示",
@@ -59,9 +58,24 @@ const lines: Lines<typeof welcome> = {
   "welcome.auth.nameNotAllowed": "その名前は使えないよ。別の名前にしてね。",
   "welcome.auth.wait": "ちょっと待ってね…",
   "welcome.auth.created": "アカウントができたよ。ログイン済み！",
+  "welcome.auth.problem.wrong":
+    "メールかパスワードが違うみたい。両方見直してもう一度試してね。",
+  "welcome.auth.problem.inUse":
+    "このメールはもう登録されてるよ。ログインするか別のを使ってね。",
+  "welcome.auth.problem.weak":
+    "このパスワードは簡単すぎるよ。長くするか、数字や記号を混ぜてね。",
+  "welcome.auth.problem.leaked":
+    "このパスワードは過去に流出したことがあって危険だよ。別のものにしてね。",
+  "welcome.auth.problem.samePassword":
+    "それは今のパスワードだよ。新しいものにしてね。",
+  "welcome.auth.problem.email":
+    "このメールは使えないよ。入力を見直すか、別のを使ってね。",
+  "welcome.auth.problem.tries":
+    "試しすぎちゃったみたい。数分休んでからもう一度試してね。",
+  "welcome.auth.problem.emails":
+    "メールの送信が多すぎるよ。しばらく待ってから、また試してね。",
   "welcome.auth.reset.needLink": "先にメールの再設定リンクを開いてね。",
   "welcome.auth.reset.done": "パスワードを更新したよ。",
-  "welcome.auth.failed": "ログインに失敗したよ。",
   "welcome.auth.profileFailed": "プロフィールを読み込めなかったよ。",
   "welcome.nav.shopCoins": "ショップ：{coins}コイン",
   "welcome.nav.shopUnlimited": "ショップ：コイン無制限",
@@ -98,12 +112,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.photoReport.done": "ありがとう。写真を通報したよ。",
   "welcome.party.unavailable": "パーティーは今使えないよ。",
   "welcome.invites.unavailable": "ここでは招待できないよ。",
-  "welcome.raids.unavailable": "レイドの記録はまだ使えないよ。",
-  "welcome.pets.failed": "ペットを読み込めなかったよ。",
+  "welcome.raids.unavailable":
+    "レイドの記録を読み込めなくて、ボスがロック中に見えるかも。一度出て入り直してね。",
   "welcome.fit.raidsFailed":
     "レイド報酬を読み込めなかったよ。閉じてもう一度開いてみてね。",
-  "welcome.journey.unavailable": "レベルとシーズンはまだ使えないよ。",
-  "welcome.missions.unavailable": "ミッションはまだ使えないよ。",
+  "welcome.fit.shopFailed":
+    "ショップのシャッターが引っかかったみたい。「再試行」でもう一押ししてね。",
+  "welcome.journey.unavailable":
+    "レベルとシーズンが迷子になったみたい。「もう一回」で呼んでみてね。",
+  "welcome.missions.unavailable":
+    "ミッションがちょっと遅刻してるみたい。「もう一回」で急かしてね。",
   "welcome.accounts.unavailable": "アカウントは今使えないよ。",
   "welcome.records.failed": "今は記録を読み込めなかったよ。",
   "welcome.ranks.failed": "ランキングを読み込めなかったよ。",
@@ -149,16 +167,16 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.send": "報告を送る",
   "welcome.report.thanks": "ありがとう！報告は運営に届いたよ。",
   "welcome.report.failed": "報告を送れなかったよ。",
-  "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gained": "虚空のカケラ+{got} · {fighter} {have}/{need}",
   "welcome.shards.ready":
-    "+{got} Void Shards · {fighter} {have}/{need}：ミシック解放OK",
+    "虚空のカケラ+{got} · {fighter} {have}/{need}：ミシック解放OK",
   "welcome.rival.beat": "ライバルに勝った！+{coins}コイン",
   "welcome.cup.points": "+{got}カップpt · 今週末{points}pt",
   "welcome.cup.prize": "週末カップ：{place}位 · +{coins}コイン",
   "welcome.cup.prizeShards":
-    "週末カップ：{place}位 · +{coins}コイン、+{shards} Void Shards",
+    "週末カップ：{place}位 · +{coins}コイン、虚空のカケラ+{shards}",
   "welcome.cup.prizeChampion":
-    "週末カップ優勝！+{coins}コイン、+{shards} Void Shards、カップのフレームもゲット！",
+    "週末カップ優勝！+{coins}コイン、虚空のカケラ+{shards}、カップのフレームもゲット！",
   "welcome.bounty.claimed": "賞金ゲット：+{coins}コイン",
   "welcome.bounty.onYou": "{wins}連勝！賞金首になったよ：{coins}コイン",
   "welcome.guide.title": "はじめてガイド",
@@ -167,12 +185,12 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.allDone": "ぜんぶ完了",
   "welcome.guide.bot.title": "初めての試合",
   "welcome.guide.bot.hint":
-    "かんたんBotとの短い試合。動いて、よけて、スキルを使おう。",
+    "かんたんボットとの短い試合。動いて、よけて、スキルを使おう。",
   "welcome.guide.raid.title": "Cragmuffを倒す",
   "welcome.guide.raid.hint": "初めてのボス。ソロでもOK：自己復活が1回あるよ。",
   "welcome.guide.wear.title": "初めての報酬を装備",
   "welcome.guide.wear.hint":
-    "Cragmuffから登場演出がもらえるよ。衣装で装備してね。",
+    "Cragmuffから登場演出がもらえるよ。「着替え」で装備してね。",
   "welcome.guide.lead":
     "数分でゲームの中身をチェック。順番は自由、スキップもOK。",
   "welcome.guide.leadDone":
@@ -189,7 +207,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "はじめてガイド · {count}/{total} 完了",
   "welcome.tour.play.title": "「対戦」でバトル開始",
   "welcome.tour.play.text":
-    "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、Bot、部屋、ボスレイド、Spire、練習。",
+    "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、ボット、部屋、ボスレイド、Spire、練習。",
   "welcome.tour.rail.title": "ほかは全部ここ",
   "welcome.tour.rail.text":
     "キャラ（全スキルとスキン）、ショップ、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
@@ -221,7 +239,7 @@ const lines: Lines<typeof welcome> = {
     "1v1と2v2は{bestOf}本勝負：先に{rounds}ラウンド取った方の勝ち。乱戦は先に{rounds}勝した人の勝ち、何ラウンドかかってもOK。1ラウンドは最大{minutes}分。",
   "welcome.help.play.title": "「対戦」を押す",
   "welcome.help.play.text":
-    "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習Botを用意するよ。",
+    "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習ボットを用意するよ。",
   "welcome.help.fighter.title": "キャラを選ぶ",
   "welcome.help.fighter.text":
     "キャラは{count}体。それぞれ通常攻撃、スキル3つ、必殺技を持ってるよ。ロビーの矢印で切り替え、キャラ画面で全スキルとコンボをチェック。",
@@ -263,10 +281,10 @@ const lines: Lines<typeof welcome> = {
     "「対戦」で始められるものぜんぶ。「対戦」の上のバーで選んでね。",
   "welcome.help.quick.title": "クイック対戦",
   "welcome.help.quick.text":
-    "ほかのプレイヤーと1v1。誰も探してなければ、待ってる間にBotと練習できるよ。",
+    "ほかのプレイヤーと1v1。誰も探してなければ、待ってる間にボットと練習できるよ。",
   "welcome.help.bots.title": "AI戦",
   "welcome.help.bots.text":
-    "かんたん・ふつう・むずかしいのBotと5本勝負。最初の2戦は短め：1ラウンド、次は2本先取。Bot戦でランクは変わらないよ。",
+    "かんたん・ふつう・むずかしいのボットと5本勝負。最初の2戦は短め：1ラウンド、次は2本先取。ボット戦でランクは変わらないよ。",
   "welcome.help.rooms.title": "プライベート部屋",
   "welcome.help.rooms.text":
     "1v1、2v2チーム、乱戦（3〜4人）。部屋コードをシェアすれば、フレンドが参加も観戦もできるよ。",
@@ -291,9 +309,9 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.ranks.title": "ランク",
   "welcome.help.ranks.text":
     "対人戦でレートが変わるよ。SproutからLegendまで登ろう：各段階の称号はずっとあなたのもの。",
-  "welcome.help.shop.title": "ショップと衣装",
+  "welcome.help.shop.title": "ショップと着替え",
   "welcome.help.shop.text":
-    "コインでスキンや見た目をゲット。持ってるもの（レイド報酬も）は衣装で装備してね。",
+    "コインでスキンや見た目をゲット。持ってるもの（レイド報酬も）は「着替え」で装備してね。",
   "welcome.help.social": "プラザとフレンド",
   "welcome.help.social.lead": "一緒に遊んでも、まったりしてもOK。",
   "welcome.help.plaza.title": "プラザ",
@@ -411,12 +429,12 @@ const lines: Lines<typeof welcome> = {
 
   "welcome.sent.kicker.signup": "あと少し",
   "welcome.sent.kicker.reset": "パスワード再設定",
-  "welcome.sent.kicker.change": "新しいメール",
+  "welcome.sent.kicker.change": "新しいアドレス",
   "welcome.sent.kicker.save": "アカウントを保存",
   "welcome.sent.kicker.unconfirmed": "まだ未確認",
   "welcome.sent.title.signup": "メールをチェック！",
   "welcome.sent.title.reset": "メールをチェック！",
-  "welcome.sent.title.change": "新しいメールを確認してね",
+  "welcome.sent.title.change": "新しいアドレスを確認してね",
   "welcome.sent.title.unconfirmed": "先にメールを確認してね",
   "welcome.sent.to.signup": "確認リンクを送ったよ：",
   "welcome.sent.to.reset":

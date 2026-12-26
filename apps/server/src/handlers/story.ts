@@ -117,7 +117,12 @@ export function registerStoryHandlers(
     if (rooms.size >= 500)
       return fail(cb, "The arena is busy. Please try again later.");
     const seed = randomInt(1, 2 ** 31);
-    const plan = storyRoomPlan(found.stage, request.encore === true, seed);
+    const plan = storyRoomPlan(
+      found.stage,
+      request.encore === true,
+      seed,
+      request.character,
+    );
     if (!storyRoomBuilt(plan))
       return fail(cb, "This story stage isn't ready to play yet.");
     let code: string;

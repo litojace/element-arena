@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
+import {
+  ARCADE_EVENTS,
+  arcadeCourtFor,
+} from "../../packages/shared/src/arcade";
+import { CROWN, RULES, type MutatorId } from "../../packages/shared/src/index";
 import { SPIRE_ZONES } from "../../packages/shared/src/spire";
 import { STORY_ALLY } from "../../packages/shared/src/story/allies";
 import {
   STORY_CHAPTERS,
+  storyCatalogProblems,
   storyStage,
 } from "../../packages/shared/src/story/catalog";
 import {
@@ -13,6 +18,7 @@ import {
 } from "../../packages/shared/src/story/room-plan";
 import { storySpireFloor } from "../../packages/shared/src/story/spire-floor";
 import type { StoryStage } from "../../packages/shared/src/story/types";
+import { testStage } from "../helpers/story-room";
 
 const stage = (id: string) => storyStage(id)!.stage;
 const every = STORY_CHAPTERS.flatMap((c) => c.stages);
@@ -34,7 +40,10 @@ describe("story room plans", () => {
           ).toBe(true);
         expect(plan.foes.every((f) => f.champion)).toBe(true);
         if (encore)
-          expect(plan.foes.every((f) => f.level === "hard")).toBe(true);
+          // Hard, but for a foe whose row says otherwise.
+          expect(plan.foes.map((f) => f.level)).toEqual(
+            s.foes.map((f) => f.encore ?? "hard"),
+          );
         expect(plan.allies.map((a) => a.champion)).toEqual(s.allies ?? []);
         expect(plan.allies.every((a) => a.level === STORY_ALLY.level)).toBe(
           true,
@@ -139,6 +148,116 @@ describe("story room plans", () => {
     expect(() =>
       storyRoomPlan({ ...stage("c1-t3"), place: { court: "classic" } }, false),
     ).toThrow(/Spire/);
+  });
+});
+
+describe("rules chapters 2–7 need", () => {
+  it("makes a foe the player's own champion, whoever they picked", () => {
+    const mirror = testStage({ foes: [{ champion: "you", level: "hard" }] });
+    for (const pick of ["tidefin", "lumoth"] as const)
+      expect(storyRoomPlan(mirror, false, 3, pick).foes[0].champion).toBe(pick);
+    expect(() => storyRoomPlan(mirror, false, 3)).toThrow(/pick/);
+    expect(
+      storyCatalogProblems([{ ...STORY_CHAPTERS[0]!, stages: [mirror] }]),
+    ).not.toContainEqual(expect.stringMatching(/champion/));
+  });
+
+  it("plays an Encore at its level, and a foe that names its own at that", () => {
+    const [first] = stage("c1-t1").foes;
+    const levels = (encore: boolean, own?: "normal") =>
+      storyRoomPlan(
+        {
+          ...stage("c1-t1"),
+          kind: "ffa",
+          foes: [first!, { ...first!, champion: "voltkit", encore: own }],
+        },
+        encore,
+      ).foes.map((f) => f.level);
+    expect(levels(true)).toEqual(["hard", "hard"]);
+    expect(levels(true, "normal")).toEqual(["hard", "normal"]);
+    // Only the Encore: the stage itself keeps the row's levels.
+    expect(levels(false, "normal")).toEqual(levels(false));
+  });
+
+  it("gives a foe its own health in the stage, never in its Encore", () => {
+    const [foe] = stage("c1-t1").foes;
+    const plan = (health: number | undefined, encore = false) =>
+      storyRoomPlan({ ...stage("c1-t1"), foes: [{ ...foe!, health }] }, encore)
+        .foes[0]!;
+    expect(plan(0.65).health).toBe(0.65);
+    expect(plan(0.65, true)).not.toHaveProperty("health");
+    expect(plan(undefined)).not.toHaveProperty("health");
+    for (const wrong of [0, 0.39, 2.1, 65, NaN])
+      expect(() => plan(wrong)).toThrow(/health is 0.4 to 2 times/);
+  });
+
+  it("gives a foe its Encore's own health there, never in the stage", () => {
+    const [foe] = stage("c1-t1").foes;
+    const plan = (own: Partial<typeof foe>, encore: boolean) =>
+      storyRoomPlan({ ...stage("c1-t1"), foes: [{ ...foe!, ...own }] }, encore)
+        .foes[0]!;
+    expect(plan({ encoreHealth: 1.1 }, true).health).toBe(1.1);
+    expect(plan({ encoreHealth: 1.1 }, false)).not.toHaveProperty("health");
+    const both = { health: 0.65, encoreHealth: 1.1 };
+    expect(plan(both, false).health).toBe(0.65);
+    expect(plan(both, true).health).toBe(1.1);
+    // Refused in either room, so a wrong row never waits for its Encore.
+    for (const encore of [false, true])
+      expect(() => plan({ encoreHealth: 2.1 }, encore)).toThrow(
+        /health is 0.4 to 2 times/,
+      );
+  });
+
+  it("has no Encore room for a stage without one", () => {
+    const once = { ...stage("c1-t1"), encore: null };
+    expect(storyRoomPlan(once, false).encore).toBe(false);
+    expect(() => storyRoomPlan(once, true)).toThrow(/has no Encore/);
+  });
+
+  it("carries a captain into a match room, and refuses one in a Spire room", () => {
+    const foes = [
+      { champion: "voltkit", level: "normal", echo: true, captain: true },
+      { champion: "auralynx", level: "normal", echo: true },
+    ] as const;
+    const teams = testStage({ kind: "teams", allies: ["coilemur"], foes });
+    expect(storyRoomPlan(teams, false).foes.map((f) => f.captain)).toEqual([
+      true,
+      undefined,
+    ]);
+    const waves = testStage({ kind: "waves", place: { spireZone: 7 }, foes });
+    expect(() => storyRoomPlan(waves, false)).toThrow(/captain/);
+  });
+
+  it("gives a Spire room the rules that change its fight, and refuses the rest", () => {
+    const waves = (id: MutatorId) =>
+      testStage({
+        kind: "waves",
+        place: { spireZone: 2 },
+        rules: [{ kind: "mutator", id }],
+      });
+    for (const id of ["speed", "orbs", "turbo", "glass"] as const)
+      expect(storyRoomPlan(waves(id), false).mutators).toEqual([id]);
+    for (const id of ["rush", "crown", "quick", "random"] as const)
+      expect(() => storyRoomPlan(waves(id), false)).toThrow(/does nothing/);
+  });
+
+  it("plays Crown Chase on the Sky Terrace, its hill clear of the court's edge", () => {
+    const chase = testStage({
+      kind: "ffa",
+      place: { court: "sky-terrace" },
+      rules: [{ kind: "arcade", event: "crown-chase" }],
+    });
+    expect(storyRoomPlan(chase, false)).toMatchObject({
+      room: "arcade",
+      court: "sky-terrace",
+      mutators: ["crown"],
+    });
+    const path = arcadeCourtFor("crown-chase", "sky-terrace")!.hillPath!;
+    expect(path.length).toBeGreaterThan(1);
+    for (const { x, y } of path) {
+      expect(Math.min(x, RULES.width - x)).toBeGreaterThan(CROWN.radius);
+      expect(Math.min(y, RULES.height - y)).toBeGreaterThan(CROWN.radius);
+    }
   });
 });
 

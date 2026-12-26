@@ -807,8 +807,9 @@ test("delete your account: type DELETE, a refusal says why, then you're signed o
     await start.click();
     await input.fill("delete");
     await page.keyboard.press("Enter");
-    await expect(panel.locator(".pf-delete-message")).toContainText(
-      "missing arena_delete_my_account",
+    // The server's note about its database is not for players.
+    await expect(panel.locator(".pf-delete-message")).toHaveText(
+      "Something went wrong. Please try again.",
     );
     await expect(page.locator("#account-profile")).toBeVisible();
     // Deleted: the card closes and you're signed out.

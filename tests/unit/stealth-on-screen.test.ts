@@ -11,6 +11,7 @@ import {
 const fighter = (id: string, x: number, stealth = false) =>
   ({
     id,
+    character: "voltkit",
     x,
     y: 0,
     hp: 100,
@@ -47,10 +48,15 @@ describe("a fighter in stealth on screen", () => {
         g = {
           fillStyle: () => g,
           fillPoints: (points: { x: number }[]) => (at.push(points[0].x), g),
+          lineStyle: () => g,
+          strokePoints: () => g,
         };
-      drawCarriedGems(g as unknown as Phaser.GameObjects.Graphics, me, [
+      drawCarriedGems(
+        g as unknown as Phaser.GameObjects.Graphics,
+        me,
         { ...p, gems: 2 },
-      ]);
+        { x: 0, feetY: 0 },
+      );
       return at.length;
     };
     expect(over(fighter("foe", 0))).toBe(2);

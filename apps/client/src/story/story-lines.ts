@@ -6,7 +6,12 @@
  * without them in its language files (i18n/areas/story/c<n>-en.ts…) fails
  * to compile here.
  */
-import { storyLineKey } from "../../../../packages/shared/src/story/lines";
+import {
+  beingRead,
+  hearStoryLine,
+  storyLineKey,
+  type HeardLine,
+} from "../../../../packages/shared/src/story/lines";
 import { t } from "../i18n";
 
 /** A server message in the player's language, when it is a story line. */
@@ -15,11 +20,8 @@ export function storyLine(message: string): string {
   return key ? t(`story.line.${key}`) : message;
 }
 
-/** How long a story line sent mid-fight stays in the callout row (s of the room's clock). */
-export const STORY_LINE_SECONDS = 3;
-
 /** The last story line heard, and the room's time it was first seen. */
-let heard: { message: string; at: number } | undefined;
+let heard: HeardLine | undefined;
 
 /**
  * The callout for a story line sent mid-fight (an ally's trick on cue): the
@@ -30,10 +32,8 @@ export function recentStoryLine(
   message: string,
   now: number,
 ): string | undefined {
-  if (!storyLineKey(message)) return undefined;
-  if (heard?.message !== message || now < heard.at)
-    heard = { message, at: now };
-  return now - heard.at < STORY_LINE_SECONDS ? storyLine(message) : undefined;
+  heard = hearStoryLine(heard, message, now);
+  return beingRead(heard, now) ? storyLine(message) : undefined;
 }
 
 /** Forget the last line heard (tests; a new room). */

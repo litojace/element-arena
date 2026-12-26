@@ -23,6 +23,8 @@ export const STORY_LINES = Object.assign(
   ...STORY_LINES_BY_CHAPTER,
 ) as AllOf<(typeof STORY_LINES_BY_CHAPTER)[number]>;
 export type StoryLineKey = keyof typeof STORY_LINES;
+/** A line's own words, as the server sends them. */
+export type StoryLine = (typeof STORY_LINES)[StoryLineKey];
 
 const BY_WORDS = new Map(
   (Object.entries(STORY_LINES) as [StoryLineKey, string][]).map(
@@ -32,3 +34,31 @@ const BY_WORDS = new Map(
 /** The key of a story line the server sent, or none for any other message. */
 export const storyLineKey = (message: string): StoryLineKey | undefined =>
   BY_WORDS.get(message);
+
+/**
+ * How long a story line said mid-fight is read for, in the raid's callout
+ * row (s of the room's clock): the client shows it that long
+ * (apps/client/src/story/story-lines.ts), and the room lets no news take its
+ * place meanwhile (apps/server/src/raid-news.ts).
+ */
+export const STORY_LINE_SECONDS = 3;
+
+/** The story line a room's callout row holds, and when it was first there. */
+export interface HeardLine {
+  message: string;
+  at: number;
+}
+/** The line heard once the row holds `message`: none when that is no story line. */
+export function hearStoryLine(
+  heard: HeardLine | undefined,
+  message: string,
+  now: number,
+): HeardLine | undefined {
+  if (!storyLineKey(message)) return undefined;
+  return heard?.message === message && now >= heard.at
+    ? heard
+    : { message, at: now };
+}
+/** Whether a line heard is still being read. */
+export const beingRead = (heard: HeardLine | undefined, now: number) =>
+  !!heard && now - heard.at < STORY_LINE_SECONDS;

@@ -170,9 +170,9 @@ it("renders unavailable storage honestly and offers every new mode", () => {
     expect(html.match(/data-ui-jtab=/g)).toHaveLength(3);
   }
   expect(journeyHtml("arcade", undefined)).toContain("arcade-bot");
-  // A database without migration 022 says so; the arcade still plays.
+  // A reply without the journey: a line for players; the arcade still plays.
   expect(journeyHtml("season", { balance: 0, owned: [] })).toContain(
-    "022_player_journey.sql",
+    "Your levels and season got lost on the way.",
   );
   expect(resultXp(undefined, "x")).toBe("");
 });

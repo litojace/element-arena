@@ -6,7 +6,7 @@ import {
 } from "../../../packages/shared/src/raid-prismatail";
 import { setHudStyle } from "./hud-dom";
 import { t } from "./i18n";
-import { TurnMirrorPress } from "./battle/turn-mirror-press";
+import { turnMirrorTaps } from "./battle/turn-mirror-taps";
 
 /**
  * Touch screens (owner, 24 Nov and 22 Dec 2026): the pair stands round Dash,
@@ -30,12 +30,29 @@ export const prismCourt = (state: Snapshot) =>
   state.raid?.boss === "prismatail" &&
   (!state.raid.spire || state.raid.spire.kind === "boss");
 let lookingAway = false;
-const turning = new TurnMirrorPress();
-/** Input assistance stays local; the server still resolves the real aim and attack. */
+/** Who can turn which mirror right now: the button's next tap. */
+let inReach: { raider: string; mirror: number } | undefined;
+/** The nearest mirror this raider can turn. */
+function mirrorInReach(state: Snapshot, me: Fighter) {
+  let nearest = -1,
+    least = Infinity;
+  state.raid?.mirrors?.forEach((m, i) => {
+    const far = Math.hypot(m.x - me.x, m.y - me.y);
+    if (far >= least || !prismMirrorNear(m, me)) return;
+    nearest = i;
+    least = far;
+  });
+  return nearest < 0 ? undefined : { raider: me.id, mirror: nearest };
+}
+function tapTurnMirror() {
+  if (inReach)
+    turnMirrorTaps.tap(inReach.raider, inReach.mirror, performance.now());
+}
+/** Look away's aim: input assistance stays local, the server resolves it. */
 export function prismatailAim(state: Snapshot, me: Fighter) {
   if (state.phase !== "playing" || !prismCourt(state) || me.hp <= 0) {
     lookingAway = false;
-    turning.stop();
+    turnMirrorTaps.clear();
     return;
   }
   if (lookingAway) {
@@ -46,14 +63,6 @@ export function prismatailAim(state: Snapshot, me: Fighter) {
         y: me.y + (me.y - boss.y),
         basic: false,
       };
-  }
-  if (turning.step(performance.now(), me, state.time)) {
-    const mirror = [...(state.raid?.mirrors ?? [])].sort(
-      (a, b) =>
-        Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y),
-    )[0];
-    if (mirror && prismMirrorNear(mirror, me))
-      return { ...mirror, basic: true };
   }
 }
 export function renderPrismatailControls(
@@ -84,15 +93,23 @@ export function renderPrismatailControls(
       .querySelector("[data-prism-away]")
       ?.setAttribute("aria-pressed", "false");
     lookingAway = false;
-    turning.stop();
+    inReach = undefined;
+    turnMirrorTaps.clear();
     return;
   }
   if (!panel.childElementCount) {
     panel.innerHTML =
       `<button type="button" data-prism-turn aria-label="${t("battle.prism.turn")}" title="${t("battle.prism.turn.title")}"><span class="prism-icon">${ICON.turn}</span> ${t("battle.prism.turn")}</button>` +
       `<button type="button" data-prism-away aria-label="${t("battle.prism.away")}" aria-pressed="false" title="${t("battle.prism.away.title")}"><span class="prism-icon">${ICON.away}</span> ${t("battle.prism.away")}</button>`;
-    panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!.onclick = () =>
-      turning.tap();
+    const turn = panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!;
+    // On the touch, not the release. Its click then says nothing new; one
+    // without a pointer (detail 0) is the keyboard's or a screen reader's.
+    turn.onpointerdown = (e) => {
+      if (e.button === 0) tapTurnMirror();
+    };
+    turn.onclick = (e) => {
+      if (e.detail === 0) tapTurnMirror();
+    };
     const away = panel.querySelector<HTMLButtonElement>("[data-prism-away]")!;
     let hold: AbortController | undefined;
     const release = () => {
@@ -152,15 +169,16 @@ export function renderPrismatailControls(
     };
     away.onkeyup = release;
   }
-  const nearby = state.raid!.mirrors?.some((m) => prismMirrorNear(m, me));
+  inReach = mirrorInReach(state, me);
+  turnMirrorTaps.settle(me.id, state.raid!.mirrorTurns, performance.now());
   const turn = panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!;
   const away = panel.querySelector<HTMLButtonElement>("[data-prism-away]")!;
-  turn.disabled = !nearby;
+  turn.disabled = !inReach;
   const glare = state.raid!.warnings.find((w) => w.kind === "glare");
   panel.classList.toggle("glare-warning", !!glare);
   // Both always show; each lights up when it matters (Look away also while
   // held).
-  turn.toggleAttribute("data-ready", !!nearby);
+  turn.toggleAttribute("data-ready", !!inReach);
   away.toggleAttribute("data-ready", !!glare || lookingAway);
   // How far Glare has wound up (0 to 1): the ring round Look away.
   const start = glare?.startedAt ?? glare?.at;

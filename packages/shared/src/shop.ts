@@ -334,14 +334,14 @@ export const SKY_PIRATE_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sky-pirates",
   description:
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a treasure victory",
+    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
 }));
 
 /**
  * Hồn Việt (Legendary): Vietnamese heritage, each champion a figure of its
  * own (Trung Thu lanterns, Thánh Gióng, quan họ, Kim Quy, hát bội...), with
  * embroidery, lanterns and lacquer that give off light, props of its story,
- * a drum landing, a lantern victory and a motif of its own.
+ * a drum landing, a water-puppet victory and a motif of its own.
  */
 export const HON_VIET_NAMES = {
   voltkit: "Đèn Ông Sao",
@@ -372,7 +372,7 @@ export const HON_VIET_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "hon-viet",
   description:
-    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
 }));
 
 /**
@@ -483,7 +483,7 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "stars-stripes",
   description:
-    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
 }));
 
 /**
@@ -635,7 +635,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
  * Sun Dynasty (Legendary): a desert kingdom in gold and lapis, a figure of
  * its court for every champion (the Sun Sovereign, a falcon herald, a royal
  * astronomer, an obelisk builder, a moon vizier...), with a sun-mosaic
- * landing, a winged-sunrise victory and a motif of its own.
+ * landing, a winged-sun victory and a motif of its own.
  */
 export const SUN_DYNASTY_NAMES = {
   voltkit: "Storm Charioteer",
@@ -666,7 +666,7 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sun-dynasty",
   description:
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
 }));
 
 /**
@@ -716,7 +716,7 @@ export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
  * own (a Jeju haenyeo diver, a farmers' band sangmo dancer, a Joseon
  * scholar, a dokkaebi, a kimjang day, a fan dancer...), in hanbok with a
  * glowing norigae or lantern, props of its story, a landing on a bojagi
- * patchwork and a victory of sangmo ribbons. Names in Revised
+ * patchwork and a victory of knotted silk cords. Names in Revised
  * Romanization, so Poster's own faces draw them in every language.
  */
 export const ARIRANG_NAMES = {
@@ -748,7 +748,7 @@ export const ARIRANG_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "arirang",
   description:
-    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a silk-knot victory",
 }));
 
 /**
@@ -1883,8 +1883,8 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "candy",
     [
-      ["Sprinkle aura", "A ring of rainbow sprinkles"],
-      ["Gift-box entrance", "Pop out of a gift box"],
+      ["Sprinkle aura", "A giant pink donut to stand in, sprinkles and all"],
+      ["Gift-box entrance", "The box unwraps itself. The gift? You."],
       ["Cookie frame", "A frosted-cookie border"],
       ["Cake victory", "A confetti cake bursts behind you"],
     ],
@@ -1892,7 +1892,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "galaxy",
     [
-      ["Nebula aura", "A slow, glowing nebula ring"],
+      ["Nebula aura", "Your own spiral galaxy, planet and moon included"],
       ["Star-tunnel entrance", "Warp in through a tunnel of stars"],
       ["Planet-ring frame", "A border with a ringed planet"],
       ["Supernova victory", "A supernova blooms behind you"],
@@ -1901,7 +1901,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "retro",
     [
-      ["Pixel-heart aura", "A ring of pixel hearts"],
+      ["Pixel-heart aura", "Chunky pixel hearts hop around you, one by one"],
       ["Player One entrance", "A blocky pixel spawn"],
       ["Cartridge frame", "A game-cartridge border"],
       ["Level Up victory", "LEVEL UP! in big pixels"],
@@ -1910,7 +1910,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "festival",
     [
-      ["Lantern aura", "Floating paper lanterns"],
+      ["Lantern aura", "Four silk lanterns float around you, glowing warm"],
       ["Firecracker entrance", "Arrive with a firecracker pop"],
       ["Tassel frame", "A knot-and-tassel border"],
       ["Fireworks victory", "A fireworks finale"],
@@ -1919,7 +1919,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "garden",
     [
-      ["Petal aura", "A ring of drifting petals"],
+      ["Petal aura", "Two blossoming branches curl around your feet"],
       ["Bloom entrance", "Bloom out of a flower"],
       ["Vine frame", "A leafy vine border"],
       ["Flower-shower victory", "Flowers rain down around you"],
@@ -1928,7 +1928,10 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "winter",
     [
-      ["Snowflake aura", "A ring of snowflakes"],
+      [
+        "Snowflake aura",
+        "One giant ice crystal, little snowflakes circling above",
+      ],
       ["Flurry entrance", "Arrive in a snow flurry"],
       ["Icicle frame", "An icicle border"],
       ["Snow-globe victory", "A snow globe shakes around you"],
@@ -1937,7 +1940,10 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "seaside",
     [
-      ["Seashell aura", "Shells and starfish circle on a ring of foam"],
+      [
+        "Seashell aura",
+        "A little wave at your feet, shells and starfish aboard",
+      ],
       ["Sandcastle entrance", "Burst out of a sandcastle"],
       ["Shell frame", "A rope border of shells and a starfish"],
       ["Sunset victory", "The sun sets over the waves behind you"],
@@ -1946,16 +1952,19 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
   [
     "steamworks",
     [
-      ["Gear aura", "Brass gears turn around a clock face"],
+      ["Gear aura", "A brass clock on the floor, cogs rolling around its rim"],
       ["Wind-up entrance", "Arrive in a puff of steam and cogs"],
       ["Cog frame", "A toothed brass border with a wind-up key"],
-      ["Clock-tower victory", "A great clock strikes twelve behind you"],
+      ["Clock-tower victory", "A great clock strikes twelve beside you"],
     ],
   ],
   [
     "borealis",
     [
-      ["Northern-lights aura", "Curtains of light rise around you"],
+      [
+        "Northern-lights aura",
+        "An ice floe wrapped in a curtain of northern lights",
+      ],
       ["Skyfall entrance", "Ribbons of light fall from the sky"],
       ["Polar-star frame", "A night-sky border under a ribbon of light"],
       ["Sky-curtain victory", "The whole sky ripples with light behind you"],
@@ -2026,14 +2035,14 @@ const LOOK_SINGLES: [
     "aura",
     0,
     "Firefly aura",
-    "Fireflies drift around you, blinking gold",
+    "A ring of meadow grass, mushrooms and fireflies",
   ],
   [
     "crystal-aura",
     "aura",
     1,
     "Crystal aura",
-    "Violet crystals orbit you and catch the light",
+    "A crown of violet and ice-blue crystals at your feet",
   ],
   [
     "bubble-entrance",
@@ -2082,14 +2091,14 @@ const LOOK_SINGLES: [
     "aura",
     0,
     "Music aura",
-    "Music notes bop around you to the beat",
+    "A record spins under you, notes hopping to the beat",
   ],
   [
     "rune-aura",
     "aura",
     1,
     "Rune aura",
-    "A circle of glowing runes turns beneath you",
+    "Floating stone tiles, their runes lighting up in turn",
   ],
   [
     "smoke-entrance",
@@ -2110,7 +2119,7 @@ const LOOK_SINGLES: [
     "victory",
     0,
     "Balloon victory",
-    "Balloons float up behind you",
+    "Balloons float up beside you",
   ],
   [
     "disco-victory",

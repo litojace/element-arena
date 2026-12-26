@@ -45,7 +45,7 @@ import {
   ASCENDANT_SNOOZAKU as A,
   DREAM_RUNES,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   SOMNARA as S,
   ascendantSnoozakuPattern,
   isAscendant,
@@ -1174,7 +1174,7 @@ export class AscendantSnoozakuArena extends AscendantSnoozakuRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetSnoozeReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

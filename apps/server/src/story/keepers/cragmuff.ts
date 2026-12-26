@@ -17,7 +17,6 @@
 import {
   RULES,
   blankInput,
-  blocked,
   skillReady,
   normalize,
   type Fighter,
@@ -32,7 +31,14 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "../../raid-story.js";
-import { near, say, unstick, walkRound, walkTo } from "./ally-moves.js";
+import {
+  freeFromWalls,
+  near,
+  say,
+  standEveryone,
+  walkRound,
+  walkTo,
+} from "./ally-moves.js";
 import type { StoryKeeper } from "./keeper.js";
 
 /** The phase's numbers, from the design (03-chapter-1.md, "T8"). */
@@ -123,19 +129,12 @@ export function holdTheMountain(
       // The fight's closing ring (chapter 3 at peril 3) stops with it: no
       // warning but the circle (03-chapter-1.md, "It stops").
       ctx.arena.raid.closingRadius = undefined;
-      // The fighting stops: whoever is down gets up (nobody kneels to
-      // revive in this phase, and it waits for the player on their feet).
-      for (const p of ctx.arena.heroes())
-        if (p.hp <= 0) ctx.arena.standUp(p, n.standsAt);
+      standEveryone(ctx.arena, n.standsAt);
     },
     step(ctx, dt) {
       const { arena, boss } = ctx;
       if (!boss) return;
-      // A raider caught inside a pillar (one that stood again at a chapter
-      // change) can't walk out on its own: step it to the nearest open spot,
-      // or the beat would wait forever.
-      arena.walls();
-      for (const p of arena.heroes()) if (blocked(p.x, p.y)) unstick(p);
+      freeFromWalls(arena);
       const far = Math.hypot(n.brace.x - boss.x, n.brace.y - boss.y);
       if (far > 4) {
         // It turns its back and walks to its spot.
@@ -214,11 +213,12 @@ export const nudgeLine = (tries: number) =>
  * The line on the first Shared Meteor of each raid chapter that has one,
  * in order (03-chapter-1.md, "T8": the meteor comes back, and the allies
  * make room a little more each time). Cragmuff's first chapter has none
- * (`raidPattern`), so the first line is chapter 2's, on Terradon.
+ * (`raidPattern`), so the first line is chapter 2's, on Terradon. An ally who
+ * is down says nothing: its line is left out, never said by nobody.
  */
-export const METEOR_LINES: readonly string[] = [
-  STORY_LINES.meteorShare,
-  STORY_LINES.meteorSquish,
+const METEOR_LINES: readonly { by: Fighter["character"]; line: string }[] = [
+  { by: "terradon", line: STORY_LINES.meteorShare },
+  { by: "wombolder", line: STORY_LINES.meteorSquish },
 ];
 /** Who the stage's first Shared Meteor marks, while you watch. */
 const FIRST_METEOR_ON = "terradon";
@@ -227,28 +227,40 @@ const FIRST_METEOR_ON = "terradon";
  * Cragmuff's story cues before its phase: the stage's first Shared Meteor
  * lands on Terradon (the mechanic is a story beat before it is a rule),
  * and each raid chapter's first one has its line (METEOR_LINES, in order).
+ *
+ * The first line is Terradon's own, about the meteor on it, so it waits for
+ * that meteor: one that comes while Terradon is down marks whoever the raid
+ * picks and passes without a line, and the first that does mark Terradon
+ * has it (the issue #1673, 24 Dec: Terradon, down, "said" it of a meteor on
+ * somebody else).
  */
 export function cragmuffCues(
   _playerId: string,
   allies: readonly string[],
 ): RaidStoryCues {
-  let shared = false;
+  /** A Shared Meteor has marked Terradon, and its line is said. */
+  let marked = false;
   const lined = new Set<number>();
+  /** The ally who is this champion, if it is on its feet. */
+  const standing = (among: readonly Fighter[], who: Fighter["character"]) =>
+    among.find((p) => allies.includes(p.id) && p.character === who && p.hp > 0);
   return {
-    target(ctx, kind, alive) {
-      if (kind !== "share" || shared) return undefined;
-      return alive.find(
-        (p) =>
-          allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
-      );
+    target(_ctx, kind, alive) {
+      if (kind !== "share" || marked) return undefined;
+      return standing(alive, FIRST_METEOR_ON);
     },
-    shared(ctx) {
-      shared = true;
+    shared(ctx, w) {
       const chapter = ctx.arena.raid.phase;
-      if (lined.has(chapter)) return;
-      const line = METEOR_LINES[lined.size];
+      const raiders = ctx.arena.heroes();
+      if (!marked) {
+        const on = standing(raiders, FIRST_METEOR_ON);
+        if (!on || on.id !== w.targetId) return;
+        marked = true;
+      } else if (lined.has(chapter)) return;
+      const said = METEOR_LINES[lined.size];
       lined.add(chapter);
-      if (line) ctx.arena.raid.message = line;
+      if (said && standing(raiders, said.by))
+        ctx.arena.raid.message = said.line;
     },
   };
 }

@@ -74,10 +74,11 @@ it("every boss frame's stars, tier label and thumbnail agree at each tier bounda
         `data-frame-stars="${stars}" data-tier="${expected}"`,
       );
       const tile = body.slice(body.indexOf(`data-ui-item="${item.id}"`));
-      expect(tile).toContain(
-        `${"★".repeat(stars)}${"☆".repeat(5 - stars)} · Boss reward`,
-      );
       expect(tile).toContain(`>${TIER_NAMES[expected]}</span>`);
+      // The stars, once: the row on the picture, not in the words too.
+      expect(tile.match(/★+☆*/g) ?? []).toEqual(
+        stars ? ["★".repeat(stars) + "☆".repeat(5 - stars)] : [],
+      );
     }
   }
 });

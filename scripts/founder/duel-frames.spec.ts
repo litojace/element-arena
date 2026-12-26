@@ -42,8 +42,7 @@ for (const [id, name] of AURAS.filter(([i]) => !ONLY || i === ONLY))
     const page = await context.newPage();
     await page.route(/\/skins\/collection-fx\.ts(?:\?|$)/, async (route) => {
       const response = await route.fetch();
-      const marker =
-        "if (drawRaidAura(g, id, x, y, now, reduced, front, flat, lift)) return true;";
+      const marker = "return drawAura(id, ";
       await route.fulfill({
         response,
         body: (await response.text()).replace(

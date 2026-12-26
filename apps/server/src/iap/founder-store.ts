@@ -29,6 +29,12 @@ export interface FounderStore {
    * else's (migration 20261218180000). Nothing ever moves to the caller.
    */
   grant(purchase: VerifiedPurchase, caller: string | null): Promise<StoreGrant>;
+  /**
+   * Whether the player's app hears of this purchase for the first time: true
+   * once per purchase, for its buyer alone, however it was granted
+   * (migration 20261224210000). Grants nothing.
+   */
+  tell(purchase: VerifiedPurchase, playerId: string): Promise<boolean>;
   revoke(r: StoreRevocation): Promise<RevokeResult>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
@@ -78,6 +84,14 @@ export function supabaseFounderStore(): FounderStore | undefined {
           },
         }),
       ),
+    tell: async (p, playerId) =>
+      (await rpc("arena_iap_founder_tell", {
+        p: {
+          store: p.store,
+          transactionId: p.transactionId,
+          player: playerId,
+        },
+      })) === true,
     revoke: async (r) =>
       (await rpc("arena_iap_founder_revoke", {
         p: { store: r.store, transactionId: r.transactionId },

@@ -124,6 +124,8 @@ export interface Figure extends PlazaViewState, Wearer {
   img: FighterImage;
   pet?: ReturnType<typeof petFor>;
   emote: string | null;
+  /** The comic sticker shown in place of `emote`, its stand-in. */
+  sticker?: string | null;
   emoteT: number;
   emoteIdx?: number;
   sp: number;

@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { EMBERWING } from "../../../packages/shared/src/raid-emberwing";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { raidGuideSprite } from "./raid-guide-sprites";
 import { raidCrest } from "./raid-crests";
@@ -136,7 +137,7 @@ export function raidGuideScene(
       )
       .join(
         "",
-      )}${hero(24, 60, "brazier")}<text x="110" y="128">${t("raid.art.standInside")}</text>`;
+      )}${hero(24, 60, "brazier")}<text x="110" y="128">${t("raid.art.standInside", { s: EMBERWING.lightSeconds })}</text>`;
   if (kind === "ground-bird")
     art = `<g transform="translate(65 52) scale(.75)">${raidGuideSprite("emberwing")}</g><path d="M110 42v50m-8-9 8 9 8-9" stroke="#ffcf91" stroke-width="3" fill="none"/>${hero(151, 65, "fire")}<text x="110" y="128">${t("raid.art.allLit")}</text>`;
   if (kind === "heat-spread")

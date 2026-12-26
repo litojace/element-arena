@@ -1,0 +1,33 @@
+/*
+ * A story stage's three stars across its Reveal (story/stage-stars.ts): one
+ * small row, each star before its goal. No box: they are only read.
+ */
+:root[data-ui="poster"] .story-stars {
+  display: flex;
+  justify-content: center;
+  gap: 4px 22px;
+  margin: 6px auto 0;
+  padding: 0;
+  color: var(--paper);
+  font: 600 calc(13px * var(--text-scale, 1)) / 1.25 var(--font-body);
+  list-style: none;
+}
+:root[data-ui="poster"] .story-stars li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .story-stars svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+@media (max-height: 460px) {
+  :root[data-ui="poster"] .story-stars {
+    gap: 4px 14px;
+    margin-top: 5px;
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+}

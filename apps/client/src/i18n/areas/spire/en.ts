@@ -450,7 +450,7 @@ export const spire = {
     "Echo Captain Halcyra · reinforcements and prism lances",
   "spire.floor.50.description": "New attacks: Eclipse, Umbral Prism",
   "spire.floor.55.description":
-    "Echo Captain Cindrake · reinforcements and an ember dive",
+    "Echo Captain Cindrake · reinforcements and a Dive Bomb",
   "spire.floor.60.description": "New attacks: Snuffing Gale, Bound Wicks",
   "spire.floor.65.description":
     "Echo Captain Coilemur · reinforcements and polarity marks",
@@ -516,10 +516,10 @@ export const spire = {
   "spire.mechanic.lances.hint":
     "three red lanes fan out from the captain, one on you: sidestep into a gap before they fire",
   "spire.mechanic.lances.cue": "Prism Lances — sidestep the red lane!",
-  "spire.mechanic.dive.borrowed": "Lumiwick's ember dive",
+  "spire.mechanic.dive.borrowed": "Lumiwick's Dive Bomb",
   "spire.mechanic.dive.hint":
     "the captain locks a red lane through you and dives down it: step out of the lane before it goes",
-  "spire.mechanic.dive.cue": "Ember Dive — step out of the red lane!",
+  "spire.mechanic.dive.cue": "Dive Bomb — step out of the red lane!",
   "spire.mechanic.polarity.borrowed": "the Storm Twins' polarity",
   "spire.mechanic.polarity.hint":
     "everyone is marked + or −: stand by an opposite sign (alone, step on the opposite pad) before it discharges",

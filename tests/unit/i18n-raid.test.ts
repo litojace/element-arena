@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { raidData } from "../../apps/client/src/i18n/areas/raid/data-en";
 import {
@@ -12,8 +12,17 @@ import {
   raidChapters,
   raidPerksOf,
   raidPingLabel,
+  riteGrowth,
+  riteValue,
   type RaidPingKind,
 } from "../../packages/shared/src/raid";
+import { CHARACTERS, type CharacterId } from "../../packages/shared/src/index";
+import { EMBERWING } from "../../packages/shared/src/raid-emberwing";
+import { meters } from "../../packages/shared/src/units";
+import { setLocale } from "../../apps/client/src/i18n";
+import { raidGuideScene } from "../../apps/client/src/raid-guide-art";
+import { raidRiteBuffPicture } from "../../apps/client/src/raid-rite-art";
+import { raidPerk } from "../../apps/client/src/raid-words";
 import {
   DREAM_RUNE_NAMES,
   SOMNARA,
@@ -110,8 +119,19 @@ describe("raid lines follow the shared data", () => {
         skills.add(perk.skill);
       }
     expect(keys("raid.perk.").sort()).toEqual(perks.sort());
-    for (const s of skills) expect(en[`raid.skill.${slug(s)}`], s).toBe(s);
-    expect(keys("raid.skill.")).toHaveLength(skills.size);
+    // A skill is called what its button calls it, never by a copy that can
+    // drift from it (15 did in Vietnamese). Only what isn't one skill (an
+    // element's nature, a pair of skills) has a line here.
+    const buttons = new Set(
+      Object.values(CHARACTERS).flatMap((c) =>
+        [c.basic, ...c.skills].map((a) => a.name),
+      ),
+    );
+    const others = [...skills].filter((s) => !buttons.has(s));
+    expect(keys("raid.skill.").sort()).toEqual(
+      others.map((s) => `raid.skill.${slug(s)}`).sort(),
+    );
+    for (const s of others) expect(en[`raid.skill.${slug(s)}`], s).toBe(s);
   });
 
   it("has every reward's name, description and goal", () => {
@@ -227,4 +247,52 @@ describe("raid lines follow the shared data", () => {
       }
     }
   });
+
+  it("says Lumiwick's own numbers: the brazier's seconds, three groundings", () => {
+    const { lightSeconds, permanentGround } = EMBERWING;
+    expect(raidGuideScene("braziers", "voltkit")).toContain(
+      `STAND INSIDE · ${lightSeconds}s`,
+    );
+    expect(permanentGround.after).toBe(3);
+    expect(raidChapters("emberwing")[2].objective).toContain("three times");
+  });
+
+  it("shows Polished's reach in meters, as its own words do", () => {
+    const reach = meters(riteValue("polished", 1));
+    expect(RAID_RITES.polished.text).toContain(reach);
+    expect(raidRiteBuffPicture("polished")).toContain(`+${reach}`);
+    expect(riteGrowth("polished")).toBe("1.2 m → 1.6 m → 2 m");
+    for (const lines of Object.values(MESSAGES))
+      expect(lines["raid.buff.polished.unit"]).not.toMatch(/px/i);
+  });
+
+  it("tells players to wait for the words the fight shows", () => {
+    for (const [locale, lines] of Object.entries(MESSAGES))
+      expect(
+        lines["raid.how.prismatail.3.action"].toLocaleLowerCase(),
+        locale,
+      ).toContain(lines["raid.hud.heartExposed"].toLocaleLowerCase());
+  });
+});
+
+describe("a raid trick's skill", () => {
+  afterEach(() => setLocale("en"));
+  for (const [locale, lines] of Object.entries(MESSAGES))
+    it(`is called what its button calls it in ${locale}`, async () => {
+      await setLocale(locale as keyof typeof MESSAGES);
+      const names = lines as Record<string, string>;
+      const byName = new Map(
+        Object.values(CHARACTERS).flatMap((c) =>
+          [c.basic, ...c.skills].map((a) => [a.name, a.id] as const),
+        ),
+      );
+      for (const boss of RAID_BOSS_ORDER)
+        for (const [fighter, perk] of Object.entries(raidPerksOf(boss))) {
+          const id = perk && byName.get(perk.skill);
+          if (id)
+            expect(raidPerk(boss, fighter as CharacterId)!.skill).toBe(
+              names[`skills.name.${id}`],
+            );
+        }
+    });
 });

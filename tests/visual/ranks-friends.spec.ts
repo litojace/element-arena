@@ -835,6 +835,8 @@ test("Friends with nobody yet, and with fifty friends", async ({
           await expect(sheet.locator(".ui-empty")).toContainText(
             "No friends yet",
           );
+          // Two boxes read one after the other: only once the sheet is still.
+          await settled(page, ".friends-sheet");
           await boxCentred(
             page,
             ".fr-scroll .ui-empty b",

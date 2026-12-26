@@ -226,6 +226,7 @@
   color: var(--ui-dim);
 }
 :root[data-ui="poster"] .item-preview .ip-progress-line b {
+  flex: none;
   color: var(--ui-text);
   font-variant-numeric: tabular-nums;
 }

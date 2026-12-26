@@ -85,21 +85,24 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
   "retro-entrance": { top: 280 },
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },
-  dreamdrift: { x: 120 },
-  firefall: { x: 160, top: 380 },
-  "lightning-strike": { top: 200 },
-  riptide: { x: 175, top: 125 },
   shadowstep: { x: 160, top: 260 },
-  mountainborn: { x: 120 },
-  sunburst: { x: 155, top: 250 },
 };
-/** The room a signature scene needs: its own `reach`, at the stage's scale. */
-function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
+/** Air between a scene's ink and the canvas's edge, in the framing's pixels. */
+const SCENE_EDGE = 8;
+interface SceneReach {
+  reach: { w: number; h: number; feet: number };
+}
+/**
+ * The room a signature scene needs: its own `reach`, at the stage's scale,
+ * and a little air. Some scenes fill their reach to the last hair (Wind-up's
+ * small cog), and ink on the canvas's edge reads as cut.
+ */
+function scenePad(scene?: SceneReach) {
   if (!scene) return undefined;
   const { w, h, feet } = scene.reach,
     { width, height, y, scale } = SELECTION_PREVIEW,
     past = (reach: number, room: number) =>
-      Math.max(0, Math.ceil(reach * scale - room));
+      Math.max(0, Math.ceil(reach * scale + SCENE_EDGE - room));
   return {
     x: past(w / 2, width / 2),
     top: past(h * feet, y),
@@ -110,21 +113,18 @@ function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
 export interface PlayedLook {
   entrance?: string | null;
   victory?: string | null;
+  /** The scene its skin brings of its own (skins/own-scene.ts). */
+  own?: SceneReach;
 }
 /**
- * The Lobby's stage (lobby-screen.ts): the selection framing with room
- * around the fighter (`moves`: the one in the middle, which a tap moves), so an entrance's arch or column of light plays in
- * full instead of being cut at the canvas's edge (owner, 5 Dec: "coi chừng
- * tướng bị lẹm chi tiết khi chuyển động"). The room fits what the fighter
- * wears: canvas pixels cost every frame, and a fighter without an entrance
- * needs little. The fighter stands where it does in SELECTION_PREVIEW (the
- * same world, the same centre across); the canvas sees `pad` more on each
- * side, and lobby.css grows its box by the same share (the rig writes the
- * pad on its stage: --pad-x, --pad-top, --pad-bottom), so the fighter keeps
- * its size and place.
+ * The room a fighter's Lobby stage needs for what it wears, so an entrance's
+ * arch or column of light plays in full instead of being cut at the canvas's
+ * edge (owner, 5 Dec: "coi chừng tướng bị lẹm chi tiết khi chuyển động").
+ * `moves`: the one in the middle, which a tap moves. With nothing worn, the
+ * room its own moves need.
  */
 export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
-  const { entrance, victory } = look,
+  const { entrance, victory, own } = look,
     rooms: Partial<LobbyPad>[] = [moves ? LOBBY_PAD_MOVES : LOBBY_PAD_BASE];
   if (entrance)
     rooms.push(
@@ -135,12 +135,23 @@ export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
   // A tap plays your fighter's victory; a friend in a seat never does.
   if (moves && victory)
     rooms.push(scenePad(SIGNATURE_VICTORIES[victory]) ?? {});
+  if (own) rooms.push(scenePad(own) ?? {});
   const most = (side: keyof LobbyPad) =>
     Math.max(...rooms.map((room) => room[side] ?? 0));
   return { x: most("x"), top: most("top"), bottom: most("bottom") };
 }
-export function lobbyFraming(look: PlayedLook = {}, moves = false) {
-  const pad = lobbyPad(look, moves);
+/**
+ * The Lobby's stage (lobby-screen.ts): the selection framing with room for
+ * the fighter's own moves. What it wears isn't in it: canvas pixels cost
+ * every frame, and a scene plays on a canvas of its own
+ * (scene-canvas.ts). The fighter stands where it does in SELECTION_PREVIEW
+ * (the same world, the same centre across); the canvas sees `pad` more on
+ * each side, and lobby.css grows its box by the same share (the rig writes
+ * the pad on its stage: --pad-x, --pad-top, --pad-bottom), so the fighter
+ * keeps its size and place.
+ */
+export function lobbyFraming(moves = false) {
+  const pad = lobbyPad({}, moves);
   return {
     ...SELECTION_PREVIEW,
     width: SELECTION_PREVIEW.width + 2 * pad.x,
@@ -149,12 +160,95 @@ export function lobbyFraming(look: PlayedLook = {}, moves = false) {
     pad,
   };
 }
+/** What a Lobby canvas with this much room sees, in the rig's world. */
+export function lobbyBounds(pad: LobbyPad) {
+  return {
+    x0: -pad.x,
+    x1: SELECTION_PREVIEW.width + pad.x,
+    y0: -pad.top,
+    y1: SELECTION_PREVIEW.height + pad.bottom,
+  };
+}
 
 export function previewZoom(action: string) {
   // Room for what plays around the fighter (an ultimate's sword or sun).
   return action === "entrance" || action === "victory" || action === "ultimate"
     ? 0.78
     : 1;
+}
+
+/**
+ * The most canvas pixels a preview draws: the Lobby's champion at 2× on a
+ * 13" iPad, the largest screen it fills, with its room for a move (4.2
+ * million). A bigger stage, on a 4K desktop, draws softer. So does a scene
+ * larger than this on its own canvas (sceneDensityFor).
+ */
+const PREVIEW_PIXEL_BUDGET = 4_500_000;
+/** A preview's canvas (px), and its pixels per framing pixel. */
+export interface PreviewCanvas {
+  width: number;
+  height: number;
+  resolution: number;
+}
+/**
+ * The canvas for a framing shown in `box` (CSS px) at `density`: exactly the
+ * screen's pixels there. One more or fewer, and the browser stretches the
+ * whole picture by it, which softens every line. A box a little off the
+ * framing's shape, as the Lobby's is, is filled whole, with a hair more of
+ * the scene at its sides; one of another shape holds the framing's own.
+ * Fewer pixels past the budget.
+ */
+export function previewCanvas(
+  framing: { width: number; height: number },
+  box: { width: number; height: number },
+  density: number,
+): PreviewCanvas {
+  const across = box.width / framing.width,
+    down = box.height / framing.height,
+    wanted = Math.min(across, down) * density,
+    most = Math.sqrt(PREVIEW_PIXEL_BUDGET / (framing.width * framing.height)),
+    drawn = density * Math.min(1, most / wanted);
+  const shape =
+    Math.abs(across / down - 1) < 0.02
+      ? box
+      : {
+          width: framing.width * Math.min(across, down),
+          height: framing.height * Math.min(across, down),
+        };
+  const width = Math.max(1, Math.round(shape.width * drawn)),
+    height = Math.max(1, Math.round(shape.height * drawn));
+  return {
+    width,
+    height,
+    resolution: Math.min(width / framing.width, height / framing.height),
+  };
+}
+/**
+ * How finely a worn scene is drawn on its own canvas (canvas pixels a CSS
+ * px; scene-canvas.ts): the screen's density, or what the pixel budget
+ * leaves a scene with this much room, the framing's pixels `unit` CSS px
+ * each. Judged on the whole scene, not on the part a screen shows, so a
+ * scene is as fine wherever its fighter stands.
+ */
+export function sceneDensityFor(
+  scene: LobbyPad,
+  unit: number,
+  density: number,
+) {
+  const width = (SELECTION_PREVIEW.width + 2 * scene.x) * unit,
+    height = (SELECTION_PREVIEW.height + scene.top + scene.bottom) * unit;
+  return Math.min(density, Math.sqrt(PREVIEW_PIXEL_BUDGET / (width * height)));
+}
+/**
+ * How finely a rig's parts are painted (texture pixels per art unit) where
+ * the rig, which draws an art unit at half its scale, stands `rigScale`
+ * canvas pixels tall per unit: as many as the canvas shows, in quarter
+ * steps up. Battles paint 1.
+ */
+export function previewTextureScale(rigScale: number) {
+  const wanted = rigScale * 0.5;
+  // A little stretch (the Shop's 1.05 at 1×) isn't worth more memory.
+  return wanted <= 1.1 ? 1 : Math.ceil(wanted * 4) / 4;
 }
 
 /** Full-height preview cameras reserve breathing room for ears and crests. */
@@ -237,6 +331,9 @@ export function stageSideRoom(host: Element, clip: Element | null) {
   const px = Math.min(feet - v.left, v.right - feet);
   return (Math.max(1, px) * SHOP_PREVIEW.width) / c.width;
 }
+/** Air between such an effect and the stage's edge, in rig units: ink on the
+ *  edge reads as cut. */
+const SIDE_AIR = 2;
 /**
  * The most the camera may zoom in for an effect `halfWidth` rig units to
  * either side of the fighter (a drawn entrance's reach: Rainbow's arch and
@@ -244,7 +341,9 @@ export function stageSideRoom(host: Element, clip: Element | null) {
  * 2026: on a small phone the arch's feet and clouds left the stage.
  */
 export function stageSideZoom(room: number, halfWidth = 0) {
-  return halfWidth > 0 ? room / (halfWidth * SHOP_PREVIEW.scale) : Infinity;
+  return halfWidth > 0
+    ? room / ((halfWidth + SIDE_AIR) * SHOP_PREVIEW.scale)
+    : Infinity;
 }
 
 /** The stage's --fit-drop in px (a phone's band for Entrance and Victory,
@@ -254,6 +353,80 @@ export const fitDrop = (host: Element) =>
   typeof getComputedStyle === "function"
     ? parseFloat(getComputedStyle(host).getPropertyValue("--fit-drop")) || 0
     : 0;
+
+/** The room a scene takes round the fighter, in rig units: `half` its width to
+ *  either side, `top` over the rig's centre (collection-fx.ts sceneRoom). */
+export interface SceneSize {
+  half: number;
+  top: number;
+}
+/** What the Shop's camera is framed on, measured on its stage (`host`): the
+ *  canvas's height and its band at the top, in viewport units, and the most it
+ *  may zoom in for `scene`. Read on resize, never in a frame loop. */
+export function stageView(host: Element, scene: SceneSize) {
+  const { width, height } = host.getBoundingClientRect();
+  if (width <= 0 || height <= 0) return undefined;
+  const unit = SHOP_PREVIEW.width / width;
+  return {
+    unit: 1 / unit,
+    height: Math.max(1, Math.round(height * unit)),
+    band: fitDrop(host) * unit,
+    maxZoom: stageSideZoom(
+      stageSideRoom(host, host.closest(".fit-stage")),
+      scene.half,
+    ),
+  };
+}
+/** Where the fighter's feet stand on the screen, and a rig unit's size there
+ *  (px). */
+export interface StagePlace {
+  x: number;
+  y: number;
+  unit: number;
+}
+/** Where the Shop's camera puts the fighter for `action`, on its stage as it
+ *  is now. */
+export function stagePlace(
+  host: Element,
+  action: string,
+  scene: SceneSize,
+): StagePlace | undefined {
+  const view = stageView(host, scene);
+  if (!view) return undefined;
+  const box = host.getBoundingClientRect(),
+    { x, y, scale } = SHOP_PREVIEW,
+    { zoom, centerY } = shopPreviewCamera(
+      action,
+      view.height,
+      view.band,
+      view.maxZoom,
+      scene.top,
+    ),
+    feet = y + WORLD_ART.fighterFeet * scale;
+  return {
+    x: box.left + x * view.unit,
+    y: box.top + (view.height / 2 + (feet - centerY) * zoom) * view.unit,
+    unit: scale * zoom * view.unit,
+  };
+}
+/** Whether the stage is too narrow for `scene`: the camera would zoom out for
+ *  its width, past what its height asks. */
+export function widerThanStage(
+  host: Element,
+  action: string,
+  scene: SceneSize,
+) {
+  const view = stageView(host, scene);
+  if (!view) return false;
+  const { zoom } = shopPreviewCamera(
+    action,
+    view.height,
+    view.band,
+    Infinity,
+    scene.top,
+  );
+  return view.maxZoom < zoom;
+}
 
 /** The rig uses half-size art anchored at (100, 130) in source SVG units. */
 export function previewViewBox(

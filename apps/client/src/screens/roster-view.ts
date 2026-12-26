@@ -41,12 +41,8 @@ import {
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
 import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
-import {
-  attackRange,
-  fighterStageArt,
-  previewLook,
-  RIG_FRAME,
-} from "../fighter-selection";
+import { attackRange, basicDps } from "./fighter-facts";
+import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { itemPicture } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
@@ -205,10 +201,6 @@ export function mastery(matches: number) {
 }
 /** Health, speed and basic damage per second, with the roster's maxima. */
 export function fighterStats(c: CharacterId) {
-  const dps = (id: CharacterId) =>
-    Math.round(
-      CHARACTERS[id].basic.damage / (CHARACTERS[id].basic.interval ?? 0.3),
-    );
   const max = (f: (id: CharacterId) => number) => Math.max(...FIGHTERS.map(f));
   return [
     [
@@ -221,7 +213,7 @@ export function fighterStats(c: CharacterId) {
       CHARACTERS[c].speed,
       max((id) => CHARACTERS[id].speed),
     ],
-    [t("fighters.stat.dps"), dps(c), max(dps)],
+    [t("fighters.stat.dps"), basicDps(c), max(basicDps)],
   ] as const;
 }
 /** The fighter's tricks against raid bosses (RAID_BOSS_PERKS). */
@@ -559,7 +551,7 @@ function skinsTab(view: RosterView, d: RosterData) {
     // a phone (roster.css): no line break makes it fit there.
     // A tap opens the look's large preview (item-preview.ts).
     `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? t("fighters.look.wearing") : have ? t("fighters.look.owned") : t("fighters.look.inShop")}</small></button>`;
-  return `<p class="ui-note">${t("fighters.look.note", { have: looksOwned(c, d.owned).have, all: skins.length + 1 })}</p><div class="roster-looks">${tile("original", t("fighters.look.original"), originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+  return `<p class="ui-note">${t("fighters.look.note", { have: looksOwned(c, d.owned).have, all: skins.length + 1 })}</p><div class="roster-looks">${tile("original", t("fighters.look.original"), originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, skinName(s), itemPicture(s.id, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
 }
 /**
  * One of a fighter's looks in the large preview (item-preview.ts): the

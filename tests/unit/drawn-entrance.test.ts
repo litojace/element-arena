@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
+  playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
@@ -84,6 +85,18 @@ describe("entrances that draw", () => {
     ).toBe(false);
     expect(r.calls).toEqual([]);
     expect(length).toBeLessThan(2.5);
+  });
+
+  it("Rainbow arrives with its own stars, no ring that others have too", () => {
+    const shapes: string[] = [];
+    playCollectionEntrance(
+      (p) => shapes.push(p.shape),
+      "rainbow-entrance",
+      0,
+      0,
+      1,
+    );
+    expect(shapes).toEqual(Array(12).fill("star"));
   });
 
   it("each draws through its greeting, shows at its still, then stops", () => {

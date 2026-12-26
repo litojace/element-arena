@@ -16,13 +16,16 @@
  * Sized as everywhere, from the game's one aura size (aura-size.ts),
  * against the fighter's art as the Plaza draws it. On Low graphics an aura keeps its ring and
  * items but not its rarity flourish, and Colors draw no particles; with
- * reduced motion everything holds still, and a skin's effects, entrances
- * and victories (which only move) don't draw at all, as in a match.
+ * reduced motion everything holds still: a skin's effects at one moment of
+ * theirs, an entrance or a victory as a still picture that fades in and out,
+ * as in a match (plaza-still.ts).
  *
  * A crowd costs a phone's GPU: only you and the few nearest to you
- * (WornOptions.full) get a skin's ambient particles and play victory
- * finales; everyone keeps its ornaments (signatures, details), entrances
- * and the skin's own moments.
+ * (WornOptions.full) get a skin's ambient particles and play the big scenes:
+ * victory finales, entrances that draw, and those a skin brings of its own
+ * (own-scene.ts). Everyone keeps its ornaments (signatures, details), its
+ * landing and its burst. Who is near is settled as a move begins
+ * (settleNear), so no scene appears, goes or thins out as people walk by.
  */
 import type Phaser from "phaser";
 import {
@@ -37,20 +40,33 @@ import {
   drawAnyParticle,
   drawSkinFx,
   stepParticle,
+  type FxContext,
   type FxParticle,
 } from "../skins/skin-fx";
 import {
+  DRAWN_ENTRANCES,
   drawCollectionEntrance,
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../skins/collection-fx";
-import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
-import { wornArt } from "../skins/skin-art";
+import { wornArt, type SkinArt } from "../skins/skin-art";
+import { faceOf } from "../skins/face-guard";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { plazaFxAngle, type PlazaView } from "./plaza-view";
+import { STILL_AT_MS, type Chance } from "../skins/still-skin";
+import { type PieceSlot, type StillWearer } from "../skins/still-piece";
+import { playedPieces } from "../skins/still-skin-piece";
+import type { SceneOut } from "../skins/own-scene";
+import {
+  drawPlazaMoment,
+  heldShed,
+  stillPieceOver,
+  type MomentSide,
+  type PlazaMoment,
+} from "./plaza-still";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 type G = Phaser.GameObjects.Graphics;
@@ -66,14 +82,9 @@ const ART_W = Number(CREATURE_VIEWBOX.split(" ")[2]);
 const ART_H = Number(CREATURE_VIEWBOX.split(" ")[3]);
 /** Plaza px per art unit. */
 export const PLAZA_PX_PER_ART = PLAZA_SPRITE_PX / ART_W;
-/** Plaza px per aura unit: the game's one aura size (aura-size.ts). */
-/**
- * The Plaza shows fighters small (a crowd on a phone), so its auras are
- * drawn this much bigger than the game's one size, to be seen (the owner
- * chose 1.35 over 1.7, 18 Nov 2026: clear, and still tidy in a crowd).
- */
-export const PLAZA_AURA_BOOST = 1.35;
-export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
+/** Plaza px per aura unit: the game's one aura size (aura-size.ts), as in
+ *  the menus (owner, 23 Dec 2026; it was 1.35 times that before). */
+export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART);
 /**
  * The Plaza's ground is seen from above, as the court is: the battle's
  * flatness (ground.ts), shadow and aura alike.
@@ -263,6 +274,18 @@ export interface SkinFxState {
   /** When the victory started (ms), and whether its first frame is next. */
   cheerAt: number | null;
   cheerFirst: boolean;
+  /** Whether its scenes play whole: one of the few near enough (settleNear). */
+  near: boolean;
+  /** When that was last settled for a move (ms): it holds while one plays. */
+  nearAt: number;
+  /** Why the skin's own scene stays out of the entrance and of the victory
+   *  under way ("worn": the one picked plays), settled as each starts. */
+  greetOut?: SceneOut;
+  cheerOut?: SceneOut;
+  /** How much of the wearer its skin's moment lets show (showWearer). */
+  seen?: number;
+  /** Reduce motion: the still moment showing, and who it hangs round. */
+  moment?: PlazaMoment & { wearer: StillWearer };
 }
 const state = (g: Ctx, b: Wearer, now: number) => {
   let s = b.sfx;
@@ -280,6 +303,8 @@ const state = (g: Ctx, b: Wearer, now: number) => {
       greetAt: null,
       cheerAt: null,
       cheerFirst: false,
+      near: false,
+      nearAt: -Infinity,
     };
   if (s.backOn !== g) {
     s.back = canvasGraphics(g) as unknown as G;
@@ -302,6 +327,8 @@ const pending = (b: Wearer) =>
     greetAt: null,
     cheerAt: null,
     cheerFirst: false,
+    near: false,
+    nearAt: -Infinity,
   });
 /** Play this fighter's entrance (the Entrance slot, the skin's landing). */
 export function greetWearer(b: Wearer) {
@@ -331,6 +358,21 @@ const HEAD_TOP_ART = 55;
  *  step's bob and the jump taken back out, which artPoint adds. */
 const standing = (b: Wearer) =>
   plazaGroundY(b) - (artPoint(b, 100, HEAD_TOP_ART).y + (b.bob ?? 0) + b.z);
+/**
+ * Settles, as an entrance or a victory starts, whether it plays whole, and
+ * leaves that be until it is over: people walking by change nothing under way.
+ */
+function settleNear(b: Wearer, s: SkinFxState, o: WornOptions) {
+  const starts = s.greet || s.cheerFirst,
+    over = o.now - s.nearAt > PLAZA_VICTORY_S * 1000;
+  if (starts || over) s.near = !!o.full;
+  if (!starts) return;
+  s.nearAt = o.now;
+  const outOf = (worn?: string | null): SceneOut | undefined =>
+    !s.near ? "crowd" : worn ? "worn" : undefined;
+  if (s.greet) s.greetOut = outOf(b.entrance);
+  if (s.cheerFirst) s.cheerOut = outOf(b.victory);
+}
 /** Runs a skin's effects, entrance and victory for this frame: draws the
  *  back layer, keeps the front layer's calls for skinFxFront. */
 function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
@@ -340,16 +382,10 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     return;
   }
   const s = state(g, b, o.now);
-  if (o.reduced) {
-    s.particles.length = 0;
-    s.greet = false;
-    s.greetAt = null;
-    s.cheerAt = null;
-    s.at = o.now;
-    return;
-  }
+  if (o.reduced) s.particles.length = 0;
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
   s.at = o.now;
+  s.seen = 1;
   const sc = PLAZA_RIG_SCALE;
   const origin = artPoint(b, RIG_ART.x, RIG_ART.y),
     head = artPoint(b, 100, HEAD_TOP_ART),
@@ -364,9 +400,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
   };
-  const chance = (rate: number, d: number) => Math.random() < rate * d;
+  settleNear(b, s, o);
+  const extras = s.near && !o.low;
+  const luck = (rate: number, d: number) => Math.random() < rate * d;
   const moving = (b.sp ?? 0) > 10;
-  const greeting = s.greet;
+  const greeting = s.greet && !o.reduced;
+  if (s.greet && o.reduced) s.greetAt = o.now;
   s.greet = false;
   let t = 0,
     celebrating = false;
@@ -376,14 +415,19 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     s.cheerFirst = false;
     if (t > PLAZA_VICTORY_S) s.cheerAt = null;
   }
-  if (art)
+  // The view drawn, not the step's heading (plaza-view.ts).
+  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1);
+  const drawSkin = (
+    art: SkinArt,
+    now: number,
+    dt: number,
+    emit: (p: FxParticle) => void,
+    chance: Chance,
+    layers: Pick<FxContext, "g" | "under" | "halo" | "haloBehind" | "rings">,
+  ) =>
     drawSkinFx(
       {
-        g: s.front,
-        under: s.back,
-        // A halo's layers, recorded apart to keep them off pets (halo-mask.ts).
-        halo: s.haloFront,
-        haloBehind: s.haloBack,
+        ...layers,
         emit,
         chance,
         x,
@@ -392,19 +436,20 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         headY: head.y,
         standing: standing(b),
         sc,
-        now: o.now,
+        now,
         dt,
-        // The view drawn, not the step's heading (plaza-view.ts).
-        angle: plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1),
-        moving,
-        dashing: !!b.dash,
-        hurt: !!b.stun,
+        angle,
+        moving: moving && !o.reduced,
+        dashing: !!b.dash && !o.reduced,
+        hurt: !!b.stun && !o.reduced,
         defeated: false,
         greeting,
-        celebrating,
+        celebrating: celebrating && !o.reduced,
+        sceneOut: greeting ? s.greetOut : s.cheerOut,
         knockedOut: false,
         ultimate: false,
-        ambient: !!o.full && !o.low,
+        ambient: extras,
+        held: !!o.reduced,
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
         // The view the Plaza draws (plaza-view.ts): marks on the art sit
@@ -412,6 +457,42 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         facing: b.shown ?? b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
         groundY: ground,
+        showWearer: (seen) => (s.seen = seen),
+      },
+      art,
+      b.skin?.stage ?? 1,
+    );
+  if (art) {
+    if (o.reduced) {
+      const facing = `${b.shown ?? b.view ?? "down"}${(b.face ?? -1) > 0}`;
+      const look = `${b.character}:${b.skin?.skin}:${b.skin?.stage ?? 1}`;
+      s.particles = heldShed(
+        `${look}:${facing}:${extras}`,
+        x,
+        y,
+        faceOf({
+          headX: head.x,
+          headY: head.y,
+          standing: standing(b),
+          angle,
+          facing: b.shown ?? b.view ?? "down",
+        }),
+        (now, dt, emit, chance) =>
+          drawSkin(art, now, dt, emit, chance, { g: NONE, under: NONE }),
+      );
+    }
+    drawSkin(
+      art,
+      o.reduced ? STILL_AT_MS : o.now,
+      o.reduced ? 0 : dt,
+      o.reduced ? () => {} : emit,
+      luck,
+      {
+        g: s.front,
+        under: s.back,
+        // A halo's layers, recorded apart to keep them off pets (halo-mask.ts).
+        halo: s.haloFront,
+        haloBehind: s.haloBack,
         // A Mythical's still rings as painted pictures, at the canvas's
         // size on screen (ring-bake.ts).
         rings: canvasRingSink(g, { under: s.back, front: s.front }, o.now, {
@@ -419,15 +500,33 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           front: s.haloFront,
         }),
       },
-      art,
-      b.skin?.stage ?? 1,
     );
+  }
   s.halo = recorded(s.haloBack) || recorded(s.haloFront);
+  if (o.reduced) {
+    stepHeldMoment(
+      b,
+      o,
+      s,
+      { x, y: floor, sc },
+      {
+        standing: standing(b) / sc,
+        headX: (head.x - x) / sc,
+        angle,
+      },
+    );
+    heldMomentSide(g, o, s, "behindHalo");
+  }
   // Its far side and soft light, behind the fighter as the rest of `back`.
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloBack, gfx(to)));
+  if (o.reduced) {
+    heldMomentSide(g, o, s, "behind");
+    for (const p of s.particles)
+      if (p.behind) drawAnyParticle(s.back, p, 1 - p.age / p.life);
+    return;
+  }
   if (greeting && b.entrance) {
-    const rig = rigEntrance(emit, b.entrance, x, ground, sc);
-    playCollectionEntrance(emit, b.entrance, x, floor, sc, rig);
+    playCollectionEntrance(emit, b.entrance, x, floor, sc);
     s.greetAt = o.now;
   }
   // An entrance that draws (Rainbow's arch), behind the fighter: like a
@@ -436,7 +535,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     s.greetAt != null &&
     !(
       b.entrance &&
-      o.full &&
+      s.greetOut === "worn" &&
       drawCollectionEntrance(
         s.back,
         b.entrance,
@@ -451,12 +550,12 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // A finale is the heaviest effect: twenty dancing at once halved the
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
-  if (s.cheerAt != null && b.victory && o.full)
+  if (s.cheerAt != null && b.victory && s.cheerOut === "worn")
     drawCollectionVictory(
       s.front,
       s.back,
       emit,
-      chance,
+      luck,
       b.victory,
       x,
       floor,
@@ -464,25 +563,76 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       t,
       dt,
       celebrating,
-    ) || rigVictory(s.back, b.victory, x, ground, sc, t);
+    );
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);
   for (const p of s.particles)
     if (p.behind) drawAnyParticle(s.back, p, 1 - p.age / p.life);
 }
+/**
+ * Reduce motion: the Entrance or Victory under way with the skin's own,
+ * still, fading where they began. The heavy ones worn only for you and the
+ * nearest few, as when they move.
+ */
+function stepHeldMoment(
+  b: Wearer,
+  o: WornOptions,
+  s: SkinFxState,
+  at: PlazaMoment["at"],
+  wearer: StillWearer,
+) {
+  const start = s.cheerAt ?? s.greetAt,
+    slot = s.cheerAt != null ? "victory" : "entrance",
+    t = start == null ? 0 : (o.now - start) / 1000;
+  if (start == null || stillPieceOver(slot, t)) {
+    s.cheerAt = s.greetAt = null;
+    s.moment = undefined;
+    return;
+  }
+  // One that has begun plays out, though others came nearer since.
+  const begun = s.moment?.slot === slot ? s.moment : undefined;
+  s.moment = begun
+    ? { ...begun, t }
+    : { slot, pieces: momentPieces(b, slot, s.near), at, wearer, t };
+}
+/** Draws one side of the still moment under way, if any. */
+function heldMomentSide(
+  g: Ctx,
+  o: WornOptions,
+  { moment }: SkinFxState,
+  side: MomentSide,
+) {
+  if (moment)
+    drawPlazaMoment(g, gfx(g), moment, side, {
+      flat: PLAZA_AURA_FLAT,
+      plain: o.low,
+      wearer: moment.wearer,
+    });
+}
+/** The piece worn in the slot or the skin's own scene, for one of the few
+ *  `near`; and a Legendary's landing under either. */
+function momentPieces(b: Wearer, slot: PieceSlot, near: boolean) {
+  const id = b[slot],
+    shows = near || (slot === "entrance" && !DRAWN_ENTRANCES[id ?? ""]);
+  return playedPieces(slot, b.skin?.skin, shows ? id : undefined, !near);
+}
 function skinFxFront(g: Ctx, b: Wearer, o: WornOptions) {
   const s = b.sfx;
-  if (!s || o.reduced) return;
+  if (!s) return;
   const G = gfx(g);
   plazaHaloMask.drawHalo(g, b, (to) => replay(s.haloFront, gfx(to)));
   replay(s.front, G);
   for (const p of s.particles)
     if (!p.behind) drawAnyParticle(G, p, 1 - p.age / p.life);
+  if (o.reduced) heldMomentSide(g, o, s, "front");
 }
 
 /** Whether the wearer drew a halo last frame (halo-mask.ts). */
 export const wearsHalo = (b: Wearer) => !!b.sfx?.halo;
+/** How much of the fighter shows this frame, 0 to 1: less while its skin's
+ *  entrance closes round it. Call after drawWornBehind. */
+export const wearerSeen = (b: Wearer) => b.sfx?.seen ?? 1;
 /** What goes behind the fighter: call before drawing its sprite. */
 export function drawWornBehind(g: Ctx, b: Wearer, o: WornOptions) {
   aura(g, b, o, false);

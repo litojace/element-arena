@@ -124,6 +124,8 @@ export const SEASON_THEMES = {
     dark: "#25364d",
     entrance: "#9ff3d8",
     entranceCore: "#f2fff9",
+    auraText:
+      "Two little stars sled around you on a snowy trail between the pines",
     entranceText: "Stars roll down snowy trails and stop at your feet",
     victoryText: "Stars turn into a fox with a northern-lights tail",
   },
@@ -137,6 +139,8 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
+    auraText:
+      "A paper festival dragon sleeps curled up around you, all warm inside",
     entranceText: "Falling stars feed a festival bonfire behind you",
     victoryText: "A firebird rises from the coals and spreads its wings",
   },
@@ -147,6 +151,8 @@ export const SEASON_THEMES = {
     dark: "#20354d",
     entrance: "#86deff",
     entranceCore: "#f0fbff",
+    auraText:
+      "You stand on an old sea chart while a tiny ship sails around you",
     entranceText: "A wave lifts a paper boat up behind you",
     victoryText: "A whale made of stars leaps right behind you",
   },
@@ -157,6 +163,7 @@ export const SEASON_THEMES = {
     dark: "#302a50",
     entrance: "#d2b0ff",
     entranceCore: "#fff3fd",
+    auraText: "Your own carousel: three ponies ride up and down around you",
     entranceText: "A popcorn cart pops you a whole tub of stars",
     victoryText: "A Ferris wheel lights up beside you, star by star",
   },
@@ -203,7 +210,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "trailblazer-aura",
     "Trailblazer aura",
     "aura",
-    "Compass sparks orbit your feet",
+    "A little trail loops around you, with pawprints and flags on a rope",
   ),
   rewardItem(
     "meteor-finale",
@@ -223,7 +230,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "astral-aura",
     "Astral aura",
     "aura",
-    "Violet diamonds travel along two crossing orbits",
+    "Two brass hoops cross around you, a star riding each, over a turning dial",
     "#d2b0ff",
     "#ffb5da",
   ),
@@ -249,7 +256,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "solar-aura",
     "Solar aura",
     "aura",
-    "A blazing sun ring with turning corona rays and orbiting flares",
+    "A great golden sun turns under your feet while three baby suns ride around it",
     "#ffc85a",
     "#ff8a4c",
   ),
@@ -273,7 +280,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "element-master-frame",
     "Element Master frame",
     "frame",
-    "A prismatic crown set with all eight element gems",
+    "A prismatic crown set with element gems",
     "#fff1c4",
     "#b6a0ff",
   ),
@@ -296,7 +303,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-aura`,
     `${p.name} aura`,
     "aura",
-    "Orbiting diamonds and a two-tone halo",
+    p.auraText,
     p.color,
     p.accent,
   ),
@@ -329,7 +336,7 @@ export const COLLECTION_FRAMES = [
       "void-frame",
       "Void Knight frame",
       "frame",
-      "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+      "Black steel, violet runes and crossed swords: collect every Void Knight",
       "#b48cff",
       "#efe6ff",
     ),
@@ -340,7 +347,7 @@ export const COLLECTION_FRAMES = [
       "cyber-frame",
       "Cyber Mecha frame",
       "frame",
-      "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
+      "Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha",
       "#3ff0ff",
       "#dfe6f0",
     ),
@@ -397,20 +404,84 @@ export const FOUNDER_ITEMS = [
 ];
 /**
  * Story mode's own prizes (docs/story-rewards.md): never sold, paid once by
- * a chapter's star chests (packages/shared/src/story/chapters/). Chapter 1,
- * Stonewool Vale: Cragmuff's stone, wool and amber. The frame comes with the
- * 12-star chest (Epic), the entrance with every star, the 24-star chest
- * (Legendary; cosmetic-tier.ts). Reward-only rows of arena_shop_items
- * (price 0, inactive), as the Cup's frame is.
+ * a chapter's star chests (packages/shared/src/story/chapters/). Reward-only
+ * rows of arena_shop_items (price 0, inactive), as the Cup's frame is.
+ *
+ * Each chapter's frame comes with its 12-star chest (Epic): the place's own
+ * stuff, in its Keeper's colour (scripts/story-frames/ draws them).
  */
-export const STORY_FRAME = rewardItem(
-  "stonewool-frame",
-  "Stonewool frame",
-  "frame",
-  "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
-  "#d9a35b",
-  "#ffb43a",
-);
+const storyFrame = (
+  id: string,
+  name: string,
+  text: string,
+  keeper: string,
+  accent: string,
+) =>
+  rewardItem(
+    id,
+    name,
+    "frame",
+    `${text}. Only Story mode hands these out`,
+    keeper,
+    accent,
+  );
+export const STORY_FRAMES = {
+  c1: storyFrame(
+    "stonewool-frame",
+    "Stonewool frame",
+    "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale",
+    "#d9a35b",
+    "#ffb43a",
+  ),
+  c2: storyFrame(
+    "pearlwater-frame",
+    "Pearlwater frame",
+    "A seaside tea house: striped awning, dock out front, rowboat parked on the roof (don't ask), from Pearlwater Shallows",
+    "#4fd6c8",
+    "#f0705c",
+  ),
+  c3: storyFrame(
+    "inkwell-frame",
+    "Inkwell frame",
+    "Black lacquer, one lit lantern and a tail that isn't yours, from Inkwell Gardens",
+    "#9c7bff",
+    "#ffb648",
+  ),
+  c4: storyFrame(
+    "dozy-heights-frame",
+    "Dozy Heights frame",
+    "Dusk cloud, eight nightcap stars and a moon that hit snooze, from Dozy Heights",
+    "#c9a3ff",
+    "#ffd15c",
+  ),
+  c5: storyFrame(
+    "promenade-frame",
+    "Promenade frame",
+    "White marble, golden bulbs and Prismell strolling over the top, shades on, from Prism Promenade",
+    "#ffe27a",
+    "#c6a5ff",
+  ),
+  c6: storyFrame(
+    "candlewax-frame",
+    "Candlewax frame",
+    "Black basalt, warm wax dripping right off the edge and one small flame that won't quit, from Candlewax Peaks",
+    "#ff8a4f",
+    "#ffdca6",
+  ),
+  c7: storyFrame(
+    "coilworks-frame",
+    "Coilworks frame",
+    "Tram track all the way round, a red tram on top, one blue lamp and one yellow that never agree, from Coilworks",
+    "#ffd65b",
+    "#5cc4ff",
+  ),
+};
+/** Chapter 1's, by its own name (story/chapters/c1.ts). */
+export const STORY_FRAME = STORY_FRAMES.c1;
+/**
+ * Chapter 1's entrance, for every star (the 24-star chest; Legendary,
+ * cosmetic-tier.ts): the only chapter that gives one.
+ */
 export const STORY_ENTRANCE = rewardItem(
   "trails-end-entrance",
   "Trail's End entrance",
@@ -419,14 +490,37 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
+export const STORY_ITEMS = [...Object.values(STORY_FRAMES), STORY_ENTRANCE];
+/**
+ * What only winning with friends gives (docs/party-wins.md): the frame for
+ * wins on 7 different days, the finale for 15. Never sold, Epic
+ * (cosmetic-tier.ts); reward-only rows of arena_shop_items, as Story mode's.
+ */
+export const PARTY_FRAME = rewardItem(
+  "besties-frame",
+  "Besties frame",
+  "frame",
+  "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "#5eead4",
+  "#ff8fa8",
+);
+export const PARTY_FINALE = rewardItem(
+  "high-five-finale",
+  "High Five",
+  "victory",
+  "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "#ffd65b",
+  "#8fd3ff",
+);
+export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's and the ones won with friends. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
   ...FOUNDER_ITEMS,
   ...STORY_ITEMS,
+  ...PARTY_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));
