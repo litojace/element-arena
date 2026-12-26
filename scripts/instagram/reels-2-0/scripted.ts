@@ -1,6 +1,7 @@
 /** Makes a scene (scene.ts) of a scripted fight's actors, court and camera. */
 import type { Battle } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
+import { FPS } from "./plan";
 import type { Look, Scene } from "./scene";
 import type { Act, Place } from "./script";
 
@@ -23,6 +24,9 @@ export type Fight = {
   /** The first is the one the shot is about, or whom the boss goes for. */
   actors: Actor[];
   seconds: number;
+  /** Seconds into the round as the film opens: a court's tricks go by the
+   *  round's clock (packages/shared ARENAS). */
+  opens?: number;
   /** When its big moment is in the picture (s). */
   blow: number;
   /** Where the camera goes: it follows the story. */
@@ -33,7 +37,7 @@ export type Fight = {
 const STANDS = 0.3;
 
 export function scripted(fight: Fight): Scene {
-  const { on, actors, seconds, blow, path } = fight;
+  const { on, actors, seconds, blow, path, opens = 50 / FPS } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
     level: "easy",
@@ -56,7 +60,7 @@ export function scripted(fight: Fight): Scene {
           },
     boss: "boss" in on ? on.cue : undefined,
     seconds,
-    warm: 50,
+    warm: Math.round(opens * FPS),
     cues: [],
     script: actors.map((a) => a.acts),
     health: actors.map((a) => a.health ?? 1),
