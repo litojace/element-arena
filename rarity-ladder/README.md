@@ -65,3 +65,4 @@ Voltkit's and Cindrake's Wardrobe and Shop, High graphics, 844x390 unless said.
 - `shop-tiles-all.webp`: all 54 pieces, after. The number is the paint in the tile, px².
 - `shop-tiles-screens.webp`: the Wardrobe at 667x375, 844x390 and 1440x900.
 - `shop-tiles-shop.webp`: a deal, a set's tiles, a raid's rewards.
+- `motif-once.mp4`: a skin's motif, the burst and the floor ring before and after they play once per ultimate. Halcyra and Auralynx in their Legendaries, Pyranda in Goldmend at stage III, and Glacelle's ordinary Black Ice. Full speed, then half. Before is 2.0 with #1859.
