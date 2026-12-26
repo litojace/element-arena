@@ -289,6 +289,273 @@ index 00000000..05bbd97c
 +    head: { over: headwear(view.dir) },
 +  }),
 +};
+diff --git a/apps/client/src/skins/tailored/arirang/auralynx/boards.ts b/apps/client/src/skins/tailored/arirang/auralynx/boards.ts
+new file mode 100644
+index 00000000..2cf5d4ab
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/auralynx/boards.ts
+@@ -0,0 +1,66 @@
++import type { Pt } from "../../../../champion-redesign/kit";
++import { closedOn, gripOf, type HandOf } from "../../closed-paw";
++import type { TailoredLayers, TailorView } from "../../types";
++import { pineBoard } from "../props/pine-board";
++import { INK, PAW } from "./cloth";
++
++/** Where each paw closes on its half, and how that leans, at rest and raised. */
++interface Held {
++  at: Pt;
++  lean: number;
++  size: number;
++}
++const REST: Record<"front" | "near" | "far", Held> = {
++  front: { at: [139, 153], lean: 14, size: 0.94 },
++  near: { at: [108, 155], lean: -20, size: 0.96 },
++  far: { at: [69, 153], lean: -16, size: 0.86 },
++};
++/**
++ * A raised arm is drawn hanging and turned out by the rig: held level there the
++ * half stands upright in the lifted paw.
++ */
++const RAISED: Record<"front" | "near", Held> = {
++  front: { at: [119.4, 152.6], lean: 80, size: 1.04 },
++  near: { at: [91.8, 153.2], lean: -128, size: 1.04 },
++};
++const half = (
++  whose: HandOf,
++  { at, lean, size }: Held,
++  raised: boolean,
++): TailoredLayers[string & keyof TailoredLayers] =>
++  closedOn(
++    whose,
++    {
++      ...PAW,
++      at,
++      lean,
++      wrist: raised
++        ? [at[0], at[1] - 14]
++        : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
++      size: raised ? 1.24 : 1,
++    },
++    (k) =>
++      pineBoard(k, `pine${whose.arm}`, {
++        at,
++        turn: lean,
++        size,
++        // Torn toward the other half.
++        flip: whose.arm === "armR",
++        ink: INK,
++      }),
++  );
++export const boards = ({ dir, arms }: TailorView): TailoredLayers => {
++  const raised = arms === "raised";
++  if (dir === "left")
++    return {
++      armR: half({ dir, arm: "armR" }, (raised ? RAISED : REST).near, raised),
++      ...(raised ? {} : { armL: half({ dir, arm: "armL" }, REST.far, false) }),
++    };
++  const held = (raised ? RAISED : REST).front,
++    { at, lean, size } = held,
++    mirror: Held = { at: [200 - at[0], at[1]], lean: -lean, size };
++  return {
++    armR: half({ dir, arm: "armR" }, held, raised),
++    armL: half({ dir, arm: "armL" }, mirror, raised),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/arirang/auralynx/cloth.ts b/apps/client/src/skins/tailored/arirang/auralynx/cloth.ts
+new file mode 100644
+index 00000000..94189a5c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/auralynx/cloth.ts
+@@ -0,0 +1,19 @@
++import { fabric } from "../../fabric";
++
++/** Auralynx's outline in this skin. */
++export const INK = "#0e0607";
++/** The dobok: white cotton, starched, its shade a cool blue. */
++export const WHITE = fabric("cotton", "#f2f3f8", {
++    light: "#ffffff",
++    deep: "#a3a9c4",
++  }),
++  /** The band round the neck and the belt, both black: a black belt's suit. */
++  BLACK = fabric("cotton", "#2c2a35", { light: "#6d6a80", deep: "#0e0d14" }),
++  RED = fabric("cotton", "#e0303a", { light: "#ff9a8f", deep: "#86141f" });
++/** The thread the grades on the belt are worked in. */
++export const GOLD = "#ffcf4f";
++/** Its paw, as its own arms are painted. */
++export const PAW = {
++  fur: { lit: "#f0d9cf", mid: "#dbb3a8", deep: "#a9736f", ink: INK },
++};
++export const SHADE = [112, 131] as const;
+diff --git a/apps/client/src/skins/tailored/arirang/auralynx/dobok.ts b/apps/client/src/skins/tailored/arirang/auralynx/dobok.ts
+new file mode 100644
+index 00000000..2d902365
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/auralynx/dobok.ts
+@@ -0,0 +1,112 @@
++import { flat, line, smooth, type Pt } from "../../../../champion-redesign/kit";
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { bodice } from "../../bodice";
++import { collarBand } from "../../collar-band";
++import { CUT, FOLDS, ROUND } from "../../costumes/auralynx/jacket";
++import { clothFill } from "../../fabric";
++import { fading, fold, headShade, seam, stitches } from "../../folds";
++import { pairOfSleeves } from "../../pair-of-sleeves";
++import type { Kit } from "../../types";
++import { BLACK, INK, SHADE, WHITE } from "./cloth";
++
++/**
++ * The upper half of a taekwondo suit: a pullover with a V neck, nothing
++ * crossing in front, the neck bound in a broad black band; slit at both hips.
++ */
++const NECK: Record<
++  "down" | "left",
++  { open: string; bands: readonly (readonly Pt[])[] }
++> = {
++  down: {
++    open: "M85 106H115L100 133Z",
++    bands: [
++      [
++        [84.4, 111],
++        [91, 122],
++        [100, 135],
++      ],
++      [
++        [115.6, 111],
++        [109, 122],
++        [100, 135],
++      ],
++    ],
++  },
++  left: {
++    open: "M78 106H102L84 133L77 122Z",
++    bands: [
++      [
++        [79, 111],
++        [80, 122],
++        [83.6, 134],
++      ],
++      [
++        [102, 111],
++        [94.6, 122],
++        [83.6, 134],
++      ],
++    ],
++  },
++};
++const neck = (k: Kit, dir: "down" | "left") => {
++  const { open, bands } = NECK[dir];
++  return (
++    flat(open, "#f3e0d6") +
++    flat(open, INK, 0.14) +
++    bands
++      .map((run, i) =>
++        collarBand(k, `neck${i}`, run, { cloth: BLACK, on: WHITE, wide: 6.6 }),
++      )
++      .join("")
++  );
++};
++const FOOT = 164;
++export const dobok = (k: Kit, dir: RedesignView) => {
++  const side = dir === "left",
++    on = ROUND[side ? "side" : "front"],
++    cut = CUT[side ? "side" : "front"],
++    fill = clothFill(k, "dobok", WHITE, [72, 122, 131, 146]);
++  const folds =
++    FOLDS[dir]
++      .map(([points, width, depth], i) =>
++        fold(k, `f${i}`, points, width, WHITE, { depth }),
++      )
++      .join("") +
++    fading(k, "far", on.down(0.99, 114, 167), 12, WHITE.deep, 0.6, true);
++  const slits = (side ? [0.22] : [-0.8, 0.8])
++    .map((u) => {
++      const run = on.down(u, 154, 168);
++      return (
++        line(smooth(run, false), WHITE.deep, 2.4) +
++        line(smooth(run, false), INK, 0.9, 0.6)
++      );
++    })
++    .join("");
++  const sewnOn =
++    line(on.level(FOOT - 3.4), WHITE.deep, 0.9, 0.7) +
++    stitches(on.level(FOOT - 1.8), WHITE.deep, 0.7, 1.8) +
++    slits +
++    (dir === "up"
++      ? seam(on.along(125, -0.96, 0.96), WHITE, 1.2)
++      : neck(k, dir));
++  return side
++    ? k.form(cut, fill, folds + sewnOn + headShade(k, WHITE, SHADE))
++    : bodice(k, cut, fill, folds, {
++        fabric: WHITE,
++        ink: INK,
++        sewnOn,
++        shade: SHADE,
++      });
++};
++const { front, side, far } = ARM_POSES.auralynx;
++/** Wide and straight, a black stripe round each cuff. */
++export const sleeves = pairOfSleeves(
++  {
++    fabric: WHITE,
++    ink: INK,
++    ease: [2.6, 3.4, 4.8],
++    cuff: { fabric: WHITE, share: 0.14, line: BLACK.base },
++  },
++  { front, near: side, far },
++);
+diff --git a/apps/client/src/skins/tailored/arirang/auralynx/index.ts b/apps/client/src/skins/tailored/arirang/auralynx/index.ts
+new file mode 100644
+index 00000000..b60c787c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/auralynx/index.ts
+@@ -0,0 +1,46 @@
++import { line } from "../../../../champion-redesign/kit";
++import { holding } from "../../holding";
++import { practiceBelt } from "../../props/practice-belt";
++import { trousersOf } from "../../trousers";
++import type { TailoredCostume } from "../../types";
++import { headband } from "../props/headband";
++import { boards } from "./boards";
++import { BLACK, GOLD, INK, RED, WHITE } from "./cloth";
++import { dobok, sleeves } from "./dobok";
++
++/** Three grades, worked in gold at the end of the belt. */
++const GRADES = [5, 7, 9];
++/**
++ * Auralynx "Taekwondo": a black belt in a white dobok with the black neck, a
++ * red band round the brow, a half of the board it has just broken in each paw.
++ */
++export const AURALYNX: TailoredCostume = {
++  ownCrest: true,
++  bareWrists: true,
++  dress: (view) => ({
++    ...holding(sleeves(view), boards(view)),
++    ...trousersOf(view.dir, WHITE),
++    body: {
++      over: (k) =>
++        dobok(k, view.dir) +
++        practiceBelt(k, view.dir, {
++          cloth: BLACK,
++          ink: INK,
++          worked: ([x, y], half) =>
++            GRADES.map((up) =>
++              line(`M${x - half} ${y - up}H${x + half}`, GOLD, 1),
++            ).join(""),
++        }),
++    },
++    head: {
++      over: (k) =>
++        headband(k, view.dir, {
++          cloth: RED,
++          ink: INK,
++          y: 66,
++          deep: 9,
++          behind: 74,
++        }),
++    },
++  }),
++};
 diff --git a/apps/client/src/skins/tailored/arirang/chima.ts b/apps/client/src/skins/tailored/arirang/chima.ts
 new file mode 100644
 index 00000000..341fbf93
@@ -1586,24 +1853,23 @@ index 00000000..6d330a77
 +};
 diff --git a/apps/client/src/skins/tailored/arirang/glacelle/winter-cap.ts b/apps/client/src/skins/tailored/arirang/glacelle/winter-cap.ts
 new file mode 100644
-index 00000000..66e2b9dc
+index 00000000..309968d2
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/glacelle/winter-cap.ts
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,159 @@
 +import {
 +  dot,
 +  flat,
 +  line,
 +  path,
-+  smooth,
 +  type Pt,
 +} from "../../../../champion-redesign/kit";
 +import type { RedesignView } from "../../../../champion-redesign/registry";
 +import { clothFill } from "../../fabric";
 +import { fold } from "../../folds";
-+import { headPast } from "../../round-head";
 +import type { Kit } from "../../types";
 +import { goldLeaf } from "../chima";
++import { earCap } from "../props/ear-cap";
 +import { plumBlossom } from "../props/plum";
 +import { FUR, GOLD, INK, NAVY, RED } from "./cloth";
 +
@@ -1714,43 +1980,35 @@ index 00000000..66e2b9dc
 +      GOLD.lit,
 +    ) + line(`M${x} ${y}L${x + lean} ${y + long}`, RED.deep, 0.8, 0.4),
 +  );
-+export const winterCap = (dir: RedesignView) => (k: Kit) => {
-+  const edge = smooth(EDGE[dir], false),
-+    [first] = EDGE[dir],
-+    last = EDGE[dir][EDGE[dir].length - 1],
-+    covered = `${edge}L${last[0] + 20} ${last[1]}V20H${first[0] - 20}V${first[1]}Z`,
-+    head = headPast(dir, 2.4);
-+  const shell = k.form(
-+    head,
-+    clothFill(k, "cap", NAVY, [58, 48, 140, 104]),
-+    fold(
-+      k,
-+      "cap0",
-+      dir === "left"
-+        ? [
-+            [108, 46],
-+            [116, 60],
-+            [116, 90],
-+          ]
-+        : [
-+            [128, 48],
-+            [139, 66],
-+            [142, 92],
-+          ],
-+      7,
-+      NAVY,
-+      { depth: 0.5 },
-+    ) +
++export const winterCap = (dir: RedesignView) => (k: Kit) =>
++  earCap(k, dir, {
++    edge: EDGE[dir],
++    fill: clothFill(k, "cap", NAVY, [58, 48, 140, 104]),
++    worn:
++      fold(
++        k,
++        "cap0",
++        dir === "left"
++          ? [
++              [108, 46],
++              [116, 60],
++              [116, 90],
++            ]
++          : [
++              [128, 48],
++              [139, 66],
++              [142, 92],
++            ],
++        7,
++        NAVY,
++        { depth: 0.5 },
++      ) +
 +      line(SEAMS[dir], NAVY.deep, 1.5, 0.8) +
 +      sprigs(dir),
-+  );
-+  return (
-+    k.cut(shell, covered) +
-+    k.cut(fur(edge), headPast(dir, 4)) +
-+    (dir === "down" ? tassel(k, [100, 71]) : "") +
-+    (dir === "left" ? tassel(k, [62, 71]) : "")
-+  );
-+};
++    trim: fur,
++  }) +
++  (dir === "down" ? tassel(k, [100, 71]) : "") +
++  (dir === "left" ? tassel(k, [62, 71]) : "");
 +/** From the nape: from behind over the dress, in profile behind her. */
 +export const ribbons = (dir: RedesignView) => (k: Kit) =>
 +  dir === "up"
@@ -2061,12 +2319,13 @@ index 00000000..48ea48d3
 +  });
 diff --git a/apps/client/src/skins/tailored/arirang/index.ts b/apps/client/src/skins/tailored/arirang/index.ts
 new file mode 100644
-index 00000000..c2ba6a75
+index 00000000..b7c8ee05
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/arirang/index.ts
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,41 @@
 +import type { TailoredCostume } from "../types";
 +import { ASTRABUN } from "./astrabun";
++import { AURALYNX } from "./auralynx";
 +import { CINDRAKE } from "./cindrake";
 +import { COILEMUR } from "./coilemur";
 +import { DUSKVEIL } from "./duskveil";
@@ -2076,6 +2335,7 @@ index 00000000..c2ba6a75
 +import { MOSSLOTH } from "./mossloth";
 +import { MYSTOWL } from "./mystowl";
 +import { PANGROVE } from "./pangrove";
++import { PYRANDA } from "./pyranda";
 +import { SHADOPUS } from "./shadopus";
 +import { SUNBARA } from "./sunbara";
 +import { TERRADON } from "./terradon";
@@ -2086,6 +2346,7 @@ index 00000000..c2ba6a75
 +/** Arirang, drawn anew for 2.0 (docs/arirang-references.md). */
 +export const ARIRANG: Readonly<Record<string, TailoredCostume>> = {
 +  "astrabun-arirang": ASTRABUN,
++  "auralynx-arirang": AURALYNX,
 +  "cindrake-arirang": CINDRAKE,
 +  "coilemur-arirang": COILEMUR,
 +  "duskveil-arirang": DUSKVEIL,
@@ -2095,6 +2356,7 @@ index 00000000..c2ba6a75
 +  "mossloth-arirang": MOSSLOTH,
 +  "mystowl-arirang": MYSTOWL,
 +  "pangrove-arirang": PANGROVE,
++  "pyranda-arirang": PYRANDA,
 +  "shadopus-arirang": SHADOPUS,
 +  "sunbara-arirang": SUNBARA,
 +  "terradon-arirang": TERRADON,
@@ -3771,6 +4033,120 @@ index 00000000..23797692
 +    `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
 +  );
 +};
+diff --git a/apps/client/src/skins/tailored/arirang/props/chestnut-bag.ts b/apps/client/src/skins/tailored/arirang/props/chestnut-bag.ts
+new file mode 100644
+index 00000000..5a125de7
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/chestnut-bag.ts
+@@ -0,0 +1,108 @@
++import {
++  dot,
++  flat,
++  group,
++  line,
++  path,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { lit } from "../../glow";
++import type { Kit } from "../../types";
++
++/**
++ * A paper bag of roast chestnuts (gunbam), each slit before it went on the
++ * coals so that its golden meat shows, still warm enough to glow. It is 30
++ * wide and 38 high round (0, 0).
++ */
++const NUT = { lit: "#d98b4a", base: "#8a4520", deep: "#46200e" },
++  MEAT = { lit: "#fffbd0", base: "#ffd45e" };
++const PAPER = { lit: "#fff6df", base: "#e8cf9f", deep: "#a67c48" };
++/** From the back of the heap to the front: where, how big, how it lies. */
++const HEAP = [
++  [-6, -15.4, 0.9, -20],
++  [6.4, -15.8, 0.9, 24],
++  [-11, -9.6, 0.94, -36],
++  [11, -9.8, 0.94, 40],
++  [0, -10.6, 1.06, 4],
++] as const;
++const chestnut = (k: Kit, ink: string) =>
++  path(
++    "M0 -7.4Q2 -5.6 5.4 -4.4Q8.6 -1.4 7.4 2.8Q5 6.6 0 6.6Q-5 6.6 -7.4 2.8Q-8.6 -1.4 -5.4 -4.4Q-2 -5.6 0 -7.4Z",
++    k.linear(
++      "nut",
++      [-6, -6, 6, 6],
++      [
++        [0, NUT.lit],
++        [0.5, NUT.base],
++        [1, NUT.deep],
++      ],
++    ),
++    ` stroke="${ink}" stroke-width="1.6"`,
++  ) +
++  // The slit, burst open by the fire.
++  lit(
++    flat(
++      "M-4.6 -0.6Q0 -4.4 4.6 -0.8Q2.6 3.8 0 3.8Q-2.8 3.8 -4.6 -0.6Z",
++      MEAT.base,
++    ) +
++      flat(
++        "M-2.8 -0.6Q0 -2.6 2.6 -0.8Q0.8 1.2 -0.6 1.2Q-1.8 1 -2.8 -0.6Z",
++        MEAT.lit,
++      ),
++    "#ffcf6a",
++    "pulse",
++  ) +
++  line("M-4.6 -0.6Q0 -4.4 4.6 -0.8", NUT.deep, 1.1) +
++  dot(-4.2, -3.4, 1.2, 0.8, "#ffe2bc", 0.8);
++export const chestnutBag = (
++  k: Kit,
++  {
++    at: [x, y],
++    size,
++    turn,
++    ink,
++  }: { at: Pt; size: number; turn: number; ink: string },
++) =>
++  group(
++    path(
++      "M-13.6 -8Q0 -13 13.6 -8L12.6 0H-12.6Z",
++      PAPER.deep,
++      ` stroke="${ink}" stroke-width="2"`,
++    ) +
++      HEAP.map(([nx, ny, r, lean]) =>
++        group(
++          chestnut(k, ink),
++          `translate(${nx} ${ny}) rotate(${lean}) scale(${r})`,
++        ),
++      ).join("") +
++      k.form(
++        "M-14 -6.6L-10.4 -4.4L-7 -6.8L-3.4 -4.2L0 -6.4L3.6 -4L7 -6.6L10.6 -4.4L14 -6.6L11.8 17.4Q0 21 -11.8 17.4Z",
++        k.linear(
++          "paper",
++          [-13, 0, 13, 4],
++          [
++            [0, PAPER.lit],
++            [0.5, PAPER.base],
++            [1, "#c9a56c"],
++          ],
++        ),
++        // Printed in red stripes; the paper creased where it is held.
++        line(
++          "M-8.6 -3L-7.4 18M-0.2 -3.6V19.6M8.4 -3L7.2 18",
++          "#e2523e",
++          2.6,
++          0.85,
++        ) +
++          line(
++            "M-11.6 6L-6 9L-10.8 13M11.8 5L6.6 8.6L10.6 12",
++            PAPER.deep,
++            1.1,
++            0.75,
++          ) +
++          flat("M-14 13Q0 18 14 11V22H-14Z", PAPER.deep, 0.35) +
++          // The warm light of the nuts on its mouth.
++          flat("M-14 -8H14V-1Q0 4 -14 -1Z", "#ffd36a", 0.35),
++        { kind: "seam" },
++      ),
++    `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
++  );
 diff --git a/apps/client/src/skins/tailored/arirang/props/chorong.ts b/apps/client/src/skins/tailored/arirang/props/chorong.ts
 new file mode 100644
 index 00000000..a8b148fd
@@ -3871,6 +4247,42 @@ index 00000000..a8b148fd
 +    `translate(${x} ${y + cord}) scale(${size})`,
 +  );
 +}
+diff --git a/apps/client/src/skins/tailored/arirang/props/ear-cap.ts b/apps/client/src/skins/tailored/arirang/props/ear-cap.ts
+new file mode 100644
+index 00000000..e58bb39b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/ear-cap.ts
+@@ -0,0 +1,30 @@
++import { smooth, type Pt } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { headPast } from "../../round-head";
++import type { Kit } from "../../types";
++
++/** A winter cap that comes down over the ears' place, cut from the head itself. */
++export interface EarCap {
++  /** Its lower edge: round the face, or round the nape. */
++  edge: readonly Pt[];
++  fill: string;
++  /** What is sewn on it. */
++  worn: string;
++  /** The band along its lower edge. */
++  trim: (edge: string) => string;
++}
++export const earCap = (
++  k: Kit,
++  dir: RedesignView,
++  { edge, fill, worn, trim }: EarCap,
++) => {
++  const run = smooth(edge, false),
++    first = edge[0],
++    last = edge[edge.length - 1];
++  return (
++    k.cut(
++      k.form(headPast(dir, 2.4), fill, worn),
++      `${run}L${last[0] + 20} ${last[1]}V20H${first[0] - 20}V${first[1]}Z`,
++    ) + k.cut(trim(run), headPast(dir, 4))
++  );
++};
 diff --git a/apps/client/src/skins/tailored/arirang/props/folded-fan.ts b/apps/client/src/skins/tailored/arirang/props/folded-fan.ts
 new file mode 100644
 index 00000000..8a2537a0
@@ -5254,6 +5666,82 @@ index 00000000..760424e6
 +      ],
 +    ),
 +  );
+diff --git a/apps/client/src/skins/tailored/arirang/props/pine-board.ts b/apps/client/src/skins/tailored/arirang/props/pine-board.ts
+new file mode 100644
+index 00000000..6f0942cc
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/props/pine-board.ts
+@@ -0,0 +1,70 @@
++import {
++  flat,
++  group,
++  line,
++  path,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++
++/**
++ * Half of a pine board just broken in a gyeokpa: boards part along the grain,
++ * so one long edge is torn into splinters and the others are sawn. It stands
++ * upright round (0, 0), 14 wide and 34 high, torn on its right.
++ */
++const PINE = {
++  lit: "#ffeec2",
++  base: "#ecc27c",
++  deep: "#a8713a",
++  raw: "#fff8e2",
++};
++const HALF =
++  "M-7 -17H5.4L7.6 -13L4.8 -10.6L8.4 -6L5.2 -3.4L7.4 1.4L4.8 4L8 8.6L5 11L6.6 17H-7Z";
++const TORN =
++  "M5.4 -17L7.6 -13L4.8 -10.6L8.4 -6L5.2 -3.4L7.4 1.4L4.8 4L8 8.6L5 11L6.6 17H3.6L2.4 10.4L4 7.6L2 3.4L3.6 0.8L2.2 -4L4 -6.4L2 -11L3.6 -13.4L2.8 -17Z";
++const GRAIN =
++  "M-4.4 -15.6Q-3.8 -4 -4.6 15.6M-1.8 -15.6Q-0.4 -9 -1.4 -1Q-2.4 8 -1 15.6M0.8 -15.6Q1.4 -12 0.6 -8M0.4 6Q1.2 11 0.6 15.6";
++export const pineBoard = (
++  k: Kit,
++  name: string,
++  {
++    at: [x, y],
++    turn,
++    size,
++    flip,
++    ink,
++  }: {
++    at: Pt;
++    turn: number;
++    size: number;
++    /** Torn on its left. */
++    flip?: boolean;
++    ink: string;
++  },
++) =>
++  group(
++    path(
++      HALF,
++      k.linear(
++        name,
++        [-7, -10, 8, 12],
++        [
++          [0, PINE.lit],
++          [0.5, PINE.base],
++          [1, "#d39c56"],
++        ],
++      ),
++      ` stroke="${ink}" stroke-width="2.1"`,
++    ) +
++      line(GRAIN, PINE.deep, 0.9, 0.6) +
++      flat("M-3.2 -5a1.5 2.6 0 1 0 3 0a1.5 2.6 0 1 0 -3 0Z", PINE.deep, 0.65) +
++      flat(TORN, PINE.raw) +
++      line(
++        "M2.4 10.4L4 7.6L2 3.4L3.6 0.8L2.2 -4L4 -6.4L2 -11L3.6 -13.4",
++        PINE.deep,
++        0.9,
++        0.8,
++      ) +
++      line("M-5.6 -15.4V15.4", PINE.raw, 1.2, 0.8),
++    `translate(${x} ${y}) rotate(${turn}) scale(${flip ? -size : size} ${size})`,
++  );
 diff --git a/apps/client/src/skins/tailored/arirang/props/plum.ts b/apps/client/src/skins/tailored/arirang/props/plum.ts
 new file mode 100644
 index 00000000..9a0a0ffc
@@ -5781,6 +6269,305 @@ index 00000000..09a52186
 +    ` stroke="${ink}" stroke-width="1.6"`,
 +  ) +
 +  flat("M-5.6 -1.6Q0 -2.6 5.6 -1.6V-0.4Q0 -1.4 -5.6 -0.4Z", "#fff6b8");
+diff --git a/apps/client/src/skins/tailored/arirang/pyranda/cloth.ts b/apps/client/src/skins/tailored/arirang/pyranda/cloth.ts
+new file mode 100644
+index 00000000..ac5ee3af
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/pyranda/cloth.ts
+@@ -0,0 +1,18 @@
++import { fabric } from "../../fabric";
++
++/** Pyranda's outline in this skin. */
++export const INK = "#060e09";
++export const SHADE = [112, 130] as const;
++/** From where to where the coat turns from the light, sleeves included. */
++export const SPAN = [72, 124, 130, 146] as const;
++/** The coat: cotton padded and sewn through in rows. */
++export const BROWN = fabric("cotton", "#a5683a", {
++    light: "#efb87e",
++    deep: "#552c16",
++  }),
++  /** The cap's suede. */
++  SUEDE = fabric("cotton", "#6e4326", { light: "#b98151", deep: "#361d0f" }),
++  /** Its lining, turned up at the brow. */
++  FLEECE = fabric("cotton", "#f5e6c8", { light: "#fffdf2", deep: "#b0916a" }),
++  RED = fabric("cotton", "#d63a34", { light: "#ff9a82", deep: "#7e1420" }),
++  DARK = fabric("cotton", "#46506a", { light: "#8d9cc0", deep: "#20263a" });
+diff --git a/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts b/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts
+new file mode 100644
+index 00000000..be8ba14d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/pyranda/ear-flap-hat.ts
+@@ -0,0 +1,149 @@
++import { line, path, smooth, type Pt } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit } from "../../types";
++import { earCap } from "../props/ear-cap";
++import { FLEECE, INK, SUEDE } from "./cloth";
++
++/**
++ * The chestnut seller's hat: suede over the crown, its fleece lining turned up
++ * in a broad flap at the brow and showing along two flaps that keep the ears'
++ * place warm. Its own great ears come up through it.
++ */
++const EDGE: Record<RedesignView, readonly Pt[]> = {
++  down: [
++    [44, 112],
++    [55, 116],
++    [62.6, 109],
++    [61, 94],
++    [64, 80],
++    [80, 71.6],
++    [100, 70],
++    [120, 71.6],
++    [136, 80],
++    [139, 94],
++    [137.4, 109],
++    [145, 116],
++    [156, 112],
++  ],
++  left: [
++    [44, 76],
++    [62, 73],
++    [84, 71],
++    [102, 76],
++    [110, 88],
++    [111, 105],
++    [120, 116],
++    [131, 111],
++    [156, 98],
++  ],
++  up: [
++    [44, 104],
++    [70, 111],
++    [100, 113],
++    [130, 111],
++    [156, 104],
++  ],
++};
++const SEAMS: Record<RedesignView, string> = {
++  down: "M100 40V60M80 45Q70 54 66 66M120 45Q130 54 134 66",
++  left: "M100 44Q104 58 103 74M118 45Q132 62 136 106",
++  up: "M100 42V112M78 46Q60 70 60 108M122 46Q140 70 140 108",
++};
++/** Fleece is curls: small rounds along a line, lit from above. */
++const curls = (d: string, wide: number) =>
++  line(d, INK, wide + 3.4) +
++  line(d, FLEECE.base, wide) +
++  `<path d="${d}" fill="none" stroke="${FLEECE.deep}" stroke-width="${wide * 0.74}" stroke-linecap="round" stroke-dasharray="0.1 ${wide * 0.72}" opacity=".5"/>` +
++  `<path d="${d}" fill="none" stroke="${FLEECE.light}" stroke-width="${wide * 0.5}" stroke-linecap="round" stroke-dasharray="0.1 ${wide * 0.72}" stroke-dashoffset="-1"/>`;
++/** The flap at the brow, turned up against the crown; from the side its end. */
++const BROW: Partial<Record<RedesignView, readonly Pt[]>> = {
++  down: [
++    [71, 70],
++    [73, 57],
++    [86, 51.4],
++    [100, 50],
++    [114, 51.4],
++    [127, 57],
++    [129, 70],
++    [114, 66.6],
++    [100, 65.8],
++    [86, 66.6],
++  ],
++  left: [
++    [59.6, 70],
++    [63, 58],
++    [73, 51],
++    [85, 50],
++    [91, 57],
++    [88, 67],
++    [74, 67.4],
++  ],
++};
++/** Curls in rows that keep to the flap, each lit from above. */
++const CURLS: Partial<Record<RedesignView, string>> = {
++  down: "M78 58.6Q100 51.6 122 58.6M75.6 65Q100 57.6 124.4 65",
++  left: "M68 58.6Q76 54 85 54.6M65 65Q75 60.4 86 61.6",
++};
++const browFlap = (k: Kit, dir: RedesignView) => {
++  const flap = BROW[dir];
++  if (!flap) return "";
++  const rows = CURLS[dir],
++    curled = (color: string, wide: number, up: number) =>
++      `<path d="${rows}" transform="translate(${-up} ${-up})" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linecap="round" stroke-dasharray="0.1 5.6"/>`;
++  return k.form(
++    smooth(flap, true),
++    clothFill(k, "flap", FLEECE, [66, 50, 132, 72]),
++    curled(FLEECE.deep, 5.2, 0) +
++      curled(FLEECE.base, 5, 0.5) +
++      curled(FLEECE.light, 3.2, 0.7),
++  );
++};
++/** The cord each flap ties with, left to hang. */
++const CORDS: Partial<Record<RedesignView, readonly string[]>> = {
++  down: ["M64 106Q59 115 62 125", "M136 106Q141 115 138 125"],
++  left: ["M121 114Q124 121 120 128"],
++};
++const cords = (k: Kit, dir: RedesignView) =>
++  (CORDS[dir] ?? [])
++    .map((d) => {
++      const [x, y] = d.split(" ").slice(-2).map(Number);
++      return (
++        line(d, INK, 4) +
++        line(d, SUEDE.light, 1.8) +
++        path(
++          `M${x - 3.4} ${y - 1}Q${x} ${y - 4} ${x + 3.4} ${y - 1}Q${x + 4} ${y + 4} ${x} ${y + 5}Q${x - 4} ${y + 4} ${x - 3.4} ${y - 1}Z`,
++          clothFill(k, "pompon", FLEECE, [x - 4, y - 3, x + 4, y + 5]),
++          ' stroke-width="1.6"',
++        )
++      );
++    })
++    .join("");
++export const earFlapHat = (dir: RedesignView) => (k: Kit) =>
++  cords(k, dir) +
++  earCap(k, dir, {
++    edge: EDGE[dir],
++    fill: clothFill(k, "hat", SUEDE, [58, 48, 140, 104]),
++    worn:
++      fold(
++        k,
++        "hat0",
++        dir === "left"
++          ? [
++              [112, 46],
++              [122, 62],
++              [124, 96],
++            ]
++          : [
++              [126, 47],
++              [138, 66],
++              [143, 96],
++            ],
++        7,
++        SUEDE,
++        { depth: 0.55 },
++      ) + line(SEAMS[dir], SUEDE.deep, 1.5, 0.85),
++    trim: (edge) => curls(edge, 5.6),
++  }) +
++  browFlap(k, dir);
+diff --git a/apps/client/src/skins/tailored/arirang/pyranda/index.ts b/apps/client/src/skins/tailored/arirang/pyranda/index.ts
+new file mode 100644
+index 00000000..416af915
+--- /dev/null
++++ b/apps/client/src/skins/tailored/arirang/pyranda/index.ts
+@@ -0,0 +1,114 @@
++import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
++import type { RedesignView } from "../../../../champion-redesign/registry";
++import { heldUp } from "../../../free-paw";
++import { slungProp } from "../../../modern-designs";
++import { pyrandaSweat } from "../../../pyranda-sweat";
++import { foldedSleeves } from "../../folded-sleeves";
++import { checkedScarf } from "../../props/checked-scarf";
++import { seatOf, trousersOf } from "../../trousers";
++import type { TailoredCostume, TailoredLayers } from "../../types";
++import { jeogori } from "../jeogori";
++import { chestnutBag } from "../props/chestnut-bag";
++import { BROWN, DARK, FLEECE, INK, RED, SHADE, SPAN } from "./cloth";
++import { earFlapHat } from "./ear-flap-hat";
++
++/** Rows of stitches down the padding, every one catching a little light. */
++const ROWS = [-0.88, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.88];
++const coat = jeogori({
++  cloth: BROWN,
++  collar: FLEECE,
++  ink: INK,
++  shade: SHADE,
++  foot: 160,
++  woven: (_, on) => {
++    const at = (shift: number) =>
++      ROWS.map((u) => smooth(on.down(u + shift, 106, 172), false)).join("");
++    return (
++      line(at(0.03), BROWN.light, 1.4, 0.55) + line(at(0), BROWN.deep, 1.2, 0.8)
++    );
++  },
++  over: (_, on) =>
++    line(on.level(158), FLEECE.base, 4) + line(on.level(155.8), BROWN.deep, 1),
++});
++const sleeves = foldedSleeves({
++  cut: {
++    fabric: BROWN,
++    ink: INK,
++    ease: [2.8, 4, 4.4],
++    cuff: { fabric: FLEECE, share: 0.2, line: FLEECE.light },
++    crush: 0.9,
++  },
++  wrist: 0.6,
++  span: SPAN,
++  shade: SHADE,
++});
++const { scarf, scarfEnds } = checkedScarf({ cloth: RED, check: FLEECE.base });
++const BAG = {
++  down: { at: [98, 135], turn: -5, size: 1 },
++  left: { at: [73, 135], turn: -9, size: 0.96 },
++} as const;
++/** Hugged by the paw that does not strike; from behind it is out of sight. */
++const bag = (dir: RedesignView): TailoredLayers =>
++  dir === "up"
++    ? {}
++    : {
++        armR: {
++          under: (k) =>
++            heldUp(
++              slungProp(
++                "chestnut-bag",
++                chestnutBag(k, { ...BAG[dir], at: [...BAG[dir].at], ink: INK }),
++              ),
++            ),
++        },
++      };
++/** Its bead of worry (pyranda-sweat.ts) once more, on the hat that hides it. */
++const WORRY_AT: Record<"down" | "left", Pt> = {
++  down: [136, 84],
++  left: [121, 84],
++};
++const worry = (dir: "down" | "left") =>
++  pyrandaSweat(
++    ...WORRY_AT[dir],
++    {
++      light: FLEECE.light,
++      mid: BROWN.base,
++      dark: INK,
++      glow: "none",
++      accent: FLEECE.base,
++    },
++    "pyranda-arirang",
++  );
++/**
++ * Pyranda "Gunbam": the seller of roast chestnuts on a winter street corner, in
++ * a quilted coat and a hat with ear flaps, hugging a warm paper bag of them.
++ */
++export const PYRANDA: TailoredCostume = {
++  headdress: true,
++  heldOff: true,
++  ownRight: true,
++  dress(view) {
++    const { dir } = view,
++      worn = sleeves(view),
++      held = bag(dir).armR;
++    return {
++      ...worn,
++      ...trousersOf(dir, DARK),
++      armR: {
++        ...worn.armR,
++        under: (k) => (held?.under?.(k) ?? "") + (worn.armR?.under?.(k) ?? ""),
++      },
++      body: {
++        over: (k) =>
++          seatOf(k, dir, DARK, 160) +
++          coat(view)(k) +
++          scarfEnds(k, dir) +
++          scarf(k, dir),
++      },
++      head: {
++        over: earFlapHat(dir),
++        leftSide: () => (dir === "up" ? "" : worry(dir)),
++      },
++    };
++  },
++};
 diff --git a/apps/client/src/skins/tailored/arirang/shadopus/arms.ts b/apps/client/src/skins/tailored/arirang/shadopus/arms.ts
 new file mode 100644
 index 00000000..4e1dfd41
@@ -8496,6 +9283,61 @@ index e99d2150..0e0824da 100644
          (seam ? line(armholes, fabric.deep, 2.4, 0.5) : ""),
        { outline },
      ) + ends
+diff --git a/apps/client/src/skins/tailored/costumes/auralynx/index.ts b/apps/client/src/skins/tailored/costumes/auralynx/index.ts
+index 3db447ff..40f2cb53 100644
+--- a/apps/client/src/skins/tailored/costumes/auralynx/index.ts
++++ b/apps/client/src/skins/tailored/costumes/auralynx/index.ts
+@@ -1,8 +1,8 @@
+ import { holding } from "../../holding";
++import { practiceBelt } from "../../props/practice-belt";
+ import { trousersOf } from "../../trousers";
+ import type { TailoredCostume } from "../../types";
+-import { belt } from "./belt";
+-import { TROUSER } from "./cloth";
++import { BELT, INK, TROUSER } from "./cloth";
+ import { headband } from "./headband";
+ import { jacket } from "./jacket";
+ import { sleeves } from "./sleeves";
+@@ -19,6 +19,10 @@ export const AURALYNX: TailoredCostume = {
+     ...headband(view),
+     ...holding(sleeves(view), staff(view)),
+     ...trousersOf(view.dir, TROUSER),
+-    body: { over: (k) => jacket(k, view.dir) + belt(k, view.dir) },
++    body: {
++      over: (k) =>
++        jacket(k, view.dir) +
++        practiceBelt(k, view.dir, { cloth: BELT, ink: INK }),
++    },
+   }),
+ };
+diff --git a/apps/client/src/skins/tailored/costumes/auralynx/jacket.ts b/apps/client/src/skins/tailored/costumes/auralynx/jacket.ts
+index eb9949f0..6f10e86c 100644
+--- a/apps/client/src/skins/tailored/costumes/auralynx/jacket.ts
++++ b/apps/client/src/skins/tailored/costumes/auralynx/jacket.ts
+@@ -14,12 +14,12 @@ import { hemClouds } from "./clouds";
+  * laid over the other and tied in by a belt (belt.ts), an open neck edged with
+  * a band sewn through in rows, slit at both hips.
+  */
+-const CUT: Record<"front" | "side", string> = {
++export const CUT: Record<"front" | "side", string> = {
+   front:
+     "M86 108Q79 112 74.6 120.6Q70.6 132 71 146Q69 155 65.6 164Q82 169.4 100 169.4Q118 169.4 134.4 164Q131 155 129 146Q129.4 132 125.4 120.6Q121 112 114 108Z",
+   side: "M90 108Q81 112 77 121.6Q73.4 134 74 146Q71.8 155 68.4 164Q84 169.6 101 169.6Q118 169.4 133.6 163.6Q130 155 128 146Q128 130 122.6 120.6Q118.6 112 112 108Z",
+ };
+-const ROUND: Record<"front" | "side", Drape> = {
++export const ROUND: Record<"front" | "side", Drape> = {
+   front: drape([
+     [112, 80, 120, 4],
+     [122, 74, 126, 5],
+@@ -38,7 +38,7 @@ const SLIT_TOP = 154;
+ 
+ type Folds = readonly (readonly [readonly Pt[], number, number])[];
+ /** Pulled in by the belt: short folds out of it, above and below. */
+-const FOLDS: Record<RedesignView, Folds> = {
++export const FOLDS: Record<RedesignView, Folds> = {
+   down: [
+     [
+       [
 diff --git a/apps/client/src/skins/tailored/halcyra-wings.ts b/apps/client/src/skins/tailored/halcyra-wings.ts
 new file mode 100644
 index 00000000..150132dc
@@ -8569,6 +9411,123 @@ index 00000000..150132dc
 +    },
 +  };
 +}
+diff --git a/apps/client/src/skins/tailored/costumes/auralynx/belt.ts b/apps/client/src/skins/tailored/props/practice-belt.ts
+similarity index 60%
+rename from apps/client/src/skins/tailored/costumes/auralynx/belt.ts
+rename to apps/client/src/skins/tailored/props/practice-belt.ts
+index 5a0901e8..64a376c5 100644
+--- a/apps/client/src/skins/tailored/costumes/auralynx/belt.ts
++++ b/apps/client/src/skins/tailored/props/practice-belt.ts
+@@ -1,15 +1,20 @@
+-import { line, path, smooth, type Pt } from "../../../../champion-redesign/kit";
+-import type { RedesignView } from "../../../../champion-redesign/registry";
+-import { clothFill } from "../../fabric";
+-import { fold, stitches } from "../../folds";
+-import type { Kit } from "../../types";
+-import { BELT, INK } from "./cloth";
++import { line, path, smooth, type Pt } from "../../../champion-redesign/kit";
++import type { RedesignView } from "../../../champion-redesign/registry";
++import { clothFill, type Fabric } from "../fabric";
++import { fold, stitches } from "../folds";
++import type { Kit } from "../types";
+ 
+ /**
+- * The belt: folded cotton sewn through along its length, twice round the waist
++ * A martial art's belt: folded cotton sewn through along its length, twice round the waist
+  * and tied flat in front, right over left and left over right, so that both
+  * ends leave the knot level and hang the same length.
+  */
++export interface PracticeBelt {
++  cloth: Fabric;
++  ink: string;
++  /** What is worked on an end, with the y of its foot. */
++  worked?: (foot: Pt, half: number) => string;
++}
+ const ROUND: Record<RedesignView, string> = {
+   down: "M70.6 143.4Q100 150.4 129.4 143.4L129.8 150.2Q100 157.4 70.2 150.2Z",
+   left: "M73.4 143.6Q100 150.4 128.4 143.2L128.8 150Q100 157.4 72.8 150.4Z",
+@@ -21,7 +26,12 @@ const ROWS: Record<RedesignView, readonly string[]> = {
+   up: ["M70.6 145.6Q100 152.6 129.4 145.6", "M70.4 148Q100 155 129.6 148"],
+ };
+ /** One end of it: flat, square cut, hanging straight from the knot. */
+-const end = (k: Kit, name: string, run: readonly Pt[]) => {
++const end = (
++  k: Kit,
++  name: string,
++  run: readonly Pt[],
++  { cloth, worked }: PracticeBelt,
++) => {
+   const half = 3,
+     [[ax, ay]] = run,
+     [bx, by] = run[run.length - 1];
+@@ -35,26 +45,27 @@ const end = (k: Kit, name: string, run: readonly Pt[]) => {
+     ).replace("M", "L");
+   return k.form(
+     `${out}${back}Z`,
+-    clothFill(k, name, BELT, [ax - half, ay, bx + half, by]),
+-    fold(k, `${name}f`, run, 3, BELT, { depth: 0.45, crease: 0 }) +
+-      stitches(smooth(run, false), BELT.deep, 0.6, 1.6) +
+-      line(`M${bx - half} ${by - 1.9}H${bx + half}`, BELT.deep, 0.9, 0.8),
++    clothFill(k, name, cloth, [ax - half, ay, bx + half, by]),
++    fold(k, `${name}f`, run, 3, cloth, { depth: 0.45, crease: 0 }) +
++      stitches(smooth(run, false), cloth.deep, 0.6, 1.6) +
++      line(`M${bx - half} ${by - 1.9}H${bx + half}`, cloth.deep, 0.9, 0.8) +
++      (worked?.([bx, by], half) ?? ""),
+   );
+ };
+-const knot = (k: Kit, [x, y]: Pt, size: number) =>
++const knot = (k: Kit, [x, y]: Pt, size: number, cloth: Fabric) =>
+   `<g transform="translate(${x} ${y}) scale(${size})">` +
+   // The turn that goes under, then the one over it, drawn tight.
+   path(
+     "M-7.4 -3.4Q-3 -5.4 2 -4.2L7 0.6Q5.4 4.6 1.4 4.8L-6.6 1.6Q-8.6 -1 -7.4 -3.4Z",
+-    clothFill(k, "under", BELT, [-7, -5, 7, 5]),
++    clothFill(k, "under", cloth, [-7, -5, 7, 5]),
+     ' stroke-width="1.7"',
+   ) +
+   path(
+     "M6.8 -4Q2.4 -5.4 -1.4 -3L-6 2.4Q-4.6 5.6 -0.6 5.2L6.4 1.4Q8.6 -1.4 6.8 -4Z",
+-    clothFill(k, "over", BELT, [-6, -5, 7, 5]),
++    clothFill(k, "over", cloth, [-6, -5, 7, 5]),
+     ' stroke-width="1.7"',
+   ) +
+-  line("M5 -2.4Q1 -2.8 -3 2.6", BELT.deep, 0.8, 0.75) +
++  line("M5 -2.4Q1 -2.8 -3 2.6", cloth.deep, 0.8, 0.75) +
+   "</g>";
+ 
+ const TIED: Record<"down" | "left", { at: Pt; size: number; ends: Pt[][] }> = {
+@@ -91,16 +102,17 @@ const TIED: Record<"down" | "left", { at: Pt; size: number; ends: Pt[][] }> = {
+     ],
+   },
+ };
+-export const belt = (k: Kit, dir: RedesignView) => {
++export const practiceBelt = (k: Kit, dir: RedesignView, belt: PracticeBelt) => {
++  const { cloth, ink } = belt;
+   const round = k.form(
+     ROUND[dir],
+-    clothFill(k, "belt", BELT, [71, 144, 129, 150]),
+-    ROWS[dir].map((d) => stitches(d, BELT.deep, 0.6, 1.6)).join(""),
++    clothFill(k, "belt", cloth, [71, 144, 129, 150]),
++    ROWS[dir].map((d) => stitches(d, cloth.deep, 0.6, 1.6)).join(""),
+   );
+   // Its shade on the jacket below it.
+   const shade = line(
+     ROUND[dir].replace(/^.*L\S+ \S+?Q/, "M129.6 151.6Q").replace("Z", ""),
+-    INK,
++    ink,
+     2.4,
+     0.22,
+   );
+@@ -109,7 +121,7 @@ export const belt = (k: Kit, dir: RedesignView) => {
+   return (
+     shade +
+     round +
+-    ends.map((run, i) => end(k, `end${i}`, run)).join("") +
+-    knot(k, at, size)
++    ends.map((run, i) => end(k, `end${i}`, run, belt)).join("") +
++    knot(k, at, size, cloth)
+   );
+ };
 diff --git a/apps/client/src/skins/tailored/wa-no-kokoro/sunbara/yukata.ts b/apps/client/src/skins/tailored/wa-no-kokoro/sunbara/yukata.ts
 index 09c81a1d..5004e8ca 100644
 --- a/apps/client/src/skins/tailored/wa-no-kokoro/sunbara/yukata.ts
