@@ -5,7 +5,7 @@ import { softLight } from "../../neon-campus/props/soft-light";
 import type { Kit } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
-import { CREAM, LIME, STEEL } from "./cloth";
+import { LIME, LIME_PAINT, STEEL } from "./cloth";
 
 const GLASS = "#a9d8ec";
 /** Its windows, between the posts. */
@@ -26,11 +26,11 @@ const CAB: Helmet = {
   paint: STEEL,
   brow: 66,
   nape: 76,
-  top: 40,
+  top: 30,
   worked: (_, { round }, dir) =>
     PANES[dir === "left" ? "left" : "down"]
       .map(([from, to]) => {
-        const pane = round.band(45, 60, from, to),
+        const pane = round.band(43, 62, from, to),
           { x, y } = round.spot(from + (to - from) * 0.36, 54);
         return (
           line(pane, INK, 3.4) +
@@ -45,45 +45,45 @@ const CAB: Helmet = {
       })
       .join(""),
 };
-/** The roof over it, wider than the cab all round. */
+/** The flat roof on it, no wider than the cab, its front edge on (-34, 0). */
 const roof = (k: Kit) =>
   plate(
     k,
     "roof",
-    "M-47 3Q-46 -5 -37 -9Q-20 -16.6 0 -16.6Q20 -16.6 37 -9Q46 -5 47 3Q46 7 38 7.4Q0 13 -38 7.4Q-46 7 -47 3Z",
-    CREAM,
+    "M-37 5Q-38.6 -1 -36 -6Q-34.6 -9 -30 -9.6Q0 -12.4 30 -9.6Q34.6 -9 36 -6Q38.6 -1 37 5Q0 10 -37 5Z",
+    LIME_PAINT,
     {
-      span: [-42, -14, 42, 8],
+      span: [-34, -10, 34, 6],
       rim: 1.4,
       inner:
-        line("M-50 1Q0 9 50 1", CREAM.deep, 2) +
-        line("M-22 -16Q-26 -6 -27 3M22 -16Q26 -6 27 3", CREAM.deep, 1.8, 0.8),
+        line("M-40 .4Q0 5.4 40 .4", LIME_PAINT.deep, 2) +
+        line("M-17 -13V1.6M17 -13V1.6", LIME_PAINT.deep, 1.8, 0.8),
     },
   );
-/** The lamp on the front of the roof, always a little on. */
-const lamp = (k: Kit) =>
-  softLight(k, [0, 0, 17], LIME) +
-  dot(0, 0, 8.6, 8.6, INK) +
-  dot(0, 0, 7, 7, CHROME.base) +
-  dot(0, 0, 5.2, 5.2, INK) +
-  dot(0, 0, 4.2, 4.2, LIME) +
-  dot(-1.2, -1.4, 1.6, 1.4, "#ffffff");
-const AT: Record<RedesignView, string> = {
-  down: "translate(100 40) scale(.92)",
-  left: "translate(103 39) rotate(4) scale(.92)",
-  up: "translate(100 40) scale(.92)",
-};
-export const cab = (k: Kit, dir: RedesignView) =>
-  helmet(k, dir, CAB) +
+/** The lamp, always a little on, on the small bracket that carries it. */
+const lamp = (k: Kit, wide: number) =>
+  line("M0 9V3", INK, 7) +
+  line("M0 9V3", CHROME.base, 3.8) +
+  softLight(k, [0, -4, 15], LIME) +
   group(
-    roof(k) +
-      (dir === "up"
-        ? ""
-        : group(
-            lamp(k),
-            dir === "left"
-              ? "translate(-34 -3) scale(.7 1)"
-              : "translate(0 -3)",
-          )),
-    AT[dir],
+    dot(0, 0, 7.6, 7.6, INK) +
+      dot(0, 0, 6, 6, CHROME.base) +
+      dot(0, 0, 4.6, 4.6, INK) +
+      dot(0, 0, 3.7, 3.7, LIME) +
+      dot(-1.1, -1.2, 1.4, 1.2, "#ffffff"),
+    `translate(0 -4) scale(${wide} 1)`,
   );
+const AT: Record<RedesignView, string> = {
+  down: "translate(100 36)",
+  left: "translate(102 37) rotate(4)",
+  up: "translate(100 36)",
+};
+export const cab = (k: Kit, dir: RedesignView) => {
+  const lit =
+    dir === "left"
+      ? group(lamp(k, 0.7), "translate(-26 -16)")
+      : group(lamp(k, 1), "translate(0 -18)");
+  return (
+    helmet(k, dir, CAB) + group((dir === "up" ? "" : lit) + roof(k), AT[dir])
+  );
+};

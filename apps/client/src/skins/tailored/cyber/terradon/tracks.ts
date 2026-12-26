@@ -1,10 +1,16 @@
-import { dot, flat, line } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  flat,
+  group,
+  line,
+  path,
+} from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { plate, rivets } from "../../armor/steel";
 import type { Kit } from "../../types";
 import { CHROME, INK, RUBBER } from "../props/paint";
-import { OLIVE, SAND } from "./cloth";
+import { LEAF, OLIVE, SAND, SOIL } from "./cloth";
 
 /** Its own shell's outline, which the tank's is pressed to. */
 const HULL: Record<RedesignView, string> = {
@@ -50,5 +56,36 @@ const beside = (k: Kit) =>
     inner:
       wheel(139, 121, 8.6) + wheel(147.6, 138.6, 8.6) + wheel(134, 146, 7.4),
   }) + track(HULL.left, 9);
+/** What is left of its garden: a sprig out of a bolt hole, rooted on (0, 0). */
+const SPRIG =
+  dot(0, 0, 4.6, 3, INK) +
+  dot(0, 0.2, 2.8, 1.5, SOIL) +
+  line("M0 0Q-1 -5 .4 -9", INK, 4.4) +
+  line("M0 0Q-1 -5 .4 -9", LEAF.deep, 2) +
+  path(
+    "M0 -7Q-10 -6.4 -12.4 -14.6Q-2 -16 0 -7Z",
+    LEAF.base,
+    ' stroke-width="1.8"',
+  ) +
+  path(
+    "M.4 -8.4Q1 -18 11 -19.4Q11.6 -9.6 .4 -8.4Z",
+    LEAF.light,
+    ' stroke-width="1.8"',
+  ) +
+  line(
+    "M-2 -8.6Q-6.4 -10.4 -9.6 -12.8M2 -10Q5.4 -13 8.6 -16.6",
+    LEAF.deep,
+    1.2,
+    0.8,
+  );
+/** At the top of the shell; behind the body from the front. */
+const ROOTED: Partial<Record<RedesignView, string>> = {
+  up: "translate(100 109) scale(1.15)",
+  left: "translate(156 115) rotate(36) scale(1.05)",
+};
 export const tracks = (k: Kit, dir: RedesignView) =>
-  slungProp("tracks", dir === "left" ? beside(k) : across(k, dir));
+  slungProp(
+    "tracks",
+    (dir === "left" ? beside(k) : across(k, dir)) +
+      (ROOTED[dir] ? group(SPRIG, ROOTED[dir]) : ""),
+  );

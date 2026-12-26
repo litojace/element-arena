@@ -26,6 +26,8 @@ const HUGGED: Partial<Record<RedesignView, string>> = {
  */
 export const PYRANDA: TailoredCostume = {
   whole: true,
+  // The bell is what it hugs, in place of its chestnut.
+  heldOff: true,
   earThrough: false,
   dress: (view) => {
     const { dir } = view,

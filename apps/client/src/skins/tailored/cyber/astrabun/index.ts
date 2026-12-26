@@ -6,7 +6,7 @@ import { boots, jointed, robotSleeve } from "../props/limbs";
 import { travellerBody } from "./body";
 import { LILAC, MITT, PEARL } from "./cloth";
 import { spaceHelmet } from "./helmet";
-import { ringStaff } from "./ring-staff";
+import { warpMallet } from "./warp-mallet";
 
 const LONG = 0.7;
 const { front, hold, holdSide } = ARM_POSES.astrabun;
@@ -21,8 +21,8 @@ const sleeves = jointed(
 );
 
 /**
- * Astrabun "Warp Unit": a traveller robot with a suitcase on its back, and a
- * staff that ends in the ring it hops through.
+ * Astrabun "Warp Unit": a traveller robot with a suitcase on its back, and its
+ * mallet, whose striking face is the ring it hops through.
  */
 export const ASTRABUN: TailoredCostume = {
   whole: true,
@@ -37,7 +37,9 @@ export const ASTRABUN: TailoredCostume = {
       armR: {
         ...inMalletPaw(view, worn.armR, MITT, () => ""),
         under: (k) =>
-          inMalletPaw(view, worn.armR, MITT, (at) => ringStaff(at)()).under!(k),
+          inMalletPaw(view, worn.armR, MITT, (at) => warpMallet(at)()).under!(
+            k,
+          ),
       },
       body: { over: (k) => travellerBody(k, dir) },
       flame: { keep: "", over: (k) => spaceHelmet(k, dir) },
