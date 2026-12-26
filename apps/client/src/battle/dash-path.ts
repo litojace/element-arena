@@ -86,6 +86,69 @@ export function alongLegs(legs: readonly DashLeg[], gone: number) {
   return undefined;
 }
 
+/** The way `legs` go at `gone` px: over a corner it turns within `over` px to
+ * each side of it, not at once. */
+export function headingAt(
+  legs: readonly DashLeg[],
+  gone: number,
+  over: number,
+): number {
+  const before = alongLegs(legs, Math.max(0, gone - over)),
+    after = alongLegs(legs, Math.max(0, gone + over));
+  if (!before || !after) return 0;
+  const x = after.x - before.x,
+    y = after.y - before.y;
+  return x || y ? Math.atan2(y, x) : after.angle;
+}
+
+/** `legs`, with the last going on straight for `by` px more. */
+export const onward = (legs: readonly DashLeg[], by: number): DashLeg[] =>
+  legs.map((leg, i) =>
+    i === legs.length - 1 ? { ...leg, length: leg.length + by } : leg,
+  );
+
+/** How far along `legs` the spot nearest to `p` is, and how far off `p` lies.
+ * They go on straight before the first and past the last. */
+export function nearestAlong(legs: readonly DashLeg[], p: Pt) {
+  let best = { along: 0, off: Infinity },
+    gone = 0;
+  for (const [i, { from, angle, length }] of legs.entries()) {
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle),
+      ran = (p.x - from.x) * cos + (p.y - from.y) * sin,
+      on = Math.min(
+        i === legs.length - 1 ? Infinity : length,
+        Math.max(i ? 0 : -Infinity, ran),
+      ),
+      off = Math.hypot(from.x + cos * on - p.x, from.y + sin * on - p.y);
+    if (off < best.off) best = { along: gone + on, off };
+    gone += length;
+  }
+  return best;
+}
+
+/** How far along `legs` one first comes within `r` of `spot`: never,
+ * `Infinity`. */
+export function comesWithin(
+  legs: readonly DashLeg[],
+  spot: Pt,
+  r: number,
+): number {
+  let gone = 0;
+  for (const { from, angle, length } of legs) {
+    const dx = from.x - spot.x,
+      dy = from.y - spot.y,
+      toward = -(dx * Math.cos(angle) + dy * Math.sin(angle)),
+      outside = dx * dx + dy * dy - r * r,
+      deep = toward * toward - outside;
+    if (outside <= 0) return gone;
+    const at = toward - Math.sqrt(Math.max(0, deep));
+    if (deep >= 0 && at >= 0 && at <= length) return gone + at;
+    gone += length;
+  }
+  return Infinity;
+}
+
 /** The corners of `legs` moved `by` px to their right, still sharp. */
 function beside(legs: readonly DashLeg[], by: number): Pt[] {
   const corner = (p: Pt, before: number, after: number) => {
