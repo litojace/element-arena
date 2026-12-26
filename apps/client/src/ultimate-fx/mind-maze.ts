@@ -468,6 +468,9 @@ export function mindMaze(g: G, z: Zone, progress: number) {
   );
 }
 
+/** How many, each the golden angle on from the last: even over a round floor. */
+const THOUGHTS = 14,
+  GOLDEN = Math.PI * (3 - Math.sqrt(5));
 /** The hit: dust and thoughts shaken loose as the walls come up. */
 function strike(fx: Fx, x: number, y: number, r: number, color: number) {
   fx.ultimate(color, 850);
@@ -488,30 +491,33 @@ function strike(fx: Fx, x: number, y: number, r: number, color: number) {
       drag: 2.4,
     });
   }
-  // Thoughts shaken loose, hanging weightless between the walls.
-  fx.burst({
-    x,
-    y,
-    z: 20,
-    count: 14,
-    kind: "mote",
-    color: [color, PALE],
-    speed: [r * 0.3, r * 0.9],
-    up: [30, 90],
-    life: [0.7, 1.2],
-    size: [1.4, 2.4],
-    drag: 2.6,
-  });
+  // Thoughts shaken loose, hanging weightless all over the maze: out of one
+  // spot their lights add up to a white ball.
+  for (let i = 0; i < THOUGHTS; i++)
+    fx.burst({
+      ...onRing(x, y, r * 0.9 * Math.sqrt((i + 0.5) / THOUGHTS), i * GOLDEN),
+      z: 20,
+      count: 1,
+      kind: "mote",
+      color: [color, PALE],
+      speed: [r * 0.1, r * 0.3],
+      up: [30, 90],
+      life: [0.7, 1.2],
+      size: [1.4, 2.4],
+      drag: 2.6,
+    });
 }
 
 /** From the hit on: the floor it covers is lit and its walls stand. */
 function standing(fx: Fx, { held: m, age, gone }: Moment<Maze>) {
   const { x, y, r, color } = m,
     left = gone * (FLUSH + LIES),
-    lit = 1 - smoothstep(0, 0.37, age);
+    lit = 1 - smoothstep(0, 0.37, age),
+    // The floor lights up in a few frames, its edge at once.
+    flush = 0.3 * lit * smoothstep(-0.02, 0.05, age);
   fx.essential(() => {
     fx.floorSolid
-      .fillStyle(color, 0.12 * (1 - gone) + 0.3 * lit)
+      .fillStyle(color, 0.12 * (1 - gone) + flush)
       .fillEllipse(x, y, r * 2, r * 2 * SQ);
     floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
   });
