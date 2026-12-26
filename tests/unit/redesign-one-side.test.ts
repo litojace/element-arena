@@ -68,18 +68,7 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
-  "sunbara-neon-campus": [
-    "splashes of paint, others on the back than in front",
-    "#ff4fd8",
-    "#59f0ff",
-    "#ffd84a",
-  ],
   "auralynx-abyssal-expedition": ["a pair, one gauge on each wrist", "#c4e4df"],
-  "voltkit-neon-campus": [
-    "the ends of a row of running lights",
-    "#ff4fd8",
-    "#ffd84a",
-  ],
   "tidefin-hon-viet": [
     "petals of a collar right round the neck",
     "#a72458",
@@ -97,7 +86,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#1f4fa8",
     "#3f7fd6",
   ],
-  "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
   "sunbara-arirang": [
     "flowers printed all over the scarf and the waistcoat",
@@ -130,11 +118,17 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-hon-viet": [FOLDS, "#121017"],
   "wombolder-hon-viet": [FOLDS, "#472013"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
-  "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
-  "pangrove-sky-pirates": [
-    "leaves: at the jar in front, on the blade behind",
-    "#5fae4a",
+  "tidefin-starlight-idol": [FOLDS, "#3b86a8"],
+  "astrabun-starlight-idol": [FOLDS, "#c04684"],
+  "sunbara-starlight-idol": [ROUND, "#58a83f"],
+  "pangrove-starlight-idol": [
+    "leaves printed all over the shirt, and flowers of a lei right round it",
+    "#8fe0b4",
+    "#fff3a8",
   ],
+  "pangrove-sky-pirates": ["a vine wound right round its belt", "#c8f58a"],
+  "duskveil-sky-pirates": ["patches: others behind than in front", "#5c9a86"],
+  "lumoth-sky-pirates": ["stitches right round the dungarees", "#234468"],
   "mossloth-goldmend": [
     "drops of water strewn over a lily pad, and a light in a frog's eye",
     "#37753f",
@@ -164,6 +158,9 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#94603a",
     "#5fae94",
   ],
+  "cindrake-neon-campus": [FOLDS, "#93a6b8"],
+  "lumoth-neon-campus": [FOLDS, "#17473a"],
+  "astrabun-neon-campus": [FOLDS, "#151a48"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };

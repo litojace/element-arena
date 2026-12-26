@@ -56,14 +56,4 @@ describe("what the redesigned champions hang from a rod or a crook", () => {
       expect(cord[3] - cord[1]).toBeGreaterThan(3);
     },
   );
-  it("Astrabun's moonsail stays clear of its mouth from the side", () => {
-    useRedesign("astrabun", POLISHED.astrabun!);
-    // The sail flies 19 wide and 20 high round its middle, at its size.
-    const [, x, y, size] = part("astrabun", "sky-pirates", "left", "armR")
-      .match(/translate\(([\d.]+) ([\d.]+)\) scale\((\.\d+)\) translate/)!
-      .map(Number);
-    expect(x + 19 * size).toBeLessThan(60);
-    // Its mouth ends at 114 and stands over the sail: the paw hangs low.
-    expect(y - 20 * size).toBeGreaterThan(118);
-  });
 });

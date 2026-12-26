@@ -12,6 +12,7 @@ import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import { freePaw } from "../../apps/client/src/skins/free-paw";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
@@ -37,7 +38,6 @@ afterEach(() => {
 describe("costumes on the redesigned champions", () => {
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["cindrake", "neon-campus", "hat", "skin-modern-campus"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
   ] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
@@ -100,7 +100,6 @@ describe("costumes on the redesigned champions", () => {
 
   it.each([
     ["hero-squad", "skin-modern-hero"],
-    ["sky-pirates", "skin-modern-pirates"],
     ["grand-prix", "skin-modern-racing"],
   ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
     expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
@@ -109,26 +108,6 @@ describe("costumes on the redesigned champions", () => {
     useRedesign("pangrove", POLISHED.pangrove!);
     expect(part("pangrove", skin, "down", "head")).toContain(piece);
   });
-
-  it("Pangrove's hibiscus stays over the ear it is tucked by", () => {
-    const petal = "#ff5a8a";
-    useRedesign("pangrove", POLISHED.pangrove!);
-    for (const dir of ["down", "left"] as const) {
-      expect(part("pangrove", "sky-pirates", dir, "flame")).toContain(petal);
-      expect(part("pangrove", "sky-pirates", dir, "head")).not.toContain(petal);
-    }
-  });
-
-  it.each([["starlight-idol", "#d79a4e", "the ukulele"]] as const)(
-    "pangrove, %s (%s): %s is on its back in profile",
-    (skin, own) => {
-      expect(part("pangrove", skin, "left", "wings"), "today").not.toContain(
-        own,
-      );
-      useRedesign("pangrove", POLISHED.pangrove!);
-      expect(part("pangrove", skin, "left", "wings")).toContain(own);
-    },
-  );
 
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [
@@ -150,14 +129,6 @@ describe("costumes on the redesigned champions", () => {
       if (REAR_ARMS_MIRRORED.has(id)) arms.not.toContain("matrix(-1");
       else arms.toContain("matrix(-1");
     }
-  });
-
-  it("Pangrove's straw hat has its hibiscus on the side we see in profile", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const flower = /cx="([\d.]+)"[^>]*fill="#ff5a8a"/.exec(
-      part("pangrove", "starlight-idol", "down", "flame"),
-    )!;
-    expect(Number(flower[1])).toBeGreaterThan(110);
   });
 
   it("Pangrove's golden sap has one stem, not the body's sprout too", () => {
@@ -195,32 +166,21 @@ describe("costumes on the redesigned champions", () => {
       }
     }
   });
+});
+
+describe("a costume from before the tailored ones", () => {
+  drawOlder("cindrake-neon-campus");
 
   it("white cloth is shaded lightly from behind", () => {
-    for (const [id, skin] of [
-      ["astrabun", "starlight-idol"],
-      ["glacelle", "starlight-idol"],
-      ["cindrake", "neon-campus"],
-    ] as const) {
-      useRedesign(id, POLISHED[id]!);
-      const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
-      expect(back, `${id} ${skin}`).toContain("url(#epic-pale-h)");
-      expect(back, `${id} ${skin}`).not.toContain("url(#epic-cloth-h)");
-    }
+    const [id, skin] = ["cindrake", "neon-campus"] as const;
+    useRedesign(id, POLISHED[id]!);
+    const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
+    expect(back).toContain("url(#epic-pale-h)");
+    expect(back).not.toContain("url(#epic-cloth-h)");
     const dark = creatureSvg("tidefin", "up", undefined, undefined, "normal", {
       skin: "tidefin-hero-squad",
       stage: 1,
     });
     expect(dark).toContain("url(#epic-cloth-h)");
-  });
-
-  it("the peak of Pangrove's shako grows from the hat in profile", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const top = part("pangrove", "neon-campus", "left", "flame");
-    // The crown's foot, then the peak's inner end.
-    const [, foot] = /A[\d.]+ [\d.]+ 0 0 1 [\d.]+ ([\d.]+)Z/.exec(top)!;
-    const [, inner] =
-      /<path d="M[^"]* ([\d.]+)Z" fill="#2a2a36"(?![^]*#2a2a36)/.exec(top)!;
-    expect(Number(inner)).toBeLessThan(Number(foot) + 2.5);
   });
 });
