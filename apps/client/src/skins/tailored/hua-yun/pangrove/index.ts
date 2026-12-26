@@ -15,7 +15,7 @@ export const PANGROVE: TailoredCostume = {
     ...arms(view),
     ...trousersOf(view.dir, INDIGO, true),
     body: { over: jacket(view) },
-    // Its own layer, over the ears: a wide hat sits on them.
-    hat: { over: hat(view.dir) },
+    // The crest's layer lies over the ears: a wide hat sits on them.
+    flame: { over: hat(view.dir) },
   }),
 };

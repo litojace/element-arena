@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { lumeDrawings } from "../../apps/client/src/animation/assets";
+import { lumeDrawings, partsFor } from "../../apps/client/src/animation/assets";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
@@ -11,9 +11,12 @@ import {
   tailoredSkins,
 } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
+import { offerWaiting } from "../../apps/client/src/skins/tailored/waiting";
 import { championOf } from "../../scripts/costumes-2-0/groups";
 import { SKIN_STAGES } from "../../scripts/costumes-2-0/looks";
 
+// Those that wait for a yes as well: a fault is cheaper to find before it.
+offerWaiting();
 const skins = tailoredSkins();
 const VIEWS = ["down", "left", "up"] as const;
 const wearing = (skin: string) => {
@@ -37,6 +40,24 @@ describe.each(skins)("%s", (skin) => {
           const twice = ids.filter((name, i) => ids.indexOf(name) !== i);
           expect(twice, `stage ${stage}, ${dir}, ${part}`).toEqual([]);
         }
+      }
+  });
+
+  // Pangrove's bamboo hat was on the hat layer, which its rig leaves out: whole
+  // in every still picture, and bareheaded in the game.
+  it("dresses only the parts its champion's rig draws", () => {
+    const drawn = partsFor(wearing(skin));
+    for (const dir of VIEWS)
+      for (const arms of ["rest", "raised"] as const) {
+        const view = { dir, facing: dir, armsDir: dir, arms };
+        const dressed = tailoredFor(skin)!.dress({
+          ...view,
+          stage: 1,
+          small: false,
+        });
+        expect(drawn, `${dir}, ${arms}`).toEqual(
+          expect.arrayContaining(Object.keys(dressed)),
+        );
       }
   });
 
