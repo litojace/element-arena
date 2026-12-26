@@ -29,8 +29,9 @@ export const IRON_JUGGERNAUT: TailoredCostume = {
         garment: armor(view),
         shoulders: shoulders(view),
         neck: gorget(view, IRON),
-        // From behind the boiler is strapped on over the collar.
-        ...(view.dir === "up" && { back: boiler(view), ownWings: true }),
+        back: boiler(view),
+        backOn: "wings",
+        strapped: true,
       });
     return {
       ...armoredArms(view, {
@@ -42,9 +43,9 @@ export const IRON_JUGGERNAUT: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
-      wings: { keep: "", ...(view.dir !== "up" && { over: boiler(view) }) },
       ...chest,
-      // Its belt and the pouch on it go with its own body.
+      // The boiler for its boulder; its belt goes with its own body.
+      wings: { ...chest.wings, keep: "" },
       body: { ...chest.body, keep: "" },
     };
   },

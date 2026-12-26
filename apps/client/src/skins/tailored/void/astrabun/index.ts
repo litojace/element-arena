@@ -5,7 +5,7 @@ import { sabaton } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { armor, swordShoulder } from "./armor";
-import { drape } from "./cloak";
+import { cloak, drape } from "./cloak";
 import { headgear } from "./helm";
 import { rapier } from "./rapier";
 import { back } from "./rift";
@@ -26,7 +26,14 @@ export const RIFT_DUELIST: TailoredCostume = {
   headdress: true,
   heldOff: true,
   dress(view) {
-    const side = view.dir === "left";
+    const side = view.dir === "left",
+      chest = dressedChest(view, {
+        garment: armor(view),
+        shoulders: (k) => swordShoulder(view)(k) + drape(k, view),
+        neck: gorget(view, STEEL),
+        back: back(view),
+        backTurned: view.stage > 2,
+      });
     return {
       ...armoredArms(view, {
         poses: ARM_POSES.astrabun,
@@ -37,12 +44,9 @@ export const RIFT_DUELIST: TailoredCostume = {
       ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, STEEL) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, STEEL) },
-      ...dressedChest(view, {
-        garment: armor(view),
-        shoulders: (k) => swordShoulder(view)(k) + drape(k, view),
-        neck: gorget(view, STEEL),
-        back: back(view),
-        backTurned: view.stage > 2,
+      ...chest,
+      ...(view.dir === "down" && {
+        body: { ...chest.body, under: (k) => cloak(k, view) },
       }),
     };
   },

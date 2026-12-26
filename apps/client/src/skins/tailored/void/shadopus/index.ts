@@ -32,7 +32,7 @@ export const ABYSS_STALKER: TailoredCostume = {
         ...(view.stage > 2 && {
           back: onBack(view),
           backOn: "wings" as const,
-          wingless: true,
+          backTurned: true,
         }),
       }),
     };

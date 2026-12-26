@@ -82,20 +82,20 @@ const BROW: Partial<Record<TailorView["dir"], Spike>> = {
 };
 const FEELER = {
   round: [
-    [126, 46, 4.2],
-    [138, 27, 3.8],
-    [154, 14, 3.4],
-    [171, 13, 2.9],
-    [182, 24, 2.4],
-    [184, 38, 1.8],
+    [122, 46, 4.2],
+    [130, 27, 3.8],
+    [142, 14, 3.4],
+    [155, 14, 2.9],
+    [162, 25, 2.4],
+    [160, 38, 1.8],
   ],
   left: [
-    [80, 44, 4.2],
-    [70, 26, 3.8],
-    [54, 14, 3.4],
-    [37, 14, 2.9],
-    [26, 26, 2.4],
-    [25, 40, 1.8],
+    [82, 44, 4.2],
+    [75, 26, 3.8],
+    [64, 13, 3.4],
+    [51, 13, 2.9],
+    [42, 20, 2.4],
+    [38, 30, 1.8],
   ],
 } as const satisfies Record<string, Spine>;
 const feeler = (k: Kit, name: string, cut: keyof typeof FEELER) => {
@@ -103,7 +103,7 @@ const feeler = (k: Kit, name: string, cut: keyof typeof FEELER) => {
     [x, y] = spine[spine.length - 1]!;
   return (
     plate(k, name, ribbon(spine), CHITIN, {
-      span: cut === "left" ? [26, 14, 80, 46] : [126, 14, 184, 46],
+      span: cut === "left" ? [44, 14, 82, 46] : [122, 14, 162, 46],
       rim: 0.9,
       inner: line(
         alongSpine(spine, 9, [0.12, 0.92])

@@ -75,6 +75,7 @@ export const back =
           : dir === "left"
             ? group(ring(k), "translate(143 0) scale(.36 1) translate(-100 0)")
             : fromBehindToo(dir, ring(k));
-    // From behind the cloak is on the garment, under the door.
-    return door + (dir === "up" ? "" : cloak(k, view));
+    // From behind the cloak is on the garment, and from the front behind it, so
+    // that the door is one drawing for both views.
+    return door + (dir === "left" ? cloak(k, view) : "");
   };
