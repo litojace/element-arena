@@ -3,6 +3,7 @@
 import { COMMON } from "./common";
 import { type FishDrawing } from "./kit";
 import { LEGENDARY } from "./legendary";
+import { POND_LEGENDARY } from "./pond-legendary";
 import { RARE } from "./rare";
 import { UNCOMMON } from "./uncommon";
 
@@ -11,4 +12,5 @@ export const FISH_DRAWINGS: Readonly<Record<string, FishDrawing>> = {
   ...UNCOMMON,
   ...RARE,
   ...LEGENDARY,
+  ...POND_LEGENDARY,
 };
