@@ -59,10 +59,16 @@ const OPEN = {
     [-0.16, -0.24],
   ],
 } as const;
-const HEM = 158;
-const edge = (on: Drape, [top, foot]: readonly [number, number]) =>
+/** How a haori is cut: its outline, the body under it, and how far down it hangs. */
+export interface HaoriFit {
+  cut: Record<Side, string>;
+  on: Record<Side, Drape>;
+  hem: number;
+}
+const USUAL: HaoriFit = { cut: HAORI, on: ROUND, hem: 158 };
+const edge = (on: Drape, hem: number, [top, foot]: readonly [number, number]) =>
   [0, 0.35, 0.7, 1].map((t): Pt => {
-    const { x, y } = on.spot(top + (foot - top) * t, 107 + (HEM + 2 - 107) * t);
+    const { x, y } = on.spot(top + (foot - top) * t, 107 + (hem + 2 - 107) * t);
     return [x, y];
   });
 /** All but what lies between its two edges. */
@@ -108,34 +114,39 @@ export interface Haori {
   emblem?: (on: Drape, dir: RedesignView) => string;
   /** Another cloth for the band down its fronts. */
   band?: Fabric;
+  /** For a body of another shape. */
+  fit?: HaoriFit;
 }
 export const haori = (
   k: Kit,
   dir: RedesignView,
-  { cloth, ink, shade, cord, worn, emblem, band = cloth }: Haori,
+  { cloth, ink, shade, cord, worn, emblem, band = cloth, fit = USUAL }: Haori,
 ) => {
   const side = sideOf(dir),
-    on = ROUND[side];
+    on = fit.on[side],
+    foot = fit.hem + 4;
   const coat = k.form(
-    HAORI[side],
+    fit.cut[side],
     clothFill(k, "haori", cloth, [70, 118, 130, 146]),
     (worn?.(on, dir) ?? "") +
-      fold(k, "h0", on.down(0.74, 122, 162), 6, cloth, { depth: 0.6 }) +
+      fold(k, "h0", on.down(0.74, 122, foot), 6, cloth, { depth: 0.6 }) +
       (dir === "left"
-        ? fold(k, "h1", on.down(0.3, 130, 162), 5, cloth, { depth: 0.5 })
-        : fold(k, "h1", on.down(-0.74, 122, 162), -5, cloth, { depth: 0.5 })) +
-      (dir === "up" ? seam(on.down(0, 108, 162), cloth, 1.1) : "") +
+        ? fold(k, "h1", on.down(0.3, 130, foot), 5, cloth, { depth: 0.5 })
+        : fold(k, "h1", on.down(-0.74, 122, foot), -5, cloth, { depth: 0.5 })) +
+      (dir === "up" ? seam(on.down(0, 108, foot), cloth, 1.1) : "") +
       (emblem?.(on, dir) ?? "") +
-      hem(on.level(HEM - 0.6), cloth, cloth.base, cloth.light, 1.6) +
-      fading(k, "haorifar", on.down(1, 108, 162), 12, cloth.deep, 0.6, true) +
+      hem(on.level(fit.hem - 0.6), cloth, cloth.base, cloth.light, 1.6) +
+      fading(k, "haorifar", on.down(1, 108, foot), 12, cloth.deep, 0.6, true) +
       headShade(k, cloth, shade),
   );
   if (dir === "up") return coat;
-  const [left, right] = OPEN[dir].map((way) => edge(on, way));
-  const front = (name: string, run: readonly Pt[]) =>
+  const [left, right] = OPEN[dir].map((way) => edge(on, fit.hem, way));
+  const front = (name: string, run: readonly Pt[], bare = false) =>
     collarBand(k, name, run, {
       cloth: band,
       on: cloth,
+      edge: ink,
+      bare,
       wide: 5.6,
       worked: (lineAt) => line(lineAt(-0.12), band.light, 0.9, 0.7),
     });
@@ -145,7 +156,8 @@ export const haori = (
   };
   return (
     k.cut(coat, besides(left, right)) +
-    front("haoriL", left) +
+    // In profile the far one is the chest's own edge.
+    front("haoriL", left, dir === "left") +
     front("haoriR", right) +
     heldBy(tie(OPEN[dir][0]), tie(OPEN[dir][1]), ink, cord)
   );
@@ -195,4 +207,4 @@ export const HAKAMA_UNDER: Pick<Hakama, "cut" | "on" | "from" | "to"> = {
 };
 /** What the haori's hem lays on it. */
 export const hemShade = (dir: RedesignView, { deep }: Fabric) =>
-  flat(ROUND[sideOf(dir)].band(HEM - 4, HEM + 6), deep, 0.4);
+  flat(ROUND[sideOf(dir)].band(USUAL.hem - 4, USUAL.hem + 6), deep, 0.4);

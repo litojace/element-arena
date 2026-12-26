@@ -12,6 +12,10 @@ export interface CollarBand {
   /** The front it lies on. */
   on: Fabric;
   wide: number;
+  /** Its outline, where it is the garment's own edge. */
+  edge?: string;
+  /** No shade beside it: there is no cloth there for one to fall on. */
+  bare?: boolean;
   /** Worked on it, along lines `at` (-0.5 one edge, 0.5 the other). */
   worked?: (lineAt: (at: number) => string) => string;
 }
@@ -30,16 +34,16 @@ export const collarBand = (
   k: Kit,
   name: string,
   run: readonly Pt[],
-  { cloth, on, wide, worked }: CollarBand,
+  { cloth, on, wide, edge = on.deep, bare = false, worked }: CollarBand,
 ) => {
   const along = (by: number) => smooth(beside(run, by), false),
     back = smooth(beside(run, wide / 2).reverse(), false).replace("M", "L");
   return (
-    line(along(wide / 2 + 0.8), on.deep, 2.6, 0.5) +
+    (bare ? "" : line(along(wide / 2 + 0.8), on.deep, 2.6, 0.5)) +
     path(
       `${along(-wide / 2)}${back}Z`,
       clothFill(k, name, cloth, [84, 118, 116, 140]),
-      ` stroke="${on.deep}" stroke-width="1.5"`,
+      ` stroke="${edge}" stroke-width="1.5"`,
     ) +
     (worked?.((at) => along(wide * at)) ?? "")
   );
