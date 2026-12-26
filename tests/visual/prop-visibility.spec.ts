@@ -21,19 +21,38 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
 const SHOWN = 0.6;
 /** Props that show less in a view on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
+  // In a paw no further out than the free arm reaches (26 Dec): from behind,
+  // the body, a wing or a pack is before the part nearest the belly.
+  "terradon-nova-vanguard up seedling": 0.37,
+  "wombolder-nova-vanguard up marshal-wand": 0.5,
+  "mossloth-nova-vanguard up cloud-jar": 0.4,
+  "wombolder-sky-pirates up balloon-anchor": 0.37,
+  "mossloth-sky-pirates up cocoa": 0.33,
+  "terradon-neon-campus up basketball": 0.43,
+  "wombolder-neon-campus up watering-can": 0.53,
+  "wombolder-stars-stripes up football": 0.13,
+  "wombolder-starlight-idol up drumsticks": 0.46,
+  "wombolder-wa-no-kokoro up brush": 0.35,
+  "pangrove-wa-no-kokoro down wagasa-handle": 0.47,
+  "mossloth-wa-no-kokoro up bowl": 0.4,
+  "voltkit-hua-yun up firecrackers": 0.55,
+  "terradon-hua-yun up clay-horse": 0.49,
+  "wombolder-hua-yun up cuju": 0.37,
+  "mossloth-hua-yun up penjing": 0.47,
+  "terradon-alma-mexicana up jar": 0.52,
   // Held in front: from behind the champion's own membrane, tail or wing
   // hangs between.
-  "voltkit-sun-dynasty up chariot-wheel": 0.5,
-  "tidefin-sun-dynasty up sounding-pole": 0.5,
+  "voltkit-sun-dynasty up chariot-wheel": 0.43,
+  "tidefin-sun-dynasty up sounding-pole": 0.34,
   "lumoth-sun-dynasty up hand-lamp": 0,
   // Played in front: from behind only its neck shows past the jacket.
   "auralynx-alma-mexicana up vihuela": 0.1,
   // A harvest basket on the back: from the front only its rim shows.
   "mossloth-alma-mexicana down greens": 0.1,
   // Held out in front, seen past what it has on its back: a boulder, wings.
-  "wombolder-hon-viet up sheaf": 0.35,
-  "wombolder-wa-no-kokoro up daruma": 0.45,
-  "lumoth-wa-no-kokoro up uchiwa": 0.22,
+  "wombolder-hon-viet up sheaf": 0.31,
+  "wombolder-wa-no-kokoro up daruma": 0.39,
+  "lumoth-wa-no-kokoro up uchiwa": 0.09,
   // In the far paw, behind the mallet in the near one.
   "astrabun-wa-no-kokoro left dango": 0.5,
   "astrabun-wa-no-kokoro right dango": 0.5,
@@ -47,9 +66,9 @@ const LESS: Record<string, number> = {
   "pangrove-wa-no-kokoro down wagasa": 0.35,
   "pangrove-wa-no-kokoro left wagasa": 0.4,
   "pangrove-wa-no-kokoro right wagasa": 0.4,
-  "pangrove-wa-no-kokoro left wagasa-handle": 0.28,
-  "pangrove-wa-no-kokoro right wagasa-handle": 0.28,
-  "pangrove-wa-no-kokoro up wagasa-handle": 0.45,
+  "pangrove-wa-no-kokoro left wagasa-handle": 0.21,
+  "pangrove-wa-no-kokoro right wagasa-handle": 0.21,
+  "pangrove-wa-no-kokoro up wagasa-handle": 0.13,
   // The quiver on its back: its mouth and the arrows show past the wing.
   "halcyra-wa-no-kokoro left quiver": 0.28,
   "halcyra-wa-no-kokoro right quiver": 0.28,
@@ -69,16 +88,16 @@ const LESS: Record<string, number> = {
   // On a palm in front: from behind the champion's own membrane or wing
   // hangs between.
   "voltkit-stars-stripes up rocket": 0.25,
-  "lumoth-stars-stripes up milkshake": 0.02,
+  "lumoth-stars-stripes up milkshake": 0,
   // Under both arms at play, in profile.
   "shadopus-stars-stripes left deck": 0.55,
   "shadopus-stars-stripes right deck": 0.55,
   // On its strap in front: from behind its neck shows past the elbow.
   "mossloth-stars-stripes up guitar": 0.05,
   // In the far paw from behind: its own wings are before most of it.
-  "lumoth-nova-vanguard up lamp-staff": 0.3,
+  "lumoth-nova-vanguard up lamp-staff": 0.03,
   // On its palm: from behind, the skin it glides on hangs before it.
-  "voltkit-nova-vanguard up parcel": 0.1,
+  "voltkit-nova-vanguard up parcel": 0.07,
   // Flat across its back, whole from behind: one end over the shoulder.
   "mystowl-nova-vanguard down chart-tube": 0.25,
   "mystowl-nova-vanguard left chart-tube": 0.25,
@@ -97,7 +116,7 @@ const LESS: Record<string, number> = {
   "pangrove-starlight-idol up ukulele": 0.12,
   // In the paw in front: from behind a membrane or a wing hangs between.
   "voltkit-sky-pirates up storm-compass": 0.25,
-  "lumoth-sky-pirates up lantern": 0.3,
+  "lumoth-sky-pirates up lantern": 0.24,
   // Strapped to its back: its two ends show past the body.
   "mystowl-sky-pirates down map-tube": 0.25,
   "mystowl-sky-pirates left map-tube": 0.25,

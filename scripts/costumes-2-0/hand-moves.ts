@@ -2,7 +2,7 @@
 // attack and the ultimate, each front, side and back at its height.
 //   npx tsx scripts/costumes-2-0/hand-moves.ts <out-prefix> <skin,skin…>
 // Writes <out-prefix>-1.png and on, a few costumes on each.
-// STAGE=<1-3> a Mythical's stage, AT=<seconds> another moment of each move.
+// WHOLE=1 the whole figure. STAGE=<1-3> a Mythical's stage, AT=<seconds> another moment of each move.
 import type { Page } from "playwright";
 import type { Strip } from "../../tests/visual/harness/champion-moves";
 import { withHarness, withRigPage } from "../champion-redesign/harness";
@@ -10,14 +10,16 @@ import { saveSheet } from "../champion-redesign/sheet";
 import { championOf } from "./groups";
 
 const [, , out, list = ""] = process.argv;
-const { STAGE = "1", AT = "0.35" } = process.env;
+const { STAGE = "1", AT = "0.35", WHOLE } = process.env;
 const SKINS_A_SHEET = 6,
   SHEETS_AT_ONCE = 3,
   /** A fighter's own room, wide enough that no two overlap, and its scale. */
   CELL = 400,
   SCALE = 3.4;
 /** What is shown of it, in game units from its middle: body, paws, props. */
-const SHOWN = { left: -46, top: -26, wide: 92, tall: 58 };
+const SHOWN = WHOLE
+  ? { left: -46, top: -66, wide: 92, tall: 102 }
+  : { left: -46, top: -26, wide: 92, tall: 58 };
 const MOVES = ["run", "basic", "skill3"] as const,
   DIRS = ["down", "left", "up"] as const;
 

@@ -38,7 +38,7 @@ const HELD = {
   down: { at: [62, 149.5], lean: -50, size: 1 },
   up: { at: [138, 149.5], lean: 50, size: 1 },
   // Low before it, so the crown stays clear of the chin at any sway.
-  left: { at: [69.4, 153.6], lean: -95, size: 0.8 },
+  left: { at: [69.4, 153.6], lean: -100, size: 0.8 },
 } as const;
 export const firstPine = ({ dir, stage }: TailorView): Held => {
   const { at, lean, size } = HELD[dir];
