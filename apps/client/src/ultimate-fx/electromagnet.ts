@@ -9,6 +9,7 @@ import { faded } from "../boss-skills/kit/calm";
 import { hold, type Moment } from "./held";
 import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
+import { CRACKED } from "../floor-marks/looks/stone";
 
 /**
  * Coilemur · Electromagnet: a horseshoe magnet as tall as two fighters comes
@@ -35,6 +36,10 @@ const GOES = 0.75;
 
 /* The horseshoe: a bend with a straight leg either side (world units). */
 const SPAN = 52;
+/** How far the floor is broken round it, of its half width, and how long that
+ * stays once it has gone under (s). */
+const BROKEN = 1.25,
+  STAYS = 1.9;
 const THICK = 31;
 const LEG = 64;
 /** How far behind Coilemur it stands: past where a pull stops. */
@@ -226,8 +231,19 @@ export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
     strip(g, at, sunk, [u - 0.004, u + 0.004], [-half, half], INK);
 }
 
+/** Under this size a bit's ink thins with it: the last of it is no black dot. */
+const INKED = 5;
 /** A bit of scrap: a nut, a bolt, a cog or a plate, turned by `turn`. */
-function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
+export function scrap(
+  g: G,
+  p: Pt,
+  kind: number,
+  size: number,
+  turn: number,
+  a = 1,
+) {
+  if (size < 0.4) return;
+  const ink = Math.min(1, size / INKED);
   const round = (n: number, r: (i: number) => number) =>
       Array.from({ length: n }, (_, i) => ({
         x: p.x + Math.cos(turn + (i * TAU) / n) * r(i),
@@ -251,7 +267,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
       teeth
         ? round(16, (i) => (i % 4 < 2 ? 1.12 : 0.82) * size + grow)
         : round(6, () => size + grow);
-    g.fillStyle(INK, a).fillPoints(shape(2), true);
+    g.fillStyle(INK, a).fillPoints(shape(2 * ink), true);
     g.fillStyle(teeth ? 0xc99a4e : STEEL, a).fillPoints(shape(0), true);
     g.fillStyle(teeth ? 0xe9c57f : pale, a).fillCircle(
       p.x - size * 0.12,
@@ -268,7 +284,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
   for (const part of parts)
     g.fillStyle(INK, a)
       .fillPoints(part, true)
-      .lineStyle(3.4, INK, a)
+      .lineStyle(3.4 * ink, INK, a)
       .strokePoints([...part, part[0]]);
   for (const part of parts) g.fillStyle(STEEL, a).fillPoints(part, true);
   g.fillStyle(kind === 1 ? dark : pale, a).fillPoints(
@@ -332,7 +348,8 @@ function drawBits(
     if (k >= 1 && m.gone > 0) {
       // Let go: down it drops, one small hop, and it is gone.
       const t = clamp01((m.gone * GOES - 0.02 - hash(b.turn) * 0.08) / 0.55),
-        fall = spot(at, 0, b.u, b.off),
+        // From where it stuck.
+        fall = spot(at, BEDDED, b.u, b.off),
         floor = at.y + 6 + hash(b.from) * 22,
         hop = t < 0.5 ? 0 : 14 * Math.sin(((t - 0.5) / 0.5) * Math.PI);
       scrap(
@@ -342,9 +359,9 @@ function drawBits(
           y: fall.y + (floor - fall.y) * easeIn(clamp01(t / 0.5)) - hop,
         },
         b.kind,
-        b.size,
+        // Heaped up, they would be seen through one another in a fade.
+        b.size * (1 - smoothstep(0.7, 1, t)),
         b.turn + t * 5,
-        1 - smoothstep(0.72, 1, t),
       );
       continue;
     }
@@ -471,7 +488,9 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
   footShade(fx, at.x, at.y, 120, 1.3 * (1 - under) * come * Math.min(1, up));
   horseshoe(g, foot, sunk, z.color);
   drawBits(fx, g, z, foot, sunk, m);
-  if (!m.gone && up > 0.8) sparks(fx, foot, sunk, z, now, beat);
+  // The arc is out before the tips it hangs between go down.
+  if (up > 0.8)
+    sparks(fx, foot, sunk, z, now, beat, 1 - smoothstep(0, 0.25, m.gone));
 }
 
 /** Small arcs running round the edge. */
@@ -499,14 +518,16 @@ function sparks(
   z: Zone,
   now: number,
   beat: number,
+  shown: number,
 ) {
+  if (shown <= 0) return;
   const a = spot(at, sunk, 0, 0),
     b = spot(at, sunk, 1, 0);
   fx.bolt(a.x, a.y - 3, b.x, b.y - 3, z.color, {
     width: 2 + 2 * (1 - beat),
     jag: 0.22,
     seed: Math.floor(now / 90) + z.id,
-    alpha: 0.65 + 0.35 * (1 - beat),
+    alpha: (0.65 + 0.35 * (1 - beat)) * shown,
     depth: 2,
   });
 }
@@ -517,6 +538,14 @@ export function electromagnet(g: G, z: Zone) {
   fx.trail(`magnet${z.id}`, 999, () => {
     fx.ultimate(z.color, 850);
     fx.shake(220, 0.005);
+    // Broken where it came through, and still so when it has gone under.
+    fx.mark({
+      look: CRACKED,
+      x: z.x,
+      y: z.y + 3 - BACK,
+      r: SPAN * BROKEN,
+      life: (z.ability.duration ?? 0) + STAYS,
+    });
     for (const side of [-1, 1])
       fx.burst({
         x: z.x + side * SPAN,

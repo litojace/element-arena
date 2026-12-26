@@ -1,10 +1,12 @@
 import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { iceTones } from "../../fx-bits/crystal";
-import type { Fx } from "../../fx-engine";
+import { fxFor, type Fx } from "../../fx-engine";
+import { FROSTED } from "../../floor-marks/looks/settled";
 import { hash, type G } from "../../fx-kits";
 import { BandShape } from "../../graphics-list/band-shape";
 import type { CrystalTones } from "../../ultimate-fx/crystal";
+import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import { leaf, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -169,6 +171,24 @@ function drawBreath(fx: Fx, { held, age, gone }: Moment<Breath>) {
     .forEach(({ k, seed }) => front(fx.ground, held, k, seed, alpha));
 }
 
+/** The floor she breathed over stays frozen a while, a little inside the cone. */
+const FROZEN = { out: 0.97, aside: 0.94 };
+interface Breathed extends Breath {
+  id: string;
+}
+const breaths = drawnMemory<Breathed, null>(
+  ({ id }) => id,
+  () => null,
+  (scene, cone) =>
+    fxFor(scene).mark({
+      look: FROSTED,
+      ...cone.from,
+      r: cone.range * FROZEN.out,
+      angle: cone.angle,
+      spread: cone.half * FROZEN.aside,
+    }),
+);
+
 const channel: MoveFx["channel"] = (
   g,
   a: Ability,
@@ -178,19 +198,17 @@ const channel: MoveFx["channel"] = (
   color,
   _now,
   at,
-) =>
-  hold<Breath>(
-    g.scene,
-    `frost-breath:${at?.id ?? ""}`,
-    {
-      from: { x, y },
-      angle,
-      half: Math.acos(a.arc ?? 0.7),
-      range: a.range,
-      ice: iceTones(color),
-    },
-    CLEARS,
-    drawBreath,
-  );
+) => {
+  const cone: Breathed = {
+    id: `frost-breath:${at?.id ?? ""}`,
+    from: { x, y },
+    angle,
+    half: Math.acos(a.arc ?? 0.7),
+    range: a.range,
+    ice: iceTones(color),
+  };
+  breaths.of(g.scene, cone);
+  hold<Breath>(g.scene, cone.id, cone, CLEARS, drawBreath);
+};
 
 export const frostBreath: MoveFx = { channel, hit: rimed(2, 9) };

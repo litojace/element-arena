@@ -14,7 +14,7 @@ import {
 import { fillQuad } from "../graphics-list/band-shape";
 import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge, warnedAt } from "./floor-edge";
+import { floorEdge, warnedAt, struckEdge } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { clearOfFighters } from "./fighter-spots";
 import { ARM, betweenPoses, krakenArm, type ArmPose } from "./kraken-arm";
@@ -329,7 +329,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       stay = 1 - smoothstep(seconds - goes, seconds, t),
       come = fx.reduced ? comesIn(t) : 1,
       tips = fx.reduced ? givesWay(t) : 0;
-    // The dusk is the warning's and goes with the catch; its line stays longer.
+    // The dusk is the warning's and goes with the catch, its line with the blow.
     reachEdge(
       fx,
       a,
@@ -338,7 +338,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       angle,
       color,
       0.3 * (1 - smoothstep(0, 0.2, t)),
-      1 - smoothstep(0.3, 0.55, t),
+      struckEdge(t),
     );
     inkPool(fx, ink, stay);
     catching(fx, a, x, y, angle, color, t);
@@ -417,7 +417,11 @@ export interface KrakenHold {
 }
 /** Seconds for the arm that threw to whip over, and to be gone. */
 const WHIPS = 0.18,
-  THREW = 0.42;
+  THREW = 0.5;
+/** Seconds its coils take to whip off whoever they held. */
+const UNWINDS = 0.16;
+/** How wide its hole is round its root. */
+const ROOTED = 15;
 /** Seconds the arm that held fades for, with Reduce motion. */
 const LETS_GO = 0.18;
 interface Holding {
@@ -453,6 +457,7 @@ function holding(
       sway: 0,
       sunk: 110 * (1 - grip),
     };
+  surface(fx, arm.x, arm.y, ROOTED * grip, shown);
   krakenArm(armStand(fx, arm), arm, h.color, shown, fx.lavish);
   wound(fx, to, grip, shown);
   return arm;
@@ -482,14 +487,15 @@ const holds = drawnMemory(
     shotOn(scene)(THREW * 1000, (k) => {
       const t = k * THREW,
         over = smoothstep(0, WHIPS, t),
-        under = smoothstep(0.5, 1, k),
+        under = smoothstep(0.4, 1, k),
         pose = betweenPoses(arm, thrown, over);
-      // The hole it held them over closes, and its own opens round its root.
+      // The hole it held them over closes; its own stays until it is under.
       surface(fx, at.x, at.y + 14, 22 * (1 - over), 1);
-      surface(fx, pose.x, pose.y, 15 * over * (1 - under), 1);
+      surface(fx, pose.x, pose.y, ROOTED * (1 - under), 1);
       pose.sunk += 150 * under;
       krakenArm(armStand(fx, pose), pose, h.color, 1, fx.lavish);
-      wound(fx, at, 1 - smoothstep(0, 0.12, t));
+      // Open at once: whoever it held is already on their way.
+      wound(fx, at, 1 - ease(Math.min(1, t / UNWINDS)));
     });
   },
 );

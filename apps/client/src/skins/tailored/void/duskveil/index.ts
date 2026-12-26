@@ -8,8 +8,8 @@ import { back } from "./throne";
 
 /**
  * Duskveil "Crimson Sovereign": the king nobody has seen by day. A hood of
- * steel lames with a crown of thorns and a dragon's horns, a collar as high as
- * its opinion of itself, and one drop of light in a cage.
+ * steel lames with a ring of briar spikes and a dragon's horns, a collar as high as
+ * its opinion of itself, a rose for a seal, and one drop of light in a cage.
  *
  * - Stage I: the hood, the harness over its robe, the cape, the lantern.
  * - Stage II: thorns on the shoulders and elbows, a wide cape.

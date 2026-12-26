@@ -6,7 +6,7 @@ import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { rings } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
-import { back, collar, cope, shards, shoulders } from "./gown";
+import { back, collar, glassCoat, shards, shoulders } from "./gown";
 import { headgear } from "./head";
 import { firstPrism } from "./prism";
 import { INK, TWILIGHT, VEIL, WARE } from "./ware";
@@ -19,13 +19,14 @@ const SLEEVE: SleeveCut = {
   cuff: { fabric: TWILIGHT, share: 0.34, line: "#ffdf7e" },
 };
 /**
- * Auralynx "Prism Reliquary": a shrine that walks. A cope of white ware and
- * colored glass in gold leads, a gable and pinnacles for a crown, a veil with
- * the window's light on it, and the First Prism that all the colors come from.
+ * Auralynx "Prism Reliquary": a prism lantern that walks. A glasshouse roof
+ * with its own lantern room for a hat, a coat of colored panes in gold leads,
+ * a veil with their light on it, and the First Prism all the colors come from.
  *
- * - Stage I: the cope, the crown and veil, the prism, four shards round it.
- * - Stage II: its halo, windows on the shoulders, a train, six shards.
- * - Stage III: the shrine's great rose window stands behind it, eight shards.
+ * - Stage I: the glasshouse, the coat and veil, the prism, four shards round it.
+ * - Stage II: its halo, a taller lantern room, panes on the shoulders, a
+ *   train, six shards.
+ * - Stage III: the kaleidoscope stands behind it, eight shards.
  */
 export const PRISM_RELIQUARY: TailoredCostume = {
   whole: true,
@@ -45,7 +46,7 @@ export const PRISM_RELIQUARY: TailoredCostume = {
       tail: { over: () => rings(AURALYNX_TAIL, 2, INK, WARE) },
       wings: shards(view),
       ...dressedChest(view, {
-        garment: cope(view),
+        garment: glassCoat(view),
         shoulders: shoulders(view),
         neck: collar(view),
         ...(view.stage > 1 && { back: back(view), backTurned: true }),

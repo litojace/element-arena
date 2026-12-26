@@ -22,10 +22,12 @@ const INK = 0x2c2358;
 /** Its size, and how far ahead of its middle its claws end at size 1 (px). */
 const PAW = 1.15,
   CLAWS = 52;
-/** How many cracks, how far the longest runs, and the ring that joins them. */
+/** How many cracks, how far the longest runs, the ring that joins them, and how
+ * far from its middle they start (px). */
 const CRACKS = 9,
   SPREAD = 88,
-  RING = 44;
+  RING = 44,
+  HEART = 5;
 
 /** Where a spot of the paw lies: `along` toward the claws, `side` across. */
 type Place = (along: number, side: number) => Pt;
@@ -142,8 +144,7 @@ function gap(line: Pt[], wide: number, ends = 0): Gap {
 /**
  * The floor broken under it: gaps that run out jagged and uneven, fork, and
  * are joined by a broken ring, none further off than her reach. They start
- * `from` px out: under the paw's rim while it lies there, from the middle
- * once it has broken up.
+ * `from` px out from its middle.
  */
 function brokenFloor(
   at: Pt,
@@ -221,6 +222,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         Math.sqrt(along * along + a.range * a.range - out * out) - along,
       );
     };
+  const broken = brokenFloor(floor, reach, HEART, seed);
   fx.shake(180, 0.0055);
   shot(LASTS * 1000, (k) => {
     const t = k * LASTS,
@@ -232,10 +234,11 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         x: floor.x + (dx * along - dy * side) * size,
         y: floor.y + (dy * along + dx * side) * size * SQ - (1 - down) * 26,
       });
-    // Under the paw, on the same floor: the paw is painted after them.
+    // Under the paw, on the same floor: the paw is painted after them. They
+    // are all there from the blow on; it breaking up only bares their middle.
     cracks(
       fx.ground,
-      brokenFloor(floor, reach, (1 - breaks) * 30 * PAW + 5, seed),
+      broken,
       color,
       smoothstep(0, DOWN, t) * (1 - smoothstep(0.5, 1, k)),
     );
