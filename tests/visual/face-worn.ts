@@ -21,6 +21,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
     "the side lock hangs beside the cheek, behind the eye",
   "coilemur-alma-mexicana": "a wrestler's mask, open round the whole face",
   "duskveil-hua-yun": "the bound rim of its hood, round the face",
+  "duskveil-nova-vanguard": "a headset mic",
   "duskveil-wa-no-kokoro":
     "its hood is a paper lantern, the lacquered ring round its dark",
   "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",

@@ -1,3 +1,4 @@
+import { flameHeartFx } from "./flame-heart-fx";
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
@@ -231,17 +232,17 @@ const vanguard: Record<CharacterId, Signature> = {
     },
   },
   pyranda: {
-    name: "Medic cross",
+    name: "Flame heart",
     c: 0xffffff,
     h: 0xff6a7a,
     burst: "dot",
     draw: (f) => {
-      // A medic's cross hovers overhead, beating like a heart.
+      // The medics' flame-heart hovers overhead, beating.
       const k = wave(f.t / 1000);
       const s = (4 + k * 1.2) * f.s * f.boost;
       const cy = f.headY - 16 * f.s;
       f.g.fillStyle(f.h, 0.3).fillCircle(f.headX, cy, s * 2.2);
-      f.g.fillStyle(f.c, 0.95).fillRect(f.headX - s * 0.4, cy - s * 1.2, s * 0.8, s * 2.4).fillRect(f.headX - s * 1.2, cy - s * 0.4, s * 2.4, s * 0.8);
+      flameHeartFx(f.g, f.headX, cy, s * 1.2, f.h, f.c);
       if (f.full && f.ctx.chance(2, f.ctx.dt))
         f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 40 * f.s, y: f.body, vx: 0, vy: -24, life: 0.9, size: 1.8 * f.s, color: f.h, shape: "dot" });
     },

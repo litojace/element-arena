@@ -99,6 +99,12 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   ],
   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
+  "mystowl-nova-vanguard": [
+    "the low end of a tube slung across its back, and a star of the lining",
+    "#e8b84a",
+    "#ffffff",
+  ],
+  "halcyra-nova-vanguard": ["a fold of the coat's hem", "#132349"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
   "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],

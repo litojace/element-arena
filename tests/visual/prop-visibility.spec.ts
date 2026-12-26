@@ -73,6 +73,21 @@ const LESS: Record<string, number> = {
   "shadopus-stars-stripes right deck": 0.55,
   // On its strap in front: from behind its neck shows past the elbow.
   "mossloth-stars-stripes up guitar": 0.05,
+  // In the far paw from behind: its own wings are before most of it.
+  "lumoth-nova-vanguard up lamp-staff": 0.3,
+  // On its palm: from behind, the skin it glides on hangs before it.
+  "voltkit-nova-vanguard up parcel": 0.1,
+  // Flat across its back, whole from behind: one end over the shoulder.
+  "mystowl-nova-vanguard down chart-tube": 0.25,
+  "mystowl-nova-vanguard left chart-tube": 0.25,
+  "mystowl-nova-vanguard right chart-tube": 0.25,
+  // On its back, whole from behind: past the body in profile.
+  "pyranda-nova-vanguard left first-aid": 0.5,
+  "pyranda-nova-vanguard right first-aid": 0.5,
+  // Over the garden on its shell, whole from behind.
+  "terradon-nova-vanguard down greenhouse": 0.08,
+  "terradon-nova-vanguard left greenhouse": 0.5,
+  "terradon-nova-vanguard right greenhouse": 0.5,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -167,6 +182,26 @@ test("props carried over the shoulder stay in sight in every view", async ({
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up float",
+    // Nova Vanguard.
+    "auralynx-nova-vanguard left shield",
+    "cindrake-nova-vanguard left hammer",
+    "coilemur-nova-vanguard left relay-baton",
+    "glacelle-nova-vanguard left spindle",
+    "halcyra-nova-vanguard left wind-vane",
+    "lumoth-nova-vanguard left lamp-staff",
+    "mossloth-nova-vanguard left cloud-jar",
+    "mystowl-nova-vanguard left chart-tube",
+    "mystowl-nova-vanguard left sky-globe",
+    "pangrove-nova-vanguard left buckler",
+    "pyranda-nova-vanguard left ember-flask",
+    "pyranda-nova-vanguard left first-aid",
+    "shadopus-nova-vanguard left sonar-globe",
+    "sunbara-nova-vanguard left small-sun",
+    "terradon-nova-vanguard left greenhouse",
+    "terradon-nova-vanguard left seedling",
+    "voltkit-nova-vanguard left parcel",
+    "voltkit-nova-vanguard left satchel",
+    "wombolder-nova-vanguard left marshal-wand",
   ])
     expect(keys).toContain(key);
   const bad = seen

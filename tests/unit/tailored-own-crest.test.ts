@@ -29,6 +29,15 @@ describe("a tailored costume that keeps the champion's crest", () => {
     expect(drawn("down")).not.toContain(FLUFF);
     previewUntailored(SKIN, false);
   });
+  it("takes a crest off that the older drawing kept, under a hat", () => {
+    expect(takenOffBy("halcyra-nova-vanguard", ["scarf"])).toEqual([
+      "scarf",
+      "flame",
+    ]);
+    previewUntailored("halcyra-nova-vanguard", true);
+    expect(takenOffBy("halcyra-nova-vanguard", ["scarf"])).toEqual(["scarf"]);
+    previewUntailored("halcyra-nova-vanguard", false);
+  });
   it("takes every other part off as before", () => {
     expect(takenOffBy(SKIN, ["flame", "scarf"])).toEqual(["scarf"]);
     expect(takenOffBy("tidefin-hon-viet", ["flame", "scarf"])).toEqual([
