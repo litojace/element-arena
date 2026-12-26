@@ -49,6 +49,13 @@ const wornOnTheLeft = (skin: string) =>
 const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
   pyranda: ["head"],
 };
+/** The same for a costume. */
+const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
+  // The wind chime hangs from one corner of the roof only.
+  "pangrove-arirang": ["flame"],
+  // The satba goes round one thigh only.
+  "wombolder-arirang": ["legL", "legR"],
+};
 beforeEach(() => TAILORED.forEach(([, id]) => useRedesign(id, POLISHED[id]!)));
 afterEach(() => TAILORED.forEach(([, id]) => useRedesign(id, null)));
 
@@ -60,6 +67,7 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
     // Unless its headgear hides that (TailoredCostume.sidesAlike).
     ...(tailoredFor(skin)?.sidesAlike ? [] : (ONE_SIDED[id] ?? [])),
     ...wornOnTheLeft(skin),
+    ...(WORN_ONE_SIDED[skin] ?? []),
     // Its front closes on one side (TailoredCostume.ownRight).
     ...(tailoredFor(skin)?.ownRight ? ["body"] : []),
   ];

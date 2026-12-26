@@ -21,7 +21,6 @@ const CARRIED = [
   ["halcyra", "nova-vanguard", "vane"],
   ["lumoth", "nova-vanguard", "lamp"],
   ["mystowl", "nova-vanguard", "projector"],
-  ["halcyra", "arirang", "drum"],
 ] as const;
 type Champion = (typeof CARRIED)[number][0];
 /** Where a champion stands. */

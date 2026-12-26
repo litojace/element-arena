@@ -92,14 +92,6 @@ describe("a held thing goes through the fist", () => {
     }
   });
 
-  it("Sunbara's rubber gloves have fingers and cover the paws", () => {
-    polish("sunbara");
-    for (const dir of ["down", "left"] as const)
-      expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
-        'data-glove="1"',
-      );
-  });
-
   it("a costume's finer pieces stay on top of the thing in the paw", () => {
     polish("lumoth");
     for (const dir of ["down", "left"] as const) {

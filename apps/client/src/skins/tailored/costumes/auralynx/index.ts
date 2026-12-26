@@ -1,8 +1,8 @@
 import { holding } from "../../holding";
+import { practiceBelt } from "../../props/practice-belt";
 import { trousersOf } from "../../trousers";
 import type { TailoredCostume } from "../../types";
-import { belt } from "./belt";
-import { TROUSER } from "./cloth";
+import { BELT, INK, TROUSER } from "./cloth";
 import { headband } from "./headband";
 import { jacket } from "./jacket";
 import { sleeves } from "./sleeves";
@@ -19,6 +19,10 @@ export const AURALYNX: TailoredCostume = {
     ...headband(view),
     ...holding(sleeves(view), staff(view)),
     ...trousersOf(view.dir, TROUSER),
-    body: { over: (k) => jacket(k, view.dir) + belt(k, view.dir) },
+    body: {
+      over: (k) =>
+        jacket(k, view.dir) +
+        practiceBelt(k, view.dir, { cloth: BELT, ink: INK }),
+    },
   }),
 };

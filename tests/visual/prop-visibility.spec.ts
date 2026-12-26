@@ -170,7 +170,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mossloth-sun-dynasty left shade-fan",
     "voltkit-sun-dynasty left chariot-wheel",
     "tidefin-wa-no-kokoro down pinwheel",
-    "tidefin-arirang down float",
+    "tidefin-arirang down tewak",
     "shadopus-hua-yun left jian",
     "halcyra-hua-yun left swallow-kite",
     "pyranda-hua-yun left straw-stand",
@@ -181,7 +181,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "voltkit-hua-yun left firecrackers",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
-    "tidefin-arirang up float",
+    "tidefin-arirang up tewak",
     // Nova Vanguard.
     "auralynx-nova-vanguard left shield",
     "cindrake-nova-vanguard left hammer",

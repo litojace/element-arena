@@ -99,6 +99,15 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   ],
   "lumoth-starlight-idol": [GLINTS, "#fff3a8"],
   "mystowl-sun-dynasty": [GLINTS, "#fff3a8"],
+  "sunbara-arirang": [
+    "flowers printed all over the scarf and the waistcoat",
+    "#ffffff",
+    "#f0528a",
+  ],
+  "coilemur-arirang": [FOLDS, "#aaa9bd"],
+  "halcyra-arirang": ["blossoms woven all over the coat", "#f6fbff"],
+  "glacelle-arirang": ["a line of quilting round the cap", "#151c4c"],
+  "pyranda-arirang": ["a line of quilting round the hat", "#361d0f"],
   "mystowl-nova-vanguard": [
     "the low end of a tube slung across its back, and a star of the lining",
     "#e8b84a",
