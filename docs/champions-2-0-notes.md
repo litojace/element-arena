@@ -290,7 +290,10 @@ None reads as a copy. The nearest, all from what the champion already is today:
   legs came off its body there, never in the three still views.
 - A part that is ever shown alone is drawn whole, also where the body hides it at rest: Shell Up
   leaves only Terradon's shell on the court, and from the front it was a bare box
-  (`tests/unit/redesign-terradon-tucked.test.ts`).
+  (`tests/unit/redesign-terradon-tucked.test.ts`). Side on it hangs off the back, so its front
+  half, with the holes its head and leg go in by, lies under the body at rest, and the rig stands
+  it where Terradon stood (`tuckedShell`, `standAlone` in `rig-limbs.ts`). A shape that goes on
+  out of sight says what shows of it (`mark`'s `at`), or a skin centers its emblem on the whole.
 
 ## The story comic
 

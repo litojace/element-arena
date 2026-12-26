@@ -1,10 +1,11 @@
 import { smiling } from "../../art/mouths";
-import { backMark } from "../back-mark";
+import { backMark, markShift } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, line, onItsSide, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
 import { OVER_CLOTHES } from "../over-clothes";
+import { framed } from "../frame";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { moss } from "./garden";
@@ -32,6 +33,7 @@ const tonesOf = (p: Redesign["palette"]) => ({
   shellDark: mixHex(p.mid, p.dark, 0.88),
   shellLit: mixHex(p.mid, p.light, 0.1),
   rim: mixHex(p.mid, p.light, 0.42),
+  hollow: mixHex(p.dark, "#0c0610", 0.45),
   moss: p.glow,
   mossDeep: mixHex(p.glow, p.dark, 0.46),
   leaf: {
@@ -85,6 +87,10 @@ interface ShellDrawing {
   rim: string;
   moss: string;
   mossLit: string;
+  /** The middle and the size of what shows of it at rest, if not all. */
+  shows?: readonly [x: number, y: number, width: number, height: number];
+  /** The holes its head and legs come out of, where the body hides them. */
+  openings?: readonly { hole: string; lip: string }[];
 }
 const SHELL: Record<RedesignView, ShellDrawing> = {
   up: {
@@ -96,7 +102,8 @@ const SHELL: Record<RedesignView, ShellDrawing> = {
     moss: "M63 106Q58 98 68 95Q70 85 82 86Q90 78 100 81Q110 78 118 86Q130 85 132 95Q142 98 137 106Q130 111 124 105Q116 112 109 105Q100 113 91 105Q84 112 76 105Q70 111 63 106Z",
     mossLit: "M70 97Q75 89 83 91Q91 83 100 86Q109 83 116 90",
   },
-  // Shell Up tucks the body away in front of it, so its middle is drawn too.
+  // Shell Up tucks the body away in front of it, so what that hides at rest is
+  // drawn too: the middle from the front, and the front half side on.
   down: {
     edge: "M57 148Q50 116 68 100Q84 88 100 88Q116 88 132 100Q150 116 143 148Q136 162 100 162Q64 162 57 148Z",
     plates:
@@ -108,13 +115,25 @@ const SHELL: Record<RedesignView, ShellDrawing> = {
       "M58 112Q61 104 68 102M132 102Q139 104 142 111M75 95Q79 91 85 93Q91 86 99 89",
   },
   left: {
-    edge: "M106 120Q120 100 142 106Q166 115 168 138Q168 155 154 162Q130 168 108 160Z",
+    edge: "M84 142Q83 119 100 106.4Q120 94 142 106Q166 115 168 138Q168 155 154 162Q130 168 108 160Q94 160 87 154Q83.6 149 84 142Z",
     plates:
-      "M129 122L144 119L153 130L146 144L130 143L122 132ZM144 119L151 110M153 130L168 130M146 144L156 157M130 143L123 160M122 132H106",
-    lit: "M130 125L143 122L150 130M155 134L164 134M132 147L144 148",
-    rim: "M107 155Q134 163 154 154Q164 148 165 134",
-    moss: "M112 117Q111 107 121 106Q128 98 140 101Q151 100 155 109Q165 111 164 120Q161 127 154 122Q149 128 142 121Q135 127 129 120Q119 125 112 117Z",
-    mossLit: "M138 105Q148 103 152 111Q158 112 160 116",
+      "M129 122L144 119L153 130L146 144L130 143L122 132ZM144 119L151 110M153 130L168 130M146 144L156 157M130 143L123 160M122 132H106M106 132L99 121M106 132L99 143L104 156M99 143L86 141",
+    lit: "M130 125L143 122L150 130M155 134L164 134M132 147L144 148M108 135.6H120M102 146L107 154",
+    rim: "M88 141Q88 151 95 154Q101 156 107 155Q134 163 154 154Q164 148 165 134",
+    moss: "M112 117Q105 125 98 118Q90 124 87 116Q86 107 95 107Q99 97 110 99Q118 92 127 98Q133 98 140 101Q151 100 155 109Q165 111 164 120Q161 127 154 122Q149 128 142 121Q135 127 129 120Q119 125 112 117Z",
+    mossLit:
+      "M138 105Q148 103 152 111Q158 112 160 116M93 112Q97 108 101 108Q105 102 112 103",
+    shows: [137, 134, 62, 68],
+    openings: [
+      {
+        hole: "M85.6 151Q83 134 92 133Q101 134 99.6 152Q92 158.6 85.6 151Z",
+        lip: "M85.6 151Q83 134 92 133Q101 134 99.6 152",
+      },
+      {
+        hole: "M103.4 172Q102 150 111 150Q120 150 119.4 172Z",
+        lip: "M103.2 158Q103.4 150 111 150Q118.6 150 119.2 158",
+      },
+    ],
   },
 };
 /** What stands in the moss, rooted in it, and the flowers on top of it. */
@@ -134,14 +153,24 @@ const garden = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     };
   if (dir === "left")
     return {
-      rooted: crystal(152, 110),
-      flowers: flower(146, 113, PINK, 3.4) + flower(160, 119, "#ffffff", 2.8),
+      rooted:
+        // Out of sight at rest, so no costume has to push it aside.
+        (markShift("mushroom", skin) ? mushroom(k, t, 118, 98.6) : "") +
+        crystal(152, 110),
+      flowers:
+        flower(146, 113, PINK, 3.4) +
+        flower(160, 119, "#ffffff", 2.8) +
+        flower(98, 113, "#ffffff", 3),
     };
   return {
     rooted: crystal(133, 106),
     flowers: flower(58, 114, PINK, 3.4) + flower(140, 116, "#ffffff", 3),
   };
 };
+/** A hole in the shell: dark inside, its pale lip running down into the rim. */
+const opening = (t: Tones, { hole, lip }: { hole: string; lip: string }) =>
+  line(lip, t.rim, 5) +
+  mark(path(hole, t.hollow, ' stroke-width="1.8"'), "opening");
 const shell = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   const s = SHELL[dir],
     { rooted, flowers } = garden(k, t, dir, skin);
@@ -156,8 +185,9 @@ const shell = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
       mark(line(s.plates, t.shellDark, 4.4, 0.85), "seam") +
         line(s.lit, t.p.light, 2.2, 0.55) +
         line(s.rim, t.shellDark, 11, 0.6) +
-        line(s.rim, t.rim, 7),
-      { kind: "lobe" },
+        line(s.rim, t.rim, 7) +
+        (s.openings ?? []).map((o) => opening(t, o)).join(""),
+      { kind: "lobe", at: s.shows },
     ) +
     rooted +
     moss(k, "moss", [t.moss, t.mossDeep], s.moss, s.mossLit, [74, 108]) +
@@ -275,6 +305,7 @@ export const terradonPolished: Redesign = {
   },
   ...ownArms(ARM_POSES.terradon, HANGING, { tail: [122, 159] }),
   shoulderPiece: { share: 1 / 3 },
+  tuckedShell: { foot: framed(126, 164), size: 1.1 },
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
