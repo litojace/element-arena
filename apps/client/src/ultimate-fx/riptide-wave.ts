@@ -1,3 +1,4 @@
+import { WET_PATCH } from "../floor-marks/looks/water";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
@@ -495,7 +496,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     size: [1.6, 3],
     grav: 1100,
   });
-  fx.decal({ kind: "wet", x, y: y + 10, r: 60, color, life: 3 });
+  fx.mark({ look: WET_PATCH, x, y: y + 10, r: 60 });
   fx.shake(160, 0.005);
   shot(fx.reduced ? 200 : 480, (k) => {
     const up = Math.sin(Math.PI * Math.min(1, 0.16 + k * 0.9)),

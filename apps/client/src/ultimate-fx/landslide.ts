@@ -1,3 +1,4 @@
+import { CRACKED } from "../floor-marks/looks/stone";
 import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
@@ -432,7 +433,7 @@ export function landslideBreaks(
     // It keeps going the way it came: higher and further ahead.
     ahead = (angle: number) =>
       way === undefined ? 0.5 : 0.5 + 0.5 * Math.cos(angle - way);
-  fx.decal({ kind: "crack", x, y, r: r * 0.9, color: INK, life: 4 });
+  fx.mark({ look: CRACKED, x, y, r: r * 0.9, life: 4 });
   fx.shake(300, 0.009);
   rocks(fx, x, y, fx.lavish ? 20 : 10, [r * 0.8, r * 2.6], [220, 520], {
     size: [2.5, 5.5],

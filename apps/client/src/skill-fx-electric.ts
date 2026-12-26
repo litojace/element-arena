@@ -1,3 +1,4 @@
+import { BOLT_BURN } from "./floor-marks/looks/lightning";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { fxFor } from "./fx-engine";
@@ -52,7 +53,7 @@ export function stormGrid(g: G, z: Zone, progress: number, now: number) {
         grav: 1000,
         drag: 1.5,
       });
-      fx.decal({ kind: "scorch", x, y, r: r * 0.45, color: c, life: 4.6 });
+      fx.mark({ look: BOLT_BURN, x, y, r: r * 0.45, life: 4.6 });
       fx.shake(140, 0.003);
     });
   }
@@ -252,13 +253,11 @@ function sparkTrail(g: G, z: Zone, _progress: number, now: number) {
       });
     });
     fx.trail(`st-scorch${z.id}`, 0.2, () =>
-      fx.decal({
-        kind: "scorch",
+      fx.mark({
+        look: BOLT_BURN,
         x: head!.x,
         y: head!.y,
         r: 14,
-        color: BLUE,
-        life: 2.5,
       }),
     );
   }
