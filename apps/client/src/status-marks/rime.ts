@@ -17,6 +17,9 @@ const JUST_BEHIND = 1e-5;
 const FIGHTERS = 4,
   PARTS = 28;
 const NORMAL = 0;
+/** Parts whose rime is behind the head or body whichever way they turn, by
+ * their texture's name (animation/assets.ts, rigKey). */
+const COVERED = /-(eyes|leg[LR])\b/;
 
 interface Coat {
   layer: Phaser.GameObjects.Container;
@@ -68,7 +71,8 @@ export class Rime {
         from.type !== "Image" ||
         !from.visible ||
         from.blendMode !== NORMAL ||
-        from.alpha < 1
+        from.alpha < 1 ||
+        COVERED.test(from.texture.key)
       )
         continue;
       const to = (coat.parts[n++] ??= this.part(coat.layer));
