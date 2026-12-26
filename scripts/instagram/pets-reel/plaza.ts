@@ -63,7 +63,18 @@ export async function makePlaza() {
       sp.s.h * v.scale,
     );
   };
+  const sprites = new Map<
+    string,
+    Promise<{ s: Sprite; im: HTMLImageElement }>
+  >();
+  /** Any painted Plaza sprite by its key, at world (x, y) on its anchor. */
+  const at = async (key: string) => {
+    if (!sprites.has(key)) sprites.set(key, sprite(key));
+    return sprites.get(key)!;
+  };
   return {
+    sprite: at,
+    put,
     /** The ground under the view. */
     ground(g: G, v: View) {
       const w = W / v.scale,

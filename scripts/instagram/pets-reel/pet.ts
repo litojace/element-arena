@@ -33,6 +33,9 @@ export type PetCue = {
   trick: PetTrick | null;
   trickP: number;
   airborne?: boolean;
+  /** A flier: how far into flight (0 ground, 1 aloft) and its pace (0 hovering). */
+  air?: number;
+  flight?: number;
 };
 
 const STEP = 1 / 120;
@@ -65,6 +68,8 @@ export async function makePet(skinId: string, seed: number) {
         speed: c.speed,
         flip: c.flip,
         airborne: !!c.airborne,
+        air: c.air,
+        flight: c.flight,
         trick: c.trick,
         trickP: c.trickP,
         look: null,
