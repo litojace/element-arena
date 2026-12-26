@@ -64,7 +64,7 @@ describe("arenas", () => {
       seen.add(a.arenaId);
     }
     expect(seen.size).toBe(ARENA_ROTATION.length);
-    // Rooms that don't rotate (tests, practice) stay on the original court.
+    // Rooms that don't rotate (tests) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
   });
   it("a room draws only the courts its oldest build knows", () => {
@@ -113,22 +113,15 @@ describe("arenas", () => {
     expect(courtPool(6)).toContain("sandstorm-canyon");
     expect(courtPool(COURTS_VERSION)).toEqual(ARENA_ROTATION);
   });
-  it("calm and practice rooms still play Classic", () => {
+  it("calm rooms still play Classic", () => {
     const calm = new Arena("CALM");
     calm.rotateArenas = true;
     calm.mutators = new Set(["calm"]) as never;
     calm.add("one", "One", "voltkit");
     calm.add("two", "Two", "tidefin");
-    const practice = new Arena("PRACTICE");
-    practice.rotateArenas = true;
-    practice.practice = { unlimitedCooldowns: false, targetAttacks: false };
-    practice.add("one", "One", "voltkit");
-    practice.add("two", "Two", "tidefin");
     for (let i = 0; i < 10; i++) {
       calm.start();
-      practice.start();
       expect(calm.arenaId).toBe("classic");
-      expect(practice.arenaId).toBe("classic");
     }
   });
   it("sends the court it plays: the old one when a seat can't read courts", () => {
