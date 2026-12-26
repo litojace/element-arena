@@ -51,6 +51,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     bulldozer: null,
   },
   snowflake: {
+    "hero-squad": [0, 4],
     "sky-pirates": [0, 3],
     "abyssal-expedition": [0, 9],
     "starlight-idol": [0, 4],
