@@ -28,9 +28,9 @@ export const arms = (view: TailorView): TailoredLayers => {
         fur: MITT,
         ink: INK,
         wood: WOOD,
-        at: [134.9, 154.2],
+        at: [137.2, 148.4],
         lean: 21,
-        wrist: [136, 141],
+        wrist: [136.8, 137.6],
         handle: [
           [142, 137],
           [131.4, 164.8],
