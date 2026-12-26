@@ -20,7 +20,7 @@ yuzu (2.2), a bolt (2.6) and the wave rolling back (2.7), Auralynx's shard
 stop running. It turns round and the chestnuts land one foe at a time (1.3,
 1.4 and 1.6 s in the clip): the first is hit and flees, the second is knocked
 out, the third is thrown twice. A shy little step towards us, and out, 0.4 s
-after the last chestnut. The words are gone before the first big one falls.
+after the last chestnut. The words fade as the first big one comes down.
 
 ## The seven bosses: the plan
 
@@ -29,7 +29,7 @@ About 3.8 s for the first, 3.0 s (7 beats) for each of the next five, 3.4 s
 more than twice. The big blow falls about 1.2 s in, on a beat. Only the first
 line is filmed; the moves in the others are chosen, not yet tried on their boss.
 
-1. **Cragmuff** (stone). Voltkit, Tidefin, Auralynx, Sunbara. 0 s it marks its lane, they run; 0.9 Voltkit dashes out last; 1.2 it hits the pillar; 1.8 Riptide Wave; 2.6 Thunderstorm.
+1. **Cragmuff** (stone). Voltkit, Tidefin, Auralynx, Sunbara. 0 s it marks its lane, two sprint across it; 0.9 Voltkit dashes out last; 1.1 it hits the pillar; 1.8 Riptide Wave; 2.6 Thunderstorm. (Filmed.)
 2. **Tidelotl** (teal). Pyranda, Coilemur, Terradon, Pangrove. 0 s it dives, they scatter; 0.9 Terradon goes into its shell; 1.2 it bursts up under them; 1.8 Electromagnet; 2.4 Leaf Storm.
 3. **Inkpurr** (violet). Lumoth, Halcyra, Cindrake, Sunbara. 0 s the dark gathers, they run; 0.9 Cindrake leaps clear; 1.2 the dark bursts; 1.6 Radiant Flare lights it up; 2.3 Skyline Lance goes right through.
 4. **Snoozaku** (lilac). Astrabun, Glacelle, Mossloth, Pyranda. 0 s stars start to fall, they weave between the rings; 0.9 Astrabun hops out last; 1.2 the stars land; 1.8 Full Moon drops on it; 2.4 it wakes, cross.
