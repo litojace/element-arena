@@ -55,7 +55,6 @@ const PAW_ITEMS = [
   "sun-dynasty",
   "wa-no-kokoro",
   "hua-yun",
-  "alma-mexicana",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);

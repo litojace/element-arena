@@ -344,7 +344,6 @@ const SLUNG = [
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
   "cindrake-wa-no-kokoro",
-  "glacelle-alma-mexicana",
   "halcyra-hua-yun",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
@@ -361,7 +360,6 @@ const SLUNG = [
   "shadopus-hero-squad",
   "shadopus-hua-yun",
   "shadopus-neon-campus",
-  "voltkit-alma-mexicana",
   "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.

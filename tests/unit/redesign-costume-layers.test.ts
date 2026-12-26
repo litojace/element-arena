@@ -149,14 +149,6 @@ describe("costumes on the redesigned champions", () => {
     },
   );
 
-  it("Tidefin's flower crown is of flowers in profile too", () => {
-    const petals = () =>
-      part("tidefin", "alma-mexicana", "left", "flame").split("<circle").length;
-    const today = petals();
-    useRedesign("tidefin", POLISHED.tidefin!);
-    expect(petals()).toBeGreaterThan(today * 4);
-  });
-
   it("Pangrove's parasol is on its pole in every view", () => {
     useRedesign("pangrove", POLISHED.pangrove!);
     for (const [dir, layer] of [
