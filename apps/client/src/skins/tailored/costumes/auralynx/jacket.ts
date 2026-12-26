@@ -11,7 +11,8 @@ import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam, stitches } from "../../folds";
 import type { Kit } from "../../types";
-import { BAND, BLUE, INK, SHADE, THREAD } from "./cloth";
+import { BAND, BLUE, INK, PIPING, SHADE, THREAD } from "./cloth";
+import { hemClouds } from "./clouds";
 
 /**
  * The practice jacket (võ phục): no buttons, the front on the wearer's left
@@ -163,7 +164,10 @@ const band = (k: Kit, name: string, run: readonly Pt[], wide: number) => {
       clothFill(k, name, BAND, [84, 118, 116, 140]),
       ` stroke="${BLUE.deep}" stroke-width="1.5"`,
     ) +
-    [-0.22, 0.22]
+    [-0.5, 0.5]
+      .map((at) => line(smooth(beside(wide * at), false), PIPING, 0.9))
+      .join("") +
+    [-0.2, 0.2]
       .map((at) => stitches(smooth(beside(wide * at), false), THREAD, 0.7, 1.8))
       .join("")
   );
@@ -239,6 +243,7 @@ export const jacket = (k: Kit, dir: RedesignView) => {
       .join("") +
     fading(k, "far", on.down(0.99, 114, 167), 12, BLUE.deep, 0.55, true);
   const sewnOn =
+    hemClouds(on) +
     hemRows(on, 164) +
     slit(on, dir === "left" ? 0.22 : -0.8) +
     (dir === "left" ? "" : slit(on, 0.8)) +

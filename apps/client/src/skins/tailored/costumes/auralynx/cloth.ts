@@ -13,6 +13,9 @@ export const BLUE = fabric("cotton", "#2f66bd", {
   BELT = fabric("cotton", "#f3bd3c", { light: "#fff0a6", deep: "#a3651a" });
 /** The rows of stitching. */
 export const THREAD = "#b9d6fb";
+/** The clouds, a lighter blue than the cloth, and the lapel's piping. */
+export const CLOUD = "#8db8f0",
+  PIPING = "#f3c44e";
 /** Its paw, as its own arms are painted. */
 export const PAW = {
   fur: { lit: "#eef0f6", mid: "#dcdfe9", deep: "#b7b4bd", ink: INK },
