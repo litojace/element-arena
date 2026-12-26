@@ -118,8 +118,9 @@ describe("champion skin art", () => {
         ]);
       if (s.rarity === "epic")
         expect(
-          // An animated detail, the new collections' own signature, or
-          // costume pieces that light up in play (lume layers).
+          // An animated detail, the new collections' own signature, costume
+          // pieces that light up in play (lume layers), or a light a tailored
+          // one carries that stays on.
           [
             extras,
             !!art.trail,
@@ -128,8 +129,14 @@ describe("champion skin art", () => {
               art.detail ||
               art.signature ||
               rigAssets(s.champion, { skin: s.id, stage: 1 }, ["down"]).some(
-                (a) => a.key.includes("~lume-"),
-              )
+                (a) =>
+                  a.key.includes("~lume-") ||
+                  atob(a.url.split(",")[1]).includes("data-glow"),
+              ) ||
+              creatureSvg(s.champion, "down", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('data-light="1"')
             ),
             art.mythic,
           ],
@@ -316,8 +323,9 @@ describe("champion skin art", () => {
         // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
         if (!noTexture.has(a.key))
           expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
-        const plain = base.find((b) => b.key === a.key.split("~")[0])!;
-        if (a.originY !== plain.originY) moved++;
+        // (A part only costumes dress, Tidefin's shoulders, has no plain one.)
+        const plain = base.find((b) => b.key === a.key.split("~")[0]);
+        if (plain && a.originY !== plain.originY) moved++;
       }
       // The costume really does crop some parts wider (the case this guards).
       expect(moved, id).toBeGreaterThan(0);
