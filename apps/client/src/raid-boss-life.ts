@@ -52,10 +52,11 @@ export class BossLife {
     const t = reduced ? 0 : this.elapsed;
     const alive = boss.hp > 0 && r.result !== "victory";
     const move = reduced || !alive ? 0 : 1;
+    const stunned = r.staggerUntil > state.time;
     const acting =
       (state.phase === "playing" || state.phase === "paused") &&
       alive &&
-      r.staggerUntil <= state.time;
+      !stunned;
     if (reset || !acting) this.wound.reset();
     let windup = acting
       ? this.wound.sample(
@@ -93,7 +94,7 @@ export class BossLife {
       lookX: reduced ? aimX : this.lookX,
       lookY: reduced ? aimY : this.lookY,
       windup,
-      ...this.hits.sample(boss.hp, dt),
+      ...this.hits.sample(boss.hp, dt, stunned),
       move,
     };
   }
