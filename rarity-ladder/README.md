@@ -57,3 +57,11 @@ After LEAD's read (26 Dec), all in a match on 2.0 bodies:
   match).
 - `cheaper-same-look.webp`: five drawings before and after they were cut with fewer corners (`claude/legendary-scenes`,
   fd9482f45).
+
+## The Shop's tiles by rank (`claude/shop-tile-ranks`, 2a10c9fd6)
+
+Voltkit's and Cindrake's Wardrobe and Shop, High graphics, 844x390 unless said.
+- `shop-tiles-before-after.webp`: up to four a tier, from the fullest to the slightest. Before is 2.0 with #1859.
+- `shop-tiles-all.webp`: all 54 pieces, after. The number is the paint in the tile, px².
+- `shop-tiles-screens.webp`: the Wardrobe at 667x375, 844x390 and 1440x900.
+- `shop-tiles-shop.webp`: a deal, a set's tiles, a raid's rewards.

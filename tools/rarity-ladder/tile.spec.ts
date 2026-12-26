@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { pieces } from "./pieces";
@@ -13,7 +13,7 @@ test("tiles", async ({ page }) => {
   await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
   await expect(page.locator(".fit-stage .shop-live-stage")).toHaveClass(/is-ready/, { timeout: 60_000 });
   await settle(page);
-  const out: any[] = [];
+  const out: any[] = []; const O = process.env.OUT!; mkdirSync(O, { recursive: true });
   for (const slot of ["entrance", "victory"]) {
     await page.locator(`[data-fit-slot="${slot}"]`).click();
     for (const p of all.filter((p) => p.slot === slot)) {
@@ -26,8 +26,9 @@ test("tiles", async ({ page }) => {
         seen.forEach((v, i) => { if (!v) return; n++; const x = i % W, y = Math.floor(i / W); l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); });
         return { box: `${Math.round(W * k)}x${Math.round(H * k)}`, w: Math.round((r - l) * k), h: Math.round((b - t) * k), area: Math.round(n * k * k) };
       });
+      await tile.screenshot({ path: `${O}/${p.slot}__${p.id}.png` });
       out.push({ ...p, ...m });
     }
   }
-  writeFileSync(process.env.OUT!, JSON.stringify(out));
+  writeFileSync(`${O}/tiles.json`, JSON.stringify(out));
 });
