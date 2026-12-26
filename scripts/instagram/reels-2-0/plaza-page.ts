@@ -1,0 +1,205 @@
+/**
+ * The game's Plaza, opened to be filmed (README.md here): only its picture,
+ * its camera steered by the shot, and the shot's people walked through it.
+ */
+import { expect, type Browser, type Page } from "@playwright/test";
+import { ORB_SHOWER } from "../../../packages/shared/src/plaza";
+import { openPlaza } from "../../../tests/visual/helpers";
+import { freezeClock } from "../../app-store/preview/film";
+import { steerCamera, type Patches } from "../../app-store/preview/battles";
+import { player } from "../../app-store/scenes";
+import { PAGE } from "./plan";
+import type { PlazaScene, Visitor } from "./plaza-scene";
+
+/** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
+const NEAREST = 99;
+/** How far left of the picture's middle the one who watches stands (px). */
+const ASIDE = 430;
+
+const FILMED: Patches = {
+  "plaza/plaza-scene.ts": [
+    [
+      "cam.x += (want.x - cam.x) * camK(5);",
+      "if (window.__plazaLook) cam = { x: window.__plazaLook[0], y: window.__plazaLook[1] }; else cam.x += (want.x - cam.x) * camK(5);",
+      "the camera's x",
+    ],
+    [
+      "cam.y += (want.y - cam.y) * camK(5);",
+      "if (!window.__plazaLook) cam.y += (want.y - cam.y) * camK(5);",
+      "the camera's y",
+    ],
+    [
+      "const tagA = photo ? 1 :",
+      "const tagA = true ? 0 :",
+      "the names over heads",
+    ],
+    // Its words and pictures would lie over whoever stands behind.
+    [
+      "drawPlazaBubble(g, b, ny - 26 - lift);",
+      "",
+      "the bubble over whoever plays an emote",
+    ],
+    // The game walks the five nearest you on their legs; in a film nobody is
+    // "you", and everybody in the picture is near.
+    [
+      "const FULL_FX_NEAREST = 5;",
+      "const FULL_FX_NEAREST = 40;",
+      "how many walk on their legs",
+    ],
+  ],
+};
+
+/** Chance, from a seed (mulberry32), before the page's own scripts run. */
+const seeded = (page: Page, seed: number) =>
+  page.addInitScript((seed) => {
+    let a = seed;
+    Math.random = () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+    };
+  }, seed);
+
+/**
+ * A quarter past, `shower` seconds into its Orb Shower as the shot opens; or
+ * five minutes on, clear of any.
+ */
+const QUARTER = Math.floor(Date.UTC(2026, 11, 26, 18) / ORB_SHOWER.everyMs);
+const clockAt = ({ shower, warm }: PlazaScene) =>
+  QUARTER * ORB_SHOWER.everyMs +
+  (shower === undefined ? 300_000 : (shower - warm) * 1000);
+
+export async function openThePlaza(browser: Browser, scene: PlazaScene) {
+  const context = await browser.newContext({
+    viewport: { width: PAGE.width, height: PAGE.height },
+    deviceScaleFactor: PAGE.scale,
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
+  await seeded(page, scene.seed);
+  await player(page);
+  await steerCamera(page, FILMED);
+  await page.clock.install({ time: clockAt(scene) - 120_000 });
+  await openPlaza(page);
+  await page.addStyleTag({
+    content: `body *:not(:has(#pz-cv)):not(#pz-cv) { visibility: hidden !important; }
+      #pz-cv { visibility: visible !important; }`,
+  });
+  await page.evaluate((z) => (window as any).__plaza.setZoom(z), NEAREST);
+  return { page, context };
+}
+
+/** Puts the shot's people in, once the clock stands still, and nobody else. */
+export async function gather(page: Page, scene: PlazaScene) {
+  const [x, y] =
+    "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
+  const watch = [x - ASIDE, y];
+  await page.evaluate(
+    ({ people, watch, tod, ball, pitch }) => {
+      const w = window as any,
+        world = w.__plazaWorld;
+      w.__plaza.setTod(tod);
+      w.__plazaPosition(watch[0], watch[1]);
+      w.__plaza.place({ x: watch[0], y: watch[1], vx: 0, vy: 0 });
+      for (const { id, character, from } of people as Visitor[]) {
+        // It knows today's ball rules (plaza-ball.ts PLAZA_BALL_RULES), so it
+        // may KICK.
+        world.join(
+          id,
+          `acct-${id}`,
+          {
+            name: id,
+            title: null,
+            titleColor: null,
+            level: 9,
+            character,
+            skin: null,
+          },
+          Date.now(),
+          3,
+        );
+        Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
+      }
+      // The Plaza would send its own townsfolk in, in outfits.
+      world.syncFolk = () => {};
+      for (const copy of world.copies.values()) {
+        copy.folk = [];
+        const match = copy.pitch?.match ?? copy;
+        if (!pitch) match.bots = [];
+        if (ball)
+          Object.assign(match.ball, { x: ball[0], y: ball[1], vx: 0, vy: 0 });
+      }
+    },
+    {
+      people: scene.people,
+      watch,
+      tod: scene.tod,
+      ball: scene.ball,
+      pitch: scene.pitch,
+    },
+  );
+}
+
+/**
+ * Waits until everybody's legs are painted from every side (asking has them
+ * painted), so that nobody turns into a picture without legs mid-shot.
+ */
+export const everybodyReady = (page: Page, people: Visitor[]) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          (who) => {
+            const { gaitStrip } = (window as any).__plaza;
+            return who.filter((c) =>
+              ["down", "left", "up"].some((view) => !gaitStrip(c, view, [0])),
+            );
+          },
+          people.map((p) => p.character),
+        ),
+      { timeout: 120_000 },
+    )
+    .toEqual([]);
+
+/** Stops the clock at the scene's own time, `warm` seconds before it opens. */
+export async function stopTheClock(page: Page, scene: PlazaScene) {
+  // freezeClock stops it a second on from now.
+  await page.clock.pauseAt(clockAt(scene) - 1000);
+  await freezeClock(page);
+}
+
+/**
+ * The ball where the scene lays it, once the clock has stopped: while the
+ * page waited for everybody's legs the pitch's bots played on and kicked it
+ * off its spot.
+ */
+export async function layTheBall(page: Page, scene: PlazaScene) {
+  if (!scene.ball) return;
+  await page.evaluate(
+    ({ ball, bots, score }) => {
+      for (const copy of (window as any).__plazaWorld.copies.values()) {
+        if (score && copy.pitch)
+          [copy.pitch.score[0], copy.pitch.score[1]] = score;
+        const match = copy.pitch?.match ?? copy;
+        for (const bot of match.bots ?? []) {
+          const at = (bots as any)[
+            `${bot.keeper ? "keeper" : "field"}${bot.side}`
+          ];
+          if (!at) continue;
+          Object.assign(bot.body, { x: at[0], y: at[1], vx: 0, vy: 0 });
+          bot.stick = { x: 0, y: 0 };
+        }
+        Object.assign(match.ball, {
+          x: ball[0],
+          y: ball[1],
+          vx: 0,
+          vy: 0,
+          lock: 0,
+        });
+        match.last = null;
+      }
+    },
+    { ball: scene.ball, bots: scene.bots ?? {}, score: scene.score },
+  );
+}

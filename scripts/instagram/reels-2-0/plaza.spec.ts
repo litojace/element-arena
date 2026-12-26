@@ -1,0 +1,63 @@
+/**
+ * Films the 2.0 Reel's shots of the Plaza (plaza-scenes.ts) upright, frame by
+ * frame, to OUT/raw/<scene>.mp4 (README.md here).
+ *
+ *   SCENES=plaza-pads npx playwright test \
+ *     --config scripts/instagram/reels-2-0/playwright.config.ts plaza.spec.ts --trace off
+ *
+ * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead.
+ */
+import { test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { film, step } from "../../app-store/preview/film";
+import { FPS, OUT, PART } from "./plan";
+import { director } from "./plaza-direct";
+import {
+  everybodyReady,
+  gather,
+  openThePlaza,
+  stopTheClock,
+  layTheBall,
+} from "./plaza-page";
+import { PLAZA_SCENES } from "./plaza-scenes";
+
+const stills = Number(process.env.STILLS) || 0;
+
+for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
+  test(name, async ({ browser }) => {
+    test.setTimeout(3_600_000);
+    const scene = PLAZA_SCENES[name];
+    const { page, context } = await openThePlaza(browser, scene);
+    try {
+      await gather(page, scene);
+      await everybodyReady(page, scene.people);
+      await stopTheClock(page, scene);
+      await layTheBall(page, scene);
+      const { frame } = director(scene);
+      const live = (f: number) => frame(page, f / FPS, 1 / FPS);
+      for (let f = -Math.round(scene.warm * FPS); f < 0; f++) {
+        await live(f);
+        await step(page);
+      }
+      const folder = `${OUT}/stills/${name}`;
+      if (stills) mkdirSync(folder, { recursive: true });
+      const frames = await film(
+        page,
+        stills ? null : `${OUT}/raw/${name}.mp4`,
+        Math.round(scene.seconds * FPS),
+        async (_, f) => void (await live(f)),
+        async (_, f) => {
+          if (stills && f % stills === 0)
+            await page.screenshot({
+              path: `${folder}/${String(f).padStart(4, "0")}.png`,
+              clip: PART,
+              animations: "allow",
+            });
+        },
+        PART,
+      );
+      console.log(`${name}: ${frames} frames`);
+    } finally {
+      await context.close();
+    }
+  });
