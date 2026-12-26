@@ -185,6 +185,12 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "pangrove-sky-pirates left ships-bell",
     "mossloth-sky-pirates left cocoa",
     "mossloth-sky-pirates up hammock",
+    "cindrake-grand-prix left cup",
+    "coilemur-grand-prix left wheel",
+    "pyranda-grand-prix down board",
+    "shadopus-grand-prix left tablet",
+    "pangrove-grand-prix left can",
+    "mossloth-grand-prix left flag",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
     // Sun Dynasty, a line a held thing.

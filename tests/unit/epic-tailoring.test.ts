@@ -25,19 +25,16 @@ describe("Epic skins (3,500 coins)", () => {
     }
   });
 
-  // Those drawn anew for 2.0 are sewn by the kit (tailored-*.test.ts).
-  it("tailor Hero Squad, Neon Campus, Starlight Idol, Grand Prix and the champions' own costumes front and back", () => {
-    const tailored = epics.filter((s) =>
-      SKIN_ART[s.id].accessories?.some(
-        (a) =>
-          a === "modern-hero" ||
-          a === "modern-campus" ||
-          a === "modern-idol" ||
-          a === "modern-racing" ||
-          a === "modern-kit",
-      ),
+  // One drawn anew for 2.0 has its own cloth (skins/tailored/).
+  it("tailor Hero Squad and the champions' own costumes front and back", () => {
+    const tailored = epics.filter(
+      (s) =>
+        !isTailored(s.id) &&
+        SKIN_ART[s.id].accessories?.some(
+          (a) => a === "modern-hero" || a === "modern-kit",
+        ),
     );
-    expect(tailored.length).toBe(18 * 4 + 11);
+    expect(tailored.length).toBe(18 + 11);
     // Costumes that are not a garment over the body: a wax capelet, a knitted
     // scarf, a jelly collar and cape, a geode on the shell.
     const pieces = [
@@ -45,11 +42,8 @@ describe("Epic skins (3,500 coins)", () => {
       "pyranda-fireside-knit",
       "glacelle-deep-glow",
     ];
-    // A costume drawn anew for 2.0 is cut and stitched by the tailored kit.
     const miss: string[] = [];
-    for (const s of tailored.filter(
-      (s) => !pieces.includes(s.id) && !isTailored(s.id),
-    ))
+    for (const s of tailored.filter((s) => !pieces.includes(s.id)))
       for (const dir of dirs) {
         if (s.id === "terradon-geode" && dir === "up") continue;
         const svg = all(s.id, s.champion, dir);

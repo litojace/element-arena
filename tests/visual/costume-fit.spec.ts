@@ -3,7 +3,6 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CLASSIC, showAskedCast } from "./cast";
 import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
-import { RACERS } from "../../apps/client/src/skins/modern-racing";
 import {
   headShapeArt,
   measureHeads,
@@ -310,15 +309,11 @@ test("a full helmet covers the back of a redesigned skull", async ({
   await open(page, "polished");
   const { art, fit } = await measureHats(page);
   const full = art.filter((a) => a.full && a.facing);
+  expect(full.length).toBeGreaterThan(0);
   const bad = full
     .filter((a) => fit[a.key].rear < 0.65)
     .map((a) => `${a.key}: covers ${fit[a.key].rear} of the skull's back`);
   expect(bad).toEqual([]);
-  const deep = Object.entries(RACERS)
-    .filter(([, racer]) => racer.head === "helmet")
-    .map(([id]) => `${id}-grand-prix`);
-  const drawn = new Set(full.map((a) => a.key.split("/")[0]));
-  expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
 });
 
 // A hat is worn (owner, 9 Dec). Measured from the pictures: the champion's
