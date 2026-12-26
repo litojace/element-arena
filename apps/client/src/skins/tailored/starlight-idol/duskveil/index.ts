@@ -217,7 +217,6 @@ const UNDER_HAT = "M-40 58H240V260H-40Z";
  * coat and a red bow tie, one rose in the band of its top hat.
  */
 export const DUSKVEIL: TailoredCostume = {
-  heldOff: true,
   dress: (view) => ({
     ...sleeves(view),
     body: { over: (k) => coat(k, view.dir) },
