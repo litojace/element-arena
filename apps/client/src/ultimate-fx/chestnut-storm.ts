@@ -18,7 +18,7 @@ import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
 import { floorEdge } from "./floor-edge";
-import { SQ, onRing, type Pt } from "./solids";
+import { onRing, type Pt } from "./solids";
 import { viewTop } from "./view-top";
 
 /**
@@ -94,7 +94,7 @@ function mark(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, (0.08 + (MARKED - 0.08) * k) * alpha)
-      .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+      .fillEllipse(x, y, r * 2, r * 2, 40);
     floorEdge(
       fx,
       x,
@@ -179,9 +179,9 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     const w = z.radius * 2 * (1 - 0.8 * k);
     fx.floorSolid
       .lineStyle(5, FIRE.ink, 0.35)
-      .strokeEllipse(z.x, z.y + 1, w, w * SQ, 40)
+      .strokeEllipse(z.x, z.y + 1, w, w, 40)
       .lineStyle(3, FIRE.gold, 0.5 + 0.5 * k)
-      .strokeEllipse(z.x, z.y, w, w * SQ, 40);
+      .strokeEllipse(z.x, z.y, w, w, 40);
     // Its shadow: small and faint, then as big as it is.
     const s = 14 + 52 * k * k;
     fx.floorSolid
@@ -313,7 +313,7 @@ function land(scene: Phaser.Scene, z: Zone) {
       if (marked > 0)
         fx.floorSolid
           .fillStyle(color, marked)
-          .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+          .fillEllipse(x, y, r * 2, r * 2, 40);
       floorEdge(
         fx,
         x,
@@ -361,7 +361,7 @@ function fireRing(
   ])
     fx.floorSolid
       .fillStyle(tone, alpha * fade)
-      .fillEllipse(x, y, r * 2 * out * share, r * 2 * SQ * out * share, 40);
+      .fillEllipse(x, y, r * 2 * out * share, r * 2 * out * share, 40);
   const n = fx.lavish ? 18 : 10,
     tongues = Array.from({ length: n }, (_, i) => {
       const ang = (i / n) * TAU + seed;

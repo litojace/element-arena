@@ -115,7 +115,7 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
           x + dx,
           y + dy,
           r * 2 * share * out,
-          r * 2 * 0.82 * share * out,
+          r * 2 * share * out,
           48,
         );
     g.fillStyle(ground, 0.8 * face);

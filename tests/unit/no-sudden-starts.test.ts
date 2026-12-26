@@ -78,7 +78,7 @@ describe("an ultimate's parts, as they begin and end", () => {
         if ((falls !== 5 && falls !== 6) || alpha <= 0.02) continue;
         shown++;
         expect(stem).toBe(0);
-        const off = Math.hypot(tail.x - z.x, (tail.y - z.y) / 0.82) / z.radius;
+        const off = Math.hypot(tail.x - z.x, tail.y - z.y) / z.radius;
         expect(off).toBeLessThan(1.05);
       }
     }

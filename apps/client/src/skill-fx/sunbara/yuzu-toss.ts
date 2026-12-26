@@ -7,7 +7,7 @@ import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { rounded } from "../../ultimate-fx/rounded";
-import { SQ, footShade } from "../../ultimate-fx/solids";
+import { footShade } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { fruitTones, juice, yuzu, yuzuWedge } from "./yuzu";
 
@@ -71,7 +71,7 @@ function bursts(
       Array.from({ length: 22 }, (_, i) => {
         const at = (i / 22) * TAU,
           far = r * (i % 2 ? 0.6 : 0.8 + 0.16 * hash(seed + i));
-        return { x: Math.cos(at) * far, y: Math.sin(at) * far * SQ };
+        return { x: Math.cos(at) * far, y: Math.sin(at) * far };
       }),
     );
   fx.shake(110, 0.003);
@@ -100,7 +100,7 @@ function bursts(
       const way = ((i + 0.4 * hash(seed + i)) / WEDGES) * TAU,
         far = r * 0.74 * out,
         px = x + Math.cos(way) * far,
-        ground = y + Math.sin(way) * far * SQ,
+        ground = y + Math.sin(way) * far,
         high = fx.reduced ? 0 : 40 * Math.sin(Math.PI * Math.min(1, k / 0.6));
       yuzuWedge(
         // Those behind the fighters there stay behind them.

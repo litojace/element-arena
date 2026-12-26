@@ -26,7 +26,7 @@ import { stoneHit } from "../stone-hit";
 import { clamp01 } from "../../skins/fx-timing";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { Pt } from "../../ultimate-fx/solids";
 
 /**
  * Aftershock: "The ground around you shakes for 3 seconds." The floor inside
@@ -97,14 +97,12 @@ function thrown(
   /** Pale light on its top: a wide thing to paint, so not on Low. */
   lit: boolean,
 ) {
-  const out = Math.atan2((p.at.y - from.y) / SQ, p.at.x - from.x),
+  const out = Math.atan2(p.at.y - from.y, p.at.x - from.x),
     // The side nearer Terradon is thrown higher.
     top = c.map((q) => {
       const inner =
-        -(
-          (q.x - p.at.x) * Math.cos(out) +
-          ((q.y - p.at.y) / SQ) * Math.sin(out)
-        ) / PLATE;
+        -((q.x - p.at.x) * Math.cos(out) + (q.y - p.at.y) * Math.sin(out)) /
+        PLATE;
       return { x: q.x, y: q.y - hop * (0.8 + 0.4 * inner) };
     }),
     shown = Math.min(1, hop / 4) * alpha;
@@ -169,7 +167,7 @@ function brokenFloor(
     g = fx.floorSolid,
     open = fx.reduced ? 1 : clamp01(age / OPENS);
   for (const p of platesNear(z.x, z.y, r + PLATE)) {
-    const d = Math.hypot(p.at.x - z.x, (p.at.y - z.y) / SQ) / r,
+    const d = Math.hypot(p.at.x - z.x, p.at.y - z.y) / r,
       broken = alpha * smoothstep(d * 0.7, d * 0.7 + 0.2, open);
     if (broken <= 0.01) continue;
     const c = cutAtEdge(p.corners, z, r - 3);
@@ -241,14 +239,9 @@ function shaking(g: G, z: Zone, progress: number) {
   fx.trail(`quake${z.id}`, 0.12, () => {
     const way = Math.random() * TAU,
       d = z.radius * (0.3 + Math.random() * 0.65);
-    dust(
-      fx,
-      z.x + Math.cos(way) * d,
-      z.y + Math.sin(way) * d * SQ,
-      1,
-      [10, 40],
-      { size: [7, 11] },
-    );
+    dust(fx, z.x + Math.cos(way) * d, z.y + Math.sin(way) * d, 1, [10, 40], {
+      size: [7, 11],
+    });
   });
 }
 

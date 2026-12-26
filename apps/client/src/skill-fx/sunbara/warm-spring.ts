@@ -15,7 +15,7 @@ import {
 import { landmark } from "../../fx-bits/landmarks";
 import { healPlus } from "../../fx-bits/light";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import { SQ, floorArc, onRing, type Pt } from "../../ultimate-fx/solids";
+import { floorArc, onRing, discArc, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { fruitTones, yuzu } from "./yuzu";
 
@@ -107,12 +107,12 @@ function water(
     disc = (d: number, dy: number, tone: number, strength: number) =>
       g
         .fillStyle(tone, strength * alpha)
-        .fillEllipse(z.x, z.y + dy, 2 * d, 2 * d * SQ, 56);
+        .fillEllipse(z.x, z.y + dy, 2 * d, 2 * d, 56);
   g.lineStyle(2.4, WATER.ink, 0.6 * alpha).strokeEllipse(
     z.x,
     z.y,
     2 * r,
-    2 * r * SQ,
+    2 * r,
     56,
   );
   // The stones show through it by the shore, where it is shallow.
@@ -170,7 +170,7 @@ function floating(fx: Fx, z: Zone, time: number, full: number, alpha: number) {
       tones,
       alpha,
     );
-    floorArc(
+    discArc(
       g,
       p.x,
       p.y + size * 0.55,

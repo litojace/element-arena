@@ -152,7 +152,7 @@ function moonBall(
 function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
   const g = fx.floorSolid,
     dark = mixColour(INK, color, 0.18);
-  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ);
+  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2);
   // A shadow sharpens as what casts it comes near.
   for (const [wide, share] of [
     [1, 0.16],
@@ -160,12 +160,7 @@ function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
     [0.85, 0.2],
   ]) {
     const w = r * wide * k;
-    g.fillStyle(dark, share + 0.08 * k).fillEllipse(
-      at.x,
-      at.y,
-      w * 2,
-      w * 2 * SQ,
-    );
+    g.fillStyle(dark, share + 0.08 * k).fillEllipse(at.x, at.y, w * 2, w * 2);
   }
   floorRing(g, at, r, 6, INK, 0.5);
   floorRing(g, at, r, 3, mixColour(color, 0xffffff, 0.3), 1);
@@ -186,7 +181,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     // Before the rocks behind that ground, behind everyone on it, and never
     // over whoever it flies past.
     g = fx.stand(
-      standHidingNoOne(fx.fighters(), at.y - r * SQ, {
+      standHidingNoOne(fx.fighters(), at.y - r, {
         left: c.x - ball,
         right: c.x + ball,
         top: c.y - ball,
@@ -296,7 +291,7 @@ export function moonLands(
     const aa = (i * TAU) / 14,
       from = {
         x: x + Math.cos(aa) * r * ROUND,
-        y: y + Math.sin(aa) * r * ROUND * SQ,
+        y: y + Math.sin(aa) * r * ROUND,
       };
     fx.burst({
       ...from,

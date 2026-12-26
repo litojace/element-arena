@@ -244,7 +244,7 @@ function reach(fx: Fx, z: Zone, shown: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(WRAITH.hollow, 0.36 * shown)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 32);
+      .fillEllipse(z.x, z.y, r * 2, r * 2, 32);
     floorEdge(
       fx,
       z.x,
@@ -395,7 +395,7 @@ interface Armed {
  * whoever it passes in front of, behind whoever stands nearer still.
  */
 const sweptAt = (z: Pt, r: number, angle: number) =>
-  z.y + r * Math.sin(angle) * SQ + NEARER;
+  z.y + r * Math.sin(angle) + NEARER;
 /** A little nearer, or the row under a fighter's feet would be a toss-up. */
 const NEARER = 8;
 

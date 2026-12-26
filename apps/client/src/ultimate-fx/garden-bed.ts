@@ -3,7 +3,7 @@ import { TAU, hash, type G } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { GARDEN } from "./garden-tones";
 import { laidOver } from "./laid-over";
-import { SQ, onRing, type Pt } from "./solids";
+import { onRing, type Pt } from "./solids";
 
 const { turf: TURF, soil: SOIL } = GARDEN;
 
@@ -28,7 +28,7 @@ export function bedOfTurf(g: G, at: Pt, r: number, alpha: number) {
     at.x,
     at.y,
     r * 1.93,
-    r * 1.93 * SQ,
+    r * 1.93,
     64,
   );
   for (let i = 0; i < 10; i++) {

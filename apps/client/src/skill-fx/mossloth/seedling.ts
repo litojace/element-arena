@@ -9,7 +9,7 @@ import { fxFor } from "../../fx-engine";
 import { TAU, type Follow, type G, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, onRing, type Pt } from "../../ultimate-fx/solids";
+import { footShade, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { HitFx, MoveFx } from "../move";
 import { GREEN, mossHit, mossOf } from "./moss";
 import { shedsMoss } from "./sheds";
@@ -34,7 +34,7 @@ function marks(g: G, z: Zone, stage: number, toNext: number) {
     ring = (r: number, width: number, color: number, alpha: number) =>
       fx.floor
         .lineStyle(width, color, alpha)
-        .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ, 40);
+        .strokeEllipse(z.x, z.y, r * 2, r * 2, 40);
   ring(trigger, 1.5, GREEN.leaf, 0.3 + 0.1 * stage);
   ring(z.radius, 1, GREEN.lime, 0.12);
   if (toNext >= 1) return;

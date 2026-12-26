@@ -15,7 +15,7 @@ import type { Follow, Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
 import { hold } from "../../ultimate-fx/held";
 import type { Pt } from "../../ultimate-fx/lightning";
-import { SQ, footShade } from "../../ultimate-fx/solids";
+import { footShade } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { MoveFx } from "../move";
 import { COPPER, drawCable, drawSpring, type Metal } from "./hardware";
@@ -205,18 +205,18 @@ function goesOff(
       ])
         fx.floorSolid
           .lineStyle(wide, tone, 0.75 * edge)
-          .strokeEllipse(x, y + FEET, reach * 2, reach * 2 * SQ, 56);
+          .strokeEllipse(x, y + FEET, reach * 2, reach * 2, 56);
     });
     for (let i = 0; i < 5; i++) {
       const way = (i / 5) * Math.PI * 2 + (seed % 7) * 0.3,
         line = currentLine(
           {
             x: x + Math.cos(way) * 20,
-            y: y + FEET + Math.sin(way) * 20 * SQ,
+            y: y + FEET + Math.sin(way) * 20,
           },
           {
             x: x + Math.cos(way) * long,
-            y: y + FEET + Math.sin(way) * long * SQ,
+            y: y + FEET + Math.sin(way) * long,
           },
           { now, seed: seed + i * 9, step: 11, stray: 5 },
         );

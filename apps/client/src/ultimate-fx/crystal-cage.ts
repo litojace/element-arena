@@ -73,7 +73,7 @@ function standing(
   const at = onRing(z.x, z.y, r, p.a),
     near = Math.max(0, p.front),
     // Those in front are low, and lower as it closes: never over whoever is in.
-    room = Math.max(24, r * SQ * near * 0.62),
+    room = Math.max(24, r * near * 0.62),
     tall = 58 + 30 * hash(p.i * 3.1) - 34 * near;
   return {
     ...at,
@@ -137,7 +137,7 @@ function ringEdge(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(z.color, fill * alpha)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
+      .fillEllipse(z.x, z.y, r * 2, r * 2, 56);
     floorEdge(fx, z.x, z.y, r, { width: 3.5, color: z.color, ink: INK }, alpha);
   });
 }
@@ -287,7 +287,7 @@ function furrows(
     const from = r + (start - r) * (0.55 + 0.45 * hash(p.i * 9.7)),
       side = (d: number, w: number) => {
         const c = onRing(z.x, z.y, d, p.a),
-          t = { x: -Math.sin(p.a), y: Math.cos(p.a) * SQ };
+          t = { x: -Math.sin(p.a), y: Math.cos(p.a) };
         return { x: c.x + t.x * w, y: c.y + t.y * w };
       },
       // Round where its point stood, for when the point is gone.
