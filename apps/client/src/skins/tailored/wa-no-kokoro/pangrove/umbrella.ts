@@ -42,7 +42,6 @@ interface Held {
   paw: Pt;
   lean: number;
   wrist: Pt;
-  back: 1 | -1;
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
@@ -51,7 +50,6 @@ const HELD: Record<RedesignView, Held> = {
     paw: [62, 151],
     lean: 4,
     wrist: [62, 140],
-    back: 1,
   },
   left: {
     foot: [56, 155],
@@ -59,7 +57,6 @@ const HELD: Record<RedesignView, Held> = {
     paw: [63, 148],
     lean: 38,
     wrist: [65, 139],
-    back: 1,
   },
   up: {
     foot: [139, 163],
@@ -67,14 +64,13 @@ const HELD: Record<RedesignView, Held> = {
     paw: [138, 151],
     lean: -4,
     wrist: [138, 140],
-    back: -1,
   },
 };
-const handle = (dir: RedesignView): TailoredLayers => {
-  const { foot, up, paw, lean, wrist, back } = HELD[dir];
-  return inPawOut(dir, { ...PAW, at: paw, lean, back, wrist, size: 0.95 }, () =>
+const handle = (view: TailorView): TailoredLayers => {
+  const { foot, up, paw, lean, wrist } = HELD[view.dir];
+  return inPawOut(view, { ...PAW, at: paw, lean, wrist, size: 0.95 }, () =>
     slungProp("wagasa-handle", shaft(foot, up, INK)),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>
-  holding(sleeves(view), handle(view.dir));
+  holding(sleeves(view), handle(view));

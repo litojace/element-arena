@@ -1,8 +1,8 @@
-import { group, line, type Pt } from "../../../champion-redesign/kit";
+import { group, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
 import { slungProp } from "../../modern-designs";
-import { closedOn, type ClosedPaw } from "../closed-paw";
+import { closedOn, gripOf, type ClosedPaw, type HandOf } from "../closed-paw";
 import type { Kit, TailoredLayers, TailorView } from "../types";
 
 /** Where a stick stands: its lower end, and the end it points to. */
@@ -34,12 +34,13 @@ type Paw = Pick<ClosedPaw, "fur" | "claws" | "size">;
  * is gone in a raised paw: held as at rest it would hang upside down.
  */
 const inFreePaw = (
-  { armsDir, arms }: TailorView,
-  layer: (dir: RedesignView) => TailoredLayers["armL"],
-): TailoredLayers =>
-  arms === "raised"
-    ? {}
-    : { [armsDir === "up" ? "armR" : "armL"]: layer(armsDir) };
+  { dir, armsDir, arms }: TailorView,
+  layer: (armsDir: RedesignView, whose: HandOf) => TailoredLayers["armL"],
+): TailoredLayers => {
+  if (arms === "raised") return {};
+  const arm = armsDir === "up" ? "armR" : "armL";
+  return { [arm]: layer(armsDir, { dir, arm }) };
+};
 const drawnAs =
   (
     name: string,
@@ -64,16 +65,15 @@ export const stickInPaw =
     sticks = ASIDE,
   ) =>
   (view: TailorView) =>
-    inFreePaw(view, (dir) => {
+    inFreePaw(view, (dir, whose) => {
       const stick = sticks[dir];
       return closedOn(
+        whose,
         {
           ...paw,
           at: stick.at,
           wrist: stick.wrist,
           lean: leanOf(stick),
-          // The back of the hand outward, the fingertips toward the belly.
-          back: dir === "up" ? 1 : -1,
         },
         drawnAs(name, (k) => stood(stick, (long) => drawn(k, long)), dir),
       );
@@ -88,11 +88,12 @@ export const hungFromPaw =
     grips: Record<RedesignView, Grip>,
   ) =>
   (view: TailorView) =>
-    inFreePaw(view, (dir) => {
-      const { at, wrist } = grips[dir],
-        back = dir === "up" ? -1 : 1;
+    inFreePaw(view, (dir, whose) => {
+      const { at, wrist } = grips[dir];
       return closedOn(
-        { ...paw, at, wrist, back, lean: -90 * back },
+        whose,
+        // Across the handle, the knuckles on top.
+        { ...paw, at, wrist, lean: -90 * gripOf(whose).knuckles },
         drawnAs(
           name,
           (k) => group(drawn(k), `translate(${at.join(" ")})`),
@@ -100,57 +101,3 @@ export const hungFromPaw =
         ),
       );
     });
-
-/** The forearm down to a palm turned up at (x, y), behind what lies on it. */
-const forearm = (k: Kit, { fur }: Paw, { at: [x, y], wrist: [wx, wy] }: Grip) =>
-  k.form(
-    `M${wx - 7} ${wy}L${wx + 7} ${wy}Q${x + 17} ${y + 2} ${x + 9} ${y + 7}Q${x} ${y + 9} ${x - 6} ${y + 4}Z`,
-    k.linear(
-      "forearm",
-      [x, wy, x, y + 8],
-      [
-        [0, fur.mid],
-        [1, fur.deep],
-      ],
-    ),
-    "",
-  );
-/** The palm under it, the fingers curled up in front, tips outward. */
-const palm = (k: Kit, { fur }: Paw, { at: [x, y], wrist: [wx] }: Grip) => {
-  const out = Math.sign(x - wx);
-  return group(
-    k.form(
-      "M-13 -5Q-9 -1 0 -.6Q9 -1 13 -4Q15 5 8 8.6Q0 11 -8 8Q-15.6 4 -13 -5Z",
-      k.linear(
-        "palm",
-        [-10, -4, 8, 10],
-        [
-          [0, fur.lit],
-          [0.6, fur.mid],
-          [1, fur.deep],
-        ],
-      ),
-      line("M-8.6 2.6Q-7.6 6 -4.4 8M-2.4 2.6Q-1.6 6 1 8.4", fur.ink, 1.7),
-    ),
-    `translate(${x} ${y}) scale(${-out} 1)`,
-  );
-};
-/** Something resting on an open palm, drawn standing on (0, 0). */
-export const onPalm =
-  (
-    name: string,
-    paw: Paw,
-    drawn: (k: Kit) => string,
-    grips: Record<RedesignView, Grip>,
-  ) =>
-  (view: TailorView) =>
-    inFreePaw(view, (dir) => ({
-      keep: "",
-      under: (k) => forearm(k, paw, grips[dir]),
-      over: (k) =>
-        drawnAs(
-          name,
-          (kit) => group(drawn(kit), `translate(${grips[dir].at.join(" ")})`),
-          dir,
-        )(k) + palm(k, paw, grips[dir]),
-    }));

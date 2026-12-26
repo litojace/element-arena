@@ -144,6 +144,11 @@ const WINDS: Record<RedesignView, readonly Wind[]> = {
 };
 const edged = (d: string) =>
   line(d, INK, 7.2) + line(d, DUSK.base, 4.8) + line(d, DUSK.light, 1.5, 0.75);
+/** In profile the edge goes round the head at the brow and under the chin. */
+const TURNS = "M44 75.6H62V82.6H44ZM70.2 118H81V130H71Z";
+const edgeInProfile = (k: Kit) =>
+  k.cut(edged(EDGE.left), SHELL.left) +
+  k.cut(line(SHELL.left, INK, 2.1), TURNS);
 
 /** The plate: bent to the brow, riveted to a band of the sash's cloth. */
 const BAND: Record<RedesignView, readonly Pt[]> = {
@@ -208,7 +213,7 @@ const TAILS = {
   a: "M0 -2Q12 -9 25 -6Q32 -3 40 -8Q38 1 30 5Q18 5 0 5Z",
   b: "M0 0Q10 4 18 13Q22 20 31 22Q24 28 15 24Q6 16 -3 6Z",
 };
-const tails = (k: Kit, [x, y]: Pt, way: 1 | -1) =>
+const tails = (k: Kit, [x, y]: Pt, way: 1 | -1, size = 1) =>
   group(
     k.form(
       TAILS.b,
@@ -220,7 +225,7 @@ const tails = (k: Kit, [x, y]: Pt, way: 1 | -1) =>
         clothFill(k, "taila", DUSK, [0, -8, 30, 6]),
         line("M4 1Q16 -3 26 -1.4Q32 -1 36 -4", DUSK.deep, 1.3, 0.8),
       ),
-    `translate(${x} ${y}) scale(${way} 1)`,
+    `translate(${x} ${y}) scale(${way * size} ${size})`,
   );
 const knot = ([x, y]: Pt) =>
   group(
@@ -236,7 +241,8 @@ export const behind = (dir: RedesignView) => (k: Kit) =>
   dir === "down"
     ? tails(k, [138, 86], 1)
     : dir === "left"
-      ? tails(k, [140, 88], 1)
+      ? // Inside its picture's frame.
+        tails(k, [140, 88], 1, 0.92)
       : "";
 export const hood = (dir: RedesignView) => (k: Kit) => {
   const band = smooth(BAND[dir], false);
@@ -251,11 +257,10 @@ export const hood = (dir: RedesignView) => (k: Kit) => {
       line(band, VIOLET.light, 1.4, 0.8),
   );
   if (dir === "up") return shell + tails(k, [96, 95], -1) + knot([100, 94]);
-  const [at, half, turn] = PLATE[dir],
-    edge = edged(EDGE[dir]);
+  const [at, half, turn] = PLATE[dir];
   return (
     k.cut(shell, COVERED[dir]) +
-    (dir === "left" ? k.cut(edge, wider(MANTLE.side, 1.035)) : edge) +
+    (dir === "left" ? edgeInProfile(k) : edged(EDGE.down)) +
     plate(k, at, half, turn) +
     (dir === "left" ? knot([143, 88]) : "")
   );
