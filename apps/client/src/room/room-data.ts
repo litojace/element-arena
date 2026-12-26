@@ -29,6 +29,7 @@ import {
   seatPickOf,
 } from "./pick-room-data";
 import { type PickPet } from "../screens/pick-room-view";
+import { pricesNow } from "../screens/price-list";
 import { petSvgById } from "../pets/pet-art";
 import { teamUpNote } from "./rooms-list";
 import { roomMenuOpen } from "./room-view";
@@ -47,6 +48,7 @@ export function rosterData() {
     playing: selected,
     matches: masteryMatches,
     owned: accountsUI.economy?.owned ?? [],
+    prices: pricesNow(accountsUI.economy),
     looks: accountsUI.economy?.looks ?? {},
     look: accountsUI.raidLook ?? {},
     keys: {

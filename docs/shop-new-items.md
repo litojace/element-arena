@@ -1,5 +1,8 @@
 # New Shop skins and items (from 25 Nov 2026)
 
+> Prices here are the ones the items were designed at, which apps 1.x still
+> show and pay. Since 2.0 they cost more: [coin-packs.md](coin-packs.md).
+
 The owner asked for many more skins and items to sell, in every rarity and
 every kind, varied and attractive (25 Nov). This is the plan, the prices and
 the rules every new item follows. One collection ships per pull request,

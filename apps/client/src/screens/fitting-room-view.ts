@@ -94,6 +94,8 @@ import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
 import { avatarImage, frameItemPortrait, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
+import { pricesNow } from "./price-list";
+import type { ShopPriceList } from "../../../../packages/shared/src/shop-prices";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
 import { coinIcon, menuIcon } from "../menu-icons";
@@ -128,6 +130,8 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
+import { coinTab, sellsCoins, shortActions } from "../iap/coin-tab";
+import type { CoinsFrom } from "./coins-visit";
 import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
 import { inWardrobe, type ItemPlace } from "../new-marks/item-place";
@@ -150,14 +154,19 @@ const tierName = (name: string) =>
 export type FitMode = "shop" | "wardrobe" | "pets";
 /** The Wardrobe's two tabs: the outfit, and My Pets. */
 export type WardrobeTab = Exclude<FitMode, "shop">;
-export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
+export type ShopSection =
+  "today" | "skins" | "mythic" | "collections" | "pets" | "coins";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", t("fighters.section.today")],
   ["skins", t("fighters.tab.skins")],
   ["mythic", t("fighters.section.mythic")],
   ["collections", t("fighters.section.collections")],
   ["pets", t("fighters.section.pets")],
+  // Only where coin packs are sold (shopSections).
+  ["coins", t("shop.coins.tab")],
 ];
+const shopSections = () =>
+  SHOP_SECTIONS.filter(([id]) => id !== "coins" || sellsCoins());
 /** The five things a fighter wears. "champion" is the fighter's own skin. */
 export type FitSlot = "champion" | WornSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
@@ -210,6 +219,8 @@ export interface FitView extends PetsView {
    * stands beside it, over the Plaza (fit-places.ts).
    */
   places?: boolean;
+  /** The Coins tab was opened from an item: where to go back to. */
+  coinsFrom?: CoinsFrom;
 }
 export interface FitData extends NewMarks {
   /** null: not loaded (yet), or the Shop isn't available. */
@@ -536,18 +547,22 @@ export function shardLocked(id: string, e: Economy) {
 /** "Void Shards 120/300" for a fighter. */
 const shardsSoFar = (e: Economy, c: CharacterId) =>
   shardPrice(shardsOf(e, c), MYTHIC_SHARDS.need);
+/** An item's price today (null once owned), on the list of the moment. */
+const todaysPrice = (id: string, e: Economy, deal: string | null) =>
+  shopPrice(id, e.owned, deal, pricesNow(e));
 /**
  * The numbers a purchase confirmation shows. A preview only: the server
  * sets the price and checks the balance when the purchase is sent.
  */
 export function purchase(id: string, e: Economy) {
-  const cost = shopPrice(id, e.owned, e.picks.deal);
+  const cost = todaysPrice(id, e, e.picks.deal);
   if (cost === null) return null;
   // A Mythical costs its fighter's Void Shards, not coins.
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (skin?.rarity === "mythical")
     return {
       price: 0,
+      pays: MYTHIC_SHARDS.need,
       was: undefined,
       balance: e.balance,
       after: e.balance,
@@ -560,11 +575,13 @@ export function purchase(id: string, e: Economy) {
   const full = set
     ? set.items
         .filter((i) => !e.owned.includes(i))
-        .reduce((s, i) => s + itemListPrice(i), 0)
-    : (shopPrice(id, e.owned, null) ?? cost);
+        .reduce((s, i) => s + (itemListPrice(i, pricesNow(e)) ?? 0), 0)
+    : (todaysPrice(id, e, null) ?? cost);
   const unlimited = !!e.unlimitedCoins;
   return {
     price: cost,
+    /** What the purchase names as the price shown: coins, or the shards. */
+    pays: cost,
     /** The price before today's or the set's discount. */
     was: full > cost ? full : undefined,
     balance: e.balance,
@@ -1032,9 +1049,10 @@ function headMarkup(view: FitView, d: FitData) {
   const sections =
     view.mode === "shop"
       ? tabs(
-          SHOP_SECTIONS.map(([id, label]) => ({
+          shopSections().map(([id, label]) => ({
             id,
             label,
+            lead: id === "coins" ? coinIcon("fit-tab-coin") : undefined,
             selected: id === view.section,
             attrs: id === "today" && fresh ? { "data-new": true } : undefined,
           })),
@@ -1049,7 +1067,7 @@ function headMarkup(view: FitView, d: FitData) {
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
           .replace(`>${esc(MYTHIC_HALL)}<`, `>${MYTHIC_TAB}<`)
       : `<span class="ui-note fit-hint">${t(view.mode === "pets" ? "fighters.myPets.hint" : "fighters.wardrobe.hint")}</span>`;
-  return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
+  return `<header class="ui-panel-head fit-head${view.mode === "shop" && sellsCoins() ? " has-coins" : ""}" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
 }
 
 /* ------------------------------------------------------------- tiles */
@@ -1130,6 +1148,7 @@ const RARITY_RANK: Record<RarityName, number> = {
 export function sortSkins<T extends (typeof CHAMPION_SKINS)[number]>(
   skins: readonly T[],
   sort: FitView["sort"],
+  prices: ShopPriceList,
   isNew: (id: string) => boolean = isNewArrival,
 ): T[] {
   const fresh = new Map(skins.map((s) => [s.id, isNew(s.id)]));
@@ -1137,7 +1156,7 @@ export function sortSkins<T extends (typeof CHAMPION_SKINS)[number]>(
     .map((s, i) => ({ s, i }))
     .sort((x, y) =>
       sort === "price"
-        ? skinPrice(x.s) - skinPrice(y.s) || x.i - y.i
+        ? skinPrice(x.s, prices) - skinPrice(y.s, prices) || x.i - y.i
         : RARITY_RANK[x.s.rarity] - RARITY_RANK[y.s.rarity] ||
           Number(fresh.get(y.s.id)) - Number(fresh.get(x.s.id)) ||
           x.i - y.i,
@@ -1236,8 +1255,7 @@ function todayBody(view: FitView, d: FitData) {
   // Only the picks this build knows (see knownItem).
   const known = e.picks.items.filter(knownItem);
   const deal = known.find(
-    (id) =>
-      id === e.picks.deal && shopPrice(id, e.owned, e.picks.deal) !== null,
+    (id) => id === e.picks.deal && todaysPrice(id, e, e.picks.deal) !== null,
   );
   const dealPrice = deal ? purchase(deal, e) : null;
   const dealItem = deal ? fitItem(deal) : undefined;
@@ -1254,9 +1272,7 @@ function todayBody(view: FitView, d: FitData) {
     featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
   }
   const picks = featured ? known.filter((id) => id !== deal) : known;
-  const bundles = ALL_BUNDLES.filter(
-    (b) => shopPrice(b.id, e.owned, null) !== null,
-  )
+  const bundles = ALL_BUNDLES.filter((b) => todaysPrice(b.id, e, null) !== null)
     .map((b) => ({
       b,
       have: b.items.filter((i) => e.owned.includes(i)).length,
@@ -1425,6 +1441,7 @@ function skinsBody(view: FitView, d: FitData) {
         (rarity === "all" || s.rarity === rarity),
     ),
     view.sort,
+    pricesNow(d.economy),
   );
   // The skins come first; the collection rewards follow them. (Above the
   // grid they filled a phone's first screen: no skin showed until you
@@ -1462,8 +1479,8 @@ function skinSets(view: FitView, d: FitData) {
   const cards = SKIN_BUNDLES.map((b, i) => ({ b, i }))
     .sort(
       (x, y) =>
-        Number(shopPrice(x.b.id, e.owned, null) === null) -
-          Number(shopPrice(y.b.id, e.owned, null) === null) ||
+        Number(todaysPrice(x.b.id, e, null) === null) -
+          Number(todaysPrice(y.b.id, e, null) === null) ||
         rank(x.b.id) - rank(y.b.id) ||
         y.i - x.i,
     )
@@ -1960,15 +1977,7 @@ function cartFoot(view: FitView, d: FitData) {
   });
   return actionBar(
     `${art}${footText(t(count === 1 ? "fighters.cart.items.one" : "fighters.cart.items.other", { n: count }), note, top)}${status}`,
-    bill.short
-      ? actions(
-          button(t("fighters.earn"), {
-            icon: "missions",
-            attrs: { "data-fit-missions": true },
-          }),
-          buy,
-        )
-      : actions(buy),
+    bill.short ? shortActions(t("fighters.earn"), buy) : actions(buy),
   );
 }
 function itemFoot(view: FitView, d: FitData) {
@@ -2084,15 +2093,7 @@ function buyActions(id: string, p: NonNullable<ReturnType<typeof purchase>>) {
       title: p.short ? t("fighters.needCoins", { n: n(p.short) }) : undefined,
     },
   });
-  return p.short
-    ? actions(
-        button(t("fighters.earn"), {
-          icon: "missions",
-          attrs: { "data-fit-missions": true },
-        }),
-        buy,
-      )
-    : actions(buy);
+  return p.short ? shortActions(t("fighters.earn"), buy) : actions(buy);
 }
 function wardrobeFoot(view: FitView, d: FitData) {
   const changes = pendingChanges(view, d);
@@ -2169,6 +2170,8 @@ export interface FitParts {
   body: string;
   foot: string;
 }
+const onCoins = (view: FitView) =>
+  view.mode === "shop" && view.section === "coins";
 export function fittingRoomParts(view: FitView, d: FitData): FitParts {
   const e = d.economy;
   // The Shop's Pets tab and My Pets: the pet on the stage, its own
@@ -2200,6 +2203,17 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       ),
     };
   }
+  if (onCoins(view)) {
+    // No fighter to try anything on, and no item to buy: the packs take the
+    // whole width, the tabs stay where they are.
+    const { corner, packs } = coinTab(!!view.coinsFrom);
+    return {
+      stage: `<div class="ui-split-stage" data-fit-region="stage">${corner}</div>`,
+      head: headMarkup(view, d),
+      body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="shop" data-section="coins">${packs}</div>`,
+      foot: "",
+    };
+  }
   const cart = !!e && view.mode === "shop" && !!view.cart;
   let body: string;
   if (!e)
@@ -2224,6 +2238,7 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       collections: collectionsBody,
       // (Drawn above, with its own stage and action bar.)
       pets: () => "",
+      coins: () => "",
     }[view.section](view, d);
   // With coins loaded, a problem is the raid rewards: it only matters for
   // what the Wardrobe lists.
@@ -2257,5 +2272,5 @@ export function fittingRoomMarkup(view: FitView, d: FitData) {
   const places = view.places
     ? fitPlacesMarkup(fitPlace(view.mode), quietMark(d, inWardrobe))
     : "";
-  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}${onCoins(view) ? " is-coins" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

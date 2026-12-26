@@ -506,7 +506,12 @@ test("a restore the server had already counted: no thank-you", async ({
       const w = window as any;
       w.__founderDuplicate = true;
       w.__storeFake.restore = async () => [
-        { store: "apple", transactionId: "2000000001", jws: "h.p.s" },
+        {
+          store: "apple",
+          productId: "com.litojace.elementarena.founder",
+          transactionId: "2000000001",
+          jws: "h.p.s",
+        },
       ];
     });
     await page.locator(".founder-card [data-founder-restore]").click();
