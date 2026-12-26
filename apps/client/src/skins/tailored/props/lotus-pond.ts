@@ -111,12 +111,18 @@ const flower = (k: Kit) => {
     flat("M-5 0Q0 -4 5 0Q0 4 -5 0Z", "#5cab55")
   );
 };
+/**
+ * A picked lotus. Its stem ends just under the paw in a clean, pale cut:
+ * nothing trails by the feet (docs/hon-viet-references.md, Cindrake).
+ */
 export function lotusStem(k: Kit, foot: Pt, tip: Pt, size: number) {
   const turn = (Math.atan2(tip[0] - foot[0], foot[1] - tip[1]) * 180) / Math.PI,
     stem = `M${foot.join(" ")}Q${foot[0] + (tip[0] - foot[0]) * 0.36} ${foot[1] + (tip[1] - foot[1]) * 0.6} ${tip.join(" ")}`;
   return (
     line(stem, "#14402a", 5.4) +
     line(stem, "#6dba5c", 3) +
+    dot(foot[0], foot[1], 3.1, 2.4, "#14402a") +
+    dot(foot[0], foot[1], 1.9, 1.3, "#e6f3c4") +
     group(
       flower(k),
       `translate(${tip.join(" ")}) rotate(${(turn * 0.5).toFixed(1)}) scale(${size})`,

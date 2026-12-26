@@ -82,9 +82,9 @@ const HAT: Record<RedesignView, LeafHat> = {
   },
 };
 const FLOWER: Record<RedesignView, { foot: Pt; tip: Pt }> = {
-  down: { foot: [132, 176], tip: [168, 116] },
-  left: { foot: [112, 170], tip: [38, 134] },
-  up: { foot: [68, 176], tip: [32, 116] },
+  down: { foot: [138.6, 165], tip: [168, 116] },
+  left: { foot: [104, 160], tip: [38, 134] },
+  up: { foot: [61.4, 165], tip: [32, 116] },
 };
 export const lotus = ({ dir }: TailorView): TailoredLayers => ({
   flame: { over: (k) => leafHat(k, HAT[dir]) },

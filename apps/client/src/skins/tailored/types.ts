@@ -48,5 +48,7 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Keeps the champion's own crest, which the skin's older drawing takes off. */
+  ownCrest?: boolean;
   dress: (view: TailorView) => TailoredLayers;
 }

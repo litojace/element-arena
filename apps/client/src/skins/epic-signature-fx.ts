@@ -12,6 +12,9 @@ import { tailoredFor } from "./tailored/preview";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 import { commandFlagsMotif } from "./ultimate-motifs/command-flags";
 import { goldenBambooMotif } from "./ultimate-motifs/golden-bamboo";
+import { jadeMortarMotif } from "./ultimate-motifs/jade-mortar";
+import { marchingHorsemenMotif } from "./ultimate-motifs/marching-horsemen";
+import { silkLanternsMotif } from "./ultimate-motifs/silk-lanterns";
 import { palmHatMotif } from "./ultimate-motifs/palm-hat";
 import { lightBehind } from "./light-behind";
 
@@ -876,17 +879,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe8322a,
     h: 0xff8a3a,
     burst: "dot",
-    draw: (f) => {
-      // A string of lanterns sways above the head.
-      const n = f.full ? 5 : 3;
-      const w = 34 * f.s;
-      const sway = Math.sin(f.t / 800) * 3 * f.s;
-      f.under.lineStyle(0.8 * f.s, 0x5a3a22, 1).strokePoints(curve(6, (u) => ({ x: f.headX - w + u * 2 * w, y: f.headY - 10 * f.s + Math.sin(u * Math.PI) * 6 * f.s })));
-      for (let i = 0; i < n; i++) {
-        const u = (i + 0.5) / n;
-        lanternAt(f.under, f.headX - w + u * 2 * w + sway, f.headY - 2 * f.s + Math.sin(u * Math.PI) * 6 * f.s, 0.7 * f.s * f.boost, i % 2 ? f.c : f.h);
-      }
-    },
+    draw: silkLanternsMotif,
   },
   mystowl: {
     name: "Quan họ hat spin",
@@ -915,15 +908,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xffb347,
     h: 0x3a2a1c,
     burst: "puff",
-    draw: (f) => {
-      // Paper figures of the đèn kéo quân march round in silhouette.
-      for (let i = 0; i < (f.full ? 6 : 3); i++) {
-        const o = orbit(f, i, f.full ? 6 : 3, 3600, 32, 9, -8);
-        const g = on(f, o.front);
-        g.fillStyle(f.c, 0.35).fillCircle(o.x, o.y, 7 * f.s);
-        g.fillStyle(f.h, 1).fillTriangle(o.x, o.y - 6 * f.s * f.boost, o.x - 3 * f.s, o.y + 4 * f.s, o.x + 3 * f.s, o.y + 4 * f.s).fillCircle(o.x, o.y - 6 * f.s, 1.8 * f.s);
-      }
-    },
+    draw: marchingHorsemenMotif,
   },
   coilemur: {
     name: "Monochord wave",
@@ -993,19 +978,11 @@ const viet: Record<CharacterId, Signature> = {
     },
   },
   astrabun: {
-    name: "Full moon and jade pestle",
+    name: "Jade mortar and pestle",
     c: 0xffe08a,
     h: 0xf4f1f8,
     burst: "star",
-    draw: (f) => {
-      // The full moon rises behind, the jade rabbit's pestle beating before it.
-      const x = f.headX,
-        y = f.headY - 6 * f.s;
-      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, 20 * f.s * f.boost);
-      f.under.fillStyle(0xf2c860, 1).fillCircle(x - 7 * f.s, y - 5 * f.s, 3 * f.s).fillCircle(x + 6 * f.s, y + 4 * f.s, 2.4 * f.s);
-      const beat = Math.abs(Math.sin(f.t / 220)) * 6 * f.s;
-      f.under.lineStyle(2.4 * f.s, 0x3f8a4f, 1).lineBetween(x + 14 * f.s, y - 4 * f.s - beat, x + 22 * f.s, y + 10 * f.s - beat);
-    },
+    draw: jadeMortarMotif,
   },
   wombolder: {
     name: "Golden harvest",

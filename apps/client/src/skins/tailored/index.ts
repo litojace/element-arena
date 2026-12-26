@@ -1,6 +1,9 @@
 import { offerTailored } from "./preview";
+import { ASTRABUN } from "./costumes/astrabun";
 import { CINDRAKE } from "./costumes/cindrake";
+import { DUSKVEIL } from "./costumes/duskveil";
 import { GLACELLE } from "./costumes/glacelle";
+import { LUMOTH } from "./costumes/lumoth";
 import { MYSTOWL } from "./costumes/mystowl";
 import { SHADOPUS } from "./costumes/shadopus";
 import { TIDEFIN } from "./costumes/tidefin";
@@ -13,3 +16,6 @@ offerTailored("glacelle-hon-viet", GLACELLE);
 offerTailored("cindrake-hon-viet", CINDRAKE);
 offerTailored("mystowl-hon-viet", MYSTOWL);
 offerTailored("shadopus-hon-viet", SHADOPUS);
+offerTailored("lumoth-hon-viet", LUMOTH);
+offerTailored("duskveil-hon-viet", DUSKVEIL);
+offerTailored("astrabun-hon-viet", ASTRABUN);
