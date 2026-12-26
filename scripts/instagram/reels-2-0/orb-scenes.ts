@@ -84,38 +84,34 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // Take 1: the bots play a loose ball; Mystowl walks in from below the
   // pitch, wins it, carries it and kicks from beside it into the RIGHT net.
   "orb-in": {
-    seconds: 6.0,
+    seconds: 4.0,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    // tools/orb-play-search.ts, readable() and 15 of 16 nudges: Mystowl
-    // runs in from above the pitch, collects the keeper's clearance, turns
-    // with it and kicks it over open grass into the RIGHT net.
-    ball: [2330, 1037],
-    roll: [151, 96],
+    // Rough 4 (LEAD, 26 Dec): tools/orb-play-search.ts, readable(), 16 of 16
+    // nudges, and the scorer within 330 px of the goal line at the goal, so
+    // the kick, the ball's flight, the net and the GOAL! sign share one
+    // picture. Mystowl runs in from below the pitch at once, takes the ball
+    // off the blue striker and kicks it into the RIGHT net.
+    ball: [2418, 782],
+    roll: [49, -85],
     score: [0, 0],
     bots: {
-      keeper0: [2016, 909],
-      field0: [2196, 893],
-      keeper1: [2544, 894],
-      field1: [2437, 761],
+      keeper0: [2016, 871],
+      field0: [2219, 1046],
+      keeper1: [2544, 900],
+      field1: [2177, 1005],
     },
     look: { ball: [0, 30], watchedFrom: [1790 + 430, 900], closer: 1.22 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2403, 600],
+        from: [2321, 1207],
         deeds: [
-          {
-            at: 1.7 - 0.3,
-            shoot: [2610, 882],
-            style: "run",
-            close: 70,
-            carry: 0.3,
-          },
-          { at: 5.62, jump: true },
+          { at: -0.3, shoot: [2610, 920], style: "run", close: 70, carry: 0.4 },
+          { at: 3.55, jump: true },
         ],
       },
     ],
@@ -124,35 +120,29 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // the red striker, turns with it and kicks it into the LEFT net. The
   // board counts take 1's goal.
   "orb-back": {
-    seconds: 4.1,
+    seconds: 4.3,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2244, 854],
-    roll: [-135, 74],
+    ball: [2192, 896],
+    roll: [-12, 63],
     score: [1, 0],
     bots: {
-      keeper0: [2016, 873],
-      field0: [2317, 949],
-      keeper1: [2544, 909],
-      field1: [2260, 897],
+      keeper0: [2016, 905],
+      field0: [2273, 975],
+      keeper1: [2544, 924],
+      field1: [2195, 862],
     },
     look: { ball: [0, 30], watchedFrom: [2770 + 430, 900], closer: 1.22 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2353, 904],
+        from: [2352, 895],
         deeds: [
-          {
-            at: 0.2 - 0.3,
-            shoot: [1950, 880],
-            style: "run",
-            close: 70,
-            carry: 0.5,
-          },
-          { at: 3.62, jump: true },
+          { at: -0.1, shoot: [1950, 871], style: "run", close: 70, carry: 0.4 },
+          { at: 3.83, jump: true },
         ],
       },
     ],

@@ -144,8 +144,11 @@ export function readable(s: Take, p: Played, hold = 0.25, open = 0.3) {
   // At the kick: nearest, nobody on them or on the ball.
   const k = at(p.kickT);
   const mine = Math.hypot(k.ball[0] - k.me[0], k.ball[1] - k.me[1]);
-  for (const b of k.bots) {
-    if (Math.hypot(k.ball[0] - b[0], k.ball[1] - b[1]) < Math.max(mine, 75))
+  for (const [j, b] of k.bots.entries()) {
+    // The field bots well clear; a keeper only not on it (a shot near goal
+    // always has the keeper near).
+    const clear = j === 1 || j === 3 ? Math.max(mine, 75) : 50;
+    if (Math.hypot(k.ball[0] - b[0], k.ball[1] - b[1]) < clear)
       return { ok: false, why: "a bot at the ball" };
     if (Math.hypot(k.me[0] - b[0], k.me[1] - b[1]) < 60)
       return { ok: false, why: "a bot on them" };

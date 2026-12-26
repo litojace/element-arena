@@ -12,8 +12,15 @@ const r = (a: number, b: number) => Math.round(a + (b - a) * rnd());
 const side = which === "in" ? 0 : 1;
 const make = (): Take => {
   if (which === "in") {
+    // In from below the pitch or off its sides (clear of the scoreboard
+    // above it), on it within about 0.8 s.
+    const k = rnd();
     const from: [number, number] =
-      rnd() < 0.5 ? [r(2120, 2380), 1235] : [r(2200, 2420), 600];
+      k < 0.5
+        ? [r(2120, 2420), r(1190, 1215)]
+        : k < 0.75
+          ? [r(1935, 1955), r(780, 1020)]
+          : [r(2605, 2625), r(780, 1020)];
     return {
       ball: [r(2180, 2420), r(740, 1060)],
       roll: [r(-250, 250), r(-250, 250)],
@@ -23,10 +30,10 @@ const make = (): Take => {
       field1: [r(2140, 2440), r(700, 1100)],
       from,
       path: from,
-      go: r(14, 26) / 10,
+      go: r(0, 5) / 10,
       aim: [2610, r(870, 935)],
       close: 70,
-      carry: r(3, 6) / 10,
+      carry: r(2, 4) / 10,
     };
   }
   const bx = r(2160, 2420),
@@ -44,7 +51,7 @@ const make = (): Take => {
     go: r(1, 6) / 10,
     aim: [1950, r(870, 935)],
     close: 70,
-    carry: r(3, 6) / 10,
+    carry: r(2, 4) / 10,
   };
 };
 const good = (s: Take) => {
@@ -59,11 +66,22 @@ for (let i = 0; i < N; i++) {
   if (!(p.goal === side && p.scorer === 1)) continue;
   const rd = readable(s, p);
   if (!rd.ok) {
-    why[rd.why.split(" ")[0]] = (why[rd.why.split(" ")[0]] ?? 0) + 1;
+    {
+      const w = rd.why.replace(/[0-9.]+/, "");
+      why[w] = (why[w] ?? 0) + 1;
+    }
     continue;
   }
-  if (which === "in" && (p.touchT! < 2.2 || p.touchT! > 4.2)) continue;
-  if (which === "back" && p.touchT! > 2.2) continue;
+  if (which === "in" && (p.touchT! < 1.0 || p.touchT! > 2.8 || p.t > 3.8))
+    continue;
+  if (which === "back" && (p.touchT! > 2.0 || p.t > 3.4)) continue;
+  // The goal frame fits one picture: the scorer this near the goal line.
+  const last = p.frames.at(-1)!;
+  const line = side === 0 ? 2580 : 1980;
+  if (Math.abs(last.me[0] - line) > 330 || Math.abs(last.me[1] - 900) > 260) {
+    why.far = (why.far ?? 0) + 1;
+    continue;
+  }
   hits.push({
     s,
     p: {

@@ -8,7 +8,7 @@
  * STILLS=<n> writes every n-th frame to OUT/stills/<scene>/ instead.
  */
 import { test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { film, step } from "../../app-store/preview/film";
 import { FPS, OUT, PART } from "./plan";
 import { director } from "./plaza-direct";
@@ -18,6 +18,7 @@ import {
   openThePlaza,
   stopTheClock,
   layTheBall,
+  keepWhatIsHeard,
 } from "./plaza-page";
 import { PLAZA_SCENES } from "./plaza-scenes";
 
@@ -33,8 +34,12 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       await everybodyReady(page, scene.people);
       await stopTheClock(page, scene);
       await layTheBall(page, scene);
+      await keepWhatIsHeard(page);
       const { frame } = director(scene);
-      const live = (f: number) => frame(page, f / FPS, 1 / FPS);
+      const live = async (f: number) => {
+        await page.evaluate((t) => ((window as any).__filmT = t), f / FPS);
+        return frame(page, f / FPS, 1 / FPS);
+      };
       for (let f = -Math.round(scene.warm * FPS); f < 0; f++) {
         await live(f);
         await step(page);
@@ -57,6 +62,13 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         PART,
       );
       console.log(`${name}: ${frames} frames`);
+      // What the game would have played, for orb-sound (pitch-offline.ts).
+      const told = await page.evaluate(() => (window as any).__told ?? []);
+      if (told.length) {
+        mkdirSync(`${OUT}/sound`, { recursive: true });
+        writeFileSync(`${OUT}/sound/${name}-told.json`, JSON.stringify(told));
+        console.log(`${name}: ${told.length} sound calls kept`);
+      }
     } finally {
       await context.close();
     }

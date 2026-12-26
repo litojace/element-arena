@@ -35,6 +35,18 @@ const FILMED: Patches = {
       "Z = zBase * fz * (window.__plazaZoomMul || 1); const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };",
       "the zoom",
     ],
+    // What Orb Ball would sound like (the game's PitchAudio calls), kept for
+    // the Reel's sound (orb-sound.ts): heard from the picture's middle.
+    [
+      "options.pitch?.observe(options.onScreen() ? moment : null, dt, {",
+      "void window.__tell?.('observe', moment, dt) || options.pitch?.observe(options.onScreen() ? moment : null, dt, {",
+      "the ball as heard",
+    ],
+    [
+      "if (options.onScreen()) options.pitch?.goal(mouth, P);",
+      "window.__tell?.('goal', mouth); if (options.onScreen()) options.pitch?.goal(mouth, P);",
+      "a goal as heard",
+    ],
     [
       "const tagA = photo ? 1 :",
       "const tagA = true ? 0 :",
@@ -242,4 +254,31 @@ export async function layTheBall(page: Page, scene: PlazaScene) {
       score: scene.score,
     },
   );
+}
+
+/**
+ * Keeps what the Plaza tells Orb Ball's sound each frame (the FILMED patch
+ * "the ball as heard"), as scripts/game-sfx/pitch-offline.ts reads it: the
+ * film's time (window.__filmT, set each frame), the call, and an ear at the
+ * picture's middle (window.__plazaLook), not at the page's own player, who
+ * stands off the picture.
+ */
+export async function keepWhatIsHeard(page: Page) {
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__told = [];
+    w.__tell = (fn: string, ...args: unknown[]) => {
+      if (w.__filmT === undefined) return;
+      const look = w.__plazaLook ?? [0, 0];
+      const [copy] = w.__plazaWorld.copies.values();
+      const match = copy.pitch?.match ?? copy;
+      w.__told.push({
+        t: Math.round(w.__filmT * 1000),
+        fn,
+        args: JSON.parse(JSON.stringify(args)),
+        ear: { x: look[0], y: look[1], me: null },
+        bots: (match.bots ?? []).map((b: { id: number }) => b.id),
+      });
+    };
+  });
 }

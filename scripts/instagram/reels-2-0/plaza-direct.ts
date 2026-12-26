@@ -211,17 +211,35 @@ export function director({
       const runner = people.find(({ deeds = [] }) =>
         deeds.some((d) => "shoot" in d && d.style === "run"),
       );
-      // After their goal (the ball locked in the net), back to them for
-      // the hop.
-      const scored = !!runner && (now.ball as { lock?: number }).lock! > 0;
+      // Halfway between the ball and the one running in until they have
+      // it; on the ball while they carry it; from the kick on (and through
+      // the goal) halfway again, so the scorer, the ball's flight, the net
+      // and the GOAL! sign share the picture.
+      const kicked =
+        !!runner &&
+        (runner.deeds ?? []).some((d) => "shoot" in d && shot.has(d));
+      const mid = runner &&
+        now.bodies[runner.id] && {
+          x: (now.ball.x + now.bodies[runner.id].x) / 2,
+          y: (now.ball.y + now.bodies[runner.id].y) / 2,
+        };
+      // From the kick: the middle of the span from the scorer to a little
+      // past the goal's mouth, so the GOAL! sign (over the mouth, on the
+      // pitch's side) is whole too.
+      const shooting = runner?.deeds?.find((d) => "shoot" in d) as
+        { shoot: Place } | undefined;
+      const goalX = shooting && shooting.shoot[0] > 2280 ? 2580 : 1980;
+      const span = runner &&
+        now.bodies[runner.id] && {
+          x:
+            (now.bodies[runner.id].x + goalX + (goalX > 2280 ? 170 : -170)) / 2,
+          y: (now.bodies[runner.id].y + 900) / 2,
+        };
       const follow =
-        runner && scored
-          ? now.bodies[runner.id]
-          : runner && !touched.has(runner.id) && now.bodies[runner.id]
-            ? {
-                x: (now.ball.x + now.bodies[runner.id].x) / 2,
-                y: (now.ball.y + now.bodies[runner.id].y) / 2,
-              }
+        kicked && span
+          ? span
+          : mid && !touched.has(runner!.id)
+            ? mid
             : now.ball;
       over = lookNext(look, Object.values(now.bodies), over, follow);
       const presses = people.map(({ id, deeds = [] }): Press => {
@@ -368,8 +386,8 @@ export function director({
         ({ id, deeds = [] }) =>
           now.last === id && !deeds.some((d) => "shoot" in d && shot.has(d)),
       );
-      const afterGoal = (now.ball as { lock?: number }).lock! > 0;
-      zoom += ((holding || afterGoal ? closer : 1) - zoom) * 0.07;
+      // A little wider from the kick, for the net and the sign.
+      zoom += ((holding ? closer : kicked ? 0.9 : 1) - zoom) * 0.07;
       await page.evaluate((z) => ((window as any).__plazaZoomMul = z), zoom);
       await send(page, presses, over);
       return over;
