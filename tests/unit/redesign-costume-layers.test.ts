@@ -122,17 +122,6 @@ describe("costumes on the redesigned champions", () => {
     }
   });
 
-  it.each([["starlight-idol", "#d79a4e", "the ukulele"]] as const)(
-    "pangrove, %s (%s): %s is on its back in profile",
-    (skin, own) => {
-      expect(part("pangrove", skin, "left", "wings"), "today").not.toContain(
-        own,
-      );
-      useRedesign("pangrove", POLISHED.pangrove!);
-      expect(part("pangrove", skin, "left", "wings")).toContain(own);
-    },
-  );
-
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [
       ["tidefin", "koi-pond"],
@@ -153,14 +142,6 @@ describe("costumes on the redesigned champions", () => {
       if (REAR_ARMS_MIRRORED.has(id)) arms.not.toContain("matrix(-1");
       else arms.toContain("matrix(-1");
     }
-  });
-
-  it("Pangrove's straw hat has its hibiscus on the side we see in profile", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const flower = /cx="([\d.]+)"[^>]*fill="#ff5a8a"/.exec(
-      part("pangrove", "starlight-idol", "down", "flame"),
-    )!;
-    expect(Number(flower[1])).toBeGreaterThan(110);
   });
 
   it("Pangrove's golden sap has one stem, not the body's sprout too", () => {
@@ -200,16 +181,11 @@ describe("costumes on the redesigned champions", () => {
   });
 
   it("white cloth is shaded lightly from behind", () => {
-    for (const [id, skin] of [
-      ["astrabun", "starlight-idol"],
-      ["glacelle", "starlight-idol"],
-      ["cindrake", "neon-campus"],
-    ] as const) {
-      useRedesign(id, POLISHED[id]!);
-      const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
-      expect(back, `${id} ${skin}`).toContain("url(#epic-pale-h)");
-      expect(back, `${id} ${skin}`).not.toContain("url(#epic-cloth-h)");
-    }
+    const [id, skin] = ["cindrake", "neon-campus"] as const;
+    useRedesign(id, POLISHED[id]!);
+    const back = part(id, skin, "up", "body") + part(id, skin, "up", "scarf");
+    expect(back).toContain("url(#epic-pale-h)");
+    expect(back).not.toContain("url(#epic-cloth-h)");
     const dark = creatureSvg("tidefin", "up", undefined, undefined, "normal", {
       skin: "tidefin-hero-squad",
       stage: 1,

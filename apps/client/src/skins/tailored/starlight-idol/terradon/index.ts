@@ -10,6 +10,7 @@ import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { neckChain } from "../props/neck-chain";
+import { edgeGlow } from "../props/soft-glow";
 
 const INK = "#0e352c";
 const YELLOW = fabric("cotton", "#f2b84a", {
@@ -121,8 +122,7 @@ const HAT: CloseCap = {
   full: 0.62,
   worn: (_, { round }) =>
     // Its light on the felt, painted.
-    line(round.level(57), NEON.base, 19, 0.16) +
-    line(round.level(57), NEON.base, 13, 0.3) +
+    edgeGlow(round.level(57), NEON.base) +
     line(round.level(57), NEON.deep, 7.6) +
     line(round.level(57), NEON.base, 6) +
     line(round.level(55.4), NEON.light, 1.2, 0.9) +

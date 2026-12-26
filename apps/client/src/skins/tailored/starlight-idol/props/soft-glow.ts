@@ -11,6 +11,8 @@ export interface SoftGlow {
   r: number;
   color: string;
 }
+/** Marks the light, for the tests that count it. */
+const marked = (light: string) => `<g data-glow="">${light}</g>`;
 /** How much of it lies behind the thing, and how much as a haze before it. */
 const BEHIND = 0.95,
   BEFORE = 0.12;
@@ -33,8 +35,16 @@ export const softGlow = (
       [1, color, 0],
     ],
   );
-  return dot(x, y, r, r, light, BEHIND) + art + dot(x, y, r, r, light, BEFORE);
+  return (
+    marked(dot(x, y, r, r, light, BEHIND)) +
+    art +
+    dot(x, y, r, r, light, BEFORE)
+  );
 };
 /** The same light for something long, a neon tube or a visor: along its line. */
 export const edgeGlow = (d: string, color: string) =>
-  line(d, color, 17, 0.14) + line(d, color, 12, 0.2) + line(d, color, 7.6, 0.3);
+  marked(
+    line(d, color, 17, 0.14) +
+      line(d, color, 12, 0.2) +
+      line(d, color, 7.6, 0.3),
+  );

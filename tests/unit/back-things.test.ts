@@ -33,6 +33,9 @@ const PLAYED_IN_FRONT = [
   "cindrake-wa-no-kokoro: drum",
   "auralynx-alma-mexicana: vihuela",
   "mossloth-stars-stripes: guitar",
+  "voltkit-starlight-idol: electric-guitar",
+  "coilemur-starlight-idol: keytar",
+  "pangrove-starlight-idol: ukulele",
 ];
 const VIEWS = ["down", "left", "up"] as const;
 afterEach(() => FIGHTER_IDS.forEach((id) => useRedesign(id, null)));

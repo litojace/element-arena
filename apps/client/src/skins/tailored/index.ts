@@ -19,6 +19,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { STARLIGHT_IDOL } from "./starlight-idol";
 import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
@@ -103,5 +104,6 @@ for (const [skin, costume] of Object.entries({
   ...WA_NO_KOKORO,
   ...HUA_YUN,
   ...STARS_STRIPES,
+  ...STARLIGHT_IDOL,
 }))
   offerTailored(skin, costume);
