@@ -72,6 +72,26 @@ const onWall = (a: number) => {
   const side = Math.abs(Math.cos(a)) ** 1.5;
   return { wide: 1 - 0.55 * side, tall: 1 + 0.3 * side };
 };
+/**
+ * How wide a flame's foot may be at `a`, or its inner end would hang in the air
+ * over the floor inside: that end may stand `front` px in from the edge where
+ * the wall is level, `sides` more where the next flame covers it.
+ */
+const FOOT = { front: 22, sides: 10 };
+const footAt = (a: number) => {
+  const side = Math.abs(Math.cos(a));
+  return (
+    (FOOT.front + FOOT.sides * side ** 2 - INSIDE.front) /
+    ((INSIDE.sides + 0.5) * Math.max(side, 1e-3))
+  );
+};
+/** How a flame leans: where the wall climbs its foot follows it by this much
+ * (radians), and on the sides it leans out. */
+const LEAN = { climbs: 0.22, out: 0.12 };
+const leanAt = (a: number) =>
+  LEAN.out * Math.cos(a) ** 3 - LEAN.climbs * Math.sin(2 * a);
+/** A flame is never slimmer than this (height by width): a needle. */
+const SLIMMEST = 3.2;
 /** Which way the ring runs at `a`, off the level (radians). */
 const slopeAt = (a: number) => Math.atan(-Math.cos(a) / Math.sin(a));
 /** The low fire: how far apart its pieces are, and how tall: under a ring whose
@@ -131,7 +151,7 @@ export function fireRing(fx: Fx, o: Ring) {
         alpha *
         smoothstep(0, DIES, left) *
         solidity(box, who, (y) => fx.depthAt(y)),
-      turn: low && side < 0.75 ? ALONG * slopeAt(a) : Math.cos(a) * 0.12,
+      turn: low && side < 0.75 ? ALONG * slopeAt(a) : leanAt(a),
       depth,
       low: low && side < 0.75,
     });
@@ -165,19 +185,23 @@ export function fireRing(fx: Fx, o: Ring) {
           ),
         ) ** 6,
       swell = 1 + 0.16 * Math.sin(spot.a * 3 + o.time / 420 + o.seed),
-      tall =
-        o.tall *
-        high *
-        swell *
-        (0.42 + 0.62 * size + LICKS.taller * lick) *
-        wall.tall *
-        spot.grown,
       // The lower, the broader: a hump beside a spire.
-      wide =
+      wide = Math.min(
+        footAt(spot.a),
         o.tall *
-        (0.8 + 0.8 * hash(spot.seed * 2.9 + o.seed)) *
-        wall.wide *
-        Math.min(1, 0.3 + high);
+          (0.8 + 0.8 * hash(spot.seed * 2.9 + o.seed)) *
+          wall.wide *
+          Math.min(1, 0.3 + high),
+      ),
+      tall = Math.min(
+        wide * SLIMMEST,
+        o.tall *
+          high *
+          swell *
+          (0.42 + 0.62 * size + LICKS.taller * lick) *
+          wall.tall *
+          spot.grown,
+      );
     add(spot, wide, tall, false);
   }
   flames.sort((p, q) => p.y - q.y);
