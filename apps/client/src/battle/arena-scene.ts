@@ -2752,7 +2752,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         look: p.raidLook,
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
-        livingLights: battleQuality.knobs().livingLights,
+        // Yours at every level, as the rest of what you wear.
+        livingLights: p.id === myId || battleQuality.knobs().livingLights,
         plain: !kit.fxFor(this).lavish,
         speed: live ? Math.hypot(p.vx, p.vy) : 0,
         angle: p.angle,
