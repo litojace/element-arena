@@ -149,7 +149,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
         p.kind === "hedge"
           ? (s.spread - HEDGE_FROM) / (1 - HEDGE_FROM)
           : (s.spread * 1.25 - p.d) / 0.25,
-      up = pop(clamp01(grown)) * (p.kind === "hedge" ? 1 - s.hedgeDown : alive);
+      up =
+        p.kind === "hedge"
+          ? pop(smoothstep(0, 1, grown)) * (1 - s.hedgeDown)
+          : pop(clamp01(grown)) * alive;
     if (up <= 0.02) continue;
     const inset = p.kind === "hedge" ? r - size * 1.05 : r * p.d,
       foot = onRing(at.x, at.y, inset, p.a),

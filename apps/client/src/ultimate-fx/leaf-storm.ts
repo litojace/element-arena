@@ -467,7 +467,7 @@ const FLY = 0.34,
 /** Seconds for what is left of the storm itself to blow away. */
 const CALMS = 0.16,
   /** And for the ribs its leaves were on. */
-  BARES = 0.1;
+  BARES = 0.05;
 
 /** It bursts: the blades come apart, and their leaves mark the true edge. */
 const impact: NonNullable<FxKit["impact"]>[string] = (

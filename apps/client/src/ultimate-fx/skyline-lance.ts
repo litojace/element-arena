@@ -40,8 +40,10 @@ const AHEAD = 92,
  */
 const FLIES = 0.034,
   THROWN = 0.031;
-/** Seconds to drop its point from where it flew to the floor. */
-const DROPS = 0.1;
+/** Seconds until it leans in the floor, and until its point has got there:
+ * whole until then, it goes in only after. */
+const DROPS = 0.1,
+  TOUCHES = 0.05;
 /** How far past where the server stopped it its point goes, at least. */
 const PAST = 14;
 const STANDS = 0.55;
@@ -328,7 +330,9 @@ export function thrown(
       x: axis.x - axis.y * shiver,
       y: axis.y + axis.x * shiver - rise * lean,
     },
-    sunk = DEEP * lean,
+    down = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, TOUCHES, stood),
+    sunk =
+      DEEP * (reduced ? 1 : smoothstep(TOUCHES, TOUCHES + DROPS / 2, stood)),
     // It flies as high as it was held, then its point drops to the floor.
     high = foot.y - LIFT - FEET + 5,
     // What shows of it ends at the floor: its point is `sunk` past there.
@@ -337,7 +341,7 @@ export function thrown(
       y:
         hand.y +
         (high - hand.y) * flown +
-        (foot.y - high) * lean -
+        (foot.y - high) * down -
         back.y * sunk,
     };
   return { tip, back, sunk, flown, stood };
@@ -470,13 +474,15 @@ export function skylineLance(
       color,
     );
     // The floor breaks as its point gets there, not while it is over it.
-    if (stood < DROPS / 2 && !fx.reduced) return;
+    if (stood < TOUCHES && !fx.reduced) return;
     if (!landed) {
       landed = true;
       strikes(fx, foot, dir, color);
     }
     // Its hole, and its shade lying along the floor behind it.
-    const shade = 1 - smoothstep(STANDS, lasts, t);
+    const shade =
+      (fx.reduced ? 1 : smoothstep(0, 0.06, stood - TOUCHES)) *
+      (1 - smoothstep(STANDS, lasts, t));
     footShade(fx, foot.x, foot.y, 22, shade);
     leaf(
       fx.floorSolid,

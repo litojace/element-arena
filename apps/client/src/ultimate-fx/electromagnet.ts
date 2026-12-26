@@ -226,8 +226,19 @@ export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
     strip(g, at, sunk, [u - 0.004, u + 0.004], [-half, half], INK);
 }
 
+/** Under this size a bit's ink thins with it: the last of it is no black dot. */
+const INKED = 5;
 /** A bit of scrap: a nut, a bolt, a cog or a plate, turned by `turn`. */
-function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
+export function scrap(
+  g: G,
+  p: Pt,
+  kind: number,
+  size: number,
+  turn: number,
+  a = 1,
+) {
+  if (size < 0.4) return;
+  const ink = Math.min(1, size / INKED);
   const round = (n: number, r: (i: number) => number) =>
       Array.from({ length: n }, (_, i) => ({
         x: p.x + Math.cos(turn + (i * TAU) / n) * r(i),
@@ -251,7 +262,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
       teeth
         ? round(16, (i) => (i % 4 < 2 ? 1.12 : 0.82) * size + grow)
         : round(6, () => size + grow);
-    g.fillStyle(INK, a).fillPoints(shape(2), true);
+    g.fillStyle(INK, a).fillPoints(shape(2 * ink), true);
     g.fillStyle(teeth ? 0xc99a4e : STEEL, a).fillPoints(shape(0), true);
     g.fillStyle(teeth ? 0xe9c57f : pale, a).fillCircle(
       p.x - size * 0.12,
@@ -268,7 +279,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
   for (const part of parts)
     g.fillStyle(INK, a)
       .fillPoints(part, true)
-      .lineStyle(3.4, INK, a)
+      .lineStyle(3.4 * ink, INK, a)
       .strokePoints([...part, part[0]]);
   for (const part of parts) g.fillStyle(STEEL, a).fillPoints(part, true);
   g.fillStyle(kind === 1 ? dark : pale, a).fillPoints(

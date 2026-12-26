@@ -17,7 +17,9 @@ import * as waves from "../../apps/client/src/ultimate-fx/breaking-wave";
 import {
   BEDDED,
   electromagnet,
+  scrap,
 } from "../../apps/client/src/ultimate-fx/electromagnet";
+import * as pictures from "../../apps/client/src/ultimate-fx/garden-pictures";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import * as coiled from "../../apps/client/src/ultimate-fx/kraken-coils";
 import { krakenHold } from "../../apps/client/src/ultimate-fx/kraken-grasp";
@@ -33,6 +35,7 @@ import { fakeScene } from "./ultimate-scene";
 
 vi.mock("../../apps/client/src/fx-bits/soil", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", { spy: true });
+vi.mock("../../apps/client/src/ultimate-fx/garden-pictures", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/kraken-coils", { spy: true });
 
 /*
@@ -80,21 +83,26 @@ describe("as an ultimate lands, breaks and goes", () => {
     }
   });
 
-  it("push Terradon's peak up, not have it there in one frame", () => {
+  it("push Terradon's peak up, frame by frame", () => {
     const { scene, outlines } = fakeScene({ held: true }),
-      high = (age: number) => {
+      fx = fxFor(scene),
+      began = fx.time,
+      high = (frame: number) => {
         outlines.length = 0;
+        fx.time = began + frame * FRAME;
+        // The server's word comes every second frame.
+        const age = Math.floor(frame / 2) / 30;
         drawMountain(scene, { ...giant, ...up, age });
         return (
           giant.feetY -
           Math.min(giant.feetY, ...outlines.flat().map((p) => p.y))
         );
-      };
-    // The server's word comes every second frame.
-    for (let age = 0; age < 0.3; age += 1 / 30)
-      expect(high(age + 1 / 30) - high(age), `${age} s`).toBeLessThan(
-        high(3) * 0.4,
-      );
+      },
+      seen = Array.from({ length: 40 }, (_, i) => high(i)),
+      whole = seen.at(-1)!;
+    expect(whole).toBeGreaterThan(100);
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]! - seen[i - 1]!, `frame ${i}`).toBeLessThan(whole * 0.2);
   });
 
   it("fade Tidefin's second wave in, not stand it there in one frame", () => {
@@ -114,8 +122,58 @@ describe("as an ultimate lands, breaks and goes", () => {
       expect(seen[i]! - seen[i - 1]!).toBeLessThan(0.4);
   });
 
+  it("thin the mark of Tidefin's lane out where it stops short", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      fx = fxFor(scene),
+      floor: any = fx.floorSolid,
+      edges: { x: number; alpha: number }[] = [];
+    let alpha = 1;
+    const pen: any = new Proxy(floor, {
+      get: (_t, key) =>
+        key === "lineStyle"
+          ? (_wide: number, _color: number, a: number) => ((alpha = a), pen)
+          : key === "lineBetween"
+            ? (_x: number, _y: number, x: number) => (
+                edges.push({ x, alpha }),
+                pen
+              )
+            : (...args: unknown[]) => (floor[key](...args), pen),
+    });
+    Object.defineProperty(fx, "floorSolid", { get: () => pen });
+    drawZone(graphics(), zoneOf("tidefin"), 0.2, 1000, false);
+    fx.time += 200;
+    edges.length = 0;
+    drawZone(graphics(), zoneOf("tidefin"), 0.2, 1000, false);
+    const furthest = Math.max(...edges.map((e) => e.x)),
+      last = edges.filter((e) => e.x === furthest).map((e) => e.alpha);
+    expect(furthest).toBeGreaterThan(700);
+    expect(Math.max(...edges.map((e) => e.alpha))).toBeGreaterThan(0.8);
+    expect(Math.max(...last)).toBeLessThan(0.25);
+  });
+
+  it("raise Mossloth's hedge over some frames, not half of it in one", () => {
+    const { graphics } = fakeScene({ held: true }),
+      a = ultimate("mossloth"),
+      hedge = vi.mocked(pictures.putHedge),
+      high = (frame: number) => {
+        hedge.mockClear();
+        drawZone(
+          graphics(),
+          zoneOf("mossloth"),
+          frame / 60 / a.duration,
+          1000,
+          false,
+        );
+        return hedge.mock.calls[0]?.[5] ?? 0;
+      },
+      seen = Array.from({ length: 40 }, (_, i) => high(i));
+    expect(seen.at(-1)).toBe(1);
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]! - seen[i - 1]!, `frame ${i}`).toBeLessThan(0.35);
+  });
+
   it("tear Lumoth's lantern only once it is going", () => {
-    const { scene, graphics, runFrame } = fakeScene({ held: true }),
+    const { scene, graphics, circles, runFrame } = fakeScene({ held: true }),
       fx = fxFor(scene),
       torn: number[] = [];
     drawZone(graphics(), zoneOf("lumoth"), 0.95, 5000, false);
@@ -135,10 +193,14 @@ describe("as an ultimate lands, breaks and goes", () => {
       };
     playImpact(scene, ultimate("lumoth"), 500, 400, colorOf("lumoth"), false);
     runFrame(50);
-    expect(torn.length).toBeGreaterThan(0);
-    expect(Math.max(...torn)).toBeLessThan(0.05);
-    torn.length = 0;
-    runFrame(150);
+    expect(Math.max(0, ...torn)).toBeLessThan(0.05);
+    // It goes under its own light, never see-through; nobody else is hidden.
+    circles.length = 0;
+    runFrame(30);
+    const light = Math.max(...circles.map(([, , wide]) => wide!));
+    expect(light).toBeGreaterThan(50);
+    expect(light).toBeLessThanOrEqual(60);
+    runFrame(120);
     expect(Math.max(...torn)).toBeGreaterThan(0.5);
   });
 
@@ -210,6 +272,13 @@ describe("as an ultimate lands, breaks and goes", () => {
       expect(h.high).toBeLessThan(whole[i]!.high * 0.5);
       expect(h.wide).toBeLessThan(whole[i]!.wide);
     }
+    // And no wide flat ones are left to go in one frame.
+    const drawn = Array.from({ length: 60 }, (_, i) =>
+      crest(0.6 + i / 200).filter((h) => h.high >= 1.5),
+    ).filter((all) => all.length > 0);
+    for (const h of drawn.at(-1)!) expect(h.wide).toBeLessThan(18);
+    // Nor do they start as wide flat ones.
+    for (const h of crest(0)) expect(h.wide).toBeLessThan(10);
   });
 
   it("roll Wombolder's stones out small, not heaped in one black lump", () => {
@@ -272,7 +341,7 @@ describe("as an ultimate lands, breaks and goes", () => {
       runFrame(30);
       expect(ribs.length).toBeGreaterThan(0);
       ribs.length = 0;
-      runFrame(80);
+      runFrame(20);
       expect(ribs).toEqual([]);
     });
   });
@@ -321,6 +390,34 @@ describe("as an ultimate lands, breaks and goes", () => {
     for (const p of free)
       expect(Math.min(...stuck.map((q) => apart(p, q)))).toBeLessThan(3);
     expect(bolt).toHaveBeenCalled();
+  });
+
+  it("shrink Coilemur's scrap to nothing, not to black dots", () => {
+    const { graphics, outlines } = fakeScene(),
+      wide = (size: number) => {
+        outlines.length = 0;
+        scrap(graphics(), { x: 500, y: 400 }, 0, size, 0);
+        return Math.max(0, ...outlines.map((o) => span(o.map((p) => p.x))));
+      };
+    expect(wide(8)).toBeGreaterThan(18);
+    expect(wide(1)).toBeLessThan(3);
+    expect(wide(0)).toBe(0);
+  });
+
+  it("shake Mystowl's thoughts loose all over, not out of one white ball", () => {
+    const { scene, graphics } = fakeScene({ held: true }),
+      burst = vi.spyOn(fxFor(scene), "burst"),
+      z = zoneOf("mystowl");
+    drawZone(graphics(), z, 0.9, 1000, false);
+    const motes = burst.mock.calls
+      .map(([b]) => b)
+      .filter((b) => b.kind === "mote");
+    expect(motes.reduce((sum, b) => sum + b.count, 0)).toBe(14);
+    for (const [i, a] of motes.entries()) {
+      expect(a.count).toBe(1);
+      for (const b of motes.slice(i + 1))
+        expect(apart(a, b)).toBeGreaterThan(12);
+    }
   });
 
   it("spring Shadopus' coils open as their catch is thrown", () => {

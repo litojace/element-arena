@@ -37,7 +37,12 @@ function height(a: number) {
     round = a - turn * Math.PI * 2;
   return LOW + CLIMBS * (turn + Math.max(0, round / Math.PI - 1));
 }
-/** Its line from `from` to `to` round `at`; `grip` 0 let go to 1 tight. */
+/** Radians round to its running end: it winds on from its root, and off again. */
+const endAt = (grip: number) => ROOT + (TIP - ROOT) * grip;
+/**
+ * Its line from `from` to `to` round `at`; `grip` 0 let go to 1 tight. It is
+ * as thick all the while, and drawn out to a tip wherever it ends.
+ */
 export function coilLine(
   at: { x: number; y: number },
   from: number,
@@ -45,16 +50,17 @@ export function coilLine(
   grip: number,
 ): Joint[] {
   const n = 13,
-    r = ROUND + 16 * (1 - grip);
+    r = ROUND + 16 * (1 - grip),
+    unwound = TIP - endAt(grip);
   return Array.from({ length: n }, (_, i) => {
     const a = from + ((to - from) * i) / (n - 1),
       thins =
-        (1 - 0.86 * smoothstep(Math.PI * 2.8, TIP, a)) *
+        (1 - 0.86 * smoothstep(Math.PI * 2.8, TIP, a + unwound)) *
         (0.7 + 0.3 * smoothstep(ROOT, 0, a));
     return {
       x: at.x + Math.cos(a) * r,
       y: at.y + 16 - height(a) + Math.sin(a) * r * 0.36,
-      half: WIDE * grip * thins,
+      half: WIDE * thins,
     };
   });
 }
@@ -67,14 +73,16 @@ export function coils(
   grip: number,
   shown = 1,
 ) {
-  if (grip <= 0.08) return;
-  for (const [from, to] of PARTS[side]) {
+  const end = endAt(grip);
+  for (const [from, last] of PARTS[side]) {
+    const to = Math.min(last, end);
+    if (to - from < 0.1) continue;
     const line = coilLine(at, from, to, grip),
       band = (tone: number, low: number, high: number, grow = 0) =>
         g
           .fillStyle(tone, shown)
           .fillPoints(ribbon(line, low, high, grow), true);
-    band(ARM.ink, -1, 1, 2.5 * grip);
+    band(ARM.ink, -1, 1, 2.5);
     if (side === "behind") {
       band(ARM.belly, -1, 1);
       continue;
@@ -87,8 +95,8 @@ export function coils(
         g.fillStyle(ARM.sucker, shown).fillEllipse(
           p.x,
           p.y + p.half * 0.36,
-          4.4 * grip,
-          4 * grip,
+          4.4,
+          4,
           8,
         );
     });

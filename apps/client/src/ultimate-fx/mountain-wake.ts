@@ -18,6 +18,7 @@ import { inBackOf, inFrontOf } from "../fx-bits/around";
 import { DARK, dust, rocks } from "../fx-bits/earth";
 import { MOUNTAIN_STONE } from "../fx-bits/stone";
 import { clamp01, pop } from "../skins/fx-timing";
+import { drawnMemory } from "./drawn-memory";
 import { SQ, footShade, type Pt } from "./solids";
 
 /**
@@ -228,10 +229,24 @@ const slabFoot = (foot: Pt, s: (typeof SLABS)[number], size: number): Pt => ({
 });
 const isFront = (s: (typeof SLABS)[number]) => Math.sin(s.a) > 0.15;
 
+/**
+ * When each mountain woke, on the engine's clock (ms): the server tells its
+ * age some 30 times a second, and it would rise in steps.
+ */
+const wokeAt = drawnMemory(
+  (m: Mountain) => m.id,
+  (m, scene) => fxFor(scene).time - m.age * 1000,
+  () => {},
+);
+/** Seconds it takes to stand up. */
+const WAKES = 0.42;
+
 /** The walking mountain this frame, round the fighter the rig draws. */
 export function drawMountain(scene: Phaser.Scene, m: Mountain) {
   const fx = fxFor(scene),
-    woke = fx.reduced ? 1 : clamp01(m.age / 0.42),
+    woke = fx.reduced
+      ? 1
+      : clamp01((fx.time - wokeAt.of(scene, m)) / 1000 / WAKES),
     foot = { x: m.x, y: m.feetY };
   // As it goes down all of it is left where it stood, to sink and to fall.
   if (!m.standing && m.alpha >= 1) {
@@ -259,7 +274,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       { x: foot.x, y: foot.y - 5 - lift * 3 },
       p,
       m.size,
-      pop(smoothstep(0, 1, woke * 1.5 - i * 0.2)) * m.stood,
+      pop(smoothstep(0, 1, woke * 1.15 - i * 0.075)) * m.stood,
       m.alpha,
     ),
   );
@@ -272,7 +287,7 @@ export function drawMountain(scene: Phaser.Scene, m: Mountain) {
       { x: at.x, y: at.y - hop },
       s,
       m.size,
-      pop(clamp01(woke * 1.6 - s.late)) * m.stood,
+      pop(smoothstep(0, 1, woke * 1.6 - s.late)) * m.stood,
       0,
       m.alpha,
     );

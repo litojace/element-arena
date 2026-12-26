@@ -126,7 +126,7 @@ function moonBall(
       22,
     );
     // The lip that faces the light.
-    g.lineStyle(2, 0xffffff, 0.75 * alpha).strokePoints(
+    g.lineStyle(2 * left, 0xffffff, 0.75 * alpha * left).strokePoints(
       Array.from({ length: 9 }, (_, i) => {
         const a = 0.15 + (i / 8) * 1.4;
         return {
