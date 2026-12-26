@@ -80,6 +80,26 @@ describe("the marks fire leaves", () => {
   });
 
   it.each([false, true])(
+    "a strip's singe is one trail, never a row of dots (plain: %s)",
+    (plain) => {
+      for (const [r, long] of [
+        [16, 200],
+        [28, 240],
+        [40, 500],
+      ])
+        for (const seed of [0, 23, 46, 69]) {
+          const blots = blotsOn({ r, angle: 0, spread: 0, long }, seed, plain);
+          // Each fades from 0.7 of its reach outward.
+          blots.slice(1).forEach((b, i) => {
+            const a = blots[i];
+            expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeLessThan(
+              0.85 * (a.r + b.r),
+            );
+          });
+        }
+    },
+  );
+  it.each([false, true])(
     "a cone's singe stays in the cone (plain: %s)",
     (plain) => {
       const angle = 2.2;

@@ -143,9 +143,10 @@ export function blotsOn(
   plain: boolean,
 ): Blot[] {
   if (long) {
-    const n = Math.max(2, Math.round(long / (r * (plain ? 2 : 1.5))));
+    // So near that each runs on into the next: apart, they are a row of dots.
+    const n = Math.max(2, Math.round(long / (r * (plain ? 0.95 : 0.8))));
     return Array.from({ length: n }, (_, i) => {
-      const size = r * (0.8 + 0.2 * hash(seed + i * 3)),
+      const size = r * (0.62 + 0.38 * hash(seed + i * 3)),
         // The ends stay in the strip as well.
         along = size + ((long - 2 * size) * i) / (n - 1),
         aside = (r - size) * (hash(seed + i * 7) * 2 - 1),
