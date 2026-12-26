@@ -62,6 +62,11 @@ const LIMITS = {
    * about twice Mossloth's 19,514 of 22 Dec 2026, the heaviest ultimate.
    */
   points: 40_000,
+  /**
+   * Painted pictures (fire/), in screens: about twice Chestnut Storm's 0.43 of
+   * 26 Dec 2026, by far the most (Sunfire Pillar 0.13, any other move 0.08).
+   */
+  pictureCover: 0.9,
 };
 /**
  * A basic attack or a skill comes round far more often than an ultimate, so
@@ -387,13 +392,15 @@ const SQUADS: Record<string, CharacterId[]> = {
  * time: glow 1.03 to 1.23 screens (1.23 with the CPU slowed 4x), smoke 0.87
  * to 1.15, particles 382 to 583. Twice that is past the engine's hard cap
  * of 700 particles, so the cap is the particle limit. Points of shapes: 56,128
- * on 22 Dec 2026, the four most drawn kits together.
+ * on 22 Dec 2026, the four most drawn kits together. Painted pictures: 0.67
+ * screens on 26 Dec 2026, Pyranda and Cindrake together.
  */
 const FFA_LIMITS = {
   glowCover: 2.6,
   softCover: 2.9,
   particles: 700,
   points: 100_000,
+  pictureCover: 1.4,
 };
 
 for (const [name, squad] of Object.entries(SQUADS))
