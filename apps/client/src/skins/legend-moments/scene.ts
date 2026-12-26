@@ -38,6 +38,7 @@ export function collectionArrival(collection: LegendEntrance) {
         f.ctx.scene?.front ?? f.ctx.g,
         f.ctx.flat,
         plainIn(f),
+        f.ctx.hop,
       ),
   } satisfies Moment;
 }

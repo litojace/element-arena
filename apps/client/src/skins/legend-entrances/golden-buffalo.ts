@@ -1,6 +1,7 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import { drawCloudBank, type CloudBank } from "../signature/cloud-bank";
 import { faded } from "../signature/pens";
 import {
   arc,
@@ -65,6 +66,15 @@ function dust(g: G, s: Stage, t: number, plain: boolean) {
   }
 }
 
+const FAR_DUST: CloudBank = {
+  ...DUST,
+  puffs: [
+    [-26, -11, 21],
+    [24, -13, 22],
+    [0, -20, 23],
+    [-2, -6, 20],
+  ],
+};
 /** The cloud far off at side `way` that it gallops out of, or into: up at
  *  once, `t` seconds in, and left behind, all gone in `lasts`. */
 function farDust(
@@ -78,32 +88,15 @@ function farDust(
   const grown = easeOut(span(t, 0, OUT)),
     thin = 1 - smoothstep(0.43 * lasts, lasts, t);
   if (grown <= 0 || thin <= 0) return;
-  const pen = faded(g, thin),
-    puffs = [
-      [-26, -11, 21],
-      [24, -13, 22],
-      [0, -20, 23],
-      [-2, -6, 20],
-    ],
-    draw = (tone: number, grow: number, dy: number) => {
-      pen.fillStyle(tone);
-      for (const [i, [x, y, r]] of puffs.entries())
-        pen.fillPoints(
-          billow(r * grow * grown, r * 0.82 * grow * grown, i + 3, {
-            roll: t * 3,
-            n: plain ? 16 : 26,
-          }).map((p) =>
-            s.at({
-              x: -way * FAR.x + x + p.x,
-              y: FAR.y + y + dy + p.y - 8 * t,
-            }),
-          ),
-          true,
-        );
-    };
-  draw(DUST.ink, 1.09, 0);
-  draw(DUST.base, 1, 0);
-  draw(DUST.lit, 0.66, -4);
+  drawCloudBank(
+    faded(g, thin),
+    s,
+    FAR_DUST,
+    { x: -way * FAR.x, y: FAR.y - 8 * t },
+    grown,
+    t * 3,
+    plain,
+  );
 }
 
 /** The stamp's rings on the floor, like the rings on a drum. */

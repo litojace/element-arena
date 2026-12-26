@@ -1,13 +1,14 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, leave, life, mix, pop, span } from "../fx-timing";
+import { easeIn, easeOut, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import { drawCloudBank, type CloudBank } from "../signature/cloud-bank";
+import { aboveFloor, faded } from "../signature/pens";
 import {
   arc,
   contactShadow,
   cutStar,
   disc,
   roundOff,
-  sized,
   softPool,
   solidShape,
   stageAt,
@@ -18,7 +19,7 @@ import {
   type Stage,
 } from "../signature/shapes";
 import { drawCloudShot } from "./cloud-smoke";
-import { drawTreasure } from "./treasure-heap";
+import { drawTreasure, HEAP } from "./treasure-heap";
 
 /**
  * Sky Pirates' entrance: the ship's great cannon rolls out from behind the captain,
@@ -26,8 +27,8 @@ import { drawTreasure } from "./treasure-heap";
  * it. The cloud thins, and there is the treasure, their flag on top.
  *
  * Seconds: the cannon stands by 0.36, fires at 0.62, the gold is down by 1.2,
- * the flag up at 1.35, the cloud gone by 1.6. From 2.02 the cannon
- * rolls back where it came from, and the captain has the gold go with it.
+ * the flag up at 1.35, the cloud gone by 1.6. From 2 the cannon rolls back
+ * into smoke of its own, and the gold sinks into the floor under its flag.
  */
 const LENGTH = 2.5;
 const FIRES = 0.62;
@@ -43,8 +44,27 @@ const IRON = 0x3d3a4c;
 const PIVOT = { x: -92, y: -48 },
   /** Past the captain's head, not at it. */
   AIM = -0.78;
-/** Behind the captain, where the gold goes. */
-const POCKET = { x: 0, y: -18 };
+/** When the cannon rolls back, and when its smoke has hidden it. */
+const BACK = [2, 2.2] as const;
+/** The smoke it goes into, round its wheels and up over its mouth. */
+const SMOKE: CloudBank = {
+  puffs: [
+    [-25, 4, 22],
+    [29, 6, 24],
+    [2, 10, 24],
+    [2, -14, 26],
+    [-20, -26, 25],
+    [24, -34, 26],
+    [8, -48, 24],
+    [38, -62, 24],
+    [46, -54, 23],
+  ],
+  ink: 0x7f93bd,
+  base: 0xf4f8ff,
+  lit: 0xffffff,
+};
+/** How far the gold goes down: its flag's whole height. */
+const SINKS = 104;
 /** How far along the barrel its mouth is. */
 const BARREL = 66;
 
@@ -242,6 +262,30 @@ function flash(g: G, s: Stage, c: Pt, t: number) {
   g.fillStyle(0xfffbe0, a).fillPoints(burst(18), true);
 }
 
+/** The cannon on its carriage, its fuse and the shot. */
+function cannon(
+  under: G,
+  s: Stage,
+  lifted: Stage,
+  dx: number,
+  spin: number,
+  t: number,
+  plain: boolean,
+) {
+  wheel(under, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
+  carriage(under, lifted, dx);
+  barrel(
+    under,
+    lifted,
+    { x: PIVOT.x + dx, y: PIVOT.y },
+    life(t, FIRES, FIRES + 0.03, FIRES + 0.2, FIRES + 0.7),
+    plain,
+  );
+  fuse(under, lifted, dx, t);
+  wheel(under, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
+  flash(under, s, mouthAt(dx), t);
+}
+
 export const SKY_CANNON: DrawnEntrance = {
   length: LENGTH,
   still: 1.55,
@@ -249,24 +293,29 @@ export const SKY_CANNON: DrawnEntrance = {
   draw(under, x, y, sc, t, _front, flat = 0.42, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
-      stay = 1 - smoothstep(2.05, 2.4, t),
+      stay = 1 - smoothstep(BACK[1], 2.4, t),
       // It rolls out, and the shot kicks it back, to creep forward again.
-      out = easeOut(span(t, 0, 0.36)) * leave(t, 2.04, 2.44),
+      out = easeOut(span(t, 0, 0.36)),
       roll = 74 * (1 - out),
       kick =
         -13 * life(t, FIRES, FIRES + 0.05, FIRES + 0.09, FIRES + 0.5) +
         0.8 * Math.sin(t * 60) * life(t, 0.4, 0.55, 0.58, FIRES),
-      dx = Math.max(2, roll + kick + 12),
+      dx = Math.max(2, roll + kick + 12 - 16 * easeIn(span(t, ...BACK))),
       spin = dx / 24,
       since = t - FIRES,
       hop = 5 * pop(life(t, FIRES, FIRES + 0.05, FIRES + 0.07, FIRES + 0.2)),
       // Small and hidden by the captain at first: it comes from behind them.
-      size = mix(0.3, 1, out) * leave(t, 2.36, LENGTH),
+      size = mix(0.3, 1, out),
+      // Its wheels settle in the smoke, its mouth well under the top of it.
+      settles = 8 * easeIn(span(t, ...BACK)),
       lifted: Stage = {
         ...s,
         u: s.u * size,
         at: (p) =>
-          s.at({ x: p.x * size, y: mix(-30, 0, out) + p.y * size - hop }),
+          s.at({
+            x: p.x * size,
+            y: mix(-30, 0, out) + p.y * size - hop + settles,
+          }),
       };
     softPool(
       under,
@@ -282,29 +331,26 @@ export const SKY_CANNON: DrawnEntrance = {
       { x: (-90 + dx) * size, y: mix(-30, 2, out), w: 64 * size },
       0.8 * smoothstep(0.04, 0.3, t) * stay,
     );
-    const kept = leave(t, 2.02, 2.36);
-    if (kept > 0)
+    const sunk = SINKS * easeIn(span(t, 2, 2.4));
+    if (sunk < SINKS)
       drawTreasure(
-        under,
-        sized(s, POCKET, kept),
+        sunk > 0 ? aboveFloor(under, s.at({ x: 0, y: HEAP.y + 5 }).y) : under,
+        { ...s, at: (p) => s.at({ x: p.x, y: p.y + sunk }) },
         mouthAt(dx),
         since,
         0.73,
         plain,
       );
-    if (size <= 0) return;
     drawCloudShot(under, s, mouthAt(dx), since, 1.05, plain);
-    wheel(under, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
-    carriage(under, lifted, dx);
-    barrel(
-      under,
-      lifted,
-      { x: PIVOT.x + dx, y: PIVOT.y },
-      life(t, FIRES, FIRES + 0.03, FIRES + 0.2, FIRES + 0.7),
+    if (t < BACK[1]) cannon(under, s, lifted, dx, spin, t, plain);
+    drawCloudBank(
+      faded(under, 1 - smoothstep(BACK[1] + 0.06, LENGTH - 0.02, t)),
+      s,
+      SMOKE,
+      { x: -90, y: -18 },
+      easeOut(span(t, BACK[0], BACK[1])),
+      t * 3,
       plain,
     );
-    fuse(under, lifted, dx, t);
-    wheel(under, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
-    flash(under, s, mouthAt(dx), t);
   },
 };

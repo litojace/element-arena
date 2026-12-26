@@ -1,11 +1,11 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeIn, leave, mix, span } from "../fx-timing";
+import { easeIn, easeOut, mix, span } from "../fx-timing";
+import { drawCloudBank, type CloudBank } from "../signature/cloud-bank";
 import { faded } from "../signature/pens";
 import {
   curveAt,
   disc,
   limb,
-  sized,
   softPool,
   solidShape,
   stageAt,
@@ -16,7 +16,7 @@ import {
 import type { DrawnVictory } from "../signature/victory";
 import { bodyGlow, catchFlare, lightAt, type PearlLight } from "./dragon-glow";
 import { dragonHead } from "./dragon-head";
-import { dragonLegs } from "./dragon-legs";
+import { arrived, dragonLegs } from "./dragon-legs";
 
 /**
  * Hua Yun's victory: a silk dance dragon chases its pearl round the winner,
@@ -28,8 +28,8 @@ import { dragonLegs } from "./dragon-legs";
  *
  * Seconds: the head runs over by 0.85, turns to the pearl by 0.95 and is in
  * its place by 1.2, its tail following all the while; it catches the pearl at
- * 1.5, the light is at its tail by 2.1; from 2.3
- * the whole dragon streams into the pearl in its jaws, and is gone by 2.76.
+ * 1.5, the light is at its tail by 2.1. Then it looks ahead again and flies
+ * on, head first, into a small gold cloud, its tail in by 2.62.
  */
 const LENGTH = 2.8;
 /** How long the chase takes. */
@@ -61,12 +61,33 @@ const WAY: Pt[] = [
   { x: 78, y: -70 },
   { x: 104, y: -62 },
   { x: 88, y: -39 },
+  // Where it flies on to, once it has its pearl.
+  { x: 87, y: -33 },
+  { x: 99, y: -34 },
+  { x: 113, y: -36 },
 ];
+/** How much of its way it has flown where it faces its pearl. */
+const PERCH = 11 / 14;
+/** When it leaves, and when all of it is in the cloud, at its way's end. */
+const FLIES = [2.12, 2.62] as const;
+const CLOUD: CloudBank = {
+  puffs: [
+    [-17, 5, 15],
+    [15, 6, 15],
+    [-9, -10, 16],
+    [10, -9, 16],
+    [0, 0, 18],
+  ],
+  ink: 0xc98a2c,
+  base: 0xffd873,
+  lit: 0xfff3c4,
+};
 /** `dance`: how much stronger than at rest its ripple runs. */
 const line = (from: number, to: number, t: number, dance: number) =>
   Array.from({ length: 38 }, (_, i) => {
-    const k = from + ((to - from) * i) / 37,
-      p = curveAt(WAY, k);
+    const along = from + ((to - from) * i) / 37,
+      p = curveAt(WAY, along),
+      k = along / PERCH;
     return {
       x: p.x + 2.2 * Math.cos(t * 5 - k * 12),
       y:
@@ -92,6 +113,7 @@ function fins(
 ) {
   const n = plain ? 15 : 26;
   for (let i = 1; i < n; i++) {
+    if (arrived(s, at, i / n)) continue;
     const k = i / n,
       up = light.raised(k),
       p = curveAt(at, k),
@@ -284,7 +306,10 @@ function headOf(g: G, s: Stage, path: Pt[], t: number, plain: boolean) {
   const tip = path[path.length - 1],
     neck = path[path.length - 3],
     heading = Math.atan2(tip.y - neck.y, tip.x - neck.x),
-    turned = smoothstep(...TURNS, t),
+    // Back at its pearl, then ahead again as it leaves.
+    turned =
+      smoothstep(...TURNS, t) *
+      (1 - smoothstep(FLIES[0] - 0.12, FLIES[0] + 0.02, t)),
     side = mix(-1, 1, turned);
   dragonHead(
     g,
@@ -296,8 +321,10 @@ function headOf(g: G, s: Stage, path: Pt[], t: number, plain: boolean) {
       0.12,
       turned,
     ),
-    // Its horns pass under the winner's bar; past it, it comes nearer.
-    mix(1, 1.18, turned),
+    // Its horns pass under the winner's bar; past it, it comes nearer. It
+    // gets smaller again as it flies off.
+    mix(1, 1.18, turned) *
+      mix(1, 0.72, smoothstep(FLIES[0], FLIES[0] + 0.2, t)),
     {
       gape: gapeAt(t),
       t,
@@ -315,21 +342,19 @@ export const SILK_DRAGON: DrawnVictory = {
   draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
       a = smoothstep(0, 0.12, t) * (1 - smoothstep(2.35, 2.7, t)),
-      size = leave(t, 2.42, 2.76),
-      // Its last spark fades as it shrinks.
-      g = faded(under, Math.min(smoothstep(0, 0.12, t), 3 * size)),
-      into = 1 - leave(t, 2.3, 2.66),
-      head = mix(0.14, 1, smoothstep(-0.15, CHASE, t)),
+      g = faded(under, smoothstep(0, 0.12, t)),
+      // How much further on it is as it flies off: what is past its way's end
+      // is in the cloud (curveAt holds it there).
+      on = easeIn(span(t, ...FLIES)) ** 0.8,
+      head = PERCH * mix(0.14, 1, smoothstep(-0.15, CHASE, t)),
       run = (t - CAUGHT[1]) / RUNS,
       path = line(
-        mix(0.045 * smoothstep(0.4, CHASE, t), 0.72, into),
-        head,
+        PERCH * 0.045 * smoothstep(0.4, CHASE, t) + on,
+        head + on,
         t,
         smoothstep(0, 0.5, run),
       ),
-      tip = path[path.length - 1],
-      left = sized(s, { x: tip.x + MOUTH.x, y: tip.y + MOUTH.y }, size);
-    if (size <= 0) return;
+      tip = path[path.length - 1];
     softPool(
       under,
       s,
@@ -338,7 +363,7 @@ export const SILK_DRAGON: DrawnVictory = {
       0.26 * a,
       plain ? 3 : 6,
     );
-    body(g, left, path, t, lightAt(run), plain);
+    if (t < FLIES[1]) body(g, s, path, t, lightAt(run), plain);
     // Down into its open jaws, behind the teeth, and gone as they shut.
     const drop = easeIn(span(t, ...CAUGHT)),
       waits = curveAt(FLIGHT, smoothstep(-0.25, CHASE - 0.1, t)),
@@ -354,7 +379,17 @@ export const SILK_DRAGON: DrawnVictory = {
         t,
         plain,
       );
-    headOf(g, left, path, t, plain);
+    // Gone into the cloud, it is not drawn behind it.
+    if (head + on < 1) headOf(g, s, path, t, plain);
     catchFlare(g, s, { x: tip.x + MOUTH.x, y: tip.y + MOUTH.y }, run, plain);
+    drawCloudBank(
+      faded(under, 1 - smoothstep(FLIES[1], LENGTH, t)),
+      s,
+      CLOUD,
+      WAY[WAY.length - 1]!,
+      easeOut(span(t, FLIES[0] - 0.06, FLIES[0] + 0.12)),
+      t * 3,
+      plain,
+    );
   },
 };

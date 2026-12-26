@@ -21,8 +21,13 @@ export interface Skirt {
   /** Where each hand holds the hem: how far out, and how high. */
   left: Pt;
   right: Pt;
-  /** How far it is open, 0 (drawn in to the waist) to 1. */
+  /** How far it has whirled open, 0 (gathered at the waist) to 1. */
   open: number;
+  /** How wide it still is as the last of the turn winds it in, 1 to 0. */
+  wide: number;
+  /** How high the wearer is off the floor: the waist goes with them, the hem
+   *  stays down. */
+  hop: number;
   /** How far the hem is behind the waist as it turns: the cloth's swirl. */
   lag: number;
   /** How far the wearer has turned, in skirts gone by: the folds go round. */
@@ -33,7 +38,7 @@ const WAIST = { half: 15, y: -21 };
 /** How many flutes its hem falls in, across the front. */
 const FLUTES = 11;
 /** Where the hem reaches the floor, in front of the feet. */
-const FLOOR = 9;
+export const FLOOR = 9;
 
 /**
  * A point of it: `k` from the waist (0) to the hem (1), `v` from the left
@@ -52,27 +57,30 @@ export function onSkirt(skirt: Skirt, k: number, v: number, t: number): Pt {
     // Fluted all round, the flutes going with the turn.
     flute = 2.6 * k * k * Math.sin((v - 2 * skirt.turned) * FLUTES * Math.PI),
     hip = {
-      x: side * WAIST.half * Math.sin(round),
-      y: WAIST.y + 4 * Math.cos(round),
+      x: side * WAIST.half * Math.min(1, 3 * skirt.wide) * Math.sin(round),
+      y: WAIST.y + 4 * Math.cos(round) - skirt.hop,
     },
     hem = {
-      x: side * hand.x * Math.sin(round) ** 0.86 * wave,
+      x: side * hand.x * skirt.wide * Math.sin(round) ** 0.86 * wave,
       // From the floor in front, up round the side into the hand.
       y: mix(FLOOR, hand.y, (1 - Math.cos(round)) ** 1.25) * wave,
     },
-    out = k * skirt.open;
+    // It drops to the floor first and spreads along it.
+    down = k * Math.min(1, 3 * skirt.open);
   return {
-    x: mix(hip.x, hem.x, out) - skirt.lag * 26 * k * k * Math.cos(round),
+    x:
+      mix(hip.x, hem.x, k * skirt.open) -
+      skirt.lag * 26 * k * k * Math.cos(round) * skirt.wide,
     // Between waist and hand the cloth hangs in a bow.
     y:
-      mix(hip.y, hem.y, out) +
+      mix(hip.y, hem.y, down) +
       (9 * Math.sin(Math.PI * k) * m ** 3 + flute) * skirt.open,
   };
 }
 
 /** Its far side, seen inside over the front's edge: under the wearer. */
 export function drawSkirtBack(g: G, s: Stage, skirt: Skirt, t: number) {
-  if (skirt.open < 0.03) return;
+  if (skirt.open < 0.03 || skirt.wide < 0.04) return;
   const edge = (v: number, rise: number) =>
       [0, 0.2, 0.4, 0.6, 0.8, 0.97].map((k) => {
         const p = onSkirt(skirt, k, v, t);
@@ -99,7 +107,7 @@ export function drawSkirt(
   t: number,
   plain: boolean,
 ) {
-  if (skirt.open < 0.03) return;
+  if (skirt.open < 0.03 || skirt.wide < 0.04) return;
   const steps = plain ? 22 : 44,
     folds = FLUTES,
     lace = 0.035,

@@ -11,6 +11,7 @@ import { drawLegendProp } from "./legend-props";
 import { beginMoment, drawMoments, legendMoments } from "./legend-moments";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 import { wearerKey } from "./fx-wearer";
+import { JADE, jadeDiscAt, palaceSunAt } from "./court-motifs";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -1528,22 +1529,13 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Winged sun",
+    name: "Palace sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
-    draw: (f) => {
-      // A sun disc spreads gold falcon wings above the head.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 12 * f.s,
-        flap = Math.sin(f.t / 500) * 2 * s;
-      for (const side of [-1, 1]) {
-        f.under.fillStyle(f.h, 1).fillTriangle(x + side * 5 * s, y - 3 * s, x + side * 30 * s, y - 8 * s - flap, x + side * 24 * s, y + 2 * s);
-        f.under.fillStyle(SUN_LAPIS, 1).fillTriangle(x + side * 5 * s, y + s, x + side * 20 * s, y - s - flap * 0.5, x + side * 14 * s, y + 5 * s);
-      }
-      glowDot(f.under, x, y, 5 * s, f.c);
-    },
+    draw: (f) =>
+      // A small sun over the head, its inlaid rays opening and closing a little.
+      palaceSunAt(f.under, f.x, f.headY - 12 * f.s, f.s * f.boost, f.c, 1 + 0.06 * Math.sin(f.t / 500)),
   },
   sunbara: {
     name: "Sun of the throne",
@@ -1598,7 +1590,7 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_LAPIS,
     burst: "pebble",
     draw: (f) => {
-      // The guardian stands in a temple gate: two pillars and a lintel.
+      // The guardian stands in a palace gate: two pillars and a lintel.
       const s = f.s * f.boost,
         w = 30 * s,
         top = f.headY - 6 * f.s;
@@ -2387,28 +2379,14 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Taiji disc",
-    c: 0xffffff,
-    h: 0x24222c,
+    name: "Jade disc",
+    c: JADE,
+    h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // The taiji turns behind, light and dark chasing each other.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 2 * f.s,
-        r = 18 * s,
-        rot = f.t / 900;
-      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, r);
-      f.under.fillStyle(f.h, 0.95).fillPoints(curve(12, (u) => {
-        const a = rot - Math.PI / 2 + u * Math.PI;
-        return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r };
-      }), true);
-      const cx = Math.cos(rot - Math.PI / 2) * r * 0.5,
-        cy = Math.sin(rot - Math.PI / 2) * r * 0.5;
-      f.under.fillStyle(f.h, 0.95).fillCircle(x + cx, y + cy, r * 0.5);
-      f.under.fillStyle(f.c, 0.95).fillCircle(x - cx, y - cy, r * 0.5);
-      f.under.fillStyle(f.c, 1).fillCircle(x + cx, y + cy, r * 0.14);
-      f.under.fillStyle(f.h, 1).fillCircle(x - cx, y - cy, r * 0.14);
+      // A carved jade ring turns behind the head, red tassels flying from it.
+      const s = f.s * f.boost;
+      jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },
   },
   lumoth: {

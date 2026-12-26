@@ -21,8 +21,8 @@ import type { DrawnVictory } from "../signature/victory";
  *
  * Seconds: the plates lock from the middle out by 0.7, the core lights at
  * 0.75, its light runs out along the plates to 1.15 and the fan opens with
- * it from 0.82 to 1.24. From 1.76 the light draws back in, the plates fold
- * up into the core from the lowest, and it winks out.
+ * it from 0.82 to 1.24. From 1.76 the light draws back in and the plates fold
+ * up into the core from the lowest; it flares once at 2.08 and is gone.
  */
 const LENGTH = 2.2;
 const STEEL = { ink: 0x14203c, lit: 0xf4f9ff, base: 0xb9c9e4, shade: 0x6f86b4 };
@@ -77,6 +77,8 @@ const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
 const CORE: Pt = { x: 0, y: -89 };
 /** When the light starts to draw in; the plates follow. */
 const CLOSES = 1.76;
+/** The core's last flare: it starts, hides the core, and is gone. */
+const FLARE = [1.98, 2.08, LENGTH] as const;
 /** How far out each plate starts. */
 const FROM = 22;
 
@@ -92,7 +94,7 @@ function blade(
     k = pop(span(t, start, start + 0.26));
   if (k <= 0) return;
   const { root, tip } = BLADES[i],
-    shuts = CLOSES + 0.1 + 0.03 * (BLADES.length - 1 - i),
+    shuts = CLOSES + 0.04 + 0.02 * (BLADES.length - 1 - i),
     out = leave(t, shuts, shuts + 0.2);
   if (out <= 0.06) return;
   const // It slides in from outside and locks with a pop.
@@ -160,8 +162,9 @@ function blade(
 }
 /** The core: a gold star on a six-sided shield. */
 function core(g: G, s: Stage, t: number) {
-  const k = pop(span(t, 0, 0.28)) * leave(t, 2.02, LENGTH);
-  if (k <= 0.02) return;
+  const k = pop(span(t, 0, 0.28));
+  // Whole until the flare hides it (flare below).
+  if (k <= 0.02 || t >= FLARE[1]) return;
   const c = CORE,
     ring = (r: number, n: number, turn = 0, dent = 1): Pt[] =>
       Array.from({ length: n }, (_, i) => {
@@ -190,6 +193,33 @@ function core(g: G, s: Stage, t: number) {
       q.y,
     );
   });
+}
+/** The flare it goes in: a ball of light as wide as the core, drawn out to
+ *  either side as it dies down to a streak. */
+function flare(g: G, s: Stage, t: number) {
+  if (t <= FLARE[0]) return;
+  const up = easeOut(span(t, FLARE[0], FLARE[1])),
+    dies = span(t, FLARE[1], FLARE[2]),
+    o = s.at(CORE),
+    /** A ball with a point to either side, and shorter ones up and down. */
+    lens = (ball: number, long: number, high: number) =>
+      Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * TAU,
+          r = i % 12 === 0 ? long : i % 12 === 6 ? high : ball;
+        return {
+          x: o.x + Math.cos(a) * r * s.u,
+          y: o.y + Math.sin(a) * r * s.u,
+        };
+      }),
+    ball = 23.5 * up * (1 - dies) ** 1.3;
+  g.fillStyle(LIGHT.base, 0.5 * up * (1 - dies)).fillPoints(
+    lens(ball * 1.1, mix(40, 62, dies) * up, 26 * up * (1 - dies)),
+    true,
+  );
+  g.fillStyle(0xffffff, up * (1 - dies ** 3)).fillPoints(
+    lens(ball, mix(30, 54, dies) * up, 25 * up * (1 - dies)),
+    true,
+  );
 }
 /** The fan of hard light on the right, from the top down: each blade's tip,
  *  its root on the way to the core. */
@@ -290,6 +320,7 @@ export const HERO_CREST: DrawnVictory = {
       for (const way of [-1, 1]) ray(g, s, way, i, t, plain);
     for (let i = BLADES.length - 1; i >= 0; i--)
       for (const way of [-1, 1]) blade(g, s, way, i, t, plain);
-    core(faded(g, Math.min(1, 3 * leave(t, 2.02, LENGTH))), s, t);
+    core(g, s, t);
+    flare(g, s, t);
   },
 };

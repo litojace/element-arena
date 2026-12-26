@@ -436,6 +436,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         headY: head.y,
         standing: standing(b),
         sc,
+        hop: b.z / sc,
         now,
         dt,
         angle,

@@ -4,6 +4,12 @@ import {
   skinEntrance,
 } from "../../apps/client/src/skins/legend-entrances";
 import {
+  FLOOR,
+  onSkirt,
+} from "../../apps/client/src/skins/legend-entrances/dance-skirt";
+import { skirtAt } from "../../apps/client/src/skins/legend-entrances/skirt-dance";
+import { collectionArrival } from "../../apps/client/src/skins/legend-moments/scene";
+import {
   beginMoment,
   drawMoments,
   legendMoments,
@@ -32,6 +38,31 @@ describe("Legendary skins' entrances", () => {
       // It does paint, right up to there or lower down.
       expect(reach(over, 1000).right).toBeGreaterThan(100);
     }
+  });
+
+  it("keeps Alma Mexicana's hem on the floor and its waist on the body", () => {
+    // Until 26 Dec 2026 it was drawn in to the waist, so at 1.9 s a small dish
+    // of it hung in the air, and a hopping fighter left its waistband below.
+    for (let t = 0.16; t < 2.08; t += 1 / 60)
+      expect(
+        Math.abs(onSkirt(skirtAt(t, 0), 1, 0, t).y - FLOOR),
+        `${t}`,
+      ).toBeLessThan(4);
+    const waist = (hop: number) => onSkirt(skirtAt(1.4, hop), 0, 0, 1.4).y,
+      hem = (hop: number) => onSkirt(skirtAt(1.4, hop), 1, 0, 1.4).y;
+    expect(waist(12)).toBeCloseTo(waist(0) - 12);
+    expect(hem(12)).toBeCloseTo(hem(0));
+    // The fighter's hop reaches it through its frame.
+    const drawn = (hop: number) => {
+      const r = recorder(),
+        ctx = { g: r.g, sc: 1, hop, flat: 0.42, ambient: true };
+      collectionArrival("alma-mexicana").draw(
+        { ctx, g: r.g, under: r.g, x: 0, ground: 0 } as never,
+        0.6,
+      );
+      return r.points();
+    };
+    expect(drawn(12)).not.toEqual(drawn(0));
   });
 
   it("belong to every skin of their collection, and to no other", () => {

@@ -26,7 +26,7 @@ const GEMS = [
 const FLAG = { ink: 0x14101c, base: 0x2b2638, fold: 0x453d5c, red: 0xd8384e };
 const BONE = 0xfff6e2;
 /** Where the heap stands and how it grows, row by row. */
-const HEAP = { x: 87, y: 3 };
+export const HEAP = { x: 87, y: 3 };
 const ROWS = [
   { n: 9, y: 0, half: 42 },
   { n: 8, y: -6, half: 35 },

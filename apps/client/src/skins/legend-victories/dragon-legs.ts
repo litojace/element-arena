@@ -21,6 +21,14 @@ const LEGS = [
   { k: 0.75, reach: 0.5, far: false },
 ];
 
+/** Whether the body at `k` has come to its way's end, where the cloud hides
+ *  it: a leg or a fin there would stick out of it. */
+export function arrived(s: Stage, at: Pt[], k: number) {
+  const p = curveAt(at, k),
+    end = at[at.length - 1]!;
+  return Math.hypot(end.x - p.x, end.y - p.y) < 14 * s.u;
+}
+
 /** Under the body `at` (on the screen), `wide(k)` to each side of it. */
 export function dragonLegs(
   g: G,
@@ -30,6 +38,7 @@ export function dragonLegs(
   t: number,
 ) {
   for (const { k, reach, far } of LEGS) {
+    if (arrived(s, at, k)) continue;
     const from = curveAt(at, k),
       // They paddle as it flies.
       swing = reach + 0.28 * Math.sin(t * 9 + k * 20),

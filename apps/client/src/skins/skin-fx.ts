@@ -129,6 +129,9 @@ export interface FxContext {
    */
   standing?: number;
   sc: number;
+  /** How high the feet are off the floor this frame, at scale 1: a scene's
+   *  worn things go up with them. Unset: on it. */
+  hop?: number;
   now: number;
   dt: number;
   angle: number;

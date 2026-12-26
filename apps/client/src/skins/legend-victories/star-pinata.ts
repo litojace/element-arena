@@ -11,8 +11,9 @@ import {
 } from "../signature/shapes";
 
 /**
- * A star piñata, as at a posada: a round clay heart covered in rows of cut
- * paper, seven paper cones with a tassel each. It drops from the papel
+ * A star piñata, as at a birthday party: a round clay heart covered in rows of
+ * cut paper, five paper cones with a tassel each. Never seven, a
+ * Christmas one's, nor six: no scene carries a sign of a faith. It drops from the papel
  * picado's line on its rope, swings, and bursts: its cones fly off, and
  * sweets and marigold petals pour out and fall to the floor.
  */
@@ -24,7 +25,7 @@ const COMES = 0.7,
 const ROPE = 45,
   HEART = 12.5,
   CONE = 16.5,
-  CONES = 7;
+  CONES = 5;
 const INK = 0x4a1636;
 const TONES = [
   { base: 0xff4a94, lit: 0xffb0d2 },
