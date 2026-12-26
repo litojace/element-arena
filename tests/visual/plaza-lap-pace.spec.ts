@@ -188,7 +188,7 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
       // given: shadows and swaying parts).
       const proto = CanvasRenderingContext2D.prototype,
         put = proto.drawImage;
-      let outside = 0;
+      const outside: string[] = [];
       proto.drawImage = function (this: any, ...args: any[]) {
         if (this.canvas === view) {
           const [dx, dy, dw, dh] =
@@ -215,11 +215,29 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
             Math.max(...ys) < -FAR ||
             Math.min(...ys) > h + FAR
           )
-            outside++;
+            outside.push(
+              `${Math.round(Math.max(...xs) - Math.min(...xs))}x${Math.round(Math.max(...ys) - Math.min(...ys))} ` +
+                `at ${Math.round(Math.min(...xs))},${Math.round(Math.min(...ys))} of ${w}x${h}, by ${drawnBy()}`,
+            );
         }
         return (put as any).apply(this, args);
       };
       const FAR = 400;
+      /** The Plaza's functions that put a picture down, nearest first. */
+      const drawnBy = () =>
+        (new Error().stack ?? "")
+          .split("\n")
+          .slice(3, 7)
+          .map((line) =>
+            line
+              .trim()
+              .replace(/^at /, "")
+              .replace(
+                /\(?https?:\/\/[^/]+\/(?:src\/)?([^?:)]+)[^)]*\)?/,
+                "($1)",
+              ),
+          )
+          .join(" < ");
       p.drawInto(view, x, y);
       proto.drawImage = put;
       return { different, outside };
@@ -228,7 +246,10 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
     expect.soft(seen.different, `pixels missing ${where}`).toBe(0);
     // (The fishing dock's one small picture is always put down.)
     expect
-      .soft(seen.outside, `drawn out of sight ${where}`)
+      .soft(
+        seen.outside.length,
+        `drawn out of sight ${where}:\n${seen.outside.join("\n")}`,
+      )
       .toBeLessThanOrEqual(1);
   }
 });
