@@ -36,7 +36,7 @@ describe("a worn scene's canvas on the Lobby's stage", () => {
           // A screen that ends in the middle of the scene, on one side, and
           // one that ends inside the fighter's canvas.
           right: 71,
-          top: -100,
+          top: -90,
         }),
         density = sceneDensityFor(nova, unit, stage.density),
         view = sceneView(stage, FRAME, unit, density, room);
@@ -86,13 +86,18 @@ describe("a worn scene's canvas on the Lobby's stage", () => {
     });
   });
 
-  it("reaches a little past the screen, which the stage may show next", () => {
+  it("reaches a little past the screen while the camera moves the stage", () => {
     // The Lobby's camera steps back under a scene taller than the room over
     // the fighter: up to a few px a frame, and the canvas is measured first.
-    for (const top of [-31, -4, 0, 1, 63, 64, 65]) {
-      const room = roomFor(nova, FRAME.pad, 2, { ...EVERYWHERE, top });
-      expect(room.top - top, `${top} px over it`).toBeGreaterThanOrEqual(32);
-    }
+    const reach = (top: number, camera: boolean) =>
+      roomFor(nova, FRAME.pad, 2, { ...EVERYWHERE, top }, camera).top;
+    for (const top of [-31, -4, 0, 1, 63, 64, 65])
+      expect(
+        reach(top, true) - top,
+        `${top} px over it`,
+      ).toBeGreaterThanOrEqual(32);
+    // A stage that stands still needs none: more pixels for nothing.
+    expect(reach(64, false)).toBe(64);
   });
 
   it("draws a scene as finely as the screen, within the pixel budget", () => {

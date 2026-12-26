@@ -2551,13 +2551,16 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
-  Since 26 Dec it reaches at least 32 px past the screen, where the scene
-  goes that far. It is measured before the Lobby's camera steps back for the
-  same frame, so the strip that came into view was missing from it, and a
-  Void Knight's rift was cut flat for one frame. By the sizes alone, for Nova
-  with your fighter in the middle of the screen: 2.3 → 2.7 million pixels on
-  a 13" iPad, 3.1 → 3.5 on an iPhone 17 Pro Max, 1.1 → 1.5 on an iPhone SE.
-  The table below is from before; what a frame costs wasn't measured again.
+  While a skin's own scene plays, for which the Lobby's camera steps back, it
+  reaches at least 32 px past the screen (26 Dec). It is measured before the
+  camera moves on for the same frame, so the strip that came into view was
+  missing from it, and a Void Knight's rift was cut flat for one frame.
+  Timed with that room and without, turn about, 12 taps each, CPU slowed
+  four times: 50.9 → 50.9 ms a frame for the greatsword on an iPhone SE's
+  screen and 114.1 → 119.0 on an iPhone 17 Pro Max's; 51.9 → 52.7 and
+  128.5 → 131.3 for the gate. A worn scene moves no camera and gets none: it
+  would only pay for it, and where the two canvases meet fell between
+  pixels, a shade darker.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the

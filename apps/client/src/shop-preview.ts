@@ -917,6 +917,8 @@ export function mountShopPreview(
           framing,
           held: lobby.held,
           scene: lobbyPad(playing, lobby.moves),
+          // It steps back for a scene of the skin's own alone.
+          camera: !!playing.own,
         },
         !paused && !!(playing.entrance || playing.victory || playing.own),
       );
