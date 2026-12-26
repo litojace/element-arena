@@ -56,7 +56,7 @@ export const starDial = (k: Kit, dir: RedesignView) => {
   const at = ringEdges(BAND, dir),
     side = dir === "left",
     [x, y] = at(0.5)[side ? 1 : 4];
-  return `<g data-hat="worn">${
+  return (
     headBand(
       k,
       dir,
@@ -78,5 +78,5 @@ export const starDial = (k: Kit, dir: RedesignView) => {
             ? `translate(${(x + 1).toFixed(1)} ${(y - 9).toFixed(1)}) rotate(-8) scale(.62 1)`
             : `translate(${x} ${(y - 9).toFixed(1)})`,
         ))
-  }</g>`;
+  );
 };

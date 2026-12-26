@@ -23,7 +23,22 @@ const SHOWN = 0.6;
 const LESS: Record<string, number> = {
   // A longbow as tall as the body, slung along its side: from the front
   // its limbs show above and below the arm (37%).
-  "halcyra-wa-no-kokoro down": 0.3,
+  "halcyra-wa-no-kokoro down bow": 0.3,
+  // In the far paw from behind: its own wings are before most of it.
+  "lumoth-nova-vanguard up lamp-staff": 0.3,
+  // On its palm: from behind, the skin it glides on hangs before it.
+  "voltkit-nova-vanguard up parcel": 0.1,
+  // Flat across its back, whole from behind: one end over the shoulder.
+  "mystowl-nova-vanguard down chart-tube": 0.25,
+  "mystowl-nova-vanguard left chart-tube": 0.25,
+  "mystowl-nova-vanguard right chart-tube": 0.25,
+  // On its back, whole from behind: past the body in profile.
+  "pyranda-nova-vanguard left first-aid": 0.5,
+  "pyranda-nova-vanguard right first-aid": 0.5,
+  // Over the garden on its shell, whole from behind.
+  "terradon-nova-vanguard down greenhouse": 0.08,
+  "terradon-nova-vanguard left greenhouse": 0.5,
+  "terradon-nova-vanguard right greenhouse": 0.5,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -93,7 +108,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
   ])
     expect(keys).toContain(key);
   const bad = seen
-    .filter((p) => p.shown < (LESS[p.key] ?? SHOWN))
+    .filter((p) => p.shown < (LESS[`${p.key} ${p.prop}`] ?? SHOWN))
     .map((p) => `${p.key} ${p.prop}: ${Math.round(p.shown * 100)}% shows`);
   expect(bad).toEqual([]);
 });

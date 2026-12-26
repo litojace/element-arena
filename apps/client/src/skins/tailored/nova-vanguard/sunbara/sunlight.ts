@@ -105,11 +105,9 @@ export const visor = (k: Kit, dir: RedesignView) => {
     dot(0, 0, 6, 5.4, INK) +
     dot(0, 0, 4.6, 4, GOLD.mid) +
     dot(-1, -1, 1.6, 1.4, GOLD.lit);
-  return `<g data-hat="worn">${
-    dir === "up"
-      ? band + group(knot, "translate(100 75)")
-      : dir === "left"
-        ? band + group(sunrise(k), RISES[dir])
-        : group(sunrise(k), RISES[dir]) + band
-  }</g>`;
+  return dir === "up"
+    ? band + group(knot, "translate(100 75)")
+    : dir === "left"
+      ? band + group(sunrise(k), RISES[dir])
+      : group(sunrise(k), RISES[dir]) + band;
 };

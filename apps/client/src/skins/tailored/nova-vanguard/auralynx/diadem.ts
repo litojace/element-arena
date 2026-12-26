@@ -57,7 +57,7 @@ export const diadem = (k: Kit, dir: RedesignView) => {
     dir === "up" ? [] : dir === "left" ? SIDE_STONES : FRONT_STONES;
   const lean = (u: number) => (dir === "left" ? -14 + (u + 0.74) * 26 : u * 34);
   const middle = at(0.5)[dir === "left" ? 1 : 4];
-  return `<g data-hat="worn">${
+  return (
     lit(
       stones
         .map(({ u, wide, tall, rose }) => {
@@ -91,5 +91,5 @@ export const diadem = (k: Kit, dir: RedesignView) => {
             flat("M-2.6 -1.6L0 -3.4L.6 0L-2 1.4Z", "#ffffff", 0.9),
           `translate(${middle[0]} ${middle[1]}) scale(${dir === "left" ? 0.7 : 1} 1)`,
         ))
-  }</g>`;
+  );
 };

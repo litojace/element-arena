@@ -55,8 +55,9 @@ export const goggles = (k: Kit, dir: RedesignView) => {
         `translate(${x} ${y})`,
       )
     );
-  return `<g data-hat="worn">${strap}${
-    dir === "left"
+  return (
+    strap +
+    (dir === "left"
       ? group(lens(k, "l"), "translate(90 61) rotate(5) scale(-.94 1.12)")
       : group(
           line("M-4 -3Q0 -6 4 -3", INK, 6) +
@@ -64,6 +65,6 @@ export const goggles = (k: Kit, dir: RedesignView) => {
             lens(k, "r") +
             group(lens(k, "l"), "scale(-1 1)"),
           "translate(100 62) scale(1 1.12)",
-        )
-  }</g>`;
+        ))
+  );
 };
