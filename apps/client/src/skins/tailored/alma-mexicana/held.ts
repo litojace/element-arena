@@ -1,4 +1,4 @@
-import { group, line, type Pt } from "../../../champion-redesign/kit";
+import { group, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
 import { slungProp } from "../../modern-designs";
@@ -79,12 +79,6 @@ export const stickInPaw =
       );
     });
 
-/** The knuckles of a fist closed over a handle: its top, under no sleeve. */
-const knuckleLine = ([x, y]: Pt, { fur, size = 1 }: Paw) =>
-  group(
-    line("M-6 -4.8Q-6 -8 0 -8.6Q6 -8 6 -4.8", fur.ink, 1.9),
-    `translate(${x} ${y}) scale(${size})`,
-  );
 /** Something hung by its handle, drawn from (0, 0) where the handle is held. */
 export const hungFromPaw =
   (
@@ -96,7 +90,7 @@ export const hungFromPaw =
   (view: TailorView) =>
     inFreePaw(view, (dir, whose) => {
       const { at, wrist } = grips[dir];
-      const fist = closedOn(
+      return closedOn(
         whose,
         // Across the handle, the knuckles on top.
         { ...paw, at, wrist, lean: -90 * gripOf(whose).knuckles },
@@ -106,9 +100,4 @@ export const hungFromPaw =
           dir,
         ),
       );
-      const { over } = fist;
-      // From behind the hand's own line is there: its fingers are out of sight.
-      return over
-        ? { ...fist, over: (k) => over(k) + knuckleLine(at, paw) }
-        : fist;
     });
