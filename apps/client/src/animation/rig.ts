@@ -2249,6 +2249,7 @@ export class FighterRig {
         standing:
           this.groundPointY(y) - this.headPointAtRest(dir, y, HEAD_TOP_ART),
         sc,
+        hop: this.lift,
         now,
         dt,
         angle: pose.angle,

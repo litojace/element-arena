@@ -81,7 +81,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "车队配色赛车服、会亮的号码牌、专属头盔和一道轮胎烟雾",
   "shop.collection.sun-dynasty.skinText":
-    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼太阳庆祝",
+    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和宫廷金日庆祝",
   "shop.collection.wa-no-kokoro.skinText":
     "身穿全套服饰的日本传统人物，带着自己故事里的道具，灯笼和刺绣闪闪发光，在灯笼环中登场，用花火庆祝胜利",
   "shop.collection.arirang.skinText":

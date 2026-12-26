@@ -83,7 +83,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "チームカラーのレーシングスーツ、光るゼッケン、専用ヘッドギアとタイヤスモーク",
   "shop.collection.sun-dynasty.skinText":
-    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼ある太陽の勝利演出",
+    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と宮殿の太陽の勝利演出",
   "shop.collection.wa-no-kokoro.skinText":
     "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場、しだれ花火の勝利演出",
   "shop.collection.arirang.skinText":

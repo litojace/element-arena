@@ -40,6 +40,8 @@ function drawn() {
         dt: 1 / 60,
         angle: Math.PI / 2,
         greeting,
+        // The skin's own entrance stays out: only its motif is over the head.
+        sceneOut: "worn",
         ambient: true,
       } as unknown as FxContext,
       SKIN_ART[SKIN],
