@@ -31,6 +31,8 @@ export interface StrawHat {
   band: { cloth: Fabric; wide: number };
   /** Plaited, or smooth felt. */
   plaited?: boolean;
+  /** The head's own tip is folded away in the crown, which need not hold it. */
+  tipInside?: boolean;
   /** Worn on the band and the crown. */
   worn?: (k: Kit, on: Drape, dir: RedesignView) => string;
 }
@@ -71,7 +73,7 @@ export const strawHat = (k: Kit, dir: RedesignView, hat: StrawHat) => {
     on.level(top + 1 + i * 4.4),
   ).join("");
   const bandAt = y - band.wide / 2 - 0.6;
-  return `<g data-hat="worn">${
+  return `<g data-hat="${hat.tipInside ? "folded" : "worn"}">${
     // The brim's thickness under its near edge, then its upper side.
     path(ring(reach, 1.8), straw.deep) +
     path(

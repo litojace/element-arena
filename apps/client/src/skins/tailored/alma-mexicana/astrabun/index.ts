@@ -196,7 +196,7 @@ const star = (k: Kit, dir: RedesignView) => {
             })
             .join("") + dot(x - 6, y - 8, 3, 2.2, "#ffffff", 0.7),
         ),
-      `translate(${x} 60) scale(.88) translate(${-x} -60)`,
+      `translate(${x} 60) scale(.82) translate(${-x} -60)`,
     )
   );
 };

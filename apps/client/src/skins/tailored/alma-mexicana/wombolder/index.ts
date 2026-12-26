@@ -142,9 +142,9 @@ const ball = () =>
   ) +
   dot(-4.6, -6, 2.2, 1.7, "#ffffff", 0.8);
 const BALL: Record<RedesignView, Pt> = {
-  down: [52, 153],
+  down: [49, 153],
   left: [57, 149],
-  up: [148, 153],
+  up: [151.6, 153],
 };
 const carried = ({ armsDir, arms }: TailorView) =>
   arms === "raised"

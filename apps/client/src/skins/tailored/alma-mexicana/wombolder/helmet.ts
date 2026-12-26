@@ -69,7 +69,7 @@ export const helmet = (k: Kit, dir: RedesignView) => {
       half = w * Math.sqrt(Math.max(0, 1 - t * t)) + 1;
     return `M${m - half} ${v}Q${m} ${v + sag * 2} ${m + half} ${v}`;
   };
-  const dome = `M${a} ${BRIM}C${a + 1} ${TOP + 11} ${m - w * 0.56} ${TOP} ${m} ${TOP}C${m + w * 0.56} ${TOP} ${b - 1} ${TOP + 11} ${b} ${BRIM}Q${m} ${BRIM + sag * 2} ${a} ${BRIM}Z`;
+  const dome = `M${a} ${BRIM}C${a + 1} ${TOP + 11} ${m - w * 0.56} ${TOP} ${m} ${TOP}C${m + w * 0.56} ${TOP} ${b + 1} ${TOP + 12} ${b + 0.4} ${BRIM}Q${m} ${BRIM + sag * 2} ${a} ${BRIM}Z`;
   const band = round(BRIM - 4.8);
   const steps = [-0.8, -0.42, 0, 0.42, 0.8]
     .map((s, i) => {
@@ -134,9 +134,10 @@ export const helmet = (k: Kit, dir: RedesignView) => {
           dir === "left"
             ? `translate(${m - w * 0.44} 51) rotate(-9) scale(.74 .95)`
             : `translate(${m} 51.6)`,
-        )) +
-    (dir === "left"
+        ))
+  }</g>${
+    dir === "left"
       ? nearEar(k, 119, 61) + spool(119, 75.6, 4.6)
-      : spool(a - 0.6, BRIM + 1, 4.4) + spool(b + 0.6, BRIM + 1, 4.4))
-  }</g>`;
+      : spool(a - 0.6, BRIM + 1, 4.4) + spool(b + 0.6, BRIM + 1, 4.4)
+  }`;
 };

@@ -24,6 +24,10 @@ const LESS: Record<string, number> = {
   // A longbow as tall as the body, slung along its side: from the front
   // its limbs show above and below the arm (37%).
   "halcyra-wa-no-kokoro down": 0.3,
+  // Played in front: from behind only its neck shows past the jacket.
+  "auralynx-alma-mexicana up": 0.1,
+  // A harvest basket on the back: from the front only its rim shows.
+  "mossloth-alma-mexicana down": 0.1,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({

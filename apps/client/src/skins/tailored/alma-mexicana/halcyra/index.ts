@@ -146,8 +146,8 @@ const braid = (x: number, y: number, long: number, way: 1 | -1) => {
 };
 const braids = (dir: RedesignView) =>
   dir === "left"
-    ? braid(118, 74, 6, 1)
-    : braid(57, 78, 5, -1) + braid(143, 78, 5, 1);
+    ? braid(124, 74, 6, 1)
+    : braid(53.6, 78, 5, -1) + braid(146.4, 78, 5, 1);
 
 /**
  * Halcyra "Folklórico": a dancer of the jarabe in a Jalisco dress, its
@@ -159,7 +159,8 @@ export const HALCYRA: TailoredCostume = {
     body: { over: (k) => dress(k, dir) },
     head: {
       over: (k) =>
-        braids(dir) +
+        // From the wreath, down behind the cheek.
+        `<g data-headdress="1">${braids(dir)}</g>` +
         wreath(dir, {
           ring: { head: "halcyra", brow: 67, nape: 72, tall: 6, thick: 1 },
           ink: INK,
