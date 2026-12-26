@@ -192,7 +192,8 @@ import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
 import { drawCarriedGems, drawLyingGems } from "./rush-gems";
 import { shownObjects } from "./shown-objects";
-import { hiddenFrom, linkedPair } from "./stealth";
+import { hiddenFrom } from "./stealth";
+import { TeamLinks } from "./team-link";
 import { thisScreen } from "./this-screen";
 import { teamColor } from "./team-colors";
 import { drawTether } from "./tethers";
@@ -1051,6 +1052,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private mossRing = new MossRing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
+  private teamLinks = new TeamLinks();
   private orbsShown = new Map<number, Orb>();
   /** The last combo mark's colour per fighter, so it can fade out. */
   private markColor = new Map<string, { color: number; mine: boolean }>();
@@ -2460,19 +2462,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }
     const viewer = thisScreen();
     // 2v2 team-up: a soft link between partners standing close together.
-    if (isTeams() && state.phase === "playing")
+    if (isTeams())
       for (const team of [0, 1]) {
-        const pair = linkedPair(
-          viewer,
-          state.players.filter((p) => teamOf(p) === team),
+        const side = state.players.filter((p) => teamOf(p) === team),
+          playing = state.phase === "playing",
+          link = this.teamLinks.step(team, viewer, side, playing, _time);
+        if (!link) continue;
+        const [a, b] = link.pair;
+        g.lineStyle(4, teamColor(team), 0.35 * link.lit).lineBetween(
+          a.x,
+          a.y + 12,
+          b.x,
+          b.y + 12,
         );
-        if (pair)
-          g.lineStyle(4, teamColor(team), 0.35).lineBetween(
-            pair[0].x,
-            pair[0].y + 12,
-            pair[1].x,
-            pair[1].y + 12,
-          );
       }
     // Orb Rush: goals (in each side's colour) and gems. Those a fighter
     // carries are drawn with it, below.
