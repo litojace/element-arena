@@ -12,15 +12,7 @@ import {
 import { sword, swordAt } from "./greatsword";
 import type { VoidTone } from "./void-tone";
 import type { MythicScene } from "./scene";
-import {
-  heaved,
-  placed,
-  rune,
-  runes,
-  standing,
-  STEEL,
-  type Uv,
-} from "./void-stone";
+import { heaved, placed, rune, runes, standing, type Uv } from "./void-stone";
 
 const LENGTH = 2.6;
 const DROP = 0.16,
@@ -78,11 +70,11 @@ function blade(
       [w * 0.72, h * 0.45],
       [w, 0],
     ]),
-    STEEL.base,
-    STEEL.ink,
+    tone.metal.base,
+    tone.metal.ink,
     1.6 * s.u,
   );
-  g.fillStyle(STEEL.lit).fillPoints(
+  g.fillStyle(tone.metal.lit).fillPoints(
     p([
       [-w * 0.9, 0],
       [-w * 0.64, h * 0.45],
@@ -93,7 +85,7 @@ function blade(
     ]),
     true,
   );
-  g.fillStyle(STEEL.shade).fillPoints(
+  g.fillStyle(tone.metal.shade).fillPoints(
     p([
       [w * 0.9, 0],
       [w * 0.64, h * 0.45],
@@ -104,7 +96,7 @@ function blade(
     ]),
     true,
   );
-  g.lineStyle(3.4 * s.u, STEEL.ink).strokePoints(
+  g.lineStyle(3.4 * s.u, tone.metal.ink).strokePoints(
     p([
       [0, 4],
       [0, h * 0.8],
@@ -140,7 +132,7 @@ function rift(g: G, s: Stage, open: number, tone: VoidTone) {
   if (open <= 0.02) return;
   const c = s.at({ x: 0, y: TOP });
   for (const [color, w, h] of [
-    [STEEL.ink, 104, 16],
+    [tone.metal.ink, 104, 16],
     [tone.rune, 98, 13],
     [tone.hot, 91, 10],
     [0x0b0813, 85, 8],

@@ -19,11 +19,26 @@ export const STONE = {
   lit: 0x7b7897,
   shade: 0x25233a,
 };
-export const STEEL = {
+/** What a knight's blades are forged of: the metal of its armor
+ *  (skins/tailored/armor/steel.ts). */
+export interface Metal {
+  ink: number;
+  base: number;
+  lit: number;
+  shade: number;
+}
+export const STEEL: Metal = {
   ink: 0x07070d,
-  base: 0x3a4159,
-  lit: 0x8c97b8,
+  base: 0x3a425a,
+  lit: 0x95a1c6,
   shade: 0x1f2436,
+};
+/** The same metal straight from the fire: warm. */
+export const IRON: Metal = {
+  ink: 0x0c0608,
+  base: 0x4a3a3b,
+  lit: 0xa98d86,
+  shade: 0x271a1d,
 };
 export type Uv = [number, number];
 export type Place = (u: number, v: number) => Pt;
