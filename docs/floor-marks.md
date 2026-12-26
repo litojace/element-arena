@@ -99,7 +99,6 @@ by.
 - Lighter: something bright or an edge line stays after the hit is over; it goes sooner. Nothing is added.
 - Mend: what is there is cut in one frame, or goes the wrong way; it fades.
 - Add: a real blow that leaves nothing; one small matt mark from the shared kit.
-- **Fire**: the fire session's (claude/fire-2-0), drawn by it through this kit.
 
 ### Champions
 
@@ -115,8 +114,16 @@ by.
 |           | Static Clamp                           | grey blot 26 px, 2.5 s                                                                 | Mend: a small forked burn, 1.8 s                                                        |
 |           | Live Wire                              | nothing                                                                                | Fine                                                                                    |
 |           | Electromagnet (ult)                    | ring gone 0.30; the magnet sinks by 0.64, floor whole                                  | Add: a small crack where it broke through                                               |
-| Cindrake  | all five                               | tints, pit 0.9, hot edge 0.4, cracks cut in one frame                                  | Fire                                                                                    |
-| Pyranda   | all five                               | soot 1.5 (Chestnut Storm), otherwise little; glows cut                                 | Fire                                                                                    |
+| Cindrake  | Cinder Snap                            | nothing                                                                                | Fine: a quick jab                                                                       |
+|           | Magma Leap                             | pit 0.9, gold edge 0.4, splats 10 px past the blast                                    | Add: a scorch, 2.6 s; edge first, splats inside                                         |
+|           | Heat Cracks                            | tint and glow cut in one frame                                                         | Mend: they fade with the edge                                                           |
+|           | Crest Flare                            | nothing                                                                                | Add: a light singe over the cone, 2 s                                                   |
+|           | Sunfire Pillar (ult)                   | burns along its way, hot 0.9 s after it left; lava 1.2                                 | Mend: matt scorches along its way; a burnt dent where it last stood, 3.2 s              |
+| Pyranda   | Ember Lob                              | nothing                                                                                | Fine: too small                                                                         |
+|           | Chestnut Mortar                        | gold edge 0.38, no scorch                                                              | Add: a scorch, 2.6 s; edge first                                                        |
+|           | Hot Coals                              | glow cut in one frame; coals 0.48                                                      | Mend: the glow fades; a scorch under them, 2.6 s                                        |
+|           | Ember Curtain                          | nothing                                                                                | Add: a light singe along it, 2 s                                                        |
+|           | Chestnut Storm (ult)                   | soot 1.5, gold edge 0.45                                                               | Mend: a scorch a blast, 2.6 s; edge first                                               |
 | Lumoth    | Glint, Wing Dust, Kindle               | nothing                                                                                | Fine: light and dust                                                                    |
 |           | Eyespot Flash                          | rays and gold edge 220 px to 0.53                                                      | Lighter: edge gone by 0.35                                                              |
 |           | Radiant Flare (ult)                    | wings and a 6 px pale edge, 0.34 / 0.62                                                | Fine: its edge is the server's true area (`fx.essential`), so its timing stays          |
@@ -187,33 +194,37 @@ the next warning needs the floor. That rule stays, for the new marks too. With
 Reduce motion, Snuff, Curse, Pulse and Pounce kept their edge lit for up to a
 second after the hit; it now goes as it does without.
 
-| Boss        | Attack                                            | Before                                        | Now                                                                        |
-| ----------- | ------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
-| Cragmuff    | Slam, Charge, Volley, Debris, Eruption, Meteor    | broken slabs, plates, cracks, 1.5             | Fine: the best floor damage in the game                                    |
-|             | Avalanche, Fissure, Twin Slam                     | the same                                      | Fine                                                                       |
-| Tidelotl    | Dive, Wave, Bubbles, Undertow, Prison             | foam and rings, 0.3–1.5                       | Fine: the floor is water                                                   |
-|             | High Tide                                         | its water is cut in one frame at the end      | Mend: it drains away                                                       |
-|             | Tail Sweep, Geyser                                | sheet 0.4, ring 1.0–1.3                       | Fine                                                                       |
-| Inkpurr     | Lunge, Hands, Pounce                              | ink, 0.6–1.5                                  | Fine                                                                       |
-|             | Snuff                                             | lilac edge to 0.55                            | Lighter: edge gone by 0.3                                                  |
-|             | Curse                                             | paw print, its last 14% cut                   | Mend: it fades out whole                                                   |
-|             | Pulse                                             | bright lilac line, 0.82 after the damage      | Lighter: gone by 0.6, once it has rolled out                               |
-|             | Nightfall                                         | sheet, 1.05                                   | Fine                                                                       |
-| Snoozaku    | Trunk Slam                                        | white lane 0.4, clouds 0.9, then tiles as new | Add: the tiles split down the lane, in their own darker lilac; gone by 1.5 |
-|             | Falling Stars                                     | gold disc 0.32, the dull star 1.5             | Fine: the fallen star is what it leaves; a crack would lie unseen under it |
-|             | Dream Bubbles, Dream Sequence                     | nothing                                       | Fine                                                                       |
-|             | Lullaby                                           | rings end at half strength, cut               | Mend: they fade                                                            |
-|             | Thunder Snore                                     | the Quiet Zone's disc is cut                  | Mend: it fades                                                             |
-|             | Dream Tide, Nightmare                             | sheet 0.24, cracks 1.5                        | Fine                                                                       |
-| Prismell    | Lance, Refraction, Halo Crush, Light Relay, Glare | light and crystals, 0.5–1.17                  | Fine: light leaves nothing                                                 |
-|             | Fan Display                                       | splinters cut with 64% left                   | Mend: they fade                                                            |
-|             | Eclipse                                           | last 14% cut                                  | Mend                                                                       |
-|             | Umbral Prism                                      | cut in one frame with 99% left                | Mend: the clearest cut in the game                                         |
-| Lumiwick    | all                                               | soot 2.6, some edges and a crown cut          | Fire                                                                       |
-| Storm Twins | Chain Lightning                                   | gold circle 200 px, 0.55                      | Lighter: gone by 0.3                                                       |
-|             | Link Beam                                         | its band cut in one frame                     | Mend: it dims                                                              |
-|             | Static Field                                      | filings 0.6; blue fill and edge cut           | Mend: they fade with the filings                                           |
-|             | Twin Rush                                         | grooves 1.5                                   | Fine                                                                       |
-|             | Polarity                                          | its pad cut                                   | Mend                                                                       |
-|             | Thunderclap                                       | gold disc 0.42, dust                          | Fine: it is sound                                                          |
-|             | Overload, Short Circuit                           | burnt ring, 1.1–1.45                          | Fine                                                                       |
+| Boss        | Attack                                            | Before                                        | Now                                                                           |
+| ----------- | ------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| Cragmuff    | Slam, Charge, Volley, Debris, Eruption, Meteor    | broken slabs, plates, cracks, 1.5             | Fine: the best floor damage in the game                                       |
+|             | Avalanche, Fissure, Twin Slam                     | the same                                      | Fine                                                                          |
+| Tidelotl    | Dive, Wave, Bubbles, Undertow, Prison             | foam and rings, 0.3–1.5                       | Fine: the floor is water                                                      |
+|             | High Tide                                         | its water is cut in one frame at the end      | Mend: it drains away                                                          |
+|             | Tail Sweep, Geyser                                | sheet 0.4, ring 1.0–1.3                       | Fine                                                                          |
+| Inkpurr     | Lunge, Hands, Pounce                              | ink, 0.6–1.5                                  | Fine                                                                          |
+|             | Snuff                                             | lilac edge to 0.55                            | Lighter: edge gone by 0.3                                                     |
+|             | Curse                                             | paw print, its last 14% cut                   | Mend: it fades out whole                                                      |
+|             | Pulse                                             | bright lilac line, 0.82 after the damage      | Lighter: gone by 0.6, once it has rolled out                                  |
+|             | Nightfall                                         | sheet, 1.05                                   | Fine                                                                          |
+| Snoozaku    | Trunk Slam                                        | white lane 0.4, clouds 0.9, then tiles as new | Add: the tiles split down the lane, in their own darker lilac; gone by 1.5    |
+|             | Falling Stars                                     | gold disc 0.32, the dull star 1.5             | Fine: the fallen star is what it leaves; a crack would lie unseen under it    |
+|             | Dream Bubbles, Dream Sequence                     | nothing                                       | Fine                                                                          |
+|             | Lullaby                                           | rings end at half strength, cut               | Mend: they fade                                                               |
+|             | Thunder Snore                                     | the Quiet Zone's disc is cut                  | Mend: it fades                                                                |
+|             | Dream Tide, Nightmare                             | sheet 0.24, cracks 1.5                        | Fine                                                                          |
+| Prismell    | Lance, Refraction, Halo Crush, Light Relay, Glare | light and crystals, 0.5–1.17                  | Fine: light leaves nothing                                                    |
+|             | Fan Display                                       | splinters cut with 64% left                   | Mend: they fade                                                               |
+|             | Eclipse                                           | last 14% cut                                  | Mend                                                                          |
+|             | Umbral Prism                                      | cut in one frame with 99% left                | Mend: the clearest cut in the game                                            |
+| Lumiwick    | Ember Rain                                        | soot 2.6                                      | Lighter: 1.5 s                                                                |
+|             | Dive-bomb                                         | a wax crown; its lane's edge cut              | Add: broken floor round the crown; edge fades                                 |
+|             | Flame Ring                                        | soot close behind it                          | Add: singed spots where it ran, 1.2 s                                         |
+|             | Scorched Earth, Bound Wicks                       | edge cut, or lit for 0.45                     | Lighter: edge first; the wax, pools and the dive's lane, leaves a burn, 1.5 s |
+|             | Hot Gust, Heat Mark, Snuffing Gale                | gone within 1.5                               | Fine                                                                          |
+| Storm Twins | Chain Lightning                                   | gold circle 200 px, 0.55                      | Lighter: gone by 0.3                                                          |
+|             | Link Beam                                         | its band cut in one frame                     | Mend: it dims                                                                 |
+|             | Static Field                                      | filings 0.6; blue fill and edge cut           | Mend: they fade with the filings                                              |
+|             | Twin Rush                                         | grooves 1.5                                   | Fine                                                                          |
+|             | Polarity                                          | its pad cut                                   | Mend                                                                          |
+|             | Thunderclap                                       | gold disc 0.42, dust                          | Fine: it is sound                                                             |
+|             | Overload, Short Circuit                           | burnt ring, 1.1–1.45                          | Fine                                                                          |

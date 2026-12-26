@@ -391,7 +391,8 @@ export function drawLumiwickFloor(
           x: c.x,
           y: c.y,
           r: c.radius * 0.8,
-          life: 3,
+          // Gone when the next warning needs the floor, as every boss's is.
+          life: 1.5,
         });
         fx.burst({
           x: c.x,
