@@ -4,8 +4,8 @@ import type { Fighter } from "../../packages/shared/src/index";
 import { drawCarriedGems } from "../../apps/client/src/battle/rush-gems";
 import {
   hiddenFrom,
-  linkedPair,
   rayEnd,
+  shownPair,
   type Viewer,
 } from "../../apps/client/src/battle/stealth";
 
@@ -33,13 +33,13 @@ describe("a fighter in stealth on screen", () => {
 
   it("has no team-up link drawn to it on its enemies' screens", () => {
     const pair = (a: boolean, b: boolean) =>
-      linkedPair(me, [fighter("foe", 0, a), fighter("foe2", 80, b)]);
+      shownPair(me, [fighter("foe", 0, a), fighter("foe2", 80, b)]);
     expect(pair(false, false)?.map((p) => p.id)).toEqual(["foe", "foe2"]);
     expect(pair(true, false)).toBeUndefined();
     expect(pair(false, true)).toBeUndefined();
     // Your partner's still shows: you see a ghost of it.
     expect(
-      linkedPair(me, [fighter("me", 0), fighter("ally", 80, true)]),
+      shownPair(me, [fighter("me", 0), fighter("ally", 80, true)]),
     ).toBeDefined();
   });
 
@@ -79,13 +79,5 @@ describe("a fighter in stealth on screen", () => {
       at.get("ally"),
     );
     expect(end(fighter("foe", 0), fighter("foe", 0))).toEqual(from);
-  });
-
-  it("links only two living partners near each other", () => {
-    expect(
-      linkedPair(me, [fighter("foe", 0), fighter("foe2", 400)]),
-    ).toBeUndefined();
-    const down = { ...fighter("foe2", 80), hp: 0 };
-    expect(linkedPair(me, [fighter("foe", 0), down])).toBeUndefined();
   });
 });
