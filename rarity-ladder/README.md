@@ -42,7 +42,8 @@ Tools: `tools/rarity-ladder/` (the specs go to `scripts/ladder/`).
 
 After LEAD's read (26 Dec), all in a match on 2.0 bodies:
 
-- `legendary-again.mp4` (64 s): the nine Legendary skins' entrances (Sun Dynasty, Hồn Việt, Sky Pirates, Wa no Kokoro,
+- `legendary-again.mp4` (64 s, on 2.0 of 26 Dec with Alma Mexicana's new costumes; checked by
+  `tools/rarity-ladder/check_film.py`): the nine Legendary skins' entrances (Sun Dynasty, Hồn Việt, Sky Pirates, Wa no Kokoro,
   Arirang, Hua Yun, Stars & Stripes, Nova Vanguard, and Alma Mexicana on Lumoth, Astrabun and Terradon), then seven
   victories (Sun Dynasty, Nova Vanguard, Arirang, Hồn Việt, Sky Pirates, Hua Yun, Alma Mexicana).
 - `sun-dynasty.webp`: Sun Dynasty's new victory, the palace sun (no wings, no cobras), and its entrance with date palms
