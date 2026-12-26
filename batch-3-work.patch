@@ -836,6 +836,165 @@ index 00000000..88d3d69c
 +    deep: "#a49fbd",
 +  }),
 +  STORM = fabric("silk", "#8785ac", { light: "#cfcdea", deep: "#433f69" });
+diff --git a/apps/client/src/skins/tailored/goldmend/glacelle/bow.ts b/apps/client/src/skins/tailored/goldmend/glacelle/bow.ts
+new file mode 100644
+index 00000000..fe91d852
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/glacelle/bow.ts
+@@ -0,0 +1,56 @@
++import { group, mirrored } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit, TailorView } from "../../types";
++import { goldLine } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { goldFlake, LACE, laceFlake, SNOW, WARE } from "./ware";
++
++/**
++ * Tied behind it: a bow of snow-blue silk over a wider one of lace, a crystal
++ * of gold on the knot, two ends cut like swallow tails.
++ */
++const LOOP =
++    "M98 141Q108 124 127 125Q142 128 139 143Q134 156 118 154Q104 151 98 141Z",
++  LACE_LOOP =
++    "M98 141Q110 120 131 120Q138 121 139 126Q146 127 146 134Q150 139 146 145Q146 152 139 153Q136 160 128 158Q110 157 98 141Z",
++  END = "M99 142Q112 150 121 172L112 169L108 178Q99 162 97 145Z";
++const half = (k: Kit, name: string) =>
++  k.form(
++    LACE_LOOP,
++    clothFill(k, `${name}l`, LACE, [102, 122, 144, 156]),
++    laceFlake(140, 141, 5, "#7f9dd0"),
++  ) +
++  k.form(
++    END,
++    clothFill(k, `${name}e`, SNOW, [98, 146, 120, 172]),
++    goldLine(END, 1.8),
++  ) +
++  k.form(
++    LOOP,
++    clothFill(k, `${name}s`, SNOW, [102, 126, 138, 152]),
++    fold(
++      k,
++      `${name}f`,
++      [
++        [101, 141],
++        [115, 137],
++        [132, 134],
++      ],
++      8,
++      SNOW,
++      { depth: 0.9 },
++    ) +
++      laceFlake(126, 141, 6) +
++      goldLine(LOOP, 1.8),
++  );
++/** From behind the whole bow; in profile its near loop, behind the body. */
++export const bow = (k: Kit, dir: TailorView["dir"]) =>
++  dir === "left"
++    ? group(half(k, "bn"), "translate(118 0) scale(.72 1) translate(-98 0)")
++    : half(k, "br") +
++      mirrored(half(k, "bl")) +
++      group(
++        goldFlake(12.6, 2.4) + stone(k, "knot", WARE, [0, 0], 4.6),
++        "translate(100 142)",
++      );
+diff --git a/apps/client/src/skins/tailored/goldmend/glacelle/gown.ts b/apps/client/src/skins/tailored/goldmend/glacelle/gown.ts
+index aaab2f9b..fc974cf7 100644
+--- a/apps/client/src/skins/tailored/goldmend/glacelle/gown.ts
++++ b/apps/client/src/skins/tailored/goldmend/glacelle/gown.ts
+@@ -18,6 +18,7 @@ import {
+   goldwork,
+   tile,
+ } from "../../vestment/porcelain";
++import { bow } from "./bow";
+ import { crystal, goldFlake, INK, LACE, laceFlake, SNOW, WARE } from "./ware";
+ 
+ /**
+@@ -123,7 +124,9 @@ export const gown =
+           beads([[100, 135]], 3)
+         : "");
+     if (dir === "up")
+-      return snowBefore(view) ? art + goldCollar(k, dir, WARE) : art;
++      return snowBefore(view)
++        ? art + goldCollar(k, dir, WARE)
++        : art + (stage < 2 ? bow(k, dir) : "");
+     return dir === "left"
+       ? group(art, "translate(6 0) scale(.94 1)") +
+           group(winterHeart(k, stage), "translate(89 137) scale(.68 .9)")
+@@ -363,5 +366,9 @@ export const back =
+               ? "translate(138 92) rotate(8) scale(.5 1)"
+               : "translate(100 86)",
+           );
+-    return dir === "up" ? train(k, dir) + flake : flake + train(k, dir);
++    // The bow is under the great snowflake: from behind, only without it.
++    const hung =
++      (stage < 2 ? "" : train(k, dir)) +
++      (dir === "left" || stage === 2 ? bow(k, dir) : "");
++    return dir === "up" ? hung + flake : flake + hung;
+   };
+diff --git a/apps/client/src/skins/tailored/goldmend/glacelle/head.ts b/apps/client/src/skins/tailored/goldmend/glacelle/head.ts
+index 25625e2b..3f9bb299 100644
+--- a/apps/client/src/skins/tailored/goldmend/glacelle/head.ts
++++ b/apps/client/src/skins/tailored/goldmend/glacelle/head.ts
+@@ -110,6 +110,27 @@ const strand = (x: number, out: number) =>
+     ],
+     2,
+   );
++/** Beads looped over the veil behind, from the band. */
++const swag = (from: Pt, to: Pt, drop: number, count: number) => {
++  const along = (t: number): Pt => [
++    +(from[0] + (to[0] - from[0]) * t).toFixed(1),
++    +(from[1] + (to[1] - from[1]) * t + drop * 4 * t * (1 - t)).toFixed(1),
++  ];
++  return (
++    goldLine(
++      `M${from.join(" ")}Q${(from[0] + to[0]) / 2} ${(from[1] + to[1]) / 2 + drop * 2} ${to.join(" ")}`,
++      1.4,
++    ) +
++    beads(
++      Array.from({ length: count }, (_, i) => along((i + 1) / (count + 1))),
++      1.9,
++    )
++  );
++};
++const swags = (side: boolean) =>
++  side
++    ? swag([112, 70], [141, 84], 11, 5)
++    : swag([62, 80], [100, 71], 12, 5) + swag([100, 71], [138, 80], 12, 5);
+ const kokoshnik = (k: Kit, { dir, stage }: TailorView) => {
+   const cut = dir === "left" ? "left" : "round",
+     side = cut === "left";
+@@ -136,6 +157,7 @@ const kokoshnik = (k: Kit, { dir, stage }: TailorView) => {
+             ? "translate(74 52) scale(.66 .92)"
+             : `translate(100 50.6) scale(${0.86 + stage * 0.03})`,
+         )) +
++    (dir === "down" ? "" : swags(side)) +
+     beads(
+       side
+         ? [
+diff --git a/apps/client/src/skins/tailored/goldmend/glacelle/index.ts b/apps/client/src/skins/tailored/goldmend/glacelle/index.ts
+index 9297f446..eed5fe4e 100644
+--- a/apps/client/src/skins/tailored/goldmend/glacelle/index.ts
++++ b/apps/client/src/skins/tailored/goldmend/glacelle/index.ts
+@@ -9,7 +9,8 @@ import { headgear } from "./head";
+  * with a veil of lace, a gown of petals that closes on its point like a
+  * snowdrop, and the Winter Heart, rays of gold round its own warm heart.
+  *
+- * - Stage I: the gown, the kokoshnik and veil, the Winter Heart.
++ * - Stage I: the gown and its great bow, the kokoshnik and veil, the Winter
++ *   Heart.
+  * - Stage II: its halo, epaulets of crystals, a train of snow-blue silk.
+  * - Stage III: the first snowflake behind it, as tall as it is, and a wide
+  *   halo set with stones.
+@@ -25,7 +26,7 @@ export const FROSTGLAZE: TailoredCostume = {
+         garment: gown(view),
+         shoulders: epaulets(view),
+         neck: collar(view),
+-        ...(view.stage > 1 && { back: back(view) }),
++        ...((view.stage > 1 || view.dir === "left") && { back: back(view) }),
+         backOn: "wings",
+       }),
+     };
 diff --git a/apps/client/src/skins/tailored/goldmend/halcyra/coat.ts b/apps/client/src/skins/tailored/goldmend/halcyra/coat.ts
 new file mode 100644
 index 00000000..c364227c
@@ -2020,7 +2179,7 @@ index 00000000..c10f7055
 +        : fromBehindToo(dir, dawn(k));
 diff --git a/apps/client/src/skins/tailored/goldmend/sunbara/hat.ts b/apps/client/src/skins/tailored/goldmend/sunbara/hat.ts
 new file mode 100644
-index 00000000..8aefe8c7
+index 00000000..a29dbe43
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/goldmend/sunbara/hat.ts
 @@ -0,0 +1,150 @@
@@ -2108,9 +2267,9 @@ index 00000000..8aefe8c7
 +  NEAR = "M-31 0Q0 11 31 0",
 +  WAVES = "M-28 9Q-21 3 -14 10Q-7 17 0 12Q7 7 14 11Q21 15 29 8";
 +const SAT: Record<TailorView["dir"], string> = {
-+  down: "translate(100 37)",
-+  up: "translate(100 37)",
-+  left: "translate(101 37.6) rotate(3) scale(.94)",
++  down: "translate(100 43) scale(.88)",
++  up: "translate(100 43) scale(.88)",
++  left: "translate(101 43.4) rotate(3) scale(.86)",
 +};
 +const bowl = (k: Kit, stage: number) =>
 +  k.form(
@@ -2149,7 +2308,7 @@ index 00000000..8aefe8c7
 +
 +const HALO: Halo = {
 +  x: 100,
-+  y: 11.6,
++  y: 15.6,
 +  rx: 17,
 +  ry: 3.4,
 +  light: WARE.light,
@@ -2166,8 +2325,8 @@ index 00000000..8aefe8c7
 +    over: (k) =>
 +      woundCloth(k, "towel", { ...TOWEL[dir], turns: 3, tones: TONES }) +
 +      group(
-+        steam("M-23 -7Q-28 -13 -23 -18Q-19 -23 -23 -28", 2.6) +
-+          (stage < 2 ? "" : steam("M24 -7Q19 -12 24 -17Q28 -22 24 -26", 2.6)) +
++        steam("M-28 -8Q-34 -12 -29 -17Q-25 -21 -30 -25", 2.6) +
++          (stage < 2 ? "" : steam("M29 -7Q24 -11 29 -16Q33 -20 30 -24", 2.6)) +
 +          bowl(k, stage),
 +        SAT[dir],
 +      ),
@@ -2450,7 +2609,7 @@ index 00000000..8eb63e33
 +      : stone(k, "heart", WARE, heartOf(dir), 4 + stage * 0.5));
 diff --git a/apps/client/src/skins/tailored/goldmend/sunbara/sun.ts b/apps/client/src/skins/tailored/goldmend/sunbara/sun.ts
 new file mode 100644
-index 00000000..d54c0da2
+index 00000000..4acb7a26
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/goldmend/sunbara/sun.ts
 @@ -0,0 +1,40 @@
@@ -2482,10 +2641,10 @@ index 00000000..d54c0da2
 +  ) +
 +  (leaf
 +    ? k.form(
-+        `M1 ${-r * 0.9}Q${r * 0.4} ${-r * 1.7} ${r * 1.4} ${-r * 1.5}Q${r * 1.1} ${-r * 0.7} 1 ${-r * 0.9}Z`,
++        `M1 ${-r * 0.88}Q${r * 0.7} ${-r * 1.4} ${r * 1.6} ${-r}Q${r * 1.1} ${-r * 0.5} 1 ${-r * 0.88}Z`,
 +        "#8fcf6e",
 +        line(
-+          `M4 ${-r}Q${r * 0.7} ${-r * 1.3} ${r * 1.1} ${-r * 1.36}`,
++          `M4 ${-r * 0.92}Q${r * 0.8} ${-r * 1.08} ${r * 1.24} ${-r * 0.94}`,
 +          "#4b8f48",
 +          1.3,
 +        ),
@@ -2518,6 +2677,154 @@ index 00000000..d0ed27a5
 +  }),
 +  /** The color of the clouds a minute before the sun. */
 +  ROSE = fabric("silk", "#f59a86", { light: "#ffd9c6", deep: "#a84a48" });
+diff --git a/apps/client/src/skins/tailored/goldmend/tidefin/head.ts b/apps/client/src/skins/tailored/goldmend/tidefin/head.ts
+index f5ff3ad8..a40db435 100644
+--- a/apps/client/src/skins/tailored/goldmend/tidefin/head.ts
++++ b/apps/client/src/skins/tailored/goldmend/tidefin/head.ts
+@@ -50,7 +50,7 @@ const string = (
+   );
+ };
+ const diadem = (k: Kit, { dir, stage }: TailorView) => {
+-  const grown = 0.86 + stage * 0.07;
++  const grown = 1.02 + stage * 0.05;
+   if (dir === "up")
+     return (
+       string(k, "s1", [60, 82], [140, 82], 27, 15) +
+diff --git a/apps/client/src/skins/tailored/goldmend/tidefin/hips.ts b/apps/client/src/skins/tailored/goldmend/tidefin/hips.ts
+new file mode 100644
+index 00000000..cb0890b2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/tidefin/hips.ts
+@@ -0,0 +1,84 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit, TailorView } from "../../types";
++import { goldLine, goldwork } from "../../vestment/porcelain";
++import { scallop } from "./scallop";
++import { pearl, SEA } from "./ware";
++
++/**
++ * At its hips, a fin of sea-blue silk on each side, spread as a fish spreads
++ * it to stand still, and a belt of pearls that a shell closes.
++ */
++const FIN =
++    "M121 136Q138 133 153 139Q149 144 152 150Q144 151 145 158Q137 157 135 164Q126 158 121 150Z",
++  RAYS = "M123 139L149 140M123 142L148 149M123 146L142 156M123 149L134 161",
++  EDGE = "M153 139Q149 144 152 150Q144 151 145 158Q137 157 135 164";
++const fin = (k: Kit, name: string) =>
++  k.form(
++    FIN,
++    clothFill(k, name, SEA, [122, 136, 150, 160]),
++    fold(
++      k,
++      `${name}f`,
++      [
++        [122, 143],
++        [135, 146],
++        [150, 146],
++      ],
++      8,
++      SEA,
++      { depth: 0.7 },
++    ) +
++      goldLine(RAYS, 1.3) +
++      line(EDGE, "#f4fbff", 4.4),
++  );
++const BELT = {
++  round: "M68 134Q100 145 132 134L133 140.6Q100 152 67 140.6Z",
++  left: "M71 134Q100 145 128 134L129 140.6Q100 152 70 140.6Z",
++};
++/** Pearls along the belt, clear of its shell. */
++const strung = (k: Kit, spots: readonly number[], middle = 100) =>
++  spots
++    .map((x, i) =>
++      pearl(
++        k,
++        `belt${i}`,
++        x,
++        +(143.6 - ((x - middle) * (x - middle)) / 160).toFixed(1),
++        2.2,
++      ),
++    )
++    .join("");
++/** Strings that hang from the shell, a pearl drop at the end of each. */
++const drops = (k: Kit) =>
++  goldLine("M-6 3Q-8 9 -7 13M0 4V17M6 3Q8 9 7 13", 1.3) +
++  pearl(k, "d1", -7, 14, 2.3) +
++  pearl(k, "d2", 0, 18, 3) +
++  pearl(k, "d3", 7, 14, 2.3);
++const buckle = (k: Kit, at: string) =>
++  group(
++    drops(k) +
++      group(
++        scallop(k, "buckle", { tall: 15, wide: 12, ribs: 5, spread: 84 }),
++        "translate(0 6)",
++      ),
++    at,
++  );
++/** Under the gown's edge: from the front a pair, in profile the near one. */
++export const hipFins = (k: Kit, dir: TailorView["dir"]) =>
++  dir === "left"
++    ? group(fin(k, "fn"), "translate(-4 0)")
++    : fin(k, "fr") + mirrored(fin(k, "fl"));
++export const belt = (k: Kit, dir: TailorView["dir"]) =>
++  goldwork(
++    k,
++    "belt",
++    BELT[dir === "left" ? "left" : "round"],
++    [68, 134, 132, 148],
++  ) +
++  strung(k, dir === "left" ? [98, 109, 120] : [73, 83, 117, 127]) +
++  buckle(
++    k,
++    dir === "left" ? "translate(82 142) scale(.76 .95)" : "translate(100 143)",
++  );
+diff --git a/apps/client/src/skins/tailored/goldmend/tidefin/index.ts b/apps/client/src/skins/tailored/goldmend/tidefin/index.ts
+index 9ac9a2f0..1b5549c9 100644
+--- a/apps/client/src/skins/tailored/goldmend/tidefin/index.ts
++++ b/apps/client/src/skins/tailored/goldmend/tidefin/index.ts
+@@ -22,7 +22,8 @@ const SLEEVE: SleeveCut = {
+  * shoulder, a shell and pearls for a diadem, and the Tide Ewer, a conch that
+  * never runs dry. Its own blade stays ashore.
+  *
+- * - Stage I: the gown, the diadem, the ewer.
++ * - Stage I: the gown with its silk fins and belt of pearls, the diadem, the
++ *   ewer.
+  * - Stage II: its halo, a second wave on the shoulders, a train of sea-blue silk.
+  * - Stage III: the great shell it was born in open behind it, spray on the
+  *   halo.
+diff --git a/apps/client/src/skins/tailored/goldmend/tidefin/robe.ts b/apps/client/src/skins/tailored/goldmend/tidefin/robe.ts
+index a2b289a3..9444e97a 100644
+--- a/apps/client/src/skins/tailored/goldmend/tidefin/robe.ts
++++ b/apps/client/src/skins/tailored/goldmend/tidefin/robe.ts
+@@ -6,6 +6,7 @@ import type { Kit, Piece, TailorView } from "../../types";
+ import { goldCollar, heartOf } from "../../vestment/mantle";
+ import { gloss, goldLine, tile } from "../../vestment/porcelain";
+ import { pleatedRobe } from "../../vestment/robe";
++import { belt, hipFins } from "./hips";
+ import { scallop } from "./scallop";
+ import { FOAM, SEA, pearl, WARE } from "./ware";
+ 
+@@ -62,6 +63,7 @@ export const gown =
+     const cut = dir === "left" ? "left" : "round";
+     return (
+       pleatedRobe(k, dir, FOAM, WARE.glaze) +
++      (dir === "left" ? "" : hipFins(k, dir)) +
+       tile(k, "gown", GOWN[cut], WARE, {
+         span: [72, 116, 130, 158],
+         rim: 1.3,
+@@ -82,7 +84,9 @@ export const gown =
+           ) +
+           line(EDGE[cut], "#ffffff", 5) +
+           goldLine(EDGE[cut], 2.2),
+-      })
++      }) +
++      (dir === "left" ? hipFins(k, dir) : "") +
++      belt(k, dir)
+     );
+   };
+ 
 diff --git a/apps/client/src/skins/tailored/halcyra-wings.ts b/apps/client/src/skins/tailored/halcyra-wings.ts
 new file mode 100644
 index 00000000..c12597bd
