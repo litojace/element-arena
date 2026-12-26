@@ -8,9 +8,9 @@ import { songFrom } from "./beats";
 import type { Reel } from "./reel";
 
 /** Frames of each take, and where Terradon crosses the line in the last. */
-const START = 96,
-  TRUCK = 72,
-  LAP = 148,
+const START = 129,
+  TRUCK = 101,
+  LAP = 170,
   WINS = 98;
 
 export const BOBA_EDITS: Record<string, Reel> = {
@@ -25,8 +25,8 @@ export const BOBA_EDITS: Record<string, Reel> = {
     ],
     // In one place, on the grass at the top; the race needs no words.
     lines: [
-      { text: "TOO SLOW?", on: [0, 0], after: 1.65, stays: 1.5, top: 272 },
-      { text: "GRAB A BOBA.", on: [1, 1], after: 0.15, stays: 1.8, top: 272 },
+      { text: "TOO SLOW?", on: [0, 0], after: 2.65, stays: 1.6, top: 272 },
+      { text: "GRAB A BOBA.", on: [1, 1], after: 0.25, stays: 1.8, top: 272 },
     ],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },

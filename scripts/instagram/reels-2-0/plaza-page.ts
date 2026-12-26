@@ -184,7 +184,7 @@ export async function gather(page: Page, scene: PlazaScene) {
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
   const watch = [x - ASIDE, y];
   await page.evaluate(
-    ({ people, watch, tod, ball, pitch, you }) => {
+    ({ people, watch, tod, ball, pitch, you, bubbles }) => {
       const w = window as any,
         world = w.__plazaWorld;
       w.__plaza.setTod(tod);
@@ -209,6 +209,7 @@ export async function gather(page: Page, scene: PlazaScene) {
         );
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
       }
+      w.__plazaBubbles = !!bubbles;
       w.__plazaYou = you ? world.profileOf(you).id : null;
       // The Plaza would send its own townsfolk in, in outfits.
       world.syncFolk = () => {};
@@ -227,6 +228,7 @@ export async function gather(page: Page, scene: PlazaScene) {
       ball: scene.ball,
       pitch: scene.pitch,
       you: scene.you,
+      bubbles: scene.bubbles,
     },
   );
 }

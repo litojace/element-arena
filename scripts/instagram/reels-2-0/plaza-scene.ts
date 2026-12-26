@@ -80,6 +80,8 @@ export type PlazaScene = {
   pitch?: true;
   /** Our people drawn where they are now, not a moment in the past. */
   now?: true;
+  /** The bubble over whoever plays an emote shows. */
+  bubbles?: true;
   /** Whose screen it is: the gold ring lies under them, as under yours. */
   you?: string;
   /** What the game leaves to chance is drawn from this. */

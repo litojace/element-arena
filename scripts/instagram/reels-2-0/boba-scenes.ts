@@ -17,9 +17,10 @@ const INSIDE = 0.28;
 const OUTSIDE = 0.74;
 
 export const BOBA_SCENES: Record<string, PlazaScene> = {
-  // The start line: Astrabun is off with a dash, Terradon trips.
+  // The start line, a breath, and off: Astrabun with a dash. Terradon trips
+  // on the first hurdle and stands there while Astrabun runs away.
   "boba-start": {
-    seconds: 3.6,
+    seconds: 4.4,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
@@ -31,44 +32,53 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         character: "astrabun",
         from: on(-99, OUTSIDE),
         deeds: [
-          { at: 0.25, lap: OUTSIDE },
-          { at: 0.7, dash: true },
+          { at: 0.7, lap: OUTSIDE },
+          { at: 1.15, dash: true },
+          // Past the hurdle it cuts in, clear of the apple tree.
+          { at: 2.3, lap: 0.45 },
         ],
       },
       {
         id: "slow",
         character: "terradon",
         from: on(-108, INSIDE),
-        deeds: [{ at: 0.45, lap: INSIDE, trips: [0] }],
+        deeds: [
+          { at: 0.9, lap: INSIDE, trips: [0] },
+          { at: 2.65, walk: on(-21, INSIDE) },
+        ],
       },
     ],
     look: {
       watchedFrom: [1500, 1200],
       moves: [
         { at: -1, on: [560, 770], zoom: 1.15 },
-        { at: 0.6, on: ["slow", "fast"], off: [0, 40], zoom: 1 },
-        { at: 2.1, on: ["slow"], off: [30, 40], zoom: 1.2 },
+        { at: 1, on: ["slow", "fast"], off: [0, 40], zoom: 1.05 },
+        // Still on the first hurdle, with plain grass above for the line.
+        { at: 1.7, on: [812, 806], zoom: 1.3 },
       ],
     },
   },
-  // The truck: a Volt Boba, the bolts, and off, back the way it came.
+  // The truck: up to the counter, a Volt Boba, the bolts, a hop, a cool
+  // face, and off, back the way it came.
   "boba-truck": {
-    seconds: 3,
-    warm: 0.3,
+    seconds: 3.7,
+    warm: 0.1,
     tod: 0.42,
     seed: 3,
     now: true,
     you: "slow",
+    bubbles: true,
     people: [
       {
         id: "slow",
         character: "terradon",
-        from: [PLAZA_CAFE.x - 210, PLAZA_CAFE.y + 112],
+        from: [PLAZA_CAFE.x - 215, PLAZA_CAFE.y + 118],
         deeds: [
-          { at: -0.3, walk: [PLAZA_CAFE.x - 62, PLAZA_CAFE.y + 92] },
-          { at: 1, boba: true },
-          { at: 1.25, jump: true },
-          { at: 2, walk: [PLAZA_CAFE.x - 800, PLAZA_CAFE.y + 130] },
+          { at: -0.1, walk: [PLAZA_CAFE.x - 42, PLAZA_CAFE.y + 62] },
+          { at: 1.15, boba: true },
+          { at: 1.45, jump: true },
+          { at: 2.15, emote: "😎" },
+          { at: 3.05, walk: [PLAZA_CAFE.x - 800, PLAZA_CAFE.y + 130] },
         ],
       },
     ],
@@ -82,7 +92,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
   // The last half of the lap: caught at the last hurdle, first over the
   // line, and a hop for the one who comes in second.
   "boba-lap": {
-    seconds: 5.6,
+    seconds: 5.9,
     warm: 0.4,
     tod: 0.42,
     seed: 3,
@@ -116,7 +126,8 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
       // Plaza stops sending the one who falls behind.
       watchedFrom: [1420, 700],
       moves: [
-        { at: -1, on: ["slow", "fast"], off: [0, 20] },
+        { at: -1, on: ["slow", "fast"], zoom: 0.96 },
+        { at: 0.6, on: ["slow", "fast"], zoom: 1.15 },
         { at: 2.7, on: [555, 770], zoom: 1.15 },
       ],
     },
