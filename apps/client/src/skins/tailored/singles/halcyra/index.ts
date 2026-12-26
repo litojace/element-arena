@@ -175,10 +175,10 @@ const headband = (k: Kit, dir: RedesignView) => {
   return (
     path(
       `${smooth(edges(0), false)}${smooth(foot, false).replace("M", "L")}Z`,
-      CRIMSON.base,
+      PAPER.base,
       ` stroke="${INK}" stroke-width="1.8"`,
     ) +
-    line(smooth(edges(0.4).slice(1, -1), false), PAPER.base, 1.6) +
+    line(smooth(edges(0.4).slice(1, -1), false), CRIMSON.base, 2) +
     (dir === "up" ? "" : group(crane(k), CRANE[dir]))
   );
 };

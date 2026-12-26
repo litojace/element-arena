@@ -13,7 +13,7 @@ import type { Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { softGlow } from "../../grand-prix/props/soft-glow";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import { openVest } from "../../stars-stripes/props/open-vest";
+import { frontOf, openVest } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume } from "../../types";
 import { caped, capeOn } from "../props/cape";
 import { onSkull } from "../props/on-skull";
@@ -51,7 +51,7 @@ const gown = (k: Kit, dir: RedesignView) =>
       line(on.level(161), NIGHT.base, 5) + line(on.level(158), LIGHTS[1], 1.3),
   });
 
-const HEM = 146;
+const HEM = 134;
 /** One curtain of light woven across the shawl, waving as an aurora does. */
 const curtain = (
   on: Drape,
@@ -68,31 +68,37 @@ const curtain = (
     }),
     false,
   );
+/** Half the shawl's opening at the neck and at the hem, round the body. */
+const OPEN = [0.02, 0.3] as const;
+/** Its fringe, thread by thread along each side of the hem, none in the opening. */
+const fringeOf = (on: Drape, dir: RedesignView) => {
+  const c = frontOf(dir),
+    [from, to] = [on.spot(-1, HEM).x + 2, on.spot(1, HEM).x - 2],
+    middle = (from + to) / 2,
+    half = (to - from) / 2 + 2;
+  const threads: string[] = [];
+  for (let x = from; x <= to; x += 4) {
+    // The hem goes round, so across it equal steps are equal in x.
+    const u = (Math.asin((x - middle) / half) * 2) / Math.PI,
+      at = on.spot(u, HEM + 1);
+    if (dir === "up" || Math.abs(at.x - on.spot(c, HEM).x) > half * 0.46)
+      threads.push(`M${at.x.toFixed(1)} ${at.y.toFixed(1)}v5`);
+  }
+  return threads.join("");
+};
 const shawl = (k: Kit, dir: RedesignView) => {
-  const on = capeOn(dir);
-  const fringe = on
-    .along(HEM + 1)
-    .flatMap(([x, y], i, all): Pt[] => {
-      const next = all[i + 1];
-      return next
-        ? [0, 0.33, 0.67].map((t): Pt => [
-            x + (next[0] - x) * t,
-            y + (next[1] - y) * t,
-          ])
-        : [[x, y]];
-    })
-    .map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}v5`)
-    .join("");
+  const on = capeOn(dir),
+    fringe = fringeOf(on, dir);
   return (
     line(fringe, INK, 3.6) +
     line(fringe, NIGHT.light, 1.5) +
     openVest(k, dir, on, {
       cloth: NIGHT,
       hem: HEM,
-      gap: [0.02, 0.3],
+      gap: OPEN,
       sewnOn: (_, u0, u1) =>
         LIGHTS.map((color, i) => {
-          const d = curtain(on, u0, u1, 141 - i * 8.4, i * 1.4);
+          const d = curtain(on, u0, u1, 129.4 - i * 6.6, i * 1.4);
           return (
             group(line(d, color, 7, 0.3), "translate(0 -2.4)") +
             line(d, color, 3) +

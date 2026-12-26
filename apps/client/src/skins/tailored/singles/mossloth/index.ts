@@ -16,7 +16,7 @@ import { strip } from "../../grand-prix/props/panel";
 import { standCollar } from "../../grand-prix/props/race-suit";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { bonsai } from "./bonsai";
 
@@ -68,7 +68,7 @@ const shears =
   dot(0, 10, 1.3, 1.3, "#ffffff");
 const SHEARS: Record<RedesignView, string> = {
   down: "translate(122 146) scale(.84)",
-  left: "translate(110 146) scale(.84)",
+  left: "translate(119 146) scale(.84)",
   up: "translate(78 146) scale(.84)",
 };
 const clothes = (k: Kit, dir: RedesignView) => {
@@ -111,15 +111,15 @@ export const BONSAI_KEEPER: TailoredCostume = {
     return {
       ...trousersOf(dir, INDIGO),
       ...sleeves(view),
-      body: { over: (k) => clothes(k, dir) },
+      body: { over: (k) => seatOf(k, dir, INDIGO) + clothes(k, dir) },
       flame: {
         keep: "",
         over: (k) =>
           group(
             bonsai(k),
             dir === "up"
-              ? "translate(100 54) scale(-1 1)"
-              : `translate(${dir === "left" ? 99 : 100} 54)`,
+              ? "translate(100 55) scale(-.88 .88)"
+              : `translate(${dir === "left" ? 99 : 100} 55) scale(.88)`,
           ),
       },
     };

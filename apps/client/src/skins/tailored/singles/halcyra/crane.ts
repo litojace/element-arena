@@ -7,13 +7,13 @@ const face = (d: string, color: string) =>
   path(d, color, ` stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"`);
 /** A folded paper crane, sitting on (0, 0), its head to the viewer's left. */
 export const crane = (k: Kit) =>
-  softGlow(k, "crane", "#fff2dc", [0, -10, 21], 1) +
-  // Tail and neck, then the far wing, the body and the near wing.
-  face("M4 -2L19 -14L9 -1Z", "#e9dfd2") +
-  face("M-4 -2L-13 -15L-20 -11L-14 -11.6L-8 -1Z", "#ffffff") +
-  flat("M-13 -15L-20 -11L-14.6 -11.8Z", "#e0262f") +
-  face("M-2 -5L8 -25L7 -4Z", "#d9cdbf") +
-  face("M-9 -2L0 -7L10 -2L0 4Z", "#fffaf2") +
-  face("M-5 -4L-3 -27L6 -3L0 1Z", "#ffffff") +
-  flat("M-3 -27L6 -3L.4 .4Z", "#e0262f") +
-  line("M-3 -27L.4 .4", INK, 1.1);
+  softGlow(k, "crane", "#fff2dc", [0, -9, 23], 1) +
+  // Tail and the far wing, then neck and head, the body and the near wing.
+  face("M5 -3L23 -13L10 1Z", "#a81c28") +
+  face("M-3 -5L-2 -19L6 -5Z", "#8a1422") +
+  face("M-5 0L-18 -18L-26 -11L-18.6 -12.4L-9 3Z", "#ff6a62") +
+  flat("M-18 -18L-26 -11L-19.4 -12.6Z", "#fff6ea") +
+  face("M-10 -1L-2 -7L11 -3L1 6Z", "#e0262f") +
+  face("M-5 -5L13 -25L9 -3L1 3Z", "#ff5750") +
+  flat("M13 -25L9 -3L1 3Z", "#c4202c") +
+  line("M13 -25L1 3", INK, 1.1);

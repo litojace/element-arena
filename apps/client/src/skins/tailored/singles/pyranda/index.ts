@@ -17,7 +17,7 @@ import { foldedSleeves } from "../../folded-sleeves";
 import { softGlow } from "../../grand-prix/props/soft-glow";
 import { closeCap, type CloseCap } from "../../stars-stripes/props/close-cap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 
 const INK = "#3e1a10";
@@ -95,7 +95,7 @@ const sleeves = foldedSleeves({
   cut: {
     fabric: WOOL,
     ink: INK,
-    ease: [3, 3.6, 3.6],
+    ease: [2.6, 2.8, 3],
     cuff: { fabric: RUST, share: 0.2, line: RUST.deep },
   },
   wrist: 0.6,
@@ -107,9 +107,9 @@ const sleeves = foldedSleeves({
 const HAT: CloseCap = {
   head: "pyranda",
   cloth: RUST,
-  brow: 68,
-  nape: 76,
-  top: 43,
+  brow: 64,
+  nape: 71,
+  top: 41,
   past: 1,
   full: 0.56,
   worn: (_, on) => {
@@ -134,47 +134,54 @@ const HAT: CloseCap = {
 const bobble = (x: number) => {
   const tufts = Array.from({ length: 8 }, (_, i) => {
     const a = (i * Math.PI) / 4;
-    return [x + Math.cos(a) * 5.4, 39 + Math.sin(a) * 5] as const;
+    return [x + Math.cos(a) * 5.4, 37 + Math.sin(a) * 5] as const;
   });
   return (
     tufts.map(([a, b]) => dot(a, b, 4.6, 4.6, INK)).join("") +
     tufts.map(([a, b]) => dot(a, b, 3, 3, WOOL.deep)).join("") +
-    dot(x, 38.6, 6.4, 6, WOOL.base) +
-    dot(x - 1.8, 36.4, 2.6, 2.2, "#ffffff", 0.9)
+    dot(x, 36.6, 6.4, 6, WOOL.base) +
+    dot(x - 1.8, 34.4, 2.6, 2.2, "#ffffff", 0.9)
   );
 };
 const hat = (k: Kit, dir: RedesignView) =>
   closeCap(k, dir, HAT) + bobble(dir === "left" ? 97 : 100);
 
-/** An enamel mug, its cocoa to the brim with one marshmallow; its middle at (0, 0). */
+/** A stout enamel mug, its cocoa to the brim and two marshmallows in it; its middle at (0, 0). Its handle is turned to us, between the paws. */
+const EAR = "M1 -3.4Q2 2.6 1 8.4";
 const mug = (k: Kit) =>
-  line("M11 -6Q21 -7 19 3Q17 10 10 8", INK, 6.4) +
-  line("M11 -6Q21 -7 19 3Q17 10 10 8", "#f3e4d0", 3.2) +
   k.form(
-    "M-13 -11H13L11.4 12Q0 16 -11.4 12Z",
+    "M-14.6 -10Q-17 3 -11 12.6Q0 16 11 12.6Q17 3 14.6 -10Z",
     k.linear(
       "mug",
-      [-13, 0, 13, 0],
+      [-15, 0, 15, 0],
       [
-        [0, "#ffe9d2"],
-        [0.35, "#fffaf2"],
-        [1, "#cda98a"],
+        [0, "#ff9a74"],
+        [0.32, "#c94a2c"],
+        [1, "#7a2412"],
       ],
     ),
-    line("M-12 0Q0 3.4 12 0", RUST.base, 4),
+    line("M-16 1Q0 6.4 16 1", "#fff0dc", 3.6) +
+      flat(
+        "M-11.6 -6Q-12.6 1 -9.8 7L-7.4 6.6Q-9.6 0 -8.8 -5.6Z",
+        "#ffffff",
+        0.5,
+      ),
   ) +
-  dot(0, -11, 14, 4.8, INK) +
-  dot(0, -11.2, 12.4, 3.6, "#fff6ea") +
-  dot(0, -10.8, 10.6, 2.8, "#7a3b1e") +
-  softGlow(k, "cocoa", "#ffc27a", [0, -13, 18], 1, 0.62) +
+  line(EAR, INK, 6.6) +
+  line(EAR, "#e06a48", 3.6) +
+  dot(0, -10, 15.8, 5.4, INK) +
+  dot(0, -10.2, 14.2, 4.2, "#fff0dc") +
+  dot(0, -9.8, 12.2, 3.2, "#7a3b1e") +
+  softGlow(k, "cocoa", "#ffd29a", [0, -13, 21], 1, 0.7) +
   path(
-    "M-5 -14.4L1 -15.4L3 -12L-3 -10.8Z",
-    "#fffdf6",
-    ` stroke="${INK}" stroke-width="1.2"`,
-  );
+    "M-6.4 -13Q-6 -14.6 -4 -14.6L1.4 -14Q3 -13.6 2.8 -12L2.4 -9.6Q2 -8.4 .4 -8.6L-5 -9.4Q-6.6 -9.8 -6.4 -11.4Z",
+    "#fffaf0",
+    ` stroke="${INK}" stroke-width="1.3"`,
+  ) +
+  line("M-5.4 -12.2L1.8 -11.4", "#d9b795", 1);
 const HELD: Record<"down" | "left", string> = {
-  down: "translate(100 140)",
-  left: "translate(77 140) scale(.88 1)",
+  down: "translate(100 137)",
+  left: "translate(76 137) scale(.88 1)",
 };
 const cocoa = (dir: "down" | "left") => (k: Kit) =>
   heldUp(slungProp("mug", group(mug(k), HELD[dir])));
@@ -195,7 +202,7 @@ export const FIRESIDE_KNIT: TailoredCostume = {
           under: (k: Kit) => cocoa(dir)(k) + (worn.armR?.under?.(k) ?? ""),
         },
       }),
-      body: { over: (k) => sweater(k, dir) },
+      body: { over: (k) => seatOf(k, dir, CORD) + sweater(k, dir) },
       flame: { over: (k) => hat(k, dir) },
     };
   },

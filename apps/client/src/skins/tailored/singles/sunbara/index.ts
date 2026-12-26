@@ -20,7 +20,13 @@ import { clothFill, fabric } from "../../fabric";
 import { fold, headShade, stitches } from "../../folds";
 import { strip } from "../../grand-prix/props/panel";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import type { Kit, TailoredCostume } from "../../types";
+import { holding } from "../../holding";
+import type {
+  Kit,
+  TailoredCostume,
+  TailoredLayers,
+  TailorView,
+} from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { leaf, sunflower } from "./sunflower";
 
@@ -128,34 +134,54 @@ const seed = (x: number, y: number, turn: number) =>
       line("M0 -2V1.6", "#e8dcc4", 0.9),
     `translate(${x} ${y}) rotate(${turn})`,
   );
-/** A small cloth sack, its neck rolled open, full of striped seeds; its foot at (0, 0). */
+/** A small cloth sack tied at the neck, its mouth full of striped seeds; its foot at (0, 0). */
 const sack = (k: Kit) =>
   k.form(
-    "M-13 -21Q-18 -8 -15 -1Q0 4 15 -1Q18 -8 13 -21Z",
-    clothFill(k, "sack", SACK, [-15, -18, 15, 0]),
-    line("M-8 -16Q-10 -8 -8 -2M8 -16Q9 -8 7 -2", SACK.deep, 1.6, 0.7),
+    "M-9 -17Q-21 -11 -19.6 -2Q-19 3 -10 3.4Q0 5 10 3.4Q19 3 19.6 -2Q21 -11 9 -17Z",
+    clothFill(k, "sack", SACK, [-18, -14, 18, 2]),
+    line(
+      "M-6 -16Q-12 -10 -13 -3M0 -16Q-1 -9 -1 -3M6 -16Q11 -10 13 -4",
+      SACK.deep,
+      1.6,
+      0.7,
+    ) +
+      flat("M3 -8L11 -9L12 -1L4 0Z", GREEN.base) +
+      stitches("M4.2 -7L10.4 -7.8L11 -2L5 -1Z", GREEN.light, 0.9),
   ) +
-  dot(0, -22, 15, 5.6, INK) +
-  dot(0, -22.2, 13.4, 4.2, SACK.light) +
-  dot(0, -22, 11, 3.2, "#5a4028") +
-  seed(-6, -23, 70) +
-  seed(0, -24.4, 20) +
-  seed(6, -23, -60) +
-  seed(-1.6, -21.4, 100) +
-  seed(3.6, -21, 40);
+  // Above the string the cloth opens again, over the paws.
+  k.form(
+    "M-8.6 -17Q-13 -20 -15 -25Q-8 -27.4 0 -26.6Q8 -27.4 15 -25Q13 -20 8.6 -17Q0 -14.6 -8.6 -17Z",
+    clothFill(k, "mouth", SACK, [-14, -26, 14, -17]),
+    line("M-7 -18L-9 -24M0 -17V-24M7 -18L9 -24", SACK.deep, 1.3, 0.7),
+  ) +
+  line("M-9 -17.4Q0 -14.8 9 -17.4", INK, 4.6) +
+  line("M-9 -17.6Q0 -15 9 -17.6", GREEN.light, 2.2) +
+  dot(0, -26, 13.4, 4, INK) +
+  dot(0, -26.6, 11.8, 3.6, "#5a4028") +
+  seed(-6, -27.6, 70) +
+  seed(0, -29, 20) +
+  seed(6, -27.6, -60) +
+  seed(-1.6, -26, 100) +
+  seed(3.6, -25.6, 40);
 const HELD = {
-  down: "translate(100 159)",
+  down: "translate(100 163) scale(.88)",
   left: "translate(76 159) scale(.86 1)",
 };
 const bag = (dir: "down" | "left") => (k: Kit) =>
   heldUp(slungProp("sack", group(sack(k), HELD[dir])));
 
+/** From the front it goes with the paw that stays on it. */
+const offered = ({ dir, arms }: TailorView): TailoredLayers =>
+  dir === "down" && arms === "rest" ? { armL: { under: bag(dir) } } : {};
+
 const FLOWER: Record<RedesignView, string> = {
   down: "translate(118 48)",
   left: "translate(108 48) scale(.94 1)",
-  up: "translate(82 48)",
+  up: "translate(80 44)",
 };
+/** From behind it shows past the crown, on its far side. */
 const hat = (k: Kit, dir: RedesignView) =>
+  (dir === "up" ? group(sunflower(k), FLOWER.up) : "") +
   strawHat(k, dir, {
     head: "sunbara",
     straw: STRAW,
@@ -183,10 +209,10 @@ export const SUNFLOWER: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
     return {
-      ...sleeves(view),
+      ...holding(sleeves(view), offered(view)),
       body: {
         keep: CUT[sideOf(dir)],
-        over: (k) => shirt(k, dir) + (dir === "up" ? "" : bag(dir)(k)),
+        over: (k) => shirt(k, dir) + (dir === "left" ? bag(dir)(k) : ""),
       },
       flame: { keep: "", over: (k) => hat(k, dir) },
     };

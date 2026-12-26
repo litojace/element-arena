@@ -12,7 +12,7 @@ import { fabric } from "../../fabric";
 import { softGlow } from "../../grand-prix/props/soft-glow";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { crystal, type CrystalTones } from "../props/crystal";
 import { furTrim } from "../props/fur-trim";
@@ -73,7 +73,7 @@ const COLLAR: Record<RedesignView, readonly Pt[]> = {
 };
 /** The crystal through its loop, holding the parka closed. */
 const toggle = (k: Kit) =>
-  softGlow(k, "toggle", "#e2fbff", [0, 0, 18], 1) +
+  softGlow(k, "toggle", "#f4feff", [0, 0, 23], 1) +
   line("M-10 0H10", INK, 5) +
   line("M-10 0H10", NAVY.base, 2.8) +
   group(crystal(ICE, [0, 9], 19, 9), "rotate(8)");
@@ -182,7 +182,7 @@ export const GLACIER: TailoredCostume = {
     return {
       ...trousersOf(dir, NAVY),
       ...sleeves(view),
-      body: { over: (k) => parka(k, dir) },
+      body: { over: (k) => seatOf(k, dir, NAVY) + parka(k, dir) },
       flame: { keep: "", over: () => crown(dir) },
     };
   },

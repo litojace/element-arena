@@ -19,7 +19,7 @@ import { sleevesPawOut } from "../../paw-out";
 import { belt } from "../../stars-stripes/props/belt";
 import { closeCap, type CloseCap } from "../../stars-stripes/props/close-cap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { pawFur } from "../props/paw-fur";
 import { pail } from "./pail";
@@ -73,9 +73,9 @@ const jacket = (k: Kit, dir: RedesignView) => {
 const CAP: CloseCap = {
   head: "pangrove",
   cloth: MOSS,
-  brow: 64,
-  nape: 72,
-  top: 46,
+  brow: 62,
+  nape: 65,
+  top: 43,
   past: 0.8,
   full: 0.5,
   worn: (_, on) =>
@@ -107,7 +107,7 @@ const cap = (k: Kit, dir: RedesignView) => {
       return `M${px} ${py - 2}Q${px + 1} ${py + 5} ${(px + x) / 2} ${(py + y) / 2 + 8}Q${x - 1} ${y + 5} ${x} ${y - 2}Z`;
     })
     .join("");
-  const stalk = `M${middle} 48Q${middle - 1} 40 ${middle + 5} 34`;
+  const stalk = `M${middle} 45Q${middle - 1} 37 ${middle + 5} 31`;
   return (
     path(
       points,
@@ -138,7 +138,7 @@ export const GOLDEN_SAP: TailoredCostume = {
     return {
       ...trousersOf(dir, BARK, true),
       ...holding(sleeves(view), carried(view)),
-      body: { over: (k) => jacket(k, dir) },
+      body: { over: (k) => seatOf(k, dir, BARK) + jacket(k, dir) },
       flame: { keep: "", over: (k) => cap(k, dir) },
     };
   },

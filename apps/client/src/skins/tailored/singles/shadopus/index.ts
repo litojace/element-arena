@@ -1,11 +1,4 @@
-import {
-  dot,
-  group,
-  line,
-  path,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import {
   FAR_REACH,
   NEAR_REACH,
@@ -18,10 +11,11 @@ import { stitches } from "../../folds";
 import { softGlow } from "../../grand-prix/props/soft-glow";
 import { endingAt, type SleevedArm } from "../../pair-of-sleeves";
 import { otherArm, sleeved, type SleeveCut } from "../../sleeve";
-import { closeCap, type CloseCap } from "../../stars-stripes/props/close-cap";
 import { openVest } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { caped, capeOn } from "../props/cape";
+import { bareFace } from "./face";
+import { hood } from "./hood";
 
 const INK = "#060a1e";
 const OILSKIN = fabric("silk", "#23566a", {
@@ -73,9 +67,9 @@ const net = () => {
   );
 };
 const NET: Record<RedesignView, string> = {
-  down: "translate(78 146) scale(.9)",
-  left: "translate(94 146)",
-  up: "translate(122 146) scale(.9)",
+  down: "translate(80 148)",
+  left: "translate(112 148)",
+  up: "translate(120 148)",
 };
 const jersey = (k: Kit, dir: RedesignView) => {
   const on = SHIRT.on[sideOf(dir)];
@@ -94,7 +88,7 @@ const jersey = (k: Kit, dir: RedesignView) => {
     }) + group(net(), NET[dir])
   );
 };
-const CAPE_HEM = 141;
+const CAPE_HEM = 138;
 const cape = (k: Kit, dir: RedesignView) =>
   openVest(k, dir, capeOn(dir), {
     cloth: OILSKIN,
@@ -113,27 +107,13 @@ const cape = (k: Kit, dir: RedesignView) =>
         `translate(${dir === "left" ? 84 : 100} 121)`,
       ));
 
-/** The hood of the same oilskin, close on the head and low at the nape. */
-const HOOD: CloseCap = {
-  head: "shadopus",
-  cloth: OILSKIN,
-  brow: 66,
-  nape: 92,
-  top: 33,
-  past: 2,
-  full: 0.5,
-  worn: (_, on) => {
-    const edge = smooth(
-      on.edge.map(([x, y]): Pt => [x, y - 2]),
-      false,
-    );
-    return (
-      line(smooth(on.rib(0), false), OILSKIN.deep, 2, 0.8) +
-      line(edge, INK, 8.4) +
-      line(edge, EDGE, 5.4) +
-      line(edge, "#ffffff", 1.1, 0.7)
-    );
-  },
+/** The skin's own colors, for the face its hood leaves open. */
+const FACE = {
+  light: "#6a7aa8",
+  mid: "#1e2a5a",
+  dark: INK,
+  glow: "#5ff8e0",
+  accent: "#02040e",
 };
 /** The lure, bent forward over the brow from the top of the hood. */
 const LURE = {
@@ -183,7 +163,13 @@ export const ANGLERLIGHT: TailoredCostume = {
         (k) => jersey(k, dir),
         (k) => cape(k, dir),
       ),
-      flame: { keep: "", over: (k) => closeCap(k, dir, HOOD) + lure(k, dir) },
+      head: {
+        keep: "",
+        over: (k) =>
+          (dir === "up" ? "" : bareFace(k, dir, FACE)) +
+          hood(k, dir, { cloth: OILSKIN, ink: INK, edge: EDGE }),
+      },
+      flame: { keep: "", over: (k) => lure(k, dir) },
     };
   },
 };

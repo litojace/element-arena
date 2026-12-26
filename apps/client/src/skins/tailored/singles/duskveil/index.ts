@@ -1,4 +1,5 @@
-import { flat, group, line } from "../../../../champion-redesign/kit";
+import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
+import { DUSKVEIL_HOOD } from "../../../../champion-redesign/plush/duskveil";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold } from "../../folds";
@@ -14,7 +15,11 @@ const LINEN = fabric("cotton", "#eadbc4", {
   WAX = { lit: "#ffffff", base: "#fff8e8", deep: "#dcc6a4" },
   BRASS = { lit: "#ffeeb0", base: "#dda63e", deep: "#8a5a20" };
 
-/** Wax run down from one line: each run its own length, a drop at its end. */
+/**
+ * Wax run down from one line, which goes from the viewer's right to the left:
+ * each run its own length, from the left, a drop at its end, and an arch
+ * between it and the next.
+ */
 const runs = (
   k: Kit,
   name: string,
@@ -23,10 +28,16 @@ const runs = (
   foot: number,
 ) => {
   const edge = drops
-    .map(
-      ([x, y, r]) =>
-        `L${x - r} ${foot}L${x - r} ${y - r}Q${x - r} ${y + r * 0.7} ${x} ${y + r * 0.7}Q${x + r} ${y + r * 0.7} ${x + r} ${y - r}L${x + r} ${foot}`,
-    )
+    .map(([x, y, r], i) => {
+      const last = drops[i - 1],
+        from = last && last[0] + last[2];
+      return (
+        (from === undefined
+          ? `L${x - r} ${foot}`
+          : `Q${(from + x - r) / 2} ${foot - 5} ${x - r} ${foot}`) +
+        `L${x - r} ${y - r}Q${x - r} ${y + r * 0.7} ${x} ${y + r * 0.7}Q${x + r} ${y + r * 0.7} ${x + r} ${y - r}L${x + r} ${foot}`
+      );
+    })
     .join("");
   return k.form(
     `${top}${edge}Z`,
@@ -46,41 +57,36 @@ const runs = (
       .join(""),
   );
 };
-/** Down the hood from its tip, as from the front; from behind it is turned over. */
+/** How far down each drop has run, from the viewer's left. */
+const DROPS: Record<"front" | "side", Parameters<typeof runs>[3]> = {
+  front: [
+    [69, 74, 5],
+    [83, 58, 4.4],
+    [97, 63, 5],
+    [111, 58, 4.4],
+    [124, 64, 4.6],
+    [137, 80, 4.6],
+  ],
+  side: [
+    [67, 70, 4.6],
+    [81, 62, 4.6],
+    [94, 58, 4.4],
+    [107, 74, 4.6],
+    [120, 66, 4.6],
+    [132, 84, 4.6],
+  ],
+};
+/** Run down the hood from its tip, inside the hood's own outline. */
 const onHood = (k: Kit, dir: RedesignView) => {
-  const back = dir === "up";
-  const drops: Parameters<typeof runs>[3] = [
-    [126, 62, 5],
-    [114, 54, 4.6],
-    [101, 60, 5],
-    [88, 55, 4.6],
-    [76, 66, 4.6],
-  ];
-  const cap =
-    "M97 -4Q91 14 86 25Q78 36 70 44L71 47L131 47Q124 34 118 25Q113 12 118 1Q108 -9 97 -4Z";
-  const wax = k.form(
-    cap.replace(
-      "L131 47",
-      [...drops]
-        .reverse()
-        .map(
-          ([x, y, r]) =>
-            `L${x - r} 47L${x - r} ${y - r}Q${x - r} ${y + r * 0.7} ${x} ${y + r * 0.7}Q${x + r} ${y + r * 0.7} ${x + r} ${y - r}L${x + r} 47`,
-        )
-        .join("") + "L131 47",
-    ),
-    k.linear(
-      "hoodwax",
-      [74, 20, 130, 40],
-      [
-        [0, WAX.lit],
-        [0.55, WAX.base],
-        [1, WAX.deep],
-      ],
-    ),
-    line("M98 8Q94 24 86 36M80 50V60M92 48V50M104 48V56", "#ffffff", 2, 0.9),
-  );
-  return back ? group(wax, "translate(200 0) scale(-1 1)") : wax;
+  const seen = dir === "left" ? "side" : "front",
+    shape = DUSKVEIL_HOOD[seen];
+  const wax =
+    k.cut(
+      runs(k, "hoodwax", "M160 0H40", DROPS[seen], 48) +
+        line("M99 26Q95 40 82 50", "#ffffff", 2.4, 0.95),
+      shape,
+    ) + k.cut(line(shape, INK, 2.1), "M40 0H160V56H40Z");
+  return dir === "up" ? mirrored(wax) : wax;
 };
 /** The flame at the hood's tip, on its wick. */
 const flame = (k: Kit) =>
@@ -103,10 +109,11 @@ const flame = (k: Kit) =>
       0.95,
     ),
   );
+/** Where the hood's tip bends over. */
 const TIP: Record<RedesignView, string> = {
-  down: "translate(107 -3)",
-  left: "translate(107 -3)",
-  up: "translate(93 -3)",
+  down: "translate(110 13) scale(.62)",
+  left: "translate(105 13) scale(.62)",
+  up: "translate(90 13) scale(.62)",
 };
 
 /** The dish it stands in, worn as a collar: a turned rim, and a ring to carry it by. */
@@ -149,20 +156,20 @@ const robe = (k: Kit, dir: RedesignView) =>
     k,
     dir,
     LINEN,
-    // A last run of wax stands in the folds above the hem.
+    // The wax ran on over the dish and down the robe.
     runs(
       k,
       "hemwax",
-      "M50 146H150",
+      "M150 124H50",
       [
-        [138, 160, 4.4],
-        [124, 154, 4],
-        [111, 163, 4.6],
-        [97, 155, 4],
-        [84, 162, 4.6],
-        [70, 155, 4],
+        [72, 151, 3.8],
+        [85, 163, 4.4],
+        [98, 150, 4],
+        [112, 161, 4.4],
+        [125, 147, 4],
+        [137, 158, 3.8],
       ],
-      150,
+      132,
     ),
   );
 const sleeve: Piece = (k) =>
@@ -188,13 +195,18 @@ const sleeve: Piece = (k) =>
 /** Duskveil "Candlelight": it stays up late so that nobody else has to be in the dark. */
 export const CANDLELIGHT: TailoredCostume = {
   whole: true,
-  heldOff: true,
   headdress: true,
+  onShoulders: true,
   dress: (view) => {
     const { dir } = view;
     return {
       ...wraithSleeves(view, sleeve),
-      body: { over: (k) => robe(k, dir) + dish(k, dir) },
+      ...(dir === "up"
+        ? { body: { over: (k: Kit) => robe(k, dir) + dish(k, dir) } }
+        : {
+            body: { over: (k: Kit) => robe(k, dir) },
+            shoulder: { over: (k: Kit) => dish(k, dir) },
+          }),
       flame: { over: (k) => onHood(k, dir) + group(flame(k), TIP[dir]) },
     };
   },
