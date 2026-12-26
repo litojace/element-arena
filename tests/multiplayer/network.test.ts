@@ -5,6 +5,7 @@ import { AccountError } from "../../apps/server/src/accounts.js";
 import { fakeAccounts } from "../helpers/accounts";
 import {
   CHARACTERS,
+  COURTS_VERSION,
   RULES,
   blankInput,
   maxHealth,
@@ -133,8 +134,8 @@ it("switches practice characters, resets the arena, and optionally removes skill
   client.emit("input", {
     ...blankInput(),
     seq: 1,
-    aimX: 950,
-    aimY: 180,
+    aimX: a.players[1].x,
+    aimY: a.players[1].y,
     skill: 2,
   });
   await wait();
@@ -145,8 +146,8 @@ it("switches practice characters, resets the arena, and optionally removes skill
   client.emit("input", {
     ...blankInput(),
     seq: 2,
-    aimX: 950,
-    aimY: 180,
+    aimX: a.players[1].x,
+    aimY: a.players[1].y,
     skill: 2,
   });
   await wait();
@@ -156,11 +157,13 @@ it("switches practice characters, resets the arena, and optionally removes skill
   expect(a.players[0].character).toBe("tidefin");
   expect(a.players[0].hp).toBe(maxHealth("tidefin", a.mode));
   expect(a.zones).toHaveLength(0);
+  const start = a.players[0].x;
   a.players[0].hp = 12;
   a.players[0].x = 1200;
   await emit(client, "practice-reset");
   expect(a.players[0].hp).toBe(maxHealth("tidefin", a.mode));
-  expect(a.players[0].x).toBe(650);
+  expect(a.players[0].x).toBe(start);
+  expect(start).toBeLessThan(a.players[1].x);
   expect(a.players[0].stats.skills).toBe(0);
   expect((await emit(client, "practice-character", "bogus")).ok).toBe(false);
 });
@@ -620,4 +623,23 @@ it("keeps a player's seat when the account check itself fails, and signs out onl
   await until(() => !one.connected);
   expect(heard).toEqual(["1 access-revoked"]);
   expect(two.connected).toBe(true);
+});
+it("a practice room plays the court its client's build can draw", async () => {
+  const courts = async (version?: number) => {
+    const socket = io(url, {
+      transports: ["websocket"],
+      forceNew: true,
+      reconnection: false,
+      auth: { accessToken: accounts.add().token, courts: version },
+    });
+    clients.push(socket);
+    await new Promise<void>((resolve) => socket.on("connect", resolve));
+    const reply = await emit(socket, "practice", {
+      name: "Tester",
+      character: "voltkit",
+    });
+    return server.rooms.get(reply.code!)!.arenaId;
+  };
+  expect(await courts(COURTS_VERSION)).toBe("tide-pools");
+  expect(await courts()).toBe("classic");
 });

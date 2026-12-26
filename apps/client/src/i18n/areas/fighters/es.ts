@@ -333,6 +333,25 @@ const lines: Lines<typeof fighters> = {
     "Compra piezas en la Tienda o gánalas a los jefes de raid.",
   "fighters.wardrobe.empty": "Compra piezas en la Tienda para ponértelas aquí.",
 
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "Viene con tu skin",
+  "fighters.wardrobe.own.note":
+    "Es la de tu skin. Si eliges otra, saldrá en su lugar.",
+  "fighters.wardrobe.own.instead": "Reemplaza a {own}, que viene con tu skin.",
+  "fighters.scene.void-own-entrance": "Entrada Puerta del Vacío",
+  "fighters.scene.void-own-victory": "Final Gran Espada",
+  "fighters.scene.goldmend-own-entrance": "Entrada Jarrón de Luna",
+  "fighters.scene.goldmend-own-victory": "Final Plato Dorado",
+  "fighters.scene.stars-stripes-own-victory": "Final Estrellas de Fuego",
+  "fighters.scene.wa-no-kokoro-own-victory": "Final Hanabi",
+  "fighters.scene.alma-mexicana-own-victory": "Final Papel Picado",
+  "fighters.scene.sky-pirates-own-victory": "Final Barco del Cielo",
+  "fighters.scene.hua-yun-own-victory": "Final Dragón de Seda",
+  "fighters.scene.hon-viet-own-victory": "Final Títeres de Agua",
+  "fighters.scene.sun-dynasty-own-victory": "Final Sol Alado",
+  "fighters.scene.nova-vanguard-own-victory": "Final Emblema de Héroe",
+  "fighters.scene.arirang-own-victory": "Final Nudo de Seda",
+
   "fighters.cart.aria.one": "Carrito: {n} artículo, {coins} monedas",
   "fighters.cart.aria.other": "Carrito: {n} artículos, {coins} monedas",
   "fighters.cart.title": "Tu carrito",
