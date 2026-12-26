@@ -26,7 +26,7 @@ export interface Stick {
 }
 export const ASIDE: Record<RedesignView, Stick> = {
   down: { foot: [62, 160], top: [24, 76] },
-  left: { foot: [66, 160], top: [20, 80] },
+  left: { foot: [62, 160], top: [14, 82] },
   up: { foot: [138, 160], top: [176, 76] },
 };
 /** Art drawn upright from (0, 0) up, stood on that stick; `long`: its length. */

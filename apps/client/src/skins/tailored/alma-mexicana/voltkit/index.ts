@@ -15,7 +15,7 @@ import { fabric } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { downAt, garment, SHIRT } from "../garment";
 import { ASIDE, heldAside, stood } from "../held";
@@ -176,12 +176,13 @@ export const VOLTKIT: TailoredCostume = {
       body: {
         ...(dir === "left" && { under: () => carried(dir) }),
         over: (k) =>
+          seatOf(k, dir, CREAM) +
           garment(k, dir, {
             cut: SHIRT,
             cloth: BLUE,
             ink: INK,
-            woven: (_, on) => line(stripes(on), "#fdf6e4", 1.7, 0.9),
             sewnOn: (kit, on) =>
+              line(stripes(on), "#fdf6e4", 1.6, 0.85) +
               (dir === "up" ? "" : buttons(on, dir === "left" ? -0.5 : 0)) +
               faja(kit, on, dir, RED, { v: 147, stripe: "#ffd98a" }),
           }) +

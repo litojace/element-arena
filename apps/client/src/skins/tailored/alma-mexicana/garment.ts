@@ -66,6 +66,16 @@ export const GOWN: Cut = {
   },
   hem: 164.4,
 };
+/** Tucked in at the waist, under a skirt's sash. */
+export const BLOUSE: Cut = {
+  shape: {
+    front:
+      "M84 106Q77 112 74 121Q70 132 69 143Q83 149 100 149Q117 149 131 143Q130 132 126 121Q123 112 116 106Z",
+    side: "M86 106Q80 112 76.4 121.6Q72.8 132 72 143Q86 149 101 149Q117 149 131 143Q129.6 131 123 120.6Q119 112 113 106Z",
+  },
+  on: GOWN.on,
+  hem: 143,
+};
 export interface Garment {
   cut: Cut;
   cloth: Fabric;

@@ -49,7 +49,7 @@ export const headKerchief = (
   dir: RedesignView,
   { head, cloth, print, y }: HeadKerchief,
 ) => {
-  const rows = [50.6, 53, 57, 62, y];
+  const rows = [50.6, 53, 57, 62, y - 1.6];
   // Past the head by its own thickness, and over the top of the skull.
   const span = (v: number) => {
     const [a, b] = sides(head, dir, Math.max(54.6, v + 1.4));
@@ -60,7 +60,7 @@ export const headKerchief = (
   const on = drape([
     [50.6, left[0][0], right[0][0], 1],
     [57, left[2][0], right[2][0], 2.4],
-    [y, left[4][0], right[4][0], 4],
+    [y, left[4][0], right[4][0], 5],
   ]);
   const shape = `${smooth([...left].reverse(), false)}${smooth(right, false).replace("M", "L")}${smooth(on.along(y).reverse(), false).replace("M", "L")}Z`;
   const middle = (left[4][0] + right[4][0]) / 2;
@@ -80,7 +80,7 @@ export const headKerchief = (
   const knotAt: Pt = dir === "up" ? [middle, y + 3] : [right[4][0] - 1, y - 1];
   return (
     (dir === "left" ? ends(k, cloth, print, ...knotAt) : "") +
-    line(on.level(y + 1.4), "#1c0a20", 4, 0.28) +
+    line(on.level(y + 1.4, -0.8, 0.8), "#1c0a20", 4, 0.28) +
     k.form(
       shape,
       clothFill(k, "kerchief", cloth, [left[4][0], 52, right[4][0], y]),

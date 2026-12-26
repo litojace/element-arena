@@ -13,7 +13,7 @@ export const faja = (
   cloth: Fabric,
   { v = 148, wide = 8, stripe = "#ffffff" } = {},
 ) => {
-  const u = dir === "left" ? -0.2 : 0.52,
+  const u = dir === "left" ? -0.2 : 0.3,
     { x, y } = on.spot(u, v + wide / 2);
   const end = (name: string, dx: number, long: number) =>
     flying(
