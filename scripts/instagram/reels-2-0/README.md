@@ -90,10 +90,23 @@ REELS=trial-cragmuff npx playwright test --config scripts/instagram/reels-2-0/pl
 npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 ```
 
-`cragmuff-reel.ts` is a whole Reel of one fight: two charges, two bonks. One
-staging, three cameras: wide, a tenth closer, and the cover's. `cragmuff-edit.ts`
-cuts the first two (`cragmuff-wide`, `cragmuff-close`). Cast it on a game with
-the fix that turns Cragmuff down its charge lane (#1790).
+`cragmuff-reel.ts` is a whole Reel of one fight, two charges and two bonks;
+`cragmuff-edit.ts` is its cut (`cragmuff`). Cast it on a game with the fix that
+turns Cragmuff down its charge lane (#1790).
+
+## A move must be seen
+
+The owner could not make out the champions' moves in the first films. So:
+
+- The camera is wide for the boss's attack and the dodge, then goes in on the
+  answers: caster, move and boss fill the picture (about 600 world units).
+- One move at a time, about a second each, once the dust has settled. Ultimates
+  and other big shapes, two or three a boss (Cragmuff's two bonks: two each).
+- It is cast from clear floor beside the boss and a little below it, so that it
+  is seen from its side and lands on the side facing us. Its caster looks at the
+  boss before it casts, or the lane points elsewhere for a frame.
+- It has one owner: nobody else stands in it.
+- A still of each move, 270 px wide, must tell who does what.
 
 ## Reel 1
 
