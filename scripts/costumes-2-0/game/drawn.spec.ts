@@ -1,22 +1,28 @@
 /**
- * What a frame of a fight draws, counted: six of one champion in the costume,
- * as it was drawn before and as it is now, through the same fight on a fixed
- * clock. Counts come out the same on every machine, where milliseconds jump.
+ * What a frame of a fight draws, in the costumes as they were drawn before and
+ * as they are now, through the same fight on a fixed clock, frame by frame:
  *
- *   CHAMPIONS=shadopus OUT=<folder> npx playwright test \
- *     --config scripts/costumes-2-0/game/playwright.config.ts -g drawn
+ * - "drawn": six of one champion, counted. Counts come out the same on every
+ *   machine, where milliseconds jump.
+ * - "timed": all of CHAMPIONS together, a frame's milliseconds, the new
+ *   costumes first and last. The "cost" test runs in real time, where a slow
+ *   frame has more ticks of the fight to catch up on and gets slower still.
+ *
+ *   CHAMPIONS=shadopus,lumoth OUT=<folder> npx playwright test \
+ *     --config scripts/costumes-2-0/game/playwright.config.ts -g "drawn |timed"
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { test, type Page } from "@playwright/test";
+import { test, type Browser, type Page } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
 import type { CharacterId } from "@arena/shared";
 import { COSTUMED } from "../champions";
+import type { Version } from "../looks";
+import { onFixedClock } from "./fixed-clock";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
-const FPS = 30;
 /** Every basic, skill and ultimate has been cast by then (startFight). */
 const FRAMES = 330;
 
@@ -47,15 +53,37 @@ function countFrame() {
   return kinds;
 }
 
+/** Runs `work` in a fight of `cast`, all in the costume, in that version. */
+const fightIn = async (
+  browser: Browser,
+  version: Version,
+  cast: CharacterId[],
+  work: (page: Page) => Promise<void>,
+) =>
+  withFight(
+    browser,
+    {
+      mode: "ffa",
+      court: "lantern-yard",
+      cast,
+      skins: { name: "hon-viet", ids: cast.map((id) => `${id}-hon-viet`) },
+    },
+    "polished",
+    work,
+    {
+      crops: await cropsOf(browser, version),
+      prepare: async (page) => {
+        await ask(page, version);
+        await page.clock.install();
+      },
+    },
+  );
+const save = (name: string, data: unknown) =>
+  writeFileSync(join(OUT, `${name}.json`), JSON.stringify(data, null, 2));
+
+/** Each kind's pieces and area in a frame, on average. */
 async function countFight(page: Page) {
-  const step = async () => {
-    await page.evaluate(() => (window as any).__tick());
-    await page.clock.runFor(1000 / FPS);
-  };
-  await step();
-  // The fighters' art loads in real time.
-  await page.waitForTimeout(2500);
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  const step = await onFixedClock(page);
   const sums: ReturnType<typeof countFrame> = {};
   for (let f = 0; f < FRAMES; f++) {
     await step();
@@ -70,30 +98,42 @@ async function countFight(page: Page) {
   return sums;
 }
 
+/** A frame's milliseconds, with the drawing waited for: mean and middle. */
+async function timeFight(page: Page) {
+  const step = await onFixedClock(page);
+  const drawn = () =>
+    page.evaluate(() => {
+      const { gl } = (window as any).__game.renderer;
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    });
+  const times: number[] = [];
+  for (let f = 0; f < FRAMES; f++) {
+    const from = performance.now();
+    await step();
+    await drawn();
+    times.push(performance.now() - from);
+  }
+  return {
+    mean: times.reduce((a, b) => a + b, 0) / FRAMES,
+    middle: times.toSorted((a, b) => a - b)[FRAMES / 2]!,
+  };
+}
+
 for (const id of COSTUMED)
   for (const version of VERSIONS)
-    test(`drawn ${id} ${version}`, async ({ browser }) => {
-      const cast = Array<CharacterId>(6).fill(id);
-      await withFight(
-        browser,
-        {
-          mode: "ffa",
-          court: "lantern-yard",
-          cast,
-          skins: { name: "hon-viet", ids: cast.map(() => `${id}-hon-viet`) },
-        },
-        "polished",
-        async (page) =>
-          writeFileSync(
-            join(OUT, `drawn-${id}-${version}.json`),
-            JSON.stringify(await countFight(page), null, 2),
-          ),
-        {
-          crops: await cropsOf(browser, version),
-          prepare: async (page) => {
-            await ask(page, version);
-            await page.clock.install();
-          },
-        },
-      );
-    });
+    test(`drawn ${id} ${version}`, ({ browser }) =>
+      fightIn(browser, version, Array<CharacterId>(6).fill(id), async (page) =>
+        save(`drawn-${id}-${version}`, await countFight(page)),
+      ));
+
+test("timed", async ({ browser }) => {
+  const rows: object[] = [];
+  const turns: Version[] = ["pick", "today", "today", "pick"];
+  for (let round = 0; round < (Number(process.env.ROUNDS) || 2); round++)
+    for (const version of turns)
+      await fightIn(browser, version, COSTUMED, async (page) => {
+        rows.push({ version, round, ...(await timeFight(page)) });
+        console.log(JSON.stringify(rows.at(-1)));
+        save("timed", rows);
+      });
+});
