@@ -94,6 +94,10 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   await expect(text).toContainText(
     /^page (\d+|\?) Hz · frames p95 [\d.]+ ms\nplaza \d+ fps · \d+x\d+\nour code [\d.]+ ms a frame \(p95 [\d.]+\)\nauto (measuring|\d+ fps|off)/,
   );
+  // How the frame rate held since you came in: its first seconds are left out.
+  await expect(text).toContainText(/\nstay 0 min: \d+ fps/, {
+    timeout: 60_000,
+  });
   await snap(page, info, "perf-hud-plaza");
   await page.click('#hub-scenes [data-hub-scene="lobby"]');
   await expect(art).toHaveClass(/is-ready/, { timeout: 30_000 });
