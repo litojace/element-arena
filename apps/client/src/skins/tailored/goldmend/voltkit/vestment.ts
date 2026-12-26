@@ -32,8 +32,8 @@ export const collar =
       ? ""
       : stone(k, "heart", WARE, heartOf(dir), 4.4 + stage * 0.5));
 
-/** The cope, from Stage II: ivory outside, the storm for a lining. */
-const COPE = {
+/** The cloak, from Stage II: ivory outside, the storm for a lining. */
+const CLOAK = {
   round:
     "M76 115Q100 124 124 115Q143 128 153 166Q147 172 138 169Q127 174.6 114 171Q100 176 86 171Q73 174.6 62 169Q53 172 47 166Q57 128 76 115Z",
   left: "M102 113Q120 112 128 121Q146 138 158 164Q152 171 143 168Q133 174 122 170Q114 173.6 106 171Q100 142 102 113Z",
@@ -79,14 +79,14 @@ const copeRuns: Record<"round" | "left", readonly (readonly Pt[])[]> = {
     ],
   ],
 };
-export const cope =
+export const cloak =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
     if (stage < 2) return "";
     const cut = dir === "left" ? "left" : "round";
     const art = k.form(
-      COPE[cut],
-      clothFill(k, "cope", IVORY, [56, 128, 146, 164]),
+      CLOAK[cut],
+      clothFill(k, "cloak", IVORY, [56, 128, 146, 164]),
       copeRuns[cut]
         .map((run, i) => fold(k, `co${i}`, run, 9, IVORY, { depth: 0.7 }))
         .join("") +

@@ -13,7 +13,7 @@ import {
 import { flame, INK, WARE } from "./ware";
 
 /**
- * Its sacred thing: the Vigil, a lamp of pierced ware on three gold chains,
+ * What it carries: the Vigil, a lamp of pierced ware on three gold chains,
  * hanging from a crook. The crook leans; the lamp hangs straight down.
  */
 const BOWL = "M-15 8Q-14 24 0 27Q14 24 15 8Q0 13 -15 8Z";

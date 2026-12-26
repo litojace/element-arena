@@ -13,7 +13,7 @@ import { stone } from "../../vestment/stone";
 import { IVORY, tongue, WARE } from "./ware";
 
 /**
- * The chasuble: a bell of porcelain over the pleated robe, dipped by its
+ * The robe: a bell of porcelain over the pleated robe, dipped by its
  * shoulders in the glaze, which ran and set in thick drops.
  */
 const BELL = {
@@ -63,7 +63,7 @@ const arch = (k: Kit, stage: number) =>
   ) +
   group(tongue(k, "af"), `translate(99.4 157) scale(${0.72 + stage * 0.05})`);
 
-export const chasuble =
+export const glazedRobe =
   ({ dir, stage }: TailorView): Piece =>
   (k) => {
     const cut = dir === "left" ? "left" : "round";

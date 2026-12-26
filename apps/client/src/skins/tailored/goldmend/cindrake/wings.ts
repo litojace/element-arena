@@ -46,34 +46,36 @@ const feather = (k: Kit, name: string, { at, turn, long }: Feather) =>
     }),
     `translate(${at[0]} ${at[1]}) rotate(${turn})`,
   );
+/** They open up and out: the flame on its tail burns clear of them below. */
 const ARM: Record<2 | 3, Spine> = {
   2: [
-    [122, 134, 4.6],
-    [138, 118, 4.4],
-    [156, 108, 3.6],
-    [166, 108, 2],
+    [122, 132, 4.6],
+    [138, 114, 4.4],
+    [155, 100, 3.6],
+    [165, 94, 2],
   ],
   3: [
-    [122, 134, 5],
-    [146, 114, 4.8],
-    [170, 90, 4],
-    [181, 72, 2],
+    [122, 132, 5],
+    [144, 110, 4.8],
+    [166, 86, 4],
+    [178, 70, 2],
   ],
 };
 const FEATHERS: Record<2 | 3, readonly Feather[]> = {
   2: [
-    { at: [132, 126], turn: -22, long: 34 },
-    { at: [142, 118], turn: -40, long: 40 },
-    { at: [152, 112], turn: -60, long: 42 },
-    { at: [162, 109], turn: -86, long: 36 },
+    { at: [131, 126], turn: -8, long: 28 },
+    { at: [142, 113], turn: -14, long: 32 },
+    { at: [152, 103], turn: -84, long: 38 },
+    { at: [160, 97], turn: -106, long: 38 },
+    { at: [165, 94], turn: -132, long: 30 },
   ],
   3: [
-    { at: [134, 126], turn: -18, long: 38 },
-    { at: [146, 116], turn: -34, long: 48 },
-    { at: [157, 105], turn: -50, long: 48 },
-    { at: [165, 94], turn: -68, long: 48 },
-    { at: [173, 84], turn: -92, long: 41 },
-    { at: [180, 75], turn: -124, long: 36 },
+    { at: [131, 126], turn: -8, long: 30 },
+    { at: [142, 113], turn: -14, long: 34 },
+    { at: [153, 101], turn: -80, long: 46 },
+    { at: [162, 91], turn: -98, long: 46 },
+    { at: [170, 81], turn: -117, long: 40 },
+    { at: [177, 72], turn: -140, long: 34 },
   ],
 };
 const wing = (k: Kit, name: string, stage: 2 | 3) =>
@@ -87,7 +89,7 @@ const wing = (k: Kit, name: string, stage: 2 | 3) =>
 /** In profile the near wing folds back along its side. */
 const SET = {
   2: "translate(8 2) scale(.86 .96)",
-  3: "translate(14 4) scale(.86 .96)",
+  3: "translate(12 -1) scale(.86 .96)",
 };
 export const wings = ({ dir, stage }: TailorView): TailoredLayer => {
   if (stage < 2) return {};

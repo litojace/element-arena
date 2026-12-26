@@ -20,7 +20,7 @@ import { stone } from "../../vestment/stone";
 import { EMBER, INK, IVORY, tongue, WARE } from "./ware";
 
 /**
- * Its mitre is a bottle kiln of white ware: a gold band round the brow, a
+ * Its crown is a bottle kiln of white ware: a gold band round the brow, a
  * belly with the fire door over the brow, a chimney with its fire in it. A
  * silk coif covers the nape, two ember lappets hang down it.
  */
@@ -39,7 +39,7 @@ const POUR =
 const DOOR = "M91 69.4V57Q91 47 100 47Q109 47 109 57V69.4Q100 66.6 91 69.4Z";
 /** Low enough that its halo floats clear over the chimney. */
 const SQUAT = "translate(0 70) scale(1 .84) translate(0 -70)";
-const mitre = (k: Kit, { dir, stage }: TailorView) => {
+const kilnCrown = (k: Kit, { dir, stage }: TailorView) => {
   const cut = dir === "left" ? "left" : "round",
     chimney = dir === "left" ? 97.6 : 100;
   return (
@@ -104,13 +104,14 @@ const mitre = (k: Kit, { dir, stage }: TailorView) => {
   );
 };
 
-/** The coif over the nape, drawn close to the head. */
+/** The coif over the nape, drawn close to the head: in profile it ends clear
+ * of the flame on its tail. */
 const COIF = {
-  left: "M104 72Q128 70 141 82Q149 94 148 108Q147 118 150 125Q138 129 128 125.6Q118 128 110 122.6Q116 108 111 95Q108 82 104 72Z",
+  left: "M104 72Q128 70 141 82Q148 93 146.4 105Q145 113 142 119.6Q135 124.6 127 122.6Q118 126 110 122.6Q116 108 111 95Q108 82 104 72Z",
   up: "M59 80Q100 66 141 80Q149 93 148.4 108Q148.6 119 151 125Q140 131 128 128Q114 133 100 133Q86 133 72 128Q60 131 49 125Q51.4 119 51.6 108Q51 93 59 80Z",
 };
 const COIF_HEM = {
-  left: "M150 125Q138 129 128 125.6Q118 128 110 122.6",
+  left: "M142 119.6Q135 124.6 127 122.6Q118 126 110 122.6",
   up: "M151 125Q140 131 128 128Q114 133 100 133Q86 133 72 128Q60 131 49 125",
 };
 const coif = (k: Kit, dir: "left" | "up") => {
@@ -158,8 +159,8 @@ const lappets = (k: Kit, dir: "left" | "up") =>
     ? lappet(
         k,
         "lp",
-        "M124 78Q131 78 137 82Q146 102 143.6 122.6L129 123Q131 100 124 78Z",
-        [136, 118],
+        "M122 78Q129 78 135 82Q142.6 100 138.6 118L125.6 119.6Q128.6 100 122 78Z",
+        [131.4, 114.4],
       )
     : lappet(k, "lr", BACK_LAPPET, [115.6, 120]) +
       mirrored(lappet(k, "ll", BACK_LAPPET, [115.6, 120]));
@@ -200,7 +201,7 @@ export const headgear = (view: TailorView): TailoredLayers => {
       over: (k) =>
         (dir === "down" ? "" : coif(k, dir) + lappets(k, dir)) +
         (dir === "up" ? "" : browShade(dir === "left")) +
-        mitre(k, view),
+        kilnCrown(k, view),
     },
     flame: {
       keep: "",

@@ -5,7 +5,7 @@ import { beads, goldRod, goldwork } from "../../vestment/porcelain";
 import { constellation, INK, WARE } from "./ware";
 
 /**
- * Its sacred thing: the Seeing Orb, a night sky in a ball of glass, turning
+ * What it carries: the Seeing Orb, a night sky in a ball of glass, turning
  * in the gold rings of an armillary. One ring at Stage I, one more at each
  * stage; the far half of each passes behind the ball.
  */

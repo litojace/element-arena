@@ -5,7 +5,7 @@ import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
 import { pearl, WARE } from "./ware";
 
 /**
- * Its sacred thing: the Tide Ewer, a conch of celadon with a gold lip and
+ * What it carries: the Tide Ewer, a conch of celadon with a gold lip and
  * handle, that has never run dry. It is always pouring a little.
  */
 const CONCH =
@@ -24,9 +24,9 @@ const water = (k: Kit) =>
       "run",
       [0, -8, 0, 34],
       [
-        [0, "#f2fffb"],
-        [0.6, "#9fe6d8"],
-        [1, "#62c4be"],
+        [0, "#f0faff"],
+        [0.5, "#8fd0f7"],
+        [1, "#3f97de"],
       ],
     ),
     line(STREAM[1], "#ffffff", 1.6, 0.9),
@@ -34,7 +34,7 @@ const water = (k: Kit) =>
   // Where it breaks: drops thrown up.
   flat(
     "M-37 28Q-40 24 -38.4 21Q-35 24 -35.4 28ZM-12 27Q-10 22 -7 21Q-7 26 -10 28Z",
-    "#d6fff4",
+    "#cdeaff",
   );
 const conch = (k: Kit, stage: number) =>
   tile(k, "whorl", WHORL, WARE, {

@@ -6,7 +6,7 @@ import type { Piece, TailoredLayers, TailorView } from "../types";
 interface VestedArms {
   poses: ArmRest;
   sleeve: SleeveCut;
-  /** The sacred thing, in the paw that holds (arms-in.ts). */
+  /** What it carries, in the paw that holds (arms-in.ts). */
   thing: Piece;
 }
 /** Both arms in the vestment's sleeves, at rest and raised. */

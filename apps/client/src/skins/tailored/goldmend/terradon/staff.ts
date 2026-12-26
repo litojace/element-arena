@@ -7,7 +7,7 @@ import { pine } from "./landscape";
 import { INK, WARE } from "./ware";
 
 /**
- * Its sacred thing: the First Pine, kept alive through the breaking, in a bowl
+ * What it carries: the First Pine, kept alive through the breaking, in a bowl
  * on its walking staff, with the morning sun behind it.
  */
 const sun = (k: Kit) =>

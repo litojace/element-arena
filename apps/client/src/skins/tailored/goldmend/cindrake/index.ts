@@ -6,7 +6,7 @@ import type { TailoredCostume } from "../../types";
 import { vestedArms } from "../../vestment/arms";
 import { rings } from "../../vestment/rings";
 import { slipper } from "../../vestment/slipper";
-import { chasuble, collar, domes } from "./chasuble";
+import { collar, domes, glazedRobe } from "./robe";
 import { headgear } from "./head";
 import { hearth } from "./kiln";
 import { EMBER, INK, IVORY, WARE } from "./ware";
@@ -19,11 +19,11 @@ const SLEEVE: SleeveCut = {
   cuff: { fabric: EMBER, share: 0.34, line: "#ffdf7e" },
 };
 /**
- * Cindrake "Kilnheart": a potter's angel, fired in its own kiln. A chasuble of
- * white ware with the glaze run down it, a mitre that is a bottle kiln with
+ * Cindrake "Kilnheart": a potter's angel, fired in its own kiln. A robe of
+ * white ware with the glaze run down it, a crown that is a bottle kiln with
  * its fire lit, and the Hearth, a kiln it carries like a lamp.
  *
- * - Stage I: the vestment, the mitre, the Hearth.
+ * - Stage I: the robe, the kiln crown, the Hearth.
  * - Stage II: its halo, domes on the shoulders, wings of porcelain flames.
  * - Stage III: fires on the halo and gold ones on the domes, great wings.
  */
@@ -44,7 +44,7 @@ export const KILNHEART: TailoredCostume = {
       wings: wings(view),
       tail: { over: () => rings(CINDRAKE_TAIL, 2 + view.stage, INK, WARE) },
       ...dressedChest(view, {
-        garment: chasuble(view),
+        garment: glazedRobe(view),
         shoulders: domes(view),
         neck: collar(view),
       }),

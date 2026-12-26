@@ -17,6 +17,11 @@ export const FOAM = fabric("silk", "#eef6ea", {
     deep: "#7fa79a",
   }),
   JADE = fabric("silk", "#3f9f8c", { light: "#a8ebd4", deep: "#12504f" });
+/** The sea itself, in the blue it wore before: its train and what it pours. */
+export const SEA = fabric("silk", "#3f8fd0", {
+  light: "#b9e4ff",
+  deep: "#174a82",
+});
 /** A pearl, with the sea's pink and green in it. */
 export const pearl = (k: Kit, name: string, x: number, y: number, r: number) =>
   dot(x, y, r + 1, r + 1, INK) +

@@ -7,7 +7,7 @@ import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
 import { scallop } from "./scallop";
-import { FOAM, JADE, pearl, WARE } from "./ware";
+import { FOAM, SEA, pearl, WARE } from "./ware";
 
 /**
  * A gown of celadon scales over the pleated robe, each scale a tile, paler as
@@ -142,7 +142,7 @@ export const collar =
     );
   };
 
-/** Its train, from Stage II: jade silk that ends in surf. */
+/** Its train, from Stage II: sea-blue silk that ends in surf. */
 const TRAIN = {
   round:
     "M76 118Q100 126 124 118Q139 138 146 164Q140 173 132 167Q125 176 116 169Q108 177 100 170Q92 177 84 169Q75 176 68 167Q60 173 54 164Q61 138 76 118Z",
@@ -176,12 +176,12 @@ const train = (k: Kit, dir: TailorView["dir"]) => {
         ]);
   return k.form(
     TRAIN[cut],
-    clothFill(k, "train", JADE, [60, 124, 144, 160]),
+    clothFill(k, "train", SEA, [60, 124, 144, 160]),
     runs
       .map((run, i) =>
-        fold(k, `tr${i}`, run as [number, number][], 10, JADE, { depth: 0.75 }),
+        fold(k, `tr${i}`, run as [number, number][], 10, SEA, { depth: 0.75 }),
       )
-      .join("") + hem(SURF[cut], JADE, "#f4fffa", WARE.light, 5),
+      .join("") + hem(SURF[cut], SEA, "#f4fbff", SEA.light, 5),
   );
 };
 /** Stage III: the shell it was born in, open behind it. */

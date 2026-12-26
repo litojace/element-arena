@@ -148,7 +148,8 @@ const helm = (view: TailorView) => (k: Kit) => {
         dot(0, 0, 21, 19, INK) +
           dot(0, 0, 14.6, 13, IRON.rune, 0.75) +
           dot(-3, -3, 7, 5.4, IRON.hot, 0.55) +
-          line("M-15 0H15M0 -13V13", INK, 4.4) +
+          // Three ribs, never a cross.
+          line("M-8 -12V12M0 -14V14M8 -12V12", INK, 3.4) +
           line(
             "M-17.8 0A17.8 16 0 1 1 17.8 0A17.8 16 0 1 1 -17.8 0Z",
             IRON.base,

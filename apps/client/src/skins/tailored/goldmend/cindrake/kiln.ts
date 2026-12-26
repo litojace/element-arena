@@ -14,7 +14,7 @@ import {
 import { INK, tongue, WARE } from "./ware";
 
 /**
- * Its sacred thing: the Hearth, a bottle kiln no bigger than a lamp, carried
+ * What it carries: the Hearth, a bottle kiln no bigger than a lamp, carried
  * alight on a gold staff. The staff leans; the kiln stands up on it.
  */
 const BODY =

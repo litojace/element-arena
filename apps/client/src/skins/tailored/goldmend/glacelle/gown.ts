@@ -63,10 +63,10 @@ const tier = (k: Kit, name: string, { y, spread, half, long, turns }: Tier) => {
 };
 const BODICE =
   "M75 112Q100 121 125 112Q134 124 131 140Q121 151 100 152Q79 151 69 140Q66 124 75 112Z";
-/** The monstrance: rays of gold round the heart that lights it. */
+/** The Winter Heart: rays of gold round the heart that lights it. */
 const HEART =
   "M0 11.6Q-10.6 5 -8.8 -2Q-6 -7.6 0 -2.6Q6 -7.6 8.8 -2Q10.6 5 0 11.6Z";
-const monstrance = (k: Kit, stage: number) =>
+const winterHeart = (k: Kit, stage: number) =>
   group(goldFlake(20 + stage, 3, 10), "") +
   dot(0, 0, 14, 14, INK) +
   dot(
@@ -126,8 +126,8 @@ export const gown =
       return snowBefore(view) ? art + goldCollar(k, dir, WARE) : art;
     return dir === "left"
       ? group(art, "translate(6 0) scale(.94 1)") +
-          group(monstrance(k, stage), "translate(89 137) scale(.68 .9)")
-      : art + group(monstrance(k, stage), "translate(100 137)");
+          group(winterHeart(k, stage), "translate(89 137) scale(.68 .9)")
+      : art + group(winterHeart(k, stage), "translate(100 137)");
   };
 export const collar =
   (view: TailorView): Piece =>
@@ -289,11 +289,8 @@ const arm = (k: Kit, name: string) =>
             [1, "#cfe2fb"],
           ],
         ),
-      ) +
-      line("M-20 -59L-2 -42V-20M20 -59L2 -42V-20", WARE.glaze, 2.4, 0.8) +
-      goldLine("M0 -16V-100", 1.8) +
-      gloss("M-4 -24V-38", 1.6),
-  }) + beads([[0, -56]], 2.8);
+      ) + gloss("M-3 -24V-52", 2.4),
+  });
 /** Each arm: which way, how long. The four that show past it are the longest. */
 const ARMS = [
   [180, 0.8],
@@ -304,7 +301,7 @@ const ARMS = [
   [-60, 1.16],
 ] as const;
 /** What the arms meet in: without it, two of them and the bare middle read as
- * a frown. A warm stone, as in the monstrance in front. */
+ * a frown. A warm stone, as in the Winter Heart in front. */
 const hub = (k: Kit) =>
   tile(k, "hub", "M0 -32L27.7 -16V16L0 32L-27.7 16V-16Z", WARE, {
     span: [-26, -28, 26, 28],

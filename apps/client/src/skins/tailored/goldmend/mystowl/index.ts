@@ -14,7 +14,7 @@ import { wings } from "./wings";
  * gold. A pearl robe under a mantle of petals, a hood of night silk with the
  * moon's phases down its back, and the Seeing Orb in its armillary.
  *
- * - Stage I: the vestment, the hood and its crescent, the orb in one ring.
+ * - Stage I: the robe, the hood and its crescent, the orb in one ring.
  * - Stage II: its halo, a second row of petals, longer feathers, a second ring.
  * - Stage III: a moon on the halo, great wings, a third ring.
  */

@@ -13,7 +13,7 @@ import { stone } from "../../vestment/stone";
 import { cloud, goldBolt, INK, WARE } from "./ware";
 
 /**
- * Its sacred thing: the Thunder Bell, painted porcelain with a bolt for a
+ * What it carries: the Thunder Bell, painted porcelain with a bolt for a
  * clapper, hanging in a gold yoke on a staff. The staff leans; the bell
  * hangs straight down whatever the staff does.
  */

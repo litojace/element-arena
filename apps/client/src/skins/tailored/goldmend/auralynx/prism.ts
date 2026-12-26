@@ -8,7 +8,7 @@ import { SPECTRUM } from "./glass";
 import { INK, WARE } from "./ware";
 
 /**
- * Its sacred thing: the First Prism, a wedge of clear crystal bound in gold on
+ * What it carries: the First Prism, a wedge of clear crystal bound in gold on
  * a staff. Light goes in white on one side and comes out in every color.
  */
 const FRAME = "M0 -24L20.6 12H-20.6Z",
