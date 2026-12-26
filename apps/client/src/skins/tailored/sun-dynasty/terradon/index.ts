@@ -18,6 +18,7 @@ import { CARNELIAN, GOLD, LAPIS, TURQUOISE } from "../metal";
 import { mallet } from "../props/mallet";
 import { obelisk } from "../props/obelisk";
 import { collared } from "../worn-collar";
+import { guarded } from "../wrist-guard";
 import { BLUE, GRANITE, INK, LEATHER, PAW, STRIPED, WOOD } from "./cloth";
 
 const { front, side } = ARM_POSES.terradon;
@@ -38,39 +39,9 @@ const HELD = {
     back: 1,
   },
 } as const;
-/** A leather guard round the wrist that swings the mallet. */
-const GUARD: Record<RedesignView, string> = {
-  down: "M54.6 140.6L66.4 145.4",
-  left: "M56.6 140.8L68.6 145.6",
-  up: "M145.4 140.6L133.6 145.4",
-};
-const guard = (dir: RedesignView) =>
-  `<g stroke-linecap="butt">${[
-    [INK, 9.6, 0],
-    [LEATHER.base, 6, 0],
-    [LEATHER.deep, 1.2, 1.9],
-    [LEATHER.light, 1.1, -1.8],
-  ]
-    .map(
-      ([color, wide, down]) =>
-        `<path d="${GUARD[dir]}" fill="none" stroke="${color}" stroke-width="${wide}" transform="translate(0 ${down})"/>`,
-    )
-    .join("")}</g>`;
-const guarded = (view: TailorView): TailoredLayers => {
-  const bare = bareArms(view),
-    held = view.armsDir === "up" ? "armR" : "armL",
-    arm = bare[held];
-  return {
-    ...bare,
-    [held]: {
-      ...arm,
-      over: (k: Kit) => (arm?.over?.(k) ?? "") + guard(view.armsDir),
-    },
-  };
-};
 const arms = (view: TailorView) =>
   holding(
-    guarded(view),
+    guarded(view, bareArms(view), LEATHER, INK),
     onStick(view.armsDir, HELD, PAW, (k, { top, foot }) =>
       slungProp("mallet", mallet(k, { top, foot, ink: INK, wood: WOOD })),
     ),

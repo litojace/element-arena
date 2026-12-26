@@ -1,3 +1,9 @@
+import { SUNBARA } from "./sunbara";
+import { ASTRABUN } from "./astrabun";
+import { WOMBOLDER } from "./wombolder";
+import { SHADOPUS } from "./shadopus";
+import { PANGROVE } from "./pangrove";
+import { MOSSLOTH } from "./mossloth";
 import { HALCYRA } from "./halcyra";
 import { GLACELLE } from "./glacelle";
 import { PYRANDA } from "./pyranda";
@@ -25,5 +31,11 @@ export const SUN_DYNASTY: Readonly<Record<string, TailoredCostume>> = {
   "pyranda-sun-dynasty": PYRANDA,
   "glacelle-sun-dynasty": GLACELLE,
   "halcyra-sun-dynasty": HALCYRA,
+  "sunbara-sun-dynasty": SUNBARA,
+  "astrabun-sun-dynasty": ASTRABUN,
+  "wombolder-sun-dynasty": WOMBOLDER,
+  "shadopus-sun-dynasty": SHADOPUS,
+  "pangrove-sun-dynasty": PANGROVE,
+  "mossloth-sun-dynasty": MOSSLOTH,
   "voltkit-sun-dynasty": VOLTKIT,
 };
