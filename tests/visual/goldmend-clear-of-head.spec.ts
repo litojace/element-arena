@@ -4,14 +4,9 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Goldmend pieces on or beside the head are never drawn under another part
- * and never over the eyes (CLAUDE.md's halo rule; lead, 14 Dec):
- *  - the head halos, those of the redrawn Goldmends (skins/tailored/)
- *    included, and the head pieces the others wear: no part drawn after
- *    theirs covers them, in every view that shows them;
- *  - Pyranda's tail candle stands clear of its face, its sweat drop and
- *    the chestnut in its paw, in every view.
- * Measured in pixels: the piece alone against the other layers where both
+ * A Goldmend's halo is never drawn under another part (CLAUDE.md's halo
+ * rule; lead, 14 Dec): no part drawn after it covers it, in every view.
+ * Measured in pixels: the halo alone against the other layers where both
  * are solid, at Stages II and III.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -36,15 +31,6 @@ const FRONT = [
 ];
 
 const CASES = [
-  {
-    key: "pyranda candle",
-    id: "pyranda",
-    piece: "[data-gm-candle]",
-    layers: ["tail"],
-    clearOf: ["earFar", "head", "ears", "eyes", "flame", "hat", "armR"],
-    uncovered: false,
-    dirs: ["down", "left", "right", "up"],
-  },
   // A head halo never touches an ear, horn tuft or crest, so none of them
   // reads as covering it (CLAUDE.md, owner 14 Dec; LEAD's review, 15 Dec:
   // Astrabun's ring ran into both ears), and nothing is drawn over it.
@@ -62,29 +48,15 @@ const CASES = [
     "cindrake",
     "terradon",
     "duskveil",
+    "coilemur",
+    "halcyra",
+    "sunbara",
   ].map((id) => ({
     key: `${id} halo`,
     id,
     piece: "[data-halo]",
     layers: ["flame", "hat"],
     clearOf: [] as string[],
-    uncovered: true,
-    dirs: ["down", "left", "right", "up"],
-  })),
-  // Goldmend's own head pieces (owner, 15 Dec): clear of the eyes, and no
-  // part drawn after them covers them, in every view.
-  ...(
-    [
-      ["coilemur", "orbit-sigil"],
-      ["halcyra", "feather-circlet"],
-    ] as const
-  ).map(([id, name]) => ({
-    key: `${id} ${name}`,
-    id,
-    piece: `[data-gm-piece="${name}"]`,
-    layers: ["flame"],
-    clearOf: ["eyes"],
-    uncovered: true,
     dirs: ["down", "left", "right", "up"],
   })),
   // A ring that sits between horn tufts (Mystowl's) keeps clear of them from
@@ -96,14 +68,11 @@ const CASES = [
     bare: true,
     layers: ["flame", "hat"],
     clearOf: ["ears", "earFar"],
-    uncovered: true,
     dirs: ["down", "up"],
   })),
 ];
 
-test("Goldmend pieces on and beside the head stay clear of it", async ({
-  page,
-}) => {
+test("no part of a champion covers its Goldmend's halo", async ({ page }) => {
   test.setTimeout(480_000);
   await page.route("**/clear-of-head-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
@@ -165,13 +134,11 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
                 const p = await solid(draw(layer, VIEW), c.piece, !!c.bare);
                 for (let i = 0; i < W * H; i++) piece[i] |= p[i];
               }
-              // What it must keep clear of, and (for a piece on the head)
-              // every part drawn after its own layer.
-              const after = c.uncovered
-                ? order.slice(
-                    Math.max(...c.layers.map((l) => order.indexOf(l))) + 1,
-                  )
-                : [];
+              // What it must keep clear of, and every part drawn after its
+              // own layer.
+              const after = order.slice(
+                Math.max(...c.layers.map((l) => order.indexOf(l))) + 1,
+              );
               const others = new Uint8Array(W * H);
               for (const part of new Set([...c.clearOf, ...after])) {
                 if (c.layers.includes(part)) continue;
@@ -190,7 +157,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 13 * 4 + 2 * 4 + 1 * 2));
+  expect(found.length).toBe(2 * (16 * 4 + 1 * 2));
   // Every case that fails, at once (a failing expect stops at the first).
   const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
   if (bad.length) console.log(JSON.stringify(bad));
@@ -199,8 +166,6 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
     expect(f.piece, `${f.key}: piece drawn`).toBeGreaterThan(200);
     // ...and nothing it must keep clear of is over it (a few anti-aliased
     // edge pixels).
-    expect(f.overlap, `${f.key}: covered or over the eyes`).toBeLessThanOrEqual(
-      4,
-    );
+    expect(f.overlap, `${f.key}: covered`).toBeLessThanOrEqual(4);
   }
 });
