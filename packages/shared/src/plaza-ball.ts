@@ -19,8 +19,10 @@ import {
   type PlazaBall,
 } from "./plaza.js";
 
-/** The ball rules this build plays by, sent with `plaza-join`. */
-export const PLAZA_BALL_RULES = 2;
+/** What this build knows of Orb Ball, sent with `plaza-join`: 2, these rules
+ * of the ball; 3, and how the bots move since they have weight (PITCH_WEIGHT
+ * in plaza-pitch.ts). App 1.2's first builds say 2. */
+export const PLAZA_BALL_RULES = 3;
 /** The rules a touch follows: the first ones, or today's. */
 export type BallRules = 1 | 2;
 /** The bots' sides: 0 = blue, which attacks the right goal; 1 = red, the

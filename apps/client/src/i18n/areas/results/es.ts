@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "Lo que ganaste en esta partida",
   "results.pending.noXp":
     "Sin XP · juega activamente al menos 20 segundos para que cuente.",
   "results.pending.unavailable":
@@ -21,27 +20,23 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "Nivel máximo",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Nivel {level}, {percent}% hacia el siguiente",
-  "results.xp.burst": "¡Nuevo nivel!",
 
   "results.rank.label": "Rango",
-  "results.rank.labelPlacement": "Rango · {n} por clasificar",
   "results.rank.bar": "{rating} puntos, {next} en {at}",
   "results.rank.barTop": "{rating} puntos",
   "results.rank.shieldHeld": "Tu escudo aguantó",
   "results.rank.next": "{next} en {at}",
   "results.rank.top": "El rango más alto",
-  "results.rank.burst.shield": "¡Escudo!",
   "results.rank.burst.ranked": "¡Con rango!",
   "results.rank.burst.newTier": "¡Subes!",
   "results.rank.burst.up": "¡Ascenso!",
 
   "results.season.label": "Temporada",
   "results.season.tier": "Tier {n}",
-  "results.season.of": "de {total}",
+  "results.season.tierOf": "Tier {n}/{total}",
   "results.season.bar": "Tier de temporada {n} de {total}",
   "results.season.done": "¡Todos los tiers listos!",
-  "results.season.toNext": "{into} / {per} para el tier {next}",
-  "results.season.burst": "¡Subes!",
+  "results.season.toNext": "{into}/{per} para el tier {next}",
 
   "results.mastery.label": "Maestría",
   "results.mastery.tier.Bronze": "Bronce",
@@ -58,7 +53,6 @@ const lines: Lines<typeof results> = {
     "Los bots en {easy} no cuentan para la maestría: prueba {normal} o {hard}",
 
   "results.coins.label": "Monedas",
-  "results.coins.note": "Directo a tu billetera",
   "results.coins": "{n} monedas",
   "results.coins.gain": "+{n} monedas",
 
@@ -110,19 +104,10 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "Con {name}: {n} partida juntos",
   "results.records.together.other": "Con {name}: {n} partidas juntos",
   "results.records.vs": "Tú vs {name}: {score} en total",
-  "results.records.rating": "{rating} puntos",
-  "results.records.placementLeft": "faltan {n} de clasificación",
   "results.records.addFriend": "Agregar a {name} como amigo",
   "results.records.unconfirmed":
     "Cuenta cuando el juego de todos lo haya guardado.",
-  "results.standings.place.1": "1.º",
-  "results.standings.place.2": "2.º",
-  "results.standings.place.3": "3.º",
-  "results.standings.place.4": "4.º",
-  "results.standings.place.n": "{n}.º",
-  "results.standings.place": "Lugar",
   "results.standings.wins": "Rondas ganadas",
-  "results.standings.aria": "Lugares por rondas ganadas",
 
   "results.coach.goal.one": "¡Gana esta ronda y la partida es tuya!",
   "results.coach.goal.other": "¡Gana {n} rondas y la partida es tuya!",
@@ -164,5 +149,43 @@ const lines: Lines<typeof results> = {
     "Si faltas un día, tu racha sigue. Si faltas dos, empieza de nuevo.",
   "results.gift.offline":
     "No pudimos conectar con el servidor. Inténtalo otra vez.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "¡Victoria!",
+  "results.end.loss": "¡Buena pelea!",
+  "results.end.place.1": "¡1.er lugar!",
+  "results.end.place.2": "2.º lugar",
+  "results.end.place.3": "3.er lugar",
+  "results.end.place.4": "4.º lugar",
+  "results.end.score": "{a} – {b} contra {name}",
+  "results.end.left": "{name} salió de la partida",
+  "results.end.leftAll": "Todos los demás salieron",
+  "results.end.ffa.you.one": "Ganaste con {n} ronda",
+  "results.end.ffa.you.other": "Ganaste con {n} rondas",
+  "results.end.ffa.winner.one": "{name} ganó con {n} ronda",
+  "results.end.ffa.winner.other": "{name} ganó con {n} rondas",
+  "results.end.behind.one": "A solo {n} ronda de {name}",
+  "results.end.behind.other": "A {n} rondas de {name}",
+  "results.end.rankIn.one": "A {n} punto de {next}",
+  "results.end.rankIn.other": "A {n} puntos de {next}",
+  "results.end.placement.one": "A {n} partida de tu primer rango",
+  "results.end.placement.other": "A {n} partidas de tu primer rango",
+  "results.end.achievement": "Logro",
+  "results.end.details": "Detalles",
+  "results.end.close": "Cerrar",
+  "results.end.room": "A la sala",
+  "results.end.menu": "Al menú",
+  "results.end.waiting": "Esperando…",
+  "results.end.ready": "{n}/{total} listos",
+  "results.end.fromFloor": "Desde el piso {floor}",
+  "results.end.raid.cleared.solo": "Superado en {time} · {damage} de daño",
+  "results.end.raid.survived.solo": "Aguantaste {time} · {damage} de daño",
+  "results.end.raid.cleared.team":
+    "Superado en equipo en {time} · {damage} de daño",
+  "results.end.raid.survived.team":
+    "El equipo aguantó {time} · {damage} de daño",
+  "results.end.raiders.one": "Solo",
+  "results.end.raiders.other": "{n} jugadores",
+  "results.end.xpFrom": "XP: {list}",
 };
 export default lines;

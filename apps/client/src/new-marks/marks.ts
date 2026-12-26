@@ -1,0 +1,64 @@
+/**
+ * The NEW marks' markup and rules (docs/new-marks.md): "New" on an
+ * item's own tile until it is tapped, and a quiet mark on the way to it (the
+ * tab, the slot, the fighter's face, the pet's card). Pure; the screens put
+ * them in place and themes/poster/new-marks.css draws them.
+ *
+ * A mark that goes stays in the markup, unseen, while the screen is open:
+ * that is what lets it fade out instead of vanishing.
+ */
+import { t } from "../i18n";
+import { tag } from "../ui/components";
+import { itemPlace, type ItemPlace } from "./item-place";
+
+/** What the screen marks. */
+export interface NewMarks {
+  /** Not looked at yet. */
+  fresh?: ReadonlySet<string>;
+  /** Everything that was new while this screen has been open: it leads its
+   * list and keeps its place there after the tap. */
+  led?: ReadonlySet<string>;
+}
+
+type Mark = "on" | "gone" | null;
+const markFor = (d: NewMarks, under: (id: string) => boolean): Mark =>
+  [...(d.fresh ?? [])].some(under)
+    ? "on"
+    : [...(d.led ?? [])].some(under)
+      ? "gone"
+      : null;
+
+/** The mark on the way to new items: on what holds one that `under` picks. */
+export function quietMark(d: NewMarks, under: (place: ItemPlace) => boolean) {
+  const mark = markFor(d, (id) => {
+    const place = itemPlace(id);
+    return !!place && under(place);
+  });
+  return mark
+    ? `<i class="lobby-badge is-new way-new${mark === "gone" ? " is-gone" : ""}"><span class="sr-only">${t("fighters.new")}</span></i>`
+    : "";
+}
+/** Is something new there? For a control whose spoken name is written out. */
+export const holdsNew = (d: NewMarks, under: (place: ItemPlace) => boolean) =>
+  [...(d.fresh ?? [])].some((id) => {
+    const place = itemPlace(id);
+    return !!place && under(place);
+  });
+/** "New" on an item's own tile. */
+export function itemMark(d: NewMarks, id: string) {
+  const mark = markFor(d, (x) => x === id);
+  if (!mark) return "";
+  const label = tag(t("fighters.new"), "new");
+  return label.replace(
+    "is-new",
+    `is-new item-new${mark === "gone" ? " is-gone" : ""}`,
+  );
+}
+/** New items first, each part in the order it came. */
+export const newFirst = <T extends { id: string }>(
+  items: T[],
+  d: NewMarks,
+): T[] => [
+  ...items.filter((i) => d.led?.has(i.id)),
+  ...items.filter((i) => !d.led?.has(i.id)),
+];

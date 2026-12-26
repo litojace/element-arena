@@ -16,6 +16,7 @@ import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
+import { PLAZA_PHOTO_SHOT } from "../../../../packages/shared/src/plaza-photo";
 import { avatarSrc } from "../portraits";
 import { iconLabel } from "../menu-icons";
 import { titleTag } from "../title-tag";
@@ -112,7 +113,7 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
+import { bakeSprite, bakeView, cardSprite, facingLeft } from "./plaza-sprite";
 import { drawPlazaBubble } from "./plaza-bubble";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
 import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
@@ -128,6 +129,8 @@ import {
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
+  poseOffGround,
+  rigEmote,
 } from "./plaza-rig";
 import {
   EMOTE_MOVES,
@@ -135,9 +138,13 @@ import {
   emotePose,
   restPose,
 } from "./plaza-emote-moves";
+import { standsTurned } from "./plaza-arms";
+import { pairMeet } from "./plaza-clap";
+import { artSide, oneWayViews } from "./plaza-one-way";
+import { rodPaw } from "./plaza-rod-hand";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -545,18 +552,19 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   /** What to draw for a body this frame: its view's sprite, or the front
    *  until that one is painted (also when the view can't be painted). */
-  const spriteOf = (b: { img: FighterImage; view?: PlazaView }) => {
+  const spriteOf = (b: Pick<Figure, "img" | "view" | "face">) => {
     const im = b.img;
     if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
-    let v = im.views.get(b.view);
+    const [character, skin] = im.look,
+      side = artSide(skin, b.view, b.face);
+    let v = im.views.get(side);
     if (!v) {
       v = { sprite: null };
-      im.views.set(b.view, v);
-      const [character, skin] = im.look,
-        view = b.view;
+      im.views.set(side, v);
       viewQueue.push({
         v,
-        art: (flat: Flat) => options.art(character, skin, flat, view),
+        art: (flat) =>
+          facingLeft(options.art(character, skin, flat, side), side),
       });
       paintNextView();
     }
@@ -2649,15 +2657,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz").append(fl);
     setTimeout(() => fl.remove(), 600);
     const o = document.createElement("canvas"),
-      w = 640,
-      h = 420;
+      { w, h, zoom: z, up } = PLAZA_PHOTO_SHOT;
     o.width = w;
     o.height = h;
-    const g = canvas2d(o, "a Plaza photo"),
-      z = 1.15;
+    const g = canvas2d(o, "a Plaza photo");
     g.translate(w / 2, h / 2);
     g.scale(z, z);
-    g.translate(-P.x, -(P.y - 50));
+    g.translate(-P.x, -(P.y - up));
     drawWorld(g, T, true);
     const people = [...others.values()]
       .filter(
@@ -3239,7 +3245,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tx = x;
       b.ty = y;
       b.tz = z;
-      b.face = face;
+      if (!orbBall.botAt(id)) b.face = face;
       b.flags = flags;
       b.sp = speed;
       b.dash = flags & PLAZA_FLAG.dash ? 1 : 0;
@@ -4295,41 +4301,61 @@ export function openPlaza(options: PlazaScreenOptions) {
     photo: boolean,
   ) {
     const s = PLAZA_SPRITE_PX;
+    const sp = spriteOf(b),
+      move = sp && rigMove(b);
+    b.rigged = !!move;
+    const { bob, hop, rot, sq } = bodyPose(b, time),
+      gait = sp && !move ? gaitMove(b, time, rot, sq) : null;
+    b.bob = bob;
+    b.gait = !!gait;
+    // The view and way this frame really shows (effects follow them).
+    b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
+    const face = drawnFace(
+      b.shown,
+      move?.turned ? -b.face : b.face,
+      oneWayViews(b.img?.look[1]),
+    );
+    b.turned = face !== b.face;
+    // A pair steps toward each other (drawn only: where they stand doesn't
+    // change), so a hug reaches and a high five meets. All that lies on or
+    // round the body goes along: its shadow, your ring, what it wears.
+    const step = move ? move.step * b.face : 0,
+      stepped = (draw: () => void) => {
+        g.save();
+        g.translate(step, 0);
+        draw();
+        g.restore();
+      };
     // Its shadow and your ring, on the champion's ground point and
     // footprint, where its Aura lies (plaza-ground-marks.ts).
-    drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });
-    const sp = spriteOf(b);
+    stepped(() =>
+      drawGroundMarks(
+        g,
+        b,
+        { me: !!b.me && !photo, buff: b.buff, time },
+        move ? poseOffGround(move.pose, face) : { aside: 0, hop },
+      ),
+    );
     if (!sp) return;
-    const move = rigMove(b);
-    b.rigged = !!move;
-    const { bob, rot, sq } = bodyPose(b, time);
-    b.bob = bob;
-    const gait = move ? null : gaitMove(b, time, rot, sq);
-    b.gait = !!gait;
-    // The view this frame really shows (effects follow it, not the turn).
-    b.shown = shownView(b.view, !!gait || sp !== b.img?.sprite);
     // What they wear shows here as everywhere: the Aura's ring, the Colors'
     // motif, a skin's own effects, entrances and victories behind, their
     // near half in front (plaza-cosmetics.ts).
     const worn = { now: time * 1000, reduced, low, full: fullFx.has(b) };
-    drawWornBehind(g, b, worn);
-    const face = drawnFace(b.shown, b.face, !!b.img?.look[1]?.kit);
+    stepped(() => drawWornBehind(g, b, worn));
     for (const tr of b.trail) {
       g.globalAlpha = 0.32 * (1 - tr.t / 0.3);
       drawSprite(g, sp, tr.x, tr.y - tr.z, s, face, 0, 0);
     }
     g.globalAlpha = 1;
     // The body itself, kept for whatever draws it again this frame (the
-    // runway's night relight). A pair steps toward each other (drawn only:
-    // where they stand doesn't change), so a hug reaches and a high five
-    // meets.
+    // runway's night relight).
     b.look = {
       time,
       sprite: sp,
       rig: move
         ? { rig: b.rig as PlazaRig, pose: move.pose }
         : gait && { rig: gait.rig, pose: gait.pose },
-      x: b.x + (move ? move.step * b.face : 0),
+      x: b.x + step,
       feet: b.y - b.z - bob,
       face,
       rot,
@@ -4338,7 +4364,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
     else drawFigure(g, b.look);
-    drawWornFront(g, b, worn);
+    stepped(() => drawWornFront(g, b, worn));
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
     g.font = b.bot
@@ -4416,11 +4442,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     const walkBob = Math.abs(Math.sin(time * 12 + b.breathPh)) * 4,
       idleBob = Math.sin(time * 2.4 + b.breathPh) * 1.2;
     let bob = (idleBob + (walkBob - idleBob) * b.wWalk) * b.wGround,
+      hop = 0,
       rot = 0,
       sq = 0;
     // (A body on its rig moves its own limbs: rigMove.)
     if (b.dance > 0 && !b.rigged) {
-      bob = Math.abs(Math.sin(time * 9)) * 10;
+      bob = hop = Math.abs(Math.sin(time * 9)) * 10;
       rot = Math.sin(time * 9) * 0.14;
       sq = Math.sin(time * 18) * 0.06;
     }
@@ -4432,9 +4459,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         k = Math.min(1, u / 0.25, (b.pairT as number) / 0.25);
       rot = b.face * (b.pairKind === "hug" ? 0.16 : 0.24) * k;
       if (b.pairKind === "hug") sq = -0.04 * k + Math.sin(time * 5) * 0.02;
-      else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
+      else {
+        hop = Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
+        bob += hop;
+      }
     }
-    return { bob, rot, sq };
+    return { bob, hop, rot, sq };
   }
   /**
    * The emote move a body plays on its rig this frame, or null to draw its
@@ -4456,7 +4486,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       age = PLAZA.emoteSeconds - b.emoteT;
       left = b.emoteT;
     } else return null;
-    b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
+    b.pose = rigEmote(rig, m, age, left, {
+      calm: reduced,
+      out: b.pose,
+      face: b.face,
+    });
     let step = 0;
     if (m.meet && (b.pairT as number) > 0) {
       // The partner: the nearest body playing the same pair emote.
@@ -4472,15 +4506,16 @@ export function openPlaza(options: PlazaScreenOptions) {
       const o = b.partner;
       if (o) {
         const gap = Math.abs(o.x - b.x),
+          meet = pairMeet(m, rig, o.rig, b.face),
           k = Math.min(1, age / 0.35, left / 0.4);
         step =
-          Math.min(PAIR_STEP, Math.max(0, (gap - m.meet) / 2)) *
+          Math.min(PAIR_STEP, Math.max(0, (gap - meet) / 2)) *
           Math.max(0, k) *
           (reduced ? 0.5 : 1);
       }
     }
     b.rigStep = step; // (tests)
-    return { pose: b.pose, step };
+    return { pose: b.pose, step, turned: standsTurned(m, rig, b.face) };
   }
   /**
    * A body walking or standing on its rig this frame (plaza-gait.ts), or
@@ -4504,6 +4539,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         id: rig.id,
         calm: reduced,
         prop: rig.prop,
+        rod: b === P && fishing.active ? rodPaw(rig, b.face) : undefined,
       },
       b.gaitPose ?? restPose(),
     );
@@ -5621,7 +5657,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
     for (const i of sorted) i.draw();
-    if (!photo) fishing.drawRod(g, P);
+    if (!photo && fishing.active)
+      fishing.drawRod(g, P, plazaRig(P.character, P.skin));
     BUTTER.forEach((b) => {
       if (inSeen(seen, b.x, b.y, REACH.butterfly))
         GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
@@ -6107,7 +6144,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
-        b.view = stepPlazaView(
+        b.view = (orbBall.botAt(b.id) ? stepBotView : stepPlazaView)(
           b,
           dt,
           (b.pairT as number) > 0 ||
@@ -6657,7 +6694,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         b:
           | string
           | {
-              face: number;
+              face: 1 | -1;
               img: FighterImage;
               rig?: PlazaRig;
               view?: PlazaView;
@@ -6678,8 +6715,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         const sp = spriteOf(b),
           s = PLAZA_SPRITE_PX;
         // (A side or back view: its own sprite, once painted.)
-        if (b.view !== "down" && !b.img.views.get(b.view as PlazaView)?.sprite)
-          return null;
+        if (b.view !== "down" && sp === b.img.sprite) return null;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
           h = Math.round(s * 1.1) * k,
@@ -6735,9 +6771,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         return { url: c.toDataURL(), off, painted };
       },
       /**
-       * Tests: a strip of a move's frames for any fighter, drawn `k` times
-       * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
-       * into it. Null until that fighter's parts are painted (ask again).
+       * Tests: a move's frames `ages` seconds into `key` (an emote or pair), `k`
+       * times the size. Null until painted. The game plays the front only.
        */
       rigStrip(
         character: string,
@@ -6746,10 +6781,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         k = 3,
         calm = false,
         skin: SkinLook | null = null,
+        view: PlazaView = "down",
       ) {
-        const rig = plazaRig(character, skin),
-          m = EMOTE_MOVES[key],
-          s = PLAZA_SPRITE_PX;
+        const [m, s] = [EMOTE_MOVES[key], PLAZA_SPRITE_PX];
+        const rig = plazaRig(character, skin, view);
         if (!rig.ready || !m) return null;
         const total = m.loop ? PLAZA.emoteSeconds : PLAZA_PAIR.playSeconds,
           cw = s * 1.3,
@@ -6765,12 +6800,12 @@ export function openPlaza(options: PlazaScreenOptions) {
           drawPlazaRig(
             g,
             rig,
-            emotePose(m, age, total - age, calm, rig.prop),
+            rigEmote(rig, m, age, total - age, { calm, face: 1 }),
             cw * i + cw / 2,
             ch - 8,
             s,
             PLAZA_SPRITE_TOP,
-            1,
+            rig.oneWay ? -1 : 1,
           ),
         );
         return c.toDataURL();
@@ -6844,7 +6879,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         c.height = cv.height;
         const g = canvas2d(c, "a rig cost probe"),
           s = PLAZA_SPRITE_PX,
-          pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
+          pose = rigEmote(b.rig, EMOTE_MOVES["💃"], 0.6, 1),
           at = (i: number) => [
             40 + ((i * 53) % (c.width - 80)),
             120 + ((i * 31) % (c.height - 140)),

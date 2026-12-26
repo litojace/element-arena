@@ -556,23 +556,23 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.waiting": "等待中…",
   "raid.result.waitingLabel": "等待队友",
   "raid.result.again": "再来一次",
-  "raid.result.saved": "✓ 奖励已保存到你的账号。",
+  "raid.result.saved": "奖励已保存到你的账号。",
   "raid.result.unsaved": "这次通关没能保存。你的奖励进度没有更新。",
   "raid.result.saving": "正在保存奖励…",
   "raid.result.savedStats.grumblecrag":
-    "✓ 进度已保存：撞柱和复活次数都会算进称号进度。",
+    "进度已保存：撞柱和复活次数都会算进称号进度。",
   "raid.result.savedStats.tidewyrm":
-    "✓ 进度已保存：搁浅和复活次数都会算进称号进度。",
+    "进度已保存：搁浅和复活次数都会算进称号进度。",
   "raid.result.savedStats.gloomshade":
-    "✓ 进度已保存：重燃灯笼和复活次数都会算进称号进度。",
+    "进度已保存：重燃灯笼和复活次数都会算进称号进度。",
   "raid.result.savedStats.storm-twins":
-    "✓ 进度已保存：极性配对和复活次数都会算进称号进度。",
+    "进度已保存：极性配对和复活次数都会算进称号进度。",
   "raid.result.savedStats.emberwing":
-    "✓ 进度已保存：点燃火盆和复活次数都会算进称号进度。",
+    "进度已保存：点燃火盆和复活次数都会算进称号进度。",
   "raid.result.savedStats.prismatail":
-    "✓ 进度已保存：光束接力和复活次数都会算进称号进度。",
+    "进度已保存：光束接力和复活次数都会算进称号进度。",
   "raid.result.savedStats.somnara":
-    "✓ 进度已保存：踩对符文和复活次数都会算进称号进度。",
+    "进度已保存：踩对符文和复活次数都会算进称号进度。",
   "raid.result.clearTime": "通关时间",
   "raid.result.survived": "存活时间",
   "raid.result.revives": "复活",

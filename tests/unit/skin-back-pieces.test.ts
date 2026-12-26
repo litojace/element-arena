@@ -7,6 +7,7 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { isOnTheWing } from "../../apps/client/src/skins/carry-strap";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 
 // A skin's back piece (a cape, a pack, a fan of swords) is worn on the back
@@ -18,6 +19,15 @@ import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 // Psi Core pack and its Oracle's cape and swords showed over its chest from
 // the side until it joined (12 Dec).
 const SKIN_PIECE = /skin-accessory|skin-awakening/;
+/**
+ * Whether a layer has a piece worn on the back. What is tied onto a wing itself
+ * (Mystowl's star map: skins/carry-strap.ts, onTheWing) isn't: it lies wherever
+ * the wing does, or it would stay in the air as the wing lifts.
+ */
+const wornOnBack = (layer: string) =>
+  layer
+    .split(/(?=<g class="skin-(?:accessory|awakening))/)
+    .some((piece) => SKIN_PIECE.test(piece) && !isOnTheWing(piece));
 const BACK_LAYERS: CreaturePart[] = ["wings", "backpiece"];
 const DIRS = ["down", "left", "right", "up"] as const;
 
@@ -46,7 +56,7 @@ describe("a skin's back pieces", () => {
             : profilePartOrder(dir, id as CharacterId);
         const body = order.indexOf("body");
         for (const part of BACK_LAYERS) {
-          if (!SKIN_PIECE.test(layers[part] ?? "")) continue;
+          if (!wornOnBack(layers[part] ?? "")) continue;
           checked++;
           const where = `${skin} stage ${stage} ${dir}: on ${part}`;
           if (dir === "up")

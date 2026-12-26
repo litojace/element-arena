@@ -6,7 +6,12 @@ import {
   CHAMPION_SKIN_BY_ID,
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
-import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+import {
+  beatenAssets,
+  rigAssets,
+  skinSuffix,
+  type RigAsset,
+} from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
@@ -18,6 +23,7 @@ import {
   MENU_GROUND_FLAT,
   LOBBY_FLOOR_Y,
   STAGE_FLOOR_Y,
+  boxShare,
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
@@ -69,11 +75,17 @@ export interface ShopPreviewHandle {
   suspend(value: boolean): void;
   /** Keep the size the stage has now while it is moved (screens/wide-stage.ts);
    *  let go, it is measured again. */
-  hold(on: boolean): void;
+  holdSize(on: boolean): void;
   replay(): void;
   /** Plays one move now (a Lobby tap); false while the rig is not ready.
    *  `sceneSize`: how large a scene of its skin's own is drawn round it. */
   play(state: AnimationState, ms: number, sceneSize?: number): boolean;
+  /**
+   * Holds one move from now on (a match's end: "victory" or "beaten"), from
+   * the moment the rig is ready; undefined lets go. With Reduce motion it is
+   * the move's settled pose, as one still frame.
+   */
+  hold(state: AnimationState | undefined): void;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -156,6 +168,9 @@ function shownBox(element: HTMLElement | undefined) {
 export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
+  /** `ending`: the results' stage. A floating champion stands on the ground,
+   *  and a beaten one has its face ready. */
+  { ending = false }: { ending?: boolean } = {},
 ): ShopPreviewHandle {
   let selection = placement !== "shop";
   let framing: Framing = framingFor(placement);
@@ -212,6 +227,18 @@ export function mountShopPreview(
   let cycle = 0;
   /** The rig and cycle the ultimate preview last cast in. */
   let ultimateCast: { rig?: FighterRig; cycle: number } = { cycle: -1 };
+  /** The move it holds (`hold`), started again on each new rig. */
+  let held: AnimationState | undefined;
+  const startHeld = () => {
+    if (held) rig?.trigger(held, clock, Infinity);
+  };
+  /** The champion on show, in the move it holds. */
+  const newRig = (on: Phaser.Scene) => {
+    const made = new FighterRig(on, champion, layers);
+    made.groundFollows = ending;
+    if (held) made.trigger(held, clock, Infinity);
+    return made;
+  };
   let original = false;
   let revision = 0;
   let rig: FighterRig | undefined;
@@ -301,8 +328,9 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
-  /** Its stage is being moved: a size read now is the movement's (hold). */
-  let held = false;
+  /** Its stage is being moved: a size read now is the movement's
+   *  (holdSize). */
+  let sizeHeld = false;
   /** Draw the same moment again now, outside the loop (set once it boots). */
   let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
@@ -314,7 +342,7 @@ export function mountShopPreview(
     // a 400×260 buffer stretched into the stage until another look is chosen.
     if (
       disposed ||
-      held ||
+      sizeHeld ||
       !game ||
       !scene ||
       host.classList.contains("is-frame") ||
@@ -403,7 +431,10 @@ export function mountShopPreview(
     const key = id + skinSuffix(id, skin);
     const found = cached.get(key);
     cached.delete(key);
-    const value = found ?? rigAssets(id, skin, ["down"]);
+    const value = found ?? [
+      ...rigAssets(id, skin, ["down"]),
+      ...(ending ? beatenAssets(id, skin, "down") : []),
+    ];
     cached.set(key, value);
     return value;
   };
@@ -465,7 +496,7 @@ export function mountShopPreview(
     dirty = true;
     if (rig && scene) {
       rig.destroy();
-      rig = new FighterRig(scene, champion, layers);
+      rig = newRig(scene);
     }
     syncLoop();
   };
@@ -814,7 +845,7 @@ export function mountShopPreview(
         rig = undefined;
         this.trimCache();
         this.paintFloor();
-        rig = new FighterRig(this, champion, layers);
+        rig = newRig(this);
         ready = true;
         dirty = true;
         sharpen();
@@ -926,6 +957,15 @@ export function mountShopPreview(
     endWornScene() {
       this.wornScene?.clear();
     }
+    /** A move aside takes its aura along, and its shadow, which the results'
+     *  stage draws: --aside, in shares of the fighter's box. */
+    carryGround({ aside }: FighterRig) {
+      this.aura.setX(aside * framing.scale);
+      this.auraFront.setX(aside * framing.scale);
+      const share = boxShare(aside).toFixed(3);
+      if (panel.style.getPropertyValue("--aside") !== share)
+        panel.style.setProperty("--aside", share);
+    }
     paintFloor() {
       this.floor.clear();
       if (selection) return;
@@ -970,6 +1010,7 @@ export function mountShopPreview(
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
+        startHeld();
         cycle = nextCycle;
       }
       const t = (clock % 4400) / 1000;
@@ -998,6 +1039,7 @@ export function mountShopPreview(
         skin: original ? null : worn,
         look: original ? {} : look,
         ambient: true,
+        landed: ending,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
@@ -1046,6 +1088,7 @@ export function mountShopPreview(
       rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
+      if (ending) this.carryGround(rig);
       this.showWornScene();
       if (!drawn) {
         drawn = true;
@@ -1156,10 +1199,10 @@ export function mountShopPreview(
         rig?.restart();
         syncLoop();
       },
-      hold(on: boolean) {
-        held = false;
+      holdSize(on: boolean) {
+        sizeHeld = false;
         resizeStage();
-        held = on;
+        sizeHeld = on;
       },
       suspend(value: boolean) {
         suspended = value;
@@ -1232,6 +1275,13 @@ export function mountShopPreview(
         dirty = true;
         syncLoop();
         return true;
+      },
+      hold(state: AnimationState | undefined) {
+        held = state;
+        rig?.controller.reset();
+        startHeld();
+        dirty = true;
+        syncLoop();
       },
     },
   );

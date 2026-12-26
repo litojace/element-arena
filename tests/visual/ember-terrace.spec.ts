@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 
 // Emberwing's Sky Terrace is drawn like the painted lava terrace
 // (raid-emberwing-terrace.ts): one atlas drawn while the battle scene is
@@ -108,6 +109,7 @@ test("Emberwing's terrace draws every brazier state, the burning ground, dive la
 }, info) => {
   test.setTimeout(240_000);
   const errors = await enter(page);
+  await drawAttacksAnew(page, "emberwing", false);
   expect(
     await page.evaluate(() => (window as any).__atCreate as string[]),
   ).toContain("ember-terrace-atlas");

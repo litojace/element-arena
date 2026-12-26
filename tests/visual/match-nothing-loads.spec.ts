@@ -34,7 +34,11 @@ import {
  * Counted while the fight runs, and all must be none: textures added to the
  * game (but a floating label's own canvas), canvas read-backs
  * (getImageData, but the one pixel Phaser reads from each new canvas
- * texture), files fetched, and audio decoded.
+ * texture), sheets to draw on, files fetched, and audio decoded.
+ *
+ * In the teams fight everyone slips in and out of stealth all the time: a
+ * fading figure is drawn whole on a sheet first (animation/fade-sheet.ts),
+ * the one sheet made behind the loading screen.
  *
  * The Spire is a climb: its first floor is fought, cleared, and the second
  * fought. The next floor's sky and court are painted once a floor is
@@ -43,6 +47,8 @@ import {
  * textures). Those two are the only things made, and only then.
  */
 const FIGHT_MS = 12_000;
+/** The teams fight: how long everyone is in stealth, then out of it, steps. */
+const VEIL_STEPS = 12;
 /**
  * Colors were removed (owner, 16 Dec 2026), but saved loadouts and older
  * apps still carry their ids until the reward change sets them to none.
@@ -64,6 +70,16 @@ const CLIMB_MS = 24_000;
  * effects"). None by default.
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
+/**
+ * MNL_BOSS=<boss id> (e.g. tidewyrm): the raid is on that boss, held to the
+ * same rule. Cragmuff by default.
+ */
+const RAID_BOSS = process.env.MNL_BOSS ?? "grumblecrag";
+/** Whose recordings a match also plays; the climb's floor is Cragmuff's. */
+const BOSS_HEARD: Partial<Record<string, string[]>> = {
+  raid: [RAID_BOSS],
+  spire: ["grumblecrag"],
+};
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -86,7 +102,19 @@ async function instrument(page: Page) {
       reads: [] as string[],
       fetched: [] as string[],
       decodes: 0,
+      sheets: 0,
     };
+    for (const proto of [
+      w.WebGLRenderingContext?.prototype,
+      w.WebGL2RenderingContext?.prototype,
+    ]) {
+      if (!proto) continue;
+      const make = proto.createFramebuffer;
+      proto.createFramebuffer = function () {
+        if (w.__live) w.__made.sheets++;
+        return make.call(this);
+      };
+    }
     const read = CanvasRenderingContext2D.prototype.getImageData;
     CanvasRenderingContext2D.prototype.getImageData = function (
       ...args: Parameters<typeof read>
@@ -130,7 +158,7 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, midFight, pets, legend, oldColors }) => {
+    async ({ mode, room, midFight, pets, legend, oldColors, boss }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -150,8 +178,8 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         proto.snapshot = snapshot;
         if (!a) throw new Error("the harness's arena wasn't found");
       } else if (mode === "raid") {
-        w.__room("raid", { boss: "grumblecrag" });
-        a = m.createRaidArena("RAID42", "grumblecrag");
+        w.__room("raid", { boss });
+        a = m.createRaidArena("RAID42", boss);
       } else {
         w.__room("pvp", { mode: room, phase: "briefing" });
         a = new m.Arena("PVP123", room);
@@ -195,6 +223,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
+      boss: RAID_BOSS,
     },
   );
   await openPlayPanel(page);
@@ -327,6 +356,17 @@ async function loaded(page: Page, mode: Mode) {
   ).toBeEnabled({ timeout: 70_000 });
 }
 
+/** How many frames of effects were rehearsed by now (rehearsal/), and whether
+ *  anyone's still wait. */
+const rehearsed = (page: Page) =>
+  page.evaluate(() => {
+    const { rehearsal } = (window as any).__perfGame.scene.getScene("arena");
+    return {
+      waiting: rehearsal.waiting.length + (rehearsal.on ? 1 : 0),
+      frames: rehearsal.frames as number,
+    };
+  });
+
 /** The match's champions, a climb's Echoes among them. */
 const champions = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -340,7 +380,7 @@ const champions = (page: Page): Promise<string[]> =>
 /** Everyone runs in circles, aims round the court and casts everything. */
 async function fight(page: Page, mode: Mode) {
   await page.evaluate(
-    async ({ tickHz, snapshotHz, mode }) => {
+    async ({ tickHz, snapshotHz, mode, veilSteps }) => {
       const w = window as any;
       clearInterval(w.__brief);
       const m = await import("/rooms.ts");
@@ -411,6 +451,13 @@ async function fight(page: Page, mode: Mode) {
           if (cleared === undefined && spire.clearedAt !== undefined)
             w.__holdUntil = performance.now() + 400;
         }
+        // (After the step: whoever acts in one is out of stealth.)
+        if (mode === "teams")
+          for (const p of a.players) {
+            p.statuses = p.statuses.filter((s: any) => s.kind !== "stealth");
+            if (Math.floor(tick / veilSteps) % 2)
+              p.statuses.push({ kind: "stealth", until: a.time + 1, value: 1 });
+          }
         if (tick % Math.round(tickHz / snapshotHz)) return;
         w.__snap = w.__pack();
         w.__push();
@@ -426,7 +473,12 @@ async function fight(page: Page, mode: Mode) {
         }
       }, 1000 / tickHz);
     },
-    { tickHz: RULES.tick, snapshotHz: RULES.snapshot, mode },
+    {
+      tickHz: RULES.tick,
+      snapshotHz: RULES.snapshot,
+      mode,
+      veilSteps: VEIL_STEPS,
+    },
   );
 }
 
@@ -457,6 +509,19 @@ async function madeDuring(page: Page, ms: number) {
             (new Error().stack ?? "").split("\n").slice(3, 9).join(" < "),
         );
     });
+    // How often a figure on the screen began to fade.
+    w.__fades = 0;
+    const scene = w.__perfGame.scene.getScene("arena"),
+      faint = new Set<unknown>();
+    w.__perfGame.events.on("poststep", () => {
+      for (const o of scene.children.list) {
+        if (o.type !== "Container" || o.list.length < 10) continue;
+        const fades = o.visible && o.alpha > 0 && o.alpha < 1;
+        if (fades && !faint.has(o)) w.__fades++;
+        if (fades) faint.add(o);
+        else faint.delete(o);
+      }
+    });
     w.__live = true;
   }, BETWEEN);
   await page.waitForTimeout(ms);
@@ -472,11 +537,14 @@ async function madeDuring(page: Page, ms: number) {
         reads: string[];
         fetched: string[];
         decodes: number;
+        /** Sheets to draw on (framebuffers). */
+        sheets: number;
         /** Ultimates' names shown (HTML, battle/ult-callout.ts). */
         callouts: number;
         /** The first few textures made, each with where it was made. */
         from: string[];
       },
+      fades: w.__fades as number,
       // What the fight had ready, for the report.
       floor: w.__floor as number | undefined,
       echoes: (w.__arena.players as { echo?: boolean; hp: number }[]).filter(
@@ -544,12 +612,20 @@ for (const [mode, repaired] of [
       if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
-      // From launch to the room, every tap had its recording.
+      // From launch to the room, every tap had its recording. (The boss's
+      // own come in behind the loading screen.)
       const before = await sheetsHeard(page);
-      expect(before.missing.filter((name) => name !== "grumblecrag")).toEqual(
+      const bosses = BOSS_HEARD[mode] ?? [];
+      expect(before.missing.filter((name) => !bosses.includes(name))).toEqual(
         [],
       );
       await loaded(page, mode);
+      // Everyone's effects have been played once, a boss's and a bot's
+      // opponents and a climb's Echoes among them: five moves each, of some
+      // twenty frames.
+      const { waiting, frames } = await rehearsed(page);
+      expect(waiting, "champions still to rehearse").toBe(0);
+      expect(frames).toBeGreaterThan(75 * new Set(await champions(page)).size);
       // The loading screen has let go: all a match of this kind can play is
       // decoded, whether or not it comes up in the fight below (a court's
       // hazards, the round's end).
@@ -559,7 +635,7 @@ for (const [mode, repaired] of [
           "fight",
           "courts",
           "match",
-          ...(mode === "raid" || mode === "spire" ? ["grumblecrag"] : []),
+          ...bosses,
           ...(await champions(page)),
         ]),
         "recordings not ready when the loading screen lets go",
@@ -587,6 +663,8 @@ for (const [mode, repaired] of [
           callouts: r.made.callouts,
           reads: r.made.reads.length,
           fetched: r.made.fetched,
+          drawingSheets: r.made.sheets,
+          fades: r.fades,
           decodes: r.made.decodes,
           sheets: heard,
         }),
@@ -596,7 +674,7 @@ for (const [mode, repaired] of [
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([
           "fight",
-          ...(mode === "raid" ? ["grumblecrag"] : []),
+          ...(mode === "raid" ? [RAID_BOSS] : []),
           // (A bot casts when it likes, perhaps not in this fight.)
           ...(mode === "practice"
             ? ["pyranda"]
@@ -639,6 +717,9 @@ for (const [mode, repaired] of [
         expect(r.echoes, "Echoes up on the second floor").toBeGreaterThan(0);
       }
       expect(r.made.reads, "canvas read-backs in the fight").toEqual([]);
+      expect(r.made.sheets, "sheets to draw on made in the fight").toBe(0);
+      if (mode === "teams")
+        expect(r.fades, "figures that began to fade").toBeGreaterThan(8);
       expect(
         r.made.fetched.filter((u) => !/\/@vite\/|\/__/.test(u)),
         "files fetched in the fight",
@@ -784,9 +865,11 @@ for (const mode of ["duel", "raid"] as const)
     // (No briefing here: the first snapshot is of the fight.)
     await openMatch(page, mode, true);
     await fight(page, mode);
+    // And starts at once: nothing is rehearsed in a fight.
+    expect(await rehearsed(page)).toEqual({ waiting: 0, frames: 0 });
     const names = [
       ...(await champions(page)),
-      ...(mode === "raid" ? ["grumblecrag"] : []),
+      ...(mode === "raid" ? [RAID_BOSS] : []),
     ];
     await expect
       .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })

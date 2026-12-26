@@ -38,12 +38,23 @@ def make(cut):
         (tone(3136, 4186, 0.2, 0.003, 0.15), 0.01, 0.12),
     ))
 
-    # Thud and crack together, shards tinkling down.
+    # The prism breaks, and its colours ring out: the fifth, high up.
+    for i, (n, rate) in enumerate(((2, 0.85), (5, 0.92))):
+        sheet.once(f"shard-break-{i + 1}", mix(
+            (lowpass(speed(cut.load(BREAKING + f"bfh1_glass_breaking_0{n}.ogg"), rate), 6500), 0, 0.7),
+            (crystal(LOW * 2, 0.3), 0.02, 0.3),
+            (crystal(HIGH * 2, 0.3), 0.08, 0.25),
+        ))
+
+    # Thud and crack together; 0.2 s on the paw itself breaks up, shards
+    # tinkling down.
+    paw_breaks = lowpass(speed(cut.load(BREAKING + "bfh1_glass_breaking_05.ogg"), 0.9), 6500)
     sheet.once("paw-smash", mix(
         (lowpass(cut.load(BREAKING + "bfh1_hit_01.ogg"), 4000), 0, 0.8),
         (cut.load(BREAKING + "bfh1_glass_breaking_03.ogg"), 0, 0.5),
         (tone(420, 130, 0.16, 0.002, 0.14, "reed"), 0, 0.6),
         (cut.load(BREAKING + "bfh1_glass_falling_02.ogg"), 0.08, 0.3),
+        (paw_breaks, 0.2, 0.85),
     ))
 
     # A vault, then "shing": the facets are up.

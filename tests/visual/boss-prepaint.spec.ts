@@ -1,11 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import { CLASSIC } from "./cast";
 
 // While the player waits in a raid room, the boss's atlas is painted ahead
 // (boss-prepaint.ts), so the battle doesn't paint it behind the loading
-// screen. The battle takes it (nothing painted stays after), and leaving
+// screen: version 1 draws it piece by piece, 2.0 decodes its shipped picture. The battle takes it (nothing painted stays after), and leaving
 // raids drops it.
-for (const boss of ["tidewyrm", "emberwing"])
+/** What is held ahead of each boss's battle. */
+const HELD = CLASSIC
+  ? { tidewyrm: "tidewyrm:1", emberwing: "emberwing" }
+  : {
+      tidewyrm: "tidewyrm:lotl-main-a",
+      emberwing: "emberwing:lumiwick-atlas-a",
+    };
+for (const [boss, key] of Object.entries(HELD))
   test(`the raid room paints ${boss}'s atlas ahead and the battle takes it`, async ({
     page,
   }) => {
@@ -70,7 +78,7 @@ for (const boss of ["tidewyrm", "emberwing"])
         },
         { timeout: 30_000, intervals: [300] },
       )
-      .toEqual([boss === "tidewyrm" ? "tidewyrm:1" : boss]);
+      .toEqual([key]);
     // The match starts: the battle takes the atlas painted ahead.
     await page.evaluate((phase) => {
       (window as any).__snap.phase = phase;

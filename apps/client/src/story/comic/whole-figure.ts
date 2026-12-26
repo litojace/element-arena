@@ -2,11 +2,13 @@
  * Lets a figure of a playing panel fade as one picture. A rig is many
  * images one over another: each at half strength shows the ones under it
  * through itself (a leg through a body). So what is drawn between this
- * pair's two marks goes to a sheet of its own first, and the sheet to the
- * panel's canvas at the figure's alpha. Canvas renderer only, which is what
+ * pair's two marks, its effects included, goes to a sheet of its own first
+ * (animation/canvas-sheet.ts), and the sheet to the panel's canvas at the
+ * figure's alpha. Canvas renderer only, which is what
  * the comic's game uses (comic-rig-game.ts).
  */
 import type Phaser from "phaser";
+import { CanvasSheet } from "../../animation/canvas-sheet";
 import { layOver, type Wash } from "./figure-wash";
 
 type CanvasRenderer = Phaser.Renderer.Canvas.CanvasRenderer;
@@ -19,9 +21,8 @@ interface CanvasMark extends Phaser.GameObjects.Extern {
 export class WholeFigure {
   /** How much of the figure shows, 0 to 1. */
   alpha = 1;
-  private readonly sheet = document.createElement("canvas");
+  private readonly sheet = new CanvasSheet();
   private readonly marks: CanvasMark[];
-  private panel?: CanvasRenderingContext2D;
 
   /**
    * For all that is drawn over depth `from` and under `to`, with `wash`
@@ -49,37 +50,17 @@ export class WholeFigure {
   }
 
   private begin(renderer: CanvasRenderer) {
-    if (this.alpha >= 1 && !this.wash) return;
-    const panel = renderer.currentContext;
-    const { width, height } = panel.canvas;
-    // (Setting a canvas's size also clears it.)
-    if (this.sheet.width !== width || this.sheet.height !== height)
-      Object.assign(this.sheet, { width, height });
-    const own = this.sheet.getContext("2d");
-    if (!own) return;
-    own.setTransform(1, 0, 0, 1, 0, 0);
-    own.clearRect(0, 0, width, height);
-    own.setTransform(panel.getTransform());
-    this.panel = panel;
-    renderer.currentContext = own;
+    if (this.alpha < 1 || this.wash) this.sheet.open(renderer);
   }
 
   private end(renderer: CanvasRenderer) {
-    const { panel } = this;
-    if (!panel) return;
-    this.panel = undefined;
-    if (this.wash) layOver(renderer.currentContext, this.wash);
-    renderer.currentContext = panel;
-    panel.save();
-    panel.setTransform(1, 0, 0, 1, 0, 0);
-    panel.globalAlpha = this.alpha;
-    panel.globalCompositeOperation = "source-over";
-    panel.drawImage(this.sheet, 0, 0);
-    panel.restore();
+    const { ink } = this.sheet;
+    if (ink && this.wash) layOver(ink, this.wash);
+    this.sheet.close(renderer, this.alpha);
   }
 
   destroy() {
     for (const m of this.marks) m.destroy();
-    this.sheet.width = this.sheet.height = 0;
+    this.sheet.clear();
   }
 }

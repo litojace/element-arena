@@ -391,7 +391,8 @@ export const SCENES: Scene[] = [
         shot.tick = 0;
         shot.final = true;
       });
-      await play(page, 12);
+      // Until the first burr splits open.
+      await play(page, 24);
     },
   },
   {

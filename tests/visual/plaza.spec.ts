@@ -1993,14 +1993,34 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
   await snap(page, info, "plaza-skin-entrance-844x390");
   // A dance plays the victory finale.
   await page.waitForTimeout(1500);
-  await page.evaluate(() =>
-    (window as any).__plazaWorld.emote("nova", "💃", Date.now()),
-  );
+  // Counted every frame: the particles born during it, not how many are in
+  // the air at one look. Older ones can still hang there, and between two
+  // pieces the count falls to none for up to 0.6 s (4 of 10 runs, 26 Dec).
+  await page.evaluate(() => {
+    const w = window as any;
+    const b: any = [...w.__plaza.others.values()].find(
+      (x: any) => x.name === "Nova",
+    );
+    const known = new Set<object>();
+    w.__novaFinale = 0;
+    const count = () => {
+      for (const p of b.sfx?.particles ?? []) {
+        if (known.has(p)) continue;
+        known.add(p);
+        if (b.sfx.cheerAt != null) w.__novaFinale++;
+      }
+      requestAnimationFrame(count);
+    };
+    count();
+    w.__plazaWorld.emote("nova", "💃", Date.now());
+  });
   await expect
     .poll(async () => (await nova())?.cheering, { timeout: 10_000 })
     .toBe(true);
   await page.waitForTimeout(900);
-  expect((await nova())!.particles).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => (window as any).__novaFinale),
+  ).toBeGreaterThan(0);
   await snap(page, info, "plaza-skin-victory-844x390");
   // Over after the finale.
   await expect

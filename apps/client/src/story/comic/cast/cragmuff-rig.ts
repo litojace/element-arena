@@ -5,16 +5,13 @@
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { CRAGMUFF_FEET, type CragmuffPose } from "../../../boss-cragmuff";
-import {
-  paintCragmuff,
-  prepaintAtlas,
-  prewarmAtlas,
-} from "../../../boss-cragmuff-rig";
+import { paintCragmuff, readyAtlas } from "../../../boss-cragmuff-rig";
+import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
 
-/** Its raid colours in a pen line, for a painted scene in daylight. */
+/** Its raid colours in a pen line, for a painted scene in daylight (a redesign's own page). */
 const LOOK = "story";
 /** Of its size in the raid: a whole Cragmuff, stars and all, in one cell. */
 const SIZE = 0.62;
@@ -30,6 +27,8 @@ const FACES: Record<Mood, Pick<CragmuffPose, "expr" | "mouth" | "stars">> = {
   hurt: { expr: "hurt", mouth: "roar", stars: 0 },
   dizzy: { expr: "dizzy", mouth: "wavy", stars: 1 },
   focus: { expr: "glare", mouth: "grit", stars: 0 },
+  // Worn out: a champion's face at a lost match's end.
+  beaten: { expr: "closed", mouth: "pout", stars: 0 },
 };
 
 /**
@@ -42,18 +41,30 @@ export const hornLight = (light: number) => ({
 });
 
 /**
+ * How far its body comes down to lie (`flop`), and how much its legs fold to
+ * keep its hooves on the floor: its 2.0 wool hangs lower, so it needs less.
+ */
+const LIES = {
+  classic: { flop: 1.5, fold: 1 },
+  redesign: { flop: 1.1, fold: 0.65 },
+};
+
+/**
  * Lying down as a sheep does, its legs folded under it, its belly on the
  * floor and spread by its weight, so only the tips of its hooves show:
  * `down` 0 standing to 1 down.
  */
-const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 1.5 * down,
+export const lying = (
+  down: number,
+  { flop, fold } = LIES[bossRedesignOf("grumblecrag") ? "redesign" : "classic"],
+): Partial<CragmuffPose> => ({
+  flop: flop * down,
   tuckF: down,
   tuckB: down,
   sx: 1 + 0.06 * down,
   sy: 1 - 0.05 * down,
-  foldF: down,
-  foldB: down,
+  foldF: fold * down,
+  foldB: fold * down,
   head: 0.2 * down,
 });
 
@@ -98,9 +109,9 @@ export function cragmuffBody(
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareCragmuff(): Promise<RigMaker> {
-  prepaintAtlas(LOOK);
+  const placeAtlas = await readyAtlas(LOOK);
   return (scene, depth): ComicRig => {
-    prewarmAtlas(scene, 1, LOOK);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let down: number | undefined;
@@ -132,6 +143,7 @@ export async function prepareCragmuff(): Promise<RigMaker> {
           phase: 1,
           look: LOOK,
           reduced: false,
+          lavish: false,
           charge: 0,
           charging: false,
           slam: 0,

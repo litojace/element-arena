@@ -6,7 +6,6 @@
  * and draws on that scene (`this`).
  */
 import {
-  $,
   abilityColor,
   audio,
   battlePerf,
@@ -33,19 +32,25 @@ import {
 } from "../../../../packages/shared/src/index";
 import { type CastAction } from "../cast-prediction";
 import { KO_FEEL, hitFeel, hitStrength, rumble } from "../game-feel";
-import { Ph } from "./arena-scene";
-import { UltCallout } from "./ult-callout";
+import { showUltimateName } from "./ult-name/show";
 import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
-import { fighterDepth, skillColorOf } from "./scene-draw";
-import { fighterPack } from "../animation/pack-config";
+import {
+  fighterDepth,
+  hitSkillColor,
+  moveColorOf,
+  skillColorOf,
+} from "./scene-draw";
 import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
+import { playToldLanding } from "./landings";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
+import { showsHidden } from "./stealth";
+import { thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
 import { ultimateFeel, ultimateRole } from "../ultimate-moment";
@@ -96,6 +101,8 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
   else if (
     event.kind === "raid-impact" &&
     !deck &&
+    // The redrawn attacks break the floor out to their own edge.
+    !(state?.raid && kit.drawnAnew(state.raid)) &&
     // A mirror turning rings its own chime (raid-prismatail-atrium.ts).
     !kit.isMirrorTurnImpact(state?.raid, event)
   ) {
@@ -170,6 +177,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       );
   }
   const owner = state?.players.find((p) => p.id === event.owner);
+  if (showsHidden(thisScreen(), event, owner)) return;
   const ability = event.abilityId
     ? eventMove(owner, event.abilityId)
     : undefined;
@@ -190,6 +198,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.ty,
       event.color,
       reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
     );
   // A blink's landing, a rush's contact, a tunnel surfacing, a storm bursting, a
   // seedling going off and a swap's landing play the move's impact effect.
@@ -216,7 +225,15 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       "rest",
     ].includes(ability.kind)
   ) {
-    kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
+    kit.playImpact(
+      this,
+      ability,
+      event.x,
+      event.y,
+      event.color,
+      reducedMotion,
+      event.owner ? kit.fxFor(this).follow(event.owner) : undefined,
+    );
     // Halcyon Rewind: the dive back from where it left.
     if (
       ability.kind === "rewind" &&
@@ -294,7 +311,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.color,
       reducedMotion,
       // Where the caster is drawn now (smoothed, and predicted for you).
-      caster ? () => this.positions.get(caster) : undefined,
+      caster ? kit.fxFor(this).follow(caster) : undefined,
     );
   }
   // Your shot's blast may already have played when the drawn shot reached
@@ -307,7 +324,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       impacts.confirm(event.abilityId, event.x, event.y, performance.now())
     )
   )
-    kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
+    playToldLanding(this, ability, event, reducedMotion);
   if (event.kind === "hit" && event.target) this.feelHit(event);
   this.surfaceEffect(event);
   if (event.kind === "hit")
@@ -316,8 +333,12 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       ability?.element ?? "",
       event.x,
       event.y,
-      skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
+      hitSkillColor(event, state?.players) ??
+        (ability && abilityColor.get(ability.id)) ??
+        event.color,
       reducedMotion,
+      ability?.id,
+      event.target ? kit.fxFor(this).follow(event.target) : undefined,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)
@@ -623,54 +644,14 @@ export function ultimateMoment(this: ArenaScene, owner: Fighter) {
     reducedMotion,
     battleQuality.knobs().ultimateFlash,
   );
-  const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
-  this.ultimateCallout(owner, skillName(ult), color);
+  const color = moveColorOf(owner);
+  showUltimateName(this, owner, skillName(ult), color);
   // Its own art's shake comes after and doesn't cut this one short.
   if (feel.shakeMs)
     pushCamera(this.cameras.main, feel.shakeMs, feel.shake, { strong: true });
   kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
   rumble(feel.rumbleMs, feel.rumble);
   if (feel.zoom > 1) this.ultPunch = { at: now, feel };
-}
-
-/**
- * An ultimate's name over its caster, in the champion's colour: it
- * sweeps in, holds a beat and rises away in about a second. HTML over
- * the canvas, above the name plates (battle/ult-callout.ts), never over
- * the controls or the middle of the screen, and nothing waits for it.
- */
-export function ultimateCallout(
-  this: ArenaScene,
-  owner: Fighter,
-  name: string,
-  color: number,
-) {
-  const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
-  // Above the name plate and its health row, which it must not cover:
-  // the plate's foot (as the plates are placed) plus the plate itself,
-  // about 46 CSS px at any zoom, and half the word.
-  const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
-  const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-  const x = pos.x,
-    y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-  const callout = new UltCallout(
-    $("game").parentElement!,
-    name,
-    color,
-    Ph.Display.Color.IntegerToColor(color).darken(55).color,
-    reducedMotion,
-  );
-  // Kept over the caster's spot and inside the view every frame: over a
-  // caster at the court's edge it would be cut in half, the more as your
-  // ultimate's punch narrows the view while it shows. It goes after its
-  // time on the real clock (battle/ult-callout-board.ts).
-  this.callouts.show(owner.id, {
-    lifeMs: callout.lifeMs,
-    place: () => {
-      if (this.aimView) callout.place(x, y, this.aimView, this.scale);
-    },
-    remove: () => callout.remove(),
-  });
 }
 
 /** On a painted court, hits, landings and dashes kick up its ground. */

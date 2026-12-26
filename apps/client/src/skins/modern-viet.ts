@@ -1,8 +1,13 @@
+import { asideOnBack } from "./aside-on-back";
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { antennaLanterns, lanternThread } from "./antenna-hang";
+import { overTop } from "./carry-strap";
+import { turnedRound } from "./one-side";
 import {
   DESIGNS,
   aoDaiBack,
-  aoDaiPanel,
+  aoDaiFront,
   backUnder,
   onPole,
   overShoulder,
@@ -48,17 +53,29 @@ export function danBauLine(
 }
 /** Wombolder's gùi basket on its back (Hồn Việt): its rim's middle, over the shoulder. */
 export function guiSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C, y: k.T - 2, s };
-  const y = k.T - 14;
-  return { x: overShoulder(k, { side: 20, front: 44 }, s, y + 4, 8), y, s };
+  const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
+  if (k.back)
+    return turnedRound(k)
+      ? { x: k.C - 30, y: k.T + 4, s }
+      : { x: k.C, y: k.T - 2, s };
+  // A redesigned one's hangs from the boulder, not beside the head.
+  const [up, out] = redesignOf(k.id)
+      ? [4, { side: 46, front: 50 }]
+      : [14, { side: 20, front: 44 }],
+    y = k.T - up;
+  return { x: overShoulder(k, out, s, y + 4, 8), y, s };
 }
 /** Mossloth's scroll on its back (Hồn Việt): its top roller's middle, over the shoulder. */
 export function scrollSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C, y: k.T - 4, s };
-  const y = k.T - 30;
-  return { x: overShoulder(k, { side: 22, front: 46 }, s, y + 10, 6), y, s };
+  if (k.back)
+    return { x: k.C - asideOnBack(k), y: k.T + (turnedRound(k) ? 9 : -4), s };
+  // A redesigned one's hangs on the moss, under the ear, clear of its snail.
+  const [up, out] = redesignOf(k.id)
+      ? [k.side ? 1 : 6, { side: 57, front: 46 }]
+      : [30, { side: 22, front: 46 }],
+    y = k.T - up;
+  return { x: overShoulder(k, out, s, y + 10, 6), y, s };
 }
 /** Pangrove's lotus-leaf hat: riding the crown, its edge above the ears. */
 export const LOTUS_LEAF_HAT: HatOptions = {
@@ -72,9 +89,6 @@ export const LOTUS_LEAF_HAT: HatOptions = {
 const collar = (k: Kit, c: number, silk: string) =>
   k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) +
   k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, GOLD, 0.8);
-/** An áo dài's long panel in front, under the art's own body. */
-const panel = (k: Kit, c: number, silk: string, extra = "") =>
-  k.put("body", aoDaiPanel(k, c, silk, extra), true);
 /** The side closure from the collar to the arm, with gold buttons. */
 const closure = (k: Kit, c: number) =>
   k.line(
@@ -135,32 +149,41 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
           ),
       );
     }
-    onPole(k, (x, y) => {
-      const nodes = [0, 1, 2]
-        .map((i) =>
-          k.lume(
-            "chase",
-            k.line(`M${x - 3} ${y + 4 + i * 9}h6`, "#fff3a8", 1.6),
-            i,
-            "#ffe08a",
-          ),
-        )
-        .join("");
-      return (
-        k.line(`M${x} ${y - 14}V${y + 30}`, "#e6c84a", 5.4) +
-        nodes +
-        [0, 1, 2]
-          .map((i) => k.line(`M${x - 3} ${y - 8 + i * 9}h6`, "#a8902a", 0.6))
-          .join("") +
-        k.path(
-          `M${x} ${y - 14}q8 -8 14 -5q-6 6 -14 5Z`,
-          "#7ab84a",
-          k.ink,
-          0.6,
-        ) +
-        k.path(`M${x} ${y - 12}q-8 -6 -12 -2q6 4 12 2Z`, "#7ab84a", k.ink, 0.6)
-      );
-    });
+    onPole(
+      k,
+      (x, y) => {
+        const nodes = [0, 1, 2]
+          .map((i) =>
+            k.lume(
+              "chase",
+              k.line(`M${x - 3} ${y + 4 + i * 9}h6`, "#fff3a8", 1.6),
+              i,
+              "#ffe08a",
+            ),
+          )
+          .join("");
+        return (
+          k.line(`M${x} ${y - 14}V${y + 30}`, "#e6c84a", 5.4) +
+          nodes +
+          [0, 1, 2]
+            .map((i) => k.line(`M${x - 3} ${y - 8 + i * 9}h6`, "#a8902a", 0.6))
+            .join("") +
+          k.path(
+            `M${x} ${y - 14}q8 -8 14 -5q-6 6 -14 5Z`,
+            "#7ab84a",
+            k.ink,
+            0.6,
+          ) +
+          k.path(
+            `M${x} ${y - 12}q-8 -6 -12 -2q6 4 12 2Z`,
+            "#7ab84a",
+            k.ink,
+            0.6,
+          )
+        );
+      },
+      "#c8323a",
+    );
   },
   // Vovinam fighter: a blue võ phục with a yellow belt whose knot and tails
   // glow, and a red headband.
@@ -229,7 +252,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
   lumoth(k) {
     const silk = "#f6c84a";
     const lantern = (x: number, y: number, color: string, i: number) =>
-      k.line(`M${x} ${y - 9}V${y - 6}`, GOLD_DARK, 0.8) +
+      k.line(
+        `M${x} ${y - lanternThread(k)}V${y - 6}`,
+        GOLD_DARK,
+        redesignOf(k.id) ? 1.6 : 0.8,
+      ) +
       k.lume(
         "chase",
         `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.5" fill="${color}" stroke="${k.ink}" stroke-width="0.7"/>` +
@@ -254,23 +281,24 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
     if (k.back) aoDaiBack(k, silk, em(k.C, k.T + 14));
     else {
       const c = cx(k);
-      panel(k, c, silk, em(c, k.B + 4));
       k.put(
         "body",
-        torso(k, silk, closure(k, c) + em(c - 2, k.T + 14)) +
-          collar(k, c, silk),
+        aoDaiFront(
+          k,
+          c,
+          silk,
+          closure(k, c) + em(c - 2, k.T + 14),
+          em(c, k.hem ? k.B : k.B + 4),
+        ) + collar(k, c, silk),
       );
     }
     // The lanterns hang at the tips of the feathery antennae.
-    {
-      const xs = k.side ? [k.hx + k.side * 22] : [k.hx - 42, k.hx + 42];
-      k.put(
-        "flame",
-        xs
-          .map((x, i) => lantern(x, k.ht - 2, i ? "#e8322a" : "#ff8a3a", i))
-          .join(""),
-      );
-    }
+    k.put(
+      "flame",
+      antennaLanterns(k)
+        .map(([x, y], i) => lantern(x, y, i ? "#e8322a" : "#ff8a3a", i))
+        .join(""),
+    );
   },
   // Đèn kéo quân: an áo the of dark gauze with gold trim and a hexagonal
   // revolving lantern at the chest, its paper figures lit one after another.
@@ -596,11 +624,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
     if (k.back) aoDaiBack(k, silk, clouds(k.C, k.T + 18));
     else {
       const c = cx(k);
-      panel(k, c, silk, clouds(c, k.B + 8));
       k.put(
         "body",
-        torso(
+        aoDaiFront(
           k,
+          c,
           silk,
           closure(k, c) +
             clouds(c - 3, k.T + 18) +
@@ -610,6 +638,7 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
               1,
               "#fff3c4",
             ),
+          clouds(c, k.hem ? k.B + 3 : k.B + 8),
         ) +
           collar(k, c, silk) +
           // A mooncake (bánh trung thu) tucked at the sash.
@@ -625,7 +654,8 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
       );
     }
     // The moon behind the head, glowing softly between the ears.
-    if (!k.back) {
+    // From behind it is the nearest thing of all, over a redesigned head.
+    if (!k.back || redesignOf(k.id)) {
       // Behind the head (backdropBehindHead: past its back in profile), on
       // the wings layer, which Astrabun has no wings on.
       const { x, y, mark } = backdropBehindHead(k, k.ht - 20, 24);
@@ -695,7 +725,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
         .join("");
     const spot = guiSpot(k);
     const basket = slungProp("gui", gui(spot.x, spot.y));
-    if (k.back) k.put("scarf", basket);
+    if (k.back)
+      k.put(
+        "scarf",
+        overTop(k, "gui", [spot.x - 8, spot.x + 8], spot.y, 9, brown) + basket,
+      );
     else k.put("body", basket, true);
     k.put("flame", band(k, k.ht + 12, k.side ? 42 : 48, "#d9c08a", 6));
   },

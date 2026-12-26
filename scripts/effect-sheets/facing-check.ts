@@ -21,6 +21,8 @@ export function facingTwitches(facings: Facings, fps: number): number[] {
 
 /** Fails a film in which a fighter twitches, naming who and when. */
 export function expectSteadyFacing(film: Record<string, Facings>, fps: number) {
+  if (!Object.values(film).some((facings) => facings.some(Boolean)))
+    throw new Error("No facing was read: nothing in this film is checked");
   const said = Object.entries(film).flatMap(([id, facings]) => {
     const at = facingTwitches(facings, fps);
     return at.length

@@ -1,3 +1,8 @@
+import { APRON_CLOTH } from "./armholes";
+import { tailCord } from "./carry-strap";
+import { redesignOf } from "../champion-redesign/registry";
+import { tiedRound } from "./head-stretch";
+import { headSeat } from "./head-seat";
 import { VANGUARD_ART, VANGUARD_DESIGNS } from "./vanguard-art";
 import { PIRATE_ART } from "./pirate-art";
 import { VIET_ART } from "./viet-art";
@@ -16,14 +21,26 @@ import { RACING_ART } from "./racing-art";
 import { GOLDMEND_ART } from "./goldmend-art";
 import { pirateOutfit } from "./pirate-fashion";
 import { modernOutfit, type ModernTheme } from "./modern-fashion";
+import { sideKnot, turnedRound } from "./one-side";
+import { onTheirSide } from "./one-side-costumes";
+import { BACK_TRAIT } from "./modern-designs";
 import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { mechaSvg, type MechaPiece } from "./mecha-art";
+import {
+  gearMark,
+  glowMark,
+  lightMark,
+  petalMark,
+  runeMark,
+  snowMark,
+  starMark,
+} from "./pattern-marks";
 
 /**
  * How each Shop skin looks. Skins re-draw the champion's own art with a new
@@ -166,18 +183,26 @@ export interface SkinArt {
    * kerchief...) come off, and the skin's armour takes their place.
    */
   replaces?: CreaturePart[];
+  /** The same for a redesigned champion only (champion-redesign/). */
+  replacesRedesigned?: CreaturePart[];
   /**
    * The colours of a champion's held weapon (Astrabun's mochi mallet: its
    * wooden handle and head), so a skin re-forges it. Its band takes the
-   * palette's glow either way.
+   * palette's glow either way. `covered` is what the skin's own piece is drawn
+   * over: a redesigned champion (champion-redesign/) leaves that out, since its
+   * mallet has another shape and would show past the piece.
    */
-  weapon?: { handle: string; head: string };
+  weapon?: { handle: string; head: string; covered?: "head" | "all" };
   /**
    * Takes off the piece the champion holds or carries (Tidefin's fin-blade,
    * Pyranda's chestnut, Duskveil's lantern body: marked data-held in its
    * art), so the skin's own design hands it something else in its place.
    */
   heldOff?: boolean;
+  /** The same for a redesigned champion, where it does otherwise. */
+  heldOffRedesigned?: boolean;
+  /** What it has there instead is on a pole (poleInHand), its head up. */
+  onPole?: boolean;
   /**
    * Draws a see-through champion solid. Glacelle's sea-angel body is a little
    * translucent by design: on its own pale colours that reads as ice, but
@@ -2050,6 +2075,8 @@ export const SKIN_ART: Record<string, SkinArt> = {
     },
     pattern: { kind: "veins", color: "#fff0a8", opacity: 0.8 },
     accessories: ["stem"],
+    // Its stem grows where the body's sprout does.
+    replacesRedesigned: ["flame"],
     trail: { kind: "coin", colors: [0xffd65b, 0xffb02e] },
     skill: 0xffc93d,
     detail: "glint",
@@ -2348,11 +2375,11 @@ export function patternSvg(
   color2 = color,
   seed: string = kind,
   stage = 1,
+  /** Plating's lights in the wallpaper too: version 1's drawings. */
+  classic = true,
 ) {
   const r = seeded(seed);
   const out: string[] = [];
-  const star = (x: number, y: number, s: number, c = color) =>
-    `<path d="M${n(x)} ${n(y - s)}Q${n(x + s * 0.2)} ${n(y - s * 0.2)} ${n(x + s)} ${n(y)}Q${n(x + s * 0.2)} ${n(y + s * 0.2)} ${n(x)} ${n(y + s)}Q${n(x - s * 0.2)} ${n(y + s * 0.2)} ${n(x - s)} ${n(y)}Q${n(x - s * 0.2)} ${n(y - s * 0.2)} ${n(x)} ${n(y - s)}Z" fill="${c}"/>`;
   switch (kind) {
     case "spots":
       for (let i = 0; i < 26; i++)
@@ -2389,7 +2416,9 @@ export function patternSvg(
       break;
     case "stars":
       for (let i = 0; i < 34; i++)
-        out.push(star(10 + r() * 180, -10 + r() * 195, 1 + r() * 2.6));
+        out.push(
+          starMark(10 + r() * 180, -10 + r() * 195, 1 + r() * 2.6, color),
+        );
       break;
     case "panels": {
       const fills = [
@@ -2462,13 +2491,7 @@ export function patternSvg(
         const x = 25 + r() * 150,
           y = 10 + r() * 170,
           s = 5 + r() * 6;
-        const teeth = Array.from({ length: 8 }, (_, k) => {
-          const a = (k / 8) * Math.PI * 2;
-          return `M${n(x + Math.cos(a) * s)} ${n(y + Math.sin(a) * s)}L${n(x + Math.cos(a) * (s + 3))} ${n(y + Math.sin(a) * (s + 3))}`;
-        }).join("");
-        out.push(
-          `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s)}" stroke="${color}" stroke-width="2" fill="none"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(s * 0.35)}" fill="${color}"/><path d="${teeth}" stroke="${color}" stroke-width="2.6"/>`,
-        );
+        out.push(gearMark(x, y, s, color));
       }
       for (let i = 0; i < 14; i++)
         out.push(
@@ -2480,9 +2503,7 @@ export function patternSvg(
         const x = r() * 200,
           y = -10 + r() * 200,
           s = 1 + r() * 1.8;
-        out.push(
-          `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s * 2.4)}" fill="${color}" opacity=".25"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(s)}" fill="${color}"/>`,
-        );
+        out.push(glowMark(x, y, s, color));
       }
       break;
     case "petals":
@@ -2490,9 +2511,7 @@ export function patternSvg(
         const x = 15 + r() * 170,
           y = -5 + r() * 190,
           a = Math.round(r() * 360);
-        out.push(
-          `<path d="M${n(x)} ${n(y)}q4 -5 8 0q-4 5 -8 0z" fill="${color}" transform="rotate(${a} ${n(x + 4)} ${n(y)})"/>`,
-        );
+        out.push(petalMark(x, y, a, color));
       }
       break;
     case "snow":
@@ -2500,9 +2519,7 @@ export function patternSvg(
         const x = r() * 200,
           y = -10 + r() * 200,
           s = 1.6 + r() * 2;
-        out.push(
-          `<path d="M${n(x - s)} ${n(y)}H${n(x + s)}M${n(x)} ${n(y - s)}V${n(y + s)}M${n(x - s * 0.7)} ${n(y - s * 0.7)}L${n(x + s * 0.7)} ${n(y + s * 0.7)}M${n(x + s * 0.7)} ${n(y - s * 0.7)}L${n(x - s * 0.7)} ${n(y + s * 0.7)}" stroke="${color}" stroke-width=".9"/>`,
-        );
+        out.push(snowMark(x, y, s, color));
       }
       break;
     case "plating":
@@ -2521,19 +2538,14 @@ export function patternSvg(
           );
         }
       }
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; classic && i < 12; i++) {
         const x = 10 + r() * 180,
           y = -4 + r() * 186;
-        out.push(
-          r() < 0.5
-            ? `<rect x="${n(x)}" y="${n(y)}" width="7" height="2" rx="1" fill="${color}"/>`
-            : `<circle cx="${n(x)}" cy="${n(y)}" r="1.6" fill="${color}"/>`,
-        );
+        out.push(lightMark(x, y, r() < 0.5, color));
       }
       break;
     case "runes":
-      // Glowing runes etched into black steel: a stave with angled branches,
-      // over faint plate seams.
+      // Glowing runes etched into black steel, over faint plate seams.
       for (let y = 8; y < 200; y += 26)
         out.push(
           `<path d="M0 ${y}Q100 ${y + 8} 200 ${y}" stroke="#000000" stroke-width="1.4" opacity=".35" fill="none"/>`,
@@ -2543,16 +2555,7 @@ export function patternSvg(
           y = -6 + r() * 190,
           h = 7 + r() * 5,
           s = r() < 0.5 ? -1 : 1;
-        const branches = [
-          `M${n(x)} ${n(y - h * 0.5)}l${n(s * 4)} ${n(h * 0.3)}`,
-          `M${n(x)} ${n(y)}l${n(-s * 4)} ${n(-h * 0.35)}`,
-          `M${n(x)} ${n(y + h * 0.1)}l${n(s * 4)} ${n(h * 0.35)}`,
-        ]
-          .filter(() => r() < 0.7)
-          .join("");
-        out.push(
-          `<path d="M${n(x)} ${n(y - h * 0.5)}V${n(y + h * 0.5)}${branches}" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
-        );
+        out.push(runeMark(x, y, h, s, () => r() < 0.7, color));
       }
       break;
     case "kintsugi":
@@ -2603,28 +2606,44 @@ export function patternSvg(
   return out.join("");
 }
 
-/** Accessory art for a facing, as [part layer, svg] in art units. */
-export function accessorySvg(
+/**
+ * Accessory art of a skin for a facing, as [part layer, svg] in art units:
+ * what is worn on one side is on that side from behind too (one-side.ts).
+ */
+export const accessorySvg = (
+  a: Accessory,
+  id: CharacterId,
+  dir: Facing,
+  p: Palette,
+  skin: string,
+) => onTheirSide(id, dir, skin, drawnAccessory(a, id, dir, p));
+function drawnAccessory(
   a: Accessory,
   id: CharacterId,
   dir: Facing,
   p: Palette,
 ): [CreaturePart, string][] {
   if (a === "vanguard")
-    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], HEAD[id][dir]);
-  if (a === "sky-pirates") return pirateOutfit(id, dir, p, HEAD[id][dir]);
+    return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], headSeat(id, dir));
+  if (a === "sky-pirates") return pirateOutfit(id, dir, p, headSeat(id, dir));
   if (a.startsWith("modern-"))
-    return modernOutfit(a.slice(7) as ModernTheme, id, dir, p, HEAD[id][dir]);
+    return modernOutfit(
+      a.slice(7) as ModernTheme,
+      id,
+      dir,
+      p,
+      headSeat(id, dir),
+    );
   if (a.startsWith("fashion-"))
     return fashionOutfit(
       a.slice(8) as FashionCollection,
       id,
       dir,
       p,
-      HEAD[id][dir],
+      headSeat(id, dir),
     );
   if (a.startsWith("mecha-")) return mechaSvg(a as MechaPiece, id, dir, p);
-  const h = HEAD[id][dir];
+  const h = headSeat(id, dir);
   const cx = h.cx,
     top = h.top,
     back = dir === "up",
@@ -2644,6 +2663,17 @@ export function accessorySvg(
       const w = side ? 36 : 44;
       const pad = (x: number) =>
         `<ellipse cx="${x}" cy="${top + 14}" rx="9" ry="11" fill="#ffd2e4" stroke="${ink}"/>`;
+      // A redesigned head shows its near ear only in profile: one pad, at the
+      // temple, its band going over the top to the far side.
+      if (side && redesignOf(id)) {
+        const x = cx - side * 6;
+        return [
+          [
+            "flame",
+            `<path d="M${x} ${top + 30}Q${x - side * 3} ${top + 6} ${cx + side * 2} ${top - 1}" stroke="#ff8fb8" stroke-width="5" stroke-linecap="round" fill="none"/><ellipse cx="${x}" cy="${top + 34}" rx="10" ry="12" fill="#ffd2e4" stroke="${ink}"/>`,
+          ],
+        ];
+      }
       return [
         [
           "flame",
@@ -2662,18 +2692,24 @@ export function accessorySvg(
           `<path d="M${cx - 16} ${top + 6}Q${cx} ${top - 6} ${cx + 16} ${top + 6}Q${cx} ${top + 12} ${cx - 16} ${top + 6}Z" fill="#3a9a3a" stroke="${ink}"/><path d="M${cx} ${top}q-2 -12 6 -18" stroke="#2f7a2f" stroke-width="5" fill="none"/>`,
         ],
       ];
-    case "goggles":
+    case "goggles": {
+      const strap = (half: number, y: number, svg: string) =>
+        tiedRound({ id, side, back }, y, [cx - half, cx + half]).fit(svg);
       if (back)
         return [
           [
             "flame",
-            `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            strap(
+              34,
+              top + 24,
+              `<path d="M${cx - 34} ${top + 22}Q${cx} ${top + 30} ${cx + 34} ${top + 22}" stroke="#3a3a44" stroke-width="5" fill="none"/>`,
+            ),
           ],
         ];
       return [
         [
           "flame",
-          `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>${[
+          `${strap(36, top + 22, `<path d="M${cx - 36} ${top + 20}Q${cx} ${top + 28} ${cx + 36} ${top + 20}" stroke="#3a3a44" stroke-width="5" fill="none"/>`)}${[
             -13, 13,
           ]
             .filter((dx) => side === 0 || dx * side > 0 || Math.abs(dx) > 10)
@@ -2684,12 +2720,14 @@ export function accessorySvg(
             .join("")}`,
         ],
       ];
+    }
     case "apron":
       if (back) return [];
       return [
         [
-          "scarf",
-          `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="#6a4a3a" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
+          // A redesigned champion folds its arms in front: over the apron.
+          redesignOf(id) ? "body" : "scarf",
+          `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="${APRON_CLOTH}" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
         ],
       ];
     case "tricorn":
@@ -2708,7 +2746,7 @@ export function accessorySvg(
       ];
     case "lantern-tassels":
       return tail(
-        `<path d="M168 136v8" stroke="#ffd65b" stroke-width="2"/><path d="M164 144h8l-1 12h-6z" fill="#ff4f4f" stroke="${ink}"/>`,
+        `${tailCord(id, ink, "#ffd65b")}<path d="M168 136v8" stroke="#ffd65b" stroke-width="2"/><path d="M164 144h8l-1 12h-6z" fill="#ff4f4f" stroke="${ink}"/>`,
       );
     case "gradcap":
       return [
@@ -2734,7 +2772,8 @@ export function accessorySvg(
     case "knit-scarf":
       return [
         [
-          "scarf",
+          // Round the neck, so under a redesigned champion's shell or pack.
+          back && redesignOf(id) && BACK_TRAIT[id] ? "body" : "scarf",
           `<path d="M76 124Q100 134 124 124L126 134Q100 144 74 134Z" fill="#c0262a" stroke="${ink}"/><path d="M80 128v4M88 130v5M96 131v5M104 131v5M112 130v5M120 128v4" stroke="#ffd2d2" stroke-width="1.4"/>${back ? "" : `<path d="M112 132l6 22l-10 0l-2 -20z" fill="#c0262a" stroke="${ink}"/>`}`,
         ],
       ];
@@ -2750,7 +2789,7 @@ function newAccessorySvg(
   dir: Facing,
   p: Palette,
 ): [CreaturePart, string][] {
-  const { cx, top } = HEAD[id][dir];
+  const { cx, top } = headSeat(id, dir);
   const back = dir === "up",
     side = dir === "left" ? -1 : dir === "right" ? 1 : 0;
   const ink = p.dark;
@@ -2876,14 +2915,25 @@ function newAccessorySvg(
     }
     case "headband": {
       const y = top + 20;
+      // The knot at the side of the head and its two ends.
+      const { x: knot, s: out } = sideKnot({ id, side, back }, cx, {
+        front: 31,
+        behind: 26,
+      });
+      const tie =
+        `<path d="M${knot} ${y + 4}q${out * 12} -2 ${out * 16} -12l${out * 3} 4q${-out * 2} 10 ${-out * 15} 10zM${knot} ${y + 5}q${out * 12} 4 ${out * 13} 16l${out * 4} -2q${-out * 1} -12 ${-out * 15} -15z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
+        `<circle cx="${knot}" cy="${y + 4}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`;
+      if (turnedRound({ id, back }))
+        return flame(
+          `<path d="M${cx - 33} ${y}Q${cx} ${y + 6} ${cx + 33} ${y}L${cx + 33} ${y + 7}Q${cx} ${y + 13} ${cx - 33} ${y + 7}Z" fill="#ffffff" stroke="${ink}"/>` +
+            tie,
+        );
       if (back)
         return flame(
           `<path d="M${cx - 33} ${y}Q${cx} ${y + 6} ${cx + 33} ${y}L${cx + 33} ${y + 7}Q${cx} ${y + 13} ${cx - 33} ${y + 7}Z" fill="#ffffff" stroke="${ink}"/>` +
             `<path d="M${cx - 2} ${y + 6}q-10 10 -6 22l5 -2q-2 -10 5 -18zM${cx + 2} ${y + 6}q10 10 6 22l-5 -2q2 -10 -5 -18z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
             `<circle cx="${cx}" cy="${y + 5}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`,
         );
-      const knot = cx + (side ? -side * 26 : 31),
-        out = side ? -side : 1;
       const twist = Array.from(
         { length: 8 },
         (_, i) => `M${cx - 28 + i * 8} ${y + 1}l4 6`,
@@ -2891,8 +2941,7 @@ function newAccessorySvg(
       return flame(
         `<path d="M${cx - 33} ${y}Q${cx} ${y - 6} ${cx + 33} ${y}L${cx + 33} ${y + 8}Q${cx} ${y + 2} ${cx - 33} ${y + 8}Z" fill="#ffffff" stroke="${ink}"/>` +
           `<path d="${twist}" stroke="#e0262f" stroke-width="2" stroke-linecap="round"/>` +
-          `<path d="M${knot} ${y + 4}q${out * 12} -2 ${out * 16} -12l${out * 3} 4q${-out * 2} 10 ${-out * 15} 10zM${knot} ${y + 5}q${out * 12} 4 ${out * 13} 16l${out * 4} -2q${-out * 1} -12 ${-out * 15} -15z" fill="#ffffff" stroke="${ink}" stroke-width="1.2"/>` +
-          `<circle cx="${knot}" cy="${y + 4}" r="4.5" fill="#e0262f" stroke="${ink}" stroke-width="1.2"/>`,
+          tie,
       );
     }
     case "flower-crown": {
@@ -2967,16 +3016,23 @@ function newAccessorySvg(
     }
     case "mask": {
       // A jewelled masquerade mask over the ink mask, tied with a ribbon.
-      const y = top + 52;
+      // A redesigned Shadopus has its eyes lower and further apart.
+      const redrawn = !!redesignOf(id);
+      const y = top + (redrawn ? 66 : 52),
+        apart = redrawn ? 21.5 : 18,
+        // In profile, how much nearer the face its eye sits.
+        near = cx + (redrawn ? side * 22 : 0);
       if (back)
         return flame(
           `<path d="M${cx - 4} ${y}q-12 -8 -16 2q8 6 16 -2zM${cx + 4} ${y}q12 -8 16 2q-8 6 -16 -2z" fill="#ffd65b" stroke="${ink}" stroke-width="1.2"/><path d="M${cx - 3} ${y + 2}l-6 16M${cx + 3} ${y + 2}l6 16" stroke="#ffd65b" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${y}" r="3.4" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`,
         );
       const lens = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="11" ry="8"/>`;
-      const holes = side ? lens(cx + side * 8) : lens(cx - 18) + lens(cx + 18);
+      const holes = side
+        ? lens(near + side * 8)
+        : lens(cx - apart) + lens(cx + apart);
       const shape = side
-        ? `M${cx - side * 10} ${y - 4}Q${cx + side * 8} ${y - 18} ${cx + side * 26} ${y - 8}Q${cx + side * 28} ${y + 8} ${cx + side * 10} ${y + 12}Q${cx - side * 4} ${y + 10} ${cx - side * 10} ${y - 4}Z`
+        ? `M${near - side * 10} ${y - 4}Q${near + side * 8} ${y - 18} ${near + side * 26} ${y - 8}Q${near + side * 28} ${y + 8} ${near + side * 10} ${y + 12}Q${near - side * 4} ${y + 10} ${near - side * 10} ${y - 4}Z`
         : `M${cx} ${y - 6}Q${cx - 18} ${y - 18} ${cx - 38} ${y - 10}Q${cx - 44} ${y + 8} ${cx - 22} ${y + 13}Q${cx - 8} ${y + 12} ${cx} ${y + 4}Q${cx + 8} ${y + 12} ${cx + 22} ${y + 13}Q${cx + 44} ${y + 8} ${cx + 38} ${y - 10}Q${cx + 18} ${y - 18} ${cx} ${y - 6}Z`;
       const m = `${id}-${dir}-mask`;
       return flame(
@@ -2984,7 +3040,7 @@ function newAccessorySvg(
           `<path d="${shape}" fill="#ffd65b" stroke="${ink}" stroke-width="1.6" mask="url(#${m})"/>` +
           `<g fill="none" stroke="#b8862a" stroke-width="1.2">${holes}</g>` +
           (side
-            ? `<circle cx="${cx + side * 22}" cy="${y - 10}" r="3" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`
+            ? `<circle cx="${near + side * 22}" cy="${y - 10}" r="3" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/>`
             : `<circle cx="${cx}" cy="${y - 2}" r="3.4" fill="#ff6fa8" stroke="${ink}" stroke-width="1"/><path d="M${cx - 38} ${y - 10}q-6 -10 -2 -18q4 6 6 16zM${cx + 38} ${y - 10}q6 -10 2 -18q-4 6 -6 16z" fill="#8a5cff" stroke="${ink}" stroke-width="1"/>`),
       );
     }
@@ -3037,6 +3093,11 @@ export function wornArt(
     ? SKIN_ART[look.skin]
     : undefined;
 }
+/** What a champion's moves are drawn in: its skin's skill colour, or its own. */
+export const moveColor = (
+  champion: CharacterId,
+  look?: { skin: string } | null,
+) => wornArt(champion, look)?.skill ?? CHARACTERS[champion].color;
 /** The skill colour a fighter's skin gives its moves (Epic and up), if any. */
 export function fighterSkillColor(p: {
   character: string;

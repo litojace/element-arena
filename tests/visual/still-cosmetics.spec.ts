@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { openLobby, skipTour } from "./helpers";
 import { shopServer } from "./shop-server";
 
@@ -255,6 +256,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/still-cosmetics-page");
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   const found = await page.evaluate(async (root) => {

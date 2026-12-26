@@ -19,4 +19,10 @@ describe("a filmed fighter's facing", () => {
       expectSteadyFacing({ me: film("rrrdrr"), foe: film("dddddd") }, 30),
     ).toThrow("me at 0.10 s");
   });
+
+  it("is never taken as steady when none was read", () => {
+    expect(() => expectSteadyFacing({ me: [undefined] }, 30)).toThrow(
+      "No facing was read",
+    );
+  });
 });

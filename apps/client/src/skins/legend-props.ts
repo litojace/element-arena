@@ -4,6 +4,7 @@ import type { FxContext } from "./skin-fx";
 import { fashionCut } from "./fashion-fits";
 import { cutBox } from "./rare-fashion";
 import { poleSpot } from "./modern-designs";
+import { tailoredFor } from "./tailored/preview";
 
 /**
  * Living props. A Legendary's
@@ -34,6 +35,11 @@ const flicker = (t: number) =>
  * star 4 above), by facing: worked out once, not per frame. */
 const LANTERN_SPOT = new Map<number, { x: number; y: number }>();
 function lanternSpot(side: number) {
+  const tailored = tailoredFor("voltkit-hon-viet");
+  if (tailored) {
+    const spot = tailored.candle?.(side ? "left" : "down");
+    return spot && side > 0 ? { ...spot, x: 200 - spot.x } : spot;
+  }
   let spot = LANTERN_SPOT.get(side);
   if (!spot) {
     const dir = side < 0 ? "left" : side > 0 ? "right" : "down";
@@ -43,7 +49,7 @@ function lanternSpot(side: number) {
     spot = { x: pole.x, y: pole.y - 4 };
     LANTERN_SPOT.set(side, spot);
   }
-  return spot;
+  return { part: "body" as const, ...spot };
 }
 
 /** The flame's four points, reused every frame. */
@@ -52,9 +58,11 @@ const FLAME = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
 /** The Đèn Ông Sao's star lantern (legend-details-vietlegend.ts): its
  * candle flickers and throws a warm, wavering light through the paper. */
 function starLantern(f: PropFrame, g: G) {
-  const { x, y: cy } = lanternSpot(f.side);
-  const c = f.on("body", x, cy),
-    e = f.on("body", x + 20, cy);
+  const spot = lanternSpot(f.side);
+  if (!spot) return;
+  const { part, x, y: cy } = spot;
+  const c = f.on(part, x, cy),
+    e = f.on(part, x + 20, cy);
   const r = Math.hypot(e.x - c.x, e.y - c.y);
   const k = flicker(f.t);
   // The light through the paper: a small warm core over the lantern's hub

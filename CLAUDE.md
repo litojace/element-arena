@@ -478,9 +478,9 @@ lights that blink hard in real life (neon signs, LEDs, arcade or marquee
 chase lights, aircraft beacons, in the Lobby dens and scenery) keep their
 hard blink, to look real (owner, 16 Dec). Nothing flashes more than about
 3 times a second, for players sensitive to flashing light. Example: the Founder aura's
-front-gem glint (`frontGlint`, `risingGlint` in
-`apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
-checks its alpha never jumps between frames).
+lamplight, which fills one arch as it leaves the last (`lamplight` in
+`apps/client/src/skins/auras/founder.ts`; "never blinks" in
+`tests/unit/shop-auras.test.ts` checks that no aura jumps between frames).
 
 ## New entrances and victories: a scene of their own
 
@@ -680,7 +680,7 @@ PR (owner, 4 Dec):
   ([docs/pvp-rewards.md](docs/pvp-rewards.md),
   [docs/economy-review.md](docs/economy-review.md)). A reward that pays less
   than the matches that earn it reads as "a bit extra", not a goal.
-- **What it buys.** Its share of a Shop price (a Legendary skin is 5,500
+- **What it buys.** Its share of a Shop price (a Legendary skin is 6,000
   coins) and of a player's day.
 - **Who gets it, and how often:** with today's few players, nearly everyone
   who plays places; a new player and a veteran should both find it worth

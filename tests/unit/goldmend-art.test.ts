@@ -21,6 +21,7 @@ import {
   creatureParts,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * The Goldmend Mythicals' art (first pass): every view at every Awakening
@@ -30,6 +31,9 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
  * champion keeps its own anatomy colours under the glaze.
  */
 const IDS = Object.keys(GOLDMEND_LOOK) as CharacterId[];
+
+/** One drawn anew has other pieces (redrawn-mythicals.test.ts). */
+const asBefore = (id: CharacterId) => !isRedrawn(`${id}-goldmend`);
 
 const VIEWS = ["down", "left", "right", "up"] as const;
 
@@ -84,6 +88,21 @@ describe("Goldmend art", () => {
   // own wings, shell or back are never taken off: they are restyled
   // (goldmend-concepts.ts). So no part a champion draws as itself is empty
   // in its Goldmend, at any stage, and nothing draws the old angel wings.
+  // Drawn anew, Duskveil's crook, its tail, hangs in front of the great boat
+  // it has at Stage III, on the boat's layer (tailored/goldmend/duskveil/boat.ts).
+  const hungFrom = (
+    id: CharacterId,
+    part: CreaturePart,
+    dir: (typeof VIEWS)[number],
+    stage: number,
+  ): CreaturePart =>
+    id === "duskveil" &&
+    !asBefore(id) &&
+    part === "tail" &&
+    stage === 3 &&
+    dir !== "up"
+      ? "wings"
+      : part;
   it.each(IDS)("keeps %s's own wings and back, and adds no wings", (id) => {
     for (const dir of VIEWS) {
       const own = creatureLayers(id, dir).layers;
@@ -96,7 +115,10 @@ describe("Goldmend art", () => {
         expect(all, `${id} ${dir} ${stage}`).not.toContain("data-wing=");
         for (const part of ["wings", "tail", "backpiece"] as CreaturePart[])
           if (own[part])
-            expect(layers[part], `${id} ${dir} ${stage} ${part}`).not.toBe("");
+            expect(
+              layers[hungFrom(id, part, dir, stage)],
+              `${id} ${dir} ${stage} ${part}`,
+            ).not.toBe("");
       }
     }
   });
@@ -131,7 +153,7 @@ describe("Goldmend art", () => {
   // drawn from the front is drawn from behind and from the side too (the
   // first draft lost Halcyra's wings from behind, and drew Pangrove's olive
   // sprig off its tail there).
-  it.each(Object.keys(GOLDMEND_CONCEPTS) as CharacterId[])(
+  it.each((Object.keys(GOLDMEND_CONCEPTS) as CharacterId[]).filter(asBefore))(
     "draws %s's angel from behind and the side as from the front",
     (id) => {
       for (const stage of [2, 3]) {
@@ -161,7 +183,7 @@ describe("Goldmend art", () => {
       "#29324a",
       "#eef0f5",
     ]);
-    for (const id of IDS)
+    for (const id of IDS.filter(asBefore))
       for (const dir of VIEWS)
         for (const [part, swap] of Object.entries(
           conceptFor(id, dir === "up").swap,
@@ -193,24 +215,25 @@ describe("Goldmend art", () => {
 
   // A held piece is re-made for the set (pass 2): the champion's own comes
   // off and the Goldmend one is drawn in its place, at every stage.
-  it.each(["tidefin", "pyranda", "duskveil", "astrabun"] as CharacterId[])(
-    "re-makes %s's held piece",
-    (id) => {
-      for (const stage of [1, 2, 3]) {
-        const { layers } = creatureLayers(id, "down", "normal", {
-          skin: `${id}-goldmend`,
-          stage,
-        });
-        const all = Object.values(layers).join("");
-        expect(all, `${id} ${stage}: its own held piece`).not.toContain(
-          'data-held="1"',
-        );
-        expect(all, `${id} ${stage}: the Goldmend one`).toContain(
-          `data-goldmend-held="${id}"`,
-        );
-      }
-    },
-  );
+  it.each(
+    (["tidefin", "pyranda", "duskveil", "astrabun"] as CharacterId[]).filter(
+      asBefore,
+    ),
+  )("re-makes %s's held piece", (id) => {
+    for (const stage of [1, 2, 3]) {
+      const { layers } = creatureLayers(id, "down", "normal", {
+        skin: `${id}-goldmend`,
+        stage,
+      });
+      const all = Object.values(layers).join("");
+      expect(all, `${id} ${stage}: its own held piece`).not.toContain(
+        'data-held="1"',
+      );
+      expect(all, `${id} ${stage}: the Goldmend one`).toContain(
+        `data-goldmend-held="${id}"`,
+      );
+    }
+  });
 
   // Pass 3: each champion's own head piece in place of the shared circlet
   // (goldmend-heads.ts), re-made where it sat, or kept under a halo.
@@ -236,7 +259,7 @@ describe("Goldmend art", () => {
     const order = (dir: (typeof VIEWS)[number], id: CharacterId) =>
       dir === "down" ? creatureParts : profilePartOrder(dir, id);
 
-    it.each(IDS)(
+    it.each(IDS.filter(asBefore))(
       "gives %s its own head piece from the front and the side",
       (id) => {
         for (const dir of ["down", "left", "right"] as const) {
@@ -257,7 +280,7 @@ describe("Goldmend art", () => {
     // view and stage, and none of it under the ears. That layer is one the
     // battle rig draws (partsFor): the hat layer only exists in the rig for
     // an animated crest, and a halo there vanished in battle.
-    it.each(HALOS)(
+    it.each(HALOS.filter(asBefore))(
       "draws all of %s's halo over every part of the head",
       (id) => {
         const HEAD_LAYERS = [
@@ -318,23 +341,22 @@ describe("Goldmend art", () => {
         }
     });
 
-    it.each(["lumoth", "astrabun", "wombolder"] as CharacterId[])(
-      "keeps %s's own head-top piece",
-      (id) => {
-        for (const dir of VIEWS) {
-          const plain = creatureLayers(id, dir, "normal").layers.flame;
-          const worn = creatureLayers(id, dir, "normal", {
-            skin: `${id}-goldmend`,
-            stage: 1,
-          }).layers.flame;
-          // Its own shapes, as drawn (the skin's palette aside).
-          const shapes = (svg: string) =>
-            [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-          for (const d of shapes(plain))
-            expect(shapes(worn), `${id} ${dir}`).toContain(d);
-        }
-      },
-    );
+    it.each(
+      (["lumoth", "astrabun", "wombolder"] as CharacterId[]).filter(asBefore),
+    )("keeps %s's own head-top piece", (id) => {
+      for (const dir of VIEWS) {
+        const plain = creatureLayers(id, dir, "normal").layers.flame;
+        const worn = creatureLayers(id, dir, "normal", {
+          skin: `${id}-goldmend`,
+          stage: 1,
+        }).layers.flame;
+        // Its own shapes, as drawn (the skin's palette aside).
+        const shapes = (svg: string) =>
+          [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+        for (const d of shapes(plain))
+          expect(shapes(worn), `${id} ${dir}`).toContain(d);
+      }
+    });
 
     // The rig crops each part: a head piece past its box is cut off in play.
     // The boxes are measured from the drawn pixels (animation/rig-bounds.ts),

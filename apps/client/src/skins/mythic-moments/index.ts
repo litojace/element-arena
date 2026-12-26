@@ -11,6 +11,7 @@ import { MOON_JAR } from "./moon-jar";
 import type { GoldTone } from "./porcelain";
 import type { MythicScene } from "./scene";
 import { VOID_GATE } from "./void-gate";
+import { IRON, STEEL } from "./void-stone";
 import { VOID_SWORD } from "./void-sword";
 import type { VoidTone } from "./void-tone";
 
@@ -60,6 +61,7 @@ export function voidTone(art: SkinArt): VoidTone | undefined {
         rune: art.skill ?? 0xffffff,
         hot: hexToNumber(knight.hot),
         crest: knight.crest,
+        metal: knight.crest === "flames" ? IRON : STEEL,
       }
     : undefined;
 }

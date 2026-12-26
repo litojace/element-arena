@@ -470,6 +470,12 @@ the Lobby or the Plaza shows. A real phone and Safari have not been measured.
 
 ## Rules the owner set for every comic
 
+- The page round the panels is black, never cream (owner, 24 Dec), so
+  the eye goes to the panels. Words on it are cream, and each panel has a
+  thin cream line inside its ink frame, so a night panel still ends
+  somewhere. Look at a chapter's darkest and lightest panel on it
+  (`themes/poster/story.css`; "the page is black" in
+  `tests/visual/story-comic.spec.ts`).
 - Effects fade in and out. Nothing is drawn over a figure that belongs
   behind it. No picture holds words.
 - No text falls back to a phone's font, and every small mark is whole at 3

@@ -146,7 +146,7 @@ test("nothing in the Lobby but the den moves under a screen or behind a dialog, 
   expect(errors).toEqual([]);
 });
 
-/** How many recalculations restyled 500 elements or more while `act` ran
+/** How many recalculations restyled 400 elements or more while `act` ran
  * (Chromium's trace counts them: the same on a fast or a slow machine). */
 async function bigRestyles(
   browser: Browser,
@@ -166,9 +166,9 @@ async function bigRestyles(
     events
       .filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X")
       .map((e) => e.args?.elementCount ?? 0)
-      // 500: the Lobby has fewer elements since PLAY's mode screen took the
-      // mode menu's place (5 Dec 2026): a Fighters open restyles 599, once.
-      .filter((n) => n >= 500)
+      // 400: 2.0's Lobby has about 150 elements fewer than version 1's: a
+      // Fighters open restyles 476, once (25 Dec 2026).
+      .filter((n) => n >= 400)
   );
 }
 

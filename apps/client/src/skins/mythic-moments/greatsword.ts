@@ -6,7 +6,6 @@ import {
   type Pt,
   type Stage,
 } from "../signature/shapes";
-import { STEEL } from "./void-stone";
 import type { VoidTone } from "./void-tone";
 
 /** How long the sword is, tip to pommel. */
@@ -122,7 +121,8 @@ export function sword(
   t: number,
   plain: boolean,
 ) {
-  const line = 1.7 * s.u,
+  const { metal } = tone,
+    line = 1.7 * s.u,
     pts = (l: Half) => l.map(([u, v]) => at(u, v)),
     both = (l: Half) =>
       pts([...l, ...[...l].reverse().map(([u, v]): Half[number] => [-u, v])]);
@@ -145,11 +145,11 @@ export function sword(
       [8, 30],
       [9, 62],
     ]),
-    STEEL.base,
-    STEEL.ink,
+    metal.base,
+    metal.ink,
     line,
   );
-  g.fillStyle(STEEL.lit).fillPoints(
+  g.fillStyle(metal.lit).fillPoints(
     pts([
       [0, 2],
       [-9.4, 14],
@@ -160,7 +160,7 @@ export function sword(
     ]),
     true,
   );
-  g.fillStyle(STEEL.shade).fillPoints(
+  g.fillStyle(metal.shade).fillPoints(
     pts([
       [0, 2],
       [9.4, 14],
@@ -173,7 +173,7 @@ export function sword(
   );
   // The fuller, a channel of light with the runes in it.
   const up = mix(12, 60, lit);
-  g.fillStyle(STEEL.ink).fillPoints(
+  g.fillStyle(metal.ink).fillPoints(
     pts([
       [0, 9],
       [-3, 15],
@@ -218,8 +218,8 @@ export function sword(
   }
   // Guard, grip, pommel.
   const half = guard(tone.crest);
-  solidShape(g, both(half), STEEL.base, STEEL.ink, line);
-  g.fillStyle(STEEL.lit, 0.9).fillPoints(
+  solidShape(g, both(half), metal.base, metal.ink, line);
+  g.fillStyle(metal.lit, 0.9).fillPoints(
     pts(half.map(([u, v]) => [-u * 0.86, v * 0.4 + 42])),
     true,
   );
@@ -234,8 +234,8 @@ export function sword(
       [2.8, 72],
       [2.4, 92],
     ]),
-    STEEL.shade,
-    STEEL.ink,
+    metal.shade,
+    metal.ink,
     line,
   );
   if (!plain)
@@ -255,7 +255,7 @@ export function sword(
       [-6, 97],
     ]),
     tone.rune,
-    STEEL.ink,
+    metal.ink,
     line,
   );
   g.fillStyle(tone.hot).fillPoints(
@@ -268,7 +268,7 @@ export function sword(
   );
   // The stone in the guard.
   const c = at(0, 67);
-  disc(g.fillStyle(STEEL.ink), c.x, c.y, 6.4 * s.u);
+  disc(g.fillStyle(metal.ink), c.x, c.y, 6.4 * s.u);
   disc(g.fillStyle(tone.rune), c.x, c.y, 5 * s.u);
   disc(
     g.fillStyle(tone.hot),

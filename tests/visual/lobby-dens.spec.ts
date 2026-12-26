@@ -1013,8 +1013,8 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     });
     w.__push();
   });
-  await expect(page.locator(".action-overlay h2")).toBeVisible();
-  await page.locator(".action-overlay #return").click();
+  await expect(page.locator(".rx h2")).toBeVisible();
+  await page.locator(".rx #return").click();
   await expect(page.locator(".lobby-layer")).toBeVisible();
   await expect.poll(running).toBeGreaterThan(0);
   await advances("back from a match");

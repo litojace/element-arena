@@ -25,6 +25,12 @@ set by hand any more: each is measured from what the part really draws.
   look missing from the file (never shipped: the test below) crops the
   champion's widest box for that part, and logs it.
 
+- **Two casts.** The files above hold the 2.0 champions. Version 1's drawings
+  keep files of their own (`rig-bounds.classic.data.ts`,
+  `rig-bounds.classic.inputs.json`; `VISUAL_CAST=classic` measures them,
+  `tests/unit/classic-bounds-fresh.test.ts` guards them), so a champion
+  brought back in `champion-redesign/in-use.ts` is cropped as it was.
+
 ## When to run it
 
 After changing any champion or skin drawing (creature art, skins, costumes,

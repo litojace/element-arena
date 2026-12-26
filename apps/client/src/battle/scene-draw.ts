@@ -1,4 +1,5 @@
 import {
+  CHARACTERS,
   hazardIn,
   shiftingRisesIn,
   shiftingUp,
@@ -13,6 +14,7 @@ import { reducedMotion, state } from "../app/app-state";
 import { courtClock } from "./court-clock";
 import { fighterSkillColor } from "../skins/skin-art";
 import { ECHO_SKILL_COLOR } from "../spire-art";
+import type { Performer } from "../rehearsal/effect-rehearsal";
 import { windChevrons } from "../wind-band";
 
 /*
@@ -72,6 +74,40 @@ export const soundedChampions = (s: Snapshot) => [
 export function skillColorOf(p: Fighter) {
   return p.echo ? ECHO_SKILL_COLOR : fighterSkillColor(p);
 }
+/** The same for a blow, by who dealt it: a hit names them as its source. */
+export function hitSkillColor(
+  hit: Pick<Snapshot["events"][number], "source" | "owner">,
+  fighters: readonly Fighter[] = [],
+) {
+  const by = fighters.find((p) => p.id === (hit.source ?? hit.owner));
+  return by && skillColorOf(by);
+}
+/** What all its moves are drawn in: that colour, or its champion's own. */
+export function moveColorOf(p: Fighter) {
+  return skillColorOf(p) ?? CHARACTERS[p.character].color;
+}
+/** The phases in which a match's effects are rehearsed: all but the fight. */
+export const rehearses = (s: Snapshot) =>
+  s.phase === "briefing" ||
+  s.phase === "countdown" ||
+  s.phase === "intermission" ||
+  !!s.practice;
+/** Whose effects a match may show, in which colours, each once. */
+export function performers(s: Snapshot): Performer[] {
+  const all = [
+    ...s.players
+      .filter((p) => !p.raidBoss)
+      .map((p) => ({ champion: p.character, color: moveColorOf(p) })),
+    // A Spire climb's Echoes cast in their own colour.
+    ...(s.raid?.spire?.roster ?? []).map((champion) => ({
+      champion,
+      color: ECHO_SKILL_COLOR,
+    })),
+  ];
+  return [
+    ...new Map(all.map((by) => [`${by.champion} ${by.color}`, by])).values(),
+  ];
+}
 /** Floors are baked at 2x on dense screens so they stay sharp when zoomed. */
 /**
  * Depth for things standing on the court: a narrow band around the rigs'
@@ -83,7 +119,7 @@ export function fighterDepth(y: number) {
 }
 /**
  * Floor (and court block) pixels per world pixel: the battle canvas's own
- * density, in quarter steps. A phone's camera zooms in at most 1.65× on a
+ * density, in quarter steps. A phone's camera zooms in at most 1.2× (PHONE_PVP_ZOOM) on a
  * screen at most ~930 CSS px wide, so the court never needs more texels than
  * that; a flat 2× cost an iPhone two 23 MB copies of a 3200×1800 floor.
  */

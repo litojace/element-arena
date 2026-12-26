@@ -11,16 +11,29 @@ export const DUSKVEIL_SOUNDS: ChampionSounds = {
     "lantern-wisp": {
       cast: { clips: ["wisp-1", "wisp-2", "wisp-3"], db: LEVEL.basic },
     },
-    // A whisper slithers out, and snaps shut.
+    // A whisper slithers out, and snaps shut; whoever it reaches is hugged by
+    // the feet.
     "shade-crawl": {
       cast: { clips: ["crawl-whisper"], db: LEVEL.skill },
+      shots: {
+        hit: {
+          clips: ["crawl-grab-1", "crawl-grab-2"],
+          db: LEVEL.landing - 6,
+        },
+      },
     },
-    // Three little flames, each a step higher.
+    // Three little flames, each a step higher; each goes "poof" where it lands.
     ghostfire: {
       cast: { clips: ["ghostfire"], db: LEVEL.skill },
+      shots: {
+        land: {
+          clips: ["ghost-poof-1", "ghost-poof-2"],
+          db: LEVEL.landing - 9,
+        },
+      },
     },
-    // It creaks onto its hook and the ghost sings; a faint flame; a clink and
-    // a small "oo" for each wisp it shoots; it is blown out.
+    // It creaks onto its hook and the ghost sings; a faint flame; a clink, a
+    // small "oo" and paper wings for each bat it shoots; it is blown out.
     "haunted-lantern": {
       cast: { clips: ["lantern-hang"], db: LEVEL.skill },
       bed: {

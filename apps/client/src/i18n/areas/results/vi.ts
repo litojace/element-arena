@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "Trận này bạn nhận được gì",
   "results.pending.noXp":
     "Chưa có XP · chơi thật sự ít nhất 20 giây mới được tính nha.",
   "results.pending.unavailable": "Chưa lưu được XP. Kiểm tra mạng nha.",
@@ -20,27 +19,23 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "Cấp tối đa",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Cấp {level}, đi được {percent}% tới cấp tiếp theo",
-  "results.xp.burst": "Lên cấp!",
 
   "results.rank.label": "Hạng",
-  "results.rank.labelPlacement": "Hạng · {n} trận định hạng",
   "results.rank.bar": "{rating} điểm, {next} ở mốc {at}",
   "results.rank.barTop": "{rating} điểm",
   "results.rank.shieldHeld": "Khiên đã đỡ giúp bạn",
   "results.rank.next": "{next} ở mốc {at}",
   "results.rank.top": "Hạng cao nhất rồi",
-  "results.rank.burst.shield": "Khiên đỡ!",
   "results.rank.burst.ranked": "Có hạng rồi!",
   "results.rank.burst.newTier": "Lên bậc mới!",
   "results.rank.burst.up": "Thăng hạng!",
 
   "results.season.label": "Mùa giải",
   "results.season.tier": "Bậc {n}",
-  "results.season.of": "/ {total}",
+  "results.season.tierOf": "Bậc {n}/{total}",
   "results.season.bar": "Bậc mùa giải {n} / {total}",
   "results.season.done": "Đủ hết bậc rồi!",
-  "results.season.toNext": "{into} / {per} tới bậc {next}",
-  "results.season.burst": "Lên bậc!",
+  "results.season.toNext": "{into}/{per} tới bậc {next}",
 
   "results.mastery.label": "Thông thạo",
   "results.mastery.tier.Bronze": "Đồng",
@@ -57,7 +52,6 @@ const lines: Lines<typeof results> = {
     "Bot {easy} không tính Thông thạo: thử {normal} hoặc {hard} nha",
 
   "results.coins.label": "Xu",
-  "results.coins.note": "Vào ví rồi nha",
   "results.coins": "{n} xu",
   "results.coins.gain": "+{n} xu",
 
@@ -109,19 +103,10 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "Cùng {name}: chung {n} trận",
   "results.records.together.other": "Cùng {name}: chung {n} trận",
   "results.records.vs": "Bạn vs {name}: tổng {score}",
-  "results.records.rating": "Điểm {rating}",
-  "results.records.placementLeft": "còn {n} trận định hạng",
   "results.records.addFriend": "Kết bạn với {name}",
   "results.records.unconfirmed":
     "Sẽ được tính khi game của mọi người lưu xong.",
-  "results.standings.place.1": "Hạng 1",
-  "results.standings.place.2": "Hạng 2",
-  "results.standings.place.3": "Hạng 3",
-  "results.standings.place.4": "Hạng 4",
-  "results.standings.place.n": "Hạng {n}",
-  "results.standings.place": "Hạng",
   "results.standings.wins": "Hiệp thắng",
-  "results.standings.aria": "Xếp hạng theo số hiệp thắng",
 
   "results.coach.goal.one": "Thắng hiệp này là ẵm trận luôn!",
   "results.coach.goal.other": "Thắng {n} hiệp là ẵm trận luôn!",
@@ -161,5 +146,43 @@ const lines: Lines<typeof results> = {
   "results.gift.rule":
     "Lỡ một ngày thì chuỗi vẫn giữ nha. Lỡ hai ngày là làm lại từ đầu.",
   "results.gift.offline": "Không kết nối được máy chủ. Thử lại nha.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "Chiến thắng!",
+  "results.end.loss": "Đánh hay lắm!",
+  "results.end.place.1": "Hạng 1!",
+  "results.end.place.2": "Hạng 2",
+  "results.end.place.3": "Hạng 3",
+  "results.end.place.4": "Hạng 4",
+  "results.end.score": "{a} – {b} trước {name}",
+  "results.end.left": "{name} đã rời trận",
+  "results.end.leftAll": "Mọi người khác đã rời trận",
+  "results.end.ffa.you.one": "Bạn thắng với {n} hiệp",
+  "results.end.ffa.you.other": "Bạn thắng với {n} hiệp",
+  "results.end.ffa.winner.one": "{name} thắng với {n} hiệp",
+  "results.end.ffa.winner.other": "{name} thắng với {n} hiệp",
+  "results.end.behind.one": "Chỉ kém {name} {n} hiệp thôi",
+  "results.end.behind.other": "Kém {name} {n} hiệp",
+  "results.end.rankIn.one": "Còn {n} điểm nữa là lên {next}",
+  "results.end.rankIn.other": "Còn {n} điểm nữa là lên {next}",
+  "results.end.placement.one": "Còn {n} trận nữa là có hạng đầu tiên",
+  "results.end.placement.other": "Còn {n} trận nữa là có hạng đầu tiên",
+  "results.end.achievement": "Thành tích",
+  "results.end.details": "Chi tiết",
+  "results.end.close": "Đóng",
+  "results.end.room": "Phòng chờ",
+  "results.end.menu": "Về menu",
+  "results.end.waiting": "Đang chờ…",
+  "results.end.ready": "{n}/{total} sẵn sàng",
+  "results.end.fromFloor": "Từ tầng {floor}",
+  "results.end.raid.cleared.solo": "Hạ trong {time} · {damage} sát thương",
+  "results.end.raid.survived.solo": "Trụ được {time} · {damage} sát thương",
+  "results.end.raid.cleared.team":
+    "Cả đội hạ trong {time} · {damage} sát thương",
+  "results.end.raid.survived.team":
+    "Cả đội trụ được {time} · {damage} sát thương",
+  "results.end.raiders.one": "Một mình",
+  "results.end.raiders.other": "{n} người",
+  "results.end.xpFrom": "XP: {list}",
 };
 export default lines;

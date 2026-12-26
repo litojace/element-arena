@@ -1,6 +1,7 @@
-/** Every aura a player can wear: the Shop's, and those earned in raids, by
- *  level and in seasons (README.md, "Auras"). ONLY=<id,id> picks some. */
+/** Every aura a player can wear: the Shop's, those earned in raids, by level
+ *  and in seasons, and the Founder pack's (README.md, "Auras"). ONLY=<id,id> picks some. */
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
@@ -17,7 +18,7 @@ export interface WornAura {
 }
 /** Those of `ids`; all of them when none are named. */
 export const wornAuras = (ids: readonly string[]): WornAura[] =>
-  [...SOLD, ...EARNED]
+  [...SOLD, ...EARNED, FOUNDER_PACK.auraId]
     .filter((id) => !ids.length || ids.includes(id))
     .map((id) => ({ id, rarity: cosmeticTier(id), sold: SOLD.includes(id) }));
 export const ONLY = (process.env.ONLY ?? "").split(",").filter(Boolean);

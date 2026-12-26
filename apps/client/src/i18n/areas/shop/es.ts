@@ -1068,7 +1068,7 @@ const lines: Lines<typeof shop> = {
     "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
   "shop.reward.founder-aura": "Aura Fundadora",
   "shop.reward.founder-aura.text":
-    "Ocho gemas pequeñas giran a tu alrededor como una corona, gemas angulares con un corazón y brillantes de platino. Puro protagonismo por apoyarnos",
+    "Un anillo de arquitos de piedra te rodea, con un corazón en cada clave. La luz pasea por ellos y en cada arco brilla un corazón. Esto lo construimos contigo",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
@@ -1342,19 +1342,39 @@ const lines: Lines<typeof shop> = {
   "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",
   "shop.founder.guest":
     "Primero guarda tu cuenta, así tu pack nunca se pierde.",
-  "shop.founder.busy": "Hablando con la tienda…",
+  "shop.store.busy": "Hablando con la tienda…",
   "shop.founder.pending":
     "Esperando aprobación. Llegará aquí en cuanto la aprueben.",
   "shop.founder.done":
     "¡Pack Fundador desbloqueado! Acaban de llegar {coins} monedas.",
   "shop.founder.restored": "Tu Pack Fundador ha vuelto.",
   "shop.founder.nothing": "No hay Pack Fundador en esta cuenta de la tienda.",
-  "shop.founder.failed":
+  "shop.store.failed":
     "No pudimos conectar con la tienda. Inténtalo en un momento.",
   "shop.founder.already": "¿Ya compraste el Pack Fundador? Recupéralo aquí.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "¡Ya eres Miembro Fundador!",
   "shop.founder.thanks":
     "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.tab": "Monedas",
+  "shop.license":
+    "Al comprar obtienes una licencia para usar esto en el juego, no su propiedad.",
+  "shop.coins.what":
+    "Con monedas compras skins, efectos y mascotas. Todo eso también se consigue jugando.",
+  "shop.coins.sum": "{base} monedas más {bonus} de regalo, {total} en total",
+  "shop.coins.back": "Volver",
+  "shop.coins.get": "Comprar monedas",
+  "shop.coins.landed": "¡Acaban de llegar {coins} monedas! ¡Clin, clin!",
+  "shop.coins.guest":
+    "Primero guarda tu cuenta, así tus monedas nunca se pierden.",
+  "shop.coins.pending":
+    "Esperando aprobación. Tus monedas llegarán en cuanto la aprueben.",
+  "shop.coins.kept":
+    "Tu compra está a salvo. Lo intentaremos de nuevo la próxima vez que abras el juego.",
+  "shop.coins.other":
+    "Estas monedas fueron a la cuenta del juego que las compró.",
+  "shop.coins.refunded":
+    "La tienda reembolsó esta compra, así que no trae monedas.",
 };
 export default lines;

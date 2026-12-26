@@ -32,7 +32,7 @@
  */
 import type Phaser from "phaser";
 import { onShown } from "../app/lifecycle";
-import { handOver, type BakedSprite } from "../plaza/plaza-sprite";
+import type { BakedSprite } from "../plaza/plaza-sprite";
 import { addCanvasTexture } from "../canvas-texture";
 import { artWidths, type RigAsset } from "./assets";
 import type { SheetCell } from "./part-sheet";
@@ -59,6 +59,22 @@ interface PaintedPart {
 function release(pixels: BakedSprite) {
   if ("close" in pixels) pixels.close();
   else pixels.width = pixels.height = 0;
+}
+
+/**
+ * The same pixels as a bitmap, ready for the GPU, where the browser has
+ * them. The canvas keeps its pixels until the bitmap is drawn in its place:
+ * a frame can come in between (the comic paints its stills as soon as its
+ * parts are loaded), and an empty canvas fails the whole frame. So not the
+ * Plaza's `handOver`, which empties it first.
+ */
+async function toBitmap(canvas: HTMLCanvasElement) {
+  if (typeof createImageBitmap !== "function") return;
+  try {
+    return await createImageBitmap(canvas);
+  } catch {
+    return; // The canvas stays: it draws the same, a little slower.
+  }
 }
 
 /** Draw the part's texture from its pixels, shrunk if it is drawn small. */
@@ -110,14 +126,14 @@ function paint(part: PaintedPart, canvas = painted(part)) {
   show(part);
   if (previous !== canvas && previous !== (part.svg as unknown))
     release(previous);
-  // The same pixels as a bitmap, ready for the GPU; the canvas is let go.
-  void handOver(canvas).then((bitmap) => {
-    if (bitmap === canvas) return;
+  void toBitmap(canvas).then((bitmap) => {
+    if (!bitmap) return;
     if (part.painting !== painting || part.pixels !== canvas)
       return release(bitmap);
     part.pixels = bitmap;
     // (A shrunk copy is the same picture already.)
     if (part.share >= 1) show(part);
+    release(canvas);
   });
 }
 

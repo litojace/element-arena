@@ -56,7 +56,6 @@ export const FOLK_KEYS: Readonly<Record<string, string>> = {
   Jogger: "jogger",
   Dancer: "dancer",
   "Café Regular": "cafeRegular",
-  Photographer: "photographer",
   Sightseer: "sightseer",
   Sprinter: "sprinter",
   Striker: "striker",

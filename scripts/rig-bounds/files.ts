@@ -1,6 +1,13 @@
 // Where the measured rig boxes live, and how they were measured.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { VISUAL_CAST } from "../../tests/visual/cast-guard";
+
+/**
+ * Version 1's champions (VISUAL_CAST=classic) keep their boxes in files of
+ * their own, for one that is brought back (champion-redesign/in-use.ts).
+ */
+const CAST = VISUAL_CAST && `.${VISUAL_CAST}`;
 
 /**
  * The game reads the boxes from this module, made by measure.spec.ts: the
@@ -9,13 +16,13 @@ import { fileURLToPath } from "node:url";
  */
 export const BOUNDS_FILE = fileURLToPath(
   new URL(
-    "../../apps/client/src/animation/rig-bounds.data.ts",
+    `../../apps/client/src/animation/rig-bounds${CAST}.data.ts`,
     import.meta.url,
   ),
 );
 /** Each look's fingerprint when it was measured (not loaded by the game). */
 export const INPUTS_FILE = fileURLToPath(
-  new URL("./rig-bounds.inputs.json", import.meta.url),
+  new URL(`./rig-bounds${CAST}.inputs.json`, import.meta.url),
 );
 /** Art units added round each measured extent. */
 export const MARGIN = 2;

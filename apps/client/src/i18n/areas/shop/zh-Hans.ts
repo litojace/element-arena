@@ -956,7 +956,7 @@ const lines: Lines<typeof shop> = {
     "午夜靛蓝配铂金，一颗拱心宝石护着一颗心。这个游戏有你的一份功劳",
   "shop.reward.founder-aura": "创始光环",
   "shop.reward.founder-aura.text":
-    "八颗小宝石像旋转的王冠一样绕着你转，护着心形的拱心宝石和铂金钻交替闪耀。支持我们的你，主角光环拉满",
+    "一圈小石拱环绕着你，每块拱心石上都有一颗心。暖暖的灯光在拱门间散步，走到哪儿，哪儿就亮起一颗心。这游戏，有你添的一块砖",
 
   "shop.arcade.crown-chase": "王冠争夺",
   "shop.arcade.meteor-mayhem": "流星乱斗",
@@ -1191,15 +1191,29 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restore": "恢复购买",
   "shop.founder.owned": "已拥有！感谢你支持游戏。",
   "shop.founder.guest": "先保存你的账号，礼包就永远不会丢。",
-  "shop.founder.busy": "正在联系商店…",
+  "shop.store.busy": "正在联系商店…",
   "shop.founder.pending": "等待批准中。批准后会自动到账。",
   "shop.founder.done": "创始礼包已解锁！{coins} 金币已到账。",
   "shop.founder.restored": "你的创始礼包已恢复。",
   "shop.founder.nothing": "此商店账号中没有创始礼包。",
-  "shop.founder.failed": "无法连接商店，请稍后再试。",
+  "shop.store.failed": "无法连接商店，请稍后再试。",
   "shop.founder.already": "已经买过创始礼包？在这里找回。",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "欢迎你，创始元老！",
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.tab": "金币",
+  "shop.license": "购买后，你获得的是在游戏内使用的许可，而不是所有权。",
+  "shop.coins.what":
+    "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",
+  "shop.coins.sum": "{base} 金币，另赠 {bonus}，共 {total} 金币",
+  "shop.coins.back": "返回",
+  "shop.coins.get": "购买金币",
+  "shop.coins.landed": "{coins} 金币已到账，叮！",
+  "shop.coins.guest": "先保存你的账号，金币就永远不会丢。",
+  "shop.coins.pending": "等待批准中。批准后金币会自动到账。",
+  "shop.coins.kept": "你的购买是安全的。下次打开游戏时会再试一次。",
+  "shop.coins.other": "这些金币已进入当时购买的游戏账号。",
+  "shop.coins.refunded": "商店已退还这笔购买的款项，所以没有金币到账。",
 };
 export default lines;

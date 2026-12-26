@@ -1,5 +1,7 @@
 # Goldmend: every champion's second Mythical
 
+For 2.0 every one is drawn anew: [mythicals-2-0.md](mythicals-2-0.md).
+
 An angel in porcelain, cracked and mended with gold (kintsugi): the
 champion's own colours under a pastel glaze, bold amber cracks off the face,
 and its own parts turned angelic, never wings stuck on. Owner's approvals:

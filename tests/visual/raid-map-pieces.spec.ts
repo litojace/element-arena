@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 
 // Tidewyrm's Lagoon Court and Somnara's Cloud Deck draw their arena pieces
 // (islands, flood, rune pads, Quiet Zone, bubbles, markers...) from one atlas
@@ -174,6 +175,7 @@ test("Tidewyrm's islands, cracks, sinking, High Tide and capacity are painted pi
     "r.trait = undefined; r.islands.forEach((i) => (i.radius = 78));",
   );
   // The atlas was drawn while the scene was created (CREATING = 4), not mid-fight.
+  await drawAttacksAnew(page, "tidewyrm", false);
   const built = await atlases(page, "lagoon-atlas-");
   expect(built).toHaveLength(1);
   expect(built[0]).toMatchObject({ key: "lagoon-atlas-78", builtWhile: 4 });
@@ -353,6 +355,7 @@ test("Somnara's rune pads, steps, Quiet Zone, lullaby, bubbles and markers are p
     "somnara",
     "r.trait = undefined; r.peril = 1;",
   );
+  await drawAttacksAnew(page, "somnara", false);
   const built = await atlases(page, "cloud-deck-atlas-");
   expect(built).toHaveLength(1);
   expect(built[0]).toMatchObject({

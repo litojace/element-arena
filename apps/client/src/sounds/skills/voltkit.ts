@@ -28,5 +28,7 @@ export const VOLTKIT_SHEET = {
     "bolt-3": { at: 14.5539, length: 1.0175, db: -9.4 },
     "bolt-4": { at: 15.6613, length: 1.0356, db: -11.0 },
     "storm-away": { at: 16.7869, length: 1.2285, db: -9.0 },
+    "lance-stand-1": { at: 18.1055, length: 0.4622, db: -18.4 },
+    "lance-stand-2": { at: 18.6577, length: 0.453, db: -18.6 },
   },
 } satisfies SoundSheet;

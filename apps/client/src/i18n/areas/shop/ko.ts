@@ -1011,7 +1011,7 @@ const lines: Lines<typeof shop> = {
     "한밤의 인디고와 플래티넘, 하트를 품은 쐐기돌 보석. 이 게임을 함께 만들어 준 증표예요",
   "shop.reward.founder-aura": "창립 오라",
   "shop.reward.founder-aura.text":
-    "작은 보석 여덟 개가 왕관처럼 빙글빙글 돌아요. 하트를 품은 쐐기돌 보석과 플래티넘 브릴리언트가 번갈아 반짝여요. 응원해 준 당신은 주인공이에요",
+    "작은 돌 아치들이 당신을 빙 둘러요. 쐐기돌마다 하트가 쏙. 등불이 아치 사이를 산책하며 하트를 하나씩 켜요. 이 게임, 당신과 함께 지었어요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",
@@ -1257,17 +1257,34 @@ const lines: Lines<typeof shop> = {
   "shop.founder.owned": "보유 중! 게임을 응원해 줘서 고마워요.",
   "shop.founder.guest":
     "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
-  "shop.founder.busy": "스토어와 연결 중…",
+  "shop.store.busy": "스토어와 연결 중…",
   "shop.founder.pending": "승인 대기 중이에요. 승인되면 바로 여기로 와요.",
   "shop.founder.done": "창립 팩 해금! 코인 {coins}개가 도착했어요.",
   "shop.founder.restored": "창립 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
-  "shop.founder.failed":
+  "shop.store.failed":
     "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "shop.founder.already": "창립 팩을 이미 샀나요? 여기서 되찾아요.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "창립 멤버가 된 걸 환영해요!",
   "shop.founder.thanks":
     "이렇게 일찍 게임을 응원해 줘서 고마워요. 보상 받아 가세요!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.tab": "코인",
+  "shop.license":
+    "구매하면 게임에서 사용할 수 있는 라이선스를 받아요. 소유권은 아니에요.",
+  "shop.coins.what":
+    "코인으로 스킨, 효과, 펫을 살 수 있어요. 플레이해서 모은 코인으로도 모두 살 수 있어요.",
+  "shop.coins.sum": "{base}코인에 보너스 {bonus}코인, 모두 {total}코인",
+  "shop.coins.back": "뒤로",
+  "shop.coins.get": "코인 구매",
+  "shop.coins.landed": "코인 {coins}개가 도착했어요. 짤랑!",
+  "shop.coins.guest":
+    "먼저 계정을 저장하세요. 그래야 코인을 잃어버리지 않아요.",
+  "shop.coins.pending": "승인 대기 중이에요. 승인되면 코인이 바로 여기로 와요.",
+  "shop.coins.kept":
+    "구매 내역은 안전해요. 다음에 게임을 열 때 다시 시도할게요.",
+  "shop.coins.other": "이 코인은 구매한 게임 계정으로 들어갔어요.",
+  "shop.coins.refunded": "스토어에서 환불된 구매라서 코인이 들어오지 않아요.",
 };
 export default lines;

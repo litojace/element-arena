@@ -68,7 +68,7 @@ export function mountFitStage(host: FitStageHost) {
       held = false;
       frame();
       held = on;
-      host.preview()?.hold(on);
+      host.preview()?.holdSize(on);
     },
     ended: () => {
       host.rest();

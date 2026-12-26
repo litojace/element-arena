@@ -8,6 +8,7 @@ export function moodFor(
 ): Mood {
   if (state === "defeat") return "dizzy";
   if (state === "hurt") return "hurt";
+  if (state === "beaten") return "beaten";
   if (state === "victory" || state === "wave") return "happy";
   if (pose.ultReady || pose.charging || state === "skill3") return "focus";
   return "normal";

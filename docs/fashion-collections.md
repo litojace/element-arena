@@ -1,5 +1,8 @@
 # Rare and Epic fashion collections
 
+> Prices here are the ones the items were designed at, which apps 1.x still
+> show and pay. Since 2.0 they cost more: [coin-packs.md](coin-packs.md).
+
 Six collections add 108 champion skins: three Rare and three Epic for each of the
 18 champions. Each champion now has 14 skins (3 Common, 5 Rare, 5 Epic and
 1 Mythical). Common and Mythical designs and ownership are unchanged.
@@ -22,6 +25,26 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
 | Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
+
+## The rarity ladder
+
+A skin's rank has to be readable at a glance, in the Shop and in a match: a
+prettier skin still fits its place (owner, 25 Dec 2026: "dù đẹp hơn nhưng nhớ
+design phù hợp theo ranking nha"). Mythical > Legendary > Epic > Rare > Common,
+and a lower one never outshines a higher one beside it.
+
+| Rarity    | What it wears                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common    | The champion in other colors; nothing worn                                                                                                                                           |
+| Rare      | One well-cut garment and one accessory, in good cloth with real folds. No light, and no effects beyond the dash trail it has                                                         |
+| Epic      | A full outfit with headwear or a held thing, two materials, and one ornament that catches the eye; at most a small, still shine                                                      |
+| Legendary | A full tailored costume with headwear and a held or back piece, rich materials and pattern, and a motif of its own for the ultimate. The 2.0 Hồn Việt costumes are the mark to match |
+| Mythical  | A whole transformation in three stages, with living light, a halo or a back piece, and scenes of its own. Only here                                                                  |
+
+Drawing work, layers and texture area climb the same ladder, so a Rare stays the
+lightest. Before a wave of new costumes is drawn, put one champion in a skin of
+each rank side by side, at Shop size and at battle size
+(`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
 
 ## Line weight
 
@@ -276,26 +299,31 @@ with its own costume and accessories (`modern-designs.ts` for five of them,
 `modern-viet.ts` for the rest), and a body colour of its own (see Body
 colours below).
 
-| Champion  | Skin                | Figure and what glows                                                              |
-| --------- | ------------------- | ---------------------------------------------------------------------------------- |
-| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, a star lantern on a pole (candle glow)                        |
-| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes     |
-| Tidefin   | Hoa Đăng            | Áo dài with carp-scale embroidery, nón lá crowned by a lotus lamp                  |
-| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                            |
-| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna              |
-| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân        |
-| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing     |
-| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                |
-| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                  |
-| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers         |
-| Glacelle  | Sương Sa Pa         | Indigo H'Mông blouse with embroidered bands, a silver neck ring that shines        |
-| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate        |
-| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất           |
-| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake |
-| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                    |
-| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                               |
-| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                       |
-| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows               |
+| Champion  | Skin                | Figure and what glows                                                                |
+| --------- | ------------------- | ------------------------------------------------------------------------------------ |
+| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, an Ông Địa mask, a star lantern slung on a rod (living flame)   |
+| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes       |
+| Tidefin   | Hoa Đăng            | Silk áo dài with river scales, a lotus collar, a poem hat, a lotus lamp on a palm    |
+| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                              |
+| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna                |
+| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân          |
+| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing       |
+| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                  |
+| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                    |
+| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers           |
+| Glacelle  | Sương Sa Pa         | Black H'Mông hemp: cross-stitch, a pleated batik skirt, a turban, silver that shines |
+| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate          |
+| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất             |
+| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake   |
+| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                      |
+| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                                 |
+| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                         |
+| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows                 |
+
+Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus wear tailored
+costumes on the 2.0 bodies ([costume-tailoring.md](costume-tailoring.md)); the rest
+are still drawn the older way, as are those six on a champion in version 1's
+body.
 
 As a Legendary some champions trade their own prop for one of their story (`modern-viet-legend.ts`): Astrabun's mallet becomes a Trung Thu
 rabbit lantern on a bamboo rod (its head repainted, a lantern drawn over it),
@@ -320,8 +348,11 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
   sword, revolving lantern figures, a monochord wave, chestnut embers,
   silver rings, Lạc birds, a hoa mai in bloom, the full moon and jade pestle,
   ripe rice, the general's flags, a lotus pond, a calligraphy stroke).
+  The bamboo, the palm hat and the flags are drawn from the tailored costumes'
+  own props, small, in `skins/ultimate-motifs/`, one file each: at most 22
+  drawing calls a frame, 18 on Low (`tests/unit/ultimate-motifs.test.ts`).
 - Moving: a trail of petals at the feet; idle, a soft gold glint at the
-  collar and, with the ambient budget, a petal now and then. Names are
+  collar (not on a tailored costume, which has no medallion there) and, with the ambient budget, a petal now and then. Names are
   Vietnamese: the display face loads its Vietnamese letters
   (`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
   their clip for marks above and below. Migration
@@ -474,7 +505,7 @@ Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 feet; a victory of a silk dance dragon that chases its pearl round the
 winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
-of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
+of firecrackers, a golden dragon, a dragon boat, a carved jade disc, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
 lanterns, a swallow kite, red envelopes, mooncakes, a juggled cuju ball,
 sword light, tea leaves, a bonsai pine).
@@ -484,32 +515,33 @@ sword light, tea leaves, a bonsai pine).
 Mexican heritage at 5,500 coins (`ALMA_MEXICANA_SKINS` in `shop.ts`,
 `mex-art.ts`), the ninth Legendary collection and the last of the language
 sets: Spanish, as most of the game's US players speak it (the owner kept
-Mexico, 4 Dec). Each champion is a figure of its own in `modern-mex.ts`,
+Mexico, 4 Dec). Each champion is a figure of its own (`skins/tailored/alma-mexicana/`, one folder
+each; where each piece comes from: [alma-mexicana-references.md](alma-mexicana-references.md)),
 with a body colour of its own (`ALMA_MEXICANA_TINTS`, at least 26 ΔE from
 the champion's other bodies; Pangrove's nopal is prickly-pear purple, as
 every green was already one of its bodies). Names are in Spanish; Anton and
 Archivo carry its accents (Lotería, Folklórico, Piñata).
 
-| Champion  | Skin       | Figure and what glows                                                                                                                                              |
+| Champion  | Skin       | Figure, as drawn for 2.0                                                                                                                                           |
 | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Voltkit   | Cohetero   | A fiesta fireworks maker: a striped shirt, a bandana, a castillo pinwheel on a pole throwing sparks                                                                |
-| Cindrake  | Alebrije   | The painted spirit creature of Oaxaca: dots and zigzags in every colour lit in turn; its flame crest kept                                                          |
-| Tidefin   | Xochimilco | The axolotl of the canals: an embroidered huipil, a crown of flowers like a trajinera's arch                                                                       |
-| Auralynx  | Mariachi   | A black charro suit with silver buttons glinting in a run, a red bow, a violin on the back, an embroidered sombrero de charro                                      |
-| Lumoth    | Monarca    | The monarch butterfly of Michoacán: monarchs that flutter in the hair, glowing spots on its wings, a huipil                                                        |
-| Mystowl   | Lotería    | The card-game caller: a rebozo with a fringe, a fan of picture cards that glow, papel picado in the hair                                                           |
-| Terradon  | Talavera   | A Puebla potter: blue-and-white tiles that light in a run, a painted plate on the chest, a head scarf                                                              |
-| Duskveil  | Catrina    | The elegant lady of the Day of the Dead parade: a gown with a lace collar, a wide hat heaped with glowing marigolds and a plume, its lantern a basket of marigolds |
-| Coilemur  | Luchador   | A masked wrestler: a sparkly cape, a championship belt that glows, a mask with flames round its edge worn above the eyes                                           |
-| Pyranda   | Elotero    | A street-corn seller: a checked shirt and apron, a cart bell, a cap, an elote dusted with chile for its chestnut                                                   |
-| Glacelle  | Paletero   | An ice-pop seller: a white jacket, a striped cap, a fan of paletas in every flavour on a pole                                                                      |
-| Halcyra   | Folklórico | A folk dancer: a blouse with embroidered flowers, a wide skirt in bands of colour with lit hem ribbons, a crown of flowers and ribbons                             |
-| Sunbara   | Panadero   | A baker of pan dulce: a baker's jacket and apron, a concha on the head for its orange, a tray of bread on the back                                                 |
-| Astrabun  | Piñata     | A party shirt in tissue-paper frills, a star piñata on the head, its mallet a striped piñata stick with ribbons                                                    |
-| Wombolder | Olmeca     | A colossal Olmec head: a basalt helmet with carved bands and ear spools of glowing jade                                                                            |
-| Shadopus  | Marimba    | A marimba player: a guayabera, marimba bars that light as if struck, a straw hat with a red ribbon                                                                 |
-| Pangrove  | Nopal      | The prickly-pear cactus: a green huipil with spine stitching, a crown of pads with glowing pink tunas and a flower                                                 |
-| Mossloth  | Chinampa   | A gardener of the floating gardens: a basket of flowers on the back, marigolds in the hair, seedlings that glow as they grow                                       |
+| Voltkit   | Cohetero   | A fiesta fireworks maker: a striped shirt and red sash, a rocket on its reed in one paw, a castillo wheel on the back                                              |
+| Cindrake  | Alebrije   | The painted spirit creature of Oaxaca: carved shoulder pieces and a tunic in dots and zigzags, its own brush in the paw; its flame crest kept                      |
+| Tidefin   | Xochimilco | The axolotl of the canals: an embroidered blouse and wrapped skirt, a trajinera's flowered arch on the head, a garlanded boatman's pole                            |
+| Auralynx  | Mariachi   | A black charro suit with silver clasps, a great red moño, a vihuela played before the belly, an embroidered sombrero de charro                                     |
+| Lumoth    | Monarca    | The monarch butterfly of Michoacán: monarch wings, a quechquémitl with the wings' own margin, a sprig of oyamel fir with two monarchs resting on it                |
+| Mystowl   | Lotería    | The card-game caller: a waistcoat and bow tie, a flat-brimmed hat with a card in its band, papel picado along the hem, a fan of picture cards in the wing          |
+| Terradon  | Talavera   | A Puebla potter: a smock and tool apron, glazed tiles on the shell, a painted bowl upturned on the head, a jar on the open palm                                    |
+| Duskveil  | Catrina    | The elegant lady of the Day of the Dead parade: a gown of tiered lace with a standing collar, a wide plumed hat, its lantern a basket of glowing marigolds         |
+| Coilemur  | Luchador   | A masked wrestler: a laced mask with a gold flame at each temple, open round the whole face, a champion's belt and a cape                                          |
+| Pyranda   | Elotero    | A street-corn seller: a checked shirt and an apron, an elote with crema, cheese and red chile held in both paws                                                    |
+| Glacelle  | Paletero   | An ice-pop seller: a jacket with mint piping and a striped bow tie, a peaked cap, an ice box with bells on its strap, a strawberry paleta                          |
+| Halcyra   | Folklórico | A folk dancer: a Jalisco dress with a ruffle round the shoulders, its ribboned skirt spread in both wings, two braids in ribbon, a crown of flowers                |
+| Sunbara   | Panadero   | A baker of pan dulce: a baker's jacket, a great basket of bread balanced on a rolled cloth on the head, a concha between the paws                                  |
+| Astrabun  | Piñata     | A star piñata: tissue-paper fringes from the neck down, a five-coned star on the head, the ribboned piñata stick in the mitt                                       |
+| Wombolder | Olmeca     | A player of the oldest ball game: a basalt helmet like the colossal heads', a padded hip yoke, beads and ear spools of jade, a rubber ball                         |
+| Shadopus  | Marimba    | A marimba player: a guayabera with fine tucks, a marimba of rosewood bars played with a mallet in the curl of each arm, a straw hat                                |
+| Pangrove  | Nopal      | The prickly-pear cactus: an embroidered blouse and striped skirt, a crown of pads in fruit and flower, a small basket of tunas                                     |
+| Mossloth  | Chinampa   | A gardener of the floating gardens: a cotton shirt stitched in red, a broad hat, a tray of seedlings in one paw, a tall basket of greens and marigolds on the back |
 
 No flags, no eagle-and-serpent emblem, no religious images, no skulls
 painted on faces and no written words. No "sleepy man under a sombrero":
@@ -742,6 +774,12 @@ marks an Epic never has, so its price shows on the fighter itself:
   red knot, Stars & Stripes' star medal on a ribbon; its gem glints.
   `CLASP_SKIP` lists any costume whose own collar piece it would crowd.
 
+## Tailoring for the 2.0 bodies
+
+A costume drawn on the 2.0 body itself, in the body's own art units: how to cut
+one, the kit it is made with, the files it touches and its checks are in
+[costume-tailoring.md](costume-tailoring.md).
+
 ## Legendary headwear and props
 
 Every Legendary's own headwear and signature prop is worked up past its
@@ -928,7 +966,7 @@ battle rig, the Lobby, the Shop preview and its equipped portraits spin
 `style.css`). A skin's back pieces drawn on `wings` spun with it: the
 Spectral Warden's cape and Stage III sword fan, the Prism Mech's pack
 (owner, 7 Dec). For these champions (`SPINNING_WINGS` in
-`creature-design.ts`) a skin's pieces on `wings` go on a `backpiece`
+`creature-profile.ts`) a skin's pieces on `wings` go on a `backpiece`
 layer instead (`skinPieceLayer`): behind the body and legs in front and
 in profile, on the back under the ring from behind, moving, leaning and
 breathing with the torso on its joint and never turning. Draw back pieces
@@ -957,10 +995,11 @@ is measured from what it draws in each look and view (docs/rig-bounds.md),
 so the fan's blades get the room they reach. `tests/unit/mythic-sword-fan.test.ts` checks the
 layer in every view and the blades against `partLayout`'s crop
 (`tests/unit/svg-reach.ts`); `scripts/skins/mythic-back-sheet.ts` draws
-the 18 Void Knights from the front, the side and behind. Mystowl's fan
-still shows over its body in profile: its `wings` layer is its near wing,
-over the body, and its rig has no other layer behind the body but its
-tail (a follow-up).
+the 18 Void Knights from the front, the side and behind. Mystowl's own
+`wings` layer is its near wing, over the body in profile, so its back
+pieces go on `backpiece`, behind the body (`BACK_PIECE_LAYER`,
+`art/skin-piece-layer.ts`). Where a redesigned champion's pieces go:
+[champion-style-2-0.md](champion-style-2-0.md), "Dressing the new bodies".
 
 ## Body colours
 

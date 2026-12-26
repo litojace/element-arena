@@ -23,10 +23,19 @@ import {
   type StorePlugin,
   type StoreReceipt,
 } from "./store-plugin";
+import {
+  askPrices,
+  isPending,
+  sendReceipt,
+  type StoreApi,
+} from "./store-server";
+
+const PRODUCT = FOUNDER_PACK.productId;
+/** The store hands every product's purchases over together. */
+const isFounder = (r: StoreReceipt) => r.productId === PRODUCT;
 
 export interface FounderDeps {
-  /** The signed-in API (accounts.ts api): throws an Error with `status`. */
-  api(path: string, body?: unknown): Promise<unknown>;
+  api: StoreApi;
   /** Coins and items changed: reload the wallet and the Shop. */
   granted(): void;
   /**
@@ -108,29 +117,12 @@ export function founderOffer(
   return s.status.owned || s.price ? "card" : "restore";
 }
 
-/** A store that doesn't answer counts as "no price" after this long. */
-const PRICE_WAIT_MS = 8_000;
 /** How often an open Shop asks again for a price the store didn't give. */
 const PRICE_RETRY_MS = 20_000;
 
 /** The store's price now, or null when it has none or doesn't answer. */
-async function askPrice(plugin: StorePlugin): Promise<string | null> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const tooLong = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`no answer in ${PRICE_WAIT_MS} ms`)),
-      PRICE_WAIT_MS,
-    );
-  });
-  try {
-    return await Promise.race([plugin.price(), tooLong]);
-  } catch (error) {
-    console.warn(`[iap] no price for ${FOUNDER_PACK.productId}:`, error);
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const askPrice = async (plugin: StorePlugin) =>
+  (await askPrices(plugin, [PRODUCT]))[PRODUCT] ?? null;
 
 /**
  * While the Shop is open: ask the store again for a price it didn't give,
@@ -183,29 +175,21 @@ async function deliver(
 ): Promise<Delivery> {
   let answer: unknown;
   try {
-    answer =
-      receipt.store === "apple"
-        ? await deps.api("/api/founder/apple", { jws: receipt.jws })
-        : await deps.api("/api/founder/google", {
-            productId: FOUNDER_PACK.productId,
-            purchaseToken: receipt.purchaseToken,
-          });
+    answer = await sendReceipt(deps.api, "/api/founder", receipt);
   } catch (error) {
     const status = (error as { status?: number }).status ?? 0;
     // A login to renew, too many requests, the server or the network:
     // keep the purchase for the next try.
     if (!status || status >= 500 || [401, 408, 429].includes(status)) {
-      setNote(
-        error instanceof Error ? error.message : t("shop.founder.failed"),
-      );
+      setNote(error instanceof Error ? error.message : t("shop.store.failed"));
       return "retry";
     }
     // The server will never take it (refunded, not ours): clear it.
     await plugin.finish(receipt).catch(() => {});
-    setNote(error instanceof Error ? error.message : t("shop.founder.failed"));
+    setNote(error instanceof Error ? error.message : t("shop.store.failed"));
     return "refused";
   }
-  if ((answer as { pending?: unknown }).pending === true) return "pending";
+  if (isPending(answer)) return "pending";
   const grant = founderGrantSchema.parse(answer);
   await plugin.finish(receipt).catch(() => {
     // Finished next time: the server already counted it once.
@@ -237,9 +221,9 @@ export async function buyFounder(deps: FounderDeps) {
   const plugin = await storePlugin();
   const token = state.status?.accountToken;
   if (!plugin || !token || state.busy) return;
-  setBusy("buy", t("shop.founder.busy"));
+  setBusy("buy", t("shop.store.busy"));
   try {
-    const result = await plugin.buy(token);
+    const result = await plugin.buy(PRODUCT, token);
     if (result.kind === "cancelled") return setBusy(null);
     if (result.kind === "pending")
       return setBusy(null, t("shop.founder.pending"));
@@ -253,7 +237,7 @@ export async function buyFounder(deps: FounderDeps) {
       t("shop.founder.done", { coins: FOUNDER_PACK.coins.toLocaleString() }),
     );
   } catch {
-    setBusy(null, t("shop.founder.failed"));
+    setBusy(null, t("shop.store.failed"));
   }
 }
 
@@ -261,9 +245,9 @@ export async function buyFounder(deps: FounderDeps) {
 export async function restoreFounder(deps: FounderDeps) {
   const plugin = await storePlugin();
   if (!plugin || state.busy) return;
-  setBusy("restore", t("shop.founder.busy"));
+  setBusy("restore", t("shop.store.busy"));
   try {
-    const receipts = await plugin.restore();
+    const receipts = (await plugin.restore()).filter(isFounder);
     if (!receipts.length) return setBusy(null, t("shop.founder.nothing"));
     const outcomes: Delivery[] = [];
     for (const r of receipts) outcomes.push(await deliver(deps, plugin, r));
@@ -272,7 +256,7 @@ export async function restoreFounder(deps: FounderDeps) {
       return setBusy(null, state.note || t("shop.founder.nothing"));
     setBusy(null, after === "celebrated" ? "" : t("shop.founder.restored"));
   } catch {
-    setBusy(null, t("shop.founder.failed"));
+    setBusy(null, t("shop.store.failed"));
   }
 }
 
@@ -286,12 +270,14 @@ export async function recoverFounder(deps: FounderDeps) {
   if (!plugin || recovering) return;
   recovering = true;
   plugin.onUpdate((receipt) => {
+    if (!isFounder(receipt)) return;
     void deliver(deps, plugin, receipt).then((outcome) =>
       afterGrant(deps, [outcome]),
     );
   });
   const left = await plugin.unfinished().catch(() => []);
   const outcomes: Delivery[] = [];
-  for (const r of left) outcomes.push(await deliver(deps, plugin, r));
+  for (const r of left.filter(isFounder))
+    outcomes.push(await deliver(deps, plugin, r));
   await afterGrant(deps, outcomes);
 }

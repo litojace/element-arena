@@ -1,0 +1,60 @@
+/* The shade the words of the results stand in, so they need no box (results.css
+   has its two colors): the court's light going down, never a dark panel. It
+   starts far out on the court and eases in and out, with no edge to see. As
+   dark as the Spire's violet, the deepest word in it, needs over the palest
+   ground (results-contrast.spec.ts). Whoever stands there is drawn over it. */
+:root[data-ui="poster"] .rx-stage {
+  --rx-shade: var(--rx-shade-win);
+  /* Where the words begin, and where the fade ends: a little under them. */
+  --words-at: calc(100% - var(--words) - var(--safe-right));
+  --fade-to: calc(var(--words-at) + 46 * var(--u));
+}
+:root[data-ui="poster"] .rx.is-loss .rx-stage {
+  --rx-shade: var(--rx-shade-loss);
+}
+:root[data-ui="poster"] :is(.rx-shade, .rx-soft) {
+  --fade: calc(var(--fade-to) - var(--fade-from));
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .rx-shade {
+  --fade-from: calc(var(--words-at) * 0.12);
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--rx-shade) / 0) var(--fade-from),
+    rgb(var(--rx-shade) / 0.001) calc(var(--fade-from) + 0.1 * var(--fade)),
+    rgb(var(--rx-shade) / 0.017) calc(var(--fade-from) + 0.2 * var(--fade)),
+    rgb(var(--rx-shade) / 0.068) calc(var(--fade-from) + 0.3 * var(--fade)),
+    rgb(var(--rx-shade) / 0.167) calc(var(--fade-from) + 0.4 * var(--fade)),
+    rgb(var(--rx-shade) / 0.314) calc(var(--fade-from) + 0.5 * var(--fade)),
+    rgb(var(--rx-shade) / 0.492) calc(var(--fade-from) + 0.6 * var(--fade)),
+    rgb(var(--rx-shade) / 0.667) calc(var(--fade-from) + 0.7 * var(--fade)),
+    rgb(var(--rx-shade) / 0.804) calc(var(--fade-from) + 0.8 * var(--fade)),
+    rgb(var(--rx-shade) / 0.876) calc(var(--fade-from) + 0.9 * var(--fade)),
+    rgb(var(--rx-shade) / 0.89) var(--fade-to)
+  );
+}
+/* The court out of focus (results/stage/soft-ground.ts), so none of its lines
+   cuts a letter: it comes in over the court from halfway to the words. */
+:root[data-ui="poster"] .rx-soft {
+  --fade-from: calc(var(--words-at) * 0.5);
+  width: 100%;
+  height: 100%;
+  --come-in: linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0) var(--fade-from),
+    rgb(0 0 0 / 0.009) calc(var(--fade-from) + 0.1 * var(--fade)),
+    rgb(0 0 0 / 0.058) calc(var(--fade-from) + 0.2 * var(--fade)),
+    rgb(0 0 0 / 0.163) calc(var(--fade-from) + 0.3 * var(--fade)),
+    rgb(0 0 0 / 0.317) calc(var(--fade-from) + 0.4 * var(--fade)),
+    rgb(0 0 0 / 0.5) calc(var(--fade-from) + 0.5 * var(--fade)),
+    rgb(0 0 0 / 0.683) calc(var(--fade-from) + 0.6 * var(--fade)),
+    rgb(0 0 0 / 0.837) calc(var(--fade-from) + 0.7 * var(--fade)),
+    rgb(0 0 0 / 0.942) calc(var(--fade-from) + 0.8 * var(--fade)),
+    rgb(0 0 0 / 0.991) calc(var(--fade-from) + 0.9 * var(--fade)),
+    rgb(0 0 0 / 1) var(--fade-to)
+  );
+  -webkit-mask-image: var(--come-in);
+  mask-image: var(--come-in);
+}

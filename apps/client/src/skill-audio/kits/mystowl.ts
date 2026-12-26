@@ -36,11 +36,12 @@ export const MYSTOWL_SOUNDS: ChampionSounds = {
       end: { clips: ["cloak-open"], db: LEVEL.end },
     },
     // A breath in; two hoots, two chords swirling apart; they snap together as
-    // the maze shuts.
+    // the maze shuts. Its walls slide back into the floor.
     "mind-maze": {
       windUp: { clips: ["maze-breath"], db: LEVEL.windUp },
       cast: { clips: ["maze-hoots"], db: LEVEL.ultimate },
       shots: { tick: { clips: ["maze-snap"], db: LEVEL.ultimate - 1 } },
+      end: { clips: ["maze-walls"], db: LEVEL.end },
     },
   },
 };

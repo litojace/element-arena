@@ -6,6 +6,7 @@ import {
   orbit,
 } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
+import { trailBack } from "./trail-back";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
@@ -15,7 +16,7 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import { crowdBurst } from "./crowd-burst";
 import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
-import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
+import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
 
@@ -121,6 +122,8 @@ export interface FxContext {
   y: number;
   headX: number;
   headY: number;
+  /** How much further back a redesigned head reaches (head-seat.ts `headBack`). */
+  headBack?: number;
   /**
    * How tall the champion stands, in screen pixels: from its ground to its
    * head top at rest (no bob, tilt, squash or jump). Only a measure: pieces
@@ -135,6 +138,8 @@ export interface FxContext {
   now: number;
   dt: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces (trail-back.ts). */
+  moveAngle?: number;
   moving: boolean;
   dashing: boolean;
   hurt: boolean;
@@ -142,6 +147,8 @@ export interface FxContext {
   /** This frame starts the round greeting, the victory, or the knockout. */
   greeting: boolean;
   celebrating: boolean;
+  /** The head hangs, its chin over the collar (a lost match's end). */
+  chinDown?: boolean;
   /** Why a scene of the skin's own doesn't begin with this move, if it
    *  doesn't (own-scene.ts). */
   sceneOut?: SceneOut;
@@ -255,7 +262,7 @@ function trail(ctx: FxContext, art: SkinArt) {
   if (!art.trail || ctx.defeated || art.signature) return;
   const rate = ctx.dashing ? 40 : ctx.moving ? 6 : 0;
   if (!rate || !ctx.chance(rate, ctx.dt)) return;
-  const back = ctx.angle + Math.PI;
+  const back = trailBack(ctx);
   const shape = TRAIL_SHAPE[art.trail.kind];
   ctx.emit({
     x:
@@ -435,7 +442,7 @@ function runeSeal(ctx: FxContext, color: number, hot: number) {
   const layer = facingAway ? ctx.g : ctx.under;
   const fade = facingAway ? 0.6 : 1;
   // It sits a little behind the back: off to the side in profile.
-  const cx = ctx.headX - fx * SEAL_ACROSS * sc,
+  const cx = ctx.headX - fx * sealAcross(ctx) * sc,
     cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
     r = 36 * sc,
     pulse = (0.75 + Math.sin(now / 600) * 0.25) * fade;

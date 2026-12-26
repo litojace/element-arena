@@ -51,6 +51,7 @@ import {
 } from "../skins/collection-fx";
 import { wornArt, type SkinArt } from "../skins/skin-art";
 import { faceOf } from "../skins/face-guard";
+import { headBack } from "../skins/head-seat";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -91,7 +92,7 @@ export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART);
  */
 export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
 /** The champion a wearer's id names, if it names one. */
-const knownCharacter = (id?: string | null) =>
+export const knownCharacter = (id?: string | null) =>
   id && id in CHARACTERS ? (id as CharacterId) : undefined;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
@@ -147,6 +148,10 @@ export interface Wearer {
   vx?: number;
   vy?: number;
   face?: number;
+  /** Drawn the other way round from its face this frame: a pair emote with an
+   *  umbrella (plaza-arms.ts `standsTurned`), a robe that is never mirrored
+   *  (plaza-one-way.ts). */
+  turned?: boolean;
   dash?: number;
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
@@ -172,6 +177,9 @@ export interface Wearer {
   /** The Aura slot. */
   aura?: string | null;
 }
+/** The way a body is drawn facing this frame: 1 right, -1 left (as its art). */
+export const shownFace = (b: Pick<Wearer, "face" | "turned">) =>
+  (b.face ?? -1) * (b.turned ? -1 : 1);
 export interface WornOptions {
   /** ms */
   now: number;
@@ -348,7 +356,7 @@ function artPoint(b: Wearer, ax: number, ay: number) {
   const k = PLAZA_SPRITE_PX / ART_W,
     ky = (PLAZA_SPRITE_PX * PLAZA_SPRITE_TALL) / ART_H;
   return {
-    x: b.x + (ax - ART_W / 2) * k * ((b.face ?? -1) > 0 ? -1 : 1),
+    x: b.x + (ax - ART_W / 2) * k * (shownFace(b) > 0 ? -1 : 1),
     y: feet - PLAZA_SPRITE_PX * PLAZA_SPRITE_TOP + ay * ky,
   };
 }
@@ -381,6 +389,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (b.sfx) b.sfx.particles.length = 0;
     return;
   }
+  const champion = knownCharacter(b.character);
   const s = state(g, b, o.now);
   if (o.reduced) s.particles.length = 0;
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
@@ -416,7 +425,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (t > PLAZA_VICTORY_S) s.cheerAt = null;
   }
   // The view drawn, not the step's heading (plaza-view.ts).
-  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1);
+  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", shownFace(b));
   const drawSkin = (
     art: SkinArt,
     now: number,
@@ -434,6 +443,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
+        // What turns behind the back clears a redesigned head, as in a match.
+        headBack: champion ? headBack(champion) : 0,
         standing: standing(b),
         sc,
         hop: b.z / sc,
@@ -465,7 +476,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     );
   if (art) {
     if (o.reduced) {
-      const facing = `${b.shown ?? b.view ?? "down"}${(b.face ?? -1) > 0}`;
+      const facing = `${b.shown ?? b.view ?? "down"}${shownFace(b) > 0}`;
       const look = `${b.character}:${b.skin?.skin}:${b.skin?.stage ?? 1}`;
       s.particles = heldShed(
         `${look}:${facing}:${extras}`,

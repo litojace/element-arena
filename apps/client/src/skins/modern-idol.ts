@@ -1,5 +1,9 @@
+import { redesignOf } from "../champion-redesign/registry";
 import type { CharacterId } from "@arena/shared";
-import { DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
+import { DESIGNS, backUnder, hatShape, onBackX, torso, type Design, type Kit } from "./modern-designs";
+import { neckRing } from "./neck-ring";
+import { backLoop } from "./pole-loop";
+import { tiedBand } from "./tied-band";
 
 /**
  * Starlight Idol for the rest of the roster: one show, and a stage act of
@@ -14,13 +18,13 @@ const hx = (k: Kit) => k.hx + k.side * 2;
 const PINK = "#ff6fae",
   GOLD = "#ffd84a",
   WHITE = "#ffffff";
+/** Round a redesigned neck, or null where version 1's collar is drawn. */
+const ringOf = (k: Kit) => (redesignOf(k.id) ? neckRing(k.id, k.side ? (k.side < 0 ? "left" : "right") : "down") : null);
 /** A four-point glint that twinkles. */
 const glint = (k: Kit, x: number, y: number, r: number, i: number, color = WHITE) => k.lume("twinkle", k.path(k.star(x, y, r, 4, 0.32), color, "none", 0), i, color);
 /** A band round the brow, curving with the head. */
-const band = (k: Kit, y: number, w: number, fill: string, h = 6) => {
-  const x = hx(k);
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 6) =>
+  tiedBand(k, hx(k), y, w, fill, h);
 /** A ribbon bow, w across. */
 const bow = (k: Kit, x: number, y: number, w: number, fill: string, knot: string) =>
   k.path(`M${x} ${y}C${x - w * 0.35} ${y - w * 0.6} ${x - w} ${y - w * 0.6} ${x - w} ${y - w * 0.1}C${x - w} ${y + w * 0.4} ${x - w * 0.35} ${y + w * 0.4} ${x} ${y}Z`, fill) +
@@ -219,7 +223,10 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     if (k.back) backUnder(k, "#fdfbff", frill(k.T + 9, k.C - k.W - 5, k.C + k.W + 5) + glint(k, k.C, k.T + 16, 2.4, 0));
     else {
       const c = cx(k);
-      k.put("body", torso(k, "#fdfbff", [0, 1, 2].map((i) => glint(k, k.L + 5 + i * ((k.R - k.L - 10) / 2), k.T + 17 + (i % 2) * 5, 1.5, i + 4, "#d8f6ff")).join("")) + frill(k.T + 9, k.L - 5, k.R + 5) +
+      // In profile it ends on the chest and the nape, not past them.
+      const ends = k.side ? ringOf(k) : null;
+      const [x0, x1] = ends ? [ends.at(0, 1)[0], ends.at(1, 1)[0]].sort((a, b) => a - b) : [k.L - 5, k.R + 5];
+      k.put("body", torso(k, "#fdfbff", [0, 1, 2].map((i) => glint(k, k.L + 5 + i * ((k.R - k.L - 10) / 2), k.T + 17 + (i % 2) * 5, 1.5, i + 4, "#d8f6ff")).join("")) + frill(k.T + 9, x0, x1) +
         [-2, -1, 0, 1, 2].map((i) => k.circle(c + i * 4.2, k.T - 1 + (2 - Math.abs(i)) * 1.1, 1.5, "#fff6f0", "#c9b8c8", 0.4)).join("") +
         k.lume("pulse", k.path(`M${c} ${k.T + 2}l2.6 3.4l-2.6 3.4l-2.6 -3.4Z`, "#ff9fd0", k.ink, 0.4), 0, "#ffb3e0"));
     }
@@ -239,8 +246,11 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
   // band, and a sequinned bodice under a feather boa.
   halcyra(k) {
     const bodice = "#d6337f";
+    const puffs = (at: (t: number) => readonly [number, number]) =>
+      Array.from({ length: 7 }, (_, i) => k.circle(...at(i / 6), 4.2, WHITE, "#d8c8e0", 0.5)).join("");
     const boa = (y: number, x0: number, x1: number) =>
-      Array.from({ length: 7 }, (_, i) => k.circle(x0 + ((x1 - x0) * i) / 6, y + Math.sin((i / 6) * Math.PI) * 5, 4.2, WHITE, "#d8c8e0", 0.5)).join("");
+      puffs((t) => [x0 + (x1 - x0) * t, y + Math.sin(t * Math.PI) * 5]);
+    const ring = ringOf(k);
     if (k.back) {
       // The bodice under the folded wings; the boa round the shoulders.
       backUnder(k, bodice);
@@ -248,7 +258,7 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     }
     else {
       k.put("body", torso(k, bodice, [0, 1, 2, 3, 4].map((i) => glint(k, k.L + 4 + ((i * 9.1) % (k.R - k.L - 8)), k.T + 14 + ((i * 5.3) % 12), 1.6, i, "#fff3a8")).join("")) +
-        boa(k.T, k.L - 2, k.R + 2));
+        (ring ? puffs((t) => ring.at(t, 0.8)) : boa(k.T, k.L - 2, k.R + 2)));
     }
     // The plumes fan out behind the head; the band and its jewel in front.
     const x = hx(k) - k.side * 6,
@@ -359,15 +369,22 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
       const u = i / 6;
       return blossom(c - w + u * 2 * w, y + Math.sin(u * Math.PI) * 9, 3.6, [PINK, "#fff6f0", "#ffb347"][i % 3]);
     }).join("");
+    // The ukulele hangs across the back, its neck up over a shoulder.
+    const ukulele = (ux: number) => {
+      const uy = k.T + 22;
+      return k.line(`M${ux + 4} ${uy - 8}L${ux + 20} ${uy - 34}`, "#7a4a24", 3.4) + k.rect(ux + 17, uy - 41, 7, 8, 1.5, "#5a3418", k.ink, 0.5) +
+        k.path(`M${ux - 9} ${uy - 6}Q${ux - 14} ${uy + 2} ${ux - 10} ${uy + 9}Q${ux} ${uy + 16} ${ux + 9} ${uy + 8}Q${ux + 13} ${uy} ${ux + 6} ${uy - 9}Q${ux - 2} ${uy - 12} ${ux - 9} ${uy - 6}Z`, "#d79a4e", k.ink, 0.8) +
+        k.circle(ux - 1, uy + 2, 3, "#3a2010", "none", 0);
+    };
+    // In profile it is seen from its edge, on the scales.
+    if (k.side && redesignOf(k.id)) {
+      const x = onBackX(k, 9);
+      k.put("wings", `<g transform="translate(${x} 0) scale(${-k.side * 0.55} 1) translate(${-x} 0)">${ukulele(x)}</g>`);
+    }
     if (k.back) {
-      // The ukulele hangs across the back, its neck up over a shoulder.
-      const ux = k.C,
-        uy = k.T + 22;
       // The shirt under the leaf scales; the ukulele hangs over them.
       backUnder(k, shirt);
-      k.put("scarf", k.line(`M${ux + 4} ${uy - 8}L${ux + 20} ${uy - 34}`, "#7a4a24", 3.4) + k.rect(ux + 17, uy - 41, 7, 8, 1.5, "#5a3418", k.ink, 0.5) +
-        k.path(`M${ux - 9} ${uy - 6}Q${ux - 14} ${uy + 2} ${ux - 10} ${uy + 9}Q${ux} ${uy + 16} ${ux + 9} ${uy + 8}Q${ux + 13} ${uy} ${ux + 6} ${uy - 9}Q${ux - 2} ${uy - 12} ${ux - 9} ${uy - 6}Z`, "#d79a4e", k.ink, 0.8) +
-        k.circle(ux - 1, uy + 2, 3, "#3a2010", "none", 0));
+      k.put("scarf", ukulele(k.C) + backLoop(k, [k.C + 10, k.T + 4], 32, shirt));
     } else {
       const c = cx(k);
       const leaves = [0, 1, 2, 3].map((i) => k.path(`M${k.L + 4 + i * 12} ${k.T + 14 + (i % 2) * 8}q5 -5 9 0q-4 5 -9 0Z`, "#eafff2", "none", 0)).join("");
@@ -375,7 +392,8 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     }
     // The straw hat, a hibiscus on its band glowing at its heart.
     k.put("flame", hatShape(k, { depth: 7.5, rise: 15, taper: 0.93, round: 3, brim: 17 }, "#edd592", "#e2c476", (hat) => {
-      const [fx, fy] = hat.on(4.6, k.side ? k.side * 0.5 : -0.62);
+      // On its left in front too, where a redesigned one's profile has it.
+      const [fx, fy] = hat.on(4.6, k.side ? k.side * 0.5 : redesignOf(k.id) ? 0.62 : -0.62);
       return k.path(hat.band(2, 7), "#d8263a", k.ink, 0.6) +
         (k.back ? "" : blossom(fx, fy, 7, "#ff5a8a") + k.lume("pulse", k.circle(fx, fy, 2.4, GOLD, "none", 0), 0, "#fff3a8"));
     }));

@@ -8,7 +8,7 @@ import type {
   Snapshot,
 } from "../../../../packages/shared/src/index";
 import type { RaidSlot } from "../../../../packages/shared/src/raid";
-import { xpAward } from "../adventure-ui";
+import { xpAward } from "./end/xp-award";
 import {
   myId,
   setFriendIds,
@@ -20,12 +20,12 @@ import { renderBattle } from "../battle/battle-hud";
 import { nextResultSerial, resultSerial } from "../battle/battle-state";
 import { setMastery } from "../fighter-selection";
 import { t } from "../i18n";
-import type { RecordState } from "../match-recap";
+import type { RecordState } from "./end/match-record";
 import { problemLine } from "../net/api-problem";
 import { rankChip, rankChipKey, rankNews } from "../rank-chip";
-import { wonReveal } from "../result-rewards";
 import { showRewardReveal } from "../reward-reveal";
 import type { MatchResultsDeps as Deps } from "../main";
+import { wonReveal } from "./won-cosmetics";
 
 /*
  * A match's results (docs/code-health-plan.md, step C6): the coins it paid
@@ -63,15 +63,15 @@ export function bindMatchResults(deps: Deps) {
 
 /**
  * Your coins as a match began, to show what it paid on the result sheet
- * (result-rewards.ts): the balance moves once the server has saved the
+ * (results/end/earned.ts): the balance moves once the server has saved the
  * match, its missions and any level it reached.
  */
 let coinsAtStart: { key: string; balance: number } | undefined;
 let resultShowing = false;
 /**
  * Cosmetics a result reached (a level milestone, a season tier's piece)
- * are handed over on the reward reveal, once per result (result-rewards.ts
- * wonReveal, reward-reveal.ts): the key of the result already shown.
+ * are handed over on the reward reveal, once per result (won-cosmetics.ts,
+ * reward-reveal.ts): the key of the result already shown.
  */
 let revealedFor = "";
 export function revealWon(champion: CharacterId) {
@@ -241,6 +241,9 @@ async function sendMatchReport(matchId: string): Promise<unknown> {
   if (reply.ok && reply.report !== undefined) return reply.report;
   return accountsUI().api("/api/matches/report", { matchId });
 }
+/** That match's results are on the screen. */
+const onResultsOf = (matchId: string) =>
+  state?.phase === "finished" && state.matchId === matchId;
 export async function reportMatch(matchId: string, attempt = 0) {
   if (!accountsUI().account) return;
   if (attempt === 0) {
@@ -258,20 +261,24 @@ export async function reportMatch(matchId: string, attempt = 0) {
       !(before?.status === "done" && before.reply.confirmed)
     ) {
       // Your records now have this match: the result's mastery tile shows
-      // once they are read again (result-rewards.ts).
+      // once they are read again (results/end/pvp-end.ts).
       masteryWaits = matchId;
       loadMastery(true);
     }
+    // On its results, a medal says each of these (results/end/moments.ts).
+    const news = (line: string, kind?: "ok") => {
+      if (!onResultsOf(matchId)) toast(line, kind);
+    };
     for (const name of reply.achievements)
-      if (!seen.includes(name)) toast(t("hub.achievement", { name }), "ok");
+      if (!seen.includes(name)) news(t("hub.achievement", { name }), "ok");
     // Rank up: say so once, when the rating change first arrives.
     const rating = reply.rating;
     const wasRated =
       before?.status === "done" && before.reply.rating?.before !== undefined;
     if (rating) myRating = rating;
-    const news =
+    const ranked =
       rating?.before !== undefined && !wasRated ? rankNews(rating) : "";
-    if (news) toast(news);
+    if (ranked) news(ranked);
     if (!reply.confirmed && attempt < 3)
       setTimeout(
         () => {

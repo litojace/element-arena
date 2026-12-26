@@ -43,11 +43,12 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
     side: { drop: 1, legs: 0 },
     back: { drop: 1, legs: 0 },
   },
-  // A bird's thin toes: turned a little, still under its feathers.
+  // A bird's thin toes: turned a little, still under its feathers. Its tail
+  // hangs past them: from behind, its tip is what touches the ground.
   halcyra: {
-    front: { drop: 0, legs: 0.45, arms: 0.1 },
-    side: { drop: 1, legs: 0.35, reach: 1.5 },
-    back: { drop: 0, legs: 0.3, arms: 0.1 },
+    front: { drop: -2, legs: 0.45, arms: 0.1 },
+    side: { drop: -1, legs: 0.35, reach: 1.5 },
+    back: { drop: -3, legs: 0.3, arms: 0.1 },
   },
   // No legs: its tail's tip touches the ground, no lower.
   glacelle: {
@@ -58,10 +59,11 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
   // A sloth's arms are long: the far one lies along its leg, or its claws
   // come out under the foot.
   mossloth: { side: { ...COMMON.side, farArm: 0.95 } },
-  // Tentacles fan out round it; in profile they spread, not fold up.
+  // Tentacles fan out round it; in profile they spread, not fold up, and
+  // the near one curls lowest.
   shadopus: {
     front: { drop: -2, legs: 0.7 },
-    side: { drop: -2, legs: 0.45, reach: 1.5 },
+    side: { drop: -5, legs: 0.45, reach: 1.5 },
     back: { drop: -2, legs: 0.7 },
   },
 };

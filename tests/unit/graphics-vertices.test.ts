@@ -132,6 +132,40 @@ describe("shapes written straight into Phaser's vertex buffer", () => {
     expect(phasers.flushed.length).toBeGreaterThan(100);
     expect(ours.flushed).toEqual(phasers.flushed);
   });
+
+  it("draws triangles one after another as Phaser's calls for each, however many", () => {
+    const ours = pipeline(),
+      phasers = pipeline(),
+      draw = commandDrawer(phaserLib);
+    for (let i = 0; i < 100; i++) {
+      const view = anyView(),
+        // More than the buffer holds, sometimes.
+        row = Array.from({ length: 1 + Math.floor(random() * 45) }, () =>
+          Array.from({ length: 6 }, () => random() * 300),
+        ),
+        colour = Math.floor(random() * 0xffffff),
+        tint = phaserLib.Renderer.WebGL.Utils.getTintAppendFloatAlpha(
+          colour,
+          0.5,
+        );
+      Object.assign(phasers.p.fillTint, { TL: tint, TR: tint, BL: tint });
+      phasers.p.fillTint.BR = tint;
+      draw(
+        [7, colour, 0.5, ...row.flatMap((at) => [10, ...at])],
+        ours.p,
+        view,
+        1,
+      );
+      const p = phasers.p as any;
+      p.tempTriangle = Array.from({ length: 4 }, () => ({}));
+      for (const at of row)
+        p.batchFillTriangle(...at, new TransformMatrix(), view);
+    }
+    ours.p.flush();
+    phasers.p.flush();
+    expect(phasers.flushed.length).toBeGreaterThan(100);
+    expect(ours.flushed).toEqual(phasers.flushed);
+  });
 });
 
 it("keeps every path when they need more room than there was", () => {

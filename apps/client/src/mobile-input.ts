@@ -396,6 +396,8 @@ export function mobileLayout(
       Math.min(clusterHeight - height + aimSize / 2, aimY + gap * 0.6),
     );
   const aim = { x: aimX, y: aimY, size: aimSize };
+  /** One of a boss's own two buttons. */
+  const contextSize = Math.max(44, 52 * scale);
   return {
     compact: false,
     /** What is drawn on the buttons grows by this (1 on a phone). */
@@ -406,22 +408,8 @@ export function mobileLayout(
     targets: order.map((action) => targets.find((t) => t.action === action)!),
     aim,
     context: pair
-      ? pairSlot(
-          targets,
-          aim,
-          // A phone's size: what grows here is the room round them.
-          Math.max(44, 52 * Math.min(scale, PHONE_SCALE * prefs.buttonSize)),
-          gap,
-          clusterHeight - height,
-          style,
-        )
-      : contextPair(
-          aim,
-          targets,
-          Math.max(44, 52 * scale),
-          gap,
-          clusterHeight - height,
-        ),
+      ? pairSlot(targets, aim, contextSize, gap, clusterHeight - height, style)
+      : contextPair(aim, targets, contextSize, gap, clusterHeight - height),
   };
 }
 

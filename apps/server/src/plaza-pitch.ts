@@ -14,8 +14,10 @@ import {
 } from "../../../packages/shared/src/plaza-ball.js";
 import {
   PITCH_BOT,
+  PITCH_JOB,
   PITCH_NEAR,
   WalkLog,
+  drawShots,
   pitchMatch,
   stepPitch,
   type PitchBot,
@@ -24,6 +26,7 @@ import {
   type PitchPerson,
 } from "../../../packages/shared/src/plaza-pitch.js";
 import { PITCH_BOTS } from "../../../packages/shared/src/plaza-cast.js";
+import { pitchAhead, type PitchAhead } from "./plaza-pitch-ahead.js";
 
 /**
  * Orb Ball in one Plaza copy: the match that counts, its four bots, two a
@@ -36,8 +39,10 @@ import { PITCH_BOTS } from "../../../packages/shared/src/plaza-cast.js";
 
 /** What the match keeps about a visitor (Visitor.pitch in plaza.ts). */
 export interface PitchVisitor {
-  /** The ball rules their browser runs. */
+  /** The ball rules their browser runs, and whether it knows how these bots
+   * move (PLAZA_BALL_RULES). */
   rules: BallRules;
+  knowsBots: boolean;
   /** The path their inputs walked them along. */
   log: WalkLog;
   /** Shots asked for and not yet taken, and the newest input taken. */
@@ -48,17 +53,18 @@ export interface PitchVisitor {
   /** Goals they have scored this visit, at either end. */
   goals: number;
 }
-export const pitchVisitor = (rules: BallRules): PitchVisitor => ({
-  rules,
+/** `said`: what their browser says it knows (plaza-join's `ball`). */
+export const pitchVisitor = (said?: unknown): PitchVisitor => ({
+  rules: knows(said, 2) ? 2 : 1,
+  knowsBots: knows(said, 3),
   log: new WalkLog(),
   kicks: [],
   kickedN: 0,
   kickFrom: -Infinity,
   goals: 0,
 });
-/** The rules a browser says it knows (plaza-join's `ball`). */
-export const ballRulesOf = (said: unknown): BallRules =>
-  typeof said === "number" && said >= 2 ? 2 : 1;
+const knows = (said: unknown, rules: number) =>
+  typeof said === "number" && said >= rules;
 
 /** A visitor as the match sees them. */
 export interface PitchPlayer {
@@ -90,6 +96,8 @@ const pitchBot = (
     stick: { x: 0, y: 0 },
     aim: { x: inward, y: 0 },
     rest: 0,
+    job: keeper ? PITCH_JOB.guards : PITCH_JOB.goes,
+    kept: 0,
     profile: {
       id,
       name,
@@ -110,11 +118,19 @@ export class PitchGame {
    * didn't score in. */
   readonly score: [number, number] = [0, 0];
 
-  constructor(copy: number, now: number, nextId: () => number) {
+  /** `random` (0 to 1) makes every match another one (drawShots): the step
+   * itself has no dice, or the browsers couldn't run it too. */
+  constructor(
+    copy: number,
+    now: number,
+    nextId: () => number,
+    private random: () => number,
+  ) {
     this.match = {
       ...pitchMatch(now),
       bots: PITCH_BOTS.map((b, i) => pitchBot(b, `bot:${copy}:${i}`, nextId())),
     };
+    this.match.shots = drawShots(random);
   }
 
   /** Who scored, by walker id. */
@@ -135,16 +151,12 @@ export class PitchGame {
       goals: { side: PitchSide; scorer: string | undefined }[] = [];
     // A gap the Plaza dropped (an empty copy woken up): on from now.
     if (now - m.t > 1000 || now < m.t - 1000) m.t = now - PLAZA_STEP_MS;
-    const people = players
-      .filter((p) => {
-        const b = p.pitch.log.at(now);
-        return b && inPitch(b.x, b.y, PITCH_NEAR + 60);
-      })
-      .map((p) => this.person(p));
+    const people = this.near(now, players);
     while (m.t + PLAZA_STEP_MS <= now + 1e-6) {
       const goal = stepPitch(m, people);
       if (!goal) continue;
       this.score[goal.side]++;
+      m.shots = drawShots(this.random);
       const person = players.find((p) => p.id === goal.scorer);
       if (person) person.pitch.goals++;
       goals.push({ side: goal.side, scorer: this.keyOf(goal.scorer, players) });
@@ -176,25 +188,52 @@ export class PitchGame {
     v.kicks = v.kicks.filter((k) => k.t >= to);
   }
 
+  /** Where the bots go next, for the browsers that can't tell themselves
+   * (looked up once a moment, whoever asks). */
+  private ahead(players: readonly PitchPlayer[]) {
+    const { t } = this.match;
+    if (this.looked?.t !== t)
+      this.looked = {
+        t,
+        ...pitchAhead(this.match, this.near(t, players)),
+      };
+    return this.looked;
+  }
+  private looked: ({ t: number } & PitchAhead) | undefined;
+
+  /** Whoever is at the pitch at `t`, as the match asks for them. */
+  private near(t: number, players: readonly PitchPlayer[]) {
+    return players
+      .filter((p) => {
+        const b = p.pitch.log.at(t);
+        return b && inPitch(b.x, b.y, PITCH_NEAR + 60);
+      })
+      .map((p) => this.person(p));
+  }
+
   /** The match as one browser needs it to run it on (`mine`: the moment of
    * their own body in the snapshot, on the step clock). */
   view(key: string, mine: number, players: readonly PitchPlayer[]) {
     const m = this.match,
+      me = players.find((p) => p.key === key)?.pitch,
+      ahead = me && !me.knowsBots ? this.ahead(players) : undefined,
       r = (n: number, k = 100) => Math.round(n * k) / k;
     const pitch: PlazaPitchState = {
       at: r(m.t - mine),
       side: null,
-      goals: players.find((p) => p.key === key)?.pitch.goals ?? 0,
-      bots: m.bots.map((b) => [
+      goals: me?.goals ?? 0,
+      bots: m.bots.map((b, i) => [
         b.id,
         b.side,
         0,
         r(b.body.x),
         r(b.body.y),
-        r(b.stick.x, 1000),
-        r(b.stick.y, 1000),
+        r((ahead?.sticks[i] ?? b.stick).x, 1000),
+        r((ahead?.sticks[i] ?? b.stick).y, 1000),
         r(b.rest),
         b.keeper ? 1 : 0,
+        b.job,
+        r(b.kept),
       ]),
       players: players
         .filter((p) => {
@@ -204,7 +243,7 @@ export class PitchGame {
         .map((p) => [p.id, -1, p.pitch.rules, p.pitch.goals]),
       last: m.last ?? 0,
       ...(m.shy ? { shy: [m.shy.id, r(m.shy.left)] as [number, number] } : {}),
-      think: r(m.think),
+      think: r(ahead ? ahead.shot : m.think),
       shots: m.shots,
     };
     return pitch;

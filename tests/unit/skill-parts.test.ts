@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  PLATES,
   type Ability,
   type CharacterId,
   type Snapshot,
@@ -95,6 +96,9 @@ const near = (found: number[], wanted: number[], within: number) => {
   );
 };
 
+/** How many shots a press throws; blades come from plates too, all of them on. */
+const shotsOf = (a: Ability) => (a.count ?? 1) + (a.perPlate ?? 0) * PLATES.max;
+
 for (const id of CHAMPIONS)
   describe(`${CHARACTERS[id].name}'s recorded skills`, () => {
     const sounds = CHAMPION_SOUNDS[id];
@@ -145,9 +149,12 @@ for (const id of CHAMPIONS)
           .map((t) => t.at);
         if (kit.shots?.tick) {
           near(times(cues, "tick"), pulses, START);
-          // Counted sounds: one for each strike, no more, no fewer.
+          // Counted sounds: one for each strike, and any an upgrade adds
+          // (Permafrost's two).
           if (kit.shots.tick.pick === "nth")
-            expect(kit.shots.tick.clips).toHaveLength(pulses.length);
+            expect(kit.shots.tick.clips.length).toBeGreaterThanOrEqual(
+              pulses.length,
+            );
         }
 
         // What lasts is held to its end; a trap waits in silence.
@@ -208,9 +215,11 @@ for (const id of CHAMPIONS)
           `${ability.name}: a sound where it lands (%s)`,
           (scene) => {
             const { run, cues } = heard(id, press, scene);
-            const lands = run.events.filter((e) => e.kind === "impact");
-            expect(lands).toHaveLength(1);
-            near(times(cues, "land"), [lands[0].at], START);
+            const lands = run.events
+              .filter((e) => e.kind === "impact")
+              .map((e) => e.at);
+            expect(lands).toHaveLength(shotsOf(ability));
+            near(times(cues, "land"), lands, START);
           },
         );
 

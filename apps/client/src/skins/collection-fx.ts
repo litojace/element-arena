@@ -6,7 +6,6 @@ import { clamp01, easeOut, mix, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
-import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { drawAura } from "./auras";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 import { ribbon } from "./signature/shapes";
@@ -32,8 +31,6 @@ export const AURA_LIFT = 3;
  */
 export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   const t = reduced ? 0 : now;
-  // The Founder pack's (founder-aura-fx.ts); the rest are in auras/.
-  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t, reduced, flat, lift }, now, lavish);
   return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
 }
 

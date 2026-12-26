@@ -99,10 +99,12 @@ describe("the Legendary finish", () => {
         const off = OFF.some(([i, cc]) => i === id && cc === c);
         expect(!!SKIN_ART[`${id}-${c}`].heldOff, `${id}-${c}`).toBe(off);
         const worn = all(creatureLayers(id, "down", "normal", { skin: `${id}-${c}`, stage: 1 }).layers);
-        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!off);
+        // (The 2.0 surfer keeps its fin-blade beside the surfboard: back-weapon.test.ts.)
+        const kept = SKIN_ART[`${id}-${c}`].heldOffRedesigned === false;
+        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!off || kept);
       }
     }
     // Duskveil keeps its lantern's glow under whatever replaces the body.
-    expect(all(creatureLayers("duskveil", "down", "normal", { skin: "duskveil-sky-pirates", stage: 1 }).layers)).toContain('r="17"');
+    expect(all(creatureLayers("duskveil", "down", "normal", { skin: "duskveil-sky-pirates", stage: 1 }).layers)).toContain('data-light="1"');
   });
 });

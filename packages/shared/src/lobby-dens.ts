@@ -42,8 +42,8 @@ export interface DenInfo {
 }
 /**
  * In the order the picker shows them: free, then by level, then by price.
- * Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins;
- * docs/economy-review.md), so the dearest den is an Epic's worth.
+ * Prices sit beside the Shop's skins (Rare 1,700, Epic 4,000 coins
+ * since 2.0; docs/economy-review.md): the dearest den stays under an Epic.
  */
 export const DENS: Record<DenId, DenInfo> = {
   club: { name: "Clubhouse", unlock: { kind: "free" } },

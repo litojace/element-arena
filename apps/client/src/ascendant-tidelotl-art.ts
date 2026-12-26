@@ -28,7 +28,7 @@ const progressOf = (w: RaidWarning, now: number) =>
       );
 
 /** The stretches of a wall outside its calm lanes, as [from, to] across it. */
-function wallSpans(length: number, gaps: number[], gapWidth: number) {
+export function wallSpans(length: number, gaps: number[], gapWidth: number) {
   const out: [number, number][] = [];
   let at = 0;
   for (const c of [...gaps].sort((a, b) => a - b)) {
@@ -194,6 +194,8 @@ export function drawBreakerWall(
   wave: RaidWave,
   t: number,
   reduced: boolean,
+  /** Boss skills 2.0 draws the wall and its edges: only the lanes here. */
+  wall = true,
 ) {
   const horizontal = wave.axis === "x";
   const h = wave.width,
@@ -201,7 +203,7 @@ export function drawBreakerWall(
   const gaps = wave.gaps ?? [],
     gapWidth = wave.gapWidth ?? 170;
   const front = wave.pos + wave.dir * (h / 2);
-  for (const [a, b] of wallSpans(across, gaps, gapWidth)) {
+  for (const [a, b] of wall ? wallSpans(across, gaps, gapWidth) : []) {
     const rect = (pos: number, depth: number, color: number, alpha: number) =>
       horizontal
         ? g.fillStyle(color, alpha).fillRect(pos - depth / 2, a, depth, b - a)

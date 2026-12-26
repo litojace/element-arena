@@ -74,7 +74,9 @@ test("your gold ring shares the shadow's and the Aura's centre", async ({
     const near = drawn.filter(
       (e) => Math.abs(e.cx - ring!.cx) < 20 && Math.abs(e.cy - ring!.cy) < 20,
     );
-    const shadow = near.find((e) => e.fill.startsWith("rgba(0, 0, 0, 0.28"));
+    const shadow = near.find(
+      (e) => e.fill === "[object CanvasGradient]" && e.rx > 1,
+    );
     const aura = near.find((e) => e.fill.startsWith(HOLE));
     expect(shadow, `${character}: shadow drawn`).toBeTruthy();
     expect(aura, `${character}: aura drawn`).toBeTruthy();

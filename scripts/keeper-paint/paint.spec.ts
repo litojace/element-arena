@@ -17,17 +17,19 @@ const only = process.env.KEEPERS?.split(",").filter(Boolean) ?? [];
 for (const id of KEEPER_ART_IDS)
   test(`paint ${id}`, async ({ page }) => {
     test.skip(only.length > 0 && !only.includes(id), "not asked for");
-    const { key, rig, paint } = KEEPER_ART[id];
+    const { boss, key, rig, paint } = KEEPER_ART[id];
     await page.goto("/");
     const { pictures, record } = await page.evaluate(
-      async ({ src, key, rig, paint: [name, ...of], quality }) => {
+      async ({ src, boss, key, rig, paint: [name, ...of], quality }) => {
         const load = (file: string) =>
           import(/* @vite-ignore */ `/@fs${src}${file}.ts`);
-        const [painter, held, { recordOf }] = await Promise.all([
+        const [painter, held, { recordOf }, cast] = await Promise.all([
           load(rig),
           load("boss-prepaint"),
           load("story/keeper-art/art-record"),
+          load("boss-redesign/registry"),
         ]);
+        cast.useBossRedesign(boss, null); // The shipped art is the classic's.
         held.forgetPrepainted();
         painter[name](...of);
         const art = held.takePrepainted(key, () => {
@@ -44,7 +46,7 @@ for (const id of KEEPER_ART_IDS)
         });
         return { record, pictures };
       },
-      { src: CLIENT_DIR, key, rig, paint, quality: QUALITY },
+      { src: CLIENT_DIR, boss, key, rig, paint, quality: QUALITY },
     );
     mkdirSync(PAINTED_DIR, { recursive: true });
     pictures.forEach((bytes: string, i: number) =>

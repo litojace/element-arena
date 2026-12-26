@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * Goldmend's own held pieces in place of the champion's own object re-made
@@ -22,12 +23,15 @@ const all = (id: CharacterId, dir: View, look?: object) =>
   Object.values(creatureLayers(id, dir, "normal", look).layers).join("");
 
 describe("Goldmend held pieces of its own", () => {
-  it.each(PIECES)("%s holds its %s", (id, name, views) => {
-    for (const dir of views)
-      for (const stage of [1, 2, 3])
-        expect(
-          all(id, dir, { skin: `${id}-goldmend`, stage }),
-          `${id} ${dir} ${stage}`,
-        ).toContain(`data-gm-held="${name}"`);
-  });
+  it.each(PIECES.filter(([id]) => !isRedrawn(`${id}-goldmend`)))(
+    "%s holds its %s",
+    (id, name, views) => {
+      for (const dir of views)
+        for (const stage of [1, 2, 3])
+          expect(
+            all(id, dir, { skin: `${id}-goldmend`, stage }),
+            `${id} ${dir} ${stage}`,
+          ).toContain(`data-gm-held="${name}"`);
+    },
+  );
 });

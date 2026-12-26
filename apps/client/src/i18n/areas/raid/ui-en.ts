@@ -648,24 +648,24 @@ export const raidUi = {
   "raid.result.waiting": "Waiting…",
   "raid.result.waitingLabel": "Waiting for the team",
   "raid.result.again": "Run again",
-  "raid.result.saved": "✓ Rewards saved to your account.",
+  "raid.result.saved": "Rewards saved to your account.",
   "raid.result.unsaved":
     "Couldn't save this clear, so your reward progress didn't update.",
   "raid.result.saving": "Saving your rewards…",
   "raid.result.savedStats.grumblecrag":
-    "✓ Progress saved: your pillars and revives count toward titles.",
+    "Progress saved: your pillars and revives count toward titles.",
   "raid.result.savedStats.tidewyrm":
-    "✓ Progress saved: your strands and revives count toward titles.",
+    "Progress saved: your strands and revives count toward titles.",
   "raid.result.savedStats.gloomshade":
-    "✓ Progress saved: your relights and revives count toward titles.",
+    "Progress saved: your relights and revives count toward titles.",
   "raid.result.savedStats.storm-twins":
-    "✓ Progress saved: your polarity pairs and revives count toward titles.",
+    "Progress saved: your polarity pairs and revives count toward titles.",
   "raid.result.savedStats.emberwing":
-    "✓ Progress saved: your braziers lit and revives count toward titles.",
+    "Progress saved: your braziers lit and revives count toward titles.",
   "raid.result.savedStats.prismatail":
-    "✓ Progress saved: your light relays and revives count toward titles.",
+    "Progress saved: your light relays and revives count toward titles.",
   "raid.result.savedStats.somnara":
-    "✓ Progress saved: your correct runes and revives count toward titles.",
+    "Progress saved: your correct runes and revives count toward titles.",
   "raid.result.clearTime": "Clear time",
   "raid.result.survived": "Time survived",
   "raid.result.revives": "Revives",
