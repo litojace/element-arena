@@ -132,7 +132,7 @@ function flight(g: G, pr: Projectile, now: number) {
     r * 0.44,
     Math.atan2(-Math.sin(dir) * 0.7 - 0.5, -Math.cos(dir)),
     fx.reduced ? pr.id : seconds,
-    tones,
+    pr.color,
   );
   ghost(
     layer,
@@ -191,8 +191,7 @@ const poof: NonNullable<MoveFx["impact"]> = (scene, a, x, y, color, shot) => {
 const BURNS = 420;
 /** Its fire at the feet, so whoever burns keeps their face. */
 const burns: HitFx = (scene, x, y, color, shot) => {
-  const fx = fxFor(scene),
-    tones = coldOf(color);
+  const fx = fxFor(scene);
   shot(fx.reduced ? 220 : BURNS, (k) => {
     for (const [dx, dy, r] of [
       [-19, 17, 5.5],
@@ -206,7 +205,7 @@ const burns: HitFx = (scene, x, y, color, shot) => {
         r * (1 - 0.4 * k),
         -Math.PI / 2 + dx * 0.008,
         fx.reduced ? 0 : k * 0.42 + dx,
-        tones,
+        color,
         smoothstep(-0.1, 0.1, k) * (1 - smoothstep(0.5, 1, k)),
       );
   });

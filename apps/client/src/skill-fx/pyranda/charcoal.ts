@@ -1,6 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { TAU, hash, type G } from "../../fx-kits";
-import type { FireTones } from "../../ultimate-fx/flames";
+import type { FireTones } from "../../fire/tones";
 import type { Pt } from "../../ultimate-fx/solids";
 
 /**

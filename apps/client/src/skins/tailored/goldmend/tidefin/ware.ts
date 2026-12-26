@@ -2,6 +2,7 @@ import { dot } from "../../../../champion-redesign/kit";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Celadon Tide: white ware under a jade-green glaze, and silks of the sea. */
 export const WARE: Porcelain = {
@@ -12,6 +13,10 @@ export const WARE: Porcelain = {
   light: "#c9fff0",
 };
 export const INK = "#3c3a1c";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#effcfe", mid: "#caf3f8", deep: "#9ac4ce", ink: "#113f57" },
+};
 export const FOAM = fabric("silk", "#eef6ea", {
     light: "#ffffff",
     deep: "#7fa79a",

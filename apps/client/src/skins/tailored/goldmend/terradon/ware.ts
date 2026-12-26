@@ -1,5 +1,6 @@
 import { fabric } from "../../fabric";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Mended Mountain: warm ivory ware under a moss glaze, as in an old scroll. */
 export const WARE: Porcelain = {
@@ -10,6 +11,11 @@ export const WARE: Porcelain = {
   light: "#f4ffc9",
 };
 export const INK = "#4a2f18";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#f9f2e5", mid: "#eee1ce", deep: "#c2b3a0", ink: "#46301c" },
+  claws: "#9a8975",
+};
 export const IVORY = fabric("silk", "#fbf1df", {
     light: "#ffffff",
     deep: "#b99b70",
