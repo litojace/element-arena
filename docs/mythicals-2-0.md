@@ -84,10 +84,20 @@ Each costume's `index.ts` says what every stage adds.
   picture then serves both sides, about a tenth less texture.
 - **What is slung on the back goes over the collar** from behind (`ownWings` in
   `dressedChest`); a cloak goes on the garment, under it.
+- **A fist has a right way round** (owner, 26 Dec). From the front the back of
+  the hand is outside and the fingers end on the belly's side, one hand the
+  other's mirror. Side on, the near hand shows its back and the far one its
+  inside. From behind no fingertip shows. `armor/gauntlet.ts` (`FistSeen`) does
+  it for a steel fist and `tests/unit/gauntlet-seen.test.ts` holds it.
+- **A low jaw needs a low collar.** Sunbara's hangs over the kit's collar in
+  profile: `lower` in `dressedChest`. `tests/visual/face-clear.spec.ts` finds
+  what covers a face, down to three square units.
 - **A Mythical stands beside a Legendary.** `scripts/mythicals-2-0/ranks.ts` puts
   a champion's Hồn Việt beside its Mythicals at Stages I and III: Stage I must
   already look a step above.
-- After every change, measure the rig's crops again (`scripts/rig-bounds/`).
+- After every change, and after merging 2.0 in, measure the rig's crops again
+  (`scripts/rig-bounds/`): with old crops a helm is cut flat in the game while
+  every sheet looks whole.
 
 ## Pictures
 
