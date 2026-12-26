@@ -98,13 +98,15 @@ export interface Haori {
   cord: readonly [string, string];
   /** Dyed or woven on it, under its folds. */
   worn?: (on: Drape, dir: RedesignView) => string;
+  /** Sewn on last, over its seams: what the back shows. */
+  emblem?: (on: Drape, dir: RedesignView) => string;
   /** Another cloth for the band down its fronts. */
   band?: Fabric;
 }
 export const haori = (
   k: Kit,
   dir: RedesignView,
-  { cloth, ink, shade, cord, worn, band = cloth }: Haori,
+  { cloth, ink, shade, cord, worn, emblem, band = cloth }: Haori,
 ) => {
   const side = sideOf(dir),
     on = ROUND[side];
@@ -117,6 +119,7 @@ export const haori = (
         ? fold(k, "h1", on.down(0.3, 130, 162), 5, cloth, { depth: 0.5 })
         : fold(k, "h1", on.down(-0.74, 122, 162), -5, cloth, { depth: 0.5 })) +
       (dir === "up" ? seam(on.down(0, 108, 162), cloth, 1.1) : "") +
+      (emblem?.(on, dir) ?? "") +
       hem(on.level(HEM - 0.6), cloth, cloth.base, cloth.light, 1.6) +
       fading(k, "haorifar", on.down(1, 108, 162), 12, cloth.deep, 0.6, true) +
       headShade(k, cloth, shade),

@@ -152,3 +152,32 @@ export const hempLeaves = (
   }
   return d;
 };
+
+/**
+ * The lightning fret (raimon): square coils one after another, for a band along
+ * a hem or a cuff. Every second one stands on its head.
+ */
+const COIL: readonly Pt[] = [
+  [0, 1],
+  [0, 0],
+  [0.78, 0],
+  [0.78, 0.76],
+  [0.27, 0.76],
+  [0.27, 0.36],
+  [0.52, 0.36],
+];
+export const lightningFret = (
+  on: Drape,
+  { from, tall, count }: { from: number; tall: number; count: number },
+) =>
+  Array.from({ length: count }, (_, i) => {
+    const step = 2 / count,
+      start = -1 + i * step;
+    return COIL.map(([across, down], j) => {
+      const { x, y } = on.spot(
+        start + step * (0.1 + across),
+        from + tall * (i % 2 ? 1 - down : down),
+      );
+      return `${j ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }).join("");
+  }).join("");
