@@ -105,6 +105,10 @@ const LESS: Record<string, number> = {
   "mossloth-sky-pirates down hammock": 0.4,
   // A small pack between its wings, for the back and the sides.
   "halcyra-sky-pirates down propeller-pack": 0.01,
+  // The champions' own Epics. In the paw in front: from behind a membrane or
+  // the body stands between.
+  "voltkit-neon-arcade up joystick": 0.15,
+  "wombolder-gold-rush up pan": 0.3,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
