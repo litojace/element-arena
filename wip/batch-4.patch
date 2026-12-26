@@ -96,16 +96,16 @@ index c141b28a..a2e4ff29 100644
      : { free: right, holding: left };
  }
 diff --git a/apps/client/src/skins/tailored/chest.ts b/apps/client/src/skins/tailored/chest.ts
-index 8c43298e..133dd762 100644
+index 8c43298e..c4cdc7ca 100644
 --- a/apps/client/src/skins/tailored/chest.ts
 +++ b/apps/client/src/skins/tailored/chest.ts
 @@ -32,6 +32,11 @@ interface Chest {
     * so what is slung on the back lies over it, on one picture with the collar
     * and over that too. Its cloak goes on the garment. */
    ownWings?: boolean;
-+  /** What is on its back is strapped or grown over the collar (Wombolder's boiler,
-+   * Mossloth's garden):
-+   * from behind, the collar and what is on its shoulders go on the garment, and
++  /** What is on its back lies over the collar: strapped on (Wombolder's
++   * boiler), grown there (Mossloth's garden), sweeping past (Astrabun's comet).
++   * From behind, the collar and what is on its shoulders go on the garment, and
 +   * the front's drawing turned round serves both views, as with backTurned. */
 +  strapped?: boolean;
    /** How far under the kit's place its collar and what is on its shoulders sit
@@ -131,15 +131,821 @@ index 8c43298e..133dd762 100644
    if (dir === "up" && back && ownWings)
      return {
        body: { over: garment },
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/chart.ts b/apps/client/src/skins/tailored/goldmend/astrabun/chart.ts
+new file mode 100644
+index 00000000..7ebeb662
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/chart.ts
+@@ -0,0 +1,191 @@
++import {
++  dot,
++  flat,
++  group,
++  line,
++  mirrored,
++} from "../../../../champion-redesign/kit";
++import { livingLight } from "../../glow";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { constellation, spark, STARLIGHT } from "../../vestment/stars";
++import { INK, SKY, WARE } from "./ware";
++
++/**
++ * A star chart for a hat: a round table of the sky, set flat on the head like
++ * a brim, the ears through it, a small observatory's dome in the middle. The
++ * moon from its brow stands on the dome and glows in place of a halo.
++ */
++const X = 100,
++  Y = 57,
++  RX = 57,
++  RY = 16.5;
++const ring = (rx: number, ry: number, y = Y) =>
++  `M${X - rx} ${y}A${rx} ${ry} 0 1 1 ${X + rx} ${y}A${rx} ${ry} 0 1 1 ${X - rx} ${y}Z`;
++/** A point of the disc: how far round from its near edge, how far out. */
++const on = (degrees: number, share: number) => {
++  const a = (degrees * Math.PI) / 180;
++  return [
++    +(X + Math.sin(a) * RX * share).toFixed(1),
++    +(Y + Math.cos(a) * RY * share).toFixed(1),
++  ] as const;
++};
++const TICKS = Array.from({ length: 24 }, (_, i) => {
++  const [a, b] = on(i * 15, 0.99),
++    [c, d] = on(i * 15, i % 3 ? 0.93 : 0.86);
++  return `M${a} ${b}L${c} ${d}`;
++}).join("");
++const NEAR = [
++  [-62, 0.52, 2.4],
++  [-44, 0.64, 3.4],
++  [-26, 0.52, 2.6],
++  [-10, 0.66, 3.4],
++  [12, 0.56, 2.6],
++  [30, 0.64, 3.8],
++  [50, 0.52, 2.6],
++  [66, 0.62, 3],
++] as const;
++const disc = (k: Kit, name: string) =>
++  // Its edge, a turned rim of white ware under the enamel.
++  tile(
++    k,
++    `${name}e`,
++    `M${X - RX} ${Y}V${Y + 4}A${RX} ${RY} 0 0 0 ${X + RX} ${Y + 4}V${Y}Z`,
++    WARE,
++    { span: [X - RX, Y, X + RX, Y + 10], rim: 1 },
++  ) +
++  tile(k, name, ring(RX, RY), WARE, {
++    span: [56, 46, 146, 72],
++    rim: 1.3,
++    inner:
++      line(TICKS, WARE.pool, 1.3, 0.8) +
++      flat(
++        ring(RX * 0.85, RY * 0.85),
++        k.linear(
++          `${name}s`,
++          [56, 46, 144, 70],
++          [
++            [0, SKY.white],
++            [1, SKY.shade],
++          ],
++        ),
++      ) +
++      goldLine(ring(RX * 0.85, RY * 0.85), 1.2) +
++      constellation(
++        NEAR.map(([a, share, r]) => {
++          const [x, y] = on(a, share);
++          return [x, y, r] as const;
++        }),
++      ),
++  });
++/** Where the ears come up: all that is nearer lies over them. */
++const SLOT = 49;
++const CLIP = `M30 ${SLOT}H170V90H30Z`;
++const COLLARS = "M66 48Q79 57 95 48M106 48Q119 57 133 48";
++const near = (k: Kit) => {
++  return k.cut(disc(k, "near"), CLIP) + goldLine(COLLARS, 2);
++};
++const DOME = "M82 60Q80 34 100 30Q120 34 118 60Q100 67 82 60Z";
++const dome = (k: Kit, dir: TailorView["dir"]) =>
++  tile(k, "dome", DOME, WARE, {
++    span: [84, 34, 116, 62],
++    colored: true,
++    rim: 1.3,
++    inner:
++      goldLine("M100 30Q90 42 90 63M100 30Q110 42 110 63", 1.2) +
++      gloss("M86 48Q88 39 94 35.6", 2.2),
++  }) +
++  goldLine("M82 59Q100 66.4 118 59", 2.2) +
++  goldwork(
++    k,
++    "knob",
++    "M96.6 28A3.6 3.6 0 1 1 103.4 28A3.6 3.6 0 1 1 96.6 28Z",
++    [96, 24, 104, 32],
++  ) +
++  (dir === "up"
++    ? // The slit it looks at the sky through, a star just in it.
++      flat("M95 60V44Q95 37 100 37Q105 37 105 44V60Q100 62 95 60Z", INK) +
++      spark(100, 48, 4.4)
++    : "");
++/** Its own moon (plush/astrabun.ts), a size larger, on the dome. */
++const MOON =
++  "M4 -14.4Q-10.4 -12.6 -10.4 0Q-9.4 13 7.4 13Q-3.4 7.6 -3.4 -1Q-3.4 -9 4 -14.4Z";
++const moon = (stage: number) =>
++  livingLight(
++    line(MOON, INK, 4.6) +
++      line(MOON, "#ffd24a", 1.8) +
++      flat(MOON, "#fff6cf") +
++      (stage < 2 ? "" : spark(5.4, -1, 4.8, "#ffffff")),
++    STARLIGHT,
++  );
++/** From Stage II, the planets on their own ring over the edge of the chart. */
++const planets = (k: Kit) =>
++  (
++    [
++      [-58, 5, "#ffb27a"],
++      [-20, 3.8, "#bfe6ff"],
++      [24, 4.4, WARE.glaze],
++      [62, 5.4, "#ffe08a"],
++    ] as const
++  )
++    .map(([a, r, color], i) => {
++      const [x, y] = on(a, 1.02);
++      return group(
++        k.form(
++          `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`,
++          k.radial(
++            `pl${i}`,
++            [-r * 0.4, -r * 0.4, r * 1.7],
++            [
++              [0, "#ffffff"],
++              [0.45, color],
++              [1, INK],
++            ],
++          ),
++          i === 3 ? "" : dot(-r * 0.3, -r * 0.4, r * 0.24, r * 0.24, "#ffffff"),
++        ) +
++          (i === 3
++            ? goldLine(`M${-r - 3.4} 1.6Q0 4.6 ${r + 3.4} -1.6`, 1.4)
++            : ""),
++        `translate(${x} ${y + 2})`,
++      );
++    })
++    .join("");
++/** From Stage III, a cord of beads hangs from each end of the chart. */
++const cords = () => {
++  const one =
++    goldLine("M154 62V86", 1.2) +
++    beads(
++      [
++        [154, 68],
++        [154, 75],
++        [154, 82],
++      ],
++      2,
++    ) +
++    group(spark(0, 0, 8.4, INK) + spark(0, 0, 6.2), "translate(154 93)");
++  return one + mirrored(one);
++};
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
++  earFar: { under: (k) => disc(k, "far") },
++  head: {
++    over: (k) =>
++      near(k) +
++      dome(k, dir) +
++      (dir === "up"
++        ? ""
++        : group(
++            moon(stage),
++            `translate(${dir === "left" ? 96 : 100} 50) scale(.92)`,
++          )) +
++      (stage < 2 ? "" : planets(k)) +
++      (stage < 3 ? "" : cords()),
++  },
++  flame: { keep: "" },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/comet.ts b/apps/client/src/skins/tailored/goldmend/astrabun/comet.ts
+new file mode 100644
+index 00000000..95607c37
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/comet.ts
+@@ -0,0 +1,115 @@
++import { flat, group, line, ribbon } from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldLine, tile } from "../../vestment/porcelain";
++import { spark, STARLIGHT } from "../../vestment/stars";
++import { INK, SKY, WARE } from "./ware";
++
++/**
++ * Stage III: the comet it has been waiting for. It hangs over one shoulder,
++ * and its tail sweeps round behind the back and up past the other in three
++ * streams of glazed ware.
++ */
++const STREAMS: readonly {
++  spine: Spine;
++  look: "sky" | "ware" | "glaze";
++}[] = [
++  {
++    look: "sky",
++    spine: [
++      [18, 30, 9],
++      [19, 98, 14],
++      [84, 146, 15],
++      [164, 130, 14],
++      [201, 58, 2],
++    ],
++  },
++  {
++    look: "glaze",
++    spine: [
++      [22, 26, 9],
++      [38, 88, 14],
++      [96, 124, 14],
++      [160, 100, 13],
++      [193, 24, 2],
++    ],
++  },
++  {
++    look: "ware",
++    spine: [
++      [27, 22, 8],
++      [58, 74, 13],
++      [106, 100, 13],
++      [153, 70, 12],
++      [181, -4, 2],
++    ],
++  },
++];
++const along = (spine: Spine, off: number) =>
++  // Off to one side of the spine, tapered to both ends as the stream is.
++  ribbon(
++    spine.map(([x, y, r], i): Spine[number] => {
++      const before = spine[Math.max(0, i - 1)]!,
++        after = spine[Math.min(spine.length - 1, i + 1)]!,
++        dx = after[0] - before[0],
++        dy = after[1] - before[1],
++        far = Math.hypot(dx, dy);
++      return [
++        +(x - (dy / far) * r * off).toFixed(1),
++        +(y + (dx / far) * r * off).toFixed(1),
++        i % 4 ? 1.2 : 0.3,
++      ];
++    }),
++  );
++const stream = (
++  k: Kit,
++  name: string,
++  { spine, look }: (typeof STREAMS)[number],
++) =>
++  tile(k, name, ribbon(spine), look === "sky" ? SKY : WARE, {
++    span: [30, 20, 190, 110],
++    rim: 1.5,
++    colored: look !== "ware",
++    inner:
++      flat(along(spine, 0.3), look === "ware" ? WARE.glaze : WARE.light, 0.7) +
++      flat(along(spine, -0.4), "#ffffff", 0.75),
++  });
++const HEAD =
++  "M0 -24Q4 -9 11 -12.6Q9 -5 23 0Q9 5 13 12.6Q5 9 0 24Q-5 9 -13 12.6Q-9 5 -23 0Q-9 -5 -11 -12.6Q-4 -9 0 -24Z";
++const nucleus = (k: Kit) =>
++  group(
++    line(HEAD, INK, 5) +
++      flat(
++        HEAD,
++        k.radial(
++          "core",
++          [0, 0, 22],
++          [
++            [0, "#ffffff"],
++            [0.4, STARLIGHT],
++            [1, "#ffc64a"],
++          ],
++        ),
++      ) +
++      goldLine(HEAD, 1.2),
++    "translate(24 20) rotate(14) scale(1.3)",
++  );
++const comet = (k: Kit) =>
++  STREAMS.map((one, i) => stream(k, `st${i}`, one)).join("") +
++  [
++    [184, 92, 5],
++    [174, 48, 4.4],
++    [190, 132, 4],
++    [36, 124, 4.6],
++  ]
++    .map(([x, y, r]) => spark(x!, y!, r! + 2.4, INK) + spark(x!, y!, r!))
++    .join("") +
++  nucleus(k);
++export const back =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? // It streams away behind: its head is the far side of the shoulder.
++        group(comet(k), "translate(140 6) scale(.62 .94) translate(-104 0)")
++      : fromBehindToo(dir, comet(k));
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/index.ts b/apps/client/src/skins/tailored/goldmend/astrabun/index.ts
+new file mode 100644
+index 00000000..3d355a1e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/index.ts
+@@ -0,0 +1,53 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { dressedChest } from "../../chest";
++import type { SleeveCut } from "../../sleeve";
++import type { TailoredCostume } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { slipper } from "../../vestment/slipper";
++import { headgear } from "./chart";
++import { back } from "./comet";
++import { smallHours } from "./mortar";
++import { collar, robe, stole } from "./robe";
++import { DUSK, INK, MITT, MOONCLOTH, WARE } from "./ware";
++
++const SLEEVE: SleeveCut = {
++  fabric: MOONCLOTH,
++  ink: INK,
++  ease: [1.8, 2.6, 5],
++  cuff: { fabric: DUSK, share: 0.34, line: "#ffdf7e" },
++};
++/**
++ * Astrabun "Starlit Relic": it watches the stars from the moon, and grinds
++ * what falls off them. A star chart for a hat, its ears through it, a map of
++ * the night for a stole, and Small Hours, a mortar full of stardust. It has no
++ * halo: the moon from its brow shines on the dome instead.
++ *
++ * - Stage I: the chart and its dome, the robe and map, the mortar.
++ * - Stage II: planets on the chart, a longer map, more light in the mortar.
++ * - Stage III: a comet behind it, and stars on cords from the chart.
++ */
++export const STARLIT_RELIC: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  heldOff: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...vestedArms(view, {
++        poses: ARM_POSES.astrabun,
++        sleeve: SLEEVE,
++        thing: smallHours(view),
++        mitt: MITT,
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      ...dressedChest(view, {
++        garment: robe(view),
++        shoulders: stole(view),
++        neck: collar(view),
++        ...(view.stage > 2 && { back: back(view), strapped: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/mortar.ts b/apps/client/src/skins/tailored/goldmend/astrabun/mortar.ts
+new file mode 100644
+index 00000000..daff5769
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/mortar.ts
+@@ -0,0 +1,118 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailorView } from "../../types";
++import type { Held } from "../../vestment/held";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { spark } from "../../vestment/stars";
++import { INK, SKY, WARE } from "./ware";
++
++/**
++ * Small Hours, its mortar: other rabbits pound rice in the moon, this one
++ * grinds what fell off the stars. The paw has it by a gold handle; the pestle
++ * stands in the dust. The mortar's middle is at (0, 0).
++ */
++const BOWL =
++    "M-19 -11Q0 -3.6 19 -11Q20 5 12 12.6Q14.6 16 15 20.6Q0 25.6 -15 20.6Q-14.6 16 -12 12.6Q-20 5 -19 -11Z",
++  MOUTH = "M-19 -11Q-18 -19 0 -19Q18 -19 19 -11Q0 -3.6 -19 -11Z",
++  LIP = "M-19 -11Q0 -3.6 19 -11",
++  HEAP = "M-15 -11Q-12 -18 -4 -17Q2 -22 8 -17Q14 -17 15 -11Q0 -5.6 -15 -11Z";
++const PESTLE = "M-3 0Q-3.6 -16 -2.4 -30H2.4Q3.6 -16 3 0Z",
++  KNOB = "M-5 -29Q-6.4 -38 0 -39Q6.4 -38 5 -29Q0 -27 -5 -29Z";
++const pestle = (k: Kit) =>
++  group(
++    tile(k, "pestle", PESTLE, WARE, {
++      span: [-3, -30, 4, -28],
++      rim: 0.8,
++      inner: gloss("M-1.2 -24V-10", 1.2),
++    }) +
++      goldwork(k, "pknob", KNOB, [-5, -39, 5, -28]) +
++      goldLine("M-3 -24H3", 1.6),
++    "translate(4 -12) rotate(24)",
++  );
++/** What it grinds: light, and a few that got away. */
++const DUST = [
++  [[-9, -26, 3.6]],
++  [
++    [-9, -26, 4.2],
++    [-2, -34, 2.6],
++    [-17, -33, 2.4],
++  ],
++  [
++    [-9, -27, 5],
++    [-1, -37, 3.4],
++    [-19, -35, 3],
++    [-11, -44, 2.6],
++  ],
++] as const;
++const mortar = (k: Kit, stage: number) =>
++  flat(MOUTH, INK) +
++  line(MOUTH, INK, 3) +
++  pestle(k) +
++  line(HEAP, "#ffd873", 2) +
++  flat(
++    HEAP,
++    k.radial(
++      "dust",
++      [0, -13, 15],
++      [
++        [0, "#ffffff"],
++        [0.55, "#fff3b0"],
++        [1, "#ffcf5a"],
++      ],
++    ),
++  ) +
++  dot(-7, -13, 1.4, 1.2, "#ffffff") +
++  tile(k, "bowl", BOWL, WARE, {
++    span: [-17, -10, 17, 20],
++    rim: 1.4,
++    inner:
++      line("M-19 1Q0 9 19 1", SKY.glaze, 9) +
++      goldLine("M-19 -4.4Q0 3.4 19 -4.4", 1.2) +
++      goldLine("M-17 6.4Q0 14 17 6.4", 1.2) +
++      spark(-9, 3.4, 2.6) +
++      spark(0, 5.2, 3.4) +
++      spark(9, 3.4, 2.6) +
++      gloss("M-15.4 -6Q-15 2 -11 7", 1.8),
++  }) +
++  goldLine(LIP, 2.6) +
++  (stage < 2
++    ? ""
++    : beads(
++        [-12, -4, 4, 12].map((x) => [x, +(22 - (x * x) / 90).toFixed(1)]),
++        1.7,
++      )) +
++  DUST[stage - 1]!.map(
++    ([x, y, r]) => spark(x, y, r + 2, INK) + spark(x, y, r),
++  ).join("");
++/** Out at its side from the front; before the belly in profile. */
++const HELD = {
++  down: { at: [135, 154], lean: 8, out: 23, size: 0.94 },
++  left: { at: [96, 150], lean: -8, out: -24, size: 0.9 },
++} as const;
++const SIZE = [0.94, 1, 1.08] as const;
++export const smallHours = ({ armsDir, stage }: TailorView): Held => {
++  const { at, lean, out, size } = HELD[armsDir === "left" ? "left" : "down"],
++    way = Math.sign(out),
++    far = +(size * SIZE[stage - 1]!).toFixed(2);
++  return {
++    at,
++    lean,
++    draw: (k) =>
++      // The handle: out of the bowl, down through the paw, and back in.
++      goldRod(
++        `M${out - way * 14} -7H${way * 3}Q0 -7 0 -4V7Q0 10 ${way * 3} 10H${out - way * 12}`,
++        INK,
++        5,
++      ) +
++      group(
++        mortar(k, stage),
++        `translate(${out} 0) rotate(${-lean}) scale(${far})`,
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/robe.ts b/apps/client/src/skins/tailored/goldmend/astrabun/robe.ts
+new file mode 100644
+index 00000000..2fc1faf5
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/robe.ts
+@@ -0,0 +1,169 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import { hem } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldCollar, heartOf } from "../../vestment/mantle";
++import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
++import { pleatedRobe } from "../../vestment/robe";
++import { constellation, spark } from "../../vestment/stars";
++import { stone } from "../../vestment/stone";
++import { DUSK, MOONCLOTH, SKY, WARE } from "./ware";
++
++/**
++ * It wears its map. A long roll of night-blue silk lies over the shoulders
++ * like a stole; its two gold rollers hang in front, and behind is the piece of
++ * sky that was always drawn on its back.
++ */
++const STOLE = {
++  /** Longer from Stage II. */
++  down: (foot: number) =>
++    `M112 113Q128 114 135 124L132 ${foot}H112L113 130Q113 120 106 118Z`,
++  left: "M84 113Q104 121 122 113Q132 120 134 134L132 156H106L104 134Q94 131 80 127Z",
++};
++const ROLL = "M-14 -4.4Q-15.6 0 -14 4.4H14Q15.6 0 14 -4.4Z";
++/** A roller, the rest of the map still on it; its middle at (0, 0). */
++const roller = (k: Kit, name: string, half = 1) =>
++  group(
++    goldwork(k, `${name}a`, "M-19 -2.4H19V2.4H-19Z", [-19, -2, 19, 2]) +
++      goldwork(
++        k,
++        `${name}b`,
++        "M-21 0A3.4 3.8 0 1 1 -14.2 0A3.4 3.8 0 1 1 -21 0Z",
++        [-21, -3, -14, 3],
++      ) +
++      goldwork(
++        k,
++        `${name}c`,
++        "M14.2 0A3.4 3.8 0 1 1 21 0A3.4 3.8 0 1 1 14.2 0Z",
++        [14, -3, 21, 3],
++      ) +
++      tile(k, name, ROLL, WARE, {
++        span: [0, -4, 0, 5],
++        rim: 0.9,
++        inner:
++          flat("M-14 .6H14V5H-14Z", WARE.glaze, 0.5) +
++          gloss("M-11 -1.6H4", 1.5),
++      }),
++    `scale(${half} 1)`,
++  );
++const band = (k: Kit, name: string, d: string) =>
++  k.form(
++    d,
++    k.linear(
++      name,
++      [108, 114, 134, 156],
++      [
++        [0, SKY.white],
++        [1, SKY.shade],
++      ],
++    ),
++    goldLine(d, 2.6),
++  );
++const MAP = {
++  small:
++    "M72 113Q100 123 128 113Q140 117 144 127L139 153Q100 163 61 153L56 127Q60 117 72 113Z",
++  large:
++    "M72 113Q100 123 128 113Q142 117 147 127L143 164Q100 175 57 164L53 127Q58 117 72 113Z",
++};
++/** Its own five stars (plush/astrabun.ts), and from Stage II all their names. */
++const SKYLINE = [
++  [80, 136, 3.4],
++  [92, 143, 4.6],
++  [105, 134, 3.6],
++  [117, 143, 4.8],
++  [123, 151, 3.4],
++] as const;
++const map = (k: Kit, stage: number) => {
++  const large = stage > 1,
++    d = large ? MAP.large : MAP.small;
++  return (
++    k.form(
++      d,
++      k.linear(
++        "map",
++        [58, 116, 138, 168],
++        [
++          [0, SKY.white],
++          [1, SKY.shade],
++        ],
++      ),
++      line(d, WARE.white, 9) +
++        goldLine(d, 2.4) +
++        constellation(SKYLINE) +
++        spark(70, 145, 1.8) +
++        spark(104, 151, 1.8) +
++        spark(130, 134, 1.8),
++    ) +
++    group(
++      roller(k, "foot", large ? 2.05 : 1.95),
++      `translate(100 ${large ? 169 : 157.4})`,
++    )
++  );
++};
++const HEMS = {
++  down: "M81.4 158L100 167L118.6 158",
++  up: "",
++  left: "M71 158L83 165L95 158",
++};
++const PLACKET = {
++  down: "M88 112H112L118.6 158L100 167L81.4 158Z",
++  left: "M75 116L92 114L95 158L83 165L71 158Q72 136 75 116Z",
++};
++export const robe =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    pleatedRobe(k, dir, MOONCLOTH, WARE.glaze) +
++    (dir === "up"
++      ? map(k, stage)
++      : k.form(
++          PLACKET[dir],
++          clothFill(k, "placket", DUSK, [80, 118, 120, 160]),
++          hem(HEMS[dir], DUSK, WARE.glaze, WARE.light, 4) +
++            goldLine(PLACKET[dir], 2.4) +
++            (dir === "down"
++              ? spark(100, 145, 5) + spark(94, 155, 2) + spark(107, 153, 2.4)
++              : spark(83, 146, 4)),
++        ));
++
++export const stole =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    if (dir === "up") return "";
++    if (dir === "left")
++      return (
++        k.form(
++          STOLE.left,
++          k.linear(
++            "stole",
++            [84, 114, 132, 156],
++            [
++              [0, SKY.white],
++              [1, SKY.shade],
++            ],
++          ),
++          goldLine(STOLE.left, 2.6) +
++            constellation([
++              [112, 126, 2.6],
++              [122, 133, 3.6],
++              [116, 143, 2.6],
++            ]),
++        ) + group(roller(k, "rn", 0.8), "translate(119 157)")
++      );
++    const foot = stage > 1 ? 161 : 155;
++    const one = (name: string) =>
++      band(k, name, STOLE.down(foot)) +
++      constellation([
++        [120, 124, 2.4],
++        [126, 133, 3.4],
++        [119, 143, 2.6],
++      ]) +
++      group(roller(k, `${name}r`, 0.68), `translate(122 ${foot})`);
++    return one("sr") + mirrored(one("sl"));
++  };
++export const collar =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    goldCollar(k, dir, WARE) +
++    (dir === "up"
++      ? ""
++      : stone(k, "heart", WARE, heartOf(dir), 4.4 + stage * 0.5));
+diff --git a/apps/client/src/skins/tailored/goldmend/astrabun/ware.ts b/apps/client/src/skins/tailored/goldmend/astrabun/ware.ts
+new file mode 100644
+index 00000000..2d792d30
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/astrabun/ware.ts
+@@ -0,0 +1,30 @@
++import { fabric } from "../../fabric";
++import type { Mitt } from "../../vestment/held";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Starlit Relic: white ware under a lilac glaze, and the night it charts. */
++export const WARE: Porcelain = {
++  white: "#fffcff",
++  shade: "#ddd0ee",
++  glaze: "#c08cff",
++  pool: "#5b34b8",
++  light: "#f6e6ff",
++};
++export const INK = "#3b2268";
++/** The night on its charts: enamel, blue where the sky is deepest. */
++export const SKY: Porcelain = {
++  white: "#5a4fc4",
++  shade: "#231a6b",
++  glaze: "#5145b4",
++  pool: "#1b1354",
++  light: "#cfe0ff",
++};
++/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
++export const MITT: Mitt = {
++  fur: { lit: "#fffdff", mid: "#f1e6ff", deep: "#c3a8ea", ink: "#472868" },
++};
++export const MOONCLOTH = fabric("silk", "#fbf6ff", {
++    light: "#ffffff",
++    deep: "#b49ad6",
++  }),
++  DUSK = fabric("silk", "#8a63d8", { light: "#d9c2ff", deep: "#42268c" });
+diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/head.ts b/apps/client/src/skins/tailored/goldmend/mystowl/head.ts
+index 6ac4308f..b4544db3 100644
+--- a/apps/client/src/skins/tailored/goldmend/mystowl/head.ts
++++ b/apps/client/src/skins/tailored/goldmend/mystowl/head.ts
+@@ -5,7 +5,8 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
+ import { halo, onHalo, type Halo } from "../../vestment/halo";
+ import { beads, gloss, goldLine, tile } from "../../vestment/porcelain";
+ import { stone } from "../../vestment/stone";
+-import { constellation, INK, moon, NIGHT, spark, WARE } from "./ware";
++import { constellation, spark } from "../../vestment/stars";
++import { INK, moon, NIGHT, WARE } from "./ware";
+ 
+ /**
+  * The oracle's hood: night silk drawn close over the head, open round the
+diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/index.ts b/apps/client/src/skins/tailored/goldmend/mystowl/index.ts
+index 093b74c6..5177153e 100644
+--- a/apps/client/src/skins/tailored/goldmend/mystowl/index.ts
++++ b/apps/client/src/skins/tailored/goldmend/mystowl/index.ts
+@@ -6,7 +6,8 @@ import { stone } from "../../vestment/stone";
+ import { group } from "../../../../champion-redesign/kit";
+ import { headgear } from "./head";
+ import { seeingOrb } from "./orb";
+-import { moon, NIGHT, PEARL, spark, WARE } from "./ware";
++import { spark } from "../../vestment/stars";
++import { moon, NIGHT, PEARL, WARE } from "./ware";
+ import { wings } from "./wings";
+ 
+ /**
+diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/orb.ts b/apps/client/src/skins/tailored/goldmend/mystowl/orb.ts
+index e9be7824..39ef2e16 100644
+--- a/apps/client/src/skins/tailored/goldmend/mystowl/orb.ts
++++ b/apps/client/src/skins/tailored/goldmend/mystowl/orb.ts
+@@ -2,7 +2,8 @@ import { dot, flat, group, line } from "../../../../champion-redesign/kit";
+ import { livingLight } from "../../glow";
+ import type { Kit, TailorView } from "../../types";
+ import { beads, goldRod, goldwork } from "../../vestment/porcelain";
+-import { constellation, INK, WARE } from "./ware";
++import { constellation } from "../../vestment/stars";
++import { INK, WARE } from "./ware";
+ 
+ /**
+  * What it carries: the Seeing Orb, a night sky in a ball of glass, turning
+diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/ware.ts b/apps/client/src/skins/tailored/goldmend/mystowl/ware.ts
+index 72618f53..05f8ed98 100644
+--- a/apps/client/src/skins/tailored/goldmend/mystowl/ware.ts
++++ b/apps/client/src/skins/tailored/goldmend/mystowl/ware.ts
+@@ -1,7 +1,8 @@
+ import { mixHex } from "../../../../champion-markings";
+-import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import { dot, flat, group } from "../../../../champion-redesign/kit";
+ import { fabric } from "../../fabric";
+ import type { Porcelain } from "../../vestment/porcelain";
++import { STARLIGHT } from "../../vestment/stars";
+ 
+ /** Oracle Porcelain: white ware under a twilight glaze, and its silks. */
+ export const WARE: Porcelain = {
+@@ -17,22 +18,6 @@ export const PEARL = fabric("silk", "#f8e9f5", {
+     deep: "#a97fb8",
+   }),
+   NIGHT = fabric("silk", "#4a2a94", { light: "#a987ea", deep: "#1d0f4c" });
+-export const STARLIGHT = "#fff0b0";
+-
+-/** A four-pointed star. */
+-export const spark = (x: number, y: number, r: number, color = STARLIGHT) => {
+-  const q = r * 0.2;
+-  return flat(
+-    `M${x} ${y - r}Q${x + q} ${y - q} ${x + r} ${y}Q${x + q} ${y + q} ${x} ${y + r}Q${x - q} ${y + q} ${x - r} ${y}Q${x - q} ${y - q} ${x} ${y - r}Z`,
+-    color,
+-  );
+-};
+-/** Stars joined by a thread of gold, in the order they are given. */
+-export const constellation = (
+-  stars: readonly (readonly [number, number, number])[],
+-) =>
+-  line(`M${stars.map(([x, y]) => `${x} ${y}`).join("L")}`, "#f2c452", 1.2) +
+-  stars.map(([x, y, r]) => spark(x, y, r)).join("");
+ /**
+  * The moon at one of its phases, on (0, 0): from the new crescent, 0.2, to
+  * the full moon, 1; below 0 it wanes.
+diff --git a/apps/client/src/skins/tailored/goldmend/mystowl/wings.ts b/apps/client/src/skins/tailored/goldmend/mystowl/wings.ts
+index 652bd481..97ad7a1b 100644
+--- a/apps/client/src/skins/tailored/goldmend/mystowl/wings.ts
++++ b/apps/client/src/skins/tailored/goldmend/mystowl/wings.ts
+@@ -5,7 +5,8 @@ import { paired } from "../../pair";
+ import type { Kit, TailoredLayer, TailorView } from "../../types";
+ import { fringe, type Fringe } from "../../vestment/feathers";
+ import { gloss, tile } from "../../vestment/porcelain";
+-import { constellation, WARE } from "./ware";
++import { constellation } from "../../vestment/stars";
++import { WARE } from "./ware";
+ 
+ /**
+  * Its own wings in enamel: the outline of each kept, the sky on it a chart in
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..3ea9b2f2 100644
+index 97d1f2c9..22f58d17 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,11 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,12 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
++import { STARLIT_RELIC } from "./goldmend/astrabun";
 +import { BLIGHT_SENTINEL } from "./void/mossloth";
 +import { THORN_WARDEN } from "./void/pangrove";
 +import { ABYSS_STALKER } from "./void/shadopus";
@@ -147,11 +953,12 @@ index 97d1f2c9..3ea9b2f2 100644
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +83,11 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +84,12 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
++offerTailored("astrabun-goldmend", STARLIT_RELIC);
 +offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
 +offerTailored("pangrove-evergrove", THORN_WARDEN);
 +offerTailored("shadopus-nebula", ABYSS_STALKER);
@@ -176,6 +983,29 @@ index 497dbb67..303c8706 100644
      { [holding.part]: inMitt(view, holding, mitt, thing) },
    );
  };
+diff --git a/apps/client/src/skins/tailored/vestment/stars.ts b/apps/client/src/skins/tailored/vestment/stars.ts
+new file mode 100644
+index 00000000..982c91f2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/vestment/stars.ts
+@@ -0,0 +1,17 @@
++import { flat, line } from "../../../champion-redesign/kit";
++
++export const STARLIGHT = "#fff0b0";
++/** A four-pointed star. */
++export const spark = (x: number, y: number, r: number, color = STARLIGHT) => {
++  const q = r * 0.2;
++  return flat(
++    `M${x} ${y - r}Q${x + q} ${y - q} ${x + r} ${y}Q${x + q} ${y + q} ${x} ${y + r}Q${x - q} ${y + q} ${x - r} ${y}Q${x - q} ${y - q} ${x} ${y - r}Z`,
++    color,
++  );
++};
++/** Stars joined by a thread of gold, in the order they are given. */
++export const constellation = (
++  stars: readonly (readonly [number, number, number])[],
++) =>
++  line(`M${stars.map(([x, y]) => `${x} ${y}`).join("L")}`, "#f2c452", 1.2) +
++  stars.map(([x, y, r]) => spark(x, y, r)).join("");
 diff --git a/apps/client/src/skins/tailored/void/astrabun/armor.ts b/apps/client/src/skins/tailored/void/astrabun/armor.ts
 new file mode 100644
 index 00000000..6fb44836
