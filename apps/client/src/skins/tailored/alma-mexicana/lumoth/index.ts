@@ -14,7 +14,7 @@ import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { garment, GOWN, sideOf, type Side } from "../garment";
-import { stickInPaw } from "../held";
+import { ASIDE, stickInPaw } from "../held";
 import { garland } from "../props/embroidery";
 import { dahlia, marigold, SCARLET, VIOLET } from "../props/flowers";
 import { AMBER, monarch, NIGHT, ORANGE, RUST, SPOT } from "../props/monarch";
@@ -133,23 +133,33 @@ const cape = (k: Kit, dir: RedesignView) => {
 const PAW = {
   fur: { lit: "#f2d6b4", mid: "#dfac90", deep: "#ce8c7e", ink: INK },
 };
-const sprig = stickInPaw("sprig", PAW, (_, long) => {
-  const needles = Array.from({ length: 11 }, (__, i) => {
-    const y = -long * 0.42 - i * ((long * 0.6) / 11),
-      wide = 13 - i * 0.8;
-    return `M0 ${y.toFixed(1)}L${-wide} ${(y - 7).toFixed(1)}M0 ${y.toFixed(1)}L${wide} ${(y - 7).toFixed(1)}`;
-  }).join("");
-  const stem = `M0 0V${-long}`;
-  return (
-    line(stem + needles, INK, 6) +
-    line(needles, "#1f7a4d", 3.4) +
-    line(needles, "#7fd08a", 1, 0.8) +
-    line(stem, "#8a5230", 3) +
-    line(`M-.8 0V${-long}`, "#d29a66", 0.9) +
-    group(monarch(0.92), `translate(-1 ${-long * 0.72}) rotate(-14)`) +
-    group(monarch(0.72), `translate(2 ${-long - 2}) rotate(16)`)
-  );
-});
+/** In profile it leans further ahead: its needles are wide, and stay off the mouth. */
+const SPRIG = {
+  ...ASIDE,
+  left: { ...ASIDE.left, foot: [75.3, 149.2], top: [5.4, 102.1] },
+} satisfies typeof ASIDE;
+const sprig = stickInPaw(
+  "sprig",
+  PAW,
+  (_, long) => {
+    const needles = Array.from({ length: 11 }, (__, i) => {
+      const y = -long * 0.42 - i * ((long * 0.6) / 11),
+        wide = 13 - i * 0.8;
+      return `M0 ${y.toFixed(1)}L${-wide} ${(y - 7).toFixed(1)}M0 ${y.toFixed(1)}L${wide} ${(y - 7).toFixed(1)}`;
+    }).join("");
+    const stem = `M0 0V${-long}`;
+    return (
+      line(stem + needles, INK, 6) +
+      line(needles, "#1f7a4d", 3.4) +
+      line(needles, "#7fd08a", 1, 0.8) +
+      line(stem, "#8a5230", 3) +
+      line(`M-.8 0V${-long}`, "#d29a66", 0.9) +
+      group(monarch(0.92), `translate(-1 ${-long * 0.72}) rotate(-14)`) +
+      group(monarch(0.72), `translate(2 ${-long - 2}) rotate(16)`)
+    );
+  },
+  SPRIG,
+);
 
 /**
  * Lumoth "Monarca": one of the monarchs that winter in the firs of Michoacán,

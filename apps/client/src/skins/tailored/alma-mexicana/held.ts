@@ -65,8 +65,8 @@ export const ASIDE: Record<RedesignView, HeldStick> = {
     wrist: [68.5, 135],
   },
   left: {
-    foot: [71.4, 153.2],
-    top: [19.4, 75.2],
+    foot: [73.6, 151.4],
+    top: [7.4, 85.1],
     at: [63.4, 141.2],
     wrist: [72, 134.4],
   },
