@@ -42,7 +42,7 @@ import { fighterPack } from "../animation/pack-config";
 import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
-import { legendCast, legendHit } from "./legend-fx";
+import { legendBlow, legendCast } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
@@ -331,8 +331,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       reducedMotion,
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
-  if (event.kind === "hit" && !reducedMotion)
-    legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
+  if (event.kind === "hit") legendBlow(kit.fxFor(this), event, state?.players);
   if (
     !reducedMotion &&
     (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
