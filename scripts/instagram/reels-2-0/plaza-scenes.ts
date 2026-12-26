@@ -23,13 +23,13 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
         deeds: dancing(-2),
       },
       {
-        id: "Moss",
-        character: "pyranda",
-        from: [1430, 380],
+        id: "Zap",
+        character: "voltkit",
+        from: [1424, 380],
         deeds: dancing(-1.4),
       },
       {
-        id: "Zap",
+        id: "Lumi",
         character: "lumoth",
         skin: "lumoth-arirang",
         from: [1323, 380],
@@ -50,9 +50,10 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
         deeds: dancing(-1.1),
       },
     ],
-    // Wide enough for whoever the big screen shows (it stands on its left).
-    zoom: 1.55,
-    look: { over: [1318, 300] },
+    // As near as whoever the big screen shows allows (it stands on its left),
+    // with the lamps under the Reel's line.
+    zoom: 1.68,
+    look: { over: [1313, 282] },
   },
   // A run-up, the shot into one corner, the keeper off into the other, and a
   // high five before the game takes the ball back to the middle (1.5 s).
