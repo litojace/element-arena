@@ -8,3 +8,5 @@ pace: exit 0 11:49
 raids: exit 0 11:50
 tidelotl: exit 0 11:57
 touched: exit 1 12:03
+every: exit 0 12:18
+match: exit 0 12:26
