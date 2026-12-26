@@ -191,6 +191,19 @@ cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
 a skill (its name on screen first, then the cast and what it does to the
 target), no flash cuts. Look at the Reel at full speed before sending it.
 
+**Fight Reels: a wide camera, real action, new faces** (owner, 25 Dec, of
+a boss Reel: "góc quay gần quá. cũng ko có pha hành động gì nhiều, tướng
+thì m giữ y chang mỗi boss": the camera too close, too little action, the
+same heroes every time). For every Reel that shows a fight (a boss, a duel,
+2v2, ultimates):
+
+- the camera is wide enough to hold the whole attack and the runs: the
+  wind-up, where it lands and who gets out of the way;
+- every shot has something happening: a dodge, a big skill, an ultimate,
+  the foe's reaction. Nobody stands still in a row waiting;
+- the heroes change from Reel to Reel: don't bring the same team to each
+  boss. Check the last few fight Reels' casts before picking one.
+
 **Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
