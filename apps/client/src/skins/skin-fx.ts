@@ -6,6 +6,7 @@ import {
   orbit,
 } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
+import { trailBack } from "./trail-back";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
@@ -127,6 +128,8 @@ export interface FxContext {
   now: number;
   dt: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces (trail-back.ts). */
+  moveAngle?: number;
   moving: boolean;
   dashing: boolean;
   hurt: boolean;
@@ -219,7 +222,7 @@ function trail(ctx: FxContext, art: SkinArt) {
   if (!art.trail || ctx.defeated || art.signature) return;
   const rate = ctx.dashing ? 40 : ctx.moving ? 6 : 0;
   if (!rate || !ctx.chance(rate, ctx.dt)) return;
-  const back = ctx.angle + Math.PI;
+  const back = trailBack(ctx);
   const shape = TRAIL_SHAPE[art.trail.kind];
   ctx.emit({
     x:
