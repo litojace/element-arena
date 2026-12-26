@@ -1,26 +1,26 @@
-# Two trial shots (26 Dec), before anything else is filmed
+# Two trial shots, second round (26 Dec), before anything else is filmed
 
-Filmed on claude/game-2-0 at 63ca90ced, High graphics, default looks. Each is
+Filmed on claude/game-2-0 at 9918aee49, High graphics, default looks. Each is
 one shot with its line, song and game sounds, without an end card. The sheets
 show every frame (30 a second), left to right. Nobody has listened to them
 yet: the levels and the sounds' timing were measured only.
 
-| Clip                | Length | Picture                     | Sound                               |
-| ------------------- | ------ | --------------------------- | ----------------------------------- |
-| `raid-cragmuff.mp4` | 3.8 s  | 980 to 920 units high (600) | raid song, −13.9 LUFS, −2.5 dB peak |
-| `pyranda-storm.mp4` | 3.0 s  | 860 to 830 units high       | pvp song, −13.8 LUFS, −2.4 dB peak  |
+| Clip                | Length | Picture                                  | Sound     |
+| ------------------- | ------ | ---------------------------------------- | --------- |
+| `raid-cragmuff.mp4` | 3.8 s  | 800 units high, following it in to 690   | raid song |
+| `pyranda-storm.mp4` | 2.3 s  | 720 units high, tilting down and back up | pvp song  |
 
-**raid-cragmuff.** The ram marks its lane; three run out, the mouse waits as
-bait and dashes at 0.9 s. The ram hits the pillar on the beat (1.23 s), is
-dizzy, and the pillar falls. Then every friend answers: a yuzu, Riptide Wave
-(it rolls over the ram twice), Thunderstorm (two bolts on it, 2.6 and 3.3 s),
-Shatter Paw and Daybreak.
+**raid-cragmuff.** The ram marks its lane; Tidefin and Auralynx sprint across
+it, one each way, and the mouse dashes out last. It hits the pillar on the
+beat (1.1 s) and is dizzy. Then one answer at a time: Riptide Wave (1.8), a
+yuzu (2.2), a bolt (2.6) and the wave rolling back (2.7), Auralynx's shard
+(3.0), the last bolt (3.3), and all four jump for joy round the dizzy ram.
 
-**pyranda-storm.** Three rush Pyranda and two of them hit it; it backs off,
-and the chestnuts land one foe at a time (1.30, 1.43, 1.60 s in the clip): the
-first is thrown back, the second, hurt already, is knocked out, the third is
-thrown off. It takes a shy step towards us. The words come only once the storm
-is down, so they cover none of it.
+**pyranda-storm.** Pyranda runs, three come after it from three sides and never
+stop running. It turns round and the chestnuts land one foe at a time (1.3,
+1.4 and 1.6 s in the clip): the first is hit and flees, the second is knocked
+out, the third is thrown twice. A shy little step towards us, and out, 0.4 s
+after the last chestnut. The words are gone before the first big one falls.
 
 ## The seven bosses: the plan
 
