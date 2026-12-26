@@ -283,6 +283,9 @@ None reads as a copy. The nearest, all from what the champion already is today:
   (`tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
   legs came off its body there, never in the three still views.
+- A part that is ever shown alone is drawn whole, also where the body hides it at rest: Shell Up
+  leaves only Terradon's shell on the court, and from the front it was a bare box
+  (`tests/unit/redesign-terradon-tucked.test.ts`).
 
 ## The story comic
 
