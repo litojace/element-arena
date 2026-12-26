@@ -21,13 +21,18 @@ function moves(drawn: Drawn[]) {
     .filter((m) => m.by > 0.05);
 }
 
-for (const { name, least, longest } of [
+for (const { name, least, longest, stops = 1 } of [
   // At 60 frames a second: how many frames it takes at least, and the most of
   // the way one of them goes.
   { name: "daybreak", least: 6, longest: 0.35 },
   { name: "shell-up", least: 9, longest: 0.25 },
   { name: "wall", least: 7, longest: 0.3 },
   { name: "knock-out", least: 6, longest: 0.35 },
+  // A burn ticks on it meanwhile.
+  { name: "laden", least: 9, longest: 0.25 },
+  { name: "magnet-lash", least: 9, longest: 0.25 },
+  // Dragged to the arm (62 px off), held, then hurled.
+  { name: "kraken-grasp", least: 14, longest: 0.3, stops: 2 },
 ])
   test(`${name}: the pushed fighter slides to where the server put it`, async ({
     page,
@@ -44,8 +49,13 @@ for (const { name, least, longest } of [
     expect(total).toBeGreaterThan(50);
     expect(moved.length).toBeGreaterThanOrEqual(least);
     expect(Math.max(...moved.map((m) => m.by)) / total).toBeLessThan(longest);
-    // One slide: no frame of it stands still.
-    expect(moved.at(-1)!.frame - moved[0].frame + 1).toBe(moved.length);
+    // It never stands still on the way (only while the arm holds it).
+    const breaks = moved.filter(
+      (m, i) => i > 0 && m.frame > moved[i - 1].frame + 1,
+    );
+    expect(breaks).toHaveLength(stops - 1);
+    // Never drawn over whoever pulls it.
+    expect(Math.min(...drawn.map((d) => d.apart))).toBeGreaterThan(50);
     const sliding = drawn.slice(moved[0].frame, moved.at(-1)!.frame);
     // It keeps the way it looked.
     expect(new Set(sliding.map((d) => d.view)).size).toBe(1);

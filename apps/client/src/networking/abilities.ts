@@ -20,13 +20,21 @@ export function abilityMoves(id: string): boolean {
 }
 
 /**
- * Can a hit of this ability push, by itself or by a part of it (a takeoff
- * pop, a closing burst, the lighter strikes of a chain, a throw's landing)?
- * One with no kit here might; plain damage with no ability never does.
+ * Can a hit of this ability push or pull, by itself or by a part of it (a
+ * takeoff pop, a closing burst, the lighter strikes of a chain, a throw's
+ * landing, a wire's yank)? One with no kit here might; plain damage with no
+ * ability never does.
  */
-export function abilityPushes(id: string | undefined): boolean {
+export function hitMoves(id: string | undefined): boolean {
   if (id === undefined) return false;
   const a = ABILITIES.get(id);
   if (!a) return true;
-  return a.knockback > 0 || !!a.pop || !!a.burst || !!a.strikes || !!a.throw;
+  return (
+    a.knockback !== 0 ||
+    !!a.pop ||
+    !!a.burst ||
+    !!a.strikes ||
+    !!a.throw ||
+    !!a.tether?.yank
+  );
 }

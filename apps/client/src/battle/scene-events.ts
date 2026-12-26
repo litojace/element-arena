@@ -45,7 +45,13 @@ import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
-import { rideSlide, slideOf } from "./ride-slide";
+import {
+  flyingTo,
+  onceThere,
+  rideSlide,
+  strikes,
+  struckBody,
+} from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
 import { thisScreen } from "./this-screen";
@@ -82,7 +88,20 @@ export function predictedEcho(
   return shown;
 }
 
-export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
+/** Shows an event. `landed`: its thrown fighter is there already. */
+export function effect(
+  this: ArenaScene,
+  event: Snapshot["events"][number],
+  landed = false,
+) {
+  // A hurled fighter's landing waits for the body to get there.
+  const flying = landed
+    ? undefined
+    : flyingTo(this, event, state?.events ?? []);
+  if (flying !== undefined) {
+    onceThere(this, flying, event, () => this.effect(event, true));
+    return;
+  }
   // Effects pose only fighters whose art has loaded (readyRig); sounds,
   // impacts and the other fighters' poses play as usual meanwhile.
   // Somnara's correct steps and Nightmare are drawn with its arena's pieces.
@@ -322,19 +341,21 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
   if (event.kind === "hit" && event.target) this.feelHit(event);
   this.surfaceEffect(event);
-  if (event.kind === "hit")
+  if (event.kind === "hit") {
+    const body = strikes(event) ? struckBody(this, event) : undefined,
+      { x, y } = body?.() ?? event;
     kit.playHit(
       this,
       ability?.element ?? "",
-      event.x,
-      event.y,
+      x,
+      y,
       skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
       reducedMotion,
-      slideOf(this, event.target),
+      body,
     );
-  // A Legendary's own pieces (skins/legend-touch.ts).
-  if (event.kind === "hit" && !reducedMotion)
-    legendHit(kit.fxFor(this), owner, event.x, event.y, skinColor);
+    // A Legendary's own pieces (skins/legend-touch.ts).
+    if (!reducedMotion) legendHit(kit.fxFor(this), owner, x, y, skinColor);
+  }
   if (
     !reducedMotion &&
     (event.kind === "dash" || event.kind === "jump" || event.kind === "land")
@@ -390,7 +411,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       )
       .setOrigin(0.5)
       .setDepth(45);
-    if (event.kind === "hit") rideSlide(this, event.target, label);
+    if (strikes(event)) rideSlide(this, event, label);
     this.tweens.add({
       targets: label,
       y: reducedMotion ? event.y - 45 : event.y - 95,
@@ -508,7 +529,7 @@ export function comboText(
     )
     .setOrigin(0.5)
     .setDepth(40);
-  if (event.kind === "hit") rideSlide(this, event.target, label);
+  if (strikes(event)) rideSlide(this, event, label);
   if (reducedMotion) {
     this.time.delayedCall(800, () => label.destroy());
     return;

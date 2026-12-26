@@ -44,14 +44,18 @@ const submit = (arena: Arena, p: Fighter, input: object) =>
 
 describe("the push a snapshot's hits gave another fighter", () => {
   it("is where every pushing ability sent it", () => {
-    const pushing = all.filter((a) => a.knockback >= 5);
+    const pushing = all.filter((a) => Math.abs(a.knockback) >= 5);
     expect(pushing.length).toBeGreaterThan(20);
+    expect(pushing.filter((a) => a.knockback < 0)).not.toEqual([]);
     for (const ability of pushing) {
       const { arena, target } = duel();
       const { push, moved } = read(arena, () =>
         arena.damage(target, 1, "foe", ability),
       );
-      expect(moved.x, ability.id).toBeGreaterThan(4);
+      expect(
+        moved.x * Math.sign(ability.knockback),
+        ability.id,
+      ).toBeGreaterThan(4);
       expect(push?.x, ability.id).toBeCloseTo(moved.x, 6);
       expect(push?.y, ability.id).toBeCloseTo(moved.y, 6);
     }
@@ -113,19 +117,45 @@ describe("the push a snapshot's hits gave another fighter", () => {
     }
   });
 
-  it("is none for a hit that doesn't push, a pull, or no hit", () => {
+  it("is none for a hit that doesn't push, or no hit", () => {
     const still = all.find((a) => a.knockback === 0 && !a.pop && !a.burst)!;
-    const pull = all.find((a) => a.knockback < -50)!;
-    for (const ability of [still, pull]) {
-      const { arena, source, target } = duel();
-      source.x = target.x - 400;
-      const { push } = read(arena, () =>
-        arena.damage(target, 1, "foe", ability),
-      );
-      expect(push, ability.id).toBeUndefined();
-    }
+    const hit = duel();
+    const { push } = read(hit.arena, () =>
+      hit.arena.damage(hit.target, 1, "foe", still),
+    );
+    expect(push, still.id).toBeUndefined();
     const { arena } = duel();
     expect(read(arena, () => arena.tick()).push).toBeUndefined();
+  });
+
+  it("is Live Wire's yank, less the run that strained the wire", () => {
+    const { arena, source, target } = duel("coilemur");
+    submit(arena, source, { skill: 2, aimX: target.x, aimY: target.y });
+    let yanked = 0;
+    for (let i = 0; i < 90 && !yanked; i++) {
+      submit(arena, target, { dx: 1, aimX: 0, aimY: target.y });
+      const { push, moved } = read(arena, () => arena.tick());
+      if (!push) continue;
+      yanked = push.x;
+      expect(push.x).toBeLessThan(moved.x + 0.5);
+      expect(push.x).toBeCloseTo(moved.x - target.vx / RULES.tick, 0);
+    }
+    expect(yanked).toBeLessThan(-150);
+  });
+
+  it("is a grab's drag to the thrower's arm, once, then its throw", () => {
+    const { arena, source, target } = duel("shadopus");
+    const slot = CHARACTERS.shadopus.skills.findIndex((a) => a.throw);
+    submit(arena, source, { skill: slot, aimX: target.x, aimY: target.y });
+    const drags: { push: number; moved: number }[] = [];
+    for (let i = 0; i < 60; i++) {
+      const { push, moved } = read(arena, () => arena.tick());
+      if (push) drags.push({ push: push.x, moved: moved.x });
+    }
+    expect(drags).toHaveLength(2);
+    for (const { push, moved } of drags) expect(push).toBeCloseTo(moved, 6);
+    expect(drags[0].push).toBeLessThan(-40);
+    expect(drags[1].push).toBeGreaterThan(250);
   });
 
   it("is none for a fighter that blinked or was swapped in the same tick", () => {

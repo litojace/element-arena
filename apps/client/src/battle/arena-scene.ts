@@ -1170,7 +1170,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   endPushes(next: Snapshot, pushes?: ReadonlyMap<string, unknown>) {
     this.endSlides.clear();
     for (const p of next.players) {
-      const drawn = pushes?.has(p.id) && this.positions.get(p.id);
+      const slides = pushes?.has(p.id) || remoteFrames.pending(p.id),
+        drawn = slides && this.positions.get(p.id);
       if (drawn) this.endSlides.begin(p.id, drawn, p);
     }
   }
@@ -1180,11 +1181,53 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ? remoteFrames.slid(id)
       : this.endSlides.slid(id);
   }
+  /** What `slidBy` reads once its body is where a new hit struck, at `spot`. */
+  slidAt(id: string, spot: { x: number; y: number }) {
+    return state?.phase === "playing"
+      ? remoteFrames.slidAt(id, spot)
+      : this.endSlides.slidAt(id, spot);
+  }
   /** Is a push of this fighter being drawn now? */
   beingPushed(id: string) {
     return state?.phase === "playing"
       ? remoteFrames.sliding(id)
       : this.endSlides.sliding(id);
+  }
+  /** Moves a fighter to where this frame draws it (`positions`). */
+  private place(
+    p: Fighter,
+    stopped: boolean,
+    delta: number,
+    sampledAt: number,
+  ) {
+    const live = state!.phase === "playing";
+    let pos = this.positions.get(p.id);
+    if (!live) pos = this.endSlides.drawn(p.id, p, this.feelClock);
+    else if (!pos) pos = { x: p.x, y: p.y };
+    const interpolated =
+      p.id !== myId && live ? remoteFrames.sample(p.id, sampledAt) : undefined;
+    const predicted =
+      p === local && live ? this.selfDraw.sample(sampledAt) : undefined;
+    if (stopped || !live) {
+      // Hit-stop: hold everyone in place for a few frames. Out of play:
+      // where the snapshot has them, or sliding there.
+    } else if (interpolated) {
+      pos.x = interpolated.x;
+      pos.y = interpolated.y;
+      p.angle = interpolated.angle;
+    } else if (predicted) {
+      pos.x = predicted.x;
+      pos.y = predicted.y;
+    } else {
+      const factor = 1 - Math.exp(-delta / 30);
+      pos.x += (p.x - pos.x) * factor;
+      pos.y += (p.y - pos.y) * factor;
+    }
+    this.positions.set(p.id, pos);
+    if (p.id === myId && live) {
+      drawnSelf.push({ t: sampledAt, x: pos.x, y: pos.y });
+      if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
+    }
   }
   /** The way each fighter was last drawn: a pushed one keeps it. */
   private drawnAngle = new Map<string, number>();
@@ -1745,8 +1788,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (castPredictor.lastLate !== undefined)
       netMeter.lateEcho(castPredictor.lastLate, skill);
   }
-  effect(event: Snapshot["events"][number]) {
-    return events.effect.call(this, event);
+  effect(event: Snapshot["events"][number], landed?: boolean) {
+    return events.effect.call(this, event, landed);
   }
   hazardBurst(event: Snapshot["events"][number]) {
     return events.hazardBurst.call(this, event);
@@ -2622,40 +2665,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
+    // Everyone first: a line to another fighter ends where that one is now.
+    for (const p of state.players)
+      this.place(p.id === myId && local ? local : p, stopped, delta, sampledAt);
     for (const serverPlayer of state.players) {
-      const p = serverPlayer.id === myId && local ? local : serverPlayer;
-      let pos = this.positions.get(p.id);
-      const resting = state.phase !== "playing";
-      if (resting) pos = this.endSlides.drawn(p.id, p, this.feelClock);
-      else if (!pos) pos = { x: p.x, y: p.y };
-      const factor = 1 - Math.exp(-delta / 30);
-      const interpolated =
-        p.id !== myId && state.phase === "playing"
-          ? remoteFrames.sample(p.id, sampledAt)
-          : undefined;
-      const predicted =
-        p === local && state.phase === "playing"
-          ? this.selfDraw.sample(sampledAt)
-          : undefined;
-      if (stopped || resting) {
-        // Hit-stop: hold everyone in place for a few frames. Out of play:
-        // where the snapshot has them, or sliding there.
-      } else if (interpolated) {
-        pos.x = interpolated.x;
-        pos.y = interpolated.y;
-        p.angle = interpolated.angle;
-      } else if (predicted) {
-        pos.x = predicted.x;
-        pos.y = predicted.y;
-      } else {
-        pos.x += (p.x - pos.x) * factor;
-        pos.y += (p.y - pos.y) * factor;
-      }
-      this.positions.set(p.id, pos);
-      if (p.id === myId && state.phase === "playing") {
-        drawnSelf.push({ t: sampledAt, x: pos.x, y: pos.y });
-        if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
-      }
+      const p = serverPlayer.id === myId && local ? local : serverPlayer,
+        pos = this.positions.get(p.id)!;
       const x = pos.x,
         y = pos.y,
         c = CHARACTERS[p.character];

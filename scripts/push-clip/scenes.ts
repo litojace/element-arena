@@ -11,6 +11,9 @@ export interface Scene {
     hp?: number;
     /** It runs this way all along (-1 to 1). */
     runs?: number;
+    /** A pet's skin at its side, and what it suffers from all along. */
+    pet?: string;
+    suffers?: string[];
   }[];
   foe: number;
   does: { tick: number; who: number; ability: string }[];
@@ -73,6 +76,22 @@ export const SCENES: Record<string, Scene> = {
     does: [{ tick: 2, who: 0, ability: "shell-up" }],
     ticks: 72,
   },
+  // What a fighter carries goes along: a pet, a burn, a slow, a clamp.
+  laden: {
+    mode: "duel",
+    fighters: [
+      { hero: "terradon", at: [620, Y] },
+      {
+        hero: "pyranda",
+        at: [700, Y],
+        pet: "pet-sproutling-mint",
+        suffers: ["burn", "slow", "clamp"],
+      },
+    ],
+    foe: 1,
+    does: [{ tick: 2, who: 0, ability: "shell-up" }],
+    ticks: 72,
+  },
   // The push runs into the court's edge.
   wall: {
     mode: "duel",
@@ -110,7 +129,7 @@ export const SCENES: Record<string, Scene> = {
     does: [{ tick: 12, who: 0, ability: "daybreak" }],
     ticks: 72,
   },
-  // Pulls: drawn as they come (not slides), to look at.
+  // Pulls slide too.
   "magnet-lash": {
     mode: "duel",
     fighters: [

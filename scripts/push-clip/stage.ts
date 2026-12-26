@@ -12,6 +12,7 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { pauseClock } from "../../tests/visual/paused-clock";
+import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import type { Scene } from "./scenes";
 
 /** How the snapshots travel: ms each way, and how much later some come. */
@@ -29,6 +30,8 @@ export interface Drawn {
   state: string;
   /** How far left or right the last hit's number stands of its body (px). */
   number: number | null;
+  /** From where you are drawn to where it is (world px). */
+  apart: number;
   server: [number, number];
   phase: string;
 }
@@ -39,7 +42,7 @@ export interface Drawn {
  */
 async function setUp(page: Page, scene: Scene, wire: Wire) {
   await page.evaluate(
-    async ({ scene, latency, jitter }) => {
+    async ({ scene, species, latency, jitter }) => {
       const w = window as any,
         m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", scene.mode);
@@ -61,6 +64,13 @@ async function setUp(page: Page, scene: Scene, wire: Wire) {
         [p.x, p.y] = f.at;
         p.ult = 100;
         if (f.hp) p.hp = f.hp;
+        if (f.pet)
+          p.pet = {
+            species: species[f.pet],
+            skin: f.pet,
+            power: false,
+          };
+        for (const kind of f.suffers ?? []) a.status(p, kind, 60, "me");
       });
       const me = a.players[0],
         foe = a.players[scene.foe],
@@ -125,6 +135,7 @@ async function setUp(page: Page, scene: Scene, wire: Wire) {
       w.__drawn = () => {
         const battle = w.__clipGame.scene.getScene("arena"),
           at = battle.positions.get(foe.id),
+          you = battle.positions.get("me"),
           rig = battle.rigs.get(foe.id),
           number = battle.children.list
             .filter((o: any) => o.type === "Text" && /^[−-]\d+$/.test(o.text))
@@ -135,12 +146,22 @@ async function setUp(page: Page, scene: Scene, wire: Wire) {
           view: rig.dir,
           state: rig.controller.state,
           number: number ? number.getCenter().x - at.x : null,
+          apart: Math.hypot(at.x - you.x, at.y - you.y),
           server: [foe.x, foe.y],
           phase: a.phase,
         };
       };
     },
-    { scene, latency: wire.latency, jitter: wire.jitter },
+    {
+      scene,
+      species: Object.fromEntries(
+        scene.fighters.flatMap(({ pet }) =>
+          pet ? [[pet, PET_SKIN_BY_ID[pet]!.species]] : [],
+        ),
+      ),
+      latency: wire.latency,
+      jitter: wire.jitter,
+    },
   );
 }
 

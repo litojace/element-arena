@@ -103,6 +103,14 @@ export class Shoves {
     this.slid.y = dy;
     return { x: x + dx, y: y + dy };
   }
+  /** What `slid` will read once every push so far is drawn in full. */
+  get due(): Vec {
+    return { ...this.taken };
+  }
+  /** Some push isn't drawn in full yet, or hasn't begun. */
+  get pending() {
+    return this.going.length > 0;
+  }
   /** A push is being drawn now: it neither walks its feet nor turns round. */
   get sliding() {
     return this.going.some((s) => s.start !== undefined);

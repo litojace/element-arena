@@ -3,6 +3,7 @@ import {
   INTERPOLATION,
   InterpolationBuffer,
 } from "../../apps/client/src/networking/interpolation";
+import { struckBody } from "../../apps/client/src/battle/ride-slide";
 import { Arena } from "../../apps/server/src/simulation";
 it("interpolates remote movement on the server timeline and wraps facing angles", () => {
   const a = new Arena("ABC123");
@@ -209,6 +210,7 @@ function pushed(options: {
   let last = 0;
   for (let i = 0; i <= 60; i++) {
     const hit = i === 30 || i === again;
+    const p0 = p.x;
     if (hit) p.x += push;
     if (i === blinkAt) p.x -= 500;
     arena.time = i / 30;
@@ -223,7 +225,9 @@ function pushed(options: {
         b.add(
           snap,
           at,
-          hit ? new Map([["remote", { x: push, y: 0 }]]) : undefined,
+          hit
+            ? new Map([["remote", { x: push, y: 0, start: { x: p0, y: 0 } }]])
+            : undefined,
         ),
     });
   }
@@ -242,6 +246,63 @@ function pushed(options: {
   const steps = drawn.slice(1).map((d, i) => d.x - drawn[i].x);
   return { drawn, steps, start: drawn[0].x, end: p.x };
 }
+/** A blow's spot, and what is drawn on the body it struck, frame by frame. */
+describe("what a hit puts on a body that slides", () => {
+  /** Pushed 300 px at tick 30; `struck` says when and where the hit lands. */
+  function onBody(struck: { tick: number; x: number }, before = 0) {
+    const b = new InterpolationBuffer(),
+      p = new Arena("PUSH"),
+      them = p.add("remote", "Remote");
+    if (before) them.x = 100 - before;
+    let body: (() => { x: number }) | undefined;
+    const off: number[] = [];
+    for (let i = 0; i <= 45; i++) {
+      p.time = i / 30;
+      const start = { x: them.x, y: them.y };
+      const by = i === 20 ? before : i === 30 ? 300 : 0;
+      if (i === 0 && !before) them.x = 100;
+      them.x += by;
+      b.add(
+        structuredClone(p.snapshot()),
+        1000 + (i * 1000) / 30,
+        by ? new Map([["remote", { x: by, y: 0, start }]]) : undefined,
+      );
+      const slides = {
+        slidBy: (id: string) => b.slid(id),
+        slidAt: (id: string, at: { x: number; y: number }) => b.slidAt(id, at),
+      };
+      if (i === struck.tick)
+        body = struckBody(slides, {
+          id: 1,
+          at: p.time,
+          kind: "hit",
+          target: "remote",
+          x: struck.x,
+          y: them.y,
+          color: 0,
+        });
+      for (let f = 0; f < 2; f++) {
+        const at = b.sample("remote", 1000 + ((i + f / 2) * 1000) / 30)!;
+        if (body) off.push(Math.abs(body().x - at.x));
+      }
+    }
+    return Math.max(...off);
+  }
+  it("starts on it and stays on it", () => {
+    // The push's own hit, struck where the body stood.
+    expect(onBody({ tick: 30, x: 100 })).toBeLessThan(1e-6);
+    // A burn that ticks while it slides: the server has it 300 px on.
+    expect(onBody({ tick: 32, x: 400 })).toBeLessThan(1e-6);
+    // A throw's hit is where it lands.
+    expect(onBody({ tick: 30, x: 400 })).toBeLessThan(1e-6);
+    // A number shown just before its first push.
+    expect(onBody({ tick: 29, x: 100 })).toBeLessThan(1e-6);
+    // Pushed before.
+    expect(onBody({ tick: 32, x: 400 }, 80)).toBeLessThan(1e-6);
+    expect(onBody({ tick: 29, x: 100 }, 80)).toBeLessThan(1e-6);
+  });
+});
+
 describe("another fighter's push", () => {
   for (const hz of [30, 60, 120])
     for (const jitter of [0, 40])

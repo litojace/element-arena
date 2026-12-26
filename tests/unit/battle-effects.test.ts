@@ -254,7 +254,8 @@ describe("battle effects", () => {
   });
 
   it("keeps every hit on the struck body while a push slides it away", () => {
-    for (const element of Object.keys(effectKit.hit)) {
+    // A burn's tick and plain damage have no element of their own.
+    for (const element of [...Object.keys(effectKit.hit), ""]) {
       const { scene, frame } = fakeScene();
       let asked = 0;
       // The body slides to the right while its hit plays.

@@ -5,7 +5,7 @@ import {
   type Snapshot,
   type Vec,
 } from "../../../../packages/shared/src/index";
-import { abilityNamed, abilityPushes } from "./abilities";
+import { abilityNamed, hitMoves } from "./abilities";
 
 /**
  * How far a snapshot's hits pushed each fighter, read from where they went.
@@ -13,22 +13,26 @@ import { abilityNamed, abilityPushes } from "./abilities";
  * The server pushes a fighter in one tick, right after the `hit` event that
  * says where it stood. So what lies between a hit and the next one (or where
  * the fighter ended up) is that hit's push, whatever gave it: a skill's
- * knockback, its burst, a combo's extra, a boss, a hazard, cut short by a
- * wall or not. Every other fighter's push is drawn as a slide from this
+ * knockback, its burst, a pull, a combo's extra, a boss, a hazard, cut short
+ * by a wall or not. A grab moves its target too, from where it stood to the
+ * thrower's arm, the tick it takes hold. Every other fighter's push is drawn as a slide from this
  * (interpolation.ts). Your own is worked out ahead of it (expected-push.ts),
  * because its inputs are replayed.
  *
- * Left out, so they are drawn as they come: a pull (toward whoever dealt the
- * hit), a fighter held by another, a swap, blink or rewind in the same
- * tick, and the fighter's own steps.
+ * Left out, so they are drawn as they come: a fighter already held (it goes
+ * with the thrower), a swap, blink or rewind in the same tick, and the
+ * fighter's own steps.
  */
 
 /** Shorter than this it is a step, not a push worth sliding (world px). */
 const PUSH_MIN = 5;
-/** A pull goes within 60° of the way to whoever dealt it (cos 60°). */
-const PULL_ALIGN = 0.5;
 /** Two spots this close are the same one, rounded on the wire (px). */
 const SAME_SPOT = 1.5;
+
+/** How far a fighter was pushed, and where it stood when that began. */
+export interface Push extends Vec {
+  start: Vec;
+}
 
 const apart = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -40,7 +44,17 @@ export function measuredPushes(
   was: Snapshot,
   now: Snapshot,
   fresh: readonly GameEvent[],
-): Map<string, Vec> | undefined {
+): Map<string, Push> | undefined {
+  let pushes: Map<string, Push> | undefined;
+  const add = (id: string, push: Push) => (pushes ??= new Map()).set(id, push);
+  const held = new Set<string>();
+  for (const { id, grab } of now.players) {
+    if (!grab) continue;
+    held.add(grab.target);
+    if (fighter(was, id)?.grab?.target === grab.target) continue;
+    const drag = dragOf(fighter(was, grab.target), fighter(now, grab.target));
+    if (drag) add(grab.target, drag);
+  }
   let hits: Map<string, GameEvent[]> | undefined;
   for (const e of fresh) {
     if (e.kind !== "hit" || e.target === undefined || e.miss) continue;
@@ -49,17 +63,28 @@ export function measuredPushes(
     if (others) others.push(e);
     else hits.set(e.target, [e]);
   }
-  if (!hits) return undefined;
-  let pushes: Map<string, Vec> | undefined;
+  if (!hits) return pushes;
   for (const [id, on] of hits) {
-    const before = was.players.find((p) => p.id === id),
-      after = now.players.find((p) => p.id === id);
-    if (!before || !after) continue;
-    if (now.players.some((p) => p.grab?.target === id)) continue;
+    const before = fighter(was, id),
+      after = fighter(now, id);
+    if (!before || !after || held.has(id)) continue;
     const push = pushOf(before, after, on, now, fresh);
-    if (push) (pushes ??= new Map()).set(id, push);
+    if (push) add(id, push);
   }
   return pushes;
+}
+
+const fighter = (state: Snapshot, id: string) =>
+  state.players.find((p) => p.id === id);
+
+/** How far a grab that just took hold dragged its target. */
+function dragOf(before?: Fighter, after?: Fighter): Push | undefined {
+  if (!before || !after || apart(before, after) < PUSH_MIN) return undefined;
+  return {
+    x: after.x - before.x,
+    y: after.y - before.y,
+    start: { x: before.x, y: before.y },
+  };
 }
 
 function pushOf(
@@ -68,23 +93,22 @@ function pushOf(
   hits: readonly GameEvent[],
   now: Snapshot,
   fresh: readonly GameEvent[],
-): Vec | undefined {
+): Push | undefined {
   if (teleported(after, hits, fresh)) return undefined;
-  const push = { x: 0, y: 0 };
+  const start = thrownFrom(hits[0], fresh) ?? hits[0];
+  const push = {
+    x: hits[0].x - start.x,
+    y: hits[0].y - start.y,
+    start: { x: start.x, y: start.y },
+  };
   hits.forEach((hit, i) => {
-    const thrown = i === 0 ? thrownFrom(hit, fresh) : undefined;
-    if (thrown) {
-      push.x += hit.x - thrown.x;
-      push.y += hit.y - thrown.y;
-    }
     // A raid's rites can give any ability a push, and its bosses' blows
     // carry no ability: there, where the fighter went is all there is.
-    if (!now.raid && !abilityPushes(hit.abilityId)) return;
+    if (!now.raid && !hitMoves(hit.abilityId)) return;
     const next = hits[i + 1] ?? withoutStep(before, after, hit, now.time);
     const x = next.x - hit.x,
-      y = next.y - hit.y,
-      length = Math.hypot(x, y);
-    if (length < PUSH_MIN || pulls(hit, x / length, y / length, now)) return;
+      y = next.y - hit.y;
+    if (Math.hypot(x, y) < PUSH_MIN) return;
     push.x += x;
     push.y += y;
   });
@@ -108,17 +132,6 @@ function withoutStep(
     x: after.x - after.vx * tick * steps,
     y: after.y - after.vy * tick * steps,
   };
-}
-
-/** Does this push go toward whoever dealt the hit? */
-function pulls(hit: GameEvent, ux: number, uy: number, now: Snapshot) {
-  if (hit.source === hit.target) return false;
-  const source = now.players.find((p) => p.id === hit.source);
-  if (!source) return false;
-  const x = source.x - hit.x,
-    y = source.y - hit.y,
-    away = Math.hypot(x, y);
-  return away > 0 && (x * ux + y * uy) / away > PULL_ALIGN;
 }
 
 /** A throw moves its target before the hit: where it was thrown from. */
