@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { partsFor } from "../../apps/client/src/animation/assets";
+import { lumeDrawings, partsFor } from "../../apps/client/src/animation/assets";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
@@ -61,18 +61,29 @@ describe.each(skins)("%s", (skin) => {
   });
 
   // Each is one more layer, laid on with another blend than the part under it:
-  // six Void Knights with every rune alight tripled a fight's draw calls.
-  it("lights at most three parts in any view", () => {
-    const id = wearing(skin);
+  // six Void Knights with every rune alight tripled a fight's draw calls. So a
+  // Mythical (`whole`) has the one living light, in what its champion holds.
+  it("lights few parts in any view, and a Mythical only what it holds", () => {
+    const id = wearing(skin),
+      mythical = !!tailoredFor(skin)!.whole;
     for (const stage of SKIN_STAGES)
       for (const dir of VIEWS) {
         const { layers } = creatureLayers(id, dir, "normal", { skin, stage });
-        const alight = Object.keys(layers).filter((part) =>
-          /class="lume"/.test(layers[part as CreaturePart]),
+        const lights = Object.entries(layers).flatMap(([part, svg]) =>
+          lumeDrawings(`<svg viewBox="0 0 200 200">${svg}</svg>`).map(
+            ({ layer }) => ({ part, living: !!layer.living }),
+          ),
         );
-        expect(alight.length, `stage ${stage}, ${dir}: ${alight}`).toBeLessThan(
-          4,
-        );
+        const where = `stage ${stage}, ${dir}: ${lights.map((l) => l.part)}`;
+        const alight = new Set(lights.map((l) => l.part));
+        expect(alight.size, where).toBeLessThanOrEqual(mythical ? 1 : 3);
+        if (mythical) {
+          expect(lights.length, where).toBeLessThanOrEqual(1);
+          expect(
+            lights.every((l) => l.living),
+            where,
+          ).toBe(true);
+        }
       }
   });
 });

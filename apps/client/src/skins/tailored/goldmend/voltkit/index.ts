@@ -71,6 +71,7 @@ const arms = (view: TailorView) => {
  */
 export const THUNDERGLAZE: TailoredCostume = {
   whole: true,
+  headdress: true,
   earThrough: true,
   dress(view) {
     const side = view.dir === "left";

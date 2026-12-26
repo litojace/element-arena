@@ -20,6 +20,7 @@ import { STORM } from "./steel";
  */
 export const STORM_REVENANT: TailoredCostume = {
   whole: true,
+  headdress: true,
   earThrough: true,
   dress(view) {
     const side = view.dir === "left";

@@ -22,6 +22,7 @@ import { INK, IRON, QUILT } from "./iron";
  */
 export const HELLFORGE: TailoredCostume = {
   whole: true,
+  headdress: true,
   dress(view) {
     const side = view.dir === "left";
     return {

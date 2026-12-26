@@ -1,4 +1,3 @@
-import { lit } from "../../glow";
 import {
   dot,
   flat,
@@ -27,7 +26,7 @@ const FRAME = "M-17 14V-4Q-15 -15 0 -15Q15 -15 17 -4V14Z",
     "M-11 10.6Q-13 3 -8 -2Q-7 2 -4.6 2.6Q-5 -5 1 -9Q1 -3 4.6 -.6Q7 -2 7.6 -5Q12.6 3 10.6 10.6Z";
 const door = (k: Kit) =>
   plate(k, "frame", FRAME, IRON, { span: [-14, -12, 14, 12], rim: 1.6 }) +
-  lit(opening(k, "mouth", IRON, MOUTH, [0, 9, 20]), IRON.rune) +
+  opening(k, "mouth", IRON, MOUTH, [0, 9, 20]) +
   flat(FLAMES, "#fff0b8", 0.85) +
   line("M-5.6 -10V11M0 -11V11M5.6 -10V11", INK_BAR, 3.2) +
   line("M-6.2 -9V10M-.6 -10V10M5 -9V10", IRON.light, 0.9, 0.8) +
@@ -132,22 +131,21 @@ const pauldron = (k: Kit, name: string) =>
     ],
     1.5,
   );
+/** In profile, the near one lies under the jaw. */
 const NEAR = [
   "M91 122Q106 116 121.6 123.6Q124.4 134 120 143Q106 146.6 93.6 141Q89 132 91 122Z",
-  "M89.6 114.6Q106 101.6 123.6 114.6Q127 123 124 131.6Q106 135.6 91 129Q86.6 121 89.6 114.6Z",
+  "M89 120.4Q106 121 123.6 119.4Q127 123 124 131.6Q106 135.6 91 129Q86 126 89 120.4Z",
 ];
 export const pauldrons =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
     if (stage < 2) return "";
     if (dir === "left")
-      return (
-        NEAR.map((d, i) =>
-          plate(k, `near${i}`, d, IRON, {
-            span: [91, 108, 122, 138],
-            rim: 1.5,
-          }),
-        ).join("") + rune(IRON, "M101 114.6L99.6 125M109 114.6L110.6 125", 1.5)
-      );
+      return NEAR.map((d, i) =>
+        plate(k, `near${i}`, d, IRON, {
+          span: [91, 108, 122, 138],
+          rim: 1.5,
+        }),
+      ).join("");
     return pauldron(k, "pr") + mirrored(pauldron(k, "pl"));
   };

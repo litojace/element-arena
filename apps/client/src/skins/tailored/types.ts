@@ -58,6 +58,12 @@ export interface TailoredCostume {
    * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.
    */
   whole?: boolean;
+  /**
+   * What it wears on the head goes round it (a helm, a hood, a veil): in
+   * profile that may lie on the cheek behind the eye, as from no other piece
+   * (tests/visual/face-clear.spec.ts).
+   */
+  headdress?: boolean;
   /** In profile the near ear comes out through its helm (ear-and-hat.ts). */
   earThrough?: boolean;
   dress: (view: TailorView) => TailoredLayers;

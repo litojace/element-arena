@@ -1,6 +1,6 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
-import { lit } from "../../glow";
+import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
 import {
   gloss,
@@ -20,7 +20,7 @@ import { cloud, goldBolt, INK, WARE } from "./ware";
 const BELL =
   "M-13.4 27Q-10.6 21 -9.8 12Q-9 .6 0 .6Q9 .6 9.8 12Q10.6 21 13.4 27Q0 32 -13.4 27Z";
 const bell = (k: Kit) =>
-  lit(
+  livingLight(
     group(
       flat("M0 0L-4.6 9H-.8L-3.4 17L5 6.6H1L3.6 0Z", "#ffffff") +
         line("M0 0L-4.6 9H-.8L-3.4 17L5 6.6H1L3.6 0Z", WARE.light, 1.6),

@@ -100,9 +100,8 @@ export const rivets = (s: Steel, at: readonly Pt[], r = 1.5) =>
 export const nicks = (s: Steel, d: string) => line(d, s.edge, 1.1, 0.75);
 /**
  * A line of rune light cut in the steel: its halo, its light, its core. It is
- * painted hot but doesn't pulse: every living light (glow.ts) is a layer of its
- * own that breaks the rig's batch, so a costume keeps them for its heart and
- * its weapon.
+ * painted hot but doesn't pulse: a costume's one living light is its weapon's
+ * (`livingLight`, glow.ts).
  */
 export const rune = (s: Steel, d: string, width = 1.4) =>
   line(d, "#05060b", width + 2.6) +

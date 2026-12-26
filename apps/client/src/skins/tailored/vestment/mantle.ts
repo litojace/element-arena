@@ -24,11 +24,11 @@ const UPPER: readonly Petal[] = [
   { at: [124, 119], turn: -30, half: 8, long: 17 },
   { at: [131, 116], turn: -48, half: 8, long: 17 },
 ];
-/** The same row seen from the side: a narrower chest. */
+/** The same row seen from the side: a narrower chest, clear of the jaw. */
 const inProfile = (row: readonly Petal[]) =>
   row.map(({ at: [x, y], ...petal }): Petal => ({
     ...petal,
-    at: [99 + (x - 100) * 0.86, y],
+    at: [99 + (x - 100) * 0.86, y + 2],
   }));
 export const mantle = (k: Kit, { dir, stage }: TailorView, ware: Porcelain) => {
   const drop = ({ half, long }: Petal) =>
@@ -44,7 +44,7 @@ export const mantle = (k: Kit, { dir, stage }: TailorView, ware: Porcelain) => {
 /** The gold collar the mantle hangs from, a band of enamel round it. */
 const COLLAR = {
   front: "M71 112Q100 126 129 112L132 120Q117 130 100 130Q83 130 68 120Z",
-  side: "M74 112Q99 124 125 112L127.6 119.6Q113 129.4 99 129.4Q85 129.4 71.4 120.4Z",
+  side: "M74 112.4Q99 124.4 125 112.4L127.6 120.2Q113 130 99 130Q85 130 71.4 121Z",
 };
 export const goldCollar = (
   k: Kit,
@@ -60,7 +60,7 @@ export const goldCollar = (
       [72, 112, 128, 130],
     ) +
     line(
-      side ? "M76 118.6Q99 128 124 118.6" : "M75 118.6Q100 130 125 118.6",
+      side ? "M76 119.2Q99 128.6 124 119.2" : "M75 118.6Q100 130 125 118.6",
       pool,
       2.2,
     )
@@ -68,4 +68,4 @@ export const goldCollar = (
 };
 /** Where the stone of the collar sits. */
 export const heartOf = (dir: TailorView["dir"]) =>
-  dir === "left" ? ([85, 127] as const) : ([100, 128] as const);
+  dir === "left" ? ([85, 128] as const) : ([100, 128] as const);

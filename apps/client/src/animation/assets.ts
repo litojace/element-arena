@@ -304,11 +304,14 @@ export interface LumeLayer {
   key: string;
   kind: LumeKind;
   phase: number;
+  /** A Mythical's (`livingLight`, skins/tailored/glow.ts): only where the
+   * graphics level has room for it. */
+  living?: true;
 }
 /** Light layers by the part texture they sit on. */
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
-  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
+  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"( data-living)?/g;
 /**
  * The glow's region is the whole picture (userSpaceOnUse), never a share of
  * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
@@ -439,7 +442,7 @@ export function lumeDrawings(
     const kind = m[1] as LumeKind;
     const phase = kind === "pulse" ? 0 : +m[2] % 2;
     const key = `~lume-${kind}${phase}`;
-    found.set(key, { key, kind, phase });
+    found.set(key, { key, kind, phase, ...(m[3] && { living: true }) });
   }
   const viewBox = VIEW_BOX.exec(svg)?.[1];
   if (!viewBox)

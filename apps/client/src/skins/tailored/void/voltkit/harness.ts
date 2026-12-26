@@ -58,25 +58,23 @@ const pauldron = (k: Kit, name: string, stage: number) =>
     : "") +
   rune(STORM, "M121 121.6Q130 118.4 138.6 126", 1.1) +
   rivets(STORM, [[116.6, 116.4]], 1.3);
-/** In profile, the near one lies over the arm's root. */
+/** In profile, the near one lies over the arm's root, under the jaw. */
 const NEAR = [
   "M92 126Q106 121 120 128Q122 137 118.6 143Q106 146 94.6 141Q90.6 134 92 126Z",
   "M91 120Q106 114 121.6 121.6Q124 130 121 136Q106 139 93.4 134Q89.4 127 91 120Z",
-  "M90.6 113.6Q106 104.6 122.6 113.6Q125.6 122 123 129Q106 132.4 92 127Q88.4 120 90.6 113.6Z",
+  "M90 120Q106 121 122.6 119Q125.6 122 123 129Q106 132.4 92 127Q88.4 125 90 120Z",
 ];
 export const pauldrons =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
     if (stage < 2) return "";
     if (dir === "left")
-      return (
-        NEAR.map((d, i) =>
-          plate(k, `near${i}`, d, STORM, {
-            span: [92, 112, 120, 140],
-            rim: 1.4,
-          }),
-        ).join("") + rune(STORM, "M95 121Q106 116.6 118 121.4", 1.1)
-      );
+      return NEAR.map((d, i) =>
+        plate(k, `near${i}`, d, STORM, {
+          span: [92, 112, 120, 140],
+          rim: 1.4,
+        }),
+      ).join("");
     return (
       group(pauldron(k, "pr", stage), BROAD) +
       mirrored(group(pauldron(k, "pl", stage), BROAD))

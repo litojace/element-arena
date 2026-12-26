@@ -1,5 +1,4 @@
 import { flat, group, path } from "../../../../champion-redesign/kit";
-import { lit } from "../../glow";
 import type { Kit, TailorView } from "../../types";
 import { STORM } from "./steel";
 
@@ -44,7 +43,7 @@ const drawn = (
         [1, "#6a3fd0"],
       ],
     ),
-  ) + lit(flat(shape.heart, STORM.hot, 0.95), STORM.rune);
+  ) + flat(shape.heart, STORM.hot, 0.95);
 
 /** How it grows: its size at each stage. */
 const SIZE = [0.74, 0.88, 1.01] as const,

@@ -100,9 +100,11 @@ export function wearTailored(
   for (const [name, { under, over, keep }] of Object.entries(worn)) {
     const part = name as CreaturePart;
     const matrix = proportion(part);
+    const marks =
+      part === "head" && costume.headdress ? ' data-headdress="1"' : "";
     const placed = (art: string) =>
       art &&
-      `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;
+      `<g class="skin-accessory skin-tailored"${marks}><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;
     const kept = () => {
       if (keep === undefined) return layers[part];
       if (!keep) return "";

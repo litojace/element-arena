@@ -1,7 +1,7 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { plate, rivets, rune } from "../../armor/steel";
-import { lit } from "../../glow";
+import { livingLight } from "../../glow";
 import type { Weapon } from "../../armor/gauntlet";
 import type { Kit, TailorView } from "../../types";
 import { flame, IRON, LEATHER, MOLTEN } from "./iron";
@@ -38,7 +38,7 @@ const block = (k: Kit, stage: number) =>
       ],
     ),
   ) +
-  lit(line("M-21.4 -10V10", "#fff6d6", 2.2), IRON.rune) +
+  livingLight(line("M-21.4 -10V10", "#fff6d6", 2.2), IRON.rune) +
   rune(IRON, "M-14 -5L-8 -1L-10 4M12 -8L15 -2L12 3L16 8", 1.2) +
   plate(k, "band", "M-4.6 -12.4H5V12.4H-4.6Z", IRON, {
     span: [-5, -12, 5, 12],

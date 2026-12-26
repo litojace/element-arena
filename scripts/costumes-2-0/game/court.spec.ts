@@ -78,6 +78,9 @@ for (const court of ["frostbite-lake", "lantern-yard"])
       });
 
 test("cost", async ({ browser }) => {
+  // GRAPHICS=low|medium: another level than High.
+  const graphics = (process.env.GRAPHICS ?? "high") as
+    "high" | "medium" | "low";
   // Six fighters, whatever the group's size.
   const six = [0, 1, 2, 3, 4, 5].map((i) => WORN.skins[i % WORN.skins.length]!),
     rows: object[] = [];
@@ -96,10 +99,14 @@ test("cost", async ({ browser }) => {
         { mode: "ffa", court: "lantern-yard", ...wearing(six) },
         "polished",
         async (page) => {
-          rows.push({ version, round, ...(await frameCost(page)) });
+          rows.push({ graphics, version, round, ...(await frameCost(page)) });
           console.log(JSON.stringify(rows.at(-1)));
           writeFileSync(join(OUT, "cost.json"), JSON.stringify(rows, null, 2));
         },
-        { crops: crops[version], prepare: (page) => ask(page, version) },
+        {
+          graphics,
+          crops: crops[version],
+          prepare: (page) => ask(page, version),
+        },
       );
 });

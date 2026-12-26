@@ -20,6 +20,7 @@ import { wings } from "./wings";
  */
 export const ORACLE_PORCELAIN: TailoredCostume = {
   whole: true,
+  headdress: true,
   dress(view) {
     const { dir, stage } = view,
       back = dir === "up",

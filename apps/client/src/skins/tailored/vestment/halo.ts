@@ -1,5 +1,4 @@
 import { line } from "../../../champion-redesign/kit";
-import { lit } from "../glow";
 import { goldLine } from "./porcelain";
 
 /**
@@ -20,7 +19,7 @@ const ring = ({ x, y, rx, ry }: Halo) =>
 export const halo = (h: Halo, width = 3.6) => {
   const d = ring(h);
   return (
-    lit(line(d, h.light, width + 7, 0.4), h.light) +
+    line(d, h.light, width + 7, 0.4) +
     line(d, h.ink, width + 3.2) +
     goldLine(d, width - 0.6) +
     line(

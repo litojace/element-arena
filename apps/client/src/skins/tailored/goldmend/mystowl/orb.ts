@@ -1,5 +1,5 @@
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
-import { lit } from "../../glow";
+import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
 import { beads, goldRod, goldwork } from "../../vestment/porcelain";
 import { constellation, INK, WARE } from "./ware";
@@ -30,7 +30,7 @@ export const seeingOrb = (k: Kit, { dir, stage }: TailorView) => {
       )
       .join("");
   const ball =
-    lit(dot(0, 0, R + 5, R + 5, WARE.light, 0.3), WARE.light) +
+    livingLight(dot(0, 0, R + 5, R + 5, WARE.light, 0.3), WARE.light) +
     k.form(
       `M0 ${-R}A${R} ${R} 0 1 1 0 ${R}A${R} ${R} 0 1 1 0 ${-R}Z`,
       k.radial(

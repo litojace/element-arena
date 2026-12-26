@@ -18,3 +18,11 @@ export const lit = (
   index = 0,
 ) =>
   `<g class="lume" data-lume="${kind}" data-i="${index}" data-color="${color}">${art}</g>`;
+/**
+ * A Mythical's one living light: what its champion holds. Each light layer
+ * breaks the rig's batch, two more draws a fighter, so a Mythical has this one
+ * and paints all its others lit; and it breathes on High alone, painted lit
+ * like the others below it (battle-quality.ts, `livingLights`).
+ */
+export const livingLight = (art: string, color: string) =>
+  `<g class="lume" data-lume="pulse" data-i="0" data-living="1" data-color="${color}">${art}</g>`;

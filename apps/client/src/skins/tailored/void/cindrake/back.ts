@@ -13,7 +13,7 @@ import { lames, type Lame } from "../../armor/limbs";
 import { plate, rivets, rune } from "../../armor/steel";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import type { Kit, TailoredLayer, TailorView } from "../../types";
-import { CAPE, IRON, MOLTEN, smallFlame } from "./iron";
+import { CAPE, IRON, MOLTEN, flame } from "./iron";
 import { hub, wheel } from "./wheel";
 
 /** The cape, from Stage II: its hem eaten by fire, still smoldering. */
@@ -108,7 +108,7 @@ const flue = (k: Kit, name: string, dir: "round" | "side") => {
     );
   return (
     group(
-      smallFlame(k, `${name}f`, FIRE_AT_THE_MOUTH, [2, -24]),
+      flame(k, `${name}f`, FIRE_AT_THE_MOUTH, [2, -24]),
       `translate(${x} ${y})`,
     ) +
     plate(k, name, ribbon(spine), IRON, {
