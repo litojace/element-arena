@@ -55,22 +55,23 @@ const drawn =
 const pawOn = (
   { grip, points }: Held,
   raised: boolean,
-  back: 1 | -1,
+  out: 1 | -1,
 ): ClosedPaw => ({
   ...PAW,
   at: grip,
   lean: points + 90,
-  back,
-  wrist: raised ? [grip[0], grip[1] - 14] : [grip[0] - back * 2, grip[1] - 9],
+  wrist: raised ? [grip[0], grip[1] - 14] : [grip[0] - out * 2, grip[1] - 9],
   size: raised ? 1.3 : 1,
 });
 export const sword = ({ dir, arms }: TailorView): TailoredLayers => {
   const raised = arms === "raised";
   if (dir === "left") return { armR: { under: drawn(PROFILE[arms], raised) } };
   const front = raised ? RAISED : REST,
-    held = dir === "up" ? mirrored(front) : front;
+    held = dir === "up" ? mirrored(front) : front,
+    arm = dir === "up" ? "armL" : "armR";
   return {
-    [dir === "up" ? "armL" : "armR"]: closedOn(
+    [arm]: closedOn(
+      { dir, arm },
       pawOn(held, raised, dir === "up" ? -1 : 1),
       drawn(held, raised),
     ),

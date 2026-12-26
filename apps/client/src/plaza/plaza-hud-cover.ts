@@ -18,6 +18,19 @@ export interface CoverRect {
   y1: number;
 }
 
+/** A box in the window's pixels, as the DOM gives it. */
+export type WindowBox = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+/** That box over a canvas whose own is `origin`. */
+export const overCanvas = (
+  r: WindowBox,
+  origin: Pick<WindowBox, "left" | "top">,
+): CoverRect => ({
+  x0: r.left - origin.left,
+  y0: r.top - origin.top,
+  x1: r.right - origin.left,
+  y1: r.bottom - origin.top,
+});
+
 /**
  * A piece of HUD over the canvas: its selector, naming only boxes players
  * can see (a button, a pill, a toast), never a see-through container such
@@ -162,12 +175,7 @@ export function watchHudCovers(
       if (el === canvas) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
-      cached.push({
-        x0: r.left - origin.left,
-        y0: r.top - origin.top,
-        x1: r.right - origin.left,
-        y1: r.bottom - origin.top,
-      });
+      cached.push(overCanvas(r, origin));
     }
   }
   return {

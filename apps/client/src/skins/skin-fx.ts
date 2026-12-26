@@ -13,6 +13,8 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { crowdBurst } from "./crowd-burst";
+import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
 import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
@@ -67,6 +69,8 @@ export interface FxParticle {
   grow?: number;
   /** Share of its life spent fading in, so it never pops into view. */
   fadeIn?: number;
+  /** Share of its life at full strength, before it fades out. */
+  hold?: number;
   /** Colour at the end of its life (a ramp from `color`). */
   to?: number;
   /** Sideways drift in pixels, a slow sway like ash or dust in the air. */
@@ -87,6 +91,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
@@ -139,11 +146,23 @@ export interface FxContext {
   celebrating: boolean;
   /** The head hangs, its chin over the collar (a lost match's end). */
   chinDown?: boolean;
+  /** Why a scene of the skin's own doesn't begin with this move, if it
+   *  doesn't (own-scene.ts). */
+  sceneOut?: SceneOut;
+  /** How large a scene of the skin's own is drawn, from the floor it stands
+   *  on: smaller where the stage has less room over it (scene-framing.ts).
+   *  Unset: its own size. */
+  sceneSize?: number;
+  /** How long the fight has been on, seconds; 0 or unset outside one. A scene
+   *  that began late leaves then. */
+  fighting?: number;
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
+  /** Low graphics: a scene's objects themselves, without their extras. */
+  plain?: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
   /**
@@ -166,12 +185,30 @@ export interface FxContext {
    */
   rings?: RingSink;
   /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
+  /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the
    * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /**
+   * How much of the wearer itself shows this frame, 0 to 1, for a moment
+   * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
+   * bar are not part of it. Not called: the wearer shows whole.
+   */
+  showWearer?: (seen: number) => void;
+  /** How much of its own name and bar shows this frame, 0 to 1, for a scene
+   *  that stands past them. Not called: they show whole. */
+  showPlate?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;
@@ -530,6 +567,7 @@ export function drawSkinFx(
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  crowdBurst(ctx, art);
   // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
   // even on a defeated frame, and draw nothing then.
   if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
@@ -759,7 +797,8 @@ export function drawAnyParticle(
     const k = Math.min(1, p.age / p.life);
     const inK = p.fadeIn ? Math.min(1, k / p.fadeIn) : 1;
     // Ease the fade-out: full for most of its life, then gone smoothly.
-    fade = inK * (1 - k * k);
+    const out = Math.max(0, k - (p.hold ?? 0)) / (1 - (p.hold ?? 0));
+    fade = inK * (1 - out * out);
     p = {
       ...p,
       size: p.size * (1 + ((p.grow ?? 1) - 1) * k),

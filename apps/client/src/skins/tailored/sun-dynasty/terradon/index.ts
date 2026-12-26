@@ -29,20 +29,18 @@ const HELD = {
     foot: [62, 167],
     paw: [54.6, 154],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     top: [40, 137],
     foot: [63, 168],
     paw: [54.6, 156],
     wrist: [64, 141],
-    back: 1,
   },
 } as const;
 const arms = (view: TailorView) =>
   holding(
     guarded(view, bareArms(view), LEATHER, INK),
-    onStick(view.armsDir, HELD, PAW, (k, { top, foot }) =>
+    onStick(view, HELD, PAW, (k, { top, foot }) =>
       slungProp("mallet", mallet(k, { top, foot, ink: INK, wood: WOOD })),
     ),
   );

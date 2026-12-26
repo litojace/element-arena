@@ -25,20 +25,18 @@ const HELD = {
     foot: [64, 166],
     paw: [54, 150.6],
     wrist: [61, 139],
-    back: 1,
   },
   left: {
     top: [31, 118],
     foot: [64, 167],
     paw: [54.6, 153],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
 const arms = (view: TailorView) =>
   holding(
     bareArms({ ...view, dir: view.armsDir }),
-    onStick(view.armsDir, HELD, PAW, (_, { top, foot }) =>
+    onStick(view, HELD, PAW, (_, { top, foot }) =>
       slungProp("sounding-pole", soundingPole(top, foot, INK)),
     ),
   );

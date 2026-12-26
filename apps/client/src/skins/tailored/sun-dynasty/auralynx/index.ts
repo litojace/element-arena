@@ -6,7 +6,7 @@ import { pleated } from "../../pleats";
 import { holding } from "../../holding";
 import { slungProp } from "../../../modern-designs";
 import { LONG } from "../../hua-yun/middle-jacket";
-import { onOpenPalm } from "../../hua-yun/open-palm";
+import { onOpenPalm } from "../../open-palm";
 import { sash } from "../../hua-yun/sash";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { courtArms } from "../arms";
@@ -34,13 +34,13 @@ const sleeves = courtArms({
 });
 /** The toy stands on the palm, rolling outward. */
 const HELD = {
-  down: { palm: [46, 152], wrist: [61, 140], from: 1 },
-  left: { palm: [45, 153], wrist: [64, 139], from: 1 },
+  down: { palm: [46, 152], wrist: [61, 140] },
+  left: { palm: [45, 153], wrist: [64, 139] },
 } as const;
 const arms = (view: TailorView) =>
   holding(
     sleeves(view),
-    onOpenPalm(view.armsDir, HELD, PAW, (k, [x, y]) =>
+    onOpenPalm(view, HELD, { fur: PAW }, (k, [x, y]) =>
       slungProp("toy-mouse", toyMouse(k, [x, y + 1], INK, x < 100 ? 1 : -1)),
     ),
   );

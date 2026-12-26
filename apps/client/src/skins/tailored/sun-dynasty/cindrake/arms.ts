@@ -29,14 +29,12 @@ const HELD = {
     foot: [62, 165],
     paw: [54, 150],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     top: [35, 131],
     foot: [63, 164],
     paw: [54, 152.4],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
 /** How the feather goes on from there; in profile clear of the muzzle. */
@@ -55,7 +53,7 @@ const FEATHER = {
 export const arms = (view: TailorView): TailoredLayers =>
   holding(
     sleeves(view),
-    onStick(view.armsDir, HELD, PAW, (k, { top: [x, y], foot }) => {
+    onStick(view, HELD, PAW, (k, { top: [x, y], foot }) => {
       const way = x < 100 ? 1 : -1,
         side = sideOf(view.armsDir);
       return slungProp(

@@ -41,12 +41,11 @@ export const arms = (view: TailorView): TailoredLayers => {
   return holding(
     sleeves(view),
     inPawOut(
-      armsDir,
+      view,
       {
         fur: PAW,
         at: at(paw),
         lean: behind ? -45 : 45,
-        back: behind ? -1 : 1,
         wrist: at(wrist),
         size: 0.86,
       },

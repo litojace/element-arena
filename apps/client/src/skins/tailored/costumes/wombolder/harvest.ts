@@ -1,7 +1,7 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
-import { closedOn } from "../../closed-paw";
+import { closedOn, gripOf, type HandOf } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
 import type {
   Kit,
@@ -54,22 +54,21 @@ const drawn =
   (tool: Tool, held: Held, over = false) =>
   (k: Kit) =>
     slungProp(tool, DRAWN[tool](k, { ...held, over }));
-/** `back`: which side of the tool the back of the hand is on. */
 const closed = (
+  whose: HandOf,
   tool: Tool,
   held: Held,
   raised: boolean,
-  back: 1 | -1,
   over: boolean,
 ): TailoredLayer => {
   const [x, y] = held.at;
   return closedOn(
+    whose,
     {
       ...PAW,
       at: held.at,
       lean: held.turn,
-      back,
-      wrist: raised ? [x, y - 15] : [x - back * 5, y - 14],
+      wrist: raised ? [x, y - 15] : [x - gripOf(whose).knuckles * 5, y - 14],
       size: raised ? 1.35 : 1.22,
     },
     drawn(tool, held, over),
@@ -89,11 +88,29 @@ export const harvest = ({ dir, arms }: TailorView): TailoredLayers => {
   const held = FRONT[arms];
   return dir === "up"
     ? {
-        armL: closed("sickle", mirrored(held.sickle), raised, -1, true),
-        armR: closed("sheaf", mirrored(held.sheaf), raised, 1, true),
+        armL: closed(
+          { dir, arm: "armL" },
+          "sickle",
+          mirrored(held.sickle),
+          raised,
+          true,
+        ),
+        armR: closed(
+          { dir, arm: "armR" },
+          "sheaf",
+          mirrored(held.sheaf),
+          raised,
+          true,
+        ),
       }
     : {
-        armR: closed("sickle", held.sickle, raised, 1, false),
-        armL: closed("sheaf", held.sheaf, raised, -1, false),
+        armR: closed(
+          { dir, arm: "armR" },
+          "sickle",
+          held.sickle,
+          raised,
+          false,
+        ),
+        armL: closed({ dir, arm: "armL" }, "sheaf", held.sheaf, raised, false),
       };
 };

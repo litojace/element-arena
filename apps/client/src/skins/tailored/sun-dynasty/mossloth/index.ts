@@ -36,20 +36,18 @@ const HELD = {
     foot: [57, 174],
     paw: [51, 151.4],
     wrist: [60, 139],
-    back: 1,
   },
   left: {
     top: [29, 53],
     foot: [55, 174],
     paw: [50, 152],
     wrist: [63, 139],
-    back: 1,
   },
 } as const;
 const arms = (view: TailorView) =>
   holding(
     sleeves(view),
-    onStick(view.armsDir, HELD, PAW, (k, { top, foot }) =>
+    onStick(view, HELD, PAW, (k, { top, foot }) =>
       slungProp(
         "shade-fan",
         shadeFan(k, {
