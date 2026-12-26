@@ -21,7 +21,7 @@ RATE, secs, env, noise, fft_band, lowpass, echo, crackle, place = (
     ny.RATE, ny.secs, ny.env, ny.noise, ny.fft_band, ny.lowpass, ny.echo, ny.crackle, ny.place)
 
 # Gag 1's moments (story.ts G1).
-STOP, CURL, SHAKE, END = 0.8, 0.88, 2.48, 3.4
+BRAKE, STOP, BONK, BALL, ROLLED, SHAKE, LAUGH, END = 0.42, 0.62, 0.72, 0.8, 1.25, 2.38, 2.75, 3.3
 
 
 def tick(lo=1500, hi=6000, n=0.05, decay=0.012):
@@ -44,35 +44,48 @@ def main():
     fx = np.zeros((n, 2))
     table = []
     place(fx, ny.loop("new-year-fountain-loop", n), 0, 0.07)
-    # Coilemur's soft steps and the Quillpup's quick patter, till they stop.
+    # Coilemur's soft steps and the Quillpup's quick patter, till the brake.
     t = 0.04
-    while t < STOP:
+    while t < BRAKE:
         place(fx, thump(), t, 0.35, -0.1)
         t += 1 / 3.8
     t = 0.0
-    while t < STOP + 0.05:
+    while t < BONK - 0.02:
         place(fx, tick(2500, 8000, 0.035, 0.008), t, 0.25, 0.35)
         t += 0.085
-    table.append(("steps and patter", 0.0, "to the stop"))
-    # The stop short: a little scuff.
-    m = secs(0.18)
-    place(fx, fft_band(noise(m), 800, 5000) * env(m, 0.005, 0.06), STOP - 0.02, 0.35, 0.0)
-    table.append(("scuff, stop short", STOP - 0.02, ""))
-    # The curl: quills snapping up all round, a crisp rattle, and a "boing" squash.
-    m = secs(0.45)
-    rattle = crackle(m, 260, 1.4, 3000, 11000) * env(m, 0.004, 0.12)
+    table.append(("steps and patter (made here: new)", 0.0, "to the brake"))
+    # The skid: a scraping slide on the stones.
+    m = secs(STOP - BRAKE + 0.12)
+    sk = fft_band(noise(m), 1200, 7000) * np.minimum(1, np.arange(m) / secs(0.03)) * np.exp(-np.arange(m) / secs(0.2))
+    place(fx, sk, BRAKE, 0.45, -0.1)
+    table.append(("skid (made here: new)", BRAKE, "it brakes hard"))
+    # The bonk: a soft round boing off its tail.
+    m = secs(0.35)
     tt = np.arange(m) / RATE
-    boing = np.sin(2 * np.pi * (520 - 260 * np.minimum(1, tt / 0.2)) * tt) * env(m, 0.005, 0.09) * 0.35
-    place(fx, echo(rattle + boing, 0.5), CURL, 0.55, 0.3)
-    table.append(("quill rattle + squash (curl)", CURL, "it rolls into a spiky ball"))
-    # A little rock while curled: two soft taps of the ball on the stones.
-    for k, at in enumerate((CURL + 0.55, CURL + 1.05)):
-        place(fx, tick(600, 2500, 0.06, 0.02), at, 0.3, 0.3)
+    boing = np.sin(2 * np.pi * (330 + 140 * np.exp(-tt * 14) * np.sin(tt * 60)) * tt) * env(m, 0.003, 0.11)
+    place(fx, echo(boing + 0.6 * thump(0.35)[:m], 0.4), BONK, 0.6, 0.2)
+    table.append(("bonk boing (made here: new)", BONK, "it runs into the tail"))
+    # The pop into the ball: quills snapping up all round, a crisp rattle.
+    m = secs(0.4)
+    place(fx, crackle(m, 260, 1.4, 3000, 11000) * env(m, 0.004, 0.11), BALL, 0.5, 0.3)
+    table.append(("quill rattle (made here: new)", BALL, "it pops into its ball"))
+    # The roll and the rock: a soft rolling rumble, two little knocks.
+    m = secs(ROLLED - BALL)
+    place(fx, lowpass(noise(m), 500) * np.sin(np.linspace(0, np.pi, m)) * 0.6, BALL + 0.05, 0.35, 0.35)
+    for at in (ROLLED + 0.08, ROLLED + 0.4):
+        place(fx, tick(600, 2500, 0.06, 0.02), at, 0.3, 0.35)
+    table.append(("roll + rock knocks (made here: new)", BALL + 0.05, ""))
     # The shake-off: a rustling shiver, dying away.
     m = secs(0.85)
     sh = fft_band(noise(m), 1500, 9000) * (0.6 + 0.4 * np.sin(np.arange(m) / RATE * 2 * np.pi * 16)) * env(m, 0.02, 0.3)
     place(fx, sh, SHAKE, 0.32, 0.3)
-    table.append(("shake-off rustle", SHAKE, ""))
+    table.append(("shake-off rustle (made here: new)", SHAKE, ""))
+    # The heart: a soft chime (made here: new).
+    m = secs(0.6)
+    tt = np.arange(m) / RATE
+    chime = sum(np.sin(2 * np.pi * f * tt) / (i + 1) for i, f in enumerate((1318.5, 1975.5, 2637))) * env(m, 0.004, 0.18)
+    place(fx, echo(chime, 0.5), LAUGH + 0.05, 0.16, 0.0)
+    table.append(("heart chime (made here: new)", LAUGH + 0.05, "a heart rises"))
 
     song = ny.read_wav(song_path, song_from, END)
     if len(song) < n:

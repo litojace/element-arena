@@ -84,6 +84,9 @@ export async function makePet(skinId: string, seed: number) {
       x: number,
       y: number,
       size: number,
+      /** Only squash, roll and turn of its own drawing (no new art of the
+       * pet): a turn (radians) about its middle and a squash. */
+      extra: { rot?: number; sx?: number; sy?: number } = {},
     ) {
       advance(t, cue);
       const c = last ?? cue(t);
@@ -94,6 +97,13 @@ export async function makePet(skinId: string, seed: number) {
       const view = anim.view;
       g.save();
       g.translate(x, y - pose.lift * k);
+      if (extra.rot) {
+        // About its middle, half its height up.
+        g.translate(0, -40 * k);
+        g.rotate(extra.rot);
+        g.translate(0, 40 * k);
+      }
+      g.scale(extra.sx ?? 1, extra.sy ?? 1);
       if (pose.tilt) g.rotate(pose.tilt);
       g.scale(k * anim.face * pose.sx, k * pose.sy);
       g.translate(-50 - petStandX(skin, view), -92);
