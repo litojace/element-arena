@@ -23,10 +23,10 @@ const plateAbove = (character: CharacterId) =>
 
 /** The score and the line under it, or a raid's bars, as the last layout
  * measured them (hud-layout.ts, raid-ui.ts): nothing is measured here. */
-const topHud = (width: number, css: number): TopHud | null =>
+const topHud = (width: number, css: number): TopHud[] =>
   state?.raid
-    ? { left: 0, right: width, bottom: raidCameraHudBottom * css }
-    : badgeClear;
+    ? [{ left: 0, right: width, bottom: raidCameraHudBottom * css }]
+    : (badgeClear?.parts ?? []);
 
 /**
  * Show an ultimate's name over its caster's head (ult-callout.ts), in its

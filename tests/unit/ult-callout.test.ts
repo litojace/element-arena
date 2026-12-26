@@ -54,21 +54,32 @@ describe("the ultimate's name over its caster's head", () => {
   const score = { left: 200, right: 460, bottom: 50 };
 
   it("comes down under the score, whole, over its caster's plate", () => {
-    expect(calloutPlace({ x: 300, y: 60 }, size, 667, score).y).toBe(70);
+    expect(calloutPlace({ x: 300, y: 60 }, size, 667, [score]).y).toBe(70);
     // Lower on the court, or beside the score, it stays where it is.
     for (const over of [
       { x: 300, y: 185 },
       { x: 90, y: 60 },
     ])
-      expect(calloutPlace(over, size, 667, score)).toEqual(
+      expect(calloutPlace(over, size, 667, [score])).toEqual(
         calloutPlace(over, size, 667),
       );
   });
 
+  it("clears each part of the score by itself: the note under it is narrower", () => {
+    const note = { left: 280, right: 380, bottom: 90 };
+    // Under the score's end, past the note: only the score counts.
+    expect(calloutPlace({ x: 470, y: 100 }, size, 667, [score, note])).toEqual(
+      calloutPlace({ x: 470, y: 100 }, size, 667),
+    );
+    expect(calloutPlace({ x: 330, y: 100 }, size, 667, [score, note]).y).toBe(
+      note.bottom + 20,
+    );
+  });
+
   it("slides under the score as its caster walks there, and never jumps", () => {
-    let last = calloutPlace({ x: 90, y: 60 }, size, 667, score).y;
+    let last = calloutPlace({ x: 90, y: 60 }, size, 667, [score]).y;
     for (let x = 91; x < 400; x++) {
-      const { y } = calloutPlace({ x, y: 60 }, size, 667, score);
+      const { y } = calloutPlace({ x, y: 60 }, size, 667, [score]);
       expect(Math.abs(y - last)).toBeLessThanOrEqual(2);
       last = y;
     }

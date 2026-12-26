@@ -157,7 +157,7 @@ export function buildName(
       ? ornament(
           touch,
           "start",
-          -(13 + (touch.air ?? 0)) * k,
+          -(17 + (touch.air ?? 0)) * k,
           letterFoot - capHeight * 0.34,
           ORNAMENT_SCALE * k,
           -ORNAMENT_LEAN_DEG,

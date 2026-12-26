@@ -79,7 +79,7 @@ export const toWorld = (
 /** Room between the name and its caster's plate (CSS px). */
 export const PLATE_GAP = 3;
 
-/** The HUD at the screen's top, which is drawn over the name. */
+/** A part of the HUD at the screen's top, which is drawn over the name. */
 export interface TopHud {
   left: number;
   right: number;
@@ -88,26 +88,25 @@ export interface TopHud {
 
 /** The name's middle on the page: centered right above its caster's plate
  * (its top at `over`), moved in only so far that all of it stays in sight:
- * on the screen at the left, the right and the top, and under `hud`. */
+ * on the screen at the left, the right and the top, and under each of `hud`. */
 export function calloutPlace(
   over: { x: number; y: number },
   size: { width: number; height: number },
   viewWidth: number,
-  hud: TopHud | null = null,
+  hud: readonly TopHud[] = [],
 ) {
   const half = size.width / 2,
     x = calloutX(over.x, half, { x: 0, width: viewWidth }),
-    top = Math.max(over.y - PLATE_GAP - size.height, 0),
-    // Down no more than twice as far as it reaches in from the side: a
-    // caster walking under the score has its name slide, never jump.
-    inside = hud
-      ? Math.max(
-          0,
-          Math.min(x + half, hud.right) - Math.max(x - half, hud.left),
-        )
-      : 0,
-    down = Math.max(0, (hud?.bottom ?? 0) - top);
-  return { x, y: top + Math.min(down, 2 * inside) + size.height / 2 };
+    top = Math.max(over.y - PLATE_GAP - size.height, 0);
+  let down = 0;
+  for (const part of hud) {
+    // No more than twice as far as it reaches in from the side: a caster
+    // walking under the score has its name slide, never jump.
+    const inside =
+      Math.min(x + half, part.right) - Math.max(x - half, part.left);
+    down = Math.max(down, Math.min(part.bottom - top, 2 * inside));
+  }
+  return { x, y: top + down + size.height / 2 };
 }
 
 /** One ultimate's name on the page, from its cast until `remove`. */

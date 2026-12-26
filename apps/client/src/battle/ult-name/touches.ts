@@ -310,7 +310,7 @@ export const TOUCHES: Record<TouchId, Touch> = {
   // A chestnut, split open on its cream flesh, in its spiny burr.
   chestnut: {
     cut: CUTS.flame,
-    air: 6,
+    air: 8,
     ornament: [
       {
         d: "M21 -2C23 5 31 7 35 14C39 22 36 31 29 34C23 37 16 37 11 34C3 30 1 21 6 14C11 7 18 5 21 -2Z",
