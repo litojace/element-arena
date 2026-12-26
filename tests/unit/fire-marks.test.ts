@@ -14,6 +14,7 @@ import {
   BURNT_DENT,
   SCORCH,
   SINGED,
+  SINGED_STONE,
   blotsOn,
 } from "../../apps/client/src/floor-marks/looks/fire";
 import { viewOf, type MarkLook } from "../../apps/client/src/floor-marks/mark";
@@ -27,6 +28,7 @@ const LOOKS: [string, MarkLook][] = [
   ["a scorch", SCORCH],
   ["a burnt dent", BURNT_DENT],
   ["a singe", SINGED],
+  ["a singe on dark stone", SINGED_STONE],
 ];
 /** One frame of a mark of `look`, `age` seconds old. */
 function painted(look: MarkLook, age: number, plain = false) {

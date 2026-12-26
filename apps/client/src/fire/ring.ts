@@ -125,7 +125,11 @@ export function fireRing(fx: Fx, o: Ring) {
       x = o.x + Math.cos(a) * out,
       // The low fire lies before the flames it feeds.
       y = o.y + Math.sin(a) * out * o.squash + (low ? 2 : 0),
-      under = o.ceiling === undefined ? tall : y - o.ceiling,
+      runsAlong = low && side < 0.75,
+      turn = runsAlong ? ALONG * slopeAt(a) : leanAt(a),
+      // Turned, one of its ends stands higher than its middle.
+      lifted = (wide / 2) * Math.abs(Math.sin(turn)),
+      under = o.ceiling === undefined ? tall : y - lifted - o.ceiling,
       asked = room ? room(x, y) : 1,
       // One with little room sinks and fades; one under a ceiling stays under.
       stands = Math.min(tall * (0.35 + 0.65 * asked), under),
@@ -151,9 +155,9 @@ export function fireRing(fx: Fx, o: Ring) {
         alpha *
         smoothstep(0, DIES, left) *
         solidity(box, who, (y) => fx.depthAt(y)),
-      turn: low && side < 0.75 ? ALONG * slopeAt(a) : leanAt(a),
+      turn,
       depth,
-      low: low && side < 0.75,
+      low: runsAlong,
     });
   };
   const run = placesRound(o.r, fx.lavish ? RUN.apart : RUN.low),

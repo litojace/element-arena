@@ -165,9 +165,16 @@ export function blotsOn(
 }
 
 /** One lick's worth of soot, no more than a shade on the floor. */
-function singe(g: G, blot: Blot, seed: number, alpha: number, ash: boolean) {
-  softPatch(g, blot.r, seed, SOOT, 0.46, alpha, blot);
-  g.fillStyle(SOOT, 0.2 * alpha).fillPoints(
+function singe(
+  g: G,
+  blot: Blot,
+  seed: number,
+  dark: number,
+  alpha: number,
+  ash: boolean,
+) {
+  softPatch(g, blot.r, seed, SOOT, dark, alpha, blot);
+  g.fillStyle(SOOT, 0.42 * dark * alpha).fillPoints(
     torn(blot.r, seed + 7, 0.75, 32).map((p) => ({
       x: blot.x + p.x,
       y: blot.y + p.y,
@@ -176,9 +183,9 @@ function singe(g: G, blot: Blot, seed: number, alpha: number, ash: boolean) {
   );
   if (ash) drawAsh(g, blot, seed + 3, 4, 0.8 * alpha, 1);
 }
-/** Fire only ran over it: a light singe, along a strip, over a cone or in one
- * spot. */
-export const SINGED: MarkLook = {
+/** A light singe along a strip, over a cone or in one spot, `dark` at most in
+ * the middle of a patch. */
+const singed = (dark: number): MarkLook => ({
   life: 2,
   paint(g, m) {
     const { x, y, r, angle, long, spread, seed, alpha, plain } = m,
@@ -187,13 +194,17 @@ export const SINGED: MarkLook = {
       turned = [angle, spread].map((a) => a.toFixed(2)).join(":");
     lay(
       g,
-      `singed:${plain}:${lies}:${turned}:${way}`,
+      `singed${dark}:${plain}:${lies}:${turned}:${way}`,
       { x, y },
       alpha,
       (g, a) =>
         blotsOn({ r, angle, long, spread }, way * 23, plain).forEach(
-          (blot, i) => singe(g, blot, way * 67 + i * 11, a, !plain),
+          (blot, i) => singe(g, blot, way * 67 + i * 11, dark, a, !plain),
         ),
     );
   },
-};
+});
+/** Fire only ran over it. */
+export const SINGED = singed(0.24);
+/** The same on dark stone, where a light singe is not seen. */
+export const SINGED_STONE = singed(0.46);

@@ -1,7 +1,7 @@
 // What the Flame Ring leaves on the terrace: where its candles stood, the
 // floor is singed here and there, and is clean again soon after.
 import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
-import { SINGED } from "../../floor-marks/looks/fire";
+import { SINGED_STONE } from "../../floor-marks/looks/fire";
 import { viewOf } from "../../floor-marks/mark";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
@@ -64,10 +64,10 @@ export function drawSinged(
 ) {
   for (const { x, y, r, age, seed } of singedBy(ring, since, stage.low))
     if (stage.sees(x, y, r))
-      SINGED.paint(
+      SINGED_STONE.paint(
         stage.marks,
         viewOf(
-          { look: SINGED, x, y, r },
+          { look: SINGED_STONE, x, y, r },
           {
             seed,
             age,

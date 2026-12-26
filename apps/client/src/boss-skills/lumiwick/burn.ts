@@ -1,7 +1,7 @@
 // What Lumiwick's burning wax leaves in the terrace once it has gone out: seen
 // as the wax fades off it, and gone when every boss's marks are.
 import { RULES } from "@arena/shared";
-import { BURNT_DENT, SCORCH, SINGED } from "../../floor-marks/looks/fire";
+import { BURNT_DENT, SCORCH, SINGED_STONE } from "../../floor-marks/looks/fire";
 import { viewOf, type Mark } from "../../floor-marks/mark";
 import { AFTERMATH } from "../kit/aftermath";
 import { smooth } from "../kit/motion";
@@ -11,7 +11,7 @@ import type { Wax } from "./wax";
 
 export const BURN_LIFE = AFTERMATH;
 /** When it starts to fade (s): the wax over it is nearly gone by then. */
-const HOLDS = 0.8;
+const HOLDS = 1;
 /** How far out a pool scorches the floor, of its radius. */
 const SCORCHED = 0.84;
 
@@ -23,7 +23,7 @@ export function burnsOf({ x, y, tx, ty, radius: r }: Wax): Mark[] {
     dy = ty - y;
   return [
     {
-      ...{ look: SINGED, x, y, r },
+      ...{ look: SINGED_STONE, x, y, r },
       ...{ angle: Math.atan2(dy, dx), long: Math.hypot(dx, dy) },
     },
     // As far as the dive could hit a body.
