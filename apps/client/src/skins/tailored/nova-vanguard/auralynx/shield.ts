@@ -54,14 +54,20 @@ const WORN: Record<
   left: [61, 141, 0.7],
   up: [148, 141, 0.92],
 };
+/** On an arm that hangs before the rig turns it out. */
+const RAISED: typeof WORN = {
+  down: [63, 146, 0.92],
+  left: WORN.left,
+  up: [137, 146, 0.92],
+};
 /** Strapped round the forearm of the paw that does not strike. */
 export const armShield = ({
   dir,
   armsDir,
   arms,
 }: TailorView): TailoredLayers => {
-  if (arms === "raised") return {};
-  const [x, y, wide] = WORN[dir],
+  // In profile the arm it is on, the far one, stays where it is.
+  const [x, y, wide] = (arms === "raised" ? RAISED : WORN)[dir],
     drawn = (art: string) =>
       slungProp("shield", group(art, `translate(${x} ${y})`));
   if (armsDir === "up") return { armR: { under: () => drawn(back(16)) } };

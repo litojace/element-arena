@@ -74,21 +74,19 @@ const belt = (on: Drape, dir: RedesignView) => {
   const c = FRONT[dir],
     webbing = (v: number) =>
       smooth(
-        [-0.97, -0.7, -0.4, 0, 0.4, 0.7, 0.97].map((u): Pt => {
+        [-0.95, -0.7, -0.4, 0, 0.4, 0.7, 0.95].map((u): Pt => {
           const { x, y } = on.spot(u, v);
           return [x, y];
         }),
         false,
       );
-  const band = (color: string, wide: number, v = 147, shown = 1) =>
-    line(webbing(v), color, wide, shown).replace(
-      "<path",
-      '<path stroke-linecap="butt"',
-    );
+  // Cut square at its ends, which lie on the coat's own outline.
+  const band = (color: string, wide: number, v = 147) =>
+    `<path d="${webbing(v)}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linecap="butt"/>`;
   return (
     band(INK, 8.6) +
     band(INDIGO.base, 5.6) +
-    band(INDIGO.light, 1, 145.4, 0.8) +
+    band(INDIGO.light, 0.9, 145.4) +
     (dir === "up"
       ? ""
       : sewn(
