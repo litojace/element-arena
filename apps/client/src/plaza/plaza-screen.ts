@@ -6,6 +6,7 @@ import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
+import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
@@ -50,6 +51,8 @@ export interface PlazaScreenOptions {
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;
+  /** What Orb Ball sounds like (game-audio/pitch-audio.ts); none: silent. */
+  pitch?: PitchAudio;
   /** A Plaza quest paid coins (on the server): refresh the balance. */
   onCoins?(): void;
   /**

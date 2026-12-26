@@ -301,14 +301,10 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     const GROUNDS = ["voltkit", "wombolder", "shadopus"];
     const worn = [
       ...Object.keys(SKIN_ART).flatMap((skin) =>
-        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
-          // Standing, and with its ultimate going off.
-          [false, true].map((ultimate) => ({
-            champion: champions.find((c) => skin.startsWith(`${c}-`)),
-            skin: { skin, stage },
-            ultimate,
-          })),
-        ),
+        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
+          champion: champions.find((c) => skin.startsWith(`${c}-`)),
+          skin: { skin, stage },
+        })),
       ),
       // Every Aura, on the champions with the widest and the lowest ground.
       ...auras.flatMap((aura) =>
@@ -323,7 +319,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
       ...worn.map((wearer) => ({
         name: JSON.stringify(wearer),
         must: "aura" in wearer,
-        box: paint.boxOf(wearer),
+        box: paint.STILL_BOX,
         draw(behind: Side, front: Side) {
           for (const _ of paint.paintStillCosmetics(behind, front, wearer));
         },

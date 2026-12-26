@@ -12,6 +12,7 @@
  * purchase or an equip is what the screen shows afterwards.
  */
 import { raidRewardDescription, raidRewardName } from "../raid-words";
+import { ownSceneMark } from "./own-scene-mark";
 import { ownSceneIn, ownSceneNote } from "./own-scene-slot";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
@@ -187,8 +188,8 @@ export interface FitView extends PetsView {
   stage?: number;
   /** Boss frame stars shown on the stage (a preview only, never saved). */
   frameStars?: number;
-  /** The animation the stage plays ("ultimate": a Mythical's, at Stage III). */
-  action: "idle" | "entrance" | "victory" | "ultimate";
+  /** The animation the stage plays. */
+  action: "idle" | "entrance" | "victory";
   ownership: "all" | "owned" | "unowned";
   /** The Skins grid's order: rarest first (the default), or cheapest. */
   sort: "rarity" | "price";
@@ -224,6 +225,8 @@ export interface FitData {
   low?: boolean;
   /** Today's picks seen already (the NEW tag on Today goes). */
   seenDay?: string;
+  /** Skins' own scenes played already (own-scene-mark.ts). */
+  watched?: ReadonlySet<string>;
   /** A phone held sideways (max-height 500 px): Mythic Hall picks one
    * fighter at a time instead of the grid of all of them. */
   compact?: boolean;
@@ -405,7 +408,10 @@ function stageOf(id: string, view: FitView, d: FitData) {
   const worn = wornSkin(d.economy, view.champion);
   return worn?.skin === id ? worn.stage : reachedStage(id, d.economy);
 }
-/** The whole outfit on the stage: equipped things plus every try-on. */
+/**
+ * The whole outfit on the stage: equipped things plus every try-on, less the
+ * Entrance or Victory a skin tried on in the Shop plays its own instead of.
+ */
 export function stageOutfit(view: FitView, d: FitData) {
   const skinId = shownIn("champion", view, d);
   const skin: SkinLook | null = skinId
@@ -413,11 +419,30 @@ export function stageOutfit(view: FitView, d: FitData) {
     : null;
   const look: RaidLoadout = {};
   for (const [slot] of FIT_SLOTS) {
-    if (slot === "champion") continue;
+    if (slot === "champion" || showsSkinsOwn(slot, skinId, view, d)) continue;
     const id = shownIn(slot, view, d);
     if (id) look[slot] = id as never;
   }
   return { skin, look };
+}
+/**
+ * In the Shop, a skin tried on plays the Entrance and Victory it brings of
+ * its own, though a picked one would play in a match: the scene is part of
+ * what the player is deciding on. Not with the skin they already wear, and
+ * not while a piece for that slot, or a set with one, is what they tapped to
+ * see. The Wardrobe plays what a match will, and says so (own-scene-slot.ts).
+ */
+function showsSkinsOwn(
+  slot: WornSlot,
+  skin: string | null,
+  view: FitView,
+  d: FitData,
+) {
+  if (view.mode !== "shop" || !ownSceneIn(slot, skin)) return false;
+  if (skin === wornIn("champion", view, d)) return false;
+  const tapped = view.selected ?? "",
+    pieces = BUNDLE_BY_ID[tapped]?.items ?? [tapped];
+  return !pieces.some((id) => fitItem(id)?.slot === slot);
 }
 
 /** One change the Wardrobe would save. */
@@ -754,7 +779,7 @@ function stillFighter(
       `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
       svg,
     ),
-    { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
+    { champion, skin, aura: look.aura },
     // The piece whose button is pressed, as one still moment of it.
     action === "entrance" || action === "victory"
       ? { slot: action, id: look[action], skin: skin?.skin }
@@ -828,51 +853,35 @@ function stageMarkup(view: FitView, d: FitData) {
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
-  // A Mythical also shows its Stage III ultimate; a Legendary the motif
-  // its ultimate summons (docs/fashion-collections.md, "In a fight").
-  const worn = outfit.skin
-    ? CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity
-    : undefined;
-  const ultimateShown = worn === "mythical" || worn === "legendary";
-  // "Ultimate (Stage III)" is a Mythical's; a Legendary has no stages.
-  const ultimateTitle =
-    worn === "mythical"
-      ? t("fighters.play.ultimateTitle")
-      : t("fighters.when.ultimate");
   // Low's still fighter plays only what it wears or its skin brings: with
   // neither, the button would change nothing.
   const playable = (slot: "entrance" | "victory") =>
     !d.low ||
     bringsAny({ slot, id: outfit.look[slot], skin: outfit.skin?.skin });
-  const play = (
-    action: FitView["action"],
-    icon: "enter" | "sparkle" | "battle",
-    label: string,
-    title = label,
-  ) =>
-    button(label, {
+  const play = (slot: "entrance" | "victory", icon: "enter" | "sparkle") => {
+    const label = t(`fighters.slot.${slot}`),
+      own = ownSceneMark(
+        slot,
+        { skin: outfit.skin?.skin, worn: outfit.look[slot] },
+        d.watched,
+      );
+    return button(label, {
       size: "s",
       icon,
+      after: own?.mark,
       attrs: {
-        "data-fit-play": action,
-        "aria-pressed": String(view.action === action),
-        title,
+        "data-fit-play": slot,
+        "aria-pressed": String(view.action === slot),
+        "aria-label": own?.label,
+        title: own?.label ?? label,
       },
     });
+  };
   const animations = frameView
     ? ""
     : [
-        playable("entrance") &&
-          play("entrance", "enter", t("fighters.slot.entrance")),
-        playable("victory") &&
-          play("victory", "sparkle", t("fighters.slot.victory")),
-        ultimateShown &&
-          play(
-            "ultimate",
-            "battle",
-            t("fighters.when.ultimate"),
-            ultimateTitle,
-          ),
+        playable("entrance") && play("entrance", "enter"),
+        playable("victory") && play("victory", "sparkle"),
       ]
         .filter(Boolean)
         .join("");
@@ -947,9 +956,8 @@ function stageMarkup(view: FitView, d: FitData) {
   // only by its head: a Mythical's awakening stages (III / II / I). Only
   // then does a phone's stage stand the fighter left of the rail
   // (themes/poster/shop-stage.css); otherwise it stands in the middle. The
-  // stage picker alone decides it: a Legendary's Ultimate is a third icon
-  // in the corner above the head, and moved its fighter aside with no
-  // picker to make room for (owner, 15 Dec).
+  // stage picker alone decides it: Entrance and Victory are in the corner
+  // above the head (owner, 15 Dec).
   const tallRail = !!awaken;
   return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="${t("fighters.stage.label")}" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
 }

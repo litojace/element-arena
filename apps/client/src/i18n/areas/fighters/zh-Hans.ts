@@ -200,7 +200,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "{wins} 胜解锁",
   "fighters.stars.max": "已达最高等级。",
   "fighters.stars.clears": "{have}/{need} 次通关",
-  "fighters.play.ultimateTitle": "大招（阶段III）",
+  "fighters.play.own": "{slot}：这款皮肤自带专属动画，点击观看。",
   "fighters.yourLook": "我的造型",
   "fighters.yourLook.title": "回到你身上穿的造型",
   "fighters.state.equipped": "已装备",

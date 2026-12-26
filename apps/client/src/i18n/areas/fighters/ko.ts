@@ -200,7 +200,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "{wins}승에 해금",
   "fighters.stars.max": "최고 레벨 달성!",
   "fighters.stars.clears": "{have}/{need} 클리어",
-  "fighters.play.ultimateTitle": "궁극기 (III단계)",
+  "fighters.play.own": "{slot}: 이 스킨만의 연출이 있어요. 눌러서 보세요.",
   "fighters.yourLook": "내 룩",
   "fighters.yourLook.title": "지금 입은 룩으로 돌아가기",
   "fighters.state.equipped": "장착 중",

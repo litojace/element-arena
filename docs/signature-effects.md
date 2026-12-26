@@ -24,7 +24,13 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
    specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
-   140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
+   140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
+   is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
+   scenes: "dù đẹp nhưng chưa hoành tráng hơn legendary"). It is measured, not
+   argued: at its best moment a Mythical's scene covers at least 25% more
+   of the picture than any Legendary's of its kind (`tests/unit/covered-area.ts`, held by
+   `tests/unit/signature-effects.test.ts`). A new Mythical starts from that
+   number; a new Legendary that passes one makes the test fail.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
    shows one still picture of it, the moment its `still` names, fading in and
    out; so does Low's Wardrobe (docs/network-performance.md, section 31).
@@ -72,23 +78,48 @@ worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`).
 ## The Mythicals' own
 
 Each Mythical arrives and wins its own way, at every stage, in its champion's
-colours (`skins/mythic-moments/`; the owner's pick, 24 Dec 2026: "Duyệt cả
-bốn"):
+colours (`skins/mythic-moments/`; the owner's picks, 24 Dec 2026: "Duyệt cả
+bốn", and 25 Dec, for the grand ones they are now: "Bình B, còn lại A"):
 
-| Set         | Entrance                                                                                | Victory                                                                 |
-| ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Void Knight | a gate of black stone rises behind the knight, its runes light and the void turns in it | a greatsword drops out of a rift beside the knight and splits a slab    |
-| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open  | the pieces of a great plate fly in behind the halo, and gold mends them |
+| Set         | Entrance                                                                                                                                                  | Victory                                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Void Knight | a great gate of black stone rises behind the knight, chained shut to two standing stones; the chains burst and its doors swing open on the turning void   | a greatsword as tall as the scene drops out of a rift behind the knight; the floor splits and lesser blades shoot up to both sides |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open on a great gold-veined moon in its halo, banks of cloud and cranes | the pieces of a great plate come together behind the winner, gold mends them, and it opens like a flower of porcelain petals       |
 
-The sword's guard has a shape for each knight's crest. The jar is the one
-scene drawn over its own fighter: closed for about 0.4 s, inside the
-fighter's own ring. Its champion fades out as the belly closes and is back as
-it breaks (`seen`, told to the fight and the Plaza by `FxContext.showWearer`),
-so no ear or gill stands out beside a shut jar. A scene is a `MythicScene` (`scene.ts`): `length`,
-`still`, `draw` with its colours; `mythicScene(slot, art)` gives a
-skin's. `tests/unit/mythic-moments.test.ts` holds them under the name and the
-health bar, off the front of the winner's own ring, and still with Reduce
-motion.
+Each has a build-up, a great moment and an echo, in 2.6 s: inside the
+countdown and the shortest pause between rounds. The sword's guard has a shape
+for each knight's crest. The jar is the one scene drawn over its own fighter:
+it shuts at about 0.4 s and breaks at 0.92. Its champion fades out as the belly
+closes and is back as it breaks (`seen`, told to the fight and the Plaza by
+`FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
+
+**In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
+wider than it (a Legendary's too) plays on the whole panel: the stage grows
+over the list in 0.2 s and goes back as the scene ends, or at once on a tap or
+Escape (`screens/wide-stage.ts`), so the fighter keeps at least four fifths of
+its size. With Reduce motion the wide stage fades in. A new scene needs
+nothing for it: its `reach` says how wide it is
+(`tests/visual/wide-stage.spec.ts`).
+
+**Taller than the name.** The gate, the sword, the jar's moon and the plate stand past the
+height a scene may have (`CEILING`), so their wearer's own name and bar fade
+while they do (`plate`, told to the fight by `FxContext.showPlate`), and come
+back as the scene fades. Only that fighter's own, and never in a fight: a scene
+that began late (a player who came back mid-countdown) goes within 0.25 s of
+the fight's start and gives the name back (`playScene`, `FxContext.fighting`).
+Between the neighbours a scene has about 110 units to each side at the height
+of their names. Nothing is drawn over the fighters beside it.
+
+**In the Lobby** a scene that doesn't fit is framed by `lobby/scene-framing.ts`:
+the tabs over the fighter make way, the scene is drawn a little smaller from
+the floor it stands on, and the camera steps back at most to four fifths, so
+the fighter stays large. Its line waits until the scene is over.
+
+A scene is a `MythicScene` (`scene.ts`): `length`, `still`, `reach`, `draw`
+with its colours; `mythicScene(slot, art)` gives a skin's.
+`tests/unit/mythic-moments.test.ts` holds them clear of every name and health
+bar that shows, off the front of the winner's own ring, and still with Reduce
+motion; `tests/unit/scene-framing.test.ts` holds them whole in the Lobby.
 
 ## Checking one
 
@@ -178,8 +209,9 @@ longer than the fade out is no reason to go: it would only blink.
 scene: a skin's own stays out while one is worn in that slot, and keeps its
 small signs (its ring, runes, halo and sparks, a Legendary's landing at its
 feet). With nothing worn there, the skin's own plays whole. Each slot decides
-for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
-Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
+for itself, the same in a match, the Lobby, the Wardrobe, on the Plaza and with
+Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`); only the Shop's
+stage shows a skin tried on with its own (below).
 Until 25 Dec both played, and Goldmend's jar covered the flower it stood in
 (owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
 
@@ -196,6 +228,18 @@ that brings its own, the "none" choice of that slot is that scene, named
 (`fighters.scene.*`, six languages) and pictured (`art/scene-picture.ts`), and
 plays on the stage when picked; a piece picked instead says whose place it
 takes. A new scene needs its name there.
+
+**The Shop shows what a skin brings** (owner, 26 Dec 2026: "nên có indicator ở
+2 nút đó trong shop để người chơi biết bấm vào xem thử"). The stage's Entrance
+and Victory buttons carry a small play sign in the skin's rarity colour where a
+press plays its own scene (`screens/own-scene-mark.ts`), on every skin
+`ownScene` answers for, so a new one is marked by itself. It glows until that
+scene has been played once on the device: five soft breaths as the skin comes
+on, then a still light. In the Shop a skin tried on
+plays its own scene even for a player who wears a picked piece, since that is
+what they are deciding on; the skin they wear, and the Wardrobe, play the
+picked one, unmarked, as a match does (`stageOutfit`,
+`tests/unit/fitting-room.test.ts`, `tests/visual/own-scene-mark.spec.ts`).
 
 A scene a skin brings of its own (a Mythical's entrance and victory, a
 Legendary collection's victory) is treated as a worn one on every stage:

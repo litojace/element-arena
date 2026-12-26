@@ -170,12 +170,12 @@ export const plaza = {
   "plaza.folk.jogger": "Jogger",
   "plaza.folk.dancer": "Dancer",
   "plaza.folk.cafeRegular": "Café Regular",
-  "plaza.folk.photographer": "Photographer",
   "plaza.folk.sightseer": "Sightseer",
   "plaza.folk.sprinter": "Sprinter",
   "plaza.folk.striker": "Striker",
   "plaza.folk.winger": "Winger",
   "plaza.folk.captain": "Captain",
+  "plaza.folk.goalie": "Goalie",
   "plaza.coins": "+{coins} coins",
   "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 
@@ -203,7 +203,7 @@ export const plaza = {
   "plaza.feed.title": "Title earned: {title}",
   "plaza.toast.bookDone": "Fish book complete! The {title} title is yours!",
   "plaza.fx.goal": "GOAL!",
-  "plaza.toast.goal": "GOAL! You scored",
+  "plaza.aloud.goal": "GOAL! You scored",
   "plaza.feed.goal": "{name} scored a goal on the pitch",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "New record: {s} s!",
@@ -236,9 +236,6 @@ export const plaza = {
   "plaza.map.walking": "Walking to {place}",
 
   // Gift boxes.
-  "plaza.gift.hintTitle": "Gift boxes:",
-  "plaza.gift.hintFeed":
-    "{title} toss one for the players near you. You earn coins when they catch its orbs!",
   "plaza.gift.hintToast":
     "Toss gift boxes to players near you: you earn coins when they catch the orbs!",
   "plaza.gift.none":

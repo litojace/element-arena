@@ -50,7 +50,10 @@ import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
+import { frameScene, stepBack } from "./lobby/scene-framing";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
+import { ownScene } from "./skins/own-scene";
+import { viewportSize } from "./viewport-size";
 import { STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
@@ -908,7 +911,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
   let centreSkin: string | undefined;
-  const stageAside = mountStageAside(layer);
+  const stageAside = mountStageAside(
+    layer,
+    document.getElementById("hub-scenes"),
+  );
   const stillStage = mountStillStage();
   /** The middle fighter's still scenes, for its look and the settings now. */
   const dressStill = () => {
@@ -934,9 +940,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const showStill = (move: QuipMove, now: number) => {
     const slot = playedSlot(move);
     if (!slot || !stageIsStill()) return false;
-    const plays = stillStage.play(slot, (at) => {
+    const plays = stillStage.play(slot, (at, { tabsGo }) => {
       for (const { id, held } of middleScenes(move))
         stageAside.makeWay(id, at, { held });
+      if (tabsGo) stageAside.tabsGo(STILL_PIECE_S[slot]);
     });
     if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
     return plays;
@@ -958,23 +965,47 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const still = showStill(quip.move, now);
     if (options.reduced || reducedMotion()) return say();
     const effect = playedEffect(quip.move, centreWears),
-      ms = fighterMoveMs(quip.move, effect);
+      slot = playedSlot(quip.move),
+      own = slot && ownScene(slot, centreSkin, effect),
+      ms = fighterMoveMs(quip.move, effect, own),
+      // Where it stands at rest, before the camera moves.
+      at = rig?.stagePoint(),
+      framing =
+        own &&
+        at &&
+        frameScene(own, at, {
+          screen: viewportSize().width,
+          yours: true,
+          camera: true,
+        });
     if (!still) movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
-    if (rig?.play(quip.move, ms)) {
-      const at = rig.stagePoint(),
-        down = landing(quip.move, champion, centreWears?.victory, ms / 1000);
+    if (rig?.play(quip.move, ms, framing?.size)) {
+      const down = landing(
+        quip.move,
+        champion,
+        centreWears?.victory,
+        ms / 1000,
+      );
       speech.leap({
-        lands: down.at * 1000,
+        // A scene of its skin's own plays to its end before the line comes:
+        // the bubble hung over its best moment.
+        lands: (own?.length ?? down.at) * 1000,
         ends: ms,
         rise: down.rise * (at?.unit ?? 0),
+        clock: rig.clock,
       });
-      if (at)
+      if (at) {
         for (const { id } of middleScenes(quip.move))
           stageAside.makeWay(id, at, { clock: rig.clock });
+        if (own && framing) {
+          stepBack($("lobby-fighter"), at, framing, own.length, rig.clock);
+          if (framing.tabsGo) stageAside.tabsGo(own.length, rig.clock);
+        }
+      }
       return say();
     }
     say();
@@ -1194,8 +1225,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         : seatKeys[seat] === key
           ? seatRigs[seat]
           : undefined;
-      if (live?.play("wave", ARRIVAL_GREET_MS)) {
-        const at = live.stagePoint();
+      const own = ownScene("entrance", m.skin?.skin, entrance),
+        at = live?.stagePoint(),
+        size =
+          own &&
+          at &&
+          frameScene(own, at, {
+            screen: viewportSize().width,
+            yours: false,
+            camera: false,
+          }).size;
+      if (live?.play("wave", ARRIVAL_GREET_MS, size)) {
         if (at)
           for (const { id } of scenes)
             stageAside.friendArrives(id, at, { clock: live.clock });
