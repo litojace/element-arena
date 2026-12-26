@@ -1,7 +1,7 @@
 import { line, path, smooth, type Pt } from "../../../../champion-redesign/kit";
-import { HEADS } from "../../../../champion-redesign/plush/base";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { twistedCord } from "../../edging";
+import { headPast } from "../../round-head";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { INK, ROPE } from "./cloth";
 
@@ -66,14 +66,6 @@ const knot = ([x, y, turn]: readonly [number, number, number]) =>
     ROPE[0],
     ` stroke="${INK}" stroke-width="1.9"`,
   )}<path d="M-2.4 -5.4Q0.6 0 -2.4 5.4M2.4 -5.4Q5 0 2.4 5.4" fill="none" stroke="${ROPE[1]}" stroke-width="1.4"/></g>`;
-/** The head's outline in each view, `by` wider on both sides. */
-const headPast = (dir: RedesignView, by: number) => {
-  const wider = 1 + by / 43;
-  return HEADS[dir === "left" ? "muzzle" : "front"].replace(
-    /(-?[\d.]+) (-?[\d.]+)/g,
-    (_, x: string, y: string) => `${+(98 + (+x - 98) * wider).toFixed(1)} ${y}`,
-  );
-};
 /** It goes on round the head: cut where the head turns away, not ended there. */
 const round = (k: Kit, dir: RedesignView) => {
   const run = ROUND_BROW[dir];
