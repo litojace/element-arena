@@ -1,4 +1,5 @@
 import type { TailoredCostume } from "../types";
+import { ASTRABUN } from "./astrabun";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
 import { COILEMUR } from "./coilemur";
@@ -16,6 +17,7 @@ import { VOLTKIT } from "./voltkit";
 
 /** Wa no Kokoro, drawn anew for 2.0 (docs/wa-no-kokoro-references.md). */
 export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
+  "astrabun-wa-no-kokoro": ASTRABUN,
   "auralynx-wa-no-kokoro": AURALYNX,
   "cindrake-wa-no-kokoro": CINDRAKE,
   "coilemur-wa-no-kokoro": COILEMUR,
