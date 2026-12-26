@@ -91,12 +91,16 @@ const grown = (k: Kit, side: boolean) => {
     ? one("ca", 121, 26, 19) + one("cb", 128, 48, 14)
     : one("ca", 125, 30, 17) + one("cb", 132, 50, 13);
 };
-/** On the back of the cap, its number: one pick, as it is a crew of one. */
+/** On the back of the cap: topaz grown over a gold plate, as in its geode. */
+const BADGE = [
+  { x: -4, y: 7, tall: 13, half: 3.8, turn: -38 },
+  { x: 4, y: 7, tall: 13, half: 3.8, turn: 38 },
+  { x: 0, y: 8, tall: 20, half: 5.2, turn: 0 },
+] as const;
 const badge = (k: Kit) =>
   group(
     goldwork(k, "plate", "M-15 -9H15V9Q0 14 -15 9Z", [-14, -9, 14, 12]) +
-      line("M-7 4.6Q-2 -8 9 -4", INK, 3.4) +
-      line("M1 -5.6L4 8", INK, 2.6),
+      BADGE.map((one, i) => crystal(k, `badge${i}`, one, TOPAZ)).join(""),
     "translate(100 74)",
   );
 const brim = (k: Kit, dir: TailorView["dir"]) =>
