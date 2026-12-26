@@ -337,11 +337,28 @@
   height: 100cqh;
   aspect-ratio: auto;
 }
+/* So does a skin's own scene, which is as often wide (a ship, a pavilion) as
+   tall: its picture fits its outline to the box (cosmetic-fx-preview.ts). */
+.fit-room
+  :is(.ui-tile-art, .fit-slot-art, .fit-foot-art)
+  > .raid-cosmetic-preview[data-cosmetic^="own-"] {
+  width: 100cqw;
+  height: 100cqh;
+  aspect-ratio: auto;
+}
 /* A frame keeps room for its ring, ornaments and sparks (a tassel, a
    sweet, a planet hang outside the ring), on every side. */
 .fit-room .ui-tile[data-slot="frame"] .ui-tile-art > .raid-cosmetic-preview,
 .fit-room .fit-deal[data-slot="frame"] .fit-deal-art > .raid-cosmetic-preview {
   width: min(52cqw, 58cqh);
+}
+/* The slot's own square is the smallest (26 px on a phone): the most a
+   frame can fill with its crest and tassel whole (frame-reach.spec.ts). */
+.fit-room
+  .fit-slot[data-fit-slot="frame"]
+  .fit-slot-art
+  > .raid-cosmetic-preview {
+  width: min(57cqw, 57cqh);
 }
 
 /* ------------------------------------------------------- the catalogue */
@@ -373,6 +390,10 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 4px;
+}
+/* Clear of the chosen tile's frame, which stands out of the tile. */
+.fit-own-note {
+  margin-bottom: 8px;
 }
 .fit-warning {
   font-size: var(--fs-small);

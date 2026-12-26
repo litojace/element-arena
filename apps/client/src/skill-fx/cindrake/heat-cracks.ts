@@ -12,7 +12,7 @@ import {
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 
@@ -52,7 +52,7 @@ function walked(path: Been[], z: Zone, now: number) {
 }
 
 /** How far `p` is from `at` over the floor. */
-const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, (p.y - at.y) / SQ);
+const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, p.y - at.y);
 /** How many steps a gap is drawn in: it is cut at the edge by leaving out
  * those past it, so it never bends as the edge goes by. */
 const STEPS = 10;
@@ -287,7 +287,7 @@ function burning(g: G, z: Zone, progress: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(tones.deep, 0.13 + 0.08 * swell)
-      .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ, 56);
+      .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 56);
     cracks(
       fx,
       split.here,

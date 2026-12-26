@@ -455,19 +455,19 @@
 
 /* The trail's ambient motion loops for as long as it shows (owner, 21 Dec:
    "có hiệu ứng animation"; docs/ui-themes.md): the clouds, the birds, the
-   token's bob and the next stop's pulse, all fading, only transform and
-   opacity. The one endless rule tests/unit/ui-theme.test.ts allows here;
+   token's bob, the next stop's pulse and a ready chest's glow and lift
+   (story-chests.css), all fading, only transform and opacity. The one endless rule tests/unit/ui-theme.test.ts allows here;
    .is-still (Low graphics, Reduce motion) stops them all above. */
 :root[data-ui="poster"] .wt-view :is(.wt-clouds, .wt-birds, .wt-token-pin),
-:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after {
+:root[data-ui="poster"] .wt-view .wm-stop.is-next .wm-dot::after,
+:root[data-ui="poster"] .wt-chests .chest-art.is-ready > svg {
   animation-iteration-count: infinite;
 }
 
 /* The chapter's star chests (chest-bar.ts; docs/story-rewards.md): a slim
    bar over the sky under the masthead, fixed while the trail pans, so it
-   never passes over a stop. The stars fill it in gold (progress), each
-   chest still to win is gold (a prize), an opened one cream (got), the
-   picked one ringed in cream (chosen), as a picked stop is. The count is
+   never passes over a stop. The stars fill it in gold (progress); the
+   chests stand on it (story-chests.css), the picked one ringed in cream (chosen), as a picked stop is. The count is
    bare words (rule 4); the chests are buttons, 44 px each. */
 :root[data-ui="poster"] .wm-body > .wt-chests {
   position: relative;
@@ -479,7 +479,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 2px 0 0 4px;
+  /* Clear of the masthead's title, a ready chest's rays included. */
+  margin: 5px 0 0 4px;
 }
 :root[data-ui="poster"] .wt-chests-count {
   display: inline-flex;
@@ -498,10 +499,10 @@
 }
 :root[data-ui="poster"] .wt-chests-track {
   position: relative;
-  width: clamp(200px, 26vw, 320px);
+  width: clamp(240px, 32vw, 320px);
   height: 44px;
   /* Room on the right for the last chest, centred on the end. */
-  margin-right: 22px;
+  margin-right: 24px;
 }
 :root[data-ui="poster"] .wt-chests-track::before,
 :root[data-ui="poster"] .wt-chests-fill {
@@ -525,10 +526,10 @@
 }
 :root[data-ui="poster"] .wt-chest {
   position: absolute;
-  top: 0;
+  top: -2px;
   left: calc(var(--at) * 100%);
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   transform: translateX(-50%);
   display: grid;
   place-items: center;
@@ -538,41 +539,26 @@
   border-radius: 50%;
   cursor: pointer;
 }
-:root[data-ui="poster"] .wt-chest-art {
-  width: 32px;
-  height: 28px;
-  margin-top: -6px;
-  overflow: visible;
-  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.45));
+:root[data-ui="poster"] .wt-chest .chest-art {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  margin-left: -22px;
 }
-:root[data-ui="poster"] .wt-chest-art path {
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  fill: var(--gold);
+:root[data-ui="poster"] .wt-chests .is-ready > .chest-shine {
+  animation: chest-glow 1.6s ease-in-out alternate;
 }
-:root[data-ui="poster"] .wt-chest-art .wt-chest-band {
-  fill: none;
+:root[data-ui="poster"] .wt-chests .is-ready > .chest-body {
+  animation: chest-lift 1.6s ease-in-out alternate;
 }
-:root[data-ui="poster"] .wt-chest-art .wt-chest-lock {
-  fill: var(--paper);
-  stroke-width: 1.5;
-}
-:root[data-ui="poster"] .wt-chest-art.is-open path {
-  fill: var(--paper);
-}
-:root[data-ui="poster"] .wt-chest-art.is-open .wt-chest-mouth {
-  fill: var(--ink);
-}
-:root[data-ui="poster"] .wt-chest-art.is-open .wt-chest-glint {
-  fill: none;
-  stroke-width: 2.4;
-  stroke-linecap: round;
+/* Low graphics and Reduce motion: ready stands still in its glow. */
+:root[data-ui="poster"] .wt-view.is-still ~ .wt-chests .is-ready > svg {
+  animation: none;
 }
 :root[data-ui="poster"] .wt-chest b {
   position: absolute;
   left: 50%;
-  bottom: -1px;
+  bottom: 0;
   transform: translateX(-50%);
   color: var(--paper);
   font: 800 calc(11px * var(--text-scale, 1)) / 1 var(--font-body);
@@ -584,6 +570,12 @@
     0 0 0 3px var(--ink),
     0 0 0 6px var(--paper);
   background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+/* Inside its ring: a step smaller, on the same ground, so the last chest's
+   crest stays off the cream (tests/visual/story-trail.spec.ts). */
+:root[data-ui="poster"] .wt-chest.is-picked .chest-art {
+  transform: scale(0.86);
+  transform-origin: 50% 91%;
 }
 :root[data-ui="poster"] .wt-chest:focus-visible {
   outline: 3px solid var(--gold);
@@ -598,7 +590,7 @@
 @media (min-width: 1100px) and (min-height: 640px) {
   :root[data-ui="poster"] .wm-body > .wt-chests {
     gap: 16px;
-    margin-top: 8px;
+    margin-top: 14px;
   }
   :root[data-ui="poster"] .wt-chests-count {
     font-size: calc(18px * var(--text-scale, 1));
@@ -617,13 +609,14 @@
     height: 10px;
   }
   :root[data-ui="poster"] .wt-chest {
+    top: 0;
     width: 60px;
     height: 60px;
   }
-  :root[data-ui="poster"] .wt-chest-art {
-    width: 44px;
-    height: 38px;
-    margin-top: -8px;
+  :root[data-ui="poster"] .wt-chest .chest-art {
+    top: -7px;
+    width: 58px;
+    margin-left: -29px;
   }
   :root[data-ui="poster"] .wt-chest b {
     font-size: calc(14px * var(--text-scale, 1));

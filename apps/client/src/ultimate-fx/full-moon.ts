@@ -3,16 +3,18 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
+import { CRACKED } from "../floor-marks/looks/stone";
 import { TAU, ease, type FxKit, type G, type Shot } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
-import { SQ, floorRing, landingOf, type Pt } from "./solids";
+import { floorRing, landingOf, type Pt } from "./solids";
 
 /**
  * Astrabun · Full Moon: "Leap onto your aim with the whole moon." Its shadow
  * grows on the floor over the whole ground it will hit; in the last moment
  * the moon itself comes down, as wide as that ground, and lands as the blow
- * does, with everyone on it. It sits a beat, half in the floor, then the
- * floor takes it like milk takes a pebble: it goes under and rings run out.
+ * does, with everyone on it. It rests there a beat, a round full moon, then
+ * the floor takes it like milk takes a pebble: it goes under and rings run
+ * out.
  *
  * Coming down it passes behind everyone on that ground, and once it is there
  * they stand on it, shadows and rings and all: it never hides anyone. The
@@ -45,39 +47,19 @@ const CRATERS = [
   [0.12, 0.06, 0.08],
 ] as const;
 
-/** The outline of what shows of it, `deep` 0 whole to 1 under the floor. */
-interface Shown {
-  /** Half its width, how far it reaches up and how far down. */
-  w: number;
-  up: number;
-  down: number;
-}
-/** In the air a round ball; `sunk` 0.5 is half in the floor, 1 is under. */
-function shownOf(r: number, sunk: number): Shown {
-  if (sunk <= 0) return { w: r, up: r, down: r };
-  const depth = Math.max(0, sunk * 2 - 1),
-    w = r * Math.sqrt(Math.max(0, 1 - depth ** 2)),
-    into = Math.min(1, sunk * 2);
-  return {
-    w,
-    // Above the floor a dome, below it the line where the floor meets it.
-    up: w * SQ + (r - r * SQ) * (1 - depth),
-    down: w * (1 + (SQ - 1) * into),
-  };
-}
-const rimPoint = (c: Pt, s: Shown, a: number, k = 1): Pt => ({
-  x: c.x + Math.cos(a) * s.w * k,
-  y: c.y + Math.sin(a) * (Math.sin(a) < 0 ? s.up : s.down) * k,
-});
-const rim = (c: Pt, s: Shown, a0 = 0, a1 = TAU, inset = 0, n = 48) =>
+/**
+ * The radius of what shows of a moon of radius `r`, `under` the floor by 0
+ * (it rests on it) to 1 (gone): a round ball going into a flat floor shows a
+ * circle at every depth.
+ */
+const shownOf = (r: number, under: number) =>
+  r * Math.sqrt(Math.max(0, 1 - under ** 2));
+const rim = (c: Pt, r: number, a0 = 0, a1 = TAU, inset = 0, n = 48) =>
   Array.from({ length: n + 1 }, (_, i) => {
-    const k = i / n;
-    return rimPoint(
-      c,
-      s,
-      a0 + (a1 - a0) * k,
-      1 - inset * Math.sin(k * Math.PI),
-    );
+    const k = i / n,
+      a = a0 + (a1 - a0) * k,
+      out = r * (1 - inset * Math.sin(k * Math.PI));
+    return { x: c.x + Math.cos(a) * out, y: c.y + Math.sin(a) * out };
   });
 
 /** The moon where it is: lit from the upper left, shaded lower right. */
@@ -85,16 +67,16 @@ function moonBall(
   g: G,
   c: Pt,
   r: number,
-  sunk: number,
+  under: number,
   color: number,
   alpha = 1,
   dim = 0,
 ) {
-  const s = shownOf(r, sunk);
-  if (s.w < 2 || alpha <= 0) return;
+  const w = shownOf(r, under);
+  if (w < 2 || alpha <= 0) return;
   const body = mixColour(mixColour(CREAM, color, 0.05), DUSK, dim),
     shade = mixColour(ROSE, color, 0.3);
-  g.fillStyle(body, alpha).fillPoints(rim(c, s), true);
+  g.fillStyle(body, alpha).fillPoints(rim(c, w), true);
   // The shaded side in three soft steps, along the lower right.
   for (const [deep, share] of [
     [0.62, 0.13],
@@ -103,36 +85,36 @@ function moonBall(
   ])
     g.fillStyle(shade, share * alpha).fillPoints(
       [
-        ...rim(c, s, -0.75, 2.35, 0, 30),
-        ...rim(c, s, -0.75, 2.35, deep, 30).reverse(),
+        ...rim(c, w, -0.75, 2.35, 0, 30),
+        ...rim(c, w, -0.75, 2.35, deep, 30).reverse(),
       ],
       true,
     );
   for (const [u, v, size] of CRATERS) {
     // The floor's edge closes over a crater as the moon goes under.
     const far = Math.hypot(u, v) + size,
-      left = Math.min(1, Math.max(0, (s.w / r - far + size) / size));
+      left = Math.min(1, Math.max(0, (w / r - far + size) / size));
     if (left <= 0) continue;
     const cx = c.x + u * r,
-      cy = c.y + v * (v < 0 ? s.up : s.down) * (r / s.w),
-      w = size * r * 2 * left,
-      h = w * 0.8;
-    g.fillStyle(shade, 0.5 * alpha).fillEllipse(cx, cy, w, h, 22);
+      cy = c.y + v * r,
+      wide = size * r * 2 * left,
+      high = wide * 0.8;
+    g.fillStyle(shade, 0.5 * alpha).fillEllipse(cx, cy, wide, high, 22);
     g.fillStyle(mixColour(body, shade, 0.26), alpha).fillEllipse(
-      cx + w * 0.05,
-      cy + h * 0.08,
-      w * 0.84,
-      h * 0.8,
+      cx + wide * 0.05,
+      cy + high * 0.08,
+      wide * 0.84,
+      high * 0.8,
       22,
     );
     // The lip that faces the light: gone before the floor's edge is there.
-    const lip = Math.min(1, Math.max(0, (s.w / r - far) / 0.1));
+    const lip = Math.min(1, Math.max(0, (w / r - far) / 0.1));
     g.lineStyle(2, 0xffffff, 0.75 * alpha * lip).strokePoints(
       Array.from({ length: 9 }, (_, i) => {
         const a = 0.15 + (i / 8) * 1.4;
         return {
-          x: cx + (Math.cos(a) * w) / 2 + 1,
-          y: cy + (Math.sin(a) * h) / 2 + 1,
+          x: cx + (Math.cos(a) * wide) / 2 + 1,
+          y: cy + (Math.sin(a) * high) / 2 + 1,
         };
       }),
     );
@@ -140,19 +122,19 @@ function moonBall(
   // Light along its upper left, and its edge.
   g.fillStyle(0xffffff, 0.55 * alpha).fillPoints(
     [
-      ...rim(c, s, Math.PI + 0.1, 1.5 * Math.PI + 0.2, 0, 16),
-      ...rim(c, s, Math.PI + 0.1, 1.5 * Math.PI + 0.2, 0.09, 16).reverse(),
+      ...rim(c, w, Math.PI + 0.1, 1.5 * Math.PI + 0.2, 0, 16),
+      ...rim(c, w, Math.PI + 0.1, 1.5 * Math.PI + 0.2, 0.09, 16).reverse(),
     ],
     true,
   );
-  g.lineStyle(2.6, INK, 0.85 * alpha).strokePoints(rim(c, s), true);
+  g.lineStyle(2.6, INK, 0.85 * alpha).strokePoints(rim(c, w), true);
 }
 
 /** Its shadow, `k` 0 to 1 of the ground it hits, and the edge of that. */
 function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
   const g = fx.floorSolid,
     dark = mixColour(INK, color, 0.18);
-  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ);
+  g.fillStyle(color, 0.12).fillEllipse(at.x, at.y, r * 2, r * 2);
   // A shadow sharpens as what casts it comes near.
   for (const [wide, share] of [
     [1, 0.16],
@@ -160,19 +142,12 @@ function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
     [0.85, 0.2],
   ]) {
     const w = r * wide * k;
-    g.fillStyle(dark, share + 0.08 * k).fillEllipse(
-      at.x,
-      at.y,
-      w * 2,
-      w * 2 * SQ,
-    );
+    g.fillStyle(dark, share + 0.08 * k).fillEllipse(at.x, at.y, w * 2, w * 2);
   }
   floorRing(g, at, r, 6, INK, 0.5);
   floorRing(g, at, r, 3, mixColour(color, 0xffffff, 0.3), 1);
 }
 
-/** How deep it lies where it landed: half in the floor. */
-const PRESSED = 0.5;
 /**
  * The moon on its way down, `k` 0 to 1 of the fall. With Reduce motion
  * nothing falls: it fades in where it will lie.
@@ -186,7 +161,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     // Before the rocks behind that ground, behind everyone on it, and never
     // over whoever it flies past.
     g = fx.stand(
-      standHidingNoOne(fx.fighters(), at.y - r * SQ, {
+      standHidingNoOne(fx.fighters(), at.y - r, {
         left: c.x - ball,
         right: c.x + ball,
         top: c.y - ball,
@@ -212,7 +187,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     g,
     c,
     ball,
-    still ? PRESSED : 0,
+    0,
     color,
     still ? smoothstep(0.15, 1, k) : smoothstep(0, 0.3, k),
     still ? 0.6 : 0.6 * smoothstep(0.6, 1, k),
@@ -276,6 +251,8 @@ export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
 
 /** It lands, sits a beat, and sinks; with Reduce motion it fades instead. */
 const SITS = 1150;
+/** How long the floor it broke is seen: under the moon, and a while on (s). */
+const BROKEN = 3.4;
 /** With no wind-up (Harvest Moon) it still comes down, this quickly (ms). */
 const DROP = 100;
 export function moonLands(
@@ -291,12 +268,13 @@ export function moonLands(
     at = { x, y };
   fx.ultimate(color, 850);
   fx.shake(320, 0.01);
+  fx.mark({ look: CRACKED, x, y, r, life: BROKEN });
   // Moon dust thrown out along its edge, and flecks of its crust.
   for (let i = 0; i < 14; i++) {
     const aa = (i * TAU) / 14,
       from = {
         x: x + Math.cos(aa) * r * ROUND,
-        y: y + Math.sin(aa) * r * ROUND * SQ,
+        y: y + Math.sin(aa) * r * ROUND,
       };
     fx.burst({
       ...from,
@@ -342,32 +320,29 @@ export function moonLands(
       sink = smoothstep(0.34, 0.86, k),
       stays = fx.reduced ? 1 - smoothstep(0.55, 1, k) : 1,
       // Pressed in by the blow, and back up a little.
-      press = PRESSED + 0.09 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
-      // Into the floor in the first 0.04 s: it never turns flat in one frame.
-      sunk = fx.reduced
-        ? PRESSED
-        : (press + (1 - press) * sink) *
-          smoothstep(-0.02, 0.04, (ms - drop) / 1000);
+      press = 0.18 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
+      under = fx.reduced ? 0 : press + (1 - press) * sink;
     fx.essential(() => {
       // The ground it hit, at its real edge, as the blow lands.
       const lit = 1 - smoothstep(0.04, 0.3, k);
       floorRing(fx.floorSolid, at, r, 5, CREAM, lit);
     });
-    const s = shownOf(r * ROUND, sunk);
-    // The hollow round it, dark where the floor goes in.
+    const shows = shownOf(r * ROUND, under);
+    // What it presses into the floor, dark on the side away from the light:
+    // it rests there, it doesn't float.
     for (const [wide, share] of [
-      [1.12, 0.16],
-      [1.05, 0.24],
+      [1.1, 0.18],
+      [1.04, 0.28],
     ])
       g.fillStyle(
         INK,
         share * stays * (1 - smoothstep(0.8, 0.95, k)),
-      ).fillEllipse(x + 4, y + 5, s.w * 2 * wide, s.w * 2 * SQ * wide);
+      ).fillEllipse(x + 3, y + 6, shows * 2 * wide, shows * 2 * wide, 48);
     moonBall(
       g,
       at,
       r * ROUND,
-      sunk,
+      under,
       color,
       stays,
       0.6 * (1 - smoothstep(0.06, 0.32, k)),
@@ -384,7 +359,7 @@ export function moonLands(
       milkRing(
         g,
         at,
-        s.w + (r - s.w) * ease(kk),
+        shows + (r - shows) * ease(kk),
         7 * (1 - kk) + 2,
         color,
         smoothstep(0, 0.2, kk) * (1 - kk),

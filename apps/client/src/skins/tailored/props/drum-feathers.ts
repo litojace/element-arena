@@ -35,7 +35,7 @@ const plume = (k: Kit, { root, lean, bow: bent, long }: Plume, i: number) => {
     k.form(
       vane,
       k.linear(
-        "plume",
+        `plume${i}`,
         [0, 0, 0, -long],
         [
           [0, VANE.deep],
@@ -119,11 +119,8 @@ export function bronzeBand(k: Kit, { top, bottom }: BronzeBand) {
   );
 }
 
-/**
- * The Lạc bird as the drums show it in flight: a long straight beak, a crest
- * streaming back, one broad wing and a fanned tail. It flies to the left.
- */
-export const lacBird = (k: Kit, [x, y]: Pt, size: number) => {
+/** Cuts a piece of the bird, cast in bronze. */
+const casting = (k: Kit) => {
   const fill = k.linear(
     "lac",
     [0, -14, 0, 12],
@@ -133,8 +130,15 @@ export const lacBird = (k: Kit, [x, y]: Pt, size: number) => {
       [1, BRONZE.deep],
     ],
   );
-  const cast = (d: string) =>
+  return (d: string) =>
     path(d, fill, ` stroke="${BRONZE.ink}" stroke-width="1.7"`);
+};
+/**
+ * The Lạc bird as the drums show it in flight: a long straight beak, a crest
+ * streaming back, one broad wing and a fanned tail. It flies to the left.
+ */
+export const lacBird = (k: Kit, [x, y]: Pt, size: number) => {
+  const cast = casting(k);
   return group(
     // Its tail, its far crest, then the body from the beak back.
     cast("M10 0L27 -5.6L28.4 0L27.4 6L10 3.6Z") +
@@ -151,6 +155,40 @@ export const lacBird = (k: Kit, [x, y]: Pt, size: number) => {
       ) +
       dot(-10, -0.8, 1.7, 1.7, BRONZE.ink) +
       dot(-10, -0.8, 0.8, 0.8, "#fff3cf"),
+    `translate(${x} ${y}) scale(${size})`,
+  );
+};
+/**
+ * The same bird flying at whoever looks: its beak down the middle, a wing
+ * spread evenly on either side and its crest over its head.
+ */
+export const lacBirdHeadOn = (k: Kit, [x, y]: Pt, size: number) => {
+  const cast = casting(k);
+  const wing =
+    cast(
+      "M2 -3Q9 -14.6 26.6 -17.6Q27 -13.4 24 -10.4Q24 -6.6 20 -4.4Q18.6 -1 14 .4Q8 4 2 3Z",
+    ) +
+    line(
+      "M5 -3Q12 -11.4 22.6 -14.6M6.4 -.6Q13 -6.6 20.6 -8.8M8 1Q12.6 -2 16.4 -3",
+      BRONZE.ink,
+      1,
+      0.8,
+    );
+  return group(
+    cast("M-2.8 -4Q-2.4 -11 0 -15Q2.4 -11 2.8 -4Z") +
+      wing +
+      group(wing, "scale(-1 1)") +
+      cast(
+        "M0 -7Q4.4 -6.6 4.4 -1Q4.2 3.4 2.6 5.4Q0 7.4 -2.6 5.4Q-4.2 3.4 -4.4 -1Q-4.4 -6.6 0 -7Z",
+      ) +
+      path(
+        "M-2.7 2.4Q0 .2 2.7 2.4L0 17Z",
+        BRONZE.lit,
+        ` stroke="${BRONZE.ink}" stroke-width="1.5"`,
+      ) +
+      line("M0 4.4V12", BRONZE.ink, 0.9, 0.7) +
+      dot(-2.7, -1.4, 1.1, 1.3, BRONZE.ink) +
+      dot(2.7, -1.4, 1.1, 1.3, BRONZE.ink),
     `translate(${x} ${y}) scale(${size})`,
   );
 };

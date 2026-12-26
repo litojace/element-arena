@@ -9,7 +9,6 @@ import { standHidingNoOne } from "./fighter-spots";
 import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import {
-  SQ,
   floorArc,
   floorBand,
   floorRing,
@@ -114,7 +113,7 @@ function plan(
 ) {
   fx.floorSolid
     .fillStyle(color, (0.1 + 0.14 * k) * shown)
-    .fillEllipse(x, y, r * 2, r * 2 * SQ);
+    .fillEllipse(x, y, r * 2, r * 2);
   grooves(fx, x, y, r, color, k, shown);
   // The edge of what it hits, whole from the first moment.
   floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7 * shown);
@@ -187,7 +186,7 @@ const LETS_BY = { flat: 20, whole: 62 };
 function standsAt(feet: readonly Pt[], p: Pt) {
   let near = Infinity;
   for (const at of feet)
-    near = Math.min(near, Math.hypot(at.x - p.x, (at.y - p.y) / SQ));
+    near = Math.min(near, Math.hypot(at.x - p.x, at.y - p.y));
   return smoothstep(LETS_BY.flat, LETS_BY.whole, near);
 }
 
@@ -518,7 +517,7 @@ function standing(fx: Fx, { held: m, age, gone }: Moment<Maze>) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, 0.12 * (1 - gone) + flush)
-      .fillEllipse(x, y, r * 2, r * 2 * SQ);
+      .fillEllipse(x, y, r * 2, r * 2);
     floorRing(fx.floorSolid, { x, y }, r, 4, PALE, lit);
   });
   // Its plan stays until the walls stand on it.

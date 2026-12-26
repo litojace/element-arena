@@ -11,17 +11,37 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
 | Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
-| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a fireworks victory, a motif per champion and a star trail                                                                                                                                                  |
+| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                                                                             |
 | Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                                                                |
 | Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                                                                           |
-| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail                                                                                                         |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                                                                      |
 | Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                                                                            |
-| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail                                                                                               |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                                                                        |
 | Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                                                                 |
 | Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
 | Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
 | Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
+
+## The rarity ladder
+
+A skin's rank has to be readable at a glance, in the Shop and in a match: a
+prettier skin still fits its place (owner, 25 Dec 2026: "dù đẹp hơn nhưng nhớ
+design phù hợp theo ranking nha"). Mythical > Legendary > Epic > Rare > Common,
+and a lower one never outshines a higher one beside it.
+
+| Rarity    | What it wears                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common    | The champion in other colors; nothing worn                                                                                                                                           |
+| Rare      | One well-cut garment and one accessory, in good cloth with real folds. No light, and no effects beyond the dash trail it has                                                         |
+| Epic      | A full outfit with headwear or a held thing, two materials, and one ornament that catches the eye; at most a small, still shine                                                      |
+| Legendary | A full tailored costume with headwear and a held or back piece, rich materials and pattern, and a motif of its own for the ultimate. The 2.0 Hồn Việt costumes are the mark to match |
+| Mythical  | A whole transformation in three stages, with living light, a halo or a back piece, and scenes of its own. Only here                                                                  |
+
+Drawing work, layers and texture area climb the same ladder, so a Rare stays the
+lightest. Before a wave of new costumes is drawn, put one champion in a skin of
+each rank side by side, at Shop size and at battle size
+(`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
 
 ## Line weight
 
@@ -221,7 +241,7 @@ glow (`VANGUARD_LOOK`) colours its trail, skills and signature. Crests that
 are part of the champion stay (Cindrake, Lumoth, Halcyra, Glacelle,
 Pangrove), and champions keep their own weapons. On top of its signature
 effect, each suit has its own hero landing (a column of its light behind it, a ground ring, motes of
-its motif) and victory (a fan of stars behind its head); both summon its
+its motif) and victory (armour plates lock into a crest behind it); both summon its
 motif. Epics have neither. Legendary has no Mythic Trial or Awakening.
 Migration `20261118100000_legendary_skins_and_skin_sets.sql` allows the
 rarity and moves the 18 suits to it; owners keep theirs.
@@ -241,8 +261,9 @@ forward; the admiral's bicorne shows its end. Things worn on one side keep
 their side from behind, and things on the face never show from behind.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
-anchor that drops beside them and bites the ground, and win with a treasure
-chest that springs open behind them, doubloons flying up off the face.
+anchor that drops beside them and bites the ground, and win with their
+ship: it surfaces out of a bank of cloud behind them and its two sails fill
+(`legend-victories/sky-ship.ts`).
 
 | Champion  | Captain             | Signature                       |
 | --------- | ------------------- | ------------------------------- |
@@ -297,7 +318,7 @@ colours below).
 | Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows                 |
 
 Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus wear tailored
-costumes on the 2.0 bodies (see Tailoring for the 2.0 bodies below); the rest
+costumes on the 2.0 bodies ([costume-tailoring.md](costume-tailoring.md)); the rest
 are still drawn the older way, as are those six on a champion in version 1's
 body.
 
@@ -315,8 +336,9 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
 - Landing: the face of a Đông Sơn bronze drum (its 14-ray sun inside rings)
   lights up under the feet, spreads and fades, with a burst of mai and đào
   petals behind.
-- Victory: three paper lanterns rise one after another behind the champion,
-  swaying, as petals fall.
+- Victory: the pavilion of the water puppets (thủy đình) rises out of its
+  pond behind the champion, its lanterns light, a lotus opens and chú Tễu
+  pops up to wave.
 - Ultimate: the champion's own motif pops in for 1.9 s (star lanterns
   circling, Thánh Gióng's bamboo, floating lotus lamps, a Vovinam lotus
   ring, a string of Hội An lanterns, a spinning nón quai thao, the returned
@@ -375,13 +397,13 @@ written words: every mark is a pattern (lightning fret, seigaiha waves,
 hemp leaf, snow rings, sakura, plum blossom).
 
 The signature effects (`epic-signature-fx.ts`, table `wa`, and its moments
-in `HERITAGE`, the data-driven table the language sets share):
+in `legend-moments/wa-no-kokoro.ts`):
 
 - Landing: paper chochin pop up one after another in a ring round the feet,
   on a gold ring of light that spreads and fades, with a puff of sakura.
-- Victory: a hanabi: a rocket climbs, then a chrysanthemum of gold and
-  sakura bursts behind the champion, its trails drooping like a willow,
-  and a smaller burst to one side.
+- Victory: a hanabi: a rocket climbs, then a weeping willow of gold opens
+  behind the champion's head and hangs round it, a cherry blossom at the
+  end of its branches (`legend-victories/willow-rain.ts`).
 - Ultimate: the champion's own motif for 1.9 s (a thundercloud and bolt, a
   great taiko pulsing, three carp streamers, koban coins, fireflies, the
   Milky Way, a gold crescent, a lantern parade, meshing gears, swimming
@@ -430,8 +452,8 @@ gold and a tassel.
 
 Signature effects (`epic-signature-fx.ts`, table `han`, and its entry in
 `HERITAGE`): a landing on a bojagi (a patchwork wrapping cloth in the five
-colours) that unfolds under the feet; a victory of three white sangmo
-ribbons whirling up behind, with confetti in the five colours; a trail of
+colours) that unfolds under the feet; a victory of silk cords tied into a
+great maedeup knot, its tassels swinging; a trail of
 five-colour confetti; aura marks as blue, red and yellow squares; and a
 motif per champion on the ultimate (a sangmo ribbon, peonies, a float on a
 ripple, a board break, silk lanterns, an ink stroke, a stone tower,
@@ -477,8 +499,8 @@ clasp is a red Chinese knot round a jade disc.
 
 Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 `HERITAGE`): a landing on a red paper-cut window flower opening under the
-feet; a victory of a golden silk dragon weaving up behind in an S as red
-and gold sparks fall; a red-and-gold spark trail; aura marks as eight-point
+feet; a victory of a silk dance dragon that chases its pearl round the
+winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
 of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
@@ -523,8 +545,9 @@ only the mariachi wears one, and every figure is busy at its craft.
 
 Signature effects (`epic-signature-fx.ts`, table `mex`, and its entry in
 `HERITAGE`): a landing in a ring of marigolds that bloom one after another
-round the feet; a victory of three strings of papel picado unfurling
-across behind as confetti falls; a trail of marigold petals; aura marks as
+round the feet; a victory of papel picado on a line between two ribboned
+poles in pots of marigolds, as confetti falls
+(`legend-victories/paper-flags.ts`); a trail of marigold petals; aura marks as
 marigolds in orange and pink; and a motif per champion on the ultimate (a
 castillo wheel, an alebrije spiral, a trajinera, a serenata of notes,
 monarchs, lotería cards, Talavera plates, a marigold path, the champion's
@@ -592,8 +615,9 @@ is a figure of its own (`modern-designs.ts` for five of them,
 | Mossloth  | Woodstock Folk  | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
-one on the Walk of Fame while two spotlights sweep behind. Victory: three
-fireworks rise behind and burst into rings of red, white and blue. Moving: a
+one on the Walk of Fame while two spotlights sweep behind. Victory:
+fireworks open as five-pointed stars at the champion's sides, red, blue and
+white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 
@@ -748,106 +772,9 @@ marks an Epic never has, so its price shows on the fighter itself:
 
 ## Tailoring for the 2.0 bodies
 
-A tailored costume is drawn on the 2.0 body itself, in the body's own art
-units, so its lines, light and scale are the champion's. The first six are
-Hồn Việt's Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus (25 Dec
-2026; `tailoredSkins()` lists them all). Start the next one
-from this kit (`apps/client/src/skins/tailored/`), not from zero:
-
-| File                                 | Its job                                                             |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| `types.ts`, `wear.ts`                | What a costume is; putting its pieces on the champion's layers      |
-| `bodice.ts`, `armhole.ts`            | The garment's front or back, and how a sleeve joins it              |
-| `sleeve.ts`                          | A sleeve along the arm's own spine, resting or raised               |
-| `fabric.ts`, `folds.ts`, `pleats.ts` | Silk, cotton and hemp; folds, hems, seams, the head's shade; pleats |
-| `drape.ts`                           | Where a print or a stitch lands on cloth that goes round a body     |
-| `glow.ts`, `ribbon.ts`, `props/`     | What gives light; flying ribbons; hats, lamps, masks, iron, silver  |
-| `costumes/<champion>/`               | One costume: only how it is cut                                     |
-| `preview.ts`, `index.ts`             | Which skins wear one, and asking for the drawing from before        |
-
-**Cut**
-
-- **Begin with the real garment.** Look up how it is cut, closed and worn, and
-  what each piece is called, before you draw. The cut is what tells one region
-  from another at phone size; the embroidery only confirms it.
-- **No ink above the armpit.** The outline starts at the armpit, from nothing,
-  and runs round the hem to the other one (`openShoulders`). Above it bodice
-  and sleeve share one plain color (`shoulderCloth`), and only a seam in the
-  cloth's own shade joins them. A line across the shoulder or chest reads as a
-  sleeve laid on top.
-- **A second cloth over the same bodice** (a sash across the chest, a
-  yoke) has no line of its own above the armpit either: fill it with the
-  cloth's plain color there (`plainCloth`).
-- **A wing is an arm.** Mystowl's gown ends in a cap on each wing, drawn on
-  the wing's own layer and marked `onTheWing` (`skins/carry-strap.ts`), so
-  that it moves with the wing and isn't taken for a thing on the back.
-- What lies on the shoulders (flaps, a cloud collar) goes on the `shoulder`
-  layer from the front and the side, and the costume says `onShoulders`, or the
-  game doesn't draw that layer though every still picture does. From behind
-  there is no such layer: draw it with the garment on `body`.
-- A hat worn round the champion's own crest says `ownCrest`.
-- **A sleeve leaves only the paw** of the champion's own arm (`keep`), or fur
-  shows at the armhole.
-- **A hem is an edge with a thickness** (`hem`): a turned band, lit along its
-  fold, with a thin shade under it. It goes round the body, so it bows down in
-  front, and prints follow it (`drape`).
-- **Front, side and back are one garment.** Draw the three together. The right
-  view is the left one mirrored, so write nothing for it.
-- **What is see-through needs its own ground.** Glacelle's fin melts into the
-  body at its root; over dark cloth the jacket and the far sleeve showed
-  through. A patch of the same ice lies behind it (`nearRoot`).
-
-**Headwear.** Fit it in the side view first ("A hat is worn", below). A brim or
-band crosses the brow above the eyes; big ears come out beside or behind it.
-Put the shade it throws, its strap and its ribbons on the head's own layer,
-and only the hat on `flame`.
-
-**Back pieces.** From behind they lie over the garment and its collar. Show
-what holds them on: a cord, a ribbon or a sash, seen from every side. A set in several colors
-changes sides from behind: Shadopus's yellow flag is on the viewer's left in
-front and on the right from the back. In
-profile, whatever hangs in front goes behind the near arm: scarf ends drawn
-over it hid the arm that casts.
-
-**Held things**
-
-- Choose the paw the champion does not cast or draw its weapon with.
-- A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
-  (`skins/free-paw.ts`), which keeps that paw low.
-- Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the
-  head and the body hide at most 40% of it.
-- Something large is easier on the back than in a paw: both arms stay free.
-- Draw a bolder version for a fight (`small`): the same shape and colors, less
-  detail. The Lobby and the Shop keep the whole one.
-
-**What each trick costs.** Measured with six fighters, the CPU slowed 4x. A
-costume may take 194,036 px of texture and half a second more loading than the
-one it replaces.
-
-| Trick                        | Cost, and what to do                                                             |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| A glowing piece (`lit`)      | One more texture for its part, for each kind and turn: use one kind a part       |
-| Clips, masks and gradients   | Slow to decode: prefer plain shapes, and keep one soft edge where it shows       |
-| A wide piece on a small part | The part's whole texture grows: put it on the head's or the body's               |
-| Another drawing by stage     | Drawn again each time: a costume is the same at all three stages                 |
-| The right view               | Nothing: the rig shows the left's pictures flipped (`animation/mirrored-art.ts`) |
-
-Only these costumes' glow layers leave out what is never seen
-(`animation/light-copies.ts`). Every skin's was tried (25 Dec 2026, c71cc224)
-and taken back: only 7% less time to load the lights, about 24 ms a skin.
-
-**Checking one**
-
-- `scripts/costumes-2-0/before-after.ts`: front, side and back beside the drawing
-  it replaces, at any zoom.
-- `scripts/champion-redesign/cost.ts` (`COST_SKIN`, `COST_UNTAILORED`): texture
-  area and size of the drawing.
-- `scripts/costumes-2-0/game/`: a real court, the Lobby, the Shop, a match's
-  results and loading time (`CHAMPIONS=cindrake,mystowl` for some).
-- Paint on the face is named in `tests/visual/face-worn.ts`; the eyes stay
-  clear of it all the same.
-- After any change to a drawing, measure its crops again
-  (`scripts/rig-bounds/`) and commit the result.
+A costume drawn on the 2.0 body itself, in the body's own art units: how to cut
+one, the kit it is made with, the files it touches and its checks are in
+[costume-tailoring.md](costume-tailoring.md).
 
 ## Legendary headwear and props
 

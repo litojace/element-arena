@@ -11,7 +11,7 @@ import {
   type FireTones,
 } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, floorArc, onRing } from "../../ultimate-fx/solids";
+import { floorArc, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 import { charcoal, type Lump } from "./charcoal";
@@ -63,12 +63,12 @@ function rakedOut(z: Zone): Coal[] {
 function bed(fx: Fx, z: Zone, tones: FireTones, warm: number, alpha: number) {
   const g = fx.ground,
     r = z.radius;
-  g.fillStyle(BED, 0.5 * alpha).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
+  g.fillStyle(BED, 0.5 * alpha).fillEllipse(z.x, z.y, r * 2, r * 2, 56);
   g.fillStyle(tones.deep, 0.3 * warm * alpha).fillEllipse(
     z.x,
     z.y,
     r * 1.66,
-    r * 1.66 * SQ,
+    r * 1.66,
     40,
   );
   for (let i = 1; i <= 4; i++) {

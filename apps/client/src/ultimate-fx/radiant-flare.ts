@@ -66,7 +66,7 @@ function pullEdge(
     const a = (i / n) * TAU + turn,
       p = (k: number, d: number) => ({
         x: x + Math.cos(a + k) * r * d,
-        y: y + Math.sin(a + k) * r * d * SQ,
+        y: y + Math.sin(a + k) * r * d,
       });
     line.through(
       [0, 0.25, 0.5, 0.75, 1].map((q) => p(0.19 * q, 1 - 0.04 * q * q)),
@@ -255,7 +255,7 @@ function windup(
   gathered(fx, { x, y }, k, 1);
   fx.floorSolid
     .fillStyle(color, 0.08 + k * (WOUND - 0.08))
-    .fillEllipse(spot.x, spot.y, a.radius * 2, a.radius * 2 * SQ);
+    .fillEllipse(spot.x, spot.y, a.radius * 2, a.radius * 2);
   pullEdge(fx, spot.x, spot.y, a.radius, color, now / 1400, 0.4 + 0.5 * k);
   // The lantern gathers over it, its wings still shut.
   lantern(
@@ -403,9 +403,9 @@ function lureFloor(
     // What the wind-up lit makes way for the light.
     fx.floorSolid
       .fillStyle(color, WOUND * (1 - shown) * pulls)
-      .fillEllipse(x, y, radius * 2, radius * 2 * SQ)
+      .fillEllipse(x, y, radius * 2, radius * 2)
       .fillStyle(GOLD, (0.1 + k * 0.16) * told)
-      .fillEllipse(x, y, burst * 2, burst * 2 * SQ);
+      .fillEllipse(x, y, burst * 2, burst * 2);
     pullEdge(fx, x, y, radius, color, tick / 1400, 0.85 * pulls);
     floorEdge(
       fx,
@@ -421,7 +421,7 @@ function lureFloor(
         d = burst * (1.24 - k * 0.22),
         p = (da: number, dd: number) => ({
           x: x + Math.cos(a + da) * (d + dd),
-          y: y + Math.sin(a + da) * (d + dd) * SQ,
+          y: y + Math.sin(a + da) * (d + dd),
         }),
         scale = [
           p(0, -12),
@@ -486,7 +486,7 @@ function hungLantern(
     smallMoth(
       fx,
       x + Math.cos(a) * d,
-      floor + Math.sin(a) * d * SQ,
+      floor + Math.sin(a) * d,
       18 + (floor - y - 24) * t * t,
       Math.sin(tick / 55 + i * 2),
       look,
@@ -577,9 +577,7 @@ function burstOpen(
     fx.glow(x, y, r * 0.9, GOLD, 0.35 * come * (1 - k), true);
     // All it hits lights up at the hit: the wings unfold inside it.
     fx.essential(() => {
-      fx.floorSolid
-        .fillStyle(GOLD, 0.3 * gone)
-        .fillEllipse(x, y, r * 2, r * 2 * SQ);
+      fx.floorSolid.fillStyle(GOLD, 0.3 * gone).fillEllipse(x, y, r * 2, r * 2);
       floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
     });
     // Over it, the edge and the light of the lure go: one turns to the other.
@@ -587,8 +585,8 @@ function burstOpen(
       lureFloor(fx, hung, stays, stays, stays);
       hungLantern(fx, hung, 1, stays, fx.reduced ? stays : 1 - tornBy(t));
     }
-    mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
-    mothBody(fx.floorSolid, x, y, r * 0.93 * out, look, 0.92 * gone, SQ);
+    mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone);
+    mothBody(fx.floorSolid, x, y, r * 0.93 * out, look, 0.92 * gone);
     if (fx.lavish) scraps(fx, { x, y }, top, k, gone * tornBy(t));
     if (!fx.reduced) lanternFills(fx, x, top, t);
   });

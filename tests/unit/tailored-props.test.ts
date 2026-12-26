@@ -1,3 +1,4 @@
+import { holding } from "../../apps/client/src/skins/tailored/holding";
 import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import type { Mood } from "../../apps/client/src/creature-design";
@@ -11,6 +12,9 @@ import {
   POLE,
   slungCandle,
 } from "../../apps/client/src/skins/tailored/costumes/voltkit/lantern";
+import { definitions } from "../../apps/client/src/champion-redesign/kit";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { lacBirdHeadOn } from "../../apps/client/src/skins/tailored/props/drum-feathers";
 import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
 
@@ -249,6 +253,74 @@ describe("Tidefin's lamp and blade", () => {
   });
 });
 
+describe("Terradon's returned sword", () => {
+  const sword = (dir: "down" | "left" | "up", arms: "rest" | "raised") => {
+    const layer = dir === "up" ? "armL" : "armR";
+    const art = creatureSvgRenderer(
+      "terradon",
+      dir,
+      "normal",
+      { skin: "terradon-hon-viet", stage: 1 },
+      false,
+      arms,
+    )(layer, CANVAS);
+    const [, x, y, turn] =
+      /data-prop="sword"><g transform="translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+)\)/.exec(
+        art,
+      )!;
+    return { x: Number(x), y: Number(y), turn: Number(turn) };
+  };
+  it("is in the same paw from behind, as high and as far out", () => {
+    const front = sword("down", "rest"),
+      back = sword("up", "rest");
+    expect(back.x).toBeCloseTo(200 - front.x, 1);
+    expect(back.y).toBeCloseTo(front.y, 1);
+  });
+  it.each([
+    // Level, out from the body: upright once the arm is out to the side.
+    ["down", 0],
+    ["up", 180],
+    // Down and ahead: ahead of the face once the arm is, never behind it.
+    ["left", 135],
+  ] as const)("stays in the paw that strikes: %s", (dir, along) => {
+    const { turn } = sword(dir, "raised");
+    expect(Math.abs(Math.abs(turn) - along)).toBeLessThan(12);
+  });
+});
+
+describe("a closed paw", () => {
+  const LAYER = { down: "armR", up: "armL" } as const;
+  const arm = (dir: "down" | "up") =>
+    creatureSvgRenderer("terradon", dir, "normal", {
+      skin: "terradon-hon-viet",
+      stage: 1,
+    })(LAYER[dir], CANVAS);
+  const placesIn = (art: string) => ({
+    cuff: art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
+    sword: art.indexOf('data-prop="sword"'),
+    toes: art.lastIndexOf("-toes)"),
+  });
+  it("holds the sword over the cuff, its toes over the hilt, from the front", () => {
+    const { cuff, sword, toes } = placesIn(arm("down"));
+    expect(cuff).toBeGreaterThan(0);
+    expect(sword).toBeGreaterThan(cuff);
+    expect(toes).toBeGreaterThan(sword);
+  });
+  it("has the sword beyond hand and cuff from behind, no toes over it", () => {
+    const { cuff, sword, toes } = placesIn(arm("up"));
+    expect(sword).toBeGreaterThan(0);
+    expect(cuff).toBeGreaterThan(sword);
+    expect(toes).toBe(-1);
+  });
+  it("covers what a sleeve has and keeps the sleeve", () => {
+    const { armR } = holding(
+      { armR: { over: () => "sleeve " } },
+      { armR: { over: () => "held" } },
+    );
+    expect(armR?.over?.({} as never)).toBe("sleeve held");
+  });
+});
+
 describe("the crucible's light on Hellforge's face", () => {
   const head = (dir: "down" | "left" | "right" | "up", mood: Mood) =>
     creatureSvgRenderer("cindrake", dir, mood, {
@@ -268,5 +340,34 @@ describe("the crucible's light on Hellforge's face", () => {
         expect(svg).not.toContain("under the mouth");
       }
     expect(head("up", "normal")).not.toContain("-f-fm");
+  });
+});
+
+describe("the Lạc bird on Halcyra's brow", () => {
+  // It once lay across the brow in profile, one wing on one side.
+  it("is the same on both sides of the middle, seen from the front", () => {
+    // Not its eyes: an ellipse is read as two opposite corners only.
+    const points = [
+      ...shapesOf(lacBirdHeadOn(definitions("t"), [100, 56], 1.2)),
+    ]
+      .filter((shape) => shape.length > 2)
+      .flat();
+    expect(points.length).toBeGreaterThan(40);
+    const lonely = points.filter(
+      ([x, y]) =>
+        !points.some(([px, py]) => Math.hypot(px - (200 - x), py - y) < 0.2),
+    );
+    expect(lonely).toEqual([]);
+  });
+  it("shows its wing tips past the crown from behind, and no head", () => {
+    const layer = (part: CreaturePart, dir: "down" | "up") =>
+      creatureSvgRenderer("halcyra", dir, "normal", {
+        skin: "halcyra-hon-viet",
+        stage: 1,
+      })(part, CANVAS);
+    const WING = 'd="M2 -3Q9 -14.6';
+    expect(layer("head", "down")).toContain(WING);
+    expect(layer("head", "up")).not.toContain(WING);
+    expect(layer("earFar", "up")).toContain(WING);
   });
 });

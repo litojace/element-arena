@@ -8,7 +8,7 @@ import { TAU, ease, hash, type G } from "../fx-kits";
 import { CREAM, GOLD, glitter, healPlus } from "../fx-bits/light";
 import { clamp01, pop } from "../skins/fx-timing";
 import { hold, type Moment } from "./held";
-import { SQ, floorArc, leaf, type Pt } from "./solids";
+import { SQ, leaf, discArc, type Pt } from "./solids";
 
 /**
  * Sunbara · Sunlink: "Link your sun to the ally nearest your aim." A slim
@@ -308,7 +308,7 @@ function sunflower(fx: Fx, at: Pt, open: number, turn: number) {
 /** Linked to itself: the little suns roll round the flower instead. */
 function sunsRound(fx: Fx, at: Pt, open: number, now: number) {
   if (open <= 0.1) return;
-  floorArc(fx.ground, at.x, at.y, 58, 0, TAU, 3, ORANGE, 0.5 * open);
+  discArc(fx.ground, at.x, at.y, 58, 0, TAU, 3, ORANGE, 0.5 * open);
   const suns = [0, 1, 2]
     .map((i) => now / 700 + (i * TAU) / 3)
     .sort((p, q) => Math.sin(p) - Math.sin(q));

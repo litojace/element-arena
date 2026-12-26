@@ -5,7 +5,7 @@ import { flutter } from "../../fx-bits/feather";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash } from "../../fx-kits";
 import { MIND } from "../../ultimate-fx/mind-maze";
-import { SQ, floorRing, onRing, type Pt } from "../../ultimate-fx/solids";
+import { floorRing, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 
 /**
@@ -16,7 +16,9 @@ import type { MoveFx } from "../move";
  */
 const LASTS = 0.85,
   /** Seconds to the edge. */
-  ROLLS = 0.26;
+  ROLLS = 0.26,
+  /** Seconds its edge stays drawn, going: it pushes once, and is over. */
+  EDGE = [0.14, 0.36] as const;
 
 /** The roll is uneven, as weather is: its tufts are one of these sizes. */
 const PUFFS = [0.62, 0.95, 1.3] as const;
@@ -59,13 +61,14 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
       out = fx.reduced ? 1 : ease(Math.min(1, t / ROLLS)),
       alpha =
         smoothstep(-0.03, fx.reduced ? 0.12 : 0.03, t) *
-        (1 - smoothstep(0.5, 1, k));
+        (1 - smoothstep(0.5, 1, k)),
+      edge = alpha * (1 - smoothstep(...EDGE, t));
     fx.essential(() => {
       fx.ground
-        .fillStyle(mixColour(color, MIND.violet, 0.4), 0.18 * alpha)
-        .fillEllipse(x, y, a.radius * 2 * out, a.radius * 2 * SQ * out, 56);
-      floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * alpha);
-      floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, alpha);
+        .fillStyle(mixColour(color, MIND.violet, 0.4), 0.18 * edge)
+        .fillEllipse(x, y, a.radius * 2 * out, a.radius * 2 * out, 56);
+      floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * edge);
+      floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, edge);
     });
     // Whole to the end: it goes by fading, never by shrinking to specks.
     const size = 13 * (0.45 + 0.55 * out);

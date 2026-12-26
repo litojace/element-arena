@@ -108,6 +108,7 @@ describe("tailored costumes behind their preview switch", () => {
         for (const stage of [1, 2, 3]) {
           const worn = costume.dress({
             dir,
+            facing: dir,
             armsDir: armsDrawnAs(championOf(skin), dir),
             arms: "raised",
             stage,
@@ -131,6 +132,7 @@ describe("tailored costumes behind their preview switch", () => {
         for (const stage of [1, 2, 3]) {
           const worn = tailoredFor(skin)!.dress({
             dir,
+            facing: dir,
             armsDir: armsDrawnAs(id, dir),
             arms,
             stage,

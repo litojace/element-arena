@@ -259,6 +259,12 @@ export const wornLayers = new Set<string>();
 export const holdsUp = new Set<string>();
 /** The ears, by texture key, that come out in front of a hat. */
 export const earsOverHat = new Set<string>();
+/** What the rig must know of a layer, read from its drawing. */
+function noteLayer(key: string, svg: string) {
+  if (WORN.test(svg)) wornLayers.add(key);
+  if (isHeldUp(svg)) holdsUp.add(key);
+  if (isNearEar(svg)) earsOverHat.add(key);
+}
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -281,9 +287,7 @@ function asset(
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
-  if (WORN.test(svg)) wornLayers.add(key);
-  if (isHeldUp(svg)) holdsUp.add(key);
-  if (isNearEar(svg)) earsOverHat.add(key);
+  noteLayer(key, svg);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -630,7 +634,8 @@ function borrows(
     { box: b } = partLayout(id, part, other, look),
     { x, y } = partLayout(id, part, dir, look),
     ownKey = rigKey(id, dir, part, suffix);
-  if (worn) wornLayers.add(ownKey);
+  // It has no picture of its own, but the rig asks about it all the same.
+  noteLayer(ownKey, own);
   mirroredArt.set(ownKey, {
     key: rigKey(id, other, part, suffix),
     width: b[2],

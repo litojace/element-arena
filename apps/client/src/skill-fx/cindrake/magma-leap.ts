@@ -204,7 +204,7 @@ function erupts(
       const shows = 1 - smoothstep(0.18, 0.4, t);
       fx.floorSolid
         .fillStyle(tones.body, 0.2 * shows)
-        .fillEllipse(x, y, r * 2, r * 2 * SQ, 56);
+        .fillEllipse(x, y, r * 2, r * 2, 56);
       floorEdge(
         fx,
         x,
