@@ -490,7 +490,7 @@ const lines: Lines<typeof shop> = {
     "シンセウェイヴのグリッド毛並み、マゼンタのスキル、ピクセルのヒット火花",
   "shop.skin.voltkit-arc-unit": "アークユニット",
   "shop.skin.voltkit-arc-unit.text":
-    "クロームに金の塗装、Vフィンのヘッドセット、アークコアの首輪とジェットパック",
+    "配達ロボ：稲妻つきのクリーム色ヘルメット、胸は郵便受け、手には満タンの電池",
   "shop.skin.voltkit-stormcrown": "ストーム・レヴナント",
   "shop.skin.voltkit-stormcrown.text":
     "紫の稲妻がはぜる黒鋼。雷の冠と、ゴーグルとスカーフを守る喉当て",
@@ -510,7 +510,7 @@ const lines: Lines<typeof shop> = {
     "鍛冶屋のゴーグルと溶けた金属。ヒットで金床の火花",
   "shop.skin.cindrake-reactor": "リアクター",
   "shop.skin.cindrake-reactor.text":
-    "赤い装甲、炎用のクロームのトサカフィン、リアクターコア",
+    "ボイラーロボ：煙突つきの真ちゅうヘルメット、格子の奥の炎、冷静でいるための圧力計",
   "shop.skin.cindrake-sunforged": "獄炎の鍛冶場",
   "shop.skin.cindrake-sunforged.text": "黒鉄の角と黒い獄炎のトサカ",
   "shop.skin.tidefin-bubblegum": "バブルガム",
@@ -527,7 +527,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-glacier.text": "クリスタルの氷の体。スキルが氷と雪に",
   "shop.skin.tidefin-hydro-frame": "ハイドロ・フレーム",
   "shop.skin.tidefin-hydro-frame.text":
-    "ティールの船体装甲、トサカフィンのヘッドセットとマゼンタのスラスター",
+    "歩くちび潜水艦：ヘッドライトつきの紺の帽子、胸に丸窓、背中にピンクのパドル",
   "shop.skin.tidefin-moontide": "深淵の略奪者",
   "shop.skin.tidefin-moontide.text": "鋼の背びれと潮色のルーンの深海アーマー",
   "shop.skin.auralynx-snowshoe": "スノーシュー",
@@ -546,7 +546,7 @@ const lines: Lines<typeof shop> = {
     "ステンドグラスのこぶしと道着。ヒットでガラス片",
   "shop.skin.auralynx-prism-mech": "プリズムメカ",
   "shop.skin.auralynx-prism-mech.text":
-    "ペリウィンクルの装甲、Vフィンのヘッドセット、シアンのプリズムコア",
+    "測量ロボ：銀のヘルメットに上げたバイザー、胸に水平器、手には虹色のプリズム",
   "shop.skin.auralynx-celestial-sage": "亡霊の番人",
   "shop.skin.auralynx-celestial-sage.text":
     "夜空色のプレートと、宝石の上に亡霊の刃の冠",
@@ -564,7 +564,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-aurora.text": "オーロラ色にゆらめく羽",
   "shop.skin.lumoth-photon": "フォトン",
   "shop.skin.lumoth-photon.text":
-    "ミントの装甲、黄色く光る二本の触角とジェットパック",
+    "ミント色のベル型スカートの信号ロボ。シャッターつきランプで船にごあいさつ",
   "shop.skin.lumoth-starweaver": "堕ちた光の使者",
   "shop.skin.lumoth-starweaver.text":
     "くすんだ鎧、触角の間の刃の冠と金のルーンの輝き",
@@ -583,7 +583,7 @@ const lines: Lines<typeof shop> = {
     "真ちゅうの歯車と、金の時計の針の第三の目ビーム",
   "shop.skin.mystowl-psi-core": "サイコア",
   "shop.skin.mystowl-psi-core.text":
-    "ピンクの装甲、センサー触角とシアンのサイコア",
+    "考えるロボ：ガラスドームの中で歯車がくるくる、となりでロボひよこが勉強中",
   "shop.skin.mystowl-oracle": "虚無の審問官",
   "shop.skin.mystowl-oracle.text":
     "暗いプレート、刃の冠、閉じることのない第三の目",
@@ -602,7 +602,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-geode.text": "光るアメジストの割れ目。水晶の柱と地震",
   "shop.skin.terradon-tank-mk2": "タンク Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "オリーブの装甲、芽の代わりのレーダーとオレンジのライト",
+    "大砲ゼロの戦車：聞くだけのアンテナ、甲羅を囲む履帯、そしてがんこな芽がひとつ",
   "shop.skin.terradon-world-shell": "黒曜の防壁",
   "shop.skin.terradon-world-shell.text":
     "羊の角、芽の代わりの黒曜石とトゲの甲羅",
@@ -621,7 +621,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-candlelight.text":
     "溶けたろうそくのフード。ろうそくの炎の鬼火",
   "shop.skin.duskveil-phantom-os": "ファントムOS",
-  "shop.skin.duskveil-phantom-os.text": "紫の装甲、フードの触角と緑のコア",
+  "shop.skin.duskveil-phantom-os.text":
+    "機械にすむおばけ：顔は画面、マントは古いケーブル、お供はちいさな画面",
   "shop.skin.duskveil-eclipse": "深紅の君主",
   "shop.skin.duskveil-eclipse.text":
     "角のある黒いフード、深紅の目とルーンの喉当て",
@@ -642,7 +643,7 @@ const lines: Lines<typeof shop> = {
     "光る回路のガンメタル毛並み、ティールのスキルとパチパチの電撃",
   "shop.skin.coilemur-tesla-frame": "テスラフレーム",
   "shop.skin.coilemur-tesla-frame.text":
-    "ヘアライン鋼、コイルの触角と黄色いテスラライト",
+    "電気工事ロボ：安全帽にコイル、胸にコンセント、手には特大プラグ",
   "shop.skin.coilemur-cometcaller": "電圧の処刑人",
   "shop.skin.coilemur-cometcaller.text":
     "ガンメタルのプレート、シアンのしま手足と雷の冠",
@@ -663,7 +664,7 @@ const lines: Lines<typeof shop> = {
     "ケーブルニットのセーター、ココアゴールドのスキルとゆらめく残り火",
   "shop.skin.pyranda-afterburner": "アフターバーナー",
   "shop.skin.pyranda-afterburner.text":
-    "さび色の装甲、Vフィンとシアンのアフターバーナー",
+    "ロケットの先っぽをかぶった整備士。光るエンジンノズルで手をぽかぽか",
   "shop.skin.pyranda-harvest-moon": "灰の将",
   "shop.skin.pyranda-harvest-moon.text": "灰色の模様、残り火のルーンと黒炎の冠",
   "shop.skin.glacelle-deep-sea": "深海",
@@ -683,7 +684,7 @@ const lines: Lines<typeof shop> = {
     "ネオンの斑点の深海ボディとマゼンタのスキル",
   "shop.skin.glacelle-cryo-unit": "クライオ・ユニット",
   "shop.skin.glacelle-cryo-unit.text":
-    "氷白の装甲、Vフィンとピンクのクライオライト",
+    "空飛ぶ冷凍庫：つららつきヘルメット、扉に温度計、おともにアイスキャンディー",
   "shop.skin.glacelle-polaris": "霜の災い",
   "shop.skin.glacelle-polaris.text": "黒い氷の冠と霜にきらめくルーン",
   "shop.skin.halcyra-teal-wing": "ティールの翼",
@@ -703,7 +704,7 @@ const lines: Lines<typeof shop> = {
     "折り紙の羽、深紅のスキルときらめくトサカ",
   "shop.skin.halcyra-sniper-drone": "スナイパー・ドローン",
   "shop.skin.halcyra-sniper-drone.text":
-    "コバルトの装甲、レーダーとオレンジのスラスター",
+    "狙うのは景色だけの見張りドローン：ヘルメットに琥珀色のレンズ、背中に4つのローター",
   "shop.skin.halcyra-starfletch": "夜の羽",
   "shop.skin.halcyra-starfletch.text": "真夜中の羽、刃の冠とルーンの片眼鏡",
   "shop.skin.sunbara-cocoa": "ココア",
@@ -722,7 +723,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-sunflower.text": "ひまわりの花、金色のスキルときらめき",
   "shop.skin.sunbara-solar-mech": "ソーラーメカ",
   "shop.skin.sunbara-solar-mech.text":
-    "黄褐の装甲、ゆずの代わりのレーダーとティールのソーラーコア",
+    "おひさま農家：ソーラーパネルの大きな帽子、ティールのコア、植物用のじょうろ",
   "shop.skin.sunbara-daybreak": "日食の騎士",
   "shop.skin.sunbara-daybreak.text": "ゆずの場所に刃のコロナをまとう黒い太陽",
   "shop.skin.astrabun-nightfall": "夜のとばり",
@@ -742,7 +743,7 @@ const lines: Lines<typeof shop> = {
     "アンテナ付きの星柄スーツ、シアンのスキルときらめき",
   "shop.skin.astrabun-warp-unit": "ワープユニット",
   "shop.skin.astrabun-warp-unit.text":
-    "ライラックの装甲、耳の間のVフィンとピンクのワープジェット",
+    "宇宙の旅人：背中にスーツケース、打つ面がピンクのワープリングになったハンマー",
   "shop.skin.astrabun-full-moon": "裂け目の決闘者",
   "shop.skin.astrabun-full-moon.text":
     "紫のルーン、裂け目の宝石と耳の間の刃の冠",
@@ -763,7 +764,7 @@ const lines: Lines<typeof shop> = {
     "鉱夫のランプヘルメット、金脈の毛並みと金色のスキル",
   "shop.skin.wombolder-bulldozer": "ブルドーザー",
   "shop.skin.wombolder-bulldozer.text":
-    "茶色の作業装甲、石用のトサカフィンとライムのライト",
+    "まるごとブルドーザー：ライム色の屋根のガラス運転席、しま模様のブレード、足は履帯",
   "shop.skin.wombolder-saturnine": "鉄の巨獣",
   "shop.skin.wombolder-saturnine.text":
     "角付きのリベット鉄兜と酸性グリーンのルーン",
@@ -783,7 +784,7 @@ const lines: Lines<typeof shop> = {
     "光る誘い玉、深淵ティールのスキルとちらつき",
   "shop.skin.shadopus-stealth-mk": "ステルス Mk",
   "shop.skin.shadopus-stealth-mk.text":
-    "藍のステルス装甲、触角と赤いセンサーライト",
+    "だれも気づかない修理ロボ：ライラックの帽子、触角2本、レンチとドライバー",
   "shop.skin.shadopus-nebula": "深淵の追跡者",
   "shop.skin.shadopus-nebula.text": "黒いキチン、刃の冠とマゼンタのルーン",
   "shop.skin.pangrove-autumn": "秋",
@@ -802,7 +803,7 @@ const lines: Lines<typeof shop> = {
     "樹液の筋が走る琥珀のうろこ、金の茎、金色のスキルときらめき",
   "shop.skin.pangrove-scaleroller": "スケイル・ローラー",
   "shop.skin.pangrove-scaleroller.text":
-    "緑の装甲うろこ、Vフィンのヘッドセットとライムのスラスター",
+    "ブリキのうろこをまとったちびロードローラー。肉球の札で「お先にどうぞ」",
   "shop.skin.pangrove-evergrove": "いばらの番人",
   "shop.skin.pangrove-evergrove.text":
     "黒いいばらの装甲、刃の冠とライムのルーン",
@@ -823,7 +824,7 @@ const lines: Lines<typeof shop> = {
     "頭に小さな盆栽、花のスキルとかすかなきらめき",
   "shop.skin.mossloth-treehugger": "ツリーハガー Mk",
   "shop.skin.mossloth-treehugger.text":
-    "カーキの鎧、イヤーパッド付きヘッドセットとミントのコア",
+    "庭師ロボ：ヘルメットに芽、背中に植物のプランター、手にはガラスの中の苗木",
   "shop.skin.mossloth-moonbloom": "枯れの番兵",
   "shop.skin.mossloth-moonbloom.text":
     "朽ち木の鎧、羊の角、水晶のトサカとミントのルーン",

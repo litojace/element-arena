@@ -490,7 +490,7 @@ const lines: Lines<typeof shop> = {
     "Lông lưới synthwave, chiêu hồng tím, tia pixel khi trúng đòn",
   "shop.skin.voltkit-arc-unit": "Đơn Vị Hồ Quang",
   "shop.skin.voltkit-arc-unit.text":
-    "Sơn vàng trên crôm, tai nghe vây chữ V, cổ lõi hồ quang và ba lô phản lực",
+    "Robot giao hàng: mũ kem gắn tia sét, ngực là hộp thư, tay nâng cục pin mới cứng",
   "shop.skin.voltkit-stormcrown": "Bão Tố Hồi Sinh",
   "shop.skin.voltkit-stormcrown.text":
     "Thép đen tóe sét tím: vương miện tia sét và giáp cổ cho kính và khăn quàng",
@@ -510,7 +510,7 @@ const lines: Lines<typeof shop> = {
     "Kính thợ rèn và kim loại nóng chảy; trúng đòn tóe lửa đe",
   "shop.skin.cindrake-reactor": "Lò Phản Ứng",
   "shop.skin.cindrake-reactor.text":
-    "Giáp đỏ, vây mào crôm cho ngọn lửa và lõi lò phản ứng",
+    "Robot nồi hơi: mũ đồng có ống khói riêng, lửa sau song sắt và đồng hồ đo để giữ bình tĩnh",
   "shop.skin.cindrake-sunforged": "Lò Rèn Địa Ngục",
   "shop.skin.cindrake-sunforged.text": "Sừng sắt đen và mào lửa địa ngục đen",
   "shop.skin.tidefin-bubblegum": "Kẹo Cao Su",
@@ -527,7 +527,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-glacier.text": "Thân băng pha lê; chiêu hóa băng và tuyết",
   "shop.skin.tidefin-hydro-frame": "Khung Thủy Lực",
   "shop.skin.tidefin-hydro-frame.text":
-    "Giáp thân xanh ngọc, tai nghe vây mào và động cơ đẩy hồng tím",
+    "Tàu ngầm tí hon biết đi: mũ xanh navy gắn đèn, ngực có cửa sổ tròn, lưng đeo mái chèo hồng",
   "shop.skin.tidefin-moontide": "Kẻ Cướp Vực Sâu",
   "shop.skin.tidefin-moontide.text":
     "Giáp biển sâu với vây lưng thép và cổ tự xanh thủy triều",
@@ -547,7 +547,7 @@ const lines: Lines<typeof shop> = {
     "Nắm đấm và áo ghép kính màu; trúng đòn vỡ mảnh kính",
   "shop.skin.auralynx-prism-mech": "Mecha Lăng Kính",
   "shop.skin.auralynx-prism-mech.text":
-    "Giáp tím dừa cạn, tai nghe vây chữ V và lõi lăng kính xanh ngọc",
+    "Robot trắc địa: mũ bạc, kính hất lên, thước thủy trên ngực và lăng kính cầu vồng trên tay",
   "shop.skin.auralynx-celestial-sage": "Hộ Vệ U Linh",
   "shop.skin.auralynx-celestial-sage.text":
     "Giáp xanh đêm và vương miện lưỡi kiếm u linh trên viên ngọc",
@@ -565,7 +565,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-aurora.text": "Cánh gợn sóng màu cực quang",
   "shop.skin.lumoth-photon": "Photon",
   "shop.skin.lumoth-photon.text":
-    "Giáp bạc hà, hai râu đèn vàng và ba lô phản lực",
+    "Robot tín hiệu mặc váy chuông bạc hà, chào tàu thuyền bằng chiếc đèn có lá chắn",
   "shop.skin.lumoth-starweaver": "Sứ Giả Ánh Sáng Sa Ngã",
   "shop.skin.lumoth-starweaver.text":
     "Giáp xỉn màu, vương miện lưỡi kiếm giữa hai râu và cổ tự vàng phát sáng",
@@ -585,7 +585,7 @@ const lines: Lines<typeof shop> = {
     "Bánh răng đồng và Tia Mắt Thứ Ba hình kim đồng hồ vàng",
   "shop.skin.mystowl-psi-core": "Lõi Psi",
   "shop.skin.mystowl-psi-core.text":
-    "Giáp hồng, râu cảm biến và lõi psi xanh ngọc",
+    "Robot suy tư: bánh răng quay dưới vòm kính, kế bên là bé gà robot đang học lỏm",
   "shop.skin.mystowl-oracle": "Phán Quan Hư Không",
   "shop.skin.mystowl-oracle.text":
     "Giáp tối, vương miện lưỡi kiếm và con mắt thứ ba không bao giờ nhắm",
@@ -605,7 +605,7 @@ const lines: Lines<typeof shop> = {
     "Vết nứt thạch anh tím phát sáng; cột pha lê và động đất",
   "shop.skin.terradon-tank-mk2": "Xe Tăng Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "Giáp ô liu, chảo radar thay mầm cây và đèn cam",
+    "Xe tăng không có khẩu pháo nào: chảo chỉ để nghe, bánh xích quanh mai và một mầm cây lì lợm",
   "shop.skin.terradon-world-shell": "Thành Lũy Hắc Diện Thạch",
   "shop.skin.terradon-world-shell.text":
     "Sừng cừu, tinh thể hắc diện thạch thay mầm cây và mai gai",
@@ -625,7 +625,7 @@ const lines: Lines<typeof shop> = {
     "Mũ trùm nến chảy; Lửa Ma hình ngọn nến",
   "shop.skin.duskveil-phantom-os": "Phantom OS",
   "shop.skin.duskveil-phantom-os.text":
-    "Giáp tím, râu trên mũ trùm và lõi xanh lá",
+    "Hồn ma trong máy: mặt là màn hình, áo choàng bằng dây cáp cũ và một bé màn hình đi theo",
   "shop.skin.duskveil-eclipse": "Quân Vương Đỏ Thẫm",
   "shop.skin.duskveil-eclipse.text":
     "Mũ trùm đen có sừng, mắt đỏ thẫm và giáp cổ khắc cổ tự",
@@ -646,7 +646,7 @@ const lines: Lines<typeof shop> = {
     "Lông xám thép với mạch phát sáng, chiêu xanh ngọc và xung điện lách tách",
   "shop.skin.coilemur-tesla-frame": "Khung Tesla",
   "shop.skin.coilemur-tesla-frame.text":
-    "Thép xước, râu cuộn dây và đèn tesla vàng",
+    "Robot thợ điện: cuộn dây trên mũ bảo hộ, ổ cắm trước ngực và một phích cắm siêu to",
   "shop.skin.coilemur-cometcaller": "Đao Phủ Điện Áp",
   "shop.skin.coilemur-cometcaller.text":
     "Giáp xám thép, tay chân sọc xanh ngọc và vương miện tia sét",
@@ -667,7 +667,7 @@ const lines: Lines<typeof shop> = {
     "Áo len vặn thừng, chiêu ca cao vàng và đốm than lập lòe",
   "shop.skin.pyranda-afterburner": "Động Cơ Phản Lực",
   "shop.skin.pyranda-afterburner.text":
-    "Giáp cam gỉ, vây chữ V và luồng phản lực xanh ngọc",
+    "Thợ máy tên lửa đội luôn chóp tên lửa, sưởi tay bên chiếc loa phụt còn rực sáng",
   "shop.skin.pyranda-harvest-moon": "Lãnh Chúa Tro Tàn",
   "shop.skin.pyranda-harvest-moon.text":
     "Vằn xám tro, cổ tự than hồng và vương miện lửa đen",
@@ -688,7 +688,7 @@ const lines: Lines<typeof shop> = {
     "Thân vực thẳm đốm neon và chiêu hồng tím",
   "shop.skin.glacelle-cryo-unit": "Đơn Vị Băng",
   "shop.skin.glacelle-cryo-unit.text":
-    "Giáp trắng băng, vây chữ V và đèn băng hồng",
+    "Tủ đông biết bay: mũ treo băng nhũ, cửa gắn nhiệt kế và một cây kem mang theo ăn dọc đường",
   "shop.skin.glacelle-polaris": "Diệt Sương Giá",
   "shop.skin.glacelle-polaris.text":
     "Vương miện băng đen và cổ tự sương sáng rực",
@@ -709,7 +709,7 @@ const lines: Lines<typeof shop> = {
     "Lông giấy gấp, chiêu đỏ thẫm và mào lấp lánh",
   "shop.skin.halcyra-sniper-drone": "Drone Bắn Tỉa",
   "shop.skin.halcyra-sniper-drone.text":
-    "Giáp xanh cobalt, chảo radar và động cơ đẩy cam",
+    "Drone canh gác chỉ ngắm cảnh: mũ gắn ống kính hổ phách và bốn cánh quạt sau lưng",
   "shop.skin.halcyra-starfletch": "Lông Đêm",
   "shop.skin.halcyra-starfletch.text":
     "Bộ lông nửa đêm, vương miện lưỡi kiếm và kính một mắt cổ tự",
@@ -730,7 +730,7 @@ const lines: Lines<typeof shop> = {
     "Đóa hướng dương, chiêu vàng óng và ánh lấp lánh",
   "shop.skin.sunbara-solar-mech": "Mecha Mặt Trời",
   "shop.skin.sunbara-solar-mech.text":
-    "Giáp nâu cát, chảo radar thay trái yuzu và lõi mặt trời xanh ngọc",
+    "Nông dân trồng nắng: nón rộng lợp pin mặt trời, lõi xanh ngọc và bình tưới cho cây",
   "shop.skin.sunbara-daybreak": "Hiệp Sĩ Nhật Thực",
   "shop.skin.sunbara-daybreak.text":
     "Mặt trời đen với vầng lưỡi kiếm nơi trái yuzu từng ngồi",
@@ -751,7 +751,7 @@ const lines: Lines<typeof shop> = {
     "Bộ đồ đầy sao có ăng-ten, chiêu xanh ngọc và ánh lấp lánh",
   "shop.skin.astrabun-warp-unit": "Đơn Vị Dịch Chuyển",
   "shop.skin.astrabun-warp-unit.text":
-    "Giáp tím nhạt, vây chữ V giữa hai tai và phản lực dịch chuyển hồng",
+    "Lữ khách không gian: va li trên lưng và cây búa có vòng dịch chuyển hồng ở mặt búa",
   "shop.skin.astrabun-full-moon": "Kiếm Khách Khe Nứt",
   "shop.skin.astrabun-full-moon.text":
     "Cổ tự tím, ngọc khe nứt và vương miện lưỡi kiếm giữa hai tai",
@@ -771,7 +771,7 @@ const lines: Lines<typeof shop> = {
     "Mũ đèn thợ mỏ, lông vân vàng và chiêu vàng óng",
   "shop.skin.wombolder-bulldozer": "Máy Ủi",
   "shop.skin.wombolder-bulldozer.text":
-    "Giáp công trình nâu, vây mào cho viên đá và đèn xanh chanh",
+    "Nguyên chiếc máy ủi: buồng lái kính mui xanh chanh, lưỡi ủi kẻ sọc và chân là bánh xích",
   "shop.skin.wombolder-saturnine": "Cỗ Máy Sắt",
   "shop.skin.wombolder-saturnine.text":
     "Mũ sắt tán đinh có sừng và cổ tự xanh axit",
@@ -792,7 +792,7 @@ const lines: Lines<typeof shop> = {
     "Mồi phát sáng trên cuống, chiêu xanh vực thẳm và ánh chập chờn",
   "shop.skin.shadopus-stealth-mk": "Tàng Hình Mk",
   "shop.skin.shadopus-stealth-mk.text":
-    "Giáp tàng hình chàm, râu và đèn cảm biến đỏ",
+    "Robot sửa chữa đi không ai hay: mũ tím nhạt, hai râu, một cờ lê và một tua vít",
   "shop.skin.shadopus-nebula": "Kẻ Rình Vực Thẳm",
   "shop.skin.shadopus-nebula.text":
     "Vỏ kitin đen, vương miện lưỡi kiếm và cổ tự hồng tím",
@@ -813,7 +813,7 @@ const lines: Lines<typeof shop> = {
     "Vảy hổ phách vân nhựa, cuống vàng, chiêu vàng óng và ánh lấp lánh",
   "shop.skin.pangrove-scaleroller": "Lăn Vảy",
   "shop.skin.pangrove-scaleroller.text":
-    "Vảy giáp xanh lá, tai nghe vây chữ V và động cơ đẩy xanh chanh",
+    "Xe lu nhỏ khoác vảy thiếc, vẫy mời mọi người qua đường bằng tấm biển in dấu chân",
   "shop.skin.pangrove-evergrove": "Hộ Vệ Gai Đen",
   "shop.skin.pangrove-evergrove.text":
     "Giáp gai đen, vương miện lưỡi kiếm và cổ tự xanh chanh",
@@ -833,7 +833,7 @@ const lines: Lines<typeof shop> = {
     "Cây bonsai nhỏ trên đầu, chiêu hoa nở và ánh lung linh",
   "shop.skin.mossloth-treehugger": "Ôm Cây Mk",
   "shop.skin.mossloth-treehugger.text":
-    "Giáp kaki, tai nghe có ốp tai tròn và lõi bạc hà",
+    "Robot làm vườn: mầm cây trên mũ, máng cây sau lưng và một cây non trong chuông kính",
   "shop.skin.mossloth-moonbloom": "Lính Gác Úa Tàn",
   "shop.skin.mossloth-moonbloom.text":
     "Giáp gỗ mục, sừng cừu, mào pha lê và cổ tự bạc hà",
