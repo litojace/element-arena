@@ -61,6 +61,9 @@ Each costume's `index.ts` says what every stage adds.
   ends short of it (`tests/visual/redesign-motion.spec.ts` checks every move).
   The Hellforge's forge would stand before it, so there the tail runs
   along the floor, out past the forge (`void/cindrake/tail.ts`).
+- **Terradon's shell stands alone in Shell Up.** Side on, the wall and the
+  mountain go on under the body, or a cut half is left on the court
+  (`Redesign.tuckedShell`, `tests/unit/redesign-terradon-tucked.test.ts`).
 - **A rune can say more than you mean.** No Y on a stem (the Algiz rune), no
   six-pointed star, nothing like a cross: a bolt, a key, a small castle or two
   curves of thorn do the same job.

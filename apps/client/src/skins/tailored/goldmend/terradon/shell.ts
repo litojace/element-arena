@@ -6,7 +6,8 @@ import { cloud, peak, pine, type Peak } from "./landscape";
 /**
  * Its shell is the mountain, whole again: peaks of porcelain with a river of
  * gold down the middle one. Pines take root on it at Stage II; at Stage III
- * the great peaks stand up behind it with the clouds round them.
+ * the great peaks stand up behind it with the clouds round them. Side on, the
+ * range goes on under the body: pulled in (Shell Up), it stands there alone.
  */
 const RANGE: Record<"round" | "left", readonly Peak[]> = {
   round: [
@@ -15,7 +16,8 @@ const RANGE: Record<"round" | "left", readonly Peak[]> = {
     { x: 130, y: 166, tall: 56, half: 28 },
   ],
   left: [
-    { x: 128, y: 164, tall: 66, half: 26 },
+    { x: 105, y: 164, tall: 48, half: 22 },
+    { x: 126, y: 164, tall: 66, half: 26 },
     { x: 146, y: 164, tall: 56, half: 24, river: true },
   ],
 };
@@ -68,6 +70,7 @@ export const shell = ({ dir, stage }: TailorView): TailoredLayer => ({
       return (
         side(k, "n", "left", stage) +
         range(k, "r", RANGE.left) +
+        cloud(k, "foot2", 100, 164, 18, -1) +
         cloud(k, "foot", 136, 163, 24)
       );
     return fromBehindToo(
