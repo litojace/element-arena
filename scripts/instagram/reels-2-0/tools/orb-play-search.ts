@@ -52,6 +52,121 @@ export interface Played {
   tookFrom: number | null;
   /** Where the ball and bots were every 0.1 s, for a look. */
   trace: string[];
+  /** Once a frame: the time, the person, the ball and the bots. */
+  frames: { t: number; me: P; ball: P; bots: P[] }[];
+}
+
+/** How far a person turns with the ball in a frame (radians): about 3.6 a
+ *  second, a smooth arc rather than a snap. */
+export const TURN = 0.12;
+/** They KICK once heading within this of the goal (radians). */
+export const FACING = 0.42;
+
+/**
+ * A person's stick for a frame, as people play: straight at the ball until
+ * they have it, then turning with it toward `aim` a little each frame. The
+ * recorder (plaza-direct.ts) steers with this same function.
+ */
+export function runAndTurn(
+  me: P,
+  ball: P,
+  aim: P,
+  heading: P | null,
+  has: boolean,
+): { stick: P; heading: P | null; facing: boolean } {
+  if (!has) {
+    const dx = ball[0] - me[0],
+      dy = ball[1] - me[1],
+      d = Math.hypot(dx, dy) || 1;
+    const way: P = [dx / d, dy / d];
+    return { stick: way, heading: way, facing: false };
+  }
+  const gx = aim[0] - me[0],
+    gy = aim[1] - me[1],
+    want = Math.atan2(gy, gx);
+  const h = heading ?? [gx, gy];
+  const now = Math.atan2(h[1], h[0]);
+  let diff = want - now;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  while (diff < -Math.PI) diff += 2 * Math.PI;
+  const step = Math.max(-TURN, Math.min(TURN, diff));
+  const a = now + step;
+  const way: P = [Math.cos(a), Math.sin(a)];
+  return { stick: way, heading: way, facing: Math.abs(diff - step) < FACING };
+}
+
+/** Which way a mover faces, as the game draws them: by the larger part of
+ *  their step (left, right, up, down). */
+const facing = (dx: number, dy: number) =>
+  Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? "L" : "R") : dy < 0 ? "U" : "D";
+
+/**
+ * Whether a scoring take reads at phone size (LEAD, 26 Dec): one run in,
+ * no facing held under `hold` s from the run to just after the kick, the
+ * person the nearest to the ball with nobody on them at the kick, kicking
+ * side-on, and the ball over open grass for `open` s before the line.
+ */
+export function readable(s: Take, p: Played, hold = 0.25, open = 0.3) {
+  if (p.kickT === null || p.goal === null) return { ok: false, why: "no kick" };
+  const f = p.frames;
+  const at = (t: number) =>
+    f.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+  // Facings from the run's start to 0.4 s after the kick.
+  let face = "",
+    since = s.go,
+    shortest = Infinity;
+  for (let i = 1; i < f.length; i++) {
+    const { t } = f[i];
+    if (t < s.go || t > p.kickT + 0.4) continue;
+    const dx = f[i].me[0] - f[i - 1].me[0],
+      dy = f[i].me[1] - f[i - 1].me[1];
+    if (Math.hypot(dx, dy) < 0.6) continue;
+    const now = facing(dx, dy);
+    if (now !== face) {
+      if (face) shortest = Math.min(shortest, t - since);
+      face = now;
+      since = t;
+    }
+  }
+  if (shortest < hold)
+    return { ok: false, why: `facing ${shortest.toFixed(2)}` };
+  // One run in: no step away from the ball before the first touch.
+  for (let i = 1; i < f.length; i++) {
+    const { t } = f[i];
+    if (t < s.go || (p.touchT !== null && t >= p.touchT)) continue;
+    const dx = f[i].me[0] - f[i - 1].me[0],
+      dy = f[i].me[1] - f[i - 1].me[1],
+      bx = f[i].ball[0] - f[i].me[0],
+      by = f[i].ball[1] - f[i].me[1];
+    if (Math.hypot(dx, dy) > 0.6 && dx * bx + dy * by < 0)
+      return { ok: false, why: "doubles back" };
+  }
+  // At the kick: nearest, nobody on them or on the ball.
+  const k = at(p.kickT);
+  const mine = Math.hypot(k.ball[0] - k.me[0], k.ball[1] - k.me[1]);
+  for (const b of k.bots) {
+    if (Math.hypot(k.ball[0] - b[0], k.ball[1] - b[1]) < Math.max(mine, 75))
+      return { ok: false, why: "a bot at the ball" };
+    if (Math.hypot(k.me[0] - b[0], k.me[1] - b[1]) < 60)
+      return { ok: false, why: "a bot on them" };
+  }
+  // Side-on: the shot mostly across the screen.
+  const ax = s.aim[0] - k.ball[0],
+    ay = s.aim[1] - k.ball[1];
+  if (Math.abs(ay) > 0.45 * Math.hypot(ax, ay))
+    return { ok: false, why: "steep" };
+  // Open grass: the ball flies this long, clear of the field bots.
+  if (p.t - p.kickT < open) return { ok: false, why: "too quick" };
+  for (const fr of f) {
+    if (fr.t < p.kickT || fr.t > p.t) continue;
+    for (const [j, b] of fr.bots.entries())
+      if (
+        (j === 1 || j === 3) &&
+        Math.hypot(fr.ball[0] - b[0], fr.ball[1] - b[1]) < 55
+      )
+        return { ok: false, why: "flies past a bot" };
+  }
+  return { ok: true, why: "" };
 }
 
 const bot = (
@@ -98,6 +213,7 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
     touchT: number | null = null,
     tookFrom: number | null = null;
   const trace: string[] = [];
+  const frames: Played["frames"] = [];
   const person: PitchPerson = {
     id: 1,
     rules: 3,
@@ -120,12 +236,19 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
     kicks: (from, to) => kicks.filter((k) => k.t >= from && k.t < to),
   };
   const BEHIND = 34;
+  let heading: P | null = null;
   let was = { x: me.x, y: me.y },
     frame = -1;
   for (let t = 0; t < seconds * 1000; t += PLAZA_STEP_MS) {
     // The recorder decides once a frame, at 30 frames a second.
     if (Math.floor((t * 30) / 1000) !== frame) {
       frame = Math.floor((t * 30) / 1000);
+      frames.push({
+        t: t / 1000,
+        me: [me.x, me.y],
+        ball: [m.ball.x, m.ball.y],
+        bots: m.bots.map((b) => [b.body.x, b.body.y] as P),
+      });
       const b = m.ball;
       if (shot) stick = [0, 0];
       else if (t < s.go * 1000) {
@@ -134,27 +257,22 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
           d = Math.hypot(dx, dy);
         stick = d < 8 ? [0, 0] : [dx / d, dy / d];
       } else {
-        const gx = s.aim[0] - b.x,
-          gy = s.aim[1] - b.y,
-          g = Math.hypot(gx, gy),
-          spot: P = [b.x - (gx / g) * BEHIND, b.y - (gy / g) * BEHIND],
-          off = Math.hypot(spot[0] - me.x, spot[1] - me.y);
-        stick =
-          off < 22
-            ? [gx / g, gy / g]
-            : [(spot[0] - me.x) / off, (spot[1] - me.y) / off];
-        const bx = b.x - me.x,
-          by = b.y - me.y,
-          d = Math.hypot(bx, by),
+        const turn = runAndTurn(
+          [me.x, me.y],
+          [b.x, b.y],
+          s.aim,
+          heading,
+          m.last === 1,
+        );
+        heading = turn.heading;
+        stick = turn.stick;
+        const d = Math.hypot(b.x - me.x, b.y - me.y),
           moving = Math.hypot(me.x - was.x, me.y - was.y) > 1;
         const carried = touchT !== null && t / 1000 - touchT >= s.carry;
-        if (
-          moving &&
-          carried &&
-          m.last === 1 &&
-          d < s.close &&
-          (bx * gx + by * gy) / (d * g) > 0.5
-        ) {
+        if (moving && carried && m.last === 1 && d < s.close && turn.facing) {
+          const gx = s.aim[0] - b.x,
+            gy = s.aim[1] - b.y,
+            g = Math.hypot(gx, gy);
           kicks.push({ t, aim: { x: gx / g, y: gy / g } });
           shot = true;
           kickT = t / 1000;
@@ -192,6 +310,7 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
         touchT,
         tookFrom,
         trace,
+        frames,
       };
   }
   return {
@@ -203,5 +322,6 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
     touchT,
     tookFrom,
     trace,
+    frames,
   };
 }

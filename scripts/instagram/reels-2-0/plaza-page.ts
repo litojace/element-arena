@@ -28,6 +28,13 @@ const FILMED: Patches = {
       "if (!window.__plazaLook) cam.y += (want.y - cam.y) * camK(5);",
       "the camera's y",
     ],
+    // Closer than the game's own nearest, for a Reel (plaza-direct.ts
+    // look.closer); the game's zoom otherwise.
+    [
+      "const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };",
+      "Z = zBase * fz * (window.__plazaZoomMul || 1); const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };",
+      "the zoom",
+    ],
     [
       "const tagA = photo ? 1 :",
       "const tagA = true ? 0 :",

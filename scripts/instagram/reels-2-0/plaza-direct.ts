@@ -3,6 +3,7 @@
  * a time: worked out here from where the Plaza has them, sent as the sticks
  * and buttons a player's phone would send.
  */
+import { runAndTurn } from "./tools/orb-play-search";
 import type { Page } from "@playwright/test";
 import {
   PLAZA_HURDLE_SEGMENTS,
@@ -191,6 +192,10 @@ export function director({
 
   /** Shots already taken, so each `shoot` KICKs once. */
   const shot = new Set<object>();
+  /** Which way each of our people runs with the ball (runAndTurn). */
+  const headings = new Map<string, [number, number] | null>();
+  /** How much closer the picture is now (look.closer). */
+  let zoom = 1;
   /** When each of our people first had the ball. */
   const touched = new Map<string, number>();
   /** Where each of our people was last frame. */
@@ -201,7 +206,24 @@ export function director({
         page,
         people.map((p) => p.id),
       );
-      over = lookNext(look, Object.values(now.bodies), over, now.ball);
+      // Until one of ours has had the ball, the picture keeps them in it
+      // too: halfway between the ball and the one running in.
+      const runner = people.find(({ deeds = [] }) =>
+        deeds.some((d) => "shoot" in d && d.style === "run"),
+      );
+      // After their goal (the ball locked in the net), back to them for
+      // the hop.
+      const scored = !!runner && (now.ball as { lock?: number }).lock! > 0;
+      const follow =
+        runner && scored
+          ? now.bodies[runner.id]
+          : runner && !touched.has(runner.id) && now.bodies[runner.id]
+            ? {
+                x: (now.ball.x + now.bodies[runner.id].x) / 2,
+                y: (now.ball.y + now.bodies[runner.id].y) / 2,
+              }
+            : now.ball;
+      over = lookNext(look, Object.values(now.bodies), over, follow);
       const presses = people.map(({ id, deeds = [] }): Press => {
         const due = deeds.filter((d) => d.at <= t && d.at > t - dt);
         const going = deeds
@@ -230,6 +252,39 @@ export function director({
             stick: d < 8 ? [0, 0] : [dx / d, dy / d],
             deeds: due,
           };
+        }
+        if ("shoot" in going && going.style === "run") {
+          const me = now.bodies[id];
+          if (shot.has(going)) return { id, stick: [0, 0], deeds: due };
+          const has = now.last === id;
+          if (has && !touched.has(id)) touched.set(id, t);
+          const turn = runAndTurn(
+            [me.x, me.y],
+            [now.ball.x, now.ball.y],
+            going.shoot,
+            headings.get(id) ?? null,
+            has,
+          );
+          headings.set(id, turn.heading);
+          const was = last.get(id),
+            moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1,
+            d = Math.hypot(now.ball.x - me.x, now.ball.y - me.y),
+            carried =
+              has &&
+              touched.has(id) &&
+              t - touched.get(id)! >= (going.carry ?? 0);
+          if (moving && carried && d < (going.close ?? 70) && turn.facing) {
+            const gx = going.shoot[0] - now.ball.x,
+              gy = going.shoot[1] - now.ball.y,
+              g = Math.hypot(gx, gy);
+            shot.add(going);
+            return {
+              id,
+              stick: turn.stick,
+              deeds: [...due, { at: t, kick: [gx / g, gy / g] }],
+            };
+          }
+          return { id, stick: turn.stick, deeds: due };
         }
         if ("shoot" in going) {
           const me = now.bodies[id],
@@ -306,6 +361,16 @@ export function director({
           JSON.stringify((now as any).bots),
         );
       for (const [id, b] of Object.entries(now.bodies)) last.set(id, b);
+      // Closer while one of ours has the ball and hasn't shot; wide again
+      // for the shot and the goal.
+      const closer = "closer" in look ? (look.closer ?? 1) : 1;
+      const holding = people.some(
+        ({ id, deeds = [] }) =>
+          now.last === id && !deeds.some((d) => "shoot" in d && shot.has(d)),
+      );
+      const afterGoal = (now.ball as { lock?: number }).lock! > 0;
+      zoom += ((holding || afterGoal ? closer : 1) - zoom) * 0.07;
+      await page.evaluate((z) => ((window as any).__plazaZoomMul = z), zoom);
       await send(page, presses, over);
       return over;
     },

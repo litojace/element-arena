@@ -84,73 +84,75 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // Take 1: the bots play a loose ball; Mystowl walks in from below the
   // pitch, wins it, carries it and kicks from beside it into the RIGHT net.
   "orb-in": {
-    seconds: 5.0,
+    seconds: 6.0,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2301, 1058],
-    roll: [-225, -180],
+    // tools/orb-play-search.ts, readable() and 15 of 16 nudges: Mystowl
+    // runs in from above the pitch, collects the keeper's clearance, turns
+    // with it and kicks it over open grass into the RIGHT net.
+    ball: [2330, 1037],
+    roll: [151, 96],
     score: [0, 0],
     bots: {
-      keeper0: [2016, 928],
-      field0: [2301, 763],
-      keeper1: [2544, 919],
-      field1: [2340, 738],
+      keeper0: [2016, 909],
+      field0: [2196, 893],
+      keeper1: [2544, 894],
+      field1: [2437, 761],
     },
-    look: { ball: [0, 90], watchedFrom: [1790 + 430, 900] },
+    look: { ball: [0, 30], watchedFrom: [1790 + 430, 900], closer: 1.22 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2234, 1235],
+        from: [2403, 600],
         deeds: [
-          { at: -0.3, head: [2275, 1120] },
           {
-            at: 2.1 - 0.3,
-            shoot: [2610, 936],
-            cone: 0.5,
+            at: 1.7 - 0.3,
+            shoot: [2610, 882],
+            style: "run",
             close: 70,
-            carry: 0.4,
+            carry: 0.3,
           },
-          { at: 3.92 - 0.3 + 0.35, jump: true },
+          { at: 5.62, jump: true },
         ],
       },
     ],
   },
-  // Take 2, on the other half: Mystowl takes the ball off the red striker
-  // and kicks it into the LEFT net. The board counts take 1's goal.
+  // Take 2, on the other half (12 of 16 nudges): Mystowl takes the ball off
+  // the red striker, turns with it and kicks it into the LEFT net. The
+  // board counts take 1's goal.
   "orb-back": {
-    seconds: 3.4,
+    seconds: 4.1,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2290, 990],
-    roll: [-16, 24],
+    ball: [2244, 854],
+    roll: [-135, 74],
     score: [1, 0],
     bots: {
-      keeper0: [2016, 907],
-      field0: [2302, 1019],
-      keeper1: [2544, 927],
-      field1: [2363, 975],
+      keeper0: [2016, 873],
+      field0: [2317, 949],
+      keeper1: [2544, 909],
+      field1: [2260, 897],
     },
-    look: { ball: [0, 30], watchedFrom: [2770 + 430, 900] },
+    look: { ball: [0, 30], watchedFrom: [2770 + 430, 900], closer: 1.22 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2463, 878],
+        from: [2353, 904],
         deeds: [
-          { at: -0.3, head: [2382, 795] },
           {
-            at: 0.8 - 0.3,
-            shoot: [1950, 874],
-            cone: 0.5,
+            at: 0.2 - 0.3,
+            shoot: [1950, 880],
+            style: "run",
             close: 70,
-            carry: 0.4,
+            carry: 0.5,
           },
-          { at: 2.31 - 0.3 + 0.35, jump: true },
+          { at: 3.62, jump: true },
         ],
       },
     ],

@@ -28,7 +28,15 @@ export type Deed = { at: number } & (
   | { dribble: Place }
   /** Dribbles toward this spot and KICKs at it once, the first frame the
    * ball is in reach and in front (a shot that can't fizzle on timing). */
-  | { shoot: Place; cone?: number; close?: number; carry?: number }
+  | {
+      shoot: Place;
+      cone?: number;
+      close?: number;
+      carry?: number;
+      /** "run": straight at the ball, then turn with it toward the goal
+       *  (tools/orb-play-search.ts runAndTurn), as people play. */
+      style?: "run";
+    }
   /** Walks there at full speed, then stands (tools/orb-play-search.ts). */
   | { head: Place }
   | { emote: PlazaEmote }
@@ -57,7 +65,13 @@ export type PlazaScene = {
     | { over: Place }
     | { follow: Place; watchedFrom: Place }
     /** After the ball, this far from it, smoothly (Orb Ball). */
-    | { ball: Place; watchedFrom: Place };
+    | {
+        ball: Place;
+        watchedFrom: Place;
+        /** This much closer (zoom times) while one of our people has the
+         *  ball, easing back for the shot. */
+        closer?: number;
+      };
   /** The ball where the shot's warm-up starts, instead of the middle. */
   ball?: Place;
   /** …and its speed then (px/s): a pass or a clearance on its way. */
