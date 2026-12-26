@@ -63,7 +63,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.astral-court.skinText":
     "Nhung nửa đêm, thêu chòm sao và vương miện pha lê",
   "shop.collection.abyssal-expedition.skinText":
-    "Đồ lặn áp suất, kính mũ thủy tinh và đồ nghề biển sâu riêng từng tướng",
+    "Một đội thám hiểm biển sâu, mỗi tướng một nghề, một đốm sáng riêng",
   "shop.collection.nova-vanguard.skinText":
     "Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp đất và ăn mừng riêng",
   "shop.collection.sky-pirates.skinText":

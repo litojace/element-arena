@@ -109,7 +109,8 @@ export const FASHION_COLLECTIONS = {
   "abyssal-expedition": {
     name: "Abyssal Expedition",
     rarity: "epic",
-    description: "Pressure suits, glass visors and deep-sea gear all their own",
+    description:
+      "One deep-sea crew, each with a job and a small light of its own",
   },
 } as const;
 export type FashionCollection = keyof typeof FASHION_COLLECTIONS;

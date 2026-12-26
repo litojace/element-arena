@@ -63,7 +63,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.astral-court.skinText":
     "真夜中のベルベット、星座の刺しゅう、クリスタルのティアラ",
   "shop.collection.abyssal-expedition.skinText":
-    "耐圧スーツ、ガラスのバイザー、キャラごとの深海装備",
+    "深海探検チーム、それぞれに担当の仕事と小さな灯り",
   "shop.collection.nova-vanguard.skinText":
     "オリジナルのヒーロースーツと装備、専用エフェクト、専用のヒーロー着地と勝利演出",
   "shop.collection.sky-pirates.skinText":

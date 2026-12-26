@@ -20,6 +20,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
@@ -110,6 +111,7 @@ for (const [skin, costume] of Object.entries({
   ...WA_NO_KOKORO,
   ...HUA_YUN,
   ...STARS_STRIPES,
+  ...ABYSSAL_EXPEDITION,
   ...SUN_DYNASTY,
   ...NOVA_VANGUARD,
   ...ARIRANG,

@@ -143,8 +143,8 @@ describe("Epic skins (3,500 coins)", () => {
       ids.length,
     );
     for (const id of ids)
-      expect(all(`${id}-abyssal-expedition`, id, "up"), id).toContain(
-        ABYSSAL_TEAM[id].team,
+      expect(SKIN_ART[`${id}-abyssal-expedition`].trail!.colors, id).toContain(
+        parseInt(ABYSSAL_TEAM[id].team.slice(1), 16),
       );
   });
 });

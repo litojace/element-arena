@@ -12,7 +12,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                 |
 | Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                     |
 | Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                               |
-| Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                       |
+| Abyssal Expedition | Epic / 3,500        | One deep-sea crew, a job and a dive outfit for each champion, one small still light on each; a bubble dash trail                                                                                                                    |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                               |
 | Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                        |
 | Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                           |
@@ -61,12 +61,12 @@ light (Duskveil's void face, Shadopus's visor, Pyranda's mask, Coilemur's
 white face). Never set `accent` or `dark` to an unrelated pastel: champions
 draw anatomy with them.
 
-| Collection         | Body                                        | Costume fabric                                    |
-| ------------------ | ------------------------------------------- | ------------------------------------------------- |
-| Wayfarer           | Honey and russet                            | Field green, cream                                |
-| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)           |
-| Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow      |
-| Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Pressure suit, aqua glow, the diver's team colour |
+| Collection         | Body                                        | Costume fabric                                   |
+| ------------------ | ------------------------------------------- | ------------------------------------------------ |
+| Wayfarer           | Honey and russet                            | Field green, cream                               |
+| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)          |
+| Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow     |
+| Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Its job's own dive outfit, one small still light |
 
 Rare coats replace the default scarf or towel, as Epic suits do.
 `fashion-collections.test.ts` checks that the three Rares differ for every
@@ -660,6 +660,35 @@ white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 
+## Epic: Abyssal Expedition
+
+One crew at 3,500 coins, and a job of its own for every champion. On the 2.0
+bodies each is a tailored costume (`skins/tailored/abyssal-expedition/`,
+[costume-tailoring.md](costume-tailoring.md)) with one small, soft, still light
+on its one ornament (`softLight`). What they share is the gear in its `props/`:
+the bolted neck ring, the air hose, the weight belt and the dial.
+
+| Champion  | Skin             | Job and kit; and what is lit                                                                        |
+| --------- | ---------------- | --------------------------------------------------------------------------------------------------- |
+| Voltkit   | Arc Diver        | The welder, in taped blue rubber, a round faceplate swung up; its torch                             |
+| Cindrake  | Thermal Vent     | A quilted heat suit, its flame coming out of the copper vent on its cap; the vent's slots           |
+| Tidefin   | Reef Submariner  | A roll-neck under bib trousers, the submarine's tower and periscope for a cap; the periscope's lens |
+| Auralynx  | Cryo Naut        | An ice diver's drysuit, fleece at the hood and neck; the gauge on its chest                         |
+| Lumoth    | Abyssal Lantern  | A short cape of oiled cloth; its netted jar of living plankton                                      |
+| Mystowl   | Sonar Owl        | A cobalt duffle jacket and big padded headphones; the sonar dial on its chest                       |
+| Terradon  | Reef Bastion     | An old-school hard-hat diver, a bronze cap; the coral that settled on it                            |
+| Duskveil  | Diving Bell Wisp | An old diving bell worn whole, its bolted window round the face; its lamp                           |
+| Coilemur  | Cable Runner     | A webbing vest, a yellow hard hat, a coil of cable; the live plug                                   |
+| Pyranda   | Coral Rescuer    | A fat coral life vest, a mask pushed up; the bandaged starfish in its paws                          |
+| Glacelle  | Bathyal Bell     | A jellyfish dress with ribbon tentacles; the moon jelly's four rings in its bell cap                |
+| Halcyra   | Current Pilot    | A sea-blue jacket, an orange scarf, a leather flying cap; the compass on its chest                  |
+| Sunbara   | Buoy Captain     | An amber oilskin, a life ring round its middle; the buoy lamp on its captain's cap                  |
+| Astrabun  | Lunar Aquanaut   | A padded pale suit, a new-moon visor; the pearl moon on its mallet's stick                          |
+| Wombolder | Trench Miner     | A leather waistcoat, a hand drill; the lamp behind its brass dive helmet's window                   |
+| Shadopus  | Nautilus Captain | A teal frock coat, a glass lookout dome for a hat; the hub of its ship's wheel                      |
+| Pangrove  | Kelp Bulwark     | A tunic and cap woven from kelp; the window of the bronze hatch it has for a shield                 |
+| Mossloth  | Coral Keeper     | Coral rubber waders, a rolled knit cap; the one tiny fish in its bowl                               |
+
 ## Epic: Neon Campus
 
 One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`), and a club of
@@ -712,8 +741,7 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   sewn.
 - **One sea per diver.** The Abyssal Expedition divers no longer share one
   teal: each takes a deep-water hue (lantern-fish blue, kelp green, vent
-  red, abyssal violet...) and a team colour on its suit's stripes, tank
-  bands, gauge pips and helmet trim (`ABYSSAL_TEAM` in
+  red, abyssal violet...) and a team colour (`ABYSSAL_TEAM` in
   `collection-colours.ts`), which its bubble trail also carries.
 - **No Epic is a recolour alone.** The eleven champions' own Epics that were
   a palette and a pattern now wear a costume of their theme (`modern-kit.ts`,
