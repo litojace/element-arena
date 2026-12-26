@@ -1,13 +1,26 @@
 /* Poster: the prize on a catch's card (plaza/plaza-catch-card.ts). It joins
    the card a moment after the fish, once the server has paid it: XP and
-   coins a line in their own colour; a Void Shard, about as rare as a
-   Legendary fish, a violet band across the card with its gem and one glint.
-   Everything fades in and out. */
+   coins a line in their own colour; a Void Shard, the rarest, a violet band
+   across the card with its gem and one glint. Everything fades in and out. */
 :root[data-ui="poster"] .plaza-layer .pz-catch {
   transition: opacity 0.22s ease-out;
 }
 :root[data-ui="poster"] .plaza-layer .pz-catch.going {
   opacity: 0;
+}
+/* A new fish sits under its NEW badge, never over the word. */
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .badge {
+  z-index: 1;
+}
+:root[data-ui="poster"] .plaza-layer.fishing .pz-catch-card.new > svg {
+  align-self: end;
+}
+/* The rays come from behind the fish, however tall its prize makes the card. */
+:root[data-ui="poster"] .plaza-layer.fishing .pz-catch-card .rays {
+  top: 54px;
+}
+:root[data-ui="poster"] .plaza-layer.phone.fishing .pz-catch-card .rays {
+  top: 43px;
 }
 :root[data-ui="poster"] .plaza-layer .pz-catch-card .prize {
   display: flex;
@@ -60,11 +73,21 @@
   justify-self: stretch;
   justify-content: center;
   gap: 0.7em;
-  margin: 8px -6px -2px;
-  padding: 8px 14px;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--shard), var(--shard-deep));
+  margin: 8px 0 0;
+  padding: 8px 14px 5px;
+  isolation: isolate;
   font-size: calc(15px * var(--text-scale, 1));
+}
+/* The violet, out to the card's own edges (the card cuts it). */
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -30px -20px;
+  background: linear-gradient(180deg, var(--shard), var(--shard-deep));
 }
 :root[data-ui="poster"]
   .plaza-layer
@@ -99,10 +122,10 @@
   .prize[data-kind="shard"]::after {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0 auto -20px 0;
   width: 40%;
   background: linear-gradient(
-    100deg,
+    90deg,
     transparent,
     rgba(255, 255, 255, 0.4),
     transparent
@@ -113,7 +136,7 @@
 @keyframes pz-prize-glint {
   from {
     opacity: 0;
-    transform: translateX(-100%);
+    transform: translateX(-100%) skewX(-10deg);
   }
   35%,
   65% {
@@ -121,7 +144,7 @@
   }
   to {
     opacity: 0;
-    transform: translateX(260%);
+    transform: translateX(260%) skewX(-10deg);
   }
 }
 /* Less motion: it fades in where it is, and the glint stays away. */

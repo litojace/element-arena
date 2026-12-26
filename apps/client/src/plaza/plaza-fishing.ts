@@ -34,12 +34,12 @@ import {
   type PlazaFightRarity,
 } from "../../../../packages/shared/src/plaza-fight";
 import { leapPicture } from "./plaza-leap-picture";
-import { FISH_TIER_COLOR } from "./fish-tier-color";
+import { drawLeap, LEAP_GONE, leapPose, LEAP_SECONDS } from "./plaza-leap";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
-import { fadeInOut } from "../animation/fade-curves";
+import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
@@ -82,8 +82,6 @@ export function fishingLineZone() {
 /** The cast: the rod swings back, then the bobber flies (s). */
 const WIND_SECONDS = 0.28;
 const FLY_SECONDS = 0.42;
-/** A caught fish leaps from the water to the angler (s). */
-const LEAP_SECONDS = 0.9;
 /** A lost fish: the line comes in slack (LINE_IN_SECONDS), the fish's
  * shadow darts off across the water and "Missed!" floats up (s). */
 const MISS_SECONDS = 1.1;
@@ -169,9 +167,11 @@ export function createFishing(deps: FishingDeps) {
     /** Waiting: the next nibble, and how far into the current one (s). */
     nibbleIn = 0,
     nibbleT = -1,
-    /** The fish leaping in. */
+    /** The fish leaping in (plaza-leap.ts). */
     leapFish: PlazaFish | null = null,
     leapNew = false,
+    /** The fish whose card is open: still in the paws while it fades. */
+    leaving: { fish: PlazaFish; t: number } | null = null,
     /** This catch's receipt: a prize paid with it names it. */
     leapReceipt: string | undefined,
     /** A short word on the HUD after a miss ("Too soon!"…). */
@@ -203,6 +203,16 @@ export function createFishing(deps: FishingDeps) {
       nibbleT = -1;
     }
     deps.changed();
+  };
+  /** The fish on its way in is yours: its card opens, and it fades in the
+   * paws (nothing with none on its way). */
+  const handOver = () => {
+    const fish = leapFish;
+    if (!fish) return;
+    leaving = { fish, t };
+    leapFish = null;
+    set("idle");
+    deps.caught(fish, leapNew, leapReceipt);
   };
   const lose = (word: string) => {
     note = word;
@@ -360,8 +370,9 @@ export function createFishing(deps: FishingDeps) {
       )
         deps.socket.emit("plaza-fish", { act: "stop" });
       active = false;
+      // Caught is caught: its card still opens, with its prize.
+      handOver();
       phase = "idle";
-      leapFish = null;
       fight = null;
       landing = false;
       busy = false;
@@ -415,6 +426,7 @@ export function createFishing(deps: FishingDeps) {
       }
     },
     update(dt: number) {
+      if (leaving && (leaving.t += dt) >= LEAP_GONE) leaving = null;
       if (!active) return;
       clock += dt;
       t += dt;
@@ -450,10 +462,7 @@ export function createFishing(deps: FishingDeps) {
           }
         } else if ((nibbleIn -= dt) <= 0) nibbleT = 0;
       } else if (phase === "leap" && t >= LEAP_SECONDS) {
-        const fish = leapFish!;
-        leapFish = null;
-        set("idle");
-        deps.caught(fish, leapNew, leapReceipt);
+        handOver();
       } else if (phase === "miss" && t >= MISS_SECONDS) set("idle");
     },
 
@@ -464,6 +473,7 @@ export function createFishing(deps: FishingDeps) {
       phase = "idle";
       busy = false;
       leapFish = null;
+      leaving = null;
       fight = null;
     },
     /** On the water, right after the pond: the dock, the bobber and its ripples. */
@@ -615,16 +625,18 @@ export function createFishing(deps: FishingDeps) {
       // The line: to the bobber in flight, on the water, or to the leaping fish.
       let bx = B.x,
         by = B.y,
-        line = phase !== "idle";
+        line = phase !== "idle",
+        lineAlpha = 0.8;
       if (phase === "cast") {
         const k = Math.max(0, (t - WIND_SECONDS) / FLY_SECONDS);
         bx = tx + (B.x - tx) * k;
         by = ty + (B.y - ty) * k - Math.sin(k * Math.PI) * 70;
         if (k <= 0) line = false;
       } else if (phase === "leap") {
-        const p = leapPoint(t / LEAP_SECONDS, me);
+        const p = leapPose(t, B, me, reducedMotion());
         bx = p.x;
         by = p.y;
+        lineAlpha *= p.line;
       } else if (phase === "miss") {
         const k = Math.min(1, t / LINE_IN_SECONDS);
         bx = B.x + (tx - B.x) * k;
@@ -632,7 +644,7 @@ export function createFishing(deps: FishingDeps) {
         if (k >= 1) line = false;
       }
       if (line) {
-        g.strokeStyle = "rgba(255,255,255,.8)";
+        g.strokeStyle = `rgba(255,255,255,${lineAlpha})`;
         g.lineWidth = 1;
         g.beginPath();
         g.moveTo(tx, ty);
@@ -695,59 +707,17 @@ export function createFishing(deps: FishingDeps) {
         g.restore();
       }
     },
-    /** Over everything: the fish leaping out of the water on a catch. */
+    /** Over everything: a caught fish, from the water into the paws. */
     drawCatch(
       g: CanvasRenderingContext2D,
       me: { x: number; y: number; z: number },
     ) {
-      if (!active || phase !== "leap" || !leapFish) return;
-      const k = Math.min(1, t / LEAP_SECONDS),
-        p = leapPoint(k, me),
-        img = leapPicture(leapFish),
-        w = 54,
-        h = 34;
-      if (!deps.low()) {
-        // A splash where it left the water, sparkles round it.
-        const s = Math.min(1, t / 0.4);
-        if (s < 1) {
-          g.strokeStyle = `rgba(255,255,255,${0.85 * (1 - s)})`;
-          g.lineWidth = 3;
-          g.beginPath();
-          g.ellipse(B.x, B.y + 2, 10 + s * 36, 4 + s * 12, 0, 0, 7);
-          g.stroke();
-        }
-        g.fillStyle = FISH_TIER_COLOR[leapFish.rarity];
-        for (let i = 0; i < 5; i++) {
-          const a = clock * 6 + (i * Math.PI * 2) / 5,
-            r = 30 + Math.sin(clock * 9 + i) * 4;
-          // They gather as it leaps and fade as it lands (never pop).
-          g.globalAlpha = 0.8 * fadeInOut(k, 0.1, 0.15);
-          g.beginPath();
-          g.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.7, 2.5, 0, 7);
-          g.fill();
-        }
-        g.globalAlpha = 1;
-      }
-      if (img) {
-        g.save();
-        g.translate(p.x, p.y);
-        // Head first along its arc, flipping to face the angler.
-        const d = me.x >= B.x ? 1 : -1;
-        g.rotate((k - 0.5) * 1.2 * d);
-        g.scale(d, 1);
-        g.drawImage(img, -w / 2, -h / 2, w, h);
-        g.restore();
-      }
+      const style = { low: deps.low(), still: reducedMotion() };
+      if (active && phase === "leap" && leapFish)
+        drawLeap(g, leapFish, t, B, me, style);
+      else if (leaving) drawLeap(g, leaving.fish, leaving.t, B, me, style);
     },
   };
-
-  /** The leaping fish's place, from the bobber up and over to the angler. */
-  function leapPoint(k: number, me: { x: number; y: number; z: number }) {
-    const e = 1 - (1 - k) * (1 - k),
-      x = B.x + (me.x - B.x) * e * 0.8,
-      y = B.y + (me.y - me.z - 70 - B.y) * e - Math.sin(k * Math.PI) * 50;
-    return { x, y };
-  }
 }
 
 function drawBobber(

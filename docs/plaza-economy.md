@@ -115,29 +115,41 @@ rarity bite more:
 
 ## A prize with a catch (26 Dec 2026)
 
-Some catches bring XP, coins or, rarely, a Void Shard (`PLAZA_FISH_PRIZE` in
+Some catches bring XP, coins or a Void Shard (`PLAZA_FISH_PRIZE` in
 `packages/shared/src/plaza-fish-prizes.ts`): one at most a catch, and only for
 the 30 catches a day that count.
 
 | Rarity    | Void Shard | Coins       | XP          |
 | --------- | ---------- | ----------- | ----------- |
-| Common    | 0.8 %      | 10 % for 3  | 24 % for 10 |
-| Uncommon  | 1 %        | 14 % for 5  | 26 % for 15 |
-| Rare      | 2 %        | 18 % for 10 | 30 % for 25 |
-| Legendary | 8 %        | 30 % for 25 | 40 % for 60 |
+| Common    | 4 %        | 10 % for 3  | 24 % for 10 |
+| Uncommon  | 5 %        | 14 % for 5  | 26 % for 15 |
+| Rare      | 8 %        | 18 % for 10 | 30 % for 25 |
+| Legendary | 25 %       | 30 % for 25 | 40 % for 60 |
 
-Caps a Pacific day: 2 shards, 60 coins, 300 XP. On average (the same landing
-guesses as above): a shard about 1 catch in 92, coins 1 in 8, XP 1 in 4.
+Caps a Pacific day: 4 shards, 60 coins, 300 XP. On average (the same landing
+guesses as above): a shard about 1 catch in 20, coins 1 in 8, XP 1 in 4. The
+owner raised the shards the same day, from 2 a day at a fifth of the chance
+("tăng lên 3-4 mảnh cho có động lực"); the difference came out of the catches
+that bring nothing, not out of coins or XP.
 
 | A day of        | Coins |  XP | Shards |
 | --------------- | ----: | --: | -----: |
-| 10 catches      |     7 |  37 |   0.10 |
-| 30 catches      |    20 | 110 |   0.32 |
-| The most it can |    60 | 300 |      2 |
+| 10 catches      |     7 |  36 |   0.50 |
+| 30 catches      |    20 | 109 |   1.47 |
+| The most it can |    60 | 300 |      4 |
+
+How often a day ends with each number of shards (60,000 simulated days):
+
+| A day of   |    0 |    1 |    2 |    3 |    4 |
+| ---------- | ---: | ---: | ---: | ---: | ---: |
+| 10 catches | 60 % | 32 % |  7 % |  1 % | 0.1% |
+| 30 catches | 22 % | 34 % | 26 % | 13 % |  6 % |
+
+The Fish book says how many came today ("Shards today 1/4").
 
 - **Against the rest:** 110 XP is about two matches against people (50 each,
   75 for a win). A shard is one of the 750 a Mythical takes; a raid clear
-  gives 6 to 12. Thirty catches every day are about 10 shards a month, so
+  gives 6 to 12. Thirty catches every day are about 44 shards a month, so
   fishing never becomes the way to a Mythical, only a nice surprise on it.
 - **Farming:** the 30 a day and the caps hold per account, and nothing here
   can be passed to another one.

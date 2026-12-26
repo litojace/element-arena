@@ -93,13 +93,6 @@ it("holds each kind to its day's cap, and pays no prize past the catches that co
       last = await caught(id, { kind, amount: most[kind] });
     expect((await sum(id)).s, kind).toBe(cap[kind]);
     expect(last, kind).not.toHaveProperty("fishPrize");
-    // Tomorrow pays again.
-    await f.admin(
-      "update public.arena_plaza_catches set day = day - 1 where player_id = $1",
-      [id],
-    );
-    await caught(id, { kind, amount: 1 });
-    expect((await sum(id)).s, kind).toBe(cap[kind] + 1);
   }
   const id = await f.player("Full day");
   for (let i = 0; i < PLAZA_FISHING.perDay; i++) await caught(id);
@@ -107,6 +100,59 @@ it("holds each kind to its day's cap, and pays no prize past the catches that co
   expect(p.fishToday).toBe(PLAZA_FISHING.perDay);
   expect(p).not.toHaveProperty("fishPrize");
   expect((await coins(id)).n).toBe(0);
+});
+
+it("counts the day's shards for the Fish book, and pays the day again only after Pacific midnight", async () => {
+  // The database's own clock, moved by hand: day 0 is today.
+  await f.admin(`create or replace function public.arena_today() returns date
+    language sql stable set search_path = public as $$
+      select (now() at time zone 'America/Los_Angeles')::date
+        + coalesce(nullif(current_setting('test.days', true), ''), '0')::integer
+    $$`);
+  const day = (n: number) =>
+    f.admin("select set_config('test.days', $1, false)", [String(n)]);
+  const id = await f.player("Midnight"),
+    max = PLAZA_FISH_PRIZE.perDay.shard,
+    shard = { kind: "shard", amount: 1 } as const;
+  // Four a day, 1 in 20 catches: the owner's "3-4 mảnh" (26 Dec).
+  expect(max).toBe(4);
+  expect((await caught(id)).fishShards).toBe(0);
+  let late = "";
+  for (let i = 1; i <= max; i++) {
+    late = randomUUID();
+    // Two devices take turns: they are one player here, with one cap.
+    const p = await caught(id, shard, late, i % 2 ? "voltkit" : "astrabun");
+    expect(p.fishShards).toBe(i);
+  }
+  expect((await caught(id, shard)).fishShards).toBe(max);
+  expect((await shards(id)).s).toBe(max);
+  // Past midnight: a new day's shards, but never for yesterday's catch
+  // (a claim that was slow, or sent again after a reconnect).
+  await day(1);
+  const again = await caught(id, shard, late);
+  expect(again).toMatchObject({ fishShards: 0, fishToday: 0 });
+  expect((await shards(id)).s).toBe(max);
+  expect((await caught(id, shard)).fishShards).toBe(1);
+  expect((await shards(id)).s).toBe(max + 1);
+  await day(0);
+});
+
+it("keeps the coins and XP of a day apart too, and pays them again tomorrow", async () => {
+  const id = await f.player("Tomorrow");
+  for (const [kind, sum] of [
+    ["coins", coins],
+    ["xp", xp],
+  ] as const) {
+    const { most, perDay } = PLAZA_FISH_PRIZE;
+    await f.admin("select set_config('test.days', '0', false)");
+    for (let i = 0; i <= perDay[kind] / most[kind]; i++)
+      await caught(id, { kind, amount: most[kind] });
+    expect((await sum(id)).s, kind).toBe(perDay[kind]);
+    await f.admin("select set_config('test.days', '1', false)");
+    await caught(id, { kind, amount: 1 });
+    expect((await sum(id)).s, kind).toBe(perDay[kind] + 1);
+  }
+  await f.admin("select set_config('test.days', '0', false)");
 });
 
 it("gives a shard the champion can't take to the fullest bar that can, else as coins", async () => {
@@ -128,9 +174,15 @@ it("gives a shard the champion can't take to the fullest bar that can, else as c
     kind: "coins",
     amount: PLAZA_FISH_PRIZE.shardAsCoins,
   });
-  p = await caught(id, { kind: "shard", amount: 1 });
+  expect(p.fishShards).toBe(2);
+  const max = PLAZA_FISH_PRIZE.perDay.shard;
+  for (let i = 2; i <= max; i++)
+    p = await caught(id, { kind: "shard", amount: 1 });
   expect(p).not.toHaveProperty("fishPrize");
-  expect((await coins(id)).s).toBe(PLAZA_FISH_PRIZE.shardAsCoins);
+  expect(p.fishShards).toBe(max);
+  expect((await coins(id)).s).toBe(PLAZA_FISH_PRIZE.shardAsCoins * (max - 1));
+  // Nothing went past a full bar.
+  expect((await shards(id)).s).toBe(1);
 });
 
 it("refuses a prize bigger than the table's or of a kind it doesn't know, whole", async () => {
@@ -164,6 +216,7 @@ it("is the game server's alone: a player can neither record a catch nor pay them
     `arena_plaza_catch('${id}', '{}', 0, current_date)`,
     `arena_plaza_fish_prize('${id}', '{"kind":"coins","amount":5}', 'voltkit', gen_random_uuid(), current_date)`,
     `arena_fish_titles_grant('${id}', true)`,
+    `arena_fish_prize_today('${id}', 'shard', current_date)`,
   ])
     await expect(f.db.query(`select public.${call}`)).rejects.toThrow(
       /permission denied/,

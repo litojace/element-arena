@@ -1964,6 +1964,9 @@ export interface PlazaProgress {
   orbsToday: number;
   /** Catches that counted today (PLAZA_FISHING.perDay; older servers: none). */
   fishToday?: number;
+  /** Void Shards from fish today, the ones paid as coins too
+   * (PLAZA_FISH_PRIZE.perDay.shard; older databases: none). */
+  fishShards?: number;
   /** The Fish book: counted catches of each fish ever caught, by id. */
   fishBook?: Record<string, number>;
   /** Has the first Fish book's title (PLAZA_FISH_TITLE); what apps 1.0 to

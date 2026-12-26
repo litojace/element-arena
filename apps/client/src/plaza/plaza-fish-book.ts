@@ -8,6 +8,7 @@
  */
 import {
   PLAZA_FISH,
+  PLAZA_FISH_PRIZE,
   PLAZA_FISH_RARITY,
   PLAZA_FISH_TITLE,
   PLAZA_FISH_TITLES,
@@ -57,6 +58,14 @@ function fishCard(p: PlazaProgress | null, f: PlazaFish) {
         ? t("plaza.fish.dayOnly")
         : t("plaza.fish.notCaught");
   return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(fishName(f)) : "???"}</b><small><span class="rar">${fishRarity(f.rarity)}</span></small>${known ? `<small>${esc(fishElement(f))}</small>` : ""}<small>${line}</small>${known ? "" : `<small class="first">${t("plaza.fish.firstCoins", { coins: r.firstCoins })}</small>`}</li>`;
+}
+
+/** The day's Void Shards from fish, of the most a day pays; nothing from a
+ * database from before them. */
+function shardsToday(p: PlazaProgress | null) {
+  if (p?.fishShards === undefined) return "";
+  const max = PLAZA_FISH_PRIZE.perDay.shard;
+  return `<i class="ui-shard" aria-hidden="true"></i><span>${t("plaza.fish.shardsToday", { n: Math.min(p.fishShards, max), max })}</span>`;
 }
 
 /** The rail: all the fish or one rarity's, each with its caught of all. */
@@ -110,6 +119,7 @@ export function createFishBook(deps: FishBookDeps) {
     return el;
   };
   const head = part(".pz-fishbook-tabs"),
+    shards = part("#pz-fishbook-shards"),
     rail = part("#pz-fishbook-rail"),
     list = part("#pz-fishbook-list");
   let tab: Tab = "fish",
@@ -143,6 +153,7 @@ export function createFishBook(deps: FishBookDeps) {
         "fishbook",
       ),
     );
+    setInner(shards, shardsToday(p));
     deps.root.dataset.tab = tab;
     rail.hidden = tab !== "fish";
     if (tab === "fish") setInner(rail, filterRail(p, filter));

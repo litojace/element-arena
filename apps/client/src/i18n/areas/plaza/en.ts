@@ -386,6 +386,7 @@ export const plaza = {
   "plaza.fish.filterAll": "All",
   "plaza.fish.note":
     "Only your first {max} catches a day count · {n} so far today",
+  "plaza.fish.shardsToday": "Shards today {n}/{max}",
   "plaza.fish.wear": "Wear",
   "plaza.fish.worn": "Wearing",
   "plaza.fish.wearFailed":

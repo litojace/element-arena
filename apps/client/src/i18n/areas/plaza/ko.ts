@@ -322,6 +322,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.tabFish": "물고기",
   "plaza.fish.filterAll": "전체",
   "plaza.fish.note": "하루에 처음 {max}마리까지만 인정 · 오늘 {n}마리",
+  "plaza.fish.shardsToday": "오늘의 조각 {n}/{max}",
   "plaza.fish.wear": "장착",
   "plaza.fish.worn": "장착 중",
   "plaza.fish.wearFailed":

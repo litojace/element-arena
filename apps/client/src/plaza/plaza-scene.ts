@@ -226,6 +226,7 @@ import {
 } from "./plaza-fishing";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
+import { createHeadline } from "./plaza-headline";
 import { drawGroundMarks } from "./plaza-ground-marks";
 import { drawGoalTally } from "./plaza-goal-tally";
 import {
@@ -870,8 +871,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   if (low) goLow();
   let claps = 0,
-    runwayOn = false,
-    bannerT = 0;
+    runwayOn = false;
   // Time of day follows the device clock; the clock button previews day or night for 2 minutes.
   const realTod = () => {
     const d = new Date();
@@ -1137,15 +1137,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   };
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
-  function banner(name: string, sub: string, color: string) {
-    const b = need("pz-banner");
-    b.style.setProperty("--zc", color);
-    const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
-    b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
-    b.classList.add("on");
-    clearTimeout(bannerT);
-    bannerT = setTimeout(() => b.classList.remove("on"), 2800);
-  }
   socket.on("plaza-news", onNews);
   function onNews(n: PlazaNews) {
     const bot = profiles.get(n.id);
@@ -2236,11 +2227,17 @@ export function openPlaza(options: PlazaScreenOptions) {
   // Fishing at the pond (plaza-fishing.ts): a mode with its own buttons, the
   // camera in close; the server picks the bite and the fish.
   const catchCard = createCatchCard(need("pz-catch"), pzToast);
+  const headline = createHeadline(need("pz-banner"), (run) =>
+    catchCard.after(run, fishing.phase === "leap"),
+  );
   const fishing = createFishing({
     socket,
     toast: pzToast,
     low: () => low,
-    changed: () => renderFishHud(),
+    changed: () => {
+      if (fishing.phase === "leap") headline.stepAside();
+      renderFishHud();
+    },
     isNew: (f) => progress?.fishBook?.[f.id] === undefined,
     caught: (f, first, receipt) => {
       // Your pet cheers your catch.
@@ -3336,7 +3333,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     if (!wasOn) {
       wasOn = true;
-      banner(t("plaza.event.banner"), t("plaza.event.bannerSub"), "#c047ff");
+      headline.show({
+        name: t("plaza.event.banner"),
+        sub: t("plaza.event.bannerSub"),
+        color: "#c047ff",
+      });
       // Sparkles off the fountain as the shower starts (fewer on Low and
       // with Reduce motion, as every burst).
       burst(FOUNT.x, FOUNT.y, 60, "✦", low ? 6 : 16, "#c047ff", 0.9);

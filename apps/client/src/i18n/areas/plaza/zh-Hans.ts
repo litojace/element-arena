@@ -315,6 +315,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.tabFish": "鱼",
   "plaza.fish.filterAll": "全部",
   "plaza.fish.note": "每天只算前 {max} 条 · 今天已钓 {n} 条",
+  "plaza.fish.shardsToday": "今日碎片 {n}/{max}",
   "plaza.fish.wear": "戴上",
   "plaza.fish.worn": "已戴上",
   "plaza.fish.wearFailed": "称号没戴上，检查一下网络再试试？",

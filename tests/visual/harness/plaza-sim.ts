@@ -210,6 +210,8 @@ const handle = (ev: string, data: any) => {
       p.fishTitle = p.fishTitles.includes(PLAZA_FISH_TITLE.name);
       // A prize goes out with this catch's progress only.
       const receipt = `catch-${++catches}`;
+      if (w.__plazaPrize?.kind === "shard")
+        p.fishShards = (p.fishShards ?? 0) + 1;
       const sent = structuredClone(p);
       if (w.__plazaPrize) sent.fishPrize = { receipt, ...w.__plazaPrize };
       w.__plazaPrize = null;

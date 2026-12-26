@@ -324,6 +324,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.tabFish": "さかな",
   "plaza.fish.filterAll": "すべて",
   "plaza.fish.note": "カウントされるのは1日{max}匹まで · 今日は{n}匹",
+  "plaza.fish.shardsToday": "今日のカケラ {n}/{max}",
   "plaza.fish.wear": "つける",
   "plaza.fish.worn": "装備中",
   "plaza.fish.wearFailed":
