@@ -1,0 +1,33 @@
+# The rarity ladder: entrances and victories (26 Dec 2026)
+
+The owner's rule (25 Dec): rarity reads at a glance, Mythical > Legendary > Epic >
+Rare > Common, in the Shop and in a match; a lower tier never outshines a higher
+one; draw cost follows the same ladder.
+
+- `at-a-glance.webp`: the tiers side by side, the grandest, a middling and the slightest of each.
+- `entrances.webp`, `victories.webp`: all 76, a row a tier.
+- `shop-tiles.webp`: the Shop's tiles.
+
+Taken from `claude/mythic-scenes` (3e58c6cf5), which holds main dd0c283ec and the
+four new Mythical scenes. Voltkit, High graphics, each piece at the moment it names
+as its best. Top: the Shop's stage at 844x390 (the Wardrobe shares it). Below: a
+match on Frostbite Lake.
+
+- **w×h**: the widest and tallest it gets, world units, sparks included.
+- **paint**: units² covered at its fullest frame, fighter and floor ring not counted.
+- **cost**: shapes plus path points in its heaviest frame, thousands. A count, not
+  milliseconds on a phone.
+
+There is no Common entrance or victory and no Rare victory.
+
+| Median (lowest to highest) | Rare | Epic | Legendary | Mythical |
+| --- | --- | --- | --- | --- |
+| Entrance, width | 152 (145–163) | 242 (175–265) | 286 (one piece) | 333 (223–353) |
+| Entrance, paint | 6k (3–12) | 17k (8–20) | 28k | 36k (13–49) |
+| Victory, width | none | 247 (89–268) | 214 (167–280) | 344 (323–359) |
+| Victory, paint | none | 10k (4–22) | 11k (5–18) | 36k (15–50) |
+| Cost, both | 1.7k | 1.9k | 1.9k | 2.6k |
+
+Entrances climb, but for Star-tunnel. Victories don't: Epic and Legendary are level.
+
+Tools: `tools/rarity-ladder/` (the specs go to `scripts/ladder/`).

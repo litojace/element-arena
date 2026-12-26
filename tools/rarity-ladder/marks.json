@@ -1,0 +1,114 @@
+{
+ "victory:season-ember-victory": [
+  "DOWN",
+  "down"
+ ],
+ "victory:season-aurora-victory": [
+  "DOWN",
+  "down"
+ ],
+ "victory:season-astral-victory": [
+  "DOWN",
+  "down"
+ ],
+ "victory:voltkit-nova-vanguard": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-nova-vanguard": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-sky-pirates": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-sky-pirates": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-hon-viet": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-hon-viet": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-stars-stripes": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-stars-stripes": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-sun-dynasty": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-sun-dynasty": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-wa-no-kokoro": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-wa-no-kokoro": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-arirang": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-arirang": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-hua-yun": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-hua-yun": [
+  "ASK",
+  "up"
+ ],
+ "victory:voltkit-alma-mexicana": [
+  "UP",
+  "up"
+ ],
+ "entrance:voltkit-alma-mexicana": [
+  "ASK",
+  "up"
+ ],
+ "entrance:galaxy-entrance": [
+  "UP",
+  "up"
+ ],
+ "victory:eclipse-finale": [
+  "UP",
+  "up"
+ ],
+ "entrance:garden-entrance": [
+  "COST",
+  "down"
+ ],
+ "entrance:riptide": [
+  "COST",
+  "down"
+ ],
+ "victory:meteor-finale": [
+  "COST",
+  "down"
+ ],
+ "victory:feather-fall": [
+  "COST",
+  "down"
+ ],
+ "victory:festival-victory": [
+  "COST",
+  "down"
+ ]
+}
