@@ -182,10 +182,25 @@ const join = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
     half = r - 1.1;
   const at = (on: number, side: number) =>
     `${n(cx + ux * on - uy * side)} ${n(cy + uy * on + ux * side)}`;
-  return path(
-    `M${at(0, -half)}L${at(edge * 0.6, -half)}Q${at(edge, -half - 0.4)} ${at(out, -half)}L${at(out, half)}Q${at(edge, half + 0.4)} ${at(edge * 0.6, half)}L${at(0, half)}Z`,
-    k.linear("join", [n(cx - r), n(cy - r), n(cx + r), n(cy + r)], coatOf(paw)),
-    ' stroke="none"',
+  // The arm's own two sides go on over the thing it holds.
+  const sides = [-r, r].map(
+    (side) => `M${at(edge * 0.8, side)}L${at(out, side)}`,
+  );
+  return (
+    path(
+      `M${at(0, -half)}L${at(edge * 0.6, -half)}Q${at(edge, -half - 0.4)} ${at(out, -half)}L${at(out, half)}Q${at(edge, half + 0.4)} ${at(edge * 0.6, half)}L${at(0, half)}Z`,
+      k.linear(
+        "join",
+        [n(cx - r), n(cy - r), n(cx + r), n(cy + r)],
+        coatOf(paw),
+      ),
+      ' stroke="none"',
+    ) +
+    path(
+      sides.join(""),
+      "none",
+      ` stroke="${paw.fur.ink}" stroke-width="2.1" stroke-linecap="butt"`,
+    )
   );
 };
 /** The mitt over the haft; its fingertips show where it closes toward us. */
