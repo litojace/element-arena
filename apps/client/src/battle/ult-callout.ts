@@ -79,17 +79,36 @@ export const toWorld = (
 /** Room between the name and its caster's plate (CSS px). */
 export const PLATE_GAP = 3;
 
+/** The HUD at the screen's top, which is drawn over the name. */
+export interface TopHud {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
 /** The name's middle on the page: centered right above its caster's plate
- * (its top at `over`), moved in only so far that all of it stays on the
- * screen at the left, the right and the top. */
-export const calloutPlace = (
+ * (its top at `over`), moved in only so far that all of it stays in sight:
+ * on the screen at the left, the right and the top, and under `hud`. */
+export function calloutPlace(
   over: { x: number; y: number },
   size: { width: number; height: number },
   viewWidth: number,
-) => ({
-  x: calloutX(over.x, size.width / 2, { x: 0, width: viewWidth }),
-  y: Math.max(over.y - PLATE_GAP - size.height / 2, size.height / 2),
-});
+  hud: TopHud | null = null,
+) {
+  const half = size.width / 2,
+    x = calloutX(over.x, half, { x: 0, width: viewWidth }),
+    top = Math.max(over.y - PLATE_GAP - size.height, 0),
+    // Down no more than twice as far as it reaches in from the side: a
+    // caster walking under the score has its name slide, never jump.
+    inside = hud
+      ? Math.max(
+          0,
+          Math.min(x + half, hud.right) - Math.max(x - half, hud.left),
+        )
+      : 0,
+    down = Math.max(0, (hud?.bottom ?? 0) - top);
+  return { x, y: top + Math.min(down, 2 * inside) + size.height / 2 };
+}
 
 /** One ultimate's name on the page, from its cast until `remove`. */
 export class UltCallout {

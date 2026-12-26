@@ -50,4 +50,27 @@ describe("the ultimate's name over its caster's head", () => {
     expect(calloutPlace({ x: 650, y: 185 }, size, 667).x).toBe(587);
     expect(calloutPlace({ x: 300, y: 10 }, size, 667).y).toBe(20);
   });
+
+  const score = { left: 200, right: 460, bottom: 50 };
+
+  it("comes down under the score, whole, over its caster's plate", () => {
+    expect(calloutPlace({ x: 300, y: 60 }, size, 667, score).y).toBe(70);
+    // Lower on the court, or beside the score, it stays where it is.
+    for (const over of [
+      { x: 300, y: 185 },
+      { x: 90, y: 60 },
+    ])
+      expect(calloutPlace(over, size, 667, score)).toEqual(
+        calloutPlace(over, size, 667),
+      );
+  });
+
+  it("slides under the score as its caster walks there, and never jumps", () => {
+    let last = calloutPlace({ x: 90, y: 60 }, size, 667, score).y;
+    for (let x = 91; x < 400; x++) {
+      const { y } = calloutPlace({ x, y: 60 }, size, 667, score);
+      expect(Math.abs(y - last)).toBeLessThanOrEqual(2);
+      last = y;
+    }
+  });
 });

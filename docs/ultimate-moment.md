@@ -38,8 +38,8 @@ all the ultimates. Two decisions came with it:
   shows one name at a time: a new ultimate's replaces the last.
 - **Its place** (`calloutPlace`): centered right above its caster's plate, and
   it follows the caster while it shows (owner, 26 Dec 2026). It shows for a
-  moment, so it avoids nothing: it only stays whole on the screen, at the
-  left, the right and the top. While its caster's plate is hidden (stealth,
+  moment, so it avoids nothing: it only stays whole, on the screen and under
+  the score and its line (it comes down over its own caster's plate there). While its caster's plate is hidden (stealth,
   off screen) it stays where it last was, so it gives nobody away. Someone
   else's name is 0.82 of yours (`OTHERS_SCALE`).
 - **Camera punch**: only your own, and not in raids or while watching. It is

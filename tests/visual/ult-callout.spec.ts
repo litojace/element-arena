@@ -267,22 +267,32 @@ function problems(page: Page, cast: string[]) {
         el.querySelector(".ult-callout-title")!,
       ).rotate;
       if (!["none", "0deg"].includes(turned)) say(`is tilted (${turned})`);
-      // Right above its caster's plate, unless a side holds it in.
+      // Clear of the score and of the line under it, which are over it.
+      const letters = parseFloat(getComputedStyle(name).fontSize) * 0.86,
+        place = new DOMMatrix(getComputedStyle(el).transform),
+        scale =
+          place.a *
+          Number(getComputedStyle(el.querySelector(".ult-callout-box")!).scale),
+        head = place.f + game.top - (letters * scale) / 2,
+        foot = head + letters * scale;
+      let lowered = false;
+      for (const over of [hud, document.getElementById("phase-label")]) {
+        const r = over?.getBoundingClientRect();
+        if (!r?.height || r.left > right || r.right < left) continue;
+        if (r.bottom > head + 1) say(`is behind the score (${at(r)})`);
+        // Right under it: it came down to clear it.
+        if (head - r.bottom < 12) lowered = true;
+      }
+      // Right above its caster's plate, unless a side or the score holds it.
       const plate = document.querySelector<HTMLElement>(
         `.battle-nameplate[data-fighter="${cast[n]}"]`,
       )!;
       const r = plate.getBoundingClientRect(),
-        place = new DOMMatrix(getComputedStyle(el).transform),
         off = place.e + game.left - (r.left + r.right) / 2,
         held = left < game.left + 20 || right > game.right - 20;
       if (Math.abs(off) > 1.5 && !held)
         say(`is ${Math.round(off)} px off its caster's middle`);
-      const capitals = parseFloat(getComputedStyle(name).fontSize) * 0.86,
-        scale =
-          place.a *
-          Number(getComputedStyle(el.querySelector(".ult-callout-box")!).scale),
-        foot = place.f + game.top + (capitals * scale) / 2;
-      if (Math.abs(r.top - foot) > 14)
+      if (!lowered && Math.abs(r.top - foot) > 14)
         say(`is ${Math.round(r.top - foot)} px over its caster's plate`);
       // Over every plate, under the score and the touch controls.
       for (const other of document.querySelectorAll(".battle-nameplate")) {

@@ -3,16 +3,31 @@ import type {
   Fighter,
 } from "../../../../../packages/shared/src/index";
 import { fighterPack } from "../../animation/pack-config";
-import { myId, reducedMotion } from "../../app/app-state";
+import { myId, reducedMotion, state } from "../../app/app-state";
 import type { ArenaScene } from "../arena-scene";
+import { badgeClear, raidCameraHudBottom } from "../battle-state";
 import { $, battleQuality } from "../scene-deps";
-import { calloutPlace, toPage, toWorld, UltCallout } from "../ult-callout";
+import {
+  calloutPlace,
+  toPage,
+  toWorld,
+  UltCallout,
+  type TopHud,
+} from "../ult-callout";
 
 /** A plate not drawn yet: about its height, and how far above the spot it
  * stands (world px), by the fighter's kind of art. */
 const PLATE_HEIGHT = 46;
 const plateAbove = (character: CharacterId) =>
   fighterPack(character)?.kind === "layered" ? 68 : 90;
+
+/** The score and the line under it, or a raid's bars, as the last layout
+ * measured them (hud-layout.ts, raid-ui.ts): nothing is measured here. */
+const topHud = (width: number, css: number): TopHud | null =>
+  state?.raid
+    ? { left: 0, right: width, bottom: raidCameraHudBottom * css }
+    : badgeClear;
+
 /**
  * Show an ultimate's name over its caster's head (ult-callout.ts), in its
  * moves' colour. It follows the caster's plate, which the frame has just
@@ -58,6 +73,7 @@ export function showUltimateName(
           height: callout.size.height * scale,
         },
         stage.width * stage.zoom,
+        topHud(stage.width * stage.zoom, stage.zoom),
       );
       callout.place(x, y, scale);
     },
