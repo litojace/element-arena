@@ -1,0 +1,23 @@
+/**
+ * What a costume holds or wears low, lifted while its champion sits
+ * (champion-sits.ts): sitting brings the paws and the back nearer the ground,
+ * and a ring of keys, a staff's end or a wing's tip would go into it. How it
+ * looks standing doesn't change. What hangs on the body itself is marked in
+ * its art instead (`liftedSeated`, skins/drape.ts).
+ */
+export type LiftedPart = "armL" | "armR" | "wings";
+/** Rig units each part comes up, by costume. */
+export const SEAT_LIFTS: Readonly<
+  Record<string, Partial<Record<LiftedPart, number>>>
+> = {
+  // The ring at the end of its anchor's shaft.
+  "tidefin-moontide": { armL: 2 },
+  // The staff's lower end.
+  "auralynx-hon-viet": { armR: 2 },
+  // The lantern under its halberd.
+  "auralynx-celestial-sage": { armL: 3.5 },
+  // The torn tips of its lower wings.
+  "lumoth-starweaver": { wings: 3.5 },
+  // The jail's keys.
+  "terradon-stars-stripes": { armL: 2 },
+};
