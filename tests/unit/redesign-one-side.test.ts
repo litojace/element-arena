@@ -58,6 +58,13 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "terradon-alma-mexicana": ["the light on the bowl", "#ffffff", "#a99a9f"],
   "astrabun-alma-mexicana": ["the light on the ball", "#ffffff"],
   "wombolder-alma-mexicana": ["the light on the dome", "#ffffff"],
+  "tidefin-stars-stripes": [
+    "flowers and leaves printed on the shirt",
+    "#25c4cf",
+    "#fff6dc",
+  ],
+  "lumoth-stars-stripes": ["a fold of the skirt", "#1c7c96"],
+  "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
   "sunbara-neon-campus": [
@@ -94,8 +101,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
   "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
-  "duskveil-stars-stripes": ["a glint", "#ffffff"],
-  "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],

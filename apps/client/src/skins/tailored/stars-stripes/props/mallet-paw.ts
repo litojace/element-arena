@@ -26,12 +26,13 @@ export const inMalletPaw = (
 ): TailoredLayer => {
   if (arms === "raised") return { ...sleeve, under: () => drawn(dir) };
   const paw = closedOn(
-    { fur, ...GRIP[dir], lean: leanOf(MALLET[dir]), size: 1.1, back: 1 },
+    { dir, arm: "armR" },
+    { fur, ...GRIP[dir], lean: leanOf(MALLET[dir]), size: 1.1 },
     () => drawn(dir),
   );
   return {
     ...paw,
-    under: (k) => paw.under!(k) + paw.over!(k),
+    under: (k) => paw.under!(k) + (paw.over?.(k) ?? ""),
     over: sleeve?.over,
   };
 };

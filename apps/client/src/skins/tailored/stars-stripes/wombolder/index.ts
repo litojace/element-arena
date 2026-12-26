@@ -8,7 +8,7 @@ import {
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
-import { onPalm } from "../../alma-mexicana/held";
+import { onPalm } from "../props/on-palm";
 import { sewn } from "../../drape";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
@@ -67,11 +67,15 @@ const football = (k: Kit) => {
       ),
   );
 };
-const ball = onPalm("football", PAW, (k) => group(football(k), "scale(1.36)"), {
-  down: { at: [45, 157], wrist: [66, 136] },
-  left: { at: [49, 157], wrist: [70, 136] },
-  up: { at: [155, 157], wrist: [134, 136] },
-});
+const ball = onPalm(
+  "football",
+  { fur: PAW.fur, size: 1.24 },
+  (k) => group(football(k), "scale(1.36)"),
+  {
+    down: { palm: [45, 157], wrist: [66, 136] },
+    left: { palm: [49, 157], wrist: [70, 136] },
+  },
+);
 /** The yoke of the pads under it, a star on the chest, laced at the neck. */
 const jersey = (k: Kit, dir: RedesignView) => {
   const on = SHIRT.on[sideOf(dir)],

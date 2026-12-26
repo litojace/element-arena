@@ -10,7 +10,7 @@ import {
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { BLOUSE, downAt, garment, sideOf } from "../../alma-mexicana/garment";
-import { onPalm } from "../../alma-mexicana/held";
+import { onPalm } from "../props/on-palm";
 import { skirt } from "../../alma-mexicana/skirt";
 import { softBow } from "../../bow";
 import { sewn } from "../../drape";
@@ -113,10 +113,9 @@ const milkshake = (k: Kit) => {
     line("M-1 -44Q0 -48 -3 -50", "#2f8a55", 1.5)
   );
 };
-const shake = onPalm("milkshake", PAW, milkshake, {
-  down: { at: [45, 157], wrist: [73, 125] },
-  left: { at: [49, 157], wrist: [77, 126] },
-  up: { at: [155, 157], wrist: [127, 125] },
+const shake = onPalm("milkshake", { fur: PAW.fur, size: 1.14 }, milkshake, {
+  down: { palm: [45, 157], wrist: [73, 125] },
+  left: { palm: [49, 157], wrist: [77, 126] },
 });
 
 /** The white apron over the skirt, frilled, two cherries on its pocket. */

@@ -1,5 +1,5 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import { onPalm } from "../../alma-mexicana/held";
+import { onPalm } from "../props/on-palm";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
@@ -18,10 +18,9 @@ const sleeves = sleevesPawOut(
   },
   { front, side, long: 0.66 },
 );
-const rocket = onPalm("rocket", PAW, toyRocket, {
-  down: { at: [45, 157], wrist: [66, 136] },
-  left: { at: [49, 157], wrist: [70, 136] },
-  up: { at: [155, 157], wrist: [134, 136] },
+const rocket = onPalm("rocket", { fur: PAW.fur, size: 1.14 }, toyRocket, {
+  down: { palm: [45, 157], wrist: [66, 136] },
+  left: { palm: [49, 157], wrist: [70, 136] },
 });
 
 /**
