@@ -1,8 +1,12 @@
 import type { TailoredCostume } from "../types";
+import { SPACE_CADET } from "./astrabun";
 import { STAINED_GLASS } from "./auralynx";
+import { VOLCANO_FORGE } from "./cindrake";
 import { TESLA_COIL } from "./coilemur";
+import { DEEP_GLOW } from "./glacelle";
 import { CLOCKWORK } from "./mystowl";
 import { GEODE } from "./terradon";
+import { GOLD_RUSH } from "./wombolder";
 import { NEON_ARCADE } from "./voltkit";
 
 const TODO: TailoredCostume = { dress: () => ({}) };
@@ -16,10 +20,10 @@ export const SINGLES: Readonly<Record<string, TailoredCostume>> = {
   "mystowl-clockwork": CLOCKWORK,
   "terradon-geode": GEODE,
   "coilemur-tesla-coil": TESLA_COIL,
-  "glacelle-deep-glow": TODO,
-  "astrabun-space-cadet": TODO,
-  "wombolder-gold-rush": TODO,
-  "cindrake-volcano-forge": TODO,
+  "glacelle-deep-glow": DEEP_GLOW,
+  "astrabun-space-cadet": SPACE_CADET,
+  "wombolder-gold-rush": GOLD_RUSH,
+  "cindrake-volcano-forge": VOLCANO_FORGE,
   "halcyra-paper-crane": TODO,
   "tidefin-glacier": TODO,
   "lumoth-aurora": TODO,

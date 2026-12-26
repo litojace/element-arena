@@ -22,10 +22,11 @@ export const beltCoil = (k: Kit) => {
     (_, i) => `M-4.6 ${-4.4 - i * 3}Q0 ${-2.6 - i * 3} 4.6 ${-4.4 - i * 3}`,
   ).join("");
   return (
+    // Its light lies round it, not over its turns.
+    softGlow(k, "ball", "#7ffbff", [0, -25, 17], 1) +
     path("M-3.6 -2V-20H3.6V-2Z", COPPER.deep, ' stroke-width="1.7"') +
     line(turns, INK, 4) +
     line(turns, copper(k, "turns", 5), 2.5) +
-    softGlow(k, "ball", "#7ffbff", [0, -25, 17], 1) +
     dot(0, -25, 7.6, 5.6, INK) +
     dot(0, -25, 6.2, 4.3, copper(k, "ball", 6)) +
     dot(-1.8, -26.4, 2.2, 1.1, "#ffffff", 0.95) +
