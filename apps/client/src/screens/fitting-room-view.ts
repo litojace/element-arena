@@ -408,7 +408,10 @@ function stageOf(id: string, view: FitView, d: FitData) {
   const worn = wornSkin(d.economy, view.champion);
   return worn?.skin === id ? worn.stage : reachedStage(id, d.economy);
 }
-/** The whole outfit on the stage: equipped things plus every try-on. */
+/**
+ * The whole outfit on the stage: equipped things plus every try-on, less the
+ * Entrance or Victory a skin tried on in the Shop plays its own instead of.
+ */
 export function stageOutfit(view: FitView, d: FitData) {
   const skinId = shownIn("champion", view, d);
   const skin: SkinLook | null = skinId
@@ -416,11 +419,30 @@ export function stageOutfit(view: FitView, d: FitData) {
     : null;
   const look: RaidLoadout = {};
   for (const [slot] of FIT_SLOTS) {
-    if (slot === "champion") continue;
+    if (slot === "champion" || showsSkinsOwn(slot, skinId, view, d)) continue;
     const id = shownIn(slot, view, d);
     if (id) look[slot] = id as never;
   }
   return { skin, look };
+}
+/**
+ * In the Shop, a skin tried on plays the Entrance and Victory it brings of
+ * its own, though a picked one would play in a match: the scene is part of
+ * what the player is deciding on. Not with the skin they already wear, and
+ * not while a piece for that slot, or a set with one, is what they tapped to
+ * see. The Wardrobe plays what a match will, and says so (own-scene-slot.ts).
+ */
+function showsSkinsOwn(
+  slot: WornSlot,
+  skin: string | null,
+  view: FitView,
+  d: FitData,
+) {
+  if (view.mode !== "shop" || !ownSceneIn(slot, skin)) return false;
+  if (skin === wornIn("champion", view, d)) return false;
+  const tapped = view.selected ?? "",
+    pieces = BUNDLE_BY_ID[tapped]?.items ?? [tapped];
+  return !pieces.some((id) => fitItem(id)?.slot === slot);
 }
 
 /** One change the Wardrobe would save. */

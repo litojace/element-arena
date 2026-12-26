@@ -86,7 +86,25 @@ for (const size of [
                   );
                 }
               }
+              const icon0 = button
+                .querySelector(":scope > svg")!
+                .getBoundingClientRect();
+              // The other button's icon, where it is to the left.
+              const others = [
+                ...button.parentElement!.querySelectorAll(
+                  "[data-fit-play] > svg",
+                ),
+              ]
+                .map((e) => e.getBoundingClientRect())
+                .filter((o) => o.right < m.left && o.top < m.bottom);
               return {
+                level: Math.abs(cy - (icon0.top + icon0.height / 2)),
+                bottom: m.bottom - stage.top,
+                other: Math.min(...others.map((o) => m.left - o.right)),
+                pressed:
+                  document
+                    .elementFromPoint(cx - r - 2, cy)
+                    ?.closest("[data-fit-play]") === button,
                 round: Math.abs(m.width - m.height),
                 size: m.width,
                 icon,
@@ -105,6 +123,14 @@ for (const size of [
           expect(at.icon, `${slot}: room to the icon`).toBeGreaterThan(2.5);
           expect(at.word, `${slot}: room to the word`).toBeGreaterThan(3);
           expect(at.inside, `${slot}: inside the stage`).toBeGreaterThan(3);
+          expect(at.level, `${slot}: on its icon's line`).toBeLessThan(1);
+          expect(at.pressed, `${slot}: the sign presses it`).toBe(true);
+          if (size.height <= 500) {
+            // Clearly this icon's, and above every ear and antenna (the
+            // tallest, a Mystowl's, starts about 66 px down).
+            expect(at.other, `${slot}: the icon before`).toBeGreaterThan(10);
+            expect(at.bottom, `${slot}: over the heads`).toBeLessThan(45);
+          }
         }
         expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
         await snap(page, info, `own-scene-mark-${size.name}-${lang}`);

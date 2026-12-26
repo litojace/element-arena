@@ -838,12 +838,59 @@ describe("the stage's animation buttons", () => {
       expect(marked(stageOf(null))).toEqual([]);
     });
 
-    it("is gone where the player's own piece plays instead", () => {
-      const html = stageOf("voltkit-stormcrown", {
-        tryOn: { champion: "voltkit-stormcrown", victory: "winter-victory" },
+    // A player who wears a picked Victory is the one who buys skins: the
+    // Shop shows them what the skin they try on brings.
+    describe("for a player who wears a Victory of their own", () => {
+      const skin = "voltkit-stormcrown",
+        look = { victory: "winter-victory" } as const,
+        plays = (view: FitView, d: FitData) =>
+          stageOutfit(view, d).look.victory,
+        wearing = data(
+          economy({ owned: [skin], looks: { voltkit: { skin, stage: 1 } } }),
+          { look },
+        );
+
+      it("a skin tried on in the Shop plays its own, marked", () => {
+        const view = shop({ selected: skin, tryOn: { champion: skin } }),
+          d = data(economy(), { look });
+        expect(plays(view, d)).toBeUndefined();
+        expect(marked(fittingRoomParts(view, d).stage)).toEqual([
+          "entrance",
+          "victory",
+        ]);
+        // A skin with none of its own there plays what they wear.
+        const plain = shop({ tryOn: { champion: "voltkit-neon-arcade" } });
+        expect(plays(plain, d)).toBe("winter-victory");
       });
-      expect(marked(html)).toEqual(["entrance"]);
-      expect(buttonFor(html, "victory")).not.toContain("aria-label");
+
+      it("the skin they wear, and the Wardrobe, play the picked one, unmarked", () => {
+        for (const [view, d] of [
+          [shop(), wearing],
+          [wardrobe(), wearing],
+          [
+            wardrobe({ selected: skin, tryOn: { champion: skin } }),
+            data(economy({ owned: [skin] }), { look }),
+          ],
+        ] as const) {
+          expect(plays(view, d)).toBe("winter-victory");
+          const html = fittingRoomParts(view, d).stage;
+          expect(marked(html)).toEqual(["entrance"]);
+          expect(buttonFor(html, "victory")).not.toContain("aria-label");
+        }
+      });
+
+      it("a Victory they tap to see plays, also with a skin tried on", () => {
+        const view = shop({
+          selected: "winter-victory",
+          tryOn: { champion: skin, victory: "winter-victory" },
+        });
+        expect(plays(view, data())).toBe("winter-victory");
+        expect(marked(fittingRoomParts(view, data()).stage)).toEqual([
+          "entrance",
+        ]);
+        // Back on the skin: its own again.
+        expect(plays({ ...view, selected: skin }, data())).toBeUndefined();
+      });
     });
 
     it("glows until that skin's scene has been played", () => {

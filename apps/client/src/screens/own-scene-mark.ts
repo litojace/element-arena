@@ -1,8 +1,9 @@
 /**
  * The mark on the stage's Entrance and Victory buttons that says "this skin
  * brings a scene of its own here, press to see it" (owner, 26 Dec 2026). It
- * shows only where a press plays that scene (skins/own-scene.ts): a piece the
- * player wears or tries on in that slot plays instead, and has no mark.
+ * shows only where a press plays that scene: with a piece on the stage in that
+ * slot, that plays instead and there is no mark. A skin tried on in the Shop
+ * plays its own whatever the player wears (stageOutfit, fitting-room-view.ts).
  *
  * A small play sign in the colour of the rarity that brings the scene. It
  * glows softly until that skin's scene has been played once on this device.
