@@ -1,146 +1,87 @@
 /**
- * The 2 Jan Reel: Orb Ball in the Plaza (#1780's pitch, docs/orb-ball.md).
- * The pitch's four bots play on their own, as the server plays them; only
- * our two people are walked (plaza-scene.ts). A friend opens with a goal into
- * the left net; our champion runs on, dribbles from the middle and KICKs the
- * second into the right net, so "either goal" shows without sound.
+ * The 2 Jan Reel: Orb Ball in the Plaza (docs/orb-ball.md). The pitch's four
+ * bots play on their own, as the server plays them, from where each take
+ * lays them; one person jumps in (tools/orb-player.ts). Both takes found with
+ * tools/orb-story-search.ts, which plays them by the pitch's own rules.
  */
 import type { PlazaScene } from "./plaza-scene";
 
-const LEFT = 1980,
-  RIGHT = 2580,
-  MOUTH = 900;
-
 export const ORB_SCENES: Record<string, PlazaScene> = {
-  // A friend's shot beats the keeper into the left net in the first second.
-  "orb-open": {
-    seconds: 2.2,
-    warm: 0.3,
-    tod: 0.42,
-    seed: 3,
-    pitch: true,
-    ball: [2115, MOUTH - 34],
-    bots: {
-      keeper0: [2016, MOUTH - 42],
-      field0: [2330, 760],
-      keeper1: [2544, MOUTH],
-      field1: [2420, 1050],
-    },
-    // The page's own player stands off the right of the picture: near
-    // enough to see the GOAL! sign (plaza-goal-sign.ts WATCHING, 200 px off
-    // the pitch) and every body on it (PLAZA.view, 830 px across), too far
-    // to play (plaza-pitch.ts PITCH_NEAR + 60).
-    look: { ball: [10, 30], watchedFrom: [2770 + 430, 900] },
-    people: [
-      {
-        id: "Kai",
-        character: "terradon",
-        from: [2200, MOUTH - 82],
-        deeds: [
-          { at: 0.0, shoot: [LEFT - 30, MOUTH + 60] },
-          { at: 1.0, walk: [2130, 1000] },
-        ],
-      },
-    ],
-  },
-  // Our champion runs on from the touchline onto a loose ball and shoots it
-  // into the OTHER (right) net, past a keeper the ball drew low.
-  "orb-jump": {
-    seconds: 4,
-    warm: 0.3,
-    tod: 0.42,
-    seed: 3,
-    pitch: true,
-    // Found with tools/orb-shot-search.ts: a loose ball high on the right,
-    // the keeper drawn up with it, a low shot to the far post.
-    ball: [2420, 850],
-    // The friend's goal (orb-open) is on the board: red 1.
-    score: [0, 1],
-    bots: {
-      keeper0: [2016, MOUTH],
-      field0: [2150, 800],
-      keeper1: [2544, 853],
-      field1: [2300, 1000],
-    },
-    // ...and off its left here.
-    look: { ball: [-20, -40], watchedFrom: [1790 + 430, 900] },
-    people: [
-      {
-        id: "Zap",
-        character: "mystowl",
-        from: [2340, 610],
-        deeds: [
-          { at: -0.3, shoot: [2610, 950], cone: 0.5 },
-          { at: 1.2, walk: [2480, 900] },
-          { at: 1.6, emote: "💃" },
-        ],
-      },
-    ],
-  },
-
-  // Rough 2 (LEAD, 26 Dec): the same champion scores in both nets. Both
-  // takes found with tools/orb-play-search.ts (its times are from the
-  // warm-up's start, 0.3 s before the film's).
-  // Take 1: the bots play a loose ball; Mystowl walks in from below the
-  // pitch, wins it, carries it and kicks from beside it into the RIGHT net.
-  // Rough 5 (LEAD, 26 Dec: "nobody seems to kick the ball"). Found with
-  // tools/orb-play-search.ts, 15 of 16 nudges each: Mystowl runs into the
-  // ball, carries it side-on at its feet and kicks the way it faces.
-  // Take 1: in from the pitch's corner, into the RIGHT net.
+  // The bots play; Mystowl runs in from below the pitch (1.1 s), dribbles
+  // to the right and scores in the RIGHT net (3.3 s), the shot 53 px clear of
+  // the keeper. 16 of 22 nudges.
   "orb-in": {
-    seconds: 3.2,
-    warm: 0.3,
+    seconds: 4.5,
+    warm: 0.1,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2140, 1038],
-    roll: [-58, 17],
+    ball: [2090, 1008],
+    roll: [-18, 43],
     score: [0, 0],
     bots: {
-      keeper0: [2016, 909],
-      field0: [2319, 779],
-      keeper1: [2544, 945],
-      field1: [2460, 736],
+      keeper0: [2016, 895],
+      field0: [2311, 940],
+      keeper1: [2544, 942],
+      field1: [2121, 779],
     },
     look: { ball: [0, 10], watchedFrom: [1790 + 430, 900], closer: 1.1 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [1984, 1209],
+        from: [2049, 1203],
         deeds: [
-          { at: -0.2, shoot: [2610, 855], style: "run", close: 70, carry: 1 },
-          { at: 2.67, jump: true },
+          {
+            at: -0.1,
+            orb: {
+              go: 1.2,
+              pace: 0.85,
+              shots: [{ aim: [2610, 852], carry: 1.3 }],
+            },
+          },
+          { at: 3.85, jump: true },
         ],
       },
     ],
   },
-  // Take 2, on the other half, into the LEFT net. The board counts take 1's
-  // goal.
+  // On the other half: a shot (1.85 s), the keeper's save, the loose ball,
+  // and the second one goes in the LEFT net (2.8 s). 19 of 22 nudges. The
+  // board counts the first take's goal.
   "orb-back": {
-    seconds: 2.95,
-    warm: 0.3,
+    seconds: 4.05,
+    warm: 0.1,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2440, 1031],
-    roll: [27, -1],
+    ball: [2437, 825],
+    roll: [37, 32],
     score: [1, 0],
     bots: {
-      keeper0: [2016, 881],
-      field0: [2440, 827],
-      keeper1: [2544, 934],
-      field1: [2259, 774],
+      keeper0: [2016, 929],
+      field0: [2293, 700],
+      keeper1: [2544, 881],
+      field1: [2264, 1047],
     },
     look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2564, 1077],
+        from: [2567, 763],
         deeds: [
-          { at: -0.1, shoot: [1950, 850], style: "run", close: 70, carry: 1 },
-          { at: 2.42, jump: true },
+          {
+            at: -0.1,
+            orb: {
+              go: 0.6,
+              pace: 0.73,
+              shots: [
+                { aim: [1950, 884], carry: 0.9 },
+                { aim: [1950, 950], carry: 0 },
+              ],
+            },
+          },
+          { at: 3.4, jump: true },
         ],
       },
     ],

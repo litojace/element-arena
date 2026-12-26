@@ -9,6 +9,7 @@ import type {
   PlazaEmote,
   PlazaPairEmoteId,
 } from "../../../packages/shared/src/plaza";
+import type { OrbPlan } from "./tools/orb-player";
 
 export type Place = [x: number, y: number];
 export type Area = { x: Place; y: Place };
@@ -26,17 +27,8 @@ export type Deed = { at: number } & (
   | { kick: Place }
   /** Gets behind the ball and runs it toward this spot (a dribble). */
   | { dribble: Place }
-  /** Dribbles toward this spot and KICKs at it once, the first frame the
-   * ball is in reach and in front (a shot that can't fizzle on timing). */
-  | {
-      shoot: Place;
-      cone?: number;
-      close?: number;
-      carry?: number;
-      /** "run": straight at the ball, then turn with it toward the goal
-       *  (tools/orb-play-search.ts runAndTurn), as people play. */
-      style?: "run" | "strike";
-    }
+  /** Plays Orb Ball by this plan (tools/orb-player.ts), its clock from `at`. */
+  | { orb: OrbPlan }
   /** Walks there at full speed, then stands (tools/orb-play-search.ts). */
   | { head: Place }
   | { emote: PlazaEmote }

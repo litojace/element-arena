@@ -39,12 +39,12 @@ const SCENE: PlazaScene = {
 const AT = {
   cast: 0.1,
   /** The friend turns its back and strolls off, up the grass. */
-  leaves: 2.25,
-  bite: 3.75,
+  leaves: 3.55,
+  bite: 5.05,
   /** After the leap ends: the friend runs back, stops, claps; 😎. */
   back: 0.1,
-  clap: 1.3,
-  cool: 1.8,
+  clap: 1.55,
+  cool: 2.35,
 };
 /** Off the dock onto the path, then up the grass with its back to us. */
 const AWAY: Place[] = [
@@ -190,7 +190,7 @@ test("fishing", async ({ browser }) => {
     const folder = `${OUT}/stills/fishing`;
     if (stills) mkdirSync(folder, { recursive: true });
     // Until the reactions are over: how long the fight takes is the game's.
-    const seconds = Number(process.env.SECONDS) || 16.2;
+    const seconds = Number(process.env.SECONDS) || 19;
     const frames = await film(
       page,
       stills ? null : `${OUT}/raw/fishing.mp4`,

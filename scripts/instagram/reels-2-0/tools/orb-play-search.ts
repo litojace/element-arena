@@ -75,6 +75,8 @@ export function runAndTurn(
   aim: P,
   heading: P | null,
   has: boolean,
+  /** How far they may turn now (radians). */
+  most = TURN,
 ): { stick: P; heading: P | null; facing: boolean } {
   if (!has) {
     const dx = ball[0] - me[0],
@@ -91,7 +93,7 @@ export function runAndTurn(
   let diff = want - now;
   while (diff > Math.PI) diff -= 2 * Math.PI;
   while (diff < -Math.PI) diff += 2 * Math.PI;
-  const step = Math.max(-TURN, Math.min(TURN, diff));
+  const step = Math.max(-most, Math.min(most, diff));
   const a = now + step;
   const way: P = [Math.cos(a), Math.sin(a)];
   return { stick: way, heading: way, facing: Math.abs(diff - step) < FACING };

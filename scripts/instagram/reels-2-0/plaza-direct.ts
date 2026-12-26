@@ -3,8 +3,8 @@
  * a time: worked out here from where the Plaza has them, sent as the sticks
  * and buttons a player's phone would send.
  */
-import { runAndTurn, strike } from "./tools/orb-play-search";
-import { PAGE, PART } from "./plan";
+import { OrbCamera } from "./orb-camera";
+import { OrbPlayer, type OrbPlan } from "./tools/orb-player";
 import type { Page } from "@playwright/test";
 import {
   PLAZA_HURDLE_SEGMENTS,
@@ -198,79 +198,40 @@ export function director({
     return { stick, jump: !trips.includes(past.seen + 1) };
   }
 
-  /** Shots already taken, so each `shoot` KICKs once. */
-  const shot = new Set<object>();
-  /** Whether each of our people is running through the ball (strike). */
-  const lined = new Map<string, boolean>();
-  /** Which way each of our people runs with the ball (runAndTurn). */
-  const headings = new Map<string, [number, number] | null>();
-  /** How much closer the picture is now (look.closer). */
-  let zoom = 1;
-  /** When each of our people first had the ball. */
-  const touched = new Map<string, number>();
-  /** Where each of our people was last frame. */
-  const last = new Map<string, { x: number; y: number }>();
+  /** Orb Ball: our player (tools/orb-player.ts) and the picture round them. */
+  const orbPlayer = people.find(({ deeds = [] }) =>
+      deeds.some((d) => "orb" in d),
+    ),
+    orbDeed = orbPlayer?.deeds?.find((d) => "orb" in d) as
+      { at: number; orb: OrbPlan } | undefined,
+    player = orbDeed && new OrbPlayer(orbDeed.orb),
+    camera =
+      player &&
+      "ball" in look &&
+      new OrbCamera(player, look.closer ?? 1, look.ball[1]);
+  /** Our Orb Ball player's next move, and the picture. */
+  const orbNow = (t: number, dt: number, now: Now) => {
+    if (!orbPlayer || !orbDeed || !player || !camera) return null;
+    const b = now.bodies[orbPlayer.id],
+      me: Place = [b.x, b.y],
+      ball: Place = [now.ball.x, now.ball.y],
+      mine = now.last === orbPlayer.id,
+      at = t - orbDeed.at;
+    return {
+      ...player.step({ t: at, me, ball, mine }),
+      ...camera.look(at, dt, me, ball, mine, now.viewW),
+    };
+  };
+
   return {
     async frame(page: Page, t: number, dt: number) {
       const now = await state(
         page,
         people.map((p) => p.id),
       );
-      // Until one of ours has had the ball, the picture keeps them in it
-      // too: halfway between the ball and the one running in.
-      const runner = people.find(({ deeds = [] }) =>
-        deeds.some((d) => "shoot" in d && !!d.style),
-      );
-      // Halfway between the ball and the one running in until they have
-      // it and while they carry it; from the kick on (and through the goal)
-      // on the span to the goal, so the scorer, the ball's flight, the net
-      // and the GOAL! sign share the picture.
-      const kicked =
-        !!runner &&
-        (runner.deeds ?? []).some((d) => "shoot" in d && shot.has(d));
-      const mid = runner &&
-        now.bodies[runner.id] && {
-          x: (now.ball.x + now.bodies[runner.id].x) / 2,
-          y: (now.ball.y + now.bodies[runner.id].y) / 2,
-        };
-      // From the kick: the middle of the span from the scorer to a little
-      // past the goal's mouth, so the GOAL! sign (over the mouth, on the
-      // pitch's side) is whole too.
-      const shooting = runner?.deeds?.find((d) => "shoot" in d) as
-        { shoot: Place } | undefined;
-      const goalX = shooting && shooting.shoot[0] > 2280 ? 2580 : 1980;
-      // The span: from just behind the scorer to past the GOAL! sign over
-      // the mouth (on its pitch side), whole with room.
-      const dir = goalX > 2280 ? 1 : -1;
-      const spanFrom =
-          runner &&
-          now.bodies[runner.id] &&
-          now.bodies[runner.id].x - dir * 105,
-        spanTo = goalX + dir * 95;
-      const span = runner &&
-        now.bodies[runner.id] && {
-          x: ((spanFrom as number) + spanTo) / 2,
-          y: (now.bodies[runner.id].y + 900) / 2,
-        };
-      // The picture gets ahead of the shot: a little toward the goal while
-      // they carry the ball, and on its way to the span 0.35 s before the
-      // kick, so the ball never outruns it into the net.
-      const had = runner ? touched.get(runner.id) : undefined;
-      const carry = (shooting as { carry?: number } | undefined)?.carry ?? 0;
-      const soon = kicked || (had !== undefined && t - had >= carry - 0.35);
-      const follow =
-        soon && span
-          ? span
-          : mid && had !== undefined
-            ? { x: mid.x + dir * 45, y: mid.y }
-            : mid || now.ball;
-      over = lookNext(
-        look,
-        Object.values(now.bodies),
-        over,
-        follow,
-        soon ? 0.11 : undefined,
-      );
+      const orb = orbNow(t, dt, now);
+      over =
+        orb?.over ?? lookNext(look, Object.values(now.bodies), over, now.ball);
       const presses = people.map(({ id, deeds = [] }): Press => {
         const due = deeds.filter((d) => d.at <= t && d.at > t - dt);
         const going = deeds
@@ -281,7 +242,7 @@ export function director({
                 "orbs" in d ||
                 "lap" in d ||
                 "dribble" in d ||
-                "shoot" in d ||
+                "orb" in d ||
                 "head" in d),
           )
           .at(-1);
@@ -300,102 +261,13 @@ export function director({
             deeds: due,
           };
         }
-        if ("shoot" in going && going.style === "strike") {
-          const me = now.bodies[id];
-          if (shot.has(going)) return { id, stick: [0, 0], deeds: due };
-          const st = strike(
-            [me.x, me.y],
-            [now.ball.x, now.ball.y],
-            going.shoot,
-          );
-          lined.set(id, st.lined);
-          const was = last.get(id),
-            moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1,
-            d = Math.hypot(now.ball.x - me.x, now.ball.y - me.y);
-          if (moving && st.lined && d <= (going.close ?? 48)) {
-            const gx = going.shoot[0] - now.ball.x,
-              gy = going.shoot[1] - now.ball.y,
-              g = Math.hypot(gx, gy);
-            shot.add(going);
-            return {
-              id,
-              stick: st.stick,
-              deeds: [...due, { at: t, kick: [gx / g, gy / g] }],
-            };
-          }
-          return { id, stick: st.stick, deeds: due };
-        }
-        if ("shoot" in going && going.style === "run") {
-          const me = now.bodies[id];
-          if (shot.has(going)) return { id, stick: [0, 0], deeds: due };
-          const has = now.last === id;
-          if (has && !touched.has(id)) touched.set(id, t);
-          const turn = runAndTurn(
-            [me.x, me.y],
-            [now.ball.x, now.ball.y],
-            going.shoot,
-            headings.get(id) ?? null,
-            has,
-          );
-          headings.set(id, turn.heading);
-          const was = last.get(id),
-            moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1,
-            d = Math.hypot(now.ball.x - me.x, now.ball.y - me.y),
-            carried =
-              has &&
-              touched.has(id) &&
-              t - touched.get(id)! >= (going.carry ?? 0);
-          if (moving && carried && d < (going.close ?? 70) && turn.facing) {
-            const gx = going.shoot[0] - now.ball.x,
-              gy = going.shoot[1] - now.ball.y,
-              g = Math.hypot(gx, gy);
-            shot.add(going);
-            return {
-              id,
-              stick: turn.stick,
-              deeds: [...due, { at: t, kick: [gx / g, gy / g] }],
-            };
-          }
-          return { id, stick: turn.stick, deeds: due };
-        }
-        if ("shoot" in going) {
-          const me = now.bodies[id],
-            [tx, ty] = going.shoot,
-            stick = dribble(me, now.ball, going.shoot);
-          if (shot.has(going)) return { id, stick: [0, 0], deeds: due };
-          const bx = now.ball.x - me.x,
-            by = now.ball.y - me.y,
-            gx = tx - now.ball.x,
-            gy = ty - now.ball.y,
-            g = Math.hypot(gx, gy) || 1,
-            b = Math.hypot(bx, by) || 1;
-          // In reach (PLAZA_KICK.reach 84, with room), the ball ahead, and
-          // on the move: the server plays a KICK at the visitor's last
-          // step, so one from somebody standing still never lands.
-          const was = last.get(id),
-            moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1;
-          // With `carry`: only once they have run with it that long, and
-          // still have it (tools/orb-play-search.ts decides the same way).
-          if (now.last === id && !touched.has(id)) touched.set(id, t);
-          const carried =
-            going.carry === undefined ||
-            (now.last === id &&
-              touched.has(id) &&
-              t - touched.get(id)! >= going.carry);
-          if (
-            moving &&
-            carried &&
-            b < (going.close ?? 70) &&
-            (bx * gx + by * gy) / (b * g) > (going.cone ?? 0.8)
-          ) {
-            shot.add(going);
-            return {
-              id,
-              stick,
-              deeds: [...due, { at: t, kick: [gx / g, gy / g] }],
-            };
-          }
-          return { id, stick, deeds: due };
+        if ("orb" in going) {
+          const kick = orb?.kick;
+          return {
+            id,
+            stick: orb?.stick ?? [0, 0],
+            deeds: kick ? [...due, { at: t, kick }] : due,
+          };
         }
         if ("dribble" in going)
           return {
@@ -432,30 +304,10 @@ export function director({
           JSON.stringify(now.bodies),
           JSON.stringify((now as any).bots),
         );
-      for (const [id, b] of Object.entries(now.bodies)) last.set(id, b);
-      // Closer while one of ours has the ball and hasn't shot; wide again
-      // for the shot and the goal.
-      const closer = "closer" in look ? (look.closer ?? 1) : 1;
-      const holding = people.some(
-        ({ id, deeds = [] }) =>
-          now.last === id && !deeds.some((d) => "shoot" in d && shot.has(d)),
+      await page.evaluate(
+        (z) => ((window as any).__plazaZoomMul = z),
+        orb?.zoom ?? 1,
       );
-      // A little wider from the kick, for the net and the sign.
-      // Closer while running through the ball or carrying it; from the kick
-      // as wide as the span needs (the Reel shows the page's middle 540 of
-      // 972 px), never closer than the game's own.
-      const striking = [...lined.entries()].some(
-        ([id, on]) => on && !kicked && now.last !== id,
-      );
-      const cropW = (now.viewW * PART.width) / PAGE.width;
-      const fit =
-        soon && spanFrom !== undefined && spanFrom !== false
-          ? Math.min(1, cropW / Math.abs(spanTo - (spanFrom as number)))
-          : 1;
-      zoom +=
-        ((soon ? fit : holding || striking ? closer : 1) - zoom) *
-        (soon ? 0.11 : 0.07);
-      await page.evaluate((z) => ((window as any).__plazaZoomMul = z), zoom);
       await send(page, presses, over);
       return over;
     },
