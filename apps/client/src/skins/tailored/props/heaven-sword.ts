@@ -25,11 +25,14 @@ export function heavenSword(k: Kit, foot: Pt, tip: Pt) {
     n = (v: number) => +v.toFixed(1);
   const blade = `M${GUARD} -5H${n(long - 11)}Q${n(long - 4)} -4 ${n(long)} 0Q${n(long - 4)} 4 ${n(long - 11)} 5H${GUARD}Z`;
   return group(
-    // The red cord and its tassel.
-    line("M1 0Q-7 1 -7 8", "#7d1118", 3) +
-      line("M1 0Q-7 1 -7 8", "#e2302b", 1.4) +
-      path("M-9.4 8H-4.6L-3.4 18H-10.6Z", "#d8262c", ' stroke-width="1.6"') +
-      line("M-8.4 11V16.6M-6 11V16.6", "#8d1420", 1) +
+    // The red cord and its tassel hang plumb, however the sword is held.
+    group(
+      line("M0 0V8", "#7d1118", 3) +
+        line("M0 0V8", "#e2302b", 1.4) +
+        path("M-2 7H2L3.2 14.4H-3.2Z", "#d8262c", ' stroke-width="1.5"') +
+        line("M-1 9V13.4M1 9V13.4", "#8d1420", 0.9),
+      `rotate(${(-turn).toFixed(1)})`,
+    ) +
       k.form(
         blade,
         k.linear(

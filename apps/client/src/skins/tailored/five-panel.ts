@@ -61,12 +61,13 @@ interface ButtonTones {
   /** The shade it throws on the cloth. */
   shade: string;
 }
-/** The buttons that show in a view. */
+/** The buttons that show in a view; `places` for a gown whose side lies elsewhere. */
 export const buttons = (
   dir: RedesignView,
   { metal, ink, shade }: ButtonTones,
+  places = BUTTONS[dir],
 ) =>
-  BUTTONS[dir]
+  places
     .map(
       ([x, y]) =>
         dot(x + 0.5, y + 0.9, 2.4, 2.4, shade, 0.8) +
