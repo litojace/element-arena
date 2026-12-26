@@ -125,7 +125,12 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
     }) +
     CROWNED[cut]
       .map((one, i) =>
-        crystal(k, `cr${i}`, { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) }, GLOW),
+        crystal(
+          k,
+          `cr${i}`,
+          { ...one, tall: +(one.tall * (0.86 + stage * 0.08)).toFixed(1) },
+          GLOW,
+        ),
       )
       .join("");
   return {

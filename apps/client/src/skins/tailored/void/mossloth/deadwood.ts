@@ -1,9 +1,4 @@
-import {
-  dot,
-  group,
-  line,
-  path,
-} from "../../../../champion-redesign/kit";
+import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import { plate, type Steel } from "../../armor/steel";
 import type { CrystalLight } from "../../crystal";
 import { fabric } from "../../fabric";

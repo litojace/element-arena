@@ -26,10 +26,20 @@ const head = (k: Kit, stage: number) =>
     crystal(k, "gem", { x: 0, y: -4, tall: 30, half: 8, turn: 0 }, GLOW) +
       (stage < 2
         ? ""
-        : crystal(k, "gem2", { x: 5, y: -4, tall: 21, half: 5, turn: 30 }, GLOW)) +
+        : crystal(
+            k,
+            "gem2",
+            { x: 5, y: -4, tall: 21, half: 5, turn: 30 },
+            GLOW,
+          )) +
       (stage < 3
         ? ""
-        : crystal(k, "gem3", { x: -5, y: -4, tall: 22, half: 5, turn: -32 }, GLOW)),
+        : crystal(
+            k,
+            "gem3",
+            { x: -5, y: -4, tall: 22, half: 5, turn: -32 },
+            GLOW,
+          )),
     BARK.rune,
   ) +
   plate(k, "fr", ribbon(FINGER), BARK, {
