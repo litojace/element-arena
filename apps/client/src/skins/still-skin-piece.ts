@@ -40,6 +40,7 @@ export function stillSkinPiece(
     return kept(`skin-${slot}:${skin}`, () => ({
       lift: 0,
       ...(isMythicArt(SKIN_ART[skin]) && { behindHalo: true }),
+      ...(own.overPlate && { overPlate: true as const }),
       draw: (under, front, { flat = WORLD_ART.groundY, plain = false }) =>
         own.draw(under, front, own.still, flat, plain),
     }));

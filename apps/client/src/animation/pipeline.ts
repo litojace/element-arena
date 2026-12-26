@@ -14,6 +14,8 @@ export interface FighterVisual {
   readonly character: CharacterId;
   readonly controller: AnimationController;
   readonly root: Phaser.GameObjects.Container;
+  /** How much of its name and bar its skin's scene lets show (rigs only). */
+  readonly plateSeen?: number;
   trigger(
     state: AnimationState,
     now: number,
