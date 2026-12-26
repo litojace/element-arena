@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PlazaWorld } from "../../apps/server/src/plaza";
-import type { PitchGame } from "../../apps/server/src/plaza-pitch";
+import {
+  pitchVisitor,
+  type PitchGame,
+} from "../../apps/server/src/plaza-pitch";
 import { PITCH_BOTS } from "../../packages/shared/src/plaza-cast";
 import {
   PITCH_YOURS,
@@ -11,6 +14,11 @@ import {
 } from "../../packages/shared/src/plaza-pitch";
 import { PLAZA_KICK } from "../../packages/shared/src/plaza-ball";
 import { PLAZA_PITCH, plazaBallStart } from "../../packages/shared/src/plaza";
+import {
+  botsAlone,
+  newMatch,
+  seededDice,
+} from "../../scripts/perf/plaza-bots-alone";
 
 // Orb Ball: four bots, two a side for good, and people on neither (owner,
 // 25 Dec 2026: "đội đá banh bot 4 người trở lại cho cân, người chơi đi vào
@@ -28,8 +36,8 @@ const person = (name: string) => ({
   skin: null,
 });
 
-function plaza() {
-  const world = new PlazaWorld(() => 0.5);
+function plaza(random = () => 0.5) {
+  const world = new PlazaWorld(random);
   let now = T0;
   const join = (key: string, x: number, y: number, rules?: unknown) => {
     world.join(key, `acc-${key}`, person(key), now, rules);
@@ -202,7 +210,7 @@ describe("the bots' game", () => {
   ])(
     "never locks up with %s",
     (_, x, y, bothScore) => {
-      const p = plaza();
+      const p = plaza(seededDice(1));
       p.join("ann", x, y, 2);
       let still = 0,
         longest = 0,
@@ -222,6 +230,85 @@ describe("the bots' game", () => {
     },
     60_000,
   );
+});
+
+describe("two even sides", () => {
+  /** The pitch turned half round: every place, and the two sides with it. */
+  const turned = (b: { x: number; y: number }) => ({
+    x: P.x0 + P.x1 - b.x,
+    y: P.y0 + P.y1 - b.y,
+  });
+  /** Somebody who stands there all along. */
+  const standing = (at: { x: number; y: number }, now: () => number) => {
+    const pitch = pitchVisitor(2),
+      still = { x: 0, y: 0 },
+      stand = () =>
+        pitch.log.push(now(), { ...at, z: 0, speed: 0, dash: 0 }, still);
+    stand();
+    return { player: { key: "ann", id: 99, pitch }, stand };
+  };
+
+  // The dice of two matches are the same: what differs is only who is blue.
+  // Listed first, blue took every ball two bots reached at once, and won 57%
+  // of the goals (25 Dec 2026): a match and the same one turned half round
+  // went their own ways within a second.
+  it.each([
+    ["the bots alone", null],
+    ["a person looking on", { x: CX + 90, y: P.y0 + 60 }],
+  ])("play the same match turned half round: %s", (_, person) => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const dice = seededDice(seed),
+        a = newMatch(seededDice(seed)),
+        b = newMatch(seededDice(seed)),
+        off = (by: number) => (dice() - 0.5) * by;
+      a.match.ball.x += off(200);
+      a.match.ball.y += off(300);
+      for (const { body } of a.match.bots) {
+        body.x += off(60);
+        body.y += off(200);
+      }
+      Object.assign(b.match.ball, turned(a.match.ball));
+      // Blue's two stand where red's stood, and the other way round.
+      b.match.bots.forEach(({ body }, i) =>
+        Object.assign(body, turned(a.match.bots[(i + 2) % 4].body)),
+      );
+      let now = 0;
+      const people = person
+        ? [person, turned(person)].map((at) => standing(at, () => now))
+        : [];
+      while (now < 20_000) {
+        now += TICK;
+        for (const p of people) p.stand();
+        a.step(now, people[0] ? [people[0].player] : []);
+        b.step(now, people[1] ? [people[1].player] : []);
+        const as = turned(b.match.ball),
+          { x, y } = a.match.ball;
+        expect(
+          Math.hypot(as.x - x, as.y - y),
+          `start ${seed}, ${now / 1000} s in`,
+        ).toBeLessThan(1);
+      }
+      expect([...b.score].reverse()).toEqual([...a.score]);
+    }
+  });
+
+  it("no two matches alike, but the same dice give the same one", () => {
+    const place = (seed: number) => {
+      const game = newMatch(seededDice(seed));
+      for (let t = TICK; t <= 120_000; t += TICK) game.step(t, []);
+      return `${game.match.ball.x} ${game.match.ball.y}`;
+    };
+    expect(place(1)).toBe(place(1));
+    expect(new Set([1, 2, 3, 4, 5, 6].map(place)).size).toBe(6);
+  });
+
+  it("the bots alone score about once in 60 to 90 seconds, at both ends", () => {
+    const { every, blue } = botsAlone(16);
+    expect(every).toBeGreaterThan(50);
+    expect(every).toBeLessThan(95);
+    expect(blue).toBeGreaterThan(0.4);
+    expect(blue).toBeLessThan(0.6);
+  }, 60_000);
 });
 
 describe("a KICK on the server", () => {

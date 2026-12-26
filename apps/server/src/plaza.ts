@@ -607,7 +607,7 @@ export class PlazaWorld {
     }
     c = {
       id,
-      pitch: new PitchGame(id, now, () => this.nextId++),
+      pitch: new PitchGame(id, now, () => this.nextId++, this.random),
       folk: [],
       shower: null,
       orbs: new Map(),

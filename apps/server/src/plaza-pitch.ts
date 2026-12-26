@@ -104,17 +104,36 @@ const pitchBot = (
   };
 };
 
+/** How many different misses a bot's shot can have: PitchMatch.shots says
+ * which the next one is, and every app reads it from the match. */
+const MISSES = 1000;
+
 export class PitchGame {
   readonly match: Omit<PitchMatch, "bots"> & { bots: GameBot[] };
   /** Blue's goals and red's: a person's count for the side whose goal they
    * didn't score in. */
   readonly score: [number, number] = [0, 0];
 
-  constructor(copy: number, now: number, nextId: () => number) {
+  /** `random` (0 to 1) makes every match another one: the step itself has no
+   * dice, or the browsers couldn't run it too. */
+  constructor(
+    copy: number,
+    now: number,
+    nextId: () => number,
+    private random: () => number,
+  ) {
     this.match = {
       ...pitchMatch(now),
       bots: PITCH_BOTS.map((b, i) => pitchBot(b, `bot:${copy}:${i}`, nextId())),
     };
+    this.drawMiss();
+  }
+
+  /** How far off the bots' next shot goes: drawn for each. In the match's own
+   * order every miss follows from the one before, always turning the same
+   * way, and that alone gave one side 59% with a person looking on. */
+  private drawMiss() {
+    this.match.shots = Math.floor(this.random() * MISSES);
   }
 
   /** Who scored, by walker id. */
@@ -142,7 +161,9 @@ export class PitchGame {
       })
       .map((p) => this.person(p));
     while (m.t + PLAZA_STEP_MS <= now + 1e-6) {
-      const goal = stepPitch(m, people);
+      const { shots } = m,
+        goal = stepPitch(m, people);
+      if (m.shots !== shots) this.drawMiss();
       if (!goal) continue;
       this.score[goal.side]++;
       const person = players.find((p) => p.id === goal.scorer);
