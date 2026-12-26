@@ -9,7 +9,12 @@ import {
   LEGEND_TOUCH,
   legendTouchOf,
 } from "../../apps/client/src/skins/legend-touch";
-import { legendCast, legendHit } from "../../apps/client/src/battle/legend-fx";
+import {
+  legendBlow,
+  legendCast,
+  legendHit,
+} from "../../apps/client/src/battle/legend-fx";
+import { Arena } from "../../apps/server/src/simulation";
 import {
   drawToken,
   type TokenShape,
@@ -27,8 +32,10 @@ const wearer = (skin: string, character = skin.split("-")[0]) => ({
   angle: 0,
 });
 const fxStub = (lavish: boolean, reduced = false) => {
-  const burst = vi.fn();
-  return { fx: { lavish, reduced, burst } as any, burst };
+  const burst = vi.fn(),
+    lay = vi.fn(),
+    trail = vi.fn((_key: string, _every: number, emit: () => void) => emit());
+  return { fx: { lavish, reduced, burst, lay, trail } as any, burst, lay };
 };
 
 function recorder() {
@@ -71,7 +78,7 @@ describe("Legendary touch (prototype)", () => {
       expect(!!legendTouchOf(s.id), s.id).toBe(s.rarity === "legendary");
   });
 
-  it("casts 7 pieces at High and Medium, 3 on Low, none with Reduce motion or another tier", () => {
+  it("casts 7 pieces at High and Medium, 3 on Low, and throws none with Reduce motion or another tier", () => {
     const cases: [boolean, boolean, string, number][] = [
       [true, false, "voltkit-sky-pirates", 7],
       [false, false, "voltkit-sky-pirates", 3],
@@ -94,22 +101,59 @@ describe("Legendary touch (prototype)", () => {
     }
   });
 
-  it("throws hit pieces only when the effects engine is lavish, and only for a Legendary", () => {
-    for (const [lavish, skin] of [
-      [false, "voltkit-sky-pirates"],
-      [true, "voltkit-hero-squad"],
-    ] as const) {
+  it("throws 5 hit pieces at High and Medium, 2 on Low, and none for another tier", () => {
+    for (const lavish of [true, false]) {
+      const other = fxStub(lavish);
+      legendHit(other.fx, wearer("voltkit-hero-squad"), 0, 0, 1);
+      expect(other.burst).not.toHaveBeenCalled();
       const { fx, burst } = fxStub(lavish);
-      legendHit(fx, wearer(skin), 0, 0, 1);
-      expect(burst).not.toHaveBeenCalled();
+      legendHit(fx, wearer("tidefin-wa-no-kokoro"), 0, 0, 1);
+      expect(burst.mock.calls[0][0]).toMatchObject({
+        count: lavish ? 5 : 2,
+        kind: "token",
+        token: "petal",
+      });
     }
+  });
+
+  // The server names who dealt a hit as its source, never its owner: read as
+  // the owner, no Legendary's hit ever showed a piece (26 Dec).
+  it("throws the pieces of whoever dealt a hit, as the server tells it", () => {
+    const arena = new Arena("PVP123", "duel");
+    arena.add("a", "A", "voltkit");
+    arena.add("b", "B", "mossloth");
+    const [a, b] = arena.players;
+    a.championLooks = { voltkit: { skin: "voltkit-sky-pirates" } };
+    arena.phase = "playing";
+    arena.damage(b, 5, a.id);
+    const hit = arena.events.find((e) => e.kind === "hit")!;
+    expect(hit).toMatchObject({ source: "a", target: "b" });
     const { fx, burst } = fxStub(true);
-    legendHit(fx, wearer("tidefin-wa-no-kokoro"), 0, 0, 1);
-    expect(burst.mock.calls[0][0]).toMatchObject({
-      count: 5,
-      kind: "token",
-      token: "petal",
-    });
+    legendBlow(fx, { ...hit, miss: true }, arena.players);
+    expect(burst).not.toHaveBeenCalled();
+    legendBlow(fx, hit, arena.players);
+    expect(burst.mock.calls[0]?.[0]).toMatchObject({ token: "coin" });
+  });
+
+  it("lays 3 still pieces for a cast and a hit with Reduce motion, for every collection", () => {
+    for (const [collection, touch] of Object.entries(LEGEND_TOUCH)) {
+      const skin = CHAMPION_SKINS.find((s) => s.collection === collection)!;
+      for (const angle of [0, Math.PI]) {
+        const { fx, burst, lay } = fxStub(false, true);
+        const p = { ...wearer(skin.id, skin.champion), angle };
+        legendCast(fx, p, 0xffffff);
+        legendHit(fx, p, 300, 200, 0xffffff);
+        expect(burst, collection).not.toHaveBeenCalled();
+        const [[cast], [hit]] = lay.mock.calls;
+        expect([cast.token, hit.token]).toEqual([touch.cast, touch.hit]);
+        expect([cast.at.length, hit.at.length]).toEqual([3, 3]);
+        // On the side it aims at, clear of the caster; round the one hit.
+        for (const at of cast.at)
+          expect((at.x - p.x) * Math.cos(angle)).toBeGreaterThan(30);
+        for (const at of hit.at)
+          expect(Math.hypot(at.x - 300, at.y - 200)).toBeLessThan(40);
+      }
+    }
   });
 
   it("draws every token in a few finite Graphics calls, at any turn", () => {
