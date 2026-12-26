@@ -17,6 +17,7 @@ import { frontOf } from "../../stars-stripes/props/open-vest";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { raceSuit, SUIT } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#123e58";
 const TEAL = fabric("hemp", "#0f8f96", { light: "#7fe6e0", deep: "#0a4a62" }),
@@ -167,11 +168,14 @@ const goggles = (k: Kit, dir: RedesignView) => {
       [0.5, "#8fe9f0"],
       [1, "#2a9fb8"],
     ]);
+  const shine = (x: number, y: number, r: number) =>
+    softGlow(k, "pane", "#d8feff", [x, y, r], 1, 0.62);
   if (dir === "left") {
     const frame =
       "M58.6 64Q60 51 74 47.4Q86 45.6 92 51Q95 59 90 66.4Q76 66 66 70.6Q59.6 71.6 58.6 64Z";
     return (
       strap +
+      shine(76, 58, 27) +
       k.form(frame, "#0c5f74", "") +
       flat(
         "M61.6 63.4Q63.6 54 75 50.8Q84 49.4 88.8 53Q91 58.6 87.6 63.4Q75 63.6 66 67.4Q62 68 61.6 63.4Z",
@@ -189,6 +193,7 @@ const goggles = (k: Kit, dir: RedesignView) => {
     "M100 47.4Q122 46.6 131 53Q136.4 60 131.6 68.6Q124 73.6 113 70Q106 64.6 100 64.6";
   return (
     strap +
+    shine(100, 58, 44) +
     path(
       `${half}Q94 64.6 87 70Q76 73.6 68.4 68.6Q63.6 60 69 53Q78 46.6 100 47.4Z`,
       "#0c5f74",

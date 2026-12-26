@@ -18,6 +18,8 @@ import { capPlaces } from "../../stars-stripes/props/close-cap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { raceSuit, SUIT, zipFlap } from "../props/race-suit";
+import { knuckleLine, LOW_ARM } from "../props/low-arm";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#21492a";
 const GREEN = fabric("cotton", "#1f7a3a", {
@@ -42,27 +44,7 @@ const sleeves = sleevesPawOut(
     front,
     side,
     long: 0.56,
-    // The elbow out, so that the can hangs clear of the leg and the ground.
-    out: {
-      front: {
-        spine: [
-          [112, 119.6, 6.2],
-          [125, 121, 7.2],
-          [136.6, 124.4, 6.4],
-          [142.6, 131.4, 4.6],
-        ],
-        wrist: 1,
-      },
-      side: {
-        spine: [
-          [88, 120, 6.2],
-          [77, 121, 6.8],
-          [66.6, 124.4, 6.2],
-          [60.4, 131.4, 4.6],
-        ],
-        wrist: 1,
-      },
-    },
+    out: LOW_ARM,
   },
 );
 
@@ -123,8 +105,7 @@ const can = (k: Kit) => {
   const shell =
     "M-11.4 5H8.4L13 10V26Q13 28.6 10.4 28.6H-11Q-13.6 28.6 -13.6 26V7.4Q-13.6 5 -11.4 5Z";
   return (
-    // The line round the knuckles that close over it.
-    flat("M-7.6 0V-7Q-6 -10.2 0 -10.2Q6 -10.2 7.6 -7V0Z", INK) +
+    knuckleLine(INK) +
     line("M-7.4 6V0H5.4V6", INK, 7) +
     line("M-7.4 6V0H5.4V6", YELLOW.deep, 3.8) +
     // Its spout, screwed down.
@@ -191,23 +172,24 @@ const sweatband = (k: Kit, dir: RedesignView) => {
     )}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linecap="butt"/>`;
   return (
     group(
-      k.form(
-        "M0 4Q-13 -8 -9 -22Q-6 -31 2 -37Q11 -29 12 -18Q12 -6 0 4Z",
-        k.linear(
-          "leaf",
-          [-9, -30, 11, 0],
-          [
-            [0, "#d6f29a"],
-            [0.5, "#84cf66"],
-            [1, "#3f9350"],
-          ],
+      softGlow(k, "leaf", "#d8ff8a", [1, -17, 26]) +
+        k.form(
+          "M0 4Q-13 -8 -9 -22Q-6 -31 2 -37Q11 -29 12 -18Q12 -6 0 4Z",
+          k.linear(
+            "leaf",
+            [-9, -30, 11, 0],
+            [
+              [0, "#d6f29a"],
+              [0.5, "#84cf66"],
+              [1, "#3f9350"],
+            ],
+          ),
+          line(
+            "M0 2Q3 -16 2 -33M1.6 -9L-5 -14M2 -17L-4.4 -23M1.6 -9L8 -13M2 -17L8.4 -22",
+            "#2f7a42",
+            1.5,
+          ),
         ),
-        line(
-          "M0 2Q3 -16 2 -33M1.6 -9L-5 -14M2 -17L-4.4 -23M1.6 -9L8 -13M2 -17L8.4 -22",
-          "#2f7a42",
-          1.5,
-        ),
-      ),
       LEAF[dir],
     ) +
     band(INK, 11, 0.98) +

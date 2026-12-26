@@ -13,6 +13,7 @@ import { foldedSleeves } from "../../folded-sleeves";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { raceSuit, SUIT, zipFlap } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#571f14";
 const BRICK = fabric("cotton", "#c8402f", {
@@ -84,11 +85,12 @@ const defenders = (k: Kit, dir: RedesignView) => {
   );
 };
 
-/** A round paddle for the pit lane, red with a paw on it: stop here. */
+/** A round paddle for the pit lane, red with a white bar: stop here. */
 const BOARD = { r: 15 };
 const paddle = (k: Kit) => {
   const { r } = BOARD;
   return (
+    softGlow(k, "board", "#ffb49a", [0, 0, r + 10], 1) +
     line(`M0 ${r - 3}V32`, INK, 7.6) +
     line(`M0 ${r - 3}V31.6`, "#d9a566", 4.6) +
     line(`M-1.2 ${r}V30`, "#ffdfae", 1.4) +
@@ -108,15 +110,8 @@ const paddle = (k: Kit) => {
         ],
       ),
     ) +
-    dot(0, 3, 4.8, 3.9, "#fffaf0") +
-    [
-      [-5.4, -1.8],
-      [-1.9, -4.8],
-      [1.9, -4.8],
-      [5.4, -1.8],
-    ]
-      .map(([x, y]) => dot(x, y, 1.7, 2.1, "#fffaf0"))
-      .join("") +
+    line("M-6.6 0.4H6.6", "#8e1a18", 6) +
+    line("M-6.6 0H6.6", "#fffaf0", 5) +
     line(
       smooth(
         [

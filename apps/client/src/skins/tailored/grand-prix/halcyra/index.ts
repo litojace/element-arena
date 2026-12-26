@@ -1,6 +1,5 @@
 import {
   dot,
-  flat,
   group,
   line,
   mirrored,
@@ -15,6 +14,8 @@ import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { raceSuit, standCollar, SUIT, zipFlap } from "../props/race-suit";
+import { smallSun } from "../props/small-sun";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#1d2a63";
 const NAVY = fabric("cotton", "#1f4f6e", { light: "#79b6d6", deep: "#0f2c44" }),
@@ -141,33 +142,22 @@ const wings = (dir: RedesignView): TailoredLayers =>
           },
         };
 
-/** Sunbeams painted from one point of the shell outward. */
-const sunburst = (x: number, y: number, from: number, to: number) => {
-  const count = 9,
-    step = (to - from) / count;
-  return Array.from({ length: count }, (_, i) => {
-    if (i % 2) return "";
-    const at = (a: number) => {
-      const r = (a * Math.PI) / 180;
-      return `${(x + Math.cos(r) * 120).toFixed(1)} ${(y + Math.sin(r) * 120).toFixed(1)}`;
-    };
-    return flat(
-      `M${x} ${y}L${at(from + i * step)}L${at(from + (i + 1) * step)}Z`,
-      ORANGE.base,
-    );
-  }).join("");
-};
-const SUN: Record<RedesignView, readonly [number, number, number, number]> = {
-  down: [100, 76, 192, 348],
-  left: [104, 92, 176, 372],
-  up: [100, 100, 174, 366],
+/** A small sun on the shell: on the brow, at the side, and behind. */
+const SUN: Record<RedesignView, string> = {
+  down: "translate(100 52.6) scale(.74)",
+  left: "translate(127 76)",
+  up: "translate(100 74) scale(1.3)",
 };
 const helmet = (k: Kit, dir: RedesignView) =>
   openHelmet(k, dir, {
     shell: { lit: "#5fa6cc", base: NAVY.base, deep: NAVY.deep },
     ink: INK,
-    rim: STEEL,
-    painted: () => sunburst(...SUN[dir]),
+    rim: ORANGE.base,
+    painted: () =>
+      group(
+        softGlow(k, "sun", "#ffe48a", [0, 0, 24]) + smallSun(13, INK),
+        SUN[dir],
+      ),
   });
 
 /**

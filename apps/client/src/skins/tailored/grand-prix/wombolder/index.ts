@@ -25,9 +25,15 @@ const zigzag = (on: Drape) => {
     return [x, y];
   });
   const d = `M${run.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}`;
-  const drawn = (color: string, wide: number) =>
-    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linejoin="miter"/>`;
-  return drawn(BLACK.deep, 7.4) + drawn(LIME.base, 4.2);
+  const drawn = (color: string, wide: number, seen = 1) =>
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="${wide}" stroke-linejoin="round" opacity="${seen}"/>`;
+  // Its paint shines, softly and steadily, on the black.
+  return (
+    [17, 15, 13, 11, 9].map((wide) => drawn(LIME.base, wide, 0.11)).join("") +
+    drawn(BLACK.deep, 6.6) +
+    drawn(LIME.base, 4.2) +
+    drawn("#fbffd8", 1.3, 0.9)
+  );
 };
 const overall = (k: Kit, dir: RedesignView) => {
   const on = SUIT.on[dir === "left" ? "side" : "front"];

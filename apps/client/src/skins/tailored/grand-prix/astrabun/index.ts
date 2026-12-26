@@ -15,6 +15,7 @@ import type {
 } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { raceSuit, SUIT } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#472868";
 const PINK = fabric("cotton", "#ff6fae", { light: "#ffd0e6", deep: "#b83a86" }),
@@ -123,11 +124,13 @@ const STARS: Record<
   ],
   up: [[100, 76, 25, 1]],
 };
-const painted = (dir: RedesignView) =>
+const painted = (k: Kit, dir: RedesignView) =>
   STARS[dir]
-    .map(([x, y, size, wide]) =>
+    .map(([x, y, size, wide], i) =>
       group(
-        flat(star(size + 2.4, 0.5), INK) + flat(star(size, 0.5), "#ffffff"),
+        softGlow(k, `star${i}`, "#fff6c8", [0, 0, size * 1.9]) +
+          flat(star(size + 2.4, 0.5), INK) +
+          flat(star(size, 0.5), "#ffffff"),
         `translate(${x} ${y}) scale(${wide} 1)`,
       ),
     )
@@ -137,7 +140,7 @@ const helmet = (k: Kit, dir: RedesignView) =>
     shell: { lit: "#ffc4e0", base: PINK.base, deep: "#c04590" },
     ink: INK,
     rim: WHITE.base,
-    painted: () => painted(dir),
+    painted: () => painted(k, dir),
   });
 
 /**

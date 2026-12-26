@@ -18,6 +18,8 @@ import { capBill } from "../../stars-stripes/props/cap-bill";
 import type { Kit, TailoredCostume } from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { bandOf, fullCap, placesOf, type FullCap } from "../props/full-cap";
+import { smallSun } from "../props/small-sun";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#66361b";
 const YELLOW = fabric("cotton", "#ffb21f", {
@@ -159,26 +161,14 @@ const sleeves = bagSleeves({
   openEnd,
 });
 
-/** An enamel badge off the grille of its old car: the sun coming up. */
-const sunrise = (k: Kit) => {
-  const rays = Array.from({ length: 5 }, (_, i) => {
-    const a = Math.PI * (1.1 + i * 0.2);
-    return `M${(Math.cos(a) * 4.6).toFixed(1)} ${(3 + Math.sin(a) * 4.6).toFixed(1)}L${(Math.cos(a) * 11).toFixed(1)} ${(3 + Math.sin(a) * 11).toFixed(1)}`;
-  }).join("");
-  return (
-    dot(0, 0, 10.4, 10.4, INK) +
-    dot(0, 0, 8.8, 8.8, "#ffe9a8") +
-    k.cut(
-      flat("M-9 -9H9V9H-9Z", RED.base) +
-        line(rays, "#ffd23f", 2.4) +
-        dot(0, 3, 4.6, 4.6, "#fff0a8") +
-        flat("M-9 3H9V9H-9Z", "#8a3a12") +
-        line("M-9 3H9", "#ffe9a8", 1.3),
-      "M-7.2 0a7.2 7.2 0 1 0 14.4 0a7.2 7.2 0 1 0 -14.4 0Z",
-    ) +
-    line("M-5 -4.6Q-3 -6.6 0 -6.8", "#ffffff", 1.3, 0.9)
-  );
-};
+/** An enamel badge off the grille of its old car: a small sun in a clear sky. */
+const badge = (k: Kit) =>
+  softGlow(k, "badge", "#fff6b8", [0, 0, 19], 1) +
+  dot(0, 0, 11, 11, INK) +
+  dot(0, 0, 9.4, 9.4, "#ffe9a8") +
+  dot(0, 0, 8, 8, "#4aa8c8") +
+  smallSun(7.4, "#a8620f", 1) +
+  line("M-6.4 -4.8Q-4 -7.4 -.6 -7.8", "#ffffff", 1.2, 0.9);
 /** A driver's flat cap, its cloth full over the band, its short bill in front. */
 const CAP: FullCap = {
   head: "sunbara",
@@ -205,7 +195,7 @@ const cap = (k: Kit, dir: RedesignView) => {
     (dir === "up"
       ? ""
       : group(
-          sunrise(k),
+          badge(k),
           dir === "left"
             ? `translate(${edge[0][0] + 9} 54) scale(.72 .94)`
             : `translate(${middle} 54)`,

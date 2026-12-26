@@ -10,6 +10,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { plate, strip } from "../props/panel";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#4f2d17";
 const OLIVE = fabric("cotton", "#6f8040", {
@@ -37,13 +38,19 @@ const guard = (k: Kit, dir: RedesignView) => {
     half = dir === "left" ? 0.56 : 0.72;
   const shell = (name: string, u: number, wide: number) => {
     const d = plate(on, [u - wide, u + wide], [117, 148]);
+    /** The air slots, with a warm lamp behind the shell. */
     const slot = (v: number, share: number) =>
       line(on.level(v, u - wide * share, u + wide * share), ORANGE.deep, 4.6) +
-      line(on.level(v + 0.5, u - wide * share, u + wide * share), INK, 2.6);
+      line(
+        on.level(v + 0.5, u - wide * share, u + wide * share),
+        "#fff0a0",
+        2.4,
+      );
     return k.form(
       d,
       clothFill(k, name, ORANGE, [76, 118, 126, 146]),
       line(d, ORANGE.deep, 5, 0.5) +
+        softGlow(k, name, "#fff0a0", [on.spot(u, 136).x, 136, 19], 0.9) +
         slot(130, 0.62) +
         slot(136.6, 0.5) +
         slot(143, 0.36) +

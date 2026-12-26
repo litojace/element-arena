@@ -20,6 +20,7 @@ import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { laurel } from "../props/laurel";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#5a2015";
 const RED = fabric("cotton", "#d8262a", { light: "#ff8f78", deep: "#7c1220" }),
@@ -216,6 +217,12 @@ const cup = (k: Kit) => {
       "M-10.4 -29H10.4Q10.4 -14 0 -10.6Q-10.4 -14 -10.4 -29Z",
       gold,
       line("M-6.4 -26Q-6.6 -19 -3 -15.4", "#ffffff", 2, 0.9) +
+        softGlow(k, "star", "#fffbe0", [1.6, -21, 11], 1) +
+        line(
+          "M1.6 -25.6L3 -22.4L6.4 -22L3.8 -19.8L4.6 -16.6L1.6 -18.2L-1.2 -16.6L-.4 -19.8L-3 -22L.4 -22.4Z",
+          GOLD.deep,
+          2.2,
+        ) +
         flat(
           "M1.6 -25.6L3 -22.4L6.4 -22L3.8 -19.8L4.6 -16.6L1.6 -18.2L-1.2 -16.6L-.4 -19.8L-3 -22L.4 -22.4Z",
           "#fffbe0",

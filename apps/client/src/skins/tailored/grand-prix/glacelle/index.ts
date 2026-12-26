@@ -9,6 +9,7 @@ import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { standCollar } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#1f5480";
 const ICE = fabric("silk", "#7fc8ff", { light: "#e2f6ff", deep: "#3d83c4" }),
@@ -118,6 +119,14 @@ const goggle = (k: Kit, dir: RedesignView) => {
     [x0, x1] = dir === "left" ? [62, 94] : [67, 133];
   const mid = (x0 + x1) / 2;
   return (
+    softGlow(
+      k,
+      "pane",
+      "#c8f4ff",
+      [mid, 54, dir === "left" ? 30 : 46],
+      1,
+      0.58,
+    ) +
     line(shape, INK, 5.4) +
     line(shape, "#ffffff", 2.4) +
     k.cut(

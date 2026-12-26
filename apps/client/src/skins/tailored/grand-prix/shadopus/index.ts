@@ -26,6 +26,7 @@ import type {
   TailorView,
 } from "../../types";
 import { standCollar } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#221650";
 const BLACK = fabric("cotton", "#2a2440", {
@@ -96,6 +97,7 @@ const clothes = (k: Kit, dir: RedesignView) => {
 
 /** The whole track on one small screen, and where everyone is on it. */
 const tablet = (k: Kit) =>
+  softGlow(k, "screen", "#12e6ff", [0, 0, 30], 0.75) +
   path(
     "M-15 -19H15Q18 -19 18 -16V16Q18 19 15 19H-15Q-18 19 -18 16V-16Q-18 -19 -15 -19Z",
     BLACK.base,

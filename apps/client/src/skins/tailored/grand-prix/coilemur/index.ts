@@ -1,4 +1,4 @@
-import { dot, flat, line } from "../../../../champion-redesign/kit";
+import { dot, flat, line, path } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
@@ -10,6 +10,10 @@ import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { zipFlap } from "../props/race-suit";
+import { capBill } from "../../stars-stripes/props/cap-bill";
+import { bandOf, fullCap, placesOf, type FullCap } from "../props/full-cap";
+import { knuckleLine, LOW_ARM } from "../props/low-arm";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#2c2a42";
 const ORANGE = fabric("silk", "#ff8a1f", { light: "#ffd08a", deep: "#c04a12" }),
@@ -32,27 +36,7 @@ const sleeves = sleevesPawOut(
     front,
     side,
     long: 0.4,
-    // The elbow out, so that the wheel hangs clear of the ground and the legs.
-    out: {
-      front: {
-        spine: [
-          [112, 119.6, 6.2],
-          [125, 121, 7.2],
-          [138, 124, 7],
-          [146, 131, 6.4],
-        ],
-        wrist: 1,
-      },
-      side: {
-        spine: [
-          [88, 120, 6.2],
-          [77, 121, 6.8],
-          [65, 124, 6.8],
-          [57, 131, 6.2],
-        ],
-        wrist: 1,
-      },
-    },
+    out: LOW_ARM,
   },
 );
 /** A windbreaker, a size too big: a yoke in navy, a white line under it, a gathered hem. */
@@ -111,13 +95,14 @@ const collar = (k: Kit, dir: RedesignView) => {
 };
 
 /** A racing wheel held by the top of its rim, at (0, 0): three spokes round a horn button. */
-const WHEEL = { y: 14.6, r: 13.8 };
+const WHEEL = { y: 17.4, r: 16.4 };
 const wheel = (k: Kit) => {
   const { y, r } = WHEEL;
   const ring = (color: string, wide: number, round = r) =>
     `<circle cy="${y}" r="${round}" fill="none" stroke="${color}" stroke-width="${wide}"/>`;
   const spokes = `M0 ${y}L${-r} ${y - 1.6}M0 ${y}L${r} ${y - 1.6}M0 ${y}V${y + r}`;
   return (
+    knuckleLine(INK) +
     line(spokes, INK, 7) +
     line(
       spokes,
@@ -146,16 +131,49 @@ const wheel = (k: Kit) => {
       ORANGE.base,
       5,
     ) +
-    dot(0, y, 6, 6, INK) +
-    dot(0, y, 4.4, 4.4, ORANGE.base) +
+    softGlow(k, "horn", "#ffb84a", [0, y, 12.4], 1) +
+    dot(0, y, 6.8, 6.8, INK) +
+    dot(0, y, 5.2, 5.2, ORANGE.base) +
     dot(-1.2, y - 1.4, 1.3, 1.1, "#ffffff")
   );
 };
 const carried = hungFromPaw("wheel", PAW, wheel, {
-  down: { at: [57, 143], wrist: [60, 133] },
-  left: { at: [60, 143], wrist: [63, 133] },
-  up: { at: [143, 143], wrist: [140, 133] },
+  down: { at: [56, 140], wrist: [60.6, 129] },
+  left: { at: [58, 140], wrist: [62.6, 129] },
+  up: { at: [144, 140], wrist: [139.4, 129] },
 });
+
+/** Its cap, worn back to front: the bill over the nape, the strap on the brow. */
+const CAP: FullCap = {
+  head: "coilemur",
+  cloth: ORANGE,
+  brow: 66,
+  nape: 72,
+  top: 44,
+  past: 1.4,
+  out: 2,
+  broad: 0.8,
+  worn: (on) => line(bandOf(on, 0), NAVY.base, 7),
+};
+const cap = (k: Kit, dir: RedesignView) => {
+  const places = placesOf(dir, CAP),
+    { middle } = places,
+    { top } = CAP;
+  return (
+    capBill(k, dir, places, { cloth: NAVY, long: 19, backwards: true }) +
+    fullCap(k, dir, CAP) +
+    (dir === "down"
+      ? // The gap over the strap, a tuft of its own fur in it.
+        path(
+          `M${middle - 11} 60.6Q${middle - 10} 49.6 ${middle} 49.6Q${middle + 10} 49.6 ${middle + 11} 60.6Q${middle} 58.4 ${middle - 11} 60.6Z`,
+          PAW.fur.lit,
+          ' stroke-width="1.9"',
+        ) + line(`M${middle - 3} 57V53M${middle + 3} 57V53`, PAW.fur.mid, 1.6)
+      : "") +
+    dot(middle, top, 4, 2.8, INK) +
+    dot(middle, top - 0.2, 2.6, 1.6, NAVY.light)
+  );
+};
 
 /** Coilemur "Drift Spark": sideways through every bend, its own wheel in hand. */
 export const COILEMUR: TailoredCostume = {
@@ -165,6 +183,7 @@ export const COILEMUR: TailoredCostume = {
       ...trousersOf(dir, NAVY),
       ...holding(sleeves(view), carried(view)),
       body: { over: (k) => jacket(k, dir) },
+      head: { over: (k) => cap(k, dir) },
     };
   },
 };

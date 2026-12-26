@@ -1,19 +1,17 @@
 import {
   dot,
   flat,
-  group,
   line,
-  path,
   smooth,
   type Pt,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold, sampled } from "../../folds";
-import { ringEdges } from "../../props/tilted-ring";
 import { checks, type OnCloth } from "../../stars-stripes/props/checks";
 import type { Kit, Piece, TailoredCostume } from "../../types";
 import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import { roundGoggles, type RoundGoggles } from "../props/round-goggles";
 
 const INK = "#22164a";
 const BLACK = fabric("cotton", "#34323f", {
@@ -183,66 +181,17 @@ const sleeve: Piece = (k) =>
   );
 
 // -------------------------------------------------------------- The goggles
-const lens = (k: Kit, name: string) =>
-  dot(0, 0, 11, 10.4, INK) +
-  dot(
-    0,
-    0,
-    9.2,
-    8.6,
-    k.linear(
-      `${name}r`,
-      [-8, -8, 8, 8],
-      [
-        [0, BRASS.lit],
-        [0.5, BRASS.mid],
-        [1, BRASS.deep],
-      ],
-    ),
-  ) +
-  dot(0, 0, 6.9, 6.4, INK) +
-  dot(
-    0,
-    0,
-    5.9,
-    5.4,
-    k.linear(
-      name,
-      [0, -6, 0, 6],
-      [
-        [0, "#3fa8a6"],
-        [1, "#c8fff6"],
-      ],
-    ),
-  ) +
-  line("M-3.4 1L.6 -3.6M-.6 2.4L2.6 -1.4", "#ffffff", 1.5, 0.9);
-const goggles = (k: Kit, dir: RedesignView) => {
-  const edges = ringEdges(
-    { head: "duskveil", brow: 65, nape: 78, tall: 6.4, thick: 0.6 },
-    dir,
-  );
-  const at = (t: number) =>
-    edges(t).map(([x, y]): Pt => [
-      dir === "left" ? 103 + (x - 103) * 0.95 : 100 + (x - 100) * 0.97,
-      y,
-    ]);
-  const strap =
-    path(
-      `${smooth(at(0), false)}${smooth([...at(1)].reverse(), false).replace("M", "L")}Z`,
-      LEATHER.base,
-    ) + line(smooth(at(0.3).slice(1, -1), false), LEATHER.light, 1.2, 0.8);
-  if (dir === "up") return strap;
-  if (dir === "left")
-    return (
-      strap + group(lens(k, "gl"), "translate(77 60) rotate(-8) scale(.74 1)")
-    );
-  return (
-    strap +
-    line("M94 57Q100 54 106 57", INK, 5) +
-    line("M94 57Q100 54 106 57", LEATHER.base, 2.6) +
-    group(lens(k, "gl"), "translate(87 58.6)") +
-    group(lens(k, "gr"), "translate(113 58.6)")
-  );
+const GOGGLES: RoundGoggles = {
+  ring: { head: "duskveil", brow: 65, nape: 78, tall: 6.4, thick: 0.6 },
+  keeps: { front: [100, 0.97], side: [103, 0.95] },
+  strap: LEATHER,
+  rim: BRASS,
+  glass: ["#3fa8a6", "#c8fff6"],
+  ink: INK,
+  y: 58.6,
+  apart: 13,
+  size: 1,
+  near: "translate(77 60) rotate(-8) scale(.74 1)",
 };
 
 /** Duskveil "Ghost Lap": nobody saw who drove the old car; only a scarf in the wind. */
@@ -259,7 +208,7 @@ export const DUSKVEIL: TailoredCostume = {
           wound(k, dir) +
           (dir === "up" ? streaming(k, dir) : ""),
       },
-      flame: { over: (k) => goggles(k, dir) },
+      flame: { over: (k) => roundGoggles(k, dir, GOGGLES) },
     };
   },
 };

@@ -18,6 +18,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { quilting } from "../props/panel";
 import { standCollar } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#1d5a49";
 const NAVY = fabric("cotton", "#26345a", { light: "#7f96cf", deep: "#0f1734" }),
@@ -70,7 +71,9 @@ const lens = (k: Kit) =>
     [0.45, "#d6ffd0"],
     [1, "#5fe07e"],
   ] as const;
+const BEAM = "#d8ffd2";
 const ahead = (k: Kit, name: string) =>
+  softGlow(k, name, BEAM, [0, 0, 19]) +
   dot(0, 0, 11.4, 10.6, INK) +
   dot(0, 0, 9.6, 8.8, STEEL.mid) +
   line("M-7.4 -4Q-3 -8.6 3 -7.8", STEEL.lit, 1.6) +
@@ -78,6 +81,7 @@ const ahead = (k: Kit, name: string) =>
   line("M0 -6.6V6.6M-7 0H7", "#3fae6a", 0.9, 0.6) +
   dot(-2.6, -2.4, 1.7, 1.5, "#ffffff");
 const aside = (k: Kit) =>
+  softGlow(k, "lens", BEAM, [-4, 0, 18]) +
   k.form(
     "M-3 -9.6Q10 -9 11 0Q10 9 -3 9.6Z",
     k.linear(

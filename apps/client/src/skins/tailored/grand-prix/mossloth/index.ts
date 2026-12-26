@@ -18,6 +18,7 @@ import { capPlaces } from "../../stars-stripes/props/close-cap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { raceSuit, SUIT } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#46351f";
 const MINT = fabric("cotton", "#8fd0b0", { light: "#e0ffee", deep: "#4c8f74" }),
@@ -119,8 +120,11 @@ const flag = (way: 1 | -1) =>
           ) + `<g transform="translate(16 11) scale(${way} 1)">${snail}</g>`,
           `translate(0 ${top}) scale(${way} 1)`,
         ) +
-        dot(0, -long, 4.6, 4.6, INK) +
-        dot(0, -long, 3, 3, "#ff8fbe")
+        // Its little lamp, for the evening laps.
+        softGlow(k, "lamp", "#ffb0d4", [0, -long, 13], 1) +
+        dot(0, -long, 4.8, 4.8, INK) +
+        dot(0, -long, 3.2, 3.2, "#ff9cc6") +
+        dot(-0.6, -long - 0.6, 1.5, 1.5, "#fff0f7")
       );
     },
     {

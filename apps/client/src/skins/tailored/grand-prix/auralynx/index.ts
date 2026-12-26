@@ -10,6 +10,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet, raisedVisor } from "../props/open-helmet";
 import { strip } from "../props/panel";
 import { raceSuit, zipFlap } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#232d60";
 const WHITE = fabric("cotton", "#f4f4fa", {
@@ -86,6 +87,16 @@ const helmet = (k: Kit, dir: RedesignView) =>
       return path(swoosh, PURPLE.base, ' stroke-width="1.8"');
     },
   }) +
+  (dir === "up"
+    ? ""
+    : softGlow(
+        k,
+        "visor",
+        "#e6b8ff",
+        dir === "left" ? [88, 48, 40] : [100, 52, 54],
+        0.7,
+        0.46,
+      )) +
   raisedVisor(k, dir, {
     ink: INK,
     screw: "#e6e8f6",

@@ -11,6 +11,7 @@ import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { openHelmet } from "../props/open-helmet";
 import { raceSuit, zipFlap } from "../props/race-suit";
+import { softGlow } from "../props/soft-glow";
 
 const INK = "#64431b";
 const BLUE = fabric("cotton", "#2f6fe0", { light: "#8fc2ff", deep: "#1b3a92" }),
@@ -83,7 +84,7 @@ const helmet = (k: Kit, dir: RedesignView) =>
     shell: { lit: "#9fd0ff", base: "#2f6fe0", deep: "#17368c" },
     painted: () => {
       const bolt = (at: string) =>
-        `<g transform="${at}">${line(BOLT, INK, 3.6)}${flat(BOLT, YELLOW.base)}${line("M4 -11L-5 0", "#fff7c4", 1.3)}</g>`;
+        `<g transform="${at}">${softGlow(k, "bolt", "#fff3a0", [0, 0, 20])}${line(BOLT, INK, 3.6)}${flat(BOLT, YELLOW.base)}${line("M4 -11L-5 0", "#fff7c4", 1.3)}</g>`;
       if (dir === "left")
         return bolt("translate(129 83) rotate(8) scale(1.12)");
       return bolt(
