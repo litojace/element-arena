@@ -16,8 +16,7 @@ import {
   profileViewBox,
   profilePartOrder,
   SPINNING_WINGS,
-  PROFILE_HEAD_WIDTH,
-  PROFILE_FACE_PARTS,
+  widenProfileFace,
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
@@ -1250,11 +1249,7 @@ export function creatureLayers(
   // left, the viewer's right from the front and left from behind.
   if (back && layers.tail)
     layers.tail = `<g transform="matrix(-1 0 0 1 200 0)">${layers.tail}</g>`;
-  if (profile)
-    for (const part of PROFILE_FACE_PARTS)
-      if (layers[part])
-        layers[part] =
-          `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${+(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3)} 0)">${layers[part]}</g>`;
+  if (profile) widenProfileFace(layers);
   if (worn?.kit) wearFootballKit(layers, worn.kit, dir, prefix);
   return { defs, layers };
 }

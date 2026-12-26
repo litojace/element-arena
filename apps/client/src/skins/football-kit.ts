@@ -35,8 +35,10 @@ export const KIT_WHITE: Cloth = {
 const NAVY: Cloth = { light: "#3b4568", mid: "#232a45", dark: "#141829" };
 export const KIT_INK = "#1a1a2b";
 
-/** What a champion's own body shapes are filled with (version 1, then 2.0). */
-const BODY_FILL = /fill="url\(#[\w-]+-(?:body|arm[LRN]?|stub\d+)\)"/;
+/** What a champion's own body shapes are filled with (version 1, then 2.0;
+ *  2.0's Duskveil is a robe with its sleeves). */
+const BODY_FILL =
+  /fill="url\(#[\w-]+-(?:body|arm[LRN]?|stub\d+|robe|sleeve[LRN]?)\)"/;
 /** What a champion holds, marked in its art: a bot plays with empty hands. */
 const HELD = /<g data-held="[^"]*">[\s\S]*?<\/g>/g;
 /** The guard of Tidefin's blade lies over its paw, outside that mark. */
