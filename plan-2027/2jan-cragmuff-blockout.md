@@ -21,20 +21,37 @@ only. Nothing is filmed yet.
   on its chest" (packages/shared/src/raid-roster.ts on origin/main). The art
   is main's boss-cragmuff-rig.
 
-## Beats (15 s Reel, Lobby song; ~2 s end card)
+## Beats (about 13 s, the raid song; LEAD 26 Dec, round 2)
 
-| Time      | Picture                                                                    | Words (bare, top) |
-| --------- | -------------------------------------------------------------------------- | ----------------- |
-| 0.0–1.1   | Cragmuff marks its charge lane; Tidefin (River Dash) and Auralynx sprint across it, one each way; Voltkit glides out last (Static Glide) | TINY TEAM. BIG PROBLEM. |
-| 1.1       | It hits the pillar on a beat: dizzy stars                                  |                   |
-| 1.6–4.5   | One answer at a time on the dizzy ram's core: Static Lance, Yuzu Toss, Prism Shot, Gill Siphon, Shatter Paw | (words fade at 1.6) |
-| 4.5–7.5   | It wakes and stamps or charges again; they scatter, one bait run more into the second pillar | READ THE MARK. |
-| 7.5–11    | Second dizzy, last answers, it drops; all four jump for joy round it       |                   |
-| 11–13     | End card: TUSSLETAILS, PLAY FREE, In-App Purchases                         |                   |
+The friends are Halcyra, Glacelle, Astrabun and Wombolder, none of them in
+the 2.0 shot (which has Voltkit, Tidefin, Auralynx and Sunbara). Songs take
+turns: the pets Reel on 30 Dec plays the Lobby's song, so this one plays
+`raid.m4a` (apps/client/src/music/ on main).
 
-Camera: wide enough for the lane and both pillars (about 800 world units
-high, as in the trial), easing in on the dizzy ram (about 690). Nobody's face
-is cut by the frame; the HUD is hidden.
+What the words rest on, checked in apps/server/src/raid.ts on origin/main:
+- **"IT CAN'T TURN."** A charge watches its target until it locks (`lockAt`),
+  then runs straight to its end point (`bossStep`: it moves toward
+  `c.tx, c.ty` and never re-aims). Cragmuff is "it" in the game's own words
+  (raid-roster.ts: "Lead its charges").
+- **"SO USE THE PILLAR."** A charge into a pillar breaks the pillar, staggers
+  it and opens its core ("ARMOR BROKEN! Hit the glowing core."). Each pillar
+  breaks once, and the arena has four.
+- **The twist:** Wombolder's rush can ram it into a pillar
+  (`crackTricks`: "rams Cragmuff into a pillar!"; it adds stagger).
+
+| Time     | Picture                                                                                       | Words (bare, top) |
+| -------- | --------------------------------------------------------------------------------------------- | ----------------- |
+| 0.0–1.2  | It marks its lane at Halcyra; she waits, then steps aside at the last moment; it can't turn and bonks pillar 1 on a beat | IT CAN'T TURN. |
+| 1.2–2.4  | The armor breaks, the core glows                                                                | SO USE THE PILLAR. |
+| 2.0–4.5  | One answer at a time on the core: Focus Shot (Halcyra), Frost Breath (Glacelle), Mochi Pound (Astrabun, "rattles Cragmuff"), Bush Boomerang (Wombolder) | |
+| 4.5–7.5  | The twist: it charges Astrabun, who is slow off the mark and nearly caught; Wombolder's Burrow Rush rams it into pillar 2 | |
+| 7.5–10.5 | Last answers; it drops; all four jump for joy round it                                          | |
+| 10.5–12.8 | End card: TUSSLETAILS, PLAY FREE, In-App Purchases                                            | |
+
+To prove in the recorder before the real take: that Wombolder's rush, timed
+by the script, really slams a charging Cragmuff into the pillar. If the
+engine won't do it, the fallback twist is that it skids past Astrabun and
+the second bait (Glacelle) leads it into pillar 2.
 
 ## Open before filming
 
