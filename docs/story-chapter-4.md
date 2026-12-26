@@ -88,6 +88,12 @@ to 70% (23 Dec 2026). At full health it won 79% of T4, 28% of T5, 43% of T6,
 The hardest hit is the most any one hit took of a full bar, in all of those
 games; T2 and T8 have their own tables below.
 
+Measured again on 26 Dec 2026, joined with `main` at 2a12311f2e, after #1796 and
+#1801 changed how some champions' skills warn. No health needed changing. The
+human-like bot's Encores, 432 games each: T1 56%, T2 61%, T4 65%, T5 56%, T6 62%,
+T7 61%, S1 63%, T8 70% (340 s). Hard's, 216 each: 53, 65, 69, 49, 82, 50 and 59%
+(T8 not run). Normal on the trail, 216 each, moved by 3 points at most.
+
 T6's third star is to win without an ultimate, which bots never try: their 0%
 says nothing about it. T7's bots never guard the mortar.
 
