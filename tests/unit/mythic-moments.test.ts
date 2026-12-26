@@ -10,6 +10,10 @@ import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
 import { PORCELAIN } from "../../apps/client/src/skins/mythic-moments/porcelain";
 import { playScene } from "../../apps/client/src/skins/mythic-moments/scene";
 import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
+import {
+  IRON,
+  STEEL,
+} from "../../apps/client/src/skins/mythic-moments/void-stone";
 import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
 import {
   ribbon,
@@ -331,5 +335,16 @@ describe("Mythicals' own moments", () => {
       .filter((s) => s.collection === "void")
       .map((s) => JSON.stringify(voidTone(SKIN_ART[s.id])));
     expect(new Set(tones).size).toBe(18);
+  });
+  it("forges a knight's swords of its armor's metal: iron for the two of fire, black steel for the rest", () => {
+    const forged = CHAMPION_SKINS.filter(
+      (s) =>
+        s.collection === "void" && voidTone(SKIN_ART[s.id]!)!.metal === IRON,
+    ).map((s) => s.id);
+    expect(forged.sort()).toEqual([
+      "cindrake-sunforged",
+      "pyranda-harvest-moon",
+    ]);
+    expect(voidTone(SKIN_ART["voltkit-stormcrown"]!)!.metal).toBe(STEEL);
   });
 });
