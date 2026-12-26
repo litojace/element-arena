@@ -59,8 +59,8 @@ export const leafHat = (
       const turn = (t * Math.PI) / 2,
         [x, y] = from;
       return [
-        middle + (x - middle - way * 3) * Math.sin(turn),
-        TOP + (y - TOP) * (1 - Math.cos(turn)) * 0.78,
+        middle + (x - middle - way) * Math.sin(turn),
+        TOP + (y - TOP) * (1 - Math.cos(turn)) * 0.68,
       ];
     });
   const over: Pt[] = [
