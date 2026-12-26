@@ -1,9 +1,12 @@
 # Match reports
 
-Newest report: 2026-12-25 08:40 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-26 00:32 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-26 00:32**, pyranda against cindrake, glacelle, pyranda (bot, hard) (match `vthy3u`):
+  - 2 hit(s) landed while you were drawn over 24 px away (largest 31 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 49.5 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-25 08:40**, pyranda against astrabun, sunbara, lumoth (bot, hard) (match `39su2k`):
   - drawing slow: 55.6 fps, 12.2% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
   - 3 hit(s) landed while you were drawn over 24 px away (largest 64 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
@@ -165,14 +168,12 @@ Newest report: 2026-12-25 08:40 UTC. From the game server's log (`scripts/perf/e
   - 7 hit(s) landed while you were drawn over 24 px away (largest 71 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - 6 of the player's inputs were folded into another's step (steps lost, each a jump): more inputs than ticks. See Arena.drainInputs and docs/network-performance.md, section 16.
   - Wi-Fi held the phone's inputs 200.3 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-20 17:10**, pyranda against pangrove (bot, easy) (match `qauov2`):
-  - slow connection: ping 66 ms, slowest 5% 155 ms. The player's network: compare other players at the same time before changing the game.
-  - Wi-Fi held the phone's inputs 79.7 times a minute (up to 8 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 00:32 | `vthy3u` | teams vs bot | pyranda | cindrake, glacelle, pyranda (bot, hard) | 55 ms 🟢 (59) | 52 ms | 0.0% | 25.2/min (max 80 px) | ⚠️ 2 (max 31 px) | 65 ms | 58.8 | 0.0% | high (high) | ios, 8 cores, 63 Hz | 3b6a3e2 |
 | 2026-12-25 08:40 | `39su2k` | teams vs bot | pyranda | astrabun, sunbara, lumoth (bot, hard) | 88 ms 🟡 (113) | 84 ms | 0.2% | 41.3/min (max 150 px) | ⚠️ 3 (max 64 px) | 143 ms | 55.6 | 12.2% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 1cd886b |
 | 2026-12-25 08:38 | `yio05t` | teams vs bot | pyranda | astrabun, sunbara, lumoth (bot, hard) | 93 ms 🟡 (262) | 103 ms | 0.3% | 34.5/min (max 166 px), ⚠️ 0.7 unexplained | ⚠️ 4 (max 67 px) | 146 ms | 51.3 | 11.9% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 1cd886b |
 | 2026-12-25 07:37 | `jfskpv` | teams vs bot | pyranda | mystowl, astrabun, pangrove (bot, hard) | 89 ms 🟡 (115) | 97 ms | 0.2% | 28.9/min (max 160 px), ⚠️ 1.3 unexplained | ⚠️ 3 (max 49 px) | 119 ms | 47.8 | 16.7% | low (auto) | android, 8 cores, 8 GB, 60 Hz | e7abe1e |
@@ -222,13 +223,13 @@ Newest report: 2026-12-25 08:40 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-21 10:31 | `v0et2b` | duel vs bot | pyranda | wombolder (bot, normal) | 119 ms 🟡 (175) | 121 ms | 1.2% | 51.6/min (max 192 px), ⚠️ 21.6 unexplained | ⚠️ 4 (max 151 px) | 131 ms | 59.9 | 0.7% | high (auto) | android, 8 cores, 8 GB, 60 Hz | 54b059d |
 | 2026-12-21 09:03 | `mk3yh2` | duel vs bot | pyranda | tidefin (bot, normal) | 170 ms 🔴 (332) | 168 ms | 3.4% | 28.8/min (max 260 px), ⚠️ 2.1 unexplained | ⚠️ 22 (max 132 px) | 178 ms | 76.3 | 4.6% | low (auto) | android, 8 cores, 8 GB, 90 Hz | e62fdc9 |
 | 2026-12-21 08:57 | `rgs254` | duel vs bot | pyranda | glacelle (bot, normal) | 188 ms 🔴 (333) | 188 ms | 3.9% | 24.7/min (max 85 px), ⚠️ 1.3 unexplained | ⚠️ 7 (max 71 px) | 181 ms | 85.5 | 2.8% | medium (auto) | android, 8 cores, 8 GB, 45 Hz | e62fdc9 |
-| 2026-12-20 17:10 | `qauov2` | duel vs bot | pyranda | pangrove (bot, easy) | 66 ms 🟢 (155) | 93 ms | 0.7% | 5/min (max 12 px) | 0 | 98 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | a0fe7e4 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 | 7 | 7 | 88 ms | 93 ms | 89 ms | 30.5 | 128 ms | 57.8 | 11.0% | 0 |
+| 2026-12-26 | 1 | 1 | 55 ms | 55 ms | 52 ms | 25.2 | 65 ms | 58.8 | 0.0% | 0 |
+| 2026-12-25 | 7 | 7 | 88 ms | 93 ms | 89 ms | 30.5 | 128 ms | 57.8 | 11.0% | 2 client namespace disconnect |
 | 2026-12-24 | 6 | 5 | 51 ms | 131 ms | 59 ms | 28.7 | 67 ms | 58.8 | 0.0% | 1 server namespace disconnect, 1 client namespace disconnect |
 | 2026-12-23 | 6 | 6 | 72 ms | 79 ms | 87 ms | 14.7 | 98 ms | 58.8 | 0.0% | 0 |
 | 2026-12-22 | 16 | 16 | 89 ms | 105 ms | 116 ms | 25.8 | 133 ms | 59.9 | 1.2% | 0 |
