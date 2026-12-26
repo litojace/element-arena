@@ -18,12 +18,12 @@ const RAYS = 9,
 export function palmHatMotif(f: Frame) {
   const g = f.under,
     { s } = f;
-  const across = 21 * s * f.boost,
+  const across = 19 * s * f.boost,
     tilt = across * 0.3,
     rim = 5.5 * s,
     spin = f.t / 420;
   const x = f.headX,
-    y = f.headY - (27 + 1.5 * Math.sin(f.t / 300)) * s;
+    y = f.headY - (23.5 + 1.2 * Math.sin(f.t / 300)) * s;
   const on = (turn: number, reach: number, down = 0) => ({
     x: x + Math.cos(turn) * across * reach,
     y: y + Math.sin(turn) * tilt * reach + down,

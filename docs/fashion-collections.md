@@ -323,6 +323,9 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
   sword, revolving lantern figures, a monochord wave, chestnut embers,
   silver rings, Lạc birds, a hoa mai in bloom, the full moon and jade pestle,
   ripe rice, the general's flags, a lotus pond, a calligraphy stroke).
+  The bamboo, the palm hat and the flags are drawn from the tailored costumes'
+  own props, small, in `skins/ultimate-motifs/`, one file each: at most 22
+  drawing calls a frame, 18 on Low (`tests/unit/ultimate-motifs.test.ts`).
 - Moving: a trail of petals at the feet; idle, a soft gold glint at the
   collar (not on a tailored costume, which has no medallion there) and, with the ambient budget, a petal now and then. Names are
   Vietnamese: the display face loads its Vietnamese letters

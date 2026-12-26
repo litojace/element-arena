@@ -35,6 +35,12 @@ export function commandFlagsMotif(f: Frame) {
     });
     return { at, x, top, color };
   });
+  // A soft shadow where each pair is planted.
+  if (f.full) {
+    g.fillStyle(0x000000, 0.18);
+    for (const side of [-1, 1])
+      g.fillEllipse(f.x + side * 35 * s, f.ground, 21 * s, 4.4 * s);
+  }
   g.lineStyle(1.7 * s, STAFF, 1);
   for (const { x, top } of flags) g.lineBetween(x, f.ground, x, top);
   g.fillStyle(GOLD, 1);
