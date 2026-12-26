@@ -14,7 +14,9 @@ const OUT = join(
 /** Texels a world px: the fire's, a column's, and its plain dark shapes'. */
 const FINE = 1.3,
   THICK = 1,
-  COARSE = 0.6;
+  COARSE = 0.6,
+  /** One as large as a breath, never seen closer than it is painted. */
+  LARGE: Record<string, number> = { breath: 0.85 };
 const asked = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 await Promise.all(
@@ -27,7 +29,7 @@ await Promise.all(
             ? COARSE
             : s.endless
               ? THICK
-              : FINE,
+              : (LARGE[s.name] ?? FINE),
           frames = await sculptor.frames(s, { density, samples: 3 });
         frames.forEach((png, i) =>
           pieces.push({

@@ -8,8 +8,10 @@ import {
   BEATS,
   BED,
   BED_BEATS,
+  BREATH,
   COLUMN,
   SHAPES,
+  TAIL,
   type FireShape,
 } from "./shapes";
 import type { FireTones } from "./tones";
@@ -95,6 +97,10 @@ const putShape = (
 export function flameAlone(fx: Fx, f: Flame) {
   if (seen(f)) putShape(fx, "lick", SHAPES[f.tones.burns].lick, f, f.wide);
 }
+/** Fire that streams from a round head at (x, y): what flies trails it. */
+export function flameTrail(fx: Fx, f: Flame) {
+  if (seen(f)) putShape(fx, "tail", [TAIL.head, TAIL.long, 3, 0], f, f.wide);
+}
 /**
  * Flames that burn as one body, the furthest first: their dark edge goes
  * behind them all, so only the whole has an outline.
@@ -144,6 +150,29 @@ export function fireColumn(fx: Fx, c: Column) {
   for (let n = Math.ceil((c.foot - c.top) / lap) - 1; n > 0; n--)
     at("column", c.foot - n * lap);
   at("footing", c.foot);
+}
+
+/**
+ * Molten fire breathed out over the floor from (x, y) along `way`: as far as
+ * `reach`, and `spread` to each side (radians).
+ */
+export function fireBreath(
+  fx: Fx,
+  o: Pick<Flame, "x" | "y" | "seed" | "time" | "tones" | "alpha" | "depth"> & {
+    way: number;
+    reach: number;
+    spread: number;
+  },
+) {
+  const size = o.reach / BREATH.reach;
+  if (size < 0.05) return;
+  put(
+    fx,
+    `breath-${beat(o)}`,
+    { ...o, turn: o.way + Math.PI / 2 },
+    size * (Math.sin(o.spread) / Math.sin(BREATH.spread)),
+    size,
+  );
 }
 
 /** Over the marks on the floor, under all that stands (fx.floorSolid + a hair). */

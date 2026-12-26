@@ -89,6 +89,19 @@ export const together = ({
     },
   ];
 };
+/** Fire that streams from a round head: a line round all of it. */
+export const streaming = (b: Box, line = 1): Sculpture => ({
+  ...alone(b, line),
+  form: burning(b.heat, NO_FOOT),
+});
+/** Fire blown along the floor from its mouth: a line round all but that. */
+export const blown = (b: Box): Sculpture => ({
+  ...alone(b),
+  form: burning(
+    b.heat,
+    "float a=smoothstep(0.,22.,gUp);gLine=smoothstep(8.,40.,gUp);if(a<=0.)return vec4(0.);",
+  ),
+});
 /** A stretch of a column that goes on for ever, a little over at both ends. */
 export const OVER = 2;
 export const stretch = (b: Box): Sculpture => ({

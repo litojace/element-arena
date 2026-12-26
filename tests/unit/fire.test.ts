@@ -52,6 +52,8 @@ describe("the four painted fires", () => {
   it.each(KINDS)("%s has a picture for every beat of all it draws", (burns) => {
     const sheet = FIRE_SHEETS[burns],
       names = ["lick", "run", "clump-a", "clump-b"];
+    // Nothing flies with candle fire.
+    if (burns !== "candle") names.push("tail");
     if (SHAPES[burns].edged) names.push("clump-a-ink", "clump-b-ink");
     for (const name of names)
       for (let i = 0; i < BEATS; i++)
@@ -59,7 +61,7 @@ describe("the four painted fires", () => {
   });
   it("has a column of molten fire and a bed of coals", () => {
     for (let i = 0; i < BEATS; i++)
-      for (const name of ["column", "footing"])
+      for (const name of ["column", "footing", "breath"])
         expect(FIRE_SHEETS.molten[`${name}-${i}`]).toBeDefined();
     for (let i = 0; i < BED_BEATS; i++)
       expect(FIRE_SHEETS.coals[`bed-${i}`]).toBeDefined();

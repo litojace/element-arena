@@ -1,5 +1,5 @@
 import { smoothstep } from "../animation/fade-curves";
-import { flameAlone, HAIR } from "../fire/burning";
+import { flameAlone, flameTrail, HAIR } from "../fire/burning";
 import { FIRE, type FireTones } from "../fire/tones";
 import { fxFor } from "../fx-engine";
 import type { G } from "../fx-kits";
@@ -66,7 +66,7 @@ export function flameTail(
   tones: FireTones = FIRE,
   shape: FlameShape = "lick",
 ) {
-  flameAlone(fxFor(g.scene), {
+  flameTrail(fxFor(g.scene), {
     x,
     y,
     wide: wide * 2.4,

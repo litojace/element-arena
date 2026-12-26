@@ -1,6 +1,6 @@
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
-import { flameAlone, HAIR } from "../../fire/burning";
+import { flameTrail, HAIR } from "../../fire/burning";
 import type { FireTones } from "../../fire/tones";
 import { landmark } from "../../fx-bits/landmarks";
 import { fxFor, type Fx } from "../../fx-engine";
@@ -32,8 +32,8 @@ export function coldFire(color: number) {
     const { ink, flame, light, bone } = coldOf(color);
     fire = {
       burns: "ghost",
-      ink,
-      deep: mixColour(flame, ink, 0.45),
+      ink: mixColour(ink, flame, 0.18),
+      deep: mixColour(flame, ink, 0.35),
       body: flame,
       gold: light,
       pale: mixColour(light, bone, 0.7),
@@ -56,7 +56,7 @@ export function coldFlame(
   /** Under what is drawn on `g`, or over it. */
   lies: "under" | "over" = "under",
 ) {
-  flameAlone(fxFor(g.scene), {
+  flameTrail(fxFor(g.scene), {
     x,
     y,
     wide: r * 2.5,

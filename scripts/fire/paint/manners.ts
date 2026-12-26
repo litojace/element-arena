@@ -3,12 +3,22 @@
 // tongues that lean and breathe. All of them loop unseen.
 import {
   BED,
+  BREATH,
   COLUMN,
   SHAPES,
+  TAIL,
   type Burns,
   type FireShape,
 } from "../../../apps/client/src/fire/shapes";
-import { alone, floor, footing, stretch, together } from "./forms";
+import {
+  alone,
+  blown,
+  floor,
+  footing,
+  streaming,
+  stretch,
+  together,
+} from "./forms";
 import type { Sculpture } from "../../boss-skills/paint/sculptor";
 
 /** Torn from cells that climb through it: lava and coals. */
@@ -185,6 +195,63 @@ const column: Sculpture[] = [
  return max(low,c);}`,
   }),
 ];
+interface Tail {
+  tear: number;
+  soft: number;
+  /** How thick its tongues are, and how long the outer two are to the middle. */
+  thick: number;
+  sides: readonly [number, number];
+  sway: number;
+  /** Where in the sway it begins. */
+  from: number;
+}
+/** Three tongues off one round head, torn along their edges by `tear`. */
+const tail = ({ tear, soft, thick, sides, sway, from }: Tail) =>
+  streaming({
+    name: "tail",
+    width: 84,
+    height: 118,
+    under: TAIL.head + 5,
+    seed: 4,
+    heat: /* glsl */ `
+float heat(vec2 s){
+ const float W=${TAIL.head}.,H=${TAIL.long}.;
+ float y=max(s.y,0.),f=1.-length(s)/W;gUp=40.;
+ for(int i=0;i<3;i++){float n=float(i),u=n-1.,
+   beat=sin(TAU*(uT+n*.37+${from.toFixed(2)})),tall=H*(i==1?1.:i==0?${sides[0].toFixed(2)}:${sides[1].toFixed(2)})*(1.+.12*beat),h=y/tall,
+   lean=u*W*.95*pow(h,.8)+${sway.toFixed(1)}*(1.+.75*h)*h*sin(TAU*(uT-h*.7+n*.41+${from.toFixed(2)})),
+   wide=W*(i==1?.8:.6)*${thick.toFixed(2)}*pow(max(1.-h,0.),.85),
+   body=h>=1.?-1.:(1.-abs(s.x-lean)/(wide+.01))*(1.-.35*h)-max(-s.y,0.)/W*1.6;
+  float m=clamp(.5+.5*(f-body)/.28,0.,1.);f=mix(body,f,m)+.28*m*(1.-m);}
+ float n=loops(vec2(s.x*.11+20.,s.y*.05-uT*3.),vec2(64.,3.))*.65+loops(vec2(s.x*.24+50.,s.y*.11-uT*6.),vec2(64.,6.))*.35;
+ f+=(n-.5)*${tear.toFixed(2)}*smoothstep(0.,40.,s.y+8.)-1.4*smoothstep(H*.86,H*1.16,s.y);
+ if(f<=0.)return -1.;
+ float v=.24+min(f,1.)*.95-.2*y/H;
+ return mix(v,tones(v,5.,${soft.toFixed(2)}),.7);}`,
+  });
+/** One breath, from its mouth to where it tears: hot and whole near the one,
+ * streaming licks and holes toward the other. */
+const breath = blown({
+  name: "breath",
+  width: 292,
+  height: 232,
+  under: 10,
+  seed: 7,
+  heat: /* glsl */ `
+float heat(vec2 s){
+ float r=length(s),h=r/${BREATH.reach}.,a=atan(s.x,s.y);
+ gUp=r-12.;if(h>1.1)return -1.;
+ a+=(loops(vec2(h*2.2-uT*2.+4.,a*1.6+9.),vec2(2.,32.))-.5)*.34*h;
+ float side=a/${BREATH.spread},x=side*3.4+(loops(vec2(side*2.+20.,h*4.-uT*4.),vec2(64.,4.))-.5)*1.5*h,
+  n=loops(vec2(x*1.2+20.,h*3.-uT*3.),vec2(64.,3.))*.64+loops(vec2(x*2.6+50.,h*6.5-uT*7.),vec2(128.,7.))*.36,
+  // Its tongues: some reach all the way, some only half of it.
+  far=loops(vec2(side*4.4+30.+1.9*h,h*1.5-uT*2.),vec2(64.,2.)),goes=.56+.5*pow(clamp((far-.12)/.8,0.,1.),1.15),
+  whole=min(min(1.,(1.-pow(abs(side),2.2))*(1.6+h)),1.05-pow(h/goes,2.)),
+  f=whole+(n-.47)*(.35+1.5*h)-2.6*max(0.,h-.9)-2.*max(0.,abs(side)-.96);
+ if(f<=0.)return -1.;
+ float v=.2+min(f,1.1)*.74-.16*h;
+ return mix(v,tones(v,5.,.5),.7);}`,
+});
 /** Coals on the floor, the glow running in the seams between them. */
 const bed = floor({
   name: "bed",
@@ -203,8 +270,41 @@ float heat(vec2 s){
 
 /** What each sheet holds, by its name. */
 export const SHEETS: Record<Burns, Sculpture[]> = {
-  molten: [...flames("molten"), ...column],
-  coals: [...flames("coals"), bed],
-  ghost: flames("ghost"),
+  molten: [
+    ...flames("molten"),
+    tail({
+      tear: 0.9,
+      soft: 0.5,
+      thick: 1.25,
+      sides: [0.74, 0.5],
+      sway: 6,
+      from: 0.3,
+    }),
+    ...column,
+    breath,
+  ],
+  coals: [
+    ...flames("coals"),
+    tail({
+      tear: 2.3,
+      soft: 0.4,
+      thick: 0.95,
+      sides: [0.46, 0.66],
+      sway: 3,
+      from: 0.75,
+    }),
+    bed,
+  ],
+  ghost: [
+    ...flames("ghost"),
+    tail({
+      tear: 0.3,
+      soft: 0.8,
+      thick: 0.82,
+      sides: [0.6, 0.72],
+      sway: 8,
+      from: 0,
+    }),
+  ],
   candle: flames("candle"),
 };
