@@ -5,7 +5,7 @@
 --  * The game server rolls the prize (PLAZA_FISH_PRIZE in packages/shared/src/
 --    plaza-fish-prizes.ts) and sends it with the catch. The database pays it:
 --    one a catch, only for the 30 catches a day that count, at most 300 XP,
---    60 coins and 2 Void Shards a Pacific day. Nobody else can call this.
+--    60 coins and 4 Void Shards a Pacific day. Nobody else can call this.
 --  * A catch has a receipt (arena_plaza_catches): the same one sent again
 --    changes nothing and pays nothing, and answers what was paid.
 --  * A shard goes to the champion being played by arena_grant_shards' rules.
@@ -124,6 +124,18 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.arena_fish_titles_grant(uuid, boolean) from public, anon, authenticated, service_role;
 
+-- What one kind of prize paid today, for its cap (arena_plaza_fish_prize)
+-- and the Fish book's "Shards today" (arena_plaza_state). A shard paid as
+-- coins used up a shard.
+create or replace function public.arena_fish_prize_today(pid uuid, p_kind text, d date) returns integer
+language sql stable security definer set search_path = public as $$
+  select coalesce(sum(case when c.prize ? 'insteadOf' then 1 else (c.prize->>'amount')::integer end), 0)::integer
+    from public.arena_plaza_catches c
+   where c.player_id = pid and c.day = d
+     and coalesce(c.prize->>'insteadOf', c.prize->>'kind') = p_kind;
+$$;
+revoke all on function public.arena_fish_prize_today(uuid, text, date) from public, anon, authenticated, service_role;
+
 -- Pay the prize a catch brought, within the day's caps (PLAZA_FISH_PRIZE).
 -- Returns what was paid, or null.
 create or replace function public.arena_plaza_fish_prize(
@@ -132,18 +144,14 @@ create or replace function public.arena_plaza_fish_prize(
 language plpgsql security definer set search_path = public as $$
 declare
   kind text = p_prize->>'kind'; amount integer = (p_prize->>'amount')::integer;
-  ref text = p_receipt::text; today integer; got integer = 0; ch text;
+  ref text = p_receipt::text; got integer = 0; ch text;
 begin
   if kind is null or amount is null or amount < 1
      or amount > coalesce(case kind when 'xp' then 60 when 'coins' then 25 when 'shard' then 1 end, 0) then
     raise exception 'Bad fish prize: % %', coalesce(kind, 'null'), coalesce(amount::text, 'null');
   end if;
-  -- What this kind paid today. A shard paid as coins used up a shard.
-  select coalesce(sum(case when c.prize ? 'insteadOf' then 1 else (c.prize->>'amount')::integer end), 0)
-    into today from public.arena_plaza_catches c
-   where c.player_id = pid and c.day = d
-     and coalesce(c.prize->>'insteadOf', c.prize->>'kind') = kind;
-  amount = least(amount, case kind when 'xp' then 300 when 'coins' then 60 else 2 end - today);
+  amount = least(amount, case kind when 'xp' then 300 when 'coins' then 60 else 4 end
+    - public.arena_fish_prize_today(pid, kind, d));
   if amount <= 0 then return null; end if;
   if kind = 'xp' then
     perform public.arena_add_xp(pid, amount, 'plaza-fish', ref, d);
@@ -234,6 +242,7 @@ begin
       from public.arena_plaza_quests() q),
     'orbsToday', (select count(*) from public.arena_plaza_orbs o where o.player_id = pid and o.day = d),
     'fishToday', coalesce(t.fish, 0),
+    'fishShards', public.arena_fish_prize_today(pid, 'shard', d),
     'fishBook', coalesce((select jsonb_object_agg(b.fish, b.caught) from public.arena_plaza_fish_book b
       where b.player_id = pid), '{}'::jsonb),
     'gifts', public.arena_plaza_gifts_left(t),

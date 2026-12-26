@@ -323,6 +323,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.filterAll": "Tất cả",
   "plaza.fish.note":
     "Mỗi ngày chỉ tính {max} con đầu tiên · hôm nay được {n} con rồi",
+  "plaza.fish.shardsToday": "Mảnh hôm nay {n}/{max}",
   "plaza.fish.wear": "Đeo",
   "plaza.fish.worn": "Đang đeo",
   "plaza.fish.wearFailed":

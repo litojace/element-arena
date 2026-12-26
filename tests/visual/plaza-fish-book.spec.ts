@@ -4,6 +4,7 @@ import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
   PLAZA_FISH,
+  PLAZA_FISH_PRIZE,
   PLAZA_FISH_RARITY,
   PLAZA_FISH_TITLES,
   plazaFishGoalProgress,
@@ -57,6 +58,7 @@ async function atPlaza(page: Page, size: (typeof SIZES)[number], lang = "en") {
         fishTitles: held,
         fishTitle: false,
         fishToday: 12,
+        fishShards: 1,
       });
       w.__sock.fire("plaza-progress", structuredClone(w.__plazaProgress));
     },
@@ -92,7 +94,9 @@ const problems = (page: Page) =>
       if (r.right > panel.right + 0.5 || r.left < panel.left - 0.5)
         out.push(`${what}: outside the panel`);
     }
-    for (const el of shown("header > b, .pz-fish, .pz-fishtitle, .what"))
+    for (const el of shown(
+      "header > b, header > span, .pz-fish, .pz-fishtitle, .what",
+    ))
       if (el.scrollWidth > el.clientWidth + 1)
         out.push(`${el.textContent}: wider than its box`);
     // The rail never scrolls: every filter is in view.
@@ -126,6 +130,10 @@ for (const size of SIZES)
       await expect(page.locator(".pz-fish")).toHaveCount(PLAZA_FISH.length);
       await expect(page.locator(".pz-fish.unknown")).toHaveCount(
         PLAZA_FISH.length - Object.keys(BOOK).length,
+      );
+      // The day's shards, of the most a day pays.
+      await expect(page.locator("#pz-fishbook-shards")).toHaveText(
+        `Shards today 1/${PLAZA_FISH_PRIZE.perDay.shard}`,
       );
       expect(await problems(page)).toEqual([]);
       await snap(page, info, `fish-book-${name}`);

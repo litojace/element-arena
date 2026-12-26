@@ -325,6 +325,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.fish.filterAll": "Todos",
   "plaza.fish.note":
     "Solo cuentan tus primeras {max} capturas del día · hoy llevas {n}",
+  "plaza.fish.shardsToday": "Fragmentos hoy {n}/{max}",
   "plaza.fish.wear": "Usar",
   "plaza.fish.worn": "Puesto",
   "plaza.fish.wearFailed":
