@@ -29,3 +29,10 @@ export const olderLook = (
   costume?.whole
     ? { ...art, pattern: undefined, mythic: undefined, goldmend: undefined }
     : art;
+
+/**
+ * Whether a costume takes off what the champion wears on its wrists
+ * (TailoredCostume.bareWrists), which would stick out under long sleeves.
+ */
+export const baresWrists = (skin: string | null | undefined) =>
+  !!tailoredFor(skin)?.bareWrists;

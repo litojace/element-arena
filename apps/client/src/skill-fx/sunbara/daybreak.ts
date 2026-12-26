@@ -4,7 +4,7 @@ import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { cutAtFloor } from "../../ultimate-fx/cut-at-floor";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { leaf, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { sunTones, type SunTones } from "./sun-tones";
@@ -148,7 +148,7 @@ function breaks(
         from.y,
         r * out,
         { width: 4, color: tones.gold, ink: tones.ink },
-        floorLeft,
+        floorLeft * struckEdge((k * LASTS) / 1000),
       );
       sun(
         fx,

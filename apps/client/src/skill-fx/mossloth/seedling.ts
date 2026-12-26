@@ -8,12 +8,13 @@ import { inFrontOf } from "../../fx-bits/around";
 import { fxFor } from "../../fx-engine";
 import { TAU, type Follow, type G, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { HitFx, MoveFx } from "../move";
 import { GREEN, mossHit, mossOf } from "./moss";
 import { shedsMoss } from "./sheds";
 import { CLENCHED, snapper, stalk } from "./snapper";
+import { LEAVES } from "../../floor-marks/looks/plant";
 
 /**
  * Seedling: a mound with a sprout, then a bud, then a flytrap that yawns. It
@@ -26,6 +27,8 @@ const HEIGHTS = [11, 19, 25];
 const SNAP = 560;
 /** Shut by this moment (ms). */
 const SHUTS = 90;
+/** How far out the leaves it sheds come down, of its reach. */
+const SHED = 0.7;
 
 /** What the floor tells of the trap: as much as it always has, no more. */
 function marks(g: G, z: Zone, stage: number, toNext: number) {
@@ -156,7 +159,9 @@ function snaps(
     long = r * 0.45;
   rocks(fx, x, y, 7, [60, 180], [110, 250], { size: [1.8, 3.8] });
   let prey: Bitten | undefined;
-  shot(fx.reduced ? 340 : SNAP, (k) => {
+  fx.mark({ look: LEAVES, x, y, r: r * SHED });
+  const lasts = fx.reduced ? 340 : SNAP;
+  shot(lasts, (k) => {
     const ms = k * SNAP,
       shut = fx.reduced ? 1 : pop(clamp01(ms / SHUTS)),
       sinks = smoothstep(0.55, 1, k),
@@ -170,7 +175,7 @@ function snaps(
       y,
       r,
       { width: 2.6, color: tones.lit, ink: tones.ink },
-      0.85 * (1 - smoothstep(0.2, 0.7, k)),
+      0.85 * struckEdge((k * lasts) / 1000),
     );
     const mound = { x, y: y + 2 },
       who = prey && (prey.at?.() ?? prey),

@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { ENDS, PHONE, playOut, settled, SIZE } from "../../results-2-0/ends";
-import { COSTUMED } from "../champions";
+import { COSTUMED, costumeOf } from "../champions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
@@ -27,7 +27,7 @@ for (const id of COSTUMED)
       const errors = await playOut(
         page,
         { ...end, seats: playedAs(id) },
-        { ...PHONE, skins: { [id]: { skin: `${id}-hon-viet`, stage: 3 } } },
+        { ...PHONE, skins: { [id]: { skin: costumeOf(id), stage: 3 } } },
       );
       if (errors.length) console.log(`[page error] ${errors.join(" | ")}`);
       await settled(page);

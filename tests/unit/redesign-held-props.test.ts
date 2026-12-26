@@ -10,6 +10,8 @@ import {
 import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
 import { cutBox } from "../../apps/client/src/skins/rare-fashion";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
+import "../../apps/client/src/skins/tailored";
 import { drawClassic } from "./classic-cast";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
@@ -235,7 +237,8 @@ describe("a big prop on arms that hang", () => {
     }
   });
 
-  // (Voltkit's lantern pole: tailored-props.test.ts.)
+  // As it was drawn before its tailored costume, whose sword is in its paw
+  // (tailored-props.test.ts, with Voltkit's lantern pole).
   it.each([["terradon", "hilt"]] as const)(
     "%s's %s over its shoulder is as far out and as high from behind",
     (id, name) => {
@@ -246,12 +249,14 @@ describe("a big prop on arms that hang", () => {
         return /M([\d.]+) ([\d.]+)/.exec(prop)!.slice(1).map(Number);
       };
       useRedesign(id, POLISHED[id]!);
+      previewUntailored(`${id}-hon-viet`, true);
       try {
         const [x, y] = spot("down", carriedLayer(id));
         const [bx, by] = spot("up", "scarf");
         expect(Math.abs(by! - y!)).toBeLessThan(3);
         expect(Math.abs(bx! - (200 - x!))).toBeLessThan(6);
       } finally {
+        previewUntailored(`${id}-hon-viet`, false);
         useRedesign(id, null);
       }
     },
