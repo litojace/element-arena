@@ -44,7 +44,7 @@ const cap = (k: Kit, name: string, view: View) => {
 /** How that wing reaches out, and where the trumpet's mouthpiece is. */
 const REACH: Record<View, { turn: string; foot: readonly [number, number] }> = {
   front: { turn: "translate(5 1) rotate(-46 118 124)", foot: [156, 164] },
-  side: { turn: "translate(6 1) rotate(-42 104 124)", foot: [148, 165] },
+  side: { turn: "translate(6 1) rotate(-42 104 124)", foot: [143, 165] },
   back: { turn: "translate(12 1) rotate(-40 106 120)", foot: [158, 164] },
 };
 const heraldWing = (k: Kit, view: View) => {
