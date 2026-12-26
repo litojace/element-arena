@@ -7,7 +7,11 @@ import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import "../../apps/client/src/skins/tailored/index";
+import { offerWaiting } from "../../apps/client/src/skins/tailored/waiting";
 import { picture, saveSheet } from "../champion-redesign/sheet";
+
+// The sheet is for a review: what waits for its yes is shown as it will be.
+offerWaiting();
 
 const RANKS = ["common", "rare", "epic", "legendary", "mythical"] as const;
 type Rank = (typeof RANKS)[number];
