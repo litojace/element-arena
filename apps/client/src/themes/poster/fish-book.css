@@ -1,0 +1,341 @@
+/* Poster: the Plaza's Fish book (plaza/plaza-fish-book.ts). An ink panel
+   over the Plaza, inside the safe area and under the header's row: its name,
+   the two tabs (Fish, Titles) and Close on top; under them the fish, sorted
+   by the rail on the left, or the titles in two columns. Only the list
+   scrolls. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook {
+  position: absolute;
+  inset: calc(-1 * var(--safe-top, 0px)) calc(-1 * var(--safe-right, 0px))
+    calc(-1 * var(--safe-bottom, 0px)) calc(-1 * var(--safe-left, 0px));
+  box-sizing: border-box;
+  padding: calc(var(--safe-top, 0px) + var(--hud-row2))
+    calc(var(--safe-right, 0px) + var(--hud-x-r))
+    calc(var(--safe-bottom, 0px) + var(--hud-y-b))
+    calc(var(--safe-left, 0px) + var(--hud-x-l));
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  animation: pz-fadein 0.25s;
+  z-index: 5;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel {
+  box-sizing: border-box;
+  /* One size for both tabs and every filter: it doesn't jump. */
+  width: min(860px, 100%);
+  height: min(620px, 100%);
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 14px;
+  padding: 16px;
+  background: var(--ink);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel header > b {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6em;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel header > b .ico {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+/* Close: a finger's size, no wider than its row needs. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel .x {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-panel .x svg {
+  width: 18px;
+  height: 18px;
+}
+/* The tabs: the chosen one is the cream block, as on every masthead. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs .ui-tabs {
+  display: flex;
+  gap: 4px;
+  border: 0;
+  overflow: visible;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.95em;
+  border: 0;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: calc(15px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs button::after {
+  display: none;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-fishbook-tabs
+  button[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-tabs .ui-tag {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+:root[data-ui="poster"] .plaza-layer [data-tab="titles"] .pz-fishbook-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The rail: one rarity's fish, or all, each with its caught of all. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-rail {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 11.5em;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-rail[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-rail button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 0.8em;
+  border: 0;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: left;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-rail button i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-fishbook-rail
+  button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* The list, fish or titles. */
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-list {
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px 2px 0;
+  list-style: none;
+  display: grid;
+  align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 6px;
+  border-top: 3px solid var(--rar);
+  background: var(--ink-2);
+  text-align: center;
+  contain: layout paint style;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish svg {
+  width: 84px;
+  height: 52px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish b {
+  max-width: 100%;
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish small {
+  color: var(--ui-dim);
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.3;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish .rar {
+  font-weight: 700;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish.unknown b {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish small.first {
+  color: var(--tx-coin);
+  font-weight: 700;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishbook-list .note {
+  grid-column: 1 / -1;
+  padding: 4px 0 2px;
+  color: var(--ui-dim);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The titles: two columns of rows. A row says what earns it and how far
+   along you are; an earned one is worn from its button (cream: worn). */
+:root[data-ui="poster"] .plaza-layer [data-tab="titles"] .pz-fishbook-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: 8px 10px 10px;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .what {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle small {
+  color: var(--ui-dim);
+  font-size: calc(12px * var(--text-scale, 1));
+  line-height: 1.3;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .n {
+  font-size: calc(13px * var(--text-scale, 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .ui-btn {
+  min-width: 6.4em;
+  min-height: 44px;
+  padding: 0 0.9em;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-fishtitle
+  .ui-btn[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fishtitle .bar i {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+}
+
+/* Phones: the rail's words over their count, the cards a little smaller. */
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-panel {
+  height: 100%;
+  padding: 8px 10px 10px;
+  row-gap: 8px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-panel header {
+  gap: 8px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-panel header > b {
+  font-size: 1.25em;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-tabs button {
+  font-size: calc(13px * var(--text-scale, 1));
+  padding: 0 0.8em;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-body {
+  gap: 8px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-rail {
+  width: auto;
+  gap: 3px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-rail button {
+  min-height: 44px;
+  padding: 0 0.7em;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishbook-list {
+  gap: 6px;
+}
+:root[data-ui="poster"] .plaza-layer.phone [data-tab="fish"] .pz-fishbook-list {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fish {
+  padding: 5px 4px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fish svg {
+  width: 72px;
+  height: 45px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fish b {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishtitle {
+  padding: 6px 8px 9px;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishtitle .name {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-fishtitle .ui-btn {
+  min-width: 5.6em;
+  padding: 0 0.7em;
+}

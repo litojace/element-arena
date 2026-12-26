@@ -12,9 +12,9 @@
 import { translated } from "../i18n";
 import {
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
   type PlazaFish,
   type PlazaFishRarity,
+  type PlazaFishTitle,
   type PlazaPlace,
 } from "../../../../packages/shared/src/plaza";
 import {
@@ -41,8 +41,11 @@ export const fishRarity = (r: PlazaFishRarity) =>
 /** A fish's element, in the words the fighters' elements use. */
 export const fishElement = (f: PlazaFish) =>
   translated(`fighters.element.${f.element.toLowerCase()}`, f.element);
-export const fishTitle = () =>
-  translated("plaza.fish.title", PLAZA_FISH_TITLE.name);
+/** What earns one of the Fish book's titles; `n`: how many it takes. */
+export const fishGoal = (x: PlazaFishTitle, n: number) =>
+  translated(`plaza.fish.goal.${x.id}`, x.description, {
+    n: n.toLocaleString("en-US"),
+  });
 export const pairLabel = (p: { id: string; label: string }) =>
   translated(`plaza.pair.${p.id}`, p.label);
 /**

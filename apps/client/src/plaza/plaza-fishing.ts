@@ -19,9 +19,7 @@
  */
 import {
   PLAZA_DOCK,
-  PLAZA_FISH,
   PLAZA_FISH_BY_ID,
-  PLAZA_FISH_RARITY,
   PLAZA_FISHING,
   PLAZA_POND,
   PLAZA_SPOTS,
@@ -35,11 +33,11 @@ import {
   type PlazaFight,
   type PlazaFightRarity,
 } from "../../../../packages/shared/src/plaza-fight";
-import { fishArt } from "./plaza-fish-art";
+import { leapPicture } from "./plaza-leap-picture";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
-import { fishElement, fishName, fishRarity } from "./plaza-words";
+import { fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
 import { fadeInOut } from "../animation/fade-curves";
 import { GFX } from "../hub-art/gfx";
@@ -130,7 +128,7 @@ export interface FishingDeps {
   toast(message: string): void;
   /** A fish came in (after its leap): show the catch card. `first`: new to
    * the book when it was reeled in. */
-  caught(fish: PlazaFish, first: boolean): void;
+  caught(fish: PlazaFish, first: boolean, receipt?: string): void;
   /** Not in the Fish book yet (asked as it is reeled in, before the
    * server's progress counts it). */
   isNew(fish: PlazaFish): boolean;
@@ -174,6 +172,8 @@ export function createFishing(deps: FishingDeps) {
     /** The fish leaping in. */
     leapFish: PlazaFish | null = null,
     leapNew = false,
+    /** This catch's receipt: a prize paid with it names it. */
+    leapReceipt: string | undefined,
     /** A short word on the HUD after a miss ("Too soon!"…). */
     note = "",
     /** The fight to land a hooked fish: its steps, the presses and
@@ -276,6 +276,8 @@ export function createFishing(deps: FishingDeps) {
           );
         leapFish = fish;
         leapNew = deps.isNew(fish);
+        leapReceipt = r.receipt;
+        leapPicture(fish);
         buzz(30);
         set("leap");
       });
@@ -451,7 +453,7 @@ export function createFishing(deps: FishingDeps) {
         const fish = leapFish!;
         leapFish = null;
         set("idle");
-        deps.caught(fish, leapNew);
+        deps.caught(fish, leapNew, leapReceipt);
       } else if (phase === "miss" && t >= MISS_SECONDS) set("idle");
     },
 
@@ -701,7 +703,7 @@ export function createFishing(deps: FishingDeps) {
       if (!active || phase !== "leap" || !leapFish) return;
       const k = Math.min(1, t / LEAP_SECONDS),
         p = leapPoint(k, me),
-        img = fishImage(leapFish),
+        img = leapPicture(leapFish),
         w = 54,
         h = 34;
       if (!deps.low()) {
@@ -726,7 +728,7 @@ export function createFishing(deps: FishingDeps) {
         }
         g.globalAlpha = 1;
       }
-      if (img.complete && img.naturalWidth) {
+      if (img) {
         g.save();
         g.translate(p.x, p.y);
         // Head first along its arc, flipping to face the angler.
@@ -770,25 +772,6 @@ function drawBobber(
   g.beginPath();
   g.arc(x, y, dip ? 4 : 6, 0, Math.PI * 2);
   g.stroke();
-}
-
-/** The fish's picture for the canvas (its Fish book art), made once. */
-const images = new Map<string, HTMLImageElement>();
-function fishImage(f: PlazaFish) {
-  let img = images.get(f.id);
-  if (!img) {
-    img = new Image();
-    img.src =
-      "data:image/svg+xml;charset=utf-8," +
-      encodeURIComponent(
-        fishArt(f, true).replace(
-          "<svg ",
-          '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="80" ',
-        ),
-      );
-    images.set(f.id, img);
-  }
-  return img;
 }
 
 /** The dock's near edge, in px below its deck. */
@@ -844,36 +827,4 @@ export function dockSprite() {
 }
 function drawDock(g: CanvasRenderingContext2D) {
   GFX.blit(g, dockSprite(), PLAZA_DOCK.x0, PLAZA_DOCK.y0);
-}
-
-const esc = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-/** The Fish book's cards and its "caught / all" count, from the progress. */
-export function fishBook(book: Record<string, number> | undefined) {
-  const seen = (f: PlazaFish) => book?.[f.id] !== undefined;
-  const caught = PLAZA_FISH.filter(seen).length;
-  const cards = PLAZA_FISH.map((f) => {
-    const known = seen(f),
-      r = PLAZA_FISH_RARITY[f.rarity],
-      when =
-        f.time === "night"
-          ? words("plaza.fish.nightOnly")
-          : f.time === "day"
-            ? words("plaza.fish.dayOnly")
-            : "";
-    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(fishName(f)) : "???"}</b><small><span class="rar">${fishRarity(f.rarity)}</span>${known ? ` · ${esc(fishElement(f))}` : ""}</small><small>${!known ? when || words("plaza.fish.notCaught") : book![f.id] ? words("plaza.fish.caughtTimes", { n: book![f.id] }) : words("plaza.fish.caught")}</small>${known ? "" : `<small class="first">${words("plaza.fish.firstCoins", { coins: r.firstCoins })}</small>`}</li>`;
-  }).join("");
-  return { caught, total: PLAZA_FISH.length, html: cards };
-}
-/** The card that pops up with a catch: the fish, its name and rarity, and
- * its first-catch coins when it is new to the book. */
-export function catchCard(f: PlazaFish, first = false) {
-  const r = PLAZA_FISH_RARITY[f.rarity];
-  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? `<span class="badge">${words("plaza.fish.new")}</span>` : ""}${fishArt(f, true)}<small>${words(first ? "plaza.fish.firstCatch" : "plaza.fish.youCaught")}</small><b>${esc(fishName(f))}</b><span class="meta"><i>${fishRarity(f.rarity)}</i> · ${esc(fishElement(f))}</span>${first ? `<em>${words("plaza.coins", { coins: r.firstCoins })}</em>` : ""}</div>`;
 }

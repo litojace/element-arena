@@ -6,6 +6,7 @@ import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
+import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
@@ -50,7 +51,10 @@ export interface PlazaScreenOptions {
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;
-  /** A Plaza quest paid coins (on the server): refresh the balance. */
+  /** The title you wear, and wearing one you hold, by name (the Fish
+   *  book's Titles). */
+  titles?: { worn(): string | null; wear(name: string): Promise<void> };
+  /** The Plaza paid coins, XP or a shard (on the server): refresh them. */
   onCoins?(): void;
   /**
    * Open the story's world map from the south gate, the Trailhead
@@ -152,8 +156,9 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   const join = () =>
     options.socket.emit(
       "plaza-join",
-      // (The ball rules this build plays by: plaza-ball.ts.)
-      { character, ball: PLAZA_BALL_RULES },
+      // (The ball rules this build plays by: plaza-ball.ts; the fish, prizes
+      // and titles it can show: plaza-fish.ts.)
+      { character, ball: PLAZA_BALL_RULES, fish: PLAZA_FISH_KNOWN },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
           options.toast(reply?.error ?? t("plaza.busy"));

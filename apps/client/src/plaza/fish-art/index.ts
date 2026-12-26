@@ -1,5 +1,5 @@
 /** The drawings of the fish that have one of their own, by id: every fish of
- * PLAZA_FISH with a `since` (tests/unit/plaza-fish-art.test.ts). */
+ * PLAZA_FISH with a `since` (tests/unit/plaza-fishing.test.ts). */
 import { COMMON } from "./common";
 import { type FishDrawing } from "./kit";
 import { LEGENDARY } from "./legendary";
