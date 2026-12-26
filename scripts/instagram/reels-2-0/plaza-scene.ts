@@ -85,6 +85,8 @@ export type PlazaScene = {
   pitch?: true;
   /** What the game leaves to chance is drawn from this. */
   seed: number;
+  /** The page's own player's champion (Pyranda when left out). */
+  me?: CharacterId;
 };
 
 /** The share of the way to its people a following picture goes each frame. */

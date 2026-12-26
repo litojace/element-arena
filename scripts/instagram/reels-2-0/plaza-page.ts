@@ -98,6 +98,11 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await seeded(page, scene.seed);
   await player(page);
+  if (scene.me)
+    await page.addInitScript(
+      (me) => ((window as any).__savedFighter = me),
+      scene.me,
+    );
   await steerCamera(page, FILMED);
   await page.clock.install({ time: clockAt(scene) - 120_000 });
   await openPlaza(page);
