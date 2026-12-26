@@ -6,6 +6,8 @@
  * "Nothing a match needs is made or fetched in the fight"), and keeps them
  * for the next opening.
  */
+import { pictureReady } from "../../../art/picture-ready";
+
 const URLS = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
   query: "?url",
@@ -36,7 +38,7 @@ function load(name: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.decoding = "async";
     img.src = pictureUrl(name);
-    job = img.decode().then(() => img);
+    job = pictureReady(img).then(() => img);
     // A failed load (offline) is asked again the next time it is wanted.
     job.catch(() => decoded.delete(name));
     decoded.set(name, job);

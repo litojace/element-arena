@@ -474,3 +474,57 @@ for (const size of SIZES)
       }
     });
   }
+
+// The live shower's pill on the narrowest phone, once its headline has gone:
+// a fixed width, it let the Spanish "quedan 12s" run out past its purple
+// (25 Dec 2026).
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+  test(`the live Orb Shower's pill holds its words at 667x375 in ${lang}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.clock.install({ time: BEFORE });
+      await page.addInitScript(
+        (id) => localStorage.setItem("ea-locale", id),
+        lang,
+      );
+      const errors = await openPlaza(page);
+      await page.clock.runFor(400);
+      await startShower(page);
+      // The headline's 2.8 s.
+      await page.clock.runFor(3200);
+      const pill = page.locator("#pz-event:not(.soon)");
+      await expect(pill).toBeVisible();
+      await snap(page, info, `plaza-event-on-667x375-${lang}`);
+      const words = await axes(page, "#pz-event");
+      const box = (await pill.boundingBox())!;
+      expect(words.left - box.x, "air before its orb").toBeGreaterThan(4);
+      expect(
+        box.x + box.width - words.right,
+        "air after its time",
+      ).toBeGreaterThan(8);
+      expect(
+        Math.abs(words.box - words.switch),
+        "its middle off the switch's",
+      ).toBeLessThanOrEqual(2);
+      for (const b of await hudBoxes(page))
+        if (b.name !== "event")
+          expect(
+            overlap(
+              { name: "pill", x: box.x, y: box.y, w: box.width, h: box.height },
+              b,
+            ),
+            `the pill on ${b.name}`,
+          ).toBe(false);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

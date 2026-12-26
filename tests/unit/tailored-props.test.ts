@@ -295,18 +295,23 @@ describe("a closed paw", () => {
       skin: "terradon-hon-viet",
       stage: 1,
     })(LAYER[dir], CANVAS);
-  it.each(["down", "up"] as const)(
-    "holds the sword over the cuff, its toes over the hilt: %s",
-    (dir) => {
-      const art = arm(dir),
-        cuff = art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
-        sword = art.indexOf('data-prop="sword"'),
-        toes = art.lastIndexOf("-toes)");
-      expect(cuff).toBeGreaterThan(0);
-      expect(sword).toBeGreaterThan(cuff);
-      expect(toes).toBeGreaterThan(sword);
-    },
-  );
+  const placesIn = (art: string) => ({
+    cuff: art.lastIndexOf("-rc)") + art.lastIndexOf("-lc)") + 1,
+    sword: art.indexOf('data-prop="sword"'),
+    toes: art.lastIndexOf("-toes)"),
+  });
+  it("holds the sword over the cuff, its toes over the hilt, from the front", () => {
+    const { cuff, sword, toes } = placesIn(arm("down"));
+    expect(cuff).toBeGreaterThan(0);
+    expect(sword).toBeGreaterThan(cuff);
+    expect(toes).toBeGreaterThan(sword);
+  });
+  it("has the sword beyond hand and cuff from behind, no toes over it", () => {
+    const { cuff, sword, toes } = placesIn(arm("up"));
+    expect(sword).toBeGreaterThan(0);
+    expect(cuff).toBeGreaterThan(sword);
+    expect(toes).toBe(-1);
+  });
   it("covers what a sleeve has and keeps the sleeve", () => {
     const { armR } = holding(
       { armR: { over: () => "sleeve " } },

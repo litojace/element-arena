@@ -854,15 +854,43 @@ export const PLAZA_OBSTACLES: readonly PlazaObstacle[] = [
   { x: PLAZA_PHOTO_CAMERA.x, y: PLAZA_PHOTO_CAMERA.y - 4, r: 16 },
 ];
 
+/**
+ * The obstacles near each 128 px square of the Plaza, in their order. Built
+ * with room to spare (OBSTACLE_ROOM), as one may push you into the next.
+ */
+const OBSTACLE_CELL = 128,
+  OBSTACLE_ROOM = 100;
+const obstacleCells = new Map<number, PlazaObstacle[]>();
+const cellKey = (cx: number, cy: number) => cx * 1000 + cy;
+for (const o of PLAZA_OBSTACLES) {
+  const cell = (n: number) => Math.floor(n / OBSTACLE_CELL),
+    w = o.r + PLAZA.radius + OBSTACLE_ROOM,
+    h = (o.r + PLAZA.radius) / (o.sy || 1) + OBSTACLE_ROOM;
+  for (let cx = cell(o.x - w); cx <= cell(o.x + w); cx++)
+    for (let cy = cell(o.y - h); cy <= cell(o.y + h); cy++) {
+      const key = cellKey(cx, cy),
+        here = obstacleCells.get(key);
+      if (here) here.push(o);
+      else obstacleCells.set(key, [o]);
+    }
+}
+const NOTHING: PlazaObstacle[] = [];
+const obstaclesNear = (x: number, y: number) =>
+  obstacleCells.get(
+    cellKey(Math.floor(x / OBSTACLE_CELL), Math.floor(y / OBSTACLE_CELL)),
+  ) ?? NOTHING;
+
 /** Keep a body out of every obstacle, the pond and the stage wall, and inside the map. */
 export function plazaCollide(b: { x: number; y: number }) {
   const R = PLAZA.radius;
-  for (const o of PLAZA_OBSTACLES) {
+  for (const o of obstaclesNear(b.x, b.y)) {
+    const m = o.r + R,
+      dx = b.x - o.x;
+    if (dx >= m || dx <= -m) continue;
     const sy = o.sy || 1,
-      dx = b.x - o.x,
-      dy = (b.y - o.y) * sy,
-      d = Math.hypot(dx, dy),
-      m = o.r + R;
+      dy = (b.y - o.y) * sy;
+    if (dy >= m || dy <= -m) continue;
+    const d = Math.hypot(dx, dy);
     if (d < m) {
       // Right on its centre: out the front (no way is better than another).
       if (d === 0) b.y = o.y + m / sy;
@@ -1073,6 +1101,25 @@ export interface PlazaStepEvents {
   /** Landed from a jump. */
   landed?: boolean;
 }
+/** Where a step can come near any hurdle: past this box each is further than
+ * a hurdle's band or the 30 px in which you stay stumbled, whatever a step
+ * covers (68 px at most: a dash, PLAZA.dashSpeed, for 0.1 s). */
+const HURDLE_BOX = (() => {
+  const ends = PLAZA_HURDLE_SEGMENTS.flat(),
+    room = 110;
+  return {
+    x0: Math.min(...ends.map((p) => p.x)) - room,
+    x1: Math.max(...ends.map((p) => p.x)) + room,
+    y0: Math.min(...ends.map((p) => p.y)) - room,
+    y1: Math.max(...ends.map((p) => p.y)) + room,
+  };
+})();
+const nearHurdles = (x: number, y: number) =>
+  x > HURDLE_BOX.x0 &&
+  x < HURDLE_BOX.x1 &&
+  y > HURDLE_BOX.y0 &&
+  y < HURDLE_BOX.y1;
+
 /**
  * Advance one body by `dt` seconds with stick `dir` (already clean). Order and
  * numbers follow the prototype: stumble, dash or walk, collide, jump arc,
@@ -1149,13 +1196,14 @@ export function plazaStep(
   // at 60 frames, trips on.
   let hd = Infinity,
     hit: (typeof PLAZA_HURDLE_SEGMENTS)[number] | undefined;
-  for (const h of PLAZA_HURDLE_SEGMENTS) {
-    const d = pathDistance(ox, oy, b.x, b.y, h[0], h[1]);
-    if (d < hd) {
-      hd = d;
-      hit = h;
+  if (nearHurdles(ox, oy) || nearHurdles(b.x, b.y))
+    for (const h of PLAZA_HURDLE_SEGMENTS) {
+      const d = pathDistance(ox, oy, b.x, b.y, h[0], h[1]);
+      if (d < hd) {
+        hd = d;
+        hit = h;
+      }
     }
-  }
   const trip =
     hd < hurdle.band && !b.stumbled
       ? hurdleTrip(b, hit!, ox, oy, oAir, dt, hurdle)
@@ -1365,11 +1413,10 @@ export function orbHeight(ms: number) {
 }
 
 /* ---------- Plaza today: daily quests paid in shop coins (the database's
-   arena_plaza_quests(), migration 20261120120000_raise_plaza_quest_coins) ---------- */
+   arena_plaza_quests(), migration 20261225120000_plaza_goal_thirty) ---------- */
 export const PLAZA_QUESTS = [
-  // An even 100 coins a day, weighted by effort (migration
-  // 20261121180000_plaza_quests_hundred, docs/plaza-economy.md).
-  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 15 },
+  // 115 coins a day in all, weighted by effort (docs/plaza-economy.md).
+  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 30 },
   { id: "lap", text: "Run 3 laps in a row in 30 s", max: 1, coins: 20 },
   { id: "cheers", text: "15 cheers on the runway", max: 15, coins: 10 },
   { id: "orbs", text: "Catch 10 falling orbs", max: 10, coins: 20 },
@@ -1990,47 +2037,39 @@ export const plazaBallStart = (): PlazaBall => ({
   lock: 0,
 });
 /**
- * Advance the ball. `bodies` touch it (with their key); returns the side that
- * scored (0 = blue, attacking right; 1 = red, attacking left) and who touched
- * it last.
+ * A body runs into the ball by the first rule (the one the 1.0 and 1.1
+ * apps predict with, PLAZA_BALL_RULES in plaza-ball.ts): it goes the way it
+ * lies from you (`nx`, `ny`), at a dash's kick or a little over your speed.
  */
-export function plazaBallStep<K>(
+export function plazaBallBump(
   ball: PlazaBall,
-  bodies: Iterable<{ key: K; body: PlazaBody }>,
-  dt: number,
-  last: { key?: K },
-): { goal?: 0 | 1; scorer?: K } {
-  dt = Math.min(Math.max(dt, 0), 0.1);
+  b: Pick<PlazaBody, "dash" | "speed">,
+  nx: number,
+  ny: number,
+) {
+  const kick =
+      b.dash > 0
+        ? PLAZA_BALL.dashKick
+        : Math.max(PLAZA_BALL.minKick, b.speed * 1.35),
+    along = ball.vx * nx + ball.vy * ny;
+  if (along >= kick) return;
+  ball.vx += nx * (kick - along);
+  ball.vy += ny * (kick - along);
+  if (b.dash > 0) ball.vz = 260;
+}
+/**
+ * The ball rolls (and bounces) on for `dt` seconds with nobody touching it:
+ * friction, the walls, the posts, and after a goal the wait and the return
+ * to the centre. Returns the side that scored (0 = blue, attacking right;
+ * 1 = red, attacking left).
+ */
+export function plazaBallRoll(ball: PlazaBall, dt: number): 0 | 1 | undefined {
   const P = PLAZA_PITCH,
     r = PLAZA_BALL.radius;
   if (ball.lock > 0) {
     ball.lock -= dt;
     if (ball.lock <= 0) Object.assign(ball, plazaBallStart());
-    return {};
-  }
-  for (const { key, body: b } of bodies) {
-    if (b.z > 30) continue;
-    const dx = ball.x - b.x,
-      dy = ball.y - b.y,
-      d = Math.hypot(dx, dy),
-      m = r + PLAZA.radius;
-    if (d < m && d > 0) {
-      const nx = dx / d,
-        ny = dy / d;
-      ball.x = b.x + nx * m;
-      ball.y = b.y + ny * m;
-      const kick =
-          b.dash > 0
-            ? PLAZA_BALL.dashKick
-            : Math.max(PLAZA_BALL.minKick, b.speed * 1.35),
-        along = ball.vx * nx + ball.vy * ny;
-      if (along < kick) {
-        ball.vx += nx * (kick - along);
-        ball.vy += ny * (kick - along);
-        if (b.dash > 0) ball.vz = 260;
-      }
-      last.key = key;
-    }
+    return undefined;
   }
   const fromX = ball.x,
     fromY = ball.y;
@@ -2084,13 +2123,10 @@ export function plazaBallStep<K>(
     const right = ball.x > P.x1;
     ball.lock = PLAZA_BALL.resetSeconds;
     ball.vx = ball.vy = 0;
-    const scorer = last.key;
-    last.key = undefined;
-    return { goal: right ? 0 : 1, scorer };
+    return right ? 0 : 1;
   }
-  return {};
+  return undefined;
 }
-
 /* ---------- what the server sends ---------- */
 /** Body flags in a snapshot. */
 export const PLAZA_FLAG = {
@@ -2128,6 +2164,12 @@ export interface PlazaProfile {
   raid?: Partial<Record<RaidBossId, number>>;
   /** A bot, not a person: a pitch bot or one of the townsfolk (NPCs). */
   bot?: boolean;
+  /**
+   * A pitch bot's football kit: its side (0 blue, 1 red) and shirt number.
+   * Browsers that know it dress the bot (skins/football-kit.ts); older ones draw it
+   * in its own look (`skin` stays null).
+   */
+  kit?: { side: 0 | 1; number: number };
   /** Their avatar (avatars.ts), on their player card. */
   avatar?: string | null;
   /**
@@ -2154,6 +2196,9 @@ export interface PlazaState {
   ball?:
     | [number, number, number]
     | [number, number, number, number, number, number, number];
+  /** The match on the pitch, for a browser that runs it on in its own
+   * timeline (it joined with `ball`, plaza-ball.ts); with `ball`. */
+  pitch?: PlazaPitchState;
   score: [number, number];
   /** Runway cheers you've had this visit. */
   claps: number;
@@ -2171,6 +2216,40 @@ export interface PlazaState {
    * it (apps/client/src/plaza/plaza-predict.ts).
    */
   ack?: [number, number];
+}
+/**
+ * The match on the pitch at the snapshot's moment, besides the ball itself
+ * (plaza-pitch.ts, PitchMatch): what the browser needs to run it on.
+ */
+export interface PlazaPitchState {
+  /** The match's moment, less that of your own body in `ack` (ms, ±10). */
+  at: number;
+  /** Always null now, and the same in `bots` and `players` below: people had
+   * a side, and bots a bench, for a day (25 Dec 2026), and a page left open
+   * since then still reads them. */
+  side: null;
+  /** Goals you have scored this visit. */
+  goals: number;
+  /** [id, side (0 blue, attacks right; 1 red), 0 (1: benched, which only a
+   * server from that day says), x, y, its stick x and y, seconds until it may
+   * shoot again, keeps its goal (1), its job (PITCH_JOB) and for how much
+   * longer it keeps that (ms): an older server doesn't say those two]. */
+  bots: [
+    ...[number, 0 | 1, 0 | 1, number, number, number, number, number, 0 | 1],
+    job?: number,
+    kept?: number,
+  ][];
+  /** The other players at the pitch: [id, -1, ball rules, their goals this
+   * visit]. */
+  players: [number, -1, 1 | 2, number][];
+  /** Who touched the ball last (0 nobody), who just shot it and for how much
+   * longer they can't touch it (ms). */
+  last: number;
+  shy?: [number, number];
+  /** Until the bots think again (ms; for a browser that knows an older way
+   * of thinking: until they shoot), and the shots they have taken. */
+  think: number;
+  shots: number;
 }
 /** Orbs as they appear and go: [id, x, y, appearedAt (server ms)]. */
 export type PlazaOrb = [number, number, number, number];

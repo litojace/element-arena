@@ -8,6 +8,7 @@ import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { RigImage } from "./rig-stage";
 
 const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
+const MYTHICALS = CHAMPION_SKINS.filter((s) => s.rarity === "mythical");
 const championOf = (id: string) =>
   CHAMPION_SKINS.find((s) => s.id === id)!.champion;
 
@@ -21,7 +22,7 @@ vi.mock("phaser", () => ({ default: {} }));
 
 /** A layer that keeps what is drawn on it, and how strong it shows. */
 function layer() {
-  const state = { drawn: [] as string[], alpha: 1, visible: true };
+  const state = { drawn: [] as string[], alpha: 1, visible: true, depth: 0 };
   const g: any = new Proxy(
     {},
     {
@@ -30,6 +31,7 @@ function layer() {
         (...a: number[]) => {
           if (name === "clear") state.drawn = [];
           else if (name === "setAlpha") state.alpha = a[0];
+          else if (name === "setDepth") state.depth = a[0];
           else if (name === "setVisible") state.visible = !!a[0];
           else if (/^(fill|stroke|line)/.test(name))
             state.drawn.push(`${name} ${JSON.stringify(a)}`);
@@ -40,9 +42,21 @@ function layer() {
   return { g, state };
 }
 
+interface Frame {
+  fx: string[];
+  piece: number;
+  y: number;
+  /** How much of the body shows. */
+  body: number;
+  /** The depths of the layer behind the fighter, where its halo is, and of
+   *  the still piece's rearmost one. */
+  under: number;
+  pieceBack: number;
+}
 function fight(
   pose: Partial<AnimationPose>,
   champion: CharacterId = "voltkit",
+  reduced = true,
 ) {
   const layers: ReturnType<typeof layer>[] = [];
   const bodies: RigImage[] = [];
@@ -72,7 +86,7 @@ function fight(
     /** Plays `ms`; what each frame showed: its own layers, the still
      *  piece's strength, and where the body was. */
     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
-      const frames: { fx: string[]; piece: number; y: number }[] = [];
+      const frames: Frame[] = [];
       for (const end = now + ms; now < end; now += 16) {
         const full: AnimationPose = {
           hp: 100,
@@ -83,7 +97,7 @@ function fight(
           ...pose,
           ...change,
         };
-        rig.render(full, at, 200, now, 1, true);
+        rig.render(full, at, 200, now, 1, reduced);
         const piece = layers
           .slice(own)
           .filter((l) => l.state.visible && l.state.drawn.length);
@@ -91,6 +105,10 @@ function fight(
           fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
+          body: body.alpha,
+          plate: rig.plateSeen,
+          under: layers[1].state.depth,
+          pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
       }
       return frames;
@@ -142,6 +160,88 @@ describe("Reduce motion in a fight", () => {
       expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
       expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
     }
+  });
+
+  // Owner, 22 Dec: what a player owns never disappears. The still plate hid
+  // a Goldmend's halo.
+  it("keeps a Mythical's halo in front of its own still scene", () => {
+    for (const on of [{ greet: true }, { victory: true }]) {
+      const skin = { skin: "voltkit-goldmend", stage: 3 };
+      const { piece, pieceBack, under } = fight({ skin, ...on })
+        .play(800)
+        .at(-1)!;
+      expect(piece).toBe(1);
+      expect(pieceBack).toBeLessThan(under);
+    }
+  });
+
+  // The still gate, sword, moon and plate stood behind their wearer's own name;
+  // a scene no taller than its room leaves it up.
+  it.each([
+    ["voltkit-stormcrown", { greet: true }, 0],
+    ["voltkit-stormcrown", { victory: true }, 0],
+    ["voltkit-goldmend", { greet: true }, 0],
+    ["voltkit-goldmend", { victory: true }, 0],
+    ["voltkit-hon-viet", { victory: true }, 1],
+  ] as const)("fades the name for %s's still scene (%o)", (skin, on, least) => {
+    const seen = fight({ skin: { skin, stage: 3 }, ...on })
+      .play(4000)
+      .map((f) => f.plate);
+    expect(Math.min(...seen)).toBe(least);
+    expect(seen.at(-1)).toBe(1);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(0.09);
+  });
+
+  // The closed jar had Tidefin's gills and Lumoth's feelers beside it.
+  it("hides a Goldmend inside its shut jar, and never with Reduce motion", () => {
+    const greet = { skin: { skin: "tidefin-goldmend", stage: 1 }, greet: true },
+      seen = (reduced: boolean) =>
+        fight(greet, "tidefin", reduced)
+          .play(1600)
+          .map((f) => f.body);
+    const moving = seen(false);
+    expect(Math.min(...moving)).toBe(0);
+    expect(moving[0]).toBe(1);
+    // Never gone for long (the jar is mended before it breaks), and it fades:
+    // no jump from frame to frame.
+    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(600);
+    moving.forEach((a, i) =>
+      expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
+    );
+    expect(moving.at(-1)).toBe(1);
+    expect(Math.min(...seen(true))).toBe(1);
+  });
+
+  // One big scene at a time (skins/own-scene.ts).
+  it("never shuts a Goldmend in its jar over the entrance it wears", () => {
+    const seen = (reduced: boolean) =>
+      fight(
+        {
+          skin: { skin: "tidefin-goldmend", stage: 1 },
+          look: { entrance: "garden-entrance" },
+          greet: true,
+        },
+        "tidefin",
+        reduced,
+      )
+        .play(1600)
+        .map((f) => f.body);
+    for (const reduced of [false, true])
+      expect(Math.min(...seen(reduced))).toBe(1);
+  });
+
+  // A Stage I Mythical shows only what it sheds (a knight's smoke, a
+  // Goldmend's gold). Its still used to be shed by luck, and a knight's was
+  // empty about once in 1,000 fights, from start to end.
+  it("holds what a Stage I Mythical sheds however the dice fall", () => {
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    for (const { id, champion } of MYTHICALS)
+      expect(
+        fight({ skin: { skin: id, stage: 1 } }, champion).play(16)[0].fx.length,
+        id,
+      ).toBeGreaterThan(0);
+    dice.mockRestore();
   });
 
   it("rests a scan line on the chest, not across the face", () => {

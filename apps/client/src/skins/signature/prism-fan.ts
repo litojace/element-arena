@@ -215,7 +215,7 @@ function prism(g: G, s: Stage, t: number, plain: boolean) {
         p({ x: i0.x - 2, y: i0.y + 4 }),
         p({ x: i0.x + 2, y: i0.y - 5 }),
         p({ x: i1.x - 5, y: i1.y - 9 }),
-        p({ x: i1.x, y: i1.y + 5 }),
+        p({ x: i1.x - 1.6, y: i1.y + 1 }),
       ],
       true,
     );
@@ -224,7 +224,7 @@ function prism(g: G, s: Stage, t: number, plain: boolean) {
         p({ x: i0.x, y: i0.y + 1.6 }),
         p({ x: i0.x + 1, y: i0.y - 2 }),
         p({ x: i1.x - 3, y: i1.y - 3 }),
-        p({ x: i1.x - 1, y: i1.y + 1 }),
+        p({ x: i1.x - 2.4, y: i1.y - 0.6 }),
       ],
       true,
     );

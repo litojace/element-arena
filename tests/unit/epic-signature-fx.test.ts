@@ -11,6 +11,7 @@ import {
   tailoredSkins,
 } from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_SIGNATURES } from "../../apps/client/src/skins/epic-signature-fx";
+import { SKY_SHIP } from "../../apps/client/src/skins/legend-victories/sky-ship";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const angles = [Math.PI / 2, 0, Math.PI, -Math.PI / 2];
@@ -233,17 +234,7 @@ describe("Legendary signature effects", () => {
       const legendary = id.endsWith("-nova-vanguard");
       // Sky Pirates, Hồn Việt, Stars & Stripes, Sun Dynasty and Wa no
       // Kokoro land and win over several frames (tested below).
-      if (
-        id.endsWith("-sky-pirates") ||
-        id.endsWith("-hon-viet") ||
-        id.endsWith("-stars-stripes") ||
-        id.endsWith("-sun-dynasty") ||
-        id.endsWith("-wa-no-kokoro") ||
-        id.endsWith("-arirang") ||
-        id.endsWith("-hua-yun") ||
-        id.endsWith("-alma-mexicana")
-      )
-        continue;
+      if (id.endsWith("-sky-pirates") || id.endsWith("-hon-viet") || id.endsWith("-stars-stripes") || id.endsWith("-sun-dynasty") || id.endsWith("-wa-no-kokoro") || id.endsWith("-arirang") || id.endsWith("-hua-yun") || id.endsWith("-alma-mexicana")) continue;
       const art = { ...SKIN_ART[id], trail: undefined };
       // Ambient off: no idle particles, so every emission is the moment's.
       const land = frame(3000, false, Math.PI / 2, { greeting: true });
@@ -251,7 +242,6 @@ describe("Legendary signature effects", () => {
       const landShapes = land.emit.mock.calls.map(([p]) => p.shape);
       const win = frame(3000, false, Math.PI / 2, { celebrating: true });
       drawSkinFx(win.ctx, art, 1);
-      const winCalls = win.emit.mock.calls.map(([p]) => p);
       if (legendary) {
         expect(landShapes, id).toContain("beam");
         // The column of light rises behind the hero, never over its face.
@@ -260,15 +250,14 @@ describe("Legendary signature effects", () => {
           id,
         ).toBe(true);
         expect(landShapes, id).toContain("shock");
-        expect(
-          winCalls.filter((p) => p.shape === "star").length,
-          id,
-        ).toBeGreaterThanOrEqual(6);
-        // Victory sparkles stay behind the fighter, off its face.
-        expect(
-          winCalls.every((p) => p.behind),
-          id,
-        ).toBe(true);
+        // The victory is a drawn crest, not a burst: it throws nothing, and is
+        // there partway through.
+        expect(win.emit, id).not.toHaveBeenCalled();
+        const crest = frame(3800, false);
+        drawSkinFx(crest.ctx, art, 1);
+        win.commands.length = 0;
+        drawSkinFx({ ...win.ctx, now: 3800, celebrating: false }, art, 1);
+        expect(win.commands.length, id).toBeGreaterThan(crest.commands.length);
         // The motif is summoned for the moment, then leaves.
         const again = (now: number) => {
           land.commands.length = 0;
@@ -289,14 +278,14 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Sky Pirates with an anchor and wins with a treasure chest, then clears", () => {
+  it("lands Sky Pirates with an anchor and wins with a ship, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
       k.endsWith("-sky-pirates"),
     )) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms, shape] of [
         ["greeting", 1100, "shock"],
-        ["celebrating", 1400, "coin"],
+        ["celebrating", SKY_SHIP.length * 1000, undefined],
       ] as const) {
         const f = frame(1000, false, Math.PI / 2, { [moment]: true });
         drawSkinFx(f.ctx, art, 1);
@@ -306,18 +295,19 @@ describe("Legendary signature effects", () => {
         expect(f.commands.length, `${id} ${moment}`).toBeGreaterThan(
           idle.commands.length,
         );
-        // The anchor bites (or the chest opens) partway through.
+        // The anchor bites partway through; the ship is all drawn.
         let shapes: string[] = [];
         for (let t = 1016; t < 1000 + ms; t += 16) {
           f.emit.mockClear();
           drawSkinFx({ ...f.ctx, now: t, [moment]: false }, art, 1);
           shapes = shapes.concat(f.emit.mock.calls.map(([p]) => p.shape));
-          // Coins and dust stay behind the captain, off its face.
+          // Dust stays behind the captain, off its face.
           for (const [p] of f.emit.mock.calls)
-            if (p.shape === "coin" || p.shape === "puff")
+            if (p.shape === "puff")
               expect(p.behind, `${id} ${moment}`).toBe(true);
         }
-        expect(shapes, `${id} ${moment}`).toContain(shape);
+        if (shape) expect(shapes, `${id} ${moment}`).toContain(shape);
+        else expect(shapes, `${id} ${moment}`).not.toContain("coin");
         // Afterwards the moment is gone: the frame matches an idle one.
         f.commands.length = 0;
         drawSkinFx(
@@ -351,12 +341,8 @@ describe("Legendary signature effects", () => {
         drawSkinFx(summoned.ctx, art, 1);
         // The aura steps back to its rim then (a subset of its idle self),
         // so whatever the cast frame draws that idle does not is the motif.
-        const idleSet = new Set(
-          summoned.commands.map((c) => JSON.stringify(c)),
-        );
-        const motif = cast.commands.filter(
-          (c) => !idleSet.has(JSON.stringify(c)),
-        );
+        const idleSet = new Set(summoned.commands.map((c) => JSON.stringify(c)));
+        const motif = cast.commands.filter((c) => !idleSet.has(JSON.stringify(c)));
         expect(motif.length, id).toBeGreaterThanOrEqual(2);
       }
     }
@@ -369,10 +355,7 @@ describe("Legendary signature effects", () => {
       const calls = f.emit.mock.calls.map(([p]) => p);
       expect(calls.length, id).toBeGreaterThan(0);
       // Behind the feet, and only one kind of trail (the generic one is off).
-      expect(
-        calls.some((p) => p.behind),
-        id,
-      ).toBe(true);
+      expect(calls.some((p) => p.behind), id).toBe(true);
       expect(calls.length, id).toBeLessThanOrEqual(3);
       const still = frame(1000, false);
       drawSkinFx(still.ctx, SKIN_ART[id], 1);
@@ -416,9 +399,7 @@ describe("Legendary signature effects", () => {
   });
 
   it("lands Stars & Stripes on a Walk-of-Fame star and wins with fireworks, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-stars-stripes"),
-    )) {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-stars-stripes"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -440,24 +421,16 @@ describe("Legendary signature effects", () => {
         expect(mid, `${id} ${moment}`).toBeGreaterThan(idle.commands.length);
         expect(finite(f.commands), `${id} ${moment}`).toBe(true);
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
   it("lands Wa no Kokoro in a ring of lanterns and wins with a hanabi, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-wa-no-kokoro"),
-    )) {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-wa-no-kokoro"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -468,53 +441,33 @@ describe("Legendary signature effects", () => {
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws sakura petals behind the feet; neither moment
         // brings Nova's column of light.
-        expect(
-          calls.map((p) => p.shape),
-          `${id} ${moment}`,
-        ).not.toContain("beam");
+        expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
           expect(calls.length, id).toBeGreaterThanOrEqual(5);
-          expect(
-            calls.every((p) => p.behind && p.shape === "leaf"),
-            id,
-          ).toBe(true);
+          expect(calls.every((p) => p.behind && p.shape === "leaf"), id).toBe(true);
         }
         // Midway the moment draws more than an idle frame, in finite numbers.
         for (const at of [0.15, 0.5, 0.9]) {
           f.commands.length = 0;
-          drawSkinFx(
-            { ...f.ctx, now: 1000 + ms * at, [moment]: false },
-            art,
-            1,
-          );
+          drawSkinFx({ ...f.ctx, now: 1000 + ms * at, [moment]: false }, art, 1);
           const mid = f.commands.length;
           const idle = frame(1000 + ms * at, false);
           drawSkinFx(idle.ctx, art, 1);
-          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(
-            idle.commands.length,
-          );
+          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(idle.commands.length);
           expect(finite(f.commands), `${id} ${moment} ${at}`).toBe(true);
         }
         // Then it is gone.
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
-  it("lands Arirang on a bojagi and wins with sangmo ribbons, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-arirang"),
-    )) {
+  it("lands Arirang on a bojagi and wins with a maedeup knot, then clears", () => {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-arirang"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -525,53 +478,33 @@ describe("Legendary signature effects", () => {
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws confetti in the five colours behind the feet; neither moment
         // brings Nova's column of light.
-        expect(
-          calls.map((p) => p.shape),
-          `${id} ${moment}`,
-        ).not.toContain("beam");
+        expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
           expect(calls.length, id).toBeGreaterThanOrEqual(5);
-          expect(
-            calls.every((p) => p.behind && p.shape === "confetti"),
-            id,
-          ).toBe(true);
+          expect(calls.every((p) => p.behind && p.shape === "confetti"), id).toBe(true);
         }
         // Midway the moment draws more than an idle frame, in finite numbers.
         for (const at of [0.15, 0.5, 0.9]) {
           f.commands.length = 0;
-          drawSkinFx(
-            { ...f.ctx, now: 1000 + ms * at, [moment]: false },
-            art,
-            1,
-          );
+          drawSkinFx({ ...f.ctx, now: 1000 + ms * at, [moment]: false }, art, 1);
           const mid = f.commands.length;
           const idle = frame(1000 + ms * at, false);
           drawSkinFx(idle.ctx, art, 1);
-          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(
-            idle.commands.length,
-          );
+          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(idle.commands.length);
           expect(finite(f.commands), `${id} ${moment} ${at}`).toBe(true);
         }
         // Then it is gone.
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
   it("lands Hua Yun on a paper-cut and wins with a silk dragon, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-hua-yun"),
-    )) {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-hua-yun"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -582,53 +515,33 @@ describe("Legendary signature effects", () => {
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws red and gold confetti behind the feet; neither moment
         // brings Nova's column of light.
-        expect(
-          calls.map((p) => p.shape),
-          `${id} ${moment}`,
-        ).not.toContain("beam");
+        expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
           expect(calls.length, id).toBeGreaterThanOrEqual(5);
-          expect(
-            calls.every((p) => p.behind && p.shape === "confetti"),
-            id,
-          ).toBe(true);
+          expect(calls.every((p) => p.behind && p.shape === "confetti"), id).toBe(true);
         }
         // Midway the moment draws more than an idle frame, in finite numbers.
         for (const at of [0.15, 0.5, 0.9]) {
           f.commands.length = 0;
-          drawSkinFx(
-            { ...f.ctx, now: 1000 + ms * at, [moment]: false },
-            art,
-            1,
-          );
+          drawSkinFx({ ...f.ctx, now: 1000 + ms * at, [moment]: false }, art, 1);
           const mid = f.commands.length;
           const idle = frame(1000 + ms * at, false);
           drawSkinFx(idle.ctx, art, 1);
-          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(
-            idle.commands.length,
-          );
+          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(idle.commands.length);
           expect(finite(f.commands), `${id} ${moment} ${at}`).toBe(true);
         }
         // Then it is gone.
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
   it("lands Alma Mexicana in marigolds and wins with papel picado, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-alma-mexicana"),
-    )) {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-alma-mexicana"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -639,53 +552,33 @@ describe("Legendary signature effects", () => {
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws marigold petals behind the feet; neither moment
         // brings Nova's column of light.
-        expect(
-          calls.map((p) => p.shape),
-          `${id} ${moment}`,
-        ).not.toContain("beam");
+        expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
           expect(calls.length, id).toBeGreaterThanOrEqual(5);
-          expect(
-            calls.every((p) => p.behind && p.shape === "leaf"),
-            id,
-          ).toBe(true);
+          expect(calls.every((p) => p.behind && p.shape === "leaf"), id).toBe(true);
         }
         // Midway the moment draws more than an idle frame, in finite numbers.
         for (const at of [0.15, 0.5, 0.9]) {
           f.commands.length = 0;
-          drawSkinFx(
-            { ...f.ctx, now: 1000 + ms * at, [moment]: false },
-            art,
-            1,
-          );
+          drawSkinFx({ ...f.ctx, now: 1000 + ms * at, [moment]: false }, art, 1);
           const mid = f.commands.length;
           const idle = frame(1000 + ms * at, false);
           drawSkinFx(idle.ctx, art, 1);
-          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(
-            idle.commands.length,
-          );
+          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(idle.commands.length);
           expect(finite(f.commands), `${id} ${moment} ${at}`).toBe(true);
         }
         // Then it is gone.
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
-  it("lands Sun Dynasty on a mosaic sun and wins with a winged sunrise, then clears", () => {
-    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
-      k.endsWith("-sun-dynasty"),
-    )) {
+  it("lands Sun Dynasty on a mosaic sun and wins with a winged sun, then clears", () => {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-sun-dynasty"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
@@ -699,10 +592,7 @@ describe("Legendary signature effects", () => {
         expect(shapes, `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
           expect(shapes.length, id).toBeGreaterThan(0);
-          expect(
-            f.emit.mock.calls.every(([p]) => p.behind),
-            id,
-          ).toBe(true);
+          expect(f.emit.mock.calls.every(([p]) => p.behind), id).toBe(true);
         }
         f.commands.length = 0;
         drawSkinFx({ ...f.ctx, now: 1000 + ms * 0.5, [moment]: false }, art, 1);
@@ -712,21 +602,15 @@ describe("Legendary signature effects", () => {
         expect(mid, `${id} ${moment}`).toBeGreaterThan(idle.commands.length);
         expect(finite(f.commands), `${id} ${moment}`).toBe(true);
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
-        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
-          JSON.stringify(later.commands),
-        );
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
       }
     }
   });
 
-  it("lands Hồn Việt on a Đông Sơn drum and wins with rising lanterns, then clears", () => {
+  it("lands Hồn Việt on a Đông Sơn drum and wins with a water-puppet pavilion, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) =>
       k.endsWith("-hon-viet"),
     )) {
@@ -741,10 +625,7 @@ describe("Legendary signature effects", () => {
         if (moment === "greeting") {
           const petals = f.emit.mock.calls.map(([p]) => p);
           expect(petals.length, id).toBeGreaterThanOrEqual(5);
-          expect(
-            petals.every((p) => p.behind && p.shape === "leaf"),
-            id,
-          ).toBe(true);
+          expect(petals.every((p) => p.behind && p.shape === "leaf"), id).toBe(true);
         }
         // Midway the moment draws more than an idle frame.
         f.commands.length = 0;
@@ -756,11 +637,7 @@ describe("Legendary signature effects", () => {
         expect(finite(f.commands), `${id} ${moment}`).toBe(true);
         // Afterwards the frame matches an idle one.
         f.commands.length = 0;
-        drawSkinFx(
-          { ...f.ctx, now: 1000 + ms + 2000, [moment]: false },
-          art,
-          1,
-        );
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
         const later = frame(1000 + ms + 2000, false);
         drawSkinFx(later.ctx, art, 1);
         expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(
@@ -783,30 +660,21 @@ describe("Legendary signature effects", () => {
         // Every graphics level shows the tier: the rim and a comet's head.
         expect(rimOf(low.commands), `${id} low`).toBe(true);
         expect(
-          low.commands.some(
-            ([k, c, a]) =>
-              k === "fillStyle" && c === 0xffffff && (a as number) > 0.9,
-          ),
+          low.commands.some(([k, c, a]) => k === "fillStyle" && c === 0xffffff && (a as number) > 0.9),
           `${id} low`,
         ).toBe(true);
         const full = frame(900, true, angle);
         drawSkinFx(full.ctx, art, 1);
         expect(rimOf(full.commands), `${id} full`).toBe(true);
         // In full, more on the layers than compact: marks, glints, back light.
-        expect(full.commands.length, id).toBeGreaterThan(
-          low.commands.length + 8,
-        );
+        expect(full.commands.length, id).toBeGreaterThan(low.commands.length + 8);
       }
       // The marks are the collection's own: same within a collection
       // (the first mark's outline), different across them.
       const full = frame(900, true);
       drawSkinFx(full.ctx, art, 1);
-      const first = full.commands.find(
-        ([k, p]) => k === "fillPoints" && Array.isArray(p),
-      );
-      const outline = ((first?.[1] ?? []) as { x: number; y: number }[])
-        .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-        .join(" ");
+      const first = full.commands.find(([k, p]) => k === "fillPoints" && Array.isArray(p));
+      const outline = ((first?.[1] ?? []) as { x: number; y: number }[]).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
       const collection = id.slice(id.indexOf("-") + 1);
       marks[collection] ??= outline;
       expect(marks[collection], id).toBe(outline);

@@ -510,7 +510,6 @@
 :root[data-ui="poster"] .rx-words.is-tightest .rx-chest-art {
   flex: none;
   width: calc(35 * var(--u));
-  height: calc(30 * var(--u));
 }
 :root[data-ui="poster"] .rx-paid.is-long {
   justify-content: flex-start;

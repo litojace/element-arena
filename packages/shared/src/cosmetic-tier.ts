@@ -5,11 +5,11 @@ import {
   JOURNEY_ITEM_BY_ID,
   PARTY_ITEMS,
   STORY_ENTRANCE,
-  STORY_FRAME,
+  STORY_FRAMES,
   itemLevel,
 } from "./journey.js";
 import { RAID_REWARDS } from "./raid.js";
-import { LOOK_ITEM_BY_ID, type Rarity } from "./shop.js";
+import { CHAMPION_SKIN_BY_ID, LOOK_ITEM_BY_ID, type Rarity } from "./shop.js";
 import { stickerPack } from "./stickers.js";
 
 /**
@@ -17,7 +17,8 @@ import { stickerPack } from "./stickers.js";
  * item's own look (a glow, a shimmer, light beams, a prismatic edge), the
  * way rarity reads at a glance in games like League of Legends or Fortnite.
  *
- *  - Shop pieces follow their rarity (Mythical = mythic), which follows price.
+ *  - Shop pieces and champion skins follow their rarity (Mythical = mythic),
+ *    which follows price.
  *  - Boss rewards follow how hard they are: first clear Rare, 3 or 5 clears
  *    Epic, 10 clears, a no-downs clear or the boss feat Legendary. A boss
  *    frame climbs with its stars: Legendary at 3 stars, Mythic at 5.
@@ -61,12 +62,19 @@ const SHOP_TIER: Record<Rarity, CosmeticTier> = {
   mythical: "mythic",
 };
 
-export function cosmeticTier(
+/** An item's tier; "common" for no item, or one this version doesn't know. */
+export const cosmeticTier = (
   id: string | null | undefined,
   stars = 0,
-): CosmeticTier {
-  if (!id) return "common";
-  const shop = LOOK_ITEM_BY_ID[id];
+): CosmeticTier => (id && knownTier(id, stars)) || "common";
+
+/**
+ * The same, but undefined for an id no rule covers, so a new kind of item
+ * can't pass for a Common one unseen (tests/unit/cosmetic-tier.test.ts asks
+ * for every item there is). Champion skins did, until 25 Dec.
+ */
+export function knownTier(id: string, stars = 0): CosmeticTier | undefined {
+  const shop = CHAMPION_SKIN_BY_ID[id] ?? LOOK_ITEM_BY_ID[id];
   if (shop) return SHOP_TIER[shop.rarity];
   const reward = RAID_REWARDS.find((r) => r.id === id);
   if (reward) {
@@ -92,9 +100,9 @@ export function cosmeticTier(
   // The Founder pack's frame and aura: the pack's exclusives, Legendary as
   // its shop rows are (migration 20261215120000); bought, so never Mythical.
   if (FOUNDER_ITEMS.some((i) => i.id === id)) return "legendary";
-  // Story mode's prizes (journey.ts, STORY_ITEMS): the frame for half a
-  // chapter's stars, the entrance for every star.
-  if (id === STORY_FRAME.id) return "epic";
+  // Story mode's prizes (journey.ts, STORY_ITEMS): a chapter's frame for
+  // half its stars, chapter 1's entrance for every star.
+  if (Object.values(STORY_FRAMES).some((f) => f.id === id)) return "epic";
   // A chapter's comic stickers come in its first chest.
   if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";
@@ -116,5 +124,5 @@ export function cosmeticTier(
           ? "epic"
           : "rare";
   }
-  return "common";
+  return undefined;
 }
