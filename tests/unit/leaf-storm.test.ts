@@ -3,6 +3,7 @@ import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { playImpact } from "../../apps/client/src/skill-effects";
 import { LEAF, broadLeaf } from "../../apps/client/src/ultimate-fx/broad-leaf";
+import { fallenBy } from "../../apps/client/src/ultimate-fx/leaf-fall";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { fakeScene } from "./ultimate-scene";
 
@@ -33,6 +34,47 @@ describe("Leaf Storm", () => {
         Math.min(...flown.map((p) => Math.hypot(p.x - at.x, p.y - at.y))),
         `the leaf at ${Math.round(at.x)}, ${Math.round(at.y)}`,
       ).toBeLessThan(4);
+  });
+
+  /** Every leaf out at the burst's edge, `t` seconds after it. */
+  const leavesAt = (t: number, reduced = false) => {
+    const made = fakeScene({ moments: [t / (reduced ? 0.6 : 1.5)] });
+    Object.assign(fxFor(made.scene), { reduced });
+    playImpact(made.scene, ability, 500, 400, 0x7fd36b, reduced);
+    return made.outlines
+      .filter((o) => {
+        const { x, y } = middle(o);
+        return long(o) < 60 && Math.hypot(x - 500, y - 400) > 230;
+      })
+      .map((o) => ({
+        long: long(o),
+        high: Math.max(...o.map((p) => p.y)) - Math.min(...o.map((p) => p.y)),
+      }));
+  };
+  const most = (all: { high: number }[]) => Math.max(...all.map((o) => o.high));
+
+  it("lays its leaves flat, whole, before they fade", () => {
+    const stood = leavesAt(0.55),
+      lie = leavesAt(1.25);
+    expect(most(stood)).toBeGreaterThan(30);
+    expect(lie.length).toBe(stood.length);
+    // They used to stand there still, and shrink to nothing.
+    expect(most(lie)).toBeLessThan(27);
+    expect(Math.min(...lie.map((o) => o.long))).toBeGreaterThan(22);
+  });
+
+  it("tips them over one after another", () => {
+    const down = (t: number) =>
+      Array.from({ length: 45 }, (_, n) => fallenBy(n, t));
+    expect(Math.max(...down(0.55))).toBe(0);
+    const midway = down(0.85);
+    expect(midway.filter((k) => k < 0.2).length).toBeGreaterThan(5);
+    expect(midway.filter((k) => k > 0.6).length).toBeGreaterThan(5);
+    expect(Math.min(...down(1.2))).toBe(1);
+  });
+
+  it("leaves them as they stand with Reduce motion", () => {
+    expect(most(leavesAt(0.55, true))).toBeGreaterThan(30);
   });
 
   it("keeps a leaf's lit half and its shaded half as it dries", () => {
