@@ -25,6 +25,8 @@ const COPE = {
     "M80 111Q100 118 120 111Q128 117 130.6 131L135 152L123.4 160L111.7 152L100 163L88.3 152L76.6 160L65 152L69.4 131Q72 117 80 111Z",
   left: "M84 111Q100 117 116 111Q123 117 126 130L132 152L121 160L110 152L100 162L89.6 152L79.6 159L69.6 152Q70 143 73 130Q77 117 84 111Z",
 };
+/** Its panes run the other way from behind: the same window goes round. */
+const PANES = leaded([68, 121], 5, 5, 8, 11);
 const EDGE = {
   round: "M135 152L123.4 160L111.7 152L100 163L88.3 152L76.6 160L65 152",
   left: "M132 152L121 160L110 152L100 162L89.6 152L79.6 159L69.6 152",
@@ -54,7 +56,7 @@ export const cope =
         span: [72, 116, 130, 158],
         rim: 1.3,
         inner:
-          leaded([68, 121], 5, 5, 8, 11) +
+          (dir === "up" ? mirrored(PANES) : PANES) +
           rounded(k) +
           goldLine(EDGE[cut], 2.4),
       }) +

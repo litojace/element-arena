@@ -25,10 +25,12 @@ const fan = (stage: number) => {
     return flat(`M0 0L${at(i)}L${at(i + 1)}Z`, color, 0.95);
   }).join("");
 };
-const reliquary = (k: Kit, stage: number) =>
+/** `ray`: the white light going in; in profile the chin is there. */
+const reliquary = (k: Kit, stage: number, ray: boolean) =>
   group(fan(stage), "scale(-1 1)") +
-  line("M34 -13L7 -2", INK, 5.4) +
-  line("M34 -13L7 -2", "#ffffff", 3) +
+  (ray
+    ? line("M34 -13L7 -2", INK, 5.4) + line("M34 -13L7 -2", "#ffffff", 3)
+    : "") +
   goldRod(FRAME, INK, 5) +
   flat(
     CLEAR,
@@ -54,8 +56,8 @@ const reliquary = (k: Kit, stage: number) =>
   stone(k, "point", WARE, [0, -26], 3.4 + stage * 0.5) +
   goldwork(k, "socket", "M-6 11H6L4 19H-4Z", [-5, 11, 5, 19]);
 const HELD = {
-  down: { at: "translate(64 153)", lean: -66, staff: 38 },
-  up: { at: "translate(136 153)", lean: 66, staff: 38 },
+  down: { at: "translate(64 153)", lean: -66, staff: 34 },
+  up: { at: "translate(136 153)", lean: 66, staff: 34 },
   left: { at: "translate(71 154)", lean: -86, staff: 33 },
 } as const;
 /** How much of the lean the arch keeps: it stands up on its staff. */
@@ -73,7 +75,7 @@ export const firstPrism =
         goldRod(`M0 15V${-staff}`, INK, 5) +
           line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
           group(
-            reliquary(k, stage),
+            reliquary(k, stage, dir !== "left"),
             `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size * out} ${size}) translate(0 -17)`,
           ),
         `${at} rotate(${lean})`,

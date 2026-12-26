@@ -15,18 +15,26 @@ bodies"; what an angel must keep is in [goldmend.md](goldmend.md).
 
 No two share a silhouette, a head piece or a held thing.
 
-| Skin             | Champion | Set         | What it is                                                          | Stage III adds                           |
-| ---------------- | -------- | ----------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| Storm Revenant   | Voltkit  | Void Knight | A knight the storm raised: a sallet with a plume of storm, a glaive | A crown of blades, the storm's own wings |
-| Hellforge        | Cindrake | Void Knight | Smith and forge in one: a crucible helm, a furnace door, a hammer   | A cog-sun behind it, the hammer on fire  |
-| Void Inquisitor  | Mystowl  | Void Knight | A hooded judge: third eye, feathers of plate, a sealed book         | A sunburst of quills behind it           |
-| Abyssal Reaver   | Tidefin  | Void Knight | A deep-sea diver: porthole helm, angler's lure, anchor              | A leviathan's jaws round it              |
-| Rimebane         | Glacelle | Void Knight | Winter in armor: rimed helm, ice antlers, a caged heart             | A stag king's antlers, a wide cloak      |
-| Thunderglaze     | Voltkit  | Goldmend    | A storm angel: a pleated alb, a bolt diadem, the Thunder Bell       | A halo of bolts, great wings             |
-| Oracle Porcelain | Mystowl  | Goldmend    | A night oracle: a hood of moon phases, an orb in its armillary      | A moon on the halo, great wings          |
-| Kilnheart        | Cindrake | Goldmend    | A living kiln: a bottle-oven mitre, a small kiln on a staff         | Wide wings of flame feathers             |
-| Celadon Tide     | Tidefin  | Goldmend    | A sea empress in green celadon, pouring from a ewer                 | A great scallop shell behind it          |
-| Frostglaze       | Glacelle | Goldmend    | A snow maiden: kokoshnik, lace veil, a monstrance                   | The first snowflake, behind it           |
+| Skin                | Champion | Set         | What it is                                                                              | Stage III adds                              |
+| ------------------- | -------- | ----------- | --------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Storm Revenant      | Voltkit  | Void Knight | A knight the storm raised: a sallet with a plume of storm, a glaive                     | A crown of blades, the storm's own wings    |
+| Hellforge           | Cindrake | Void Knight | Smith and forge in one: a crucible helm, a furnace door, a hammer                       | A cog-sun behind it, the hammer on fire     |
+| Void Inquisitor     | Mystowl  | Void Knight | A hooded judge: third eye, feathers of plate, a sealed book                             | A sunburst of quills behind it              |
+| Abyssal Reaver      | Tidefin  | Void Knight | A deep-sea diver: porthole helm, angler's lure, anchor                                  | A leviathan's jaws round it                 |
+| Rimebane            | Glacelle | Void Knight | Winter in armor: rimed helm, ice antlers, a caged heart                                 | A stag king's antlers, a wide cloak         |
+| Thunderglaze        | Voltkit  | Goldmend    | A storm angel: a pleated alb, a bolt diadem, the Thunder Bell                           | A halo of bolts, great wings                |
+| Oracle Porcelain    | Mystowl  | Goldmend    | A night oracle: a hood of moon phases, an orb in its armillary                          | A moon on the halo, great wings             |
+| Kilnheart           | Cindrake | Goldmend    | A living kiln: a bottle-oven mitre, a small kiln on a staff                             | Wide wings of flame feathers                |
+| Celadon Tide        | Tidefin  | Goldmend    | A sea empress in green celadon, pouring from a ewer                                     | A great scallop shell behind it             |
+| Frostglaze          | Glacelle | Goldmend    | A snow maiden: kokoshnik, lace veil, a monstrance                                       | The first snowflake, behind it              |
+| Spectral Warden     | Auralynx | Void Knight | A ghosts' jailer: a lantern helm with a ghost inside, a cell door, a halberd            | The jail's gate behind it                   |
+| Fallen Lightbringer | Lumoth   | Void Knight | A sun that fell: a crooked ray crown, torn steel moth wings, a candle-lit sword         | Wider wings, the second candle lit          |
+| Obsidian Bulwark    | Terradon | Void Knight | A castle on legs: a tower helm with ram horns, a portcullis shell, the shield Last Gate | Obsidian spires out of the walls            |
+| Crimson Sovereign   | Duskveil | Void Knight | A vampire king: a hood of steel lames, a crown of thorns, a caged drop of light         | The throne it brought along, in briar roses |
+| Prism Reliquary     | Auralynx | Goldmend    | A shrine that walks: a gabled crown, a stained-glass cope, the First Prism              | The great rose window behind it             |
+| Lumen Relic         | Lumoth   | Goldmend    | A lamp saint: a wreath of candles, wings like lampshades, the lamp Vigil on a crook     | Wide wings, a halo of three stones          |
+| Mended Mountain     | Terradon | Goldmend    | A mountain shrine: a pagoda hat, a cloud collar, a bonsai with its own small sun        | Three roofs, a range of peaks behind it     |
+| Crescent Vessel     | Duskveil | Goldmend    | The ferryman of the moon: a boat on the brow, the month round the shoulders, a censer   | The great boat, a star lamp at each end     |
 
 Each costume's `index.ts` says what every stage adds.
 

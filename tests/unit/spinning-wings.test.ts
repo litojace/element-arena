@@ -10,6 +10,8 @@ import {
 } from "../../apps/client/src/creature-design";
 import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { isRedrawn } from "./redrawn-mythicals";
 import { partsFor } from "../../apps/client/src/animation/assets";
 
 // Auralynx's "wings" layer is its aura ring, which the battle rig and the
@@ -18,6 +20,14 @@ import { partsFor } from "../../apps/client/src/animation/assets";
 // go on the still "backpiece" layer instead (creature-design SPINNING_WINGS).
 const DIRS = ["down", "up", "left", "right"] as const;
 const SKIN_PIECE = /skin-accessory|skin-awakening/;
+/** The middle of all a layer draws. */
+const middle = (svg: string) => {
+  const points = [...shapesOf(svg)].flat();
+  return [0, 1].map((axis) => {
+    const at = points.map((p) => p[axis]!);
+    return (Math.min(...at) + Math.max(...at)) / 2;
+  }) as [number, number];
+};
 
 describe("a champion whose wings spin wears its back pieces still", () => {
   it("lists every champion the rig or a portrait spins", () => {
@@ -55,9 +65,15 @@ describe("a champion whose wings spin wears its back pieces still", () => {
               skin: s.id,
               stage,
             });
-            expect(layers.wings, `${s.id} stage ${stage} ${dir}`).not.toMatch(
-              SKIN_PIECE,
-            );
+            const where = `${s.id} stage ${stage} ${dir}`;
+            if (isRedrawn(s.id)) {
+              // Drawn anew as a whole costume, the ring itself is the
+              // costume's: it turns about its own middle, as the ring did.
+              const [x, y] = middle(layers.wings),
+                [ownX, ownY] = middle(creatureLayers(id, dir).layers.wings);
+              expect(Math.abs(x - ownX), where).toBeLessThan(3);
+              expect(Math.abs(y - ownY), where).toBeLessThan(3);
+            } else expect(layers.wings, where).not.toMatch(SKIN_PIECE);
             if (SKIN_PIECE.test(layers.backpiece)) still++;
           }
       }
@@ -68,7 +84,7 @@ describe("a champion whose wings spin wears its back pieces still", () => {
       skin: "auralynx-celestial-sage",
       stage: 3,
     });
-    expect(layers.backpiece).toMatch(/skin-awakening/);
+    expect(layers.backpiece).toMatch(SKIN_PIECE);
   });
 
   it("gives the still layer only to the champions that need it", () => {

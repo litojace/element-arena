@@ -53,11 +53,16 @@ const cloth = (
   );
 
 // ----------------------------------------------------------------------- Hood
-const HOOD = {
+export const DUSKVEIL_HOOD = {
   front:
     "M55 107Q48 74 73 56Q90 44 96 23Q101 8 114 11Q122 15 116 20Q108 26 110 40Q128 50 140 67Q152 86 145 107Q142 115 138 108Q135 105 133 111Q129 119 124 113Q115 125 100 125Q85 125 76 113Q71 119 67 111Q65 105 62 108Q58 115 55 107Z",
   side: "M56 106Q48 78 66 61Q84 48 91 25Q96 9 109 11Q118 14 112 20Q104 27 109 42Q131 52 138 76Q143 98 137 111Q133 118 129 110Q126 107 123 115Q118 123 112 116Q102 126 84 125Q65 122 56 106Z",
 };
+/** The dark in the hood, from the front and in profile: [x, y, rx, ry]. */
+export const DUSKVEIL_FACE = {
+  front: [100, 94, 29, 23],
+  side: [78, 94, 21, 23],
+} as const;
 /** The dark in the hood, its hem turned back and stitched. */
 const opening = (
   k: Kit,
@@ -98,7 +103,11 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   return (
     k.form(
       // Its tip leans one way: seen from behind, the other way.
-      side ? HOOD.side : back ? mirroredPath(HOOD.front) : HOOD.front,
+      side
+        ? DUSKVEIL_HOOD.side
+        : back
+          ? mirroredPath(DUSKVEIL_HOOD.front)
+          : DUSKVEIL_HOOD.front,
       cloth(k, t, "hood", [86, 58, 74]),
       flat("M44 108Q100 146 156 106V136H44Z", t.deep, 0.4) +
         line(folds, t.deep, 2.6, 0.4) +
@@ -108,7 +117,7 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     ) +
     (back
       ? backMark("moon", moonPatch(t), skin)
-      : opening(k, t, side ? [78, 94, 21, 23] : [100, 94, 29, 23]) +
+      : opening(k, t, DUSKVEIL_FACE[side ? "side" : "front"]) +
         smiling(
           line(
             side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
@@ -136,7 +145,7 @@ const moonPatch = (t: Tones) =>
   star(80, 104, 3.4, t.thread);
 
 // ----------------------------------------------------------------------- Robe
-const ROBE = {
+export const DUSKVEIL_ROBE = {
   front:
     "M75 116Q100 108 125 116Q135 142 144 165Q141 173 133 165Q130 177 122 177Q115 177 112 167Q107 178 100 178Q93 178 89 167Q85 177 78 176Q70 175 68 165Q60 173 56 165Q66 142 75 116Z",
   // Up under the hood, which a nod lifts off the mantle.
@@ -145,7 +154,7 @@ const ROBE = {
 const robe = (k: Kit, t: Tones, dir: RedesignView) => {
   const side = dir === "left";
   return k.form(
-    side ? ROBE.side : ROBE.front,
+    side ? DUSKVEIL_ROBE.side : DUSKVEIL_ROBE.front,
     k.linear(
       "robe",
       [80, 112, 112, 180],

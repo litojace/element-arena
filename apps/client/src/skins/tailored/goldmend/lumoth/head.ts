@@ -1,11 +1,10 @@
 import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
-import { clothFill } from "../../fabric";
-import { fold, hem } from "../../folds";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { petalShape } from "../../vestment/petals";
 import { beads, gloss, goldwork, tile } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
+import { veil } from "../../vestment/veil";
 import { candle, INK, LEAF, WARE } from "./ware";
 
 /**
@@ -91,53 +90,17 @@ const wreath = (k: Kit, { dir, stage }: TailorView) => {
       : stone(k, "gem", WARE, [dir === "left" ? 97 : 100, 65.4], 4.6))
   );
 };
-const VEIL = {
-  left: "M106 68Q128 68 140 80Q149.6 94 148.6 108Q149 116 152 123Q142 129 132 125.6Q122 130 113 124Q117 108 114 94Q110 78 106 68Z",
-  up: "M58 78Q100 62 142 78Q150 92 150 108Q150 117 153.4 124Q144 131 133 127Q122 133 111 128.6Q100 134 89 128.6Q78 133 67 127Q56 131 46.6 124Q50 117 50 108Q50 92 58 78Z",
-};
-const HEM = {
-  left: "M152 123Q142 129 132 125.6Q122 130 113 124",
-  up: "M153.4 124Q144 131 133 127Q122 133 111 128.6Q100 134 89 128.6Q78 133 67 127Q56 131 46.6 124",
-};
-const veil = (k: Kit, dir: "left" | "up") =>
-  k.form(
-    VEIL[dir],
-    clothFill(k, "veil", LEAF, [54, 78, 148, 120]),
-    (dir === "left"
-      ? ([
-          [
-            [118, 74],
-            [126, 98],
-            [124, 128],
-          ],
-          [
-            [130, 76],
-            [141, 98],
-            [142, 128],
-          ],
-        ] as const)
-      : [64, 82, 118, 136].map((x): readonly Pt[] => [
-          [100 + (x - 100) * 0.8, 76],
-          [x, 100],
-          [x, 130],
-        ])
-    )
-      .map((run, i) => fold(k, `v${i}`, run, 9, LEAF, { depth: 0.7 }))
-      .join("") +
-      hem(HEM[dir], LEAF, "#fff6df", WARE.light, 3.4) +
-      (dir === "up"
-        ? // The light it carries, worked down its back.
-          flat(petalShape(9, 34), "#fff6df", 0.95).replace(
-            "<path",
-            '<path transform="translate(100 118) rotate(180)"',
-          ) +
-          flat(petalShape(4.6, 18), "#ffd66b").replace(
-            "<path",
-            '<path transform="translate(100 114) rotate(180)"',
-          ) +
-          line("M78 112Q88 122 100 122Q112 122 122 112", "#ffe58a", 2)
-        : ""),
-  );
+/** The light it carries, worked down its back. */
+const TAPER =
+  group(
+    flat(petalShape(9, 34), "#fff6df", 0.95),
+    "translate(100 118) rotate(180)",
+  ) +
+  group(
+    flat(petalShape(4.6, 18), "#ffd66b"),
+    "translate(100 114) rotate(180)",
+  ) +
+  line("M78 112Q88 122 100 122Q112 122 122 112", "#ffe58a", 2);
 /** Its halo, from Stage II: over the flames, inside its two lights. */
 const HALO: Record<2 | 3, Halo> = {
   2: { x: 100, y: 18, rx: 21, ry: 4, light: WARE.light, ink: INK },
@@ -158,7 +121,15 @@ export const headgear = (view: TailorView): TailoredLayers => {
   return {
     head: {
       ...(dir === "up" && { keep: "" }),
-      over: (k) => (dir === "down" ? "" : veil(k, dir)) + wreath(k, view),
+      over: (k) =>
+        (dir === "down"
+          ? ""
+          : veil(k, dir, {
+              silk: LEAF,
+              edge: "#fff6df",
+              light: WARE.light,
+              worked: TAPER,
+            })) + wreath(k, view),
     },
     flame: {
       keep: "",

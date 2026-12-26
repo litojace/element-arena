@@ -88,6 +88,17 @@ describe("Goldmend art", () => {
   // own wings, shell or back are never taken off: they are restyled
   // (goldmend-concepts.ts). So no part a champion draws as itself is empty
   // in its Goldmend, at any stage, and nothing draws the old angel wings.
+  // Duskveil's crook, its tail, hangs in front of the great boat it has at
+  // Stage III, on the boat's layer (tailored/goldmend/duskveil/boat.ts).
+  const hungFrom = (
+    id: CharacterId,
+    part: CreaturePart,
+    dir: (typeof VIEWS)[number],
+    stage: number,
+  ): CreaturePart =>
+    id === "duskveil" && part === "tail" && stage === 3 && dir !== "up"
+      ? "wings"
+      : part;
   it.each(IDS)("keeps %s's own wings and back, and adds no wings", (id) => {
     for (const dir of VIEWS) {
       const own = creatureLayers(id, dir).layers;
@@ -100,7 +111,10 @@ describe("Goldmend art", () => {
         expect(all, `${id} ${dir} ${stage}`).not.toContain("data-wing=");
         for (const part of ["wings", "tail", "backpiece"] as CreaturePart[])
           if (own[part])
-            expect(layers[part], `${id} ${dir} ${stage} ${part}`).not.toBe("");
+            expect(
+              layers[hungFrom(id, part, dir, stage)],
+              `${id} ${dir} ${stage} ${part}`,
+            ).not.toBe("");
       }
     }
   });
@@ -323,23 +337,22 @@ describe("Goldmend art", () => {
         }
     });
 
-    it.each(["lumoth", "astrabun", "wombolder"] as CharacterId[])(
-      "keeps %s's own head-top piece",
-      (id) => {
-        for (const dir of VIEWS) {
-          const plain = creatureLayers(id, dir, "normal").layers.flame;
-          const worn = creatureLayers(id, dir, "normal", {
-            skin: `${id}-goldmend`,
-            stage: 1,
-          }).layers.flame;
-          // Its own shapes, as drawn (the skin's palette aside).
-          const shapes = (svg: string) =>
-            [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-          for (const d of shapes(plain))
-            expect(shapes(worn), `${id} ${dir}`).toContain(d);
-        }
-      },
-    );
+    it.each(
+      (["lumoth", "astrabun", "wombolder"] as CharacterId[]).filter(asBefore),
+    )("keeps %s's own head-top piece", (id) => {
+      for (const dir of VIEWS) {
+        const plain = creatureLayers(id, dir, "normal").layers.flame;
+        const worn = creatureLayers(id, dir, "normal", {
+          skin: `${id}-goldmend`,
+          stage: 1,
+        }).layers.flame;
+        // Its own shapes, as drawn (the skin's palette aside).
+        const shapes = (svg: string) =>
+          [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+        for (const d of shapes(plain))
+          expect(shapes(worn), `${id} ${dir}`).toContain(d);
+      }
+    });
 
     // The rig crops each part: a head piece past its box is cut off in play.
     // The boxes are measured from the drawn pixels (animation/rig-bounds.ts),

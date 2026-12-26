@@ -9,6 +9,7 @@ import {
   creatureSvgRenderer,
   frontPartOrder,
 } from "../../apps/client/src/creature-design";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic } from "./classic-cast";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
@@ -18,6 +19,7 @@ const redraw = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
 afterEach(() => {
   for (const id of ["mystowl", "lumoth", "terradon"] as const)
     useRedesign(id, null);
+  previewUntailored("lumoth-starweaver", false);
 });
 
 describe("a redesigned champion's back pieces and its own wings", () => {
@@ -55,6 +57,8 @@ describe("a redesigned champion's back pieces and its own wings", () => {
     "Lumoth's cape hangs behind its wings but from behind: %s",
     (dir) => {
       redraw("lumoth");
+      // Its cape from before, which a review still shows beside the new one.
+      previewUntailored("lumoth-starweaver", true);
       const bare = creatureLayers("lumoth", dir, "normal").layers.wings;
       const own = /<path [^>]*d="([^"]+)"/.exec(bare)![1];
       const { wings } = creatureLayers("lumoth", dir, "normal", {

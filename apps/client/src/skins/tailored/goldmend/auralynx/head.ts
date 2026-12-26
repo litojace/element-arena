@@ -190,7 +190,7 @@ const veil = (k: Kit, dir: TailorView["dir"]) =>
   );
 
 /** Its halo, from Stage II: between the tall ears, which never cross it. */
-const HALO: Halo = {
+const ROUND: Halo = {
   x: 100,
   y: 15,
   rx: 12.6,
@@ -198,14 +198,17 @@ const HALO: Halo = {
   light: WARE.light,
   ink: INK,
 };
+/** In profile the ears stand closer, the near one's layer over the halo's. */
+const HALO = {
+  down: ROUND,
+  up: ROUND,
+  left: { ...ROUND, x: 102.4, y: 16, rx: 9 },
+};
 const glory = (k: Kit, { dir, stage }: TailorView) =>
-  group(
-    halo(HALO, 2.4) +
-      (stage < 3 ? [0] : [-0.8, 0, 0.8])
-        .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 1.8))
-        .join(""),
-    dir === "left" ? "translate(3 1)" : "",
-  );
+  halo(HALO[dir], 2.4) +
+  (stage < 3 ? [0] : [-0.8, 0, 0.8])
+    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO[dir], t), 1.8))
+    .join("");
 export const headgear = (view: TailorView): TailoredLayers => {
   const { dir, stage } = view;
   return {

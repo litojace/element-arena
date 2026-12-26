@@ -7,7 +7,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
-import { mainShape } from "../../apps/client/src/skins/svg-points";
+import { mainShape, shapesOf } from "../../apps/client/src/skins/svg-points";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { GROUPS } from "../../scripts/costumes-2-0/looks";
 import { REDRAWN } from "./redrawn-mythicals";
@@ -30,8 +30,41 @@ const champion = (skin: string) =>
   skin.slice(0, skin.indexOf("-")) as CharacterId;
 const orderOf = (id: CharacterId, dir: View) =>
   dir === "down" ? frontPartOrder(id) : profilePartOrder(dir, id);
-/** How high each point of a layer's main shape is, on the canvas. */
-const heights = (svg: string) => mainShape(svg)!.map(([, y]) => y);
+/** The box round some shapes on the canvas: [left, top, right, bottom]. */
+const boxOf = (shapes: [number, number][][]) => {
+  const at = (axis: 0 | 1) => shapes.flat().map((p) => p[axis]);
+  return [
+    Math.min(...at(0)),
+    Math.min(...at(1)),
+    Math.max(...at(0)),
+    Math.max(...at(1)),
+  ] as const;
+};
+/** A drawing without what it draws through a clip: that shows only inside the
+ * piece it is drawn on, however far its own points reach. */
+const unclipped = (svg: string) => {
+  const hidden: boolean[] = [];
+  return svg.replace(/<defs>.*?<\/defs>/gs, "").replace(/<[^>]+>/g, (tag) => {
+    const inside = hidden.at(-1) ?? false,
+      clipped = inside || tag.includes("clip-path=");
+    if (tag === "</g>") hidden.pop();
+    else if (tag.startsWith("<g")) hidden.push(clipped);
+    else if (clipped) return "";
+    return tag;
+  });
+};
+type Box = ReturnType<typeof boxOf>;
+/** Half a halo's ink line and the outline of the piece beside it. */
+const INKED = 4;
+/** Round a halo: its two arcs are read as far as their radii reach from their
+ * ends, which is twice as wide as the ring is. */
+const haloBox = (svg: string): Box => {
+  const [left, top, right, bottom] = boxOf([mainShape(svg)!]),
+    over = (right - left) / 4;
+  return [left + over - INKED, top, right - over + INKED, bottom];
+};
+const meets = (a: Box, b: Box) =>
+  a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const all = (layers: Record<CreaturePart, string>) =>
   Object.values(layers).join("");
 
@@ -101,7 +134,7 @@ describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
 
   // Owner, 14 Dec: "vòng hào quang trên đầu ko được bị bộ phận phần đầu
   // overlay". In profile the near ear's layer lies over the crest's, where the
-  // halo is: there the halo floats clear above the ear.
+  // halo is: there it floats clear of the ear, above it or beside it.
   it("has no part of the head over a halo", () => {
     each((dir, stage, where) => {
       const order = orderOf(id, dir),
@@ -112,12 +145,14 @@ describe.each(REDRAWN.map(({ id }) => id))("%s", (skin) => {
       if (!on.length) return;
       expect(on, where).toHaveLength(1);
       expect(partsFor(id), `${where}: a layer its rig draws`).toContain(on[0]);
+      const ring = haloBox(layers[on[0]!]);
       for (const part of ["head", "ears", "earFar", "eyes"] as const)
         if (layers[part] && order.indexOf(part) > order.indexOf(on[0]!))
-          expect(
-            Math.max(...heights(layers[on[0]!])),
-            `${where}: clear above ${part}`,
-          ).toBeLessThan(Math.min(...heights(layers[part])));
+          for (const shape of shapesOf(unclipped(layers[part])))
+            expect(
+              shape.length && meets(boxOf([shape]), ring) && shape,
+              `${where}: ${part} clear of it`,
+            ).toBeFalsy();
     });
   });
 
