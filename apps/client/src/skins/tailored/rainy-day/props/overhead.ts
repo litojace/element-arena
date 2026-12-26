@@ -17,17 +17,22 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
 export type HeldUp = Record<RedesignView, Stick & { at: Pt; wrist: Pt }>;
 export const OVERHEAD: HeldUp = {
   down: {
-    foot: [63.4, 163],
-    top: [17.4, 34],
-    at: [58.6, 150.6],
-    wrist: [62, 140],
+    foot: [66.5, 163],
+    top: [18, 34],
+    at: [60.6, 145.8],
+    wrist: [68, 136],
   },
-  left: { foot: [50, 157], top: [174, 42], at: [63, 147], wrist: [65, 139] },
+  left: {
+    foot: [52, 158],
+    top: [174, 42],
+    at: [65.5, 145.2],
+    wrist: [70.5, 135.6],
+  },
   up: {
-    foot: [136.6, 163],
-    top: [182.6, 34],
-    at: [141.4, 150.6],
-    wrist: [138, 140],
+    foot: [133.5, 163],
+    top: [182, 34],
+    at: [139.4, 145.8],
+    wrist: [132, 136],
   },
 };
 type Resting = Parameters<typeof sleevesPawOut>[1];
