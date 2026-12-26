@@ -12,13 +12,14 @@
 import { test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { showSteered } from "../../app-store/preview/battles";
-import { frameMs, freezeClock } from "../../app-store/preview/film";
+import { frameMs } from "../../app-store/preview/film";
 import {
   unpackSnapshot,
   type WireSnapshot,
 } from "../../../packages/shared/src/index";
 import { openFight } from "../launch-reel/open-fight";
 import { FPS, OUT, PAGE, PART } from "./plan";
+import { LOADS, stopClockAfter } from "./repeatable";
 import { SCENES } from "./scenes";
 import { throwsOf } from "./throws";
 
@@ -64,7 +65,7 @@ for (const name of process.env.SCENES?.split(",") ?? [])
       bare: true,
     });
     try {
-      await freezeClock(page);
+      await stopClockAfter(page, LOADS);
       /** The places drawn while each snapshot was the newest, frame by frame. */
       const places: Record<string, Place>[][] = [];
       const end = Math.max(-1, ...throws.map(({ at }) => at + AFTER));
@@ -88,7 +89,7 @@ for (const name of process.env.SCENES?.split(",") ?? [])
           );
         console.log(
           `${name} ${((at - SCENES[name].warm) / FPS).toFixed(2)} s, ${who} by ${by.join("+")}: ` +
-            `${Math.round(units)} units; each frame at ${hz}/s: ${moved.join(" ")}`,
+            `${Math.round(units)} units; each frame at ${hz}/s: ${moved.join(" ")}; at most ${Math.round((100 * Math.max(...moved)) / units)}% of it in one`,
         );
       }
       if (!throws.length) console.log(`${name}: nobody is thrown`);

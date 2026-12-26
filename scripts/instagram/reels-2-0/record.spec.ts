@@ -16,15 +16,11 @@ import { film, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
 import { track } from "./camera";
 import { FPS, OUT, PAGE, PART } from "./plan";
-import { dealAgain, stopClockAfter } from "./repeatable";
+import { LOADS, dealAgain, stopClockAfter } from "./repeatable";
 import type { Scene } from "./scene";
 import { SCENES } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
-/** How long (ms) a fight has to load, by the page's clock, before that stops:
- * the same for every take (repeatable.ts). */
-const LOADS = 600_000;
-
 /** The scene's camera (camera.ts), counted from the game's own zoom. */
 async function cameraFor(page: Page, scene: Scene, where: Spot[][]) {
   const own = (await cameraView(page)).height / scene.camera.widest;

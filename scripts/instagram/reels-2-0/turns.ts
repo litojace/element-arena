@@ -86,15 +86,11 @@ export function facings(snaps: WireSnapshot[]): Map<string, string[]> {
           nextAttackIn: (p.basicAt - time) * 1000,
           dashing,
           charging: dashing && rig.state.startsWith("skill"),
+          pushed: speed > STANDS && !dashing && !wishes(p),
           mine: p.id === SEATS[0],
         }),
       );
-      const before = seen.get(p.id) ?? [];
-      const looks =
-        before.length && speed > STANDS && !attacks(rig, p) && !wishes(p)
-          ? before[before.length - 1]
-          : drawn;
-      seen.set(p.id, [...before, looks]);
+      seen.set(p.id, [...(seen.get(p.id) ?? []), drawn]);
       rig.update(
         {
           hp: p.hp,

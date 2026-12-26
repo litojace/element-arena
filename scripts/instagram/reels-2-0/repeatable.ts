@@ -33,6 +33,10 @@ export async function stopClockAt(page: Page, at: number) {
   await freezeClock(page);
 }
 
+/** How long (ms) a fight has to load, by the page's clock, before that stops:
+ * the same for every take. */
+export const LOADS = 600_000;
+
 /**
  * Stops the clock once the page has run for `ms`. A fight's idle moves and
  * its place between two snapshots count from there, not from the date.

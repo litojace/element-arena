@@ -296,9 +296,10 @@ shows, and its `lead` says how many beats after the cut that is
 (`champion-reels.ts`). Each move is one small story of
 about 4.5 s: the champion alone for most of a second, the foes one after
 another, a held breath, the move, and a look at us. The picture is 450 to 580
-units high, so that a phone shows who does what. The game throws a foe in one
-tick, so one that lands outside the picture seems to vanish: place the foes so
-that each throw ends in sight (`tests/unit/reels-2-0-terradon.test.ts`,
+units high, so that a phone shows who does what. A thrown foe flies for
+0.1 to 0.18 s, so one that lands outside the picture is hardly seen to go: place
+the foes so that each throw ends in sight, and measure how it is drawn with
+`drawn.spec.ts` (`tests/unit/reels-2-0-terradon.test.ts`,
 `reels-2-0-sunbara.test.ts`, `reels-2-0-pyranda.test.ts`).
 
 The champion stands above its foes in the picture, so it looks at us: from
