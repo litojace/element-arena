@@ -85,12 +85,9 @@ const helmet = (k: Kit, dir: RedesignView) =>
       const bolt = (at: string) =>
         `<g transform="${at}">${line(BOLT, INK, 3.6)}${flat(BOLT, YELLOW.base)}${line("M4 -11L-5 0", "#fff7c4", 1.3)}</g>`;
       if (dir === "left")
-        return (
-          bolt("translate(82 56) rotate(24) scale(.78)") +
-          bolt("translate(129 83) rotate(8) scale(1.12)")
-        );
+        return bolt("translate(129 83) rotate(8) scale(1.12)");
       return bolt(
-        `translate(100 ${dir === "up" ? 70 : 51}) scale(${dir === "up" ? 1.9 : 0.94})`,
+        `translate(100 ${dir === "up" ? 70 : 52}) scale(${dir === "up" ? 1.9 : 0.74})`,
       );
     },
   });

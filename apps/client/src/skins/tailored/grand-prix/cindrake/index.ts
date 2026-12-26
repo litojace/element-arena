@@ -125,14 +125,14 @@ const RUNS: Record<RedesignView, readonly Pt[]> = {
   down: [
     [126, 109],
     [127, 121],
-    [118, 133],
-    [102, 139],
+    [118, 130.6],
+    [102, 135.6],
   ],
   left: [
     [118, 109],
     [115, 122],
-    [101, 133],
-    [84, 137],
+    [101, 130.6],
+    [84, 134],
   ],
   up: [
     [100, 119],
@@ -153,17 +153,17 @@ const wreath = (k: Kit, dir: RedesignView) => {
           [76, 112],
           [73, 121],
           [75, 130],
-          [82, 137],
+          [82, 134],
         ],
         5,
         0.8,
         LEAVES,
       ) +
       laurel(RUNS.left, 7, 0.92, LEAVES) +
-      ribbon(k, 83, 138, 0.8)
+      ribbon(k, 83, 134.6, 0.7)
     );
   const half = laurel(RUNS.down, 7, 0.94, LEAVES);
-  return mirrored(half) + half + ribbon(k, 100, 139, 1);
+  return mirrored(half) + half + ribbon(k, 100, 135.6, 0.84);
 };
 const ribbon = (k: Kit, x: number, y: number, size: number) =>
   group(
