@@ -99,8 +99,9 @@ export async function makeGag3() {
     const k = back
       ? 1 - ease(t, G3.tuck + 0.25, G3.end + 0.6)
       : ease(t, 0, G3.quack);
-    const x = lerp(2300, 2238, k);
-    const y = lerp(1545, 1392, k) + 2 * Math.sin(t * 4);
+    // (It stops on open water, clear of the lily pad at 2240, 1390.)
+    const x = lerp(2330, 2190, k);
+    const y = lerp(1560, 1405, k) + 2 * Math.sin(t * 4);
     return { x, y, right: back };
   };
 
@@ -155,7 +156,7 @@ export async function makeGag3() {
       // A ring on the water where the duck quacks.
       const ring = (t - G3.quack) / 0.6;
       if (ring > 0 && ring < 1) {
-        const p = toFilm(VIEW, 2238, 1394);
+        const p = toFilm(VIEW, 2195, 1408);
         g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - ring)})`;
         g.lineWidth = 5;
         g.beginPath();

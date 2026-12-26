@@ -21,7 +21,7 @@ import { makePlaza, toFilm, type View } from "./plaza";
 import { G5 } from "./story";
 
 const [PX, PY] = PLAZA_PADS[0];
-const VIEW: View = { x: PX - 25, y: PY - 80, scale: 4.4 };
+const VIEW: View = { x: PX - 20, y: PY - 84, scale: 4.2 };
 const CHAMP = 580;
 const PET = 380;
 /** A throw's flight as the game flies it: up and down in PLAZA.pad.seconds. */
@@ -39,7 +39,7 @@ export async function makeGag5() {
   ]);
   const pad = toFilm(VIEW, PX, PY);
   const landX = toFilm(VIEW, PX - 80, PY).x;
-  const pupHome = toFilm(VIEW, PX + 72, PY + 6);
+  const pupHome = toFilm(VIEW, PX + 78, PY + 6);
   const rise = PLAZA.pad.height * VIEW.scale;
 
   const champAt = (t: number) => {
