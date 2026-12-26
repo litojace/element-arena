@@ -16,11 +16,11 @@ import { strip } from "../../grand-prix/props/panel";
 import { standCollar } from "../../grand-prix/props/race-suit";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
-import { ringEdges } from "../../props/tilted-ring";
 import { belt } from "../../stars-stripes/props/belt";
 import { openVest } from "../../stars-stripes/props/open-vest";
 import type { SleeveCut } from "../../sleeve";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
+import { onSkull } from "../props/on-skull";
 import { pawFur } from "../props/paw-fur";
 import { blowpipe } from "./blowpipe";
 
@@ -104,7 +104,7 @@ const CAP = {
   thick: 1.8,
 } as const;
 const cap = (k: Kit, dir: RedesignView) => {
-  const edges = ringEdges(CAP, dir),
+  const edges = onSkull(CAP, dir),
     [top, foot] = [edges(0), edges(1)];
   const seams = [1.2, 3, 5, 6.8]
     .map((at) => {

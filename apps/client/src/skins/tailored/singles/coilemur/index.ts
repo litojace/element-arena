@@ -144,7 +144,7 @@ const pack = (k: Kit, dir: RedesignView) => group(beltCoil(k), PACK[dir]);
 
 const GOGGLES: RoundGoggles = {
   ring: { head: "coilemur", brow: 65, nape: 76, tall: 5.4, thick: 0.6 },
-  keeps: { front: [100, 0.97], side: [100, 0.965] },
+  keeps: { front: [100, 0.97], side: [100, 0.94] },
   strap: BELT,
   rim: { lit: "#ffe0b4", mid: "#d8823a", deep: "#7c3d18" },
   glass: ["#2c4a5c", "#a9d6de"],

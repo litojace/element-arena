@@ -56,7 +56,7 @@ const arms = (view: TailorView): TailoredLayers => {
       armR: { ...worn.armR, keep: `${worn.armR?.keep ?? ""}${MALLET}` },
     };
   const paw = malletInPaw({
-    fur: pawFur("#e6eaff", "#5a5aa8", INK),
+    fur: pawFur("#f6f7ff", "#c9caee", INK),
     ink: INK,
     wood: { base: "#a8682f", ink: "#3b2412" },
     at: [136.2, 158],
@@ -148,9 +148,9 @@ const CAP: FullCap = {
   head: "astrabun",
   cloth: WHITE,
   brow: 66,
-  nape: 79,
+  nape: 76,
   top: 48,
-  past: 1.2,
+  past: 0.6,
   out: 1.4,
   broad: 0.8,
   worn: (on) =>

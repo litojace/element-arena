@@ -11,13 +11,13 @@ import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { neckKerchief } from "../../alma-mexicana/props/paliacate";
 import { strawHat } from "../../alma-mexicana/props/straw-hat";
 import type { Drape } from "../../drape";
-import { fabric } from "../../fabric";
+import { clothFill, fabric } from "../../fabric";
 import { stitches } from "../../folds";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import { onPalm } from "../../stars-stripes/props/on-palm";
 import { frontOf } from "../../stars-stripes/props/open-vest";
-import { trousersOf } from "../../trousers";
+import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
 import { pawFur } from "../props/paw-fur";
 import { pan } from "./pan";
@@ -43,6 +43,8 @@ const sleeves = sleevesPawOut(
   },
   { front, side, long: 0.42 },
 );
+/** Its own belt and pouch come off with its fur, below the shirt. */
+const OWN_BELT_OFF = "M50 90H150V150H50Z";
 /** Trousers up over the shirt's foot: their waist, two buttons a brace. */
 const WAIST = 145;
 const trousersTop = (on: Drape) =>
@@ -89,6 +91,7 @@ const braces = (on: Drape, dir: RedesignView) => {
   );
 };
 const clothes = (k: Kit, dir: RedesignView) =>
+  seatOf(k, dir, DENIM) +
   garment(k, dir, {
     cut: SHIRT,
     cloth: SHIRT_CLOTH,
@@ -109,7 +112,8 @@ const clothes = (k: Kit, dir: RedesignView) =>
         braces(on, dir)
       );
     },
-  }) + neckKerchief(k, dir, SCARF);
+  }) +
+  neckKerchief(k, dir, SCARF);
 /** Wet from the river to the knee: darker, its edge uneven, a drop or two. */
 const wading = (dir: RedesignView): TailoredLayers => {
   const dry = trousersOf(dir, DENIM),
@@ -138,7 +142,7 @@ const hat = (k: Kit, dir: RedesignView) =>
     dome: 4,
     band: { cloth: STRAP, wide: 5.4 },
     plaited: false,
-    worn: (_, on) => {
+    worn: (kit, on) => {
       const { x, y } = on.spot(0, 46),
         rim = on.spot(0, 63);
       return (
@@ -154,13 +158,24 @@ const hat = (k: Kit, dir: RedesignView) =>
           1.2,
           0.8,
         ) +
-        // The brim's creases, where it was folded into a pocket.
-        line(
-          `M${rim.x - 40} ${rim.y - 4.6}L${rim.x - 46} ${rim.y - 1.4}M${rim.x + 30} ${rim.y + 0.4}L${rim.x + 35} ${rim.y + 3.4}M${rim.x - 16} ${rim.y + 3.4}L${rim.x - 18} ${rim.y + 7}`,
-          FELT.deep,
-          1.8,
-          0.85,
-        )
+        // Its brim, folded up once too often over one brow: not seen from behind.
+        (dir === "up"
+          ? ""
+          : kit.form(
+              `M${rim.x - 37} ${rim.y - 3}Q${rim.x - 29} ${rim.y - 13} ${rim.x - 15} ${rim.y - 5}Q${rim.x - 11} ${rim.y + 1} ${rim.x - 12} ${rim.y + 6}Q${rim.x - 26} ${rim.y + 5} ${rim.x - 37} ${rim.y - 3}Z`,
+              clothFill(kit, "fold", FELT, [
+                rim.x - 36,
+                rim.y - 8,
+                rim.x - 12,
+                rim.y + 4,
+              ]),
+              line(
+                `M${rim.x - 30} ${rim.y - 7}Q${rim.x - 23} ${rim.y - 4} ${rim.x - 20} ${rim.y + 2}`,
+                FELT.deep,
+                1.6,
+                0.8,
+              ),
+            ))
       );
     },
   });
@@ -183,7 +198,7 @@ export const GOLD_RUSH: TailoredCostume = {
     return {
       ...wading(dir),
       ...holding(sleeves(view), held(view)),
-      body: { over: (k) => clothes(k, dir) },
+      body: { keep: OWN_BELT_OFF, over: (k) => clothes(k, dir) },
       flame: { keep: "", over: (k) => hat(k, dir) },
     };
   },

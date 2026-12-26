@@ -4,7 +4,6 @@ import {
   line,
   path,
   smooth,
-  type Pt,
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
@@ -12,9 +11,9 @@ import { garment, GOWN } from "../../alma-mexicana/garment";
 import { fabric } from "../../fabric";
 import { standCollar } from "../../grand-prix/props/race-suit";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import { ringEdges } from "../../props/tilted-ring";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume } from "../../types";
+import { onSkull } from "../props/on-skull";
 import { browPane, cuffPanes, LEAD, paneRow, roundWindow } from "./glass";
 
 const INK = "#1a1a3a";
@@ -78,13 +77,7 @@ const CIRCLET = {
   thick: 0.8,
 } as const;
 const circlet = (dir: RedesignView) => {
-  const ring = ringEdges(CIRCLET, dir),
-    // Its ends turn away with the head, just short of its outline.
-    edges = (t: number) =>
-      ring(t).map(([x, y]): Pt => [
-        100 + (x - 100) * (dir === "left" && x > 100 ? 0.94 : 0.965),
-        y,
-      ]),
+  const edges = onSkull(CIRCLET, dir),
     [top, foot] = [edges(0), edges(1)];
   const drops: readonly (readonly [
     at: number,
