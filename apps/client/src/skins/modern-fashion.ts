@@ -8,13 +8,7 @@ import { garmentLine, seamed } from "./garment-line";
 import { cutBox, UNDER } from "./rare-fashion";
 import { drape } from "./drape";
 import { isLong } from "./long-garments";
-import {
-  DESIGNS,
-  aoDaiBack,
-  aoDaiPanel,
-  tailorBack,
-  type Kit,
-} from "./modern-designs";
+import { DESIGNS, aoDaiBack, aoDaiPanel, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import "./modern-viet";
@@ -58,32 +52,9 @@ import "./legend-details-stars";
  *    `data-i` giving each light's place in the row;
  *  - twinkle: sparkles that glint at their own moments.
  */
-export type ModernTheme =
-  | "campus"
-  | "hero"
-  | "idol"
-  | "rain"
-  | "racing"
-  | "viet"
-  | "stars"
-  | "vietlegend"
-  | "pirates"
-  | "vanguard"
-  | "sun"
-  | "wa"
-  | "han"
-  | "hua"
-  | "mex"
-  | "kit"
-  | "goldmend";
+export type ModernTheme = "campus" | "hero" | "idol" | "rain" | "racing" | "viet" | "stars" | "vietlegend" | "pirates" | "vanguard" | "sun" | "wa" | "han" | "hua" | "mex" | "kit" | "goldmend";
 /** The Epic collections among them, whose cloth is tailored. */
-const EPIC_THEMES = new Set<ModernTheme>([
-  "campus",
-  "hero",
-  "idol",
-  "racing",
-  "kit",
-]);
+const EPIC_THEMES = new Set<ModernTheme>(["campus", "hero", "idol", "racing", "kit"]);
 
 /**
  * The Legendary finish: every garment of a Legendary costume is edged in
@@ -94,33 +65,15 @@ const EPIC_THEMES = new Set<ModernTheme>([
  */
 const LEGEND_GOLD = "#f2c14e",
   LEGEND_BEVEL = "#8a6a2a";
-const legendTrim = (
-  theme: ModernTheme,
-  id: CharacterId,
-): { band: string; bevel: string; glow: boolean } | null =>
+const legendTrim = (theme: ModernTheme, id: CharacterId): { band: string; bevel: string; glow: boolean } | null =>
   theme === "vanguard"
-    ? {
-        band: VANGUARD_LOOK[id].glow,
-        bevel: VANGUARD_LOOK[id].suit,
-        glow: true,
-      }
+    ? { band: VANGUARD_LOOK[id].glow, bevel: VANGUARD_LOOK[id].suit, glow: true }
     : theme === "goldmend" && GOLDMEND_LOOK[id]
       ? // A Mythical's edge: gold mending, the element's light inside it.
-        {
-          band: ELEMENT_LIGHT[GOLDMEND_LOOK[id].element].light,
-          bevel: GLAZE.gilt,
-          glow: true,
-        }
-      : theme === "pirates" ||
-          theme === "vietlegend" ||
-          theme === "stars" ||
-          theme === "sun" ||
-          theme === "wa" ||
-          theme === "han" ||
-          theme === "hua" ||
-          theme === "mex"
-        ? { band: LEGEND_GOLD, bevel: LEGEND_BEVEL, glow: false }
-        : null;
+        { band: ELEMENT_LIGHT[GOLDMEND_LOOK[id].element].light, bevel: GLAZE.gilt, glow: true }
+    : theme === "pirates" || theme === "vietlegend" || theme === "stars" || theme === "sun" || theme === "wa" || theme === "han" || theme === "hua" || theme === "mex"
+      ? { band: LEGEND_GOLD, bevel: LEGEND_BEVEL, glow: false }
+      : null;
 
 /**
  * The Legendary clasp at the collar, under the chin, every collection its
@@ -134,145 +87,42 @@ const legendTrim = (
  * Its gem glints (a lume twinkle).
  */
 type ClaspKit = Pick<Kit, "path" | "circle" | "rect" | "lume">;
-function legendClasp(
-  theme: ModernTheme,
-  x: number,
-  y: number,
-  glow: string,
-  ink: string,
-  k: ClaspKit,
-) {
-  const glint = (gx: number, gy: number, c: string) =>
-    k.lume(
-      "twinkle",
-      k.path(star(gx, gy, 1.6, 4, 0.3), "#ffffff", "none", 0),
-      7,
-      c,
-    );
+function legendClasp(theme: ModernTheme, x: number, y: number, glow: string, ink: string, k: ClaspKit) {
+  const glint = (gx: number, gy: number, c: string) => k.lume("twinkle", k.path(star(gx, gy, 1.6, 4, 0.3), "#ffffff", "none", 0), 7, c);
   switch (theme) {
     case "vanguard":
-      return (
-        k.path(star(x, y, 4.2, 6, 1), "#2a2f3d", ink, 0.7) +
-        k.lume(
-          "pulse",
-          k.path(star(x, y, 2.9, 6, 1), glow, "none", 0),
-          1,
-          glow,
-        ) +
-        glint(x - 1, y - 1.2, glow)
-      );
+      return k.path(star(x, y, 4.2, 6, 1), "#2a2f3d", ink, 0.7) + k.lume("pulse", k.path(star(x, y, 2.9, 6, 1), glow, "none", 0), 1, glow) + glint(x - 1, y - 1.2, glow);
     case "pirates":
-      return (
-        k.circle(x, y, 4, LEGEND_GOLD, LEGEND_BEVEL, 0.8) +
-        k.circle(x, y, 2.8, "none", LEGEND_BEVEL, 0.5) +
-        k.circle(x, y, 1.6, "#c8202e", "none", 0) +
-        glint(x - 0.8, y - 0.8, "#ff8a8a")
-      );
+      return k.circle(x, y, 4, LEGEND_GOLD, LEGEND_BEVEL, 0.8) + k.circle(x, y, 2.8, "none", LEGEND_BEVEL, 0.5) + k.circle(x, y, 1.6, "#c8202e", "none", 0) + glint(x - 0.8, y - 0.8, "#ff8a8a");
     case "vietlegend":
-      return (
-        k.path(
-          `M${x - 1} ${y + 3.6}l-1.2 4M${x + 1} ${y + 3.6}l1.2 4`,
-          "none",
-          "#c8202e",
-          1.1,
-        ) +
-        k.circle(x, y, 4, "#5fb88a", LEGEND_BEVEL, 0.9) +
-        k.circle(x, y, 1.3, LEGEND_GOLD, "none", 0) +
-        glint(x - 1.4, y - 1.4, "#c8ffe0")
-      );
+      return k.path(`M${x - 1} ${y + 3.6}l-1.2 4M${x + 1} ${y + 3.6}l1.2 4`, "none", "#c8202e", 1.1) +
+        k.circle(x, y, 4, "#5fb88a", LEGEND_BEVEL, 0.9) + k.circle(x, y, 1.3, LEGEND_GOLD, "none", 0) + glint(x - 1.4, y - 1.4, "#c8ffe0");
     case "stars":
-      return (
-        k.rect(x - 4, y - 5.5, 8, 3.2, 0.6, "#c8323a", ink, 0.5) +
-        k.rect(x - 1.3, y - 5.5, 2.6, 3.2, 0, "#f7f1e1", "none", 0) +
-        k.path(star(x, y + 1.4, 4.2, 5), LEGEND_GOLD, LEGEND_BEVEL, 0.7) +
-        glint(x, y + 0.6, "#fff3c4")
-      );
+      return k.rect(x - 4, y - 5.5, 8, 3.2, 0.6, "#c8323a", ink, 0.5) + k.rect(x - 1.3, y - 5.5, 2.6, 3.2, 0, "#f7f1e1", "none", 0) +
+        k.path(star(x, y + 1.4, 4.2, 5), LEGEND_GOLD, LEGEND_BEVEL, 0.7) + glint(x, y + 0.6, "#fff3c4");
     case "sun":
-      return (
-        k.path(star(x, y, 5.2, 12, 0.7), LEGEND_GOLD, LEGEND_BEVEL, 0.6) +
-        k.circle(x, y, 3, LEGEND_GOLD, LEGEND_BEVEL, 0.6) +
-        k.circle(x, y, 1.7, "#2f5fb8", "none", 0) +
-        glint(x - 0.7, y - 0.8, "#bcd4ff")
-      );
+      return k.path(star(x, y, 5.2, 12, 0.7), LEGEND_GOLD, LEGEND_BEVEL, 0.6) + k.circle(x, y, 3, LEGEND_GOLD, LEGEND_BEVEL, 0.6) +
+        k.circle(x, y, 1.7, "#2f5fb8", "none", 0) + glint(x - 0.7, y - 0.8, "#bcd4ff");
     case "mex":
-      return (
-        k.circle(x, y, 4.6, LEGEND_GOLD, LEGEND_BEVEL, 0.8) +
-        k.path(star(x, y, 3.2, 10, 0.72), "#ff9a1a", "#c85a10", 0.4) +
-        k.circle(x, y, 1.4, "#ffc04a", "none", 0) +
-        k.path(
-          `M${x - 1.2} ${y + 4.4}l-1.4 4M${x + 1.2} ${y + 4.4}l1.4 4`,
-          "none",
-          "#ff3a8a",
-          1.1,
-        ) +
-        glint(x - 1.4, y - 1.6, "#fff3c4")
-      );
+      return k.circle(x, y, 4.6, LEGEND_GOLD, LEGEND_BEVEL, 0.8) +
+        k.path(star(x, y, 3.2, 10, 0.72), "#ff9a1a", "#c85a10", 0.4) + k.circle(x, y, 1.4, "#ffc04a", "none", 0) +
+        k.path(`M${x - 1.2} ${y + 4.4}l-1.4 4M${x + 1.2} ${y + 4.4}l1.4 4`, "none", "#ff3a8a", 1.1) + glint(x - 1.4, y - 1.6, "#fff3c4");
     case "hua":
-      return (
-        k.path(
-          `M${x} ${y - 4.6}l4.6 4.6l-4.6 4.6l-4.6 -4.6Z`,
-          "#d8323a",
-          ink,
-          0.6,
-        ) +
-        k.path(
-          `M${x} ${y - 2.6}l2.6 2.6l-2.6 2.6l-2.6 -2.6Z`,
-          "none",
-          "#ff8a7a",
-          0.6,
-        ) +
-        k.circle(x, y, 1.9, "#5fb88a", LEGEND_BEVEL, 0.6) +
-        k.circle(x, y, 0.7, LEGEND_GOLD, "none", 0) +
-        k.path(
-          `M${x - 1.4} ${y + 4.6}H${x + 1.4}L${x + 2.2} ${y + 10}H${x - 2.2}Z`,
-          "#d8323a",
-          ink,
-          0.4,
-        ) +
-        glint(x - 1, y - 1, "#c8ffe0")
-      );
+      return k.path(`M${x} ${y - 4.6}l4.6 4.6l-4.6 4.6l-4.6 -4.6Z`, "#d8323a", ink, 0.6) +
+        k.path(`M${x} ${y - 2.6}l2.6 2.6l-2.6 2.6l-2.6 -2.6Z`, "none", "#ff8a7a", 0.6) +
+        k.circle(x, y, 1.9, "#5fb88a", LEGEND_BEVEL, 0.6) + k.circle(x, y, 0.7, LEGEND_GOLD, "none", 0) +
+        k.path(`M${x - 1.4} ${y + 4.6}H${x + 1.4}L${x + 2.2} ${y + 10}H${x - 2.2}Z`, "#d8323a", ink, 0.4) + glint(x - 1, y - 1, "#c8ffe0");
     case "han":
-      return (
-        k.path(
-          `M${x} ${y - 4}l-2.6 2.6l2.6 2.6l2.6 -2.6Z`,
-          "#d8323a",
-          ink,
-          0.5,
-        ) +
-        k.circle(x, y + 2.4, 2.6, "#5fb88a", LEGEND_BEVEL, 0.7) +
-        k.circle(x, y + 2.4, 3.6, "none", LEGEND_GOLD, 0.9) +
-        k.path(
-          `M${x - 1.6} ${y + 5.6}H${x + 1.6}L${x + 2.4} ${y + 11}H${x - 2.4}Z`,
-          "#d8323a",
-          ink,
-          0.4,
-        ) +
-        glint(x - 0.8, y + 1.6, "#c8ffe0")
-      );
+      return k.path(`M${x} ${y - 4}l-2.6 2.6l2.6 2.6l2.6 -2.6Z`, "#d8323a", ink, 0.5) +
+        k.circle(x, y + 2.4, 2.6, "#5fb88a", LEGEND_BEVEL, 0.7) + k.circle(x, y + 2.4, 3.6, "none", LEGEND_GOLD, 0.9) +
+        k.path(`M${x - 1.6} ${y + 5.6}H${x + 1.6}L${x + 2.4} ${y + 11}H${x - 2.4}Z`, "#d8323a", ink, 0.4) + glint(x - 0.8, y + 1.6, "#c8ffe0");
     case "wa":
-      return (
-        k.path(
-          `M${x - 1} ${y + 3.4}l-1.6 4.2M${x + 1} ${y + 3.4}l1.6 4.2`,
-          "none",
-          "#d23a2e",
-          1.2,
-        ) +
-        [0, 1, 2, 3, 4]
-          .map((i) => {
-            const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
-            return k.circle(
-              x + Math.cos(a) * 2.6,
-              y + Math.sin(a) * 2.6,
-              2,
-              LEGEND_GOLD,
-              LEGEND_BEVEL,
-              0.5,
-            );
-          })
-          .join("") +
-        k.circle(x, y, 1.5, "#d23a2e", "none", 0) +
-        glint(x - 0.8, y - 1, "#ffe0c4")
-      );
+      return k.path(`M${x - 1} ${y + 3.4}l-1.6 4.2M${x + 1} ${y + 3.4}l1.6 4.2`, "none", "#d23a2e", 1.2) +
+        [0, 1, 2, 3, 4].map((i) => {
+          const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
+          return k.circle(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6, 2, LEGEND_GOLD, LEGEND_BEVEL, 0.5);
+        }).join("") +
+        k.circle(x, y, 1.5, "#d23a2e", "none", 0) + glint(x - 0.8, y - 1, "#ffe0c4");
     default:
       return "";
   }
@@ -302,80 +152,40 @@ const LOOK: Record<CharacterId, { a: string; b: string; emblem: Emblem }> = {
   pangrove: { a: "#5a3a1f", b: "#ffb3cf", emblem: "leaf" },
   mossloth: { a: "#6e5a3a", b: "#d2b3f0", emblem: "leaf" },
 };
-type Emblem =
-  | "bolt"
-  | "flame"
-  | "wave"
-  | "gem"
-  | "moon"
-  | "peak"
-  | "heart"
-  | "flake"
-  | "wing"
-  | "sun"
-  | "star"
-  | "leaf";
+type Emblem = "bolt" | "flame" | "wave" | "gem" | "moon" | "peak" | "heart" | "flake" | "wing" | "sun" | "star" | "leaf";
 
 /** A small emblem centred on (x, y), r across. */
 function emblemPath(e: Emblem, x: number, y: number, r: number) {
-  const P = (pts: number[][]) =>
-    "M" +
-    pts
-      .map(([u, v]) => `${(x + u * r).toFixed(1)} ${(y + v * r).toFixed(1)}`)
-      .join("L") +
-    "Z";
+  const P = (pts: number[][]) => "M" + pts.map(([u, v]) => `${(x + u * r).toFixed(1)} ${(y + v * r).toFixed(1)}`).join("L") + "Z";
   switch (e) {
     case "bolt":
-      return P([
-        [0.15, -1],
-        [-0.55, 0.12],
-        [-0.05, 0.12],
-        [-0.2, 1],
-        [0.55, -0.15],
-        [0.05, -0.15],
-      ]);
+      return P([[0.15, -1], [-0.55, 0.12], [-0.05, 0.12], [-0.2, 1], [0.55, -0.15], [0.05, -0.15]]);
     case "flame":
       return `M${x} ${y - r}C${x + r * 0.9} ${y - r * 0.2} ${x + r * 0.7} ${y + r} ${x} ${y + r}C${x - r * 0.7} ${y + r} ${x - r * 0.9} ${y - r * 0.2} ${x} ${y - r}Z`;
     case "wave":
       return `M${x - r} ${y + r * 0.3}Q${x - r * 0.5} ${y - r} ${x} ${y}Q${x + r * 0.5} ${y + r * 0.8} ${x + r} ${y - r * 0.3}L${x + r} ${y + r * 0.6}L${x - r} ${y + r * 0.6}Z`;
     case "gem":
-      return P([
-        [0, -1],
-        [0.8, -0.3],
-        [0.5, 0.9],
-        [-0.5, 0.9],
-        [-0.8, -0.3],
-      ]);
+      return P([[0, -1], [0.8, -0.3], [0.5, 0.9], [-0.5, 0.9], [-0.8, -0.3]]);
     case "moon":
       return `M${x + r * 0.3} ${y - r}A${r} ${r} 0 1 0 ${x + r * 0.3} ${y + r}A${r * 0.75} ${r * 0.75} 0 1 1 ${x + r * 0.3} ${y - r}Z`;
     case "peak":
-      return P([
-        [-1, 0.8],
-        [-0.3, -0.6],
-        [0, -0.1],
-        [0.35, -0.9],
-        [1, 0.8],
-      ]);
+      return P([[-1, 0.8], [-0.3, -0.6], [0, -0.1], [0.35, -0.9], [1, 0.8]]);
     case "heart":
       return `M${x} ${y + r * 0.9}C${x - r * 1.4} ${y - r * 0.1} ${x - r * 0.6} ${y - r * 1.1} ${x} ${y - r * 0.35}C${x + r * 0.6} ${y - r * 1.1} ${x + r * 1.4} ${y - r * 0.1} ${x} ${y + r * 0.9}Z`;
     case "flake":
-      return [0, 60, 120]
-        .map((a) => {
-          const c = Math.cos((a * Math.PI) / 180) * r,
-            s = Math.sin((a * Math.PI) / 180) * r;
-          return `M${x - c} ${y - s}L${x + c} ${y + s}`;
-        })
-        .join("");
+      return [0, 60, 120].map((a) => {
+        const c = Math.cos((a * Math.PI) / 180) * r,
+          s = Math.sin((a * Math.PI) / 180) * r;
+        return `M${x - c} ${y - s}L${x + c} ${y + s}`;
+      }).join("");
     case "wing":
       return `M${x - r} ${y + r * 0.6}Q${x - r * 0.2} ${y - r * 1.2} ${x + r} ${y - r * 0.6}Q${x + r * 0.2} ${y - r * 0.2} ${x + r * 0.6} ${y + r * 0.1}Q${x} ${y + r * 0.1} ${x - r} ${y + r * 0.6}Z`;
     case "sun":
-      return (
-        `M${x} ${y}m-${r * 0.5} 0a${r * 0.5} ${r * 0.5} 0 1 0 ${r} 0a${r * 0.5} ${r * 0.5} 0 1 0 -${r} 0` +
+      return `M${x} ${y}m-${r * 0.5} 0a${r * 0.5} ${r * 0.5} 0 1 0 ${r} 0a${r * 0.5} ${r * 0.5} 0 1 0 -${r} 0` +
         Array.from({ length: 8 }, (_, i) => {
           const a = (i / 8) * Math.PI * 2;
           return `M${x + Math.cos(a) * r * 0.7} ${y + Math.sin(a) * r * 0.7}L${x + Math.cos(a) * r} ${y + Math.sin(a) * r}`;
-        }).join("")
-      );
+        }).join("");
     case "star":
       return star(x, y, r, 5);
     case "leaf":
@@ -399,14 +209,7 @@ function star(x: number, y: number, r: number, n: number, inner = 0.45) {
  */
 export function outfitCloth(theme: ModernTheme, id: CharacterId, p: Palette) {
   let cloth: string | undefined;
-  modernOutfit(
-    theme,
-    id,
-    "down",
-    p,
-    { cx: 100, top: 40 },
-    (kit) => (cloth = kit.cloth),
-  );
+  modernOutfit(theme, id, "down", p, { cx: 100, top: 40 }, (kit) => (cloth = kit.cloth));
   return cloth ? { cloth, trim: legendTrim(theme, id)?.band } : null;
 }
 
@@ -442,141 +245,61 @@ export function modernOutfit(
   const put = (part: CreaturePart, svg: string, under = false) => {
     if (!tailored && part === "scarf" && !kit.backTailored) {
       const t = tailorBack(kit, svg);
-      if (t !== svg) ((tailored = true), (svg = t));
+      if (t !== svg) (tailored = true), (svg = t);
     }
-    out.push([
-      part,
-      (under ? UNDER : "") +
-        `<g class="fashion-modern modern-${theme}" data-champion="${id}" data-view="${dir}">${svg}</g>`,
-    ]);
+    out.push([part, (under ? UNDER : "") + `<g class="fashion-modern modern-${theme}" data-champion="${id}" data-view="${dir}">${svg}</g>`]);
   };
   const path = (d: string, fill: string, stroke = ink, sw = 1.1) =>
     `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const line = (d: string, color: string, sw = 1.1) =>
-    path(d, "none", color, sw);
-  const circle = (
-    x: number,
-    y: number,
-    r: number,
-    fill: string,
-    stroke = ink,
-    sw = 0.7,
-  ) =>
+  const line = (d: string, color: string, sw = 1.1) => path(d, "none", color, sw);
+  const circle = (x: number, y: number, r: number, fill: string, stroke = ink, sw = 0.7) =>
     `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const rect = (
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-    fill: string,
-    stroke = ink,
-    sw = 1.1,
-  ) =>
+  const rect = (x: number, y: number, w: number, h: number, r: number, fill: string, stroke = ink, sw = 1.1) =>
     `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
   /** A glowing piece: lit colour in the texture, animated in play. */
-  const lume = (
-    kind: "pulse" | "blink" | "chase" | "twinkle",
-    svg: string,
-    i = 0,
-    color = look.b,
-  ) =>
+  const lume = (kind: "pulse" | "blink" | "chase" | "twinkle", svg: string, i = 0, color = look.b) =>
     `<g class="lume" data-lume="${kind}" data-i="${i}" data-color="${color}">${svg}</g>`;
-  const emblem = (
-    e: Emblem,
-    x: number,
-    y: number,
-    r: number,
-    color: string,
-    sw = 0.6,
-  ) =>
-    LINE_EMBLEMS.includes(e)
-      ? line(emblemPath(e, x, y, r), color, 1.6)
-      : path(emblemPath(e, x, y, r), color, ink, sw);
+  const emblem = (e: Emblem, x: number, y: number, r: number, color: string, sw = 0.6) =>
+    LINE_EMBLEMS.includes(e) ? line(emblemPath(e, x, y, r), color, 1.6) : path(emblemPath(e, x, y, r), color, ink, sw);
   const clipId = `modern-${theme}-${id}-${dir}`;
   const trim = legendTrim(theme, id);
-  const onCut = (svg: string) =>
-    svg.replace("<path", `<path transform="translate(${bx} 0)"`);
+  const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
   /** The line round a cut, open where this outfit's sleeves come out from under it. */
   const lineRound = (d: string) => {
     const sewnFrom = back ? outfitCloth(theme, id, p)?.cloth : kit.cloth;
     return garmentLine(id, dir, d, sewnFrom ? armholeOf(theme, id) : "bare");
   };
   // Clipped to the garment, so only the inner half of each stroke shows.
-  const edgeOn = (edgeLine: string) =>
-    trim
-      ? onCut(path(edgeLine, "none", trim.bevel, 5)) +
-        (trim.glow
-          ? lume(
-              "pulse",
-              onCut(path(edgeLine, "none", trim.band, 3.2)),
-              1,
-              trim.band,
-            )
-          : onCut(path(edgeLine, "none", trim.band, 3.2)))
-      : epic
-        ? // Epic: topstitching in the cloth's own light, inside a shaded edge.
-          onCut(
-            `<path d="${edgeLine}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`,
-          ) +
-          onCut(
-            `<path d="${edgeLine}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`,
-          )
-        : "";
+  const edgeOn = (edgeLine: string) => trim
+    ? onCut(path(edgeLine, "none", trim.bevel, 5)) +
+      (trim.glow ? lume("pulse", onCut(path(edgeLine, "none", trim.band, 3.2)), 1, trim.band) : onCut(path(edgeLine, "none", trim.band, 3.2)))
+    : epic
+      ? // Epic: topstitching in the cloth's own light, inside a shaded edge.
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`) +
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`)
+      : "";
   /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
   const cutOf = (d: string, fill: string) => {
     const { line: open, seam } = lineRound(d);
-    return open === d
-      ? path(d, fill)
-      : path(d, fill, "none") + seamed(seam) + path(open, "none");
+    return open === d ? path(d, fill) : path(d, fill, "none") + seamed(seam) + path(open, "none");
   };
   const garment = (svg: string) => {
     const { line: open, seam } = lineRound(cut);
-    return (
-      `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edgeOn(open)}</g>` +
-      onCut(seamed(seam)) +
-      onCut(path(open, "none", ink, 1.2))
-    );
+    return `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edgeOn(open)}</g>` +
+      onCut(seamed(seam)) + onCut(path(open, "none", ink, 1.2));
   };
   const hx = head.cx,
     ht = Math.max(head.top, 16);
   const ox = side * 4;
   // A champion's own design in this collection, where one is drawn.
   const design = DESIGNS[theme]?.[id];
-  const kit: Kit = {
-    id,
-    side,
-    back,
-    hx,
-    ht,
-    C,
-    T,
-    B,
-    hem,
-    W,
-    L,
-    R,
-    ink,
-    put,
-    path,
-    line,
-    circle,
-    rect,
-    lume,
-    garment,
-    cutOf,
-    star,
-    epic,
-  };
+  const kit: Kit = { id, side, back, hx, ht, C, T, B, hem, W, L, R, ink, put, path, line, circle, rect, lume, garment, cutOf, star, epic };
   if (design) {
     design(kit);
     seen?.(kit);
     if (trim && !back && !CLASP_SKIP.has(`${theme}:${id}`)) {
       const [x, y] = [C + side * 5, T + 5];
-      put(
-        "body",
-        `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${legendClasp(theme, x, y, trim.band, ink, { path, circle, rect, lume })}</g>`,
-      );
+      put("body", `<g transform="translate(${x} ${y}) scale(1.25) translate(${-x} ${-y})">${legendClasp(theme, x, y, trim.band, ink, { path, circle, rect, lume })}</g>`);
     }
     return out;
   }
@@ -587,107 +310,26 @@ export function modernOutfit(
       const blazer = look.a,
         shirt = "#f7f4ee";
       if (back) {
-        put(
-          "scarf",
-          path(
-            `M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 2} ${B + 2}L${C - W - 2} ${B + 2}Z`,
-            blazer,
-          ) +
-            // A backpack with a light strip down it.
-            rect(C - 11, T + 4, 22, 24, 5, "#3a3f52") +
-            rect(C - 7, T + 16, 14, 9, 3, "#4b5168") +
-            lume("pulse", rect(C - 1.2, T + 6, 2.4, 9, 1.2, look.b, "none")),
-        );
+        put("scarf", path(`M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 2} ${B + 2}L${C - W - 2} ${B + 2}Z`, blazer) +
+          // A backpack with a light strip down it.
+          rect(C - 11, T + 4, 22, 24, 5, "#3a3f52") + rect(C - 7, T + 16, 14, 9, 3, "#4b5168") +
+          lume("pulse", rect(C - 1.2, T + 6, 2.4, 9, 1.2, look.b, "none")));
       } else {
-        put(
-          "body",
-          garment(
-            rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, blazer, "none") +
-              (side
-                ? path(
-                    `M${C + side * 3} ${T - 1}l${side * 8} 0l${-side * 6} 14Z`,
-                    shirt,
-                    ink,
-                    0.8,
-                  ) +
-                  path(
-                    `M${C + side * 6} ${T + 1}l${side * 2} 0l${side * 1} 12l${-side * 3} 3l${-side * 2} -3Z`,
-                    look.b,
-                    ink,
-                    0.6,
-                  )
-                : path(
-                    `M${C - 10} ${T - 1}L${C} ${T + 15}L${C + 10} ${T - 1}Z`,
-                    shirt,
-                    ink,
-                    0.8,
-                  ) +
-                  // The tie, and lapels with light piping along their edges.
-                  path(
-                    `M${C - 2.5} ${T + 1}L${C + 2.5} ${T + 1}L${C + 3.5} ${T + 13}L${C} ${T + 17}L${C - 3.5} ${T + 13}Z`,
-                    look.b,
-                    ink,
-                    0.6,
-                  ) +
-                  path(
-                    `M${C - 10} ${T - 1}L${C - 3} ${T + 14}L${C - 14} ${T + 10}Z`,
-                    blazer,
-                    ink,
-                    0.8,
-                  ) +
-                  path(
-                    `M${C + 10} ${T - 1}L${C + 3} ${T + 14}L${C + 14} ${T + 10}Z`,
-                    blazer,
-                    ink,
-                    0.8,
-                  ) +
-                  [0, 1, 2, 3]
-                    .map((i) =>
-                      lume(
-                        "chase",
-                        circle(
-                          C - 10 + i * 2.2,
-                          T + i * 4.2,
-                          0.9,
-                          look.b,
-                          "none",
-                          0,
-                        ),
-                        i,
-                      ),
-                    )
-                    .join("") +
-                  [0, 1, 2, 3]
-                    .map((i) =>
-                      lume(
-                        "chase",
-                        circle(
-                          C + 10 - i * 2.2,
-                          T + i * 4.2,
-                          0.9,
-                          look.b,
-                          "none",
-                          0,
-                        ),
-                        i,
-                      ),
-                    )
-                    .join("")) +
-              // A breast-pocket crest that glows.
-              lume(
-                "pulse",
-                emblem(
-                  look.emblem,
-                  C + (side ? side * 7 : -11),
-                  T + 18,
-                  3.2,
-                  look.b,
-                  0.4,
-                ),
-              ) +
-              line(`M${L} ${B - 1.5}H${R}`, "#ffffff55", 1.2),
-          ),
-        );
+        put("body", garment(
+          rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, blazer, "none") +
+            (side
+              ? path(`M${C + side * 3} ${T - 1}l${side * 8} 0l${-side * 6} 14Z`, shirt, ink, 0.8) + path(`M${C + side * 6} ${T + 1}l${side * 2} 0l${side * 1} 12l${-side * 3} 3l${-side * 2} -3Z`, look.b, ink, 0.6)
+              : path(`M${C - 10} ${T - 1}L${C} ${T + 15}L${C + 10} ${T - 1}Z`, shirt, ink, 0.8) +
+                // The tie, and lapels with light piping along their edges.
+                path(`M${C - 2.5} ${T + 1}L${C + 2.5} ${T + 1}L${C + 3.5} ${T + 13}L${C} ${T + 17}L${C - 3.5} ${T + 13}Z`, look.b, ink, 0.6) +
+                path(`M${C - 10} ${T - 1}L${C - 3} ${T + 14}L${C - 14} ${T + 10}Z`, blazer, ink, 0.8) +
+                path(`M${C + 10} ${T - 1}L${C + 3} ${T + 14}L${C + 14} ${T + 10}Z`, blazer, ink, 0.8) +
+                [0, 1, 2, 3].map((i) => lume("chase", circle(C - 10 + i * 2.2, T + i * 4.2, 0.9, look.b, "none", 0), i)).join("") +
+                [0, 1, 2, 3].map((i) => lume("chase", circle(C + 10 - i * 2.2, T + i * 4.2, 0.9, look.b, "none", 0), i)).join("")) +
+            // A breast-pocket crest that glows.
+            lume("pulse", emblem(look.emblem, C + (side ? side * 7 : -11), T + 18, 3.2, look.b, 0.4)) +
+            line(`M${L} ${B - 1.5}H${R}`, "#ffffff55", 1.2),
+        ));
       }
       // LED headphones: a band over the head, cups with a glowing ring and a
       // little status light that blinks.
@@ -696,54 +338,15 @@ export function modernOutfit(
       const span = side ? 0 : 52;
       if (side) {
         const cx = hx - side * 18;
-        put(
-          "flame",
-          line(
-            `M${cx} ${cupY - 8}Q${cx - side * 4} ${ht - 8} ${cx + side * 14} ${ht - 4}`,
-            "#2b2f3d",
-            4.2,
-          ) +
-            circle(cx, cupY, 11, "#2b2f3d") +
-            circle(cx, cupY, 7.5, "#3d4256", "#1b1e28", 0.8) +
-            lume(
-              "pulse",
-              `<circle cx="${cx}" cy="${cupY}" r="9.2" fill="none" stroke="${look.b}" stroke-width="1.6"/>`,
-            ) +
-            lume(
-              "blink",
-              circle(cx + side * 5, cupY - 6, 1.3, "#7dff8a", "none", 0),
-              0,
-              "#7dff8a",
-            ),
-        );
+        put("flame", line(`M${cx} ${cupY - 8}Q${cx - side * 4} ${ht - 8} ${cx + side * 14} ${ht - 4}`, "#2b2f3d", 4.2) +
+          circle(cx, cupY, 11, "#2b2f3d") + circle(cx, cupY, 7.5, "#3d4256", "#1b1e28", 0.8) +
+          lume("pulse", `<circle cx="${cx}" cy="${cupY}" r="9.2" fill="none" stroke="${look.b}" stroke-width="1.6"/>`) +
+          lume("blink", circle(cx + side * 5, cupY - 6, 1.3, "#7dff8a", "none", 0), 0, "#7dff8a"));
       } else {
-        put(
-          "flame",
-          line(
-            `M${hx - span} ${cupY - 8}Q${hx - span + 2} ${ht - 12} ${hx} ${ht - 12}Q${hx + span - 2} ${ht - 12} ${hx + span} ${cupY - 8}`,
-            "#2b2f3d",
-            4.2,
-          ) +
-            [-1, 1]
-              .map(
-                (s) =>
-                  circle(hx + s * span, cupY, 9.5, "#2b2f3d") +
-                  circle(hx + s * span, cupY, 6, "#3d4256", "#1b1e28", 0.8) +
-                  lume(
-                    "pulse",
-                    `<circle cx="${hx + s * span}" cy="${cupY}" r="7.8" fill="none" stroke="${look.b}" stroke-width="1.5"/>`,
-                  ),
-              )
-              .join("") +
-            (back
-              ? ""
-              : lume(
-                  "blink",
-                  circle(hx + span, cupY - 8.5, 1.3, "#7dff8a", "none", 0),
-                  0,
-                  "#7dff8a",
-                )),
-        );
+        put("flame", line(`M${hx - span} ${cupY - 8}Q${hx - span + 2} ${ht - 12} ${hx} ${ht - 12}Q${hx + span - 2} ${ht - 12} ${hx + span} ${cupY - 8}`, "#2b2f3d", 4.2) +
+          [-1, 1].map((s) => circle(hx + s * span, cupY, 9.5, "#2b2f3d") + circle(hx + s * span, cupY, 6, "#3d4256", "#1b1e28", 0.8) +
+            lume("pulse", `<circle cx="${hx + s * span}" cy="${cupY}" r="7.8" fill="none" stroke="${look.b}" stroke-width="1.5"/>`)).join("") +
+          (back ? "" : lume("blink", circle(hx + span, cupY - 8.5, 1.3, "#7dff8a", "none", 0), 0, "#7dff8a")));
       }
       break;
     }
@@ -753,116 +356,38 @@ export function modernOutfit(
         trim = look.b,
         cape = "#c8323a";
       if (back) {
-        put(
-          "scarf",
-          path(
-            `M${C - W + 2} ${T}Q${C} ${T - 4} ${C + W - 2} ${T}L${C + W + 8} ${B + 12}Q${C} ${B + 18} ${C - W - 8} ${B + 12}Z`,
-            cape,
-          ) +
-            // Light runs down the cape's hem.
-            [0, 1, 2, 3, 4, 5]
-              .map((i) => {
-                const u = i / 5;
-                const x = C - W - 6 + u * (2 * W + 12),
-                  y = B + 12 + Math.sin(u * Math.PI) * 5;
-                return lume(
-                  "chase",
-                  circle(x, y, 1.1, trim, "none", 0),
-                  i,
-                  trim,
-                );
-              })
-              .join("") +
-            lume(
-              "pulse",
-              emblem(look.emblem, C, T + 14, 5, trim, 0.5),
-              0,
-              trim,
-            ),
-        );
+        put("scarf", path(`M${C - W + 2} ${T}Q${C} ${T - 4} ${C + W - 2} ${T}L${C + W + 8} ${B + 12}Q${C} ${B + 18} ${C - W - 8} ${B + 12}Z`, cape) +
+          // Light runs down the cape's hem.
+          [0, 1, 2, 3, 4, 5].map((i) => {
+            const u = i / 5;
+            const x = C - W - 6 + u * (2 * W + 12),
+              y = B + 12 + Math.sin(u * Math.PI) * 5;
+            return lume("chase", circle(x, y, 1.1, trim, "none", 0), i, trim);
+          }).join("") +
+          lume("pulse", emblem(look.emblem, C, T + 14, 5, trim, 0.5), 0, trim));
       } else {
         // Cape behind: its collar shows over the shoulders.
-        put(
-          "body",
-          path(
-            `M${C - W - 4} ${T + 2}L${C - W - 9} ${B + 10}L${C - W + 2} ${B + 2}Z`,
-            cape,
-            ink,
-            0.9,
-          ) +
-            path(
-              `M${C + W + 4} ${T + 2}L${C + W + 9} ${B + 10}L${C + W - 2} ${B + 2}Z`,
-              cape,
-              ink,
-              0.9,
-            ),
-          true,
-        );
+        put("body", path(`M${C - W - 4} ${T + 2}L${C - W - 9} ${B + 10}L${C - W + 2} ${B + 2}Z`, cape, ink, 0.9) +
+          path(`M${C + W + 4} ${T + 2}L${C + W + 9} ${B + 10}L${C + W - 2} ${B + 2}Z`, cape, ink, 0.9), true);
         const ex = C + side * 4,
           ey = T + 12;
-        put(
-          "body",
-          garment(
-            rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, suit, "none") +
-              // Panel lines and a belt with a glowing buckle.
-              line(
-                `M${L + 2} ${T + 3}Q${C} ${T + 9} ${R - 2} ${T + 3}`,
-                trim,
-                1,
-              ) +
-              rect(L - 2, B - 11, R - L + 4, 5, 0, "#2a2a36") +
-              lume(
-                "pulse",
-                rect(ex - 3, B - 11.5, 6, 6, 1.5, trim, ink, 0.6),
-                1,
-                trim,
-              ) +
-              // The emblem plate, and the emblem itself giving off light.
-              (side
-                ? ""
-                : path(
-                    `M${ex} ${ey - 9}L${ex + 9} ${ey}L${ex} ${ey + 9}L${ex - 9} ${ey}Z`,
-                    "#ffffff",
-                    ink,
-                    0.8,
-                  )) +
-              lume(
-                "pulse",
-                emblem(look.emblem, ex, ey, side ? 4.5 : 5.5, trim, 0.5),
-                0,
-                trim,
-              ),
-          ),
-        );
-        put(
-          "body",
-          path(
-            `M${C - W - 3} ${T}Q${C - W + 2} ${T - 5} ${C - W + 8} ${T - 1}L${C - W + 2} ${T + 4}Z`,
-            cape,
-            ink,
-            0.8,
-          ) +
-            path(
-              `M${C + W + 3} ${T}Q${C + W - 2} ${T - 5} ${C + W - 8} ${T - 1}L${C + W - 2} ${T + 4}Z`,
-              cape,
-              ink,
-              0.8,
-            ),
-        );
+        put("body", garment(
+          rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, suit, "none") +
+            // Panel lines and a belt with a glowing buckle.
+            line(`M${L + 2} ${T + 3}Q${C} ${T + 9} ${R - 2} ${T + 3}`, trim, 1) +
+            rect(L - 2, B - 11, R - L + 4, 5, 0, "#2a2a36") +
+            lume("pulse", rect(ex - 3, B - 11.5, 6, 6, 1.5, trim, ink, 0.6), 1, trim) +
+            // The emblem plate, and the emblem itself giving off light.
+            (side ? "" : path(`M${ex} ${ey - 9}L${ex + 9} ${ey}L${ex} ${ey + 9}L${ex - 9} ${ey}Z`, "#ffffff", ink, 0.8)) +
+            lume("pulse", emblem(look.emblem, ex, ey, side ? 4.5 : 5.5, trim, 0.5), 0, trim),
+        ));
+        put("body", path(`M${C - W - 3} ${T}Q${C - W + 2} ${T - 5} ${C - W + 8} ${T - 1}L${C - W + 2} ${T + 4}Z`, cape, ink, 0.8) +
+          path(`M${C + W + 3} ${T}Q${C + W - 2} ${T - 5} ${C + W - 8} ${T - 1}L${C + W - 2} ${T + 4}Z`, cape, ink, 0.8));
       }
       // A hero's comm earpiece with a blinking light.
       if (!back) {
         const ex = side ? hx - side * 2 : hx + 40;
-        put(
-          "flame",
-          rect(ex - 3, ht + 30, 6, 9, 3, "#2a2a36") +
-            lume(
-              "blink",
-              circle(ex, ht + 32.5, 1.2, "#ff4f5a", "none", 0),
-              0,
-              "#ff4f5a",
-            ),
-        );
+        put("flame", rect(ex - 3, ht + 30, 6, 9, 3, "#2a2a36") + lume("blink", circle(ex, ht + 32.5, 1.2, "#ff4f5a", "none", 0), 0, "#ff4f5a"));
       }
       break;
     }
@@ -873,131 +398,39 @@ export function modernOutfit(
         accent = look.b === "#ffd84a" ? "#ff6fae" : look.b,
         pink = "#ff6fae";
       if (back) {
-        put(
-          "scarf",
-          path(
-            `M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 3} ${B}L${C - W - 3} ${B}Z`,
-            jacket,
-          ) +
-            path(
-              `M${C - W - 4} ${B - 4}Q${C} ${B + 4} ${C + W + 4} ${B - 4}L${C + W + 7} ${B + 6}Q${C} ${B + 12} ${C - W - 7} ${B + 6}Z`,
-              pink,
-            ) +
-            [0, 1, 2, 3, 4]
-              .map((i) =>
-                lume(
-                  "twinkle",
-                  star(
-                    C - W + 2 + (i * (W - 2)) / 2,
-                    T + 10 + (i % 2) * 6,
-                    1.6,
-                    4,
-                  ),
-                  i,
-                  "#ffffff",
-                ),
-              )
-              .join(""),
-        );
+        put("scarf", path(`M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 3} ${B}L${C - W - 3} ${B}Z`, jacket) +
+          path(`M${C - W - 4} ${B - 4}Q${C} ${B + 4} ${C + W + 4} ${B - 4}L${C + W + 7} ${B + 6}Q${C} ${B + 12} ${C - W - 7} ${B + 6}Z`, pink) +
+          [0, 1, 2, 3, 4].map((i) => lume("twinkle", star(C - W + 2 + i * (W - 2) / 2, T + 10 + (i % 2) * 6, 1.6, 4), i, "#ffffff")).join(""));
       } else {
-        put(
-          "body",
-          garment(
-            rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, jacket, "none") +
-              // A frilled hem, sequins that glint and a star brooch at the neck.
-              path(
-                `M${L - 2} ${B - 8}Q${C - W / 2} ${B - 3} ${C} ${B - 8}Q${C + W / 2} ${B - 3} ${R + 2} ${B - 8}L${R + 2} ${B + 4}L${L - 2} ${B + 4}Z`,
-                pink,
-                ink,
-                0.8,
-              ) +
-              [0, 1, 2, 3, 4, 5]
-                .map((i) =>
-                  lume(
-                    "twinkle",
-                    star(
-                      L + 4 + ((i * 7.3) % (R - L - 6)),
-                      T + 12 + ((i * 5.7) % 12),
-                      1.3,
-                      4,
-                    ),
-                    i,
-                    "#fff6c9",
-                  ),
-                )
-                .join("") +
-              path(
-                `M${C - 9 + ox} ${T - 1}Q${C + ox} ${T + 6} ${C + 9 + ox} ${T - 1}`,
-                "none",
-                accent,
-                2.2,
-              ),
-          ),
-        );
-        put(
-          "body",
-          lume(
-            "pulse",
-            path(star(C + ox, T + 5, 4.8, 5), "#fff3a8", ink, 0.6),
-            0,
-            "#fff3a8",
-          ),
-        );
+        put("body", garment(
+          rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, jacket, "none") +
+            // A frilled hem, sequins that glint and a star brooch at the neck.
+            path(`M${L - 2} ${B - 8}Q${C - W / 2} ${B - 3} ${C} ${B - 8}Q${C + W / 2} ${B - 3} ${R + 2} ${B - 8}L${R + 2} ${B + 4}L${L - 2} ${B + 4}Z`, pink, ink, 0.8) +
+            [0, 1, 2, 3, 4, 5].map((i) => lume("twinkle", star(L + 4 + ((i * 7.3) % (R - L - 6)), T + 12 + ((i * 5.7) % 12), 1.3, 4), i, "#fff6c9")).join("") +
+            path(`M${C - 9 + ox} ${T - 1}Q${C + ox} ${T + 6} ${C + 9 + ox} ${T - 1}`, "none", accent, 2.2),
+        ));
+        put("body", lume("pulse", path(star(C + ox, T + 5, 4.8, 5), "#fff3a8", ink, 0.6), 0, "#fff3a8"));
       }
       // The headset: a slim band, an ear piece with LEDs and a boom mic.
       const span = side ? 0 : 52;
       const ey = ht + 46;
       const earX = side ? hx - side * 18 : hx - span;
-      put(
-        "flame",
-        (side
-          ? line(
-              `M${earX} ${ey - 6}Q${earX - side * 4} ${ht - 8} ${earX + side * 14} ${ht - 4}`,
-              "#f2f2f8",
-              2.4,
-            )
-          : line(
-              `M${hx - span} ${ey - 6}Q${hx - span} ${ht - 12} ${hx} ${ht - 12}Q${hx + span} ${ht - 12} ${hx + span} ${ey - 6}`,
-              "#f2f2f8",
-              2.4,
-            )) +
+      put("flame",
+        (side ? line(`M${earX} ${ey - 6}Q${earX - side * 4} ${ht - 8} ${earX + side * 14} ${ht - 4}`, "#f2f2f8", 2.4) : line(`M${hx - span} ${ey - 6}Q${hx - span} ${ht - 12} ${hx} ${ht - 12}Q${hx + span} ${ht - 12} ${hx + span} ${ey - 6}`, "#f2f2f8", 2.4)) +
           circle(earX, ey, 6.5, "#f2f2f8") +
-          [0, 1, 2]
-            .map((i) =>
-              lume(
-                "blink",
-                circle(earX - 2.5 + i * 2.5, ey, 0.9, pink, "none", 0),
-                i,
-                pink,
-              ),
-            )
-            .join("") +
+          [0, 1, 2].map((i) => lume("blink", circle(earX - 2.5 + i * 2.5, ey, 0.9, pink, "none", 0), i, pink)).join("") +
           // The boom mic curves in to the corner of the mouth.
-          (back
-            ? ""
-            : line(
-                `M${earX} ${ey + 5}Q${earX + (side || 1) * 2} ${ey + 22} ${earX + (side || 1) * 20} ${ey + 25}`,
-                "#f2f2f8",
-                1.6,
-              ) + circle(earX + (side || 1) * 21, ey + 25, 2.4, "#3a3a48")),
+          (back ? "" : line(`M${earX} ${ey + 5}Q${earX + (side || 1) * 2} ${ey + 22} ${earX + (side || 1) * 20} ${ey + 25}`, "#f2f2f8", 1.6) +
+            circle(earX + (side || 1) * 21, ey + 25, 2.4, "#3a3a48")),
       );
       // A big ribbon bow on the head, its edge catching the light.
       const bowX = side ? hx + side * 8 : hx + 24,
         bowY = ht + 4;
       const bow =
-        path(
-          `M${bowX} ${bowY}C${bowX - 6} ${bowY - 10} ${bowX - 16} ${bowY - 10} ${bowX - 16} ${bowY - 2}C${bowX - 16} ${bowY + 6} ${bowX - 6} ${bowY + 6} ${bowX} ${bowY}Z`,
-          pink,
-        ) +
-        path(
-          `M${bowX} ${bowY}C${bowX + 6} ${bowY - 10} ${bowX + 16} ${bowY - 10} ${bowX + 16} ${bowY - 2}C${bowX + 16} ${bowY + 6} ${bowX + 6} ${bowY + 6} ${bowX} ${bowY}Z`,
-          pink,
-        ) +
+        path(`M${bowX} ${bowY}C${bowX - 6} ${bowY - 10} ${bowX - 16} ${bowY - 10} ${bowX - 16} ${bowY - 2}C${bowX - 16} ${bowY + 6} ${bowX - 6} ${bowY + 6} ${bowX} ${bowY}Z`, pink) +
+        path(`M${bowX} ${bowY}C${bowX + 6} ${bowY - 10} ${bowX + 16} ${bowY - 10} ${bowX + 16} ${bowY - 2}C${bowX + 16} ${bowY + 6} ${bowX + 6} ${bowY + 6} ${bowX} ${bowY}Z`, pink) +
         circle(bowX, bowY, 3, "#ffd1e6");
-      put(
-        "flame",
-        bow + lume("twinkle", star(bowX + 11, bowY - 6, 2.2, 4), 3, "#ffffff"),
-      );
+      put("flame", bow + lume("twinkle", star(bowX + 11, bowY - 6, 2.2, 4), 3, "#ffffff"));
       break;
     }
     // ---- Hồn Việt: an áo dài top (stand collar, side closure, long front
@@ -1008,92 +441,36 @@ export function modernOutfit(
         gold = "#f2c14e",
         goldDark = "#a8823a";
       const lotus = (x: number, y: number, r: number) =>
-        path(
-          `M${x} ${y + r * 0.4}C${x - r * 0.35} ${y - r * 0.2} ${x - r * 0.2} ${y - r * 0.8} ${x} ${y - r}C${x + r * 0.2} ${y - r * 0.8} ${x + r * 0.35} ${y - r * 0.2} ${x} ${y + r * 0.4}Z`,
-          gold,
-          goldDark,
-          0.4,
-        ) +
-        path(
-          `M${x} ${y + r * 0.4}C${x - r * 0.9} ${y + r * 0.2} ${x - r} ${y - r * 0.5} ${x - r * 0.75} ${y - r * 0.55}C${x - r * 0.4} ${y - r * 0.3} ${x - r * 0.2} ${y} ${x} ${y + r * 0.4}Z`,
-          gold,
-          goldDark,
-          0.4,
-        ) +
-        path(
-          `M${x} ${y + r * 0.4}C${x + r * 0.9} ${y + r * 0.2} ${x + r} ${y - r * 0.5} ${x + r * 0.75} ${y - r * 0.55}C${x + r * 0.4} ${y - r * 0.3} ${x + r * 0.2} ${y} ${x} ${y + r * 0.4}Z`,
-          gold,
-          goldDark,
-          0.4,
-        );
+        path(`M${x} ${y + r * 0.4}C${x - r * 0.35} ${y - r * 0.2} ${x - r * 0.2} ${y - r * 0.8} ${x} ${y - r}C${x + r * 0.2} ${y - r * 0.8} ${x + r * 0.35} ${y - r * 0.2} ${x} ${y + r * 0.4}Z`, gold, goldDark, 0.4) +
+        path(`M${x} ${y + r * 0.4}C${x - r * 0.9} ${y + r * 0.2} ${x - r} ${y - r * 0.5} ${x - r * 0.75} ${y - r * 0.55}C${x - r * 0.4} ${y - r * 0.3} ${x - r * 0.2} ${y} ${x} ${y + r * 0.4}Z`, gold, goldDark, 0.4) +
+        path(`M${x} ${y + r * 0.4}C${x + r * 0.9} ${y + r * 0.2} ${x + r} ${y - r * 0.5} ${x + r * 0.75} ${y - r * 0.55}C${x + r * 0.4} ${y - r * 0.3} ${x + r * 0.2} ${y} ${x} ${y + r * 0.4}Z`, gold, goldDark, 0.4);
       if (back) {
         // Cut like the front, with the back panel (vạt sau) and its lotus.
         aoDaiBack(kit, silk);
-        put(
-          "body",
-          rect(C - 7, T - 3, 14, 5, 1.5, silk) +
-            drape(lume("pulse", lotus(C, B + 9, 4.2), 0, gold)),
-        );
+        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + drape(lume("pulse", lotus(C, B + 9, 4.2), 0, gold)));
       } else {
         const fx = C + ox;
-        put(
-          "body",
+        put("body",
           // The front panel (vạt trước) falls past the waist.
-          aoDaiPanel(
-            kit,
-            fx,
-            silk,
-            lume("pulse", lotus(fx, B + 9, 4.2), 1, gold),
-          ),
-          true,
-        );
-        put(
-          "body",
-          garment(
-            rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, silk, "none") +
-              // The side closure from the collar to the arm, with gold buttons.
-              line(
-                `M${fx + 2} ${T + 2}Q${fx + 8} ${T + 5} ${fx + 12} ${T + 11}`,
-                goldDark,
-                1,
-              ) +
-              [0, 1, 2]
-                .map((i) =>
-                  circle(
-                    fx + 4 + i * 3.6,
-                    T + 3.4 + i * 2.6,
-                    0.9,
-                    gold,
-                    goldDark,
-                    0.4,
-                  ),
-                )
-                .join("") +
-              // Gold lotus embroidery that glows warmly.
-              lume("pulse", lotus(fx - (side ? 0 : 4), T + 15, 6), 0, gold),
-          ),
-        );
+          aoDaiPanel(kit, fx, silk, lume("pulse", lotus(fx, B + 9, 4.2), 1, gold)), true);
+        put("body", garment(
+          rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, silk, "none") +
+            // The side closure from the collar to the arm, with gold buttons.
+            line(`M${fx + 2} ${T + 2}Q${fx + 8} ${T + 5} ${fx + 12} ${T + 11}`, goldDark, 1) +
+            [0, 1, 2].map((i) => circle(fx + 4 + i * 3.6, T + 3.4 + i * 2.6, 0.9, gold, goldDark, 0.4)).join("") +
+            // Gold lotus embroidery that glows warmly.
+            lume("pulse", lotus(fx - (side ? 0 : 4), T + 15, 6), 0, gold),
+        ));
         // The stand collar.
-        put(
-          "body",
-          rect(fx - 8, T - 4, 16, 6, 2, silk, ink, 0.9) +
-            line(`M${fx - 7} ${T - 2.6}H${fx + 7}`, gold, 0.8),
-        );
+        put("body", rect(fx - 8, T - 4, 16, 6, 2, silk, ink, 0.9) + line(`M${fx - 7} ${T - 2.6}H${fx + 7}`, gold, 0.8));
         // A Hội An lantern charm at the hip, flickering warmly.
         const lx = C + (side ? -side : 1) * (W + 3),
           ly = T + 18;
-        put(
-          "body",
+        put("body",
           line(`M${lx} ${ly - 6}V${ly - 2}`, goldDark, 0.8) +
-            lume(
-              "pulse",
-              `<ellipse cx="${lx}" cy="${ly + 3}" rx="3.6" ry="5" fill="#ff5a3a" stroke="${ink}" stroke-width="0.6"/>` +
-                line(`M${lx - 3.4} ${ly + 3}H${lx + 3.4}`, gold, 0.6),
-              2,
-              "#ffb347",
-            ) +
-            rect(lx - 2.2, ly - 2.4, 4.4, 1.4, 0.4, gold, goldDark, 0.3) +
-            rect(lx - 2.2, ly + 7.6, 4.4, 1.4, 0.4, gold, goldDark, 0.3) +
+            lume("pulse", `<ellipse cx="${lx}" cy="${ly + 3}" rx="3.6" ry="5" fill="#ff5a3a" stroke="${ink}" stroke-width="0.6"/>` +
+              line(`M${lx - 3.4} ${ly + 3}H${lx + 3.4}`, gold, 0.6), 2, "#ffb347") +
+            rect(lx - 2.2, ly - 2.4, 4.4, 1.4, 0.4, gold, goldDark, 0.3) + rect(lx - 2.2, ly + 7.6, 4.4, 1.4, 0.4, gold, goldDark, 0.3) +
             line(`M${lx} ${ly + 9}V${ly + 13}`, "#ff5a3a", 0.8),
         );
       }
@@ -1103,47 +480,18 @@ export function modernOutfit(
       const y = ht + 14,
         apex = y - 30;
       const hatX = hx + (side ? side * 2 : 0);
-      const ribs = [0.35, 0.6, 0.82]
-        .map((u) =>
-          line(
-            `M${hatX - w * u} ${apex + (y - apex) * u}Q${hatX} ${apex + (y - apex) * u + 4 * u} ${hatX + w * u} ${apex + (y - apex) * u}`,
-            "#b8955a",
-            0.7,
-          ),
-        )
-        .join("");
+      const ribs = [0.35, 0.6, 0.82].map((u) => line(`M${hatX - w * u} ${apex + (y - apex) * u}Q${hatX} ${apex + (y - apex) * u + 4 * u} ${hatX + w * u} ${apex + (y - apex) * u}`, "#b8955a", 0.7)).join("");
       const sunX = hatX,
         sunY = apex + (y - apex) * 0.62;
       const rays = Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2;
         return `M${sunX + Math.cos(a) * 2.6} ${sunY + Math.sin(a) * 1.4}L${sunX + Math.cos(a) * 6.5} ${sunY + Math.sin(a) * 3.4}`;
       }).join("");
-      put(
-        "flame",
-        path(
-          `M${hatX} ${apex}L${hatX + w} ${y}Q${hatX} ${y + 9} ${hatX - w} ${y}Z`,
-          "#f1d9a0",
-          "#8a6a3a",
-          1.1,
-        ) +
-          ribs +
-          (back
-            ? ""
-            : lume(
-                "pulse",
-                line(rays, gold, 0.9) +
-                  `<ellipse cx="${sunX}" cy="${sunY}" rx="2.4" ry="1.4" fill="${gold}"/>`,
-                0,
-                gold,
-              ) +
-              // The chin ribbon runs down the side of the head, off the face.
-              (side
-                ? ""
-                : line(
-                    `M${hatX - w * 0.94} ${y + 1}Q${hatX - w * 1.08} ${y + 22} ${hatX - w * 0.98} ${y + 38}`,
-                    silk,
-                    1.4,
-                  ))),
+      put("flame",
+        path(`M${hatX} ${apex}L${hatX + w} ${y}Q${hatX} ${y + 9} ${hatX - w} ${y}Z`, "#f1d9a0", "#8a6a3a", 1.1) + ribs +
+          (back ? "" : lume("pulse", line(rays, gold, 0.9) + `<ellipse cx="${sunX}" cy="${sunY}" rx="2.4" ry="1.4" fill="${gold}"/>`, 0, gold) +
+            // The chin ribbon runs down the side of the head, off the face.
+            (side ? "" : line(`M${hatX - w * 0.94} ${y + 1}Q${hatX - w * 1.08} ${y + 22} ${hatX - w * 0.98} ${y + 38}`, silk, 1.4))),
       );
       break;
     }
@@ -1154,123 +502,32 @@ export function modernOutfit(
         red = "#c8323a",
         cream = "#f7f1e1";
       if (back) {
-        put(
-          "scarf",
-          path(
-            `M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 2} ${B + 2}L${C - W - 2} ${B + 2}Z`,
-            navy,
-          ) +
-            path(star(C, T + 13, 7, 5), cream, ink, 0.7) +
-            [0, 1, 2, 3, 4, 5]
-              .map((i) =>
-                lume(
-                  "chase",
-                  circle(
-                    C - W + 2 + (i * (2 * W - 4)) / 5,
-                    B - 1,
-                    1.1,
-                    "#fff0b0",
-                    "none",
-                    0,
-                  ),
-                  i,
-                  "#fff0b0",
-                ),
-              )
-              .join(""),
-        );
+        put("scarf", path(`M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 2} ${B + 2}L${C - W - 2} ${B + 2}Z`, navy) +
+          path(star(C, T + 13, 7, 5), cream, ink, 0.7) +
+          [0, 1, 2, 3, 4, 5].map((i) => lume("chase", circle(C - W + 2 + i * (2 * W - 4) / 5, B - 1, 1.1, "#fff0b0", "none", 0), i, "#fff0b0")).join(""));
       } else {
-        put(
-          "body",
-          garment(
-            rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, navy, "none") +
-              // Striped ribbing at the hem and the neck.
-              [0, 1, 2]
-                .map((i) =>
-                  line(
-                    `M${L} ${B - 7 + i * 2.4}H${R}`,
-                    i % 2 ? cream : red,
-                    1.3,
-                  ),
-                )
-                .join("") +
-              (side
-                ? ""
-                : line(`M${C - 9} ${T}L${C} ${T + 9}L${C + 9} ${T}`, red, 2) +
-                  line(
-                    `M${C - 8} ${T + 2}L${C} ${T + 10}L${C + 8} ${T + 2}`,
-                    cream,
-                    0.9,
-                  )) +
-              // Snap buttons and the star patch, which twinkles.
-              (side
-                ? ""
-                : [0, 1, 2]
-                    .map((i) =>
-                      circle(C, T + 13 + i * 5, 0.9, cream, "none", 0),
-                    )
-                    .join("")) +
-              lume(
-                "twinkle",
-                path(
-                  star(C + (side ? side * 5 : -10), T + 15, 4.5, 5),
-                  cream,
-                  red,
-                  0.8,
-                ),
-                0,
-                "#ffffff",
-              ) +
-              // Marquee bulbs along the hem, lit in a running chase.
-              [0, 1, 2, 3, 4, 5]
-                .map((i) =>
-                  lume(
-                    "chase",
-                    circle(
-                      L + 3 + (i * (R - L - 6)) / 5,
-                      B - 1,
-                      1.1,
-                      "#fff0b0",
-                      "none",
-                      0,
-                    ),
-                    i,
-                    "#fff0b0",
-                  ),
-                )
-                .join(""),
-          ),
-        );
+        put("body", garment(
+          rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, navy, "none") +
+            // Striped ribbing at the hem and the neck.
+            [0, 1, 2].map((i) => line(`M${L} ${B - 7 + i * 2.4}H${R}`, i % 2 ? cream : red, 1.3)).join("") +
+            (side ? "" : line(`M${C - 9} ${T}L${C} ${T + 9}L${C + 9} ${T}`, red, 2) + line(`M${C - 8} ${T + 2}L${C} ${T + 10}L${C + 8} ${T + 2}`, cream, 0.9)) +
+            // Snap buttons and the star patch, which twinkles.
+            (side ? "" : [0, 1, 2].map((i) => circle(C, T + 13 + i * 5, 0.9, cream, "none", 0)).join("")) +
+            lume("twinkle", path(star(C + (side ? side * 5 : -10), T + 15, 4.5, 5), cream, red, 0.8), 0, "#ffffff") +
+            // Marquee bulbs along the hem, lit in a running chase.
+            [0, 1, 2, 3, 4, 5].map((i) => lume("chase", circle(L + 3 + i * (R - L - 6) / 5, B - 1, 1.1, "#fff0b0", "none", 0), i, "#fff0b0")).join(""),
+        ));
       }
       // A ball cap: crown, bill (turned to the side the champion faces) and
       // a star on the front that glows.
       const cw = side ? 30 : 36;
       const cy = ht + 18;
       const capX = hx + side * 2;
-      let cap =
-        path(
-          `M${capX - cw} ${cy}Q${capX - cw} ${cy - 26} ${capX} ${cy - 27}Q${capX + cw} ${cy - 26} ${capX + cw} ${cy}Z`,
-          navy,
-        ) +
-        line(`M${capX - cw + 3} ${cy - 2}H${capX + cw - 3}`, red, 2.2) +
-        circle(capX, cy - 26.5, 1.8, red);
-      if (side)
-        cap += path(
-          `M${capX + side * cw * 0.6} ${cy - 1}Q${capX + side * (cw + 18)} ${cy - 2} ${capX + side * (cw + 20)} ${cy + 4}Q${capX + side * cw * 0.8} ${cy + 5} ${capX + side * cw * 0.5} ${cy + 3}Z`,
-          red,
-        );
-      else if (!back)
-        cap += path(
-          `M${capX - cw + 4} ${cy}Q${capX} ${cy + 10} ${capX + cw - 4} ${cy}Q${capX} ${cy + 4} ${capX - cw + 4} ${cy}Z`,
-          red,
-        );
-      if (!back)
-        cap += lume(
-          "twinkle",
-          path(star(capX + side * 4, cy - 12, 6, 5), cream, "#d9cfb8", 0.6),
-          1,
-          "#ffffff",
-        );
+      let cap = path(`M${capX - cw} ${cy}Q${capX - cw} ${cy - 26} ${capX} ${cy - 27}Q${capX + cw} ${cy - 26} ${capX + cw} ${cy}Z`, navy) +
+        line(`M${capX - cw + 3} ${cy - 2}H${capX + cw - 3}`, red, 2.2) + circle(capX, cy - 26.5, 1.8, red);
+      if (side) cap += path(`M${capX + side * cw * 0.6} ${cy - 1}Q${capX + side * (cw + 18)} ${cy - 2} ${capX + side * (cw + 20)} ${cy + 4}Q${capX + side * cw * 0.8} ${cy + 5} ${capX + side * cw * 0.5} ${cy + 3}Z`, red);
+      else if (!back) cap += path(`M${capX - cw + 4} ${cy}Q${capX} ${cy + 10} ${capX + cw - 4} ${cy}Q${capX} ${cy + 4} ${capX - cw + 4} ${cy}Z`, red);
+      if (!back) cap += lume("twinkle", path(star(capX + side * 4, cy - 12, 6, 5), cream, "#d9cfb8", 0.6), 1, "#ffffff");
       put("flame", cap);
       break;
     }

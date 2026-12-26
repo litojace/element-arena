@@ -219,17 +219,10 @@ export function vanguardOutfit(
       put(
         "flame",
         back
-          ? l(
-              `M${hx - 25} ${hy + 17}Q${hx} ${hy + 10} ${hx + 25} ${hy + 17}`,
-              ivory,
-              4,
-            )
+          ? l(`M${hx - 25} ${hy + 17}Q${hx} ${hy + 10} ${hx + 25} ${hy + 17}`, ivory, 4)
           : side
-            ? l(
-                `M${hx - side * 22} ${hy + 17}Q${hx} ${hy + 11} ${hx + side * 28} ${hy + 15}`,
-                ivory,
-                4,
-              ) + hex(hx + side * 21, hy + 14, 5, 4, glow)
+            ? l(`M${hx - side * 22} ${hy + 17}Q${hx} ${hy + 11} ${hx + side * 28} ${hy + 15}`, ivory, 4) +
+              hex(hx + side * 21, hy + 14, 5, 4, glow)
             : l(
                 `M${hx - 25} ${hy + 17}L${hx - 8} ${hy + 12}M${hx + 8} ${hy + 12}L${hx + 25} ${hy + 17}`,
                 ivory,

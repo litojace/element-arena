@@ -23,10 +23,7 @@ export const RACING_ART: Record<string, SkinArt> = Object.fromEntries(
         palette: {},
         accessories: ["modern-racing"],
         replaces: modernReplaces("racing", id),
-        trail: {
-          kind: "dust",
-          colors: [0xe6e6ee, hexToNumber(r.suit), hexToNumber(r.stripe)],
-        },
+        trail: { kind: "dust", colors: [0xe6e6ee, hexToNumber(r.suit), hexToNumber(r.stripe)] },
         skill: hexToNumber(r.glow),
       } satisfies SkinArt,
     ];

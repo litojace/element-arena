@@ -43,7 +43,7 @@ export function cutBox(d: string) {
     ys: number[] = [];
   const tokens = d.match(/[MLQHVZ]|-?\d*\.?\d+/g) ?? [];
   let cmd = "M";
-  for (let i = 0; i < tokens.length;) {
+  for (let i = 0; i < tokens.length; ) {
     const t = tokens[i];
     if (/[MLQHVZ]/.test(t)) {
       cmd = t;
@@ -66,44 +66,32 @@ export function cutBox(d: string) {
   };
 }
 
-const isBulky = (id: CharacterId) =>
-  ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
+const isBulky = (id: CharacterId) => ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
 /** How much lower a long robe's embroidery is than a jacket's, at most. */
 const EMBROIDERY_DROP = 8;
 /** How far inside the head's edge a hairpin's blossom sits. */
 const PIN_IN = 3;
 /** How much further out and up it goes where wide-set eyes come under its strands. */
-const PIN_CLEAR: Partial<Record<CharacterId, readonly [number, number]>> = {
-  pangrove: [9, 4],
-};
+const PIN_CLEAR: Partial<Record<CharacterId, readonly [number, number]>> = { pangrove: [9, 4] };
 /** How much closer a pack sits to it in profile: its back slopes away under the head. */
 const PACK_IN = 11;
 /** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
 export function rareCloth(collection: RareCollection, id: CharacterId) {
-  if (collection === "moonlit-tea")
-    return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
-  if (collection === "astral-court")
-    return { cloth: "#161a36", trim: "#e6c46a" };
+  if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
+  if (collection === "astral-court") return { cloth: "#161a36", trim: "#e6c46a" };
   return null;
 }
 
 /** Wayfarer's field jacket: short, and without sleeves. */
-export const jacketCloth = (id: CharacterId) =>
-  isBulky(id) ? "#55704f" : "#5f7a52";
+export const jacketCloth = (id: CharacterId) => (isBulky(id) ? "#55704f" : "#5f7a52");
 
 /** Half its width in profile at most: a barrel is widest at the hips, not the shoulders. */
 const MANTLE_IN_PROFILE = 36;
 /** The Astral Court's shoulder mantle on a torso this wide. */
 export function mantleShape(torso: ReturnType<typeof cutBox>, dir: Facing) {
-  const C =
-      100 +
-      (dir === "left" ? -7 : dir === "right" ? 7 : 0) +
-      (torso.x0 + torso.x1) / 2,
+  const C = 100 + (dir === "left" ? -7 : dir === "right" ? 7 : 0) + (torso.x0 + torso.x1) / 2,
     past = (torso.x1 - torso.x0) / 2 + 9,
-    half =
-      dir === "left" || dir === "right"
-        ? Math.min(past, MANTLE_IN_PROFILE)
-        : past,
+    half = dir === "left" || dir === "right" ? Math.min(past, MANTLE_IN_PROFILE) : past,
     top = torso.y0 - 3;
   // The scalloped hem, from right to left.
   const hem = Array.from({ length: 6 }, (_, i) => {
@@ -161,37 +149,12 @@ export function rareFashion(
     });
   const path = (d: string, fill: string, stroke = ink, sw = 1.1) =>
     `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const line = (d: string, color: string, sw = 1.1) =>
-    path(d, "none", color, sw);
-  const circle = (
-    x: number,
-    y: number,
-    r: number,
-    fill: string,
-    stroke = ink,
-    sw = 0.8,
-  ) =>
+  const line = (d: string, color: string, sw = 1.1) => path(d, "none", color, sw);
+  const circle = (x: number, y: number, r: number, fill: string, stroke = ink, sw = 0.8) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const ellipse = (
-    x: number,
-    y: number,
-    rx: number,
-    ry: number,
-    fill: string,
-    stroke = ink,
-    sw = 1,
-  ) =>
+  const ellipse = (x: number, y: number, rx: number, ry: number, fill: string, stroke = ink, sw = 1) =>
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  const rect = (
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-    fill: string,
-    stroke = ink,
-    sw = 1.1,
-  ) =>
+  const rect = (x: number, y: number, w: number, h: number, r: number, fill: string, stroke = ink, sw = 1.1) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
   const star = (x: number, y: number, r: number, fill: string) =>
     path(
@@ -201,14 +164,8 @@ export function rareFashion(
     );
   // The torso garment, clipped to the champion's own cut.
   const clipId = `rare-${collection}-${id}-${dir}`;
-  const { line: open, seam } = garmentLine(
-    id,
-    dir,
-    cut,
-    robe ? "sewn" : "bare",
-  );
-  const onCut = (svg: string) =>
-    svg.replace("<path", `<path transform="translate(${bx} 0)"`);
+  const { line: open, seam } = garmentLine(id, dir, cut, robe ? "sewn" : "bare");
+  const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
   // A garment shorter than the cut ends at `hemY`: on a redesigned body its line
   // stops there too, instead of going on across the belly.
   const torso = (svg: string, hemY?: number) => {
@@ -253,11 +210,7 @@ export function rareFashion(
       // the head from the front; from behind the whole pack covers the back.
       const roll = (x0: number, x1: number, y: number) =>
         rect(x0, y - 6, x1 - x0, 12, 6, bedroll) +
-        [0.22, 0.78]
-          .map((k) =>
-            line(`M${x0 + (x1 - x0) * k} ${y - 6}V${y + 6}`, leather, 2.2),
-          )
-          .join("") +
+        [0.22, 0.78].map((k) => line(`M${x0 + (x1 - x0) * k} ${y - 6}V${y + 6}`, leather, 2.2)).join("") +
         line(`M${x0 + 4} ${y}H${x1 - 4}`, stripe, 0.9) +
         ellipse(x0 + 2.5, y, 2.5, 6, "#9a4330", ink, 0.8) +
         ellipse(x1 - 2.5, y, 2.5, 6, "#9a4330", ink, 0.8);
@@ -265,10 +218,7 @@ export function rareFashion(
         put(
           backPart,
           rect(C - 19, T - 3, 38, B - T - 4, 6, "#8a6038") +
-            path(
-              `M${C - 19} ${T + 2}H${C + 19}V${T + 12}Q${C} ${T + 17} ${C - 19} ${T + 12}Z`,
-              "#a3714a",
-            ) +
+            path(`M${C - 19} ${T + 2}H${C + 19}V${T + 12}Q${C} ${T + 17} ${C - 19} ${T + 12}Z`, "#a3714a") +
             rect(C - 3, T + 11, 6, 6, 1, "#e2c36f", ink, 0.7) +
             rect(C - 13, T + 21, 26, 10, 3, "#7a5530") +
             roll(C - 27, C + 27, T - 6),
@@ -278,43 +228,18 @@ export function rareFashion(
         // Against a wide body's fur, its strap over the shoulder and back under the arm.
         const snug = redesignOf(id)?.girth ? PACK_IN : 0;
         const px = C - side * (W + 6 - snug);
-        put(
-          "body",
-          rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") +
-            roll(px - 9, px + 9, T - 7) +
-            rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"),
-          true,
-        );
+        put("body", rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") + roll(px - 9, px + 9, T - 7) + rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"), true);
         if (snug) {
           const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 17} ${T + 18} ${C - side * 2} ${T + 32}`;
-          put(
-            "body",
-            line(strap, ink, 5.4) +
-              line(strap, leather, 3.4) +
-              line(strap, "#a3714a", 1),
-          );
+          put("body", line(strap, ink, 5.4) + line(strap, leather, 3.4) + line(strap, "#a3714a", 1));
         }
       } else {
-        put(
-          "body",
-          roll(head.cx - 55, head.cx + 55, T - 6) +
-            rect(L - 5, T - 4, 7, 22, 3, "#8a6038") +
-            rect(R - 2, T - 4, 7, 22, 3, "#8a6038"),
-          true,
-        );
+        put("body", roll(head.cx - 55, head.cx + 55, T - 6) + rect(L - 5, T - 4, 7, 22, 3, "#8a6038") + rect(R - 2, T - 4, 7, 22, 3, "#8a6038"), true);
       }
       // Satchel at the hip, on its strap.
       if (!back) {
         const sx = side ? C + side * (W - 4) : R - 3;
-        put(
-          "body",
-          rect(sx - 6, hemY - 1, 12, 10, 3, "#9b6a3e") +
-            path(
-              `M${sx - 6} ${hemY + 1}H${sx + 6}V${hemY + 5}Q${sx} ${hemY + 8} ${sx - 6} ${hemY + 5}Z`,
-              "#b9844f",
-            ) +
-            circle(sx, hemY + 5, 1.2, "#e2c36f", ink, 0.5),
-        );
+        put("body", rect(sx - 6, hemY - 1, 12, 10, 3, "#9b6a3e") + path(`M${sx - 6} ${hemY + 1}H${sx + 6}V${hemY + 5}Q${sx} ${hemY + 8} ${sx - 6} ${hemY + 5}Z`, "#b9844f") + circle(sx, hemY + 5, 1.2, "#e2c36f", ink, 0.5));
       }
       // Neckerchief: a knot under the chin with tails that fly to one side.
       const ky = T + 2,
@@ -323,23 +248,11 @@ export function rareFashion(
       put(
         back ? "scarf" : "body",
         back
-          ? path(
-              `M${C - 12} ${ky - 2}L${C + 12} ${ky - 2}L${C} ${ky + 12}Z`,
-              kerchief,
-            )
-          : path(
-              `M${C - 13} ${ky - 3}Q${C} ${ky + 4} ${C + 13} ${ky - 3}L${C + 9} ${ky + 3}Q${C} ${ky + 8} ${C - 9} ${ky + 3}Z`,
-              kerchief,
-            ) +
+          ? path(`M${C - 12} ${ky - 2}L${C + 12} ${ky - 2}L${C} ${ky + 12}Z`, kerchief)
+          : path(`M${C - 13} ${ky - 3}Q${C} ${ky + 4} ${C + 13} ${ky - 3}L${C + 9} ${ky + 3}Q${C} ${ky + 8} ${C - 9} ${ky + 3}Z`, kerchief) +
               circle(kx, ky + 3, 3, "#b33a2d") +
-              path(
-                `M${kx} ${ky + 4}q${tail * 8} 2 ${tail * 13} 9l${-tail * 4} 2q${-tail * 4} -6 ${-tail * 9} -8Z`,
-                kerchief,
-              ) +
-              path(
-                `M${kx} ${ky + 4}q${tail * 3} 6 ${tail * 4} 13l${-tail * 4} 0q0 -7 ${-tail * 2} -11Z`,
-                "#e05a48",
-              ),
+              path(`M${kx} ${ky + 4}q${tail * 8} 2 ${tail * 13} 9l${-tail * 4} 2q${-tail * 4} -6 ${-tail * 9} -8Z`, kerchief) +
+              path(`M${kx} ${ky + 4}q${tail * 3} 6 ${tail * 4} 13l${-tail * 4} 0q0 -7 ${-tail * 2} -11Z`, "#e05a48"),
       );
       break;
     }
@@ -357,88 +270,31 @@ export function rareFashion(
           (back
             ? line(`M${C} ${T}V${obiY - 5}`, "#33406e", 1)
             : side
-              ? path(
-                  `M${C + side * 2} ${T - 1}L${C + side * 9} ${obiY - 4}`,
-                  "none",
-                  collar,
-                  2.6,
-                )
-              : path(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, "none", collar, 3) +
-                path(
-                  `M${R - 3} ${T}L${C + 2} ${obiY - 6}`,
-                  "none",
-                  collar,
-                  2.4,
-                ) +
-                line(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, ink, 0.6)) +
+              ? path(`M${C + side * 2} ${T - 1}L${C + side * 9} ${obiY - 4}`, "none", collar, 2.6)
+              : path(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, "none", collar, 3) + path(`M${R - 3} ${T}L${C + 2} ${obiY - 6}`, "none", collar, 2.4) + line(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, ink, 0.6)) +
           // A blossom on the silk.
-          (back
-            ? ""
-            : [0, 1, 2, 3, 4]
-                .map((i) =>
-                  circle(
-                    bloomX + Math.cos(i * 1.256) * 2.2,
-                    B - 7 + low + Math.sin(i * 1.256) * 2.2,
-                    1.5,
-                    lining,
-                    "none",
-                  ),
-                )
-                .join("")) +
+          (back ? "" : [0, 1, 2, 3, 4].map((i) => circle(bloomX + Math.cos(i * 1.256) * 2.2, B - 7 + low + Math.sin(i * 1.256) * 2.2, 1.5, lining, "none")).join("")) +
           rect(clothL, obiY - 4.5, clothW, 9, 0, obi) +
           line(`M${clothL + 2} ${obiY}H${clothL + clothW - 2}`, cord, 1.1) +
-          circle(
-            back ? C : C + (side ? side * 4 : 0),
-            obiY,
-            1.6,
-            cord,
-            ink,
-            0.5,
-          ),
+          circle(back ? C : C + (side ? side * 4 : 0), obiY, 1.6, cord, ink, 0.5),
       );
       // Furisode sleeves: long drapes that hang from under the arms and flare
       // out past them, lined in pink, rounded at the bottom. A redesigned
       // champion wears its sleeves on its arms (sleeves.ts).
       if (!redesignOf(id)) {
         const sleeve = (x: number, s: number) =>
-          path(
-            `M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`,
-            silk,
-          ) +
-          path(
-            `M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`,
-            lining,
-            ink,
-            0.6,
-          ) +
+          path(`M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`, silk) +
+          path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
           line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
-        put(
-          "body",
-          side
-            ? sleeve(C + side * (W - 9), side)
-            : sleeve(L + 1, -1) + sleeve(R - 1, 1),
-          true,
-        );
+        put("body", side ? sleeve(C + side * (W - 9), side) : sleeve(L + 1, -1) + sleeve(R - 1, 1), true);
       }
       // The butterfly bow: its wings past the waist from the front, the whole
       // bow across the back, beside the back in profile.
       const bow = (x: number, y: number, k: number) =>
-        path(
-          `M${x} ${y}q${-14 * k} ${-12 * k} ${-17 * k} ${-2 * k}q${2 * k} ${9 * k} ${17 * k} ${2 * k}Z`,
-          obi,
-        ) +
-        path(
-          `M${x} ${y}q${14 * k} ${-12 * k} ${17 * k} ${-2 * k}q${-2 * k} ${9 * k} ${-17 * k} ${2 * k}Z`,
-          obi,
-        ) +
-        path(
-          `M${x - 2} ${y + 1}l${-5 * k} ${13 * k}l${4 * k} 0l${2 * k} ${-11 * k}Z`,
-          "#d4688a",
-        ) +
-        path(
-          `M${x + 2} ${y + 1}l${5 * k} ${13 * k}l${-4 * k} 0l${-2 * k} ${-11 * k}Z`,
-          "#d4688a",
-        ) +
+        path(`M${x} ${y}q${-14 * k} ${-12 * k} ${-17 * k} ${-2 * k}q${2 * k} ${9 * k} ${17 * k} ${2 * k}Z`, obi) +
+        path(`M${x} ${y}q${14 * k} ${-12 * k} ${17 * k} ${-2 * k}q${-2 * k} ${9 * k} ${-17 * k} ${2 * k}Z`, obi) +
+        path(`M${x - 2} ${y + 1}l${-5 * k} ${13 * k}l${4 * k} 0l${2 * k} ${-11 * k}Z`, "#d4688a") +
+        path(`M${x + 2} ${y + 1}l${5 * k} ${13 * k}l${-4 * k} 0l${-2 * k} ${-11 * k}Z`, "#d4688a") +
         rect(x - 3.5 * k, y - 4 * k, 7 * k, 8 * k, 2, "#f4a3bc");
       if (back) put(backPart, bow(C, obiY, 1.25));
       else if (side) put("body", bow(C - side * (W + 3), obiY, 0.8));
@@ -456,32 +312,14 @@ export function rareFashion(
         kx = Math.min(Math.max(kx, left + PIN_IN), right - PIN_IN);
       }
       const blossom = (x: number, y: number, r: number, c: string) =>
-        [0, 1, 2, 3, 4]
-          .map((i) =>
-            circle(
-              x + Math.cos(i * 1.256 - 1.57) * r * 0.62,
-              y + Math.sin(i * 1.256 - 1.57) * r * 0.62,
-              r * 0.55,
-              c,
-              ink,
-              0.5,
-            ),
-          )
-          .join("") + circle(x, y, r * 0.3, cord, "none");
+        [0, 1, 2, 3, 4].map((i) => circle(x + Math.cos(i * 1.256 - 1.57) * r * 0.62, y + Math.sin(i * 1.256 - 1.57) * r * 0.62, r * 0.55, c, ink, 0.5)).join("") + circle(x, y, r * 0.3, cord, "none");
       put(
         "flame",
         line(`M${kx - ks * 3} ${ky + 2}l${-ks * 9} ${-7}`, "#7a4e2c", 1.6) +
           [-1, 0, 1]
             .map((k) => {
               const sx = kx + k * 4 * ks;
-              return (
-                line(
-                  `M${sx} ${ky + 3}V${ky + 16 + Math.abs(k) * -3}`,
-                  cord,
-                  0.6,
-                ) +
-                circle(sx, ky + 17 + Math.abs(k) * -3, 1.2, lining, ink, 0.4)
-              );
+              return line(`M${sx} ${ky + 3}V${ky + 16 + Math.abs(k) * -3}`, cord, 0.6) + circle(sx, ky + 17 + Math.abs(k) * -3, 1.2, lining, ink, 0.4);
             })
             .join("") +
           blossom(kx, ky, 6.5, lining) +
@@ -498,13 +336,8 @@ export function rareFashion(
       torso(
         rect(clothL, T - 2, clothW, B + hem - T + 4, 0, velvet, "none") +
           (back
-            ? line(
-                `M${C - 6} ${T + 4}L${C} ${B + hem}L${C + 6} ${T + 4}`,
-                gold,
-                0.9,
-              )
-            : line(`M${C + (side * 4 || -2)} ${T}V${B + hem}`, gold, 1.4) +
-              (side ? "" : line(`M${C + 2} ${T}V${B + hem}`, gold, 1.4))) +
+            ? line(`M${C - 6} ${T + 4}L${C} ${B + hem}L${C + 6} ${T + 4}`, gold, 0.9)
+            : line(`M${C + (side * 4 || -2)} ${T}V${B + hem}`, gold, 1.4) + (side ? "" : line(`M${C + 2} ${T}V${B + hem}`, gold, 1.4))) +
           line(`M${L - hem} ${B + hem - 2}H${R + hem}`, gold, 1.6) +
           [
             [L + 6, T + 10],
@@ -521,42 +354,17 @@ export function rareFashion(
       put(
         backPart,
         path(mantlePath, mantle) +
-          path(
-            `M${C - mW + 2} ${mY + 12}Q${C} ${mY + 17} ${C + mW - 2} ${mY + 12}`,
-            "none",
-            gold,
-            1.2,
-          ) +
-          [0.25, 0.5, 0.75]
-            .map((k) =>
-              star(
-                C - mW + mW * 2 * k,
-                mY + 7 + (k === 0.5 ? 1 : 0),
-                1.5,
-                pale,
-              ),
-            )
-            .join("") +
+          path(`M${C - mW + 2} ${mY + 12}Q${C} ${mY + 17} ${C + mW - 2} ${mY + 12}`, "none", gold, 1.2) +
+          [0.25, 0.5, 0.75].map((k) => star(C - mW + mW * 2 * k, mY + 7 + (k === 0.5 ? 1 : 0), 1.5, pale)).join("") +
           (side
             ? ""
             : [-1, 1]
-                .map(
-                  (s) =>
-                    ellipse(C + s * (mW - 3), mY + 5, 5.5, 3.5, gold) +
-                    [0, 1, 2]
-                      .map((i) =>
-                        line(
-                          `M${C + s * (mW - 6 + i * 3)} ${mY + 8}v4`,
-                          gold,
-                          0.9,
-                        ),
-                      )
-                      .join(""),
+                .map((s) =>
+                  ellipse(C + s * (mW - 3), mY + 5, 5.5, 3.5, gold) +
+                  [0, 1, 2].map((i) => line(`M${C + s * (mW - 6 + i * 3)} ${mY + 8}v4`, gold, 0.9)).join(""),
                 )
                 .join("")) +
-          (back
-            ? ""
-            : circle(side ? C + side * 5 : C, mY + 3, 2.6, "#7fb6ff", gold, 1)),
+          (back ? "" : circle(side ? C + side * 5 : C, mY + 3, 2.6, "#7fb6ff", gold, 1)),
       );
       // A circlet of stars floats over the head, tilted toward the viewer.
       const cy = haloHeight(id, Math.max(10, head.top - 9)),
@@ -566,24 +374,11 @@ export function rareFashion(
         "flame",
         // Over a redesigned champion's pale ears in profile: a dark line under the gold.
         (redesignOf(id) ? ellipse(head.cx, cy, rx, ry, "none", ink, 3.2) : "") +
-          ellipse(
-            head.cx,
-            cy,
-            rx,
-            ry,
-            "none",
-            gold,
-            redesignOf(id) ? 1.9 : 1.4,
-          ) +
+          ellipse(head.cx, cy, rx, ry, "none", gold, redesignOf(id) ? 1.9 : 1.4) +
           ellipse(head.cx, cy, rx, ry, "none", "#fff3c4", 0.5) +
           Array.from({ length: 5 }, (_, i) => {
             const a = Math.PI * (0.15 + (i / 4) * 0.7);
-            return star(
-              head.cx + Math.cos(a) * rx * (i % 2 ? 1 : 0.98),
-              cy + Math.sin(a) * ry,
-              i === 2 ? 3.6 : 2.2,
-              i === 2 ? "#fff3c4" : gold,
-            );
+            return star(head.cx + Math.cos(a) * rx * (i % 2 ? 1 : 0.98), cy + Math.sin(a) * ry, i === 2 ? 3.6 : 2.2, i === 2 ? "#fff3c4" : gold);
           }).join(""),
       );
       break;

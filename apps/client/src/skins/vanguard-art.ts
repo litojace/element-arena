@@ -203,11 +203,7 @@ export const VANGUARD_ART: Record<string, SkinArt> = Object.fromEntries(
     return [
       `${id}-nova-vanguard`,
       {
-        palette: legendPalette(
-          id,
-          VANGUARD_TINTS[id],
-          LEGEND_SECOND["nova-vanguard"][id],
-        ),
+        palette: legendPalette(id, VANGUARD_TINTS[id], LEGEND_SECOND["nova-vanguard"][id]),
         accessories: ["modern-vanguard"],
         replaces: vanguardReplaces(id),
         trail: {
@@ -228,13 +224,9 @@ export const VANGUARD_ART: Record<string, SkinArt> = Object.fromEntries(
         vanguard: id,
         signature: `${id}-nova-vanguard`,
         // Takes off the held piece its design re-forges (legend-details).
-        ...(id === "tidefin" || id === "pyranda" || id === "duskveil"
-          ? { heldOff: true }
-          : {}),
+        ...(id === "tidefin" || id === "pyranda" || id === "duskveil" ? { heldOff: true } : {}),
         // Astrabun's mallet becomes a comet staff (legend-details-vanguard.ts).
-        ...(id === "astrabun"
-          ? { weapon: { handle: "#9fb4d0", head: "#1c2850", covered: "head" } }
-          : {}),
+        ...(id === "astrabun" ? { weapon: { handle: "#9fb4d0", head: "#1c2850", covered: "head" } } : {}),
       } satisfies SkinArt,
     ];
   }),
