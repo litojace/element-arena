@@ -51,6 +51,8 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     bulldozer: null,
   },
   snowflake: {
+    "astral-court": [0, 8],
+    "cryo-unit": [0, 5],
     "hero-squad": [0, 4],
     "sky-pirates": [0, 3],
     "abyssal-expedition": [0, 9],
@@ -78,6 +80,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
   crystal: { "hon-viet": null, "rainy-day": null, "world-shell": [0, -2] },
   // Under a coat or a pack only the last one's foot would peep out.
   plates: {
+    "astral-court": null,
     wayfarer: null,
     "abyssal-expedition": null,
     "nova-vanguard": null,
