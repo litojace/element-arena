@@ -15,15 +15,19 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import { fireStripes } from "./fire-stripes";
 
 /**
  * Stars & Stripes' victory: shells that open as five-pointed stars at the
  * winner's sides, under the name and the health bar, and weep gold: a red one
- * at the left, a blue one at the right, then a small white one under each.
+ * at the left, a blue one at the right, then a small white one past each. Then
+ * the stripes: five trails of fire, red and white, fly in behind the winner
+ * from one side to the other and wave there like a flag (fire-stripes.ts).
  *
- * Seconds: they open at 0.3, 0.48, 0.64 and 0.86; the last ember is out by 1.9.
+ * Seconds: the stars open at 0.3, 0.44, 0.6 and 0.74, the stripes fly in
+ * 0.95 to 1.4 and burn out after their heads by 2.55.
  */
-const LENGTH = 1.9;
+const LENGTH = 2.6;
 
 const RED: EmberTone = { ink: 0x5e0f22, base: 0xf0384e, lit: 0xffc0b8 };
 const BLUE: EmberTone = { ink: 0x14235e, base: 0x4a7cf0, lit: 0xd0e2ff };
@@ -43,33 +47,33 @@ interface Shell {
 }
 const SHELLS: Shell[] = [
   {
-    at: { x: -56, y: -74 },
+    at: { x: -72, y: -68 },
     opens: 0.3,
-    r: 32,
+    r: 36,
     tone: RED,
     heart: WHITE,
     sparks: GOLD,
   },
   {
-    at: { x: 56, y: -74 },
-    opens: 0.48,
-    r: 32,
+    at: { x: 72, y: -68 },
+    opens: 0.44,
+    r: 36,
     tone: BLUE,
     heart: WHITE,
     sparks: GOLD,
   },
   {
-    at: { x: -60, y: -24 },
-    opens: 0.64,
-    r: 19,
+    at: { x: -116, y: -34 },
+    opens: 0.6,
+    r: 21,
     tone: WHITE,
     heart: RED,
     sparks: WHITE,
   },
   {
-    at: { x: 60, y: -22 },
-    opens: 0.86,
-    r: 19,
+    at: { x: 116, y: -33 },
+    opens: 0.74,
+    r: 21,
     tone: WHITE,
     heart: BLUE,
     sparks: WHITE,
@@ -77,7 +81,7 @@ const SHELLS: Shell[] = [
 ];
 /** How long a shell climbs, and how long it burns. */
 const CLIMB = 0.28,
-  BURN = 1.02;
+  BURN = 1.75;
 
 /** The corners of a five-pointed star of radius 1, point up. */
 const CORNERS: Pt[] = Array.from({ length: 10 }, (_, i) => {
@@ -108,8 +112,8 @@ function outline(
 
 /** The shell `k` of the way through its burn: a star that opens and weeps. */
 function burst(g: G, s: Stage, o: Shell, k: number, plain: boolean) {
-  const a = smoothstep(0, 0.06, k) * (1 - smoothstep(0.62, 1, k)),
-    r = o.r * easeOut(Math.min(1, k * 2.4)),
+  const a = smoothstep(0, 0.06, k) * (1 - smoothstep(0.76, 1, k)),
+    r = o.r * easeOut(Math.min(1, k * 4.2)),
     sink = 6 * k * k,
     star = (d: number) =>
       CORNERS.map((p) => ({
@@ -144,7 +148,7 @@ function burst(g: G, s: Stage, o: Shell, k: number, plain: boolean) {
   // The light inside it.
   g.fillStyle(
     o.tone.base,
-    0.42 * a * (1 - smoothstep(0.35, 0.95, k)),
+    0.42 * a * (1 - smoothstep(0.6, 0.98, k)),
   ).fillPoints(rim.map(s.at), true);
   outline(g, s, rim, o.r * 0.1, o.tone, a);
   outline(g, s, star(r * 0.46), o.r * 0.07, o.heart, a);
@@ -193,11 +197,12 @@ function climb(g: G, s: Stage, o: Shell, t: number, plain: boolean) {
 
 export const STAR_SHELLS: DrawnVictory = {
   length: LENGTH,
-  // The last of the four is open, and the first still bright.
-  still: 1.06,
-  reach: { w: 202, h: 124, feet: 0.78 },
+  // The stripes are across, and all four stars still bright.
+  still: 1.45,
+  reach: { w: 300, h: 132, feet: 0.86 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc);
+    fireStripes(under, s, t, plain);
     for (const o of SHELLS) {
       climb(under, s, o, t, plain);
       const k = span(t, o.opens, o.opens + BURN);

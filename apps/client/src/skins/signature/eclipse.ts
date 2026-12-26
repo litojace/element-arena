@@ -15,11 +15,12 @@ import {
 import type { DrawnVictory } from "./victory";
 
 /**
- * Eclipse finale (level 85): a sun comes up at the winner's side, and the
+ * Eclipse finale (level 85): a great sun comes up behind the winner, and the
  * moon slides across it. The sunlight on the floor narrows to crescents, as
  * it does under a tree in a real eclipse, and goes out; the corona opens in
- * long silk streamers, and the last bead of sun sits on the rim like a
- * diamond on a ring. Then the moon slides on and the light comes back.
+ * long silk streamers to both sides over a sunset all round the horizon, as
+ * totality has, and the last bead of sun sits on the rim like a diamond on a
+ * ring. Then the moon slides on and the light comes back.
  *
  * Seconds: the sun 0–0.3, the moon across 0.22–0.68, total 0.68–1.75 with
  * the diamond at 0.7–1.15, the sun again 1.75–2.5, all of it fades 2.5–3.
@@ -43,30 +44,32 @@ const MOON = {
 };
 const CORONA = { edge: 0x3d4384, far: 0x93a4f0, mid: 0xffdf9c, near: 0xfffdf2 };
 const DUSK = 0x1a1f45;
+const NIGHTFALL = 0x10132f;
+const HORIZON = { far: 0xc2456e, near: 0xffa24a };
 
 /** The sun's middle and how big it is; the moon hides just all of it. */
-const AT: Pt = { x: -92, y: -82 };
-const R = 40;
+const AT: Pt = { x: 0, y: -60 };
+const R = 52;
 
 /**
  * The corona's streamers: which way, how long, how wide. Long ones to both
  * sides, short fine ones at the poles, as the real one has; none is as long
- * as the next, and the longest reaches behind the winner.
+ * as the next.
  */
 const STREAMERS = [
-  { turn: -0.12, long: 118, wide: 0.41 },
-  { turn: 0.32, long: 82, wide: 0.32 },
-  { turn: -0.62, long: 74, wide: 0.35 },
-  { turn: -1.12, long: 46, wide: 0.3 },
-  { turn: -1.52, long: 36, wide: 0.22 },
-  { turn: -1.9, long: 44, wide: 0.27 },
-  { turn: -2.4, long: 56, wide: 0.36 },
-  { turn: -2.9, long: 60, wide: 0.38 },
-  { turn: 2.86, long: 58, wide: 0.34 },
-  { turn: 2.36, long: 46, wide: 0.32 },
-  { turn: 1.86, long: 32, wide: 0.24 },
-  { turn: 1.4, long: 28, wide: 0.22 },
-  { turn: 0.86, long: 42, wide: 0.3 },
+  { turn: -0.1, long: 112, wide: 0.36 },
+  { turn: 0.26, long: 90, wide: 0.27 },
+  { turn: -0.48, long: 92, wide: 0.31 },
+  { turn: -0.86, long: 50, wide: 0.26 },
+  { turn: -1.2, long: 30, wide: 0.21 },
+  { turn: -1.55, long: 21, wide: 0.2 },
+  { turn: -1.9, long: 27, wide: 0.21 },
+  { turn: -2.26, long: 48, wide: 0.26 },
+  { turn: -2.64, long: 78, wide: 0.31 },
+  { turn: -3.0, long: 108, wide: 0.36 },
+  { turn: 2.9, long: 96, wide: 0.29 },
+  { turn: 2.56, long: 50, wide: 0.24 },
+  { turn: 0.6, long: 46, wide: 0.24 },
 ];
 function corona(
   g: G,
@@ -193,16 +196,16 @@ function diamond(g: G, s: Stage, t: number, a: number) {
       y: AT.y + Math.sin(b) * (R + 1),
     });
   for (const [r, alpha] of [
-    [17, 0.16],
-    [12, 0.26],
-    [8, 0.45],
+    [22, 0.16],
+    [16, 0.26],
+    [10, 0.45],
   ])
     disc(g.fillStyle(CORONA.near, alpha * a * k), p.x, p.y, r * s.u);
   cutStar(
     g,
     p.x,
     p.y,
-    21 * k * s.u,
+    27 * k * s.u,
     { ink: 0xd9973a, lit: 0xffffff, shade: 0xffe9b0 },
     a * Math.min(1, k * 2),
     0.35 * (t - TOTAL[0]),
@@ -252,16 +255,46 @@ function specks(
   }
 }
 
-/** Stars come out round it while it is dark. */
+/** The sky it hangs in goes dark: deep behind the moon, without an edge. */
+function nightfall(g: G, s: Stage, dark: number, a: number, steps: number) {
+  if (dark <= 0 || a <= 0) return;
+  const c = s.at({ x: 0, y: -70 });
+  for (let i = 0; i < steps; i++) {
+    const far = i / (steps - 1),
+      k = 1 - 0.66 * far;
+    // Each ring inward adds more, so the outermost can't be made out.
+    g.fillStyle(NIGHTFALL, ((0.25 + 2 * far) * a * dark) / steps);
+    g.fillEllipse(c.x, c.y, 372 * k * s.u, 176 * k * s.u, 30);
+  }
+}
+/** Sunset all round the horizon while the sun is hidden overhead. */
+function horizon(g: G, s: Stage, dark: number, a: number, steps: number) {
+  if (dark <= 0 || a <= 0) return;
+  const c = s.at({ x: 0, y: -5 });
+  for (const [tone, w, h, alpha] of [
+    [HORIZON.far, 356, 62, 0.5],
+    [HORIZON.near, 330, 30, 0.6],
+  ] as const) {
+    g.fillStyle(tone, (alpha * a * dark) / steps);
+    for (let i = 0; i < steps; i++) {
+      const k = 1 - i / (steps + 1);
+      g.fillEllipse(c.x, c.y, w * mix(0.6, 1, k) * s.u, h * k * s.u, 26);
+    }
+  }
+}
+
+/** Stars come out on both sides of it while it is dark. */
 const NIGHT = [
-  { x: 96, y: -138, r: 7 },
-  { x: 132, y: -112, r: 5 },
-  { x: 110, y: -92, r: 3.4 },
-  { x: 148, y: -146, r: 3.8 },
-  { x: 154, y: -78, r: 6.4 },
-  { x: 126, y: -58, r: 4.2 },
-  { x: 90, y: -66, r: 5.4 },
-  { x: 150, y: -40, r: 3.6 },
+  { x: 118, y: -128, r: 7.4 },
+  { x: -124, y: -122, r: 6.6 },
+  { x: 152, y: -104, r: 5 },
+  { x: -156, y: -96, r: 4.6 },
+  { x: 96, y: -108, r: 3.8 },
+  { x: -98, y: -138, r: 4 },
+  { x: 160, y: -140, r: 4.2 },
+  { x: -164, y: -132, r: 5.4 },
+  { x: 164, y: -36, r: 4.4 },
+  { x: -160, y: -34, r: 4 },
 ];
 function stars(
   g: G,
@@ -289,7 +322,7 @@ function stars(
 export const ECLIPSE: DrawnVictory = {
   length: LENGTH,
   still: 0.92,
-  reach: { w: 384, h: 224, feet: 0.6 },
+  reach: { w: 384, h: 234, feet: 0.6 },
   draw(under, x, y, sc, t, flat = BATTLE_GROUND_FLAT, plain = false) {
     const s = stageAt(x, y, sc),
       a = Math.min(1, t * 8) * (1 - smoothstep(2.5, LENGTH, t)),
@@ -297,7 +330,7 @@ export const ECLIPSE: DrawnVictory = {
       /** The moon comes from the right, stops, and leaves to the left. */
       come = 1 - easeOut(span(t, 0.22, TOTAL[0])),
       go = smoothstep(TOTAL[1], 2.6, t),
-      from = come > 0 ? come * 98 : -go * 54,
+      from = come > 0 ? come * 132 : -go * 80,
       bite = Math.abs(from) / R,
       dark = 1 - smoothstep(0, 0.75, bite),
       steps = plain ? 6 : 16;
@@ -306,7 +339,7 @@ export const ECLIPSE: DrawnVictory = {
     softPool(
       under,
       s,
-      { x: 0, y: 2, w: 330, flat },
+      { x: 0, y: 2, w: 350, flat },
       DUSK,
       0.5 * a * dark,
       steps,
@@ -314,11 +347,13 @@ export const ECLIPSE: DrawnVictory = {
     softPool(
       under,
       s,
-      { x: -20, y: 2, w: 300, flat },
+      { x: 0, y: 2, w: 330, flat },
       SUN.lit,
       0.42 * a * up * (1 - dark),
       steps,
     );
+    nightfall(under, s, dark, a, plain ? 7 : 15);
+    horizon(under, s, dark, a, plain ? 4 : 9);
     specks(under, s, bite, from, flat, a * up, plain);
     stars(under, s, t, dark, a, plain);
     corona(under, s, t, smoothstep(0.35, 1, dark), a, plain);

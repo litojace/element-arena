@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, mix, span } from "../fx-timing";
+import { easeIn, mix, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   curveAt,
@@ -13,78 +13,140 @@ import {
   type Stage,
 } from "../signature/shapes";
 import type { DrawnVictory } from "../signature/victory";
+import { bodyGlow, catchFlare, lightAt, type PearlLight } from "./dragon-glow";
 import { dragonHead } from "./dragon-head";
 
 /**
  * Hua Yun's victory: a silk dance dragon chases its pearl round the winner,
- * low behind them from one side to the other, and rears up to face it.
+ * up at one side, over their head and down the other, and turns to face it. Then
+ * it catches it: the pearl drops into its jaws, and its light runs down the
+ * whole dragon, from the throat to the tail, each fin standing up in gold as
+ * it passes (dragon-glow.ts).
  *
- * Seconds: the head runs round by 0.45, rears and turns to the pearl by
- * 0.62, and is up by 0.95, its tail following all the while; it breathes to
- * 1.4 and fades by 2.
+ * Seconds: the head runs over by 0.85, turns to the pearl by 0.95 and is in
+ * its place by 1.2, its tail following all the while; it catches the pearl at
+ * 1.5, the light is at its tail by 2.1, and it fades by 2.8.
  */
-const LENGTH = 2;
+const LENGTH = 2.8;
+/** How long the chase takes. */
+const CHASE = 1.2;
+/** When the pearl leaves its place for the jaws, and when it is in them. */
+const CAUGHT = [1.3, 1.5] as const;
+/** How long its light takes from the throat to the tail. */
+const RUNS = 0.6;
 const GOLD = { ink: 0x6a3606, base: 0xffc23a, lit: 0xffe89a, shade: 0xe28a1c };
 const RED = { ink: 0x4a0b16, base: 0xe02f3f, shade: 0xa51729 };
+/** A fin the light has been through. */
+const FLAME = 0xff7a26;
 const PEARL = { ink: 0x8a5a86, base: 0xfff3f6, shade: 0xe9c3dd };
 
-/** The way it takes, tail end first: over the winner's own ring, which stays
- *  seen, and never higher than the bar. */
+/** The way it takes, tail end first: up at one side, over the winner's head
+ *  under the bar, and down the other side, clear of the winner's own ring. */
 const WAY: Pt[] = [
-  { x: -84, y: -80 },
-  { x: -66, y: -64 },
-  { x: -87, y: -42 },
-  { x: -66, y: -24 },
-  { x: -26, y: -37 },
-  { x: 14, y: -40 },
-  { x: 54, y: -24 },
-  { x: 89, y: -36 },
-  { x: 88, y: -62 },
-  { x: 74, y: -74 },
+  { x: -58, y: -50 },
+  { x: -68, y: -35 },
+  { x: -92, y: -37 },
+  { x: -100, y: -58 },
+  { x: -80, y: -74 },
+  { x: -44, y: -78 },
+  { x: 0, y: -78.5 },
+  { x: 44, y: -78 },
+  { x: 88, y: -73 },
+  { x: 106, y: -56 },
+  { x: 88, y: -39 },
 ];
-const line = (from: number, to: number, t: number) =>
+/** `dance`: how much stronger than at rest its ripple runs. */
+const line = (from: number, to: number, t: number, dance: number) =>
   Array.from({ length: 24 }, (_, i) => {
     const k = from + ((to - from) * i) / 23,
       p = curveAt(WAY, k);
     return {
       x: p.x + 2.2 * Math.cos(t * 5 - k * 12),
-      y: p.y + 2.6 * Math.sin(t * 5 - k * 12),
+      y:
+        p.y +
+        2.6 * Math.sin(t * 5 - k * 12) +
+        // Not at the head, which keeps under the winner's bar.
+        3 * dance * Math.sin(k * 15 - t * 11) * smoothstep(1, 0.75, k),
     };
   });
 
-function body(g: G, s: Stage, path: Pt[], plain: boolean) {
-  const at = path.map(s.at),
-    wide = (k: number) => 9.5 * Math.min(1, 0.25 + k * 3.4) * s.u,
-    n = plain ? 26 : 40;
-  // Its fins, red silk along the back, under the body.
-  const fins = plain ? 13 : 22;
-  for (let i = 1; i < fins; i++) {
-    const k = i / fins,
+/**
+ * Its fins, red silk along the back, under the body. Where the pearl's light
+ * has been, tongues of gold fire stand on both sides of it, and stay.
+ */
+function fins(
+  g: G,
+  s: Stage,
+  at: Pt[],
+  wide: (k: number) => number,
+  t: number,
+  light: PearlLight,
+  plain: boolean,
+) {
+  const n = plain ? 15 : 26;
+  for (let i = 1; i < n; i++) {
+    const k = i / n,
+      up = light.raised(k),
       p = curveAt(at, k),
       q = curveAt(at, Math.min(1, k + 0.03)),
       l = Math.hypot(q.x - p.x, q.y - p.y) || 1,
       tx = (q.x - p.x) / l,
       ty = (q.y - p.y) / l,
-      w = wide(k),
-      out = w + 7 * s.u * Math.min(1, k * 4);
-    solidShape(
-      g,
-      [
-        {
-          x: p.x + tx * 5 * s.u + ty * w * 0.7,
-          y: p.y + ty * 5 * s.u - tx * w * 0.7,
-        },
-        { x: p.x - tx * 5 * s.u + ty * out, y: p.y - ty * 5 * s.u - tx * out },
-        {
-          x: p.x - tx * 5 * s.u + ty * w * 0.7,
-          y: p.y - ty * 5 * s.u - tx * w * 0.7,
-        },
-      ],
-      RED.base,
-      RED.ink,
-      1.1 * s.u,
-    );
+      w = wide(k) * 0.7,
+      grown = Math.min(1, k * 4),
+      /** `along` toward the head and `out` off one side, in effect units. */
+      on = (side: number, along: number, out: number): Pt => ({
+        x: p.x + tx * along * s.u + side * ty * (w + out * s.u),
+        y: p.y + ty * along * s.u - side * tx * (w + out * s.u),
+      });
+    if (up < 1)
+      solidShape(
+        g,
+        [on(1, 5, 0), on(1, -5, 9 * grown), on(1, -5, 0)],
+        RED.base,
+        RED.ink,
+        1.1 * s.u,
+      );
+    // Fire at every other one: a broad foot, and a tip that streams back.
+    if (up <= 0.02 || i % 2) continue;
+    const lick = Math.sin(t * 9 + i * 1.7);
+    // Along the belly it is shorter: it stays off the floor.
+    for (const [side, far] of [
+      [1, 17 + 2 * lick],
+      [-1, 11 - 2 * lick],
+    ]) {
+      const high = far * up * grown,
+        tongue = (size: number) =>
+          limb(
+            [
+              on(side, 2, -2),
+              on(side, 1, high * 0.42 * size),
+              on(side, -5 - 1.5 * lick, high * 0.76 * size),
+              on(side, -13 - 2 * lick, high * size),
+            ],
+            (f) => 6.4 * size * Math.min(1, 1.5 * (1 - f)) * up * s.u + 0.1,
+            plain ? 6 : 9,
+          );
+      solidShape(g, tongue(1), FLAME, RED.ink, 1.1 * s.u);
+      if (!plain) g.fillStyle(GOLD.lit).fillPoints(tongue(0.6), true);
+    }
   }
+}
+
+function body(
+  g: G,
+  s: Stage,
+  path: Pt[],
+  t: number,
+  light: PearlLight,
+  plain: boolean,
+) {
+  const at = path.map(s.at),
+    /** The light bulges it a little where it is. */
+    wide = (k: number) =>
+      (12 * Math.min(1, 0.25 + k * 3.4) + 2.6 * light.glow(k)) * s.u,
+    n = plain ? 28 : 44;
+  fins(g, s, at, wide, t, light, plain);
   // The tail's plume.
   const tail = at[0],
     next = at[2],
@@ -96,15 +158,15 @@ function body(g: G, s: Stage, path: Pt[], plain: boolean) {
         [
           tail,
           {
-            x: tail.x + Math.cos(a + d) * 9 * s.u,
-            y: tail.y + Math.sin(a + d) * 9 * s.u,
+            x: tail.x + Math.cos(a + d) * 12 * s.u,
+            y: tail.y + Math.sin(a + d) * 12 * s.u,
           },
           {
-            x: tail.x + Math.cos(a + d * 1.3) * 17 * s.u,
-            y: tail.y + Math.sin(a + d * 1.3) * 17 * s.u,
+            x: tail.x + Math.cos(a + d * 1.3) * 23 * s.u,
+            y: tail.y + Math.sin(a + d * 1.3) * 23 * s.u,
           },
         ],
-        (k) => 4 * (1 - k) * s.u + 0.3,
+        (k) => 6.4 * (1 - k) * s.u + 0.3,
         5,
       ),
       RED.base,
@@ -129,6 +191,7 @@ function body(g: G, s: Stage, path: Pt[], plain: boolean) {
   g.fillStyle(GOLD.shade).fillPoints(half(1, 1, 0.45), true);
   g.fillStyle(GOLD.lit).fillPoints(half(0, 0.86, 0.5), true);
   g.fillStyle(RED.base).fillPoints(half(1, 1, 0.74), true);
+  bodyGlow(g, s, at, wide, light.glow, plain);
   if (plain) return;
   // Scales: rows of small arcs across it.
   for (let i = 2; i < 34; i++) {
@@ -156,7 +219,7 @@ function body(g: G, s: Stage, path: Pt[], plain: boolean) {
 
 function pearl(g: G, s: Stage, p: Pt, t: number, plain: boolean) {
   const q = s.at(p),
-    r = 8 * s.u;
+    r = 9.5 * s.u;
   for (let i = 0; i < (plain ? 3 : 5); i++) {
     const a = -Math.PI / 2 + (i - 2) * 0.62,
       long = (15 + 3 * Math.sin(t * 11 + i * 2)) * s.u;
@@ -187,57 +250,98 @@ function pearl(g: G, s: Stage, p: Pt, t: number, plain: boolean) {
 
 /** The pearl's way: ahead of the dragon, then over the top, where it waits. */
 const FLIGHT: Pt[] = [
-  { x: -50, y: -46 },
-  { x: 10, y: -30 },
-  { x: 96, y: -44 },
-  { x: 62, y: -89 },
-  { x: -20, y: -94 },
-  { x: -54, y: -88 },
+  { x: -96, y: -84 },
+  { x: -20, y: -87 },
+  { x: 92, y: -84 },
+  { x: 116, y: -52 },
+  { x: 78, y: -26 },
+  { x: 42, y: -51 },
 ];
 /** When the head turns back to face the pearl. */
-const TURNS = [0.48, 0.62] as const;
+const TURNS = [0.76, 0.94] as const;
+
+/** How wide its jaws are: panting, open for the pearl, then shut on it. */
+function gapeAt(t: number) {
+  const opens = smoothstep(CAUGHT[0] - 0.2, CAUGHT[1] - 0.06, t),
+    shuts = smoothstep(CAUGHT[1], CAUGHT[1] + 0.1, t),
+    pants = 0.35 + 0.35 * Math.sin(t * 5);
+  return mix(mix(pants, 1.05, opens), 0.12, shuts);
+}
+/** Where its mouth is once it has turned, off the end of its neck. */
+const MOUTH: Pt = { x: -31, y: -1 };
 
 /** The dragon's head at the end of its body, looking where it goes, then,
- *  once it has reared up, back at its pearl. */
+ *  once it is down, back at its pearl. */
 function headOf(g: G, s: Stage, path: Pt[], t: number, plain: boolean) {
   const tip = path[path.length - 1],
     neck = path[path.length - 3],
     heading = Math.atan2(tip.y - neck.y, tip.x - neck.x),
     turned = smoothstep(...TURNS, t),
     side = mix(-1, 1, turned);
-  dragonHead(g, s, tip, mix(-0.6 * heading, 0.12, turned), 0.92, {
-    gape: 0.35 + 0.35 * Math.sin(t * 5),
-    t,
-    // Seen nearly from the front as it turns, never edge on.
-    way: Math.sign(side || 1) * Math.max(0.45, Math.abs(side)),
-    plain,
-  });
+  dragonHead(
+    g,
+    s,
+    tip,
+    mix(
+      // Held up, however steep it goes: never beak down at the floor.
+      Math.max(-0.55, Math.min(0.5, -0.6 * heading)),
+      0.12,
+      turned,
+    ),
+    // Its horns pass under the winner's bar; past it, it comes nearer.
+    mix(1.04, 1.18, turned),
+    {
+      gape: gapeAt(t),
+      t,
+      // Seen nearly from the front as it turns, never edge on.
+      way: Math.sign(side || 1) * Math.max(0.45, Math.abs(side)),
+      plain,
+    },
+  );
 }
 
 export const SILK_DRAGON: DrawnVictory = {
   length: LENGTH,
-  still: 1.15,
-  reach: { w: 254, h: 144, feet: 0.68 },
+  still: 1.95,
+  reach: { w: 306, h: 160, feet: 0.7 },
   draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
-      a = smoothstep(0, 0.12, t) * (1 - smoothstep(1.6, LENGTH, t)),
+      a = smoothstep(0, 0.12, t) * (1 - smoothstep(2.4, LENGTH, t)),
       g = faded(under, a),
-      head = mix(0.16, 1, easeOut(span(t, 0, 0.95)) ** 1.3),
+      head = mix(0.14, 1, smoothstep(-0.15, CHASE, t)),
+      run = (t - CAUGHT[1]) / RUNS,
       path = line(
-        0.33 * smoothstep(0.15, 0.85, t) + 0.08 * smoothstep(1.35, LENGTH, t),
+        0.045 * smoothstep(0.4, CHASE, t) + 0.05 * smoothstep(2.2, LENGTH, t),
         head,
         t,
-      );
+        smoothstep(0, 0.5, run),
+      ),
+      tip = path[path.length - 1];
     softPool(
       under,
       s,
-      { x: 0, y: 1, w: 140, flat: flat * 0.7 },
+      { x: 0, y: 1, w: 150, flat: flat * 0.7 },
       0x17132b,
       0.26 * a,
       plain ? 3 : 6,
     );
-    body(g, s, path, plain);
-    pearl(g, s, curveAt(FLIGHT, easeOut(span(t, 0, 0.95))), t, plain);
+    body(g, s, path, t, lightAt(run), plain);
+    // Down into its open jaws, behind the teeth, and gone as they shut.
+    const drop = easeIn(span(t, ...CAUGHT)),
+      waits = curveAt(FLIGHT, smoothstep(-0.25, CHASE - 0.1, t)),
+      seen = 1 - smoothstep(CAUGHT[1] - 0.02, CAUGHT[1] + 0.06, t);
+    if (seen > 0)
+      pearl(
+        faded(g, seen),
+        s,
+        {
+          x: mix(waits.x, tip.x + MOUTH.x, drop),
+          y: mix(waits.y, tip.y + MOUTH.y, drop),
+        },
+        t,
+        plain,
+      );
     headOf(g, s, path, t, plain);
+    catchFlare(g, s, { x: tip.x + MOUTH.x, y: tip.y + MOUTH.y }, run, plain);
   },
 };

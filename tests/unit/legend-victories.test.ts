@@ -71,14 +71,14 @@ describe("Legendary skins' victories", () => {
       draw(r.g as never, 0, 0, 1, t, WORLD_ART.groundY);
       return r;
     };
-    // The paper has gone by 1.7 s: what is left is what stands.
-    const lit = [1.7, 1.75, 1.8, 1.85].map((t) => at(t).strongest());
+    // Paper and sweets have gone by 2.4 s: what is left is what stands.
+    const lit = [2.4, 2.45, 2.5, 2.55].map((t) => at(t).strongest());
     for (const [i, a] of lit.entries())
-      expect(a).toBeCloseTo((length - 1.7 - i * 0.05) / 0.35, 5);
-    const whole = at(1.7);
+      expect(a).toBeCloseTo((length - 2.4 - i * 0.05) / 0.35, 5);
+    const whole = at(2.4);
     expect(whole.calls.length).toBeGreaterThan(100);
-    expect(at(1.85).calls).toEqual(whole.calls);
-    expect(at(1.85).bounds()).toEqual(whole.bounds());
+    expect(at(2.55).calls).toEqual(whole.calls);
+    expect(at(2.55).bounds()).toEqual(whole.bounds());
   });
 
   it("hold Stars & Stripes still where all four stars are open", () => {

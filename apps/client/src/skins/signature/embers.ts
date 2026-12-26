@@ -63,9 +63,11 @@ export function branches(
   tone: EmberTone,
   a: number,
   plain: boolean,
+  /** How thick they are, as a share of a usual firework's. */
+  thick = 1,
 ) {
   const half = (f: number) =>
-    mix(0.3, 1, f) * Math.sqrt(1 - smoothstep(0.7, 1, f));
+    thick * mix(0.3, 1, f) * Math.sqrt(1 - smoothstep(0.7, 1, f));
   const row = (w: number, color: number, alpha: number) => {
     g.fillStyle(color, alpha);
     for (const p of paths)
