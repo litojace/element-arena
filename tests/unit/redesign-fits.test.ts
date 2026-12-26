@@ -53,7 +53,6 @@ const PAW_ITEMS = [
   "sky-pirates",
   "stars-stripes",
   "sun-dynasty",
-  "wa-no-kokoro",
   "hua-yun",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };

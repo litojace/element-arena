@@ -40,6 +40,7 @@ const BLOSSOMS = [
 ];
 const ROUND =
   "flowers in a row right round it, others on its back than in front";
+const FOLDS = "folds and slits of a hem, the same all the way round";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "tidefin-alma-mexicana": [ROUND, ...BLOSSOMS],
   "lumoth-alma-mexicana": [ROUND, ...BLOSSOMS, "#c29a90"],
@@ -97,6 +98,17 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "duskveil-stars-stripes": ["a glint", "#ffffff"],
   "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
+  "mystowl-wa-no-kokoro": [
+    "the river of stars dyed right round the kimono",
+    "#6d80e2",
+    "#b9b4ff",
+    "#f1edff",
+  ],
+  "sunbara-wa-no-kokoro": ["the light on the orange", "#ffffff"],
+  "tidefin-wa-no-kokoro": ["clouds dyed all over the jacket", "#ffffff"],
+  "coilemur-hon-viet": [FOLDS, "#3a1a12"],
+  "mossloth-hon-viet": [FOLDS, "#121017"],
+  "wombolder-hon-viet": [FOLDS, "#472013"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
   "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],

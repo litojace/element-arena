@@ -7,10 +7,6 @@
 import { execFileSync } from "node:child_process";
 import { dirname, relative } from "node:path";
 import {
-  lookFingerprint,
-  rigLooks,
-} from "../../apps/client/src/animation/rig-drawings";
-import {
   BOUNDS_FILE,
   INPUTS_FILE,
   MEASURE_COMMAND,
@@ -53,6 +49,10 @@ if (JSON.stringify(ours.how) !== JSON.stringify(theirs.how))
   throw new Error(
     `The branches measured differently (${JSON.stringify(ours.how)}, ${JSON.stringify(theirs.how)}): measure every champion with ${MEASURE_COMMAND}`,
   );
+// The drawings read the boxes' module, which git left full of conflict marks.
+writeBounds({ ...ours.how, looks: sorted(compactLooks(ours.looks)) });
+const { lookFingerprint, rigLooks } =
+  await import("../../apps/client/src/animation/rig-drawings");
 const now = Object.fromEntries(
   rigLooks().map((look) => [look.key, lookFingerprint(look)]),
 );

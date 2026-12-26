@@ -26,13 +26,16 @@ import { VOLT_EXECUTIONER } from "./void/coilemur";
 import { NIGHTFEATHER } from "./void/halcyra";
 import { ASHEN_WARLORD } from "./void/pyranda";
 import { ECLIPSE_TEMPLAR } from "./void/sunbara";
+import { WA_NO_KOKORO } from "./wa-no-kokoro";
 import { ASTRABUN } from "./costumes/astrabun";
 import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
+import { COILEMUR } from "./costumes/coilemur";
 import { DUSKVEIL } from "./costumes/duskveil";
 import { GLACELLE } from "./costumes/glacelle";
 import { HALCYRA } from "./costumes/halcyra";
 import { LUMOTH } from "./costumes/lumoth";
+import { MOSSLOTH } from "./costumes/mossloth";
 import { MYSTOWL } from "./costumes/mystowl";
 import { PANGROVE } from "./costumes/pangrove";
 import { PYRANDA } from "./costumes/pyranda";
@@ -41,6 +44,7 @@ import { SUNBARA } from "./costumes/sunbara";
 import { TERRADON } from "./costumes/terradon";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
+import { WOMBOLDER } from "./costumes/wombolder";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -58,6 +62,12 @@ offerTailored("sunbara-hon-viet", SUNBARA);
 offerTailored("auralynx-hon-viet", AURALYNX);
 offerTailored("pyranda-hon-viet", PYRANDA);
 offerTailored("pangrove-hon-viet", PANGROVE);
+offerTailored("coilemur-hon-viet", COILEMUR);
+offerTailored("wombolder-hon-viet", WOMBOLDER);
+offerTailored("mossloth-hon-viet", MOSSLOTH);
+
+for (const [skin, costume] of Object.entries(WA_NO_KOKORO))
+  offerTailored(skin, costume);
 
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */
