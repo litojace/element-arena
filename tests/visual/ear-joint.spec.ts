@@ -355,8 +355,8 @@ if (!CLASSIC)
           .map((l) => (l.part === "ears" ? { ...l, svg: bareEar(l.svg) } : l)),
       })),
     ).filter(({ layers }) => layers.length > 1);
-    // Thirty-five skins, facing either way.
-    expect(cases).toHaveLength(70);
+    // Forty skins, facing either way.
+    expect(cases).toHaveLength(80);
     expect(await faults(page, cases, HELD_SWAYS, [1, 1.06])).toEqual([]);
   });
 

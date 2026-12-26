@@ -9,6 +9,7 @@ import { faded } from "../boss-skills/kit/calm";
 import { hold, type Moment } from "./held";
 import { SQ, floorArc, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
+import { CRACKED } from "../floor-marks/looks/stone";
 
 /**
  * Coilemur · Electromagnet: a horseshoe magnet as tall as two fighters comes
@@ -35,6 +36,10 @@ const GOES = 0.75;
 
 /* The horseshoe: a bend with a straight leg either side (world units). */
 const SPAN = 52;
+/** How far the floor is broken round it, of its half width, and how long that
+ * stays once it has gone under (s). */
+const BROKEN = 1.25,
+  STAYS = 1.9;
 const THICK = 31;
 const LEG = 64;
 /** How far behind Coilemur it stands: past where a pull stops. */
@@ -533,6 +538,14 @@ export function electromagnet(g: G, z: Zone) {
   fx.trail(`magnet${z.id}`, 999, () => {
     fx.ultimate(z.color, 850);
     fx.shake(220, 0.005);
+    // Broken where it came through, and still so when it has gone under.
+    fx.mark({
+      look: CRACKED,
+      x: z.x,
+      y: z.y + 3 - BACK,
+      r: SPAN * BROKEN,
+      life: (z.ability.duration ?? 0) + STAYS,
+    });
     for (const side of [-1, 1])
       fx.burst({
         x: z.x + side * SPAN,
