@@ -24,8 +24,8 @@ const WINS = 4;
  * Score lost for a whole shot with one fighter out of good sight, for one with
  * two lost to the eye, when the scene's own hit misses its time, for each
  * fighter that turns too much, for a boss whose face twitches, and for a
- * champion's fight that goes quiet or has the words over a head: none of the
- * last five is ever kept.
+ * champion's fight that goes quiet, has the words over a head or somebody over
+ * the champion's face: none of the last six is ever kept.
  */
 const COSTS = {
   unseen: 500,
@@ -35,20 +35,41 @@ const COSTS = {
   twitchy: 10_000,
   dull: 10_000,
   covered: 10_000,
+  hidden: 10_000,
 };
 /** The longest the words may lie over a head in a champion's fight (s). */
 const COVERED = 0.1;
+/** The longest somebody may stand over the champion's face (s): as long as it
+ * takes to walk past. */
+const HIDDEN = 0.3;
 
 const dull = ({ all, one }: Lulls) => all > LULL.all || one > LULL.one;
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "hurt" | "unseen" | "covered" | "lands" | "lost" | "twitches" | "lull"
+  | "hurt"
+  | "unseen"
+  | "covered"
+  | "hidden"
+  | "lands"
+  | "lost"
+  | "twitches"
+  | "lull"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, hurt, unseen, covered, lands, lost, turns, twitches, lull } =
-    play(name, seed);
+  const {
+    damage,
+    hurt,
+    unseen,
+    covered,
+    hidden,
+    lands,
+    lost,
+    turns,
+    twitches,
+    lull,
+  } = play(name, seed);
   const jerky = [...turns.values()].filter((t) => !calm(t)).length;
   const { seconds, lands: own, hero } = SCENES[name];
   const score =
@@ -59,6 +80,7 @@ function take(name: string, seed: number): Take {
     (twitches > FACES.twitches ? COSTS.twitchy : 0) -
     (hero && dull(lull) ? COSTS.dull : 0) -
     (hero && covered > COVERED ? COSTS.covered : 0) -
+    (hero && hidden > HIDDEN ? COSTS.hidden : 0) -
     (own && lands === null ? COSTS.missed : 0);
   return {
     seed,
@@ -68,6 +90,7 @@ function take(name: string, seed: number): Take {
     hurt,
     unseen,
     covered,
+    hidden,
     lands,
     lost,
     twitches,
@@ -109,6 +132,10 @@ for (const name of only) {
   if (scene.hero && kept.covered > COVERED)
     throw new Error(
       `${name}: the words lie over a head for ${kept.covered} s in the best of ${takes.length} fights: move its camera up the court`,
+    );
+  if (scene.hero && kept.hidden > HIDDEN)
+    throw new Error(
+      `${name}: somebody stands over its champion's face for ${kept.hidden} s in the best of ${takes.length} fights: start them further apart`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));

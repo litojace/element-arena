@@ -133,5 +133,14 @@ the picture while its ears are under the plate, so the check goes by the head.
 When no seed passes, move the camera up the court (`over`, a smaller second
 number) before trying more seeds.
 
+And it refuses one where somebody else stands over the champion's face for more
+than 0.3 s in all (`behindSomebody` in `standing.ts`): start them further
+apart. What the champion's own wall or curtain hides is not measured, so look
+for it in the frames.
+
+A champion whose court doesn't suit one move can have that move elsewhere
+(`arena` on the move): Terradon's ricochet needs rocks close enough together
+for the picture to stay near.
+
 The strongest move opens the Reel. A move with little after it gets fewer
 beats (`champion-reels.ts`) rather than a tail of small shots.

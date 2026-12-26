@@ -30,6 +30,17 @@ export const underTheLine = (
   camera: Scene["camera"],
 ): boolean =>
   inPicture({ x: at.x, y: at.y - HEAD }, shot, camera).y < LINE_ENDS;
+/** Whoever stands this near (world units), a little lower in the picture, is
+ * drawn over another's face. */
+const IN_FRONT = { side: 36, down: 42 };
+/** Whether one of the others stands right in front of it, over its face. */
+export const behindSomebody = (at: At, others: At[]): boolean =>
+  others.some(
+    ({ x, y }) =>
+      Math.abs(x - at.x) < IN_FRONT.side &&
+      y > at.y &&
+      y - at.y < IN_FRONT.down,
+  );
 /** Room each fighter keeps to the others, to a boss, and to the spot where one
  * that dives comes up (world units). */
 const APART = { fighter: 75, boss: 95, surfacing: 160 };

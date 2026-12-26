@@ -22,7 +22,13 @@ import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
 import { WARM_UP, type Scene } from "./scene";
 import { SCENES } from "./scenes";
-import { BOSS_SIDE, mayStepTo, underTheLine, wellSeen } from "./standing";
+import {
+  behindSomebody,
+  BOSS_SIDE,
+  mayStepTo,
+  underTheLine,
+  wellSeen,
+} from "./standing";
 import { turnsOf, type Turns } from "./turns";
 
 /** Event ids well above any the harness's client has seen. */
@@ -73,6 +79,8 @@ export type Play = {
   lands: number | null;
   /** Seconds that anybody spends with the words over its head. */
   covered: number;
+  /** Seconds that the one who leads the scene has another over its face. */
+  hidden: number;
   /** Share of the shot with two fighters lost to the eye. */
   lost: number;
   /** When its hit, or each blow of its boss, lands (s). */
@@ -185,11 +193,18 @@ export function play(name: string, seed: number): Play {
       i >= scene.warm &&
       where[i].some((s) => s.alive && underTheLine(s, shot, scene.camera)),
   ).length;
+  const hidden = where.slice(scene.warm).filter(([lead, ...others]) =>
+    behindSomebody(
+      lead,
+      others.filter((s) => s.alive),
+    ),
+  ).length;
   return {
     damage: Math.round(damage),
     hurt: Math.round(hurt),
     unseen: +(out / frames).toFixed(2),
     covered: +(covered / FPS).toFixed(2),
+    hidden: +(hidden / FPS).toFixed(2),
     lands,
     lost: +(lost / frames).toFixed(2),
     blows:

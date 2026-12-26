@@ -12,6 +12,8 @@ type Place = [x: number, y: number];
 type Move = {
   /** The film's name. */
   film: string;
+  /** Its own court, where the champion's does not suit it. */
+  arena?: string;
   /** The take: nobody cut off at an edge or under the words, and the champion
    * comes off well. */
   seed?: number;
@@ -36,6 +38,8 @@ type Move = {
   roam: number;
   /** When they start on each other (s): from the first frame if left out. */
   fire?: number;
+  /** When they start to move about (s): once its move is done if left out. */
+  steps?: number;
   /** It walks into its foes. */
   charges?: true;
 };
@@ -132,21 +136,23 @@ const CHAMPIONS: Champion[] = [
       // Down through both of them, off the bottom rock and back to the top one.
       {
         film: "terradon-ricochet",
-        seed: 106,
+        // Its rocks stand closer together: the picture can be nearer.
+        arena: "crystal-hollow",
+        seed: 73,
         slot: 0,
         cast: 0.8,
         blow: 0.87,
         seconds: 4.6,
         lands: { ability: "shell-ricochet", from: 0.8, to: 1.3 },
         starts: [
-          [800, 240],
-          [800, 360],
-          [800, 455],
+          [478, 285],
+          [466, 380],
+          [494, 440],
         ],
-        over: [800, 362],
-        high: [780, 740],
+        over: [483, 378],
+        high: [640, 610],
         roam: 90,
-        fire: 1.3,
+        steps: 2,
       },
       // A nap under a rock; waking up throws both of them right out.
       {
@@ -178,8 +184,8 @@ const CHAMPIONS: Champion[] = [
           [260, 440],
           [345, 440],
         ],
-        over: [312, 430],
-        high: [640, 600],
+        over: [312, 408],
+        high: [660, 610],
         roam: 90,
         fire: 1.6,
         charges: true,
@@ -235,17 +241,17 @@ const CHAMPIONS: Champion[] = [
       },
       {
         film: "sunbara-sunlink",
-        seed: 90,
+        seed: 4,
         slot: ULT_SLOT,
         cast: 0.9,
         blow: 0.9,
         seconds: 5.7,
         at: "friend",
         starts: [
-          [800, 470],
-          [750, 640],
-          [800, 585],
-          [850, 640],
+          [800, 460],
+          [755, 650],
+          [805, 595],
+          [855, 640],
         ],
         over: [795, 540],
         high: [600, 570],
@@ -256,8 +262,9 @@ const CHAMPIONS: Champion[] = [
 ];
 
 function moveScene(
-  { sides, arena, fighters }: Champion,
+  { sides, arena: home, fighters }: Champion,
   {
+    arena = home,
     seed,
     slot,
     cast,
@@ -271,6 +278,7 @@ function moveScene(
     high,
     roam,
     fire = 0,
+    steps = blow + 0.2,
     charges,
   }: Move,
 ): Scene {
@@ -288,8 +296,7 @@ function moveScene(
     },
     seconds,
     warm: 50,
-    // Once its move is done they move about.
-    opens: { steps: blow + 0.2, fire },
+    opens: { steps, fire },
     charges,
     cues: [[cast, "me", slot, at]],
     leaves,
