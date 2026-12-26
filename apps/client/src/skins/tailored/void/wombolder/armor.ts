@@ -1,4 +1,5 @@
 import { group, line, mirrored } from "../../../../champion-redesign/kit";
+import { liftedSeated } from "../../../drape";
 import { harness, type BreastCut } from "../../armor/harness";
 import { plate, rivets } from "../../armor/steel";
 import type { Kit, Piece, TailorView } from "../../types";
@@ -17,6 +18,8 @@ const PLOW = {
   front: "M73 149Q100 158 127 149L140 170L100 179L60 170Z",
   side: "M72 150Q90 156 112 151L116 171L60 173Z",
 };
+/** Art units it comes up while its wearer sits, or its point is in the ground. */
+const PLOW_UP = 4;
 const plow = (k: Kit, dir: TailorView["dir"]) => {
   const side = dir === "left",
     slats = side
@@ -49,7 +52,10 @@ export const armor =
           gauge(k, "gauge", 9.6),
           side ? "translate(84 134) scale(.62 1)" : "translate(100 134)",
         ),
-      ...(view.dir !== "up" && { hung: plow }),
+      ...(view.dir !== "up" && {
+        hung: (k: Kit, dir: TailorView["dir"]) =>
+          liftedSeated(plow(k, dir), PLOW_UP),
+      }),
     });
 
 /** On each shoulder a cap of plate; from Stage II a buffer stands out of it. */
