@@ -2,6 +2,7 @@ import { group, line, mirrored } from "../../../../champion-redesign/kit";
 import { harness, tassets, type BreastCut } from "../../armor/harness";
 import { plate, rivets, rune } from "../../armor/steel";
 import type { Kit, Piece, TailorView } from "../../types";
+import { liftedSeated } from "../../../drape";
 import { keys } from "./ghost";
 import { cape } from "./gate";
 import { keyhole } from "./helm";
@@ -15,6 +16,8 @@ const DOOR: BreastCut = {
   sideBack:
     "M109 112Q121 114 126.4 127Q130.6 138 129 147.6Q121 151.6 111 151.4Q107 132 109 112Z",
 };
+/** Art units its keys come up as it sits: to the belt they hang from. */
+const KEYS_UP = 8;
 const band = (d: string) =>
   line(d, INK, 6) + line(d, IRON.base, 3.8) + line(d, IRON.light, 1, 0.8);
 export const armor = (view: TailorView) => (k: Kit) =>
@@ -40,13 +43,16 @@ export const armor = (view: TailorView) => (k: Kit) =>
     back: () => rune(IRON, "M100 126V148M100 148H106M100 143H105", 1.6),
     hung: (k, dir) =>
       tassets(k, IRON, dir) +
-      keys(
-        view.stage,
-        dir === "left"
-          ? "translate(121 158)"
-          : dir === "up"
-            ? "translate(72 158)"
-            : "translate(128 158)",
+      liftedSeated(
+        keys(
+          view.stage,
+          dir === "left"
+            ? "translate(121 158)"
+            : dir === "up"
+              ? "translate(72 158)"
+              : "translate(128 158)",
+        ),
+        KEYS_UP,
       ),
   }) + (view.dir === "up" && view.stage > 1 ? cape(k, "up") : "");
 

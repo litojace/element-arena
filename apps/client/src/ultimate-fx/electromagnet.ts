@@ -231,8 +231,6 @@ export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
     strip(g, at, sunk, [u - 0.004, u + 0.004], [-half, half], INK);
 }
 
-/** Under this size a bit's ink thins with it: the last of it is no black dot. */
-const INKED = 5;
 /** A bit of scrap: a nut, a bolt, a cog or a plate, turned by `turn`. */
 export function scrap(
   g: G,
@@ -242,8 +240,7 @@ export function scrap(
   turn: number,
   a = 1,
 ) {
-  if (size < 0.4) return;
-  const ink = Math.min(1, size / INKED);
+  if (a <= 0) return;
   const round = (n: number, r: (i: number) => number) =>
       Array.from({ length: n }, (_, i) => ({
         x: p.x + Math.cos(turn + (i * TAU) / n) * r(i),
@@ -267,7 +264,7 @@ export function scrap(
       teeth
         ? round(16, (i) => (i % 4 < 2 ? 1.12 : 0.82) * size + grow)
         : round(6, () => size + grow);
-    g.fillStyle(INK, a).fillPoints(shape(2 * ink), true);
+    g.fillStyle(INK, a).fillPoints(shape(2), true);
     g.fillStyle(teeth ? 0xc99a4e : STEEL, a).fillPoints(shape(0), true);
     g.fillStyle(teeth ? 0xe9c57f : pale, a).fillCircle(
       p.x - size * 0.12,
@@ -284,7 +281,7 @@ export function scrap(
   for (const part of parts)
     g.fillStyle(INK, a)
       .fillPoints(part, true)
-      .lineStyle(3.4 * ink, INK, a)
+      .lineStyle(3.4, INK, a)
       .strokePoints([...part, part[0]]);
   for (const part of parts) g.fillStyle(STEEL, a).fillPoints(part, true);
   g.fillStyle(kind === 1 ? dark : pale, a).fillPoints(
@@ -359,9 +356,9 @@ function drawBits(
           y: fall.y + (floor - fall.y) * easeIn(clamp01(t / 0.5)) - hop,
         },
         b.kind,
-        // Heaped up, they would be seen through one another in a fade.
-        b.size * (1 - smoothstep(0.7, 1, t)),
+        b.size,
         b.turn + t * 5,
+        1 - smoothstep(0.7, 1, t),
       );
       continue;
     }
@@ -384,8 +381,9 @@ function drawBits(
       leap > 0 ? g : fx.floorSolid,
       p,
       b.kind,
-      b.size * Math.min(begun, k * 6),
+      b.size,
       b.turn + k * 7,
+      Math.min(begun, k * 6),
     );
   }
 }
