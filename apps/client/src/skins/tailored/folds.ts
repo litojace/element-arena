@@ -105,7 +105,8 @@ export const headShade = (
   flat(
     `M20 ${top - 20}H180V${bottom}H20Z`,
     k.linear(
-      "headshade",
+      // Named for its cloth: two cloths under one head each keep their shade.
+      `headshade${deep.slice(1)}-${top}-${bottom}`,
       [0, top, 0, bottom],
       [
         [0, deep, 0.9],

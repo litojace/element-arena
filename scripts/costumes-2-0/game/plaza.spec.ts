@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA, PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
-import { TRIAL } from "../looks";
+import { COSTUMED } from "../champions";
 import { ask, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
@@ -77,7 +77,7 @@ async function join3(page: Page) {
         });
       });
     },
-    [[...TRIAL], AT, APART, YOU] as const,
+    [[...COSTUMED], AT, APART, YOU] as const,
   );
   // Standing, each is one picture; its limbs are made the first time it moves.
   await all(page, "sprite");
@@ -100,11 +100,11 @@ async function all(page: Page, painted: "sprite" | "rig") {
                 (painted === "rig" ? p.rigReady(o) : !!o.img?.sprite),
             ).length;
           },
-          [[...TRIAL] as string[], painted] as const,
+          [[...COSTUMED] as string[], painted] as const,
         ),
       { timeout: 60_000 },
     )
-    .toBe(TRIAL.length);
+    .toBe(COSTUMED.length);
 }
 
 /** They all walk one way, over and over; or stand where they stood. */
@@ -130,7 +130,7 @@ async function walk(page: Page, step: readonly [number, number] | null) {
           stand();
         }, 40);
     },
-    [[...TRIAL], AT, APART, FAR, step] as const,
+    [[...COSTUMED], AT, APART, FAR, step] as const,
   );
   if (!step) await page.waitForTimeout(1500);
 }
@@ -149,11 +149,11 @@ const seenFrom = (page: Page, view: string, face: number) =>
                 (!face || Math.sign(o.face) === face) &&
                 o.img?.views?.get(view)?.sprite,
             ).length,
-          [[...TRIAL] as string[], view, face] as const,
+          [[...COSTUMED] as string[], view, face] as const,
         ),
       { timeout: 60_000, intervals: [100] },
     )
-    .toBe(TRIAL.length);
+    .toBe(COSTUMED.length);
 
 /** Every one of them `left` seconds before the end of an emote. */
 async function emoteAt(page: Page, emote: string, left: number) {
@@ -167,6 +167,6 @@ async function emoteAt(page: Page, emote: string, left: number) {
         }
       await new Promise((r) => requestAnimationFrame(() => r(0)));
     },
-    [[...TRIAL] as string[], emote, left] as const,
+    [[...COSTUMED] as string[], emote, left] as const,
   );
 }

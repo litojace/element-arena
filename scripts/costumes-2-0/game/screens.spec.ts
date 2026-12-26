@@ -10,7 +10,7 @@ import {
   skipTour,
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { TRIAL } from "../looks";
+import { COSTUMED } from "../champions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
@@ -23,7 +23,7 @@ const SIZES = [
 const LIVE_RIG = 2500;
 
 for (const { width, height, phone } of SIZES)
-  for (const id of TRIAL)
+  for (const id of COSTUMED)
     test(`screens ${id} ${width}x${height}`, async ({ browser }) => {
       const context = await browser.newContext({
         viewport: { width, height },

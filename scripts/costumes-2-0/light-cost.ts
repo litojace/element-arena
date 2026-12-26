@@ -9,11 +9,11 @@ import "../../apps/client/src/skins/tailored";
 import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { withPage } from "../champion-redesign/browser";
-import { TRIAL } from "./looks";
+import { COSTUMED } from "./champions";
 
 const ROUNDS = 7;
 const DIRS: Facing[] = ["down", "left", "right", "up"];
-const rigs = TRIAL.flatMap((id) => {
+const rigs = COSTUMED.flatMap((id) => {
   useRedesign(id, POLISHED[id]!);
   const skin = `${id}-hon-viet`;
   return [true, false].map((before) => {
