@@ -27,6 +27,8 @@ export const OPTIONS = {
   boss: env.BOSS ?? "grumblecrag",
   seconds: Number(env.SECONDS ?? 20),
   graphics: env.GRAPHICS ?? "low",
+  /** MOTION=reduced: Settings → Reduce motion is on. */
+  reducedMotion: env.MOTION === "reduced",
   scale: Number(env.SCALE ?? 2),
   film: env.FILM === "1",
   label: env.LABEL,

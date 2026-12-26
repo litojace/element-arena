@@ -24,6 +24,7 @@ test("facing clip", async ({ browser }) => {
     deviceScaleFactor: o.scale,
     isMobile: true,
     hasTouch: true,
+    reducedMotion: o.reducedMotion ? "reduce" : "no-preference",
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
