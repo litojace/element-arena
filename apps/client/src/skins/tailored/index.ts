@@ -23,6 +23,7 @@ import { SPECTRAL_WARDEN } from "./void/auralynx";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
+import { RARE_FESTIVAL } from "./rare-festival";
 import { SKY_PIRATES } from "./sky-pirates";
 import { GRAND_PRIX } from "./grand-prix";
 import { STARS_STRIPES } from "./stars-stripes";
@@ -119,5 +120,6 @@ for (const [skin, costume] of Object.entries({
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
   ...GRAND_PRIX,
+  ...RARE_FESTIVAL,
 }))
   offerTailored(skin, costume);

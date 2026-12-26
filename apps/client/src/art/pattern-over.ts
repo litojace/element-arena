@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
+import { inMirror, unmirrored } from "../animation/mirrored-art";
 import type { CreaturePart } from "../creature-design";
 import {
   PATTERN_PARTS,
@@ -9,6 +10,7 @@ import {
   type SkinArt,
 } from "../skins/skin-art";
 import { turnOver } from "../skins/one-side";
+import { tailoredFor } from "../skins/tailored/preview";
 import { faceCut } from "./face";
 import { costumeCut } from "./costume-cut";
 import { isLinePrint, withLines } from "../skins/line-prints";
@@ -45,10 +47,11 @@ export function overShape(
   );
 }
 
+type Pattern = NonNullable<SkinArt["pattern"]>;
+type PatternLook = { skin: string; stage?: number };
+
 /** The parts a pattern covers. */
-const coveredParts = ({
-  parts,
-}: NonNullable<SkinArt["pattern"]>): CreaturePart[] =>
+const coveredParts = ({ parts }: Pattern): CreaturePart[] =>
   (parts?.includes("ears") && !parts.includes("earFar")
     ? [...parts, "earFar" as const]
     : parts) ?? PATTERN_PARTS;
@@ -68,8 +71,44 @@ const flood = (color: string) =>
 export function layPattern(
   id: CharacterId,
   layers: Record<CreaturePart, string>,
-  pattern: NonNullable<SkinArt["pattern"]>,
-  look: { skin: string; stage?: number },
+  pattern: Pattern,
+  look: PatternLook,
+  prefix: string,
+  dir: Facing,
+) {
+  // (Long lines go inside a part's own drawing, not over it.)
+  if (dir === "right" && tailoredFor(look.skin) && !isLinePrint(pattern.kind))
+    layMirrored(id, layers, pattern, look, prefix);
+  else layInView(id, layers, pattern, look, prefix, dir);
+}
+
+/**
+ * On a tailored costume, whose right view shows the left one's pictures
+ * mirrored (animation/mirrored-art.ts), the pattern is mirrored with them: it
+ * is laid on the parts as from the left, then turned round.
+ */
+function layMirrored(
+  id: CharacterId,
+  layers: Record<CreaturePart, string>,
+  pattern: Pattern,
+  look: PatternLook,
+  prefix: string,
+) {
+  const covered = coveredParts(pattern).filter((part) => layers[part]),
+    left = { ...layers };
+  for (const part of [...covered, "eyes" as const])
+    left[part] = unmirrored(layers[part]) ?? layers[part];
+  const bare = { ...left };
+  layInView(id, left, pattern, look, prefix, "left");
+  for (const part of covered)
+    layers[part] += inMirror(left[part].slice(bare[part].length));
+}
+
+function layInView(
+  id: CharacterId,
+  layers: Record<CreaturePart, string>,
+  pattern: Pattern,
+  look: PatternLook,
   prefix: string,
   dir: Facing,
 ) {

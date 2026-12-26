@@ -1,12 +1,11 @@
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
-import type { RedesignView } from "../../../../champion-redesign/registry";
 import { CUT } from "../../alma-mexicana/sunbara/jacket";
 import { bagSleeves, loafShoulders } from "../../bag-sleeves";
 import { openShoulders } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade } from "../../folds";
-import type { Kit } from "../../types";
+import type { Kit, TailorView } from "../../types";
 import { SHORT_BAGS } from "../../wa-no-kokoro/sunbara/sleeves";
 import { CREAM, INK, SHADE, TERRY } from "./cloth";
 
@@ -37,7 +36,7 @@ const roll = (d: string, wide: number, cloth: Fabric = CREAM) =>
   `<g transform="translate(0 ${(wide * 0.26).toFixed(1)})">${line(d, cloth.deep, wide * 0.34, 0.6)}</g>` +
   `<g transform="translate(0 ${(-wide * 0.24).toFixed(1)})">${line(d, cloth.light, wide * 0.24, 0.9)}</g>`;
 /** The shawl collar, from the nape down to where it crosses at the belt. */
-const COLLAR: Record<RedesignView, readonly (readonly Pt[])[]> = {
+const COLLAR: Record<TailorView["facing"], readonly (readonly Pt[])[]> = {
   // Its left front lies over its right, as the living wear a robe.
   down: [
     [
@@ -60,6 +59,20 @@ const COLLAR: Record<RedesignView, readonly (readonly Pt[])[]> = {
       [74, 143],
     ],
   ],
+  // Drawn facing left: the near front is its right one, under the other.
+  right: [
+    [
+      [112, 110],
+      [102, 120],
+      [91, 130],
+    ],
+    [
+      [78, 112],
+      [82, 122],
+      [90, 134],
+      [101, 143],
+    ],
+  ],
   up: [
     [
       [72, 112],
@@ -70,7 +83,7 @@ const COLLAR: Record<RedesignView, readonly (readonly Pt[])[]> = {
     ],
   ],
 };
-export const robe = (k: Kit, dir: RedesignView) => {
+export const robe = (k: Kit, { dir, facing }: TailorView) => {
   const side = dir === "left" ? "side" : "front",
     cut = CUT[side],
     on = ROUND[side];
@@ -99,7 +112,7 @@ export const robe = (k: Kit, dir: RedesignView) => {
       { outline },
     ) +
     ends +
-    COLLAR[dir].map((run) => roll(smooth(run, false), 8)).join("")
+    COLLAR[facing].map((run) => roll(smooth(run, false), 8)).join("")
   );
 };
 const openEnd = (mouth: readonly Pt[]) => {

@@ -63,6 +63,8 @@ const jerkin = (k: Kit, dir: RedesignView) =>
  * feather. Its lens and its wings stay its own.
  */
 export const HALCYRA: TailoredCostume = {
+  // Its wings hang apart over a garment, so the jerkin shows between them.
+  takesOff: ["scarf"],
   dress: ({ dir }) => ({
     body: { over: (k) => jerkin(k, dir) },
     head: { over: (k) => archersCap(k, dir) },

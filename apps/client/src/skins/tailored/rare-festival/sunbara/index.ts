@@ -8,6 +8,7 @@ import { towel } from "./towel";
  * towel folded on its head.
  */
 export const SUNBARA: TailoredCostume = {
+  ownRight: true,
   takesOff: ["scarf"],
   dress: (view) => {
     const { dir } = view;
@@ -16,7 +17,7 @@ export const SUNBARA: TailoredCostume = {
       body: {
         // The tufts of fur at its hips stay under the robe.
         keep: CUT[dir === "left" ? "side" : "front"],
-        over: (k) => robe(k, dir),
+        over: (k) => robe(k, view),
       },
       flame: { keep: "", over: (k) => towel(k, dir) },
     };

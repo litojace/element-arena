@@ -47,8 +47,9 @@ describe("a robe that crosses left over right, in the Plaza", () => {
   const robes = () => tailoredSkins().filter((s) => tailoredFor(s)?.ownRight);
 
   it("faces you and turns its back the same way round, either way", () => {
-    // Fifteen of Wa no Kokoro, six of Hua Yun and fifteen of Arirang.
-    expect(robes()).toHaveLength(36);
+    // Fifteen of Wa no Kokoro, six of Hua Yun, fifteen of Arirang
+    // and two of the festival Rares.
+    expect(robes()).toHaveLength(38);
     for (const skin of robes())
       for (const view of ["down", "up"] as const)
         for (const face of [-1, 1])

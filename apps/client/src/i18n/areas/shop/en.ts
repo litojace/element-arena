@@ -577,7 +577,8 @@ export const shop = {
   "shop.skin.lumoth-rosy-maple.text":
     "Pink and buttery yellow; soft dust puffs",
   "shop.skin.lumoth-paper-lantern": "Paper Lantern",
-  "shop.skin.lumoth-paper-lantern.text": "Wings like warm paper lanterns",
+  "shop.skin.lumoth-paper-lantern.text":
+    "A roomy lantern dress and wings like warm paper lanterns",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
     "Wings that ripple through northern-lights colors",
@@ -635,7 +636,7 @@ export const shop = {
   "shop.skin.duskveil-teal-spirit.text": "Teal flame, navy hood",
   "shop.skin.duskveil-pumpkin-lantern": "Pumpkin Lantern",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
   "shop.skin.duskveil-paper-lantern": "Paper Lantern",
   "shop.skin.duskveil-paper-lantern.text":
     "A red paper-lantern glow and tassels",
@@ -740,7 +741,7 @@ export const shop = {
   "shop.skin.sunbara-rose-quartz.text": "Soft rose pink",
   "shop.skin.sunbara-bathhouse": "Bathhouse",
   "shop.skin.sunbara-bathhouse.text":
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
   "shop.skin.sunbara-snow-day": "Snow Day",
   "shop.skin.sunbara-snow-day.text":
     "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
