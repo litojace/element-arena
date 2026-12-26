@@ -25,22 +25,30 @@ export function lavaFloor(
   hot: number,
   alpha: number,
   seed: number,
-  /** How much of its size it has opened to. */
-  grown = 1,
+  {
+    /** How much of its size it has opened to. */
+    grown = 1,
+    /** How much of its crust is left: 0 once it has crumbled away. */
+    crust = 1,
+  }: { grown?: number; crust?: number } = {},
 ) {
   const g = fx.floorSolid,
     plates = fx.lavish ? 9 : 5;
-  if (hot > 0 && hot < 1)
-    meltedFloor(g, x, y, r * grown, hot, plates, alpha, seed, alpha === 1);
+  if ((hot > 0 && hot < 1) || (crust > 0 && crust < 1))
+    meltedFloor(
+      ...([g, x, y, r * grown, hot, plates, alpha, seed] as const),
+      ...([alpha === 1, crust] as const),
+    );
   else
     lava.put(
       g,
       // Seen through, its pools lie on each other; solid, side by side.
-      `${seed} ${r} ${hot} ${plates} ${alpha === 1}`,
+      `${seed} ${r} ${hot} ${plates} ${alpha === 1} ${crust}`,
       x,
       y,
       alpha,
-      (g, own) => meltedFloor(g, 0, 0, r, hot, plates, own, seed, alpha === 1),
+      (g, own) =>
+        meltedFloor(g, 0, 0, r, hot, plates, own, seed, alpha === 1, crust),
       { wider: grown, higher: grown },
     );
 }
@@ -67,6 +75,7 @@ function meltedFloor(
   seed: number,
   /** It is drawn solid: what a pool hides need not be painted. */
   solid: boolean,
+  crust: number,
 ) {
   // Never out past the edge that burns, and each inside the one under it.
   const pools: Pool[] = [
@@ -114,12 +123,13 @@ function meltedFloor(
     }
     ring.fill(g);
   });
+  if (crust <= 0) return;
   // Plates of crust adrift on it; as it cools they grow and close.
   for (let i = 0; i < plates; i++) {
     const a = (i / 9) * TAU + hash(seed + i) * 0.8,
       d = r * (0.46 + 0.36 * hash(seed + i * 5)),
       p = onRing(x, y, d, a),
-      s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot));
+      s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot)) * crust;
     const plate = (grow: number, down: number) =>
       Array.from({ length: 6 }, (_, c) => {
         const b = (c / 6) * TAU + hash(seed + i * 11),

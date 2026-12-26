@@ -10,19 +10,19 @@ import type { Landing } from "../kit/landings";
 import { clamp, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { drawFlame, FOOT } from "./lantern";
+import { drawFlame } from "./lantern";
 import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
 import {
-  CROWN_LIFE,
+  BURST_LIFE,
   drawBreath,
-  drawCrown,
+  drawBurst,
   drawWake,
   lightWreath,
   spreadOf,
 } from "./ring-show";
 
-export const RING_LIFE = CROWN_LIFE;
+export const RING_LIFE = BURST_LIFE;
 /** How long its flames take to gutter once it has run its way (s). */
 export const GUTTERS = 0.4;
 /** How far apart its flames rise, and how tall they are (px). */
@@ -35,6 +35,8 @@ const FLAMES = {
 const STANDS_OUT = 4;
 /** What is left of their height once the ring is wide, where they are tallest. */
 const THINNED = 0.82;
+/** As it starts they leap this much higher, until it is this wide (px). */
+const LEAPS = { by: 0.55, until: 190 };
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -50,14 +52,15 @@ function drawWreath(
   r: Pick<Thing, "x" | "y" | "radius">,
   high: number,
 ) {
-  const spread = spreadOf(r.radius);
+  const spread = spreadOf(r.radius),
+    leap = 1 + LEAPS.by * (1 - smooth(r.radius / LEAPS.until));
   if (stage.grand) lightWreath(stage, r, high, spread);
   lanternRing(stage, {
     x: r.x,
     y: r.y,
     r: r.radius + STANDS_OUT,
     ...(stage.grand ? FLAMES.grand : stage.low ? FLAMES.low : FLAMES.calm),
-    high: high * (stage.grand ? mix(1, THINNED, spread) : 1),
+    high: high * (stage.grand ? mix(leap, THINNED, spread) : 1),
     seed: 5,
     // The words that say when to jump stay clear of it.
     ceiling: stage.underNotice,
@@ -80,16 +83,9 @@ export function ringWarning(stage: Stage, w: RaidWarning) {
     });
   }
 }
-/**
- * The first of it: a crown of flames, and hot wax under it. Without the crown
- * the wax would lie there bare, a flat oval; the ring itself is start enough.
- */
-export function drawRingStart(stage: Stage, { cast: c, age }: Landing) {
-  if (!stage.grand) return;
-  drawCrown(stage, c, age);
-  stage.fx.floorSolid
-    .fillStyle(LANTERN.flame[1], 0.6 * (1 - smooth(age / 0.4)))
-    .fillEllipse(c.x, c.y + FOOT, 150 + 160 * age, 90 + 100 * age);
+/** The first of it: a burst of light under its own flames, which leap up. */
+export function drawRingStart(stage: Stage, { cast, age }: Landing) {
+  if (stage.grand) drawBurst(stage, cast, age);
 }
 /** The soot behind it: how far behind its middle it is gone (px), how dark. */
 const SOOT = { behind: 85, alpha: 0.36, low: { behind: 63, alpha: 0.4 } };

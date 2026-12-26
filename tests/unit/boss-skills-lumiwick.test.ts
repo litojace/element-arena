@@ -191,9 +191,9 @@ describe("wax that burns", () => {
 /** A phone's view of the court, cut off at the bottom. */
 const SCREEN = { x: 0, y: 0, width: 1600, height: 740 };
 describe("the Flame Ring", () => {
-  it("lays hot wax under its crown only, never a bare oval on the floor", () => {
-    const start = (more: { low?: boolean; calm?: boolean }) =>
-      draw(
+  it("starts with its own flames leaping up, and nothing bare on the floor", () => {
+    for (const more of [{}, { low: true }, { calm: true }]) {
+      const start = draw(
         {},
         (s) =>
           drawRingStart(s, {
@@ -203,11 +203,17 @@ describe("the Flame Ring", () => {
           }),
         more,
       );
-    const high = start({});
-    expect(high.flat.ovals).toHaveLength(1);
-    expect(high.placed.length).toBeGreaterThan(8);
-    for (const more of [{ low: true }, { calm: true }])
-      expect(start(more).flat.ovals).toEqual([]);
+      expect(start.flat.ovals).toEqual([]);
+      // No second ring of fire beside the one that hits.
+      expect(fireOf(start.placed)).toEqual([]);
+    }
+    const tallest = (radius: number) =>
+      Math.max(
+        ...fireOf(
+          draw({}, (s) => drawRing(s, { x: 800, y: 450, radius })).placed,
+        ).map((p) => p.y - Math.min(...p.corners.map((c) => c.y))),
+      );
+    expect(tallest(50)).toBeGreaterThan(tallest(260));
   });
   /** What the ring on the floor is painted with, from first to last. */
   const painted = (
@@ -320,7 +326,7 @@ describe("the Flame Ring", () => {
     expect(high.tallest).toBeGreaterThan(100);
     expect(low.tallest).toBeLessThan(high.tallest);
     expect(low.area).toBeGreaterThan(0);
-    expect(low.area).toBeLessThan(high.area / 2);
+    expect(low.area).toBeLessThan(high.area * 0.6);
     expect(high.glows.length).toBeGreaterThan(4);
     expect(low.glows).toEqual([]);
   });
@@ -477,7 +483,7 @@ describe("what it stands up", () => {
     const low = broken(true),
       high = broken(false);
     expect(low.fire).toBeGreaterThan(0);
-    expect(low.fire).toBeLessThan(high.fire * 0.6);
+    expect(low.fire).toBeLessThan(high.fire * 0.75);
     expect(low.seal).toBeLessThan(high.seal);
   });
   it("shows wax that still burns on top of what a hit left", () => {

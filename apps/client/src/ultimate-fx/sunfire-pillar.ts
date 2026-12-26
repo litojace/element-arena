@@ -183,8 +183,11 @@ const pillars = drawnMemory(
         y,
         r,
         1 - smoothstep(0, COOLS, k * seconds),
-        1 - smoothstep(0.6, 1, k),
+        1 - smoothstep(0.75, 1, k),
         id,
+        // Its crust lies plate over plate: in a fade they would show through
+        // one another, so it crumbles away first.
+        { crust: 1 - smoothstep(0.5, 0.78, k) },
       );
       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });

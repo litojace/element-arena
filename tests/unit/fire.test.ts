@@ -188,6 +188,17 @@ describe("a ring of fire", () => {
     expect(alphas).toEqual([...alphas].sort((a, b) => a - b));
     expect(alphas.at(-1)).toBe(1);
   });
+  it("goes out by a fade, its low fire never a flat streak", () => {
+    const last = [0.4, 0.3, 0.2, 0.1, 0.02].map((high) => {
+      const all = placed((fx) => fireRing(fx, ring({ high }))),
+        low = all.filter((p) => p.frame.startsWith("run"));
+      for (const p of low)
+        expect(Math.abs(p.scaleX / p.scaleY), `${high}`).toBeLessThan(5);
+      return Math.max(0, ...all.map((p) => p.alpha ?? 1));
+    });
+    expect(last).toEqual([...last].sort((a, b) => b - a));
+    expect(last.at(-1)).toBeLessThan(0.05);
+  });
   it("lets whoever stands behind it be seen", () => {
     // Right behind its front, where a fighter's body is.
     const who = { x: 800, y: 450 + 180 },

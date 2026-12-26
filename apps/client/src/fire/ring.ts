@@ -70,22 +70,31 @@ const onWall = (a: number) => {
   const side = Math.abs(Math.cos(a)) ** 1.5;
   return { wide: 1 - 0.55 * side, tall: 1 + 0.3 * side };
 };
-/** The low fire: how far apart its pieces are, how tall, and on the sides. */
-const RUN = { apart: 44, low: 60, tall: 26 };
+/** Which way the ring runs at `a`, off the level (radians). */
+const slopeAt = (a: number) => Math.atan(-Math.cos(a) / Math.sin(a));
+/** The low fire: how far apart its pieces are, and how tall: under a ring whose
+ * flames are lower than `from`, it is lower as well. */
+const RUN = { apart: 34, low: 60, tall: 26, from: 66 };
+/** How far a piece of it leans along the ring, of the way that runs there. */
+const ALONG = 0.45;
 /** How far inside the edge flames stand: at its front (px), and on its sides,
  * where they reach out over it (of their width, and px at the most). */
 const INSIDE = { front: 5, sides: 0.42, most: 21 };
 /** Less than this of its height left, and a flame fades as well. */
 const DIES = 0.55;
+/** The low fire never sinks further than this: past it, it fades as it is, or
+ * its long pieces would be flat streaks. */
+const LOWEST = 0.6;
 /** This share of the places stays bare. */
 const BARE = 0.24;
 /** The tall licks that travel round it: how many, and how long a turn takes. */
 const LICKS = { count: 3, turn: 7600, taller: 0.8 };
 
 export function fireRing(fx: Fx, o: Ring) {
-  const { high = 1, alpha = 1, room, people = fx.fighters() } = o,
+  const { high = 1, room, people = fx.fighters() } = o,
     depthAt = o.depth ?? ((y: number) => fx.standDepth(y)),
     who = [...people],
+    alpha = (o.alpha ?? 1) * smoothstep(0, LOWEST / 1.4, high),
     flames: Flame[] = [];
   const add = ({ a, seed }: Spot, wide: number, tall: number, low: boolean) => {
     const side = Math.abs(Math.cos(a)),
@@ -120,22 +129,23 @@ export function fireRing(fx: Fx, o: Ring) {
         alpha *
         smoothstep(0, DIES, left) *
         solidity(box, who, (y) => fx.depthAt(y)),
-      turn: low ? 0 : Math.cos(a) * 0.12,
+      turn: low && side < 0.75 ? ALONG * slopeAt(a) : Math.cos(a) * 0.12,
       depth,
       low: low && side < 0.75,
     });
   };
-  const run = placesRound(o.r, fx.lavish ? RUN.apart : RUN.low);
+  const run = placesRound(o.r, fx.lavish ? RUN.apart : RUN.low),
+    runs = RUN.tall * Math.min(1, 0.2 + (0.8 * o.tall) / RUN.from);
   for (const spot of run.spots) {
     if (spot.grown < 0.05) continue;
     const front = Math.abs(Math.cos(spot.a)) < 0.75;
     add(
       spot,
       // As long as the wall is that way, so none pokes out of it.
-      front ? run.gap * 1.7 * Math.sin(spot.a) ** 2 + 16 : 36,
-      (front ? RUN.tall : 1.55 * RUN.tall) *
+      front ? run.gap * 1.5 * Math.abs(Math.sin(spot.a)) + 16 : 32,
+      (front ? runs : 1.4 * runs) *
         (0.8 + 0.4 * hash(spot.seed * 3.3 + o.seed)) *
-        Math.min(1, high * 1.4) *
+        Math.max(LOWEST, Math.min(1, high * 1.4)) *
         (0.4 + 0.6 * spot.grown),
       true,
     );

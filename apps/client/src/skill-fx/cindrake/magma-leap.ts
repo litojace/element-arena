@@ -210,7 +210,7 @@ function erupts(
         shows,
       );
     });
-    lavaFloor(fx, x, y, r * PIT, hot, left, seed, opens);
+    lavaFloor(fx, x, y, r * PIT, hot, left, seed, { grown: opens });
     fx.glow(x, y, r * 0.75, tones.body, 0.6 * hot, true);
     if (!fx.reduced) blobs(fx, x, y, r, t, seed, tones);
     // Bent up as it breaks, then they fall back outward and lie.

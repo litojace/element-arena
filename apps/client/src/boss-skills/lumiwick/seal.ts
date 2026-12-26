@@ -28,7 +28,7 @@ const SEAL = {
 /** It softens and spreads by this much before it goes. */
 const SPREADS = { full: 0.1, low: 0.05 };
 /** The fire along the rim: how far apart its flames rise, and how tall. */
-const RIM = { full: { apart: 54, tall: 66 }, low: { apart: 90, tall: 44 } };
+const RIM = { full: { apart: 84, tall: 42 }, low: { apart: 90, tall: 24 } };
 /** Drops of wax it throws up. */
 const DROPS = { full: 6, low: 0 };
 /** The candle's top as painted, tall and burnt down (px). */

@@ -55,11 +55,22 @@ interface Tongues {
   /** How thick a tongue is, of its share of the width. */
   thick: number;
   soft: number;
+  /** How hot its heart is, low in it, and how much cooler its tips are. */
+  heart: number;
+  cools: number;
   /** Whether tips come loose and burn out. */
   lets: boolean;
 }
 /** `peaks` of them over 2 `W`, the tallest `H` high. */
-const tongues = ({ swing, bends, thick, soft, lets }: Tongues) => /* glsl */ `
+const tongues = ({
+  swing,
+  bends,
+  thick,
+  soft,
+  heart,
+  cools,
+  lets,
+}: Tongues) => /* glsl */ `
 float heap(vec2 s,float W,float H,float FX,float peaks){
  s.y+=4.*(1.-s.x*s.x/(W*W))-2.;gUp=s.y;if(s.y<-10.)return -1.;
  float y=max(s.y,0.),k=min(1.,H/70.),
@@ -80,7 +91,7 @@ float heap(vec2 s,float W,float H,float FX,float peaks){
   body=max(body,-1.)*max(.3,1.-.35*h);
   float m=clamp(.5+.5*(f-body)/.3,0.,1.);f=mix(body,f,m)+.3*m*(1.-m);}
  if(f<=0.)return -1.;
- float v=.22+min(f,1.)*.8-.1*y/H;
+ float v=.22+min(f,1.)*${heart.toFixed(2)}-${cools.toFixed(2)}*y/H;
  return mix(v,tones(v,5.,${soft.toFixed(2)}),.7);}
 `;
 interface Manner {
@@ -111,13 +122,23 @@ const MANNERS: Record<Burns, Manner> = {
       bends: 0.75,
       thick: 0.92,
       soft: 0.8,
+      heart: 0.8,
+      cools: 0.1,
       lets: true,
     }),
     cells: 0,
   },
   // Lumiwick: soft and round, as a candle burns.
   candle: {
-    form: tongues({ swing: 15, bends: 0.55, thick: 1.3, soft: 1, lets: false }),
+    form: tongues({
+      swing: 15,
+      bends: 0.55,
+      thick: 1.3,
+      soft: 1,
+      heart: 1.05,
+      cools: 0.3,
+      lets: false,
+    }),
     cells: 0,
   },
 };
