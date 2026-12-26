@@ -94,7 +94,11 @@ export const armor =
       return (
         suit +
         line("M100 116V154", IRON.deep, 3) +
-        rune(IRON, "M100 126V148M88 131L112 143M88 143L112 131", 1.7) +
+        rune(
+          IRON,
+          "M100 126V148M91 129Q95 136 93 145M109 129Q105 136 107 145",
+          1.7,
+        ) +
         rivets(IRON, [
           [77, 138],
           [123, 138],

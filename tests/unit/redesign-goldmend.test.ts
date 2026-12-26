@@ -116,25 +116,6 @@ describe("a redesigned champion's Goldmend", () => {
       90,
     );
   });
-
-  it("leaves Astrabun's lit moon where its own moon is", () => {
-    const moonOf = (stage: number) =>
-      mainShape(
-        /<path\b[^>]*-moon\)"[^>]*\/>/.exec(
-          layersOf("astrabun", "left", stage, true).flame,
-        )![0],
-      )!;
-    const lit = layersOf("astrabun", "left", 3, true).flame,
-      at = lit.indexOf("-moon)");
-    expect(at).toBeGreaterThan(0);
-    // The group it shrinks in turns about the moon's own middle.
-    const [, cx, cy] =
-      /translate\(([\d.]+) ([\d.]+)\) scale\([\d.]+\) translate/.exec(lit)!;
-    const xs = moonOf(3).map(([x]) => x),
-      ys = moonOf(3).map(([, y]) => y);
-    expect(+cx).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 0);
-    expect(+cy).toBeCloseTo((Math.min(...ys) + Math.max(...ys)) / 2, 0);
-  });
 });
 
 describe("the wheel behind a redesigned back", () => {

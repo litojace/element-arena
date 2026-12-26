@@ -21,8 +21,8 @@ const LEDGES = {
 };
 /** The lava's way down from the crater. */
 const LAVA = {
-  down: "M100 45L97 52L103 58L99 65L101 70",
-  left: "M88 47L85 54L89 60L84 67L85 72",
+  down: "M100 45Q95 51 99 57Q103 62 99 70M99 57Q106 58 108 64",
+  left: "M88 47Q83 53 87 59Q90 64 86 72M87 59Q93 60 95 66",
   up: "M100 45L96 54L104 62L99 72L105 82L100 92M99 72L88 79L86 88M104 62L115 70L116 80L124 87",
 };
 /** A plate down each cheek, off the slope. */

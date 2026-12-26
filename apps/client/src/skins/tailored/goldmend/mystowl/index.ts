@@ -6,7 +6,8 @@ import { stone } from "../../vestment/stone";
 import { group } from "../../../../champion-redesign/kit";
 import { headgear } from "./head";
 import { seeingOrb } from "./orb";
-import { moon, NIGHT, PEARL, spark, WARE } from "./ware";
+import { spark } from "../../vestment/stars";
+import { moon, NIGHT, PEARL, WARE } from "./ware";
 import { wings } from "./wings";
 
 /**
