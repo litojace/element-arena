@@ -20,12 +20,10 @@ async function tryOn(page: Page, skin: string) {
 }
 const mark = (page: Page, slot: string) =>
   page.locator(`[data-fit-play="${slot}"] .fit-own-mark`);
-/** Whether the mark's glow is moving. */
+/** Whether the mark's glow breathes (by its rule: the breaths end). */
 const glows = (page: Page, slot: string) =>
-  mark(page, slot).evaluate((e) =>
-    e
-      .getAnimations({ subtree: true })
-      .some((a) => a.playState === "running" && a instanceof CSSAnimation),
+  mark(page, slot).evaluate(
+    (e) => getComputedStyle(e, "::before").animationName !== "none",
   );
 
 for (const size of [

@@ -233,8 +233,9 @@ takes. A new scene needs its name there.
 2 nút đó trong shop để người chơi biết bấm vào xem thử"). The stage's Entrance
 and Victory buttons carry a small play sign in the skin's rarity colour where a
 press plays its own scene (`screens/own-scene-mark.ts`), on every skin
-`ownScene` answers for, so a new one is marked by itself. It glows softly until
-that scene has been played once on the device. In the Shop a skin tried on
+`ownScene` answers for, so a new one is marked by itself. It glows until that
+scene has been played once on the device: five soft breaths as the skin comes
+on, then a still light. In the Shop a skin tried on
 plays its own scene even for a player who wears a picked piece, since that is
 what they are deciding on; the skin they wear, and the Wardrobe, play the
 picked one, unmarked, as a match does (`stageOutfit`,

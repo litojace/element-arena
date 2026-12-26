@@ -6,7 +6,7 @@
  * plays its own whatever the player wears (stageOutfit, fitting-room-view.ts).
  *
  * A small play sign in the colour of the rarity that brings the scene. It
- * glows softly until that skin's scene has been played once on this device.
+ * glows until that skin's scene has been played once on this device.
  */
 import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
 import { t } from "../i18n";
