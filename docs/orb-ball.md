@@ -172,8 +172,8 @@ different starts.
 
 | The bots alone            | Before      | Now         |
 | ------------------------- | ----------- | ----------- |
-| Blue's share of the goals | 57% (± 3.4) | 50% (± 1.3) |
-| A goal every              | 133 s       | 66 s        |
+| Blue's share of the goals | 57% (± 3.4) | 49% (± 1.3) |
+| A goal every              | 133 s       | 67 s        |
 
 Four things lean on a side if nobody watches them:
 
@@ -205,7 +205,7 @@ moves the ball by over 40 px less than once a minute. (A new number in the
 shared code for how far out the bots boot it did that 40 times a minute.)
 
 With a person on the pitch, 144 visits of five minutes each: a goal of theirs
-every 31.8 s over the six styles above (31.2 before, within the noise: those
+every 31.7 s over the six styles above (31.2 before, within the noise: those
 who shoot at once 1% more goals, the careful ones 5% fewer), the bots near the
 ball and the time they have it unchanged.
 
