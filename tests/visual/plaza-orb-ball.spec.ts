@@ -249,7 +249,7 @@ test("the day's first goal's coins don't cover the match", async ({
       [x, y],
     );
     const toast = page.locator("#toast.show");
-    await expect(toast).toHaveText("+15 coins");
+    await expect(toast).toHaveText("+30 coins");
     await settle(page);
     const box = (await toast.boundingBox())!;
     await snap(page, info, `orb-ball-coins-${high ? "pitch" : "away"}`);

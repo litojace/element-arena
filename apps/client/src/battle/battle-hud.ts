@@ -496,7 +496,10 @@ export function renderBattle() {
         : HUD.ready,
     );
   }
-  touch.setPair(!!myId && prismCourt(state));
+  touch.setFight({
+    wholeCourt: !!state.raid,
+    pair: !!myId && prismCourt(state),
+  });
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,
