@@ -230,7 +230,7 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
       (26 + 18 * hash(i * 3 + turn)) * tall,
       fx.reduced ? i : beat * 12 + i * 2,
       alpha,
-      { tones },
+      { tones, seed: i },
     );
 }
 

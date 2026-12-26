@@ -146,7 +146,7 @@ function burning(g: G, z: Zone, progress: number) {
         (24 + 12 * hash(turn + i)) * tall,
         fx.reduced ? i : beat * 11 + i * 2,
         alpha,
-        { tones },
+        { tones, seed: i },
       );
     }
   if (fx.lavish)

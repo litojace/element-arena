@@ -116,7 +116,7 @@ function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
       tall,
       fx.reduced ? off : k * 16 + off,
       1,
-      { tones },
+      { tones, seed: off },
     );
   burr(g, x, y, SIZE, z.id + (fx.reduced ? 0 : k * 7), 0.25 + 0.5 * k);
 }
@@ -161,7 +161,7 @@ function land(scene: Phaser.Scene, z: Zone) {
           (34 + 18 * hash(z.id + i * 3)) * tall,
           fx.reduced ? i : burn * 6 + i * 1.7,
           alpha,
-          { tones, blown: Math.cos(way) * 14 * tall },
+          { tones, blown: Math.cos(way) * 14 * tall, seed: i },
         );
       }
     // The burr in two, falling open to either side.

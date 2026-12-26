@@ -21,8 +21,8 @@ export const flare = (k: number, rises: number, goes: number, out = 1) => ({
 });
 
 /**
- * A tongue of fire standing at (x, y); `beat` is its own time in radians, and
- * `blown` how far the wind carries its tip aside.
+ * A tongue of fire standing at (x, y); `beat` is its own time in radians,
+ * `blown` how far the wind carries its tip aside, and `seed` which one it is.
  */
 export function flameTongue(
   g: G,
@@ -32,7 +32,11 @@ export function flameTongue(
   tall: number,
   beat: number,
   alpha = 1,
-  { tones = FIRE, blown = 0 }: { tones?: FireTones; blown?: number } = {},
+  {
+    tones = FIRE,
+    blown = 0,
+    seed = 0,
+  }: { tones?: FireTones; blown?: number; seed?: number } = {},
 ) {
   const fx = fxFor(g.scene);
   flameAlone(fx, {
@@ -40,7 +44,7 @@ export function flameTongue(
     y,
     wide: wide * 2.4,
     tall: tall * 1.2,
-    seed: Math.round(x * 0.37 + wide * 5),
+    seed,
     time: beat * 85,
     tones,
     alpha,
@@ -67,7 +71,7 @@ export function flameTail(
     y,
     wide: wide * 2.4,
     tall: long * 1.15,
-    seed: wide * 5 + (shape === "fork" ? 3 : shape === "curl" ? 7 : 0),
+    seed: shape === "fork" ? 3 : shape === "curl" ? 7 : 0,
     time: beat * 70,
     tones,
     alpha,

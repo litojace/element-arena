@@ -10,9 +10,9 @@ import type { Landing } from "../kit/landings";
 import { clamp, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { fireRing } from "../../fire/ring";
 import { drawFlame, FOOT } from "./lantern";
-import { LANTERN, LANTERN_FIRE } from "./palette";
+import { lanternRing } from "./lantern-fire";
+import { LANTERN } from "./palette";
 import {
   CROWN_LIFE,
   drawBreath,
@@ -35,9 +35,6 @@ const FLAMES = {
 const STANDS_OUT = 4;
 /** What is left of their height once the ring is wide, where they are tallest. */
 const THINNED = 0.82;
-/** The words that say when to jump stay clear of it: it is full height from
- * so many px under them. */
-const CLEAR = 120;
 
 export const ringsNow = (stage: Stage): Thing[] =>
   (stage.state.raid!.flameRings ?? []).map((r) => ({
@@ -55,20 +52,15 @@ function drawWreath(
 ) {
   const spread = spreadOf(r.radius);
   if (stage.grand) lightWreath(stage, r, high, spread);
-  fireRing(stage.fx, {
+  lanternRing(stage, {
     x: r.x,
     y: r.y,
     r: r.radius + STANDS_OUT,
-    squash: 1,
     ...(stage.grand ? FLAMES.grand : stage.low ? FLAMES.low : FLAMES.calm),
     high: high * (stage.grand ? mix(1, THINNED, spread) : 1),
     seed: 5,
-    time: stage.sway * 1000,
-    tones: LANTERN_FIRE,
-    room: (x, y) =>
-      stage.sees(x, y, 60, 110) ? clamp((y - stage.underNotice) / CLEAR) : 0,
-    depth: (y) => stage.depthOf(y),
-    people: stage.people,
+    // The words that say when to jump stay clear of it.
+    ceiling: stage.underNotice,
   });
 }
 /** Before it goes, flames are lit one by one round its foot. */

@@ -151,7 +151,7 @@ function hotTail(fx: Fx, x: number, y: number, heat: number, turn: number) {
       (20 + 7 * (i % 2)) * heat,
       turn + i * 2,
       1,
-      { tones: COALS },
+      { tones: COALS, seed: i },
     );
 }
 
@@ -531,7 +531,7 @@ function husks(
         16 * Math.sin((Math.PI * (t - 0.2)) / (FLAMES - 0.2)),
         t * 18 + q.i * 2,
         1,
-        { tones: COALS },
+        { tones: COALS, seed: q.i },
       );
   }
 }

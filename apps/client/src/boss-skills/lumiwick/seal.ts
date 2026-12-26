@@ -13,6 +13,7 @@ import { type Throw, thrownRound } from "../kit/thrown";
 import { bow } from "../kit/round";
 import { drawBand } from "../kit/band";
 import { drawBeads, drawFlame } from "./lantern";
+import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
 
 export const SEAL_LIFE = 1.5;
@@ -26,8 +27,8 @@ const SEAL = {
 };
 /** It softens and spreads by this much before it goes. */
 const SPREADS = { full: 0.1, low: 0.05 };
-/** The flames along the rim: how many, and how big. */
-const RIM = { full: { count: 6, size: 1.1 }, low: { count: 3, size: 0.9 } };
+/** The fire along the rim: how far apart its flames rise, and how tall. */
+const RIM = { full: { apart: 54, tall: 66 }, low: { apart: 90, tall: 44 } };
 /** Drops of wax it throws up. */
 const DROPS = { full: 6, low: 0 };
 /** The candle's top as painted, tall and burnt down (px). */
@@ -122,23 +123,10 @@ export function drawSealBreak(stage: Stage, hit: Landing<{ beads: Throw[] }>) {
     turn: hash(c.id) - 0.5,
     depth: LEFT_BEHIND,
   });
-  const { count: n, size } = RIM[grade],
-    high = smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34));
-  for (let i = 0; i < n; i++) {
-    const a = ((i + 0.3 * hash(c.id + i)) / n) * TAU;
-    drawFlame(
-      stage,
-      c.x + Math.cos(a) * c.radius * 0.93,
-      c.y + Math.sin(a) * c.radius * 0.93 + 6,
-      0,
-      {
-        size: size * (1 + 0.4 * hash(c.id + i * 3)) * high,
-        tall: 0.8 + 0.4 * high,
-        lean: Math.cos(a) * 0.22,
-        seed: i,
-      },
-    );
-  }
+  lanternRing(stage, {
+    ...{ x: c.x, y: c.y, r: c.radius, ...RIM[grade], seed: c.id },
+    high: smooth(age / 0.07) * (1 - smooth((age - 0.28) / 0.34)),
+  });
   kept.beads ??= thrownRound(
     c.x,
     c.y,

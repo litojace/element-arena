@@ -61,7 +61,7 @@ export function coldFlame(
     y,
     wide: r * 2.5,
     tall: r * 3.6,
-    seed: Math.round(r * 7),
+    seed: 0,
     time: seconds * 1000,
     tones: coldFire(color),
     alpha,

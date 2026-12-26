@@ -226,7 +226,7 @@ function unrolls(
           (44 - 8 * i) * tall,
           fx.reduced ? i : k * 9 + i,
           alpha,
-          { tones },
+          { tones, seed: i },
         );
       }
   });

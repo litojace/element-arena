@@ -84,7 +84,7 @@ export function norenStrip(
       17 + 9 * hash(seed + i * 5),
       beat + i * 2.3 + seed,
       alpha,
-      { tones },
+      { tones, seed: seed + i },
     );
 }
 

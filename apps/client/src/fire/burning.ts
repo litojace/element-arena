@@ -28,7 +28,8 @@ export interface Flame {
   /** Its size in the court's px. */
   wide: number;
   tall: number;
-  /** Where in the loop it began (any number). */
+  /** Which one it is (any number): where in the loop it began and which way
+   * round it is. Never from where it is or how large: it would skip about. */
   seed: number;
   /** ms; 0 for a still one. */
   time: number;
@@ -40,9 +41,13 @@ export interface Flame {
   /** The low fire between flames, as wide as it is told. */
   low?: boolean;
 }
-const beat = ({ time, seed, tones }: Pick<Flame, "time" | "seed" | "tones">) =>
-  Math.floor((time / 1000) * SHAPES[tones.burns].rate + hash(seed) * BEATS) %
-  BEATS;
+/** Which of its pictures it shows. Its time may run from before 0. */
+function beat({ time, seed, tones }: Pick<Flame, "time" | "seed" | "tones">) {
+  const n = Math.floor(
+    (time / 1000) * SHAPES[tones.burns].rate + hash(seed) * BEATS,
+  );
+  return ((n % BEATS) + BEATS) % BEATS;
+}
 
 function put(
   fx: Fx,

@@ -96,7 +96,7 @@ function breaks(
         (40 - 13 * Math.abs(i)) * tall,
         fx.reduced ? i : k * 8 + i * 2,
         alpha,
-        { tones },
+        { tones, seed: i },
       );
     for (let i = 0; i < chips; i++) {
       const way = ((i + 0.7 * hash(seed + i)) / chips) * TAU,

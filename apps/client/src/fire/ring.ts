@@ -27,6 +27,8 @@ export interface Ring {
   alpha?: number;
   /** How much of its height a flame at (x, y) may have: 0 leaves it out. */
   room?: (x: number, y: number) => number;
+  /** No flame rises above this height on the screen (its y): words are there. */
+  ceiling?: number;
   /** What stands at `y` is drawn over. */
   depth?: (y: number) => number;
   /** Who must be seen through what burns in front of them. */
@@ -52,7 +54,8 @@ export function placesRound(r: number, apart: number) {
     /** From one to the next, by how far the new ones have come (px). */
     gap: ((TAU * r) / count) * (whole ? 2 - young : 1),
     spots: Array.from({ length: count }, (_, i): Spot => ({
-      a: ((i + 0.3) / count) * TAU,
+      // Turned by as much whatever the count, or all would jump as it doubles.
+      a: (i / count) * TAU + 0.3,
       seed: hash((i * 8192) / count) * 97,
       grown: whole && i % 2 ? young : 1,
     })),
@@ -91,8 +94,11 @@ export function fireRing(fx: Fx, o: Ring) {
       x = o.x + Math.cos(a) * out,
       // The low fire lies before the flames it feeds.
       y = o.y + Math.sin(a) * out * o.squash + (low ? 2 : 0),
-      left = room ? room(x, y) : 1,
-      stands = tall * (0.35 + 0.65 * left);
+      under = o.ceiling === undefined ? tall : y - o.ceiling,
+      asked = room ? room(x, y) : 1,
+      // One with little room sinks and fades; one under a ceiling stays under.
+      stands = Math.min(tall * (0.35 + 0.65 * asked), under),
+      left = Math.min(asked, under / tall);
     if (left <= 0 || stands < 2) return;
     const depth = depthAt(y),
       box = {

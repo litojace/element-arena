@@ -41,7 +41,7 @@ export const scorched =
           (34 + 14 * hash(seed + i * 5)) * tall,
           fx.reduced ? i : k * 7 + i * 2.1,
           alpha,
-          { tones },
+          { tones, seed: i },
         );
       }
     });
