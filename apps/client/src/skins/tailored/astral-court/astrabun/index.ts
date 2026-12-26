@@ -1,6 +1,7 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { BLOUSE } from "../../alma-mexicana/garment";
 import { skirt, skirtDrape } from "../../alma-mexicana/skirt";
+import { holding } from "../../holding";
 import { malletInPaw } from "../../own-mallet";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { TailoredCostume, TailoredLayers, TailorView } from "../../types";
@@ -33,8 +34,10 @@ const DIADEM: Diadem = {
     { round: 27, tall: 11, wide: 9.4, cut: "drop", lean: 8 },
   ],
 };
-/** Its fur in this skin's own colors. */
-const PAW = { lit: "#fbf9ff", mid: "#e4e0fa", deep: "#a5a0e0", ink: "#1f1a52" };
+/** Its fur in this skin's own colors: lilac down the arm, light at the paw. */
+const PAW = { lit: "#b9b9ec", mid: "#e6e4fb", deep: "#cfcdf5", ink: "#1f1a52" };
+/** Its own mallet down to the mitt, cut along the bare arm that lies before it. */
+const OWN_MALLET = "M138 40V113.6H148.6L139.8 133.4L144.8 141V142.5H220V40Z";
 const { front, hold, holdSide } = ARM_POSES.astrabun;
 /** Puffed at the shoulder and caught in a band above the elbow. */
 const puffs = pairOfSleeves(
@@ -58,10 +61,9 @@ const overWholeArms = (worn: TailoredLayers): TailoredLayers =>
       { ...layer, keep: undefined },
     ]),
   );
-/** Its own mallet and the bare arm under the puffed sleeve, down to the mitt. */
-const OWN = "M100 40V145H220V40Z";
 /**
- * From the front its paw closes on its own mallet. In profile and from behind
+ * From the front its paw closes on its own mallet, one shape with the bare arm
+ * up to the cuff. In profile and from behind
  * the handle is beyond the hand, and its own paw is right.
  */
 const arms = (view: TailorView): TailoredLayers => {
@@ -73,20 +75,13 @@ const arms = (view: TailorView): TailoredLayers => {
     wood: { base: "#b37a45", ink: "#4f2a12" },
     at: [139, 147.8],
     lean: 22,
-    wrist: [134.8, 137],
+    wrist: [130.4, 128],
     handle: [
-      [143.4, 141],
+      [142.2, 143.8],
       [133.7, 164.6],
     ],
   });
-  return {
-    ...worn,
-    armR: {
-      ...paw,
-      keep: OWN,
-      over: (k) => (worn.armR?.over?.(k) ?? "") + (paw.over?.(k) ?? ""),
-    },
-  };
+  return holding(worn, { armR: { ...paw, keep: OWN_MALLET } });
 };
 const WAIST = 137,
   SKIRT = { waist: WAIST, hem: 165, flare: 17 };
