@@ -5,7 +5,7 @@ import type { Kit, TailoredCostume } from "../types";
 import { button } from "./props/closures";
 import { coatSleeve } from "./props/coat-sleeves";
 import { longLeaf } from "./props/long-leaf";
-import { armsOverhead } from "./props/overhead";
+import { armsOverhead, OVERHEAD, type HeldUp } from "./props/overhead";
 import { cape, capeCut, coatCut, raincoat } from "./props/raincoat";
 import { roundCollar } from "./props/round-collar";
 import { rubber } from "./props/rubber";
@@ -16,6 +16,12 @@ const GREEN = rubber("#2f9a58", "#155c38"),
   LEAF = rubber("#5fbf5a", "#2c7a3c");
 const COAT = coatCut({ hem: 160, flare: 37 }),
   CAPE = capeCut({ hem: 131, flare: 41 });
+/** Closer in than an umbrella: all of the leaf is on its outer side. */
+const STEM: HeldUp = {
+  ...OVERHEAD,
+  down: { ...OVERHEAD.down, top: [23, 34] },
+  up: { ...OVERHEAD.up, top: [177, 34] },
+};
 const { front, side } = ARM_POSES.lumoth;
 const arms = armsOverhead(
   coatSleeve({ cloth: GREEN, ink: INK, turned: WHITE }),
@@ -26,10 +32,11 @@ const arms = armsOverhead(
     longLeaf(k, long, {
       green: LEAF,
       ink: INK,
-      reach: 47,
+      reach: 45,
       half: 13,
       way: dir === "down" ? -1 : 1,
     }),
+  STEM,
 );
 const coat = (k: Kit, dir: RedesignView) =>
   raincoat(k, dir, {

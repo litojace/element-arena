@@ -28,7 +28,7 @@ const HAT: Souwester = {
   head: "wombolder",
   cloth: SHINY,
   band: KHAKI,
-  brow: 62,
+  brow: 59,
   nape: 68,
   top: 38,
   brim: { out: 10, front: 7, behind: 24 },

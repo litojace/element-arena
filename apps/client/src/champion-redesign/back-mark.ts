@@ -52,6 +52,7 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     "sky-pirates": [0, 3],
     "grand-prix": null,
     "sun-dynasty": null,
+    "rainy-day": null,
     arirang: [0, 12],
   },
   moon: { "sky-pirates": [0, 10], "hon-viet": [0, 9], goldmend: [-5, 3] },

@@ -33,7 +33,7 @@ const rim = (
       middle = dir === "up" ? behind : front;
     const down =
       dir === "left"
-        ? front + (behind - front) * ((across + 1) / 2) ** 1.4
+        ? front + (behind - front) * ((across + 1) / 2) ** 2.4
         : middle + (side - middle) * across * across;
     return [x + out * across, y + down];
   });
