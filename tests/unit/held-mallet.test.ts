@@ -9,7 +9,7 @@ import {
 } from "../../apps/client/src/animation/assets";
 import { holdsMallet } from "../../apps/client/src/art/held-piece";
 import { fxFor } from "../../apps/client/src/fx-engine";
-import { grip } from "../../apps/client/src/skill-fx/astrabun/mallet";
+import { grip, mallet } from "../../apps/client/src/skill-fx/astrabun/mallet";
 import { CHAMPION_FX } from "../../apps/client/src/skill-fx";
 import { showCast } from "../visual/harness/casts";
 import { fakeChildren } from "./fake-children";
@@ -148,18 +148,29 @@ describe("the mallet in the paw", () => {
     expect(swings(lasts)).toBe(false);
   });
 
-  // From behind, the handle came out of the other side of its body.
-  it("is swung from the paw that holds it, seen from behind", () => {
+  // From behind, the handle came out of the other side of its body; from the
+  // front, its cut end lay on its bare belly (25 Dec).
+  it("is swung from the paw that holds it, seen from the front or behind", () => {
     const paws = { armL: { x: 20, y: 0 }, armR: { x: -20, y: 0 } },
-      seen = (looks: "up" | "right") =>
+      seen = (looks: "up" | "down" | "right") =>
         Object.assign(() => ({ x: 0, y: 0 }), {
           part: (part: string) => paws[part as keyof typeof paws],
           looks: () => looks,
         }),
-      held = (looks: "up" | "right") =>
+      held = (looks: "up" | "down" | "right") =>
         grip(seen(looks), { x: 0, y: 0 }, -Math.PI / 2).x;
     expect(held("up")).toBeCloseTo(paws.armR.x);
+    expect(held("down")).toBeCloseTo(paws.armR.x);
     expect(held("right")).toBeCloseTo(0);
+  });
+
+  it("has a round, inked end past the paw", () => {
+    const { graphics, circles } = fakeScene();
+    mallet(graphics(), { x: 0, y: 0 }, { x: 60, y: 0 }, 0, 0xd78bff, 1);
+    const [ink, wood] = circles;
+    expect(ink[0]).toBeLessThan(0);
+    expect(wood.slice(0, 2)).toEqual(ink.slice(0, 2));
+    expect(ink[2]).toBeGreaterThan(wood[2]);
   });
 
   it("is known to the engine for the frame it is swung, and by whom", () => {
