@@ -77,6 +77,17 @@ const measure = (page: Page) =>
   });
 type Measured = Awaited<ReturnType<typeof measure>>;
 
+/**
+ * Dash's left side as `--dash-reach` tells it: that far from where a phone's
+ * pad ends, 16 px in (no safe area here).
+ */
+const dashEdge = (page: Page) =>
+  page.evaluate(
+    () =>
+      innerWidth -
+      16 -
+      Number.parseFloat(document.body.style.getPropertyValue("--dash-reach")),
+  );
 /** Once two reads agree (the cluster settles after a fight starts). */
 async function settled(page: Page): Promise<Measured> {
   let last = "";
@@ -167,6 +178,8 @@ for (const kind of ["duel", "prismatail"] as const)
           .not.toBe(leftOf(last, "attack"));
         const now = await settled(page);
         expectClear(now, screen);
+        // What a raid's quick chat keeps clear of is where Dash really is.
+        expect(await dashEdge(page)).toBeCloseTo(leftOf(now, "dash"), 0);
         expect(width(now, "attack")).toBeGreaterThan(width(phone, "attack"));
         for (const name of ["joystick", "attack", "0", "3", "dash", "jump"])
           expect(width(now, name), name).toBeGreaterThanOrEqual(
