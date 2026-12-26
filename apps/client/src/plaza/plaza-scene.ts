@@ -2510,14 +2510,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Once per device, with boxes to toss: what they are for. */
   const hint = giftHint(
     (cb) => readyWaiters.push(cb),
-    () => {
-      feed(
-        null,
-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-      );
-      // Phones show no feed.
-      pzToast(t("plaza.gift.hintToast"));
-    },
+    // The toast alone: phones show no feed, and where one shows, a line there
+    // said the same words beside the toast, over it on an open fold.
+    () => pzToast(t("plaza.gift.hintToast")),
     () => options.onScreen(),
   );
   function tossGift() {

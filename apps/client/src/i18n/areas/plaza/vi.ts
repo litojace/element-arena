@@ -185,9 +185,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "Đi",
   "plaza.map.goTo": "Đi tới {place}",
   "plaza.map.walking": "Đang đi tới {place}",
-  "plaza.gift.hintTitle": "Hộp quà:",
-  "plaza.gift.hintFeed":
-    "{title} tung một hộp cho người chơi gần bạn. Họ hứng ngọc là bạn có xu!",
   "plaza.gift.hintToast":
     "Tung hộp quà cho người chơi gần bạn: họ hứng ngọc là bạn có xu!",
   "plaza.gift.none":
