@@ -4,16 +4,17 @@ import { fromBehindToo } from "../../pair";
 import type { Kit, Piece, TailorView } from "../../types";
 import { goldLine, tile } from "../../vestment/porcelain";
 import { spark, STARLIGHT } from "../../vestment/stars";
-import { INK, SKY, WARE } from "./ware";
+import { INK, MIST, SKY, WARE } from "./ware";
 
 /**
  * Stage III: the comet it has been waiting for. It hangs over one shoulder,
  * and its tail sweeps round behind the back and up past the other in three
- * streams of glazed ware.
+ * streams of glazed ware. The inner one shows beside the white head, and a white
+ * one there read as a second pair of ears.
  */
 const STREAMS: readonly {
   spine: Spine;
-  look: "sky" | "ware" | "glaze";
+  look: "sky" | "glaze" | "mist";
 }[] = [
   {
     look: "sky",
@@ -36,7 +37,7 @@ const STREAMS: readonly {
     ],
   },
   {
-    look: "ware",
+    look: "mist",
     spine: [
       [27, 22, 8],
       [58, 74, 13],
@@ -46,6 +47,7 @@ const STREAMS: readonly {
     ],
   },
 ];
+const TILES = { sky: SKY, glaze: WARE, mist: MIST };
 const along = (spine: Spine, off: number) =>
   // Off to one side of the spine, tapered to both ends as the stream is.
   ribbon(
@@ -67,12 +69,12 @@ const stream = (
   name: string,
   { spine, look }: (typeof STREAMS)[number],
 ) =>
-  tile(k, name, ribbon(spine), look === "sky" ? SKY : WARE, {
+  tile(k, name, ribbon(spine), TILES[look], {
     span: [30, 20, 190, 110],
     rim: 1.5,
-    colored: look !== "ware",
+    colored: look !== "mist",
     inner:
-      flat(along(spine, 0.3), look === "ware" ? WARE.glaze : WARE.light, 0.7) +
+      flat(along(spine, 0.3), look === "mist" ? WARE.glaze : WARE.light, 0.7) +
       flat(along(spine, -0.4), "#ffffff", 0.75),
   });
 const HEAD =

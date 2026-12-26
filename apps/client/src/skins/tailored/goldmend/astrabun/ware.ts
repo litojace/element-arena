@@ -19,6 +19,12 @@ export const SKY: Porcelain = {
   pool: "#1b1354",
   light: "#cfe0ff",
 };
+/** Ware under a thin wash of the glaze: beside its white head, never as white. */
+export const MIST: Porcelain = {
+  ...WARE,
+  white: "#d3b4fb",
+  shade: "#a97fe6",
+};
 /** Its paw in this skin (goldmend-art.ts), for the one that holds. */
 export const MITT: Mitt = {
   fur: { lit: "#fffdff", mid: "#f1e6ff", deep: "#c3a8ea", ink: "#472868" },
