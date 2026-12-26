@@ -10,11 +10,11 @@ import {
   PLUSH_ROBE,
 } from "../../apps/client/src/champion-redesign/plush/garment-cut";
 import { creatureLayers } from "../../apps/client/src/creature-design";
-import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import {
   ARMPIT,
   openAtArmpits,
 } from "../../apps/client/src/skins/garment-line";
+import { drawOlder } from "./older-drawing";
 
 const numbers = (d: string) => (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
 const heights = (d: string) => numbers(d).filter((_, i) => i % 2);
@@ -56,11 +56,12 @@ describe("a garment's line, its sleeves coming out from under it", () => {
     expect(worn("voltkit-grand-prix", "down")).toEqual([]);
     expect(worn("voltkit-grand-prix", "up")).toEqual([]);
   });
-  it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
-    // On the drawing its tailored coat replaced.
-    previewUntailored("shadopus-rainy-day", true);
-    expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
-    previewUntailored("shadopus-rainy-day", false);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("shadopus-rainy-day");
+
+    it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
+      expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+    });
   });
   it("one goes all the way round a shirt in profile", () => {
     expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);
