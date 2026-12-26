@@ -3,7 +3,8 @@
  * a time: worked out here from where the Plaza has them, sent as the sticks
  * and buttons a player's phone would send.
  */
-import { runAndTurn } from "./tools/orb-play-search";
+import { runAndTurn, strike } from "./tools/orb-play-search";
+import { PAGE, PART } from "./plan";
 import type { Page } from "@playwright/test";
 import {
   PLAZA_HURDLE_SEGMENTS,
@@ -30,6 +31,8 @@ type Now = {
   ball: { x: number; y: number };
   /** Who touched the ball last: one of our people's names, or null. */
   last: string | null;
+  /** The page's width in the world at the zoom without look.closer (px). */
+  viewW: number;
 };
 type Press = { id: string; stick: Place; deeds: Deed[] };
 
@@ -85,6 +88,11 @@ const state = (page: Page, ids: string[]): Promise<Now> =>
           return [id, { x, y, air }];
         }),
       ),
+      // The page's whole width in the world now (px), and the zoom asked.
+      viewW: (() => {
+        const v = (window as any).__plaza.fishingMode.view;
+        return (v.x1 - v.x0) / ((window as any).__plazaZoomMul || 1);
+      })(),
       last: (() => {
         const match = copy.pitch?.match ?? copy;
         return (
@@ -192,6 +200,8 @@ export function director({
 
   /** Shots already taken, so each `shoot` KICKs once. */
   const shot = new Set<object>();
+  /** Whether each of our people is running through the ball (strike). */
+  const lined = new Map<string, boolean>();
   /** Which way each of our people runs with the ball (runAndTurn). */
   const headings = new Map<string, [number, number] | null>();
   /** How much closer the picture is now (look.closer). */
@@ -209,11 +219,11 @@ export function director({
       // Until one of ours has had the ball, the picture keeps them in it
       // too: halfway between the ball and the one running in.
       const runner = people.find(({ deeds = [] }) =>
-        deeds.some((d) => "shoot" in d && d.style === "run"),
+        deeds.some((d) => "shoot" in d && !!d.style),
       );
       // Halfway between the ball and the one running in until they have
-      // it; on the ball while they carry it; from the kick on (and through
-      // the goal) halfway again, so the scorer, the ball's flight, the net
+      // it and while they carry it; from the kick on (and through the goal)
+      // on the span to the goal, so the scorer, the ball's flight, the net
       // and the GOAL! sign share the picture.
       const kicked =
         !!runner &&
@@ -229,19 +239,38 @@ export function director({
       const shooting = runner?.deeds?.find((d) => "shoot" in d) as
         { shoot: Place } | undefined;
       const goalX = shooting && shooting.shoot[0] > 2280 ? 2580 : 1980;
+      // The span: from just behind the scorer to past the GOAL! sign over
+      // the mouth (on its pitch side), whole with room.
+      const dir = goalX > 2280 ? 1 : -1;
+      const spanFrom =
+          runner &&
+          now.bodies[runner.id] &&
+          now.bodies[runner.id].x - dir * 105,
+        spanTo = goalX + dir * 95;
       const span = runner &&
         now.bodies[runner.id] && {
-          x:
-            (now.bodies[runner.id].x + goalX + (goalX > 2280 ? 170 : -170)) / 2,
+          x: ((spanFrom as number) + spanTo) / 2,
           y: (now.bodies[runner.id].y + 900) / 2,
         };
+      // The picture gets ahead of the shot: a little toward the goal while
+      // they carry the ball, and on its way to the span 0.35 s before the
+      // kick, so the ball never outruns it into the net.
+      const had = runner ? touched.get(runner.id) : undefined;
+      const carry = (shooting as { carry?: number } | undefined)?.carry ?? 0;
+      const soon = kicked || (had !== undefined && t - had >= carry - 0.35);
       const follow =
-        kicked && span
+        soon && span
           ? span
-          : mid && !touched.has(runner!.id)
-            ? mid
-            : now.ball;
-      over = lookNext(look, Object.values(now.bodies), over, follow);
+          : mid && had !== undefined
+            ? { x: mid.x + dir * 45, y: mid.y }
+            : mid || now.ball;
+      over = lookNext(
+        look,
+        Object.values(now.bodies),
+        over,
+        follow,
+        soon ? 0.11 : undefined,
+      );
       const presses = people.map(({ id, deeds = [] }): Press => {
         const due = deeds.filter((d) => d.at <= t && d.at > t - dt);
         const going = deeds
@@ -270,6 +299,31 @@ export function director({
             stick: d < 8 ? [0, 0] : [dx / d, dy / d],
             deeds: due,
           };
+        }
+        if ("shoot" in going && going.style === "strike") {
+          const me = now.bodies[id];
+          if (shot.has(going)) return { id, stick: [0, 0], deeds: due };
+          const st = strike(
+            [me.x, me.y],
+            [now.ball.x, now.ball.y],
+            going.shoot,
+          );
+          lined.set(id, st.lined);
+          const was = last.get(id),
+            moving = !!was && Math.hypot(me.x - was.x, me.y - was.y) > 1,
+            d = Math.hypot(now.ball.x - me.x, now.ball.y - me.y);
+          if (moving && st.lined && d <= (going.close ?? 48)) {
+            const gx = going.shoot[0] - now.ball.x,
+              gy = going.shoot[1] - now.ball.y,
+              g = Math.hypot(gx, gy);
+            shot.add(going);
+            return {
+              id,
+              stick: st.stick,
+              deeds: [...due, { at: t, kick: [gx / g, gy / g] }],
+            };
+          }
+          return { id, stick: st.stick, deeds: due };
         }
         if ("shoot" in going && going.style === "run") {
           const me = now.bodies[id];
@@ -387,7 +441,20 @@ export function director({
           now.last === id && !deeds.some((d) => "shoot" in d && shot.has(d)),
       );
       // A little wider from the kick, for the net and the sign.
-      zoom += ((holding ? closer : kicked ? 0.9 : 1) - zoom) * 0.07;
+      // Closer while running through the ball or carrying it; from the kick
+      // as wide as the span needs (the Reel shows the page's middle 540 of
+      // 972 px), never closer than the game's own.
+      const striking = [...lined.entries()].some(
+        ([id, on]) => on && !kicked && now.last !== id,
+      );
+      const cropW = (now.viewW * PART.width) / PAGE.width;
+      const fit =
+        soon && spanFrom !== undefined && spanFrom !== false
+          ? Math.min(1, cropW / Math.abs(spanTo - (spanFrom as number)))
+          : 1;
+      zoom +=
+        ((soon ? fit : holding || striking ? closer : 1) - zoom) *
+        (soon ? 0.11 : 0.07);
       await page.evaluate((z) => ((window as any).__plazaZoomMul = z), zoom);
       await send(page, presses, over);
       return over;

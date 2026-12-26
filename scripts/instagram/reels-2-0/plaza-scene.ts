@@ -35,7 +35,7 @@ export type Deed = { at: number } & (
       carry?: number;
       /** "run": straight at the ball, then turn with it toward the goal
        *  (tools/orb-play-search.ts runAndTurn), as people play. */
-      style?: "run";
+      style?: "run" | "strike";
     }
   /** Walks there at full speed, then stands (tools/orb-play-search.ts). */
   | { head: Place }
@@ -99,12 +99,14 @@ export function lookNext(
   where: { x: number; y: number }[],
   last: Place | null,
   ball?: { x: number; y: number },
+  /** The share of the way it goes this frame (Orb Ball). */
+  rate = BALL_KEEP_UP,
 ): Place {
   if ("over" in look) return look.over;
   if ("ball" in look) {
     const want = [ball!.x + look.ball[0], ball!.y + look.ball[1]];
     return want.map((w, i) =>
-      last ? last[i] + (w - last[i]) * BALL_KEEP_UP : w,
+      last ? last[i] + (w - last[i]) * rate : w,
     ) as Place;
   }
   const middle = (["x", "y"] as const).map(

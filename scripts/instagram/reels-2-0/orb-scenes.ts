@@ -83,66 +83,64 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // warm-up's start, 0.3 s before the film's).
   // Take 1: the bots play a loose ball; Mystowl walks in from below the
   // pitch, wins it, carries it and kicks from beside it into the RIGHT net.
+  // Rough 5 (LEAD, 26 Dec: "nobody seems to kick the ball"). Found with
+  // tools/orb-play-search.ts, 15 of 16 nudges each: Mystowl runs into the
+  // ball, carries it side-on at its feet and kicks the way it faces.
+  // Take 1: in from the pitch's corner, into the RIGHT net.
   "orb-in": {
-    seconds: 4.0,
+    seconds: 3.2,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    // Rough 4 (LEAD, 26 Dec): tools/orb-play-search.ts, readable(), 16 of 16
-    // nudges, and the scorer within 330 px of the goal line at the goal, so
-    // the kick, the ball's flight, the net and the GOAL! sign share one
-    // picture. Mystowl runs in from below the pitch at once, takes the ball
-    // off the blue striker and kicks it into the RIGHT net.
-    ball: [2418, 782],
-    roll: [49, -85],
+    ball: [2140, 1038],
+    roll: [-58, 17],
     score: [0, 0],
     bots: {
-      keeper0: [2016, 871],
-      field0: [2219, 1046],
-      keeper1: [2544, 900],
-      field1: [2177, 1005],
+      keeper0: [2016, 909],
+      field0: [2319, 779],
+      keeper1: [2544, 945],
+      field1: [2460, 736],
     },
-    look: { ball: [0, 30], watchedFrom: [1790 + 430, 900], closer: 1.22 },
+    look: { ball: [0, 10], watchedFrom: [1790 + 430, 900], closer: 1.1 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2321, 1207],
+        from: [1984, 1209],
         deeds: [
-          { at: -0.3, shoot: [2610, 920], style: "run", close: 70, carry: 0.4 },
-          { at: 3.55, jump: true },
+          { at: -0.2, shoot: [2610, 855], style: "run", close: 70, carry: 1 },
+          { at: 2.67, jump: true },
         ],
       },
     ],
   },
-  // Take 2, on the other half (12 of 16 nudges): Mystowl takes the ball off
-  // the red striker, turns with it and kicks it into the LEFT net. The
-  // board counts take 1's goal.
+  // Take 2, on the other half, into the LEFT net. The board counts take 1's
+  // goal.
   "orb-back": {
-    seconds: 4.3,
+    seconds: 2.95,
     warm: 0.3,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2192, 896],
-    roll: [-12, 63],
+    ball: [2440, 1031],
+    roll: [27, -1],
     score: [1, 0],
     bots: {
-      keeper0: [2016, 905],
-      field0: [2273, 975],
-      keeper1: [2544, 924],
-      field1: [2195, 862],
+      keeper0: [2016, 881],
+      field0: [2440, 827],
+      keeper1: [2544, 934],
+      field1: [2259, 774],
     },
-    look: { ball: [0, 30], watchedFrom: [2770 + 430, 900], closer: 1.22 },
+    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2352, 895],
+        from: [2564, 1077],
         deeds: [
-          { at: -0.1, shoot: [1950, 871], style: "run", close: 70, carry: 0.4 },
-          { at: 3.83, jump: true },
+          { at: -0.1, shoot: [1950, 850], style: "run", close: 70, carry: 1 },
+          { at: 2.42, jump: true },
         ],
       },
     ],

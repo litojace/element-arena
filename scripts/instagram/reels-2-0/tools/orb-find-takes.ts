@@ -11,47 +11,37 @@ const rnd = () => {
 const r = (a: number, b: number) => Math.round(a + (b - a) * rnd());
 const side = which === "in" ? 0 : 1;
 const make = (): Take => {
-  if (which === "in") {
-    // In from below the pitch or off its sides (clear of the scoreboard
-    // above it), on it within about 0.8 s.
-    const k = rnd();
-    const from: [number, number] =
-      k < 0.5
-        ? [r(2120, 2420), r(1190, 1215)]
-        : k < 0.75
-          ? [r(1935, 1955), r(780, 1020)]
-          : [r(2605, 2625), r(780, 1020)];
-    return {
-      ball: [r(2180, 2420), r(740, 1060)],
-      roll: [r(-250, 250), r(-250, 250)],
-      keeper0: [2016, r(860, 940)],
-      field0: [r(2120, 2440), r(700, 1100)],
-      keeper1: [2544, r(860, 940)],
-      field1: [r(2140, 2440), r(700, 1100)],
-      from,
-      path: from,
-      go: r(0, 5) / 10,
-      aim: [2610, r(870, 935)],
-      close: 70,
-      carry: r(2, 4) / 10,
-    };
-  }
-  const bx = r(2160, 2420),
-    by = r(760, 1060);
-  const from: [number, number] = [r(2300, 2520), r(760, 1060)];
+  // Mystowl comes from behind the play, toward the goal it will shoot at:
+  // off the pitch in take 1, on it in take 2. Mirrored for the left net.
+  const right = which === "in";
+  const X = (x: number) => (right ? x : 4560 - x);
+  const ball: [number, number] = [X(r(2060, 2170)), r(790, 1060)];
+  // A run-up of 130 to 330 px from behind the ball.
+  const from: [number, number] = right
+    ? rnd() < 0.7
+      ? [ball[0] - r(40, 260), r(1175, 1210)]
+      : [r(1930, 1955), r(780, 1020)]
+    : [ball[0] + r(110, 300), ball[1] + r(-120, 120)];
+  // Field bots in play, but not on the ball yet.
+  const away = (): [number, number] => {
+    for (;;) {
+      const p: [number, number] = [r(2080, 2480), r(690, 1110)];
+      if (Math.hypot(p[0] - ball[0], p[1] - ball[1]) > 140) return p;
+    }
+  };
   return {
-    ball: [bx, by],
-    roll: [r(-150, 150), r(-150, 150)],
-    keeper0: [2016, r(860, 940)],
-    field0: [r(2120, 2440), r(700, 1100)],
-    keeper1: [2544, r(860, 940)],
-    field1: [bx + r(-60, 60), by + r(-60, 60)],
+    ball,
+    roll: [r(-60, 130) * (right ? 1 : -1), r(-90, 90)],
+    keeper0: [2016, r(853, 947)],
+    field0: away(),
+    keeper1: [2544, r(853, 947)],
+    field1: away(),
     from,
     path: from,
-    go: r(1, 6) / 10,
-    aim: [1950, r(870, 935)],
+    go: r(0, 2) / 10,
+    aim: [right ? 2610 : 1950, r(850, 950)],
     close: 70,
-    carry: r(2, 4) / 10,
+    carry: r(9, 13) / 10,
   };
 };
 const good = (s: Take) => {
@@ -72,14 +62,34 @@ for (let i = 0; i < N; i++) {
     }
     continue;
   }
-  if (which === "in" && (p.touchT! < 1.0 || p.touchT! > 2.8 || p.t > 3.8))
-    continue;
-  if (which === "back" && (p.touchT! > 2.0 || p.t > 3.4)) continue;
-  // The goal frame fits one picture: the scorer this near the goal line.
+  if (p.kickT! < 1.0 || p.t > 3.6) continue;
+  // The goal frame fits one picture, the scorer whole: this near the line.
   const last = p.frames.at(-1)!;
   const line = side === 0 ? 2580 : 1980;
-  if (Math.abs(last.me[0] - line) > 330 || Math.abs(last.me[1] - 900) > 260) {
+  if (Math.abs(last.me[0] - line) > 290 || Math.abs(last.me[1] - 900) > 260) {
     why.far = (why.far ?? 0) + 1;
+    continue;
+  }
+  // Mystowl and the ball share the picture from the first frame.
+  if (
+    p.frames.some(
+      (f) =>
+        f.t >= 0.3 &&
+        f.t < p.kickT! &&
+        (Math.abs(f.me[0] - f.ball[0]) > 290 ||
+          Math.abs(f.me[1] - f.ball[1]) > 480),
+    )
+  ) {
+    why.apart = (why.apart ?? 0) + 1;
+    continue;
+  }
+  let near = 999;
+  for (const f of p.frames)
+    if (f.t < p.kickT!)
+      for (const b of f.bots)
+        near = Math.min(near, Math.hypot(b[0] - f.me[0], b[1] - f.me[1]));
+  if (near < 75) {
+    why.crowded = (why.crowded ?? 0) + 1;
     continue;
   }
   hits.push({

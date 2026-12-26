@@ -39,6 +39,8 @@ export interface Take {
   close: number;
   /** …and once they have run with it this long (s). */
   carry: number;
+  /** "strike": a first-touch shot (strike()), no carry. */
+  style?: "strike";
 }
 export interface Played {
   goal: 0 | 1 | null;
@@ -95,6 +97,33 @@ export function runAndTurn(
   return { stick: way, heading: way, facing: Math.abs(diff - step) < FACING };
 }
 
+/** How far behind the ball a striker lines up (px), and how straight on
+ *  they must be to run through it (radians). */
+export const LINE_UP = { behind: 60, within: 0.44 } as const;
+
+/**
+ * A first-touch shot, as the bots kick (at contact, not off a carry: a
+ * carried ball rides PLAZA_DRIBBLE.ahead, 58 px, out in front): line up
+ * behind the ball on its line to `aim`, then run straight into it. `lined`:
+ * running through it now. The recorder steers with this same function.
+ */
+export function strike(me: P, ball: P, aim: P): { stick: P; lined: boolean } {
+  const gx = aim[0] - ball[0],
+    gy = aim[1] - ball[1],
+    g = Math.hypot(gx, gy) || 1,
+    bx = ball[0] - me[0],
+    by = ball[1] - me[1],
+    b = Math.hypot(bx, by) || 1;
+  const off = Math.acos(
+    Math.max(-1, Math.min(1, (bx * gx + by * gy) / (b * g))),
+  );
+  if (off < LINE_UP.within) return { stick: [bx / b, by / b], lined: true };
+  const sx = ball[0] - (gx / g) * LINE_UP.behind - me[0],
+    sy = ball[1] - (gy / g) * LINE_UP.behind - me[1],
+    sd = Math.hypot(sx, sy) || 1;
+  return { stick: [sx / sd, sy / sd], lined: false };
+}
+
 /** Which way a mover faces, as the game draws them: by the larger part of
  *  their step (left, right, up, down). */
 const facing = (dx: number, dy: number) =>
@@ -133,7 +162,7 @@ export function readable(s: Take, p: Played, hold = 0.25, open = 0.3) {
   // One run in: no step away from the ball before the first touch.
   for (let i = 1; i < f.length; i++) {
     const { t } = f[i];
-    if (t < s.go || (p.touchT !== null && t >= p.touchT)) continue;
+    if (t < s.go || t >= (p.touchT ?? p.kickT)) continue;
     const dx = f[i].me[0] - f[i - 1].me[0],
       dy = f[i].me[1] - f[i - 1].me[1],
       bx = f[i].ball[0] - f[i].me[0],
@@ -169,6 +198,24 @@ export function readable(s: Take, p: Played, hold = 0.25, open = 0.3) {
       )
         return { ok: false, why: "flies past a bot" };
   }
+  // The ball at their feet from 0.3 s before the kick: where the game
+  // carries it (PLAZA_DRIBBLE.ahead, 58 px), in front, the way they run.
+  if (s.style !== "strike")
+    for (const fr of f) {
+      if (fr.t < p.kickT - 0.3 || fr.t > p.kickT) continue;
+      const bx = fr.ball[0] - fr.me[0],
+        by = fr.ball[1] - fr.me[1],
+        d = Math.hypot(bx, by);
+      if (d > 62) return { ok: false, why: "ball off the feet" };
+      if (Math.sign(ax) * bx < 0.8 * d) return { ok: false, why: "ball aside" };
+    }
+  // Side-on for the last 0.4 s: running mostly across the screen, at
+  // the goal (LEAD, 26 Dec).
+  const r0 = at(p.kickT - 0.4);
+  const rx = k.me[0] - r0.me[0],
+    ry = k.me[1] - r0.me[1];
+  if (Math.abs(ry) > 0.7 * Math.abs(rx) || Math.sign(rx) !== Math.sign(ax))
+    return { ok: false, why: "not side-on" };
   return { ok: true, why: "" };
 }
 
@@ -243,9 +290,9 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
   let was = { x: me.x, y: me.y },
     frame = -1;
   for (let t = 0; t < seconds * 1000; t += PLAZA_STEP_MS) {
-    // The recorder decides once a frame, at 30 frames a second.
-    if (Math.floor((t * 30) / 1000) !== frame) {
-      frame = Math.floor((t * 30) / 1000);
+    // The page's world moves in ticks of 50 ms: every frame between two of
+    // them sees the same match, and what it presses counts from the tick.
+    if (t % 50 === 0) {
       frames.push({
         t: t / 1000,
         me: [me.x, me.y],
@@ -259,6 +306,20 @@ export function playTake(s: Take, seconds = 8, keepTrace = false): Played {
           dy = s.path[1] - me.y,
           d = Math.hypot(dx, dy);
         stick = d < 8 ? [0, 0] : [dx / d, dy / d];
+      } else if (s.style === "strike") {
+        const st = strike([me.x, me.y], [b.x, b.y], s.aim);
+        stick = st.stick;
+        const d = Math.hypot(b.x - me.x, b.y - me.y),
+          moving = Math.hypot(me.x - was.x, me.y - was.y) > 1;
+        if (moving && st.lined && d <= s.close) {
+          const gx = s.aim[0] - b.x,
+            gy = s.aim[1] - b.y,
+            g = Math.hypot(gx, gy);
+          kicks.push({ t, aim: { x: gx / g, y: gy / g } });
+          shot = true;
+          kickT = t / 1000;
+          kickD = d;
+        }
       } else {
         const turn = runAndTurn(
           [me.x, me.y],

@@ -8,7 +8,7 @@ import { openPlaza } from "../../../tests/visual/helpers";
 import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
-import { PAGE } from "./plan";
+import { PAGE, PART } from "./plan";
 import type { PlazaScene, Visitor } from "./plaza-scene";
 
 /** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
@@ -34,6 +34,26 @@ const FILMED: Patches = {
       "const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };",
       "Z = zBase * fz * (window.__plazaZoomMul || 1); const look = frame ?? { x: P.x + lead.x, y: P.y - 40 + lead.y };",
       "the zoom",
+    ],
+    // The page draws everybody else a moment in the past, but the ball and
+    // the pitch's bots now: our champion trailed its own ball by about 60
+    // px. Drawn now, as on its own player's screen (keepThemNow).
+    [
+      "net.tracks.get(b.id)?.at(seenT - seenDelay)",
+      "(window.__plazaNow?.(b.id) || net.tracks.get(b.id)?.at(seenT - seenDelay))",
+      "our champions, drawn now",
+    ],
+    // The GOAL! sign keeps to the screen free of HUD. The film's screen is
+    // the page's middle (PART) with no HUD but Instagram's own top row.
+    [
+      "view = viewOf()",
+      `view = { ...viewOf(), covers: [${JSON.stringify({
+        x0: PART.x + 24,
+        x1: PART.x + PART.width - 24,
+        y0: 0,
+        y1: 120,
+      })}] }`,
+      "the GOAL! sign's screen",
     ],
     // What Orb Ball would sound like (the game's PitchAudio calls), kept for
     // the Reel's sound (orb-sound.ts): heard from the picture's middle.
@@ -286,4 +306,34 @@ export async function keepWhatIsHeard(page: Page) {
       });
     };
   });
+}
+
+/**
+ * Our people as they are now (the FILMED patch "our champions, drawn now"):
+ * the world's own bodies, run on from its last tick (20 a second) to the
+ * frame, so they glide.
+ */
+export async function keepThemNow(page: Page, people: { id: string }[]) {
+  await page.evaluate(
+    (keys) => {
+      const w = window as any,
+        world = w.__plazaWorld;
+      const byId = new Map<number, string>();
+      for (const key of keys) byId.set(world.profileOf(key).id, key);
+      w.__plazaNow = (id: number) => {
+        const key = byId.get(id);
+        const v = key && world.visitors.get(key);
+        if (!v) return null;
+        const b = v.body,
+          rest = Math.max(0, Math.min(60, Date.now() - world.movedTo)) / 1000,
+          push = Math.hypot(v.dir?.x ?? 0, v.dir?.y ?? 0) > 0.05 ? 1 : 0;
+        return {
+          x: b.x + (v.dir?.x ?? 0) * b.speed * rest * push,
+          y: b.y + (v.dir?.y ?? 0) * b.speed * rest * push,
+          z: b.z,
+        };
+      };
+    },
+    people.map((p) => p.id),
+  );
 }
