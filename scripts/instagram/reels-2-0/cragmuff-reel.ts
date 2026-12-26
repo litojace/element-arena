@@ -49,20 +49,24 @@ const FIGHTS: Record<string, Fight> = {
       // in the same picture.
       [5.3, 1228, 540, 880],
       [6.0, 1228, 540, 880],
-      [7.0, 1130, 500, 800],
-      [9.0, 1115, 490, 770],
+      [7.0, 1150, 560, 780],
+      // In close as it staggers, so faces show.
+      [8.6, 1160, 590, 700],
+      [9.0, 1160, 590, 700],
     ],
     actors: [
-      // The first bait: the NE pillar (1065, 305) between it and her; a step
-      // aside once the lane locks, still in the picture.
+      // The first bait: the NE pillar (1065, 305) between it and her; she
+      // walks out of the lane to the upper left once it locks, and stays in
+      // the picture.
       {
         name: "halo",
         champion: "halcyra",
         starts: [1000, 440],
         acts: [
-          { at: 0.35, run: [1075, 480] },
+          { at: 0.35, run: [900, 380] },
           { at: 3.2, cast: 1, aim: "boss" },
-          { at: 7.4, jump: true },
+          { at: 6.0, run: [1030, 455] },
+          { at: 7.1, cast: 1, aim: "boss" },
         ],
       },
       {
@@ -71,21 +75,26 @@ const FIGHTS: Record<string, Fight> = {
         starts: [955, 250],
         acts: [
           { at: 1.4, cast: 2, aim: "boss" },
-          { at: 7.0, cast: 0, aim: "boss" },
-          { at: 7.6, jump: true },
+          { at: 6.0, run: [1050, 545] },
+          { at: 7.4, cast: 2, aim: "boss" },
         ],
       },
       // The second bait: no pillar in line, so it runs past her to the wall;
-      // her one hop leaves the SE pillar (1065, 595) between them for the
-      // return.
+      // she hops over the SE pillar's top and steps in right behind it, on
+      // the return lane's line. Her Mochi Pound's third blow ends it: it
+      // staggers (raid.ts crackTricks, TRICKS.poundStagger).
       {
         name: "mochi",
         champion: "astrabun",
         starts: [1200, 560],
         acts: [
           { at: 2.0, cast: 1, aim: "boss" },
-          { at: 4.1, dash: [1010, 500] },
-          { at: 7.8, jump: true },
+          { at: 4.1, dash: [1050, 500] },
+          { at: 4.45, run: [985, 535] },
+          { at: 6.9, run: [1088, 640] },
+          { at: 7.9, cast: 1, aim: "boss" },
+          { at: 8.25, cast: 1, aim: "boss" },
+          { at: 8.6, cast: 1, aim: "boss" },
         ],
       },
       {
@@ -94,8 +103,8 @@ const FIGHTS: Record<string, Fight> = {
         starts: [1285, 270],
         acts: [
           { at: 2.6, cast: 1, aim: "boss" },
-          { at: 7.2, cast: 1, aim: "boss" },
-          { at: 8.0, jump: true },
+          { at: 6.0, run: [1270, 560] },
+          { at: 7.7, cast: 1, aim: "boss" },
         ],
       },
     ],
