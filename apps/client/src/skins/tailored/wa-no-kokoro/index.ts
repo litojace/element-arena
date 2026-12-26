@@ -4,6 +4,7 @@ import { CINDRAKE } from "./cindrake";
 import { GLACELLE } from "./glacelle";
 import { HALCYRA } from "./halcyra";
 import { MOSSLOTH } from "./mossloth";
+import { TERRADON } from "./terradon";
 
 /** Wa no Kokoro, drawn anew for 2.0 (docs/wa-no-kokoro-references.md). */
 export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
@@ -12,4 +13,5 @@ export const WA_NO_KOKORO: Readonly<Record<string, TailoredCostume>> = {
   "glacelle-wa-no-kokoro": GLACELLE,
   "halcyra-wa-no-kokoro": HALCYRA,
   "mossloth-wa-no-kokoro": MOSSLOTH,
+  "terradon-wa-no-kokoro": TERRADON,
 };
