@@ -19,7 +19,13 @@ const around = (count: number, r: number, from = 0) =>
       +(-Math.cos(a) * r).toFixed(1),
     ] as const;
   });
-const STRAP = "M-25 -4.6H6Q11 0 6 4.6H-25Z";
+/** Right across the door: short ones and the wheel together read as a letter. */
+const STRAP = "M-25 -4.4H15Q20 0 15 4.4H-25Z";
+/** Its hand wheel: five spokes, and a knob on the rim to turn it by. */
+const HAND_SPOKES = around(5, 8.6)
+    .map(([x, y]) => `M0 0L${x} ${y}`)
+    .join(""),
+  [KNOB] = around(1, 9.4, 0.9);
 const door = (k: Kit) =>
   group(
     plate(k, "ring", circle(42), IRON, { span: [-34, -30, 34, 30], rim: 2 }) +
@@ -33,18 +39,28 @@ const door = (k: Kit) =>
         .map((y, i) =>
           group(
             plate(k, `strap${i}`, STRAP, BRASS, {
-              span: [-24, -4, 8, 4],
+              span: [-24, -4, 18, 4],
               rim: 1,
-            }) + rivets(IRON, [[-19, 0]], 1.6),
+            }) +
+              rivets(
+                IRON,
+                [
+                  [-19, 0],
+                  [13, 0],
+                ],
+                1.6,
+              ),
             `translate(0 ${y})`,
           ),
         )
         .join("") +
       // The wheel that shuts it.
       line(circle(8.6), INK, 6) +
+      line(HAND_SPOKES, INK, 3.4) +
+      line(HAND_SPOKES, BRASS.light, 1.5) +
       line(circle(8.6), BRASS.light, 2.8) +
-      line("M0 0V-8M0 0L7 4M0 0L-7 4", INK, 4.4) +
-      line("M0 0V-8M0 0L7 4M0 0L-7 4", BRASS.light, 1.8) +
+      dot(...KNOB, 3.3, 3.3, INK) +
+      dot(...KNOB, 1.9, 1.9, BRASS.light) +
       dot(0, 0, 3.4, 3.4, INK) +
       dot(0, 0, 2, 2, IRON.rune),
     "translate(100 134)",
