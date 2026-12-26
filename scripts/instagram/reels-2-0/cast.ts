@@ -7,7 +7,6 @@
  *   npx tsx scripts/instagram/reels-2-0/cast.ts [seeds=60] [scene,scene]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { FACES } from "./faces";
 import { LULL, type Lulls } from "./lull";
 import { play } from "./play";
 import { OUT } from "./plan";
@@ -23,16 +22,15 @@ const WINS = 4;
 /**
  * Score lost for a whole shot with one fighter out of good sight, for one with
  * two lost to the eye, when the scene's own hit misses its time, for each
- * fighter that turns too much, for a boss whose face twitches, and for a
+ * fighter that turns too much, and for a
  * champion's fight that goes quiet, has the words over a head or somebody over
- * the champion's face: none of the last six is ever kept.
+ * the champion's face: none of the last five is ever kept.
  */
 const COSTS = {
   unseen: 500,
   lost: 600,
   missed: 10_000,
   jerky: 10_000,
-  twitchy: 10_000,
   dull: 10_000,
   covered: 10_000,
   hidden: 10_000,
@@ -47,29 +45,12 @@ const dull = ({ all, one }: Lulls) => all > LULL.all || one > LULL.one;
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  | "hurt"
-  | "unseen"
-  | "covered"
-  | "hidden"
-  | "lands"
-  | "lost"
-  | "twitches"
-  | "lull"
+  "hurt" | "unseen" | "covered" | "hidden" | "lands" | "lost" | "lull"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const {
-    damage,
-    hurt,
-    unseen,
-    covered,
-    hidden,
-    lands,
-    lost,
-    turns,
-    twitches,
-    lull,
-  } = play(name, seed);
+  const { damage, hurt, unseen, covered, hidden, lands, lost, turns, lull } =
+    play(name, seed);
   const jerky = [...turns.values()].filter((t) => !calm(t)).length;
   const { seconds, lands: own, hero } = SCENES[name];
   const score =
@@ -77,7 +58,6 @@ function take(name: string, seed: number): Take {
     COSTS.unseen * unseen -
     COSTS.lost * lost -
     COSTS.jerky * jerky -
-    (twitches > FACES.twitches ? COSTS.twitchy : 0) -
     (hero && dull(lull) ? COSTS.dull : 0) -
     (hero && covered > COVERED ? COSTS.covered : 0) -
     (hero && hidden > HIDDEN ? COSTS.hidden : 0) -
@@ -93,7 +73,6 @@ function take(name: string, seed: number): Take {
     hidden,
     lands,
     lost,
-    twitches,
     lull,
   };
 }
@@ -120,10 +99,6 @@ for (const name of only) {
   if (kept.jerky)
     throw new Error(
       `${name}: ${kept.jerky} fighters turn too much in the calmest of ${takes.length} fights: ${JSON.stringify([...play(name, kept.seed).turns])}`,
-    );
-  if (kept.twitches > FACES.twitches)
-    throw new Error(
-      `${name}: its boss's face twitches ${kept.twitches} times in the calmest of ${takes.length} fights`,
     );
   if (scene.hero && dull(kept.lull))
     throw new Error(

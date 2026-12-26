@@ -4,7 +4,9 @@
  * (scripts/app-store/preview/battle-sim.ts); cast.ts picks each one's seed.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
+import { CHAMPION_FIGHTS } from "./champion-fights";
 import { CHAMPION_SCENES } from "./champion-scenes";
+import { RAID_FIGHTS } from "./raid-fights";
 import { RAID_SCENES } from "./raid-scenes";
 import type { Scene } from "./scene";
 
@@ -77,5 +79,7 @@ export const SCENES: Record<string, Scene> = {
     ultNames: false,
   },
   ...RAID_SCENES,
+  ...RAID_FIGHTS,
   ...CHAMPION_SCENES,
+  ...CHAMPION_FIGHTS,
 };

@@ -1,6 +1,7 @@
 /** What one fight of a 2.0 Reel is (README.md here): the data of scenes.ts. */
 import type { Battle, Cue } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
+import type { Script } from "./script";
 
 /**
  * The fewest frames a fight is played before its film: in the first 28 the
@@ -18,6 +19,11 @@ export type Scene = {
   warm: number;
   /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */
   cues: [seconds: number, seat: string, slot: number, at?: Cue["at"]][];
+  /** What every fighter does, second by second (script.ts); then the cues and
+   * the footwork below are not used. */
+  script?: Script;
+  /** The share of its health each comes with, by seat (all of it). */
+  health?: number[];
   /** A raid boss's attacks in the shot (boss.ts). */
   boss?: BossCue;
   /** World units a fighter may roam from where it starts (footwork.ts). */
@@ -26,8 +32,7 @@ export type Scene = {
   opens?: { steps: number; fire: number };
   /** The place a seat walks to as soon as it may step, if not its start. */
   homes?: Record<string, [x: number, y: number]>;
-  /** When they all strike, together (s); they hold their blows between, or a
-   * boss's face would twitch from hit to hit (faces.ts). */
+  /** When they all strike, together (s); they hold their blows between. */
   volleys?: number[];
   /** By seat: the seconds it takes to see a warning circle round it and walk
    * out; the others stay where they are (marks.ts). */

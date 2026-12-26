@@ -33,4 +33,17 @@ describe("a fight as a Reel hears it", () => {
     expect(heard.time).toBe(1);
     expect(SNAP.events).toHaveLength(7);
   });
+
+  it("keeps what a script casts, and the dash it asks for", () => {
+    const scene = SCENES["cragmuff-charge"];
+    const events = [
+      { kind: "cast", owner: "me", abilityId: "thunderstorm" },
+      { kind: "hit", source: "p2", abilityId: "riptide-wave" },
+      { kind: "hit", source: "p3", abilityId: "prism-jab" },
+      { kind: "dash", owner: "me" },
+      { kind: "dash", owner: "p4" },
+    ];
+    const [snap] = quiet([{ ...SNAP, events }], scene);
+    expect(snap.events).toEqual([events[0], events[1], events[3]]);
+  });
 });

@@ -90,7 +90,9 @@ export function bossOnCue(cue: BossCue, rehearsal: () => any) {
     starts: Math.min(...starts),
     before(arena: any, frame: number) {
       arena.nextAttack = Infinity;
-      if (!cue.travels || frame <= starts[0]) hold(arena, cue);
+      // One that travels stays put till its warning is over.
+      if (!cue.travels || frame < Math.round(cue.attacks[0].lands * FPS))
+        hold(arena, cue);
       cue.attacks.forEach((attack, i) => {
         if (frame === starts[i]) begin(arena, attack);
       });

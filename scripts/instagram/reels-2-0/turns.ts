@@ -105,16 +105,19 @@ export function countTurns(looks: string[]): Pick<Turns, "rate" | "flicks"> {
   };
 }
 
-/** The times a walk (never a dash: a shell bounces) turns back within CALM.held. */
-function countReversals(
-  ways: { vx: number; vy: number; dashes: boolean }[],
-): number {
+export type Way = { vx: number; vy: number; dashes: boolean; walks: boolean };
+
+/**
+ * The times a walk turns back within CALM.held. A dash is no walk (a shell
+ * bounces), and neither is being thrown by a hit.
+ */
+export function countReversals(ways: Way[]): number {
   let count = 0;
   let walked: { vx: number; vy: number; at: number } | undefined;
-  ways.forEach(({ vx, vy, dashes }, at) => {
+  ways.forEach(({ vx, vy, dashes, walks }, at) => {
     const speed = Math.hypot(vx, vy);
     if (dashes) walked = undefined;
-    if (dashes || speed <= STANDS) return;
+    if (dashes || !walks || speed <= STANDS) return;
     if (walked && at - walked.at < CALM.held * FPS) {
       const along =
         (vx * walked.vx + vy * walked.vy) /
@@ -134,7 +137,11 @@ export function turnsOf(
 ): Map<string, Turns> {
   const shown = snaps.slice(warm).map((s) => {
     const { players, time } = unpackSnapshot(s);
-    return players.map((p) => ({ ...p, dashes: p.dashUntil > time }));
+    return players.map((p) => ({
+      ...p,
+      dashes: p.dashUntil > time,
+      walks: wishes(p),
+    }));
   });
   return new Map(
     [...facings(snaps)]

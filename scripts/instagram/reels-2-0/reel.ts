@@ -31,6 +31,8 @@ export type Reel = {
   /** The lines, each over the shots `on` (first and last, from 0). */
   lines: (Line & {
     on: [first: number, last: number];
+    /** It comes in this long into its first shot (s). */
+    after?: number;
     /** Its film draws it, behind its figures (lineup-picture.py). */
     behind?: true;
   })[];

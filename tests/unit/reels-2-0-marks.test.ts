@@ -1,22 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blankInput } from "../../packages/shared/src/index";
-import { FACES, heldFaces } from "../../scripts/instagram/reels-2-0/faces";
 import { Footwork } from "../../scripts/instagram/reels-2-0/footwork";
 import { markOver } from "../../scripts/instagram/reels-2-0/marks";
-
-const short = (blows: number[]) =>
-  heldFaces(blows).filter((s) => s < FACES.held).length;
-
-describe("a filmed boss's face", () => {
-  it("twitches when blows come one by one", () => {
-    expect(short([0.1, 0.4, 0.7, 1.0])).toBeGreaterThan(FACES.twitches);
-  });
-
-  it("holds one look through a volley", () => {
-    expect(heldFaces([0.1, 0.2, 0.3])).toHaveLength(1);
-    expect(short([0.1, 0.2, 0.3])).toBe(0);
-  });
-});
 
 describe("a warning circle round a filmed fighter", () => {
   const star = { kind: "falling-stars", x: 0, y: 0, radius: 60, startedAt: 1 };

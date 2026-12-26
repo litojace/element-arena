@@ -10,7 +10,7 @@ import { levelled } from "../level";
 import { probe, run } from "../reel-page";
 import { mix } from "./mix";
 import { FPS, OUT, REEL } from "./plan";
-import { REELS } from "./reels";
+import { EDITS } from "./trials";
 import { END, cutsOf, framesOf } from "./timing";
 import { linePicture } from "./words";
 
@@ -18,7 +18,7 @@ import { linePicture } from "./words";
 const LINE_FADE = 0.2;
 
 const name = process.argv[2];
-const reel = REELS[name];
+const reel = EDITS[name];
 if (!reel) throw new Error(`edit: no Reel "${name}" in reels.ts`);
 const cuts = cutsOf(reel);
 const total = framesOf(cuts) / FPS;
@@ -58,24 +58,25 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   );
   shown = `x${k}`;
 });
-reel.lines.forEach(({ on: [first, last], behind }, k) => {
+reel.lines.forEach(({ on: [first, last], behind, after: late = 0 }, k) => {
   if (behind) return;
   // On a cut a line comes and goes with its shots; in a crossfade it fades,
   // in once its shot is fully there and out before the next begins.
   const a = cuts[first],
     b = cuts[last],
     after = cuts[last + 1]?.fade ?? 0;
-  const from = (a.start + a.fade) / FPS;
+  const opens = a.start + a.fade + Math.round(late * FPS);
+  const from = opens / FPS;
   const until = b.start + b.frames - after;
   const fades = [
-    a.fade && `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
+    (a.fade || late) && `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
     after && `fade=t=out:st=${until / FPS - LINE_FADE}:d=${LINE_FADE}:alpha=1`,
   ].filter(Boolean);
   // prettier-ignore
   const line = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${linePicture(name, k)}.png`);
   chain.push(
     `[${line}:v]${["format=yuva444p", ...fades].join(",")}[l${k}]`,
-    `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${a.start + a.fade},${until - 1})'[w${k}]`,
+    `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${opens},${until - 1})'[w${k}]`,
   );
   shown = `w${k}`;
 });
