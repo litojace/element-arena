@@ -49,6 +49,5 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "tidefin-hon-viet": "the chin strap of its poem hat",
   "voltkit-neon-campus": "headphones over the ears",
   "voltkit-stars-stripes": "a headset's microphone",
-  "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",
   "wombolder-wa-no-kokoro": "a padded hood, its edge round the face",
 };

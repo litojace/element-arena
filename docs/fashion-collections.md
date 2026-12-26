@@ -10,7 +10,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                                                                                     |
 | ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                                                                                      |
-| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                                                                                          |
+| Moonlit Tea        | Rare / 1,500        | A cotton summer robe of one dye with a small print at the hem, an obi tied in a bow behind, one blossom hairpin; a short petal dash trail                                                                                                                                                                |
 | Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
 | Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
@@ -64,7 +64,7 @@ draw anatomy with them.
 | Collection         | Body                                        | Costume fabric                                    |
 | ------------------ | ------------------------------------------- | ------------------------------------------------- |
 | Wayfarer           | Honey and russet                            | Field green, cream                                |
-| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)           |
+| Moonlit Tea        | Blossom pink                                | Indigo cotton (tea green on five champions)       |
 | Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow      |
 | Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Pressure suit, aqua glow, the diver's team colour |
 
@@ -629,6 +629,19 @@ fireworks open as five-pointed stars at the champion's sides, red, blue and
 white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
+
+## Rare: Moonlit Tea
+
+One tea house at 1,500 coins (`FASHION_ROSTER` in `shop.ts`), a tea for every
+champion. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/moonlit-tea/`) by the Rare rule: one garment and one accessory,
+no light and no rich pattern. All eighteen wear a plain cotton summer robe, left
+over right, with a pink obi; the dye, the sleeves, the bow, the blossom and the
+print at the hem differ with the tea. The table of teas, and where the garments
+come from: [moonlit-tea-references.md](moonlit-tea-references.md).
+
+Version 1's drawing, for a champion brought back in
+`champion-redesign/in-use.ts`, is still in `rare-fashion.ts`.
 
 ## Epic: Neon Campus
 

@@ -17,7 +17,12 @@ import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
-drawOlder("lumoth-nova-vanguard", "terradon-nova-vanguard");
+drawOlder(
+  "lumoth-nova-vanguard",
+  "terradon-nova-vanguard",
+  // The Rare robe that rare-fashion.ts cuts, not the tailored one.
+  ...Object.keys(POLISHED).map((id) => `${id}-moonlit-tea`),
+);
 
 type View = "down" | "left" | "right" | "up";
 const part = (
