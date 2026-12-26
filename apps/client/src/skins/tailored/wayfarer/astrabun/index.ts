@@ -1,8 +1,13 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { MALLET } from "../../own-mallet";
-import type { TailoredCostume } from "../../types";
+import { MALLET, malletInPaw } from "../../own-mallet";
+import type {
+  TailoredLayer,
+  TailoredCostume,
+  TailoredLayers,
+  TailorView,
+} from "../../types";
 import { jacket, turnedUpSleeves, type Jacket } from "../kit/jacket";
 import { neckerchief } from "../kit/neckerchief";
 import { satchel, strap } from "../kit/satchel";
@@ -28,6 +33,39 @@ const WHOLE_MALLET: Record<RedesignView, string> = {
   left: "M10 90V160H92V90Z",
   up: MALLET,
 };
+/** From the front its paw closes on the handle, at the end of its own bare arm. */
+const PAW: TailoredLayer = {
+  ...malletInPaw({
+    fur: { lit: "#fffdff", mid: "#f6ded3", deep: "#f2d0c1", ink: INK },
+    ink: INK,
+    wood: { base: "#b37a45", ink: "#4f2a12" },
+    at: [139, 147.8],
+    lean: 22,
+    wrist: [138.6, 143],
+    handle: [
+      [143, 142],
+      [133.7, 164.6],
+    ],
+  }),
+  keep: "M60 40H220V146H60Z",
+};
+/** Its own arms and mallet, whichever way it is seen. */
+const arms = (view: TailorView): TailoredLayers => {
+  const worn = sleeves(view),
+    { armR } = worn;
+  if (view.dir === "down" && view.arms !== "raised")
+    return {
+      ...worn,
+      armR: {
+        ...PAW,
+        over: (k) => (armR?.over?.(k) ?? "") + (PAW.over?.(k) ?? ""),
+      },
+    };
+  return {
+    ...worn,
+    armR: { ...armR, keep: `${armR?.keep ?? ""}${WHOLE_MALLET[view.dir]}` },
+  };
+};
 /** Its satchel, on its right hip, and the strap from the same shoulder, clear of the pin. */
 const SLUNG: Record<
   RedesignView,
@@ -44,14 +82,9 @@ const SLUNG: Record<
  */
 export const ASTRABUN: TailoredCostume = {
   dress: (view) => {
-    const { dir } = view,
-      worn = sleeves(view);
+    const { dir } = view;
     return {
-      ...worn,
-      armR: {
-        ...worn.armR,
-        keep: `${worn.armR?.keep ?? ""}${WHOLE_MALLET[dir]}`,
-      },
+      ...arms(view),
       body: {
         over: (k) =>
           jacket(k, dir, JACKET) +
