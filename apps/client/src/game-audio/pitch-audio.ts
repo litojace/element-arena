@@ -15,7 +15,8 @@ export const PITCH_MIX = {
   far: 640,
   /** How far down the farthest is before it is nothing (dB). */
   drop: 22,
-  /** Somebody else's touch, and a pitch bot's, against yours. */
+  /** Somebody else's touch, and a pitch bot's, against yours. (A bot that
+   * keeps goal is heard as somebody: a shot it stops is news.) */
   others: 0.65,
   bots: 0.45,
   /** From this speed on (px/s) a kick is a shot; a dribble's push is under
@@ -69,12 +70,7 @@ export class PitchAudio {
     const yours = cue.by !== null && cue.by === ear.me;
     if (!yours && !this.room()) return;
     const { part, force } = partOf(cue),
-      whose =
-        yours || cue.by === null
-          ? 1
-          : ear.isBot(cue.by)
-            ? PITCH_MIX.bots
-            : PITCH_MIX.others;
+      whose = yours || cue.what === "post" ? 1 : othersLevel(cue, ear);
     this.start(part, cue.at, ear, near * whose * force, yours ? 2 : 1);
   }
   /** Is there room for one more of others'? Then it is taken. */
@@ -103,6 +99,9 @@ export class PitchAudio {
     );
   }
 }
+
+const othersLevel = ({ what, by }: PitchCue, ear: PitchEar) =>
+  what === "kick" && ear.isBot(by!) ? PITCH_MIX.bots : PITCH_MIX.others;
 
 /** 1 beside you, down evenly in dB, 0 out of earshot. */
 export function nearness(

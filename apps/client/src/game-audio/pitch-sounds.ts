@@ -17,9 +17,9 @@ export const PITCH_SOUNDS: {
   parts: {
     // The ball at your feet: often, so hardly more than your own steps.
     "kick-light": { clips: some("kick-light", 3), db: -25 },
-    "kick-hard": { clips: some("kick-hard", 3), db: -19 },
-    save: { clips: some("save", 2), db: -20 },
-    post: { clips: some("post", 2), db: -20 },
+    "kick-hard": { clips: some("kick-hard", 3), db: -20.5 },
+    save: { clips: some("save", 2), db: -19 },
+    post: { clips: some("post", 2), db: -19 },
     goal: { clips: ["goal"], db: -16 },
   },
 };

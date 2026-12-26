@@ -522,8 +522,8 @@ there at once, so others' sounds play only near you, quieter, a few at most.
 | Bounce pad                          | `:6255`                                 | 1.15 s                         | **ADD** boing                                                               |
 | Emote, dance, pair emote            | `:1924`, `:1942`, `:1977`               | 2.6 s                          | **ADD** one pop; an ask is the knock                                        |
 | Pet trick, pets meet                | `:1521`, `:6399`                        | 0 to 10                        | **ADD** the chirp; meeting **SILENT**                                       |
-| Ball kicked                         | `plaza-net.ts:182`                      | 0 to 100                       | **ADD** a soft bap, 3 variations                                            |
-| **Goal**                            | `plaza-scene.ts:1099`                   | 1.5 s                          | **ADD** a whistle and a small cheer                                         |
+| Ball kicked, saved, off a post      | `game-audio/pitch-audio.ts`             | 0 to 100                       | **SAMPLE**, below                                                           |
+| **Goal**                            | `plaza-scene.ts`, `onNews`              | 0.7 s                          | **SAMPLE**, below: the net and three notes; no whistle, no cheer            |
 | Track: start, trip, **lap, record** | `:3197`, `:6265`, `:1120`               | 0 to 20                        | **ADD** beep, bonk, ding, ding-ding                                         |
 | Orb Shower starts, ends             | `:3270`, `:3267`                        | 60 s every 15 minutes          | **ADD** a call; the end quiet                                               |
 | Orb lands / you catch one           | `:3286` / `:897`                        | up to 3 a second / 10 a shower | **SILENT** / **ADD** a note                                                 |
@@ -540,6 +540,18 @@ there at once, so others' sounds play only near you, quieter, a few at most.
 | Corgi, cat, ducks, pigeons, fish    | `:4875` to `:5019`                      | now and then                   | **ADD** the corgi's bark and pigeons' wings, near only; the rest **SILENT** |
 | Feed line, cards, map, books        | –                                       | 5 to 50                        | **SILENT** beyond the tap                                                   |
 | Seats, fireworks, doors, other food | not in the game                         | –                              | –                                                                           |
+
+**Orb Ball (a sample, 26 Dec: not on main until the owner has heard it).** A
+kick (light at your feet, hard from 450 px/s, louder with the ball's speed), a
+keeper's save, the post, and a goal. Nothing else: no crowd, whistle or bed.
+`pitch-tracker.ts` reads what the ball did from one frame to the next, never
+from the steps (each news plays the last ones again); the goal goes with the
+server's news and its sign. `pitch-audio.ts` says who hears it: full within
+90 px, 22 dB down by 640 px and silent past that; a bot's kick at 0.45 of
+yours, another player's touch and any keeper's save at 0.65; at most two of
+others' in a quarter of a second. KICK itself no longer plays the menus' tap
+as well (`data-own-sound`). To render a filmed game:
+`scripts/game-sfx/pitch.spec.ts`.
 
 ## 11. Elsewhere, not this work
 
