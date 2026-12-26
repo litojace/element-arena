@@ -12,6 +12,7 @@ import type { Pt } from "../../ultimate-fx/lightning";
 import { footShade } from "../../ultimate-fx/solids";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import type { HitFx, MoveFx } from "../move";
+import { noteStruck, struckNear, type Struck } from "../struck";
 import { COPPER, STEEL, WHITE, drawCable, drawMagnet } from "./hardware";
 import { lashLane } from "./lash-lane";
 
@@ -122,11 +123,26 @@ function flying(g: G, pr: Projectile, now: number) {
   atWork(fx, shotLayer(fx, pr), at, angle, pr.color, 1);
 }
 
-/** How long it takes to reel in and go, and how far from the tail it stops:
- * whoever it holds ends up right in front of Coilemur. */
+/** How long it takes to reel in and go, and how far from the tail it stops
+ * when it brings nobody. */
 const REELS = 340,
-  SHORT = 52;
+  SHORT = 52,
+  /** Your own lands ahead of the server (ImpactPrediction): on somebody, it
+   * waits this long for the word that it caught them (ms). */
+  WAITS = 400,
+  /** From where it lands to the middle of whom it can have bitten (px). */
+  BITES = 56,
+  /** Where it holds whom it pulls: this far to Coilemur's side of their
+   * middle, and this far down, clear of the face. */
+  HOLDS = { near: 22, down: 16 };
 
+/** Whom this screen shows where the magnet landed, besides its owner. */
+const onSomebody = (fx: Fx, owner: string, spot: Pt) =>
+  [...fx.fighters(owner)].some(
+    (at) => Math.hypot(at.x - spot.x, at.y - spot.y) <= BITES,
+  );
+
+/** Reeled in: with whoever it bit, on their body all the way, or alone. */
 function reeledIn(
   scene: Phaser.Scene,
   a: Ability,
@@ -136,20 +152,29 @@ function reeledIn(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
+    since = fx.time,
+    spot = { x, y },
     flight = flightTo(scene, a.id, x, y);
   if (!flight) return;
-  const { angle, owner } = flight;
-  shot(REELS, (k) => {
-    const home = landmark(fx.follow(owner), "coilemur", "tail");
+  const { angle, owner } = flight,
+    waits = onSomebody(fx, owner, spot) ? WAITS : 0,
+    lasts = waits + REELS;
+  let caught: Struck | undefined,
+    /** When it was first pulled (ms from the landing). */
+    pulled: number | undefined;
+  shot(lasts, (share) => {
+    const home = landmark(fx.follow(owner), "coilemur", "tail"),
+      t = share * lasts;
     if (!home) return;
-    const far = Math.hypot(home.x - x, home.y - y),
-      // As quick as the pull itself.
-      back = Math.max(0, 1 - SHORT / far) * smoothstep(0, 0.16, k),
-      // Down at the waist, clear of the face of whoever it brought.
-      at = {
-        x: x + (home.x - x) * back,
-        y: y + (home.y + 24 - y) * back,
-      },
+    if (pulled === undefined) {
+      caught = struckNear(scene, spot, since, waits || undefined);
+      if (caught || t >= waits) pulled = t;
+    }
+    const k = pulled === undefined ? 0 : (t - pulled) / REELS;
+    if (k > 1) return;
+    const at = caught
+        ? heldOn(caught, spot, home, smoothstep(0, 0.3, k))
+        : reeling(spot, home, k),
       alpha = 1 - smoothstep(0.55, 1, k);
     footShade(fx, at.x, at.y + WORLD_ART.fighterFeet, 24, 0.9 * alpha);
     cableOf(
@@ -162,9 +187,36 @@ function reeledIn(
   });
 }
 
+/** Nobody on it: `k` of the way home (0 → 1). */
+function reeling(spot: Pt, home: Pt, k: number): Pt {
+  const far = Math.hypot(home.x - spot.x, home.y - spot.y),
+    back = Math.max(0, 1 - SHORT / far) * smoothstep(0, 0.16, k);
+  return {
+    x: spot.x + (home.x - spot.x) * back,
+    y: spot.y + (home.y + 24 - spot.y) * back,
+  };
+}
+
+/** On `them` as drawn now: from where it bit, `settled` (0 → 1) at the waist
+ * on the side it pulls to. */
+function heldOn(them: Struck, spot: Pt, home: Pt, settled: number): Pt {
+  const me = them.at?.() ?? them,
+    way = Math.atan2(home.y - me.y, home.x - me.x),
+    bit = { x: spot.x - them.x, y: spot.y - them.y },
+    waist = {
+      x: Math.cos(way) * HOLDS.near,
+      y: Math.sin(way) * HOLDS.near + HOLDS.down,
+    };
+  return {
+    x: me.x + bit.x + (waist.x - bit.x) * settled,
+    y: me.y + bit.y + (waist.y - bit.y) * settled,
+  };
+}
+
 /** Clank: steel chips and two hard strokes where the poles bite. */
 const clank: HitFx = (scene, x, y, _color, shot, at) => {
   const fx = fxFor(scene);
+  noteStruck(scene, { x, y }, at);
   if (fx.lavish)
     fx.burst({
       x,

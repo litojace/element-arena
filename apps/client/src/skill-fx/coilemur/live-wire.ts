@@ -75,7 +75,8 @@ export function holdLiveWire(scene: Phaser.Scene, wire: LiveWire) {
       },
       side = from.x < w.tx ? -1 : 1,
       waist = { x: w.tx + side * 23, y: w.ty + WAIST },
-      out = smoothstep(0, 0.1, m.age),
+      // What it yanks it has got hold of, however soon.
+      out = m.gone > 0 ? 1 : smoothstep(0, 0.1, m.age),
       to = {
         x: from.x + (waist.x - from.x) * out,
         y: from.y + (waist.y - from.y) * out,

@@ -54,6 +54,16 @@ describe("footwork", () => {
     expect(lean(Math.PI / 2)).toBe(0);
   });
 
+  it("takes no step back while a hit pushes the body away", () => {
+    // Pushed, a body walks nowhere: arena-scene.ts gives it no speed.
+    const feet = new Footwork(),
+      pushed = walk({ walks: false, moveAngle: undefined });
+    expect(go(feet, pushed, 0.3).every((f) => !f)).toBe(true);
+    // Hit while it backed off: its feet settle, and stay down.
+    go(feet, walk(), 0.3);
+    expect(go(feet, pushed, 0.3).at(-1)?.share ?? 0).toBe(0);
+  });
+
   it("comes and goes over a tenth of a second, never at once", () => {
     const feet = new Footwork(),
       share = (going: Going, seconds: number) =>
