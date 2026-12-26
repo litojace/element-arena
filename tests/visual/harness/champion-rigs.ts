@@ -4,6 +4,7 @@ import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import { drawsNothing } from "../../../apps/client/src/animation/empty-art";
 import { limbOverlaps } from "./rig-seams";
 import {
   creatureLayers,
@@ -43,7 +44,7 @@ export function reviewChampions(canvas = false, group?: number) {
       key = JSON.stringify([id, dir, look]);
     if (!layersOf.has(key))
       layersOf.set(key, creatureLayers(id, dir, "normal", look).layers);
-    return !!layersOf.get(key)![part];
+    return !drawsNothing(`<svg>${layersOf.get(key)![part]}</svg>`);
   };
   let scene: Phaser.Scene;
   let ready!: () => void;
