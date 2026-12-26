@@ -42,6 +42,8 @@ const RADIUS = 25,
  */
 const FLAMES = 0.5,
   ASHES = 1.5;
+/** The husk splits before its fire and its nut come out (seconds). */
+const SPLITS = 0.04;
 /** When the husks begin to come to rest, and lie still (seconds). */
 const SLOWS = 0.35,
   RESTS = 0.6;
@@ -314,8 +316,11 @@ function fireRing(
   t: number,
   seed: number,
 ) {
-  const out = fx.reduced ? 1 : ease(Math.min(1, t / 0.2)),
+  // The husk opens first, and the fire comes out of it.
+  const out = fx.reduced ? 1 : ease(smoothstep(SPLITS, 0.2, t)),
+    stands = fx.reduced ? 1 : smoothstep(SPLITS, 0.12, t),
     fade = 1 - smoothstep(0.12, FLAMES, t);
+  if (out <= 0) return;
   for (const [share, tone, alpha] of [
     [1, FIRE.deep, 0.4],
     [0.86, FIRE.body, 0.5],
@@ -332,12 +337,12 @@ function fireRing(
   for (const p of tongues) {
     // Those in front of whoever is in it stay low.
     const near = p.y > y ? 0.6 : 1,
-      tall = (30 + 18 * hash(p.i * 3 + seed)) * near * fade;
+      tall = (30 + 18 * hash(p.i * 3 + seed)) * near * fade * stands;
     flameTongue(
       fx.stand(p.y),
       p.x,
       p.y + 3,
-      8 * Math.sqrt(fade),
+      8 * Math.sqrt(fade * stands),
       tall,
       t * 26 + p.i * 2.3,
     );
@@ -454,7 +459,7 @@ function nut(
       { from: 1.24, to: ROLLS, secs: 0.14, high: 7 },
     ],
     alpha = 1 - smoothstep(seconds - 0.4, seconds, t);
-  let left = t - 0.04,
+  let left = t - SPLITS,
     at = 0,
     high = 0;
   if (left < 0) return;
