@@ -94,7 +94,7 @@ export const VOLTKIT: TailoredCostume = {
           velvet(k, dir, {
             cut: dir === "up" ? BACK : FRONT,
             edges: EDGES[dir],
-            sign: { of: BOLT, at: [0.52, 135], size: 0.9 },
+            sign: { of: BOLT, at: [0.38, 129], size: 1 },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,

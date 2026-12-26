@@ -28,9 +28,9 @@ const DIADEM: Diadem = {
   nape: 77,
   dip: 1,
   crystals: [
-    { round: -22, tall: 9, wide: 7.6, cut: "drop", hung: true },
-    { round: 0, tall: 12.6, wide: 9.6, cut: "drop", hung: true },
-    { round: 22, tall: 9, wide: 7.6, cut: "drop", hung: true },
+    { round: -22, tall: 10, wide: 7.6, cut: "point", hung: true },
+    { round: 0, tall: 15, wide: 10, cut: "point", hung: true },
+    { round: 22, tall: 10, wide: 7.6, cut: "point", hung: true },
   ],
 };
 const { front, side, far } = ARM_POSES.lumoth;
@@ -58,14 +58,17 @@ export const LUMOTH: TailoredCostume = {
         over: (k) =>
           velvet(k, dir, {
             cut: GOWN,
-            edges: smooth(GOWN.on[dir === "left" ? "side" : "front"].along(167), false),
+            edges: smooth(
+              GOWN.on[dir === "left" ? "side" : "front"].along(167),
+              false,
+            ),
             folds: [
               [-0.74, 134, 8],
               [-0.3, 146, 6],
               [0.26, 148, 6],
               [0.7, 132, 8],
             ],
-            sign: { of: RIBBON, at: [0, 142] },
+            sign: { of: RIBBON, at: [0, 144], size: 1.2 },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,

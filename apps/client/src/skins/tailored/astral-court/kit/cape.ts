@@ -20,7 +20,11 @@ export interface Cape {
   /** How far a place on the hem hangs below the rest: scallops, a point. */
   falls?: (u: number, dir: RedesignView) => number;
   folds?: readonly number[];
-  sign: { of: Constellation; at: readonly [u: number, v: number]; size?: number };
+  sign: {
+    of: Constellation;
+    at: readonly [u: number, v: number];
+    size?: number;
+  };
 }
 const NECK = 106,
   SIDE_MIDDLE = 100;
@@ -46,8 +50,13 @@ const drapeOf = ({ hem, wide }: Cape): Record<Side, Drape> => {
 };
 const HEIGHTS = [0, 0.16, 0.34, 0.55, 0.78, 1];
 export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
-  const { hem, gap, falls = () => 0, folds = [-0.74, -0.42, 0.42, 0.74], sign } =
-      made,
+  const {
+      hem,
+      gap,
+      falls = () => 0,
+      folds = [-0.74, -0.42, 0.42, 0.74],
+      sign,
+    } = made,
     on = drapeOf(made)[sideOf(dir)],
     c = frontOf(dir);
   const spot = (u: number, v: number): Pt => {
@@ -107,7 +116,15 @@ export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
           ),
         )
         .join("") +
-        fading(k, `${name}far`, on.down(0.99, 112, hem + 8), 11, VELVET.deep, 0.5, true) +
+        fading(
+          k,
+          `${name}far`,
+          on.down(0.99, 112, hem + 8),
+          11,
+          VELVET.deep,
+          0.5,
+          true,
+        ) +
         headShade(k, VELVET, [110, 128]) +
         bound(edge) +
         (dir === "up" || (gap && name === "far")
@@ -121,17 +138,36 @@ export const cape = (k: Kit, dir: RedesignView, made: Cape) => {
     );
   };
   if (dir === "up" || !gap)
-    return part("whole", () => -1, () => 1, []);
+    return part(
+      "whole",
+      () => -1,
+      () => 1,
+      [],
+    );
   return (
-    part("far", () => -1, (v) => Math.max(-0.97, c - open(v)), ["to"]) +
-    part("near", (v) => c + open(v), () => 1, ["from"])
+    part(
+      "far",
+      () => -1,
+      (v) => Math.max(-0.97, c - open(v)),
+      ["to"],
+    ) +
+    part(
+      "near",
+      (v) => c + open(v),
+      () => 1,
+      ["from"],
+    )
   );
 };
 /** The bar and stud that close it at the throat. */
 export const clasp = (x: number, y: number, half: number) =>
   line(`M${x - half} ${y}Q${x} ${y + 4} ${x + half} ${y}`, INK, 4.6) +
   line(`M${x - half} ${y}Q${x} ${y + 4} ${x + half} ${y}`, EDGE.base, 2.6) +
-  line(`M${x - half + 1} ${y - 0.4}Q${x} ${y + 3} ${x + half - 1} ${y - 0.4}`, EDGE.light, 0.9);
+  line(
+    `M${x - half + 1} ${y - 0.4}Q${x} ${y + 3} ${x + half - 1} ${y - 0.4}`,
+    EDGE.light,
+    0.9,
+  );
 /**
  * The layers it goes on (the costume says `onShoulders`): over the arms from
  * the front and the side; from behind it lies on the body, or on what grows

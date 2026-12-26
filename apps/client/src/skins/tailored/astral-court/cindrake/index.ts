@@ -18,7 +18,7 @@ const CAPE: Cape = {
   hem: 144,
   wide: { front: 45, side: 37 },
   gap: [0.1, 0.34],
-  sign: { of: PEAK, at: [0.62, 132], size: 0.95 },
+  sign: { of: PEAK, at: [0.54, 130], size: 1.15 },
 };
 const DIADEM: Diadem = {
   head: "cindrake",

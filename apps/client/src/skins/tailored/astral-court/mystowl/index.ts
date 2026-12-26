@@ -25,7 +25,7 @@ const CAPELET: Cape = {
   // Seven soft scallops round what is seen of it.
   falls: (u) => 4.6 * Math.abs(Math.sin(((u + 1) / 2) * Math.PI * SCALLOPS)),
   folds: [-0.72, 0.72],
-  sign: { of: BOOK, at: [0, 128], size: 0.9 },
+  sign: { of: BOOK, at: [0, 128], size: 1.1 },
 };
 const DIADEM: Diadem = {
   head: "mystowl",

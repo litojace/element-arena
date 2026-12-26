@@ -1,17 +1,14 @@
-import { flat, smooth, type Pt } from "../../../../champion-redesign/kit";
+import { smooth } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import type { RedesignView } from "../../../../champion-redesign/registry";
-import type { Drape } from "../../drape";
-import { clothFill } from "../../fabric";
+import { bladeStrap } from "../../costumes/tidefin/blade-strap";
 import { cutTo } from "../../nova-vanguard/kit/cuts";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
-import { frontOf } from "../../stars-stripes/props/open-vest";
-import type { Kit, TailoredCostume } from "../../types";
+import type { TailoredCostume } from "../../types";
 import { EDGE, INK, VELVET } from "../kit/cloth";
 import type { Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
-import { corded } from "../kit/trim";
 import { velvet } from "../kit/velvet";
+import { sash, wrapped } from "../kit/wrap";
 
 const TUNIC = cutTo({ hem: 159, wide: [36, 35] });
 /** A wave about to turn over. */
@@ -25,26 +22,6 @@ const WAVE: Constellation = {
   ],
   runs: [[0, 1, 2, 3, 4]],
 };
-/** Its left front laid over the right one, down to the sash. */
-const wrap = (on: Drape, dir: RedesignView) => {
-  if (dir === "up") return "";
-  const c = frontOf(dir),
-    far = dir === "left" ? 0.7 : 1;
-  const run = (from: number, to: number, end: number): Pt[] =>
-    [0, 0.3, 0.65, 1].map((t) => {
-      const { x, y } = on.spot(c + from + (to - from) * t, 107 + (end - 107) * t);
-      return [x, y];
-    });
-  return (
-    corded(run(-0.4 * far, 0, 128)) + corded(run(0.42, -0.46 * far, 145), 2.4)
-  );
-};
-/** The sash is of the same velvet, corded along both edges. */
-const sash = (k: Kit, on: Drape) =>
-  flat(on.band(143, 151), clothFill(k, "sash", VELVET, [70, 140, 132, 152])) +
-  flat(on.band(150.4, 153), VELVET.deep, 0.6) +
-  corded(on.along(143), 1.6) +
-  corded(on.along(151), 1.6);
 const DIADEM: Diadem = {
   head: "tidefin",
   brow: 68.6,
@@ -83,9 +60,13 @@ export const TIDEFIN: TailoredCostume = {
         over: (k) =>
           velvet(k, dir, {
             cut: TUNIC,
-            edges: smooth(TUNIC.on[dir === "left" ? "side" : "front"].along(159), false),
-            sewnOn: (kit, on) => wrap(on, dir) + sash(kit, on),
-            sign: { of: WAVE, at: [0.5, 133], size: 0.86 },
+            edges: smooth(
+              TUNIC.on[dir === "left" ? "side" : "front"].along(159),
+              false,
+            ),
+            sewnOn: (kit, on) =>
+              wrapped(on, dir) + sash(kit, on) + bladeStrap(dir, EDGE),
+            sign: { of: WAVE, at: [0.34, 130], size: 0.95 },
           }),
       },
       flame: { keep: "", over: (k) => diadem(k, dir, DIADEM) },

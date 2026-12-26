@@ -1,5 +1,10 @@
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, sideOf, type Cut, type Garment } from "../../alma-mexicana/garment";
+import {
+  garment,
+  sideOf,
+  type Cut,
+  type Garment,
+} from "../../alma-mexicana/garment";
 import { openShoulders } from "../../bodice";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit } from "../../types";
@@ -14,8 +19,12 @@ export interface Velvet {
   edges: string;
   /** Sleeveless: its armholes are bound as well. */
   armholes?: boolean;
-  /** Its constellation, and where on the front: round from the middle, and how low. */
-  sign: { of: Constellation; at: readonly [u: number, v: number]; size?: number };
+  /** Its constellation, if it is on this piece, and where on the front: round from the middle, and how low. */
+  sign?: {
+    of: Constellation;
+    at: readonly [u: number, v: number];
+    size?: number;
+  };
   folds?: Garment["folds"];
   shade?: Garment["shade"];
   /** Anything else sewn on it. */
@@ -35,19 +44,21 @@ export const velvet = (
     folds,
     shade,
     sewnOn: (kit, on, view) => {
-      const [u, v] = sign.at;
       return (
         (sewnOn?.(kit, on, view) ?? "") +
         (armholes && dir !== "left"
           ? bound(openShoulders(cut.shape[sideOf(dir)], INK).armholes, 1.9)
           : "") +
         bound(edges) +
-        (dir === "up"
+        (dir === "up" || !sign
           ? ""
           : constellation(
               on,
               sign.of,
-              [frontOf(dir) + (dir === "left" ? u * TURNED : u), v],
+              [
+                frontOf(dir) + sign.at[0] * (dir === "left" ? TURNED : 1),
+                sign.at[1],
+              ],
               sign.size,
             ))
       );

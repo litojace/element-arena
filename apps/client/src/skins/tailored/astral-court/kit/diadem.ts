@@ -87,7 +87,11 @@ const CUTS: Record<CrystalCut, (k: Kit, w: number, t: number) => string> = {
     ),
 };
 /** Drawn in to the skull, so no end of it stands out past the head. */
-const CLOSE: Record<RedesignView, number> = { down: 0.985, up: 0.985, left: 0.95 };
+const CLOSE: Record<RedesignView, number> = {
+  down: 0.985,
+  up: 0.985,
+  left: 0.95,
+};
 
 export const diadem = (
   k: Kit,
@@ -109,12 +113,10 @@ export const diadem = (
     return dip * Math.exp(-((off / 0.3) ** 2));
   };
   const at = (t: number) =>
-    edges(t).map(
-      ([x, y], i, all): Pt => [
-        100 + (x - 100) * (dir === "left" && x > 100 ? 0.93 : CLOSE[dir]),
-        y + dipped(i / (all.length - 1)),
-      ],
-    );
+    edges(t).map(([x, y], i, all): Pt => [
+      100 + (x - 100) * (dir === "left" && x > 100 ? 0.93 : CLOSE[dir]),
+      y + dipped(i / (all.length - 1)),
+    ]);
   const middle = at(0.35);
   const place = (along: number): Pt => {
     const i = along * (middle.length - 1),
@@ -125,7 +127,14 @@ export const diadem = (
       middle[j]![1] + (middle[j + 1]![1] - middle[j]![1]) * s,
     ];
   };
-  const set = ({ round, tall: t, wide, cut = "point", lean = 0, hung }: Crystal) => {
+  const set = ({
+    round,
+    tall: t,
+    wide,
+    cut = "point",
+    lean = 0,
+    hung,
+  }: Crystal) => {
     const a = (round * Math.PI) / 180;
     // In profile the far half of the ring is behind the head.
     if (dir === "up" || (dir === "left" && round < 0)) return "";
@@ -137,7 +146,9 @@ export const diadem = (
     return group(
       CUTS[cut](k, (wide / 2) * seen, t),
       hung
-        ? `translate(${x.toFixed(1)} ${(y + t + 0.6).toFixed(1)})`
+        ? cut === "drop"
+          ? `translate(${x.toFixed(1)} ${(y + t + 0.6).toFixed(1)})`
+          : `translate(${x.toFixed(1)} ${(y + 0.6).toFixed(1)}) scale(1 -1)`
         : `translate(${x.toFixed(1)} ${(y + 1.6).toFixed(1)}) rotate(${tilt.toFixed(1)})`,
     );
   };
