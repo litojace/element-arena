@@ -10,8 +10,8 @@ import {
   profileView,
   rankLine,
   type ProfileData,
-  DELETE_WORD,
 } from "../../apps/client/src/screens/profile-view";
+import { DELETE_WORD } from "../../apps/client/src/screens/delete-account-form";
 import { cardSummary } from "../../apps/client/src/screens/profile-card";
 
 // The player card and profile (UI remodel step 7). The old title picker's

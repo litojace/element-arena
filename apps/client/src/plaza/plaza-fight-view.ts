@@ -98,7 +98,9 @@ export function createFightView() {
     sky.addColorStop(0, mix("#7cc4f0", "#0b1638", N));
     sky.addColorStop(1, mix("#d8f0ff", "#2a3a6e", N));
     f.fillStyle = sky;
-    f.fillRect(0, 0, w, hz * 0.62 + 2);
+    // Down to the bank, in the haze's color: the hills dip lower than the
+    // gradient ends, and the canvas showed through there, black.
+    f.fillRect(0, 0, w, hz);
     const sunX = w * 0.72,
       sunY = hz * 0.16;
     if (N < 0.5) {
