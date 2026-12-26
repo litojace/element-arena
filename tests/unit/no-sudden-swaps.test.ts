@@ -138,7 +138,8 @@ describe("from one pose of an ultimate to the next", () => {
     const { scene, ellipses, runFrame } = fakeScene({ held: true }),
       draw = (standing: boolean) =>
         drawMountain(scene, {
-          ...{ id: "t", x: 400, feetY: 300, size: 1, age: 3 },
+          ...{ id: "t", x: 400, middle: 279, feetY: 300 },
+          ...{ size: 1, age: 3 },
           ...{ standing, stood: 1, walking: false, alpha: 1 },
         }),
       widest = () => Math.max(0, ...ellipses.splice(0).map((e) => e[2]));
