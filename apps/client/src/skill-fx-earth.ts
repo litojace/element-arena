@@ -1,5 +1,12 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import {
+  RUSH_LANE,
+  alongLegs,
+  dashPath,
+  laneSides,
+  legsOf,
+} from "./battle/dash-path";
 import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
@@ -747,8 +754,9 @@ function rushContact(
 
 // ───────────── Landslide ─────────────
 /**
- * Wind-up: Wombolder paws the ground and the lane it will plough (the
- * rush's range, toward the aim) cracks and rumbles.
+ * Wind-up: Wombolder paws the ground and the lane it will plough cracks and
+ * rumbles: the way the charge really goes, along a wall it meets, and as wide
+ * as it hits all the way round, so not squashed as the art on the floor is.
  */
 function landslideWindup(
   g: G,
@@ -763,62 +771,51 @@ function landslideWindup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    len = a.range * Math.min(1, 0.25 + k),
+    path = dashPath({ x, y }, angle, a),
+    legs = legsOf(path),
+    end = path[path.length - 1],
+    long = legs.reduce((sum, leg) => sum + leg.length, 0),
+    len = long * Math.min(1, 0.25 + k),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    w = 30;
-  g.lineStyle(w * 2, DARK, 0.08 + k * 0.1).lineBetween(
-    x,
-    y,
-    x + cos * a.range,
-    y + sin * a.range,
-  );
-  fx.floorSolid
-    .lineStyle(2, DARK, 0.45)
-    .lineBetween(
-      x - sin * w,
-      y + cos * w * SQ,
-      x + cos * a.range - sin * w,
-      y + sin * a.range + cos * w * SQ,
-    )
-    .lineBetween(
-      x + sin * w,
-      y - cos * w * SQ,
-      x + cos * a.range + sin * w,
-      y + sin * a.range - cos * w * SQ,
+    sides = laneSides(legs, RUSH_LANE);
+  /** `d` px down the lane and `o` across it, and the way it goes there. */
+  const at = (d: number, o = 0) => {
+    const p = alongLegs(legs, d) ?? { x, y, angle };
+    return {
+      x: p.x - Math.sin(p.angle) * o,
+      y: p.y + Math.cos(p.angle) * o,
+      angle: p.angle,
+    };
+  };
+  if (sides.length)
+    g.fillStyle(DARK, 0.08 + k * 0.1).fillPoints(
+      [...sides[0], ...[...sides[1]].reverse()],
+      true,
     );
+  fx.floorSolid.lineStyle(2, DARK, 0.45);
+  for (const side of sides) fx.floorSolid.strokePoints(side);
   // A crack running down the middle of the lane.
-  fx.floorSolid.lineStyle(2.5, 0x2a2016, 0.6);
-  let px = x,
-    py = y;
-  for (let d = 24; d <= len; d += 24) {
-    const j = (hash(d) - 0.5) * 16,
-      qx = x + cos * d - sin * j,
-      qy = y + sin * d + cos * j * SQ;
-    fx.floorSolid.lineBetween(px, py, qx, qy);
-    px = qx;
-    py = qy;
-  }
+  const crack = [at(0)];
+  for (let d = 24; d <= len; d += 24)
+    crack.push(at(d, (hash(d) - 0.5) * 16 * SQ));
+  fx.floorSolid.lineStyle(2.5, 0x2a2016, 0.6).strokePoints(crack);
   fx.trail(`lw${Math.round(x)}`, 0.05, () => {
-    const d = Math.random() * len;
-    rocks(fx, x + cos * d, y + sin * d, 1, [0, 30], [80, 160], {
-      size: [1.5, 3],
-    });
+    const p = at(Math.random() * len);
+    rocks(fx, p.x, p.y, 1, [0, 30], [80, 160], { size: [1.5, 3] });
   });
   // Chevrons running down the lane: the way the charge will go.
-  for (let i = 0; i < 5; i++) {
-    const d = (((now / 900 + i / 5) % 1) * 0.9 + 0.08) * a.range,
-      cx = x + cos * d,
-      cy = y + sin * d,
+  const chevrons = Math.ceil((5 * long) / a.range);
+  for (let i = 0; i < chevrons; i++) {
+    const tip = at((((now / 900 + i / chevrons) % 1) * 0.9 + 0.08) * long),
       s = 14,
-      al = 0.25 + 0.45 * k;
+      barb = (side: number) => ({
+        x: tip.x - Math.cos(tip.angle) * s - Math.sin(tip.angle) * side,
+        y: tip.y - Math.sin(tip.angle) * s + Math.cos(tip.angle) * side,
+      });
     fx.floorSolid
-      .lineStyle(5, DARK, al)
-      .beginPath()
-      .moveTo(cx - cos * s - sin * s, cy - sin * s + cos * s * SQ)
-      .lineTo(cx, cy)
-      .lineTo(cx - cos * s + sin * s, cy - sin * s - cos * s * SQ)
-      .strokePath();
+      .lineStyle(5, DARK, 0.25 + 0.45 * k)
+      .strokePoints([barb(s), tip, barb(-s)]);
   }
   // Dirt kicked back by the pawing feet.
   fx.trail(`lk${Math.round(x)}`, 0.09, () =>
@@ -830,27 +827,20 @@ function landslideWindup(
   );
   fx.glow(x, y, 40 + k * 30, color, 0.2 + k * 0.25, true);
   // Where the lane ends: a ring that tightens as the charge gathers.
-  const ex = x + cos * a.range,
-    ey = y + sin * a.range,
-    er = 26 + (1 - k) * 22;
+  const er = RUSH_LANE + (1 - k) * 22;
   fx.floorSolid
     .lineStyle(5, DARK, 0.25 + k * 0.3)
-    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
-  fx.floor
-    .lineStyle(2.5, color, 0.45 + k * 0.5)
-    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
+    .strokeCircle(end.x, end.y, er);
+  fx.floor.lineStyle(2.5, color, 0.45 + k * 0.5).strokeCircle(end.x, end.y, er);
   // The ground along the lane's edges buckles up in small ridges.
   if (fx.lavish)
     for (let d = 40; d < len; d += 46) {
-      const lift = 4 + 6 * k * (0.5 + 0.5 * Math.sin(now / 90 + d)),
-        bx = x + cos * d,
-        by = y + sin * d;
+      const lift = 4 + 6 * k * (0.5 + 0.5 * Math.sin(now / 90 + d));
       for (const side of [-1, 1]) {
-        const sx = bx - sin * w * side * 1.15,
-          sy = by + cos * w * SQ * side * 1.15;
+        const p = at(d, side * RUSH_LANE);
         fx.floorSolid
           .fillStyle(ROCK[0], 0.85)
-          .fillTriangle(sx - 7, sy, sx + 7, sy, sx, sy - lift);
+          .fillTriangle(p.x - 7, p.y, p.x + 7, p.y, p.x, p.y - lift);
       }
     }
   if (Math.floor(now / 60) % 2 === 0) fx.shake(60, 0.001 * k);

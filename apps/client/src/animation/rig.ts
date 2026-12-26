@@ -77,7 +77,7 @@ import { stillSkinPiece } from "../skins/still-skin-piece";
 import {
   restOffFace,
   runUp,
-  stillHold,
+  STILL_AT_MS,
   type Chance,
 } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
@@ -351,7 +351,6 @@ export class FighterRig {
   /** What the skin shed, held still, by look and facing (heldSparks). */
   private held = new Map<string, Particle[]>();
   /** Which of them it holds now. */
-  private holding = "";
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
   /** Where its head is as it holds still, for a piece round it. */
@@ -1444,10 +1443,6 @@ export class FighterRig {
     ground: number,
     dir: Facing,
   ) {
-    // A stage's Ultimate button (the menus' one frame): the skin's own
-    // strike, held. A fight's ultimates have their still art of their own.
-    const ultimate = !!pose.oneFrame && state === "skill3";
-    const hold = stillHold(pose.skin?.skin, ultimate);
     const draw = (now: number, dt: number) =>
       this.drawEffects(
         pose,
@@ -1458,25 +1453,24 @@ export class FighterRig {
         now,
         dt,
         0,
-        hold.casts(now, dt) ? 0.3 : 0,
-        ultimate ? 3 : -1,
+        0,
+        -1,
         false,
         false,
         dir,
         true,
       );
-    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
+    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}`;
     let sparks = this.held.get(key);
-    // What it sheds is run this once until some is in the air; an ultimate
-    // goes off again each time, since standing makes its effects forget it.
-    if (!sparks || (ultimate && key !== this.holding)) {
+    // What it sheds is run this once until some is in the air.
+    if (!sparks) {
       this.particles = [];
       runUp((now, dt, chance) => {
         this.runningUp = chance;
         draw(now, dt);
-      }, hold.at);
+      });
       this.runningUp = undefined;
-      sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
+      sparks = restOffFace(this.particles, this.heldFace).map((p) => ({
         ...p,
         x: p.x - x,
         y: p.y - y,
@@ -1488,8 +1482,7 @@ export class FighterRig {
       this.rings?.begin();
     }
     this.particles = sparks.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
-    this.holding = key;
-    draw(hold.at, 0);
+    draw(STILL_AT_MS, 0);
     this.particles = [];
   }
 
