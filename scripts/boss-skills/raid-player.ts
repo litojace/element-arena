@@ -143,7 +143,6 @@ export class RaidPlayer {
     await page.addInitScript("window.__name = (f) => f");
     await page.addInitScript(instrument, counting);
     await page.addInitScript(holdLevel, level);
-    if (process.env.FIRE_LOOK) await page.addInitScript((look) => localStorage.setItem("ea-fire-look", look), process.env.FIRE_LOOK);
     await page.clock.install();
     await openHub(page);
     await page.evaluate(

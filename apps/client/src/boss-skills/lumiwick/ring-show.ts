@@ -6,9 +6,9 @@ import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
 import { flamesTogether } from "../../fire/burning";
-import { LANTERN_FIRE } from "../../fire/fight-fire";
+import { placesRound } from "../../fire/ring";
 import { drawScraps, FOOT } from "./lantern";
-import { LANTERN } from "./palette";
+import { LANTERN, LANTERN_FIRE } from "./palette";
 
 interface Round {
   x: number;
@@ -97,7 +97,7 @@ export function drawCrown(
           tones: LANTERN_FIRE,
           turn: Math.cos(a) * 0.3,
           alpha: smooth(high / 0.4),
-          depth: stage.fx.standDepth(foot),
+          depth: stage.depthOf(foot),
         };
       }).sort((p, q) => p.y - q.y),
       stage.fx.standDepth(32) - stage.fx.standDepth(0),
@@ -117,18 +117,21 @@ export function drawCrown(
  * flames and the smaller their light, so it covers no more of the screen.
  */
 export const spreadOf = (radius: number) => smooth((radius - 170) / 230);
+/** How far apart its lights lie on the floor, at least (px). */
+const LIT = 130;
 /** The light of its flames on the floor. */
 export function lightWreath(
   stage: Stage,
-  flames: readonly { x: number; y: number; size: number; seed: number }[],
+  { x, y, radius }: Round,
   high: number,
   spread: number,
 ) {
   const r = mix(66, 42, spread);
-  // The same ones as long as it runs, so its light never jumps.
-  for (const f of flames)
-    if (hash(f.seed * 3) < 0.3)
-      stage.glow(f.x, f.y, r, LANTERN.flame[1], 0.42 * f.size * high, true);
+  for (const { a, grown } of placesRound(radius, LIT).spots) {
+    const at = { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
+    if (stage.sees(at.x, at.y, r))
+      stage.glow(at.x, at.y, r, LANTERN.flame[1], 0.42 * grown * high, true);
+  }
 }
 /** Embers let up where it ran, each staying where it was dropped. */
 export function drawWake(stage: Stage, { x, y, radius }: Round) {

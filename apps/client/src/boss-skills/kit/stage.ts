@@ -232,6 +232,18 @@ export class Stage {
     draw(layer);
     layer.restore();
   }
+  /** The depth of what stands at `y`, by whether that is behind the boss. */
+  depthOf(y: number) {
+    const stands = this.fx.standDepth(y);
+    return y < this.boss.y
+      ? Math.min(stands, this.behindBoss())
+      : // Over what the boss paints on its floor; its body sorts by its feet.
+        Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK);
+  }
+  /** The raiders on their feet: none is lost behind what is drawn. */
+  get people(): Iterable<{ x: number; y: number }> {
+    return this.raiders;
+  }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
     const { texture, cell, across, down } = pictureOf(this.sheet, name),
@@ -244,10 +256,9 @@ export class Stage {
         o.depth ??
         (o.body === "over"
           ? Math.max(stands, this.beforeBoss())
-          : o.body === "behind" || y < this.boss.y
+          : o.body === "behind"
             ? Math.min(stands, this.behindBoss())
-            : // Over what the boss paints on its floor; its body sorts by its feet.
-              Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
+            : this.depthOf(y));
     const seen = o.clear
       ? 1
       : solidity(

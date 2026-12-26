@@ -4,12 +4,8 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, floorArc, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -95,7 +91,7 @@ const beds = drawnMemory<Zone, Coal[]>(
   (scene, z, coals) =>
     shotOn(scene)(GOES, (k) => {
       const fx = fxFor(scene),
-        tones = fireTones(z.color),
+        tones = fireTones(z.color, "coals"),
         heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
@@ -107,7 +103,7 @@ const beds = drawnMemory<Zone, Coal[]>(
 function burning(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
     a = z.ability,
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "coals"),
     every = a.tickInterval ?? 0.5,
     age = progress * (a.duration || 4),
     turn = Math.floor(age / every),
@@ -185,7 +181,7 @@ function tossed(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     from = tailTip(at, x, y);
   tailKindles(scene, x, y, angle, color, shot, at);
   if (fx.reduced) return;
@@ -216,5 +212,5 @@ function tossed(
 export const hotCoals: MoveFx = {
   cast: tossed,
   zone: burning,
-  hit: scorched(2),
+  hit: scorched(2, "coals"),
 };

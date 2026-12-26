@@ -3,7 +3,7 @@ import { StillDrawings } from "../graphics-list/still-drawings";
 import type { Zone } from "@arena/shared";
 import type { Fx } from "../fx-engine";
 import { TAU, hash } from "../fx-kits";
-import { FIRE } from "./flames";
+import { FIRE } from "../fire/tones";
 import { rounded, thinned } from "./rounded";
 import { SQ, onRing, type Pt } from "./solids";
 import { drawSoot, sootOf, type Soot } from "./soot";

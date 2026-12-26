@@ -2,42 +2,38 @@
 // boss's. Made behind the loading screen.
 import type { Snapshot } from "@arena/shared";
 import type { BattleQuality } from "../battle-quality";
-import { skillColorOf } from "../battle/scene-draw";
-import { LANTERN } from "../boss-skills/lumiwick/palette";
+import { performers } from "../battle/scene-draw";
+import { LANTERN_FIRE } from "../boss-skills/lumiwick/palette";
 import type { Fx } from "../fx-engine";
-import { fireTones, type FireTones } from "../ultimate-fx/flames";
-import { prepareFire } from "./fire-sheet";
+import { coldFire } from "../skill-fx/duskveil/cold-flame";
+import { prepareFires } from "./fire-sheet";
+import { COALS, FIRE, fireTones, type FireTones } from "./tones";
 
 /** The most pictures of fire a frame of a fight shows at once. */
-const PICTURES = 96;
-/** Lumiwick's: a candle's, on lantern light. */
-export const LANTERN_FIRE: FireTones = {
-  ink: LANTERN.line,
-  deep: LANTERN.flame[0],
-  body: LANTERN.flame[1],
-  gold: LANTERN.flame[2],
-  pale: LANTERN.flame[3],
+const PICTURES = 128;
+/** What each champion that burns can set alight, in a color of its own. */
+const FIRES: Partial<Record<string, (color: number) => FireTones[]>> = {
+  // Its ultimate burns as the sun does, whatever it wears.
+  cindrake: (color) => [FIRE, fireTones(color, "molten")],
+  pyranda: (color) => [COALS, fireTones(color, "coals")],
+  duskveil: (color) => [coldFire(color)],
 };
-const BURNS = new Set(["cindrake", "pyranda"]);
 
-/** In a scene's create. */
+/** Every fire this fight can have. */
+export const firesOf = (state: Snapshot): FireTones[] => [
+  ...performers(state).flatMap(
+    ({ champion, color }) => FIRES[champion]?.(color) ?? [],
+  ),
+  ...(state.raid?.boss === "emberwing" ? [LANTERN_FIRE] : []),
+];
+/** In a scene's create, and when somebody new comes in. */
 export function prepareFightFire(
   fx: Fx,
   state: Snapshot,
   level: BattleQuality,
 ) {
-  prepareFire(
-    fx.scene,
-    [
-      ...state.players
-        .filter((p) => BURNS.has(p.character))
-        .flatMap((p) => {
-          const color = skillColorOf(p);
-          return color === undefined ? [] : [fireTones(color)];
-        }),
-      ...(state.raid?.boss === "emberwing" ? [LANTERN_FIRE] : []),
-    ],
-    level,
-  );
+  const fires = firesOf(state);
+  if (!fires.length) return;
+  prepareFires(fx.scene, fires, level);
   fx.preparePictures(PICTURES);
 }

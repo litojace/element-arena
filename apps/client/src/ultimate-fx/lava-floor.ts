@@ -3,7 +3,7 @@ import { BandShape } from "../graphics-list/band-shape";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import type { Fx } from "../fx-engine";
 import { TAU, hash, type G } from "../fx-kits";
-import { FIRE } from "./flames";
+import { FIRE } from "../fire/tones";
 import { SQ, onRing } from "./solids";
 
 /** Floor melted to lava, with crust adrift on it: under Sunfire Pillar, and

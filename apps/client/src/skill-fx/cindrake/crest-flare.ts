@@ -6,11 +6,8 @@ import { flamesTogether, type Flame } from "../../fire/burning";
 import { casterKey } from "../../fx-bits/caster-key";
 import { floorCone } from "../../fx-bits/floor-cone";
 import { landmark } from "../../fx-bits/landmarks";
-import {
-  fireTones,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flare } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
 import { SQ, type Pt } from "../../ultimate-fx/solids";
@@ -77,16 +74,13 @@ function billow(
     tones,
     alpha: alpha * burns,
     // Outward over the floor, its tip lifting a little as fire does.
-    turn:
-      Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)) + Math.PI / 2,
-    depth: fx.standDepth(
-      behindWhoItBurns(fx, p, u < LANDS ? b : undefined),
-    ),
+    turn: Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)) + Math.PI / 2,
+    depth: fx.standDepth(behindWhoItBurns(fx, p, u < LANDS ? b : undefined)),
   };
 }
 
 function breath(fx: Fx, b: Breath, age: number, gone: number) {
-  const tones = fireTones(b.color),
+  const tones = fireTones(b.color, "molten"),
     crest = landmark(b.at, "cindrake", "crest") ?? { x: b.x, y: b.y - 45 },
     shows = smoothstep(0, 0.05, age) * edgeLeft(gone * GOES),
     alpha = 1 - smoothstep(0.3, 1, gone),
@@ -171,4 +165,7 @@ const breathes = (
     (fx, { held, age, gone }) => breath(fx, held, age, gone),
   );
 
-export const crestFlare: MoveFx = { channel: breathes, hit: scorched(2) };
+export const crestFlare: MoveFx = {
+  channel: breathes,
+  hit: scorched(2, "molten"),
+};

@@ -14,12 +14,8 @@ import {
 } from "../../fx-kits";
 import { burr, huskQuarter } from "../../ultimate-fx/burr";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -127,7 +123,7 @@ function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
 
 function land(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "coals"),
     r = z.radius,
     split = (hash(z.id) - 0.5) * 0.7,
     runs = fx.lavish ? 11 : 7;
@@ -226,7 +222,7 @@ function coming(g: G, z: Zone, progress: number) {
     land(scene, z);
     return;
   }
-  const tones = fireTones(z.color);
+  const tones = fireTones(z.color, "coals");
   mark(fx, z, k, tones, smoothstep(0, 0.1, k));
   falling(fx, z, k, tones);
 }
@@ -234,5 +230,5 @@ function coming(g: G, z: Zone, progress: number) {
 export const chestnutMortar: MoveFx = {
   cast: lobbed,
   zone: coming,
-  hit: scorched(3),
+  hit: scorched(3, "coals"),
 };

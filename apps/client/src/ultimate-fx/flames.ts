@@ -1,41 +1,10 @@
-import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
-import { flameAlone } from "../fire/burning";
+import { flameAlone, HAIR } from "../fire/burning";
+import { FIRE, type FireTones } from "../fire/tones";
 import { fxFor } from "../fx-engine";
 import type { G } from "../fx-kits";
 
-/**
- * Drawn flames for the fire ultimates and moves: solid tongues in three tones,
- * dark at the edge and pale at the heart, that lick upward. Tools only.
- */
-export interface FireTones {
-  ink: number;
-  deep: number;
-  body: number;
-  gold: number;
-  pale: number;
-}
-export const FIRE: FireTones = {
-  ink: 0x5a1208,
-  deep: 0xd8391a,
-  body: 0xff7a22,
-  gold: 0xffc23c,
-  pale: 0xfff0b0,
-};
-
-/** Fire in a fighter's colour: a warm one burns as fire does, a skin's cold
- * one in its own tones. */
-export const fireTones = (color: number): FireTones =>
-  color >> 16 > (color & 0xff) * 1.4
-    ? FIRE
-    : {
-        ink: mixColour(color, 0x120818, 0.78),
-        deep: mixColour(color, 0x1c0c30, 0.42),
-        body: color,
-        gold: mixColour(color, 0xffffff, 0.5),
-        pale: mixColour(color, 0xffffff, 0.86),
-      };
-
+/** Single flames for the fire ultimates and moves, by how those place them. */
 /**
  * How a flame is shaped: one `lick`; a `fork` of two tips from one foot; a
  * `curl` that bends one way and back.
@@ -76,7 +45,7 @@ export function flameTongue(
     tones,
     alpha,
     turn: Math.atan2(blown, tall),
-    depth: g.depth - 4e-9,
+    depth: g.depth - HAIR,
   });
 }
 
@@ -103,6 +72,6 @@ export function flameTail(
     tones,
     alpha,
     turn: way + Math.PI / 2,
-    depth: g.depth - 4e-9,
+    depth: g.depth - HAIR,
   });
 }

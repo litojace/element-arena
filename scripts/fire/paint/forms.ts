@@ -28,7 +28,11 @@ const burning = (heat: string, alpha: string) => `${FLAMES}${heat}
 vec4 flatAt(vec2 s){gUp=s.y;float v=heat(s);if(v<=0.)return vec4(0.);
  ${alpha}
  return vec4(vec3(clamp(v,.2,1.)),a);}`;
-const FOOT = "float a=smoothstep(-7.,-.5,gUp);gLine=smoothstep(1.,8.,gUp);if(a<=0.)return vec4(0.);";
+const FOOT =
+  "float a=smoothstep(-7.,-.5,gUp);gLine=smoothstep(1.,8.,gUp);v-=.24*(1.-smoothstep(-4.,16.,gUp))*smoothstep(.45,.9,v);if(a<=0.)return vec4(0.);";
+/** Melts into the fire it stands in over so many px, and is no paler there. */
+const melts = (px: number) =>
+  `float a=smoothstep(0.,${px.toFixed(1)},gUp);v-=.34*(1.-smoothstep(0.,${(2.2 * px).toFixed(1)},gUp))*smoothstep(.35,.9,v);if(a<=0.)return vec4(0.);`;
 const NO_FOOT = "float a=1.;";
 
 interface Box {
@@ -58,19 +62,33 @@ export const alone = ({ under = 14, ...b }: Box, line = 1): Sculpture => ({
   inkWidth: line,
 });
 /**
- * One of many that burn together: the fire with no line, and apart from it the
- * dark shape that goes behind them all, so only the whole has an outline.
+ * One of many that burn together: the fire with no line, its foot melting into
+ * the fire round it. `edged` also makes the dark shape that goes behind them
+ * all, so only the whole has an outline.
  */
-export const together = (b: Box): Sculpture[] => [
-  alone(b, 0),
-  {
-    ...alone({ ...b, name: `${b.name}-ink` }, 1.2),
-    form: burning(b.heat, `${FOOT}v=0.;a*=smoothstep(0.,6.,gUp);`).replace(
-      "clamp(v,.2,1.)",
-      "0.",
-    ),
-  },
-];
+export const together = ({
+  under = 6,
+  melt,
+  edged,
+  ...b
+}: Box & { melt: number; edged: boolean }): Sculpture[] => {
+  const box = { ...b, under },
+    fire = {
+      ...alone(box, 0),
+      form: burning(b.heat, melts(melt)),
+    };
+  if (!edged) return [fire];
+  return [
+    fire,
+    {
+      ...alone({ ...box, name: `${b.name}-ink` }, 1.2),
+      form: burning(
+        b.heat,
+        `float a=smoothstep(${(0.5 * melt).toFixed(1)},${(1.3 * melt).toFixed(1)},gUp);if(a<=0.)return vec4(0.);`,
+      ).replace("clamp(v,.2,1.)", "0."),
+    },
+  ];
+};
 /** A stretch of a column that goes on for ever, a little over at both ends. */
 export const OVER = 2;
 export const stretch = (b: Box): Sculpture => ({

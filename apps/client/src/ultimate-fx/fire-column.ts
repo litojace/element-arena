@@ -1,6 +1,7 @@
 import { BandShape } from "../graphics-list/band-shape";
 import { hash, type G } from "../fx-kits";
-import { FIRE, flameTongue } from "./flames";
+import { FIRE } from "../fire/tones";
+import { flameTongue } from "./flames";
 
 /**
  * The body of Sunfire Pillar: a column of fire that reads as one solid thing.

@@ -12,10 +12,12 @@ import {
   type FxKit,
   type G,
 } from "../fx-kits";
-import { fireColumn, fireRing } from "../fire/burning";
+import { fireColumn } from "../fire/burning";
+import { fireRing } from "../fire/ring";
 import { fireDrake } from "./fire-drake";
 import { standHidingNoOne } from "./fighter-spots";
-import { FIRE, flameTongue } from "./flames";
+import { FIRE } from "../fire/tones";
+import { flameTongue } from "./flames";
 import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
 import { burntPath, walked, type BurntSpot } from "./burnt-path";
 import { lavaFloor } from "./lava-floor";
@@ -119,11 +121,11 @@ const flameLip = (fx: Fx, z: Zone, high: number, time: number) =>
   fireRing(fx, {
     x: z.x,
     y: z.y,
-    r: z.radius * 0.93,
+    r: z.radius,
     squash: SQ,
-    tall: 44,
+    tall: 46,
     high,
-    apart: 25,
+    apart: 46,
     seed: z.id,
     time,
     tones: FIRE,
@@ -310,7 +312,8 @@ function burning(
     // Out of the lava with a fade, into the sky with one.
     seen =
       smoothstep(-0.02, 0.06, t) * (1 - smoothstep(CLIMB * 0.72, CLIMB, t));
-  if (drake) fireDrake(fx.stand(stands - STAND_STEP), path, head, "behind", size, seen);
+  if (drake)
+    fireDrake(fx.stand(stands - STAND_STEP), path, head, "behind", size, seen);
   fireColumn(fx, {
     x: z.x,
     foot: foot - (foot - top) * go,

@@ -1,25 +1,26 @@
-// Fire for every skill, drawn from the painted sheet (fire-sheet.ts): flames
-// on their own, many that burn as one, a ring and a column. Tools only.
-import { smoothstep } from "../animation/fade-curves";
+// Fire for every skill, drawn from the painted sheets (fire-sheet.ts): a flame
+// on its own, many that burn as one, a column and coals. Tools only; a ring of
+// fire is ring.ts.
 import type { Fx } from "../fx-engine";
-import { hash, TAU } from "../fx-kits";
-import type { FireTones } from "../ultimate-fx/flames";
+import { hash } from "../fx-kits";
 import { firePicture } from "./fire-sheet";
+import {
+  BEATS,
+  BED,
+  BED_BEATS,
+  COLUMN,
+  SHAPES,
+  type FireShape,
+} from "./shapes";
+import type { FireTones } from "./tones";
 
-/** Frames of a flame's loop, and how many a second (ms given everywhere). */
-const BEATS = 10,
-  RATE = 15;
-/** The painted pieces, as they stand in the court's px. */
-const TUFT = { wide: 88, tall: 78 },
-  TONGUE = { wide: 42, tall: 88 },
-  COLUMN = { half: 40, lap: 200 };
 /** A flame is never flatter than this (width by height): one that sinks also
  * narrows, as a dying fire does, and is not squashed on the floor. */
 const FLATTEST = 1.25;
 /** One picture over the one before it at the same depth. */
 const LATER = 1e-12;
 /** Clearly under or over a layer, and still inside of its step. */
-const HAIR = 4e-9;
+export const HAIR = 4e-9;
 
 export interface Flame {
   x: number;
@@ -36,18 +37,21 @@ export interface Flame {
   /** Which way it burns: 0 up, clockwise (radians). */
   turn?: number;
   depth: number;
+  /** The low fire between flames, as wide as it is told. */
+  low?: boolean;
 }
-const beat = (time: number, seed: number) =>
-  Math.floor((time / 1000) * RATE + hash(seed) * BEATS) % BEATS;
+const beat = ({ time, seed, tones }: Pick<Flame, "time" | "seed" | "tones">) =>
+  Math.floor((time / 1000) * SHAPES[tones.burns].rate + hash(seed) * BEATS) %
+  BEATS;
 
 function put(
   fx: Fx,
   name: string,
-  f: Omit<Flame, "wide" | "tall" | "seed" | "time">,
+  f: Pick<Flame, "x" | "y" | "tones" | "alpha" | "turn" | "depth">,
   scaleX: number,
   scaleY: number,
 ) {
-  const { texture, cell, across, down } = firePicture(fx.scene, f.tones, name),
+  const { texture, cell, across, down } = firePicture(f.tones, name),
     [, , w, h, ax, ay, density] = cell;
   fx.picture({
     texture,
@@ -65,94 +69,51 @@ function put(
 }
 /** Both ways round, so no two side by side are the same. */
 const way = (seed: number) => (hash(seed * 1.7 + 3) < 0.5 ? -1 : 1);
+const seen = (f: Flame) => (f.alpha ?? 1) > 0.01 && f.tall >= 2 && f.wide >= 1;
+/** Puts one of the shapes up as wide and tall as the flame is. */
+const putShape = (
+  fx: Fx,
+  name: string,
+  [half, tall]: FireShape,
+  f: Flame,
+  wide: number,
+) =>
+  put(
+    fx,
+    `${name}-${beat(f)}`,
+    f,
+    (way(f.seed) * wide) / (2 * half),
+    f.tall / tall,
+  );
 
 /** A flame on its own, its outline round all of it. */
 export function flameAlone(fx: Fx, f: Flame) {
-  if ((f.alpha ?? 1) <= 0.01 || f.tall < 2 || f.wide < 1) return;
-  put(
-    fx,
-    `tongue-${beat(f.time, f.seed)}`,
-    f,
-    (way(f.seed) * f.wide) / TONGUE.wide,
-    f.tall / TONGUE.tall,
-  );
+  if (seen(f)) putShape(fx, "lick", SHAPES[f.tones.burns].lick, f, f.wide);
 }
 /**
  * Flames that burn as one body, the furthest first: their dark edge goes
  * behind them all, so only the whole has an outline.
  */
 export function flamesTogether(fx: Fx, flames: readonly Flame[], under = 0) {
-  const each = (f: Flame, ink: "" | "-ink", depth: number) => {
-    if ((f.alpha ?? 1) <= 0.01 || f.tall < 2) return;
-    put(
-      fx,
-      `tuft-${hash(f.seed * 2.3) < 0.5 ? "a" : "b"}${ink}-${beat(f.time, f.seed)}`,
-      { ...f, depth },
-      (way(f.seed) * Math.min(f.wide, f.tall * FLATTEST)) / TUFT.wide,
-      f.tall / TUFT.tall,
-    );
-  };
+  const burn = flames.filter(seen),
+    clump = (f: Flame, ink: "" | "-ink") => {
+      const { clumps } = SHAPES[f.tones.burns],
+        n = hash(f.seed * 2.3) < 0.5 ? 0 : 1;
+      putShape(
+        fx,
+        `clump-${"ab"[n]}${ink}`,
+        clumps[n],
+        ink ? { ...f, depth: f.depth - under - HAIR } : f,
+        Math.min(f.wide, f.tall * FLATTEST),
+      );
+    };
   // Where drawing is dear, its own deep red is edge enough.
-  if (fx.lavish) for (const f of flames) each(f, "-ink", f.depth - under - HAIR);
-  for (const f of flames) each(f, "", f.depth);
-}
-
-export interface Ring {
-  x: number;
-  y: number;
-  r: number;
-  /** The floor's own squash: 1 where the court is seen from straight above. */
-  squash: number;
-  /** How tall it burns (px), and how much of that now (0 to 1). */
-  tall: number;
-  high?: number;
-  /** How far apart its flames stand; they are about twice as wide. */
-  apart: number;
-  seed: number;
-  time: number;
-  tones: FireTones;
-  alpha?: number;
-}
-/**
- * How a flame of a wall stands at `a` round a ring, by its share of width and
- * height: on the ring's sides the wall runs away from the eye, so its flames
- * are slim there and each covers the foot of the one behind.
- */
-export const onWall = (a: number) => {
-  const side = Math.abs(Math.cos(a)) ** 1.5;
-  return { wide: 1 - 0.42 * side, tall: 1 + 0.3 * side };
-};
-/** A ring of fire: one low wall, its crest never level. */
-export function fireRing(fx: Fx, o: Ring) {
-  const { high = 1, alpha = 1 } = o,
-    apart = o.apart * (fx.lavish ? 1 : 1.5),
-    n = Math.max(6, Math.round((TAU * o.r) / apart)),
-    flames: Flame[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = ((i + 0.5 * hash(o.seed + i * 3.1)) / n) * TAU,
-      y = o.y + Math.sin(a) * o.r * o.squash,
-      // Its crest runs round it in slow swells, over each one's own height.
-      swell =
-        0.8 +
-        0.3 * Math.sin(a * 3 + o.time / 310 + o.seed) +
-        0.2 * Math.sin(a * 7 - o.time / 190),
-      own = 0.7 + 0.65 * hash(o.seed + i * 5.7),
-      wall = onWall(a);
-    flames.push({
-      x: o.x + Math.cos(a) * o.r,
-      y: y + 3,
-      wide: apart * (1.9 + 0.6 * hash(i * 2.9 + o.seed)) * wall.wide,
-      tall: o.tall * high * swell * own * wall.tall,
-      seed: o.seed + i * 1.37,
-      time: o.time,
-      tones: o.tones,
-      alpha,
-      turn: Math.cos(a) * 0.1,
-      depth: fx.standDepth(y + 3),
-    });
-  }
-  flames.sort((p, q) => p.y - q.y);
-  flamesTogether(fx, flames, fx.standDepth(32) - fx.standDepth(0));
+  if (fx.lavish)
+    for (const f of burn)
+      if (!f.low && SHAPES[f.tones.burns].edged) clump(f, "-ink");
+  for (const f of burn)
+    if (f.low) putShape(fx, "run", SHAPES[f.tones.burns].run, f, f.wide);
+    else clump(f, "");
 }
 
 export interface Column {
@@ -166,11 +127,11 @@ export interface Column {
   alpha?: number;
   depth: number;
 }
-/** A column of fire from its foot up to `top`. */
+/** A column of molten fire from its foot up to `top`. */
 export function fireColumn(fx: Fx, c: Column) {
   const scale = c.half / COLUMN.half,
     lap = COLUMN.lap * scale,
-    frame = beat(c.time, 0),
+    frame = beat({ ...c, seed: 0 }),
     at = (name: string, y: number) =>
       put(fx, `${name}-${frame}`, { ...c, y }, scale, scale);
   if (c.foot - c.top < 4) return;
@@ -180,22 +141,21 @@ export function fireColumn(fx: Fx, c: Column) {
   at("footing", c.foot);
 }
 
-/** Fire lying on the floor, half as wide as `r` tells. */
+/** Over the marks on the floor, under all that stands (fx.floorSolid + a hair). */
+const ON_FLOOR = 0.281;
+/** Burning coals lying on the floor, as far as `r` round (x, y). */
 export function fireBed(
   fx: Fx,
   o: Pick<Flame, "x" | "y" | "seed" | "time" | "tones" | "alpha"> & {
     r: number;
   },
 ) {
-  const size = o.r / 106;
+  const size = o.r / BED;
   put(
     fx,
-    `bed-${Math.floor(beat(o.time, o.seed) / 2)}`,
-    { ...o, depth: 0.281 },
+    `bed-${Math.floor((beat(o) * BED_BEATS) / BEATS)}`,
+    { ...o, depth: ON_FLOOR },
     size * way(o.seed),
     size,
   );
 }
-/** How a flame flares up and goes. */
-export const flaring = (k: number, up: number, goes: number) =>
-  smoothstep(0, up, k) * (1 - smoothstep(goes, 1, k));

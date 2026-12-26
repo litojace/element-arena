@@ -108,8 +108,7 @@ test("ultimate clips", async ({ browser }) => {
     if (m.type() === "error") console.log(`[console error] ${m.text()}`);
   });
   await page.addInitScript(
-    ([graphics, reduced, redesign, look]) => {
-      if (look) localStorage.setItem("ea-fire-look", look);
+    ([graphics, reduced, redesign]) => {
       // Unnamed, the game's own: null would ask the harness for version 1.
       if (redesign) (window as any).__redesign = redesign;
       try {
@@ -117,7 +116,7 @@ test("ultimate clips", async ({ browser }) => {
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");
       } catch {}
     },
-    [GRAPHICS, REDUCED, process.env.REDESIGN, process.env.FIRE_LOOK] as const,
+    [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.clock.install();
   await openHub(page);

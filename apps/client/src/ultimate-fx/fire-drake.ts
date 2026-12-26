@@ -1,7 +1,7 @@
 import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 import { smoothstep } from "../animation/fade-curves";
-import { FIRE } from "./flames";
+import { FIRE } from "../fire/tones";
 
 /**
  * The drake of fire that winds up round Sunfire Pillar as it lands: a long
