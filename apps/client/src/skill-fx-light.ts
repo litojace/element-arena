@@ -7,6 +7,7 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -292,11 +293,11 @@ function lightHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   glitter(fx, x, y, 8, color, 0.8);
-  shot(fx.reduced ? 140 : 320, (k) => {
+  shot(fx.reduced ? 140 : 320, (k, x, y) => {
     twinkle(fx, x, y - 18, 14 * (1 - k * 0.6), color, 1 - k, k * 2);
     flare(fx, x, y - 18, 44 * (1 - k * 0.4), color, 0.9 * (1 - k));
   });

@@ -8,6 +8,7 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -611,11 +612,11 @@ function auraHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   shards(fx, x, y, 8, color, { power: 0.8 });
-  shot(fx.reduced ? 140 : 300, (k) => {
+  shot(fx.reduced ? 140 : 300, (k, x, y) => {
     fx.glow(x, y - 18, 36 * (1 - k * 0.4), color, 0.6 * (1 - k));
     const s = 18 * (1 - k * 0.5);
     fx.g.lineStyle(2, GLASS, 1 - k).strokePoints(
