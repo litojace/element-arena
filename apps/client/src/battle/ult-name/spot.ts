@@ -107,8 +107,8 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
       ...[...s.plates, ...s.bodies].map((b) => gap(box, b)),
     );
     return (
-      6 * (sum(box, s.hud) + outside) +
-      3 * (sum(box, s.plates) + overlap(box, s.plate) + sum(box, s.controls)) +
+      6 * (sum(box, s.hud) + sum(box, s.controls) + outside) +
+      3 * (sum(box, s.plates) + overlap(box, s.plate)) +
       2 * sum(box, s.names) +
       sum(box, s.bodies) +
       overlap(box, s.body) +

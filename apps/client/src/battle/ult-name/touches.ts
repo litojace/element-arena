@@ -307,23 +307,29 @@ export const TOUCHES: Record<TouchId, Touch> = {
       { d: "M17 42C13 35 7 30 1 28", tone: "light", line: 1.6 },
     ],
   },
-  // A roasted chestnut, split open on cream flesh.
+  // A chestnut, split open on its cream flesh, in its spiny burr.
   chestnut: {
     cut: CUTS.flame,
-    air: 3,
+    air: 6,
     ornament: [
       {
-        d: "M21 0C23 7 31 9 36 16C41 25 38 36 29 40C23 43 16 43 10 40C1 36 -1 24 5 15C10 9 18 7 21 0Z",
+        d: "M21 -2C23 5 31 7 35 14C39 22 36 31 29 34C23 37 16 37 11 34C3 30 1 21 6 14C11 7 18 5 21 -2Z",
         tone: "side",
       },
       {
-        d: "M20 6C22 11 28 12 32 18C36 25 33 31 28 33C21 30 13 31 7 33C3 28 4 20 8 16C12 12 18 11 20 6Z",
+        d: "M20 4C22 9 28 11 31 15C35 21 33 29 27 31C22 33 17 33 13 31C7 28 5 20 9 15C13 10 18 9 20 4Z",
         tone: "foot",
       },
-      { d: "M9 38C15 33 25 33 31 38C24 42 16 42 9 38Z", tone: "light" },
-      { d: "M20 5L29 14L27 18L34 25L27 34L15 27L17 21L10 15Z", tone: "side" },
-      { d: "M20 10L25 15L23 19L29 25L25 30L18 25L20 20L15 15Z", tone: "cream" },
-      { d: "M7 27C5 23 6 20 8 18", tone: "light", line: 2.2 },
+      { d: "M21 7L29 13L27 17L32 23L24 28L15 22L17 18L12 13Z", tone: "side" },
+      { d: "M21 11L25 14L23 18L28 22L24 25L18 21L20 17L16 14Z", tone: "cream" },
+      {
+        d: "M-1 19L-7 25L-1 28L-6 35L2 35L1 43L9 39L13 46L20 41L27 46L31 39L39 43L38 35L46 35L41 28L47 25L41 19L36 26L31 23L26 30L20 26L14 30L9 23L4 26Z",
+        tone: "light",
+      },
+      {
+        d: "M38 35L46 35L41 28L47 25L41 19L36 26C35 34 28 38 20 38L20 41L27 46L31 39L39 43Z",
+        tone: "side",
+      },
     ],
   },
   // A horseshoe magnet with bare steel tips and a spark between them.
@@ -341,13 +347,15 @@ export const TOUCHES: Record<TouchId, Touch> = {
       { d: "M21 1L16 12L20 12L18 21L25 9L21 9L24 1Z", tone: "light" },
     ],
   },
-  // A lance's head on its shaft.
+  // A lance's head on its shaft, a feather tied under it.
   lance: {
     cut: CUTS.prism,
     air: 3,
     ornament: [
       { d: "M16 31H24V46H16Z", tone: "side" },
       { d: "M16 31H20V46H16Z", tone: "foot" },
+      { d: "M23 32C31 28 41 32 45 43C36 47 27 43 23 36Z", tone: "side" },
+      { d: "M24 33C31 31 38 34 42 41C35 42 28 39 24 35Z", tone: "light" },
       { d: "M20 -6L34 12L26 28H14L6 12Z", tone: "side" },
       { d: "M20 -6L20 28H14L6 12Z", tone: "light" },
       { d: "M20 2L28 13L23 25H20Z", tone: "foot" },
