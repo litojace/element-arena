@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Scene } from "../../scripts/instagram/reels-2-0/scene";
 import {
+  behindBoss,
   behindSomebody,
   mayStepTo,
   underTheLine,
@@ -66,6 +67,15 @@ describe("where a filmed fighter may stand", () => {
     expect(behindSomebody(at, [{ x: 310, y: 280 }])).toBe(false);
     expect(behindSomebody(at, [{ x: 350, y: 325 }])).toBe(false);
     expect(behindSomebody(at, [{ x: 300, y: 350 }])).toBe(false);
+  });
+
+  it("knows who is out of sight behind the boss", () => {
+    const boss = [{ x: 300, y: 300 }];
+    expect(behindBoss({ x: 340, y: 230 }, boss)).toBe(true);
+    // In front of it, beside it, or far enough up the court.
+    expect(behindBoss({ x: 340, y: 330 }, boss)).toBe(false);
+    expect(behindBoss({ x: 400, y: 230 }, boss)).toBe(false);
+    expect(behindBoss({ x: 340, y: 180 }, boss)).toBe(false);
   });
 
   it("keeps it from where a boss that dives comes up", () => {

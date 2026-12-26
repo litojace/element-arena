@@ -13,15 +13,19 @@ import {
 } from "../../../packages/shared/src/index";
 import { FPS } from "./plan";
 
-/** The most of the film one may idle, and the longest between two basics of
- * the party (s). */
-export const BUSY = { idle: 0.1, basics: 1 };
+/** The most of the film one may idle, the longest between two basics of the
+ * party, and the longest one may strike from the same spot (s). */
+export const BUSY = { idle: 0.1, basics: 1, spot: 3.2 };
+/** World units round where it stood that are still the same spot. */
+const SPOT = 25;
 /** World units a fighter moves in a tick when it walks. */
 const MOVES = 1;
 
 export type Busy = {
   /** By fighter: the share of the film it idles, and its longest rest (s). */
   idle: Map<string, { share: number; longest: number }>;
+  /** By fighter: the longest it stays on one spot (s). */
+  spot: Map<string, number>;
   /** The longest the party goes without a basic attack (s). */
   basics: number;
 };
@@ -30,6 +34,21 @@ export type Busy = {
 const lasts = ({ character }: Fighter) =>
   Math.ceil(basicInterval(CHARACTERS[character]) * FPS) + 1;
 
+/** The longest run of places, one a tick, within SPOT of its last one. */
+export function onOneSpot(places: { x: number; y: number }[]): number {
+  let from = 0,
+    longest = 0;
+  const near = (a: number, b: number) =>
+    Math.hypot(places[a].x - places[b].x, places[a].y - places[b].y) <= SPOT;
+  places.forEach((_, now) => {
+    let back = now;
+    while (back > from && near(back - 1, now)) back--;
+    from = back;
+    longest = Math.max(longest, now - from);
+  });
+  return +(longest / FPS).toFixed(2);
+}
+
 export function busy(
   snaps: WireSnapshot[],
   warm: number,
@@ -37,7 +56,8 @@ export function busy(
 ): Busy {
   const rests = new Map<string, { idle: number; now: number; most: number }>(),
     was = new Map<string, Fighter>(),
-    attacks = new Map<string, number>();
+    attacks = new Map<string, number>(),
+    places = new Map<string, { x: number; y: number }[]>();
   let seen = -1,
     basic = warm,
     basics = 0;
@@ -52,6 +72,7 @@ export function busy(
       const { x, y } = was.get(p.id) ?? p;
       was.set(p.id, p);
       if (tick < warm) continue;
+      places.set(p.id, [...(places.get(p.id) ?? []), { x: p.x, y: p.y }]);
       if (own.some((e) => e.abilityId === blow.id)) {
         basics = Math.max(basics, tick - basic);
         basic = tick;
@@ -78,11 +99,13 @@ export function busy(
         },
       ]),
     ),
+    spot: new Map([...places].map(([id, at]) => [id, onOneSpot(at)])),
     basics: +(Math.max(basics, snaps.length - 1 - basic) / FPS).toFixed(2),
   };
 }
 
 /** Whether everybody is at it, all the time. */
-export const atIt = ({ idle, basics }: Busy) =>
+export const atIt = ({ idle, basics, spot }: Busy) =>
   basics <= BUSY.basics &&
+  [...spot.values()].every((longest) => longest <= BUSY.spot) &&
   [...idle.values()].every(({ share }) => share < BUSY.idle);

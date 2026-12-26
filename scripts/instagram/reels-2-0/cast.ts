@@ -25,7 +25,8 @@ const WINS = 4;
  * two lost to the eye, when the scene's own hit misses its time, for each
  * fighter that turns too much, for a real fight where somebody idles, and for a
  * champion's fight that goes quiet, has the words over a head or somebody over
- * the champion's face: none of the last six is ever kept.
+ * the champion's face, or for a real one that hides somebody behind its boss:
+ * none of the last seven is ever kept.
  */
 const COSTS = {
   unseen: 500,
@@ -36,6 +37,7 @@ const COSTS = {
   dull: 10_000,
   covered: 10_000,
   hidden: 10_000,
+  behind: 10_000,
 };
 /** The longest the words may lie over a head in a champion's fight (s). */
 const COVERED = 0.1;
@@ -43,11 +45,21 @@ const COVERED = 0.1;
  * takes to walk past. */
 const HIDDEN = 0.3;
 
+/** The longest a real fight may have somebody out of sight behind the boss (s). */
+const BEHIND = 0.5;
+
 const dull = ({ all, one }: Lulls) => all > LULL.all || one > LULL.one;
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "hurt" | "unseen" | "covered" | "hidden" | "lands" | "lost" | "lull"
+  | "hurt"
+  | "unseen"
+  | "covered"
+  | "hidden"
+  | "behind"
+  | "lands"
+  | "lost"
+  | "lull"
 > & {
     /** Fighters that do not turn calmly (turns.ts). */ jerky: number;
     /** Whether somebody idles in a real fight (busy.ts). */ idle: boolean;
@@ -60,6 +72,7 @@ function take(name: string, seed: number): Take {
     unseen,
     covered,
     hidden,
+    behind,
     lands,
     lost,
     turns,
@@ -78,6 +91,7 @@ function take(name: string, seed: number): Take {
     (hero && dull(lull) ? COSTS.dull : 0) -
     (hero && covered > COVERED ? COSTS.covered : 0) -
     (hero && hidden > HIDDEN ? COSTS.hidden : 0) -
+    (live && behind > BEHIND ? COSTS.behind : 0) -
     (own && lands === null ? COSTS.missed : 0);
   return {
     seed,
@@ -89,6 +103,7 @@ function take(name: string, seed: number): Take {
     unseen,
     covered,
     hidden,
+    behind,
     lands,
     lost,
     lull,
@@ -135,6 +150,10 @@ for (const name of only) {
   if (scene.hero && kept.hidden > HIDDEN)
     throw new Error(
       `${name}: somebody stands over its champion's face for ${kept.hidden} s in the best of ${takes.length} fights: start them further apart`,
+    );
+  if (scene.live && kept.behind > BEHIND)
+    throw new Error(
+      `${name}: its boss hides somebody for ${kept.behind} s in the best of ${takes.length} fights: give them ground beside it or in front`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));

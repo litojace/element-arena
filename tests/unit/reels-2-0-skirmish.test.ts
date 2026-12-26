@@ -6,6 +6,8 @@ import {
   type Ready,
 } from "../../scripts/instagram/reels-2-0/skirmish";
 
+import { behindBoss } from "../../scripts/instagram/reels-2-0/standing";
+
 const FOE = { x: 800, y: 450 };
 const START = { x: 500, y: 450 };
 const GROUND = { at: START, roam: 90, reach: 700 };
@@ -57,6 +59,53 @@ describe("a skirmisher", () => {
   it("stays about its ground", () => {
     for (const { x, y } of fight(600))
       expect(Math.hypot(x - START.x, y - START.y)).toBeLessThan(230);
+  });
+
+  describe("with a hammer", () => {
+    /** On open floor: the court's middle has a pillar. */
+    const RAM = { x: 300, y: 450 };
+    const REACH = 133;
+    /** Dice that do not go round: a pick rolls 50 times, so dice() would
+     * offer it the same few spots for ever. */
+    const fairDice = (state: number) => () =>
+      (state = (state * 16807) % 2147483647) / 2147483647;
+    /** Where it walks in thirty seconds on its ground `at`, from `start`. */
+    function hammers(at: At, roam: number, start = at, seed = 7) {
+      const one = new Skirmisher(fairDice(seed));
+      const me = { ...start };
+      return Array.from({ length: 900 }, (_, tick) => {
+        const ground = { at, roam, reach: REACH };
+        const { dx, dy } = one.move(me, RAM, ground, [], tick, "free");
+        me.x += dx * 8;
+        me.y += dy * 8;
+        return { ...me };
+      });
+    }
+
+    it("comes home once it is off its ground, its foe out of reach", () => {
+      // Its ground is so small and near that no spot there is worth a run.
+      const end = hammers({ x: 300, y: 570 }, 10, { x: 375, y: 625 }).at(-1)!;
+      expect(Math.hypot(end.x - RAM.x, end.y - RAM.y)).toBeLessThan(REACH);
+    });
+
+    it("strolls round its foe", () => {
+      const xs = hammers({ x: 300, y: 570 }, 60).map(({ x }) => x);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(45);
+    });
+
+    it("never stays behind its foe, where we could not see it", () => {
+      // Its ground is beside the ram and reaches behind it: a run may cut the
+      // corner, no longer than the film allows (cast.ts, BEHIND).
+      for (const seed of [1, 2, 3, 4, 5]) {
+        let now = 0,
+          longest = 0;
+        for (const at of hammers({ x: 390, y: 400 }, 60, undefined, seed)) {
+          now = behindBoss(at, [RAM]) ? now + 1 : 0;
+          longest = Math.max(longest, now);
+        }
+        expect(longest / 30, `seed ${seed}`).toBeLessThanOrEqual(0.5);
+      }
+    });
   });
 
   it("holds its feet and its fire for a cast", () => {

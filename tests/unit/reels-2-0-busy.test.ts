@@ -1,6 +1,11 @@
 /** A filmed boss fight looks like people playing (busy.ts, skirmish.ts). */
 import { describe, expect, it } from "vitest";
-import { BUSY, atIt, busy } from "../../scripts/instagram/reels-2-0/busy";
+import {
+  BUSY,
+  atIt,
+  busy,
+  onOneSpot,
+} from "../../scripts/instagram/reels-2-0/busy";
 import { play } from "../../scripts/instagram/reels-2-0/play";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import { calm } from "../../scripts/instagram/reels-2-0/turns";
@@ -10,7 +15,7 @@ import { buildBattle } from "../../scripts/app-store/preview/battle-sim";
 const live = Object.entries(SCENES).filter(([, scene]) => scene.live);
 
 describe.each(live)("%s, a real fight", (name, scene) => {
-  const { busy: at, turns } = play(name, scene.seed!);
+  const { busy: at, turns, behind } = play(name, scene.seed!);
 
   it("has its take chosen", () => expect(scene.seed).toBeDefined());
 
@@ -21,6 +26,14 @@ describe.each(live)("%s, a real fight", (name, scene) => {
         BUSY.idle,
       );
   });
+
+  it("leaves nobody on one spot for long", () => {
+    for (const [who, longest] of at.spot)
+      expect(longest, who).toBeLessThanOrEqual(BUSY.spot);
+  });
+
+  it("hides nobody behind its boss", () =>
+    expect(behind).toBeLessThanOrEqual(0.5));
 
   it("has a basic attack in every second of it", () =>
     expect(at.basics).toBeLessThanOrEqual(BUSY.basics));
@@ -60,6 +73,12 @@ describe("the gate on a real fight", () => {
     });
     return busy(snaps, 0, (id) => id === "me");
   }
+
+  it("counts how long one stays on a spot, small steps and all", () => {
+    const at = (xs: number[]) => xs.map((x) => ({ x, y: 0 }));
+    expect(onOneSpot(at([0, 5, 10, 5, 0]))).toBeCloseTo(4 / 30, 2);
+    expect(onOneSpot(at([0, 0, 40, 80, 80, 80]))).toBeCloseTo(2 / 30, 2);
+  });
 
   it("sees a statue", () => {
     const seen = idles({});

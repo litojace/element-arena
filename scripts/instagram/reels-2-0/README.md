@@ -23,6 +23,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `script.ts`                                           | a fight played second by second: who runs, dashes, casts and strikes when               |
 | `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                    |
 | `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                       |
+| `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                     |
 | `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data                                                            |
 | `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                   |
 | `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                               |
@@ -92,9 +93,9 @@ REELS=trial-cragmuff npx playwright test --config scripts/instagram/reels-2-0/pl
 npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 ```
 
-`cragmuff-reel.ts` is a whole Reel of one fight, two charges and two bonks;
+`cragmuff-reel.ts` is a whole Reel of one fight, two charges and three ultimates;
 `cragmuff-edit.ts` is its cut (`cragmuff`). Cast it on a game with the fix that
-turns Cragmuff down its charge lane (#1790).
+turns Cragmuff down its charge lane (#1796).
 
 ## A real fight
 
@@ -108,17 +109,36 @@ the thumbs between the script's acts:
 
 - `{ at, fight: [x, y], roam }` gives a fighter its ground from then on. It
   steps in on a slant as it fires, runs back or across, and comes in again. With
-  the boss in reach all the way it fires on as it runs, facing it.
+  the boss in reach all the way it fires on as it runs, facing it; with no room
+  for a run it strolls a little way round the boss.
 - It plants its feet before it turns, starts no run shortly before its next act,
   and keeps clear of the others and the pillars.
 - The script still says when it dodges, and when and where each skill is cast.
   A melee friend with a big swing runs off while another's ultimate lands.
 
 `cast.ts` keeps no `live` fight where one neither moves, strikes nor casts for a
-tenth of the film, or a second passes without a basic (`busy.ts`;
-`tests/unit/reels-2-0-busy.test.ts`), nor one that is not calm. All of it is
+tenth of the film or strikes from one spot for over 3.2 s, or a second passes
+without a basic (`busy.ts`;
+`tests/unit/reels-2-0-busy.test.ts`), nor one that is not calm or whose boss
+hides somebody for over half a second. All of it is
 heard, basics too. To look for a take, give the fight `seed: "any"`, `cast.ts` a
 number of seeds, and write down the one you choose.
+
+## One thing at a time
+
+The owner, on a fight with a big moment every second: "reel cho nhịp độ chậm lại
+xíu, nhanh quá nên bị rối". The game keeps its own speed; there is less in the
+film, and more air (`pace.ts`, `tests/unit/reels-2-0-pace.test.ts`):
+
+- Two charges and three ultimates in about 18 s. Between two of them (from the
+  last piece of one to the warning or the cast of the next) at least 1.5 s of
+  plain fighting.
+- The camera goes from one picture to the next in 0.8 to 1 s, between two big
+  moments only, and is still the rest of the time.
+- Each friend keeps to its own side; nobody is run over by a charge.
+
+An ultimate takes as long as the game gives it. How long it shows is read off
+the film, frame by frame, into `SHOWS`.
 
 ## A move must be seen
 
@@ -126,9 +146,8 @@ The owner could not make out the champions' moves in the first films. So:
 
 - The camera is wide for the boss's attack and the dodge, then goes in on the
   answers: caster, move and boss fill the picture (about 600 world units).
-- One big move at a time, about a second each, once the dust has settled, two or
-  three a boss (Cragmuff's two bonks: two each). The others' basics go on round
-  it, small, from the sides.
+- One big move at a time, once the dust has settled, two or three a boss. The
+  others' basics go on round it, small, from the sides.
 - It is cast from clear floor beside the boss and a little below it, so that it
   is seen from its side and lands on the side facing us.
 - A still of each move, 270 px wide, must tell who does what.

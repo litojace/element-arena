@@ -11,6 +11,7 @@ import {
   type Facing,
 } from "../../../apps/client/src/animation/controller";
 import { RULES, blocked } from "../../../packages/shared/src/index";
+import { behindBoss } from "./standing";
 
 export type At = { x: number; y: number };
 export type Ground = {
@@ -26,8 +27,9 @@ export type Steps = { dx: number; dy: number; aim: number; fires: boolean };
 
 /** In ticks, 30 a second. */
 const TICKS = {
-  /** It looks one way at least this long (turns.ts, CALM.held). */
-  held: 10,
+  /** It looks one way at least this long: the game draws a turn up to 0.1 s
+   * late (steady-facing.ts), so more than CALM.held in turns.ts. */
+  held: 14,
   /** It plants its feet this long to turn: its way must not swing through
    * another facing, nor a blow go off before it has turned. */
   plant: 5,
@@ -47,6 +49,11 @@ const BACK = 1.8;
 const PACE = 0.55;
 /** A run goes at least this far, or it would turn back at once. */
 const RUN = 105;
+/** With its foe in reach all the way it never turns from it, so it may stroll:
+ * at least this far, at this pace till it is far enough for a run. */
+const STROLL = { least: 45, pace: 0.7 };
+/** Strolling round its foe it goes this far about it (radians). */
+const ROUND = { least: 0.35, more: 0.55 };
 /** One whose basic reaches this far is an archer (world units). */
 const FLIES = 300;
 /** This near a goal it is there (world units). */
@@ -102,6 +109,7 @@ export class Skirmisher {
   private goal?: At;
   /** On this run it fires on, facing its foe; undefined until it sets off. */
   private guns?: boolean;
+  private pace = 1;
   private patience = 0;
   /** The way it last walked, and when. */
   private walked?: { way: number; tick: number };
@@ -179,7 +187,10 @@ export class Skirmisher {
     const strayed =
       far(me, at) > roam && (!near || pressed >= TICKS.press[0] / 2);
     if (ready === "free" && held && (pressed >= this.patience || strayed)) {
-      const goal = this.pick(me, foe, at, roam, apart, others);
+      // Off its ground, its foe out of reach: back home if nothing better.
+      const goal =
+        this.pick(me, foe, { at, roam, reach }, apart, others) ??
+        (strayed && !near && open(me, at) ? at : undefined);
       if (goal) {
         this.send(goal, tick);
         return this.run(me, foe, reach, tick, ready) ?? stands;
@@ -240,10 +251,14 @@ export class Skirmisher {
     const way = wayTo(me, this.goal);
     if (this.guns === undefined) {
       this.guns = far(me, foe) <= reach && far(this.goal, foe) <= reach;
+      this.pace = this.guns && far(me, this.goal) < RUN ? STROLL.pace : 1;
       if (!this.guns) this.look(facing(way), tick);
     }
     if (this.guns)
-      return { ...this.stand(me, foe, reach, tick, ready), ...ahead(way, 1) };
+      return {
+        ...this.stand(me, foe, reach, tick, ready),
+        ...ahead(way, this.pace),
+      };
     const planted = tick - this.turned >= TICKS.plant;
     return { ...ahead(way, planted ? 1 : 0), aim: way, fires: false };
   }
@@ -259,7 +274,7 @@ export class Skirmisher {
   }
 
   /** The way it steps while it fires: inside its facing, so it never turns,
-   * past the foe, and never into it or a friend. */
+   * past the foe, and never into it, behind it or into a friend. */
   private slant(
     me: At,
     foe: At,
@@ -285,38 +300,69 @@ export class Skirmisher {
         };
         return (
           !blocked(end.x, end.y, APART.wall) &&
+          (!behindBoss(end, [foe]) || behindBoss(me, [foe])) &&
           clear(foe, apart, end) &&
           others.every((o) => clear(o, APART.friend, end))
         );
       });
   }
 
-  /** Fresh ground to run to, away from the foe if there is any. */
+  /** Fresh ground to go to, away from the foe if there is any, and never
+   * where the foe would hide it from us. */
   private pick(
     me: At,
     foe: At,
-    at: At,
-    roam: number,
+    { at, roam, reach }: Ground,
     apart: number,
     others: At[],
   ) {
-    const spots = Array.from({ length: 24 }, () => {
+    const about = Array.from({ length: 24 }, () => {
       const angle = this.roll() * 2 * Math.PI,
         r = Math.sqrt(this.roll()) * roam;
       return { x: at.x + Math.cos(angle) * r, y: at.y + Math.sin(angle) * r };
     });
-    const [best] = spots
+    const [best] = about
       .filter((spot) => {
         const way = wayTo(me, spot);
         return (
           far(spot, me) >= RUN &&
           Math.abs(off(way, facing(way))) <= QUARTER - EDGE.inside &&
           far(spot, foe) > apart + 20 &&
-          others.every((o) => far(spot, o) > APART.friend) &&
-          open(me, spot)
+          this.free(me, foe, spot, others)
         );
       })
       .sort((a, b) => far(b, foe) - far(a, foe));
-    return best;
+    if (best || far(me, foe) > reach) return best;
+    return [...this.round(me, foe), ...about].find(
+      (spot) =>
+        far(spot, me) >= STROLL.least &&
+        far(spot, at) <= roam &&
+        // One the foe has come close to need not get clear of it in one go.
+        far(spot, foe) >= Math.min(apart, far(me, foe) - 1) &&
+        far(spot, foe) <= reach &&
+        this.free(me, foe, spot, others),
+    );
+  }
+
+  private free(me: At, foe: At, spot: At, others: At[]) {
+    return (
+      !behindBoss(spot, [foe]) &&
+      others.every((o) => far(spot, o) > APART.friend) &&
+      open(me, spot)
+    );
+  }
+
+  /** The spots a stroll round its foe would take it to, either way. */
+  private round(me: At, foe: At): At[] {
+    const turned = ROUND.least + this.roll() * ROUND.more,
+      first = this.roll() < 0.5 ? 1 : -1;
+    return [first, -first].map((side) => {
+      const angle = wayTo(foe, me) + side * turned,
+        apart = far(me, foe);
+      return {
+        x: foe.x + Math.cos(angle) * apart,
+        y: foe.y + Math.sin(angle) * apart,
+      };
+    });
   }
 }

@@ -24,6 +24,7 @@ import { WARM_UP, type Scene } from "./scene";
 import { playScript } from "./script";
 import { SCENES } from "./scenes";
 import {
+  behindBoss,
   behindSomebody,
   BOSS_SIDE,
   mayStepTo,
@@ -80,6 +81,8 @@ export type Play = {
   covered: number;
   /** Seconds that the one who leads the scene has another over its face. */
   hidden: number;
+  /** The longest anybody is out of sight behind the boss (s). */
+  behind: number;
   /** Share of the shot with two fighters lost to the eye. */
   lost: number;
   /** When its hit, or each blow of its boss, lands (s). */
@@ -197,12 +200,29 @@ export function play(name: string, seed: number): Play {
       others.filter((s) => s.alive),
     ),
   ).length;
+  const behind = SEATS.map((seat) => {
+    let now = 0,
+      longest = 0;
+    for (const at of where.slice(scene.warm)) {
+      const one = at.find((s) => s.id === seat);
+      const hides =
+        !!one?.alive &&
+        behindBoss(
+          one,
+          at.filter((s) => s.boss),
+        );
+      now = hides ? now + 1 : 0;
+      longest = Math.max(longest, now);
+    }
+    return longest;
+  });
   return {
     damage: Math.round(damage),
     hurt: Math.round(hurt),
     unseen: +(out / frames).toFixed(2),
     covered: +(covered / FPS).toFixed(2),
     hidden: +(hidden / FPS).toFixed(2),
+    behind: +(Math.max(...behind) / FPS).toFixed(2),
     lands,
     lost: +(lost / frames).toFixed(2),
     blows:

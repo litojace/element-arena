@@ -41,6 +41,14 @@ export const behindSomebody = (at: At, others: At[]): boolean =>
       y > at.y &&
       y - at.y < IN_FRONT.down,
   );
+/** A boss's body hides whoever stands this near behind it (world units). */
+const BEHIND = { side: 80, up: 110 };
+/** Whether a boss stands before it, over all of it. */
+export const behindBoss = (at: At, bosses: At[]): boolean =>
+  bosses.some(
+    ({ x, y }) =>
+      Math.abs(x - at.x) < BEHIND.side && y > at.y && y - at.y < BEHIND.up,
+  );
 /** Room each fighter keeps to the others, to a boss, and to the spot where one
  * that dives comes up (world units). */
 const APART = { fighter: 75, boss: 95, surfacing: 160 };
