@@ -21,7 +21,7 @@ export const COVERS: Record<string, Cover> = {
     frame: 129,
     part: { width: 930, x: 95, y: 240 },
   },
-  "6-sunbara": { film: "sunbara-spa", frame: 111 },
+  "6-sunbara": { film: "sunbara-spa", frame: 120 },
   cragmuff: { film: "cragmuff-cover", frame: 46 },
   tidelotl: { film: "tidelotl-cover", frame: 208 },
 };
