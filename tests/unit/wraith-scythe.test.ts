@@ -6,7 +6,7 @@ import { scytheHeld } from "../../apps/client/src/ultimate-fx/wraith-scythe";
 /** The wraith, risen, over a circle 134 below its hood. */
 const risen: WraithPose = {
     ...{ x: 0, y: 0, long: 90, drag: { x: 0, y: 0 } },
-    ...{ face: 1, bow: 0, time: 0, seed: 0 },
+    ...{ face: 1, bow: 0, time: 0 },
   },
   ring = { x: 0, y: 134 };
 /** Between two of its touches (s), and from one moment looked at to the next. */

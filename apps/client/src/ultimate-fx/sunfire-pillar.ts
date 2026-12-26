@@ -317,7 +317,8 @@ function burning(
       turns: 2.4,
       start: Math.PI,
     },
-    head = 0.04 + 1.5 * ease(Math.min(1, t / CLIMB)) ** 1.15,
+    // Far enough for its tail to be gone into the sky as well.
+    head = 0.04 + 1.74 * ease(Math.min(1, t / CLIMB)) ** 1.15,
     drake = fx.lavish && t < CLIMB,
     // Out of the lava with a fade, into the sky with one.
     seen =
