@@ -47,7 +47,7 @@ After LEAD's read (26 Dec), all in a match on 2.0 bodies:
   victories (Sun Dynasty, Nova Vanguard, Arirang, Hồn Việt, Sky Pirates, Hua Yun, Alma Mexicana).
 - `sun-dynasty.webp`: Sun Dynasty's new victory, the palace sun (no wings, no cobras), and its entrance with date palms
   where the jackals stood.
-- `alma-skirt-4x.webp`: her skirt on three bodies: the hem on the floor all along, falling and drawn in along it; the
+- `alma-skirt-4x.webp`: her skirt on three bodies: the hem on the floor all along, falling, drawn in and let go round the feet; the
   waist goes up with Astrabun's hop.
 - `how-they-leave.webp`: Hua Yun's dragon into its cloud, the cannon into its smoke and the gold into the floor, Nova's
   badge in one flare.
