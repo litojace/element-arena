@@ -102,6 +102,10 @@ export function water(c: Ctx, far: HTMLCanvasElement) {
       face > 0 ? [236, 250, 252] : [8, 62, 96],
       Math.min(0.34, Math.abs(face) * (0.75 + d * 0.5)),
     );
+    // The open water, where the fish fights, is deep: dark enough that its
+    // shape, the line and a leap stand clear of it (plaza-fight-contrast).
+    const open = clamp01(d / 0.14) * clamp01((0.95 - d) / 0.3);
+    col = mix(col, [8, 66, 112], 0.36 * open);
     // The bank's own shade on the water at its foot.
     if (y < 16) col = mix(col, [22, 58, 60], (1 - y / 16) * 0.5);
     return col;

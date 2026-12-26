@@ -90,11 +90,11 @@ export function drawUnder(
   if (night > 0) {
     g.strokeStyle = "#9cc2ff";
     for (const [wide, much] of [
-      [20, 0.06],
-      [16, 0.07],
-      [12, 0.08],
-      [8, 0.1],
-      [4, 0.16],
+      [20, 0.07],
+      [16, 0.08],
+      [12, 0.1],
+      [8, 0.12],
+      [4, 0.2],
     ]) {
       g.globalAlpha = a * much * night;
       g.lineWidth = wide;
@@ -116,7 +116,7 @@ export function drawUnder(
       g.lineWidth = wide;
       g.stroke();
     }
-  g.globalAlpha = a * 0.76;
+  g.globalAlpha = a * (0.78 + night * 0.18);
   g.fill();
   const paddle = Math.sin(clock * 9) * 0.4;
   g.beginPath();

@@ -41,7 +41,7 @@ export function createFightView() {
     /** Put the scene together ahead of a fight (as fishing starts). */
     prepare: backdrop.prepare,
     draw(g: CanvasRenderingContext2D, v: FightView, frame: FightFrame) {
-      const { w, h, time, low, calm, k, room } = frame,
+      const { w, h, ratio, time, low, calm, k, room } = frame,
         dt = Math.min(0.05, Math.max(0, time - last)),
         // The body's colour is the table's (art); the signals beside it
         // take the tier's, as in the Shop.
@@ -58,14 +58,17 @@ export function createFightView() {
       }
       if (!calm) {
         // A slow sway (you stand on a jetty), a jolt while it thrashes.
-        g.translate(Math.sin(time * 0.7) * 1.5, Math.sin(time * 0.53) * 1.2);
-        if (v.thrash && !low)
-          g.translate(Math.sin(time * 61) * 2, Math.cos(time * 47) * 1.6);
+        // By whole pixels, so the painted scene is copied, not resampled.
+        const jolt = v.thrash && !low ? 1 : 0,
+          snap = (d: number) => Math.round(d * ratio) / ratio;
+        g.translate(
+          snap(Math.sin(time * 0.7) * 1.5 + Math.sin(time * 61) * 2 * jolt),
+          snap(Math.sin(time * 0.53) * 1.2 + Math.cos(time * 47) * 1.6 * jolt),
+        );
       }
       backdrop.draw(g, frame);
       drawLife(g, frame);
       backdrop.reeds(g, frame);
-      vignette(g, w, h);
       const f = fishAt(v, frame, time);
       splash.behind(g, v, f, frame, time, dt);
       if (v.thrash) drawOut(g, f, body, time, calm);
@@ -86,21 +89,4 @@ export function createFightView() {
     /** Fishing is over: let the scene's canvas go. */
     release: backdrop.release,
   };
-}
-
-/** A soft darkening toward the corners, under everything the game shows. */
-function vignette(g: CanvasRenderingContext2D, w: number, h: number) {
-  const r = Math.hypot(w, h) / 2,
-    vg = g.createRadialGradient(
-      w / 2,
-      h * 0.5,
-      r * 0.62,
-      w / 2,
-      h * 0.5,
-      r * 1.02,
-    );
-  vg.addColorStop(0, "rgba(6,16,34,0)");
-  vg.addColorStop(1, "rgba(6,16,34,.3)");
-  g.fillStyle = vg;
-  g.fillRect(-4, -4, w + 8, h + 8);
 }

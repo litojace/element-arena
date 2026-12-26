@@ -1,0 +1,99 @@
+# The fishing close-up, painted
+
+The owner asked (26 Dec 2026), after approving the new fish: "sẵn vẽ lại
+khung cảnh hồ câu cá luôn nha" (while at it, redraw the fishing pond's
+scenery too). While a hooked fish fights, the screen shows the Plaza's own
+pond from the end of its jetty, painted the way the Lobby dens and the
+comic's backdrops are ([scenery-style.md](scenery-style.md)).
+
+## What a player sees
+
+- **The far side** is the Plaza's: its cobbled rim, pink, autumn and mint
+  trees, pines, bushes, fence, lamps and flowers, a blue rowboat tied to a
+  stake, low hills paling into the haze.
+- **The water** mirrors what really stands above it (it is painted from the
+  far side's own picture), is deep where the fish fights, and shows its
+  sandy bed near your feet.
+- **Near you**: the jetty's planks and posts, the pond's stones, cattails and
+  water lilies.
+- **Night** is the same picture in moonlight, with its own sky; the far
+  lamps are lit live and lie on the water. Dusk blends the two in sixteen
+  small steps.
+- **One light**, the sun or the moon, upper right.
+- **What moves** is drawn live: clouds, the reflection stirring, ripples,
+  glints, a duck, dragonflies by day, fireflies by night, cattails.
+- **The rod** is the Plaza's brown rod with its cork grip, close up. The grip
+  runs down out of the picture to your hands, the reel hangs under it, and
+  the line runs from the reel through the rings to the tip. The reel's
+  spool wears the fish's tier.
+- **The fish** keeps its rarity's colours, never its own pattern: the server
+  says which fish it is only once it is landed. Breaking out, it is hauled
+  round to face the rod, so the line meets its mouth and never crosses its
+  face.
+
+The gauge, the rules, the timing and the server are as they were.
+
+## Where things are
+
+`apps/client/src/plaza/plaza-fight-view.ts` says in what order a frame is
+drawn. Its parts are in `plaza/fight/`:
+
+| File                | Its job                                                    |
+| ------------------- | ---------------------------------------------------------- |
+| `scene-frame.ts`    | The picture's size, horizon, light and lamps; the fit      |
+| `pieces.ts`         | The near pieces and their sizes                            |
+| `fight-pictures.ts` | Loads the pictures, with the Plaza's own                   |
+| `backdrop.ts`       | Lays them out for a screen and an hour; clouds and shimmer |
+| `life.ts`           | Lamp light, ripples, glints, the duck, the insects         |
+| `fish.ts`           | The fish under the water and out of it                     |
+| `splash.ts`         | Wake, bubbles, the crown of water, foam, spray             |
+| `rod.ts`            | The rod, the reel and the line                             |
+| `gauge.ts`          | The tension gauge and how close the fish is                |
+| `paint/`            | The painters. Only the script loads them                   |
+
+## Painted once
+
+The game never paints the scene. After changing a painter, or a brush it
+borrows (`scripts/fishing-scene/inputs.mjs`), run
+
+```bash
+npx playwright test --config scripts/fishing-scene/paint.config.ts
+```
+
+and commit `plaza/fight/painted/`. `tests/unit/fishing-scene.test.ts` fails
+when the pictures are older than their painters.
+
+The far side and the water are one frame of 2560 × 1067, fitted to the
+screen's height and centred, so a narrow screen sees less of the sides. The
+near pieces are pictures of their own, stood at the screen's corners, so
+every shape of screen has them.
+
+Pictures are painted lit from the left, as the brushes light, and saved
+turned over. So in a painter, x is 2560 less the x you see.
+
+They load with the Plaza. The scene is put together while the line is out,
+so a bite finds it ready, and let go when fishing ends. A frame copies the
+canvases pixel for pixel: keep them at the size they are shown, and move
+them by whole pixels, or each frame resamples the whole screen (it cost
+twice as much).
+
+## Clear to play
+
+`tests/visual/plaza-fight-contrast.spec.ts` measures the fish under the
+water, the line, and the fish out of it, by day and by night, against floors
+taken from the scene before this one. If it fails after a repaint, change
+the paint, not the floor.
+
+Low graphics keeps the painted scene, the fish, the line, the splash's
+crown, the rod, the lamps and the gauge; what stirs is still. Reduce motion
+is slower and calmer, never empty.
+
+## Pictures of it
+
+```bash
+OUT=/tmp/shots SIZES=667x375,844x390 TODS=day,night MOMENTS=mid,breach \
+  npx playwright test --config scripts/fishing-scene/shots.config.ts
+```
+
+hooks a fish in the real Plaza and holds its fight at chosen moments.
+`GFX=low` and `GFX=calm` show Low graphics and Reduce motion.

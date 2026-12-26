@@ -38,9 +38,17 @@ const REEDS = [
   { side: 1, in: 0.15, k: 0.66, flip: false },
 ] as const;
 
+/** How far past the screen's edges the scene reaches (CSS px), so the sway
+ * and the jolts of a thrash never show an edge. */
+const SPARE = 4;
+/** The steps night comes on in: small enough not to be seen as steps. */
+const HOURS = 16;
+
 export function createBackdrop() {
   /** Land, water and near things as one picture; its sky see-through. */
   let still: HTMLCanvasElement | null = null,
+    /** The sky with its sun's light or its moon, as wide. */
+    sky: HTMLCanvasElement | null = null,
     key = "";
 
   /** Draw `name` by day and, over it, by night as far as it is night. */
@@ -80,13 +88,17 @@ export function createBackdrop() {
   /**
    * Put the still scene together for this screen and hour, if it isn't yet:
    * pictures laid on a canvas, nothing painted. Called as fishing starts,
-   * so a fight finds it done.
+   * so a fight finds it done. Both canvases hold the very pixels a frame
+   * shows, `SPARE` past each edge, so a frame copies and never rescales.
    */
   function prepare(s: Pick<Scene, "w" | "h" | "ratio" | "night">) {
-    const { w, h, ratio } = s,
-      night = Math.round(s.night * 4) / 4,
+    const { ratio } = s,
+      w = s.w + SPARE * 2,
+      h = s.h + SPARE * 2,
+      night = Math.round(s.night * HOURS) / HOURS,
       want = `${w}x${h}@${ratio}:${night}`;
     if (still && key === want) return;
+    paintSky((sky ??= document.createElement("canvas")), w, h, ratio, night);
     const cv = (still ??= document.createElement("canvas"));
     cv.width = Math.ceil(w * ratio);
     cv.height = Math.ceil(h * ratio);
@@ -129,44 +141,66 @@ export function createBackdrop() {
       },
       g,
     );
+    vignette(g, w, h);
     key = want;
+  }
+
+  /** The sky for this hour, the sun's light or the moon in it. */
+  function paintSky(
+    cv: HTMLCanvasElement,
+    w: number,
+    h: number,
+    ratio: number,
+    night: number,
+  ) {
+    const { k, x, y } = viewFit(w, h),
+      tall = h * HORIZON + 2;
+    cv.width = Math.ceil(w * ratio);
+    cv.height = Math.ceil(tall * ratio);
+    const g = canvas2d(cv, "the fishing close-up's sky");
+    g.scale(ratio, ratio);
+    g.imageSmoothingQuality = "high";
+    both(
+      night,
+      (t) => {
+        const img = fightPicture(`sky-${t}`);
+        if (img) g.drawImage(img, x, y, VIEW.w * k, HY * k + 2);
+        else {
+          g.fillStyle = t === "day" ? "#93cbef" : "#1c3168";
+          g.fillRect(0, 0, w, tall);
+        }
+      },
+      g,
+    );
+    const lx = w * LIGHT.x,
+      ly = h * LIGHT.y,
+      r = Math.min(w, h) * 0.034;
+    if (night < 1) {
+      g.globalAlpha = (1 - night) * 0.95;
+      glow(g, "255,248,214", lx, ly, r * 11, r * 9);
+      glow(g, "255,253,240", lx, ly, r * 3);
+    }
+    if (night > 0) {
+      g.globalAlpha = night * 0.55;
+      glow(g, "190,208,255", lx, ly, r * 7);
+      g.globalAlpha = night;
+      moon(g, lx, ly, r);
+    }
+    g.globalAlpha = 1;
+    vignette(g, w, h);
   }
 
   return {
     prepare,
     draw(g: CanvasRenderingContext2D, s: Scene) {
       prepare(s);
-      const { w, h, time, night, low, calm } = s,
-        hz = h * HORIZON,
-        { k, x, y } = viewFit(w, h),
+      const { w, h, time, night, low, calm, ratio } = s,
+        { k, y } = viewFit(w, h),
         a = g.globalAlpha;
-      // ---- the sky, its sun or moon, its clouds: behind the land ----
-      both(
-        night,
-        (t) => {
-          const sky = fightPicture(`sky-${t}`);
-          if (sky) g.drawImage(sky, x - 6, y - 6, VIEW.w * k + 12, HY * k + 12);
-          else {
-            g.fillStyle = t === "day" ? "#93cbef" : "#1c3168";
-            g.fillRect(-6, -6, w + 12, hz + 12);
-          }
-        },
-        g,
-      );
-      const lx = w * LIGHT.x,
-        ly = h * LIGHT.y,
-        r = Math.min(w, h) * 0.034;
-      if (night < 1) {
-        g.globalAlpha = a * (1 - night) * 0.95;
-        glow(g, "255,248,214", lx, ly, r * 11, r * 9);
-        glow(g, "255,253,240", lx, ly, r * 3);
-      }
-      if (night > 0) {
-        g.globalAlpha = a * night * 0.55;
-        glow(g, "190,208,255", lx, ly, r * 7);
-        g.globalAlpha = a * night;
-        moon(g, lx, ly, r);
-      }
+      // The sky, its clouds, then the land and water over them.
+      const size = (cv: HTMLCanvasElement) =>
+        [cv.width / ratio, cv.height / ratio] as const;
+      if (sky) g.drawImage(sky, -SPARE, -SPARE, ...size(sky));
       const cw = PIECES.clouds.w * k * 1.1,
         ch = PIECES.clouds.h * k * 1.1,
         drift = low || calm ? 0.35 * cw : (time * 3.2 * k) % cw;
@@ -183,7 +217,7 @@ export function createBackdrop() {
       );
       g.globalAlpha = a;
       if (!still) return;
-      g.drawImage(still, -4, -4, w + 8, h + 8);
+      g.drawImage(still, -SPARE, -SPARE, ...size(still));
       if (!low) shimmer(g, still, s);
     },
     /** The cattails at your feet, bending in the breeze (still on Low). */
@@ -206,11 +240,24 @@ export function createBackdrop() {
     },
     /** Let the scene's canvas go (fishing is over). */
     release() {
-      if (still) still.width = still.height = 0;
-      still = null;
+      for (const cv of [still, sky]) if (cv) cv.width = cv.height = 0;
+      still = sky = null;
       key = "";
     },
   };
+}
+
+/** A soft darkening toward the screen's corners, on what is painted. */
+function vignette(g: CanvasRenderingContext2D, w: number, h: number) {
+  const r = Math.hypot(w, h) / 2,
+    vg = g.createRadialGradient(w / 2, h / 2, r * 0.62, w / 2, h / 2, r * 1.02);
+  vg.addColorStop(0, "rgba(6,16,34,0)");
+  vg.addColorStop(1, "rgba(6,16,34,.3)");
+  g.save();
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = vg;
+  g.fillRect(0, 0, w, h);
+  g.restore();
 }
 
 /** The moon: a pale disc, its seas, its shaded limb. */
@@ -266,16 +313,20 @@ function shimmer(
         (0.5 + a * 1.9) *
         ease *
         much;
-    g.drawImage(
-      still,
-      0,
-      y0 * ratio,
-      still.width,
-      (y1 - y0 + 0.6) * ratio,
-      off - 4,
-      y0 * ((h + 8) / h) - 4,
-      w + 8,
-      (y1 - y0 + 0.6) * ((h + 8) / h),
-    );
+    // Whole rows of pixels, copied as they are.
+    const top = Math.round((y0 + SPARE) * ratio),
+      tall = Math.round((y1 + SPARE) * ratio) - top;
+    if (tall > 0)
+      g.drawImage(
+        still,
+        0,
+        top,
+        still.width,
+        tall,
+        off - SPARE,
+        top / ratio - SPARE,
+        still.width / ratio,
+        tall / ratio,
+      );
   }
 }
