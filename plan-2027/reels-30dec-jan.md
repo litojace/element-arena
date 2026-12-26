@@ -26,24 +26,26 @@ Posting days: Tue, Thu and Sat at 5:40 PM PT, plus a few Sundays. Each story goe
 
 | Day (PT) | Reel | Footage | s | Song |
 |---|---|---|---|---|
-| Wed 30 Dec | **Four ultimates**: about 3.5 s each | ult-video clips: Pyranda, Glacelle, Voltkit, Shadopus | 14 | pvp-alt |
-| Thu 31 Dec | **Happy New Year** (assigned): fireworks over the Plaza's fountain, live rigs | the holiday film pipeline | 10–12 | pvp |
+| Wed 30 Dec | **Pets** (moved up from 10 Jan, LEAD 25 Dec): 4-5 tiny gags, each a cause, a surprise, the champion's reaction and a payoff, ~2.5-3.2 s; a different champion each, the pets' real moves only | pets-reel film pipeline (the game's pet rig, Plaza painted art) | 15 | lobby |
+| Thu 31 Dec | **Happy New Year** (assigned): Cindrake lights the rocket with its tail, fireworks over the Plaza's fountain, live rigs, firework sounds | the holiday film pipeline | 12.3 | pvp |
 | Sat 2 Jan | **Four friends vs Cragmuff**: read the marks, dodge, the last hit | raid filmed from the whole arena (pvp-video cast-match) | 15 | lobby |
-| Tue 5 Jan | **Pyranda, skill by skill**: each skill's name, then the cast and what it does | battles.spec, one skill per 4–6 s (owner, 21 Dec, slow pace) | 25 | pvp |
+| Tue 5 Jan | **Pyranda, skill by skill**: each skill's name, then the cast and what it does; ends on the third skill and a knockout (no old ultimate) | battles.spec, one skill per 4–6 s (owner, 21 Dec, slow pace) | 25 | pvp |
 | Thu 7 Jan | **Orb Ball in the Plaza**: two bots against two, someone jumps in and scores | screens.spec SCREEN=plaza | 12 | pvp-alt |
 | Sat 9 Jan | **From 1–2 to 3–2**: a whole duel's last two rounds, as a spectator | pvp-video, Hard bots, Neon Rooftop | 20 | lobby |
-| Sun 10 Jan | **Tap your pet**: a Quillpup curls into a ball, a Shellkin tucks into its shell, a Sproutling flutters | Lobby and My Pets, close | 12 | pvp |
-| Tue 12 Jan | **Floor 50 of the Spire**: Prismell's mirror beams, then "Heart exposed" and the ultimates | Spire run, Sun Atrium | 15 | pvp-alt |
-| Thu 14 Jan | **Glacelle, skill by skill** | as 5 Jan | 25 | lobby |
+| Sun 10 Jan | **Gone fishing** (LEAD 25 Dec): a champion fishes at the Plaza's dock: the cast, a bite, the catch, a friend's pet watching | Plaza film pipeline | 12 | pvp |
+| Tue 12 Jan | **Floor 50 of the Spire**: Prismell's mirror beams and the dodge (no old ultimates) | Spire run, Sun Atrium | 15 | pvp-alt |
+| Thu 14 Jan | **Glacelle, skill by skill** | as 5 Jan, ending on the third skill and a knockout | 25 | lobby |
 | Sat 16 Jan | **Roulette**: a new random fighter for everyone, every round | Roulette FFA, three rounds cut tight | 15 | pvp |
 | Tue 19 Jan | **5 of our 8 courts**: each court's own trick, about 3 s each (the lily pond surges, the ring closes...) | battles.spec per court | 15 | pvp-alt |
 | Thu 21 Jan | **Walk in a legend**: Mythical entrances and victories (only scenes live by then) | skins.spec + make-reel.py | 15 | lobby |
 | Sat 23 Jan | **Stick together**: 2v2, partners close hit harder, a comeback | pvp-video 2v2 | 15 | pvp |
-| Tue 26 Jan | **Voltkit, skill by skill** | as 5 Jan | 25 | pvp-alt |
+| Tue 26 Jan | **Voltkit, skill by skill** | as 5 Jan, ending on the third skill and a knockout | 25 | pvp-alt |
 | Thu 28 Jan | **The Storm Twins**: two bosses at once, four players | raid film | 15 | lobby |
-| Sat 30 Jan | **Which element are you?** Five elements, one fighter and one move each, about 3 s each | ult-video / battles | 15 | pvp |
+| Sat 30 Jan | **Which element are you?** Five elements, one fighter and one skill each (no ultimates), about 3 s each | ult-video / battles | 15 | pvp |
 
 Notes:
+- Old ultimates (main's drawing) are never a Reel's peak until 2.0 redraws them (LEAD 25 Dec): basics, dashes, jumps, knockouts and chases carry the shots. The ultimates Reel waits for 2.0's day (staging branch: claude/instagram-ultimates-reel).
+- Fight Reels: a wide camera, real action, new heroes each time (owner 25 Dec, docs/instagram.md).
 - Fifteen Reels in about four and a half weeks: three or four a week, as asked.
 - Reel 29 (Mon 28 Dec) and its hold stay as they are.
 - Lunar New Year (Sat 6 Feb) falls after this plan; I'll bring it ten days ahead as you asked.
