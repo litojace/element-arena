@@ -93,7 +93,7 @@ export const shop = {
   "shop.collection.rainy-day.skinText":
     "A raincoat and its own trick for staying dry; dashing leaves a trail of raindrops",
   "shop.collection.grand-prix.skinText":
-    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
+    "Its own race-day outfit, one softly glowing detail and a trail of tire smoke",
   "shop.collection.sun-dynasty.skinText":
     "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
   "shop.collection.wa-no-kokoro.skinText":

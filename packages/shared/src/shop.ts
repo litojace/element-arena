@@ -588,8 +588,8 @@ export const RAINY_DAY_SKINS: ChampionSkin[] = (
 }));
 
 /**
- * Grand Prix (Epic): one race, a driver of its own for every champion in
- * its team's suit, a number board that lights up and its own headwear.
+ * Grand Prix (Epic): one race day, a part of its own in it for every champion,
+ * with one softly glowing detail on each outfit.
  */
 export const GRAND_PRIX_NAMES = {
   voltkit: "Lightning Lap",
@@ -620,7 +620,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "grand-prix",
   description:
-    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
+    "Its own race-day outfit, one softly glowing detail and a trail of tire smoke",
 }));
 
 /**

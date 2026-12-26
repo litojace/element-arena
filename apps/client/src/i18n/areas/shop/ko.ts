@@ -80,7 +80,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.rainy-day.skinText":
     "우비와 캐릭터마다 다른 비 가리개, 대시하면 빗방울 자국",
   "shop.collection.grand-prix.skinText":
-    "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
+    "저마다의 레이스 데이 의상, 은은하게 빛나는 포인트와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
     "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 궁전의 태양 피날레",
   "shop.collection.wa-no-kokoro.skinText":
