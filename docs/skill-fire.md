@@ -66,11 +66,12 @@ Once a fire is out, its burn stays a moment, drawn by the shared floor marks
 ([floor-marks.md](floor-marks.md)). Call `leftBurnt(fx, look, tones, { x, y, r })`
 (`fire/left-burnt.ts`) once, as it strikes or as it ends:
 
-| Look (`floor-marks/looks/fire.ts`) | For                                                                     |
-| ---------------------------------- | ----------------------------------------------------------------------- |
-| `SCORCH`                           | a blast or a bed of coals: soot, ash, embers                            |
-| `BURNT_DENT`                       | the heaviest only (Sunfire Pillar, Lumiwick's dive): short cracks in it |
-| `SINGED`                           | fire that ran over it: a strip, a cone or a spot, a shade               |
+| Look (`floor-marks/looks/fire.ts`) | For                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `SCORCH`                           | a blast or a bed of coals: soot, ash, embers                                 |
+| `BURNT_DENT`                       | the heaviest only (Sunfire Pillar, Lumiwick's dive): short cracks in it      |
+| `SINGED`                           | fire that ran over it: a strip, a cone or a spot, a shade                    |
+| `SINGED_STONE`                     | the same on dark stone (Lumiwick's terrace), where a light singe is not seen |
 
 Its embers are out within half a second, then it is matt: gold and red on the
 floor mean it still burns, so they never outlast the damage. Fire that burns on
