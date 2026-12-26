@@ -20,6 +20,13 @@ and run it again (`pip install fonttools brotli uharfbuzz`, then
 | `apps/client/public/assets/wordmark-small.svg` | The game at small sizes (under about 160 px wide): a 14-unit outline, a shallower extrude. The boot screen and the loading curtain |
 | `apps/site/img/wordmark-ribbon.svg`            | Marketing art: with the white "CREATURE BATTLES" ribbon. The website's hero and the README                                         |
 
+A fourth file, `scripts/app-store/wordmark.svg` (owner, 8 Dec), is not built
+by the script: its words are text in Anton and Barlow, so it is only drawn
+inline on a page that has those fonts (the App Store pictures, the app
+preview and Reels). Its turned tagline reaches below its 640 × 380 box, so
+the file sets `overflow="visible"`; without it the tagline's low corner is
+cut flat, as it was until 22 Dec (`tests/unit/marketing-wordmark.test.ts`).
+
 The game's two files have a thin cream (#fff3d6) edge just outside the ink outline, round both lines and the extrude (4 units a side; 2.5 in the small one), so the sticker keeps its shape on dark screens (owner, 8 Dec, option B). The website's ribbon version, for light grounds, has none. The game's logo never has the ribbon. The ribbon says "Creature Battles",
 never "Brawls" (owner, 8 Dec).
 

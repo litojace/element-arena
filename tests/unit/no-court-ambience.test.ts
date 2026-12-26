@@ -30,6 +30,7 @@ describe("courts have no background sound", () => {
     const files = [
       ...sources(CLIENT),
       join(ROOT, "scripts/pvp-video/audio.spec.ts"),
+      join(ROOT, "scripts/pvp-video/game-sound.ts"),
     ].filter((f) => !f.includes("/i18n/"));
     const found: string[] = [];
     for (const file of files) {
