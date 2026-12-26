@@ -1,5 +1,6 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
+import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
 import { CELADON_TIDE } from "./goldmend/tidefin";
@@ -18,6 +19,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
 import { EMBERKILN } from "./goldmend/pyranda";
@@ -26,13 +28,16 @@ import { VOLT_EXECUTIONER } from "./void/coilemur";
 import { NIGHTFEATHER } from "./void/halcyra";
 import { ASHEN_WARLORD } from "./void/pyranda";
 import { ECLIPSE_TEMPLAR } from "./void/sunbara";
+import { WA_NO_KOKORO } from "./wa-no-kokoro";
 import { ASTRABUN } from "./costumes/astrabun";
 import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
+import { COILEMUR } from "./costumes/coilemur";
 import { DUSKVEIL } from "./costumes/duskveil";
 import { GLACELLE } from "./costumes/glacelle";
 import { HALCYRA } from "./costumes/halcyra";
 import { LUMOTH } from "./costumes/lumoth";
+import { MOSSLOTH } from "./costumes/mossloth";
 import { MYSTOWL } from "./costumes/mystowl";
 import { PANGROVE } from "./costumes/pangrove";
 import { PYRANDA } from "./costumes/pyranda";
@@ -41,6 +46,7 @@ import { SUNBARA } from "./costumes/sunbara";
 import { TERRADON } from "./costumes/terradon";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
+import { WOMBOLDER } from "./costumes/wombolder";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -58,6 +64,9 @@ offerTailored("sunbara-hon-viet", SUNBARA);
 offerTailored("auralynx-hon-viet", AURALYNX);
 offerTailored("pyranda-hon-viet", PYRANDA);
 offerTailored("pangrove-hon-viet", PANGROVE);
+offerTailored("coilemur-hon-viet", COILEMUR);
+offerTailored("wombolder-hon-viet", WOMBOLDER);
+offerTailored("mossloth-hon-viet", MOSSLOTH);
 
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */
@@ -88,6 +97,11 @@ offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
 offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
 offerTailored("sunbara-goldmend", DAWNGLAZE);
 
-/** Alma Mexicana, all eighteen (26 Dec 2026). */
-for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+/** Whole collections drawn anew for 2.0, each listed in its own folder. */
+for (const [skin, costume] of Object.entries({
+  ...ALMA_MEXICANA,
+  ...WA_NO_KOKORO,
+  ...HUA_YUN,
+  ...STARS_STRIPES,
+}))
   offerTailored(skin, costume);

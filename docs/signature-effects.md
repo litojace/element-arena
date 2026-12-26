@@ -298,7 +298,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Kraken Grasp (Shadopus)                          | ultimate | an ink pool to the true edge; arms rise from holes, close like a cage and fling                  |
 | Crystal Cage (Auralynx)                          | ultimate | faceted crystal towers grow in a ring, plough inward over the floor and shatter                  |
 | Riptide Wave (Tidefin)                           | ultimate | a breaking wave with a curling lip stands behind the white water that strikes                    |
-| Leaf Storm (Pangrove)                            | ultimate | real leaf blades turn on their own shadows, then stick in the floor along the burst's edge       |
+| Leaf Storm (Pangrove)                            | ultimate | real leaf blades turn on their own shadows, stick in the floor at the burst's edge and fall over |
 | Wraith Hunt (Duskveil)                           | ultimate | a cloaked wraith climbs out of a slit, stands behind its prey and swings a scythe                |
 | Chestnut Storm (Pyranda)                         | ultimate | a burr a mark splits open like a flower; the roasted nut bounces on to the next                  |
 | Full Moon (Astrabun)                             | ultimate | the moon itself lands with everyone on it, then sinks as a pebble does in milk                   |

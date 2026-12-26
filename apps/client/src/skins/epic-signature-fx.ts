@@ -2266,13 +2266,16 @@ const hua: Record<CharacterId, Signature> = {
         x = f.x + 22 * f.s,
         top = f.headY - 8 * f.s,
         n = f.full ? 6 : 4,
-        pop = Math.floor(f.t / 140) % n;
+        beat = (f.t / 340) % n;
       f.under.lineStyle(0.8 * f.s, HUA_GOLD, 1).lineBetween(x, top, x, top + n * 6 * s);
       for (let i = 0; i < n; i++) {
         const y = top + 3 * s + i * 6 * s,
           side = i % 2 ? 1 : -1;
         f.under.fillStyle(f.c, 1).fillRect(x + side * 4 * s - 2.5 * s, y - 1.4 * s, 5 * s, 2.8 * s);
-        if (i === pop) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h);
+        // Each glows up and dies down while the next one starts: no blink.
+        const away = Math.min(Math.abs(beat - i), n - Math.abs(beat - i)),
+          glow = Math.max(0, 1 - away) ** 2;
+        if (glow > 0.02) sparkle(f.under, x + side * 7 * s, y, (1.6 + 1.4 * glow) * f.s, f.h, glow);
       }
     },
   },
