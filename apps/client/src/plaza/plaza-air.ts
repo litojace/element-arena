@@ -3,6 +3,7 @@
  * trees, the butterflies about them, and the dragonflies over the pond (what
  * keeps something between frames is made once for each Plaza).
  */
+import { PLAZA_FISHING } from "../../../../packages/shared/src/plaza";
 import { GFX } from "../hub-art/gfx";
 import { inSeen, REACH, type SeenBox } from "./plaza-in-view";
 import { POND } from "./plaza-scene-layout";
@@ -67,14 +68,18 @@ export function fallingLeaves(trees: readonly FallingTree[]) {
   };
 }
 
+/** Dragonflies keep to the pond past this x: clear of an angler on the dock,
+ * their line, and a caught fish (54 px long) from the bobber to the paw, by
+ * half that fish and a dragonfly's own length. */
+export const FLY_WEST = PLAZA_FISHING.bobber.x + 42;
 /** Dragonflies over the pond: they hover, then dart to a new spot. */
 export function dragonflies() {
   const flies = [0, 1, 2].map(
     (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
-      x: POND.x - 80 + i * 70,
+      x: FLY_WEST + 20 + i * 55,
       y: POND.y - 30 + i * 18,
-      tx: POND.x,
-      ty: POND.y,
+      tx: FLY_WEST + 20 + i * 55,
+      ty: POND.y - 30 + i * 18,
       wait: i * 0.7,
       c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
     }),
@@ -85,10 +90,11 @@ export function dragonflies() {
     last = time;
     for (const d of flies) {
       if ((d.wait -= dt) <= 0) {
-        // A new spot over the water or the reeds by the dock.
+        // A new spot over the open water or the reeds past it.
         const a = Math.random() * Math.PI * 2,
           r = 0.3 + Math.random() * 0.75;
-        d.tx = POND.x + Math.cos(a) * POND.rx * r;
+        d.tx =
+          FLY_WEST + Math.abs(Math.cos(a)) * (POND.x + POND.rx - FLY_WEST) * r;
         d.ty = POND.y + Math.sin(a) * POND.ry * r;
         d.wait = 1.2 + Math.random() * 2.5;
       }
