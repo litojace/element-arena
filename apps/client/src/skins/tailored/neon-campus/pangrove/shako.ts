@@ -1,7 +1,8 @@
 import { dot, group, line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { strawHat, type StrawHat } from "../../alma-mexicana/props/straw-hat";
-import { sewn } from "../../drape";
+import { drape, sewn, type Drape } from "../../drape";
+import { clothFill } from "../../fabric";
+import { sides } from "../../props/tilted-ring";
 import { capBill } from "../../stars-stripes/props/cap-bill";
 import { star } from "../../stars-stripes/props/star";
 import type { Kit } from "../../types";
@@ -9,55 +10,64 @@ import { FELT, GOLD, INK, RED } from "./cloth";
 
 const Y = 59,
   TALL = 27;
-/** A plume of soft feathers standing in its gold socket. */
+/** A plume as round as a brush, fluffed at its rim, in its gold socket. */
 const plume =
   path(
-    "M-3 0Q-9.6 -7 -7.6 -14Q-8.6 -20 -3.4 -23Q0 -29 4 -23.4Q9 -20 7.6 -13.6Q9.4 -7 3 0Z",
+    "M-3 0Q-8 -3 -7.4 -7Q-10.4 -10 -8.4 -14Q-10.4 -18 -7 -21Q-7 -26 -2.6 -26Q0 -29.4 2.6 -26Q7 -26 7 -21Q10.4 -18 8.4 -14Q10.4 -10 7.4 -7Q8 -3 3 0Z",
     "#fffaf0",
   ) +
   line(
-    "M0 -2V-20M-1 -7L-5 -11M1 -7L5 -11M-1 -13L-4.4 -17M1 -13L4.4 -17",
+    "M-4.4 -8Q-3 -5 -1.4 -3.6M4.4 -8Q3 -5 1.4 -3.6M-4.6 -16Q-3.4 -13 -1.6 -11.4M4.6 -16Q3.4 -13 1.6 -11.4M-1.8 -21.6Q0 -18.6 1.8 -21.6",
     "#cdbf9f",
-    1.2,
+    1.3,
   ) +
   path("M-3.8 -4H3.8L3 3H-3Z", GOLD.mid, ' stroke-width="1.7"');
-const HAT: StrawHat = {
-  head: "pangrove",
-  straw: FELT,
-  y: Y,
-  brim: 0.6,
-  crown: TALL,
-  cut: [1.1, 1.02],
-  dome: 3,
-  plaited: false,
-  band: { cloth: RED, wide: 6 },
-  worn: (k, on, dir) => {
-    const u = dir === "left" ? -0.62 : 0;
-    // A gold cord looped across the front, and a braid round the top.
-    const cord = [-0.86, -0.43, 0, 0.43, 0.86]
-      .slice(1)
-      .map((to, i) => {
-        const a = on.spot(-0.86 + i * 0.43, Y - 17),
-          b = on.spot(to, Y - 17);
-        return `M${a.x} ${a.y}Q${(a.x + b.x) / 2} ${a.y + 9} ${b.x} ${b.y}`;
-      })
-      .join("");
-    return (
-      line(on.level(Y - TALL + 3), GOLD.deep, 5) +
-      line(on.level(Y - TALL + 3), GOLD.mid, 3.4) +
-      line(cord, INK, 3.6) +
-      line(cord, GOLD.mid, 2) +
-      line(on.level(Y - 7), GOLD.mid, 1.4) +
-      (dir === "up"
-        ? ""
-        : sewn(
-            path(star(7.6, 0.52), GOLD.mid, ' stroke-width="1.8"') +
-              dot(0, 0, 1.8, 1.8, GOLD.lit),
-            on.spot(u, Y - 12),
-          )) +
-      capBill(k, dir, { edge: on.along(Y) }, { cloth: FELT, long: 15 })
-    );
-  },
+const TOP = Y - TALL,
+  /** Where the red band round its foot begins. */
+  BAND = Y - 7;
+/** A gold cord looped across it. */
+const cordOn = (on: Drape) =>
+  [-0.86, -0.43, 0, 0.43]
+    .map((u) => {
+      const a = on.spot(u, Y - 17),
+        b = on.spot(u + 0.43, Y - 17);
+      return `M${a.x} ${a.y}Q${(a.x + b.x) / 2} ${a.y + 9} ${b.x} ${b.y}`;
+    })
+    .join("");
+/** A stiff felt crown, a little wider at its top than at the brow. */
+const crown = (k: Kit, dir: RedesignView) => {
+  const [a, b] = sides("pangrove", dir, Y),
+    [l, r] = [a - 1, b + 1];
+  const on = drape([
+    [TOP, l - 3, r + 3, 5],
+    [Y, l, r, 5],
+  ]);
+  const cord = cordOn(on);
+  return (
+    k.form(
+      on.band(TOP, Y).replace(/^M(\S+) (\S+?)C.*?L/, (_, x, y) => {
+        const end = on.spot(1, TOP);
+        return `M${x} ${y}Q${(l + r) / 2} ${TOP - 6} ${end.x} ${end.y}L`;
+      }),
+      clothFill(k, "shako", FELT, [l, TOP, r, Y]),
+      path(on.band(BAND, Y + 1), RED.base, ' stroke="none"') +
+        line(on.level(Y - 1.6), RED.deep, 2.4, 0.7) +
+        line(on.level(BAND + 2), RED.light, 1, 0.8) +
+        line(on.level(BAND), GOLD.mid, 1.8) +
+        line(cord, INK, 3.6) +
+        line(cord, GOLD.mid, 2) +
+        line(on.level(TOP + 2), GOLD.deep, 5.4) +
+        line(on.level(TOP + 2), GOLD.mid, 3.6),
+    ) +
+    (dir === "up"
+      ? ""
+      : sewn(
+          path(star(7.6, 0.52), GOLD.mid, ' stroke-width="1.8"') +
+            dot(0, 0, 1.8, 1.8, GOLD.lit),
+          on.spot(dir === "left" ? -0.56 : 0, Y - 12),
+        )) +
+    capBill(k, dir, { edge: on.along(Y) }, { cloth: FELT, long: 15 })
+  );
 };
 const PLUME: Record<RedesignView, string> = {
   down: `translate(100 ${Y - TALL + 3})`,
@@ -66,7 +76,7 @@ const PLUME: Record<RedesignView, string> = {
 };
 export const shako = (k: Kit, dir: RedesignView) => {
   const feather = group(plume, PLUME[dir]),
-    hat = strawHat(k, dir, HAT);
+    hat = `<g data-hat="worn">${crown(k, dir)}</g>`;
   // From behind it stands on the far side of the crown.
   return dir === "up" ? feather + hat : hat + feather;
 };

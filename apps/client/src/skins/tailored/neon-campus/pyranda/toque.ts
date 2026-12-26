@@ -4,7 +4,7 @@ import { drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { sides } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
-import { INK, ORANGE, TOQUE } from "./cloth";
+import { ORANGE, TOQUE } from "./cloth";
 
 const Y = 59,
   BAND = 12;
@@ -67,7 +67,6 @@ export const toque = (k: Kit, dir: RedesignView) => {
       clothFill(k, "toqueband", TOQUE, [m - half, top, m + half, Y]),
       line(smooth(on.along(Y - 3.4), false), ORANGE.base, 2.6) +
         line(smooth(on.along(top + 1.6), false), TOQUE.deep, 1.3, 0.6),
-      { extra: ` stroke="${INK}"` },
     )
   }</g>`;
 };

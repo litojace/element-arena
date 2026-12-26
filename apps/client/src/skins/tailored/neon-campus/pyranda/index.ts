@@ -3,9 +3,15 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
 import { garment, SHIRT } from "../../alma-mexicana/garment";
 import { foldedSleeves } from "../../folded-sleeves";
+import { holding } from "../../holding";
 import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
-import type { Kit, TailoredCostume } from "../../types";
+import type {
+  Kit,
+  TailoredCostume,
+  TailoredLayers,
+  TailorView,
+} from "../../types";
 import { shirtCollar } from "../props/shirt-collar";
 import { apron } from "./apron";
 import { cake } from "./cake";
@@ -28,6 +34,8 @@ const PLACE: Record<"down" | "left", string> = {
   down: "translate(100 154.6) scale(1.06)",
   left: "translate(71 154) scale(1.04)",
 };
+const heldCake = (dir: "down" | "left") => (k: Kit) =>
+  slungProp("cake", group(cake(k), PLACE[dir]));
 const clothes = (k: Kit, dir: RedesignView) =>
   seat(k, dir, SLACKS) +
   garment(k, dir, {
@@ -37,7 +45,10 @@ const clothes = (k: Kit, dir: RedesignView) =>
     sewnOn: (kit, on) => apron(kit, on, dir),
   }) +
   shirtCollar(k, dir, ORANGE) +
-  (dir === "up" ? "" : slungProp("cake", group(cake(k), PLACE[dir])));
+  (dir === "left" ? heldCake(dir)(k) : "");
+/** From the front both paws carry it, so it is gone when they go up. */
+const carried = ({ dir, arms }: TailorView): TailoredLayers =>
+  dir === "down" && arms === "rest" ? { armL: { under: heldCake(dir) } } : {};
 
 /**
  * Pyranda "Bake Club Chef": a scalloped apron, a toque puffed as high as the
@@ -50,7 +61,7 @@ export const PYRANDA: TailoredCostume = {
     const { dir } = view;
     return {
       ...trousersOf(dir, SLACKS),
-      ...sleeves(view),
+      ...holding(sleeves(view), carried(view)),
       body: { over: (k) => clothes(k, dir) },
       flame: { keep: "", over: (k) => toque(k, dir) },
     };

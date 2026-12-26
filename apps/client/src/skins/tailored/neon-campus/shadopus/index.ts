@@ -100,11 +100,6 @@ const cape = (k: Kit, dir: RedesignView) => {
   );
 };
 
-/** Below the chin, in the views where an arm lies over the coat's front. */
-const BELOW_CHIN: Partial<Record<RedesignView, string>> = {
-  down: "M30 98Q58 116 76 121.4Q100 128 124 121.4Q142 116 170 98V190H30Z",
-  left: "M20 104Q58 118 80 122.6Q100 128 122 121Q142 113 170 98V190H20Z",
-};
 const shoulders = (k: Kit, dir: RedesignView) =>
   cape(k, dir) + neckKerchief(k, dir, SCARF);
 
@@ -114,16 +109,16 @@ const shoulders = (k: Kit, dir: RedesignView) =>
  */
 export const SHADOPUS: TailoredCostume = {
   heldOff: true,
-  dress: ({ dir }) => {
-    const chin = BELOW_CHIN[dir];
-    return {
-      ...arms(dir),
-      body: { over: (k) => coat(k, dir) + shoulders(k, dir) },
-      // Once more over the arms, which come out from under the cape.
-      ...(chin && {
-        scarf: { over: (k: Kit) => k.cut(shoulders(k, dir), chin) },
-      }),
-      flame: { keep: "", over: (k) => deerstalker(k, dir) },
-    };
-  },
+  onShoulders: true,
+  dress: ({ dir }) => ({
+    ...arms(dir),
+    ...(dir === "up"
+      ? { body: { over: (k) => coat(k, dir) + shoulders(k, dir) } }
+      : {
+          body: { over: (k) => coat(k, dir) },
+          // The arms come out from under the cape.
+          shoulder: { over: (k) => shoulders(k, dir) },
+        }),
+    flame: { keep: "", over: (k) => deerstalker(k, dir) },
+  }),
 };
