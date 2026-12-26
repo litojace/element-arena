@@ -15,11 +15,15 @@ const EARLY = 0.8;
 const MOUTH_Y = 900;
 
 /** One value on its way to another, starting and stopping gently. */
-class Eased {
+export class Eased {
   private speed = 0;
-  constructor(public at: number) {}
+  constructor(
+    public at: number,
+    /** Settles in about three of these (s). */
+    private ease = EASE,
+  ) {}
   to(goal: number, dt: number) {
-    const w = 2 / EASE,
+    const w = 2 / this.ease,
       x = w * dt,
       k = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x),
       off = this.at - goal,

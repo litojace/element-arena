@@ -1,4 +1,5 @@
 /** Reel 4's shots of the Plaza, as data (plaza-scene.ts, README.md here). */
+import { BOBA_SCENES } from "./boba-scenes";
 import { ORB_SCENES } from "./orb-scenes";
 import type { Deed, PlazaScene } from "./plaza-scene";
 
@@ -148,5 +149,6 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
     ],
     look: { over: [1215, 790] },
   },
+  ...BOBA_SCENES,
   ...ORB_SCENES,
 };

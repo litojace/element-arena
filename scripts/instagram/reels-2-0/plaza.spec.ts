@@ -36,7 +36,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       await stopTheClock(page, scene);
       await layTheBall(page, scene);
       await keepWhatIsHeard(page);
-      if (scene.pitch) await keepThemNow(page, scene.people);
+      if (scene.pitch || scene.now) await keepThemNow(page, scene.people);
       const { frame } = director(scene);
       const live = async (f: number) => {
         await page.evaluate((t) => ((window as any).__filmT = t), f / FPS);

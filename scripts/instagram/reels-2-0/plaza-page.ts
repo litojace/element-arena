@@ -84,6 +84,25 @@ const FILMED: Patches = {
       "window.__plazaBubbles && drawPlazaBubble(g, b, ny - 26 - lift);",
       "the bubble over whoever plays an emote",
     ],
+    // The harness's made-up lap times: the signs as before anybody ran.
+    [
+      "progress?.bestLapMs ? progress.bestLapMs / 1e3 : null",
+      "null",
+      "the best lap",
+    ],
+    ["(progress?.board ?? [])", "[]", "the week's board"],
+    // Whose screen it is (scene.you): the gold ring, and a buff's.
+    [
+      "drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });",
+      "drawGroundMarks(g, b, { me: window.__plazaYou != null && b.id === window.__plazaYou, buff: b.buff, time });",
+      "the ring under whose screen it is",
+    ],
+    // The bolts that burst from whoever drinks, on their own screen.
+    [
+      "function buyTea() {",
+      "window.__bobaBurst = (x, y) => burst(x, y, 60, '\u26a1', 10, '#ffd84a'); function buyTea() {",
+      "the drink's bolts",
+    ],
     // The game walks the five nearest you on their legs; in a film nobody is
     // "you", and everybody in the picture is near.
     [
@@ -165,7 +184,7 @@ export async function gather(page: Page, scene: PlazaScene) {
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
   const watch = [x - ASIDE, y];
   await page.evaluate(
-    ({ people, watch, tod, ball, pitch }) => {
+    ({ people, watch, tod, ball, pitch, you }) => {
       const w = window as any,
         world = w.__plazaWorld;
       w.__plaza.setTod(tod);
@@ -190,6 +209,7 @@ export async function gather(page: Page, scene: PlazaScene) {
         );
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
       }
+      w.__plazaYou = you ? world.profileOf(you).id : null;
       // The Plaza would send its own townsfolk in, in outfits.
       world.syncFolk = () => {};
       for (const copy of world.copies.values()) {
@@ -206,6 +226,7 @@ export async function gather(page: Page, scene: PlazaScene) {
       tod: scene.tod,
       ball: scene.ball,
       pitch: scene.pitch,
+      you: scene.you,
     },
   );
 }

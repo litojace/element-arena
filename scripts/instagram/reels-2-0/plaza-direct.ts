@@ -3,6 +3,7 @@
  * a time: worked out here from where the Plaza has them, sent as the sticks
  * and buttons a player's phone would send.
  */
+import { MoveCamera } from "./move-camera";
 import { OrbCamera } from "./orb-camera";
 import { OrbPlayer, type OrbPlan } from "./tools/orb-player";
 import type { Page } from "@playwright/test";
@@ -135,6 +136,11 @@ const send = (page: Page, presses: Press[], over: Place) =>
             const toss = world.throwGift(id, !rainbow, now, rainbow);
             if (toss) w.__sock.fire("plaza-gift", toss.gift);
           }
+          if ("boba" in deed) {
+            world.boost(id);
+            const { x, y } = world.bodyOf(id);
+            w.__bobaBurst(x, y);
+          }
           if ("pair" in deed) {
             const other = world.profileOf(deed.with).id;
             world.pairAsk(id, other, deed.pair, now);
@@ -223,6 +229,8 @@ export function director({
     };
   };
 
+  const moving = "moves" in look ? new MoveCamera(look.moves) : null;
+
   return {
     async frame(page: Page, t: number, dt: number) {
       const now = await state(
@@ -230,8 +238,11 @@ export function director({
         people.map((p) => p.id),
       );
       const orb = orbNow(t, dt, now);
+      const moved = moving?.look(t, dt, now.bodies);
       over =
-        orb?.over ?? lookNext(look, Object.values(now.bodies), over, now.ball);
+        moved?.over ??
+        orb?.over ??
+        lookNext(look, Object.values(now.bodies), over, now.ball);
       const presses = people.map(({ id, deeds = [] }): Press => {
         const due = deeds.filter((d) => d.at <= t && d.at > t - dt);
         const going = deeds
@@ -306,7 +317,7 @@ export function director({
         );
       await page.evaluate(
         (z) => ((window as any).__plazaZoomMul = z),
-        orb?.zoom ?? 1,
+        moved?.zoom ?? orb?.zoom ?? 1,
       );
       await send(page, presses, over);
       return over;

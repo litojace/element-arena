@@ -34,6 +34,8 @@ export type Deed = { at: number } & (
   | { emote: PlazaEmote }
   | { pair: PlazaPairEmoteId; with: string }
   | { gift: "golden" | "rainbow" }
+  /** Drinks a Volt Boba: the Plaza's own boost, and its burst of bolts. */
+  | { boba: true }
 );
 export type Visitor = {
   id: string;
@@ -63,7 +65,8 @@ export type PlazaScene = {
         /** This much closer (zoom times) while one of our people has the
          *  ball, easing back for the shot. */
         closer?: number;
-      };
+      }
+    | { moves: CameraMove[]; watchedFrom: Place };
   /** The ball where the shot's warm-up starts, instead of the middle. */
   ball?: Place;
   /** …and its speed then (px/s): a pass or a clearance on its way. */
@@ -75,10 +78,25 @@ export type PlazaScene = {
   score?: [number, number];
   /** The pitch's four own players take part. */
   pitch?: true;
+  /** Our people drawn where they are now, not a moment in the past. */
+  now?: true;
+  /** Whose screen it is: the gold ring lies under them, as under yours. */
+  you?: string;
   /** What the game leaves to chance is drawn from this. */
   seed: number;
   /** The page's own player's champion (Pyranda when left out). */
   me?: CharacterId;
+};
+
+/** From `at` on the picture eases to (and stays with) the middle of `on`. */
+export type CameraMove = {
+  at: number;
+  /** People by name, or one place. */
+  on: string[] | Place;
+  /** This far from it (px). */
+  off?: Place;
+  /** Zoom times the game's nearest. */
+  zoom?: number;
 };
 
 /** The share of the way to its people a following picture goes each frame. */
@@ -95,6 +113,7 @@ export function lookNext(
   rate = BALL_KEEP_UP,
 ): Place {
   if ("over" in look) return look.over;
+  if ("moves" in look) throw new Error("move-camera.ts looks for this one");
   if ("ball" in look) {
     const want = [ball!.x + look.ball[0], ball!.y + look.ball[1]];
     return want.map((w, i) =>
