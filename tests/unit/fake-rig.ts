@@ -128,10 +128,15 @@ export function fakeRig(id: CharacterId, skin?: SkinLook) {
       }),
     /** The part whose texture's name holds this. */
     part: (name: RegExp) => images.find((i) => name.test(i.texture.key))!,
-    /** What it drew, live, in the frame rendered at `now` (ms). */
-    frame(now: number, pose: Partial<AnimationPose> = {}): Drawn[] {
+    /** What it drew, live, in the frame rendered at `now` (ms), at a
+     *  strength (1: whole). */
+    frame(
+      now: number,
+      pose: Partial<AnimationPose> = {},
+      strength = 1,
+    ): Drawn[] {
       drawn.length = 0;
-      rig.render({ ...REST, ...pose }, 200, 174, now, 1, false);
+      rig.render({ ...REST, ...pose }, 200, 174, now, strength, false);
       return [...drawn];
     },
     start: (move: AnimationState, now: number) =>
