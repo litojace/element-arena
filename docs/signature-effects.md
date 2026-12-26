@@ -13,8 +13,10 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 2. **Real things.** Form, material, light from above, a shaded side, a shadow
    where it stands. Never a flat shape with an outline.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
-   line. Only what lies on the floor may be drawn in front. The face, the
-   name and the health bar stay clear, the fighter's own and everyone else's.
+   line. Only what lies on the floor may be drawn in front, or the front of
+   something the fighter wears, just as wide as they are (Alma Mexicana's skirt:
+   `between` in `signature/pens.ts`). The face, the name and the health bar
+   stay clear, the fighter's own and everyone else's.
    The fighter's own shadow is the court's: a scene draws none, unless it
    lays a floor that hides it (ice, a pool, a dance floor), and then puts the
    same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
@@ -22,7 +24,12 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
    What is solid sinks whole into the floor (`aboveFloor`) or fades
    (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
-   specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
+   solid specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
+   What a **Legendary** skin brings never turns see-through where it stands:
+   it goes the way such a thing goes, in about 0.4 s. It sinks where it rose,
+   folds up, is wound in, or leaves for the distance (`leave` in
+   `fx-timing.ts`, `sized` in `signature/shapes.ts`); only its last spark, its
+   light, its dust and its clouds fade.
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
    is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
@@ -57,9 +64,30 @@ Shared pieces are tools, never the finished look. A new entrance is a
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
 
-## Legendary skins' own victories
+## Legendary skins' own entrances and victories
 
-A Legendary skin brings a victory of its own, which plays where its winner
+A Legendary skin brings an entrance of its own, in
+`skins/legend-entrances/`: a fighter in a 5,500-coin skin arrives grander than
+in any Epic, and below the Mythicals. Each tells its own story, in a different
+silhouette from the others and from its own victory:
+
+| Collection      | Entrance                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Hồn Việt        | the Golden Buffalo gallops out of the distance and stamps; ripe rice springs up                                   |
+| Sun Dynasty     | a pyramid builds itself course by course, its gold cap flies on, and two stone jackals wake at its foot           |
+| Sky Pirates     | the ship's cannon rolls out and fires a bank of cloud with the crew's gold in it                                  |
+| Wa no Kokoro    | two paper parasols are tossed up, open, and roll round the fighter, shedding petals                               |
+| Arirang         | magpies fly up and make their bridge over the fighter; two stars run up it and meet; the birds fly off            |
+| Alma Mexicana   | a folklórico skirt whirls open round the fighter's waist, one side lifted, then the other, then both, with petals |
+| Hua Yun         | a slim jade sword carries the fighter in over the clouds, and flies on                                            |
+| Stars & Stripes | a red carpet rolls out under the fighter between velvet ropes, to a star lit in the floor and two soft lamps      |
+| Nova Vanguard   | the hero streaks in laying a track of hard light, loops the loop and lands on a star of gold                      |
+
+It plays where the fighter wears none. Where the scene stays out, the
+collection's small mark at the feet stands in: in `skins/legend-moments/`,
+`arrive` is the scene and `land` the mark.
+
+A Legendary skin brings a victory of its own too, which plays where its winner
 wears none ("One big scene at a time", below). All nine are scenes by the rules above, in
 `apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
