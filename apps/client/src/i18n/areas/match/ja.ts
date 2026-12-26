@@ -22,7 +22,7 @@ const lines: Lines<typeof match> = {
     "試合の残りずっと効く強化を選んでね · 逆転チャンス:選択肢がひとつ多いよ。",
   "match.rite.timer": "次のラウンドまで{seconds} · 時間切れなら自動で選ぶよ",
   "match.rite.roulette":
-    "キャラルーレット:次のラウンドは全員ランダムな新キャラ!",
+    "キャラルーレット:次のラウンドは全員ランダムな別キャラに!",
   "match.rite.yours": "あなたの秘儀",
   "match.rite.waiting": "ほかの人の選択待ち · 次のラウンドまで{seconds}",
   "match.watch.bannerTouch": "部屋{code}を観戦中 · ⚙でやめる",
@@ -123,7 +123,7 @@ const lines: Lines<typeof match> = {
   "match.hud.rush": "ラッシュ",
   "match.hud.crown": "クラウン",
   "match.hud.rushLine":
-    "ラッシュ · 所持 {gems} · 納品 {mine} · ライバル {rival} / {target}",
+    "ラッシュ · 所持 {gems} · 預けた {mine} · ライバル {rival} / {target}",
   "match.hud.crownLine":
     "クラウン · あなた {mine}秒 · ライバル {rival}秒 / {target}秒",
   "match.hud.basicTitle": "クールダウンなし · 攻撃間隔{ms}ミリ秒。",
@@ -147,7 +147,7 @@ const lines: Lines<typeof match> = {
     "4つのコンロが8秒ごとに2つずつ火を噴く(先に光る)。ジャンプか離れてやけどを避けよう。",
   "match.arena.shifting-ruins.name": "おもちゃ箱",
   "match.arena.shifting-ruins.tip":
-    "真ん中のおもちゃ箱は7秒出て5秒沈む。先に揺れるから、遮蔽物は出たり消えたり。",
+    "真ん中のおもちゃ箱は7秒出て5秒沈む。揺れたら、もうすぐまた出てくる合図。",
   "match.arena.crystal-hollow.name": "クリスタルの洞窟",
   "match.arena.crystal-hollow.tip":
     "ギミックなし、X字に並ぶクリスタルの柱だけ。どの角も隠れ場所。相手にとってもね。",

@@ -5,7 +5,7 @@
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton } from "./briefing-ready";
-import { RAID_ATTACKS } from "../../../packages/shared/src/raid";
+import { isRaider } from "../../../packages/shared/src/raid";
 import {
   SPIRE_BLESSING_IDS,
   SPIRE_FLOORS,
@@ -18,6 +18,7 @@ import {
   type SpireFloor,
   SPIRE_BUILT_TOP,
 } from "../../../packages/shared/src/spire";
+import { partyWinNote } from "./party/party-win-note";
 import { t } from "./i18n";
 import {
   spireAscendantName,
@@ -37,7 +38,8 @@ import {
 } from "./spire-words";
 import { coinIcon, menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
-import { soloRevives } from "./raid-solo";
+import { attackName, attackSummary } from "./raid-words";
+import { foughtAlone, soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
 import { actions, button } from "./ui/components";
@@ -95,7 +97,7 @@ export function spireFloorPlan(f: SpireFloor | undefined) {
     )
       .map(
         (k) =>
-          `<li><b>${escape(RAID_ATTACKS[k].name)}</b><span>${escape(RAID_ATTACKS[k].summary)}</span></li>`,
+          `<li><b>${escape(attackName(k))}</b><span>${escape(attackSummary(k))}</span></li>`,
       )
       .join("")}</ol>`;
   if (f.kind === "elite" && f.elite) {
@@ -128,7 +130,7 @@ export function spireFloorLine(f: SpireFloor | undefined) {
   if (f.kind === "boss")
     return ascendantNew(f).length
       ? `${ascendantOf(f)} · ${ascendantNew(f)
-          .map((k) => RAID_ATTACKS[k].name)
+          .map(attackName)
           .join(t("spire.listSep"))}`
       : ascendantOf(f);
   if (f.kind === "elite" && f.elite)
@@ -189,7 +191,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
   const r = state.raid!,
     s = r.spire!;
   const floor = SPIRE_FLOORS[s.floor];
-  const heroes = state.players.filter((p) => !p.raidBoss && !p.echo && !p.out);
+  const heroes = state.players.filter((p) => isRaider(p) && !p.out);
   let title = "",
     body = "",
     acts = "",
@@ -199,7 +201,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
     screen: string | undefined;
   if (state.phase === "briefing" && floor?.kind === "boss") {
     // The top of the zone: the Ascendant, what is new, then ready (on a clock).
-    const solo = r.partySize === 1;
+    const solo = foughtAlone(state);
     const revive = t(
       solo
         ? soloRevives(r.boss, r.variant)
@@ -212,7 +214,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
       floor: s.floor,
       name: escape(ascendantOf(floor)),
     });
-    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, solo)}</details></div>`;
+    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}</details></div>`;
     acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
   } else if (state.phase === "briefing") {
     title = t("spire.floorTitle", {
@@ -345,7 +347,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
     const banner = conquered
       ? `<p class="spire-conquered" role="status">${menuIcon("leaderboard")}<span><b>${t("spire.end.defeated", { boss: escape(ascendantOf(top)) })}</b> ${t("spire.end.zoneYours", { zone: escape(spireZoneName(zoneOf(top))) })} ${nextZone ? (nextZone.floor <= SPIRE_BUILT_TOP ? t("spire.end.nextZone", { zone: nextZone.zone, floor: nextZone.floor }) : t("spire.end.moreSoon")) : t("spire.end.summitText", { n: zoneOf(top).id })}</span></p>`
       : "";
-    body = `${banner}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
+    body = `${banner}${partyWinNote(r.partyWin?.[me.id])}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
     const readyCount = heroes.filter((p) => p.ready).length;
     const retryWait = me.ready || !heroes.every((p) => p.connected);
     const again = t("spire.end.climbAgain");

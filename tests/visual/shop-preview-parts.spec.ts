@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { CharacterId } from "../../packages/shared/src/index";
+import { liftedViewBox, stageLift } from "../../apps/client/src/fighter-art";
+import { STAGE_FLOOR_Y } from "../../apps/client/src/ground";
+import { bodyOnly } from "./body-only";
 import { openHub, snap } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
 
@@ -135,6 +139,8 @@ for (const graphics of ["high", "low"] as const) {
     });
     try {
       const page = await context.newPage();
+      // Bodies are compared: a skin's ring on the floor is not one.
+      await bodyOnly(page);
       await page.addInitScript((level) => {
         localStorage.setItem("ea-graphics", level);
       }, graphics);
@@ -156,6 +162,15 @@ for (const graphics of ["high", "low"] as const) {
           // Low keeps the still artwork (the cards' drawing): no live rig.
           await expect(stage.locator(":scope > canvas")).toHaveCount(0);
           await expect(still).toBeVisible();
+          // Raised onto the stage light's floor, and still so once the
+          // screen has framed the stage again (it does on every refresh).
+          const [light, art] = await stage.evaluate((el) =>
+            [".stage-light", ".shop-preview-fallback > svg"].map((part) =>
+              el.querySelector(part)!.getAttribute("viewBox")!,
+            ),
+          );
+          const lift = stageLift(champion as CharacterId, STAGE_FLOOR_Y);
+          expect(art, skin).toBe(liftedViewBox(light, lift));
           await snap(page, info, `shop-parts-${graphics}-${skin}`);
           continue;
         }

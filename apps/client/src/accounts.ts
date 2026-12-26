@@ -1,7 +1,6 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
 import { appleSignInHere } from "./native-app/app-platform";
 import { t, translated } from "./i18n";
-import { serverText } from "./i18n/server-text";
 import {
   isNativeApp,
   nativePlatform,
@@ -54,7 +53,9 @@ import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
+import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
+import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
@@ -95,7 +96,6 @@ import {
   type RecentPlayer,
   progressSchema,
   friendsSchema,
-  SERVER_TIME_HEADER,
   type Friend,
   blockedListSchema,
   type BlockedPlayer,
@@ -120,6 +120,7 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -131,7 +132,9 @@ import {
   type FriendsScreen,
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
-import { noteServerTime } from "./server-clock";
+import { authLine } from "./auth/auth-problem";
+import { ApiProblem, isSuspended, problemLine } from "./net/api-problem";
+import { askApi } from "./net/api-request";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -275,6 +278,8 @@ type Hooks = {
   /** Friends closed (a room puts its picker back). */
   onFriendsClosed?: () => void;
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
+  /** Something was bought in the Shop, the Den or the pets' plans. */
+  bought?: () => void;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
   onChange: () => void;
@@ -504,7 +509,9 @@ export class AccountUI {
   }
   /** The fresh profile couldn't load: nothing from the copy stays. */
   private dropCopy() {
-    if (!this.fromCopy) return;
+    if (this.fromCopy) this.dropProfile();
+  }
+  private dropProfile() {
     this.fromCopy = false;
     this.#account = null;
     this.#economy = undefined;
@@ -513,6 +520,12 @@ export class AccountUI {
     this.spireProgress = null;
     this.#avatar = null;
     this.#savedFighter = undefined;
+  }
+  /** The server refused this account: it is suspended (suspended-gate.ts). */
+  suspended = false;
+  /** Signed in with a guest pass, as the login says (no profile needed). */
+  get guestSession() {
+    return !!this.session?.user?.is_anonymous;
   }
   /** Counts this device's picks, so a slow answer never undoes a new one. */
   private fighterPicks = 0;
@@ -606,13 +619,20 @@ export class AccountUI {
     // profile, re-rendering the menu and reconnecting the game socket.
     if (
       session &&
-      isQuietRefresh(this.session, session, !!this.account, force)
+      isQuietRefresh(
+        this.session,
+        session,
+        // The suspended screen stays as it is too, with what is typed in it.
+        !!this.account || this.suspended,
+        force,
+      )
     ) {
       this.session = session;
       this.hooks.onToken(session.access_token);
       return;
     }
     const version = ++this.generation;
+    this.suspended = false;
     // A fresh load of the profile (a login, the server saying the account
     // changed, after an equip…) asks the server for everything again.
     this.forgetCopies();
@@ -773,17 +793,26 @@ export class AccountUI {
         // Without the fresh account the saved copy goes too: the front door
         // offers to try again, as it always has. A refused login also
         // forgets it on this device.
-        if (!freshAccount) {
+        this.suspended = isSuspended(error);
+        if (this.suspended) {
+          // Also one suspended while playing, whose profile was loaded.
+          this.dropProfile();
+          forgetProfileCopy();
+        } else if (!freshAccount) {
           this.dropCopy();
           const status = (error as { status?: number } | null)?.status;
           if (status === 401 || status === 403 || status === 404)
             forgetProfileCopy();
         }
-        this.hooks.notify(
-          error instanceof Error
-            ? error.message
-            : t("welcome.auth.profileFailed"),
-        );
+        // The suspended screen says it itself.
+        if (!this.suspended)
+          this.hooks.notify(
+            problemLine(
+              error,
+              "loading the account",
+              t("welcome.auth.profileFailed"),
+            ),
+          );
       } finally {
         // No account (refused, offline, another sign-in began): nothing to
         // wait for.
@@ -944,30 +973,7 @@ export class AccountUI {
     await this.syncSharedSession();
     // Something changes on the server: every copy may be old now.
     if (body !== undefined) this.forgetCopies();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const sentAt = Date.now();
-    const response = await fetch(new URL(path, origin), {
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    noteServerTime(
-      response.headers.get(SERVER_TIME_HEADER),
-      sentAt,
-      Date.now(),
-    );
-    const value = await response.json();
-    if (!response.ok)
-      throw Object.assign(
-        new Error(serverText(value.error) ?? t("welcome.requestFailed")),
-        {
-          status: response.status,
-        },
-      );
-    return value;
+    return askApi(path, this.session?.access_token, body);
   }
   /**
    * The fighter saved with the account: shown here unless this device
@@ -1099,6 +1105,7 @@ export class AccountUI {
     this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
       this.economy = { ...this.economy, balance: result.balance };
+    this.hooks.bought?.();
     this.renderNav();
     this.hooks.onChange();
     return dens;
@@ -1128,22 +1135,21 @@ export class AccountUI {
     if (!this.canUsePhoto()) throw new Error(t("welcome.photo.needAccount"));
     const blob = await preparePhoto(file);
     await this.syncSharedSession();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const response = await fetch(new URL("/api/account/avatar-photo", origin), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        "Content-Type": blob.type,
-      },
-      body: blob,
-    });
-    const reply = (await response.json().catch(() => ({}))) as {
-      avatar?: unknown;
-      error?: string;
-    };
-    if (!response.ok || !isAvatar(reply.avatar))
-      throw new Error(serverText(reply.error) ?? t("welcome.photo.saveFailed"));
-    this.avatar = reply.avatar as string;
+    let avatar: unknown;
+    try {
+      const reply = await askApi(
+        "/api/account/avatar-photo",
+        this.session?.access_token,
+        blob,
+      );
+      avatar = (reply as { avatar?: unknown } | null)?.avatar;
+    } catch (error) {
+      throw new Error(
+        problemLine(error, "saving a picture", t("welcome.photo.saveFailed")),
+      );
+    }
+    if (!isAvatar(avatar)) throw new Error(t("welcome.photo.saveFailed"));
+    this.avatar = avatar as string;
     this.syncAvatar();
     this.hooks.onChange();
   }
@@ -1353,8 +1359,11 @@ export class AccountUI {
         console.warn("[apple] couldn't keep the sign-in token", reason),
       );
     } catch (error) {
-      message.textContent =
-        error instanceof Error ? error.message : t("welcome.auth.appleFailed");
+      message.textContent = authLine(
+        error,
+        "signing in with Apple",
+        t("welcome.auth.appleFailed"),
+      );
     }
   }
   /**
@@ -1366,12 +1375,37 @@ export class AccountUI {
     await this.hooks.beforeSignOut();
     const result = await this.client?.auth.signOut({ scope: "local" });
     if (result?.error && !afterDelete) {
-      this.hooks.notify(result.error.message);
+      this.hooks.notify(authLine(result.error, "signing out"));
       return;
     }
     storage.removeItem(storageKey);
     resetFounder();
     await this.setSession(null);
+  }
+  /**
+   * Delete the account that is signed in, for good: the server deletes the
+   * login and everything that's yours (and revokes Sign in with Apple when
+   * it kept the app's token). `purchasesLost`: the player was told that a
+   * store purchase goes with it; the server refuses with 409 when they
+   * weren't.
+   */
+  async deleteAccount(purchasesLost: boolean) {
+    const apple = !!this.session?.user.identities?.some(
+      (i) => i.provider === "apple",
+    );
+    const reply = (await this.api("/api/account/delete", {
+      confirm: true,
+      purchasesLost: purchasesLost || undefined,
+    })) as { appleRevoked?: boolean };
+    this.confirmedGuestLogout = false;
+    await this.signOutHere(true);
+    this.hooks.notify(
+      reply.appleRevoked
+        ? "Your account and its data are deleted, and Sign in with Apple is disconnected. Thanks for playing."
+        : apple
+          ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove TussleTails."
+          : "Your account and its data are deleted. Thanks for playing.",
+    );
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
     const copy = {
@@ -1511,7 +1545,12 @@ export class AccountUI {
         provider: "apple",
         options: { redirectTo: authRedirectUrl(site, "auth-callback") },
       });
-      if (error) message.textContent = error.message;
+      if (error)
+        message.textContent = authLine(
+          error,
+          "signing in with Apple",
+          t("welcome.auth.appleFailed"),
+        );
     };
     if (appleOffered) {
       const appleButton = element<HTMLButtonElement>("auth-apple");
@@ -1551,9 +1590,7 @@ export class AccountUI {
         );
         button.disabled = false;
         if (error) {
-          message.textContent = /anonymous/i.test(error.message)
-            ? t("welcome.auth.guest.off")
-            : error.message;
+          message.textContent = authLine(error, "starting as a guest");
           return;
         }
         await this.setSession(data.session);
@@ -1650,8 +1687,7 @@ export class AccountUI {
           await this.emailSent("unconfirmed", email, resendSignup, false);
           return;
         }
-        message.textContent =
-          error instanceof Error ? error.message : t("welcome.auth.failed");
+        message.textContent = authLine(error, `the ${mode} form`);
       } finally {
         submit.disabled = false;
       }
@@ -1678,7 +1714,12 @@ export class AccountUI {
     await showEmailSent({
       kind,
       email,
-      resend: async () => (await resend()).error?.message,
+      resend: async () => {
+        const { error } = await resend();
+        return error
+          ? authLine(error, "sending an email again", t("welcome.sent.failed"))
+          : undefined;
+      },
     });
   }
   /**
@@ -1687,15 +1728,18 @@ export class AccountUI {
    */
   private async saveNewPassword(password: string, message: HTMLElement) {
     if (!this.linkReset) {
-      if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
+      if (!this.session)
+        throw new ApiProblem(t("welcome.auth.reset.needLink"), true);
       const result = await this.client!.auth.updateUser({ password });
       if (result.error) throw result.error;
     } else {
       const result = await this.linkReset(password);
       if (result === "expired") this.linkReset = undefined;
-      if (result === "expired") throw new Error(t("welcome.link.expired.text"));
-      if (result === "failed") throw new Error(t("welcome.link.failed.text"));
-      if (result !== "done") throw new Error(result.message);
+      if (result === "expired")
+        throw new ApiProblem(t("welcome.link.expired.text"), true);
+      if (result === "failed")
+        throw new ApiProblem(t("welcome.link.failed.text"), true);
+      if (result !== "done") throw new ApiProblem(result.message, true);
       this.linkReset = undefined;
     }
     message.textContent = t("welcome.auth.reset.done");
@@ -1839,10 +1883,11 @@ export class AccountUI {
       }
       this.raidProblem = "";
     } else if (!this.raidProgress)
-      this.raidProblem =
-        raids.reason instanceof Error
-          ? raids.reason.message
-          : t("welcome.raids.unavailable");
+      this.raidProblem = problemLine(
+        raids.reason,
+        "loading raid records",
+        t("welcome.raids.unavailable"),
+      );
     // The same list as last time stays the same array (no redraw).
     if (friends.status === "rejected") this.raidFriends ??= [];
     else if (
@@ -1888,7 +1933,7 @@ export class AccountUI {
       this.hooks.onChange();
       this.fittingRoom?.refresh();
       this.missionsScreen?.refresh();
-      const gained = shardsGained(before, economy);
+      const gained = shardsGained(before, economy, storyResultsUp());
       if (gained) this.hooks.notify(gained, "ok");
       const news = streakNews(before, economy);
       if (news) this.hooks.notify(news, "ok");
@@ -2037,10 +2082,11 @@ export class AccountUI {
       this.petsAt = Date.now();
       this.petsProblem = "";
     } else
-      this.petsProblem =
-        pets.reason instanceof Error
-          ? pets.reason.message
-          : t("welcome.pets.failed");
+      this.petsProblem = problemLine(
+        pets.reason,
+        "loading pets",
+        t("progress.pets.unavailable.text"),
+      );
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
     if (raids.status === "fulfilled") {
       this.fitProgress = raids.value as RaidProgress;
@@ -2049,7 +2095,11 @@ export class AccountUI {
     }
     this.fitProblem =
       economy.status === "rejected"
-        ? `${economy.reason instanceof Error ? economy.reason.message : "The Shop could not load."} The Shop needs the latest database update (migration 010).`
+        ? problemLine(
+            economy.reason,
+            "loading the Shop",
+            t("welcome.fit.shopFailed"),
+          )
         : raids.status === "rejected"
           ? t("welcome.fit.raidsFailed")
           : "";
@@ -2110,6 +2160,7 @@ export class AccountUI {
         // Coins spent on a plan or a skin.
         if (this.economy)
           this.economy = { ...this.economy, balance: this.pets.balance };
+        if (action === "rent" || action === "skin") this.hooks.bought?.();
         changed();
       },
       buy: async (item: string) => {
@@ -2122,6 +2173,7 @@ export class AccountUI {
         };
         same();
         this.economy = result.economy;
+        this.hooks.bought?.();
         changed();
       },
       equipSkin: async (
@@ -2252,6 +2304,12 @@ export class AccountUI {
           },
           wardrobe: () => void this.showWardrobe(),
           play: (mode) => this.hooks.startAdventure?.(mode),
+          retry: () => {
+            this.journeyLoading = true;
+            this.journeyProblem = "";
+            this.journeyScreen?.refresh();
+            void this.showJourney();
+          },
           onClose: () => (this.journeyScreen = undefined),
         },
         { tab },
@@ -2271,10 +2329,11 @@ export class AccountUI {
       if (this.account?.id !== accountId || !screen.isOpen) return;
       // The arcade still works before progression storage is installed.
       if (!this.economy)
-        this.journeyProblem =
-          error instanceof Error
-            ? `${error.message} Levels and seasons need the latest database update.`
-            : t("welcome.journey.unavailable");
+        this.journeyProblem = problemLine(
+          error,
+          "loading the Journey",
+          t("welcome.journey.unavailable"),
+        );
     }
     this.journeyLoading = false;
     screen.refresh();
@@ -2319,8 +2378,11 @@ export class AccountUI {
           problem: this.missionsProblem,
           loading: this.missionsLoading,
           gift: this.hooks.giftState?.() ?? null,
+          party: partyProgressOf(this.account?.id),
         }),
         openGift: () => this.hooks.openGift?.(),
+        openRaids: () =>
+          void this.showRaids(undefined, undefined, undefined, "party"),
         change: async (slot) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.missions"));
@@ -2333,10 +2395,18 @@ export class AccountUI {
           this.renderNav();
           this.hooks.onChange();
         },
+        retry: () => {
+          this.missionsLoading = true;
+          this.missionsScreen?.refresh();
+          void this.showMissions();
+        },
         onClose: () => (this.missionsScreen = undefined),
       });
     }
     const screen = this.missionsScreen;
+    void loadPartyProgress(accountId, () =>
+      this.fetchCopy("/api/party-wins"),
+    ).then((loaded) => loaded && screen.isOpen && screen.refresh());
     const shown = this.economy;
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
@@ -2348,10 +2418,11 @@ export class AccountUI {
       this.renderNav();
     } catch (error) {
       if (this.account?.id !== accountId || !screen.isOpen) return;
-      this.missionsProblem =
-        error instanceof Error
-          ? `${error.message} Missions need the latest database update.`
-          : t("welcome.missions.unavailable");
+      this.missionsProblem = problemLine(
+        error,
+        "loading missions",
+        t("welcome.missions.unavailable"),
+      );
     }
     this.missionsLoading = false;
     screen.refresh();
@@ -2362,7 +2433,7 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus"
+    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2444,7 +2515,7 @@ export class AccountUI {
             { email },
             { emailRedirectTo },
           );
-          if (error) throw new Error(error.message);
+          if (error) throw new Error(authLine(error, "changing the email"));
           // The popup says where the link went; no line under the form.
           void this.emailSent(
             this.account?.guest ? "save" : "change",
@@ -2461,29 +2532,13 @@ export class AccountUI {
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
-          const apple = !!this.session?.user.identities?.some(
-            (i) => i.provider === "apple",
-          );
-          // The server deletes the login and everything that's yours (and
-          // revokes Sign in with Apple when it kept the app's token).
           // The server asks again when the account owns the Founder pack
           // and the form didn't say so: the form then shows the warning.
-          const purchasesLost = founderState().status?.owned || undefined;
-          const reply = (await this.api("/api/account/delete", {
-            confirm: true,
-            purchasesLost,
-          }).catch(async (error: { status?: number }) => {
-            if (error.status === 409) await loadFounder(this.founderDeps());
-            throw error;
-          })) as { appleRevoked?: boolean };
-          this.confirmedGuestLogout = false;
-          await this.signOutHere(true);
-          this.hooks.notify(
-            reply.appleRevoked
-              ? "Your account and its data are deleted, and Sign in with Apple is disconnected. Thanks for playing."
-              : apple
-                ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove TussleTails."
-                : "Your account and its data are deleted. Thanks for playing.",
+          await this.deleteAccount(!!founderState().status?.owned).catch(
+            async (error: { status?: number }) => {
+              if (error.status === 409) await loadFounder(this.founderDeps());
+              throw error;
+            },
           );
         },
         retry: () => this.loadProfile(accountId),
@@ -2507,6 +2562,11 @@ export class AccountUI {
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
     );
+    void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
+      if (this.account?.id !== accountId) return;
+      this.profileData = { ...this.profileData, stamps };
+      if (stamps.length) this.profileScreen?.refresh();
+    });
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
@@ -2538,11 +2598,11 @@ export class AccountUI {
     else
       this.profileData = {
         ...this.profileData,
-        progressProblem:
-          progress.reason instanceof Error &&
-          /database needs an update/.test(progress.reason.message)
-            ? "Records, achievements and mastery switch on once the database update (migration 004) has been run."
-            : t("welcome.records.failed"),
+        progressProblem: problemLine(
+          progress.reason,
+          "loading records",
+          t("welcome.records.failed"),
+        ),
       };
     if (raids.status === "fulfilled")
       this.profileData = { ...this.profileData, raids: raids.value };
@@ -2616,10 +2676,11 @@ export class AccountUI {
           if (fresh())
             this.friendsData = {
               ...this.friendsData,
-              recentProblem:
-                error instanceof Error
-                  ? error.message
-                  : t("welcome.friends.recentFailed"),
+              recentProblem: problemLine(
+                error,
+                "loading recent players",
+                t("welcome.friends.recentFailed"),
+              ),
             };
         }
       },
@@ -2721,6 +2782,7 @@ export class AccountUI {
           return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
+      stamps: () => loadStamps((path) => this.fetchCopy(path), person.id),
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),
@@ -2781,13 +2843,11 @@ export class AccountUI {
       if (this.account?.id !== accountId) return;
       this.friendsData = {
         ...this.friendsData,
-        problem:
-          error instanceof Error &&
-          /database needs an update/.test(error.message)
-            ? "Friends switch on once the database update (migration 005) has been run."
-            : error instanceof Error
-              ? error.message
-              : t("welcome.friends.failed"),
+        problem: problemLine(
+          error,
+          "loading friends",
+          t("welcome.friends.failed"),
+        ),
       };
     }
   }
@@ -2824,11 +2884,11 @@ export class AccountUI {
           : t("welcome.friends.sent");
     } catch (error) {
       throw new Error(
-        error instanceof Error && /database needs an update/.test(error.message)
-          ? "Friends switch on once the database update (migration 005) has been run."
-          : error instanceof Error
-            ? error.message
-            : t("welcome.friends.sendFailed"),
+        problemLine(
+          error,
+          "sending a friend request",
+          t("welcome.friends.sendFailed"),
+        ),
       );
     }
   }
@@ -2939,8 +2999,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            cupProblem:
-              error instanceof Error ? error.message : t("players.cup.failed"),
+            cupProblem: problemLine(
+              error,
+              "loading the Cup",
+              t("players.cup.failed"),
+            ),
           };
       }
       return;
@@ -2960,10 +3023,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            problem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.failed"),
+            problem: problemLine(
+              error,
+              "loading the ranks",
+              t("welcome.ranks.failed"),
+            ),
           };
       }
     } else {
@@ -2980,10 +3044,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            friendsProblem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.friendsFailed"),
+            friendsProblem: problemLine(
+              error,
+              "loading friends' ranks",
+              t("welcome.ranks.friendsFailed"),
+            ),
           };
       }
     }
@@ -3028,8 +3093,11 @@ export class AccountUI {
         submit.remove();
         form.innerHTML = `<p class="report-thanks">${t("welcome.report.thanks")}</p>`;
       } catch (error) {
-        element("report-message").textContent =
-          error instanceof Error ? error.message : t("welcome.report.failed");
+        element("report-message").textContent = problemLine(
+          error,
+          "sending a report",
+          t("welcome.report.failed"),
+        );
         submit.disabled = false;
       }
     };
@@ -3061,11 +3129,14 @@ export class AccountUI {
 /**
  * "+10 Void Shards · Voltkit 120/300" after a raid, a Spire floor or a match
  * (MYTHIC_SHARDS), or null when no fighter collected any. Compared with the
- * economy before, so a first load or a purchase says nothing.
+ * economy before, so a first load or a purchase says nothing. `listed`: a
+ * story stage's results already say what they paid, so only a Mythical now
+ * ready to unlock is news.
  */
 export function shardsGained(
   before: Economy | undefined,
   after: Economy,
+  listed = false,
 ): string | null {
   if (!before?.shards || !after.shards) return null;
   const lines = (Object.keys(after.shards) as CharacterId[])
@@ -3074,7 +3145,8 @@ export function shardsGained(
       have: after.shards![c] ?? 0,
       got: (after.shards![c] ?? 0) - (before.shards![c] ?? 0),
     }))
-    .filter((x) => x.got > 0 && CHARACTERS[x.c]);
+    .filter((x) => x.got > 0 && CHARACTERS[x.c])
+    .filter((x) => !listed || x.have >= MYTHIC_SHARDS.need);
   if (!lines.length) return null;
   return lines
     .map((x) =>

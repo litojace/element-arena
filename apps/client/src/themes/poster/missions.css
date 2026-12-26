@@ -89,3 +89,13 @@
 :root[data-ui="poster"] .missions-pay > span:not([class]) {
   color: var(--tx-time);
 }
+/* The day's clock over the title is a countdown; a finished mission's count
+   and its tick are the green of its "Paid". */
+:root[data-ui="poster"] .missions-sheet .ui-panel-head .ui-kicker {
+  color: var(--tx-time);
+}
+:root[data-ui="poster"]
+  .missions-row.is-done
+  :is(.missions-top .ui-num, .missions-paid svg) {
+  color: var(--tx-ok);
+}

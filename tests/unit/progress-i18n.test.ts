@@ -118,7 +118,7 @@ describe("the screens in another language", () => {
       await import("../../apps/client/src/screens/missions-view");
     const s = missionsMarkup(missionsView(), { economy: economy() });
     expect(s).toContain("Nhiệm vụ");
-    expect(s).toContain("Thắng 1 trận với Terradon hoặc Tidefin");
+    expect(s).toContain("Thắng 1 trận bằng Terradon hoặc Tidefin");
     expect(s).toContain("Clear any raid on Peril 3");
     expect(s).toContain("Còn 1 lượt đổi");
     expect(s).not.toMatch(/undefined|NaN|\{\w+\}/);

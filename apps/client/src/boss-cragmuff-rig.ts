@@ -21,14 +21,15 @@ import {
   cragmuffPlacements,
   cragmuffPose,
   type CragmuffCue,
-  type CragmuffLookId,
+  type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
+import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
 /** Each look's atlas texture. */
 export const cragmuffAtlasKey = (look: CragmuffLookId = "raid") =>
-  look === "ascendant" ? `${CRAGMUFF_ATLAS}-ascendant` : CRAGMUFF_ATLAS;
+  look === "raid" ? CRAGMUFF_ATLAS : `${CRAGMUFF_ATLAS}-${look}`;
 
 export interface CragmuffLook extends Omit<CragmuffCue, "stride" | "speed"> {
   /** The boss's position in the graphics layer (the floor is FEET below). */
@@ -37,8 +38,10 @@ export interface CragmuffLook extends Omit<CragmuffCue, "stride" | "speed"> {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
-  /** The raid's look, or Ascendant Cragmuff's. */
+  /** The raid's look (none given), Ascendant Cragmuff's or the story's. */
   look?: CragmuffLookId;
+  /** Parts of the pose set by the caller, over the fight's (a story comic). */
+  pose?: Partial<CragmuffPose>;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -63,6 +66,7 @@ const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
 const frames: Record<CragmuffLookId, Map<string, Frame>> = {
   raid: new Map(),
   ascendant: new Map(),
+  story: new Map(),
 };
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
@@ -76,7 +80,7 @@ export const prewarmAtlas = (
 };
 const paintAtlas = (look: CragmuffLookId) => () => buildAtlas(1, look);
 const prepaintKey = (look: CragmuffLookId) =>
-  look === "ascendant" ? "grumblecrag:ascendant" : "grumblecrag";
+  look === "raid" ? "grumblecrag" : `grumblecrag:${look}`;
 /** Paint the atlas ahead, in the raid room (boss-prepaint.ts). */
 export const prepaintAtlas = (look: CragmuffLookId = "raid") =>
   keepPrepainted(prepaintKey(look), paintAtlas(look));
@@ -107,7 +111,7 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   const scene = g.scene;
   if (!scene?.sys?.isActive?.()) return false;
   const phase = clamp(Math.round(o.phase), 1, 3) as Phase;
-  const look: CragmuffLookId = o.look === "ascendant" ? "ascendant" : "raid";
+  const look = o.look ?? "raid";
   let rig = rigs.get(g) ?? createRig(g, look);
   // A new look (the Spire swapping in its Ascendant): a fresh set of images.
   if (rig.look !== look) {
@@ -125,7 +129,10 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed });
+  const P = {
+    ...cragmuffPose({ ...o, stride: rig.stride, speed: rig.speed }),
+    ...o.pose,
+  };
   const placed = cragmuffPlacements(P, facing, phase, o.time, o.reduced, look);
   const sheet = atlas(scene, look);
   const sizes = frames[look];

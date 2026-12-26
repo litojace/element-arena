@@ -31,6 +31,30 @@
 :root[data-ui="poster"] .plaza-layer :is(.pz-event, .pz-timer, .pz-banner) {
   left: calc(var(--hub-scenes-x, 50vw) - var(--safe-left, 0px));
 }
+/* A phone's toast that asks for the top (app/toast.ts, ToastPlace): one row
+   under the middle column's own (a live event's pill or a lap's time, 38 px),
+   above the player's name, whom the camera keeps in the middle: low, where the
+   Plaza's other toasts sit, "Auto set the Plaza to Low" covered the fighter
+   from the chest down (22 Dec 2026). As wide as Plaza Today and the clock
+   leave it (60 px of them from the HUD's edge, and 8 px of air), so the
+   longest languages keep to one row. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    body.hub-plaza:not(.plaza-shop-open, .chat-open)
+    #toast[data-place="top"] {
+    top: calc(
+      var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px + 38px + 4px
+    );
+    bottom: auto;
+    left: var(--hub-scenes-x, 50vw);
+    /* Placed from its middle, it would shrink to half the screen. */
+    width: max-content;
+    max-width: calc(
+      100vw - 2 *
+        (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 68px)
+    );
+  }
+}
 /* The time to the next Orb Shower ("Orb Shower in 9:22") stands bare on
    the scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): a
    status line, not a control. Its words cream with the bare words' ink

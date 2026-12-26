@@ -325,3 +325,48 @@ test("a move the server places still waits for it (a zone at the aim)", async ({
     .poll(() => effects(page, "heat-cracks"), { timeout: 2000 })
     .toBe(1);
 });
+
+/**
+ * Note each of your own presses the skills' sounds are told of, from the
+ * page's own class (its served file gets a few lines at its end).
+ */
+async function notePressSounds(page: Page) {
+  await page.route(/\/skill-audio\/skill-audio\.ts(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    expect(body, "the skills' sounds").toContain("class SkillAudio");
+    await route.fulfill({
+      response,
+      body: `${body}
+{
+  window.__pressSounds = [];
+  const press = SkillAudio.prototype.press;
+  SkillAudio.prototype.press = function (ability, me, does) {
+    window.__pressSounds.push(does + " " + ability);
+    return press.call(this, ability, me, does);
+  };
+}`,
+    });
+  });
+}
+const pressSounds = (page: Page) =>
+  page.evaluate(() => (window as any).__pressSounds as string[]);
+
+for (const [what, champion, expected] of [
+  ["a skill's sound", "voltkit", "cast static-lance"],
+  ["a wind-up's sound", "coilemur", "windUp magnet-lash"],
+] as const)
+  test(`${what} plays on the press, before the server answers`, async ({
+    page,
+  }) => {
+    await notePressSounds(page);
+    await practice(page, champion);
+    await page.keyboard.press("KeyQ");
+    // (No server answer: this harness sends none.)
+    await expect
+      .poll(() => pressSounds(page), {
+        timeout: 2000,
+        intervals: [16, 50, 100],
+      })
+      .toEqual([expected]);
+  });

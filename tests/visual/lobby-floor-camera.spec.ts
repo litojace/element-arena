@@ -234,6 +234,43 @@ for (const den of DENS)
     }
   });
 
+/**
+ * Hold the camera's next move at its start: the page pauses the drawing's
+ * transform transition as soon as the camera is aimed. Asked for from the
+ * test instead, the 620 ms move could be over before a slow machine answered.
+ */
+const holdMove = (page: Page) =>
+  page.evaluate(() => {
+    const den = document.querySelector("#lobby-den")!;
+    new MutationObserver(() => {
+      const move = den
+        .querySelector(":scope > svg")
+        ?.getAnimations()
+        .find((a) => (a as CSSTransition).transitionProperty === "transform");
+      if (!move) return;
+      move.pause();
+      (window as any).__cameraMove = move;
+    }).observe(den, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+  });
+
+/** The room's scale at the start, the middle and the end of the held move. */
+const stepMove = (page: Page) =>
+  page.evaluate(() => {
+    const move = (window as any).__cameraMove as CSSTransition;
+    const svg = (move.effect as KeyframeEffect).target!;
+    const length = Number(move.effect!.getComputedTiming().duration);
+    const scales = [0, length / 2, length - 1].map((at) => {
+      move.currentTime = at;
+      return new DOMMatrix(getComputedStyle(svg).transform).a;
+    });
+    move.finish();
+    return scales;
+  });
+
 test("the camera dollies with the party, and Reduce motion snaps", async ({
   browser,
 }) => {
@@ -243,19 +280,19 @@ test("the camera dollies with the party, and Reduce motion snaps", async ({
     const duration = () =>
       svg.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
     expect(await duration()).toBeGreaterThan(0.3);
-    // The room moves there: a transition on the drawing's transform runs.
+    // The room moves there: from as drawn, through what lies between.
+    await holdMove(page);
     await party(page, 4);
-    expect(
-      await svg.evaluate((el) =>
-        el
-          .getAnimations()
-          .some(
-            (a) =>
-              (a as CSSTransition).transitionProperty === "transform" &&
-              a.playState === "running",
-          ),
-      ),
-    ).toBe(true);
+    await expect
+      .poll(() => page.evaluate(() => "__cameraMove" in window), {
+        message: "no transition moves the room",
+      })
+      .toBe(true);
+    const [from, between, to] = await stepMove(page);
+    expect(from).toBeCloseTo(1, 2);
+    expect(between).toBeLessThan(from);
+    expect(between).toBeGreaterThan(to);
+    expect(to).toBeLessThanOrEqual(0.81);
     await still(page);
     const end = await svg.evaluate(
       (el) => new DOMMatrix(getComputedStyle(el).transform).a,

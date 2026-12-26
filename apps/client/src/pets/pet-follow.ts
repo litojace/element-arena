@@ -14,6 +14,8 @@
  */
 import { mythicSprites, type MythicSprite } from "./mythic-fx";
 import { drawMythicInFight } from "./mythic-fx-battle";
+import { MYTHIC_STILL_S, mythicStill } from "./mythic-still";
+import type { PetAura } from "../battle/own-first";
 import type Phaser from "phaser";
 import type { Fx, ParticleKind } from "../fx-engine";
 import {
@@ -143,6 +145,8 @@ export interface PetFrame {
   /** Effects engine, and whether this pet may give off particles. */
   fx: Fx;
   ambient: boolean;
+  /** How its glow, and a Mythical's aura, show round it. */
+  aura: PetAura;
   /** The scene's shared graphics, for the shadow. */
   ground: Phaser.GameObjects.Graphics;
   /** The ground's flatness (shadow ellipses). */
@@ -595,6 +599,9 @@ export class PetFollower {
         .setDepth(f.depth(this.y));
       if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
       else img.clearTint();
+      const face = (spun?.flip ?? this.flip) ? -1 : 1;
+      const base = this.poseBase(face, lift, tilt, sx, sy);
+      this.drawAura(f, base, drawn, face, lift);
     }
     // Its shadow on the ground, smaller as it rises.
     const shade = petShade(lift);
@@ -619,9 +626,9 @@ export class PetFollower {
     const cy = this.y - lift - PET_SIZE * 0.4;
     if (proc && !f.reduced)
       f.fx.glow(this.x, cy, 26 + 20 * (1 - proc), this.procColor, 0.5 * proc);
-    // Skin effects: only where the battle has room for them.
-    if (f.reduced || !f.ambient || f.alpha < 1) return;
-    if (this.skin.glow) {
+    // Its glow, then what it gives off: that only where the battle has room.
+    if (f.alpha < 1) return;
+    if (this.skin.glow && f.aura !== "none") {
       const pulse = 0.7 + Math.sin(t * 2) * 0.15;
       const color = this.skin.shimmer
         ? lerpColor(
@@ -632,6 +639,7 @@ export class PetFollower {
         : colorNumber(this.skin.glow);
       f.fx.glow(this.x, this.y - lift - 6, 21, color, 0.32 * pulse, true);
     }
+    if (f.reduced || !f.ambient) return;
     // (A Mythical's head sprites take the place of its particles.)
     const effect = this.skin.mythic ? undefined : this.skin.effect;
     if (effect) {
@@ -706,20 +714,7 @@ export class PetFollower {
     sy: number,
     proc: number,
   ) {
-    const k = PET_SIZE / 100,
-      c = Math.cos(tilt),
-      s = Math.sin(tilt),
-      ax = this.anim.face * sx * k,
-      ay = sy * k;
-    // translate(x, y - lift) · rotate(tilt) · scale(ax, ay) · translate(-50, -92)
-    const base: Mat = [
-      c * ax,
-      s * ax,
-      -s * ay,
-      c * ay,
-      this.x - (c * ax * 50 - s * ay * 92),
-      this.y - lift - (s * ax * 50 + c * ay * 92),
-    ];
+    const base = this.poseBase(this.anim.face, lift, tilt, sx, sy);
     const mats = this.anim.matrices(this.mats);
     const tint = proc ? mixTint(this.procColor, proc * 0.8) : 0;
     // Another view's parts, shown last frame before a turn: hidden.
@@ -753,41 +748,67 @@ export class PetFollower {
       if (tint) image.setTint(tint);
       else image.clearTint();
     }
-    // A Mythical's aura and head sprites (mythic-fx.ts), on High and
-    // Medium, where the battle has room for its skin's effects.
-    if (
-      this.skin.mythic &&
-      !f.reduced &&
-      f.ambient &&
-      f.alpha >= 1 &&
-      f.fx.lavish
-    ) {
+    this.drawAura(f, base, this.anim.view, this.anim.face, lift, {
+      accTop: mats.accTop,
+      body: mats.body,
+    });
+  }
+  /** The art's units (its 100, feet at 50, 92) to the world, as posed. */
+  private poseBase(
+    face: number,
+    lift: number,
+    tilt: number,
+    sx: number,
+    sy: number,
+  ): Mat {
+    const k = PET_SIZE / 100,
+      c = Math.cos(tilt),
+      s = Math.sin(tilt),
+      ax = face * sx * k,
+      ay = sy * k;
+    // translate(x, y - lift) · rotate(tilt) · scale(ax, ay) · translate(-50, -92)
+    return [
+      c * ax,
+      s * ax,
+      -s * ay,
+      c * ay,
+      this.x - (c * ax * 50 - s * ay * 92),
+      this.y - lift - (s * ax * 50 + c * ay * 92),
+    ];
+  }
+  /**
+   * A Mythical's aura and head sprites (mythic-fx.ts) round it, `base` its
+   * pose and `bones` its parts' (none as one picture): moving, or with
+   * Reduce motion held at one moment (mythic-still.ts).
+   */
+  private drawAura(
+    f: PetFrame,
+    base: Mat,
+    view: PetView,
+    face: number,
+    lift: number,
+    bones: { accTop?: Mat; body?: Mat } = {},
+  ) {
+    if (!this.skin.mythic || f.aura === "none" || f.alpha < 1) return;
+    const still = f.aura === "still";
+    if (still) mythicStill(this.skin, view, this.sprites);
+    else
       mythicSprites(
         this.skin,
         f.fx.time,
-        { view: this.anim.view, moving: this.going },
+        { view, moving: this.going },
         this.sprites,
       );
-      // Its aura where it stands: its spot and facing, never its pose
-      // (translate(x, y) · scale(face k, k) · translate(-50, -92)).
-      const ground: Mat = [
-        this.anim.face * k,
-        0,
-        0,
-        k,
-        this.x - this.anim.face * k * 50,
-        this.y - k * 92,
-      ];
-      drawMythicInFight(
-        f.fx,
-        this.sprites,
-        f.fx.time,
-        base,
-        { accTop: mats.accTop, body: mats.body },
-        ground,
-        lift,
-      );
-    }
+    drawMythicInFight(
+      f.fx,
+      this.sprites,
+      still ? MYTHIC_STILL_S : f.fx.time,
+      base,
+      bones,
+      // Its aura where it stands: its spot and facing, never its pose.
+      this.poseBase(face, 0, 0, 1, 1),
+      lift,
+    );
   }
   destroy() {
     this.destroyed = true;

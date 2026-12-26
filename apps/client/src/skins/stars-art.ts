@@ -14,7 +14,7 @@ import "./modern-stars";
  * costume carries the theme (modern-designs.ts, modern-stars.ts) and its
  * glowing pieces light up in play (lume layers). The signature effects
  * (epic-signature-fx.ts, table `stars`) add a Walk-of-Fame landing, a
- * fireworks victory, a motif per champion and a star-spark trail.
+ * star-fireworks victory, a motif per champion and a star-spark trail.
  */
 export const STARS_ART: Record<string, SkinArt> = Object.fromEntries(
   (Object.keys(STARS_STRIPES_NAMES) as CharacterId[]).map((id) => [

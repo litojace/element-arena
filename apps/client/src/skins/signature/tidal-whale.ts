@@ -12,6 +12,7 @@ import {
   type Stage,
 } from "./shapes";
 import type { DrawnVictory } from "./victory";
+import { winnerShadow } from "./winner-shadow";
 
 /**
  * Tidal Voyage finale (a season's finale): a whale made of the season's
@@ -143,7 +144,7 @@ function sea(
   g.fillStyle(SEA.shallow, alpha).fillPoints(edge(130, 3), true);
   g.fillStyle(SEA.deep, 0.75 * alpha).fillPoints(edge(104, 4), true);
   // The winner stands on it: their shadow, and a ripple round their feet.
-  g.fillStyle(INK, 0.45 * alpha).fillPoints(round(s, 30, 30 * f), true);
+  winnerShadow(g, s, flat, alpha);
   const ripple = (t * 0.7) % 1,
     swell = (1 - ripple) * Math.min(1, ripple * 5);
   g.lineStyle(2 * s.u, FOAM, 0.8 * alpha * swell).strokePoints(

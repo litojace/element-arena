@@ -2,10 +2,12 @@
  * A story stage's results, its own sheet in place of a match's or a
  * raid's (owner, 20 Dec 2026): the stage, how it went, its three star
  * goals (each met one lit, NEW on those this fight added), the time, what
- * the first clear paid, whether the stars are saved, and two buttons:
- * Play again (gold, the stage again from the story: the server refuses a
- * story room's rematch) and Leave (red: back to the world map when the
- * stage was started there, world/map-return.ts; else to the Lobby).
+ * the first clear paid, whether the stars are saved, and two buttons
+ * (resultActions): after a win, Continue (gold) and Play again; after a
+ * loss, Play again (gold) and Leave (red). Continue and Leave go back to the
+ * world map when the stage was started there (world/map-return.ts), else to
+ * the Lobby. Play again asks the story for the stage: the server refuses a
+ * story room's rematch.
  *
  * Drawn by the match's overlay (battle/match-overlays.ts) and the raid's
  * (raid-ui.ts, the Keeper) once a story room is finished
@@ -26,9 +28,10 @@ import {
   CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
+import type { StoryChapter } from "../../../../packages/shared/src/story/types";
 import { cosmeticPicture } from "../cosmetic-picture";
-import { chestArt } from "./chest-art";
-import { animateChestReveal, chestRevealStart } from "./chest-reveal";
+import { chestArt, type ChestState } from "./chest/chest-art";
+import { animateChestReveal, chestRevealStart } from "./chest/chest-reveal";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
@@ -40,6 +43,7 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
 import { lowGraphics } from "../graphics-quality";
+import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
 import type { CueId } from "../sfx-recipes";
 import { goalText } from "./story-goal-words";
@@ -49,6 +53,7 @@ import {
   starRevealPlan,
 } from "./star-reveal";
 import { storyLine } from "./story-lines";
+import { stageKicker } from "./stage-label";
 
 /* ------------------------------------------------------------ the result */
 
@@ -68,11 +73,12 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
     return false;
   }
   latest = { code, result: parsed.data };
+  if (parsed.data.recorded) noteStageWon(parsed.data.stageId);
   for (const check of [...saveWaiters]) check();
   return true;
 }
 
-/** How long Leave waits for a win's save before opening the map anyway. */
+/** How long Continue waits for the save before opening the map anyway. */
 export const SAVE_WAIT_MS = 6000;
 const saveWaiters = new Set<() => void>();
 const saveEnded = (code: string) =>
@@ -117,24 +123,6 @@ export const forgetStoryResult = () => (latest = undefined);
 
 /* ------------------------------------------------------------ the words */
 
-/** "Stage 2", "Side stage 1", with " · Encore" for an Encore. */
-export function stageLabel(stageId: string, encore: boolean) {
-  const found = storyStage(stageId);
-  if (!found) return esc(stageId);
-  const { chapter, stage } = found;
-  const n =
-    chapter.stages
-      .filter((s) => s.trail === stage.trail)
-      .findIndex((s) => s.id === stage.id) + 1;
-  const name = t(
-    stage.trail === "main" ? "story.stage.main" : "story.stage.side",
-    {
-      n,
-    },
-  );
-  return encore ? t("story.stage.encore", { stage: name }) : name;
-}
-
 /** m:ss. */
 const clock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
@@ -172,7 +160,10 @@ const STAR =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
 const WON_STAR = STAR.replace("<svg ", '<svg class="story-star-won" ');
 
-/** What one payout gave: amounts, then its titles and items. */
+/**
+ * What one payout gave: its amounts, each title on a line of its own, then
+ * its items' pictures together (story-results.css).
+ */
 function payParts(p: StoryPayout) {
   return [
     p.coins ? price(p.coins) : "",
@@ -180,8 +171,13 @@ function payParts(p: StoryPayout) {
     p.xp
       ? `<span class="story-xp">${esc(t("story.result.xp", { n: p.xp.toLocaleString("en-US") }))}</span>`
       : "",
-    ...p.titles.map((name) => titleTag(name, titleColorOf(name))),
-    ...p.items.map((id) => cosmeticPicture(id)),
+    ...p.titles.map(
+      (name) =>
+        `<span class="story-pay-title">${titleTag(name, titleColorOf(name))}</span>`,
+    ),
+    p.items.length
+      ? `<span class="story-pay-items">${p.items.map((id) => cosmeticPicture(id)).join("")}</span>`
+      : "",
   ].filter(Boolean);
 }
 
@@ -190,10 +186,10 @@ const chestStars = (ref: string) => Number(ref.split(":")[2]);
 
 /**
  * What this win paid: the first clear, then each star chest it opened on
- * its own card (its moment: chest-reveal.ts), the chest drawn closed and
+ * its own card (its moment: chest-reveal.ts), the chest drawn ready and
  * open, one over the other.
  */
-function payMarkup(paid: readonly StoryPayout[]) {
+function payMarkup(paid: readonly StoryPayout[], chapter?: StoryChapter) {
   const first = paid.filter((p) => p.ref.startsWith("stage:"));
   const firstParts = first.flatMap(payParts);
   const head = firstParts.length
@@ -201,12 +197,30 @@ function payMarkup(paid: readonly StoryPayout[]) {
     : "";
   const chests = paid
     .filter((p) => p.ref.startsWith("chest:"))
-    .map(
-      (p) =>
-        `<section class="story-pay is-chest"><span class="story-chest">${chestArt(false, " story-chest-closed")}${chestArt(true, " story-chest-open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: chestStars(p.ref) }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`,
-    )
+    .map((p) => {
+      const stars = chestStars(p.ref);
+      const art = (state: ChestState) =>
+        chapter ? chestArt({ chapter, stars, state, place: "result" }) : "";
+      return `<section class="story-pay is-chest"><span class="story-chest">${art("ready")}${art("open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: stars }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`;
+    })
     .join("");
   return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
+}
+
+/**
+ * The sheet's two buttons, the one to press first in gold. A win goes on
+ * along the trail, so nothing on it is a way out (red) and Play again is
+ * the quiet one; a loss is tried again, or left.
+ */
+function resultActions(won: boolean) {
+  const again = (look: string) =>
+    `<button class="${look} result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button>`;
+  const onward = `<button class="primary btn-primary" id="story-continue">${iconLabel("trail", t("storymap.continue"))}</button>`;
+  const leave = `<button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button>`;
+  const buttons = won
+    ? onward + again("secondary btn-secondary")
+    : again("primary btn-primary") + leave;
+  return `<div class="result-actions">${buttons}</div>`;
 }
 
 /** The sheet's markup (pure: the same facts give the same markup). */
@@ -226,10 +240,7 @@ export function storyResultsMarkup(
     won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
       ? storyLine(raid.message ?? "")
       : esc(t(won ? "story.result.cleared" : "story.result.lost"));
-  const kicker = t("story.result.kicker", {
-    chapter: found?.chapter.order ?? 1,
-    stage: stageLabel(story.stageId, story.encore),
-  });
+  const kicker = stageKicker(story.stageId, story.encore);
   const held = heldStars(won, result);
   const added = result?.recorded?.added ?? 0;
   const lit = (i: number) => ((held >> i) & 1) === 1;
@@ -252,24 +263,28 @@ export function storyResultsMarkup(
     ? `<ul class="story-goals">${found.stage.goals
         .map(
           (goal, i) =>
-            `<li class="${lit(i) ? "is-met" : ""}"${lit(i) ? ` data-goal="${i}" data-rw="story-goal-${i}"` : ""}>${lit(i) ? '<b class="story-goal-glow" aria-hidden="true"></b>' : ""}<i class="story-goal-star" aria-hidden="true">${STAR}${lit(i) ? WON_STAR : ""}</i><span class="story-goal-words">${esc(goalText(goal))}</span>${(added >> i) & 1 ? tag(t("story.result.new"), "new") : ""}</li>`,
+            `<li class="${lit(i) ? "is-met" : ""}"${lit(i) ? ` data-goal="${i}" data-rw="story-goal-${i}"` : ""}>${lit(i) ? '<b class="story-goal-glow" aria-hidden="true"></b>' : ""}<i class="story-goal-star" aria-hidden="true">${STAR}${lit(i) ? WON_STAR : ""}</i><span class="story-goal-words">${esc(goalText(goal, found.stage))}</span>${(added >> i) & 1 ? tag(t("story.result.new"), "new") : ""}</li>`,
         )
         .join("")}</ul>`
     : "";
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
+  const note = won
+    ? ""
+    : `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`;
   // Whether the stars are kept: bare words, a tick or a sign before them
-  // in the state's colour (story-results.css); after a loss, a note.
+  // in the state's colour (story-results.css). They say when leaving is
+  // safe, so they stand under the goals: beside them, a chest's card pushed
+  // them under the sheet's end on a small phone (24 Dec 2026).
   const save = !won
-    ? `<p class="story-note">${esc(t("story.result.lostNote"))}</p>`
+    ? ""
     : result?.status === "saved"
       ? `<p class="story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
       : result?.status === "unavailable"
         ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
-  const pay = payMarkup(result?.recorded?.paid ?? []);
-  const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
-  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+  const pay = payMarkup(result?.recorded?.paid ?? [], found?.chapter);
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${resultActions(won)}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */
@@ -304,11 +319,12 @@ async function playAgain(stageId: string, encore: boolean) {
 
 let leaving = false;
 /**
- * Leave: out of this room, then back on the map it was started from. A
- * win waits on its sheet ("Saving your stars…") for the save first, so
- * the map shows the stage's new stars and picks the next stop.
+ * Continue, or a loss's Leave: out of this room, then back on the map it
+ * was started from. A win waits on its sheet ("Saving your stars…") for the
+ * save first, so the map shows the stage's new stars and picks the next
+ * stop.
  */
-async function leaveStage(code: string, stageId: string, won: boolean) {
+async function backToMap(code: string, stageId: string, won: boolean) {
   if (leaving || !deps) return;
   leaving = true;
   try {
@@ -361,6 +377,8 @@ export function renderStoryResults(
     );
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
-  const out = overlay.querySelector<HTMLButtonElement>("#story-leave");
-  if (out) out.onclick = () => void leaveStage(state.code, story.stageId, won);
+  const out = overlay.querySelector<HTMLButtonElement>(
+    "#story-continue, #story-leave",
+  );
+  if (out) out.onclick = () => void backToMap(state.code, story.stageId, won);
 }

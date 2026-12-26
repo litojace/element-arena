@@ -53,6 +53,7 @@ import {
   rarityTag,
   tag,
 } from "../ui/components";
+import { retryButton } from "../ui/retry-button";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";
 import { petSkinName, petSkinText } from "../cosmetic-names";
@@ -424,11 +425,7 @@ export function petsBody(
       : emptyState(
           t("progress.pets.unavailable.title"),
           d.problem || t("progress.pets.unavailable.text"),
-          button(t("progress.pets.retry"), {
-            icon: "again",
-            size: "s",
-            attrs: { "data-fit-retry": true },
-          }),
+          retryButton("data-fit-retry"),
         );
   if (place === "mine") return mineBody(view, d);
   const species = petSpeciesOf(view, d);

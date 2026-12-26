@@ -12,6 +12,8 @@ export interface DrawnVictory {
   still: number;
   /** The room it takes, in effect units: `feet` of the way down is the origin. */
   reach: { w: number; h: number; feet: number };
+  /** How high it raises the winner's feet, in effect units (none: it doesn't). */
+  lift?: (t: number) => number;
   draw: (
     under: G,
     x: number,

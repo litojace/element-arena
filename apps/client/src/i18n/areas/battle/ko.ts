@@ -96,5 +96,6 @@ const lines: Lines<typeof battle> = {
   "battle.seconds.one": "{n}초",
   "battle.seconds.other": "{n}초",
   "battle.nameplate.you": "{name} · 나",
+  "battle.target": "연습용 과녁",
 };
 export default lines;

@@ -143,11 +143,17 @@ describe("a pet's room on its canvas", () => {
     const paintSrc = read("apps/client/src/pets/pet-paint.ts");
     expect(paintSrc).toMatch(/viewBox="\$\{PET_STILL_BOX\.x\}/);
     for (const f of [
-      "apps/client/src/pets/lobby-pet-rig.ts",
-      "apps/client/src/plaza/plaza-pets.ts",
+      "apps/client/src/pets/mythic-still.ts",
       "apps/client/src/pets/pet-follow.ts",
     ])
       expect(read(f), f).toMatch(/PET_STILL_BOX/);
+    // (The canvases, by the one drawing of a still pet.)
+    for (const f of [
+      "apps/client/src/pets/lobby-pet-rig.ts",
+      "apps/client/src/plaza/plaza-pets.ts",
+      "apps/client/src/screens/pet-stage-still.ts",
+    ])
+      expect(read(f), f).toMatch(/drawStillPet\(/);
     expect(read("apps/client/src/pets/lobby-pet-rig.ts")).not.toMatch(
       /drawImage\(still, -50, -92, 100, 100\)/,
     );

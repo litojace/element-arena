@@ -17,6 +17,7 @@
 import { z } from "zod";
 import type { ArcadeId } from "../arcade.js";
 import {
+  RULES,
   characterSchema,
   identitySchema,
   type ArenaId,
@@ -31,26 +32,35 @@ import {
 } from "../spire.js";
 import { STORY_ALLY } from "./allies.js";
 import { STORY_ID } from "./catalog.js";
-import type {
-  StoryBotLevel,
-  StoryFoe,
-  StoryStage,
-  StoryStageId,
+import type { EscortSnapshot, StoryEscortId } from "./escort.js";
+import {
+  STORY_YOU,
+  type StoryBotLevel,
+  type StoryFoe,
+  type StoryStage,
+  type StoryStageId,
 } from "./types.js";
 
 /** The room a stage runs in. */
 export type StoryRoomKind = "match" | "arcade" | "spire" | "raid";
 
+/** How far a foe's own health (`StoryFoe.health`, `encoreHealth`) may go: past these it is another fight. */
+export const STORY_FOE_HEALTH = { least: 0.4, most: 2 };
+
 /** One opponent as a room seats it: its champion is always named. */
 export interface StoryRoomFoe {
   champion: CharacterId;
   level: StoryBotLevel;
+  /** Its full health, times its champion's own, when the row changes it. */
+  health?: number;
   echo: boolean;
   /** Its Spire role (waves), when the row gave one. */
   role?: SpireRole;
   /** The wave it comes in (0 the first); 0 outside wave stages. */
   wave: number;
   borrows?: SpireEliteMechanic;
+  /** A captain's strength and size in a match room (captain.ts). */
+  captain?: true;
 }
 
 export interface StoryRoomPlan {
@@ -64,6 +74,12 @@ export interface StoryRoomPlan {
   spireZone?: number;
   /** The Keeper's raid. */
   boss?: RaidBossId;
+  /**
+   * The Keeper's raid rolls its luck, as any raid does (a random trait, a
+   * Gilded boss now and then): in an Encore only. On the trail a Keeper is
+   * the same fight, under the same name, at every try.
+   */
+  rolls: boolean;
   /** The arcade rule of an arcade room. */
   arcade?: ArcadeId;
   /** The room's match rules: the stage's own, nothing else. */
@@ -72,8 +88,8 @@ export interface StoryRoomPlan {
   rounds: number | null;
   /** The ultimate can't be cast and its meter doesn't fill. */
   noUltimate: boolean;
-  /** A body on the player's side to keep alive (not built yet: 04-systems.md). */
-  escort: boolean;
+  /** Who or what the player keeps alive beside them (escort.ts), or nobody. */
+  escort: StoryEscortId | null;
   foes: StoryRoomFoe[];
   /** Champions beside the player, each at the ally rule (allies.ts). */
   allies: { champion: CharacterId; level: StoryBotLevel }[];
@@ -87,11 +103,23 @@ export interface StoryRoomPlan {
 const SPIRE_WAVE_COURT: ArenaId = "classic";
 
 /**
+ * The match rules that change a Spire room's fight (a raid's fight reads
+ * them too); the rest are a match's rounds, or how it is scored.
+ */
+export const SPIRE_ROOM_MUTATORS: readonly MutatorId[] = [
+  "turbo",
+  "glass",
+  "orbs",
+  "speed",
+];
+
+/**
  * The champion for a foe the row names only by its Spire role: one of the
  * zone's kin (`SPIRE_ZONES[zone].kin`), turned by the room's seed so a
  * replay meets other faces. `index` is the foe's place in the row. Never
  * a face in `allies`: you don't fight an Echo of the champion beside you
  * (chapter 1's T4, with Terradon, meets Wombolder's and Pangrove's).
+ * `you` is the player's pick, for a foe who is the player's own champion.
  */
 export function echoChampion(
   foe: StoryFoe,
@@ -99,7 +127,12 @@ export function echoChampion(
   index: number,
   seed: number,
   allies: readonly CharacterId[] = [],
+  you?: CharacterId,
 ): CharacterId {
+  if (foe.champion === STORY_YOU) {
+    if (!you) throw new Error("A foe is the player's own: name their pick");
+    return you;
+  }
   if (foe.champion) return foe.champion;
   const all = SPIRE_ZONES[zone]?.kin ?? SPIRE_ZONES[1].kin;
   const others = all.filter((c) => !allies.includes(c));
@@ -117,8 +150,10 @@ const MODE: Record<StoryStage["kind"], StoryRoomPlan["mode"]> = {
 };
 
 /**
- * The room for a stage (its Encore when `encore`: every bot at Hard),
- * with `seed` choosing the faces of role-only foes. Throws when the row
+ * The room for a stage (its Encore when `encore`: every foe at the row's
+ * Encore level, or its own `encore`), with `seed` choosing the faces of
+ * role-only foes and `you` the player's pick (a row with a `STORY_YOU` foe
+ * needs it). Throws when the row
  * can't be played in the room its kind names, which the catalog's own
  * test keeps from happening (tests/unit/story-room-plan.test.ts).
  */
@@ -126,6 +161,7 @@ export function storyRoomPlan(
   stage: StoryStage,
   encore: boolean,
   seed = 0,
+  you?: CharacterId,
 ): StoryRoomPlan {
   const where = `Story stage ${stage.id}`;
   const rules = stage.rules ?? [];
@@ -133,32 +169,55 @@ export function storyRoomPlan(
   const mutators = rules.flatMap((r) => (r.kind === "mutator" ? [r.id] : []));
   if (arcade === "crown-chase" && !mutators.includes("crown"))
     mutators.push("crown");
+  if (encore && stage.encore === null)
+    throw new Error(`${where}: it has no Encore`);
   const kind = stage.kind;
   const place = stage.place;
   const zone = "spireZone" in place ? place.spireZone : 1;
-  const level = (l: StoryBotLevel): StoryBotLevel => (encore ? "hard" : l);
+  const level = (foe: StoryFoe): StoryBotLevel =>
+    encore ? (foe.encore ?? stage.encore ?? "hard") : foe.level;
+  const health = (foe: StoryFoe) => (encore ? foe.encoreHealth : foe.health);
   const plan: StoryRoomPlan = {
     stageId: stage.id,
     encore,
     room: "match",
     mode: MODE[kind],
+    rolls: encore && kind === "keeper",
     mutators,
     rounds: stage.rounds ?? null,
     noUltimate: rules.some((r) => r.kind === "no-ultimate"),
-    escort: rules.some((r) => r.kind === "escort"),
+    escort: rules.find((r) => r.kind === "escort")?.body ?? null,
     foes: stage.foes.map((foe, i) => ({
-      champion: echoChampion(foe, zone, i, seed, stage.allies ?? []),
-      level: level(foe.level),
+      champion: echoChampion(foe, zone, i, seed, stage.allies ?? [], you),
+      level: level(foe),
+      ...(health(foe) !== undefined ? { health: health(foe) } : {}),
       echo: !!foe.echo,
       ...(foe.role ? { role: foe.role } : {}),
       wave: foe.wave ?? 0,
       ...(foe.borrows ? { borrows: foe.borrows } : {}),
+      ...(foe.captain ? { captain: true as const } : {}),
     })),
     allies: (stage.allies ?? []).map((champion) => ({
       champion,
       level: STORY_ALLY.level,
     })),
   };
+  const { least, most } = STORY_FOE_HEALTH;
+  for (const { health = 1, encoreHealth = 1 } of stage.foes)
+    for (const times of [health, encoreHealth])
+      if (!(times >= least && times <= most))
+        throw new Error(
+          `${where}: a foe's health is ${least} to ${most} times its champion's, not ${times}`,
+        );
+  const inMatch = kind === "duel" || kind === "teams" || kind === "ffa";
+  if (!inMatch && stage.foes.some((f) => f.captain))
+    throw new Error(
+      `${where}: a \`captain\` is a match room's (an elite stage's borrows a move)`,
+    );
+  if (plan.rounds && plan.rounds > RULES.roundsToWin)
+    throw new Error(`${where}: first to ${RULES.roundsToWin} rounds at most`);
+  if (plan.escort && kind !== "waves" && kind !== "elite")
+    throw new Error(`${where}: an escort is kept alive in a Spire room`);
   if (kind === "keeper") {
     if (!("raid" in place))
       throw new Error(`${where}: a Keeper stage is fought in its raid`);
@@ -171,6 +230,11 @@ export function storyRoomPlan(
     if (kind === "elite" ? captains !== 1 : captains !== 0)
       throw new Error(
         `${where}: an elite stage has one captain who borrows a move, a wave stage none`,
+      );
+    const idle = mutators.filter((m) => !SPIRE_ROOM_MUTATORS.includes(m));
+    if (idle.length || arcade)
+      throw new Error(
+        `${where}: ${arcade ?? idle.join(", ")} does nothing in a Spire room`,
       );
     // Waves 0, 1, 2…: every number up to the last has its Echoes.
     const waves = new Set(stage.foes.map((f) => f.wave ?? 0));
@@ -222,6 +286,8 @@ export interface StorySnapshot {
   encore: boolean;
   /** Played without ultimates (chapter 1's T2). */
   noUltimate?: true;
+  /** Who the player keeps alive (escort.ts). */
+  escort?: EscortSnapshot;
 }
 
 /** A story room's snapshot block, from its plan. */

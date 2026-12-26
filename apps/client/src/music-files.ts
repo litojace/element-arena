@@ -184,6 +184,17 @@ export class MusicLibrary {
     return decoding;
   }
   /**
+   * Load a recording nobody has asked for yet. Never a battle track over
+   * another a match already asked for: launch warms a duel's song after the
+   * Lobby's and the fight's sounds are in, and on a slow network a raid's
+   * may be ready or playing by then, and would be dropped for it.
+   */
+  warm(context: BaseAudioContext, theme: MusicTheme) {
+    if (isBattleTheme(theme) && this.battle && this.battle !== theme)
+      return Promise.resolve(undefined);
+    return this.load(context, theme);
+  }
+  /**
    * Nothing more to wait for: the recording is decoded, or it isn't coming
    * this time (recordings off, or its last download or decode failed).
    */

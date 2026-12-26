@@ -65,7 +65,7 @@ Balance is provisional. Physical iPhone/Android frame-rate, install/update behav
 The README's screenshots (`docs/readme/*.webp`) are real screens of the game in Poster, the look players have, on a notched phone in landscape (844×390 at 2x). CLAUDE.md asks for them to be retaken whenever a change alters what they show. They come from the same staged scenes as the App Store screenshots (`scripts/app-store/scenes.ts`), plus the Lobby and one scene for each block of "What's in the game" (`scripts/readme/readme-shots.spec.ts`):
 
 ```bash
-npx playwright test --config scripts/readme/playwright.config.ts   # all 13: lobby, roster, duel, teams, ffa, raid, spire, plaza, shop, pets, ranks, party, languages
+npx playwright test --config scripts/readme/playwright.config.ts   # all 14: lobby, play-modes, roster, duel, teams, ffa, raid, spire, plaza, shop, pets, ranks, party, languages
 SCENES=lobby,plaza npx playwright test --config scripts/readme/playwright.config.ts
 python3 scripts/readme/to-webp.py lobby plaza   # readme-shots/*.png to docs/readme/*.webp, 150 KB or less
 ```

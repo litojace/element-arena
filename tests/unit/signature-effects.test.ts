@@ -3,12 +3,16 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
+import { mythicScene } from "../../apps/client/src/skins/mythic-moments";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
   SIGNATURE_ENTRANCES,
   SIGNATURE_VICTORIES,
 } from "../../apps/client/src/skins/signature";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { grandest } from "./covered-area";
 import { cornerCounter, recorder } from "./fx-recorder";
 
 /**
@@ -32,6 +36,8 @@ interface Scene {
   /** How many corners the game cuts into triangles for it at `t`. */
   corners: (t: number, plain?: boolean) => number;
 }
+/** How far a court's floor tilts: what the battle's rig draws them at. */
+const COURT_FLAT = WORLD_ART.groundY;
 const asG = (r: ReturnType<typeof recorder>) => r.g as unknown as Graphics;
 const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
   ([id, d]) => ({
@@ -41,35 +47,70 @@ const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
     at: (t, plain) => {
       const under = recorder(),
         front = recorder();
-      d.draw(asG(under), 0, 0, 1, t, asG(front), 0.375, plain);
+      d.draw(asG(under), 0, 0, 1, t, asG(front), COURT_FLAT, plain);
       return { under, front };
     },
     corners: (t, plain) => {
       const { g, corners } = cornerCounter();
-      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, 0.375, plain);
+      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, COURT_FLAT, plain);
       return corners();
     },
   }),
 );
-const victories: Scene[] = Object.entries(SIGNATURE_VICTORIES).map(
-  ([id, d]) => ({
-    id,
-    length: d.length,
-    still: d.still,
-    at: (t, plain) => {
-      const under = recorder();
-      d.draw(asG(under), 0, 0, 1, t, 0.375, plain);
-      return { under, front: recorder() };
-    },
-    corners: (t, plain) => {
-      const { g, corners } = cornerCounter();
-      d.draw(g as Graphics, 0, 0, 1, t, 0.375, plain);
-      return corners();
-    },
-  }),
-);
-const KINDS = { entrances, victories };
-const ALL = [...entrances, ...victories];
+/** The victories sold on their own, and those a Legendary skin brings. */
+const VICTORIES = { ...SIGNATURE_VICTORIES, ...LEGEND_VICTORIES };
+const victories: Scene[] = Object.entries(VICTORIES).map(([id, d]) => ({
+  id,
+  length: d.length,
+  still: d.still,
+  at: (t, plain) => {
+    const under = recorder();
+    d.draw(asG(under), 0, 0, 1, t, COURT_FLAT, plain);
+    return { under, front: recorder() };
+  },
+  corners: (t, plain) => {
+    const { g, corners } = cornerCounter();
+    d.draw(g as Graphics, 0, 0, 1, t, COURT_FLAT, plain);
+    return corners();
+  },
+}));
+/** The Mythicals' own, one champion of each: the rest differ in colour (and
+ *  the Void Knights in their crest). */
+const MYTHICALS = {
+  "void-knight": "voltkit-stormcrown",
+  goldmend: "voltkit-goldmend",
+};
+const mythic = (slot: "entrance" | "victory"): Scene[] =>
+  Object.entries(MYTHICALS).map(([id, skin]) => {
+    const d = mythicScene(slot, SKIN_ART[skin])!;
+    return {
+      id: `${id}-${slot}`,
+      length: d.length,
+      still: d.still,
+      // The moon jar closes over its own fighter: judged as one drawing.
+      at: (t, plain = false) => {
+        const under = recorder();
+        d.draw(asG(under), asG(under), t, COURT_FLAT, plain);
+        return { under, front: recorder() };
+      },
+      corners: (t, plain = false) => {
+        const { g, corners } = cornerCounter();
+        d.draw(g as Graphics, g as Graphics, t, COURT_FLAT, plain);
+        return corners();
+      },
+    };
+  });
+const KINDS = {
+  entrances: [...entrances, ...mythic("entrance")],
+  victories: [...victories, ...mythic("victory")],
+};
+const ALL = Object.values(KINDS).flat();
+const tierOf = (id: string) =>
+  id in LEGEND_VICTORIES
+    ? "legendary"
+    : Object.keys(MYTHICALS).some((m) => id.startsWith(m))
+      ? "mythic"
+      : cosmeticTier(id);
 
 /** The most room each tier may take, so eight at once stay apart. */
 const ROOM = {
@@ -87,26 +128,42 @@ const CORNERS = { high: 6000, low: 4000 };
 /** Drops, sparks and soft edges may pass the room by this much. */
 const SPARE = 1.12;
 
-/** Which cells of a grid round the fighter a scene draws in, over its life. */
+/** Fainter than this is a glow or a shade: light in the air, not a shape. */
+const SHAPE = 0.2;
+type Cells = Set<string>;
+/**
+ * Which cells of a grid round the fighter a scene draws in, over its life:
+ * `all` it paints, and its `solid` shapes alone.
+ */
 function silhouette(scene: Scene) {
-  const cells = new Set<string>();
-  for (const share of [0.15, 0.3, 0.45, 0.6]) {
-    const { under } = scene.at(scene.length * share);
-    for (const [x, y] of under.points())
-      cells.add(`${share}:${Math.round(x / 12)}:${Math.round(y / 12)}`);
-  }
-  return cells;
+  const all: Cells = new Set(),
+    solid: Cells = new Set();
+  for (const share of [0.15, 0.3, 0.45, 0.6])
+    for (const [x, y, alpha] of scene.at(scene.length * share).under.points()) {
+      const cell = `${share}:${Math.round(x / 12)}:${Math.round(y / 12)}`;
+      all.add(cell);
+      if (alpha > SHAPE) solid.add(cell);
+    }
+  return { all, solid };
 }
-const alike = (a: Set<string>, b: Set<string>) => {
+const overlap = (a: Cells, b: Cells) => {
   const both = [...a].filter((c) => b.has(c)).length;
   return both / (a.size + b.size - both);
 };
+/**
+ * How alike two scenes are, 0 to 1. A copy matches with its glows and
+ * without; two wide glows over different shapes match in the glow alone.
+ */
+const alike = (
+  a: ReturnType<typeof silhouette>,
+  b: ReturnType<typeof silhouette>,
+) => Math.min(overlap(a.all, b.all), overlap(a.solid, b.solid));
 
 describe("signature effects", () => {
   it.each(ALL.map((s) => [s.id, s] as const))(
     "%s keeps to its tier's room, and in front only on the floor",
     (id, scene) => {
-      const room = ROOM[cosmeticTier(id) as keyof typeof ROOM];
+      const room = ROOM[tierOf(id) as keyof typeof ROOM];
       expect(room, `${id}: a tier`).toBeTruthy();
       const under = { minX: 0, maxX: 0, minY: 0 };
       for (let t = 0; t <= scene.length; t += 0.04) {
@@ -168,7 +225,7 @@ describe("signature effects", () => {
     },
   );
 
-  it.each(Object.entries(SIGNATURE_VICTORIES))(
+  it.each(Object.entries(VICTORIES))(
     "%s fits its thumbnail's frame at every moment",
     (_id, { length, reach, draw }) => {
       const r = recorder();
@@ -189,7 +246,7 @@ describe("signature effects", () => {
       );
       expect(emitted, id).toEqual([]);
     }
-    for (const { id } of victories) {
+    for (const id of Object.keys(SIGNATURE_VICTORIES)) {
       const emitted: unknown[] = [];
       for (let t = 0; t < 3; t += 0.05)
         drawCollectionVictory(
@@ -218,6 +275,51 @@ describe("signature effects", () => {
           `${a.id} and ${b.id} fill the same space the same way`,
         ).toBeLessThan(0.5);
   });
+
+  /** At least this much larger than the largest Legendary's: a difference
+   *  seen at a glance. */
+  const GRANDER = 1.25;
+  // Owner, 25 Dec 2026: a Mythical's were "dù đẹp nhưng chưa hoành tráng hơn
+  // legendary". Its great moment fills more of the picture than any
+  // Legendary's of its kind, worn or a skin's own.
+  it.each(["entrance", "victory"] as const)(
+    "a Mythical's %s is grander than every Legendary's",
+    (slot) => {
+      const worn = Object.entries(SIGNATURE_ENTRANCES).map(
+          ([id, { length, draw }]) => ({
+            id,
+            length,
+            draw: (g: Graphics, t: number) =>
+              draw(g, 0, 0, 1, t, g, COURT_FLAT, false),
+          }),
+        ),
+        won = Object.entries(VICTORIES).map(([id, { length, draw }]) => ({
+          id,
+          length,
+          draw: (g: Graphics, t: number) =>
+            draw(g, 0, 0, 1, t, COURT_FLAT, false),
+        })),
+        area = ({ length, draw }: (typeof worn)[number]) =>
+          grandest(length, (g, t) => draw(g as unknown as Graphics, t)).area,
+        legendary = Math.max(
+          ...(slot === "entrance" ? worn : won)
+            .filter(({ id }) => tierOf(id) === "legendary")
+            .map(area),
+        );
+      expect(legendary).toBeGreaterThan(10_000);
+      for (const skin of Object.values(MYTHICALS)) {
+        const { length, draw } = mythicScene(slot, SKIN_ART[skin])!;
+        expect(
+          area({
+            id: skin,
+            length,
+            draw: (g, t) => draw(g, g, t, COURT_FLAT, false),
+          }),
+          `${skin}'s ${slot}`,
+        ).toBeGreaterThan(legendary * GRANDER);
+      }
+    },
+  );
 
   it("would catch two scenes drawn by one recipe", () => {
     const one = silhouette(entrances[0]);

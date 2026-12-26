@@ -16,7 +16,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.open": "Abierto",
   "lobby.party.open.hint":
     "Tus amigos entran directo desde su lista de Amigos.",
-  "lobby.party.ask": "Preguntar",
+  "lobby.party.ask": "Con solicitud",
   "lobby.party.ask.hint":
     "Tus amigos piden entrar; cualquiera del grupo puede aceptar.",
   "lobby.party.closed": "Solo invitación",
@@ -74,7 +74,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.unlock.plaza.locked": "La Plaza desde Nv {level}",
   "lobby.unlock.shop.name": "La Tienda",
   "lobby.unlock.shop.text":
-    "Gasta tus monedas en aspectos y estilos para tus luchadores.",
+    "Gasta tus monedas en skins y estilos para tus luchadores.",
   "lobby.unlock.shop.locked": "La Tienda desde Nv {level}",
   "lobby.unlock.ranks.name": "Rangos",
   "lobby.unlock.ranks.text":

@@ -15,6 +15,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/stats/stats.css" />
     <link rel="stylesheet" href="/backdrop.css" />
     <script src="/backdrop.js" defer></script>
     <script src="/config.js"></script>
@@ -81,21 +82,41 @@
         </div>
 
         <div class="stats-tiles">
-          <div class="acct-card stats-tile">
-            <p class="eyebrow">Visitors today</p>
+          <div class="acct-card stats-tile" data-metric="today">
+            <p class="stats-label">
+              <span class="st-icon" data-icon="sun"></span>
+              <span>Visitors today</span>
+            </p>
             <p class="stats-num" id="st-today">0</p>
+            <p class="acct-sub stats-tile-note" id="st-today-note"></p>
           </div>
-          <div class="acct-card stats-tile">
-            <p class="eyebrow" id="st-visitors-label">Visitors</p>
+          <div class="acct-card stats-tile" data-metric="visitors">
+            <p class="stats-label">
+              <span class="st-icon" data-icon="people"></span>
+              <span>Visitors</span>
+            </p>
             <p class="stats-num" id="st-visitors">0</p>
+            <p class="acct-sub stats-tile-note" id="st-visitors-note"></p>
           </div>
-          <div class="acct-card stats-tile">
-            <p class="eyebrow" id="st-views-label">Page views</p>
+          <div class="acct-card stats-tile" data-metric="views">
+            <p class="stats-label">
+              <span class="st-icon" data-icon="eye"></span>
+              <span>Page views</span>
+            </p>
             <p class="stats-num" id="st-views">0</p>
+            <p class="acct-sub stats-tile-note" id="st-views-note"></p>
+          </div>
+          <div class="acct-card stats-tile" data-metric="game">
+            <p class="stats-label">
+              <span class="st-icon" data-icon="phone"></span>
+              <span>To the App Store</span>
+            </p>
+            <p class="stats-num" id="st-store">0</p>
+            <p class="acct-sub stats-tile-note" id="st-store-note"></p>
           </div>
         </div>
 
-        <section class="acct-card">
+        <section class="acct-card" data-metric="visitors">
           <h2>Visitors a day</h2>
           <div class="stats-chart" id="st-chart"></div>
           <p class="acct-sub stats-foot" id="st-since"></p>
@@ -103,21 +124,24 @@
 
         <div class="stats-lists">
           <section class="acct-card">
-            <h2>Pages</h2>
-            <table class="stats-table" id="st-pages"></table>
+            <h2>Where they came from</h2>
+            <div class="st-split" id="st-split"></div>
+            <table class="stats-table" id="st-sources"></table>
           </section>
           <section class="acct-card">
-            <h2>Where they came from</h2>
-            <table class="stats-table" id="st-sources"></table>
+            <h2>Pages they opened</h2>
+            <table class="stats-table" id="st-pages"></table>
           </section>
         </div>
 
         <p class="acct-sub stats-note">
           A visitor counts once a day per browser (a phone and a laptop count
-          twice), from their first tap, click or key. Search engines, AI
-          assistants, link previews and the devices you open this page on aren't
-          counted. Days are Pacific time. Counts only: no cookies, IP addresses
-          or accounts are kept.
+          twice), on the first page they open that day, from their first tap,
+          click or key. “To the App Store” counts taps on the App Store buttons
+          and opens of the /iphone/ link. Search engines, AI assistants, link
+          previews and the devices you open this page on aren't counted. Days
+          are Pacific time. Counts only: no cookies, IP addresses or accounts
+          are kept.
         </p>
       </div>
     </main>

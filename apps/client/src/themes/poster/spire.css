@@ -40,6 +40,23 @@
   > .ui-kicker {
   color: var(--ink);
 }
+/* A story stage's name stands under its chapter's line: room for the marks
+   on its capitals (Vietnamese Ế, Spanish Á). */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  .rc-card.is-briefing.is-story
+  .rc-head
+  > .ui-title {
+  margin-top: 6px;
+}
+/* Its button alone, with no note beside it: in the middle, as on a phone
+   (match-sheet.css). A Keeper's briefing has its note, which fills the row. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .rc-card.is-briefing.is-story
+  .rc-foot {
+  justify-content: center;
+}
 /* Results: the first-clear coins and blessings as an ink strip. */
 :root[data-ui="poster"] #arena-overlay .spire-rewards {
   border: 0;

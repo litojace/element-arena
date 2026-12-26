@@ -21,6 +21,7 @@ import {
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import {
+  DRAWN_ENTRANCES,
   drawCollectionAura,
   drawCollectionVictory,
   playCollectionEntrance,
@@ -109,35 +110,42 @@ describe("champion skin art", () => {
     }
   });
 
-  it("draws every skin in every facing as well-formed SVG with its own palette", () => {
-    for (const s of CHAMPION_SKINS)
-      for (const dir of DIRS)
-        for (const stage of isMythicArt(SKIN_ART[s.id]) ||
-        SKIN_ART[s.id].stageAccessories?.length
-          ? [1, 2, 3]
-          : [1]) {
-          const svg = creatureSvg(
-            s.champion,
-            dir,
-            undefined,
-            undefined,
-            "normal",
-            { skin: s.id, stage },
-          );
-          expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
-            /NaN|undefined|Infinity/,
-          );
-          expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
-          expect(svg).toContain(
-            `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
-          );
-          // Every mask or filter id is defined once per drawing.
-          const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-          expect(new Set(defined).size).toBe(defined.length);
-          for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
-            expect(defined, `${s.id} ${dir}`).toContain(ref);
-        }
-  });
+  // A test for each champion: all in one took 5.2 of its 10 s on a slow
+  // runner (25 Dec).
+  it.each(ids)(
+    "draws every skin of %s in every facing as well-formed SVG with its own palette",
+    (champion) => {
+      for (const s of CHAMPION_SKINS.filter((s) => s.champion === champion))
+        for (const dir of DIRS)
+          for (const stage of isMythicArt(SKIN_ART[s.id]) ||
+          SKIN_ART[s.id].stageAccessories?.length
+            ? [1, 2, 3]
+            : [1]) {
+            const svg = creatureSvg(
+              s.champion,
+              dir,
+              undefined,
+              undefined,
+              "normal",
+              { skin: s.id, stage },
+            );
+            expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
+              /NaN|undefined|Infinity/,
+            );
+            expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
+            expect(svg).toContain(
+              `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
+            );
+            // Every mask or filter id is defined once per drawing.
+            const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map(
+              (m) => m[1],
+            );
+            expect(new Set(defined).size).toBe(defined.length);
+            for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+              expect(defined, `${s.id} ${dir}`).toContain(ref);
+          }
+    },
+  );
 
   it("recolours Pyranda's markings with a skin and keeps them without one", () => {
     expect(PYRANDA_BASE).toEqual({
@@ -382,7 +390,7 @@ describe("raid cosmetics", () => {
   const css = readFileSync("apps/client/src/style.css", "utf8");
   const bossFrames = readFileSync("apps/client/src/boss-frames.css", "utf8");
   /** Grumblecrag's originals are drawn by the rig and main.ts directly. */
-  const special = ["mountain-aura", "mountainborn", "rockslide-flex"];
+  const special = ["mountain-aura", "rockslide-flex"];
   it("every raid reward in an appearance slot is drawn somewhere", async () => {
     const { RAID_REWARDS } = await import("../../packages/shared/src/raid");
     for (const r of RAID_REWARDS) {
@@ -395,7 +403,9 @@ describe("raid cosmetics", () => {
         expect(drawCollectionAura(g, r.id, 0, 0, 1000, false), r.id).toBe(true);
       if (r.slot === "entrance") {
         expect(playCollectionEntrance(emit, r.id, 0, 0, 1), r.id).toBe(true);
-        expect(emitted.length).toBeGreaterThan(0);
+        // Drawn whole: no shared burst on top of it.
+        expect(DRAWN_ENTRANCES[r.id], r.id).toBeTruthy();
+        expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
         expect(
@@ -414,15 +424,17 @@ describe("raid cosmetics", () => {
           ),
           r.id,
         ).toBe(true);
-      // Boss frames are drawn as their own SVG ring and ornament (picture
-      // files in src/frames/, scripts/frame-files.mjs).
+      // Boss frames draw a ring of their own SVG pictures at every star level
+      // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {
-        expect(bossFrames, r.id).toMatch(
-          new RegExp(
-            `\\[data-cosmetic="${r.id}"\\]::before \\{\\s*background-image: url\\("\\./frames/boss-${r.id}-ring\\.svg"\\)`,
-          ),
-        );
-        expect(bossFrames, r.id).toContain(`[data-cosmetic="${r.id}"]::after`);
+        for (const level of ["", 1, 2, 3, 4, 5].map((stars) =>
+          stars ? `\\[data-frame-stars="${stars}"\\]` : "",
+        ))
+          expect(bossFrames, `${r.id}${level}`).toMatch(
+            new RegExp(
+              `\\[data-cosmetic="${r.id}"\\]${level}::before \\{\\s*background-image:\\s*url\\("\\./frames/boss-${r.id}-`,
+            ),
+          );
       } else expect(css, r.id).toContain(`[data-cosmetic="${r.id}"]`);
     }
   });

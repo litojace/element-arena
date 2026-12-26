@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
+import { smoothstep } from "../../animation/fade-curves";
 
 /**
  * Tools the signature effects are drawn with (docs/signature-effects.md):
@@ -19,13 +20,29 @@ export interface Stage {
   x: number;
   floor: number;
   u: number;
+  /** The fighter's own scale, whatever size the scene is drawn at. */
+  sc: number;
   at: (p: Pt) => Pt;
 }
 export function stageAt(x: number, y: number, sc: number, size = 1): Stage {
   const floor = y + WORLD_ART.fighterFeet * sc,
     u = sc * size;
-  return { x, floor, u, at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }) };
+  return {
+    x,
+    floor,
+    u,
+    sc,
+    at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }),
+  };
 }
+
+/** A thing's own space: turned by `a` (clockwise), its middle at `o`. */
+export const turned =
+  (o: Pt, a: number, size = 1) =>
+  (x: number, y: number): Pt => ({
+    x: o.x + (x * Math.cos(a) - y * Math.sin(a)) * size,
+    y: o.y + (x * Math.sin(a) + y * Math.cos(a)) * size,
+  });
 
 /** A point `k` (0 to 1) of the way along the smooth line through `line`. */
 export function curveAt(line: Pt[], k: number): Pt {
@@ -69,6 +86,26 @@ export function limb(line: Pt[], half: (k: number) => number, n = 12): Pt[] {
       cut.map((c) => ({ x: c.p.x + c.nx * way, y: c.p.y + c.ny * way }));
   return [...side(1), ...side(-1).reverse()];
 }
+
+/** The outline of a line drawn `half(k)` wide to each side, `k` along it. */
+export function ribbon(pts: Pt[], half: (k: number) => number): Pt[] {
+  const last = pts.length - 1,
+    side = (way: number) =>
+      pts.map((p, i) => {
+        const a = pts[Math.max(0, i - 1)],
+          b = pts[Math.min(last, i + 1)],
+          l = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+          w = half(i / last) * way;
+        return {
+          x: p.x + ((b.y - a.y) / l) * w,
+          y: p.y - ((b.x - a.x) / l) * w,
+        };
+      });
+  return [...side(1), ...side(-1).reverse()];
+}
+/** A line `wide` that runs out to a point at both ends, over `ends` of it. */
+export const tapered = (pts: Pt[], wide: number, ends = 0.14): Pt[] =>
+  ribbon(pts, (k) => (wide / 2) * smoothstep(0, ends, Math.min(k, 1 - k)));
 
 /** A solid shape with its ink outline round it, `line` wide outside it. */
 export function solidShape(
@@ -189,6 +226,62 @@ export const disc = (g: G, x: number, y: number, r: number) =>
     r * 2,
     Math.round(Math.min(30, 7 + 0.9 * Math.abs(r))),
   );
+
+/** Points along an ellipse round `c`, from angle `a0` to `a1`. */
+export const arc = (
+  c: Pt,
+  w: number,
+  h: number,
+  a0: number,
+  a1: number,
+  n = 10,
+): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / n;
+    return { x: c.x + Math.cos(a) * w, y: c.y + Math.sin(a) * h };
+  });
+
+/** The part of a closed shape above the level line at `y` on the screen. */
+export function above(pts: Pt[], y: number): Pt[] {
+  return pts.flatMap((p, i) => {
+    const q = pts[(i + 1) % pts.length],
+      cross = { x: p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y || 1), y };
+    if (p.y <= y) return q.y <= y ? [p] : [p, cross];
+    return q.y <= y ? [cross] : [];
+  });
+}
+/**
+ * A pen for a thing that stands in water, ink or cloud up to `y` on the
+ * screen: what is under the surface isn't drawn.
+ */
+export function outOf(g: G, y: number) {
+  const fill = (pts: Pt[], tone: number, alpha = 1) => {
+    const seen = above(pts, y);
+    if (seen.length > 2) g.fillStyle(tone, alpha).fillPoints(seen, true);
+  };
+  return {
+    fill,
+    solid: (pts: Pt[], tone: number, ink: number, line: number) => {
+      const seen = above(pts, y);
+      if (seen.length > 2) solidShape(g, seen, tone, ink, line);
+    },
+    line: (pts: Pt[], wide: number, tone: number, alpha = 1) => {
+      const seen = pts.filter((p) => p.y <= y);
+      if (seen.length > 1) g.lineStyle(wide, tone, alpha).strokePoints(seen);
+    },
+    spot: (p: Pt, r: number, tone: number, alpha = 1) =>
+      fill(
+        Array.from({ length: 14 }, (_, i) => ({
+          x: p.x + Math.cos((i * TAU) / 14) * r,
+          y: p.y + Math.sin((i * TAU) / 14) * r,
+        })),
+        tone,
+        alpha,
+      ),
+    seen: (p: Pt) => p.y <= y,
+  };
+}
+export type Pen = ReturnType<typeof outOf>;
 
 /**
  * A closed billowing outline round (0, 0), as a cloud's: a few broad swells

@@ -35,6 +35,17 @@
   background: var(--ink-1);
 }
 
+/* The Journey couldn't load: the line, and Try again at its end. */
+:root[data-ui="poster"] .journey-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+:root[data-ui="poster"] .journey-notice > .ui-btn {
+  flex: none;
+}
+
 /* Match history: a row is ink with the result's colour as its left edge
    (it keeps that edge from match-history.css); "Victory" or "Defeat" in
    words says the rest. The whole row was washed in the result's colour. */

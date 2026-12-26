@@ -76,14 +76,20 @@ export function registerPlazaHandlers(
     );
     if (!parsed.success) return fail(cb, "Choose a fighter first.");
     const me = account()!;
-    const visitor = plaza.join(socket.id, me.id, {
-      name: me.displayName,
-      title: me.title ?? null,
-      titleColor: me.titleColor ?? null,
-      level: null,
-      character: parsed.data,
-      skin: null,
-    });
+    const visitor = plaza.join(
+      socket.id,
+      me.id,
+      {
+        name: me.displayName,
+        title: me.title ?? null,
+        titleColor: me.titleColor ?? null,
+        level: null,
+        character: parsed.data,
+        skin: null,
+      },
+      Date.now(),
+      (data as { ball?: unknown }).ball,
+    );
     reply(cb, { ok: true, plaza: visitor.plaza, me: visitor.profile.id });
     const orbs = plaza.orbsFor(socket.id);
     if (orbs) socket.emit("plaza-orbs", orbs);
@@ -144,6 +150,17 @@ export function registerPlazaHandlers(
       t?: unknown;
     } | null;
     plaza.dash(socket.id, d?.dx, d?.dy, { s: d?.s, t: d?.t });
+  });
+  // A KICK at the pitch, the way the browser shot (plaza-ball.ts).
+  socket.on("plaza-kick", (data: unknown) => {
+    if (!allowed(10)) return;
+    const d = data as {
+      dx?: unknown;
+      dy?: unknown;
+      s?: unknown;
+      t?: unknown;
+    } | null;
+    plaza.kick(socket.id, d?.dx, d?.dy, { s: d?.s, t: d?.t });
   });
   // The browser tripped you over a hurdle (PLAZA_HURDLE): when, and the
   // stumbling still to go (`g`: in the step that starts then).

@@ -1,4 +1,5 @@
-import type { RaidRite } from "../../../packages/shared/src/raid";
+import { riteValue, type RaidRite } from "../../../packages/shared/src/raid";
+import { meters } from "../../../packages/shared/src/units";
 import { translated } from "./i18n";
 
 // Filled pictograms connect an action to its result. The small characters mean
@@ -147,8 +148,8 @@ const buffs: Record<
   },
   polished: {
     art: `<circle cx="17" cy="28" r="12" fill="#ffe9a6" stroke="#b3994e"/>${ally(33, 68, 0.85)}<path d="m20 32 15 26 40-16" stroke="#ffe9a6" stroke-width="4" fill="none"/><path d="m113 8 39 43-39 53-39-53Z" fill="#4c7682" stroke="#b7f2fa"/><path d="m104 18 9 8 9-8" stroke-opacity=".6"/>`,
-    value: "+60",
-    unit: "relay range (px)",
+    value: `+${meters(riteValue("polished", 1))}`,
+    unit: "relay range",
     trigger: "Carry sunlight without burning",
   },
   lucid: {

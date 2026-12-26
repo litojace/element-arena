@@ -23,6 +23,9 @@ export interface FawnAtlas {
   cells: Map<string, Cell>;
 }
 
+/** A painted stage before a scene has it. */
+export type PaintedStage = FawnAtlas & { canvas: HTMLCanvasElement };
+
 /** The atlas's texture key for a stage at a resolution. */
 export const atlasKey = (stage: Stage, q: number) => `fawnfare-${stage}-q${q}`;
 
@@ -55,7 +58,7 @@ export function paintFawnAtlas(
   }
   const known = pending.get(key);
   if (known) return known;
-  const job = paint(stage, q).then(({ canvas, cells }) => {
+  const job = paintStage(stage, q).then(({ canvas, cells }) => {
     const texture = scene.textures.exists(key)
       ? scene.textures.get(key)
       : addCanvasTexture(scene.textures, key, canvas);
@@ -96,7 +99,10 @@ function measure(defs: string, pieces: { frame: string; svg: string }[]) {
 }
 
 /** Measure, pack and paint a stage's pieces into one canvas. */
-async function paint(stage: Stage, q: number) {
+export async function paintStage(
+  stage: Stage,
+  q: number,
+): Promise<PaintedStage> {
   const art = stageArt(stage);
   const boxes = measure(art.defs, art.pieces);
   const { cells, width, height } = packCells(boxes, q);
@@ -122,7 +128,7 @@ async function paint(stage: Stage, q: number) {
     if (!ctx)
       throw Error(`fawnfare atlas: no 2D context for ${width}×${height} px`);
     ctx.drawImage(image, 0, 0);
-    return { canvas, cells: byFrame };
+    return { key: atlasKey(stage, q), q, canvas, cells: byFrame };
   } finally {
     URL.revokeObjectURL(url);
   }

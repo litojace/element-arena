@@ -1,5 +1,4 @@
 import { DRAWN_ENTRANCES, playCollectionEntrance } from "./collection-fx";
-import { rigEntrance } from "./rig-piece-fx";
 import type { FxParticle } from "./skin-fx";
 
 /**
@@ -24,8 +23,7 @@ function longestParticle(id: string): number {
   };
   // A few bursts, since lives are random within a range.
   for (let i = 0; i < BURSTS_MEASURED; i++)
-    if (!playCollectionEntrance(measure, id, 0, 0, 1))
-      rigEntrance(measure, id, 0, 0);
+    playCollectionEntrance(measure, id, 0, 0, 1);
   return longest;
 }
 

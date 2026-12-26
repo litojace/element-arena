@@ -66,11 +66,11 @@ const lines: Lines<typeof players> = {
   "players.honors.from.one": "{n} lượt khen từ GG sau trận",
   "players.honors.from.other": "{n} lượt khen từ GG sau trận",
   "players.rivals.title": "Kình địch",
-  "players.rivals.beaten": "{name}: bạn {record}, đã hạ gục",
+  "players.rivals.beaten": "{name}: bạn {record}, đã hạ được",
   "players.rivals.open": "{name}: bạn {record}, thắng họ để nhận {coins} xu",
 
   "players.avatar": "Avatar",
-  "players.avatar.note": "Đây là bạn, chơi tướng nào cũng vậy · lưu ngay",
+  "players.avatar.note": "Đây là bạn, chơi tướng nào cũng vậy · tự lưu",
   "players.avatar.style": "Kiểu avatar",
   "players.avatar.style.soft-3d": "3D mềm",
   "players.avatar.style.anime-2d": "Anime 2D",
@@ -82,13 +82,13 @@ const lines: Lines<typeof players> = {
   "players.photo.note":
     "Ảnh tối đa 10 MB. Ai cũng thấy được; ảnh phạm luật sẽ bị gỡ.",
   "players.photo.change": "Đổi ảnh",
-  "players.photo.use": "Dùng ảnh tôi",
+  "players.photo.use": "Dùng ảnh của mình",
   "players.photo.choose": "Chọn ảnh",
   "players.photo.making": "Đang làm ảnh cho bạn…",
   "players.photo.on": "Đã đổi ảnh. Mọi người thấy liền nè.",
 
   "players.titles.title": "Danh hiệu",
-  "players.titles.note": "Chạm để đeo · lưu ngay",
+  "players.titles.note": "Chạm để đeo · tự lưu",
   "players.titles.none": "Không danh hiệu",
   "players.titles.empty":
     "Kiếm danh hiệu từ xếp hạng, raid, thành tựu và sự kiện. Có cái nào là hiện ở đây.",
@@ -170,7 +170,7 @@ const lines: Lines<typeof players> = {
   "players.friends.ago.yesterday": "Hôm qua",
   "players.friends.ago.d": "{n} ngày trước",
   "players.friends.status.match": "Đang trong trận",
-  "players.friends.status.matchAs": "Đang đánh với {fighter}",
+  "players.friends.status.matchAs": "Đang chơi {fighter}",
   "players.friends.status.roomOpen": "Trong phòng · vào được",
   "players.friends.status.room": "Trong phòng",
   "players.friends.status.practice": "Đang luyện tập",
@@ -199,7 +199,7 @@ const lines: Lines<typeof players> = {
   "players.friends.joinRoom": "Vào phòng của {name}",
   "players.friends.watch": "Xem",
   "players.friends.watchMatch": "Xem trận của {name}",
-  "players.friends.inParty": "Cùng đội",
+  "players.friends.inParty": "Cùng tổ đội",
   "players.friends.inYourRoom": "Cùng phòng",
   "players.friends.block": "Chặn",
   "players.friends.blockWho": "Chặn {name}",
@@ -296,7 +296,7 @@ const lines: Lines<typeof players> = {
     "Lên bậc mới còn được tặng một {shield}: lần thua đầu tiên đáng lẽ làm bạn rớt bậc sẽ giữ bạn lại ở nấc đầu của bậc đó.",
   "players.ranks.rules.shieldWord": "khiên",
   "players.ranks.rules.season":
-    "Mỗi tháng là một mùa. Cuối mùa bạn nhận huy hiệu tháng đó cho bậc cao nhất đã đạt, kèm xu: Spark {spark}, cao nhất Legend {legend}. Sau đó điểm mọi người kéo về một phần tư quãng đường tới 1000, mùa mới là đua lại từ đầu. Danh hiệu đã có vẫn giữ, cả cái cũ.",
+    "Mỗi tháng là một mùa. Cuối mùa bạn nhận huy hiệu tháng đó cho bậc cao nhất đã đạt, kèm xu: Spark {spark}, cao nhất Legend {legend}. Sau đó điểm của ai cũng được kéo lại gần 1000 thêm một phần tư khoảng cách, nên mùa mới là cuộc đua mới. Danh hiệu đã có vẫn giữ, cả cái cũ.",
   "players.ranks.shield": "Có khiên",
   "players.ranks.shield.more": "· đỡ một trận thua",
   "players.ranks.season.now":
@@ -312,11 +312,11 @@ const lines: Lines<typeof players> = {
   "players.cup.title": "Cúp Cuối Tuần",
   "players.cup.live": "Đang đấu · còn {time}",
   "players.cup.final": "Chốt bảng · đã trao thưởng",
-  "players.cup.next": "Golden Hour tới sau {time}",
+  "players.cup.next": "Giờ Vàng tới sau {time}",
   "players.cup.when":
-    "T6–CN, 6–9 giờ tối giờ Pacific (Golden Hour): trận nào với người cũng có điểm.",
+    "T6–CN, 6–9 giờ tối giờ Pacific (Giờ Vàng): trận nào với người cũng có điểm.",
   "players.cup.you.none":
-    "Chưa có điểm: đấu với người trong Golden Hour là lên bảng liền.",
+    "Chưa có điểm: đấu với người trong Giờ Vàng là lên bảng liền.",
   "players.cup.you.placing": "{points} điểm · đánh thêm {n} trận để có hạng",
   "players.cup.you.placed":
     "Bạn đang #{place} · {points} điểm · nhận {coins} xu",
@@ -341,7 +341,7 @@ const lines: Lines<typeof players> = {
   "players.cup.preview.reward": "Hạng 1 nhận",
   "players.cup.preview.how": "Cách có",
   "players.cup.preview.howText":
-    "Về nhất bảng cuối tuần: đấu người trong Golden Hour (T6–CN, 6–9 giờ tối giờ Pacific), từ {min} trận trở lên.",
+    "Về nhất bảng cuối tuần: đấu người trong Giờ Vàng (T6–CN, 6–9 giờ tối giờ Pacific), từ {min} trận trở lên.",
   "players.cup.preview.only": "Chỉ có ở đây",
   "players.cup.preview.onlyText":
     "Shop không bán: chỉ nhà vô địch Cúp mới đeo được. Vô địch lần nữa thì vẫn giữ đúng một khung nha.",
@@ -442,11 +442,11 @@ const lines: Lines<typeof players> = {
   "players.history.combos.one": "{n} combo",
   "players.history.combos.other": "{n} combo",
   "players.history.damageN": "{n} sát thương",
-  "players.history.dmg": "{n} dame",
+  "players.history.dmg": "{n} sát thương",
   "players.history.head.player": "Người chơi",
   "players.history.head.kos": "KO",
   "players.history.head.kosTitle": "Số đối thủ bị hạ gục",
-  "players.history.head.damage": "Dame",
+  "players.history.head.damage": "Sát thương",
   "players.history.head.damageTitle": "Sát thương gây ra",
   "players.history.head.combos": "Combo",
   "players.history.head.combosTitle": "Combo chiêu đã tung",

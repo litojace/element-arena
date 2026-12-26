@@ -592,6 +592,9 @@ for (const size of SIZES)
                 air: p.gait.air as number,
                 flight: p.gait.flight as number,
                 lift: p.lift as number,
+                // Its height with the bob held at its middle: two moments
+                // of a bob of 3.4 px can't be compared as they are.
+                height: p.gait.lift(0) as number,
                 rigged: !!p.rigged,
                 moving: !!p.moving,
                 trick: (p.trick ?? null) as string | null,
@@ -624,20 +627,20 @@ for (const size of SIZES)
         if (flies)
           await expect.poll(async () => (await pet())!.lift).toBeGreaterThan(3);
         else await expect.poll(async () => (await pet())!.lift).toBe(0);
-        // Its height standing, taken between its tricks: a pet does one of
-        // its own now and then, and a trick lifts it over its hover (8.0
-        // and 7.7 px on CI against a hover of 6.8 at most, so the flight
-        // after it, 5.3 px and right, read as lower: #1050).
+        // Its height standing, taken at rest. The harness glides you back
+        // from the last pet's short walk, and a flier rightly flies along
+        // (up to 8.3 px here, 7.2 on CI, 23 Dec, against a hover of 6.8 at
+        // most). A trick of its own lifts it too (#1050).
         let standing = NaN;
         await expect
           .poll(
             async () => {
               const now = (await pet())!;
-              if (now.trick) return false;
-              standing = now.lift;
+              if (now.trick || now.flight > 0.05) return false;
+              standing = now.height;
               return true;
             },
-            { message: `${species} between tricks`, timeout: 20_000 },
+            { message: `${species} at rest`, timeout: 20_000 },
           )
           .toBe(true);
         await snap(page, info, `plaza-pet-${species}-standing-${size.name}`);
@@ -655,7 +658,8 @@ for (const size of SIZES)
                 timeout: 10_000,
               })
               .toBeGreaterThan(0.9);
-            expect((await pet())!.lift).toBeGreaterThan(standing - 2);
+            // Hovering 5.1 px up at the bob's middle, flying 6.6 or more.
+            expect((await pet())!.height).toBeGreaterThan(standing + 1);
             // Off the ground: 6.8 px up (×0.85), bobbing ±1.7 px, so at
             // least about 4.6 px at air 0.9 in the bob's trough.
             expect((await pet())!.lift).toBeGreaterThan(3.5);

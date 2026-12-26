@@ -137,6 +137,7 @@ export function installFounderRoutes(
   /**
    * Grant a checked purchase, or say why it can't be. `caller` is the
    * signed-in player who sent it (null for a store notification).
+   * `firstTold`: their app hears of the purchase for the first time.
    */
   async function grant(
     purchase: VerifiedPurchase,
@@ -153,20 +154,50 @@ export function installFounderRoutes(
     if (!purchase.token)
       throw new AccountError(400, "This purchase isn't linked to an account.");
     const result = await s.grant(purchase, caller);
+    const firstTold = !!caller && (await tellBuyer(purchase, result, caller));
     log("arena-iap", {
       store: purchase.store,
       step: "grant",
       via,
       duplicate: result.duplicate,
       otherAccount: !!result.otherAccount,
+      ...(caller ? { firstTold } : {}),
       environment: purchase.environment,
     });
-    return result;
+    return { ...result, firstTold };
   }
-  /** What the player who sent a receipt is told about its grant. */
-  const reply = ({ otherAccount, ...grant }: StoreGrant): FounderGrant => {
-    if (otherAccount) throw new AccountError(409, OTHER_ACCOUNT_MESSAGE);
-    return grant;
+  /**
+   * Whether this receipt is the first the buyer's app brings of a purchase.
+   * Apple's notification often arrives before the app's own receipt, and
+   * the app thanks its player only for a pack that is new to it. The pack
+   * is granted by now: when this can't be asked, answer as the grant did
+   * rather than fail the purchase.
+   */
+  async function tellBuyer(
+    purchase: VerifiedPurchase,
+    result: StoreGrant,
+    caller: string,
+  ) {
+    if (result.otherAccount) return false;
+    try {
+      return await need(store).tell(purchase, caller);
+    } catch (error) {
+      log("arena-iap", {
+        store: purchase.store,
+        step: "tell-failed",
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return !result.duplicate;
+    }
+  }
+  /**
+   * What the player who sent a receipt is told about its grant. To the app,
+   * `duplicate` means "you were told before" (its one use is the thank-you),
+   * so a pack a notification granted is still new the first time.
+   */
+  const reply = (r: StoreGrant & { firstTold: boolean }): FounderGrant => {
+    if (r.otherAccount) throw new AccountError(409, OTHER_ACCOUNT_MESSAGE);
+    return { owned: r.owned, duplicate: !r.firstTold, balance: r.balance };
   };
   const checked = async <T>(work: Promise<T>, store: string) => {
     try {

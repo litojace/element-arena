@@ -478,7 +478,7 @@ describe("Prismatail attack fairness and champion tricks", () => {
       send(0.4, () => press(m));
       expect(m.angle - before).toBeCloseTo(Math.PI / 2);
     });
-    it("a quick second tap turns a second step once the first is done, and a third a third", () => {
+    it("a quick second tap turns a second step, and a third a third", () => {
       for (const taps of [2, 3]) {
         const { a, m, p } = beside("voltkit"),
           before = m.angle;
@@ -488,7 +488,6 @@ describe("Prismatail attack fairness and champion tricks", () => {
           a.submit(p, { ...press(m), aimX: 1200, basic: false });
           a.tick();
         }
-        expect(m.angle - before, "one step at a time").toBeCloseTo(Math.PI / 4);
         run(a, 1.2);
         expect(m.angle - before).toBeCloseTo((taps * Math.PI) / 4);
       }
@@ -514,6 +513,57 @@ describe("Prismatail attack fairness and champion tricks", () => {
       p.hp = CHARACTERS.voltkit.health;
       run(a, 1);
       expect(m.angle).toBe(before);
+    });
+    it("a stealthed raider's tap turns it and gives nobody away", () => {
+      const { a, m, p } = beside("voltkit"),
+        before = m.angle,
+        casts = p.basicAt;
+      p.statuses.push({
+        kind: "stealth",
+        until: a.time + 5,
+        nextTick: Infinity,
+      } as (typeof p.statuses)[number]);
+      a.turnMirror(p.id, { n: 1, mirror: 0, seq: p.ack });
+      a.tick();
+      expect(m.angle - before).toBeCloseTo(Math.PI / 4);
+      expect(p.basicAt).toBe(casts);
+      expect(p.statuses.some((s) => s.kind === "stealth")).toBe(true);
+    });
+    it("two raiders on one mirror: every tap is a step, 0.1 s apart", () => {
+      const { a, m } = beside("voltkit"),
+        first = a.heroes()[0],
+        before = m.angle;
+      a.players.push({ ...structuredClone(first), id: "friend" });
+      for (const id of [first.id, "friend"])
+        for (const n of [1, 2])
+          a.turnMirror(id, { n, mirror: 0, seq: first.ack });
+      const seen = [before];
+      for (let t = 0; t < 20; t++) {
+        a.tick();
+        seen.push(m.angle);
+      }
+      const at = seen.flatMap((v, i) => (i && v !== seen[i - 1] ? [i] : []));
+      expect(at).toHaveLength(4);
+      for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1]).toBe(3);
+    });
+    it("a stand-in still turns a mirror 0.4 s at a time", () => {
+      const a = setup(1),
+        m = a.raid.mirrors![0],
+        p = a.heroes()[0];
+      a.raid.mirrors!.forEach((mirror) => (mirror.angle = Math.PI));
+      a.bots.set(p.id, {} as never);
+      const at: number[] = [];
+      for (let t = 0; t < 30; t++) {
+        Object.assign(p, { x: m.x - 90, y: m.y });
+        a.time += 1 / 30;
+        p.lastInput = press(m);
+        const before = m.angle;
+        (a as any).basicPressed(p);
+        if (m.angle !== before) at.push(t);
+      }
+      expect(at.length).toBe(3);
+      for (let i = 1; i < at.length; i++)
+        expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(12);
     });
     it("a shot flies on past a mirror", () => {
       const { a, m } = beside("voltkit"),
@@ -832,8 +882,8 @@ it("renders every Prismatail appearance reward, with animated aura/victory geome
   drawCollectionAura(g, "halo-aura", 0, 0, 2000, false);
   expect(JSON.stringify(commands)).not.toBe(first);
   expect(playCollectionEntrance(emit, "sunburst", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(11);
-  // And it draws over the greeting (a sunbeam through a prism fans into rainbow beams: raid-entrance-fx.ts).
+  expect(emit).not.toHaveBeenCalled();
+  // It is all drawn, over the greeting (signature/prism-fan.ts).
   expect(drawCollectionEntrance(g, "sunburst", 0, 0, 1, 0.6)).toBe(true);
   expect(
     drawCollectionVictory(

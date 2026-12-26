@@ -1,6 +1,6 @@
+import type Phaser from "phaser";
 import { FOUNDER_PACK } from "../../../../packages/shared/src/founder-pack";
 import { auraTurn } from "./aura-turn";
-import { orbit, type Ctx, type G } from "./raid-aura-fx";
 import { sparkle } from "./skin-fx";
 
 /**
@@ -17,8 +17,7 @@ import { sparkle } from "./skin-fx";
  * `lavish` (the effects engine's switch: High and Medium): each gem draws a
  * short comet of light, the gem nearest the camera glints, and now and then
  * a gold glint rises from one. Low keeps the ring, the crown and the gems;
- * Reduce motion holds them still. These layers are its Legendary finish, in
- * place of the generic rarity flourish (OWN_FINISH, collection-fx.ts).
+ * Reduce motion holds them still. These layers are its Legendary finish.
  *
  * Lines and small shapes only, and a faint tint inside the ring, so skill
  * warnings on the floor read through it (tests/unit/founder-aura.test.ts).
@@ -61,6 +60,55 @@ export const frontGlint = (d: number) => smoothstep(1.12, 1.16, d);
  */
 export const risingGlint = (k: number) =>
   k <= 0 || k >= 1 ? 0 : smoothstep(0, 0.35, k) * (1 - k);
+
+type G = Phaser.GameObjects.Graphics;
+type Item = (
+  gg: G,
+  px: number,
+  py: number,
+  i: number,
+  a: number,
+  d: number,
+  f: number,
+) => void;
+
+/** What it is drawn on. */
+interface Ctx {
+  g: G;
+  front?: G;
+  x: number;
+  y: number;
+  /** Milliseconds; 0 when motion is reduced. */
+  t: number;
+  reduced: boolean;
+  flat: number;
+  lift: number;
+}
+/** `n` items round an ellipse `rx` wide, `up` higher than the aura's items. */
+function orbit(
+  c: Ctx,
+  n: number,
+  rx: number,
+  _legacySpeed: number,
+  up: number,
+  draw: Item,
+  phase = 0,
+) {
+  for (let i = 0; i < n; i++) {
+    // Every aura turns at one speed (aura-turn.ts).
+    const a = auraTurn(c.t) + (i / n) * TAU + phase;
+    const near = Math.sin(a);
+    draw(
+      c.front && near > 0 ? c.front : c.g,
+      c.x + Math.cos(a) * rx,
+      c.y - c.lift - up + near * rx * c.flat,
+      i,
+      a,
+      1 + 0.16 * near,
+      0.82 + 0.18 * near,
+    );
+  }
+}
 
 /** A small heart, point down, centred on (x, y). */
 function heart(g: G, x: number, y: number, s: number) {

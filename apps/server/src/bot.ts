@@ -1,6 +1,6 @@
 import {
   CHARACTERS,
-  maxHealth,
+  fullHealthOf,
   RULES,
   blankInput,
   blocked,
@@ -1153,12 +1153,12 @@ export class BotBrain {
         // A fighter the room asks bots to pick less (a story ally) is
         // considered only some of the time; the dice are thrown only then.
         const considered = foes.filter((p) => {
-          const w = arena.botTargetWeight(p);
+          const w = arena.botTargetWeight(p, me);
           return w >= 1 || this.random() < w;
         });
         for (const p of considered.length ? considered : foes) {
           const share =
-            p.hp / maxHealth(p.character, arena.mode, arena.players.length);
+            p.hp / fullHealthOf(p, arena.mode, arena.players.length);
           let cost =
             Math.hypot(p.x - me.x, p.y - me.y) * (0.5 + 0.5 * share) +
             (arena.lineClear(me, p) ? 0 : 200) +
@@ -1311,10 +1311,9 @@ export class BotBrain {
     const melee = basic.kind === "melee" || basic.kind === "cone";
     const dist = Math.hypot(target.x - me.x, target.y - me.y);
     const sight = arena.lineClear(me, target);
-    const hpRatio =
-        me.hp / maxHealth(me.character, arena.mode, arena.players.length),
+    const hpRatio = me.hp / fullHealthOf(me, arena.mode, arena.players.length),
       enemyRatio =
-        enemy.hp / maxHealth(enemy.character, arena.mode, arena.players.length);
+        enemy.hp / fullHealthOf(enemy, arena.mode, arena.players.length);
     const enemyDisabled = DISABLES.some((k) => arena.has(enemy, k));
     // ---- Threats: shots that will hit soon, and big wind-ups nearby.
     let threat: {
@@ -2642,7 +2641,7 @@ export class BotBrain {
     const mode = arena.mode === "raid" ? undefined : this.profile.orbs;
     if (!mode) return;
     const t = arena.time;
-    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    const full = fullHealthOf(me, arena.mode, arena.players.length);
     // Kept: until the orb is gone, it is healed enough, or the time is up.
     const kept =
       this.orbRun && arena.orbs.find((o) => o.id === this.orbRun!.id);
@@ -2701,7 +2700,7 @@ export class BotBrain {
         near = 0;
       for (const p of rivals) {
         const rd = Math.max(0, Math.hypot(orb.x - p.x, orb.y - p.y) - reach);
-        if (p.hp < maxHealth(p.character, arena.mode, arena.players.length))
+        if (p.hp < fullHealthOf(p, arena.mode, arena.players.length))
           race = Math.min(race, rd / CHARACTERS[p.character].speed);
         // A rival standing on the way (past the first steps, where the one
         // it is trading with stands anyway) makes it a worse way.
@@ -2856,7 +2855,7 @@ export class BotBrain {
     // A healing orb about to appear, at a spot it reaches well before its
     // rivals and lives to reach at the damage it is taking.
     const soon = arena.orbsComing();
-    const full = maxHealth(me.character, arena.mode, arena.players.length);
+    const full = fullHealthOf(me, arena.mode, arena.players.length);
     if (soon.kind === "heal" && soon.at - t < ORB_SOON)
       for (const spot of soon.spots) {
         const d = Math.hypot(spot.x - me.x, spot.y - me.y);
@@ -2970,7 +2969,7 @@ export class BotBrain {
   }
   /** Health left, as a share of the most this fighter can have. */
   private healthShare(arena: Arena, p: Fighter) {
-    return p.hp / maxHealth(p.character, arena.mode, arena.players.length);
+    return p.hp / fullHealthOf(p, arena.mode, arena.players.length);
   }
   /**
    * Warm Spring and Sunlink: the fighter on its side (itself included) most

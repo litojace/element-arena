@@ -1,0 +1,18 @@
+// What a Keeper's shipped art is made from (story/keeper-art/): its rig and
+// the files that one paints with. `paint.spec.ts` writes the hash beside the
+// pictures; tests/unit/keeper-art.test.ts fails when a drawing has changed
+// since, so a comic never shows an older Keeper than its raid.
+import { fileURLToPath } from "node:url";
+import { hashOf, paintedFrom } from "../paint-inputs.mjs";
+
+const SRC = "apps/client/src/";
+export const CLIENT_DIR = fileURLToPath(
+  new URL(`../../${SRC}`, import.meta.url),
+);
+export const PAINTED_DIR = `${CLIENT_DIR}story/keeper-art/painted/`;
+
+/** The files Keeper `id` is painted from: its rig's and its own drawings. */
+export const inputFiles = (id, rig) =>
+  paintedFrom([`${SRC}${rig}.ts`], { follow: [`${SRC}boss-${id}`] });
+export const inputsHash = (id, rig) => hashOf(inputFiles(id, rig));
+export const inputsNote = (id) => `${PAINTED_DIR}${id}.inputs.json`;

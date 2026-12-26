@@ -15,6 +15,10 @@ import {
   type RaidReceipt,
 } from "../../../packages/shared/src/raid.js";
 import type {
+  PartyWinAward,
+  PartyWinReceipt,
+} from "../../../packages/shared/src/party-wins.js";
+import type {
   SpireFloorReceipt,
   SpireFloorResult,
   SpireMember,
@@ -106,6 +110,7 @@ import {
   type Account,
   type MatchSummary,
   type OnlineList,
+  SUSPENDED_CODE,
 } from "../../../packages/shared/src/accounts.js";
 /** The newest database migration the server expects. */
 export const LATEST_MIGRATION = "20261120140000_match_history.sql";
@@ -128,6 +133,10 @@ export interface AccountProvider {
   recordRaid?(receipt: RaidReceipt): Promise<void>;
   /** The Spire: save one cleared floor (first-clear rewards once per player). */
   recordSpireFloor?(receipt: SpireFloorReceipt): Promise<SpireFloorResult>;
+  /** A win of a party of two or more: pays friends once a day and says why. */
+  recordPartyWin?(
+    receipt: PartyWinReceipt,
+  ): Promise<(PartyWinAward & { accountId: string })[]>;
   /** The Spire: each climber's checkpoint, highest floor and raid clears, before a climb. */
   spireStart?(accountIds: string[]): Promise<SpireMember[]>;
   /** Coins, missions and Mythic progress after a real match or raid. */
@@ -151,6 +160,11 @@ export interface AccountProvider {
   friendMessages?: FriendMessageStore;
   /** Devices to notify of friends' messages (migration 20261116100000). */
   pushDevices?: PushStore;
+  /**
+   * The sticker packs a player owns, by item id (stickers.ts; migration
+   * 20261223140000; service role). Fails (throws) until the migration runs.
+   */
+  stickerPacks?(playerId: string): Promise<string[]>;
   /** An honor after a match (migration 20261202130000): the receiver's
    *  honors after it, 0 when not given (a repeat, the day's cap). */
   giveHonor?(match: string, from: string, to: string): Promise<number>;
@@ -242,6 +256,8 @@ export class AccountError extends Error {
     public detail?: string,
     /** Already written to the log (by rpc()). */
     public logged = false,
+    /** For the game to act on, beside the words (SUSPENDED_CODE). */
+    public code?: string,
   ) {
     super(message);
   }
@@ -493,6 +509,15 @@ export function createAccountProvider(): AccountProvider {
       if (r.error) throw new Error(r.error.message);
       return r.data === true;
     },
+    async stickerPacks(playerId) {
+      const r = await admin().rpc("arena_sticker_packs", {
+        p_player: playerId,
+      });
+      if (r.error) throw new Error(r.error.message);
+      return Array.isArray(r.data)
+        ? r.data.filter((id): id is string => typeof id === "string")
+        : [];
+    },
     async avatarOf(playerId) {
       try {
         const result = await admin().rpc("arena_avatar_of", {
@@ -543,6 +568,22 @@ export function createAccountProvider(): AccountProvider {
         );
       const data = r.data as Partial<SpireFloorResult> | null;
       return { newClaims: data?.newClaims ?? [] };
+    },
+    async recordPartyWin(receipt) {
+      const r = await admin().rpc("arena_record_party_win", { p: receipt });
+      if (r.error)
+        throw new AccountError(
+          503,
+          "The party's win could not be stored.",
+          r.error.message,
+        );
+      return (
+        (
+          r.data as {
+            players?: (PartyWinAward & { accountId: string })[];
+          } | null
+        )?.players ?? []
+      );
     },
     async spireStart(accountIds) {
       const r = await admin().rpc("arena_spire_start", {
@@ -637,18 +678,32 @@ export const tourEndSchema = z
   })
   .strict()
   .refine((t) => t.reached <= t.steps, "More steps reached than shown.");
-export async function authorize(
+/** The account behind a login, suspended or not: authorize is for the rest. */
+async function signedIn(
   provider: AccountProvider,
   token: unknown,
-  admin = false,
 ): Promise<Account> {
   if (typeof token !== "string" || !token || token.length > 4096)
     throw new AccountError(401, "Please log in to play.");
   const account = await provider.authenticate(token);
   if (!account)
     throw new AccountError(401, "Your login expired. Please sign in again.");
+  return account;
+}
+export async function authorize(
+  provider: AccountProvider,
+  token: unknown,
+  admin = false,
+): Promise<Account> {
+  const account = await signedIn(provider, token);
   if (account.suspended)
-    throw new AccountError(403, "This game account is suspended.");
+    throw new AccountError(
+      403,
+      "This game account is suspended.",
+      undefined,
+      false,
+      SUSPENDED_CODE,
+    );
   if (admin && !account.isAdmin)
     throw new AccountError(403, "Admin access is required.");
   return account;
@@ -758,12 +813,16 @@ export function installAccountRoutes(
         token: string,
         account: Account,
       ) => Promise<void>,
+      /** Open to a suspended account too: deleting it, and nothing else. */
+      { suspendedToo = false } = {},
     ) =>
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const header = req.get("authorization") ?? "";
         const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-        const account = await authorize(provider, token, admin);
+        const account = suspendedToo
+          ? await signedIn(provider, token)
+          : await authorize(provider, token, admin);
         await action(req, res, token, account);
       } catch (error) {
         next(error);
@@ -1121,29 +1180,34 @@ export function installAccountRoutes(
   // database removes the login and everything that belongs to it; open
   // games drop the player once their login no longer checks out. A kept
   // Sign in with Apple token is revoked first (Apple's TN3194); if that
-  // fails the account is deleted anyway, as Apple asks.
+  // fails the account is deleted anyway, as Apple asks. A suspended player
+  // may do it too, by the same steps.
   app.post(
     "/api/account/delete",
-    route(false, async (req, res, token, account) => {
-      const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
-      if (account.isAdmin)
-        throw new AccountError(
-          403,
-          "Administrators cannot delete their own account here.",
-        );
-      if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
-        throw new AccountError(
-          409,
-          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
-        );
-      const appleRevoked = await revokeAppleFor(account.id);
-      const photo = await provider.photos?.pathOf(account.id);
-      await provider.rpc(token, "arena_delete_my_account", {});
-      // The picture's row went with the account; its file goes now.
-      if (photo) await provider.photos?.remove([photo]);
-      onPlayerChanged(account.id);
-      res.json({ ok: true, appleRevoked });
-    }),
+    route(
+      false,
+      async (req, res, token, account) => {
+        const { purchasesLost } = deleteMyAccountSchema.parse(req.body);
+        if (account.isAdmin)
+          throw new AccountError(
+            403,
+            "Administrators cannot delete their own account here.",
+          );
+        if (!purchasesLost && (await ownsPurchasesSafely(account.id)))
+          throw new AccountError(
+            409,
+            "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+          );
+        const appleRevoked = await revokeAppleFor(account.id);
+        const photo = await provider.photos?.pathOf(account.id);
+        await provider.rpc(token, "arena_delete_my_account", {});
+        // The picture's row went with the account; its file goes now.
+        if (photo) await provider.photos?.remove([photo]);
+        onPlayerChanged(account.id);
+        res.json({ ok: true, appleRevoked });
+      },
+      { suspendedToo: true },
+    ),
   );
   /** A database that can't say counts as no purchases: deletion is the player's right. */
   async function ownsPurchasesSafely(playerId: string) {
@@ -1421,6 +1485,13 @@ export function installAccountRoutes(
           p_slot: data.slot,
         }),
       });
+    }),
+  );
+  app.get(
+    "/api/party-wins",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await provider.rpc(token, "arena_party_state", {}));
     }),
   );
   app.get(

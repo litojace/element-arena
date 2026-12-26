@@ -52,6 +52,7 @@ import {
   ULT_SLOT,
   skillReady,
   basicInterval,
+  fullHealthOf,
   maxHealth,
   pvpHealth,
   advanceMovement,
@@ -94,8 +95,10 @@ import {
   SKILL_INPUT_BUFFER,
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
+import { practiceCourtFor, type PracticeCourt } from "./practice-court.js";
 import { projectileContact } from "./projectile-collision.js";
 import { planSpawns, rushGoalsFor } from "./spawns.js";
+import { isAnchored, isRaider } from "../../../packages/shared/src/raid.js";
 import { segmentClear } from "../../../packages/shared/src/raid-volley.js";
 /** Free-for-all starting corners (seat order), opposite corners first. */
 const FFA_SPAWNS = [
@@ -371,7 +374,8 @@ export class Arena {
   /** Rites: random source for offers. Seeded per room so bot replays repeat. */
   random: () => number;
   roundEndedAt = 0;
-  /** Arena for this match. Real rooms rotate (`rotateArenas`); tests stay on Classic. */
+  /** Arena for this match. Real rooms rotate (`rotateArenas`), practice has
+   * its own court (practice-court.ts); tests stay on Classic. */
   arenaId: ArenaId = "classic";
   rotateArenas = false;
   /** A court every match of this room plays instead (a story stage's). */
@@ -387,6 +391,8 @@ export class Arena {
   legacyCourts = false;
   /** Orb Rush goals this round when not `rushGoals(mode)` (free-for-all on a court). */
   courtGoals?: Vec[];
+  /** Solo practice's court and starting spots, chosen at each start. */
+  private practiceCourt?: PracticeCourt;
   /** The layout sent in the state, made once per match. */
   private courtSent?: CourtLayout;
   /** When the live round began: hazards and the shifting wall run from here. */
@@ -677,9 +683,11 @@ export class Arena {
         .filter((p) => !this.bots.has(p.id))
         .map((p) => this.courtsVersion(p.id)),
     );
-    if (this.fixedCourt) this.arenaId = this.fixedCourt;
+    this.practiceCourt = this.practice ? practiceCourtFor(version) : undefined;
+    if (this.practiceCourt) this.arenaId = this.practiceCourt.arena;
+    else if (this.fixedCourt) this.arenaId = this.fixedCourt;
     else if (this.rule("calm")) this.arenaId = "classic";
-    else if (this.rotateArenas && !this.practice) {
+    else if (this.rotateArenas) {
       // A random court each match from those every seat can draw, never
       // the one this room just played.
       this.arenaId = drawCourt(courtPool(version), this.lastCourt, this.random);
@@ -690,13 +698,14 @@ export class Arena {
     // The court it plays, legacy or not: a new build in a room with an old
     // one draws what the server plays; old builds ignore the key.
     const layout = this.layout();
-    this.courtSent = this.playsCourts()
-      ? {
-          obstacles: layout.obstacles,
-          hazards: layout.hazards,
-          ...(layout.shifting ? { shifting: layout.shifting } : {}),
-        }
-      : undefined;
+    this.courtSent =
+      this.playsCourts() || this.practiceCourt
+        ? {
+            obstacles: layout.obstacles,
+            hazards: layout.hazards,
+            ...(layout.shifting ? { shifting: layout.shifting } : {}),
+          }
+        : undefined;
     this.scores = Object.fromEntries(this.players.map((p) => [p.id, 0]));
     this.round = 1;
     this.winner = null;
@@ -729,11 +738,13 @@ export class Arena {
     this.start();
     this.phase = "playing";
     this.deadline = 0;
-    this.players[0].x = 650;
-    this.players[0].y = 180;
-    this.players[1].x = 950;
-    this.players[1].y = 180;
+    this.players.forEach((_, seat) => this.toPracticeSpot(seat));
     this.nextPracticeZone = this.time + 3;
+  }
+  /** Stand practice's fighter `seat` (0 you, 1 the target) where it starts. */
+  private toPracticeSpot(seat: number) {
+    const spot = this.practiceCourt?.spots[seat];
+    if (spot) Object.assign(this.players[seat], { x: spot.x, y: spot.y });
   }
   resetRound() {
     this.clearBufferedSkills();
@@ -798,7 +809,7 @@ export class Arena {
               y: this.mode === "teams" ? (index === 0 ? 330 : 570) : 450,
             });
       Object.assign(p, {
-        hp: p.out ? 0 : maxHealth(p.character, this.mode, this.players.length),
+        hp: p.out ? 0 : fullHealthOf(p, this.mode, this.players.length),
         x: spot.x,
         y: spot.y,
         vx: 0,
@@ -1099,6 +1110,8 @@ export class Arena {
     };
   }
   status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
+    // Nothing sticks to a body its room moves (Fawnfare).
+    if (p.body) return;
     // Underground, harmful statuses (and combo marks) can't reach it.
     if (this.burrowed(p) && (DEBUFFS.includes(kind) || kind === "mark")) return;
     // A walking mountain (Mountain Wake) can't be slowed.
@@ -1398,7 +1411,7 @@ export class Arena {
     if (pet === "mend" && target.hp > 0)
       this.heal(
         target,
-        maxHealth(target.character, this.mode, this.players.length) *
+        fullHealthOf(target, this.mode, this.players.length) *
           PET_POWERS.mend.heal,
         "pet-mend",
       );
@@ -1487,11 +1500,16 @@ export class Arena {
       move(target, dir.x * push, dir.y * push);
     }
   }
+  /** Give a fighter its own full health, times its champion's, and fill it. */
+  ownHealth(p: Fighter, scale: number) {
+    p.healthScale = scale;
+    p.hp = fullHealthOf(p, this.mode, this.players.length);
+  }
   /** Restore health (capped at full), counted in stats, shown as a heal event. */
   heal(p: Fighter, amount: number, abilityId?: string) {
     const before = p.hp;
     p.hp = Math.min(
-      maxHealth(p.character, this.mode, this.players.length),
+      fullHealthOf(p, this.mode, this.players.length),
       p.hp + amount,
     );
     const healed = p.hp - before;
@@ -1506,13 +1524,14 @@ export class Arena {
   /**
    * The chance a bot looking for a target considers this fighter (1: always).
    * Story allies are less (story/story-arena.ts), so foes go for the player.
+   * `by` is the bot that looks (a raid's boss doesn't say).
    */
-  botTargetWeight(_p: Fighter) {
+  botTargetWeight(_p: Fighter, _by?: Fighter) {
     return 1;
   }
-  /** Someone at the controls: not a bot, a boss or a Spire Echo. */
+  /** Someone at the controls: not a bot, a boss, a Spire Echo or a body. */
   isPerson(p: Fighter) {
-    return !this.bots.has(p.id) && !p.raidBoss && !p.echo;
+    return !this.bots.has(p.id) && isRaider(p);
   }
   /**
    * Is this fighter's pet power awake here? It must be powered (the server
@@ -1600,7 +1619,7 @@ export class Arena {
     const power = PETS[target.pet.species]?.power;
     if (!power) return undefined;
     const rule = PET_POWERS[power];
-    const health = maxHealth(target.character, this.mode, this.players.length);
+    const health = fullHealthOf(target, this.mode, this.players.length);
     if (dealt < health * PET_RULES.minHit) return undefined;
     if (power === "guard" && dealt < health * PET_POWERS.guard.heavy)
       return undefined;
@@ -2167,7 +2186,7 @@ export class Arena {
       type Option = { x: number; y: number; fighter?: Fighter; zone?: Zone };
       const options: Option[] = [
         ...enemies
-          .filter((e) => e.hp > 0 && !e.raidBoss && !this.has(e, "stealth"))
+          .filter((e) => e.hp > 0 && !isAnchored(e) && !this.has(e, "stealth"))
           .map((e): Option => ({ x: e.x, y: e.y, fighter: e })),
         ...this.zones
           .filter(
@@ -2289,7 +2308,7 @@ export class Arena {
         ? this.players.filter(
             (o) =>
               o !== p &&
-              !o.raidBoss &&
+              !isAnchored(o) &&
               this.teamOf(o) === team &&
               Math.hypot(o.x - p.x, o.y - p.y) <= a.range + this.hitRadius(o) &&
               this.lineClear(p, o),
@@ -2445,7 +2464,7 @@ export class Arena {
         born: this.time,
       });
       for (const q of this.players) {
-        if (q.hp <= 0 || q.out || q.raidBoss) continue;
+        if (q.hp <= 0 || q.out || isAnchored(q)) continue;
         const inside = Math.hypot(q.x - p.x, q.y - p.y) < R;
         q.statuses.push({
           kind: "cage",
@@ -2736,7 +2755,7 @@ export class Arena {
       if (a.heal) {
         const before = p.hp;
         p.hp = Math.min(
-          maxHealth(p.character, this.mode, this.players.length),
+          fullHealthOf(p, this.mode, this.players.length),
           p.hp + a.heal,
         );
         p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -2762,6 +2781,7 @@ export class Arena {
   }
   /** The court this match plays: as old builds know it in a legacy room. */
   layout(): CourtLayout {
+    if (this.practiceCourt) return this.practiceCourt.layout;
     return this.legacyCourts && isLegacyCourt(this.arenaId)
       ? LEGACY_ARENAS[this.arenaId]
       : ARENAS[this.arenaId];
@@ -2904,7 +2924,7 @@ export class Arena {
       const amount = a.heal! * (ally === owner ? (a.selfHeal ?? 1) : 1);
       const before = ally.hp;
       ally.hp = Math.min(
-        maxHealth(ally.character, this.mode, this.players.length),
+        fullHealthOf(ally, this.mode, this.players.length),
         ally.hp + amount,
       );
       const healed = ally.hp - before;
@@ -3061,7 +3081,7 @@ export class Arena {
       p.grab = undefined;
       return;
     }
-    if (target.raidBoss || this.has(target, "brace")) return;
+    if (isAnchored(target) || this.has(target, "brace")) return;
     const x = p.x + Math.cos(p.angle) * 62,
       y = p.y + Math.sin(p.angle) * 62;
     if (!blocked(x, y)) {
@@ -3080,7 +3100,7 @@ export class Arena {
     const dir = { x: Math.cos(p.angle), y: Math.sin(p.angle) };
     const from = { x: target.x, y: target.y };
     let slam = false;
-    if (!target.raidBoss && !this.has(target, "brace")) {
+    if (!isAnchored(target) && !this.has(target, "brace")) {
       const far = a.throw ?? 380;
       for (let d = 10; d <= far && !slam; d += 10)
         slam = blocked(from.x + dir.x * d, from.y + dir.y * d, RULES.radius);
@@ -3253,7 +3273,7 @@ export class Arena {
       const moved = Math.hypot(enemy.x - was.x, enemy.y - was.y) > quake.move;
       // A raid boss is always on the move: the quake only hurts it (slowed
       // or staggered every half second, its attacks would lose their pace).
-      if (enemy.raidBoss) {
+      if (isAnchored(enemy)) {
         if (moved || leapt)
           this.damage(enemy, a.damage, zone.owner, { ...a, status: undefined });
         continue;
@@ -3462,7 +3482,7 @@ export class Arena {
         this.damage(enemy, a.damage, zone.owner, { ...a, status: undefined });
         continue;
       }
-      if (carry <= this.time || enemy.raidBoss) continue;
+      if (carry <= this.time || isAnchored(enemy)) continue;
       // Carried into a wall: slammed, and the carry ends.
       if (
         a.wallSlam &&
@@ -3558,10 +3578,10 @@ export class Arena {
         continue;
       this.damage(enemy, a.damage, owner.id, a);
       // Reaped: a champion this badly hurt is taken (never a raid boss).
-      const full = maxHealth(enemy.character, this.mode, this.players.length);
+      const full = fullHealthOf(enemy, this.mode, this.players.length);
       if (
         enemy.hp > 0 &&
-        !enemy.raidBoss &&
+        !isAnchored(enemy) &&
         enemy.hp < full * (a.hunt?.execute ?? 0)
       ) {
         this.event("burst", enemy, zone.color, undefined, owner.id, a.id);
@@ -3587,7 +3607,8 @@ export class Arena {
           this.damage(enemy, a.damage, zone.owner, a);
         continue;
       }
-      if (enemy.raidBoss || d > zone.radius + this.hitRadius(enemy)) continue;
+      if (isAnchored(enemy) || d > zone.radius + this.hitRadius(enemy))
+        continue;
       const pull = {
         until: this.time + CURRENT_HOLD,
         tx: zone.x,
@@ -3763,7 +3784,7 @@ export class Arena {
       if (p.moss && this.phase === "playing") {
         const before = p.hp;
         p.hp = Math.min(
-          maxHealth(p.character, this.mode, this.players.length),
+          fullHealthOf(p, this.mode, this.players.length),
           p.hp + p.moss * MOSS.regen * dt,
         );
         p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -3979,7 +4000,7 @@ export class Arena {
           s.nextTick += STATUS_RULES.restInterval;
           const before = p.hp;
           p.hp = Math.min(
-            maxHealth(p.character, this.mode, this.players.length),
+            fullHealthOf(p, this.mode, this.players.length),
             p.hp + s.amount,
           );
           p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -4486,7 +4507,7 @@ export class Arena {
           if (!heal) continue;
           const before = p.hp;
           p.hp = Math.min(
-            maxHealth(p.character, this.mode, this.players.length),
+            fullHealthOf(p, this.mode, this.players.length),
             p.hp + heal * dt,
           );
           p.stats.healed = (p.stats.healed ?? 0) + (p.hp - before);
@@ -4495,9 +4516,8 @@ export class Arena {
     if (this.practice) {
       for (const [i, p] of this.players.entries())
         if (p.hp <= 0) {
-          p.hp = maxHealth(p.character, this.mode, this.players.length);
-          p.x = i === 0 ? 650 : 950;
-          p.y = 180;
+          p.hp = fullHealthOf(p, this.mode, this.players.length);
+          this.toPracticeSpot(i);
           p.vx = p.vy = 0;
           p.statuses = [];
           p.clone = undefined;
@@ -4568,7 +4588,7 @@ export class Arena {
             (sum, p) =>
               sum +
               Math.max(0, p.hp) /
-                maxHealth(p.character, this.mode, this.players.length),
+                fullHealthOf(p, this.mode, this.players.length),
             0,
           ) / Math.max(1, members.length)
         );
@@ -4678,8 +4698,7 @@ export class Arena {
             // Full health (or a full meter) walks straight through it.
             (orb.kind === "energy"
               ? (p.ult ?? 0) < RULES.ultMax
-              : p.hp <
-                maxHealth(p.character, this.mode, this.players.length)) &&
+              : p.hp < fullHealthOf(p, this.mode, this.players.length)) &&
             Math.hypot(p.x - orb.x, p.y - orb.y) <
               RULES.radius + RULES.orbRadius,
         )
@@ -4689,6 +4708,7 @@ export class Arena {
             Math.hypot(b.x - orb.x, b.y - orb.y),
         )[0];
       if (!taker) return true;
+      this.orbTaken(taker);
       if (orb.kind === "energy") {
         const before = taker.ult ?? 0;
         this.chargeUlt(taker, RULES.orbEnergy);
@@ -4702,7 +4722,7 @@ export class Arena {
         );
         return false;
       }
-      const full = maxHealth(taker.character, this.mode, this.players.length);
+      const full = fullHealthOf(taker, this.mode, this.players.length);
       const healed = Math.min(
         full - taker.hp,
         Math.round(full * RULES.orbHeal),
@@ -4714,6 +4734,8 @@ export class Arena {
       return false;
     });
   }
+  /** A fighter has just picked up an orb (a story room counts them). */
+  orbTaken(_p: Fighter) {}
   /** A team (or nobody, on a double knockout) takes the round. */
   endRound(team: Team | null) {
     const members =

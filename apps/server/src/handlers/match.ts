@@ -19,7 +19,9 @@ import {
   type AccountProvider,
 } from "../accounts.js";
 import type { MatchLedger } from "../match-summary.js";
+import { turnMirrorSchema } from "../../../../packages/shared/src/raid-prismatail.js";
 import { RaidArena } from "../raid.js";
+import { PrismatailArena } from "../raid-prismatail.js";
 import type { Session } from "../server.js";
 import { isSpireArena } from "../spire.js";
 import type { TickClock } from "../tick-clock.js";
@@ -177,6 +179,19 @@ export function registerMatchHandlers(
             a.players.find((p) => p.id === id)!,
             result.data,
           );
+      },
+      false,
+    );
+  });
+  // Turn mirror in the Prismell raid: a message of its own, never an attack.
+  socket.on("turn-mirror", (data: unknown) => {
+    if (!allowedStream("turn-mirror", 30)) return;
+    withRoom(
+      undefined,
+      (a, id) => {
+        const result = turnMirrorSchema.safeParse(data);
+        if (result.success && a instanceof PrismatailArena)
+          a.turnMirror(id, result.data);
       },
       false,
     );

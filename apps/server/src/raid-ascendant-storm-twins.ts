@@ -64,7 +64,7 @@ import {
   ASCENDANT_STORM_TWINS as A,
   RAID,
   RAID_TELEGRAPH_FLOOR,
-  RAID_TRAITS,
+  raidOpeningLine,
   STORM_TWINS as S,
   ascendantStormTwinsPattern,
   isAscendant,
@@ -1464,7 +1464,7 @@ export class AscendantStormTwinsArena extends AscendantStormTwinsRules(
       }
     }
     this.resetTwinReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

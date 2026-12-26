@@ -4,6 +4,7 @@ import { storyConfig } from "../../apps/server/src/story/config";
 import { STORY_RELEASES } from "../../apps/server/src/story/releases";
 import { storyReleaseProblems } from "../../packages/shared/src/story/releases";
 import type { StoryStore } from "../../apps/server/src/story/store";
+import { AccountError } from "../../apps/server/src/accounts";
 import { fakeAccounts } from "../helpers/accounts";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { CHAPTER_1 } from "../../packages/shared/src/story/chapters/c1";
@@ -28,6 +29,24 @@ afterEach(async () => {
   server = undefined;
 });
 
+/** The one account the fake database calls a friend. */
+const FRIEND = "00000000-0000-4000-8000-0000000000f1";
+
+/** What the database answers for a player card's other parts. */
+const CARD_ROWS: Record<string, unknown> = {
+  arena_my_progress: { wins: 20, matches: 31 },
+  arena_my_rating: { rating: 1000 },
+  arena_raid_progress: { clears: 4, totalClears: 4 },
+  arena_name_status: { canChange: true, nextChangeAt: null },
+  arena_match_history: { matches: [], players: [], more: false, totals: null },
+  arena_friends: {
+    code: "ABCDEF12",
+    friends: [{ id: FRIEND, name: "Friend" }],
+    incoming: [],
+    outgoing: [],
+  },
+};
+
 /** A server with story mode as given, its database answers in memory. */
 async function start(
   story: { enabled?: boolean; released?: string[]; catalog?: StoryCatalog },
@@ -39,12 +58,22 @@ async function start(
   accounts.provider.rpc = async (_token, name) => {
     calls.push(name);
     if (name === "arena_story_state") return progress;
+    if (name in CARD_ROWS) return structuredClone(CARD_ROWS[name]);
     throw new Error(`unexpected ${name}`);
   };
   const store: StoryStore = {
     async progressOf() {
       calls.push("progressOf");
       return progress;
+    },
+    async claimed(viewer, player, refs) {
+      calls.push(`claimed ${viewer === player ? "own" : "other"}`);
+      if (viewer !== player && player !== FRIEND)
+        throw new AccountError(
+          403,
+          "Only friends can see each other's stamps.",
+        );
+      return progress.claims.filter((ref) => refs.includes(ref));
     },
     async recordStage(receipt) {
       receipts.push(receipt);
@@ -366,4 +395,94 @@ it("opens a stage's Encore only after its three stars", async () => {
   expect(s.receipts.map((r) => [r.stageId, r.encore])).toEqual([
     ["c1-t1", true],
   ]);
+});
+
+it("gives a card's chapter stamps to the player and their friends", async () => {
+  const keeper = { stages: [], claims: ["stage:c1-t1", "stage:c1-t8"] };
+  const s = await start({ enabled: true, released: ["c1"] }, keeper);
+  const mine = { status: 200, body: { stamps: [{ order: 1, gold: false }] } };
+  expect(await json(await s.get("/api/story/stamps"))).toEqual(mine);
+  expect(await json(await s.get(`/api/story/stamps?player=${FRIEND}`))).toEqual(
+    mine,
+  );
+  expect(
+    (
+      await s.get(
+        "/api/story/stamps?player=00000000-0000-4000-8000-0000000000f2",
+      )
+    ).status,
+  ).toBe(403);
+  expect((await s.get("/api/story/stamps?player=kai")).status).toBe(400);
+  expect((await s.get("/api/story/stamps", "nobody")).status).toBe(401);
+});
+
+it("has no stamps while switched off or before a chapter is out", async () => {
+  const done = { stages: [], claims: ["stage:c1-t8", "chest:c1:24"] };
+  const off = await start({ enabled: false, released: ["c1"] }, done);
+  expect((await off.get("/api/story/stamps")).status).toBe(404);
+  expect(off.calls).toEqual([]);
+  await server?.close();
+  const none = await start({ enabled: true }, done);
+  expect(await json(await none.get("/api/story/stamps"))).toEqual({
+    status: 200,
+    body: { stamps: [] },
+  });
+  expect(none.calls).toEqual([]);
+});
+
+// The App Store's version 1.0 (built from 1957671) knows no stamps and asks
+// no story route. Stamps have a route of their own, so everything its cards
+// read stays as it was.
+it("changes nothing an older app's player card reads", async () => {
+  const PATHS = [
+    "/api/progress",
+    "/api/raids",
+    "/api/account/name",
+    "/api/friends",
+    `/api/matches/history?player=${FRIEND}`,
+  ];
+  const cardOf = async (enabled: boolean) => {
+    const s = await start(
+      { enabled, released: ["c1"] },
+      { stages: [], claims: ["stage:c1-t8", "chest:c1:24"] },
+    );
+    const answers = [];
+    for (const path of PATHS) {
+      const answer = await json(await s.get(path));
+      expect(answer.status, path).toBe(200);
+      answers.push(answer.body);
+    }
+    expect(
+      s.calls.filter((c) => /^claimed|^arena_story|^progressOf/.test(c)),
+    ).toEqual([]);
+    await server?.close();
+    return answers;
+  };
+  expect(await cardOf(true)).toEqual(await cardOf(false));
+});
+
+it("never opens an Encore of a stage that has none, three stars or not", async () => {
+  const [c1] = STORY_CHAPTERS;
+  const stages = c1.stages.map((stage) =>
+    stage.id === "c1-t1" ? { ...stage, encore: null } : stage,
+  );
+  const s = await start(
+    { enabled: true, released: ["c1"], catalog: [{ ...c1, stages }] },
+    {
+      stages: [
+        { id: "c1-t1", stars: 7, bestSeconds: 60, clears: 3, encore: false },
+      ],
+      claims: ["stage:c1-t1"],
+    },
+  );
+  const { story } = s.server;
+  const { id } = s.account;
+  await expect(story.stageToStart(id, "c1-t1", 1, true)).rejects.toThrow(
+    /has no Encore/,
+  );
+  await expect(
+    story.recordStage({ ...won(id, "c1-t1"), encore: true }),
+  ).rejects.toThrow(/has no Encore/);
+  expect(s.receipts).toEqual([]);
+  expect((await story.stageToStart(id, "c1-t1", 1)).stage.id).toBe("c1-t1");
 });

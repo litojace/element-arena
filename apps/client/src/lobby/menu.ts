@@ -260,7 +260,10 @@ async function quickMatch() {
   if (!reply.ok) return;
   if (!reply.queued) return void enter(reply);
   socket.off("quick-found");
-  socket.once("quick-found", (found: Reply) => void enter(found));
+  socket.once("quick-found", (found: Reply) => {
+    if (found.ok) audio.menu("match-found");
+    void enter(found);
+  });
   setQuickSearch(
     openQuickSearch({
       online: reply.online ?? 0,
@@ -307,6 +310,7 @@ async function fillMatch(mode: FillMode) {
     quickSearch?.close();
     setQuickSearch(undefined);
     if (!found.ok) return;
+    audio.menu("match-found");
     identity(found);
     // A room with other players: your pick, shown to you only.
     if (!found.started) void request("browse", selected);

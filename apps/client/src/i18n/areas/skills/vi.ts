@@ -4,7 +4,7 @@ import type { skills } from "./en";
 
 const lines: Lines<typeof skills> = {
   // Voltkit
-  "skills.role.voltkit": "Tốc độ tầm xa",
+  "skills.role.voltkit": "Tay bắn nhanh nhẹn",
   "skills.bio.voltkit":
     "Bé sóc bay tích tĩnh điện trong cặp râu. Lượn qua mọi rắc rối và bắn tầm xa cực cháy.",
   "skills.name.spark-dart": "Phi Tiêu Điện",
@@ -26,7 +26,7 @@ const lines: Lines<typeof skills> = {
     "Lượn Tĩnh Điện tích điện cho Voltkit. Thương Tĩnh Điện ném ra lúc Tích Điện gây choáng thay vì tê liệt.",
 
   // Cindrake
-  "skills.role.cindrake": "Dồn dame",
+  "skills.role.cindrake": "Dồn sát thương",
   "skills.bio.cindrake":
     "Chú kỳ nhông dung nham chắc nịch với chiếc mào lửa sống. Chồng bỏng liên tục và đánh đau nhất ở cự ly gần.",
   "skills.name.cinder-snap": "Đớp Tàn Lửa",
@@ -54,7 +54,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.tide-needle": "Một tia nước bay nhanh.",
   "skills.name.gill-siphon": "Mang Hút",
   "skills.text.gill-siphon":
-    "Nối dây vào địch gần chỗ ngắm nhất trong 2 giây và hút máu: bạn hồi một nửa lượng dame gây ra.",
+    "Nối dây vào địch gần chỗ ngắm nhất trong 2 giây và hút máu: bạn hồi một nửa lượng sát thương gây ra.",
   "skills.name.river-dash": "Lướt Sông",
   "skills.text.river-dash":
     "Lướt theo hướng ngắm, xuyên thẳng qua địch. Xuyên qua một địch là hồi chiêu chỉ còn 3 giây.",
@@ -66,7 +66,7 @@ const lines: Lines<typeof skills> = {
     "Hai bức tường nước cuộn qua sân theo hướng ngắm, vượt cả tường, cuốn địch theo. Bị cuốn vào tường là choáng luôn.",
   "skills.combo.tidefin": "Ướt Sũng",
   "skills.combo.tidefin.text":
-    "Lướt Sông làm địch nó xuyên qua Ướt Sũng. Sóng Dữ gây thêm 30% dame lên mục tiêu Ướt Sũng.",
+    "Lướt Sông làm địch nó xuyên qua Ướt Sũng. Sóng Dữ gây thêm 30% sát thương lên mục tiêu Ướt Sũng.",
 
   // Auralynx
   "skills.role.auralynx": "Chuyên phản đòn",
@@ -81,18 +81,18 @@ const lines: Lines<typeof skills> = {
     "Một cú vả vuốt: đẩy lùi cực mạnh và choáng chốc lát.",
   "skills.name.facet-guard": "Khiên Mặt Ngọc",
   "skills.text.facet-guard":
-    "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây nửa dame và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
+    "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây một nửa sát thương và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
   "skills.name.crystal-cage": "Lồng Pha Lê",
   "skills.text.crystal-cage":
-    "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong nhận dame và bị hút vào.",
+    "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong chịu sát thương và bị hút vào.",
   "skills.combo.auralynx": "Sẵn Đòn",
   "skills.combo.auralynx.text":
-    "Đỡ một phát bắn bằng Khiên Mặt Ngọc để Vuốt Vỡ Vụn Sẵn Đòn: thêm 40% dame và choáng lâu hơn.",
+    "Đỡ một phát bắn bằng Khiên Mặt Ngọc để Vuốt Vỡ Vụn Sẵn Đòn: thêm 40% sát thương và choáng lâu hơn.",
 
   // Lumoth
   "skills.role.lumoth": "Đa năng",
   "skills.bio.lumoth":
-    "Bé bướm đêm lông xù rắc bụi phát sáng. Tầm nào cũng ổn; Nhóm Lửa biến thế ép thành một cuộc đua.",
+    "Bé bướm đêm lông xù rắc bụi phát sáng. Tầm nào cũng ổn; bật Nhóm Lửa là trận nào cũng thành cuộc đua.",
   "skills.name.glint": "Lấp Lánh",
   "skills.text.glint": "Một tia sao phát sáng.",
   "skills.name.wing-dust": "Bụi Cánh",
@@ -102,7 +102,7 @@ const lines: Lines<typeof skills> = {
     "Đánh địch đứng gần; đứa nào đang ngắm bạn thì bị choáng.",
   "skills.name.kindle": "Nhóm Lửa",
   "skills.text.kindle":
-    "Trong 5 giây, gây thêm 25% dame và đánh nhanh hơn 30%.",
+    "Trong 5 giây, gây thêm 25% sát thương và đánh nhanh hơn 30%.",
   "skills.name.radiant-flare": "Pháo Sáng Rực",
   "skills.text.radiant-flare":
     "Pháo sáng ở chỗ ngắm hút địch gần đó vào trong 2 giây, rồi nổ tung và gây choáng.",
@@ -123,13 +123,13 @@ const lines: Lines<typeof skills> = {
   "skills.text.hush":
     "Đẩy lùi địch quanh bạn và Câm Lặng chúng: không dùng chiêu được trong 1,2 giây.",
   "skills.name.wing-cloak": "Áo Choàng Cánh",
-  "skills.text.wing-cloak": "Chặn 60% dame trong 3 giây.",
+  "skills.text.wing-cloak": "Chặn 60% sát thương trong 3 giây.",
   "skills.name.mind-maze": "Mê Cung Tâm Trí",
   "skills.text.mind-maze":
-    "Một mê cung ở chỗ ngắm: địch dính vào nhận dame và bị Rối Trí, đi ngược hết cả.",
+    "Một mê cung ở chỗ ngắm: địch dính vào chịu sát thương và bị Rối Trí, đi ngược hết cả.",
   "skills.combo.mystowl": "Choáng Váng",
   "skills.combo.mystowl.text":
-    "Suỵt làm địch Choáng Váng. Mê Cung Tâm Trí gây thêm 40% dame lên mục tiêu Choáng Váng.",
+    "Suỵt làm địch Choáng Váng. Mê Cung Tâm Trí gây thêm 40% sát thương lên mục tiêu Choáng Váng.",
 
   // Terradon
   "skills.role.terradon": "Đỡ đòn",
@@ -142,7 +142,7 @@ const lines: Lines<typeof skills> = {
     "Rụt mai phóng theo hướng ngắm, bật tối đa 2 bức tường và hất văng địch sang bên.",
   "skills.name.shell-up": "Rụt Mai",
   "skills.text.shell-up":
-    "Rụt vào mai 1,5 giây (không đi được): nhận ít hơn 45% dame, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
+    "Rụt vào mai 1,5 giây (không đi được): chịu ít hơn 45% sát thương, dội lại 40% phát bắn và hồi máu, rồi bật ra, đẩy văng địch.",
   "skills.name.aftershock": "Dư Chấn",
   "skills.text.aftershock":
     "Mặt đất quanh bạn rung trong 3 giây: địch nào di chuyển bị đánh và làm chậm; lướt hay nhảy là choáng luôn.",
@@ -159,9 +159,9 @@ const lines: Lines<typeof skills> = {
     "Đốm ma trùm mũ cầm lồng đèn. Treo lồng đèn ma ám để giữ đất, và từ trong bóng tối đánh lén bất cứ ai lửa ma soi sáng.",
   "skills.name.lantern-wisp": "Đóm Lồng Đèn",
   "skills.text.lantern-wisp": "Một tia ma quái.",
-  "skills.name.shade-crawl": "Bóng Bò",
+  "skills.name.shade-crawl": "Bóng Trườn",
   "skills.text.shade-crawl":
-    "Cái bóng của bạn trói địch đầu tiên nó chạm tới: dame và Trói Chân ngắn (không đi, không lướt được).",
+    "Cái bóng của bạn trói địch đầu tiên nó chạm tới: sát thương và Trói Chân ngắn (không đi, không lướt được).",
   "skills.name.ghostfire": "Lửa Ma",
   "skills.text.ghostfire":
     "Ba ngọn lửa ma thiêu đốt và soi sáng mục tiêu (Bị Soi).",
@@ -173,7 +173,7 @@ const lines: Lines<typeof skills> = {
     "Một oan hồn săn địch gần nhất trong 3 giây, xuyên cả tường. Địch dưới 20% máu là bị hạ gục luôn.",
   "skills.combo.duskveil": "Bị Soi",
   "skills.combo.duskveil.text":
-    "Lửa Ma soi sáng địch. Bóng Bò gây thêm 25% dame lên mục tiêu Bị Soi và trói chân nó 0,9 giây.",
+    "Lửa Ma soi sáng địch. Bóng Trườn gây thêm 25% sát thương lên mục tiêu Bị Soi và trói chân nó 0,9 giây.",
 
   // Coilemur
   "skills.role.coilemur": "Kéo bắt",
@@ -195,7 +195,7 @@ const lines: Lines<typeof skills> = {
     "Trong 2 giây, kéo mọi địch quanh bạn lại gần và giật điện chúng.",
   "skills.combo.coilemur": "Nhiễm Từ",
   "skills.combo.coilemur.text":
-    "Roi Nam Châm làm địch Nhiễm Từ. Kẹp Tĩnh Điện trên mục tiêu Nhiễm Từ nổ ngay, thêm 35% dame và gây choáng.",
+    "Roi Nam Châm làm địch Nhiễm Từ. Kẹp Tĩnh Điện trên mục tiêu Nhiễm Từ nổ ngay, thêm 35% sát thương và gây choáng.",
 
   // Pyranda
   "skills.role.pyranda": "Pháo binh",
@@ -215,10 +215,10 @@ const lines: Lines<typeof skills> = {
     "Một bức màn tàn lửa chắn ngang chỗ ngắm trong 3 giây: đốt cháy đạn của địch, thiêu và đẩy lùi địch đứng trên nó.",
   "skills.name.chestnut-storm": "Bão Hạt Dẻ",
   "skills.text.chestnut-storm":
-    "Năm vụ nổ hạt dẻ lan dần theo hướng ngắm, qua cả tường: dame, bỏng và một cú đẩy.",
+    "Năm vụ nổ hạt dẻ lan dần theo hướng ngắm, qua cả tường: sát thương, bỏng và một cú đẩy.",
   "skills.combo.pyranda": "Nướng Giòn",
   "skills.combo.pyranda.text":
-    "Than Hồng nướng giòn địch. Pháo Hạt Dẻ gây thêm 30% dame lên mục tiêu Nướng Giòn.",
+    "Than Hồng nướng giòn địch. Pháo Hạt Dẻ gây thêm 30% sát thương lên mục tiêu Nướng Giòn.",
 
   // Glacelle
   "skills.role.glacelle": "Khống chế băng",
@@ -228,7 +228,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.rime-shard": "Một mảnh băng nhỏ.",
   "skills.name.black-ice": "Băng Đen",
   "skills.text.black-ice":
-    "Băng đen ở chỗ ngắm trong 2 giây: địch đứng trên trượt lung tung và nhận dame.",
+    "Băng đen ở chỗ ngắm trong 2 giây: địch đứng trên trượt lung tung và chịu sát thương.",
   "skills.name.frost-bloom": "Hoa Băng",
   "skills.text.frost-bloom":
     "Hoa băng nở ở chỗ ngắm và, sau một chốc, đóng băng mọi người bên trong.",
@@ -248,22 +248,22 @@ const lines: Lines<typeof skills> = {
     "Chim bói cá dồn hào quang qua chiếc mỏ pha lê. Tầm bắn xa nhất đấu trường, và thân hình mỏng manh nhất.",
   "skills.name.aura-quill": "Lông Vũ Hào Quang",
   "skills.text.aura-quill":
-    "Một lông vũ bay nhanh, tầm xa: càng bay xa càng thêm dame, tối đa 50%.",
+    "Một lông vũ bay nhanh, tầm xa: càng bay xa càng thêm sát thương, tối đa 50%.",
   "skills.name.pinning-quill": "Lông Vũ Ghim",
   "skills.text.pinning-quill":
     "Một lông vũ nặng xích mục tiêu trong 1,4 giây: nó không đi xa được khỏi chỗ trúng đòn.",
   "skills.name.focus-shot": "Phát Bắn Tập Trung",
   "skills.text.focus-shot":
-    "Ngắm một chút, rồi bắn một tia tức thì xuyên sân: càng xa càng nhiều dame. Tường chặn được.",
+    "Ngắm một chút, rồi bắn một tia tức thì xuyên sân: càng xa càng nhiều sát thương. Tường chặn được.",
   "skills.name.halcyon-rewind": "Tua Ngược",
   "skills.text.halcyon-rewind":
     "Lao về chỗ bạn đứng 2 giây trước và lấy lại một phần máu đã mất từ lúc đó.",
   "skills.name.skyline-lance": "Thương Chân Trời",
   "skills.text.skyline-lance":
-    "Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và mồi nhử chặn được.",
+    "Sau một lúc gồng lâu, một ngọn thương hào quang phóng xuyên cả sân. Tường và phân thân chặn được.",
   "skills.combo.halcyra": "Bị Ghim",
   "skills.combo.halcyra.text":
-    "Lông Vũ Ghim xích mục tiêu lại. Phát Bắn Tập Trung gây thêm 35% dame lên mục tiêu Bị Ghim.",
+    "Lông Vũ Ghim xích mục tiêu lại. Phát Bắn Tập Trung gây thêm 35% sát thương lên mục tiêu Bị Ghim.",
 
   // Sunbara
   "skills.role.sunbara": "Hỗ trợ",
@@ -273,7 +273,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.sunseed": "Một hạt ánh sáng ấm áp.",
   "skills.name.yuzu-toss": "Ném Yuzu",
   "skills.text.yuzu-toss":
-    "Một quả yuzu nổ tung: bạn hồi một phần năm lượng dame nó gây ra.",
+    "Một quả yuzu nổ tung: bạn hồi một phần năm lượng sát thương nó gây ra.",
   "skills.name.warm-spring": "Suối Ấm",
   "skills.text.warm-spring":
     "Mở một suối ấm ở chỗ ngắm trong 3,5 giây: hồi máu đồng đội bên trong, và bạn được một nửa.",
@@ -306,7 +306,7 @@ const lines: Lines<typeof skills> = {
     "Bay lên, rồi đập xuống chỗ ngắm bằng một sóng xung kích cực to.",
   "skills.combo.astrabun": "Ánh Trăng",
   "skills.combo.astrabun.text":
-    "Cú Giã Mochi đầu tiên trong vòng 2 giây sau Nhảy Trăng gây thêm 35% dame.",
+    "Cú Giã Mochi đầu tiên trong vòng 2 giây sau Nhảy Trăng gây thêm 35% sát thương.",
 
   // Wombolder
   "skills.role.wombolder": "Lao húc",
@@ -325,7 +325,7 @@ const lines: Lines<typeof skills> = {
     "Khiêu khích địch quanh bạn trong 1,1 giây: chúng phải đi về phía bạn. Bạn Trụ Vững: không bị đẩy lùi hay kéo.",
   "skills.name.landslide": "Lở Đất",
   "skills.text.landslide":
-    "Một cú lao dài không thể cản, phun trào khi va chạm. Đập vào tường càng thêm dame.",
+    "Một cú lao dài không thể cản, phun trào khi va chạm. Đập vào tường càng thêm sát thương.",
   "skills.combo.wombolder": "Bị Ném",
   "skills.combo.wombolder.text":
     "Boomerang Bụi Cây ném trúng địch. Lao Đào Hang đánh mục tiêu Bị Ném mạnh hơn 30% và choáng lâu hơn.",
@@ -343,16 +343,16 @@ const lines: Lines<typeof skills> = {
   "skills.text.ink-strike": "Một cú đánh tám tay sắc lẹm ngay trước mặt.",
   "skills.name.ink-cloud": "Mây Mực",
   "skills.text.ink-cloud":
-    "Tàng hình 2,5 giây kèm một cú tăng tốc. Dùng chiêu hay bị đánh là lộ; đòn đầu tiên sau đó gây thêm 30% dame.",
+    "Tàng hình 2,5 giây kèm một cú tăng tốc. Dùng chiêu hay bị đánh là lộ; đòn đầu tiên sau đó gây thêm 30% sát thương.",
   "skills.name.kraken-grasp": "Kraken Tóm",
   "skills.text.kraken-grasp":
-    "Tóm địch phía trước và quăng nó về hướng ngắm. Đập vào tường càng thêm dame; địch ở chỗ nó rơi nhận một nửa.",
+    "Tóm địch phía trước và quăng nó về hướng ngắm. Đập vào tường càng thêm sát thương; địch ở chỗ nó rơi chịu một nửa.",
   "skills.combo.shadopus": "Dính Mực",
   "skills.combo.shadopus.text":
-    "Phun Mực làm địch dính mực (và mù). Đòn Mực gây thêm 40% dame lên mục tiêu Dính Mực.",
+    "Phun Mực làm địch dính mực (và mù). Đòn Mực gây thêm 40% sát thương lên mục tiêu Dính Mực.",
 
   // Pangrove
-  "skills.role.pangrove": "Đào hầm bọc giáp",
+  "skills.role.pangrove": "Thợ đào bọc giáp",
   "skills.bio.pangrove":
     "Chú tê tê có vảy là lá sống. Ba tấm giáp đỡ đòn; nó phóng lưỡi móc tới, đào hầm dưới sân để trồi lên ngay dưới chân bạn, bắn vảy thành lưỡi dao, và quất chúng thành cơn bão.",
   "skills.name.scale-swipe": "Quét Vảy",
@@ -371,7 +371,7 @@ const lines: Lines<typeof skills> = {
     "Ba lưỡi lá xoay quanh bạn trong 2,5 giây, làm chậm và đẩy địch, rồi nổ tung. Không gì đẩy lùi được bạn.",
   "skills.combo.pangrove": "Bám Dính",
   "skills.combo.pangrove.text":
-    "Lưỡi Móc giúp Pangrove bám dính. Vảy Bắn Tung trong vòng 2,5 giây gây thêm 35% dame.",
+    "Lưỡi Móc giúp Pangrove bám dính. Vảy Bắn Tung trong vòng 2,5 giây gây thêm 35% sát thương.",
 
   // Mossloth
   "skills.role.mossloth": "Thợ vườn thời gian",
@@ -393,15 +393,15 @@ const lines: Lines<typeof skills> = {
     "Một khu vườn hoang ở chỗ ngắm trong 2,5 giây làm chậm địch đứng trên, và trói chân đứa nào còn đứng đó lúc kết thúc. Mầm cây của bạn nở hoa.",
   "skills.combo.mossloth": "Khóa Thời Gian",
   "skills.combo.mossloth.text":
-    "Mầm cây bị kích nổ bởi địch đang dính hiệu ứng xấu (trong Giờ Lười, bị làm chậm do đổi chỗ, bị trói chân) gây thêm 40% dame.",
+    "Mầm cây bị kích nổ bởi địch đang dính hiệu ứng xấu (trong Giờ Lười, bị làm chậm do đổi chỗ, bị trói chân) gây thêm 40% sát thương.",
 
   // Passives
   "skills.passive.plates": "Giáp Lá",
   "skills.passive.plates.text":
-    "Ba tấm giáp lá trên lưng. Đòn từ 10 dame trở lên làm vỡ một tấm, và chỉ 40% lọt qua. Sau 2,5 giây không bị đánh, giáp mọc lại, cứ 2 giây một tấm. Vảy Bắn Tung tiêu giáp; trồi lên từ Đào Hầm mọc lại một tấm.",
+    "Ba tấm giáp lá trên lưng. Đòn từ 10 sát thương trở lên làm vỡ một tấm, và chỉ 40% lọt qua. Sau 2,5 giây không bị đánh, giáp mọc lại, cứ 2 giây một tấm. Vảy Bắn Tung tiêu giáp; trồi lên từ Đào Hầm mọc lại một tấm.",
   "skills.passive.moss": "Rêu",
   "skills.passive.moss.text":
-    "Đứng yên là rêu mọc: cứ 0,5 giây một lớp, tối đa 5. Mỗi lớp giảm 5% dame nhận vào và hồi 0,6 máu mỗi giây; di chuyển là rụng. Mọc Um Tùm làm rêu mọc đầy.",
+    "Đứng yên là rêu mọc: cứ 0,5 giây một lớp, tối đa 5. Mỗi lớp giảm 5% sát thương phải chịu và hồi 0,6 máu mỗi giây; di chuyển là rụng. Mọc Um Tùm làm rêu mọc đầy.",
   // PvP rites: name, then what it changes.
   "skills.rite.voltkit-quick-lance": "Thương Nhanh",
   "skills.rite.voltkit-quick-lance.text":
@@ -412,12 +412,13 @@ const lines: Lines<typeof skills> = {
   "skills.rite.voltkit-long-glide.text":
     "Lượn Tĩnh Điện kéo dài 2s thay vì 1,4s.",
   "skills.rite.voltkit-hot-darts": "Phi Tiêu Nóng",
-  "skills.rite.voltkit-hot-darts.text": "Phi Tiêu Điện gây 7 dame thay vì 6.",
+  "skills.rite.voltkit-hot-darts.text":
+    "Phi Tiêu Điện gây 7 sát thương thay vì 6.",
   "skills.rite.voltkit-tailwind": "Gió Xuôi",
   "skills.rite.voltkit-tailwind.text": "Hồi chiêu Lượn Tĩnh Điện 12s → 8s.",
   "skills.rite.voltkit-high-voltage": "Cao Thế",
   "skills.rite.voltkit-high-voltage.text":
-    "Đường nối của Cột Thu Lôi gây 11 thay vì 8.",
+    "Đường nối của Cột Thu Lôi gây 11 sát thương thay vì 8.",
   "skills.rite.cindrake-long-breath": "Hơi Dài",
   "skills.rite.cindrake-long-breath.text":
     "Mào Lửa Bùng kéo dài 0,7s thay vì 0,5s.",
@@ -429,7 +430,7 @@ const lines: Lines<typeof skills> = {
     "Nứt Nhiệt kéo dài 3,5s thay vì 2,5s.",
   "skills.rite.cindrake-searing-snap": "Đớp Cháy Bỏng",
   "skills.rite.cindrake-searing-snap.text":
-    "Đớp Tàn Lửa gây 18 dame thay vì 14.",
+    "Đớp Tàn Lửa gây 18 sát thương thay vì 14.",
   "skills.rite.cindrake-solar-pillar": "Cột Mặt Trời",
   "skills.rite.cindrake-solar-pillar.text":
     "Cột Lửa Mặt Trời phun trào ngay lập tức và rộng hơn 25%.",
@@ -439,41 +440,43 @@ const lines: Lines<typeof skills> = {
   "skills.rite.tidefin-deep-siphon.text": "Mang Hút kéo dài 3s thay vì 2,1s.",
   "skills.rite.tidefin-long-dash": "Lướt Xa",
   "skills.rite.tidefin-long-dash.text": "Lướt Sông đi xa hơn 25%.",
-  "skills.rite.tidefin-slipstream": "Dòng Xoáy",
+  "skills.rite.tidefin-slipstream": "Xuôi Dòng",
   "skills.rite.tidefin-slipstream.text":
     "Cú tăng tốc của Phân Thân Nước kéo dài 3s thay vì 2s.",
   "skills.rite.tidefin-long-needle": "Kim Dài",
   "skills.rite.tidefin-long-needle.text": "Kim Thủy Triều bay xa hơn 25%.",
   "skills.rite.tidefin-whitewater": "Nước Xiết",
   "skills.rite.tidefin-whitewater.text":
-    "Lướt Sông hất văng địch nó xuyên qua (đẩy lùi cực mạnh) và gây 26 thay vì 20.",
+    "Lướt Sông hất văng địch nó xuyên qua (đẩy lùi cực mạnh) và gây 26 sát thương thay vì 20.",
   "skills.rite.tidefin-thirsty-gills": "Mang Khát",
   "skills.rite.tidefin-thirsty-gills.text":
-    "Mang Hút hút lại toàn bộ dame nó gây ra thay vì một nửa.",
+    "Mang Hút hút lại toàn bộ sát thương nó gây ra thay vì một nửa.",
   "skills.rite.auralynx-swift-prism": "Lăng Kính Nhanh",
   "skills.rite.auralynx-swift-prism.text": "Bắn Lăng Kính bay nhanh hơn 35%.",
   "skills.rite.auralynx-long-paw": "Vuốt Dài",
-  "skills.rite.auralynx-long-paw.text": "Vuốt Vỡ Vụn với xa hơn 20%.",
+  "skills.rite.auralynx-long-paw.text": "Vuốt Vỡ Vụn vươn xa hơn 20%.",
   "skills.rite.auralynx-steady-guard": "Khiên Vững",
   "skills.rite.auralynx-steady-guard.text":
     "Khiên Mặt Ngọc kéo dài 2,2s thay vì 1,6s.",
   "skills.rite.auralynx-hard-jab": "Đấm Cứng",
-  "skills.rite.auralynx-hard-jab.text": "Đấm Lăng Kính gây 14 dame thay vì 12.",
+  "skills.rite.auralynx-hard-jab.text":
+    "Đấm Lăng Kính gây 14 sát thương thay vì 12.",
   "skills.rite.auralynx-prism-burst": "Lăng Kính Nổ",
   "skills.rite.auralynx-prism-burst.text":
     "Bắn Lăng Kính nổ khi chạm, trúng mọi người xung quanh.",
   "skills.rite.auralynx-long-cage": "Lồng Bền",
   "skills.rite.auralynx-long-cage.text":
-    "Lồng Pha Lê đứng 4s thay vì 2,5s và gây 28 thay vì 20.",
+    "Lồng Pha Lê đứng 4s thay vì 2,5s và gây 28 sát thương thay vì 20.",
   "skills.rite.lumoth-dust-storm": "Bão Bụi",
   "skills.rite.lumoth-dust-storm.text":
-    "Bụi Cánh bắn 7 hạt 7 dame thay vì 5 hạt 8 dame.",
+    "Bụi Cánh bắn 7 hạt, mỗi hạt 7 sát thương, thay vì 5 hạt 8 sát thương.",
   "skills.rite.lumoth-wide-wings": "Cánh Rộng",
-  "skills.rite.lumoth-wide-wings.text": "Mắt Cánh Lóe với xa hơn 20%.",
+  "skills.rite.lumoth-wide-wings.text": "Mắt Cánh Lóe tỏa xa hơn 20%.",
   "skills.rite.lumoth-long-kindle": "Lửa Lâu",
   "skills.rite.lumoth-long-kindle.text": "Nhóm Lửa kéo dài 6,5s thay vì 5s.",
   "skills.rite.lumoth-bright-glint": "Lấp Lánh Rực",
-  "skills.rite.lumoth-bright-glint.text": "Lấp Lánh gây 7 dame thay vì 6.",
+  "skills.rite.lumoth-bright-glint.text":
+    "Lấp Lánh gây 7 sát thương thay vì 6.",
   "skills.rite.lumoth-quick-flare": "Pháo Sáng Nhanh",
   "skills.rite.lumoth-quick-flare.text":
     "Pháo Sáng Rực gồng trong 0,15s thay vì 0,35s.",
@@ -481,15 +484,15 @@ const lines: Lines<typeof skills> = {
   "skills.rite.lumoth-dazzle.text":
     "Mắt Cánh Lóe gây choáng 0,9s thay vì 0,5s.",
   "skills.rite.mystowl-far-sight": "Nhìn Xa",
-  "skills.rite.mystowl-far-sight.text": "Tia Mắt Thứ Ba với xa hơn 20%.",
-  "skills.rite.mystowl-deep-hush": "Suỵt Sâu",
+  "skills.rite.mystowl-far-sight.text": "Tia Mắt Thứ Ba bắn xa hơn 20%.",
+  "skills.rite.mystowl-deep-hush": "Suỵt Vang",
   "skills.rite.mystowl-deep-hush.text": "Suỵt rộng hơn 20%.",
   "skills.rite.mystowl-long-cloak": "Áo Choàng Dài",
   "skills.rite.mystowl-long-cloak.text":
     "Áo Choàng Cánh kéo dài 4s thay vì 3s.",
   "skills.rite.mystowl-heavy-dart": "Phi Tiêu Nặng",
   "skills.rite.mystowl-heavy-dart.text":
-    "Phi Tiêu Tâm Trí gây 10 dame thay vì 8.",
+    "Phi Tiêu Tâm Trí gây 10 sát thương thay vì 8.",
   "skills.rite.mystowl-mind-lock": "Khóa Tâm Trí",
   "skills.rite.mystowl-mind-lock.text":
     "Tia Mắt Thứ Ba gây choáng 0,5s thay vì làm chậm.",
@@ -501,19 +504,19 @@ const lines: Lines<typeof skills> = {
   "skills.rite.terradon-thick-moss": "Rêu Dày",
   "skills.rite.terradon-thick-moss.text": "Rụt Mai hồi 27 máu thay vì 21.",
   "skills.rite.terradon-wide-quake": "Động Đất Rộng",
-  "skills.rite.terradon-wide-quake.text": "Dư Chấn với xa hơn 20%.",
+  "skills.rite.terradon-wide-quake.text": "Dư Chấn lan xa hơn 20%.",
   "skills.rite.terradon-heavy-swipe": "Quét Nặng",
   "skills.rite.terradon-heavy-swipe.text":
-    "Quét Tảng Đá gây 18 dame thay vì 15.",
+    "Quét Tảng Đá gây 18 sát thương thay vì 15.",
   "skills.rite.terradon-old-mountain": "Núi Già",
   "skills.rite.terradon-old-mountain.text":
     "Núi Thức Giấc kéo dài 5,5s thay vì 4s.",
   "skills.rite.terradon-deep-fault": "Đứt Gãy Sâu",
   "skills.rite.terradon-deep-fault.text":
-    "Dư Chấn đánh địch di chuyển 8 thay vì 6.",
+    "Dư Chấn gây 8 sát thương thay vì 6 lên địch đang di chuyển.",
   "skills.rite.duskveil-deep-crawl": "Bò Sâu",
   "skills.rite.duskveil-deep-crawl.text":
-    "Bóng Bò trói chân 0,7 giây thay vì 0,4.",
+    "Bóng Trườn trói chân 0,7 giây thay vì 0,4.",
   "skills.rite.duskveil-five-flames": "Năm Ngọn Lửa",
   "skills.rite.duskveil-five-flames.text": "Lửa Ma ném 5 ngọn lửa thay vì 3.",
   "skills.rite.duskveil-long-watch": "Canh Lâu",
@@ -521,7 +524,7 @@ const lines: Lines<typeof skills> = {
     "Lồng Đèn Ma Ám kéo dài 5,5s thay vì 4s.",
   "skills.rite.duskveil-bright-wisp": "Đóm Sáng",
   "skills.rite.duskveil-bright-wisp.text":
-    "Đóm Lồng Đèn gây 11 dame thay vì 9.",
+    "Đóm Lồng Đèn gây 11 sát thương thay vì 9.",
   "skills.rite.duskveil-bright-lantern": "Đèn Sáng",
   "skills.rite.duskveil-bright-lantern.text":
     "Lồng Đèn Ma Ám bắn nhanh gấp đôi.",
@@ -529,15 +532,15 @@ const lines: Lines<typeof skills> = {
   "skills.rite.duskveil-long-hunt.text":
     "Oan hồn săn trong 4,5 giây thay vì 3.",
   "skills.rite.coilemur-long-lash": "Roi Dài",
-  "skills.rite.coilemur-long-lash.text": "Roi Nam Châm với xa hơn 20%.",
+  "skills.rite.coilemur-long-lash.text": "Roi Nam Châm vươn xa hơn 20%.",
   "skills.rite.coilemur-tight-clamp": "Kẹp Chặt",
   "skills.rite.coilemur-tight-clamp.text":
-    "Kẹp Tĩnh Điện gây 32 dame thay vì 28.",
+    "Kẹp Tĩnh Điện gây 32 sát thương thay vì 28.",
   "skills.rite.coilemur-long-wire": "Dây Dài",
   "skills.rite.coilemur-long-wire.text": "Dây Điện Sống giữ 3,5s thay vì 2,5s.",
   "skills.rite.coilemur-hot-coil": "Cuộn Nóng",
   "skills.rite.coilemur-hot-coil.text":
-    "Quét Cuộn Điện gây 14 dame thay vì 12.",
+    "Quét Cuộn Điện gây 14 sát thương thay vì 12.",
   "skills.rite.coilemur-quick-lash": "Roi Nhanh",
   "skills.rite.coilemur-quick-lash.text": "Hồi chiêu Roi Nam Châm 11s → 9s.",
   "skills.rite.coilemur-superconductor": "Siêu Dẫn",
@@ -551,7 +554,8 @@ const lines: Lines<typeof skills> = {
   "skills.rite.pyranda-long-curtain": "Màn Dài",
   "skills.rite.pyranda-long-curtain.text": "Màn Tàn Lửa đứng 4,5s thay vì 3s.",
   "skills.rite.pyranda-hot-lob": "Ném Nóng",
-  "skills.rite.pyranda-hot-lob.text": "Ném Tàn Lửa gây 12 dame thay vì 10.",
+  "skills.rite.pyranda-hot-lob.text":
+    "Ném Tàn Lửa gây 12 sát thương thay vì 10.",
   "skills.rite.pyranda-rapid-fire": "Bắn Liên Thanh",
   "skills.rite.pyranda-rapid-fire.text": "Hồi chiêu Pháo Hạt Dẻ 8s → 5,5s.",
   "skills.rite.pyranda-harvest-storm": "Bão Mùa Gặt",
@@ -566,7 +570,7 @@ const lines: Lines<typeof skills> = {
     "Hơi Thở Băng kéo dài 1,4s thay vì 1s.",
   "skills.rite.glacelle-sharp-rime": "Sương Sắc",
   "skills.rite.glacelle-sharp-rime.text":
-    "Mảnh Sương Giá gây 9 dame thay vì 8.",
+    "Mảnh Sương Giá gây 9 sát thương thay vì 8.",
   "skills.rite.glacelle-glacier": "Sông Băng",
   "skills.rite.glacelle-glacier.text": "Băng Đen kéo dài 3,5s thay vì 2s.",
   "skills.rite.glacelle-permafrost": "Băng Vĩnh Cửu",
@@ -582,7 +586,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.halcyra-quick-rewind.text": "Hồi chiêu Tua Ngược 17s → 12s.",
   "skills.rite.halcyra-keen-quill": "Lông Vũ Bén",
   "skills.rite.halcyra-keen-quill.text":
-    "Lông Vũ Hào Quang gây 9 dame thay vì 8.",
+    "Lông Vũ Hào Quang gây 9 sát thương thay vì 8.",
   "skills.rite.halcyra-rapid-focus": "Tập Trung Nhanh",
   "skills.rite.halcyra-rapid-focus.text":
     "Hồi chiêu Phát Bắn Tập Trung 12s → 8s.",
@@ -596,10 +600,11 @@ const lines: Lines<typeof skills> = {
   "skills.rite.sunbara-wide-dawn": "Bình Minh Rộng",
   "skills.rite.sunbara-wide-dawn.text": "Bình Minh rộng hơn 20%.",
   "skills.rite.sunbara-bright-seed": "Hạt Sáng",
-  "skills.rite.sunbara-bright-seed.text": "Hạt Nắng gây 8 dame thay vì 7.",
+  "skills.rite.sunbara-bright-seed.text":
+    "Hạt Nắng gây 8 sát thương thay vì 7.",
   "skills.rite.sunbara-hot-spring": "Suối Nóng",
   "skills.rite.sunbara-hot-spring.text":
-    "Suối Ấm hồi cho đồng đội 7 mỗi nhịp thay vì 5.",
+    "Suối Ấm hồi cho đồng đội 7 máu mỗi nhịp thay vì 5.",
   "skills.rite.sunbara-long-summer": "Hè Dài",
   "skills.rite.sunbara-long-summer.text": "Dây Nắng kéo dài 5,5s thay vì 4s.",
   "skills.rite.astrabun-far-hop": "Nhảy Xa",
@@ -611,7 +616,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.astrabun-gooey-mochi.text":
     "Mochi Dính làm Dính Đất 1,5 giây thay vì 0,9.",
   "skills.rite.astrabun-big-bop": "Cốc Mạnh",
-  "skills.rite.astrabun-big-bop.text": "Búa Cốc gây 16 dame thay vì 14.",
+  "skills.rite.astrabun-big-bop.text": "Búa Cốc gây 16 sát thương thay vì 14.",
   "skills.rite.astrabun-double-hop": "Nhảy Đôi",
   "skills.rite.astrabun-double-hop.text": "Hồi chiêu Nhảy Trăng 7s → 5s.",
   "skills.rite.astrabun-harvest-moon": "Trăng Rằm",
@@ -621,41 +626,44 @@ const lines: Lines<typeof skills> = {
   "skills.rite.wombolder-long-burrow.text": "Lao Đào Hang đi xa hơn 20%.",
   "skills.rite.wombolder-heavy-boomerang": "Boomerang Nặng",
   "skills.rite.wombolder-heavy-boomerang.text":
-    "Boomerang Bụi Cây gây 14 dame mỗi lượt thay vì 11.",
+    "Boomerang Bụi Cây gây 14 sát thương mỗi lượt thay vì 11.",
   "skills.rite.wombolder-long-grudge": "Thù Dai",
   "skills.rite.wombolder-long-grudge.text":
     "Dậm Hằn Học khiêu khích 1,6s thay vì 1,1s.",
   "skills.rite.wombolder-big-bump": "Huých Mạnh",
-  "skills.rite.wombolder-big-bump.text": "Huých Mông gây 18 dame thay vì 16.",
+  "skills.rite.wombolder-big-bump.text":
+    "Huých Mông gây 18 sát thương thay vì 16.",
   "skills.rite.wombolder-quick-burrow": "Đào Nhanh",
   "skills.rite.wombolder-quick-burrow.text":
     "Hồi chiêu Lao Đào Hang 9s → 6,5s.",
-  "skills.rite.wombolder-avalanche": "Tuyết Lở",
+  "skills.rite.wombolder-avalanche": "Lở Đá",
   "skills.rite.wombolder-avalanche.text":
     "Vụ phun trào của Lở Đất rộng hơn 35%.",
   "skills.rite.shadopus-thick-ink": "Mực Đặc",
   "skills.rite.shadopus-thick-ink.text": "Phun Mực làm mù 1,1s thay vì 0,7s.",
   "skills.rite.shadopus-sharp-ink": "Mực Sắc",
-  "skills.rite.shadopus-sharp-ink.text": "Đòn Mực gây 28 dame thay vì 24.",
+  "skills.rite.shadopus-sharp-ink.text":
+    "Đòn Mực gây 28 sát thương thay vì 24.",
   "skills.rite.shadopus-deep-ink": "Mực Sâu",
   "skills.rite.shadopus-deep-ink.text":
     "Tàng hình của Mây Mực kéo dài 3,5s thay vì 2,5s.",
   "skills.rite.shadopus-long-arms": "Tay Dài",
-  "skills.rite.shadopus-long-arms.text": "Quất Xúc Tu với xa hơn 20%.",
+  "skills.rite.shadopus-long-arms.text": "Quất Xúc Tu vươn xa hơn 20%.",
   "skills.rite.shadopus-vanishing-act": "Ảo Thuật Biến Mất",
   "skills.rite.shadopus-vanishing-act.text": "Hồi chiêu Mây Mực 15s → 10s.",
   "skills.rite.shadopus-leviathan": "Thủy Quái",
-  "skills.rite.shadopus-leviathan.text": "Kraken Tóm với xa hơn 25%.",
+  "skills.rite.shadopus-leviathan.text": "Kraken Tóm vươn xa hơn 25%.",
   "skills.rite.pangrove-long-tongue": "Lưỡi Dài",
-  "skills.rite.pangrove-long-tongue.text": "Lưỡi Móc với xa hơn 25%.",
+  "skills.rite.pangrove-long-tongue.text": "Lưỡi Móc vươn xa hơn 25%.",
   "skills.rite.pangrove-sharp-plates": "Giáp Sắc",
   "skills.rite.pangrove-sharp-plates.text":
-    "Lưỡi dao của Vảy Bắn Tung gây 7 dame thay vì 6.",
+    "Lưỡi dao của Vảy Bắn Tung gây 7 sát thương thay vì 6.",
   "skills.rite.pangrove-deep-tunnel": "Hầm Sâu",
   "skills.rite.pangrove-deep-tunnel.text":
     "Đào Hầm kéo dài tối đa 1,4s thay vì 1s.",
   "skills.rite.pangrove-sharp-scales": "Vảy Sắc",
-  "skills.rite.pangrove-sharp-scales.text": "Quét Vảy gây 17 dame thay vì 15.",
+  "skills.rite.pangrove-sharp-scales.text":
+    "Quét Vảy gây 17 sát thương thay vì 15.",
   "skills.rite.pangrove-upheaval": "Trồi Mạnh",
   "skills.rite.pangrove-upheaval.text":
     "Trồi lên từ Đào Hầm với tới 3 m thay vì 2,2 m.",
@@ -669,7 +677,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.mossloth-lazier": "Lười Hơn Nữa",
   "skills.rite.mossloth-lazier.text": "Hồi chiêu Đổi Chỗ Lười 11s → 9s.",
   "skills.rite.mossloth-hard-seed": "Hạt Cứng",
-  "skills.rite.mossloth-hard-seed.text": "Nhổ Hạt gây 10 dame thay vì 9.",
+  "skills.rite.mossloth-hard-seed.text": "Nhổ Hạt gây 10 sát thương thay vì 9.",
   "skills.rite.mossloth-deep-roots": "Rễ Sâu",
   "skills.rite.mossloth-deep-roots.text": "Mầm cây trói chân lâu hơn 50%.",
   "skills.rite.mossloth-long-nap": "Ngủ Nướng",

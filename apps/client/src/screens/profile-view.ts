@@ -61,6 +61,7 @@ import {
   ring,
   tag,
 } from "../ui/components";
+import { deleteAccountForm } from "./delete-account-form";
 import { mastery } from "./roster-view";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
@@ -68,6 +69,8 @@ import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { t, translated } from "../i18n";
+import { cardStamps } from "../story/chapter-stamp";
+import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 
 export interface ProfileData {
   name: string;
@@ -93,6 +96,8 @@ export interface ProfileData {
   progress: Progress | null;
   progressProblem?: string;
   raids: RaidProgress | null;
+  /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
+  stamps?: ChapterStamp[];
   /** When you can next change your name (null until loaded, or unknown). */
   nameStatus: NameStatus | null;
   /** Players can delete their account here; administrators can't. */
@@ -157,9 +162,6 @@ export const profileView = (): ProfileView => ({
   avatarBusy: null,
   avatarStatus: "",
 });
-
-/** What a player types to delete their account. */
-export const DELETE_WORD = "DELETE";
 
 /**
  * When you can next change your name: null when you can now (or before the
@@ -325,7 +327,7 @@ function photoRow(d: ProfileData, view: ProfileView) {
   return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note">${t("players.photo.note")}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
 }
 
-/** The card other players see: your avatar, title, name and tags. */
+/** The card other players see: your avatar, title, name, tags and stamps. */
 export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const level = d.journey ? playerLevel(d.journey.xp).level : null;
   const rank = rankLine(d.progress);
@@ -338,7 +340,7 @@ export function playerCard(d: ProfileData, label = t("players.card.yours")) {
     best ? tag(best.text) : "",
     honorTag(d.progress),
   ].join("");
-  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
+  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}">${cardStamps(d.stamps)}<span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
 }
 
 function tiles(d: ProfileData) {
@@ -455,11 +457,12 @@ function deleteRow(d: ProfileData, view: ProfileView) {
   const what = d.guest
     ? t("players.delete.guest")
     : t("players.delete.account");
-  // A store purchase goes with the account: said before it is typed away.
-  const lost = founderState().status?.owned
-    ? `<p class="ui-note pf-delete-purchases" role="alert">${esc(t("players.delete.purchases"))}</p>`
-    : "";
-  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)}</p>${lost}<label class="pf-delete-label"><span>${t("players.delete.type", { word: `<b>${DELETE_WORD}</b>` })}</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("players.delete.type", { word: DELETE_WORD })}"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>${t("players.delete.forever")}</span></button></span></form>`;
+  const form = deleteAccountForm({
+    what,
+    purchases: !!founderState().status?.owned,
+    open: view.deleting,
+    busy: view.deleteBusy,
+  });
   return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
 

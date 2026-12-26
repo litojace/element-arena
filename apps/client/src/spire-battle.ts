@@ -13,9 +13,12 @@ import {
   SPIRE_PARTY,
   SPIRE_ZONES,
   spireWaves,
+  type SpireEliteMechanic,
   type SpireFloor,
+  type SpireState,
   type SpireZone,
 } from "../../../packages/shared/src/spire";
+import type { RaidState } from "../../../packages/shared/src/raid";
 import { t } from "./i18n";
 import { ECHO_SKILL_COLOR } from "./spire-art";
 import {
@@ -25,6 +28,12 @@ import {
   spireMechanicBorrowed,
   spireMechanicCue,
 } from "./spire-words";
+import {
+  storyFloor,
+  storyFloorLine,
+  type StoryFloor,
+} from "./story/story-floor";
+import { recentStoryLine } from "./story/story-lines";
 
 /** A ring where an Echo is about to step out (harmless: a heads-up). */
 export function drawSpireCourt(
@@ -77,6 +86,8 @@ export function drawSpireCourt(
 export function spireHudLine(state: Snapshot) {
   const s = state.raid?.spire;
   if (!s) return "";
+  const story = storyFloor(state);
+  if (story) return storyFloorLine(story, state);
   if (s.kind === "elite") return t("spire.hud.elite", { floor: s.floor });
   const echoes = s.echoesLeft;
   return t(echoes === 1 ? "spire.hud.wave.one" : "spire.hud.wave.other", {
@@ -104,16 +115,54 @@ export function spireFloorProgress(state: Snapshot) {
   const s = state.raid?.spire;
   if (!s || !s.waves) return 0;
   if (s.clearedAt !== undefined) return 100;
+  const story = storyFloor(state);
+  // A stage before its first wave: nothing has fallen yet.
+  if (story && !s.wave) return 0;
   // The floor's waves as the server spawns them (a big party has one more).
-  const waves = spireWaves(s.floor, Math.max(1, state.raid?.partySize ?? 1));
-  const size = Math.max(1, waves[Math.max(0, s.wave - 1)]?.length ?? 1);
+  const waves =
+    story?.waves ??
+    spireWaves(s.floor, Math.max(1, state.raid?.partySize ?? 1)).map(
+      (wave) => wave.length,
+    );
+  const size = Math.max(1, waves[Math.max(0, s.wave - 1)] ?? 1);
   const fallen = Math.max(0, Math.min(1, 1 - s.echoesLeft / size));
   const done = Math.max(0, s.wave - 1) + fallen;
   // Never full before the server says the floor is cleared.
   return Math.max(0, Math.min(99.5, (done / s.waves) * 100));
 }
+/** The callout while an elite floor's captain fights with its borrowed move. */
+function captainCue(r: RaidState, time: number, id: SpireEliteMechanic) {
+  if (r.staggerUntil > time) return t("spire.cue.reels");
+  const m = SPIRE_ELITE_MECHANICS[id];
+  // (Polarity's countdown is its marks: they stay up after the warning.)
+  if (
+    r.warnings.some((w) => w.kind === m.attack) ||
+    r.bubbles?.length ||
+    r.polarities?.some((q) => !q.cancelled)
+  )
+    return spireMechanicCue(id);
+  return t("spire.cue.borrowed", { borrowed: spireMechanicBorrowed(id) });
+}
+/** The callout while Echoes come: undefined once a wave is on the court. */
+function waveCue(s: SpireState) {
+  if (s.spawns.length) return t("spire.cue.spawning");
+  if (!s.echoesLeft && s.wave < s.waves) return t("spire.cue.waveBeaten");
+  return undefined;
+}
+/** A story stage's callout: its own lines first (story/story-floor.ts). */
+function storyCue(state: Snapshot, { captain }: StoryFloor) {
+  const r = state.raid!,
+    s = r.spire!;
+  const said = recentStoryLine(r.message ?? "", state.time);
+  if (said) return said;
+  if (s.clearedAt !== undefined) return t("story.result.cleared");
+  if (captain) return captainCue(r, state.time, captain.borrows);
+  return (s.wave && waveCue(s)) || t("story.hud.beat");
+}
 /** The callout under the Spire's HUD. */
 export function spireCue(state: Snapshot) {
+  const story = storyFloor(state);
+  if (story) return storyCue(state, story);
   const r = state.raid!,
     s = r.spire!;
   const f = SPIRE_FLOORS[s.floor];
@@ -127,22 +176,15 @@ export function spireCue(state: Snapshot) {
       : t("spire.cue.cleared", { floor: s.floor });
   if (state.phase !== "playing")
     return f ? spireFloorName(f, zone) : t("spire.name");
-  if (s.kind === "elite") {
-    if (r.staggerUntil > state.time) return t("spire.cue.reels");
-    const id = SPIRE_FLOORS[s.floor]?.elite?.mechanic ?? "eruption";
-    const m = SPIRE_ELITE_MECHANICS[id];
-    // (Polarity's countdown is its marks: they stay up after the warning.)
-    if (
-      r.warnings.some((w) => w.kind === m.attack) ||
-      r.bubbles?.length ||
-      r.polarities?.some((q) => !q.cancelled)
-    )
-      return spireMechanicCue(id);
-    return t("spire.cue.borrowed", { borrowed: spireMechanicBorrowed(id) });
-  }
-  if (s.spawns.length) return t("spire.cue.spawning");
-  if (!s.echoesLeft && s.wave < s.waves) return t("spire.cue.waveBeaten");
-  return f && zone ? spireServerLine(r.message, f, zone) : r.message;
+  if (s.kind === "elite")
+    return captainCue(
+      r,
+      state.time,
+      SPIRE_FLOORS[s.floor]?.elite?.mechanic ?? "eruption",
+    );
+  return (
+    waveCue(s) ?? (f && zone ? spireServerLine(r.message, f, zone) : r.message)
+  );
 }
 /**
  * The server's Spire lines (apps/server/src/spire.ts) in the player's

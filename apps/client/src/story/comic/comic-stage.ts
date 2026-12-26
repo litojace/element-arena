@@ -15,20 +15,33 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import {
   comicZoom,
+  inOwnLook,
   poseKey,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
-import { ComicRigGame } from "./comic-rig-game";
+import { isGuest } from "./cast";
+import { holdsSomething } from "./cast/holds-something";
+import { ComicRigGame, PoseUnpainted } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
+  fillLayer,
   layerPieces,
   layersOf,
   loadScenery,
-  paintedRock,
+  paintedProp,
 } from "./comic-backdrops";
-import { finalMood } from "./comic-timing";
-import type { Comic, ComicActor, ComicPanel } from "./comic-types";
+import { canvasOf } from "./scenery/picture-canvas";
+import {
+  cameraOf,
+  facingAt,
+  finalFacing,
+  asleepAt,
+  finalMood,
+  finalPose,
+} from "./comic-timing";
+import { closestIn } from "./painted-size";
+import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
 export interface ComicYou {
@@ -36,17 +49,72 @@ export interface ComicYou {
   skin: SkinLook | null;
 }
 
+/** Every pose a comic's panels show, for the player `you`. */
+export const ordersOf = (comic: Comic, you: ComicYou) =>
+  comic.pages.flatMap((p) =>
+    p.panels.flatMap((panel) =>
+      panel.actors.map((a) => ({
+        ...orderFor(a, you),
+        tall: closestIn(panel, a),
+      })),
+    ),
+  );
+
+/** The page the pose `key` is first on, by its id. */
+const pageOf = (comic: Comic, you: ComicYou, key: string) =>
+  comic.pages.find(({ panels }) =>
+    panels.some(({ actors }) =>
+      actors.some((a) => {
+        const order = orderFor(a, you);
+        return poseKey(order) === key || poseKey(inOwnLook(order)) === key;
+      }),
+    ),
+  )?.id;
+
+/**
+ * The cast's stills. One pose that doesn't come out costs a comic its whole
+ * cast, so they are painted once more, and the log says which pose it was.
+ */
+function paintCast(rigs: ComicRigGame, comic: Comic, you: ComicYou) {
+  try {
+    return rigs.paintStills();
+  } catch (error) {
+    if (!(error instanceof PoseUnpainted)) throw error;
+    console.warn(
+      `comic ${comic.id}: page ${pageOf(comic, you, error.pose)} didn't paint, trying once more: ${error.message}`,
+    );
+    return rigs.paintStills();
+  }
+}
+
+/** Whether what it has takes the hands its own look holds something in. */
+const putsAway = ({ who, has }: ComicActor) =>
+  !!has?.fillsHands && who !== "you" && !isGuest(who) && holdsSomething(who);
+
 /** Each actor as a pose order: "you" becomes your champion and skin. */
 export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
   const mine = a.who === "you";
   return {
-    champion: mine ? you.champion : (a.who as CharacterId),
+    who: a.who === "you" ? you.champion : a.who,
     skin: mine ? you.skin : null,
-    pose: a.pose,
+    pose: finalPose(a),
     at: a.at ?? 0.3,
-    facing: a.facing ?? "down",
+    facing: finalFacing(a),
+    turnsFrom: a.turns && [
+      facingAt(a, -1),
+      ...a.turns.map((turn) => turn.facing),
+    ],
     shell: a.shell ?? false,
+    emptyHands: a.emptyHands || putsAway(a),
+    silhouette: a.silhouette,
+    noEffects: a.noEffects,
+    light: a.light,
+    grips: a.grips,
+    has: a.has,
+    crest: a.crest?.lean,
+    bears: !!a.bears,
     mood: finalMood(a),
+    asleep: asleepAt(a, Infinity),
   };
 }
 
@@ -58,13 +126,8 @@ export class ComicStage {
     private readonly scenery: ReadonlyMap<string, HTMLImageElement>,
   ) {}
 
-  /** Painted rocks drawn as canvases for the panels, by rock (prop()). */
-  private readonly props = new Map<number, HTMLCanvasElement>();
-
-  /** Whether panels play their live rigs. */
-  get live() {
-    return !!this.rigs;
-  }
+  /** Painted props drawn as canvases for the panels, by picture (prop()). */
+  private readonly props = new Map<HTMLImageElement, HTMLCanvasElement>();
 
   /** Whether the camera moves, layers slide and words ramp in. */
   get moving() {
@@ -79,9 +142,7 @@ export class ComicStage {
    */
   static async open(comic: Comic, you: ComicYou) {
     const scenery = loadScenery(comic);
-    const orders = comic.pages.flatMap((p) =>
-      p.panels.flatMap((panel) => panel.actors.map((a) => orderFor(a, you))),
-    );
+    const orders = ordersOf(comic, you);
     // Live rigs unless Low graphics. With Reduce motion they still change
     // pose, as the stages' rigs do (comic-timing.ts, actorFrame).
     const motion = !lowGraphics();
@@ -89,7 +150,7 @@ export class ComicStage {
     let stills = new Map<string, PaintedPose>();
     try {
       rigs = await ComicRigGame.boot(orders, comicZoom());
-      stills = rigs.paintStills();
+      stills = paintCast(rigs, comic, you);
       if (!motion) {
         rigs.destroy();
         rigs = undefined;
@@ -106,25 +167,21 @@ export class ComicStage {
 
   /** An actor's still picture, if it painted. */
   still(a: ComicActor) {
-    return this.stills.get(poseKey(orderFor(a, this.you)))?.canvas;
+    return this.stills.get(poseKey(orderFor(a, this.you)));
   }
 
   /**
-   * A panel rock's painted picture (scenery/props.ts) as a canvas, if it
-   * has one: a panel copies it where the rock stands (comic-panel.ts
-   * placed), as it does the kit's sprite. Drawn from the decoded picture
-   * once, when first asked.
+   * A panel prop's painted picture as a canvas, if it has one: a panel
+   * copies it where the prop stands (comic-panel.ts placed), as it does the
+   * kit's sprite. Drawn from the decoded picture once, when first asked.
    */
-  prop(rock: number): HTMLCanvasElement | undefined {
-    const known = this.props.get(rock);
-    if (known) return known;
-    const picture = paintedRock(rock, this.scenery);
+  prop(prop: ComicProp): HTMLCanvasElement | undefined {
+    const picture = paintedProp(prop, this.scenery);
     if (!picture) return undefined;
-    const canvas = document.createElement("canvas");
-    canvas.width = picture.naturalWidth;
-    canvas.height = picture.naturalHeight;
-    canvas.getContext("2d")?.drawImage(picture, 0, 0);
-    this.props.set(rock, canvas);
+    const known = this.props.get(picture);
+    if (known) return known;
+    const canvas = canvasOf(picture);
+    this.props.set(picture, canvas);
     return canvas;
   }
 
@@ -137,27 +194,45 @@ export class ComicStage {
       const backdrop = panel.dataset.backdrop as ComicBackdrop | undefined;
       if (!backdrop) return;
       for (const name of layersOf(backdrop))
-        panel
-          .querySelector(`.sc-layer.is-${name}`)
-          ?.replaceChildren(...layerPieces(backdrop, name, this.scenery));
+        fillLayer(
+          panel.querySelector<HTMLElement>(`.sc-layer.is-${name}`),
+          layerPieces(backdrop, name, this.scenery),
+        );
     });
   }
 
   /**
    * Play `panel` (its element `node`): its live rigs over its stills.
-   * `still` (Reduce motion): poses change, nothing walks or rises.
+   * `still` (Reduce motion): poses change, nothing walks or rises. False
+   * if it plays none (Low graphics, a memory): its stills stay.
    */
-  play(panel: ComicPanel, node: HTMLElement, still: boolean) {
-    if (!this.rigs) return;
+  play(panel: ComicPanel, node: HTMLElement, still: boolean): boolean {
+    // (A memory is its stills: nobody in it breathes.)
+    if (!this.rigs || panel.memory) return false;
     const shot = node.querySelector<HTMLElement>(".sc-shot");
-    if (!shot) return;
-    const cast = panel.actors.flatMap((actor) => {
+    if (!shot) return false;
+    const shades = panel.actors.map((_, i) =>
+      shot.querySelector<HTMLElement>(`.sc-shade[data-actor="${i}"]`),
+    );
+    // Who stands in the scenery keeps its still (ComicActor.layer).
+    const cast = panel.actors.flatMap((actor, i) => {
+      if (actor.layer) return [];
       const order = orderFor(actor, this.you);
       const painted = this.stills.get(poseKey(order));
-      return painted ? [{ actor, order, painted }] : [];
+      return painted
+        ? [{ actor, order, painted, shade: shades[i] ?? undefined }]
+        : [];
     });
     node.classList.remove("is-live");
-    this.rigs.play(shot, cast, () => node.classList.add("is-live"), still);
+    const { from, to } = cameraOf(panel);
+    this.rigs.play(
+      shot,
+      cast,
+      still ? to.zoom : Math.max(from.zoom, to.zoom),
+      () => node.classList.add("is-live"),
+      still,
+    );
+    return true;
   }
 
   /** Finish the playing panel's motion at once. */

@@ -4,7 +4,6 @@ import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
-  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
@@ -13,6 +12,7 @@ import {
   victoryReach,
   victoryStill,
 } from "./skins/collection-fx";
+import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -22,8 +22,9 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
+import { drawScenePicture, sceneFrame } from "./art/scene-picture";
+import { ownSceneOfKey, type OwnScene } from "./skins/own-scene";
 
 /**
  * Every item thumbnail (Shop, Wardrobe, Raid Hub, Journey, rewards) shows
@@ -41,10 +42,15 @@ import { entranceLoopSeconds } from "./skins/entrance-loop";
  * playing in its small cell). The reward reveal keeps its card still too.
  */
 type Kind = "aura" | "entrance" | "victory";
-interface Live {
+/** What a thumbnail shows, beside its canvases. */
+interface Shows {
+  kind: Kind;
+  /** A skin's own scene, no item (ownSceneKey): always its still moment. */
+  own?: OwnScene;
+}
+interface Live extends Shows {
   el: HTMLElement;
   id: string;
-  kind: Kind;
   back: HTMLCanvasElement;
   front: HTMLCanvasElement;
   particles: (FxParticle & { age: number })[];
@@ -88,6 +94,12 @@ const slotOf = (id: string) =>
   RAID_COSMETICS[id as keyof typeof RAID_COSMETICS]?.slot ??
   JOURNEY_ITEM_BY_ID[id]?.slot;
 
+function showsOf(id: string, slot = slotOf(id)): Shows | undefined {
+  if (slot === "aura" || slot === "entrance" || slot === "victory")
+    return { kind: slot };
+  return ownSceneOfKey(id);
+}
+
 const lives = new Map<HTMLElement, Live>();
 const visible = new Set<Live>();
 // Settings → Reduce motion (reduced-motion.ts), not the device's setting.
@@ -118,6 +130,31 @@ function size(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }) {
   return { w, h };
 }
 
+/** The room an item's effect takes round the fighter's feet. */
+const reachOf = ({ kind, id }: Live) =>
+  kind === "entrance"
+    ? entranceReach(id)
+    : kind === "victory"
+      ? victoryReach(id)
+      : auraFrame(id);
+
+/** A skin's own scene, still, as large as its thumbnail holds. */
+function drawOwn(own: OwnScene, ...sides: CanvasRenderingContext2D[]) {
+  const { x, y, w, h } = sceneFrame(own),
+    { width, height } = sides[0].canvas,
+    scale = OWN_FILL * Math.min(width / w, height / h);
+  for (const c of sides)
+    c.setTransform(
+      ...([scale, 0, 0, scale] as const),
+      width / 2 - x * scale,
+      height / 2 - y * scale,
+    );
+  const [back, front] = sides.map(canvasGraphics);
+  drawScenePicture(own, back, front);
+}
+/** The share of a thumbnail it fills: air round it, as an item's has. */
+const OWN_FILL = 0.86;
+
 /**
  * One frame of the effect at `now`. With `paint` false it only moves the
  * effect on (particles, cycles) without drawing: the steps before a frozen
@@ -135,22 +172,22 @@ function draw(live: Live, now: number, paint = true) {
     front.setTransform(1, 0, 0, 1, 0, 0);
     back.clearRect(0, 0, w, h);
     front.clearRect(0, 0, w, h);
+    if (live.own) {
+      drawOwn(live.own, back, front);
+      return;
+    }
     // World units around the fighter's feet, fitted to the thumbnail: an
     // effect alone fills it (the Shop's tiles drew it round a figure of the
     // fighter at the fighter's scale until 25 Nov 2026).
     // An entrance says how much room it takes (Rainbow's arch, Skyfall's
     // column of light: entranceReach).
-    const reach =
-      live.kind === "entrance"
-        ? entranceReach(live.id)
-        : live.kind === "victory"
-          ? victoryReach(live.id)
-          : ENTRANCE_FRAME;
-    const scale =
-      live.kind === "aura"
-        ? Math.min((w * 0.86) / 128, h / 110)
-        : Math.min(w / reach.w, h / reach.h);
-    const feetY = h * (live.kind === "aura" ? 0.65 : reach.feet);
+    const reach = reachOf(live);
+    const scale = Math.min(w / reach.w, h / reach.h);
+    // An aura that doesn't fill its box's height stays in its middle.
+    const feetY =
+      live.kind === "aura" && live.id in AURAS
+        ? h / 2 + (reach.feet - 0.5) * reach.h * scale
+        : h * reach.feet;
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -169,7 +206,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      live.id in AURAS ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
@@ -178,8 +215,7 @@ function draw(live: Live, now: number, paint = true) {
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
       live.particles = [];
-      if (!playCollectionEntrance(emit, live.id, 0, 0, 1))
-        rigEntrance(emit, live.id, 0, 0);
+      playCollectionEntrance(emit, live.id, 0, 0, 1);
       if (still) for (let s = 0; s < 7; s++) step(live, 0.05);
     }
     const drawn = DRAWN_ENTRANCES[live.id];
@@ -204,22 +240,7 @@ function draw(live: Live, now: number, paint = true) {
       live.particles = [];
     }
     const chance = (rate: number, d: number) => Math.random() < rate * d;
-    if (
-      !drawCollectionVictory(
-        gf,
-        gb,
-        emit,
-        chance,
-        live.id,
-        0,
-        0,
-        1,
-        t,
-        dt,
-        first,
-      )
-    )
-      rigVictory(gb, live.id, 0, 0, 1, t);
+    drawCollectionVictory(gf, gb, emit, chance, live.id, 0, 0, 1, t, dt, first);
   }
   if (!still) step(live, dt);
   // Particles a finale emits behind the fighter stay on the back canvas.
@@ -236,7 +257,7 @@ function drawFrozen(live: Live) {
   live.particles = [];
   live.cycle = -1;
   live.start = live.last = 0;
-  if (!reduced.matches) {
+  if (!reduced.matches && !live.own) {
     const end =
       (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
       (live.kind === "victory" && victoryStill(live.id)) ||
@@ -336,6 +357,23 @@ const onScreen = new IntersectionObserver((entries) => {
   }
 });
 
+/**
+ * How many pictures of its own a boss frame may move beside its still art
+ * (PARTS in scripts/boss-frames/css.mjs). boss-frames.css says what each one
+ * shows at each star level; one with nothing to show is not displayed.
+ */
+export const FRAME_PARTS = 4;
+function addFrameParts(el: HTMLElement) {
+  if (el.querySelector(":scope > .frame-part")) return;
+  for (let part = 1; part <= FRAME_PARTS; part++) {
+    const layer = document.createElement("i");
+    layer.className = "frame-part";
+    layer.dataset.part = String(part);
+    layer.setAttribute("aria-hidden", "true");
+    el.append(layer);
+  }
+}
+
 function attach(el: HTMLElement) {
   const id = el.dataset.cosmetic;
   if (!id || el.dataset.fxReady === id) return;
@@ -352,11 +390,9 @@ function attach(el: HTMLElement) {
       fx.setAttribute("aria-hidden", "true");
       el.append(fx);
     }
-  const kind: Kind | undefined =
-    slot === "aura" || slot === "entrance" || slot === "victory"
-      ? slot
-      : undefined;
-  if (!kind) return;
+  if (slot === "frame" && id in RAID_COSMETICS) addFrameParts(el);
+  const shows = showsOf(id, slot);
+  if (!shows) return;
   // Small identity portraits (headers, nameplates) keep still.
   if (
     el.closest(
@@ -376,14 +412,14 @@ function attach(el: HTMLElement) {
   const live: Live = {
     el,
     id,
-    kind,
+    ...shows,
     back,
     front,
     particles: [],
     start: now,
     last: now,
     cycle: -1,
-    frozen: isFrozen(el),
+    frozen: !!shows.own || isFrozen(el),
     drawnAt: "",
     shown: false,
   };
@@ -424,7 +460,7 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
           // A reused thumbnail switched item: rebuild its effect.
           if (el.dataset.fxReady !== el.dataset.cosmetic) {
             el.querySelectorAll(
-              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow",
+              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow, :scope > .frame-part",
             ).forEach((n) => n.remove());
             const live = lives.get(el);
             if (live) release(live);

@@ -29,13 +29,17 @@ async function loops(
     );
     const errors = await openLobby(page);
     const running = await page.evaluate(async () => {
-      // A frame as the game draws one outside the Shop (a nameplate).
+      // A boss frame without stars where one portrait stands alone, as in
+      // the Lobby header: its foot ornament moves (boss-frames.css).
       const frame = document.createElement("span");
       frame.className = "raid-cosmetic-preview";
       frame.dataset.cosmetic = "conqueror";
       frame.style.cssText =
         "position:fixed;left:20px;top:120px;width:80px;height:80px";
-      document.body.append(frame);
+      const portrait = document.createElement("span");
+      portrait.className = "account-avatar";
+      portrait.append(frame);
+      document.body.append(portrait);
       await new Promise((r) => setTimeout(r, 300));
       return document
         .getAnimations()

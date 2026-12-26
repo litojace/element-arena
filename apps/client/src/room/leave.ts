@@ -31,6 +31,7 @@ import { t } from "../i18n";
 import { renderMenu } from "../lobby/menu";
 import { $ } from "../app/dom";
 import type { SessionDeps as Deps } from "../main";
+import { backToYourFighter } from "./your-fighter";
 
 /*
  * Leaving a room, a match or watching (docs/code-health-plan.md, step D9).
@@ -92,7 +93,7 @@ export async function leave(returnToHub = true): Promise<boolean> {
     setPartyRoomLeft(leftCode);
   setRaidRoomReturn(undefined);
   sessionStorage.removeItem("arena-token");
-  lobbySelection.reset();
+  backToYourFighter(lobbySelection);
   setSavingRoomPick("");
   nextLockAttempt();
   setState(undefined);
