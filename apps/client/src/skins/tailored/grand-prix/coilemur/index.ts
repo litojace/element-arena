@@ -12,7 +12,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { zipFlap } from "../props/race-suit";
 import { capBill } from "../../stars-stripes/props/cap-bill";
 import { bandOf, fullCap, placesOf, type FullCap } from "../props/full-cap";
-import { knuckleLine, LOW_ARM } from "../props/low-arm";
+import { LOW_ARM } from "../props/low-arm";
 import { softGlow } from "../props/soft-glow";
 
 const INK = "#2c2a42";
@@ -102,7 +102,6 @@ const wheel = (k: Kit) => {
     `<circle cy="${y}" r="${round}" fill="none" stroke="${color}" stroke-width="${wide}"/>`;
   const spokes = `M0 ${y}L${-r} ${y - 1.6}M0 ${y}L${r} ${y - 1.6}M0 ${y}V${y + r}`;
   return (
-    knuckleLine(INK) +
     line(spokes, INK, 7) +
     line(
       spokes,

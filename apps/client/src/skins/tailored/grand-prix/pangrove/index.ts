@@ -18,7 +18,7 @@ import { capPlaces } from "../../stars-stripes/props/close-cap";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { raceSuit, SUIT, zipFlap } from "../props/race-suit";
-import { knuckleLine, LOW_ARM } from "../props/low-arm";
+import { LOW_ARM } from "../props/low-arm";
 import { softGlow } from "../props/soft-glow";
 
 const INK = "#21492a";
@@ -105,7 +105,6 @@ const can = (k: Kit) => {
   const shell =
     "M-11.4 5H8.4L13 10V26Q13 28.6 10.4 28.6H-11Q-13.6 28.6 -13.6 26V7.4Q-13.6 5 -11.4 5Z";
   return (
-    knuckleLine(INK) +
     line("M-7.4 6V0H5.4V6", INK, 7) +
     line("M-7.4 6V0H5.4V6", YELLOW.deep, 3.8) +
     // Its spout, screwed down.

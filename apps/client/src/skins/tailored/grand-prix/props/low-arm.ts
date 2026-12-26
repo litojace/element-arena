@@ -1,4 +1,3 @@
-import { flat } from "../../../../champion-redesign/kit";
 import type { HELD_OUT } from "../../paw-out";
 
 /**
@@ -25,6 +24,3 @@ export const LOW_ARM: typeof HELD_OUT = {
     wrist: 1,
   },
 };
-/** The line over the knuckles closed on a handle at (0, 0), laid under them. */
-export const knuckleLine = (ink: string) =>
-  flat("M-7.6 0V-7Q-6 -10.2 0 -10.2Q6 -10.2 7.6 -7V0Z", ink);
