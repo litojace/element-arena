@@ -40,5 +40,5 @@ export const towel = (k: Kit, dir: RedesignView) => {
         ),
     );
   };
-  return `<g data-hat="worn">${layer("under", FOOT - 7, 1, 9) + layer("over", FOOT - 14, 0.96, 9)}</g>`;
+  return layer("under", FOOT - 7, 1, 9) + layer("over", FOOT - 14, 0.96, 9);
 };

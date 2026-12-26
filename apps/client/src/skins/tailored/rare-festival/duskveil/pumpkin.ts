@@ -101,6 +101,7 @@ const collar = (k: Kit, dir: RedesignView) =>
 export const PUMPKIN_LANTERN: TailoredCostume = {
   // The old stripes ran over its eyes: the hood is banded here instead.
   whole: true,
+  headdress: true,
   takesOff: ["scarf"],
   dress: ({ dir }) => ({
     body: {

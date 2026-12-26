@@ -53,7 +53,8 @@ const faceOn = (dir: "down" | "up") => {
     y = dir === "down" ? brow - 3 : nape - 4,
     [a, b] = sides("halcyra", dir, y),
     m = 100;
-  const crown = `M${n(a + 3)} ${y - 6}Q${n(a + 8)} ${top + 3} ${m - 6} ${top}Q${m} ${top + 3} ${m + 6} ${top}Q${n(b - 8)} ${top + 3} ${n(b - 3)} ${y - 6}Z`;
+  // Its foot dips with the brim, or bare head shows between them.
+  const crown = `M${n(a + 3)} ${y - 6}Q${n(a + 8)} ${top + 3} ${m - 6} ${top}Q${m} ${top + 3} ${m + 6} ${top}Q${n(b - 8)} ${top + 3} ${n(b - 3)} ${y - 6}Q${m} ${y + 12} ${n(a + 3)} ${y - 6}Z`;
   const edge: Pt[] =
     dir === "down"
       ? [
