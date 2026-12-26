@@ -14,6 +14,7 @@ import type {
 // `duplicate`), which the store still finishes.
 const receipt: StoreReceipt = {
   store: "apple",
+  productId: "com.litojace.elementarena.founder",
   transactionId: "2000000001",
   jws: "header.payload.signature",
 };
@@ -22,7 +23,7 @@ const token = "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b";
 function fakeStore(over: Partial<StorePlugin> = {}) {
   const calls: string[] = [];
   const store: StorePlugin = {
-    price: async () => "$9.99",
+    prices: async ([id]) => ({ [id]: "$9.99" }),
     buy: async () => ({ kind: "bought", receipt }),
     restore: async () => [receipt],
     unfinished: async () => [receipt],
@@ -129,7 +130,7 @@ describe("the Founder pack's thank-you", () => {
 
 // One store account, two game accounts (TestFlight, 18 Dec): the store
 // hands back a purchase made for another game account, and the server
-// answers 409 with what to do (iap/routes.ts), already in the player's
+// answers 409 with what to do (iap/founder-routes.ts), already in the player's
 // language (accounts.ts api, serverText). Nothing came to this account, so
 // no "unlocked, coins just landed", no thank-you and no reload: the card
 // shows the server's words. The store transaction is still finished. Apps

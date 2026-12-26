@@ -29,6 +29,13 @@ const lines: Lines<typeof front> = {
   "front.connectingPlaza": "正在连接元素广场…",
   "front.error": "没能加载你的资料。检查一下网络再试试。",
   "front.retry": "再试一次",
+  "front.terms.name": "使用条款",
+  "front.terms.title": "还有一件小事",
+  "front.terms.accept":
+    "点按“同意”即表示你接受我们的使用条款，内容包括公平游戏、你的账号和金币。",
+  "front.terms.minors":
+    "未满 18 岁？须经父母或监护人许可才能游玩和购买，请一起阅读。",
+  "front.terms.agree": "同意",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
   "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",

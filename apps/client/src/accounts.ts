@@ -32,6 +32,12 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import {
+  recoverCoins,
+  resetCoinPacks,
+  type CoinDeps,
+} from "./iap/coin-purchase";
+import { agreeToTerms, askTermsStanding } from "./legal/terms-agreement";
 import { celebrateFounder } from "./iap/founder-celebration";
 import type {
   FitMode,
@@ -61,6 +67,7 @@ import {
   MYTHIC_SHARDS,
   bountyFor,
   type Economy,
+  type ShopBuy,
 } from "../../../packages/shared/src/shop";
 import type { DailyGiftState } from "../../../packages/shared/src/daily-gifts";
 import { noteSeenRewards } from "./reward-reveal";
@@ -73,6 +80,7 @@ import {
   type RaidProgress,
   type RaidSlot,
 } from "../../../packages/shared/src/raid";
+import { focusForTyping } from "./screen-pin";
 import { isQuietRefresh } from "./session-refresh";
 import { curtainCovers, waitForServer } from "./server-connection";
 import {
@@ -726,11 +734,14 @@ export class AccountUI {
               this.loadAvatar(version),
               this.loadDens(version),
               this.loadBlocked(version),
+              this.loadTermsStanding(account.id, version),
             ];
-        // A Founder pack bought but not yet granted (the app closed, no
-        // network): sent again now, never in the way of signing in.
-        if (!samePlayer && !account.guest)
+        // Bought but not yet granted (the app closed, no network): sent
+        // again now, never in the way of signing in.
+        if (!samePlayer && !account.guest) {
           void recoverFounder(this.founderDeps());
+          void recoverCoins(this.coinDeps());
+        }
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -1340,6 +1351,18 @@ export class AccountUI {
     this.confirmedGuestLogout = false;
     await this.signOutHere();
   }
+  /** Whether the Terms still have to be agreed to (terms-agreement.ts). */
+  private async loadTermsStanding(id: string, version: number) {
+    await askTermsStanding(id, (path) => this.api(path));
+    // The front door stands waiting for this word when it comes after the
+    // rest of the profile.
+    if (version === this.generation && this.checked) this.hooks.onChange();
+  }
+  /** The front door's Terms panel: your yes, kept with the account. */
+  async agreeToTerms() {
+    if (this.account)
+      await agreeToTerms(this.account.id, (path, body) => this.api(path, body));
+  }
   /** Your avatar in your frame, as the header shows it (title screen). */
   identityPicture() {
     return identityPortrait({
@@ -1417,6 +1440,7 @@ export class AccountUI {
     }
     storage.removeItem(storageKey);
     resetFounder();
+    resetCoinPacks();
     await this.setSession(null);
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
@@ -2187,14 +2211,20 @@ export class AccountUI {
         if (action === "rent" || action === "skin") this.hooks.bought?.();
         changed();
       },
-      buy: async (item: string) => {
+      buy: async (item: string, price: number) => {
         same();
         // A load still on its way is older than this answer: drop it.
         this.fitRequest++;
-        // The server sets the price and checks the balance: its answer counts.
-        const result = (await this.api("/api/shop/buy", { item })) as {
-          economy: Economy;
-        };
+        // The server checks the price shown and the balance: its answer
+        // counts. Refused, what the Shop shows may be old (today's deal
+        // ended, a piece bought on another device): load it again.
+        const order: ShopBuy = { item, price };
+        const result = (await this.api("/api/shop/buy", order).catch(
+          (error: unknown) => {
+            void this.loadFittingRoom();
+            throw error;
+          },
+        )) as { economy: Economy };
         same();
         this.economy = result.economy;
         this.hooks.bought?.();
@@ -2244,6 +2274,24 @@ export class AccountUI {
       notify: (message: string, kind?: "ok" | "warn" | "error") =>
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
+      coinPacks: this.coinDeps(),
+      saveAccount: (from: ShopSection) =>
+        void this.saveAccount(() => void this.showShop(from)),
+    };
+  }
+  /** Coin packs, bought as this player (iap/coin-purchase.ts). */
+  private coinDeps(): CoinDeps {
+    return {
+      api: (path, body) => this.api(path, body),
+      credited: () => {
+        void this.loadFittingRoom();
+        void this.refresh();
+      },
+      landed: (coins) =>
+        this.hooks.notify(
+          t("shop.coins.landed", { coins: coins.toLocaleString() }),
+          "ok",
+        ),
     };
   }
   /** The Founder pack's purchases talk to the server as this player. */
@@ -2598,7 +2646,12 @@ export class AccountUI {
         fighterPage: host ? undefined : this.hooks.fighterPage,
         isFriend: (id) => this.isFriend(id),
         friendCard: (id) => void this.showFriendCard(id, false),
-        onClose: () => (this.profileScreen = undefined),
+        onClose: (byPlayer) => {
+          this.profileScreen = undefined;
+          const back = this.afterSaveAccount;
+          this.afterSaveAccount = undefined;
+          if (byPlayer && this.account?.id === accountId) back?.();
+        },
       });
       // Which players in your matches are friends (their names open cards).
       // (Guests can have friends too.)
@@ -2870,11 +2923,22 @@ export class AccountUI {
     if (!this.account?.guest) return;
     const save = await askConfirm(guestWarning());
     if (!save || !this.account?.guest) return;
-    await this.showProfile();
-    // Straight to the email box (its form is the card's first block).
-    document
-      .querySelector<HTMLInputElement>("[data-profile-save] input")
-      ?.focus({ preventScroll: false });
+    await this.saveAccount();
+  }
+  /** Where saving the account was asked from: back there once the player
+   * closes the card, not when they go on to another screen. */
+  private afterSaveAccount?: () => void;
+  /** The player card, straight on the email box that saves a guest's account
+   * (its form is the card's first block). */
+  private async saveAccount(back?: () => void) {
+    const shown = this.showProfile();
+    this.afterSaveAccount = back;
+    // In the tap itself, or an iPhone keeps its keyboard down.
+    const email = document.querySelector<HTMLInputElement>(
+      "[data-profile-save] input",
+    );
+    if (email) focusForTyping(email);
+    await shown;
   }
   /** The server's answer `friendsData.list` was read from. */
   private friendsListRaw: unknown;

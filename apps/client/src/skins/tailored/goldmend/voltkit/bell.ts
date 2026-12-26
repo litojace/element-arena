@@ -1,7 +1,7 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
+import { haft, type Held } from "../../vestment/held";
 import {
   gloss,
   goldLine,
@@ -66,27 +66,24 @@ const yoke = (k: Kit, lean: number, stage: number, out: 1 | -1) =>
   goldwork(k, "knob", "M-5 22Q0 18.6 5 22L4 30Q0 32.6 -4 30Z", [-4, 20, 4, 30]);
 
 const HELD = {
-  down: { at: "translate(65 151)", lean: -58, staff: 36.8 },
-  up: { at: "translate(135 151)", lean: 58, staff: 36.8 },
-  left: { at: "translate(71 152)", lean: -90, staff: 31.5 },
+  down: { at: [65, 151], lean: -58, staff: 36.8 },
+  up: { at: [135, 151], lean: 58, staff: 36.8 },
+  left: { at: [71, 152], lean: -90, staff: 31.5 },
 } as const;
 const SIZE = [0.98, 1.04, 1.1] as const;
 /** How much of the lean the yoke keeps; it stands up on its staff. */
 const UPRIGHT = 0.4;
-export const thunderBell =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean, staff } = HELD[dir],
-      size = SIZE[stage - 1];
-    return heldUp(
+export const thunderBell = ({ dir, stage }: TailorView): Held => {
+  const { at, lean, staff } = HELD[dir],
+    size = SIZE[stage - 1];
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: staff }) +
       group(
-        goldRod(`M0 15V${-staff}`, INK, 5) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          group(
-            yoke(k, lean * UPRIGHT, stage, dir === "up" ? 1 : -1),
-            `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size}) translate(0 -25)`,
-          ),
-        `${at} rotate(${lean})`,
+        yoke(k, lean * UPRIGHT, stage, dir === "up" ? 1 : -1),
+        `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size}) translate(0 -25)`,
       ),
-    );
   };
+};

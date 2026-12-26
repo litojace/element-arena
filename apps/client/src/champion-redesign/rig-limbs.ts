@@ -63,14 +63,20 @@ export function swingLimbs(
   }
 }
 
-/** How far a paw that holds something up beside the head swings (radians). */
-const HELD_UP_SWING = 0.22;
+/**
+ * How far a paw that holds something up beside the head swings (radians): less
+ * in profile, where a strike would lift it in front of the face.
+ */
+export const HELD_UP_SWING = { front: 0.22, side: 0.1 } as const;
 /** How far an ear that comes out of a hat leans: its root stays on the skull. */
 const EAR_IN_HAT_SWING = 0.04;
 const within = (most: number, turn: number) => most * Math.tanh(turn / most);
 /** It keeps what it holds up, whatever the pose does with that arm. */
-export function keepLow(arm: Pick<Limb, "rotation">) {
-  arm.rotation = within(HELD_UP_SWING, arm.rotation);
+export function keepLow(arm: Pick<Limb, "rotation">, dir: Facing) {
+  arm.rotation = within(
+    HELD_UP_SWING[isLateral(dir) ? "side" : "front"],
+    arm.rotation,
+  );
 }
 /** A hat holds the ears that come out of it, before they lean with the head. */
 export function holdInHat(ears: Pick<Limb, "rotation">) {

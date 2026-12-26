@@ -4,8 +4,8 @@ import {
   walked,
   type BurntSpot,
 } from "../../apps/client/src/ultimate-fx/burnt-path";
-import { fireColumn } from "../../apps/client/src/ultimate-fx/fire-column";
 import { lavaFloor } from "../../apps/client/src/ultimate-fx/lava-floor";
+import { SQ, onDisc } from "../../apps/client/src/ultimate-fx/solids";
 import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
 
@@ -62,23 +62,25 @@ function seen(shapes: Shapes, w: number, h: number) {
 /** So nearly solid that it looks it, but drawn tone over tone. */
 const ALMOST = 1 - 1e-9;
 
-describe("fire that isn't painted under other fire", () => {
-  it.each([
-    [38, true, 0],
-    [38, false, 700],
-    [12, true, 333],
-    [5, false, 1210],
-  ])("shows the same column, %d wide", (wide, rich, time) => {
-    const draw = (alpha: number) => {
-      const { g, shapes } = paper();
-      fireColumn(g, { x: 0, foot: 150, top: -150, wide, time, rich }, alpha);
-      return shapes;
-    };
-    const [solid, laid] = [draw(1), draw(ALMOST)];
-    expect(seen(solid, 80, 190)).toEqual(seen(laid, 80, 190));
-    expect(covered(solid)).toBeLessThan(covered(laid) * 0.85);
+describe("melted floor", () => {
+  const tallness = (at?: typeof onDisc) => {
+    const { g, shapes } = paper(),
+      fx = { floorSolid: g, lavish: true };
+    lavaFloor(fx as any, 0, 0, 90, 1, ALMOST, 3, at && { round: at });
+    const all = shapes[0].points,
+      across = (of: "x" | "y") =>
+        Math.max(...all.map((p) => p[of])) - Math.min(...all.map((p) => p[of]));
+    return across("y") / across("x");
+  };
+  it("is as high as wide where it fills what burns, as the hit is", () => {
+    expect(tallness()).toBeGreaterThan(0.95);
   });
+  it("lies flat as a hole", () => {
+    expect(tallness(onDisc) / tallness()).toBeCloseTo(SQ, 1);
+  });
+});
 
+describe("fire that isn't painted under other fire", () => {
   it.each([1, 0.6, 0.2, 0])("shows the same lava, %d hot", (hot) => {
     for (const seed of [3, 11, 40]) {
       const draw = (alpha: number) => {

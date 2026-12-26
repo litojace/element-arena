@@ -1,8 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { founderGrantSchema } from "../../../../packages/shared/src/founder-pack.js";
-import { rpcError } from "../accounts.js";
+import { iapDatabase } from "./database.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
+import { refundedSchema, type Refunded } from "./refund.js";
 
 /**
  * What the grant answers (migration 20261218180000): the reply a player
@@ -35,7 +35,7 @@ export interface FounderStore {
    * (migration 20261224210000). Grants nothing.
    */
   tell(purchase: VerifiedPurchase, playerId: string): Promise<boolean>;
-  revoke(r: StoreRevocation): Promise<RevokeResult>;
+  revoke(r: StoreRevocation): Promise<Refunded>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
     store: "apple" | "google";
@@ -44,25 +44,10 @@ export interface FounderStore {
     transactionId: string | null;
   }): Promise<boolean>;
 }
-export interface RevokeResult {
-  found: boolean;
-  duplicate?: boolean;
-  takenBack?: number;
-  clawbackDue?: number;
-}
 
 export function supabaseFounderStore(): FounderStore | undefined {
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return undefined;
-  const db = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const rpc = async (name: string, args: Record<string, unknown>) => {
-    const result = await db.rpc(name, args);
-    if (result.error) throw rpcError(name, result.error, result.status);
-    return result.data as unknown;
-  };
+  const rpc = iapDatabase();
+  if (!rpc) return undefined;
   return {
     accountToken: async (playerId) =>
       String(await rpc("arena_iap_account_token", { p_player: playerId })),
@@ -93,9 +78,11 @@ export function supabaseFounderStore(): FounderStore | undefined {
         },
       })) === true,
     revoke: async (r) =>
-      (await rpc("arena_iap_founder_revoke", {
-        p: { store: r.store, transactionId: r.transactionId },
-      })) as RevokeResult,
+      refundedSchema.parse(
+        await rpc("arena_iap_founder_revoke", {
+          p: { store: r.store, transactionId: r.transactionId },
+        }),
+      ),
     noticeSeen: async (n) =>
       (await rpc("arena_iap_notification_seen", { p: n })) === true,
   };

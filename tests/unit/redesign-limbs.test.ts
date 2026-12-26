@@ -56,12 +56,20 @@ describe("a redesigned champion's raised arms", () => {
   });
 
   it("keep low what holds something up, whatever the pose asks", () => {
-    for (const asked of [-2.45, -1.2, 1.2, 2.45]) {
-      const arm = { rotation: asked };
-      keepLow(arm);
-      expect(Math.abs(arm.rotation), `asked for ${asked}`).toBeLessThan(0.25);
-      expect(Math.sign(arm.rotation)).toBe(Math.sign(asked));
-    }
+    // Side on, a strike would lift it in front of the face: it keeps lower.
+    for (const [dir, most] of [
+      ["down", 0.25],
+      ["up", 0.25],
+      ["left", 0.11],
+      ["right", 0.11],
+    ] as const)
+      for (const asked of [-2.45, -1.2, 1.2, 2.45]) {
+        const arm = { rotation: asked };
+        keepLow(arm, dir);
+        const turn = `${dir}, asked for ${asked}`;
+        expect(Math.abs(arm.rotation), turn).toBeLessThan(most);
+        expect(Math.sign(arm.rotation), turn).toBe(Math.sign(asked));
+      }
   });
 
   it("keep the resting drawing, at its own length, where a skin wears something", () => {

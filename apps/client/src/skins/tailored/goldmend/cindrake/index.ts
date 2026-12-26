@@ -9,7 +9,7 @@ import { slipper } from "../../vestment/slipper";
 import { collar, domes, glazedRobe } from "./robe";
 import { headgear } from "./head";
 import { hearth } from "./kiln";
-import { EMBER, INK, IVORY, WARE } from "./ware";
+import { EMBER, INK, IVORY, WARE, MITT } from "./ware";
 import { wings } from "./wings";
 
 const SLEEVE: SleeveCut = {
@@ -37,6 +37,7 @@ export const KILNHEART: TailoredCostume = {
         poses: ARM_POSES.cindrake,
         sleeve: SLEEVE,
         thing: hearth(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

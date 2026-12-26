@@ -1,6 +1,7 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
 import { rankAt } from "../../../packages/shared/src/accounts";
 import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
+import { termsAnswer } from "./terms-fake";
 const U = "11111111-1111-4111-8111-111111111111";
 const today = new Date().toISOString().slice(0, 10);
 const title = (n: number, name: string, color: string) => ({
@@ -63,6 +64,8 @@ const API: Record<string, unknown> = {
       ],
       deal: "cindrake-blue-flame",
     },
+    // Version 2.0's prices have started (shop-price-start.spec.ts: before).
+    newPricesFrom: "2026-01-01T00:00:00.000Z",
     trialWins: { voltkit: 30 },
     // Void Shards (MYTHIC_SHARDS): Lumoth ready to unlock, Cindrake on the way.
     shards: { lumoth: MYTHIC_SHARDS.need, cindrake: 120 },
@@ -299,6 +302,7 @@ window.fetch = async (input, init) => {
     // How the Lobby tour ended, kept with the account (migration
     // 20261121090000): window.__tour is what the account has; each ending
     // the client sends is pushed to window.__tourEnds.
+    if (url.pathname === "/api/account/terms") return termsAnswer(init);
     if (url.pathname === "/api/account/tour") {
       const f = window as unknown as {
         __tour?: string | null;
@@ -507,6 +511,24 @@ window.fetch = async (input, init) => {
         JSON.stringify({ owned: true, duplicate: false, balance: 7340 }),
         { status: 200, headers },
       );
+    }
+    // The coin packs (window.__coinPacks: what GET /api/coin-packs answers; a
+    // receipt sent to its /apple or /google gets window.__coinReply, a
+    // CoinCredit). Without it the route is missing, as before the packs.
+    const coinPacks = (window as any).__coinPacks as unknown;
+    if (coinPacks && url.pathname === "/api/coin-packs")
+      return new Response(JSON.stringify(coinPacks), { status: 200, headers });
+    if (coinPacks && /^\/api\/coin-packs\/(apple|google)$/.test(url.pathname)) {
+      const reply = (window as any).__coinReply as {
+        status: number;
+        body: { outcome?: string; coins?: number };
+      };
+      if (reply.body.outcome === "credited" && (window as any).__shop)
+        (window as any).__shop.balance += reply.body.coins ?? 0;
+      return new Response(JSON.stringify(reply.body), {
+        status: reply.status,
+        headers,
+      });
     }
     // The daily gift (window.__gift: the calendar as /api/gift gives it; a
     // claim takes today's and answers with window.__giftGiven). Without
