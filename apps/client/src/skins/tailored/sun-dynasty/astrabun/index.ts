@@ -85,11 +85,9 @@ export const ASTRABUN: TailoredCostume = {
   heldOff: true,
   onShoulders: true,
   dress: (view) => {
-    const { dir } = view,
-      worn = sleeves(view);
+    const { dir } = view;
     return {
-      ...worn,
-      armR: sceptreInPaw(view, worn.armR),
+      ...sceptreInPaw(view, sleeves(view)),
       ...collared(dir, robe(dir), {
         rows: [TURQUOISE, "#fff3d6", LOTUS.base],
         drops: CARNELIAN,

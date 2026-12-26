@@ -32,6 +32,7 @@ import { SUNBARA } from "./costumes/sunbara";
 import { TERRADON } from "./costumes/terradon";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
+import { SUN_DYNASTY } from "./sun-dynasty";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -49,6 +50,10 @@ offerTailored("sunbara-hon-viet", SUNBARA);
 offerTailored("auralynx-hon-viet", AURALYNX);
 offerTailored("pyranda-hon-viet", PYRANDA);
 offerTailored("pangrove-hon-viet", PANGROVE);
+
+/** The other Legendary collections, whole: one line for each. */
+for (const [skin, costume] of Object.entries({ ...SUN_DYNASTY }))
+  offerTailored(skin, costume);
 
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */

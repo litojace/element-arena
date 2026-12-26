@@ -1,10 +1,12 @@
 import type { Pt } from "../../../../champion-redesign/kit";
+import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { closedOn, gripOf, type HandOf } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
 import type {
   Kit,
+  Piece,
   TailoredLayer,
   TailoredLayers,
   TailorView,
@@ -54,6 +56,13 @@ const drawn =
   (tool: Tool, held: Held, over = false) =>
   (k: Kit) =>
     slungProp(tool, DRAWN[tool](k, { ...held, over }));
+/** In profile the sheaf's paw stays low in a strike (free-paw.ts). */
+const low =
+  (piece: Piece): Piece =>
+  (k) =>
+    heldUp(piece(k));
+/** How far up the cuff is: in profile the near one hangs lower. */
+const WRIST_UP: Record<RedesignView, number> = { down: 14, left: 19, up: 14 };
 const closed = (
   whose: HandOf,
   tool: Tool,
@@ -68,49 +77,43 @@ const closed = (
       ...PAW,
       at: held.at,
       lean: held.turn,
-      wrist: raised ? [x, y - 15] : [x - gripOf(whose).knuckles * 5, y - 14],
+      wrist: raised
+        ? [x, y - 15]
+        : [x - gripOf(whose).knuckles * 5, y - WRIST_UP[whose.dir]],
       size: raised ? 1.35 : 1.22,
     },
-    drawn(tool, held, over),
+    tool === "sheaf" && whose.dir === "left"
+      ? low(drawn(tool, held, over))
+      : drawn(tool, held, over),
   );
 };
-export const harvest = ({ dir, arms }: TailorView): TailoredLayers => {
-  const raised = arms === "raised";
+/** The paw of each tool: from behind they change sides. */
+const armOf = (tool: Tool, dir: RedesignView): HandOf["arm"] =>
+  (tool === "sickle") === (dir !== "up") ? "armR" : "armL";
+const held = (
+  tool: Tool,
+  { dir, arms }: TailorView,
+  place: Held,
+  over = dir === "up",
+): TailoredLayers => {
+  const arm = armOf(tool, dir);
+  return {
+    [arm]: closed({ dir, arm }, tool, place, arms === "raised", over),
+  };
+};
+export const harvest = (view: TailorView): TailoredLayers => {
+  const { dir, arms } = view;
   if (dir === "left")
     return {
-      armR: { under: drawn("sickle", NEAR[arms], NEAR[arms].over) },
+      ...held("sickle", view, NEAR[arms], NEAR[arms].over),
       // The far arm stays as it rests, and low in a strike: raised, it took the
       // sheaf behind the face.
-      ...(!raised && {
-        armL: { under: (k) => heldUp(drawn("sheaf", FAR)(k)) },
-      }),
+      ...(arms === "rest" && held("sheaf", view, FAR)),
     };
-  const held = FRONT[arms];
-  return dir === "up"
-    ? {
-        armL: closed(
-          { dir, arm: "armL" },
-          "sickle",
-          mirrored(held.sickle),
-          raised,
-          true,
-        ),
-        armR: closed(
-          { dir, arm: "armR" },
-          "sheaf",
-          mirrored(held.sheaf),
-          raised,
-          true,
-        ),
-      }
-    : {
-        armR: closed(
-          { dir, arm: "armR" },
-          "sickle",
-          held.sickle,
-          raised,
-          false,
-        ),
-        armL: closed({ dir, arm: "armL" }, "sheaf", held.sheaf, raised, false),
-      };
+  const { sickle: right, sheaf: left } = FRONT[arms],
+    side = dir === "up" ? mirrored : (place: Held) => place;
+  return {
+    ...held("sickle", view, side(right)),
+    ...held("sheaf", view, side(left)),
+  };
 };

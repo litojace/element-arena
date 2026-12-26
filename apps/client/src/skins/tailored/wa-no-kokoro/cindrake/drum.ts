@@ -1,7 +1,12 @@
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { slungProp } from "../../../modern-designs";
-import { closedOn, type ClosedPaw, type HandOf } from "../../closed-paw";
+import {
+  closedOn,
+  gripOn,
+  type ClosedPaw,
+  type HandOf,
+} from "../../closed-paw";
 import { bachi, shimeDaiko, type Drum } from "../../props/shime-daiko";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { COAT, INK, RED } from "./cloth";
@@ -65,22 +70,14 @@ const other = ({ butt, tip, wrist }: Stick): Stick => ({
   wrist: [200 - wrist[0], wrist[1]],
 });
 const GRIP = 0.27;
-const inPaw = (
-  whose: HandOf,
-  { butt: [ax, ay], tip: [bx, by], wrist }: Stick,
-  size = 0.95,
-) => {
+const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick, size = 0.95) => {
   const paw: ClosedPaw = {
     fur: COAT,
-    at: [
-      +(ax + (bx - ax) * GRIP).toFixed(1),
-      +(ay + (by - ay) * GRIP).toFixed(1),
-    ],
-    lean: +((Math.atan2(by - ay, bx - ax) * 180) / Math.PI + 90).toFixed(1),
+    ...gripOn(butt, tip, GRIP),
     wrist,
     size,
   };
-  return closedOn(whose, paw, () => bachi([ax, ay], [bx, by]));
+  return closedOn(whose, paw, () => bachi(butt, tip));
 };
 export const sticks = ({ dir, arms }: TailorView): TailoredLayers => {
   const up = arms === "raised",

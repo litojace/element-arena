@@ -23,6 +23,14 @@ export interface ClosedPaw {
   wrist: Pt;
   claws?: string;
   size?: number;
+  /**
+   * A bare forearm between cuff and wrist stays the champion's own, with what it
+   * wears there: its place, as a path (TailoredLayer.keep). None under a sleeve
+   * that comes down to the hand.
+   */
+  forearm?: string;
+  /** What it holds goes up behind the cuff, not over it: a mallet carried low. */
+  behindCuff?: boolean;
 }
 /** Whose hand it is: the arm's layer, and the way the champion truly faces. */
 export interface HandOf {
@@ -130,6 +138,16 @@ const fingerLines = (paw: ClosedPaw, knuckles: Grip["knuckles"]) =>
     placed(paw, knuckles),
   );
 
+/** Where a paw closes on something straight, a part of the way to its tip. */
+export const gripOn = (
+  [fx, fy]: Pt,
+  [tx, ty]: Pt,
+  part: number,
+): Pick<ClosedPaw, "at" | "lean"> => ({
+  at: [n(fx + (tx - fx) * part), n(fy + (ty - fy) * part)],
+  lean: n((Math.atan2(ty - fy, tx - fx) * 180) / Math.PI + 90),
+});
+
 /**
  * What an arm holds in it. Where its fingertips show: the hand, the cuff over
  * it, then the thing with the toes closed over it. Where they don't, the thing
@@ -143,12 +161,12 @@ export const closedOn = (
   const { knuckles, tips } = gripOf(whose);
   return tips === "shown"
     ? {
-        keep: "",
-        under: (k) => hand(k, paw, knuckles),
-        over: (k) => held(k) + toes(k, paw, knuckles),
+        keep: paw.forearm ?? "",
+        under: (k) => hand(k, paw, knuckles) + (paw.behindCuff ? held(k) : ""),
+        over: (k) => (paw.behindCuff ? "" : held(k)) + toes(k, paw, knuckles),
       }
     : {
-        keep: "",
+        keep: paw.forearm ?? "",
         under: (k) =>
           held(k) + hand(k, paw, knuckles) + fingerLines(paw, knuckles),
       };

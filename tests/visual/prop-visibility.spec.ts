@@ -65,6 +65,9 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mystowl-stars-stripes left pole",
     "halcyra-wa-no-kokoro left bow",
     "lumoth-wa-no-kokoro left uchiwa",
+    "astrabun-sun-dynasty left lotus-sceptre",
+    "mossloth-sun-dynasty left shade-fan",
+    "voltkit-sun-dynasty left chariot-wheel",
     "tidefin-wa-no-kokoro down pinwheel",
     "tidefin-arirang down float",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).

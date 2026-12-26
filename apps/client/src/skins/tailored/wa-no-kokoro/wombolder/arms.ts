@@ -61,15 +61,23 @@ const brushIn = ([x, y]: Pt, lean: number) => {
   return (k: Kit) =>
     slungProp("brush", writingBrush(k, along(-TO_END), along(TO_TIP)));
 };
+interface Brush {
+  at: Pt;
+  lean: number;
+  wrist: Pt;
+}
 /** From the front, on the viewer's right. A raised arm is drawn hanging. */
-const BRUSH: Record<TailorView["arms"], { at: Pt; lean: number; wrist: Pt }> = {
+const BRUSH: Record<TailorView["arms"], Brush> = {
   rest: { at: [147, 153], lean: 18, wrist: [139, 140] },
   raised: { at: [118, 152], lean: 96, wrist: [118, 137] },
 };
+/** In profile it points at the eye it has painted, and ahead in a strike. */
+const NEAR_BRUSH: Record<TailorView["arms"], Brush> = {
+  rest: { at: [96, 156], lean: -46, wrist: [101, 138] },
+  raised: { at: [94, 156], lean: -140, wrist: [97, 141] },
+};
 const brush = ({ dir, arms }: TailorView): TailoredLayers => {
-  // In profile it points at the eye it has painted.
-  if (dir === "left") return { armR: { under: brushIn([97, 159], -46) } };
-  const { at, lean, wrist } = BRUSH[arms],
+  const { at, lean, wrist } = (dir === "left" ? NEAR_BRUSH : BRUSH)[arms],
     [arm, way] =
       dir === "up" ? (["armL", -1] as const) : (["armR", 1] as const),
     side = ([x, y]: Pt): Pt => [way > 0 ? x : 200 - x, y];
