@@ -10,14 +10,19 @@ import {
   snap,
 } from "./helpers";
 import { setInsets } from "./ui-measure";
-import { PLAZA_PLACES, PLAZA_SPOTS } from "../../packages/shared/src/plaza";
+import {
+  PLAZA_FISHING,
+  PLAZA_PLACES,
+  PLAZA_SPOTS,
+} from "../../packages/shared/src/plaza";
 
 /*
  * Where the Plaza's Dash (KICK), Jump and the button of the spot you stand
  * by are on a touch screen (plaza/plaza-screen-size.ts, plazaControls): in a
  * phone's corner on a phone, and on a tablet or an open fold as much further
  * in and higher as a fight's controls, so the thumb rests in the same place
- * in both (owner, 25 Dec 2026). Their sizes: plaza-controls.spec.ts.
+ * in both (owner, 25 Dec 2026). Fishing's Cast, Reel and Hold take Jump's
+ * corner. Their sizes: plaza-controls.spec.ts.
  */
 type Size = { width: number; height: number };
 const label = (s: Size) => `${s.width}x${s.height}`;
@@ -85,6 +90,15 @@ for (const phone of PHONES)
       bottom,
       width: 70,
     });
+    // Fishing's in the same corner (its mode is shown here without a walk).
+    expect(
+      await page.locator("#pz-fishhud").evaluate((hud) => {
+        (hud as HTMLElement).hidden = false;
+        const act = hud.querySelector("#pz-fish-act")!.getBoundingClientRect();
+        (hud as HTMLElement).hidden = true;
+        return [innerWidth - act.right, innerHeight - act.bottom, act.width];
+      }),
+    ).toEqual([right, bottom, 92]);
     // The round buttons right over Jump.
     expect(await fromCorner(page, ".plaza-layer .pz-left")).toMatchObject({
       right,
@@ -144,7 +158,7 @@ const pieces = (page: Page) =>
   page.evaluate(() =>
     [
       ...document.querySelectorAll<HTMLElement>(
-        ".plaza-layer .pz-act, .plaza-layer .pz-round, .plaza-layer #pz-runcard, .plaza-layer #pz-feed > div, .plaza-layer #pz-ring, #toast.show",
+        ".plaza-layer .pz-act, .plaza-layer .pz-round, .plaza-layer #pz-runcard, .plaza-layer #pz-feed > div, .plaza-layer #pz-ring, #pz-fish-act, #pz-fish-hint, #pz-fish-exit, #toast.show",
       ),
     ]
       .filter((el) => el.checkVisibility() && el.offsetWidth > 0)
@@ -152,7 +166,9 @@ const pieces = (page: Page) =>
         const r = el.getBoundingClientRect();
         return {
           name: el.id || el.className || el.textContent!,
-          moved: el.matches(".pz-act, #pz-runcard, #pz-ring"),
+          moved: el.matches(
+            ".pz-act, #pz-runcard, #pz-ring, #pz-fish-act, .pz-fish-side *",
+          ),
           left: r.left,
           right: r.right,
           top: r.top,
@@ -279,3 +295,84 @@ for (const size of TABLETS)
       expect(errors).toEqual([]);
       await context.close();
     });
+
+for (const size of TABLETS)
+  test(`fishing's buttons take Jump's corner and cover nothing (${label(size)})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const { context, page } = await openTouch(browser, size);
+    await page.addInitScript(() => localStorage.setItem("ea-locale", "es"));
+    const errors = await openPlaza(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__plazaBiteAfter = 600_000;
+      w.__plazaBiteHold = true;
+    });
+    const jump = await fromCorner(page, "#pz-jump");
+    const spot = PLAZA_SPOTS.find((s) => s.id === "fish")!;
+    await page.evaluate(
+      ([x, y]) => (window as any).__plazaPosition(x, y),
+      [spot.x, spot.y],
+    );
+    await page.locator("#pz-interact").click();
+    const act = page.locator("#pz-fish-act");
+    await expect(act).toBeVisible();
+    const phase = () =>
+      page.evaluate(() => (window as any).__plaza.fishingMode.phase);
+    /** The button in Jump's corner, clear of what else fishing shows. */
+    const inPlace = async (scene: string) => {
+      // (Laid out, not drawn: Reel pulses while a fish bites.)
+      const at = await act.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { right: parseFloat(s.right), bottom: parseFloat(s.bottom) };
+      });
+      expect(at.right, scene).toBeCloseTo(jump.right, 0);
+      expect(at.bottom, scene).toBeCloseTo(jump.bottom, 0);
+      await expectClear(page, size, scene);
+      await snap(page, info, `plaza-place-${label(size)}-${scene}`);
+    };
+    // The camera settled on the pond.
+    await page.waitForTimeout(1500);
+    await inPlace("cast");
+    await act.click();
+    await expect.poll(phase).toBe("wait");
+    // The float, where the line went, clear of every button.
+    const float = await page.evaluate(({ x, y }) => {
+      const v = (window as any).__plaza.view();
+      return {
+        x: (x - v.x0) * v.z,
+        y: (y - v.y0) * v.z,
+      };
+    }, PLAZA_FISHING.bobber);
+    for (const p of await pieces(page))
+      expect(
+        Math.max(
+          p.left - float.x,
+          float.x - p.right,
+          p.top - float.y,
+          float.y - p.bottom,
+        ),
+        `the float by ${p.name}`,
+      ).toBeGreaterThan(40);
+    await inPlace("reel");
+    await page.evaluate(() => (window as any).__plazaBiteNow());
+    await expect.poll(phase).toBe("bite");
+    // The fight's end waits until Hold has been read (plaza-controls.spec.ts).
+    await page.evaluate(() => (window as any).__plaza.holdFishLanding(true));
+    await act.click({ force: true });
+    // (A slow machine's tap can come after the bite: no fight then.)
+    const hooked = await expect
+      .poll(phase, { intervals: [50], timeout: 5_000 })
+      .toBe("fight")
+      .then(
+        () => true,
+        () => false,
+      );
+    if (hooked) {
+      await expect(act).toHaveAttribute("data-kind", "fight");
+      await inPlace("hold");
+    }
+    expect(errors).toEqual([]);
+    await context.close();
+  });

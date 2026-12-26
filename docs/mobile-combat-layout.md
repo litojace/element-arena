@@ -118,8 +118,9 @@ iPad's bottom safe area puts it up to 14 px lower than that, as on a phone). A
 phone and a computer get 0 of both. The runway's card rises with the row, and
 the toast takes the free strip under it. The stick has no place of its own to
 move: its ring comes up under the thumb, wherever that lands in the lower left
-of the screen. Fishing's own buttons (Cast, Reel, Hold) stay in the corner,
-for the close-up is framed between them (`fishingFrame`).
+of the screen. Fishing's Cast, Reel and Hold stand in Jump's corner by the
+same numbers, with today and Book over them, clear of the float and of the
+close-up's rod, reel and fish.
 `tests/visual/plaza-control-place.spec.ts` holds all of this.
 
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
