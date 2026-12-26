@@ -13,28 +13,32 @@ const STRAP: TiltedRing = {
   tall: 5.4,
   thick: 0.6,
 };
-/** One round lens in a brass cup, on (0, 0). */
+/** One round lens in a brass cup, on (0, 0), its light close round it. */
 const lens = (k: Kit, name: string) =>
-  dot(0, 0, 12.4, 12.4, INK) +
-  dot(0, 0, 10.6, 10.6, BRASS.base) +
-  line("M-8.4 -4Q-6 -9 0 -9.2", BRASS.light, 1.6) +
-  dot(0, 0, 8.4, 8.4, INK) +
-  dot(
-    0,
-    0,
-    7.2,
-    7.2,
-    k.radial(
-      name,
-      [-1, -2, 10],
-      [
-        [0, "#fff8c8"],
-        [0.45, "#ffc23c"],
-        [1, "#f07a1e"],
-      ],
-    ),
-  ) +
-  line("M-4.4 0L0.4 -5M-1.6 2.6L3 -2.4", "#ffffff", 1.7, 0.9);
+  softGlow(
+    k,
+    { name: `${name}-glow`, r: 20, color: "#ffc85a" },
+    dot(0, 0, 12.4, 12.4, INK) +
+      dot(0, 0, 10.6, 10.6, BRASS.base) +
+      line("M-8.4 -4Q-6 -9 0 -9.2", BRASS.light, 1.6) +
+      dot(0, 0, 8.4, 8.4, INK) +
+      dot(
+        0,
+        0,
+        7.2,
+        7.2,
+        k.radial(
+          name,
+          [-1, -2, 10],
+          [
+            [0, "#fff8c8"],
+            [0.45, "#ffc23c"],
+            [1, "#f07a1e"],
+          ],
+        ),
+      ) +
+      line("M-4.4 0L0.4 -5M-1.6 2.6L3 -2.4", "#ffffff", 1.7, 0.9),
+  );
 const PLACES = {
   down: {
     bridge: "M91 61.4H109",
@@ -56,19 +60,14 @@ export const aviatorGoggles = (k: Kit, dir: RedesignView) => {
   const strap = headband(k, dir, STRAP, LEATHER);
   if (dir === "up") return strap;
   const { bridge, at } = PLACES[dir];
-  const [a, b] = at;
   return (
     strap +
-    softGlow(
-      k,
-      { at: [(a[0] + b[0]) / 2, 61], r: 34, color: "#ffc85a" },
-      line(bridge, INK, 6) +
-        line(bridge, BRASS.deep, 3) +
-        at
-          .map(([x, y, wide], i) =>
-            group(lens(k, `lens${i}`), `translate(${x} ${y}) scale(${wide} 1)`),
-          )
-          .join(""),
-    )
+    line(bridge, INK, 6) +
+    line(bridge, BRASS.deep, 3) +
+    at
+      .map(([x, y, wide], i) =>
+        group(lens(k, `lens${i}`), `translate(${x} ${y}) scale(${wide} 1)`),
+      )
+      .join("")
   );
 };

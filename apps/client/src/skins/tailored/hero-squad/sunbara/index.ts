@@ -68,6 +68,8 @@ export const SUNBARA: TailoredCostume = {
         over: (k) => dressed(k, dir),
       },
       flame: { keep: "", over: (k) => ringedYuzu(k, dir) },
+      // In profile its far ear stands right under the yuzu, like a bump.
+      ...(dir === "left" && { earFar: { keep: "" } }),
     };
   },
 };
