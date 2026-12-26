@@ -20,7 +20,7 @@ export const stood = (
     `translate(${x} ${y}) rotate(${leanOf({ foot: [x, y], top: [tx, ty] }).toFixed(1)})`,
   );
 /** Its lean from upright, in degrees. */
-const leanOf = ({ foot: [x, y], top: [tx, ty] }: Stick) =>
+export const leanOf = ({ foot: [x, y], top: [tx, ty] }: Stick) =>
   (Math.atan2(tx - x, y - ty) * 180) / Math.PI;
 
 /** Something in a fist: where it is closed, and the wrist under the cuff. */

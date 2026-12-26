@@ -3,18 +3,25 @@ import {
   group,
   line,
   path,
+  type Pt,
   type SpinePoint,
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Drape } from "../../drape";
 import { fabric } from "../../fabric";
+import { closedOn } from "../../closed-paw";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import { ringEdges, type TiltedRing } from "../../props/tilted-ring";
 import { trousersOf, seatOf } from "../../trousers";
-import type { Kit, TailoredCostume } from "../../types";
+import type {
+  Kit,
+  TailoredCostume,
+  TailoredLayer,
+  TailorView,
+} from "../../types";
 import { garment, SHIRT, sideOf } from "../garment";
-import { stood, type Stick } from "../held";
+import { leanOf, stood, type Stick } from "../held";
 
 const INK = "#4a1040";
 const TEAL = fabric("cotton", "#1fb8ae", { light: "#a0fff0", deep: "#0c5a70" });
@@ -196,7 +203,7 @@ const star = (k: Kit, dir: RedesignView) => {
 /** For the paw that held its mallet. */
 const STICK: Record<RedesignView, Stick> = {
   down: { foot: [130, 169], top: [172, 88] },
-  left: { foot: [109, 158], top: [31, 128] },
+  left: { foot: [111, 152], top: [33, 122] },
   // Its arm is mirrored from behind (REAR_ARMS_MIRRORED).
   up: { foot: [130, 169], top: [172, 88] },
 };
@@ -231,6 +238,35 @@ const stick = (dir: RedesignView) =>
     );
   });
 
+/** Its white mitt closed on the stick, at rest; a raised one swings it. */
+const MITT = { lit: "#ffffff", mid: "#fdeefa", deep: "#e6bfe4", ink: INK };
+const GRIP: Record<RedesignView, { at: Pt; wrist: Pt }> = {
+  down: { at: [139.4, 151], wrist: [135.6, 141] },
+  left: { at: [99.6, 147.6], wrist: [105, 137] },
+  up: { at: [139.4, 151], wrist: [135.6, 141] },
+};
+const inMallet = (
+  { dir, arms }: TailorView,
+  sleeve: TailoredLayer | undefined,
+): TailoredLayer => {
+  if (arms === "raised") return { ...sleeve, under: () => stick(dir) };
+  const paw = closedOn(
+    {
+      fur: MITT,
+      ...GRIP[dir],
+      lean: leanOf(STICK[dir]),
+      size: 1.1,
+      back: 1,
+    },
+    () => stick(dir),
+  );
+  return {
+    ...paw,
+    under: (k) => paw.under!(k) + paw.over!(k),
+    over: sleeve?.over,
+  };
+};
+
 /**
  * Astrabun "Piñata": a star piñata come to life, tissue paper in fringes from
  * the neck down, with the ribboned stick of the party in its paw.
@@ -244,7 +280,7 @@ export const ASTRABUN: TailoredCostume = {
     return {
       ...trousersOf(dir, TEAL),
       ...worn,
-      armR: { ...worn.armR, under: () => stick(dir) },
+      armR: inMallet(view, worn.armR),
       body: { over: (k) => poncho(k, dir) },
       flame: { keep: "", over: (k) => star(k, dir) },
     };
