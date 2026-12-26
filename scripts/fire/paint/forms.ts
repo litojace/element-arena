@@ -116,6 +116,11 @@ export const footing = ({ under = 20, ...b }: Box): Sculpture => ({
   ...alone({ ...b, height: b.height + under + OVER, under }),
   endless: true,
 });
+/** The column's end when it is off the floor: open at its top, torn below. */
+export const torn = ({ under = 10, ...b }: Box): Sculpture => ({
+  ...footing({ ...b, under }),
+  form: burning(b.heat, NO_FOOT),
+});
 /** Fire lying on the floor, seen from above: no line, its own ragged edge. */
 export const floor = (b: Box): Sculpture => ({
   ...alone({ ...b, under: b.height / 2 }, 0),

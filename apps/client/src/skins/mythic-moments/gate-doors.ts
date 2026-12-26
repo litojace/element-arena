@@ -69,7 +69,11 @@ export function door(
         g,
         s,
         (u, v) => m([[u, v]])[0],
-        [rune(2, 24, 30, 1.7), rune(3, 24, 58, 1.7), rune(4, 22, 88, 1.7)],
+        [
+          ...rune(2, 24, 30, 1.7),
+          ...rune(3, 24, 58, 1.7),
+          ...rune(4, 22, 88, 1.7),
+        ],
         1,
         tone,
         0.9,
@@ -91,28 +95,39 @@ export function door(
         ]),
       ));
   for (const r of plain ? [26] : [26, 20]) {
-    const half = arc({ x: 0, y: 104 }, r, r, -Math.PI / 2, Math.PI / 2, 14).map(
-      (p): Uv => [Math.max(0, p.x), p.y],
-    );
+    const half = arc(
+      { x: 0, y: 104 },
+      r,
+      r,
+      -Math.PI / 2,
+      Math.PI / 2,
+      plain ? 10 : 14,
+    ).map((p): Uv => [Math.max(0, p.x), p.y]);
     g.lineStyle(3.4 * s.u, STONE.ink, 0.8).strokePoints(m(half));
     if (lit > 0) {
       g.lineStyle(4.4 * s.u, tone.rune, 0.5 * lit).strokePoints(m(half));
       g.lineStyle(1.7 * s.u, tone.hot, lit).strokePoints(m(half));
     }
   }
+  // Half of the seal's gem: whole while the doors are shut.
+  if (lit > 0)
+    for (const [size, color] of [
+      [1, tone.rune],
+      [0.6, tone.hot],
+    ])
+      g.fillStyle(color, lit).fillPoints(
+        m([
+          [0, 104 + 9 * size],
+          [6 * size, 104],
+          [0, 104 - 9 * size],
+        ]),
+        true,
+      );
   runes(
     g,
     s,
     (u, v) => m([[u, v]])[0],
-    [
-      [
-        [0, 118],
-        [9, 104],
-        [0, 90],
-      ],
-      rune(2, 24, 74),
-      rune(0, 24, 38),
-    ],
+    [...rune(2, 24, 74), ...rune(0, 24, 38)],
     lit,
     tone,
     0.9,
