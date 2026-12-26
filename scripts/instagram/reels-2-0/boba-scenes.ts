@@ -105,7 +105,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         from: on(66, OUTSIDE),
         deeds: [
           { at: -0.4, lap: OUTSIDE },
-          { at: 4.35, walk: on(-97, OUTSIDE) },
+          { at: 3.95, walk: on(-97, OUTSIDE) },
         ],
       },
       {

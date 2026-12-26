@@ -3,6 +3,7 @@
  * its camera steered by the shot, and the shot's people walked through it.
  */
 import { expect, type Browser, type Page } from "@playwright/test";
+import { fileURLToPath } from "node:url";
 import { ORB_SHOWER } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
 import { freezeClock } from "../../app-store/preview/film";
@@ -356,32 +357,47 @@ export async function keepWhatIsHeard(page: Page) {
   });
 }
 
+const SHARED = fileURLToPath(
+  new URL("../../../packages/shared/src/plaza.ts", import.meta.url),
+);
+
 /**
  * Our people as they are now (the FILMED patch "our champions, drawn now"):
  * the world's own bodies, run on from its last tick (20 a second) to the
- * frame, so they glide.
+ * frame by the Plaza's own step, as a player's screen runs its own. Run on
+ * in a straight line they slid past a hurdle they trip on, and turned their
+ * back as they jumped home.
  */
 export async function keepThemNow(page: Page, people: { id: string }[]) {
   await page.evaluate(
-    (keys) => {
+    async ({ keys, shared }) => {
+      const { plazaStep } = await import(/* @vite-ignore */ `/@fs${shared}`);
       const w = window as any,
         world = w.__plazaWorld;
       const byId = new Map<number, string>();
+      const drawn = new Map<number, { x: number; y: number }>();
+      /** The most one tick can end behind (px): a tick at Boba speed. */
+      const SLIP = 16;
       for (const key of keys) byId.set(world.profileOf(key).id, key);
       w.__plazaNow = (id: number) => {
         const key = byId.get(id);
         const v = key && world.visitors.get(key);
         if (!v) return null;
-        const b = v.body,
-          rest = Math.max(0, Math.min(60, Date.now() - world.movedTo)) / 1000,
-          push = Math.hypot(v.dir?.x ?? 0, v.dir?.y ?? 0) > 0.05 ? 1 : 0;
-        return {
-          x: b.x + (v.dir?.x ?? 0) * b.speed * rest * push,
-          y: b.y + (v.dir?.y ?? 0) * b.speed * rest * push,
-          z: b.z,
-        };
+        const body = { ...v.body },
+          rest = Math.max(0, Math.min(60, Date.now() - world.movedTo)) / 1000;
+        plazaStep(body, { x: v.dir?.x ?? 0, y: v.dir?.y ?? 0 }, rest);
+        // Slowing down between two ticks, the tick can end a little behind
+        // what was drawn: wait there, never slip back (a slip turns them).
+        const was = drawn.get(id),
+          back =
+            was &&
+            (body.x - was.x) * body.lastX + (body.y - was.y) * body.lastY < 0 &&
+            Math.hypot(body.x - was.x, body.y - was.y) < SLIP;
+        const at = back ? was : { x: body.x, y: body.y };
+        drawn.set(id, at);
+        return { ...at, z: body.z };
       };
     },
-    people.map((p) => p.id),
+    { keys: people.map((p) => p.id), shared: SHARED },
   );
 }
