@@ -27,20 +27,21 @@ export interface SmokeTrail {
 /** Seconds from one puff to the next, on High and on Low; and that one hangs. */
 const EVERY = 0.05,
   EVERY_LOW = 0.09;
-export const HANGS = 0.34;
-/** How wide a puff is as it is left and as it goes (its radius). */
-const LEFT = 24,
-  GROWN = 54;
+export const HANGS = 0.28;
+/** How wide a puff is as it is left and as it goes (its radius). Its cost goes
+ * with this: the phone fills every one of them. */
+const LEFT = 20,
+  GROWN = 38;
 /**
  * How far a puff reaches, up and down, of the way from the one before: a soft
  * one is seen for about a third of its size. And the least, of its own width.
  */
-const REACH = 1.5,
+const REACH = 1.7,
   ROUND = 1.15;
 /** How far it goes up as it hangs. */
 const RISES = 16;
 /** As dark as one is at its thickest. */
-const THICK = 0.42;
+const THICK = 0.5;
 
 export function smokeTrail(
   fx: Fx,
