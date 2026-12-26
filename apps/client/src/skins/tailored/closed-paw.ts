@@ -1,6 +1,8 @@
+import { mixHex } from "../../champion-markings";
 import { flat, group, line, path, type Pt } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import type { Fur } from "../../champion-redesign/plush/soft";
+import { handSize } from "./hand-size";
 import type { Kit, TailoredLayer } from "./types";
 
 /**
@@ -22,7 +24,8 @@ export interface ClosedPaw {
   /** From the middle of the grip up to the wrist, under the cuff. */
   wrist: Pt;
   claws?: string;
-  size?: number;
+  /** Its arm stays low in a strike: the hand is the resting one's, not a raised one's. */
+  staysLow?: boolean;
   /**
    * A bare forearm between cuff and wrist stays the champion's own, with what it
    * wears there: its place, as a path (TailoredLayer.keep). None under a sleeve
@@ -64,48 +67,72 @@ const HALF = 2.5;
 const n = (v: number) => +v.toFixed(1);
 /** The knuckles, from the toes back into the hand. */
 const KNUCKLES = "M4.6 -6Q8 -6 8.6 0Q8 6 4.6 6Z";
+/** A paw as it is drawn on its champion. */
+type SizedPaw = ClosedPaw & { size: number };
+const sized = (k: Kit, paw: ClosedPaw): SizedPaw => ({
+  ...paw,
+  size: handSize(paw.staysLow ? { ...k.wearer, arms: "rest" } : k.wearer),
+});
 /** From a haft that stands upright at (0, 0), its knuckles on the right. */
-const placed = (
-  { at, lean, size = 1 }: ClosedPaw,
+const placed = ({ at, lean, size }: SizedPaw, knuckles: Grip["knuckles"]) =>
+  `translate(${at.join(" ")}) rotate(${lean}) scale(${knuckles * size} ${size})`;
+
+/** The middle of the hand, on the knuckles' side of the haft, and its half. */
+const middle = (
+  { at: [x, y], size }: SizedPaw,
   knuckles: Grip["knuckles"],
-) =>
-  `translate(${at.join(" ")}) rotate(${lean}) scale(${n(knuckles * size)} ${size})`;
+) => ({ cx: x + knuckles * 1.6 * size, y, r: 8 * size });
+type Stops = Parameters<Kit["linear"]>[2];
+/**
+ * The light across the whole hand, from the picture's upper left, in the fist's
+ * own frame: however it is turned, its toes and thumb are lit as the hand is.
+ */
+const lightOnFist = (
+  k: Kit,
+  name: string,
+  paw: SizedPaw,
+  knuckles: Grip["knuckles"],
+  stops: Stops,
+) => {
+  const { cx, y, r } = middle(paw, knuckles),
+    a = (-paw.lean * Math.PI) / 180;
+  const local = (px: number, py: number) => {
+    const dx = (px - paw.at[0]) / paw.size,
+      dy = (py - paw.at[1]) / paw.size;
+    return [
+      n(knuckles * (dx * Math.cos(a) - dy * Math.sin(a))),
+      n(dx * Math.sin(a) + dy * Math.cos(a)),
+    ] as const;
+  };
+  return k.linear(
+    name,
+    [...local(cx - r, y - r), ...local(cx + r, y + r)],
+    stops,
+  );
+};
+const coatOf = ({ fur }: ClosedPaw): Stops => [
+  [0, fur.lit],
+  [0.6, fur.mid],
+  [1, fur.deep],
+];
 
 /** The back of the hand, and the wrist up into the sleeve. */
-const hand = (
-  k: Kit,
-  { fur, at: [x, y], wrist: [wx, wy], size = 1 }: ClosedPaw,
-  knuckles: Grip["knuckles"],
-) => {
-  const r = 8 * size,
-    cx = x + knuckles * 1.6 * size;
-  const shape = `M${n(wx - r * 0.9)} ${wy}L${n(wx + r * 0.9)} ${wy}Q${n(cx + r * 1.15)} ${n(y - r * 0.4)} ${n(cx + r)} ${n(y + r * 0.3)}Q${n(cx + r * 0.7)} ${n(y + r)} ${n(cx)} ${n(y + r)}Q${n(cx - r * 0.7)} ${n(y + r)} ${n(cx - r)} ${n(y + r * 0.3)}Q${n(cx - r * 1.15)} ${n(y - r * 0.4)} ${n(wx - r * 0.9)} ${wy}Z`;
+const hand = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
+  const { cx, y, r } = middle(paw, knuckles),
+    [wx, wy] = paw.wrist;
+  // Rounded where it goes into the cuff: a short sleeve shows no cut edge.
+  const cap = n(wy - r * 0.6);
+  const shape = `M${n(wx - r * 0.9)} ${wy}C${n(wx - r * 0.7)} ${cap} ${n(wx + r * 0.7)} ${cap} ${n(wx + r * 0.9)} ${wy}Q${n(cx + r * 1.15)} ${n(y - r * 0.4)} ${n(cx + r)} ${n(y + r * 0.3)}Q${n(cx + r * 0.7)} ${n(y + r)} ${n(cx)} ${n(y + r)}Q${n(cx - r * 0.7)} ${n(y + r)} ${n(cx - r)} ${n(y + r * 0.3)}Q${n(cx - r * 1.15)} ${n(y - r * 0.4)} ${n(wx - r * 0.9)} ${wy}Z`;
   return k.form(
     shape,
-    k.linear(
-      "hand",
-      [n(cx - r), n(y - r), n(cx + r), n(y + r)],
-      [
-        [0, fur.lit],
-        [0.6, fur.mid],
-        [1, fur.deep],
-      ],
-    ),
+    k.linear("hand", [n(cx - r), n(y - r), n(cx + r), n(y + r)], coatOf(paw)),
     "",
   );
 };
 /** Its toes closed over the haft, a claw at the end of each. */
-const toes = (k: Kit, paw: ClosedPaw, knuckles: Grip["knuckles"]) => {
-  const { fur, claws } = paw;
-  const fill = k.linear(
-    "toes",
-    [-6, -6, 6, 7],
-    [
-      [0, fur.lit],
-      [0.7, fur.mid],
-      [1, fur.deep],
-    ],
-  );
+const toes = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
+  const { claws } = paw,
+    fill = lightOnFist(k, "toes", paw, knuckles, coatOf(paw));
   return group(
     TOES.map(
       ({ y, reach }) =>
@@ -123,33 +150,67 @@ const toes = (k: Kit, paw: ClosedPaw, knuckles: Grip["knuckles"]) => {
         ),
     ).join("") +
       // The knuckles run back into the hand: no line across them.
-      flat(KNUCKLES, fur.mid),
+      flat(KNUCKLES, fill),
     placed(paw, knuckles),
   );
 };
+
+/**
+ * Its thumb comes round the haft from the belly's side and lies over the tip of
+ * the first finger. On something that hangs from the fist it reaches further
+ * round, over the fingertips the cord comes out under.
+ */
+const THUMB = {
+  round:
+    "M-7.6 -3.4Q-8.6 -7 -5.6 -8.4Q-1.8 -9.6 0.8 -7.6Q2.6 -5.8 1 -4.2Q-0.6 -3 -3 -3.6Q-4.6 -3.6 -5 -1.6Q-7 -1.4 -7.6 -3.4Z",
+  onCord:
+    "M1 -8.8Q-5 -9.8 -8 -6.4Q-9.6 -3.6 -8.9 -0.4Q-7.8 2 -5.6 0.8Q-4.4 -0.4 -5 -2.6Q-4.4 -4.4 0.6 -4.2Q3 -6.6 1 -8.8Z",
+};
+/** Knuckles up, as a paw lies over a cord or a handle (`hangingFrom`). */
+const KNUCKLES_UP = -90;
+/** The lean of a paw from which something hangs. */
+export const hangingFrom = (whose: HandOf) =>
+  KNUCKLES_UP * gripOf(whose).knuckles;
+const hangs = ({ lean }: ClosedPaw, knuckles: Grip["knuckles"]) =>
+  lean === KNUCKLES_UP * knuckles;
+const thumb = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) =>
+  group(
+    path(
+      hangs(paw, knuckles) ? THUMB.onCord : THUMB.round,
+      lightOnFist(k, "thumb", paw, knuckles, [
+        [0, mixHex(paw.fur.mid, paw.fur.lit, 0.6)],
+        [1, paw.fur.mid],
+      ]),
+      ' stroke-width="1.7"',
+    ),
+    placed(paw, knuckles),
+  );
 
 /**
  * The knuckles' own edge, under the hand: it shows only where they stand out
  * past the hand, as over a handle with the wrist far to the side. Twice the
  * pen's width, since the toes drawn over it hide its inner half.
  */
-const knuckleEdge = (paw: ClosedPaw, knuckles: Grip["knuckles"]) =>
+const knuckleEdge = (paw: SizedPaw, knuckles: Grip["knuckles"]) =>
   group(
     path(KNUCKLES, paw.fur.mid, ' stroke-width="3.4"'),
     placed(paw, knuckles),
   );
 
 /** The same paw from its back: its fingers go round the haft, out of sight. */
-const fingerLines = (paw: ClosedPaw, knuckles: Grip["knuckles"]) =>
-  group(
-    line(
-      "M4.4 -2.2Q6.6 -2.6 8.6 -2M4.4 2.2Q6.6 2.4 8.4 2.4",
-      paw.fur.ink,
-      1.7,
-      0.5,
-    ),
-    placed(paw, knuckles),
-  );
+const fingerLines = (paw: SizedPaw, knuckles: Grip["knuckles"]) =>
+  // Over a cord its knuckles are at the wrist, and under the cuff.
+  hangs(paw, knuckles)
+    ? ""
+    : group(
+        line(
+          "M4.4 -2.2Q6.6 -2.6 8.6 -2M4.4 2.2Q6.6 2.4 8.4 2.4",
+          paw.fur.ink,
+          1.7,
+          0.5,
+        ),
+        placed(paw, knuckles),
+      );
 
 /** Where a paw closes on something straight, a part of the way to its tip. */
 export const gripOn = (
@@ -172,18 +233,32 @@ export const closedOn = (
   held: (k: Kit) => string,
 ): TailoredLayer => {
   const { knuckles, tips } = gripOf(whose);
-  return tips === "shown"
-    ? {
-        keep: paw.forearm ?? "",
-        under: (k) =>
-          knuckleEdge(paw, knuckles) +
-          hand(k, paw, knuckles) +
-          (paw.behindCuff ? held(k) : ""),
-        over: (k) => (paw.behindCuff ? "" : held(k)) + toes(k, paw, knuckles),
-      }
-    : {
-        keep: paw.forearm ?? "",
-        under: (k) =>
-          held(k) + hand(k, paw, knuckles) + fingerLines(paw, knuckles),
-      };
+  const keep = paw.forearm ?? "";
+  if (tips === "hidden")
+    return {
+      keep,
+      under: (k) => {
+        const own = sized(k, paw);
+        return held(k) + hand(k, own, knuckles) + fingerLines(own, knuckles);
+      },
+    };
+  return {
+    keep,
+    under: (k) => {
+      const own = sized(k, paw);
+      return (
+        knuckleEdge(own, knuckles) +
+        hand(k, own, knuckles) +
+        (paw.behindCuff ? held(k) : "")
+      );
+    },
+    over: (k) => {
+      const own = sized(k, paw);
+      return (
+        (paw.behindCuff ? "" : held(k)) +
+        toes(k, own, knuckles) +
+        thumb(k, own, knuckles)
+      );
+    },
+  };
 };

@@ -59,7 +59,7 @@ const PALM: Record<"down" | "left", OnPalm> = {
   left: { palm: [55, 151], wrist: [66, 136] },
 };
 const seedling = (view: TailorView) =>
-  onOpenPalm(view, PALM, { ...PAW, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, PALM, PAW, (k, [x, y]) =>
     slungProp("seedling", group(pot(k), `translate(${x} ${y - 0.6})`)),
   );
 const CAP: CloseCap = {

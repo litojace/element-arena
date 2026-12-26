@@ -77,14 +77,11 @@ const inPaws = (view: TailorView): TailoredLayers => {
   const stirs = (arm: HandOf["arm"]) =>
     closedOn(
       { dir, arm },
-      { ...PAW, ...gripOn(foot, tip, WHISK_GRIP), wrist, size: 1.05 },
+      { ...PAW, ...gripOn(foot, tip, WHISK_GRIP), wrist },
       (k) => slungProp("whisk", teaWhisk(k, foot, tip)),
     );
-  const offers = onOpenPalm(
-    view,
-    OFFERED,
-    { ...PAW, size: 0.95 },
-    (k, [x, y]) => slungProp("bowl", teaBowl(k, [x, y - BOWL_TALL])),
+  const offers = onOpenPalm(view, OFFERED, PAW, (k, [x, y]) =>
+    slungProp("bowl", teaBowl(k, [x, y - BOWL_TALL])),
   );
   return {
     ...offers,

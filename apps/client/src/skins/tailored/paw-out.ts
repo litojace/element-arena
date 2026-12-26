@@ -66,5 +66,9 @@ export const inPawOut = (
   held: (k: Kit) => string,
 ): TailoredLayers => {
   const arm = armsDir === "up" ? "armR" : "armL";
-  return { [arm]: closedOn({ dir, arm }, paw, (k) => heldUp(held(k))) };
+  return {
+    [arm]: closedOn({ dir, arm }, { ...paw, staysLow: true }, (k) =>
+      heldUp(held(k)),
+    ),
+  };
 };

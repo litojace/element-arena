@@ -56,7 +56,7 @@ const painted = (k: Kit) =>
 const drum = (view: TailorView): TailoredLayers => {
   const { drum: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.9 }, (k) =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, (k) =>
     slungProp(
       "drum",
       pelletDrum(k, { at, foot, r: 14.6, ink: INK, painted: painted(k) }),

@@ -26,7 +26,7 @@ const PALM: Record<"down" | "left", OnPalm> = {
   left: { palm: [52, 154], wrist: [64, 139] },
 };
 const delivery = (view: TailorView) =>
-  onOpenPalm(view, PALM, { ...PAW, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, PALM, PAW, (k, [x, y]) =>
     slungProp("parcel", group(parcel(k), `translate(${x} ${y})`)),
   );
 

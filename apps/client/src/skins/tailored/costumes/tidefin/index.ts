@@ -74,7 +74,7 @@ const LAMP: Record<"down" | "left", OnPalm> = {
 const LAMP_R = 18.7,
   LAMP_TALL = 9;
 const lamp = (view: TailorView) =>
-  onOpenPalm(view, LAMP, { fur: PAW, size: 1.15 }, (k, [x, y]) =>
+  onOpenPalm(view, LAMP, { fur: PAW }, (k, [x, y]) =>
     lotusLamp(k, "lamp", {
       x,
       y: y - LAMP_TALL,

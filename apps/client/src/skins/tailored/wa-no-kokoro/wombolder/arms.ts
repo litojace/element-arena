@@ -38,7 +38,7 @@ const DOLL: Record<"down" | "left", OnPalm> = {
 /** From the middle of the doll down to where it stands. */
 const DOLL_TALL = 13;
 const doll = (view: TailorView): TailoredLayers =>
-  onOpenPalm(view, DOLL, { ...PAW, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, DOLL, PAW, (k, [x, y]) =>
     slungProp(
       "daruma",
       darumaDoll(k, {
@@ -89,7 +89,6 @@ const brush = ({ dir, arms }: TailorView): TailoredLayers => {
         at: side(at),
         lean: lean * way,
         wrist: side(wrist),
-        size: arms === "raised" ? 1.35 : 1.05,
       },
       brushIn(side(at), lean * way),
     ),

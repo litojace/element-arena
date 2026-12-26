@@ -18,7 +18,7 @@ const STEEL = { lit: "#ffffff", base: "#cfe2ee", deep: "#7f9db4" },
   GOLD = { lit: "#fff0a8", base: "#f0b63a", deep: "#a86a14" },
   JADE = { lit: "#b6f5cf", base: "#3fb882" };
 /** From the end of its hilt: where a paw closes on it, and its guard. */
-export const HEAVEN_SWORD = { grip: 13.4, guard: 23 } as const;
+export const HEAVEN_SWORD = { grip: 8, guard: 23 } as const;
 const GUARD = HEAVEN_SWORD.guard;
 /**
  * From the end of its hilt to its point. Its tassel hangs plumb in the picture;

@@ -68,7 +68,7 @@ const HELD: Record<RedesignView, Held> = {
 };
 const handle = (view: TailorView): TailoredLayers => {
   const { foot, up, paw, lean, wrist } = HELD[view.dir];
-  return inPawOut(view, { ...PAW, at: paw, lean, wrist, size: 0.95 }, () =>
+  return inPawOut(view, { ...PAW, at: paw, lean, wrist }, () =>
     slungProp("wagasa-handle", shaft(foot, up, INK)),
   );
 };

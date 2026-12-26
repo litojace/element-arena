@@ -42,7 +42,6 @@ const GRIP: ClosedPaw = {
   at: [143.6, 157.4],
   lean: FAN.down.lean,
   wrist: [137, 146],
-  size: 1.05,
   behindCuff: true,
 };
 const fan = ({ dir, armsDir }: TailorView): TailoredLayer =>

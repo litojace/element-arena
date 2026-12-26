@@ -80,7 +80,6 @@ const closed = (
       wrist: raised
         ? [x, y - 15]
         : [x - gripOf(whose).knuckles * 5, y - WRIST_UP[whose.dir]],
-      size: raised ? 1.35 : 1.22,
     },
     tool === "sheaf" && whose.dir === "left"
       ? low(drawn(tool, held, over))

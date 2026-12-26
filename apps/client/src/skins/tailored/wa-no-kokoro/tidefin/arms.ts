@@ -44,7 +44,7 @@ const wheel = (view: TailorView): TailoredLayers => {
   const dir = view.armsDir === "left" ? "left" : "down",
     { wheel: at, foot, paw, wrist } = HELD[dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, () =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, () =>
     slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
   );
 };

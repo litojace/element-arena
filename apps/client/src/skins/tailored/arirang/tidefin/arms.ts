@@ -56,14 +56,8 @@ const float = (view: TailorView): TailoredLayers => {
   // Its arms are never drawn from behind (TailorView.armsDir).
   const dir = view.armsDir === "left" ? "left" : "down",
     { float: at, paw, wrist } = HELD[dir];
-  return inPawOut(
-    view,
-    { fur: PAW, at: paw, lean: -24, wrist, size: 0.88 },
-    (k) =>
-      slungProp(
-        "tewak",
-        tewak(k, { at, r: 14.6, ink: INK, small: view.small }),
-      ),
+  return inPawOut(view, { fur: PAW, at: paw, lean: -24, wrist }, (k) =>
+    slungProp("tewak", tewak(k, { at, r: 14.6, ink: INK, small: view.small })),
   );
 };
 export const arms = (view: TailorView): TailoredLayers =>

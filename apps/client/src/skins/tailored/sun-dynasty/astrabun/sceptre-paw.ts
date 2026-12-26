@@ -47,7 +47,6 @@ export const sceptreInPaw = (
         fur: MITT,
         ...gripOn(foot, head, grip),
         wrist,
-        size: 1.1,
         behindCuff: true,
       },
       sceptre,

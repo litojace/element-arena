@@ -18,7 +18,7 @@ const sleeves = sleevesPawOut(
   },
   { front, side, long: 0.66 },
 );
-const rocket = onPalm("rocket", { fur: PAW.fur, size: 1.14 }, toyRocket, {
+const rocket = onPalm("rocket", PAW, toyRocket, {
   down: { palm: [45, 157], wrist: [66, 136] },
   left: { palm: [49, 157], wrist: [70, 136] },
 });

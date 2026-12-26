@@ -35,7 +35,7 @@ const STAND: Record<"down" | "left", OnPalm> = {
 /** From the stand's tray down to its foot. */
 const STAND_TALL = 13.4;
 const dumplings = (view: TailorView): TailoredLayers =>
-  onOpenPalm(view, STAND, { fur: PAW, size: 1.15 }, (k, [x, y]) =>
+  onOpenPalm(view, STAND, { fur: PAW }, (k, [x, y]) =>
     slungProp("dango", dangoStand(k, { at: [x, y - STAND_TALL] })),
   );
 export const arms = (view: TailorView): TailoredLayers => {

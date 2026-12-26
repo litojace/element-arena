@@ -2,7 +2,7 @@ import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
-import { closedOn, gripOf, gripOn, type HandOf } from "../../closed-paw";
+import { closedOn, hangingFrom, gripOn, type HandOf } from "../../closed-paw";
 import {
   hangingWord,
   writingBrush,
@@ -57,9 +57,8 @@ const paperIn = (
     {
       ...PAW,
       at: [x, y - CORD],
-      lean: -90 * gripOf({ dir, arm }).knuckles,
+      lean: hangingFrom({ dir, arm }),
       wrist,
-      size: 0.94,
     },
     // Its paw stays low in a strike: raised, the paper came up behind the face.
     (k) => heldUp(slungProp("scroll", hangingWord(k, { ...word, small }))),
@@ -70,7 +69,7 @@ export const writing = ({ dir, small }: TailorView): TailoredLayers => {
   const brush = (arm: HandOf["arm"]) =>
     closedOn(
       { dir, arm },
-      { ...PAW, ...gripOn(foot, tip, grip), wrist, size: 1.05 },
+      { ...PAW, ...gripOn(foot, tip, grip), wrist },
       (k: Kit) => slungProp("brush", writingBrush(k, foot, tip)),
     );
   const word = (arm: HandOf["arm"]) => paperIn({ dir, small }, arm);

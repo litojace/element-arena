@@ -85,18 +85,17 @@ interface Held {
   grip: Pt;
   points: number;
   wrist: Pt;
-  size: number;
 }
 const FAN = { below: 9, above: 37 };
 const FRONT: Record<TailorView["arms"], Held> = {
-    rest: { grip: [142, 155], points: -52, wrist: [136.6, 145], size: 1 },
-    raised: { grip: [119, 152], points: -6, wrist: [119, 138], size: 1.3 },
+    rest: { grip: [142, 155], points: -52, wrist: [136.6, 145] },
+    raised: { grip: [119, 152], points: -6, wrist: [119, 138] },
   },
   PROFILE: Record<TailorView["arms"], Held> = {
-    rest: { grip: [90.4, 155], points: 212, wrist: [97, 146], size: 1 },
-    raised: { grip: [92, 154], points: 137, wrist: [97, 138], size: 1.25 },
+    rest: { grip: [90.4, 155], points: 212, wrist: [97, 146] },
+    raised: { grip: [92, 154], points: 137, wrist: [97, 138] },
   };
-const fanIn = (whose: HandOf, { grip: [x, y], points, wrist, size }: Held) => {
+const fanIn = (whose: HandOf, { grip: [x, y], points, wrist }: Held) => {
   const a = (points * Math.PI) / 180;
   const at = (along: number): Pt => [
     x + Math.cos(a) * along,
@@ -104,15 +103,14 @@ const fanIn = (whose: HandOf, { grip: [x, y], points, wrist, size }: Held) => {
   ];
   return closedOn(
     whose,
-    { ...PAW, at: [x, y], lean: points + 90, wrist, size },
+    { ...PAW, at: [x, y], lean: points + 90, wrist },
     (k) => slungProp("fan", warFan(k, at(-FAN.below), at(FAN.above))),
   );
 };
-const otherSide = ({ grip, points, wrist, size }: Held): Held => ({
+const otherSide = ({ grip, points, wrist }: Held): Held => ({
   grip: [200 - grip[0], grip[1]],
   points: 180 - points,
   wrist: [200 - wrist[0], wrist[1]],
-  size,
 });
 const fan = ({ dir, arms }: TailorView): TailoredLayers => {
   if (dir === "left")

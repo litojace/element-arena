@@ -130,7 +130,6 @@ export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
         wrist: raised
           ? [at[0], at[1] - 14]
           : [at[0] - knuckles * 3, at[1] - 12],
-        size: raised ? 1.3 : 1,
       },
       (k) => lotusStem(k, foot, tip, SIZE),
     ),

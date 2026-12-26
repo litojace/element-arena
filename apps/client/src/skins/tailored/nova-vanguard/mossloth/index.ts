@@ -33,7 +33,7 @@ const PALM: Record<"down" | "left", OnPalm> = {
   left: { palm: [53, 153], wrist: [65, 138] },
 };
 const kept = (view: TailorView) =>
-  onOpenPalm(view, PALM, { fur: PAW.fur, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, PALM, { fur: PAW.fur }, (k, [x, y]) =>
     slungProp("cloud-jar", group(jar(k), `translate(${x} ${y - 0.6})`)),
   );
 /** Rubber boots, a light line round the top. */

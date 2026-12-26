@@ -258,7 +258,6 @@ const inMallet = (
       fur: MITT,
       ...GRIP[dir],
       lean: leanOf(STICK[dir]),
-      size: 1.1,
     },
     () => stick(dir),
   );

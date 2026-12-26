@@ -2,7 +2,12 @@ import { group, type Pt } from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { heldUp } from "../../free-paw";
 import { slungProp } from "../../modern-designs";
-import { closedOn, gripOf, type ClosedPaw, type HandOf } from "../closed-paw";
+import {
+  closedOn,
+  hangingFrom,
+  type ClosedPaw,
+  type HandOf,
+} from "../closed-paw";
 import type { Kit, TailoredLayers, TailorView } from "../types";
 
 /** Where a stick stands: its lower end, and the end it points to. */
@@ -28,7 +33,7 @@ interface Grip {
   at: Pt;
   wrist: Pt;
 }
-type Paw = Pick<ClosedPaw, "fur" | "claws" | "size">;
+type Paw = Pick<ClosedPaw, "fur" | "claws">;
 /**
  * In the paw that never casts, which is on the viewer's right from behind. It
  * is gone in a raised paw: held as at rest it would hang upside down.
@@ -93,7 +98,7 @@ export const hungFromPaw =
       return closedOn(
         whose,
         // Across the handle, the knuckles on top.
-        { ...paw, at, wrist, lean: -90 * gripOf(whose).knuckles },
+        { ...paw, at, wrist, lean: hangingFrom(whose) },
         drawnAs(
           name,
           (k) => group(drawn(k), `translate(${at.join(" ")})`),

@@ -2,6 +2,7 @@ import { line, type Pt } from "../../champion-redesign/kit";
 import type { RedesignView } from "../../champion-redesign/registry";
 import { heldUp } from "../free-paw";
 import type { ClosedPaw } from "./closed-paw";
+import { handSize } from "./hand-size";
 import type { Kit, TailoredLayers, TailorView } from "./types";
 
 /**
@@ -18,7 +19,6 @@ export interface OnPalm {
 }
 export interface OpenPalm {
   fur: ClosedPaw["fur"];
-  size?: number;
 }
 const n = (v: number) => +v.toFixed(1);
 /** Points from the palm, `dx` toward the body: 1 where that is the viewer's right. */
@@ -27,13 +27,16 @@ const from =
   (dx: number, dy: number) =>
     `${n(x + dx * inward * size)} ${n(y + dy * size)}`;
 
+/** It stays low in a strike: always the resting hand's. */
+const sizeOf = (k: Kit) => handSize({ ...k.wearer, arms: "rest" });
 /** The hand from its edge, its fingers side by side and cupped at their ends. */
 const hand = (
   k: Kit,
   { palm, wrist: [wx, wy] }: OnPalm,
-  { fur, size = 1 }: OpenPalm,
+  { fur }: OpenPalm,
   inward: 1 | -1,
 ) => {
+  const size = sizeOf(k);
   const p = from(palm, inward, size),
     w = (dx: number) => `${n(wx + dx * inward * size)} ${wy}`;
   return (
@@ -52,12 +55,8 @@ const hand = (
     ) + line(`M${p(-7, 4)}Q${p(-3, 5.8)} ${p(1.4, 5)}`, fur.ink, 1.6, 0.5)
   );
 };
-const thumb = (
-  k: Kit,
-  { palm }: OnPalm,
-  { fur, size = 1 }: OpenPalm,
-  inward: 1 | -1,
-) => {
+const thumb = (k: Kit, { palm }: OnPalm, { fur }: OpenPalm, inward: 1 | -1) => {
+  const size = sizeOf(k);
   const p = from(palm, inward, size);
   return k.form(
     `M${p(9.4, 2.4)}Q${p(5, 3)} ${p(4, -1)}Q${p(3.6, -4.6)} ${p(6.4, -4.4)}Q${p(9, -3.6)} ${p(10.6, -0.6)}Z`,

@@ -56,7 +56,7 @@ const carried = (view: TailorView) =>
       down: { palm: [45, 157], wrist: [60.4, 141] },
       left: { palm: [49, 157], wrist: [65.6, 141] },
     },
-    { fur: PAW.fur, size: 1.14 },
+    { fur: PAW.fur },
     (k, [x, y]) =>
       slungProp("jar", group(jar(k), `translate(${x + 16.5} ${y - 13.4})`)),
   );

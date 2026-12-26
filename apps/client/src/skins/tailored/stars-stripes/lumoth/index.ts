@@ -113,7 +113,7 @@ const milkshake = (k: Kit) => {
     line("M-1 -44Q0 -48 -3 -50", "#2f8a55", 1.5)
   );
 };
-const shake = onPalm("milkshake", { fur: PAW.fur, size: 1.14 }, milkshake, {
+const shake = onPalm("milkshake", PAW, milkshake, {
   down: { palm: [45, 157], wrist: [73, 125] },
   left: { palm: [49, 157], wrist: [77, 126] },
 });

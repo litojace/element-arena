@@ -61,7 +61,7 @@ const printed = (k: Kit) =>
 const fan = (view: TailorView): TailoredLayers => {
   const { fan: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, (k) =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, (k) =>
     slungProp(
       "uchiwa",
       roundFan(k, {

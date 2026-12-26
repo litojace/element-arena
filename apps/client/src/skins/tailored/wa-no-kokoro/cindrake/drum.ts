@@ -70,26 +70,24 @@ const other = ({ butt, tip, wrist }: Stick): Stick => ({
   wrist: [200 - wrist[0], wrist[1]],
 });
 const GRIP = 0.27;
-const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick, size = 0.95) => {
+const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick) => {
   const paw: ClosedPaw = {
     fur: COAT,
     ...gripOn(butt, tip, GRIP),
     wrist,
-    size,
   };
   return closedOn(whose, paw, () => bachi(butt, tip));
 };
 export const sticks = ({ dir, arms }: TailorView): TailoredLayers => {
-  const up = arms === "raised",
-    size = up ? 1.2 : 0.95;
+  const up = arms === "raised";
   if (dir === "left")
     return {
-      armR: inPaw({ dir, arm: "armR" }, up ? RAISED.near : REST.near, size),
-      ...(!up && { armL: inPaw({ dir, arm: "armL" }, REST.far, size) }),
+      armR: inPaw({ dir, arm: "armR" }, up ? RAISED.near : REST.near),
+      ...(!up && { armL: inPaw({ dir, arm: "armL" }, REST.far) }),
     };
   const stick = up ? RAISED.front : REST.front;
   return {
-    armR: inPaw({ dir, arm: "armR" }, stick, size),
-    armL: inPaw({ dir, arm: "armL" }, other(stick), size),
+    armR: inPaw({ dir, arm: "armR" }, stick),
+    armL: inPaw({ dir, arm: "armL" }, other(stick)),
   };
 };

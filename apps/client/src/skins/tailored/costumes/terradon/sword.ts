@@ -68,7 +68,6 @@ const pawOn = (
   wrist: raised
     ? [grip[0], grip[1] - 14]
     : [grip[0] - gripOf(whose).knuckles * 3, grip[1] - 12],
-  size: raised ? 1.3 : 1,
 });
 export const sword = ({ dir, arms }: TailorView): TailoredLayers => {
   const raised = arms === "raised",

@@ -21,7 +21,7 @@ const sleeves = sleevesPawOut(
 );
 const staff = stickInPaw(
   "lamp-staff",
-  { ...PAW, size: 0.94 },
+  PAW,
   {
     down: {
       foot: [62, 170],

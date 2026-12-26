@@ -60,7 +60,6 @@ export const lantern = ({ dir, arms }: TailorView): TailoredLayers => {
         fur: PAW,
         ...gripOn(foot, tip, grip),
         wrist,
-        size: arms === "raised" ? 1.25 : 1,
       },
       (k) =>
         bambooRod(foot, tip, 3.2) +

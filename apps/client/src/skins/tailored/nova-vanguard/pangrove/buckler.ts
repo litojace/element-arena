@@ -94,7 +94,7 @@ export const buckler = ({ dir, armsDir, arms }: TailorView): TailoredLayers => {
   return {
     armR: closedOn(
       { dir, arm: "armR" },
-      { ...PAW, at, wrist, lean: turned, size: 1.05 },
+      { ...PAW, at, wrist, lean: turned },
       () => shield(group(inside(R) + bar(R), `rotate(${turned})`)),
     ),
   };

@@ -47,7 +47,6 @@ const pawOn = (
     wrist: raised
       ? [at[0], at[1] - 14]
       : [at[0] - gripOf(whose).knuckles * 3, at[1] - 9],
-    size: raised ? 1.3 : 1,
   };
 };
 export const staff = ({ dir, arms }: TailorView): TailoredLayers => {

@@ -47,7 +47,6 @@ export const arms = (view: TailorView): TailoredLayers => {
         at: at(paw),
         lean: behind ? -45 : 45,
         wrist: at(wrist),
-        size: 0.86,
       },
       (k) =>
         slungProp(

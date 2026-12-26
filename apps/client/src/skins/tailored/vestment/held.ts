@@ -39,11 +39,9 @@ interface Haft {
 export const haft = ({ ink, ware, above, below = 15, thick = 5 }: Haft) =>
   goldRod(`M0 ${below}V${-above}`, ink, thick) + binding(ware);
 
-/** Half as wide as a paw of the shared build: the closed one's size is 1. */
-const PAW_HALF = 7.4;
 /**
- * The paw closed round it, at the end of the arm that holds: its wrist and its
- * size are that arm's own. It stays low in a strike, so nothing tips over.
+ * The paw closed round it, at the end of the arm that holds: its wrist is
+ * that arm's own. It stays low in a strike, so nothing tips over.
  */
 export const inMitt = (
   { dir }: TailorView,
@@ -51,13 +49,10 @@ export const inMitt = (
   mitt: Mitt,
   { at, lean, draw }: Held,
 ): TailoredLayer => {
-  const [{ x, y, half }] = alongSpine(arm.spine as Spine, 1, [
-    arm.wrist,
-    arm.wrist,
-  ]);
+  const [{ x, y }] = alongSpine(arm.spine as Spine, 1, [arm.wrist, arm.wrist]);
   return closedOn(
     { dir, arm: part },
-    { ...mitt, at, lean, wrist: [x, y], size: +(half / PAW_HALF).toFixed(2) },
+    { ...mitt, at, lean, wrist: [x, y] },
     (k) => heldUp(group(draw(k), `translate(${at.join(" ")}) rotate(${lean})`)),
   );
 };

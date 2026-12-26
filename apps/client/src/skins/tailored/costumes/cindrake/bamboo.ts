@@ -37,7 +37,6 @@ const PLACE: Record<
 const PAW = {
     fur: { lit: "#c4b880", mid: "#c0c48c", deep: "#8f9663", ink: INK },
     claws: "#f7e8bd",
-    size: 1.2,
   },
   GRIP = 0.12;
 export const bamboo = ({ dir, arms, small }: TailorView): TailoredLayers => {

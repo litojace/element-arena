@@ -27,7 +27,7 @@ export const inMalletPaw = (
   if (arms === "raised") return { ...sleeve, under: () => drawn(dir) };
   const paw = closedOn(
     { dir, arm: "armR" },
-    { fur, ...GRIP[dir], lean: leanOf(MALLET[dir]), size: 1.1 },
+    { fur, ...GRIP[dir], lean: leanOf(MALLET[dir]) },
     () => drawn(dir),
   );
   return {
