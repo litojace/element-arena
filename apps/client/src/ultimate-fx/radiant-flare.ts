@@ -15,8 +15,8 @@ import {
   type Shot,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
-import { SQ, landingOf, onRing } from "./solids";
-import { mothWings, type WingLook } from "./moth-wings";
+import { SQ, landingOf, onRing, type Pt } from "./solids";
+import { mothBody, mothWings, type WingLook } from "./moth-wings";
 import { comesIn } from "./still-fade";
 
 /**
@@ -143,6 +143,7 @@ function smallMoth(
 /**
  * The lantern at (x, y): ribbed paper lit from inside, dark wood caps, a
  * tassel and feelers, a moth's wings behind it. `size` 1 is 44 px across.
+ * The wings and feelers are as strong as `wings`, the rest as `alpha`.
  */
 function lantern(
   fx: Fx,
@@ -153,20 +154,21 @@ function lantern(
   light: number,
   look: WingLook,
   alpha: number,
+  wings = alpha,
 ) {
   const g = fx.solid,
     w = 22 * size,
     h = 25 * size;
-  mothWings(g, x, y - 2 * size, 58 * size, open, look, alpha);
+  mothWings(g, x, y - 2 * size, 58 * size, open, look, wings);
   // Feelers, feathered and curling out over the cap.
   for (const side of [-1, 1]) {
     const curl = [0, 0.35, 0.7, 1].map((k) => ({
       x: x + side * (3 + 17 * k) * size,
       y: y - h - (1 + 23 * Math.sin(k * 2.2)) * size,
     }));
-    g.lineStyle(3.6 * size, INK, alpha).strokePoints(curl);
-    g.lineStyle(1.5 * size, GOLD, alpha).strokePoints(curl);
-    g.fillStyle(GOLD, alpha).fillCircle(curl[3].x, curl[3].y, 2.6 * size);
+    g.lineStyle(3.6 * size, INK, wings).strokePoints(curl);
+    g.lineStyle(1.5 * size, GOLD, wings).strokePoints(curl);
+    g.fillStyle(GOLD, wings).fillCircle(curl[3].x, curl[3].y, 2.6 * size);
   }
   // The tassel under it.
   g.lineStyle(3 * size, INK, alpha).lineBetween(x, y + h, x, y + h + 8 * size);
@@ -231,6 +233,9 @@ function lantern(
 
 /** How lit the floor it will pull from is, fully wound up. */
 const WOUND = 0.18;
+/** The light Lumoth gathers, `k` 0 to 1; `left` 1 to 0 once it is let go. */
+const gathered = (fx: Fx, { x, y }: Pt, k: number, left: number) =>
+  fx.glow(x, y - 30, 20 + k * 26, SUN, (0.3 + k * 0.4) * left);
 /** Charging: where it will hang, and all the floor it will pull from. */
 function windup(
   g: G,
@@ -247,7 +252,7 @@ function windup(
   const fx = fxFor(g.scene),
     spot = landingOf(a, x, y, angle, aimX, aimY),
     look = wingLook(color);
-  fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
+  gathered(fx, { x, y }, k, 1);
   fx.floorSolid
     .fillStyle(color, 0.08 + k * (WOUND - 0.08))
     .fillEllipse(spot.x, spot.y, a.radius * 2, a.radius * 2 * SQ);
@@ -274,23 +279,26 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   _angle,
   color,
   shot,
+  at,
 ) => {
   const fx = fxFor(scene);
   fx.ultimate(SUN);
   const still = fx.reduced,
     lasts = still ? 320 : 420;
   shot(lasts, (k) => {
+    const p = at?.() ?? { x, y };
+    gathered(fx, p, 1, 1 - smoothstep(0, 0.4, k));
     mothWings(
       fx.floorSolid,
-      x,
-      y - 22,
+      p.x,
+      p.y - 22,
       46 + 22 * (still ? 1 : ease(k)),
       still ? 1 : ease(Math.min(1, k * 2.2)),
       wingLook(color),
       0.9 *
         (still
           ? comesIn((k * lasts) / 1000) * (1 - smoothstep(0.4, 1, k))
-          : 1 - k),
+          : smoothstep(-0.02, 0.14, k) * (1 - k)),
     );
   });
   fx.burst({
@@ -372,6 +380,12 @@ function lure(g: G, z: Zone, progress: number, now: number) {
 const COMES = 0.2,
   TOLD = 0.1,
   GOES = 0.16;
+/** Seconds: its light fills the lantern, and it is gone under that light. */
+const FILLS = { from: 0.02, by: 0.06, goes: 0.09, over: 0.15 },
+  /** As wide as its paper, and no wider: nobody is hidden by it. */
+  FULL = 28;
+/** Seconds until the wings of the burst reach whoever it hits. */
+const OPENS = 0.07;
 
 /**
  * The floor it pulls from (its edge `pulls` strong, 0 to 1) and the floor it
@@ -433,9 +447,16 @@ function lureFloor(
 
 /**
  * The lantern over it, its light falling and the moths that fly to it:
- * `come` 0 to 1 since the wind-up, `stays` 1 to 0 as the burst opens it.
+ * `come` 0 to 1 since the wind-up, `stays` 1 to 0 as the burst opens it, and
+ * `whole` 1 to 0 as its paper goes.
  */
-function hungLantern(fx: Fx, hung: Hung, come: number, stays: number) {
+function hungLantern(
+  fx: Fx,
+  hung: Hung,
+  come: number,
+  stays: number,
+  whole = stays,
+) {
   const { x, y: floor, id, burst, radius, k, tick } = hung,
     look = wingLook(hung.color),
     sway = Math.sin(tick / 420) * 3,
@@ -475,7 +496,45 @@ function hungLantern(fx: Fx, hung: Hung, come: number, stays: number) {
   fx.essential(() =>
     fx.glow(x + sway, y, 46 + k * 30, GOLD, (0.35 + k * 0.3) * come * stays),
   );
-  lantern(fx, x + sway, y, size, flap, 0.1 + (k - 0.1) * come, look, stays);
+  // Its wings go more slowly than its paper: no light covers them.
+  const lit = 0.1 + (k - 0.1) * come;
+  lantern(fx, x + sway, y, size, flap, lit, look, whole, stays);
+}
+/** The light that fills it at the burst: it goes under that, not see-through. */
+function lanternFills(fx: Fx, x: number, y: number, t: number) {
+  const lit =
+    smoothstep(FILLS.from, FILLS.by, t) *
+    (1 - smoothstep(FILLS.goes, FILLS.over, t));
+  if (lit <= 0) return;
+  fx.solid
+    .fillStyle(GOLD, 0.8 * lit)
+    .fillCircle(x, y, FULL + 2)
+    .fillStyle(SUN, lit)
+    .fillCircle(x, y, FULL);
+}
+
+/** How much of its paper is scraps by now: none while it is still whole. */
+const tornBy = (t: number) => smoothstep(FILLS.by, FILLS.goes, t);
+/** The paper it was, torn and drifting out and down from `top`, `k` 0 to 1. */
+function scraps(fx: Fx, { x, y }: Pt, top: number, k: number, alpha: number) {
+  if (alpha <= 0) return;
+  for (let i = 0; i < 9; i++) {
+    const way = hash(i + 3) * TAU,
+      d = (18 + 60 * hash(i + 11)) * ease(k),
+      px = x + Math.cos(way) * d,
+      py = y - (y - top) * (1 - k * k) + Math.sin(way) * d * 0.5,
+      spin = way + k * 7,
+      s = 6 + 5 * hash(i + 20),
+      scrap = [0, 1.9, 3.3, 4.7].map((q) => ({
+        x: px + Math.cos(spin + q) * s,
+        y: py + Math.sin(spin + q) * s * 0.7,
+      }));
+    fx.solid
+      .lineStyle(2.6, INK, alpha)
+      .strokePoints(scrap, true)
+      .fillStyle(i % 2 ? PAPER.mid : PAPER.lit, alpha)
+      .fillPoints(scrap, true);
+  }
 }
 
 /** The burst: wings of light open over the floor it hits, to its edge. */
@@ -508,14 +567,11 @@ function burstOpen(
   fx.shake(200, 0.005);
   const lasts = fx.reduced ? 420 : 620;
   shot(lasts, (k) => {
-    const stays = 1 - smoothstep(0, GOES, (k * lasts) / 1000);
-    if (hung && stays > 0) {
-      lureFloor(fx, hung, stays, stays, stays);
-      hungLantern(fx, hung, 1, stays);
-    }
     // Reduce motion: the wings lie open, and fade in.
-    const come = fx.reduced ? comesIn((k * lasts) / 1000) : 1,
-      out = fx.reduced ? 1 : ease(Math.min(1, k * 4.5)),
+    const t = (k * lasts) / 1000,
+      stays = 1 - smoothstep(0, GOES, t),
+      come = fx.reduced ? comesIn(t) : 1,
+      out = fx.reduced ? 1 : ease(Math.min(1, t / OPENS)),
       gone = come * Math.min(1, (1 - k) * 2.2);
     fx.glow(x, y - 30, 56, WHITE, 0.6 * come * Math.max(0, 1 - k / 0.16));
     fx.glow(x, y, r * 0.9, GOLD, 0.35 * come * (1 - k), true);
@@ -526,26 +582,15 @@ function burstOpen(
         .fillEllipse(x, y, r * 2, r * 2 * SQ);
       floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
     });
-    mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
-    if (!fx.lavish) return;
-    // The paper it was, torn and drifting out and down.
-    for (let i = 0; i < 9; i++) {
-      const way = hash(i + 3) * TAU,
-        d = (18 + 60 * hash(i + 11)) * ease(k),
-        px = x + Math.cos(way) * d,
-        py = y - (y - top) * (1 - k * k) + Math.sin(way) * d * 0.5,
-        spin = way + k * 7,
-        s = 6 + 5 * hash(i + 20);
-      const scrap = [0, 1.9, 3.3, 4.7].map((q) => ({
-        x: px + Math.cos(spin + q) * s,
-        y: py + Math.sin(spin + q) * s * 0.7,
-      }));
-      const torn = gone * (1 - 0.8 * stays);
-      fx.solid.lineStyle(2.6, INK, torn).strokePoints(scrap, true);
-      fx.solid
-        .fillStyle(i % 2 ? PAPER.mid : PAPER.lit, torn)
-        .fillPoints(scrap, true);
+    // Over it, the edge and the light of the lure go: one turns to the other.
+    if (hung && stays > 0) {
+      lureFloor(fx, hung, stays, stays, stays);
+      hungLantern(fx, hung, 1, stays, fx.reduced ? stays : 1 - tornBy(t));
     }
+    mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
+    mothBody(fx.floorSolid, x, y, r * 0.93 * out, look, 0.92 * gone, SQ);
+    if (fx.lavish) scraps(fx, { x, y }, top, k, gone * tornBy(t));
+    if (!fx.reduced) lanternFills(fx, x, top, t);
   });
 }
 
