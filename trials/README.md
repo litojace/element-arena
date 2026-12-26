@@ -32,7 +32,7 @@ nobody in the party is hit. All 18 champions, nobody more than twice.
 
 1. **Cragmuff**. Voltkit, Tidefin, Auralynx, Sunbara. The trial above. For the final cut (in the data, not filmed): the camera starts further right so the words lie on plain floor, and it runs 0.3 s longer so all four land.
 2. **Tidelotl**. Pyranda, Coilemur, Terradon, Pangrove. A ripple hunts Pangrove, who runs out last; Terradon shells up; 1.2 it bursts up; Leaf Storm (1.8), Electromagnet (2.0), a chestnut (2.2), the shell bursts (2.5).
-3. **Inkpurr**. Lumoth, Halcyra, Cindrake, Sunbara. All four run out of its ring; 1.2 the ink bursts; Magma Leap (1.9), Radiant Flare, Skyline Lance (2.4), a yuzu (2.6).
+3. **Inkpurr**. Lumoth, Halcyra, Cindrake, Sunbara. All four run out of its ring; 1.2 the ink bursts; Magma Leap (1.9), Skyline Lance (2.4), a yuzu (2.7), and Radiant Flare, lit at 1.1, bursts last (3.1).
 4. **Snoozaku**. Astrabun, Glacelle, Mossloth, Pyranda. Stars fall in a ring: all four huddle in the middle; 1.2 they land; a seedling and Frost Breath, Full Moon on its head (2.0), a chestnut (2.5).
 5. **Prismell**. Duskveil, Shadopus, Mystowl, Terradon. A lance of light at Duskveil, who slips aside at 0.75; 1.2 it fires; Ink Strike (1.6), Wraith Hunt (1.7 on), Mystowl's ray (2.1), Shell Ricochet (2.6).
 6. **Storm Twins**. Wombolder, Coilemur, Pangrove, Astrabun. They run out; 1.2 the cymbals clap; Scale Shrapnel hits both (1.9), Landslide hits both (2.0), then Electromagnet and Moon Hop.
