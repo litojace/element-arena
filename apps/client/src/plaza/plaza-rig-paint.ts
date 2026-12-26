@@ -12,6 +12,7 @@ import {
   raisedArmFits,
   risingArms,
 } from "../animation/assets";
+import { isMirrorOf } from "../animation/mirrored-art";
 import { frontPartOrder } from "../art/creature-part-order";
 import {
   creatureSvgRenderer,
@@ -23,9 +24,16 @@ import { profilePartOrder } from "../creature-profile";
 import { isHeldUp } from "../skins/free-paw";
 import { isArm, wingArms } from "./plaza-arms";
 import { EMOTE_MOODS } from "./plaza-emote-moves";
+import { crossesOver } from "./plaza-one-way";
 import type { PaintJob } from "./plaza-paint-queue";
 import type { PlazaRig, RigPart } from "./plaza-rig";
-import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
+import {
+  handOver,
+  load,
+  mirroredSvg,
+  spriteScale,
+  spritesFlatOnly,
+} from "./plaza-sprite";
 
 /** The parts the head carries (they turn and sink with it, never squash). */
 const FACE: readonly CreaturePart[] = [
@@ -60,6 +68,8 @@ interface PaintedPart {
   trimmed: Trimmed;
   /** An arm's raised drawing, in the same box. */
   raised?: Trimmed;
+  /** Its own drawing facing right, in the same box. */
+  fromRight?: Trimmed;
 }
 
 /**
@@ -180,7 +190,11 @@ export async function* paintRig(
     rising = risingArms(id, view),
     raisedSvg = rising.length
       ? creatureSvgRenderer(id, view, "normal", look, flat, "raised")
-      : null;
+      : null,
+    rightSvg =
+      view === "left" && crossesOver(look)
+        ? creatureSvgRenderer(id, "right", "normal", look, flat)
+        : null;
   const svgOf = (part: RigPart, mood: Mood) => {
     let render = renderers.get(mood);
     if (!render)
@@ -228,6 +242,18 @@ export async function* paintRig(
       // Parts that paint nothing (no tail, no wings) are left out.
       if (!one) continue;
       painted.push(one);
+      // A robe's front seen from its right, turned round to lie in this box.
+      // (The head is one picture with all it carries, the same both ways.)
+      if (rightSvg && !FACE.includes(name)) {
+        const own = rightSvg(name);
+        if (!isMirrorOf(own, renderers.get("normal")!(name), "right", view)) {
+          one.fromRight = (
+            await paint(part, mirroredSvg(rightSvg(name, boxOf(part))))
+          )?.trimmed;
+          if (rig.dropped) return;
+          yield;
+        }
+      }
       if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
       const up = raisedSvg(name, boxOf(part));
       if (!raisedArmFits(id, view, name, up)) continue;
@@ -264,6 +290,7 @@ export async function* paintRig(
     if (p) {
       Object.assign(p.part, await placed(p.trimmed));
       if (p.raised) p.part.raised = await placed(p.raised);
+      if (p.fromRight) p.part.fromRight = await placed(p.fromRight);
       parts.push(p.part);
       yield;
     }
