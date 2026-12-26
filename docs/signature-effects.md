@@ -32,6 +32,14 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
+8. **Rarity reads at a glance** (owner, 25 Dec 2026: "tất cả item chuẩn bị thiết
+   kế lại cho 2.0 dù đẹp hơn nhưng nhớ design phù hợp theo ranking nha"):
+   Mythical over Legendary over Epic over Rare over Common, side by side in
+   the Shop and in a match. However good a piece gets, a lower tier never
+   outshines a higher one, and what it costs to draw follows the same ladder.
+   The room in rule 5 is a ceiling, not a target met by chance: before a piece
+   goes out, put it on one sheet with the same kind in every tier, at Shop size
+   and in a match.
 
 ## Where the code is
 
