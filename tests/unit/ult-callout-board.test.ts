@@ -14,12 +14,11 @@ import {
  */
 const LIFE = 1180;
 
-function callout(at = 1) {
+function callout() {
   const log = { placed: 0, removed: 0 };
   const shown: ShownCallout = {
     lifeMs: LIFE,
     place: () => log.placed++,
-    box: () => ({ left: 0, top: 0, right: at, bottom: 1 }),
     remove: () => log.removed++,
   };
   return { shown, log };
@@ -91,15 +90,6 @@ describe("the ultimates' names on show", () => {
     vi.advanceTimersByTime(10 * LIFE);
     expect([a.log.removed, b.log.removed]).toEqual([1, 1]);
     expect(board.size).toBe(0);
-  });
-
-  it("tell a new name where the other casters' names stand, not its own caster's last", () => {
-    vi.useFakeTimers();
-    const board = new CalloutBoard(() => 0);
-    board.show("p1", callout(10).shown);
-    board.show("p2", callout(20).shown);
-    expect(board.boxes("p1").map((b) => b.right)).toEqual([20]);
-    board.clear();
   });
 
   it("the scene ends its names through the board, not its own clock", () => {

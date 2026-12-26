@@ -6,41 +6,33 @@ import { fighterPack } from "../../animation/pack-config";
 import { myId, reducedMotion, state } from "../../app/app-state";
 import type { ArenaScene } from "../arena-scene";
 import { badgeClear, raidCameraHudBottom } from "../battle-state";
-import { calloutBox } from "../callout-cover";
 import { $, battleQuality } from "../scene-deps";
-import { toPage, toWorld, UltCallout } from "../ult-callout";
-import { nameSpot, type Box } from "./spot";
+import {
+  calloutPlace,
+  toPage,
+  toWorld,
+  UltCallout,
+  type TopHud,
+} from "../ult-callout";
 
-/** The caster's feet reach this far under its spot (world px). */
-const FEET_PX = 26;
-/** Half of a fighter's body across (world px). */
-const BODY_HALF_PX = 28;
-/** A plate not drawn yet: about its size, and how far above the spot it
+/** A plate not drawn yet: about its height, and how far above the spot it
  * stands (world px), by the fighter's kind of art. */
-const PLATE = { width: 90, height: 46 };
+const PLATE_HEIGHT = 46;
 const plateAbove = (character: CharacterId) =>
   fighterPack(character)?.kind === "layered" ? 68 : 90;
 
-/** The score badge, and in a raid the boss's bars and the line under them. */
-function hudBoxes(width: number, css: number): Box[] {
-  const boxes: Box[] = [];
-  if (badgeClear) boxes.push({ top: 0, ...badgeClear });
-  if (state?.raid)
-    boxes.push({
-      left: width * 0.22,
-      right: width * 0.78,
-      top: 0,
-      bottom: raidCameraHudBottom * css,
-    });
-  const line = calloutBox();
-  if (line) boxes.push(line);
-  return boxes;
-}
+/** The score and the line under it, or a raid's bars, as the last layout
+ * measured them (hud-layout.ts, raid-ui.ts): nothing is measured here. */
+const topHud = (width: number, css: number): TopHud[] =>
+  state?.raid
+    ? [{ left: 0, right: width, bottom: raidCameraHudBottom * css }]
+    : (badgeClear?.parts ?? []);
 
 /**
- * Show an ultimate's name by its caster (ult-callout.ts), in its moves'
- * colour, where it covers no score, health bar or name as it is cast
- * (spot.ts). It keeps that place on the court, and nothing waits for it.
+ * Show an ultimate's name over its caster's head (ult-callout.ts), in its
+ * moves' colour. It follows the caster's plate, which the frame has just
+ * placed; while that plate is hidden (stealth, off screen) the name stays
+ * where it last was on the court, so it gives nobody away.
  */
 export function showUltimateName(
   scene: ArenaScene,
@@ -48,10 +40,7 @@ export function showUltimateName(
   name: string,
   color: number,
 ) {
-  const view = scene.aimView,
-    stage = scene.scale,
-    css = stage.zoom;
-  if (!view) return;
+  if (!scene.aimView) return;
   const callout = new UltCallout($("game").parentElement!, {
     name,
     champion: owner.character,
@@ -60,54 +49,33 @@ export function showUltimateName(
     plain: battleQuality.current() === "low",
     still: reducedMotion,
   });
-  const plates = [...scene.plates]
-    .filter(([, p]) => p.w > 0)
-    .map(([id, p]) => ({
-      id,
-      left: p.x - p.w / 2,
-      right: p.x + p.w / 2,
-      top: p.bottom - p.h,
-      bottom: p.bottom,
-    }));
-  const pos = scene.positions.get(owner.id) ?? owner,
-    feet = toPage(pos.x, pos.y + FEET_PX, view, stage).y,
-    foot = toPage(pos.x, pos.y - plateAbove(owner.character), view, stage);
-  const bodies = plates.flatMap((p) => {
-    const at = scene.positions.get(p.id);
-    if (!at) return [];
-    const from = toPage(at.x - BODY_HALF_PX, at.y, view, stage),
-      to = toPage(at.x + BODY_HALF_PX, at.y + FEET_PX, view, stage);
-    return { left: from.x, right: to.x, top: p.bottom, bottom: to.y };
-  });
-  const spot = nameSpot({
-    plate: plates.find((p) => p.id === owner.id) ?? {
-      left: foot.x - PLATE.width / 2,
-      right: foot.x + PLATE.width / 2,
-      top: foot.y - PLATE.height,
-      bottom: foot.y,
-    },
-    feet,
-    width: callout.size.width * view.zoomY * css,
-    height: callout.size.height * view.zoomY * css,
-    view: { width: stage.width * css, height: stage.height * css },
-    hud: hudBoxes(stage.width * css, css),
-    plates: plates.filter((p) => p.id !== owner.id),
-    names: scene.callouts.boxes(owner.id),
-    bodies,
-  });
-  const at = toWorld(spot.x, spot.y, view, stage);
+  const cast = scene.positions.get(owner.id) ?? owner;
+  /** The top of the caster's plate, on the court. */
+  let over = { x: cast.x, y: cast.y - plateAbove(owner.character) };
+  let plateSeen = false;
   scene.callouts.show(owner.id, {
     lifeMs: callout.lifeMs,
-    box: () => callout.box,
     place: () => {
-      if (scene.aimView)
-        callout.place(
-          at.x,
-          at.y,
-          scene.aimView,
-          scene.scale,
-          hudBoxes(scene.scale.width * scene.scale.zoom, scene.scale.zoom),
-        );
+      const view = scene.aimView,
+        stage = scene.scale,
+        plate = scene.plates.get(owner.id);
+      if (!view) return;
+      if (plate && plate.w > 0) {
+        plateSeen = true;
+        over = toWorld(plate.x, plate.bottom - plate.h, view, stage);
+      }
+      const scale = view.zoomY * stage.zoom,
+        at = toPage(over.x, over.y, view, stage);
+      const { x, y } = calloutPlace(
+        { x: at.x, y: at.y - (plateSeen ? 0 : PLATE_HEIGHT) },
+        {
+          width: callout.size.width * scale,
+          height: callout.size.height * scale,
+        },
+        stage.width * stage.zoom,
+        topHud(stage.width * stage.zoom, stage.zoom),
+      );
+      callout.place(x, y, scale);
     },
     remove: () => callout.remove(),
   });

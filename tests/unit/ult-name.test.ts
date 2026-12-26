@@ -5,12 +5,6 @@ import {
 } from "../../apps/client/src/battle/ult-name/lettering";
 import { namePalette } from "../../apps/client/src/battle/ult-name/palette";
 import {
-  boxAt,
-  nameSpot,
-  overlap,
-  type SpotScene,
-} from "../../apps/client/src/battle/ult-name/spot";
-import {
   TOUCHES,
   ULT_TOUCH,
 } from "../../apps/client/src/battle/ult-name/touches";
@@ -20,7 +14,10 @@ const lightness = (hsl: string) => Number(hsl.match(/(\d+)%\)$/)![1]);
 const saturation = (hsl: string) => Number(hsl.match(/ (\d+)% /)![1]);
 
 describe("an ultimate's lettering", () => {
-  it("has a touch for every champion, and every touch is somebody's", () => {
+  it("has a touch for every champion, each its own", () => {
+    expect(new Set(Object.values(ULT_TOUCH)).size).toBe(
+      Object.keys(CHARACTERS).length,
+    );
     expect(Object.keys(ULT_TOUCH).sort()).toEqual(
       Object.keys(CHARACTERS).sort(),
     );
@@ -79,77 +76,5 @@ describe("an ultimate's lettering", () => {
 
   it("leaves a grey skin's name grey", () => {
     expect(saturation(namePalette(0x808080).foot)).toBe(0);
-  });
-});
-
-describe("where an ultimate's name goes", () => {
-  const plate = boxAt(300, 200, 80, 30);
-  const scene = (over: Partial<SpotScene> = {}): SpotScene => ({
-    plate,
-    feet: 280,
-    width: 160,
-    height: 40,
-    view: { width: 667, height: 375 },
-    hud: [],
-    plates: [],
-    names: [],
-    bodies: [boxAt(300, 247, 50, 65)],
-    ...over,
-  });
-  const boxOf = (s: SpotScene) => {
-    const at = nameSpot(s);
-    return boxAt(at.x, at.y, s.width, s.height);
-  };
-  const clearOf = (s: SpotScene) => {
-    const box = boxOf(s);
-    for (const other of [
-      s.plate,
-      ...s.hud,
-      ...s.plates,
-      ...s.names,
-      ...s.bodies,
-    ])
-      expect(overlap(box, other)).toBe(0);
-    expect(box.top).toBeGreaterThanOrEqual(0);
-    expect(box.bottom).toBeLessThanOrEqual(s.view.height);
-    expect(box.left).toBeGreaterThanOrEqual(0);
-    expect(box.right).toBeLessThanOrEqual(s.view.width);
-    return box;
-  };
-
-  it("is right over the caster's plate when nothing is in the way", () => {
-    const box = clearOf(scene());
-    expect((box.left + box.right) / 2).toBe(300);
-    expect(box.bottom).toBeLessThan(plate.top);
-  });
-
-  it("finds a clear place past another plate, the score, or another name", () => {
-    clearOf(scene({ plates: [boxAt(300, 165, 80, 30)] }));
-    clearOf(scene({ names: [boxAt(300, 160, 160, 40)] }));
-    const high = boxAt(300, 70, 80, 30);
-    clearOf(
-      scene({
-        plate: high,
-        feet: 150,
-        bodies: [boxAt(300, 117, 50, 65)],
-        hud: [{ left: 200, right: 460, top: 0, bottom: 50 }],
-      }),
-    );
-  });
-
-  it("does not stand on another fighter where there is room beside it", () => {
-    clearOf(
-      scene({ bodies: [boxAt(300, 247, 50, 65), boxAt(300, 150, 50, 65)] }),
-    );
-  });
-
-  it("stays in the view for a caster in the corner", () => {
-    clearOf(
-      scene({
-        plate: boxAt(45, 20, 80, 30),
-        feet: 100,
-        bodies: [boxAt(45, 67, 50, 65)],
-      }),
-    );
   });
 });
