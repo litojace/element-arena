@@ -233,13 +233,22 @@ for (const skin of ["voltkit-sky-pirates", "voltkit-hua-yun"])
     await page.click('[data-fit-play="victory"]');
     const cut = await page.evaluate(async () => {
       const clip = document.querySelector(".fit-stage")!,
+        live = clip.querySelector(".shop-live-stage")!,
         canvas = document.querySelector<HTMLCanvasElement>(
           ".fit-stage .shop-live-stage canvas",
         )!,
         start = performance.now();
       let most = 0,
-        drawn = 0;
+        drawn = 0,
+        wide = 0;
       while (performance.now() - start < 2200) {
+        // As it grows over the list and goes back (screens/wide-stage.ts) its
+        // edge crosses the scene by design: judged where it stands.
+        if (live.getAnimations().length) {
+          await new Promise(requestAnimationFrame);
+          continue;
+        }
+        if (clip.closest("[data-wide-stage]")) wide++;
         const box = canvas.getBoundingClientRect(),
           shown = clip.getBoundingClientRect(),
           px = canvas.width / box.width,
@@ -259,9 +268,10 @@ for (const skin of ["voltkit-sky-pirates", "voltkit-hua-yun"])
         drawn = Math.max(drawn, ink(left, right - left));
         await new Promise((done) => setTimeout(done, 80));
       }
-      return { most, drawn };
+      return { most, drawn, wide };
     });
     await snap(page, info, `wardrobe-own-victory-${skin}`);
     expect(cut.drawn).toBeGreaterThan(0);
+    expect(cut.wide, "seen on the wide stage").toBeGreaterThan(3);
     expect(cut.most, "ink on the stage's edges").toBe(0);
   });
