@@ -24,38 +24,12 @@ export interface PlazaFish {
   rarity: PlazaFishRarity;
   /** Only bites at this time of day (the player's own clock); any time if unset. */
   time?: "day" | "night";
-  /** Body and fin colours (the Fish book and the catch). */
+  /** Body and fin colours; its drawing goes by its id (plaza/fish-art/). */
   color: string;
   fin: string;
-  /** The first pond's fish: a body (PLAZA_FISH_SHAPES) and its markings. */
-  shape?: PlazaFishShape;
-  mark?: PlazaFishMark;
   /** The batch it came with (PLAZA_FISH_KNOWN); unset: the first pond. */
   since?: number;
 }
-/** The bodies the first pond's fish share (plaza-fish-art.ts). A fish of a
- * later batch has a drawing of its own, by its id (plaza/fish-art/). */
-export const PLAZA_FISH_SHAPES = [
-  "minnow",
-  "guppy",
-  "carp",
-  "perch",
-  "eel",
-  "koi",
-  "catfish",
-  "betta",
-  "angel",
-  "lantern",
-  "sturgeon",
-  "trout",
-  "puffer",
-  "ray",
-  "marlin",
-] as const;
-export type PlazaFishShape = (typeof PLAZA_FISH_SHAPES)[number];
-/** Markings over the body. */
-export type PlazaFishMark =
-  "lateral" | "bars" | "spots" | "scales" | "zigzag" | "sparkle";
 /**
  * The pond's fish, the first pond's first. A new one goes at the end with
  * the next `since` (raise PLAZA_FISH_KNOWN), so apps already out are never
@@ -72,8 +46,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#ff7a45",
     fin: "#ffd65b",
-    shape: "minnow",
-    mark: "lateral",
   },
   {
     id: "tide-guppy",
@@ -82,8 +54,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#4fb3ff",
     fin: "#bfe8ff",
-    shape: "guppy",
-    mark: "spots",
   },
   {
     id: "pebble-carp",
@@ -92,8 +62,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#b08a5a",
     fin: "#e3c99a",
-    shape: "carp",
-    mark: "scales",
   },
   {
     id: "reed-perch",
@@ -102,8 +70,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#6fbf4a",
     fin: "#d4f59a",
-    shape: "perch",
-    mark: "bars",
   },
   {
     id: "volt-shiner",
@@ -112,8 +78,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#ffd84a",
     fin: "#5fb3ff",
-    shape: "trout",
-    mark: "lateral",
   },
   {
     id: "dawn-dace",
@@ -123,8 +87,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "day",
     color: "#ffc98a",
     fin: "#fff1b0",
-    shape: "minnow",
-    mark: "scales",
   },
   {
     id: "dusk-loach",
@@ -134,8 +96,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#6b5a8a",
     fin: "#b99bff",
-    shape: "eel",
-    mark: "bars",
   },
   {
     id: "dream-darter",
@@ -144,8 +104,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "common",
     color: "#e48bd8",
     fin: "#ffd0f4",
-    shape: "perch",
-    mark: "spots",
   },
   {
     id: "zap-eel",
@@ -154,8 +112,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "uncommon",
     color: "#ffd84a",
     fin: "#fff3a8",
-    shape: "eel",
-    mark: "zigzag",
   },
   {
     id: "sunscale-koi",
@@ -165,8 +121,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "day",
     color: "#fff1c2",
     fin: "#ff9f43",
-    shape: "koi",
-    mark: "spots",
   },
   {
     id: "gloom-catfish",
@@ -176,8 +130,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#5a4a7a",
     fin: "#a48bd6",
-    shape: "catfish",
-    mark: "spots",
   },
   {
     id: "bubble-puffer",
@@ -186,8 +138,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "uncommon",
     color: "#7fd3ff",
     fin: "#ffffff",
-    shape: "puffer",
-    mark: "spots",
   },
   {
     id: "rust-trout",
@@ -196,8 +146,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "uncommon",
     color: "#c9774a",
     fin: "#ffcf8a",
-    shape: "trout",
-    mark: "spots",
   },
   {
     id: "thorn-puffer",
@@ -206,8 +154,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "uncommon",
     color: "#7fcf5a",
     fin: "#e8ff9a",
-    shape: "puffer",
-    mark: "bars",
   },
   {
     id: "glow-tetra",
@@ -217,8 +163,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#5fe0c8",
     fin: "#fff5a0",
-    shape: "guppy",
-    mark: "lateral",
   },
   {
     id: "mindfin-betta",
@@ -227,8 +171,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "rare",
     color: "#ff6fae",
     fin: "#c47dff",
-    shape: "betta",
-    mark: "scales",
   },
   {
     id: "aura-angelfish",
@@ -237,8 +179,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "rare",
     color: "#7fe7ff",
     fin: "#e8fbff",
-    shape: "angel",
-    mark: "bars",
   },
   {
     id: "moon-lanternfish",
@@ -248,8 +188,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#2f3a6a",
     fin: "#ffe58f",
-    shape: "lantern",
-    mark: "sparkle",
   },
   {
     id: "tidal-ray",
@@ -258,8 +196,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     rarity: "rare",
     color: "#3f8fd0",
     fin: "#bfe8ff",
-    shape: "ray",
-    mark: "spots",
   },
   {
     id: "storm-ray",
@@ -269,8 +205,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#2e3a7a",
     fin: "#ffe25a",
-    shape: "ray",
-    mark: "zigzag",
   },
   {
     id: "starlight-sturgeon",
@@ -280,8 +214,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "night",
     color: "#1e2a5a",
     fin: "#fff6c8",
-    shape: "sturgeon",
-    mark: "sparkle",
   },
   {
     id: "solar-marlin",
@@ -291,8 +223,6 @@ export const PLAZA_FISH: readonly PlazaFish[] = [
     time: "day",
     color: "#ffc53a",
     fin: "#ff7a2e",
-    shape: "marlin",
-    mark: "sparkle",
   },
   // The second batch (owner, 26 Dec 2026): 30 more, each a body of its own.
   {

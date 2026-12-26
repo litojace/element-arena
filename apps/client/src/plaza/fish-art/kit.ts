@@ -1,7 +1,7 @@
 /**
- * The pen every fish of the second batch is drawn with (one file a rarity
- * here; which fish: PLAZA_FISH). Each has a drawing of its own in the same
- * 64 × 40 box as the first pond's (plaza-fish-art.ts), head to the right.
+ * The pen every fish is drawn with (a file for each rarity and batch here;
+ * which fish: PLAZA_FISH). Each has a drawing of its own in a 64 × 40 box
+ * (plaza-fish-art.ts), head to the right.
  * `form` gives a part its volume: lit from above, a shaded underside and an
  * outline in its own dark colour. Every part is also kept for the fish's
  * shadow, the Fish book's card before it is caught.

@@ -17,7 +17,6 @@ import {
   PLAZA_FISH_BY_ID,
   PLAZA_FISH_KNOWN,
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_SHAPES,
   PLAZA_FISHING,
   PLAZA_PATHS,
   PLAZA_POND,
@@ -124,17 +123,10 @@ describe("the fish table", () => {
   it("draws every fish, each looking its own, with ids unique on the page", () => {
     const looks = new Set<string>();
     const ids: string[] = [];
-    // The first pond's fish share bodies; every later one has its own
-    // drawing, and no drawing is without its fish.
-    const first = PLAZA_FISH.filter((f) => !f.since);
-    expect(first).toHaveLength(22);
-    expect(new Set(first.map((f) => f.shape))).toEqual(
-      new Set(PLAZA_FISH_SHAPES),
-    );
+    // No fish without its drawing, and no drawing without its fish.
+    expect(PLAZA_FISH.filter((f) => !f.since)).toHaveLength(22);
     expect(Object.keys(FISH_DRAWINGS).sort()).toEqual(
-      PLAZA_FISH.filter((f) => f.since)
-        .map((f) => f.id)
-        .sort(),
+      PLAZA_FISH.map((f) => f.id).sort(),
     );
     for (const f of PLAZA_FISH) {
       for (const known of [true, false]) {

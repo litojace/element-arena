@@ -1,5 +1,5 @@
 /** The first pond's Rare fish (kit.ts). */
-import { oval, star, tone, tube, type FishDrawing } from "./kit";
+import { oval, star, tube, type FishDrawing } from "./kit";
 
 /** Already knows what you are going to say. Swishes anyway. */
 const mindfinBetta: FishDrawing = (p, color, fin) => {
@@ -164,7 +164,7 @@ const auraAngelfish: FishDrawing = (p, color, fin) => {
       },
     ) +
     // Its halo floats clear of everything.
-    p.glow(51, 6, 7, "#fff3b0", 0.55) +
+    p.glow(51, 6, 6, "#fff3b0", 0.55) +
     `<ellipse cx="51" cy="6" rx="6" ry="2" fill="none" stroke="#a8862e" stroke-width="2.2"/><ellipse cx="51" cy="6" rx="6" ry="2" fill="none" stroke="#fff0a0" stroke-width="1.1"/>` +
     p.eye(49, 18.4, 3.4) +
     p.line("M45.6 14.6Q49 13 52.4 15", ink, 1) +
@@ -181,7 +181,7 @@ const moonLanternfish: FishDrawing = (p, color, fin) => {
   const ink = "#0c1230",
     skin = ["#5a6ab8", color, "#1c2450"];
   return (
-    p.glow(57, 8, 8, "#fff3b0", 0.85) +
+    p.glow(56.8, 7.6, 7, "#fff3b0", 0.85) +
     p.form(
       "M16 24C11.6 18.4 7.6 15.4 2.4 14.4C2.6 18 3.8 21 5.6 23.8C3.6 26.6 2.4 30 2.4 33.6C7.6 32.6 12 29.6 16 26Z",
       fin,
