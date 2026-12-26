@@ -5,6 +5,7 @@
  * stay full size on Low (`essential`). They start from the lantern itself:
  * where boss-lumiwick-rig.ts last drew its hem and eyes.
  */
+import { SCORCH } from "./floor-marks/looks/fire";
 import type Phaser from "phaser";
 import type { Fighter, Snapshot } from "@arena/shared";
 import type { Fx } from "./fx-engine";
@@ -385,12 +386,11 @@ export function drawLumiwickFloor(
             (20 + c.radius * 1.1 * Math.sqrt(u)) * 1.8,
           );
       once(fx, key, () => {
-        fx.decal({
-          kind: "scorch",
+        fx.mark({
+          look: SCORCH,
           x: c.x,
           y: c.y,
           r: c.radius * 0.8,
-          color: 0x1e0802,
           life: 3,
         });
         fx.burst({

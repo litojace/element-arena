@@ -10,10 +10,11 @@ import { inFrontOf } from "../../fx-bits/around";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { SQ, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { plateHit } from "./plate";
+import { LEAVES } from "../../floor-marks/looks/plant";
 
 /**
  * Tunnel: a round burrow opens under Pangrove, earth heaped round its mouth,
@@ -32,6 +33,8 @@ const BURST = 640;
 /** The sods are over by this moment (ms). */
 const FLIP = 190;
 const SODS = 9;
+/** How far out leaves come down, of the burst's reach. */
+const STREWN = 0.8;
 
 /** The hole itself: dark, its far wall in the light with cut roots in it. */
 function hole(fx: Fx, at: Pt, r: number, tones: StoneTones, alpha: number) {
@@ -169,7 +172,10 @@ function comesUp(
   rocks(fx, x, y + 6, 10, [90, 260], [140, 320], { size: [2.2, 4.6] });
   dust(fx, x, y + 6, 6, [90, 190], { size: [11, 18] });
   fx.shake(140, 0.006);
-  shot(fx.reduced ? 360 : BURST, (k) => {
+  // The turf falls back as it was; what the burst shook down lies on it.
+  fx.mark({ look: LEAVES, x, y, r: r * STREWN });
+  const lasts = fx.reduced ? 360 : BURST;
+  shot(lasts, (k) => {
     const ms = k * BURST,
       fade = 1 - smoothstep(0.55, 1, k);
     floorEdge(
@@ -178,7 +184,7 @@ function comesUp(
       y,
       r,
       { width: 3, color: tones.pale, ink: tones.ink },
-      0.9 * (1 - smoothstep(0.3, 0.75, k)),
+      0.9 * struckEdge((k * lasts) / 1000),
     );
     // Bare earth where the turf was.
     fx.floorSolid

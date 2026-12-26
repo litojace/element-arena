@@ -8,6 +8,11 @@ import {
 } from "../../apps/client/src/animation/assets";
 import { RIG_BOUNDS } from "../../apps/client/src/animation/rig-bounds.data";
 import { drawEpicSignature } from "../../apps/client/src/skins/epic-signature-fx";
+import "../../apps/client/src/skins/tailored/index";
+import {
+  previewUntailored,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { posedRig } from "../helpers/rig-scene";
 
@@ -135,8 +140,13 @@ describe("a beaten champion's face", () => {
         noGround: true,
         chinDown,
       } as any as FxContext;
-      // Sunbara: a tailored costume (Voltkit's Hồn Việt) has no collar light.
-      drawEpicSignature(ctx, `sunbara-${collection}`);
+      // A tailored costume (Sunbara's Hồn Việt) has no collar light: judged in
+      // the drawing from before.
+      const skin = `sunbara-${collection}`,
+        tailored = tailoredSkins().includes(skin);
+      if (tailored) previewUntailored(skin, true);
+      drawEpicSignature(ctx, skin);
+      if (tailored) previewUntailored(skin, false);
       return drawn;
     };
     expect(dots(false)).toBe(dots(true) + 1);

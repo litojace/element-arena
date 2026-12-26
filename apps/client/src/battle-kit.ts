@@ -18,6 +18,7 @@ export { drawnAnew } from "./boss-skills/switch";
 export { queueBossSpellArt } from "./boss-spell-flipbook";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";
+export { StatusMarks } from "./status-marks/index";
 export { watchRendererLifecycle } from "./renderer-lifecycle";
 export { clearWithCameraBackdrop } from "./camera-clear";
 export { drawArcade } from "./arcade-art";

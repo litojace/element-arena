@@ -5,7 +5,7 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { halo, onHalo, type Halo } from "../../vestment/halo";
 import { goldLine } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
-import { keptFace, roundFace } from "../../wraith";
+import { keptFace, MOON, roundFace } from "../../wraith";
 import { headboat } from "./boat";
 import { INK, MOONLIT, NIGHT, stars, WARE } from "./ware";
 
@@ -28,9 +28,6 @@ const FOLDS = {
   up: [66, 88, 112, 134],
   left: [116, 132],
 };
-/** Sewn on the back of it: the moon as it was before it was a boat. */
-const MOON =
-  "M104 70Q82 72 82 92Q84 112 106 112Q117 110 122 101Q106 103 100 91Q97 80 104 70Z";
 const hood = (k: Kit, dir: TailorView["dir"]) =>
   k.form(
     CUT[dir],
