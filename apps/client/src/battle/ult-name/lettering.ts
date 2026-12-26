@@ -19,12 +19,14 @@ export const NAME_MAX_WIDTH = 400;
 /** The ink's edge outside the letters, and how deep their side goes. */
 const EDGE_PX = 4.5;
 const DEPTH_PX = 4;
-/** ult-callout.css: the letters' spacing, the space's, and the title's rise. */
+/** ult-callout.css: the letters' spacing and the space's. */
 const LETTER_SPACING_PX = 1;
 const WORD_SPACING_PX = -5;
-const RISE = Math.sin((3 * Math.PI) / 180);
+/** Both ornaments: their drawn size and their lean outward. */
+const ORNAMENT_SCALE = 0.84;
+const ORNAMENT_LEAN_DEG = 14;
 /** How far an ornament reaches past the name, each side. */
-export const ORNAMENT_REACH_PX = 40;
+export const reachOf = (touch: Touch) => 50 + (touch.air ?? 0);
 
 /** Chinese, Japanese or Korean words: dense strokes, set upright. */
 const DENSE = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
@@ -38,7 +40,7 @@ export interface NameMetrics {
   /** The letters' own top and foot, marks included. */
   top: number;
   bottom: number;
-  /** The whole title's height: ink, side and its rise. */
+  /** The whole title's height: ink and side. */
   height: number;
 }
 
@@ -74,7 +76,7 @@ export function measureName(name: string): NameMetrics {
     text,
     fontPx,
     ...m,
-    height: m.bottom - m.top + 2 * EDGE_PX + DEPTH_PX + m.width * RISE,
+    height: m.bottom - m.top + 2 * EDGE_PX + DEPTH_PX,
   };
 }
 
@@ -155,18 +157,18 @@ export function buildName(
       ? ornament(
           touch,
           "start",
-          -13 * k,
-          letterFoot - capHeight * 0.3,
-          0.72 * k,
-          -20,
+          -(17 + (touch.air ?? 0)) * k,
+          letterFoot - capHeight * 0.34,
+          ORNAMENT_SCALE * k,
+          -ORNAMENT_LEAN_DEG,
         ) +
         ornament(
           touch,
           "end",
-          m.width + 18 * k,
-          letterFoot - capHeight * 0.38,
-          0.92 * k,
-          14,
+          m.width + (18 + (touch.air ?? 0)) * k,
+          letterFoot - capHeight * 0.34,
+          ORNAMENT_SCALE * k,
+          ORNAMENT_LEAN_DEG,
         )
       : "") +
     `<div class="ult-callout-words${dense ? " is-dense" : ""}"><b class="ult-callout-ink"></b><b class="ult-callout-side"></b><b class="ult-callout-name"></b><b class="ult-callout-foot"></b></div>`;
