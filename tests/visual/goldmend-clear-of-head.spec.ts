@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 /**
  * Goldmend pieces on or beside the head are never drawn under another part
  * and never over the eyes (CLAUDE.md's halo rule; lead, 14 Dec):
- *  - Auralynx's gold-set ear-tip crystals and its crystal star crown (the
- *    owner's pick, 14 Dec): clear of the eyes, and no part drawn after
+ *  - the head halos, those of the redrawn Goldmends (skins/tailored/)
+ *    included, and the head pieces the others wear: no part drawn after
  *    theirs covers them, in every view that shows them;
  *  - Pyranda's tail candle stands clear of its face, its sweat drop and
  *    the chestnut in its paw, in every view.
@@ -37,25 +37,6 @@ const FRONT = [
 
 const CASES = [
   {
-    key: "auralynx ear crystals",
-    id: "auralynx",
-    piece: '[data-gm="crystal-set"]',
-    layers: ["ears", "earFar"],
-    clearOf: ["eyes"],
-    uncovered: true,
-    dirs: ["down", "left", "right", "up"],
-  },
-  {
-    key: "auralynx star crown",
-    id: "auralynx",
-    piece: "[data-goldmend-crown]",
-    layers: ["flame"],
-    clearOf: ["eyes"],
-    uncovered: true,
-    // On the forehead: not seen from behind.
-    dirs: ["down", "left", "right"],
-  },
-  {
     key: "pyranda candle",
     id: "pyranda",
     piece: "[data-gm-candle]",
@@ -75,6 +56,12 @@ const CASES = [
     "mossloth",
     "glacelle",
     "mystowl",
+    "auralynx",
+    "voltkit",
+    "tidefin",
+    "cindrake",
+    "terradon",
+    "duskveil",
   ].map((id) => ({
     key: `${id} halo`,
     id,
@@ -88,32 +75,18 @@ const CASES = [
   // part drawn after them covers them, in every view.
   ...(
     [
-      ["voltkit", "bolt-circlet"],
       ["coilemur", "orbit-sigil"],
       ["halcyra", "feather-circlet"],
-      ["tidefin", "fount-circlet", ["down", "up"]],
     ] as const
-  ).map(([id, name, dirs]) => ({
+  ).map(([id, name]) => ({
     key: `${id} ${name}`,
     id,
     piece: `[data-gm-piece="${name}"]`,
     layers: ["flame"],
     clearOf: ["eyes"],
     uncovered: true,
-    dirs: dirs ?? ["down", "left", "right", "up"],
+    dirs: ["down", "left", "right", "up"],
   })),
-  // In profile Tidefin's near gill fronds grow from the side of its head
-  // over its circlet's band (profileFaceOrder), as hair over a headband:
-  // there the circlet only keeps clear of the eyes.
-  {
-    key: "tidefin fount-circlet profile",
-    id: "tidefin",
-    piece: '[data-gm-piece="fount-circlet"]',
-    layers: ["flame"],
-    clearOf: ["eyes"],
-    uncovered: false,
-    dirs: ["left", "right"],
-  },
   // A ring that sits between horn tufts (Mystowl's) keeps clear of them from
   // the front and behind, so their ends never seem tucked under an ear.
   ...["mystowl"].map((id) => ({
@@ -217,7 +190,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
       },
       { root: ROOT, cases: CASES, front: FRONT },
     );
-  expect(found.length).toBe(2 * (4 + 3 + 4 + 7 * 4 + 4 * 4 + 1 * 2));
+  expect(found.length).toBe(2 * (4 + 13 * 4 + 2 * 4 + 1 * 2));
   // Every case that fails, at once (a failing expect stops at the first).
   const bad = found.filter((f) => f.overlap > 4 || f.piece <= 200);
   if (bad.length) console.log(JSON.stringify(bad));
