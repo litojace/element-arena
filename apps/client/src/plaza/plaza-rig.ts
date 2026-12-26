@@ -295,15 +295,20 @@ export function rigArms(rig: PlazaRig, pose: EmotePose) {
     arms[arm] =
       arm === rod
         ? liftedArm(rig, arm, lift!)
-        : claspingArm(rig, arm, arms[arm], fish!);
+        : claspingArm(rig, arm, arms[arm], fish ?? 0);
   }
   return arms;
 }
 /** An arm's picture with its paw empty, while that has the rod or a fish. */
-function handOn(rig: PlazaRig, { angler }: EmotePose, arm: Arm) {
-  const busy = angler && (arm === angler.rod ? angler.lift : angler.fish);
-  return busy == null ? undefined : rig.hands?.[arm];
+function handOn(rig: PlazaRig, pose: EmotePose, arm: Arm) {
+  const busy =
+    arm === pose.angler?.rod ? pose.angler.lift != null : letGo(rig, pose);
+  return busy ? rig.hands?.[arm] : undefined;
 }
+/** The paw without the rod is empty too: for a fish, or since what it held
+ *  takes both. */
+const letGo = (rig: PlazaRig, { angler }: EmotePose) =>
+  angler?.fish != null || (angler?.lift != null && !!rig.hands?.together);
 /** What a part is drawn as: the body without what both paws held, once one of
  *  them has let go of it; an arm as it is held; else as painted. */
 function artOf(
@@ -316,7 +321,7 @@ function artOf(
   if (p.arm) {
     const hand = handOn(rig, pose, p.arm);
     if (hand) return hand;
-  } else if (p.part === "body" && pose.angler?.fish != null && rig.hands?.body)
+  } else if (p.part === "body" && rig.hands?.body && letGo(rig, pose))
     return rig.hands.body;
   return (raised && p.raised) || (face > 0 && p.fromRight) || p;
 }

@@ -82,7 +82,7 @@ const feather =
 const cards = (dir: RedesignView) =>
   onTheWing(
     group(
-      slungProp("cards", fan()) + feather,
+      slungProp("cards", fan() + feather),
       dir === "down"
         ? "translate(54 158) rotate(-10)"
         : dir === "up"

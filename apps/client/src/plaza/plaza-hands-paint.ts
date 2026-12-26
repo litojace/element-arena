@@ -9,10 +9,11 @@ import type { Arm } from "./plaza-arms";
 import { emptied, pawIn, pawSize, type PawColours } from "./plaza-empty-paw";
 import { paintMitt, type Mitt } from "./plaza-mitt";
 import type { PaintJob } from "./plaza-paint-queue";
-import type { PlazaRig, RigArt } from "./plaza-rig";
+import type { PlazaRig, RigArt, RigPart } from "./plaza-rig";
 import {
   boxOf,
   emptyParts,
+  frontOrder,
   paintPart,
   placed,
   svgUrl,
@@ -37,6 +38,8 @@ export interface Hand extends RigArt {
 export interface Hands extends Partial<Record<Arm, Hand>> {
   /** The body without what both paws hold before it, where they do. */
   body?: RigArt;
+  /** One arm was drawn with that body, playing: both let go at once. */
+  together?: boolean;
 }
 export const freeHands = (hands: Hands | undefined) => {
   const { armL, armR, body } = hands ?? {};
@@ -84,16 +87,17 @@ export async function* paintHands(
     hands: Hands = {};
   /** An arm's part, not painted: an arm, or a wing that is one. */
   const boxed = (arm: Arm) => {
-    const { part } = rig.parts.find((p) => p.arm === arm)!;
+    const part = rig.parts.find((p) => p.arm === arm)?.part ?? arm;
     return emptyParts(rig, part, look).find((p) => p.arm === arm)!;
   };
+  /** Each arm's own colours, to close the paws in. */
+  const coats: Partial<Record<Arm, PawColours>> = {};
   /** An arm's drawing that way with its paw empty, and the box it is in; null
    *  if there is none. */
   function drawing(arm: Arm, { from, raised }: Way) {
     // The paw a champion keeps a thing of its own in is drawn as one with it.
     if (from === "armR" && rig.prop) return null;
     if (raised && !rising.includes(from)) return null;
-    if (!rig.parts.some((p) => p.arm === from)) return null;
     const box = boxed(from),
       svg = emptied(render[raised ? "raised" : "rest"](box.part, boxOf(box)));
     if (!svg || (raised && !raisedArmFits(id, view, from, svg))) return null;
@@ -109,8 +113,7 @@ export async function* paintHands(
   }
 
   for (const arm of ["armL", "armR"] as const) {
-    const own = rig.parts.find((p) => p.arm === arm);
-    if (!own) continue;
+    const own = boxed(arm);
     for (const way of waysOf(arm)) {
       const drawn = drawing(arm, way);
       if (!drawn) continue;
@@ -139,22 +142,29 @@ export async function* paintHands(
           x: number;
           y: number;
           colours: PawColours;
-        },
-        mitt = await paintMitt(
-          { id, arms: way.raised ? "raised" : "rest" },
-          colours,
-          k,
-        );
+        };
+      coats[arm] = colours;
       hands[arm] = {
         ...(await placed({ ...image, x: image.x + dx, y: image.y + dy })),
         raised: way.raised,
         paw: { x: x / k + dx, y: y / k + dy },
-        mitt,
+        mitt: null,
       };
       if (rig.dropped) return freeHands(hands);
       yield;
       break;
     }
+  }
+  // Both close in the lighter paw's colours: the other may be out of sight in
+  // its sleeve.
+  const [coat] = Object.values(coats).sort((a, b) => b.light - a.light);
+  for (const arm of ["armL", "armR"] as const) {
+    const hand = hands[arm];
+    if (!hand) continue;
+    const arms = hand.raised ? "raised" : "rest";
+    hand.mitt = await paintMitt({ id, arms }, coat, k);
+    if (rig.dropped) return freeHands(hands);
+    yield;
   }
   const [body] = emptyParts(rig, "body", look),
     holding = render.rest("body", boxOf(body)),
@@ -164,5 +174,17 @@ export async function* paintHands(
     if (image) hands.body = await placed(image);
     if (rig.dropped) return freeHands(hands);
   }
+  const missing = (["armL", "armR"] as const).filter(
+    (arm) => hands[arm] && !rig.parts.some((p) => p.arm === arm),
+  );
+  hands.together = missing.length > 0;
+  for (const arm of missing) addArm(rig, boxed(arm));
   finished(hands);
+}
+/** A place among `rig`'s parts for an arm that painted nothing. */
+function addArm(rig: PlazaRig, arm: RigPart) {
+  const order = frontOrder(rig.id),
+    over = order.slice(order.indexOf(arm.part) + 1),
+    at = rig.parts.findIndex((p) => over.includes(p.part));
+  rig.parts.splice(at < 0 ? rig.parts.length : at, 0, arm);
 }

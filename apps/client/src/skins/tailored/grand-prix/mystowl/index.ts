@@ -106,7 +106,7 @@ const feather =
 const held = (k: Kit, dir: RedesignView) =>
   onTheWing(
     group(
-      slungProp("map", map(k)) + feather,
+      slungProp("map", map(k) + feather),
       dir === "down"
         ? "translate(46 150) rotate(-4)"
         : dir === "up"

@@ -81,4 +81,4 @@ const PLACE: Record<RedesignView, string> = {
   up: "translate(157 160)",
 };
 export const heldBooks = (k: Kit, dir: RedesignView) =>
-  onTheWing(group(slungProp("books", stack(k)) + feather, PLACE[dir]));
+  onTheWing(group(slungProp("books", stack(k) + feather), PLACE[dir]));

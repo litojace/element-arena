@@ -8,6 +8,7 @@ import {
   pawIn,
   pawSize,
 } from "../../apps/client/src/plaza/plaza-empty-paw";
+import { playing } from "../../apps/client/src/skins/free-paw";
 
 const ARM = '<path d="M1 1H9"/>',
   svg = (body: string) =>
@@ -22,10 +23,40 @@ describe("a costume's arm with its paw empty", () => {
     expect(emptied(svg(ARM))).toBe(svg(ARM));
   });
 
+  it("puts away an arm drawn with the body it plays before", () => {
+    const body = '<path d="M5 5"/>';
+    expect(emptied(svg(body + playing(ARM)))).toBe(svg(body));
+  });
+
+  it("sees an arm drawn before a costume's own fills", () => {
+    const fills = '<defs><path d="M3 3"/></defs>';
+    expect(emptied(svg(ARM + fills))).toBe(svg(ARM + fills));
+    expect(emptied(svg(fills))).toBeNull();
+  });
+
   it("has none for an arm drawn as one with what it holds up", () => {
     expect(
       emptied(svg(`<g data-held-up="1">${ARM}<circle r="3"/></g>`)),
     ).toBeNull();
+  });
+});
+
+describe("an instrument, with the arm that plays it", () => {
+  // Its strumming arm is drawn with the torso: it stayed on the strings, and
+  // the fishing rod hung beside it.
+  const PLAYERS = ["coilemur", "pangrove", "voltkit"] as const;
+  afterEach(() => PLAYERS.forEach((id) => useRedesign(id, null)));
+
+  it.each(PLAYERS)("%s lets go of it", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    const { layers } = creatureLayers(id, "down", "normal", {
+        skin: `${id}-starlight-idol`,
+      }),
+      body = layers.body!;
+    expect(body).toContain("data-playing");
+    const bare = emptied(body)!;
+    expect(bare).not.toContain("data-playing");
+    expect(bare).not.toContain("data-prop");
   });
 });
 
@@ -53,15 +84,15 @@ describe("what a costume draws in a hand by itself", () => {
   });
 });
 
-/** An arm hanging from (10, 0), ten wide: orange, pale toes and a dark claw
- *  end, painted `k` pixels a unit. */
-function arm(k: number) {
+/** An arm hanging from (10, 0), ten wide: orange, pale
+ *  toes, and a line `line` thick, painted `k` pixels a unit. */
+function arm(k: number, line = 1) {
   const width = 20 * k,
     height = 50 * k,
     data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < 40 * k; y++)
     for (let x = 5 * k; x < 15 * k; x++) {
-      const edge = x < 6 * k || x >= 14 * k,
+      const edge = x < (5 + line) * k || x >= (15 - line) * k,
         colour = edge
           ? [90, 40, 20]
           : y >= 37 * k
@@ -85,6 +116,18 @@ describe("where the paw is on an arm's picture", () => {
       expect(paw.colours.ink).toBe("rgb(90,40,20)");
       expect(paw.colours.claws).toBeUndefined();
     }
+  });
+
+  it("takes the coat's colour, however thick its line", () => {
+    // The line was most of a small paw, so the closed one came out black.
+    const { colours } = pawIn(
+      arm(1, 3),
+      { x: 10, y: 0 },
+      1,
+      pawSize("voltkit"),
+    )!;
+    expect(colours.ink).toBe("rgb(90,40,20)");
+    expect(colours.mid).toBe("rgb(220,120,60)");
   });
 
   it("finds the claws of a champion that has them", () => {

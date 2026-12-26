@@ -5,21 +5,24 @@
 import type { CharacterId } from "@arena/shared";
 
 /** What a costume puts in a paw: a thing by its name (modern-designs.ts,
- *  `slungProp`), and what the paw holds up (free-paw.ts, `heldUp`); and what
- *  both hold before the body (Pyranda's chestnut). */
+ *  `slungProp`), and what the paw holds up (free-paw.ts, `heldUp`); what both
+ *  hold before the body (Pyranda's chestnut); and an arm drawn with the body it
+ *  plays before (free-paw.ts, `playing`). */
 const THINGS = [
   /<g data-prop="[^"]*">/,
   /<g data-held-up="1">/,
   /<g data-held="1">/,
+  /<g data-playing="1">/,
 ];
-/** Any shape still to draw, not only its fills. */
-const SHAPES = /<(path|ellipse|circle|rect)\b(?![\s\S]*<\/defs>)/;
+/** Its fills and clips, which draw nothing by themselves. */
+const DEFS = /<defs\b[\s\S]*?<\/defs>/g,
+  SHAPES = /<(path|ellipse|circle|rect|use)\b/;
 
 /** That drawing with the thing put away: the arm, its sleeve and the paw. Null
  *  for an arm drawn as one with what it holds up (a lucky cat's). */
 export function emptied(svg: string) {
   const left = THINGS.reduce(without, svg);
-  return SHAPES.test(left) ? left : null;
+  return SHAPES.test(left.replace(DEFS, "")) ? left : null;
 }
 
 /** `svg` without the groups `mark` opens, and all in them. */
@@ -47,6 +50,8 @@ export interface PawColours {
   mid: string;
   lit: string;
   claws?: string;
+  /** How light it is, 0 to 255. */
+  light: number;
 }
 /** How much of an arm is its paw, from its far end in, how much of that shows
  *  its coat, and how much of the end is claws (art units). */
@@ -62,7 +67,7 @@ const USUAL: PawSize = { long: 17, coat: 14, claws: 0 },
 const SIZES: Partial<Record<CharacterId, PawSize>> = {
   // Only a little hand past its sleeve.
   duskveil: { long: 6, coat: 5, claws: 0, hangs: true },
-  mossloth: CLAWED,
+  mossloth: { ...USUAL, claws: 9 },
   pangrove: CLAWED,
   terradon: CLAWED,
   wombolder: CLAWED,
@@ -108,21 +113,32 @@ export function pawIn(
     sy += y;
   });
   if (!n || !band.length) return null;
-  const shades = shadesOf(data, mostOf(data, band)),
+  const ink = shadesOf(data, band)(INK),
+    shades = shadesOf(data, mostOf(data, unlined(data, band, ink))),
     claw = tips.length ? shadesOf(data, tips)(LIT) : null;
   return {
     x: sx / n,
     y: sy / n,
     colours: {
-      ink: css(shadesOf(data, band)(INK)),
+      ink: css(ink),
       deep: css(shades(DEEP)),
       mid: css(shades(MID)),
       lit: css(shades(LIT)),
       claws:
         claw && apart(claw, shades(LIT)) > CLAW_APART ? css(claw) : undefined,
+      light: lightOf(shades(MID)),
     },
   };
 }
+/** Those that aren't its outline: a small paw is a good part line. All of a
+ *  glove as dark as its line. */
+function unlined(data: Pixels["data"], pixels: number[], ink: Rgb) {
+  const past = pixels.filter(
+    (i) => apart([data[i], data[i + 1], data[i + 2]], ink) > LINE_APART,
+  );
+  return past.length > pixels.length / 4 ? past : pixels;
+}
+const LINE_APART = 45;
 /** The pixels of the colour there is most of, in all its shades: the coat, not
  *  the pale toes or the pads. */
 function mostOf(data: Pixels["data"], pixels: number[]) {
@@ -156,10 +172,10 @@ type Rgb = readonly [number, number, number];
 const css = (c: Rgb) => `rgb(${c.join(",")})`;
 const apart = (a: Rgb, b: Rgb) =>
   Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+const lightOf = ([r, g, b]: Rgb) => r * 0.3 + g * 0.59 + b * 0.11;
 /** The colour at a share of these pixels, from the darkest. */
 function shadesOf(data: Pixels["data"], pixels: number[]) {
-  const light = (i: number) =>
-    data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
+  const light = (i: number) => lightOf([data[i], data[i + 1], data[i + 2]]);
   pixels.sort((a, b) => light(a) - light(b));
   return (share: number): Rgb => {
     const i = pixels[Math.floor((pixels.length - 1) * share)];
