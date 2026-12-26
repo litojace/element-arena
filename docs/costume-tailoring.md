@@ -133,19 +133,19 @@ over it hid the arm that casts.
 
 ## Usual mistakes
 
-| What you see                                      | What to do                                                                                                      |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| The belly shows under a short coat                | `seatOf` on the body's layer                                                                                    |
-| Buttons run off the edge                          | Place them on the garment's own drape (`buttonsAt`)                                                             |
-| A thing floats beside its paw                     | Close the paw on it (`closedOn`), or hang it from a strap that is drawn                                         |
-| It points down, or through the face, in a strike  | Draw it level in the raised drawing; look at `raised-arms.ts` and at the clip                                   |
-| A headcloth lies under the brows                  | Raise its lower edge at the temples: the brows are drawn over it                                                |
-| Letters read backwards                            | Never write a word. Views are mirrored (the right one, the Plaza's front): use a mark that is the same mirrored |
-| A bead or petal changes sides                     | `leftSide`                                                                                                      |
-| The old outfit in a picture, or a rod cut off     | It is waiting: the page must be asked with `ask(page, version, await cropsOf(browser, version))`                |
-| Two champions, or two costumes of one, look alike | Change length, cloth and hem, not only the color; judge at 50 px                                                |
-| A shape pops, or parts fade one after another     | Look at `fades.spec.ts`: the costume and its lights fade as one                                                 |
-| Something hangs below the feet                    | Shorten it, or grip it lower down                                                                               |
+| What you see                                      | What to do                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The belly shows under a short coat                | `seatOf` on the body's layer                                                                                                                                                                                                                                                               |
+| Buttons run off the edge                          | Place them on the garment's own drape (`buttonsAt`)                                                                                                                                                                                                                                        |
+| A thing floats beside its paw                     | Close the paw on it (`closedOn`), or hang it from a strap that is drawn                                                                                                                                                                                                                    |
+| It points down, or through the face, in a strike  | The near arm turns about 80° forward in profile: draw the thing for that in the raised drawing (`arms === "raised"`), hooked or pointed away from the face. Mossloth has no raised drawing, nor does a far arm in profile: hold the thing near its end, or keep that paw low with `heldUp` |
+| A headcloth lies under the brows                  | Raise its lower edge at the temples: the brows are drawn over it                                                                                                                                                                                                                           |
+| Letters read backwards                            | Never write a word. Views are mirrored (the right one, the Plaza's front): use a mark that is the same mirrored                                                                                                                                                                            |
+| A bead or petal changes sides                     | `leftSide`                                                                                                                                                                                                                                                                                 |
+| The old outfit in a picture, or a rod cut off     | It is waiting: the page must be asked with `ask(page, version, await cropsOf(browser, version))`                                                                                                                                                                                           |
+| Two champions, or two costumes of one, look alike | Change length, cloth and hem, not only the color; judge at 50 px                                                                                                                                                                                                                           |
+| A shape pops, or parts fade one after another     | Look at `fades.spec.ts`: the costume and its lights fade as one                                                                                                                                                                                                                            |
+| Something hangs below the feet                    | Shorten it, or grip it lower down                                                                                                                                                                                                                                                          |
 
 ## What each trick costs
 
@@ -175,13 +175,14 @@ export COLLECTION=wa-no-kokoro CHAMPIONS=auralynx,halcyra,glacelle
 `COLLECTION` is Hồn Việt when left out. Three champions a run fit one court
 picture, and the review sheet needs the same list in the same order.
 
-| Look for                                      | Command                                                                                           |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Whole and close up, while drawing             | `scripts/costumes-2-0/look.sh <folder> <champion>`                                                |
-| Paws, cuffs and held things in a strike       | `npx tsx scripts/costumes-2-0/raised-arms.ts <out.png> <champion>`                                |
-| Texture area (at most 194,036, less if lower) | `COST_SKIN=$COLLECTION npx tsx scripts/champion-redesign/cost.ts <champion>`                      |
-| Its place in the ranks                        | `SKINS=$COLLECTION npx tsx scripts/costumes-2-0/tier-lineup.ts <out.png> <champion>…`             |
-| **The review sheet**                          | `npx tsx scripts/costumes-2-0/review-sheet.ts <out.png> <champion> <folder of the game pictures>` |
+| Look for                                                                 | Command                                                                                           |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Whole and close up, while drawing                                        | `scripts/costumes-2-0/look.sh <folder> <champion>`                                                |
+| Paws, cuffs and held things in a strike                                  | `npx tsx scripts/costumes-2-0/raised-arms.ts <out.png> <champion>`                                |
+| The same on the rig: at rest, walking, waving, casting, hit, celebrating | `NEW_ONLY=1 npx tsx scripts/champion-redesign/skin-moves.ts <out.png> <champion> $COLLECTION`     |
+| Texture area (at most 194,036, less if lower)                            | `COST_SKIN=$COLLECTION npx tsx scripts/champion-redesign/cost.ts <champion>`                      |
+| Its place in the ranks                                                   | `SKINS=$COLLECTION npx tsx scripts/costumes-2-0/tier-lineup.ts <out.png> <champion>…`             |
+| **The review sheet**                                                     | `npx tsx scripts/costumes-2-0/review-sheet.ts <out.png> <champion> <folder of the game pictures>` |
 
 Courts at every graphics level, the Lobby, the Plaza, fades, walking and a
 match's results:

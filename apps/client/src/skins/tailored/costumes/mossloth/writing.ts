@@ -1,5 +1,6 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { closedOn } from "../../closed-paw";
 import {
@@ -34,7 +35,8 @@ const HELD: Record<RedesignView, Held> = {
     back: 1,
   },
   left: {
-    brush: { foot: [116, 170], tip: [38, 118] },
+    // In its claws, near the end: there it stays held as the arm swings out.
+    brush: { foot: [103, 170.5], tip: [44, 114] },
     word: { from: [58, 152], tall: TALL, seen: 0.72 },
     wrist: [61, 133],
     back: 1,
@@ -48,11 +50,15 @@ const HELD: Record<RedesignView, Held> = {
 };
 /** From the paper's upper rod up to where its cord is held. */
 const CORD = 9;
-const heldUp = ({ word, wrist, back }: Held, small: boolean): TailoredLayer => {
+const paperIn = (
+  { word, wrist, back }: Held,
+  small: boolean,
+): TailoredLayer => {
   const [x, y] = word.from;
   return closedOn(
     { ...PAW, at: [x, y - CORD], lean: -90 * back, back, wrist, size: 0.94 },
-    (k) => slungProp("scroll", hangingWord(k, { ...word, small })),
+    // Its paw stays low in a strike: raised, the paper came up behind the face.
+    (k) => heldUp(slungProp("scroll", hangingWord(k, { ...word, small }))),
   );
 };
 export const writing = ({ dir, small }: TailorView): TailoredLayers => {
@@ -61,7 +67,7 @@ export const writing = ({ dir, small }: TailorView): TailoredLayers => {
   const brush: TailoredLayer = {
     under: (k: Kit) => slungProp("brush", writingBrush(k, foot, tip)),
   };
-  const word = heldUp(held, small);
+  const word = paperIn(held, small);
   return dir === "up"
     ? { armL: brush, armR: word }
     : { armR: brush, armL: word };
