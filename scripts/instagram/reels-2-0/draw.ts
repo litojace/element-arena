@@ -10,7 +10,7 @@ import { mkdirSync } from "node:fs";
 import { Clip } from "../../app-store/preview/film";
 import { showChecked } from "../reel-page";
 import { FPS, OUT, REEL } from "./plan";
-import { REELS } from "./reels";
+import { EDITS } from "./trials";
 import {
   ELEMENTS,
   bandPage,
@@ -25,10 +25,10 @@ import {
 const TURN = 2.5;
 
 const name = process.argv[2];
-const reel = REELS[name];
+const reel = EDITS[name];
 if (!reel)
   throw new Error(
-    `draw: no Reel "${name}": one of ${Object.keys(REELS).join(", ")}`,
+    `draw: no Reel "${name}": one of ${Object.keys(EDITS).join(", ")}`,
   );
 const words = `${OUT}/words`;
 mkdirSync(words, { recursive: true });

@@ -10,13 +10,13 @@ import { test } from "@playwright/test";
 import { openSoundPage, renderSong } from "../render-sound";
 import { renderMoment, renderScene, type MomentName } from "./game-sound";
 import { OUT } from "./plan";
-import { REELS } from "./reels";
+import { EDITS } from "./trials";
 import { cutsOf, framesOf } from "./timing";
 
-for (const name of process.env.REELS?.split(",") ?? Object.keys(REELS))
+for (const name of process.env.REELS?.split(",") ?? Object.keys(EDITS))
   test(name, async ({ page }) => {
     test.setTimeout(600_000);
-    const reel = REELS[name];
+    const reel = EDITS[name];
     page.on("console", (m) => {
       if (m.type() === "warning") console.log(`${name}: ${m.text()}`);
     });

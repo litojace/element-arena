@@ -39,20 +39,20 @@ const FIGHTS: Record<string, Fight> = {
         plain: true,
       },
     },
-    seconds: 9.0,
+    seconds: 9.25,
     blow: FIRST + 0.2,
     path: [
-      [0, 1110, 420, 820],
-      [1.4, 1115, 400, 780],
-      [3.6, 1130, 490, 800],
+      [0, 1095, 420, 820],
+      [1.4, 1098, 400, 800],
+      [3.6, 1110, 490, 820],
       // The whole ram at the wall as it turns, Astrabun and the SE pillar
       // in the same picture.
-      [5.3, 1228, 540, 880],
-      [6.0, 1228, 540, 880],
+      [5.3, 1210, 545, 930],
+      [6.0, 1210, 545, 930],
       [7.0, 1150, 560, 780],
       // In close as it staggers, so faces show.
       [8.6, 1160, 590, 700],
-      [9.0, 1160, 590, 700],
+      [9.25, 1160, 590, 700],
     ],
     actors: [
       // The first bait: the NE pillar (1065, 305) between it and her; she
@@ -91,7 +91,7 @@ const FIGHTS: Record<string, Fight> = {
           { at: 2.0, cast: 1, aim: "boss" },
           { at: 4.1, dash: [1050, 500] },
           { at: 4.45, run: [985, 535] },
-          { at: 6.9, run: [1088, 640] },
+          { at: 6.9, run: [1062, 705] },
           { at: 7.9, cast: 1, aim: "boss" },
           { at: 8.25, cast: 1, aim: "boss" },
           { at: 8.6, cast: 1, aim: "boss" },
@@ -100,7 +100,7 @@ const FIGHTS: Record<string, Fight> = {
       {
         name: "boulder",
         champion: "wombolder",
-        starts: [1285, 270],
+        starts: [1290, 360],
         acts: [
           { at: 2.6, cast: 1, aim: "boss" },
           { at: 6.0, run: [1270, 560] },

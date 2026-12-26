@@ -9,7 +9,7 @@ import { CHAMPION_REELS } from "./champion-reels";
 import { STOP_BEATS } from "./lineup-layout";
 import { FPS } from "./plan";
 import { BLOW, PLAY_FREE, cutsOn, type Reel } from "./reel";
-import { ELEMENTS, EVERY_ELEMENT } from "./words";
+import { ELEMENTS } from "./words";
 
 /** Reel 1: two beats an element. */
 const { until, beats } = cutsOn("pvp-alt");
@@ -64,18 +64,15 @@ export const REELS: Record<string, Reel> = {
     lines: [
       {
         text: "Cute? Yes. Chill? Nope.",
-        edge: [token("--mode-duel")],
         on: [0, 0],
       },
       {
         text: "18 of them. Pick yours.",
-        edge: EVERY_ELEMENT,
         on: [1, 1],
         behind: true,
       },
       {
         text: "Bring friends. Fight them.",
-        edge: [token("--mode-ffa")],
         on: [2, 2],
       },
     ],
@@ -114,17 +111,14 @@ export const REELS: Record<string, Reel> = {
     lines: [
       {
         text: "Tiny team. Big problem.",
-        edge: [token("--mode-raids")],
         on: [0, 0],
       },
       {
         text: "7 giant bosses. Bring snacks.",
-        edge: [token("--mode-raids")],
         on: [1, 5],
       },
       {
         text: "Go solo, or grab 3 friends.",
-        edge: [token("--mode-raids")],
         on: [6, 6],
       },
     ],
