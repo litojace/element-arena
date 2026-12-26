@@ -1,6 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { TAU, hash, type G } from "../fx-kits";
-import { FIRE } from "./flames";
+import { FIRE } from "../fire/tones";
 import { hull } from "../skins/auras/solid";
 import { rounded } from "./rounded";
 import { SQ, type Pt } from "./solids";
