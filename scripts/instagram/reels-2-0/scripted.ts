@@ -7,6 +7,7 @@ import type { Act, Place } from "./script";
 export type Actor = {
   name: string;
   champion: string;
+  /** Clear of the court's walls: at y 880 and below nobody can walk off. */
   starts: Place;
   acts: Act[];
   /** pvp: 0 with the first one, 1 against it. */

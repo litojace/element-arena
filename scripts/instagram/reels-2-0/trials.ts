@@ -52,8 +52,8 @@ export const TRIALS: Record<string, Reel> = {
     film: "cragmuff-charge",
     song: "raid",
     bar: 20,
-    stays: 6.3,
-    line: { text: "Tiny team. Big problem.", stays: 1.6 },
+    stays: 7,
+    line: { text: "Tiny team. Big problem.", stays: 1.15 },
     colour: token("--mode-raids"),
   }),
   "trial-pyranda": trial({
