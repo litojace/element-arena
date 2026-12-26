@@ -23,6 +23,10 @@ export const roundFace = (view: Seen, out: number) => {
 export const keptFace = (dir: TailorView["dir"]) =>
   dir === "up" ? "" : roundFace(dir === "left" ? "side" : "front", 3);
 
+/** The moon on the back of its hood, for a hood of the costume's. */
+export const MOON =
+  "M104 70Q82 72 82 92Q84 112 106 112Q117 110 122 101Q106 103 100 91Q97 80 104 70Z";
+
 /** Its robe in the costume's cloth; `worked` lies on the cloth. */
 export const wraithRobe = (
   k: Kit,

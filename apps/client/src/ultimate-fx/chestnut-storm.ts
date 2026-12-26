@@ -1,3 +1,4 @@
+import { SCORCH } from "../floor-marks/looks/fire";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
@@ -289,8 +290,7 @@ function land(scene: Phaser.Scene, z: Zone) {
     lying: Lying = new StillDrawings(quarters.length * 2 + 1),
     high = highOver(z, viewTop(scene, y));
   fx.shake(150, 0.005);
-  fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: ASHES });
-  fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: FLAMES });
+  fx.mark({ look: SCORCH, x, y, r: r * 0.62, life: ASHES });
   fx.burst({
     x,
     y,

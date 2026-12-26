@@ -3,7 +3,7 @@ import type { Ability } from "@arena/shared";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, type Follow, type Shot } from "../../fx-kits";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import {
   mothWings,
   wingEyes,
@@ -83,7 +83,7 @@ function flash(
         from.y,
         a.radius * out,
         { width: 4, color: look.gold, ink: look.ink },
-        left,
+        left * struckEdge((k * LASTS) / 1000),
       );
       wings(fx, me, k, look);
     });

@@ -58,7 +58,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
   for (const key of [
     "voltkit-hon-viet left star-lantern",
     "cindrake-hon-viet left bamboo",
-    "terradon-hon-viet left hilt",
+    "terradon-hon-viet left sword",
     "coilemur-hon-viet left dan-bau",
     "wombolder-hon-viet left gui",
     "mossloth-hon-viet left scroll",

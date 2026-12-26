@@ -52,7 +52,7 @@ test("the match's effects are rehearsed behind the loading screen, and leave not
         tweens: scene.tweens.getTweens().length,
         textures: Object.keys(scene.textures.list).length,
         particles: fx.particles.length,
-        marks: fx.decals.length,
+        marks: fx.marks.count,
         pushed: scene.cameras.main.shakeEffect.isRunning ? 1 : 0,
         elements: document.getElementsByTagName("*").length,
         noise,

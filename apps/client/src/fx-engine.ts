@@ -6,6 +6,8 @@ import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
+import { FloorMarks } from "./floor-marks/floor-marks";
+import type { Mark } from "./floor-marks/mark";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { smoothstep } from "./animation/fade-curves";
 import { RULES } from "@arena/shared";
@@ -60,17 +62,6 @@ interface Particle {
   dotCore: boolean;
   /** Tokens: which piece (fx-tokens.ts). */
   token?: TokenShape;
-}
-interface Decal {
-  kind: "scorch" | "crack" | "wet" | "glyph" | "molten";
-  x: number;
-  y: number;
-  r: number;
-  color: number;
-  age: number;
-  fresh: boolean;
-  life: number;
-  seed: number;
 }
 export interface BurstOptions {
   x: number;
@@ -243,7 +234,8 @@ export class Fx {
   private get sparks() {
     return this.current.sparks;
   }
-  private readonly decalLayer: Phaser.GameObjects.Graphics;
+  /** What hits leave in the floor (floor-marks/), under everything else. */
+  private readonly markLayer: Phaser.GameObjects.Graphics;
   /** Additive layer on the floor, under the fighters (electrified ground, glows). */
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
@@ -266,7 +258,7 @@ export class Fx {
   private usedSoft = 0;
   private readonly pictures: FxPictures;
   private readonly particles: Particle[] = [];
-  private readonly decals: Decal[] = [];
+  private readonly marks = new FloorMarks();
   private readonly lastEmit = new Map<string | number, number>();
   readonly reduced = reducedMotion();
   /** Battle quality (battle-quality.ts): share of decorative particles. */
@@ -313,7 +305,7 @@ export class Fx {
     this.scene = scene;
     this.pictures = new FxPictures(scene);
     makeTextures(scene);
-    this.decalLayer = battleCurves(scene.add.graphics()).setDepth(-5);
+    this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
       .setDepth(0.3)
       .setBlendMode(ADD);
@@ -562,7 +554,8 @@ export class Fx {
     this.step(this.elapsed);
     this.drawParticles();
     this.at(null);
-    this.drawDecals(this.elapsed);
+    this.markLayer.clear();
+    this.marks.paint(this.markLayer, this.elapsed, !this.lavish);
     this.drawUltimate();
     this.drawFlash();
     for (let i = this.used; i < this.glows.length; i++)
@@ -578,7 +571,7 @@ export class Fx {
   /** Every layer effects are drawn on. */
   private get layers(): Phaser.GameObjects.Graphics[] {
     return [
-      ...[this.decalLayer, this.ground, this.floor, this.floorSolid],
+      ...[this.markLayer, this.ground, this.floor, this.floorSolid],
       ...[this.top, ...this.bands.values()].flatMap((band) => [
         band.g,
         band.solid,
@@ -962,103 +955,9 @@ export class Fx {
   }
 
   // ─────────────── Ground marks ───────────────
-  decal(d: Omit<Decal, "age" | "seed" | "fresh">) {
-    if (this.decals.length > 24) this.decals.shift();
-    this.decals.push({ ...d, age: 0, fresh: true, seed: Math.random() * 1000 });
-  }
-
-  private drawDecals(dt: number) {
-    const g = this.decalLayer;
-    g.clear();
-    for (let i = this.decals.length - 1; i >= 0; i--) {
-      const d = this.decals[i];
-      if (d.fresh) d.fresh = false;
-      else d.age += dt;
-      if (d.age >= d.life) {
-        this.decals.splice(i, 1);
-        continue;
-      }
-      const k = d.age / d.life,
-        a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-      if (d.kind === "scorch") {
-        g.fillStyle(0x0b0a12, 0.32 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.55,
-        );
-        g.fillStyle(0x0b0a12, 0.25 * a).fillEllipse(d.x, d.y, d.r * 1.3, d.r);
-        // Still-hot rim fades first.
-        g.lineStyle(
-          2,
-          d.color,
-          0.55 * a * Math.max(0, 1 - k * 3),
-        ).strokeEllipse(d.x, d.y, d.r * 1.6, d.r * 1.24);
-      }
-      if (d.kind === "scorch" || d.kind === "crack") {
-        g.lineStyle(2, 0x0b0a12, 0.45 * a);
-        for (let j = 0; j < 7; j++) {
-          const ang = d.seed + j * (TAU / 7) + hash(d.seed + j) * 0.5;
-          let px = d.x,
-            py = d.y;
-          for (let s = 1; s <= 3; s++) {
-            const rr = (d.r * s) / 3,
-              jit = (hash(d.seed + j * 7 + s) - 0.5) * 0.6;
-            const nx = d.x + Math.cos(ang + jit) * rr,
-              ny = d.y + Math.sin(ang + jit) * rr * 0.78;
-            g.lineBetween(px, py, nx, ny);
-            px = nx;
-            py = ny;
-          }
-        }
-      }
-      if (d.kind === "wet")
-        g.fillStyle(d.color, 0.18 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.5,
-        );
-      if (d.kind === "molten") {
-        // Lava that glows orange, crusts over and cools to dark rock.
-        const hot = Math.max(0, 1 - k * 1.6);
-        g.fillStyle(0x2a1610, 0.45 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.6,
-        );
-        g.fillStyle(0xff7a2a, 0.75 * hot).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 1.6,
-          d.r * 1.25,
-        );
-        g.fillStyle(0xffd27a, 0.7 * hot * hot).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 0.9,
-          d.r * 0.7,
-        );
-        g.lineStyle(2, 0x2a1610, 0.6 * a);
-        for (let j = 0; j < 5; j++) {
-          const ang = d.seed + j * 1.3;
-          g.lineBetween(
-            d.x + Math.cos(ang) * d.r * 0.2,
-            d.y + Math.sin(ang) * d.r * 0.16,
-            d.x + Math.cos(ang + 0.5) * d.r * 0.75,
-            d.y + Math.sin(ang + 0.5) * d.r * 0.6,
-          );
-        }
-      }
-      if (d.kind === "glyph")
-        g.lineStyle(2, d.color, 0.4 * a).strokeEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.6,
-        );
-    }
+  /** Leaves a mark in the floor where a hit landed (floor-marks/mark.ts). */
+  mark(mark: Mark) {
+    this.marks.add(mark, !this.lavish);
   }
 
   // ─────────────── Drawing helpers (additive, this frame) ───────────────

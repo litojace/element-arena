@@ -1,0 +1,66 @@
+/**
+ * What a hit leaves on the floor must not look as if it could still hurt: the
+ * bright line at the edge of its area is gone before the rest of it.
+ */
+import { describe, expect, it } from "vitest";
+import type { BossCast } from "../../apps/client/src/boss-performance";
+import { drawPulse } from "../../apps/client/src/boss-skills/inkpurr/pulse";
+import { drawSnuff } from "../../apps/client/src/boss-skills/inkpurr/snuff";
+import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
+import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import { drawChain } from "../../apps/client/src/boss-skills/storm-twins/chain";
+import type { RedrawnBoss } from "../../apps/client/src/boss-skills/switch";
+import { cast, pictured, type Flat } from "./boss-skills-stage";
+
+const REACH = 240;
+const HITS: {
+  kind: BossCast["kind"];
+  boss: RedrawnBoss;
+  draw: (stage: Stage, hit: Landing) => void;
+  /** Seconds after the hit at which its edge is read, and gone. */
+  read: number;
+  gone: number;
+}[] = [
+  {
+    ...{ kind: "snuff", boss: "gloomshade", draw: drawSnuff },
+    ...{ read: 0.1, gone: 0.33 },
+  },
+  {
+    ...{ kind: "pulse", boss: "gloomshade" },
+    draw: (stage, hit) => drawPulse(stage, hit, []),
+    // It rolls out to there first.
+    ...{ read: 0.42, gone: 0.58 },
+  },
+  {
+    ...{ kind: "chain-lightning", boss: "storm-twins", draw: drawChain },
+    ...{ read: 0.1, gone: 0.33 },
+  },
+];
+
+describe("the line at the edge of a boss's hit", () => {
+  it.each(HITS)(
+    "is read as $kind lands, and the first thing to go",
+    ({ kind, boss, draw, read, gone }) => {
+      /** How strong the line at the hit's reach is, `age` s after it. */
+      const edgeAt = (age: number) => {
+        const flat: Flat = { circles: [], boxes: [], pens: [] };
+        pictured(false, { boss, flat, raid: { revealUntil: 99 } }, (stage) =>
+          draw(stage, {
+            cast: cast(kind, { radius: REACH }),
+            age,
+            landed: 10 - age,
+            kept: {},
+          }),
+        );
+        return Math.max(
+          0,
+          ...flat
+            .pens!.filter((p) => Math.abs(p.r - REACH) < 6)
+            .map((p) => p.alpha),
+        );
+      };
+      expect(edgeAt(read)).toBeGreaterThan(0.5);
+      for (let age = gone; age < 1; age += 0.05) expect(edgeAt(age)).toBe(0);
+    },
+  );
+});

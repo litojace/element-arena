@@ -5,14 +5,13 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
-import type { RestingArm } from "../../../../champion-redesign/plush/arm-rest";
 import { heldUp } from "../../../free-paw";
 import { fabric } from "../../fabric";
+import { endingAt, pairOfSleeves, RAISED } from "../../pair-of-sleeves";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
 import { flying } from "../../ribbon";
-import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
+import type { SleeveCut } from "../../sleeve";
 import type {
   Piece,
   TailoredCostume,
@@ -37,7 +36,6 @@ import { lotusCollar } from "./lotus-collar";
  * Tidefin "Hoa Đăng": a Huế student in a blue silk áo dài embroidered with
  * the river's scales, a poem hat, and a paper lotus to set afloat.
  */
-const POSE = ARM_POSES.tidefin;
 /** Wide court sleeves, their ends hanging low. */
 const SLEEVE: SleeveCut = {
   fabric: BLUE,
@@ -51,8 +49,15 @@ const SLEEVE: SleeveCut = {
   },
   crush: 0.6,
 };
-type Arm = Pick<RestingArm, "spine" | "wrist">;
-const to = (arm: Arm, wrist: number): Arm => ({ ...arm, wrist });
+/** Longer than the arms' own cuff lines. */
+const LONG = 0.68;
+const { front, side, far } = ARM_POSES.tidefin;
+const sleeves = pairOfSleeves(SLEEVE, {
+  front: endingAt(front, LONG),
+  near: endingAt(side, LONG),
+  far: endingAt(far, LONG),
+  raised: { front: RAISED.front, near: endingAt(RAISED.near, 0.7) },
+});
 
 /**
  * The lamp, in the paw that never draws the blade: its leaf lies in the palm.
@@ -72,27 +77,11 @@ const lampIn =
   (place: LampPlace, small: boolean): Piece =>
   (k) =>
     heldUp(lotusLamp(k, "lamp", { ...place, small }));
-/** The near arm raised, as it is drawn in profile (raised-arm.ts). */
-const RAISED_SIDE = to(raisedArm([105, 126], 38), 0.7);
-/** And from the front and the back. */
-const RAISED = raisedArm(UNDER_SHOULDER, 0, 1, 4);
-const armsOf = ({ dir, arms, small }: TailorView): TailoredLayers => {
-  const isRaised = arms === "raised",
-    side = dir === "left";
-  const free = side
-    ? sleeved(
-        "near",
-        isRaised ? RAISED_SIDE : to(POSE.side, 0.68),
-        SLEEVE,
-        "across",
-      )
-    : sleeved("r", isRaised ? RAISED : to(POSE.front, 0.68), SLEEVE, "under");
-  if (isRaised) return { armR: free };
-  const lamp = lampIn(LAMP[dir], small);
-  const holding = side
-    ? sleeved("far", to(POSE.far, 0.68), SLEEVE, "under")
-    : sleeved("l", to(otherArm(POSE.front), 0.68), SLEEVE, "under");
-  return { armR: free, armL: { ...holding, under: lamp } };
+const armsOf = (view: TailorView): TailoredLayers => {
+  const { armR, armL } = sleeves(view);
+  // The paw that holds the lamp never rises.
+  if (view.arms === "raised") return { armR };
+  return { armR, armL: { ...armL, under: lampIn(LAMP[view.dir], view.small) } };
 };
 
 const HAT: Record<TailorView["dir"], HatFit> = {

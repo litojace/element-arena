@@ -3,26 +3,30 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import {
   bronzeBand,
   lacBird,
+  lacBirdHeadOn,
   plumes,
   type BronzeBand,
   type Plume,
 } from "../../props/drum-feathers";
 import type { TailoredLayers, TailorView } from "../../types";
 
-/** One tuft of plumes, tall and close, behind a Lạc bird of bronze. */
+/**
+ * One tuft of plumes, close together, behind a Lạc bird of bronze: as tall as
+ * the picture's frame allows (picture-frame.spec.ts).
+ */
 const tuft = (x: number, y: number, lean: number): readonly Plume[] =>
   (
     [
-      [-9, 50],
-      [-4.4, 60],
-      [0, 66],
-      [4.4, 60],
-      [9, 50],
+      [-15, 38],
+      [-7.4, 47],
+      [0, 51],
+      [7.4, 47],
+      [15, 38],
     ] as const
   ).map(([spread, long]) => ({
-    root: [+(x + spread * 0.5).toFixed(1), y],
+    root: [+(x + spread * 0.36).toFixed(1), y],
     lean: lean + spread,
-    bow: spread / 9,
+    bow: spread / 15,
     long,
   }));
 const PLUMES: Record<RedesignView, readonly Plume[]> = {
@@ -30,10 +34,11 @@ const PLUMES: Record<RedesignView, readonly Plume[]> = {
   left: tuft(97, 62, 9),
   up: tuft(100, 62, 0),
 };
-/** Behind the head there is only the band. */
-const BIRD: Partial<Record<RedesignView, { at: Pt; size: number }>> = {
-  down: { at: [101, 57], size: 1.34 },
+/** The bird flies forward over the brow, as high in every view. */
+const BIRD: Record<RedesignView, { at: Pt; size: number }> = {
+  down: { at: [100, 56], size: 1.2 },
   left: { at: [87, 55.6], size: 1.2 },
+  up: { at: [100, 56], size: 1.2 },
 };
 const BAND: Record<RedesignView, BronzeBand> = {
   down: {
@@ -96,13 +101,19 @@ const BAND: Record<RedesignView, BronzeBand> = {
   },
 };
 export const headdress = ({ dir }: TailorView): TailoredLayers => {
-  const bird = BIRD[dir];
+  const { at, size } = BIRD[dir],
+    // From behind, only its wing tips show, past the crown and the plumes.
+    beyond = dir === "up";
   return {
     // With the crest, so the two sway as one.
-    earFar: { over: (k) => plumes(k, PLUMES[dir]) },
+    earFar: {
+      over: (k) =>
+        (beyond ? lacBirdHeadOn(k, at, size) : "") + plumes(k, PLUMES[dir]),
+    },
     head: {
       over: (k) =>
-        bronzeBand(k, BAND[dir]) + (bird ? lacBird(k, bird.at, bird.size) : ""),
+        bronzeBand(k, BAND[dir]) +
+        (beyond ? "" : (dir === "left" ? lacBird : lacBirdHeadOn)(k, at, size)),
     },
   };
 };

@@ -14,6 +14,7 @@ import {
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { rimed } from "./rimed";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /**
  * Frost Bloom: "Frost blooms at your aim and, after a moment, freezes
@@ -97,6 +98,8 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
         : smoothstep(-0.02, 0.05, since) * (1 - smoothstep(0.05, 0.3, since)),
     // The wind-up left the edge at full strength: it stays, never dips.
     edge = 1 - smoothstep(0.3, 1, gone),
+    // Its line goes at once when it is over, before the ice has melted.
+    line = edgeLeft(gone * MELTS),
     alpha = smoothstep(-0.05, 0.08, age) * edge,
     turn = hash(seed) * TAU,
     g = fx.ground;
@@ -108,8 +111,8 @@ function drawBloom(fx: Fx, { held, age, gone }: Moment<Bloom>) {
       r * 2,
       56,
     );
-    floorRing(g, at, r, 5, ice.ink, 0.6 * edge);
-    floorRing(g, at, r, 2.6, ice.lit, edge);
+    floorRing(g, at, r, 5, ice.ink, 0.6 * line);
+    floorRing(g, at, r, 2.6, ice.lit, line);
     const wide = r * 0.3 * (0.35 + 0.65 * open);
     // The long petals under, the short ones between them on top.
     for (const [shift, reach, share] of [

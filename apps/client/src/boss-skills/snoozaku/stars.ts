@@ -8,12 +8,16 @@ import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawPoof, drawSparks, turning } from "./clouds";
 import { DREAM } from "./palette";
+import { CRACKED } from "../../floor-marks/looks/stone";
+import { drawMark } from "../kit/floor-mark";
 
 export const STARS_LIFE = 1.5;
 /** The share of its warning when it comes into sight, and where from (px). */
 const SEEN = 0.42;
 const FROM = { x: 170, up: 520 };
 
+/** How far the floor is cracked round it, of the reach of its hit. */
+const STUCK = 0.5;
 /** Where it is, `u` of its way down (0 to 1). */
 const falling = (u: number) => ({ x: FROM.x * (1 - u), up: FROM.up * (1 - u) });
 export function starWarning(stage: Stage, w: RaidWarning) {
@@ -67,6 +71,14 @@ export function drawStar(stage: Stage, hit: Landing<{ sparks: Throw[] }>) {
       .strokeCircle(c.x, c.y, c.radius - 2);
   if (!stage.low)
     stage.glow(c.x, c.y, c.radius, DREAM.gold[1], 0.4 * flash, true);
+  // It stuck in the floor: a small crack round its foot.
+  drawMark(stage, hit, {
+    look: CRACKED,
+    x: c.x,
+    y: c.y,
+    r: c.radius * STUCK,
+    dark: DREAM.fur[0],
+  });
   drawPoof(stage, c.x, c.y, c.radius * (stage.low ? 0.72 : 0.86), age / 0.6, {
     flip: hash(c.id) > 0.5,
     under: true,

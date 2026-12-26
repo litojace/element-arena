@@ -70,6 +70,8 @@ export function fakeScene({
     paints: number[] = [],
     /** How strong each of those is, 0 to 1. */
     strengths: number[] = [],
+    /** How much wider and higher each still drawing is put than it was drawn. */
+    scales: number[][] = [],
     waiting: Counter[] = [],
     lists: number[][] = [];
   const graphics = () => {
@@ -110,6 +112,7 @@ export function fakeScene({
                     outlines.push(
                       a[0].map((p: { x: number; y: number }) => ({ ...p })),
                     );
+                  if (key === "scaleCanvas") scales.push(a);
                   if (key === "arc") arcs.push(a[2]);
                   if (key === "lineBetween") lines.push(a);
                   if (key === "fillTriangle") triangles.push(a);
@@ -177,6 +180,7 @@ export function fakeScene({
     },
     paints,
     strengths,
+    scales,
     runHeld,
     runFrame,
   };
