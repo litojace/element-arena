@@ -40,6 +40,7 @@ export function stepPlazaView(
   b: PlazaViewState,
   dt: number,
   hold = false,
+  turn = PLAZA_VIEW_TURN,
 ): PlazaView {
   b.turnT = (b.turnT ?? 0) + dt;
   const vx = b.vx ?? 0,
@@ -50,7 +51,7 @@ export function stepPlazaView(
   } else if (Math.hypot(vx, vy) >= PLAZA_VIEW_MOVING) {
     b.stillT = 0;
     const next = bossView(vx, vy, b.heading);
-    if (next !== b.heading && b.turnT >= PLAZA_VIEW_TURN) {
+    if (next !== b.heading && b.turnT >= turn) {
       b.heading = next;
       b.turnT = 0;
     }
@@ -59,6 +60,40 @@ export function stepPlazaView(
     if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = "front";
   }
   return plazaView(b.heading);
+}
+
+export interface BotViewState extends PlazaViewState {
+  face?: number;
+  way?: { vx: number; vy: number };
+}
+/** … and for a pitch bot, who changes its mind sooner than people do. */
+export const BOT_VIEW_TURN = 0.35;
+/** Its way, over about so long (s): a step aside is no new heading. */
+export const BOT_VIEW_EASE = 0.2;
+
+/**
+ * A pitch bot's: it looks where it is drawn going, left or right as well.
+ * (Its `face` in the news is a network trip behind the place it is drawn at,
+ * and changed with every step aside: it looked the other way and back while
+ * walking on.)
+ */
+export function stepBotView(
+  b: BotViewState,
+  dt: number,
+  hold = false,
+): PlazaView {
+  const k = 1 - Math.exp(-dt / BOT_VIEW_EASE),
+    way = (b.way ??= { vx: 0, vy: 0 });
+  way.vx += ((b.vx ?? 0) - way.vx) * k;
+  way.vy += ((b.vy ?? 0) - way.vy) * k;
+  const seen: PlazaViewState = { ...b, ...way },
+    view = stepPlazaView(seen, dt, hold, BOT_VIEW_TURN);
+  b.heading = seen.heading;
+  b.turnT = seen.turnT;
+  b.stillT = seen.stillT;
+  if (b.heading === "left") b.face = -1;
+  else if (b.heading === "right") b.face = 1;
+  return view;
 }
 
 /** The art a heading shows: both sides are the left view, mirrored by face. */

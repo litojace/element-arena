@@ -1,0 +1,44 @@
+/* The suspended account's panel on the welcome screen (suspended-gate.ts):
+   its two buttons one width, its form left-aligned in the card. */
+:root[data-ui="poster"] .gate-suspended {
+  padding: 8px 0;
+  color: var(--paper);
+  line-height: 1.4;
+}
+.gate-suspended h2 {
+  margin: 0;
+}
+:root[data-ui="poster"] .gate-suspended > p {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.gate-suspended .pf-delete-form {
+  text-align: start;
+}
+/* Cancel and Delete share the row in equal parts; words too long for half
+   of it (Spanish) give each its own row, still one width. */
+.gate-suspended .pf-delete-actions > .ui-btn {
+  flex: 1 1 40%;
+  min-width: max-content;
+  justify-content: center;
+}
+/* Asking: on a phone held sideways the whole form, its buttons included,
+   fits the card in most languages (the card scrolls for the rest). */
+@media (max-height: 560px) {
+  :root[data-ui="poster"] .gate-suspended.is-asking {
+    gap: 8px;
+    padding: 0;
+  }
+  :root[data-ui="poster"] .gate-suspended.is-asking h2 {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .gate-suspended.is-asking .pf-delete-form {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  :root[data-ui="poster"] .gate-suspended.is-asking .ui-note {
+    font-size: calc(12px * var(--text-scale, 1));
+    line-height: 1.3;
+  }
+}

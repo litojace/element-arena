@@ -10,6 +10,7 @@ import {
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { landingOf } from "./ultimate-fx/landing";
 /**
  * Mystowl's kit: telekinesis. Space bends: rings split into cyan and pink
  * edges like light through a lens, motes hang weightless, glyphs burn into
@@ -1056,18 +1057,6 @@ function poundThud(
 }
 
 // ───────────── Full Moon ─────────────
-/** Where a blink will land: toward the aim, up to its range. */
-const landingOf = (
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-) => {
-  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-};
 /**
  * Wind-up: Astrabun rises into a swelling full moon while the shockwave's
  * real radius is marked where it will crash down.

@@ -141,6 +141,12 @@ for (const [skin, slot, other, lang, name, note] of [
     await page.locator(own).click();
     await expect(said).not.toHaveText(note);
     await expect(plays).toHaveAttribute("aria-pressed", "true");
+    // It is wider than the stage, so it plays over the list; a tap gives the
+    // list back (wide-stage.spec.ts).
+    const room = page.locator(".fit-room");
+    await expect(room).toHaveAttribute("data-wide-stage", "open");
+    await page.mouse.click(400, 200);
+    await expect(room).not.toHaveAttribute("data-wide-stage", /./);
     await settle(page);
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
     await snap(page, info, `wardrobe-own-${slot}-${lang}`);

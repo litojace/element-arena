@@ -170,7 +170,6 @@ export const plaza = {
   "plaza.folk.jogger": "Jogger",
   "plaza.folk.dancer": "Dancer",
   "plaza.folk.cafeRegular": "Café Regular",
-  "plaza.folk.photographer": "Photographer",
   "plaza.folk.sightseer": "Sightseer",
   "plaza.folk.sprinter": "Sprinter",
   "plaza.folk.striker": "Striker",
@@ -237,9 +236,6 @@ export const plaza = {
   "plaza.map.walking": "Walking to {place}",
 
   // Gift boxes.
-  "plaza.gift.hintTitle": "Gift boxes:",
-  "plaza.gift.hintFeed":
-    "{title} toss one for the players near you. You earn coins when they catch its orbs!",
   "plaza.gift.hintToast":
     "Toss gift boxes to players near you: you earn coins when they catch the orbs!",
   "plaza.gift.none":
