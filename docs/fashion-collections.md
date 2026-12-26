@@ -512,32 +512,33 @@ sword light, tea leaves, a bonsai pine).
 Mexican heritage at 5,500 coins (`ALMA_MEXICANA_SKINS` in `shop.ts`,
 `mex-art.ts`), the ninth Legendary collection and the last of the language
 sets: Spanish, as most of the game's US players speak it (the owner kept
-Mexico, 4 Dec). Each champion is a figure of its own in `modern-mex.ts`,
+Mexico, 4 Dec). Each champion is a figure of its own (`skins/tailored/alma-mexicana/`, one folder
+each; where each piece comes from: [alma-mexicana-references.md](alma-mexicana-references.md)),
 with a body colour of its own (`ALMA_MEXICANA_TINTS`, at least 26 ΔE from
 the champion's other bodies; Pangrove's nopal is prickly-pear purple, as
 every green was already one of its bodies). Names are in Spanish; Anton and
 Archivo carry its accents (Lotería, Folklórico, Piñata).
 
-| Champion  | Skin       | Figure and what glows                                                                                                                                              |
+| Champion  | Skin       | Figure, as drawn for 2.0                                                                                                                                           |
 | --------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Voltkit   | Cohetero   | A fiesta fireworks maker: a striped shirt, a bandana, a castillo pinwheel on a pole throwing sparks                                                                |
-| Cindrake  | Alebrije   | The painted spirit creature of Oaxaca: dots and zigzags in every colour lit in turn; its flame crest kept                                                          |
-| Tidefin   | Xochimilco | The axolotl of the canals: an embroidered huipil, a crown of flowers like a trajinera's arch                                                                       |
-| Auralynx  | Mariachi   | A black charro suit with silver buttons glinting in a run, a red bow, a violin on the back, an embroidered sombrero de charro                                      |
-| Lumoth    | Monarca    | The monarch butterfly of Michoacán: monarchs that flutter in the hair, glowing spots on its wings, a huipil                                                        |
-| Mystowl   | Lotería    | The card-game caller: a rebozo with a fringe, a fan of picture cards that glow, papel picado in the hair                                                           |
-| Terradon  | Talavera   | A Puebla potter: blue-and-white tiles that light in a run, a painted plate on the chest, a head scarf                                                              |
-| Duskveil  | Catrina    | The elegant lady of the Day of the Dead parade: a gown with a lace collar, a wide hat heaped with glowing marigolds and a plume, its lantern a basket of marigolds |
-| Coilemur  | Luchador   | A masked wrestler: a sparkly cape, a championship belt that glows, a mask with flames round its edge worn above the eyes                                           |
-| Pyranda   | Elotero    | A street-corn seller: a checked shirt and apron, a cart bell, a cap, an elote dusted with chile for its chestnut                                                   |
-| Glacelle  | Paletero   | An ice-pop seller: a white jacket, a striped cap, a fan of paletas in every flavour on a pole                                                                      |
-| Halcyra   | Folklórico | A folk dancer: a blouse with embroidered flowers, a wide skirt in bands of colour with lit hem ribbons, a crown of flowers and ribbons                             |
-| Sunbara   | Panadero   | A baker of pan dulce: a baker's jacket and apron, a concha on the head for its orange, a tray of bread on the back                                                 |
-| Astrabun  | Piñata     | A party shirt in tissue-paper frills, a star piñata on the head, its mallet a striped piñata stick with ribbons                                                    |
-| Wombolder | Olmeca     | A colossal Olmec head: a basalt helmet with carved bands and ear spools of glowing jade                                                                            |
-| Shadopus  | Marimba    | A marimba player: a guayabera, marimba bars that light as if struck, a straw hat with a red ribbon                                                                 |
-| Pangrove  | Nopal      | The prickly-pear cactus: a green huipil with spine stitching, a crown of pads with glowing pink tunas and a flower                                                 |
-| Mossloth  | Chinampa   | A gardener of the floating gardens: a basket of flowers on the back, marigolds in the hair, seedlings that glow as they grow                                       |
+| Voltkit   | Cohetero   | A fiesta fireworks maker: a striped shirt and red sash, a rocket on its reed in one paw, a castillo wheel on the back                                              |
+| Cindrake  | Alebrije   | The painted spirit creature of Oaxaca: carved shoulder pieces and a tunic in dots and zigzags, its own brush in the paw; its flame crest kept                      |
+| Tidefin   | Xochimilco | The axolotl of the canals: an embroidered blouse and wrapped skirt, a trajinera's flowered arch on the head, a garlanded boatman's pole                            |
+| Auralynx  | Mariachi   | A black charro suit with silver clasps, a great red moño, a vihuela played before the belly, an embroidered sombrero de charro                                     |
+| Lumoth    | Monarca    | The monarch butterfly of Michoacán: monarch wings, a quechquémitl with the wings' own margin, a sprig of oyamel fir with two monarchs resting on it                |
+| Mystowl   | Lotería    | The card-game caller: a waistcoat and bow tie, a flat-brimmed hat with a card in its band, papel picado along the hem, a fan of picture cards in the wing          |
+| Terradon  | Talavera   | A Puebla potter: a smock and tool apron, glazed tiles on the shell, a painted bowl upturned on the head, a jar on the open palm                                    |
+| Duskveil  | Catrina    | The elegant lady of the Day of the Dead parade: a gown of tiered lace with a standing collar, a wide plumed hat, its lantern a basket of glowing marigolds         |
+| Coilemur  | Luchador   | A masked wrestler: a laced mask with a gold flame at each temple, open round the whole face, a champion's belt and a cape                                          |
+| Pyranda   | Elotero    | A street-corn seller: a checked shirt and an apron, an elote with crema, cheese and red chile held in both paws                                                    |
+| Glacelle  | Paletero   | An ice-pop seller: a jacket with mint piping and a striped bow tie, a peaked cap, an ice box with bells on its strap, a strawberry paleta                          |
+| Halcyra   | Folklórico | A folk dancer: a Jalisco dress with a ruffle round the shoulders, its ribboned skirt spread in both wings, two braids in ribbon, a crown of flowers                |
+| Sunbara   | Panadero   | A baker of pan dulce: a baker's jacket, a great basket of bread balanced on a rolled cloth on the head, a concha between the paws                                  |
+| Astrabun  | Piñata     | A star piñata: tissue-paper fringes from the neck down, a five-coned star on the head, the ribboned piñata stick in the mitt                                       |
+| Wombolder | Olmeca     | A player of the oldest ball game: a basalt helmet like the colossal heads', a padded hip yoke, beads and ear spools of jade, a rubber ball                         |
+| Shadopus  | Marimba    | A marimba player: a guayabera with fine tucks, a marimba of rosewood bars played with a mallet in the curl of each arm, a straw hat                                |
+| Pangrove  | Nopal      | The prickly-pear cactus: an embroidered blouse and striped skirt, a crown of pads in fruit and flower, a small basket of tunas                                     |
+| Mossloth  | Chinampa   | A gardener of the floating gardens: a cotton shirt stitched in red, a broad hat, a tray of seedlings in one paw, a tall basket of greens and marigolds on the back |
 
 No flags, no eagle-and-serpent emblem, no religious images, no skulls
 painted on faces and no written words. No "sleepy man under a sombrero":
