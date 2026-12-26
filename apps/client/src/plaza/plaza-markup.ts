@@ -75,9 +75,11 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     </div>
     <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="${t("plaza.fish.book")}" hidden>
       <section class="pz-fishbook-panel">
-        <header><b>${I("fish")}<span>${t("plaza.fish.book")}</span></b><span class="pz-fishbook-count" id="pz-fishbook-count" aria-live="polite"></span>${iconButton("cancel", t("plaza.fish.bookClose"), { class: "x", "data-fb": "close" })}</header>
-        <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
-        <p class="pz-fishbook-note" id="pz-fishbook-note"></p>
+        <header><b>${I("fish")}<span>${t("plaza.fish.book")}</span></b><span class="pz-fishbook-shards" id="pz-fishbook-shards"></span><div class="pz-fishbook-tabs"></div>${iconButton("cancel", t("plaza.fish.bookClose"), { class: "x", "data-fb": "close" })}</header>
+        <div class="pz-fishbook-body">
+          <div class="pz-fishbook-rail" id="pz-fishbook-rail" role="group" aria-label="${t("plaza.fish.book")}"></div>
+          <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
+        </div>
       </section>
     </div>
     <div class="pz-map" id="pz-map" role="dialog" aria-modal="true" aria-label="${t("plaza.map.title")}" hidden>

@@ -166,6 +166,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.thanks": "고마워요! 신고가 운영진에게 전달됐어요.",
   "welcome.report.failed": "신고를 보내지 못했어요.",
   "welcome.shards.gained": "+{got} 공허의 조각 · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne": "+1 공허의 조각 · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} 공허의 조각 · {fighter} {have}/{need}: 신화 해금 준비 완료",
   "welcome.rival.beat": "라이벌을 이겼어요! 코인 +{coins}",

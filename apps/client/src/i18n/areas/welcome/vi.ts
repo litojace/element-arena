@@ -165,6 +165,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.thanks": "Cảm ơn nha! Báo cáo đã tới tay admin.",
   "welcome.report.failed": "Không gửi được báo cáo.",
   "welcome.shards.gained": "+{got} Mảnh Hư Không · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne": "+1 Mảnh Hư Không · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Mảnh Hư Không · {fighter} {have}/{need}: sẵn sàng mở khoá Thần thoại",
   "welcome.rival.beat": "Bạn hạ được một kình địch! +{coins} xu",

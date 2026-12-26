@@ -704,6 +704,10 @@ function syncPlaza(want: boolean, hub = want) {
     dismissToast,
     toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;

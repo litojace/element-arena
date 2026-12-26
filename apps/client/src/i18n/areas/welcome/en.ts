@@ -192,6 +192,7 @@ export const welcome = {
 
   // Toasts after a match.
   "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne": "+1 Void Shard · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Void Shards · {fighter} {have}/{need}: Mythical ready to unlock",
   "welcome.rival.beat": "You beat a rival! +{coins} coins",

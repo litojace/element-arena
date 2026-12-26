@@ -2143,6 +2143,10 @@ export interface Reply {
   code?: string;
   /** "party-ask" into an open party: you joined it at once. */
   joined?: boolean;
+  /** "plaza-fish" landed: the fish, and this catch's receipt (the prize
+   * paid with it comes with the progress: PlazaProgress.fishPrize). */
+  fish?: string;
+  receipt?: string;
   /** Plaza joins: your walker id in it. */
   me?: number;
   /** Plaza joins: which Plaza copy (with `me`). */
