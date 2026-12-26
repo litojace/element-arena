@@ -3,7 +3,7 @@ import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import type { TailoredLayers, TailorView } from "../../types";
-import { onStick } from "../held-out";
+import { onOpenPalm } from "../open-palm";
 import { tangyuan } from "../props/tangyuan";
 import { GOLD, INK, IVORY, PAW, VERMILION } from "./cloth";
 
@@ -19,27 +19,15 @@ const sleeves = sleevesPawOut(
   },
   { front, side, long: 0.62 },
 );
-/** `top` is the middle of the bowl's mouth. */
+/** The bowl stands on the palm. */
 const HELD = {
-  down: {
-    top: [45, 143],
-    foot: [48, 160],
-    paw: [55.4, 149],
-    wrist: [61, 139],
-    back: 1,
-  },
-  left: {
-    top: [44, 144],
-    foot: [47, 161],
-    paw: [54.4, 150],
-    wrist: [64, 138],
-    back: 1,
-  },
+  down: { palm: [47, 151], wrist: [61, 140], from: 1 },
+  left: { palm: [46, 152], wrist: [64, 139], from: 1 },
 } as const;
 export const arms = (view: TailorView): TailoredLayers =>
   holding(
     sleeves(view),
-    onStick(view.armsDir, HELD, PAW, (k, { top }) =>
-      slungProp("tangyuan", tangyuan(k, top, INK)),
+    onOpenPalm(view.armsDir, HELD, PAW, (k, [x, y]) =>
+      slungProp("tangyuan", tangyuan(k, [x, y - 13], INK)),
     ),
   );

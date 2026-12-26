@@ -19,19 +19,22 @@ export interface HorseFaceSkirt {
   /** Woven or sewn on the flat panel. */
   worn?: (on: Drape, dir: RedesignView) => string;
 }
-const CUT: Record<Side, string> = {
-  front: "M74 140H126L134.4 166.6Q117 174.4 100 174.4Q83 174.4 65.6 166.6Z",
-  side: "M77 140H125L132.6 166.6Q117 174.4 101 174.4Q85 174.4 69.4 166.6Z",
-};
-const ROUND: Record<Side, Drape> = {
-  front: drape([
-    [140, 74, 126, 5],
-    [167, 65.6, 134.4, 7.4],
-  ]),
-  side: drape([
-    [140, 77, 125, 5],
-    [167, 69.4, 132.6, 7.4],
-  ]),
+/** To the feet, a little wide at the hem. */
+export const SKIRT: { cut: Record<Side, string>; on: Record<Side, Drape> } = {
+  cut: {
+    front: "M74 140H126L134.4 166.6Q117 174.4 100 174.4Q83 174.4 65.6 166.6Z",
+    side: "M77 140H125L132.6 166.6Q117 174.4 101 174.4Q85 174.4 69.4 166.6Z",
+  },
+  on: {
+    front: drape([
+      [140, 74, 126, 5],
+      [167, 65.6, 134.4, 7.4],
+    ]),
+    side: drape([
+      [140, 77, 125, 5],
+      [167, 69.4, 132.6, 7.4],
+    ]),
+  },
 };
 /** Where the flat panel is: in the middle, and turned away in profile. */
 const PANEL: Record<RedesignView, readonly [left: number, right: number]> = {
@@ -45,12 +48,12 @@ export const horseFaceSkirt = (
   { cloth, band, edge, worn }: HorseFaceSkirt,
 ) => {
   const side = sideOf(dir),
-    on = ROUND[side],
+    on = SKIRT.on[side],
     folds = pleated(on, 11, 1),
     [from, to] = PANEL[dir],
     fill = clothFill(k, "skirt", cloth, [70, 150, 131, 160]);
   return k.form(
-    CUT[side],
+    SKIRT.cut[side],
     fill,
     folds.relief(138, 168, cloth.deep, cloth.light) +
       `<path d="${on.band(136, 172, from, to)}" fill="${fill}"/>` +

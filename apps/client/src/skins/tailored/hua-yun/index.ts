@@ -4,6 +4,12 @@ import { CINDRAKE } from "./cindrake";
 import { LUMOTH } from "./lumoth";
 import { MYSTOWL } from "./mystowl";
 import { TIDEFIN } from "./tidefin";
+import { TERRADON } from "./terradon";
+import { COILEMUR } from "./coilemur";
+import { DUSKVEIL } from "./duskveil";
+import { PYRANDA } from "./pyranda";
+import { GLACELLE } from "./glacelle";
+import { HALCYRA } from "./halcyra";
 import { VOLTKIT } from "./voltkit";
 
 /** Hua Yun, drawn anew for 2.0 (docs/hua-yun-references.md). */
@@ -14,4 +20,10 @@ export const HUA_YUN: Readonly<Record<string, TailoredCostume>> = {
   "mystowl-hua-yun": MYSTOWL,
   "tidefin-hua-yun": TIDEFIN,
   "voltkit-hua-yun": VOLTKIT,
+  "terradon-hua-yun": TERRADON,
+  "coilemur-hua-yun": COILEMUR,
+  "duskveil-hua-yun": DUSKVEIL,
+  "pyranda-hua-yun": PYRANDA,
+  "glacelle-hua-yun": GLACELLE,
+  "halcyra-hua-yun": HALCYRA,
 };

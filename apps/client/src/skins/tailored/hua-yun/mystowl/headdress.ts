@@ -20,11 +20,11 @@ interface Fit {
 }
 const PLUME: readonly Pt[] = [
   [130, 56],
-  [144, 38],
-  [157, 29],
-  [170, 29],
-  [179, 39],
-  [183, 54],
+  [142, 39],
+  [153, 31],
+  [163, 31],
+  [170, 40],
+  [173, 52],
 ];
 const over = (run: readonly Pt[]) => run.map(([x, y]): Pt => [200 - x, y]);
 const FRONT: Fit = {
@@ -94,16 +94,31 @@ const FITS: Record<RedesignView, Fit> = {
     plumes: [
       [
         [124, 56],
-        [139, 40],
-        [152, 32],
-        [165, 34],
-        [175, 45],
-        [179, 60],
+        [137, 41],
+        [148, 34],
+        [158, 36],
+        [166, 46],
+        [169, 58],
       ],
     ],
   },
   up: {
     ...FRONT,
+    // The balls go all the way round: one row more over the back of the cap.
+    rows: [
+      ...FRONT.rows,
+      [
+        [
+          [62, 59],
+          [80, 65],
+          [100, 66.6],
+          [120, 65],
+          [138, 59],
+        ],
+        7,
+        5.4,
+      ],
+    ],
     band: [
       [46, 62],
       [78, 77],
@@ -113,8 +128,8 @@ const FITS: Record<RedesignView, Fit> = {
     ],
   },
 };
-/** The black cap it is all sewn to, over the crown of the head. */
-const CAP = fabric("silk", "#33202f", { light: "#8c6f92", deep: "#150a14" });
+/** The silk cap it is all sewn to, over the crown of the head. */
+const CAP = fabric("silk", "#a81f45", { light: "#f0799a", deep: "#560c26" });
 /**
  * Its two tall ear tufts stand up between the plumes; the lower ones are
  * folded away under the headdress, where the plumes come out.

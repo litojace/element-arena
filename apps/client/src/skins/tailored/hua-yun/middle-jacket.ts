@@ -61,11 +61,33 @@ export const WAIST: typeof HIP = {
     ]),
   },
 };
+/** To the feet, in one length. */
+export const LONG: typeof HIP = {
+  cut: {
+    front:
+      "M84 106Q77 111 74.4 119.6Q71.4 133 71.4 148L68 167Q84 172 100 172Q116 172 132 167L128.6 148Q128.6 133 125.6 119.6Q123 111 116 106Z",
+    side: "M87 106Q80.4 111 77.6 119.6Q74 133 74 148L70.4 167Q86 172 101.4 172Q117 172 132.4 167L128.6 148Q128.4 133 122.6 119.6Q120 111 113 106Z",
+  },
+  on: {
+    front: drape([
+      [108, 80, 120, 5],
+      [119.6, 74.4, 125.6, 6],
+      [148, 71.4, 128.6, 6],
+      [167, 68, 132, 5],
+    ]),
+    side: drape([
+      [108, 84, 116, 5],
+      [119.6, 77.6, 122.6, 6],
+      [148, 74, 128.6, 6],
+      [167, 70.4, 132.4, 5],
+    ]),
+  },
+};
 /** Where the two fronts meet: down the middle, which profile turns away. */
 export const MIDDLE: Record<Side, number> = { front: 0, side: -0.52 };
 
 /** One knotted button, the cord's ends turned in, round (0, 0). */
-const knotted = (cord: string, { deep }: Fabric) =>
+export const knotted = (cord: string, { deep }: Fabric) =>
   line("M-6 .9H6", deep, 3.4, 0.55) +
   line("M-6 0H6", deep, 3.6) +
   line("M-5.8 -.2H5.8", cord, 2.1) +
