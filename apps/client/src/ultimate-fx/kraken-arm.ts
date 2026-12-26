@@ -82,6 +82,20 @@ export type Joint = Pt & { half: number };
  * floor's cut across it, seen from the camera. */
 const FLOOR_CUT = 0.45;
 
+/** How much of a bend (its two halves' sine) turns its suckers all the way to
+ * the inner side: nearly straight, they are on the way over, so as it swings
+ * from one bend to the other it rolls and never flips. */
+const ROLLS = 0.2;
+/** The side its suckers are on as seen, -1 to 1: `ribbon`'s positive side is
+ * the inner one when it bends that way. */
+function suckerSide(root: Pt, mid: Pt, tip: Pt) {
+  const low = { x: mid.x - root.x, y: mid.y - root.y },
+    high = { x: tip.x - mid.x, y: tip.y - mid.y },
+    long = Math.hypot(low.x, low.y) * Math.hypot(high.x, high.y) || 1,
+    turn = (low.x * high.y - low.y * high.x) / long;
+  return Math.max(-1, Math.min(1, turn / ROLLS));
+}
+
 /** The joints that round its root off, from the very end to the arm; `out`
  * 1 is as round as it is wide. */
 function shoulderOf([root, next]: Joint[], out: number): Joint[] {
@@ -164,16 +178,15 @@ export function krakenArm(
     // It curls to one side as seen; its suckers are on that side.
     mid = arm[Math.floor(arm.length / 2)],
     root = arm[0],
-    turn =
-      (mid.x - root.x) * (tip.y - mid.y) - (mid.y - root.y) * (tip.x - mid.x),
-    // Round the bend: `ribbon`'s positive side is the inner one when it turns
-    // that way.
-    inner = pose.suckers ?? (turn >= 0 ? 1 : -1),
+    inner = pose.suckers ?? suckerSide(root, mid, tip),
     tint = (c: number) => mixColour(c, color, 0.16),
-    band = (c: number, from: number, to: number, a = 1) =>
-      g
-        .fillStyle(c, a * alpha)
-        .fillPoints(ribbon(line, from * inner, to * inner), true);
+    band = (c: number, from: number, to: number) =>
+      g.fillStyle(c, alpha).fillPoints(ribbon(line, from, to), true),
+    // Rolling over, its belly comes across the front as wide as it was, and
+    // its back goes round behind: a strip from its far edge, down to nothing.
+    belly = 0.67 * inner,
+    far = inner < 0 ? 0.94 : -0.94,
+    onBack = (share: number) => far * (1 - share * Math.abs(inner));
   g.fillStyle(ARM.ink, alpha).fillPoints(ribbon(line, -1, 1, 3), true);
   g.fillStyle(ARM.ink, alpha).fillEllipse(
     tip.x,
@@ -183,10 +196,10 @@ export function krakenArm(
     10,
   );
   band(tint(ARM.body), -1, 1);
-  band(ARM.belly, 0.34, 1);
-  band(tint(ARM.back), -0.94, -0.3);
+  band(ARM.belly, belly - 0.33, belly + 0.33);
+  band(tint(ARM.back), far, onBack(0.68));
   // Light caught on wet skin: short dashes along its back.
-  const wet = ribbon(line, -0.72 * inner, -0.52 * inner),
+  const wet = ribbon(line, onBack(0.235), onBack(0.45)),
     n = line.length;
   g.fillStyle(ARM.wet, 0.85 * alpha);
   for (const joint of rich ? [2, 5, 9] : [4]) {

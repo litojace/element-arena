@@ -56,14 +56,12 @@ for (const id of Object.keys(CHARACTERS).sort())
     expect(found, "background between head and body (art units)").toEqual([]);
   });
 
-/**
- * Its own look, and the costumes that dress it whole, tail and all. Not the
- * Hellforge past Stage I: the forge on its back stands before the tail there
- * (void/cindrake/back.ts).
- */
+/** Its own look, and the costumes that dress it whole, tail and all. */
 const FLAME_LOOKS = [
   null,
   { skin: "cindrake-sunforged", stage: 1 },
+  { skin: "cindrake-sunforged", stage: 2 },
+  { skin: "cindrake-sunforged", stage: 3 },
   { skin: "cindrake-goldmend", stage: 1 },
   { skin: "cindrake-goldmend", stage: 2 },
   { skin: "cindrake-goldmend", stage: 3 },

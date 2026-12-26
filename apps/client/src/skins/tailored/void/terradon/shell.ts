@@ -7,11 +7,12 @@ import { courses, INK, merlons, shard, STEEL, type Shard } from "./stone";
 /**
  * Its shell is the wall itself: a round bastion with battlements and a gate
  * let down in it. Stage II builds a turret at each corner; at Stage III
- * obsidian bursts up through the wall, higher than the helm.
+ * obsidian bursts up through the wall, higher than the helm. Side on, the wall
+ * goes on under the body: pulled in (Shell Up), it stands there alone.
  */
 const WALL = {
   round: `M56 140L${merlons([60, 101], 80, 5, 9).slice(1)}L144 140Q144 158 128 163Q100 169 72 163Q56 158 56 140Z`,
-  left: `M106 116L${merlons([108, 105], 48, 3, 9).slice(1)}Q166 122 167 142Q165 158 152 163Q130 168 108 162Z`,
+  left: `M84 142L${merlons([87, 105], 72, 4, 9).slice(1)}Q167 122 168 142Q166 158 152 163Q126 169 100 163Q86 158 84 142Z`,
 };
 const GATE = {
   arch: "M-15 20V-4Q-15 -20 0 -22Q15 -20 15 -4V20Z",
@@ -29,12 +30,12 @@ const gate = (k: Kit) =>
   );
 const wall = (k: Kit, cut: keyof typeof WALL) =>
   plate(k, "wall", WALL[cut], STEEL, {
-    span: cut === "left" ? [112, 98, 166, 160] : [62, 98, 140, 160],
+    span: cut === "left" ? [88, 98, 166, 160] : [62, 98, 140, 160],
     rim: 1.6,
     inner: courses(
-      cut === "left" ? [104, 111, 64, 54] : [54, 111, 92, 54],
+      cut === "left" ? [82, 111, 88, 54] : [54, 111, 92, 54],
       9,
-      cut === "left" ? 1 : 2.4,
+      2.4,
     ),
   }) +
   (cut === "left"
