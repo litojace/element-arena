@@ -30,11 +30,12 @@ const RUN: Record<TailorView["dir"], readonly Pt[]> = {
 export const bladeStrap = (
   dir: TailorView["dir"],
   cord: Pick<Fabric, "base" | "light"> = VIOLET,
+  ink = INK,
 ) => {
   const run = RUN[dir],
     d = smooth(run, false);
   return (
-    line(d, INK, 6.6) +
+    line(d, ink, 6.6) +
     line(d, cord.base, 3.8) +
     line(
       smooth(

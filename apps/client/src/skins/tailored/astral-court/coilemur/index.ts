@@ -61,7 +61,7 @@ export const COILEMUR: TailoredCostume = {
           velvet(k, dir, {
             cut: BLOUSE,
             edges: BLOUSE.on[dir === "left" ? "side" : "front"].level(141.6),
-            sign: { of: COMET, at: [0, 129] },
+            sign: { of: COMET, at: [0, 130.6], size: 0.88 },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,

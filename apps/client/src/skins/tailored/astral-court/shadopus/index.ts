@@ -5,24 +5,26 @@ import { EDGE, VELVET } from "../kit/cloth";
 import type { Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
 
-/** A loose turn and a half, opening out. */
+/** A loose turn and a half, opening out from its bright middle. */
 const SPIRAL: Constellation = {
   dots: [
-    [0, 0, 2],
-    [3.6, -2.6, 1.3],
-    [-1.4, -5.6, 1.4],
-    [-6, 0.4, 1.5],
-    [-1, 6.4, 1.6],
-    [7.4, 4, 1.7],
+    [0, 0.4, 2.2],
+    [3.8, -1.6, 1.2],
+    [1.4, -5.4, 1.4],
+    [-4.6, -4.6, 1.3],
+    [-6.8, 1.4, 1.7],
+    [-2.4, 6.6, 1.3],
+    [4.8, 6.8, 1.5],
+    [9.4, 1.4, 1.9],
   ],
-  runs: [[0, 1, 2, 3, 4, 5]],
+  runs: [[0, 1, 2, 3, 4, 5, 6, 7]],
 };
 const CAPE: Cape = {
   hem: 153,
   wide: { front: 44, side: 40 },
   gap: [0.12, 0.26],
   underArms: true,
-  sign: { of: SPIRAL, at: [0.06, 132], size: 1.4, onBack: true },
+  sign: { of: SPIRAL, at: [0.06, 132], size: 1.2, onBack: true },
 };
 const DIADEM: Diadem = {
   head: "shadopus",

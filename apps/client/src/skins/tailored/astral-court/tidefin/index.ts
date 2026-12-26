@@ -65,8 +65,12 @@ export const TIDEFIN: TailoredCostume = {
               false,
             ),
             sewnOn: (kit, on) =>
-              wrapped(on, dir) + sash(kit, on) + bladeStrap(dir, EDGE),
-            sign: { of: WAVE, at: [0.34, 130], size: 0.95 },
+              wrapped(on, dir) + sash(kit, on) + bladeStrap(dir, EDGE, INK),
+            // In profile the strap lies over it.
+            sign:
+              dir === "left"
+                ? undefined
+                : { of: WAVE, at: [0.4, 132], size: 0.8 },
           }),
       },
       flame: { keep: "", over: (k) => diadem(k, dir, DIADEM) },

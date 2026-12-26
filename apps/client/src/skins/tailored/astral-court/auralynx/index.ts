@@ -56,7 +56,7 @@ export const AURALYNX: TailoredCostume = {
           cut: dir === "up" ? WHOLE : SPLIT,
           edges: EDGES[dir],
           armholes: true,
-          sign: { of: SHIELD, at: [0, 133.6], size: 0.98 },
+          sign: { of: SHIELD, at: [0, 132.4], size: 0.88 },
         }) +
         standCollar(k, dir, {
           cloth: VELVET,

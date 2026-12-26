@@ -23,18 +23,21 @@ const JERKIN: Cut = {
   on,
   hem: 158,
 };
-/** A sprig: one stem, a leaf on each side, a bud. */
+/** A young twig, bent: three leaves off it, each at its own height. */
 const SPRIG: Constellation = {
   dots: [
-    [0, 9, 1.4],
-    [0, 1.6, 1.4],
-    [-6, -3, 1.8],
-    [6, -3, 1.8],
-    [0, -8.4, 2.1],
+    [-6.4, 8.6, 1.3],
+    [-2.6, 3.4, 1.5],
+    [4.6, 3.8, 2],
+    [-0.8, -1.8, 1.3],
+    [-7.6, -4, 1.8],
+    [3.4, -6.4, 1.4],
+    [8.4, -9.4, 2.2],
   ],
   runs: [
-    [0, 1, 4],
-    [2, 1, 3],
+    [0, 1, 3, 5, 6],
+    [1, 2],
+    [3, 4],
   ],
 };
 const DIADEM: Diadem = {
@@ -66,7 +69,7 @@ export const PANGROVE: TailoredCostume = {
           edge: EDGE.base,
         }),
     },
-    // Over what grows on its head, which stands behind the brow.
-    flame: { over: (k) => diadem(k, dir, DIADEM) },
+    // Its ears lie over the ends of the band.
+    head: { over: (k) => diadem(k, dir, DIADEM) },
   }),
 };

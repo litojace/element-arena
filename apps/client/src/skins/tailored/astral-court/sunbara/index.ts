@@ -57,7 +57,7 @@ const PARTS: Record<RedesignView, readonly { shape: string; edge: string }[]> =
       },
     ],
   };
-/** A low rise over a level line. */
+/** A low rise over a level line, on the back: its sleeves hide the fronts. */
 const DAWN: Constellation = {
   dots: [
     [-9, 3, 1.6],
@@ -111,14 +111,7 @@ const mantle = (k: Kit, dir: RedesignView) => {
             true,
           ) +
           bound(edge, 2.8) +
-          (dir === "up" || (dir === "down" && i === 0)
-            ? ""
-            : constellation(
-                on,
-                DAWN,
-                [dir === "left" ? 0.36 : 0.5, 158.4],
-                0.95,
-              )) +
+          (dir === "up" ? constellation(on, DAWN, [0, 146], 1.5) : "") +
           headShade(k, VELVET, SHADE),
       ),
     )
@@ -151,7 +144,7 @@ const lining = (dir: RedesignView) =>
     ? flat("M84 106H116V121Q100 127 84 121Z", VELVET.deep, 0.35)
     : "";
 
-/** Sunbara "Dawn Consul": a floor-long mantle worn open, a low rise sewn on it. */
+/** Sunbara "Dawn Consul": a floor-long mantle worn open, a low rise sewn on its back. */
 export const SUNBARA: TailoredCostume = {
   ownCrest: true,
   dress: (view) => {
