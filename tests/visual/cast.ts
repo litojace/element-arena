@@ -22,11 +22,3 @@ export async function showAskedCast(page: Page) {
   if (VISUAL_CAST)
     await page.evaluate(() => import("/redesign.ts" as string).then(() => {}));
 }
-
-/** Version 1's champions and bosses in any run, for a spec about their own drawings. */
-export async function showVersionOne(page: Page) {
-  await page.evaluate(() => {
-    (window as { __redesign?: null }).__redesign = null;
-    return import("/redesign.ts" as string).then(() => {});
-  });
-}

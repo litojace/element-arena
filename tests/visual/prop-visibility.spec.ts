@@ -19,31 +19,11 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
  * beside its tail (legend-details.ts `poleInHand`).
  */
 const SHOWN = 0.6;
-/** Props that show less in a view on purpose, at least this share, and why. */
+/** Pictures that show less on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
-  // Held out in front, seen past what it has on its back: a boulder, wings.
-  "wombolder-hon-viet up sheaf": 0.35,
-  "wombolder-wa-no-kokoro up daruma": 0.45,
-  "lumoth-wa-no-kokoro up uchiwa": 0.22,
-  // In the far paw, behind the mallet in the near one.
-  "astrabun-wa-no-kokoro left dango": 0.5,
-  "astrabun-wa-no-kokoro right dango": 0.5,
-  // An arm is wound round the scroll, so its two ends show.
-  "shadopus-wa-no-kokoro down scroll": 0.5,
-  "shadopus-wa-no-kokoro left scroll": 0.5,
-  "shadopus-wa-no-kokoro right scroll": 0.5,
-  "shadopus-wa-no-kokoro up scroll": 0.5,
-  // An open umbrella as wide as the body, laid on the shoulder behind the
-  // head: its rim stands out all round. Its handle runs down behind the paw.
-  "pangrove-wa-no-kokoro down wagasa": 0.35,
-  "pangrove-wa-no-kokoro left wagasa": 0.4,
-  "pangrove-wa-no-kokoro right wagasa": 0.4,
-  "pangrove-wa-no-kokoro left wagasa-handle": 0.28,
-  "pangrove-wa-no-kokoro right wagasa-handle": 0.28,
-  "pangrove-wa-no-kokoro up wagasa-handle": 0.45,
-  // The quiver on its back: its mouth and the arrows show past the wing.
-  "halcyra-wa-no-kokoro left quiver": 0.28,
-  "halcyra-wa-no-kokoro right quiver": 0.28,
+  // A longbow as tall as the body, slung along its side: from the front
+  // its limbs show above and below the arm (37%).
+  "halcyra-wa-no-kokoro down": 0.3,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -80,10 +60,10 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "cindrake-hon-viet left bamboo",
     "terradon-hon-viet left sword",
     "coilemur-hon-viet left dan-bau",
-    "wombolder-hon-viet left sickle",
+    "wombolder-hon-viet left gui",
     "mossloth-hon-viet left scroll",
     "mystowl-stars-stripes left pole",
-    "halcyra-wa-no-kokoro left yumi",
+    "halcyra-wa-no-kokoro left bow",
     "lumoth-wa-no-kokoro left uchiwa",
     "tidefin-wa-no-kokoro down pinwheel",
     "tidefin-arirang down float",
@@ -93,7 +73,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
   ])
     expect(keys).toContain(key);
   const bad = seen
-    .filter((p) => p.shown < (LESS[`${p.key} ${p.prop}`] ?? SHOWN))
+    .filter((p) => p.shown < (LESS[p.key] ?? SHOWN))
     .map((p) => `${p.key} ${p.prop}: ${Math.round(p.shown * 100)}% shows`);
   expect(bad).toEqual([]);
 });

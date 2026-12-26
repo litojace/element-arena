@@ -19,7 +19,7 @@ import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
-import { isTailored } from "./redrawn-mythicals";
+import { isRedrawn } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 // These tests draw the 2.0 Tidefin beside version 1's.
@@ -101,6 +101,7 @@ describe("Tidefin's weapon on its back", () => {
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
     ["sky-pirates", "#dfe6ee", "the cutlass"],
     ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
+    ["wa-no-kokoro", "#ff5a4a", "the pinwheel"],
     ["hero-squad", "#c8902a", "the trident"],
   ] as const;
   it.each(RE_FORGED)(
@@ -181,8 +182,8 @@ describe("Tidefin's weapon on its back", () => {
     (skin) =>
       skin.startsWith("tidefin-") &&
       SKIN_ART[skin].onPole &&
-      // What a tailored costume holds is in the paw (tailored-props.test.ts).
-      !isTailored(skin),
+      // Its ewer is in the paw (redrawn-mythicals.test.ts).
+      !isRedrawn(skin),
   );
   it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
@@ -342,6 +343,7 @@ const SLUNG = [
   "cindrake-hero-squad",
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
+  "cindrake-wa-no-kokoro",
   "glacelle-alma-mexicana",
   "halcyra-hua-yun",
   "halcyra-neon-campus",
@@ -350,8 +352,10 @@ const SLUNG = [
   "mossloth-sun-dynasty",
   "mystowl-hero-squad",
   "mystowl-stars-stripes",
+  "mystowl-wa-no-kokoro",
   "pangrove-neon-campus",
   "pangrove-starlight-idol",
+  "pangrove-wa-no-kokoro",
   "pyranda-hero-squad",
   "pyranda-hua-yun",
   "shadopus-hero-squad",

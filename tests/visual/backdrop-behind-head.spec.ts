@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { showVersionOne } from "./cast";
+import { showAskedCast } from "./cast";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,10 +11,6 @@ import { fileURLToPath } from "node:url";
  * missing). Backdrops are placed by skins/head-fit.ts `backdropBehindHead`,
  * which marks them `data-backdrop="x y r"`. Measured in pixels: each head
  * layer drawn on its own against the marked disc.
- *
- * Both moons belong to version 1's drawings: on the 2.0 bodies the tailored
- * costumes took their place (skins/tailored/preview.ts), so this asks for
- * version 1's champions.
  */
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
@@ -26,7 +22,7 @@ test("backdrops behind the head show at least two thirds in profile", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/backdrop-page");
-  await showVersionOne(page);
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   const found: { key: string; hidden: number }[] = await page.evaluate(
