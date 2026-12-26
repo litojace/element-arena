@@ -14,6 +14,7 @@ import {
   cast,
   castUltimate,
   clearLane,
+  drawnFacings,
   FPS,
   onPage,
   openMatch,
@@ -22,6 +23,7 @@ import {
   step,
   type Seat,
 } from "./stage";
+import { expectSteadyFacing } from "./facing-check";
 
 const OUT = resolve(process.env.OUT ?? "effect-clip");
 const [KIND, ID] = (process.env.PIECE ?? "entrance:rainbow-entrance").split(
@@ -90,6 +92,7 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
   mkdirSync(frames, { recursive: true });
   const places: unknown[] = [];
   const snaps: unknown[] = [];
+  const facings: Record<string, (string | undefined)[]> = {};
   const start = Math.round(LEAD_IN * FPS);
   for (let f = 0; f < SECONDS * FPS; f++) {
     // An aura is there all along: nothing starts it.
@@ -100,6 +103,8 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
     await step(page);
     snaps.push(await page.evaluate(() => (window as any).__arena.snapshot()));
     places.push(await onPage(page, "me"));
+    for (const [id, way] of Object.entries(await drawnFacings(page)))
+      (facings[id] ??= []).push(way);
     await page.screenshot({
       path: join(frames, `${String(f).padStart(4, "0")}.png`),
       animations: "allow",
@@ -107,5 +112,8 @@ test(`clip: ${KIND} ${ID} on ${COURT}`, async ({ browser }) => {
   }
   writeFileSync(join(OUT, "places.json"), JSON.stringify(places));
   writeFileSync(join(OUT, "round.json"), JSON.stringify({ tick: FPS, snaps }));
+  writeFileSync(join(OUT, "facings.json"), JSON.stringify(facings));
   await page.context().close();
+  // Who casts may turn to its target and back; anyone else stands steady.
+  if (KIND !== "ultimate") expectSteadyFacing(facings, FPS);
 });
