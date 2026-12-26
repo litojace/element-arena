@@ -40,8 +40,8 @@ describe("the website's skin thumbnails", () => {
   // too wide for it: the room beside the fighter (156 of the canvas's units)
   // over the scene's half width and 2 of air, at 2.1 px a unit.
   it.each([
-    ["voltkit-nova-vanguard", 110],
-    ["voltkit-sky-pirates", 105],
+    ["voltkit-nova-vanguard", 146],
+    ["voltkit-sky-pirates", 146],
   ])("keep the fighter's size in %s, whose stage zooms out", (name, half) => {
     const zoom = 156 / ((half + 2) * 2.1);
     expect(zoom).toBeLessThan(0.78);

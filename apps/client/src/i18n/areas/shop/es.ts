@@ -83,7 +83,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "Un traje de carreras con los colores de su equipo, un número que se ilumina, su propio casco y una estela de humo de llantas",
   "shop.collection.sun-dynasty.skinText":
-    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol alado",
+    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol de palacio",
   "shop.collection.wa-no-kokoro.skinText":
     "Una figura de la tradición japonesa con traje completo y los objetos de su historia, farolillos y bordados que brillan, aterrizaje en un anillo de farolillos y victoria con hanabi",
   "shop.collection.arirang.skinText":

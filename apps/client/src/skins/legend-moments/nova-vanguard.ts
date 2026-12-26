@@ -1,4 +1,4 @@
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 
 /**
@@ -58,5 +58,6 @@ export const NOVA_VANGUARD: LegendMoments = {
       }
     },
   },
+  arrive: collectionArrival("nova-vanguard"),
   win: collectionScene("nova-vanguard"),
 };

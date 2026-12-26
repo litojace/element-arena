@@ -447,6 +447,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         headBack: champion ? headBack(champion) : 0,
         standing: standing(b),
         sc,
+        hop: b.z / sc,
         now,
         dt,
         angle,

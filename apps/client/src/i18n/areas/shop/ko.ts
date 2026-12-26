@@ -82,7 +82,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
-    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 태양 피날레",
+    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 궁전의 태양 피날레",
   "shop.collection.wa-no-kokoro.skinText":
     "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 버들 불꽃놀이 피날레",
   "shop.collection.arirang.skinText":

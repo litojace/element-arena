@@ -7,6 +7,7 @@ import {
   greetWearer,
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { skinEntrance } from "../../apps/client/src/skins/legend-entrances";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
 import type { PieceSlot } from "../../apps/client/src/skins/still-piece";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
@@ -61,6 +62,9 @@ function play(
   }
   return { frames, shed };
 }
+/** A Legendary's arrival leaves its small landing in the crowd, not a burst. */
+const lands = (slot: PieceSlot, { skin }: Partial<Wearer>) =>
+  slot === "entrance" && !!skinEntrance(skin?.skin);
 const always = () => true,
   never = () => false;
 
@@ -71,12 +75,15 @@ afterEach(() => vi.restoreAllMocks());
 describe.each(SCENES)("%s %s on the Plaza", (slot, _id, worn) => {
   it("plays whole near you, and stays out of the crowd", () => {
     // 1.15 s in: its burst has gone out, and every scene is still on.
-    const [standing, crowd, near] = [
-      play("standing", worn, never),
-      play(slot, worn, never),
-      play(slot, worn, always),
-    ].map(({ frames }) => frames[23].length);
-    expect(crowd).toBeLessThanOrEqual(standing * 1.1);
+    const plays = [
+        play("standing", worn, never),
+        play(slot, worn, never),
+        play(slot, worn, always),
+      ].map(({ frames }) => frames.map((calls) => calls.length)),
+      [standing, crowd, near] = plays.map((calls) => calls[23]);
+    if (lands(slot, worn))
+      expect(Math.max(...plays[1])).toBeGreaterThan(Math.max(...plays[0]));
+    else expect(crowd).toBeLessThanOrEqual(standing * 1.1);
     expect(near).toBeGreaterThan(crowd * 1.2);
   });
 
@@ -93,7 +100,7 @@ describe.each(SCENES)("%s %s on the Plaza", (slot, _id, worn) => {
 });
 
 describe("a skin in the Plaza's crowd", () => {
-  it.each(SCENES.filter(([, , { skin }]) => skin))(
+  it.each(SCENES.filter(([slot, , worn]) => worn.skin && !lands(slot, worn)))(
     "%s %s still bursts",
     (slot, _id, worn) => {
       const rest = Math.max(...play("standing", worn, never).shed),

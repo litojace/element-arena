@@ -72,6 +72,13 @@ describe("a skin's own scene in the Wardrobe", () => {
     expect(body).toContain("2 owned");
   });
 
+  it("holds a Legendary skin's entrance the same way", () => {
+    const { body } = parts(data(), { slot: "entrance" });
+    expect(none(body)).toContain("Sky-cannon entrance");
+    expect(none(body)).toContain(`data-cosmetic="own-entrance:${PIRATE}"`);
+    expect(body).not.toContain("No entrance");
+  });
+
   it("is still there, and yours, while a piece picked takes its place", () => {
     const { body } = parts(data("winter-victory"));
     expect(none(body)).toContain("Sky-ship victory");
@@ -100,7 +107,10 @@ describe("a skin's own scene in the Wardrobe", () => {
   });
 
   it("leaves every other slot and skin as it was", () => {
-    const { body } = parts(data(), { slot: "entrance" });
+    const { body } = parts(data(), {
+      slot: "entrance",
+      tryOn: { champion: "voltkit-snowcap" },
+    });
     expect(none(body)).toContain("No entrance");
     expect(ownSceneIn("aura", PIRATE)).toBeUndefined();
     expect(ownSceneIn("champion", PIRATE)).toBeUndefined();
@@ -126,8 +136,9 @@ describe("a skin's own scene in the Wardrobe", () => {
       const names = Object.entries(words)
         .filter(([key]) => key.startsWith("fighters.scene."))
         .map(([, name]) => name);
-      expect(names).toHaveLength(13);
-      expect(new Set(names).size).toBe(13);
+      // Two Mythicals and nine Legendary collections, two each.
+      expect(names).toHaveLength(22);
+      expect(new Set(names).size).toBe(22);
       const shop = readFileSync(
         `apps/client/src/i18n/areas/shop/${lang === "zh" ? "zh-Hans" : lang}.ts`,
         "utf8",
