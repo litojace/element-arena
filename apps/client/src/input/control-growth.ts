@@ -25,27 +25,20 @@ export const PHONE_CONTROLS: ControlGrowth = {
 /** The short side (CSS px) growth starts from: over every phone's (440 at most on an iPhone). */
 const PHONE_SHORT = 480;
 /**
- * The short side it stops at, between an 11 and a 13-inch iPad's: there the
- * farthest buttons are as far as a thumb reaches, and a hand grows no more
- * with the screen.
+ * What a screen gets at each short side (CSS px), with a straight line between
+ * two: nothing over a phone's up to PHONE_SHORT, then an open fold's, then a
+ * tablet's, where it stops, for a hand grows no more with the screen. A fold
+ * has its own numbers: as many px as a small tablet, but its glass is only
+ * some 150 mm wide, and both hands' controls share it. The limit is the
+ * thumb: docs/mobile-combat-layout.md, "Bigger screens", has the reach in mm.
  */
-const LARGE_SHORT = 900;
-/**
- * What the largest screen gets. The limit is the thumb, not the screen:
- * docs/mobile-combat-layout.md, "Bigger screens", has the reach in mm.
- */
-const LARGE_CONTROLS: ControlGrowth = {
-  size: 1.22,
-  gap: 1.6,
-  lift: 64,
-  inset: 4,
-};
-/**
- * How much of the growth is left where a boss puts its own two buttons on the
- * pad: they stand outside every other, so a pad grown in full would push them
- * past a thumb's reach.
- */
-const PAIR_SHARE = 0.5;
+const GROWTH_STOPS: readonly { short: number; growth: ControlGrowth }[] = [
+  { short: PHONE_SHORT, growth: PHONE_CONTROLS },
+  { short: 700, growth: { size: 1.22, gap: 1, lift: 50, inset: 14 } },
+  { short: 744, growth: { size: 1.35, gap: 1.1, lift: 88, inset: 30 } },
+];
+/** The short side (CSS px) the Plaza's controls stop growing at. */
+const PLAZA_LARGE_SHORT = 900;
 /**
  * How far a screen `width` by `height` (CSS px) is from a phone's controls (0)
  * to the largest screen's (1), by its short side. For a screen whose two ends
@@ -56,27 +49,40 @@ export const controlShare = (width: number, height: number) =>
     0,
     Math.min(
       1,
-      (Math.min(width, height) - PHONE_SHORT) / (LARGE_SHORT - PHONE_SHORT),
+      (Math.min(width, height) - PHONE_SHORT) /
+        (PLAZA_LARGE_SHORT - PHONE_SHORT),
     ),
   );
-/**
- * The growth for a screen `width` by `height` (CSS px): a straight line in
- * its short side, so there is no jump at any size and no device to name. A
- * narrow Split View has a phone's short side, and gets a phone's controls.
- * `pair`: a boss's two buttons are on the pad.
- */
-export function controlGrowth(
-  width: number,
-  height: number,
-  pair = false,
+/** `share` of the way from one growth to another. */
+function between(
+  from: ControlGrowth,
+  to: ControlGrowth,
+  share: number,
 ): ControlGrowth {
-  const share = (pair ? PAIR_SHARE : 1) * controlShare(width, height);
   const at = (key: keyof ControlGrowth) =>
-    PHONE_CONTROLS[key] + (LARGE_CONTROLS[key] - PHONE_CONTROLS[key]) * share;
+    from[key] + (to[key] - from[key]) * share;
   return {
     size: at("size"),
     gap: at("gap"),
     lift: at("lift"),
     inset: at("inset"),
   };
+}
+/**
+ * The growth for a screen `width` by `height` (CSS px), from its short side
+ * alone: no jump at any size and no device to name. A narrow Split View has a
+ * phone's short side, and gets a phone's controls.
+ */
+export function controlGrowth(width: number, height: number): ControlGrowth {
+  const short = Math.min(width, height),
+    next = GROWTH_STOPS.findIndex((stop) => short < stop.short);
+  if (next === 0) return PHONE_CONTROLS;
+  if (next < 0) return GROWTH_STOPS[GROWTH_STOPS.length - 1].growth;
+  const from = GROWTH_STOPS[next - 1],
+    to = GROWTH_STOPS[next];
+  return between(
+    from.growth,
+    to.growth,
+    (short - from.short) / (to.short - from.short),
+  );
 }

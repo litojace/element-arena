@@ -24,6 +24,7 @@ const SCREENS = [
   { name: "a Galaxy Fold", width: 829, height: 690 },
   { name: "an iPad mini", width: 1133, height: 744 },
   { name: "an iPad 11", width: 1210, height: 834 },
+  { name: "a 10-inch Android tablet", width: 1280, height: 800 },
   { name: "an iPad 13", width: 1376, height: 1032 },
 ];
 
@@ -126,6 +127,8 @@ function expectClear(at: Measured, screen: { width: number; height: number }) {
 }
 const width = (at: Measured, name: string) =>
   at.controls.find((c) => c.name === name)!.width;
+const leftOf = (at: Measured, name: string) =>
+  at.controls.find((c) => c.name === name)!.x;
 
 for (const kind of ["duel", "prismatail"] as const)
   test(`bigger screens get bigger, spread controls in a fight, laid out again as the screen changes (${kind})`, async ({
@@ -157,12 +160,15 @@ for (const kind of ["duel", "prismatail"] as const)
       // opened, then each larger screen, then the phone again.
       for (const screen of [SCREENS[1], SCREENS[0], ...SCREENS.slice(2)]) {
         await page.setViewportSize(screen);
+        // Laid out again: the basic attack moves with the screen's side (its
+        // size stops growing at a tablet's).
         await expect
-          .poll(async () => width(await measure(page), "attack"))
-          .toBeGreaterThan(width(last, "attack"));
+          .poll(async () => leftOf(await measure(page), "attack"))
+          .not.toBe(leftOf(last, "attack"));
         const now = await settled(page);
         expectClear(now, screen);
-        for (const name of ["joystick", "0", "3", "dash", "jump"])
+        expect(width(now, "attack")).toBeGreaterThan(width(phone, "attack"));
+        for (const name of ["joystick", "attack", "0", "3", "dash", "jump"])
           expect(width(now, name), name).toBeGreaterThanOrEqual(
             width(last, name),
           );

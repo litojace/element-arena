@@ -40,7 +40,7 @@ const layoutOn = (
     Math.max(180, room.height - 64),
     controlPreferences({ buttonSize, joystickSize }),
     COMBAT_LAYOUT,
-    controlGrowth(s.width, s.height, pair),
+    controlGrowth(s.width, s.height),
     pair,
   );
 };
@@ -52,24 +52,25 @@ const rounded = (value: unknown) =>
   );
 /**
  * Screens bigger than a phone: width, height and bottom safe area (CSS px),
- * CSS px per inch, and how far Turn mirror was (mm) before they got bigger
- * controls.
+ * CSS px per inch, and a skill's size (px) until 25 Dec 2026, when the owner
+ * found an iPad's buttons small and hard against the right edge.
  */
 const BIG = (
   [
-    ["Pixel Fold, open", 841, 701, 0, 144.8, 56.1],
-    ["Galaxy Fold, open", 829, 690, 0, 142.5, 56.1],
-    ["iPad mini", 1133, 744, 20, 163, 49.9],
-    ["iPad 11", 1210, 834, 20, 132, 61.6],
-    ["iPad 13", 1376, 1032, 20, 132, 61.6],
+    ["Pixel Fold, open", 841, 701, 0, 144.8, 71.3],
+    ["Galaxy Fold, open", 829, 690, 0, 142.5, 70.9],
+    ["iPad mini", 1133, 744, 20, 163, 72.7],
+    ["Android tablet 10", 1280, 800, 0, 149, 74.6],
+    ["iPad 11", 1194, 834, 20, 132, 76],
+    ["iPad 13", 1376, 1032, 20, 132, 78],
   ] as const
-).map(([name, width, height, bottom, ppi, turnBefore]) => ({
+).map(([name, width, height, bottom, ppi, skillBefore]) => ({
   name,
   width,
   height,
   bottom,
   ppi,
-  turnBefore,
+  skillBefore,
   side: 0,
 }));
 type Circle = { x: number; y: number; size: number };
@@ -89,26 +90,37 @@ const pairOf = ({ context: c }: Layout) => ({
     size: c.size,
   },
 });
+/** A thumb's base is this far outside the glass (mm, an estimate). */
+const THUMB_BASE = 22;
+/** How far from its base a thumb goes: 100 mm on average, less one spread. */
+const THUMB_REACH = 90;
+/** CSS px on `screen` in mm. */
+const mm = (px: number, screen: (typeof BIG)[number]) =>
+  (px * 25.4) / screen.ppi;
+/** From the glass's right edge to a button's middle (px). */
+const fromEdge = (
+  layout: Layout,
+  button: Circle,
+  screen: (typeof BIG)[number],
+) =>
+  layout.width +
+  16 +
+  controlGrowth(screen.width, screen.height).inset -
+  button.x;
 /**
- * How far a button is (mm) from the glass's edge level with the basic
- * attack's foot, where the hand holds the device
- * (docs/mobile-combat-layout.md, "Bigger screens").
+ * How far a button's middle is (mm) from the base of a thumb level with the
+ * basic attack, where it rests (docs/mobile-combat-layout.md, "Bigger
+ * screens").
  */
 const reach = (
   layout: Layout,
   button: Circle,
   screen: (typeof BIG)[number],
-  pair: boolean,
 ) => {
-  const { inset } = controlGrowth(screen.width, screen.height, pair),
-    basic = layout.targets.find((t) => t.action === "attack")!;
-  return (
-    (Math.hypot(
-      layout.width + 16 + inset - button.x,
-      basic.y + basic.size / 2 - button.y,
-    ) *
-      25.4) /
-    screen.ppi
+  const basic = layout.targets.find((t) => t.action === "attack")!;
+  return Math.hypot(
+    mm(fromEdge(layout, button, screen), screen) + THUMB_BASE,
+    mm(basic.y - button.y, screen),
   );
 };
 const SETTINGS = [
@@ -162,10 +174,11 @@ describe("a bigger screen's controls", () => {
       const now = controlGrowth(1400, short);
       for (const key of ["size", "gap", "lift", "inset"] as const) {
         expect(now[key]).toBeGreaterThanOrEqual(last[key]);
-        expect(now[key] - last[key]).toBeLessThan(0.2);
+        // Less than a pixel a pixel, for the two measured in them.
+        expect(now[key] - last[key]).toBeLessThan(
+          key === "size" || key === "gap" ? 0.01 : 1,
+        );
       }
-      // The gaps grow more than the buttons.
-      expect(now.gap).toBeGreaterThanOrEqual(now.size);
       last = now;
     }
     expect(controlGrowth(3000, 2000)).toEqual(controlGrowth(1376, 1032));
@@ -230,10 +243,17 @@ describe("a bigger screen's controls", () => {
         expect(top).toBeGreaterThan(110);
       });
   for (const screen of BIG)
-    it(`stay in a small hand's reach: ${screen.name}`, () => {
-      const layout = layoutOn(screen);
+    it(`are clearly bigger than they were, in from the edge and in a thumb's reach: ${screen.name}`, () => {
+      const layout = layoutOn(screen),
+        [skill] = layout.targets,
+        basic = layout.targets.find((t) => t.action === "attack")!;
+      expect(skill.size / screen.skillBefore).toBeGreaterThan(1.08);
+      // The basic attack's own edge: about 4 to 5 mm in until then.
+      expect(
+        mm(fromEdge(layout, basic, screen) - basic.size / 2, screen),
+      ).toBeGreaterThan(6);
       for (const t of [...layout.targets, layout.aim])
-        expect(reach(layout, t, screen, false)).toBeLessThan(60);
+        expect(reach(layout, t, screen)).toBeLessThan(THUMB_REACH);
     });
 });
 
@@ -265,23 +285,27 @@ describe("a boss's two buttons on a phone", () => {
 
 describe("a boss's two buttons on a bigger screen", () => {
   for (const screen of BIG) {
-    it(`are in reach, and no farther than they were: ${screen.name}`, () => {
+    it(`are in reach, with every other button where it always is: ${screen.name}`, () => {
       const layout = layoutOn(screen, 1, 1, true),
         { away, turn } = pairOf(layout);
       expect(layout.context.shape).toBe("arc");
-      for (const t of [...layout.targets, layout.aim, away])
-        expect(reach(layout, t, screen, true)).toBeLessThan(60);
-      expect(reach(layout, turn, screen, true)).toBeLessThan(screen.turnBefore);
+      // The same pad in every fight, so a hand learns it once.
+      const { targets, aim } = layoutOn(screen);
+      expect(layout.targets).toEqual(targets);
+      expect(layout.aim).toEqual(aim);
+      for (const b of [away, turn])
+        expect(reach(layout, b, screen)).toBeLessThan(THUMB_REACH);
     });
     for (const [button, stick] of SETTINGS)
       it(`are clear of every button and the HUD: ${screen.name}, button ${button}, stick ${stick}`, () => {
         const layout = layoutOn(screen, button, stick, true),
           { away, turn } = pairOf(layout),
-          { lift } = controlGrowth(screen.width, screen.height, true);
+          { lift } = controlGrowth(screen.width, screen.height);
         expect(away.size).toBeGreaterThanOrEqual(44);
         expect(gap(away, turn)).toBeGreaterThan(20);
         for (const t of [...layout.targets, layout.aim])
-          for (const b of [away, turn]) expect(gap(b, t)).toBeGreaterThan(12);
+          for (const b of [away, turn])
+            expect(gap(b, t)).toBeGreaterThan(MIN_GAP);
         const top =
           screen.height -
           screen.bottom -
