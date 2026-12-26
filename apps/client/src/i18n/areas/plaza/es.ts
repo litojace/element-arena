@@ -215,9 +215,6 @@ const lines: Lines<typeof plaza> = {
   "plaza.map.go": "Ir",
   "plaza.map.goTo": "Ir a {place}",
   "plaza.map.walking": "Caminando a {place}",
-  "plaza.gift.hintTitle": "Cajas de regalo:",
-  "plaza.gift.hintFeed":
-    "{title} lanza una para los jugadores cerca de ti. ¡Ganas monedas cuando atrapan sus orbes!",
   "plaza.gift.hintToast":
     "Lanza cajas de regalo a los jugadores cerca de ti: ¡ganas monedas cuando atrapan los orbes!",
   "plaza.gift.none":

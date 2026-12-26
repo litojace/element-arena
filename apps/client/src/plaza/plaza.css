@@ -267,10 +267,11 @@
     opacity: 0;
   }
 }
+/* (As far over the Dash and Jump row as on a phone, wherever that stands.) */
 .plaza-layer .pz-runcard {
   position: absolute;
   left: 50%;
-  bottom: 120px;
+  bottom: calc(120px + var(--pz-lift, 0px));
   transform: translateX(-50%);
   display: flex;
   gap: 0.9em;
@@ -410,8 +411,8 @@
 }
 .plaza-layer .pz-actions {
   position: absolute;
-  right: var(--hud-x-r);
-  bottom: var(--hud-y-b);
+  right: var(--pz-right);
+  bottom: var(--pz-bottom);
   display: flex;
   gap: var(--hud-gap);
   align-items: flex-end;
@@ -799,9 +800,9 @@
 .plaza-layer.phone .pz-left,
 .plaza-layer.coarse.screen.phone .pz-left {
   left: auto;
-  right: var(--hud-x-r);
+  right: var(--pz-right);
   top: auto;
-  bottom: calc(var(--hud-y-b) + var(--pz-jump) + var(--hud-gap));
+  bottom: calc(var(--pz-bottom) + var(--pz-jump) + var(--hud-gap));
   flex-direction: row;
 }
 .plaza-layer.phone .pz-round {
@@ -813,7 +814,7 @@
   font-size: calc(10px * var(--text-scale, 1));
 }
 .plaza-layer.phone .pz-runcard {
-  bottom: 90px;
+  bottom: calc(90px + var(--pz-lift, 0px));
   font-size: calc(11px * var(--text-scale, 1));
 }
 .plaza-layer.phone .pz-wheel {
@@ -854,6 +855,14 @@
     max-width: calc(
       100vw - 2 * (max(14px, var(--safe-right, 0px)) + 164px + 8px)
     );
+  }
+}
+/* Tablets and open folds: under that row, which stands higher there
+   (--pz-lift), in the HUD's own frame. 24px up, a long toast of two lines
+   ran into Dash on an open fold (tests/visual/plaza-control-place.spec.ts). */
+@media (min-height: 501px) and (pointer: coarse) {
+  body.hub-plaza #toast {
+    bottom: max(14px, var(--safe-bottom, 0px));
   }
 }
 /* The Shop open over the Plaza (screens/fitting-room.ts sets the class):
@@ -904,6 +913,12 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   --hud-x-l: max(0px, 14px - var(--safe-left, 0px));
   --hud-x-r: max(0px, 14px - var(--safe-right, 0px));
   --hud-y-b: max(0px, 14px - var(--safe-bottom, 0px));
+  /* Where the right thumb's buttons stand (Dash and Jump; Cast, Reel and
+     Hold): that corner on a phone and a computer; on a tablet or an open
+     fold further in and higher, where a fight's basic attack is
+     (--pz-inset, --pz-lift: plaza-screen-size.ts). */
+  --pz-right: calc(var(--hud-x-r) + var(--pz-inset, 0px));
+  --pz-bottom: calc(var(--hud-y-b) + var(--pz-lift, 0px));
   --hud-gap: 12px;
   /* The row under the header: under the player card (--hub-card-h). */
   --hud-row2: calc(
@@ -1603,8 +1618,8 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-fish-side {
   position: absolute;
-  right: var(--hud-x-r);
-  bottom: calc(var(--hud-y-b) + 6.8em);
+  right: var(--pz-right);
+  bottom: calc(var(--pz-bottom) + 6.8em);
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -1672,8 +1687,8 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-fish-act {
   position: absolute;
-  right: var(--hud-x-r);
-  bottom: var(--hud-y-b);
+  right: var(--pz-right);
+  bottom: var(--pz-bottom);
   width: 6em;
   height: 6em;
   display: grid;
@@ -2647,7 +2662,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   font-size: calc((17px + 5.7px * var(--pz-grow, 0)) * var(--text-scale, 1));
 }
 .plaza-layer:is(.phone, .coarse) .pz-fish-side {
-  bottom: calc(var(--hud-y-b) + var(--pz-cast) + var(--hud-gap));
+  bottom: calc(var(--pz-bottom) + var(--pz-cast) + var(--hud-gap));
 }
 /* Tablets: the round buttons (Map, gift boxes, Album; today and Book) small
    beside them, 56 (71), their words still 11 px. */

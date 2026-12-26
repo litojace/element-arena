@@ -61,6 +61,7 @@ import {
   ring,
   tag,
 } from "../ui/components";
+import { deleteAccountForm } from "./delete-account-form";
 import { mastery } from "./roster-view";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
@@ -161,9 +162,6 @@ export const profileView = (): ProfileView => ({
   avatarBusy: null,
   avatarStatus: "",
 });
-
-/** What a player types to delete their account. */
-export const DELETE_WORD = "DELETE";
 
 /**
  * When you can next change your name: null when you can now (or before the
@@ -459,11 +457,12 @@ function deleteRow(d: ProfileData, view: ProfileView) {
   const what = d.guest
     ? t("players.delete.guest")
     : t("players.delete.account");
-  // A store purchase goes with the account: said before it is typed away.
-  const lost = founderState().status?.owned
-    ? `<p class="ui-note pf-delete-purchases" role="alert">${esc(t("players.delete.purchases"))}</p>`
-    : "";
-  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)}</p>${lost}<label class="pf-delete-label"><span>${t("players.delete.type", { word: `<b>${DELETE_WORD}</b>` })}</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("players.delete.type", { word: DELETE_WORD })}"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>${t("players.delete.forever")}</span></button></span></form>`;
+  const form = deleteAccountForm({
+    what,
+    purchases: !!founderState().status?.owned,
+    open: view.deleting,
+    busy: view.deleteBusy,
+  });
   return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
 
