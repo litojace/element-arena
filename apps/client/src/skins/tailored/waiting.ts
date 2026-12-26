@@ -1,4 +1,5 @@
 import { COILEMUR } from "./costumes/coilemur";
+import { MOSSLOTH } from "./costumes/mossloth";
 import { WOMBOLDER } from "./costumes/wombolder";
 import { CRESCENT_VESSEL } from "./goldmend/duskveil";
 import { LUMEN_RELIC } from "./goldmend/lumoth";
@@ -27,6 +28,7 @@ export const WAITING: Readonly<Record<string, TailoredCostume>> = {
   "duskveil-goldmend": CRESCENT_VESSEL,
   "coilemur-hon-viet": COILEMUR,
   "wombolder-hon-viet": WOMBOLDER,
+  "mossloth-hon-viet": MOSSLOTH,
 };
 
 /** For a review and the tests: puts them on, as the game will. */
