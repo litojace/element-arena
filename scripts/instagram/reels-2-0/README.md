@@ -131,7 +131,8 @@ number of seeds, and write down the one you choose.
 Tidelotl spends seconds under water. Nobody fires at it there, and that time
 does not count as one without a basic; its gills hide who stands beside it
 (`BODIES` in `standing.ts`). A bait's `run` goes all the way, so that the dive
-lands where the script says.
+lands where the script says. As it bursts up, everybody stands below it or well
+to its side: the game thins the water in front of a raider, and it flickers.
 
 ## One thing at a time
 

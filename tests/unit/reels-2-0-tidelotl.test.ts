@@ -7,7 +7,7 @@ import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 
 describe("tidelotl-island", () => {
   const scene = SCENES["tidelotl-island"];
-  const { snaps, blows } = play("tidelotl-island", scene.seed!);
+  const { snaps, blows, where } = play("tidelotl-island", scene.seed!);
   const shots = snaps.map((wire) => unpackSnapshot(wire));
 
   it("has nobody fire at a boss under water", () => {
@@ -32,5 +32,24 @@ describe("tidelotl-island", () => {
   it("strands it on the sand, where the bait led it", () => {
     const landed = shots[scene.warm + Math.round((blows[1] + 0.2) * 30)];
     expect(landed.raid!.exposedUntil).toBeGreaterThan(landed.time);
+  });
+
+  // The game thins the water where it would hide a raider: it flickers.
+  it("has nobody behind the water as it comes up", () => {
+    const WATER = { side: 160, up: 300, down: 10 };
+    const hidden = blows.flatMap((blow) => {
+      const from = scene.warm + Math.round(blow * 30);
+      return where.slice(from, from + 20).flatMap((all) => {
+        const boss = all.find((one) => one.boss)!;
+        return all.filter(
+          (one) =>
+            !one.boss &&
+            Math.abs(one.x - boss.x) < WATER.side &&
+            one.y < boss.y + WATER.down &&
+            one.y > boss.y - WATER.up,
+        );
+      });
+    });
+    expect(hidden).toEqual([]);
   });
 });
