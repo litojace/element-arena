@@ -97,11 +97,7 @@ function crackRound(
   alpha: number,
 ) {
   if (k <= 0 || alpha <= 0) return;
-  const n = 26,
-    // How many bends it is past, and how far on its way to the next.
-    run = n * Math.min(1, k),
-    past = Math.ceil(run) - 1,
-    on = run - past;
+  const n = 26;
   for (const way of [1, -1]) {
     const bend = (i: number) => {
         const a = BACK + way * (i / n) * Math.PI,
@@ -109,13 +105,11 @@ function crackRound(
           jag = hash(i * 1.7 + (i % n ? way : 0));
         return onRing(x, y, r * (0.985 - 0.045 * jag), a);
       },
-      from = bend(past),
-      to = bend(past + 1),
-      end = {
-        x: from.x + (to.x - from.x) * on,
-        y: from.y + (to.y - from.y) * on,
-      },
-      pts = [...Array.from({ length: past + 1 }, (_, i) => bend(i)), end];
+      pts = runOn(
+        Array.from({ length: n + 1 }, (_, i) => bend(i)),
+        k,
+      ),
+      end = pts.at(-1)!;
     for (const [wide, tone, shown] of [
       [9, INK, 0.75],
       [4.5, mixColour(color, WHITE, 0.45), 1],
@@ -223,9 +217,14 @@ function stretched(g: G, s: Standing, alpha: number) {
   );
 }
 
+/** Seen from its edge, narrower than this (px), a pane is not there at all... */
+const EDGE_ON = 8,
+  /** ...and from this wide it is all there. */
+  FACING = 22;
 /** A thin pane between two points: clear, with light sliding over it. */
-function pane(fx: Fx, a: Standing, b: Standing, slide: number, alpha: number) {
-  const low = Math.min(a.high, b.high);
+function pane(fx: Fx, a: Standing, b: Standing, slide: number, shown: number) {
+  const low = Math.min(a.high, b.high),
+    alpha = shown * smoothstep(EDGE_ON, FACING, Math.abs(a.x - b.x));
   if (low < 12 || alpha <= 0) return;
   const [l, r] = a.x <= b.x ? [a, b] : [b, a],
     g = fx.stand((a.y + b.y) / 2 - 1),
@@ -288,8 +287,13 @@ function furrows(
     );
     // A roll of broken floor pushed along in front of it.
     for (let i = 0; i < (lavish ? 3 : 1); i++) {
-      const s = side(r - 9 - 5 * hash(p.i + i), (lavish ? i - 1 : 0) * w * 0.9),
-        size = 3 + 2.5 * hash(p.i * 3 + i);
+      // No two alike or in one line: rubble, never a string of beads.
+      const n = p.i * 3 + i,
+        s = side(
+          r - 5 - 17 * hash(n * 2.3),
+          ((lavish ? i - 1 : 0) + 0.8 * (hash(n * 4.1) - 0.5)) * w,
+        ),
+        size = 1.8 + 4.4 * hash(n * 1.9) ** 2;
       g.fillStyle(INK, 0.75 * alpha).fillEllipse(
         s.x,
         s.y + 1.5,
@@ -340,23 +344,39 @@ function star(fx: Fx, at: Pt, r: number) {
   );
 }
 
-/** Dark cracks through a point about to break. */
-function cracked(fx: Fx, s: Standing, k: number) {
-  if (k <= 0) return;
+/** A line as far as it has run: `k` of its bends, 0 to 1. */
+export function runOn(line: Pt[], k: number): Pt[] {
+  const run = (line.length - 1) * Math.min(1, k),
+    past = Math.max(0, Math.ceil(run) - 1),
+    from = line[past],
+    to = line[past + 1],
+    on = run - past;
+  return [
+    ...line.slice(0, past + 1),
+    { x: from.x + (to.x - from.x) * on, y: from.y + (to.y - from.y) * on },
+  ];
+}
+
+/** Dark cracks that run up through a point about to break. */
+function cracked(fx: Fx, s: Standing, k: number, alpha = 1) {
+  if (k <= 0 || alpha <= 0) return;
   const at = (u: number, v: number): Pt => ({
     x: s.x + u * s.wide + s.lean * v,
     y: s.y - s.high * v,
   });
   fx.stand(s.y)
-    .lineStyle(1.8, INK, 0.9)
+    .lineStyle(1.8, INK, 0.9 * alpha)
     .strokePoints(
-      [
-        at(-0.7, 0.2),
-        at(-0.1, 0.2 + 0.12 * k),
-        at(0.15, 0.2 + 0.3 * k),
-        at(-0.2, 0.2 + 0.42 * k),
-        at(0.4, 0.2 + 0.6 * k),
-      ],
+      runOn(
+        [
+          at(-0.7, 0.2),
+          at(-0.1, 0.32),
+          at(0.15, 0.5),
+          at(-0.2, 0.62),
+          at(0.4, 0.8),
+        ],
+        k,
+      ),
       false,
     );
 }
@@ -472,14 +492,16 @@ function brokenPieces(
     return Array.from({ length: each }, (_, j) => {
       const n = p.i * 11 + j,
         out = 30 + 52 * hash(n),
-        v = (j + 0.4) / each;
+        v = (j + 0.4) / each,
+        // Its own spot on the floor, further out than the ring.
+        floor = s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4);
       return {
         name: `${p.i} ${j}/${each} ${r} ${z.color}`,
         s,
         x: s.x + s.lean * v,
-        // Its own spot on the floor, further out than the ring.
-        floor: s.y + Math.sin(p.a) * out * SQ * 0.6 + 10 * (hash(n + 2) - 0.4),
-        high: s.high * v,
+        floor,
+        // Where it was in its point, whatever floor it comes down on.
+        high: Math.max(0, s.high * v + floor - s.y),
         dx: Math.cos(p.a) * out + 26 * (hash(n + 3) - 0.5),
         // The near ones go out low: never up over a face behind them.
         up: (60 + 130 * hash(n + 5)) * (1 - 0.85 * near),
@@ -535,7 +557,7 @@ function brokenRing({ radius, ability }: Zone) {
 }
 
 /** Seconds until nothing of a point stands once it breaks. */
-const SHATTERS = 0.09;
+const SHATTERS = 0.12;
 /** Over: every point breaks, all at once. */
 function burst(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
@@ -560,16 +582,29 @@ function burst(scene: Phaser.Scene, z: Zone) {
       for (const p of RING) grow(fx, standing({ x, y, color }, r, p, 1), fade);
       return;
     }
-    // The points themselves are still there as they fly apart, and go.
-    const whole = 1 - smoothstep(0, SHATTERS, t);
-    if (whole > 0)
-      for (const p of RING)
-        grow(fx, standing({ x, y, color }, r, p, 0.5 + 0.5 * whole), whole);
+    // The points themselves, cracks and panes with them, give way to their
+    // pieces: neither goes nor comes in one frame.
+    const whole = 1 - smoothstep(SHATTERS * 0.35, SHATTERS, t),
+      apart = smoothstep(-SHATTERS * 0.1, SHATTERS * 0.6, t);
+    if (whole > 0) {
+      const ring = RING.map((p) => standing({ x, y, color }, r, p, 1));
+      ring.forEach((s, i) => {
+        grow(fx, s, whole);
+        pane(
+          fx,
+          s,
+          ring.find((o) => o.p.i === (s.p.i + 1) % POINTS)!,
+          i,
+          whole,
+        );
+        cracked(fx, s, 1, whole);
+      });
+    }
     for (const q of pieces) {
       const at = pieceAt(q, t),
         low = 1 - Math.min(1, at.high / 60);
       fx.floorSolid
-        .fillStyle(INK, 0.3 * low * fade)
+        .fillStyle(INK, 0.3 * low * fade * apart)
         .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
       const middle = q.floor - at.high - q.size * 0.4;
       if (t < at.lies)
@@ -580,7 +615,7 @@ function burst(scene: Phaser.Scene, z: Zone) {
           q.size,
           at.turn,
           q.s.tones,
-          fade,
+          fade * apart,
         );
       // Down, it is floor: under whoever stands on it.
       else

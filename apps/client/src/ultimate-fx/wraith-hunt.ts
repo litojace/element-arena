@@ -110,29 +110,52 @@ function follow(kept: Hunt, z: Zone, now: number) {
   kept.time = now;
 }
 
+/** Half how high each layer of a tear in the floor is, wide open. */
+const TEAR = { ink: 21, cold: 14, white: 9, hollow: 6.5 };
+/** How many sides a tear's outline has. */
+const SIDES = 16;
+/**
+ * The outline of a tear, `w` and `h` half its size: pointed at its two ends.
+ * Its front half comes first, from its right end to its left.
+ */
+const tearShape = (x: number, y: number, w: number, h: number): Pt[] =>
+  Array.from({ length: SIDES }, (_, i) => {
+    const a = (i / SIDES) * TAU,
+      up = Math.sin(a);
+    return {
+      x: x + Math.cos(a) * w,
+      y: y + Math.sign(up) * Math.abs(up) ** 1.7 * h,
+    };
+  });
+
 /** A tear in the floor with cold light in it, `open` 0 to 1. */
 function slit(fx: Fx, x: number, y: number, wide: number, open: number) {
   if (open <= 0.02) return;
   const g = fx.floorSolid,
-    n = 16,
-    shape = (w: number, h: number) =>
-      Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * TAU,
-          c = Math.cos(a);
-        // Pointed at its two ends, as a tear is.
-        return {
-          x: x + c * w,
-          y: y + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 1.7 * h,
-        };
-      });
-  g.fillStyle(WRAITH.ink, 0.55 * open).fillPoints(
-    shape(wide * 1.2, 21 * open),
+    lay = (color: number, alpha: number, w: number, h: number) =>
+      g
+        .fillStyle(color, alpha)
+        .fillPoints(tearShape(x, y, wide * w, h * open), true);
+  lay(WRAITH.ink, 0.55 * open, 1.2, TEAR.ink);
+  lay(WRAITH.cold, open, 1, TEAR.cold);
+  lay(0xffffff, open, 0.86, TEAR.white);
+  lay(WRAITH.hollow, open, 0.78, TEAR.hollow);
+}
+/**
+ * The near lip of that tear, over whatever goes down into it: its hem sinks
+ * behind the lip's curve, never cut off straight.
+ */
+function lip(g: Pen, x: number, y: number, wide: number, open: number) {
+  if (open <= 0.02) return;
+  const near = (w: number, h: number) =>
+      tearShape(x, y, wide * w, h * open).slice(0, SIDES / 2 + 1),
+    inner = near(0.78, TEAR.hollow).reverse();
+  g.fillStyle(WRAITH.cold, open).fillPoints(
+    [...near(1, TEAR.cold), ...inner],
     true,
   );
-  g.fillStyle(WRAITH.cold, open).fillPoints(shape(wide, 14 * open), true);
-  g.fillStyle(0xffffff, open).fillPoints(shape(wide * 0.86, 9 * open), true);
-  g.fillStyle(WRAITH.hollow, open).fillPoints(
-    shape(wide * 0.78, 6.5 * open),
+  g.fillStyle(0xffffff, open).fillPoints(
+    [...near(0.86, TEAR.white), ...inner],
     true,
   );
 }
@@ -300,6 +323,8 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   armed(fx, {
     ...{ z, p, turn: kept.turn, ring: z, blow, rear, light: bow.light },
     alpha: fx.reduced ? comesIn(seen) : 1,
+    // It comes to its hands out of the dark, with nothing of it before.
+    drawn: comesIn(t),
   });
   // Its light comes on once the hood has climbed clear of Duskveil's head.
   const clear = smoothstep(0.65, 1, up);
@@ -333,6 +358,8 @@ interface Armed {
   rear: number;
   light: number;
   alpha?: number;
+  /** How much of its scythe is there yet, 0 to 1. */
+  drawn?: number;
   /** All of it below this is in the ground. */
   floor?: number;
 }
@@ -347,7 +374,7 @@ const NEARER = 8;
 
 /** The figure and its scythe: before its prey while it sweeps past them. */
 function armed(fx: Fx, a: Armed) {
-  const { z, p, blow, rear, alpha = 1, floor } = a,
+  const { z, p, blow, rear, alpha = 1, drawn = 1, floor } = a,
     hold = scytheHeld(p, a.turn, a.ring, z.radius - 4, blow),
     pen = (depth: number): Pen =>
       floor === undefined
@@ -365,11 +392,11 @@ function armed(fx: Fx, a: Armed) {
     hold.grips,
     a.light,
     alpha,
-    front === undefined ? () => scythe(body, hold, alpha) : undefined,
+    front === undefined ? () => scythe(body, hold, alpha * drawn) : undefined,
   );
   if (front === undefined) return;
   const near = pen(front);
-  scythe(near, hold, alpha);
+  scythe(near, hold, alpha * drawn);
   wraithHands(near, p, hold.grips, alpha);
 }
 
@@ -438,13 +465,8 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       armed(fx, { ...figure, ring: z, alpha: 1 - k });
       return;
     }
-    slit(
-      fx,
-      z.x,
-      floor,
-      50,
-      smoothstep(0, 0.16, k) * (1 - smoothstep(0.76, 1, k)),
-    );
+    const open = smoothstep(0, 0.16, k) * (1 - smoothstep(0.76, 1, k));
+    slit(fx, z.x, floor, 50, open);
     // Its hem reaches for the slit first: it never hangs loose over it.
     p.long += 26 * smoothstep(0.02, 0.18, k);
     const sunk = DEEP * smoothstep(0.12, 0.88, k) ** 1.5;
@@ -454,8 +476,10 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       ...figure,
       ring: { x: z.x, y: z.y + sunk },
       blow: struck(kept, kept.age + k * seconds, bow.down),
-      floor,
+      // As deep as the tear is open, behind its near lip.
+      floor: floor + TEAR.hollow * open,
     });
+    lip(fx.stand(rear), z.x, floor, 50, open);
     fx.glow(z.x, floor - 6, 26, WRAITH.cold, 0.3 * Math.sin(Math.PI * k));
   });
 }

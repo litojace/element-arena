@@ -33,6 +33,12 @@ const PUFFS = [
   { x: 0.02, y: -0.13, r: 0.25 },
 ];
 
+/**
+ * Half how high its flat base is: under every billow's belly, however little
+ * is heaped up yet.
+ */
+const LOW = 0.13;
+
 export interface CloudLook {
   /** Half its width. */
   wide: number;
@@ -95,7 +101,7 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
         x,
         y + 0.03 * wide,
         (wide * 0.86 * spread * (0.6 + 0.4 * base) + grow) * 2,
-        (wide * 0.13 * heap * base + grow) * 2,
+        (wide * LOW * base + grow) * 2,
         30,
       );
   slab(TONE.ink, 3);

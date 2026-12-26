@@ -114,8 +114,9 @@ function lying(fx: Fx, z: Zone, cover: number) {
     snowfield(g, HERE, z, 1),
   );
 }
-function snowfield(g: G, at: Pt, z: Zone, cover: number) {
-  const r = z.radius * 0.97,
+export function snowfield(g: G, at: Pt, z: Zone, cover: number) {
+  // Out to the line of its edge: no strip of bare floor between the two.
+  const r = z.radius - 1,
     rim = rimOf(z.id),
     shade = { color: SHADE, alpha: 0.8 * cover },
     white = laidOver({ color: SNOW, alpha: 0.9 * cover }, shade),
@@ -451,13 +452,15 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
   const g = fx.floorSolid;
   for (let i = 0; i < 7; i++) {
     const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
-      long = z.radius * 0.82 * ease(k),
-      p = onRing(z.x, z.y, 8, a),
-      q = onRing(z.x, z.y, 30 + long, a);
+      // From nothing: how far out it has run, and how far it will.
+      out = ease(k),
+      long = z.radius * 0.82 * out,
+      p = onRing(z.x, z.y, 8 * out, a),
+      q = onRing(z.x, z.y, 30 * out + long, a);
     // Needles of ice, sharp at both ends.
     leaf(g, p, q, 2.2, WHITE, 0.9 * alpha, 0);
     for (const share of [0.35, 0.6, 0.82]) {
-      const from = onRing(z.x, z.y, 30 + long * share, a);
+      const from = onRing(z.x, z.y, 30 * out + long * share, a);
       for (const side of [-1, 1]) {
         const to = {
           x: from.x + Math.cos(a + side * 0.8) * 24 * (1.1 - share) * k,

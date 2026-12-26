@@ -7,6 +7,7 @@ import {
   playCast,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { BandShape } from "../../apps/client/src/graphics-list/band-shape";
 import * as mallet from "../../apps/client/src/skill-fx/astrabun/mallet";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { breakingWave } from "../../apps/client/src/ultimate-fx/breaking-wave";
@@ -31,6 +32,7 @@ import { holdSunlink } from "../../apps/client/src/ultimate-fx/sunlink";
 import { thundercloud } from "../../apps/client/src/ultimate-fx/thundercloud";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import {
+  snowfield,
   whiteout,
   whiteoutWindup,
 } from "../../apps/client/src/ultimate-fx/whiteout";
@@ -182,6 +184,17 @@ describe("from one pose of an ultimate to the next", () => {
     expect(kept.length).toBeGreaterThan(10);
   });
 
+  it("lay Glacelle's snow out to the line of its edge, no bare strip", () => {
+    const { graphics } = fakeScene({ held: true }),
+      band = vi.spyOn(BandShape.prototype, "add");
+    snowfield(graphics(), { x: 0, y: 0 }, zoneOf("glacelle"), 1);
+    // The first across it is its right end: from its edge in.
+    const [edge] = band.mock.calls[0]!;
+    band.mockRestore();
+    // That line is 7 wide, half of it inward.
+    expect(edge).toBeGreaterThan(zoneOf("glacelle").radius - 3.5);
+  });
+
   it("turn Pangrove's blades on between two words of the server", () => {
     const { scene, lines, outlines } = fakeScene({ held: true }),
       fx = fxFor(scene),
@@ -331,7 +344,8 @@ describe("from one pose of an ultimate to the next", () => {
     const { scene, outlines } = fakeScene({ held: true }),
       ends = { x: 200, y: 300, tx: 700, ty: 300 };
     holdSunlink(scene, "s", ends);
-    fxFor(scene).time += 170;
+    // Three frames after its number shows, at the latest.
+    fxFor(scene).time += 85;
     outlines.length = 0;
     holdSunlink(scene, "s", ends);
     expect(Math.max(...outlines.flat().map((p) => p.x))).toBeGreaterThan(680);
@@ -475,8 +489,8 @@ describe("from one pose of an ultimate to the next", () => {
     fx.time += 400;
     bolt(1, 500, 1);
     expect(cloudAt()).toBeCloseTo(500, 0);
-    // The next mark is told at once, and the bolt shows for 0.22 s.
-    for (let ms = 0; ms < 200; ms += 20) {
+    // The next mark is told at once, and the bolt shows for 0.3 s.
+    for (let ms = 0; ms < 280; ms += 20) {
       fx.time += 20;
       bolt(2, 700, 0);
       expect(cloudAt(), `${ms} ms after`).toBeCloseTo(500, 0);

@@ -88,6 +88,17 @@ export function forkedBolt(
 }
 
 /**
+ * A thread of static that climbs from the floor at `foot` and ends in the air
+ * at `tip`, in a point: broad only where it stands.
+ */
+export const feeler = (foot: Pt, tip: Pt, seed: number) =>
+  pieces(
+    crooked(foot, tip, 6, 0.13, seed),
+    (k) => 1 - 0.85 * k,
+    (k) => k,
+  );
+
+/**
  * The burn lightning leaves (a Lichtenberg figure): limbs that fork again and
  * again out from the strike, round (0, 0), the furthest tips 1 away.
  */

@@ -28,7 +28,7 @@ const LEAF = 0x7ccf5a;
 
 /** Seconds to roll out (its ally heals from the first moment), and to roll up
  * again. */
-const OUT = 0.16;
+const OUT = 0.1;
 const UP = 0.4;
 /** Half the ribbon's width. */
 const HALF = 5;

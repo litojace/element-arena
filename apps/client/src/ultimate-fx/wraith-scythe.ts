@@ -108,6 +108,7 @@ export function scytheHeld(
     ready = clamp01((p.long / 90 - 0.29) / 0.6),
     mix = (a: number, b: number, k: number) => a + (b - a) * k;
   let at = rest;
+
   if (blow && blow.t < RESTED) {
     const { t, side } = blow,
       // It never reaches less far down than from a hood that has climbed.
@@ -129,7 +130,13 @@ export function scytheHeld(
       foot: mix(rest.foot, swung.foot, k),
       blade: {
         x: mix(rest.blade.x, swung.blade.x, k),
-        y: mix(rest.blade.y, swung.blade.y, k),
+        // Back on its shoulder it turns over quickly: edge on, it would be
+        // a splinter lying on the cloak.
+        y: mix(
+          rest.blade.y,
+          swung.blade.y,
+          t < SWEEP / 2 ? k : smoothstep(0.3, 0.7, k),
+        ),
       },
       hand: mix(rest.hand, swung.hand, k),
     };
