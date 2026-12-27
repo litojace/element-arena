@@ -1,13 +1,17 @@
 /** A champion in a comic: the game's own rig (animation/rig.ts). */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, type RigAsset } from "../../../animation/assets";
+import {
+  rigAssets,
+  toldFaceAssets,
+  type RigAsset,
+} from "../../../animation/assets";
 import { borrowedBy } from "../../../animation/mirrored-art";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
-import { emptyHandedAssets } from "./empty-hands";
+import { emptied, emptyHandedAssets } from "./empty-hands";
 import type { ComicRig, RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
@@ -35,6 +39,13 @@ export const championAssets = (
     : rigAssets(champion, skin);
   return [...own, ...seatedAssets(own)];
 };
+
+/** The story faces a pose has in its panel, in every way it looks there. */
+export const faceAssets = (champion: CharacterId, order: PoseOrder) =>
+  facingsOf(order).flatMap((facing) => {
+    const own = toldFaceAssets(champion, order.skin, facing, order.faces ?? []);
+    return order.emptyHands ? own.map((a) => emptied(a)) : own;
+  });
 
 /** Of a champion's textures, those the rig draws facing `facings`. */
 export const facingAssets = (
@@ -70,7 +81,10 @@ export const championRig =
     let drawn = false;
     const seen = new Set(facingsOf(order));
     return {
-      parts: facingAssets(assets, champion, seen).map(({ key }) => ({
+      parts: [
+        ...facingAssets(assets, champion, seen),
+        ...faceAssets(champion, order),
+      ].map(({ key }) => ({
         key,
         painted: zoom * ART_PER_RIG_UNIT,
         setShare: (share) => pixels.setShare(key, share),

@@ -221,7 +221,7 @@ test("somebody else's goal is told by the sign alone at the pitch", async ({
     signs: ["Mia"],
     feed: "",
     toast: false,
-    aloud: "Mia scored a goal on the pitch",
+    aloud: "Mia scored a goal on the field",
   });
 });
 

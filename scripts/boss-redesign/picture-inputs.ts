@@ -31,6 +31,8 @@ export interface ShippedPage {
     | "prismell"
     | "lumiwick"
     | "twins";
+  /** Files outside its folder that draw some of it, from the client's src/. */
+  also?: readonly string[];
 }
 export const SHIPPED: ShippedPage[] = [
   {
@@ -53,6 +55,7 @@ export const SHIPPED: ShippedPage[] = [
     design: "a",
     look: "story",
     folder: "cragmuff",
+    also: ["art/story-faces.ts", "art/story-mouth.ts"],
   },
   {
     page: "tidelotl-a-raid",
@@ -101,16 +104,17 @@ export const SHIPPED: ShippedPage[] = [
 ];
 
 /** One hash over every file that draws a page. */
-export function inputsHash({ folder }: ShippedPage) {
+export function inputsHash({ folder, also = [] }: ShippedPage) {
   const hash = createHash("sha256");
+  const add = (name: string, path: string) => {
+    hash.update(`${name}\0`);
+    hash.update(readFileSync(path, "utf8").replace(/\r\n/g, "\n"));
+    hash.update("\0");
+  };
   for (const dir of ["kit", folder])
-    for (const file of readdirSync(SOURCE + dir).sort()) {
-      hash.update(`${dir}/${file}\0`);
-      hash.update(
-        readFileSync(`${SOURCE}${dir}/${file}`, "utf8").replace(/\r\n/g, "\n"),
-      );
-      hash.update("\0");
-    }
+    for (const file of readdirSync(SOURCE + dir).sort())
+      add(`${dir}/${file}`, `${SOURCE}${dir}/${file}`);
+  for (const file of also) add(file, `${SOURCE}../${file}`);
   return hash.digest("hex");
 }
 /** Each page's inputs as they were when it was painted. */

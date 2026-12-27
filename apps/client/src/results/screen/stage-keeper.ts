@@ -21,9 +21,15 @@ const dress: Dress = (p) => ({
   skin: skinOf(p, p.character),
   look: identityOf(p).raidLook ?? {},
 });
-/** Asks for the stage `s` may end on; a match on the same one keeps it. */
+/**
+ * Asks for the stage `s` may end on; a match on the same one keeps it. In the
+ * fight itself one that is made is left alone: a raid's HUD asks with every
+ * snapshot, and each answer took script time, made the browser lay the page
+ * out for the window's size, and could have painted a new ground in the
+ * middle of it. The next countdown and the end ask again.
+ */
 export function prepareStage(s: Snapshot, you: string) {
-  if (!phaser() || s.practice) return;
+  if (!phaser() || s.practice || (stage && s.phase === "playing")) return;
   const plan = stagePlan(s, you, dress),
     key = JSON.stringify([plan, viewportSize()]);
   if (stage && key === asked) return;

@@ -28,6 +28,7 @@ import {
   SOUND_FILES,
   type SoundId,
 } from "./sounds/sound-files";
+import { SoundBeds } from "./sounds/sound-beds";
 import type { CueId } from "./sfx-recipes";
 import {
   SkillAudio,
@@ -154,6 +155,17 @@ export class AudioManager {
   tracks = new MusicLibrary();
   /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
+  /**
+   * What is heard behind a story comic's page: only a comic plays any
+   * (story/comic/comic-soundscape.ts), so a fight never has one.
+   */
+  readonly beds = new SoundBeds(
+    () => {
+      const on = this.audible();
+      return on && { ctx: on.ctx, bus: on.lane("small") };
+    },
+    (bed) => this.sounds.ready(bed),
+  );
   /** The champions' recorded skill sounds, a match's at a time. */
   skills = new SkillAudio({
     effects: () => this.audible(),
@@ -250,6 +262,11 @@ export class AudioManager {
   prepareSounds(ids: readonly SoundId[]) {
     for (const id of ids) this.wantedSounds.add(id);
     return this.loadSounds(ids);
+  }
+  /** A screen is done with sounds too long to keep (a comic's beds). */
+  releaseSounds(ids: readonly SoundId[]) {
+    for (const id of ids) this.wantedSounds.delete(id);
+    this.sounds.forget(ids);
   }
   /** Those sounds are decoded, or not coming (nothing to wait for). */
   soundsPrepared(ids: readonly SoundId[]) {

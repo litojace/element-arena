@@ -66,7 +66,7 @@ export async function openHub(page: Page) {
     // server serves them by path). Its buffer holds 250 entries by default
     // and drops later ones; the hub now loads about that many, so a module
     // loaded late (boss-prepaint.ts) went missing.
-    performance.setResourceTimingBufferSize(5000);
+    performance.setResourceTimingBufferSize(20_000);
   });
   await page.goto("/");
   await page.waitForFunction(() => !!(window as any).__sock);
@@ -95,7 +95,9 @@ export async function openHub(page: Page) {
 /**
  * A new account (level 5 or below) gets the Lobby tour (hub-tour.ts) over
  * the Lobby. Specs about something else mark it seen for the harness's
- * account, so it doesn't cover what they click.
+ * account, so it doesn't cover what they click. The story's premiere, which
+ * greets a player whose story is open and not begun, counts as seen too
+ * (story-intro.spec.ts, which is about it, says otherwise: story-told.ts).
  */
 export async function skipTour(page: Page) {
   await page.addInitScript(() => {
@@ -104,6 +106,9 @@ export async function skipTour(page: Page) {
         "arena-tour:11111111-1111-4111-8111-111111111111",
         "done",
       );
+      const told = "arena-story-told:11111111-1111-4111-8111-111111111111";
+      if (!localStorage.getItem(told))
+        localStorage.setItem(told, JSON.stringify({ premiere: true }));
     } catch {
       /* No storage. */
     }
@@ -318,8 +323,12 @@ export async function openWardrobe(page: Page) {
  * renderer came a moment later was handed back while it loaded, and the
  * test measured it mid-load (#1420). `court: false` is for a test that
  * holds the renderer back on purpose: it gets the battle's screen alone.
+ * `courtWithin` is how long the court may take (ms), for a heavy arena.
  */
-export async function pushUntilBattle(page: Page, { court = true } = {}) {
+export async function pushUntilBattle(
+  page: Page,
+  { court = true, courtWithin = 60_000 } = {},
+) {
   await expect
     .poll(
       () =>
@@ -345,7 +354,7 @@ export async function pushUntilBattle(page: Page, { court = true } = {}) {
                 ? "the renderer is up, its court not yet shown"
                 : "no renderer yet";
           }),
-        { timeout: 60_000, intervals: [200] },
+        { timeout: courtWithin, intervals: [200] },
       )
       .toBe("the court shows");
   // A few more frames so the floor and fighters settle.

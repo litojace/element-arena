@@ -11,6 +11,7 @@
  *
  *   npx playwright test --config scripts/instagram/playwright.config.ts battles
  *   SCENE=duels ... battles   # one scene
+ *   WEBSITE=1 SCENE=duels ... battles   # the website phone's duel, its player clear of the planter
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -22,7 +23,13 @@ import {
   pushUntilBattle,
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
-import { SCENES, TICKS, stage, step } from "../site-clips/scenes";
+import {
+  SCENES,
+  TICKS,
+  WEBSITE_SCENES,
+  stage,
+  step,
+} from "../site-clips/scenes";
 
 const OUT = "instagram-clips/battles";
 /** An iPhone Pro Max held sideways: its safe areas (points). */
@@ -30,7 +37,7 @@ const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
 /** Only what comes and goes on its own: a toast mid-fight. */
 const QUIET = `#toast { display: none !important; }`;
 
-for (const s of SCENES.filter(
+for (const s of (process.env.WEBSITE ? WEBSITE_SCENES : SCENES).filter(
   (s) => !process.env.SCENE || process.env.SCENE.split(",").includes(s.name),
 ))
   test(`battles ${s.name}`, async ({ browser }) => {

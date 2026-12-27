@@ -27,6 +27,7 @@ import spire from "../areas/spire/es";
 import story from "../areas/story/es";
 import party from "../areas/party/es";
 import storymap from "../areas/storymap/es";
+import storyintro from "../areas/storyintro/es";
 import storystickers from "../areas/storystickers/es";
 
 const lines: Messages = {
@@ -53,6 +54,7 @@ const lines: Messages = {
   ...story,
   ...party,
   ...storymap,
+  ...storyintro,
   ...storystickers,
 };
 export default lines;

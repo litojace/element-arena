@@ -138,6 +138,7 @@ each, picked by eye:
 ```bash
 npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts scripts/site-clips/shop.spec.ts
 python3 apps/site/tools/make-scenes.py   # -> apps/site/img/modes/, img/shop/
+python3 apps/site/tools/make-scenes.py modes   # one kind: plaza, extras, raids, modes
 ```
 
 ### The Shop spotlight
@@ -181,8 +182,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 
 - **What each loop plays** is the fitting room's own showcase cycle
   (4.4 s, `shop-preview.ts`): a Mythical or a Legendary plays its own
-  victory (the Mythicals' loops on the page still cast their ultimate, below), a victory item
-  plays on Voltkit, and the Classic look plays the champion's own entrance
+  victory, a victory item plays on Voltkit, and the Classic look plays the
+  champion's own entrance
   and then its victory, two cycles (owner, 27 Nov: every champion has its
   own entrance and victory moves, `animation/champion-moves.ts`, so the
   loops were recorded again from 07bdf35; the Classic look stood in its idle
@@ -193,11 +194,9 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   loop wraps or one action follows another.
 - **The cut** leaves room above the head: a move that hops (Voltkit's glide
   rises a third of its height) stays in the picture. Cindrake (its crest
-  flame), Astrabun (its ears) and Sunbara's Mythical (the eclipse over its
-  head) get a taller one (`TALL` in skin-clips.ts). A set whose own victory
-  is wider than that square gets a wider one (`VICTORY_CUT`, 25 Dec): Sky
-  Pirates and the heritage sets nearly the stage's whole width, Nova
-  Vanguard 0.9 of it. After recording, each
+  flame) and Astrabun (its ears) get a taller one (`TALL` in skin-clips.ts).
+  A skin's own victory is wider than that square, so its picture is nearly
+  the stage's whole width (`WIDE`). After recording, each
   loop's frames were checked for the fighter touching the picture's edge,
   and every champion's moves looked at on a sheet of frames against the
   owner's rules (nothing leaves the body, the head on the neck, no spin, no
@@ -228,15 +227,14 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   recorder works out the thumbnail's square from the champion's own cut and
   how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
   Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
-  (`CHAMPION_POSTER_AT`).
-- **Recorded again on 25 Dec**, from 19b61ed66 (#1694, #1698): the 42 loops
-  whose skin's own victory was redrawn, the 18 of Sky Pirates and the 18 of
-  Nova Vanguard, and the six heritage figures (Sun Dynasty, Hồn Việt, Wa no
-  Kokoro, Arirang, Hua Yun, Alma Mexicana). Void Knights and Goldmend cast
-  their ultimates in theirs: they were recorded with the Shop's "Ultimate"
-  button, which is gone (owner, 26 Dec). Recorded again, they play their own
-  victories (`skin-clips.ts`): then change what `gen-data.ts` says of them
-  (`PLAYS`) in the same PR, and look at the cut.
+  (`CHAMPION_POSTER_AT`), and a Mythical's when its scene stands whole
+  (`MYTHICAL_POSTER_AT`). A Classic look's poster is a lively moment with its
+  eyes open (`POSTER_FRAME` in `make-skin-clips.py`; `--posters` cuts the
+  posters again from the recorded frames, without the loops).
+- **All 97 recorded again on 26 Dec for 2.0**, from its bodies, costumes and
+  victories (`claude/game-2-0` at 83a5e1786). Void Knights and Goldmend play
+  their own victories now: the Shop's "Ultimate" button their loops were
+  recorded with is gone (owner, 26 Dec).
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),
@@ -774,7 +772,8 @@ Skyline Lance beam through Coilemur's Electromagnet lightning, HUD and touch
 controls in view. It is Instagram's whole-screen capture of the duels scene
 (`scripts/instagram/battles.spec.ts`, `SCENE=duels`, the iPhone Pro Max
 held sideways), frame 14 picked by eye from its 37; `make-images.py` reads
-it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
+it as `PHONE_DUEL` (the App Store's calmer duel when it is missing). For 2.0
+it is the website's own duel, frame 10 (`WEBSITE=1 SCENE=duels`).
 
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
@@ -789,6 +788,7 @@ it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
   and heritage picks) is cut from the end of its first action, where every
   action settles back into the stance, not from the poster: a victory's
   poster caught some mid-move (Hua Yun's Cindrake crouched).
+  A victory sold on its own (Sky-curtain) shows its scene, the poster's frame.
   `make-skin-clips.py --thumbs` cuts them from the recorded frames.
 - **Pets and Dens on a wide screen** (900 px and up): the picks stand under
   the words, so the left column has no empty band, and the picture beside

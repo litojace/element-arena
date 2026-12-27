@@ -1,4 +1,6 @@
 import { dismissToast, toastBox } from "../app/toast";
+import { maybeShowPremiere, premiereUp } from "../app/story-intro-wiring";
+import { myStoryNow, takeStoryQuip } from "../story/intro/my-moment";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -516,7 +518,7 @@ let plazaRetry: ReturnType<typeof setTimeout> | undefined;
  * The hub (Lobby, Plaza): open whenever a signed-in, connected player
  * is not in a room (and not about to resume or join one); closed otherwise.
  */
-function hubOpen() {
+export function hubOpen() {
   return (
     !!accountsUI()?.account &&
     connected &&
@@ -936,6 +938,7 @@ function lobbyView() {
     friendRequests: lobbyFriends.requests,
     wardrobeNew: holdsNew({ fresh: newItems().ids() }, inWardrobe),
     guide: guide.view(),
+    story: myStoryNow(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
@@ -1012,6 +1015,27 @@ function openFeature(feature: Feature) {
 export function screenInFront() {
   return document.querySelector(`.ui-panel-host:not([${PARKED}]) .ui-panel`);
 }
+/**
+ * Something is in front of the Lobby, or about to be: the tour, a dialog,
+ * another screen, a reward being revealed, the premiere. What comes up on
+ * its own (the unlock sheet, today's gift, the premiere) waits.
+ */
+export const lobbyBusy = () =>
+  !!(
+    tour?.open ||
+    tourTimer !== undefined ||
+    $<HTMLDialogElement>("dialog").open ||
+    screenInFront() ||
+    document.querySelector("[data-ui-confirm]") ||
+    document.getElementById("reward-reveal") ||
+    accountsUI()?.guestWarningPending ||
+    premiereUp()
+  );
+/** The unlock sheet or today's gift is up, or the gift isn't known yet. */
+export const lobbyNewsUp = () =>
+  unlockShowing ||
+  !!giftDialog?.open ||
+  (giftLoading !== "" && gift?.account !== accountsUI()?.account?.id);
 /** The "Unlocked" dialog is up (one at a time). */
 let unlockShowing = false;
 /**
@@ -1031,16 +1055,7 @@ export function maybeShowUnlocks() {
     if (seen !== due.seen) saveSeenLevel(account, due.seen);
     return;
   }
-  if (
-    tour?.open ||
-    tourTimer !== undefined ||
-    $<HTMLDialogElement>("dialog").open ||
-    screenInFront() ||
-    document.querySelector("[data-ui-confirm]") ||
-    document.getElementById("reward-reveal") ||
-    accountsUI()?.guestWarningPending
-  )
-    return;
+  if (lobbyBusy()) return;
   saveSeenLevel(account, due.seen);
   unlockShowing = true;
   const first = due.show[0].id;
@@ -1048,7 +1063,10 @@ export function maybeShowUnlocks() {
     unlockShowing = false;
     // Still on the hub (a room invite may have been taken meanwhile).
     if (open && !myId && hubOpen()) openFeature(first);
-    else maybeShowGift();
+    else {
+      maybeShowGift();
+      maybeShowPremiere();
+    }
   });
 }
 /**
@@ -1073,12 +1091,14 @@ function loadGift() {
       gift = { account, state: dailyGiftStateSchema.parse(value) };
       giftChanged();
       maybeShowGift();
+      maybeShowPremiere();
       if (state?.phase === "finished") renderBattle();
     })
     .catch(() => {
       // Not set up yet (migration 20261126150000), or offline: no gift
       // dialog; the next Lobby asks again.
       giftLoading = "";
+      maybeShowPremiere();
     });
 }
 /** The gift's state changed: Missions' card and its rail dot follow. */
@@ -1144,6 +1164,7 @@ export function showGift(claimNow = false) {
           /* No storage: it may show once more. */
         }
       maybeShowUnlocks();
+      maybeShowPremiere();
     },
   });
 }
@@ -1165,16 +1186,7 @@ export function maybeShowGift() {
   } catch {
     /* No storage. */
   }
-  if (
-    tour?.open ||
-    tourTimer !== undefined ||
-    $<HTMLDialogElement>("dialog").open ||
-    screenInFront() ||
-    document.querySelector("[data-ui-confirm]") ||
-    document.getElementById("reward-reveal") ||
-    accountsUI()?.guestWarningPending
-  )
-    return;
+  if (lobbyBusy()) return;
   showGift();
 }
 /** What the results say about the gift (results/end/pvp-end.ts). */
@@ -1221,6 +1233,7 @@ export function syncLobby(want: boolean, park = false) {
       onKick: (id) => void kickFromParty(id),
       onPromote: (id) => void promoteInParty(id),
       onLocked: (feature) => void tellLocked(feature),
+      newsLine: () => (takeStoryQuip() ? t("storyintro.quip") : undefined),
       firstMatchDone: (() => {
         const g = guide.view();
         return !(g.active && !g.done.bot);
@@ -1234,6 +1247,7 @@ export function syncLobby(want: boolean, park = false) {
   maybeShowUnlocks();
   loadGift();
   maybeShowGift();
+  maybeShowPremiere();
 }
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.

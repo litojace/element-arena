@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapter 2, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapter 2, and the shared notes), or 27 Dec 2026 (the beds behind the pages, steps and other small sounds). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -51,10 +51,33 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `story-tea-bell.m4a` | The harbor office's tea bell | `bell_ding2.wav`, run 1.7 times as fast, struck twice | PWL | <https://opengameart.org/content/bell-dingschimes> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-bed-surf.m4a` | Waves rolling in, behind the Shallows' pages | `AustralWaves_CC0_Ambience_Pack/05_Ocean_Surf_Chuburna.mp3` (from `australwaves_cc0_ambience_pack.zip`), 171–202 s, looped | yorgen | <https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min> | CC0 |
+| `story-bed-lap.m4a` | Small water close by | `AustralWaves_CC0_Ambience_Pack/06_Cavern_Waves_Pico.mp3` (from `australwaves_cc0_ambience_pack.zip`), 30–57 s, looped | yorgen | <https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min> | CC0 |
+| `story-bed-night.m4a` | Night insects | `AustralWaves_CC0_Ambience_Pack/09_Night_River_Crickets_Frogs.mp3` (from `australwaves_cc0_ambience_pack.zip`), 97–124 s, its top taken off above 5.6 kHz, looped | yorgen | <https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min> | CC0 |
+| `story-bed-leaves.m4a` | Wind in the leaves | `AustralWaves_CC0_Ambience_Pack/08_Autumn_Forest_Morasko.mp3` (from `australwaves_cc0_ambience_pack.zip`), 139–166 s, looped | yorgen | <https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min> | CC0 |
+| `story-bed-rain.m4a` | Rain | `AustralWaves_CC0_Ambience_Pack/01_Rainy_Morning_Wyoming.mp3` (from `australwaves_cc0_ambience_pack.zip`), 463–490 s, looped | yorgen | <https://opengameart.org/content/cc0-nature-rain-water-ambiences-11-long-field-recordings-%C2%B7-52-min> | CC0 |
+| `story-bed-wind.m4a` | Wind over open stone | `storm_arwen_2022.flac`, 6–37 s, looped | Tsorthan Grove | <https://opengameart.org/content/storm-arwen-2022> | CC0 |
+| `story-bed-meadow.m4a` | A meadow by day | `park_ambience_birds.wav`, 94–125 s, looped | Thimras | <https://opengameart.org/content/park-ambiences> | CC0 |
+| `story-bed-hearth.m4a` | A hearth | `fire.wav`, 1–28 s, without its rumble, looped | PagDev | <https://opengameart.org/content/fireplace-sound-loop> | CC0 |
+| `story-bed-crowd.m4a` | A crowd, a way off | `crowd_shouting_0.ogg`, 1–26 s, its top taken off above 1.8 kHz, looped | StarNinjas | <https://opengameart.org/content/crowd-shoutingspeaking-ambience> | CC0 |
+| `story-step-ground-1.m4a`, `story-step-ground-2.m4a`, `story-step-ground-3.m4a` | A paw on soft ground | `Fantozzi-SandL1.ogg`, `Fantozzi-SandR2.ogg`, `Fantozzi-SandL3.ogg` (from `Fantozzi-footsteps.7z`), their tops taken off above 5.2 kHz | Fantozzi; qubodup (page) | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone> | CC0 |
+| `story-step-stone-1.m4a`, `story-step-stone-2.m4a`, `story-step-stone-3.m4a` | A paw on stone | `Fantozzi-StoneL2.ogg`, `Fantozzi-StoneR1.ogg`, `Fantozzi-StoneL3.ogg` (from `Fantozzi-footsteps.7z`) | Fantozzi; qubodup (page) | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone> | CC0 |
+| `story-step-planks-1.m4a`, `story-step-planks-2.m4a`, `story-step-planks-3.m4a` | A paw on planks | `wood01.ogg`, `wood02.ogg`, `wood03.ogg` (from `[kdd]DifferentSteps_0.zip`) | TinyWorlds | <https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud> | CC0 |
+| `story-sit-1.m4a`, `story-sit-2.m4a` | Somebody sits down | `Fantozzi-SandL2.ogg`, `Fantozzi-SandR3.ogg` (from `Fantozzi-footsteps.7z`), slowed to 0.72, with `cloth3.ogg` and `cloth1.ogg` (from `RPGsounds_Kenney.zip`) after them | Fantozzi (ground); Kenney (cloth) | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-land-1.m4a`, `story-land-2.m4a` | Lands from a leap | `Fantozzi-SandR1.ogg`, `Fantozzi-SandL1.ogg` (from `Fantozzi-footsteps.7z`), slowed to 0.8, with `footstep00.ogg` (from `RPGsounds_Kenney.zip`) under them | Fantozzi (ground); Kenney (step) | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-stone-lands-1.m4a`, `story-stone-lands-2.m4a` | A stone comes down on stone | `Fantozzi-StoneL1.ogg`, `Fantozzi-StoneR2.ogg` (from `Fantozzi-footsteps.7z`), slowed to 0.62 and 0.7 | Fantozzi; qubodup (page) | <https://opengameart.org/content/fantozzis-footsteps-grasssand-stone> | CC0 |
+| `story-paw-on-wood-1.m4a`, `story-paw-on-wood-2.m4a` | A paw set on wood | `wood02.ogg`, `wood03.ogg` (from `[kdd]DifferentSteps_0.zip`), sped up 1.35 times | TinyWorlds | <https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud> | CC0 |
+| `story-card-1.m4a`, `story-card-2.m4a` | A card or a letter turned over | `Paper Sound - 1.wav`, `Paper Sound - 3.wav` (from `sounds_6.zip`) | Luckius | <https://opengameart.org/content/various-paper-sound-effects> | CC0 |
+| `story-cloth-1.m4a`, `story-cloth-2.m4a` | Cloth, or a body turning round | `cloth1.ogg`, `cloth2.ogg` (from `RPGsounds_Kenney.zip`), 0.04 s on | Kenney | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-paddle-1.m4a`, `story-paddle-2.m4a` | Feet into shallow water | `splash_03.ogg`, `splash_12.ogg` (from `water-splash-slime-sfx.zip`) | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-rustle-1.m4a`, `story-rustle-2.m4a` | A few leaves stir | `leaves01.ogg`, `leaves02.ogg` (from `[kdd]DifferentSteps_0.zip`) | TinyWorlds | <https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud> | CC0 |
+| `story-bird-1.m4a`, `story-bird-2.m4a`, `story-bird-3.m4a` | A small bird, now and then | `birds-isaiah658_0.ogg`, 6.74–8.1 s, 1.44–2.96 s and 5.04–5.52 s | isaiah658 | <https://opengameart.org/content/ambient-bird-sounds> | CC0 |
+| `story-far-gull-1.m4a`, `story-far-gull-2.m4a`, `story-far-gull-3.m4a` | A gull a long way out | `Seagull Ambient 5.wav`, `4` and `7`, their tops taken off above 4.2 kHz | Rango Mango | <https://opengameart.org/content/solo-seagull-sound-effects> | CC0 |
+| `story-reed-frog-1.m4a`, `story-reed-frog-2.m4a`, `story-reed-frog-3.m4a` | A frog in the reeds | `croak_02.mp3`, `croak_03.mp3`, `croak_04.mp3` | EZduzziteh | <https://opengameart.org/content/frog-croaks> | CC0 |
 
 ## How they were made
 
-Each file is mono, 44.1 kHz:
+Each short file is mono, 44.1 kHz:
 
 - trimmed, with a fade in and out shaped for the cue;
 - set to peak at −1 dBFS, with a 5 ms ramp at each end so it never clicks;
@@ -69,6 +92,8 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The beds (`story-bed-*`) are mono, 32 kHz, 48 kbps, 22 to 28 s: a steady stretch, cut off below 180 Hz, its last 3 s faded into its first so it loops, brought to one average level. [docs/audio/story-soundscapes.md](../../../../docs/audio/story-soundscapes.md) has their levels and how their seams were checked.
+
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shallows-sounds.py` (chapter 2), `cut-shared-notes.py` (the notes every chapter tunes), `cut-story-foley.py` (steps and other small sounds) and `cut-story-beds.py` (the beds); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.

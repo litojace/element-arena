@@ -10,7 +10,8 @@
 import { CHARACTERS } from "@arena/shared";
 import type { AnimationPose, AnimationState } from "../../animation/controller";
 import { lowestBob } from "../../animation/rig";
-import type { Mood, SkinLook } from "../../creature-design";
+import { facesOnce, type Gaze, type ToldFace } from "../../art/story-faces";
+import type { AnyMood, SkinLook } from "../../creature-design";
 import { isGuest, type ComicSpeaker } from "./cast";
 import type { ComicRig, RigFrame } from "./cast/guest";
 import type { Facing, ThingInHand } from "./comic-types";
@@ -30,6 +31,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Its arms hang, side on (ComicActor.armsLow). */
+  armsLow?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
@@ -45,7 +48,11 @@ export interface PoseOrder {
   /** What it has with it (ComicActor.has). */
   has?: ThingInHand;
   /** Its face at the panel's end (the still's), if not its pose's own. */
-  mood?: Mood;
+  mood?: AnyMood;
+  /** Where its eyes look then, if not where its face does. */
+  gaze?: Gaze;
+  /** Its story faces in the panel (toldFaces): their art is loaded too. */
+  faces?: readonly ToldFace[];
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
   /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
@@ -76,6 +83,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.armsLow ? "arms-low" : "",
     p.silhouette ? "silhouette" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
@@ -83,6 +91,7 @@ export const poseKey = (p: PoseOrder) =>
     p.crest ?? "",
     p.bears ? "bears" : "",
     p.mood ?? "",
+    p.gaze ?? "",
     p.asleep ? "asleep" : "",
     p.onFloor ? "on-floor" : "",
     p.has ? JSON.stringify(p.has) : "",
@@ -91,17 +100,20 @@ export const poseKey = (p: PoseOrder) =>
 /**
  * Each pose of `orders` once. Panels that end in the same pose may come to it
  * from other ways of looking (turnsFrom): it keeps them all, or the art of a
- * way only one of them looks would never load.
+ * way only one of them looks would never load. Their faces likewise.
  */
 export function uniquePoses(orders: readonly PoseOrder[]): PoseOrder[] {
   const poses = new Map<string, PoseOrder>();
   for (const order of orders) {
     const key = poseKey(order);
-    const turnsFrom = [
-      ...(poses.get(key)?.turnsFrom ?? []),
-      ...(order.turnsFrom ?? []),
-    ];
-    poses.set(key, { ...order, turnsFrom: [...new Set(turnsFrom)] });
+    const before = poses.get(key);
+    poses.set(key, {
+      ...order,
+      turnsFrom: [
+        ...new Set([...(before?.turnsFrom ?? []), ...(order.turnsFrom ?? [])]),
+      ],
+      faces: facesOnce([...(before?.faces ?? []), ...(order.faces ?? [])]),
+    });
   }
   return [...poses.values()];
 }
@@ -218,10 +230,11 @@ export function poseFor(
   speed: number,
   {
     mood,
+    gaze,
     crest,
     asleep,
     noSparks,
-  }: Pick<RigFrame, "mood" | "crest" | "asleep" | "noSparks">,
+  }: Pick<RigFrame, "mood" | "gaze" | "crest" | "asleep" | "noSparks">,
 ): AnimationPose {
   return {
     hp: isGuest(order.who) ? 1 : CHARACTERS[order.who].health,
@@ -235,7 +248,10 @@ export function poseFor(
     sit: move === "sit",
     crest,
     shell: order.shell,
+    armsLow: order.armsLow,
     mood,
+    gaze,
+    easesFace: true,
     asleep,
     // No skin ring on the painted road: at the fight's perspective it sat
     // too wide on the ground (owner, 18 Dec).
@@ -275,6 +291,7 @@ export function holdStill(
         held: order.pose,
         speed: 0,
         mood: order.mood,
+        gaze: order.gaze,
         crest: order.crest,
         bears: order.bears ? 1 : undefined,
         asleep: order.asleep,

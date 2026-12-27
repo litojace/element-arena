@@ -82,8 +82,7 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "normal",
-            moods: [{ at: 1700, mood: "focus" }],
+            moods: [{ at: 1700, mood: "surprised" }],
             has: ORDER_ON_CHEST,
             spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
@@ -130,13 +129,14 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           ms: 2000,
         },
         actors: [
-          YOU,
+          { ...YOU, mood: "normal", moods: [{ at: 3000, mood: "gentle" }] },
           MOSSLOTH,
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "normal",
+            mood: "listening",
+            moods: [{ at: 2900, mood: "normal" }],
             has: ORDER_ON_CHEST,
             spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
@@ -177,13 +177,13 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
           ms: 2000,
         },
         actors: [
-          YOU,
+          { ...YOU, mood: "worried" },
           MOSSLOTH,
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "focus",
+            mood: "worried",
             has: ORDER_ON_CHEST,
             beats: [
               { at: 500, pose: "basic" },
@@ -232,14 +232,13 @@ export const CHAPTER_2_REEDS = chapter2("reeds", { after: "c2-t4" }, [
         },
         actors: [
           ...CAME_FOR_IT,
-          YOU,
+          { ...YOU, mood: "normal", moods: [{ at: 1700, mood: "listening" }] },
           MOSSLOTH,
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "normal",
-            moods: [{ at: 1500, mood: "focus" }],
+            moods: [{ at: 1500, mood: "determined" }],
             has: ORDER_ON_CHEST,
             spot: { x: 43, bottom: ROW.marsh, height: 34 },
           },
@@ -275,11 +274,16 @@ export const CHAPTER_2_CAME = chapter2("came", { after: "c2-s1" }, [
           ms: 3600,
         },
         actors: [
-          { ...YOU, spot: { x: 36, bottom: ROW.marsh, height: 33 } },
+          {
+            ...YOU,
+            mood: "gentle",
+            spot: { x: 36, bottom: ROW.marsh, height: 33 },
+          },
           {
             ...MOSSLOTH,
             pose: "wave",
             facing: "left",
+            mood: "gentle",
             has: undefined,
             holds: [{ at: 2300, pose: "sit" }],
             spot: { x: 58, bottom: ROW.marsh, height: 37 },

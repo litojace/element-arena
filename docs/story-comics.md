@@ -105,6 +105,8 @@ do the same with `captionThen`.
 
 ## A new sound
 
+What is heard behind a page, its place's own sound, is data of its own: [audio/story-soundscapes.md](audio/story-soundscapes.md). A comic has no voices (owner, 27 Dec).
+
 | What                  | Where                                                          | Index                   |
 | --------------------- | -------------------------------------------------------------- | ----------------------- |
 | The recording         | `sounds/<id>.m4a`, its row in `sounds/CREDITS.md`              | none                    |
@@ -345,6 +347,9 @@ where it ends up, at once.
 - `has` puts a painted thing in its hand or under its arm (`tucked`). Two
   figures hand it over with the same time: `until` on one, `from` on the
   other.
+- `armsLow` lets both arms hang while it is side on, so what a champion or
+  a costume holds points at the ground: somebody listening, not about to
+  strike. Facing you or away, the arms are as ever.
 - `turned` turns it over about its own middle, as one figure: washed up on
   its head, or (180, with `echo`) its own picture in the water.
 - `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps

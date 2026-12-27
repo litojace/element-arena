@@ -32,6 +32,7 @@ export const HUM_IN_THE_DARK = 2.5;
 export const NOTE_CUES = {
   mm: {
     recording: "story-mm",
+    clear: 1200,
     recipe: {
       gain: fromDb(-21),
       layers: [
@@ -50,6 +51,7 @@ export const NOTE_CUES = {
   },
   keeperNote: {
     recording: "story-keeper-note",
+    clear: 2500,
     recipe: {
       gain: fromDb(-6),
       layers: [

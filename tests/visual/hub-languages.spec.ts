@@ -248,9 +248,9 @@ for (const lang of LANGS)
         // a finger big (play-modes.spec.ts holds the rest in English).
         await openPlayModes(page);
         await settle(page);
-        await expect(page.locator(".play-modes .pm-name").first()).toHaveText(
-          m["hub.modes.quick"],
-        );
+        await expect(
+          page.locator('.play-modes [data-play="quick"] .pm-name'),
+        ).toHaveText(m["hub.modes.quick"]);
         const names =
           ".play-modes .pm-name, .play-modes .pm-tile-text b, .play-modes .pm-title, .play-modes .pm-tags i";
         expect(await cut(page, names), "mode names cut").toEqual([]);
