@@ -13,6 +13,8 @@ export interface DiscoMoves {
   /** Its glasses: 0 worn low, 1 pushed up over its eyes; and how askew. */
   shades: number;
   askew: number;
+  /** How much of its stalks it has drawn in, 0-1. */
+  drawn: number;
   /** Every mirror turned one way: the lance's aim. */
   aimed: number;
   /** Mirrors off the ball: how far they have risen, and how much they show. */
@@ -23,11 +25,17 @@ export const AT_EASE: DiscoMoves = {
   stalks: { 1: 0, [-1]: 0 },
   shades: 0,
   askew: 0,
+  drawn: 0,
   aimed: 0,
   risen: 0,
   loose: 0,
 };
 const LANCES = ["prism-lance", "refraction"];
+/**
+ * It winces at its own Glare: that much shorter, its eyes stay below the sign
+ * that tells raiders to look away.
+ */
+const WINCE = 0.16;
 /** Seconds after a cast until what it held up has gone. */
 const GONE = { aimed: 0.35, loose: 0.4, shades: [0.55, 0.95] } as const;
 
@@ -52,9 +60,11 @@ function movesOf(P: PrismellPose, c: PrismellCue): DiscoMoves {
         : 0,
     halo = c.windKind === "halo-crush" ? wind : 0,
     crushed = c.castKind === "halo-crush" ? fading(GONE.loose) : 0;
+  const shades = c.stagger || c.exposed ? 0 : Math.max(glaring, glared);
   return {
     stalks: { 1: lean(1), [-1]: lean(-1) },
-    shades: c.stagger || c.exposed ? 0 : Math.max(glaring, glared),
+    shades,
+    drawn: WINCE * shades,
     askew: c.stagger ? 0.24 : c.exposed ? 0.08 : 0.1 * c.hurt * P.motion,
     aimed: Math.max(
       lance ? smooth(0, 0.6, wind) : 0,

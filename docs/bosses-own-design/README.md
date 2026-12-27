@@ -40,6 +40,14 @@ heart exposed, staggered, and beaten from the front and from behind.
 - After changing a drawing: `pictures.ts prismell-disco`, then `guides.ts` and
   `ends.ts` with `prismatail-disco`.
 
+In a fight, version 1 beside it: `prismell-rig-attacks.mp4` (lance, fan, halo,
+refraction) and `prismell-rig-last-chapter.mp4` (Glare, fan, defeat), filmed
+with `scripts/boss-redesign/clip.ts <outDir> prismell-attacks disco`
+(`MOTION=reduced` films it with Reduce motion on). In its Glare it winces,
+about a sixth shorter, so its eyes stay under the sign to look away; the
+review sheet was made before that. The clips are for review: drop them before
+the pull request.
+
 ## Lumiwick (`lumiwick-1.webp`)
 
 Both keep the smug paper lantern, the gold hoop with its heart, the fangs and

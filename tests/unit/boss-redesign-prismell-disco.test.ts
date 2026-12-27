@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PRISMELL_SCALE,
   prismellPlacements,
   prismellPose,
   type PrismellCue,
@@ -46,6 +47,27 @@ describe("Prismell with the mirror ball and the sunglasses", () => {
       low,
       0,
     );
+  });
+
+  it("keeps its eyes under the sign to look away from its Glare", () => {
+    // Where drawGlareEye (raid-prismatail-art.ts) stands the wide-open sign's
+    // dark plate: 250 over the boss, about 55 tall each way.
+    const signFoot = -250 + 55,
+      ball = 23 * PRISMELL_SCALE;
+    for (const reduced of [false, true])
+      for (const phase of [1, 2, 3])
+        for (let facing = 0; facing < 8; facing++)
+          for (let clock = 0; clock < 6; clock += 0.2) {
+            const parts = partsAt(
+                { reduced, phase, clock, windKind: "glare", windup: 1 },
+                facing,
+              ),
+              eyes = [...parts.values()].filter((p) => p.key.startsWith("eye"));
+            for (const eye of eyes)
+              expect(eye.y - ball, `facing ${facing}`).toBeGreaterThan(
+                signFoot,
+              );
+          }
   });
 
   it("names no part of it like a shade on the floor, which its still pictures leave out", () => {

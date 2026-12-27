@@ -35,7 +35,7 @@ const heat = (phase: number) => (phase === 3 ? "hot" : "cool");
 
 function onHead(view: number, P: PrismellPose, phase: number): HeadPart[] {
   const m = P.disco ?? AT_EASE,
-    size = lerp(1, DRAWN_IN, P.tuck),
+    size = lerp(1, DRAWN_IN, P.tuck) * (1 - m.drawn),
     behind = fromBehind(view);
   const tipOf = (side: Side) => {
     const root = rootIn(view, side);
