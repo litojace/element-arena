@@ -7,7 +7,7 @@ import {
   newestOpen,
   storyNow,
 } from "../../apps/client/src/story/intro/story-now";
-import { mainStages, storyAfter } from "../visual/story-told";
+import { mainStages, storyAfter, storyDone } from "../visual/story-told";
 
 // Where a player is in the story, for the Lobby's card and PLAY's
 // (apps/client/src/story/intro/story-now.ts): one answer for both.
@@ -55,11 +55,11 @@ describe("where a player is in the story", () => {
   });
 
   it("everything cleared: done, on the last chapter", () => {
-    const now = at(storyAfter(mainStages("c1"), mainStages("c2")), 0);
+    const now = at(storyDone(), 0);
     expect(now.moment).toBe("done");
     // Played on another phone: this one was never at the map.
     expect(now.isNew).toBe(false);
-    expect(now.chapter.id).toBe("c2");
+    expect(now.chapter.id).toBe(STORY_CHAPTERS.at(-1)!.id);
     expect(now.stage).toBeUndefined();
   });
 

@@ -3,6 +3,7 @@
 The game's Instagram, @tussletails (named @elementarena.usa until the game became TussleTails, 3 Dec 2026): the profile, the posts and the
 plan they go out on, run by Claude sessions through Meta's API ("Running
 the account" below). The owner created the account and the Meta app.
+The YouTube channel has its own page: [youtube.md](youtube.md).
 
 Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (Element Arena before 3 Dec; the relaunch's welcome post says "formerly Element Arena" once),
 and the game's own art and characters. Never compare the game with another

@@ -90,18 +90,31 @@ for (const [width, height] of [
       await page.click("#pz-fish-act", { force: true });
       await expect.poll(() => phase(page)).toBe("fight");
       // The shower starts, and its headline is up as the fish comes in.
+      // What the page shows when the headline comes back is read in the
+      // page, the moment it is back: it stays 2.8 s, and on a slow runner
+      // three looks from here took longer than that (main's full run
+      // 52087530298, shard 1).
       await page.evaluate(() => {
         const w = window as any;
         w.__showerNow();
-        const box = document.getElementById("pz-banner")!;
+        const box = document.getElementById("pz-banner")!,
+          card = document.getElementById("pz-catch")!;
+        let ups = 0;
         new MutationObserver((_, seen) => {
           if (!box.classList.contains("on")) return;
+          if (++ups === 1)
+            return setTimeout(() => {
+              w.__headlineWasUp = box.classList.contains("on");
+              w.__plaza.holdFishLanding(false);
+            }, 600);
           seen.disconnect();
-          setTimeout(() => {
-            w.__headlineWasUp = box.classList.contains("on");
-            w.__plaza.holdFishLanding(false);
-          }, 600);
-        }).observe(box, { attributes: true });
+          // Where its fade ends, whatever frames the runner draws.
+          for (const fade of box.getAnimations()) fade.finish();
+          w.__headlineBack = {
+            opacity: getComputedStyle(box).opacity,
+            card: !(card.hidden || card.classList.contains("going")),
+          };
+        }).observe(box, { attributes: true, attributeFilter: ["class"] });
       });
       await expect(card).toBeVisible();
       await expect(card.locator('.prize[data-kind="shard"]')).toBeVisible();
@@ -112,9 +125,12 @@ for (const [width, height] of [
       await expect(banner).toHaveCSS("opacity", "0");
       await snap(page, info, `catch-over-headline-${width}`);
       // The card goes, and the headline is back.
-      await expect(banner).toHaveClass(/\bon\b/, { timeout: 15_000 });
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__headlineBack), {
+          timeout: 15_000,
+        })
+        .toEqual({ opacity: "1", card: false });
       await expect(card).toBeHidden();
-      await expect(banner).toHaveCSS("opacity", "1");
       await snap(page, info, `headline-after-catch-${width}`);
       const both = await page.evaluate(() =>
         (window as any).__seen.filter(

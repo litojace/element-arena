@@ -1687,7 +1687,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   skin(
     "wombolder",
     "snowplough",
-    "Snowplough",
+    "Snowplow",
     "rare",
     "A stout wool coat and a pom-pom hat; dashing kicks up snow",
     "winter",

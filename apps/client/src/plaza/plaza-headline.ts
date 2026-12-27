@@ -9,16 +9,27 @@ interface Headline {
   sub: string;
   color: string;
 }
-/** How long it stays (ms). */
+/** How long it stays (ms), from the frame that first draws it. */
 export const HEADLINE_STAYS = 2800;
+
+/** Runs `run` in the next frame drawn; returns how to call that off. */
+export type NextFrame = (run: () => void) => () => void;
+const nextFrame: NextFrame = (run) => {
+  const id = requestAnimationFrame(run);
+  return () => cancelAnimationFrame(id);
+};
 
 export function createHeadline(
   /** Where it stands (plaza-markup.ts, #pz-banner). */
   box: HTMLElement,
   /** Runs it at once, or once a catch's card has gone. */
   whenFree: (run: () => void) => void,
+  /** The frame that draws it (the browser's, unless a test gives its own). */
+  drawn: NextFrame = nextFrame,
 ) {
   let timer: ReturnType<typeof setTimeout> | undefined,
+    /** Calls off the wait for the frame that first draws it. */
+    unseen: (() => void) | undefined,
     /** The one up now. */
     up: Headline | null = null;
   function put(h: Headline) {
@@ -27,11 +38,22 @@ export function createHeadline(
     const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
     box.innerHTML = `<span class="pz-banner-row">${orb}<b>${h.name}</b>${orb}</span><i></i><span class="pz-banner-sub">${h.sub}</span>`;
     box.classList.add("on");
+    stopClock();
+    // Its time counts from the frame that first draws it, not from now: a
+    // phone held up for two seconds as it came (a shower starting) drew it
+    // for the last moment of its stay, still fading in.
+    unseen = drawn(() => {
+      unseen = undefined;
+      timer = setTimeout(down, HEADLINE_STAYS);
+    });
+  }
+  function stopClock() {
+    unseen?.();
+    unseen = undefined;
     clearTimeout(timer);
-    timer = setTimeout(down, HEADLINE_STAYS);
   }
   function down() {
-    clearTimeout(timer);
+    stopClock();
     up = null;
     box.classList.remove("on");
   }

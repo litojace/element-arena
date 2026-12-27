@@ -1,8 +1,8 @@
 /**
- * The sound of a filmed Orb Ball game (pitch-offline.ts):
+ * The sound of a filmed Orb Ball game, or of fishing (plaza-offline.ts):
  *
  *   TOLD=<heard.json> OUT=<folder> npx playwright test \
- *     --config scripts/game-sfx/playwright.config.ts pitch.spec.ts --trace off
+ *     --config scripts/game-sfx/playwright.config.ts plaza.spec.ts --trace off
  *
  * Writes OUT/both.wav (with the Plaza's song), OUT/sounds.wav and
  * OUT/song.wav alone, to compare their levels, and OUT/played.json.
@@ -21,8 +21,8 @@ const MIXES = {
   song: { music: true, effects: false },
 };
 
-test("Orb Ball as you hear it", async ({ page }) => {
-  test.skip(!process.env.TOLD, "TOLD=<what a film's Plaza told PitchAudio>");
+test("the Plaza as you hear it", async ({ page }) => {
+  test.skip(!process.env.TOLD, "TOLD=<what a film's Plaza told its audio>");
   test.setTimeout(600_000);
   const told = JSON.parse(readFileSync(process.env.TOLD!, "utf8"));
   // The harness plays a silent stand-in for each song: here the real one.
@@ -42,14 +42,14 @@ test("Orb Ball as you hear it", async ({ page }) => {
     const { wav, played, loudest } = await page.evaluate(
       async ({ root, told, seconds, mix }) => {
         const src = (f: string) => `/@fs${root}/${f}`;
-        const { playPitch } = await import(
-          src("scripts/game-sfx/pitch-offline.ts")
+        const { playPlaza } = await import(
+          src("scripts/game-sfx/plaza-offline.ts")
         );
         const { wavBase64, seedRandom } = await import(
           src("tests/visual/sfx-measure.ts")
         );
         seedRandom();
-        const { buffer, played } = await playPitch(told, seconds, mix);
+        const { buffer, played } = await playPlaza(told, seconds, mix);
         const loudest = buffer
           .getChannelData(0)
           .reduce((a: number, b: number) => Math.max(a, Math.abs(b)), 0);

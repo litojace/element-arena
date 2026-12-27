@@ -160,8 +160,11 @@ words: a joke that works in English may become a different joke in Korean.
 
 ### English (en)
 
-US English, talking to the player as **you**, with contractions (you're,
-let's, don't). A friend on voice chat: hyped when they win, chill when
+American English, never British (owner, 27 Dec): color, gray, center,
+canceled, "on the weekend"; soccer, vacation and cookie, not football, holiday
+and biscuit; a spoken line has an American voice.
+`tests/unit/american-english.test.ts` fails on British spelling. Talk to the
+player as **you**, with contractions (you're, let's, don't). A friend on voice chat: hyped when they win, chill when
 they lose, never smug.
 
 - **Buttons and labels stay plain**: Play, Open, Log out, Leave match, in
