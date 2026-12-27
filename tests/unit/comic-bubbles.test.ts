@@ -785,6 +785,29 @@ describe("where bubbles go", () => {
     );
   });
 
+  // The Echoes of chapter 1 in Japanese, 27 Dec: with letters 2% wider both
+  // bubbles went half a panel off. The search had dropped the higher row for
+  // the first, the only one the second hangs from clear of every head.
+  it("keeps every height for a bubble the next one hangs from", () => {
+    /** What the best places cost over a row of heads whose middles are at `y`. */
+    const cost = (y: number) => {
+      const who = ["you", "wombolder", "echo", "terradon", "pangrove"];
+      const row = panelWith(who.map((who, i) => ({ who, x: 70 + i * 110, y })));
+      const said = [
+        speech(row, 1, "…Wait, is that me? Handsome."),
+        speech(
+          row,
+          1,
+          "Ah, an Echo. A good match leaves one behind, like a shout does in a valley at night.",
+          { follows: true, at: 1700 },
+        ),
+      ];
+      return place(said, row).cost;
+    };
+    // (It was 4 times as bad over heads 3 px lower.)
+    expect(cost(96)).toBeLessThan(cost(93) * 1.5);
+  });
+
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
   // stayed clear of the bubble over it.
   it("laps over a shout without squeezing it into a column", () => {

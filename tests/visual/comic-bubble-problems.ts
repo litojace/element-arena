@@ -138,10 +138,7 @@ export function bubbleProblems(page: Page) {
         // Those of it, without a spark beside it.
         solid: points.filter(bodyIn(data, width, height)),
         // The tips of its ears, antennae or crest.
-        tips:
-          face || over
-            ? []
-            : points.filter((p) => p.y <= from + (to - from) * 0.2),
+        tips: over ? [] : points.filter((p) => p.y <= from + (to - from) * 0.2),
         // What stands over its face: a turtle's shell.
         above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
