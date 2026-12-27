@@ -731,11 +731,6 @@
     rare: T("Rare"),
     common: T("Common"),
   };
-  // What each loop plays (the fitting room's showcase, skins.spec.ts).
-  const PLAYS = {
-    mythical: T("casting its ultimate at Stage III"),
-    legendary: T("playing its victory"),
-  };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -816,7 +811,7 @@
         ? T("{name} in {skin}, {plays}", {
             name: c.name,
             skin: skin.name,
-            plays: PLAYS[skin.rarity] ?? T("in the game's fitting room"),
+            plays: T("playing its victory"), // every look's (skin-clips.ts)
           })
         : T(
             "{name}, the Classic look, playing its entrance and then its victory",

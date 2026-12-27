@@ -140,8 +140,9 @@ const lookNames = (lang: string) =>
     ) as { name: string; skins: { name: string }[] }[]
   ).flatMap((c) => [c.name, ...c.skins.map((s) => s.name)]);
 
-// The look's name lies over its picture, so it takes one line at every size.
-// On two it covered the masts of Sky Pirates' ship at 667x375 (25 Dec).
+// The look's name takes one line at every size: on two it covered the masts
+// of Sky Pirates' ship at 667x375 (25 Dec). On a small frame it stands on the
+// frame, not in it, where it hid the top of a Void Knight's sword (27 Dec).
 for (const [width, height] of [
   [320, 568],
   [390, 844],
@@ -201,6 +202,14 @@ for (const [width, height] of [
       );
       expect(bad, lang).toEqual([]);
     }
+    const [tag, picture, section] = await Promise.all(
+      ["#champ-look", "#champ-show", ".champ-stage"].map(
+        async (s) => (await page.locator(s).boundingBox())!,
+      ),
+    );
+    expect(tag.y).toBeGreaterThanOrEqual(section.y);
+    if (picture.width <= 300)
+      expect(tag.y + tag.height).toBeLessThanOrEqual(picture.y);
     // The stage's corner tick would stick out under the name.
     expect(
       await page
@@ -208,4 +217,29 @@ for (const [width, height] of [
         .evaluate((s) => getComputedStyle(s, "::after").backgroundSize),
     ).toMatch(/^0px 3px, 3px 0px,/);
     await snap(page, info, `website-look-name-${width}`);
+  });
+
+// The spotlight's stage is as tall as the words beside it. Its square loop
+// was cut to fill it, and a victory lost both its sides (27 Dec).
+for (const [width, height] of [
+  [390, 844],
+  [667, 375],
+  [844, 390],
+  [1280, 800],
+])
+  test(`the Shop spotlight shows its whole loop, ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openSite(page);
+    const loop = page.locator(".spot:visible .stage video").first();
+    await loop.scrollIntoViewIfNeeded();
+    const { fit, w, h } = await loop.evaluate((v: HTMLElement) => ({
+      fit: getComputedStyle(v).objectFit,
+      w: v.clientWidth,
+      h: v.clientHeight,
+    }));
+    expect(w).toBeGreaterThan(100);
+    // Filling a box taller than the square loop cuts its sides.
+    if (fit === "cover") expect(h).toBeLessThanOrEqual(w + 1);
   });
