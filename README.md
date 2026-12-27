@@ -6,7 +6,7 @@ before 2.0 is out and the owner has approved each Reel.
 
 | Reel                | State                                                                                                                                                                                          |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1, the 18 champions | A real last-one-standing, then all 18, ready to review: `1-roster-6/`                                                                                                                          |
+| 1, the 18 champions | A real last-one-standing, then all 18, ready to review: `1-roster-7/`                                                                                                                          |
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it                                                                                               |
 | 3, Pyranda          | Approved by the owner on 27 Dec (`3-pyranda-7/`, md5 `22125322cc9673ccac2731119493e02c`); the same with the wordmark's corner mended: `3-pyranda-8/`, md5 `a98bfc4bd2e8fa94a5772a8c3eef0747`   |
 | 4, the Plaza        | Approved by the owner on 27 Dec: `4-plaza-6/`, md5 `97dbdf42ce1304c9276916ccc42fce61`                                                                                                          |
