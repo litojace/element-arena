@@ -38,6 +38,7 @@ import { placing } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
   alongTail,
+  brushes,
   crossings,
   tailsCross,
   tailTo,
@@ -739,7 +740,8 @@ describe("where bubbles go", () => {
     /** What her two bubbles cost with somebody at `x`, the second said at `at`. */
     const cost = (x: number, at: number) => {
       const court = panelWith([
-        { who: "lumoth", x, y: 150, r: 18 },
+        // (Too big for a tail to go round.)
+        { who: "lumoth", x, y: 150, r: 40 },
         { who: "halcyra", x: 580, y: 165 },
       ]);
       const said = [
@@ -845,6 +847,25 @@ describe("where bubbles go", () => {
     const look = { ...VOICE_LOOKS.speech.tail, shared: false };
     const tail = tailTo(body, goal, look, 1, behind);
     expect(crossings(tail, goal, behind)).toBe(0);
+  });
+
+  // Lumoth on its column, chapter 5's court, 27 Dec: the tail went down out of
+  // the bubble and swung over to Halcyra through its antennae.
+  it("goes nearly straight over somebody it would swing into", () => {
+    const court = panelWith([
+      { who: "halcyra", x: 540, y: 150 },
+      { who: "lumoth", x: 440, y: 144, r: 14 },
+    ]);
+    const goal = { figure: court.figures[0] };
+    const body = { x: 337, y: 66, a: 100, b: 43 };
+    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
+    const tail = tailTo(body, goal, look, 1, court);
+    expect(brushes(tail, goal, court, 1)).toBe(0);
+    // (With nobody there it swings.)
+    const free = { ...court, figures: [court.figures[0]] };
+    expect(tailTo(body, goal, look, 1, free).bend.y).toBeGreaterThan(
+      tail.bend.y + 10,
+    );
   });
 
   // Voltkit head down on Coilemur's tail, chapter 7, 22 Dec: the tail slid

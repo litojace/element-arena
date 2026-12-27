@@ -93,6 +93,35 @@ export function crossings(tail: Tail, goal: TailGoal, map: PanelMap) {
     .length;
 }
 
+/** Everyone a tail to `goal` must keep off. */
+export const rivalsOf = (goal: TailGoal, map: PanelMap) =>
+  othersThan("figure" in goal ? goal.figure : undefined, map);
+
+/** A tail's edge this near somebody else's head, px at 12 px letters, reads
+ *  as on them (up to 3 of it is the squares a head is known by). */
+const ON_THEM = 5;
+/** Points looked at along a tail: a long one mustn't step over an antenna. */
+const LOOKS = 16;
+
+/** At how many points along it a tail is on somebody else's head. */
+export function brushes(
+  tail: TailCurve,
+  goal: TailGoal,
+  map: PanelMap,
+  unit: number,
+) {
+  const rivals = rivalsOf(goal, map);
+  if (!rivals.length) return 0;
+  let count = 0;
+  for (const p of alongTail(tail, LOOKS)) {
+    const near = p.half + ON_THEM * unit;
+    for (const figure of rivals)
+      // (Its box first: thousands of tails are tried.)
+      if (toBox(p, figure.rimBox) < near && toRim(p, figure) < near) count++;
+  }
+  return count;
+}
+
 /** The look of a voice's tail, and whether two share the bubble. */
 interface TailLook {
   half: number;
@@ -100,8 +129,13 @@ interface TailLook {
   shared: boolean;
 }
 
+/** How far out of the rim a tail goes before it turns, of its length: */
+const SWING = 0.54;
+/** and one that would swing into someone standing under its bubble. */
+const TAUT = 0.16;
+
 /** A bubble's tail to its speaker: to the mouth, or, with someone else in
- *  the way there, higher on the head. */
+ *  the way there, higher on the head or nearly straight. */
 export function tailTo(
   body: Oval,
   goal: TailGoal,
@@ -112,10 +146,21 @@ export function tailTo(
   if ("edge" in goal)
     return tailAt(body, goal, goesOut(body, goal.edge, map), look, unit);
   const tail = tailAt(body, goal, goal.figure.mouth, look, unit);
-  const crossed = crossings(tail, goal, map);
-  if (!crossed) return tail;
-  const higher = tailAt(body, goal, goal.figure.brow, look, unit);
-  return crossings(higher, goal, map) < crossed ? higher : tail;
+  const inTheWay = (t: Tail) =>
+    crossings(t, goal, map) + brushes(t, goal, map, unit);
+  let [best, least] = [tail, inTheWay(tail)];
+  const { mouth, brow } = goal.figure;
+  for (const [to, swing] of [
+    [brow, SWING],
+    [mouth, TAUT],
+    [brow, TAUT],
+  ] as const) {
+    if (!least) break;
+    const other = tailAt(body, goal, to, look, unit, swing);
+    const count = inTheWay(other);
+    if (count < least) [best, least] = [other, count];
+  }
+  return best;
 }
 
 function tailAt(
@@ -124,6 +169,7 @@ function tailAt(
   goal: Point,
   { half, longest, shared }: TailLook,
   unit: number,
+  swing = SWING,
 ): Tail {
   const root = rootOf(body, goal);
   const far = Math.hypot(goal.x - root.x, goal.y - root.y) || 1;
@@ -147,7 +193,7 @@ function tailAt(
     (root.x - body.x) / body.a ** 2,
   );
   const straight = 0.05 * length,
-    leaving = 0.54 * length;
+    leaving = swing * length;
   const bend = {
     x: root.x + way.x * straight + Math.cos(out) * leaving,
     y: root.y + way.y * straight + Math.sin(out) * leaving,

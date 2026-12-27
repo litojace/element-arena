@@ -6,17 +6,17 @@
  */
 import { fitsOf, type Fit } from "./body-fit";
 import { apart, holds, spanAt, type Oval } from "./oval";
-import type { Figure, PanelMap } from "./panel-map";
+import type { PanelMap } from "./panel-map";
 import { tailTimeOf, type Bubble, type Speech, type TailTime } from "./speech";
 import {
   alongTail,
+  brushes,
   crossings,
-  othersThan,
+  rivalsOf,
   tailsCross,
   tailTo,
   toBox,
   toHead,
-  toRim,
   type Tail,
 } from "./tail";
 import { VOICE_LOOKS } from "./voices";
@@ -123,28 +123,8 @@ const OUTSIDE = 1000;
 const HOPELESS = 160;
 const TAIL_UNSEEN = 400;
 
-/** A tail's edge this near somebody else's head, px at 12 px letters, reads
- *  as on them, and costs this at each of a few points along it. */
-const ON_THEM = 4;
+/** What each point of a tail that is on somebody else costs. */
 const BRUSHED = 45;
-/** Everyone a tail to `goal` must keep off. */
-const rivalsOf = (goal: Speech["goals"][number], map: PanelMap) =>
-  othersThan("figure" in goal ? goal.figure : undefined, map);
-/** At how many points along its `way` a tail is on one of these. */
-function brushed(
-  way: ReturnType<typeof alongTail>,
-  rivals: readonly Figure[],
-  unit: number,
-) {
-  let count = 0;
-  for (const p of way) {
-    const near = p.half + ON_THEM * unit;
-    for (const figure of rivals)
-      // (Its box first: thousands of tails are tried.)
-      if (toBox(p, figure.rimBox) < near && toRim(p, figure) < near) count++;
-  }
-  return count;
-}
 
 /** The cost of a body by itself, whatever else is said. */
 export function aloneCost(
@@ -186,7 +166,7 @@ export function aloneCost(
     const goal = speech.goals[i];
     // (Seen a moment only: it may be long, but on nobody.)
     if (tailTime === "first") {
-      cost += brushed(alongTail(tail), rivalsOf(goal, map), unit) * BRUSHED;
+      cost += brushes(tail, goal, map, unit) * BRUSHED;
       return;
     }
     cost += tailCost(tail, goal, body, speech, map);
@@ -310,7 +290,7 @@ function tailTrouble(
     (TANGLED / 2);
   let unsure = 0;
   const way = alongTail(tail);
-  crossed += brushed(way, rivals, unit) * BRUSHED;
+  crossed += brushes(tail, goal, map, unit) * BRUSHED;
   for (const p of way)
     if (others.some((o) => holds(o, p, 2 * unit))) crossed += 30;
   if (own) {

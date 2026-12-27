@@ -138,7 +138,9 @@ class Grid {
 /**
  * Which squares each picture fills, standing at its place in the panel. All
  * are drawn small on one canvas, one under the other, and read back once:
- * a read waits for the GPU, whatever its size.
+ * a read waits for the GPU, whatever its size. Each is there twice: shrunk
+ * quickly, and smoothly, since the quick way steps over a line as thin as an
+ * antenna.
  */
 function solidsOf(
   pictures: readonly { canvas: HTMLCanvasElement; at: Rect }[],
@@ -147,11 +149,16 @@ function solidsOf(
   if (!pictures.length) return [];
   const small = document.createElement("canvas");
   small.width = across;
-  small.height = down * pictures.length;
+  small.height = down * pictures.length * 2;
   const pen = small.getContext("2d")!;
-  pictures.forEach(({ canvas, at }, i) => {
+  const shrunk = (
+    { canvas, at }: (typeof pictures)[number],
+    i: number,
+    quality: ImageSmoothingQuality,
+  ) => {
     if (!canvas.width || !canvas.height) return;
     pen.save();
+    pen.imageSmoothingQuality = quality;
     pen.beginPath();
     pen.rect(0, i * down, across, down);
     pen.clip();
@@ -163,6 +170,10 @@ function solidsOf(
       at.height / CELL,
     );
     pen.restore();
+  };
+  pictures.forEach((picture, i) => {
+    shrunk(picture, i, "low");
+    shrunk(picture, pictures.length + i, "high");
   });
   const { data } = pen.getImageData(0, 0, across, small.height);
   const filled =
@@ -176,7 +187,7 @@ function solidsOf(
   // (Half covered: the picture's edge shrunk to one square.)
   return pictures.map((_, i) => ({
     solid: filled(i, SOLID_ALPHA / 2),
-    touched: filled(i, SOLID_ALPHA / 8),
+    touched: filled(pictures.length + i, SOLID_ALPHA / 4),
   }));
 }
 
@@ -248,8 +259,8 @@ function boxRound(solid: Solid, { across, down }: Grid): FaceSpot {
   return box;
 }
 
-/** A figure's head with its thin parts: whatever `touched` has from the
- *  head's lowest row up, no wider than the head. */
+/** A figure's head with its thin parts: whatever `touched` has over the
+ *  head, and beside it no wider than the head. */
 function rimOf(
   canvas: HTMLCanvasElement,
   touched: Solid,
@@ -260,12 +271,21 @@ function rimOf(
   // (With a face low on it, or head down, what is over that isn't its head.)
   const plain =
     canvas.dataset.face === undefined && canvas.dataset.over === undefined;
-  const top = plain ? boxRound(whole, grid).top : head.top;
-  const box = { ...head, top: Math.min(top, head.top) };
+  const all = boxRound(whole, grid);
+  const box = plain
+    ? {
+        left: Math.min(head.left, all.left),
+        right: Math.max(head.right, all.right),
+        top: Math.min(head.top, all.top),
+        bottom: head.bottom,
+      }
+    : head;
   const rim: Point[] = [];
   for (let y = Math.max(0, Math.floor(box.top)); y <= box.bottom; y++)
-    for (let x = box.left; x <= box.right; x++)
-      if (whole(x, y)) rim.push(middleOf(x, y));
+    for (let x = box.left; x <= box.right; x++) {
+      const beside = y >= head.top && (x < head.left || x > head.right);
+      if (!beside && whole(x, y)) rim.push(middleOf(x, y));
+    }
   return { rim, rimBox: inPx(box) };
 }
 
