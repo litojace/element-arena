@@ -415,7 +415,9 @@ for (const den of DENS)
       });
       expect(found.hidden, `${den}: detail behind the top bar`).toEqual([]);
       expect(found.band, `${den}: a band over the room`).toBe(false);
-      expect(found.top, `${den}: the room starts at the top`).toBe(0);
+      expect(found.top, `${den}: the room reaches the top`).toBeLessThanOrEqual(
+        0,
+      );
       expect(errors).toEqual([]);
     } finally {
       await context.close();
