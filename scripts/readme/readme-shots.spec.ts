@@ -74,15 +74,16 @@ const playModes: Scene = {
     await phone(page);
     await page.click("#lobby-play");
     await expect(page.locator(".play-modes")).toBeVisible();
-    // This is a development build, which lists the story's tile; players
-    // get it only once the story is on (story-flag.ts).
+    // This is a development build, which shows the story's card; players get
+    // it only once the story is on (story-flag.ts). Without it the other four
+    // are wide, and a "·" is a plain one again (play-modes.ts, dotsKept).
     if (!STORY_MODE_ON)
-      await page.locator('.play-modes [data-play="story"]').evaluate((e) => {
-        // The row's columns count its tiles (play-modes.ts, more()).
-        const row = e.closest<HTMLElement>(".pm-more")!;
-        const n = Number(row.style.getPropertyValue("--tiles"));
+      await page.locator('.pm-cards [data-play="story"]').evaluate((e) => {
+        const cards = e.closest(".pm-cards")!;
         e.remove();
-        row.style.setProperty("--tiles", String(n - 1));
+        cards.classList.remove("has-story");
+        for (const line of cards.querySelectorAll(".pm-line"))
+          line.textContent = line.textContent!.replaceAll("\u00a0· ", " · ");
       });
     await settle(page);
     // The Roulette reel stops and the cards finish popping in.
