@@ -578,6 +578,10 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
 }
+/* One row, where two would hang onto a tall head (lobby/speech-bubble.ts). */
+.lobby-emote-bubble.is-line.is-wide {
+  max-width: calc(100cqw - 8px);
+}
 /* A clause stays whole on a row where it fits (lobby/bubble-phrases.ts). */
 :is(:lang(zh), :lang(ja), :lang(ko)) .lobby-phrase {
   display: inline-block;

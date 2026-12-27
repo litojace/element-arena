@@ -48,7 +48,8 @@ export function mountSpeechBubble(
    * live rig says where its drawn pixels start; the still artwork (Low
    * graphics) puts the bubble over the whole box. Never above the top bar,
    * never out of the stage (its tail then still points at the head).
-   * Returns px from the figure's top left.
+   * Returns px from the figure's top left, and `over`: how far the bubble
+   * reaches past its place, down onto the head (px, 0 where it has room).
    */
   const linePlace = () => {
     const figure = figureEl.getBoundingClientRect();
@@ -88,8 +89,10 @@ export function mountSpeechBubble(
       if (r.width && r.left < left + width && r.right > left)
         limit = Math.max(limit, r.bottom + 6);
     }
+    const place = head - tail - height;
     return {
-      top: Math.round(Math.max(limit, head - tail - height) - figure.top),
+      top: Math.round(Math.max(limit, place) - figure.top),
+      over: Math.max(0, limit - place),
       left: Math.round(centre - figure.left),
       // Within the bubble's straight edge (its corners are 14 px round).
       tail: Math.round(
@@ -119,8 +122,14 @@ export function mountSpeechBubble(
     bubble.classList.add("is-line");
     bubble.hidden = false;
     // Measured at its full size: a pop still playing scales it down.
-    bubble.classList.remove("is-popping");
-    const spot = linePlace();
+    bubble.classList.remove("is-popping", "is-wide");
+    let spot = linePlace();
+    // Two rows don't fit between the top bar and a tall crest (Voltkit's, on
+    // a small phone): one longer row does.
+    if (spot.over) {
+      bubble.classList.add("is-wide");
+      spot = linePlace();
+    }
     bubble.style.top = `${spot.top}px`;
     bubble.style.left = `${spot.left}px`;
     bubble.style.setProperty("--tail", `${spot.tail}px`);
