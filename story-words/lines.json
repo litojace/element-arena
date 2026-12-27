@@ -1535,16 +1535,6 @@
    "why": "spelling: 灯り elsewhere in ch.3"
   },
   {
-   "id": "C3-066",
-   "part": "c3",
-   "keys": [
-    "story.ch3.teahouse.title"
-   ],
-   "now": "シーッ",
-   "new": "しーっ",
-   "why": "spelling: しーっ in the other 7"
-  },
-  {
    "id": "C3-077",
    "part": "c3",
    "keys": [
@@ -2766,7 +2756,7 @@
     "quips.mossloth.wakeMe"
    ],
    "now": "매치 되면 깨워요… 아니면 다음 판에…",
-   "new": "대련 시작하면 깨워 줘요… 아니면 그다음 판에…",
+   "new": "대련 시작하면 깨워 줘요… 아니면 다음 판에…",
    "why": "'매치 되면' is not Korean, and every other line says 대련. Shared with quips.mossloth.wakeMe (44 max)"
   },
   {
