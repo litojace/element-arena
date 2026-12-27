@@ -7,7 +7,7 @@
  *
  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/reels-2-0/opening.ts <reel> [window|banner]
  *
- * A new Reel needs only its entry in OPENINGS (film, name, line, colour).
+ * A new Reel needs only its opening's data (openings.ts), there or in the Reel.
  * Writes OUT/raw/<reel>-opening-<kind>.mp4: the first seconds of its first
  * film with the opening over them. STILLS=0,42 writes only those frames.
  */
@@ -20,41 +20,23 @@ import {
   writeFileSync,
 } from "node:fs";
 import { Clip } from "../../app-store/preview/film";
-import { token } from "../../tiktok/tokens";
 import { INK, PAPER, WORDMARK, raysOn, shell } from "../launch-reel/words";
 import { KEEP, run, showChecked } from "../reel-page";
+import {
+  GONE,
+  HOLDS,
+  KINDS,
+  OPENINGS,
+  OPENING_FRAMES,
+  openingFilm,
+  type Kind,
+  type Opening,
+} from "./openings";
 import { FPS, OUT, REEL } from "./plan";
+import { EDITS } from "./trials";
 
-export type Opening = {
-  /** The film it opens (OUT/raw/<film>.mp4), from its first frame. */
-  film: string;
-  /** The mode, the place or the thing the Reel is about. */
-  name: string;
-  /** What you do there, in plain words: one or two short rows. */
-  line: string[];
-  /** The Reel's colour, as its end card's. */
-  colour: string;
-  /** Which height of the film its window looks at (px; else FOCUS). */
-  focus?: number;
-};
-export const KINDS = ["window", "banner"] as const;
-export type Kind = (typeof KINDS)[number];
-
-/** Read by now (s), and gone by then. */
-const HOLDS = 2;
-const GONE = 2.4;
 /** How far the sunburst turns, in degrees a second (draw.ts TURN). */
 const TURN = 2.5;
-
-export const OPENINGS: Record<string, Opening> = {
-  "orb-2jan": {
-    film: "orb-lost",
-    name: "Orb Ball",
-    line: ["4 bots, 2 goals.", "Jump in anytime."],
-    focus: 712,
-    colour: token("--pz-act"),
-  },
-};
 
 const outlined = (size: number, edge = 0.13) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
@@ -82,7 +64,7 @@ function windowPage({ name, line, colour }: Opening) {
     `<div id="poster" style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 800)}</div>
      <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
      ${wordmark(272, 150)}
-     <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 230))};transform:rotate(${w.tilt}deg)">${name}</span></div>
+     <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 220))};transform:rotate(${w.tilt}deg)">${name}</span></div>
      <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 40}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fitAll(line, 72), 0.16)}">${line.join("<br>")}</span></div>`,
     INK,
   );
@@ -114,20 +96,19 @@ const ease = (k: number) => {
 };
 
 async function draw(reel: string, kind: Kind) {
-  const opening = OPENINGS[reel];
+  const opening = OPENINGS[reel] ?? EDITS[reel]?.opening;
   if (!opening) throw new Error(`opening: none for "${reel}"`);
-  const frames = Math.round(GONE * FPS) + 1;
   const shots = `${OUT}/opening/${reel}`;
   rmSync(shots, { recursive: true, force: true });
   mkdirSync(shots, { recursive: true });
   // prettier-ignore
-  run("ffmpeg", ["-v", "error", "-y", "-i", `${OUT}/raw/${opening.film}.mp4`, "-frames:v", String(frames), "-q:v", "2", `${shots}/%03d.jpg`]);
+  run("ffmpeg", ["-v", "error", "-y", "-i", `${OUT}/raw/${opening.film}.mp4`, "-vf", `trim=start_frame=${opening.from ?? 0},setpts=PTS-STARTPTS`, "-frames:v", String(OPENING_FRAMES), "-q:v", "2", `${shots}/%03d.jpg`]);
   const files = readdirSync(shots).sort();
   const browser = await chromium.launch(
     process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   );
   const stills = process.env.STILLS?.split(",").map(Number);
-  const name = `${reel}-opening-${kind}`;
+  const name = openingFilm(reel, kind);
   try {
     const page = await browser.newPage({ viewport: REEL });
     mkdirSync(`${OUT}/words`, { recursive: true });
@@ -137,7 +118,7 @@ async function draw(reel: string, kind: Kind) {
       kind === "window" ? windowPage(opening) : bannerPage(opening),
     );
     const clip = stills ? null : new Clip(`${OUT}/raw/${name}.mp4`);
-    for (let f = 0; f < frames; f++) {
+    for (let f = 0; f < OPENING_FRAMES; f++) {
       if (stills && !stills.includes(f)) continue;
       const t = f / FPS;
       const shot = readFileSync(`${shots}/${files[f]}`).toString("base64");

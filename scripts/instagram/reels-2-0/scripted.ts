@@ -78,6 +78,22 @@ export function scripted(fight: Fight): Scene {
   };
 }
 
+/**
+ * The same fight filmed from `early` seconds before its own start, for a Reel's
+ * opening (opening.ts). What is done and seen in them has times below 0, down
+ * to `-early`.
+ */
+export const openedEarly = (early: number, fight: Fight): Fight => ({
+  ...fight,
+  seconds: fight.seconds + early,
+  blow: fight.blow + early,
+  path: fight.path.map(([at, ...look]) => [at + early, ...look]),
+  actors: fight.actors.map((actor) => ({
+    ...actor,
+    acts: actor.acts.map((act) => ({ ...act, at: act.at + early })),
+  })),
+});
+
 /** One fight filmed once for each camera: what it is called, and its path. */
 export const seenFrom = (
   story: Omit<Fight, "path">,

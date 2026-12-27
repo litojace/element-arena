@@ -67,7 +67,7 @@ describe("the 2.0 Reels' fights", () => {
 
   it("show a champion's face: it stands above its foes, who are below", () => {
     const films = Object.values(CHAMPION_REELS).flatMap(({ shots }) =>
-      shots.map(({ film }) => film),
+      shots.map(({ film }) => film).filter((film) => SCENES[film]),
     );
     for (const name of films) {
       const { battle } = SCENES[name];

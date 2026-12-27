@@ -16,7 +16,9 @@ export type Overlay = {
 
 /**
  * A Reel's lines. On a cut a line comes and goes with its shots; in a crossfade
- * it fades, in once its shot is fully there and out before the next begins.
+ * it fades, in once its shot is fully there and out before the next begins. The
+ * shot after an opening goes on from it without a cut to be seen: its line
+ * fades in too.
  */
 function linesOver(name: string, reel: Reel): Overlay[] {
   const cuts = cutsOf(reel);
@@ -36,7 +38,10 @@ function linesOver(name: string, reel: Reel): Overlay[] {
           picture: linePicture(name, i),
           from,
           until,
-          fades: { in: !!(a.fade || late), out: !!next || until < goes },
+          fades: {
+            in: !!(a.fade || late || (reel.opening && first === 1)),
+            out: !!next || until < goes,
+          },
         },
       ];
     },

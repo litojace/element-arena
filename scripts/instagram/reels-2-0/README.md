@@ -46,6 +46,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `timing.ts`                                           | when each shot shows                                                                                            |
 | `overlays.ts`                                         | which words lie over the picture, and when                                                                      |
 | `named-moves.ts`                                      | which moves a Reel names as they are cast, and for how long                                                     |
+| `openings.ts`, `opening.ts`                           | what a Reel's opening says and over which film, and draws it: before `edit.ts`, once that film is made          |
 | `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
 | `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
 | `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                              |

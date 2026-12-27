@@ -4,7 +4,7 @@
  * chestnuts.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Fight } from "./scripted";
+import { openedEarly, type Fight } from "./scripted";
 
 /** Slots of the moves cast here (characters.ts). */
 const CHESTNUT_MORTAR = 0;
@@ -75,21 +75,28 @@ const STORM: Fight = {
 };
 
 export const PYRANDA_FIGHTS: Record<string, Fight> = {
-  // One pokes it and hides behind the stone frog, where no ember comes
+  // Under the opening it comes in alone, looks both ways, and seems relieved.
+  // Then one pokes it and hides behind the stone frog, where no ember comes
   // through. The chestnut goes over. Its friend sees the ring and leaves.
-  "pyranda-mortar": {
+  "pyranda-mortar": openedEarly(1.55, {
     on: { arena: "tide-pools" },
     seconds: 4.9,
     warm: 40,
     blow: 3.05,
-    path: [[0, 800, 655, 490]],
+    path: [
+      [0.4, 800, 599, 290],
+      [1, 800, 646, 490],
+    ],
     actors: [
       {
         name: "marron",
         champion: "pyranda",
-        starts: [800, 575],
+        starts: [752, 575],
         acts: [
-          { at: -1, look: [800, 960] },
+          { at: -1.55, run: [800, 575] },
+          { at: -1.1, look: [600, 575] },
+          { at: -0.5, look: [1000, 575] },
+          { at: 0.1, look: [800, 960] },
           { at: 1.6, strike: "p2" },
           { at: 2.35, strike: null },
           { at: 2.4, cast: CHESTNUT_MORTAR, aim: "p2" },
@@ -100,7 +107,7 @@ export const PYRANDA_FIGHTS: Record<string, Fight> = {
         name: "lullabye",
         champion: "duskveil",
         side: 1,
-        health: 0.05,
+        health: 0.02,
         falls: true,
         starts: [890, 870],
         acts: [
@@ -123,7 +130,7 @@ export const PYRANDA_FIGHTS: Record<string, Fight> = {
         ],
       },
     ],
-  },
+  }),
   // Three shoot at it at once. Its curtain burns up the lot, and one ember
   // comes back out.
   "pyranda-curtain": {

@@ -12,7 +12,10 @@ import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
 // ích hơn".
 describe.each(Object.entries(CHAMPION_REELS))("Reel %s", (_, reel) => {
   it("names one move in each shot, each with the game's own icon", () => {
-    expect(reel.moves!.map(({ shot }) => shot)).toEqual([0, 1, 2]);
+    const first = reel.opening ? 1 : 0;
+    expect(reel.moves!.map(({ shot }) => shot)).toEqual(
+      [0, 1, 2].map((i) => first + i),
+    );
     for (const { move } of reel.moves!) expect(SKILL_ART_NAMES).toContain(move);
   });
 
