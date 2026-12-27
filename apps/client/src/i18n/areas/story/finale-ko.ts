@@ -4,7 +4,7 @@ import type { storyFinale } from "./finale-en";
 
 const lines: Lines<typeof storyFinale> = {
   "story.line.finaleNoteDo": "바로 아래에 서요.",
-  "story.line.finaleNoteRe": "터뜨려요. 세 번 쳐요.",
+  "story.line.finaleNoteRe": "터뜨려요. 세\u00a0번 쳐요.",
   "story.line.finaleNoteMi": "그림자 있는 등불 밑에 서요.",
   "story.line.finaleNoteFa": "아까 본 룬을 밟아요.",
   "story.line.finaleNoteSol": "빛을 받아 Lumoth에게 비춰요.",
@@ -62,7 +62,7 @@ const lines: Lines<typeof storyFinale> = {
     "옛 대련이 남긴 에코예요. 시끄러운 걸 싫어하는데, 우린 열여덟이서 “살금살금”.",
   "story.finale.wasWhispering": "속삭인 건데요!",
   "story.finale.nowWhispering": "…알았어요. 이제 진짜 속삭이는 거예요.",
-  "story.finale.meFirst": "제가 먼저예요! 작고, 맵고, 첫 번째!",
+  "story.finale.meFirst": "제가 먼저예요! 작고, 맵고, 첫\u00a0번째!",
   "story.finale.whoAreThey": "쟤네는 누구예요? 이끼까지 꼈어요!",
   "story.finale.oldOnes":
     "오래된 에코예요. 우리보다 훨씬 전에 누가 여기서 대련했어요.",
@@ -97,7 +97,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.notAngry":
     "화난 게 아니었어요. 노래를 끝까지 불러 주길 바란 거예요.",
   "story.finale.upAlready": "아… 그거요. 벌써 싹이 났어요?",
-  "story.finale.whatYear": "지금 몇 년도예요?",
+  "story.finale.whatYear": "지금 몇\u00a0년도예요?",
   "story.finale.youPlanted": "네가 심은 거야?!",
   "story.finale.dayWeMet":
     "우리가 만난 날 자네가 심었지. 그날도 울림이 어긋나 있었네.",
@@ -115,7 +115,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.and": "그다음은요?!",
   "story.finale.wasTheBaby": "그럼 그 틀린 음, 정말 아기가 낸 거였어요?",
   "story.finale.wokeUp":
-    "백 년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요.",
+    "백\u00a0년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요.",
   "story.finale.sangAlong": "그래서 따라 부른 거죠.",
   "story.finale.oneNoteShort":
     "울림은 망가진 게 아니에요. 음 하나가 모자란 거예요.",
@@ -147,10 +147,10 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.didntSnuff": "우리, 안 껐어요.",
   "story.finale.hahGood": "…하. 잘했어요.",
   "story.finale.whereItGoes": "자기 자리가 어딘지 모르는 거다. 알려 줘라.",
-  "story.finale.oneEach": "다 같이 하자! 한 음씩!",
-  "story.finale.leaveAGap": "…그리고 한 자리 비워 두자.",
+  "story.finale.oneEach": "다 같이 하자! 한\u00a0음씩!",
+  "story.finale.leaveAGap": "…그리고 한\u00a0자리 비워 두자.",
   "story.finale.walkItThrough":
-    "너. 우리 모두와 대련해 봤지. 한 음씩, 같이 걸어 줘라.",
+    "너. 우리 모두와 대련해 봤지. 한\u00a0음씩, 같이 걸어 줘라.",
   "story.finale.itsShy": "…부끄러운가 봐.",
   "story.finale.nobodyLook": "아무도 보지 마라! 왕실의 명이다!",
   "story.finale.stageFright": "무대 공포증이에요, 자기. 다들 겪어 봤죠.",
@@ -167,7 +167,7 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.doCarries": "도~",
   "story.finale.stoppedWincing":
     "온 세상에서, 한꺼번에, 다들 찡그린 얼굴을 폈어요.",
-  "story.finale.whoseChair": "아아. 여덟 번째 의자, 얘 거였구나.",
+  "story.finale.whoseChair": "아아. 여덟\u00a0번째 의자, 얘 거였구나.",
   "story.finale.nobodyMove":
     "다들 움직이지 마요. 제 발 위에서 잠들었어요. 이제 전 여기 살아요.",
   "story.finale.whoKeepsAura":
@@ -177,9 +177,9 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.sinceHello":
     "우리한테 처음 인사한 날부터 쭉, 그 소리를 내 왔잖아요.",
   "story.finale.eightJets":
-    "그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요.",
+    "그날 저녁. 물줄기 여덟이 한\u00a0박자도 놓치지 않았어요.",
   "story.finale.sortItselfOut": "그것 봐요. 저절로 나아진다고 했잖아요.",
-  "story.finale.hundredYearsAgo": "자네가 그 말을 한 건 백 년 전이네.",
+  "story.finale.hundredYearsAgo": "자네가 그 말을 한 건 백\u00a0년 전이네.",
   "story.finale.wasIWrong": "그래서, 틀렸어요?",
   "story.finale.howBig": "얼마나 커지는 거야?!",
   "story.finale.wakeMeForThat": "…그땐 꼭 깨워 줘요.",
@@ -187,7 +187,7 @@ const lines: Lines<typeof storyFinale> = {
     "왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다.",
   "story.finale.tuesdays": "놀러 올게요. 화요일마다. 하.",
   "story.finale.bestNap":
-    "음. 몇 주 만에 제일 잘 잤어요. 아무도 악몽을 안 꿨어요.",
+    "음. 몇\u00a0주 만에 제일 잘 잤어요. 아무도 악몽을 안 꿨어요.",
   "story.finale.dontKnock":
     "…흥. 언제든 올라와라. 노크는 필요 없다. 느껴질 테니.",
   "story.finale.onlyOneOfMe": "…가는 나는 하나뿐이야. 진짜 나.",
@@ -195,7 +195,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.wereOff": "우린 이만 나갈게.",
   "story.finale.notOffKey": "음이 나간 게 아니야! 그냥 나가는 거야!",
   "story.finale.roadsOpen": "길 뚫렸어. 콜로세움은 이제 네 거야.",
-  "story.finale.stillOneMatch": "Cragmuff가 그러는데, 이번에도 딱 한 판이래.",
+  "story.finale.stillOneMatch":
+    "Cragmuff가 그러는데, 이번에도 딱 한\u00a0판이래.",
   "story.finale.wholeVillage": "저번엔 온 마을이 다 했잖아요.",
   "story.finale.raceYou": "누가 먼저 가나 시합해요!",
   "story.finale.goodAtWaiting":
