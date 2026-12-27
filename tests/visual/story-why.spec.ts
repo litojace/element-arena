@@ -286,6 +286,7 @@ for (const size of SIZES)
     });
 
 /** The story's last stage gives a Keeper's note too (docs/keeper-notes.md). */
+const KEEPER_STAGE = STORY_CHAPTERS[0]!.finale;
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const)
     test(`a card with four prizes and a note is whole (${lang} at ${size.name})`, async ({
@@ -294,8 +295,8 @@ for (const size of SIZES)
       const page = await wholeCard(browser, info, {
         size,
         lang,
-        stageId: CHAPTER.finale,
-        state: stateOf((id) => (id === CHAPTER.finale ? 0 : 1)),
+        stageId: KEEPER_STAGE,
+        state: stateOf(KEEPER_STAGE, (id) => (id === KEEPER_STAGE ? 0 : 1)),
         name: `why-map-prizes-note-${lang}-${size.name}`,
         firstClear: FOUR_PRIZES,
       });

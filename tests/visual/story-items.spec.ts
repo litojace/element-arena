@@ -368,7 +368,7 @@ for (const lang of ["vi", "es"] as Locale[])
         .boundingBox())!;
       expect(play.height).toBeGreaterThanOrEqual(44);
       expect(play.y + play.height).toBeLessThanOrEqual(375);
-      expect(await layoutProblems(page, ".wm-card")).toEqual([]);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
       await expectMarksWhole(page, `story-keeper-title-${lang}`);
       await snap(page, info, `story-keeper-title-${lang}-667x375`);
       expect(errors).toEqual([]);

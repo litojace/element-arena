@@ -170,7 +170,12 @@ for (const size of SIZES)
       await settle(page);
       await expect(bar.locator("[data-note]")).toHaveCount(8);
       await expect(bar.locator(".is-locked")).toHaveCount(4);
-      expect(await layoutProblems(page, ".pz-notes")).toEqual([]);
+      expect(
+        await layoutProblems(page, {
+          phone: touched(size),
+          inset: size.island ? ISLAND : undefined,
+        }),
+      ).toEqual([]);
       const row = (await bar.boundingBox())!;
       expect(row.x).toBeGreaterThanOrEqual(size.island ? ISLAND.left : 0);
       for (const id of ["pz-dash", "pz-jump", "pz-emote-btn", "pz-map-btn"]) {

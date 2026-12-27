@@ -50,6 +50,9 @@ async function setup(enabled = true) {
     async recordStage() {
       throw new Error("no stage is saved here");
     },
+    async claimed() {
+      throw new Error("nobody's card is opened here");
+    },
   };
   server = createArenaServer({
     accounts: accounts.provider,
