@@ -1,0 +1,442 @@
+/* The story's place in the Lobby, both designs (lobby-designs.ts). The
+   story's color is --mode-story, on its word and its arrow only. */
+
+/* ---- the chapter's picture ---- */
+.si-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.si-scene > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.si-lead {
+  /* As tall as the picture lets them stand side by side. */
+  --h: min(calc(var(--tall) * 1cqh), 58cqw);
+  position: absolute;
+  left: calc(var(--middle, 50%) + var(--side) * var(--h) * 0.4);
+  bottom: 2%;
+  height: var(--h);
+  translate: -50% 0;
+}
+.si-lead::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 1%;
+  height: 11%;
+  border-radius: 50%;
+  background: rgba(13, 13, 15, 0.38);
+}
+.si-lead > img {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+.si-kicker {
+  color: var(--mode-story);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.si-title {
+  font: 400 calc(18px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.si-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.si-stars svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  paint-order: stroke;
+  opacity: 1;
+}
+.si-stars b {
+  font: 800 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- A: a comic cutting under the Journey's star ---- */
+:root[data-ui="poster"] .lobby-layer.si-a .lobby-cards {
+  justify-items: end;
+  align-items: flex-end;
+}
+:root[data-ui="poster"] .lobby-layer .si-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  box-sizing: border-box;
+  width: 264px;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+  color: var(--ink);
+  text-align: left;
+  pointer-events: auto;
+}
+.si-card .si-picture {
+  position: relative;
+  display: block;
+  height: 138px;
+  margin: 5px 5px 0;
+  outline: 2px solid var(--ink);
+  overflow: hidden;
+}
+/* The story's word in the picture's sky, on its own ink corner. */
+.si-card .si-kicker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 10px 1px 7px;
+  background: var(--ink);
+}
+/* The two stand left of the stars' corner. */
+.si-card .si-scene {
+  --middle: 38%;
+}
+.si-card .si-lead {
+  --h: min(calc(var(--tall) * 1cqh), 41cqw);
+}
+.si-card .si-picture .si-stars {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 7px 1px 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.si-card .si-foot .si-stars {
+  display: none;
+}
+.si-card .si-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  padding: 7px 9px 8px;
+}
+.si-card .si-title {
+  font-size: calc(24px * var(--text-scale, 1));
+}
+.si-card :is(.si-title, .si-line) {
+  grid-column: 1;
+}
+.si-card .si-title.is-small {
+  display: none;
+}
+.si-card .si-line {
+  font: 600 calc(13px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+.si-card .si-foot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  gap: 5px;
+}
+.si-card .si-go {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--mode-story);
+  outline: 2.5px solid var(--ink);
+  outline-offset: -2.5px;
+}
+.si-card .si-go svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--ink);
+}
+.si-card .item-new,
+.si-half .item-new {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+/* On a phone held sideways: the picture and one line of words, so it ends
+   above the INVITE's seat. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer.si-a .lobby-cards {
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .lobby-layer .si-card {
+    width: 188px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .si-card .si-picture {
+    height: 48px;
+    margin: 0;
+    outline-width: 0;
+    border-bottom: 3px solid var(--ink);
+  }
+  /* A little to the left, clear of the stars' corner. */
+  .si-card .si-scene {
+    --middle: 43%;
+  }
+  .si-card .si-kicker {
+    font-size: calc(11px * var(--text-scale, 1));
+    padding: 1px 8px 0 6px;
+  }
+  .si-card .si-words {
+    align-items: center;
+    padding: 2px 4px 2px 7px;
+  }
+  .si-card .si-title {
+    font-size: calc(17px * var(--text-scale, 1));
+    white-space: nowrap;
+  }
+  .si-card .si-line {
+    display: none;
+  }
+  .si-card .si-foot {
+    grid-row: 1;
+  }
+  .si-card .si-go {
+    width: 26px;
+    height: 26px;
+  }
+  .si-card .si-go svg {
+    width: 14px;
+    height: 14px;
+  }
+  .si-stars svg {
+    width: 13px;
+    height: 13px;
+  }
+  .si-stars b {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+}
+/* Small: in a party, where the stage needs the wall, and once all is read. */
+:is(.is-folded, .si-is-quiet) .si-card .si-scene {
+  --middle: 50%;
+}
+:is(.is-folded, .si-is-quiet) .si-card .si-lead {
+  --h: min(calc(var(--tall) * 1cqh), 58cqw);
+}
+:root[data-ui="poster"] .lobby-layer:is(.is-folded, .si-is-quiet) .si-card {
+  grid-template: 1fr / auto minmax(0, 1fr);
+  width: auto;
+  height: 56px;
+}
+:is(.is-folded, .si-is-quiet) .si-card .si-picture {
+  width: 62px;
+  height: auto;
+  margin: 0;
+  outline-width: 0;
+  border-right: 3px solid var(--ink);
+}
+:is(.is-folded, .si-is-quiet) .si-card :is(.si-foot .si-stars) {
+  display: inline-flex;
+}
+:is(.is-folded, .si-is-quiet)
+  .si-card
+  :is(.si-picture .si-kicker, .si-picture .si-stars, .si-line, .si-go),
+:is(.is-folded, .si-is-quiet) .si-card .si-title:not(.is-small) {
+  display: none;
+}
+:is(.is-folded, .si-is-quiet) .si-card .si-title.is-small {
+  display: block;
+  font-size: calc(16px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+:is(.is-folded, .si-is-quiet) .si-card .si-words {
+  grid-template-columns: auto;
+  align-content: center;
+  gap: 1px;
+  padding: 2px 10px;
+}
+:is(.is-folded, .si-is-quiet) .si-card .si-foot {
+  grid-column: 1;
+  grid-row: auto;
+  justify-items: start;
+}
+/* Its NEW mark goes on the picture, off the words. */
+:root[data-ui="poster"] .is-folded .si-card .item-new {
+  left: 0;
+  right: auto;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer:is(.is-folded, .si-is-quiet) .si-card {
+    height: 48px;
+  }
+  :is(.is-folded, .si-is-quiet) .si-card .si-picture {
+    width: 50px;
+  }
+  :is(.is-folded, .si-is-quiet) .si-card .si-title.is-small {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+  :is(.is-folded, .si-is-quiet) .si-card .si-words {
+    padding: 1px 7px;
+  }
+}
+/* In a party it stands beside the star, one row, and the fighters keep
+   clear of both (lobby-party.css reads --star-w). */
+:root[data-ui="poster"] .lobby-layer.si-a.is-folded .lobby-cards {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  width: auto;
+}
+:root[data-ui="poster"] .lobby-layer.si-a.is-folded {
+  --star-w: 272px !important;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer.si-a.is-folded {
+    --star-w: 250px !important;
+  }
+}
+
+/* ---- B: PLAY's second half ---- */
+:root[data-ui="poster"] .lobby-layer .si-half {
+  position: absolute;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: left;
+  transform: skewX(-10deg);
+  pointer-events: auto;
+}
+.si-half .si-picture {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+}
+/* The picture stands upright in its slanted window. */
+.si-half .si-upright {
+  position: absolute;
+  inset: 0 -14px;
+  transform: skewX(10deg);
+}
+/* Both inside the window's slanted sides. */
+.si-half .si-lead {
+  --h: min(calc(var(--tall) * 1cqh), 41cqw);
+}
+.si-half .si-words {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 2px;
+  padding: 2px 6px 2px 14px;
+  transform: skewX(10deg);
+}
+.si-half .si-title {
+  font-size: calc(21px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+/* Alone: on top of PLAY, one slanted block. */
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) .lobby-play {
+  --half-h: 84px;
+}
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) .lobby-play-button {
+  margin-left: -3px;
+}
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) .si-half {
+  left: calc(-3px + var(--lean, 13px));
+  bottom: calc(100% - 3px);
+  width: calc(100% - 14px);
+  height: var(--half-h);
+}
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) .lobby-golden {
+  bottom: calc(100% + var(--half-h) + 4px);
+}
+/* INVITE steps left, off the taller block. */
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) {
+  --invite-step: -84px;
+}
+:root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) #lobby-invite {
+  translate: var(--invite-step, 0) 0;
+}
+/* All read: a short tab on PLAY's top. */
+:root[data-ui="poster"]
+  .lobby-layer.si-b.si-is-quiet:not(.is-folded)
+  .lobby-play {
+  --half-h: 46px;
+  --lean: 10.5px;
+}
+/* In a party: beside PLAY, on its left. */
+:root[data-ui="poster"] .lobby-layer.si-b.is-folded .si-half {
+  right: calc(100% - 7px);
+  bottom: 0;
+  width: 190px;
+  height: var(--fold-play-h, 56px);
+}
+.is-folded .si-half .si-title {
+  font-size: calc(16px * var(--text-scale, 1));
+}
+.is-folded .si-half .si-stars,
+.lobby-layer:not(.is-folded) .si-half.is-quiet .si-title {
+  display: none;
+}
+@media (max-height: 500px) {
+  .si-half .si-title {
+    letter-spacing: 0;
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+  .si-half .si-kicker {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+  .si-half .si-stars b {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+  .si-half .si-stars svg {
+    width: 12px;
+    height: 12px;
+  }
+  .si-half .si-words {
+    gap: 0;
+    padding-left: 10px;
+  }
+  :root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) .lobby-play {
+    --half-h: 60px;
+    --lean: 10px;
+  }
+  :root[data-ui="poster"]
+    .lobby-layer.si-b.si-is-quiet:not(.is-folded)
+    .lobby-play {
+    --half-h: 46px;
+    --lean: 9px;
+  }
+  :root[data-ui="poster"] .lobby-layer.si-b:not(.is-folded) {
+    --invite-step: -36px;
+  }
+  :root[data-ui="poster"] .lobby-layer.si-b.is-folded .si-half {
+    width: 164px;
+  }
+  .is-folded .si-half .si-title {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}
