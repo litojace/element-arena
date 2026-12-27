@@ -64,3 +64,45 @@ for (const kind of ["window", "banner"])
     lines: [],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   };
+
+/** The longer cut (owner, 26 Dec: "hơi ngắn"): the opening, the first goal,
+ *  the ball lost and won back, a save, the second goal and a high five. */
+ORB_EDITS["orb-2jan-long"] = {
+  song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 100) },
+  hits: [],
+  shots: [
+    {
+      film: "orb-2jan-opening-window",
+      from: 0,
+      seconds: 59 / 30,
+      sound: PITCH_OVER_SONG,
+    },
+    {
+      film: "orb-in",
+      from: 59 / 30,
+      seconds: 75 / 30,
+      cut: true,
+      sound: PITCH_OVER_SONG,
+    },
+    {
+      film: "orb-steal",
+      from: 0,
+      seconds: 4,
+      cut: true,
+      sound: PITCH_OVER_SONG,
+    },
+    // Out before a bot runs through the high five.
+    {
+      film: "orb-back",
+      from: 0,
+      seconds: 156 / 30,
+      cut: true,
+      sound: PITCH_OVER_SONG,
+    },
+  ],
+  lines: [
+    { text: "WIN IT BACK.", on: [2, 2], after: 2.55, stays: 1, top: 1462 },
+    { text: "EITHER GOAL.", on: [3, 3], after: 1, stays: 1.5, top: 1415 },
+  ],
+  end: { colour: token("--pz-act"), seconds: 2.6 },
+};

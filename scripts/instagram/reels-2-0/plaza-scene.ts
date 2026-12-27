@@ -65,6 +65,8 @@ export type PlazaScene = {
         /** This much closer (zoom times) while one of our people has the
          *  ball, easing back for the shot. */
         closer?: number;
+        /** After the goal, from `at` (s): in on whoever cheers. */
+        cheer?: { at: number; on: Place; zoom: number };
       }
     | { moves: CameraMove[]; watchedFrom: Place };
   /** The ball where the shot's warm-up starts, instead of the middle. */

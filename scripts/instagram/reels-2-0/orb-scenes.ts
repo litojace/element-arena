@@ -49,7 +49,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // and the second one goes in the LEFT net (2.8 s). 19 of 22 nudges. The
   // board counts the first take's goal.
   "orb-back": {
-    seconds: 4.05,
+    seconds: 5.9,
     warm: 2,
     tod: 0.42,
     seed: 3,
@@ -63,7 +63,12 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       keeper1: [2544, 881],
       field1: [2264, 1047],
     },
-    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
+    look: {
+      ball: [0, 10],
+      watchedFrom: [2700 + 430, 500],
+      closer: 1.1,
+      cheer: { at: 3.8, on: [2275, 830], zoom: 1.3 },
+    },
     people: [
       {
         id: "Zap",
@@ -81,7 +86,56 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
               ],
             },
           },
-          { at: 3.4, jump: true },
+          { at: 3.2, jump: true },
+          { at: 3.75, walk: [2246, 780] },
+        ],
+      },
+      // A friend from the touchline, for the cheer: on the grass only once
+      // the goal is in, so the bots play as they were found.
+      {
+        id: "Moss",
+        character: "lumoth",
+        from: [2345, 1250],
+        deeds: [
+          { at: 2.3, walk: [2318, 780] },
+          { at: 4.2, pair: "highfive", with: "Zap" },
+        ],
+      },
+    ],
+  },
+  // Between the two: a field bot takes the ball off Mystowl (2 s), who runs
+  // after it and wins it back (2.9 s; tools/orb-steal-search.ts, 16 of 16
+  // nudges).
+  "orb-steal": {
+    seconds: 4.2,
+    warm: 2,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2325, 799],
+    roll: [31, 19],
+    score: [1, 0],
+    bots: {
+      keeper0: [2016, 922],
+      field0: [2196, 912],
+      keeper1: [2544, 881],
+      field1: [2119, 789],
+    },
+    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2484, 799],
+        deeds: [
+          {
+            at: -0.1,
+            orb: {
+              go: 0.2,
+              pace: 0.62,
+              shots: [{ aim: [1950, 924], carry: 99 }],
+            },
+          },
         ],
       },
     ],
