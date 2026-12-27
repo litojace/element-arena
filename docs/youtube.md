@@ -11,6 +11,9 @@ kids; 2.0's pictures wait for 2.0.
 What may be said and shown is the same as on Instagram: the rules at the top
 of [instagram.md](instagram.md), and "Reels first" there.
 
+**American English, never British** (owner, 27 Dec), in every title,
+description and caption. If an upload ever states its language, it is `en-US`.
+
 ## Run it
 
 Actions → **YouTube** → Run workflow, on `main`, or:
@@ -84,11 +87,41 @@ before any request.
 - **Quota:** 100 uploads a day, and 10,000 units a day for the rest (a read is
   1, a change or an answer 50).
 
+## Reels go up here the same day (owner, 27 Dec)
+
+Asked "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày
+không?", the owner answered "Đăng cả YouTube luôn". So a Reel they approve for
+Instagram also goes public here that day, at the same time. It covers nothing
+else: each film still needs its own yes, one that shows 2.0 waits for 2.0, and
+replies, community posts and other films need the owner's word first.
+
+- The words come from the approved Instagram caption, with "link in bio"
+  replaced by the App Store link and `https://play.tussletails.com`, and
+  `#shorts` in the title.
+- **On time without a run at that minute:** a run can wait an hour or more for
+  a runner. So upload in the morning, private, with `publishAt` at the Reel's
+  time (`"for": "scheduled"` in the approval): YouTube makes it public by
+  itself. Read it back after the upload, and again with `status` once its time
+  has passed.
+
+**Catching up** (owner, 27 Dec: "có còn reel nào bữa giờ đăng mà chưa đăng
+trên youtube thì đăng luôn nha"): Reels already on Instagram and missing here
+go up too, one a day. Compared that day by title and length: `27-teams-reel`
+and `26-ffa-reel` were missing and are in the plan. `24-showcase` and
+`08-skins` are missing as well but wait for a word: they show entrances and
+victories that have been redrawn since. The duel (`25-duel-reel-repost`), the
+iPad, the App Store and the Christmas Reels are on the channel, posted by
+hand: never send them again.
+
 ## What the owner does
 
 1. In Google Cloud Console, the project with the YouTube Data API: an OAuth
    client, the app set to **In production**. A refresh token made while it is
-   in "Testing" ends after 7 days.
+   in "Testing" ends after 7 days. Publishing the app needs three things
+   filled in on Google Auth Platform's Branding page: the home page
+   (`https://tussletails.com/`), the privacy policy
+   (`https://tussletails.com/privacy`) and the authorized domain
+   (`tussletails.com`). Leave the logo empty.
 2. Makes a refresh token for the game's channel with the scope
    `https://www.googleapis.com/auth/youtube.force-ssl`.
 3. Saves `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
@@ -106,13 +139,13 @@ again.
 signed in with the channel's Google account. The refresh token stops working;
 then delete the three secrets in the repository's settings.
 
-## First time
+## Where it stands
 
-1. Run `check`. The channel is
-   [@tussletails](https://youtube.com/@tussletails) (the owner, 26 Dec). While
-   the plan has only this handle, the script takes a channel with the same
-   handle, for private uploads only. Write the id `check` prints in the plan's
-   `channel` before anything others can see.
-2. The private test the owner approved (26 Dec: "Cho đăng thử Reel 1.1 riêng
-   tư"): `upload 31-update-reel`, the Reel on Instagram since 25 Dec. Its
-   `test` mark keeps it private for good.
+- **27 Dec:** `check` signed in to
+  [@tussletails](https://youtube.com/@tussletails), and the plan now holds its
+  id. The private test the owner approved (26 Dec: "Cho đăng thử Reel 1.1
+  riêng tư") went up once as `7j8kbjz5cw0`, read back as private and not made
+  for kids. Its `test` mark keeps it private for good.
+- **Posted by the owner by hand before that**, all public (by their
+  titles and lengths): the duel of Cindrake and Sunbara (14 Dec), the iPad Reel (19 Dec), the App Store Reel
+  (22 Dec), Reel 1.1 and the Christmas Reel (25 Dec). Don't post these again.
