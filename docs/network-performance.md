@@ -2799,6 +2799,25 @@ this slowdown, and a quarter of the GPU's time there.
 written by the timer, pictures put out of sight; and compares 24 places round
 the lap, and nine more, with and without what lies off the screen.
 
+### 37. A Keeper's phase on Low: the night is one flat layer (22 Dec 2026)
+
+"Lights On", the phase that ends chapter 3's raid stage, darkens the yard,
+fills it with sixteen copies of Inkpurr and leaves one lantern burning. The
+night is one flat fill over the court. The raid has a night of its own (a
+pool of dark at each lantern that is out, and soft edges); on Low it fades
+as the flat one comes in (`raid-gloomshade-art.ts`, `own`), so only one is
+paid for.
+
+Median ms a frame at 844×390, on Low, in software WebGL (the cloud
+container; no real phone was measured):
+
+|                | The fight before it | The phase, four runs   |
+| -------------- | ------------------- | ---------------------- |
+| Before         | 24                  | 31 to 31.6             |
+| One flat layer | 26.8 and 28.5       | 28.7, 28.9, 30.1, 31.7 |
+
+About 2 ms a frame over the fight it follows, from 7, with every copy kept.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The

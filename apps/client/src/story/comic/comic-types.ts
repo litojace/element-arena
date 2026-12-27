@@ -107,6 +107,11 @@ export type NoShadow =
   | "hanging"
   /** A shadow lies flat, and what it stands on tips. */
   | "the ground tips"
+  /** One of Inkpurr: its copies have none, and until its own is found (chapter
+   *  3) nobody can tell which it is. */
+  | "a copy"
+  /** Your shadow has left you, and is up on a wall (chapter 3). */
+  | "left behind"
   /** The backdrop or a prop paints its shadow already. */
   | "painted"
   /** So much light that nothing has one (chapter 5's Atrium, all white). */

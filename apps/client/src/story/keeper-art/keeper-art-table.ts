@@ -24,6 +24,11 @@ export const KEEPER_ART = {
     rig: "boss-tidelotl-rig",
     paint: ["prepaintAtlas"],
   },
+  inkpurr: {
+    key: "gloomshade",
+    rig: "boss-inkpurr-rig",
+    paint: ["prepaintAtlas"],
+  },
 } satisfies Record<string, KeeperArt>;
 
 export type KeeperArtId = keyof typeof KEEPER_ART;

@@ -20,6 +20,7 @@ import {
   paintInkAtlas,
   type InkCue,
   type InkFrame,
+  type InkPose,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
 
@@ -40,6 +41,10 @@ export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The real one in lantern light: the light it stands in, and its shadow's strength. */
   shadow?: { x: number; y: number };
   shadowAlpha?: number;
+  /** A pose set by hand over the battle's own (curled up, asleep). */
+  pose?: Partial<InkPose>;
+  /** Its size against the raid's (1). */
+  scale?: number;
 }
 
 type Sorted = Phaser.GameObjects.Image & { vz: number };
@@ -108,7 +113,7 @@ export function paintInkpurr(
   rig.facing = turn.facing;
   rig.yaw = turn.yaw;
   rig.clock = o.clock;
-  const P = inkPose(o);
+  const P = { ...inkPose(o), ...o.pose };
   let shadow: { dx: number; dy: number; alpha: number } | undefined;
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
@@ -128,8 +133,9 @@ export function paintInkpurr(
   rig.root.setData("facing", turn.facing);
   rig.root.setData("view", placed.view);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * clamp(o.alpha));
-  rig.actor.setPosition(o.x, o.y);
-  rig.glows.setPosition(o.x, o.y);
+  const scale = o.scale ?? 1;
+  rig.actor.setPosition(o.x, o.y).setScale(scale);
+  rig.glows.setPosition(o.x, o.y).setScale(scale);
   const tint = o.dead
     ? 0xb9b4c4
     : o.hurt > 0.6
