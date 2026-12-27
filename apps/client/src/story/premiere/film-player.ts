@@ -10,7 +10,7 @@ import { keepFitted } from "../comic/comic-fit";
 import { buildPanel } from "../comic/comic-panel";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { ComicStage, type ComicYou } from "../comic/comic-stage";
-import type { Comic } from "../comic/comic-types";
+import type { Comic, ComicPanel } from "../comic/comic-types";
 
 export interface Film {
   /** The film's panels, to put in the layer that shows it. */
@@ -19,17 +19,22 @@ export interface Film {
   readonly moving: boolean;
   /** Start it in `layer`, which is in the document; `ended` comes once. */
   play(layer: HTMLElement, ended: () => void): void;
-  /** Stop its sounds and its clock; the panel on show stays. */
-  stop(): void;
+  /** The title takes over: the clock stops, the panel on show stays, and
+   *  the title's sounds follow the film's. */
+  toTitle(): void;
   /** Let its pictures and rigs go, and give the game its song back. */
   close(): void;
 }
 
-/** Make the film's pictures and load its sounds: nothing shows yet. */
+/**
+ * Make the film's pictures and load its sounds: nothing shows yet.
+ * `titleCues`, played under the title, use the film's own recordings.
+ */
 export async function makeFilm(
   comic: Comic,
   you: ComicYou,
   audio?: ComicAudio,
+  titleCues: ComicPanel["cues"] = [],
 ): Promise<Film> {
   const stage = await withRecordings(comic, audio, () =>
     ComicStage.open(comic, you),
@@ -79,9 +84,9 @@ export async function makeFilm(
       stopFitting = keepFitted(layer, () => fitLettering(layer));
       show(0, ended);
     },
-    stop() {
+    toTitle() {
       clearTimeout(timer);
-      cues?.stop();
+      cues?.play({ ...panels.at(-1)!, cues: titleCues }, stage.moving);
     },
     close() {
       clearTimeout(timer);

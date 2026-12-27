@@ -31,6 +31,8 @@ export interface PoseOrder {
   shell: boolean;
   /** Without what it holds (ComicActor.emptyHands). */
   emptyHands?: boolean;
+  /** Its arms hang, side on (ComicActor.armsLow). */
+  armsLow?: boolean;
   /** Only its shape (ComicActor.silhouette). */
   silhouette?: boolean;
   /** Without its skin's effects (ComicActor.noEffects). */
@@ -81,6 +83,7 @@ export const poseKey = (p: PoseOrder) =>
     p.facing,
     p.shell ? "shell" : "",
     p.emptyHands ? "empty-handed" : "",
+    p.armsLow ? "arms-low" : "",
     p.silhouette ? "silhouette" : "",
     p.noEffects ? "no-effects" : "",
     p.light ?? "",
@@ -245,6 +248,7 @@ export function poseFor(
     sit: move === "sit",
     crest,
     shell: order.shell,
+    armsLow: order.armsLow,
     mood,
     gaze,
     easesFace: true,
