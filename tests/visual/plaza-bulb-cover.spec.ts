@@ -96,8 +96,10 @@ for (const graphics of ["high", "low"])
       ["the runway's side", WALK_BULBS[6]],
     ] as const) {
       const [x, y] = bulb;
-      // Your belly is in front of it, then your feet are just behind it.
-      await standAt(page, x, y + 14);
+      // Your chin's shade is in front of it (a pale belly in the spotlight is
+      // nearly as bright as a bulb, and one shows between two feet), then your
+      // feet are just behind it.
+      await standAt(page, x, y + 34);
       await snap(page, info, `bulb-covered-${graphics}-${Math.round(y)}`);
       expect(
         await brightAt(page, bulb),
