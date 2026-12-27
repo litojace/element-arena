@@ -67,8 +67,8 @@ const SMEAR: Smear = {
 };
 /** What it looks at from up there: the box, the moss, and you. */
 const GAZES = {
-  box: { x: -0.12, y: 1 },
-  moss: { x: -0.95, y: 0.72 },
+  box: { x: 0.04, y: 1 },
+  moss: { x: -1, y: 0.42 },
   you: { x: 0, y: 0 },
 } as const;
 const DARTS_S = 0.16;
@@ -137,7 +137,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
         shown: 1,
         // Once, and hardly.
         quiver:
-          0.16 *
+          0.26 *
           bump(t, EYE.atMoss + 0.3, EYE.atMoss + 0.75) *
           Math.sin((t - EYE.atMoss - 0.3) * 28),
       }),
@@ -156,6 +156,7 @@ export const theEyeFilm = (script: SceneScript): SceneFilm => ({
     /** Everything stops, mid-breath. */
     const held = (t: number) => Math.min(t, EYE.freeze);
     return {
+      castAt: (t) => camp.castAt(held(t)),
       poseAt: (t, id) => camp.poseAt(held(t), id),
       draw: (t) => camp.draw(held(t)),
     };

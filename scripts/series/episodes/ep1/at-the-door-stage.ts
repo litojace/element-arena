@@ -1,15 +1,44 @@
 /** At the door: nobody, then the three of them round the box. */
+import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openDoorway, tallAt } from "../../places/doorway";
-import type { Reach } from "../../props/reach";
 import { AT_DOOR } from "./at-the-door";
 
 const BOX = { x: 630, y: 567, half: 50 } as const;
 const FEET = 628;
+/** Pyranda's paw goes out beside the ten, shaking, and stops short of it. */
+const toTheTen = (t: number): ArmPose => ({
+  arm: "armR",
+  paw: {
+    turn: -1.45 + 0.05 * Math.sin(t * 29) + 0.03 * Math.sin(t * 17),
+    out: mix(0.55, 1, ease(t, 17.85, 18.6)),
+  },
+  elbow: 1,
+  layer: "over",
+});
+/** Voltkit's arm up on that side (-1 is the picture's left), `up` from its
+ *  rest on the lid's end. */
+const armUp = (side: 1 | -1, up: number, wave = 0): ArmPose => ({
+  arm: side > 0 ? "armR" : "armL",
+  paw: { turn: side * mix(0.9, 2.35, up) + 0.35 * wave },
+  layer: "over",
+});
+function voltkitsArms(t: number): ArmPose[] {
+  if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
+    const cheers = 1 - ease(t, 10.3, 10.8),
+      pumps = 0.1 * Math.sin((t - AT_DOOR.together) * 12.8) * cheers;
+    return [armUp(1, cheers + pumps), armUp(-1, cheers + pumps)];
+  }
+  if (!during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen)) return [];
+  // Waves the tag off, then points out at the road.
+  const up = ease(t, 14.65, 14.9);
+  const waves = Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5);
+  return [armUp(-1, 0), armUp(1, up * 0.85, waves)];
+}
 /** Whether the shot from `from` to `to` is on. */
 const during = (t: number, from: number, to: number) => t >= from && t < to;
 const atTheTen = (t: number) => during(t, AT_DOOR.toTen, AT_DOOR.toStep);
@@ -18,52 +47,50 @@ const lifts = (t: number) => t >= AT_DOOR.toLift;
 /** The shots that leave the other two out. */
 const alone = (t: number) => during(t, AT_DOOR.toTag, AT_DOOR.toTen);
 
-/** Pyranda creeps in from the left; for the ten, right up to the box. */
+/** Pyranda creeps up on the right; for the ten, right up beside it. */
 function pyrandaAt(t: number): Placed {
-  const comes = 1 - ease(t, 8.7, 10.1);
-  const x = atTheTen(t)
-    ? 530
-    : lifts(t)
-      ? 496
-      : t >= AT_DOOR.toMossloth
-        ? 380
-        : 506 - 130 * comes;
+  const bag = { what: "chestnuts", x: -11, y: 8, turn: -0.12 } as const;
+  if (atTheTen(t))
+    return {
+      id: "pyranda",
+      x: 746 - 6 * ease(t, 17.8, 18.5),
+      y: 588,
+      tall: tallAt(588),
+      before: true,
+      shadow: true,
+      holds: { ...bag, x: 4, squeezed: 0.06, under: [] },
+      arms: [toTheTen(t)],
+    };
+  const comes = 1 - ease(t, 8, 10.1);
   return {
     id: "pyranda",
-    x,
+    x: lifts(t) ? 764 : 752 + 20 * comes,
     y: FEET,
     tall: tallAt(622),
     before: true,
     shadow: true,
-    holds: {
-      what: "chestnuts",
-      x: 11,
-      y: 8,
-      turn: 0.12,
-      squeezed: 0.06,
-      under: ["armL"],
-    },
+    holds: { ...bag, squeezed: 0.06, under: ["armR"] },
   };
 }
-/** Mossloth, the last to come, from the right. */
+/** Mossloth, the last to come right up to it, on the left. */
 function mosslothAt(t: number): Placed {
-  const comes = 1 - ease(t, 9.2, 12.6);
-  const away = atTheTen(t) ? 160 : lifts(t) ? 54 : 0;
+  const comes = 1 - ease(t, 8.6, 12.4);
+  const away = atTheTen(t) ? 190 : lifts(t) ? 114 : 0;
   return {
     id: "mossloth",
-    x: 752 + 120 * comes + away,
+    x: 512 - 22 * comes - away,
     y: FEET,
     tall: tallAt(622),
     before: true,
     shadow: true,
   };
 }
-/** Voltkit, up from behind the box; at the end, at its right corner. */
+/** Voltkit, up from behind the box; at the end, at its left corner. */
 function voltkitAt(t: number): Placed {
   if (lifts(t))
     return {
       id: "voltkit",
-      x: 717,
+      x: 543,
       y: 592,
       tall: tallAt(596),
       before: true,
@@ -72,10 +99,11 @@ function voltkitAt(t: number): Placed {
   const up = ease(t, AT_DOOR.together, AT_DOOR.together + 0.22);
   return {
     id: "voltkit",
-    x: 631,
-    y: mix(620, 541, up),
+    x: atTheTen(t) ? 616 : 631,
+    y: mix(620, 527, up),
     tall: tallAt(592),
     hiddenBelow: BOX.y,
+    arms: voltkitsArms(t),
   };
 }
 function placedAt(t: number): Placed[] {
@@ -99,8 +127,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.3, 1);
-      // Fluffed up with joy: bouncing on the spot. (The arms
-      // that show are reachesAt's; its own rest behind the box.)
+      // Fluffed up with joy: bouncing on the spot.
       const hop = hopAt(t);
       s.move(0, (-HOP * hop * 85) / voltkitAt(t).tall);
       s.squash(1 + 0.05 * joy - 0.03 * hop, 1 + 0.04 * hop);
@@ -117,54 +144,53 @@ function voltkit(t: number, speaks: Speaks): Acting {
 function liftsCorner(t: number, speaks: Speaks): Acting {
   const strains = ease(t, AT_DOOR.toLift, AT_DOOR.toLift + 0.3);
   return {
-    facing: "left",
+    facing: "right",
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.3, 0.6);
       const shakes = Math.sin(t * 37) * 0.05 * strains;
-      s.spin(0.1);
-      s.p.legL.rotation = 0.22 + shakes;
-      s.p.legR.rotation = -0.22 + shakes;
-      s.p.armL.rotation = 1.25;
-      s.p.armR.rotation = 1.1;
+      s.spin(-0.1);
+      s.p.legL.rotation = -0.22 + shakes;
+      s.p.legR.rotation = 0.22 + shakes;
+      s.p.armL.rotation = -1.25;
+      s.p.armR.rotation = -1.1;
       // "Come on": twice, over its shoulder.
       const toss = bump(t, 25.4, 25.8) + bump(t, 25.95, 26.35);
-      s.p.head.rotation += 0.05 + 0.2 * toss;
+      s.p.head.rotation -= 0.05 + 0.2 * toss;
       s.p.tail.rotation = Math.sin(t * 8) * 0.12;
     },
   };
 }
 function pyranda(t: number, speaks: Speaks): Acting {
-  const walks = during(t, 8.7, 10.1);
+  const walks = during(t, 8, 10.1);
   const reads = ease(t, 10.1, 10.6) * (1 - ease(t, 12.8, 13));
   const reaches = atTheTen(t) ? ease(t, 17.85, 18.5) : 0;
   return {
-    facing: "right",
+    facing: "left",
     mouth: speaks(t, "pyranda") ?? "own",
     act(s) {
       alive(s, t, 3, 0.9);
       const creeps = walks ? Math.sin(t * Math.PI * 3.4) * 0.3 : 0;
       s.p.legL.rotation = creeps;
       s.p.legR.rotation = -creeps;
-      s.spin(0.09 * reads + 0.1 * reaches);
+      s.spin(-0.09 * reads - 0.04 * reaches);
       s.p.head.y += 1.6 * reads;
       // Ears back, tail stiff and shaking.
-      s.p.ears.rotation = -0.2 + 0.04 * Math.sin(t * 2.2);
-      s.p.tail.rotation = -0.12 + Math.sin(t * 27) * 0.025;
+      s.p.ears.rotation = 0.2 + 0.04 * Math.sin(t * 2.2);
+      s.p.tail.rotation = 0.12 + Math.sin(t * 27) * 0.025;
       // Both paws on the bag; it goes out with them at the label.
       const nudges = bump(t, 11.2, 11.7) + bump(t, 11.9, 12.4);
-      s.p.armL.rotation = -0.75 - 0.35 * nudges;
-      s.p.armR.rotation = -0.6;
+      s.p.armR.rotation = 0.1 + 0.25 * nudges;
       s.shut(blinks(t, [11, 12.6, 19.4, 24.9, 26.3]));
     },
   };
 }
 function mossloth(t: number, speaks: Speaks): Acting {
-  const walks = during(t, 9.2, 12.6);
+  const walks = during(t, 8.6, 12.4);
   // Out at the step; then, as slowly, down to the box.
   const looksOut = 1 - ease(t, 22.25, 22.65);
   return {
-    facing: "left",
+    facing: "right",
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
@@ -172,70 +198,13 @@ function mossloth(t: number, speaks: Speaks): Acting {
       s.p.legL.rotation = step;
       s.p.legR.rotation = -step;
       if (t >= AT_DOOR.toMossloth) {
-        s.p.head.rotation += 0.12 * looksOut - 0.1 * (1 - looksOut);
+        s.p.head.rotation += -0.12 * looksOut + 0.1 * (1 - looksOut);
         s.p.head.y += 1.6 * (1 - looksOut);
       }
       s.p.head.y += 0.9 * effort(speaks, t, "mossloth");
       s.shut(blinks(t, [11.2, 22.45, 25.6], 0.42));
     },
   };
-}
-/** Pyranda's other paw goes out to the ten, shaking, and stops short. */
-function pyrandaReaches(t: number): Reach {
-  const out = ease(t, 17.85, 18.6),
-    shakes = Math.sin(t * 29) * 0.9 + Math.sin(t * 17) * 0.6;
-  return {
-    who: "pyranda",
-    arm: {
-      from: { x: 548, y: 578 },
-      bend: { x: mix(556, 606, out), y: 598 },
-      to: { x: mix(570, 645, out) + shakes, y: mix(590, 567, out) },
-    },
-    turn: mix(1.6, 0.75, out),
-    before: true,
-  };
-}
-/** Voltkit's arms, from its shoulders (`side` -1 is the left of the picture):
- *  `up` over its head, from where they rest on the lid's end. */
-function voltkitArm(t: number, side: 1 | -1, up: number, wave = 0): Reach {
-  const { y } = voltkitAt(t),
-    hop = hopAt(t) * HOP;
-  const to = {
-    x: BOX.x + side * (mix(40, 66, up) + 7 * wave),
-    y: y - hop - mix(42, 96, up),
-  };
-  return {
-    who: "voltkit",
-    arm: {
-      from: { x: BOX.x + side * 14, y: y - hop - 44 },
-      bend: { x: BOX.x + side * 50, y: y - hop - 38 },
-      to,
-    },
-    turn: side * mix(0.9, 0.16, up) + 0.3 * wave,
-  };
-}
-function reachesAt(t: number): Reach[] {
-  if (atTheTen(t)) return [pyrandaReaches(t)];
-  if (during(t, AT_DOOR.together, AT_DOOR.toTag)) {
-    const cheers = 1 - ease(t, 10.3, 10.8);
-    if (cheers < 0.02) return [];
-    const pumps = 0.12 * Math.sin((t - AT_DOOR.together) * 12.8);
-    return ([1, -1] as const).map((side) =>
-      voltkitArm(t, side, cheers * (1 + pumps)),
-    );
-  }
-  // Waves the tag off, then points out at the road.
-  const up = ease(t, 14.65, 14.9);
-  if (during(t, AT_DOOR.toVoltkit, AT_DOOR.toTen) && up > 0.02)
-    return [
-      voltkitArm(
-        t,
-        1,
-        up * (1 + 0.1 * ease(t, 15.4, 15.6)),
-        Math.sin((t - 14.7) * 17) * bump(t, 14.75, 15.5),
-      ),
-    ];
-  return [];
 }
 /** One flash: it swells in a tenth of a second and is a second dying. */
 const lightningAt = (t: number) => {
@@ -249,8 +218,8 @@ function boxAt(t: number) {
   const heave =
     ease(t, AT_DOOR.toLift + 0.1, AT_DOOR.toLift + 0.5) *
     (1 + 0.25 * Math.sin(t * 5) + 0.12 * Math.sin(t * 37));
-  const tip = -0.055 * heave;
-  return { ...BOX, hop: Math.sin(-tip) * BOX.half, tip, lid: 0 };
+  const tip = 0.055 * heave;
+  return { ...BOX, hop: Math.sin(tip) * BOX.half, tip, lid: 0 };
 }
 
 /** How much further the door drifts, as a share of its swing. */
@@ -300,7 +269,6 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
         latch: latchAt(t),
         shakes: gustAt(t) + 1.5 * jolt(t, AT_DOOR.knock, 52, 5),
       }),
-      reachesAt,
       dustAt: (t) => t - AT_DOOR.knock,
       lampAt: (t) =>
         (during(t, AT_DOOR.down[1], AT_DOOR.together) ? 0.5 : 0.92) -

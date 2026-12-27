@@ -1,7 +1,8 @@
 /** The walk that is one step long, and the night on the same spot. */
 import { alive, asleep, blinks } from "../../engine/acting";
+import type { ArmPose } from "../../engine/arms";
 import type { Light, Rgb } from "../../engine/light";
-import { ARMLESS, OUT_OF_THE_BALL } from "../../engine/parts-shown";
+import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { FRAME } from "../../engine/camera";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -9,7 +10,6 @@ import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
 import { openWoods } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import type { Reach } from "../../props/reach";
 import { emberOf } from "../../props/tail-ball";
 import { stumpBy } from "./road-things";
 import { STEP } from "./second-step";
@@ -49,13 +49,15 @@ const placedAt = (t: number): Placed[] => [
     y: CAMP.voltkit.y,
     tall: tallAt(CAMP.voltkit.y),
     shadow: true,
+    arms: roundTheBox(t),
+    armsAt: CAMP.voltkit.y + 2,
   },
   isNight(t)
     ? BALL
     : {
         id: "pyranda",
         // A little ahead: there is a box to carry behind it.
-        x: walkerX(CAMP.pyranda.x + 18, t),
+        x: walkerX(CAMP.pyranda.x + 48, t),
         y: CAMP.pyranda.y,
         tall: tallAt(CAMP.pyranda.y),
         shadow: true,
@@ -74,27 +76,19 @@ function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (isNight(t)) return { ...still, ...CAMP.box };
   const { x, y } = carrier(t);
-  return { ...still, x: x + 56, y: y - 4, depth: y + 1, tip: -0.03 };
+  return { ...still, x: x + 54, y: y - 8, depth: y + 1, tip: -0.03 };
 }
 const carrier = (t: number) => ({
   x: walkerX(CAMP.voltkit.x, t) + 1.4 * shudders(t),
   y: CAMP.voltkit.y - 1.2 * lifted(t),
 });
-function reachesAt(t: number): (Reach & { depth: number })[] {
+/** Held close: one arm round its front, the other behind it. */
+function roundTheBox(t: number): ArmPose[] {
   if (isNight(t)) return [];
   const { x, y } = carrier(t);
   return [
-    {
-      who: "voltkit",
-      arm: {
-        from: { x: x + 4, y: y - 60 },
-        bend: { x: x - 8, y: y - 26 },
-        to: { x: x + 27, y: y - 11 },
-      },
-      turn: 1.45,
-      size: 1.15,
-      depth: y + 2,
-    },
+    { arm: "armL", paw: { x: x + 36, y: y - 34 }, elbow: 1 },
+    { arm: "armR", paw: { x: x + 20, y: y - 32 }, elbow: 1, layer: "over" },
   ];
 }
 
@@ -108,7 +102,6 @@ function voltkit(t: number): Acting {
   return {
     facing: "right",
     mouth: "own",
-    only: ARMLESS,
     act(s) {
       alive(s, t, 2.2, 0.8);
       // The box; then what lies ahead; then no, thank you.
@@ -188,7 +181,6 @@ export const secondStepFilm = (script: SceneScript): SceneFilm => ({
       placedAt,
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
-      reachesAt,
       things: (t) => [
         stump,
         ...(isNight(t)

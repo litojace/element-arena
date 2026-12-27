@@ -30,6 +30,7 @@ import {
 } from "../../../apps/client/src/story/comic/scenery/paint/vale-sky";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
+import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { drawHeld } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { newCanvas, put, type Picture } from "../engine/paint";
@@ -38,7 +39,7 @@ import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
 import { paintChestnuts } from "../props/chestnuts";
-import { paintReaches, type Reach } from "../props/reach";
+import { paintArms } from "../props/arms";
 import { paintSprig, type SprigView } from "../props/sprig";
 import { drawTailBall, paintTailBall } from "../props/tail-ball";
 
@@ -66,8 +67,6 @@ export interface WoodsStage {
   things?(t: number): Thing[];
   /** The hour's color over everything, and what shines in it. */
   lightAt(t: number): { night: Rgb; lights: readonly Light[] };
-  /** Arms that reach further than the rigs' do, each at a depth. */
-  reachesAt?(t: number): readonly (Reach & { depth: number })[];
   /** Over the light: what glows by itself, and what is near the lens. */
   over?(c: CanvasRenderingContext2D, t: number): void;
   /** The bit of green on someone's back: how much of it shows, 0 to 1. */
@@ -194,9 +193,9 @@ export async function openWoods(
       [...numbers].map(async (n) => [n, await studio.box(n)] as const),
     ),
   );
-  const [sprig, reaches, chestnuts, tailBall] = await Promise.all([
+  const [sprig, arms, chestnuts, tailBall] = await Promise.all([
     paintSprig(),
-    paintReaches(),
+    paintArms(),
     paintChestnuts(),
     paintTailBall(),
   ]);
@@ -208,7 +207,7 @@ export async function openWoods(
     const wear = () =>
       worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn.quiver);
     if (worn && sprig.behind(worn.view)) wear();
-    studio.drawCell(p);
+    drawFigure(studio, arms, p);
     if (p.wound) drawTailBall(c, tailBall, t, studio, p, { trembles: 0 });
     drawHeld(studio, chestnuts, p);
     if (worn && !sprig.behind(worn.view)) wear();
@@ -229,12 +228,11 @@ export async function openWoods(
     c.restore();
     put(c, land);
     const things: Thing[] = [
-      ...stage.placedAt(t).map((p) => ({ y: p.y, draw: () => figure(t, p) })),
+      ...stage.placedAt(t).flatMap((p) => [
+        { y: p.y, draw: () => figure(t, p) },
+        { y: p.armsAt ?? p.y, draw: () => drawArmsOver(studio, arms, p) },
+      ]),
       ...(stage.things?.(t) ?? []),
-      ...(stage.reachesAt?.(t) ?? []).map((reach) => ({
-        y: reach.depth,
-        draw: () => reaches.draw(c, reach),
-      })),
     ];
     const b = stage.boxAt(t);
     if (b) {
@@ -251,5 +249,5 @@ export async function openWoods(
     lighting.lay(c, view, night, lights);
     stage.over?.(c, t);
   }
-  return { poseAt: stage.poseAt, draw };
+  return { ...castOf(stage), draw };
 }

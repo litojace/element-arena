@@ -300,9 +300,33 @@ export async function createFigures(
     drawAgain() {
       drawWithout(unseen, shown, 0);
     },
-    /** Draw again what stands, with only these parts: the eyes in the dark. */
-    drawOnly(parts: readonly Part[]) {
-      drawWithout((_, part) => !parts.includes(part), shown, 0);
+    /** Draw again what stands, with only these parts: the eyes in the dark.
+     *  `asPosed` leaves out what the pose leaves out. */
+    drawOnly(parts: readonly Part[], { asPosed = false } = {}) {
+      drawWithout(
+        (id, part) => !parts.includes(part) || (asPosed && unseen(id, part)),
+        shown,
+        0,
+      );
+    },
+    /** Which way it faces just now. */
+    facing: (id: CharacterId) => poses.get(id)!.facing,
+    /** Its parts from back to front, as the rig lays them just now. */
+    order(id: CharacterId): Part[] {
+      const list = rigs.get(id)!.root.list;
+      return [...imagesOf(id)]
+        .sort(([, a], [, b]) => list.indexOf(a) - list.indexOf(b))
+        .map(([part]) => part);
+    },
+    /** The rig's own arms that show now, and how long each is drawn: against
+     *  the picture's own size, whatever that is. */
+    armsShown(id: CharacterId) {
+      return (["armL", "armR"] as const).flatMap((arm) => {
+        const image = imagesOf(id).get(arm);
+        if (!image?.visible || unseen(id, arm)) return [];
+        const m = image.getWorldTransformMatrix();
+        return [{ arm, scale: Math.max(m.scaleX, m.scaleY) * image.height }];
+      });
     },
   };
 }

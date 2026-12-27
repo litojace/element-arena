@@ -1,19 +1,26 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
 import type { Part } from "../../../../apps/client/src/animation/assets";
+import type { ArmPose } from "../../engine/arms";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
-import { bump, ease, mix } from "../../engine/time";
+import { bump, clamp, ease, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import type { OverTheLid } from "../../props/over-the-lid";
-import type { Reach } from "../../props/reach";
 import { PEEK } from "./peeking";
 
 const FEET = 612;
-/** The nut's way over the table, to the foot of the box. */
-const NUT = { from: { x: 703, y: 569 }, to: { x: 663, y: 574 } } as const;
+/** The nut's way over the table: a paw starts it, and it slides on alone to
+ *  the foot of the box. */
+const NUT = {
+  from: { x: 693, y: 570 },
+  pushed: { x: 679, y: 572 },
+  to: { x: 663, y: 574 },
+} as const;
+/** Wound up right by the table, so that a paw gets over it. */
+const ballX = (t: number) => (t < PEEK.toEar ? 757 : 776);
 
 /** One ear down on the lid, its chin beside it. */
 function overLid(t: number): OverTheLid {
@@ -26,13 +33,15 @@ function overLid(t: number): OverTheLid {
       before: true,
     },
     bent: 1,
+    // Hung upside down, they slipped a little.
+    askew: 0.12,
     // It twitches at what it hears.
     pricked:
       0.07 * Math.sin(t * 1.7) +
       0.16 * (bump(t, 8.1, 8.4) + bump(t, 10.6, 10.9) + bump(t, 13.6, 13.9)),
     paws: [
-      { x: 577, up: 0, before: true },
-      { x: 652, up: 0, before: true },
+      { x: 584, up: 0, before: true },
+      { x: 650, up: 0, before: true },
     ],
     tail: { sway: 0.07 * Math.sin(t * 1.9), low: 0 },
   };
@@ -60,38 +69,47 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: 776,
+      x: ballX(t),
       y: FEET,
       tall: tallAt(FEET),
       wound: true,
       sunk: ease(t, ...PEEK.out),
       before: true,
       shadow: true,
+      arms: pushingArm(t),
     },
   ];
 }
-const nutAt = (t: number) => {
-  const k = ease(t, ...PEEK.slides);
-  return { x: mix(NUT.from.x, NUT.to.x, k), y: mix(NUT.from.y, NUT.to.y, k) };
-};
-/** Pyranda's paw pushes the nut over, lets go, and goes home. */
-function reachesAt(t: number): Reach[] {
+const PUSHED = 0.45;
+function nutAt(t: number) {
+  const [from, to] = PEEK.slides,
+    k = clamp((t - from) / (to - from));
+  const pushed = ease(k, 0, PUSHED),
+    slides = 1 - (1 - clamp((k - PUSHED * 0.8) / (1 - PUSHED * 0.8))) ** 2;
+  const along = (axis: "x" | "y") =>
+    mix(
+      mix(NUT.from[axis], NUT.pushed[axis], pushed),
+      NUT.to[axis],
+      slides * slides,
+    );
+  return { x: along("x"), y: along("y") };
+}
+/** Its shoulder, inside the ball. */
+const SHOULDER = { x: 716, y: 578 } as const;
+/** Pyranda's paw gives the nut a push, and goes home. */
+function pushingArm(t: number): ArmPose[] {
   const out = ease(t, 0, 0.5) * (1 - ease(t, ...PEEK.leaves));
   if (out < 0.02) return [];
-  const nut = nutAt(t);
-  const to = {
-    x: mix(738, nut.x + 9, out),
-    y: mix(574, nut.y - 5, out),
-  };
+  const pushed = ease(t, PEEK.slides[0], mix(...PEEK.slides, PUSHED));
   return [
     {
-      who: "pyranda",
-      arm: {
-        from: { x: 752, y: 572 },
-        bend: { x: (752 + to.x) / 2, y: 582 },
-        to,
+      arm: "armL",
+      from: SHOULDER,
+      paw: {
+        x: mix(SHOULDER.x, mix(NUT.from.x, NUT.pushed.x, pushed) + 12, out),
+        y: mix(SHOULDER.y, mix(NUT.from.y, NUT.pushed.y, pushed) - 5, out),
       },
-      turn: -1.45,
+      elbow: -1,
     },
   ];
 }
@@ -100,8 +118,6 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
   mouth: speaks(t, "voltkit") ?? "flat",
   act(s) {
-    // The goggles have slipped a little.
-    s.p.flame.rotation = 0.09;
     s.shut(blinks(t, [8.9, 11.2, 13.1]));
   },
 });
@@ -152,7 +168,6 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
         1.06 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.7),
       peekAt: (t) => (t < PEEK.toBoth ? 1 : 0),
       nutAt,
-      reachesAt,
       snapsAt: (t) =>
         t < PEEK.toEar
           ? []

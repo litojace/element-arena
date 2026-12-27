@@ -14,7 +14,11 @@ export const ROAD = {
   warns: 7.1,
   toRoot: 8.65,
   looksBack: 9.05,
+  /** A toe goes in under the root; a moment later the rest flies over it. */
   trip: 9.4,
+  flies: 9.62,
+  /** How fast the two of them go, looking at each other. */
+  speed: 112,
   seconds: 11.7,
 } as const;
 const along = (x: number, zoom: number) => ({ x, y: LOOK, zoom });
@@ -23,6 +27,8 @@ const cut = (at: number, view: { x: number; y: number; zoom: number }) => ({
   until: at,
   view,
 });
+/** The camera beside the two of them, when the picture cuts to the root. */
+const AT_ROOT = ROOT_X - 122;
 /** The camera runs along at one speed. */
 const run = (
   at: number,
@@ -74,13 +80,16 @@ export const ON_THE_ROAD: SceneScript = {
     { at: 0, until: ROAD.glides, view: along(1366, 2.85) },
     cut(ROAD.glides, along(1330, 2.62)),
     run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
-    cut(ROAD.backwards, along(1290, 2.3)),
-    run(ROAD.backwards, ROAD.toRoot, along(1890, 2.3)),
-    cut(ROAD.toRoot, along(ROOT_X - 26, 2.15)),
+    cut(
+      ROAD.backwards,
+      along(AT_ROOT - ROAD.speed * (ROAD.toRoot - ROAD.backwards), 2.3),
+    ),
+    run(ROAD.backwards, ROAD.toRoot, along(AT_ROOT, 2.3)),
+    cut(ROAD.toRoot, along(ROOT_X - 38, 2.12)),
     {
-      at: ROAD.trip + 0.1,
-      until: ROAD.trip + 0.9,
-      view: along(ROOT_X - 6, 2.15),
+      at: ROAD.flies,
+      until: ROAD.flies + 0.8,
+      view: along(ROOT_X - 32, 2.12),
     },
   ],
   soundWords: [],
@@ -96,7 +105,7 @@ export const ON_THE_ROAD: SceneScript = {
       loud: 0.7,
     },
     { kind: "trip", at: ROAD.trip },
-    { kind: "jump", at: ROAD.trip + 0.12 },
+    { kind: "jump", at: ROAD.flies },
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
   music: [{ from: 0, to: ROAD.trip, piece: "off-we-go", stops: true }],

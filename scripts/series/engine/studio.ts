@@ -4,6 +4,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import { drawSideBoard, paintBox, type Box } from "../props/box";
+import type { ArmPart, BentArm } from "./arms";
 import { FRAME } from "./camera";
 import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
@@ -92,6 +93,8 @@ export async function createStudio(
     sizeOf,
     drawCell,
     contactShadow,
+    /** Every arm a scene bent in this frame, for check-arms.mts. */
+    armsDrawn: [] as (BentArm & { arm: ArmPart })[],
     /** The box with that number, painted once. */
     box(number: number) {
       let box = boxes.get(number);

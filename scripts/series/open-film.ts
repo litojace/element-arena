@@ -40,6 +40,15 @@ export async function openFilm(page: Page) {
         for (const t of times) seen.push({ t, faces: await film.faces(t) });
         return seen;
       }, times),
+    /** Every arm in the picture, at each of `times`. */
+    arms: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; arms: Awaited<ReturnType<Film["arms"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, arms: await film.arms(t) });
+        return seen;
+      }, times),
     /** The frame at `t`, encoded. */
     async frame(t: number, type: "image/png" | "image/jpeg"): Promise<Buffer> {
       const url = await page.evaluate(

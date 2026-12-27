@@ -13,25 +13,29 @@ import {
 import { COLD } from "./cold-open";
 
 /** Its neck: behind the box, up over it, and with its chin on the lid. */
-const NECK = { low: 520, up: 462, down: 474.5 } as const;
+const NECK = { low: 520, up: 466, down: 474.5 } as const;
 const PAWS_AT = COLD.up + 0.2;
 
-/** Where the free arm's elbow leans while its paw is up. */
-const ELBOW = 657;
-/** The free paw: on the lid, up to the goggles, down, then up for "hush". */
+/** The free paw: on the lid, then up beside its mouth for "hush". */
 function freePaw(t: number): PawAt {
-  const [from, to] = COLD.goggles;
-  const fixes = ease(t, from, from + 0.18) * (1 - ease(t, to - 0.12, to + 0.1));
-  const hushes = ease(t, COLD.hush, COLD.hush + 0.24);
-  const lies = pawLands(t, 646, PAWS_AT);
-  if (fixes + hushes < 0.02) return lies;
-  const nudge = 1.6 * Math.sin((t - from) * 24) * fixes;
+  const hushes = ease(t, COLD.hush, COLD.hush + 0.24),
+    lies = pawLands(t, 622, PAWS_AT);
+  if (hushes < 0.02) return lies;
   return {
-    x: mix(lies.x, fixes > 0 ? 643 : 638, fixes + hushes),
-    up: (70 + nudge) * fixes + (15 + 0.8 * Math.sin(t * 5)) * hushes,
+    x: mix(lies.x, 627, hushes),
+    up: (18 + 0.8 * Math.sin(t * 5)) * hushes,
     before: true,
-    lifted: { elbow: ELBOW, bow: 22 * fixes + 5 * hushes },
+    lifted: true,
   };
+}
+/** A nod, and the goggles hop straight: no paw of its is that long. */
+const nods = (t: number) => bump(t, ...COLD.goggles);
+function askew(t: number) {
+  const [from, to] = COLD.goggles,
+    hops = mix(from, to, 0.5);
+  return (
+    0.13 * (1 - ease(t, hops, hops + 0.14)) - 0.05 * bump(t, hops + 0.1, to)
+  );
 }
 function overLid(t: number): OverTheLid {
   const down = ease(t, ...COLD.ear);
@@ -41,13 +45,15 @@ function overLid(t: number): OverTheLid {
       y:
         mix(NECK.low, NECK.up, ease(t, COLD.up, COLD.up + 0.35)) +
         (NECK.down - NECK.up) * down +
+        6 * nods(t) +
         0.4 * Math.sin(t * 2.6),
-      turn: -0.26 * down + 0.03 * bump(t, ...COLD.goggles),
+      turn: -0.26 * down,
       before: t >= COLD.ear[0],
     },
     bent: ease(t, COLD.ear[0], COLD.ear[1] + 0.05),
+    askew: askew(t),
     pricked: 0.07 * Math.sin(t * 1.7) + 0.14 * bump(t, 2.5, 2.8),
-    paws: [pawLands(t, 566, PAWS_AT + 0.06), freePaw(t)],
+    paws: [pawLands(t, 584, PAWS_AT + 0.06), freePaw(t)],
     tail: { sway: 0.07 * Math.sin(t * 1.9), low: 20 * (1 - ease(t, 0.3, 0.9)) },
   };
 }
@@ -78,7 +84,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
   mouth: speaks(t, "voltkit") ?? (t < COLD.knock ? "shut" : "eek"),
   act(s) {
-    s.shut(blinks(t, [0.7, 1.95]));
+    s.shut(blinks(t, [0.62, 1.95]));
     if (t < COLD.knock) return;
     alive(s, t, 4, 0.5);
     const flails = Math.sin((t - COLD.knock) * 22) * 0.35;

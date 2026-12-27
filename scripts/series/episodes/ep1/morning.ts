@@ -8,35 +8,28 @@ import { drawSinkingTail } from "../../props/sinking-tail";
 import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
 
 export const MORNING: Rgb = [1, 0.98, 0.94];
-/** Where each of them sits. */
+/** Where each of them sits: near enough to lift the next one's paw. */
 export const SITS = {
-  voltkit: CAMP.voltkit,
-  pyranda: CAMP.pyranda,
-  mossloth: { x: MOSSLOTH_AT.second, y: ROAD_Y },
+  voltkit: { x: 1524, y: CAMP.voltkit.y },
+  pyranda: { x: 1642, y: CAMP.pyranda.y },
+  mossloth: { x: MOSSLOTH_AT.second - 16, y: ROAD_Y },
 } as const;
 
-const pyrandaAt = (x: number): Placed => ({
-  id: "pyranda",
-  x,
-  y: SITS.pyranda.y,
-  tall: tallAt(SITS.pyranda.y),
+/** The bag of chestnuts, on the road by the box. */
+const BAG: Placed["holds"] = {
+  ...{ what: "chestnuts", x: 0, y: 0, under: [] },
+  rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
+};
+/** One of them, sitting there. */
+export const sitting = (id: keyof typeof SITS): Placed => ({
+  id,
+  ...SITS[id],
+  tall: tallAt(SITS[id].y),
   shadow: true,
-  holds: {
-    ...{ what: "chestnuts", x: 0, y: 0, under: [] },
-    rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
-  },
+  ...(id === "pyranda" && { holds: BAG }),
 });
-/** All three; `apart` leaves the two that whisper a little more room. */
-export const morningCast = (apart = 0): Placed[] => [
-  ...(["mossloth", "voltkit"] as const).map((id) => ({
-    id,
-    ...SITS[id],
-    x: SITS[id].x - (id === "mossloth" ? apart * 2.6 : 0),
-    tall: tallAt(SITS[id].y),
-    shadow: true,
-  })),
-  pyrandaAt(SITS.pyranda.x + apart),
-];
+export const morningCast = () =>
+  (["mossloth", "voltkit", "pyranda"] as const).map(sitting);
 /** The box's own shadow, and Pyranda's tail once it `sinks`: from then on
  *  the rig's is hidden. */
 export const morningThings = (studio: Studio, sinks?: number): Thing[] => [
@@ -48,6 +41,6 @@ export const morningThings = (studio: Studio, sinks?: number): Thing[] => [
     y: SITS.pyranda.y - 0.1,
     draw: (c) =>
       sinks !== undefined &&
-      drawSinkingTail(c, studio, pyrandaAt(SITS.pyranda.x), sinks),
+      drawSinkingTail(c, studio, sitting("pyranda"), sinks),
   },
 ];

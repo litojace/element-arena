@@ -6,6 +6,12 @@
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
+import {
+  castOf,
+  drawArmsOver,
+  drawArmsRound,
+  drawFigure,
+} from "../engine/figure";
 import { drawHeld } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
@@ -20,7 +26,7 @@ import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
-import { paintReaches, type Reach } from "../props/reach";
+import { paintArms } from "../props/arms";
 import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { paintOverTheLid } from "../props/over-the-lid";
 
@@ -47,9 +53,6 @@ export interface TreehouseStage {
   /** The sign: how much further off level it hangs, and how many seconds ago
    *  it was shaken. */
   signAt?(t: number): { tilt: number; shaken: number };
-  /** Arms that reach further than the rigs' do, over the table: behind the
-   *  box, or before it. */
-  reachesAt?(t: number): readonly Reach[];
   /** A chestnut left on the wood. */
   nutAt?(t: number): { x: number; y: number } | undefined;
   /** Without the table: the floor's middle is free. */
@@ -87,7 +90,7 @@ const paintRoom = async () => ({
   sign: await paintSign(),
   chestnuts: await paintChestnuts(),
   overTheLid: await paintOverTheLid(),
-  reaches: await paintReaches(),
+  arms: await paintArms(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -97,15 +100,15 @@ export async function openTreehouse(
   stage: TreehouseStage,
 ): Promise<ScenePicture> {
   const { c, lighting } = studio;
-  const { room, furniture, tailBall, sign, chestnuts, overTheLid, reaches } =
+  const { room, furniture, tailBall, sign, chestnuts, overTheLid, arms } =
     await (painted ??= paintRoom());
   const box = await studio.box(stage.boxNumber);
 
-  function drawFigure(p: Placed, t: number) {
+  function figure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
     if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
-    studio.drawCell(p);
+    drawFigure(studio, arms, p);
     if (!p.wound) return;
     drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
   }
@@ -191,22 +194,28 @@ export async function openTreehouse(
     put(c, sign);
     if (shake) drawDust(c, shake.shaken, SIGN.edge);
     c.restore();
-    for (const p of placed) if (!p.before) drawFigure(p, t);
+    for (const p of placed) if (!p.before) figure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);
       put(c, furniture.table);
     }
-    const nut = stage.nutAt?.(t),
-      out = stage.reachesAt?.(t) ?? [];
-    if (nut) reaches.nut(c, nut);
-    for (const reach of out) if (!reach.before) reaches.draw(c, reach);
+    const nut = stage.nutAt?.(t);
+    if (nut) arms.nut(c, nut);
     drawBox(t);
-    for (const reach of out) if (reach.before) reaches.draw(c, reach);
     for (const p of placed)
       if (p.overLid) overTheLid.before(studio, p, p.overLid);
-    for (const p of placed) if (!p.before) drawHeld(studio, chestnuts, p);
-    for (const p of placed) if (p.before) drawFigure(p, t);
-    for (const p of placed) if (p.before) drawHeld(studio, chestnuts, p);
+    for (const p of placed)
+      if (!p.before) {
+        drawArmsRound(studio, arms, p);
+        drawHeld(studio, chestnuts, p);
+        drawArmsOver(studio, arms, p);
+      }
+    for (const p of placed) if (p.before) figure(p, t);
+    for (const p of placed)
+      if (p.before) {
+        drawHeld(studio, chestnuts, p);
+        drawArmsOver(studio, arms, p);
+      }
 
     const night = DARK.map((dark, i) =>
       mix(
@@ -238,5 +247,5 @@ export async function openTreehouse(
       }
     }
   }
-  return { poseAt: stage.poseAt, draw };
+  return { ...castOf(stage), draw };
 }

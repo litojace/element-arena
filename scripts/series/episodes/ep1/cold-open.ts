@@ -2,7 +2,8 @@
 import type { SceneScript } from "../../engine/scene";
 
 export const COLD = {
-  /** Its ears are up, its goggles set straight, its ear down on the wood. */
+  /** Its ears are up, a nod sets its goggles straight, its ear is down on the
+   *  wood. */
   up: 0.05,
   goggles: [0.42, 0.95],
   ear: [0.95, 1.4],

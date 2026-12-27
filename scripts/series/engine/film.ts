@@ -85,6 +85,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
   async function draw(t: number) {
     const { scene, at, poseAt } = await comeTo(t);
     figures.draw(t, poseAt);
+    studio.armsDrawn.length = 0;
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
     scene.draw(at);
@@ -100,5 +101,21 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       parts: figures.onHead(id),
     }));
   }
-  return { canvas, draw, faces, seconds: script.seconds };
+  /** Every arm in the frame at `t`: those the scene bent, and the rigs' own. */
+  async function arms(t: number) {
+    await draw(t);
+    const { scene, at, poseAt } = await comeTo(t);
+    const inPicture = new Set(scene.castAt(at));
+    return {
+      bent: [...studio.armsDrawn],
+      own: script.cast
+        .filter((id) => inPicture.has(id))
+        .flatMap((id) =>
+          figures
+            .armsShown(id)
+            .map((it) => ({ ...it, id, facing: poseAt(id).facing })),
+        ),
+    };
+  }
+  return { canvas, draw, faces, arms, seconds: script.seconds };
 }

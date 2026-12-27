@@ -9,6 +9,7 @@
 import type { CharacterId } from "@arena/shared";
 import { cameraAt, FRAME, lookThrough } from "../engine/camera";
 import type { FigurePose } from "../engine/figures";
+import { castOf, drawArmsOver, drawFigure } from "../engine/figure";
 import { drawHeld } from "../engine/holding";
 import type { Light, Rgb } from "../engine/light";
 import { put } from "../engine/paint";
@@ -27,7 +28,7 @@ import {
 } from "../props/door";
 import { drawDust } from "../props/dust";
 import { paintChestnuts } from "../props/chestnuts";
-import { paintReaches, type Reach } from "../props/reach";
+import { paintArms } from "../props/arms";
 import { paintDoor } from "../props/door-art";
 import { EYE, HINGE, OPENING, paintDoorway, see, THROUGH } from "./doorway-art";
 import { drawRainOutside } from "./doorway-rain";
@@ -43,9 +44,6 @@ export interface DoorwayStage {
   /** The door: how far it stands open, how far its latch is up (radians),
    *  and how the wind shakes it, 1 the hardest knock to either side. */
   doorAt(t: number): { open: number; latch: number; shakes: number };
-  /** Arms that reach further than the rigs' do, each behind whoever stands
-   *  before the box. */
-  reachesAt?(t: number): readonly Reach[];
   /** How many seconds ago dust came off the lintel. */
   dustAt?(t: number): number;
   /** The lamp in the room behind us, and the sky's own light. */
@@ -70,7 +68,7 @@ const paintParts = async () => ({
   ...(await paintDoorway()),
   door: await paintDoor(),
   chestnuts: await paintChestnuts(),
-  reaches: await paintReaches(),
+  arms: await paintArms(),
 });
 let painted: ReturnType<typeof paintParts> | undefined;
 const NIGHT: Rgb = [0.27, 0.3, 0.5];
@@ -110,7 +108,7 @@ export async function openDoorway(
   stage: DoorwayStage,
 ): Promise<ScenePicture> {
   const { c, lighting } = studio;
-  const { wall, floor, frame, door, step, wood, chestnuts, reaches } =
+  const { wall, floor, frame, door, step, wood, chestnuts, arms } =
     await (painted ??= paintParts());
   const box = await studio.box(stage.boxNumber);
   const { left, right, top, foot } = THROUGH;
@@ -185,8 +183,7 @@ export async function openDoorway(
     };
     const flash = stage.lightningAt(t),
       lamp = stage.lampAt(t);
-    const placed = stage.placedAt(t),
-      out = stage.reachesAt?.(t) ?? [];
+    const placed = stage.placedAt(t);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.fillStyle = "#120c0a";
     c.fillRect(0, 0, FRAME.width, FRAME.height);
@@ -201,9 +198,9 @@ export async function openDoorway(
       // Through the door, and out over the floor in front of it.
       within(c, [left, top, right - left, OPENING.h + 200], () => {
         for (const p of placed) if (!p.before) figure(p);
-        for (const reach of out) if (!reach.before) reaches.draw(c, reach);
         studio.boxShadow(b.x, b.y, 0.42);
         studio.drawBox(box, b.x, b.y, b);
+        for (const p of placed) if (!p.before) drawArmsOver(studio, arms, p);
       });
       within(c, [left, top, right - left, foot - top], () =>
         drawRainOutside(c, t),
@@ -215,8 +212,11 @@ export async function openDoorway(
     drawKeeperLip(c, door, see, HINGE);
     const dust = stage.dustAt?.(t);
     if (dust) drawDust(c, dust, LINTEL);
-    for (const reach of out) if (reach.before) reaches.draw(c, reach);
-    for (const p of placed) if (p.before) figure(p);
+    for (const p of placed)
+      if (p.before) {
+        figure(p);
+        drawArmsOver(studio, arms, p);
+      }
     const night = NIGHT.map((v, i) =>
       mix(v, FLASH[i], flash),
     ) as unknown as Rgb;
@@ -232,8 +232,8 @@ export async function openDoorway(
   }
   function figure(p: Placed) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
-    studio.drawCell(p);
+    drawFigure(studio, arms, p);
     drawHeld(studio, chestnuts, p);
   }
-  return { poseAt: stage.poseAt, draw };
+  return { ...castOf(stage), draw };
 }

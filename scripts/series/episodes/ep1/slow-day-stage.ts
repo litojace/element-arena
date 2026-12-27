@@ -8,14 +8,13 @@ import {
   stride,
   type Speaks,
 } from "../../engine/acting";
-import { ALL_PARTS } from "../../engine/parts-shown";
+import type { ArmPose } from "../../engine/arms";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { TABLE } from "../../props/furniture";
-import type { Reach } from "../../props/reach";
 import { SLOW } from "./slow-day";
 
 const FEET = 612;
@@ -38,17 +37,23 @@ function paceAt(t: number) {
   return { x, way: 0, walks: false };
 }
 
-/** Behind the table's right end: standing there, and down out of sight but
- *  for the tips of its ears. */
+/** Behind the table's right end: standing there, and down behind the bag but
+ *  for its ears and the tip of its tail. */
 const PYRANDA = {
   x: 702,
-  hides: 654,
+  hides: 642,
   stands: 574,
-  sunk: 722,
-  startled: 742,
+  sunk: 682,
+  startled: 690,
 } as const;
 /** The bag's middle, once it stands on the table. */
-const BAG = { x: 695, y: 549 } as const;
+const BAG = { x: 650, y: 551 } as const;
+/** The cut in on the paw: from here on it is down there, and Voltkit has
+ *  gone a step back from it. */
+const isDown = (t: number) => t >= SLOW.toNut;
+const VOLTKIT_BACK = 524;
+/** Mossloth, on the table's left; out of that nearer picture. */
+const MOSSLOTH = { x: 452, away: 390 } as const;
 /** How far it has edged along behind the table, to be hidden whole. */
 const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** How far Pyranda has sunk behind the bag, 0 to 1. */
@@ -56,10 +61,44 @@ const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
+/** Its shoulder when it is down behind the bag, just under the table's top. */
+const CROUCHED = { x: 636, y: 561 } as const;
+/** One paw up beside its cheek; later, out from behind the bag, with one
+ *  chestnut for Voltkit. */
+function pyrandasArm(t: number): ArmPose[] {
+  const asks = asking(t);
+  if (asks > 0.02)
+    return [
+      {
+        arm: "armL",
+        paw: { turn: mix(0.2, -2.15, asks) + 0.05 * Math.sin(t * 9) * asks },
+        elbow: 1,
+        layer: "over",
+      },
+    ];
+  const up =
+    ease(t, SLOW.offers, SLOW.offers + 0.45) *
+    (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));
+  if (up < 0.02) return [];
+  const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
+  return [
+    {
+      arm: "armR",
+      from: CROUCHED,
+      paw: {
+        x: mix(CROUCHED.x, 613, up) + shakes * 0.6,
+        y: mix(CROUCHED.y, 548, up) + shakes * 0.3,
+      },
+      layer: "round",
+      nut: true,
+    },
+  ];
+}
+
 const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
-    x: paceAt(t).x,
+    x: isDown(t) ? VOLTKIT_BACK : paceAt(t).x,
     y: TABLE.top + 5,
     tall: tallAt(592),
     before: true,
@@ -67,7 +106,7 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "mossloth",
-    x: 452,
+    x: isDown(t) && t < SLOW.knock ? MOSSLOTH.away : MOSSLOTH.x,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
@@ -88,6 +127,7 @@ const placedAt = (t: number): Placed[] => [
       under:
         sidles(t) > 0 ? [] : asking(t) > 0.02 ? ["armR"] : ["armL", "armR"],
     },
+    arms: pyrandasArm(t),
   },
 ];
 
@@ -129,16 +169,27 @@ function voltkit(t: number, speaks: Speaks): Acting {
 /** Where the arms and the chin go to leave room for the bag: in rig units,
  *  and how far the arms open, in radians. */
 const HUG = { out: 1.6, open: 0.34, down: 1, chin: 3 } as const;
-/** While the arm it lifts is one of the film's own. */
-const ONE_ARM = ALL_PARTS.filter((part) => part !== "armL");
 /** One paw up beside its cheek, like a pupil who isn't sure. */
 const asking = (t: number) =>
   ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
+/** Two ears over the bag, low with shame and shaking a little, and the lit
+ *  tip of a tail it could not find room for. */
+const hidden = (t: number): Acting => ({
+  facing: "down",
+  mouth: "shut",
+  only: ["head", "ears", "earFar", "tail"],
+  act(s) {
+    s.p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.02 * Math.sin(t * 31);
+    s.p.tail.x -= 8;
+    s.p.tail.y -= 26 + 0.6 * Math.sin(t * 2.6);
+    s.p.tail.rotation = 0.05 * Math.sin(t * 1.9);
+  },
+});
 function pyranda(t: number, speaks: Speaks): Acting {
   const asks = asking(t);
+  if (isDown(t)) return hidden(t);
   return {
     facing: "down",
-    only: asks > 0.02 ? ONE_ARM : undefined,
     mouth: speaks(t, "pyranda") ?? "shut",
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
@@ -168,39 +219,6 @@ function pyranda(t: number, speaks: Speaks): Acting {
       s.shut(blinks(t, [1.9, 6.2, 8.1, 10.9]));
     },
   };
-}
-/** The paw that comes up beside the bag, with one chestnut for Voltkit. */
-function reachesAt(t: number): Reach[] {
-  const asks = asking(t);
-  if (asks > 0.02)
-    return [
-      {
-        who: "pyranda",
-        arm: {
-          from: { x: PYRANDA.x - 17, y: 546 },
-          bend: { x: PYRANDA.x - 32, y: 548 },
-          to: {
-            x: mix(PYRANDA.x - 22, PYRANDA.x - 46, asks),
-            y: mix(556, 520, asks) + 0.8 * Math.sin(t * 9) * asks,
-          },
-        },
-        turn: -0.2,
-      },
-    ];
-  const up =
-    ease(t, SLOW.offers, SLOW.offers + 0.45) *
-    (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));
-  if (up < 0.02) return [];
-  const shakes = 0.7 * Math.sin(t * 31) + 0.4 * Math.sin(t * 19);
-  const to = { x: mix(690, 660, up) + shakes * 0.6, y: mix(552, 532, up) };
-  return [
-    {
-      who: "pyranda",
-      arm: { from: { x: 694, y: 554 }, bend: { x: 668, y: 556 }, to },
-      nut: { x: to.x - 4, y: to.y - 9 + shakes * 0.3 },
-      turn: -0.55,
-    },
-  ];
 }
 function mossloth(t: number): Acting {
   return {
@@ -251,6 +269,5 @@ export const slowDayFilm = (script: SceneScript): SceneFilm => ({
       boxAt: () => undefined,
       lampAt,
       signAt,
-      reachesAt,
     }),
 });

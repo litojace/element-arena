@@ -7,6 +7,7 @@ import {
   stride,
   type Speaks,
 } from "../../engine/acting";
+import type { ArmPose } from "../../engine/arms";
 import { cameraAt } from "../../engine/camera";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
@@ -15,10 +16,9 @@ import type { BoxPose } from "../../engine/studio";
 import { bump, clamp, ease, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { tallAt } from "../../places/woods-ground";
-import type { Reach } from "../../props/reach";
 import { drawStaticTrail } from "../../props/skills";
 import { ON_THE_ROAD, ROAD } from "./on-the-road";
-import { stumpBy } from "./road-things";
+import { rootOver } from "./road-things";
 import { MOSSLOTH_AT, ROAD_Y, ROOT_X } from "./the-road";
 
 type Shot = "steps" | "glides" | "backwards" | "root";
@@ -35,6 +35,8 @@ const cameraX = (t: number) => cameraAt(t, ON_THE_ROAD.camera).x;
 
 /** Past Mossloth it goes by on the near side of the road. */
 const NEAR_SIDE = ROAD_Y + 26;
+/** Where Voltkit's feet are when a toe goes in under the root. */
+const CAUGHT_X = ROOT_X - 20;
 /** Where Voltkit's feet are while it glides, in the shot that shows it. */
 function gliderAt(t: number, shot = shotAt(t)) {
   if (shot === "steps")
@@ -45,23 +47,33 @@ function gliderAt(t: number, shot = shotAt(t)) {
   if (shot === "glides")
     return { x: cameraX(t) - 24 + 18 * Math.sin(t * 1.1), y: ROAD_Y };
   if (shot === "backwards")
-    return { x: cameraX(t) + 102 + 8 * Math.sin(t * 1.6), y: ROAD_Y };
-  // The heel meets the root on the beat.
-  return { x: ROOT_X + 16 - 150 * (ROAD.trip - t), y: ROAD_Y };
+    return { x: cameraX(t) + 52 + 5 * Math.sin(t * 1.6), y: ROAD_Y };
+  // The toe meets the root on the beat.
+  return { x: CAUGHT_X - ROAD.speed * (ROAD.trip - t), y: ROAD_Y };
 }
 /** Where it sits down after its somersault. */
 const SEAT_X = ROOT_X + 118;
 const TUMBLES_S = 0.66;
-const tumble = (t: number) => clamp((t - ROAD.trip) / TUMBLES_S);
+const tumble = (t: number) => clamp((t - ROAD.flies) / TUMBLES_S);
+/** Caught by the toe, it goes on without its foot: so far over, radians. */
+const TIPS = 0.5;
+const tips = (t: number) =>
+  TIPS * clamp((t - ROAD.trip) / (ROAD.flies - ROAD.trip)) ** 1.6;
+/** Turned about its foot, not its middle: where that puts it. */
+const aboutItsFoot = (x: number, y: number, tall: number, turn: number) => ({
+  x: x + (Math.sin(turn) * tall) / 2,
+  y: y + ((1 - Math.cos(turn)) * tall) / 2,
+  turn,
+});
 /** Pyranda, on its last steps before the two of them stop dead. */
-const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 104 } as const;
+const STOPS = { at: ROAD.trip + 0.5, x: ROOT_X - 164 } as const;
 const stillRuns = (t: number) =>
   shotAt(t) === "backwards" ? 1 : clamp((STOPS.at - t) / 1.25);
 function runnerX(t: number) {
   if (shotAt(t) === "backwards")
-    return cameraX(t) - 100 + 6 * Math.sin(t * 1.3);
+    return cameraX(t) - 142 + 4 * Math.sin(t * 1.3);
   const left = stillRuns(t);
-  return STOPS.x - 210 * left * (0.5 + 0.5 * left);
+  return STOPS.x - 60 * left * (0.5 + 0.5 * left);
 }
 
 function placedAt(t: number): Placed[] {
@@ -96,21 +108,26 @@ function placedAt(t: number): Placed[] {
     tall: TALL,
     shadow: true,
     holds: {
-      ...{ what: "chestnuts", x: 9, y: 6, turn: 0.08 },
+      // Under the near arm: the other is free to point.
+      ...{ what: "chestnuts", x: -4, y: 8, turn: 0.02 },
       squeezed: 0.05,
       under: ["armR"],
     },
+    arms: pointingArm(t),
   };
-  if (shot === "backwards") return [pyranda, voltkit];
-  // Off its feet, over, and down on its seat.
-  const falls = tumble(t);
+  if (shot === "backwards")
+    return [pyranda, { ...voltkit, arms: wavingArm(t) }];
+  if (t < ROAD.trip) return [pyranda, voltkit];
+  // By the toe; then off its feet, over, and down on its seat.
+  const falls = tumble(t),
+    leaves = aboutItsFoot(CAUGHT_X, ROAD_Y, TALL, tips(t));
   return [
     pyranda,
     {
       ...voltkit,
-      x: t < ROAD.trip ? glider.x : mix(ROOT_X + 16, SEAT_X, ease(falls, 0, 1)),
-      y: ROAD_Y - 62 * Math.sin(Math.PI * falls),
-      turn: Math.PI * 2 * ease(falls, 0, 1),
+      x: mix(leaves.x, SEAT_X, ease(falls, 0, 1)),
+      y: mix(leaves.y, ROAD_Y, falls) - 62 * Math.sin(Math.PI * falls),
+      turn: mix(leaves.turn, Math.PI * 2, ease(falls, 0, 1)),
       shadow: falls === 0 || falls === 1,
     },
   ];
@@ -120,47 +137,32 @@ function placedAt(t: number): Placed[] {
 const WAVE = { from: 5.45, to: 7 } as const;
 const waves = (t: number) =>
   ease(t, WAVE.from, WAVE.from + 0.2) * (1 - ease(t, WAVE.to - 0.2, WAVE.to));
-/** Pyranda's arm goes out at what is behind that heel. */
+/** Pyranda's free paw goes out at what is behind that heel. */
 const points = (t: number) =>
   ease(t, ROAD.sees, ROAD.sees + 0.18) *
-  (1 - ease(t, ROAD.trip + 0.1, ROAD.trip + 0.5));
-function reachesAt(t: number): (Reach & { depth: number })[] {
-  const out: (Reach & { depth: number })[] = [];
-  const wave = shotAt(t) === "backwards" ? waves(t) : 0;
-  if (wave > 0.02) {
-    const { x, y } = gliderAt(t),
-      swings = Math.sin(t * 13) * 7;
-    out.push({
-      who: "voltkit",
-      arm: {
-        from: { x: x - 20, y: y - 96 },
-        bend: { x: x - 74, y: y - 104 },
-        to: { x: x - 50 - 34 * wave + swings, y: y - 100 - 92 * wave },
-      },
-      turn: -0.2 + swings * 0.03,
-      size: 1.15,
-      // Behind its head, out past its nose.
-      depth: y - 0.5,
-    });
-  }
+  (1 - ease(t, ROAD.trip + 0.1, STOPS.at + 0.1));
+function wavingArm(t: number): ArmPose[] {
+  const wave = waves(t);
+  if (wave < 0.02) return [];
+  // The far one, out past its own chest, up and down.
+  return [
+    {
+      arm: "armR",
+      paw: { turn: -mix(0.6, 1.62 + 0.42 * Math.sin(t * 13), wave) },
+      elbow: -1,
+    },
+  ];
+}
+function pointingArm(t: number): ArmPose[] {
   const point = points(t);
-  if (point > 0.02) {
-    const x = runnerX(t),
-      y = ROAD_Y - 1,
-      shakes = Math.sin(t * 24) * 3 * point;
-    out.push({
-      who: "pyranda",
-      arm: {
-        from: { x: x + 24, y: y - 64 },
-        bend: { x: x + 60, y: y - 50 },
-        to: { x: x + 44 + 58 * point, y: y - 56 - 10 * point + shakes },
-      },
-      turn: 1.7,
-      size: 1.15,
-      depth: y + 0.5,
-    });
-  }
-  return out;
+  if (point < 0.02) return [];
+  return [
+    {
+      arm: "armL",
+      paw: { turn: mix(0.5, 1.45, point) + 0.09 * Math.sin(t * 24) * point },
+      elbow: 1,
+    },
+  ];
 }
 
 function voltkit(t: number, speaks: Speaks): Acting {
@@ -194,16 +196,25 @@ function voltkit(t: number, speaks: Speaks): Acting {
       },
     };
   return {
-    facing: "left",
+    // (It turns round while it is over its own head.)
+    facing: falls < 0.45 ? "right" : "left",
     mouth: "agape",
     act(s) {
+      if (t < ROAD.flies) {
+        // The box goes on; so would it, but for one toe.
+        s.p.armL.rotation = -2.2;
+        s.p.armR.rotation = -1.9;
+        s.p.legL.rotation = 0.5;
+        s.p.legR.rotation = -0.1;
+        return;
+      }
       if (falls < 1) {
         s.p.armL.rotation = -1.4;
         s.p.armR.rotation = 1.2;
         s.p.legL.rotation = -0.5 * (1 - falls);
         s.p.legR.rotation = 0.5 * (1 - falls);
       }
-      const down = ease(t, ROAD.trip + 0.52, ROAD.trip + 0.72);
+      const down = ease(t, ROAD.flies + 0.52, ROAD.flies + 0.72);
       seated(s, "voltkit", down);
       alive(s, t, 3, 0.8 * down);
       // Its head goes after the box.
@@ -287,7 +298,7 @@ function boxAt(
   if (k > 1.3) return undefined;
   return {
     ...still,
-    x: ROOT_X - 12 - 250 * k,
+    x: CAUGHT_X + 27 - 250 * k,
     y: ROAD_Y - TALL * 0.86 - 330 * k + 95 * k * k,
     depth: 2000,
     turn: -0.1 - 4.6 * k,
@@ -298,11 +309,11 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
   script,
   async open(studio) {
     const { c } = studio;
-    const stump = await stumpBy(c);
+    const root = await rootOver(c);
     const things = (t: number): Thing[] => {
       const shot = shotAt(t);
       return [
-        ...(shot === "root" ? [stump] : []),
+        ...(shot === "root" || shot === "backwards" ? root : []),
         {
           y: 0,
           draw: () =>
@@ -320,7 +331,6 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
       things,
-      reachesAt,
       lightAt: () => ({ night: [1, 0.975, 0.92], lights: [] }),
     });
   },

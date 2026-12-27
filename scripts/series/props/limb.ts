@@ -35,6 +35,3 @@ export function drawLimb(
   }
   c.restore();
 }
-/** Which way a limb runs where it ends, radians, down being 0. */
-export const limbEnds = ({ from, bend = from, to }: LimbPath) =>
-  Math.atan2(to.y - bend.y, to.x - bend.x) - Math.PI / 2;

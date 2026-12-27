@@ -19,16 +19,22 @@ export const NINE = {
   seconds: 14.7,
 } as const;
 
-/** Nose to nose, both of them whole; the box stays out of the picture. */
-const NOSES = {
-  x: (CAMP.voltkit.x + CAMP.pyranda.x) / 2 + 18,
-  y: 480,
-  zoom: 3.56,
+/** Voltkit, over on its side in its sleep: its middle, and the ground it
+ *  lies on; how high that middle is, as a share of its height; how it is
+ *  turned, its head to the left; and the corner of its mouth. */
+export const TOPPLED = {
+  x: 1540,
+  y: 730,
+  lies: 0.34,
+  turn: -1.32,
+  drools: { x: 1512, y: 672 },
 } as const;
+/** The two of them whole, one over the other. */
+const OVER_IT = { x: TOPPLED.x + 42, y: 512, zoom: 3.3 } as const;
 /** The box and its number, and nobody's half a face. */
 const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y + 8, zoom: 7 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
-export const ALL_THREE = { x: 1528, y: 640, zoom: 2.2 } as const;
+export const ALL_THREE = { x: 1524, y: 566, zoom: 2.42 } as const;
 
 export const NINE_IT_IS: SceneScript = {
   name: "ep1-nine",
@@ -75,8 +81,8 @@ export const NINE_IT_IS: SceneScript = {
     mossloth: [{ from: 0, mood: "normal" }],
   },
   camera: [
-    { at: 0, until: 0, view: NOSES },
-    { at: 0, until: NINE.toBox, view: { ...NOSES, zoom: 3.62 } },
+    { at: 0, until: 0, view: OVER_IT },
+    { at: 0, until: NINE.toBox, view: { ...OVER_IT, zoom: 3.4 } },
     // Down in one quick sweep.
     { at: NINE.toBox, until: NINE.toBox + 0.4, view: BOX_ONLY },
     { at: NINE.all, until: NINE.all, view: ALL_THREE },

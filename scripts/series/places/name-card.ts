@@ -40,6 +40,7 @@ export const nameCardFilm = (
     const wood = await paintProp("name card", thinInk(planks), 7);
     const stamp = stampOf(words.name);
     return {
+      castAt: () => [],
       poseAt: () => ({
         facing: "down",
         mood: "normal",

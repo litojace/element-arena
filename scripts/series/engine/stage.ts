@@ -1,6 +1,7 @@
 /** What a scene hands the film: its script, and the picture of any moment. */
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
+import type { ArmPose } from "./arms";
 import type { FigurePose } from "./figures";
 import type { OverTheLid } from "../props/over-the-lid";
 import type { SceneScript } from "./scene";
@@ -42,12 +43,21 @@ export interface Placed {
     /** Set down there, its middle on this spot, not held up by the body. */
     rests?: { x: number; y: number };
   };
+  /** Parts turned further than the rig lets them, in radians: goggles that
+   *  have slipped (headwear never moves there), a tail that lies about. */
+  turned?: { readonly flame?: number; readonly tail?: number };
+  /** Arms the scene bends itself: the rig's own stay out of sight. */
+  arms?: readonly ArmPose[];
+  /** Out of doors: how deep those that go over it are, if not where it is. */
+  armsAt?: number;
   /** Nothing of it shows below this line: it is down behind something. */
   hiddenBelow?: number;
 }
 /** A scene ready to draw: on its own clock, in whichever place it is. */
 export interface ScenePicture {
   poseAt(t: number, id: CharacterId): FigurePose;
+  /** Who is in the picture's place at `t`. */
+  castAt(t: number): readonly CharacterId[];
   /** Everything but the words, the cast being posed already. */
   draw(t: number): void;
 }

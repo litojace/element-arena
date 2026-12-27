@@ -81,9 +81,9 @@ export const SLOW_DAY: SceneScript = {
     {
       at: SLOW.toNut,
       until: SLOW.toNut,
-      view: { x: 657, y: 474, zoom: 4 },
+      view: { x: 599, y: 474, zoom: 4 },
     },
-    { at: SLOW.toNut, until: 15, view: { x: 657, y: 476, zoom: 4.15 } },
+    { at: SLOW.toNut, until: 15, view: { x: 599, y: 476, zoom: 4.1 } },
     {
       at: SLOW.knock,
       until: SLOW.knock,
