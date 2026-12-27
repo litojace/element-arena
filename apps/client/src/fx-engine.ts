@@ -596,6 +596,19 @@ export class Fx {
     ];
   }
 
+  /**
+   * Its sprites, kept and used again: as many as its fullest frame needed,
+   * shown or hidden. A count of what effects leave behind skips them.
+   */
+  get pooled(): readonly Phaser.GameObjects.Image[] {
+    return [
+      ...this.glows,
+      ...this.floorGlows,
+      ...this.softs,
+      ...this.pictures.images,
+    ];
+  }
+
   /** Areas so far are world px²: turn them into screens, and set the
    * decorative glows' shrink for the next frame from the budget. */
   private publishStats(dt: number) {

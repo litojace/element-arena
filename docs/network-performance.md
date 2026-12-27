@@ -338,9 +338,11 @@ from players' phones:
   fight. No fighter art may load mid-fight (512 textures before and after),
   the game's own layout reads stay near zero a frame (measured: none;
   Phaser's own canvas size check, on a 500 ms timer, is counted apart), the
-  page does not grow, nothing leaks (once the match is over and its effects
-  have played out, the scene less its pooled effect sprites is back to its
-  size; judged after transient effects finish), and at Low the glow budget holds
+  page does not grow, nothing leaks (nobody casts for a while and the match
+  goes on: once the effects have ended, the scene less the effects engine's
+  pooled sprites is back to its size, and a second bout adds nothing. Not
+  counted after the match: the battle sleeps under the results, effects and
+  all), and at Low the glow budget holds
   decorative light to 0.75 screens (measured 0.74 at the 90th percentile,
   against about 1 at High).
 - **Effect rules** (`tests/unit/effect-rules.test.ts`): skill effect files
