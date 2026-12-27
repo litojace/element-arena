@@ -66,7 +66,7 @@ export async function openHub(page: Page) {
     // server serves them by path). Its buffer holds 250 entries by default
     // and drops later ones; the hub now loads about that many, so a module
     // loaded late (boss-prepaint.ts) went missing.
-    performance.setResourceTimingBufferSize(5000);
+    performance.setResourceTimingBufferSize(20_000);
   });
   await page.goto("/");
   await page.waitForFunction(() => !!(window as any).__sock);
@@ -323,8 +323,12 @@ export async function openWardrobe(page: Page) {
  * renderer came a moment later was handed back while it loaded, and the
  * test measured it mid-load (#1420). `court: false` is for a test that
  * holds the renderer back on purpose: it gets the battle's screen alone.
+ * `courtWithin` is how long the court may take (ms), for a heavy arena.
  */
-export async function pushUntilBattle(page: Page, { court = true } = {}) {
+export async function pushUntilBattle(
+  page: Page,
+  { court = true, courtWithin = 60_000 } = {},
+) {
   await expect
     .poll(
       () =>
@@ -350,7 +354,7 @@ export async function pushUntilBattle(page: Page, { court = true } = {}) {
                 ? "the renderer is up, its court not yet shown"
                 : "no renderer yet";
           }),
-        { timeout: 60_000, intervals: [200] },
+        { timeout: courtWithin, intervals: [200] },
       )
       .toBe("the court shows");
   // A few more frames so the floor and fighters settle.

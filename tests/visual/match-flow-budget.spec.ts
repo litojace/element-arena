@@ -341,6 +341,12 @@ for (const quality of ["high", "low"] as const)
       await page.evaluate(() => {
         const w = window as any;
         clearInterval(w.__fight);
+        // The effects now end by the wall's clock. Phaser plays a frame over
+        // 200 ms (a tween's, over 500 ms) as one of 17 to 33 ms, so at CI's
+        // 2 fps effects of a second would last half a minute.
+        const game = w.__perfGame;
+        game.loop._min = Infinity;
+        game.scene.getScene("arena").tweens.setLagSmooth(Infinity, Infinity);
         w.__arena.phase = "finished";
         w.__snap = w.__pack();
         w.__push();

@@ -11,6 +11,8 @@ export const TIDELOTL_GUEST = {
     element: "water",
     keeper: true,
     face: { front: FACE, side: FACE },
+    // Its gills, and its tail from the side: 108 to its tip.
+    room: { left: 125, right: 125 },
     prepare: async () =>
       (
         await withKeeperArt("tidelotl", import("./tidelotl-rig"))

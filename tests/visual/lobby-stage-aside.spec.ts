@@ -45,7 +45,7 @@ interface Seen {
   ms: number;
   menu: number[];
   invite: number;
-  line?: number;
+  line?: { top: number; foot: number };
 }
 /**
  * One going or coming back of the menu or INVITE, read from its parts'
@@ -135,7 +135,10 @@ const poke = (page: Page, move: "wave" | "victory" | "basic") =>
           invite: shown(layer.querySelector("#lobby-invite")!),
           line: bubble.hidden
             ? undefined
-            : bubble.offsetTop + bubble.offsetHeight,
+            : {
+                top: bubble.offsetTop,
+                foot: bubble.offsetTop + bubble.offsetHeight,
+              },
         });
         if (performance.now() - start < 4000) requestAnimationFrame(watch);
       };
@@ -274,9 +277,11 @@ for (const move of ["wave", "victory"] as const)
     expect(lands).toBeGreaterThan(0.4);
     expect(line.length).toBeGreaterThan(0);
     expect(line[0].ms).toBeGreaterThan(lands * 1000 - 50);
-    // Never lower than that: the scene's own ink is not its head.
-    for (const { line: foot } of line)
-      expect(foot!).toBeLessThanOrEqual(still + 2);
+    // Never lower than that: the scene's own ink is not its head. (One of two
+    // rows is held by the top bar over a tall head: it starts higher then.)
+    for (const { line: said } of line)
+      if (said!.top >= still.top)
+        expect(said!.foot).toBeLessThanOrEqual(still.foot + 2);
     await page.context().close();
   });
 
