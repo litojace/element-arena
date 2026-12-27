@@ -15,19 +15,50 @@
 - The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
 - Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
   apart, no words over faces, American English, no prices, no "2.0".
-- **On hold (27 Dec, 1:05 PM PT, the lead):** no boss is filmed until its look for 2.0 is final. The owner chose new
-  looks for Inkpurr, Prismell, Cragmuff and Lumiwick; Tidelotl, Snoozaku and the Storm Twins are still being drawn.
-  The fights and timings stay, so fights, cameras and cuts are kept as data.
+- **On hold (27 Dec, 1:05 PM PT, the lead):** no boss is filmed until its look for 2.0 is final. Chosen: Inkpurr,
+  Prismell, Cragmuff, Lumiwick and, since 2:14 PM PT, the Storm Twins, with a second new look for Inkpurr.
+  Tidelotl and Snoozaku still wait for the owner. The fights and timings stay, so fights, cameras and cuts are kept
+  as data. What the looks change in each film: "The new looks", below.
 
-| Boss        | State                                                                                               |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| Inkpurr     | `inkpurr-3/` is held; film the same fight again on the new look                                     |
-| Storm Twins | `storm-twins-1/`, the story cut only; film again with the mend of the twin's rise (it blinked up)   |
-| Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                          |
-| Snoozaku    | Plan approved by the lead (27 Dec); both views built and tried in stills, `width/`                  |
-| Prismell    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                          |
-| Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes |
-| Tidelotl    | `tidelotl-5/` probably too                                                                          |
+| Boss        | State                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| Inkpurr     | `inkpurr-3/` is held; same fight, camera and cut again on the new look; its cover, end and shadow judged anew |
+| Storm Twins | `storm-twins-1/`, the story cut only; film again on the new look, with the mend of the twin's rise            |
+| Lumiwick    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
+| Snoozaku    | Plan approved by the lead (27 Dec); both views built and tried in stills, `width/`                            |
+| Prismell    | Plan approved by the lead (27 Dec); its width is tried in stills, `width/`                                    |
+| Cragmuff    | `cragmuff-11/` to be filmed again on the new look: same fight, camera and cut, then the owner's yes           |
+| Tidelotl    | `tidelotl-5/` probably too                                                                                    |
+
+## The new looks, checked against each film (27 Dec)
+
+Read from account 1's sheets and notes (`docs/bosses-own-design/` and `docs/inkpurr-own-design/` on its demo branches).
+They are drawings and first bodies: each line is checked again on the final body before filming.
+
+| Boss        | Its look                                                   | Idea   | First second                                                          | Last picture                                                           |
+| ----------- | ---------------------------------------------------------- | ------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Inkpurr     | A cat in a white ink pot, the lid as its hat               | Stays  | Stays: one bursts, five land. White pots count faster than dark cats  | Changes with how it falls asleep in the pot; the end is timed again    |
+| Storm Twins | Fizz a plug, Crackle an outlet                             | Better | Stays. A stranger sees at once that the two belong together           | Stays: both down side by side, one shot                                |
+| Cragmuff    | A broken pillar stuck between its horns, worn as a crown   | Better | Stays. The crown says what it does to pillars, before any word        | Stays, asleep; the camera a little higher for the crown                |
+| Lumiwick    | A paper lantern with its own fire combed as hair           | Better | Changed: three cold fires, and the only flame is the hair on its head | Changed: the three fires burn and its hair has gone out                |
+| Prismell    | A mirror-ball shell and heart sunglasses                   | Better | Better: a huge blow, a tiny number, and it stands there in sunglasses | Stays: heart open, a real number. Its eyes fold down, the glasses stay |
+| Tidelotl    | Not chosen: the tide in its mouth, or a wave for hair      | Stays  | Stays                                                                 | Its belly landing on the sand: judge it once it has legs               |
+| Snoozaku    | Not chosen: a balloon full of dreams, or a night-sky quilt | Stays  | Stays                                                                 | Stays: awake over the lit signs                                        |
+
+To settle with account 1 before those bodies are final (told to the lead):
+
+1. **Inkpurr's own shade.** The film and the raid turn on "Only one has a shadow." The sketch stands on a broad dark
+   shade to its right, just where the real one's cat shadow falls. If all five cats have it, five have a shadow, and
+   players lose the sign too. It should sit under the pot, thin, with only the real one casting the long cat.
+2. **Snoozaku's belly** (the balloon). The sheet lets the dreams of Dream Sequence press out of its belly. The code is
+   the Dreamer's secret: a belly that shows it to everybody ends the film's idea and the raid's.
+
+Words that stay true: all the words in the four finished boss films, if point 1 is settled. To read again on the final bodies: Cragmuff's "Armor
+cracks, the core glows" (the core is now the crystal on its chest), Tidelotl's "lands there on its belly".
+Nothing of ours says lantern cat, jellies or bird. "Lantern light" in Inkpurr's caption is the yard's lanterns: stays.
+
+To look at when filming: Cragmuff, Lumiwick and Prismell are taller than before, so the room under the health bar, the
+numbers' places beside them, and the covers. Inkpurr's cover is frame 126, picked for the old face.
 
 ## The picture's width, tried in stills (27 Dec)
 
@@ -35,12 +66,24 @@ With the looks of today, for the camera only: nothing in `width/` is a film. Eac
 where they start, when the boss begins its riddle and when somebody moves is set. Scenes: `snoozaku-reel.ts`,
 `prismell-reel.ts` and `lumiwick-reel.ts` on the code branch.
 
-| Boss     | Picture                                                              | Height (units)          | What the stills say                                                                           |
-| -------- | -------------------------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
-| Snoozaku | `snoozaku-two-views.jpg`: a friend's view above, the Dreamer's below | 1020, still             | Holds the sleeper and both signs. At 930 the friend by the star stands under the Reel's words |
-| Prismell | `prismell-follows.jpg`                                               | 1000, follows the light | Best: lamp, first friend, then the shield bursts                                              |
-| Prismell | `prismell-heart.jpg`                                                 | 1240, still             | Both friends and the boss, but the lamp is out of sight. Even 1420 cuts the lamp in half      |
-| Lumiwick | `lumiwick-fires.jpg`                                                 | 1240, still             | All three fires and the whole boss, ribbons too. At 1100 it is cut at the right               |
+| Boss     | Picture                                                              | Height (units)          | What the stills say                                                                        |
+| -------- | -------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| Snoozaku | `snoozaku-two-views.jpg`: a friend's view above, the Dreamer's below | 1020, still             | Approved by the lead. At 930 the friend by the star stands under the Reel's words          |
+| Prismell | `prismell-follows.jpg`                                               | 1000, follows the light | Approved at one slow speed: 150 units a second, no friend is cut for over 0.3 s (measured) |
+| Prismell | `prismell-heart.jpg`                                                 | 1240, still             | Both friends and the boss, but the lamp is out of sight. Even 1420 cuts the lamp in half   |
+| Lumiwick | `lumiwick-fires.jpg`                                                 | 1240, still             | Approved by the lead. All three fires and the whole boss; at 1100 it is cut at the right   |
+
+**The lead's two questions, answered (27 Dec):**
+
+- **Snoozaku's code at a phone's size** (`snoozaku-opens-near.jpg`): at 1020 each sign is about 12 points wide on a phone
+  390 points wide, too small for one look. So the camera opens at 460 on the Dreamer and the code, where the code fills
+  45% of the picture's width, holds till it is read, and is at 1020 by the first call (1.3 s). The friend's view opens
+  the same way: the same place with nothing there. In the film the hold is timed from when the code appears.
+- **The numbers on Prismell's face** (`prismell-follows.jpg`): yes, the game puts every number on one spot, 45 units
+  over the boss's middle (`scene-events.ts`). The trial had not given them places of their own, as our finished boss
+  films do. Now it has: two on each side, off the face, which is clear from the burst to the end.
+  `prismell-heart.jpg` is older and still shows them piled up. The boss, wider than a friend, takes about 0.9 s to
+  come into the moving picture.
 
 The two Snoozaku films are the same fight, tick for tick, but for the code over the Dreamer (a test holds that).
 The game's own plate for the code has two paler upright bands where its ends overlap its middle
@@ -68,21 +111,21 @@ The friends in it are stand-ins.
 | Idea         | Five cats, one real. The viewer can find it before the friends do: it has the only shadow        |
 | First second | One ink cat bursts, and five land round the friends (in the opening's window)                    |
 | Turn         | They hit the wrong one: pop, a curse. Then "Only one has a shadow." and all four go for that one |
-| Last picture | The copies gone, one cat left in the lantern light; it melts into its own puddle in a warm glow  |
+| Last picture | The copies gone, one cat left in the lantern light; asleep the way its new body does it          |
 
 Party: Lumoth, Pyranda, Tidefin, Auralynx (none of them is in Cragmuff's or Tidelotl's film; none is purple).
 Song: `spire`, which no Reel of the set uses. The rod is no longer needed.
 
 ## Storm Twins: beat one, and its bestie brings it back
 
-| When (s) | What is seen                                                                   | The rule behind it                                                 |
-| -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| 0 to 2   | The opening's window: two thunder jellies sweep a lightning ribbon at the team | Link Beam: 1.15 s of warning, 2.4 s of beam                        |
-| 2 to 4   | Fizz falls. "One down!" Everybody turns to the other                           | Neither can fall before the last chapter                           |
-| 4 to 9   | Crackle alone: a clap, a rush, one friend nearly out. It won't fall in time    | Seven seconds at peril 3 (12 at peril 2, 15 below)                 |
-| 9 to 10  | Fizz gets up again. "...oh."                                                   | It returns with half its health                                    |
-| 10 to 14 | Both worn down side by side, then one big move takes both                      | Both down together wins, and within 2 s it is also the raid's feat |
-| 14 to 15 | The ribbon goes out                                                            |                                                                    |
+| When (s) | What is seen                                                                | The rule behind it                                                 |
+| -------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 0 to 2   | The opening's window: the plug and the outlet sweep a beam between them     | Link Beam: 1.15 s of warning, 2.4 s of beam                        |
+| 2 to 4   | Fizz falls. "One down!" Everybody turns to the other                        | Neither can fall before the last chapter                           |
+| 4 to 9   | Crackle alone: a clap, a rush, one friend nearly out. It won't fall in time | Seven seconds at peril 3 (12 at peril 2, 15 below)                 |
+| 9 to 10  | Fizz gets up again. "...oh."                                                | It returns with half its health                                    |
+| 10 to 14 | Both worn down side by side, then one big move takes both                   | Both down together wins, and within 2 s it is also the raid's feat |
+| 14 to 15 | The ribbon goes out                                                         |                                                                    |
 
 Seven seconds is long in a Reel. Either the first one falls in the opening's window, or the film cuts
 once, honestly, at a new shot. Nothing is sped up.
@@ -102,9 +145,9 @@ both. Cragmuff's film ends on one of these two champions' teams already, so look
 | Line         | What                                                                                                              |
 | ------------ | ----------------------------------------------------------------------------------------------------------------- |
 | Idea         | It flies and will not land. Only three fires burning together bring it down                                       |
-| First second | What they need: three dead fires and the boss out of reach. Then it dives through them, a road of fire behind it  |
+| First second | Three dead fires; the only flame is the hair on its head, out of reach. Then it dives, a road of fire behind it   |
 | Turn         | Two fires burn. It turns on the friend at the last one: embers fall on half the ring, they step to the other half |
-| Last picture | The third fire catches, it drops between them, one last ultimate; it settles in the middle of the three fires     |
+| Last picture | The third fire catches, it drops, one last ultimate: the three fires burn, and its hair has gone out              |
 
 Checked in 2.0's code (`raid-emberwing.ts`, 538db4ec3):
 
@@ -182,7 +225,7 @@ Party: Lumoth, Halcyra, Voltkit, Duskveil. Song: `spire`, or `pvp` if it comes o
 | Tidelotl    | The water                 | Stand on the island         | as filmed                         |
 | Inkpurr     | Which cat is real         | Look for the shadow         | One cat asleep, one shadow        |
 | Storm Twins | The second one waits      | Fell both at once           | Both down                         |
-| Lumiwick    | It will not land          | Stand still in three places | The bird between three fires      |
+| Lumiwick    | It will not land          | Stand still in three places | Three fires lit, its hair out     |
 | Snoozaku    | A secret only one can see | Trust the one who knows     | It wakes, over the lit signs      |
 | Prismell    | Blows do nothing          | Hold a line and pass light  | The real number, the light inside |
 
