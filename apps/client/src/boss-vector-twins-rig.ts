@@ -24,7 +24,7 @@ import {
 } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
-import { through } from "./boss-redesign/kit/tint";
+import { mixed, through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
 import type { FaceView } from "./boss-vector-face";
@@ -213,14 +213,9 @@ export function paintVectorTwin(
   rig.halo.setPosition(o.x, o.y);
   const temper = build?.temper,
     gilt = o.gilded ? temper?.gilt : undefined;
-  const tint =
-    o.dead || o.down
-      ? 0x9b97a0
-      : o.hurt > 0.65
-        ? 0xffe5d8
-        : o.gilded && !gilt
-          ? 0xffe1ad
-          : 0xffffff;
+  const own =
+    o.hurt > 0.65 ? 0xffe5d8 : o.gilded && !gilt ? 0xffe1ad : 0xffffff;
+  const tint = P.gray > 0 ? mixed(own, 0x9b97a0, P.gray) : own;
   const tintOf = (piece: string) => {
     if (!temper) return tint;
     const mood = through(tint, temper.tint(piece, twin, phase, P.turned ?? 1));
