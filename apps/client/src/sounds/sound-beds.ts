@@ -135,7 +135,8 @@ export class SoundBeds implements BedPlayer {
     above.frequency.value = layer.above ?? LOWEST;
     below.type = "lowpass";
     below.frequency.value = layer.below ?? HIGHEST;
-    gain.gain.setValueAtTime(0, now);
+    // (Its own value, not one scheduled at `now`: `glide` cancels those.)
+    gain.gain.value = 0;
     source.connect(above).connect(below).connect(gain).connect(all);
     source.onended = () => {
       for (const node of [source, above, below, gain]) node.disconnect();

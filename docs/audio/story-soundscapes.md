@@ -19,7 +19,7 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | The places: beds, filters, their own sounds, hour         | `story/comic/soundscapes/places.ts`                                                                   |
 | A backdrop's place, or its silence                        | `soundscapes/backdrops.ts`                                                                            |
-| A page's own: another place, softer, a hush, more effects | `soundscapes/chapter-1.ts` to `chapter-3.ts`                                                          |
+| A page's own: another place, softer, a hush, more effects | `soundscapes/chapter-1.ts` to `chapter-7.ts`, `finale.ts`                                             |
 | Following the reader                                      | `story/comic/comic-soundscape.ts`                                                                     |
 | Playing and looping the beds                              | `sounds/sound-beds.ts`                                                                                |
 | The recordings                                            | `sounds/files/story-beds.ts`, `story-foley.ts`, [CREDITS.md](../../apps/client/src/sounds/CREDITS.md) |
