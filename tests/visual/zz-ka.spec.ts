@@ -43,7 +43,7 @@ for (const id of KEEPER_ART_IDS)
           const g = c.getContext("2d")!;
           g.imageSmoothingEnabled = false; g.fillStyle = "#7a8"; g.fillRect(0, 0, c.width, c.height);
           for (const [k, from] of [canvas, shipped.canvases[i]].entries()) g.drawImage(from, x - n / 2, y - n / 2, n, n, k * (n * 4 + 8), 0, n * 4, n * 4);
-          return c.toDataURL();
+          return c.toDataURL("image/webp", 0.9);
         });
         return { size: [W, H], far, top, crops, frames: i ? undefined : JSON.stringify(painted.record).slice(0, 200000) };
       });
@@ -51,7 +51,7 @@ for (const id of KEEPER_ART_IDS)
     console.log("BROWSER", browser.version());
     for (const [i, s] of seen.entries()) {
       console.log(id, i, JSON.stringify({ size: s.size, far: s.far, top: s.top }));
-      s.crops.forEach((u, k) => writeFileSync(`${OUT}/${id}-${i}-${k}.png`, Buffer.from(u.split(",")[1], "base64")));
+      s.crops.forEach((u, k) => writeFileSync(`${OUT}/crop-${id}-${i}-${k}.b64`, u.split(",")[1]));
       if (s.frames) writeFileSync(`${OUT}/${id}-record.json`, s.frames);
     }
   });
