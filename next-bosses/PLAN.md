@@ -1,6 +1,25 @@
-# The next two bosses, on paper
+# The next five bosses
 
-Nothing here is filmed. Waiting for the owner's yes. Rules read in `claude/game-2-0` at 294ce8074
+## Orders and state (27 Dec, 10 AM PT)
+
+- The owner said yes to all five, as the lead passed it on: "Làm reel năm boss". One at a time, after
+  roster-8, in this order: **Inkpurr, Storm Twins, Lumiwick, Snoozaku, Prismell**. No hurry: quality first.
+  Each film goes to the lead, then to the owner for its own yes. None is posted before 2.0.
+- **Before filming each:** four lines to the lead (idea, first second, turn, last picture), checked against the
+  raid's rules in the newest `claude/game-2-0`. Lumiwick (three fires lit at the same moment), Snoozaku (only one
+  player sees the code) and Prismell (passing the sunbeam on): check first that the rule is true and can be SEEN.
+- **Inkpurr is mended** in `claude/game-2-0`, the lead says (#1947: the bodies stand in the lantern light). Join the
+  newest 2.0, measure it again as below, and if it holds film the simple idea: four cats, one shadow. The rod is
+  the fallback.
+- **Storm Twins:** "One down!" then "...oh."; the first falls in the opening's window; something new every 2 to 3 s.
+- **Camera:** the wider distance from the start, steady zoom, whole boss and party in frame (the owner on Pick
+  yours: too near is "rối").
+- The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
+- Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
+  apart, no words over faces, American English, no prices, no "2.0".
+- State: nothing filmed yet.
+
+What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).
 
 ## Inkpurr: which cat is real?
