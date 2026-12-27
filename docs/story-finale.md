@@ -236,8 +236,8 @@ ally close by keeps it back, so about 7% of a wave's second Echoes in "Shh"
 still start under a button, which fades for them (12 of 180 waves).
 
 The other chapters' nine wave stages take the same rule (LEAD, 27 Dec), and
-win as often as before: 960 and then 923 of 1,728 Normal games in all. The one
+win about as often as before: 960 and then 923 of 1,728 Normal games in all. The one
 that looked harder, `c7-t7`, isn't: 198 and then 200 of 768 on the same seeds
 (26%), and 92% and then 91% of 384 for the human-like bot. With the player
-in the middle of the court, 53 to 60% of their Echoes started behind the bar
+in the middle of the court, 55 to 60% of their Echoes started behind the bar
 on a 667x375 phone and 31 to 36% under a button; now none and 8 to 29%.
