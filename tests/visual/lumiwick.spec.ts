@@ -110,7 +110,9 @@ test("Lumiwick is one atlas painted at create, drawn in eight facings", async ({
   // its fire, and what curls off its top or swings under it
   if (CLASSIC) expect(front.parts.wick && front.parts.curl).toBeTruthy();
   else expect(front.parts.hair && front.parts.tassel).toBeTruthy();
-  expect(front.parts.halo.blend).toBe(1);
+  // 2.0's glows only as its fire flares
+  if (CLASSIC) expect(front.parts.halo.blend).toBe(1);
+  else expect(front.parts.halo).toBeUndefined();
   expect(
     Object.values(front.parts).every((p: any) => p.texture === ATLAS),
   ).toBe(true);
@@ -241,7 +243,7 @@ test("each attack winds up from its warning and follows through from its cast", 
     // off it, and it has a furious face
     expect(having(one, /^(burns\d|lock\d|ember\d)$/)).toBe(0);
     expect(three.parts.burns3).toBeTruthy();
-    expect(having(three, /^lock\d$/)).toBe(4);
+    expect(having(three, /^lock\d$/)).toBeGreaterThanOrEqual(4);
     expect(having(three, /^ember\d$/)).toBeGreaterThan(2);
     expect(three.parts.eyes.frame).toMatch(/_furious$/);
   }

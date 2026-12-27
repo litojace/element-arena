@@ -9,13 +9,14 @@ import { put } from "./put";
 
 /** The comb lies to its right: moved over, all of it is in the picture. */
 const MIDDLE = { x: -18, y: 0 };
-/** The strand, out of the middle of its burnt top. */
-const STRAND = { x: -4, y: -60 };
+/** The strand's root, in the middle of its burnt top. */
+const STRAND = { x: -4, y: -76 };
 
 /** `_palette`: the old lantern's, from resting.ts; it has its own. */
 export function paintPeekingLantern(ctx: Ctx, _palette?: unknown) {
   put(ctx, MIDDLE, 0, SIZE, () => {
-    put(ctx, STRAND, -0.1, 0.8, () => paintLastHair(ctx, 0));
     paintCrumple(ctx);
+    // In front of its burnt rim, so its tip is seen curling over.
+    put(ctx, STRAND, -0.1, 0.8, () => paintLastHair(ctx, 0));
   });
 }

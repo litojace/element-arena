@@ -177,13 +177,13 @@ there (`kit/ladder.ts`). Looks only: an attack's own pose takes over as it
 winds up. The roar itself has the brow and eyes of the chapter it enters
 (`roaring`), never the calm face with an open mouth.
 
-| Boss      | Annoyed                                     | Furious                                            |
-| --------- | ------------------------------------------- | -------------------------------------------------- |
-| Tidelotl  | a pout, gills up, darker skin, drops leap   | slit eyes, gills flared, deep blue, its spots lit  |
-| Snoozaku  | one eye opens, tufts along its back         | teeth, its fur on end, a constellation on its coat |
-| Prismell  | a pout, crystal buds, seams alight          | hot colors, the crystal stands on end              |
-| Lumiwick  | brows down, its paper singed, a wider flame | burned through, a low crown of fire, embers        |
-| The twins | Fizz stops smiling, Crackle scowls, sparks  | slit eyes, teeth, their clouds on end              |
+| Boss      | Annoyed                                      | Furious                                            |
+| --------- | -------------------------------------------- | -------------------------------------------------- |
+| Tidelotl  | a pout, gills up, darker skin, drops leap    | slit eyes, gills flared, deep blue, its spots lit  |
+| Snoozaku  | one eye opens, tufts along its back          | teeth, its fur on end, a constellation on its coat |
+| Prismell  | a pout, crystal buds, seams alight           | hot colors, the crystal stands on end              |
+| Lumiwick  | brows down, holes singed, two locks stand up | a mane of fire, teeth, its paper burning, embers   |
+| The twins | Fizz stops smiling, Crackle scowls, sparks   | slit eyes, teeth, their clouds on end              |
 
 ### What the owner and the reviews asked, so it isn't undone
 
@@ -227,11 +227,18 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
 - One of Inkpurr's copies can drift through him, today and in the redesign
   alike: they glide straight between their spots. `raid-shot.ts` stands the
   copies clear of him.
-- Lumiwick's anger goes into the flame's width and light, never its height: a
-  taller one ran into the raid's hint line on a phone. In the air it also hangs
-  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`), and 18 lower
-  before it has flown up (`LOWER_DOWN`), so the two heights tell apart. A hit
-  never changes its height.
+- Lumiwick is the lantern that combs its fire
+  ([sheet A](bosses-own-design/lumiwick-1.webp), `lumiwick-hairdo/`). Its anger
+  goes into the hair's width and loose locks, never its height: a taller flame
+  ran into the raid's hint line on a phone. In the air it hangs 34 units lower
+  than version 1's (`LOWER` in `lumiwick-hairdo/temper.ts`), and 18 lower before
+  it has flown up (`LOWER_DOWN`), so the two heights tell apart; the higher it
+  leaps, the flatter its hair lies (`CEILING` in `hair-parts.ts`). A hit never
+  changes its height.
+- Its hair's light stays on itself: no light on the floor at rest, and Ember
+  Rain's sparks leave to the sides, so neither reads as a warning.
+- Every flame thrown for the Flame Ring passes behind it, never across its face
+  (`boss-skills/lumiwick/ring-thrown.ts`).
 - What sits on Tidelotl's head (the pearl, the open core's ring, the face) goes
   with the head's image as drawn (`asDrawn` in `boss-tidelotl.ts`): an image
   can't slant, so a squashed and turned head let the pearl slide.
@@ -357,7 +364,7 @@ measure from a boss's middle.
 | Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
 | Snoozaku (`somnara`)          | `mouth` its trunk's tip, `core` its star-heart                                                                                                |
 | Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
-| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` the tip of its crown's flame, `tail` its open hem                                           |
+| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` its crown, inside its hair, `tail` its hem                                                  |
 | Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |
 
 **From behind, nothing in front shines through.** `mouth`, `gaze` and `gem`
