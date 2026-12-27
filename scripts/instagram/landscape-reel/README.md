@@ -1,0 +1,48 @@
+# The sideways Reel
+
+A trial (owner, 26 Dec): a real free-for-all filmed sideways, so the viewer
+turns the phone and sees it big. The file is an ordinary 1080 x 1920 Reel. An
+upright opening asks for the turn, and the picture turns with it.
+
+## The match is real
+
+`bots.ts` plays free-for-alls on the game's own server code with its
+human-like bot. Two things are steadied for the film, and nothing else:
+
+- **Where they walk** (the previews' `SteadyBrain`): a bot's step doesn't
+  tremble. It decides before the match is played, so the match is what it is.
+- **Which way they are drawn** (`steady-look.ts`): a look that would flick to
+  one side for a few frames stays. Shots, hits and health are not touched.
+
+The panel's names, health, wins and clock are the match's own (`dump.ts`).
+
+## The frame
+
+`plan.ts` holds the numbers. The viewer turns the phone's **top to the left**.
+The panel is then on the left, at the phone's top; Instagram's caption lies
+over the court's right edge, its buttons along the top right, and its header
+over the fighters' pictures only. So the match is not centred, and every word
+is outside those areas (`draw.ts` stops if one isn't). `areas.ts` draws them
+on a still. They are ../reel-page.ts's own figures, not measured in the app.
+
+## Making it
+
+```bash
+export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
+export REEL_OUT=landscape-reel D=scripts/instagram/landscape-reel TAKE=canyon
+npx tsx $D/cast.ts 12 1500 cast.json   # many matches, no pictures
+npx tsx $D/choose.ts cast.json         # the best stretches; the chosen one goes in takes.ts
+npx tsx $D/dump.ts $TAKE               # that match again, for the film
+PW="npx playwright test --config $D/playwright.config.ts --trace off"
+PART=1/8 $PW record.spec.ts            # and 2/8 to 8/8, three at once
+npx tsx $D/join.ts $TAKE               # the parts, one film
+$PW sound.spec.ts
+npx tsx $D/draw.ts $TAKE opening       # then wide (PART works too), then end
+npx tsx $D/edit.ts $TAKE               # the Reel, and a plain 1920 x 1080 film
+```
+
+Start one server first (`npx vite --config tests/visual/vite.config.ts`), or
+parts started together fight over its port.
+
+For another match, add a take: its match, its stretch, the names, the seats the
+upright window looks at (`opensOn`) and the big line.

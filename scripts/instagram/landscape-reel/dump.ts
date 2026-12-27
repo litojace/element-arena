@@ -21,6 +21,7 @@ import { WARM_UP } from "../reels-2-0/scene";
 import { playMatch } from "./bots";
 import type { MatchLog } from "./match-log";
 import { AFTER, FPS, OUT } from "./plan";
+import { steadyLooks } from "./steady-look";
 import { TAKES } from "./takes";
 
 const name = process.argv[2];
@@ -121,10 +122,9 @@ const log: MatchLog = {
 mkdirSync(`${OUT}/dumps`, { recursive: true });
 const save = (suffix: string, what: unknown) =>
   writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));
-save(
-  "",
-  shown.map((s) => watched(s, -4000, -4000)),
-);
+const seen = shown.map((s) => watched(s, -4000, -4000));
+steadyLooks(seen);
+save("", seen);
 save(
   "-quiet",
   shown.map((s) => watched(s, 800, 450)),

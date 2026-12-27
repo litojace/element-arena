@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import {
+  COVERED,
+  MATCH,
+  PANEL,
+  UPRIGHT,
+  WIDE,
+  turned,
+} from "../../scripts/instagram/landscape-reel/plan";
+import {
+  OPENING_FRAMES,
+  openingAt,
+  turnedBy,
+} from "../../scripts/instagram/landscape-reel/turn";
+import { fallsOf } from "../../scripts/instagram/landscape-reel/timing";
+
+describe("the sideways Reel's frame", () => {
+  it("puts the header left, the caption right and the buttons on top", () => {
+    expect(turned(COVERED.header)).toMatchObject({ x: 0, width: 270 });
+    const caption = turned(COVERED.caption);
+    expect(caption.x + caption.width).toBe(WIDE.width);
+    expect(turned(COVERED.buttons)).toMatchObject({ y: 0, height: 140 });
+  });
+
+  it("keeps the panel's words out of all three", () => {
+    for (const covered of Object.values(COVERED)) {
+      const c = turned(covered);
+      const apart =
+        c.x + c.width <= PANEL.x ||
+        c.x >= PANEL.x + PANEL.width ||
+        c.y + c.height <= PANEL.y ||
+        c.y >= PANEL.y + PANEL.height;
+      expect(apart).toBe(true);
+    }
+    expect(PANEL.x + PANEL.width).toBeLessThan(MATCH.x);
+  });
+});
+
+describe("the turn", () => {
+  it("ends as the wide picture lying in the whole upright file", () => {
+    const { window, turn, stage } = openingAt(OPENING_FRAMES - 1);
+    expect(turn).toBeCloseTo(90);
+    expect(window).toMatchObject({ width: WIDE.width, height: WIDE.height });
+    expect(window.x + window.width / 2).toBeCloseTo(UPRIGHT.width / 2);
+    expect(window.y + window.height / 2).toBeCloseTo(UPRIGHT.height / 2);
+    expect(stage.x).toBeCloseTo(0);
+    expect(stage.y).toBeCloseTo(0);
+    expect(stage.scale).toBeCloseTo(1);
+  });
+
+  it("goes one way, without a jump", () => {
+    for (let f = 1; f < OPENING_FRAMES; f++) {
+      const step = turnedBy(f) - turnedBy(f - 1);
+      expect(step).toBeGreaterThanOrEqual(0);
+      expect(step).toBeLessThan(0.06);
+    }
+  });
+});
+
+it("finds the frame each fighter falls on, once", () => {
+  const frames = [
+    [5, 5],
+    [5, 0],
+    [5, 0],
+    [0, 0],
+  ].map((hp) => ({ left: 0, hp }));
+  expect(fallsOf({ frames } as never)).toEqual([1, 3]);
+});

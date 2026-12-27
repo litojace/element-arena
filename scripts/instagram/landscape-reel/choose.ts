@@ -1,7 +1,8 @@
 /**
  * Picks the stretch to film among the deciding rounds cast.ts found
- * (README.md here): one unbroken take that opens on an ultimate or a
- * knockout and runs to the match's last blow.
+ * (README.md here): one unbroken take that opens on an ultimate and
+ * runs to the match's last blow. Prints the best; look at them, then write one
+ * into takes.ts.
  *
  *   npx tsx scripts/instagram/landscape-reel/choose.ts <cast.json> [<cast.json> ...]
  */
@@ -13,7 +14,7 @@ import { TAKE } from "./plan";
 const s = (ticks: number) => ticks / RULES.tick;
 const gaps = (at: number[]) => at.slice(1).map((t, i) => s(t - at[i]));
 
-export type Stretch = {
+type Stretch = {
   score: number;
   round: CastRound;
   /** Ticks of the round: the film's first, and the last blow's. */
@@ -77,7 +78,7 @@ function stretch(round: CastRound, from: number): Stretch | null {
 }
 
 /** The best stretch of each round, best round first. */
-export function chosen(files: string[]): Stretch[] {
+function chosen(files: string[]): Stretch[] {
   return files
     .flatMap((file) => JSON.parse(readFileSync(file, "utf8")) as CastRound[])
     .flatMap((round) => {
@@ -86,4 +87,19 @@ export function chosen(files: string[]): Stretch[] {
       return fits.sort((a, b) => b.score - a.score).slice(0, 1);
     })
     .sort((a, b) => b.score - a.score);
+}
+
+const SHOWN = 12;
+for (const { score, round, from, to, parts } of chosen(
+  process.argv.slice(2),
+).slice(0, SHOWN)) {
+  const at = ([t, seat]: [number, number]) =>
+    `${s(t - from).toFixed(1)}:${seat}`;
+  const { of, scores, startTick, winner, ults, kos } = round;
+  console.log(
+    `${score.toFixed(0)}  ${of.seed}/${of.match} ${of.arena} ${of.picks} wins ${scores.join("-")}, ${winner} takes it
+    ticks ${startTick + from} to ${startTick + to}, ${s(to - from).toFixed(1)} s
+    ultimates ${ults.map(at).join(" ")}  knockouts ${kos.map(at).join(" ")}
+    ${JSON.stringify(parts, (_, v) => (typeof v === "number" ? +v.toFixed(0) : v))}`,
+  );
 }

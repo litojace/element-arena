@@ -62,8 +62,8 @@ export const TAKE = {
   longest: 34,
   /** Nobody falls before this. */
   allFour: 6,
-  /** From one ultimate's cast to the next: about 1.5 s of show, 1.5 of fight. */
-  betweenUlts: 3,
+  /** From one ultimate's cast to the next: about 1.3 s of show, 1.5 of fight. */
+  betweenUlts: 2.8,
   betweenFalls: 2,
   /** Ticks into the ultimate that the film opens on. */
   intoUlt: 8,

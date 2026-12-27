@@ -48,14 +48,16 @@ for (let match = 0; match < matches; match++) {
   let log: RoundLog | null = null;
   for (let t = 0; t < LONGEST && arena.phase !== "finished"; t++) {
     arena.tick();
-    if (arena.phase !== "playing" && arena.phase !== "finished") {
+    // (The tick may have ended the match, which its type cannot know.)
+    const phase: string = arena.phase;
+    if (phase !== "playing" && phase !== "finished") {
       log = null;
       continue;
     }
     const atStake = arena.teamScores.filter(
       (n: number) => n === arena.roundsToWin - 1,
     ).length;
-    if (!log && arena.phase === "playing" && atStake >= AT_STAKE)
+    if (!log && phase === "playing" && atStake >= AT_STAKE)
       log = new RoundLog(arena, t);
     log?.add(arena);
   }
