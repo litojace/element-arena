@@ -119,6 +119,11 @@ export interface Guest {
    * isn't at its top: a bubble's tail goes there (bubbles/panel-map.ts).
    */
   face?: { front: FaceSpot; side: FaceSpot };
+  /**
+   * And what it wears there, the same way: a pearl, a nightcap. Words keep
+   * off it as off a champion's ears. (Only with a `face`.)
+   */
+  crown?: { front: FaceSpot; side: FaceSpot };
   /** A thing, with no face to keep clear (the Storm Twins' ribbon). */
   faceless?: true;
   /** A Keeper: its lines are grand unless they say otherwise (BubbleVoice). */

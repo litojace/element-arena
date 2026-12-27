@@ -49,6 +49,7 @@ import {
   VOICE_LOOKS,
 } from "../../apps/client/src/story/comic/bubbles/voices";
 import { GUESTS, isKeeper } from "../../apps/client/src/story/comic/cast";
+import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type {
   Comic,
@@ -349,6 +350,15 @@ const said = (who: ComicBubble["who"], more: Partial<ComicBubble> = {}) => ({
   right: 40,
   top: 8,
   ...more,
+});
+
+describe("where a guest's face is marked", () => {
+  // The finale's bench, 27 Dec: Tidelotl's was marked on its gills, so words
+  // lay over its pearl and nothing kept them off its eye.
+  it("is at its front edge, seen from the side", () => {
+    for (const [id, { face }] of Object.entries<Guest>(GUESTS))
+      if (face) expect(face.side.left, id).toBe(0);
+  });
 });
 
 describe("whose name is lettered", () => {

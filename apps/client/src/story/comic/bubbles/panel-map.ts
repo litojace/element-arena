@@ -105,7 +105,10 @@ class Grid {
   readonly down: number;
   private readonly weights: Float32Array;
 
-  constructor(width: number, height: number) {
+  constructor(
+    readonly width: number,
+    height: number,
+  ) {
     this.across = Math.ceil(width / CELL);
     this.down = Math.ceil(height / CELL);
     this.weights = new Float32Array(this.across * this.down);
@@ -215,23 +218,32 @@ function rowsOf(solid: Solid, { across, down }: Grid) {
   return { first, last };
 }
 
+/** A box marked on a figure (Guest.face, Guest.crown), where the figure is. */
+function markedIn(mark: string, whole: FaceSpot): FaceSpot {
+  const { left, right, top, bottom } = JSON.parse(mark) as FaceSpot;
+  const across = (share: number) =>
+    whole.left + (whole.right - whole.left) * share;
+  const down = (share: number) =>
+    whole.top + (whole.bottom - whole.top) * share;
+  return {
+    left: across(left),
+    right: across(right),
+    top: down(top),
+    bottom: down(bottom),
+  };
+}
+
 /** Where its head is, and how far down the figure its mouth. */
 function headIn(
   { dataset }: HTMLCanvasElement,
-  { left, right, top, bottom }: FaceSpot,
+  whole: FaceSpot,
 ): FaceSpot & { mouth: number } {
-  const across = (share: number) => left + (right - left) * share;
-  const down = (share: number) => top + (bottom - top) * share;
   if (dataset.face) {
-    const face = JSON.parse(dataset.face) as FaceSpot;
-    return {
-      left: across(face.left),
-      right: across(face.right),
-      top: down(face.top),
-      bottom: down(face.bottom),
-      mouth: down((face.top + face.bottom) / 2),
-    };
+    const face = markedIn(dataset.face, whole);
+    return { ...face, mouth: (face.top + face.bottom) / 2 };
   }
+  const { left, right, top, bottom } = whole;
+  const down = (share: number) => top + (bottom - top) * share;
   const head = dataset.over === undefined ? HEAD : OVER;
   return {
     left,
@@ -269,12 +281,22 @@ function boxRound(solid: Solid, { across, down }: Grid): FaceSpot {
   return box;
 }
 
+/** The box round both. */
+const roundBoth = (a: FaceSpot, b: FaceSpot = a): FaceSpot => ({
+  left: Math.min(a.left, b.left),
+  right: Math.max(a.right, b.right),
+  top: Math.min(a.top, b.top),
+  bottom: Math.max(a.bottom, b.bottom),
+});
+
 /** A figure's head with its thin parts: whatever `touched` has over the
- *  head, and beside it no wider than the head. */
+ *  head, and beside it no wider than the head. With its face marked, that
+ *  and its `crown`. */
 function rimOf(
   canvas: HTMLCanvasElement,
   touched: Solid,
   head: FaceSpot,
+  crown: FaceSpot | undefined,
   grid: Grid,
 ): { squares: [number, number][]; box: FaceSpot } {
   const whole = bodyOf(touched, grid);
@@ -289,13 +311,16 @@ function rimOf(
         top: Math.min(head.top, all.top),
         bottom: head.bottom,
       }
-    : head;
+    : roundBoth(head, crown);
+  const isIn = (x: number, y: number, spot: FaceSpot) =>
+    x >= spot.left && x <= spot.right && y >= spot.top && y <= spot.bottom;
+  /** Beside its head is not of it; over it is, or, marked, its crown is. */
+  const isRim = (x: number, y: number) =>
+    isIn(x, y, head) || (plain ? y < head.top : !!crown && isIn(x, y, crown));
   const squares: [number, number][] = [];
   for (let y = Math.max(0, Math.floor(box.top)); y <= box.bottom; y++)
-    for (let x = box.left; x <= box.right; x++) {
-      const beside = y >= head.top && (x < head.left || x > head.right);
-      if (!beside && whole(x, y)) squares.push([x, y]);
-    }
+    for (let x = Math.floor(box.left); x <= box.right; x++)
+      if (isRim(x, y) && whole(x, y)) squares.push([x, y]);
   return { squares, box };
 }
 
@@ -320,13 +345,16 @@ function figureOf(
   const faceless = canvas.dataset.faceless !== undefined;
   for (const [x, y] of filled)
     grid.mark(x, y, faceless ? WEIGHT.thing : WEIGHT.body);
-  const box = headIn(canvas, {
-    left: from,
-    right: to,
+  // One cut off by the panel's edge is larger than what shows. (Its picture
+  // is hardly larger than it is.)
+  const whole: FaceSpot = {
+    left: at.left < 0 ? at.left / CELL : from,
+    right: at.left + at.width > grid.width ? (at.left + at.width) / CELL : to,
     top: first,
-    // One cut off by the panel's foot is taller than what shows.
     bottom: Math.max(last, (at.top + at.height * 0.97) / CELL),
-  });
+  };
+  const box = headIn(canvas, whole);
+  const { crown } = canvas.dataset;
   const cells = filled.filter(
     ([x, y]) =>
       x >= box.left && x <= box.right && y >= box.top && y <= box.bottom,
@@ -345,7 +373,13 @@ function figureOf(
     : solid;
   const headIsIn = { left, right, top: box.top, bottom: box.bottom };
   const headBox = inPx(headIsIn);
-  const rim = rimOf(canvas, painted.touched, headIsIn, grid);
+  const rim = rimOf(
+    canvas,
+    painted.touched,
+    headIsIn,
+    crown ? markedIn(crown, whole) : undefined,
+    grid,
+  );
   if (!faceless) {
     for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
     for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
