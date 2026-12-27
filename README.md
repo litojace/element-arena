@@ -6,7 +6,7 @@ before 2.0 is out and the owner has approved each Reel.
 
 | Reel                | State                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
-| 1, the 18 champions | New fights and Astrabun's new paw, ready to review: `1-roster-2/`                                   |
+| 1, the 18 champions | The last fight slowed down, ready to review: `1-roster-3/`                                          |
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it    |
 | 3, Pyranda          | Approved by the coordinator: `3-pyranda-3/`. Sample with the moves' icons and names: `3-pyranda-4/` |
 | 4, the Plaza        | Fourth version, without the pond yet: `4-plaza-4/`                                                  |
