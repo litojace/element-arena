@@ -730,6 +730,9 @@ export function hostileZone(arena: Arena, me: Fighter, z: Zone) {
     return false;
   return !a.heal || a.damage > 0 || !!a.status || !!a.knockback || !!a.turret;
 }
+/** Every zone on the court worth keeping out of. */
+const hostileZones = (arena: Arena, me: Fighter) =>
+  arena.zones.filter((z) => hostileZone(arena, me, z));
 /**
  * A blast marked on the ground before it lands once (Chestnut Mortar,
  * Chestnut Storm's creeping marks, Thunderstorm's bolts, Radiant Flare's
@@ -989,9 +992,9 @@ export class BotBrain {
   private orbRun?: { id: number; until: number; dash: boolean };
   /** Backing off while low (Profile.disengage), and when it may again. */
   private backOff?: BackOff;
+  private backOffNext = 0;
   /** In (or on its way to) a healing zone of its side, as of its last decision. */
   private bathing = false;
-  private backOffNext = 0;
   /** Why lowPlay last decided as it did (for scripts/balance/low-health.ts). */
   lowWhy = "";
   /** Forget per-round memory (positions, judged shots) at a new round. */
@@ -1480,7 +1483,7 @@ export class BotBrain {
             arena,
             me,
             this.profile.healingZones ?? 0,
-            arena.zones.filter((z) => hostileZone(arena, me, z)),
+            hostileZones(arena, me),
           );
       this.bathing = !!bath;
       this.plan = this.choosePath(arena, me, chase, melee, hpRatio, {
@@ -3016,11 +3019,7 @@ export class BotBrain {
       (s.threatened || s.sight) &&
       !s.running &&
       !rushed(arena, me) &&
-      !covered(
-        me,
-        a.radius,
-        arena.zones.filter((z) => hostileZone(arena, me, z)),
-      )
+      !covered(me, a.radius, hostileZones(arena, me))
     );
   }
   /**
