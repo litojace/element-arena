@@ -40,6 +40,35 @@ const duel = (
 /** Each opens calm, both whole; they trade a shot or two; and from 0.6 s
  *  before the floor strikes till 0.5 s after, nobody fires. */
 export const COURT_SCENES: Record<string, Scene> = {
+  // Under the title (opening.ts): two at it on the one court whose floor
+  // lies still, above its middle pillar.
+  "court-open": duel(
+    "classic",
+    {
+      starts: [728, 380],
+      acts: [
+        looks(-0.4, FOE),
+        ...shot(0.3, [872, 310], FOE),
+        runs(0.7, [734, 306]),
+        ...shot(1.35, [872, 380], FOE),
+        runs(1.75, [728, 380]),
+      ],
+    },
+    [
+      "glacelle",
+      {
+        starts: [872, 310],
+        acts: [
+          looks(-0.4, HERO),
+          runs(0.4, [866, 380]),
+          ...shot(0.95, [728, 380], HERO),
+          runs(1.45, [872, 306]),
+          ...shot(2.05, [728, 306], HERO),
+        ],
+      },
+    ],
+    { seconds: 3.2, blow: 9, path: [[0, 800, 350, 480]] },
+  ),
   // The pond surges at 3.5 s and splashes everyone out: Cindrake, who came
   // through it to get at the hero.
   "court-lily": duel(

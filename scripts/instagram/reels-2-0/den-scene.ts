@@ -22,39 +22,45 @@ export const STAYS: {
   answers?: [after: number, move: QuipMove];
   colour: string;
 }[] = [
-  { den: "club", at: 0, colour: token("--el-fire") },
+  // Under the title (opening.ts), and a breath after it.
+  {
+    den: "club",
+    at: 0,
+    answers: [0.7, "jump"],
+    colour: token("--el-fire"),
+  },
   {
     den: "beach",
-    at: beat(4),
+    at: beat(7),
     answers: [0.5, "wave"],
     colour: token("--pz-act"),
   },
   {
     den: "space",
-    at: beat(10),
+    at: beat(12.5),
     answers: [0.9, "hurt"],
     colour: token("--el-shadow"),
   },
   {
     den: "roof",
-    at: beat(16),
+    at: beat(18),
     answers: [0.8, "jump"],
     colour: token("--mode-ffa"),
   },
   {
     den: "tree",
-    at: beat(22),
+    at: beat(23.5),
     answers: [0.2, "victory"],
     colour: token("--el-nature"),
   },
 ];
 /** Who moves in, and when (s). */
 export const FRIENDS: { champion: CharacterId; at: number }[] = [
-  { champion: "pyranda", at: beat(29) },
-  { champion: "voltkit", at: beat(30.5) },
-  { champion: "cindrake", at: beat(32) },
+  { champion: "pyranda", at: beat(30.5) },
+  { champion: "voltkit", at: beat(32) },
+  { champion: "cindrake", at: beat(33.5) },
 ];
-export const SECONDS = beat(37);
+export const SECONDS = beat(38.5);
 
 /** The room's picture in the Reel (px), the poster round it. */
 export const ROOM = { x: 0, y: 435, width: 1080, height: 970, edge: 8 };

@@ -46,6 +46,28 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 712,
     colour: token("--pz-act"),
   },
+  "shower-9jan": {
+    film: "shower-open",
+    name: "Orb Shower",
+    line: ["Orbs rain down.", "Go catch them."],
+    focus: 640,
+    colour: token("--pz-act"),
+  },
+  "courts-12jan": {
+    film: "court-open",
+    name: "Tricky courts",
+    line: ["Watch the floor.", "It fights back."],
+    focus: 960,
+    colour: token("--pz-act"),
+  },
+  // The window shows the room alone; it opens to the room on its poster.
+  "den-16jan": {
+    film: "den-hunt",
+    name: "Your den",
+    line: ["Pick a home.", "Bring your friends."],
+    focus: 920,
+    colour: token("--el-fire"),
+  },
   // FILL_MATCH.roulette: a random fighter for everybody, each round.
   "roulette-19jan": {
     film: "roulette-2",
@@ -66,11 +88,14 @@ export const OPENINGS: Record<string, Opening> = {
 
 const outlined = (size: number, edge = 0.13) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
+/** Its length in plain letters: an M or a W is wider. */
+const letters = (text: string) =>
+  text.length + 0.65 * (text.match(/[mw]/gi)?.length ?? 0);
 /** As big as the safe zone lets `text` be, up to `most` (px). */
 const fit = (text: string, most: number) =>
   Math.min(
     most,
-    Math.floor((KEEP.right - KEEP.left - 40) / (text.length * 0.49)),
+    Math.floor((KEEP.right - KEEP.left - 40) / (letters(text) * 0.49)),
   );
 
 /** One size for every row: the longest one's. */
@@ -85,12 +110,15 @@ const FOCUS = 650;
 export const WINDOW = { x: 96, y: 675, width: 888, height: 706, tilt: -2.2 };
 /** The film in a tilted window on the sunburst; the window becomes the film. */
 function windowPage({ name, line, colour }: Opening) {
-  const w = WINDOW;
+  const w = WINDOW,
+    // The name stands on the window's edge whatever its size, our mark on it.
+    size = fit(name, 230),
+    top = Math.round(w.y + 17 - size * 1.12);
   return shell(
     `<div id="poster" style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 800)}</div>
      <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
-     ${wordmark(272, 150)}
-     <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 230))};transform:rotate(${w.tilt}deg)">${name}</span></div>
+     ${wordmark(top - 180, 150)}
+     <div class="top" style="position:absolute;left:0;right:0;top:${top}px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(size)};transform:rotate(${w.tilt}deg)">${name}</span></div>
      <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 40}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fitAll(line, 72), 0.16)}">${line.join("<br>")}</span></div>`,
     INK,
   );

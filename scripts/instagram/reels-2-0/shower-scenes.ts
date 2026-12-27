@@ -12,6 +12,62 @@ const LEFT: Place = [985, 905];
 const RIGHT: Place = [1715, 905];
 
 export const SHOWER_SCENES: Record<string, PlazaScene> = {
+  // Under the title (opening.ts), and on: what a shower is. The middle of it,
+  // orbs all over the square and four after them.
+  "shower-open": {
+    seconds: 4.2,
+    warm: 1.6,
+    tod: 0.42,
+    seed: 1,
+    now: true,
+    dog: [1000, 700],
+    shower: 1.2,
+    orbs: Array.from(
+      { length: 40 },
+      (_, i): Place =>
+        [
+          [1240, 1040],
+          [1452, 1092],
+          [1300, 1112],
+          [1420, 1030],
+          [1230, 1100],
+          [1360, 1062],
+          [1466, 1040],
+          [1284, 1050],
+          [1398, 1118],
+        ][i % 9] as Place,
+    ),
+    people: [
+      {
+        id: "a",
+        character: "pyranda",
+        from: [1250, 1070],
+        deeds: [{ at: -1.4, orbs: { x: [1210, 1285], y: [1000, 1130] } }],
+      },
+      {
+        id: "b",
+        character: "halcyra",
+        from: [1460, 1066],
+        deeds: [{ at: -1.2, orbs: { x: [1430, 1490], y: [1000, 1130] } }],
+      },
+      {
+        id: "c",
+        character: "tidefin",
+        from: [1320, 1104],
+        deeds: [{ at: -1, orbs: { x: [1286, 1370], y: [1055, 1130] } }],
+      },
+      {
+        id: "d",
+        character: "glacelle",
+        from: [1400, 1060],
+        deeds: [{ at: -0.8, orbs: { x: [1385, 1429], y: [1000, 1130] } }],
+      },
+    ],
+    look: {
+      watchedFrom: [1780, 1540],
+      moves: [{ at: -2, on: [1350, 1040], zoom: 1.05 }],
+    },
+  },
   "shower-sloth": {
     seconds: 10.8,
     warm: 1.3,

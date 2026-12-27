@@ -5,28 +5,38 @@ import type { Reel } from "./reel";
 
 /** Over the room's edge. */
 const top = ROOM.y - 148;
-/** One take, in parts for its words: each den, then the friends. */
-const starts = [...STAYS.map((s) => s.at), FRIENDS[0].at, SECONDS];
+/** Seconds of the title's opening (opening.ts), over the first den. */
+const TITLE = 73 / 30;
+/** One take, in parts for its words: the first den's last breath, each den
+ *  after it, then the friends. */
+const starts = [
+  TITLE,
+  ...STAYS.slice(1).map((s) => s.at),
+  FRIENDS[0].at,
+  SECONDS,
+];
 
 export const DEN_EDITS: Record<string, Reel> = {
   "den-16jan": {
     // The first den changes on a bar.
     song: { track: "pvp", from: songFrom("pvp", 16 * 4, 0) },
     hits: [],
-    shots: starts.slice(0, -1).map((from, i) => ({
-      film: DEN_FILM,
-      from,
-      seconds: starts[i + 1] - from,
-      ...(i ? { cut: true } : {}),
-    })),
+    shots: [
+      { film: "den-16jan-opening-window", from: 0, seconds: TITLE },
+      ...starts.slice(0, -1).map((from, i) => ({
+        film: DEN_FILM,
+        from,
+        seconds: starts[i + 1] - from,
+        cut: true,
+      })),
+    ],
     lines: [
-      "FINDING A PLACE.",
       "BEACH HUT?",
       "SPACE DECK?",
       "ROOFTOP?",
       "THIS ONE.",
       "...AND EVERYONE MOVED IN.",
-    ].map((text, i) => ({ text, on: [i, i] as [number, number], top })),
+    ].map((text, i) => ({ text, on: [i + 2, i + 2] as [number, number], top })),
     end: { colour: STAYS[STAYS.length - 1].colour, seconds: 2.2 },
   },
 };
