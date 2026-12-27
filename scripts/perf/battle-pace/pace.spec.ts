@@ -48,5 +48,18 @@ test("pace", async ({ browser }) => {
     if (SHOT && i === Math.floor(frames / 2))
       writeFileSync(SHOT, await framePicture(page));
   }
-  record({ rows });
+  const after = await page.evaluate(() => {
+    const w = window as any;
+    /** What the textures hold, in MB (four bytes a pixel). */
+    let count = 0,
+      pixels = 0;
+    for (const t of Object.values(w.__battle.textures.list) as any[])
+      for (const s of t.source)
+        if (s.glTexture) {
+          count++;
+          pixels += s.width * s.height;
+        }
+    return { fought: w.__fought, textures: [count, (pixels * 4) / 2 ** 20] };
+  });
+  record({ rows, ...after });
 });

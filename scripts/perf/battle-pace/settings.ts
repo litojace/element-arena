@@ -30,6 +30,7 @@ const wears = Object.fromEntries(
 export const FIGHT: ReplayedFight = {
   mode,
   court: env("COURT", "ember-forge"),
+  boss: env("BOSS", "emberwing"),
   heroes: process.env.HEROES?.split(",") ?? REPLAY_HEROES[mode],
   level: env("LEVEL", "low") as ReplayedFight["level"],
   wears,
@@ -40,8 +41,11 @@ export const FIGHT: ReplayedFight = {
 
 /** Adds this run's numbers to PACE_OUT, one line of JSON. */
 export function record(numbers: object) {
-  const { mode, court, level, down } = FIGHT;
-  const line = { tag: TAG, level, mode, court, worn, down, ...numbers };
+  const { mode, level, down, heroes, allWear } = FIGHT,
+    court = mode === "raid" ? FIGHT.boss : FIGHT.court,
+    seats = heroes.length,
+    fight = { level, mode, court, seats, worn, allWear, down };
+  const line = { tag: TAG, ...fight, ...numbers };
   if (process.env.PACE_OUT)
     appendFileSync(process.env.PACE_OUT, JSON.stringify(line) + "\n");
   else console.log(JSON.stringify(line));
