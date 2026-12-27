@@ -20,9 +20,9 @@ import type { EyeSet } from "./moods";
 import { onSkull } from "./on-skull";
 import type { Stuff } from "./palette";
 
-const EYE = { x: 20.5, y: 2, w: 13.4, h: 13.2 },
-  NOSE = -9.5,
-  MOUTH = { y: -20, half: 14.5 },
+const EYE = { x: 22.8, y: 1.5, w: 16.4, h: 16 },
+  NOSE = -12.5,
+  MOUTH = { y: -23.5, half: 16 },
   FINE = 0.9;
 type Side = 1 | -1;
 
@@ -60,8 +60,8 @@ function brow(
   m: Stuff,
 ) {
   const V = HEAD_VIEWS[view],
-    a = V.at(vec(6 * side, 17 + nose, 40)),
-    c = V.at(vec(38 * side, 19 + outer, 32)),
+    a = V.at(vec(6.5 * side, 20 + nose, 42)),
+    c = V.at(vec(43 * side, 22 + outer, 34)),
     b = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 - 5.5 },
     up = (p: Pt, by: number): Pt => ({ x: p.x, y: p.y - by });
   stroke(ctx, [a, b, c], 5.6, m.line, 0.4);
@@ -78,9 +78,9 @@ export function paintEyes(
   const colors = eyeColors(m),
     eyes = eyesIn(view);
   for (const { side } of eyes) {
-    const cheek = onSkull(view, 30 * side, -13);
+    const cheek = onSkull(view, 34 * side, -16);
     if (cheek.facing > 0.1)
-      blush(ctx, cheek, 11 * cheek.wide, 7, m.blush, 0.55);
+      blush(ctx, cheek, 12 * cheek.wide, 7.6, m.blush, 0.55);
   }
   for (const eye of eyes) {
     if (look === "closed") closedEye(ctx, eye, colors);
@@ -128,7 +128,7 @@ export const nostrilsIn = (view: number): Pt[] =>
   );
 
 /** From the side its mouth is on the near cheek: at the muzzle's tip it would be edge-on. */
-const cheekward = (view: number) => (view === 2 ? -11 : 0);
+const cheekward = (view: number) => (view === 2 ? -12 : 0);
 /** Its lip's place `up` off its own line at u, −1 to 1. */
 const onLip = (view: number) => (u: number, up: number) =>
   onSkull(view, u * MOUTH.half + cheekward(view), MOUTH.y + up);

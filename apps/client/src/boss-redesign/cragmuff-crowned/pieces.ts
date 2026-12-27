@@ -10,9 +10,11 @@ import { paintStar } from "../kit/star";
 import { vec, type Vec, type View } from "../kit/view";
 import { EXPRESSIONS, MOUTHS as MOUTH_NAMES } from "../cragmuff/face";
 import { paintFine, type Part } from "../sculpt/scene";
+import { angerOf, growths } from "./anger";
 import { crown, chip, wedge, type Chapter } from "./crown";
 import { heart } from "./crystals";
 import { paintEyes, paintMouth, paintNose } from "./features";
+import { paintChange } from "./laid-over";
 import {
   BODY_VIEWS,
   CORE,
@@ -50,6 +52,8 @@ const ORIGIN = vec(0, 0, 0);
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
   body: 0.94,
+  /** What breaks out over it. */
+  anger: 0.9,
   /** Up on its hind legs, for a moment at a time. */
   rearing: 0.84,
   legs: 1.2,
@@ -123,23 +127,26 @@ function headPieces(view: number, m: Stuff): PieceSpec[] {
   const V = HEAD_VIEWS[view],
     dark = goneOut(m),
     stone = wedge(m),
-    horns = (stuff: Stuff, far: boolean) =>
-      hornsOf(view, far).map((side) => hornAt(view, side, stuff)),
+    horns = (stuff: Stuff, far: boolean, chapter: Chapter = 1) =>
+      hornsOf(view, far).map((side) => hornAt(view, side, stuff, chapter)),
     allHorns = [...horns(m, false), ...horns(m, true)],
     rest = elsewhere("hides", [...crownless(m), stone]),
     box: Box = [-150, -110, 150, 90];
   const hornPieces = (far: boolean): PieceSpec[] => {
     const name = far ? "hornsB" : "hornsF";
     if (!hornsOf(view, far).length) return [];
-    const scene = (stuff: Stuff, suffix: string, q: number) =>
+    const scene = (chapter: Chapter, stuff: Stuff, suffix: string, q: number) =>
       sceneOf({
-        name: `${name}${suffix}_${view}`,
+        name: `${name}${suffix}_${view}_${chapter}`,
         box,
         q,
         view: V,
-        parts: [...horns(stuff, far), ...rest],
+        parts: [...horns(stuff, far, chapter), ...rest],
       });
-    return [scene(m, "", QUALITY.horn), scene(dark, "d", QUALITY.dim)];
+    return CHAPTERS.flatMap((chapter) => [
+      scene(chapter, m, "", QUALITY.horn),
+      scene(chapter, dark, "d", QUALITY.dim),
+    ]);
   };
   const crownPiece = (
     chapter: Chapter,
@@ -332,6 +339,49 @@ function bodyPieces(view: number, m: Stuff): PieceSpec[] {
   return pieces;
 }
 
+/** What breaks out through its wool, laid over its body from the chapter it begins. */
+function angerPieces(view: number, m: Stuff): PieceSpec[] {
+  const V = BODY_VIEWS[view],
+    others = [
+      ...elsewhere("hides", [chest(m)]),
+      ...elsewhere("casts", headOnBody(view, 1, m)),
+    ];
+  const piece = (
+    chapter: Chapter,
+    stuff: Stuff,
+    name: string,
+    q: number,
+  ): PieceSpec => {
+    const anger = angerOf(chapter, m);
+    return {
+      name: `${name}_${view}_${chapter}`,
+      box: [-140, -240, 140, 20],
+      q,
+      paint(ctx) {
+        ctx.scale(SIZE, SIZE);
+        paintChange(
+          ctx,
+          {
+            before: [...coatParts(m), ...others],
+            now: [
+              ...coatParts(stuff, anger),
+              ...growths(anger, stuff),
+              ...others,
+            ],
+          },
+          V,
+        );
+      },
+    };
+  };
+  return [
+    ...CHAPTERS.filter((c) => angerOf(c, m).wool.seam).map((c) =>
+      piece(c, m, "over", QUALITY.anger),
+    ),
+    piece(3, goneOut(m), "overd", QUALITY.dim),
+  ];
+}
+
 function paintGlow(ctx: Ctx, stops: [number, string][]) {
   ctx.fillStyle = radial(ctx, { x: 0, y: 0 }, 32, stops);
   ctx.beginPath();
@@ -394,6 +444,7 @@ export function crownedPieces(look: CragmuffLookId = "raid"): PieceSpec[] {
     views = [0, 1, 2, 3, 4];
   return [
     ...views.flatMap((v) => bodyPieces(v, m)),
+    ...views.flatMap((v) => angerPieces(v, m)),
     ...views.flatMap((v) => headPieces(v, m)),
     ...[0, 1, 2].flatMap((v) => facePieces(v, m)),
     ...loosePieces(m),

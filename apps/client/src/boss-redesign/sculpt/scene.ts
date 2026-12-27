@@ -6,7 +6,7 @@ import type { Ctx } from "../kit/brush";
 import { clamp, smooth, type Rgb } from "../kit/color";
 import { blend } from "../kit/solid";
 import { vec, type Vec, type View } from "../kit/view";
-import { outOf, type Field } from "./field";
+import { ontoSkin, outOf, type Field } from "./field";
 
 /** The pen, as every fighter's outline is drawn (art-outline.ts thins it). */
 const PEN = 2.1 * OUTLINE_WEIGHT * 1.4;
@@ -141,6 +141,7 @@ export function paintScene(ctx: Ctx, all: Part[], view: View, floor = true) {
       if (hit < 0) continue;
       const part = parts[hit],
         o = j * w + i;
+      z = ontoSkin(part.field, from, near, z);
       depth[o] = FAR - z;
       which[o] = hit;
       if (part.elsewhere) continue;

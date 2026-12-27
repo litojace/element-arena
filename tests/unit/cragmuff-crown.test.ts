@@ -3,6 +3,7 @@ import {
   cragmuffPlacements,
   cragmuffPose,
 } from "../../apps/client/src/boss-cragmuff";
+import { angerOf } from "../../apps/client/src/boss-redesign/cragmuff-crowned/anger";
 import { CROWNED_BUILD } from "../../apps/client/src/boss-redesign/cragmuff-crowned/build";
 import {
   crown,
@@ -10,7 +11,12 @@ import {
   type Chapter,
 } from "../../apps/client/src/boss-redesign/cragmuff-crowned/crown";
 import { CROWN } from "../../apps/client/src/boss-redesign/cragmuff-crowned/measures";
-import { RAID } from "../../apps/client/src/boss-redesign/cragmuff-crowned/palette";
+import {
+  ASCENDANT,
+  RAID,
+} from "../../apps/client/src/boss-redesign/cragmuff-crowned/palette";
+import { ontoSkin } from "../../apps/client/src/boss-redesign/sculpt/field";
+import { vec } from "../../apps/client/src/boss-redesign/kit/view";
 import { AT_REST } from "../../scripts/boss-redesign/page/cragmuff-moves";
 
 const CHAPTERS: Chapter[] = [1, 2, 3];
@@ -55,8 +61,10 @@ describe("Cragmuff's crown", () => {
           told = `facing ${facing}, reduced ${reduced}`;
         expect(crownAt, told).toBeGreaterThan(names.indexOf(`head_${view}`));
         // Wedged: the near horn is over it, the far one behind the head.
-        expect(names.indexOf(`hornsF_${view}`), told).toBeGreaterThan(crownAt);
-        expect(names.indexOf(`hornsB_${view}`), told).toBeLessThan(
+        expect(names.indexOf(`hornsF_${view}_${phase}`), told).toBeGreaterThan(
+          crownAt,
+        );
+        expect(names.indexOf(`hornsB_${view}_${phase}`), told).toBeLessThan(
           names.indexOf(`head_${view}`),
         );
       }
@@ -84,4 +92,41 @@ describe("Cragmuff's crown", () => {
         held.filter((inside, i) => inside && !stone[i]).length / wedged,
       ).toBeLessThan(0.05);
   });
+});
+
+describe("Cragmuff's anger", () => {
+  it("shows in his horns and wool from every side, chapter by chapter", () => {
+    for (const facing of FACINGS) {
+      const view = VIEW[facing];
+      for (const phase of CHAPTERS) {
+        const names = placed(phase, facing).map((p) => p.piece),
+          told = `facing ${facing}, chapter ${phase}`;
+        expect(names, told).toContain(`hornsF_${view}_${phase}`);
+        expect(names.includes(`over_${view}_${phase}`), told).toBe(phase > 1);
+      }
+    }
+  });
+
+  it("grows with every chapter, and an Ascendant one glows from the first", () => {
+    for (const stuff of [RAID, ASCENDANT]) {
+      const [calm, cross, furious] = CHAPTERS.map((c) => angerOf(c, stuff));
+      for (const [less, more] of [
+        [calm, cross],
+        [cross, furious],
+      ]) {
+        expect(more.horn.crack).toBeGreaterThan(less.horn.crack);
+        expect(more.wool.seam).toBeGreaterThan(less.wool.seam);
+        expect(more.growths.length).toBeGreaterThan(less.growths.length);
+      }
+    }
+    expect(angerOf(1, RAID).wool.seam).toBe(0);
+    expect(angerOf(1, ASCENDANT).wool.seam).toBeGreaterThan(0);
+  });
+});
+
+it("a ray that went into a part is brought back to its skin", () => {
+  // A ball of 10 round the middle, met from 30 away, 6 too deep.
+  const ball = (x: number, y: number, z: number) => Math.hypot(x, y, z) - 10,
+    z = ontoSkin(ball, vec(0, 0, 30), vec(0, 0, 1), 26);
+  expect(z).toBeCloseTo(20, 1);
 });

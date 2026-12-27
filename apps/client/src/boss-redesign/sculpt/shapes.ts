@@ -169,6 +169,17 @@ export function lumps(list: Lump[], melt = 3) {
       }
       return best;
     },
+    /** How far a point of the surface is from the groove between two lumps. */
+    between(p: Vec) {
+      let near = Infinity,
+        next = Infinity;
+      for (const l of at(p.x, p.y, p.z) ?? []) {
+        const e = Math.hypot(p.x - l.at.x, p.y - l.at.y, p.z - l.at.z) - l.r;
+        if (e < near) [near, next] = [e, near];
+        else next = Math.min(next, e);
+      }
+      return next - near;
+    },
   };
 }
 export { ball, flow, limb };

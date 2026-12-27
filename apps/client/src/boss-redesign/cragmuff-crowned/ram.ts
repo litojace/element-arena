@@ -6,6 +6,7 @@ import {
   blend,
   fur,
   plain,
+  rgb,
   smooth,
   type Rgb,
 } from "../sculpt/materials";
@@ -20,6 +21,8 @@ import {
   tube,
   type Field,
 } from "../sculpt/shapes";
+import type { Anger } from "./anger";
+import { cracked, heated } from "./heat";
 import type { Stuff } from "./palette";
 
 const HORN = { radius: 38, thick: 19, turns: 1.32, rings: 13, from: 2.3 };
@@ -32,6 +35,7 @@ export function horn(
   side: 1 | -1,
   { at, turn }: { at: Vec; turn: number },
   m: Stuff,
+  { crack, hot }: Anger["horn"] = { crack: 0, hot: 0 },
 ): Part {
   const { radius, thick, turns, rings, from } = HORN,
     middle = vec(at.x * side, at.y, at.z),
@@ -52,7 +56,9 @@ export function horn(
     ),
     { field, place } = tube(points),
     own = posed(middle, { yaw: turn * side }),
-    gem = amber(m.amber);
+    gem = amber(m.amber),
+    burning = heated(m),
+    ember = rgb(m.crack[0]);
   /** Growth rings: from the angle round its own middle, so none ever breaks. */
   const wave = (p: Vec) => {
     const t = place(p).way,
@@ -76,8 +82,17 @@ export function horn(
           : (d - 1.5 * (wave(vec(x, y, z)) ** 0.6 - 0.6)) * 0.72;
       }),
     ),
-    paint: (h) =>
-      gem(h, -0.3 * smooth(0.5, 0.06, wave(own.own(h.p.x, h.p.y, h.p.z)))),
+    paint: (h) => {
+      const p = own.own(h.p.x, h.p.y, h.p.z),
+        groove = smooth(0.5, 0.06, wave(p)),
+        // Red-hot from its grooves outward.
+        horny = blend(
+          gem(h, -0.3 * groove),
+          ember,
+          hot * (0.42 + 0.5 * groove) * (1 - 0.5 * h.light),
+        );
+      return burning(horny, cracked(p, crack, 30, 8 + side));
+    },
     ink: m.pen,
     fold: 14,
     feel: 1,
@@ -88,10 +103,10 @@ const hide = (m: Stuff) => fur(m.face, () => vec(0, -0.9, 0.44), 0.05);
 /** Its head: a broad skull and a blunt, square muzzle, the brow standing out. */
 export function skull(m: Stuff): Part {
   const head = flow([
-      [ball(vec(0, 0, 0), vec(43, 37, 36)), 0.1],
-      [ball(vec(0, -14, 12), vec(36, 28, 34)), 12],
+      [ball(vec(0, 0, 0), vec(49, 40, 38)), 0.1],
+      [ball(vec(0, -15, 13), vec(41, 31, 36)), 12],
       [ball(MUZZLE.at, MUZZLE.size), 12],
-      [limb(vec(-24, 15, 28), vec(24, 15, 28), 8, 8), 12],
+      [limb(vec(-27, 17, 29), vec(27, 17, 29), 8.5, 8.5), 12],
     ]),
     skin = hide(m),
     pale = plain({ ramp: m.face.slice(1) });
@@ -108,7 +123,7 @@ export function skull(m: Stuff): Part {
     ink: m.pen,
   };
 }
-export const MUZZLE = { at: vec(0, -20, 27), size: vec(25, 19, 19) };
+export const MUZZLE = { at: vec(0, -23, 29), size: vec(28, 20, 20) };
 
 /** An ear hanging from its root at the origin: a leaf, pink where it opens. */
 export function ear(side: 1 | -1, tip: Vec, m: Stuff): Part {

@@ -1,9 +1,11 @@
 // Its fleece: round curls, each wound like a snail, over the whole body; and
 // the topknot, the tail and the locks over its chest in the same curls.
 import { vec, type Vec } from "../kit/view";
-import { wool } from "../sculpt/materials";
+import { at, blend, noise, rgb, smooth, wool } from "../sculpt/materials";
 import type { Part } from "../sculpt/scene";
 import { ball, lumps, near, spread, type Lump } from "../sculpt/shapes";
+import type { Anger } from "./anger";
+import { heated } from "./heat";
 import { BODY } from "./measures";
 import type { Stuff } from "./palette";
 
@@ -24,15 +26,33 @@ const coat = lumps(curls),
 /** How far a curl reaches past the body it covers. */
 const PAST = 24;
 
-export function fleece(m: Stuff): Part {
-  const paint = wool(m.fleece, coat.of, BODY.at);
+export function fleece(
+  m: Stuff,
+  { seam, over }: Anger["wool"] = { seam: 0, over: 0 },
+): Part {
+  const paint = wool(m.fleece, coat.of, BODY.at),
+    burning = heated(m),
+    warm = rgb(m.crack[1]);
+  /** How deep in a seam of light between two curls: 0 none, 1 its heart. */
+  const lit = (p: Vec, wide: number) =>
+    wide * smooth(1 - over, 1.12 - over, noise(at(p, 0.021), 31));
   return {
     name: "fleece",
     field(x, y, z) {
       const d = inner(x, y, z);
       return d > PAST + 8 ? d - PAST : Math.min(d, coat.field(x, y, z));
     },
-    paint: (h) => paint(h),
+    paint(h) {
+      const own = paint(h),
+        open = seam && lit(h.p, seam);
+      if (!open) return own;
+      const gap = coat.between(h.p);
+      return burning(
+        // Its light falls on the curls beside it.
+        blend(own, warm, 0.5 * smooth(open * 3.4, 0, gap)),
+        smooth(open, open * 0.2, gap),
+      );
+    },
     ink: m.pen,
     fold: 7,
     feel: 1,
@@ -103,8 +123,8 @@ export const mane = tuftOf(
     [-14, 20, -52, 17],
     [14, 19, -52, 17],
     [38, 17, -40, 16],
-    [-20, -2, -42, 18],
-    [20, -2, -42, 18],
+    [-16, 1, -42, 14],
+    [16, 1, -42, 14],
   ],
   cream,
 );

@@ -511,7 +511,7 @@ export function cragmuffPlacements(
     for (const k of ["BL", "BR"] as const)
       stands(k, ap(body, A[k].x, A[k].y + legLength));
   const turned = P.turned ?? 1;
-  if (!build.crowned && (phase >= 2 || ascendant)) {
+  if (phase >= 2 || ascendant) {
     // cracks and crystals in one picture; rearing, it rides up with the chest
     // (Ascendant: magma veins from chapter 1)
     const m = rearOn
@@ -584,8 +584,7 @@ export function cragmuffPlacements(
   );
   const headItems: Placement[] = [];
   const horns = (part: "B" | "F") => {
-    // Round a crown they keep one size.
-    const which = build.crowned ? `${v}` : `${v}_${phase}`;
+    const which = `${v}_${phase}`;
     if (P.dim < 0.99)
       headItems.push(place("horns" + part, `horns${part}_${which}`, head));
     if (P.dim > 0.01)

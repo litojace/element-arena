@@ -2,7 +2,6 @@
 // its horns. It cracks and loses pieces chapter by chapter, and the amber
 // that grows in it shows more and more.
 import { vec, type Vec } from "../kit/view";
-import { cell } from "../kit/noise";
 import {
   amber,
   at as scaledTo,
@@ -12,11 +11,11 @@ import {
   rgb,
   smooth,
   stone,
-  type Rgb,
 } from "../sculpt/materials";
 import type { Part } from "../sculpt/scene";
 import { ball, box, near, posed, type Field } from "../sculpt/shapes";
 import { cluster, type Spike } from "./crystals";
+import { cracked, heated } from "./heat";
 import { CROWN } from "./measures";
 import type { Stuff } from "./palette";
 
@@ -77,7 +76,7 @@ const WORN: Record<Chapter, Wear> = {
     ],
     crack: 0.12,
     down: -14,
-    bites: [[vec(-46, 12, 36), 13]],
+    bites: [[vec(-50, 15, 39), 16]],
     sprouts: [
       { at: vec(34, 8, 30), spikes: SPROUT, glow: 0.06 },
       {
@@ -92,8 +91,8 @@ const WORN: Record<Chapter, Wear> = {
   },
   3: {
     edge: [
-      [-60, -6],
-      [-47, 2],
+      [-60, -12],
+      [-47, -4],
       [-36, 14],
       [-28, 20],
       [-20, 6],
@@ -102,14 +101,14 @@ const WORN: Record<Chapter, Wear> = {
       [13, 4],
       [22, 0],
       [30, 17],
-      [38, 6],
-      [47, 12],
-      [60, 4],
+      [38, 2],
+      [47, -4],
+      [60, -12],
     ],
     crack: 0.15,
     down: -40,
     bites: [
-      [vec(-46, 8, 36), 15],
+      [vec(-51, 10, 40), 21],
       [vec(20, -26, 46), 11],
     ],
     sprouts: [
@@ -148,7 +147,7 @@ const onHead = (p: Vec): Vec => {
 /** The same break from front to back, over what the front one stands. */
 const DEEP: Edge = [
   [-48, -22],
-  [-33, 5],
+  [-33, -2],
   [-14, -32],
   [2, 0],
   [14, -26],
@@ -180,20 +179,15 @@ const inSeam = (p: Vec, wide: number) =>
 
 /** How deep in a crack a point is: 0 whole stone, 1 its glowing heart. */
 function crackAt(p: Vec, { crack, down }: Wear) {
-  if (!crack || p.y < down) return 0;
-  const { gap } = cell(scaledTo(p, 0.036), 5),
-    // They run out toward the foot, and here and there on the way.
-    wide =
-      crack *
-      smooth(down, down + 24, p.y) *
-      (0.45 + 0.9 * noise(scaledTo(p, 0.06), 21));
-  return smooth(wide, wide * 0.25, gap);
+  // They run out toward the foot.
+  return cracked(p, crack * smooth(down, down + 24, p.y), 1 / 0.036, 5);
 }
 const broken = (wear: Wear): Field =>
   near(CROWN.at, 92, (px, py, pz) => {
     const p = own.own(px, py, pz),
       seam = inSeam(p, 1.4) ? 1.2 : 0,
-      top = (p.y - snapped(wear.edge, p.x, p.z)) * 0.42;
+      over = p.y - snapped(wear.edge, p.x, p.z),
+      top = over * 0.42;
     let d = Math.min(
       Math.max(shaft(p.x, p.y, p.z) + seam, top),
       plinth(p.x, p.y - PLINTH, p.z),
@@ -205,7 +199,9 @@ const broken = (wear: Wear): Field =>
           2.5 * noise(scaledTo(p, 0.3), 4) -
           Math.hypot(p.x - at.x, p.y - at.y, p.z - at.z),
       );
-    if (wear.crack && Math.abs(d) < 3) d += 1.8 * crackAt(p, wear);
+    // Not near the break: there a crack would cut the thin tips right off.
+    if (wear.crack && Math.abs(d) < 3)
+      d += 1.8 * smooth(-3, -14, over) * crackAt(p, wear);
     return d * 0.86;
   });
 
@@ -213,13 +209,7 @@ function pillar(wear: Wear, m: Stuff): Part {
   const course = stone(m.course),
     base = stone(m.base),
     moss = plain({ ramp: m.moss, grain: 0.22, fine: 0.5 }),
-    [edge, heat, heart] = m.crack.map(rgb);
-  const burning = (c: Rgb, hot: number): Rgb =>
-    hot < 0.5
-      ? blend(c, edge, hot * 2)
-      : hot < 0.8
-        ? blend(edge, heat, (hot - 0.5) / 0.3)
-        : blend(heat, heart, (hot - 0.8) / 0.2);
+    burning = heated(m);
   return {
     name: "pillar",
     field: broken(wear),

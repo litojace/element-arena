@@ -2,6 +2,7 @@
 // floor under it for its body, about its middle for its head.
 import { vec, type Vec } from "../kit/view";
 import type { Part } from "../sculpt/scene";
+import { angerOf, type Anger } from "./anger";
 import { crown, chip, type Chapter } from "./crown";
 import { heart } from "./crystals";
 import {
@@ -23,10 +24,14 @@ export const LEFT = 1,
 export type Side = typeof LEFT | typeof RIGHT;
 const sideName = (side: Side) => (side === LEFT ? "left" : "right");
 
-export const hornAt = (view: number, side: Side, m: Stuff) =>
-  horn(side, HORNS[view][sideName(side)], m);
+export const hornAt = (
+  view: number,
+  side: Side,
+  m: Stuff,
+  chapter: Chapter = 1,
+) => horn(side, HORNS[view][sideName(side)], m, angerOf(chapter, m).horn);
 /** Where an ear leaves the head, and its tip from there. */
-export const EAR = { root: vec(40, -16, -4), tip: vec(36, -20, 2) };
+export const EAR = { root: vec(45, -17, -4), tip: vec(36, -20, 2) };
 export const earAt = (side: Side, m: Stuff) =>
   put(ear(side, EAR.tip, m), vec(EAR.root.x * side, EAR.root.y, EAR.root.z));
 
@@ -37,8 +42,8 @@ export const crownless = (m: Stuff): Part[] => [skull(m), mane(m)];
 export const headParts = (view: number, chapter: Chapter, m: Stuff): Part[] => [
   ...crownless(m),
   ...crown(chapter, m),
-  hornAt(view, LEFT, m),
-  hornAt(view, RIGHT, m),
+  hornAt(view, LEFT, m, chapter),
+  hornAt(view, RIGHT, m, chapter),
   earAt(LEFT, m),
   earAt(RIGHT, m),
   topknot(m),
@@ -56,8 +61,8 @@ const CRUMBS: [at: Vec, r: number, turn: number][] = [
   [vec(72, 88, 38), 8, 1.1],
   [vec(-34, 143, -48), 9, 0.9],
 ];
-export const coatParts = (m: Stuff): Part[] => [
-  fleece(m),
+export const coatParts = (m: Stuff, anger?: Anger): Part[] => [
+  fleece(m, anger?.wool),
   ...CRUMBS.map(([at, r, turn], i) => chip(`crumb${i}`, at, r, turn, m)),
 ];
 export const chest = (m: Stuff) => heart(HEART, m);

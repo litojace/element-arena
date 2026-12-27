@@ -143,3 +143,17 @@ export function outOf(
     l = Math.hypot(nx, ny, nz) || 1;
   return vec(nx / l, ny / l, nz / l);
 }
+
+/** `z` along a ray that went in too deep, brought back out onto the skin. */
+export function ontoSkin(field: Field, from: Vec, near: Vec, z: number) {
+  for (let i = 0; i < 8; i++) {
+    const d = field(
+      from.x - near.x * z,
+      from.y - near.y * z,
+      from.z - near.z * z,
+    );
+    if (d > -0.05) break;
+    z += d;
+  }
+  return z;
+}
