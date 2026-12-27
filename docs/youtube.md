@@ -108,10 +108,9 @@ replies, community posts and other films need the owner's word first.
 trên youtube thì đăng luôn nha"): Reels already on Instagram and missing here
 go up too, one a day. Compared that day by title and length: `27-teams-reel`
 and `26-ffa-reel` were missing and are in the plan. `24-showcase` and
-`08-skins` are missing as well but wait for a word: they show entrances and
-victories that have been redrawn since. The duel (`25-duel-reel-repost`), the
-iPad, the App Store and the Christmas Reels are on the channel, posted by
-hand: never send them again.
+`08-skins` are never uploaded (the owner, that day: "Bỏ qua hai reel skin").
+The duel (`25-duel-reel-repost`), the iPad, the App Store and the Christmas
+Reels are on the channel, posted by hand: never send them again.
 
 ## What the owner does
 
