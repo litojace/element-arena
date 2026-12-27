@@ -134,8 +134,11 @@ ORB_EDITS["orb-2jan-tale"] = {
 
 /** A real match of the pitch's own four, uncut (owner, 26 Dec: "Làm trận thật
  *  giữa 4 bot đi, ko có người chơi"): orb-match-scenes.ts. Its words are a
- *  commentator's, on the grass under the pitch. */
+ *  commentator's, on the grass below whoever plays. */
 const MATCH = "match-101976";
+/** The frame of the goal, and the last before they kick off again. */
+const GOAL = 594,
+  LAST = 638;
 ORB_EDITS["orb-match"] = {
   // The goal (frame 594) on a downbeat.
   song: { track: "pvp-alt", from: songFrom("pvp-alt", 16 * 4, 594) },
@@ -150,24 +153,41 @@ ORB_EDITS["orb-match"] = {
     {
       film: MATCH,
       from: OPENING_FRAMES / 30,
-      seconds: (660 - OPENING_FRAMES) / 30,
+      seconds: (LAST - OPENING_FRAMES) / 30,
       cut: true,
       sound: PITCH_OVER_SONG,
     },
   ],
-  lines: (
-    [
-      ["2:2.", 2.5, 1.2],
-      ["SAVED!", 3.9, 1.6],
-      ["SO CLOSE!", 9.2, 1.7],
-      ["SAVED AGAIN!", 16.55, 1.5],
-    ] as const
-  ).map(([text, at, stays]) => ({
-    text,
-    on: [1, 1],
-    after: at - OPENING_FRAMES / 30,
-    stays,
-    top: 1464,
-  })),
+  lines: [
+    // The board leaves the picture, so the score is on top of it.
+    {
+      text: "2 : 2",
+      score: [2, 2],
+      on: [1, 1],
+      after: 0.1,
+      stays: (GOAL - OPENING_FRAMES) / 30 - 0.1,
+      snaps: true,
+    },
+    {
+      text: "2 : 3",
+      score: [2, 3],
+      on: [1, 1],
+      after: (GOAL - OPENING_FRAMES) / 30,
+      snaps: true,
+    },
+    ...(
+      [
+        ["SAVED!", 3.9, 1.6, 1190],
+        ["SO CLOSE!", 9.2, 1.7, 1400],
+        ["SAVED AGAIN!", 16.55, 1.8, 1260],
+      ] as const
+    ).map(([text, at, stays, top]): Reel["lines"][number] => ({
+      text,
+      on: [1, 1],
+      after: at - OPENING_FRAMES / 30,
+      stays,
+      top,
+    })),
+  ],
   end: { colour: token("--pz-act"), seconds: 2.4 },
 };

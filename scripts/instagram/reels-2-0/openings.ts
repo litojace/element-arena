@@ -17,8 +17,9 @@ export type Opening = {
   line: string[];
   /** The Reel's colour, as its end card's. */
   colour: string;
-  /** Which height of the film its window looks at (px; else FOCUS). */
-  focus?: number;
+  /** Which height of the film its window looks at (px; else FOCUS), or from
+   *  which to which, in its first second. */
+  focus?: number | [from: number, to: number];
 };
 export const KINDS = ["window", "banner"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -51,8 +52,9 @@ export const OPENINGS: Record<string, Opening> = {
   "orb-match": {
     film: "match-101976",
     name: "Orb Ball",
-    line: ["Blue vs red.", "All bots, no humans."],
-    focus: 790,
+    line: ["Blue vs. red."],
+    // From the shot in the air down to where the ball goes.
+    focus: [620, 1100],
     colour: token("--pz-act"),
   },
   // Neck and neck to the line, in the window's first second.

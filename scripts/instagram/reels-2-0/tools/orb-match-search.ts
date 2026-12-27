@@ -21,11 +21,11 @@ import { PITCH_BOT } from "../../../../packages/shared/src/plaza-pitch";
 const PLAYED = 15 * 60;
 /** A stretch: from this long before its goal at least, to at most (s). */
 const LONG = { least: 13, most: 20 };
-const NAMES = ["Voltkit", "Cindrake", "Tidelotl", "Duskveil"];
+const NAMES = ["Voltkit", "Cindrake", "Tidefin", "Duskveil"];
 const SIDE: Record<string, number> = {
   Voltkit: 0,
   Cindrake: 0,
-  Tidelotl: 1,
+  Tidefin: 1,
   Duskveil: 1,
 };
 

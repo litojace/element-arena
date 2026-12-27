@@ -72,7 +72,6 @@ export type PlazaScene = {
     | {
         ball: Place[];
         match: MatchMove[];
-        y: number;
         watchedFrom: Place;
       }
     | { follow: Place; watchedFrom: Place }
@@ -117,6 +116,9 @@ export type PlazaScene = {
   pitch?: true;
   /** Our people drawn where they are now, not a moment in the past. */
   now?: true;
+  /** A thin ring in its side's color under each of the pitch's four: ours,
+   *  not the game's (README.md here). */
+  teamRings?: true;
   /** No flock of birds happens to cross it. */
   clearSky?: true;
   /** The Plaza's corgi keeps out of the picture, here. */

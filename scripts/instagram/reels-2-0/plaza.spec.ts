@@ -20,6 +20,7 @@ import {
   stopTheClock,
   layTheBall,
   layTheMatch,
+  ringTheTeams,
   keepThemNow,
   keepWhatIsHeard,
 } from "./plaza-page";
@@ -41,6 +42,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       await stopTheClock(page, scene);
       await layTheBall(page, scene);
       await keepWhatIsHeard(page);
+      if (scene.teamRings) await ringTheTeams(page);
       if (scene.pitch || scene.now) await keepThemNow(page, scene.people);
       const { frame } = director(scene);
       const live = async (f: number) => {

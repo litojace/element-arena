@@ -59,7 +59,7 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   shown = `x${k}`;
 });
 reel.lines.forEach(
-  ({ on: [first, last], behind, after: late = 0, stays }, k) => {
+  ({ on: [first, last], behind, after: late = 0, stays, snaps }, k) => {
     if (behind) return;
     // On a cut a line comes and goes with its shots; in a crossfade it fades,
     // in once its shot is fully there and out before the next begins.
@@ -73,8 +73,11 @@ reel.lines.forEach(
       ? Math.min(goes, opens + Math.round(stays * FPS))
       : goes;
     const fades = [
-      (a.fade || late) && `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
-      (after || until < goes) &&
+      !snaps &&
+        (a.fade || late) &&
+        `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
+      !snaps &&
+        (after || until < goes) &&
         `fade=t=out:st=${until / FPS - LINE_FADE}:d=${LINE_FADE}:alpha=1`,
     ].filter(Boolean);
     // prettier-ignore

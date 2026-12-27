@@ -242,8 +242,12 @@ export function director({
     "moves" in look
       ? new MoveCamera(look.moves, look.enters)
       : "match" in look
-        ? new MatchCamera(look.ball, look.match, look.y)
+        ? new MatchCamera(look.ball, look.match)
         : null;
+
+  /** Measured once, before any zoom: measured while the zoom moves it is a
+   *  frame behind it, and a picture worked out from it shakes. */
+  let viewW: number | undefined;
 
   return {
     async frame(page: Page, t: number, dt: number) {
@@ -252,7 +256,10 @@ export function director({
         people.map((p) => p.id),
       );
       const orb = orbNow(t, dt, now);
-      const moved = moving?.look(t, dt, now.bodies);
+      const moved =
+        moving instanceof MatchCamera
+          ? moving.look(t, (viewW ??= now.viewW))
+          : moving?.look(t, dt, now.bodies);
       over =
         moved?.over ??
         orb?.over ??

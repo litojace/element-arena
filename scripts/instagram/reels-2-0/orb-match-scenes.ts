@@ -29,36 +29,25 @@ const real = (
     seed: 3,
     pitch: true,
     clearSky: true,
+    teamRings: true,
     match: open,
     // (Whoever watches stands left of the pitch, off the picture.)
-    look: { ball, match, y: 868, watchedFrom: [2280, 900] },
+    look: { ball, match, watchedFrom: [2280, 900] },
     people: [],
   };
 };
 
-/** Both goals, their colours and the board. */
-const WIDE = 0.525;
-
 export const ORB_MATCH_SCENES: Record<string, PlazaScene> = {
-  // 2:2. Voltkit misses twice, has two saved, and Tidelotl wins it 3.3 s
+  // 2:2. Voltkit misses twice, has two saved, and Tidefin wins it 3.3 s
   // after the last save.
-  "match-101976": real(101976, 22.4, [
-    { at: 0, zoom: WIDE, lean: 0.1 },
-    // Cindrake's save (3.8).
-    { at: 3, zoom: 0.61, lean: 0.4 },
-    { at: 4.9, zoom: WIDE, lean: 0.15 },
-    // Voltkit's second miss (9.1), then the ball rolls loose along the top
-    // (to 11): out, both goals in.
-    { at: 9.4, zoom: 0.51, lean: 0.1 },
-    // The first wrestle for it (11.2 to 12.8).
-    { at: 11, zoom: 0.68, lean: 0.45 },
-    { at: 12.6, zoom: WIDE, lean: 0.2 },
-    // Duskveil's save (16.5), its word, and the wrestle in midfield (to 19.2).
-    { at: 15.7, zoom: 0.61, lean: 0.4 },
-    { at: 17.7, zoom: 0.72, lean: 0.5 },
-    // Out in time for the shot (19.3) and its goal (19.8).
-    { at: 18.7, zoom: 0.58, lean: 0.35 },
-    // The net, whoever scored and the board at 2:3.
-    { at: 20.2, zoom: 0.66, on: [2145, 860] },
+  "match-101976": real(101976, 21.6, [
+    // The title's window: a little more room over the heads.
+    { at: 0, top: 560 },
+    { at: 2.3 },
+    // Voltkit runs up to the ball at the top: clear of the score there.
+    { at: 9.9, x: 2325 },
+    { at: 11.3 },
+    // The net and whoever scored.
+    { at: 19.7, most: 1.1 },
   ]),
 };

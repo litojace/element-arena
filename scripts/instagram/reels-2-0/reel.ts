@@ -38,6 +38,8 @@ export type Reel = {
     after?: number;
     /** And stays this long (s); its shots' whole time if left out. */
     stays?: number;
+    /** It is there and gone at once: a score that ticks. */
+    snaps?: true;
     /** Its film draws it, behind its figures (lineup-picture.py). */
     behind?: true;
   })[];

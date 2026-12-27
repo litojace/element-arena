@@ -144,3 +144,25 @@ for the picture to stay near.
 
 The strongest move opens the Reel. A move with little after it gets fewer
 beats (`champion-reels.ts`) rather than a tail of small shots.
+
+## A real Orb Ball match
+
+The owner asked for a real match between the pitch's own four bots, with
+nobody else there (26 Dec: "Làm trận thật giữa 4 bot đi, ko có người chơi").
+Nothing in it is placed, launched or nudged:
+
+1. `tools/orb-match-search.ts` plays the server's own `PitchGame` for hours
+   with seeded dice and keeps the stretches with the most in them. A seed and
+   a time say which moment it was.
+2. `tools/orb-match-replay.ts` plays that seed again, saves the whole state
+   of the match as the stretch opens (`orb-matches/`), and stops if the match
+   played on from it differs at all.
+3. `orb-match-scenes.ts` has the game's own page go on from that state.
+   Measured on seed 101976, the ball and the bots were 2.4 px at most from the
+   server's match, which it had been told only at its first frame.
+
+**What is ours, not the game's:** the camera (`match-camera.ts`; it knows
+where the ball will go), the words and the score on top (the board is out of
+the picture), and the thin ring in the side's color under each of the four
+(`teamRings`), since their kits don't read on a phone. The flock of birds
+that now and then crosses the Plaza is kept away (`clearSky`).

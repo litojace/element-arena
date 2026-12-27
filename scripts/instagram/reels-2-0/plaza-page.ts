@@ -138,6 +138,15 @@ const FILMED: Patches = {
       "how many walk on their legs",
     ],
   ],
+  // Whose side each of the pitch's four is on, for a film seen on a phone
+  // (scene.teamRings): your own ring's shape, in the goals' colors.
+  "plaza/plaza-ground-marks.ts": [
+    [
+      "if (!mine.me) return;",
+      "const team = window.__teamRings?.[b.id]; if (team) { const r = onPlazaGround(b, YOU_RING_R); g.strokeStyle = team; g.lineWidth = 3; g.beginPath(); g.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, 7); g.stroke(); } if (!mine.me) return;",
+      "the ring in a side's color",
+    ],
+  ],
   // Gone fishing: the shortest waits the game has for a nibble, each told
   // to the film (the friend hops at it).
   "plaza/plaza-fishing.ts": [
@@ -383,6 +392,17 @@ export async function layTheBall(
     },
   );
 }
+
+/** Blue's and red's, as the goals' own bursts (plaza-scene.ts). */
+export const SIDES = ["#5ab0ff", "#ff5d6c"];
+export const ringTheTeams = (page: Page) =>
+  page.evaluate((colors) => {
+    const w = window as any,
+      [copy] = w.__plazaWorld.copies.values();
+    w.__teamRings = Object.fromEntries(
+      copy.pitch.match.bots.map((b: any) => [b.id, colors[b.side]]),
+    );
+  }, SIDES);
 
 /** The match exactly as it stood at a moment of a real one (scene.match). */
 export async function layTheMatch(page: Page, state: MatchState) {

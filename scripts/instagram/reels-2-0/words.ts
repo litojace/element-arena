@@ -42,13 +42,27 @@ export type Line = {
   top?: number;
   /** A small word over somebody: its middle (px), instead of the picture's. */
   over?: number;
+  /** The score instead: blue's and red's, small and always in one place,
+   *  in the goals' colors (plaza-page.ts SIDES). */
+  score?: [blue: number, red: number];
 };
 
 /** As big as the safe zone's width takes, never past this. */
 const SIZE = { most: 96, perLetter: 0.47 };
 /** A small word's letters (px). */
 const SMALL = 74;
-export function linePage({ text, top = KEEP.top + 20, over }: Line) {
+/** Where the score stands (px): the safe zone's upper left corner. */
+const SCORE = { left: KEEP.left + 6, top: KEEP.top + 4, size: 104 };
+const scorePage = ([blue, red]: [number, number]) => {
+  const { left, top, size } = SCORE,
+    n = (color: string, k: number) =>
+      `<span style="color:${color}">${k}</span>`;
+  return shell(
+    `<div style="position:absolute;left:${left}px;top:${top}px"><span class="words" data-keep="score" style="display:inline-block;white-space:nowrap;font-size:${size}px;line-height:1.2;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}">${n("#5ab0ff", blue)} : ${n("#ff5d6c", red)}</span></div>`,
+  );
+};
+export function linePage({ text, top = KEEP.top + 20, over, score }: Line) {
+  if (score) return scorePage(score);
   const size = Math.min(
     over === undefined ? SIZE.most : SMALL,
     Math.floor((KEEP.right - KEEP.left - 60) / (text.length * SIZE.perLetter)),

@@ -141,7 +141,10 @@ async function draw(reel: string, kind: Kind) {
           pop: 1 + 0.06 * (1 - ease(t / 0.3)),
           turn: t * TURN,
           window: WINDOW,
-          focus: opening.focus ?? FOCUS,
+          focus: Array.isArray(opening.focus)
+            ? opening.focus[0] +
+              (opening.focus[1] - opening.focus[0]) * ease((t - 0.2) / 1)
+            : (opening.focus ?? FOCUS),
           reel: REEL,
         },
       ),
