@@ -171,7 +171,7 @@ for (const lang of LANGS)
           await snap(page, info, `suspended-${name}-${at}`);
         };
         await check("closed");
-        await panel(page).locator("[data-suspended-delete]").click();
+        await panel(page).locator("[data-gate-delete]").click();
         const input = panel(page).locator("[data-profile-delete-form] input");
         await input.fill("DELETE");
         await page.keyboard.press("Enter");
