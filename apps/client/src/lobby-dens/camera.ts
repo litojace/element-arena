@@ -23,14 +23,6 @@ export const DEN_BOUNDS = { x0: -400, x1: 2000, y0: -300, y1: 1000 } as const;
 export const DEN_ZOOM = [1, 1, 0.92, 0.85, 0.8] as const;
 const FULL_PARTY_ZOOM = DEN_ZOOM[4];
 /**
- * How far down the drawing the stage's top edge may start with one fighter.
- * On a phone the feet stand high over the name plate, so raising the rug to
- * them would slide what hangs on the wall (from y 106) up behind the top
- * bar: the camera stands back instead, until this much is cut at most.
- */
-export const TOP_CUT = 16;
-
-/**
  * The drawing's scale in a box `w`×`h` (px per drawing unit) as its <svg>'s
  * `xMidYMax slice` draws it: the 1600×720 box covering the box.
  */
@@ -66,7 +58,10 @@ export function denCamera(stand: DenStand, floor: Point): DenCamera {
   if (!(w > 0 && h > 0)) return STILL_CAMERA;
   const s0 = denScale(w, h);
   const b = DEN_BOUNDS;
-  const alone = clamp(feet.y / (s0 * (floor.y - TOP_CUT)), FULL_PARTY_ZOOM, 1);
+  // On a phone the feet stand high over the name plate, and raising the rug
+  // to them would slide what hangs on the wall up behind the top bar: the
+  // camera stands back instead, so the drawing's top stays at the stage's.
+  const alone = clamp(feet.y / (s0 * floor.y), FULL_PARTY_ZOOM, 1);
   // From there to a full party's in the same steps, wherever it starts.
   const step = (1 - DEN_ZOOM[clamp(count, 1, 4)]) / (1 - FULL_PARTY_ZOOM);
   const wanted = alone + (FULL_PARTY_ZOOM - alone) * step;

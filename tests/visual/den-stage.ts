@@ -1,4 +1,3 @@
-import { fileURLToPath } from "node:url";
 import { expect, type Browser, type Page } from "@playwright/test";
 import type { DenId } from "../../packages/shared/src/lobby-dens";
 import { openLobby, settle, skipTour } from "./helpers";
@@ -105,25 +104,26 @@ export async function partyOf(page: Page, count: number, den: DenId = "club") {
   await expect(page.locator("#lobby-party-bar")).toContainText(`${count}/4`);
 }
 
-/** The game's own module, as the harness's Vite serves it. */
-const DENS_MODULE = `/@fs${fileURLToPath(
-  new URL("../../apps/client/src/lobby-dens/index.ts", import.meta.url),
-)}`;
 /**
  * Another den on the stage at once, through the Lobby's own showDen: a
  * sweep over all eight on one page, without a choice sent to the server.
  */
 export async function showDenNow(page: Page, den: DenId) {
-  await page.evaluate(
-    async ([den, module]) => {
-      const dens = (await import(
-        /* @vite-ignore */ module
-      )) as typeof import("../../apps/client/src/lobby-dens");
-      await dens.denArt(den);
-      await dens.showDen(document.getElementById("lobby-den")!, den);
-    },
-    [den, DENS_MODULE] as const,
-  );
+  await page.evaluate(async (den) => {
+    // The copy the game runs, by the address the page loaded it from: Vite
+    // stamps a changed module (?t=…), and the plain path would load a second
+    // copy, whose camera knows nothing of the party.
+    const module = performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .find((name) => name.includes("/src/lobby-dens/index.ts"));
+    if (!module) throw new Error("The page never loaded lobby-dens/index.ts");
+    const dens = (await import(
+      /* @vite-ignore */ module
+    )) as typeof import("../../apps/client/src/lobby-dens");
+    await dens.denArt(den);
+    await dens.showDen(document.getElementById("lobby-den")!, den);
+  }, den);
   await expect.poll(() => denShown(page)).toBe(den);
 }
 
