@@ -10,9 +10,10 @@ import {
   type Lash,
   type Look,
 } from "../kit/eye";
+import { outlineOf } from "../kit/mass";
 import type { Materials } from "./palette";
 import { onHead } from "./place";
-import { BROW, EYE, EYE_BACK } from "./shape";
+import { BROW, EYE, EYE_BACK, HEAD, HEAD_VIEWS } from "./shape";
 
 /** A brow: how far up it is, and its inner end pressed down. */
 interface Brow {
@@ -101,7 +102,8 @@ export const eyesAt = (view: number) =>
     : ([1, -1] as const).flatMap((side) => eyeOn(view, side)?.at ?? []);
 
 export function paintEyes(ctx: Ctx, view: number, name: EyeLook, m: Materials) {
-  const { look, other = look, brow, otherBrow = brow }: Face = FACES[name];
+  const { look, other = look, brow, otherBrow = brow }: Face = FACES[name],
+    within = outlineOf(HEAD, HEAD_VIEWS[view]);
   for (const side of [1, -1] as const) {
     const it = side === 1 ? look : other,
       eye = eyeOn(view, side, typeof it === "string" ? 1 : it.big);
@@ -115,7 +117,7 @@ export function paintEyes(ctx: Ctx, view: number, name: EyeLook, m: Materials) {
     };
     if (it === "closed") closedEye(ctx, eye, colors);
     else if (it === "dizzy") dizzyEye(ctx, eye, colors);
-    else openEye(ctx, eye, it, colors);
+    else openEye(ctx, { ...eye, within }, it, colors);
     paintBrow(ctx, view, side, side === 1 ? brow : otherBrow, m);
   }
 }
