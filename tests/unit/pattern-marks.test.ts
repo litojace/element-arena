@@ -99,6 +99,7 @@ describe("the marks of a skin's print", () => {
   });
 
   it("change sides with the picture when it faces right", () => {
+    // Its petals are on the head: a gown covers the body.
     const left = marksOn("auralynx", "auralynx-cherry-blossom", "left", "head");
     const right = marksOn(
       "auralynx",
