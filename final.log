@@ -32,3 +32,8 @@ c1 teams hard
   for a teammate (444): hurt, inside 64.1%  healed 30.5 HP a cast (caster 6.0, mates 24.5)  lost 62.2  knocked out 13.3%  crossings 1.59  turns 1.64/s  still 10%
 c1 teams hard 4242: sunbara     55.7 ±2.7  (55.7)    350 
 c1 teams human 4242: sunbara     55.0 ±2.6  (55.0)    362 
+spire c1:
+48:62/96 42:79/96 46:57/96 41:71/96 45:36/96 68:19/96 12:91/96 49:51/96 43:62/96 44:73/96 47:51/96 all 652/1056
+raid c1
+ size 1 112 won 112 downs/run 0.01 secs 181
+ size 4 112 won 108 downs/run 0.45 secs 117

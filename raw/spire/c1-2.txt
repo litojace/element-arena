@@ -1,0 +1,12 @@
+floor 12: 24/24
+floor 41: 18/24
+floor 42: 20/24
+floor 43: 15/24
+floor 44: 20/24
+floor 45: 11/24
+floor 46: 12/24
+floor 47: 13/24
+floor 48: 17/24
+floor 49: 10/24
+floor 68: 5/24
+all: 165/264

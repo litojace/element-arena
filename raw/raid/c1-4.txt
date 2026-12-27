@@ -1,0 +1,5 @@
+raid-sim: hard bots, 16 runs per cell, seed 1, bosses storm-twins, sizes 1,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+storm-twins  3    1  0.35  100%   0%   76   83   81        240/244 100%/100%    0.0      201     45%    0%   
+storm-twins  3    4  0.35  100%   0%   50   58   56        164/186 100%/100%    1.4      141     57%    0%   twin-rush 0.6, chain-lightning 0.3, thunderclap 0.3, link-beam 0.2
+done in 21 s
