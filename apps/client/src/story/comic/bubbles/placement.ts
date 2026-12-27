@@ -59,8 +59,10 @@ interface Width {
   fromOne: number;
 }
 const QUICK: Width = { free: 128, carried: 200, fromOne: 8 };
-/** Several times slower: for a panel the quick one finds no good way for. */
-const WIDE: Width = { free: 400, carried: 600, fromOne: 40 };
+/** Several times slower: for a panel the quick one finds no good way for.
+ *  (With fewer carried, a joined line's many heights crowd out the start that
+ *  leaves room for the last.) */
+const WIDE: Width = { free: 400, carried: 1200, fromOne: 60 };
 /** What the whole of a good panel costs at most, by the line. */
 const GOOD = 60;
 
