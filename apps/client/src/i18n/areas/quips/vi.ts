@@ -279,7 +279,7 @@ const lines: Lines<typeof quips> = {
   "quips.astrabun.fullMoon": "Trăng Tròn! Nhìn lên. Thật đó, nhìn lên!",
   "quips.astrabun.malletBop": "Búa Cốc! Cốc nhẹ, mà cốc dễ thương.",
   "quips.astrabun.fromMoon": "Mình từ mặt trăng. Đồ ăn Trái Đất ngon hơn.",
-  "quips.astrabun.blink": "Chớp mắt là mất dấu mình. Theo nghĩa đen.",
+  "quips.astrabun.blink": "Chớp mắt là mất dấu mình. Nghĩa đen luôn đó.",
   "quips.astrabun.multitool": "Búa này giã mochi VÀ thắng trận. Đa năng.",
   "quips.astrabun.bruise": "Ê! Thỏ trăng dễ bầm lắm á!",
   "quips.astrabun.spotlight": "Ánh trăng là đèn sân khấu. Đừng che nha.",
