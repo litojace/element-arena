@@ -45,7 +45,7 @@ export function record(numbers: object) {
     court = mode === "raid" ? FIGHT.boss : FIGHT.court,
     seats = heroes.length,
     fight = { level, mode, court, seats, worn, allWear, down };
-  const line = { tag: TAG, ...fight, ...numbers };
+  const line = { tag: TAG, case: process.env.CASE, ...fight, ...numbers };
   if (process.env.PACE_OUT)
     appendFileSync(process.env.PACE_OUT, JSON.stringify(line) + "\n");
   else console.log(JSON.stringify(line));
