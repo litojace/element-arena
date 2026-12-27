@@ -5,12 +5,10 @@ import {
   blinks,
   effort,
   seated,
-  speaking,
   stride,
   type Speaks,
 } from "../../engine/acting";
-import type { FigurePose } from "../../engine/figures";
-import { playedBy } from "../../engine/played-by";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease, jolt, mix } from "../../engine/time";
@@ -70,12 +68,11 @@ const placedAt = (t: number): Placed[] => [
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const { way, walks } = paceAt(t);
   const toPyranda = t > 7.2 && t < 10.1;
   return {
     facing: walks ? (way > 0 ? "right" : "left") : toPyranda ? "right" : "down",
-    mood: "normal",
     mouth: speaks(t, "voltkit") ?? (t > SLOW.knock ? "eek" : "shut"),
     act(s) {
       alive(s, t, 3.1, 1 - held(t));
@@ -95,10 +92,9 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function pyranda(t: number, speaks: Speaks): FigurePose {
+function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "down",
-    mood: "normal",
     mouth: speaks(t, "pyranda") ?? (t > SLOW.knock ? "eek" : "shut"),
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
@@ -121,10 +117,9 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function mossloth(t: number): FigurePose {
+function mossloth(t: number): Acting {
   return {
     facing: "right",
-    mood: "normal",
     mouth: "own",
     act(s) {
       seated(s, "mossloth");
@@ -156,11 +151,7 @@ export const slowDayFilm = (script: SceneScript): SceneFilm => ({
     openTreehouse(studio, script, {
       boxNumber: 10,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => undefined,
       lampAt,
     }),

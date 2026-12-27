@@ -80,6 +80,23 @@ export const ON_THE_ROAD: SceneScript = {
       loud: 1.3,
     },
   ],
+  faces: {
+    voltkit: [
+      { from: 0, mood: "happy" },
+      { from: ROAD.trip + 0.05, mood: "surprised" },
+      { from: ROAD.gathers, mood: "worried" },
+      { from: 20.5, mood: "listening" },
+      { from: ROAD.knock + 0.05, mood: "surprised" },
+      { from: 23.1, mood: "happy" },
+    ],
+    pyranda: [
+      { from: 0, mood: "worried" },
+      { from: ROAD.watch, mood: "surprised" },
+      { from: ROAD.gathers, mood: "worried" },
+      { from: ROAD.knock + 0.08, mood: "surprised" },
+      { from: 23.4, mood: "worried" },
+    ],
+  },
   camera: [
     cut(0, down(1230, 2.62)),
     run(0, ROAD.runs, down(1770, 2.62)),

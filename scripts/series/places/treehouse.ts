@@ -173,7 +173,6 @@ export async function openTreehouse(
     c.rotate(SIGN.crooked + 0.03 * Math.sin(t * 1.15) + 0.4 * l.lamp.swing);
     put(c, sign);
     c.restore();
-    put(c, furniture.rafter);
     for (const p of placed) if (!p.before) drawFigure(p, t);
     if (!stage.noTable) {
       studio.contactShadow(TABLE.x + 6, TABLE.foot + 3, 160, 0.62);

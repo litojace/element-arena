@@ -1,16 +1,16 @@
 /**
- * What the series adds to the Treehouse: a low table sawn from a stump, a
- * rafter across the room and the one lamp that hangs from it.
+ * What the series adds to the Treehouse: a low table sawn from a stump and
+ * the one lamp that hangs from the room's top beam.
  */
 import { INK, K, thinInk } from "../../../apps/client/src/lobby-dens/kit";
+import { BEAM_BOTTOM } from "../../../apps/client/src/lobby-dens/tree-roof/geometry";
 import { paintProp } from "../engine/paint";
 
 const DENSE = 7;
 /** The table: its middle, its foot on the floor and its top. */
 export const TABLE = { x: 600, foot: 612, top: 564, rx: 112, ry: 15 } as const;
-/** The rafter, low across the wall's top so that no picture needs the den's
- *  own ceiling. What hangs in the room hangs from its underside, `foot`. */
-export const RAFTER = { y: 61, h: 40, foot: 101 } as const;
+/** The room's own top beam. What hangs in the room hangs from under it. */
+export const RAFTER = { foot: BEAM_BOTTOM } as const;
 /** The lamp's hook and its bulb. */
 export const LAMP = { x: 548, hook: RAFTER.foot, bulb: 214 } as const;
 
@@ -36,17 +36,6 @@ function tableArt() {
 <path d="M${x + 20} ${top + 2}l74 5M${x - 30} ${top + 4}l-40 7" ${K} stroke-width="2" stroke-opacity=".35" stroke-linecap="round"/>`;
 }
 
-function rafterArt() {
-  const { y, h, foot } = RAFTER;
-  const from = 200,
-    wide = 840;
-  return `<rect x="${from}" y="${y}" width="${wide}" height="${h}" fill="#5f3c22" ${K} stroke-width="5"/>
-<path d="M${from} ${y + 7}H${from + wide}" stroke="#fff" stroke-opacity=".16" stroke-width="4"/>
-<path d="M${from} ${foot - 6}H${from + wide}" ${K} stroke-opacity=".28" stroke-width="10"/>
-<path d="M${from} ${y + 16}c120 5 230-4 350 1s240 5 490-2M${from} ${y + 26}c90-4 260 4 380 0s210-5 460 1" fill="none" ${K} stroke-width="2.5" stroke-opacity=".4"/>
-<path d="M700 ${y + 20}a10 6 0 1 0 20 0a10 6 0 1 0-20 0M430 ${y + 18}a8 5 0 1 0 16 0a8 5 0 1 0-16 0" fill="none" ${K} stroke-width="2.5" stroke-opacity=".5"/>`;
-}
-
 /** The lamp hangs down from (0, 0), its hook, so it can swing about it. */
 function lampArt() {
   const drop = LAMP.bulb - LAMP.hook;
@@ -59,10 +48,9 @@ function lampArt() {
 }
 
 export async function paintFurniture() {
-  const [table, rafter, lamp] = await Promise.all([
+  const [table, lamp] = await Promise.all([
     paintProp("table", thinInk(tableArt()), DENSE),
-    paintProp("rafter", thinInk(rafterArt()), 4),
     paintProp("lamp", thinInk(lampArt()), DENSE),
   ]);
-  return { table, rafter, lamp };
+  return { table, lamp };
 }

@@ -12,6 +12,8 @@
 import tree, { TREE_VIEW } from "../../../apps/client/src/lobby-dens/dens/tree";
 import { autoPaint } from "../../../apps/client/src/lobby-dens/paint-kit";
 import { rng } from "../../../apps/client/src/lobby-dens/kit";
+import { boardRoof } from "../../../apps/client/src/lobby-dens/tree-roof/boards";
+import { ROOF_RECT } from "../../../apps/client/src/lobby-dens/tree-roof/geometry";
 import { newCanvas, rasterize, type Picture } from "./paint";
 
 export const EYE_LINE = 369;
@@ -74,6 +76,23 @@ function nightView(): string {
   return canvas.toDataURL("image/png");
 }
 
+/** The den's own roof over the part of the room a film sees, at its density. */
+function roofSlot(): string {
+  const { x, w } = ROOM,
+    { y, h } = ROOF_RECT;
+  const { canvas, c } = newCanvas(w * ROOM_DENSE, h * ROOM_DENSE);
+  c.setTransform(
+    ROOM_DENSE,
+    0,
+    0,
+    ROOM_DENSE,
+    -x * ROOM_DENSE,
+    -y * ROOM_DENSE,
+  );
+  boardRoof(c);
+  return `<image data-paint="roof" href="${canvas.toDataURL("image/png")}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+}
+
 /** The den's drawing without its day: no sun, no bird, no lit bulbs. */
 function atNight(art: string) {
   const without = (what: string, pattern: RegExp) => {
@@ -91,10 +110,11 @@ function atNight(art: string) {
   without("bulb glow", /<circle[^>]*fill="url\(#den-glow\)"[^>]*\/>/g);
   without("firefly", /<circle[^>]*class="den-m den-twinkle"[^>]*\/>/g);
   without("wandering firefly", /<g class="den-m den-mote"[^>]*>[\s\S]*?<\/g>/g);
-  return art.replace(
-    'data-paint="view"',
-    `data-paint="view" href="${nightView()}"`,
-  );
+  const roof = /<image[^>]*data-paint="roof"[^>]*\/>/;
+  if (!roof.test(art)) throw new Error("Treehouse: no roof to paint");
+  return art
+    .replace(roof, roofSlot())
+    .replace('data-paint="view"', `data-paint="view" href="${nightView()}"`);
 }
 
 /** The room as one picture, painted as the game paints it. */

@@ -10,8 +10,10 @@ import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import {
   artOrigins,
   artWidths,
+  moodKey,
   rigAssets,
   rigKey,
+  toldFaceAssets,
   type Part,
 } from "../../../apps/client/src/animation/assets";
 import {
@@ -24,7 +26,14 @@ import {
   loadRigTextures,
   setRigTextureScale,
 } from "../../../apps/client/src/animation/rig-textures";
-import type { Mood } from "../../../apps/client/src/creature-design";
+import {
+  faceName,
+  isEverydayFace,
+  isStoryMood,
+  type Gaze,
+} from "../../../apps/client/src/art/story-faces";
+import type { AnyMood } from "../../../apps/client/src/creature-design";
+import { facesOf, type FaceTable } from "./faces";
 import { withPlainFeet } from "./plain-feet";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
@@ -37,7 +46,9 @@ const START_MS = 5000;
 /** What a figure does in one frame. */
 export interface FigurePose {
   facing: Facing;
-  mood: Mood;
+  mood: AnyMood;
+  /** Where its eyes look, as the viewer sees it, if not where its face does. */
+  gaze?: Gaze;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
   /** How far its eyes slide from where they are drawn, in rig units. */
@@ -54,12 +65,17 @@ const ANGLE: Record<Facing, number> = {
   left: Math.PI,
   right: 0,
 };
+/** The views that show a face. */
+const VIEWS = ["down", "left", "right"] as const;
 /** The same luck in every take, so a part filmed again matches the rest. */
 function seedRandom(seed = 1) {
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
 
-export async function createFigures(cast: readonly CharacterId[]) {
+export async function createFigures(
+  cast: readonly CharacterId[],
+  faces?: FaceTable,
+) {
   const rigs = new Map<CharacterId, FighterRig>();
   const mouths = new Map<CharacterId, TalkingHeads>();
   const poses = new Map<CharacterId, FigurePose>();
@@ -77,7 +93,10 @@ export async function createFigures(cast: readonly CharacterId[]) {
           artWidths.set(head.key, head.width);
           artOrigins.set(head.key, [head.originX, head.originY]);
         }
-        loadRigTextures(this, [...own, ...talking.heads]);
+        const told = VIEWS.flatMap((view) =>
+          toldFaceAssets(id, null, view, facesOf(faces, id)),
+        );
+        loadRigTextures(this, [...own, ...talking.heads, ...told]);
       }
     }
     create() {
@@ -183,6 +202,7 @@ export async function createFigures(cast: readonly CharacterId[]) {
             jump: false,
             greet: true,
             mood: pose.mood,
+            gaze: pose.gaze,
             // (True would play the plain wave in place of the film's acting.)
             noEffects: false,
           },
@@ -192,6 +212,15 @@ export async function createFigures(cast: readonly CharacterId[]) {
         );
         imagesOf(id).get("eyes")!.x += pose.glance ?? 0;
         if (pose.facing === "up") return;
+        if (!isEverydayFace(pose)) {
+          const eyes = moodKey(id, pose.facing, pose.mood, "", pose.gaze);
+          if (!textures().exists(eyes))
+            throw new Error(
+              `${id} has no face "${faceName(pose)}": the scene's table must name it`,
+            );
+          // (Its head has come with its own mouth.)
+          if (pose.mouth === "own" && isStoryMood(pose.mood)) return;
+        }
         const head =
           pose.mouth === "own"
             ? rigKey(id, pose.facing, "head")

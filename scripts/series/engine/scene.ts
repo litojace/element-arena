@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { CameraMark } from "./camera";
 import type { Caption } from "./captions";
+import type { FaceTable } from "./faces";
 import type { Line } from "./speech";
 
 export const FPS = 30;
@@ -22,6 +23,8 @@ export interface SceneScript {
   /** Where the picture cuts: nobody eases across one from pose to pose. */
   cuts?: readonly number[];
   camera: readonly CameraMark[];
+  /** How each of them feels, from moment to moment; plain if it says none. */
+  faces?: FaceTable;
   lines: readonly Line<CharacterId>[];
   /** Cries with no words: heard and mouthed, never captioned. */
   screams: readonly Line<CharacterId>[];

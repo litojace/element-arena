@@ -1,19 +1,12 @@
 /** Where everyone stands in the first knock, and what they do. */
 import type { CharacterId } from "@arena/shared";
-import type { FigurePose } from "../../engine/figures";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import { RAFTER, TABLE } from "../../props/furniture";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import {
-  alive,
-  blinks,
-  effort,
-  speaking,
-  type Speaks,
-} from "../../engine/acting";
+import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS } from "./first-knock";
-import { playedBy } from "../../engine/played-by";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 
 const FEET = 612;
@@ -63,13 +56,12 @@ function placedAt(t: number): Placed[] {
   ];
 }
 
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const hanging = t >= BEATS.hidden;
   const waits = ease(t, 8.6, 10.6) * (t < BEATS.knock ? 1 : 0);
   const mouth = speaks(t, "voltkit");
   return {
     facing: "down",
-    mood: "normal",
     mouth: mouth ?? (hanging || t >= BEATS.knock ? "eek" : "shut"),
     act(s) {
       alive(s, t, hanging ? 6.2 : 3.1, 1);
@@ -107,13 +99,12 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
   };
 }
 
-function pyranda(t: number, speaks: Speaks): FigurePose {
+function pyranda(t: number, speaks: Speaks): Acting {
   const wound = t >= BEATS.hidden;
   const talks = speaks(t, "pyranda");
   const fears = ease(t, 8.8, 10.7);
   return {
     facing: wound ? "down" : "left",
-    mood: "normal",
     mouth: talks ?? (fears > 0.5 ? "eek" : "own"),
     only: wound ? ["earFar", "legL", "legR"] : undefined,
     act(s) {
@@ -143,7 +134,7 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
   };
 }
 
-function mossloth(t: number, speaks: Speaks): FigurePose {
+function mossloth(t: number, speaks: Speaks): Acting {
   const mouth = speaks(t, "mossloth");
   // Up to the side of the box, and down again after the raps.
   const raised = ease(t, 21.1, 21.7) * (1 - ease(t, 22.55, 23.2));
@@ -151,7 +142,6 @@ function mossloth(t: number, speaks: Speaks): FigurePose {
   const drawn = Math.max(...[rap1, rap2].map((at) => bump(t, at - 0.27, at)));
   return {
     facing: "right",
-    mood: "normal",
     mouth: mouth ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
@@ -243,11 +233,7 @@ export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
     openTreehouse(studio, script, {
       boxNumber: 10,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
       lampAt,
       emberAt,

@@ -1,13 +1,6 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
-import {
-  alive,
-  blinks,
-  effort,
-  speaking,
-  type Speaks,
-} from "../../engine/acting";
-import type { FigurePose } from "../../engine/figures";
-import { playedBy } from "../../engine/played-by";
+import { alive, blinks, effort, type Speaks } from "../../engine/acting";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease } from "../../engine/time";
@@ -41,11 +34,10 @@ const placedAt = (): Placed[] => [
     shadow: true,
   },
 ];
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const caught = ease(t, 12.3, 12.6);
   return {
     facing: "down",
-    mood: "normal",
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 2.6, 0.7);
@@ -64,9 +56,8 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-const pyranda = (t: number, speaks: Speaks): FigurePose => ({
+const pyranda = (t: number, speaks: Speaks): Acting => ({
   facing: "down",
-  mood: "normal",
   mouth: "own",
   only: ["earFar", "legL", "legR"],
   act(s) {
@@ -75,9 +66,8 @@ const pyranda = (t: number, speaks: Speaks): FigurePose => ({
     s.p.head.y = -1 - 1.4 * says;
   },
 });
-const mossloth = (t: number): FigurePose => ({
+const mossloth = (t: number): Acting => ({
   facing: "right",
-  mood: "normal",
   mouth: "own",
   act(s) {
     alive(s, t, 1.3, 1.1);
@@ -92,11 +82,7 @@ export const peekingFilm = (script: SceneScript): SceneFilm => ({
     openTreehouse(studio, script, {
       boxNumber: 10,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ hop: 0, tip: 0, lid: 0 }),
       lampAt: (t) => ({ power: 0, swing: 0.02 * Math.sin(t * 1.5) }),
       emberAt: (t) =>

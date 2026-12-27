@@ -21,7 +21,10 @@ const chain = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="${i % 2 ? 1.6 : 2.9}" ry="4.2" fill="none" ${K} stroke-width="4.6"/><ellipse cx="${x}" cy="${y}" rx="${i % 2 ? 1.6 : 2.9}" ry="4.2" fill="none" stroke="#b9b2a4" stroke-width="2.2"/>`,
     )
     .join("");
+/** Its lower edge, seen from below: how thick the plank is. */
+const THICK = 5;
 const art = `${chain(-52)}${chain(52)}
+<path d="M${-HALF - 3} ${FOOT + 1}L-30 ${FOOT - 1}L30 ${FOOT + 2}L${HALF + 1} ${FOOT}L${HALF - 2} ${FOOT + THICK - 1}L30 ${FOOT + THICK + 1.4}L-30 ${FOOT + THICK - 1.4}L${-HALF} ${FOOT + THICK}Z" fill="#6f4826" ${K} stroke-width="3.4" stroke-linejoin="round"/>
 <path d="M${-HALF} ${TOP + 2}L${-HALF + 8} ${TOP - 1}L40 ${TOP + 1}L${HALF - 3} ${TOP - 2}L${HALF + 3} ${TOP + 12}L${HALF - 4} ${TOP + 20}L${HALF + 1} ${FOOT}L30 ${FOOT + 2}L-30 ${FOOT - 1}L${-HALF - 3} ${FOOT + 1}L${-HALF + 3} ${TOP + 18}Z" fill="#b98552" ${K} stroke-width="4" stroke-linejoin="round"/>
 <path d="M${-HALF + 8} ${TOP + 7}c40 3 90-3 134 1M${-HALF + 10} ${FOOT - 8}c50-4 80 3 128 0" fill="none" ${K} stroke-width="1.8" stroke-opacity=".4" stroke-linecap="round"/>
 <circle cx="-52" cy="${TOP + 5}" r="2.6" fill="#8d8778" ${K} stroke-width="2"/><circle cx="52" cy="${TOP + 5}" r="2.6" fill="#8d8778" ${K} stroke-width="2"/>`;

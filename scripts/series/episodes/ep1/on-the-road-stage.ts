@@ -4,14 +4,12 @@ import {
   blinks,
   effort,
   seated,
-  speaking,
   stride,
   type Speaks,
 } from "../../engine/acting";
 import { cameraAt } from "../../engine/camera";
-import type { FigurePose } from "../../engine/figures";
 import { put, paintProp, type Picture } from "../../engine/paint";
-import { playedBy } from "../../engine/played-by";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import type { BoxPose } from "../../engine/studio";
@@ -148,7 +146,7 @@ function placedAt(t: number): Placed[] {
     },
   ];
 }
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const carries = t < ROAD.trip;
   const says = effort(speaks, t, "voltkit");
@@ -157,7 +155,6 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     return {
       // Looks back over the slope to show off.
       facing: t < ROAD.looksBack + 0.4 ? "right" : "left",
-      mood: "happy",
       mouth: mouth ?? "own",
       act(s) {
         alive(s, t, 4, 0.6);
@@ -174,7 +171,6 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
   if (shot === "looksBack")
     return {
       facing: "left",
-      mood: "normal",
       mouth: mouth ?? "eek",
       act(s) {
         const falls = clamp((t - ROAD.trip) / 0.62);
@@ -188,7 +184,6 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
   if (shot === "watch")
     return {
       facing: "left",
-      mood: "normal",
       mouth: "eek",
       act(s) {
         seated(s, "voltkit");
@@ -204,7 +199,6 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
   if (running > 0)
     return {
       facing: "right",
-      mood: "normal",
       mouth: "eek",
       act(s) {
         stride(s, t, 6, 0.2 + 0.6 * running);
@@ -214,7 +208,6 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     };
   return {
     facing: "down",
-    mood: t > 23.1 ? "happy" : "normal",
     mouth: mouth ?? "shut",
     act(s) {
       alive(s, t, 3, 1);
@@ -229,13 +222,12 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function pyranda(t: number, speaks: Speaks): FigurePose {
+function pyranda(t: number, speaks: Speaks): Acting {
   const shot = shotAt(t);
   const says = effort(speaks, t, "pyranda");
   if (shot === "watch")
     return {
       facing: "right",
-      mood: "normal",
       mouth: "eek",
       act(s) {
         const running = runsUp(t),
@@ -254,7 +246,6 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
   if (shot === "gathers")
     return {
       facing: "right",
-      mood: "normal",
       mouth: speaks(t, "pyranda") ?? (t > ROAD.knock && t < 23 ? "eek" : "own"),
       act(s) {
         const running = comesTo(t, 0.15);
@@ -277,7 +268,6 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     };
   return {
     facing: "right",
-    mood: "normal",
     mouth: speaks(t, "pyranda") ?? "open",
     act(s) {
       stride(s, t, 5.4, 0.78);
@@ -290,11 +280,10 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function mossloth(t: number): FigurePose {
+function mossloth(t: number): Acting {
   const shot = shotAt(t);
   return {
     facing: "right",
-    mood: "normal",
     mouth: "own",
     // It has not turned round. Its eye goes to the box, though.
     glance: -3.4 * ease(t, ROAD.knock + 0.35, ROAD.knock + 0.75),
@@ -485,11 +474,7 @@ export const onTheRoadFilm = (script: SceneScript): SceneFilm => ({
       slopeAt: (t) => (HILLY[shotAt(t)] ? HILL : 0),
       boxNumber: () => 10,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt,
       things,
       sprigAt: (t) => ({

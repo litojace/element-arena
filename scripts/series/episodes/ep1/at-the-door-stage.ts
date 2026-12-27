@@ -1,20 +1,13 @@
 /** At the door: nobody, then the three of them round the box. */
-import {
-  alive,
-  blinks,
-  effort,
-  speaking,
-  type Speaks,
-} from "../../engine/acting";
-import type { FigurePose } from "../../engine/figures";
-import { playedBy } from "../../engine/played-by";
+import { alive, blinks, effort, type Speaks } from "../../engine/acting";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, clamp, ease } from "../../engine/time";
 import { openDoorway, tallAt } from "../../places/doorway";
 import { AT_DOOR } from "./at-the-door";
 
-const BOX = { x: 630, y: 573 } as const;
+const BOX = { x: 630, y: 567 } as const;
 
 function placedAt(t: number): Placed[] {
   if (t < AT_DOOR.together) return [];
@@ -48,11 +41,10 @@ function placedAt(t: number): Placed[] {
     },
   ];
 }
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const joy = 1 - ease(t, 12.8, 13.5);
   return {
     facing: "down",
-    mood: t < 13.2 ? "happy" : "normal",
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.3, 1);
@@ -74,10 +66,9 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function pyranda(t: number, speaks: Speaks): FigurePose {
+function pyranda(t: number, speaks: Speaks): Acting {
   return {
     facing: "left",
-    mood: "normal",
     mouth: speaks(t, "pyranda") ?? "own",
     act(s) {
       alive(s, t, 3, 0.9);
@@ -91,10 +82,9 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function mossloth(t: number, speaks: Speaks): FigurePose {
+function mossloth(t: number, speaks: Speaks): Acting {
   return {
     facing: "right",
-    mood: "normal",
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
@@ -118,16 +108,14 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
     openDoorway(studio, script, {
       boxNumber: 10,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...BOX, hop: 0, tip: 0, lid: 0 }),
       doorAt: (t) => ({
         open: ease(t, ...AT_DOOR.opens),
+        // Turned, let go of once the door swings, and back with a spring.
         knob:
-          1.25 * ease(t, ...AT_DOOR.turns) +
+          1.25 * ease(t, ...AT_DOOR.turns) * (1 - ease(t, ...AT_DOOR.lets)) -
+          0.16 * bump(t, AT_DOOR.lets[1] - 0.1, AT_DOOR.lets[1] + 0.3) +
           0.05 * Math.sin(t * 23) * bump(t, ...AT_DOOR.turns),
       }),
       lampAt: (t) =>

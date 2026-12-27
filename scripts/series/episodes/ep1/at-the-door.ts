@@ -7,6 +7,8 @@ export const AT_DOOR = {
    *  Voltkit and the tag as it is read out, and back to the three. */
   wide: 3.1,
   opens: [3.7, 6.3],
+  /** The knob springs back as the door swings. */
+  lets: [4.7, 5.05],
   toBox: 7.5,
   lightning: 8,
   together: 10.6,
@@ -67,6 +69,20 @@ export const AT_THE_DOOR: SceneScript = {
     },
   ],
   screams: [],
+  faces: {
+    voltkit: [
+      { from: 0, mood: "happy" },
+      { from: 13.2, mood: "listening" },
+      // Very pleased with itself.
+      { from: 21.55, mood: "gentle", gaze: "left" },
+    ],
+    pyranda: [
+      { from: 0, mood: "listening" },
+      { from: 12.95, mood: "worried" },
+      { from: 20.95, mood: "surprised" },
+      { from: 22.3, mood: "worried" },
+    ],
+  },
   camera: [
     { at: 0, until: 0, view: { x: 664, y: 446, zoom: 6.6 } },
     { at: 0, until: 3, view: { x: 668, y: 446, zoom: 7.6 } },
@@ -75,7 +91,7 @@ export const AT_THE_DOOR: SceneScript = {
       until: AT_DOOR.wide,
       view: { x: 606, y: 452, zoom: 2.75 },
     },
-    { at: AT_DOOR.wide, until: 7.4, view: { x: 606, y: 462, zoom: 2.95 } },
+    { at: AT_DOOR.wide, until: 7.4, view: { x: 597, y: 462, zoom: 2.9 } },
     {
       at: AT_DOOR.toBox,
       until: AT_DOOR.toBox,

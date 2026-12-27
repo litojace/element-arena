@@ -1,0 +1,87 @@
+/**
+ * The front door's drawings, flat: its two faces, its free edge, and the
+ * grip of its knob. props/door.ts hangs them on the turning door.
+ */
+import { K, thinInk } from "../../../apps/client/src/lobby-dens/kit";
+import { paintProp } from "../engine/paint";
+
+/** Heavy planks: about 6 cm of a door a little over 2 m high. */
+export const DOOR_SIZE = { wide: 232, high: 312, thick: 12 } as const;
+/** The knob's middle on a face, from the hinges and from the top. */
+export const KNOB_ON = { along: 204, down: 176 } as const;
+/** Where the iron straps are, from the top, and how high they are. */
+export const STRAPS = { down: [34, 254], high: 17 } as const;
+
+const { wide, high, thick } = DOOR_SIZE;
+const WOOD = ["#a9774a", "#9c6c42", "#b07f50", "#a27247"];
+const IRON = "#5b3a24";
+
+function boards(tones: number) {
+  const w = wide / 4;
+  return Array.from({ length: 4 }, (_, i) => {
+    const x = w * i,
+      mid = x + w / 2,
+      sway = i % 2 ? 1 : -1;
+    const knot = i === 1 || i === 2;
+    const at = i === 1 ? 112 : 206;
+    return `<rect x="${x}" y="0" width="${w}" height="${high}" fill="${WOOD[(i + tones) % 4]}" ${K} stroke-width="3"/>
+<path d="M${x + 3} 3V${high - 3}" stroke="#fff" stroke-opacity=".2" stroke-width="2.4"/>
+<path d="M${x + w - 3} 3V${high - 3}" ${K} stroke-opacity=".16" stroke-width="5"/>
+<path d="M${mid - 14 * sway} 12c${5 * sway} 80 ${-5 * sway} 170 ${2 * sway} 288M${mid + 13 * sway} 40c${-5 * sway} 60 ${4 * sway} 130 ${-1 * sway} 246M${mid + 2} 6c4 30-3 48 1 74" fill="none" ${K} stroke-width="1.8" stroke-opacity=".3"/>
+${knot ? `<ellipse cx="${mid}" cy="${at}" rx="4.4" ry="7.4" fill="#6b4527" ${K} stroke-width="2"/><path d="M${mid - 9} ${at - 15}c-5 10-5 20 0 31M${mid + 9} ${at - 15}c5 10 5 20 0 31" fill="none" ${K} stroke-width="1.7" stroke-opacity=".38"/>` : ""}`;
+  }).join("");
+}
+const rivets = (from: number, to: number, y: number) =>
+  Array.from({ length: Math.floor((to - from) / 54) + 1 }, (_, i) => {
+    const x = from + i * 54;
+    return `<circle cx="${x}" cy="${y}" r="3.2" fill="#a99a80" ${K} stroke-width="1.8"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#fff" opacity=".65"/>`;
+  }).join("");
+/** A strap from `from` to the free edge; one that ends on the wood is
+ *  pointed there. */
+function strap(down: number, from: number) {
+  const { high: h } = STRAPS,
+    foot = down + h,
+    end = from
+      ? `M${from} ${down}l-9 ${h / 2}l9 ${h / 2}`
+      : `M0 ${down}V${foot}`;
+  return `<path d="${end}H${wide}V${down}Z" fill="${IRON}" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M${from + 2} ${down + 2.6}H${wide}" stroke="#fff" stroke-opacity=".26" stroke-width="1.8"/>
+<path d="M${from} ${foot + 2.4}H${wide}" ${K} stroke-opacity=".22" stroke-width="4"/>${rivets(from + 14, wide - 8, down + h / 2)}`;
+}
+function plate() {
+  const { along: x, down: y } = KNOB_ON;
+  return `<rect x="${x - 12}" y="${y - 19}" width="26" height="54" rx="8" fill="#1b0f08" opacity=".3"/><rect x="${x - 13}" y="${y - 22}" width="26" height="54" rx="8" fill="#8a6a35" ${K} stroke-width="3"/><path d="M${x - 9} ${y - 14}V${y + 24}" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><path d="M${x} ${y + 17}a4 4 0 1 0 .01 0M${x - 2.4} ${y + 23}h4.8l1.6 7h-8Z" fill="#241409"/>`;
+}
+const inside = `${boards(1)}${STRAPS.down.map((d) => strap(d, 0)).join("")}${plate()}`;
+const outside = `${boards(3)}${STRAPS.down.map((d) => strap(d, 150)).join("")}${plate()}`;
+
+/** Its free edge, from the inner face to the outer one: the long grain of a
+ *  sawn plank, both corners planed off, iron bent round it, the latch. */
+function edge() {
+  const iron = STRAPS.down
+    .map(
+      (d) =>
+        `<path d="M0 ${d}H${thick}V${d + STRAPS.high}H0Z" fill="#6b4a31" ${K} stroke-width="2.4"/><path d="M1 ${d + 2.2}H${thick - 1}" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/><path d="M0 ${d + STRAPS.high + 1.8}H${thick}" ${K} stroke-opacity=".3" stroke-width="3"/>`,
+    )
+    .join("");
+  const latch = KNOB_ON.down - 24;
+  return `<rect x="0" y="0" width="${thick}" height="${high}" fill="#c79460"/>
+<path d="M3.4 0c.9 70-.8 150 .3 ${high}M6 0c-1 90 1.2 190-.2 ${high}M8.4 30c.8 60-.6 160 .2 250" fill="none" stroke="#7a4d2b" stroke-width=".9" stroke-opacity=".75"/>
+<path d="M5 118c1.6 5 1.6 9 0 14M7 230c-1.4 5-1.4 10 0 15" fill="none" stroke="#7a4d2b" stroke-width="1" stroke-opacity=".8"/>
+<rect x="0" y="0" width="1.7" height="${high}" fill="#f0c48c"/><rect x="${thick - 1.5}" y="0" width="1.5" height="${high}" fill="#8f623a"/>
+${iron}<rect x="2.2" y="${latch}" width="${thick - 4.4}" height="48" rx="1.6" fill="#b8924c" ${K} stroke-width="2"/><path d="M3.8 ${latch + 3}V${latch + 45}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><circle cx="${thick / 2}" cy="${latch + 6}" r="1.5" fill="#5d4520"/><circle cx="${thick / 2}" cy="${latch + 42}" r="1.5" fill="#5d4520"/>`;
+}
+/** The grip from in front, about its own middle: an oval, so that its
+ *  turning shows. */
+const grip = `<path d="M-15 0C-15 -8.4 -7 -8.6 0 -8.6S15 -8.4 15 0S7 8.6 0 8.6S-15 8.4 -15 0Z" fill="#e0b45c" ${K} stroke-width="3"/><path d="M-11 -2.6C-9 -6 -3 -6 3 -5.8" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round"/><path d="M-11 3.6C-6 6.6 6 6.6 11 3.4" fill="none" ${K} stroke-width="1.8" stroke-opacity=".4" stroke-linecap="round"/>`;
+
+export async function paintDoor() {
+  const [inner, outer, side, knob] = await Promise.all([
+    paintProp("door inside", thinInk(inside), 6),
+    paintProp("door outside", thinInk(outside), 5),
+    paintProp("door edge", thinInk(edge()), 10),
+    paintProp("door knob", thinInk(grip), 14),
+  ]);
+  return { inner, outer, side, knob };
+}
+export type DoorArt = Awaited<ReturnType<typeof paintDoor>>;

@@ -42,6 +42,24 @@ export const SLOW_DAY: SceneScript = {
     },
   ],
   screams: [],
+  faces: {
+    voltkit: [
+      // Reports like a captain; then hears what it has said.
+      { from: 0, mood: "determined" },
+      { from: 3.75, mood: "sad" },
+      { from: 5.55, mood: "listening" },
+      { from: 7.3, mood: "determined" },
+      { from: 10.3, mood: "listening" },
+      { from: SLOW.knock + 0.06, mood: "surprised" },
+    ],
+    pyranda: [
+      { from: 0, mood: "listening" },
+      { from: 4.95, mood: "gentle" },
+      { from: 9.2, mood: "ashamed" },
+      { from: 13.35, mood: "listening" },
+      { from: SLOW.knock + 0.1, mood: "surprised" },
+    ],
+  },
   camera: [
     { at: 0, until: 0, view: { x: 610, y: 396, zoom: 2.56 } },
     { at: 0, until: 13, view: { x: 608, y: 408, zoom: 2.66 } },

@@ -16,9 +16,19 @@ const TOP = -(BOX.tall + BOX.lid);
 const ROPES = [-43, 43] as const;
 
 const planks = [-58, -39, -20];
+/** What the lid shuts on: the planks' own thickness round a dark inside, the
+ *  back plank's inner face just catching the light. Only a jump shows it. */
+const mouthArt = () => {
+  const { half, tall, depth } = BOX;
+  const back = half - 5,
+    far = -tall - depth + 1.5;
+  return `<path d="M${-half} ${-tall}L${-back} ${far}H${back}L${half} ${-tall}Z" fill="#d7a266" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M${-half + 6} ${-tall}L${-back + 4.5} ${far + 2.4}H${back - 4.5}L${half - 6} ${-tall}Z" fill="#2a1710" ${K} stroke-width="2" stroke-linejoin="round"/>
+<path d="M${-back + 4} ${far + 2.9}H${back - 4}L${back - 3} ${far + 5}H${-back + 3}Z" fill="#6d4427"/>`;
+};
 const bodyArt = () => {
   const { half, tall } = BOX;
-  return `<rect x="${-half}" y="${-tall}" width="${half * 2}" height="${tall}" fill="#b27a45" ${K} stroke-width="3.6" stroke-linejoin="round"/>
+  return `${mouthArt()}<rect x="${-half}" y="${-tall}" width="${half * 2}" height="${tall}" fill="#b27a45" ${K} stroke-width="3.6" stroke-linejoin="round"/>
 <path d="M${-half} -39h${half * 2}M${-half} -20h${half * 2}" ${K} stroke-width="2.6" stroke-opacity=".75"/>
 <path d="${planks.map((y) => `M${-half + 3} ${y + 3}h${half * 2 - 6}`).join("")}" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>
 <path d="M-46 -50c16 2 30-2 44 0M10 -47c12 2 22 0 34 1M-44 -30c10-2 22 2 34 0M14 -28c10 2 18-1 30 0M-40 -10c14 2 26-2 42 0M16 -8c8 1 18-1 26 0" fill="none" ${K} stroke-width="1.6" stroke-opacity=".32" stroke-linecap="round"/>

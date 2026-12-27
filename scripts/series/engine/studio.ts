@@ -5,6 +5,7 @@
 import type { CharacterId } from "@arena/shared";
 import { paintBox, type Box } from "../props/box";
 import { FRAME } from "./camera";
+import type { FaceTable } from "./faces";
 import { CELL, CELL_SCALE, createFigures } from "./figures";
 import { createLighting } from "./light";
 import { newCanvas, put } from "./paint";
@@ -26,8 +27,11 @@ export interface BoxPose {
 /** How high the box's middle is over its foot. */
 const BOX_MIDDLE = 35;
 
-export async function createStudio(cast: readonly CharacterId[]) {
-  const figures = await createFigures(cast);
+export async function createStudio(
+  cast: readonly CharacterId[],
+  faces?: FaceTable,
+) {
+  const figures = await createFigures(cast, faces);
   const lighting = createLighting();
   const { canvas, c } = newCanvas(FRAME.width, FRAME.height);
   const eyeShine = newCanvas(figures.canvas.width, figures.canvas.height);

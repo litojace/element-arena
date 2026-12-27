@@ -124,6 +124,23 @@ export const FIRST_KNOCK: SceneScript = {
   cast: ["voltkit", "pyranda", "mossloth"],
   lines: LINES,
   screams: SCREAMS,
+  faces: {
+    voltkit: [
+      { from: 0, mood: "normal" },
+      { from: 8.6, mood: "listening" },
+      { from: BEATS.knock + 0.06, mood: "surprised" },
+      // (Only eyes shine in the dark, no brow.)
+      { from: BEATS.lampOut + 0.03, mood: "normal" },
+      { from: BEATS.hidden, mood: "surprised" },
+      { from: 20.2, mood: "worried" },
+    ],
+    pyranda: [
+      { from: 0, mood: "listening" },
+      { from: 2.2, mood: "worried" },
+      { from: BEATS.knock + 0.09, mood: "surprised" },
+      { from: BEATS.lampOut + 0.03, mood: "normal" },
+    ],
+  },
   // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
     { at: 0, until: 0, view: { x: 606, y: 461, zoom: 2.55 } },

@@ -49,6 +49,17 @@ export const PEEKING: SceneScript = {
     },
   ],
   screams: [],
+  faces: {
+    voltkit: [
+      { from: 0, mood: "listening" },
+      // On its dignity; its eyes shut on that.
+      { from: 4.45, mood: "determined" },
+      { from: 7.05, mood: "normal" },
+      { from: PEEK.back, mood: "listening" },
+      { from: 12.45, mood: "ashamed" },
+      { from: PEEK.close, mood: "determined" },
+    ],
+  },
   camera: [
     { at: 0, until: 0, view: THE_TWO.from },
     { at: 0, until: PEEK.back, view: THE_TWO.to },

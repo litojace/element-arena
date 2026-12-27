@@ -57,6 +57,19 @@ export const NIGHT_AND_NINE: SceneScript = {
     },
   ],
   screams: [],
+  faces: {
+    voltkit: [
+      { from: 0, mood: "normal" },
+      { from: NINE.wakes + 0.4, mood: "listening" },
+      // It sees the 9, and it stops being funny.
+      { from: NINE.looks, mood: "surprised" },
+      { from: 17.7, mood: "worried" },
+    ],
+    pyranda: [
+      { from: 0, mood: "normal" },
+      { from: NINE.morning, mood: "worried" },
+    ],
+  },
   camera: [
     { at: 0, until: 0, view: { x: 1760, y: 566, zoom: 2.14 } },
     { at: 0, until: 4.7, view: { x: 1760, y: 570, zoom: 2.18 } },

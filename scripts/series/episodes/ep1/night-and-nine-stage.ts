@@ -5,13 +5,11 @@ import {
   blinks,
   effort,
   seated,
-  speaking,
   type Speaks,
 } from "../../engine/acting";
 import { FRAME } from "../../engine/camera";
-import type { FigurePose } from "../../engine/figures";
 import type { Rgb } from "../../engine/light";
-import { playedBy } from "../../engine/played-by";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm, ScenePicture } from "../../engine/stage";
 import { bump, ease, mix } from "../../engine/time";
@@ -40,11 +38,10 @@ const placedAt = (t: number): Placed[] => [
     shadow: true,
   },
 ];
-function voltkit(t: number, speaks: Speaks): FigurePose {
+function voltkit(t: number, speaks: Speaks): Acting {
   const woken = ease(t, NINE.wakes + 0.05, NINE.wakes + 0.35);
   return {
     facing: "down",
-    mood: "normal",
     mouth: speaks(t, "voltkit") ?? (t > NINE.toNine ? "eek" : "shut"),
     act(s) {
       if (!isMorning(t) || t < NINE.wakes) return asleep(s, "voltkit", t, 1.3);
@@ -62,18 +59,16 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-function pyranda(t: number, speaks: Speaks): FigurePose {
+function pyranda(t: number, speaks: Speaks): Acting {
   if (!isMorning(t))
     return {
       facing: "right",
-      mood: "normal",
       mouth: "own",
       act: (s) => asleep(s, "pyranda", t, 1.5),
     };
   const asks = t < NINE.wakes;
   return {
     facing: "right",
-    mood: "normal",
     mouth: speaks(t, "pyranda") ?? (asks ? "shut" : "own"),
     act(s) {
       seated(s, "pyranda");
@@ -88,9 +83,8 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     },
   };
 }
-const mossloth = (t: number): FigurePose => ({
+const mossloth = (t: number): Acting => ({
   facing: "left",
-  mood: "normal",
   mouth: "own",
   act(s) {
     if (!isMorning(t)) return asleep(s, "mossloth", t, 0.9);
@@ -154,11 +148,7 @@ export const nightAndNineFilm = (script: SceneScript): SceneFilm => ({
       land: "camp",
       boxNumber: (t) => (isMorning(t) ? 9 : 10),
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        { voltkit, pyranda, mossloth },
-        speaking(script),
-      ),
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...BOX, hop: 0, tip: 0, lid: 0 }),
       things: (t) => [
         {

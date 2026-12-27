@@ -1,7 +1,6 @@
 /** Three heads round the box on the floor: they lean in, then jump back. */
 import { alive, blinks } from "../../engine/acting";
-import type { FigurePose } from "../../engine/figures";
-import { playedBy } from "../../engine/played-by";
+import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt } from "../../engine/time";
@@ -37,11 +36,11 @@ const placedAt = (t: number): Placed[] => {
   ];
 };
 const leaning =
-  (facing: FigurePose["facing"], seed: number) =>
-  (t: number): FigurePose => ({
+  (facing: Acting["facing"], seed: number) =>
+  (t: number): Acting => ({
     facing,
-    mood: "normal",
-    mouth: t > COLD.knock ? "eek" : "shut",
+    // The one on the left has seen everything.
+    mouth: facing === "right" ? "own" : t > COLD.knock ? "eek" : "shut",
     act(s) {
       alive(s, t + seed, 3.2, 0.8);
       const back = thrown(t),
@@ -66,15 +65,11 @@ export const coldOpenFilm = (script: SceneScript): SceneFilm => ({
       boxNumber: 10,
       noTable: true,
       placedAt,
-      poseAt: playedBy(
-        script.name,
-        {
-          voltkit: leaning("down", 1),
-          pyranda: leaning("left", 2),
-          mossloth: leaning("right", 3),
-        },
-        () => undefined,
-      ),
+      poseAt: playedBy(script, {
+        voltkit: leaning("down", 1),
+        pyranda: leaning("left", 2),
+        mossloth: leaning("right", 3),
+      }),
       boxAt: (t) => ({
         x: 606,
         y: 634,

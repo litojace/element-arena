@@ -29,7 +29,7 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
       await new FontFace(name, `url(${url})`, { weight: "100 900" }).load(),
     );
   const { script, parts } = film.episode;
-  const studio = await createStudio(script.cast);
+  const studio = await createStudio(script.cast, script.faces);
   const { canvas, c, figures } = studio;
   const opened = new Map<number, Promise<ScenePicture>>();
   const sceneOf = (index: number) => {

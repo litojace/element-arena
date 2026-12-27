@@ -9,6 +9,17 @@ export const COLD_OPEN: SceneScript = {
   cast: ["voltkit", "pyranda", "mossloth"],
   lines: [],
   screams: [],
+  // The one on the left has seen everything, and is not surprised.
+  faces: {
+    voltkit: [
+      { from: 0, mood: "listening" },
+      { from: COLD.knock + 0.05, mood: "surprised" },
+    ],
+    pyranda: [
+      { from: 0, mood: "worried" },
+      { from: COLD.knock + 0.08, mood: "surprised" },
+    ],
+  },
   camera: [
     { at: 0, until: 0, view: { x: 618, y: 490, zoom: 2.72 } },
     { at: 0, until: COLD.knock, view: { x: 618, y: 494, zoom: 2.8 } },

@@ -3,6 +3,7 @@
  * end to end they are one long scene, which the sound, the captions and the
  * checks read like any other.
  */
+import type { FaceTable } from "./faces";
 import type { SceneScript } from "./scene";
 import type { Take } from "./speech";
 import { spokenIn, type VoiceStyle } from "./voice-style";
@@ -23,6 +24,20 @@ export interface Episode {
   /** The whole of it as one scene, in the film's own seconds. */
   script: SceneScript;
   parts: readonly PlacedPart[];
+}
+/** Every scene's faces, in the film's own seconds. */
+function allFaces(placed: readonly PlacedPart[]): FaceTable {
+  const all: FaceTable = {};
+  for (const { scene, start, from } of placed)
+    for (const id of scene.cast)
+      all[id] = [
+        ...(all[id] ?? []),
+        ...(scene.faces?.[id] ?? []).map((mark) => ({
+          ...mark,
+          from: tidy(mark.from + start - from),
+        })),
+      ];
+  return all;
 }
 /** Sums of tenths leave dust: a thousandth of a second is fine enough. */
 const tidy = (v: number) => Math.round(v * 1000) / 1000;
@@ -79,6 +94,7 @@ export function joined(
         .map((t) => tidy(t + p.start - p.from)),
     ]),
     camera: [],
+    faces: allFaces(placed),
     lines: said("lines"),
     screams: said("screams"),
     soundWords: placed.flatMap((p) =>
