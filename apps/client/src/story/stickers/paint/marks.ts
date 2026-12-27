@@ -9,7 +9,7 @@ const INK = "#1b1420";
 const LINE = 5;
 
 /** Fill and ink the current path. */
-function inked(c: Ctx, fill: string, width = LINE) {
+export function inked(c: Ctx, fill: string, width = LINE) {
   c.lineJoin = c.lineCap = "round";
   c.strokeStyle = INK;
   c.lineWidth = width * 2;
@@ -19,7 +19,7 @@ function inked(c: Ctx, fill: string, width = LINE) {
 }
 
 /** Ink under a coloured stroke of the current path. */
-function inkedLine(c: Ctx, colour: string, width: number) {
+export function inkedLine(c: Ctx, colour: string, width: number) {
   c.lineJoin = c.lineCap = "round";
   c.strokeStyle = INK;
   c.lineWidth = width + LINE * 2;
@@ -29,7 +29,13 @@ function inkedLine(c: Ctx, colour: string, width: number) {
   c.stroke();
 }
 
-function at(c: Ctx, x: number, y: number, rot: number, draw: () => void) {
+export function at(
+  c: Ctx,
+  x: number,
+  y: number,
+  rot: number,
+  draw: () => void,
+) {
   c.save();
   c.translate(x, y);
   c.rotate(rot);
