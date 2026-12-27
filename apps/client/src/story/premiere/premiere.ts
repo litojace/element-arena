@@ -13,7 +13,7 @@ import { esc } from "../../ui/components";
 import { CLOSE_MS } from "../comic/comic-screen";
 import type { ComicAudio } from "../comic/comic-sounds";
 import { loadPictures } from "../comic/scenery/pictures";
-import { PREMIERE_FILM } from "./film";
+import { PREMIERE_FILM, TITLE_CUES } from "./film";
 import { makeFilm } from "./film-player";
 import { TITLE_PICTURES, titleMarkup, type PremiereChoice } from "./title";
 
@@ -30,6 +30,7 @@ export async function openPremiere(
       PREMIERE_FILM,
       { champion: selected, skin: wornSkin(selected) ?? null },
       audio,
+      TITLE_CUES,
     ),
     loadPictures(TITLE_PICTURES),
   ]);
@@ -57,7 +58,7 @@ export async function openPremiere(
     const showTitle = () => {
       if (titled) return;
       titled = true;
-      film.stop();
+      film.toTitle();
       const title = document.createElement("div");
       title.className = "sp-title";
       title.innerHTML = titleMarkup();

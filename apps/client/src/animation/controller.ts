@@ -130,6 +130,9 @@ export interface AnimationPose {
    * the viewer's right over 0 (a story comic).
    */
   crest?: number;
+  /** Side on, its arms hang: what it holds points at the ground, not ahead
+   *  (a story comic's close-up). */
+  armsLow?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
