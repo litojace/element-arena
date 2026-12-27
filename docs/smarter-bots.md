@@ -499,18 +499,22 @@ doesn't dance on the edge, and stands still 4% of the time.
 
 **Sunbara's win rate** (main -> here, the same line-ups, players' courts):
 
-|                                           | Hard          | Human-like    | Expert |
-| ----------------------------------------- | ------------- | ------------- | ------ |
-| Duel                                      | @@DH@@        | @@DM@@        | @@DE@@ |
-| 2v2 (fair 50%)                            | 50.3 -> 55.7% | 49.4 -> 55.0% | @@TE@@ |
-| Four-player free-for-all, seed 4242 (25%) | 22.5 -> 26.7% | 21.2 -> 22.6% | @@FE@@ |
-| The same, seed 9191                       | 29.7 -> 30.3% | 25.7 -> 21.3% |        |
+|                                           | Hard          | Human-like    | Expert        |
+| ----------------------------------------- | ------------- | ------------- | ------------- |
+| Duel                                      | 49.8 -> 57.6% | 50.0 -> 61.5% | 34.3 -> 33.8% |
+| 2v2 (fair 50%)                            | 50.3 -> 55.7% | 49.4 -> 55.0% | 49.5 -> 44.0% |
+| Four-player free-for-all, seed 4242 (25%) | 22.5 -> 26.7% | 21.2 -> 22.6% | 11.1 -> 11.1% |
+| The same, seed 9191                       | 29.7 -> 30.3% | 25.7 -> 21.3% |               |
 
-@@SE@@
+408 duels a cell (±2.5; Expert 68, ±5.8), 1,600 2v2 or free-for-all matches a
+cell (±2.7; Expert 400, ±5.2 and ±3.3). Expert's numbers are too few to show
+more than "no big change". Hard sits at the top of its 42 – 58% in duels. No
+target is written for the human-like bot; its 61.5% is inside Expert's 35 –
+65%. People's real free-for-alls were not read for this change.
 
 **Raids, the Spire, the story:** with a Sunbara in the party, 112 of 112
 solo raids won on both, 110 -> 108 of 112 with four. Spire floors with a
-Sunbara Echo: 657 -> 652 clears of 1,056. The story's stages (54 games each,
+Sunbara Echo: 657 -> 652 clears of 1,056 (the two that dipped most in an earlier version, 47 and 68, on fresh seeds: 209 -> 225 of 480). The story's stages (54 games each,
 Hard and human-like): no stage's wins moved by more than 3. Seventeen
 duels without a Sunbara play tick for tick as on main.
 
