@@ -18,6 +18,7 @@ import { LAMP, paintFurniture, TABLE } from "../props/furniture";
 import { drawPeek, EMBER_AT, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
 import { NUTS_END, paintChestnuts } from "../props/chestnuts";
+import { paintAtTheBox } from "../props/at-the-box";
 import { paintListening } from "../props/listening";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -59,6 +60,7 @@ const paintRoom = async () => ({
   sign: await paintSign(),
   chestnuts: await paintChestnuts(),
   listening: await paintListening(),
+  atTheBox: await paintAtTheBox(),
 });
 let painted: ReturnType<typeof paintRoom> | undefined;
 
@@ -68,12 +70,13 @@ export async function openTreehouse(
   stage: TreehouseStage,
 ): Promise<ScenePicture> {
   const { c, lighting, figures } = studio;
-  const { room, furniture, tailBall, sign, chestnuts, listening } =
+  const { room, furniture, tailBall, sign, chestnuts, listening, atTheBox } =
     await (painted ??= paintRoom());
   const box = await studio.box(stage.boxNumber);
 
   function drawFigure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
+    if (p.near) return atTheBox.behind(studio, p.near);
     if (p.listens) return listening.body(studio, p);
     studio.drawCell(p);
     if (!p.wound) return;
@@ -203,6 +206,7 @@ export async function openTreehouse(
     }
     drawBox(t);
     for (const p of placed) if (p.listens) listening.head(studio, p, p.listens);
+    for (const p of placed) if (p.near) atTheBox.before(studio, p, p.near);
     for (const p of placed) if (p.before) drawFigure(p, t);
     for (const p of placed) drawHeld(p);
 

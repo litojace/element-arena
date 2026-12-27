@@ -2,6 +2,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { FigurePose } from "./figures";
+import type { AtTheBox } from "../props/at-the-box";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
 
@@ -31,6 +32,8 @@ export interface Placed {
   before?: boolean;
   /** Leaning over the box, an ear to its lid (props/listening.ts). */
   listens?: Listening;
+  /** Far too near the box (props/at-the-box.ts). */
+  near?: AtTheBox;
   /** Its shadow falls at its feet. */
   shadow?: boolean;
   /** Held against its body, under these parts of it: how far from the
