@@ -8,10 +8,24 @@ import {
   vec,
   viewAt,
 } from "../../../../apps/client/src/boss-redesign/kit/view";
-import { blush, stroke } from "../marks";
-import { over, rgb, smooth } from "../materials";
-import { paintScene, type Part } from "../scene";
-import { ball, flow, type Field } from "../shapes";
+import {
+  blush,
+  stroke,
+} from "../../../../apps/client/src/boss-redesign/sculpt/marks";
+import {
+  over,
+  rgb,
+  smooth,
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import {
+  paintScene,
+  type Part,
+} from "../../../../apps/client/src/boss-redesign/sculpt/scene";
+import {
+  ball,
+  flow,
+  type Field,
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 import { gill, INK, lotlEye, paw, pearl, skin } from "./lotl";
 import { SITTING } from "./sitting";
 import { pool, stream } from "./water";

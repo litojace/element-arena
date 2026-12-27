@@ -1,12 +1,7 @@
 // Marks painted over a lit scene: brows, mouths, blush, a puff of breath.
-import {
-  line,
-  ribbon,
-  wash,
-  type Ctx,
-} from "../../../apps/client/src/boss-redesign/kit/brush";
-import { alpha } from "../../../apps/client/src/boss-redesign/kit/color";
-import type { Pt } from "../../../apps/client/src/boss-redesign/kit/view";
+import { line, ribbon, wash, type Ctx } from "../kit/brush";
+import { alpha } from "../kit/color";
+import type { Pt } from "../kit/view";
 
 /** A point `t` of the way along a bent line. */
 export const bent = (a: Pt, b: Pt, c: Pt, t: number): Pt => {

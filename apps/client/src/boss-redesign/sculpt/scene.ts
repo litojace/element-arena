@@ -1,23 +1,12 @@
 // A boss as one lit scene: every part of it casts shade on the others, and the
 // dark pen follows each part's edge where it stands before something farther.
-import { canvas2d } from "../../../apps/client/src/app/canvas2d";
-import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
-import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
-import {
-  clamp,
-  smooth,
-  type Rgb,
-} from "../../../apps/client/src/boss-redesign/kit/color";
-import {
-  blend,
-  raysOf,
-} from "../../../apps/client/src/boss-redesign/kit/solid";
-import {
-  vec,
-  type Vec,
-  type View,
-} from "../../../apps/client/src/boss-redesign/kit/view";
-import { outOf, type Field } from "../inkpurr-ideas/field";
+import { canvas2d } from "../../app/canvas2d";
+import { OUTLINE_WEIGHT } from "../../art-outline";
+import type { Ctx } from "../kit/brush";
+import { clamp, smooth, type Rgb } from "../kit/color";
+import { blend, raysOf } from "../kit/solid";
+import { vec, type Vec, type View } from "../kit/view";
+import { outOf, type Field } from "./field";
 
 /** The pen, as every fighter's outline is drawn (art-outline.ts thins it). */
 const PEN = 2.1 * OUTLINE_WEIGHT * 1.4;

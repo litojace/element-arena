@@ -1,6 +1,6 @@
 // More solids for the bosses' own ideas, beside inkpurr-ideas/field.ts.
-import { vec, type Vec } from "../../../apps/client/src/boss-redesign/kit/view";
-import { ball, flow, limb, type Field } from "../inkpurr-ideas/field";
+import { vec, type Vec } from "../kit/view";
+import { ball, flow, limb, type Field } from "./field";
 
 /** A solid that is only worked out near its own round bounds. */
 export const near = (at: Vec, r: number, field: Field): Field => {
@@ -172,4 +172,4 @@ export function lumps(list: Lump[], melt = 3) {
   };
 }
 export { ball, flow, limb };
-export { curve, mirrored, tube, type Field } from "../inkpurr-ideas/field";
+export { curve, mirrored, tube, type Field } from "./field";

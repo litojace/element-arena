@@ -12,9 +12,20 @@ import {
   type Vec,
 } from "../../../../apps/client/src/boss-redesign/kit/view";
 import { floorShade } from "../floor";
-import { blush } from "../marks";
-import { blend, fur, plain, rgb, smooth, stone, wool } from "../materials";
-import { paintScene, type Part } from "../scene";
+import { blush } from "../../../../apps/client/src/boss-redesign/sculpt/marks";
+import {
+  blend,
+  fur,
+  plain,
+  rgb,
+  smooth,
+  stone,
+  wool,
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import {
+  paintScene,
+  type Part,
+} from "../../../../apps/client/src/boss-redesign/sculpt/scene";
 import {
   ball,
   box,
@@ -25,7 +36,7 @@ import {
   posed,
   spread,
   type Lump,
-} from "../shapes";
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 import { cluster, ear, face, heart, horn, INK, leg, paintRamFace } from "./ram";
 
 const FRONT = viewAt(0, 0);

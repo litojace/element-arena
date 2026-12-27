@@ -12,7 +12,10 @@ import {
   type View,
 } from "../../../../apps/client/src/boss-redesign/kit/view";
 import { RAID } from "../../../../apps/client/src/boss-redesign/cragmuff/palette";
-import { blush, stroke } from "../marks";
+import {
+  blush,
+  stroke,
+} from "../../../../apps/client/src/boss-redesign/sculpt/marks";
 import {
   amber,
   blend,
@@ -22,8 +25,11 @@ import {
   smooth,
   tones,
   type Rgb,
-} from "../materials";
-import type { Lit, Part } from "../scene";
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import type {
+  Lit,
+  Part,
+} from "../../../../apps/client/src/boss-redesign/sculpt/scene";
 import {
   ball,
   crystal,
@@ -34,7 +40,7 @@ import {
   posed,
   tube,
   type Field,
-} from "../shapes";
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 
 export const INK: Rgb = [46, 28, 19];
 const HORN = ["#7a2c03", "#b85408", "#ea8a10", "#ffb52e", "#ffd766", "#fff2b8"];

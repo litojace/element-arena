@@ -15,9 +15,12 @@ import {
   smooth,
   stone,
   wool,
-} from "../materials";
-import { plain } from "../materials";
-import { paintScene, type Part } from "../scene";
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import { plain } from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import {
+  paintScene,
+  type Part,
+} from "../../../../apps/client/src/boss-redesign/sculpt/scene";
 import {
   ball,
   box,
@@ -27,7 +30,7 @@ import {
   spread,
   type Field,
   type Lump,
-} from "../shapes";
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 import {
   cluster,
   ear,

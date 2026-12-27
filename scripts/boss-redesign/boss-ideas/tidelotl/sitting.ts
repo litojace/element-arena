@@ -1,9 +1,20 @@
 // How both of Tidelotl's ideas sit: a round belly, two flat feet, and the leaf
 // of its tail swept up at its side.
 import { vec } from "../../../../apps/client/src/boss-redesign/kit/view";
-import { plain, smooth } from "../materials";
-import type { Part } from "../scene";
-import { ball, curve, flow, limb, near, tube, type Field } from "../shapes";
+import {
+  plain,
+  smooth,
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import type { Part } from "../../../../apps/client/src/boss-redesign/sculpt/scene";
+import {
+  ball,
+  curve,
+  flow,
+  limb,
+  near,
+  tube,
+  type Field,
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 import { INK, skin } from "./lotl";
 
 const body: Field = flow([

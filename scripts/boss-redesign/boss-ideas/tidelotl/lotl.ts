@@ -24,9 +24,20 @@ import {
   rgb,
   smooth,
   type Rgb,
-} from "../materials";
-import type { Lit, Part } from "../scene";
-import { ball, curve, flow, limb, near, tube, type Field } from "../shapes";
+} from "../../../../apps/client/src/boss-redesign/sculpt/materials";
+import type {
+  Lit,
+  Part,
+} from "../../../../apps/client/src/boss-redesign/sculpt/scene";
+import {
+  ball,
+  curve,
+  flow,
+  limb,
+  near,
+  tube,
+  type Field,
+} from "../../../../apps/client/src/boss-redesign/sculpt/shapes";
 
 export const INK: Rgb = [10, 44, 58];
 export const SKIN = [

@@ -1,19 +1,9 @@
 // What the bosses' own ideas are made of: each takes the light at a point and
 // gives its color there.
-import {
-  clamp,
-  rgb,
-  smooth,
-  type Ramp,
-  type Rgb,
-} from "../../../apps/client/src/boss-redesign/kit/color";
-import {
-  cell,
-  noise,
-  rough,
-} from "../../../apps/client/src/boss-redesign/kit/noise";
-import { blend, tones } from "../../../apps/client/src/boss-redesign/kit/solid";
-import { vec, type Vec } from "../../../apps/client/src/boss-redesign/kit/view";
+import { clamp, rgb, smooth, type Ramp, type Rgb } from "../kit/color";
+import { cell, noise, rough } from "../kit/noise";
+import { blend, tones } from "../kit/solid";
+import { vec, type Vec } from "../kit/view";
 import type { Lit } from "./scene";
 import type { Lump } from "./shapes";
 
