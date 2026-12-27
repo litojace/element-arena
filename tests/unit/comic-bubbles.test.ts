@@ -38,6 +38,7 @@ import { placing } from "../../apps/client/src/story/comic/bubbles/placement";
 import type { Speech } from "../../apps/client/src/story/comic/bubbles/speech";
 import {
   alongTail,
+  brushes,
   crossings,
   tailsCross,
   tailTo,
@@ -411,6 +412,8 @@ function panelWith(
       brow: { x, y: y - r * 0.5 },
       head,
       headBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
+      rim: head,
+      rimBox: { left: x - r, right: x + r, top: y - r, bottom: y + r },
       covers: (p) =>
         inHead(p) || (Math.abs(p.x - x) < r * 0.8 && p.y > y && p.y < y + 70),
       coversIn: {
@@ -441,6 +444,7 @@ const speech = (
 ): Speech => ({
   line: text,
   voice: "speech",
+  at: 0,
   pieces: piecesOf(text, "en"),
   measure,
   lineHeight: 15.6,
@@ -568,7 +572,7 @@ describe("where bubbles go", () => {
     const said = speech(map, 0, LINES[0]);
     const [fit] = trialsOf(said);
     const body = { x: 180, y: 150 - 34 - fit.b + 12, a: fit.a, b: fit.b };
-    const cost = aloneCost(body, fit, said, true, map);
+    const cost = aloneCost(body, fit, said, "settled", map);
     const start = { ways: [{ body, fit, cost }], cost };
     const covers = (oval: Oval) =>
       map.figures[0].head.some((p) => holds(oval, p));
@@ -688,7 +692,7 @@ describe("where bubbles go", () => {
     const small = { a: 40, b: 25 };
     const [fit] = trialsOf(said(60));
     const byTheEdge = (name: number) =>
-      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), false, map);
+      aloneCost({ x: 60, y: 120, ...small }, fit, said(name), "none", map);
     expect(byTheEdge(150)).toBeGreaterThan(byTheEdge(60) + 500);
     // Its name level with the middle of the one beside it.
     const first = { x: 300, y: 88, a: 60, b: 40 };
@@ -713,7 +717,7 @@ describe("where bubbles go", () => {
     const said = speech(map, 0, LINES[2], { goals: [{ figure }] });
     const [fit] = trialsOf(said);
     const costAt = (x: number, y: number) =>
-      aloneCost({ x, y, a: 60, b: 25 }, fit, said, true, {
+      aloneCost({ x, y, a: 60, b: 25 }, fit, said, "settled", {
         ...map,
         strip: () => 0,
       });
@@ -749,6 +753,42 @@ describe("where bubbles go", () => {
         });
       });
     }
+  });
+
+  // Halcyra's "You beat my own Echo", chapter 5's court in Spanish, 27 Dec:
+  // for two seconds its tail lay across Lumoth, between them on a column.
+  it("counts whom the first of two joined points across while its tail shows", () => {
+    /** What her two bubbles cost with somebody at `x`, the second said at `at`. */
+    const cost = (x: number, at: number) => {
+      const court = panelWith([
+        // (Too big for a tail to go round.)
+        { who: "lumoth", x, y: 150, r: 40 },
+        { who: "halcyra", x: 580, y: 165 },
+      ]);
+      const said = [
+        speech(court, 1, "You beat my own Echo."),
+        speech(court, 1, "Fine.", { follows: true, at }),
+      ];
+      const ways = said.map((line, i) => {
+        const [fit] = trialsOf(line);
+        const body = { x: [370, 480][i], y: [60, 70][i], a: fit.a, b: fit.b };
+        return { body, fit, cost: 0 };
+      });
+      const { bubbles, cost } = judge({ ways, cost: 0 }, said, court);
+      const [tail] = bubbles[0].tails;
+      const across = alongTail(tail).some(
+        (p) => toHead(p, court.figures[0]) < 2.5,
+      );
+      return { cost, across };
+    };
+    const [inTheWay, aside] = [470, 200];
+    expect(cost(inTheWay, 2000).across).toBe(true);
+    expect(cost(aside, 2000).across).toBe(false);
+    expect(cost(aside, 2000).cost).toBe(cost(aside, 0).cost);
+    // (Said at once, only the second has a tail.)
+    expect(cost(inTheWay, 2000).cost).toBeGreaterThan(
+      cost(inTheWay, 0).cost + 40,
+    );
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line
@@ -828,6 +868,25 @@ describe("where bubbles go", () => {
     const look = { ...VOICE_LOOKS.speech.tail, shared: false };
     const tail = tailTo(body, goal, look, 1, behind);
     expect(crossings(tail, goal, behind)).toBe(0);
+  });
+
+  // Lumoth on its column, chapter 5's court, 27 Dec: the tail went down out of
+  // the bubble and swung over to Halcyra through its antennae.
+  it("goes nearly straight over somebody it would swing into", () => {
+    const court = panelWith([
+      { who: "halcyra", x: 540, y: 150 },
+      { who: "lumoth", x: 440, y: 144, r: 14 },
+    ]);
+    const goal = { figure: court.figures[0] };
+    const body = { x: 337, y: 66, a: 100, b: 43 };
+    const look = { ...VOICE_LOOKS.speech.tail, shared: false };
+    const tail = tailTo(body, goal, look, 1, court);
+    expect(brushes(tail, goal, court, 1)).toBe(0);
+    // (With nobody there it swings.)
+    const free = { ...court, figures: [court.figures[0]] };
+    expect(tailTo(body, goal, look, 1, free).bend.y).toBeGreaterThan(
+      tail.bend.y + 10,
+    );
   });
 
   // Voltkit head down on Coilemur's tail, chapter 7, 22 Dec: the tail slid

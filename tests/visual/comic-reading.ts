@@ -602,7 +602,7 @@ export async function checkEveryPage(
     // (On a desktop a bubble has room to spare, and there this would take
     // CI 2.5 to 4.5 s a page.)
     if (size.phone)
-      expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
+      expect.soft(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
         [],
       );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,

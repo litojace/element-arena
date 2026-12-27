@@ -48,6 +48,11 @@ export interface Figure {
   head: readonly Point[];
   /** The box its head is in, px. */
   headBox: FaceSpot;
+  /** Its head to the tips of its antennae and ears, too thin to fill a
+   *  square: what every bubble, and another's tail, keeps off, */
+  rim: readonly Point[];
+  /** and the box, px, that is in. */
+  rimBox: FaceSpot;
   /** Whether a tail coming for it has reached it at a point, */
   covers(p: Point): boolean;
   /** and the box, px, outside which it never has. */
@@ -77,6 +82,12 @@ export interface PanelMap {
 }
 
 type Rect = Pick<DOMRect, "left" | "top" | "width" | "height">;
+
+/** The squares a picture fills, and those it only touches as well. */
+interface Painted {
+  solid: Solid;
+  touched: Solid;
+}
 
 /** The grid being filled in: each square keeps its worst weight. */
 class Grid {
@@ -127,20 +138,27 @@ class Grid {
 /**
  * Which squares each picture fills, standing at its place in the panel. All
  * are drawn small on one canvas, one under the other, and read back once:
- * a read waits for the GPU, whatever its size.
+ * a read waits for the GPU, whatever its size. Each is there twice: shrunk
+ * quickly, and smoothly, since the quick way steps over a line as thin as an
+ * antenna.
  */
 function solidsOf(
   pictures: readonly { canvas: HTMLCanvasElement; at: Rect }[],
   { across, down }: Grid,
-): Solid[] {
+): Painted[] {
   if (!pictures.length) return [];
   const small = document.createElement("canvas");
   small.width = across;
-  small.height = down * pictures.length;
+  small.height = down * pictures.length * 2;
   const pen = small.getContext("2d")!;
-  pictures.forEach(({ canvas, at }, i) => {
+  const shrunk = (
+    { canvas, at }: (typeof pictures)[number],
+    i: number,
+    quality: ImageSmoothingQuality,
+  ) => {
     if (!canvas.width || !canvas.height) return;
     pen.save();
+    pen.imageSmoothingQuality = quality;
     pen.beginPath();
     pen.rect(0, i * down, across, down);
     pen.clip();
@@ -152,18 +170,25 @@ function solidsOf(
       at.height / CELL,
     );
     pen.restore();
+  };
+  pictures.forEach((picture, i) => {
+    shrunk(picture, i, "low");
+    shrunk(picture, pictures.length + i, "high");
   });
   const { data } = pen.getImageData(0, 0, across, small.height);
-  // (Half covered: the picture's edge shrunk to one square.)
-  const enough = SOLID_ALPHA / 2;
-  return pictures.map(
-    (_, i) => (x, y) =>
+  const filled =
+    (i: number, enough: number): Solid =>
+    (x, y) =>
       x >= 0 &&
       y >= 0 &&
       x < across &&
       y < down &&
-      data[((i * down + y) * across + x) * 4 + 3] >= enough,
-  );
+      data[((i * down + y) * across + x) * 4 + 3] >= enough;
+  // (Half covered: the picture's edge shrunk to one square.)
+  return pictures.map((_, i) => ({
+    solid: filled(i, SOLID_ALPHA / 2),
+    touched: filled(pictures.length + i, SOLID_ALPHA / 4),
+  }));
 }
 
 /** The first and last rows a figure fills with more than a spark. */
@@ -234,13 +259,43 @@ function boxRound(solid: Solid, { across, down }: Grid): FaceSpot {
   return box;
 }
 
+/** A figure's head with its thin parts: whatever `touched` has over the
+ *  head, and beside it no wider than the head. */
+function rimOf(
+  canvas: HTMLCanvasElement,
+  touched: Solid,
+  head: FaceSpot,
+  grid: Grid,
+): { squares: [number, number][]; box: FaceSpot } {
+  const whole = bodyOf(touched, grid);
+  // (With a face low on it, or head down, what is over that isn't its head.)
+  const plain =
+    canvas.dataset.face === undefined && canvas.dataset.over === undefined;
+  const all = boxRound(whole, grid);
+  const box = plain
+    ? {
+        left: Math.min(head.left, all.left),
+        right: Math.max(head.right, all.right),
+        top: Math.min(head.top, all.top),
+        bottom: head.bottom,
+      }
+    : head;
+  const squares: [number, number][] = [];
+  for (let y = Math.max(0, Math.floor(box.top)); y <= box.bottom; y++)
+    for (let x = box.left; x <= box.right; x++) {
+      const beside = y >= head.top && (x < head.left || x > head.right);
+      if (!beside && whole(x, y)) squares.push([x, y]);
+    }
+  return { squares, box };
+}
+
 function figureOf(
   canvas: HTMLCanvasElement,
   at: Rect,
-  painted: Solid,
+  painted: Painted,
   grid: Grid,
 ): Figure | undefined {
-  const solid = bodyOf(painted, grid);
+  const solid = bodyOf(painted.solid, grid);
   const { first, last } = rowsOf(solid, grid);
   if (last <= first) return undefined;
   const filled: [number, number][] = [];
@@ -272,14 +327,18 @@ function figureOf(
   const share = (s: number) => columns[Math.floor((columns.length - 1) * s)];
   const [left, right] = [share(0.04), share(0.96)];
   const head = cells.filter(([x]) => x >= left && x <= right);
-  if (!faceless) for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
   // A face low on a figure is pointed at over the rest of it (a turtle's,
   // under its shell); any other tail stops at the figure's edge.
   const faces = new Set(head.map(([x, y]) => y * grid.across + x));
   const reached: Solid = canvas.dataset.face
     ? (x, y) => faces.has(y * grid.across + x)
     : solid;
-  const headBox = inPx({ left, right, top: box.top, bottom: box.bottom });
+  const headIsIn = { left, right, top: box.top, bottom: box.bottom };
+  const headBox = inPx(headIsIn);
+  const rim = rimOf(canvas, painted.touched, headIsIn, grid);
+  if (!faceless)
+    for (const [x, y] of [...head, ...rim.squares])
+      grid.mark(x, y, WEIGHT.face);
   return {
     who: canvas.dataset.who ?? "",
     actor:
@@ -292,6 +351,8 @@ function figureOf(
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
     headBox,
+    rim: rim.squares.map(([x, y]) => middleOf(x, y)),
+    rimBox: inPx(rim.box),
     coversIn: canvas.dataset.face ? headBox : inPx(boxRound(solid, grid)),
     covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };
@@ -341,7 +402,7 @@ export function mapPanel(panel: HTMLElement): PanelMap {
     at: rectOf(canvas),
   }));
   const figures: Figure[] = [];
-  solidsOf(pictures, grid).forEach((solid, i) => {
+  solidsOf(pictures, grid).forEach((painted, i) => {
     const { canvas, at } = pictures[i];
     // Someone's shadow on a wall has no face, but it is what is looked at. A
     // dark crowd in the scenery's own layer is scenery.
@@ -349,9 +410,10 @@ export function mapPanel(panel: HTMLElement): PanelMap {
     if (shape && canvas.closest(".sc-layer")) return;
     for (let y = 0; y < grid.down; y++)
       for (let x = 0; x < grid.across; x++)
-        if (solid(x, y)) grid.mark(x, y, shape ? WEIGHT.body : WEIGHT.thing);
+        if (painted.solid(x, y))
+          grid.mark(x, y, shape ? WEIGHT.body : WEIGHT.thing);
     if (shape || !canvas.classList.contains("sc-actor")) return;
-    const figure = figureOf(canvas, at, solid, grid);
+    const figure = figureOf(canvas, at, painted, grid);
     if (figure) figures.push(figure);
   });
   for (const e of all(panel, "[data-keep-clear]"))
