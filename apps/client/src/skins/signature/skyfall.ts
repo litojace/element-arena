@@ -2,6 +2,7 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
+import { blend } from "../auras/aura-kit";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
   disc,
@@ -164,23 +165,36 @@ function drape(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
   }
 }
 
+/** How dark the night is, from the floor (`h` 1) to where it has thinned
+ *  away: it has no top edge. */
+const NIGHTFALL = [
+  [1, 0.93],
+  [0.62, 0.93],
+  [0.55, 0.9],
+  [0.48, 0.84],
+  [0.42, 0.74],
+  [0.36, 0.62],
+  [0.3, 0.48],
+  [0.24, 0.34],
+  [0.18, 0.21],
+  [0.12, 0.1],
+  [0.06, 0.03],
+  [0, 0],
+] as const;
+/** On a 2D canvas, the steps from one of those to the next: each too faint a
+ *  change to show as a band. */
+const NIGHT_STEPS = 5;
+
 /** The strip of night they open on, darkest low, and its stars. */
 function night(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
   if (alpha <= 0 || d.open <= 0) return;
-  const right: Drape = { ...d, side: 1 },
-    left: Drape = { ...d, side: -1 },
-    bands = plain ? 5 : 12;
-  for (let i = 0; i < bands; i++) {
-    const from = mix(0.06, 0.62, i / bands),
-      line = (of: Drape) =>
-        Array.from({ length: 9 }, (_, j) =>
-          s.at(cloth(of, 0.03, mix(from, 1, j / 8))),
-        );
-    g.fillStyle(NIGHT, (2.4 / bands) * alpha).fillPoints(
-      [...line(left), ...line(right).reverse()],
-      true,
-    );
-  }
+  const across = (h: number) =>
+    ([-1, 1] as const).map((side) => s.at(cloth({ ...d, side }, 0.03, h)));
+  blend(
+    g,
+    NIGHTFALL.map(([h, dark]) => [across(h), [NIGHT, dark * alpha]]),
+    NIGHT_STEPS,
+  );
   for (let i = 0; i < 9; i += plain ? 2 : 1) {
     const p = s.at({
       x: mix(-34, 34, hash(i + 11)) * d.open,

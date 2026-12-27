@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { arcSegments } from "./graphics-list/arc-segments";
 import { MOST_SCALE } from "./graphics-list/paths";
+import { drawnByWebgl } from "./graphics-list/webgl-layer";
 
 /** Fewest points curveSegments gives. */
 const FEWEST = 16;
@@ -81,7 +82,7 @@ export function roundedRectPoints(
 /** Per-instance optimization, never a global Phaser patch. Canvas retains its
  * native arcs; non-numeric and concave corner definitions retain Phaser's path. */
 export function battleCurves<T extends Phaser.GameObjects.Graphics>(g: T): T {
-  if (g.scene?.sys?.game?.renderer?.type !== 2) return g;
+  if (!drawnByWebgl(g)) return g;
   const rounded = g.fillRoundedRect;
   g.fillCircle = function (x, y, radius) {
     // The ellipse of the same points: one command (graphics-render.ts).

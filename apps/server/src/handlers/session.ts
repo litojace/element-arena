@@ -41,6 +41,8 @@ export interface SessionContext {
   joinChannel: (socket: Socket, arena: Arena) => void;
   detach: (session: Session, permanent?: boolean) => void;
   broadcast: (arena: Arena) => void;
+  /** A story stage that ended while its player was away: its result again. */
+  tellStoryResult: (arena: Arena) => void;
   accountSockets: (accountId: string) => Socket[];
   connectionLog: (event: string, details: Record<string, unknown>) => void;
   io: Server;
@@ -81,6 +83,7 @@ export function registerSessionHandlers(
     joinChannel,
     detach,
     broadcast,
+    tellStoryResult,
     accountSockets,
     connectionLog,
     io,
@@ -172,6 +175,8 @@ export function registerSessionHandlers(
     resume(arena);
     reply(cb, { ok: true, id: s.id, code: s.code, token: s.token });
     broadcast(arena);
+    // After the state: the game keeps a result for the room it is in.
+    tellStoryResult(arena);
   });
   socket.on("leave", (data: unknown, cb: unknown) => {
     let s = getSession(socket.id);

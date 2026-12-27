@@ -60,12 +60,14 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
-import { showRewardReveal, takeNewRewards } from "../reward-reveal";
+import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
+import { showPartyPrizes } from "../party/party-prizes";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
+import { bindResultsRest } from "./results-rest";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
 import { sayReady, syncOpening } from "./say-ready";
 
@@ -137,6 +139,7 @@ export function bindBattleHud(deps: Deps) {
   } = deps);
   bindMatchOverlays(deps, renderBattle);
   bindKnockoutPause(renderBattle);
+  bindResultsRest(syncBattleLoop);
 }
 
 /** The desktop footer: where this is, and what kind of match. */
@@ -493,7 +496,10 @@ export function renderBattle() {
         : HUD.ready,
     );
   }
-  touch.setPair(!!myId && prismCourt(state));
+  touch.setFight({
+    wholeCourt: !!state.raid,
+    pair: !!myId && prismCourt(state),
+  });
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,
@@ -534,7 +540,7 @@ export function renderBattle() {
           const champion = me.character;
           setTimeout(
             () =>
-              void showRewardReveal(fresh, champion, document.body, (r) =>
+              void queueRewardReveal(fresh, champion, document.body, (r) =>
                 accountsUI().wearLook(r.slot as RaidSlot, r.id),
               ),
             1800,
@@ -550,6 +556,10 @@ export function renderBattle() {
         auto: soloBriefing === state.code,
       },
     );
+    if (state.phase === "finished")
+      showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
+        accountsUI().wearLook(r.slot as RaidSlot, r.id),
+      );
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&

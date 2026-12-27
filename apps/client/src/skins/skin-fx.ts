@@ -12,6 +12,8 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { crowdBurst } from "./crowd-burst";
+import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
@@ -66,6 +68,8 @@ export interface FxParticle {
   grow?: number;
   /** Share of its life spent fading in, so it never pops into view. */
   fadeIn?: number;
+  /** Share of its life at full strength, before it fades out. */
+  hold?: number;
   /** Colour at the end of its life (a ramp from `color`). */
   to?: number;
   /** Sideways drift in pixels, a slow sway like ash or dust in the air. */
@@ -86,6 +90,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
@@ -132,11 +139,23 @@ export interface FxContext {
   /** This frame starts the round greeting, the victory, or the knockout. */
   greeting: boolean;
   celebrating: boolean;
+  /** Why a scene of the skin's own doesn't begin with this move, if it
+   *  doesn't (own-scene.ts). */
+  sceneOut?: SceneOut;
+  /** How large a scene of the skin's own is drawn, from the floor it stands
+   *  on: smaller where the stage has less room over it (scene-framing.ts).
+   *  Unset: its own size. */
+  sceneSize?: number;
+  /** How long the fight has been on, seconds; 0 or unset outside one. A scene
+   *  that began late leaves then. */
+  fighting?: number;
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
+  /** Low graphics: a scene's objects themselves, without their extras. */
+  plain?: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
   /**
@@ -159,12 +178,30 @@ export interface FxContext {
    */
   rings?: RingSink;
   /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
+  /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the
    * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /**
+   * How much of the wearer itself shows this frame, 0 to 1, for a moment
+   * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
+   * bar are not part of it. Not called: the wearer shows whole.
+   */
+  showWearer?: (seen: number) => void;
+  /** How much of its own name and bar shows this frame, 0 to 1, for a scene
+   *  that stands past them. Not called: they show whole. */
+  showPlate?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;
@@ -523,6 +560,7 @@ export function drawSkinFx(
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  crowdBurst(ctx, art);
   // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
   // even on a defeated frame, and draw nothing then.
   if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
@@ -713,15 +751,36 @@ export function drawFxParticle(
   return false;
 }
 
+/** How dark a puff is in its middle. */
+const PUFF_ALPHA = 0.35;
+/** A soft puff's discs, one in the other: together as dark as a flat one. */
+const SOFT_PUFF = { discs: 7, widest: 1.45, fadeIn: 0.15 };
+
+/** A puff with no edge, coming in as gently as it goes. */
+function softPuff(
+  g: Phaser.GameObjects.Graphics,
+  p: FxParticle & { age: number },
+  r: number,
+  fade: number,
+) {
+  const { discs, widest, fadeIn } = SOFT_PUFF;
+  const alpha = PUFF_ALPHA * fade * Math.min(1, p.age / fadeIn);
+  g.fillStyle(p.color, 1 - (1 - alpha) ** (1 / discs));
+  for (let i = 1; i <= discs; i++)
+    g.fillCircle(p.x, p.y, (r * widest * i) / discs);
+}
+
 /**
  * Draw any particle: the skin shapes above plus the rig's own (dot, bubble,
  * puff, pebble, spark, star). Shared by the rig and the Shop/Wardrobe live
- * thumbnails so both show exactly the same effect.
+ * thumbnails so both show exactly the same effect. `softPuffs`: seen close
+ * (AnimationPose.softPuffs).
  */
 export function drawAnyParticle(
   g: Phaser.GameObjects.Graphics,
   particle: FxParticle & { age: number },
   linearFade: number,
+  softPuffs = false,
 ) {
   // Over-life shaping: size, colour ramp, a fade-in, an eased fade-out and
   // a sway. Plain particles pass straight through.
@@ -731,7 +790,8 @@ export function drawAnyParticle(
     const k = Math.min(1, p.age / p.life);
     const inK = p.fadeIn ? Math.min(1, k / p.fadeIn) : 1;
     // Ease the fade-out: full for most of its life, then gone smoothly.
-    fade = inK * (1 - k * k);
+    const out = Math.max(0, k - (p.hold ?? 0)) / (1 - (p.hold ?? 0));
+    fade = inK * (1 - out * out);
     p = {
       ...p,
       size: p.size * (1 + ((p.grow ?? 1) - 1) * k),
@@ -753,9 +813,11 @@ export function drawAnyParticle(
     g.fillStyle(p.color, 0.85 * fade).fillCircle(p.x, p.y, s);
   else if (p.shape === "bubble")
     g.lineStyle(1.2, p.color, 0.8 * fade).strokeCircle(p.x, p.y, s);
-  else if (p.shape === "puff")
-    g.fillStyle(p.color, 0.35 * fade).fillCircle(p.x, p.y, s * (1 + p.age * 2));
-  else if (p.shape === "pebble")
+  else if (p.shape === "puff") {
+    const r = s * (1 + p.age * 2);
+    if (softPuffs) softPuff(g, p, r, fade);
+    else g.fillStyle(p.color, PUFF_ALPHA * fade).fillCircle(p.x, p.y, r);
+  } else if (p.shape === "pebble")
     g.fillStyle(p.color, fade)
       .fillTriangle(p.x - s, p.y, p.x, p.y - s * 0.8, p.x + s, p.y)
       .fillTriangle(p.x - s, p.y, p.x, p.y + s * 0.7, p.x + s, p.y);

@@ -5,7 +5,7 @@
  * A new chapter's stickers are entries here and in the shared catalogue.
  */
 import type { CharacterId } from "@arena/shared";
-import type { Mood } from "../../../creature-design";
+import { creatureSvgRenderer, type Mood } from "../../../creature-design";
 import { LATER_STICKER_ART } from "./art-chapters-5-7";
 import {
   championFigures,
@@ -105,10 +105,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-oops": {
-    poses: [{ champion: "glacelle", pose: "idle", at: 0.3, mood: "happy" }],
+    poses: [{ champion: "glacelle", pose: "idle", at: 0.9, mood: "happy" }],
     draw(c, [moth]) {
       // Whole: her body is small under so round a head.
-      champion(c, moth, { x: 122, top: 10, w: 172 });
+      champion(c, moth, { x: 122, top: 11, w: 165 });
       marks.drop(c, 206, 50, 21, 0.25);
     },
   },
@@ -152,9 +152,10 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c3-not-cute": {
-    poses: [{ champion: "duskveil", pose: "idle", at: 0.3, mood: "focus" }],
+    // Their lantern (their "tail" part) would show as a scrap at the hem.
+    partsOff: { champion: "duskveil", without: ["tail"], mood: "focus" },
     draw(c, [ghost]) {
-      champion(c, ghost, { x: 142, top: 18, w: 250, bust: 240 });
+      champion(c, ghost, { x: 117, top: 16, w: 344, bust: 239 });
       marks.vein(c, 208, 62, 22);
     },
   },
@@ -183,7 +184,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c4-surprise": {
     poses: [{ champion: "mystowl", pose: "idle", at: 0.3 }],
     draw(c, [owl]) {
-      champion(c, owl, { x: 122, top: 20, w: 214, bust: 240 });
+      champion(c, owl, { x: 122, top: 21.5, w: 214, bust: 240 });
       marks.bang(c, 218, 160, 66, 0.18);
     },
   },
@@ -305,3 +306,15 @@ export function championsShown() {
   }
   return shown;
 }
+
+/** Each of those champions' drawing in those moods, as the game has it now. */
+export const championDrawings = (): Record<string, string> =>
+  Object.fromEntries(
+    [...championsShown()].map(([id, { moods }]) => [
+      id,
+      [...moods]
+        .sort()
+        .map((m) => `${m}\0${creatureSvgRenderer(id, "down", m)()}\0`)
+        .join(""),
+    ]),
+  );

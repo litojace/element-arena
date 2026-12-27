@@ -12,11 +12,14 @@
 @import "./lobby-pet.css";
 @import "./lobby-party-bar.css";
 @import "./shop-stage.css";
+@import "./own-scene-mark.css";
+@import "./wide-stage.css";
 @import "./fit-places.css";
 @import "./roster-stage.css";
 @import "./shop-cart.css";
 @import "./settings.css";
 @import "./missions.css";
+@import "./party-wins.css";
 @import "./sheets.css";
 @import "./progress-screens.css";
 @import "./spire.css";
@@ -28,7 +31,10 @@
 @import "./plaza.css";
 @import "./title-supporter.css";
 @import "./plaza-album.css";
+@import "./plaza-pitch.css";
 @import "./plaza-lists.css";
+@import "./fish-book.css";
+@import "./catch-prize.css";
 @import "./chat.css";
 @import "./admin.css";
 @import "./dialogs.css";
@@ -68,6 +74,7 @@
 @import "./story-battle.css";
 @import "./story-opening.css";
 @import "./story-results.css";
+@import "./story-stamp.css";
 @import "./story-map.css";
 @import "./story-encore.css";
 @import "./story-stars.css";
@@ -75,5 +82,6 @@
 @import "./story-why.css";
 @import "./story-sofar.css";
 @import "./story-trail.css";
+@import "./story-chests.css";
 @import "./stickers.css";
 @import "./vietnamese.css";

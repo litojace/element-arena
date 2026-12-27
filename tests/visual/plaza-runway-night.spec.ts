@@ -3,7 +3,7 @@ import { openPlaza } from "./helpers";
 
 // At night the runway's spotlights light whoever stands in them: the body
 // is drawn again over the darkened scene, part way to daylight
-// (plaza-scene.ts drawSpotlightsNight). That second drawing must be the
+// (plaza-spotlights.ts drawSpotlightsNight). That second drawing must be the
 // very picture the body drew this frame, stamped once, whole:
 // - it used to be the upright sprite while the body was drawn on its parts
 //   rig (walking, breathing or posing), so a Runway Model posing on the

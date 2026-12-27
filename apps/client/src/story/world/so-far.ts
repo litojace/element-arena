@@ -8,11 +8,11 @@
 import type { StoryChapter } from "../../../../../packages/shared/src/story/types";
 import { t, translated } from "../../i18n";
 import { esc } from "../../ui/components";
-import { chapterTitle, noteOf } from "./region-words";
+import { stampMark } from "../chapter-stamp";
+import { chapterTitle } from "./region-words";
 import type { RegionCard } from "./world-model";
 
 export interface SoFar {
-  card: RegionCard;
   chapter: StoryChapter;
   lines: string[];
 }
@@ -30,7 +30,7 @@ export function soFar(
       const lines = ["one", "two"]
         .map((n) => say(`story.sofar.${chapter.id}.${n}`))
         .filter(Boolean);
-      return lines.length ? [{ card, chapter, lines }] : [];
+      return lines.length ? [{ chapter, lines }] : [];
     })
     .sort((a, b) => b.chapter.order - a.chapter.order);
 }
@@ -45,13 +45,11 @@ export function soFarPage(
   look: {
     /** Over a chapter's title ("Chapter 1 · Earth"). */
     kick: (chapter: StoryChapter) => string;
-    /** The chapter's note, as in the row over the page. */
-    color: (card: RegionCard) => string;
   },
 ) {
   const rows = told.map(
-    ({ card, chapter, lines }) =>
-      `<li data-sofar="${esc(chapter.id)}" style="--k:${look.color(card)}"><span class="wm-stamp is-got" aria-hidden="true"><b>${esc(noteOf(chapter.order))}</b></span><div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterTitle(chapter.order))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
+    ({ chapter, lines }) =>
+      `<li data-sofar="${esc(chapter.id)}"><span class="wm-sofar-stamp" aria-hidden="true">${stampMark(chapter.order, "earned", "wm-stamp")}</span><div><small class="wm-sub">${esc(look.kick(chapter))}</small><h4 class="wm-card-title">${esc(chapterTitle(chapter.order))}</h4>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div></li>`,
   );
   return `<ol class="wm-sofar">${rows.join("")}</ol>`;
 }

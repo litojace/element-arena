@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   SPREAD_ROWS,
   SPREAD_STEP,
+  heldPast,
   spreadPast,
 } from "../../apps/client/src/skins/effect-spread";
 import { EFFECT_SPREADS } from "../../apps/client/src/skins/effect-spreads";
 import {
+  measureOwnSpread,
   measureSpread,
+  ownScenes,
   wornEffects,
 } from "../../scripts/effect-spread/measure";
 
@@ -14,6 +17,10 @@ import {
 // (lobby/stage-aside.ts), so the table must match the drawings.
 const worn = (["entrance", "victory"] as const).flatMap((slot) =>
   wornEffects(slot).map((id) => [slot, id] as const),
+);
+/** What skins bring of their own (skins/own-scene.ts). */
+const own = (["entrance", "victory"] as const).flatMap((slot) =>
+  [...ownScenes(slot).keys()].map((id) => [slot, id] as const),
 );
 
 describe("effect spreads", () => {
@@ -26,8 +33,16 @@ describe("effect spreads", () => {
     30_000,
   );
 
-  it("lists only effects a fighter can wear", () => {
-    const ids: string[] = worn.map(([, id]) => id);
+  it.each(own)(
+    "%s %s is seen as far as its table says",
+    (slot, id) => {
+      expect(measureOwnSpread(slot, id)).toEqual(EFFECT_SPREADS[id]);
+    },
+    30_000,
+  );
+
+  it("lists only effects a fighter can wear or a skin brings", () => {
+    const ids: string[] = [...worn, ...own].map(([, id]) => id);
     expect(
       Object.keys(EFFECT_SPREADS).filter((id) => !ids.includes(id)),
     ).toEqual([]);
@@ -84,6 +99,26 @@ describe("spreadPast", () => {
       spreadPast(id, { side: "right", room, low, tall: Infinity });
     expect(past(floor)).toBeUndefined();
     expect(past(0)).toBeDefined();
+  });
+
+  it("counts only the moment a still version holds, all the while it shows", () => {
+    const beside = {
+        side: "right",
+        low: -Infinity,
+        tall: Infinity,
+      } as const,
+      steps = Array.from(
+        { length: Math.max(...right.map((row) => row.length)) },
+        (_, step) => Math.max(...right.map((row) => row[step] ?? 0)),
+      ),
+      top = steps.indexOf(Math.max(...steps)),
+      small = steps.indexOf(Math.min(...steps)),
+      // Between its smallest and its widest moment.
+      room = (steps[top] + steps[small]) / 2;
+    const held = (step: number) =>
+      heldPast(id, { ...beside, room }, { at: step * SPREAD_STEP, seconds: 2 });
+    expect(held(top)).toEqual({ from: 0, to: 2 });
+    expect(held(small)).toBeUndefined();
   });
 
   it("gives nothing for an effect that stays clear, or none", () => {

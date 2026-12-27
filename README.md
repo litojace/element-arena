@@ -67,12 +67,12 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 <td valign="top">
 <img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 50 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, Orb Ball (four bots in football kits play two against two; jump in and score at either end), a dash track, a pond with 52 fish to catch (and now and then a Void Shard on the hook), a photo spot, emotes, gift boxes and daily quests.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 5,500 coins each, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
+Hundreds of skins in five rarities, all for coins you can earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
 </td>
 </tr>
 <tr>
@@ -91,7 +91,7 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 <td valign="top">
 <img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row on the deck's glowing pad, the camera pulled back to show more of the deck and its portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the party chip (its icon, four faces and 4/4) in the bottom-left corner, the Play button in the bottom right and the Journey's star in the top-right corner.">
 <br><b>Friends, parties and dens</b><br>
-Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
+Party up with three friends in the leader's den, chat, or watch a friend's match live. Beat a raid or a Spire floor together for bonus coins every day, plus titles, a frame and a victory finale that only friends can earn. Eight dens to choose from. The chat's System tab brings notices and gifts from the team: tap Claim and they're yours.
 </td>
 <td valign="top">
 <img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu and the big 対戦 (Battle) button in Japanese, the Journey's star in the corner, with Pyranda and her Sproutling on the stage.">

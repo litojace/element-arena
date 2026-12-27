@@ -10,8 +10,11 @@ import { creatureSvgRenderer } from "../../../creature-design";
 import { poseKey, type PoseOrder } from "../../comic/comic-actors";
 import { ComicRigGame } from "../../comic/comic-rig-game";
 
-export type Pose = Pick<PoseOrder, "champion" | "pose" | "at"> &
-  Partial<Pick<PoseOrder, "facing" | "shell">> & { mood?: Mood };
+export type Pose = Pick<PoseOrder, "pose" | "at"> &
+  Partial<Pick<PoseOrder, "facing" | "shell">> & {
+    champion: CharacterId;
+    mood?: Mood;
+  };
 
 /** A figure's picture, and the box it fills in its own units. */
 export interface Figure {
@@ -27,11 +30,12 @@ const ZOOM = 4;
 /** Poses painted at once: the rig game's canvas stays under 4096 px. */
 const BATCH = 8;
 
-const order = (p: Pose): PoseOrder => ({
+const order = ({ champion, ...pose }: Pose): PoseOrder => ({
+  who: champion,
   skin: null,
   facing: "down",
   shell: false,
-  ...p,
+  ...pose,
 });
 
 /** Paint every pose; the pictures come back in the same order. */
@@ -45,7 +49,8 @@ export async function championFigures(poses: readonly Pose[]) {
       const still = stills.get(poseKey(o));
       if (!still)
         throw new Error(`champion-figure: no still for ${poseKey(o)}`);
-      const { canvas, box } = still;
+      // (All it drew, not the figure alone: the canvas is that size.)
+      const { canvas, picture: box } = still;
       out.push({
         picture: canvas,
         left: box.left,

@@ -1,7 +1,7 @@
 // The story's recorded sounds (sounds/sound-files.ts; owner, 21 Dec: the
 // story's sounds more real): every story cue names a recording that is
 // in the game, CC0 and credited, short, levelled to the recipe it stands in
-// for, and decoded at launch, so none is fetched when it is due.
+// for, and decoded before the screen that plays them shows.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import {

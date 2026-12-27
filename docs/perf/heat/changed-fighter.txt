@@ -1,0 +1,9 @@
+The Reveal's loading after a changed fighter: ms/loading shown/panel
+CHANGED awake (ms/loading shown/panel) cindrake 338/true/true, tidefin 304/true/true, auralynx 322/true/true, lumoth 351/true/true, mystowl 388/true/true, terradon 406/true/true, duskveil 386/true/true, coilemur 428/true/true
+CHANGED resting (ms/loading shown/panel) cindrake 337/true/true, tidefin 335/true/true, auralynx 361/true/true, lumoth 361/true/true, mystowl 393/true/true, terradon 396/true/true, duskveil 514/true/true, coilemur 405/true/true
+CHANGED awake (ms/loading shown/panel) pyranda 328/true/true, glacelle 323/true/true, halcyra 317/true/true, sunbara 362/true/true, astrabun 344/true/true, wombolder 376/true/true, shadopus 406/true/true, pangrove 388/true/true
+CHANGED resting (ms/loading shown/panel) pyranda 334/true/true, glacelle 336/true/true, halcyra 326/true/true, sunbara 352/true/true, astrabun 349/true/true, wombolder 354/true/true, shadopus 378/true/true, pangrove 395/true/true
+CHANGED resting (ms/loading shown/panel) pyranda 371/true/true, glacelle 346/true/true, halcyra 342/true/true, sunbara 379/true/true, astrabun 359/true/true, wombolder 388/true/true, shadopus 400/true/true, pangrove 427/true/true
+CHANGED awake (ms/loading shown/panel) pyranda 340/true/true, glacelle 350/true/true, halcyra 322/true/true, sunbara 350/true/true, astrabun 366/true/true, wombolder 379/true/true, shadopus 405/true/true, pangrove 435/true/true
+CHANGED resting (ms/loading shown/panel) cindrake 313/true/true, tidefin 336/true/true, auralynx 364/true/true, lumoth 345/true/true, mystowl 359/true/true, terradon 414/true/true, duskveil 413/true/true, coilemur 421/true/true
+CHANGED awake (ms/loading shown/panel) cindrake 341/true/true, tidefin 323/true/true, auralynx 384/true/true, lumoth 353/true/true, mystowl 362/true/true, terradon 432/true/true, duskveil 389/true/true, coilemur 424/true/true

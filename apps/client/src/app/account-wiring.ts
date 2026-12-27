@@ -240,7 +240,16 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         .then(() => {
           // A sign-out/auth switch cancels older attempts. Token refreshes keep
           // this attempt and connect with the latest token in socket.auth.
-          if (!replacedAccount && authConnectionAttempt === attempt)
+          // Not while connecting already: every start announces the login
+          // twice, and the second (onToken) connects before this wait ends.
+          // Another connect() then sends the CONNECT again, and when it comes
+          // after the first was accepted, Socket.IO closes the connection: a
+          // second of "Connection lost" as the game opens (24 Dec 2026).
+          if (
+            !replacedAccount &&
+            authConnectionAttempt === attempt &&
+            !socket.active
+          )
             socket.connect();
         })
         .catch(() => {

@@ -60,6 +60,28 @@ it("leaves a fighter who wears none, or a page that can't paint, as it is", asyn
   vi.useRealTimers();
 });
 
+it("holds the loading curtain for what a stage shows, not for what it may play", async () => {
+  const { stillScene, stillCosmeticsReady, withStillCosmetics } =
+    await inBrowser();
+  vi.useRealTimers();
+  const createElement = vi.fn(() => ({ getContext: () => null }));
+  vi.stubGlobal("document", { createElement, querySelector: () => ({}) });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const box = "-20 -40 240 250";
+  const scene = stillScene(
+    { slot: "entrance", id: "borealis-entrance" },
+    "voltkit",
+    box,
+  )!;
+  expect(scene.behind).toContain(`<svg viewBox="${box}" overflow="visible"`);
+  expect(scene.front).toContain("-front");
+  await stillCosmeticsReady();
+  expect(createElement).not.toHaveBeenCalled();
+  withStillCosmetics(SVG, { champion: "voltkit", aura: "borealis-aura" });
+  await stillCosmeticsReady();
+  expect(createElement).toHaveBeenCalled();
+});
+
 it("draws a skin's effects only on the champion it belongs to", () => {
   const skin = { skin: "voltkit-goldmend", stage: 3 };
   expect(hasStillCosmetics({ champion: "voltkit", skin })).toBe(true);

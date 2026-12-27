@@ -5,8 +5,10 @@ import {
   TAU,
   ease,
   hash,
+  shotOn,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -606,7 +608,7 @@ function fireHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   fx.burst({
@@ -625,7 +627,7 @@ function fireHit(
   });
   embers(fx, x, y, 6, color, 70);
   smoke(fx, x, y, 2, [8, 12]);
-  shot(fx.reduced ? 140 : 300, (k) => {
+  shot(fx.reduced ? 140 : 300, (k, x, y) => {
     fx.glow(x, y - 18, 46 * (1 - k * 0.4), color, 0.75 * (1 - k));
     fx.glow(x, y - 18, 16, HOT, Math.max(0, 1 - k * 2.5));
   });
@@ -637,19 +639,6 @@ const NUT_DARK = 0x3a1a0c;
 const NUT_BASE = 0xd9b48a;
 const RUST = 0xc4522a;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** A chestnut: glossy brown shell, pale base, pointed tip, glowing seams. */
 function chestnut(
   fx: Fx,

@@ -207,6 +207,13 @@ the server covers them:
     Shop, Ranks, Fighters, Profile, the Journey, Settings, the den
     picker), and while they open and close: a full panel leaves the den
     showing above and below it. No tap pauses it.
+  - Resting only the pieces a panel hides whole was tried and dropped
+    (25 Dec): it took nearly all of the den's work away under Settings
+    (GPU process 1,875 → 8 ms a second, on a software GPU: ratios only) but
+    a sixth under Fighters (1,530 → 1,250), where the bunting shows above
+    the panel. The bunting hangs 2 px inside Settings' edge, so each
+    piece's exact swing would have to be measured in the game: too much
+    code for two screens open briefly.
   - It pauses under a full-screen layer, which hides the Lobby whole:
     PLAY's mode screen and Rooms (`LOBBY_HIDERS` in `lobby-screen.ts`;
     the layer gets `is-away`, and `lobby-dens.css` pauses `.den-m` under

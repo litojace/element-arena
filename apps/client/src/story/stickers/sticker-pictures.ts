@@ -7,6 +7,7 @@
  * one this player may not see yet (secret-packs.ts), asked each time: they
  * can finish its chapter, or another player sign in, at any moment.
  */
+import { pictureReady } from "../../art/picture-ready";
 import { stickerShown } from "./secret-packs";
 
 const URLS = import.meta.glob<string>("./painted/*.webp", {
@@ -42,8 +43,7 @@ export function stickerPicture(id: string): HTMLImageElement | null {
   image.decoding = "async";
   image.src = url;
   pictures.set(id, image);
-  void image
-    .decode()
+  void pictureReady(image)
     .catch(() => {})
     .finally(() => settled.add(id));
   return image;
