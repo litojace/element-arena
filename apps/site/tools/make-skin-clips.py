@@ -38,6 +38,14 @@ FPS = 60
 # skin's effect in full (the victory's sign), the Classic look in the ready
 # stance its entrance ends on.
 POSTER_AT = {"victory": 1.0, "entrance": 2.6}
+# A Mythical's scene (the gold fan, the ring of blades) is whole later.
+MYTHICAL_POSTER_AT = 110 / FPS
+MYTHICALS = {
+    skin["id"]
+    for champion in json.loads((SITE / "data/champions.json").read_text())
+    for skin in champion["skins"]
+    if skin["rarity"] == "mythical"
+}
 # Shadopus is cloaked at 1.0 s of its victory, and back in full by 1.4 s.
 CHAMPION_POSTER_AT = {("shadopus", "victory"): 1.4}
 # Looks shown better at another moment, its frame counted along the loop. The
@@ -70,6 +78,8 @@ def poster_at(name: str, seg: dict) -> int:
     """The poster's frame, counted along the loop."""
     if name in POSTER_FRAME:
         return POSTER_FRAME[name]
+    if name in MYTHICALS:
+        return round(MYTHICAL_POSTER_AT * FPS)
     action = seg["action"]
     at = CHAMPION_POSTER_AT.get((name.split("-")[0], action), POSTER_AT[action])
     return min(seg["length"] - 1, round(at * FPS))

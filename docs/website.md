@@ -228,7 +228,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   recorder works out the thumbnail's square from the champion's own cut and
   how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
   Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
-  (`CHAMPION_POSTER_AT`). A Classic look's poster is a lively moment with its
+  (`CHAMPION_POSTER_AT`), and a Mythical's when its scene stands whole
+  (`MYTHICAL_POSTER_AT`). A Classic look's poster is a lively moment with its
   eyes open (`POSTER_FRAME` in `make-skin-clips.py`; `--posters` cuts the
   posters again from the recorded frames, without the loops).
 - **All 97 recorded again on 26 Dec for 2.0**, from its bodies, costumes and
