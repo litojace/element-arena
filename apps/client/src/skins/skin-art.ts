@@ -1705,7 +1705,7 @@ export const SKIN_ART: Record<string, SkinArt> = {
       mid: "#3a4a8a",
       dark: "#0e1430",
       glow: "#ffe9a3",
-      accent: "#ffe9a3",
+      accent: "#5a6fe0",
     },
   },
   "astrabun-sakura-mochi": {
