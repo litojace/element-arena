@@ -18,8 +18,8 @@ export type Actor = {
   falls?: true;
 };
 export type Fight = {
-  /** Who fights whom: a raid boss, or two sides on a court. */
-  on: { boss: string; cue: BossCue } | { arena: string };
+  /** Who fights whom: a raid boss, or two sides on a court, or each for itself. */
+  on: { boss: string; cue: BossCue } | { arena: string; ffa?: true };
   /** The first is the one the shot is about, or whom the boss goes for. */
   actors: Actor[];
   seconds: number;
@@ -56,9 +56,10 @@ export function scripted(fight: Fight): Scene {
         ? { kind: "raid", boss: on.boss, ...cast }
         : {
             kind: "pvp",
-            mode: "teams",
             arena: on.arena,
-            sides: actors.map((a) => a.side ?? 0),
+            ...(on.ffa
+              ? { mode: "ffa" }
+              : { mode: "teams", sides: actors.map((a) => a.side ?? 0) }),
             ...cast,
           },
     boss: "boss" in on ? on.cue : undefined,

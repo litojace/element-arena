@@ -12,6 +12,7 @@ const SNAP = {
     { kind: "dash" },
     { kind: "hit", source: "raid-boss", abilityId: "tremor" },
     { kind: "raid-impact" },
+    { kind: "hazard", abilityId: "hazard-wind" },
   ],
   zones: [
     { owner: "me", abilityId: "full-moon" },
@@ -23,7 +24,7 @@ const SNAP = {
 describe("a fight as a Reel hears it", () => {
   const [heard] = quiet([SNAP], SCENES["roster-duel"]);
 
-  it("keeps the scene's own move and its boss, and drops the rest", () => {
+  it("keeps the scene's own move and its boss, and drops the rest and the court's wind", () => {
     expect(heard.events).toEqual([0, 1, 5, 6].map((i) => SNAP.events[i]));
     expect(heard.zones).toEqual([SNAP.zones[0]]);
     expect(heard.projectiles).toEqual([]);
@@ -31,7 +32,7 @@ describe("a fight as a Reel hears it", () => {
 
   it("leaves the filmed snapshot, and its clock, as they were", () => {
     expect(heard.time).toBe(1);
-    expect(SNAP.events).toHaveLength(7);
+    expect(SNAP.events).toHaveLength(8);
   });
 
   it("keeps what a script casts, and the dash it asks for", () => {

@@ -68,7 +68,7 @@ export const REELS: Record<string, Reel> = {
       {
         film: "roster-brawl",
         from: 0,
-        seconds: beats(6 + PARADE, 10 + PARADE),
+        seconds: beats(6 + PARADE, 14 + PARADE),
         cut: true,
         sound: 0,
       },

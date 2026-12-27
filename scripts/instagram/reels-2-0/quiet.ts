@@ -1,8 +1,9 @@
 /**
  * A fight as a Reel hears it (README.md here): the snapshots the picture was
  * filmed from, without what the fighters do on the side (basics, skills and
- * dashes the scene doesn't ask for), so its own moves and its boss sound alone,
- * on their frames.
+ * dashes the scene doesn't ask for) and without the court's winds and pools,
+ * which go off out of the picture, so its own moves and its boss sound alone, on
+ * their frames.
  */
 import {
   CHARACTERS,
@@ -55,9 +56,10 @@ export function quiet<S extends Heard>(snaps: S[], scene: Scene): S[] {
   };
   return snaps.map((snap) => ({
     ...snap,
-    events: snap.events.filter((e) =>
-      e.kind === "dash" ? dash.has(e.owner ?? "") : heard(e),
-    ),
+    events: snap.events.filter((e) => {
+      if (e.kind === "hazard") return false;
+      return e.kind === "dash" ? dash.has(e.owner ?? "") : heard(e);
+    }),
     zones: snap.zones.filter(heard),
     projectiles: snap.projectiles.filter(heard),
   }));
