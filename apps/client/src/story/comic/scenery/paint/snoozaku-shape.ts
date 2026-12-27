@@ -14,12 +14,8 @@ const DARK = hex("#281c4d");
 /** How much of the drawing the dusk hides. */
 const HIDES = 0.92;
 
-/**
- * Its brow under the cap's fur, in the picture's pixels: an ellipse's middle,
- * half sizes and tilt. The drawing has only the fur's shade there, and the
- * page must not show through it.
- */
-const BROW = { x: 348, y: 256, rx: 90, ry: 26, tilt: -0.29 };
+/** Its dream clouds: loose shapes beside a figure all in one dark. */
+const CLOUDS = /^cloud_/;
 
 const SIZE = { w: 552, h: 600 } as const;
 
@@ -32,13 +28,8 @@ export const SNOOZAKU_SHAPE_SET: ScenerySet = {
         drawKeeper(
           c,
           { id: "somnara", pose: {}, facing: 1 },
-          { x: SIZE.w / 2 + 8, y: 566, scale: 2 },
+          { x: SIZE.w / 2 + 8, y: 536, scale: 2, without: CLOUDS },
         );
-        c.globalCompositeOperation = "destination-over";
-        c.fillStyle = css(DUSK);
-        c.beginPath();
-        c.ellipse(BROW.x, BROW.y, BROW.rx, BROW.ry, BROW.tilt, 0, Math.PI * 2);
-        c.fill();
         c.globalCompositeOperation = "source-atop";
         c.globalAlpha = HIDES;
         const dusk = c.createLinearGradient(0, 0, 0, SIZE.h);
