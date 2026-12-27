@@ -448,6 +448,9 @@ export class FighterRig {
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
+  private readonly layerKeys: Partial<
+    Record<Facing, Partial<Record<Part, string>>>
+  > = {};
   private raised: RaisedArms = { armL: false, armR: false };
   /** The parts with nothing to draw as they are shown now. */
   private readonly empty = new Set<Part>();
@@ -559,8 +562,18 @@ export class FighterRig {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
-    const key = rigKey(this.character, dir, part, this.layersSuffix);
+    const key = this.layerKey(dir, part);
     return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Its key, written once: a fight asks for every part in every frame. */
+  private layerKey(dir: Facing, part: Part) {
+    const keys = (this.layerKeys[dir] ??= {});
+    return (keys[part] ??= rigKey(
+      this.character,
+      dir,
+      part,
+      this.layersSuffix,
+    ));
   }
   /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
   private isEmpty(dir: Facing, part: Part) {
