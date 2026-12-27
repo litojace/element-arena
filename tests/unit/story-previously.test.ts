@@ -42,7 +42,7 @@ describe('"Previously"', () => {
     // Each figure with its last face, at its place.
     expect(still.actors.map((a) => [a.who, a.mood, a.spot])).toEqual([
       ["plod", undefined, read.actors[0].spot],
-      ["wombolder", undefined, read.actors[1].spot],
+      ["wombolder", "listening", read.actors[1].spot],
     ]);
   });
 

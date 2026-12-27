@@ -1,4 +1,5 @@
 /** Chapter 2 after its second stage (T2): panel 5, Tidefin comes back. */
+import { wearing } from "./wearing";
 import { onSandPastDock, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, ComicPanel, ComicProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
@@ -102,8 +103,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "happy",
             turns: [{ at: 2300, facing: "left" }],
+            moods: [{ at: 2500, mood: "happy" }],
             begins: { x: -14, up: -3 },
             legs: [{ at: 1100, ms: 1100, to: { x: 0, up: 0 }, gait: "run" }],
             has: ORDER_ON_CHEST,
@@ -118,6 +119,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "right",
             tag: true,
+            mood: "gentle",
             spot: { x: 15, bottom: ON_THE_PLANKS, height: 33 },
           },
           {
@@ -132,8 +134,9 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             who: "glacelle",
             pose: "idle",
             facing: "left",
-            mood: "happy",
             turns: [{ at: 1500, facing: "right" }],
+            mood: "gentle",
+            moods: [{ at: 2700, mood: "normal" }],
             spot: { x: 50, bottom: ON_THE_PLANKS, height: 36 },
           },
         ],
@@ -212,11 +215,11 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             who: "tidefin",
             pose: "idle",
             facing: "left",
-            mood: "happy",
-            moods: [{ at: 2700, mood: "hurt" }],
             begins: { x: 34 },
             legs: [{ at: 0, ms: 2700, to: { x: 0 }, gait: "run" }],
             turns: [{ at: 2750, facing: "right" }],
+            mood: "happy",
+            moods: [{ at: 2700, mood: "surprised" }],
             has: ORDER_ON_CHEST,
             spot: { x: 41, bottom: FAR_OUT, height: 19 },
           },
@@ -264,7 +267,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             has: ORDER_ON_CHEST,
             spot: { x: 38, bottom: ROW.wreck, height: 34 },
           },
-          ...WATCHING,
+          ...wearing(WATCHING, { you: { mood: "worried" } }),
         ],
       },
     ],
@@ -278,8 +281,14 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
         ms: 3300,
         cues: [{ at: 100, cue: "trickle", volume: 0.8 }],
         actors: [
-          { ...BACK_ALREADY, turns: [{ at: 900, facing: "right" }] },
-          ...WATCHING,
+          {
+            ...BACK_ALREADY,
+            turns: [{ at: 900, facing: "right" }],
+            mood: "ashamed",
+            moods: [{ at: 2300, mood: "surprised" }],
+            gazes: [{ at: 2300, gaze: "down" }],
+          },
+          ...wearing(WATCHING, { you: { mood: "listening" } }),
         ],
         bubbles: [
           {
@@ -314,10 +323,13 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
           {
             ...BACK_ALREADY,
             facing: "right",
-            moods: [{ at: 400, mood: "focus" }],
             turns: [{ at: 300, facing: "left" }],
+            mood: "ashamed",
+            moods: [{ at: 400, mood: "determined" }],
           },
-          ...WATCHING,
+          ...wearing(WATCHING, {
+            you: { mood: "normal", moods: [{ at: 900, mood: "gentle" }] },
+          }),
         ],
         bubbles: [
           {
@@ -368,7 +380,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "focus",
+            mood: "determined",
+            moods: [{ at: 3100, mood: "listening" }],
             beats: [{ at: 1500, pose: "blink" }],
             has: ORDER_ON_CHEST,
             spot: { x: 33, bottom: ROW.wreck, height: 34 },
@@ -378,6 +391,8 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "left",
             tag: true,
+            mood: "gentle",
+            moods: [{ at: 2900, mood: "worried" }],
             turns: [{ at: 2900, facing: "right" }],
             spot: { x: 47, bottom: ROW.wreck, height: 32 },
           },
@@ -386,6 +401,7 @@ export const CHAPTER_2_WRECK = chapter2("wreck", { after: "c2-t2" }, [
             pose: "idle",
             facing: "left",
             turns: [{ at: 2300, facing: "right" }],
+            moods: [{ at: 2300, mood: "worried" }],
             spot: { x: 64, bottom: ROW.wreck, height: 38 },
           },
         ],
