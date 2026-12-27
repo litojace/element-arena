@@ -71,9 +71,19 @@ export type PlazaScene = {
         /** After the goal, from `at` (s): in on whoever cheers. */
         cheer?: { at: number; on: Place; zoom: number };
       }
-    | { moves: CameraMove[]; watchedFrom: Place };
+    | {
+        moves: CameraMove[];
+        watchedFrom: Place;
+        /** The picture as the film opens, on its way from another take. */
+        enters?: { at: Place; speed: Place };
+      };
   /** The ball where the shot's warm-up starts, instead of the middle. */
   ball?: Place;
+  /** The last frame it is still held there (else -3, 0.1 s before the film;
+   *  the one who plays sets off then too). */
+  heldTill?: number;
+  /** Where it lies till that frame, if not there: out of the picture. */
+  waits?: Place;
   /** …and its speed then (px/s): a pass or a clearance on its way. */
   roll?: Place;
   /** Where the pitch's bots stand as the shot starts, as in a match a moment

@@ -22,6 +22,11 @@ export class Eased {
     /** Settles in about three of these (s). */
     private ease = EASE,
   ) {}
+  /** Already on its way: here, and this fast (px/s). */
+  enter(at: number, speed: number) {
+    this.at = at;
+    this.speed = speed;
+  }
   to(goal: number, dt: number) {
     const w = 2 / this.ease,
       x = w * dt,

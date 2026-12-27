@@ -50,6 +50,13 @@ const FILMED: Patches = {
       "drawnFace(b.shown, window.__plazaFace?.(b.id) ?? b.face,",
       "the side our champions look to",
     ],
+    // ...and the ball and the bots where they are then too, not a network trip
+    // on: it met our champions' feet about 0.3 s before it hit them.
+    [
+      "orbBall.news(s, net.lag)",
+      "orbBall.news(s, window.__plazaNow ? 0 : net.lag)",
+      "the ball, drawn now",
+    ],
     // The GOAL! sign keeps to the screen free of HUD. The film's screen is
     // the page's middle (PART) with no HUD but Instagram's own top row.
     [

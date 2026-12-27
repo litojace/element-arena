@@ -12,7 +12,13 @@ export class MoveCamera {
   private x?: Eased;
   private y?: Eased;
   private zoom?: Eased;
-  constructor(private moves: CameraMove[]) {}
+  private entered = false;
+  constructor(
+    private moves: CameraMove[],
+    /** Where it is as the film opens, and how fast it goes, for a take that
+     *  goes on from another's picture. */
+    private enters?: { at: Place; speed: Place },
+  ) {}
   look(
     t: number,
     dt: number,
@@ -31,6 +37,13 @@ export class MoveCamera {
     this.x ??= new Eased(want[0], EASE);
     this.y ??= new Eased(want[1], EASE);
     this.zoom ??= new Eased(zoom, EASE);
+    if (this.enters && !this.entered && t > -1e-6) {
+      this.entered = true;
+      const { at, speed } = this.enters;
+      this.x.enter(at[0], speed[0]);
+      this.y.enter(at[1], speed[1]);
+      return { over: at, zoom: this.zoom.to(zoom, dt) };
+    }
     return {
       over: [this.x.to(want[0], dt), this.y.to(want[1], dt)] as Place,
       zoom: this.zoom.to(zoom, dt),

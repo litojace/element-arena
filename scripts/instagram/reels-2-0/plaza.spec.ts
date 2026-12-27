@@ -47,6 +47,15 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         await page.evaluate((t) => ((window as any).__filmT = t), f / FPS);
         return frame(page, f / FPS, 1 / FPS);
       };
+      const hold = async (f: number) => {
+        const till = scene.heldTill ?? -3;
+        if (!scene.ball || f > till) return;
+        const { waits } = scene;
+        await layTheBall(
+          page,
+          waits && f < till ? { ...scene, ball: waits, roll: [0, 0] } : scene,
+        );
+      };
       const told = (on: boolean) =>
         page.evaluate((on) => ((window as any).__quiet = !on), on);
       await told(false);
@@ -54,7 +63,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         // An Orb Ball take is held as it is laid until 0.1 s before the
         // film, so the picture has settled on it: the page glides the ball
         // and the bots to where they are told to be.
-        if (scene.ball && f <= -3) await layTheBall(page, scene);
+        await hold(f);
         if (f === -3) await told(true);
         await live(f);
         await step(page);
@@ -65,7 +74,10 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         page,
         stills ? null : `${OUT}/raw/${name}.mp4`,
         Math.round(scene.seconds * FPS),
-        async (_, f) => void (await live(f)),
+        async (_, f) => {
+          await hold(f);
+          await live(f);
+        },
         async (_, f) => {
           if (stills && f % stills === 0)
             await page.screenshot({

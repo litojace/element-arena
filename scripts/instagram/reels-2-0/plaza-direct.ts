@@ -223,7 +223,7 @@ export function director({
       );
   /** Our Orb Ball player's next move, and the picture. */
   const orbNow = (t: number, dt: number, now: Now) => {
-    if (!orbPlayer || !orbDeed || !player || !camera) return null;
+    if (!orbPlayer || !orbDeed || !player) return null;
     const b = now.bodies[orbPlayer.id],
       me: Place = [b.x, b.y],
       ball: Place = [now.ball.x, now.ball.y],
@@ -231,11 +231,13 @@ export function director({
       at = t - orbDeed.at;
     return {
       ...player.step({ t: at, me, ball, mine }),
-      ...camera.look(at, dt, me, ball, mine, now.viewW),
+      // (None where the scene moves its own camera.)
+      ...(camera ? camera.look(at, dt, me, ball, mine, now.viewW) : {}),
     };
   };
 
-  const moving = "moves" in look ? new MoveCamera(look.moves) : null;
+  const moving =
+    "moves" in look ? new MoveCamera(look.moves, look.enters) : null;
 
   return {
     async frame(page: Page, t: number, dt: number) {

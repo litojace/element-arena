@@ -15,6 +15,9 @@ export interface OrbPlan {
   pace: number;
   /** Each shot: where at, and after how long with the ball (s). */
   shots: { aim: P; carry: number }[];
+  /** Has had enough: only walks there, this slowly (of full speed), whatever
+   *  the ball does. */
+  trudge?: { to: P; pace: number };
 }
 export interface OrbSeen {
   t: number;
@@ -57,6 +60,15 @@ export class OrbPlayer {
     this.was = me;
     const most = TURNS * Math.max(0, t - this.then);
     this.then = t;
+    const { trudge } = this.plan;
+    if (trudge) {
+      const dx = trudge.to[0] - me[0],
+        dy = trudge.to[1] - me[1],
+        d = Math.hypot(dx, dy);
+      if (t < this.plan.go || d < 8) return still;
+      const k = trudge.pace / d;
+      return { stick: [dx * k, dy * k], kick: null };
+    }
     if (t < this.plan.go || this.done) return still;
     const kicked = this.kicks.at(-1);
     if (kicked !== undefined && !this.stopped) {

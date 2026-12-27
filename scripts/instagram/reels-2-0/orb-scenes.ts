@@ -147,4 +147,187 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       },
     ],
   },
+  // The story LEAD and the owner asked for (26 Dec: "hay hơn nữa thì duyệt"),
+  // in three takes found with tools/orb-tale-search.ts. First: a bot's shot
+  // is in the air; Mystowl steps into it on the line (0.6 s; without it, a
+  // goal) and is off up the pitch with the ball. 24 of 24 nudges.
+  "orb-save": {
+    seconds: 4.4,
+    warm: 2,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2311, 1026],
+    roll: [-589, -169],
+    score: [0, 0],
+    bots: {
+      keeper0: [2059, 857],
+      field0: [2271, 805],
+      keeper1: [2544, 931],
+      field1: [2359, 1027],
+    },
+    look: {
+      ball: [0, 10],
+      watchedFrom: [1790 + 430, 900],
+      closer: 1.1,
+      wide: { until: 2, zoom: 0.74 },
+    },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2013, 981],
+        deeds: [
+          {
+            at: -0.1,
+            orb: {
+              go: 0.46,
+              pace: 0.78,
+              shots: [{ aim: [2610, 922], carry: 99 }],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  // Then everything at the other goal, and nothing goes in: shots at 0.6,
+  // 1.45, 3.05 and 3.7 s. 23 of 24 nudges.
+  "orb-tries": {
+    seconds: 5.2,
+    warm: 2,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2347, 857],
+    roll: [108, -14],
+    score: [0, 0],
+    bots: {
+      keeper0: [2016, 908],
+      field0: [2156, 729],
+      keeper1: [2544, 934],
+      field1: [2284, 983],
+    },
+    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2298, 825],
+        deeds: [
+          {
+            at: -0.1,
+            orb: {
+              go: 0.1,
+              pace: 0.84,
+              shots: [
+                { aim: [2610, 861], carry: 0.3 },
+                { aim: [2610, 852], carry: 0.3 },
+                { aim: [2610, 945], carry: 0.5 },
+                { aim: [2610, 865], carry: 0.2 },
+                { aim: [2610, 888], carry: 0.2 },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  // Fed up, it walks home without looking, the game left behind; at 2.9 s it
+  // is where "orb-home" starts, alone in the same close picture, and the two
+  // are cut as one (tools/orb-walk-search.ts).
+  "orb-walk": {
+    seconds: 3.4,
+    warm: 2,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    ball: [2469, 673],
+    roll: [-11, -38],
+    score: [0, 0],
+    bots: {
+      keeper0: [2016, 943],
+      field0: [2455, 779],
+      keeper1: [2544, 857],
+      field1: [2524, 884],
+    },
+    look: {
+      watchedFrom: [1790 + 430, 900],
+      moves: [{ at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 }],
+    },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        from: [2465, 941],
+        deeds: [
+          {
+            at: -0.1,
+            orb: {
+              go: 0,
+              pace: 0.5,
+              shots: [{ aim: [1950, 900], carry: 99 }],
+              trudge: { to: [1990, 852], pace: 0.46 },
+            },
+          },
+        ],
+      },
+    ],
+  },
+  // And a ball booted out of the other end hits it in the back (0.3 s) and
+  // rolls in off it (1.1 s): its own goal by the pitch's rules, in the net it
+  // saved. 20 of 24 nudges.
+  "orb-home": {
+    seconds: 5.6,
+    warm: 2,
+    tod: 0.42,
+    seed: 3,
+    pitch: true,
+    bubbles: true,
+    // It comes from behind them, from out of the picture on the right.
+    heldTill: 2,
+    waits: [2560, 903],
+    ball: [2346, 901],
+    roll: [-591, 5],
+    score: [0, 0],
+    bots: {
+      keeper0: [2016, 943],
+      field0: [2410, 1109],
+      keeper1: [2544, 873],
+      field1: [2453, 1072],
+    },
+    look: {
+      watchedFrom: [1790 + 430, 900],
+      moves: [
+        { at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 },
+        // Out, to see where the ball goes; in again on whoever scored.
+        { at: 0.4, on: [2085, 885], zoom: 0.95 },
+        { at: 2.3, on: [2095, 900], zoom: 1.35 },
+      ],
+      // On from the walk's frame 81, at its speed.
+      enters: { at: [2204.7, 892.2], speed: [-108.5, -20.3] },
+    },
+    people: [
+      {
+        id: "Zap",
+        character: "mystowl",
+        // On their way since 5 frames before the ball: at [2155, 883] by then.
+        from: [2173.1, 886.4],
+        deeds: [
+          {
+            at: -0.1,
+            orb: {
+              go: 0,
+              pace: 0.5,
+              shots: [{ aim: [1950, 900], carry: 99 }],
+              trudge: { to: [1990, 852], pace: 0.46 },
+            },
+          },
+          // It stops, turns to us, and only then gets it.
+          { at: 1.5, walk: [2098, 935] },
+          { at: 2.9, jump: true },
+          { at: 3.6, emote: "💃" },
+        ],
+      },
+    ],
+  },
 };

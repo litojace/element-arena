@@ -39,6 +39,14 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 712,
     colour: token("--pz-act"),
   },
+  // The shot is in the air, and stopped on the line half a second in.
+  "orb-tale": {
+    film: "orb-save",
+    name: "Orb Ball",
+    line: ["4 bots, 2 goals.", "Jump in anytime."],
+    focus: 712,
+    colour: token("--pz-act"),
+  },
   "shower-9jan": {
     film: "shower-open",
     name: "Orb Shower",
