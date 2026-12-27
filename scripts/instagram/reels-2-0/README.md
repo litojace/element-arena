@@ -29,6 +29,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                                      |
 | `tools/last-standing*.ts`                             | which seconds of a round are worth a film, and looks for them in thousands of real rounds of four bots                         |
 | `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                                 |
+| `dream.ts`                                            | Snoozaku's code: whose picture it is in, and when it is called                                                                 |
 | `round.ts`                                            | a real round of the game's bots, joined partway and seen from one seat                                                         |
 | `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                                              |
 | `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                                 |
@@ -60,6 +61,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                                 |
 | `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time                            |
 | `retake.ts`, `changed.ts`, `covers.ts`                | films a finished Reel again from its kept fights; its cover                                                                    |
+| `keep.ts`, `kept.ts`                                  | saves a finished Reel's fights and sound for that                                                                              |
 | `stories.ts`                                          | the story picture for the day after each Reel: another frame, another line                                                     |
 | `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                                              |
 
@@ -283,8 +285,9 @@ ffmpeg -ss 2.9 -i reels-2-0/raw/pyranda-cover.mp4 -i reels-2-0/words/3-pyranda-l
 When the game draws one fighter anew, a finished Reel is filmed again, never cast
 again: `OUT/dumps/` holds every snapshot of its fights, so the fight, its pace
 and its camera are the same. The kept fights and the approved sound track are in
-`kept-fights/<reel>/` on `claude/instagram-2-0-reels-pictures`, packed. Unpack
-them into `OUT/dumps/` and `OUT/sound/`, then:
+`kept-fights/<reel>/` on `claude/instagram-2-0-reels-pictures`, packed:
+`keep.ts <reel> <film.mp4> <folder>` saves them for each version the owner
+approves, as nobody else has a copy. Unpack them into `OUT/dumps/` and `OUT/sound/`, then:
 
 ```bash
 npx tsx scripts/instagram/reels-2-0/retake.ts cragmuff mochi

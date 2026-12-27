@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { changedIn } from "../../scripts/instagram/reels-2-0/changed";
 import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
+import { fightsOf } from "../../scripts/instagram/reels-2-0/kept";
 import { soundsOf } from "../../scripts/instagram/reels-2-0/mix";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
@@ -15,6 +16,14 @@ test("a Reel's sounds are its song, its fights and what its moments play", () =>
     "go",
     "knockout",
   ]);
+});
+
+// Only what is saved can be filmed again once the machine is gone.
+test("a Reel's fights are those it shows and its cover's, each once", () => {
+  expect(fightsOf("cragmuff")).toEqual(["cragmuff-pillars", "cragmuff-cover"]);
+  // Its opening's window and its line-up are no fights.
+  expect(fightsOf("1-roster")).toEqual(["roster-last"]);
+  expect(() => fightsOf("7-none")).toThrow('no Reel "7-none"');
 });
 
 test("every cover is a frame its fight has, of a Reel with a first line", () => {

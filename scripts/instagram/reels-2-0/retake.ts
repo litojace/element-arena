@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, renameSync } from "node:fs";
 import { changedIn } from "./changed";
 import { COVERS, makeCover } from "./covers";
+import { fightsOf } from "./kept";
 import { soundsOf } from "./mix";
 import { OUT } from "./plan";
 import { SCENES } from "./scenes";
@@ -51,9 +52,7 @@ function layUnder(film: string, track: string) {
 
 const shown = reel.shots.map(({ film }) => film);
 const cover = COVERS[name]?.film;
-const fights = [...new Set(cover ? [...shown, cover] : shown)].filter(
-  (film) => SCENES[film],
-);
+const fights = fightsOf(name);
 if (!fights.length) throw new Error(`retake: ${name} has no fight to film`);
 const redrawn = changedIn(
   changed.split(",").filter(Boolean),
