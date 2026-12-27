@@ -37,3 +37,4 @@ spire c1:
 raid c1
  size 1 112 won 112 downs/run 0.01 secs 181
  size 4 112 won 108 downs/run 0.45 secs 117
+story done
