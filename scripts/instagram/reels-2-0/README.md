@@ -29,6 +29,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                                      |
 | `tools/last-standing*.ts`                             | which seconds of a round are worth a film, and looks for them in thousands of real rounds of four bots                         |
 | `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                                 |
+| `round.ts`                                            | a real round of the game's bots, joined partway and seen from one seat                                                         |
 | `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                                              |
 | `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                                 |
 | `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                                         |
@@ -58,6 +59,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                                 |
 | `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time                            |
 | `retake.ts`, `changed.ts`, `covers.ts`                | films a finished Reel again from its kept fights; its cover                                                                    |
+| `stories.ts`                                          | the story picture for the day after each Reel: another frame, another line                                                     |
 | `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                                              |
 
 `openFight`, the words' look and the sound tools are Reel 30's

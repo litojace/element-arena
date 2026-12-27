@@ -4,6 +4,7 @@ import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
 import { soundsOf } from "../../scripts/instagram/reels-2-0/mix";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
+import { STORIES } from "../../scripts/instagram/reels-2-0/stories";
 import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
 
 // A retake that lacked "go" and "knockout" stopped after 20 minutes of filming.
@@ -21,6 +22,14 @@ test("every cover is a frame its fight has, of a Reel with a first line", () => 
     expect(SCENES[film], film).toBeDefined();
     expect(frame / FPS, reel).toBeLessThan(SCENES[film].seconds);
     expect(EDITS[reel].lines.length, reel).toBeGreaterThan(0);
+  }
+});
+
+test("a Reel's story is another picture than its cover, with another line", () => {
+  for (const [reel, { film, frame, line }] of Object.entries(STORIES)) {
+    const cover = COVERS[reel];
+    expect([film, frame], reel).not.toEqual([cover?.film, cover?.frame]);
+    expect(line, reel).not.toBe(EDITS[reel].lines[0].text);
   }
 });
 
