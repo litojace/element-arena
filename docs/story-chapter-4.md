@@ -46,7 +46,7 @@ from the raid's own drawing): paint it again if Prismell's drawing changes.
 
 ## Where its comics stop
 
-Eleven stops, 69 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
+Eleven stops, 70 pages: the opening; after T1 (roof), T2 (field), T4 (`ch4.captain`),
 T5 (dome), T6 (bridge) and T7 (Nest); before and after S1 (edge); after T8
 the morning and the evening. The evening's hunt, the pages round the mortar,
 is in `chapter-4-table.ts`; the opening's dock is in `chapter-4-dock.ts`, and
@@ -87,6 +87,12 @@ to 70% (23 Dec 2026). At full health it won 79% of T4, 28% of T5, 43% of T6,
 
 The hardest hit is the most any one hit took of a full bar, in all of those
 games; T2 and T8 have their own tables below.
+
+Measured again on 26 Dec 2026, joined with `main` at 2a12311f2e, after #1796 and
+#1801 changed how some champions' skills warn. No health needed changing. The
+human-like bot's Encores, 432 games each: T1 56%, T2 61%, T4 65%, T5 56%, T6 62%,
+T7 61%, S1 63%, T8 70% (340 s). Hard's, 216 each: 53, 65, 69, 49, 82, 50 and 59%
+(T8 not run). Normal on the trail, 216 each, moved by 3 points at most.
 
 T6's third star is to win without an ultimate, which bots never try: their 0%
 says nothing about it. T7's bots never guard the mortar.

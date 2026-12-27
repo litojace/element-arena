@@ -32,9 +32,8 @@ const looking: ComicActor = {
   spot: { x: 61.7, bottom: 44.4, height: 25 },
 };
 const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
+/** The whole dome, you and Nebula on the floor. */
 const AT_THE_STAND = { x: 1, y: 0, zoom: 1.06 };
-/** Nearer, the telescope coming in from the left, under the narrator's words. */
-const AT_THE_EYE = { x: -21.5, y: 19, zoom: 1.44 };
 
 export const CHAPTER_4_DOME: Comic = {
   id: "ch4.dome",
@@ -44,25 +43,39 @@ export const CHAPTER_4_DOME: Comic = {
   title: "story.ch4.dome.title",
   pages: [
     {
-      // From the Professor, asleep on its cushion, up the telescope to
-      // Astrabun on the stand, its eye to it; it goes still.
+      // The Professor, asleep on its cushion, and you beside it. The caption
+      // says who sleeps, so the shot stays on them.
+      id: "nebula-slept",
+      panels: [
+        {
+          ...atTheTelescope,
+          ms: 3400,
+          camera: {
+            from: { x: 46, y: -46, zoom: 2 },
+            to: { x: 42, y: -42, zoom: 1.9 },
+            ms: 3400,
+          },
+          actors: [nebula, you, looking],
+          caption: "story.ch4.dome.nebulaSlept",
+          captionAt: 200,
+        },
+      ],
+    },
+    {
+      // The whole dome: Astrabun on the stand, its eye to the telescope; it
+      // goes still.
       id: "nice-view",
       panels: [
         {
           ...atTheTelescope,
-          ms: 5200,
+          ms: 3400,
           // "The telescope creaking."
-          cues: [{ at: 1900, cue: "creak", volume: 0.7 }],
-          camera: {
-            from: { x: 38, y: -44, zoom: 2 },
-            to: AT_THE_EYE,
-            at: 1700,
-            ms: 1500,
-          },
+          cues: [{ at: 300, cue: "creak", volume: 0.7 }],
+          camera: { from: AT_THE_STAND, to: AT_THE_STAND, ms: 1 },
           actors: [
             nebula,
             you,
-            { ...looking, moods: [{ at: 2900, mood: "normal" }] },
+            { ...looking, moods: [{ at: 1100, mood: "normal" }] },
           ],
           bubbles: [
             {
@@ -71,11 +84,9 @@ export const CHAPTER_4_DOME: Comic = {
               left: 69,
               right: 3,
               top: 18,
-              at: 3400,
+              at: 1600,
             },
           ],
-          caption: "story.ch4.dome.nebulaSlept",
-          captionAt: 200,
         },
       ],
     },
