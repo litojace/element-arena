@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle } from "./helpers";
+import { pauseClock } from "./paused-clock";
 import { shopServer } from "./shop-server";
 import { PET_FX_FRAME } from "../../apps/client/src/pets/pet-frame";
 import { PET_SKINS } from "../../packages/shared/src/pets";
@@ -95,7 +96,7 @@ for (const [size, species] of SIZES.flatMap((size) =>
         await settle(page);
         // Its clock moves only in steps: every moment is looked at, however
         // slow this machine is.
-        await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+        await pauseClock(page);
         const now = (await page.evaluate(() => performance.now())) / 1000;
         const turn = (2 * Math.PI) / HOVER_RATE;
         const wait = turn / 4 - crest - now;
