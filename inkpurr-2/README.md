@@ -25,7 +25,7 @@ Changed since `inkpurr-1`:
 
 Every frame was read (`30s-*.jpg`). Nobody has listened to it.
 
-- The song's own rest is at 8.4 to 8.6 s now, between two hits: listen there.
+- The song's own rest is at 8.0 to 8.6 s now, with one hit in it (8.2 s): listen there.
 - The boss starts at 7% health: a party gets it that low over minutes. In that last chapter the game splits
   it unwarned.
 
