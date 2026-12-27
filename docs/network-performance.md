@@ -3523,11 +3523,12 @@ Frames a second, one round a case, main → 2.0:
 | Lumiwick raid, four   | 17.3 → 15.1 (-13%) | 9.0 → 6.9 (-23%)   | 8.3 → 6.9 (-18%)  | 2.51 → 1.89         | 76 → 70    |
 | Six, all dressed      | 13.1 → 12.6 (-4%)  | 7.0 → 6.6 (-5%)    | 6.5 → 6.9 (+7%)   | 2.52 → 2.42         | 139 → 130  |
 
-One live run swings by about 10%, so only a repeated case says something: the raid at
-Medium, five rounds in turns, ran at 8.3 → 7.3 frames a second (−12%; the rounds
-7.5 to 9.0 against 6.6 to 8.0). These rounds started in play without the
-rehearsal below; two rehearsed ones gave the raid 8.4 → 7.0. Every run is on the
-branch `data/game-2-0-battle-cost`.
+One live run swings by about 10%, so only a repeated case says something: the
+raid at Medium, five rounds in turns, ran at 8.3 → 7.3 frames a second (−12%;
+the rounds 7.5 to 9.0 against 6.6 to 8.0). Those five had their effects
+rehearsed first, as a match does; the table's single rounds, run before that was
+noticed (below), had not. The table's runs and the five are on the branch
+`data/game-2-0-battle-cost` (`matrix.jsonl`, `raid-live-five-rounds.jsonl`).
 
 - **Our script is what grew**, about 2.5 ms a frame here at Low (the dearest four
   kits 4.8 → 7.3 ms, the Lumiwick raid 5.3 → 7.9). It is spread out: the moves'
