@@ -83,7 +83,7 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     emptyHands: true,
-    spot: { x: 80, bottom: FRONT, height: 34 },
+    spot: { x: 81.5, bottom: FRONT, height: 34 },
   },
   {
     who: "you",
@@ -91,7 +91,8 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     tag: true,
-    spot: { x: 71.5, bottom: FRONT, height: 33 },
+    // (Room for the third copy's tail, whatever the language.)
+    spot: { x: 73, bottom: FRONT, height: 33 },
   },
 ];
 
