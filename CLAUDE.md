@@ -339,7 +339,12 @@ which screens are done). **English included** (owner, 4 Dec): every new or
 changed English line, in the game and on the website, is written in that
 voice from the start, by the rules in docs/localization.md, "English (en)":
 plain buttons, the fun in notes, toasts, rewards and flavour, warnings
-exact, legal wording untouched. On a translated screen (most are: its table) every word
+exact, legal wording untouched. **American English, never British** (owner, 27 Dec:
+"ghi nhớ dùm t là chúng ta dùng tiếng anh mỹ chứ ko phải anh anh nha"), in
+everything players, viewers or readers get: the game, the website, stores,
+posts, films and captions (color, gray, center, canceled), and every
+recorded or generated voice speaks with an American accent, in the story, a
+film or a Reel. On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are

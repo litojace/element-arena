@@ -313,7 +313,7 @@ const lines: Lines<typeof quips> = {
   "quips.shadopus.inkStrike": "インクストライク！8発、一瞬で。",
   "quips.shadopus.squishy": "いたっ！体はやわらか、作戦はでっかい。",
   "quips.shadopus.midnight": "好きな色は真夜中色。",
-  "quips.shadopus.rock": "さっきの岩、わたしだった？かもね。",
+  "quips.shadopus.rock": "さっきの岩？わたしかも。ちがうかも。",
   "quips.shadopus.witnesses": "腕8本、目撃者ゼロ。",
   "quips.shadopus.sneeze": "くしゃみしたら墨まみれ。あちゃー。",
   "quips.shadopus.multitask": "腕8本でおやつ8個。マルチタスクの極み。",

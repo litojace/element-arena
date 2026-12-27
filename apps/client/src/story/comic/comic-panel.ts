@@ -13,7 +13,7 @@
  * Reduce motion turns it off in one place.
  */
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, isFaceless } from "./cast";
+import { faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
@@ -104,8 +104,10 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
-    // (A skin's cape or boots may hang under the feet it stands on.)
-    if (a.who === "you") figure.dataset.feet = String(feetShare(painted));
+    // (Its picture's lowest part may be a skin's cape or boots, or a shadow
+    // it draws itself, not the feet it stands on.)
+    if (a.who === "you" || (a.light && hasOwnShadow(a.who)))
+      figure.dataset.feet = String(feetShare(painted));
     figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));

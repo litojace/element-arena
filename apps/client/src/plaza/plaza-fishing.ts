@@ -182,8 +182,10 @@ export interface FightView {
 export function createFishing(deps: FishingDeps) {
   let active = false,
     phase: FishingPhase = "idle",
-    /** Seconds in the current phase. */
+    /** Seconds in the current phase (a bite's: since it was first drawn). */
     t = 0,
+    /** A bite no frame has drawn yet. */
+    biteUnseen = false,
     busy = false,
     /** Seconds since the mode began (ripples, bobbing). */
     clock = 0,
@@ -276,6 +278,7 @@ export function createFishing(deps: FishingDeps) {
   const set = (p: FishingPhase) => {
     phase = p;
     t = 0;
+    biteUnseen = p === "bite";
     if (p === "wait") {
       nibbleIn = 1 + Math.random() * 1.6;
       nibbleT = -1;
@@ -520,7 +523,11 @@ export function createFishing(deps: FishingDeps) {
       if (leaving && (leaving.t += dt) >= LEAP_GONE) leaving = null;
       if (!active) return;
       clock += dt;
-      t += dt;
+      // The frame that first draws a bite draws its start: the time before
+      // it is mostly from before the bite, and on a phone that draws a frame
+      // a second it used up the sign's whole second, so the "!" never showed.
+      if (biteUnseen) biteUnseen = false;
+      else t += dt;
       if (phase === "fight" && fight) {
         // Steps at the server's pace; the last one's end goes to the server.
         owed += dt * 1000;

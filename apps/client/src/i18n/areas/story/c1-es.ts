@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-s2": "El trasero invicto",
   "story.ch1.opening.place": "Valle Lanapiedra.",
   "story.ch1.opening.came":
-    "Vas camino al Coliseo, la arena más grande del valle. Hasta llevas comida.",
+    "Vas camino al Coliseo, la arena más grande del Valle. Hasta llevas snacks.",
   "story.ch1.opening.blocked":
     "Pero una roca bloquea el camino. Y la roca está roncando.",
   "story.ch1.opening.newOnes":
@@ -54,11 +54,11 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.planA.goal":
     "Cragmuff tiene que volver a darle al pilar. ¿Vienes conmigo?",
   "story.ch1.planA.imIn": "¡Cuenta conmigo! ¡Vamos!",
-  "story.ch1.planA.isThereB": "Va. …¿Y hay un plan\u00a0B?",
+  "story.ch1.planA.isThereB": "Claro. …¿Y hay un plan\u00a0B?",
   "story.ch1.shh.softly":
     "Hablen bajito, por favor. Soy el alcalde. Con el ruido se caen las rocas.",
   "story.ch1.shh.underground":
-    "El plan\u00a0A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
+    "El plan\u00a0A va bajo tierra. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
   "story.ch1.shh.isThatMe": "…Espera, ¿soy yo? Me veo genial.",
   "story.ch1.shh.anEcho":
     "Ah, es un Eco. Un amistoso intenso deja uno, como un grito en un cañón.",
@@ -122,7 +122,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.coach.spire":
     "Cada amistoso hace sonar la Spire, esa torre. Y a veces el sonido no se apaga.",
   "story.ch1.coach.stillGoing":
-    "Eso es un Eco: un amistoso tan bueno que todavía sigue sonando.",
+    "Eso es un Eco: un amistoso tan bueno que sigue sonando.",
 
   // The side stage's page before, and after.
   "story.ch1.rump.title": "Mi otro yo",
@@ -210,7 +210,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.oneNight.do": "DO~",
   "story.ch1.oneNight.onTime":
     "¡Toda la aldea despertó a tiempo! ¡Por fin desayuné en la mañana!",
-  "story.ch1.oneNight.rangTrue": "Todo el valle volvió a sonar afinado.",
+  "story.ch1.oneNight.rangTrue": "Todo el Valle volvió a sonar afinado.",
   "story.ch1.oneNight.gateOpen":
     "Viniste por un amistoso. El portón está abierto. …Solo uno.",
   "story.ch1.oneNight.everybody":
@@ -239,7 +239,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.noteBack":
     "El Son aún desafina. Pero el Guardián del DO ya no. Va uno. Faltan seis.",
 
-  "story.keeper.holding": "{title} · SOSTENIENDO",
+  "story.keeper.holding": "{title} · AGUANTANDO",
   "story.line.notLooking":
     "Cragmuff te dio la espalda. Está sosteniendo la montaña.",
   "story.line.roomForOne": "Terradon: …Cabe alguien más.",
@@ -258,7 +258,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t2":
     "Los Ecos son copias moradas. Sin ruido, o se cae el techo.",
   "story.why.c1-t3":
-    "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
+    "Saca a los Ecos de los hoyos de Pangrove y trepa las columnas.",
   "story.why.c1-t4": "Muéstrale a Coach Cocoa que sabes pelear en equipo.",
   "story.why.c1-s2": "Quítale el título del campamento al Eco de Wombolder.",
   "story.why.c1-t5": "Cruza el cañón con Pangrove. Cuidado con las rocas.",

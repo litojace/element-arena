@@ -738,6 +738,37 @@ test("found: the copies vanish in gold bursts; a copy popped by a hit only puffs
   expect(errors).toEqual([]);
 });
 
+// It was a flat disc with a hard edge, strongest at the end and never gone.
+test("the dawn over its puddle is soft light, not a filled shape, and it goes", async ({
+  page,
+}) => {
+  const errors = await openBossReview(page);
+  const out = await ink<any>(
+    page,
+    INK_SETUP +
+      `
+    const light = engine.fxFor(scene), glow = light.glow.bind(light);
+    let glows = 0, discs = 0;
+    light.glow = (...a) => { glows++; glow(...a); };
+    const disc = row.g.fillCircle;
+    row.g.fillCircle = function (...a) { discs++; return disc.apply(this, a); };
+    for (let t = 5; t < 5.3; t += 0.05) frame(t);
+    raid.result = "victory"; boss.hp = 0;
+    const at = {};
+    for (let n = 0; n <= 100; n++) {
+      glows = discs = 0;
+      frame(5.3 + n * 0.05);
+      at[n] = { glows, discs };
+    }
+    return { melting: at[45], gone: at[100], discs: Math.max(...Object.values(at).map((x) => x.discs)) };
+  `,
+  );
+  expect(out.melting.glows).toBeGreaterThan(0);
+  expect(out.gone.glows).toBe(0);
+  expect(out.discs).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test("its effects thin out on Low graphics and hold still with reduced motion", async ({
   page,
 }) => {
