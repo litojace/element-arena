@@ -138,10 +138,16 @@ export const RAID_SCENES: Scene[] = [
   ],
 }));
 
-/** Where a boss is kept so the picture shows its face: a boss with nothing to
- * aim at looks at the court's middle (attacksStep in the server's raid.ts), so
- * Snoozaku stands just above it. */
-const BOSS_SPOTS: Record<string, [number, number]> = { somnara: [835, 405] };
+/**
+ * Where a boss is kept, for the picture. A boss with nothing to aim at looks
+ * at the court's middle (attacksStep in the server's raid.ts), so Snoozaku
+ * stands just above it to show its face. Lumiwick hovers off to the right:
+ * kept among the climbers, all five fit the narrower stages.
+ */
+const BOSS_SPOTS: Record<string, [number, number]> = {
+  somnara: [835, 405],
+  emberwing: [815, 420],
+};
 
 /**
  * The raid bosses fighting back, for picking the raid stage's pictures

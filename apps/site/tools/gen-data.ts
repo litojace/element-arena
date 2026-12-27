@@ -123,12 +123,12 @@ const RAID_ART: Record<
 > = {
   grumblecrag: {
     side: "right",
-    face: 62,
+    face: 46,
     alt: "Cragmuff slams the ground inside a ring of red as the climbers dodge",
   },
   tidewyrm: {
     side: "left",
-    face: 50,
+    face: 30,
     alt: "Tidelotl blows bubbles from the pool in the middle of the court and aims its cone of water",
   },
   gloomshade: {
@@ -138,17 +138,17 @@ const RAID_ART: Record<
   },
   somnara: {
     side: "left",
-    face: 55,
+    face: 30,
     alt: "Snoozaku, the sleepy baku, snores out a ring of clouds and stars",
   },
   prismatail: {
     side: "right",
-    face: 60,
+    face: 40,
     alt: "Prismell, the crystal snail, flashes its shell inside a ring of rainbow crystals",
   },
   emberwing: {
     side: "left",
-    face: 78,
+    face: 30,
     alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
   },
   "storm-twins": {
