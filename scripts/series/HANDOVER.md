@@ -44,7 +44,7 @@ at and what could not be checked.
 ## State
 
 As of 27 Dec 2026. The picture was last changed in `c2e0d92f`. Nothing is
-being built: this waits on the owner.
+being built: this waits on the script and the new voices.
 
 - Step 1 (voice test) is approved, voice style `words`. Step 2 (rough cut) is
   `renders/ep1-step2-rough.mp4`, 2:29.1. The film in code is newer, 2:31.6,
@@ -70,18 +70,17 @@ head's lean carries the look.
 
 **Waits on whom:**
 
-- The owner: the edits to the script, and the voices, chosen by ear. Until
-  both arrive: change no word, read no line again, film no new scene, make no
-  final render.
-- The voices, not settled: the candidates are on `claude/story-voices-demo`,
-  in `docs/art/story-voices/film-accent/` (`readings.json`, `NOTES.md`) and
-  `scripts/story-voices/film-voices.json`. A recipe to take up only once one
-  is chosen. The recognizer there can't make out today's "Polite." take
-  (Mossloth): give it a look whichever wins.
-- The coordinator: brings both here, and the new voice recipe. Changes to the
-  script go to them first.
-- Whoever films, then: new takes, the mouths filmed to them once, the changed
-  scenes, and the gate above from its second step.
+- The owner: the edits to the script. The voices are chosen: number 4 of five,
+  made from a description in words, for Voltkit, Pyranda and Mossloth alike.
+  Until the script is agreed: change no word, make no take, film nothing.
+- The voices' session: a way to keep one voice per character over a whole
+  film (each run of that model makes a slightly different one). Its recipe
+  will be in `docs/art/story-voices/film-accent/NOTES.md` on
+  `claude/story-voices-demo`; on 27 Dec it was not there yet.
+- The coordinator: brings the agreed script here. Changes to it go to them
+  first.
+- Whoever films, then: the list under "Takes", the changed scenes, and the
+  gate above from its second step.
 
 ## Scenes in the film as it is now
 
@@ -140,12 +139,25 @@ edit sources while it records, or the page reloads. The stems are
 `<work>/stem-{voice,music,sounds,rain}.wav`; none are in the repo, they are
 made again by the first command.
 
-## Takes
+## Takes: all to be made again
 
-`episodes/ep1/takes/<line id>.wav` and `takes.json`. Changing a line's words
-means a new take (`voices/make_takes.py`, `takes-recipe.json`) and
-`voices/hear_takes.py`, the recognizer, on that line. The model's files stay
-out of the repo.
+`episodes/ep1/takes/<line id>.wav` and `takes.json` hold today's voices
+(Kokoro, shaped by `voices/shape.py`). They stay only so that the film still
+runs. Once the script is agreed and the new recipe is there:
+
+1. Replace all 27 takes, the three screams included, and
+   `takes-recipe.json`; `voices/kokoro.py`, `shape.py` and `make_takes.py`
+   give way to the new recipe. The film mixes no old voice with a new one.
+2. Keep what `takes.json` tells the film about each take: its length, its last
+   word and its `mouth`. The lips are filmed to that.
+3. Time every line again: the new ones are longer or shorter (one of Pyranda's
+   went from 2.4 s to 4.0 s). `at` and `until` of the captions, the cuts after
+   them, and what the acting does on a word (a scene's `faces`, and the times
+   in its `x-stage.ts`).
+4. `voices/hear_takes.py`, the recognizer, on every line. It couldn't make out
+   the old "Polite." (Mossloth).
+5. Write the new model, its license and what is known of its training into
+   `VOICES.md`. The model's files stay out of the repo.
 
 ## Rules the code holds
 

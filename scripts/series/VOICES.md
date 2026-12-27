@@ -1,5 +1,9 @@
 # The voices: what speaks, and under which license
 
+**To be replaced.** On 27 Dec 2026 another voice was chosen for all three
+characters ([HANDOVER.md](HANDOVER.md), "Takes"). This page tells of the takes
+the film still has.
+
 A scene can be spoken in three styles (`engine/voice-style.ts`):
 
 | Style    | What is heard                                                |
