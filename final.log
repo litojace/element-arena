@@ -38,3 +38,7 @@ raid c1
  size 1 112 won 112 downs/run 0.01 secs 181
  size 4 112 won 108 downs/run 0.45 secs 117
 story done
+main ffa hard 9191: sunbara     29.7 ±2.5  (29.7)    347     7.57    12.67      12.8    99.3 
+c1 ffa hard 9191: sunbara     30.3 ±2.5  (30.3)    347     7.45    12.68      12.8    99.2 
+main ffa human 9191: sunbara     25.7 ±2.3  (25.7)    366     8.43    13.07      12.4    99.3 
+c1 ffa human 9191: sunbara     21.3 ±2.1  (21.3)    366     8.35    13.41      12.1    99.2 
