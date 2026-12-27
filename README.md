@@ -8,7 +8,7 @@ before 2.0 is out and the owner has approved each Reel.
 | ------------------- | ------------------------------------------------------------------------------------------------ |
 | 1, the 18 champions | With the opening, and the words on top, ready to review: `1-roster-4/`                           |
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it |
-| 3, Pyranda          | Approved by the coordinator, with the owner: `3-pyranda-6/`                                      |
+| 3, Pyranda          | All three skills and the ultimate, with the numbers, ready to review: `3-pyranda-7/`             |
 | 4, the Plaza        | Fourth version, without the pond yet: `4-plaza-4/`                                               |
 | 5, Terradon         | Approved by the coordinator, with the owner: `5-terradon-5/`                                     |
 | 6, Sunbara          | Approved by the coordinator, with the owner: `6-sunbara-5/`                                      |
