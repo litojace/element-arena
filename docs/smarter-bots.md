@@ -473,7 +473,46 @@ Raids, the Spire and the story use the same profiles, so their bots
 (stand-ins and Echoes) do this too; bots with no healing zone on the court
 play as before.
 
-(Before and after numbers: being measured, added before the pull request.)
+**What rivals do about it** (`apps/server/src/bot-answer-healing.ts`). With
+only the change above, a free-for-all let a hurt Sunbara heal in peace: it
+won 34.8% (Hard) and 31.8% (the human-like bot) of its four-player matches,
+where 25% is fair. That was a fault of the other three. Now, against a hurt
+rival healing in a zone of its side, by the same level setting: with
+several rivals a bot goes for that one sooner (160 px nearer), skills that
+land on an area count for up to 80% more, and in PvP they are aimed 40% of
+the way toward the middle of the circle. No strength factor was changed.
+
+**Inside its bath** (`scripts/balance/healing-zones.ts`; 170 duels a level,
+100 matches in 2v2; the same line-ups on main and here):
+
+|                               | Hurt, inside: main -> here | Healed a cast   | Knocked out in it |
+| ----------------------------- | -------------------------- | --------------- | ----------------- |
+| Easy duel                     | 50.7 -> 55.9%              | 9.0 -> 9.9 HP   | 3.3 -> 2.3%       |
+| Normal duel                   | 53.1 -> 83.8%              | 9.7 -> 15.5 HP  | 2.9 -> 1.3%       |
+| Hard duel                     | 53.6 -> 82.2%              | 10.5 -> 16.4 HP | 5.5 -> 3.7%       |
+| Human-like duel               | 52.3 -> 84.6%              | 10.3 -> 16.9 HP | 5.0 -> 3.2%       |
+| Hard 2v2, cast for itself     | 51.9 -> 80.0%              | 12.5 -> 19.6 HP | 15.6 -> 8.1%      |
+| Hard 2v2, cast for a teammate | 50.3 -> 64.1%              | 22.2 -> 30.5 HP | 12.5 -> 13.3%     |
+
+It crosses the rim less in a duel (Hard 1.41 -> 0.84 times a cast), so it
+doesn't dance on the edge, and stands still 4% of the time.
+
+**Sunbara's win rate** (main -> here, the same line-ups, players' courts):
+
+|                                           | Hard          | Human-like    | Expert |
+| ----------------------------------------- | ------------- | ------------- | ------ |
+| Duel                                      | @@DH@@        | @@DM@@        | @@DE@@ |
+| 2v2 (fair 50%)                            | 50.3 -> 55.7% | 49.4 -> 55.0% | @@TE@@ |
+| Four-player free-for-all, seed 4242 (25%) | 22.5 -> 26.7% | 21.2 -> 22.6% | @@FE@@ |
+| The same, seed 9191                       | 29.7 -> 30.3% | 25.7 -> 21.3% |        |
+
+@@SE@@
+
+**Raids, the Spire, the story:** with a Sunbara in the party, 112 of 112
+solo raids won on both, 110 -> 108 of 112 with four. Spire floors with a
+Sunbara Echo: 657 -> 652 clears of 1,056. The story's stages (54 games each,
+Hard and human-like): no stage's wins moved by more than 3. Seventeen
+duels without a Sunbara play tick for tick as on main.
 
 ## Tools
 
