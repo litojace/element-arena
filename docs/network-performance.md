@@ -3531,29 +3531,43 @@ loads each.
 A visual test had 2.0 at 78% of main's frame rate with four players. Its two
 versions didn't play the same fight: 2.0's test works the fight out ahead
 ("A fight on tape"), main's still ran on a timer. Measured like for like
-instead: main f8bfd8d3c against 2.0 d1334ba85, one seeded fight whose
+instead: main 74335cfac against 2.0 c419faf99, one seeded fight whose
 fingerprint matches on both (`scripts/perf/battle-pace/matrix.sh`), 965×434 at
 2.81, painted on the processor. **Read the change, not the size.**
 
-Frames a second, one round a case, main → 2.0:
+Frames a second, main → 2.0, the mean of four rounds in turns, and in how many of
+them 2.0 was the slower:
 
-|                       | Low                | Medium             | High              | Screens filled, Low | Draws, Low |
-| --------------------- | ------------------ | ------------------ | ----------------- | ------------------- | ---------- |
-| Duel                  | 27.0 → 29.9 (+11%) | 14.4 → 15.8 (+10%) | 13.3 → 14.1 (+5%) | 1.95 → 1.52         | 53 → 47    |
-| Four fighters         | 22.9 → 22.6 (-1%)  | 11.8 → 12.6 (+7%)  | 11.8 → 11.8 (+0%) | 2.24 → 2.19         | 101 → 93   |
-| The four dearest kits | 22.1 → 19.6 (-11%) | 11.0 → 10.3 (-6%)  | 11.0 → 10.4 (-5%) | 2.03 → 1.98         | 89 → 79    |
-| Lumiwick raid, four   | 17.3 → 15.1 (-13%) | 9.0 → 6.9 (-23%)   | 8.3 → 6.9 (-18%)  | 2.51 → 1.89         | 76 → 70    |
-| Six, all dressed      | 13.1 → 12.6 (-4%)  | 7.0 → 6.6 (-5%)    | 6.5 → 6.9 (+7%)   | 2.52 → 2.42         | 139 → 130  |
+|                       | Low                     | Medium                 | High                    |
+| --------------------- | ----------------------- | ---------------------- | ----------------------- |
+| Duel                  | 27.1 → 28.0 (+3%), 0/4  | 13.1 → 14.2 (+8%), 0/4 | 12.7 → 14.4 (+13%), 0/4 |
+| Four fighters         | 21.4 → 20.8 (−3%), 2/4  | 11.2 → 11.6 (+3%), 1/4 | 11.6 → 11.2 (−3%), 4/4  |
+| The four dearest kits | 20.7 → 18.6 (−10%), 4/4 | 10.6 → 9.6 (−9%), 4/4  | 9.7 → 9.4 (−3%), 4/4    |
+| Lumiwick raid, four   | 17.4 → 15.6 (−11%), 4/4 | 8.5 → 7.4 (−12%), 4/4  | 8.2 → 7.4 (−10%), 4/4   |
+| Six, all dressed      | 12.4 → 13.3 (+7%), 0/4  | 6.6 → 6.3 (−4%), 3/4   | 6.0 → 6.0 (0%), 2/4     |
 
-One live run swings by about 10%, so only a repeated case says something: the
-raid at Medium, five rounds in turns, ran at 8.3 → 7.3 frames a second (−12%;
-the rounds 7.5 to 9.0 against 6.6 to 8.0). Those five had their effects
-rehearsed first, as a match does; the table's single rounds, run before that was
-noticed (below), had not. The table's runs and the five are on the branch
-`data/game-2-0-battle-cost` (`matrix.jsonl`, `raid-live-five-rounds.jsonl`).
+So a duel is lighter, four ordinary fighters and six dressed ones are about the
+same, and the dearest kits (Mossloth, Terradon, Tidefin, Auralynx) and the raid
+are about a tenth slower, less at High for the kits. One pair alone can be off by
+10% or more. The slowest frames (95% are shorter) stay within 9% but for six at
+Low, 15% shorter. Every run: `final.jsonl` on the branch `data/game-2-0-battle-cost`.
 
-- **Our script is what grew**, about 2.5 ms a frame here at Low (the dearest four
-  kits 4.8 → 7.3 ms, the Lumiwick raid 5.3 → 7.9). It is spread out: the moves'
+What a frame holds, at Low, on a stopped clock:
+
+|                       | Draws     | Triangles       | Screens filled | Our step, ms |
+| --------------------- | --------- | --------------- | -------------- | ------------ |
+| Duel                  | 53 → 47   | 6,633 → 8,093   | 1.90 → 1.52    | 2.9 → 4.1    |
+| Four fighters         | 101 → 93  | 9,538 → 12,750  | 2.29 → 2.19    | 4.2 → 5.9    |
+| The four dearest kits | 89 → 78   | 7,472 → 10,721  | 2.08 → 1.98    | 4.0 → 6.2    |
+| Lumiwick raid, four   | 76 → 70   | 10,598 → 12,438 | 2.51 → 1.89    | 4.3 → 5.8    |
+| Six, all dressed      | 139 → 130 | 30,091 → 34,861 | 2.63 → 2.42    | 8.8 → 11.2   |
+
+The profiles and the layers below were read on d1334ba85 against f8bfd8d3c, before
+the mends.
+
+- **Our script is what grew**, 1.2 to 2.4 ms a frame here at Low in the table; about
+  2.5 under the profiler (the dearest four kits 4.8 → 7.3 ms, the Lumiwick raid
+  5.3 → 7.9). It is spread out: the moves'
   own drawing about 1.3 ms, cutting shapes into triangles 0.3 to 0.5, the rigs
   0.3 to 0.4. No function stands out.
 - **In the raid the whole gap is drawn shapes.** With every shape left out 2.0
@@ -3561,8 +3575,8 @@ noticed (below), had not. The table's runs and the five are on the branch
   stayed. Floor marks, solid ground, floor patterns and what stands among the
   fighters each cost about 7 to 12 ms of a 143 ms frame. A processor charges for
   every edge; what a phone's graphics chip charges was not measured.
-- **Lighter in 2.0:** 2 to 27% less of the screen filled and 3 to 12% fewer draws.
-  Its textures hold 15 to 28 MB more.
+- **Lighter in 2.0**, at every level: 4 to 26% less of the screen filled and 4 to
+  12% fewer draws. Its textures hold 14 to 28 MB more.
 - **Mended:** a raid's HUD asked with every snapshot whether the match was
   loaded, and that worked out the results' stage each time. It would also have
   painted a new results ground in the middle of a raid when the window's size
@@ -3574,8 +3588,8 @@ noticed (below), had not. The table's runs and the five are on the branch
 Three things made the first numbers wrong, each found by a contradiction:
 
 - **Auto changed the level.** At Medium both builds fell to Low within seconds,
-  at different moments: 2.0 looked 14 to 18% slower with four fighters. Held at
-  Medium, it was 7% faster with one squad and 6% slower with the other.
+  at different moments, so one squad of four looked 5% slower on 2.0. Held at
+  Medium, it is 3% faster.
 - **A raid's boss wasn't counted.** Its figure shows only in the frame it was
   posed for, and the counter painted under the next frame's number
   (`frame-cost.ts`).
