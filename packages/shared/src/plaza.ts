@@ -747,8 +747,8 @@ export const PLAZA_BENCHES: readonly { x: number; y: number }[] = [
 ];
 /**
  * Things by the fishing dock (drawn by the client: gfx rodRack, bucket,
- * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand on
- * the pond's rim, which nobody walks on anyway).
+ * tackleBox, reeds, rowboat). `r`: a footprint nobody walks through (reeds stand in
+ * the pond's shallows, where nobody walks anyway).
  */
 export const PLAZA_DECOR: readonly {
   x: number;
@@ -771,9 +771,9 @@ export const PLAZA_DECOR: readonly {
   { x: 1745, y: 1500, kind: "rowboat", r: 50, sy: 2.4 },
   { x: 1914, y: 1500, kind: "tackle", r: 18 },
   { x: 1952, y: 1494, kind: "bucket", r: 12 },
-  { ...((globalThis as any).__REEDS === "B" ? { x: 2001, y: 1510 } : { x: 2054, y: 1507 }), kind: "reeds", r: 0, seed: 1 },
-  { ...((globalThis as any).__REEDS === "B" ? { x: 2046, y: 1549 } : { x: 2101, y: 1531 }), kind: "reeds", r: 0, seed: 2 },
-  { ...((globalThis as any).__REEDS === "B" ? { x: 2034, y: 1361 } : { x: 2104, y: 1362 }), kind: "reeds", r: 0, seed: 3 },
+  { x: 2064, y: 1519, kind: "reeds", r: 0, seed: 1 },
+  { x: 2104, y: 1534, kind: "reeds", r: 0, seed: 2 },
+  { x: 2184, y: 1345, kind: "reeds", r: 0, seed: 3 },
   // Volt Boba: its chalkboard (what it gives, for free) and a café table in
   // the shade, south of the truck, just off the paths.
   // (Wider since its board grew to fit its words: its legs stand ±30 px.)
