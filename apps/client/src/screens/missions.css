@@ -14,6 +14,14 @@
   gap: var(--sp-3);
   font-size: var(--fs-small);
 }
+/* The words, the coin and its number on one middle line: set in the text, the
+   coin's foot sat on the words' baseline and lifted the number over them.
+   pre-wrap keeps the spaces between the words and the count. */
+.missions-sum > :first-child {
+  display: flex;
+  align-items: center;
+  white-space: pre-wrap;
+}
 .missions-sum .ui-price {
   font-size: calc(15px * var(--text-scale, 1));
 }

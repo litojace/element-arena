@@ -3,7 +3,6 @@ import { focusForTyping } from "../screen-pin";
 import { parse, patch } from "../ui/patch";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 import {
-  DELETE_WORD,
   profileMarkup,
   profileView,
   type ProfileData,
@@ -19,6 +18,7 @@ import {
   NAME_CHANGE_DAYS,
 } from "../../../../packages/shared/src/accounts";
 import { t } from "../i18n";
+import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import "./profile.css";
 import "./match-history.css";
 
@@ -243,7 +243,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function deleteAccount(typed: string) {
     if (view.deleteBusy) return;
-    if (typed.trim().toUpperCase() !== DELETE_WORD) {
+    if (!saysDelete(typed)) {
       view.deleteMessage = t("players.delete.typeToDelete", {
         word: DELETE_WORD,
       });

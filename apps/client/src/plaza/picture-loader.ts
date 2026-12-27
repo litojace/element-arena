@@ -6,9 +6,11 @@
  * pictures on the page (the Lobby warms the Plaza behind whatever is open)
  * still get their turn.
  *
- * `decode()` only readies a picture early. A picture that loaded but whose
- * `decode()` was refused is kept: it still draws, decoded on first use.
+ * A picture that loaded but that the browser refused to decode ahead is kept
+ * (art/picture-ready.ts): it still draws, decoded on first use.
  */
+
+import { pictureReady } from "../art/picture-ready";
 
 /** Pictures decoded at the same time. */
 export const DECODES_AT_ONCE = 6;
@@ -47,9 +49,7 @@ export function pictureLoader(atOnce = DECODES_AT_ONCE) {
     if (!img) return null;
     await place();
     try {
-      await img.decode();
-    } catch {
-      // Refused, not broken: it loaded, so it is decoded when first drawn.
+      await pictureReady(img);
     } finally {
       leave();
     }

@@ -135,8 +135,8 @@ const lines: Lines<typeof server> = {
   "server.story.notOut": "这个剧情关卡还没上线。",
   "server.story.locked": "先通关前面的关卡吧。",
   "server.story.update": "更新应用才能玩这个剧情关卡。",
+  "server.story.encore": "先拿满三颗星，才能挑战返场。",
   "server.story.noEncore": "这一关没有返场。",
-  "server.story.encore": "先拿满三颗星，才能挑战 Encore。",
   "server.story.again": "从剧情里重新进入这一关吧。",
   "server.story.choose": "请选择剧情关卡、英雄和昵称。",
   "server.story.signIn": "登录后才能玩剧情：星星会帮你存好。",
@@ -198,7 +198,13 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "没有需要关闭的。",
   "server.push.offFailed": "没能关闭通知，请再试一次。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "你还没有这个音符。",
+  "server.notes.away": "到喷泉旁边再奏响音符吧。",
+  "server.notes.fast": "别急，大师！先让音符响一会儿。",
+
   "server.chat.nobody": "这里没有可以聊天的人。",
+  "server.chat.sticker": "你还没有这张贴纸。",
   "server.chat.mode": "请选择自由、快捷或关闭。",
   "server.chat.gone": "这条消息已经不在了。",
   "server.chat.own": "这是你自己的消息哦。",

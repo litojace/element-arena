@@ -25,7 +25,10 @@ import shop from "../areas/shop/ko";
 import raid from "../areas/raid/ko";
 import spire from "../areas/spire/ko";
 import story from "../areas/story/ko";
+import party from "../areas/party/ko";
 import storymap from "../areas/storymap/ko";
+import storynotes from "../areas/storynotes/ko";
+import storystickers from "../areas/storystickers/ko";
 
 const lines: Messages = {
   ...settings,
@@ -49,6 +52,9 @@ const lines: Messages = {
   ...raid,
   ...spire,
   ...story,
+  ...party,
   ...storymap,
+  ...storynotes,
+  ...storystickers,
 };
 export default lines;

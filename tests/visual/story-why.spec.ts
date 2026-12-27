@@ -2,16 +2,23 @@ import {
   expect,
   test,
   type Browser,
+  type Locator,
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { useLanguage } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { stageRuleLines } from "../../apps/client/src/story/story-rules";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
   type StoryState,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { storyWordIds } from "../helpers/story-words";
 import type { StoryReward } from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
@@ -27,6 +34,10 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
  * map card and in each kind of room's briefing, whole, with the longest line
  * any chapter has, and nothing at all where a stage has none.
  */
+// A Keeper's room took 72 s on a quick CI runner, and a slow one is up to half
+// again as slow: well past the suite's 90 s.
+test.setTimeout(180_000);
+
 type Size = { name: string; width: number; height: number; inset?: Insets };
 const SIZES: Size[] = [
   { name: "667x375", width: 667, height: 375 },
@@ -43,23 +54,38 @@ const LONGEST: Partial<Record<Locale, string>> = {
   es: "Este Eco de Mystowl no tiene nada de sueño, y te está tirando estrellas.",
   vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
 };
-/** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8"];
+/** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper; and each later chapter's fullest card. */
+const ROOMS = [
+  "c1-t1",
+  "c1-t2",
+  "c1-t5",
+  "c1-t3",
+  "c1-s2",
+  "c1-t8",
+  "c2-t2",
+  "c3-t2",
+  "c4-t4",
+  "c4-t7",
+];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2", "c4-t4"];
+
+/** On how many lines the words of `of` stand. */
+const linesOf = (of: Locator) =>
+  of.evaluate((e) => {
+    const words = document.createRange();
+    words.selectNodeContents(e);
+    const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
+    return new Set(tops).size;
+  });
 
 /** The briefing's first line, and on how many lines it stands. */
-const firstLine = (page: Page) =>
-  page
-    .locator(
-      "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
-    )
-    .evaluate((e) => {
-      const words = document.createRange();
-      words.selectNodeContents(e);
-      const tops = [...words.getClientRects()].map((r) => Math.round(r.top));
-      return { said: e.textContent, lines: new Set(tops).size };
-    });
+const firstLine = async (page: Page) => {
+  const line = page.locator(
+    "#arena-overlay :is(.match-reveal > .eyebrow, .rc-head .ui-kicker)",
+  );
+  return { said: await line.textContent(), lines: await linesOf(line) };
+};
 
 type Lines = Readonly<Record<string, string>>;
 /** Every stage says `line`, and each key of `lines` its own (harness/story-why-lines.ts). */
@@ -94,21 +120,31 @@ const revealCut = (page: Page) =>
       );
   });
 
-const CHAPTER = STORY_CHAPTERS[0]!;
-const stateOf = (stars: (id: string) => number) => {
-  const played = CHAPTER.stages.filter(({ id }) => stars(id));
+const chapterOf = (stageId: string) =>
+  STORY_CHAPTERS.find((c) => c.stages.some(({ id }) => id === stageId))!;
+/** A player in `stageId`'s chapter, the latest out, with every star before it. */
+const stateOf = (stageId: string, stars: (id: string) => number) => {
+  const { order } = chapterOf(stageId);
+  const out = STORY_CHAPTERS.filter((c) => c.order <= order);
+  const played = out
+    .flatMap((c) =>
+      c.stages.map(({ id }) => ({
+        id,
+        stars: c.order < order ? 7 : stars(id),
+      })),
+    )
+    .filter((stage) => stage.stars);
   return buildStoryState(
     {
-      stages: played.map(({ id }) => ({
-        id,
-        stars: stars(id),
+      stages: played.map((stage) => ({
+        ...stage,
         encore: false,
         bestSeconds: 90,
         clears: 1,
       })),
       claims: played.map(({ id }) => `stage:${id}`),
     },
-    [{ chapter: CHAPTER.id, released: true }],
+    out.map((c) => ({ chapter: c.id, released: true })),
     STORY_CONTENT,
     STORY_CHAPTERS,
   );
@@ -117,9 +153,9 @@ const stateOf = (stars: (id: string) => number) => {
 const VISITS = [
   {
     visit: "first",
-    stateFor: (id: string) => stateOf((s) => (s === id ? 0 : 1)),
+    stateFor: (id: string) => stateOf(id, (s) => (s === id ? 0 : 1)),
   },
-  { visit: "won", stateFor: () => stateOf(() => 7) },
+  { visit: "won", stateFor: (id: string) => stateOf(id, () => 7) },
 ];
 
 /** Opens a stage's card on its trail, with the longest reason: all of it shows. */
@@ -146,6 +182,7 @@ async function wholeCard(
   });
   await openTrail(page, lang, state, {
     ...size,
+    region: chapterOf(stageId).order,
     ready: async () => {
       await sayWhy(page, LONGEST[lang]!, lines);
       if (firstClear) await standIn(page, stageId, { firstClear });
@@ -213,7 +250,7 @@ for (const size of SIZES)
         size,
         lang,
         stageId: "c1-t1",
-        state: stateOf(() => 0),
+        state: stateOf("c1-t1", () => 0),
         name: `why-map-prizes-${lang}-${size.name}`,
         firstClear: FOUR_PRIZES,
       });
@@ -241,6 +278,37 @@ for (const size of SIZES)
       });
       expect(row).toMatchObject({ prizes: 4, rows: 1, starts: 1 });
       expect(row.tap).toBeGreaterThanOrEqual(44);
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
+
+/** The story's last stage gives a Keeper's note too (docs/keeper-notes.md). */
+const KEEPER_STAGE = STORY_CHAPTERS[0]!.finale;
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes and a note is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: KEEPER_STAGE,
+        state: stateOf(KEEPER_STAGE, (id) => (id === KEEPER_STAGE ? 0 : 1)),
+        name: `why-map-prizes-note-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      await expect(page.locator(".wm-card .note-chip")).toBeVisible();
+      const prizes = page.locator(".wm-card .wm-prize");
+      await expect(prizes).toHaveCount(4);
+      for (const prize of await prizes.all()) {
+        const { width, height } = (await prize.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
       expect(
         await layoutProblems(page, {
           phone: size.width < 1000,
@@ -322,6 +390,57 @@ for (const size of SIZES)
         });
   }
 
+/** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
+const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
+  chapter: id,
+  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
+}));
+for (const { chapter, ids } of RULED)
+  for (const size of SIZES)
+    for (const lang of ["en", "es", "vi"] as const)
+      test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        expect(ids.length).toBeGreaterThan(0);
+        // The rules' lines below are in the card's language.
+        useLanguage(MESSAGES[lang]);
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openTrail(
+          page,
+          lang,
+          stateOf(ids[0]!, () => 7),
+          {
+            ...size,
+            region: chapterOf(ids[0]!).order,
+          },
+        );
+        const card = page.locator(".wm-card");
+        for (const id of ids) {
+          await pickStop(page, id);
+          // Every rule, a line each: chapter 7's T2 has two. (Not its
+          // reason, nor its Encore's line, which stands in a box.)
+          const { stage } = storyStage(id)!;
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveText(
+            stageRuleLines(stage),
+          );
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          const name = `why-rule-${id}-${lang}-${size.name}`;
+          await expectNoFontFallback(page, name);
+          await expectMarksWhole(page, name);
+          await snap(page, info, name);
+        }
+        await page.close();
+      });
+
 for (const { id: lang } of LOCALES)
   test(`every champion's role fits a Reveal's card (${lang})`, async ({
     browser,
@@ -340,35 +459,41 @@ for (const { id: lang } of LOCALES)
     await page.close();
   });
 
-for (const size of SIZES)
-  for (const { id: lang } of LOCALES)
-    test(`the Keeper's briefing says what wins it (${lang} at ${size.name})`, async ({
-      browser,
-    }, info) => {
-      const phone = size.width < 1000;
-      const page = await browser.newPage({
-        viewport: { width: size.width, height: size.height },
-        isMobile: phone,
-        hasTouch: phone,
+/** The stages that say what wins them: a Keeper's, in each chapter the game has (stage-win.ts). */
+const WINS = storyWordIds(MESSAGES.en, "story.win.").inGame;
+
+for (const stageId of WINS)
+  for (const size of SIZES)
+    for (const { id: lang } of LOCALES)
+      test(`${stageId}'s briefing says what wins it (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openStageRoom(page, stageId, lang);
+        if (size.inset) await setInsets(page, size.inset);
+        const goal = page.locator(".rc-goal p");
+        await expect(goal).toHaveText(
+          MESSAGES[lang][`story.win.${stageId}` as "story.win.c1-t8"],
+        );
+        await settle(page);
+        const name = `win-${stageId}-${lang}-${size.name}`;
+        await snap(page, info, name);
+        expect(await linesOf(goal), "the goal is one line").toBe(1);
+        expect(
+          await layoutProblems(page, {
+            phone,
+            ...(size.inset ? { inset: size.inset } : {}),
+          }),
+        ).toEqual([]);
+        await expectNoFontFallback(page, name);
+        await expectMarksWhole(page, name);
+        await page.close();
       });
-      await openStageRoom(page, "c1-t8", lang);
-      if (size.inset) await setInsets(page, size.inset);
-      await expect(page.locator(".rc-goal p")).toHaveText(
-        MESSAGES[lang]["story.win.c1-t8"],
-      );
-      await settle(page);
-      const name = `win-c1-t8-${lang}-${size.name}`;
-      await snap(page, info, name);
-      expect(
-        await layoutProblems(page, {
-          phone,
-          ...(size.inset ? { inset: size.inset } : {}),
-        }),
-      ).toEqual([]);
-      await expectNoFontFallback(page, name);
-      await expectMarksWhole(page, name);
-      await page.close();
-    });
 
 test("a Reveal with more to say than fits is cut at its foot, never over its cards", async ({
   browser,

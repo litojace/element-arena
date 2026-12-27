@@ -10,6 +10,13 @@ const randomInt = (max: number) => {
 };
 import { Arena } from "./simulation.js";
 import {
+  faceAsMoved,
+  faceTarget,
+  showFacings,
+  shownAngle,
+  type BossFacings,
+} from "./raid-boss-facing.js";
+import {
   CHARACTERS,
   TREMOR,
   OBSTACLES,
@@ -67,6 +74,7 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
+import { FightWork } from "./fight-work.js";
 import { readCallout, withNews, type CalloutRow } from "./raid-news.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
@@ -225,7 +233,11 @@ export class RaidArena extends Arena {
   private readonly callout: CalloutRow = {};
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
+  /** Each raider's own work this fight, apart from a stand-in's. */
+  readonly work = new FightWork();
   protected lastTargetId: string | undefined;
+  /** The way each boss is shown to face (raid-boss-facing.ts). */
+  private facings: BossFacings = {};
   chargeMisses = 0;
   /** This chapter's attack deck (the next cards, top first). */
   protected deck: RaidAttack[] = [];
@@ -322,6 +334,7 @@ export class RaidArena extends Arena {
     r.result = null;
     r.resultId = undefined;
     r.rewardStatus = undefined;
+    r.partyWin = undefined;
     r.elapsed = 0;
     r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();
@@ -382,7 +395,9 @@ export class RaidArena extends Arena {
     r.exposedUntil = 0;
     this.chargeBaits = 0;
     this.threat.clear();
+    this.work.begin(r.contributions);
     this.lastTargetId = undefined;
+    this.facings = {};
     this.chargeMisses = 0;
     r.enrage = 0;
     r.enrageAt = undefined;
@@ -1201,10 +1216,51 @@ export class RaidArena extends Arena {
       );
     else this.warnShare(target, teach);
   }
+  /** The lane a charge is warned on or runs down now. */
+  private chargeLane() {
+    return (
+      this.charging ?? this.raid.warnings.find((w) => raidChargeKind(w.kind))
+    );
+  }
+  /** Turn each boss, as shown, to the raider its latest attack went for. */
+  private faceBosses(dt: number) {
+    const asMoved = !!this.raid.story?.holding || !!this.chargeLane();
+    const target = this.heroes().find(
+      (p) => p.id === this.lastTargetId && p.hp > 0,
+    );
+    for (const boss of this.players) {
+      if (!boss.raidBoss || boss.hp <= 0) continue;
+      if (asMoved) faceAsMoved(this.facings, boss);
+      else if (!this.dazed(boss)) faceTarget(this.facings, boss, target, dt);
+    }
+  }
+  /** A boss looks where the raiders see it look. */
+  protected override lookOf(p: Fighter) {
+    return shownAngle(this.facings, p);
+  }
+  /** Staggered: it follows nobody. */
+  protected dazed(_boss: Fighter) {
+    return this.raid.staggerUntil > this.time;
+  }
   protected attacksStep(dt: number) {
     const r = this.raid,
       boss = this.boss()!;
     boss.lastInput = blankInput();
+    // The movement step turns every fighter to its input's aim, and a blank
+    // input aims at the arena's middle: a charge's lane, warned or running,
+    // is where Cragmuff looks instead, or a run away from the middle would
+    // slide backwards.
+    const lane = this.chargeLane();
+    if (lane) {
+      // A point past the lane's end, so it still looks on down the lane
+      // once it gets there this tick; at the end, the way it came.
+      const dx = lane.tx - boss.x,
+        dy = lane.ty - boss.y,
+        far = Math.hypot(dx, dy),
+        way = far > 1 ? Math.atan2(dy, dx) : boss.angle;
+      boss.lastInput.aimX = boss.x + Math.cos(way) * (far + 200);
+      boss.lastInput.aimY = boss.y + Math.sin(way) * (far + 200);
+    }
     if (r.stagger >= 100 && r.staggerUntil <= this.time) {
       r.stagger = 0;
       r.staggerUntil = this.time + RAID.staggerSeconds;
@@ -1787,6 +1843,11 @@ export class RaidArena extends Arena {
     const r = this.raid;
     return r.peril >= 3 ? 1 : r.peril === 2 ? 0.8 : 0.5;
   }
+  /** A story stage's cue picks an attack's target first (raid-story.ts, RaidStoryCues). */
+  protected cuedTarget(kind: RaidAttack, everyone: Fighter[]) {
+    if (!this.storyCues?.target || this.raid.story?.holding) return undefined;
+    return this.storyCues.target(this.storyContext(), kind, everyone);
+  }
   /**
    * Who the next attack goes after. Practice keeps a plain rotation. In a
    * raid the boss reads the fight: it turns on whoever is hurting it most
@@ -1797,11 +1858,7 @@ export class RaidArena extends Arena {
    * same raider twice in a row. A seeded jitter keeps it from being exact.
    */
   protected chooseTarget(kind: RaidAttack, everyone: Fighter[]) {
-    // A story stage's cue picks first (raid-story.ts, RaidStoryCues).
-    const cued =
-      this.storyCues?.target &&
-      !this.raid.story?.holding &&
-      this.storyCues.target(this.storyContext(), kind, everyone);
+    const cued = this.cuedTarget(kind, everyone);
     if (cued) return cued;
     // A raider the room asks to be picked less (a story ally:
     // botTargetWeight) is considered only some of the time; the dice are
@@ -2239,12 +2296,14 @@ export class RaidArena extends Arena {
     this.clearBufferedSkills(id);
     this.bots.set(id, new BotBrain(id, level, (this.raid.seed % 9973) + 1));
     this.raid.standIns = [...(this.raid.standIns ?? []), id];
+    this.work.botTakesOver(id, this.raid.contributions);
     return true;
   }
   release(id: string) {
     if (!this.raid.standIns?.includes(id)) return false;
     this.bots.delete(id);
     this.raid.standIns = this.raid.standIns.filter((q) => q !== id);
+    this.work.raiderReturns(id, this.raid.contributions);
     const p = this.players.find((q) => q.id === id);
     if (p) p.lastInput = blankInput();
     return true;
@@ -2415,6 +2474,7 @@ export class RaidArena extends Arena {
     }
     super.tick(dt);
     if (this.phase !== "playing") return;
+    this.faceBosses(dt);
     this.resolveDowns(dt);
     if (this.raid.result) return;
     this.stepOutcome();
@@ -2541,6 +2601,11 @@ export class RaidArena extends Arena {
     this.echoes = [];
   }
   override snapshot(remaining = 0) {
-    return { ...super.snapshot(remaining), raid: this.raid };
+    const s = super.snapshot(remaining);
+    return {
+      ...s,
+      players: showFacings(this.facings, s.players),
+      raid: this.raid,
+    };
   }
 }

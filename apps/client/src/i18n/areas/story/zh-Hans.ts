@@ -1,11 +1,17 @@
 /** Simplified Chinese: every line of en.ts, in the same order. */
 import type { Lines } from "../../define";
 import c1 from "./c1-zh-Hans";
+import c2 from "./c2-zh-Hans";
+import c3 from "./c3-zh-Hans";
+import c4 from "./c4-zh-Hans";
 import c5 from "./c5-zh-Hans";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
+  ...c2,
+  ...c3,
+  ...c4,
   ...c5,
 
   "story.comic.label": "剧情",
@@ -15,9 +21,10 @@ const lines: Lines<typeof story> = {
   "story.comic.next": "继续",
   "story.comic.you": "你",
 
-  "story.title.ally": "盟友",
+  "story.title.ally": "队友",
   "story.escort.mortar": "石臼",
   "story.echo.name": "{name}的回响",
+  "story.rule.noUltimate": "本关不能用大招。",
   "story.keeper.count": "阶段进度",
   "story.hud.wave.one": "第 {wave}/{waves} 波 · {n} 个回响",
   "story.hud.wave.other": "第 {wave}/{waves} 波 · {n} 个回响",
@@ -29,9 +36,8 @@ const lines: Lines<typeof story> = {
     "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
   "story.brief.waves.other":
     "{n} 波回响：英雄的紫色残影，技能一个不少。把它们全请走。",
-  "story.rule.noUltimate": "本关不能用大招。",
   "story.rule.turbo": "技能恢复速度翻倍。",
-  "story.rule.glass": "每一击伤害都多 50%。",
+  "story.rule.glass": "所有攻击的伤害提高 50%。",
   "story.rule.orbs": "能量球出现得多一倍。",
   "story.rule.crown": "独占场中央的圆圈就能赢下这一局。",
   "story.rule.random": "惊喜！每局随机换英雄。",
@@ -45,7 +51,7 @@ const lines: Lines<typeof story> = {
   "story.result.kicker": "剧情 · 第{chapter}章 · {stage}",
   "story.stage.main": "第{n}关",
   "story.stage.side": "支线第{n}关",
-  "story.stage.encore": "{stage} · Encore",
+  "story.stage.encore": "{stage} · 返场",
   "story.result.cleared": "通关！",
   "story.result.lost": "这次没成。",
   "story.result.saving": "正在保存星星…",
@@ -67,17 +73,18 @@ const lines: Lines<typeof story> = {
   "story.goal.teamNoDown": "己方无人倒下",
   "story.goal.allyNoDown": "别让{names}倒下",
   "story.goal.everyRound": "赢下每一局",
-  "story.goal.roundAbove": "以 {pct}% 以上血量赢下一局",
-  "story.goal.roundFromBelow": "在 {pct}% 以下血量时赢下一局",
+  "story.goal.roundAbove": "赢一局，且血量高于 {pct}%",
+  "story.goal.roundFromBelow": "血量跌破 {pct}% 后赢一局",
   "story.goal.allKos": "一局内亲手击倒所有对手",
   "story.goal.roundsOnCircle": "每局都靠守圈获胜",
-  "story.goal.ultimate": "命中大招 ×{n}",
-  "story.goal.teamUltimates": "赢下一局，且己方每人都命中大招",
+  "story.goal.ultimate": "大招命中 ×{n}",
+  "story.goal.teamUltimates": "赢一局，且己方每人的大招都命中过",
   "story.goal.noUltimate": "不用大招获胜",
-  "story.goal.hazardHits.one": "被场地陷阱击中最多 1 次",
-  "story.goal.hazardHits.other": "被场地陷阱击中最多 {n} 次",
+  "story.goal.hazardHits.one": "最多被场地陷阱击中 1 次",
+  "story.goal.hazardHits.other": "最多被场地陷阱击中 {n} 次",
   "story.goal.hazardNone": "一次都不被场地陷阱击中",
   "story.goal.hazardOnEnemy": "让对手被场地陷阱击中 ×{n}",
+  "story.goal.dodgeBorrowed": "不被回响队长借来的招式击中",
   "story.goal.pillars.grumblecrag": "引 Cragmuff 冲锋撞上 {n} 根石柱",
   "story.goal.pillars.tidewyrm": "让 Tidelotl 搁浅在岛上 ×{n}",
   "story.goal.pillars.gloomshade": "亲手重新点亮灯笼 ×{n}",
@@ -87,7 +94,7 @@ const lines: Lines<typeof story> = {
   "story.goal.pillars.storm-twins": "抵消你的极性标记 ×{n}",
   "story.goal.feat.grumblecrag": "每次冲锋都撞上石柱（至少 3 次）",
   "story.goal.feat.tidewyrm": "让 Tidelotl 搁浅 4 次",
-  "story.goal.feat.gloomshade": "没有人打到分身",
+  "story.goal.feat.gloomshade": "自己一次都不打到分身",
   "story.goal.feat.somnara": "解开一个梦，不踩错符文也不超时",
   "story.goal.feat.prismatail": "8 秒内打碎护盾，共 3 次",
   "story.goal.feat.emberwing": "Lumiwick 起飞后 20 秒内把它打落，共 3 次",
@@ -106,13 +113,12 @@ const lines: Lines<typeof story> = {
   "story.goal.bankGemsKept": "一局内亲手存入 {n} 颗宝石，一颗不掉",
   "story.goal.orbs": "捡起 {n} 个能量球",
   "story.goal.orbsRound": "一局内捡起 {n} 个能量球",
-  "story.goal.noDash": "不冲刺获胜",
+  "story.goal.noDash": "不用冲刺获胜",
   "story.goal.noDashRound": "不用冲刺赢一局",
   "story.goal.kosWithin": "{s} 秒内接连击倒 {n} 个对手",
   "story.goal.roundElements": "用 {n} 种不同元素的英雄各赢一局",
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
-  "story.goal.dodgeBorrowed": "不被精英借来的招式击中",
   "story.goal.championOf": "用{names}获胜",
 };
 export default lines;

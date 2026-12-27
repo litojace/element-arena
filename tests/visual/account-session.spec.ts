@@ -119,14 +119,15 @@ for (const mode of ["login", "signup"] as const) {
         return fetch(input, init);
       };
       s.disconnect = () => {
-        s.connected = false;
+        // As Socket.IO's own: idle until the next connect().
+        s.active = s.connected = false;
         s.id = undefined;
         s.fire("disconnect", "io client disconnect");
         w.__cancelAck?.(new Error("socket has been disconnected"));
         return s;
       };
       s.connect = () => {
-        s.connected = true;
+        s.active = s.connected = true;
         s.id = `auth-${++w.__authConnects}`;
         setTimeout(() => s.fire("connect"), 0);
         return s;

@@ -7,13 +7,17 @@ import { BOSS_SOUNDS } from "./bosses";
 import { COURT_SOUNDS, type CourtSoundId } from "./court-sounds";
 import { MATCH_SOUNDS, type MatchSoundId } from "./match-sounds";
 import { FIGHT_SOUNDS, type FightSoundId } from "./fight-sounds";
+import { FISHING_SOUNDS, type FishingSoundId } from "./fishing-sounds";
 import { MENU_SOUNDS, type MenuSoundId } from "./menu-sounds";
+import { PITCH_SOUNDS, type PitchSoundId } from "./pitch-sounds";
 
 /**
  * The game's recorded sounds that are not a champion's skills: a sheet for
- * every fight, one for the courts' hazards, one for what else a match says, one for the menus, one for each
- * raid boss. All but the last stay decoded from launch; a boss's comes with its raid. While a sheet isn't
- * there, its sounds are synthesized as before (battle-sounds.ts, playRaid).
+ * every fight, one for the courts' hazards, one for what else a match says,
+ * one for the menus, two for the Plaza (its pitch, and fishing), one for
+ * each raid boss. All but the last stay decoded from launch; a boss's comes
+ * with its raid. While a sheet isn't there, its sounds are synthesized as
+ * before (battle-sounds.ts, playRaid) or, on the Plaza, silent.
  */
 
 /** One recorded sound: which sheet, which of its parts. */
@@ -21,7 +25,9 @@ export type RecordedSound =
   | { sheet: "fight"; part: FightSoundId }
   | { sheet: "courts"; part: CourtSoundId }
   | { sheet: "match"; part: MatchSoundId }
-  | { sheet: "menus"; part: MenuSoundId };
+  | { sheet: "menus"; part: MenuSoundId }
+  | { sheet: "pitch"; part: PitchSoundId }
+  | { sheet: "fishing"; part: FishingSoundId };
 type GameSheet = RecordedSound["sheet"] | RaidBossId;
 
 /** The sheets every player has from launch. */
@@ -33,6 +39,8 @@ const LISTS: Record<
   courts: COURT_SOUNDS,
   match: MATCH_SOUNDS,
   menus: MENU_SOUNDS,
+  pitch: PITCH_SOUNDS,
+  fishing: FISHING_SOUNDS,
 };
 const ALWAYS = Object.keys(LISTS) as RecordedSound["sheet"][];
 const isList = (name: GameSheet): name is RecordedSound["sheet"] =>
@@ -93,6 +101,21 @@ export class GameAudio {
   play(sound: RecordedSound, how: PlayHow) {
     const part = LISTS[sound.sheet].parts[sound.part];
     return this.playPart(sound.sheet, sound.part, part, how);
+  }
+  /** Where a sound's loop is and how loud, for what holds it (a BedWanted's
+   * part). Nothing while its sheet isn't there. */
+  loopOf(sound: RecordedSound) {
+    const buffer = this.sheets.ready(sound.sheet);
+    if (!buffer) return undefined;
+    const { sheet, parts } = LISTS[sound.sheet],
+      part = parts[sound.part],
+      clip = sheet.clips[part.clips[0]];
+    return {
+      buffer,
+      from: clip.at,
+      to: clip.at + clip.length,
+      gain: gainFor(part.db, clip),
+    };
   }
   /** A boss's part, which has its own list (bosses/). */
   playPart(sheet: GameSheet, name: string, part: SoundPart, how: PlayHow) {

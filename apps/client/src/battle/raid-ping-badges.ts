@@ -180,6 +180,7 @@ export class RaidPingBadges {
   /** By raider id. */
   private badges = new Map<string, Badge>();
   private last = 0;
+  private size: number = PING_SIZE.desktop;
   constructor(private parent: () => HTMLElement | null) {}
 
   /** `now`: the frame's time (ms, performance.now). */
@@ -193,6 +194,7 @@ export class RaidPingBadges {
         live.set(ping.playerId, ping.kind);
     if (!live.size && !this.badges.size) return;
     const size = frame.phone ? PING_SIZE.phone : PING_SIZE.desktop;
+    this.size = size;
     const bob = frame.still ? 0 : Math.sin(now / 170) * PING_BOB;
     const placed: Box[] = [];
     for (const id of new Set([...live.keys(), ...this.badges.keys()])) {
@@ -233,6 +235,12 @@ export class RaidPingBadges {
   /** Is a badge over `id`'s name (a chat bubble there then sits higher)? */
   isAbove(id: string) {
     return this.badges.get(id)?.side === "above";
+  }
+
+  /** What a badge over `id`'s name takes there, its bob included (CSS px):
+   * a sticker over their head (sticker-pops.ts) stands that much higher. */
+  roomOver(id: string) {
+    return this.isAbove(id) ? PING_GAP + this.size + PING_BOB : 0;
   }
 
   clear() {

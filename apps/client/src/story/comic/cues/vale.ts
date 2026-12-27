@@ -96,7 +96,7 @@ export const VALE_CUES = {
   snore: {
     recording: "story-snore",
     recipe: {
-      gain: fromDb(7),
+      gain: fromDb(5),
       layers: [
         {
           noise: true,
@@ -130,7 +130,7 @@ export const VALE_CUES = {
   burst: {
     recording: "story-burst",
     recipe: {
-      gain: fromDb(6),
+      gain: fromDb(0),
       layers: [
         { tone: "sine", from: 140, to: 38, length: 0.45, level: 0.5 },
         {

@@ -18,6 +18,8 @@ import {
 import { storyLine } from "../../apps/client/src/story/story-lines";
 import { dustFade } from "../../apps/client/src/story/keepers/cragmuff-dust-fx";
 import { setLocale } from "../../apps/client/src/i18n";
+import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
+import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
 import {
   STORY_LINES,
   storyLineKey,
@@ -108,10 +110,17 @@ describe("the phase's lines", () => {
       expect(storyLineKey(words)).toBe(key);
       expect(storyLine(words)).toBe(words);
     }
+    // Its own words in each language, not the English it is known by.
+    expect(viWords["story.line.sitsDown"]).not.toBe(STORY_LINES.sitsDown);
+    expect(esWords["story.line.notLooking"]).not.toBe(STORY_LINES.notLooking);
     await setLocale("vi");
-    expect(storyLine(STORY_LINES.sitsDown)).toBe("Cragmuff ngồi xuống.");
+    expect(storyLine(STORY_LINES.sitsDown)).toBe(
+      viWords["story.line.sitsDown"],
+    );
     await setLocale("es");
-    expect(storyLine(STORY_LINES.notLooking)).toBe("Ya no te está mirando.");
+    expect(storyLine(STORY_LINES.notLooking)).toBe(
+      esWords["story.line.notLooking"],
+    );
     // Any other message shows as it was sent.
     expect(storyLine("Wake the mountain")).toBe("Wake the mountain");
   });

@@ -53,9 +53,9 @@ describe("the story's lines", () => {
 
   it("are the words the server sends (no line written out by hand)", () => {
     const folder = join(__dirname, "../../apps/server/src/story/keepers");
-    const files = readdirSync(folder).map((name) =>
-      readFileSync(join(folder, name), "utf8"),
-    );
+    const files = readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => readFileSync(join(folder, name), "utf8"));
     // Every message a Keeper and its allies send comes from STORY_LINES.
     for (const server of files) {
       expect(server).not.toMatch(/message = ["`]/);
@@ -69,20 +69,20 @@ describe("the story's lines", () => {
   it("stay in the callout a few seconds after an ally says one, then give it back", async () => {
     await setLocale("es");
     const line = STORY_LINES.wombolderRams;
-    expect(recentStoryLine(line, 10)).toBe("Wombolder: ¡Pilar! ¡Mío!");
+    expect(recentStoryLine(line, 10)).toBe("Wombolder: ¡Ese pilar es mío!");
     expect(recentStoryLine(line, 10 + STORY_LINE_SECONDS - 0.1)).toBe(
-      "Wombolder: ¡Pilar! ¡Mío!",
+      "Wombolder: ¡Ese pilar es mío!",
     );
     expect(recentStoryLine(line, 10 + STORY_LINE_SECONDS)).toBeUndefined();
     // Another line starts its own time.
     expect(recentStoryLine(STORY_LINES.terradonBlocks, 20)).toBe(
-      "Terradon: Mm. Entendido.",
+      "Terradon: Mm. Déjamelo a mí.",
     );
     // A raid's own message is never held there.
     expect(recentStoryLine("Wake the mountain", 30)).toBeUndefined();
     // Said again after it, a line has its time again.
     expect(recentStoryLine(STORY_LINES.terradonBlocks, 31)).toBe(
-      "Terradon: Mm. Entendido.",
+      "Terradon: Mm. Déjamelo a mí.",
     );
   });
 });
@@ -116,7 +116,7 @@ describe("a story room's names", () => {
     localizeStoryNames(s);
     expect(s.players.map((p) => [p.name, p.title])).toEqual([
       ["Tester", undefined],
-      ["Wombolder", "Đồng minh"],
+      ["Wombolder", "Đồng đội"],
       ["Echo Pangrove", "AI · Easy"],
       ["Echo Cindrake", undefined],
     ]);

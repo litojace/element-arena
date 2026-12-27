@@ -9,6 +9,46 @@ import type { Ability, Projectile, Zone } from "@arena/shared";
 export type G = Phaser.GameObjects.Graphics;
 /** Run `draw(k)` every frame for `ms`, with k going 0 → 1. */
 export type Shot = (ms: number, draw: (k: number) => void) => void;
+/**
+ * A hit's: `x`, `y` is where the struck body has got to by now, as far on as
+ * a push has slid it since the hit. Draw what sits on the body there; what
+ * flies off or lies on the floor stays where the hit landed.
+ */
+export type HitShot = (
+  ms: number,
+  draw: (k: number, x: number, y: number) => void,
+) => void;
+/**
+ * Calls `draw(k)` now and on every frame after for `ms`, with k going 0 → 1,
+ * then `done`. A tween's first frame only starts it (Phaser calls `onStart`,
+ * not `onUpdate`), and the engine wipes its layers each frame, so that frame
+ * is drawn here too: without it every effect blinks off for a frame.
+ *
+ * Begun from inside another tween (what an effect leaves when it ends), its
+ * own tween starts in this very frame, and that draws it: drawing it now as
+ * well would show it twice as dark for one frame.
+ */
+export function drawEachFrame(
+  scene: Phaser.Scene,
+  ms: number,
+  draw: (k: number) => void,
+  done: () => void = () => undefined,
+) {
+  if (scene.tweens.processing !== true) draw(0);
+  scene.tweens.addCounter({
+    from: 0,
+    to: 1,
+    duration: ms,
+    onStart: () => draw(0),
+    onUpdate: (tween) => draw(tween.getValue() ?? 1),
+    onComplete: done,
+  });
+}
+/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
+export const shotOn =
+  (scene: Phaser.Scene): Shot =>
+  (ms, draw) =>
+    drawEachFrame(scene, ms, draw);
 /** Where a caster is drawn right now (smoothed, and predicted for your own fighter). */
 export type Follow = () => { x: number; y: number } | undefined;
 export interface FxKit {
@@ -87,7 +127,7 @@ export interface FxKit {
       x: number,
       y: number,
       color: number,
-      shot: Shot,
+      shot: HitShot,
     ) => void
   >;
 }

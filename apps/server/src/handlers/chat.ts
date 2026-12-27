@@ -6,12 +6,17 @@ import {
   CHAT_MODES,
   type ChatLine,
   type ChatMode,
-  type ChatQuick,
 } from "../../../../packages/shared/src/chat.js";
+import {
+  keptQuick,
+  saidQuick,
+  stickerById,
+} from "../../../../packages/shared/src/stickers.js";
 import type { AccountProvider } from "../accounts.js";
 import { plazaEmoteFor, type ChatHub, type ChatRoute } from "../chat.js";
 import { reportContext, type ChatReports } from "../chat-moderation.js";
 import type { PlazaWorld } from "../plaza.js";
+import type { StickerOwners } from "../sticker-owners.js";
 import type { FriendPush } from "../push.js";
 
 /*
@@ -37,6 +42,7 @@ export interface ChatContext {
   chatReports: ChatReports;
   chatFriends: Map<string, Map<string, string>>;
   chatModes: Map<string, ChatMode>;
+  stickers: StickerOwners;
   plaza: PlazaWorld;
   friendPush: FriendPush | null;
   accounts: AccountProvider;
@@ -60,6 +66,7 @@ export function registerChatHandlers(
     chatReports,
     chatFriends,
     chatModes,
+    stickers,
     plaza,
     friendPush,
     accounts,
@@ -72,13 +79,27 @@ export function registerChatHandlers(
       to?: unknown;
       text?: unknown;
       quick?: unknown;
+      sticker?: unknown;
     };
+    // A sticker is said as its own stand-in, whatever emote came with it.
+    const sticker = stickerById(input.sticker)?.sticker;
+    if (
+      input.sticker !== undefined &&
+      !(sticker && (await stickers.owns(account()!.id, sticker.id)))
+    )
+      return fail(cb, "You don't have that sticker yet.");
+    // The player may have signed out while the server looked.
+    if (sticker && !requirePlayer(cb)) return;
     const route = chatRoute(input.channel, input.to);
     if (!route) return fail(cb, "There's no one to chat with here.");
     const sent = chat.send(
       account()!.id,
       route,
-      input.quick !== undefined ? { quick: input.quick } : { text: input.text },
+      sticker
+        ? { quick: sticker.standIn, sticker: sticker.id }
+        : input.quick !== undefined
+          ? { quick: input.quick }
+          : { text: input.text },
     );
     if (!sent.ok) return fail(cb, sent.error);
     // In a room the line names the speaker's fighter (a bubble over them).
@@ -108,7 +129,12 @@ export function registerChatHandlers(
           account()!.id,
           to.accountId,
           sent.line.quick
-            ? { quick: sent.line.quick }
+            ? {
+                quick: keptQuick({
+                  quick: sent.line.quick,
+                  sticker: sent.line.sticker,
+                }),
+              }
             : { text: sent.line.text },
         );
         if (id) {
@@ -149,7 +175,7 @@ export function registerChatHandlers(
         from: { id: r.from, name: names.get(r.from) ?? "" },
         at: r.at,
         to: r.from === me ? friend.accountId : me,
-        ...(r.quick ? { quick: r.quick as ChatQuick } : { text: r.text ?? "" }),
+        ...(r.quick ? saidQuick(r.quick) : { text: r.text ?? "" }),
       }));
     } catch {
       return chat.history(route.key, me);

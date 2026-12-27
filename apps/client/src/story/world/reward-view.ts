@@ -25,8 +25,11 @@ import { titleTag } from "../../title-tag";
 import { esc, price, shardPrice } from "../../ui/components";
 import { stageLabel } from "../stage-label";
 
-/** The amounts, then a button for each title and item. */
-export function rewardBits(reward: StoryReward) {
+/**
+ * The amounts, then a button for each title and item; `more`: markup for
+ * what it brings besides (a Keeper's note), beside them while there is room.
+ */
+export function rewardBits(reward: StoryReward, more = "") {
   const amounts = [
     reward.coins ? price(reward.coins) : "",
     reward.shards ? shardPrice(reward.shards) : "",
@@ -44,13 +47,19 @@ export function rewardBits(reward: StoryReward) {
       ? `<button type="button" class="wm-prize is-item" data-wm-item="${esc(id)}" aria-label="${esc(t("storymap.prize.see", { name: itemFacts(id).name }))}">${picture}</button>`
       : "";
   });
-  const prizes = [...titles, ...items].join("");
-  return `<span class="wm-reward-bits">${amounts}</span>${prizes ? `<span class="wm-prizes">${prizes}</span>` : ""}`;
+  const buttons = [...titles, ...items].join(""),
+    prizes = buttons ? `<span class="wm-prizes">${buttons}</span>` : "";
+  return `<span class="wm-reward-bits">${amounts}</span>${more ? `<span class="wm-prizes-more">${prizes}${more}</span>` : prizes}`;
 }
 
 /** A reward under its label ("First clear"), dimmed once it is paid. */
-export function rewardBlock(label: string, reward: StoryReward, paid: boolean) {
-  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward)}</div>`;
+export function rewardBlock(
+  label: string,
+  reward: StoryReward,
+  paid: boolean,
+  more = "",
+) {
+  return `<div class="wm-reward${paid ? " is-paid" : ""}"><span>${esc(label)}</span>${rewardBits(reward, more)}</div>`;
 }
 
 /** Where a title or an item is won: a stage's first clear or a star chest. */

@@ -253,6 +253,18 @@ const pressHidden = (page: Page, selector: string) =>
     if (!b) throw new Error(`no ${s}`);
     b.click();
   }, selector);
+/**
+ * After `__room` made a room already in its fight: the server would refuse
+ * the Lobby fighter the client sends on entering ("browse"), and its toast
+ * would lie over the picture. No player enters a room that way.
+ */
+export const allowBrowse = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any,
+      reply = w.__reply;
+    w.__reply = (ev: string, data: unknown) =>
+      ev === "browse" ? { ok: true } : reply(ev, data);
+  });
 /** Create a private room (the fake server decides what kind). */
 export const createRoom = (page: Page) => pressHidden(page, "#play-create");
 /** The practice room. */

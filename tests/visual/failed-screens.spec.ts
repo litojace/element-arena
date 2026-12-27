@@ -25,6 +25,15 @@ const RECORDS = {
   loadout: {},
 };
 
+/** Wins with friends come from a call of their own, so their card still shows. */
+const PARTY = {
+  wonToday: false,
+  days: 3,
+  bosses: ["grumblecrag"],
+  floor: 4,
+  friends: 1,
+};
+
 /** The fake server answers `DOWN` with the real one's note about its database. */
 async function serverDown(page: Page) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
@@ -59,11 +68,12 @@ for (const lang of LANGS)
       const m = MESSAGES[lang];
       await serverDown(page);
       await page.addInitScript(
-        ({ lang, raids }) => {
+        ({ lang, raids, party }) => {
           localStorage.setItem("ea-locale", lang);
           (window as any).__raids = raids;
+          (window as any).__party = party;
         },
-        { lang, raids: RECORDS },
+        { lang, raids: RECORDS, party: PARTY },
       );
       const errors = await openLobby(page);
       const says = async (root: string, line: string, name: string) => {
@@ -88,6 +98,15 @@ for (const lang of LANGS)
         m["welcome.missions.unavailable"],
         "missions",
       );
+      // The friends card is over the line, and both are read without a scroll.
+      await expect(page.locator(".missions-sheet .party-card")).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(
+        page
+          .locator(".missions-sheet")
+          .getByRole("button", { name: m["progress.pets.retry"] }),
+      ).toBeInViewport({ ratio: 1 });
       await close(".missions-sheet");
 
       await page.click("#lobby-journey");

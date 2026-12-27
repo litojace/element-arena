@@ -15,10 +15,20 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC2 } from "./c2-en";
+import { storyC3 } from "./c3-en";
+import { storyC4 } from "./c4-en";
+import { storyC3SoFar } from "./c3-sofar";
+import { storyC3Why } from "./c3-why";
 import { storyC5 } from "./c5-en";
 
 export const story = {
   ...storyC1,
+  ...storyC2,
+  ...storyC3,
+  ...storyC4,
+  ...storyC3Why,
+  ...storyC3SoFar,
   ...storyC5,
 
   "story.comic.label": "Story",
@@ -51,7 +61,7 @@ export const story = {
   "story.rule.turbo": "Skills come back twice as fast.",
   "story.rule.glass": "Every hit hurts 50% more.",
   "story.rule.orbs": "Orbs drop twice as often.",
-  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.crown": "Hold the center circle alone to win the round.",
   "story.rule.random": "Surprise! A random fighter every round.",
   "story.rule.speed": "Everyone runs way faster.",
   "story.rule.giants": "Everyone looks huge. Hits stay the same.",
@@ -99,6 +109,7 @@ export const story = {
   "story.goal.hazardHits.other": "Get hit by the hazard {n} times at most",
   "story.goal.hazardNone": "Never get hit by the hazard",
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
+  "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.pillars.grumblecrag": "Bait the charge into {n} pillars",
   "story.goal.pillars.tidewyrm": "Strand Tidelotl on an island ×{n}",
   "story.goal.pillars.gloomshade": "Relight lanterns yourself ×{n}",
@@ -109,7 +120,7 @@ export const story = {
   "story.goal.pillars.storm-twins": "Cancel your polarity mark ×{n}",
   "story.goal.feat.grumblecrag": "Every charge hits a pillar (3+ charges)",
   "story.goal.feat.tidewyrm": "Strand Tidelotl 4 times",
-  "story.goal.feat.gloomshade": "Nobody hits a copy",
+  "story.goal.feat.gloomshade": "Never hit a copy yourself",
   "story.goal.feat.somnara": "Solve a dream with no wrong runes or timeouts",
   "story.goal.feat.prismatail": "Shatter the shield within 8s, 3 times",
   "story.goal.feat.emberwing": "Ground Lumiwick within 20s of takeoff, 3 times",
@@ -137,6 +148,5 @@ export const story = {
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
-  "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

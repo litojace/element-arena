@@ -1,5 +1,5 @@
 /**
- * How busy the page's main thread is, for the frame-rate read-out
+ * How much of the time went into long frames, for the frame-rate read-out
  * (perf-hud.ts): the share of the last two seconds spent in long animation
  * frames (50 ms or more, Chrome's `long-animation-frame` entries), and how
  * much of that was our script.
@@ -51,10 +51,15 @@ export function mainBusy(
   };
 }
 
-/** The read-out's line, e.g. "main 64% busy (js 51%, render 9%)". */
+/**
+ * The read-out's line, e.g. "long frames 64% (js 51%, render 9%)". Named for
+ * what it counts: it said "main 3% busy" while every frame took 17–49 ms
+ * (the owner's Plaza lap, 25 Dec 2026), which this can't see. Those show in
+ * the read-out's p95 lines (perf-hud.ts).
+ */
 export function mainBusyLine(b: MainBusy) {
   const pc = (x: number) => `${Math.round(x * 100)}%`;
-  return `main ${pc(b.busy)} busy (js ${pc(b.script)}, render ${pc(b.render)})`;
+  return `long frames ${pc(b.busy)} (js ${pc(b.script)}, render ${pc(b.render)})`;
 }
 
 /**

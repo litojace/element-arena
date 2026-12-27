@@ -9,7 +9,10 @@ import {
 import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
 import { expectNoFontFallback } from "./font-fallback";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
+import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
+import { decodePng } from "./png";
+import { goToTrail, openWorld } from "./story-trails-open";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 // A chapter's wide trail on the story map (apps/client/src/story/world/
@@ -68,7 +71,7 @@ const NOW = progress(3);
 const BEFORE = (() => {
   const c1 = STORY_CHAPTERS[0];
   const state = progress(0).chapters[0];
-  const stops = trailStops(c1, state, new Set());
+  const stops = trailStops(c1, state, ALL_READ);
   return trailNow(stops, nextStop(stops));
 })();
 
@@ -77,6 +80,7 @@ async function openTrail(
   o: { seen?: unknown; still?: boolean; lang?: string; inset?: Insets } = {},
 ) {
   await skipTour(page);
+  await comicsRead(page);
   await page.addInitScript(
     ({ state, seen, still, lang }) => {
       (window as any).__story = state;
@@ -161,6 +165,69 @@ async function underCard(page: Page) {
   });
 }
 
+/** How far a picked chest reaches past the ink inside its cream ring
+ *  (story-trail.css, .is-picked: 3 px of ink), in px. Read off its ink
+ *  outline, the first shape drawn, which goes round all of it. */
+function pastRing(button: Element) {
+  const INK = 3;
+  const b = button.getBoundingClientRect();
+  const from = (p: DOMPoint) =>
+    Math.hypot(p.x - (b.left + b.width / 2), p.y - (b.top + b.height / 2));
+  const reach = Array.from(
+    button.querySelectorAll<SVGPathElement>(
+      ".chest-body > g > g:first-child path",
+    ),
+  ).flatMap((shape) => {
+    const at = shape.getScreenCTM()!;
+    const pen = (parseFloat(getComputedStyle(shape).strokeWidth) / 2) * at.a;
+    const length = shape.getTotalLength();
+    return Array.from(
+      { length: 41 },
+      (_, i) =>
+        from(shape.getPointAtLength((length * i) / 40).matrixTransform(at)) +
+        pen,
+    );
+  });
+  if (!reach.length) throw new Error("no chest drawn in the button");
+  return Math.max(...reach) - (b.width / 2 + INK);
+}
+
+// The page's own pictures are what the trail draws, not the copies the game
+// loads ahead (trail-pictures.ts), which the browser can drop again: shown
+// before they were decoded, the road stood 0.1 to 0.4 s without its land.
+for (const answer of ["decodes", "refuses"] as const)
+  test(`the trail waits for its own pictures, and shows once the browser ${answer} them`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const decode = HTMLImageElement.prototype.decode;
+      const held: PromiseWithResolvers<void>[] = [];
+      (window as any).__held = held;
+      HTMLImageElement.prototype.decode = function () {
+        if (!this.closest(".wt-view")) return decode.call(this);
+        const wait = Promise.withResolvers<void>();
+        held.push(wait);
+        return wait.promise;
+      };
+    });
+    await openTrail(page, { seen: BEFORE });
+    const trail = page.locator(".wt-view");
+    const pictures = await trail.locator(".wt-layer > img").count();
+    expect(pictures).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__held.length), {
+        message: "every picture on the page is asked for",
+      })
+      .toBe(pictures);
+    await expect(trail).toHaveClass(/is-loading/);
+    await page.evaluate((refused) => {
+      for (const wait of (window as any).__held as PromiseWithResolvers<void>[])
+        if (refused) wait.reject(new DOMException("refused", "EncodingError"));
+        else wait.resolve();
+    }, answer === "refuses");
+    await expect(trail).not.toHaveClass(/is-loading/);
+  });
+
 for (const size of SIZES)
   test.describe(`the story trail at ${size.name}`, () => {
     test.use({
@@ -178,7 +245,8 @@ for (const size of SIZES)
       const world = await page.locator(".wt-world").boundingBox();
       // Two to three screens of trail and more.
       expect(world!.width / view!.width).toBeGreaterThan(1.8);
-      // The next stop (T4) is picked and sits in the middle of the view.
+      // The next stop (T4) is picked and sits in the
+      // middle of the view.
       const next = page.locator(".wm-stop.is-picked");
       await expect(next).toHaveAttribute("data-wm-stop", "c1-t4");
       // The middle of what shows: left of the card floating over the trail.
@@ -241,15 +309,19 @@ for (const size of SIZES)
       await page.locator(".wt-view").focus();
       await page.keyboard.press("End");
       await trailStopped(page);
-      // The end is the Keeper in the middle of what shows, not the empty
-      // land past it.
-      const keeper = await page
+      // The end is the Keeper and the last comics after it, whole, not the
+      // empty land past them.
+      const keeper = (await page
         .locator(".wt-view .wm-stop.is-keeper .wm-dot")
-        .boundingBox();
+        .boundingBox())!;
+      const lastStop = page.locator(".wt-view .wm-stop").last();
+      await expect(lastStop, "the last stop hides").toHaveCSS("opacity", "1");
+      const last = (await lastStop.locator(".wm-dot").boundingBox())!;
       const shows = (await page.locator(".wm-card").boundingBox())!.x - 12;
-      expect(
-        Math.abs(keeper!.x + keeper!.width / 2 - view!.x - shows / 2),
-      ).toBeLessThan(shows * 0.12);
+      expect(keeper.x, "Keeper cut at the left").toBeGreaterThan(view!.x);
+      const land = view!.x + shows - (last.x + last.width);
+      expect(land, "last comic cut at the right").toBeGreaterThan(0);
+      expect(land, "empty land past the last comic").toBeLessThan(shows * 0.45);
       expect(await underCard(page), "showing over the card").toEqual([]);
       await snap(page, info, `story-trail-end-${size.name}`);
     });
@@ -424,10 +496,61 @@ for (const size of SIZES)
       );
       await settle(page);
       await snap(page, info, `story-trail-chest-${size.name}`);
+      // A picked chest stands inside its ring: no crest or foot on the cream.
+      for (const { stars } of STORY_CHAPTERS[0].chests) {
+        const chest = page.locator(`.wt-chest[data-wm-chest="${stars}"]`);
+        await chest.click();
+        await settle(page);
+        expect
+          .soft(
+            await chest.evaluate(pastRing),
+            `the ${stars}-star chest over its ring`,
+          )
+          .toBeLessThanOrEqual(0);
+      }
       // A stop picks back the stop's card.
       await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
     });
+
+    // A chest whose stars are in and that isn't paid (chest-bar.ts): ajar
+    // and glowing, slowly; with Reduce motion or Low graphics it stands
+    // still in its glow. Its rays stay clear of the masthead.
+    for (const still of [false, true])
+      test(`a chest ready to open ${still ? "stands still" : "glows"}`, async ({
+        page,
+      }, info) => {
+        // NOW has seven stars and no chest paid: the first is ready.
+        await openTrail(page, { inset: size.inset, still });
+        await settle(page);
+        const ready = page.locator(".wt-chest .chest-art.is-ready");
+        await expect(ready).toHaveCount(1);
+        const seen = await ready.evaluate((e) => {
+          const title = document.querySelector(".wm-head .pm-heading");
+          return {
+            loops: Array.from(e.querySelectorAll("svg")).map(
+              (s) => getComputedStyle(s).animationIterationCount,
+            ),
+            moving: e.getAnimations({ subtree: true }).length,
+            top: Math.min(
+              ...Array.from(e.querySelectorAll(".chest-shine path")).map(
+                (p) => p.getBoundingClientRect().top,
+              ),
+            ),
+            title: title?.getBoundingClientRect().bottom ?? NaN,
+          };
+        });
+        expect(seen.moving).toBe(still ? 0 : 2);
+        if (!still) expect(seen.loops).toEqual(["infinite", "infinite"]);
+        expect(seen.top, "rays over the title").toBeGreaterThanOrEqual(
+          seen.title,
+        );
+        await snap(
+          page,
+          info,
+          `story-trail-chest-ready-${size.name}${still ? "-still" : ""}`,
+        );
+      });
 
     test("after a win: stars fill, the road draws on, the token hops", async ({
       page,
@@ -510,6 +633,37 @@ test.describe("the story trail with Reduce motion", () => {
             .filter((a) => a.playState === "running").length,
       );
     expect(running).toBe(0);
+  });
+});
+
+test.describe("every trail in a very wide window", () => {
+  test.use({ viewport: { width: 3840, height: 1080 } });
+  test("its sky reaches the right edge at the far end", async ({
+    page,
+  }, info) => {
+    await openWorld(page);
+    for (const { id, order } of STORY_CHAPTERS) {
+      await goToTrail(page, order);
+      const view = page.locator(".wt-view");
+      await view.focus();
+      // Past the end: each press pans more than half a view.
+      for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+      await settle(page);
+      await snap(page, info, `story-trail-far-end-${id}`);
+      const box = (await view.boundingBox())!;
+      // The sky's last 600 px, under the masthead's fade and over the land.
+      const clip = {
+        x: box.x + box.width - 600,
+        y: box.y + box.height * 0.25,
+        width: 600,
+        height: box.height * 0.1,
+      };
+      const { data } = decodePng(await page.screenshot({ clip }));
+      let ink = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (Math.max(data[i], data[i + 1], data[i + 2]) < 60) ink++;
+      expect.soft(ink, `${id}: ink pixels in its sky`).toBe(0);
+    }
   });
 });
 

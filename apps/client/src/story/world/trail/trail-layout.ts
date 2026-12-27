@@ -13,10 +13,11 @@
 export const TRAIL_PAD = 0.55;
 /**
  * Room after the last stop, in heights: more, so the painting runs on
- * under the stop's card (about 0.6 of a phone's height wide) and the
- * Keeper's set piece has its room.
+ * past the small comics after the Keeper (trail-way.ts) and under the
+ * stop's card (0.6 to 0.75 of a phone's height wide, with a camera's
+ * inset), and the Keeper's set piece has its room.
  */
-export const TRAIL_PAD_END = 1.25;
+export const TRAIL_PAD_END = 1.5;
 /** Distance between two stops along x, in heights. */
 export const TRAIL_GAP = 0.56;
 /**
@@ -49,6 +50,9 @@ export interface TrailLayout {
   width: number;
   /** Each stop's centre: x in heights, y as a share of the height. */
   spots: readonly Point[];
+  /** Which stop is the last with a scene of its own, the Keeper: small
+   *  comics may come after it (trail-way.ts). -1 with no stop. */
+  keeper: number;
   /**
    * The road in stretches: the first from the left edge to stop 0, then
    * one from each stop to the next, the last from the last stop to the
@@ -87,7 +91,7 @@ export function trailLayout(n: number): TrailLayout {
   );
   const width = TRAIL_PAD + TRAIL_PAD_END + Math.max(0, count - 1) * TRAIL_GAP;
   const points: Point[] = [[0, yAt(-1)], ...spots, [width, yAt(count)]];
-  return { width, spots, bends: bendsThrough(points) };
+  return { width, spots, keeper: count - 1, bends: bendsThrough(points) };
 }
 
 const r1 = (n: number) => Math.round(n * 1000) / 10;
@@ -147,10 +151,15 @@ export function fitTrailHeight(
   return Math.max(viewH / TRAIL_SHOWN, Number.isFinite(h) ? h : 0);
 }
 
+/** The room a small stop at the end keeps to the seen part's right edge,
+ *  from its centre, in heights: its book whole, and some land. */
+export const END_ROOM = 0.14;
+
 /**
- * How far the trail pans, in pixels: to where the last stop (the Keeper)
- * sits in the middle of the part of the view the player sees, never past
- * the world's end. The painting runs on beyond it, under the card.
+ * How far the trail pans, in pixels: to where the Keeper sits in the
+ * middle of the part of the view the player sees, or on until the last
+ * small comic after it shows whole, never past the world's end. The
+ * painting runs on beyond it, under the card.
  */
 export function panReach(
   layout: TrailLayout,
@@ -158,8 +167,10 @@ export function panReach(
   viewW: number,
   fullW = viewW,
 ) {
-  const last = layout.spots[layout.spots.length - 1]?.[0] ?? layout.width;
-  return Math.min(layout.width * height, last * height + fullW - viewW / 2);
+  const at = (i: number) => (layout.spots[i]?.[0] ?? layout.width) * height;
+  const lastWhole = at(layout.spots.length - 1) + END_ROOM * height;
+  const seen = Math.max(at(layout.keeper) + viewW / 2, lastWhole);
+  return Math.min(layout.width * height, seen + fullW - viewW);
 }
 
 /**

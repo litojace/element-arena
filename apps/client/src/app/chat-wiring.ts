@@ -18,6 +18,8 @@ import {
   turnPushOn,
 } from "../chat/push-setup";
 import { quickLine } from "../chat/quick-line";
+import { stickersOwned } from "../../../../packages/shared/src/stickers";
+import { pickedStickers } from "../story/stickers/sticker-picks";
 import { request } from "../net/request";
 import { t } from "../i18n";
 import { teamOf } from "../room/teams";
@@ -42,6 +44,11 @@ export function bindChat(deps: Deps) {
 
 /** The server's key for notifications (null: it sends none). */
 let pushKey: string | null = null;
+/** The comic stickers the signed-in player owns (docs/story-stickers.md). */
+const myStickers = () => stickersOwned(accountsUI?.economy?.owned ?? []);
+/** Those they keep at hand, for a battle and the Plaza's wheel. */
+export const stickersAtHand = () => pickedStickers(myStickers());
+
 /** What the chat (chat/chat-ui.ts) asks of the server and the account. */
 export function chatHooks(socket: Socket): ChatHooks {
   return {
@@ -61,6 +68,7 @@ export function chatHooks(socket: Socket): ChatHooks {
       };
       return reply.ok && Array.isArray(reply.friends) ? reply.friends : null;
     },
+    stickers: myStickers,
     read: (to) => {
       if (socket.connected) socket.emit("chat-read", { to });
     },
@@ -165,6 +173,7 @@ export function onChatLine(line: ChatLine) {
                   teamOf(speaker) === 0)))),
       !!line.quick && quickKind(line.quick) === "emote",
       !!line.watcher && !mine,
+      line.sticker,
     );
   }
   // Nearby lines pop over the speaker's head. On the Plaza the server
@@ -181,9 +190,10 @@ export function onChatLine(line: ChatLine) {
     const mine = line.from.id === accountsUI?.account?.id;
     if (
       mine ||
+      line.sticker ||
       !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(said))
     )
-      plaza?.say(line.from.id, text);
+      plaza?.say(line.from.id, text, line.sticker);
   }
 }
 /** The server's chat settings, on every connection. */

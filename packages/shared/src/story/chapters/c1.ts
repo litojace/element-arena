@@ -24,6 +24,7 @@
  * region and the items (04-systems.md, Order: steps 6 and 9).
  */
 import { STORY_ENTRANCE, STORY_FRAME } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** A trail stage's first clear (05-rewards.md). */
@@ -256,10 +257,17 @@ export const CHAPTER_1: StoryChapter = {
   chests: [
     // A chest every 6 of the 24 stars, so a prize is never more than about
     // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
-    // first comes on a plain first pass, the last at every star. Half the
-    // stars bring the chapter's frame, every star its entrance (journey.ts,
-    // STORY_ITEMS): prizes only Story mode gives.
-    { stars: 6, reward: { coins: 60 } },
+    // first comes on a plain first pass, with the chapter's comic stickers
+    // (stickers.ts), the last at every star. Half the stars bring the
+    // chapter's frame, every star its entrance (journey.ts, STORY_ITEMS):
+    // prizes only Story mode gives.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c1").item, since: 1 }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAME.id, since: 1 }] },

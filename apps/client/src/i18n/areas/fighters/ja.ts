@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "旅路の報酬",
   "fighters.item.cupReward": "週末カップの報酬 · 1位",
   "fighters.item.founderReward": "創設パック · ありがとう！",
+  "fighters.item.partyReward": "フレンドと勝った報酬",
   "fighters.item.storyReward": "ストーリーモードの報酬",
 
   "fighters.stage.label": "試着ステージ",
@@ -199,7 +200,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "{wins}勝で解放",
   "fighters.stars.max": "最高レベル達成！",
   "fighters.stars.clears": "{have}/{need}クリア",
-  "fighters.play.ultimateTitle": "必殺技（ステージIII）",
+  "fighters.play.own": "{slot}：このスキン専用の演出つき。押して見てみよう。",
   "fighters.yourLook": "いつもの服",
   "fighters.yourLook.title": "着ている見た目に戻す",
   "fighters.state.equipped": "装備中",
@@ -328,6 +329,25 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid":
     "ショップで買うか、レイドボスから手に入れてね。",
   "fighters.wardrobe.empty": "ショップで買うとここで着られるよ。",
+
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "スキンに付属",
+  "fighters.wardrobe.own.note":
+    "スキン付属の演出。ほかを選ぶとそっちが出るよ。",
+  "fighters.wardrobe.own.instead": "スキン付属の「{own}」の代わりに出るよ。",
+  "fighters.scene.void-own-entrance": "虚無の門から登場",
+  "fighters.scene.void-own-victory": "大剣のフィナーレ",
+  "fighters.scene.goldmend-own-entrance": "満月壺で登場",
+  "fighters.scene.goldmend-own-victory": "金継ぎ皿のフィナーレ",
+  "fighters.scene.stars-stripes-own-victory": "星の花火フィナーレ",
+  "fighters.scene.wa-no-kokoro-own-victory": "しだれ花火のフィナーレ",
+  "fighters.scene.alma-mexicana-own-victory": "パペルピカドのフィナーレ",
+  "fighters.scene.sky-pirates-own-victory": "空飛ぶ船のフィナーレ",
+  "fighters.scene.hua-yun-own-victory": "絹の龍のフィナーレ",
+  "fighters.scene.hon-viet-own-victory": "水上人形劇のフィナーレ",
+  "fighters.scene.sun-dynasty-own-victory": "翼ある太陽のフィナーレ",
+  "fighters.scene.nova-vanguard-own-victory": "ヒーロー紋章のフィナーレ",
+  "fighters.scene.arirang-own-victory": "絹の飾り結びのフィナーレ",
 
   "fighters.cart.aria.one": "カート：{n}個、{coins}コイン",
   "fighters.cart.aria.other": "カート：{n}個、{coins}コイン",

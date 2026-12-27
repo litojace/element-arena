@@ -110,35 +110,42 @@ describe("champion skin art", () => {
     }
   });
 
-  it("draws every skin in every facing as well-formed SVG with its own palette", () => {
-    for (const s of CHAMPION_SKINS)
-      for (const dir of DIRS)
-        for (const stage of isMythicArt(SKIN_ART[s.id]) ||
-        SKIN_ART[s.id].stageAccessories?.length
-          ? [1, 2, 3]
-          : [1]) {
-          const svg = creatureSvg(
-            s.champion,
-            dir,
-            undefined,
-            undefined,
-            "normal",
-            { skin: s.id, stage },
-          );
-          expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
-            /NaN|undefined|Infinity/,
-          );
-          expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
-          expect(svg).toContain(
-            `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
-          );
-          // Every mask or filter id is defined once per drawing.
-          const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-          expect(new Set(defined).size).toBe(defined.length);
-          for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
-            expect(defined, `${s.id} ${dir}`).toContain(ref);
-        }
-  });
+  // A test for each champion: all in one took 5.2 of its 10 s on a slow
+  // runner (25 Dec).
+  it.each(ids)(
+    "draws every skin of %s in every facing as well-formed SVG with its own palette",
+    (champion) => {
+      for (const s of CHAMPION_SKINS.filter((s) => s.champion === champion))
+        for (const dir of DIRS)
+          for (const stage of isMythicArt(SKIN_ART[s.id]) ||
+          SKIN_ART[s.id].stageAccessories?.length
+            ? [1, 2, 3]
+            : [1]) {
+            const svg = creatureSvg(
+              s.champion,
+              dir,
+              undefined,
+              undefined,
+              "normal",
+              { skin: s.id, stage },
+            );
+            expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
+              /NaN|undefined|Infinity/,
+            );
+            expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
+            expect(svg).toContain(
+              `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
+            );
+            // Every mask or filter id is defined once per drawing.
+            const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map(
+              (m) => m[1],
+            );
+            expect(new Set(defined).size).toBe(defined.length);
+            for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+              expect(defined, `${s.id} ${dir}`).toContain(ref);
+          }
+    },
+  );
 
   it("recolours Pyranda's markings with a skin and keeps them without one", () => {
     expect(PYRANDA_BASE).toEqual({
@@ -355,22 +362,9 @@ describe("collection pieces", () => {
         expect(emitted.length + own.calls.length).toBeGreaterThan(0);
       }
       if (item.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            item.id,
-            0,
-            0,
-            1,
-            0.5,
-            0.016,
-            true,
-          ),
-          item.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, item.id, 0, 0, 1, 0.5), item.id).toBe(
+          true,
+        );
       if (item.slot === "frame")
         expect(css, item.id).toContain(`[data-raid-cosmetic~="${item.id}"]`);
       if (item.slot !== "frame")
@@ -401,22 +395,7 @@ describe("raid cosmetics", () => {
         expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            r.id,
-            0,
-            0,
-            1,
-            1,
-            0.2,
-            true,
-          ),
-          r.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, r.id, 0, 0, 1, 1), r.id).toBe(true);
       // Boss frames draw a ring of their own SVG pictures at every star level
       // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {

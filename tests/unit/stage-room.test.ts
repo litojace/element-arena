@@ -86,6 +86,20 @@ describe("a worn scene's canvas on the Lobby's stage", () => {
     });
   });
 
+  it("reaches a little past the screen while the camera moves the stage", () => {
+    // The Lobby's camera steps back under a scene taller than the room over
+    // the fighter: up to a few px a frame, and the canvas is measured first.
+    const reach = (top: number, camera: boolean) =>
+      roomFor(nova, FRAME.pad, 2, { ...EVERYWHERE, top }, camera).top;
+    for (const top of [-31, -4, 0, 1, 63, 64, 65])
+      expect(
+        reach(top, true) - top,
+        `${top} px over it`,
+      ).toBeGreaterThanOrEqual(32);
+    // A stage that stands still needs none: more pixels for nothing.
+    expect(reach(64, false)).toBe(64);
+  });
+
   it("draws a scene as finely as the screen, within the pixel budget", () => {
     // Small on an iPhone SE; two screens large on a 13" iPad.
     expect(sceneDensityFor(nova, 322 / 650, 2)).toBe(2);

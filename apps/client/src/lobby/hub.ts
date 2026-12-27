@@ -1,8 +1,8 @@
-import { dismissToast } from "../app/toast";
+import { dismissToast, toastBox } from "../app/toast";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
-import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import { stickersAtHand } from "../app/chat-wiring";
 import {
   dailyGiftClaimSchema,
   type DailyGiftState,
@@ -103,6 +103,7 @@ import {
 } from "../lobby-screen";
 import { iconLabel } from "../menu-icons";
 import { SUPPORT_URL } from "../native";
+import { showSuspendedGate } from "../screens/suspended-gate";
 import { readyOf } from "../party-sheet";
 import {
   inviteStands,
@@ -277,11 +278,13 @@ export function renderGate() {
         ? titleWanted()
           ? "title"
           : "connecting"
-        : accountsUI().session
-          ? "error"
-          : !accountsUI().client
-            ? "unavailable"
-            : "signed-out";
+        : accountsUI().suspended
+          ? "suspended"
+          : accountsUI().session
+            ? "error"
+            : !accountsUI().client
+              ? "unavailable"
+              : "signed-out";
   const invite = pendingInvite();
   const title =
     status === "title" && accountsUI().account
@@ -342,6 +345,13 @@ export function renderGate() {
         renderMenu();
       } else void accountsUI().refresh();
     };
+  if (status === "suspended")
+    showSuspendedGate($("gate-auth"), {
+      guest: accountsUI().guestSession,
+      deleteAccount: (purchasesLost) =>
+        accountsUI().deleteAccount(purchasesLost),
+      otherAccount: () => accountsUI().showAuth("login"),
+    });
   // Signed out: the panel is right there. Returning players see Log in,
   // new ones Create account.
   if (status === "signed-out") {
@@ -606,6 +616,8 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     // What the player sees: the Plaza, its cover gone (or going).
     onScreen: () => hubScene === "plaza" && !hubCoverUp(),
+    pitch: audio.pitch,
+    fishing: audio.fishing,
     character: selected,
     skin,
     aura: accountsUI().raidLook?.aura ?? null,
@@ -640,10 +652,12 @@ function syncPlaza(want: boolean, hub = want) {
       : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
-    quickChat: (quick: ChatQuick) =>
-      void request("chat-send", { channel: "place", quick }).then((r) => {
+    quickChat: (said) =>
+      void request("chat-send", { channel: "place", ...said }).then((r) => {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
+    stickers: stickersAtHand,
+    notes: { audio, playable: storyShown() },
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {
@@ -690,7 +704,12 @@ function syncPlaza(want: boolean, hub = want) {
     },
     toast,
     dismissToast,
+    toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;

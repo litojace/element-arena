@@ -503,6 +503,15 @@ export function topPivot(
   return [x, y + PET_STAND_DROP[skin.species]];
 }
 
+/** A bone's matrix scaled about a point it carries (its ornament opening). */
+export function scaledAbout(
+  m: Mat,
+  [x, y]: readonly [number, number],
+  { sx, sy }: { sx: number; sy: number },
+): Mat {
+  return mul(m, [sx, 0, 0, sy, x * (1 - sx), y * (1 - sy)]);
+}
+
 /** The bone each layer turns on. */
 export function boneOf(layer: PetLayerName): PetBone {
   return layer;

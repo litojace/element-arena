@@ -90,3 +90,54 @@ test("the marks check passes the Lobby and finds a note cut under its heading, u
     await context.close();
   }
 });
+
+// A tiny line loses one mark, on a phone and on a plain screen: "ĐANG CHỌN
+// CHẾ ĐỘ" in the Lobby's status card read "CHÊ" (23 Dec). The acute stands
+// on the circumflex still showing under the cut, which is the box's own
+// ink, not a neighbour's edge; and at 10 px on a plain screen it is a
+// single solid pixel.
+for (const scale of [1, 2, 3])
+  test(`the marks check finds the one acute a 10 px line lost (${scale}x)`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      deviceScaleFactor: scale,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      await page.addInitScript(() => localStorage.setItem("ea-locale", "vi"));
+      const errors = await openLobby(page);
+      await page.evaluate(() => {
+        const card = document.createElement("div");
+        card.style.cssText =
+          "position:fixed;left:40px;top:40px;z-index:99999;width:260px;padding:16px;background:#0d0d0f;color:#c6bfae";
+        const line =
+          "display:block;overflow:hidden;white-space:nowrap;font:700 10px/1.2 var(--font-body);letter-spacing:0.05em;";
+        card.innerHTML = `<small class="marks-acute" style="${line}">ĐANG CHỌN CHẾ ĐỘ</small>
+          <small class="marks-whole" style="${line}margin-top:12px;padding-top:0.35em">ĐANG CHỌN CHẾ ĐỘ</small>`;
+        document.body.append(card);
+      });
+      await settle(page);
+      // The page refuses to decode one more picture, as Chromium does when
+      // it holds many (png.ts): the check doesn't ask it to.
+      await page.evaluate(() => {
+        HTMLImageElement.prototype.decode = () =>
+          Promise.reject(
+            new DOMException(
+              "The source image cannot be decoded.",
+              "EncodingError",
+            ),
+          );
+      });
+      const { found } = await marksCut(page);
+      expect(
+        found.filter((f) => f.startsWith("small.marks-")),
+        found.join("; "),
+      ).toEqual([expect.stringContaining("small.marks-acute")]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

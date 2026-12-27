@@ -42,6 +42,7 @@ import {
   withoutPush,
 } from "../networking/expected-push";
 import type { InterpolationBuffer } from "../networking/interpolation";
+import { measuredPushes } from "../networking/measured-push";
 import { followSnapshots } from "../networking/snapshot-stream";
 import type {
   ImpactPrediction,
@@ -75,7 +76,12 @@ interface SceneHooks {
   syncInputClock(): void;
   observeSnapshot(next: Snapshot, previous?: Snapshot): void;
   effect(event: Snapshot["events"][number]): void;
-  shoveSelf(dx: number, dy: number): void;
+  /** Where everyone is drawn (battle/drawn-places.ts). */
+  places: {
+    /** Your next step comes in pushed by a hit: draw the push as a shove. */
+    self: { shove(dx: number, dy: number): void };
+    endPushes(next: Snapshot, pushes?: ReadonlyMap<string, unknown>): void;
+  };
 }
 
 export interface SnapshotIntakeContext {
@@ -175,7 +181,20 @@ export function followRoomSnapshots(
     scene()?.observeSnapshot(state, previous);
     pwa.sync();
     const receivedAt = performance.now();
-    remoteFrames.add(state, receivedAt);
+    // How far this snapshot's hits pushed whom, to draw as a slide.
+    const pushes =
+      previous?.phase === "playing" && previous.code === state.code
+        ? measuredPushes(
+            previous,
+            state,
+            state.events.filter((e) => e.id > eventId),
+          )
+        : undefined;
+    if (previous?.phase !== state.phase)
+      scene()?.places.endPushes(state, pushes);
+    // Your own is drawn from its prediction (the shove, below).
+    pushes?.delete(myId);
+    remoteFrames.add(state, receivedAt, pushes);
     netMeter.snapshot(
       receivedAt,
       state.phase === "playing" && !document.hidden,
@@ -279,7 +298,7 @@ export function followRoomSnapshots(
       // A hit's knockback is drawn as a shove, not a jump (predicted-draw.ts).
       const shove =
         cause === "hit" ? knockbackShove(local, unpushed, push) : undefined;
-      if (shove) scene()?.shoveSelf(shove.x, shove.y);
+      if (shove) scene()?.places.self.shove(shove.x, shove.y);
     }
     for (const event of state.events)
       if (event.id > eventId) {

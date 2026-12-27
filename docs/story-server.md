@@ -65,12 +65,6 @@ Also: `STORY_CONTENT` (`story/releases.ts`) rises to the chapter's `since`,
 and its stops get their places in `TRAIL_SCENES`
 ([story-trail.md](story-trail.md)). Regions, Keepers and notes on the world
 map are there for every chapter already.
-The trail's pictures are painted by a script
-(`npx playwright test --config scripts/trail-paint/playwright.config.ts`,
-about 12 s); one hash over every chapter's rows guards them
-(`painted/inputs.json`). Two chapters built side by side conflict there:
-after merging main in, run the script again and commit what it writes,
-never pick a side by hand.
 
 What a Keeper's file may use: the raid's own moves (`RaidStoryContext`,
 `apps/server/src/raid-story.ts`) and the allies' walking and speaking
@@ -224,6 +218,11 @@ just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
 
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), once as well: alone, or
+after the opening (before its last line, where the player's reply answers
+that one).
+
 ### Someone to keep alive
 
 `rules: [{ kind: "escort", body: "mortar" }]` on a `waves` or `elite` stage
@@ -311,9 +310,7 @@ lantern to carry) keeps it in its own file.
 - `arena_story_stages` (player, stage): star bits (only ever more), best
   time, clears;
 - a won Encore is kept on the stage's row (`encore_at`), only once the
-  stage has three stars, and pays nothing. The map offers it then, beside
-  Play (`story/world/encore.ts` in the client), with the plain line or the
-  chapter's own: `story.encore.<stage id>` in its area files, six languages;
+  stage has three stars, and pays nothing;
 - `arena_story_claims` (player, ref): one row per reward ever paid.
 
 A won stage is saved by `arena_story_record_stage` (service role only),
@@ -373,6 +370,19 @@ their hearts as bits. The World Notebook (`story/world/friends-view.ts`)
 draws them with what wins the next one, and the results sheet
 (`story/friend-ups.ts`) those a win raised.
 
+## Stamps on a card (migration `20261223230000_story_stamps.sql`)
+
+`GET /api/story/stamps` answers with your chapter stamps, and
+`?player=<account id>` with a friend's
+([story-rewards.md](story-rewards.md), "The chapter stamp"). It is the only
+part of a player's story progress anyone else can read, and it says only
+which stamps they have, never stars, times or attempts.
+`arena_story_claimed` answers which of the asked-about rewards a player
+has, for that player and their friends only (anyone else: 403), and only to
+the game server: players can't call it. Off, the route answers 404 like
+the rest; with no chapter out it answers an empty list without asking the
+database.
+
 ## What the player's game is told
 
 - Every snapshot of a story room names its stage (`story`: the stage id,
@@ -385,7 +395,8 @@ draws them with what wins the next one, and the results sheet
   stage's stars now, the ones this fight added and what was paid, or
   `unavailable` when it couldn't be saved. The client checks it against the schema and draws
   the stage's own results (`apps/client/src/story/story-results.ts`): the
-  three goals, the time, the pay, the save line, Play again and Leave.
+  three goals, the time, the pay, the save line, and two buttons: Continue and
+  Play again after a win, Play again and Leave after a loss.
   Play again leaves the room and asks for the stage again: a story room
   refuses a rematch.
 

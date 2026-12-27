@@ -240,8 +240,14 @@ export const server = {
   "server.push.nothingOff": "Nothing to turn off.",
   "server.push.offFailed": "Couldn't turn notifications off. Try again.",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "You don't have that note yet.",
+  "server.notes.away": "Play your notes by the fountain.",
+  "server.notes.fast": "Easy, maestro! Let the notes ring a moment.",
+
   // Chat.
   "server.chat.nobody": "There's no one to chat with here.",
+  "server.chat.sticker": "You don't have that sticker yet.",
   "server.chat.mode": "Choose free, quick or off.",
   "server.chat.gone": "That message is gone.",
   "server.chat.own": "That's your own message.",
