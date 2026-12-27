@@ -826,6 +826,8 @@ export interface LumiFrame {
   crest: P2;
   hem: P2;
   heart: P2 & { open: number };
+  /** Where its fire burns, for one that has it somewhere else than its hem. */
+  fire?: P2;
   eyes: P2[];
   /** Where its look leaves from; none from behind for today's. */
   gaze?: P2;
@@ -835,6 +837,8 @@ export interface LumiFrame {
   view: number;
   mirror: boolean;
 }
+/** How far over its head the dizzy stars circle (px). */
+const STARS_UP = 46;
 const WICK_BY_PHASE = [1, 1, 1.25, 1.55];
 /**
  * Where every piece goes this frame (back to front), in world pixels from
@@ -955,6 +959,8 @@ export function lumiwickPlacements(
           ? { ...res.crest }
           : pt(body, past.x, past.y)
         : amid(res.eyes);
+      const burns = build.fire?.[v];
+      res.fire = burns && pt(body, burns.x, burns.y);
       res.head = pt(body, 0, yS(30));
       if (P.crumple > 0.01)
         place(
@@ -999,7 +1005,7 @@ export function lumiwickPlacements(
         key: `star${i}`,
         piece: "star",
         x: res.head.x + Math.cos(a) * 40,
-        y: res.head.y - 46 + Math.sin(a) * 9,
+        y: res.head.y - (build.starsUp ?? STARS_UP) + Math.sin(a) * 9,
         rot: a,
         sx: 0.85,
         sy: 0.85,

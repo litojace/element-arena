@@ -5,6 +5,7 @@ import {
 } from "../../../apps/client/src/boss-redesign/registry";
 import { OWN_LOOKS } from "../own-ideas/stand-ins";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { LUMIWICK_HAIRDO } from "../../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
 import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -13,6 +14,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   ...OWN_LOOKS,
   // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
   lantern: { gloomshade: LANTERN_IDEA },
+  // Our own Lumiwick, the owner's pick (docs/bosses-own-design/).
+  hairdo: { emberwing: LUMIWICK_HAIRDO },
   well: { gloomshade: INKWELL_IDEA },
 };
 /**

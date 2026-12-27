@@ -22,6 +22,8 @@ type Glow = (
 export interface LumiPoints {
   /** In the boss layer's coordinates. */
   hem: { x: number; y: number };
+  /** Where its fire burns, if not in its hem. */
+  fire?: { x: number; y: number };
   eyes: { x: number; y: number }[];
   /** Where its look leaves from, if it is known (`BossAnchors.gaze`). */
   gaze?: { x: number; y: number };
@@ -163,20 +165,21 @@ function drawLanternLight(
   const p = points.get(scene),
     phase = state.raid?.phase ?? 1;
   if (!p || p.lit <= 0.05 || p.flame <= 0.05) return;
-  glow(p.hem.x, p.hem.y + 8, (low ? 22 : 28) + phase * 4, WARM, 0.45 * p.lit);
+  const fire = p.fire ?? { x: p.hem.x, y: p.hem.y + 8 };
+  glow(fire.x, fire.y, (low ? 22 : 28) + phase * 4, WARM, 0.45 * p.lit);
   if (pools) glow(boss.x, boss.y + 4, 60 + phase * 6, WARM, 0.22 * p.lit, true);
 }
-/** Ember Rain's fountain: sparks flung up out of the hem. */
+/** Ember Rain's fountain: sparks flung up out of its fire. */
 function rainFountain(
   fx: Fx,
   id: number,
-  hem: { x: number; y: number },
+  from: { x: number; y: number },
   low: boolean,
 ) {
   fx.trail(`lumi-rain-${id}`, 0.06, () =>
     fx.burst({
-      x: hem.x,
-      y: hem.y,
+      x: from.x,
+      y: from.y,
       z: 0,
       count: low ? 3 : 6,
       kind: "ember",
@@ -244,7 +247,7 @@ export function drawLumiwickKept(
     const start = w.startedAt ?? w.at - 1.5,
       k = (state.time - start) / Math.max(0.01, w.at - start);
     if (w.kind === "ember-rain" && k > 0.55 && k <= 1)
-      rainFountain(fx, w.id, p.hem, low);
+      rainFountain(fx, w.id, p.fire ?? p.hem, low);
   }
   for (const c of casts)
     if (c.kind === "ember-rain" && c.age < 0.55)
