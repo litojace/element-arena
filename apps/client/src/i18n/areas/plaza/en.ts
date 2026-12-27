@@ -23,7 +23,7 @@
  */
 export const plaza = {
   // Plaza today (PLAZA_QUESTS).
-  "plaza.quest.goal": "Score a goal on the pitch",
+  "plaza.quest.goal": "Score a goal on the field",
   "plaza.quest.lap": "Run 3 laps in a row in 30 s",
   "plaza.quest.cheers": "15 cheers on the runway",
   "plaza.quest.orbs": "Catch 10 falling orbs",
@@ -48,7 +48,7 @@ export const plaza = {
   "plaza.place.photo.blurb": "Take a photo for your album",
   "plaza.place.cafe.name": "Volt Boba",
   "plaza.place.cafe.blurb": "A free drink: 30 s of speed",
-  "plaza.place.pitch.name": "Orb Ball pitch",
+  "plaza.place.pitch.name": "Orb Ball field",
   "plaza.place.pitch.blurb": "Kick the ball into a goal",
   "plaza.place.track.name": "Dash Track",
   "plaza.place.track.blurb": "Run laps, jump the hurdles",
@@ -233,7 +233,7 @@ export const plaza = {
   "plaza.toast.fishTitle": "New title: {title}! Wear it from the Fish book.",
   "plaza.fx.goal": "GOAL!",
   "plaza.aloud.goal": "GOAL! You scored",
-  "plaza.feed.goal": "{name} scored a goal on the pitch",
+  "plaza.feed.goal": "{name} scored a goal on the field",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "New record: {s} s!",
   "plaza.toast.lap": "Finished: {s} s",
