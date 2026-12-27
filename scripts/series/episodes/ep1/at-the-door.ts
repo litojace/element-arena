@@ -3,55 +3,67 @@ import type { SceneScript } from "../../engine/scene";
 
 export const AT_DOOR = {
   turns: [0.7, 2.5],
-  /** Cuts: to the whole door, to the box, and back to it with all three. */
+  /** Cuts: to the whole door, to the box, back to it with all three, in on
+   *  Voltkit and the tag as it is read out, and back to the three. */
   wide: 3.1,
   opens: [3.7, 6.3],
   toBox: 7.5,
   lightning: 8,
   together: 10.6,
-  seconds: 26,
+  toTag: 15.3,
+  back: 19.45,
+  seconds: 23.9,
 } as const;
+
+/** All three round the box, whole. */
+const TOGETHER = { x: 639, y: 468, zoom: 2.66 };
 
 export const AT_THE_DOOR: SceneScript = {
   name: "ep1-at-the-door",
   seconds: AT_DOOR.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [AT_DOOR.wide, AT_DOOR.toBox, AT_DOOR.together],
+  cuts: [
+    AT_DOOR.wide,
+    AT_DOOR.toBox,
+    AT_DOOR.together,
+    AT_DOOR.toTag,
+    AT_DOOR.back,
+  ],
   lines: [
     {
       id: "customer",
       who: "voltkit",
       text: "A customer! A real one!",
       at: 10.95,
-      until: 13.4,
+      until: 13.05,
     },
     {
       id: "says",
       who: "pyranda",
       text: "It says do not open.",
-      at: 13.9,
-      until: 16.1,
+      at: 13.3,
+      until: 15.2,
     },
     {
       id: "last-door",
       who: "voltkit",
       text: "It says\n“to the last door.”\nWhat’s the ten?",
-      at: 16.3,
-      until: 20.6,
+      at: 15.5,
+      until: 19.42,
     },
     {
       id: "it-knocked",
       who: "mossloth",
       text: "…It knocked.",
-      at: 21.2,
-      until: 23.1,
+      at: 20.1,
+      until: 21.65,
     },
     {
       id: "nobody",
       who: "voltkit",
       text: "Nobody asked, buddy.",
-      at: 23.4,
-      until: 25.6,
+      at: 21.8,
+      until: 23.65,
     },
   ],
   screams: [],
@@ -75,7 +87,14 @@ export const AT_THE_DOOR: SceneScript = {
       until: AT_DOOR.together,
       view: { x: 639, y: 464, zoom: 2.56 },
     },
-    { at: 11, until: 25, view: { x: 639, y: 468, zoom: 2.66 } },
+    { at: 11, until: 15.2, view: TOGETHER },
+    {
+      at: AT_DOOR.toTag,
+      until: AT_DOOR.toTag,
+      view: { x: 630, y: 459, zoom: 4.9 },
+    },
+    { at: AT_DOOR.toTag, until: 19.4, view: { x: 630, y: 461, zoom: 5.15 } },
+    { at: AT_DOOR.back, until: AT_DOOR.back, view: TOGETHER },
   ],
   soundWords: [
     {
@@ -95,5 +114,5 @@ export const AT_THE_DOOR: SceneScript = {
     { kind: "thunder", at: AT_DOOR.lightning + 0.35, loud: 0.9 },
     { kind: "jump", at: 10.62, loud: 0.8 },
   ],
-  music: [{ from: 10.75, to: 25.4, piece: "a-customer" }],
+  music: [{ from: 10.75, to: 23.3, piece: "a-customer" }],
 };

@@ -19,11 +19,14 @@ machine from its
 SHA-256 `8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb`).
 Both cards say Apache 2.0. No account, no service, nothing sent out.
 
-| Character | Stock voice   | Its license             | How it is shaped                                                |
-| --------- | ------------- | ----------------------- | --------------------------------------------------------------- |
-| Voltkit   | `af_heart`    | the model's, Apache 2.0 | Up 9 semitones, a mouth 1.3 times smaller, a fast fine shake    |
-| Pyranda   | `bf_isabella` | the model's, Apache 2.0 | Up 5, a mouth 1.22 times smaller, airy, shaky, rises at the end |
-| Mossloth  | `am_michael`  | the model's, Apache 2.0 | Down 2, a slightly bigger mouth, stretched slow, long pauses    |
+| Character | Stock voice  | Its license             | How it is shaped                                                |
+| --------- | ------------ | ----------------------- | --------------------------------------------------------------- |
+| Voltkit   | `af_heart`   | the model's, Apache 2.0 | Up 9 semitones, a mouth 1.3 times smaller, a fast fine shake    |
+| Pyranda   | `af_bella`   | the model's, Apache 2.0 | Up 5, a mouth 1.22 times smaller, airy, shaky, rises at the end |
+| Mossloth  | `am_michael` | the model's, Apache 2.0 | Down 2, a slightly bigger mouth, read slowly, long pauses       |
+
+Everybody speaks American English. (Pyranda was the British `bf_isabella` in
+the first voice test.)
 
 The voices come with the model, and its card lists no separate license for
 any of them. No voice was cloned, and nobody was recorded.
@@ -37,7 +40,10 @@ two CC BY sets in its training data, repeated here:
 speech from large providers' closed models. Some stock voices share a name
 with such providers' own voices (`af_sky`, `af_nova`, `am_onyx`, `am_puck`,
 `am_fenrir` and more). We don't know that they are related; we leave them
-out to be safe.
+out to be safe. Plain first names can't be told apart that way: ElevenLabs,
+for one, has or had voices called Bella, Sarah, Nicole, River, Jessica and
+Michael too, which is every American woman's name in the model that isn't
+already left out, except `af_heart`. We take those as ordinary names.
 
 ## Not used: Chatterbox
 
@@ -68,6 +74,11 @@ pip install -r voices/requirements.txt
 python voices/make_takes.py <Kokoro folder> episodes/ep1/takes-recipe.json episodes/ep1/takes
 python voices/hear_takes.py <Whisper folder> episodes/ep1/takes-recipe.json episodes/ep1/takes
 ```
+
+Most lines were read at several paces, and one whose pitch moves well was
+kept, if the recognizer heard its words. The words are slowed by reading them
+slower; `stretch`, which slows the finished sound, is a last resort because it
+smears.
 
 The recipe (`takes-recipe.json`) holds each line's sounds, pace, pitch
 and pauses. Kokoro reads very short lines badly, so a one-word line is read

@@ -22,11 +22,11 @@ export const NINE = {
 
 /** The box and its number: nobody's face is near enough to be cut. */
 const BOX_ONLY = {
-  from: { x: 1803, y: 852, zoom: 6.5 },
-  to: { x: 1804, y: 846, zoom: 6.8 },
+  from: { x: 1810, y: 852, zoom: 6.5 },
+  to: { x: 1811, y: 846, zoom: 6.8 },
 };
 /** The two of them whole; the number stays just out of the picture. */
-const PYRANDA_AND_VOLTKIT = { x: 1669.5, y: 640, zoom: 3.55 };
+const PYRANDA_AND_VOLTKIT = { x: 1671.5, y: 638, zoom: 3.45 };
 
 export const NIGHT_AND_NINE: SceneScript = {
   name: "ep1-night-and-nine",

@@ -60,7 +60,7 @@ const gliderX = (t: number) =>
 const TRIP_X = gliderX(ROAD.trip);
 /** Where it sits down after its somersault. */
 const SEAT_X = TRIP_X + 74;
-const runnerX = (t: number) => SEAT_X - 156 - 270 * slowing(runsUp(t));
+const runnerX = (t: number) => SEAT_X - 186 - 270 * slowing(runsUp(t));
 const ROOT = { x: TRIP_X + 26, y: onHill(TRIP_X + 26) + 5 } as const;
 /** How far Pyranda still has to run, 1 to 0, to where the other one sat down;
  *  and the two of them to the box. */
@@ -296,6 +296,8 @@ function mossloth(t: number): FigurePose {
     facing: "right",
     mood: "normal",
     mouth: "own",
+    // It has not turned round. Its eye goes to the box, though.
+    glance: -3.4 * ease(t, ROAD.knock + 0.35, ROAD.knock + 0.75),
     act(s) {
       alive(s, t, 1.3, 1.1);
       if (shot === "steps") {

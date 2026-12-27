@@ -40,6 +40,8 @@ export interface FigurePose {
   mood: Mood;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
+  /** How far its eyes slide from where they are drawn, in rig units. */
+  glance?: number;
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
   /** Its body, on the rig's own stage: called once a frame. */
@@ -188,6 +190,7 @@ export async function createFigures(cast: readonly CharacterId[]) {
           CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
           now,
         );
+        imagesOf(id).get("eyes")!.x += pose.glance ?? 0;
         if (pose.facing === "up") return;
         const head =
           pose.mouth === "own"

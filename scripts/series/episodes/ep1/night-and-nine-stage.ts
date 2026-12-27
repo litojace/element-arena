@@ -23,13 +23,22 @@ import { drawWatcher, type Smear } from "../../props/ink-eye";
 import { NINE } from "./night-and-nine";
 
 const FIRE = { x: 1722, y: 760 } as const;
-const BOX = { x: 1806, y: 832 } as const;
+const BOX = { x: 1813, y: 832 } as const;
 const isMorning = (t: number) => t >= NINE.morning;
 
-const placedAt = (): Placed[] => [
+/** Only the two of them are in the picture: not a nose of the third. */
+const isTwoShot = (t: number) => isMorning(t) && t < NINE.toNine;
+
+const placedAt = (t: number): Placed[] => [
   { id: "voltkit", x: 1742, y: 716, tall: tallAt(712), shadow: true },
-  { id: "pyranda", x: 1616, y: 746, tall: tallAt(728), shadow: true },
-  { id: "mossloth", x: 1896, y: 746, tall: tallAt(728), shadow: true },
+  { id: "pyranda", x: 1615, y: 746, tall: tallAt(728), shadow: true },
+  {
+    id: "mossloth",
+    x: isTwoShot(t) ? 1925 : 1896,
+    y: 746,
+    tall: tallAt(728),
+    shadow: true,
+  },
 ];
 function voltkit(t: number, speaks: Speaks): FigurePose {
   const woken = ease(t, NINE.wakes + 0.05, NINE.wakes + 0.35);
@@ -61,21 +70,20 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
       mouth: "own",
       act: (s) => asleep(s, "pyranda", t, 1.5),
     };
-  const close = t < NINE.wakes;
+  const asks = t < NINE.wakes;
   return {
-    facing: close ? "down" : "right",
+    facing: "right",
     mood: "normal",
-    mouth: speaks(t, "pyranda") ?? (close ? "shut" : "own"),
+    mouth: speaks(t, "pyranda") ?? (asks ? "shut" : "own"),
     act(s) {
       seated(s, "pyranda");
       alive(s, t, 3.2, 0.8);
       const says = effort(speaks, t, "pyranda");
       s.p.head.y -= 0.8 * says;
-      s.p.ears.rotation = 0.04 * Math.sin(t * 2.4) + (close ? 0.08 : 0);
-      if (!close) {
-        s.p.head.rotation += 0.1 * bump(t, 16.3, 17.4) - 0.04;
-        s.p.armL.rotation -= 0.35 * ease(t, 17.4, 17.9);
-      }
+      s.p.ears.rotation = 0.04 * Math.sin(t * 2.4) + (asks ? 0.08 : 0);
+      s.p.tail.rotation += 0.05 * Math.sin(t * 1.7);
+      s.p.head.rotation += 0.1 * bump(t, 16.3, 17.4) - 0.04;
+      s.p.armL.rotation -= 0.35 * ease(t, 17.4, 17.9);
       s.shut(blinks(t, [8.9, 10.6, 17.1, 19.9, 22.8]));
     },
   };
@@ -102,28 +110,28 @@ const SMEAR: Smear = {
   y: 330,
   eye: 118,
   arms: [
-    { root: [560, 400], bend: [440, 630], tip: [520, 670], thick: 34, curl: 1 },
-    { root: [480, 340], bend: [250, 430], tip: [170, 650], thick: 32, curl: 1 },
-    { root: [520, 380], bend: [340, 570], tip: [350, 710], thick: 28, curl: 1 },
+    { root: [560, 400], bend: [450, 570], tip: [520, 605], thick: 34, curl: 1 },
+    { root: [480, 340], bend: [250, 430], tip: [170, 620], thick: 32, curl: 1 },
+    { root: [520, 380], bend: [340, 570], tip: [350, 620], thick: 28, curl: 1 },
     {
       root: [820, 400],
       bend: [880, 570],
-      tip: [820, 730],
+      tip: [830, 610],
       thick: 34,
       curl: -1,
     },
     {
       root: [880, 360],
       bend: [980, 530],
-      tip: [930, 770],
+      tip: [955, 645],
       thick: 30,
       curl: -1,
     },
     { root: [500, 300], bend: [280, 270], tip: [110, 410], thick: 30, curl: 1 },
     {
       root: [680, 430],
-      bend: [660, 570],
-      tip: [700, 700],
+      bend: [668, 520],
+      tip: [640, 640],
       thick: 26,
       curl: -1,
     },

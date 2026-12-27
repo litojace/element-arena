@@ -19,6 +19,8 @@ const BOX = { x: 630, y: 573 } as const;
 function placedAt(t: number): Placed[] {
   if (t < AT_DOOR.together) return [];
   const comes = 1 - ease(t, AT_DOOR.together - 0.1, AT_DOOR.together + 0.55);
+  // The other two leave the reader room while the tag is read.
+  const apart = t >= AT_DOOR.toTag && t < AT_DOOR.back ? 78 : 0;
   return [
     // Over the box in one bound, out on the step behind it.
     {
@@ -30,7 +32,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "mossloth",
-      x: 508 - 40 * comes,
+      x: 508 - 40 * comes - apart,
       y: 628,
       tall: tallAt(622),
       before: true,
@@ -38,7 +40,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: 744 + 30 * comes,
+      x: 744 + 30 * comes + apart,
       y: 628,
       tall: tallAt(622),
       before: true,
@@ -47,10 +49,10 @@ function placedAt(t: number): Placed[] {
   ];
 }
 function voltkit(t: number, speaks: Speaks): FigurePose {
-  const joy = 1 - ease(t, 13.2, 14);
+  const joy = 1 - ease(t, 12.8, 13.5);
   return {
     facing: "down",
-    mood: t < 13.6 ? "happy" : "normal",
+    mood: t < 13.2 ? "happy" : "normal",
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
       alive(s, t, 3.3, 1);
@@ -64,11 +66,11 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
       s.p.ears.rotation = Math.sin(t * 8) * 0.06 * joy;
       s.p.tail.rotation = Math.sin(t * 7) * 0.2 * joy;
       // Bends over the box to read it out, then looks to Mossloth.
-      const reads = ease(t, 15.9, 16.5) * (1 - ease(t, 20.4, 21));
-      const turns = ease(t, 21.3, 21.8);
+      const reads = ease(t, 14.8, 15.3) * (1 - ease(t, 19.6, 20.1));
+      const turns = ease(t, 20.3, 20.8);
       s.p.head.y += 1.5 * reads;
-      s.p.head.rotation += 0.1 * bump(t, 18.6, 20.4) - 0.09 * turns;
-      s.shut(blinks(t, [14.4, 17.7, 20.9, 23]));
+      s.p.head.rotation -= 0.09 * turns;
+      s.shut(blinks(t, [14.1, 19.8, 21.3, 23.2]));
     },
   };
 }
@@ -79,13 +81,13 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
     mouth: speaks(t, "pyranda") ?? "own",
     act(s) {
       alive(s, t, 3, 0.9);
-      const reads = ease(t, 13.2, 13.9) * (1 - ease(t, 16, 16.8));
+      const reads = ease(t, 12.7, 13.4) * (1 - ease(t, 15.2, 16));
       s.spin(-0.1 * reads + 0.03);
       s.p.head.y += 1.6 * reads;
       s.p.ears.rotation = 0.06 + 0.04 * Math.sin(t * 2.2);
       s.p.armL.rotation += 0.35 * reads;
       s.p.tail.rotation = Math.sin(t * 1.9) * 0.08;
-      s.shut(blinks(t, [12.2, 15.3, 18.6, 22.1, 24.7]));
+      s.shut(blinks(t, [12.2, 14.9, 20.6, 22.7]));
     },
   };
 }
@@ -96,9 +98,9 @@ function mossloth(t: number, speaks: Speaks): FigurePose {
     mouth: speaks(t, "mossloth") ?? "own",
     act(s) {
       alive(s, t, 1.35, 1.1);
-      s.p.head.rotation += 0.05 * bump(t, 20.8, 23.2);
+      s.p.head.rotation += 0.05 * bump(t, 19.7, 22);
       s.p.head.y += 0.9 * effort(speaks, t, "mossloth");
-      s.shut(blinks(t, [11.8, 14.9, 19, 24.2], 0.42));
+      s.shut(blinks(t, [11.8, 14.5, 22.6], 0.42));
     },
   };
 }

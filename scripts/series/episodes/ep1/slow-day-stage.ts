@@ -23,7 +23,7 @@ const FEET = 612;
 const PACES = [
   { from: 0.2, to: 2.1, x: 624 },
   { from: 2.6, to: 4.5, x: 570 },
-  { from: 5.9, to: 7.5, x: 622 },
+  { from: 5.9, to: 7.3, x: 598 },
   { from: 10.2, to: 11.8, x: 572 },
   { from: 12.2, to: 13.6, x: 606 },
 ] as const;
@@ -59,7 +59,7 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: 730,
+    x: 736,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
@@ -72,7 +72,7 @@ const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
 function voltkit(t: number, speaks: Speaks): FigurePose {
   const { way, walks } = paceAt(t);
-  const toPyranda = t > 7.6 && t < 10.1;
+  const toPyranda = t > 7.2 && t < 10.1;
   return {
     facing: walks ? (way > 0 ? "right" : "left") : toPyranda ? "right" : "down",
     mood: "normal",

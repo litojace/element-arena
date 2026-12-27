@@ -89,7 +89,7 @@ export const ON_THE_ROAD: SceneScript = {
     cut(ROAD.looksBack, down(1700, 2.62)),
     run(ROAD.looksBack, ROAD.trip + 0.1, down(1920, 2.62)),
     { at: ROAD.trip + 0.1, until: 10.05, view: down(1960, 2.62) },
-    cut(ROAD.watch, down(1932, 2.12)),
+    cut(ROAD.watch, down(1918, 2.12)),
     cut(ROAD.fall, { x: 1480, y: LOOK - 26, zoom: 2.5 }),
     { at: 12.4, until: 16, view: { x: 1476, y: LOOK, zoom: 2.72 } },
     {
