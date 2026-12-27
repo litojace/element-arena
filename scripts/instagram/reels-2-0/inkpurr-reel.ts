@@ -24,6 +24,10 @@ import { scripted, type Fight } from "./scripted";
  * lands. */
 export const INKPURR = { splits: 1, wrong: 5.9, found: 9.4 };
 
+/** Its eyes are shut and its face is whole for a sixth of a second, before that
+ * melts into the puddle too: slowly, to be seen. */
+export const ASLEEP = { from: 13.1, seconds: 1.7, rate: 0.06 };
+
 /** The six hits land a beat of the song apart. */
 const BEAT = beatFrames("spire") / FPS;
 /** One basic attack, felt on hit `n` of the six, `flies` seconds after it is
@@ -73,6 +77,7 @@ const STORY: Fight = {
     },
   },
   seconds: 13.4,
+  slow: ASLEEP,
   blow: INKPURR.found,
   bossBar: 0,
   // Empty by then: the last picture is the sleeping cat's.
@@ -156,9 +161,14 @@ const STORY: Fight = {
       ],
     },
   ],
-  // Still, so that whoever watches can look for the shadow, and wide enough for
-  // the fake that drifts off to the right until it vanishes.
-  path: [[0, 640, 412, 1240]],
+  path: [
+    // Still, so that whoever watches can look for the shadow, and wide enough
+    // for the fake that drifts off to the right until it vanishes.
+    [0, 640, 412, 1240],
+    // Once the flare is over, in on the cat asleep, its puddle whole.
+    [13.2, 640, 412, 1240],
+    [13.65, 457, 650, 660],
+  ],
 };
 
 export const INKPURR_REEL = { "inkpurr-yard": scripted(STORY) };

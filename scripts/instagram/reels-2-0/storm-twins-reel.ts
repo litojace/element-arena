@@ -38,14 +38,23 @@ const aside: Fight["aside"] = {
 };
 
 /** It fights round `ground`: Fizz till it is down, then Crackle (from `next`),
- * off the ground as that one claps; then it stops and stares at who got up. */
-const late = (ground: Place, roam: number, next = ground): Act[] => [
+ * off the ground as that one claps. Then it sees who got up, hops with fright
+ * `after` the first of them (s), and runs to `flees`. */
+const late = (
+  ground: Place,
+  roam: number,
+  { after, flees, next = ground }: Fright,
+): Act[] => [
   { at: -1.6, fight: ground, roam },
   { at: 1.2, fight: next, roam, foe: CRACKLE },
   { at: TWINS.claps - 0.2, jump: true },
-  { at: 8.5, fight: null },
-  { at: 8.5, look: FIZZ },
+  { at: TWINS.rises + 0.2, fight: null },
+  { at: TWINS.rises + 0.2, look: FIZZ },
+  { at: TWINS.rises + 0.4 + after, jump: true },
+  { at: TWINS.rises + 0.95 + after, look: null },
+  { at: TWINS.rises + 0.95 + after, run: flees },
 ];
+type Fright = { after: number; flees: Place; next?: Place };
 /** It wears `foe` down, and stops for Halcyra's shot. */
 const both = (ground: Place, roam: number, foe: string): Act[] => [
   { at: -1.6, fight: ground, roam, foe },
@@ -73,20 +82,24 @@ const LATE: Fight = {
       name: "arrow",
       champion: "halcyra",
       starts: [630, 570],
-      acts: late([640, 580], 65),
+      acts: late([640, 580], 65, { after: 0.08, flees: [570, 760] }),
     },
     {
       name: "wick",
       champion: "duskveil",
       starts: [765, 660],
-      acts: late([765, 650], 65),
+      acts: late([765, 650], 65, { after: 0.16, flees: [735, 830] }),
     },
     {
       name: "moss",
       champion: "terradon",
       starts: [790, 525],
       acts: [
-        ...late([790, 525], 50, [920, 540]),
+        ...late([790, 525], 50, {
+          after: 0,
+          flees: [885, 740],
+          next: [920, 540],
+        }),
         { at: 6.8, cast: ULT_SLOT, aim: CRACKLE },
       ],
     },
@@ -94,7 +107,7 @@ const LATE: Fight = {
       name: "sol",
       champion: "sunbara",
       starts: [1015, 660],
-      acts: late([1015, 660], 65),
+      acts: late([1015, 660], 65, { after: 0.24, flees: [1050, 830] }),
     },
   ],
   path,

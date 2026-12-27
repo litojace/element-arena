@@ -33,6 +33,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                                              |
 | `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                                 |
 | `record.spec.ts`                                      | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                                                         |
+| `slow-motion.ts`                                      | the end of a film in slow time, for a moment the game passes too soon                                                          |
 | `throws.ts`, `drawn.spec.ts`                          | finds the hits that push a fighter, and measures how the client draws each push (`HZ=30` or `60`)                              |
 | `lineup-layout.ts`, `lineup.ts`                       | films all 18 champions on the game's rig                                                                                       |
 | `lineup_film.py`                                      | measures those films: feet, reach, how much shows                                                                              |
@@ -172,6 +173,15 @@ looks at the real one or stands on the shadow, and the words name the rule only
 after the mistake. `run` in its cue is the raid's own seed, which decides where the
 five stand; a search through its seeds found a night with all five in one
 upright picture. In its last chapter it splits unwarned, as in the game.
+The sleeping face shows for a sixth of a second in the game, so the film's end runs
+in slow time (`ASLEEP`, `slow-motion.ts`) while the camera goes in on it. No game
+sound is made for that part: it is a shot of its own in the cut.
+
+The Storm Twins' (`storm-twins-reel.ts`, `tests/unit/reels-2-0-storm-twins.test.ts`)
+is two tries with an open cut between them, as a twin that gets up again has more
+health than a party wears down in a film. One twin falls and comes back after the
+game's own seven seconds; then one shot goes through both. Each twin has a health
+bar and a share of health of its own (`health` in its cue).
 
 ## One thing at a time
 

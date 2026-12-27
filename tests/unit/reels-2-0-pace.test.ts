@@ -24,8 +24,8 @@ const FILMS = [
   {
     film: "inkpurr-yard",
     story: ["split", "radiant-flare"],
-    // Still, for whoever looks for the shadow.
-    moves: 0,
+    // Still, for whoever looks for the shadow; then in on the cat asleep.
+    moves: 1,
   },
   { film: "twins-late", story: ["thunderclap", "mountain-wake"], moves: 0 },
   { film: "twins-both", story: [], moves: 0 },

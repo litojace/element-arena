@@ -4,6 +4,7 @@ import type { Aside } from "../launch-reel/boss-numbers";
 import type { BossCue } from "./boss";
 import type { RealRound } from "./round";
 import type { Script } from "./script";
+import type { Slow } from "./slow-motion";
 
 /**
  * The fewest frames a fight is played before its film: in the first 28 the
@@ -36,6 +37,8 @@ export type Scene = {
   battle: Battle;
   /** Seconds filmed after the warm-up. */
   seconds: number;
+  /** Its end in slow motion (slow-motion.ts), a moment within those. */
+  slow?: Slow;
   /** Frames of play before filming, WARM_UP or more (the bots close in). */
   warm: number;
   /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */

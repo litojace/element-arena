@@ -2,8 +2,7 @@
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { UNDER_BAR } from "./boss-bar";
-import { HELD, heldFilm } from "./held";
-import { INKPURR, INKPURR_REEL } from "./inkpurr-reel";
+import { ASLEEP, INKPURR, INKPURR_REEL } from "./inkpurr-reel";
 import { ultimatesCast } from "./named-moves";
 import { opened } from "./opened";
 import { OPENS } from "./openings";
@@ -13,15 +12,13 @@ import { PLAY_FREE, type Reel } from "./reel";
 const FILM = "inkpurr-yard";
 const SCENE = INKPURR_REEL[FILM];
 const colour = token("--mode-raids");
-/** The film runs till it is asleep, and that picture is held. */
-const ASLEEP = HELD.inkpurr.frame / FPS;
-const ENDS = ASLEEP + HELD.inkpurr.seconds;
+const ENDS = ASLEEP.from + ASLEEP.seconds;
 
 /** Below the lowest cats, as the upper ones stand right under the health bar,
  * and all of one size, small enough to end inside the safe zone (px). */
 const WORDS = { top: 1482, most: 76 };
-/** A line from second `from` of the film to second `until`, on over the picture
- * it is held on. */
+/** A line from second `from` of the film to second `until`, on over its end
+ * in slow motion. */
 const line = (
   text: string,
   from: number,
@@ -29,7 +26,7 @@ const line = (
 ): Reel["lines"][number] => ({
   text,
   ...WORDS,
-  on: [0, until > ASLEEP ? 1 : 0],
+  on: [0, until > ASLEEP.from ? 1 : 0],
   after: from - OPENS,
   stays: until - from,
 });
@@ -53,17 +50,13 @@ export const INKPURR_EDITS: Record<string, Reel> = {
         {
           film: FILM,
           from: OPENS,
-          seconds: ASLEEP - OPENS,
+          seconds: ASLEEP.from - OPENS,
           // Louder than the other bosses' (dB): six light hits are the turn
           // of this one, over a song that holds its breath.
           sound: 7,
         },
-        {
-          film: heldFilm("inkpurr"),
-          from: 0,
-          seconds: HELD.inkpurr.seconds,
-          cut: true,
-        },
+        // The same film goes on, silent: no game sound is made for slow time.
+        { film: FILM, from: ASLEEP.from, seconds: ASLEEP.seconds, cut: true },
       ],
       lines: [
         line("One of these is real.", OPENS + 0.1, 5.2),

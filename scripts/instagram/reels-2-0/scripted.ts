@@ -3,6 +3,7 @@ import type { Battle } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
 import type { Look, Scene } from "./scene";
 import type { Act, Place } from "./script";
+import type { Slow } from "./slow-motion";
 
 export type Actor = {
   name: string;
@@ -23,6 +24,8 @@ export type Fight = {
   /** The first is the one the shot is about, or whom the boss goes for. */
   actors: Actor[];
   seconds: number;
+  /** Its end in slow motion (scene.ts). */
+  slow?: Slow;
   /** When its big moment is in the picture (s). */
   blow: number;
   /** Where the camera goes: it follows the story. */
@@ -53,6 +56,7 @@ export function scripted(fight: Fight): Scene {
     on,
     actors,
     seconds,
+    slow,
     blow,
     path,
     seed = 1,
@@ -89,6 +93,7 @@ export function scripted(fight: Fight): Scene {
     bossBar,
     bossBarUntil,
     seconds,
+    slow,
     warm,
     cues: [],
     script: actors.map((a) => a.acts),

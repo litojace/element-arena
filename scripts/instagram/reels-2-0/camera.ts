@@ -8,16 +8,26 @@ import type { Spot } from "../../app-store/preview/battle-sim";
 import { direct, type Shot } from "../../app-store/preview/director";
 import { FPS, PART } from "./plan";
 import type { Keep, Look, Scene, Span } from "./scene";
+import { filmFrames } from "./slow-motion";
 
 /** Room round the fighters in an upright picture, in world units. */
 const ROOM = { side: 70, top: 230, bottom: 150 };
 
-/** Each frame's camera, the warm-up's too; `z` counts from the widest view. */
+/** Each frame's camera, the warm-up's too, and past the game's own frames in
+ * slow motion; `z` counts from the widest view. */
 export function track(
-  { camera, warm }: Pick<Scene, "camera" | "warm">,
+  scene: Pick<Scene, "camera" | "warm"> & Partial<Pick<Scene, "slow">>,
   where: Spot[][],
 ): Shot[] {
-  if (camera.path) return along(camera.path, camera, where.length, warm);
+  const { camera, warm, slow } = scene;
+  if (slow && !camera.path)
+    throw new Error("camera: only a path goes on in slow motion");
+  if (camera.path) {
+    const frames = slow
+      ? warm + filmFrames({ seconds: 0, slow })
+      : where.length;
+    return along(camera.path, camera, frames, warm);
+  }
   if (camera.keeps) return keeping(camera.keeps, camera, where, warm);
   if (camera.over) return pushIn(camera.over, camera, where.length);
   return party(camera, where);

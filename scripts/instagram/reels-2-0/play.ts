@@ -199,7 +199,8 @@ export function play(name: string, seed: number): Play {
     );
     if (own && landed && s >= own.from && s <= own.to) lands ??= +s.toFixed(2);
   }
-  const shots = track(scene, where);
+  // One for each of the game's frames: slow motion has more (slow-motion.ts).
+  const shots = track(scene, where).slice(0, where.length);
   const out = shots
     .map((shot, i) => unseen(where[i], shot, scene.camera))
     .slice(scene.warm)

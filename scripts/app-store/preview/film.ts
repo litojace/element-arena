@@ -113,12 +113,14 @@ export async function film(
   afterFrame?: (page: Page, f: number) => Promise<void>,
   /** The part of the page filmed, in CSS px (default: all of it). */
   part?: { x: number; y: number; width: number; height: number },
+  /** How the page gets on to frame `f` (default: 1/FPS of time). */
+  advance: (page: Page, f: number) => Promise<void> = step,
 ) {
   // No path: the frames are stepped and measured (afterFrame), not filmed.
   const clip = path ? new Clip(path) : null;
   for (let f = 0; f < frames; f++) {
     await beforeFrame(page, f);
-    await step(page);
+    await advance(page, f);
     await afterFrame?.(page, f);
     if (clip)
       await clip.add(

@@ -4,12 +4,15 @@ import { describe, expect, it } from "vitest";
 import { unpackSnapshot } from "../../packages/shared/src/index";
 import { GLOOMSHADE } from "../../packages/shared/src/raid";
 import { track } from "../../scripts/instagram/reels-2-0/camera";
-import { HELD } from "../../scripts/instagram/reels-2-0/held";
-import { INKPURR } from "../../scripts/instagram/reels-2-0/inkpurr-reel";
+import {
+  ASLEEP,
+  INKPURR,
+} from "../../scripts/instagram/reels-2-0/inkpurr-reel";
 import { OPENS } from "../../scripts/instagram/reels-2-0/openings";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { play } from "../../scripts/instagram/reels-2-0/play";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
+import { gameFrame } from "../../scripts/instagram/reels-2-0/slow-motion";
 
 type Spot = { x: number; y: number };
 
@@ -104,20 +107,29 @@ describe("inkpurr-yard", () => {
     const HALF = 78;
     const views = track(scene, fight.where).slice(scene.warm);
     views.forEach((view, i) => {
-      const { at, cats } = ticks[scene.warm + i];
-      if (at < OPENS) return;
+      const { cats } = ticks[scene.warm + gameFrame(scene, i)];
+      if (i / FPS < OPENS) return;
       const half = (scene.camera.widest / view.z) * (9 / 32);
       for (const { x } of cats)
         expect(Math.abs(x - view.x)).toBeLessThanOrEqual(half - HALF);
     });
   });
 
-  it("is held asleep while its face still shows", () => {
+  it("slows down while it is asleep and its face still shows", () => {
     const won = ticks.find(({ raid }) => raid.result)!;
-    const asleep = HELD.inkpurr.frame / FPS - won.at;
     // It shuts its eyes at once and is a puddle 2.2 s on (boss-inkpurr.ts).
-    expect(asleep).toBeGreaterThanOrEqual(0.8);
-    expect(asleep).toBeLessThanOrEqual(1.3);
+    expect(ASLEEP.from - won.at).toBeGreaterThanOrEqual(0.8);
+    const ends = ASLEEP.from + ASLEEP.seconds * ASLEEP.rate;
+    expect(ends - won.at).toBeLessThanOrEqual(1.3);
+  });
+
+  it("ends on the cat, in the middle and near", () => {
+    const { x, y, z } = track(scene, fight.where).at(-1)!;
+    const { real } = ticks.at(-1)!;
+    const high = scene.camera.widest / z;
+    expect(z).toBeGreaterThan(1.8);
+    expect(Math.abs(real.x - x) / (high * (9 / 16))).toBeLessThan(1 / 6);
+    expect(Math.abs(real.y - y) / high).toBeLessThan(1 / 6);
   });
 
   it("is won before the core closes and it splits again", () => {

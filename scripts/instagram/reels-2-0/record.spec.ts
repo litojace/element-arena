@@ -20,6 +20,13 @@ import { FPS, OUT, PAGE, PART } from "./plan";
 import { LOADS, dealAgain, stopClockAfter } from "./repeatable";
 import type { Scene } from "./scene";
 import { SCENES } from "./scenes";
+import {
+  filmFrames,
+  gameFrame,
+  getsReady,
+  isSlow,
+  slowStep,
+} from "./slow-motion";
 
 const stills = Number(process.env.STILLS) || 0;
 /** The scene's camera (camera.ts), counted from the game's own zoom. */
@@ -54,7 +61,13 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       await dealAgain(page, scene.seed ?? 1);
       const camera = await cameraFor(page, scene, where);
       const show = async (f: number) => {
-        await showSteered(page, scene.warm + f, camera[scene.warm + f]);
+        // In slow motion the game's frame is shown once, and stays.
+        if (!isSlow(scene, f) || gameFrame(scene, f) > gameFrame(scene, f - 1))
+          await showSteered(
+            page,
+            scene.warm + gameFrame(scene, f),
+            camera[scene.warm + f],
+          );
         if (scene.bossBar !== undefined)
           await showBossBar(
             page,
@@ -72,7 +85,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       const frames = await film(
         page,
         stills ? null : `${OUT}/raw/${name}.mp4`,
-        Math.round(scene.seconds * FPS),
+        filmFrames(scene),
         (_, f) => show(f),
         async (_, f) => {
           if (stills && f % stills === 0)
@@ -83,6 +96,12 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
             });
         },
         PART,
+        async (_, f) => {
+          if (isSlow(scene, f))
+            return slowStep(page, scene.slow!, camera[scene.warm + f]);
+          if (isSlow(scene, f + 1)) await getsReady(page);
+          await step(page);
+        },
       );
       console.log(`${name}: ${frames} frames`);
     } finally {
