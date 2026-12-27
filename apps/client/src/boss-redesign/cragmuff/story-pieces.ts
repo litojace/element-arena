@@ -7,9 +7,9 @@ import { storyFacePieces } from "./story-face";
 
 /** Page pixels per unit, over the raid page's. */
 const SHARPER = 1.7;
-/** The fight's own: rearing, the later chapters' crystals, horns, hackles and angry faces, and what flies off him. */
+/** The fight's own: rearing, the later chapters' crystals, horns and hackles, and what flies off him. */
 const FIGHT_ONLY =
-  /^(bodyR|over|overd|cored|rock|steam|ember|gem_open|shade)(_|$)|^horns[BF]d?_\d_[23]$|^tuft_\d_3$|^eyes_\d_(annoyed|fierce|shut)$|^mouth_\d_(sneer|snarl)$/;
+  /^(bodyR|over|overd|cored|rock|steam|ember|gem_open|shade)(_|$)|^horns[BF]d?_\d_[23]$|^tuft_\d_3$/;
 
 /** The raid's pieces, `raid`, drawn from `measures`, and the story's faces. */
 export function storyPieces(

@@ -30,6 +30,12 @@ type Aside = (typeof ASIDE)[number];
 /** The views with room for a look aside: in profile there is none. */
 const LOOKS_IN = [0, 1];
 
+/** Whether a piece of his story page is one of these faces, by its name: a
+ *  sticker has none (story/stickers/paint/keeper-figure.ts). */
+export const isStoryFace = (name: string) =>
+  /^eyes_\d_\w+@/.test(name) ||
+  STORY_MOODS.some((mood) => name.endsWith(`_${mood}`));
+
 const eyesName = (view: number, face: string) => `eyes_${view}_${face}`;
 
 /** The name of the eyes that look `gaze` (on the reader's screen), after

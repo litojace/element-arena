@@ -25,7 +25,10 @@ import {
   toldFaces,
 } from "../../apps/client/src/story/comic/comic-timing";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
-import { gazing } from "../../apps/client/src/boss-redesign/cragmuff/story-face";
+import {
+  gazing,
+  isStoryFace,
+} from "../../apps/client/src/boss-redesign/cragmuff/story-face";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import "../../apps/client/src/skins/tailored/index";
 
@@ -145,6 +148,13 @@ describe("Cragmuff's", () => {
         expect(names).toContain(`mouth_${view}_${mood}`);
         expect(raid.has(`eyes_${view}_${mood}`)).toBe(false);
       }
+  });
+  it("are no part of the stickers' sheet, which is packed as it was", () => {
+    const left = names.filter((name) => !isStoryFace(name));
+    expect(left).toContain("eyes_0_closed");
+    expect(left).toContain("eyes_0_fierce");
+    const raid = new Set(CRAGMUFF_A.pieces("raid").map(({ name }) => name));
+    expect(left.filter((name) => !raid.has(name))).toEqual([]);
   });
   it("look aside the other way in a drawing turned over", () => {
     expect(gazing("sad", "down-right", false)).toBe("sad@right");
