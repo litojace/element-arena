@@ -25,6 +25,7 @@ import {
   TRIGGER_MS,
   heldMove,
   holdStill,
+  hasMoreOn,
   inOwnLook,
   liveDensity,
   partShare,
@@ -97,7 +98,7 @@ interface Playing {
   still: boolean;
 }
 
-/** Px a rig unit the own looks that skins are sized by are painted at. */
+/** Px a rig unit the poses others are measured by are painted at. */
 const OWN_LOOK_ZOOM = 2;
 
 /** Depth between two figures: more than a champion rig's own tiers span. */
@@ -164,7 +165,7 @@ export class ComicRigGame {
     private readonly cap: FrameCap,
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
-    /** The poses in a skin, in their champion's own look. */
+    /** What the poses that hold more than a body are measured by. */
     private readonly ownLooks: PoseOrder[],
     private readonly makers: ReadonlyMap<string, RigMaker>,
     private readonly things: ReadonlyMap<string, HTMLCanvasElement>,
@@ -182,7 +183,7 @@ export class ComicRigGame {
     const Phaser: typeof PhaserLib = await loadPhaser();
     const unique = uniquePoses(orders);
     const sizes = paintedSizes(orders, zoom);
-    const ownLooks = uniquePoses(unique.filter((o) => o.skin).map(inOwnLook));
+    const ownLooks = uniquePoses(unique.filter(hasMoreOn).map(inOwnLook));
     let pixels!: RigPixels;
     let ready!: (scene: PhaserLib.Scene) => void;
     let game!: ComicRigGame;
@@ -280,7 +281,7 @@ export class ComicRigGame {
       ]),
     );
     for (const o of this.unique)
-      if (o.skin) {
+      if (hasMoreOn(o)) {
         const { figure, stance } = own.get(poseKey(inOwnLook(o)))!;
         Object.assign(stills.get(poseKey(o))!, { figure, stance });
       }

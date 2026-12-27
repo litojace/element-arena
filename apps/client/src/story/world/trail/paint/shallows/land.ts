@@ -233,7 +233,7 @@ const groundAt = (tide: Tide) => (c: Ctx, frame: TrailFrame) => {
     tide === "in" && p.kind in HIGH_TIDE && p.y < spots[p.stop][1];
   if (tide === "in") {
     risenSea(c, frame);
-    paintProps(c, placements.filter(wetBehind), HIGH_TIDE);
+    paintProps(c, placements.filter(wetBehind), undefined, HIGH_TIDE);
     roadShade(c, frame);
   } else ebbed(c, frame, placements);
   // The boardwalk gives way to the causeway past the frozen pool.
@@ -261,7 +261,7 @@ const groundAt = (tide: Tide) => (c: Ctx, frame: TrailFrame) => {
     c,
     tide === "in" ? rest.filter((p) => !(p.kind in HIGH_TIDE)) : rest,
   );
-  paintProps(c, rest, tide === "in" ? HIGH_TIDE : {});
+  paintProps(c, rest, undefined, tide === "in" ? HIGH_TIDE : {});
   if (tide === "in") fleet(c, frame);
 };
 
