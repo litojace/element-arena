@@ -254,6 +254,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "wombolder",
               pose: "sit",
               facing: "left",
+              mood: "gentle",
               spot: { x: 48, bottom: 19, height: 40 },
             },
             {
@@ -593,7 +594,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              moods: [{ at: 2000, mood: "gentle" }],
+              mood: "gentle",
               spot: { x: 56, bottom: 17, height: 42 },
             },
             {
@@ -643,7 +644,7 @@ export const CHAPTER_1_PLAN_A: Comic = {
               pose: "idle",
               facing: "left",
               mood: "listening",
-              moods: [{ at: 3000, mood: "normal" }],
+              moods: [{ at: 3000, mood: "gentle" }],
               spot: { x: 51, bottom: 14, height: 42 },
             },
             {
@@ -773,8 +774,8 @@ export const CHAPTER_1_PLAN_A: Comic = {
             {
               who: "wombolder",
               pose: "idle",
+              mood: "gentle",
               gaze: "left",
-              moods: [{ at: 3000, mood: "gentle" }],
               gazes: [
                 { at: 1400, gaze: "right" },
                 { at: 3000, gaze: "left" },

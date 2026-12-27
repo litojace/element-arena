@@ -327,7 +327,6 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "idle",
               mood: "gentle",
               gaze: "left",
-              moods: [{ at: 2900, mood: "normal" }],
               spot: { x: 62, bottom: 14, height: 46 },
             },
             {

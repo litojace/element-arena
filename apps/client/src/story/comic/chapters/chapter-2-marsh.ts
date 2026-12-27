@@ -5,14 +5,14 @@
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
+import { wearing } from "./wearing";
 
-/** Tidefin close, looking at its feet; you in profile (8). */
+/** Tidefin close; you in profile (8). */
 const FACE_TO_FACE: ComicActor[] = [
   {
     who: "tidefin",
     pose: "idle",
     facing: "right",
-    mood: "focus",
     noShadow: "cut off",
     has: ORDER_ON_CHEST,
     spot: { x: 32, bottom: -38, height: 93 },
@@ -58,7 +58,9 @@ export const CHAPTER_2_MARSH = chapter2("marsh", { after: "c2-t5" }, [
             always: true,
           },
         ],
-        actors: FACE_TO_FACE,
+        actors: wearing(FACE_TO_FACE, {
+          tidefin: { mood: "normal", moods: [{ at: 2700, mood: "ashamed" }] },
+        }),
         sounds: [
           {
             text: "pip",

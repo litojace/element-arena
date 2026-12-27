@@ -281,7 +281,7 @@ export const CHAPTER_1_PLAN_C: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
-              mood: "determined",
+              mood: "gentle",
               begins: { x: -14 },
               legs: [{ at: 200, ms: 900, to: { x: 0 }, gait: "walk" }],
               beats: [{ at: 1500, pose: "basic" }],

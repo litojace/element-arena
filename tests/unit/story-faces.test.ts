@@ -30,6 +30,7 @@ import {
   isStoryFace,
 } from "../../apps/client/src/boss-redesign/cragmuff/story-face";
 import { TIDELOTL_FACES } from "../../apps/client/src/story/comic/cast/tidelotl-rig";
+import { wearing } from "../../apps/client/src/story/comic/chapters/wearing";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import "../../apps/client/src/skins/tailored/index";
 
@@ -191,6 +192,33 @@ describe("Tidelotl's", () => {
     expect(having("mouth", "grin")).toEqual([]);
     for (const mood of ["sad", "worried", "ashamed"] as const)
       expect(TIDELOTL_FACES[mood].mouth, mood).not.toMatch(/smi|grin/);
+  });
+
+  // A comic sizes a figure by its outline: other frills resized it on five
+  // pages of chapter 2's ending, and moved its bubbles (27 Dec 2026).
+  it("hold its frills as an everyday face does, so its size stays", () => {
+    const frills = ({
+      expr: _eyes,
+      mouth: _mouth,
+      ...outline
+    }: (typeof TIDELOTL_FACES)[StoryMood]) => outline;
+    const everyday = (["normal", "hurt"] as const).map((mood) =>
+      frills(TIDELOTL_FACES[mood]),
+    );
+    for (const mood of STORY_MOODS)
+      expect(everyday, mood).toContainEqual(frills(TIDELOTL_FACES[mood]));
+  });
+});
+
+describe("Actors shared by several pages", () => {
+  const actors: ComicActor[] = [
+    { who: "tidefin", pose: "idle", spot: { x: 20, bottom: 0, height: 40 } },
+    { who: "you", pose: "sit", spot: { x: 80, bottom: 0, height: 40 } },
+  ];
+  it("wear a page's faces and change nothing else", () => {
+    const worn = wearing(actors, { tidefin: { mood: "ashamed" } });
+    expect(worn).toEqual([{ ...actors[0], mood: "ashamed" }, actors[1]]);
+    expect(actors[0]).not.toHaveProperty("mood");
   });
 });
 

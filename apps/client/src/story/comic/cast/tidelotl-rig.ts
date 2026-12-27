@@ -53,22 +53,28 @@ const SLIDING: Pose = {
   flare: 0.6,
 };
 
+/** Its frills hanging. */
+const HUNG = { droop: 1, gillAmp: 0.4 } as const;
+
 export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   normal: { expr: "idle", mouth: "smile" },
   happy: { expr: "smug", mouth: "grin" },
   // Small and tired on the sand: its frills hang.
-  hurt: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
-  dizzy: { expr: "sad", mouth: "wavy", droop: 1, gillAmp: 0.4 },
+  hurt: { expr: "sad", mouth: "wavy", ...HUNG },
+  dizzy: { expr: "sad", mouth: "wavy", ...HUNG },
   focus: { expr: "glare", mouth: "smirk" },
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "wavy", droop: 0.6 },
   // The story's (art/story-faces.ts), of the eyes and mouths it has. Its sad
-  // eyes have a tear: for sadness alone.
-  sad: { expr: "sad", mouth: "frown", droop: 0.7, gillAmp: 0.5 },
-  worried: { expr: "wide", mouth: "wavy", droop: 0.3 },
-  gentle: { expr: "smug", mouth: "smile", droop: 0.2, gillAmp: 0.7 },
-  surprised: { expr: "wide", mouth: "o", flare: 0.4 },
-  ashamed: { expr: "closed", mouth: "frown", droop: 0.9, gillAmp: 0.4 },
+  // eyes have a tear: for sadness alone. A comic sizes a figure by its
+  // outline, its frills too, so each holds them as an everyday face does: hung
+  // as when it is hurt, or as they are. Else a new face would resize it and
+  // move its bubbles.
+  sad: { expr: "sad", mouth: "frown", ...HUNG },
+  worried: { expr: "wide", mouth: "wavy", ...HUNG },
+  gentle: { expr: "smug", mouth: "smile" },
+  surprised: { expr: "wide", mouth: "o" },
+  ashamed: { expr: "closed", mouth: "frown", ...HUNG },
   listening: { expr: "idle", mouth: "smirk" },
   determined: { expr: "glare", mouth: "frown" },
 };

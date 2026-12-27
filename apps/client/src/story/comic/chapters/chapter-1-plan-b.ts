@@ -250,7 +250,6 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "wombolder",
               pose: "victory",
-              mood: "determined",
               gaze: "right",
               on: "the rubble",
               // Leaping, over loose rubble that would only break it up.
