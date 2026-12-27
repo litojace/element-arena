@@ -1,0 +1,62 @@
+/**
+ * Draws the newcomer posts to instagram/<post>-<n>.jpg.
+ *
+ *   npx tsx scripts/instagram/newcomer/make.ts [find-your-main]
+ */
+import { chromium } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
+import { figures } from "./figures";
+import { findYourMain } from "./find-your-main";
+import { FEED, ROOT } from "./look";
+
+const OUT = path.join(ROOT, "instagram");
+const POSTS = {
+  "find-your-main": async (page: any) => findYourMain(await figures(page)),
+};
+
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+);
+try {
+  const page = await browser.newPage({ viewport: FEED });
+  for (const [name, slides] of Object.entries(POSTS)) {
+    if (process.argv[2] && process.argv[2] !== name) continue;
+    for (const [i, html] of (await slides(page)).entries()) {
+      const sheet = path.join(OUT, "page.html");
+      writeFileSync(sheet, html);
+      await page.goto("file://" + sheet, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await assertNoFontFallback(page, `${name} ${i + 1}`);
+      const over = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "h1, h2, p, .tag, figcaption, .play, section, .page > *",
+          ),
+        ]
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return (
+              r.left < 20 ||
+              r.right > innerWidth - 20 ||
+              r.bottom > innerHeight - 30 ||
+              e.scrollWidth > e.clientWidth + 1
+            );
+          })
+          .map((e) => e.className + " " + e.textContent!.slice(0, 40)),
+      );
+      if (over.length)
+        console.warn(`${name} ${i + 1}: out of room: ${over.join(" | ")}`);
+      await page.screenshot({
+        path: path.join(OUT, `${name}-${i + 1}.jpg`),
+        type: "jpeg",
+        quality: 93,
+      });
+    }
+    console.log(`${name}: drawn`);
+  }
+} finally {
+  await browser.close();
+}
