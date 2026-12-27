@@ -106,7 +106,8 @@ REELS=trial-cragmuff npx playwright test --config scripts/instagram/reels-2-0/pl
 npx tsx scripts/instagram/reels-2-0/edit.ts trial-cragmuff
 ```
 
-`cragmuff-reel.ts` is a whole Reel of one fight, two charges and three ultimates;
+`cragmuff-reel.ts` is a whole Reel of one fight, two charges, a rockfall and two
+ultimates, the last of which wins it;
 `cragmuff-edit.ts` is its cut (`cragmuff`). Cast it on a game with the fix that
 turns Cragmuff down its charge lane (#1796). `tidelotl-reel.ts` and
 `tidelotl-edit.ts` (`tidelotl`) are Tidelotl's: two dives and two ultimates.
@@ -146,6 +147,16 @@ does not count as one without a basic; its gills hide who stands beside it
 (`BODIES` in `standing.ts`). A bait's `run` goes all the way, so that the dive
 lands where the script says. As it bursts up, everybody stands below it or well
 to its side: the game thins the water in front of a raider, and it flickers.
+
+## A fight that is won
+
+A boss film ends on the win (`tests/unit/reels-2-0-won.test.ts`). A party gets a
+boss down over minutes, so the film starts with what is left of its `health`
+(`boss.ts`), in the `chapter` the game gives that share, and an ultimate takes the
+last of it. The film goes on for 2.25 s after that blow: the boss needs them to lie
+down. It shows the game's own numbers, each fighter's in a column of its own
+(`aside`), and the game's own boss bar (`boss-bar.ts`), which comes once the
+opening is over; the words sit under it (`wordsTop`).
 
 ## One thing at a time
 

@@ -13,7 +13,8 @@ import { mkdirSync } from "node:fs";
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { cameraView, showSteered } from "../../app-store/preview/battles";
 import { film, step } from "../../app-store/preview/film";
-import { openFight } from "../launch-reel/open-fight";
+import { openFight, showBossBar } from "../launch-reel/open-fight";
+import { BOSS_BAR, barShown } from "./boss-bar";
 import { track } from "./camera";
 import { FPS, OUT, PAGE, PART } from "./plan";
 import { LOADS, dealAgain, stopClockAfter } from "./repeatable";
@@ -37,7 +38,8 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       out: OUT,
       bare: true,
       // A stranger sees who is winning.
-      numbers: { quiet: scene.quiet },
+      numbers: { quiet: scene.quiet, aside: scene.aside },
+      bossBar: scene.bossBar === undefined ? undefined : BOSS_BAR,
       // They would lie on the Reel's own words.
       ultNames: false,
     });
@@ -47,8 +49,11 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       await stopClockAfter(page, LOADS);
       await dealAgain(page, scene.seed ?? 1);
       const camera = await cameraFor(page, scene, where);
-      const show = (f: number) =>
-        showSteered(page, scene.warm + f, camera[scene.warm + f]);
+      const show = async (f: number) => {
+        await showSteered(page, scene.warm + f, camera[scene.warm + f]);
+        if (scene.bossBar !== undefined)
+          await showBossBar(page, barShown(scene.bossBar, f / FPS));
+      };
       for (let f = -scene.warm; f < 0; f++) {
         await show(f);
         await step(page);

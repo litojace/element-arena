@@ -46,7 +46,7 @@ describe.each(live)("%s, a real fight", (name, scene) => {
 
 describe("the gate on a real fight", () => {
   /** Two seconds of a raid whose one fighter does what `press` says. */
-  function idles(press: object) {
+  function idles(press: object, change?: (arena: any) => void) {
     const { arena, tick } = buildBattle(
       {
         kind: "raid",
@@ -69,10 +69,19 @@ describe("the gate on a real fight", () => {
     const snaps = Array.from({ length: 60 }, () => {
       arena.nextAttack = Infinity;
       tick();
+      change?.(arena);
       return JSON.parse(JSON.stringify(packSnapshot(arena.snapshot())));
     });
     return busy(snaps, 0, (id) => id === "me");
   }
+
+  it("asks nothing of one who is down, nor of anybody once it is won", () => {
+    expect(idles({}).idle.get("me")!.share).toBeGreaterThan(BUSY.idle);
+    const down = (arena: any) => (arena.players[0].hp = 0);
+    expect(idles({}, down).idle.size).toBe(0);
+    const won = (arena: any) => (arena.raid.result = "victory");
+    expect(idles({}, won).idle.size).toBe(0);
+  });
 
   it("counts how long one stays on a spot, small steps and all", () => {
     const at = (xs: number[]) => xs.map((x) => ({ x, y: 0 }));

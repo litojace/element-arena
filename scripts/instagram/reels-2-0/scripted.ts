@@ -37,6 +37,10 @@ export type Fight = {
   live?: true;
   /** Whose hits don't float up a number (scene.ts). */
   quiet?: readonly string[];
+  /** Where each one's numbers on the boss come up (scene.ts). */
+  aside?: Scene["aside"];
+  /** When its boss's health bar comes (s; scene.ts). */
+  bossBar?: number;
 };
 
 /** Nobody else is knocked out: health never falls below this share. */
@@ -53,6 +57,8 @@ export function scripted(fight: Fight): Scene {
     live,
     warm = 50,
     quiet,
+    aside,
+    bossBar,
   } = fight;
   const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
@@ -77,6 +83,8 @@ export function scripted(fight: Fight): Scene {
     boss: "boss" in on ? on.cue : undefined,
     live,
     quiet,
+    aside,
+    bossBar,
     seconds,
     warm,
     cues: [],
@@ -112,6 +120,7 @@ export const openedEarly = (early: number, fight: Fight): Fight => ({
   on: "boss" in fight.on ? cuedLater(early, fight.on) : fight.on,
   seconds: fight.seconds + early,
   blow: fight.blow + early,
+  bossBar: fight.bossBar === undefined ? undefined : fight.bossBar + early,
   path: fight.path.map(([at, ...look]) => [at + early, ...look]),
   actors: fight.actors.map((actor) => ({
     ...actor,

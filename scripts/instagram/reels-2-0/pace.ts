@@ -32,10 +32,11 @@ const SHOWS: Record<string, number | "stays"> = {
   thunderstorm: "stays",
 };
 /** How long an attack of the boss still fills the picture after its blow (s):
- * a ram stops at its stone, a dive ends in a column of water. */
+ * a ram stops at its stone, a dive ends in a column of water, rocks in dust. */
 const AFTER: Partial<Record<BossAttack["kind"], number>> = {
   charge: 0,
   dive: 1,
+  debris: 0.6,
 };
 
 export type Moment = { what: string; from: number; to: number };

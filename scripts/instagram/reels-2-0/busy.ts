@@ -62,7 +62,10 @@ export function busy(
   let seen = -1,
     basic = warm,
     basics = 0;
-  snaps.forEach((wire, tick) => {
+  // A raid that is won is over: they celebrate.
+  const over = snaps.findIndex((wire) => unpackSnapshot(wire).raid?.result);
+  const fought = over < 0 ? snaps : snaps.slice(0, over);
+  fought.forEach((wire, tick) => {
     const { events, players, raid } = unpackSnapshot(wire);
     const casts = events.filter((e) => e.id > seen && e.kind === "cast");
     seen = Math.max(seen, ...events.map((e) => e.id));
@@ -71,7 +74,8 @@ export function busy(
       basics = Math.max(basics, tick - basic);
       basic = tick;
     }
-    for (const p of players.filter(({ id }) => who(id))) {
+    // Nor does anybody ask one who is down.
+    for (const p of players.filter(({ id, hp }) => who(id) && hp > 0)) {
       const own = casts.filter((e) => e.owner === p.id);
       const { basic: blow } = CHARACTERS[p.character];
       if (own.length) attacks.set(p.id, tick + lasts(p));
@@ -94,7 +98,7 @@ export function busy(
       rests.set(p.id, rest);
     }
   });
-  const shown = snaps.length - warm;
+  const shown = fought.length - warm;
   return {
     idle: new Map(
       [...rests].map(([id, { idle, most }]) => [
@@ -106,7 +110,7 @@ export function busy(
       ]),
     ),
     spot: new Map([...places].map(([id, at]) => [id, onOneSpot(at)])),
-    basics: +(Math.max(basics, snaps.length - 1 - basic) / FPS).toFixed(2),
+    basics: +(Math.max(basics, fought.length - 1 - basic) / FPS).toFixed(2),
   };
 }
 

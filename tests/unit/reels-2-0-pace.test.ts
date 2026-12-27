@@ -12,7 +12,7 @@ import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 const FILMS = [
   {
     film: "cragmuff-pillars",
-    story: ["charge", "skyline-lance", "charge", "full-moon", "whiteout"],
+    story: ["charge", "skyline-lance", "debris", "charge", "full-moon"],
     // The first as the Reel's opening gives way.
     moves: 4,
   },

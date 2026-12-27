@@ -1,14 +1,17 @@
 /**
- * Four friends against Cragmuff, one thing at a time.
+ * Four friends against Cragmuff, on its last legs, one thing at a time.
  *
  * 1. "HIDE BEHIND A PILLAR.": it goes for Halcyra, the north-east pillar
  *    (1065, 305) between them, bonks the stone and stands there dizzy. The
  *    lance, level, from where Halcyra hid.
- * 2. It goes for Glacelle, behind the south-east pillar (1065, 595), down
- *    towards us. Astrabun's full moon, then Glacelle's own whiteout.
+ * 2. It shakes rocks down on everybody. Three run clear; Wombolder, nearly out
+ *    of health, is too slow.
+ * 3. Three left. It goes for Glacelle, behind the south-east pillar (1065,
+ *    595), down towards us, and is dizzy once more. Astrabun's full moon takes
+ *    the last of its health, and it goes down.
  *
  * The owner could not make out the champions' moves in the first version, and
- * found the third too fast and muddled. So between two big moments (a charge,
+ * found the third too fast and muddled. So between two big moments (an attack,
  * an ultimate) there is plain fighting for a while, and the camera only moves
  * then (pace.ts).
  *
@@ -22,9 +25,11 @@ import { FPS } from "./plan";
 import type { Act, Place } from "./script";
 import { openedEarly, scripted, seenFrom, type Fight } from "./scripted";
 
-/** Seconds (the film's) at which each charge sets off down its lane. */
+/** Seconds (the film's) at which each charge sets off down its lane, and the
+ * rocks come down. */
 const FIRST = 1.4,
-  SECOND = 9.4;
+  ROCKS = 8.1,
+  SECOND = 11.9;
 
 /**
  * Under the Reel's opening it is at the boss already. The fight was chosen by
@@ -45,17 +50,23 @@ const STORY: Omit<Fight, "path"> = {
       stands: [1330, 305],
       attacks: [
         { kind: "charge", lands: FIRST, target: 0 },
+        { kind: "debris", lands: ROCKS },
         { kind: "charge", lands: SECOND, target: 1 },
       ],
       travels: true,
-      chapter: { phase: 2, peril: 3 },
+      chapter: { phase: 3, peril: 1 },
       plain: true,
+      // The moon takes the last of it.
+      health: 0.325,
     },
   },
-  seconds: 17.9,
+  seconds: 16.3,
   // When it meets the stone.
   blow: FIRST + 0.2,
   live: true,
+  bossBar: 0,
+  // It looks left, all film long: over its wool, and past it.
+  aside: { me: 20, p3: 70, p4: 120, p2: 170 },
   seed: 562,
   actors: [
     // The first bait.
@@ -67,10 +78,13 @@ const STORY: Omit<Fight, "path"> = {
         ...warmsUp([980, 320], -60 / FPS),
         { at: -59 / FPS, look: [980, 420] },
         { at: -1.6, fight: [980, 345], roam: 40 },
-        { at: 2.9, run: [965, 285] },
-        { at: 3.9, cast: ULT_SLOT, aim: "boss" },
-        { at: 5.8, fight: [980, 390], roam: 65 },
-        { at: 10.2, fight: [955, 430], roam: 60 },
+        { at: 2.4, run: [965, 285] },
+        { at: 3.4, cast: ULT_SLOT, aim: "boss" },
+        { at: 5.2, fight: [945, 400], roam: 45 },
+        { at: ROCKS - 1.35, run: [918, 282] },
+        { at: ROCKS + 0.05, fight: [925, 385], roam: 45 },
+        { at: SECOND - 0.45, run: [900, 420] },
+        { at: SECOND + 0.35, fight: [950, 420], roam: 50 },
       ],
     },
     // The second bait: behind the south-east pillar when the lane locks.
@@ -81,9 +95,10 @@ const STORY: Omit<Fight, "path"> = {
       acts: [
         ...warmsUp([1180, 640]),
         { at: -1.6, fight: [1185, 630], roam: 60 },
-        { at: 7.0, run: [1062, 705] },
-        { at: 10.4, fight: [1020, 690], roam: 60 },
-        { at: 14.6, cast: ULT_SLOT, aim: [1085, 500] },
+        { at: ROCKS - 1.25, run: [1230, 760] },
+        { at: ROCKS + 0.1, fight: [1200, 740], roam: 60 },
+        { at: SECOND - 2.4, run: [1062, 705] },
+        { at: SECOND + 0.55, fight: [1020, 690], roam: 60 },
       ],
     },
     {
@@ -96,38 +111,42 @@ const STORY: Omit<Fight, "path"> = {
         // Clear of both lanes before the ram sets off.
         { at: 0.9, run: [1270, 450] },
         { at: 1.9, fight: [1150, 425], roam: 60 },
-        { at: 8.9, run: [1255, 470] },
-        { at: 9.75, fight: [1160, 565], roam: 60 },
-        { at: 11.3, cast: ULT_SLOT, aim: [1085, 595] },
-        { at: 13.2, fight: [1100, 600], roam: 70 },
+        { at: ROCKS - 1.35, run: [1338, 480] },
+        { at: ROCKS + 0.05, fight: [1135, 445], roam: 40 },
+        { at: SECOND - 0.65, run: [1235, 480] },
+        { at: SECOND + 0.45, fight: [1165, 480], roam: 60 },
+        { at: SECOND + 1.8, cast: ULT_SLOT, aim: [1135, 590] },
       ],
     },
     {
       name: "boulder",
       champion: "wombolder",
       starts: [1375, 425],
+      // One good knock and it is down.
+      health: 0.1,
+      falls: true,
       acts: [
         ...warmsUp([1375, 425]),
         { at: -1.6, fight: [1375, 420], roam: 60 },
         { at: 1.9, fight: [1240, 400], roam: 55 },
-        { at: 8.9, run: [1290, 370] },
-        { at: 9.75, fight: [1200, 440], roam: 60 },
+        // Too slow for the rocks.
+        { at: ROCKS - 0.75, run: [1262, 440] },
       ],
     },
   ],
 };
 
-/** Its camera: wide for a charge, in on the ultimates after it. */
+/** Its camera: wide for a charge and the rocks, in on the ultimates. */
 const PATH: Look[] = [
   // Under the opening, all of the boss and the two behind it.
-  [-0.9, 1212, 420, 930],
-  [-0.45, 1180, 420, 930],
+  [-1, 1212, 420, 930],
+  [-0.55, 1180, 420, 930],
   [2.2, 1180, 420, 930],
   [2.65, 1090, 350, 720],
-  [6.1, 1090, 350, 720],
-  [6.55, 1130, 500, 880],
-  [10.0, 1130, 500, 880],
-  [10.45, 1085, 510, 760],
+  [5.5, 1090, 350, 720],
+  [5.95, 1120, 455, 920],
+  [12.6, 1120, 455, 920],
+  [13.05, 1095, 495, 810],
 ];
 
 export const CRAGMUFF_REEL = {
@@ -136,7 +155,10 @@ export const CRAGMUFF_REEL = {
     ...openedEarly(OPENS, { ...STORY, path: PATH }),
     warm: WARM_UP,
   }),
-  // The Reel's cover: just before the first charge meets the stone, near, and
+  // The Reel's cover, off its first seconds: just before the first charge meets the stone, near, and
   // below the court's wall, which is soft from this near.
-  ...seenFrom(STORY, { "cragmuff-cover": [[0, 1128, 384, 690]] }),
+  ...seenFrom(
+    { ...STORY, seconds: 2.5 },
+    { "cragmuff-cover": [[0, 1128, 384, 690]] },
+  ),
 };

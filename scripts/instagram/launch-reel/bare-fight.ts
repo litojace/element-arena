@@ -12,21 +12,34 @@ const NUMBER = String.raw`/^[−+][\d.,]+$/`;
  * The numbers a film keeps: what every hit took, but for the hits on those in
  * `quiet` (by seat, battle-sim.ts SEATS), and what every healing gave.
  */
-export type Numbers = { quiet?: readonly string[] };
+export type Numbers = {
+  quiet?: readonly string[];
+  /** World units to the right that what each one's hits on a raid boss took
+   * comes up, by seat: side by side, off its face, not all in one heap. */
+  aside?: Readonly<Record<string, number>>;
+};
+
+/** The patches of where the numbers come from (scene-events.ts). */
+function numbered({ quiet = [], aside = {} }: Numbers): Patches {
+  const patches: Patches[string] = [];
+  if (quiet.length)
+    patches.push([
+      "const number = battleNumber(event);",
+      `const number = event.kind === "hit" && ${JSON.stringify(quiet)}.includes(event.target) ? null : battleNumber(event);`,
+      "the number of a hit",
+    ]);
+  if (Object.keys(aside).length)
+    patches.push([
+      "event.x,\n      event.y - 45,\n      number.text,",
+      `event.x + (event.target?.startsWith("raid-boss") ? ${JSON.stringify(aside)}[event.source] ?? 0 : 0),\n      event.y - 45,\n      number.text,`,
+      "where the number of a hit comes up",
+    ]);
+  return patches.length ? { "battle/scene-events.ts": patches } : {};
+}
 
 /** The fight without words, and without numbers unless `numbers` asks for them. */
 export const bareFight = (numbers?: Numbers): Patches => ({
-  ...(numbers?.quiet?.length
-    ? {
-        "battle/scene-events.ts": [
-          [
-            "const number = battleNumber(event);",
-            `const number = event.kind === "hit" && ${JSON.stringify(numbers.quiet)}.includes(event.target) ? null : battleNumber(event);`,
-            "the number of a hit",
-          ],
-        ],
-      }
-    : {}),
+  ...numbered(numbers ?? {}),
   "battle-text.ts": [
     [
       "  if (!metrics) {",

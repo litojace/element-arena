@@ -80,6 +80,17 @@ describe("a boss that attacks on cue", () => {
     expect(twins[0].stagger).toBe(100);
   });
 
+  it("leaves it the share of its health asked for, once, from the first", () => {
+    const { arena } = raid();
+    Object.assign(arena.raid, { maxHp: 1000 });
+    const boss = bossOnCue(cue({ health: 0.3 }), () => raid().arena);
+    boss.before(arena, -40);
+    expect(arena.players[0]).toMatchObject({ hp: 300 });
+    Object.assign(arena.players[0], { hp: 120 });
+    boss.before(arena, 0);
+    expect(arena.players[0]).toMatchObject({ hp: 120 });
+  });
+
   it("says when there are no twins to wear down", () => {
     const { arena } = raid();
     const boss = bossOnCue(cue({ stagger: 90 }), () => raid().arena);

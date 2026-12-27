@@ -49,6 +49,11 @@ export type Scene = {
   blow?: number;
   /** Those (by seat) whose hits don't float up a number (bare-fight.ts). */
   quiet?: readonly string[];
+  /** How far aside each one's numbers on the boss come up, by seat
+   * (bare-fight.ts). */
+  aside?: Readonly<Record<string, number>>;
+  /** When its boss's name and health bar come (s); without it, never. */
+  bossBar?: number;
   /** The world height the picture shows, at the closest and the widest. */
   camera: {
     closest: number;

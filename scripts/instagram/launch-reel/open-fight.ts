@@ -7,7 +7,11 @@ import type { Browser, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openHub, openLobby } from "../../../tests/visual/helpers";
 import type { Battle, Spot } from "../../app-store/preview/battle-sim";
-import { startBattle, steerCamera } from "../../app-store/preview/battles";
+import {
+  startBattle,
+  steerCamera,
+  type Patches,
+} from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
 import { bareFight, type Numbers } from "./bare-fight";
 import { OUT } from "./plan";
@@ -79,6 +83,47 @@ async function onlyTheFight(page: Page) {
   });
 }
 
+/** Where the game's own boss bar shows on a film (CSS px of the page), and how
+ * many times its size on a phone it is drawn. */
+export type BossBar = {
+  left: number;
+  top: number;
+  width: number;
+  larger: number;
+};
+
+/** The pale chunk behind a hit (raid-health-trail.ts) starts as the bar comes:
+ * what the boss lost before that nobody saw. */
+const TRAIL_FROM_THE_BAR: Patches = {
+  "raid-health-trail.ts": [
+    [
+      "if (!t || percent >= t.value) {",
+      "if (!t || percent >= t.value || !window.__filmBossBar) {",
+      "where a boss bar's trail starts",
+    ],
+  ],
+};
+
+/**
+ * The boss's name and health bar, as the game draws them, laid where the film
+ * wants them, once `showBossBar` says so.
+ */
+async function placeBossBar(page: Page, { left, top, width, larger }: BossBar) {
+  const hud = "#raid-hud#raid-hud#raid-hud";
+  const parts = [".raid-boss-heading > b", ".raid-boss-health"];
+  const shown = parts.flatMap((part) => [`${hud} ${part}`, `${hud} ${part} *`]);
+  await page.addStyleTag({
+    content: `body.battle-raid #battle ${hud} { position: fixed !important; inset: ${top}px auto auto ${left}px !important; width: ${width / larger}px !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: scale(${larger}) !important; transform-origin: 0 0 !important; z-index: 9; opacity: var(--film-boss-bar, 0) !important; }
+      ${shown.map((part) => `.reel-stage.reel-stage > ${part}`).join(",\n")} { visibility: visible !important; opacity: 1 !important; }`,
+  });
+}
+/** How much of the boss bar shows, 0 to 1. */
+export const showBossBar = (page: Page, share: number) =>
+  page.evaluate((s) => {
+    (window as { __filmBossBar?: boolean }).__filmBossBar = s > 0;
+    document.documentElement.style.setProperty("--film-boss-bar", String(s));
+  }, share);
+
 export type Look = {
   /** The browser page's size, in CSS px, and its pixels per CSS px. */
   page: { width: number; height: number; scale: number };
@@ -90,6 +135,8 @@ export type Look = {
   bare?: boolean;
   /** `bare`, but with the numbers of what a hit took and a healing gave. */
   numbers?: Numbers;
+  /** The boss's name and health bar, there (default: neither). */
+  bossBar?: BossBar;
   /** false: no ultimates' names either. */
   ultNames?: boolean;
   /** The folder its dumps are in (default this Reel's). */
@@ -119,12 +166,14 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
       page,
       patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
       look.bare ? bareFight(look.numbers) : {},
+      look.bossBar ? TRAIL_FROM_THE_BAR : {},
     );
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);
     else await openHub(page);
     await startBattle(page, pick.battle, dump, dumps);
     await onlyTheFight(page);
+    if (look.bossBar) await placeBossBar(page, look.bossBar);
     const hidden = [
       look.bare && ".player-nameplate",
       look.ultNames === false && '[class*="ult-callout"]',

@@ -1,5 +1,6 @@
 /** The numbers in a film (bare-fight.ts): whose hits still tell what they took. */
 import { readFileSync } from "node:fs";
+import { transform } from "esbuild";
 import { expect, it } from "vitest";
 import { SEATS } from "../../scripts/app-store/preview/battle-sim";
 import { bareFight } from "../../scripts/instagram/launch-reel/bare-fight";
@@ -20,6 +21,22 @@ it("leaves out what the quiet ones take, and only that", () => {
   expect(shown("hit", SEATS[2])).toBeNull();
   expect(shown("heal", SEATS[0])).toBe("told");
   expect(shown("hit", SEATS[1])).toBe("told");
+});
+
+it("sets each one's numbers on a raid boss aside, and nobody else's", async () => {
+  const [[from, to]] = bareFight({ aside: { [SEATS[1]]: 70 } })[EVENTS];
+  // As the client is served: the anchor is that text.
+  const source = readFileSync(`apps/client/src/${EVENTS}`, "utf8");
+  const { code } = await transform(source, { loader: "ts" });
+  expect(code.split(from)).toHaveLength(2);
+  const at = (source: string, target: string) =>
+    new Function("event", "number", `return [${to}][0];`)(
+      { x: 100, y: 0, source, target },
+      { text: "" },
+    );
+  expect(at(SEATS[1], "raid-boss")).toBe(170);
+  expect(at(SEATS[0], "raid-boss")).toBe(100);
+  expect(at(SEATS[1], SEATS[0])).toBe(100);
 });
 
 it("keeps numbers and no other word, or no word at all", () => {

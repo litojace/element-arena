@@ -40,6 +40,8 @@ export type Reel = {
     /** And stays this long (s); its shots' whole time if left out. */
     stays?: number;
   })[];
+  /** How far down its lines and names sit, where the usual place is taken. */
+  wordsTop?: number;
   /** The moves whose icon and name show as they are cast. */
   moves?: NamedMove[];
   /** `cut`: it starts where the last shot's picture already is, no crossfade. */

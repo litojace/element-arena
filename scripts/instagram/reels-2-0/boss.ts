@@ -34,6 +34,9 @@ export type BossCue = {
   /** How far the Storm Twins are worn down as it starts, 0 to 100: at 100 one
    * is staggered, its core open. */
   stagger?: number;
+  /** The share of its health it has left as the fight starts, 0 to 1. The chapter
+   * must be the one the game gives that share (raid.ts: the last from 33%). */
+  health?: number;
 };
 
 /** The raid's own rolls (its seed, its picks), the same ones for each seed. */
@@ -81,6 +84,17 @@ function wear(arena: any, { stagger }: BossCue) {
   for (const twin of twins) twin.stagger = stagger;
 }
 
+/** Leaves it that share of its health, once: a party gets it that low over
+ * minutes, a film has seconds. */
+function hurt(arena: any, { health }: BossCue) {
+  if (health === undefined) return;
+  if (arena.raid.twins)
+    throw new Error(
+      `boss: ${arena.raid.boss} are two, each with its own health`,
+    );
+  arena.players.find((p: any) => p.raidBoss).hp = arena.raid.maxHp * health;
+}
+
 /** Starts the attack now, at its target; the seconds until it lands. */
 function begin(arena: any, { kind, target = 0 }: BossAttack): number {
   if (kind === "shield") {
@@ -119,12 +133,15 @@ export function bossOnCue(cue: BossCue, rehearsal: () => any) {
     chapter(arena, cue);
     return Math.round((attack.lands - begin(arena, attack)) * FPS);
   });
+  let begun = false;
   return {
     /** The frame its first attack starts on. */
     starts: Math.min(...starts),
     before(arena: any, frame: number) {
       arena.nextAttack = Infinity;
       chapter(arena, cue);
+      if (!begun) hurt(arena, cue);
+      begun = true;
       if (frame === 0) wear(arena, cue);
       // One that travels stays put till its warning is over.
       if (!cue.travels || frame < Math.round(cue.attacks[0].lands * FPS))

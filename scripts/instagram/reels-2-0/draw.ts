@@ -47,9 +47,12 @@ try {
     });
   };
   for (const [i, line] of reel.lines.entries())
-    await picture(linePicture(name, i), linePage(line));
+    await picture(
+      linePicture(name, i),
+      linePage({ top: reel.wordsTop, ...line }),
+    );
   for (const { move } of reel.moves ?? [])
-    await picture(movePicture(move), movePage(move));
+    await picture(movePicture(move), movePage(move, reel.wordsTop));
   if (reel.shots.some((s) => s.film === "lineup")) {
     for (const e of ELEMENTS) {
       await picture(`band-${e}`, bandPage(e));

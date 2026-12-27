@@ -63,7 +63,7 @@ it("takes a move from the seat that casts it, till a moment after its blow", () 
 
 it("names a boss film's ultimates, in order, and nothing else", () => {
   for (const [name, moves] of [
-    ["cragmuff", ["Skyline Lance", "Full Moon", "Whiteout"]],
+    ["cragmuff", ["Skyline Lance", "Full Moon"]],
     ["tidelotl", ["Leaf Storm", "Thunderstorm"]],
   ] as const)
     expect(EDITS[name].moves!.map(({ move }) => move)).toEqual(moves);
