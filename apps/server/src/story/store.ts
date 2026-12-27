@@ -1,6 +1,5 @@
 /**
  * Story progress in the database (migration
- * Story progress in the database (migration
  * 20261218120000_story_progress.sql, with the champions each stage was won
  * with since 20261222120000_story_friendship.sql), through the service role: a
  * player's progress, read to check a stage is open, a won stage, saved

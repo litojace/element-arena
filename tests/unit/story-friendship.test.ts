@@ -27,10 +27,12 @@ import type { StoryChapter } from "../../packages/shared/src/story/types";
 // Friendship (packages/shared/src/story/friendship.ts): each champion's
 // three hearts come from stages the server saved as won, by the chapters'
 // own rows, so a new chapter adds rows and no code.
+/** Won as nobody a chapter makes a friend of, so no third heart comes of it. */
+const STRANGER = "stranger";
 const win = (
   progress: StoryProgress,
   stageId: string,
-  champion = "tidefin",
+  champion = STRANGER,
   stars = 1,
 ) => progressWith(progress, { stageId, champion, stars });
 const after = (...stages: (string | [string, string])[]) =>
@@ -51,7 +53,7 @@ describe("a champion's hearts", () => {
   });
 
   it("each come with the stage its row names", () => {
-    for (const row of CHAPTER_1.friends) {
+    for (const row of STORY_CHAPTERS.flatMap((c) => c.friends)) {
       const before = hearts(NO_STORY_PROGRESS, row.champion);
       const now = hearts(after(row.stage), row.champion);
       expect(now & (1 << (row.deed - 1)), row.stage).not.toBe(0);
@@ -60,9 +62,13 @@ describe("a champion's hearts", () => {
   });
 
   it("the third only with a Keeper won as the champion", () => {
-    // Wombolder and Terradon fight beside you there: not enough by itself.
-    for (const champion of storyFriends(STORY_CHAPTERS))
-      expect(hearts(after("c1-t8"), champion) & KEEPER_HEART).toBe(0);
+    // The leads fight beside you there: not enough by itself.
+    for (const { finale } of STORY_CHAPTERS)
+      for (const champion of storyFriends(STORY_CHAPTERS))
+        expect(
+          hearts(after([finale, STRANGER]), champion) & KEEPER_HEART,
+          `${finale}, ${champion}`,
+        ).toBe(0);
     expect(
       hearts(after(["c1-t8", "wombolder"]), "wombolder") & KEEPER_HEART,
     ).not.toBe(0);
@@ -106,9 +112,24 @@ describe("what a level pays", () => {
   it("never pays for a champion the story hasn't met", () => {
     // Beating chapter 1's Keeper as everyone else pays nobody's shards.
     const p = after(["c1-t8", "tidefin"], ["c1-t8", "voltkit"]);
-    const due = friendPayoutsDue(p, STORY_CHAPTERS);
+    const due = friendPayoutsDue(p, [CHAPTER_1]);
     expect(due.map((d) => d.champion)).not.toContain("tidefin");
     expect(due.every((d) => d.shards === 0)).toBe(true);
+  });
+
+  it("counts a Keeper won as a champion before its own chapter", () => {
+    // In any order: Tidefin's third heart first, its other two in chapter 2.
+    const early = after(["c1-t8", "tidefin"]);
+    expect(hearts(early, "tidefin")).toBe(KEEPER_HEART);
+    const later = win(win(early, "c2-t5"), "c2-t8");
+    const due = friendPayoutsDue(later, STORY_CHAPTERS).filter(
+      (d) => d.champion === "tidefin",
+    );
+    expect(due.map((d) => [d.ref, d.shards])).toEqual([
+      ["friend:tidefin:1", 0],
+      ["friend:tidefin:2", 0],
+      ["friend:tidefin:3", 30],
+    ]);
   });
 
   it("names its ref both ways", () => {
