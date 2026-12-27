@@ -169,23 +169,38 @@ function drawLanternLight(
   glow(fire.x, fire.y, (low ? 22 : 28) + phase * 4, WARM, 0.45 * p.lit);
   if (pools) glow(boss.x, boss.y + 4, 60 + phase * 6, WARM, 0.22 * p.lit, true);
 }
+interface Fountain {
+  /** How many at a time; half as many on Low. */
+  count: number;
+  speed: [number, number];
+  up: [number, number];
+}
+/**
+ * How Ember Rain's sparks leave it: high out of a hem; out to the sides from a
+ * head of hair, which already stands just under the raid's own words.
+ */
+const FOUNTAIN = {
+  hem: { count: 6, speed: [40, 140], up: [260, 420] },
+  hair: { count: 2, speed: [150, 300], up: [60, 170] },
+} satisfies Record<string, Fountain>;
 /** Ember Rain's fountain: sparks flung up out of its fire. */
 function rainFountain(
   fx: Fx,
   id: number,
   from: { x: number; y: number },
   low: boolean,
+  { count, speed, up }: Fountain = FOUNTAIN.hem,
 ) {
   fx.trail(`lumi-rain-${id}`, 0.06, () =>
     fx.burst({
       x: from.x,
       y: from.y,
       z: 0,
-      count: low ? 3 : 6,
+      count: low ? count / 2 : count,
       kind: "ember",
       color: [HOT, WARM, 0xfff0b0],
-      speed: [40, 140],
-      up: [260, 420],
+      speed,
+      up,
       life: [0.7, 1.1],
       size: [2, 3.5],
       grav: 520,
@@ -247,7 +262,13 @@ export function drawLumiwickKept(
     const start = w.startedAt ?? w.at - 1.5,
       k = (state.time - start) / Math.max(0.01, w.at - start);
     if (w.kind === "ember-rain" && k > 0.55 && k <= 1)
-      rainFountain(fx, w.id, p.fire ?? p.hem, low);
+      rainFountain(
+        fx,
+        w.id,
+        p.fire ?? p.hem,
+        low,
+        p.fire ? FOUNTAIN.hair : FOUNTAIN.hem,
+      );
   }
   for (const c of casts)
     if (c.kind === "ember-rain" && c.age < 0.55)

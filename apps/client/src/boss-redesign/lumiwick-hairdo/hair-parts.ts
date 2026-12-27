@@ -28,6 +28,15 @@ const LOCKS: Lock[] = [
   { x: 40, up: 36, lean: 0.52, size: 1.1, which: 1, way: -1 },
   { x: -62, up: 4, lean: -1.3, size: 1.15, which: 0, way: 1 },
 ];
+/**
+ * How high over the floor its hair may stand (units), so it stays under the
+ * raid's words as it roars and leaps; and how tall its hair is, stray locks in.
+ */
+const CEILING = 296;
+export const HAIR_TALL = 128;
+/** What is left of its height to stay under that. */
+export const roomFor = (rim: number, tall: number) =>
+  clamp((CEILING - rim) / (HAIR_TALL * tall), 0.45, 1);
 /** From behind, the other way round. */
 const wayOf = (view: number) => (view > 3 ? -1 : 1);
 
@@ -48,12 +57,19 @@ export function layHair(stage: LumiStage) {
     burst = smooth(1.2, 2.2, P.fl * (1 + 0.5 * P.flare)) * (1 - gone),
     flat = P.dive,
     at = { x: 0, y: hemY + (RIM_Y - hemY) * sy },
+    // It flies head down in a dive, with nothing over it.
+    room = lerp(
+      roomFor(P.h - P.bdy - at.y, of("tall") * grown),
+      1,
+      smooth(0.2, 0.8, P.dive),
+    ),
     beat = Math.floor(P.clock * PACE);
   layLocks(
     stage,
     at,
     Math.max(of("loose"), burst * 5) * (1 - smooth(0, 0.6, gone)),
     grown,
+    room,
   );
   const alight = live * (1 - smooth(0.5, 0.85, gone));
   place(
@@ -65,7 +81,7 @@ export function layHair(stage: LumiStage) {
     P.curlRot * 0.6,
     alight,
     of("wide") * grown * (1 + 0.14 * flat) * (0.99 + 0.01 * P.flick),
-    of("tall") * grown * (1 - 0.3 * flat) * (0.98 + 0.02 * P.flick),
+    of("tall") * grown * room * (1 - 0.3 * flat) * (0.98 + 0.02 * P.flick),
   );
   if (gone < 0.65) return;
   const left = 1 - smooth(0.7, 1, P.dim);
@@ -85,6 +101,7 @@ function layLocks(
   at: { x: number; y: number },
   standing: number,
   grown: number,
+  room: number,
 ) {
   const { through, off } = strokeOf(P),
     flip = wayOf(view),
@@ -102,11 +119,11 @@ function layLocks(
       `loose_${which}_${(((beat + i * 2) % LOOSE_BEATS) + LOOSE_BEATS) % LOOSE_BEATS}`,
       upright,
       at.x + flip * x * SIZE,
-      at.y - high * SIZE * grown,
+      at.y - high * SIZE * grown * room,
       flip * lean * (1 + 0.5 * P.dive) + P.curlRot,
       live * Math.min(1, up * 3),
       flip * way * size * grown * lerp(0.5, 1, up),
-      size * grown * up,
+      size * grown * up * room,
     );
   });
 }

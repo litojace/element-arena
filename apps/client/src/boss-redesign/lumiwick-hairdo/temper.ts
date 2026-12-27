@@ -20,11 +20,11 @@ export interface Hairdo {
 export const HAIRDOS: Hairdo[] = [
   { tall: 1, wide: 1, loose: 0 },
   { tall: 0.98, wide: 1.06, loose: 2 },
-  { tall: 0.96, wide: 1.16, loose: 5 },
+  { tall: 0.96, wide: 1.16, loose: 4 },
 ];
 /** How high today's hovers at rest, and how much lower this one does. */
 const HOVER = 150;
-export const LOWER = 40;
+export const LOWER = 34;
 export const LOWER_DOWN = 18;
 
 const FACES: Record<number, Partial<Record<string, ExprName>>> = {

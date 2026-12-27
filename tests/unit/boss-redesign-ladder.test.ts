@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { grown } from "../../apps/client/src/boss-redesign/kit/ladder";
 import { INKPURR_A } from "../../apps/client/src/boss-redesign/inkpurr/design-a";
-import { LUMIWICK_A } from "../../apps/client/src/boss-redesign/lumiwick/design-a";
+import { LUMIWICK_HAIRDO } from "../../apps/client/src/boss-redesign/lumiwick-hairdo/design";
 import { PRISMELL_A } from "../../apps/client/src/boss-redesign/prismell/design-a";
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { TIDELOTL_A } from "../../apps/client/src/boss-redesign/tidelotl/design-a";
@@ -25,7 +25,7 @@ const BOSSES: Record<string, [any, any, any]> = {
   Tidelotl: [tidelotlPose, TIDELOTL_A.build.temper, tidelotl.AT_REST],
   Snoozaku: [snoozakuPose, SNOOZAKU_A.build.temper, snoozaku.AT_REST],
   Prismell: [prismellPose, PRISMELL_A.build.temper, prismell.AT_REST],
-  Lumiwick: [lumiwickPose, LUMIWICK_A.build.temper, lumiwick.AT_REST],
+  Lumiwick: [lumiwickPose, LUMIWICK_HAIRDO.build.temper, lumiwick.AT_REST],
   Fizz: [twinPose, TWINS_A.build.temper, twins.AT_REST],
 };
 /** Which chapter it is, and how far in: a chapter's own, not its bearing. */

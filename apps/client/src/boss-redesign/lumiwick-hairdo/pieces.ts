@@ -33,12 +33,12 @@ import { paintEmber, paintSmoke } from "./smoke";
 /** Page pixels per unit: the face sharpest, the soft less. */
 const QUALITY = {
   paper: 1.15,
-  out: 0.8,
-  burns: 0.95,
-  hair: 0.95,
-  loose: 1,
+  out: 0.66,
+  burns: 0.85,
+  hair: 0.86,
+  loose: 0.9,
   arm: 1.15,
-  face: 1.55,
+  face: 1.42,
   charm: 1.5,
 };
 /** Every outline, through the bosses' shared pen. */

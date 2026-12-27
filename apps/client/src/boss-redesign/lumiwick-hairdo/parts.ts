@@ -54,8 +54,12 @@ export const PARTS: LumiParts = {
   arm: layRoot,
   // Its fire is on its head: nothing burns at its foot.
   wick() {},
-  halo({ P, phase, live, upright, sy, hemY, place }) {
-    const size = 0.78 + 0.04 * phase + P.flare * 0.2;
+  // Only as its fire flares: at rest the terrace's own light is on it
+  // (lumiwick-attack-fx.ts), and a second one would cost a third of its pixels.
+  halo({ P, live, upright, sy, hemY, place }) {
+    const bright = (0.45 * P.flare + 0.3 * P.heat) * (1 - P.dim) * live,
+      size = 0.82 + P.flare * 0.2;
+    if (bright < 0.02) return;
     place(
       "halo",
       "halo",
@@ -63,15 +67,17 @@ export const PARTS: LumiParts = {
       0,
       hemY + (RIM_Y - 26 - hemY) * sy,
       0,
-      (0.22 + 0.06 * phase + 0.3 * P.flare + 0.2 * P.heat) * (1 - P.dim) * live,
+      bright,
       size,
       size,
       true,
     );
   },
   paper(stage) {
-    const { view, live, body, place } = stage;
-    place("inside", `inside_${view}`, body, 0, 0, 0, live);
+    const { P, view, live, body, place } = stage;
+    // Its hair fills the hole until it shrinks.
+    if (P.dim > 0.01 || P.fl < 0.9)
+      place("inside", `inside_${view}`, body, 0, 0, 0, live);
     layHair(stage);
     layPaper(stage);
   },
