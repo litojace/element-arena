@@ -139,7 +139,7 @@ The hearth's is one of its crackles, which falls there. In the spectrograms belo
 - 0:49, the same comic's dock at night: the sea lower, insects, planks.
 - 1:05, chapter 1's "For One Day": the night, Acorn's "mm", and the Hum answering in the space made for it.
 
-It measures −37.3 LUFS, silences included (the first film was −44), with its highest peak at −17 dBFS. Its bubbles' pops start within a film frame (33 ms) of their moment in the page's data. Through a phone's range the sea has a mean of −35 to −37 dB and the night dock −38 to −41.
+It measures −37.5 LUFS, silences included (the first film was −44), with its highest peak at −16 dBFS. Its bubbles' pops start within a film frame (33 ms) of their moment in the page's data. Through a phone's range the sea has a mean of −36 to −38 dB and the night dock −37 to −40.
 
 ### Memory and loading
 
