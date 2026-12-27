@@ -312,7 +312,10 @@ export function director({
         }
         throw new Error(`${id}: nothing walks it at ${t} s`);
       });
-      if (process.env.ORB_DEBUG && Math.round(t * 30) % 3 === 0)
+      if (
+        process.env.ORB_DEBUG &&
+        (now.orbs.length || Math.round(t * 30) % 3 === 0)
+      )
         console.log(
           "look",
           t.toFixed(2),
@@ -320,6 +323,8 @@ export function director({
           JSON.stringify(now.ball),
           JSON.stringify(now.bodies),
           JSON.stringify((now as any).bots),
+          "orbs",
+          JSON.stringify(now.orbs),
         );
       await page.evaluate(
         (z) => ((window as any).__plazaZoomMul = z),

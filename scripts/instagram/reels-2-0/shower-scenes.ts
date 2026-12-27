@@ -60,7 +60,12 @@ export const SHOWER_SCENES: Record<string, PlazaScene> = {
         id: "a",
         character: "pyranda",
         from: [1250, 1070],
-        deeds: [{ at: -1.4, orbs: { x: [1210, 1245], y: [1000, 1108] } }],
+        deeds: [
+          { at: -1.4, orbs: { x: [1210, 1245], y: [1000, 1108] } },
+          // Then off through what lies on its side.
+          { at: 0.9, orbs: { x: [1255, 1300], y: [1055, 1125] } },
+          { at: 1.3, orbs: { x: [1210, 1245], y: [1000, 1108] } },
+        ],
       },
       {
         id: "b",
@@ -72,13 +77,19 @@ export const SHOWER_SCENES: Record<string, PlazaScene> = {
         id: "c",
         character: "tidefin",
         from: [1326, 1084],
-        deeds: [{ at: -1, orbs: { x: [1305, 1350], y: [1060, 1108] } }],
+        deeds: [
+          { at: -1, orbs: { x: [1305, 1350], y: [1060, 1108] } },
+          // The front row, one after another, from the title's first moment.
+          { at: 0.1, orbs: { x: [1290, 1420], y: [1080, 1130] } },
+          // Two are enough: the rest stay in the picture.
+          { at: 0.36, orbs: { x: [1318, 1334], y: [1080, 1108] } },
+        ],
       },
       {
         id: "d",
         character: "glacelle",
         from: [1400, 1060],
-        deeds: [{ at: -0.8, orbs: { x: [1395, 1428], y: [1010, 1080] } }],
+        deeds: [{ at: -0.8, orbs: { x: [1410, 1428], y: [1010, 1080] } }],
       },
     ],
     look: {
