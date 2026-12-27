@@ -21,8 +21,9 @@ const STORM: Fight = {
   path: [
     [0, 300, 480, 480],
     [1, 300, 480, 480],
-    [2, 315, 606, 610],
-    [3, 315, 606, 610],
+    // It stands right of the middle: its move's name is beside it.
+    [2, 285, 606, 610],
+    [3, 285, 606, 610],
     [3.9, 300, 445, 370],
   ],
   actors: [

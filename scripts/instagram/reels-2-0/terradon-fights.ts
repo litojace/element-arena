@@ -23,9 +23,10 @@ export const TERRADON_FIGHTS: Record<string, Fight> = {
     blow: 2.15,
     path: [
       [-0.4, 300, 314, 290],
-      [0.15, 300, 335, 450],
-      [2.45, 300, 335, 450],
-      [3.4, 310, 518, 560],
+      // Its flower clear of its move's name.
+      [0.15, 288, 335, 450],
+      [2.45, 288, 335, 450],
+      [3.4, 290, 518, 560],
     ],
     actors: [
       {
