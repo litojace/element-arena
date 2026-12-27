@@ -51,3 +51,16 @@ ORB_EDITS["orb-2jan-nosfx"] = {
   ...ORB_EDITS["orb-2jan"],
   shots: ORB_EDITS["orb-2jan"].shots.map(({ sound: _, ...shot }) => shot),
 };
+
+/** The opening (opening.ts) on Orb Ball, to choose from: a few seconds. */
+for (const kind of ["window", "banner"])
+  ORB_EDITS[`orb-opening-${kind}`] = {
+    song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 100) },
+    hits: [],
+    shots: [
+      { film: `orb-2jan-opening-${kind}`, from: 0, seconds: 59 / 30 },
+      { film: "orb-in", from: 59 / 30, seconds: 75 / 30, cut: true },
+    ],
+    lines: [],
+    end: { colour: token("--pz-act"), seconds: 2.2 },
+  };
