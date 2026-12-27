@@ -20,7 +20,7 @@ import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { cardFaults, cutRoles } from "./reveal-cards";
 import { FOUR_PRIZES, standIn } from "./story-four-prizes";
-import { openStageRoom } from "./story-stage-open";
+import { briefingReady, openStageRoom } from "./story-stage-open";
 import { openTrail, pickStop } from "./story-trail-open";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -289,10 +289,7 @@ for (const size of SIZES)
         if (size.inset) await setInsets(page, size.inset);
         const why = page.locator("#arena-overlay .story-why");
         await expect(why).toHaveText(LONGEST[lang]!);
-        // A Reveal's cards have turned over: it draws itself again until then.
-        await expect(
-          page.locator("#instructions-ready, #raid-instructions"),
-        ).toBeEnabled({ timeout: 20_000 });
+        await briefingReady(page);
         await settle(page);
         const name = `why-${stageId}-${lang}-${size.name}`;
         await snap(page, info, name);
@@ -353,9 +350,7 @@ for (const { id: lang } of LOCALES)
       hasTouch: true,
     });
     await openStageRoom(page, "c1-t2", lang);
-    await expect(page.locator("#instructions-ready")).toBeEnabled({
-      timeout: 20_000,
-    });
+    await briefingReady(page);
     await settle(page);
     expect(await cutRoles(page, lang)).toEqual([]);
     await page.close();
@@ -406,9 +401,7 @@ test("a Reveal with more to say than fits is cut at its foot, never over its car
     hasTouch: true,
   });
   await openStageRoom(page, "c1-t1", "en", async () => {});
-  await expect(page.locator("#instructions-ready")).toBeEnabled({
-    timeout: 20_000,
-  });
+  await briefingReady(page);
   await settle(page);
   const over = await page.evaluate(() => {
     const box = document.querySelector(".match-reveal > .panel-scroll")!;

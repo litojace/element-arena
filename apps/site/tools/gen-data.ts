@@ -326,7 +326,7 @@ const placeAlt: Record<string, string> = {
   photo:
     "A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album",
   cafe: "Players at the Volt Boba truck, with its free drink sign",
-  pitch: "Players and the ball on the Orb Ball pitch",
+  pitch: "Players and the ball on the Orb Ball field",
   track: "Runners in the Dash Track's lane at the start line",
   leader: "The TOP DASH board with this week's fastest laps beside the track",
   pond: "A player fishing from the dock as the bobber dips, two friends behind",
