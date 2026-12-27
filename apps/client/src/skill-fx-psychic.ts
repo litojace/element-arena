@@ -7,6 +7,7 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -531,12 +532,12 @@ function psychicHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 16;
+  const fx = fxFor(scene);
   floatMotes(fx, x, y, 6, color, 40);
-  shot(fx.reduced ? 160 : 380, (k) => {
+  shot(fx.reduced ? 160 : 380, (k, x, y) => {
+    const cy = y - 16;
     lensRing(fx, x, cy, 10 + ease(k) * 34, color, 1 - k, 3, 1);
     if (k > 0.2)
       lensRing(fx, x, cy, 6 + ease((k - 0.2) / 0.8) * 22, color, 1 - k, 2, 1);

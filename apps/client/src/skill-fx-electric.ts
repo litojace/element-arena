@@ -2,7 +2,13 @@ import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { muzzleOf } from "./battle/muzzle";
 import { fxFor, type Fx } from "./fx-engine";
-import { shotOn, type FxKit, type Follow, type Shot } from "./fx-kits";
+import {
+  shotOn,
+  type FxKit,
+  type Follow,
+  type HitShot,
+  type Shot,
+} from "./fx-kits";
 /**
  * Voltkit's kit: plasma, branching arcs and real light. Every size still comes
  * from the shared ability (radius, range, explosion), so what players see
@@ -423,10 +429,9 @@ export function electricHit(
   x: number,
   y: number,
   color: number,
-  shot: (ms: number, draw: (k: number) => void) => void,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 18;
+  const fx = fxFor(scene);
   fx.burst({
     x,
     y,
@@ -441,7 +446,8 @@ export function electricHit(
     grav: 1000,
     drag: 2,
   });
-  shot(fx.reduced ? 140 : 360, (k) => {
+  shot(fx.reduced ? 140 : 360, (k, x, y) => {
+    const cy = y - 18;
     fx.glow(x, cy, 40 * (1 - k * 0.5), color, 0.8 * (1 - k));
     fx.glow(x, cy, 14, WHITE, Math.max(0, 1 - k * 2.5));
     const seed = Math.floor((k * 360) / 45);

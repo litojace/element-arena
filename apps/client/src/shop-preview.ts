@@ -305,6 +305,8 @@ export function mountShopPreview(
   let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
   let woke = false;
+  /** Replayed, and not drawn since: the next frame is the piece's first. */
+  let replayed = false;
   const resizeStage = () => {
     // Scene.create has a ready scale manager/renderer, but Game.start has
     // not set isRunning yet. WebKit can deliver its only initial resize
@@ -962,8 +964,12 @@ export function mountShopPreview(
         return;
       // What really passed since the frame before (frame-time.ts): a slow
       // phone plays a greeting or a move in its own time, not slowed.
-      clock += paused ? 0 : previewFrameTime(delta, woke);
-      woke = false;
+      // A replayed piece starts with the first frame that draws it, so what
+      // passed before that frame isn't counted: up to 250 ms on a slow phone,
+      // by which the wide stage (wide-stage.ts) went back too early, its
+      // scene's last clouds cut at the small stage's edges.
+      clock += paused || replayed ? 0 : previewFrameTime(delta, woke);
+      woke = replayed = false;
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
@@ -1137,6 +1143,7 @@ export function mountShopPreview(
       replay() {
         clock = 0;
         cycle = -1;
+        replayed = true;
         dirty = true;
         rig?.restart();
         syncLoop();
