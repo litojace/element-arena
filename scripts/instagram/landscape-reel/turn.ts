@@ -10,7 +10,7 @@ export const TURN = { holds: 2.7, done: 4.1 };
 export const OPENING_FRAMES = Math.round(TURN.done * FPS) + 1;
 
 /** The window in the upright file. */
-const WINDOW = { x: 96, y: 672, width: 888, height: 666, tilt: -2.2 };
+const WINDOW = { x: 96, y: 688, width: 888, height: 666, tilt: -2.2 };
 /** The part of the wide picture it looks at first, in the window's shape: the
  * match where the camera keeps the fighters (camera.ts), nearer than after. */
 const LOOKS = { x: MATCH.x, y: 180, width: 1110, height: (1110 * 666) / 888 };

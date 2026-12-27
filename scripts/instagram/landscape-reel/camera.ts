@@ -4,15 +4,27 @@
  * leaves free, slowly, so nobody is lost and nothing swings.
  */
 import type { Spot } from "../../app-store/preview/battle-sim";
-import { direct, type Shot } from "../../app-store/preview/director";
+import {
+  direct,
+  type DirectorOptions,
+  type Shot,
+} from "../../app-store/preview/director";
 import { WARM_UP } from "../reels-2-0/scene";
 import { COVERED, MATCH, WIDE, turned } from "./plan";
 import { turnedBy } from "./turn";
 
 /** World units high the whole picture may show, closest and widest. */
 const VIEW = { closest: 430, widest: 1100 };
-/** Room round the fighters, in world units: names and numbers over them. */
-const ROOM = { side: 75, top: 115, bottom: 60 };
+type Framing = { margin: DirectorOptions["margin"]; beyond: number };
+/** Room round the fighters, in world units: names and numbers over them; and
+ * how far past the court's edge the picture may go. */
+const ALL: Framing = { margin: { side: 75, top: 115, bottom: 60 }, beyond: 60 };
+/** The upright window cuts a little off the picture's top and foot, and an
+ * ultimate's name stands over its caster's. */
+const FEW: Framing = {
+  margin: { side: 150, top: 200, bottom: 100 },
+  beyond: 260,
+};
 
 const buttons = turned(COVERED.buttons);
 /** The free part of the match's picture, as shares of it. */
@@ -22,7 +34,7 @@ const FREE = {
 };
 
 /** Each frame's camera on everybody in `where`. */
-function framed(where: Spot[][]): Shot[] {
+function framed(where: Spot[][], { margin, beyond }: Framing): Shot[] {
   const whole = {
     width: (VIEW.widest * MATCH.width) / MATCH.height,
     height: VIEW.widest,
@@ -34,7 +46,8 @@ function framed(where: Spot[][]): Shot[] {
     },
     maxZoom: VIEW.widest / VIEW.closest,
     wholeParty: true,
-    margin: ROOM,
+    margin,
+    court: { width: 1600, height: 900, beyond },
   });
   // The free part's middle is left of the picture's, and below it.
   return shots.map(({ x, y, z }) => ({
@@ -49,8 +62,11 @@ function framed(where: Spot[][]): Shot[] {
  * upright, then out to all four in one move with the picture's turn.
  */
 export function track(where: Spot[][], opensOn: number[]): Shot[] {
-  const all = framed(where);
-  const few = framed(where.map((now) => opensOn.map((seat) => now[seat])));
+  const all = framed(where, ALL);
+  const few = framed(
+    where.map((now) => opensOn.map((seat) => now[seat])),
+    FEW,
+  );
   return all.map((shot, i) => {
     const k = turnedBy(i - WARM_UP);
     const mix = (key: keyof Shot) =>
