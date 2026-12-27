@@ -865,13 +865,19 @@ export const GLOOMSHADE = {
   /** Hits to relight an unlit lantern (1 with the Lamplighter rite). */
   relightHits: 2,
   home: { x: 800, y: 430 },
-  /** Where Gloomshade and its copies drift between. */
+  /**
+   * Where Gloomshade and its copies drift between. One stands in each
+   * lantern's light, or nobody could see which body casts a shadow (they were
+   * 247 px away until 27 Dec 2026, and the light reaches 150). It stands far
+   * enough off to leave the lantern in sight, and for a swing at the body not
+   * to count as one at the lantern (110 px, raid-gloomshade.ts `stepHits`).
+   */
   spots: [
     { x: 800, y: 430 },
-    { x: 560, y: 300 },
-    { x: 1040, y: 300 },
-    { x: 560, y: 600 },
-    { x: 1040, y: 600 },
+    { x: 445, y: 225 },
+    { x: 1155, y: 225 },
+    { x: 445, y: 655 },
+    { x: 1155, y: 655 },
     { x: 800, y: 210 },
     { x: 800, y: 690 },
   ],
