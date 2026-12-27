@@ -1,5 +1,5 @@
 {
-  "_": "Reels the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as.",
+  "_": "Reels and posts the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as.",
   "reels": [
     {
       "id": "35-volt-boba-reel",
@@ -147,6 +147,44 @@
         ]
       },
       "sameAs": "538db4ec3"
+    }
+  ],
+  "posts": [
+    {
+      "id": "find-your-main",
+      "kind": "carousel",
+      "images": 8,
+      "draft": "claude/instagram-2-0-pictures, newcomer/find-your-main-1.jpg to -8.jpg",
+      "draftMd5": [
+        "489a271ea571ad504c89216da0f4f162",
+        "cc37a8fc795865d88a035f72c22f3afa",
+        "2575ce37bd2355bff6cf5b0fe975e060",
+        "ae5f5df47398bfc9b2e61c1b74a970e1",
+        "522b2cd815c364e0e6a4e6a9ba1f2243",
+        "b00b8f05e4360a0abf6536c52443763d",
+        "e47f14e2c556675b865aa2a7b7cbdad3",
+        "3e1ea155e3d5f73515acc8ce0c4d9f23"
+      ],
+      "drawnOn": "538db4ec3",
+      "approved": "owner, 27 Dec 2026, as a draft: draw again on the final commit",
+      "caption": "18 champions. 6 questions. One of them is so you. 👀\n\nKeep your distance, or get right up close? Vanish in your own ink, or slow time itself (lazily)? Swipe and find your main.\n\nThen tell us who you got, and tag the friend who'd pick the capybara. 👇\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "first-match",
+      "kind": "carousel",
+      "images": 6,
+      "draft": "claude/instagram-2-0-pictures, newcomer/first-match-1.jpg to -6.jpg",
+      "draftMd5": [
+        "860d43776b1a49693912e62bd34faeca",
+        "c82a9e6e69446ddbeb5b4b39914d4ef5",
+        "ee6b9ef221781afec964f4a9a6b09dfe",
+        "d586dd949c333169b20ac5f2413b382b",
+        "113f41e2c1796a34da43b78bd47133a9",
+        "5408c57697ed698ee04d56e296ae3d7f"
+      ],
+      "drawnOn": "538db4ec3",
+      "approved": "owner, 27 Dec 2026, as a draft: draw again on the final commit",
+      "caption": "Your first match, in 5 swipes. 🐙\n\n2–2, last round, and you're at 29% health. Dash, grab the orb, keep swinging, go big. That's the whole plan.\n\nSave it for your first match, or send it to the friend who keeps forgetting to dash. 💜\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #howtoplay #pvp"
     }
   ]
 }
