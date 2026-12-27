@@ -54,6 +54,8 @@ async function openTrail(
 async function openMap(page: Page) {
   await openPlayModes(page);
   await page.locator('.play-modes [data-play="story"]').click();
+  // (The map's screens are downloaded on the first tap: load-screens.ts.)
+  await expect(page.locator('[data-wm-region="1"]')).toBeVisible();
   await openChapter1(page);
 }
 /** From the world to chapter 1's trail (tapping the region already picked opens it). */
