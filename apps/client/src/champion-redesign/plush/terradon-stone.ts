@@ -21,7 +21,7 @@ const GRAIN: Record<Place, Record<RedesignView, Grain>> = {
     down: [
       [
         [88, 62, 1.9],
-        [109, 67, 2.2],
+        [109, 67, 1.9],
         [124, 66, 1.6],
         [72, 72, 1.7],
         [98, 78, 1.8],
