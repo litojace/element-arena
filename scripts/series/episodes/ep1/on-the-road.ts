@@ -76,11 +76,11 @@ export const ON_THE_ROAD: SceneScript = {
     run(ROAD.glides, ROAD.backwards, along(1830, 2.62)),
     cut(ROAD.backwards, along(1290, 2.3)),
     run(ROAD.backwards, ROAD.toRoot, along(1890, 2.3)),
-    cut(ROAD.toRoot, along(ROOT_X - 8, 2.3)),
+    cut(ROAD.toRoot, along(ROOT_X - 26, 2.15)),
     {
       at: ROAD.trip + 0.1,
       until: ROAD.trip + 0.9,
-      view: along(ROOT_X - 2, 2.2),
+      view: along(ROOT_X - 6, 2.15),
     },
   ],
   soundWords: [],

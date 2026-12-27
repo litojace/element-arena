@@ -38,6 +38,7 @@ export const PEEKING: SceneScript = {
       text: "We’re professionals.\nWe deliver.\nWe don’t peek.",
       at: PEEK.claims,
       until: 11.6,
+      captionY: 280,
     },
     {
       id: "ear-dry",
@@ -68,8 +69,8 @@ export const PEEKING: SceneScript = {
   camera: [
     { at: 0, until: 0, view: { x: 700, y: 526, zoom: 3.32 } },
     { at: 0, until: PEEK.toEar, view: { x: 700, y: 528, zoom: 3.42 } },
-    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 594, y: 470, zoom: 4.3 } },
-    { at: PEEK.toEar, until: 11.7, view: { x: 595, y: 471, zoom: 4.42 } },
+    { at: PEEK.toEar, until: PEEK.toEar, view: { x: 594, y: 474, zoom: 4.68 } },
+    { at: PEEK.toEar, until: 11.7, view: { x: 594, y: 474, zoom: 4.8 } },
     {
       at: PEEK.toBoth,
       until: PEEK.toBoth,

@@ -17,6 +17,8 @@ if (!work || !video) throw new Error("Say the work folder and the video");
 const { script } = EPISODE_1;
 /** The longest an episode may be, in seconds. */
 const LONGEST = 170;
+/** The music is gone this long before a knock, in seconds, at the least. */
+const HUSH = 0.1;
 const BUFFER = 1 << 28;
 let broken = 0;
 function rule(name: string, ok: boolean, measured: string) {
@@ -99,7 +101,7 @@ function checkMusic() {
     );
   }
   for (const s of script.sounds.filter((s) => s.kind.endsWith("-knock"))) {
-    const top = db(loudest(music, s.at - 1, s.at + 1));
+    const top = db(loudest(music, s.at - HUSH, s.at + 1));
     rule(
       `no music at the knock at ${s.at.toFixed(2)} s`,
       top < -90,

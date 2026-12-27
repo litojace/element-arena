@@ -56,7 +56,7 @@ function flung(t: number): Placed {
   const k = clamp((t - COLD.knock) / 0.55);
   return {
     id: "voltkit",
-    x: 612 + 210 * k,
+    x: 612 + 230 * k ** 1.6,
     y: 552 - 330 * k + 130 * k * k,
     tall: tallAt(578),
     turn: 0.1 + 2.9 * k,

@@ -49,8 +49,8 @@ export const COLD_OPEN: SceneScript = {
       text: "KNOCK",
       from: COLD.knock + 0.1,
       to: COLD.seconds,
-      y: 560,
-      sound: { x: 400, size: 156, tilt: -0.06 },
+      y: 1560,
+      sound: { x: 540, size: 150, tilt: -0.06 },
     },
   ],
   sounds: [

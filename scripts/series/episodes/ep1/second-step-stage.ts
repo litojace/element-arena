@@ -74,7 +74,7 @@ function boxAt(t: number) {
   const still = { hop: 0, tip: 0, lid: 0 };
   if (isNight(t)) return { ...still, ...CAMP.box };
   const { x, y } = carrier(t);
-  return { ...still, x: x + 52, y: y - 10, depth: y + 1, tip: -0.03 };
+  return { ...still, x: x + 56, y: y - 4, depth: y + 1, tip: -0.03 };
 }
 const carrier = (t: number) => ({
   x: walkerX(CAMP.voltkit.x, t) + 1.4 * shudders(t),
@@ -89,7 +89,7 @@ function reachesAt(t: number): (Reach & { depth: number })[] {
       arm: {
         from: { x: x + 4, y: y - 60 },
         bend: { x: x - 8, y: y - 26 },
-        to: { x: x + 22, y: y - 16 },
+        to: { x: x + 27, y: y - 11 },
       },
       turn: 1.45,
       size: 1.15,

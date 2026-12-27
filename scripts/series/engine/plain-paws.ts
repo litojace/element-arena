@@ -2,7 +2,8 @@
  * Feet without toes and hands without claws: the series draws every paw as
  * one soft shape, a mitt. The game marks two toe creases on each foot, and
  * gives Mossloth's arms their hooks and Voltkit's hands two lines; the film's
- * own copy leaves them out.
+ * own copy leaves them out. An arm that goes up keeps its everyday drawing:
+ * the game's raised one is an open hand, with fingers and pads.
  */
 import type { RigAsset } from "../../../apps/client/src/animation/assets";
 
@@ -31,8 +32,11 @@ const LEFT_OUT = [
   },
 ] as const;
 
+const RAISED = /-arm[LR]-raised$/;
+
 export function withPlainPaws(assets: readonly RigAsset[]): RigAsset[] {
-  return assets.map((asset) => {
+  const mitts = assets.filter(({ key }) => !RAISED.test(key));
+  return mitts.map((asset) => {
     const left = LEFT_OUT.find(({ part }) => part.test(asset.key));
     if (!left) return asset;
     const drawing = atob(asset.url.slice(SVG.length));

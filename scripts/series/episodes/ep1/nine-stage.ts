@@ -26,8 +26,9 @@ const together = (t: number) => t >= NINE.all;
 
 const { voltkit: V, pyranda: P, mossloth: M } = SITS;
 /** While it shakes Voltkit awake it leaves room for that one's nose. */
-const pyrandaX = (t: number) => (together(t) ? P.x : P.x + 17);
-const placedAt = (t: number) => morningCast(pyrandaX(t));
+const apart = (t: number) => (together(t) ? 0 : 17);
+const pyrandaX = (t: number) => P.x + apart(t);
+const placedAt = (t: number) => morningCast(apart(t));
 
 /** Pyranda shakes, asks, and shakes again. */
 const shaking = (t: number) =>

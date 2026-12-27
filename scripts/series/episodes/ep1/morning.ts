@@ -26,14 +26,16 @@ const pyrandaAt = (x: number): Placed => ({
     rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
   },
 });
-export const morningCast = (pyrandaX: number = SITS.pyranda.x): Placed[] => [
+/** All three; `apart` leaves the two that whisper a little more room. */
+export const morningCast = (apart = 0): Placed[] => [
   ...(["mossloth", "voltkit"] as const).map((id) => ({
     id,
     ...SITS[id],
+    x: SITS[id].x - (id === "mossloth" ? apart * 2.6 : 0),
     tall: tallAt(SITS[id].y),
     shadow: true,
   })),
-  pyrandaAt(pyrandaX),
+  pyrandaAt(SITS.pyranda.x + apart),
 ];
 /** The box's own shadow, and Pyranda's tail once it `sinks`: from then on
  *  the rig's is hidden. */

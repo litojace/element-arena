@@ -22,11 +22,11 @@ export const NINE = {
 /** Nose to nose, both of them whole; the box stays out of the picture. */
 const NOSES = {
   x: (CAMP.voltkit.x + CAMP.pyranda.x) / 2 + 18,
-  y: 498,
-  zoom: 3.86,
+  y: 480,
+  zoom: 3.56,
 } as const;
 /** The box and its number, and nobody's half a face. */
-const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y - 4, zoom: 7 } as const;
+const BOX_ONLY = { x: CAMP.box.x, y: CAMP.box.y + 8, zoom: 7 } as const;
 /** The three of them, the morning after: where the last scene begins too. */
 export const ALL_THREE = { x: 1528, y: 640, zoom: 2.2 } as const;
 
@@ -76,7 +76,7 @@ export const NINE_IT_IS: SceneScript = {
   },
   camera: [
     { at: 0, until: 0, view: NOSES },
-    { at: 0, until: NINE.toBox, view: { ...NOSES, zoom: 3.93 } },
+    { at: 0, until: NINE.toBox, view: { ...NOSES, zoom: 3.62 } },
     // Down in one quick sweep.
     { at: NINE.toBox, until: NINE.toBox + 0.4, view: BOX_ONLY },
     { at: NINE.all, until: NINE.all, view: ALL_THREE },

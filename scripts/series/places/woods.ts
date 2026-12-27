@@ -179,6 +179,11 @@ export async function openWoods(
   const { c, lighting } = studio;
   const far = once("far", paintFar),
     land = once("land", paintLand);
+  /** The color of the sky at the top of the hills' picture. */
+  const [r, g, b] = far.canvas
+    .getContext("2d")!
+    .getImageData(far.canvas.width >> 1, 1, 1, 1).data;
+  const skyAbove = `rgb(${r}, ${g}, ${b})`;
   const numbers = new Set(
     Array.from({ length: Math.ceil(script.seconds * 4) }, (_, i) =>
       stage.boxNumber(i / 4),
@@ -219,10 +224,8 @@ export async function openWoods(
     c.translate((view.x - LAND_MIDDLE) * FAR_SLIDES, 0);
     put(c, far);
     // Over the painting's own top the sky goes on as it was.
-    c.drawImage(
-      ...([far.canvas, 0, 0, far.canvas.width, 1] as const),
-      ...([far.x, far.y - ABOVE, far.w, ABOVE + 0.5] as const),
-    );
+    c.fillStyle = skyAbove;
+    c.fillRect(far.x, far.y - ABOVE, far.w, ABOVE + 0.5);
     c.restore();
     put(c, land);
     const things: Thing[] = [

@@ -45,7 +45,7 @@ export const SECOND_STEP: SceneScript = {
     {
       at: STEP.pushes,
       until: STEP.seconds,
-      view: { x: CAMP.box.x + 21, y: 716, zoom: 3.6 },
+      view: { x: CAMP.box.x - 48, y: 690, zoom: 2.55 },
     },
   ],
   soundWords: [],

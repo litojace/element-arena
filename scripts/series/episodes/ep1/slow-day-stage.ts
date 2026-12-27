@@ -8,6 +8,7 @@ import {
   stride,
   type Speaks,
 } from "../../engine/acting";
+import { ALL_PARTS } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -39,11 +40,19 @@ function paceAt(t: number) {
 
 /** Behind the table's right end: standing there, and down out of sight but
  *  for the tips of its ears. */
-const PYRANDA = { x: 702, stands: 574, sunk: 722, startled: 742 } as const;
+const PYRANDA = {
+  x: 702,
+  hides: 654,
+  stands: 574,
+  sunk: 722,
+  startled: 742,
+} as const;
 /** The bag's middle, once it stands on the table. */
-const BAG = { x: 701, y: 549 } as const;
+const BAG = { x: 695, y: 549 } as const;
+/** How far it has edged along behind the table, to be hidden whole. */
+const sidles = (t: number) => ease(t, SLOW.sinks - 0.25, SLOW.sinks + 0.2);
 /** How far Pyranda has sunk behind the bag, 0 to 1. */
-const sunk = (t: number) => ease(t, SLOW.sinks, SLOW.sinks + 0.75);
+const sunk = (t: number) => ease(t, SLOW.sinks + 0.1, SLOW.sinks + 0.68);
 /** All three stop breathing at the knock. */
 const held = (t: number) => ease(t, SLOW.knock, SLOW.knock + 0.2);
 
@@ -66,17 +75,18 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: PYRANDA.x,
+    x: mix(PYRANDA.x, PYRANDA.hides, sidles(t)),
     y:
       mix(PYRANDA.stands, PYRANDA.sunk, sunk(t)) +
       (PYRANDA.startled - PYRANDA.sunk) * held(t),
     tall: tallAt(590),
-    hiddenBelow: TABLE.top,
+    hiddenBelow: sunk(t) > 0 ? TABLE.top : undefined,
     holds: {
       ...{ what: "chestnuts", x: 0, y: 9 },
       rests: BAG,
       squeezed: 0.05 * bump(t, SLOW.thunder, SLOW.thunder + 1.2),
-      under: sunk(t) > 0 ? [] : ["armL", "armR"],
+      under:
+        sidles(t) > 0 ? [] : asking(t) > 0.02 ? ["armR"] : ["armL", "armR"],
     },
   },
 ];
@@ -119,24 +129,32 @@ function voltkit(t: number, speaks: Speaks): Acting {
 /** Where the arms and the chin go to leave room for the bag: in rig units,
  *  and how far the arms open, in radians. */
 const HUG = { out: 1.6, open: 0.34, down: 1, chin: 3 } as const;
+/** While the arm it lifts is one of the film's own. */
+const ONE_ARM = ALL_PARTS.filter((part) => part !== "armL");
+/** One paw up beside its cheek, like a pupil who isn't sure. */
+const asking = (t: number) =>
+  ease(t, SLOW.asks, SLOW.asks + 0.35) * (1 - ease(t, 8.7, 9.1));
 function pyranda(t: number, speaks: Speaks): Acting {
-  const asks = ease(t, SLOW.asks, SLOW.asks + 0.4) * (1 - ease(t, 8.7, 9.2));
+  const asks = asking(t);
   return {
     facing: "down",
+    only: asks > 0.02 ? ONE_ARM : undefined,
     mouth: speaks(t, "pyranda") ?? "shut",
     act(s) {
       alive(s, t, 2.7, 0.9 * (1 - held(t)));
       // An arm down each side of the bag, a paw round each of its edges.
       s.p.armL.x -= HUG.out;
       s.p.armR.x += HUG.out;
-      // One paw up beside its cheek, like a pupil who isn't sure.
-      const shy = 0.06 * Math.sin(t * 9) * asks;
-      s.p.armL.rotation = HUG.open + (2.25 + shy) * asks;
+      s.p.armL.rotation = HUG.open;
       s.p.armR.rotation = -HUG.open;
       s.p.armL.y += HUG.down;
       s.p.armR.y += HUG.down;
       // Its chin is up, over the nuts.
       s.p.head.y -= HUG.chin;
+      // It pulls its tail in first, then it goes.
+      const tucked = ease(t, SLOW.sinks - 0.35, SLOW.sinks);
+      s.p.tail.rotation = -0.5 * tucked + 0.04 * Math.sin(t * 2.2);
+      s.p.tail.y -= 9 * tucked;
       const caught = ease(t, 9.9, 10.5);
       s.p.head.rotation += -0.05 * asks + 0.05 * caught;
       s.p.head.y += 2.4 * caught;
@@ -153,6 +171,22 @@ function pyranda(t: number, speaks: Speaks): Acting {
 }
 /** The paw that comes up beside the bag, with one chestnut for Voltkit. */
 function reachesAt(t: number): Reach[] {
+  const asks = asking(t);
+  if (asks > 0.02)
+    return [
+      {
+        who: "pyranda",
+        arm: {
+          from: { x: PYRANDA.x - 17, y: 546 },
+          bend: { x: PYRANDA.x - 32, y: 548 },
+          to: {
+            x: mix(PYRANDA.x - 22, PYRANDA.x - 46, asks),
+            y: mix(556, 520, asks) + 0.8 * Math.sin(t * 9) * asks,
+          },
+        },
+        turn: -0.2,
+      },
+    ];
   const up =
     ease(t, SLOW.offers, SLOW.offers + 0.45) *
     (1 - ease(t, SLOW.knock, SLOW.knock + 0.12));

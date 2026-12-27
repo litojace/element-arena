@@ -152,7 +152,7 @@ export const FIRST_KNOCK: SceneScript = {
       text: "AAAAH!",
       from: BEATS.scream,
       to: BEATS.scream + 1.15,
-      y: 1215,
+      y: 1340,
       sound: { x: 532, size: 104, tilt: -0.05 },
     },
     {

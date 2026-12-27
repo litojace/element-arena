@@ -31,7 +31,7 @@ export const AT_DOOR = {
 } as const;
 
 /** All three round the box, whole. */
-const TOGETHER = { x: 631, y: 478, zoom: 2.86 };
+const TOGETHER = { x: 634, y: 478, zoom: 2.66 };
 const cut = (at: number, view: { x: number; y: number; zoom: number }) => ({
   at,
   until: at,
@@ -129,18 +129,18 @@ export const AT_THE_DOOR: SceneScript = {
       view: { x: 625, y: 526, zoom: 6 },
     },
     { at: 6.4, until: 7.8, view: { x: 625, y: 528, zoom: 6.2 } },
-    cut(AT_DOOR.together, { ...TOGETHER, zoom: 2.75 }),
+    cut(AT_DOOR.together, { ...TOGETHER, zoom: 2.56 }),
     { at: AT_DOOR.together, until: 12.6, view: TOGETHER },
-    cut(AT_DOOR.toTag, { x: 618, y: 566, zoom: 11 }),
+    cut(AT_DOOR.toTag, { x: 625, y: 566, zoom: 9.6 }),
     {
       at: AT_DOOR.toTag,
       until: AT_DOOR.toVoltkit,
-      view: { x: 618, y: 565, zoom: 11.6 },
+      view: { x: 625, y: 565, zoom: 10 },
     },
     cut(AT_DOOR.toVoltkit, { x: 634, y: 470, zoom: 4.3 }),
     { at: AT_DOOR.toVoltkit, until: 17.6, view: { x: 638, y: 468, zoom: 4.4 } },
-    cut(AT_DOOR.toTen, { x: 588, y: 466, zoom: 4.6 }),
-    { at: AT_DOOR.toTen, until: 21.1, view: { x: 592, y: 470, zoom: 4.8 } },
+    cut(AT_DOOR.toTen, { x: 592, y: 466, zoom: 4.4 }),
+    { at: AT_DOOR.toTen, until: 21.1, view: { x: 596, y: 470, zoom: 4.55 } },
     cut(AT_DOOR.toStep, { x: 536, y: 512, zoom: 9 }),
     {
       at: AT_DOOR.toStep,
@@ -148,7 +148,7 @@ export const AT_THE_DOOR: SceneScript = {
       view: { x: 543, y: 520, zoom: 9 },
     },
     cut(AT_DOOR.toMossloth, { x: 694, y: 486, zoom: 4.2 }),
-    cut(AT_DOOR.toLift, { x: 648, y: 476, zoom: 2.5 }),
+    cut(AT_DOOR.toLift, { x: 650, y: 476, zoom: 2.36 }),
   ],
   soundWords: [
     {
