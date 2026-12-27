@@ -144,7 +144,8 @@ const lines: Lines<typeof quips> = {
   "quips.mystowl.float": "Mình đâu có nhảy. Mình lơ lửng sang chảnh.",
   "quips.mystowl.blink": "Chớp. Chớp. Chớp. Ừ, cả ba mắt đều xài được.",
   "quips.mystowl.nightOwl": "Cú đêm chính hiệu. Giờ cao điểm tới rồi.",
-  "quips.mystowl.spoilers": "Không nói trước đâu, mà trận này kết đẹp.",
+  "quips.mystowl.spoilers":
+    "Không nói\u00a0trước\u00a0đâu, mà trận\u00a0này kết đẹp.",
   "quips.mystowl.headTurn": "Mình xoay đầu được một vòng. Đừng hỏi.",
   "quips.mystowl.bigThoughts": "Khoan. Não to đang tải ý tưởng.",
   "quips.mystowl.noBlindSpots": "Ba con mắt, không góc chết.",
@@ -313,7 +314,7 @@ const lines: Lines<typeof quips> = {
   "quips.shadopus.inkStrike": "Đòn Mực! Tám cú, một cái chớp mắt.",
   "quips.shadopus.squishy": "Úi! Thân mềm, kế lớn, thanh máu nhỏ.",
   "quips.shadopus.midnight": "Màu yêu thích của mình là nửa đêm.",
-  "quips.shadopus.rock": "Cục đá hồi nãy hả? Chắc là mình đó.",
+  "quips.shadopus.rock": "Cục đá đó hả? Có khi là mình. Có khi không.",
   "quips.shadopus.witnesses": "Tám cái tay, không một nhân chứng.",
   "quips.shadopus.sneeze": "Hắt xì cái là mực văng khắp nơi. Hì.",
   "quips.shadopus.multitask": "Tám tay. Tám món ăn vặt. Đa nhiệm đỉnh cao.",

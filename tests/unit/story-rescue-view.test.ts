@@ -4,6 +4,7 @@
 // lost go, your pips stand in the middle, and Tidelotl left on the sand is
 // sad, never dizzy with its weak point open.
 import { beforeEach, describe, expect, it } from "vitest";
+import { PlateSides } from "../../apps/client/src/battle/plate-sides";
 import { raidHudView, resetRaidHud } from "../../apps/client/src/raid-hud";
 import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import { setLocale } from "../../apps/client/src/i18n";
@@ -68,6 +69,9 @@ function phase(tries = 0, king: NobodyLeavesState["king"] | null = null) {
   const view = () => raidHudView(a.snapshot(), a.heroes()[0]);
   return { a, seal, view };
 }
+
+/** Where the plate's fighter is drawn: a sealed friend's doesn't ask. */
+const DRAWN = { fighter: { x: 0, y: 0 }, px: 1 };
 
 describe("Nobody Leaves on the HUD", () => {
   beforeEach(async () => {
@@ -134,7 +138,7 @@ describe("a sealed friend's name", () => {
         x: other,
       });
     a.time += since;
-    return keeperPlate(a.snapshot(), "p1");
+    return keeperPlate(a.snapshot(), "p1", DRAWN);
   };
 
   it("fades out as the bubble closes, and back in at its spot", () => {
@@ -150,16 +154,27 @@ describe("a sealed friend's name", () => {
     expect(shows(spots[1].x, spots[1].y, 2, spots[0].x)).toBe(1);
   });
 
+  it("shows on screen as much as the phase asks, over the head", () => {
+    const { a, seal } = phase();
+    const drawn = () => new PlateSides().inPhase(a.snapshot(), "p1", 0, DRAWN);
+    expect(drawn()).toEqual({ below: false, shown: 1 });
+    seal(1200, 180);
+    a.time += 0.1;
+    expect(drawn().shown).toBeCloseTo(0.5, 1);
+    a.time += 0.2;
+    expect(drawn()).toEqual({ below: false, shown: 0 });
+  });
+
   it("is always there for a friend who isn't sealed", () => {
     const { a } = phase();
-    expect(keeperPlate(a.snapshot(), "p1")).toBe(1);
+    expect(keeperPlate(a.snapshot(), "p1", DRAWN)).toBe(1);
   });
 
   it("go once the fifth island is up, and yours stays", () => {
     const { a } = phase();
     const rescue = a.raid.story!.rescue!;
     a.raid.prisons = [];
-    const plate = (id: string) => keeperPlate(a.snapshot(), id);
+    const plate = (id: string) => keeperPlate(a.snapshot(), id, DRAWN);
     expect(plate("p1")).toBe(1);
     rescue.king = undefined;
     rescue.islandAt = a.time;

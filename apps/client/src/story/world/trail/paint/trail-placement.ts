@@ -36,6 +36,8 @@ export interface Placement {
   /** Its overlap group within its scene, if any. */
   group: string | null;
   flip: boolean;
+  /** It may cross out of its scene's span (sceneSpan). */
+  between: boolean;
   seed: number;
 }
 
@@ -163,7 +165,8 @@ export function placeScenes(frame: TrailFrame): Placed {
     const scene = sceneOf(id);
     const [sx] = toUnits(frame.layout.spots[i]);
     SCENE_SPECS[scene].forEach((item, n) => {
-      const { backdrop = false, between } = PROP_SHAPES[item.kind];
+      const { backdrop = false } = PROP_SHAPES[item.kind];
+      const between = !!(item.between ?? PROP_SHAPES[item.kind].between);
       const span = sceneSpan(frame, i, between);
       const group = item.group ?? null;
       const fits = (at: { y: number; box: Box }) =>
@@ -194,6 +197,7 @@ export function placeScenes(frame: TrailFrame): Placed {
             scene,
             group,
             flip: !!item.flip,
+            between,
             seed: 700 + i * 31 + n * 7,
           });
           return;

@@ -293,8 +293,12 @@
 }
 /* Painted by moonlight already: only the cast is dimmed to match. A thin
    violet over it (sepia, its hue turned to violet and everything else's
-   turned back), so white goes lilac, not gray, and a skin keeps its hues. */
-:root[data-ui="poster"] .story-comic .is-light-moon :is(.sc-actor, .sc-live) {
+   turned back), so white goes lilac, not gray, and a skin keeps its hues.
+   A still that is only a shape has no colour to grade: it stays black. */
+:root[data-ui="poster"]
+  .story-comic
+  .is-light-moon
+  :is(.sc-actor, .sc-live):not(:where(.is-silhouette)) {
   filter: brightness(0.84) hue-rotate(-215deg) sepia(0.27) hue-rotate(215deg)
     saturate(1.4);
 }

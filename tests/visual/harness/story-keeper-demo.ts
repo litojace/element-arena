@@ -14,9 +14,13 @@ import {
 } from "../../../apps/server/src/story/story-room";
 import type { RaidArena } from "../../../apps/server/src/raid";
 
-export function createStoryKeeperDemo(serial = 0, stageId = "c1-t8") {
+export function createStoryKeeperDemo(
+  serial = 0,
+  stageId = "c1-t8",
+  encore = false,
+) {
   const { chapter, stage } = storyStage(stageId)!;
-  const plan = storyRoomPlan(stage, false, 4242);
+  const plan = storyRoomPlan(stage, encore, 4242);
   const arena = createStoryRoom("STORY42", plan) as unknown as RaidArena;
   // The client skips events whose id it has passed (CLAUDE.md).
   arena.serial = serial;
