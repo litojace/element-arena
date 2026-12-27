@@ -19,6 +19,8 @@ const YOU: ComicYou = { champion: "halcyra", skin: null };
 interface Drawn {
   texture?: { key: string };
   list?: Drawn[];
+  visible: boolean;
+  alpha: number;
 }
 /** The rig game while it plays a panel, its clock in the test's hands. */
 interface LiveGame {
@@ -130,6 +132,7 @@ for (const { id } of COMICS)
         const node = document.createElement("div");
         node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;
         document.body.append(node);
+        const shows = (thing: Drawn) => thing.visible && thing.alpha > 0;
         const found = new Set<string>();
         for (const page of comic.pages)
           for (const [i, panel] of page.panels.entries()) {
@@ -137,9 +140,11 @@ for (const { id } of COMICS)
             for (let ms = 0; ms <= motionEnds(panel) + 100; ms += 100) {
               rigs.playing.start = performance.now() - ms;
               rigs.game.step(performance.now(), 16);
-              const drawn = [...rigs.scene.children.list];
+              // (A part a champion's art leaves empty has no picture, and its
+              // image stays hidden: rig.ts, emptyArt.)
+              const drawn = rigs.scene.children.list.filter(shows);
               for (const thing of drawn) {
-                drawn.push(...(thing.list ?? []));
+                drawn.push(...(thing.list ?? []).filter(shows));
                 if (/^__(MISSING|DEFAULT)$/.test(thing.texture?.key ?? ""))
                   found.add(`${page.id}, panel ${i + 1}`);
               }

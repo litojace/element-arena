@@ -4,6 +4,9 @@ The owner, 27 Dec: "ko cần lồng tiếng cho cốt truyện đâu, t chỉ c�
 
 So nobody speaks in the story. Each page sounds like its place, more of what it shows is heard, and some pages are silent on purpose. Only a comic has this: **a court never has a background sound** (CLAUDE.md, [docs/music.md](../music.md)), nor does a story stage.
 
+**Approved by the owner, by ear, on 27 Dec 2026** ("Duyệt âm thanh truyện"), as they stand in 2.0 (#1946).
+Later chapters follow the same levels and style without a new approval.
+
 ## The rules
 
 1. **Two or three layers.** One or two beds that loop, and now and then a single sound of the place's own (a bird, a gull, a frog, a drop) at uneven times: a new chance each time, never sooner than 5 s, never two alike running.
@@ -92,7 +95,7 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 ## Levels
 
-Nobody has listened to any of this: there is no ear in the container. These are measurements, in Chromium, rendered offline through the game's own bed player and effects bus at the default slider (`scripts/sounds/measure-places.spec.ts`, which writes `places.levels.json`; `tests/unit/story-soundscapes.test.ts` holds them), through a phone's range.
+The sessions that made this can't hear it, so these are measurements, in Chromium, rendered offline through the game's own bed player and effects bus at the default slider (`scripts/sounds/measure-places.spec.ts`, which writes `places.levels.json`; `tests/unit/story-soundscapes.test.ts` holds them), through a phone's range.
 
 | What                                                                                                              | dBFS            |
 | ----------------------------------------------------------------------------------------------------------------- | --------------- |
