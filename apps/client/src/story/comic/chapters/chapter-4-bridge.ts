@@ -235,8 +235,8 @@ export const CHAPTER_4_BRIDGE: Comic = {
             {
               who: "astrabun",
               line: "story.ch4.bridge.home",
-              left: 58,
-              right: 23,
+              left: 62,
+              right: 19,
               top: 14,
               at: 1200,
             },
