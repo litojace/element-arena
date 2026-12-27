@@ -104,12 +104,20 @@ function hurt(arena: any, { health }: BossCue) {
   });
 }
 
-/** Whether it comes without a warning: in its last chapter Inkpurr splits at
- * once, each time its core closes. */
+/** What begins at once, and is no blow: Snoozaku's dream, Prismell's light and
+ * Lumiwick's flight, each a riddle for the party. */
+const RIDDLES = new Set<BossAttack["kind"]>([
+  "dream-sequence",
+  "light-relay",
+  "brazier-lighting",
+]);
+
+/** Whether it comes without a warning: a riddle does, and in its last chapter
+ * Inkpurr splits at once, each time its core closes. */
 export const unwarned = (
   kind: BossAttack["kind"],
   chapter?: { phase: number },
-) => kind === "split" && chapter?.phase === 3;
+) => RIDDLES.has(kind) || (kind === "split" && chapter?.phase === 3);
 
 /** Starts the attack now, at its target; the seconds until it lands. */
 function begin(arena: any, { kind, target = 0 }: BossAttack): number {
@@ -118,13 +126,14 @@ function begin(arena: any, { kind, target = 0 }: BossAttack): number {
     arena.relayHold = () => 0;
     return 0;
   }
-  if (unwarned(kind, arena.raid)) {
+  if (kind === "split" && unwarned(kind, arena.raid)) {
     arena.splitWhenCovered = true;
     return 0;
   }
   const fighter = arena.players.filter((p: any) => !p.raidBoss)[target];
   if (!fighter) throw new Error(`boss: no fighter ${target} for its "${kind}"`);
   arena.startAttack(kind, fighter);
+  if (RIDDLES.has(kind)) return 0;
   const blows = arena.raid.warnings
     .filter((w: any) => w.kind === kind)
     .map((w: any) => w.at - arena.time);

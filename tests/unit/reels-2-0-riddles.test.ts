@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { callsOnCue, secretsOf } from "../../scripts/instagram/reels-2-0/dream";
+import { LUMIWICK } from "../../scripts/instagram/reels-2-0/lumiwick-reel";
+import { play } from "../../scripts/instagram/reels-2-0/play";
+import { PRISMELL } from "../../scripts/instagram/reels-2-0/prismell-reel";
+import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { seenBy } from "../../scripts/instagram/reels-2-0/round";
+import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
+import { SNOOZAKU } from "../../scripts/instagram/reels-2-0/snoozaku-reel";
+
+/** A scene as it is kept, and when (s) something is first so in it. */
+function kept(name: string) {
+  const { seed = 1, warm } = SCENES[name];
+  const snaps: any[] = play(name, seed).snaps;
+  const first = (is: (snap: any) => unknown) =>
+    (snaps.findIndex((snap) => is(snap)) - warm) / FPS;
+  return { snaps, first };
+}
+
+describe("Snoozaku's code", () => {
+  const dreamer = kept("snoozaku-dreamer-sees");
+  const friend = kept("snoozaku-friend-sees");
+
+  it("is in the Dreamer's picture and in nobody else's", () => {
+    const codes = dreamer.snaps.flatMap((s) => s.raidDream ?? []);
+    expect(codes.length).toBeGreaterThan(5 * FPS);
+    for (const code of codes)
+      expect(code).toMatchObject({
+        runes: ["moon", "star", "moon"],
+        full: true,
+      });
+    expect(friend.snaps.some((s) => "raidDream" in s)).toBe(false);
+  });
+
+  it("is the same fight through both pairs of eyes", () => {
+    const shared = dreamer.snaps.map(({ raidDream: _, ...rest }) => rest);
+    expect(seenBy("p2", friend.snaps)).toEqual(shared);
+  });
+
+  it("is called when the scene says, and solved without a mistake", () => {
+    const { snaps, first } = friend;
+    expect(first((s) => s.raid.dream)).toBeCloseTo(SNOOZAKU.dreams, 1);
+    SNOOZAKU.calls.forEach((at, step) =>
+      expect(
+        first((s) => s.raid.runeCalls?.some((c: any) => c.step === step)),
+      ).toBeCloseTo(at, 1),
+    );
+    expect(first((s) => s.raid.dreamsSolved)).toBeGreaterThan(
+      SNOOZAKU.calls[2],
+    );
+    expect(snaps.at(-1).raid.dreamMistakes ?? 0).toBe(0);
+  });
+
+  it("is no secret in a fight that has none, and nobody can call it", () => {
+    expect(secretsOf({}, "me")).toEqual({});
+    expect(() => callsOnCue({}, [1], () => 0)).toThrow("nobody calls signs");
+  });
+});
+
+describe("the other bosses' riddles", () => {
+  it("Prismell's shield bursts once somebody has carried the light", () => {
+    const { first } = kept("prismell-heart");
+    const bursts = first((s) => s.raid.exposedUntil > s.time);
+    expect(bursts).toBeGreaterThan(PRISMELL.carries);
+    expect(bursts).toBeLessThan(PRISMELL.carries + 2);
+  });
+
+  it("Lumiwick flies, and comes down when all three fires burn", () => {
+    const { snaps, first } = kept("lumiwick-fires");
+    expect(first((s) => s.raid.airborne)).toBeCloseTo(LUMIWICK.flies, 1);
+    const down = snaps.findIndex(
+      (s, i) => !s.raid.airborne && snaps[i - 1]?.raid.airborne,
+    );
+    const burning = snaps[down].raid.braziers.filter(
+      (b: any) => b.litUntil > snaps[down].time,
+    );
+    expect(burning).toHaveLength(3);
+  });
+});

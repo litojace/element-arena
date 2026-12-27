@@ -17,6 +17,7 @@ import { FPS } from "../../app-store/preview/film";
 import { blowsOf, bossOnCue, seedRolls } from "./boss";
 import { busy, type Busy } from "./busy";
 import { inPicture, track } from "./camera";
+import { callsOnCue, secretsOf } from "./dream";
 import { steady } from "./footwork";
 import { lulls, type Lulls } from "./lull";
 import { markOver } from "./marks";
@@ -124,6 +125,8 @@ export function play(name: string, seed: number): Play {
     for (let n = ticksBefore(scene.round, scene.warm); n > 0; n--) tick();
   let frame = -scene.warm;
   const ticks = (s: number) => scene.warm + Math.round(s * FPS);
+  const sees = scene.round?.sees ?? scene.sees ?? SEATS[0];
+  if (scene.calls) callsOnCue(arena, scene.calls, () => frame);
   if (scene.script) playScript(arena, scene.script, SEATS, () => frame, seed);
   else if (scene.roam !== undefined)
     steady(
@@ -172,11 +175,15 @@ export function play(name: string, seed: number): Play {
         .map(([, seat, slot, at]) => ({ seat, slot, at })),
     );
     boss?.after(arena);
-    const as = <T>(what: T) =>
-      scene.round ? seenBy(scene.round.sees, what) : what;
+    const as = <T>(what: T) => (sees === SEATS[0] ? what : seenBy(sees, what));
     const now = as(spots(arena));
     const sent = as(
-      JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))),
+      JSON.parse(
+        JSON.stringify({
+          ...packSnapshot(arena.snapshot()),
+          ...secretsOf(arena, sees),
+        }),
+      ),
     ) as WireSnapshot;
     // Once a round is won its court stands still, shots in the air too, under
     // the words of the break; a film has none, and they would hang there.

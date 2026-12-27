@@ -49,6 +49,13 @@ export type Scene = {
   /** What every fighter does, second by second (script.ts); then the cues and
    * the footwork below are not used. */
   script?: Script;
+  /** The seat through whose eyes it is filmed: its fighter is the player's own,
+   * and what only that phone is sent is in the picture (dream.ts). The first
+   * if left out; a real round has its own (round.ts). */
+  sees?: string;
+  /** When (s) the Dreamer calls the sign of Snoozaku's code the party is on
+   * (dream.ts); left out, as the game's stand-in does. */
+  calls?: number[];
   /** The share of its health each comes with, by seat (all of it). */
   health?: number[];
   /** A raid boss's attacks in the shot (boss.ts). */

@@ -38,6 +38,9 @@ export type Fight = {
   warm?: number;
   /** A real fight (scene.ts): every actor needs its ground (`fight`). */
   live?: true;
+  /** Through whose eyes it is filmed, and when the Dreamer calls (scene.ts). */
+  sees?: string;
+  calls?: number[];
   /** Whose hits don't float up a number (scene.ts). */
   quiet?: readonly string[];
   /** Where each one's numbers on the boss come up (scene.ts). */
@@ -62,6 +65,8 @@ export function scripted(fight: Fight): Scene {
     seed = 1,
     live,
     warm = 50,
+    sees,
+    calls,
     quiet,
     aside,
     bossBar,
@@ -88,6 +93,8 @@ export function scripted(fight: Fight): Scene {
           },
     boss: "boss" in on ? on.cue : undefined,
     live,
+    sees,
+    calls,
     quiet,
     aside,
     bossBar,
@@ -131,6 +138,7 @@ export const openedEarly = (early: number, fight: Fight): Fight => ({
   on: "boss" in fight.on ? cuedLater(early, fight.on) : fight.on,
   seconds: fight.seconds + early,
   blow: fight.blow + early,
+  calls: fight.calls?.map((at) => at + early),
   bossBar: later(fight.bossBar, early),
   bossBarUntil: later(fight.bossBarUntil, early),
   path: fight.path.map(([at, ...look]) => [at + early, ...look]),
