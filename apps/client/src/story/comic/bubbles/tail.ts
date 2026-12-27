@@ -103,7 +103,8 @@ const ON_THEM = 5;
 /** Points looked at along a tail: a long one mustn't step over an antenna. */
 const LOOKS = 16;
 
-/** At how many points along it a tail is on somebody else's head. */
+/** How much of a tail is on somebody else's head: for each point along it, 1
+ *  on the head itself and less the further off. */
 export function brushes(
   tail: TailCurve,
   goal: TailGoal,
@@ -112,14 +113,16 @@ export function brushes(
 ) {
   const rivals = rivalsOf(goal, map);
   if (!rivals.length) return 0;
-  let count = 0;
+  const room = ON_THEM * unit;
+  let on = 0;
   for (const p of alongTail(tail, LOOKS)) {
-    const near = p.half + ON_THEM * unit;
+    const near = p.half + room;
     for (const figure of rivals)
       // (Its box first: thousands of tails are tried.)
-      if (toBox(p, figure.rimBox) < near && toRim(p, figure) < near) count++;
+      if (toBox(p, figure.rimBox) < near)
+        on += Math.min(1, Math.max(0, near - toRim(p, figure)) / room);
   }
-  return count;
+  return on;
 }
 
 /** The look of a voice's tail, and whether two share the bubble. */

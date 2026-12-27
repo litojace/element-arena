@@ -124,7 +124,7 @@ const HOPELESS = 160;
 const TAIL_UNSEEN = 400;
 
 /** What each point of a tail that is on somebody else costs. */
-const BRUSHED = 45;
+const BRUSHED = 90;
 
 /** The cost of a body by itself, whatever else is said. */
 export function aloneCost(
