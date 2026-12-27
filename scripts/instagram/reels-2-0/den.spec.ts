@@ -12,6 +12,7 @@ import { openLobby, skipTour } from "../../../tests/visual/helpers";
 import { steerCamera } from "../../app-store/preview/battles";
 import { Clip, freezeClock, step } from "../../app-store/preview/film";
 import {
+  CLUB,
   DEN_FILM,
   FRIENDS,
   ROOM,
@@ -39,6 +40,13 @@ const stageCss = () => {
   const { width: w, height: h, feet } = STAGE;
   const own = Math.max(w / 1600, h / 720);
   const party = ':root[data-ui="poster"] .lobby-layer .lobby-party';
+  /** The den as that view sees it, the floor under everybody's feet. */
+  const seen = ({
+    scale,
+    floor,
+    middle = 800,
+  }: typeof CLUB | (typeof VIEWS)[number]) =>
+    `transform: translate(${(800 - middle) * scale}px, ${feet - h - (floor - 720) * scale}px) scale(${scale / own}) !important;`;
   return `
 body > *:not(.lobby-layer) { visibility: hidden !important; }
 .lobby-layer::before, .lobby-layer::after, .lobby-backdrop::before, .lobby-backdrop::after, .lobby-stage::before, .lobby-stage::after,
@@ -46,16 +54,17 @@ body > *:not(.lobby-layer) { visibility: hidden !important; }
 #lobby-invite, .lobby-party figcaption, .lobby-party output, .lobby-party button { display: none !important; }
 .lobby-stage { position: static !important; transform: none !important; }
 #lobby-den { position: fixed !important; inset: 0 !important; }
-${VIEWS.map(({ scale, floor, frame }, i) => {
+${VIEWS.map((view, i) => {
   const on = i
     ? `[data-count="${i + 1}"]`
     : ":not([data-count='2'], [data-count='3'], [data-count='4'])";
-  const size = frame * scale;
+  const size = view.frame * view.scale;
   return `
-.lobby-layer:has(.lobby-party${on}) #lobby-den > :is(svg, .den-plane) { transform: translateY(${feet - h - (floor - 720) * scale}px) scale(${scale / own}) !important; }
+.lobby-layer:has(.lobby-party${on}) #lobby-den > :is(svg, .den-plane) { ${seen(view)} }
 ${party}${on} { position: fixed !important; inset: 0 0 ${h - feet - size * 0.0693}px 0 !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; --tag-room: 0px !important; }
 ${party}${on} > * { --member: ${size}px !important; --fighter-size: ${size}px !important; }`;
-}).join("")}`;
+}).join("")}
+.lobby-layer #lobby-den#lobby-den#lobby-den[data-den="club"] > :is(svg, .den-plane) { ${seen(CLUB)} }`;
 };
 
 /** The Lobby with nobody else in it yet, stopped on its first frame. */

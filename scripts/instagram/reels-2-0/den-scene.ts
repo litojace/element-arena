@@ -57,14 +57,14 @@ export const FRIENDS: { champion: CharacterId; at: number }[] = [
 export const SECONDS = beat(37);
 
 /** The room's picture in the Reel (px), the poster round it. */
-export const ROOM = { x: 0, y: 430, width: 1080, height: 980, edge: 8 };
+export const ROOM = { x: 0, y: 435, width: 1080, height: 970, edge: 8 };
 /** The page that is filmed, in CSS px. */
 export const SCALE = 1.25;
 export const STAGE = {
   width: ROOM.width / SCALE,
   height: ROOM.height / SCALE,
   /** Where everybody's feet stand. */
-  feet: 544,
+  feet: 538,
 };
 /**
  * The camera for a party of 1 to 4: CSS px per unit of the den's drawing,
@@ -72,9 +72,19 @@ export const STAGE = {
  * the game lays them out on an 844 x 390 phone (docs/lobby-dens.md, "The
  * camera"). It pulls back as friends come, as the game's.
  */
-export const VIEWS = [
+export const VIEWS: {
+  scale: number;
+  floor: number;
+  frame: number;
+  /** The den's x in the picture's middle (800, its own, if left out). */
+  middle?: number;
+}[] = [
   { scale: STAGE.width / 1000, floor: 540, frame: 393 },
   { scale: STAGE.width / 1125, floor: 575, frame: 380 },
-  { scale: STAGE.width / 1270, floor: 590, frame: 368 },
-  { scale: STAGE.width / 1420, floor: 600, frame: 358 },
+  { scale: STAGE.width / 1220, floor: 590, frame: 368 },
+  // As near as leaves out the Treehouse's beanbag and its paper plane.
+  { scale: STAGE.width / 1336, floor: 600, frame: 358 },
 ];
+/** The Clubhouse seen a little wider and to the left, its window and its pin
+ *  board whole; Mossloth stays where it is, or it would jump at the cut. */
+export const CLUB = { scale: STAGE.width / 1146, floor: 540, middle: 741 };
