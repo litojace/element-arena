@@ -14,6 +14,7 @@ export const VALE_CUES = {
   // (recorded RMS, 18 Dec); the test holds it under the burst.
   hum: {
     recording: "story-hum",
+    clear: 2000,
     recipe: {
       gain: fromDb(-6),
       layers: [
@@ -51,6 +52,7 @@ export const VALE_CUES = {
   // at the hum's loudest level.
   sour: {
     recording: "story-sour",
+    clear: 1500,
     recipe: {
       gain: fromDb(5),
       layers: [

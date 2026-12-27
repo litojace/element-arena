@@ -9,3 +9,15 @@ export interface SoundFile {
    */
   gain: number;
 }
+
+/**
+ * A long recording that loops behind a scene (sound-beds.ts). Its file
+ * holds a little of the loop again before its start and after its end, so
+ * the two meet on the same sound wherever a decoder puts its first sample.
+ * Its `gain` is its usual level behind a page (docs/audio/story-soundscapes.md,
+ * "Levels"): it stands in for no recipe, and is quiet if it can't be had.
+ */
+export interface BedFile extends SoundFile {
+  /** What repeats, in seconds into the file. */
+  loop: { from: number; to: number };
+}

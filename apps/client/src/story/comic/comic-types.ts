@@ -18,6 +18,7 @@ import type { LayerName } from "./backdrops/backdrop";
 import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
 import type { CueTuning } from "./cues/cue";
+import type { PanelSound } from "./soundscapes/soundscape";
 import type { BackgroundTheme } from "../../music-files";
 import type { PictureTiming } from "./timed-picture";
 
@@ -442,6 +443,12 @@ export interface ComicPanel {
     volume?: number;
     ofMotion?: true;
   } & CueTuning)[];
+  /**
+   * What is heard behind it, when not just its backdrop's place
+   * (soundscapes/). Chapters 1 to 3 have theirs in a sheet beside them,
+   * which fills this in (soundscapes/index.ts, `withSounds`).
+   */
+  sound?: PanelSound;
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of

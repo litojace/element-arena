@@ -32,6 +32,10 @@ export async function step(page: Page, frame: number, every = STEP) {
   await call(page, "stepAnimations", ms);
 }
 
+/** Auto, on or off: off, the page stays; on, it is read from there. */
+export const pressAuto = (page: Page) =>
+  page.locator(".sc-auto").evaluate((b: HTMLElement) => b.click());
+
 /** The comic open at its first frame, on the stepped clock. */
 export async function openStepped(page: Page, id: string) {
   await call(page, "openFilmed", id);
@@ -45,7 +49,7 @@ export async function openStepped(page: Page, id: string) {
       { timeout: 60_000, intervals: [20] },
     )
     .toBe(1);
-  await page.locator(".sc-auto").evaluate((b: HTMLElement) => b.click());
+  await pressAuto(page);
 }
 
 /** The Lobby, its clock stopped, ready for a comic to open over it. */
