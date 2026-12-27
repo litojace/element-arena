@@ -16,12 +16,10 @@ cp $PICTURES/kept-fights/cragmuff/*.m4a reels-2-0/sound/
 
 The other folders work the same way. `3-pyranda/`, `5-terradon/`,
 `6-sunbara/` and `tidelotl/` hold the fights and sound of `../3-pyranda-3/`,
-`../5-terradon-4/`, `../6-sunbara-3/` and `../tidelotl-2/`.
+`../5-terradon-4/`, `../6-sunbara-4/` and `../tidelotl-2/`.
 
-`cragmuff/` is the fight of the approved film and of its cover. `1-roster/` holds
-the two fights agreed for Reel 1's final film (seeds 42 and 34, each with an
-answer to the big move), not those of the film in `../1-roster/`; it has no sound
-yet: `retake.ts` renders it when `reels-2-0/sound/` has none for the Reel.
+`cragmuff/` holds those of `../cragmuff-7/` and of its cover, `1-roster/` those of
+`../1-roster-2/` (seeds 42 and 34).
 
 `4-plaza/` holds no fights: the Plaza's shots are played, not cast. It has the four
 approved shots of `../4-plaza-4/` as filmed, before words, cuts and sound, so that
