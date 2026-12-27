@@ -8,3 +8,6 @@ compared: only that corner differs. The sound is the approved file's own track,
 copied over, not rendered again. Cover and caption are the approved ones.
 
 `6-sunbara.mp4` md5 `e427036406ce621fb40687ff0e9d7886`. To be posted only once 2.0 is out.
+
+Ready to post beside the film: `cover.jpg`, `story.jpg` (for the day after),
+`caption.txt` (Instagram) and `youtube.txt` (title and description).

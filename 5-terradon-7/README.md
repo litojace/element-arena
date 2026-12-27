@@ -8,3 +8,6 @@ compared: only that corner differs. The sound is the approved file's own track,
 copied over, not rendered again. Cover and caption are the approved ones.
 
 `5-terradon.mp4` md5 `305df4a5269258c2d6dea00e10a5213b`. To be posted only once 2.0 is out.
+
+Ready to post beside the film: `cover.jpg`, `story.jpg` (for the day after),
+`caption.txt` (Instagram) and `youtube.txt` (title and description).

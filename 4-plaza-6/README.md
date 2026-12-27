@@ -17,3 +17,13 @@ Race, orbs and dance are as in `4-plaza-5/`. The nibble, bite, leap, catch and j
 start within 0.03 s of their picture (measured in the shot's own sound). The card is
 in the game's fonts (checked). Every frame was read (`30s-*.jpg`). Nobody has
 listened to it.
+
+## Approved
+
+The owner, 27 Dec 2026, about 2:35 AM PT, through the lead session: "Duyệt cả ba
+reel" (asked: "Duyệt cả ba reel Cragmuff, Tidelotl và Plaza, đăng sau 2.0
+không?"). It is for `4-plaza.mp4`, md5 `97dbdf42ce1304c9276916ccc42fce61`: any change to it
+needs a new yes. Posted only after 2.0 is out.
+
+Ready to post beside the film: `cover.jpg`, `story.jpg` (for the day after),
+`caption.txt` (Instagram) and `youtube.txt` (title and description).

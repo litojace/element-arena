@@ -8,3 +8,6 @@ compared: only that corner differs. The sound is the approved file's own track,
 copied over, not rendered again. Cover and caption are the approved ones.
 
 `3-pyranda.mp4` md5 `a98bfc4bd2e8fa94a5772a8c3eef0747`. To be posted only once 2.0 is out.
+
+Ready to post beside the film: `cover.jpg`, `story.jpg` (for the day after),
+`caption.txt` (Instagram) and `youtube.txt` (title and description).
