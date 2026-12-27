@@ -5,6 +5,9 @@
  * own PitchGame from its kick-off, with its dice seeded, so a seed and a time
  * say exactly which moment it was and play it again.
  *
+ * FIRST=1: only a match's first goal, by blue, from 0:0 (owner, 27 Dec: "cho
+ * bắt đầu 0-0 đi rồi đá phát cuối vô 1-0 là ok").
+ *
  *   MINUTES=5 npx tsx scripts/instagram/reels-2-0/tools/orb-match-search.ts <first seed> <file.json>
  */
 import { writeFileSync } from "node:fs";
@@ -19,8 +22,9 @@ import { PITCH_BOT } from "../../../../packages/shared/src/plaza-pitch";
 
 /** Each match is played this long (s): a visit's worth of score. */
 const PLAYED = 15 * 60;
+const FIRST = !!process.env.FIRST;
 /** A stretch: from this long before its goal at least, to at most (s). */
-const LONG = { least: 13, most: 20 };
+const LONG = { least: FIRST ? 14 : 13, most: 20 };
 const NAMES = ["Voltkit", "Cindrake", "Tidefin", "Duskveil"];
 const SIDE: Record<string, number> = {
   Voltkit: 0,
@@ -90,7 +94,15 @@ function match(seed: number): Stretch[] {
       const who = m.bots.findIndex((b) => b.key === goal.scorer);
       add("goal", who);
       const s = best(events, t, kickoff);
-      if (s && who >= 0)
+      const clean =
+        !FIRST ||
+        (goal.side === 0 &&
+          s !== null &&
+          events.at(-2)?.what === "shot" &&
+          events.at(-2)?.who === NAMES[who] &&
+          t - events.at(-2)!.t > 0.25 &&
+          t - events.at(-2)!.t < 0.95);
+      if (s && clean && who >= 0)
         found.push({
           seed,
           from: s.from,
@@ -108,6 +120,7 @@ function match(seed: number): Stretch[] {
           longest: s.longest,
           events: events.filter((e) => e.t >= s.from),
         });
+      if (FIRST) break;
       events = [];
       flying = null;
       last = null;
