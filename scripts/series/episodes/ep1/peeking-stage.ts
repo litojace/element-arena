@@ -34,7 +34,7 @@ const placedAt = (t: number): Placed[] => [
   },
   {
     id: "pyranda",
-    x: 729,
+    x: 723,
     y: FEET,
     tall: tallAt(FEET),
     wound: true,
