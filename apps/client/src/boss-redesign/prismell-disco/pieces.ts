@@ -8,7 +8,7 @@ import { VIEWS, type Pt } from "../kit/view";
 import { todaysLights } from "../prismell/pieces";
 import { HEAD_VIEWS } from "../prismell/shape";
 import type { Hit } from "../solids/march";
-import { paintAimed, paintBall, paintBandLight } from "./ball";
+import { paintBall, paintBandLight } from "./ball";
 import { eyeIn, rootIn } from "./build";
 import { EYE_LOOKS, eyeOn, paintEye } from "./eyes";
 import { paintGlitter } from "./glitter";
@@ -37,11 +37,11 @@ const QUALITY = {
   body: 1.05,
   ball: 1.25,
   standing: 1,
-  light: 0.8,
-  stalk: 1.3,
-  eye: 1.9,
-  shades: 1.8,
-  mouth: 1.9,
+  light: 0.7,
+  stalk: 1.2,
+  eye: 1.6,
+  shades: 1.5,
+  mouth: 1.6,
   heart: 2,
   dim: 0.7,
   ground: 0.5,
@@ -59,18 +59,24 @@ const BODY_BOX: Box = [-124, -116, 124, 44],
   HEART_BOX: Box = [-29, -29, 29, 29],
   LOOSE_BOX: Box = [-12, -12, 12, 12];
 
-/** Is a point of the body nearer to us than the ball? 0 to 1, over a hair. */
-function beforeBall({ p, near }: Hit) {
+/** How far off the ball's middle a point behind it is seen, if it is behind. */
+function offBall({ p, near }: Hit) {
   const [x, y, z] = [
       BALL_ON_BODY.x - p.x,
       BALL_ON_BODY.y - p.y,
       BALL_ON_BODY.z - p.z,
     ],
     along = x * near.x + y * near.y + z * near.z;
-  if (along <= 0) return 1;
-  const off = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
-  return smooth(BALL.r - 0.8, BALL.r + 0.8, off);
+  return along <= 0
+    ? undefined
+    : Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
 }
+/** Is a point of the body nearer to us than the ball? 0 to 1, over a hair. */
+const beforeBall = (hit: Hit) =>
+  smooth(BALL.r - 0.8, BALL.r + 0.8, offBall(hit) ?? Infinity);
+/** The rest of it, under the ball: enough that a lift or a squash shows no gap. */
+const underBall = (hit: Hit) =>
+  1 - smooth(BALL.r + 3, BALL.r + 5, offBall(hit) ?? Infinity);
 /** Where its skin runs on into the neck: from the front, the chin has no line. */
 const CHIN = { x: 0, y: 30, r: 17 };
 
@@ -85,8 +91,8 @@ function viewPieces(v: number): PieceSpec[] {
         paint: (c) =>
           paintGround(c, VIEWS[v], SHADE, {
             z: -15,
-            across: 98,
-            along: 126,
+            across: 84,
+            along: 118,
             drop: 9,
             aside: 5,
             dark: 0.62,
@@ -98,12 +104,6 @@ function viewPieces(v: number): PieceSpec[] {
         q: QUALITY.body,
         outline,
         paint: (c) => paintFoot(c, v, { shows: beforeBall }),
-      },
-      {
-        name: `aimed_${v}`,
-        box: BALL_BOX,
-        q: QUALITY.light,
-        paint: (c) => paintAimed(c, v),
       },
       {
         name: `seams_${v}`,
@@ -129,7 +129,8 @@ function viewPieces(v: number): PieceSpec[] {
         q: q(QUALITY.body),
         outline,
         under: dim ? undefined : [near],
-        paint: (c) => paintFoot(c, v, { dim }),
+        // Lit, what is before the ball is `near`, whole, and always there too.
+        paint: (c) => paintFoot(c, v, dim ? { dim } : { shows: underBall }),
       },
       {
         name: `head${D}_${v}`,

@@ -20,6 +20,8 @@ export interface DiscoMoves {
   /** Mirrors off the ball: how far they have risen, and how much they show. */
   risen: number;
   loose: number;
+  /** On Low: its blazing ball does without the light over its band. */
+  plain: boolean;
 }
 export const AT_EASE: DiscoMoves = {
   stalks: { 1: 0, [-1]: 0 },
@@ -29,6 +31,7 @@ export const AT_EASE: DiscoMoves = {
   aimed: 0,
   risen: 0,
   loose: 0,
+  plain: false,
 };
 const LANCES = ["prism-lance", "refraction"];
 /**
@@ -74,6 +77,7 @@ function movesOf(P: PrismellPose, c: PrismellCue): DiscoMoves {
       ? 0.6
       : Math.max(halo, lerp(1.5, 1, crushed) * Math.sign(crushed)),
     loose: Math.max(smooth(0, 0.35, halo), crushed),
+    plain: !c.lavish,
   };
 }
 export const DISCO_TEMPER: PrismellTemper = {

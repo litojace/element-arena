@@ -25,13 +25,12 @@ both show their whole shell with the feelers over its top.
 
 Our pick is B, and the owner's.
 
-### B as a real rig (`prismell-rig-1.webp`)
+### B as a real rig (`prismell-rig-2.webp`)
 
 `apps/client/src/boss-redesign/prismell-disco/`, on today's joints and the
 same fight. Not in the game yet: `boss-redesign/in-use.ts` still names design
-A, and the tools show this one as the look `disco`. The sheet's rows: the five
-views calm, then furious; Prism Lance, Fan Display, Glare, Halo Crush, the
-heart exposed, staggered, and beaten from the front and from behind.
+A, and the tools show this one as the look `disco`. The sheet has it below design
+A: its five sides, calm and furious, its attacks, exposed, staggered, beaten.
 
 - `solids.ts` is its body as solids, marched by `boss-redesign/solids/`, which
   any boss can use.
@@ -44,8 +43,8 @@ In a fight, version 1 beside it: `prismell-rig-attacks.mp4` (lance, fan, halo,
 refraction) and `prismell-rig-last-chapter.mp4` (Glare, fan, defeat), filmed
 with `scripts/boss-redesign/clip.ts <outDir> prismell-attacks disco`
 (`MOTION=reduced` films it with Reduce motion on). In its Glare it winces,
-about a sixth shorter, so its eyes stay under the sign to look away; the
-review sheet was made before that. The clips are for review: drop them before
+about a sixth shorter, so its eyes stay under the sign to look away. On
+Low its blazing ball does without the light over its band. The clips are for review: drop them before
 the pull request.
 
 ## Lumiwick (`lumiwick-1.webp`)

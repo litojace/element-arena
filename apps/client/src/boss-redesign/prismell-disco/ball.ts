@@ -82,6 +82,11 @@ const glassAt = (mirror: { across: number; down: number }, facing: number) =>
 const bandAt = (view: View, hit: Hit) =>
   smooth(BAND.wide + 0.5, BAND.wide - 0.4, offBand(view, hit));
 
+/** Every mirror turned the same way: one sheet of light, and how strong. */
+function sheet({ x, y }: Hit): [Rgb, number] {
+  const streak = 0.5 + 0.5 * Math.cos((x - y * 0.7) * 0.055 + 0.5);
+  return [blend([196, 226, 255], WHITE, streak), 0.5 + 0.45 * streak];
+}
 function mirrors(view: View, mood: Mood) {
   const room = tones(ROOMS[mood]),
     flashes = FLASHES[mood].map(rgb),
@@ -130,6 +135,7 @@ function mirrors(view: View, mood: Mood) {
         0.9 *
         bright,
     );
+    if (mood === "clear") color = blend(color, ...sheet(hit));
     color = blend(lead, color, glassAt(mirror, hit.seen.z));
     return gold ? blend(color, metal(band, hit, lit), gold) : color;
   };
@@ -139,20 +145,6 @@ export function paintBall(ctx: Ctx, v: number, mood: Mood) {
     lit = lightIn(view, MIRROR_BALL),
     color = mirrors(view, mood);
   paintField(ctx, MIRROR_BALL, view, (hit) => color(hit, lit(hit)));
-}
-/** Laid over it: every mirror turned the same way, as one sheet of light. */
-export function paintAimed(ctx: Ctx, v: number) {
-  const view = VIEWS[v];
-  paintField(ctx, MIRROR_BALL, view, (hit): Paint => {
-    const streak = 0.5 + 0.5 * Math.cos((hit.x - hit.y * 0.7) * 0.055 + 0.5);
-    return [
-      ...blend([196, 226, 255], WHITE, streak),
-      (0.5 + 0.45 * streak) *
-        smooth(0.1, 0.4, hit.seen.z) *
-        glassAt(mirrorAt(hit.n), hit.seen.z) *
-        (1 - bandAt(view, hit)),
-    ];
-  });
 }
 /** The light in its gold band once it is cross. */
 export function paintBandLight(ctx: Ctx, v: number) {

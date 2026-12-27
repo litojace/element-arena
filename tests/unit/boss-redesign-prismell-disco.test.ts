@@ -160,6 +160,34 @@ describe("Prismell with the mirror ball and the sunglasses", () => {
     }
   });
 
+  it("slides one pair of glasses down to the ball, never two at once or none", () => {
+    for (let facing = 0; facing < 8; facing++) {
+      let last: { x: number; y: number } | undefined;
+      for (let deadAge = 0; deadAge < 2; deadAge += 1 / 30) {
+        const pair = [...partsAt({ dead: true, deadAge }, facing).values()]
+          .filter((p) => p.piece.startsWith("sunglasses") && p.alpha > 0.01)
+          .sort((a, b) => a.key.localeCompare(b.key));
+        const when = `facing ${facing} at ${deadAge.toFixed(2)}`;
+        expect(pair.length, when).toBe(2);
+        const [{ x, y, alpha }] = pair;
+        if (pair[0].key.startsWith("fallen")) expect(alpha, when).toBe(1);
+        if (last)
+          expect(Math.hypot(x - last.x, y - last.y), when).toBeLessThan(12);
+        last = { x, y };
+      }
+    }
+  });
+
+  it("leaves out only the light over its band on Low, once it blazes", () => {
+    const shown = (cue: Partial<PrismellCue>) =>
+      [...partsAt(cue)].filter(([, p]) => p.alpha > 0.01).map(([key]) => key);
+    const low = { lavish: false };
+    expect(shown({ phase: 3, ...low })).toEqual(
+      shown({ phase: 3 }).filter((key) => !key.startsWith("seams")),
+    );
+    expect(shown({ phase: 2, ...low })).toEqual(shown({ phase: 2 }));
+  });
+
   it("has every part of its look under Reduce motion and on Low", () => {
     const whole = [...partsAt({}).keys()];
     for (const less of [{ reduced: true }, { lavish: false }])

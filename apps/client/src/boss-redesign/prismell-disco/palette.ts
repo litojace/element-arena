@@ -61,6 +61,6 @@ export const SHADES = {
   edge: "#7a1650",
   lens: ["#2a1250", "#6a2f9e", "#ffa25e"],
   /** What they show once it is beside itself: the hall on fire. */
-  hotLens: ["#4a0a3a", "#ff2f6e", "#ffe35a"],
+  hotLens: ["#2e0630", "#d4145a", "#ffd84a"],
 } as const;
 export const SHADE = "#1a1030";

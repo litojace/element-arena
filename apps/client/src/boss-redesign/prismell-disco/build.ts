@@ -107,35 +107,34 @@ function onHead(view: number, P: PrismellPose, phase: number): HeadPart[] {
 const LEFT_ON = { x: 5, y: 4, rot: -0.14 };
 /** How far they hop on the way down. */
 const HOP = 14;
+/**
+ * They slide down it in plain sight, turning their face to us: one pair, seen
+ * from each side in turn. From behind they turn while still up over the ball.
+ */
 function fallen(view: number, P: PrismellPose, phase: number): ShellPart[] {
   if (P.tuck <= 0) return [];
   const t = P.tuck,
+    behind = fromBehind(view),
     head = { x: VIEWS[view].at(JOINTS.head).x, y: HEAD_LEVEL },
     from = minus(
       plus(head, shadesAt(view, "low")),
       VIEWS[view].at(JOINTS.shell),
     ),
-    at = toward(from, LEFT_ON, smooth(0, 0.9, t)),
-    // From behind they come over the top, and turn their face to us on the way.
-    round = fromBehind(view) ? smooth(0.35, 0.6, t) : 1,
-    lying = (drawn: number, alpha: number): ShellPart[] =>
-      (["far", "near"] as const).map((which) => ({
-        key: `fallen-${which}-${drawn}`,
-        piece: `sunglasses_${drawn}_${which}_${heat(phase)}`,
-        alpha,
-        x: at.x,
-        y: at.y - HOP * Math.sin(Math.PI * clamp(t)),
-        rot: LEFT_ON.rot * smooth(0, 0.9, t),
-        over: drawn === 0 || !fromBehind(view),
-        own: true,
-        undimmed: true,
-      }));
-  // Each side's own pair until it lies; the front's once it does.
-  const settled = view === 0 ? 1 : smooth(0.55, 0.95, t) * round;
-  return [
-    ...(view === 0 ? [] : lying(view, 1 - settled)),
-    ...lying(0, settled),
-  ];
+    slid = behind ? smooth(0.3, 0.95, t) : smooth(0, 0.9, t),
+    at = toward(from, LEFT_ON, slid),
+    turned = behind ? smooth(0.02, 0.4, t) : smooth(0.2, 0.9, t),
+    drawn = Math.round(view * (1 - turned));
+  return (["far", "near"] as const).map((which) => ({
+    key: `fallen-${which}`,
+    piece: `sunglasses_${drawn}_${which}_${heat(phase)}`,
+    alpha: 1,
+    x: at.x,
+    y: at.y - HOP * Math.sin(Math.PI * clamp(t)),
+    rot: LEFT_ON.rot * slid,
+    over: !fromBehind(drawn),
+    own: true,
+    undimmed: true,
+  }));
 }
 
 /** The mirrors that lift off with its halo: round the ball, from its middle. */
@@ -181,11 +180,16 @@ export const BUILD: PrismellBuild = {
   ring: { y: -BALL.at.y, across: BALL.r + 6, up: BALL.r + 7 },
   onHead,
   onShell: (view, P, phase) => [
-    ...TODAYS.onShell!(view, P, phase),
+    ...TODAYS.onShell!(view, P, phase).map((part) =>
+      part.key === "seams" && phase === 3 && P.disco?.plain
+        ? { ...part, alpha: part.alpha * (1 - (P.turned ?? 1)) }
+        : part,
+    ),
     {
       key: "aimed",
-      piece: `aimed_${view}`,
+      piece: `clear_${view}`,
       alpha: P.disco?.aimed ?? 0,
+      own: true,
     },
     ...loose(P),
     ...fallen(view, P, phase),
