@@ -10,7 +10,7 @@ before 2.0 is out and the owner has approved each Reel.
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it |
 | 3, Pyranda          | All three skills and the ultimate, with the numbers, ready to review: `3-pyranda-7/`             |
 | 4, the Plaza        | Fourth version, without the pond yet: `4-plaza-4/`                                               |
-| 5, Terradon         | Approved by the coordinator, with the owner: `5-terradon-5/`                                     |
+| 5, Terradon         | All three skills and the ultimate, with the numbers, ready to review: `5-terradon-6/`            |
 | 6, Sunbara          | Approved by the coordinator, with the owner: `6-sunbara-5/`                                      |
 | Cragmuff alone      | With the opening, the sample for the boss films, ready to review: `cragmuff-9/`                  |
 | Tidelotl alone      | With the ultimates' names, no opening yet: `tidelotl-3/`                                         |
