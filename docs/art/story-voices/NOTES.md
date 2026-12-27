@@ -33,7 +33,7 @@ Exact numbers: `scripts/story-voices/lines.json`.
 
 ## Finding: the pages are too short for voices
 
-Seven pages last 38.6 s today and need 45.0 s with voices, 17% more. Times are
+Seven pages last 38.6 s today and need 45.2 s with voices, 17% more. Times are
 for English; with Auto on.
 
 | Page             | Today  | With voices | Second bubble         |
@@ -111,7 +111,7 @@ Of Kokoro's 28 English voices I would use **18**. I leave out ten whose names
 match, or look like, big providers' own: `alloy`, `aoede`, `kore`, `nova`,
 `sky`, `echo`, `fenrir`, `onyx`, `puck`, `fable`. Several of the 18 have everyday names (Sarah,
 George, Eric, Lewis…) that other companies' voices may have too; that was not
-checked, and Terradon's and Wombolder's are among them.
+checked, and Cragmuff's, Terradon's and Wombolder's are among them.
 
 1. The three film voices stay with Voltkit, Pyranda and Mossloth, and the
    narrator keeps `bf_emma`, unshaped, for that voice alone.
@@ -130,9 +130,9 @@ checked, and Terradon's and Wombolder's are among them.
 - **Words:** the recognizer heard every line right in the finished mix but
   one: "Hmph" comes out as "Humf", or spelled out.
 - **Time:** each voice starts 0.10 s after the first trace of its bubble, and
-  is over 0.5 s or more before its page goes. No two voices overlap.
-- **Level:** every line within 0.6 dB of the others; no clipping, highest peak
-  −4.4 dBFS. The biggest jumps between samples are "s" sounds, not clicks.
+  is over about half a second or more before its page goes. No two voices overlap.
+- **Level:** every line within 0.8 dB of the others; no clipping, highest peak
+  −4.5 dBFS. The biggest jumps between samples are "s" sounds, not clicks.
 - **Picture:** pictures 0.5 s apart looked at in both scenes, and every
   frame's words read by script: none cut, early, late or out of order.
 - **Not checked:** how any voice sounds, whether the acting fits, whether the
