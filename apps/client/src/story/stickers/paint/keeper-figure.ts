@@ -248,7 +248,8 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
 };
 
 /** Pieces the fight lays on its floor or in its air, not on the Keeper. */
-const NOT_THE_KEEPER = /shadow|puddle|melt|ripple|wake|foam|wisp|caustic/i;
+const NOT_THE_KEEPER =
+  /^ground|shadow|puddle|melt|ripple|wake|foam|wisp|caustic/i;
 
 /** The Keeper's own pieces, where the fight puts them in this pose. */
 export const keeperPieces = ({ id, pose, facing }: KeeperOrder) =>
