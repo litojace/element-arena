@@ -1,4 +1,4 @@
-# Signature effects: hand-over (26 Dec 2026, 12:10 PM PT)
+# Signature effects: hand-over (26 Dec 2026, 7:50 PM PT)
 
 For whoever takes this over. The coordinator of account 2 decides what is next;
 account 1's merges, from heads named on issue #320. This session never merges.
@@ -12,13 +12,15 @@ motif once per ultimate. Nothing of ours is waiting there.
 
 ## Waiting for a turn on main
 
-Two drafts, FULL lane, stacked on main at `bc72cd212`: #1878 (the clean-up) under #1879 (the pets). One full run on
-#1879 covers both; the coordinator of account 2 calls it. Then #1878 merges, #1879 right after, as merge commits.
+#1878 (the clean-up) first, #1879 (the pets, stacked on it) right after, as merge commits. One full run on #1879
+is green and covers both (52037730795). They are named on #320 (8111118962) and wait for main's own red, #1911.
+Once #1879 is in, open the small test PR from `claude/pet-stage-clock` (`9e8b75689`, FAST lane): `pet-stage-room.spec.ts`
+stops its clock through the shared `pauseClock`.
 
 | Branch, head                             | What                                                                                                                             | When 2.0 then takes main                                                                                                                                                                                                                  |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `claude/pet-arrivals`, `9c8a78f45`       | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts`: keep `priceStart.watch`, then `petRig.sync()`, then `fidget.sync()` once                                                                                                                          |
-| `claude/victory-parameters`, `9e1b50295` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide                             | conflicts in `cosmetic-fx-preview.ts` (from #1866: keep #1866's loop over the particles, it has no `paint` any more) and in the imports of `tests/unit/signature-effects.test.ts` (keep `LEGEND_ENTRANCES`, drop `drawCollectionVictory`) |
+| `claude/pet-arrivals`, `e239ffa14`       | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts`: keep `priceStart.watch`, then `petRig.sync()`, then `fidget.sync()` once                                                                                                                          |
+| `claude/victory-parameters`, `036672d1e` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide                             | conflicts in `cosmetic-fx-preview.ts` (from #1866: keep #1866's loop over the particles, it has no `paint` any more) and in the imports of `tests/unit/signature-effects.test.ts` (keep `LEGEND_ENTRANCES`, drop `drawCollectionVictory`) |
 
 ## Left
 
