@@ -250,6 +250,14 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
       scene.me,
     );
   await steerCamera(page, FILMED);
+  if (scene.noReeds)
+    await page.route(/\/packages\/shared\/src\/plaza\.ts/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      const reeds = /\{ x: 1996, y: 1350, kind: "reeds"[^}]*\},?/;
+      if (!reeds.test(body)) throw new Error("the reeds by the dock moved");
+      await route.fulfill({ response, body: body.replace(reeds, "") });
+    });
   await page.clock.install({ time: clockAt(scene) - 120_000 });
   await openPlaza(page);
   await page.addStyleTag({

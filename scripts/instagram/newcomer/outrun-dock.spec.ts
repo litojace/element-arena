@@ -26,6 +26,7 @@ const SCENE: PlazaScene = {
   tod: 0.42,
   seed: 3,
   clearSky: true,
+  noReeds: true,
   me: "pyranda",
   look: { over: [2050, 1400] },
   people: [],

@@ -29,7 +29,7 @@ const MIDDAY = {
 } as const;
 
 export const OUTRUN_SCENES: Record<string, PlazaScene> = {
-  // The cover: flat out over the square, below the fountain.
+  // The cover: flat out over the grass below the pitch, no lights overhead.
   "outrun-run": {
     ...MIDDAY,
     seconds: 2.2,
@@ -38,16 +38,16 @@ export const OUTRUN_SCENES: Record<string, PlazaScene> = {
     dog: [600, 1450],
     people: [
       runner(
-        [1000, 1090],
+        [2020, 1270],
         [
           { at: -1.2, boba: true },
-          { at: -1, walk: [1800, 1090] },
-          { at: 0.7, dash: true },
+          { at: -1, walk: [2620, 1270] },
+          { at: 1.2, dash: true },
         ],
       ),
     ],
     look: {
-      watchedFrom: [1950, 900],
+      watchedFrom: [2280, 900],
       moves: [{ at: -2, on: ["runner"], off: [70, -40], zoom: 1.6 }],
     },
   },
@@ -70,7 +70,7 @@ export const OUTRUN_SCENES: Record<string, PlazaScene> = {
     look: {
       watchedFrom: [PLAZA_CAFE.x + 860, PLAZA_CAFE.y + 300],
       moves: [
-        { at: -3, on: [PLAZA_CAFE.x - 36, PLAZA_CAFE.y - 10], zoom: 1.38 },
+        { at: -3, on: [PLAZA_CAFE.x - 20, PLAZA_CAFE.y + 10], zoom: 1.18 },
       ],
     },
   },
@@ -94,6 +94,28 @@ export const OUTRUN_SCENES: Record<string, PlazaScene> = {
     look: {
       watchedFrom: [2280, 900],
       moves: [{ at: -20, on: [2378, 912], zoom: 1.36 }],
+    },
+  },
+  // To the end of the dock, and a look back.
+  "outrun-hide": {
+    ...MIDDAY,
+    noReeds: true,
+    seconds: 2.4,
+    warm: 1.6,
+    people: [
+      runner(
+        [1800, 1405],
+        [
+          { at: -1.6, boba: true },
+          { at: -1.5, walk: [1960, 1417] },
+          { at: -0.9, walk: [2040, 1417] },
+          { at: 0.6, walk: [1985, 1417] },
+        ],
+      ),
+    ],
+    look: {
+      watchedFrom: [2280, 1200],
+      moves: [{ at: -3, on: [2030, 1410], zoom: 1.7 }],
     },
   },
 };

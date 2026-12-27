@@ -127,6 +127,9 @@ export type PlazaScene = {
   teamRings?: true;
   /** No flock of birds happens to cross it. */
   clearSky?: true;
+  /** Without the reeds that stand on the grass by the dock: their stems end
+   *  flat above it (a fault of the art, told to the Plaza's session). */
+  noReeds?: true;
   /** The Plaza's corgi keeps out of the picture, here. */
   dog?: Place;
   /** The orb that falls here is gold (chance picks its colour too). */
