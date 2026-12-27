@@ -2,16 +2,45 @@
 
 Kịch bản do tài khoản 2 viết theo yêu cầu của owner (26/12/2026): phim phiêu
 lưu nhiều tập, khác cốt truyện trong game, có nhạc và thoại, kéo người mới
-vào trang tìm các tập còn lại. **Chờ owner duyệt trước khi làm.** Lời thoại
+vào trang tìm các tập còn lại. Owner đã chọn hướng;
+**tập 1 xong thì đưa owner duyệt trước khi làm tiếp.** Lời thoại
 trên phim là tiếng Anh; cột tiếng Việt là nghĩa để owner đọc.
 
 ## Phim kể về gì
 
-Ba đứa mở dịch vụ giao hàng tệ nhất thế giới. Một buổi sáng có cái hộp nằm
+Ba đứa mở dịch vụ giao hàng tệ nhất thế giới. Một đêm mưa, có cái hộp nằm
 trước cửa, dán chữ **DO NOT OPEN**, gửi tới "cánh cửa cuối cùng". Trên hộp có
 số **10**. Hôm sau số thành **9**. Và trong hộp có tiếng gõ.
 
 **Câu hỏi giữ người xem:** trong hộp có gì, về 0 thì chuyện gì xảy ra?
+
+**Giọng phim: kinh dị dễ thương pha hài, sườn là một bí ẩn** (owner duyệt
+26/12/2026: "Chỉnh theo hướng đó", sau khi xem số liệu: giới trẻ Mỹ mê nhất là
+hài và kinh dị, và muốn thấy tình bạn).
+
+- **Tập 1–5 rợn dần:** đêm, mưa, đèn chớp rồi tắt, bóng lạ sau lưng, tiếng gõ
+  mỗi tập một gần. Cứ căng khoảng 10 giây thì có một cú cười xả ra.
+- **Tập 6 lật:** thứ đáng sợ hóa ra là một bé tí nhút nhát.
+- **Tập 7–10 ấm và cảm động:** cái làm mình sợ lúc đầu giờ làm mình thương.
+- **Rợn chứ không ghê:** không máu, không xác, không mặt quỷ bật thẳng vào ống
+  kính, không ai bị hại. Đèn chớp mờ dần vào ra, dưới 3 lần một giây. Game dành
+  cho 13+.
+
+## Người xem làm thám tử
+
+Mỗi tập giấu **một manh mối thật**, dừng hình là thấy, không nhân vật nào nhắc
+tới. Cuối tập một dòng chữ nhỏ: "Did you see it?" ("Bạn thấy nó chưa?") để họ
+vào bình luận đoán. Mình không trả lời đúng sai cho tới tập 6.
+
+| Tập | Manh mối                                                             | Nghĩa thật (tập 6 mới lộ)        |
+| --- | -------------------------------------------------------------------- | -------------------------------- |
+| 1   | Nắp hộp nảy lên, hai chiếc lá lướt vào đám rêu của Mossloth          | Pip chui ra                      |
+| 2   | Dấu chân bé xíu trên bột, đi tới chân Mossloth thì **hết**           | Pip trèo lên lưng nó             |
+| 3   | Mất điện: bốn đứa ngồi quanh đốm lửa, trên tường có **năm** cái bóng | Cái bóng thứ năm có hai chiếc lá |
+| 4   | Sáng ra, trên đám rêu của Mossloth dính bụi phấn trắng               | Pip viết con số                  |
+| 5   | Hộp bị lấy đi rồi mà tiếng gõ vẫn còn                                | Pip chưa bao giờ ở trong đó      |
+
+## Khuôn phim
 
 | Khuôn     | Quyết định                                                          | Vì sao                                                                               |
 | --------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -35,13 +64,14 @@ Mỗi tập có một tướng khách mời, để người mới gặp dần c�
 
 ## Bí mật (người làm phim cần biết từ tập 1)
 
-1. **Hộp trống từ cuối tập 1.** Pip chui ra lúc Voltkit làm rơi hộp, rồi trốn
+1. **Hộp trống từ phút 1:25 của tập 1.** Pip chui ra lúc Voltkit làm rơi hộp, rồi trốn
    trong đám rêu trên lưng Mossloth.
 2. **Từ đó, cảnh nào có Mossloth là có Pip.** Hai chiếc lá, đôi khi một con
    mắt. Thấy được nếu tìm, không ai trong phim nhìn vào. Tập 6 nói ra, và
    người xem quay lại tua cả năm tập. **Sai một cảnh là hỏng trò này:** kiểm
    từng cảnh.
-3. **Hộp chỉ gõ khi Mossloth đứng gần**, vì Pip gõ từ bên ngoài.
+3. **Từ lúc đó, hộp chỉ gõ khi Mossloth đứng sát bên**, vì Pip gõ từ bên
+   ngoài. Con số chỉ đổi trong bóng tối, lúc không ai nhìn.
 4. **Pip tự viết con số**, mỗi đêm một lần, bằng phấn. Nó đếm số ngày cho
    mình đủ can đảm chào mọi người.
 5. **Nhãn còn một chữ nữa.** Con dấu "LOST PROPERTY" của Shadopus đè lên chữ
@@ -89,8 +119,8 @@ Tập 1–5 chỉ nghe như nhạc nền; tập 6 người xem nhận ra đó l�
 **Mở (0:00–0:02):** cận cái hộp trên sàn. Yên lặng. **CỘC.** Ba cái đầu bật lùi.
 **Bảng tên (0:02–0:03).**
 
-**0:03 · Treehouse, buổi sáng.** Bảng gỗ treo xiêu: "FAST DELIVERY". Voltkit đi
-tới đi lui trên bàn. Pyranda ôm bịch hạt dẻ. Mossloth ngồi yên.
+**0:03 · Treehouse, đêm mưa.** Một ngọn đèn vàng. Bảng gỗ treo xiêu, kẽo kẹt:
+"FAST DELIVERY". Voltkit đi tới đi lui trên bàn. Pyranda ôm bịch hạt dẻ. Mossloth ngồi yên.
 
 | Ai      | Lời                                   | Nghĩa                                          |
 | ------- | ------------------------------------- | ---------------------------------------------- |
@@ -99,9 +129,10 @@ tới đi lui trên bàn. Pyranda ôm bịch hạt dẻ. Mossloth ngồi yên.
 | Voltkit | You ate the sandwich.                 | Mày ăn cái bánh mì đó.                         |
 | Pyranda | …It was getting cold.                 | …Tại nó sắp nguội.                             |
 
-**0:20 · CỘC, ngoài cửa.** Voltkit lao ra, xù lông vì mừng. Không có ai. Chỉ có
-cái hộp gỗ buộc dây. Máy quay hạ xuống nhãn: **DO NOT OPEN**, một con dấu đỏ lem
-đè lên phía dưới, và số **10** viết phấn.
+**0:20 · CỘC, ngoài cửa.** Đèn chập chờn. Cả bọn nín thở nhìn cái tay nắm cửa
+**tự xoay từ từ**. Cửa kẽo kẹt mở… chỉ là gió. Không có ai. Mưa. Trên bậc thềm,
+cái hộp gỗ buộc dây. Chớp sáng lên một cái, thấy nhãn: **DO NOT OPEN**, một con
+dấu đỏ lem đè lên phía dưới, và số **10** viết phấn. Voltkit xù lông vì mừng.
 
 | Ai       | Lời                                         | Nghĩa                                           |
 | -------- | ------------------------------------------- | ----------------------------------------------- |
@@ -111,14 +142,16 @@ cái hộp gỗ buộc dây. Máy quay hạ xuống nhãn: **DO NOT OPEN**, mộ
 | Mossloth | …It knocked.                                | …Nó gõ đó.                                      |
 | Voltkit  | Nobody asked, buddy.                        | Có ai hỏi đâu bạn hiền.                         |
 
-**0:45 · Trong nhà.** Hộp giữa bàn. Ba đứa vây quanh. Nhạc tắt.
+**0:45 · Trong nhà.** Hộp giữa bàn. Ba đứa vây quanh. Nhạc tắt, chỉ còn mưa.
+Máy quay lại gần cái hộp, thật chậm.
 
 | Ai       | Lời                    | Nghĩa             |
 | -------- | ---------------------- | ----------------- |
 | Pyranda  | What did it say again? | Nó nói gì ấy nhỉ? |
 | Mossloth | …It. Knocked.          | …Nó. Gõ.          |
 
-**CỘC.** Pyranda biến mất vào đuôi mình. Voltkit dính trên trần nhà.
+**CỘC.** Đèn tắt phụt. Tối đen. Hai tiếng thét. Đốm lửa đuôi Pyranda sáng lên:
+nó đã chui trọn vào đuôi, Voltkit dính trên trần nhà, Mossloth chưa nhúc nhích.
 
 | Ai       | Lời                       | Nghĩa               |
 | -------- | ------------------------- | ------------------- |
@@ -136,7 +169,7 @@ cái hộp gỗ buộc dây. Máy quay hạ xuống nhãn: **DO NOT OPEN**, mộ
 | Pyranda | You've had your ear on it for five minutes.     | Mày áp tai vô nó năm phút rồi.                         |
 | Voltkit | Professionally.                                 | Áp một cách chuyên nghiệp.                             |
 
-**1:25 · Lên đường.** Voltkit đội hộp, dùng **Static Glide** lướt xuống dốc:
+**1:25 · Sáng hôm sau, lên đường.** Voltkit đội hộp, dùng **Static Glide** lướt xuống dốc:
 "Fastest delivery ever!" Pyranda chạy theo la "Wait!". Mossloth bước một bước.
 Voltkit ngoái lại khoe, vấp rễ cây. Hộp bay lên. Chậm lại. Cả ba nhìn theo.
 Mossloth dùng **Sloth Time**: hộp rơi chậm trong bong bóng, đáp nhẹ **ngay cạnh
@@ -163,8 +196,9 @@ Quay xuống hộp: **9**. Ba đứa nhìn nhau, không đứa nào cầm phấn
 | ------- | ------------------- | ------------------ |
 | Pyranda | It's counting down. | Nó đang đếm ngược. |
 
-Máy quay lùi thật xa. Trên cành cây, sau lưng tụi nó, **một con mắt mở ra trong
-vệt mực**. Đóng băng. Số 9. "PART 2 →"
+Im lặng. Máy quay lùi ra xa, qua rừng cây. Có thêm một hơi thở không phải của ba
+đứa. Trên cành cây sau lưng tụi nó, **một con mắt mở ra trong vệt mực**. Rồi một
+cánh tay. Rồi bảy cánh tay nữa. Đóng băng. Số 9. "Did you see it?" · "PART 2 →"
 
 ---
 
@@ -173,7 +207,9 @@ vệt mực**. Đóng băng. Số 9. "PART 2 →"
 **Mở:** cái hộp đang trượt trên băng bột về phía cửa lò đỏ rực. "NOT THAT DOOR!"
 ("KHÔNG PHẢI CỬA ĐÓ!"). **Bảng tên.**
 
-**0:03 · Bếp khổng lồ, bánh cao như nhà.** Ba đứa đứng trước dãy cửa tủ.
+**0:03 · Bếp khổng lồ sau giờ đóng cửa.** Bảng CLOSED đung đưa. Bánh cao như nhà,
+đổ bóng dài. Ba đứa rón rén qua dãy cửa tủ. Sau lưng tụi nó, đèn tắt **từng cái
+một**, mỗi lúc một gần.
 
 | Ai      | Lời                                             | Nghĩa                                        |
 | ------- | ----------------------------------------------- | -------------------------------------------- |
@@ -181,7 +217,9 @@ vệt mực**. Đóng băng. Số 9. "PART 2 →"
 | Pyranda | What happens at zero?                           | Về không thì sao?                            |
 | Voltkit | We'll be done by eight. Trust me.               | Tới tám là xong rồi. Tin tao.                |
 
-Cindrake hiện ra từ sau cái bánh, đội nồi, cầm muỗng.
+Cộp. Cộp. Cộp. Tiếng chặt. Trên tường hiện một cái bóng khổng lồ có sừng, giơ cao
+thứ gì đó. Pyranda nắm tay Voltkit, Voltkit nắm tay Mossloth. Cái bóng bước ra:
+**Cindrake**, cao ngang đầu gối cái bánh, đội nồi, cầm muỗng.
 
 | Ai       | Lời                                       | Nghĩa                                  |
 | -------- | ----------------------------------------- | -------------------------------------- |
@@ -189,7 +227,7 @@ Cindrake hiện ra từ sau cái bánh, đội nồi, cầm muỗng.
 | Voltkit  | Is this the last door?                    | Đây là cửa cuối cùng hả?               |
 | Cindrake | Last door on the left. Always. Now gimme. | Cửa cuối bên trái. Luôn luôn. Đưa đây. |
 
-**0:35 ·** Voltkit đưa cái rụp, cười toe: "Delivered!" ("Giao xong!"). Pyranda
+**0:35 ·** Hộp đang nằm cạnh Mossloth. Voltkit đưa cái rụp, cười toe: "Delivered!" ("Giao xong!"). Pyranda
 đếm cửa: tủ, tủ, tủ… cửa cuối bên trái là **cái lò**.
 
 | Ai       | Lời                                      | Nghĩa                        |
@@ -200,7 +238,8 @@ Cindrake hiện ra từ sau cái bánh, đội nồi, cầm muỗng.
 | Cindrake | …Angry butter.                           | …Bơ này khó tính.            |
 
 **0:55 · Rượt đuổi, 45 giây, đánh thật.** Cindrake ôm hộp chạy tới lò: không ai
-được phá công thức. Voltkit bắn **Spark Dart**, trúng bao bột: trắng xóa. Hai bếp
+được phá công thức. Voltkit bắn **Spark Dart**, trúng bao bột: trắng xóa
+cả sàn (manh mối: dấu chân bé xíu, hết ngay chân Mossloth). Hai bếp
 dưới sàn phun lửa (bẫy thật của sân), Voltkit nhảy qua cái đầu, **trúng cái
 sau, −14**, chạy tiếp với cái đuôi bốc khói. Cindrake thả hộp lên bàn trượt đầy
 bột, thẳng tới cửa lò. Mossloth nãy giờ mới đi được tới giữa bếp.
@@ -228,9 +267,10 @@ hộp văng ngược, rơi vào tay nó. Im lặng. Nó hé một mắt.
 | Cindrake | Dunno. The purple guy asked me the same thing. | Không biết. Cha tím tím cũng hỏi y vậy. |
 | Pyranda  | …What purple guy?                              | …Cha tím nào?                           |
 
-Cindrake chỉ muỗng ra sau lưng tụi nó. Trên tường bột trắng: **tám dấu tay**,
-còn ướt mực. Dấu cuối cùng nằm ngay chỗ cái hộp vừa để. Đóng băng. Số trên hộp
-tự nhòe… **8**. "PART 3 →"
+Cindrake chỉ muỗng ra sau lưng tụi nó. Trên tường bột trắng: **tám dấu tay**, còn
+ướt mực, dấu cuối cùng ngay chỗ cái hộp vừa để. Đèn bếp tắt nốt. Trong bóng tối có
+tiếng phấn viết: két… két… Đèn bật lại, không có ai. Trên hộp: **8**. Đóng băng.
+"Did you see it?" · "PART 3 →"
 
 ---
 
@@ -260,7 +300,9 @@ Cái đuôi nam châm quay. Khóa túi, xô, kính, bảng hiệu, rồi cái h�
 ngược về. Chạy nữa, giật về nữa, lần này trúng đường ray điện dưới sàn, −12.
 Pyranda rải **Hot Coals**, Coilemur nhảy lò cò mà không chịu buông. Hai con hệ
 điện phóng cùng lúc: cả khu phố **tắt đèn**. Tối om. Chỉ còn đuôi Pyranda cháy
-một đốm, và tiếng mưa. Trong bóng tối, giọng Coilemur nhỏ xíu:
+một đốm, và tiếng mưa. Đốm lửa hắt bóng lên tường: bốn đứa, **năm** cái bóng (manh
+mối, giữ đúng 1,5 giây, không ai nhìn). Có thứ gì ướt át trườn qua ống nước. Tụi nó
+xích lại gần nhau. Trong bóng tối, giọng Coilemur nhỏ xíu:
 
 | Ai       | Lời                                       | Nghĩa                                |
 | -------- | ----------------------------------------- | ------------------------------------ |
@@ -285,7 +327,9 @@ sau bồn nước vươn một xúc tu ra.
 | -------- | -------------------------------- | --------------------------------- |
 | Shadopus | That's mine. And so is that box. | Cái đó của tôi. Cái hộp cũng vậy. |
 
-Coilemur nắm huy hiệu lại, đuôi bắt đầu quay. Đóng băng. **7**. "PART 4 →"
+Coilemur nắm huy hiệu lại, đuôi bắt đầu quay. Đèn phố chớp một cái: trên mái nhà
+đối diện, cái bóng tám tay đã đứng sẵn, nhìn theo ba đứa. Đóng băng. **7**.
+"Did you see it?" · "PART 4 →"
 
 ---
 
@@ -296,7 +340,8 @@ con nào. Các mốc dưới đây thì giữ, vì cả mùa dựa vào đó.
 
 ### Tập 4: "THIN ICE" · số 7 · Frostbite Lake · Glacelle
 
-- **Mở:** cái hộp nứt băng, chìm một góc xuống hồ.
+- **Mở:** dưới lớp băng, ngay dưới chân tụi nó, một cái bóng tám tay bơi qua.
+- **Rợn:** sương đặc, hồ đêm kêu răng rắc. Cái hộp nứt băng, chìm một góc.
 - Glacelle đề nghị đóng băng luôn cái hộp: "Frozen things can't count." ("Đông
   cứng rồi thì khỏi đếm"). Voltkit đồng ý ngay. Pyranda không chịu, lần đầu tiên
   dám cãi: "What if it's cold in there?" ("Lỡ trong đó lạnh thì sao?")
@@ -304,10 +349,11 @@ con nào. Các mốc dưới đây thì giữ, vì cả mùa dựa vào đó.
   Mossloth trượt nguyên con, không động đậy, thắng.
 - Pyranda nướng ấm cái hộp cả đêm, kể cho nó nghe chuyện mình sợ gì.
 - **Kết:** nửa đêm, Pyranda ngủ. Nét phấn tự viết số 6 lên hộp. **Mình thấy viên
-  phấn chuyển động, không thấy ai cầm.**
+  phấn chuyển động, không thấy ai cầm.** Sáng ra, rêu trên lưng Mossloth dính phấn.
 
 ### Tập 5: "ECHO" · số 6 · Crystal Hollow · Shadopus
 
+- Tập rợn nhất mùa: gần như chỉ có tiếng động, bóng tối và những con mắt.
 - **Mở:** tối đen. Cộc. Cộc cộc. Rồi một tiếng gõ **trả lời từ phía sau**.
 - Hang vọng mọi thứ, chậm một nhịp. Mossloth gõ hai cái, hang vọng **ba** cái. Có
   đứa thứ tư trong hang.
@@ -326,7 +372,9 @@ con nào. Các mốc dưới đây thì giữ, vì cả mùa dựa vào đó.
 - Hộp rơi, vỡ khóa, mở ra. **Trống không.** Bụi. Dấu chân bé xíu.
 - "It's been empty the whole time." ("Nó trống từ đó tới giờ.") "Then who's been
   knocking?" ("Vậy nãy giờ ai gõ?")
-- Cộc. Cộc cộc. Cả bốn từ từ quay sang **Mossloth**. Đám rêu trên lưng nó mở mắt.
+- Cộc. Cộc cộc. Nhạc tắt, đèn Plaza chập chờn, cả bốn từ từ quay sang
+  **Mossloth**. Đám rêu trên lưng nó mở mắt. Căng tột độ… rồi "pip?". Bé tí, run
+  như cầy sấy, sợ tụi nó hơn tụi nó sợ nó. Phim đổi giọng từ đây.
 - **Kết, chữ trên màn hình:** "IT'S BEEN IN EVERY EPISODE. GO BACK AND LOOK."
   ("Nó có mặt trong mọi tập. Quay lại tìm đi.") Đây là tập kéo người xem về trang.
 
@@ -391,6 +439,7 @@ con nào. Các mốc dưới đây thì giữ, vì cả mùa dựa vào đó.
 4. Tập 2, 3, 4. Có đủ bốn tập mới bắt đầu đăng.
 
 Trước khi đưa owner: xem từ khung hình 0, phóng to; tắt tiếng xem vẫn hiểu; kiểm
-Pip có mặt đúng chỗ; con số trên hộp đúng tập; số sát thương trong phim đúng với
+Pip có mặt đúng chỗ; manh mối của tập dừng hình là thấy; có rợn mà không ghê, và có
+cười; con số trên hộp đúng tập; số sát thương trong phim đúng với
 game lúc đó; ai chưa biết game có muốn bấm sang tập sau không. Việc 2.0 và cốt
 truyện đi trước phim này.
