@@ -63,15 +63,22 @@ export interface SpireCourtView {
   kind: SpireFloorKind;
   /** The bare floor, no cover (a story stage: spire-court.ts). */
   open?: boolean;
+  /** A story stage's: no floor number in its middle (it is no floor). */
+  story?: boolean;
   /** A story stage's own court: other pictures, the same cover. */
   look?: StoryCourtId;
 }
 const atlasKey = (v: SpireCourtView) =>
-  `spire-court-${v.zone}-${v.floor}${v.open ? "-open" : ""}${v.look ? `-${v.look}` : ""}`;
+  `spire-court-${v.zone}-${v.floor}${v.open ? "-open" : ""}${v.look ? `-${v.look}` : ""}${v.story ? "-story" : ""}`;
 const skyKey = (v: SpireCourtView) => `spire-sky-${v.zone}-${v.floor}`;
 type Img = Phaser.GameObjects.Image;
 const ADD = 1;
 
+/** What a view shows of its floor's pieces. */
+const piecesOf = (v: SpireCourtView) =>
+  spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open).filter(
+    (p) => p.name !== "number" || !v.story,
+  );
 /** Paint a floor's sky and atlas now (cheap if they exist already). */
 export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
   // A story court brings its own (story/court/).
@@ -108,8 +115,7 @@ export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
   const key = atlasKey(v);
   if (!scene.textures.exists(key)) {
     const k = SPIRE_ATLAS_K;
-    const pieces = spireFloorPieces(v.zone, v.floor, v.kind, k, v.open);
-    const packed = packSpirePieces(pieces, k);
+    const packed = packSpirePieces(piecesOf(v), k);
     const canvas = document.createElement("canvas");
     canvas.width = packed.width;
     canvas.height = packed.height;
@@ -130,9 +136,7 @@ export function prewarmSpireCourt(
 }
 function pieceFrame(v: SpireCourtView, name: string) {
   // (World frames are recomputed from the art module: stable per floor.)
-  return spireFloorPieces(v.zone, v.floor, v.kind, SPIRE_ATLAS_K, v.open).find(
-    (p) => p.name === name,
-  );
+  return piecesOf(v).find((p) => p.name === name);
 }
 
 export class SpireCourtRig {
@@ -220,7 +224,7 @@ export class SpireCourtRig {
     if (!layout) return;
     // (The height's dusk is in the pieces' stone, painted; main.ts tints the
     // floor. Crystals and the number keep their own light: no tint here.)
-    if (!v.open) this.number = place("number", -9.8);
+    if (pieceFrame(v, "number")) this.number = place("number", -9.8);
     layout.blocks.forEach((o, i) => {
       const front = o.y + o.h;
       this.blocks.push({
@@ -309,8 +313,8 @@ export class SpireCourtRig {
 /**
  * The court a snapshot's climb is on (undefined: not a Spire room). Its
  * zone (its look: spireZoneTheme) is the snapshot's when it carries one,
- * else the floor's (floors 11-20: zone 2). A story stage may have a court of
- * its own (story/court/).
+ * else the floor's (floors 11-20: zone 2). A story stage borrows the floor
+ * without its number, or has a court of its own (story/court/).
  */
 export function spireCourtView(
   raid: { spire?: SpireCourtFloor & { zone?: number } } | undefined,
@@ -324,6 +328,7 @@ export function spireCourtView(
     floor: s.floor,
     kind: s.kind,
     ...(s.open ? { open: true } : {}),
+    ...(storyStage ? { story: true } : {}),
     ...(look ? { look } : {}),
   };
 }

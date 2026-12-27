@@ -57,6 +57,8 @@ export const story = {
   "story.hud.echoes.one": "{n} Echo left",
   "story.hud.echoes.other": "{n} Echoes left",
   "story.hud.beat": "Beat every Echo!",
+  "story.hud.escort.mortar": "Keep the mortar safe!",
+  "story.hud.escort.fawnfare": "Keep it safe!",
   "story.brief.label": "Stage briefing",
   "story.brief.waves.one":
     "One pack of Echoes: copies of the champions, whole kits included. Send them all packing.",

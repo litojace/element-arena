@@ -533,7 +533,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const laid =
       court && !raid ? kit.courtLayoutKey(court, layout ?? ARENAS[court]) : "";
     const id = spire
-      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spireCourt?.look ? `-${spireCourt.look}${spire.open ? "-open" : ""}` : ""}`
+      ? `spire-${spire.zone}-${spire.floor}-${spire.kind}${spire.story ? "-story" : ""}${spireCourt?.look ? `-${spireCourt.look}${spire.open ? "-open" : ""}` : ""}`
       : court
         ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;

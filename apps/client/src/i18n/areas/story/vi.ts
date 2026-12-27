@@ -37,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "Còn {n} Echo",
   "story.hud.echoes.other": "Còn {n} Echo",
   "story.hud.beat": "Hạ hết Echo!",
+  "story.hud.escort.mortar": "Bảo vệ cái cối nha!",
+  "story.hud.escort.fawnfare": "Che chở cho bé nha!",
   "story.brief.label": "Giới thiệu màn",
   "story.brief.waves.one":
     "Một nhóm Echo: bản sao của các tướng, đủ bộ chiêu luôn. Tiễn hết tụi nó về nhé.",

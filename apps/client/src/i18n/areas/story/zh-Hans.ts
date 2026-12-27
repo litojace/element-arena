@@ -37,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "还剩 {n} 个回响",
   "story.hud.echoes.other": "还剩 {n} 个回响",
   "story.hud.beat": "打倒所有回响！",
+  "story.hud.escort.mortar": "保护好石臼！",
+  "story.hud.escort.fawnfare": "保护好它！",
   "story.brief.label": "关卡简报",
   "story.brief.waves.one":
     "一波回响：英雄的紫色残影，技能一个不少。把它们全请走。",

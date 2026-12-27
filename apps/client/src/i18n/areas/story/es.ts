@@ -37,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "Queda {n} Eco",
   "story.hud.echoes.other": "Quedan {n} Ecos",
   "story.hud.beat": "¡Vence a todos los Ecos!",
+  "story.hud.escort.mortar": "¡Protege el mortero!",
+  "story.hud.escort.fawnfare": "¡Que no le pase nada!",
   "story.brief.label": "Info de la etapa",
   "story.brief.waves.one":
     "Un grupo de Ecos: copias de los luchadores, con todas sus habilidades. Mándalos a todos a casa.",

@@ -59,6 +59,15 @@ for (const reduced of [false, true])
     await expect
       .poll(async () => (await pieces(page)).map((p) => p.frame))
       .toEqual(["dreamMortar", "dreamMochi"]);
+    // It stands on the Spire's stone, not on a floor of the climb.
+    const stone = await page.evaluate(() =>
+      (window as any).__floorGame.scene
+        .getScenes(true)
+        .flatMap((s: any) => s.children.list.map((o: any) => o.name))
+        .filter((name: string) => name.startsWith("spire-")),
+    );
+    expect(stone).toContain("spire-stairs");
+    expect(stone, "no floor number under it").not.toContain("spire-number");
     const [tub, mochi] = await pieces(page);
     expect(tub.x).toBeCloseTo(800, 0);
     expect(tub.rotation).toBe(0);

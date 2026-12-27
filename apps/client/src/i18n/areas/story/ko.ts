@@ -37,6 +37,8 @@ const lines: Lines<typeof story> = {
   "story.hud.echoes.one": "남은 에코 {n}",
   "story.hud.echoes.other": "남은 에코 {n}",
   "story.hud.beat": "에코를 전부 쓰러뜨려요!",
+  "story.hud.escort.mortar": "절구를 지켜요!",
+  "story.hud.escort.fawnfare": "그 아이를 지켜요!",
   "story.brief.label": "스테이지 안내",
   "story.brief.waves.one":
     "에코 한 무리: 캐릭터의 복제본이라 스킬도 전부 써요. 모두 돌려보내요.",
