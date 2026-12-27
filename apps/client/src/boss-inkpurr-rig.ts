@@ -22,6 +22,7 @@ import {
   inkTurn,
   paintInkAtlas,
   type InkCue,
+  type InkPose,
   type Placement,
 } from "./boss-inkpurr";
 import { paintedInkAtlas } from "./boss-inkpurr-paint";
@@ -35,6 +36,7 @@ import type { Shown } from "./boss-redesign/inkpurr/runs";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { pageAtHand } from "./boss-redesign/page-at-hand";
 import { standIn } from "./boss-redesign/stand-in/silhouette";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
@@ -56,6 +58,10 @@ export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The real one in lantern light: the light it stands in, and its shadow's strength. */
   shadow?: { x: number; y: number };
   shadowAlpha?: number;
+  /** A pose set by hand over the battle's own (curled up, asleep). */
+  pose?: Partial<InkPose>;
+  /** Its size against the raid's (1). */
+  scale?: number;
 }
 
 type Sorted = Phaser.GameObjects.Image & {
@@ -112,6 +118,19 @@ export const prepaintAtlas = () => {
   if (page) keepPage(page);
   else keepPrepainted("gloomshade", inkAtlas);
 };
+/**
+ * The atlas made ready for a scene that has no loading screen of its own (a
+ * story comic): what it resolves to puts it in the scene.
+ */
+export async function readyAtlas() {
+  const page = designPage();
+  if (!page?.picture) prepaintAtlas();
+  const placePicture = await pageAtHand(page);
+  return (scene: Phaser.Scene) => {
+    placePicture(scene);
+    prewarmAtlas(scene);
+  };
+}
 /** The last battle's atlas if it's still in memory (a rematch), or a new one. */
 const inkAtlas = () => paintedInkAtlas() ?? paintInkAtlas();
 function atlas(scene: Phaser.Scene): {
@@ -173,6 +192,7 @@ export function paintInkpurr(
     cue: InkCue = { ...o, lavish: fxFor(scene).lavish },
     P = inkPose(cue);
   build?.temper?.settle(P, cue);
+  Object.assign(P, o.pose);
   let shadow: { dx: number; dy: number; alpha: number } | undefined;
   if (o.shadow) {
     const dx = o.x - o.shadow.x,
@@ -204,8 +224,9 @@ export function paintInkpurr(
   rig.root.setData("facing", turn.facing);
   rig.root.setData("view", placed.view);
   rig.root.setDepth(g.depth + 0.001).setAlpha(g.alpha * clamp(o.alpha));
-  rig.actor.setPosition(o.x, o.y);
-  rig.glows.setPosition(o.x, o.y);
+  const scale = o.scale ?? 1;
+  rig.actor.setPosition(o.x, o.y).setScale(scale);
+  rig.glows.setPosition(o.x, o.y).setScale(scale);
   const tint = o.dead
     ? 0xb9b4c4
     : o.hurt > 0.6

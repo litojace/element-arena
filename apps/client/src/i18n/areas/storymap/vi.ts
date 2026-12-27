@@ -34,7 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Chơi tiếp",
   "storymap.stages": "Các màn",
   "storymap.done": "Qua chương rồi nha. Đi săn mấy ngôi sao còn sót đi.",
-  "storymap.doneAll": "Qua chương, gom sạch sao luôn. Đỉnh nóc!",
+  "storymap.doneAll": "Qua chương, gom sạch sao luôn. Quá đỉnh!",
   "storymap.locked.after": "Qua chương {n} để mở",
   "storymap.locked.soon": "Sắp ra mắt",
   // A comic's last page: the chapter that comes next.
@@ -48,8 +48,8 @@ const lines: Lines<typeof storymap> = {
     "Chưa tải được sao của bạn. Bản đồ tạm thời chưa hiện sao.",
 
   "storymap.comic": "Truyện tranh",
-  "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Lấy bịch snack đi.",
-  "storymap.comic.next": "Rồi chuyện tiếp nè. Khỏi đánh, chỉ đọc thôi.",
+  "storymap.comic.line": "Mọi chuyện bắt đầu từ đây. Lấy đồ ăn vặt đi.",
+  "storymap.comic.next": "Chuyện tiếp theo nè. Khỏi đánh, chỉ đọc thôi.",
   "storymap.comic.read": "Đọc",
   "storymap.kind.duel": "Đấu 1v1",
   "storymap.kind.teams": "Đấu đội",
@@ -65,7 +65,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.encore.opens": "Đủ 3 sao mở Encore",
   "storymap.encore.won": "Encore · đã qua",
   "storymap.encore.line":
-    "Vẫn màn này mà khó hơn hẳn. Không có xu, chỉ có danh.",
+    "Vẫn màn này mà khó hơn hẳn. Không có xu, chỉ có vinh quang.",
   "storymap.reward": "Lần đầu qua màn",
   "storymap.reward.paid": "Lần đầu qua màn · đã nhận",
 
@@ -98,10 +98,10 @@ const lines: Lines<typeof storymap> = {
   "storymap.prize.howStage": "Qua {stage} lần đầu",
   "storymap.prize.howChest": "Gom đủ {n} sao trong chương này",
   "storymap.prize.yours": "Của bạn",
-  "storymap.prize.notYet": "Chưa phải của bạn",
+  "storymap.prize.notYet": "Bạn chưa có",
   "storymap.prize.only": "Chỗ khác có không",
   "storymap.prize.onlyLine":
     "Không đâu. Chỉ chế độ Cốt truyện có, cứ khoe thả ga.",
-  "storymap.prize.what": "Là gì",
+  "storymap.prize.what": "Đây là gì",
 };
 export default lines;

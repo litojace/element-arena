@@ -53,9 +53,9 @@ describe("the story's lines", () => {
 
   it("are the words the server sends (no line written out by hand)", () => {
     const folder = join(__dirname, "../../apps/server/src/story/keepers");
-    const files = readdirSync(folder).map((name) =>
-      readFileSync(join(folder, name), "utf8"),
-    );
+    const files = readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".ts"))
+      .map((name) => readFileSync(join(folder, name), "utf8"));
     // Every message a Keeper and its allies send comes from STORY_LINES.
     for (const server of files) {
       expect(server).not.toMatch(/message = ["`]/);
@@ -116,7 +116,7 @@ describe("a story room's names", () => {
     localizeStoryNames(s);
     expect(s.players.map((p) => [p.name, p.title])).toEqual([
       ["Tester", undefined],
-      ["Wombolder", "Đồng minh"],
+      ["Wombolder", "Đồng đội"],
       ["Echo Pangrove", "AI · Easy"],
       ["Echo Cindrake", undefined],
     ]);

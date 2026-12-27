@@ -29,9 +29,29 @@ export const AURA_LIFT = 3;
  * (the effects engine's switch, fx-engine.ts: High and Medium). Returns false
  * if the id is unknown.
  */
-export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
+export function drawCollectionAuraBase(
+  g: G,
+  id: string,
+  x: number,
+  y: number,
+  now: number,
+  reduced: boolean,
+  front?: G,
+  flat: number = WORLD_ART.groundY,
+  lift = AURA_LIFT,
+  lavish = true,
+) {
   const t = reduced ? 0 : now;
-  return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
+  return drawAura(id, {
+    back: g,
+    front: front ?? g,
+    x,
+    y,
+    t,
+    reduced,
+    flat,
+    lavish,
+  });
 }
 
 type Emit = (p: FxParticle) => void;
@@ -40,7 +60,13 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const RAINBOW = [0xff4f5a, 0xff9f43, 0xffe066, 0x5fdc7a, 0x4fb6ff, 0xa77bff];
 
 /** A one-off burst when the round greeting starts. Returns false if unknown. */
-function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) {
+function baseEntrance(
+  emit: Emit,
+  id: string,
+  x: number,
+  y: number,
+  sc: number,
+) {
   switch (id) {
     case "rainbow-entrance":
       // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
@@ -49,7 +75,18 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
       for (let i = 0; i < 12; i++) {
         const side = i % 2 ? 1 : -1,
           a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
-        emit({ x: x + side * 14 * sc, y: y - 8 * sc, vx: Math.cos(a) * rnd(120, 170), vy: Math.sin(a) * rnd(150, 210), life: rnd(0.8, 1.05), size: (i % 3 ? 2.6 : 3.6) * sc, color: RAINBOW[i % 6], shape: "star", drag: 1.6, spin: side * 3 });
+        emit({
+          x: x + side * 14 * sc,
+          y: y - 8 * sc,
+          vx: Math.cos(a) * rnd(120, 170),
+          vy: Math.sin(a) * rnd(150, 210),
+          life: rnd(0.8, 1.05),
+          size: (i % 3 ? 2.6 : 3.6) * sc,
+          color: RAINBOW[i % 6],
+          shape: "star",
+          drag: 1.6,
+          spin: side * 3,
+        });
       }
       return true;
   }
@@ -60,8 +97,33 @@ function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) 
  * An aura as every screen draws it. Each carries its rarity's richness itself:
  * nothing goes on top. Returns false if the id is unknown.
  */
-export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
-  if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;
+export function drawCollectionAura(
+  g: G,
+  id: string,
+  x: number,
+  y: number,
+  now: number,
+  reduced: boolean,
+  front?: G,
+  flat: number = WORLD_ART.groundY,
+  lift = AURA_LIFT,
+  lavish = true,
+) {
+  if (
+    !drawCollectionAuraBase(
+      g,
+      id,
+      x,
+      y,
+      now,
+      reduced,
+      front,
+      flat,
+      lift,
+      lavish,
+    )
+  )
+    return false;
   return true;
 }
 /**
@@ -69,7 +131,13 @@ export function drawCollectionAura(g: G, id: string, x: number, y: number, now: 
  * one that throws anything (Rainbow's stars). The rest are all drawn, and no
  * entrance shares a burst with another. Returns false if the id is unknown.
  */
-export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number) {
+export function playCollectionEntrance(
+  emit0: Emit,
+  id: string,
+  x: number,
+  y: number,
+  sc: number,
+) {
   if (id in SIGNATURE_ENTRANCES || id in RAID_DRAWN_ENTRANCES) return true;
   // A soft halo under each particle, unless it says otherwise.
   return baseEntrance((p) => emit0({ glow: true, ...p }), id, x, y, sc);
@@ -86,7 +154,12 @@ const ARCH = {
 };
 /** A cartoon cloud standing on the floor at (cx, cy), `s` its scale. */
 function cloud(g: G, cx: number, cy: number, s: number, alpha: number) {
-  g.fillStyle(0xbcc9ec, 0.85 * alpha).fillEllipse(cx, cy + 2 * s, 42 * s, 11 * s);
+  g.fillStyle(0xbcc9ec, 0.85 * alpha).fillEllipse(
+    cx,
+    cy + 2 * s,
+    42 * s,
+    11 * s,
+  );
   g.fillStyle(0xffffff, alpha)
     .fillCircle(cx - 11 * s, cy - 4 * s, 8 * s)
     .fillCircle(cx + 1 * s, cy - 10 * s, 11 * s)
@@ -110,9 +183,13 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
     tail = clamp01((t - ARCH.roll[0]) / (ARCH.roll[1] - ARCH.roll[0])) ** 2;
   const a0 = Math.PI * (1 + tail),
     a1 = Math.PI * (1 + head);
-  const at = (a: number, r: number) => ({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r });
+  const at = (a: number, r: number) => ({
+    x: x + Math.cos(a) * r,
+    y: y + Math.sin(a) * r,
+  });
   // Rolling up, its loose end narrows to a point; the other is in the cloud.
-  const drawn = (a: number) => mix(1, smoothstep(0, 0.6, a - a0), Math.min(1, tail * 12)),
+  const drawn = (a: number) =>
+      mix(1, smoothstep(0, 0.6, a - a0), Math.min(1, tail * 12)),
     stripe = (r: number, wide: number, tone: number, alpha: number) => {
       if (tail <= 0) {
         g.lineStyle(wide, tone, alpha).beginPath();
@@ -130,7 +207,9 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
     };
   if (a1 - a0 > 0.01) {
     // The bands, and a bright rim.
-    RAINBOW.forEach((c, i) => stripe(rOut - bw * (i + 0.5), bw + 0.8 * sc, c, 0.92));
+    RAINBOW.forEach((c, i) =>
+      stripe(rOut - bw * (i + 0.5), bw + 0.8 * sc, c, 0.92),
+    );
     stripe(rOut, 1.6 * sc, 0xffffff, 0.6);
     // The sheen: a band of light sweeping along the arch.
     const k = (t - ARCH.sheen[0]) / (ARCH.sheen[1] - ARCH.sheen[0]);
@@ -139,7 +218,13 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
       // Slices one in another, so it has no hard side.
       for (const half of [0.13, 0.1, 0.07, 0.04]) {
         g.lineStyle(bw * 6, 0xffffff, 0.13 * Math.sin(k * Math.PI)).beginPath();
-        g.arc(x, y, rMid, Math.max(a0, a - half), Math.min(a1, a + half)).strokePath();
+        g.arc(
+          x,
+          y,
+          rMid,
+          Math.max(a0, a - half),
+          Math.min(a1, a + half),
+        ).strokePath();
       }
     }
     // Stars twinkle on the bands while it stands.
@@ -167,20 +252,35 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
   if (landed > 0 && landed < 0.6) {
     const k = landed / 0.6,
       lx = x + rMid;
-    g.lineStyle(2.2 * sc, 0xffffff, 0.7 * (1 - k)).strokeEllipse(lx, y, 40 * sc * (0.4 + k), 12 * sc * (0.4 + k));
+    g.lineStyle(2.2 * sc, 0xffffff, 0.7 * (1 - k)).strokeEllipse(
+      lx,
+      y,
+      40 * sc * (0.4 + k),
+      12 * sc * (0.4 + k),
+    );
     for (let i = 0; i < 8; i++) {
       const a = -Math.PI * (0.2 + (i / 7) * 0.6),
         d = 36 * sc * easeOut(k);
-      sparkle(g, lx + Math.cos(a) * d, y - 8 * sc + Math.sin(a) * d * 0.9, (3.6 - k * 1.6) * sc, RAINBOW[i % 6], 1 - k * k);
+      sparkle(
+        g,
+        lx + Math.cos(a) * d,
+        y - 8 * sc + Math.sin(a) * d * 0.9,
+        (3.6 - k * 1.6) * sc,
+        RAINBOW[i % 6],
+        1 - k * k,
+      );
     }
   }
   // The clouds: the first pops up at once, the second as the arch lands;
   // they puff away at the end.
-  const gone = clamp01((t - ARCH.clouds[0]) / (ARCH.clouds[1] - ARCH.clouds[0]));
+  const gone = clamp01(
+    (t - ARCH.clouds[0]) / (ARCH.clouds[1] - ARCH.clouds[0]),
+  );
   const left = pop(clamp01(t / 0.18)),
     right = pop(clamp01((t - ARCH.grow * 0.8) / 0.18));
   if (left > 0) cloud(g, x - rMid, y, sc * left * (1 + gone * 0.3), 1 - gone);
-  if (t > ARCH.grow * 0.8) cloud(g, x + rMid, y, sc * right * (1 + gone * 0.3), 1 - gone);
+  if (t > ARCH.grow * 0.8)
+    cloud(g, x + rMid, y, sc * right * (1 + gone * 0.3), 1 - gone);
 }
 /**
  * Entrances that draw as well as burst (call each frame of the greeting with
@@ -190,7 +290,12 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
  * catalogue tile shows.
  */
 export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
-  "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
+  "rainbow-entrance": {
+    length: ARCH.clouds[1],
+    reach: { w: 256, h: 136, feet: 0.74 },
+    still: 0.55,
+    draw: drawRainbowArch,
+  },
   ...RAID_DRAWN_ENTRANCES,
   ...SIGNATURE_ENTRANCES,
 };
@@ -208,56 +313,71 @@ export const entranceReach = (id: string): EntranceReach =>
 export const victoryReach = (id: string): EntranceReach =>
   SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
 /** The moment a finale's catalogue tile shows, if it names its own. */
-export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
+export const victoryStill = (id: string): number | undefined =>
+  SIGNATURE_VICTORIES[id]?.still;
 /** How high a finale raises the winner's feet at `t`, in effect units. */
-export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
+export const victoryLift = (id: string, t: number): number =>
+  SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
 /**
  * The room what a look and its skin play as `action` takes round the fighter,
  * in entrance units: `half` its width to either side, `top` over the rig's
  * centre. A stage smaller than that zooms out. 0 for what fits the usual
  * frame.
  */
-export function sceneRoom(action: string, look: { entrance?: string | null; victory?: string | null }, skin?: string | null) {
+export function sceneRoom(
+  action: string,
+  look: { entrance?: string | null; victory?: string | null },
+  skin?: string | null,
+) {
   if (action !== "entrance" && action !== "victory") return { half: 0, top: 0 };
-  const worn = action === "entrance" ? DRAWN_ENTRANCES[look.entrance ?? ""] : SIGNATURE_VICTORIES[look.victory ?? ""],
-    reaches = [worn, ownScene(action, skin, look[action])].flatMap((scene) => (scene ? [scene.reach] : []));
+  const worn =
+      action === "entrance"
+        ? DRAWN_ENTRANCES[look.entrance ?? ""]
+        : SIGNATURE_VICTORIES[look.victory ?? ""],
+    reaches = [worn, ownScene(action, skin, look[action])].flatMap((scene) =>
+      scene ? [scene.reach] : [],
+    );
   return {
     half: Math.max(0, ...reaches.map(({ w }) => w / 2)),
     top: Math.max(0, ...reaches.map(({ h, feet }) => h * feet)),
   };
 }
 /** Whether a finale is a scene of its own, without the shared sparkles. */
-export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
+export const hasOwnFinale = (id: string | undefined | null) =>
+  !!id && id in SIGNATURE_VICTORIES;
 /** How long an entrance's or a victory's drawn scene takes (s); 0 for one of particles only. */
 export const sceneSeconds = (id: string | undefined | null) =>
   (DRAWN_ENTRANCES[id ?? ""] ?? SIGNATURE_VICTORIES[id ?? ""])?.length ?? 0;
 /** Draw an entrance's drawn part. False when it has none or has played. */
-export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G, flat?: number, plain = false) {
+export function drawCollectionEntrance(
+  under: G,
+  id: string,
+  x: number,
+  y: number,
+  sc: number,
+  t: number,
+  front?: G,
+  flat?: number,
+  plain = false,
+) {
   const drawn = DRAWN_ENTRANCES[id];
   if (!drawn || t < 0 || t > drawn.length) return false;
   drawn.draw(under, x, y, sc, t, front, flat, plain);
   return true;
 }
 /**
- * Victory finales (t seconds in): each a signature scene, all of it drawn on
+ * Draw a victory finale, `t` seconds in: a signature scene, all of it on
  * `under`, behind the champion, so it never covers its face. False if the id
- * is unknown. `_front`, `_emit` and `_chance` are accepted for the call shape
- * the other effects share, and never used. `flat`: how flat the ground is
- * seen, where the caller knows it. `plain`: Low graphics (the scene without
- * its extras).
+ * is unknown. `flat`: how flat the ground is seen, where the caller knows it.
+ * `plain`: Low graphics (the scene without its extras).
  */
 export function drawCollectionVictory(
-  _front: G,
   under: G,
-  _emit: Emit,
-  _chance: (rate: number, dt: number) => boolean,
   id: string,
   x: number,
   y: number,
   sc: number,
   t: number,
-  _dt: number,
-  _first: boolean,
   flat?: number,
   plain = false,
 ) {

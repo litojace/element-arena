@@ -15,6 +15,8 @@ export interface FigureAsk {
   pose: PoseOrder["pose"];
   /** Seconds into its pose (1: seated for good). */
   at?: number;
+  /** How brightly its lights burn (ComicActor.light). */
+  light?: number;
 }
 
 /** One painted pose: where the comic takes its body to be, and where the

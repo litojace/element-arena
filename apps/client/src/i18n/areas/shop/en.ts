@@ -785,7 +785,7 @@ export const shop = {
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
   "shop.skin.wombolder-mushroom-hollow.text":
     "A spotted toadstool cap; dashing drops leaves",
-  "shop.skin.wombolder-snowplough": "Snowplough",
+  "shop.skin.wombolder-snowplough": "Snowplow",
   "shop.skin.wombolder-snowplough.text":
     "A stout wool coat and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
