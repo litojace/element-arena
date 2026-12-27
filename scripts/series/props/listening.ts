@@ -16,7 +16,7 @@ import type { Studio } from "../engine/studio";
 /** Everything a head carries, but its ears: they are laid one by one. */
 const HEAD: readonly Part[] = ["head", "eyes", "ears", "flame"];
 const EARS: readonly Part[] = ["earFar"];
-/** The near arm lies over the lid's edge, before the cheek. */
+/** The near arm: over the lid's edge, but under the head. */
 const NEAR_ARM: readonly Part[] = ["armL"];
 const BODY: readonly Part[] = [
   ...["tail", "wings", "armR", "body", "scarf"],
@@ -89,12 +89,12 @@ export async function paintListening() {
       c.scale(s / 2, s / 2);
       put(c, pressed);
       c.restore();
+      figures.drawOnly(NEAR_ARM);
+      studio.drawCell(p);
       figures.drawOnly(EARS);
       layCell(studio, p, at, "left");
       figures.drawOnly(HEAD);
       layCell(studio, p, at);
-      figures.drawOnly(NEAR_ARM);
-      studio.drawCell(p);
       figures.drawAgain();
     },
   };

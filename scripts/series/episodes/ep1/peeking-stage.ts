@@ -10,11 +10,15 @@ import { PEEK } from "./peeking";
 const FEET = 612;
 /** The lid's top, where the ear lies on it. */
 const LID = { x: 607, y: 496 } as const;
+/** How far the body leans over to it, in radians. */
+const LEANS = 0.5;
 const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
-    x: 578,
-    y: 505,
+    // Bent over the lid: its neck comes out right behind the chin.
+    x: 587,
+    y: 519,
+    turn: LEANS,
     tall: tallAt(578),
     shadow: false,
     listens: {
@@ -50,9 +54,11 @@ function voltkit(t: number, speaks: Speaks): Acting {
     act(s) {
       // Its head stays on the lid, from first to last (`listens` above).
       s.p.body.y += 0.4 * Math.sin(t * 2.6);
-      s.spin(0.2);
       const says = effort(speaks, t, "voltkit");
-      s.p.armL.rotation = -0.45 + 0.22 * says * (1 - caught);
+      // Its shoulder is low on its chest, bent as it is; the paw is on the lid.
+      s.p.armL.x += 4;
+      s.p.armL.y += 3;
+      s.p.armL.rotation = -LEANS - 1.05 + 0.1 * says * (1 - caught);
       s.p.tail.rotation = 0.1 * Math.sin(t * 1.9);
       // "Don't peek": eyes shut with great dignity.
       const proud = ease(t, 7, 7.3) * (1 - ease(t, 8.8, 9.2));

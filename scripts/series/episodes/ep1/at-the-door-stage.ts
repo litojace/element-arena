@@ -102,6 +102,9 @@ const lightningAt = (t: number) => {
     : clamp(age / 0.1) * Math.exp(-Math.max(0, age - 0.25) * 2.6);
 };
 
+/** How much further the door drifts, as a share of its swing. */
+const DRIFTS = 0.12;
+
 export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
   script,
   open: (studio) =>
@@ -111,7 +114,11 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
       poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
       boxAt: () => ({ ...BOX, hop: 0, tip: 0, lid: 0 }),
       doorAt: (t) => ({
-        open: ease(t, ...AT_DOOR.opens),
+        // It drifts on while the box is looked at: with all three in the
+        // picture, no half of a knob is left at its edge.
+        open:
+          ease(t, ...AT_DOOR.opens) +
+          DRIFTS * ease(t, AT_DOOR.toBox, AT_DOOR.together),
         // Turned, let go of once the door swings, and back with a spring.
         knob:
           1.25 * ease(t, ...AT_DOOR.turns) * (1 - ease(t, ...AT_DOOR.lets)) -
