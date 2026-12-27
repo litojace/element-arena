@@ -272,6 +272,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
       const box = R(panel);
       // Lettered sound never covers a figure (its final pose's still), by
       // what is drawn: a spear or a crest makes its picture's corners empty.
+      // (So does the tilt of the word's own box: a little overlap is allowed.)
       // (A soft snore floats by its sleeper's head on purpose.)
       for (const sfx of panel.querySelectorAll(".sc-sound.is-loud"))
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
@@ -280,7 +281,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
           const under = drawnIn(fig, R(sfx));
           if (!under) continue;
           const { width: w, height: h } = under;
-          if (w > 4 && h > 4)
+          if (w > 8 && h > 8)
             out.push(
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
