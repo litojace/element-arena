@@ -120,9 +120,96 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
       ],
     },
   },
+  // The whole race, from its first frame (owner, 26 Dec: "giữ kịch bản cũ
+  // giữa terradon và thỏ"): side by side past the line, to the hurdle, where
+  // Terradon trips and Astrabun runs away.
+  "boba-race": {
+    clearSky: true,
+    seconds: 5.4,
+    warm: 0.4,
+    tod: 0.42,
+    seed: 3,
+    now: true,
+    you: "slow",
+    people: [
+      {
+        id: "fast",
+        character: "astrabun",
+        from: before(OUTSIDE, FULL, 1.6 + 0.4),
+        deeds: [
+          { at: -0.4, lap: OUTSIDE },
+          // Past the hurdle it cuts in, clear of the apple tree.
+          { at: 3.3, lap: 0.42 },
+        ],
+      },
+      {
+        id: "slow",
+        character: "terradon",
+        from: before(INSIDE, FULL, 1.6 + 0.4),
+        deeds: [
+          { at: -0.4, lap: INSIDE, trips: [0] },
+          { at: 3.3, walk: on(-21, INSIDE) },
+        ],
+      },
+    ],
+    look: {
+      watchedFrom: [1420, 700],
+      moves: [
+        { at: -1, on: ["slow", "fast"], zoom: 0.82 },
+        { at: 2, on: [802, 800], zoom: 0.92 },
+      ],
+    },
+  },
+  // The chase at the game's own speeds: Terradon starts 330 px behind,
+  // closes in for 3 s, they are level a moment, and it is over the line
+  // half a second first (4 s and 4.5 s).
+  "boba-chase": {
+    clearSky: true,
+    seconds: 7.2,
+    warm: 0.4,
+    tod: 0.42,
+    seed: 3,
+    now: true,
+    you: "slow",
+    bubbles: true,
+    people: [
+      {
+        id: "fast",
+        character: "astrabun",
+        from: before(OUTSIDE, FULL, 4.5 + 0.4),
+        deeds: [
+          { at: -0.4, lap: OUTSIDE },
+          { at: 4.5, walk: on(-79, OUTSIDE) },
+          { at: 5.5, emote: "👏" },
+        ],
+      },
+      {
+        id: "slow",
+        character: "terradon",
+        from: before(0.36, BOOSTED, 4 + 0.4),
+        deeds: [
+          { at: -0.4, boba: true },
+          { at: -0.4, lap: 0.36 },
+          { at: 4.05, walk: on(-60, 0.36) },
+          { at: 4.8, jump: true },
+        ],
+      },
+    ],
+    look: {
+      watchedFrom: [1420, 700],
+      moves: [
+        { at: -1, on: ["slow", "fast"], zoom: 0.72 },
+        { at: 2.3, on: ["slow", "fast"], off: [20, 0], zoom: 0.84 },
+        { at: 3.3, on: ["slow", "fast"], off: [70, -30], zoom: 0.84 },
+        // Low enough for the line of words over the TOP DASH sign.
+        { at: 3.95, on: [570, 684], zoom: 0.84 },
+      ],
+    },
+  },
   // The truck: up to the counter, a Volt Boba, the bolts, a hop, a cool
   // face, and off, back the way it came.
   "boba-truck": {
+    clearSky: true,
     seconds: 3.7,
     warm: 0.1,
     tod: 0.42,

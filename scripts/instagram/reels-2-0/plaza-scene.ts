@@ -9,6 +9,7 @@ import type {
   PlazaEmote,
   PlazaPairEmoteId,
 } from "../../../packages/shared/src/plaza";
+import type { MatchMove } from "./match-camera";
 import type { OrbPlan } from "./tools/orb-player";
 
 export type Place = [x: number, y: number];
@@ -67,6 +68,13 @@ export type PlazaScene = {
    * watches stands clear of it, left of `watchedFrom`. */
   look:
     | { over: Place }
+    /** A real match, wide (match-camera.ts). */
+    | {
+        ball: Place[];
+        match: MatchMove[];
+        y: number;
+        watchedFrom: Place;
+      }
     | { follow: Place; watchedFrom: Place }
     /** After the ball, this far from it, smoothly (Orb Ball). */
     | {
@@ -109,6 +117,8 @@ export type PlazaScene = {
   pitch?: true;
   /** Our people drawn where they are now, not a moment in the past. */
   now?: true;
+  /** No flock of birds happens to cross it. */
+  clearSky?: true;
   /** The Plaza's corgi keeps out of the picture, here. */
   dog?: Place;
   /** The orb that falls here is gold (chance picks its colour too). */
@@ -150,7 +160,8 @@ export function lookNext(
   rate = BALL_KEEP_UP,
 ): Place {
   if ("over" in look) return look.over;
-  if ("moves" in look) throw new Error("move-camera.ts looks for this one");
+  if ("match" in look || "moves" in look)
+    throw new Error("its own camera looks for this one");
   if ("ball" in look) {
     const want = [ball!.x + look.ball[0], ball!.y + look.ball[1]];
     return want.map((w, i) =>

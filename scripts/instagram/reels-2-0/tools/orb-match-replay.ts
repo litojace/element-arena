@@ -40,4 +40,5 @@ for (; ms <= till * 1000; ms += PLAZA_STEP_MS) {
   if (t * 30 >= frame + 1) path.push({ t, ...now }) && frame++;
 }
 console.log(`the same from its opening state: ${path.length} frames`);
-writeFileSync(file, JSON.stringify({ seed, from, till, open, path }));
+const ball = path.map((p) => p.ball.slice(0, 2).map(Math.round));
+writeFileSync(file, JSON.stringify({ seed, from, till, open, ball, path }));

@@ -47,6 +47,14 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 712,
     colour: token("--pz-act"),
   },
+  // A real match, from its first frame: a shot in the air.
+  "orb-match": {
+    film: "match-101976",
+    name: "Orb Ball",
+    line: ["Blue vs red.", "All bots, no humans."],
+    focus: 790,
+    colour: token("--pz-act"),
+  },
   // Neck and neck to the line, in the window's first second.
   "boba-tale": {
     film: "boba-nose",
@@ -84,6 +92,14 @@ export const OPENINGS: Record<string, Opening> = {
     line: ["A random fighter.", "Every round."],
     focus: 900,
     colour: token("--el-shadow"),
+  },
+  // The race itself, from its first frame.
+  "boba-race": {
+    film: "boba-race",
+    name: "Volt Boba",
+    line: ["Grab one free.", "Run 30% faster."],
+    focus: 850,
+    colour: token("--pz-act"),
   },
   // Free at the truck, and 1.3 times the Plaza's speed (PLAZA.boba).
   "boba-5jan": {

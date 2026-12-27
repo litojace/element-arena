@@ -3,6 +3,7 @@
  * a time: worked out here from where the Plaza has them, sent as the sticks
  * and buttons a player's phone would send.
  */
+import { MatchCamera } from "./match-camera";
 import { MoveCamera } from "./move-camera";
 import { OrbCamera } from "./orb-camera";
 import { OrbPlayer, type OrbPlan } from "./tools/orb-player";
@@ -214,6 +215,7 @@ export function director({
     camera =
       player &&
       "ball" in look &&
+      !("match" in look) &&
       new OrbCamera(
         player,
         look.closer ?? 1,
@@ -237,7 +239,11 @@ export function director({
   };
 
   const moving =
-    "moves" in look ? new MoveCamera(look.moves, look.enters) : null;
+    "moves" in look
+      ? new MoveCamera(look.moves, look.enters)
+      : "match" in look
+        ? new MatchCamera(look.ball, look.match, look.y)
+        : null;
 
   return {
     async frame(page: Page, t: number, dt: number) {

@@ -131,3 +131,43 @@ ORB_EDITS["orb-2jan-tale"] = {
   ],
   end: { colour: token("--pz-act"), seconds: 2.4 },
 };
+
+/** A real match of the pitch's own four, uncut (owner, 26 Dec: "Làm trận thật
+ *  giữa 4 bot đi, ko có người chơi"): orb-match-scenes.ts. Its words are a
+ *  commentator's, on the grass under the pitch. */
+const MATCH = "match-101976";
+ORB_EDITS["orb-match"] = {
+  // The goal (frame 594) on a downbeat.
+  song: { track: "pvp-alt", from: songFrom("pvp-alt", 16 * 4, 594) },
+  hits: [],
+  shots: [
+    {
+      film: "orb-match-opening-window",
+      from: 0,
+      seconds: OPENING_FRAMES / 30,
+      sound: PITCH_OVER_SONG,
+    },
+    {
+      film: MATCH,
+      from: OPENING_FRAMES / 30,
+      seconds: (660 - OPENING_FRAMES) / 30,
+      cut: true,
+      sound: PITCH_OVER_SONG,
+    },
+  ],
+  lines: (
+    [
+      ["2:2.", 2.5, 1.2],
+      ["SAVED!", 3.9, 1.6],
+      ["SO CLOSE!", 9.2, 1.7],
+      ["SAVED AGAIN!", 16.55, 1.5],
+    ] as const
+  ).map(([text, at, stays]) => ({
+    text,
+    on: [1, 1],
+    after: at - OPENING_FRAMES / 30,
+    stays,
+    top: 1464,
+  })),
+  end: { colour: token("--pz-act"), seconds: 2.4 },
+};

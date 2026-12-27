@@ -98,6 +98,13 @@ const FILMED: Patches = {
       "window.__plazaBubbles && drawPlazaBubble(g, b, ny - 26 - lift);",
       "the bubble over whoever plays an emote",
     ],
+    // Now and then a flock of birds crosses the Plaza: not over the board or
+    // the sign a film is about (scene.clearSky).
+    [
+      "if (!flock && Math.random() < dt * 0.04) {",
+      "if (!flock && !window.__clearSky && Math.random() < dt * 0.04) {",
+      "the flock of birds",
+    ],
     // The colours chance gives the shower's orbs (scene.gold).
     [
       "c: pick(ORB_COLORS)",
@@ -181,6 +188,8 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   const page = await context.newPage();
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await seeded(page, scene.seed);
+  if (scene.clearSky)
+    await page.addInitScript(() => ((window as any).__clearSky = true));
   await player(page);
   if (scene.me)
     await page.addInitScript(

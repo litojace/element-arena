@@ -86,3 +86,31 @@ BOBA_EDITS["boba-5jan-tale"] = {
   ],
   end: { colour: token("--pz-act"), seconds: 2.2 },
 };
+
+/** The same story, polished (owner, 26 Dec: "giữ kịch bản cũ giữa terradon và
+ *  thỏ ok ròi, trao chuốt kịch bản đó thôi"): the race opens in the title's
+ *  own window, and the chase is seen step by step. */
+const RACE = 156,
+  CHASE = 207,
+  FIRST = 120;
+BOBA_EDITS["boba-race"] = {
+  song: { track: "pvp", from: songFrom("pvp", 16 * 4, RACE + TRUCK + FIRST) },
+  hits: [],
+  shots: [
+    { film: "boba-race-opening-window", from: 0, seconds: TITLE / 30 },
+    {
+      film: "boba-race",
+      from: TITLE / 30,
+      seconds: (RACE - TITLE) / 30,
+      cut: true,
+    },
+    { film: "boba-truck", from: 0, seconds: TRUCK / 30, cut: true },
+    { film: "boba-chase", from: 0, seconds: CHASE / 30, cut: true },
+  ],
+  lines: [
+    { text: "TOO SLOW?", on: [1, 1], after: 1.1, stays: 1.6, top: 272 },
+    { text: "GRAB A BOBA.", on: [2, 2], after: 0.25, stays: 1.8, top: 272 },
+    { text: "TOO FAST.", on: [3, 3], after: 4.3, stays: 2.1, top: 280 },
+  ],
+  end: { colour: token("--pz-act"), seconds: 2.2 },
+};
