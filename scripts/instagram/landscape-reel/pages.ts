@@ -10,6 +10,12 @@ import { COVERED, MATCH, WIDE } from "./plan";
 
 const MODE = token("--mode-ffa");
 
+/** The wordmark `height` px high, with its hard shadow. Its picture's own box
+ * cuts the plate's lower corner, so it may draw past it. */
+const wordmark = (height: number, shadow: string) =>
+  `<style>[data-keep="wordmark"] svg { overflow:visible; }</style>
+   <div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(${shadow} 0 ${INK}99)">${WORDMARK}</div>`;
+
 /** The panel and the match's picture, WIDE in size. */
 const stage = (log: MatchLog) =>
   `<style>${PANEL_CSS}</style>
@@ -43,7 +49,7 @@ const phone = `<svg id="phone" viewBox="-60 -100 120 200" width="${PHONE.width *
 export const openingPage = (log: MatchLog, line: string[]) =>
   shell(
     `<div style="position:absolute;inset:0;overflow:hidden">${raysOn(MODE, 960)}</div>
-     <div class="top" style="position:absolute;left:0;right:0;top:272px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:120px;width:${(120 * 640) / 380}px;filter:drop-shadow(6px 7px 0 ${INK}99)">${WORDMARK}</div></div>
+     <div class="top" style="position:absolute;left:0;right:0;top:272px;display:flex;justify-content:center">${wordmark(120, "6px 7px")}</div>
      <div class="top" style="position:absolute;left:0;right:0;top:402px;text-align:center"><span data-keep="line" style="display:inline-block;transform:rotate(-2.2deg);${outlined(102)}">${line.join("<br>")}</span></div>
      <div id="window" style="position:absolute;overflow:hidden">${stage(log)}</div>
      <div class="low" style="position:absolute;left:0;right:0;top:1392px;height:196px;display:flex;align-items:center;justify-content:center;gap:34px"><div data-keep="phone">${phone}</div><span data-keep="turn" style="${outlined(84)}">Turn your phone</span></div>`,
@@ -54,11 +60,10 @@ export const openingPage = (log: MatchLog, line: string[]) =>
 export function endPage() {
   const middle =
     (COVERED.header.height + WIDE.width - COVERED.caption.height) / 2;
-  const mark = 440;
   return wideShell(
     `${raysOn(MODE, WIDE.height / 2, middle)}
      <div style="position:absolute;left:${middle}px;top:${WIDE.height / 2 + 16}px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center">
-       <div data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${WORDMARK}</div>
+       ${wordmark(440, "10px 12px")}
        <div data-keep="free" class="plate" style="margin-top:44px;background:${token("--gold")};transform:rotate(-1.6deg)"><div class="words" style="font-size:150px;line-height:1.2;padding:18px 84px 10px">Play free</div></div>
      </div>`,
   );
