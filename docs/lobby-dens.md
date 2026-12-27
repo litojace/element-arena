@@ -125,7 +125,7 @@ the server covers them:
   `wallShade` already are. Inside 0–1600 × 0–720 a den looks as before,
   and the picker's thumbnails still show only that box. Check a den with
   `PW_CHROMIUM=<chrome> npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
-  its guides, and the camera's views.
+  its guides; and as the Lobby shows it with `scripts/den-views/`.
 - **Nothing stands on the floor in front of the party** (owner, 4 Dec:
   "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
   sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
@@ -276,7 +276,7 @@ never paints one (8 Dec 2026).
   190 to 800 KB a den.
 - **After changing a den**, its painter or the brushes (`dens/`, `paint/`,
   `kit.ts`, `motion-layers.ts`, `paint-kit.ts`, `paint-build.ts`,
-  `scenery.ts`, `tree-roof/`): run the
+  `scenery.ts`, `tree-roof/`, `ceilings/`): run the
   script for every den and commit `lobby-dens/painted/` in the same PR.
   The script notes a hash of those files in `painted/inputs.json`, and
   `tests/unit/den-painted.test.ts` fails when they have changed since. The
@@ -463,31 +463,62 @@ and picked planks on squared beams over a thatch on round poles. It lives in
   in ink until the pictures load. `tests/unit/tree-roof.test.ts` holds the
   shared eye, the joints, the opening and the lights' hooks.
 
+## The ceilings
+
+The camera shows what is over the wall with a party, and on a tablet or a
+desktop even with two (up to y -193). The Snow Cabin, the Dojo, the Space
+Deck and the Beach hut had flat bands there (owner, 26 Dec: "check lại xem
+DEN thiếu chỗ gì thì vẽ thêm cho đủ"). Each has a painted one now, in
+`lobby-dens/ceilings/`, seen from the Treehouse roof's eye and drawn with its
+pen (`tree-roof/geometry.ts`, `tree-roof/timber.ts`):
+
+- **`geometry.ts` holds the numbers:** where each ceiling meets its wall and
+  its picture's rect. A den's drawing reads only this; the painters stay with
+  the script. A new ceiling: a row in `CEILING`, a painter
+  `ceilings/<den>.ts`, a `ceiling` layer in `paint/<den>.ts` and a
+  `paintSlot("ceiling", ceilingRect("<den>"))` in the drawing.
+- **What holds each up:** cabin, boards pegged to two round log crossbeams,
+  over the wall's top log; the chimney stands in front of that log and stops
+  at the boards. Dojo, a coffered ceiling: panels let in over square battens
+  that rest on the head beam. Space, hull plates between ribs and frames,
+  two dim light strips. Beach, thatch tied to thin battens over bamboo
+  rafters, each crossing lashed.
+- **Quiet under the top bar:** each darkens the nearer it comes.
+- The Clubhouse's and the Locker Room's walls simply run on up; the Rooftop
+  has its sky. `tests/unit/den-ceilings.test.ts` holds each picture to all the
+  camera can show.
+
 ## The camera
 
-With friends on the stage the fighters shrink to share it, and the room
-used to stay as it was behind them, so their feet came up to the wall's
-foot: Pal stood on the beanbag and Bo on the wainscot (owner, 6 Dec). Now
-the camera dollies back (`lobby-dens/camera.ts`):
+The middle of the den's rug lies under the middle of the party's feet,
+sideways and in depth, for one fighter as for four, on every screen (owner,
+26 Dec: "tướng luôn được canh đứng giữa tấm thảm giữa nhà"), and the camera
+dollies back as friends join, so the room shrinks with the fighters
+(owner, 6 Dec; `lobby-dens/camera.ts`):
 
-- **Alone** the den is drawn as before (xMidYMax slice).
-- **With friends** the drawing shrinks about the screen's bottom middle,
-  to 0.92, 0.85 and 0.8 for two, three and four, and rises so the
-  fighters' feet stand at y 600, on the rug, 140 in front of the wall and
-  100 in front of what stands at it. The room shrinks less than the
-  fighters (about 0.74 on a phone), so the far wall moves less than the
-  near party, as with a real camera. It never pulls back past what the den
-  draws: where the floor or a side would run out, it zooms out less.
+- **Each den names its floor's middle** (`lobby-dens/floors.ts`): the middle
+  of its `.den-rug`. A rug redrawn elsewhere says so there.
+- **How far back it stands:** the drawing at its own size alone, 0.92, 0.85
+  and 0.8 for two, three and four, on a tablet or a desktop. Alone on a phone, where the feet stand
+  high over the name plate, raising the rug to them would slide the wall's
+  top up behind the top bar: the camera stands back instead (to about 0.87
+  to 0.9, and 0.96 on a low desktop window), and a party's steps run from there to 0.8. The room shrinks less
+  than the fighters, so the far wall moves less than the near party, as with
+  a real camera. It never pulls back past what the den draws: where the
+  floor or a side would run out, it zooms out less.
+- **How near the middle:** within 3 drawing units on every screen tested
+  (about 2 px on a phone); offsets are whole pixels.
 - **The move** is one CSS transform on the drawing (`lobby-dens.css`), 620
   ms on the glide's ease-out, while the fighters glide to their places
-  (420 ms): the room settles just after them. Reduce motion and Low
-  graphics snap, as the glide does. Pets and the entrance stand in the
-  fighters' places, so on the same floor.
-- **What it costs:** `lobby-screen.ts` measures the middle fighter's shadow
-  once when the party changes size or the window does (`aimCamera`,
-  through offsets, so a glide still running doesn't count), never per
-  frame, never in a battle or while the Lobby is hidden. Nothing in the
-  drawing restyles but the dojo's petals: only its own transform changes.
+  (420 ms): the room settles just after them. Only a party's change glides
+  (`.is-gliding`); opening the Lobby, turning the phone, another den or
+  another fighter aims at once. Reduce motion and Low graphics always snap.
+  Pets and the entrance stand in the fighters' places, so on the same floor.
+- **What it costs:** `lobby-screen.ts` measures the fighters' shadows once
+  when the party, the window or the stage changes size (`aimCamera`, through
+  offsets, so a glide still running doesn't count), never per frame, never
+  in a battle or while the Lobby is hidden. Nothing in the drawing restyles
+  but the dojo's petals: only its own transform changes.
 - **What the stage shows** (`denView` in `camera.ts`): with the camera,
   the stage's size gives the part of the drawing it shows, its left edge,
   width and top edge in drawing units (a party of four on a desktop shows
@@ -500,9 +531,12 @@ the camera dollies back (`lobby-dens/camera.ts`):
   (owner, 9 Dec: "rơi từ trên cùng của den xuống ... account for when the
   lobby is extended because of 4 people"). Measured with the camera, alone
   too; until then, a phone's view alone.
-- `tests/unit/den-camera.test.ts` holds the numbers (feet on the floor,
-  never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` the
-  Lobby at four sizes with one to four friends, and every den with four.
+- `tests/unit/den-camera.test.ts` holds the numbers (the rug under the feet,
+  never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` every
+  den at 14 sizes with one to four fighters, the glide and the snaps.
+- `scripts/den-views/` takes pictures of the real Lobby at those sizes, with
+  what it measured (`DENS`, `SIZES`, `PARTY`; `WHOLE=1` for the whole
+  drawings): look at them after changing a den or the camera.
 
 ## Moving pieces, composited
 
