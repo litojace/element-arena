@@ -40,7 +40,14 @@ export const ROSTER_REEL: Reel = opened(
       },
     ],
     lines: [
-      { text: "3% health.", on: [0, 0], after: ROUND.sliver + 0.1, stays: 1.4 },
+      // On the bare floor under her: over her stands the water tower.
+      {
+        text: "3% health.",
+        top: 1390,
+        on: [0, 0],
+        after: ROUND.sliver + 0.1,
+        stays: 1.4,
+      },
       // Once the last hit's number has risen past it.
       { text: "Still here.", on: [0, 0], after: ROUND.outs[2].at + 0.6 },
       { text: "Pick yours.", on: [1, 1] },

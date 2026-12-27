@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { track } from "../../scripts/instagram/reels-2-0/camera";
-import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { inPicture, track } from "../../scripts/instagram/reels-2-0/camera";
+import { FPS, PART } from "../../scripts/instagram/reels-2-0/plan";
 
 const WARM = 40;
 const camera = {
@@ -31,4 +31,25 @@ it("sets off and stops softly", () => {
   const jolts = speed.slice(1).map((v, i) => Math.abs(v - speed[i]));
   // A bare corner would take up its whole speed in one frame.
   expect(Math.max(...jolts)).toBeLessThan((100 / FPS) * 0.2);
+});
+
+it("leaves the first it keeps room to swing, where a stretch asks for it", () => {
+  // Her opponent stands to her left: her own side is the picture's edge.
+  const me = { id: "me", x: 1000, y: 500, alive: true },
+    other = { id: "p3", x: 850, y: 450, alive: true };
+  const room = (reach?: number) => {
+    const camera = {
+      closest: 540,
+      widest: 720,
+      keeps: [{ from: 0, who: ["me", "p3"] as [string, string], reach }],
+    };
+    const still = track(
+      { camera, warm: 0 },
+      Array.from({ length: 3 * FPS }, () => [me, other]),
+    )[FPS];
+    const wide = ((720 / still.z) * PART.width) / PART.height;
+    return (1 - inPicture(me, still, camera).x) * wide;
+  };
+  expect(room()).toBeLessThan(100);
+  expect(room(135)).toBeGreaterThanOrEqual(135);
 });

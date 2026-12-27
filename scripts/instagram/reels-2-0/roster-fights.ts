@@ -23,14 +23,19 @@ export const ROUND = {
   lance: 8.67,
 } as const;
 
-/** Whom the bunny is dealing with, from then on. In the opening's window both
- * are whole, and then the bunny alone: it is the bunny's story. */
+/** Whom the bunny is dealing with, from then on: one at a time, so that both can be
+ * read on a phone. The bird fires in from outside the picture, and comes into it
+ * for its shot at the fruit and for the last duel. In the opening's window both are
+ * whole, and then the bunny alone: it is the bunny's story. */
 const KEEPS: Keep[] = [
   { from: -OPENS, who: ["me", "p4"], closest: 700 },
   { from: -1, who: ["me"] },
-  { from: 1.7, who: ["me", "p4", "p2"] },
-  { from: 3.7, who: ["me", "p4", "p3"] },
-  { from: 5.7, who: ["me", "p4"] },
+  { from: 1.9, who: ["me", "p2"] },
+  { from: 3, who: ["me", "p2", "p4"] },
+  { from: 3.6, who: ["me", "p3"], closest: 640, reach: 190 },
+  { from: 4.8, who: ["me", "p3"], closest: 620 },
+  { from: 5.6, who: ["me"] },
+  { from: 7.1, who: ["me", "p4"] },
   { from: 9.3, who: ["me"] },
 ];
 
@@ -57,7 +62,7 @@ const LAST_STANDING: Scene = {
   plates: 1.7,
   camera: {
     closest: 540,
-    widest: 920,
+    widest: 720,
     keeps: KEEPS.map((keep) => ({ ...keep, from: keep.from + OPENS })),
   },
 };

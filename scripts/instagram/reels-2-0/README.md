@@ -199,8 +199,9 @@ The last seconds of a real round between four of the game's bots, each for itsel
 (`roster-fights.ts`, `round.ts`): nobody is placed or told what to do. A search
 through thousands of rounds found it (`tools/last-standing-search.ts`); its seed
 plays it again to the hair, and a test holds the film to it. Only the camera is
-ours: it always has the bunny in it, and as many of those the bunny deals with as fit
-(`camera.keeps`). The film sees the round as the bunny's player would: its plate is
+ours: it always has the bunny in it, with the one the bunny deals with then
+(`camera.keeps`), so that both can be read on a phone; the bird fires in from outside.
+Where a swing goes past the picture's edge, the bunny is given room for it (`reach`). The film sees the round as the bunny's player would: its plate is
 the player's own. After the win nothing hangs in the air: a round that is over
 stands still in the game, shots and all. The last knock-out falls on a new part of the
 song; nothing else in a real round waits for a beat.

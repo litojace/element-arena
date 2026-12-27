@@ -82,10 +82,13 @@ function keeping(
   warm: number,
 ): Shot[] {
   const wanted = where.map((now, f) => {
-    const { who, closest = nearest } =
-      keeps.filter(({ from }) => from <= (f - warm) / FPS).at(-1) ?? keeps[0];
+    const {
+      who,
+      closest = nearest,
+      reach = KEPT.side,
+    } = keeps.filter(({ from }) => from <= (f - warm) / FPS).at(-1) ?? keeps[0];
     const at = who.map((seat) => now.find((s) => s.id === seat)!);
-    const x = side(at, "x", KEPT.side, KEPT.side),
+    const x = side(at, "x", KEPT.side, KEPT.side, reach),
       y = side(at, "y", KEPT.top, KEPT.bottom);
     const high = Math.min(
       widest,
@@ -114,11 +117,19 @@ function keeping(
   });
 }
 
-/** One way across those it keeps: how long they are with their room, and the
- * middle of a view of `sees` that holds them, or at least its first one. */
-function side(at: Spot[], k: "x" | "y", before: number, after: number) {
-  const from = Math.min(...at.map((s) => s[k])) - before,
-    to = Math.max(...at.map((s) => s[k])) + after,
+/** One way across those it keeps: how long they are with their room (`reach`
+ * beside the first), and the middle of a view of `sees` that holds them, or at
+ * least its first one. */
+function side(
+  at: Spot[],
+  k: "x" | "y",
+  before: number,
+  after: number,
+  reach = 0,
+) {
+  const [first] = at,
+    from = Math.min(...at.map((s) => s[k] - before), first[k] - reach),
+    to = Math.max(...at.map((s) => s[k] + after), first[k] + reach),
     [least, most] = LEADS[k];
   return {
     long: to - from,

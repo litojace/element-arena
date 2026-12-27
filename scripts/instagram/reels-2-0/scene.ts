@@ -20,6 +20,8 @@ export type Keep = {
   who: [first: string, ...others: string[]];
   /** The world height it shows at the closest; else the scene's own. */
   closest?: number;
+  /** Room beside the first of them (world units): how far its swing reaches. */
+  reach?: number;
 };
 
 export type Scene = {
