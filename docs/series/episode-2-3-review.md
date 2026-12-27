@@ -6,6 +6,9 @@ only what should change. **Must** = a hole, a wrong word or a rule broken.
 **Better** = worth taking. Spoken lines can still change: nothing of 2 and 3 is
 recorded.
 
+Corrected the same afternoon after a second pass over the full text (episode 2 point 5;
+episode 3 points 1, 4 and 10).
+
 ## Both episodes
 
 1. **Must: arms.** The owner, 27 Dec: arms natural, never stretched. Wherever
@@ -43,12 +46,13 @@ oven. It's called baking!` / _Bơ thì bỏ lò. Người ta gọi là nướng 
    → At 0:38 its door hangs open, fire rolling inside; the blast at the end of the chase
    slams it and puts the fire out. So the window at the end is dark for a reason, and
    the eye behind it has a place to be.
-5. **The chase needs a map.** "Cuối bếp" is where Pyranda stands and also where the
-   box must not go. → Say it once, at the head of the scene: one long table; the
-   **oven at its right end**; **Pyranda at its left end**; Mossloth on the floor
-   halfway, one step further in each pan. Cindrake lands at the left end, beside
-   Pyranda, and shoves the box to the right. Pyranda throws over everybody to the
-   right; the blast sends box and Voltkit back left, into Pyranda's arms.
+5. **The chase needs a map.** The script never says where the oven is from
+   Pyranda. → Say it once, at the head of the scene: one long table; the **oven at its
+   right end**; **Pyranda alone at its left end**; Mossloth on the floor halfway, one
+   step further in each pan. Cindrake lands at the middle of the table and shoves the box
+   to the right. Pyranda throws over everybody to the right; the blast sends box and
+   Voltkit back left, the box into Pyranda's paws (the chestnut bag is on the table
+   by then: both paws must be free). Mossloth then has half a table to walk to 1:46.
 6. **The clue needs Mossloth close.** The chestnut rolls to rest about two steps from
    Mossloth's feet; write it in. The prints show one way only, because flour was still
    falling on the way out. Leaves visible in that shot.
@@ -88,12 +92,12 @@ the shut oven, flour on the floor, flour sack, wooden spoon, cakes, the ink prin
 
 **Must**
 
-1. **The fifth shadow can't be where the note puts it.** All four sit round the
-   ember; Pip "near the ember" would stand in front of their eyes. → Pip has climbed
-   on the **AC unit behind Mossloth**. The light comes from below, so its shadow
-   falls high and thin on the wall, apart from Mossloth's. The picture frames only the
-   wall with the shadows and the tops of their backs; Pip itself stays out of it. The
-   four are easy to tell: two round ears, two tall ears, a ringed tail, a lump of moss.
+1. **The fifth shadow needs a place for Pip.** The note puts it "near the ember", where
+   four pairs of eyes are; behind Mossloth its shadow would be lost in Mossloth's. →
+   Pip has climbed on an **AC unit to one side**, a clear line from the ember, above and
+   behind everybody's eyes. Being nearer the wall, its shadow is **thin and high up, but
+   smaller** than the others: change "cao" to "đứng cao trên tường". The two leaves must
+   read at 300 px. The picture frames the wall; Pip stays out of it, as the script says.
 2. **"Fast delivery. Faster visits."** A fast visit is one that ends soon: to somebody
    nobody stays with, that hurts. → Pay off "Five minutes":
    `VOLTKIT: Next time… ten minutes.` / _Lần sau… mười phút._
@@ -101,9 +105,10 @@ the shut oven, flour on the floor, flour sack, wooden spoon, cakes, the ink prin
 3. **Voltkit fires Static Lance at a lonely, smiling host.** → It aims at the
    **wire**, to cut it; the wire carries it to the tail, the tail to the sign, and the
    city goes dark. Same bang, and Voltkit stays likeable.
-4. **"I'm not holding you", then Live Wire on purpose.** In the game Coilemur casts it.
-   → The wire jumps out of the tail **by itself** when somebody leaves; Coilemur looks
-   as surprised as Voltkit, then delighted. Then the line stays true.
+4. **"I'm not holding you", and then a wire that holds.** The script doesn't say whether
+   Coilemur casts Live Wire. → Say it: the wire jumps out of the tail **by itself** when
+   somebody leaves; Coilemur looks as surprised as Voltkit, then delighted. Then the line
+   stays true.
 5. **Where are the other two while Voltkit runs?** It looks as if Voltkit leaves them.
    → Before run 1 Pyranda is already at the stairs waving "come on", and Mossloth is
    on the way to the elevator. Pyranda comes back for the Hot Coals.
@@ -120,8 +125,9 @@ the shut oven, flour on the floor, flour sack, wooden spoon, cakes, the ink prin
    "…Long blink." works without sound as well.
 9. The 7 in the frozen last picture will be a dot. Show it large in the elevator, on
    the box in Voltkit's arms, as the doors close.
-10. Voltkit's goggles are metal; the "hands on the goggles" note is good. Make it one
-    clear little gag: they lift, it slaps them down.
+10. The note has Voltkit's two paws on the goggles whenever the tail pulls, but in those
+    shots both arms hold the box. → One paw slaps the goggles down once, as one clear gag;
+    after that they stay put.
 
 **If it runs long:** the second run (cocoa) goes first; the towel and the party hat
 are enough to see it grow. Cold open and "You're back!" stay.
