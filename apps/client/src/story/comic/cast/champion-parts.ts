@@ -3,7 +3,7 @@ import type { SizedPart } from "../../../animation/part-sheet";
 import { facingsOf, type PoseOrder } from "../comic-actors";
 import type { Facing } from "../comic-types";
 import { isGuest } from "./index";
-import { championAssets, facingAssets } from "./champion";
+import { championAssets, faceAssets, facingAssets } from "./champion";
 
 /** The way every champion's rig faces as it is made (animation/rig.ts). */
 const MADE_FACING: readonly Facing[] = ["down"];
@@ -26,7 +26,8 @@ export function championParts(
   const add = (o: PoseOrder, facings: readonly Facing[], scale: number) => {
     if (isGuest(o.who)) return;
     const own = championAssets(o.who, o);
-    for (const asset of facingAssets(own, o.who, new Set(facings)))
+    const seen = facingAssets(own, o.who, new Set(facings));
+    for (const asset of [...seen, ...faceAssets(o.who, o)])
       if (!parts.has(asset.key)) parts.set(asset.key, { asset, scale });
   };
   for (const o of unique) add(o, facingsOf(o), sizes.get(o.who)!);

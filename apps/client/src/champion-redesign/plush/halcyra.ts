@@ -303,6 +303,7 @@ const onWing = (at: readonly [number, number], turn: number) => ({
 });
 
 export const halcyraPolished: Redesign = {
+  overBrow: "always",
   palette: {
     light: "#eaf1ff",
     mid: "#5c86fa",

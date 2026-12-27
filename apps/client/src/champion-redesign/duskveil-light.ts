@@ -1,6 +1,7 @@
 import { mixHex } from "../champion-markings";
 import type { Palette } from "../creature-palette";
 import { airLight, dot, flat, line, path, type definitions } from "./kit";
+import { isStoryMood } from "../art/story-faces";
 import type { RedesignContext } from "./registry";
 
 /** Duskveil's two lights: its lantern, and its eyes in the dark. */
@@ -80,7 +81,8 @@ export const litEye = (k: Kit, ctx: RedesignContext, x: number) => {
   const { feeling, lidded, mood, palette: p } = ctx;
   const light = () => {
     if (mood === "normal") return pupil(x, ctx);
-    if (mood === "focus") return lidded(pupil(x, ctx), x, 8.4, 11, p.glow);
+    if (mood === "focus" || isStoryMood(mood))
+      return lidded(pupil(x, ctx), x, 8.4, 11, p.glow);
     return feeling(x, 9, 10, p.glow);
   };
   return (
