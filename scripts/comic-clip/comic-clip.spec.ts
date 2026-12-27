@@ -10,7 +10,10 @@
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
  * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question, whose own page the first never shows; FFMPEG=<path>.
+ * each question, whose own page the first never shows; FFMPEG=<path>;
+ * BEFORE=<module.ts> BEFORE_WITH=<file.json> runs the module's `before(id,
+ * json)` in the page first, for a trial that films the comic timed or cut
+ * another way (scripts/story-voices).
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
@@ -20,7 +23,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +43,11 @@ const FPS = 30;
 const STEP = 1000 / FPS;
 /** Which answer it picks, from 1. */
 const REPLY = Number(process.env.REPLY ?? 1);
+/** What a trial does to the comic before it opens, and what it is told. */
+const BEFORE = process.env.BEFORE && resolve(process.env.BEFORE);
+const BEFORE_WITH =
+  process.env.BEFORE_WITH &&
+  JSON.parse(readFileSync(process.env.BEFORE_WITH, "utf8"));
 /** A comic longer than this is stuck. */
 const MOST_FRAMES = 180 * FPS;
 /** How long a page that asks waits, its replies up, before one is
@@ -68,6 +76,17 @@ async function step(page: Page, frame: number) {
   await page.clock.runFor(ms);
   await call(page, "stepAnimations", ms);
 }
+
+/** Which page is on, and how much of each of its lines shows, 0 to 1. */
+const wordsShown = (page: Page) =>
+  page.evaluate(() => {
+    const on = document.querySelector<HTMLElement>(".sc-page.is-current");
+    const words = on?.querySelectorAll<HTMLElement>(".sc-bubble, .sc-caption");
+    return {
+      page: on?.dataset.page,
+      shown: [...(words ?? [])].map((w) => +getComputedStyle(w).opacity),
+    };
+  });
 
 /** The comic open at its first frame, on the stepped clock. */
 async function openStepped(page: Page, id: string) {
@@ -130,6 +149,13 @@ for (const id of COMICS)
       await openLobby(page);
       await page.evaluate(() => document.fonts.ready);
       await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+      const told =
+        BEFORE &&
+        (await page.evaluate(
+          async ({ from, id, told }) =>
+            (await import(/* @vite-ignore */ from)).before(id, told),
+          { from: `/@fs${BEFORE}`, id, told: BEFORE_WITH },
+        ));
       await openStepped(page, id);
 
       const from = await page.evaluate(() => performance.now());
@@ -138,11 +164,13 @@ for (const id of COMICS)
       const box = STRIP
         ? await page.locator(".sc-pages").boundingBox()
         : undefined;
+      const words: Awaited<ReturnType<typeof wordsShown>>[] = [];
       let shots = 0;
       let asked = 0;
       let frame = 0;
       for (; frame < MOST_FRAMES; frame++) {
         await call(page, "stepAnimations", 0);
+        words.push(await wordsShown(page));
         if (frame % every === 0)
           await page.screenshot({
             path: join(frames, `${String(shots++).padStart(4, "0")}.jpg`),
@@ -182,6 +210,11 @@ for (const id of COMICS)
         encodeClip(frames, `${name}.mp4`, sound);
         // What plays when, to check against the frames.
         writeFileSync(`${name}-sounds.json`, JSON.stringify(sound.heard));
+        // Which words show in each frame, to time a voice by.
+        writeFileSync(
+          `${name}-words.json`,
+          JSON.stringify({ fps: FPS, told, words }),
+        );
       }
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();

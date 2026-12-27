@@ -1,0 +1,270 @@
+{
+  "voices": {
+    "cragmuff": {
+      "stock": "bm_lewis",
+      "pitch": -1,
+      "mouth": 0.9,
+      "breath": 0.12,
+      "warmth": 0.5,
+      "tremble": {
+        "hz": 23,
+        "by": 0.22
+      }
+    },
+    "wombolder": {
+      "stock": "am_eric",
+      "pitch": 3,
+      "mouth": 1.12,
+      "breath": 0.05,
+      "warmth": -1,
+      "tremble": {
+        "hz": 11,
+        "by": 0.1
+      }
+    },
+    "terradon": {
+      "stock": "bm_george",
+      "pitch": -1,
+      "mouth": 0.97,
+      "breath": 0.3,
+      "warmth": 0,
+      "tremble": {
+        "hz": 5.2,
+        "by": 0.35
+      }
+    },
+    "narrator": {
+      "stock": "bf_emma",
+      "pitch": 0,
+      "mouth": 1
+    }
+  },
+  "lines": {
+    "humsWrong": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.humsWrong",
+      "text": "The Hum is out of tune. It shakes the whole mountain.",
+      "parts": [
+        {
+          "say": "ðə hˈʌm ɪz ˈWt əv tjˈuːn. ɪt ʃˈAks ðə hˈQl mˈWntɪn.",
+          "speed": 1,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    },
+    "outOfTune": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.outOfTune",
+      "text": "A mountain can't be out of tune. So I held it still.",
+      "parts": [
+        {
+          "say": "ɐ mˈWntɪn kˈɑːnt bi ˈWt əv tjˈuːn. sˌQ ˌI hˈɛld ɪt stˈɪl.",
+          "speed": 1,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    },
+    "keptAway": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.keptAway",
+      "text": "Rocks fall near me. So I chased you all away.",
+      "parts": [
+        {
+          "say": "ɹˈɒks fˈɔːl nˈɪə mˌiː. sˌQ ˌI ʧˈAst juː ˈɔːl əwˈA.",
+          "speed": 0.95,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    },
+    "withYourFace": {
+      "who": "wombolder",
+      "key": "story.ch1.goodWhile.withYourFace",
+      "text": "So you've been holding up a whole mountain. Alone. With your face.",
+      "parts": [
+        {
+          "say": "sˌO juv bɪn hˈOldɪŋ ˈʌp ɐ hˈOl mˈWntᵊn.",
+          "speed": 0.95,
+          "from": 0,
+          "of": 1,
+          "rest": 0.38
+        },
+        {
+          "say": "əlˈOn.",
+          "speed": 0.8,
+          "from": 0,
+          "of": 1,
+          "loud": 0.9,
+          "rest": 0.42
+        },
+        {
+          "say": "wɪð jʊɹ fˈAs.",
+          "speed": 0.85,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "hmph": {
+      "who": "cragmuff",
+      "key": "story.ch1.hmph",
+      "text": "…Hmph.",
+      "parts": [
+        {
+          "say": "wˌɒt ɐ nˈIs bˈɒks. hˈʌmf.",
+          "speed": 0.9,
+          "from": 1,
+          "of": 2,
+          "stretch": 1.4
+        }
+      ]
+    },
+    "whyNot": {
+      "who": "wombolder",
+      "key": "story.ch1.goodWhile.whyNot",
+      "text": "Why didn't you ask for help?",
+      "parts": [
+        {
+          "say": "wˌI dˈɪdᵊnt ju ˈæsk fɔɹ hˈɛlp?",
+          "speed": 0.9,
+          "from": 0,
+          "of": 1,
+          "bend": [
+            [0, 0],
+            [0.7, 0],
+            [1, 4]
+          ]
+        }
+      ]
+    },
+    "doesntAsk": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.doesntAsk",
+      "text": "A mountain doesn't ask.",
+      "parts": [
+        {
+          "say": "ɐ mˈWntɪn dˈʌzᵊnt ˈɑːsk.",
+          "speed": 0.9,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    },
+    "meNeither": {
+      "who": "wombolder",
+      "key": "story.ch1.goodWhile.meNeither",
+      "text": "…Yeah. Me neither.",
+      "parts": [
+        {
+          "say": "jˈɛə.",
+          "speed": 0.8,
+          "from": 0,
+          "of": 1,
+          "loud": 0.85,
+          "rest": 0.35
+        },
+        {
+          "say": "mˈi nˈiðəɹ.",
+          "speed": 0.8,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "thenDont": {
+      "who": "terradon",
+      "key": "story.ch1.goodWhile.thenDont",
+      "text": "Then don't ask. We're only sitting down. Right here, on the wobbly bit.",
+      "parts": [
+        {
+          "say": "ðˈɛn dˈQnt ˈɑːsk. wɪə ˈQnli sˈɪtɪŋ dˈWn. ɹˈIt hˈɪə, ɒn ðə wˈɒbəli bˈɪt.",
+          "speed": 1,
+          "from": 0,
+          "of": 3,
+          "stretch": 1.08
+        }
+      ]
+    },
+    "while": {
+      "who": "narrator",
+      "key": "story.ch1.goodWhile.while",
+      "text": "Nobody said anything for a while. It was a good while.",
+      "parts": [
+        {
+          "say": "nˈQbədi sˈɛd ˈɛnɪθɪŋ fɔːɹ ɐ wˈIl. ɪt wɒz ɐ ɡˈʊd wˈIl.",
+          "speed": 0.92,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    },
+    "horns": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.horns",
+      "text": "…They drew my horns too small.",
+      "parts": [
+        {
+          "say": "ðA dɹˈuː mI hˈɔːnz tˈuː smˈɔːl.",
+          "speed": 0.9,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "cast-cragmuff": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.neverMe",
+      "text": "I thought it was my fault. It's not me. It was never me.",
+      "parts": [
+        {
+          "say": "ˌI θˈɔːt ɪt wɒz mI fˈɔːlt. ɪts nˈɒt mˌiː. ɪt wɒz nˈɛvə mˌiː.",
+          "speed": 0.95,
+          "from": 0,
+          "of": 3
+        }
+      ]
+    },
+    "cast-wombolder": {
+      "who": "wombolder",
+      "key": "story.ch1.rump.charm",
+      "text": "That thing has my rump and none of my charm.",
+      "parts": [
+        {
+          "say": "ðˈæt θˈɪŋ hæz mI ɹˈʌmp ænd nˈʌn ʌv mˈI ʧˈɑɹm.",
+          "speed": 0.95,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "cast-terradon": {
+      "who": "terradon",
+      "key": "story.ch1.askWhy.ask",
+      "text": "Little one, you keep asking how to get in. Ask why it won't come out.",
+      "parts": [
+        {
+          "say": "lˈɪtᵊl wˈʌn, juː kˈiːp ˈɑːskɪŋ hˈW tə ɡɛt ˈɪn. ˈɑːsk wˈI ɪt wˈQnt kˈʌm ˈWt.",
+          "speed": 1,
+          "from": 0,
+          "of": 2,
+          "stretch": 1.08
+        }
+      ]
+    },
+    "cast-narrator": {
+      "who": "narrator",
+      "key": "story.ch1.opening.blocked",
+      "text": "But a rock is blocking the road. And the rock is snoring.",
+      "parts": [
+        {
+          "say": "bˌʌt ɐ ɹˈɒk ɪz blˈɒkɪŋ ðə ɹˈQd. ænd ðə ɹˈɒk ɪz snˈɔːɹɪŋ.",
+          "speed": 0.95,
+          "from": 0,
+          "of": 2
+        }
+      ]
+    }
+  }
+}
