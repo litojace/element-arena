@@ -162,10 +162,11 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
   },
   // The chase at the game's own speeds: Terradon starts 330 px behind,
   // closes in for 3 s, they are level a moment, and it is over the line
-  // half a second first (4 s and 4.5 s).
+  // half a second first (4 s and 4.5 s). Astrabun can't believe it (owner,
+  // 27 Dec: "cho con thỏ vẻ mặt ngạc nhiên vì rùa thắng mình"), then claps.
   "boba-chase": {
     clearSky: true,
-    seconds: 7.2,
+    seconds: 8.3,
     warm: 0.4,
     tod: 0.42,
     seed: 3,
@@ -179,8 +180,9 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         from: before(OUTSIDE, FULL, 4.5 + 0.4),
         deeds: [
           { at: -0.4, lap: OUTSIDE },
-          { at: 4.5, walk: on(-69, OUTSIDE) },
-          { at: 5.5, emote: "👏" },
+          { at: 4.5, walk: on(-62, OUTSIDE) },
+          { at: 5.2, gasp: 1.5 },
+          { at: 6.75, emote: "👏" },
         ],
       },
       {
@@ -190,8 +192,8 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         deeds: [
           { at: -0.4, boba: true },
           { at: -0.4, lap: 0.36 },
-          { at: 4.05, walk: on(-51, 0.36) },
-          { at: 4.8, jump: true },
+          { at: 4.05, walk: on(-44, 0.36) },
+          { at: 4.7, jump: true },
         ],
       },
     ],
@@ -203,8 +205,10 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
         { at: 3.2, on: ["slow", "fast"], off: [90, 60], zoom: 0.84 },
         // First along, clear of the lap board, then up.
         { at: 3.65, on: [588, 785], zoom: 0.84 },
-        // Low enough for the line of words over the TOP DASH sign.
-        { at: 4.05, on: [590, 676], zoom: 0.84 },
+        { at: 4.05, on: [620, 690], zoom: 0.9 },
+        // In on her face.
+        { at: 4.5, on: [700, 700], zoom: 1.25 },
+        { at: 5.05, on: [737, 674], zoom: 1.88 },
       ],
     },
   },

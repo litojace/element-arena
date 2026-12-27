@@ -36,6 +36,8 @@ export type Deed = { at: number } & (
   | { emote: PlazaEmote }
   | { pair: PlazaPairEmoteId; with: string }
   | { gift: "golden" | "rainbow" }
+  /** Stands and gasps for so many seconds (gasp.ts; Astrabun only). */
+  | { gasp: number }
   /** Drinks a Volt Boba: the Plaza's own boost, and its burst of bolts. */
   | { boba: true }
 );

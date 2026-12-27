@@ -91,7 +91,7 @@ BOBA_EDITS["boba-5jan-tale"] = {
  *  thỏ ok ròi, trao chuốt kịch bản đó thôi"): the race opens in the title's
  *  own window, and the chase is seen step by step. */
 const RACE = 156,
-  CHASE = 207,
+  CHASE = 243,
   FIRST = 120;
 BOBA_EDITS["boba-race"] = {
   song: { track: "pvp", from: songFrom("pvp", 16 * 4, RACE + TRUCK + FIRST) },
@@ -110,7 +110,7 @@ BOBA_EDITS["boba-race"] = {
   lines: [
     { text: "TOO SLOW?", on: [1, 1], after: 1.1, stays: 1.6, top: 272 },
     { text: "GRAB A BOBA.", on: [2, 2], after: 0.25, stays: 1.8, top: 272 },
-    { text: "TOO FAST.", on: [3, 3], after: 4.55, stays: 2, top: 272 },
+    { text: "TOO FAST.", on: [3, 3], after: 6.6, top: 272 },
   ],
   end: { colour: token("--pz-act"), seconds: 2.2 },
 };

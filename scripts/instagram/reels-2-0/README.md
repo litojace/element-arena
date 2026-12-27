@@ -166,3 +166,10 @@ where the ball will go), the words and the score on top (the board is out of
 the picture), and the thin ring in the side's color under each of the four
 (`teamRings`), since their kits don't read on a phone. The flock of birds
 that now and then crosses the Plaza is kept away (`clearSky`).
+
+## Astrabun's surprise
+
+The game's champions have no surprised face, and the owner wanted one when the
+tortoise beats Astrabun (27 Dec). `gasp.ts` draws it on her own 2.0 head, in
+her own colors: it is **ours, for the film**, never seen in the game. A deed
+`{ gasp: seconds }` plays it, in the front view, on the Plaza's own rig.

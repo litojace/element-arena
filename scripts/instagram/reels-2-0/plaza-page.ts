@@ -10,6 +10,7 @@ import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE, PART } from "./plan";
+import { GASP, gaspFace } from "./gasp";
 import type { MatchState, Place, PlazaScene, Visitor } from "./plaza-scene";
 
 /** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
@@ -46,8 +47,8 @@ const FILMED: Patches = {
     ],
     // ...and looking the way they go now, not a network trip ago.
     [
-      "drawnFace(b.shown, b.face,",
-      "drawnFace(b.shown, window.__plazaFace?.(b.id) ?? b.face,",
+      "move?.turned ? -b.face : b.face",
+      "(move?.turned ? -1 : 1) * (window.__plazaFace?.(b.id) ?? b.face)",
       "the side our champions look to",
     ],
     // ...and the ball and the bots where they are then too, not a network trip
@@ -98,6 +99,18 @@ const FILMED: Patches = {
       "window.__plazaBubbles && drawPlazaBubble(g, b, ny - 26 - lift);",
       "the bubble over whoever plays an emote",
     ],
+    // (Its rig is asked for the first time an emote plays: painted by then.)
+    [
+      "const rig = b.rig;",
+      'if (window.__gasp?.[b.id]?.till > Date.now()) b.view = "down"; const rig = b.rig || (window.__plazaNow && b.character === "astrabun" ? (b.rig = plazaRig(b.character, b.skin, "down", true)) : b.rig);',
+      "the rig of whoever gasps",
+    ],
+    // Who gasps, since when (window.__gasp, plaza-direct.ts).
+    [
+      "let m, age, left;",
+      `let m, age, left; const gasp = window.__gasp?.[b.id]; if (gasp && gasp.till > Date.now()) { b.pose = rigEmote(rig, ${JSON.stringify(GASP)}, (Date.now() - gasp.at) / 1000, (gasp.till - Date.now()) / 1000, { calm: reduced, out: b.pose, face: b.face }); return { pose: b.pose, step: 0, turned: false }; }`,
+      "a gasp",
+    ],
     // Now and then a flock of birds crosses the Plaza: not over the board or
     // the sign a film is about (scene.clearSky).
     [
@@ -120,8 +133,8 @@ const FILMED: Patches = {
     ["(progress?.board ?? [])", "[]", "the week's board"],
     // Whose screen it is (scene.you): the gold ring, and a buff's.
     [
-      "drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });",
-      "drawGroundMarks(g, b, { me: window.__plazaYou != null && b.id === window.__plazaYou, buff: b.buff, time });",
+      "{ me: !!b.me && !photo, buff: b.buff, time }",
+      "{ me: window.__plazaYou != null && b.id === window.__plazaYou, buff: b.buff, time }",
       "the ring under whose screen it is",
     ],
     // The bolts that burst from whoever drinks, on their own screen.
@@ -137,6 +150,37 @@ const FILMED: Patches = {
       "const FULL_FX_NEAREST = 40;",
       "how many walk on their legs",
     ],
+  ],
+  // A champion's surprise (gasp.ts): the face, baked with the emotes' own...
+  "plaza/plaza-emote-moves.ts": [
+    [
+      'EMOTE_MOODS = ["normal", "happy", "focus"]',
+      'EMOTE_MOODS = ["normal", "happy", "focus", "hurt"]',
+      "the faces baked for emotes",
+    ],
+  ],
+  "creature-design.ts": [
+    [
+      "if (layers.head) layers.head = settleMouths(",
+      `if (mood === "hurt" && id === "astrabun" && dir === "down") layers.eyes = ${JSON.stringify(gaspFace(-3.4))}; if (layers.head) layers.head = settleMouths(`,
+      "Astrabun's surprised face",
+    ],
+  ],
+  // (The served code calls the inner `parts` parts2.)
+  // ...with room for its brows and its open mouth in the eyes' picture...
+  "plaza/plaza-rig-paint.ts": [
+    [
+      `if (name === "eyes") {
+      for (const mood of moods) {`,
+      `if (name === "eyes") {
+      if (id === "astrabun" && view === "down") Object.assign(parts2[0], { bx: 48, by: 50, bw: 104, bh: 84 });
+      for (const mood of moods) {`,
+      "the room for a gasp",
+    ],
+  ],
+  // ...and a film may come nearer than the game: its pictures twice as fine.
+  "plaza/plaza-sprite.ts": [
+    ["return ratio > 1.25 ? 2 : 1;", "return 4;", "how fine a rig is painted"],
   ],
   // Whose side each of the pitch's four is on, for a film seen on a phone
   // (scene.teamRings): your own ring's shape, in the goals' colors.
