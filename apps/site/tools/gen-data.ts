@@ -235,11 +235,6 @@ const SLOT_NAMES: Record<string, string> = {
   frame: "Portrait frame",
   colours: "Colours for every fighter",
 };
-/** What a loop plays, for its description (the fitting room's showcase). */
-const PLAYS: Record<string, string> = {
-  mythical: "casting its ultimate at Stage III",
-  legendary: "playing its victory",
-};
 /** The pause and play switch every stage carries (site.js). */
 const MOTION_BUTTON = `<button type="button" class="motion" data-motion-toggle aria-label="Pause motion"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>`;
 const piecesOf = (list: [string, string][], noteFor?: (id: string) => string) =>
@@ -262,7 +257,8 @@ const piecesOf = (list: [string, string][], noteFor?: (id: string) => string) =>
         : item.rarity === "legendary" && skin
           ? "Comes with its own entrance and victory."
           : "Every fighter can wear it.";
-    const plays = skin ? (PLAYS[item.rarity] ?? "") : "playing on Voltkit";
+    // What its loop plays (scripts/site-clips/skin-clips.ts), for its description.
+    const plays = skin ? "playing its victory" : "playing on Voltkit";
     return { pic, id, item, kind, set, note: noteFor?.(id) ?? note, plays };
   });
 type Piece = ReturnType<typeof piecesOf>[number];
@@ -276,7 +272,7 @@ const spotsOf = (pieces: Piece[]) =>
       ) => `<article class="spot r-${x.item.rarity}" id="spot-${x.pic}" role="tabpanel" aria-labelledby="pick-shop-${x.pic}"${i ? " hidden" : ""}>
   <div class="stage">
     <span class="stage-rays" aria-hidden="true"></span>
-    <video muted loop playsinline preload="none" poster="img/skins/${x.id}.webp" width="720" height="720" aria-label="${esc(x.item.name)} in the game's fitting room${x.plays ? `, ${x.plays}` : ""}"><source src="media/skins/${x.id}.mp4" type="video/mp4" /></video>
+    <video muted loop playsinline preload="none" poster="img/skins/${x.id}.webp" width="720" height="720" aria-label="${esc(x.item.name)} in the game's fitting room, ${x.plays}"><source src="media/skins/${x.id}.mp4" type="video/mp4" /></video>
     <span class="stage-sparks" aria-hidden="true"></span>
     <span class="stage-slash" aria-hidden="true"></span>
     ${MOTION_BUTTON}
