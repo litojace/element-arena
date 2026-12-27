@@ -4,7 +4,11 @@
  * painted in no time.)
  */
 
+import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
+
 interface KeeperArt {
+  /** Its raid id: a boss drawn in its 2.0 design needs none of this. */
+  boss: RaidBossId;
   /** Where its rig looks for it (boss-prepaint.ts). */
   key: string;
   /** Its rig's file, in apps/client/src. */
@@ -15,9 +19,16 @@ interface KeeperArt {
 
 export const KEEPER_ART = {
   cragmuff: {
+    boss: "grumblecrag",
     key: "grumblecrag:story",
     rig: "boss-cragmuff-rig",
     paint: ["prepaintAtlas", "story"],
+  },
+  tidelotl: {
+    boss: "tidewyrm",
+    key: "tidewyrm:1",
+    rig: "boss-tidelotl-rig",
+    paint: ["prepaintAtlas"],
   },
 } satisfies Record<string, KeeperArt>;
 

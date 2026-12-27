@@ -5,8 +5,11 @@ export class RigImage {
   rotation = 0;
   scaleX = 1;
   scaleY = 1;
+  flipX = false;
   alpha = 1;
   texture = { key: "" };
+  /** Battle's textures: one pixel per art unit (rig-textures.ts). */
+  frame = { source: { resolution: 1 } };
   setRotation(value: number) {
     this.rotation = value;
     return this;
@@ -28,6 +31,10 @@ export class RigImage {
     this.texture.key = key;
     return this;
   }
+  setFlipX(value: boolean) {
+    this.flipX = value;
+    return this;
+  }
   setOrigin() {
     return this;
   }
@@ -45,6 +52,9 @@ export class RigImage {
     return this;
   }
   add() {
+    return this;
+  }
+  moveTo() {
     return this;
   }
 }

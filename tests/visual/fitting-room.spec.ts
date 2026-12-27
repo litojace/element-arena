@@ -248,7 +248,7 @@ for (const size of [SIZES[0], SIZES[3]])
     });
     try {
       const page = await context.newPage();
-      await shopServer(page, { balance: 2340, cost: 1200 });
+      await shopServer(page, { balance: 2340, cost: 1360 });
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
       await page.click("#account-coins");
@@ -258,10 +258,10 @@ for (const size of [SIZES[0], SIZES[3]])
       const modal = page.locator(".ui-modal");
       // The item, its price (and the full one), your coins and coins after.
       await expect(modal).toContainText("Blue Flame");
-      await expect(modal.locator("dd").nth(0)).toContainText("1,500");
-      await expect(modal.locator("dd").nth(0)).toContainText("1,200");
+      await expect(modal.locator("dd").nth(0)).toContainText("1,700");
+      await expect(modal.locator("dd").nth(0)).toContainText("1,360");
       await expect(modal.locator("dd").nth(1)).toContainText("2,340");
-      await expect(modal.locator("dd").nth(2)).toContainText("1,140");
+      await expect(modal.locator("dd").nth(2)).toContainText("980");
       await expect(modal.locator("[data-fit-wear]")).toBeChecked();
       await expect(modal.locator("[data-ui-confirm-ok]")).toBeFocused();
       // Cancel sends nothing.
@@ -286,7 +286,7 @@ for (const size of [SIZES[0], SIZES[3]])
       await page.click("[data-fit-buy]");
       await page.click("[data-ui-confirm-ok]");
       await expect(page.locator("#toast")).toContainText("Blue Flame is yours");
-      await expect(page.locator("#account-coins")).toContainText("1,140");
+      await expect(page.locator("#account-coins")).toContainText("980");
       // Worn: the Shop's one button just opens the Wardrobe on it.
       await expect(
         page.locator(
@@ -294,8 +294,8 @@ for (const size of [SIZES[0], SIZES[3]])
         ),
       ).toBeVisible();
       expect(await calls(page)).toEqual([
-        ["buy", "cindrake-blue-flame"],
-        ["buy", "cindrake-blue-flame"],
+        ["buy", "cindrake-blue-flame", 1360],
+        ["buy", "cindrake-blue-flame", 1360],
         [
           "equip",
           { champion: "cindrake", skin: "cindrake-blue-flame", stage: 1 },
@@ -628,7 +628,7 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   page,
 }) => {
   await exposeAccount(page);
-  await shopServer(page, { balance: 2340, cost: 1200 });
+  await shopServer(page, { balance: 2340, cost: 1360 });
   const errors = await openLobby(page);
   // The Shop's own load of your coins hangs (it was read before the buy).
   // Its copies are old (as after a match): it must ask the server.
@@ -643,7 +643,7 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   await page.click("[data-fit-buy]");
   await page.locator("[data-ui-confirm] [data-fit-wear]").uncheck();
   await page.click("[data-ui-confirm-ok]");
-  await expect(page.locator("#account-coins")).toContainText("1,140");
+  await expect(page.locator("#account-coins")).toContainText("980");
   // Owned: the Shop's way to wear it is the Wardrobe (16 Dec).
   await expect(
     page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
@@ -651,7 +651,7 @@ test("a slow first load can't undo a purchase that finished before it", async ({
   // Now the old answer arrives: it must not put the coins or Buy back.
   await page.evaluate(() => (window as any).__shop.release());
   await page.waitForTimeout(800);
-  await expect(page.locator("#account-coins")).toContainText("1,140");
+  await expect(page.locator("#account-coins")).toContainText("980");
   await expect(
     page.locator('[data-fit-to-wardrobe="cindrake-blue-flame"]'),
   ).toBeVisible();
@@ -843,9 +843,8 @@ for (const size of [SIZES[0], SIZES[2]])
 // middle, unless the right-hand rail has buttons beside its body (a
 // Mythical's awakening stages), when it stands in the room left of the
 // rail. Moved left with only Entrance and Victory in the corner above its
-// head, it just looked off-centre. A Legendary, with its Ultimate as a third
-// icon there and no stages, stands in the middle too (owner, 15 Dec: it
-// stood left like a Mythical's).
+// head, it just looked off-centre. A Legendary, which has no stages, stands
+// in the middle too (owner, 15 Dec: it stood left like a Mythical's).
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
   SIZES[2],
@@ -882,14 +881,11 @@ for (const size of [
         if (size.name.endsWith("island")) await setInsets(page, ISLAND);
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         await expect(page.locator(".fit-live")).toBeVisible();
-        // The stage picker is a Mythical's alone; a Legendary has the
-        // Ultimate's icon too.
+        // The stage picker is a Mythical's alone.
         await expect(page.locator(".fit-awaken .ui-btn")).toHaveCount(
           look === "mythical" ? 3 : 0,
         );
-        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(
-          look === "plain" ? 2 : 3,
-        );
+        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(2);
         await settle(page);
         const dx = await page.evaluate(() => {
           const stage = document
@@ -1351,8 +1347,8 @@ for (const size of [
       await expect(page.locator(".fit-stage .shop-live-stage")).not.toHaveClass(
         /is-frame/,
       );
-      // The deal (1,200), the aura (2,250) and the frame (2,000).
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("5,450");
+      // The deal (1,360), the aura (2,700) and the frame (2,200).
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("6,260");
       await measured(page, size, "the cart");
       // Rows line up: the pictures in one column, the prices' right edges
       // on one line, Take off 44 px.
@@ -1382,7 +1378,7 @@ for (const size of [
             .getAttribute("data-preview-look"))!,
         ),
       ).not.toContain("borealis-aura");
-      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,200");
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,560");
 
       await page.click("[data-fit-buy-all]");
       await expect(page.locator(".ui-modal")).toBeVisible();
@@ -1392,8 +1388,8 @@ for (const size of [
       await expect(rows).toHaveCount(0);
       const sent = await calls(page);
       expect(sent.filter((c: any) => c[0] === "buy")).toEqual([
-        ["buy", "cindrake-blue-flame"],
-        ["buy", "borealis-frame"],
+        ["buy", "cindrake-blue-flame", 1360],
+        ["buy", "borealis-frame", 2200],
       ]);
       // Then worn: the skin and the frame.
       expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(2);

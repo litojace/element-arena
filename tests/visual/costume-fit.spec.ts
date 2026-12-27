@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CLASSIC, showAskedCast } from "./cast";
+import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
 import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import { RACERS } from "../../apps/client/src/skins/modern-racing";
 import {
   headShapeArt,
   measureHeads,
@@ -32,7 +35,8 @@ type PictureWindow = Window & {
   pictureReady(im: HTMLImageElement, key: string): Promise<void>;
 };
 
-async function open(page: Page) {
+/** `cast` names the champions drawn; without it, the ones the run asks for. */
+async function open(page: Page, cast?: "polished") {
   // A decode the browser never answers fails here by name. It used to hold
   // the test for its whole ten minutes, with no word of which picture (full
   // run 51648778574, once).
@@ -54,6 +58,11 @@ async function open(page: Page) {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/costume-fit-page");
+  if (!cast) return showAskedCast(page);
+  await page.evaluate(async (cast) => {
+    Object.assign(window, { __redesign: cast });
+    await import("/redesign.ts" as string);
+  }, cast);
 }
 
 /**
@@ -226,8 +235,6 @@ test("headwear sits clear of the eyes", async ({ page }) => {
   }, art);
   // Eyewear, worn over the eyes on purpose.
   const EYEWEAR = new Set([
-    "sunbara-stars-stripes", // Fourth of July: star sunglasses
-    "halcyra-hero-squad", // Skysight: a targeting lens
     "mossloth-hon-viet", // Ông Đồ: round spectacles
     "mystowl-neon-campus", // Library Prefect: round glasses
   ]);
@@ -254,10 +261,11 @@ test("the head outline table matches each champion's art", async ({ page }) => {
   await page.evaluate("window.__name = (f) => f");
   const ids = Object.keys(CHARACTERS) as CharacterId[];
   const now = await page.evaluate(measureHeads, headShapeArt(ids));
+  const table = CLASSIC ? HEAD_SHAPE : REDESIGN_HEAD_SHAPE;
   const off: string[] = [];
   for (const id of ids)
     for (const v of ["down", "left", "right", "up"] as const) {
-      const was = HEAD_SHAPE[id][v],
+      const was = table[id][v],
         is = now[`${id}/${v}`];
       const rows = was.rows.split(" ").map((p) => p.split(",").map(Number));
       const worst = Math.max(
@@ -272,6 +280,51 @@ test("the head outline table matches each champion's art", async ({ page }) => {
   expect(off).toEqual([]);
 });
 
+/**
+ * Every hat the designs draw through hatOn, coneOn or fullHeadwear, in all four
+ * views; those of `older` skins as before their tailored costumes.
+ */
+async function measureHats(page: Page, older: string[] = []) {
+  // tsx names inner functions with a helper the page lacks.
+  await page.evaluate("window.__name = (f) => f");
+  const art: HeadwearArt[] = await page.evaluate(async (older) => {
+    const { hatArt } = await import("/costume-audit.ts");
+    return hatArt(older);
+  }, older);
+  expect(new Set(art.map((a) => a.key.split("/")[0])).size).toBeGreaterThan(30);
+  expect(art.length % 4).toBe(0);
+  const fit: Awaited<ReturnType<typeof measureHeadwear>> = {};
+  for (let i = 0; i < art.length; i += 24)
+    Object.assign(
+      fit,
+      await page.evaluate(measureHeadwear, art.slice(i, i + 24)),
+    );
+  return { art, fit };
+}
+
+// A redesigned head is far deeper from the face to the back than today's, so
+// a helmet drawn at today's width sits on its front like a cap. What covers
+// a whole skull goes down the back of it in profile (full-headwear.ts).
+test("a full helmet covers the back of a redesigned skull", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  await open(page, "polished");
+  // The older drawings: the game wears tailored costumes in their place now.
+  const deep = Object.entries(RACERS)
+    .filter(([, racer]) => racer.head === "helmet")
+    .map(([id]) => `${id}-grand-prix`);
+  const { art, fit } = await measureHats(page, deep);
+  const full = art.filter((a) => a.full && a.facing);
+  const bad = full
+    .filter((a) => fit[a.key].rear < 0.65)
+    .map((a) => `${a.key}: covers ${fit[a.key].rear} of the skull's back`);
+  expect(bad).toEqual([]);
+  const drawn = new Set(full.map((a) => a.key.split("/")[0]));
+  expect(deep.length).toBeGreaterThan(0);
+  expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
+});
+
 // A hat is worn (owner, 9 Dec). Measured from the pictures: the champion's
 // own skull, the hat's marked pieces, and everything else drawn over the
 // skull (ears, a crest). Bare skull above the brow with the hat below it in
@@ -283,21 +336,7 @@ test("a worn hat shows no scalp above its brim, in any view", async ({
 }) => {
   test.setTimeout(600_000);
   await open(page);
-  // tsx names inner functions with a helper the page lacks.
-  await page.evaluate("window.__name = (f) => f");
-  const art: HeadwearArt[] = await page.evaluate(async () => {
-    const { hatArt } = await import("/costume-audit.ts");
-    return hatArt();
-  });
-  // Every hat the designs draw through hatOn or coneOn, in all four views.
-  expect(new Set(art.map((a) => a.key.split("/")[0])).size).toBeGreaterThan(30);
-  expect(art.length % 4).toBe(0);
-  const fit: Awaited<ReturnType<typeof measureHeadwear>> = {};
-  for (let i = 0; i < art.length; i += 24)
-    Object.assign(
-      fit,
-      await page.evaluate(measureHeadwear, art.slice(i, i + 24)),
-    );
+  const { art, fit } = await measureHats(page);
   const bad: string[] = [];
   for (const a of art) {
     const f = fit[a.key];

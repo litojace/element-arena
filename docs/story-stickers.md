@@ -98,10 +98,9 @@ never from `STICKER_PACKS` or `painted/`, and gets its case in
 - **Chat** (`chat/sticker-tray.ts`): a chip leads the quick row and opens the
   tray of every sticker owned, the newest chapter first. "Pick 4 for battle" chooses the four at hand;
   a fifth pick replaces the oldest (`sticker-picks.ts`, kept on the device).
-  Until you pick, they are the newest chapter's. A pack not looked at yet
-  has the game's violet "new" mark, on the chip and then on its stickers
-  while the tray is open (`new-packs.ts`, kept on the device), so the
-  finale's shows itself as new to who already owned it.
+  Until you pick, they are the newest chapter's. A pack is NEW, on the chip
+  and on its four stickers, until one of them is tapped
+  ([new-marks.md](new-marks.md)).
 - **The Plaza**: the same four under the emote wheel, and 64 px over a head.
 - **As a prize**: the pack shows its four faces on the chest's card, the
   results and the preview.
@@ -125,8 +124,12 @@ npx playwright test --config scripts/sticker-paint/playwright.config.ts
 
 `tests/unit/stickers.test.ts` fails when the pictures are older than the
 drawings. Look at a new one at 3× and at 44 px on a court's floor.
-A Keeper comes from `keeper-figure.ts`, Fawnfare from `fawn-figure.ts`. No
-hash follows their own art: paint again when it changes.
+A Keeper comes from `keeper-figure.ts`: its 2.0 design
+(`boss-redesign/in-use.ts`), placed by the fight's own code. A sticker names
+its Keeper and pose in its `keeper` entry, and `draw` says where it stands.
+Fawnfare comes from `fawn-figure.ts`; no hash follows its art: paint again when
+it changes. `tests/unit/sticker-keepers.test.ts` fails when a pose places a
+piece its design doesn't have.
 
 ## When a champion is redrawn
 
@@ -148,4 +151,13 @@ and looks:
 | `mystowl`   | `c4-surprise`           |
 
 Five show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`) and
-the finale's four Fawnfare.
+the finale's four Fawnfare (Cragmuff hugs it in `finale-hug`,
+with a bent foreleg of its own: `cragmuff-hug.ts`).
+
+## When a Keeper is redrawn
+
+`painted/inputs.json` remembers each Keeper too: the files that paint its
+design (its folder in `boss-redesign/` and `boss-redesign/kit/`) and where the
+fight's code puts its pieces in the stickers' poses. The same test fails,
+naming the Keeper and its stickers, when either changes. Paint again, and look
+at each one: a kit change turns all of them red, though most come out the same.

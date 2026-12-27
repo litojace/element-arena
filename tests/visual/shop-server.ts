@@ -24,6 +24,8 @@ export interface ShopServer {
   cleared?: string[];
   /** Skins worn over the default harness equipment, by champion. */
   looks?: Record<string, { skin: string; stage: number }>;
+  /** When the new prices start (null: not set). Unset: they have started. */
+  newPricesFrom?: string | null;
   /** Coins a purchase takes (the real server prices it; tests pick a number). */
   cost?: number;
   /** Raid progress: earned cosmetics and boss clears. */
@@ -33,6 +35,11 @@ export interface ShopServer {
   season?: string;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
+  /** Titles owned besides the harness's Cragbreaker (22222222-…1). */
+  titles?: { id: string; name: string; color: string }[];
+  /** Things not looked at yet (/api/new-items, docs/new-marks.md).
+   * window.__shop.seenFails refuses the next POST /api/new-items/seen. */
+  fresh?: string[];
   /** The player's pets (as /api/pets sends them, without coins or time). */
   pets?: {
     pets?: Record<
@@ -70,7 +77,7 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
     await route.fulfill({
       response,
       body: `${await response.text()}
-window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
+window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
 {
   const p = window.__shop.pets ?? {};
   const none = { adopted: false, trialUsed: false, powerUntil: null };
@@ -100,20 +107,21 @@ const shopEconomy = async () => {
   Object.assign(body.looks, s.looks);
   for (const c of s.cleared) delete body.looks[c];
   if (s.season) body.journey.season.id = s.season;
+  if (s.newPricesFrom !== undefined) body.newPricesFrom = s.newPricesFrom;
   if (s.unlimitedCoins) body.unlimitedCoins = true;
   if (s.mythicTesting) body.mythicTesting = true;
   return body;
 };
 const shopRaids = () => {
   const s = window.__shop, r = s.raids ?? {};
-  return { v: 1, stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
+  return { v: 1, clears: 0, totalClears: 0, highestPeril: 0, bestSeconds: null, titles: [], stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
 };
 window.fetch = async (input, init) => {
   const s = window.__shop;
   const path = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href).pathname;
   const body = init?.body ? JSON.parse(init.body) : undefined;
   if (path === "/api/shop/buy") {
-    s.calls.push(["buy", body.item]);
+    s.calls.push(["buy", body.item, body.price]);
     if (s.refuse) { const error = s.refuse; s.refuse = null; return Response.json({ error }, { status: 400 }); }
     s.owned.push(body.item);
     if (!s.unlimitedCoins) s.balance -= s.cost;
@@ -131,6 +139,18 @@ window.fetch = async (input, init) => {
     return Response.json({ progress: shopRaids() });
   }
   if (path === "/api/raids") return Response.json(shopRaids());
+  if (path === "/api/account" && s.titles.length) {
+    const account = await (await shopFetch(input, init)).json();
+    const more = s.titles.map((t) => ({ description: "", active: true, ...t }));
+    return Response.json({ ...account, ownedTitles: [...account.ownedTitles, ...more] });
+  }
+  if (path === "/api/new-items") return Response.json(s.fresh);
+  if (path === "/api/new-items/seen") {
+    s.calls.push(["seen", body.items]);
+    if (s.seenFails) { s.seenFails = false; return Response.json({ error: "Offline" }, { status: 503 }); }
+    s.fresh = s.fresh.filter((id) => !body.items.includes(id));
+    return Response.json(s.fresh);
+  }
   if (path.startsWith("/api/pets")) {
     const pets = s.pets;
     const action = path.slice("/api/pets/".length);

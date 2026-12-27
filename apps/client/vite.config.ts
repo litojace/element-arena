@@ -279,7 +279,7 @@ export default defineConfig(({ mode }) => ({
         // startup script most of all): scripts/verify-pwa.mjs fails a build
         // whose startup scripts come within 2 MB of it. Raise it rather than
         // split code (owner, 6 Dec: the startup size is not a constraint).
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         // Only a name with Vite's content hash needs no revision. The
         // plugin's default is everything under assets/, which also holds
         // the public files that keep their names (backgrounds,

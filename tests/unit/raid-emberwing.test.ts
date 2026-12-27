@@ -19,11 +19,7 @@ import {
   BRAZIER_HOP,
   type RaidAttack,
 } from "../../packages/shared/src/raid";
-import {
-  raidCue,
-  featureLabel,
-  raidContributions,
-} from "../../apps/client/src/raid-presentation";
+import { raidCue, featureLabel } from "../../apps/client/src/raid-presentation";
 import {
   drawSkyTerrace,
   drawEmberwingWarning,
@@ -435,7 +431,6 @@ describe("Emberwing attacks and champion answers", () => {
     a.tick();
     expect(packSnapshot(a.snapshot()).raid!.braziers).toHaveLength(3);
     expect(featureLabel("emberwing")).toBe("Braziers");
-    expect(raidContributions(a.snapshot())).toContain("Braziers");
     expect(raidCue(a.snapshot(), "p0")).toContain("braziers");
     const g: any = new Proxy({}, { get: () => vi.fn(() => g) });
     const before = JSON.stringify(a.snapshot());

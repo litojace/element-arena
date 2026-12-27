@@ -12,6 +12,8 @@
 @import "./lobby-pet.css";
 @import "./lobby-party-bar.css";
 @import "./shop-stage.css";
+@import "./own-scene-mark.css";
+@import "./wide-stage.css";
 @import "./fit-places.css";
 @import "./roster-stage.css";
 @import "./shop-cart.css";
@@ -31,6 +33,8 @@
 @import "./plaza-album.css";
 @import "./plaza-pitch.css";
 @import "./plaza-lists.css";
+@import "./fish-book.css";
+@import "./catch-prize.css";
 @import "./chat.css";
 @import "./admin.css";
 @import "./dialogs.css";
@@ -40,7 +44,10 @@
 @import "./elements.css";
 @import "./severity.css";
 @import "./notices.css";
-@import "./results-level.css";
+@import "./results.css";
+@import "./results-story.css";
+@import "./results-shade.css";
+@import "./results-beside.css";
 @import "./battle-frame.css";
 @import "./battle-hud.css";
 @import "./help-pictures.css";
@@ -61,6 +68,8 @@
 @import "./pick-room.css";
 @import "./hub-cover.css";
 @import "./founder.css";
+@import "./coin-tab.css";
+@import "./license-line.css";
 @import "./mail.css";
 @import "./admin-mail.css";
 @import "./ult-callout.css";
@@ -69,7 +78,6 @@
 @import "./story-scenery.css";
 @import "./story-battle.css";
 @import "./story-opening.css";
-@import "./story-results.css";
 @import "./story-stamp.css";
 @import "./story-map.css";
 @import "./story-encore.css";
@@ -80,4 +88,6 @@
 @import "./story-trail.css";
 @import "./story-chests.css";
 @import "./stickers.css";
+@import "./mastery.css";
+@import "./new-marks.css";
 @import "./vietnamese.css";

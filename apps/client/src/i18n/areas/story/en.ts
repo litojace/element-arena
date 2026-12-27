@@ -15,10 +15,12 @@
  * each language. docs/localization.md: the voice.
  */
 import { storyC1 } from "./c1-en";
+import { storyC2 } from "./c2-en";
 import { storyC5 } from "./c5-en";
 
 export const story = {
   ...storyC1,
+  ...storyC2,
   ...storyC5,
 
   "story.comic.label": "Story",
@@ -51,7 +53,7 @@ export const story = {
   "story.rule.turbo": "Skills come back twice as fast.",
   "story.rule.glass": "Every hit hurts 50% more.",
   "story.rule.orbs": "Orbs drop twice as often.",
-  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.crown": "Hold the center circle alone to win the round.",
   "story.rule.random": "Surprise! A random fighter every round.",
   "story.rule.speed": "Everyone runs way faster.",
   "story.rule.giants": "Everyone looks huge. Hits stay the same.",
@@ -60,7 +62,7 @@ export const story = {
   "story.rule.meteor-mayhem": "Stars are falling. Dodge the marked circles!",
   "story.rule.ultimate-overload": "Ultimates charge four times faster.",
 
-  // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
+  // A story stage's results (results/end/story-end.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
   "story.stage.main": "Stage {n}",
   "story.stage.side": "Side stage {n}",

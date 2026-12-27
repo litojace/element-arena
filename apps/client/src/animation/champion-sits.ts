@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { ease, type MoveStage } from "./champion-moves";
 import type { Facing } from "./controller";
+import { SEAT_LIFTS, type LiftedPart } from "./seat-lifts";
 
 /**
  * Each champion sitting on the ground (the rig's `sit`, held while
@@ -43,11 +44,12 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
     side: { drop: 1, legs: 0 },
     back: { drop: 1, legs: 0 },
   },
-  // A bird's thin toes: turned a little, still under its feathers.
+  // A bird's thin toes: turned a little, still under its feathers. Its tail
+  // hangs past them: from behind, its tip is what touches the ground.
   halcyra: {
-    front: { drop: 0, legs: 0.45, arms: 0.1 },
-    side: { drop: 1, legs: 0.35, reach: 1.5 },
-    back: { drop: 0, legs: 0.3, arms: 0.1 },
+    front: { drop: -2, legs: 0.45, arms: 0.1 },
+    side: { drop: -1, legs: 0.35, reach: 1.5 },
+    back: { drop: -3, legs: 0.3, arms: 0.1 },
   },
   // No legs: its tail's tip touches the ground, no lower.
   glacelle: {
@@ -58,10 +60,11 @@ const SEATS: Partial<Record<CharacterId, Partial<Record<View, Seat>>>> = {
   // A sloth's arms are long: the far one lies along its leg, or its claws
   // come out under the foot.
   mossloth: { side: { ...COMMON.side, farArm: 0.95 } },
-  // Tentacles fan out round it; in profile they spread, not fold up.
+  // Tentacles fan out round it; in profile they spread, not fold up, and
+  // the near one curls lowest.
   shadopus: {
     front: { drop: -2, legs: 0.7 },
-    side: { drop: -2, legs: 0.45, reach: 1.5 },
+    side: { drop: -5, legs: 0.45, reach: 1.5 },
     back: { drop: -2, legs: 0.7 },
   },
 };
@@ -87,8 +90,14 @@ export const clothTucked = (depth: number) => depth >= CLOTH_UNDER;
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
-/** The seat's pose over whatever the champion does, `k` (0–1) of the way. */
-export function seatPose(id: CharacterId, s: MoveStage, k: number) {
+/** The seat's pose over whatever the champion does, `k` (0–1) of the way,
+ *  and what its costume (`skin`) has near the ground lifted clear of it. */
+export function seatPose(
+  id: CharacterId,
+  s: MoveStage,
+  k: number,
+  skin?: string,
+) {
   const seat = seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;
@@ -112,6 +121,8 @@ export function seatPose(id: CharacterId, s: MoveStage, k: number) {
     armL.rotation += (seat.arms ?? 0) * k;
     armR.rotation -= (seat.arms ?? 0) * k;
   }
+  for (const [part, lift] of Object.entries(SEAT_LIFTS[skin ?? ""] ?? {}))
+    s.p[part as LiftedPart].y -= lift * k;
   // The tail lies still; the body breathes slowly.
   tail.rotation *= 1 - 0.6 * k;
   const breath = s.sway(1.6) * 0.008;

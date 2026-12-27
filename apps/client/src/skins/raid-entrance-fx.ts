@@ -37,6 +37,8 @@ export interface DrawnEntrance {
    * lies on the near half of the ground (a match passes it; elsewhere it is
    * `under`). `flat`: the ground plane's flatness where the caller knows it.
    * `plain`: Low graphics: the object itself, without its extras.
+   * `hop`: how high the wearer is off the floor, in the effect's units, for
+   * what is worn on them.
    */
   draw: (
     under: G,
@@ -47,6 +49,7 @@ export interface DrawnEntrance {
     front?: G,
     flat?: number,
     plain?: boolean,
+    hop?: number,
   ) => void;
 }
 

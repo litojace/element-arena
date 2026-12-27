@@ -47,10 +47,13 @@ import {
 } from "./feature-unlocks";
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
-import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
+import { aimDen, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
+import { frameScene, stepBack } from "./lobby/scene-framing";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
+import { ownScene } from "./skins/own-scene";
+import { viewportSize } from "./viewport-size";
 import { STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
@@ -372,6 +375,8 @@ export interface LobbyView {
   look?: RaidLoadout;
   /** Friend requests waiting for an answer. */
   friendRequests: number;
+  /** The Wardrobe holds something not looked at yet (new-marks/new-items.ts). */
+  wardrobeNew?: boolean;
   /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
   /**
@@ -772,9 +777,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   /**
    * Aim the den's camera at the party (lobby-dens/camera.ts): measured once
-   * when the party changes size or the window does, never per frame, and
-   * never while a battle runs or the Lobby is hidden (cameraDue: the next
-   * update aims it).
+   * when the stage changes (its party, its size, what lifts it), never per
+   * frame, and never while a battle runs or the Lobby is hidden (cameraDue:
+   * the next update aims it).
    */
   let cameraDue = true;
   let cameraFrame = 0;
@@ -799,64 +804,68 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     return x;
   };
   /**
-   * Where the party's bodies stand across the den's box (px from its
-   * left; a fighter's frame less 12% each side), read through offsets like
-   * the feet: the dojo's petals keep clear of them (camera.ts denView).
+   * Where the party stands across the den's box, px from its left: its
+   * bodies (a fighter's frame less 12% each side: the dojo's petals keep
+   * clear of them, camera.ts denView) and the middle between the outermost
+   * feet. Read through offsets, so a glide still running (a transform)
+   * counts where it ends.
    */
-  const partySpan = (denBox: HTMLElement) => {
+  const partyAcross = (denBox: HTMLElement) => {
     const at = leftOf(denBox);
-    let l = Infinity,
-      r = -Infinity;
+    const bodies: number[] = [],
+      feet: number[] = [];
     for (const el of Array.from(
       layer.querySelectorAll<HTMLElement>(
         ".lobby-party > :is(.lobby-fighter, .lobby-slot-wrap:not(.lobby-invite)):not([hidden])",
       ),
     )) {
-      if (!el.offsetWidth || !el.querySelector(".lobby-floor, .lobby-podium"))
-        continue;
+      const shadow = el.querySelector<HTMLElement>(
+        ".lobby-floor, .lobby-podium",
+      );
+      if (!el.offsetWidth || !shadow) continue;
       const x = leftOf(el) - at;
-      l = Math.min(l, x + el.offsetWidth * 0.12);
-      r = Math.max(r, x + el.offsetWidth * 0.88);
+      bodies.push(x + el.offsetWidth * 0.12, x + el.offsetWidth * 0.88);
+      // Its `left` is its middle: a transform centres it (lobby.css).
+      feet.push(leftOf(shadow) - at);
     }
-    return r > l ? { l, r } : null;
+    if (!feet.length) return null;
+    return {
+      feet: (Math.min(...feet) + Math.max(...feet)) / 2,
+      party: { l: Math.min(...bodies), r: Math.max(...bodies) },
+    };
   };
-  const aimCamera = () => {
+  /** `glide`: the fighters glide to their new places, and the room too. */
+  const aimCamera = (glide = false) => {
+    cancelAnimationFrame(cameraFrame);
     cameraFrame = 0;
-    const denBox = $("lobby-den");
+    cameraDue = true;
     // Never a layout read in a battle: the next update after it aims.
-    if (document.body.classList.contains("battle-active")) {
-      cameraDue = true;
-      return;
-    }
-    // The stage's size: what of the den it shows (the dojo's petals start
-    // at its top edge, across its width: camera.ts denView).
+    if (document.body.classList.contains("battle-active")) return;
+    const denBox = $("lobby-den");
     const w = denBox.offsetWidth,
       h = denBox.offsetHeight;
-    // Alone the den stands as drawn: no feet to measure.
-    if (stageCount < 2) {
-      cameraDue = !w || !h;
-      aimDen(
-        denBox,
-        denCamera(0, 0, null, stageCount),
-        cameraDue ? undefined : { w, h, party: partySpan(denBox) },
-      );
-      return;
-    }
-    if (!w || !h) return;
-    // The middle fighter's shadow: its centre is where the feet stand.
-    // Read through offsets, so a glide still running (a transform) counts
-    // where it ends.
+    // The middle fighter's shadow: its centre is how deep everyone stands.
     const floor = layer.querySelector<HTMLElement>(
       "#lobby-fighter > .lobby-floor",
     );
-    if (!floor?.offsetHeight) return;
-    const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
+    if (!w || !h || !floor?.offsetHeight) return;
+    const across = partyAcross(denBox);
+    if (!across) return;
     cameraDue = false;
-    aimDen(denBox, denCamera(w, h, feet, stageCount), {
-      w,
-      h,
-      party: partySpan(denBox),
-    });
+    aimDen(
+      denBox,
+      {
+        w,
+        h,
+        count: stageCount,
+        feet: {
+          x: across.feet,
+          y: topOf(floor) + floor.offsetHeight / 2 - topOf(denBox),
+        },
+        party: across.party,
+      },
+      glide,
+    );
   };
   /** Settles when everyone stands still again after the last glide. */
   let gliding: Promise<unknown> = Promise.resolve();
@@ -908,7 +917,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
   let centreSkin: string | undefined;
-  const stageAside = mountStageAside(layer);
+  const stageAside = mountStageAside(
+    layer,
+    document.getElementById("hub-scenes"),
+  );
   const stillStage = mountStillStage();
   /** The middle fighter's still scenes, for its look and the settings now. */
   const dressStill = () => {
@@ -934,9 +946,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const showStill = (move: QuipMove, now: number) => {
     const slot = playedSlot(move);
     if (!slot || !stageIsStill()) return false;
-    const plays = stillStage.play(slot, (at) => {
+    const plays = stillStage.play(slot, (at, { tabsGo }) => {
       for (const { id, held } of middleScenes(move))
         stageAside.makeWay(id, at, { held });
+      if (tabsGo) stageAside.tabsGo(STILL_PIECE_S[slot]);
     });
     if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
     return plays;
@@ -958,23 +971,47 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const still = showStill(quip.move, now);
     if (options.reduced || reducedMotion()) return say();
     const effect = playedEffect(quip.move, centreWears),
-      ms = fighterMoveMs(quip.move, effect);
+      slot = playedSlot(quip.move),
+      own = slot && ownScene(slot, centreSkin, effect),
+      ms = fighterMoveMs(quip.move, effect, own),
+      // Where it stands at rest, before the camera moves.
+      at = rig?.stagePoint(),
+      framing =
+        own &&
+        at &&
+        frameScene(own, at, {
+          screen: viewportSize().width,
+          yours: true,
+          camera: true,
+        });
     if (!still) movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
-    if (rig?.play(quip.move, ms)) {
-      const at = rig.stagePoint(),
-        down = landing(quip.move, champion, centreWears?.victory, ms / 1000);
+    if (rig?.play(quip.move, ms, framing?.size)) {
+      const down = landing(
+        quip.move,
+        champion,
+        centreWears?.victory,
+        ms / 1000,
+      );
       speech.leap({
-        lands: down.at * 1000,
+        // A scene of its skin's own plays to its end before the line comes:
+        // the bubble hung over its best moment.
+        lands: (own?.length ?? down.at) * 1000,
         ends: ms,
         rise: down.rise * (at?.unit ?? 0),
+        clock: rig.clock,
       });
-      if (at)
+      if (at) {
         for (const { id } of middleScenes(quip.move))
           stageAside.makeWay(id, at, { clock: rig.clock });
+        if (own && framing) {
+          stepBack($("lobby-fighter"), at, framing, own.length, rig.clock);
+          if (framing.tabsGo) stageAside.tabsGo(own.length, rig.clock);
+        }
+      }
       return say();
     }
     say();
@@ -1194,8 +1231,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         : seatKeys[seat] === key
           ? seatRigs[seat]
           : undefined;
-      if (live?.play("wave", ARRIVAL_GREET_MS)) {
-        const at = live.stagePoint();
+      const own = ownScene("entrance", m.skin?.skin, entrance),
+        at = live?.stagePoint(),
+        size =
+          own &&
+          at &&
+          frameScene(own, at, {
+            screen: viewportSize().width,
+            yours: false,
+            camera: false,
+          }).size;
+      if (live?.play("wave", ARRIVAL_GREET_MS, size)) {
         if (at)
           for (const { id } of scenes)
             stageAside.friendArrives(id, at, { clock: live.clock });
@@ -1374,7 +1420,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** A resize aims the den's camera again (measured once, next frame). */
   const aimSoon = () => {
     cameraDue = true;
-    if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
+    if (!cameraFrame) cameraFrame = requestAnimationFrame(() => aimCamera());
   };
   addEventListener("resize", aimSoon);
   // The Journey's star at its real size, for the party's row, which stands
@@ -1402,6 +1448,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         })
       : undefined;
   watchStar?.observe($("lobby-journey"));
+  // Whatever else moves the feet (the text's size, a pet beside them, the
+  // name plate's height) also resizes your fighter's frame. Told after the
+  // page is laid out and before it is painted: measuring there costs no
+  // layout of its own, and the room never shows a frame behind.
+  const watchStage =
+    typeof ResizeObserver === "function"
+      ? new ResizeObserver(() => {
+          // (Before the first update nobody stands there yet.)
+          if (stageCount) aimCamera();
+        })
+      : undefined;
+  watchStage?.observe($("lobby-fighter"));
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1689,9 +1747,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
-        // The camera dollies with the glide, measured before it starts.
-        aimCamera();
       }
+      // The camera moves with the glide, measured before it starts.
+      if (resized || lifts) aimCamera(!!before);
       if (before) glide(before);
       // Who just joined greets with their entrance: a friend in a seat, or
       // the leader in the middle when you join their party.
@@ -1799,6 +1857,21 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           featureLocked("missions", view.level),
       );
       missionBadge.classList.add("is-dot");
+      // The Wardrobe's quiet NEW mark (docs/new-marks.md). Once
+      // shown it stays in place, unseen, so it fades out when it goes.
+      const wardrobe = layer.querySelector<HTMLElement>(
+        '.lobby-rail [data-lobby-action="wardrobe"]',
+      )!;
+      const news = wardrobe.querySelector<HTMLElement>(".lobby-badge")!;
+      if (view.wardrobeNew) setHudHidden(news, false);
+      news.classList.add("is-new", "way-new");
+      news.classList.toggle("is-gone", !view.wardrobeNew);
+      const name = t("hub.rail.wardrobe");
+      setHudAttribute(
+        wardrobe,
+        "aria-label",
+        view.wardrobeNew ? `${name}, ${t("fighters.new")}` : name,
+      );
       aimSoon();
     },
     close(options = {}) {
@@ -1834,6 +1907,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(armTimer);
       coverWatch.disconnect();
       watchStar?.disconnect();
+      watchStage?.disconnect();
       document.removeEventListener("pointerdown", onPartyOutside, true);
       unwatchGlint();
       setPerfSource("lobby", undefined);

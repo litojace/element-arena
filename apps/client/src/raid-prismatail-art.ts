@@ -1,4 +1,5 @@
-import { paintPrismell } from "./boss-prismell-rig";
+import { paintPrismell, prismellCastsShade } from "./boss-prismell-rig";
+import { drawnAnew } from "./boss-skills/switch";
 import { notePrismell } from "./prismell-attack-fx";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
@@ -30,7 +31,13 @@ export function drawSunAtrium(
 ) {
   paintAtriumRig(g, state, reduced, at, clock);
 }
-export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
+
+export function drawPrismatailWarning(
+  g: G,
+  state: Snapshot,
+  w: RaidWarning,
+  reduced = false,
+) {
   const progress = Math.max(
     0,
     Math.min(
@@ -123,7 +130,7 @@ export function drawPrismatailWarning(g: G, state: Snapshot, w: RaidWarning) {
     return true;
   }
   if (w.kind === "eclipse" || w.kind === "umbral-prism")
-    return drawAscendantPrismellWarning(g, state, w);
+    return drawAscendantPrismellWarning(g, state, w, drawnAnew(state.raid!));
   return w.kind === "light-relay";
 }
 /**
@@ -239,11 +246,12 @@ export function drawPrismatail(
       (w.startedAt ?? w.at - 1.5) <= state.time,
   );
   const cast = life.action.casts[life.action.casts.length - 1];
-  g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
+  if (!prismellCastsShade())
+    g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
   const at = paintPrismell(g, {
     x: boss.x,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     clock: pose.time,
     phase: r.phase,
     reduced,
@@ -255,7 +263,8 @@ export function drawPrismatail(
     roarAge: pose.transform > 0 ? (1 - pose.transform) * 1.6 : 99,
     exposed,
     stagger,
-    hurt: pose.hurt,
+    hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead: pose.dead,
     deadAge: pose.deathAge,
     walk: pose.dead || exposed || stagger ? 0 : walk,

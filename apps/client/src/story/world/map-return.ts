@@ -1,7 +1,8 @@
 /**
- * Back to the world map from a stage's results (story-results.ts: Continue
- * after a win, Leave after a loss): a stage started on the map remembers how
- * that map was opened, so they open it again the same way (its Back still goes to PLAY or the Lobby),
+ * Back to the world map from a stage's results (story-result-actions.ts:
+ * Continue after a win, Leave after a loss): a stage started on the map
+ * remembers how that map was opened, so they open it again the same way
+ * (its Back still goes to PLAY or the Lobby),
  * on the chapter of the stage just played (world-model.ts returnView).
  *
  * Set when the map starts a stage (story-entry.ts), cleared when the

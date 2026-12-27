@@ -1,6 +1,12 @@
 import { readFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
+import { legalDraftsIn } from "./legal-drafts.mjs";
 const root = "apps/client/dist/";
+assert.deepEqual(
+  legalDraftsIn(root),
+  [],
+  "Legal drafts must not be in the build (apps/client/legal-drafts)",
+);
 const manifest = JSON.parse(
   readFileSync(root + "manifest.webmanifest", "utf8"),
 );
@@ -157,18 +163,18 @@ for (const url of urls.filter((url) => /^assets\/[^/]+\.js$/.test(url)))
 // The scripts the game starts with: boot.ts (index-*.js, with English)
 // and the game itself (main-*.js, which the page preloads). The service
 // worker installs nothing over its file cap (vite.config.ts
-// maximumFileSizeToCacheInBytes, 8 MiB): a startup script past it is left
+// maximumFileSizeToCacheInBytes, 12 MiB): a startup script past it is left
 // out silently, and installed games lose their entry. This check guards
 // that cap, failing 2 MB before it while there is room. The startup size
 // itself is not something to cut (owner, 6 Dec: the game is light, a
 // longer first load is fine if everything is ready after it): load what a
 // player needs up front, and when this fails, raise the cap and this budget
 // together rather than split code out.
-const PRECACHE_CAP = 8 * 1024 * 1024;
+const PRECACHE_CAP = 12 * 1024 * 1024;
 const STARTUP_BUDGET = PRECACHE_CAP - 2_000_000;
 const viteConfig = readFileSync("apps/client/vite.config.ts", "utf8");
 assert(
-  viteConfig.includes("maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,"),
+  viteConfig.includes("maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,"),
   "PRECACHE_CAP here must match maximumFileSizeToCacheInBytes in apps/client/vite.config.ts",
 );
 const startupScripts = [

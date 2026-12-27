@@ -6,4 +6,5 @@ import "./title-skip";
 import "./fake-api";
 import "./plaza-sim";
 import "./rooms";
+import "./redesign";
 import "../../../apps/client/src/main";

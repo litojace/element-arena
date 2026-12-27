@@ -157,13 +157,6 @@ const lines: Lines<typeof misc> = {
   "misc.appIcon.failed": "앱 아이콘이 바뀌지 않았어요: {reason}.",
   "misc.appIcon.tryAgain": "다시 시도해 주세요",
 
-  "misc.xp.aria": "획득한 경험치",
-  "misc.xp.run": "이번 판 {n}",
-  "misc.xp.firstWin": "첫 승리 보너스 {n}",
-  "misc.xp.missions": "일일 미션 {n}",
-  "misc.xp.spark": "데일리 스파크 보너스 {n}",
-  "misc.xp.levelUp": "레벨 업 · {before} → {after}",
-
   "misc.news.event": "이벤트",
   "misc.news.warning": "알림",
   "misc.news.info": "공지",

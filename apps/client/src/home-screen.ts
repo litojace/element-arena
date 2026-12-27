@@ -46,8 +46,12 @@ export type GateStatus =
   | "loading"
   | "title"
   | "connecting"
+  /** Its card is filled by screens/terms-gate.ts. */
+  | "terms"
   | "signed-out"
   | "error"
+  /** The account is suspended (screens/suspended-gate.ts fills the card). */
+  | "suspended"
   | "unavailable"
   | "session-replaced";
 /**

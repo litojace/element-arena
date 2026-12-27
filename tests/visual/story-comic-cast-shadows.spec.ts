@@ -32,6 +32,8 @@ const CLODS = ".story-comic .sc-layer.is-near { visibility: hidden }";
 const lineUp = (who: readonly Posing[], on: string | undefined): Comic =>
   ({
     id: "test.cast",
+    // (Its panels are painted in its element: with none, the black page shows.)
+    element: "earth",
     pages: who.map(({ id, views }) => ({
       id,
       panels: [

@@ -13,6 +13,13 @@ const FIGHTERS: CharacterId[] = ["cindrake", "glacelle", "mystowl"];
 const SCALE = 3;
 /** Most a colour may differ: a gradient's rounding, seen by nobody. */
 const ROUNDING = 2;
+/**
+ * Chromium smooths a curve far out on a sheet a touch differently: a few
+ * single pixels on an edge, a tenth of full strength at most (Cindrake's near
+ * arm from the side, ten of its 15,000; 25 Dec 2026). A neighbour's paint or a
+ * wrong gradient is far more, or far stronger.
+ */
+const EDGE = { pixels: 12, most: 25 };
 
 for (const who of FIGHTERS)
   test(`${who}'s parts come off their sheets as they are`, async ({ page }) => {
@@ -43,7 +50,7 @@ for (const who of FIGHTERS)
     for (const { svg, cells } of sheets)
       odd.push(
         ...(await page.evaluate(
-          async ({ svg, cells, rounding }) => {
+          async ({ svg, cells, rounding, edge }) => {
             const load = async (url: string) => {
               const image = new Image();
               image.src = url;
@@ -75,19 +82,24 @@ for (const who of FIGHTERS)
                 return g.getImageData(0, 0, width, height).data;
               });
               let most = 0;
+              const off = new Set<number>();
               // (By what is seen: a clear pixel's colour counts for nothing.)
               for (let i = 0; i < a.length; i++) {
                 const seen = (d: Uint8ClampedArray) =>
                   i % 4 === 3 ? d[i] : (d[i] * d[i - (i % 4) + 3]) / 255;
-                most = Math.max(most, Math.abs(seen(a) - seen(b)));
+                const by = Math.abs(seen(a) - seen(b));
+                if (by > rounding) off.add(i >> 2);
+                most = Math.max(most, by);
               }
-              if (most > rounding) found.push(`${key}: ${most.toFixed(0)} off`);
+              if (off.size > edge.pixels || most > edge.most)
+                found.push(`${key}: ${off.size} px, ${most.toFixed(0)} off`);
             }
             return found;
           },
           {
             svg,
             rounding: ROUNDING,
+            edge: EDGE,
             cells: [...cells].map(([key, cell]) => ({
               key,
               url: alone.get(key)!,

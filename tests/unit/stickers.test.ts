@@ -21,11 +21,14 @@ import {
   inputsHash,
 } from "../../scripts/sticker-paint/inputs.mjs";
 import { championHashes } from "../../scripts/sticker-paint/champion-art";
+import { keeperHashes } from "../../scripts/sticker-paint/keeper-art";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   STICKER_ART,
   championDrawings,
   championsShown,
+  keeperPlacements,
+  keepersShown,
 } from "../../apps/client/src/story/stickers/paint/sticker-art";
 
 // Story mode's comic stickers (docs/story-stickers.md).
@@ -129,6 +132,21 @@ describe("the pictures", () => {
       'These champions were redrawn: place each sticker\'s face again (story/stickers/paint/sticker-art.ts; docs/story-stickers.md, "When a champion is redrawn"), paint with `npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look at the pictures, and commit story/stickers/painted/',
     ).toEqual([]);
     expect(Object.keys(champions).sort()).toEqual(Object.keys(now).sort());
+  });
+
+  it("show every Keeper as its raid draws it now", () => {
+    const { keepers } = JSON.parse(
+        readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
+      ),
+      now = keeperHashes(keeperPlacements());
+    const redrawn = [...keepersShown()]
+      .filter(([id]) => keepers[id] !== now[id])
+      .map(([id, stickers]) => `${id} (${stickers.join(", ")})`);
+    expect(
+      redrawn,
+      "These Keepers were redrawn: look whether each sticker's pose still fits (story/stickers/paint/sticker-art.ts), paint with `npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look at the pictures, and commit story/stickers/painted/",
+    ).toEqual([]);
+    expect(Object.keys(keepers).sort()).toEqual(Object.keys(now).sort());
   });
 
   it("are never drawn by the game itself", () => {

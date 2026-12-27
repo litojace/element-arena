@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { BossLife } from "../../apps/client/src/raid-boss-life";
+import { useBossSkills } from "../../apps/client/src/boss-skills/switch";
 import type { RaidBossId } from "../../packages/shared/src/raid";
 const setup = (id: RaidBossId = "grumblecrag") => {
   const a = createRaidArena("ART", id);
@@ -24,6 +25,46 @@ describe("cosmetic boss clock", () => {
     state.raid!.result = null;
     expect(life.sample(state, boss, 1000.04, false).time).toBe(0);
   });
+  it.each([false, true])(
+    "faces its lane from the wind-up until its grown trunk is back (reduced: %s)",
+    (reduced) => {
+      const { state, boss } = setup("somnara");
+      useBossSkills("somnara", true);
+      try {
+        const life = new BossLife();
+        state.raid!.warnings = [
+          {
+            id: 1,
+            kind: "tail-splash",
+            startedAt: 0,
+            at: 1,
+            x: boss.x,
+            y: boss.y,
+            tx: boss.x + 340,
+            ty: boss.y,
+            radius: 57.5,
+          },
+        ];
+        let clock = 0;
+        const at = (time: number) => {
+          state.time = time;
+          if (time > 1) state.raid!.warnings = [];
+          // The server steers it away as soon as the lane is marked.
+          boss.angle = Math.PI;
+          return life.sample(state, boss, (clock += 1 / 30), reduced).angle;
+        };
+        at(0);
+        for (let f = 1; f <= 30; f++)
+          expect(Math.cos(at(f / 30)), `frame ${f}`).toBeGreaterThan(0.99);
+        for (let f = 31; f <= 44; f++)
+          expect(Math.cos(at(f / 30)), `frame ${f}`).toBeGreaterThan(0.99);
+        for (let f = 45; f <= 56; f++) at(f / 30);
+        expect(Math.cos(at(57 / 30))).toBeLessThan(-0.99);
+      } finally {
+        useBossSkills("somnara", true);
+      }
+    },
+  );
   it("holds a casting pose through a pause and resumes without a leap", () => {
     const { state, boss } = setup();
     state.time = 0.7;
@@ -47,6 +88,21 @@ describe("cosmetic boss clock", () => {
     expect(life.sample(state, boss, 30, false)).toEqual(before);
     state.phase = "playing";
     expect(life.sample(state, boss, 30.02, false).time).toBeCloseTo(0.06);
+  });
+  it("rocks at each hit, settles in a quarter second and starts a new run unhurt", () => {
+    const { state, boss } = setup();
+    const life = new BossLife();
+    let clock = 0;
+    const hurt = () => life.sample(state, boss, (clock += 0.04), false).hurt;
+    expect(hurt()).toBe(0);
+    boss.hp -= 5;
+    expect(hurt()).toBe(1);
+    expect(hurt()).toBeCloseTo(1 - 0.04 / 0.24);
+    for (let i = 0; i < 6; i++) hurt();
+    expect(hurt()).toBe(0);
+    boss.hp -= 5;
+    state.raid!.seed++;
+    expect(hurt()).toBe(0);
   });
   it("uses only the relevant live telegraph and preserves the snapshot", () => {
     const { state, boss } = setup("storm-twins");

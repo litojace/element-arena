@@ -25,15 +25,17 @@ for (const id of KEEPER_ART_IDS)
   test(`${id}'s shipped art is what its rig paints`, async ({ page }) => {
     await page.goto("/");
     const seen = await page.evaluate(
-      async ({ src, id, key, rig, paint: [name, ...of], over }) => {
+      async ({ src, id, boss, key, rig, paint: [name, ...of], over }) => {
         const load = (file: string) =>
           import(/* @vite-ignore */ `/@fs${src}${file}.ts`);
-        const [art, held, painter, { recordOf }] = await Promise.all([
+        const [art, held, painter, { recordOf }, cast] = await Promise.all([
           load("story/keeper-art/keeper-art"),
           load("boss-prepaint"),
           load(rig),
           load("story/keeper-art/art-record"),
+          load("boss-redesign/registry"),
         ]);
+        cast.useBossRedesign(boss, null); // The shipped art is the classic's.
         const take = () =>
           recordOf(
             held.takePrepainted(key, () => {

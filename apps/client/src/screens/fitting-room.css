@@ -11,7 +11,7 @@
   container-type: size;
 }
 /* The stage by rarity (data-rarity: the item in focus, else the skin worn).
-   A 5,500-coin skin used to stand on the same stage as a 500-coin one: the
+   A Legendary skin used to stand on the same stage as a Common one: the
    stage only knew the fighter's element. One still layer behind everything,
    richer with each tier; the element's light and floor ring stay.
    Common     nothing added
@@ -73,8 +73,8 @@
 }
 .fit-stage[data-rarity="mythical"]::before {
   background:
-    radial-gradient(circle at 14% 12%, #fff 0 1.2px, transparent 2px),
-    radial-gradient(circle at 84% 9%, #fff 0 1.5px, transparent 2.3px),
+    radial-gradient(circle at 27% 18%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 56% 19%, #fff 0 1.5px, transparent 2.3px),
     radial-gradient(circle at 72% 30%, #ffffffb3 0 1px, transparent 1.8px),
     radial-gradient(circle at 9% 44%, #ffffffb3 0 1px, transparent 1.8px),
     radial-gradient(circle at 91% 52%, #ffffff99 0 1px, transparent 1.8px),
@@ -337,11 +337,12 @@
   height: 100cqh;
   aspect-ratio: auto;
 }
-/* So does a skin's own scene, which is as often wide (a ship, a pavilion) as
-   tall: its picture fits its outline to the box (cosmetic-fx-preview.ts). */
+/* So does an Entrance or a Victory, which is as often wide (a ship, a
+   pavilion) as tall: its picture fits its outline to the box, the grander
+   its tier the larger (art/scene-picture.ts, art/tile-fill.ts). */
 .fit-room
-  :is(.ui-tile-art, .fit-slot-art, .fit-foot-art)
-  > .raid-cosmetic-preview[data-cosmetic^="own-"] {
+  :is(.ui-tile-art, .fit-deal-art, .fit-slot-art, .fit-foot-art)
+  > .raid-cosmetic-preview.is-scene {
   width: 100cqw;
   height: 100cqh;
   aspect-ratio: auto;
@@ -907,13 +908,14 @@
     right: 8px;
     top: 9px;
   }
-  /* Entrance and Victory: round icon buttons in a column at the stage's
-     right edge (as mobile games put their side actions), 40 px each. As
-     76 px text buttons they took the stage's top-right half and covered a
-     tall fighter's ears or crest. The label stays for screen readers. */
+  /* Entrance and Victory: round icon buttons, 40 px each, side by side in
+     the stage's top row, above the tallest ears and antennae (in a column,
+     the lower one's play sign lay on a Legendary's: own-scene-mark.css).
+     The room between them holds the second one's sign. The label stays for
+     screen readers. */
   .fit-plays {
-    grid-template-columns: 40px;
-    gap: 8px;
+    grid-template-columns: 40px 40px;
+    gap: 26px;
   }
   .fit-plays .ui-btn.is-s {
     width: 40px;

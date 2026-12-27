@@ -9,26 +9,42 @@ import type { RaidVariant } from "../../../packages/shared/src/raid-ascendant";
 import type { Phase } from "./boss-vector-grumble";
 import {
   prewarmAtlas as grumblecrag,
+  queueAtlas as queueCragmuff,
   prepaintAtlas as prepaintCragmuff,
 } from "./boss-cragmuff-rig";
 import {
   prewarmAtlas as tidewyrm,
+  queueAtlas as queueTidelotl,
   prepaintAtlas as prepaintTidelotl,
 } from "./boss-tidelotl-rig";
 import {
   prewarmAtlas as inkpurr,
+  queueAtlas as queueInkpurr,
   prepaintAtlas as prepaintInkpurr,
 } from "./boss-inkpurr-rig";
-import { prewarmAtlas as snoozaku } from "./boss-snoozaku-rig";
+import {
+  prewarmAtlas as snoozaku,
+  queueAtlas as queueSnoozaku,
+  prepaintAtlas as prepaintSnoozaku,
+} from "./boss-snoozaku-rig";
 import {
   prewarmAtlas as prismell,
+  queueAtlas as queuePrismell,
   prepaintAtlas as prepaintPrismell,
 } from "./boss-prismell-rig";
 import { prewarmAtriumAtlas } from "./raid-prismatail-atrium-rig";
-import { prewarmLumiwick, prepaintLumiwick } from "./boss-lumiwick-rig";
+import {
+  prewarmLumiwick,
+  prepaintLumiwick,
+  queueAtlas as queueLumiwick,
+} from "./boss-lumiwick-rig";
 import { forgetPrepainted } from "./boss-prepaint";
 import type { Snapshot } from "@arena/shared";
-import { prewarmAtlas as twins } from "./boss-vector-twins-rig";
+import {
+  prewarmAtlas as twins,
+  prepaintAtlas as prepaintTwins,
+  queueAtlas as queueTwins,
+} from "./boss-vector-twins-rig";
 
 const PREWARM: Record<
   RaidBossId,
@@ -77,10 +93,28 @@ export function prewarmBossAtlas(
   );
 }
 
+/** Load this boss's page with the scene's own art, if it ships as a picture. */
+export function queueBossPage(
+  scene: Phaser.Scene,
+  boss: RaidBossId,
+  variant?: RaidVariant,
+) {
+  if (boss === "grumblecrag")
+    queueCragmuff(scene, variant === "ascendant" ? "ascendant" : "raid");
+  if (boss === "tidewyrm")
+    queueTidelotl(scene, variant === "ascendant" ? "ascendant" : "raid");
+  if (boss === "gloomshade") queueInkpurr(scene);
+  if (boss === "somnara") queueSnoozaku(scene);
+  if (boss === "prismatail") queuePrismell(scene);
+  if (boss === "emberwing") queueLumiwick(scene);
+  if (boss === "storm-twins") queueTwins(scene);
+}
+
 /**
  * The bosses whose atlas takes long enough to paint ahead, in the raid room
- * (boss-prepaint.ts). Snoozaku's and the Storm Twins' paint in a few
- * milliseconds, and Prismell's atrium pieces too: they stay as they were.
+ * (boss-prepaint.ts). Today's Storm Twins paint in a few milliseconds, and
+ * Prismell's atrium pieces and today's Snoozaku too: they stay as they were
+ * (their redesigns have a page to fetch).
  */
 const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   grumblecrag: (variant) =>
@@ -88,8 +122,10 @@ const PREPAINT: Partial<Record<RaidBossId, (variant?: RaidVariant) => void>> = {
   tidewyrm: (variant) =>
     prepaintTidelotl(1, variant === "ascendant" ? "ascendant" : "raid"),
   gloomshade: prepaintInkpurr,
+  somnara: prepaintSnoozaku,
   prismatail: prepaintPrismell,
   emberwing: prepaintLumiwick,
+  "storm-twins": prepaintTwins,
 };
 /** Wait this long after the room appears, so its entrance isn't held up. */
 export const PREPAINT_DELAY_MS = 700;

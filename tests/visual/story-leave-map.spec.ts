@@ -22,7 +22,7 @@ import {
 } from "../../apps/client/src/story/world/world-model";
 
 /*
- * A story stage's results, the way back (story/story-results.ts: Continue
+ * A story stage's results, the way back (results/end/story-end.ts: Continue
  * after a win, Leave after a loss): a stage the
  * world map started goes back to that map (story/world/map-return.ts), on
  * its chapter's trail, its Back still to PLAY; a stage started any other
@@ -143,7 +143,7 @@ async function finish(page: Page, won = true) {
     w.__snap.winner = won ? "me" : "bot";
     w.__push();
   }, won);
-  await expect(page.locator("#arena-overlay .story-sheet")).toBeVisible();
+  await expect(page.locator("#arena-overlay .rx")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await settle(page);
 }
@@ -172,6 +172,16 @@ const litOn = (page: Page, stop: string) =>
     .locator(`.wm-screen .wm-stop[data-wm-stop="${stop}"] .wm-star.is-lit`)
     .count();
 
+/** A button's fill, resolved through a canvas (Poster's colours can be oklch). */
+const fillOf = (page: Page, button: string) =>
+  page.evaluate((button) => {
+    const el = document.querySelector<HTMLElement>(button)!;
+    const c = document.createElement("canvas").getContext("2d")!;
+    c.fillStyle = getComputedStyle(el).backgroundColor;
+    c.fillRect(0, 0, 1, 1);
+    return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }, button);
+
 for (const size of SIZES)
   test(`Continue goes back to the map the stage came from (${size.name})`, async ({
     browser,
@@ -184,6 +194,9 @@ for (const size of SIZES)
     expect(stage).toBe("c1-t4");
     await finish(page);
     await tell(page, won("c1-t4", "saving"));
+    // Won, the way on is Continue, the gold one; nothing to leave.
+    await expect(page.locator(".rx-go #story-continue")).toBeVisible();
+    await expect(page.locator("#story-leave")).toHaveCount(0);
     await snap(page, info, `story-leave-results-${size.name}`);
 
     await page.locator("#story-continue").click();
@@ -192,7 +205,7 @@ for (const size of SIZES)
     // stars from before the save.
     await page.waitForTimeout(400);
     await expect(map).toHaveCount(0);
-    await expect(page.locator("#arena-overlay .story-sheet")).toBeVisible();
+    await expect(page.locator("#arena-overlay .rx")).toBeVisible();
     // The save lands: the server's state has the stage, then "saved".
     await page.evaluate((saved) => ((window as any).__story = saved), SAVED);
     await tell(page, won("c1-t4", "saved"));
@@ -247,6 +260,10 @@ test("after a loss, Leave goes to the map with the same stage picked", async ({
     stars: 0,
     seconds: 40,
   });
+  // Leave is red: leaving.
+  const [r, g, b] = await fillOf(page, "#story-leave");
+  expect(r).toBeGreaterThan(150);
+  expect(r! - Math.max(g!, b!)).toBeGreaterThan(60);
   await page.locator("#story-leave").click();
   const map = page.locator(".wm-screen");
   await expect(map.locator('[data-wm-place="trail"]')).toBeVisible();
@@ -261,24 +278,30 @@ test("after a loss, Leave goes to the map with the same stage picked", async ({
   await page.close();
 });
 
-test("a stage not started from the map goes on to the Lobby", async ({
-  browser,
-}) => {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-  const errors = await start(page, SIZES[1]!);
-  await expect
-    .poll(() => page.evaluate(() => !!(window as any).__storyStage))
-    .toBe(true);
-  await page.evaluate(() => (window as any).__storyStage.start("c1-t2"));
-  await pushUntilBattle(page);
-  await finish(page);
-  await page.locator("#story-continue").click();
-  await expect(page.locator("#lobby-play")).toBeVisible();
-  await page.waitForTimeout(300);
-  await expect(page.locator(".wm-screen")).toHaveCount(0);
-  expect(errors).toEqual([]);
-  await page.close();
-});
+for (const { name, won, button } of [
+  { name: "goes on to", won: true, button: "#story-continue" },
+  { name: "leaves to", won: false, button: "#story-leave" },
+])
+  test(`a stage not started from the map ${name} the Lobby`, async ({
+    browser,
+  }) => {
+    const page = await browser.newPage({
+      viewport: { width: 844, height: 390 },
+    });
+    const errors = await start(page, SIZES[1]!);
+    await expect
+      .poll(() => page.evaluate(() => !!(window as any).__storyStage))
+      .toBe(true);
+    await page.evaluate(() => (window as any).__storyStage.start("c1-t2"));
+    await pushUntilBattle(page);
+    await finish(page, won);
+    await page.locator(button).click();
+    await expect(page.locator("#lobby-play")).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(page.locator(".wm-screen")).toHaveCount(0);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 
 // The save that fails says so, and Continue doesn't wait for it: the map
 // opens at once, as the server has it.
@@ -291,7 +314,7 @@ test("Continue goes on when the stars couldn't be saved", async ({
   await finish(page);
   await tell(page, won("c1-t4", "saving"));
   await tell(page, won("c1-t4", "unavailable"));
-  await expect(page.locator(".story-save.is-error")).toBeVisible();
+  await expect(page.locator(".rx-status.is-error")).toBeVisible();
   await page.locator("#story-continue").click();
   // Long before SAVE_WAIT_MS, which a save that never answers takes.
   await expect(page.locator('.wm-screen [data-wm-place="trail"]')).toBeVisible({

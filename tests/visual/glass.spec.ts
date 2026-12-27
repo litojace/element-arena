@@ -296,7 +296,7 @@ test.describe("phone: less scrolling", () => {
     for (const [t, shows] of [
       ["overview", ".pf-tile"],
       ["titles", ".pf-title-chip"],
-      ["mastery", ".pf-mastery-chip"],
+      ["mastery", ".ms-tile"],
       ["trophies", ".pf-trophy"],
     ]) {
       await panel.locator(`[data-ui-profile-tab="${t}"]`).click();
@@ -308,7 +308,9 @@ test.describe("phone: less scrolling", () => {
         .locator("[data-profile-main]")
         .evaluate((el) => el.scrollHeight / el.clientHeight);
       // Overview holds the name and account rows: a little over a screen.
-      expect(m, t).toBeLessThan(t === "overview" ? 1.4 : 1.05);
+      // Mastery shows its goals and two of the three rows of fighters.
+      const most: Record<string, number> = { overview: 1.4, mastery: 1.5 };
+      expect(m, t).toBeLessThan(most[t] ?? 1.05);
     }
     await snap(page, info, "phone-profile-trophies");
     // A desktop has the same tabs (no long column holding everything).
@@ -316,6 +318,6 @@ test.describe("phone: less scrolling", () => {
     await expect(panel.locator("[data-ui-profile-tab]")).toHaveCount(6);
     await expect(panel.locator(".pf-trophy")).toHaveCount(7);
     await panel.locator('[data-ui-profile-tab="mastery"]').click();
-    await expect(panel.locator(".pf-mastery-chip")).toHaveCount(18);
+    await expect(panel.locator(".ms-tile")).toHaveCount(18);
   });
 });

@@ -1,16 +1,30 @@
+import { flameHeartFx } from "./flame-heart-fx";
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
+import { trailBack } from "./trail-back";
 import { fxGroundY } from "./fx-ground";
-import { TAU, wave, on, dot, poly, curve, flatRing, faded, easeOutBack, lanternAt, drumSun, RED, NAVY, starPts, SAND, SUN_GOLD, SUN_LAPIS, WA_GOLD, WA_RED, WA_SAKURA, chochinAt, OBANG, HUA_RED, HUA_GOLD, MEX_MARIGOLD, MEX_PINK, MEX_FIESTA, marigoldAt, type Frame } from "./legend-shapes";
+import { TAU, wave, on, dot, poly, curve, flatRing, faded, easeOutBack, drumSun, RED, NAVY, starPts, SAND, SUN_GOLD, SUN_LAPIS, WA_GOLD, WA_RED, WA_SAKURA, chochinAt, OBANG, HUA_RED, HUA_GOLD, MEX_MARIGOLD, MEX_PINK, MEX_FIESTA, marigoldAt, type Frame } from "./legend-shapes";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
+import { tailoredFor } from "./tailored/preview";
 import { beginMoment, drawMoments, legendMoments } from "./legend-moments";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
-import { wearerKey } from "./fx-wearer";
+import { commandFlagsMotif } from "./ultimate-motifs/command-flags";
+import { goldenBambooMotif } from "./ultimate-motifs/golden-bamboo";
+import { jadeMortarMotif } from "./ultimate-motifs/jade-mortar";
+import { marchingHorsemenMotif } from "./ultimate-motifs/marching-horsemen";
+import { silkLanternsMotif } from "./ultimate-motifs/silk-lanterns";
+import { lacBirdsMotif } from "./ultimate-motifs/lac-birds";
+import { maiBloomMotif } from "./ultimate-motifs/mai-bloom";
+import { palmHatMotif } from "./ultimate-motifs/palm-hat";
+import { returnedSwordMotif } from "./ultimate-motifs/returned-sword";
+import { lightBehind } from "./light-behind";
+import { cueMotif, motifOut } from "./motif-cue";
+import { JADE, jadeDiscAt, palaceSunAt } from "./court-motifs";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -219,17 +233,17 @@ const vanguard: Record<CharacterId, Signature> = {
     },
   },
   pyranda: {
-    name: "Medic cross",
+    name: "Flame heart",
     c: 0xffffff,
     h: 0xff6a7a,
     burst: "dot",
     draw: (f) => {
-      // A medic's cross hovers overhead, beating like a heart.
+      // The medics' flame-heart hovers overhead, beating.
       const k = wave(f.t / 1000);
       const s = (4 + k * 1.2) * f.s * f.boost;
       const cy = f.headY - 16 * f.s;
       f.g.fillStyle(f.h, 0.3).fillCircle(f.headX, cy, s * 2.2);
-      f.g.fillStyle(f.c, 0.95).fillRect(f.headX - s * 0.4, cy - s * 1.2, s * 0.8, s * 2.4).fillRect(f.headX - s * 1.2, cy - s * 0.4, s * 2.4, s * 0.8);
+      flameHeartFx(f.g, f.headX, cy, s * 1.2, f.h, f.c);
       if (f.full && f.ctx.chance(2, f.ctx.dt))
         f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 40 * f.s, y: f.body, vx: 0, vy: -24, life: 0.9, size: 1.8 * f.s, color: f.h, shape: "dot" });
     },
@@ -780,14 +794,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe6c84a,
     h: 0xff8a3a,
     burst: "spark",
-    draw: (f) => {
-      // A stalk of golden bamboo rises behind, a fire at its top.
-      const x = f.x - 22 * f.s,
-        top = f.headY - 18 * f.s * f.boost;
-      f.under.lineStyle(5 * f.s, f.c, 1).lineBetween(x, f.ground, x, top);
-      for (let i = 1; i < 4; i++) f.under.lineStyle(1.4 * f.s, 0xa8902a, 1).lineBetween(x - 3 * f.s, f.ground - (i * (f.ground - top)) / 4, x + 3 * f.s, f.ground - (i * (f.ground - top)) / 4);
-      f.under.fillStyle(f.h, 0.9).fillEllipse(x, top - 4 * f.s, 7 * f.s, (11 + 2 * Math.sin(f.t / 90)) * f.s);
-    },
+    draw: goldenBambooMotif,
   },
   tidefin: {
     name: "Floating lotus lamps",
@@ -820,63 +827,28 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe8322a,
     h: 0xff8a3a,
     burst: "dot",
-    draw: (f) => {
-      // A string of lanterns sways above the head.
-      const n = f.full ? 5 : 3;
-      const w = 34 * f.s;
-      const sway = Math.sin(f.t / 800) * 3 * f.s;
-      f.under.lineStyle(0.8 * f.s, 0x5a3a22, 1).strokePoints(curve(6, (u) => ({ x: f.headX - w + u * 2 * w, y: f.headY - 10 * f.s + Math.sin(u * Math.PI) * 6 * f.s })));
-      for (let i = 0; i < n; i++) {
-        const u = (i + 0.5) / n;
-        lanternAt(f.under, f.headX - w + u * 2 * w + sway, f.headY - 2 * f.s + Math.sin(u * Math.PI) * 6 * f.s, 0.7 * f.s * f.boost, i % 2 ? f.c : f.h);
-      }
-    },
+    draw: silkLanternsMotif,
   },
   mystowl: {
     name: "Quan họ hat spin",
     c: 0xe8c88a,
     h: 0xffd84a,
     burst: "confetti",
-    draw: (f) => {
-      // A great nón quai thao spins above, its tassels flying out.
-      const y = f.headY - 12 * f.s;
-      const r = 26 * f.s * f.boost;
-      f.under.fillStyle(f.c, 0.95).fillEllipse(f.headX, y, r * 2, r * 0.5);
-      for (let i = 0; i < (f.full ? 10 : 6); i++) {
-        const a = f.t / 300 + (i / (f.full ? 10 : 6)) * TAU;
-        f.under.lineStyle(1.2 * f.s, f.h, 0.9).lineBetween(f.headX + Math.cos(a) * r, y + Math.sin(a) * r * 0.25, f.headX + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 0.3 + 6 * f.s);
-      }
-    },
+    draw: palmHatMotif,
   },
   terradon: {
     name: "The returned sword",
     c: 0xcfe8ff,
     h: 0xf2c14e,
     burst: "spark",
-    draw: (f) => {
-      // The sword rises behind, point up, ringed by gold.
-      const x = f.x + 26 * f.s,
-        top = f.headY - 20 * f.s * f.boost;
-      f.under.fillStyle(f.c, 0.3).fillCircle(x, top + 20 * f.s, 12 * f.s);
-      f.under.lineStyle(3.4 * f.s, f.c, 1).lineBetween(x, top, x, f.body);
-      f.under.lineStyle(2.4 * f.s, f.h, 1).lineBetween(x - 6 * f.s, f.body, x + 6 * f.s, f.body);
-      f.under.lineStyle(3 * f.s, 0x5a3a22, 1).lineBetween(x, f.body, x, f.body + 8 * f.s);
-    },
+    draw: returnedSwordMotif,
   },
   duskveil: {
     name: "Revolving lantern figures",
     c: 0xffb347,
     h: 0x3a2a1c,
     burst: "puff",
-    draw: (f) => {
-      // Paper figures of the đèn kéo quân march round in silhouette.
-      for (let i = 0; i < (f.full ? 6 : 3); i++) {
-        const o = orbit(f, i, f.full ? 6 : 3, 3600, 32, 9, -8);
-        const g = on(f, o.front);
-        g.fillStyle(f.c, 0.35).fillCircle(o.x, o.y, 7 * f.s);
-        g.fillStyle(f.h, 1).fillTriangle(o.x, o.y - 6 * f.s * f.boost, o.x - 3 * f.s, o.y + 4 * f.s, o.x + 3 * f.s, o.y + 4 * f.s).fillCircle(o.x, o.y - 6 * f.s, 1.8 * f.s);
-      }
-    },
+    draw: marchingHorsemenMotif,
   },
   coilemur: {
     name: "Monochord wave",
@@ -923,42 +895,21 @@ const viet: Record<CharacterId, Signature> = {
     c: 0x6a4a1c,
     h: 0xf2c14e,
     burst: "star",
-    draw: (f) => {
-      // Lạc birds of the drum fly round in a ring, beaks forward.
-      for (let i = 0; i < (f.full ? 4 : 2); i++) {
-        const o = orbit(f, i, f.full ? 4 : 2, 3000, 34, 10, -20);
-        const g = on(f, o.front);
-        const d = Math.cos(o.a + Math.PI / 2) > 0 ? 1 : -1;
-        const s = f.s * f.boost;
-        g.fillStyle(f.h, 1).fillTriangle(o.x + d * 8 * s, o.y, o.x - d * 5 * s, o.y - 3 * s, o.x - d * 5 * s, o.y + 3 * s);
-        g.fillStyle(f.c, 1).fillTriangle(o.x - d * 2 * s, o.y, o.x - d * 6 * s, o.y - 7 * s * (0.6 + 0.4 * wave(f.t / 300)), o.x + d * 2 * s, o.y);
-      }
-    },
+    draw: lacBirdsMotif,
   },
   sunbara: {
     name: "Mai in full bloom",
     c: 0xffd84a,
     h: 0xff8a1a,
     burst: "leaf",
-    draw: (f) => {
-      // A great hoa mai opens behind the head.
-      bloomAt(f.under, f.headX, f.headCY - 4 * f.s, 14 * f.s * f.boost, f.c, f.h);
-    },
+    draw: maiBloomMotif,
   },
   astrabun: {
-    name: "Full moon and jade pestle",
+    name: "Jade mortar and pestle",
     c: 0xffe08a,
     h: 0xf4f1f8,
     burst: "star",
-    draw: (f) => {
-      // The full moon rises behind, the jade rabbit's pestle beating before it.
-      const x = f.headX,
-        y = f.headY - 6 * f.s;
-      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, 20 * f.s * f.boost);
-      f.under.fillStyle(0xf2c860, 1).fillCircle(x - 7 * f.s, y - 5 * f.s, 3 * f.s).fillCircle(x + 6 * f.s, y + 4 * f.s, 2.4 * f.s);
-      const beat = Math.abs(Math.sin(f.t / 220)) * 6 * f.s;
-      f.under.lineStyle(2.4 * f.s, 0x3f8a4f, 1).lineBetween(x + 14 * f.s, y - 4 * f.s - beat, x + 22 * f.s, y + 10 * f.s - beat);
-    },
+    draw: jadeMortarMotif,
   },
   wombolder: {
     name: "Golden harvest",
@@ -982,20 +933,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe8322a,
     h: 0xf2c14e,
     burst: "confetti",
-    draw: (f) => {
-      // The general's four flags fan out wide behind, gold-edged.
-      const colors = [0x3fa04f, 0xffd84a, 0x2f6fb8, f.c];
-      for (let i = 0; i < 4; i++) {
-        const a = -Math.PI / 2 + (i - 1.5) * 0.45 + Math.sin(f.t / 500) * 0.05;
-        const len = 38 * f.s * f.boost;
-        const bx = f.x,
-          by = f.body;
-        const fx = bx + Math.cos(a) * len,
-          fy = by + Math.sin(a) * len;
-        f.under.lineStyle(1.2 * f.s, 0x5a3a22, 1).lineBetween(bx, by, fx, fy);
-        f.under.fillStyle(colors[i], 1).fillTriangle(fx, fy, fx + Math.cos(a + 2.2) * 12 * f.s, fy + Math.sin(a + 2.2) * 12 * f.s, fx + Math.cos(a + Math.PI) * 14 * f.s, fy + Math.sin(a + Math.PI) * 14 * f.s);
-      }
-    },
+    draw: commandFlagsMotif,
   },
   pangrove: {
     name: "Lotus pond",
@@ -1528,22 +1466,13 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Winged sun",
+    name: "Palace sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
-    draw: (f) => {
-      // A sun disc spreads gold falcon wings above the head.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 12 * f.s,
-        flap = Math.sin(f.t / 500) * 2 * s;
-      for (const side of [-1, 1]) {
-        f.under.fillStyle(f.h, 1).fillTriangle(x + side * 5 * s, y - 3 * s, x + side * 30 * s, y - 8 * s - flap, x + side * 24 * s, y + 2 * s);
-        f.under.fillStyle(SUN_LAPIS, 1).fillTriangle(x + side * 5 * s, y + s, x + side * 20 * s, y - s - flap * 0.5, x + side * 14 * s, y + 5 * s);
-      }
-      glowDot(f.under, x, y, 5 * s, f.c);
-    },
+    draw: (f) =>
+      // A small sun over the head, its inlaid rays opening and closing a little.
+      palaceSunAt(f.under, f.x, f.headY - 12 * f.s, f.s * f.boost, f.c, 1 + 0.06 * Math.sin(f.t / 500)),
   },
   sunbara: {
     name: "Sun of the throne",
@@ -1598,7 +1527,7 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_LAPIS,
     burst: "pebble",
     draw: (f) => {
-      // The guardian stands in a temple gate: two pillars and a lintel.
+      // The guardian stands in a palace gate: two pillars and a lintel.
       const s = f.s * f.boost,
         w = 30 * s,
         top = f.headY - 6 * f.s;
@@ -2338,13 +2267,16 @@ const hua: Record<CharacterId, Signature> = {
         x = f.x + 22 * f.s,
         top = f.headY - 8 * f.s,
         n = f.full ? 6 : 4,
-        pop = Math.floor(f.t / 140) % n;
+        beat = (f.t / 340) % n;
       f.under.lineStyle(0.8 * f.s, HUA_GOLD, 1).lineBetween(x, top, x, top + n * 6 * s);
       for (let i = 0; i < n; i++) {
         const y = top + 3 * s + i * 6 * s,
           side = i % 2 ? 1 : -1;
         f.under.fillStyle(f.c, 1).fillRect(x + side * 4 * s - 2.5 * s, y - 1.4 * s, 5 * s, 2.8 * s);
-        if (i === pop) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h);
+        // Each glows up and dies down while the next one starts: no blink.
+        const away = Math.min(Math.abs(beat - i), n - Math.abs(beat - i)),
+          glow = Math.max(0, 1 - away) ** 2;
+        if (glow > 0.02) sparkle(f.under, x + side * 7 * s, y, (1.6 + 1.4 * glow) * f.s, f.h, glow);
       }
     },
   },
@@ -2387,28 +2319,14 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Taiji disc",
-    c: 0xffffff,
-    h: 0x24222c,
+    name: "Jade disc",
+    c: JADE,
+    h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // The taiji turns behind, light and dark chasing each other.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 2 * f.s,
-        r = 18 * s,
-        rot = f.t / 900;
-      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, r);
-      f.under.fillStyle(f.h, 0.95).fillPoints(curve(12, (u) => {
-        const a = rot - Math.PI / 2 + u * Math.PI;
-        return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r };
-      }), true);
-      const cx = Math.cos(rot - Math.PI / 2) * r * 0.5,
-        cy = Math.sin(rot - Math.PI / 2) * r * 0.5;
-      f.under.fillStyle(f.h, 0.95).fillCircle(x + cx, y + cy, r * 0.5);
-      f.under.fillStyle(f.c, 0.95).fillCircle(x - cx, y - cy, r * 0.5);
-      f.under.fillStyle(f.c, 1).fillCircle(x + cx, y + cy, r * 0.14);
-      f.under.fillStyle(f.h, 1).fillCircle(x - cx, y - cy, r * 0.14);
+      // A carved jade ring sways behind the head, a red tassel at each side.
+      const s = f.s * f.boost;
+      jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },
   },
   lumoth: {
@@ -2974,13 +2892,6 @@ export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
   TABLES.flatMap(([suffix, table]) => Object.entries(table).map(([id, sig]) => [`${id}-${suffix}`, sig])),
 );
 
-/** How long a champion's own motif stays out once summoned. */
-const FLOURISH_MS = 1900;
-/** How long after an ultimate goes off its motif comes out (the
- * ultimate moment's flash is 180–220 ms; a caster's own burst a little more). */
-const ULT_MOTIF_DELAY_MS = 350;
-/** Fighters whose motif out now was summoned by an ultimate. */
-const ULT_SUMMONED = new WeakSet<object>();
 /**
  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
  * so it reads at battle size, then eases back to its size by 650 ms. Only
@@ -2992,8 +2903,6 @@ export function ultBoost(ms: number) {
   const k = Math.min(1, (ms - 250) / 400);
   return 1.5 - 0.5 * (1 - (1 - k) * (1 - k));
 }
-/** When each fighter's motif was last summoned (ultimate, landing, win). */
-const FLOURISHES = new WeakMap<object, number>();
 const isPirate = (skin: string) => skin.endsWith("-sky-pirates");
 const isViet = (skin: string) => skin.endsWith("-hon-viet");
 const isStars = (skin: string) => skin.endsWith("-stars-stripes");
@@ -3016,12 +2925,12 @@ const HERITAGE: Record<string, Heritage> = {
     mark: { n: 5, inner: 0.55, colors: [WA_SAKURA, WA_GOLD] },
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffe0c4, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffe0c4, 1600);
       const petal = (x: number, y: number, vx: number, vy: number, behind: boolean) =>
         ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.7 ? WA_SAKURA : 0xffffff, to: 0xffe0ea, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
       if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-        const back = ctx.angle + Math.PI;
+        const back = trailBack(ctx);
         petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
       }
     },
@@ -3031,9 +2940,9 @@ const HERITAGE: Record<string, Heritage> = {
     mark: { n: 4, inner: 1, colors: [0x2f5fb8, 0xd8323a, 0xffd23a] },
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xc8ffe0, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xc8ffe0, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-        const back = ctx.angle + Math.PI;
+        const back = trailBack(ctx);
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -24 - Math.random() * 20, life: 0.8, size: 1.8 * ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: (Math.random() - 0.5) * 10, behind: true, drag: 2, fadeIn: 0.1 });
       }
     },
@@ -3043,9 +2952,9 @@ const HERITAGE: Record<string, Heritage> = {
     mark: { n: 8, inner: 0.7, colors: [HUA_RED, HUA_GOLD] },
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffe08a, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-        const back = ctx.angle + Math.PI;
+        const back = trailBack(ctx);
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 2, grow: 0.3 });
       }
     },
@@ -3055,9 +2964,9 @@ const HERITAGE: Record<string, Heritage> = {
     mark: { n: 10, inner: 0.75, colors: [MEX_MARIGOLD, MEX_PINK] },
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffd27a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffd27a, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-        const back = ctx.angle + Math.PI;
+        const back = trailBack(ctx);
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 1, size: 1.8 * ctx.sc, color: Math.random() < 0.75 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind: true, drag: 1.4, fadeIn: 0.1, sway: 3 });
       }
     },
@@ -3093,6 +3002,15 @@ const heritageOf = (skin: string) => HERITAGE[skin.slice(skin.indexOf("-") + 1)]
 export function signatureBody(ctx: FxContext, ground: number) {
   const tall = Math.max(10, ctx.standing ?? ground - ctx.headY);
   return { tall, body: ctx.headY + tall * 0.7, chest: ctx.headY + tall * 0.64 };
+}
+
+/**
+ * The soft light a costume's collar holds, breathing over `period` ms. A
+ * beaten champion's chin lies over its collar, light and all.
+ */
+function collarGlint(f: Frame, color: number, period: number) {
+  if (f.ctx.chinDown) return;
+  f.g.fillStyle(color, 0.25 + 0.25 * wave(f.t / period)).fillCircle(f.x, f.body - 5 * f.s, 1.6 * f.s);
 }
 
 /** Where everything of a signature hangs this frame, in its colours. */
@@ -3136,15 +3054,8 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     sunCourt = isSun(skin),
     heritage = heritageOf(skin),
     moments = legendMoments(skin);
-  // The motif answers the ultimate, and comes out once the ultimate's own
-  // flash has passed, so it is seen. Nova also shows it on landing and win.
-  if (ctx.ultimate) {
-    FLOURISHES.set(wearerKey(ctx), ctx.now + ULT_MOTIF_DELAY_MS);
-    ULT_SUMMONED.add(wearerKey(ctx));
-  } else if (ctx.greeting || ctx.celebrating) {
-    ULT_SUMMONED.delete(wearerKey(ctx));
-    if (moments?.summonsMotif) FLOURISHES.set(wearerKey(ctx), ctx.now);
-  }
+  // The motif answers the ultimate. Nova also shows it on landing and win.
+  cueMotif(ctx, !!moments?.summonsMotif);
   if (moments) beginMoment(ctx, moments, ground, sig);
   if (ctx.ultimate) {
     // One burst in the motif's own shape, plus a ring on the ground.
@@ -3169,18 +3080,17 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const frame = signatureFrame(ctx, sig, ground);
-  const since = ctx.now - (FLOURISHES.get(wearerKey(ctx)) ?? -Infinity);
-  const summoned = since >= 0 && since < FLOURISH_MS;
+  const motif = motifOut(ctx);
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
   // (A story comic draws no skin on the ground: FxContext.noGround.)
-  const auraMode = summoned ? "rim" : ctx.ambient ? "full" : "compact";
+  const auraMode = motif ? "rim" : ctx.ambient ? "full" : "compact";
   if (!ctx.noGround)
     legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
   if (auraMode === "full") legendaryBodyLight(frame);
   if (heritage) heritage.suit(frame);
   else if (pirate) pirateSuit(frame);
-  else if (vn) vietSuit(frame);
+  else if (vn) vietSuit(frame, skin);
   else if (us) starsSuit(frame);
   else if (sunCourt) sunSuit(frame);
   else novaSuit(frame);
@@ -3188,16 +3098,15 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   drawLegendProp(ctx, skin);
   // The champion's own motif, summoned: it pops in with a little overshoot
   // as it fades up, holds, then eases back as it fades out.
-  if (since >= 0 && since < FLOURISH_MS) {
-    const k = since / FLOURISH_MS;
-    const a = Math.min(1, k / 0.1, (1 - k) / 0.2);
+  if (motif) {
+    const { since, k } = motif;
     frame.boost =
-      ULT_SUMMONED.has(wearerKey(ctx)) && ctx.ambient
+      motif.ultimate && ctx.ambient
         ? ultBoost(since) * (1 - 0.15 * Math.max(0, (k - 0.8) / 0.2))
         : k < 0.16
           ? 0.6 + 0.4 * easeOutBack(k / 0.16)
           : 1 - 0.15 * Math.max(0, (k - 0.8) / 0.2);
-    drawMotif(sig, frame, a);
+    drawMotif(sig, frame, motif.seen);
     frame.boost = 1;
   }
   if (moments) drawMoments(frame, moments);
@@ -3312,8 +3221,8 @@ function legendaryGroundAura(f: Frame, collection: string | Heritage["mark"], mo
 function legendaryBodyLight(f: Frame) {
   const { s, t } = f;
   const breathe = auraBreath(f);
-  // A soft light behind the shoulders.
-  f.under.fillStyle(f.c, 0.07 + 0.05 * breathe).fillCircle(f.x, f.chest, f.headR * 1.7);
+  // A soft light behind the shoulders, gone before its rim.
+  lightBehind(f.under, { x: f.x, y: f.chest }, f.headR * 1.9, f.c, 0.2 + 0.12 * breathe);
   // Two glints rise either side of the body, fading in and out.
   for (const side of [-1, 1]) {
     const k = (t / 1700 + (side > 0 ? 0.5 : 0)) % 1;
@@ -3374,7 +3283,7 @@ function novaSuit(f: Frame) {
     const side = Math.random() < 0.5 ? -1 : 1;
     ctx.emit({ x: f.x + side * 5 * s, y: f.ground, vx: 0, vy: 0, life: 0.5, size: 3 * ctx.sc, color: f.c, shape: "shock", behind: true });
     if (ctx.dashing) {
-      const back = ctx.angle + Math.PI;
+      const back = trailBack(ctx);
       ctx.emit({ x: f.x, y: f.body, vx: Math.cos(back) * 160, vy: Math.sin(back) * 60, life: 0.3, size: 3 * ctx.sc, color: f.h, shape: "ray", glow: true, behind: true, drag: 3 });
     }
   }
@@ -3407,7 +3316,7 @@ function pirateSuit(f: Frame) {
     ctx.emit({ x: f.x + (Math.random() - 0.5) * 22 * s, y: f.body + (Math.random() - 0.3) * 10 * s, vx: (Math.random() - 0.5) * 8, vy: 10 + Math.random() * 8, life: 1.4, size: 1.2 * s, color: 0xffe08a, to: 0xffb347, shape: "dot", fadeIn: 0.3, grow: 0.4, sway: 3 });
   // Moving: sea-spray puffs that bloom and thin out, with gold dust.
   if (ctx.dashing ? ctx.chance(30, ctx.dt) : ctx.moving && ctx.chance(f.full ? 7 : 3, ctx.dt)) {
-    const back = ctx.angle + Math.PI;
+    const back = trailBack(ctx);
     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 2 * s, vx: Math.cos(back) * 30 + (Math.random() - 0.5) * 20, vy: -14 - Math.random() * 10, life: 0.7, size: 1.5 * ctx.sc, color: 0xeef8ff, to: 0xbfe3f2, shape: "puff", behind: true, drag: 3, grow: 1.4, fadeIn: 0.15, sway: 1.5 });
     if (Math.random() < 0.7)
       ctx.emit({ x: f.x + (Math.random() - 0.5) * 12 * s, y: f.ground - 4 * s, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 30, life: 0.6, size: 1.2 * ctx.sc, color: 0xfff3c4, to: 0xffb347, shape: "dot", glow: true, drag: 2.5, grow: 0.4 });
@@ -3417,16 +3326,17 @@ function pirateSuit(f: Frame) {
 /**
  * Hồn Việt: its costume's pieces already glow (lume layers); the signature
  * adds a soft gold glint at the collar, a petal now and then with the
- * ambient budget, and a trail of mai and đào petals when moving.
+ * ambient budget, and a trail of mai and đào petals when moving. A tailored
+ * costume has no medallion there to glint: its lamp or its silver shines.
  */
-function vietSuit(f: Frame) {
+function vietSuit(f: Frame, skin: string) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1700)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  if (!tailoredFor(skin)) collarGlint(f, 0xffe08a, 1700);
   const petal = (x: number, y: number, vx: number, vy: number, behind: boolean) =>
     ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a, to: 0xffffff, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
   if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-    const back = ctx.angle + Math.PI;
+    const back = trailBack(ctx);
     petal(f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, f.ground - 4 * s, Math.cos(back) * 40 + (Math.random() - 0.5) * 20, -20 - Math.random() * 20, true);
   }
 }
@@ -3438,9 +3348,9 @@ function vietSuit(f: Frame) {
  */
 function starsSuit(f: Frame) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  collarGlint(f, 0xfff3a8, 1500);
   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-    const back = ctx.angle + Math.PI;
+    const back = trailBack(ctx);
     const color = [RED, 0xffffff, 0x3a6ad0][Math.floor(Math.random() * 3)];
     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 20, life: 0.7, size: 2 * ctx.sc, color, shape: "star", glow: true, behind: true, drag: 2, grow: 0.4 });
   }
@@ -3453,9 +3363,9 @@ function starsSuit(f: Frame) {
  */
 function sunSuit(f: Frame) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  collarGlint(f, 0xfff3a8, 1500);
   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
-    const back = ctx.angle + Math.PI;
+    const back = trailBack(ctx);
     const color = [SUN_GOLD, SAND, 0x3a6ad0][Math.floor(Math.random() * 3)];
     ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color, shape: "spark", glow: color !== SAND, behind: true, drag: 2, grow: 0.3 });
   }

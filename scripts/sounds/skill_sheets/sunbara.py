@@ -5,7 +5,7 @@ import numpy as np
 from skill_sheet import Sheet, bell, even, loop, noise, tone
 from sound_cut import SR, fade, highpass, lowpass, mix, speed
 
-from .recordings import POPS, SFX, WATER
+from .recordings import BREAKING, POPS, SFX, WATER
 
 LOW, HIGH = 1046.5, 1318.5
 # The link's chord, under the motif: C5, E5, G5.
@@ -47,11 +47,17 @@ def make(cut):
             (bell(HIGH, 0.3, 0.15), 0.02, 0.3),
         ))
 
-    # A plop, and the motif over the water.
+    # A plop, and the motif over the water; flat stones roll out and lie down
+    # round it by 0.3 s.
+    pebbles = [cut.load(BREAKING + f"bfh1_rock_falling_0{n}.ogg") for n in (2, 6, 7)]
     sheet.once("spring-open", mix(
         (cut.load(SFX + "plop_01.ogg"), 0, 0.8),
         (fade(lowpass(cut.load(WATER + "splash_05.ogg", 0, 0.7), 5000), 0, 0.4), 0.02, 0.4),
         (third(), 0.06, 0.4),
+        *(
+            (lowpass(fade(speed(pebbles[i % 3], 1.5 + 0.12 * i)[: int(0.09 * SR)], 0, 0.05), 5000), at, 1.5 - 0.1 * i)
+            for i, at in enumerate((0.17, 0.2, 0.225, 0.25, 0.28))
+        ),
     ))
     # Cosy bubbling, warm water under it.
     simmer = mix(

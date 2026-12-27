@@ -7,7 +7,6 @@ import {
   openPlayModes,
   openPlayPanel,
   pickRoomMode,
-  pushUntilBattle,
   settle,
   skipTour,
   snap,
@@ -392,73 +391,6 @@ for (const lang of LANGS)
         await snap(page, info, `hub-${lang}-quick-${state}`);
         expect(await raw(page), "raw markup").toEqual([]);
       }
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
-
-// A duel's results in the two longest languages, at the smallest phone:
-// the sheet's buttons whole and on screen.
-for (const lang of ["es", "vi"] as const)
-  test(`a duel's results in ${lang} at 667x375`, async ({ browser }, info) => {
-    test.setTimeout(150_000);
-    const size = SIZES[0];
-    const context = await browser.newContext({
-      viewport: { width: size.width, height: size.height },
-      isMobile: true,
-      hasTouch: true,
-    });
-    try {
-      const page = await context.newPage();
-      const errors = await start(page, lang, size);
-      await page.evaluate(() =>
-        (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
-      );
-      await openPlayPanel(page);
-      await createRoom(page);
-      await pushUntilBattle(page);
-      const overlay = page.locator("#arena-overlay");
-      await page.evaluate(() => {
-        const w = window as any;
-        Object.assign(w.__snap, {
-          phase: "finished",
-          winner: "me",
-          matchId: "m1",
-          scores: { me: 3, p2: 1 },
-        });
-        w.__push();
-      });
-      await expect(overlay.locator(".match-sheet h2")).toHaveText(
-        MESSAGES[lang]["match.result.win"],
-      );
-      await page.waitForTimeout(300);
-      await settle(page);
-      expect(
-        await cut(
-          page,
-          "#arena-overlay .panel-actions button, #arena-overlay .eyebrow, #arena-overlay h2",
-        ),
-        "result words cut",
-      ).toEqual([]);
-      const buttons = await page.evaluate(() =>
-        Array.from(
-          document.querySelectorAll("#arena-overlay .panel-actions button"),
-        ).map((b) => {
-          const r = b.getBoundingClientRect();
-          return { l: r.left, r: r.right, b: r.bottom, h: r.height };
-        }),
-      );
-      expect(buttons.length).toBeGreaterThan(0);
-      for (const b of buttons) {
-        expect(b.l).toBeGreaterThanOrEqual(0);
-        expect(b.r).toBeLessThanOrEqual(size.width);
-        expect(b.b).toBeLessThanOrEqual(size.height);
-        expect(b.h).toBeGreaterThanOrEqual(44);
-      }
-      await expectMarksWhole(page, `hub-${lang}-result-win`);
-      await snap(page, info, `hub-${lang}-result-win`);
-      expect(await raw(page), "raw markup").toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

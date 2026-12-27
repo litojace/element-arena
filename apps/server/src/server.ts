@@ -132,13 +132,13 @@ import {
   type OnlinePlayer,
 } from "../../../packages/shared/src/accounts.js";
 import { TickClock } from "./tick-clock.js";
-import {
-  FOUNDER_API,
-  founderBodies,
-  installFounderRoutes,
-  type FounderOptions,
-} from "./iap/routes.js";
+import { COIN_PACKS_API } from "../../../packages/shared/src/coin-packs.js";
+import { FOUNDER_API } from "./iap/founder-routes.js";
+import { iapBodies } from "./iap/route-kit.js";
+import { installIapRoutes, type IapOptions } from "./iap/routes.js";
+import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
+import { installNewMarksRoutes } from "./new-marks/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
@@ -230,8 +230,10 @@ export function createArenaServer(
     chatFreeText?: boolean;
     autoTick?: boolean;
     accounts?: AccountProvider;
-    /** The Founder pack's store checks and records (tests pass fakes). */
-    founder?: FounderOptions;
+    /** The stores' checks and the purchases' records (tests pass fakes). */
+    iap?: IapOptions;
+    /** The Terms in force (terms.ts), for tests to set. */
+    termsVersion?: string | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -415,7 +417,7 @@ export function createArenaServer(
   const refusedLogins = new WindowLimits(20, 60000);
   app.use("/api", apiCors(clientOrigins()));
   app.use("/api", apiClock());
-  app.use(FOUNDER_API, founderBodies());
+  app.use([FOUNDER_API, COIN_PACKS_API], iapBodies());
   app.use(express.json({ limit: "4kb" }));
   const http = createServer(app);
   const io = new Server(http, {
@@ -1399,15 +1401,16 @@ export function createArenaServer(
     (event, payload) => io.emit(event, payload),
     announcePush,
   );
-  // The Founder pack's purchases (iap/routes.ts), after the account
+  // Purchases for real money (iap/routes.ts), after the account
   // routes' origin and rate checks.
-  const founder = installFounderRoutes(
+  const iap = installIapRoutes(
     app,
     accounts,
-    options.founder ?? {},
+    options.iap ?? {},
     connectionLog,
     options.autoTick !== false,
   );
+  installTermsRoutes(app, accounts, options.termsVersion);
   // System mail (mail/routes.ts): open games hear that mail came.
   installMailRoutes(app, accounts, {
     notify(target) {
@@ -1421,6 +1424,8 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
+  // The NEW marks (new-marks/routes.ts).
+  installNewMarksRoutes(app, accounts);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(
     storyConfig(options.story),
@@ -1548,6 +1553,7 @@ export function createArenaServer(
               : error instanceof ZodError
                 ? "Invalid request."
                 : "Account service failed. Please try again.",
+          code: error instanceof AccountError ? error.code : undefined,
         });
     },
   );
@@ -3507,7 +3513,7 @@ export function createArenaServer(
       if (playOfDayTimer) clearInterval(playOfDayTimer);
       if (accountTimer) clearInterval(accountTimer);
       if (diagnosticsTimer) clearInterval(diagnosticsTimer);
-      founder.stop();
+      iap.stop();
       diagnostics.close();
       await new Promise<void>((resolve) => io.close(() => resolve()));
       await presenceHistory.flush();

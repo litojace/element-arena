@@ -286,7 +286,7 @@ it("saves a win with the stars its fight earned, and files no match", async () =
     stars: 0b011,
     recorded: { paid: [{ ref: "stage:c1-t1" }] },
   });
-  // What the player's results check them against (story/story-results.ts).
+  // What the player's results check them against (results/end/story-end.ts).
   for (const r of results)
     expect(storyResultMessageSchema.safeParse(r).success).toBe(true);
   // Saved once, however many ticks follow; never filed as a bot match.

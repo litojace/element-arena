@@ -43,7 +43,7 @@ where it was; only the paint changed.
   docs/scenery-style.md, part 3). Every shadow on the Plaza, a still
   thing's, a prop's, an animal's or a champion's, is an ellipse centred
   under what casts it, as wide as what stands above it, as dark as a
-  champion's (`PLAZA_SHADOW_ALPHA` in `ground.ts`), flat with a softened
+  champion's (`PLAZA_SHADOW_ALPHA` in `hub-art/ground-shadow.ts`), flat with a softened
   rim: one recipe, `GFX.shadow` (hub-art/gfx.ts), and a tree's size from
   `GFX.treeShadow`. A house is square, so its shadow is too
   (`houseShadows`): it follows the front and side walls and shows only a
@@ -72,6 +72,9 @@ where it was; only the paint changed.
   half-disc across each bowl; each fleck is now its own subpath. The pale
   sheet once filled between the streams is gone too: the streams alone
   read as falling water (`tests/unit/plaza-fountain.test.ts`).
+
+The close-up of the pond while a fish fights is painted the same way:
+[fishing-scene.md](fishing-scene.md).
 
 ## Pens
 

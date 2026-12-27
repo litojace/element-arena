@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { openLobby, skipTour } from "./helpers";
 import { shopServer } from "./shop-server";
 
@@ -120,7 +121,11 @@ async function wornAsCurtainLifts(page: Page) {
   });
   await skipTour(page);
   await openLobby(page);
-  return page.evaluate(() => (window as any).__uncovered);
+  // The Lobby can be open a frame or more before the curtain is off it.
+  const uncovered = await page.waitForFunction(
+    () => (window as any).__uncovered,
+  );
+  return uncovered.jsonValue();
 }
 
 test("what you wear is painted before the loading curtain lifts", async ({
@@ -255,6 +260,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/still-cosmetics-page");
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   const found = await page.evaluate(async (root) => {
@@ -285,14 +291,10 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     const GROUNDS = ["voltkit", "wombolder", "shadopus"];
     const worn = [
       ...Object.keys(SKIN_ART).flatMap((skin) =>
-        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
-          // Standing, and with its ultimate going off.
-          [false, true].map((ultimate) => ({
-            champion: champions.find((c) => skin.startsWith(`${c}-`)),
-            skin: { skin, stage },
-            ultimate,
-          })),
-        ),
+        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
+          champion: champions.find((c) => skin.startsWith(`${c}-`)),
+          skin: { skin, stage },
+        })),
       ),
       // Every Aura, on the champions with the widest and the lowest ground.
       ...auras.flatMap((aura) =>
@@ -307,7 +309,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
       ...worn.map((wearer) => ({
         name: JSON.stringify(wearer),
         must: "aura" in wearer,
-        box: paint.boxOf(wearer),
+        box: paint.STILL_BOX,
         draw(behind: Side, front: Side) {
           for (const _ of paint.paintStillCosmetics(behind, front, wearer));
         },

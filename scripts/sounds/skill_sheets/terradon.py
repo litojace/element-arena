@@ -30,12 +30,18 @@ def make(cut):
     pebbles = [cut.load(BREAKING + f"bfh1_rock_falling_0{n}.ogg") for n in (1, 3, 5, 6, 9)]
     thud = lowpass(cut.load(BREAKING + "bfh1_hit_08.ogg"), 3000)
 
-    # A dull thud and a pinch of gravel.
+    # A dull thud and a pinch of gravel; where the swing ends, 0.12 s on, the
+    # boulder breaks and its pieces drop.
+    broken = [
+        lowpass(cut.load(BREAKING + f"bfh1_{name}.ogg", 0, 0.24), 5500) * level
+        for name, level in (("rock_falling_05", 1.3), ("rock_falling_08", 1), ("rock_falling_04", 0.93))
+    ]
     for i, rate in enumerate((1.0, 1.1, 0.92)):
         sheet.once(f"swipe-{i + 1}", mix(
             (speed(thud, rate), 0, 0.6),
             (tone(340 * rate, 170 * rate, 0.12, 0.003, 0.1, "reed"), 0, 0.6),
             (fade(pebbles[i][: int(0.2 * SR)], 0, 0.1), 0.01, 0.35),
+            (fade(broken[i], 0, 0.14), 0.12, 1),
         ))
 
     # "Tok": into the shell, and off.
@@ -85,12 +91,20 @@ def make(cut):
         asleep[int(at * SR): end] += snore[: end - int(at * SR)] * 0.9
     asleep = mix((asleep, 0, 1), (out, 0.8, 0.28), (tone(262, 262, n, 0, 1e6, "soft"), 0, 0.05))[: int(n * SR)]
     sheet.bed("tuck-snore", loop(asleep, 1.3, 0.3))
-    # "Tok!" and a puff of dust: out it bursts.
+    # "Tok!" and a puff of dust: out it bursts; 0.19 s on, its plates come
+    # down all round and slide.
+    plates = [cut.load(BREAKING + f"bfh1_{name}.ogg") for name in ("rock_hit_01", "rock_falling_06", "rock_falling_07")]
     sheet.once("tuck-burst", mix(
         (tok(1.2), 0, 0.7),
         (bom(1.35, 0.24), 0, 0.8),
         (noise(500, 2400, 0.35, 0.01, 0.3, to=0.5), 0.01, 0.45),
         (fade(pebbles[3], 0, 0.2), 0.05, 0.35),
+        (tok(1.05), 0.18, 0.25),
+        (plates[0], 0.18, 0.5),
+        (speed(plates[1], 1.15), 0.2, 0.45),
+        (tok(0.9), 0.225, 0.2),
+        (plates[2], 0.21, 0.4),
+        (fade(highpass(cut.load(EARTH, 0.3, 0.55), 500), 0.02, 0.18), 0.2, 0.3),
     ))
 
     # The ground cracks.

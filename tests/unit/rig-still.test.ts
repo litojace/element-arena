@@ -81,8 +81,6 @@ function fight(
   const body = bodies[0];
   let now = 16;
   return {
-    /** Its ultimate goes off now. */
-    trigger: () => rig.trigger("skill3", now, 1300),
     /** Plays `ms`; what each frame showed: its own layers, the still
      *  piece's strength, and where the body was. */
     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
@@ -106,6 +104,7 @@ function fight(
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
           body: body.alpha,
+          plate: rig.plateSeen,
           under: layers[1].state.depth,
           pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
@@ -174,6 +173,24 @@ describe("Reduce motion in a fight", () => {
     }
   });
 
+  // The still gate, sword, moon and plate stood behind their wearer's own name;
+  // a scene no taller than its room leaves it up.
+  it.each([
+    ["voltkit-stormcrown", { greet: true }, 0],
+    ["voltkit-stormcrown", { victory: true }, 0],
+    ["voltkit-goldmend", { greet: true }, 0],
+    ["voltkit-goldmend", { victory: true }, 0],
+    ["voltkit-hon-viet", { victory: true }, 1],
+  ] as const)("fades the name for %s's still scene (%o)", (skin, on, least) => {
+    const seen = fight({ skin: { skin, stage: 3 }, ...on })
+      .play(4000)
+      .map((f) => f.plate);
+    expect(Math.min(...seen)).toBe(least);
+    expect(seen.at(-1)).toBe(1);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(0.09);
+  });
+
   // The closed jar had Tidefin's gills and Lumoth's feelers beside it.
   it("hides a Goldmend inside its shut jar, and never with Reduce motion", () => {
     const greet = { skin: { skin: "tidefin-goldmend", stage: 1 }, greet: true },
@@ -184,8 +201,9 @@ describe("Reduce motion in a fight", () => {
     const moving = seen(false);
     expect(Math.min(...moving)).toBe(0);
     expect(moving[0]).toBe(1);
-    // Never gone for long, and it fades: no jump from frame to frame.
-    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(480);
+    // Never gone for long (the jar is mended before it breaks), and it fades:
+    // no jump from frame to frame.
+    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(600);
     moving.forEach((a, i) =>
       expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
     );
@@ -238,27 +256,6 @@ describe("Reduce motion in a fight", () => {
       expect(y).toBeGreaterThan(neck + 2);
       expect(y).toBeLessThan(neck + WORLD_ART.fighterFeet);
     }
-  });
-
-  it("shows a stage's Ultimate still, and lets it go when the fighter stands", () => {
-    // (Lightning zigzags at random each time it is drawn.)
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
-    // A Mythical's strike, and a Legendary's motif.
-    for (const skin of [
-      { skin: "voltkit-goldmend", stage: 3 },
-      { skin: "voltkit-stormcrown", stage: 3 },
-      { skin: LEGENDARY.id, stage: 1 },
-    ]) {
-      const stage = fight({ skin, oneFrame: true }, championOf(skin.skin));
-      const stands = stage.play(16)[0].fx;
-      stage.trigger();
-      const strikes = stage.play(200).at(-1)!.fx;
-      expect(strikes, skin.skin).not.toEqual(stands);
-      expect(stage.play(2500).at(-1)!.fx, skin.skin).toEqual(stands);
-      stage.trigger();
-      expect(stage.play(200).at(-1)!.fx, skin.skin).toEqual(strikes);
-    }
-    vi.restoreAllMocks();
   });
 
   it("draws nothing for a fighter who wears nothing", () => {

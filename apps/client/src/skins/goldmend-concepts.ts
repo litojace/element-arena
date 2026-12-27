@@ -48,7 +48,7 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // crest rimmed in gold.
     halcyra: {
       swap: { armL: ["wing-arm"], armR: ["wing-arm"] },
-      restyle: { ears: ["gild-crest"] },
+      restyle: { ears: ["gild-crest"], earFar: ["gild-crest"] },
       back: { wings: ["folded-wing-arms"] },
     },
     // The sleeping guardian: its shell's scutes mended in gold, a rose
@@ -83,7 +83,7 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
     // lit veins kept.
     cindrake: { restyle: { wings: ["gild-lobes"] } },
     // The font: its gill fronds edged in gold like coral set in a reliquary.
-    tidefin: { restyle: { ears: ["gild-lobes"] } },
+    tidefin: { restyle: { ears: ["gild-lobes"], earFar: ["gild-lobes"] } },
     // The clinging cherub: its gold-ringed tail with a little bell at the
     // tip, its rings lit at III.
     coilemur: { restyle: { tail: ["tail-bell"] } },
@@ -113,6 +113,7 @@ export const GOLDMEND_CONCEPTS: Partial<Record<CharacterId, GoldmendConcept>> =
         armR: ["gilt-tips"],
         legL: ["gilt-tips"],
         legR: ["gilt-tips"],
+        tail: ["gilt-tips"],
       },
     },
     // The host: its yuzu a little sun from Stage II (goldmend-heads.ts);

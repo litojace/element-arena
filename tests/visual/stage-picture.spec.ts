@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { openLobby } from "./helpers";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
@@ -61,6 +62,7 @@ test("every fighter's stage art fits inside its picture", async ({ page }) => {
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/stage-picture-page");
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   // Every fighter bare, and in every skin at each stage: how far its

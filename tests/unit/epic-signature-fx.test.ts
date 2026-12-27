@@ -6,6 +6,10 @@ import {
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import {
+  previewUntailored,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_SIGNATURES } from "../../apps/client/src/skins/epic-signature-fx";
 import { SKY_SHIP } from "../../apps/client/src/skins/legend-victories/sky-ship";
 
@@ -57,6 +61,12 @@ function frame(
   } as FxContext;
   return { ctx, commands, emit };
 }
+/** As it lands or wins. A collection with an entrance of its own lands with its
+ *  mark at the feet only where that is out (legend-moments/). */
+const told = (moment: "greeting" | "celebrating"): Partial<FxContext> => ({
+  [moment]: true,
+  ...(moment === "greeting" && { sceneOut: "worn" as const }),
+});
 const finite = (commands: unknown[][]) =>
   commands.every((c) =>
     c
@@ -69,6 +79,21 @@ const finite = (commands: unknown[][]) =>
             : true,
       ),
   );
+
+/** How often Hồn Việt's gold glint is drawn at the collar in a frame. */
+const collarGlints = (skin: string) => {
+  const { ctx, commands } = frame(1000, true);
+  drawSkinFx(ctx, { ...SKIN_ART[skin], trail: undefined }, 1);
+  return commands.filter(([name, color], i) => {
+    const [next, x] = commands[i + 1] ?? [];
+    return (
+      name === "fillStyle" &&
+      color === 0xffe08a &&
+      next === "fillCircle" &&
+      x === ctx.x
+    );
+  }).length;
+};
 
 describe("Legendary signature effects", () => {
   it("gives each Legendary skin its own signature, and Epics only the small glint", () => {
@@ -128,6 +153,45 @@ describe("Legendary signature effects", () => {
         }
   });
 
+  it("lets the firecrackers glow up and die down, never blink", () => {
+    const POP = 0xfff36a,
+      art = { ...SKIN_ART["voltkit-hua-yun"], trail: undefined },
+      cast = frame(5000, true, Math.PI / 2, { ultimate: true });
+    drawSkinFx(cast.ctx, art, 1);
+    /** How bright each cracker's spark is: it is drawn after its tube. */
+    const sparks = (now: number) => {
+      cast.commands.length = 0;
+      drawSkinFx({ ...cast.ctx, now, ultimate: false }, art, 1);
+      const bright = new Map<number, number>();
+      let tubes = 0;
+      cast.commands.forEach(([name, color, alpha], i) => {
+        if (name === "fillRect") tubes++;
+        if (
+          name === "fillStyle" &&
+          color === POP &&
+          cast.commands[i + 1]?.[0] === "fillTriangle"
+        )
+          bright.set(tubes, (alpha as number) ?? 1);
+      });
+      return bright;
+    };
+    // Frame by frame, while the string hangs there.
+    const [from, to, step] = [5750, 6150, 1000 / 60];
+    let before = sparks(from),
+      seen = 0;
+    for (let now = from + step; now < to; now += step) {
+      const after = sparks(now);
+      for (const cracker of new Set([...before.keys(), ...after.keys()]))
+        expect(
+          Math.abs((after.get(cracker) ?? 0) - (before.get(cracker) ?? 0)),
+          `cracker ${cracker}, ${now.toFixed(0)} ms`,
+        ).toBeLessThan(0.15);
+      seen += after.size;
+      before = after;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it("animates", () => {
     for (const id of Object.keys(EPIC_SIGNATURES)) {
       const a = frame(400, true),
@@ -179,7 +243,7 @@ describe("Legendary signature effects", () => {
       if (id.endsWith("-sky-pirates") || id.endsWith("-hon-viet") || id.endsWith("-stars-stripes") || id.endsWith("-sun-dynasty") || id.endsWith("-wa-no-kokoro") || id.endsWith("-arirang") || id.endsWith("-hua-yun") || id.endsWith("-alma-mexicana")) continue;
       const art = { ...SKIN_ART[id], trail: undefined };
       // Ambient off: no idle particles, so every emission is the moment's.
-      const land = frame(3000, false, Math.PI / 2, { greeting: true });
+      const land = frame(3000, false, Math.PI / 2, told("greeting"));
       drawSkinFx(land.ctx, art, 1);
       const landShapes = land.emit.mock.calls.map(([p]) => p.shape);
       const win = frame(3000, false, Math.PI / 2, { celebrating: true });
@@ -229,7 +293,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1100, "shock"],
         ["celebrating", SKY_SHIP.length * 1000, undefined],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const idle = frame(1000, false);
         drawSkinFx(idle.ctx, art, 1);
@@ -347,7 +411,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // The Walk-of-Fame star and the fireworks are the whole moment:
         // neither brings Nova's column of light, shock ring or star fan.
@@ -378,7 +442,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws sakura petals behind the feet; neither moment
@@ -415,7 +479,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws confetti in the five colours behind the feet; neither moment
@@ -452,7 +516,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws red and gold confetti behind the feet; neither moment
@@ -489,7 +553,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws marigold petals behind the feet; neither moment
@@ -519,14 +583,14 @@ describe("Legendary signature effects", () => {
     }
   });
 
-  it("lands Sun Dynasty on a mosaic sun and wins with a winged sun, then clears", () => {
+  it("lands Sun Dynasty on a mosaic sun and wins with the palace sun, then clears", () => {
     for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-sun-dynasty"))) {
       const art = { ...SKIN_ART[id], trail: undefined };
       for (const [moment, ms] of [
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // Landing throws gold sand behind the feet; neither moment brings
         // Nova's column of light.
@@ -561,7 +625,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1200],
         ["celebrating", 1800],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // The landing throws petals off the drum, behind the champion.
         if (moment === "greeting") {
@@ -647,6 +711,17 @@ describe("Legendary signature effects", () => {
         cast.commands.some(([k, , c]) => k === "lineStyle" && c === 0xffbf3c),
         id,
       ).toBe(true);
+    }
+  });
+
+  it("glints at the collar only where Hồn Việt has a medallion there", () => {
+    const honViet = tailoredSkins().filter((s) => s.endsWith("-hon-viet"));
+    expect(honViet).not.toEqual([]);
+    for (const skin of honViet) {
+      expect(collarGlints(skin), skin).toBe(0);
+      previewUntailored(skin, true);
+      expect(collarGlints(skin), `${skin}, as it was`).toBe(1);
+      previewUntailored(skin, false);
     }
   });
 

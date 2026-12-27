@@ -5,14 +5,15 @@ import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
   arc,
   disc,
+  fewer,
+  type G,
+  type Pt,
   roundOff,
   solidShape,
-  stageAt,
-  TAU,
-  type G,
-  tapered,
-  type Pt,
   type Stage,
+  stageAt,
+  tapered,
+  TAU,
 } from "./shapes";
 
 /**
@@ -102,10 +103,13 @@ function crown(
       return mix(0.6, spike(i).tall, (1 - d) ** 1.7);
     },
     line = (up: (q: number) => number, m = n) =>
-      Array.from({ length: m + 1 }, (_, i) => {
-        const q = mix(from, to, i / m);
-        return s.at(wall(q, up(q), high, t, flat));
-      }),
+      fewer(
+        Array.from({ length: m + 1 }, (_, i) => {
+          const q = mix(from, to, i / m);
+          return s.at(wall(q, up(q), high, t, flat));
+        }),
+        0.2 * s.u,
+      ),
     foot = line(() => 0, 16),
     body = (k: number) => [...line((q) => rim(q) * k), ...[...foot].reverse()];
   // Seen through itself: the far wall shows its inside, darker below.

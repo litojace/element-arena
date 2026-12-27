@@ -12,7 +12,7 @@ Code:
 - The fighter's pet at join (`arena_my_pet`): `apps/server/src/fighter-appearance.ts`.
 - Powers in the fight: `apps/server/src/simulation.ts` (`petPower`, `petAwake`, `dealPetReflects`).
 - Art: `apps/client/src/pets/pet-art.ts`. Lines are drawn at the usual widths (a 2-unit outline) and thinned to 0.8 in `petLayers` ([art-line-weight.md](art-line-weight.md)).
-- In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
+- In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` in `main.ts` and the ultimate's name in `apps/client/src/battle/ult-name/`.
 - In the pick room: `pickPets` in `main.ts`, `petRow` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
 - The Shop's Pets tab and My Pets: `apps/client/src/screens/pets-view.ts` (wired in `fitting-room.ts`), `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
 - Flying or walking, and the size of a following pet: `apps/client/src/pets/pet-gait.ts`.
@@ -340,9 +340,9 @@ Shop and matches):
   in the power's colour, with a ring, then rises and fades in about a
   second. It is shown at most once every 0.4 s per pet, never over the
   champion, and never blocks input.
-- **An ultimate:** its name sweeps in over the caster, above the name
-  plate, on a band in the caster's colour. It rises and fades after about
-  0.8 s, once per 1.5 s per caster.
+- **An ultimate:** its name lands over the caster, clear of every plate, and
+  fades after about a second, once per 1.5 s per caster
+  ([docs/ultimate-moment.md](ultimate-moment.md), "The name's lettering").
 - With Reduce motion, both show still and leave after about a second.
 - **Its side takes a round** (owner, 4 Dec 2026: "cho pet trong trận cũng
   làm trò khi thắng nha"; then "lúc thắng cả trận màn hình kết quả che hết

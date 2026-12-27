@@ -1,4 +1,4 @@
-import { paintVectorTwin } from "./boss-vector-twins-rig";
+import { paintVectorTwin, twinsCastShade } from "./boss-vector-twins-rig";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
@@ -11,6 +11,7 @@ import {
   type StormPoint,
 } from "../../../packages/shared/src/raid";
 import { drawAscendantStormTwinsWarning } from "./ascendant-storm-twins-art";
+import { drawnAnew } from "./boss-skills/switch";
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
@@ -68,7 +69,7 @@ export function drawConductorRing(
     g.lineStyle(2, 0xa3dfff, 0.2).lineBetween(a.x, a.y, b.x, b.y);
   }
   // Chain lightning stays a quick vector bolt.
-  if (r.stormChain && r.stormChain.until > state.time)
+  if (r.stormChain && r.stormChain.until > state.time && !drawnAnew(r))
     for (let i = 1; i < r.stormChain.points.length; i++)
       bolt(g, r.stormChain.points[i - 1], r.stormChain.points[i], 0xaddfff);
   paintRing(g, state, reduced, clock, posts);
@@ -149,7 +150,7 @@ function paintRing(
         sx: 1.35,
       });
   }
-  for (const [fi, f] of (r.stormFields ?? []).entries()) {
+  for (const [fi, f] of (drawnAnew(r) ? [] : (r.stormFields ?? [])).entries()) {
     // Drawn at the field's own radius (S.field.radius: the crisp edge at 100).
     const s = f.radius / FIELD.r;
     floor.put(A, "fieldDisc", f.x, f.y, { sx: s });
@@ -174,8 +175,8 @@ function paintRing(
         });
       }
   }
-  paintPad(floor, A, state, t, reduced);
-  if (r.stormBeam) {
+  if (!drawnAnew(r)) paintPad(floor, A, state, t, reduced);
+  if (r.stormBeam && !drawnAnew(r)) {
     const pts = r.stormBeam.points;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1],
@@ -269,7 +270,7 @@ function paintRing(
       );
     }
   }
-  paintMarks(g, A, state);
+  if (!drawnAnew(r)) paintMarks(g, A, state);
 }
 /** The polarity pad (+/−), drawn at its exact rim (S.polarity.padRadius). */
 function paintPad(
@@ -359,7 +360,7 @@ export function drawPolarityPieces(
   clock = state.time,
 ) {
   const r = state.raid!;
-  if (!r.polarityPad && !r.polarities?.length) return;
+  if (drawnAnew(r) || (!r.polarityPad && !r.polarities?.length)) return;
   const floor = stageOn(g, "arena-pieces:ring-floor", g.depth - 0.001);
   if (!floor) return;
   const A = ringAtlas(g.scene);
@@ -448,7 +449,11 @@ export function drawStormWarning(g: G, state: Snapshot, w: RaidWarning) {
     return true;
   }
   if (w.kind === "mirror-charge" || w.kind === "short-circuit")
-    return drawAscendantStormTwinsWarning(g, state, w);
+    // An overload keeps its ring.
+    return (
+      (drawnAnew(state.raid!) && !w.overload) ||
+      drawAscendantStormTwinsWarning(g, state, w)
+    );
   return w.kind === "polarity";
 }
 interface Memory {
@@ -457,7 +462,6 @@ interface Memory {
   serverTime: number;
   seed: number;
   hp: Map<string, number>;
-  hurtAt: Map<string, number>;
   phase: number;
   roarAt: number;
   deathAt: number;
@@ -494,7 +498,6 @@ export function drawStormTwins(
       serverTime: state.time,
       seed: r.seed,
       hp: new Map(),
-      hurtAt: new Map(),
       phase: r.phase,
       roarAt: -10,
       deathAt: -1,
@@ -522,7 +525,6 @@ export function drawStormTwins(
       cues.push(
         p.hp <= 0 ? "fall" : meta.exposedUntil > state.time ? "core" : "chip",
       );
-      m.hurtAt.set(p.id, t);
     }
     if (old === 0 && p.hp > 0) cues.push("awaken");
     m.hp.set(p.id, p.hp);
@@ -530,12 +532,14 @@ export function drawStormTwins(
     // Each twin draws on its own layer, sorted with the raiders by where it stands.
     const g = at ? at(`twin-${i}`, p.y + 13) : memory;
     const down = p.hp <= 0 && !dead;
-    g.fillStyle(0x0e1a30, down ? 0.14 : 0.27).fillEllipse(
-      p.x,
-      p.y + 13,
-      117,
-      30,
-    );
+    const shade = { y: 0, w: 117, h: 30, alpha: down ? 0.14 : 0.27 };
+    if (!twinsCastShade())
+      g.fillStyle(0x0e1a30, shade.alpha).fillEllipse(
+        p.x,
+        p.y + 13 + shade.y,
+        shade.w,
+        shade.h,
+      );
     // its own attack being wound up (its warning) and its last cast
     const wind = r.warnings.find(
       (w) =>
@@ -546,6 +550,7 @@ export function drawStormTwins(
     const cast = life.action.casts[life.action.casts.length - 1];
     const exposed = meta.exposedUntil > state.time;
     const twin = paintVectorTwin(g, {
+      shade,
       twin: i ? 1 : 0,
       x: p.x,
       y: p.y + 13,
@@ -561,7 +566,8 @@ export function drawStormTwins(
       roarAge: t - m.roarAt,
       exposed: exposed && !down,
       stagger: r.staggerUntil > state.time && !down && !dead,
-      hurt: Math.max(0, 1 - (t - (m.hurtAt.get(p.id) ?? -10)) / 0.24),
+      hurt: life.hurt,
+      hurtFace: life.hurtFace,
       down,
       downAge:
         meta.fallenAt !== undefined

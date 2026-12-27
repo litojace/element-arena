@@ -18,6 +18,7 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
+  | "beaten"
   | "wave"
   | "sit";
 const priority: Record<AnimationState, number> = {
@@ -28,6 +29,7 @@ const priority: Record<AnimationState, number> = {
   sit: 5,
   wave: 10,
   victory: 15,
+  beaten: 15,
   basic: 50,
   skill0: 55,
   skill1: 55,
@@ -60,6 +62,8 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** The light a Mythical holds breathes (High, and the menus' stages). */
+  livingLights?: boolean;
   /** A stage that draws one still frame (Reduce motion in the menus): an
    *  Entrance or Victory shows at full strength, with no frames to fade in. */
   oneFrame?: boolean;
@@ -68,10 +72,15 @@ export interface AnimationPose {
   hp: number;
   speed: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces: it walks backwards
+   *  in a fight. Its trail lies behind this (skins/trail-back.ts). */
+  moveAngle?: number;
   dash: boolean;
   jump: boolean;
   victory?: boolean;
   charging?: boolean;
+  /** What it charges is its ultimate, not an ordinary skill. */
+  chargingUlt?: boolean;
   /** The ultimate is charged: a focused look and a glow. */
   ultReady?: boolean;
   /**
@@ -85,6 +94,9 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /** A floating champion stands on the ground (the results' stage, where it
+   *  shares a line with fighters who stand), as Reduce motion shows it. */
+  landed?: boolean;
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
@@ -102,6 +114,8 @@ export interface AnimationPose {
   softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** The fight is on: a scene still playing leaves at once. */
+  fighting?: boolean;
   /** Asleep where it stands: its eyes stay shut (a story comic). */
   asleep?: boolean;
   /** Sitting on the ground (a story comic; champion-sits.ts). */
@@ -115,6 +129,8 @@ export interface AnimationPose {
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
   mound?: { churn: number; heading: number };
+  /** A move swings its mallet grown large: the one in its paw is put away. */
+  swinging?: boolean;
   /** A tint over the whole fighter (Spire Echoes), and the one it flashes when hit. */
   tint?: number;
   hurtTint?: number;
@@ -138,6 +154,12 @@ export class AnimationController {
   state: AnimationState = "idle";
   started = 0;
   until = 0;
+  /** The skill3 pose it holds is a wind-up: nothing has gone off yet. */
+  windingUp = false;
+  /** When its ultimate last went off, whatever pose it held then. */
+  ultimateAt = -Infinity;
+  /** Its ultimate's wind-up, shown on the press, lasts until then. */
+  private ultWindsUpTo = -Infinity;
   private lastEvent = -1;
   trigger(
     state: AnimationState,
@@ -149,11 +171,30 @@ export class AnimationController {
       if (eventId <= this.lastEvent) return false;
       this.lastEvent = eventId;
     }
+    if (state === "skill3") this.ultimateAt = now;
+    return this.enter(state, now, duration);
+  }
+  /**
+   * A wind-up shown on the press, before the server's charge arrives: the
+   * ultimate's pose, whichever skill it is (as `charging` shows it).
+   */
+  windUp(ultimate: boolean, now: number, duration: number) {
+    if (!this.enter("skill3", now, duration)) return false;
+    this.windingUp = true;
+    if (ultimate) this.ultWindsUpTo = this.until;
+    return true;
+  }
+  /** Its ultimate is winding up: by the server, or shown on the press. */
+  ultimateWindsUp(pose: Pick<AnimationPose, "chargingUlt">, now: number) {
+    return !!pose.chargingUlt || (this.windingUp && now < this.ultWindsUpTo);
+  }
+  private enter(state: AnimationState, now: number, duration: number) {
     if (now < this.until && priority[state] < priority[this.state])
       return false;
     this.state = state;
     this.started = now;
     this.until = now + duration;
+    this.windingUp = false;
     return true;
   }
   update(pose: AnimationPose, now: number, runThreshold: number) {
@@ -199,6 +240,8 @@ export class AnimationController {
     if (this.state !== next) {
       this.state = next;
       this.started = now;
+      // Only a charge brings the skill3 pose here: a cast triggers it.
+      this.windingUp = next === "skill3";
     }
     return this.state;
   }
@@ -210,6 +253,9 @@ export class AnimationController {
     this.state = "idle";
     this.started = 0;
     this.until = 0;
+    this.windingUp = false;
+    this.ultimateAt = -Infinity;
+    this.ultWindsUpTo = -Infinity;
     this.lastEvent = -1;
   }
 }

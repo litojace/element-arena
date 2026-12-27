@@ -84,8 +84,9 @@ export function panelHead(
   kicker = "",
   tools = "",
   close = true,
+  closeLabel = t("lobby.ui.back"),
 ) {
-  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
+  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", closeLabel, { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
 }
 export function panel(o: PanelOptions) {
   return `<section class="ui-panel${o.kind === "sheet" ? " ui-sheet" : ""}" role="dialog" aria-label="${esc(o.title)}"${attrs(o.attrs)}>${panelHead(o.title, o.kicker, o.tools)}${o.tabs ?? ""}<div class="ui-panel-body">${o.body}</div>${o.foot ?? ""}</section>`;
@@ -102,13 +103,17 @@ export interface Choice {
   selected?: boolean;
   /** A small count after the label (escaped). */
   count?: number | string;
+  /** Markup before a tab's label (an icon). */
+  lead?: string;
+  /** A mark after the label (markup: new-marks/marks.ts quietMark). */
+  mark?: string;
   attrs?: Attrs;
 }
 export function tabs(items: Choice[], label: string, key = "tab") {
   return `<div class="ui-tabs" role="tablist" aria-label="${esc(label)}">${items
     .map(
       (t) =>
-        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}</button>`,
+        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${t.lead ? `<span class="ui-tab-lead">${t.lead}<span>${esc(t.label)}</span></span>` : esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
     )
     .join("")}</div>`;
 }
@@ -136,7 +141,7 @@ export function chips(items: Choice[], label: string, key = "chip") {
 
 /* ------------------------------------------------------ money and state */
 
-const number = (n: number) => n.toLocaleString("en-US");
+export const number = (n: number) => n.toLocaleString("en-US");
 /** A coin amount; `was` shows a struck-through old price before it. */
 export function price(n: number, was?: number) {
   return `<span class="ui-price">${coinIcon()}${was !== undefined && was !== n ? `<s><span class="sr-only">${t("misc.price.was")} </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> ${t("misc.price.coins")}</span></span></span>`;

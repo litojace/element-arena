@@ -13,7 +13,8 @@ den", "Painted when the game is built", "Painted layers") and
 [story-scenery.md](story-scenery.md) ("The look", "Memory", "Motion").
 Code to start from: `apps/client/src/lobby-dens/` (`paint-kit.ts`,
 `scenery.ts`, `kit.ts`) and `apps/client/src/story/comic/scenery/paint/`
-(`brush.ts`, `palette.ts`, `vale-*.ts`).
+(`brush.ts`, `palette.ts`, `vale-*.ts`). For a view from the ground with water that mirrors
+it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
 
 ## 1. Painted by a script when the game is built
 
@@ -51,7 +52,7 @@ Code to start from: `apps/client/src/lobby-dens/` (`paint-kit.ts`,
   Cho hợp với bóng của tướng"), so its things' shadows match the
   champions' who walk among them: an ellipse centred under each thing, as
   wide as what stands above it, as dark as a champion's
-  (`PLAZA_SHADOW_ALPHA` in `ground.ts`, one recipe: `GFX.shadow`), the same
+  (`PLAZA_SHADOW_ALPHA` in `hub-art/ground-shadow.ts`, one recipe: `GFX.shadow`), the same
   by day and by night. No shade slants off to one side there. A thing's
   own faces may still be lit from the upper left.
 - A sun or moon in a view stands on the side its light comes from. What

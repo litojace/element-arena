@@ -5,7 +5,7 @@ const headsDown = (dx: number, dy: number) => dy > 0 || (dy === 0 && dx > 0);
 
 /**
  * True when the closed polygon through the `length` points of `xyw` that
- * start at `from` is convex and simple, so a fan from its first point covers
+ * start at `from` is convex and simple, so triangles between its points cover
  * it exactly once. Repeated points and straight runs are allowed; a star
  * (turns all one way but winding twice) is not.
  */

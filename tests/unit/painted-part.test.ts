@@ -33,4 +33,12 @@ describe("the painted part of a picture", () => {
       h: 1,
     });
   });
+  it("leaves out what is as faint as it is told, a glow round a thing", () => {
+    const data = picture(5, 3, [
+      [0, 0],
+      [4, 2],
+    ]);
+    data[(1 * 5 + 2) * 4 + 3] = 200;
+    expect(paintedPart(data, 5, 90)).toEqual({ x: 2, y: 1, w: 1, h: 1 });
+  });
 });

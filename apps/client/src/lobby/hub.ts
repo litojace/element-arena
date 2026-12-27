@@ -91,11 +91,19 @@ import { problemLine } from "../net/api-problem";
 import { t } from "../i18n";
 import { pendingInvite } from "../invite";
 import {
+  leaveTermsForNextStart,
+  termsStage,
+  type TermsStage,
+} from "../legal/terms-agreement";
+import { termsUrl } from "../legal/terms-page";
+import {
   closeDenPicker,
   type DenPickerHooks,
   denPickerOpen,
   openDenPicker,
+  refreshDenPicker,
 } from "../lobby-den-picker";
+import { setHudAttribute } from "../hud-dom";
 import {
   type LobbyHandle,
   openLobby,
@@ -103,6 +111,7 @@ import {
 } from "../lobby-screen";
 import { iconLabel } from "../menu-icons";
 import { SUPPORT_URL } from "../native";
+import { showSuspendedGate } from "../screens/suspended-gate";
 import { readyOf } from "../party-sheet";
 import {
   inviteStands,
@@ -122,7 +131,13 @@ import { rankChip } from "../rank-chip";
 import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
-import { openRoster, type RosterScreen } from "../screens/roster";
+import {
+  openRoster,
+  type RosterHooks,
+  type RosterScreen,
+} from "../screens/roster";
+import { pricesNow } from "../screens/price-list";
+import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -136,6 +151,10 @@ import {
 } from "../title-screen";
 import { askConfirm, openHubPanelNow, PARKED } from "../ui/hub-panel";
 import { syncUiEffects } from "../ui/ui-effects";
+import { newItems } from "../app/new-marks-wiring";
+import { denItem, inWardrobe } from "../new-marks/item-place";
+import { showWayMark } from "../new-marks/live-marks";
+import { holdsNew } from "../new-marks/marks";
 import type { AccountUI } from "../accounts";
 import type { HubDeps as Deps } from "../main";
 
@@ -239,6 +258,37 @@ export function titleWanted() {
   }
   return true;
 }
+/**
+ * The Terms come before the Lobby (legal/terms-agreement.ts): their panel is
+ * due, or the server's word on it is still on its way. Never in the way of a
+ * match to go back to or one being watched.
+ */
+export function termsStageNow(): TermsStage {
+  const player = accountsUI()?.account?.id;
+  if (!player) return "settled";
+  if (watching || sessionStorage.getItem("arena-token"))
+    leaveTermsForNextStart(player);
+  return termsStage(player);
+}
+/** The Terms panel, in the front door's card. */
+function askForTerms(card: HTMLElement) {
+  showTermsGate(card, {
+    termsUrl: termsUrl()!,
+    agree: async () => {
+      await accountsUI().agreeToTerms();
+      setScreen("");
+      renderMenu();
+    },
+    logOut: () => void accountsUI().logOut(),
+    ...gateDeletion(),
+  });
+}
+/** What a panel on the front door needs to delete the account. */
+const gateDeletion = () => ({
+  guest: accountsUI().guestSession,
+  deleteAccount: (purchasesLost: boolean) =>
+    accountsUI().deleteAccount(purchasesLost),
+});
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
   audio.unlock();
@@ -276,12 +326,16 @@ export function renderGate() {
       : accountsUI().account
         ? titleWanted()
           ? "title"
-          : "connecting"
-        : accountsUI().session
-          ? "error"
-          : !accountsUI().client
-            ? "unavailable"
-            : "signed-out";
+          : termsStageNow() === "due"
+            ? "terms"
+            : "connecting"
+        : accountsUI().suspended
+          ? "suspended"
+          : accountsUI().session
+            ? "error"
+            : !accountsUI().client
+              ? "unavailable"
+              : "signed-out";
   const invite = pendingInvite();
   const title =
     status === "title" && accountsUI().account
@@ -342,6 +396,12 @@ export function renderGate() {
         renderMenu();
       } else void accountsUI().refresh();
     };
+  if (status === "terms") askForTerms($("gate-auth"));
+  if (status === "suspended")
+    showSuspendedGate($("gate-auth"), {
+      ...gateDeletion(),
+      otherAccount: () => accountsUI().showAuth("login"),
+    });
   // Signed out: the panel is right there. Returning players see Log in,
   // new ones Create account.
   if (status === "signed-out") {
@@ -466,7 +526,8 @@ function hubOpen() {
     !sessionStorage.getItem("arena-token") &&
     !pendingInvite() &&
     // The title screen first, once per launch (title-screen.ts).
-    !titleWanted()
+    !titleWanted() &&
+    termsStageNow() === "settled"
   );
 }
 export function syncHub() {
@@ -694,6 +755,10 @@ function syncPlaza(want: boolean, hub = want) {
     dismissToast,
     toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;
@@ -732,6 +797,22 @@ export let lobby: LobbyHandle | undefined;
 /** Friend requests waiting, for the rail's Friends badge. */
 let lobbyFriends = { requests: 0 };
 let lobbyFriendsTimer: ReturnType<typeof setInterval> | undefined;
+/** The den icon's quiet NEW mark, and the sheet's own if it is open. */
+export function markNewDens() {
+  refreshDenPicker(denHooks);
+  const den = $("hub-scenes").querySelector<HTMLElement>("[data-hub-den]");
+  if (!den) return;
+  const isNew = holdsNew(
+    { fresh: newItems().ids() },
+    (p) => p.picker === "dens",
+  );
+  showWayMark(den, isNew);
+  setHudAttribute(
+    den,
+    "aria-label",
+    `${t("hub.den.aria")}${isNew ? `, ${t("fighters.new")}` : ""}`,
+  );
+}
 function syncHubScenes(hub: boolean) {
   const nav = $("hub-scenes");
   nav.hidden = !hub;
@@ -752,6 +833,7 @@ function syncHubScenes(hub: boolean) {
     sceneSwitchShown = markup;
   }
   markHubScene(nav, hubScene);
+  markNewDens();
   // Centred, or between the player card and the pills on narrow phones.
   placeSceneSwitch ??= watchSceneSwitch(nav);
   placeSceneSwitch();
@@ -851,6 +933,7 @@ function lobbyView() {
     economy: accountsUI().economy ?? undefined,
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
+    wardrobeNew: holdsNew({ fresh: newItems().ids() }, inWardrobe),
     guide: guide.view(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
@@ -894,6 +977,7 @@ export const denHooks: DenPickerHooks = {
     balance: accountsUI().economy?.balance,
     unlimited: !!accountsUI().economy?.unlimitedCoins,
   }),
+  isNew: (id) => newItems().ids().has(denItem(id)),
   choose: (id) => accountsUI().chooseDen(id),
   buy: (id) => accountsUI().buyDen(id),
   toast: (message, kind) => toast(message, kind),
@@ -999,7 +1083,11 @@ function loadGift() {
 /** The gift's state changed: Missions' card and its rail dot follow. */
 function giftChanged() {
   accountsUI()?.refreshMissions();
-  if (lobby) lobby.update(lobbyView());
+  refreshLobby();
+}
+/** Draw the open Lobby again from what is known now. */
+export function refreshLobby() {
+  lobby?.update(lobbyView());
 }
 /** This account's calendar, once loaded (Missions' card). */
 export function giftState() {
@@ -1088,7 +1176,7 @@ export function maybeShowGift() {
     return;
   showGift();
 }
-/** What the result sheet says about the gift (result-rewards.ts). */
+/** What the results say about the gift (results/end/pvp-end.ts). */
 export function giftNote() {
   const account = accountsUI()?.account?.id;
   if (!account || gift?.account !== account) return undefined;
@@ -1149,14 +1237,16 @@ export function syncLobby(want: boolean, park = false) {
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
 export let rosterScreen: RosterScreen | undefined;
-export function openRosterScreen() {
-  rosterScreen = openRoster({
+/** On the list, or straight on one fighter's page. */
+export function openRosterScreen(fighter?: CharacterId) {
+  const hooks: RosterHooks = {
     data: () => {
       const bindings = controlPrefs().bindings;
       return {
         playing: selected,
         matches: masteryMatches,
         owned: accountsUI().economy?.owned ?? [],
+        prices: pricesNow(accountsUI().economy),
         looks: accountsUI().economy?.looks ?? {},
         look: accountsUI().raidLook ?? {},
         keys: {
@@ -1188,5 +1278,9 @@ export function openRosterScreen() {
       void lobbyPlay("practice");
     },
     onClose: () => (rosterScreen = undefined),
-  });
+  };
+  rosterScreen = openRoster(
+    hooks,
+    fighter ? { focus: fighter, mode: "detail" } : {},
+  );
 }

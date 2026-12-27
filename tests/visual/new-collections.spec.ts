@@ -4,6 +4,8 @@ import { ISLAND, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
 import { CHARACTERS } from "@arena/shared";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { TILE_FILL } from "../../apps/client/src/art/tile-fill";
 
 // The collections added from 25 Nov 2026 (docs/shop-new-items.md).
 // Skins: each champion's skin previews on the Shop's stage and can be
@@ -45,6 +47,8 @@ const ids = Object.keys(CHARACTERS);
  */
 const greenSpan = async (page: Page, png: Buffer) =>
   (await band(page, png, GREEN)).span;
+/** The Rainbow's arch with its clouds: how many times as wide as it is tall. */
+const ARCH_SHAPE = 1.8;
 /** The Rainbow's green band (0x5fdc7a) and its outer red one (0xff4f5a). */
 const GREEN = [95, 220, 122],
   RED = [255, 79, 90];
@@ -269,19 +273,30 @@ for (const size of SIZES.filter(
           expect((await stage.screenshot()).equals(a), item.id).toBe(false);
         }
         if (item.id === "rainbow-entrance") {
-          // The arch (DRAWN_ENTRANCES): its green band spans the tile's
-          // picture (about 0.7 of it in either look, 0.54 in a 667×375
-          // phone's narrower tile; Poster's phone tiles keep a smaller
-          // picture, 0.25 of the whole tile), and most of
+          // The arch (DRAWN_ENTRANCES): its green band spans the arch in the
+          // tile's picture, which is as large as an Epic's is
+          // (art/tile-fill.ts; shop-tile-ranks.spec.ts), and most of
           // the stage the player sees, both feet on it: a phone's stage
           // shows less of the canvas than it holds, and until 4 Dec 2026
-          // it cut the arch's feet and clouds off (stageSideZoom).
+          // it cut the arch's feet and clouds off (stageSideZoom). Since 25
+          // Dec 2026 the arch is wider than a phone's stage, so it plays over
+          // the list there (screens/wide-stage.ts): the tile shows again, and
+          // can be tapped, once it is over.
+          const room = page.locator(".fit-room"),
+            listBack = () =>
+              expect(room).not.toHaveAttribute("data-wide-stage", /./, {
+                timeout: 20_000,
+              });
+          await listBack();
+          const own = (await page.locator(".fit-stage").boundingBox())!;
+          const picture = tile.locator(".shop-look-preview"),
+            { width, height } = (await picture.boundingBox())!,
+            arch =
+              TILE_FILL[cosmeticTier(item.id)].side *
+              Math.min(1, (ARCH_SHAPE * height) / width);
           expect(
-            await greenSpan(
-              page,
-              await tile.locator(".shop-look-preview").screenshot(),
-            ),
-          ).toBeGreaterThan(0.5);
+            await greenSpan(page, await picture.screenshot()),
+          ).toBeGreaterThan(0.7 * arch);
           // The stage shows the arch for only about a second and a half of
           // its 4.4 s cycle, and its clock runs slower than real time on a
           // slow renderer (CI's): sampling it at random missed every arch
@@ -289,25 +304,30 @@ for (const size of SIZES.filter(
           // tile again restarts the stage at 0) and looks a second in,
           // when the arch has grown and not yet rolled up (ARCH in
           // collection-fx.ts: grown by 0.34 s, rolls up from 1.45 s).
-          const shown = (await page.locator(".fit-stage").boundingBox())!;
-          let picture = Buffer.alloc(0);
+          // On a phone it is wider than its whole stage was (there it had to
+          // fit in it, 0.7 of its width).
+          let played = Buffer.alloc(0);
           await expect
             .poll(
               async () => {
+                await listBack();
                 await tile.click();
                 await page.waitForTimeout(1000);
-                picture = await page.screenshot({ clip: shown });
-                return greenSpan(page, picture);
+                const shown = (await page.locator(".fit-stage").boundingBox())!;
+                played = await page.screenshot({ clip: shown });
+                return (
+                  ((await greenSpan(page, played)) * shown.width) / own.width
+                );
               },
-              { timeout: 30_000, intervals: [0] },
+              { timeout: 60_000, intervals: [0] },
             )
-            .toBeGreaterThan(0.6);
+            .toBeGreaterThan(size.phone ? 1 : 0.6);
           // The outer band comes down inside the stage on both sides, with
           // room to spare: about 0.07 of the stage's width each side (cut
           // off, it ran to the edge's last pixel, 0.004). Its landing
           // sparkles fly past the right foot (to 0.026 in CI, 4 Dec 2026,
           // once each press replayed the burst), so they don't count.
-          const red = await band(page, picture, RED, 100);
+          const red = await band(page, played, RED, 100);
           expect(red.left, "arch's left foot on the stage").toBeGreaterThan(
             0.03,
           );

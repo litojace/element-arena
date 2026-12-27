@@ -356,7 +356,8 @@ export const SCENES: Scene[] = [
         a.start();
         a.phase = "playing";
         const ps = a.players;
-        const spots = [
+        // The README stands them clear of the HUD and each other.
+        const spots = w.__places ?? [
           [640, 560],
           [680, 440],
           [860, 550],
@@ -391,7 +392,8 @@ export const SCENES: Scene[] = [
         shot.tick = 0;
         shot.final = true;
       });
-      await play(page, 12);
+      // Until the first burr splits open.
+      await play(page, 24);
     },
   },
   {
@@ -417,7 +419,8 @@ export const SCENES: Scene[] = [
         a.start();
         a.phase = "playing";
         const ps = a.players;
-        const spots = [
+        // The README stands them clear of the HUD and each other.
+        const spots = w.__places ?? [
           [620, 540],
           [880, 560],
           [660, 400],

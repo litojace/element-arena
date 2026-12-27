@@ -29,12 +29,15 @@ active procedural renderers are retained because they are still used.
 
 ## Combat renderer status
 
-Cragmuff, Tidelotl, Inkpurr, Lumiwick and the Storm Twins use their current
-procedural combat rigs. Snoozaku and Prismell's combat rigs still depict
-the previous whale and peacock. Their tapir/snail splash art, crests and
-roster descriptions are updated here; replacing those two animated rigs
-is separate rendering work. Do not remove an active rig before its
-replacement is wired into battle, guide sprites and prewarming.
+All seven bosses are drawn in battle by their own procedural rigs, and each
+rig shows the creature in the table above. Snoozaku's and Prismell's earlier
+rigs (a whale and a peacock) were replaced by the tapir
+(`boss-snoozaku.ts`) and the snail (`boss-prismell.ts`).
+
+The version 2.0 redesign of the raid bosses is in
+`apps/client/src/boss-redesign/`, switched off
+([bosses-2-0-notes.md](bosses-2-0-notes.md)). Do not remove an active rig
+before its replacement is wired into battle, guide sprites and prewarming.
 
 ## Database
 

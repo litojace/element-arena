@@ -99,12 +99,14 @@ def make(cut):
         (speed(cut.load(SWISHES + "swish-3.wav"), 0.45), 0, 0.5),
         (noise(500, 1700, 0.4, 0.16, 0.24), 0, 0.3),
     ))
-    # ...and two bodies pass each other: one up, one down.
+    # ...and two bodies pass each other: one up, one down. The big leaves they
+    # come out of fall open from 0.05 s and lie flat by 0.25 s.
     sheet.once("swap-bloop", mix(
         (tone(300, 1050, 0.2, 0.02, 0.18, "soft"), 0, 0.6),
         (tone(1050, 300, 0.2, 0.02, 0.18, "soft"), 0.08, 0.5),
         (bubble, 0, 0.6),
         (bell(HIGH, 0.25, 0.2), 0.16, 0.25), (bell(LOW, 0.4, 0.2), 0.3, 0.25),
+        (leaves[0], 0.05, 0.7), (speed(leaves[2], 0.85), 0.2, 1.0),
     ))
 
     # The garden wakes: wood groans, the ground swells.

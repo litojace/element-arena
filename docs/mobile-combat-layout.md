@@ -133,6 +133,21 @@ stick / Cast / Hold in CSS px:
 | iPad 11 1210×834    | 105  | 139  | 146   | 151        | 174  |
 | iPad Pro 13, 900 up | 112  | 148  | 150   | 162        | 186  |
 
+**Where the Plaza's stand** (25 Dec 2026): the button of the spot you are by,
+Dash (KICK) and Jump keep those sizes, and on a tablet or an open fold stand
+as much further in and higher as a fight's: `controlGrowth`'s own `inset` and
+`lift`, which `plazaControls` (`plaza/plaza-screen-size.ts`) hands to
+`plaza.css` as `--pz-inset` and `--pz-lift`. A thumb coming from a fight finds
+Jump's middle within 20 px of where the basic attack's was, on both axes (an
+iPad's bottom safe area puts it up to 14 px lower than that, as on a phone). A
+phone and a computer get 0 of both. The runway's card rises with the row, and
+the toast takes the free strip under it. The stick has no place of its own to
+move: its ring comes up under the thumb, wherever that lands in the lower left
+of the screen. Fishing's Cast, Reel and Hold stand in Jump's corner by the
+same numbers, with today and Book over them, clear of the float and of the
+close-up's rod, reel and fish.
+`tests/visual/plaza-control-place.spec.ts` holds all of this.
+
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
 View dragged): the controls are laid out again once. A finger the browser
 still has on its control keeps it, and the stick stays under the thumb at its
@@ -165,7 +180,9 @@ button. Now:
   seedling within 60° of the stick (none there: the enemy, as usual). With
   the stick at rest, toward or across the enemy, they keep the automatic
   aim, so engages still hit. The choice is made at the press and kept while
-  the cast can read it (the press buffer and the wind-up).
+  the cast can read it (the press buffer and the wind-up). Once it has landed
+  there (Moon Hop does at once), the aim lies a step back, on the enemy's
+  side: under its own feet it turned the caster up and round again.
 - Below a full meter the ultimate button still arms EX on the press.
 - The desktop's "Aim preview" setting (Settings → Controls, hold a key to
   see where it lands) is keys and controller only; it never applied to

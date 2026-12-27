@@ -1,9 +1,13 @@
+import { onWrist } from "./arm-seat";
 import { CARNIVAL_TEXTILES } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
+import { suitInProfile, SUIT_CLOTH } from "./dive-suit";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
-import type { Palette } from "./skin-art";
+import { HEAD, type Palette } from "./skin-art";
+import { stretchedToHead } from "./head-stretch";
+import { turnedRound } from "./one-side";
 
 export type NewEpicCollection = "abyssal-expedition" | "dream-carnival";
 // Completely new construction, independent of the Rare coat/obi patterns.
@@ -180,7 +184,7 @@ export function epicFashion(
     hy = Math.max(15, head.top),
     ink = p.dark;
   const metal = deep ? "#91b7bf" : "#f0c86a",
-    cloth = deep ? "#294553" : CARNIVAL_TEXTILES[id][0],
+    cloth = deep ? SUIT_CLOTH : CARNIVAL_TEXTILES[id][0],
     cream = deep ? "#c4e4df" : "#fff1d6";
   // A diver's team colour (collection-colours.ts) on its stripes, tank
   // bands and gauge pips.
@@ -231,24 +235,29 @@ export function epicFashion(
       part,
       `<g class="epic-fashion fashion-signature" data-champion="${id}" data-view="${dir}" data-epic="${theme}" data-role="${role}">${svg}</g>`,
     ]);
-  const cut = epicBodyCut(id, dir, theme),
+  const suit = deep ? suitInProfile(id, dir) : null;
+  const cut = suit?.cut ?? epicBodyCut(id, dir, theme),
+    cutX = suit?.x ?? cx,
     clip = `epic-cut-${theme}-${id}-${dir}`;
   let torso = path(cut, cloth);
   if (deep) {
-    torso += path(
+    const onChest = (svg: string) =>
+      suit ? `<g transform="translate(${suit.plate} 0)">${svg}</g>` : svg;
+    let plate = path(
       back
         ? `M-15 126H15L18 153L8 159H-8L-18 153Z`
         : `M-14 129Q0 124 14 129L12 150L0 158L-12 150Z`,
       back ? "#597f8b" : "#50747f",
     );
-    torso += line(
+    plate += line(
       back
         ? "M0 128V155M-10 133V149M10 133V149"
         : "M-11 133H11M-11 139H11M-8 150H8",
       metal,
       1,
     );
-    torso += back ? gauge(0, 140, 6) : gauge(side ? 3 : 0, 141, 5);
+    plate += back ? gauge(0, 140, 6) : gauge(side ? 3 : 0, 141, 5);
+    torso += onChest(plate);
     if (back) {
       const tank =
         role === "turtle" || role === "scales"
@@ -277,7 +286,7 @@ export function epicFashion(
             p.glow,
           ) + circle(-14, 126, 3, accent);
     } else if (side) {
-      const tx = -side * 15;
+      const tx = suit?.tank ?? -side * 15;
       torso +=
         ellipse(tx, 139, 7, 14, "#4f7582") +
         line(`M${tx - 6} 137h12`, accent, 3);
@@ -314,11 +323,26 @@ export function epicFashion(
   }
   put(
     "body",
-    `<defs><clipPath id="${clip}"><path d="${cut}" transform="translate(${cx} 0)"/></clipPath></defs><g clip-path="url(#${clip})"><g transform="translate(${cx} 0)">${torso}</g></g>`,
+    `<defs><clipPath id="${clip}"><path d="${cut}" transform="translate(${cutX} 0)"/></clipPath></defs><g clip-path="url(#${clip})"><g transform="translate(${cutX} 0)">${torso}</g></g>${suit ? `<g transform="translate(${cutX} 0)">${path(cut, "none")}</g>` : ""}`,
   );
 
   // A pressure collar / stage ruff, not the Rare lapel-and-brooch arrangement.
-  if (deep) {
+  if (suit) {
+    const { band, along, at, part } = suit.collar;
+    const [hoseX, hoseY] = at(0.1, 0.8);
+    put(
+      "body",
+      line(`M${hoseX} ${hoseY}q${side * 9} 13 ${-side * 5} 19`, p.glow, 2),
+    );
+    put(
+      part,
+      path(band, "#4b6d7d") +
+        (role === "buoy" || role === "rescue"
+          ? line(along(0.6), ink, 7.6) + line(along(0.6), accent, 5.6)
+          : line(along(0.34), accent, 2.4)) +
+        gauge(...at(0.62, 0.55), 3.6),
+    );
+  } else if (deep) {
     let collar = path(
       `M${cx - width - 2} 126Q${cx} 115 ${cx + width + 2} 126L${cx + width - 1} 136Q${cx} 126 ${cx - width + 1} 136Z`,
       "#4b6d7d",
@@ -328,7 +352,14 @@ export function epicFashion(
       accent,
       3,
     );
-    collar += gauge(cx + (side ? -side * 14 : width - 5), 130, 4);
+    collar += gauge(
+      cx +
+        (side
+          ? -side * 14
+          : (width - 5) * (turnedRound({ id, back }) ? -1 : 1)),
+      130,
+      4,
+    );
     if (role === "buoy" || role === "rescue")
       collar +=
         ellipse(cx, 131, side ? 20 : 29, 9, accent) +
@@ -368,45 +399,47 @@ export function epicFashion(
             ? 42
             : 43;
   if (deep) {
+    // Round today's head, then stretched onto the head it is worn on.
+    const mid = HEAD[id][dir].cx;
     const rim = side ? 31 : rx;
     let glass: string;
     if (back) {
       glass =
-        ellipse(hx, cy, rim, 33, "#294e64") +
+        ellipse(mid, cy, rim, 33, "#294e64") +
         path(
-          `M${hx - rim + 6} ${cy - 6}Q${hx} ${cy - 23} ${hx + rim - 6} ${cy - 6}V${cy + 15}Q${hx} ${cy + 29} ${hx - rim + 6} ${cy + 15}Z`,
+          `M${mid - rim + 6} ${cy - 6}Q${mid} ${cy - 23} ${mid + rim - 6} ${cy - 6}V${cy + 15}Q${mid} ${cy + 29} ${mid - rim + 6} ${cy + 15}Z`,
           "#426d7c",
         ) +
         line(
-          `M${hx - 15} ${cy - 9}h30M${hx - 15} ${cy - 2}h30M${hx - 15} ${cy + 5}h30`,
+          `M${mid - 15} ${cy - 9}h30M${mid - 15} ${cy - 2}h30M${mid - 15} ${cy + 5}h30`,
           metal,
           2,
         ) +
-        gauge(hx, cy + 17, 5);
+        gauge(mid, cy + 17, 5);
     } else if (side) {
       glass =
         path(
-          `M${hx - side * 23} ${cy - 30}Q${hx + side * 32} ${cy - 34} ${hx + side * 35} ${cy - 4}Q${hx + side * 37} ${cy + 23} ${hx - side * 17} ${cy + 31}Q${hx - side * 35} ${cy + 15} ${hx - side * 35} ${cy - 5}Q${hx - side * 34} ${cy - 22} ${hx - side * 23} ${cy - 30}Z`,
+          `M${mid - side * 23} ${cy - 30}Q${mid + side * 32} ${cy - 34} ${mid + side * 35} ${cy - 4}Q${mid + side * 37} ${cy + 23} ${mid - side * 17} ${cy + 31}Q${mid - side * 35} ${cy + 15} ${mid - side * 35} ${cy - 5}Q${mid - side * 34} ${cy - 22} ${mid - side * 23} ${cy - 30}Z`,
           "#76dadb10",
           metal,
           2.2,
         ) +
         line(
-          `M${hx - side * 22} ${cy - 25}Q${hx - side * 31} ${cy - 10} ${hx - side * 28} ${cy + 1}`,
+          `M${mid - side * 22} ${cy - 25}Q${mid - side * 31} ${cy - 10} ${mid - side * 28} ${cy + 1}`,
           "#e0fff3",
           2,
         ) +
         path(
-          `M${hx - side * 31} ${cy + 7}l${side * 8} 4v10l${-side * 8} -4Z`,
+          `M${mid - side * 31} ${cy + 7}l${side * 8} 4v10l${-side * 8} -4Z`,
           "#294b61",
         ) +
-        gauge(hx - side * 28, cy + 14, 4);
+        gauge(mid - side * 28, cy + 14, 4);
     } else {
       glass =
-        ellipse(hx, cy, rx, 33, "#76dadb0b", metal) +
-        `<ellipse cx="${hx}" cy="${cy}" rx="${rx + 2}" ry="35" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="${role === "crystal" ? "9 6" : "16 9"}"/>` +
+        ellipse(mid, cy, rx, 33, "#76dadb0b", metal) +
+        `<ellipse cx="${mid}" cy="${cy}" rx="${rx + 2}" ry="35" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="${role === "crystal" ? "9 6" : "16 9"}"/>` +
         line(
-          `M${hx - rx + 9} ${cy - 13}Q${hx - rx + 10} ${cy - 25} ${hx - 14} ${cy - 26}`,
+          `M${mid - rx + 9} ${cy - 13}Q${mid - rx + 10} ${cy - 25} ${mid - 14} ${cy - 26}`,
           "#ddfff4",
           2,
         ) +
@@ -414,13 +447,13 @@ export function epicFashion(
           .map(
             (s) =>
               path(
-                `M${hx + s * (rx - 1) - 5} ${cy + 11}h10v11h-10Z`,
+                `M${mid + s * (rx - 1) - 5} ${cy + 11}h10v11h-10Z`,
                 "#294b61",
-              ) + circle(hx + s * (rx - 1), cy + 16, 2, p.glow, "none"),
+              ) + circle(mid + s * (rx - 1), cy + 16, 2, p.glow, "none"),
           )
           .join("");
     }
-    put("head", glass);
+    put("head", stretchedToHead(id, dir, glass));
     // Different instruments follow each species' head / antenna silhouette.
     let gear =
       path(
@@ -751,10 +784,16 @@ export function epicFashion(
     const x = dir === "down" ? 136 : back ? 124 : side < 0 ? 111 : 89;
     put(
       "armR",
-      path(
-        `M${x - 9} 145Q${x} 138 ${x + 10} 145L${x + 8} 155H${x - 8}Z`,
-        deep ? "#476b7b" : accent,
-      ) + (deep ? gauge(x, 148, 3.5) : diamond(x, 148, 4)),
+      onWrist(
+        id,
+        dir,
+        "armR",
+        [x, 148],
+        path(
+          `M${x - 9} 145Q${x} 138 ${x + 10} 145L${x + 8} 155H${x - 8}Z`,
+          deep ? "#476b7b" : accent,
+        ) + (deep ? gauge(x, 148, 3.5) : diamond(x, 148, 4)),
+      ),
     );
   }
   if (id === "auralynx") {
@@ -766,15 +805,22 @@ export function epicFashion(
           : side < 0
             ? [79, 109]
             : [121, 91];
-    xs.forEach((x, i) =>
+    xs.forEach((x, i) => {
+      const arm = i === 0 ? "armL" : "armR";
       put(
-        i === 0 ? "armL" : "armR",
-        path(
-          `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
-          deep ? "#476c7c" : accent,
-        ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
-      ),
-    );
+        arm,
+        onWrist(
+          id,
+          dir,
+          arm,
+          [x, 143],
+          path(
+            `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
+            deep ? "#476c7c" : accent,
+          ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
+        ),
+      );
+    });
   }
   if (id === "lumoth") {
     const xs = side ? [100 - side * 25] : [66, 134];

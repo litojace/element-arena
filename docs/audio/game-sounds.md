@@ -488,10 +488,10 @@ Code: the tap, `main.ts:725`; toasts, `app/toast.ts:27`.
 | Moment                                        | Code                                     | Today               | Verdict                                               |
 | --------------------------------------------- | ---------------------------------------- | ------------------- | ----------------------------------------------------- |
 | Victory, defeat, draw                         | `battle-music.ts`                        | songs, 5.4 to 9.6 s | **KEEP** (owner: songs stay)                          |
-| Reward tiles land (from 0.25 s, 0.16 apart)   | `result-rewards.ts:442`                  | song                | **ADD** soft ticks climbing, under the song           |
+| Reward tiles land (from 0.25 s, 0.16 apart)   | `results/screen/results-screen.ts`       | song                | **ADD** soft ticks climbing, under the song           |
 | XP, rank and season bars fill (0.8 s)         | same                                     | song                | **SILENT**: too much with the tiles                   |
-| **Level up**, tier up, rank up (at 1.5 s)     | `result-rewards.ts:136`, `:189`          | song                | **ADD** one fanfare, once however many                |
-| Rank down                                     | `:140`                                   | song                | **SILENT**: don't rub it in                           |
+| **Level up**, tier up, rank up (at 1.5 s)     | `results/end/moments.ts`                 | song                | **ADD** one fanfare, once however many                |
+| Rank down                                     | same                                     | song                | **SILENT**: don't rub it in                           |
 | Cards turn over (0.7 s)                       | `reward-reveal.ts:203`                   | song                | **ADD** flip, and a sparkle by rarity                 |
 | **Daily gift** opens; is claimed              | `lobby/hub.ts:1062`, `daily-gift.ts:213` | nothing; tap        | opens **SILENT**; claimed **ADD** a box pop and coins |
 | Mission paid, achievement, shards             | `accounts.ts:1874`                       | nothing             | **ADD** one small chime for all, never stacked        |

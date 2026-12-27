@@ -129,6 +129,33 @@ describe("raid camera on phones", () => {
     expect(leaning.x - 700).toBeLessThanOrEqual(halfW * 0.62 + 0.01);
   });
 
+  it("keeps what a story's Keeper wears over its head below the HUD, while the raider still fits", () => {
+    const zoom = raidFollowZoom(W, H, HUD);
+    const top = (raider: { x: number; y: number }, headroom?: number) => {
+      const c = raidFollowCentre(
+        W,
+        H,
+        HUD,
+        zoom,
+        raider,
+        { x: 0, y: 0 },
+        {
+          x: 800,
+          y: 200,
+          headroom,
+        },
+      );
+      return c.y - H / 2 / zoom + HUD / zoom;
+    };
+    // The whole court's top, unlike a view that only leans toward the boss.
+    expect(top({ x: 800, y: 640 })).toBeGreaterThan(200 - 128);
+    expect(top({ x: 800, y: 640 }, 128)).toBeCloseTo(200 - 128, 3);
+    // You come first: never pushed out of the view for it.
+    const height = (H - HUD) / zoom;
+    expect(top({ x: 800, y: 880 }, 128)).toBeGreaterThan(200 - 128);
+    expect(top({ x: 800, y: 880 }, 128) + height).toBeGreaterThan(880);
+  });
+
   it("keeps one zoom while the raider moves: a cast never pulls it out (owner, 16 Dec 2026)", () => {
     const cam = new RaidCamera();
     const zoom = raidFollowZoom(W, H, HUD);

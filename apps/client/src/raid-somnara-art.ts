@@ -1,5 +1,6 @@
-import { paintSnoozaku } from "./boss-snoozaku-rig";
+import { paintSnoozaku, snoozakuCastsShade } from "./boss-snoozaku-rig";
 import { bossLife } from "./raid-boss-life";
+import { drawnAnew } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -22,6 +23,7 @@ import {
   NIGHT_RING_RADIUS,
   cloudDeckPieces,
 } from "./raid-cloud-deck-pieces";
+import { Lingering } from "./lingering";
 type G = Phaser.GameObjects.Graphics;
 const TAU = Math.PI * 2;
 const star = (
@@ -141,7 +143,20 @@ export function noteCloudDeckEvent(event: Event, state: Snapshot | undefined) {
   return true;
 }
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+/** How much of the hush shows (0 to 1): it fades in at once and out by the end. */
+const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
+  clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
+
+/** The Quiet Zone on each pen's court, and how long it takes to go (s). */
+const quiets = new WeakMap<G, Lingering<QuietZone>>();
+const QUIET_GOES = 0.4;
+type QuietZone = NonNullable<NonNullable<Snapshot["raid"]>["quietZone"]>;
+function quietOf(g: G) {
+  let quiet = quiets.get(g);
+  if (!quiet) quiets.set(g, (quiet = new Lingering(QUIET_GOES)));
+  return quiet;
+}
 
 /**
  * The Cloud Deck's live floor and markers as painted pieces
@@ -162,7 +177,8 @@ export function drawCloudDeck(
   const layers = beginMapFrame(g, deckAtlas(scene, quietRadiusFor(state)));
   if (!layers) return;
   const { under: U, over: O, top: T, lines } = layers;
-  const low = raidMapLow();
+  const low = raidMapLow(),
+    anew = drawnAnew(state.raid!);
   // Effects begin on the first frame that shows them, and end on their own.
   for (const f of [...deckFx.pads, ...deckFx.night]) f.at ??= clock;
   deckFx.pads = deckFx.pads.filter((f) => clock - f.at! < 1.6);
@@ -186,17 +202,26 @@ export function drawCloudDeck(
       a: clamp01(0.35 + (trail.until - state.time) / 3),
       rot: trail.x * 0.05,
     });
-  if (r.quietZone) {
-    const q = quietZoneAt(r.quietZone, state.time),
-      R = r.quietZone.radius;
-    // The song's hush over the deck: one image (it replaces the old flat tint).
-    U.stretch("hush", 0, 0, 1600, 900);
+  const quiet = quietOf(g).follow(r.quietZone, state.time);
+  if (quiet) {
+    // Over, it fades where it last stood.
+    const { it: zone, seen, left } = quiet,
+      q = quietZoneAt(zone, seen),
+      R = zone.radius;
+    // The song's hush over the deck: one image, wall to wall at every graphics
+    // level, since it is what says that the whole court hurts.
+    U.stretch("hush", 0, 0, 1600, 900, {
+      a: hushShows(zone, seen) * left,
+    });
     if (!low)
-      U.put(`quietGlow-${R}`, q.x, q.y, { a: 0.75 + 0.2 * Math.sin(t * 3) });
-    U.put(`quiet-${R}`, q.x, q.y);
+      U.put(`quietGlow-${R}`, q.x, q.y, {
+        a: (0.75 + 0.2 * Math.sin(t * 3)) * left,
+      });
+    U.put(`quiet-${R}`, q.x, q.y, { a: left });
     U.put("noteMint", q.x - 4, q.y - 6, {
       s: 1.5,
       rot: Math.sin(t * 2) * 0.12,
+      a: left,
     });
     if (!low)
       for (let i = 0; i < 5; i++) {
@@ -205,7 +230,7 @@ export function drawCloudDeck(
           "noteMint",
           q.x + Math.cos(a) * (R - 24),
           q.y + Math.sin(a) * (R - 24) - Math.abs(Math.sin(t * 3 + i)) * 4,
-          { s: 0.7, a: 0.75 },
+          { s: 0.7, a: 0.75 * left },
         );
       }
   }
@@ -290,7 +315,7 @@ export function drawCloudDeck(
   // Lullaby rings: the band and its two edges stay exactly where the server
   // hits (radius ± width), as cheap lines; notes ride on the ring.
   const W = SOMNARA.lullaby.width;
-  for (const ring of r.dreamRings ?? [])
+  for (const ring of anew ? [] : (r.dreamRings ?? []))
     if (ring.startedAt <= state.time) {
       const R = ring.radius;
       lines
@@ -326,7 +351,7 @@ export function drawCloudDeck(
     }
   // Above the fighters: dream bubbles (rim at exactly their radius).
   const BR = SOMNARA.bubbles.radius;
-  const bubbles = r.dreamBubbles ?? [];
+  const bubbles = anew ? [] : (r.dreamBubbles ?? []);
   for (const b of bubbles)
     T.put("bubbleShadow", b.x + 4, b.y + BR + 14, { a: 0.9 });
   for (const [i, b] of bubbles.entries()) {
@@ -397,7 +422,7 @@ export function drawCloudDeck(
     }
   }
   // The Nightmare's shockwave: radius 500 at the baku, growing to 625 in 0.4 s.
-  for (const n of deckFx.night) {
+  for (const n of anew ? [] : deckFx.night) {
     const k = clamp01((clock - n.at!) / 0.4);
     T.put("nightRing", n.x, n.y, {
       s: (NIGHTMARE.radius / NIGHT_RING_RADIUS) * (reduced ? 1 : 1 + 0.25 * k),
@@ -409,7 +434,7 @@ export function drawSomnaraWarning(
   g: G,
   state: Snapshot,
   w: RaidWarning,
-  _reduced: boolean,
+  reduced: boolean,
 ) {
   const p = Math.max(
     0,
@@ -447,7 +472,8 @@ export function drawSomnaraWarning(
   if (w.kind === "falling-stars") {
     g.fillStyle(danger, 0.1 + p * 0.2).fillCircle(w.x, w.y, w.radius);
     g.lineStyle(3, edge, 1).strokeCircle(w.x, w.y, w.radius);
-    star(g, w.x, w.y - 65 * (1 - p), 16, 0xffdf8d, p < 0.5 ? 1 : 0.5);
+    if (!drawnAnew(state.raid!))
+      star(g, w.x, w.y - 65 * (1 - p), 16, 0xffdf8d, p < 0.5 ? 1 : 0.5);
     return true;
   }
   if (w.kind === "lullaby" || w.kind === "dream-bubbles") {
@@ -456,7 +482,7 @@ export function drawSomnaraWarning(
     return true;
   }
   if (w.kind === "dream-tide")
-    return drawAscendantSnoozeWarning(g, state, w, _reduced);
+    return drawAscendantSnoozeWarning(g, state, w, reduced);
   return w.kind === "whale-song";
 }
 interface BakuMemory {
@@ -468,7 +494,6 @@ interface BakuMemory {
   result: unknown;
   clock: number;
   time: number;
-  hurtAt: number;
   roarAt: number;
   nightAt: number;
   nights: number;
@@ -508,7 +533,6 @@ export function drawSomnara(
       result: null,
       clock,
       time: 0,
-      hurtAt: -10,
       roarAt: -10,
       nightAt: -10,
       nights: deckFx.nightmares,
@@ -524,7 +548,6 @@ export function drawSomnara(
     exposed = woken || stagger;
   const cues: RaidBossCue[] = [];
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(exposed ? "core" : "chip");
   }
   if (exposed && !m.exposed) cues.push("awaken");
@@ -543,7 +566,14 @@ export function drawSomnara(
     t = m.time;
   const deathAt = m.deathAt;
   const dead = deathAt !== undefined;
-  g.fillStyle(0x08102a, 0.27).fillEllipse(boss.x, boss.y + 26, 184, 44);
+  const shade = { y: 26, w: 184, h: 44, alpha: 0.27 };
+  if (!snoozakuCastsShade())
+    g.fillStyle(0x08102a, shade.alpha).fillEllipse(
+      boss.x,
+      boss.y + shade.y,
+      shade.w,
+      shade.h,
+    );
   // The attack being wound up (its warning) and the last one cast; through a
   // dream it sleeps, its nightcap's pompom aglow.
   const wind = r.warnings.find(
@@ -555,9 +585,10 @@ export function drawSomnara(
   const cast = life.action.casts[life.action.casts.length - 1];
   const dreaming = !wind && !!r.dream;
   paintSnoozaku(g, {
+    shade,
     x: boss.x,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     time: t,
     phase: r.phase,
     reduced,
@@ -575,7 +606,8 @@ export function drawSomnara(
     nightmareAge: t - m.nightAt,
     exposed,
     stagger,
-    hurt: Math.max(0, 1 - (t - m.hurtAt) / 0.24),
+    hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead,
     deadAge: dead ? (reduced ? 9 : t - deathAt) : 0,
   });

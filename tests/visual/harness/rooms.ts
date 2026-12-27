@@ -19,7 +19,6 @@ import {
   spireZoneTop,
 } from "../../../packages/shared/src/spire";
 export { dressUp } from "../../../scripts/perf/workloads";
-export { resultXp } from "../../../apps/client/src/adventure-ui";
 import { createRaidArena } from "../../../apps/server/src/raid-bosses";
 import { phaseRefusal } from "../../../apps/server/src/room-phases";
 import {

@@ -69,33 +69,33 @@ export const shop = {
   "shop.collection.borealis": "Borealis",
   "shop.collection.singles": "Singles",
   "shop.collection.wayfarer.skinText":
-    "Trail capes, leather satchels and enamel compass pins",
+    "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   "shop.collection.moonlit-tea.skinText":
-    "Crossed silk robes, blossom hairpins and tied obi bows",
+    "Crossed cotton robes, blossom hairpins and tied obi bows",
   "shop.collection.astral-court.skinText":
     "Midnight velvet, constellation embroidery and crystal diadems",
   "shop.collection.abyssal-expedition.skinText":
-    "Pressure suits, glass visors and deep-sea gear all their own",
+    "One deep-sea crew, each with a job and a small light of its own",
   "shop.collection.nova-vanguard.skinText":
     "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
   "shop.collection.sky-pirates.skinText":
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
+    "An airship crew outfit with a job of its own, a signature effect, an anchor-drop landing and a sky-ship victory",
   "shop.collection.hon-viet.skinText":
     "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
   "shop.collection.hero-squad.skinText":
-    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
+    "An original hero suit with the gear for its own power, one small light shining on it, and a star trail",
   "shop.collection.neon-campus.skinText":
     "Its own school club and kit, with something that lights up",
   "shop.collection.stars-stripes.skinText":
     "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
   "shop.collection.starlight-idol.skinText":
-    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
+    "Its own stage act and the outfit to match, one small light shining on it, and a star trail",
   "shop.collection.rainy-day.skinText":
     "A raincoat and its own trick for staying dry; dashing leaves a trail of raindrops",
   "shop.collection.grand-prix.skinText":
-    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
+    "Its own race-day outfit, one softly glowing detail and a trail of tire smoke",
   "shop.collection.sun-dynasty.skinText":
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
   "shop.collection.wa-no-kokoro.skinText":
     "A beloved figure of Japanese heritage in full costume with props from its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
   "shop.collection.arirang.skinText":
@@ -349,7 +349,7 @@ export const shop = {
   "shop.skin.lumoth-rainy-day": "Dewdrop",
   "shop.skin.mystowl-rainy-day": "Storm Watcher",
   "shop.skin.terradon-rainy-day": "Lily Pad",
-  "shop.skin.duskveil-rainy-day": "Grey Skies",
+  "shop.skin.duskveil-rainy-day": "Gray Skies",
   "shop.skin.coilemur-rainy-day": "Puddle Skipper",
   "shop.skin.pyranda-rainy-day": "Rubber Ducky",
   "shop.skin.glacelle-rainy-day": "Mizzle",
@@ -487,23 +487,23 @@ export const shop = {
   "shop.skin.pangrove-goldmend": "Bloomglaze",
   "shop.skin.mossloth-goldmend": "Lotus Relic",
   "shop.skin.voltkit-midnight": "Midnight",
-  "shop.skin.voltkit-midnight.text": "Navy fur, cyan cheeks",
+  "shop.skin.voltkit-midnight.text": "Navy fur, cyan goggles",
   "shop.skin.voltkit-peach-fizz": "Peach Fizz",
   "shop.skin.voltkit-peach-fizz.text": "Peach and pink",
   "shop.skin.voltkit-mint-static": "Mint Static",
   "shop.skin.voltkit-mint-static.text": "Mint and white",
   "shop.skin.voltkit-snowcap": "Snowcap",
   "shop.skin.voltkit-snowcap.text":
-    "Frosty fur and earmuffs; dashing leaves snowflakes",
+    "A puffy ice-blue vest and fleecy earmuffs; dashing leaves snowflakes",
   "shop.skin.voltkit-kite-runner": "Kite Runner",
   "shop.skin.voltkit-kite-runner.text":
     "Paper-kite stripes and a trailing ribbon; dashing leaves confetti",
   "shop.skin.voltkit-neon-arcade": "Neon Arcade",
   "shop.skin.voltkit-neon-arcade.text":
-    "Synthwave grid fur, magenta skills, pixel hit sparks",
+    "Neon-hemmed bomber, pink shades and a glowing joystick; pixel hit sparks",
   "shop.skin.voltkit-arc-unit": "Arc Unit",
   "shop.skin.voltkit-arc-unit.text":
-    "Gold paint over chrome, a V-fin headset, an arc-core collar and a jetpack",
+    "A courier robot: cream helmet with a bolt on top, a letterbox chest and a fresh battery on its paw",
   "shop.skin.voltkit-stormcrown": "Storm Revenant",
   "shop.skin.voltkit-stormcrown.text":
     "Black steel crackling with violet lightning: a crown of bolts and a gorget for its goggles and kerchief",
@@ -518,13 +518,13 @@ export const shop = {
     "Glossy red with a green stem cap; dashing puffs spice",
   "shop.skin.cindrake-blue-flame": "Blue Flame",
   "shop.skin.cindrake-blue-flame.text":
-    "A cool blue crest and white-hot skills",
+    "A cool blue crest, a fleecy jacket and white-hot skills",
   "shop.skin.cindrake-volcano-forge": "Volcano Forge",
   "shop.skin.cindrake-volcano-forge.text":
-    "Smith's goggles and molten metal; anvil-spark hits",
+    "A glassblower's long coat and a blowpipe of glowing molten glass; spark hits",
   "shop.skin.cindrake-reactor": "Reactor",
   "shop.skin.cindrake-reactor.text":
-    "Red plating, a chrome crest fin for its flame and a reactor core",
+    "A boiler robot: brass helmet with its own flue, fire behind the bars and a gauge to keep it chill",
   "shop.skin.cindrake-sunforged": "Hellforge",
   "shop.skin.cindrake-sunforged.text":
     "Black-iron horns and a crest of black hellfire",
@@ -540,19 +540,19 @@ export const shop = {
   "shop.skin.tidefin-corsair.text": "A tricorn hat; splashes of gold coins",
   "shop.skin.tidefin-glacier": "Glacier",
   "shop.skin.tidefin-glacier.text":
-    "A crystal-ice body; skills turn to ice and snow",
+    "A fur-trimmed parka, a crown of ice and a glowing ice toggle; ice and snow skills",
   "shop.skin.tidefin-hydro-frame": "Hydro Frame",
   "shop.skin.tidefin-hydro-frame.text":
-    "Teal hull plating, a crest fin headset and magenta thrusters",
+    "A tiny submarine with legs: navy cap and headlamp, a porthole chest and a pink paddle on its back",
   "shop.skin.tidefin-moontide": "Abyssal Reaver",
   "shop.skin.tidefin-moontide.text":
     "Deep-sea armor with a steel dorsal fin and tide-green runes",
   "shop.skin.auralynx-snowshoe": "Snowshoe",
-  "shop.skin.auralynx-snowshoe.text": "White fur, ice-blue fists",
+  "shop.skin.auralynx-snowshoe.text": "White fur, ice-blue crystals",
   "shop.skin.auralynx-desert": "Desert",
-  "shop.skin.auralynx-desert.text": "Tan fur, amber fists",
+  "shop.skin.auralynx-desert.text": "Tan fur, amber crystals",
   "shop.skin.auralynx-twilight": "Twilight",
-  "shop.skin.auralynx-twilight.text": "Purple fur, rose fists",
+  "shop.skin.auralynx-twilight.text": "Purple fur, rose crystals",
   "shop.skin.auralynx-cherry-blossom": "Cherry Blossom",
   "shop.skin.auralynx-cherry-blossom.text":
     "A blossom-pink robe; petals drift as it dashes",
@@ -560,10 +560,10 @@ export const shop = {
   "shop.skin.auralynx-jade-temple.text": "Jade fists and red tassels",
   "shop.skin.auralynx-stained-glass": "Stained Glass",
   "shop.skin.auralynx-stained-glass.text":
-    "Fists and robe of stained-glass panels; glass-shard hits",
+    "A glazier's robe edged in leaded panes, a little lit window; glass-shard hits",
   "shop.skin.auralynx-prism-mech": "Prism Mech",
   "shop.skin.auralynx-prism-mech.text":
-    "Periwinkle armor, a V-fin headset and a cyan prism core",
+    "A surveyor robot: silver helmet, visor up, a level on its chest and a rainbow prism on its paw",
   "shop.skin.auralynx-celestial-sage": "Spectral Warden",
   "shop.skin.auralynx-celestial-sage.text":
     "Night-blue plate and a crown of spectral blades over its gem",
@@ -572,18 +572,19 @@ export const shop = {
   "shop.skin.lumoth-peachy": "Peachy",
   "shop.skin.lumoth-peachy.text": "Peach and cream",
   "shop.skin.lumoth-dusk": "Dusk",
-  "shop.skin.lumoth-dusk.text": "Lilac and navy",
+  "shop.skin.lumoth-dusk.text": "Lilac with pale fluff",
   "shop.skin.lumoth-rosy-maple": "Rosy Maple",
   "shop.skin.lumoth-rosy-maple.text":
     "Pink and buttery yellow; soft dust puffs",
   "shop.skin.lumoth-paper-lantern": "Paper Lantern",
-  "shop.skin.lumoth-paper-lantern.text": "Wings like warm paper lanterns",
+  "shop.skin.lumoth-paper-lantern.text":
+    "A roomy lantern dress and wings like warm paper lanterns",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
-    "Wings that ripple through northern-lights colors",
+    "A night-sky shawl woven with northern lights, a glowing star and aurora wings",
   "shop.skin.lumoth-photon": "Photon",
   "shop.skin.lumoth-photon.text":
-    "Mint plating, twin antennae with yellow lights and a jetpack",
+    "A signal robot in a mint bell skirt, saying hi to ships with a shuttered lamp",
   "shop.skin.lumoth-starweaver": "Fallen Lightbringer",
   "shop.skin.lumoth-starweaver.text":
     "Tarnished armor, a crown of blades between its antennae and a gold rune glow",
@@ -600,10 +601,10 @@ export const shop = {
   "shop.skin.mystowl-witchs-familiar.text": "A pointed hat and potion bubbles",
   "shop.skin.mystowl-clockwork": "Clockwork",
   "shop.skin.mystowl-clockwork.text":
-    "Brass gears and a golden clock-hand Third-Eye Ray",
+    "A clockmaker's top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
   "shop.skin.mystowl-psi-core": "Psi Core",
   "shop.skin.mystowl-psi-core.text":
-    "Pink plating, sensor antennae and a cyan psi core",
+    "A thinking robot: gears turn under its glass dome, and a robot chick takes notes",
   "shop.skin.mystowl-oracle": "Void Inquisitor",
   "shop.skin.mystowl-oracle.text":
     "Dark plate, a crown of blades and a third eye that never closes",
@@ -617,13 +618,14 @@ export const shop = {
   "shop.skin.terradon-bonsai.text":
     "A tiny bonsai tree on its head; leaves drop as it dashes",
   "shop.skin.terradon-snowball": "Snowball",
-  "shop.skin.terradon-snowball.text": "A snowy shell and a knitted scarf",
+  "shop.skin.terradon-snowball.text":
+    "A fleece as round as a snowball and a thick knitted scarf",
   "shop.skin.terradon-geode": "Geode",
   "shop.skin.terradon-geode.text":
-    "Cracks of glowing amethyst; crystal pillars and quakes",
+    "A cave explorer's jacket, a shell split open on glowing amethyst; crystal pillars",
   "shop.skin.terradon-tank-mk2": "Tank Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "Olive armor plate, a radar dish for its sprout and orange lights",
+    "A tank with zero cannons: a dish that only listens, tracks round its shell and one stubborn sprout",
   "shop.skin.terradon-world-shell": "Obsidian Bulwark",
   "shop.skin.terradon-world-shell.text":
     "Ram horns, obsidian crystals for a sprout and a spiked shell",
@@ -632,19 +634,19 @@ export const shop = {
   "shop.skin.duskveil-ghost-white": "Ghost White",
   "shop.skin.duskveil-ghost-white.text": "A pale hood and blue flame",
   "shop.skin.duskveil-teal-spirit": "Teal Spirit",
-  "shop.skin.duskveil-teal-spirit.text": "Teal flame, navy hood",
+  "shop.skin.duskveil-teal-spirit.text": "Teal flame, deep teal hood",
   "shop.skin.duskveil-pumpkin-lantern": "Pumpkin Lantern",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
   "shop.skin.duskveil-paper-lantern": "Paper Lantern",
   "shop.skin.duskveil-paper-lantern.text":
     "A red paper-lantern glow and tassels",
   "shop.skin.duskveil-candlelight": "Candlelight",
   "shop.skin.duskveil-candlelight.text":
-    "A melting-candle hood; candle-flame Ghostfire",
+    "A robe of dripping wax in a brass dish, a flame on the hood; candle-flame Ghostfire",
   "shop.skin.duskveil-phantom-os": "Phantom OS",
   "shop.skin.duskveil-phantom-os.text":
-    "Violet plating, antennae on the hood and a green core",
+    "The ghost in the machine: a screen for a face, a cape of old cables and a little screen pal",
   "shop.skin.duskveil-eclipse": "Crimson Sovereign",
   "shop.skin.duskveil-eclipse.text":
     "A horned black hood, crimson eyes and a rune gorget",
@@ -659,13 +661,13 @@ export const shop = {
     "Lucky red with a gold-banded tail; dashing pops confetti",
   "shop.skin.coilemur-frost-fuse": "Frost Fuse",
   "shop.skin.coilemur-frost-fuse.text":
-    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
+    "A frosty wool sweater and a pom-pom hat; dashing leaves snowflakes",
   "shop.skin.coilemur-tesla-coil": "Tesla Coil",
   "shop.skin.coilemur-tesla-coil.text":
-    "Gunmetal fur with glowing circuits, teal skills and a crackling pulse",
+    "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
   "shop.skin.coilemur-tesla-frame": "Tesla Frame",
   "shop.skin.coilemur-tesla-frame.text":
-    "Brushed steel, coil antennae and yellow tesla lights",
+    "An electrician robot: a coil on its hard cap, a socket in its chest and one very big plug",
   "shop.skin.coilemur-cometcaller": "Volt Executioner",
   "shop.skin.coilemur-cometcaller.text":
     "Gunmetal plate, cyan-striped limbs and a crown of bolts",
@@ -677,16 +679,16 @@ export const shop = {
   "shop.skin.pyranda-plum.text": "Plum fur, peach face",
   "shop.skin.pyranda-chestnut-grove": "Chestnut Grove",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
   "shop.skin.pyranda-street-vendor": "Street Vendor",
   "shop.skin.pyranda-street-vendor.text":
     "A folded paper hat and a striped coat; dashing puffs spice",
   "shop.skin.pyranda-fireside-knit": "Fireside Knit",
   "shop.skin.pyranda-fireside-knit.text":
-    "A cozy cable-knit, cocoa-gold skills and a flickering ember",
+    "A cable sweater, a bobble hat and a steaming cocoa; cocoa-gold skills",
   "shop.skin.pyranda-afterburner": "Afterburner",
   "shop.skin.pyranda-afterburner.text":
-    "Rust-orange plating, a V-fin and cyan afterburners",
+    "A rocket mechanic under its own nose cone, warming its paws on a glowing engine bell",
   "shop.skin.pyranda-harvest-moon": "Ashen Warlord",
   "shop.skin.pyranda-harvest-moon.text":
     "Ash-gray markings, ember runes and a crown of black flame",
@@ -695,19 +697,19 @@ export const shop = {
   "shop.skin.glacelle-lilac-tide": "Lilac Tide",
   "shop.skin.glacelle-lilac-tide.text": "Lilac and pink",
   "shop.skin.glacelle-seafoam": "Seafoam",
-  "shop.skin.glacelle-seafoam.text": "Mint and white",
+  "shop.skin.glacelle-seafoam.text": "Mint with apricot fins",
   "shop.skin.glacelle-water-lily": "Water Lily",
   "shop.skin.glacelle-water-lily.text":
     "Petal pink with a lotus bloom; dashing scatters petals",
   "shop.skin.glacelle-snow-globe": "Snow Globe",
   "shop.skin.glacelle-snow-globe.text":
-    "Snow drifting inside a glassy body; dashing leaves snowflakes",
+    "A snow-hemmed cape on a glassy body; dashing leaves snowflakes",
   "shop.skin.glacelle-deep-glow": "Deep Glow",
   "shop.skin.glacelle-deep-glow.text":
-    "An abyssal body with neon spots and magenta skills",
+    "A deep-sea dancer's gown, kelp-ribbon sleeves and a glowing pearl; magenta skills",
   "shop.skin.glacelle-cryo-unit": "Cryo Unit",
   "shop.skin.glacelle-cryo-unit.text":
-    "Ice-white plating, a V-fin and pink cryo lights",
+    "A floating freezer: icicles on its helmet, a thermometer in its door and an ice pop for the road",
   "shop.skin.glacelle-polaris": "Rimebane",
   "shop.skin.glacelle-polaris.text":
     "A crown of black ice and frost-bright runes",
@@ -722,13 +724,13 @@ export const shop = {
     "A feathered archer's cap and striped wings; dashing leaves gold dust",
   "shop.skin.halcyra-winter-plume": "Winter Plume",
   "shop.skin.halcyra-winter-plume.text":
-    "Frost-white feathers and earmuffs; dashing leaves snowflakes",
+    "A feather-quilted jacket and knitted earmuffs; dashing leaves snowflakes",
   "shop.skin.halcyra-paper-crane": "Paper Crane",
   "shop.skin.halcyra-paper-crane.text":
-    "Folded-paper feathers, crimson skills and a glinting crest",
+    "A coat of crisp folded paper, a little crane glowing on the brow; crimson skills",
   "shop.skin.halcyra-sniper-drone": "Sniper Drone",
   "shop.skin.halcyra-sniper-drone.text":
-    "Cobalt plating, a radar dish and orange thrusters",
+    "A lookout drone that only shoots the view: an amber lens on its helmet and four rotors on its back",
   "shop.skin.halcyra-starfletch": "Nightfeather",
   "shop.skin.halcyra-starfletch.text":
     "Midnight plumage, a crown of blades and a rune-lit monocle",
@@ -740,21 +742,21 @@ export const shop = {
   "shop.skin.sunbara-rose-quartz.text": "Soft rose pink",
   "shop.skin.sunbara-bathhouse": "Bathhouse",
   "shop.skin.sunbara-bathhouse.text":
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
   "shop.skin.sunbara-snow-day": "Snow Day",
   "shop.skin.sunbara-snow-day.text":
-    "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
+    "A camel duffel coat and a wide red scarf; dashing leaves snowflakes",
   "shop.skin.sunbara-sunflower": "Sunflower",
   "shop.skin.sunbara-sunflower.text":
-    "A sunflower bloom, golden skills and a glint",
+    "A straw hat with one big glowing sunflower, a green apron and a sack of seeds",
   "shop.skin.sunbara-solar-mech": "Solar Mech",
   "shop.skin.sunbara-solar-mech.text":
-    "Tan plating, a radar dish for its yuzu and a teal solar core",
+    "A sunshine farmer: a wide solar-panel hat, a teal core and a watering can for the plants",
   "shop.skin.sunbara-daybreak": "Eclipse Templar",
   "shop.skin.sunbara-daybreak.text":
     "A black sun with a blade corona where the yuzu sat",
   "shop.skin.astrabun-nightfall": "Nightfall",
-  "shop.skin.astrabun-nightfall.text": "Navy fur, pale gold glow",
+  "shop.skin.astrabun-nightfall.text": "Navy fur, gold moon and stars",
   "shop.skin.astrabun-sakura-mochi": "Sakura Mochi",
   "shop.skin.astrabun-sakura-mochi.text": "Cherry pink and white",
   "shop.skin.astrabun-matcha": "Matcha",
@@ -767,17 +769,17 @@ export const shop = {
     "Clover-green spots and a flower crown; dashing drops leaves",
   "shop.skin.astrabun-space-cadet": "Space Cadet",
   "shop.skin.astrabun-space-cadet.text":
-    "A starry suit with an antenna, cyan skills and a glint",
+    "A puffy space suit, a moon patch and a glowing antenna; cyan skills",
   "shop.skin.astrabun-warp-unit": "Warp Unit",
   "shop.skin.astrabun-warp-unit.text":
-    "Lilac plating, a V-fin between its ears and pink warp jets",
+    "A space traveler: a suitcase on its back and a mallet with a pink warp ring in its face",
   "shop.skin.astrabun-full-moon": "Rift Duelist",
   "shop.skin.astrabun-full-moon.text":
     "Violet runes, a rift gem and a crown of blades between its ears",
   "shop.skin.wombolder-sandy": "Sandy",
   "shop.skin.wombolder-sandy.text": "Pale sand fur",
   "shop.skin.wombolder-coal": "Coal",
-  "shop.skin.wombolder-coal.text": "Coal-gray fur, green glow",
+  "shop.skin.wombolder-coal.text": "Coal-gray fur, bright green moss",
   "shop.skin.wombolder-ochre": "Ochre",
   "shop.skin.wombolder-ochre.text": "Ochre and rust",
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
@@ -785,13 +787,13 @@ export const shop = {
     "A spotted toadstool cap; dashing drops leaves",
   "shop.skin.wombolder-snowplough": "Snowplough",
   "shop.skin.wombolder-snowplough.text":
-    "Frosted fur and a pom-pom hat; dashing kicks up snow",
+    "A stout wool coat and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
   "shop.skin.wombolder-gold-rush.text":
-    "A miner's lamp helmet, gold-veined fur and gold skills",
+    "A crumpled felt hat, braces and a river pan of glowing nuggets; gold skills",
   "shop.skin.wombolder-bulldozer": "Bulldozer",
   "shop.skin.wombolder-bulldozer.text":
-    "Brown work plating, a crest fin for its stone and lime lights",
+    "The whole bulldozer: a glass cab with a lime roof, a striped blade and treads for feet",
   "shop.skin.wombolder-saturnine": "Iron Juggernaut",
   "shop.skin.wombolder-saturnine.text":
     "A riveted iron helm with horns and acid-green runes",
@@ -809,10 +811,10 @@ export const shop = {
     "Rock-pool speckles and a starfish clip; dashing blows bubbles",
   "shop.skin.shadopus-anglerlight": "Anglerlight",
   "shop.skin.shadopus-anglerlight.text":
-    "A glowing lure on a stalk, abyss-teal skills and a flicker",
+    "A night fisher's oilskins, a net on the hip and a glowing lure; abyss-teal skills",
   "shop.skin.shadopus-stealth-mk": "Stealth Mk",
   "shop.skin.shadopus-stealth-mk.text":
-    "Indigo stealth plating, antennae and red sensor lights",
+    "A repair robot nobody hears coming: lilac cap, two feelers, a wrench and a screwdriver",
   "shop.skin.shadopus-nebula": "Abyss Stalker",
   "shop.skin.shadopus-nebula.text":
     "Black chitin, a crown of blades and magenta runes",
@@ -821,7 +823,7 @@ export const shop = {
   "shop.skin.pangrove-frostleaf": "Frostleaf",
   "shop.skin.pangrove-frostleaf.text": "Frosted silver-blue leaves",
   "shop.skin.pangrove-jade": "Jade",
-  "shop.skin.pangrove-jade.text": "Deep jade with a gold glow",
+  "shop.skin.pangrove-jade.text": "Deep jade with a touch of gold",
   "shop.skin.pangrove-blossom": "Blossom",
   "shop.skin.pangrove-blossom.text":
     "Cherry-blossom scales and a flower crown; dashing scatters petals",
@@ -830,10 +832,10 @@ export const shop = {
     "Festival-red scales and lantern tassels; dashing throws confetti",
   "shop.skin.pangrove-golden-sap": "Golden Sap",
   "shop.skin.pangrove-golden-sap.text":
-    "Amber scales veined with sap, a golden stem, golden skills and a glint",
+    "A leaf cap, an amber scarf and a little pail of glowing sap; golden skills",
   "shop.skin.pangrove-scaleroller": "Scale Roller",
   "shop.skin.pangrove-scaleroller.text":
-    "Plated green scales, a V-fin headset and lime thrusters",
+    "A little road roller in tin scales, waving everybody past with a paw-print paddle",
   "shop.skin.pangrove-evergrove": "Thorn Warden",
   "shop.skin.pangrove-evergrove.text":
     "Black thorn-plate, a crown of blades and lime runes",
@@ -848,13 +850,13 @@ export const shop = {
     "An acorn cap, perfect for naps; dashing drops leaves",
   "shop.skin.mossloth-cozy-knit": "Cozy Knit",
   "shop.skin.mossloth-cozy-knit.text":
-    "A knitted scarf over frosty fur; dashing leaves snowflakes",
+    "A big comfy cardigan and a long red scarf; dashing leaves snowflakes",
   "shop.skin.mossloth-bonsai-keeper": "Bonsai Keeper",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "A little bonsai on its head, blossom skills and a shimmer",
+    "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",
   "shop.skin.mossloth-treehugger": "Treehugger Mk",
   "shop.skin.mossloth-treehugger.text":
-    "Khaki armor, a headset with ear pods and a mint core",
+    "A gardener robot: a sprout on its helmet, a trough of plants behind and a sapling under glass",
   "shop.skin.mossloth-moonbloom": "Blight Sentinel",
   "shop.skin.mossloth-moonbloom.text":
     "Rotwood armor, ram horns, crystal crest and mint runes",
@@ -1079,7 +1081,7 @@ export const shop = {
     "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
   "shop.reward.founder-aura": "Founder aura",
   "shop.reward.founder-aura.text":
-    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "A ring of little stone arches round you, a heart on every keystone. Lamplight strolls through, and a heart glows in each arch. We built this with you",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
@@ -1256,6 +1258,17 @@ export const shop = {
   "shop.title.ascendant": "Ascendant",
   "shop.title.element-master": "Element Master",
   "shop.title.master-angler": "Master Angler",
+  "shop.title.first-nibble": "First Nibble",
+  "shop.title.pond-pal": "Pond Pal",
+  "shop.title.steady-paws": "Steady Paws",
+  "shop.title.hooked": "Hooked",
+  "shop.title.big-fish-energy": "Big Fish Energy",
+  "shop.title.fish-whisperer": "Fish Whisperer",
+  "shop.title.night-shift": "Night Shift",
+  "shop.title.rare-breed": "Rare Breed",
+  "shop.title.gone-fishing": "Gone Fishing",
+  "shop.title.old-salt": "Old Salt",
+  "shop.title.legend-of-the-pond": "Legend of the Pond",
   "shop.title.first-victory": "First Victory",
   "shop.title.seasoned-brawler": "Seasoned Brawler",
   "shop.title.arena-legend": "Arena Legend",
@@ -1342,17 +1355,35 @@ export const shop = {
   "shop.founder.owned": "Yours! Thanks for backing the game.",
   "shop.founder.guest":
     "Save your account first, so your pack can never get lost.",
-  "shop.founder.busy": "Talking to the store…",
+  "shop.store.busy": "Talking to the store…",
   "shop.founder.pending":
     "Waiting for approval. It lands here once it's approved.",
   "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
-  "shop.founder.failed": "Couldn't reach the store. Try again in a moment.",
+  "shop.store.failed": "Couldn't reach the store. Try again in a moment.",
   "shop.founder.already":
     "Already bought the Founder pack? Bring it back here.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Welcome, Founder!",
   "shop.founder.thanks":
     "Thanks for backing the game this early. Here's your loot!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.tab": "Coins",
+  "shop.license":
+    "Buying gives you a license to use this in the game, not ownership.",
+  "shop.coins.what":
+    "Coins buy skins, effects and pets. Everything they buy can be earned by playing, too.",
+  "shop.coins.sum": "{base} coins plus {bonus} bonus, {total} in all",
+  "shop.coins.back": "Back",
+  "shop.coins.get": "Buy coins",
+  "shop.coins.landed": "{coins} coins just landed. Cha-ching!",
+  "shop.coins.guest": "Save your account first, so your coins never get lost.",
+  "shop.coins.pending":
+    "Waiting for approval. Your coins land here once it's approved.",
+  "shop.coins.kept":
+    "Your purchase is safe. We'll try again the next time you open the game.",
+  "shop.coins.other": "These coins went to the game account that bought them.",
+  "shop.coins.refunded":
+    "The store refunded this purchase, so it brings no coins.",
 };

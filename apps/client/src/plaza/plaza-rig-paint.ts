@@ -6,7 +6,14 @@
  * loading all of a look's parts together was one long task.
  */
 import type { CharacterId } from "@arena/shared";
-import { partLayout, partsFor } from "../animation/assets";
+import {
+  partLayout,
+  partsFor,
+  raisedArmFits,
+  risingArms,
+} from "../animation/assets";
+import { isMirrorOf } from "../animation/mirrored-art";
+import { frontPartOrder } from "../art/creature-part-order";
 import {
   creatureSvgRenderer,
   type CreaturePart,
@@ -14,11 +21,19 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { profilePartOrder } from "../creature-profile";
+import { isHeldUp } from "../skins/free-paw";
+import { isArm, wingArms } from "./plaza-arms";
 import { EMOTE_MOODS } from "./plaza-emote-moves";
+import { crossesOver } from "./plaza-one-way";
 import type { PaintJob } from "./plaza-paint-queue";
 import type { PlazaRig, RigPart } from "./plaza-rig";
-import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
-import type { PlazaView } from "./plaza-view";
+import {
+  handOver,
+  load,
+  mirroredSvg,
+  spriteScale,
+  spritesFlatOnly,
+} from "./plaza-sprite";
 
 /** The parts the head carries (they turn and sink with it, never squash). */
 const FACE: readonly CreaturePart[] = [
@@ -29,28 +44,16 @@ const FACE: readonly CreaturePart[] = [
   "flame",
   "hat",
 ];
-/** Front-view drawing order: the sprite's own (creature-design.ts). */
-const ORDER: readonly CreaturePart[] = [
-  "tail",
-  "wings",
-  "backpiece",
-  "legL",
-  "legR",
-  "body",
-  "armL",
-  "armR",
-  "earFar",
-  "head",
-  "ears",
-  "eyes",
-  "flame",
-  "hat",
+/** Front-view drawing order: the sprite's own (art/creature-part-order.ts), but
+ *  with the scarf last, over the head's pictures, which are painted as one. */
+export const frontOrder = (id: CharacterId): readonly CreaturePart[] => [
+  ...frontPartOrder(id).filter((part) => part !== "scarf"),
   "scarf",
 ];
 
 /** A picture trimmed to what it paints, and where that sits in its box
  *  (art units). */
-interface Trimmed {
+export interface Trimmed {
   image: HTMLCanvasElement;
   x: number;
   y: number;
@@ -63,26 +66,32 @@ interface PaintedPart {
   part: RigPart;
   drawing: HTMLImageElement;
   trimmed: Trimmed;
+  /** An arm's raised drawing, in the same box. */
+  raised?: Trimmed;
+  /** Its own drawing facing right, in the same box. */
+  fromRight?: Trimmed;
 }
 
 /**
  * One part's picture, `k` pixels per art unit, trimmed to what it paints:
  * a part's crop is mostly empty (an ear's box spans the whole head), and
  * every pixel drawn costs, painted or not (on a phone's GPU and on a CPU
- * renderer alike). Null for a part that paints nothing.
+ * renderer alike). Null for a part that paints nothing. `read` sees its pixels.
  */
-function paintPart(
+export function paintPart(
   im: HTMLImageElement,
   w: number,
   h: number,
   k: number,
+  read?: (pixels: ImageData) => void,
 ): Trimmed | null {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * k));
   c.height = Math.max(1, Math.round(h * k));
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.drawImage(im, 0, 0, c.width, c.height);
-  const a = g.getImageData(0, 0, c.width, c.height).data;
+  const pixels = g.getImageData(0, 0, c.width, c.height),
+    a = pixels.data;
   let x0 = c.width,
     y0 = c.height,
     x1 = -1,
@@ -99,6 +108,7 @@ function paintPart(
     c.width = c.height = 0;
     return null;
   }
+  read?.(pixels);
   // A pixel's margin, so the edges' anti-aliasing isn't cut.
   x0 = Math.max(0, x0 - 1);
   y0 = Math.max(0, y0 - 1);
@@ -111,20 +121,30 @@ function paintPart(
   c.width = c.height = 0;
   return { image: t, x: x0 / k, y: y0 / k, w: t.width / k, h: t.height / k };
 }
-const svgUrl = (svg: string) =>
+export const svgUrl = (svg: string) =>
   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
-/** A part's box and joint, not painted yet. */
-function emptyPart(
-  id: CharacterId,
+/** A part's boxes and joints, not painted yet: one, or a wing that moves as
+ *  an arm for each side (`wingArms`). */
+export function emptyParts(
+  rig: PlazaRig,
   part: CreaturePart,
-  view: PlazaView,
   look: SkinLook | null,
-): RigPart {
-  const l = partLayout(id, part, view, look),
-    [bx, by, bw, bh] = l.box;
-  return {
+): RigPart[] {
+  const l = partLayout(rig.id, part, rig.view, look),
+    pieces = (part === "wings" && wingArms(rig, l.box)) || [
+      {
+        arm: isArm(part) ? part : undefined,
+        box: l.box,
+        joint: [
+          l.box[0] + l.originX * l.box[2],
+          l.box[1] + l.originY * l.box[3],
+        ] as const,
+      },
+    ];
+  return pieces.map(({ arm, box: [bx, by, bw, bh], joint: [jx, jy] }) => ({
     part,
+    arm,
     image: null,
     ix: 0,
     iy: 0,
@@ -134,10 +154,21 @@ function emptyPart(
     by,
     bw,
     bh,
-    jx: bx + l.originX * bw,
-    jy: by + l.originY * bh,
-  };
+    jx,
+    jy,
+  }));
 }
+/** A part's box, as an SVG's viewBox. */
+export const boxOf = ({ bx, by, bw, bh }: RigPart) =>
+  [bx, by, bw, bh].join(" ");
+/** A trimmed picture handed to the GPU, and where it sits in its part. */
+export const placed = async ({ image, x, y, w, h }: Trimmed) => ({
+  image: await handOver(image),
+  ix: x,
+  iy: y,
+  iw: w,
+  ih: h,
+});
 
 /**
  * Paint `rig`'s parts for `look`, and hand them over once all are painted.
@@ -159,34 +190,45 @@ export async function* paintRig(
     renderers = new Map<Mood, ReturnType<typeof creatureSvgRenderer>>(),
     have = new Set(partsFor(id)),
     painted: PaintedPart[] = [],
-    eyes = new Map<Mood, PaintedPart>();
-  /** One part drawn, loaded and painted; null if it paints nothing, or if
-   *  its drawing fails to load (the rest still go). */
-  const paint = async (part: RigPart, mood: Mood) => {
+    eyes = new Map<Mood, PaintedPart>(),
+    rising = risingArms(id, view),
+    raisedSvg = rising.length
+      ? creatureSvgRenderer(id, view, "normal", look, flat, "raised")
+      : null,
+    rightSvg =
+      view === "left" && crossesOver(look)
+        ? creatureSvgRenderer(id, "right", "normal", look, flat)
+        : null;
+  const svgOf = (part: RigPart, mood: Mood) => {
     let render = renderers.get(mood);
     if (!render)
       renderers.set(
         mood,
         (render = creatureSvgRenderer(id, view, mood, look, flat)),
       );
-    const { bx, by, bw, bh } = part,
-      svg = render(part.part, [bx, by, bw, bh].join(" "));
+    return render(part.part, boxOf(part));
+  };
+  /** One part's drawing loaded and painted; null if it paints nothing, or if
+   *  the drawing fails to load (the rest still go). */
+  const paint = async (part: RigPart, svg: string) => {
     let drawing: HTMLImageElement;
     try {
       drawing = await load(svgUrl(svg));
     } catch {
       return null;
     }
-    const trimmed = paintPart(drawing, bw, bh, k);
+    const trimmed = paintPart(drawing, part.bw, part.bh, k);
     return trimmed && { part, drawing, trimmed };
   };
 
-  for (const name of view === "down" ? ORDER : profilePartOrder(view, id)) {
+  for (const name of view === "down"
+    ? frontOrder(id)
+    : profilePartOrder(view, id)) {
     if (!have.has(name)) continue;
-    const part = emptyPart(id, name, view, look);
+    const parts = emptyParts(rig, name, look);
     if (name === "eyes") {
       for (const mood of moods) {
-        const face = await paint(part, mood);
+        const face = await paint(parts[0], svgOf(parts[0], mood));
         if (rig.dropped) return;
         if (face) eyes.set(mood, face);
         yield;
@@ -195,11 +237,34 @@ export async function* paintRig(
       if (normal) painted.push(normal);
       continue;
     }
-    const one = await paint(part, "normal");
-    if (rig.dropped) return;
-    // Parts that paint nothing (no tail, no wings) are left out.
-    if (one) painted.push(one);
-    yield;
+    for (const part of parts) {
+      const svg = svgOf(part, "normal");
+      if (part.arm && isHeldUp(svg)) rig.low[part.arm] = true;
+      const one: PaintedPart | null = await paint(part, svg);
+      if (rig.dropped) return;
+      yield;
+      // Parts that paint nothing (no tail, no wings) are left out.
+      if (!one) continue;
+      painted.push(one);
+      // A robe's front seen from its right, turned round to lie in this box.
+      // (The head is one picture with all it carries, the same both ways.)
+      if (rightSvg && !FACE.includes(name)) {
+        const own = rightSvg(name);
+        if (!isMirrorOf(own, renderers.get("normal")!(name), "right", view)) {
+          one.fromRight = (
+            await paint(part, mirroredSvg(rightSvg(name, boxOf(part))))
+          )?.trimmed;
+          if (rig.dropped) return;
+          yield;
+        }
+      }
+      if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
+      const up = raisedSvg(name, boxOf(part));
+      if (!raisedArmFits(id, view, name, up)) continue;
+      one.raised = (await paint(part, up))?.trimmed;
+      if (rig.dropped) return;
+      yield;
+    }
   }
 
   // What the head carries and never moves apart from it (the eyes, a
@@ -227,16 +292,10 @@ export async function* paintRig(
       run = [];
     }
     if (p) {
-      const { image, x, y, w, h } = p.trimmed;
-      parts.push(
-        Object.assign(p.part, {
-          image: await handOver(image),
-          ix: x,
-          iy: y,
-          iw: w,
-          ih: h,
-        }),
-      );
+      Object.assign(p.part, await placed(p.trimmed));
+      if (p.raised) p.part.raised = await placed(p.raised);
+      if (p.fromRight) p.part.fromRight = await placed(p.fromRight);
+      parts.push(p.part);
       yield;
     }
   }

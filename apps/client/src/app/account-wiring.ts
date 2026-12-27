@@ -3,12 +3,14 @@ import {
   denHooks,
   giftState,
   hubScene,
+  openRosterScreen,
   lobbySpire,
   plaza,
   rosterScreen,
   setHubScene,
   showGift,
   syncHub,
+  termsStageNow,
 } from "../lobby/hub";
 import { $ } from "./dom";
 import { AccountUI } from "../accounts";
@@ -60,6 +62,7 @@ import { turnPushOff } from "../chat/push-setup";
 import { waitForServer } from "../server-connection";
 import type { AccountWiringDeps as Deps } from "../main";
 import { refreshMail } from "./mail-wiring";
+import { newItems, syncNewItems } from "./new-marks-wiring";
 import { refreshFinishedChapters } from "./story-finished-wiring";
 
 /*
@@ -103,6 +106,8 @@ let densShown = "";
 export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
   return {
     selectedCharacter: () => selected,
+    fighterPage: (id) => openRosterScreen(id),
+    newItems: newItems(),
     giftState,
     openGift: () => showGift(true),
     reportPhoto: (photo, name) => reportPhoto(photo, name),
@@ -272,6 +277,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
       refreshMail();
+      // The NEW marks, likewise (new-marks-wiring.ts).
+      syncNewItems();
       // The Story chapters they finished, likewise (story-finished-wiring.ts).
       void refreshFinishedChapters();
       rosterScreen?.refresh();
@@ -289,6 +296,8 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
         accountsUI ? (lobbySpire()?.key ?? null) : null,
         // The pet that stands with your fighter (Take along in the Shop).
         accountsUI?.companion ?? null,
+        // Whether the front door still waits on the Terms.
+        termsStageNow(),
       ]);
       // Your den, and the one the server has (accounts.ts chooseDen): only
       // the Lobby's stage and what your party is told follow them, so a den

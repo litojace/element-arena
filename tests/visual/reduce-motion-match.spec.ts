@@ -133,14 +133,14 @@ for (const s of [
         });
         w.__push();
       });
-      await expect(page.locator(".action-overlay h2")).toBeVisible();
+      await expect(page.locator(".rx h2")).toBeVisible();
       const screen = { x: 0, y: 0, ...s.viewport };
       for (const id of ["rematch", "return"])
         expect(inside(await box(page, `#${id}`), screen)).toBe(true);
       await snap(page, info, `rm-match-results-${s.name}`);
       await page.click("#return");
       await expect(page.locator("#lobby-play")).toBeVisible();
-      await expect(page.locator(".action-overlay")).toBeHidden();
+      await expect(page.locator(".rx")).toBeHidden();
       await expect(page.locator("body")).not.toHaveClass(/battle-active/);
       expect(inside(await box(page, "#lobby-play"), screen)).toBe(true);
       await snap(page, info, `rm-match-back-${s.name}`);

@@ -141,6 +141,12 @@ for (const [skin, slot, other, lang, name, note] of [
     await page.locator(own).click();
     await expect(said).not.toHaveText(note);
     await expect(plays).toHaveAttribute("aria-pressed", "true");
+    // It is wider than the stage, so it plays over the list; a tap gives the
+    // list back (wide-stage.spec.ts).
+    const room = page.locator(".fit-room");
+    await expect(room).toHaveAttribute("data-wide-stage", "open");
+    await page.mouse.click(400, 200);
+    await expect(room).not.toHaveAttribute("data-wide-stage", /./);
     await settle(page);
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
     await snap(page, info, `wardrobe-own-${slot}-${lang}`);
@@ -164,7 +170,8 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
     const names = Object.entries(MESSAGES[lang]).flatMap(([key, name]) =>
       key.startsWith("fighters.scene.") ? [name as string] : [],
     );
-    expect(names).toHaveLength(13);
+    // Two Mythicals and nine Legendary collections, two each.
+    expect(names).toHaveLength(22);
     const cut = await page.evaluate(
       (all) =>
         all.flatMap((name) =>

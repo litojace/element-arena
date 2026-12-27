@@ -18,6 +18,7 @@ import { PET_SKINS } from "../../packages/shared/src/pets";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { heroPreviewSvg } from "../../apps/client/src/skins/hero-fashion-preview";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 const widths = (svg: string) =>
   [...svg.matchAll(/stroke-width="([^"]+)"/g)].map((m) => Number(m[1]));
@@ -54,13 +55,18 @@ describe("art line weight (owner, 6 Dec: 0.8)", () => {
       `stroke-width="${+(2.1 * OUTLINE_WEIGHT).toFixed(2)}"`,
     );
     expect(svg).not.toContain('stroke-width="2.1"');
-    // Coilemur's striped tail: 17.5 wide inside a 22 edge, now 21.1.
-    const tail = creatureSvg("coilemur", "down");
-    expect(tail).toContain('stroke-width="21.1"');
-    expect(tail).toContain('stroke-width="17.5"');
     expect(
       Math.max(...widths(svg).filter((w) => w <= CHAMPION_LINE_MAX)),
     ).toBeLessThanOrEqual(CHAMPION_LINE_MAX * OUTLINE_WEIGHT);
+  });
+
+  it("thins the edge of a wide stroke, not the stroke: a striped tail", () => {
+    // Version 1's Coilemur: 17.5 wide inside a 22 edge, drawn at 21.1.
+    drawClassic(["coilemur"]);
+    const tail = creatureSvg("coilemur", "down");
+    drawInUse();
+    expect(tail).toContain('stroke-width="21.1"');
+    expect(tail).toContain('stroke-width="17.5"');
   });
 
   it("draws every pet's outline at the weight", () => {

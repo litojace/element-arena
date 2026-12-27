@@ -1,0 +1,33 @@
+// Each boss as a raid's results show it, beaten or still standing: drawn by
+// its battle rig ahead of time (scripts/boss-redesign/ends.ts).
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  BOSS_ENDS,
+  endFile,
+  endHash,
+  notedEndHash,
+} from "../../scripts/boss-redesign/end-inputs";
+import { GUIDES } from "../../scripts/boss-redesign/guide-inputs";
+import { bossEndUrl } from "../../apps/client/src/results/stage/boss-pictures";
+import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
+
+const RUN = "npx tsx scripts/boss-redesign/ends.ts";
+
+describe("the bosses on the results' court", () => {
+  it.each(GUIDES)("$guide is of the drawing as it is now", (it) => {
+    expect(
+      notedEndHash(it),
+      `${it.boss}'s drawing, pose or rig changed since its end pictures were drawn: run \`${RUN} ${it.guide}\` and commit painted/end/`,
+    ).toBe(endHash(it));
+    for (const { end } of BOSS_ENDS)
+      expect(existsSync(endFile(it, end)), endFile(it, end)).toBe(true);
+  });
+  it.each(RAID_BOSS_ORDER)(
+    "%s has a picture for every way its raid can end",
+    (boss) => {
+      for (const { end, gilded, beaten } of BOSS_ENDS)
+        expect(bossEndUrl(boss, gilded, beaten), end).toContain(`-${end}.webp`);
+    },
+  );
+});

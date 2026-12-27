@@ -2256,6 +2256,11 @@ const TRUNK_TIP = [0, 1, 2, 3].map((v) => {
   }
   return o;
 });
+/** Where the trunk grows out of the face (head-local screen), per view. */
+const TRUNK_AT = FACE_YAW.map((yaw) => {
+  const { x, y } = headView(yaw).P(TRUNK_ROOT);
+  return { x, y };
+});
 const EYEP = [0, 1, 2].map((v) => eyeLayout(v));
 /** The baku is drawn at this size on the arena (rig px → arena px). */
 const BOSS_SCALE = 0.8;
@@ -2281,6 +2286,7 @@ export {
   MOUTHS,
   PITCH_SCREEN,
   TAU,
+  TRUNK_AT,
   TRUNK_EL,
   TRUNK_TIP,
   TRUNKS,

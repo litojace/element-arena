@@ -17,9 +17,11 @@
  * for every person on screen, sixty times a second.
  */
 
+import type { Facing } from "../animation/controller";
 import { CREATURE_VIEWBOX, type Flat } from "../creature-design";
 import { fighterFrame, frameViewBox } from "../animation/fighter-frame";
 import { PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
+import { keepOutline, outlineOf, type Outline } from "./plaza-outline";
 
 /** The frame the art's pictures are drawn in (cards and the feed show it). */
 const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
@@ -32,17 +34,38 @@ const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
 const FRAME = fighterFrame(["down", "left", "right", "up"]);
 export const SPRITE_W = FRAME[2];
 export const SPRITE_H = FRAME[3];
-/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME. */
-export function inSpriteFrame(url: string) {
-  const comma = url.indexOf(",");
-  const head = url.slice(0, comma + 1),
+/** The shadow a fighter's picture carries (creature-design.ts). */
+const ART_SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+/** An art picture's SVG, out of its URL, and back. */
+function svgOf(url: string) {
+  const comma = url.indexOf(","),
     body = url.slice(comma + 1);
-  const svg = head.includes(";base64,") ? atob(body) : decodeURIComponent(body);
+  return url.slice(0, comma).includes(";base64")
+    ? atob(body)
+    : decodeURIComponent(body);
+}
+const urlOf = (svg: string) =>
+  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+/** A drawing (an SVG in art units) turned round about the art's middle. */
+export const mirroredSvg = (svg: string) =>
+  svg.replace(
+    /^(<svg\b[^>]*>)([\s\S]*)(<\/svg>\s*)$/,
+    '$1<g transform="translate(200 0) scale(-1 1)">$2</g>$3',
+  );
+/** A side's art picture (its URL) facing left, as every sprite is painted: the
+ *  Plaza turns it as it draws. */
+export const facingLeft = (url: string, side: Facing) =>
+  side === "right" ? urlOf(mirroredSvg(svgOf(url))) : url;
+/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME,
+ *  without the shadow: the Plaza casts it (plaza-ground-marks.ts), and a
+ *  second one rose with each jump and left its spot in a pair emote. */
+export function inSpriteFrame(url: string) {
+  const svg = svgOf(url).replace(ART_SHADOW, "");
   const card = `viewBox="${CREATURE_VIEWBOX}"`;
   const framed = svg.includes(card)
     ? svg.replace(card, `viewBox="${frameViewBox(FRAME)}"`)
     : cardInFrame(url, svg);
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(framed);
+  return urlOf(framed);
 }
 let warnedFrame = false;
 /**
@@ -208,7 +231,7 @@ async function paint(im: CanvasImageSource): Promise<HTMLCanvasElement> {
 const pixels = (c: HTMLCanvasElement) =>
   c
     .getContext("2d", { willReadFrequently: true })!
-    .getImageData(0, 0, c.width, c.height).data;
+    .getImageData(0, 0, c.width, c.height);
 /** A sprite once painted: the canvas, or the bitmap it was handed to. */
 export type BakedSprite = HTMLCanvasElement | ImageBitmap;
 
@@ -228,6 +251,19 @@ export async function handOver(c: HTMLCanvasElement): Promise<BakedSprite> {
   }
 }
 
+/** A painted sprite, handed over; its outline is kept with it. */
+async function finished(c: HTMLCanvasElement): Promise<BakedSprite> {
+  let outline: Outline | null = null;
+  try {
+    outline = outlineOf(pixels(c), c.width / SPRITE_W);
+  } catch {
+    // An unreadable (tainted) canvas has none: it hides no bulb.
+  }
+  const sprite = await handOver(c);
+  if (outline) keepOutline(sprite, outline);
+  return sprite;
+}
+
 /**
  * A fighter's sprite for the canvas: the full drawing when this browser
  * paints it correctly, the flat one when it doesn't. `full` is the image
@@ -243,24 +279,24 @@ export async function bakeSprite(
       full.addEventListener("error", reject, { once: true });
     });
   if (flatOnly)
-    return handOver(await paint(await load(inSpriteFrame(flatUrl))));
+    return finished(await paint(await load(inSpriteFrame(flatUrl))));
   // Painted in the sprite's frame, wider than the card's `full` shows.
   const framed = await load(inSpriteFrame(full.src));
   // No masks left to fail (a fighter with no skin pattern): one paint,
   // nothing to compare.
   if (full.getAttribute("src") === flatUrl)
-    return handOver(await paint(framed));
+    return finished(await paint(framed));
   const fullSprite = await paint(framed);
   let flat: HTMLImageElement;
   try {
     flat = await load(inSpriteFrame(flatUrl));
   } catch {
-    return handOver(fullSprite);
+    return finished(fullSprite);
   }
   const flatSprite = await paint(flat);
   let failed = false;
   try {
-    failed = masksFailed(pixels(fullSprite), pixels(flatSprite));
+    failed = masksFailed(pixels(fullSprite).data, pixels(flatSprite).data);
   } catch {
     // An unreadable (tainted) canvas: keep the full drawing, as before.
   }
@@ -269,7 +305,7 @@ export async function bakeSprite(
     ? [flatSprite, fullSprite]
     : [fullSprite, flatSprite];
   drop.width = drop.height = 0;
-  return handOver(keep);
+  return finished(keep);
 }
 
 /**
@@ -281,5 +317,5 @@ export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
 ): Promise<BakedSprite> {
-  return handOver(await paint(await load(inSpriteFrame(art(flatOnly)))));
+  return finished(await paint(await load(inSpriteFrame(art(flatOnly)))));
 }

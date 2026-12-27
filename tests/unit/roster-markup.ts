@@ -5,6 +5,7 @@ import {
   type RosterData,
   type RosterView,
 } from "../../apps/client/src/screens/roster-view";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 
 /**
  * The roster's markup for checks that used to read the old room picker
@@ -14,6 +15,7 @@ export const rosterData = (extra: Partial<RosterData> = {}): RosterData => ({
   playing: "voltkit",
   matches: () => 0,
   owned: [],
+  prices: SHOP_PRICES,
   looks: {},
   keys: {
     skills: ["Q", "E", "R", "F"],

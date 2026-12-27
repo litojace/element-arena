@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -246,6 +247,7 @@ for (const renderer of ["canvas"] as const)
         r.fulfill({ contentType: "text/html", body: "<body></body>" }),
       );
       await page.goto("/ring-bake-page");
+      await showAskedCast(page);
       await page.evaluate("window.__name = (f) => f");
       await setUp(page, renderer, skin, champion);
       const found: { now: number; far: number; near: number; most: number }[] =
@@ -304,6 +306,7 @@ test("a fight's renderer (WebGL) places no ring picture: its rings draw live", a
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/ring-bake-page");
+  await showAskedCast(page);
   await page.evaluate("window.__name = (f) => f");
   await setUp(page, "webgl", SKINS[0].skin, SKINS[0].champion);
   for (const now of TIMES) await frame(page, now, true);
@@ -323,6 +326,7 @@ for (const { skin, champion } of SKINS)
       r.fulfill({ contentType: "text/html", body: "<body></body>" }),
     );
     await page.goto("/ring-bake-page");
+    await showAskedCast(page);
     await page.evaluate("window.__name = (f) => f");
     const { found, placed } = await page.evaluate(
       async ({ root, skin, champion, views, times, w, h, zoom }) => {

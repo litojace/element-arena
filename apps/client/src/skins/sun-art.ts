@@ -13,7 +13,7 @@ import "./modern-sun";
  * figure (collection-colours.ts) and the court's costume (modern-sun.ts),
  * whose collar, pectoral and jewels light up in play (lume layers). The
  * signature effects (epic-signature-fx.ts, table `sun`) add a sun-mosaic
- * landing, a winged-sun victory, a motif per champion and a trail of
+ * landing, a palace-sun victory, a motif per champion and a trail of
  * gold sand.
  */
 export const SUN_ART: Record<string, SkinArt> = Object.fromEntries(
@@ -35,7 +35,7 @@ export const SUN_ART: Record<string, SkinArt> = Object.fromEntries(
       ...(id === "duskveil" || id === "pyranda" ? { heldOff: true } : {}),
       // The Lotus Sceptre's mallet becomes a gold sceptre crowned with a sun.
       ...(id === "astrabun"
-        ? { weapon: { handle: "#f2c14e", head: "#2a7a8a" } }
+        ? { weapon: { handle: "#f2c14e", head: "#2a7a8a", covered: "head" } }
         : {}),
     } satisfies SkinArt,
   ]),

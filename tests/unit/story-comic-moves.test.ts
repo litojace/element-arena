@@ -20,6 +20,7 @@ import {
   asleepAt,
   facingAt,
   finalFacing,
+  inHand,
   motionEnds,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
@@ -40,6 +41,23 @@ const frames = (a: ComicActor, still = false) => {
 };
 
 describe("a figure's legs", () => {
+  // Its still stands at its spot, and is what a page fades out with: two that
+  // slid down a wave were back on its crest for a moment (23 Dec). It starts
+  // off its spot with `begins`, and its legs bring it there.
+  it("end at its spot, in every comic", () => {
+    const astray = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          panel.actors
+            .map((a) => ({ who: a.who, ...wayAt(a, Infinity) }))
+            .filter(({ x, up }) => Math.abs(x) > 0.01 || Math.abs(up) > 0.01)
+            .map(({ who, x, up }) => `${c.id} ${p.id}: ${who} ${x}, ${up}`),
+        ),
+      ),
+    );
+    expect(astray).toEqual([]);
+  });
+
   // Panel 12: it walks two steps away, stops, comes back and sits.
   const leaver: ComicActor = {
     who: "tidefin",
@@ -255,6 +273,43 @@ describe("a picture that comes, slides and goes", () => {
   });
 });
 
+describe("a thing handed over in a panel", () => {
+  const PANEL: ComicPanel = {
+    backdrop: "arena-day",
+    width: 1,
+    ms: 2000,
+    actors: [],
+  };
+  const thing = { picture: "shallows-order", x: 0, up: 20, width: 20 } as const;
+
+  it("is in one pair of hands at a time, in a still in the last", () => {
+    const gave = { ...thing, until: 900 },
+      took = { ...thing, from: 900 };
+    for (const ms of [0, 899, 900, 5000])
+      expect([ms, inHand(gave, ms), inHand(took, ms)]).toEqual([
+        ms,
+        ms < 900,
+        ms >= 900,
+      ]);
+    expect([inHand(gave), inHand(took), inHand(thing)]).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps its panel playing until it is", () => {
+    const late = (has: ComicActor["has"]) =>
+      motionEnds({
+        ...PANEL,
+        actors: [{ who: "tidefin", pose: "idle", spot: SPOT, has }],
+      });
+    expect(late(thing)).toBe(2000);
+    expect(late({ ...thing, until: 2600 })).toBe(2600);
+    expect(late({ ...thing, from: 2700 })).toBe(2700);
+  });
+});
+
 describe("what falls and then goes", () => {
   /** Every falling thing of every comic that fades out again. */
   const gone = COMICS.flatMap((comic) =>
@@ -269,6 +324,10 @@ describe("what falls and then goes", () => {
     ),
   );
 
+  /** Those that came down from above: a splash shoots up in sight first, and
+   *  thins out as the last of it drops (story-c2-splash.test.ts). */
+  const fallenIn = gone.filter(({ p }) => !p.grow);
+
   it("is out of sight first, under the ground or the frame, never in the air", () => {
     expect(gone.length).toBeGreaterThan(0);
     for (const { where, p } of gone) {
@@ -276,14 +335,16 @@ describe("what falls and then goes", () => {
       expect(top, `${where} ends in sight`).toBeLessThanOrEqual(
         p.slide!.lands ?? 0,
       );
+    }
+    for (const { where, p } of fallenIn)
       expect(p.until, `${where} goes before it is down`).toBeGreaterThanOrEqual(
         p.slide!.at + p.slide!.ms,
       );
-    }
   });
 
   it("begins over the frame, so it never appears in the air either", () => {
-    for (const { where, p } of gone)
+    expect(fallenIn.length).toBeGreaterThan(0);
+    for (const { where, p } of fallenIn)
       expect(p.spot.bottom - p.slide!.from.y, where).toBeGreaterThanOrEqual(
         100,
       );

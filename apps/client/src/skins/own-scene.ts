@@ -1,4 +1,9 @@
 import {
+  LEGEND_ENTRANCES,
+  skinEntrance,
+  type LegendEntrance,
+} from "./legend-entrances";
+import {
   LEGEND_VICTORIES,
   skinVictory,
   type LegendVictory,
@@ -9,10 +14,11 @@ import type { PieceSlot } from "./still-piece";
 
 /**
  * The scene a skin brings of its own as its wearer arrives or wins (a
- * Mythical's, mythic-moments/; a Legendary collection's victory,
- * legend-victories/), as a stage that plays it has to know it: how long it
+ * Mythical's, mythic-moments/; a Legendary collection's, legend-entrances/
+ * and legend-victories/), as a stage that plays it has to know it: how long it
  * is and how much room it takes, like an Entrance or a Victory a fighter
- * wears. A Legendary's landing isn't one: it stays round the fighter's feet.
+ * wears. A Legendary's landing isn't one: it stays round the fighter's feet,
+ * where its entrance is out or its collection has none yet.
  *
  * One big scene at a time: the Entrance or Victory the player picked (`worn`)
  * is the scene, and the skin's own stays out. Its small signs stay (its ring,
@@ -26,7 +32,9 @@ export type SceneOut = "worn" | "crowd";
 /** A scene's name in the code: one for all the skins that share it, in
  *  whatever colours (effect-spreads.ts, and its words in the Wardrobe). */
 export type OwnSceneId =
-  `${"goldmend" | "void"}-own-${PieceSlot}` | `${LegendVictory}-own-victory`;
+  | `${"goldmend" | "void"}-own-${PieceSlot}`
+  | `${LegendEntrance}-own-entrance`
+  | `${LegendVictory}-own-victory`;
 export interface OwnScene extends PlayedScene {
   id: OwnSceneId;
 }
@@ -44,7 +52,23 @@ export function ownScene(
       ...mythic,
       id: `${art.goldmend ? "goldmend" : "void"}-own-${slot}`,
     };
-  const collection = slot === "victory" ? skinVictory(skin) : undefined;
+  return slot === "entrance" ? legendEntrance(skin) : legendVictory(skin);
+}
+function legendEntrance(skin: string): OwnScene | undefined {
+  const collection = skinEntrance(skin);
+  if (!collection) return undefined;
+  const { length, still, reach, draw } = LEGEND_ENTRANCES[collection];
+  return {
+    id: `${collection}-own-entrance`,
+    length,
+    still,
+    reach,
+    draw: (under, front, t, flat, plain) =>
+      draw(under, 0, 0, 1, t, front, flat, plain),
+  };
+}
+function legendVictory(skin: string): OwnScene | undefined {
+  const collection = skinVictory(skin);
   if (!collection) return undefined;
   const { length, still, reach, draw } = LEGEND_VICTORIES[collection];
   return {
@@ -60,9 +84,9 @@ export function ownScene(
 /** One skin's scene as an item's id, for its picture (cosmetic-fx-preview.ts). */
 export const ownSceneKey = (slot: PieceSlot, skin: string) =>
   `own-${slot}:${skin}`;
-/** The scene such an id names, and its slot; undefined for an item's id. */
+/** The scene such an id names, its slot and its skin; undefined for an item's id. */
 export function ownSceneOfKey(key: string) {
   const [, slot, skin] = /^own-(entrance|victory):(.+)$/.exec(key) ?? [];
   const own = slot ? ownScene(slot as PieceSlot, skin) : undefined;
-  return own && { kind: slot as PieceSlot, own };
+  return own && { kind: slot as PieceSlot, skin, own };
 }

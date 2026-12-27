@@ -18,6 +18,8 @@ import {
   BEACH_SHORE,
   BEACH_VIEW,
 } from "../dens/beach";
+import { ceilingRect } from "../ceilings/geometry";
+import { beachCeiling } from "../ceilings/beach";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
@@ -559,6 +561,7 @@ function shore(c: Ctx) {
 }
 
 const BEACH: DenPaint = {
+  ceiling: { ...ceilingRect("beach"), dense: 1.25, paint: beachCeiling },
   view: { ...BEACH_VIEW, dense: 2, paint: view },
   foam: { ...BEACH_FOAM, dense: 2, paint: foam },
   isle: { ...BEACH_ISLE, dense: 2, paint: isle },
