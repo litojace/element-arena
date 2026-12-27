@@ -184,6 +184,8 @@ export const CHAPTER_1_GO_AWAY: Comic = {
               who: "cragmuff",
               pose: "idle",
               mood: "focus",
+              moods: [{ at: 3200, mood: "surprised" }],
+              gazes: [{ at: 3200, gaze: "right" }],
               light: 1,
               spot: { x: 30, bottom: 9, height: 61 },
             },

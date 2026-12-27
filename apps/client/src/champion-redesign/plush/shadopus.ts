@@ -1,3 +1,4 @@
+import { isStoryMood } from "../../art/story-faces";
 import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -281,11 +282,12 @@ const mirroredPathArt = (art: string) =>
 const slyEye = (
   k: Kit,
   t: Tones,
-  { brow, feeling, glint, mood }: RedesignContext,
+  { brow, feeling, glint, lidded, mood }: RedesignContext,
   x: number,
 ) => {
   const halo = lampLight(k, `halo${x}`, t.p.glow, [x, 94, 15], 0.75);
-  if (mood !== "normal" && mood !== "focus")
+  const told = isStoryMood(mood);
+  if (!told && mood !== "normal" && mood !== "focus")
     return halo + feeling(x, 8, 9, t.p.glow);
   const lid = mood === "focus" ? 91.4 : 89.4;
   // The eye is cut along the lid, so the mask shows over it, its light whole.
@@ -310,6 +312,8 @@ const slyEye = (
     dot(x, 96, 3.8, 5, t.p.dark, 0.85) +
     glint(x, 95, 9, 9.6, dot(x - 3.2, 93, 2.9, 2.8, "#ffffff")) +
     dot(x + 3.4, 99, 1.4, 1.4, "#ffffff", 0.9);
+  // In the story it forgets to be sly: a whole eye under that face's lid.
+  if (told) return halo + lidded(ball, x, 9, 9.6, t.p.glow);
   return (
     halo +
     k.cut(ball, `${edge(11, lid + 2)}V108H${x - 11}Z`) +

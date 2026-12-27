@@ -1,4 +1,5 @@
 /** Chapter 2 after its fourth stage (T4): panel 7, at the frozen pool. */
+import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
@@ -113,7 +114,10 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           ms: 3600,
         },
         props: [SLIDE],
-        actors: AT_THE_TOP,
+        actors: wearing(AT_THE_TOP, {
+          glacelle: { mood: "gentle" },
+          you: { mood: "gentle" },
+        }),
         bubbles: [
           {
             who: "glacelle",
@@ -146,7 +150,9 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         },
         props: [SLIDE],
         actors: [
-          ...DOWN_THE_ICE,
+          ...wearing(DOWN_THE_ICE, {
+            you: { mood: "normal", moods: [{ at: 800, mood: "happy" }] },
+          }),
           {
             who: "puddle",
             pose: "idle",
@@ -179,7 +185,10 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           to: { x: 0, y: 0, zoom: 1.08 },
           ms: 4600,
         },
-        actors: SITTING,
+        actors: wearing(SITTING, {
+          glacelle: { mood: "gentle", moods: [{ at: 2400, mood: "sad" }] },
+          you: { mood: "listening" },
+        }),
         bubbles: [
           {
             who: "glacelle",
@@ -214,7 +223,10 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
           to: { x: 0, y: 0, zoom: 1.13 },
           ms: 3400,
         },
-        actors: SITTING,
+        actors: wearing(SITTING, {
+          glacelle: { mood: "sad" },
+          you: { mood: "listening", moods: [{ at: 1900, mood: "sad" }] },
+        }),
         bubbles: [
           {
             who: "glacelle",

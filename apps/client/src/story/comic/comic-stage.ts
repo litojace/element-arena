@@ -37,8 +37,10 @@ import {
   facingAt,
   finalFacing,
   asleepAt,
+  finalGaze,
   finalMood,
   finalPose,
+  toldFaces,
 } from "./comic-timing";
 import { closestIn } from "./painted-size";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
@@ -114,6 +116,8 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     crest: a.crest?.lean,
     bears: !!a.bears,
     mood: finalMood(a),
+    gaze: finalGaze(a),
+    faces: toldFaces(a),
     asleep: asleepAt(a, Infinity),
     onFloor: isGuest(a.who) && !a.noShadow && !a.floats && !a.silhouette,
   };

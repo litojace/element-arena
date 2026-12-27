@@ -1,5 +1,14 @@
 import { drawMoodEye } from "./art/mood-eye";
 import { settleMouths } from "./art/mouths";
+import { storyEye } from "./art/story-eye";
+import { lookingFrom, styledEye } from "./art/styled-eye";
+import {
+  gazeShift,
+  isStoryMood,
+  STORY_FACES,
+  type Gaze,
+  type StoryMood,
+} from "./art/story-faces";
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
@@ -36,7 +45,6 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { eyeFinish, legendEyeInk, mythicEyeInk } from "./skins/mythic-eyes";
-import { owlRings } from "./skins/owl-eye";
 import { eyeDepthFor, irisColour, irisDepthSvg } from "./skins/eye-depth";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
@@ -191,6 +199,11 @@ export type Mood =
   /** Lost, tired and fine: lids that droop outward and a pout (mouths.ts).
    *  Only the results' stage shows it, so no fight carries its textures. */
   | "beaten";
+/** Any face a champion can be drawn with: a story comic has more of its own
+ *  (art/story-faces.ts), which nothing else shows or loads. */
+export type AnyMood = Mood | StoryMood;
+/** Eyes half shut every day. */
+const DROWSY: ReadonlySet<EyeStyle> = new Set(["sleepy", "lazy"]);
 /** The moods every rig has eyes for. */
 export const MOODS: Mood[] = ["happy", "hurt", "dizzy", "focus"];
 /** A Shop skin worn by a champion, at its Awakening stage (Mythicals). */
@@ -232,12 +245,15 @@ export type Flat = boolean;
 export function creatureLayers(
   id: CharacterId,
   dir: Facing,
-  mood: Mood = "normal",
+  mood: AnyMood = "normal",
   worn?: SkinLook | null,
   flat: Flat = false,
   arms: ArmPose = "rest",
   small = false,
+  looking?: Gaze,
 ) {
+  const gaze =
+    looking ?? (isStoryMood(mood) ? STORY_FACES[mood].gaze : undefined);
   const look = lookFor(id, worn);
   const art = look ? SKIN_ART[look.skin] : undefined;
   const p = paletteFor(id, look),
@@ -324,7 +340,9 @@ export function creatureLayers(
     focusBrow({ x, w, h, toNose: toNose(x) }, ink, browed);
   /** The shape a mood draws in place of an eye (art/mood-eye.ts). */
   const moodEye = (x: number, w: number, h: number, ink = INK) =>
-    drawMoodEye(mood, { x, w, h, toNose: toNose(x) }, ink, browed);
+    isStoryMood(mood)
+      ? ""
+      : drawMoodEye(mood, { x, w, h, toNose: toNose(x) }, ink, browed);
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
@@ -344,116 +362,33 @@ export function creatureLayers(
   const iris = (cx: number, cy: number, rx: number, ry: number, ring: string) =>
     e(cx, cy, rx, ry, irisColour(ring)) +
     irisDepthSvg(cx, cy, rx, ry, irisColour(ring), depth);
-  const styledEye = (
+  // Looking somewhere (a story comic's), what is inside an eye moves in it.
+  const looks = gazeShift(gaze, dir === "right");
+  const styled = (
     x: number,
     y: number,
     w: number,
     h: number,
     ring: string,
-  ) => {
-    const k = toNose(x);
-    const glints = `${ownGlint(e(x - w * 0.3, y - h * 0.36, w * 0.44, h * 0.38, "#ffffff"))}<circle cx="${n(x + w * 0.38)}" cy="${n(y + h * 0.34)}" r="${n(w * 0.17)}" fill="#fff"/><circle cx="${n(x + w * 0.42)}" cy="${n(y - h * 0.5)}" r="${n(w * 0.09)}" fill="#fff"/>`;
-    const round = `${e(x, y, w, h, INK)}${iris(x, y + h * 0.3, w * 0.74, h * 0.52, ring)}${e(x, y + h * 0.22, w * 0.42, h * 0.4, INK)}`;
-    if (style === "sparkle")
-      // Star-shaped catchlights: the hyperactive look.
-      return `${round}${ownGlint(sparkle(n(x - w * 0.26), n(y - h * 0.3), n(w * 0.5)) + sparkle(n(x + w * 0.42), n(y - h * 0.52), n(w * 0.2)))}<circle cx="${n(x + w * 0.36)}" cy="${n(y + h * 0.36)}" r="${n(w * 0.15)}" fill="#fff"/>`;
-    if (style === "fierce") {
-      // A slightly flattened upper lid, tipped a little toward the nose: cocky, not cross.
-      const shape = `M${n(x - k * w)} ${y}A${n(w)} ${n(h)} 0 0 ${k === 1 ? 0 : 1} ${n(x + k * w)} ${y}Q${n(x + k * w)} ${n(y - h * 0.62)} ${n(x + k * w * 0.4)} ${n(y - h * 0.76)}Q${x} ${n(y - h * 0.9)} ${n(x - k * w * 0.45)} ${n(y - h * 0.9)}Q${n(x - k * w)} ${n(y - h * 0.84)} ${n(x - k * w)} ${y}Z`;
-      return `<path d="${shape}" fill="${INK}"/>${iris(x, y + h * 0.28, w * 0.72, h * 0.5, ring)}${e(x, y + h * 0.2, w * 0.4, h * 0.36, INK)}${ownGlint(e(x - k * w * 0.22, y - h * 0.24, w * 0.4, h * 0.32, "#ffffff"))}<circle cx="${n(x + k * w * 0.32)}" cy="${n(y + h * 0.36)}" r="${n(w * 0.15)}" fill="#fff"/>${e(x + k * w * 0.38, y - h * 0.48, w * 0.09, h * 0.08, "#ffd34d")}`;
-    }
-    if (style === "dewy") {
-      // Extra-glossy eyes with lashes and a lower shine: dreamy.
-      // Three lashes on the outer, upper edge, each pointing straight outward.
-      const lashes = [0.35, 0.7, 1.05]
-        .map((t) => {
-          const a = Math.PI + t,
-            dx = k * Math.cos(a),
-            dy = Math.sin(a);
-          return `M${n(x + dx * w)} ${n(y + dy * h)}l${n(dx * 5)} ${n(dy * 5)}`;
-        })
-        .join("");
-      return `${round}${glints}<path d="M${n(x - w * 0.5)} ${n(y + h * 0.55)}Q${x} ${n(y + h * 0.82)} ${n(x + w * 0.5)} ${n(y + h * 0.55)}" stroke="#ffffff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>${ownGlint(sparkle(n(x + k * w * 0.05), n(y + h * 0.1), n(w * 0.14)))}<path d="${lashes}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
-    }
-    if (style === "drop") {
-      // A water-drop catchlight.
-      const cx = x - w * 0.27,
-        cy = y - h * 0.26,
-        r = w * 0.27;
-      return `${round}${ownGlint(`<path d="M${n(cx)} ${n(cy - r * 1.55)}C${n(cx + r * 0.25)} ${n(cy - r * 0.7)} ${n(cx + r)} ${n(cy - r * 0.25)} ${n(cx + r)} ${n(cy + r * 0.25)}A${n(r)} ${n(r)} 0 0 1 ${n(cx - r)} ${n(cy + r * 0.25)}C${n(cx - r)} ${n(cy - r * 0.25)} ${n(cx - r * 0.25)} ${n(cy - r * 0.7)} ${n(cx)} ${n(cy - r * 1.55)}Z" fill="#fff" stroke="none"/>`)}<circle cx="${n(x + w * 0.38)}" cy="${n(y + h * 0.36)}" r="${n(w * 0.15)}" fill="#fff"/>${ownGlint(sparkle(n(x + w * 0.4), n(y - h * 0.5), n(w * 0.16)))}`;
-    }
-    if (style === "gem")
-      // Diamond-shaped catchlights, like the crystals Auralynx wears.
-      return `${round}${ownGlint(`<path d="M${n(x - w * 0.28)} ${n(y - h * 0.66)}L${n(x - w * 0.02)} ${n(y - h * 0.3)}L${n(x - w * 0.28)} ${n(y + h * 0.06)}L${n(x - w * 0.54)} ${n(y - h * 0.3)}Z" fill="#fff" stroke="none"/><path d="M${n(x + w * 0.38)} ${n(y + h * 0.2)}L${n(x + w * 0.5)} ${n(y + h * 0.36)}L${n(x + w * 0.38)} ${n(y + h * 0.52)}L${n(x + w * 0.26)} ${n(y + h * 0.36)}Z" fill="#fff" stroke="none"/>`)}`;
-    if (style === "owl")
-      return `${e(x, y, w, h, INK)}${iris(x, y, w * 0.8, h * 0.8, ring)}${owlRings(look?.skin ?? null, { dark: p.dark, iris: ring }, (share, color) => e(x, y, w * share, h * share, color))}${e(x, y, w * 0.27, h * 0.27, INK)}${ownGlint(e(x - w * 0.32, y - h * 0.34, w * 0.36, h * 0.3, "#ffffff"))}<circle cx="${n(x + w * 0.34)}" cy="${n(y + h * 0.32)}" r="${n(w * 0.14)}" fill="#fff"/>`;
-    if (style === "sleepy") {
-      // Drowsy half-lowered lids with a soft lid line.
-      const shape = `M${n(x - w)} ${n(y - h * 0.08)}Q${x} ${n(y - h * 0.6)} ${n(x + w)} ${n(y - h * 0.08)}A${n(w)} ${n(h)} 0 0 1 ${n(x - w)} ${n(y - h * 0.08)}Z`;
-      return `<path d="${shape}" fill="${INK}"/>${iris(x, y + h * 0.3, w * 0.72, h * 0.48, ring)}${e(x, y + h * 0.26, w * 0.4, h * 0.34, INK)}${ownGlint(e(x - w * 0.3, y - h * 0.02, w * 0.28, h * 0.2, "#ffffff"))}<circle cx="${n(x + w * 0.34)}" cy="${n(y + h * 0.38)}" r="${n(w * 0.12)}" fill="#fff"/><path d="M${n(x - w * 0.96)} ${n(y - h * 0.08)}Q${x} ${n(y - h * 0.6)} ${n(x + w * 0.96)} ${n(y - h * 0.08)}" stroke="${p.dark}" stroke-width="1.8" stroke-linecap="round" opacity=".6" fill="none"/>`;
-    }
-    if (style === "glance" || style === "shy") {
-      // Glance: a cheeky sideways look. Shy: eyes cast down and away.
-      const [dx, dy] =
-        style === "glance" ? [profile ? -0.26 : 0.26, -0.05] : [-0.18, 0.18];
-      const cx = x + dx * w,
-        cy = y + dy * h;
-      return `${e(x, y, w, h, INK)}${iris(n(cx), n(cy + h * 0.2), n(w * 0.66), n(h * 0.48), ring)}${e(n(cx), n(cy + h * 0.14), n(w * 0.38), n(h * 0.36), INK)}${ownGlint(e(n(x - w * 0.28), n(y - h * 0.38), n(w * 0.4), n(h * 0.34), "#ffffff"))}<circle cx="${n(x + w * 0.4)}" cy="${n(y + h * 0.36)}" r="${n(w * 0.15)}" fill="#fff"/>`;
-    }
-    if (style === "frost") {
-      // Frosted lashes on the outer upper edge and an ice-diamond glint.
-      const lash = (dx: number, dy: number, lx: number, ly: number) =>
-        `M${n(x - k * dx)} ${n(y + dy)}l${n(-k * lx)} ${ly}`;
-      return `${round}${glints}<path d="${lash(12, -9, 4, -3.5)}${lash(9, -12.5, 3, -4.2)}${lash(5, -14.5, 1.5, -4.6)}" stroke="#e9fbff" stroke-width="2.2" stroke-linecap="round" fill="none"/>${ownGlint(`<path d="M${n(x + k * 7)} ${y - 7}l2 3l-2 3l-2 -3Z" fill="#e9fbff" stroke="none"/>`)}`;
-    }
-    if (style === "keen") {
-      // A marksman's level stare: a straight brow, sloping a touch toward the nose.
-      const brow =
-        mood === "normal"
-          ? `<path d="M${n(x - k * 12)} ${n(y - 13.5)}L${n(x + k * 8)} ${n(y - 12.2)}" stroke="${p.dark}" stroke-width="2.8" stroke-linecap="round" fill="none"/>`
-          : "";
-      return round + glints + brow;
-    }
-    if (style === "content") {
-      // Eyes closed in bliss, resting on the cheeks: a capybara in a hot spring.
-      return `<path d="M${n(x - w * 0.9)} ${n(y - 1)}Q${x} ${n(y + h * 0.62)} ${n(x + w * 0.9)} ${n(y - 1)}" stroke="${INK}" stroke-width="4.2" fill="none" stroke-linecap="round"/><path d="M${n(x - k * w * 0.9)} ${n(y - 1)}l${n(-k * 3.2)} -2.6" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    }
-    if (style === "star") {
-      // A five-pointed star for a pupil: the moon rabbit.
-      const r = w * 0.51,
-        sx = x,
-        sy = y + h * 0.19;
-      const star = Array.from({ length: 10 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5,
-          rr = i % 2 ? r * 0.45 : r;
-        return `${i ? "L" : "M"}${n(sx + Math.cos(a) * rr)} ${n(sy + Math.sin(a) * rr)}`;
-      }).join("");
-      return `${e(x, y, w, h, INK)}${iris(x, n(y + h * 0.15), n(w * 0.77), n(h * 0.71), ring)}<path d="${star}Z" fill="#ffe27a" stroke="none"/>${ownGlint(e(n(x - w * 0.3), n(y - h * 0.37), n(w * 0.34), n(h * 0.25), "#ffffff"))}`;
-    }
-    if (style === "bead") {
-      // Small, stubborn beady eyes under a heavy brow.
-      const by = y - 6;
-      const brow =
-        mood === "normal"
-          ? `<path d="M${n(x - 10)} ${by - 9.5}H${n(x + 10)}" stroke="${p.dark}" stroke-width="4.2" stroke-linecap="round" fill="none"/>`
-          : "";
-      return `${e(x, by, n(w * 0.72), n(h * 0.62), INK)}${ownGlint(e(n(x - w * 0.23), n(by - h * 0.16), n(w * 0.26), n(w * 0.26), "#ffffff"))}${brow}`;
-    }
-    if (style === "leaf") {
-      // A leaf-shaped catchlight with its midrib: the pangolin's sap-gold eyes.
-      const lx = x - w * 0.3,
-        ly = y - h * 0.32,
-        r = w * 0.36;
-      return `${round}${ownGlint(`<path d="M${n(lx - r)} ${n(ly + r * 0.5)}Q${n(lx - r * 0.2)} ${n(ly - r)} ${n(lx + r)} ${n(ly - r * 0.5)}Q${n(lx + r * 0.2)} ${n(ly + r)} ${n(lx - r)} ${n(ly + r * 0.5)}Z" fill="#fff" stroke="none"/>`)}<circle cx="${n(x + w * 0.38)}" cy="${n(y + h * 0.36)}" r="${n(w * 0.15)}" fill="#fff"/>`;
-    }
-    if (style === "lazy") {
-      // Heavy, flat lids at half mast: a sloth in no hurry at all.
-      const top = y - h * 0.12;
-      const shape = `M${n(x - w)} ${n(top)}H${n(x + w)}A${n(w)} ${n(h)} 0 0 1 ${n(x - w)} ${n(top)}Z`;
-      return `<path d="${shape}" fill="${INK}"/>${iris(x, y + h * 0.34, w * 0.7, h * 0.44, ring)}${e(x, y + h * 0.3, w * 0.38, h * 0.3, INK)}${ownGlint(e(x - w * 0.34, y + h * 0.08, w * 0.26, h * 0.17, "#ffffff"))}<circle cx="${n(x + w * 0.34)}" cy="${n(y + h * 0.42)}" r="${n(w * 0.11)}" fill="#fff"/><path d="M${n(x - w * 1.02)} ${n(top)}H${n(x + w * 1.02)}" stroke="${p.dark}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
-    }
-    return round + glints;
-  };
+    style: EyeStyle,
+  ) =>
+    styledEye(
+      { x, y, w, h, ring, style },
+      {
+        toNose: toNose(x),
+        profile,
+        resting: mood === "normal",
+        bare: isStoryMood(mood) && !!STORY_FACES[mood].lid,
+        looks,
+        ink: INK,
+        dark: p.dark,
+        skin: look?.skin ?? null,
+        e,
+        iris,
+        sparkle,
+        ownGlint,
+      },
+    );
   /** A Mythical's finish over one open eye ("" when none is worn). */
   const finish = (
     x: number,
@@ -467,11 +402,32 @@ export function creatureLayers(
     const w = w0 * 1.3,
       h = h0 * 1.22,
       y = 93;
-    if (mood !== "normal" && mood !== "focus" && mood !== "beaten")
+    const told = isStoryMood(mood);
+    if (!told && mood !== "normal" && mood !== "focus" && mood !== "beaten")
       return moodEye(x, w, h);
-    const open = styledEye(x, y, w, h, ring);
-    const lit = finish(x, y, w, h, style, irisColour(ring));
+    const opens = told && STORY_FACES[mood].opens && DROWSY.has(style),
+      shape = opens ? "round" : style;
+    const open = styled(x, y, w, h, ring, shape);
+    const lit = lookingFrom(
+      finish(x, y, w, h, shape, irisColour(ring)),
+      looks,
+      w,
+      h,
+    );
     if (mood === "normal") return open + lit;
+    if (told) {
+      // (A bead moves whole as it looks round, and its lid with it.)
+      const moved = shape === "bead" ? looks : undefined;
+      const place = {
+        x: x + (moved?.x ?? 0) * w,
+        y: y + (moved?.y ?? 0) * h,
+        w,
+        h,
+        toNose: toNose(x),
+        style: shape,
+      };
+      return storyEye(mood, open + lit, place, p.dark, { ...browed, profile });
+    }
     // A fight's lid comes down toward the nose, a beaten one away from it.
     const to = mood === "beaten" ? -toNose(x) : toNose(x),
       place = { x, y, w, h, toNose: to, style };
@@ -1203,8 +1159,12 @@ export function creatureLayers(
     mood,
     eye,
     brow,
-    lidded: (open, x, w, h, glow) =>
-      fightingLight(open, { x, y: 93, w, h, toNose: toNose(x) }, glow),
+    lidded: (open, x, w, h, glow) => {
+      const place = { x, y: 93, w, h, toNose: toNose(x) };
+      if (!isStoryMood(mood)) return fightingLight(open, place, glow);
+      const light = { ...place, style: "round" as const };
+      return storyEye(mood, open, light, glow, { ...browed, light: true });
+    },
     feeling: moodEye,
     glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
@@ -1221,7 +1181,16 @@ export function creatureLayers(
     tailoredArms: !!costume && !costume.bareArms,
     nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
-  if (layers.head) layers.head = settleMouths(layers.head, mood, !!costume);
+  // Eyes of light have no iris to move: the whole light does.
+  if (gaze && !EYE_STYLE[id]) {
+    const { x, y } = gazeShift(gaze)!;
+    layers.eyes = `<g transform="translate(${n(x * 11)} ${n(y * 11)})">${layers.eyes}</g>`;
+  }
+  if (layers.head)
+    layers.head = settleMouths(layers.head, mood, {
+      marked: !!costume,
+      profile,
+    });
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1238,6 +1207,9 @@ export function creatureLayers(
       arms === "raised",
       small,
     );
+  // A costume with a face of its own (a hood's) drew its smile just now.
+  if (layers.head && isStoryMood(mood))
+    layers.head = settleMouths(layers.head, mood, { profile });
   // Seen from behind, the paw that holds something is on the other side
   // (REAR_ARMS_MIRRORED): both arms, with all they carry, are mirrored.
   if (back && REAR_ARMS_MIRRORED.has(id))
@@ -1393,11 +1365,21 @@ export function creatureSvg(
   dir: Facing = "down",
   part?: CreaturePart,
   viewBox = CREATURE_VIEWBOX,
-  mood: Mood = "normal",
+  mood: AnyMood = "normal",
   look?: SkinLook | null,
   flat: Flat = false,
+  gaze?: Gaze,
 ) {
-  return creatureSvgRenderer(id, dir, mood, look, flat)(part, viewBox);
+  return creatureSvgRenderer(
+    id,
+    dir,
+    mood,
+    look,
+    flat,
+    "rest",
+    false,
+    gaze,
+  )(part, viewBox);
 }
 /**
  * Prepare a look once when several cropped textures share the same drawing.
@@ -1406,11 +1388,12 @@ export function creatureSvg(
 export function creatureSvgRenderer(
   id: CharacterId,
   dir: Facing,
-  mood: Mood = "normal",
+  mood: AnyMood = "normal",
   look?: SkinLook | null,
   flat: Flat = false,
   arms: ArmPose = "rest",
   small = false,
+  gaze?: Gaze,
 ) {
   const { defs, layers: drawn } = creatureLayers(
     id,
@@ -1420,6 +1403,7 @@ export function creatureSvgRenderer(
     flat,
     arms,
     small,
+    gaze,
   );
   const redesigned = redesignOf(id) !== undefined;
   // Lines at the weight the game draws them (art-outline.ts).

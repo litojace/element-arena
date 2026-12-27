@@ -260,6 +260,7 @@ const tail = (t: Tones, x: number, turn: number) =>
     .join("");
 
 export const mystowlPolished: Redesign = {
+  overBrow: "side",
   palette: {
     light: "#ffe9f7",
     mid: "#ff85d3",
