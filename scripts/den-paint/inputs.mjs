@@ -26,6 +26,7 @@ export function inputFiles() {
     "scenery.ts",
     ...inDir("dens"),
     ...inDir("paint"),
+    ...inDir("tree-roof"),
   ].sort();
 }
 
