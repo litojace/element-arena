@@ -25,7 +25,7 @@ One real free-for-all of four on one court.
 ## Checked
 
 - Every frame read at 30 a second, the hop and the class photo at full size. Each move sounds
-  within 0.02 s of its picture. -14.0 LUFS, peak -1.5 dB. **Nobody has listened to it.**
+  within 0.02 s of its picture. -14.1 LUFS, peak -1.7 dB. **Nobody has listened to it.**
 - Seen and left: Moon Hop takes the bunny across in one frame, as in the game; the moon it leaves
   behind and the ring where it lands tell where it went.
-- Code: 048050d09. Game: `claude/game-2-0` at 294ce8074.
+- Code: 2e74743fb. Game: `claude/game-2-0` at 294ce8074.
