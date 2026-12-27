@@ -1,6 +1,6 @@
 # Reel 1: 3% health, and she wins
 
-`1-roster.mp4`: 18.47 s, song `pvp-alt`, -14.0 LUFS, peak -1.9 dB, md5 `4c9702b1b8302c3c0bb7fa7606491857`. For review only.
+`1-roster.mp4`: 18.47 s, song `pvp-alt`, -14.0 LUFS, peak -1.9 dB, md5 `4c9702b1b8302c3c0bb7fa7606491857`. Approved (below).
 
 A real round between four of the game's bots, each for itself (seed 6523), played again
 to the hair: nobody is placed or told what to do, nothing is slowed down. Only the
@@ -52,3 +52,10 @@ How much of the court is seen (world units, top to bottom), after the opening:
 - Caption: the line about one being chill is gone (the bunny wins); the fight is told as it happens.
 - Ready beside the film: `cover.jpg` (as before), `story.jpg`, `caption.txt`, `youtube.txt`.
 - Code: `claude/instagram-2-0-reels`, "Reel 1: the camera a little further back". Game: `claude/game-2-0` at 294ce8074.
+
+## Approved
+
+The owner, 27 Dec 2026, about 1:05 PM PT, through the lead session: "Duyệt reel pick yours goc xa nha". It is for
+`1-roster.mp4`, md5 `4c9702b1b8302c3c0bb7fa7606491857`: story, camera and cut are locked, and any change to it needs
+a new yes. Posted only after 2.0 is out. If 2.0's final look differs visibly from it, the same fights are filmed again
+from the same camera and shown to the owner.
