@@ -2,10 +2,11 @@
 import type { SceneScript } from "../../engine/scene";
 
 export const NINE = {
-  /** Cuts: to the box in the dark; morning; who wakes; the box; all three. */
+  /** Cuts: to the box in the dark; morning; the box again; all three. */
   toBox: 4.7,
   dark: 7.1,
   morning: 7.6,
+  /** Voltkit opens its eyes. */
   wakes: 11.7,
   toNine: 13.7,
   looks: 16,
@@ -19,11 +20,19 @@ export const NINE = {
   seconds: 34.4,
 } as const;
 
+/** The box and its number: nobody's face is near enough to be cut. */
+const BOX_ONLY = {
+  from: { x: 1803, y: 852, zoom: 6.5 },
+  to: { x: 1804, y: 846, zoom: 6.8 },
+};
+/** The two of them whole; the number stays just out of the picture. */
+const PYRANDA_AND_VOLTKIT = { x: 1669.5, y: 640, zoom: 3.55 };
+
 export const NIGHT_AND_NINE: SceneScript = {
   name: "ep1-night-and-nine",
   seconds: NINE.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [NINE.toBox, NINE.morning, NINE.wakes, NINE.toNine, NINE.looks],
+  cuts: [NINE.toBox, NINE.morning, NINE.toNine, NINE.looks],
   lines: [
     {
       id: "the-number",
@@ -51,21 +60,19 @@ export const NIGHT_AND_NINE: SceneScript = {
   camera: [
     { at: 0, until: 0, view: { x: 1748, y: 566, zoom: 2.28 } },
     { at: 0, until: 4.7, view: { x: 1748, y: 574, zoom: 2.36 } },
-    { at: NINE.toBox, until: NINE.toBox, view: { x: 1802, y: 700, zoom: 4.9 } },
-    { at: NINE.toBox, until: 7.4, view: { x: 1802, y: 704, zoom: 5.3 } },
+    { at: NINE.toBox, until: NINE.toBox, view: BOX_ONLY.from },
+    { at: NINE.toBox, until: 7.4, view: BOX_ONLY.to },
     {
       at: NINE.morning,
       until: NINE.morning,
-      view: { x: 1660, y: 640, zoom: 5 },
+      view: PYRANDA_AND_VOLTKIT,
     },
-    { at: NINE.morning, until: 11.6, view: { x: 1660, y: 642, zoom: 5.25 } },
-    { at: NINE.wakes, until: NINE.wakes, view: { x: 1710, y: 612, zoom: 4.8 } },
     {
       at: NINE.toNine,
       until: NINE.toNine,
-      view: { x: 1802, y: 704, zoom: 5.1 },
+      view: BOX_ONLY.from,
     },
-    { at: NINE.toNine, until: 15.9, view: { x: 1802, y: 706, zoom: 5.5 } },
+    { at: NINE.toNine, until: 15.9, view: BOX_ONLY.to },
     {
       at: NINE.looks,
       until: NINE.looks,
@@ -77,14 +84,16 @@ export const NIGHT_AND_NINE: SceneScript = {
     {
       text: "Did you see it?",
       from: NINE.asks,
-      to: NINE.seconds + 1,
+      to: NINE.seconds,
+      stays: true,
       y: 860,
       sound: { x: 540, size: 112, tilt: 0 },
     },
     {
       text: "PART 2 →",
       from: NINE.part2,
-      to: NINE.seconds + 1,
+      to: NINE.seconds,
+      stays: true,
       y: 1000,
       sound: { x: 540, size: 112, tilt: 0 },
     },

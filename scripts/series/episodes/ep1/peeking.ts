@@ -2,17 +2,22 @@
 import type { SceneScript } from "../../engine/scene";
 
 export const PEEK = {
-  toVoltkit: 4.3,
   back: 9.4,
   close: 13.9,
   seconds: 16.6,
 } as const;
 
+/** Voltkit and Pyranda whole, and nobody else's nose. */
+const THE_TWO = {
+  from: { x: 665, y: 462, zoom: 3.55 },
+  to: { x: 663, y: 466, zoom: 3.68 },
+};
+
 export const PEEKING: SceneScript = {
   name: "ep1-peeking",
   seconds: PEEK.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [PEEK.toVoltkit, PEEK.back, PEEK.close],
+  cuts: [PEEK.back, PEEK.close],
   lines: [
     {
       id: "tiny-bit",
@@ -45,16 +50,11 @@ export const PEEKING: SceneScript = {
   ],
   screams: [],
   camera: [
-    { at: 0, until: 0, view: { x: 690, y: 470, zoom: 3.6 } },
-    { at: 0, until: 4.2, view: { x: 694, y: 476, zoom: 3.8 } },
-    {
-      at: PEEK.toVoltkit,
-      until: PEEK.toVoltkit,
-      view: { x: 602, y: 446, zoom: 4.1 },
-    },
-    { at: PEEK.toVoltkit, until: 9.3, view: { x: 602, y: 448, zoom: 4.4 } },
-    { at: PEEK.back, until: PEEK.back, view: { x: 606, y: 440, zoom: 2.72 } },
-    { at: PEEK.close, until: PEEK.close, view: { x: 602, y: 446, zoom: 4.7 } },
+    { at: 0, until: 0, view: THE_TWO.from },
+    { at: 0, until: PEEK.back, view: THE_TWO.to },
+    // Who was there all along.
+    { at: PEEK.back, until: PEEK.back, view: { x: 587, y: 440, zoom: 2.55 } },
+    { at: PEEK.close, until: PEEK.close, view: THE_TWO.to },
   ],
   soundWords: [],
   sounds: [

@@ -3,8 +3,7 @@ import type { SceneScript } from "../../engine/scene";
 import { groundAt } from "../../places/woods-ground";
 
 export const ROAD = {
-  /** Cuts: Pyranda runs, Mossloth steps, the trip, who watches, the fall,
-   *  and everybody round the box. */
+  /** Cuts: Pyranda runs, Mossloth steps, the trip, who watches, the fall. */
   runs: 3.6,
   steps: 5.7,
   looksBack: 7.7,
@@ -15,7 +14,9 @@ export const ROAD = {
   lands: 15.4,
   /** The lid is up from the landing until here. */
   shuts: 15.9,
-  gathers: 17.2,
+  /** The other two come running in to the box, and are there. */
+  gathers: 16.7,
+  here: 17.6,
   knock: 22.2,
   seconds: 26.9,
 } as const;
@@ -44,14 +45,7 @@ export const ON_THE_ROAD: SceneScript = {
   name: "ep1-on-the-road",
   seconds: ROAD.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
-  cuts: [
-    ROAD.runs,
-    ROAD.steps,
-    ROAD.looksBack,
-    ROAD.watch,
-    ROAD.fall,
-    ROAD.gathers,
-  ],
+  cuts: [ROAD.runs, ROAD.steps, ROAD.looksBack, ROAD.watch, ROAD.fall],
   lines: [
     {
       id: "fastest",
@@ -95,11 +89,15 @@ export const ON_THE_ROAD: SceneScript = {
     cut(ROAD.looksBack, down(1700, 2.62)),
     run(ROAD.looksBack, ROAD.trip + 0.1, down(1920, 2.62)),
     { at: ROAD.trip + 0.1, until: 10.05, view: down(1960, 2.62) },
-    cut(ROAD.watch, down(1975, 2.7)),
+    cut(ROAD.watch, down(1932, 2.12)),
     cut(ROAD.fall, { x: 1480, y: LOOK - 26, zoom: 2.5 }),
     { at: 12.4, until: 16, view: { x: 1476, y: LOOK, zoom: 2.72 } },
-    cut(ROAD.gathers, { x: 1430, y: LOOK - 6, zoom: 2.42 }),
-    { at: 18, until: 26, view: { x: 1430, y: LOOK, zoom: 2.52 } },
+    {
+      at: ROAD.gathers - 0.3,
+      until: ROAD.here + 0.1,
+      view: { x: 1423, y: LOOK, zoom: 2.38 },
+    },
+    { at: 18, until: 26, view: { x: 1423, y: LOOK, zoom: 2.45 } },
   ],
   soundWords: [
     {
@@ -117,6 +115,8 @@ export const ON_THE_ROAD: SceneScript = {
     { kind: "slow-step", at: 6.85 },
     { kind: "glide", at: ROAD.looksBack, for: ROAD.trip - ROAD.looksBack },
     { kind: "trip", at: ROAD.trip },
+    { kind: "steps", at: ROAD.watch, for: 1, loud: 0.8 },
+    { kind: "steps", at: ROAD.gathers, for: ROAD.here - ROAD.gathers },
     { kind: "jump", at: ROAD.trip + 0.12 },
     { kind: "bubble", at: ROAD.bubble, for: ROAD.lands - ROAD.bubble },
     { kind: "soft-thud", at: ROAD.lands },

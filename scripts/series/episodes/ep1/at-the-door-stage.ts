@@ -38,7 +38,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: 748 + 30 * comes,
+      x: 744 + 30 * comes,
       y: 628,
       tall: tallAt(622),
       before: true,

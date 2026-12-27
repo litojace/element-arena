@@ -26,6 +26,8 @@ export interface Caption {
   y: number;
   /** A sound is drawn like a shout: where it stands, its size, its tilt. */
   sound?: { x: number; size: number; tilt: number };
+  /** It never fades: the film ends with it on the screen. */
+  stays?: boolean;
 }
 const SIZE = 78;
 const LEADING = 1.22;
@@ -118,7 +120,10 @@ export function drawCaptions(
     if (t < it.from || t >= it.to) continue;
     c.save();
     c.globalAlpha = clamp(
-      Math.min((t - it.from + 1 / 30) / FADE_S, (it.to - t) / FADE_S),
+      Math.min(
+        (t - it.from + 1 / 30) / FADE_S,
+        it.stays ? 1 : (it.to - t) / FADE_S,
+      ),
     );
     if (it.sound) {
       const { x, size, tilt } = it.sound;

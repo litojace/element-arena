@@ -10,8 +10,8 @@ export const COLD_OPEN: SceneScript = {
   lines: [],
   screams: [],
   camera: [
-    { at: 0, until: 0, view: { x: 606, y: 500, zoom: 3.05 } },
-    { at: 0, until: COLD.knock, view: { x: 606, y: 505, zoom: 3.2 } },
+    { at: 0, until: 0, view: { x: 618, y: 490, zoom: 2.72 } },
+    { at: 0, until: COLD.knock, view: { x: 618, y: 494, zoom: 2.8 } },
   ],
   soundWords: [
     {

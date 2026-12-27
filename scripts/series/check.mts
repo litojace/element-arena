@@ -27,7 +27,11 @@ function rule(name: string, ok: boolean, measured: string) {
 const db = (v: number) => 20 * Math.log10(Math.max(v, 1e-9));
 const loudest = (x: Float32Array, from: number, to: number) => {
   let top = 0;
-  for (let i = samples(from); i < Math.min(samples(to), x.length); i++)
+  for (
+    let i = Math.max(0, samples(from));
+    i < Math.min(samples(to), x.length);
+    i++
+  )
     top = Math.max(top, Math.abs(x[i]));
   return top;
 };
@@ -87,12 +91,11 @@ function checkMusic() {
     if (m.from > from) quiet.push([from, m.from]);
     from = m.to;
   }
-  // The room's echo of the last note is under the rain in a quarter second.
   for (const [a, b] of quiet) {
-    const top = db(loudest(music, a + 0.25, b));
+    const top = db(loudest(music, a, b));
     rule(
       `no music ${a.toFixed(2)} to ${b.toFixed(2)} s`,
-      top < -70,
+      top < -90,
       `loudest ${top.toFixed(0)} dB`,
     );
   }

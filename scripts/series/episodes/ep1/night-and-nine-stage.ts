@@ -23,7 +23,7 @@ import { drawWatcher, type Smear } from "../../props/ink-eye";
 import { NINE } from "./night-and-nine";
 
 const FIRE = { x: 1722, y: 760 } as const;
-const BOX = { x: 1802, y: 772 } as const;
+const BOX = { x: 1806, y: 832 } as const;
 const isMorning = (t: number) => t >= NINE.morning;
 
 const placedAt = (): Placed[] => [

@@ -25,7 +25,7 @@ const placedAt = (): Placed[] => [
   },
   {
     id: "mossloth",
-    x: 482,
+    x: 432,
     y: FEET,
     tall: tallAt(FEET),
     before: true,

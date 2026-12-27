@@ -73,9 +73,9 @@ export const AT_THE_DOOR: SceneScript = {
     {
       at: AT_DOOR.together,
       until: AT_DOOR.together,
-      view: { x: 624, y: 470, zoom: 2.72 },
+      view: { x: 639, y: 464, zoom: 2.56 },
     },
-    { at: 11, until: 25, view: { x: 624, y: 476, zoom: 2.86 } },
+    { at: 11, until: 25, view: { x: 639, y: 468, zoom: 2.66 } },
   ],
   soundWords: [
     {

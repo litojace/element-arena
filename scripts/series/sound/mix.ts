@@ -83,6 +83,20 @@ function giveWay(
     }
   }
 }
+/** Not even the room's echo of the music is left where it does not play. */
+function onlyWhereItPlays(ear: Float32Array, music: SceneScript["music"]) {
+  const plays = music
+    .map((m) => [samples(m.from), samples(m.to)] as const)
+    .sort((a, b) => a[0] - b[0]);
+  const edge = samples(0.12);
+  let from = 0;
+  for (const [starts, ends] of [...plays, [ear.length, ear.length] as const]) {
+    ear.fill(0, from, starts);
+    for (let i = Math.max(starts, ends - edge); i < ends; i++)
+      ear[i] *= (ends - i) / edge;
+    from = ends;
+  }
+}
 /** The seconds of a scene that are out of doors. */
 const isOutdoors = (script: SceneScript, t: number) =>
   script.outdoors?.some((o) => t >= o.from && t < o.to) ?? false;
@@ -130,6 +144,7 @@ export function mixScene(script: SceneScript, speak: Speaker) {
         if (i % 480 === 0) walls = isOutdoors(script, i / RATE) ? OUTDOORS : 1;
         ear[i] = (ear[i] + (wet ? wet[i] * wetness * walls : 0)) * LEVEL[stem];
       }
+      if (stem === "music") onlyWhereItPlays(ear, script.music);
       for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
     });
   }

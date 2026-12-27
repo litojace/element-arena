@@ -58,7 +58,17 @@ const gliderX = (t: number) =>
     ? cameraX(t) - 24 + 18 * Math.sin(t * 1.1)
     : cameraX(t) - 40 + 50 * ease(t, ROAD.looksBack, ROAD.trip);
 const TRIP_X = gliderX(ROAD.trip);
+/** Where it sits down after its somersault. */
+const SEAT_X = TRIP_X + 74;
+const runnerX = (t: number) => SEAT_X - 156 - 270 * slowing(runsUp(t));
 const ROOT = { x: TRIP_X + 26, y: onHill(TRIP_X + 26) + 5 } as const;
+/** How far Pyranda still has to run, 1 to 0, to where the other one sat down;
+ *  and the two of them to the box. */
+const runsUp = (t: number) => 1 - clamp((t - ROAD.watch) / 1);
+const comesTo = (t: number, late: number) =>
+  1 - clamp((t - ROAD.gathers) / (ROAD.here - ROAD.gathers - 0.15 + late));
+/** Running, and slowing down over the last steps. */
+const slowing = (left: number) => left * (0.55 + 0.45 * left);
 /** Where Mossloth stands when the box comes down, and where it lands. */
 const MOSSLOTH = { x: 1538, y: ROAD_Y } as const;
 const LANDING = { x: 1416, y: ROAD_Y + 6 } as const;
@@ -94,7 +104,8 @@ function placedAt(t: number): Placed[] {
   if (shot === "looksBack") {
     // Off its feet, over, and down on its seat.
     const falls = clamp((t - ROAD.trip) / 0.62);
-    const x = t < ROAD.trip ? gliderX(t) : TRIP_X + 74 * ease(falls, 0, 1);
+    const x =
+      t < ROAD.trip ? gliderX(t) : mix(TRIP_X, SEAT_X, ease(falls, 0, 1));
     return [
       {
         id: "voltkit",
@@ -108,30 +119,29 @@ function placedAt(t: number): Placed[] {
   }
   if (shot === "watch")
     return [
-      { id: "voltkit", x: 2052, y: onHill(2052), tall: TALL, shadow: true },
+      { id: "voltkit", x: SEAT_X, y: onHill(SEAT_X), tall: TALL, shadow: true },
       {
         id: "pyranda",
-        x: 1890 + 16 * ease(t, ROAD.watch, ROAD.watch + 0.4),
-        y: onHill(1904),
+        x: runnerX(t),
+        y: onHill(runnerX(t)),
         tall: TALL,
         shadow: true,
       },
     ];
   if (shot === "fall")
     return [{ id: "mossloth", ...MOSSLOTH, tall: TALL, shadow: true }];
-  const comes = 1 - ease(t, ROAD.gathers - 0.2, ROAD.gathers + 0.5);
   return [
     { id: "mossloth", ...MOSSLOTH, tall: TALL, shadow: true },
     {
       id: "voltkit",
-      x: 1424,
+      x: 1424 - 320 * slowing(comesTo(t, 0)),
       y: ROAD_Y - 36,
       tall: tallAt(ROAD_Y - 22),
       shadow: true,
     },
     {
       id: "pyranda",
-      x: 1312 - 36 * comes,
+      x: 1300 - 290 * slowing(comesTo(t, 0.15)),
       y: ROAD_Y + 1,
       tall: TALL,
       shadow: true,
@@ -190,6 +200,18 @@ function voltkit(t: number, speaks: Speaks): FigurePose {
         s.shut(blinks(t, [11.2]));
       },
     };
+  const running = comesTo(t, 0);
+  if (running > 0)
+    return {
+      facing: "right",
+      mood: "normal",
+      mouth: "eek",
+      act(s) {
+        stride(s, t, 6, 0.2 + 0.6 * running);
+        s.spin(0.12 * running);
+        s.p.tail.rotation = 0.2 + 0.14 * Math.sin(t * 9);
+      },
+    };
   return {
     facing: "down",
     mood: t > 23.1 ? "happy" : "normal",
@@ -216,10 +238,15 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
       mood: "normal",
       mouth: "eek",
       act(s) {
-        alive(s, t, 4, 1.1);
-        s.p.head.rotation -= 0.24 - 0.08 * ease(t, 10.4, 11.8);
-        s.p.armL.rotation -= 1.1;
-        s.p.armR.rotation -= 1.3;
+        const running = runsUp(t),
+          there = 1 - running;
+        if (running > 0) stride(s, t, 5.4, 0.15 + 0.63 * running);
+        else alive(s, t, 4, 1.1);
+        s.spin(0.12 * running);
+        const looksUp = ease(t, ROAD.watch + 0.5, ROAD.watch + 1);
+        s.p.head.rotation -= looksUp * (0.24 - 0.08 * ease(t, 11.1, 11.8));
+        s.p.armL.rotation -= 0.5 + 0.6 * there;
+        s.p.armR.rotation -= 1.3 * there;
         s.p.ears.rotation += 0.1;
         s.shut(blinks(t, [11.4]));
       },
@@ -230,8 +257,10 @@ function pyranda(t: number, speaks: Speaks): FigurePose {
       mood: "normal",
       mouth: speaks(t, "pyranda") ?? (t > ROAD.knock && t < 23 ? "eek" : "own"),
       act(s) {
-        alive(s, t, 3.4, 1);
-        const asks = ease(t, 17.4, 18) * (1 - ease(t, 21.4, 22));
+        const running = comesTo(t, 0.15);
+        if (running > 0) stride(s, t, 5.4, 0.15 + 0.63 * running);
+        else alive(s, t, 3.4, 1);
+        const asks = ease(t, 17.6, 18.1) * (1 - ease(t, 21.4, 22));
         s.spin(0.1 * asks);
         // One look for each question.
         s.p.head.rotation +=
@@ -330,8 +359,8 @@ function boxAt(
     const k = (t - ROAD.watch) / (ROAD.fall - ROAD.watch);
     return {
       ...still,
-      x: 2046 - 120 * k,
-      y: onHill(1985) - 322 - 60 * Math.sin(Math.PI * (0.25 + 0.6 * k)),
+      x: SEAT_X - 6 - 120 * k,
+      y: onHill(SEAT_X - 67) - 322 - 60 * Math.sin(Math.PI * (0.25 + 0.6 * k)),
       depth: 0,
       turn: -0.5 - 1.6 * k,
     };

@@ -57,24 +57,39 @@ const film = () =>
   });
 
 await withServer(() => Promise.all(Array.from({ length: PAGES }, film)));
-execFileSync("ffmpeg", [
-  ...["-v", "error", "-y"],
-  ...["-framerate", String(FPS), "-i", join(frames, "%05d.jpg")],
-  ...["-i", sound],
-  ...[
-    "-vf",
-    "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
-  ],
-  ...["-c:v", "libx264", "-preset", "slow", "-crf", "17"],
-  ...[
-    "-colorspace",
-    "bt709",
-    "-color_primaries",
-    "bt709",
-    "-color_trc",
-    "bt709",
-  ],
-  ...["-c:a", "aac", "-b:a", "192k", "-t", String(seconds)],
-  ...["-movflags", "+faststart", out],
-]);
+/** The video's share of a file that stays well under 50 MB, bits a second. */
+const FILE_BITS = 45e6 * 8,
+  SOUND_BITS = 192_000;
+const videoBits = Math.min(9e6, FILE_BITS / seconds - SOUND_BITS);
+const passes = join(work, "passes");
+/** Twice over the frames: once to weigh them, once to write them. */
+const encode = (pass: 1 | 2) =>
+  execFileSync("ffmpeg", [
+    ...["-v", "error", "-y"],
+    ...["-framerate", String(FPS), "-i", join(frames, "%05d.jpg")],
+    ...(pass === 2 ? ["-i", sound] : []),
+    ...[
+      "-vf",
+      "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
+    ],
+    ...["-c:v", "libx264", "-preset", "slow", "-tune", "animation"],
+    ...["-b:v", String(Math.round(videoBits))],
+    ...["-pass", String(pass), "-passlogfile", passes],
+    ...[
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
+    ],
+    ...(pass === 1
+      ? ["-f", "null", "-"]
+      : [
+          ...["-c:a", "aac", "-b:a", String(SOUND_BITS), "-t", String(seconds)],
+          ...["-movflags", "+faststart", out],
+        ]),
+  ]);
+encode(1);
+encode(2);
 console.log(`${out}: ${total} frames, ${seconds} s`);
