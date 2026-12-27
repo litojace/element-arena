@@ -4,6 +4,11 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import {
+  cragmuffIdea,
+  snoozakuIdea,
+  tidelotlIdea,
+} from "../boss-ideas/stand-ins";
 import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
@@ -12,6 +17,13 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
   lantern: { gloomshade: LANTERN_IDEA },
   well: { gloomshade: INKWELL_IDEA },
+  // The other three's own ideas (boss-ideas/).
+  crowned: { grumblecrag: cragmuffIdea("crowned") },
+  unshorn: { grumblecrag: cragmuffIdea("unshorn") },
+  mouthful: { tidewyrm: tidelotlIdea("mouthful") },
+  quiff: { tidewyrm: tidelotlIdea("quiff") },
+  balloon: { somnara: snoozakuIdea("balloon") },
+  blanket: { somnara: snoozakuIdea("blanket") },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
