@@ -266,7 +266,10 @@ for (const move of ["wave", "victory"] as const)
     // Where a line goes over a fighter standing still.
     await poke(page, "basic");
     await page.waitForTimeout(4500);
-    const still = (await stageSeen(page)).find((s) => s.line)!.line!;
+    // (0 is a place too: the figure's own top.)
+    const still = (await stageSeen(page)).find(
+      (s) => s.line !== undefined,
+    )!.line!;
     await poke(page, move);
     await page.waitForTimeout(4500);
     const line = (await stageSeen(page)).filter((s) => s.line !== undefined),
