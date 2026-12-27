@@ -8,8 +8,8 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // How the game tells of its story mode (apps/client/src/story/intro/ and
 // story/premiere/; owner, 26 and 27 Dec 2026): the card under the Journey's
-// star at the star's own size, the story first and widest on PLAY, the
-// premiere once, and the two small signs once each. The harness is a
+// star at the star's own size, the story first on PLAY at its neighbors' size,
+// the premiere once, and the two small signs once each. The harness is a
 // development build, where story screens are allowed; with the story off
 // nothing of this is drawn (tests/unit/story-intro-off.test.ts).
 type Size = {
@@ -131,16 +131,33 @@ for (const size of SIZES)
         }
       });
 
-      test("PLAY lists the story first and widest", async ({ page }, info) => {
+      test("PLAY lists the story first, five cards of one size", async ({
+        page,
+      }, info) => {
         await lobby(page, UNDERWAY, { lang });
         if (size.inset) await setInsets(page, size.inset);
         await openPlayModes(page);
         await settle(page);
         const cards = await page.locator(".pm-card").evaluateAll((all) =>
-          all.map((c) => ({
-            id: (c as HTMLElement).dataset.play,
-            width: c.getBoundingClientRect().width,
-          })),
+          all.map((c) => {
+            const box = (part?: string) =>
+              (part ? c.querySelector(part)! : c).getBoundingClientRect();
+            return {
+              id: (c as HTMLElement).dataset.play,
+              left: box().left,
+              right: box().right,
+              // Its size, its picture's, and where its name, tags and line
+              // start: the same on all five.
+              shared: [
+                box().width,
+                box().height,
+                box(".pm-art").height,
+                box(".pm-name").top,
+                box(".pm-tags").top,
+                box(".pm-line").top,
+              ],
+            };
+          }),
         );
         expect(cards.map((c) => c.id)).toEqual([
           "story",
@@ -149,8 +166,20 @@ for (const size of SIZES)
           "ffa",
           "roulette",
         ]);
-        for (const other of cards.slice(1))
-          expect(cards[0].width).toBeGreaterThan(other.width * 1.5);
+        const gap = cards[1].left - cards[0].right;
+        for (const [i, card] of cards.entries()) {
+          card.shared.forEach((px, n) =>
+            expect(px, `${card.id} ${n}`).toBeCloseTo(cards[0].shared[n], 0),
+          );
+          if (i) expect(card.left - cards[i - 1].right).toBeCloseTo(gap, 0);
+        }
+        const tiles = await page
+          .locator(".pm-more button.pm-tile")
+          .evaluateAll((all) =>
+            all.map((e) => Math.round(e.getBoundingClientRect().width)),
+          );
+        expect(tiles).toHaveLength(3);
+        expect(Math.max(...tiles) - Math.min(...tiles)).toBeLessThan(2);
         // Every chip keeps off its card's edge.
         const chips = await page
           .locator(".pm-tags i:visible")

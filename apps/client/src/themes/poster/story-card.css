@@ -133,12 +133,25 @@
   }
 }
 
-/* ── PLAY's card: first, and the widest ── */
+/* ── PLAY's card: first, and the same size as the four beside it ── */
+/* Five equal cards (owner, 27 Dec 2026) whose names, tags and lines stand on
+   the same rows, however many lines a neighbor's name takes. */
 :root[data-ui="poster"] .pm-cards.has-story {
-  grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) repeat(3, auto);
+  row-gap: 0;
 }
 :root[data-ui="poster"] .pm-cards.has-story .pm-card {
+  grid-row: span 4;
   grid-template-columns: minmax(0, 1fr);
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-card-text {
+  grid-row: 2 / span 3;
+  grid-template-rows: subgrid;
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-tags {
+  align-items: start;
+  align-content: start;
 }
 :root[data-ui="poster"] .pm-cards.has-story .pm-card:nth-child(5) {
   animation-delay: 160ms;
@@ -146,8 +159,15 @@
 :root[data-ui="poster"] .pm-cards.has-story .pm-name {
   font-size: clamp(20px, 2.05vw, 30px);
 }
-:root[data-ui="poster"] .pm-cards.has-story .is-story .pm-name {
-  font-size: clamp(26px, 2.8vw, 40px);
+/* Two faces and their VS keep off the narrower picture's sides. */
+:root[data-ui="poster"] .pm-cards.has-story [data-play="quick"] .pm-art {
+  --face: min(50cqh, 30cqw);
+}
+:root[data-ui="poster"] .pm-cards.has-story .pm-line {
+  text-wrap: balance;
+}
+:root[data-ui="poster"] .pm-card.is-story .pm-line > span {
+  display: block;
 }
 /* Two leads side by side on the ground, as tall as the picture lets them. */
 :root[data-ui="poster"] .sw-lead {
@@ -215,25 +235,13 @@
     font-size: 16px;
     letter-spacing: 0;
   }
-  :root[data-ui="poster"] .pm-cards.has-story .is-story .pm-name {
-    font-size: 20px;
-  }
   /* The longest chip ("4 jugadores") keeps off the narrower card's edge. */
-  :root[data-ui="poster"]
-    .pm-cards.has-story
-    .pm-card:not(.is-story)
-    .pm-tags
-    i {
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i {
     padding-inline: 4px;
     letter-spacing: 0;
   }
   /* Five cards: a PvP card keeps its first tag; its line says the rest. */
-  :root[data-ui="poster"]
-    .pm-cards.has-story
-    .pm-card:not(.is-story)
-    .pm-tags
-    i
-    + i {
+  :root[data-ui="poster"] .pm-cards.has-story .pm-tags i + i {
     display: none;
   }
 }

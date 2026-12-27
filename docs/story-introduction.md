@@ -4,12 +4,12 @@ Players must be told the story is there (owner, 26 Dec 2026: only a small
 tile in PLAY's corner "thì ko ổn"). Four things tell them, and none of them
 interrupts a fight, repeats or blocks play:
 
-| What                                       | Where                                                       | How often                                       |
-| ------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------- |
-| The premiere: 9 s of film, then its title  | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
-| The card under the Journey's star          | `story/intro/lobby-card.ts`, `themes/poster/story-card.css` | always                                          |
-| The story's card on PLAY, first and widest | `story/intro/play-card.ts`                                  | always                                          |
-| The fighter's line, the results' line      | `story/intro/my-moment.ts`                                  | once each, only before the first stage or visit |
+| What                                          | Where                                                       | How often                                       |
+| --------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| The premiere: 9 s of film, then its title     | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
+| The card under the Journey's star             | `story/intro/lobby-card.ts`, `themes/poster/story-card.css` | always                                          |
+| The story's card on PLAY, first of five equal | `story/intro/play-card.ts`                                  | always                                          |
+| The fighter's line, the results' line         | `story/intro/my-moment.ts`                                  | once each, only before the first stage or visit |
 
 ## Who sees it
 
