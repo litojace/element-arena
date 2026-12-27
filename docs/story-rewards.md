@@ -33,6 +33,7 @@ never sells, so players see it on others and want it:
 | Prize                           | Where         | Tier      | What it is                                                                                                                                        |
 | ------------------------------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                                          |
+| The note **DO**                 | Keeper (T8)   |           | One note of the scale to play at the Plaza's fountain; all eight wake it ([keeper-notes.md](keeper-notes.md))                                     |
 | The **Stonewool Stickers**      | 6-star chest  | Rare      | Four faces from the chapter's comic to send in a battle, in chat and in the Plaza ([story-stickers.md](story-stickers.md))                        |
 | The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
 | The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |

@@ -47,7 +47,7 @@ export const fountainTime = (time: number, reduced: boolean) =>
   reduced ? 2.4 : time;
 
 /** A repeatable number in 0–1 for a stream or a drop. */
-const hash = (n: number) => {
+export const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
@@ -265,7 +265,7 @@ export const jetHeight = (t: number) =>
   46 + 5 * Math.sin(t * 1.9) + 3 * Math.sin(t * 3.07 + 1.3);
 
 /** A soft white puff, baked once. */
-const mist = () =>
+export const mist = () =>
   GFX.memo("fountain-mist", () =>
     GFX.sprite(80, 80, 40, 40, (g: CanvasRenderingContext2D) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, 40);
