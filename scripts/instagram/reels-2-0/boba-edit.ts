@@ -8,7 +8,12 @@ import { songFrom } from "./beats";
 import type { Reel } from "./reel";
 
 /** Frames of each take, and where Terradon crosses the line in the last. */
-const START = 129,
+const TITLE = 73,
+  /** The next in line steps up. */
+  NEXT = 16,
+  /** The start is cut into from here: a breath, not two. */
+  READY = 10,
+  START = 129 - READY,
   TRUCK = 101,
   LAP = 170,
   WINS = 98;
@@ -16,17 +21,27 @@ const START = 129,
 export const BOBA_EDITS: Record<string, Reel> = {
   "boba-5jan": {
     // Over the line on a downbeat of the song's chorus.
-    song: { track: "pvp", from: songFrom("pvp", 16 * 4, START + TRUCK + WINS) },
+    song: {
+      track: "pvp",
+      from: songFrom("pvp", 16 * 4, TITLE + NEXT + START + TRUCK + WINS),
+    },
     hits: [],
     shots: [
-      { film: "boba-start", from: 0, seconds: START / 30 },
+      { film: "boba-5jan-opening-window", from: 0, seconds: TITLE / 30 },
+      { film: "boba-open", from: TITLE / 30, seconds: NEXT / 30, cut: true },
+      {
+        film: "boba-start",
+        from: READY / 30,
+        seconds: START / 30,
+        cut: true,
+      },
       { film: "boba-truck", from: 0, seconds: TRUCK / 30, cut: true },
       { film: "boba-lap", from: 0, seconds: LAP / 30, cut: true },
     ],
     // In one place, on the grass at the top; the race needs no words.
     lines: [
-      { text: "TOO SLOW?", on: [0, 0], after: 2.65, stays: 1.6, top: 272 },
-      { text: "GRAB A BOBA.", on: [1, 1], after: 0.25, stays: 1.8, top: 272 },
+      { text: "TOO SLOW?", on: [2, 2], after: 2.35, stays: 1.6, top: 272 },
+      { text: "GRAB A BOBA.", on: [3, 3], after: 0.25, stays: 1.8, top: 272 },
     ],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },

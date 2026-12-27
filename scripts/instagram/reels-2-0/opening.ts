@@ -54,6 +54,14 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 712,
     colour: token("--pz-act"),
   },
+  // Free at the truck, and 1.3 times the Plaza's speed (PLAZA.boba).
+  "boba-5jan": {
+    film: "boba-open",
+    name: "Volt Boba",
+    line: ["Grab one free.", "Run 30% faster."],
+    focus: 1035,
+    colour: token("--pz-act"),
+  },
 };
 
 const outlined = (size: number, edge = 0.13) =>

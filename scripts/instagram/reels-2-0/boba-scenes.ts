@@ -17,6 +17,46 @@ const INSIDE = 0.28;
 const OUTSIDE = 0.74;
 
 export const BOBA_SCENES: Record<string, PlazaScene> = {
+  // Under the title (opening.ts): what a Volt Boba does. Voltkit drinks one
+  // at the counter, hops, and is gone; the next in line steps up.
+  "boba-open": {
+    seconds: 3.2,
+    warm: 0.6,
+    tod: 0.42,
+    seed: 1,
+    now: true,
+    you: "first",
+    people: [
+      {
+        id: "first",
+        character: "voltkit",
+        from: [PLAZA_CAFE.x - 42, PLAZA_CAFE.y + 62],
+        deeds: [
+          { at: 0.35, boba: true },
+          { at: 0.6, jump: true },
+          { at: 1.35, jump: true },
+          { at: 2.05, walk: [PLAZA_CAFE.x - 800, PLAZA_CAFE.y + 62] },
+        ],
+      },
+      {
+        id: "next",
+        character: "lumoth",
+        from: [PLAZA_CAFE.x - 112, PLAZA_CAFE.y + 138],
+        deeds: [
+          { at: 1.05, jump: true },
+          { at: 2.35, walk: [PLAZA_CAFE.x - 42, PLAZA_CAFE.y + 66] },
+        ],
+      },
+    ],
+    look: {
+      watchedFrom: [PLAZA_CAFE.x + 860, PLAZA_CAFE.y + 300],
+      moves: [
+        // Further out while the title's window shows it, the queue whole.
+        { at: -1, on: [PLAZA_CAFE.x - 14, PLAZA_CAFE.y - 42], zoom: 0.88 },
+        { at: 1.9, on: [PLAZA_CAFE.x - 14, PLAZA_CAFE.y - 42], zoom: 1.08 },
+      ],
+    },
+  },
   // The start line, a breath, and off: Astrabun with a dash. Terradon trips
   // on the first hurdle and stands there while Astrabun runs away.
   "boba-start": {
@@ -51,10 +91,10 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
     look: {
       watchedFrom: [1500, 1200],
       moves: [
-        { at: -1, on: [560, 770], zoom: 1.15 },
-        { at: 1, on: ["slow", "fast"], off: [0, 40], zoom: 1.05 },
+        { at: -1, on: [560, 770], zoom: 0.88 },
+        { at: 1, on: ["slow", "fast"], off: [0, 40], zoom: 0.82 },
         // Still on the first hurdle, with plain grass above for the line.
-        { at: 1.7, on: [812, 806], zoom: 1.3 },
+        { at: 1.7, on: [785, 806], zoom: 1 },
       ],
     },
   },
@@ -86,7 +126,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
     look: {
       watchedFrom: [PLAZA_CAFE.x + 860, PLAZA_CAFE.y + 300],
       moves: [
-        { at: -1, on: [PLAZA_CAFE.x - 14, PLAZA_CAFE.y - 42], zoom: 1.35 },
+        { at: -1, on: [PLAZA_CAFE.x - 14, PLAZA_CAFE.y - 42], zoom: 1.08 },
       ],
     },
   },
@@ -127,9 +167,9 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
       // Plaza stops sending the one who falls behind.
       watchedFrom: [1420, 700],
       moves: [
-        { at: -1, on: ["slow", "fast"], zoom: 0.96 },
-        { at: 0.6, on: ["slow", "fast"], zoom: 1.15 },
-        { at: 2.7, on: [555, 770], zoom: 1.15 },
+        { at: -1, on: ["slow", "fast"], zoom: 0.76 },
+        { at: 0.6, on: ["slow", "fast"], zoom: 0.88 },
+        { at: 2.7, on: [555, 770], zoom: 0.88 },
       ],
     },
   },
