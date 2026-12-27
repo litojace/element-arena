@@ -59,6 +59,10 @@ const SECOND_BOUT_MS = 6000;
 const KEPT_AFTER_A_BOUT = 40;
 /** What a second bout may add to what the first left. */
 const ADDED_BY_ANOTHER = 8;
+/** The most sprites the effects engine may keep. It keeps as many as its
+ *  fullest frame drew: 250 to 470 here at 10 to 30 fps, 611 at 3 fps, where
+ *  effects pile up. More means they are made and not used again. */
+const MAX_POOLED = 1000;
 
 async function instrument(page: Page) {
   await exposeBattleGame(page, "__perfGame");
@@ -250,6 +254,8 @@ for (const quality of ["high", "low"] as const)
             dom: document.getElementsByTagName("*").length,
             sceneObjects: scene.children.list.length,
             pooled: pooled.size,
+            // Shown now: an effect that never ends goes on using them.
+            inUse: [...pooled].filter((o: any) => o.visible).length,
             unpooled: scene.children.list.filter((o: any) => !pooled.has(o))
               .length,
           };
@@ -259,11 +265,14 @@ for (const quality of ["high", "low"] as const)
         await page.evaluate(() => ((window as any).__casting = false));
         let left = await counts();
         await expect
-          .poll(async () => (left = await counts()).unpooled, {
-            timeout: 40_000,
-            intervals: [500],
-          })
-          .toBeLessThanOrEqual(atMost)
+          .poll(
+            async () => {
+              left = await counts();
+              return left.unpooled <= atMost && !left.inUse;
+            },
+            { timeout: 40_000, intervals: [500] },
+          )
+          .toBe(true)
           .catch(() => undefined);
         return left;
       };
@@ -442,6 +451,14 @@ for (const quality of ["high", "low"] as const)
         settledAgain.unpooled,
         "a second bout leaves nothing more behind",
       ).toBeLessThanOrEqual(settled.unpooled + ADDED_BY_ANOTHER);
+      expect(
+        [settled.inUse, settledAgain.inUse],
+        "no effect goes on drawing after each bout",
+      ).toEqual([0, 0]);
+      expect(
+        settledAgain.pooled,
+        "the effects engine uses its sprites again",
+      ).toBeLessThanOrEqual(MAX_POOLED);
       expect(battlePerfSchema.safeParse(report).success).toBe(true);
       expect(report.quality).toBe(quality);
       expect(report.density).toBe(quality === "high" ? 2 : 1.25);
