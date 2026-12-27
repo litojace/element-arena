@@ -114,6 +114,16 @@ export function bubbleProblems(page: Page) {
         ),
       );
 
+    /** Clear px, at 12 px letters, between a tail and anyone but its speaker. */
+    const TAIL_ROOM = 1.5;
+    /** How near a tail's edge comes to a figure's head. */
+    const gapTo = (tail: SVGPathElement, points: Point[]) => {
+      let gap = Infinity;
+      for (let d = 0; d <= tail.getTotalLength(); d += 1)
+        gap = Math.min(gap, awayFrom(tail.getPointAtLength(d), points));
+      return gap;
+    };
+
     for (const panel of document.querySelectorAll<HTMLElement>(
       ".story-comic .sc-page.is-current .sc-panel",
     )) {
@@ -377,6 +387,12 @@ export function bubbleProblems(page: Page) {
               ) > 0.005
             )
               problem(`has its tail across ${h.who}`);
+            // (Nearer than this, another machine draws the two as one: Wick's
+            // tail was 0.1 px off Glim's leaf here, and across it on CI.)
+            else if (gapTo(tail, h.points) < TAIL_ROOM * b.unit)
+              problem(
+                `has its tail ${gapTo(tail, h.points).toFixed(1)} px from ${h.who}`,
+              );
           }
           // Two in one breath stand apart: a tail points at each, under
           // both their names.
