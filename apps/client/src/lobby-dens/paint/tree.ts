@@ -22,6 +22,10 @@ import {
   perched,
 } from "../scenery";
 
+import { boardRoof } from "../tree-roof/boards";
+import { COLLAR_RECT, ROOF_RECT } from "../tree-roof/geometry";
+import { collar } from "../tree-roof/opening";
+
 const CX = 430,
   CY = 300,
   R = 106;
@@ -71,6 +75,8 @@ function view(c: Ctx) {
 }
 
 const TREE: DenPaint = {
+  roof: { ...ROOF_RECT, dense: 1.25, paint: boardRoof },
+  collar: { ...COLLAR_RECT, dense: 1.25, paint: collar },
   view: { ...TREE_VIEW, dense: 2, paint: view },
   cloud: {
     ...TREE_CLOUD,

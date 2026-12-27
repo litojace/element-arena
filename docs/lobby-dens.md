@@ -276,7 +276,7 @@ never paints one (8 Dec 2026).
   190 to 800 KB a den.
 - **After changing a den**, its painter or the brushes (`dens/`, `paint/`,
   `kit.ts`, `motion-layers.ts`, `paint-kit.ts`, `paint-build.ts`,
-  `scenery.ts`): run the
+  `scenery.ts`, `tree-roof/`): run the
   script for every den and commit `lobby-dens/painted/` in the same PR.
   The script notes a hash of those files in `painted/inputs.json`, and
   `tests/unit/den-painted.test.ts` fails when they have changed since. The
@@ -288,13 +288,13 @@ never paints one (8 Dec 2026).
   appears whole. A den whose pictures can't load (offline) shows its ink
   drawing, and asks again the next time it is wanted. The service worker
   keeps the pictures once used (`sw.ts`, a cache of their own, 320
-  pictures: the built game has 179, the picker's eight thumbnails among
+  pictures: the built game has 181, the picker's eight thumbnails among
   them, the smaller ones being inline in the drawings' scripts).
 - **Every den is in before you can tap one** (owner, 9 Dec: "chuyển đổi
   qua lại DEN còn có độ trễ"). `preloadDens` (behind the loading screen,
   `accounts.ts` warmLobby) loads the den the Lobby opens in, decoded, then
   every other den's pictures, downloaded and held, with the picker's
-  eight thumbnails (in the built game 179 picture files, about 3 MB, and
+  eight thumbnails (in the built game 181 picture files, about 3 MB, and
   the eight painted drawings' scripts, about 0.9 MB, the first time; from
   the service worker after that).
   They decode as a den is first drawn: all eight decoded at once is more
@@ -437,6 +437,31 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   the den, which leaves the page during a match; no CSS rule was added.
 - `scripts/den-render.mts` renders a den's ink markup, without its
   pictures.
+
+## The Treehouse's roof
+
+The owner found the Treehouse's ceiling not beautiful enough (26 Dec 2026)
+and picked planks on squared beams over a thatch on round poles. It lives in
+`lobby-dens/tree-roof/`:
+
+- **`geometry.ts` says where everything lies.** The roof is seen from the
+  floor's own eye, (800, 369): the old one's lines ran to a point far under
+  the floor. A point is (X, h, z): across, above the eye, and how far away (1
+  at the wall, less toward us); `at()` puts it in the drawing. Move a beam
+  there, never in a painter.
+- **What holds it up:** rafters run toward us and rest on the wall's top
+  beam, a peg through each joint; planks lie across them, their ends meeting
+  over a rafter; a tie beam crosses under them nearer us, seen only with a
+  party (alone, the view stops at y 0).
+- **The trunk goes out through a round opening** between two rafters, with a
+  carved ring, sky and the tree's leaves behind it. The `collar` picture lies
+  over the trunk: the roof's shade on its bark and one twig, on the side away
+  from the coins and the gear.
+- **Quiet under the top bar:** `roofLight` (`timber.ts`) darkens the roof
+  from y 80 up. Lighten it only after measuring the bar's icons against it.
+- `boards.ts` paints it, `opening.ts` the hole, `ink.ts` draws the same roof
+  in ink until the pictures load. `tests/unit/tree-roof.test.ts` holds the
+  shared eye, the joints, the opening and the lights' hooks.
 
 ## The camera
 
