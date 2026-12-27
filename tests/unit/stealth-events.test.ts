@@ -56,6 +56,7 @@ const scene = {
   add: { circle: () => shape("ring") },
   tweens: { add: () => undefined },
   predictedEcho: () => false,
+  finishes: { note: () => undefined },
   petPowerText(event: GameEvent) {
     this.comboShown.clear();
     petPowerText.call(this as never, event);
