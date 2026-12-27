@@ -1,21 +1,80 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, snap } from "./helpers";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
+import { FIGHT_IN_SECONDS } from "../../apps/client/src/plaza/plaza-fishing";
 
 /*
  * A hooked fish's close-up (plaza/plaza-fight-view.ts) is painted whole: the
  * sky goes on behind the hills. It ended above their lowest dip, and on a
  * wide or tall window (an iPad) the canvas showed through there, black.
+ *
+ * The last case draws no frame for a second as the fight starts, as a
+ * renderer that has fallen behind does. The canvas then still holds the
+ * Plaza as the bite left it, the "!" over the angler in its ink ring, and
+ * that ring lies in the band judged here: at 1366x1024, 500 to 1,200
+ * near-black pixels of it as it pops in. A test that waited by the clock
+ * read those (main, the issue #1911: 953, 956 and 997 on CI), so this one
+ * waits for the close-up itself (closeUpIsWhole).
  */
-for (const size of [
+const SIZES = [
   { width: 667, height: 375 },
   { width: 1000, height: 900 },
   { width: 1180, height: 820 },
   { width: 1366, height: 1024 },
-])
-  test(`no gap between the sky and the hills (${size.width}x${size.height})`, async ({
-    browser,
-  }, info) => {
+];
+const CASES = [
+  ...SIZES.map((size) => ({ size, stalled: false })),
+  { size: SIZES[3], stalled: true },
+];
+
+/**
+ * Hold the page's animation frames from now on: none is drawn until
+ * `__framesAgainIn(ms)` has run out. Resolves once the frame already asked
+ * for has been drawn, so what follows finds the canvas standing still.
+ */
+const holdFrames = (page: Page) =>
+  page.evaluate(async () => {
+    const w = window as any,
+      raf = window.requestAnimationFrame.bind(window),
+      held: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = (cb) => (held.push(cb), 0);
+    w.__framesAgainIn = (ms: number) =>
+      setTimeout(() => {
+        window.requestAnimationFrame = raf;
+        for (const cb of held) raf(cb);
+      }, ms);
+    await new Promise((drawn) => raf(drawn));
+  });
+
+/**
+ * The close-up has come in whole, by the fight's own clock: the frame that
+ * takes that clock past FIGHT_IN_SECONDS is the first to draw the close-up
+ * alone (plaza-scene.ts, drawView), and it has drawn by the time the page
+ * answers. A clock that never gets there says what the Plaza was doing.
+ */
+async function closeUpIsWhole(page: Page) {
+  try {
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => (window as any).__plaza.fishingMode.fight?.t ?? 0,
+          ),
+        { message: "the fight's clock, for its close-up to have come in" },
+      )
+      .toBeGreaterThanOrEqual(FIGHT_IN_SECONDS);
+  } catch (error) {
+    const health = await page.evaluate(() => (window as any).__plaza.health());
+    throw new Error(
+      `${(error as Error).message}\nThe Plaza: ${JSON.stringify(health)}`,
+    );
+  }
+}
+
+for (const { size, stalled } of CASES)
+  test(`no gap between the sky and the hills (${size.width}x${size.height}${
+    stalled ? ", no frame for a second" : ""
+  })`, async ({ browser }, info) => {
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -45,12 +104,14 @@ for (const size of [
     await phaseIs("wait");
     await page.evaluate(() => (window as any).__plazaBiteNow());
     await phaseIs("bite");
+    if (stalled) await holdFrames(page);
     // (At once: a pulsing button is never still, and the bite is short.)
     await act.dispatchEvent("pointerdown");
     await phaseIs("fight");
     await settle(page);
-    // The close-up has come in whole (FIGHT_IN_SECONDS).
-    await page.waitForTimeout(800);
+    if (stalled)
+      await page.evaluate(() => (window as any).__framesAgainIn(1000));
+    await closeUpIsWhole(page);
     // Midday: nothing from the sky to the wood is near black. The far bank
     // is 30% down; the hills' lowest dip is two thirds of the way to it.
     const black = await page.evaluate(() => {
@@ -104,7 +165,8 @@ for (const size of [
           `the hour ${document.getElementById("pz-clock")?.textContent?.trim()}, ` +
           `Leave's top at ${Math.round(leave.top)}, ` +
           `graphics ${document.querySelector(".plaza-layer")?.getAttribute("data-graphics")}, ` +
-          `pixel ratio ${devicePixelRatio}`,
+          `pixel ratio ${devicePixelRatio}, ` +
+          `the Plaza ${JSON.stringify((window as any).__plaza.health())}`,
       };
     });
     await snap(page, info, `plaza-fight-sky-${size.width}x${size.height}`);
