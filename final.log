@@ -30,3 +30,5 @@ c1 teams hard
 100 matches, the healer's side won 59.0%, 9.62 casts a match
   for itself (518): hurt, inside 80.0%  healed 19.6 HP a cast (caster 15.8, mates 3.8)  lost 37.2  knocked out 8.1%  crossings 0.95  turns 1.15/s  still 5%
   for a teammate (444): hurt, inside 64.1%  healed 30.5 HP a cast (caster 6.0, mates 24.5)  lost 62.2  knocked out 13.3%  crossings 1.59  turns 1.64/s  still 10%
+c1 teams hard 4242: sunbara     55.7 ±2.7  (55.7)    350 
+c1 teams human 4242: sunbara     55.0 ±2.6  (55.0)    362 
