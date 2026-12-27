@@ -38,7 +38,7 @@ export interface Bend {
   bend: number;
 }
 /** Down for good, or waiting to be helped up: its cords go limp on the floor. */
-const limp = (q: TwinPose) => (q.look === "closed" ? clamp(q.droop) : 0);
+const limp = (q: TwinPose) => clamp(q.droop) * clamp(q.gray);
 
 /** Which arm Fizz waves, and how high. */
 const WAVES = { way: -1, up: 1.3, bend: 0.12 };

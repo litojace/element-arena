@@ -6,7 +6,7 @@ import { todays } from "../twins/pieces";
 import type { Pre } from "../twins/shape";
 import { ARC_BOX, ARCS, paintArc } from "../twins/veins";
 import { paintBell, paintTrim, paintVeins, VEINS } from "./bell";
-import { paintCap } from "./cap";
+import { paintCap, paintCollar } from "./cap";
 import { CORD_BOX, HALVES, paintCord, REACHES, seamOf } from "./cord";
 import {
   EYES_BOX,
@@ -45,6 +45,13 @@ export const plugPieces = (): PieceSpec[] => [
     box: ZAP_BOX,
     q: QUALITY.spark,
     paint: (c: Parameters<PieceSpec["paint"]>[0]) => paintZap(c, n),
+  })),
+  ...[false, true].map((gilt) => ({
+    name: `fz_collar${gilt ? "_gilt" : ""}`,
+    box: CAP_BOX,
+    q: QUALITY.cap,
+    outline: { color: gilt ? GOLD_LINE : INKS.fz.line.calm, width: PEN },
+    paint: (c: Parameters<PieceSpec["paint"]>[0]) => paintCollar(c, gilt),
   })),
   shadePiece("#0e1a30"),
   ...todays(),

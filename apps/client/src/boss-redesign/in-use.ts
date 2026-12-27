@@ -5,7 +5,7 @@ import { PRISMELL_A } from "./prismell/design-a";
 import type { BossDesigns } from "./registry";
 import { SNOOZAKU_A } from "./snoozaku/design-a";
 import { TIDELOTL_A } from "./tidelotl/design-a";
-import { TWINS_A } from "./twins/design-a";
+import { TWINS_PLUG } from "./twins-plug/design-plug";
 
 /** The 2.0 design of each raid boss. */
 export const BOSSES_2_0: Readonly<BossDesigns> = {
@@ -15,7 +15,7 @@ export const BOSSES_2_0: Readonly<BossDesigns> = {
   somnara: SNOOZAKU_A,
   prismatail: PRISMELL_A,
   emberwing: LUMIWICK_A,
-  "storm-twins": TWINS_A,
+  "storm-twins": TWINS_PLUG,
 };
 /**
  * How each boss is drawn: its 2.0 design, or "classic", the drawing of

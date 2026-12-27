@@ -119,34 +119,56 @@ function zap(stage: TwinStage, view: number, side: number) {
   lay("zap", from, 1 - next);
   lay("zapNext", from + 1, next);
 }
+/** Its prongs are in: only its collar shows, its back to us, round its crown. */
+function pressed({ q, raw }: TwinStage) {
+  raw("cap", q.gilt ? "fz_collar_gilt" : "fz_collar", 0, 0, { dz: 0.001 });
+}
+/** Which drawing of its cap shows a turn, and mirrored or not. */
+function capView(pre: Pre, yaw: number) {
+  const { view, side } = headView(yaw),
+    turn = { front: 0, tq: 1, side: 2, backtq: 3, back: 4 }[view],
+    // Prongs are the same from behind, only the other way round.
+    behind = pre === "fz" && turn > 2,
+    drawn = behind ? 4 - turn : turn;
+  return { drawn, way: (behind ? -1 : 1) * (drawn % 4 ? side : 1) };
+}
+/** Between its prongs' tips, or out of its slots: from its bell's middle. */
+function plugAt(twin: 0 | 1, yaw: number) {
+  const pre = PRE[twin],
+    { drawn, way } = capView(pre, yaw),
+    at = onRig(pre, CAP_VIEWS[pre][drawn].at(ZAP[pre]));
+  return { x: at.x * way, y: at.y };
+}
 /** What it wears: a plug's prongs, or an outlet that has a back of its own. */
 function cap(stage: TwinStage) {
   const { q, twin, yaw, raw } = stage,
     pre = PRE[twin],
-    { view, side } = headView(yaw),
-    turn = { front: 0, tq: 1, side: 2, backtq: 3, back: 4 }[view],
-    // Prongs are the same from behind, only the other way round.
-    behind = pre === "fz" && turn > 2,
-    drawn = behind ? 4 - turn : turn,
-    way = (behind ? -1 : 1) * (drawn % 4 ? side : 1);
-  mooded(
-    stage,
-    (phase) => capPiece(drawn, capMoodOf(pre, phase), q.gilt),
-    (piece, alpha, was) =>
-      raw(`cap${was}`, `${pre}_${piece}`, 0, 0, {
-        sx: way,
-        rot: Math.sin(q.clock * 1.7 + twin) * 0.02,
-        alpha,
-        dz: was ? 0.013 : 0.014,
-      }),
-  );
+    { drawn, way } = capView(pre, yaw);
+  if (q.plugged) return pressed(stage);
+  const lay = (key: string, piece: string, alpha: number, dz: number) =>
+    raw(key, `${pre}_${piece}`, 0, 0, {
+      sx: way,
+      rot: Math.sin(q.clock * 1.7 + twin) * 0.02 * (1 - q.gray),
+      alpha,
+      dz,
+    });
+  if (q.gray < 0.99)
+    mooded(
+      stage,
+      (phase) => capPiece(drawn, capMoodOf(pre, phase), q.gilt),
+      (piece, alpha, was) =>
+        lay(`cap${was}`, piece, alpha, was ? 0.013 : 0.014),
+    );
+  // Out, it has no current to glow with, nor a temper.
+  if (q.gray > 0.01)
+    lay("capOut", capPiece(drawn, "calm", q.gilt), q.gray, 0.0145);
   zap(stage, drawn, way);
 }
 /** How far the glow at its cap reaches as it winds an attack up there. */
 const CHARGED = 1.35;
 function charge(stage: TwinStage) {
-  const { q, twin, raw } = stage,
-    at = onRig(PRE[twin], CAP_VIEWS[PRE[twin]][0].at(ZAP[PRE[twin]])),
+  const { q, twin, yaw, raw } = stage,
+    at = plugAt(twin, yaw),
     strong = clamp(q.spark);
   if (strong > 0.02 && awake(stage))
     raw("charge", `${sparksOf(stage)}_glow`, at.x, at.y, {
@@ -195,6 +217,7 @@ const AURA = 2.75;
 /** How far a nod slides the face down, per radian. */
 const NOD = 13;
 export const PARTS: Omit<TwinBuild, "temper"> = {
+  plug: plugAt,
   behind(stage) {
     const { q, twin, raw } = stage,
       pre = PRE[twin];

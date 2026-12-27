@@ -104,9 +104,12 @@ export function halfAt(pre: Pre, y: number) {
   return wide + (flare + 1.7) * low * low;
 }
 
+export const COLLAR_MIDDLE = vec(0, 180, 0);
 /** Fizz's collar, and the two flat blades that stand in it. */
-export const COLLAR = plate(vec(0, 180, 0), 45, 7, 0);
+export const COLLAR = plate(COLLAR_MIDDLE, 45, 7, 0);
 export const PRONG = { x: 23, y: 204, half: 25, wide: 6.4, hole: 217 };
+/** The collar seen from under: Fizz is head down when its prongs are in. */
+export const UNDER = viewAt(0, 0, -14 * DEG);
 /** The top of the collar: a blade shows from there up. */
 export const COLLAR_TOP = 187;
 export const PRONGS: Field = both(

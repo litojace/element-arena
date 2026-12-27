@@ -111,6 +111,8 @@ export function playRaid(scene: Scene) {
       arena.nextAttack = arena.time + 1e6;
       arena.started = true;
       if (health > 0) setHealth(health);
+      // It looks at who it goes for, as in a raid (raid-boss-facing.ts).
+      arena.lastTargetId ??= arena.heroes()[0]?.id;
       holdBodies();
       if (scene.awake) arena.raid.dream = undefined;
       arena.heroes().forEach((hero: any, i: number) => {

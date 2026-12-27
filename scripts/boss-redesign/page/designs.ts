@@ -4,13 +4,15 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { OWN_LOOKS } from "../own-ideas/stand-ins";
+import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { TWINS_PLUG } from "../../../apps/client/src/boss-redesign/twins-plug/design-plug";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: BOSSES_2_0,
+  // The first 2.0 pictures; the twins have a design of our own since.
+  a: { ...BOSSES_2_0, "storm-twins": TWINS_A },
   ...OWN_LOOKS,
   // The twins as the plug and its socket (docs/bosses-own-design/).
   plug: { "storm-twins": TWINS_PLUG },

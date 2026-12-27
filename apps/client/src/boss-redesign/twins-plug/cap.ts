@@ -10,7 +10,10 @@ import { BRASS, GOLD, IVORY, SLOT, type Mood } from "./palette";
 import {
   bellField,
   CAP_VIEWS,
+  FRONT,
+  UNDER,
   COLLAR,
+  COLLAR_MIDDLE,
   COLLAR_TOP,
   OUTLET,
   PRONG,
@@ -57,6 +60,17 @@ export function paintPlug(ctx: Ctx, v: number, mood: Mood, gilt: boolean) {
       hot = mood === "storm" ? added(c, HOT, smooth(204, 230, y) * 0.8) : c;
     return blend(hot, HOLE, smooth(4.4, 3.2, hole) * flat);
   });
+}
+
+/** Its collar alone, as it shows with the plug in and Fizz head down. */
+export function paintCollar(ctx: Ctx, gilt: boolean) {
+  const tone = gilt ? GOLD : BRASS,
+    lit = lightIn(UNDER, COLLAR.field),
+    // About its own middle, wherever the view from under puts it.
+    to = FRONT.at(COLLAR_MIDDLE).y - UNDER.at(COLLAR_MIDDLE).y;
+  standing(ctx, "fz");
+  ctx.translate(0, to);
+  paintField(ctx, COLLAR.field, UNDER, (hit) => metal(tone, hit, lit(hit)));
 }
 
 /**

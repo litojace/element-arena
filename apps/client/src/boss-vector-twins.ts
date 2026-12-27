@@ -15,6 +15,11 @@
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
 import { showsHurt, type HurtCue } from "./boss-life/hurt";
+import {
+  stanceAt,
+  type TwinFate,
+  type TwinStance,
+} from "./boss-life/twin-stance";
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
@@ -28,10 +33,6 @@ const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 /** A swell that rises and falls over `dur` seconds after a moment (0 outside). */
 const after = (age: number, dur: number) =>
   age < 0 || age > dur ? 0 : Math.sin((age / dur) * Math.PI);
@@ -142,7 +143,7 @@ const specFor = (i: TwinIndex) => {
 export const TWIN_FACES = [makeFace(specFor(0)), makeFace(specFor(1))] as const;
 
 // ───────────────────────── the pose ─────────────────────────
-export interface TwinCue extends HurtCue {
+export interface TwinCue extends HurtCue, TwinFate {
   twin: TwinIndex;
   clock: number;
   phase: number;
@@ -157,12 +158,12 @@ export interface TwinCue extends HurtCue {
   roarAge: number;
   exposed: boolean;
   stagger: boolean;
-  /** This twin is down, waiting to be revived (seconds since it fell). */
-  down: boolean;
-  downAge: number;
-  /** Both beaten (the raid won), and since when. */
-  dead: boolean;
-  deadAge: number;
+  /** Where its falls and rises have brought it (TwinStances); else from its fate alone. */
+  stance?: TwinStance;
+  /** From its floor to the other twin's (px), once both are beaten. */
+  partner?: { x: number; y: number };
+  /** The way its body is turned (radians from the camera). */
+  yaw?: number;
   /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
   lavish?: boolean;
 }
@@ -183,6 +184,8 @@ export interface TwinPose {
   glow: number;
   spark: number;
   alpha: number;
+  /** How far its color and its light are out (TwinStance). */
+  gray: number;
   stars: boolean;
   exposed: number;
   /** It holds on to something at its right (1) or left (-1): TWIN_HOLD, in boss-anchors/twin-hold.ts. */
@@ -193,6 +196,8 @@ export interface TwinPose {
   stir?: boolean;
   /** A redesign's gilded one wears gold of its own. */
   gilt?: boolean;
+  /** A redesign's Fizz is in Crackle's outlet. */
+  plugged?: boolean;
   /** How far a redesign's Fizz has its free arm up, waving (0-1). */
   wave?: number;
 }
@@ -224,6 +229,7 @@ export function twinIdle(
     glow: 0.22 + (phase - 1) * 0.16,
     spark: phase === 3 ? 0.5 : 0,
     alpha: 1,
+    gray: 0,
     stars: false,
     exposed: 0,
   };
@@ -363,25 +369,34 @@ export function twinPose(c: TwinCue): TwinPose {
     q.roll += 0.14 * c.hurt * (fizz ? 1 : -1);
     q.squash *= 1 - 0.08 * c.hurt;
   }
-  // down (waiting to be revived) or beaten: it sinks, eyes shut, glow out
   if (c.dead || c.down) {
-    const d = c.reduced ? 1 : smooth(0, 0.9, c.dead ? c.deadAge : c.downAge);
-    q.dy = (c.dead ? -62 : -40) * d;
-    q.roll = (fizz ? 0.3 : -0.3) * d;
-    q.yaw = 0;
-    q.pitch = 0.1 * d;
-    q.look = "closed";
-    q.mouth = "flat";
-    q.blink = false;
-    q.droop = d;
-    q.glow = 0.05;
-    q.spark = 0;
-    q.squash = 1 + 0.08 * d;
     q.exposed = 0;
     q.stars = false;
-    if (c.down && !c.dead) q.alpha = lerp(1, 0.5, d);
   }
+  sink(q, c.stance ?? stanceAt(c, c.reduced), fizz ? 1 : -1);
   return q;
+}
+/**
+ * Down (waiting to be revived) or beaten it sinks to its own `side`, eyes shut,
+ * its light out; getting up again it comes back out of that.
+ */
+function sink(q: TwinPose, s: TwinStance, side: 1 | -1) {
+  const to = (at: number, end: number) => lerp(at, end, s.sunk),
+    dark = Math.max(s.gray, s.sunk);
+  q.dy = to(q.dy, -s.depth);
+  q.roll = to(q.roll, 0.3 * side);
+  q.yaw = to(q.yaw, 0);
+  q.pitch = to(q.pitch, 0.1);
+  q.droop = to(q.droop, 1);
+  q.squash = to(q.squash, 1.08);
+  q.glow = lerp(q.glow, 0.05, dark);
+  q.spark *= 1 - dark;
+  q.alpha = s.alpha;
+  q.gray = s.gray;
+  if (s.gray <= 0.5) return;
+  q.look = "closed";
+  q.mouth = "flat";
+  q.blink = false;
 }
 
 /** The facing shown (eight ways, with hysteresis) and the turn towards it. */

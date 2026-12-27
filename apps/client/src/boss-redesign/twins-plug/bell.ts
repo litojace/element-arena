@@ -45,10 +45,9 @@ export function paintVeins(ctx: Ctx, pre: Pre, n: number) {
   ]);
 }
 
-/** How wide a gilded one's trim is, its dark line, and the bead on a scallop. */
-const TRIM = 9,
-  LINE = 1.8,
-  BEAD = 0.93;
+/** How wide a gilded one's trim is, and its dark line. */
+const TRIM = 7,
+  LINE = 1.8;
 export function paintTrim(ctx: Ctx, pre: Pre) {
   const bell = bellField(pre),
     lit = lightIn(FRONT, bell),
@@ -59,16 +58,13 @@ export function paintTrim(ctx: Ctx, pre: Pre) {
     bell,
     FRONT,
     (hit) => {
-      const { above, lobe } = overHem(pre, hit.p),
-        top = TRIM + 5 * smooth(BEAD - 0.08, BEAD, lobe);
-      return above > top ? dark : metal(GOLD, hit, lit(hit));
+      return overHem(pre, hit.p).above > TRIM
+        ? dark
+        : metal(GOLD, hit, lit(hit));
     },
     {
-      shows({ p }) {
-        const { above, lobe } = overHem(pre, p),
-          top = TRIM + 5 * smooth(BEAD - 0.08, BEAD, lobe);
-        return smooth(top + LINE + 1, top + LINE, above);
-      },
+      shows: ({ p }) =>
+        smooth(TRIM + LINE + 1, TRIM + LINE, overHem(pre, p).above),
     },
   );
 }
