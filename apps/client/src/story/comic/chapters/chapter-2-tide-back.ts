@@ -70,7 +70,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "left",
             spot: {
-              x: 80,
+              x: 77.5,
               bottom: APART,
               height: fartherBack(32, ROW.court, APART),
             },
@@ -100,7 +100,7 @@ export const TIDE_BACK: ComicPage[] = [
             pose: "idle",
             facing: "left",
             tag: true,
-            spot: { x: 73, bottom: ROW.court, height: 28 },
+            spot: { x: 69, bottom: ROW.court, height: 28 },
           },
         ],
         bubbles: [

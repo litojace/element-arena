@@ -127,7 +127,7 @@ export async function openMatch(
   await page.addInitScript(() => {
     (window as any).__realNow = performance.now.bind(performance);
     // A browser remembers 250 loads unless told to; the harness makes more.
-    performance.setResourceTimingBufferSize(5000);
+    performance.setResourceTimingBufferSize(20_000);
     (window as any).__loaded = () =>
       real("resource").map((r: PerformanceEntry) => r.name);
     const real = performance.getEntriesByType.bind(performance);

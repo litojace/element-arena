@@ -72,23 +72,32 @@ for (const name of ["duel-win", "raid-four"])
   test(`${name}: a live victory scene stands around its winner, behind it`, async ({
     page,
   }) => {
-    await playOut(page, end(name), { ...PHONE, victory: "meteor-finale" });
-    const place = page.locator(".rx-actor > .stage-scene-place");
-    await expect(place).toBeVisible();
-    const { scene, box, fighter, over } = await place.evaluate((el) => {
-      const actor = el.parentElement!,
-        size = (e: Element) => {
-          const { width, height } = e.getBoundingClientRect();
-          return { width, height };
-        },
-        z = (e: Element) => Number(getComputedStyle(e).zIndex);
-      return {
-        scene: size(el.querySelector("canvas")!),
-        box: size(el),
-        fighter: size(actor),
-        over: z(actor.querySelector(".lobby-fighter-art")!) > z(el),
+    // Measured in the page in every frame it shows: on a slow machine it is
+    // over before the end has been played out (CI, 27 Dec 2026).
+    await page.addInitScript(() => {
+      const size = (e: Element) => {
+        const { width, height } = e.getBoundingClientRect();
+        return { width, height };
       };
+      const z = (e: Element) => Number(getComputedStyle(e).zIndex);
+      const look = () => {
+        requestAnimationFrame(look);
+        const el = document.querySelector(".rx-actor > .stage-scene-place");
+        if (!el?.checkVisibility()) return;
+        const actor = el.parentElement!;
+        (window as any).__winnerScene = {
+          scene: size(el.querySelector("canvas")!),
+          box: size(el),
+          fighter: size(actor),
+          over: z(actor.querySelector(".lobby-fighter-art")!) > z(el),
+        };
+      };
+      requestAnimationFrame(look);
     });
+    await playOut(page, end(name), { ...PHONE, victory: "meteor-finale" });
+    const seen = () => page.evaluate(() => (window as any).__winnerScene);
+    await expect.poll(seen).toBeTruthy();
+    const { scene, box, fighter, over } = await seen();
     expect(box).toEqual(fighter);
     expect(scene.height).toBeGreaterThan(fighter.height);
     expect(scene.width).toBeGreaterThan(fighter.width);
