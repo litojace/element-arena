@@ -45,6 +45,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                 |
 | `timing.ts`                                           | when each shot shows                                                                                            |
 | `overlays.ts`                                         | which words lie over the picture, and when                                                                      |
+| `named-moves.ts`                                      | which moves a Reel names as they are cast, and for how long                                                     |
 | `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
 | `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
 | `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                              |
@@ -301,6 +302,13 @@ units high, so that a phone shows who does what. A thrown foe flies for
 the foes so that each throw ends in sight, and measure how it is drawn with
 `drawn.spec.ts` (`tests/unit/reels-2-0-terradon.test.ts`,
 `reels-2-0-sunbara.test.ts`, `reels-2-0-pyranda.test.ts`).
+
+As the champion casts, the move's own icon and name show (the owner, 26 Dec: "có
+kèm icon skill là gì sẽ hữu ích hơn"), from the press till 0.75 s after the blow,
+1.5 s at least (`named-moves.ts`). They sit at the left of the Reel's own words,
+beside the caster: the lower third is where the foes and their rings are. A line
+still up then makes way. No name may reach further right than 400 px, where the
+caster stands.
 
 The champion stands above its foes in the picture, so it looks at us: from
 below, a Reel about it would show only its back. While words show, its feet are

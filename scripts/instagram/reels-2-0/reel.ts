@@ -1,6 +1,7 @@
 /** What a 2.0 Reel is (README.md here), and how it is cut on its song. */
 import { beatFrames, type Song } from "./beats";
 import type { MomentName } from "./game-sound";
+import type { NamedMove } from "./named-moves";
 import { FPS } from "./plan";
 import type { Line } from "./words";
 
@@ -38,6 +39,8 @@ export type Reel = {
     /** Its film draws it, behind its figures (lineup-picture.py). */
     behind?: true;
   })[];
+  /** The moves whose icon and name show as they are cast. */
+  moves?: NamedMove[];
   /** `cut`: it starts where the last shot's picture already is, no crossfade. */
   end: { colour: string; seconds: number; cut?: boolean };
 };

@@ -2,7 +2,7 @@
 import { FPS } from "./plan";
 import type { Reel } from "./reel";
 import { cutsOf } from "./timing";
-import { linePicture } from "./words";
+import { linePicture, movePicture } from "./words";
 
 export type Overlay = {
   /** Its picture, by its name in OUT/words/ (draw.ts). */
@@ -18,7 +18,7 @@ export type Overlay = {
  * A Reel's lines. On a cut a line comes and goes with its shots; in a crossfade
  * it fades, in once its shot is fully there and out before the next begins.
  */
-export function linesOver(name: string, reel: Reel): Overlay[] {
+function linesOver(name: string, reel: Reel): Overlay[] {
   const cuts = cutsOf(reel);
   return reel.lines.flatMap(
     ({ on: [first, last], behind, after: late = 0, stays }, i) => {
@@ -41,4 +41,36 @@ export function linesOver(name: string, reel: Reel): Overlay[] {
       ];
     },
   );
+}
+
+/** The names of its moves, each from the moment it is cast. */
+function movesOver(reel: Reel): Overlay[] {
+  const cuts = cutsOf(reel);
+  return (reel.moves ?? []).map(({ move, shot, after, stays }) => {
+    const { start, frames } = cuts[shot];
+    const from = start + Math.round(after * FPS);
+    return {
+      picture: movePicture(move),
+      from,
+      until: Math.min(start + frames, from + Math.round(stays * FPS)),
+      fades: { in: true, out: true },
+    };
+  });
+}
+
+/**
+ * All of a Reel's words. Its lines and its moves' names share one place, so a
+ * line makes way when a move is cast.
+ */
+export function wordsOver(name: string, reel: Reel): Overlay[] {
+  const moves = movesOver(reel);
+  const lines = linesOver(name, reel).map((line) => {
+    const next = moves.find(
+      ({ from }) => from >= line.from && from < line.until,
+    );
+    return next
+      ? { ...line, until: next.from, fades: { ...line.fades, out: true } }
+      : line;
+  });
+  return [...lines, ...moves];
 }

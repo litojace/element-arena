@@ -4,6 +4,8 @@
  * an ink outline, since nobody presses them (CLAUDE.md, "Drop the ink box").
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { abilityIcon } from "../../../apps/client/src/ability-icons";
+import { skillArtDefs } from "../../../apps/client/src/skill-art";
 import { token } from "../../tiktok/tokens";
 import {
   HALFTONE,
@@ -47,7 +49,25 @@ export function linePage({ text, top = KEEP.top + 20 }: Line) {
     Math.floor((KEEP.right - KEEP.left - 60) / (text.length * SIZE.perLetter)),
   );
   return shell(
-    `<div style="position:absolute;left:0;width:1080px;top:${top}px;text-align:center"><span class="words" data-keep="line" style="display:inline-block;white-space:nowrap;padding:0 14px;font-size:${size}px;line-height:1.3;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}">${text}</span></div>`,
+    `<div style="position:absolute;left:0;width:1080px;top:${top}px;text-align:center"><span class="words" data-keep="line" style="display:inline-block;white-space:nowrap;padding:0 14px;line-height:1.3;${bare(size)}">${text}</span></div>`,
+  );
+}
+
+/** Bare cream words with an ink outline, `size` px high. */
+const bare = (size: number) =>
+  `font-size:${size}px;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}`;
+
+/** A named move: its icon on the game's round button (`.touch-buttons`, an ink
+ * rim and a hard drop), its name beside it, a word a line. */
+const MOVE = { icon: 110, rim: 6, name: 52 };
+export function movePage(move: string) {
+  const { icon, rim, name } = MOVE;
+  return shell(
+    `<style>.icon svg { display: block; width: 100%; height: 100%; border-radius: 50%; }</style>${skillArtDefs()}
+     <div data-keep="${move}" style="position:absolute;left:${KEEP.left}px;top:${KEEP.top + 20}px;padding:${rim}px;display:flex;align-items:center;gap:26px">
+       <div class="icon" style="width:${icon}px;height:${icon}px;flex:none;border-radius:50%;box-shadow:0 0 0 ${rim}px ${INK}, 8px 10px 0 ${rim}px ${INK}59">${abilityIcon(move)}</div>
+       <div class="words" style="${bare(name)};line-height:1.16">${move.replace(" ", "<br>")}</div>
+     </div>`,
   );
 }
 
@@ -68,6 +88,10 @@ export const namePage = (id: CharacterId) =>
 /** The picture of a Reel's line, by its place in reels.ts (OUT/words/). */
 export const linePicture = (reel: string, line: number) =>
   `${reel}-line-${line}`;
+
+/** The picture of a named move. */
+export const movePicture = (move: string) =>
+  `move-${move.toLowerCase().replaceAll(" ", "-")}`;
 
 /** The end card, on the Reel's own colour. */
 export function endPage(colour: string) {

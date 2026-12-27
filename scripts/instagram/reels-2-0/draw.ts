@@ -18,6 +18,8 @@ import {
   linePage,
   championsOf,
   linePicture,
+  movePage,
+  movePicture,
   namePage,
 } from "./words";
 
@@ -46,6 +48,8 @@ try {
   };
   for (const [i, line] of reel.lines.entries())
     await picture(linePicture(name, i), linePage(line));
+  for (const { move } of reel.moves ?? [])
+    await picture(movePicture(move), movePage(move));
   if (reel.shots.some((s) => s.film === "lineup")) {
     for (const e of ELEMENTS) {
       await picture(`band-${e}`, bandPage(e));

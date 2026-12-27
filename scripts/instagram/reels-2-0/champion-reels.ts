@@ -6,6 +6,7 @@ import type { CharacterId } from "../../../packages/shared/src/index";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import { beatFrames, onBeats, songFrom, type Song } from "./beats";
 import { CHAMPION_FIGHTS } from "./champion-fights";
+import { movesCast } from "./named-moves";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
 import { elementColour, type Element } from "./words";
@@ -48,6 +49,10 @@ function championReel({ champion, song, bar, moves }: ChampionReel): Reel {
     hits: [PLAY_FREE],
     shots,
     lines: moves.map(({ line }, i) => ({ ...line, on: [i, i] })),
+    // The first in each fight is the one the Reel is about.
+    moves: shots.flatMap(({ film, from }, shot) =>
+      movesCast(CHAMPION_FIGHTS[film], 0, { shot, from }),
+    ),
     end: {
       colour: elementColour(
         CHARACTERS[champion].element.toLowerCase() as Element,

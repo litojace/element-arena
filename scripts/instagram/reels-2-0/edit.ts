@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { levelled } from "../level";
 import { probe, run } from "../reel-page";
 import { mix } from "./mix";
-import { linesOver } from "./overlays";
+import { wordsOver } from "./overlays";
 import { FPS, OUT, REEL } from "./plan";
 import { EDITS } from "./trials";
 import { END, cutsOf, framesOf } from "./timing";
@@ -58,7 +58,7 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   );
   shown = `x${k}`;
 });
-linesOver(name, reel).forEach(({ picture, from, until, fades }, k) => {
+wordsOver(name, reel).forEach(({ picture, from, until, fades }, k) => {
   const shows = [
     "format=yuva444p",
     fades.in && `fade=t=in:st=${from / FPS}:d=${WORDS_FADE}:alpha=1`,
