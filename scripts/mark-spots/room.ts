@@ -44,6 +44,12 @@ const TRIES = [
   { edges: 150, body: true },
 ] as const;
 type Try = (typeof TRIES)[number];
+/**
+ * Skins whose marks never cross an edge: once Cozy Knit covers the moss in
+ * front, the only room left there is on its flower, and a flake across the
+ * petals spoils it. Such a view has a clean place for a mark, or none.
+ */
+const CLEAN_ONLY: ReadonlySet<string> = new Set(["mossloth-cozy-knit"]);
 /** Clear room kept between a mark and what cuts it off (units). */
 const CLEAR = 1.8;
 /**
@@ -309,8 +315,9 @@ export async function placeSkin(print: PrintedSkin) {
   const views: Partial<
     Record<MarkView, Awaited<ReturnType<typeof placeMarks>>>
   > = {};
+  const tries = CLEAN_ONLY.has(print.skin) ? TRIES.slice(0, 1) : TRIES;
   for (const view of MARK_VIEWS)
-    for (const room of TRIES) {
+    for (const room of tries) {
       const marks = await placeMarks(print, view, room);
       if (!Object.keys(marks).length) continue;
       views[view] = marks;
