@@ -338,9 +338,12 @@ from players' phones:
   fight. No fighter art may load mid-fight (512 textures before and after),
   the game's own layout reads stay near zero a frame (measured: none;
   Phaser's own canvas size check, on a 500 ms timer, is counted apart), the
-  page does not grow, nothing leaks (once the match is over and its effects
-  have played out, the scene less its pooled effect sprites is back to its
-  size; judged after transient effects finish), and at Low the glow budget holds
+  page does not grow, nothing leaks (nobody casts for a while and the match
+  goes on: once the effects have ended, the scene less the effects engine's
+  pooled sprites is back to its size, none of those sprites is still drawn,
+  their number stays bounded, and a second bout adds nothing. Not
+  counted after the match: the battle sleeps under the results, effects and
+  all), and at Low the glow budget holds
   decorative light to 0.75 screens (measured 0.74 at the 90th percentile,
   against about 1 at High).
 - **Effect rules** (`tests/unit/effect-rules.test.ts`): skill effect files
@@ -3503,3 +3506,61 @@ before: a median of 362 ms with the court awake and 361 ms after a rest, 32
 loads each.
 
 `tests/visual/results-rest.spec.ts` holds it: it counts WebGL draws.
+
+## 2.0's battles against main's (27 Dec 2026)
+
+A visual test had 2.0 at 78% of main's frame rate with four players. Its two
+versions didn't play the same fight: 2.0's test works the fight out ahead
+("A fight on tape"), main's still ran on a timer. Measured like for like
+instead: main f8bfd8d3c against 2.0 d1334ba85, one seeded fight whose
+fingerprint matches on both (`scripts/perf/battle-pace/matrix.sh`), 965×434 at
+2.81, painted on the processor. **Read the change, not the size.**
+
+Frames a second, one round a case, main → 2.0:
+
+|                       | Low                | Medium             | High              | Screens filled, Low | Draws, Low |
+| --------------------- | ------------------ | ------------------ | ----------------- | ------------------- | ---------- |
+| Duel                  | 27.0 → 29.9 (+11%) | 14.4 → 15.8 (+10%) | 13.3 → 14.1 (+5%) | 1.95 → 1.52         | 53 → 47    |
+| Four fighters         | 22.9 → 22.6 (-1%)  | 11.8 → 12.6 (+7%)  | 11.8 → 11.8 (+0%) | 2.24 → 2.19         | 101 → 93   |
+| The four dearest kits | 22.1 → 19.6 (-11%) | 11.0 → 10.3 (-6%)  | 11.0 → 10.4 (-5%) | 2.03 → 1.98         | 89 → 79    |
+| Lumiwick raid, four   | 17.3 → 15.1 (-13%) | 9.0 → 6.9 (-23%)   | 8.3 → 6.9 (-18%)  | 2.51 → 1.89         | 76 → 70    |
+| Six, all dressed      | 13.1 → 12.6 (-4%)  | 7.0 → 6.6 (-5%)    | 6.5 → 6.9 (+7%)   | 2.52 → 2.42         | 139 → 130  |
+
+One live run swings by about 10%, so only a repeated case says something: the
+raid at Medium, five rounds in turns, ran at 8.3 → 7.3 frames a second (−12%;
+the rounds 7.5 to 9.0 against 6.6 to 8.0). Those five had their effects
+rehearsed first, as a match does; the table's single rounds, run before that was
+noticed (below), had not. The table's runs and the five are on the branch
+`data/game-2-0-battle-cost` (`matrix.jsonl`, `raid-live-five-rounds.jsonl`).
+
+- **Our script is what grew**, about 2.5 ms a frame here at Low (the dearest four
+  kits 4.8 → 7.3 ms, the Lumiwick raid 5.3 → 7.9). It is spread out: the moves'
+  own drawing about 1.3 ms, cutting shapes into triangles 0.3 to 0.5, the rigs
+  0.3 to 0.4. No function stands out.
+- **In the raid the whole gap is drawn shapes.** With every shape left out 2.0
+  ran 15% faster than main (three rounds); with the figures left out the gap
+  stayed. Floor marks, solid ground, floor patterns and what stands among the
+  fighters each cost about 7 to 12 ms of a 143 ms frame. A processor charges for
+  every edge; what a phone's graphics chip charges was not measured.
+- **Lighter in 2.0:** 2 to 27% less of the screen filled and 3 to 12% fewer draws.
+  Its textures hold 15 to 28 MB more.
+- **Mended:** a raid's HUD asked with every snapshot whether the match was
+  loaded, and that worked out the results' stage each time. It would also have
+  painted a new results ground in the middle of a raid when the window's size
+  changed (a phone's browser bar). A stage that is made is now left alone until the
+  next countdown or the end (`tests/unit/results-stage-keeper.test.ts`). A rig
+  also keeps its layers' keys instead of writing some twenty of them a
+  frame. Together about 0.15 ms.
+
+Three things made the first numbers wrong, each found by a contradiction:
+
+- **Auto changed the level.** At Medium both builds fell to Low within seconds,
+  at different moments: 2.0 looked 14 to 18% slower with four fighters. Held at
+  Medium, it was 7% faster with one squad and 6% slower with the other.
+- **A raid's boss wasn't counted.** Its figure shows only in the frame it was
+  posed for, and the counter painted under the next frame's number
+  (`frame-cost.ts`).
+- **The effects weren't rehearsed.** A fight started straight in play pays for
+  each move's first time as it is measured, which no player sees.
+
+Not measured: a real phone.

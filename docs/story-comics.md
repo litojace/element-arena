@@ -105,6 +105,8 @@ do the same with `captionThen`.
 
 ## A new sound
 
+What is heard behind a page, its place's own sound, is data of its own: [audio/story-soundscapes.md](audio/story-soundscapes.md). A comic has no voices (owner, 27 Dec).
+
 | What                  | Where                                                          | Index                   |
 | --------------------- | -------------------------------------------------------------- | ----------------------- |
 | The recording         | `sounds/<id>.m4a`, its row in `sounds/CREDITS.md`              | none                    |

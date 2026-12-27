@@ -6,11 +6,14 @@
  * recording can't be had, is data, a file per place (cues/).
  *
  * Every sound rises and falls on its own envelope, so none is cut short;
- * none loops; there is no ambience bed under the comic (CLAUDE.md, "Courts
- * have no background ambience"). Its only music is a song of the owner's
- * from a moment on (comic-music.ts: chapter 1's, from the KRUMP).
+ * none loops. Behind them is the place the page shows, a soft bed that does
+ * loop (comic-soundscape.ts; owner, 27 Dec): only here, never on a court
+ * (CLAUDE.md, "Courts have no background ambience"). The comic's only music
+ * is a song of the owner's from a moment on (comic-music.ts: chapter 1's,
+ * from the KRUMP).
  */
 import type { SoundCall } from "../../battle-sounds";
+import type { BedPlayer } from "../../sounds/sound-beds";
 import type { SoundId } from "../../sounds/sound-files";
 import type { ComicMusicAudio } from "./comic-music";
 import { COMIC_CUES, type ComicCue } from "./cues";
@@ -27,6 +30,10 @@ export interface ComicAudio extends ComicMusicAudio {
   sfx(call: SoundCall | null, sound?: SoundId): void;
   /** Fetch and decode recordings ahead; resolves once none is still coming. */
   prepareSounds(ids: readonly SoundId[]): Promise<void>;
+  /** The comic is done with these: too long to keep decoded. */
+  releaseSounds(ids: readonly SoundId[]): void;
+  /** What is heard behind the page (comic-soundscape.ts). */
+  readonly beds: BedPlayer;
   /** Fade the song out while the comic is open, back in when it closes. */
   holdMusic(held: boolean): void;
 }

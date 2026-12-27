@@ -17,14 +17,24 @@
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
  * exactly what a phone at 30 fps shows. The sounds are those the comic
  * asked for, at their moments, through the game's effects bus rendered
- * offline (page-side.ts). A comic's song isn't in the clip.
+ * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
+ * longer on those pages (by id), so their place is heard on its own. A
+ * comic's song isn't in the clip.
  */
 import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { call, FPS, openAsAPhone, openStepped, step, STEP } from "./stepped";
+import {
+  call,
+  FPS,
+  openAsAPhone,
+  openStepped,
+  pressAuto,
+  step,
+  STEP,
+} from "./stepped";
 
 const COMICS = (process.env.COMICS ?? "").split(",").filter(Boolean);
 const LANGS = (process.env.LANGS ?? "en").split(",");
@@ -43,6 +53,18 @@ const MOST_FRAMES = 180 * FPS;
 /** How long a page that asks waits, its replies up, before one is
  *  picked: a reader reads its last bubble first. */
 const REPLY_AFTER = 2 * FPS;
+/** Pages it stays longer on, and how many frames. */
+const LINGER = new Map(
+  (process.env.LINGER ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((entry) => {
+      const [page, seconds] = entry.split(":");
+      if (!(Number(seconds) > 0))
+        throw new Error(`LINGER: "${entry}" is not <page id>:<seconds>`);
+      return [page, Math.round(Number(seconds) * FPS)] as const;
+    }),
+);
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
@@ -93,6 +115,8 @@ for (const id of COMICS)
         : undefined;
       let shots = 0;
       let asked = 0;
+      const lingering = new Map(LINGER);
+      let resumeAt = -1;
       let frame = 0;
       for (; frame < MOST_FRAMES; frame++) {
         await call(page, "stepAnimations", 0);
@@ -108,6 +132,16 @@ for (const id of COMICS)
         // Closing, it fades to what is under it: not part of the comic.
         if (!(await page.locator(".story-comic:not(.is-closing)").count()))
           break;
+        if (frame === resumeAt) await pressAuto(page);
+        const pageId = lingering.size
+          ? await page.locator(".story-comic").getAttribute("data-page")
+          : null;
+        const linger = pageId && lingering.get(pageId);
+        if (pageId && linger) {
+          lingering.delete(pageId);
+          await pressAuto(page);
+          resumeAt = frame + linger;
+        }
         const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
         if (
           (await reply.count()) &&

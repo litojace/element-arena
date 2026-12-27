@@ -27,6 +27,10 @@ export interface PicturePlace {
  */
 export class FxPictures {
   private readonly pool: Phaser.GameObjects.Image[] = [];
+  /** Its images, shown or waiting for a fuller frame. */
+  get images(): readonly Phaser.GameObjects.Image[] {
+    return this.pool;
+  }
   /** How many have been placed this frame. */
   used = 0;
   /** How many are shown from before this frame: the rest are hidden already. */
