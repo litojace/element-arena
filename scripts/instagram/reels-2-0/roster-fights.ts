@@ -107,7 +107,9 @@ const HILL: Fight = {
       // Below the picture, till the bunny has hopped and looks the other way.
       starts: [440, 760],
       acts: [
-        { at: 2.05, run: [432, 640] },
+        { at: 1.95, run: [432, 640] },
+        // Turned to it before the lance, or its lane would swing round.
+        { at: 2.45, look: "p3" },
         { at: 2.67, cast: ULT_SLOT, aim: "p3" },
         { at: 3.7, look: US },
         { at: 3.85, jump: true },
