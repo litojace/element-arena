@@ -140,6 +140,21 @@ describe("the contact under the feet", () => {
     expect(parseFloat(floor["--down"])).toBeGreaterThan(0);
     expect(floor["--cast-dark"]).toBe("0.5");
   });
+  it("lies round the feet up on a deep thing, as wide, with no long one", () => {
+    // A villager on a crate's lid: a strip's was hidden behind its round body.
+    const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
+    const up = (onDeep?: boolean) =>
+      shadeStyle(pose(stance), at(20, { up: true, onDeep }), 0, {
+        shadows: DOOR,
+      });
+    const lid = up(true),
+      bench = up();
+    expect(parseFloat(lid["--down"])).toBeGreaterThan(30);
+    expect(lid["--cast-dark"]).toBe("0");
+    const wide = (shade: Record<string, string>) =>
+      parseFloat(shade.height) * Number(shade["aspect-ratio"]);
+    expect(wide(lid)).toBeCloseTo(wide(bench));
+  });
   it("lies on the ground under someone who floats", () => {
     const stance = { left: -15, right: 15, middle: 0, breadth: 40 };
     expect(style(stance, 6).bottom).toBe("8%");

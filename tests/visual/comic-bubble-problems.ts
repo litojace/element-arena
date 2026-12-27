@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { HELD } from "./comic-bubble-over";
 
 /**
  * What is wrong with the speech bubbles on the comic's current page, read
@@ -12,7 +13,7 @@ import type { Page } from "@playwright/test";
  * (ScenePiece.keepClear: the lantern somebody hung up).
  */
 export function bubbleProblems(page: Page) {
-  return page.evaluate(() => {
+  return page.evaluate((held) => {
     const out: string[] = [];
     type Point = { x: number; y: number };
     /** All lengths below grow with the letters: 12 px on a phone. */
@@ -114,6 +115,10 @@ export function bubbleProblems(page: Page) {
         ),
       );
 
+    const comic = document.querySelector<HTMLElement>(".story-comic");
+    const holdsFirstTails = held.some((start) =>
+      comic?.dataset.comic?.startsWith(start),
+    );
     for (const panel of document.querySelectorAll<HTMLElement>(
       ".story-comic .sc-page.is-current .sc-panel",
     )) {
@@ -167,6 +172,11 @@ export function bubbleProblems(page: Page) {
                 p.classList.contains("sc-tail") && parts.at(-1)!.contains(p),
             )
           : [];
+        const handed = [
+          ...(parts
+            .at(-1)
+            ?.querySelectorAll<SVGPathElement>(".sc-tail.is-handed") ?? []),
+        ];
         const bodies = paths.filter((p) => !p.classList.contains("sc-tail"));
         const box = bodies[0]?.getBBox();
         const middle = box && {
@@ -181,6 +191,7 @@ export function bubbleProblems(page: Page) {
           text,
           box,
           tails,
+          handed,
           middle,
           unit: unitOf(words),
           body: inside(bodies.slice(-1)),
@@ -321,6 +332,15 @@ export function bubbleProblems(page: Page) {
           ...(other ? [called(other)] : []),
         ];
         const { tails } = b;
+        const crosses = (tail: SVGPathElement, h: (typeof heads)[number]) =>
+          covers(h.points, (p) => tail.isPointInFill(new DOMPoint(p.x, p.y))) >
+          0.005;
+        // The tail it had until its next bubble came was seen too.
+        if (holdsFirstTails)
+          for (const tail of b.handed)
+            for (const h of heads)
+              if (!speakers.includes(h) && crosses(tail, h))
+                problem(`has its first tail across ${h.who}`);
         if (tails.length !== (last ? speakers.length : 0))
           problem(`has ${tails.length} tails`);
         for (const [t, tail] of tails.entries()) {
@@ -371,12 +391,7 @@ export function bubbleProblems(page: Page) {
               problem(
                 `points at ${h.who} (${Math.round(theirs)} px) before ${own.who} (${Math.round(near)} px), with no name`,
               );
-            if (
-              covers(h.points, (p) =>
-                tail.isPointInFill(new DOMPoint(p.x, p.y)),
-              ) > 0.005
-            )
-              problem(`has its tail across ${h.who}`);
+            if (crosses(tail, h)) problem(`has its tail across ${h.who}`);
           }
           // Two in one breath stand apart: a tail points at each, under
           // both their names.
@@ -410,5 +425,5 @@ export function bubbleProblems(page: Page) {
       }
     }
     return out;
-  });
+  }, HELD);
 }
