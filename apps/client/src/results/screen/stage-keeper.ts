@@ -24,10 +24,9 @@ const dress: Dress = (p) => ({
 /**
  * Asks for the stage `s` may end on; a match on the same one keeps it. In the
  * fight itself one that is made is left alone: a raid's HUD asks with every
- * snapshot, and working the answer out took 1.6 ms of a frame, made the
- * browser lay the page out for the window's size, and could have painted a
- * new ground in the middle of it (docs/network-performance.md, "2.0's battles
- * against main's"). The next countdown and the end ask again.
+ * snapshot, and each answer took script time, made the browser lay the page
+ * out for the window's size, and could have painted a new ground in the
+ * middle of it. The next countdown and the end ask again.
  */
 export function prepareStage(s: Snapshot, you: string) {
   if (!phaser() || s.practice || (stage && s.phase === "playing")) return;
