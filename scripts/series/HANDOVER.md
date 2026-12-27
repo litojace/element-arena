@@ -43,14 +43,40 @@ at and what could not be checked.
 
 ## State
 
+As of 27 Dec 2026. The picture was last changed in `c2e0d92f`. Nothing is
+being built: this waits on the owner.
+
 - Step 1 (voice test) is approved, voice style `words`. Step 2 (rough cut) is
-  `renders/ep1-step2-rough.mp4`, 2:29.1. The film in code is newer: 2:31.6.
-- The owner is choosing a revised script. Until the agreed one arrives: change
-  no word, film no new scene, make no final render.
+  `renders/ep1-step2-rough.mp4`, 2:29.1. The film in code is newer, 2:31.6,
+  and has never been rendered whole. Step 3 (the finished film) is not begun.
 - Posted nowhere. Nothing goes to main, no pull request, no game code.
   Commit subjects end with `[skip ci]`.
-- Read no line again: the voices are being chosen elsewhere. The new recipe
-  comes with the agreed script, and the mouths are filmed to it then.
+
+**Accepted by the coordinator** since the rough cut; the owner's own word on
+each is still to come, unless the coordinator says otherwise:
+
+| What                                                        | Where           | To look at                                           |
+| ----------------------------------------------------------- | --------------- | ---------------------------------------------------- |
+| Pyranda hugs a paper bag of chestnuts                       | 0:03.6 – 0:20.4 | `ep1-bag-and-ear-clip.mp4`, first part               |
+| The door: thickness, hinges, a knob that turns              | 0:20.4 – 0:44.3 | `ep1-door-clip.mp4` (older than the knob's last fix) |
+| Voltkit on the ceiling, and the cut from there to the ember | 1:04 – 1:12.4   | `ep1-bag-and-ear-clip.mp4`, second part              |
+| Voltkit over the lid, one ear on it                         | 1:12.4 – 1:29.0 | the same                                             |
+| The box's lid and its stamp                                 | wherever it is  | any clip                                             |
+| The others come back from the right                         | 1:29.0 – 1:57.2 | `ep1-road-clip.mp4`                                  |
+
+Left as they are, on purpose: at 1:13.7 – 1:15.1 Voltkit blinks three times,
+since each look changes behind a blink; its pupils move little there, the
+head's lean carries the look.
+
+**Waits on whom:**
+
+- The owner: the edits to the script, and the voices, chosen by ear. Until
+  both arrive: change no word, read no line again, film no new scene, make no
+  final render.
+- The coordinator: brings both here, and the new voice recipe. Changes to the
+  script go to them first.
+- Whoever films, then: new takes, the mouths filmed to them once, the changed
+  scenes, and the gate above from its second step.
 
 ## Scenes in the film as it is now
 
@@ -77,7 +103,7 @@ Left to right as seen. L and R: which way they face; F: to us.
 | Door, all three | Mossloth R         | Voltkit F, behind it | Pyranda L             | on the sill, 10   | night |
 | First knock     | Mossloth R         | Voltkit F, behind it | Pyranda L             | on the table, 10  | night |
 | … its end       | Mossloth R         |                      | Pyranda, a ball       | on the table, 10  | night |
-| Peeking         | Mossloth R         | Voltkit, ear to it   | Pyranda, a ball       | on the table, 10  | night |
+| Peeking         | Mossloth R         | Voltkit F, over it   | Pyranda, a ball       | on the table, 10  | night |
 | Road, gliding   |                    | Voltkit R            |                       | on its head, 10   | day   |
 | Road, running   |                    | Pyranda R, behind it |                       | with Voltkit      | day   |
 | Road, a step    |                    | Mossloth R, last     |                       | with Voltkit      | day   |
@@ -119,7 +145,8 @@ out of the repo.
 ## Rules the code holds
 
 - A head can't be pushed sideways: its face would stay behind
-  (`engine/figures.ts`). A head on its side is `props/listening.ts`.
+  (`engine/figures.ts`). Voltkit's head on the
+  box is laid there whole, by `props/over-the-lid.ts`.
 - Music ends in its own time, or is marked `stops` because something happens.
   `sound/music.ts` refuses a cue that would cut its closing note.
 - The box has one size and one label; only its number changes. The stamp
