@@ -2,9 +2,13 @@
 import { vec, type Vec } from "../../../apps/client/src/boss-redesign/kit/view";
 import { ball, flow, limb, type Field } from "../inkpurr-ideas/field";
 
-/** A solid that is only worked out near its own round bounds. */
+/**
+ * A solid that is only worked out near its own round bounds. The bounds are
+ * nearer than the solid, so they keep out of reach of its shade (scene.ts looks
+ * 18 out), or their edge would show as a line on what stands beside it.
+ */
 export const near = (at: Vec, r: number, field: Field): Field => {
-  const slack = 5;
+  const slack = 20;
   return (x, y, z) => {
     const far = Math.hypot(x - at.x, y - at.y, z - at.z) - r;
     return far > slack ? far : field(x, y, z);

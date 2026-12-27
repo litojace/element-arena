@@ -17,8 +17,14 @@ interface BossSheet {
   ideas: [Column, Column];
   /** An idea's unit in the battle's pixels: the rig's scale by its size. */
   unit: number;
-  /** Where today's drawing stands in its picture. */
+  /** Where today's drawing stands in its picture (stand.ts's own pixels). */
   feet: number;
+  /** How large its large row is: 1 is a pixel of the battle's. */
+  zoom: number;
+  /** How high that row is. */
+  high: number;
+  /** Where its court's picture starts, down the shot (2 pixels to a phone's one). */
+  top: number;
 }
 const SHEETS: Record<string, BossSheet> = {
   grumblecrag: {
@@ -39,6 +45,31 @@ const SHEETS: Record<string, BossSheet> = {
     ],
     unit: 0.68 * 0.9,
     feet: 824,
+    zoom: 3.2,
+    high: 740,
+    top: 130,
+  },
+  tidewyrm: {
+    title: "Tidelotl: ý tưởng riêng, không theo tranh bìa",
+    ideas: [
+      {
+        look: "mouthful",
+        name: "A. Ngậm cả thủy triều",
+        story:
+          "Nó ngậm hết nước biển vào miệng, hai tay ôm má mà vẫn rò. Lỡ hắt xì một cái là ngập sân.",
+      },
+      {
+        look: "quiff",
+        name: "B. Vuốt sóng làm tóc",
+        story:
+          "Tự phong mình là vua thủy triều nên chải nguyên con sóng thành tóc, lược là bộ xương cá.",
+      },
+    ],
+    unit: 0.86 * 0.78,
+    feet: 752,
+    zoom: 1.98,
+    high: 640,
+    top: 104,
   },
 };
 const [, , boss, dir, out] = process.argv,
@@ -50,20 +81,21 @@ const COLUMNS: Column[] = [
   ...sheet.ideas,
 ];
 /** The large row: every body at one scale, standing on one line. */
-const ZOOM = 3.2,
-  LARGE = { w: 600, h: 740, feet: 672 },
-  STAND = 300 * ZOOM;
+const WIDE = 600,
+  FLOOR = sheet.high - 68;
+/** Today's picture shows this many of the battle's pixels, at this zoom. */
+const STAND = { span: 300, zoom: 3.2 };
 const large = ({ look }: Column) => {
   const today = look === "a",
-    k = sheet.unit * ZOOM,
-    w = today ? STAND : SHEET.width * k,
-    middle = today ? STAND / 2 : SHEET.x * k,
-    feet = today ? sheet.feet : SHEET.y * k,
+    k = sheet.unit * sheet.zoom,
+    w = today ? STAND.span * sheet.zoom : SHEET.width * k,
+    middle = today ? w / 2 : SHEET.x * k,
+    feet = today ? (sheet.feet / STAND.zoom) * sheet.zoom : SHEET.y * k,
     file = today ? `now-${boss}` : look;
-  return `<div class="large"><img style="width:${w}px;left:${LARGE.w / 2 - middle}px;top:${LARGE.feet - feet}px" src="${data(`${dir}/${file}.png`)}"></div>`;
+  return `<div class="large"><img style="width:${w}px;left:${WIDE / 2 - middle}px;top:${FLOOR - feet}px" src="${data(`${dir}/${file}.png`)}"></div>`;
 };
 /** The court round the boss, in the shot's own pixels (2 to a phone's one). */
-const CROP = { x: 590, y: 130, w: 600, h: 430 };
+const CROP = { x: 590, y: sheet.top, w: 600, h: 430 };
 const court =
   (k: number) =>
   ({ look }: Column) =>
@@ -81,6 +113,6 @@ ${row(court(1))}
 <p class="lead">Đúng cỡ trên điện thoại</p>
 ${row(court(0.5))}`,
   `.row{display:grid;grid-template-columns:repeat(3,600px);gap:24px;margin-top:14px}
-.large{position:relative;overflow:hidden;width:${LARGE.w}px;height:${LARGE.h}px;background:#a9bacb}
+.large{position:relative;overflow:hidden;width:${WIDE}px;height:${sheet.high}px;background:#a9bacb}
 .large img{position:absolute;display:block}p.lead{margin:22px 0 0}`,
 );

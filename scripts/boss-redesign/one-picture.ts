@@ -49,15 +49,17 @@ function once({ paint, size, floor }: OnePicture) {
   };
 }
 /** What such a design gives the battle for its pieces. */
-export const onePicture = (idea: OnePicture) => (): PieceSpec[] => {
+export function onePicture(idea: OnePicture): () => PieceSpec[] {
+  // Every look of the boss's shares it too.
   const picture = once(idea);
-  return (idea.as ?? ["body"]).flatMap((part) =>
-    [0, 1, 2, 3, 4].map((v) => ({
-      name: `${part}_${v}`,
-      box: idea.box,
-      q: idea.q ?? 2,
-      whole: true,
-      paint: picture,
-    })),
-  );
-};
+  return () =>
+    (idea.as ?? ["body"]).flatMap((part) =>
+      [0, 1, 2, 3, 4].map((v) => ({
+        name: `${part}_${v}`,
+        box: idea.box,
+        q: idea.q ?? 2,
+        whole: true,
+        paint: picture,
+      })),
+    );
+}

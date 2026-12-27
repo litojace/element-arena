@@ -8,7 +8,7 @@ import type { TidelotlDesign } from "../../../apps/client/src/boss-redesign/tide
 import { onePicture } from "../one-picture";
 import { IDEAS } from "./ideas";
 
-const BOX: [number, number, number, number] = [-190, -290, 190, 90];
+const BOX: [number, number, number, number] = [-200, -310, 200, 130];
 const still = { joints: [], temper: undefined, runs: undefined };
 
 export const cragmuffIdea = (idea: string): CragmuffDesign => ({
@@ -23,13 +23,14 @@ export const cragmuffIdea = (idea: string): CragmuffDesign => ({
     as: ["body", "bodyR"],
   }),
 });
+/** Their pool ends where the battle cuts a body off at the water. */
 export const tidelotlIdea = (idea: string): TidelotlDesign => ({
   name: `${idea}-idea`,
   build: { ...TIDELOTL_A.build, ...still },
   pieces: onePicture({
     paint: IDEAS[idea],
-    size: 0.9,
-    floor: 60,
+    size: 0.78,
+    floor: 17,
     box: BOX,
     q: 1,
   }),

@@ -59,6 +59,9 @@ export interface Part {
   /** Casts no shade (a drop, a string). */
   shadeless?: boolean;
 }
+/** Evenly scattered over the pixels, and the same every time. */
+const grainAt = (i: number, j: number) =>
+  (52.9829189 * ((0.06711056 * i + 0.00583715 * j) % 1)) % 1;
 const FAR = 230,
   STEPS = 150,
   BOLD = 0.82;
@@ -82,7 +85,8 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
     for (const c of casters) d = Math.min(d, c(x, y, z));
     return d;
   };
-  const shade = (p: Vec, n: Vec) => {
+  /** `grain`, a pixel's own 0 to 1, breaks up the bands its steps would leave. */
+  const shade = (p: Vec, n: Vec, grain: number) => {
     let sun = 1,
       t = 5;
     for (let i = 0; i < 18 && t < 130; i++) {
@@ -93,7 +97,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
       );
       sun = Math.min(sun, 0.5 + (5.5 * d) / t);
       if (sun <= 0) break;
-      t += Math.max(4, d);
+      t += Math.max(4, d) * (0.72 + 0.4 * grain);
     }
     let shut = 0;
     for (const [r, k] of [
@@ -134,7 +138,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
         p = vec(from.x - near.x * z, from.y - near.y * z, from.z - near.z * z),
         n = outOf(part.field, p.x, p.y, p.z, part.feel ?? 0.7),
         seen = view.turn(n),
-        { sun, open } = shade(p, n),
+        { sun, open } = shade(p, n, grainAt(i, j)),
         face = seen.x * LIGHT.x + seen.y * LIGHT.y + seen.z * LIGHT.z,
         half = Math.hypot(LIGHT.x, LIGHT.y, LIGHT.z + 1),
         light =

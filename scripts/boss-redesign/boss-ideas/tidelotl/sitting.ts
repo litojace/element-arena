@@ -18,25 +18,24 @@ const foot = (side: number): Field =>
     [limb(vec(50 * side, 10, 44), vec(66 * side, 7, 56), 8, 5.5), 3],
   ]);
 /** The tail: a leaf of fin on a thick root, swept up at its side. */
-const TAIL = curve(
-    [
-      { x: 30, y: 22, z: -40, r: 22 },
-      { x: 82, y: 18, z: -44, r: 17 },
-      { x: 124, y: 36, z: -42, r: 11 },
-      { x: 146, y: 74, z: -40, r: 6 },
-      { x: 150, y: 104, z: -40, r: 2 },
-    ],
-    7,
-  ),
-  tail = tube(TAIL),
+const TAIL = [
+    { x: 30, y: 22, z: -40, r: 22 },
+    { x: 82, y: 18, z: -44, r: 17 },
+    { x: 124, y: 36, z: -42, r: 11 },
+    { x: 146, y: 74, z: -40, r: 6 },
+    { x: 150, y: 104, z: -40, r: 2 },
+  ],
+  tail = tube(curve(TAIL, 7)),
+  /** Finer than the root, so the fin's edge runs smooth. */
+  VEIN = curve(TAIL, 24),
   fin: Field = (x, y, z) => {
     let best = 1e9,
       i = 0;
-    TAIL.forEach((p, k) => {
+    VEIN.forEach((p, k) => {
       const d = Math.hypot(x - p.x, y - p.y);
       if (d < best) [best, i] = [d, k];
     });
-    const t = i / (TAIL.length - 1),
+    const t = i / (VEIN.length - 1),
       wide = 30 * Math.sin(Math.PI * Math.min(1, 0.1 + t * 0.88)) ** 0.8;
     return Math.max(best - wide, Math.abs(z + 42) - 2.4) * 0.8;
   },

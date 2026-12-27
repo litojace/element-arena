@@ -34,3 +34,33 @@ the head on one side; from the back only wool, banner and bunny ears show.
 it teaches the raid at a glance. It keeps the horns as the biggest thing on it,
 and the crown can crack chapter by chapter. B is the bigger laugh at phone size,
 but it hides the legs its slam is read from.
+
+## Tidelotl: `tidelotl-1.webp`
+
+**A. The whole tide in its mouth.** It is holding all of the sea in its cheeks,
+paws pressed to them, and still it leaks. One sneeze and the court is under
+water.
+
+**B. A wave for a hairdo.** It decided that it rules the tides, so it combed a
+breaking wave up into a quiff, with a fishbone for a comb.
+
+| Skill                 | A starts from                             | B starts from                             |
+| --------------------- | ----------------------------------------- | ----------------------------------------- |
+| Dive & Surface        | the puddle it sits in: it sinks through   | the puddle; the quiff goes under last     |
+| Tidal Wave, High Tide | the mouth: it can't hold it any longer    | the quiff, which breaks and rolls off     |
+| Bubble Barrage        | the pursed lips                           | the foam at the quiff's tip, flicked off  |
+| Bubble Prison         | the pursed lips, one big bubble           | the foam at the quiff's tip, one big drop |
+| Undertow              | the mouth: it sucks the sea back in       | the puddle, turning round it              |
+| Its weak spot         | the pearl on its brow, clear of the gills | the pearl, just under the hairline        |
+
+In the raid both sit in a puddle of their own, where today's body is sunk to the
+chin: the puddle ends on the line where the fight cuts a body off at the water.
+From the side: A's cheek swells past its brow and the stream falls ahead of it;
+B's wave curls to one side, so its other side shows the comb. From the back: A's
+cheeks still show either side of its head; B is a smooth wall of wave, over the
+gills.
+
+**Recommended: A.** Every skill of its is water, and here you see where the
+water is kept. The cheeks can swell before a wave and hang empty after it, so the
+body itself tells players what comes next. B has the stronger outline, but its
+hairdo has to vanish and grow back each time it dives or makes a wave.

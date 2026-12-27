@@ -12,14 +12,20 @@ import { blush, stroke } from "../marks";
 import { over, rgb, smooth } from "../materials";
 import { paintScene, type Part } from "../scene";
 import { ball, flow, type Field } from "../shapes";
-import { gill, INK, lotlEye, paw, pearl, skin } from "./lotl";
+import { gill, INK, lotlEye, paw, skin } from "./lotl";
+import { paintPearl } from "./pearl";
 import { SITTING } from "./sitting";
 import { pool, stream } from "./water";
 
 const FRONT = viewAt(0, 0);
 const CHEEK = { at: vec(74, 120, 42), size: vec(63, 52, 52) };
-const cheek = ball(CHEEK.at, CHEEK.size),
-  cheek2 = ball(vec(-CHEEK.at.x, CHEEK.at.y, CHEEK.at.z), CHEEK.size);
+/** Where a paw presses, and the dent it makes there. */
+const PRESS = vec(106, 100, 84);
+const balloon = ball(CHEEK.at, CHEEK.size),
+  cheek: Field = (x, y, z) =>
+    balloon(x, y, z) +
+    9 * Math.exp(-((x - PRESS.x) ** 2 + (y - PRESS.y) ** 2) / 420),
+  cheek2: Field = (x, y, z) => cheek(-x, y, z);
 const head: Field = flow([
   [ball(vec(0, 150, 8), vec(84, 64, 66)), 0.1],
   [cheek, 13],
@@ -73,27 +79,27 @@ const PARTS: Part[] = [
     paw(
       `paw${side}`,
       vec(48 * side, 62, 30),
-      vec(92 * side, 56, 62),
-      vec(88 * side, 89, 88),
-      vec(-0.3 * side, 0.94, 0.12),
+      vec(108 * side, 58, 60),
+      vec(PRESS.x * side, PRESS.y - 4, PRESS.z),
+      vec(-0.62 * side, 0.78, 0.14),
       1.08,
     ),
   ),
   ...SITTING,
   ...gillsOn(1),
   ...gillsOn(-1),
-  ...pearl(vec(0, 190, 62), 14),
 ];
 
 export function paintMouthful(ctx: Ctx) {
   pool(ctx, 134, 34, 0);
   paintScene(ctx, PARTS, FRONT);
+  paintPearl(ctx, FRONT.at(vec(0, 195, 62)), 13);
   for (const side of [-1, 1] as const) {
     blush(ctx, FRONT.at(vec(84 * side, 122, 88)), 22, 15, "#ff5f86", 0.62);
     lotlEye(
       ctx,
       FRONT,
-      vec(35 * side, 166, 66),
+      vec(38 * side, 165, 66),
       side,
       {
         lid: 0.02,
@@ -107,8 +113,8 @@ export function paintMouthful(ctx: Ctx) {
       20,
     );
     // Strained brows, their inner ends pushed up.
-    const a = FRONT.at(vec(18 * side, 197, 66)),
-      c = FRONT.at(vec(54 * side, 189, 54));
+    const a = FRONT.at(vec(20 * side, 203, 64)),
+      c = FRONT.at(vec(56 * side, 194, 52));
     stroke(
       ctx,
       [a, { x: (a.x + c.x) / 2, y: a.y - 3 }, c],

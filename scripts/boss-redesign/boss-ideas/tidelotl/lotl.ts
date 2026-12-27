@@ -19,7 +19,6 @@ import {
   at as scaledTo,
   blend,
   noise,
-  over,
   plain,
   rgb,
   smooth,
@@ -160,66 +159,6 @@ export function gill(
   };
 }
 
-/** The pearl it rules the tides with, in its shell. */
-export function pearl(at: Vec, r = 13): Part[] {
-  const cup: Field = (x, y, z) => {
-    const px = x - at.x,
-      py = y - at.y + r * 0.2,
-      a = Math.atan2(px, -py),
-      ribs = Math.cos(a * 9),
-      wide = r * (1.95 + 0.14 * ribs);
-    return (
-      Math.max(
-        ball(vec(0, 0, 0), vec(wide, wide * 0.92, r * 0.5))(
-          px,
-          py,
-          z - at.z + r * 0.5,
-        ),
-        py - r * 0.35,
-      ) * 0.8
-    );
-  };
-  const nacre = plain({
-    ramp: ["#8f86b8", "#c6bfe0", "#efe9f7", "#ffffff"],
-    sheen: 0.5,
-    wet: 1,
-  });
-  return [
-    {
-      name: "shell",
-      field: near(at, r * 2.4, cup),
-      paint: (h) => {
-        const a = Math.atan2(h.p.x - at.x, -(h.p.y - at.y + r * 0.35));
-        return coral(h, 0.12 + 0.16 * Math.cos(a * 9));
-      },
-      ink: [96, 22, 56],
-      feel: 0.8,
-    },
-    {
-      name: "pearl",
-      field: near(
-        at,
-        r + 4,
-        ball(vec(at.x, at.y + 1, at.z + r * 0.3), vec(r, r, r)),
-      ),
-      paint: (h) => {
-        const c = nacre(h, 0.2),
-          turn = h.seen.x * 1.4 + h.seen.y;
-        // Rose on one side and sea-green on the other, as nacre shows them.
-        return over(
-          blend(
-            blend(c, rgb("#ffc6dc"), 0.34 * smooth(0.1, 0.9, turn)),
-            rgb("#a9f0e2"),
-            0.4 * smooth(-0.1, -1, turn),
-          ),
-          [255, 255, 255],
-          0.1,
-        );
-      },
-      ink: [70, 52, 96],
-    },
-  ];
-}
 /** A soft paw with three round toes and no thumb. */
 export function paw(
   name: string,
