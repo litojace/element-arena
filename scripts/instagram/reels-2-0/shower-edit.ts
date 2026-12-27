@@ -4,6 +4,7 @@
  */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 
 /** The frame Mossloth's orb is caught on. */
@@ -11,7 +12,7 @@ const CAUGHT = 246;
 
 /** Frames of the title's opening (opening.ts), of its film after it, and
  *  where the sloth's take is cut into. */
-const TITLE = 73;
+const TITLE = OPENING_FRAMES;
 const CHASE = 40;
 const IN = 9;
 

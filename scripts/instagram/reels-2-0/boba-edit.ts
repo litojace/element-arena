@@ -5,10 +5,11 @@
  */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 
 /** Frames of each take, and where Terradon crosses the line in the last. */
-const TITLE = 73,
+const TITLE = OPENING_FRAMES,
   /** The next in line steps up. */
   NEXT = 16,
   /** The start is cut into from here: a breath, not two. */
@@ -38,10 +39,12 @@ export const BOBA_EDITS: Record<string, Reel> = {
       { film: "boba-truck", from: 0, seconds: TRUCK / 30, cut: true },
       { film: "boba-lap", from: 0, seconds: LAP / 30, cut: true },
     ],
-    // In one place, on the grass at the top; the race needs no words.
+    // In one place, on the grass at the top; the race needs none till it is won.
     lines: [
       { text: "TOO SLOW?", on: [2, 2], after: 2.35, stays: 1.6, top: 272 },
       { text: "GRAB A BOBA.", on: [3, 3], after: 0.25, stays: 1.8, top: 272 },
+      // Over the line first: the answer to the first one, on the infield.
+      { text: "TOO FAST.", on: [4, 4], after: 3.4, stays: 1.9, top: 1450 },
     ],
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },

@@ -5,6 +5,7 @@
 import { ARENAS } from "../../../packages/shared/src/index";
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 
 /** Each take: from and for how long (s), and its court. */
@@ -17,7 +18,7 @@ const TAKES = [
 ] as const;
 
 /** Frames of the title's opening (opening.ts), and of its film after it. */
-const TITLE = 73;
+const TITLE = OPENING_FRAMES;
 const AFTER = 10;
 
 /** The words' top, all at one height: clear of the toy box's health orb. */

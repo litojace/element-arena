@@ -8,11 +8,12 @@ import { token } from "../../tiktok/tokens";
 import { beatFrames, songFrom } from "./beats";
 import { DEAL_FRAMES } from "./deal";
 import { FPS, REEL } from "./plan";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 import { DRAWN, SPOTS, VIEW } from "./roulette-scenes";
 
 /** Frames the title's opening takes (opening.ts). */
-const TITLE = 73;
+const TITLE = OPENING_FRAMES;
 /** Its film and the three rounds, in beats: each is cut in on one. */
 const TAKES = [
   {
@@ -72,7 +73,7 @@ export const ROULETTE_EDITS: Record<string, Reel> = {
       },
     ]),
     lines: [
-      { text: "...FINALLY.", on: fight(1), top: TOP, after: LANDED },
+      { text: "MUCH BETTER.", on: fight(1), top: TOP, after: LANDED },
       { text: "...AGAIN?", on: fight(2), top: TOP, after: SIGH },
       ...[0, 1, 2].map((round) => ({
         text: "YOU",

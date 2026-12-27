@@ -7,96 +7,43 @@
  *
  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/reels-2-0/opening.ts <reel> [window|banner]
  *
- * A new Reel needs only its entry in OPENINGS (film, name, line, colour).
+ * A new Reel needs only its opening's data (openings.ts), there or in the Reel.
  * Writes OUT/raw/<reel>-opening-<kind>.mp4: the first seconds of its first
  * film with the opening over them. STILLS=0,42 writes only those frames.
  */
-import { token } from "../../tiktok/tokens";
 import { INK, PAPER, WORDMARK, raysOn, shell } from "../launch-reel/words";
 import { KEEP } from "../reel-page";
+import {
+  GONE,
+  HOLDS,
+  KINDS,
+  OPENINGS,
+  OPENING_FRAMES,
+  openingFilm,
+  type Kind,
+  type Opening,
+} from "./openings";
 import { ease, overFilm } from "./over-film";
-import { FPS, REEL } from "./plan";
+import { REEL } from "./plan";
+import { EDITS } from "./trials";
 
-export type Opening = {
-  /** The film it opens (OUT/raw/<film>.mp4), from its first frame. */
-  film: string;
-  /** The mode, the place or the thing the Reel is about. */
-  name: string;
-  /** What you do there, in plain words: one or two short rows. */
-  line: string[];
-  /** The Reel's colour, as its end card's. */
-  colour: string;
-  /** Which height of the film its window looks at (px; else FOCUS). */
-  focus?: number;
-};
-export const KINDS = ["window", "banner"] as const;
-export type Kind = (typeof KINDS)[number];
-
-/** Read by now (s), and gone by then. */
-const HOLDS = 2;
-const GONE = 2.4;
 /** How far the sunburst turns, in degrees a second (draw.ts TURN). */
 const TURN = 2.5;
 
-export const OPENINGS: Record<string, Opening> = {
-  "orb-2jan": {
-    film: "orb-lost",
-    name: "Orb Ball",
-    line: ["4 bots, 2 goals.", "Jump in anytime."],
-    focus: 712,
-    colour: token("--pz-act"),
-  },
-  "shower-9jan": {
-    film: "shower-open",
-    name: "Orb Shower",
-    line: ["Orbs rain down.", "Go catch them."],
-    focus: 640,
-    colour: token("--pz-act"),
-  },
-  "courts-12jan": {
-    film: "court-open",
-    name: "Tricky courts",
-    line: ["Watch the floor.", "It fights back."],
-    focus: 960,
-    colour: token("--pz-act"),
-  },
-  // The window shows the room alone; it opens to the room on its poster.
-  "den-16jan": {
-    film: "den-hunt",
-    name: "Your den",
-    line: ["Pick a home.", "Bring your friends."],
-    focus: 920,
-    colour: token("--el-fire"),
-  },
-  // FILL_MATCH.roulette: a random fighter for everybody, each round.
-  "roulette-19jan": {
-    film: "roulette-2",
-    name: "Roulette",
-    line: ["A random fighter.", "Every round."],
-    focus: 900,
-    colour: token("--el-shadow"),
-  },
-  // Free at the truck, and 1.3 times the Plaza's speed (PLAZA.boba).
-  "boba-5jan": {
-    film: "boba-open",
-    name: "Volt Boba",
-    line: ["Grab one free.", "Run 30% faster."],
-    focus: 1035,
-    colour: token("--pz-act"),
-  },
-};
-
 const outlined = (size: number, edge = 0.13) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
-/** Its length in plain letters: an M or a W is wider. */
-const letters = (text: string) =>
-  text.length + 0.65 * (text.match(/[mw]/gi)?.length ?? 0);
+/** How wide our heading font sets a letter, an M or a W more, and a space, as
+ *  shares of its size. */
+const WIDE = { letter: 0.53, more: 0.2, space: 0.25 };
 /** As big as the safe zone lets `text` be, up to `most` (px). */
-const fit = (text: string, most: number) =>
-  Math.min(
-    most,
-    Math.floor((KEEP.right - KEEP.left - 40) / (letters(text) * 0.49)),
-  );
+const fit = (text: string, most: number) => {
+  const spaces = text.split(" ").length - 1,
+    wide =
+      spaces * WIDE.space +
+      (text.length - spaces) * WIDE.letter +
+      (text.match(/[mw]/gi)?.length ?? 0) * WIDE.more;
+  return Math.min(most, Math.floor((KEEP.right - KEEP.left - 40) / wide));
+};
 
 /** One size for every row: the longest one's. */
 const fitAll = (rows: string[], most: number) =>
@@ -112,7 +59,7 @@ export const WINDOW = { x: 96, y: 675, width: 888, height: 706, tilt: -2.2 };
 function windowPage({ name, line, colour }: Opening) {
   const w = WINDOW,
     // The name stands on the window's edge whatever its size, our mark on it.
-    size = fit(name, 230),
+    size = fit(name, 220),
     top = Math.round(w.y + 17 - size * 1.12);
   return shell(
     `<div id="poster" style="position:absolute;inset:0;overflow:hidden">${raysOn(colour, 800)}</div>
@@ -144,13 +91,14 @@ function bannerPage({ name, line, colour }: Opening) {
 }
 
 async function draw(reel: string, kind: Kind) {
-  const opening = OPENINGS[reel];
+  const opening = OPENINGS[reel] ?? EDITS[reel]?.opening;
   if (!opening) throw new Error(`opening: none for "${reel}"`);
   await overFilm({
     film: opening.film,
-    name: `${reel}-opening-${kind}`,
+    from: opening.from,
+    name: openingFilm(reel, kind),
     html: kind === "window" ? windowPage(opening) : bannerPage(opening),
-    frames: Math.round(GONE * FPS) + 1,
+    frames: OPENING_FRAMES,
     each: (page, t) =>
       page.evaluate(
         ({ out, pop, turn, window: w, focus, reel }) => {

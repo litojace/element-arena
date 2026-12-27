@@ -1,10 +1,13 @@
 /** What a 2.0 Reel is (README.md here), and how it is cut on its song. */
 import { beatFrames, type Song } from "./beats";
 import type { MomentName } from "./game-sound";
+import type { Opening } from "./openings";
 import { FPS } from "./plan";
 import type { Line } from "./words";
 
 export type Reel = {
+  /** What its first shot says it is about (opening.ts draws it). */
+  opening?: Opening;
   /** The song, and how many seconds into it the Reel starts. */
   song: { track: Song; from: number };
   /**

@@ -23,8 +23,9 @@ export const ease = (k: number) => {
 };
 
 export async function overFilm(o: {
-  /** OUT/raw/<film>.mp4, from its first frame. */
+  /** OUT/raw/<film>.mp4, from this frame, or its first. */
   film: string;
+  from?: number;
   /** What it writes: OUT/raw/<name>.mp4. */
   name: string;
   html: string;
@@ -35,7 +36,7 @@ export async function overFilm(o: {
   rmSync(shots, { recursive: true, force: true });
   mkdirSync(shots, { recursive: true });
   // prettier-ignore
-  run("ffmpeg", ["-v", "error", "-y", "-i", `${OUT}/raw/${o.film}.mp4`, "-frames:v", String(o.frames), "-q:v", "2", `${shots}/%03d.jpg`]);
+  run("ffmpeg", ["-v", "error", "-y", "-i", `${OUT}/raw/${o.film}.mp4`, "-vf", `trim=start_frame=${o.from ?? 0},setpts=PTS-STARTPTS`, "-frames:v", String(o.frames), "-q:v", "2", `${shots}/%03d.jpg`]);
   const files = readdirSync(shots).sort();
   if (files.length < o.frames)
     throw new Error(`${o.name}: ${o.film} has only ${files.length} frames`);

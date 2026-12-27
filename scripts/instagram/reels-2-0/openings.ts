@@ -1,0 +1,80 @@
+/**
+ * What a Reel's opening says, over which film, and how long it lasts (README.md
+ * here), for opening.ts, which draws it. The champions' are with their Reels
+ * (champion-reels.ts).
+ */
+import { token } from "../../tiktok/tokens";
+import { FPS } from "./plan";
+
+export type Opening = {
+  /** The film it opens (OUT/raw/<film>.mp4), and the frame it opens it from,
+   * if not its first. */
+  film: string;
+  from?: number;
+  /** The mode, the place or the thing the Reel is about. */
+  name: string;
+  /** What you do there, in plain words: one or two short rows. */
+  line: string[];
+  /** The Reel's colour, as its end card's. */
+  colour: string;
+  /** Which height of the film its window looks at (px; else FOCUS). */
+  focus?: number;
+};
+export const KINDS = ["window", "banner"] as const;
+export type Kind = (typeof KINDS)[number];
+
+/** Read by now (s), and gone by then. */
+export const HOLDS = 2;
+export const GONE = 2.4;
+/** How long an opening is, in frames, and the film it is drawn to. */
+export const OPENING_FRAMES = Math.round(GONE * FPS) + 1;
+export const openingFilm = (reel: string, kind: Kind = "window") =>
+  `${reel}-opening-${kind}`;
+
+export const OPENINGS: Record<string, Opening> = {
+  "orb-2jan": {
+    film: "orb-lost",
+    name: "Orb Ball",
+    line: ["4 bots, 2 goals.", "Jump in anytime."],
+    focus: 712,
+    colour: token("--pz-act"),
+  },
+  "shower-9jan": {
+    film: "shower-open",
+    name: "Orb Shower",
+    line: ["Orbs rain down.", "Go catch them."],
+    focus: 640,
+    colour: token("--pz-act"),
+  },
+  "courts-12jan": {
+    film: "court-open",
+    name: "Tricky courts",
+    line: ["Watch the floor.", "It fights back."],
+    focus: 960,
+    colour: token("--pz-act"),
+  },
+  // The window shows the room alone; it opens to the room on its poster.
+  "den-16jan": {
+    film: "den-hunt",
+    name: "Your den",
+    line: ["Pick a home.", "Bring your friends."],
+    focus: 920,
+    colour: token("--el-fire"),
+  },
+  // FILL_MATCH.roulette: a random fighter for everybody, each round.
+  "roulette-19jan": {
+    film: "roulette-2",
+    name: "Roulette",
+    line: ["A random fighter.", "Every round."],
+    focus: 900,
+    colour: token("--el-shadow"),
+  },
+  // Free at the truck, and 1.3 times the Plaza's speed (PLAZA.boba).
+  "boba-5jan": {
+    film: "boba-open",
+    name: "Volt Boba",
+    line: ["Grab one free.", "Run 30% faster."],
+    focus: 1035,
+    colour: token("--pz-act"),
+  },
+};

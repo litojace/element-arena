@@ -1,12 +1,13 @@
 /** The 16 Jan Reel, "flat hunting" (den-scene.ts), cut (README.md here). */
 import { songFrom } from "./beats";
 import { DEN_FILM, FRIENDS, ROOM, SECONDS, STAYS } from "./den-scene";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 
 /** Over the room's edge. */
 const top = ROOM.y - 148;
 /** Seconds of the title's opening (opening.ts), over the first den. */
-const TITLE = 73 / 30;
+const TITLE = OPENING_FRAMES / 30;
 /** One take, in parts for its words: the first den's last breath, each den
  *  after it, then the friends. */
 const starts = [

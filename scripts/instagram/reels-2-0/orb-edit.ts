@@ -6,6 +6,7 @@
  */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { OPENING_FRAMES } from "./openings";
 import type { Reel } from "./reel";
 
 /** Orb Ball's own sounds (claude/orb-ball-sounds, approved by the owner
@@ -63,12 +64,12 @@ ORB_EDITS["orb-2jan-long"] = {
     {
       film: "orb-2jan-opening-window",
       from: 0,
-      seconds: 73 / 30,
+      seconds: OPENING_FRAMES / 30,
       sound: PITCH_OVER_SONG,
     },
     {
       film: "orb-lost",
-      from: 73 / 30,
+      from: OPENING_FRAMES / 30,
       seconds: 86 / 30,
       cut: true,
       sound: PITCH_OVER_SONG,
