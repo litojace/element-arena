@@ -1,94 +1,150 @@
 {
-  "told": [
+ "told": [
+  {
+   "page": "cragmuff-a",
+   "was": 5400,
+   "now": 5400,
+   "over": 4039,
+   "starts": [
     {
-      "page": "cast-narrator",
-      "was": 4665,
-      "now": 4665,
-      "over": 4370,
-      "starts": [
-        {
-          "id": "cast-narrator",
-          "own": 700,
-          "at": 700
-        }
-      ]
-    },
-    {
-      "page": "cast-wombolder",
-      "was": 4080,
-      "now": 4080,
-      "over": 3790,
-      "starts": [
-        {
-          "id": "cast-wombolder",
-          "own": 700,
-          "at": 700
-        }
-      ]
-    },
-    {
-      "page": "cast-terradon",
-      "was": 5205,
-      "now": 6030,
-      "over": 6030,
-      "starts": [
-        {
-          "id": "cast-terradon",
-          "own": 700,
-          "at": 700
-        }
-      ]
-    },
-    {
-      "page": "cast-cragmuff",
-      "was": 5400,
-      "now": 5400,
-      "over": 5120,
-      "starts": [
-        {
-          "id": "cast-cragmuff",
-          "own": 700,
-          "at": 700
-        }
-      ]
+     "id": "a-cast-cragmuff",
+     "own": 500,
+     "at": 250
     }
-  ],
-  "lines": [
+   ]
+  },
+  {
+   "page": "cragmuff-b",
+   "was": 5400,
+   "now": 5400,
+   "over": 4403,
+   "starts": [
     {
-      "id": "cast-narrator",
-      "ms": 2920,
-      "page": "cast-narrator",
-      "shows": 0.7333333333333333,
-      "goes": 4.633333333333334,
-      "voice": 0.8333333333333334,
-      "ends": 3.7533333333333334
-    },
-    {
-      "id": "cast-wombolder",
-      "ms": 2340,
-      "page": "cast-wombolder",
-      "shows": 5.466666666666667,
-      "goes": 8.733333333333333,
-      "voice": 5.566666666666666,
-      "ends": 7.906666666666666
-    },
-    {
-      "id": "cast-terradon",
-      "ms": 4580,
-      "page": "cast-terradon",
-      "shows": 9.566666666666666,
-      "goes": 14.766666666666667,
-      "voice": 9.666666666666666,
-      "ends": 14.246666666666666
-    },
-    {
-      "id": "cast-cragmuff",
-      "ms": 3670,
-      "page": "cast-cragmuff",
-      "shows": 15.6,
-      "goes": 20.166666666666668,
-      "voice": 15.7,
-      "ends": 19.37
+     "id": "b-cast-cragmuff",
+     "own": 500,
+     "at": 250
     }
-  ]
+   ]
+  },
+  {
+   "page": "terradon-a",
+   "was": 5005,
+   "now": 4755,
+   "over": 4142,
+   "starts": [
+    {
+     "id": "a-cast-terradon",
+     "own": 500,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "page": "terradon-b",
+   "was": 5005,
+   "now": 4961,
+   "over": 4961,
+   "starts": [
+    {
+     "id": "b-cast-terradon",
+     "own": 500,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "page": "narrator-a",
+   "was": 4465,
+   "now": 4215,
+   "over": 3990,
+   "starts": [
+    {
+     "id": "a-cast-narrator",
+     "own": 500,
+     "at": 250
+    }
+   ]
+  },
+  {
+   "page": "narrator-b",
+   "was": 4465,
+   "now": 5190,
+   "over": 5190,
+   "starts": [
+    {
+     "id": "b-cast-narrator",
+     "own": 500,
+     "at": 250
+    }
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "id": "a-cast-cragmuff",
+   "ms": 3489,
+   "db": 0,
+   "reaction": 250,
+   "page": "cragmuff-a",
+   "shows": 0.36666666666666664,
+   "goes": 5.366666666666666,
+   "voice": 0.4666666666666667,
+   "ends": 3.9558125
+  },
+  {
+   "id": "b-cast-cragmuff",
+   "ms": 3853,
+   "db": 0,
+   "reaction": 250,
+   "page": "cragmuff-b",
+   "shows": 5.766666666666667,
+   "goes": 10.766666666666667,
+   "voice": 5.866666666666666,
+   "ends": 9.719625
+  },
+  {
+   "id": "a-cast-terradon",
+   "ms": 3592,
+   "db": 0,
+   "reaction": 250,
+   "page": "terradon-a",
+   "shows": 11.166666666666666,
+   "goes": 15.533333333333333,
+   "voice": 11.266666666666667,
+   "ends": 14.85825
+  },
+  {
+   "id": "b-cast-terradon",
+   "ms": 4411,
+   "db": 0,
+   "reaction": 250,
+   "page": "terradon-b",
+   "shows": 15.933333333333334,
+   "goes": 20.5,
+   "voice": 16.033333333333335,
+   "ends": 20.444520833333332
+  },
+  {
+   "id": "a-cast-narrator",
+   "ms": 3440,
+   "db": 0,
+   "reaction": 250,
+   "page": "narrator-a",
+   "shows": 20.8,
+   "goes": 24.7,
+   "voice": 20.9,
+   "ends": 24.34
+  },
+  {
+   "id": "b-cast-narrator",
+   "ms": 4640,
+   "db": 0,
+   "reaction": 250,
+   "page": "narrator-b",
+   "shows": 25.0,
+   "goes": 29.9,
+   "voice": 25.1,
+   "ends": 29.74
+  }
+ ]
 }
