@@ -161,8 +161,8 @@ const FILMED: Patches = {
   ],
   "creature-design.ts": [
     [
-      "if (layers.head) layers.head = settleMouths(",
-      `if (mood === "hurt" && id === "astrabun" && dir === "down") layers.eyes = ${JSON.stringify(gaspFace(-3.4))}; if (layers.head) layers.head = settleMouths(`,
+      "marked: !!costume,",
+      `marked: (mood === "hurt" && id === "astrabun" && dir === "down" && (layers.eyes = ${JSON.stringify(gaspFace(-3.4))}), !!costume),`,
       "Astrabun's surprised face",
     ],
   ],
