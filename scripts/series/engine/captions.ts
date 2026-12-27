@@ -32,10 +32,15 @@ const LEADING = 1.22;
 const FADE_S = 0.12;
 export const CAPTION_FONT = "Anton";
 
-/** Lines no wider than the safe column, as even as they can be. */
+const WIDE = SAFE.right - SAFE.left - 24;
+/** As small as a caption gets, for a line that is a little too long. */
+const SMALLEST = 0.85;
+
+/** Lines no wider than the safe column: where the text itself breaks, or
+ *  as even as they can be. */
 function linesOf(c: CanvasRenderingContext2D, text: string) {
-  const wide = SAFE.right - SAFE.left - 24;
-  if (c.measureText(text).width <= wide) return [text];
+  const written = text.split("\n");
+  if (written.length > 1 || c.measureText(text).width <= WIDE) return written;
   const words = text.split(" ");
   let best: string[] | undefined,
     least = Infinity;
@@ -44,11 +49,51 @@ function linesOf(c: CanvasRenderingContext2D, text: string) {
     const widest = Math.max(...pair.map((l) => c.measureText(l).width));
     if (widest < least) [best, least] = [pair, widest];
   }
-  if (!best || least > wide)
-    throw new Error(`Caption too wide for the safe column: "${text}"`);
+  if (!best) throw new Error(`Caption of one word too wide: "${text}"`);
   return best;
 }
+/** The size at which every line fits. */
+function sizeOf(c: CanvasRenderingContext2D, lines: readonly string[]) {
+  const widest = Math.max(...lines.map((l) => c.measureText(l).width));
+  const k = Math.min(1, WIDE / widest);
+  if (k < SMALLEST)
+    throw new Error(
+      `Caption too wide for the safe column: "${lines.join(" / ")}"`,
+    );
+  return SIZE * k;
+}
+/** No font of ours has an arrow: this one is as thick as Anton's stems. */
+const ARROW = "→";
+function arrowPath(size: number) {
+  const path = new Path2D();
+  const [long, half, head, wing] = [0.72, 0.075, 0.34, 0.25].map(
+    (k) => k * size,
+  );
+  const y = -0.43 * size;
+  path.moveTo(0, y - half);
+  path.lineTo(long - head, y - half);
+  path.lineTo(long - head, y - wing);
+  path.lineTo(long, y);
+  path.lineTo(long - head, y + wing);
+  path.lineTo(long - head, y + half);
+  path.lineTo(0, y + half);
+  path.closePath();
+  return { path, long };
+}
 function stroked(c: CanvasRenderingContext2D, text: string, size: number) {
+  if (text.endsWith(ARROW)) {
+    const { path, long } = arrowPath(size),
+      gap = size * 0.24;
+    const words = text.slice(0, -ARROW.length).trimEnd();
+    c.save();
+    c.translate(-(long + gap) / 2, 0);
+    stroked(c, words, size);
+    c.translate(c.measureText(words).width / 2 + gap, 0);
+    c.stroke(path);
+    c.fill(path);
+    c.restore();
+    return;
+  }
   c.font = `${size}px ${CAPTION_FONT}`;
   c.letterSpacing = `${size * 0.02}px`;
   c.lineJoin = "round";
@@ -85,10 +130,12 @@ export function drawCaptions(
     } else {
       c.font = `${SIZE}px ${CAPTION_FONT}`;
       c.letterSpacing = `${SIZE * 0.02}px`;
-      linesOf(c, it.text).forEach((line, i) => {
+      const lines = linesOf(c, it.text),
+        size = sizeOf(c, lines);
+      lines.forEach((line, i) => {
         c.save();
         c.translate(FRAME.width / 2, it.y + SIZE * (0.86 + i * LEADING));
-        stroked(c, line, SIZE);
+        stroked(c, line, size);
         c.restore();
       });
     }

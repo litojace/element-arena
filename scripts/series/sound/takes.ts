@@ -14,7 +14,7 @@ const UNDER = { loud: 0.2, from: 0.3, past: 0.16 } as const;
 
 /** The champion's own babble of the last syllable, on the take's last note. */
 function underEnd(line: Line<CharacterId>, take: Take) {
-  const last = line.syllables.at(-1);
+  const last = line.syllables?.at(-1);
   if (!last) throw new Error(`"${line.id}" has no syllables to babble`);
   const from = take.lastWordAt + (take.seconds - take.lastWordAt) * UNDER.from;
   const voice = { ...voiceOf(line.who), pitch: take.endsOnHz, attack: 0.12 };

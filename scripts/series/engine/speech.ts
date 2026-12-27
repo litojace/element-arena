@@ -53,7 +53,8 @@ export interface Line<Speaker extends string = string> {
   at: number;
   /** When the caption leaves. */
   until: number;
-  syllables: readonly Syllable[];
+  /** How it is babbled; a line only ever read in words has none. */
+  syllables?: readonly Syllable[];
   /** Where its words stand in the frame, if not in the usual place. */
   captionY?: number;
   /** How loud the whole line is, 1 as the voice speaks. */
@@ -65,7 +66,7 @@ export interface Line<Speaker extends string = string> {
 /** Each syllable with its start in the film. */
 export function timed(line: Line) {
   let at = line.at;
-  return line.syllables.map((s) => {
+  return (line.syllables ?? []).map((s) => {
     const start = at;
     at += s.for + (s.rest ?? 0);
     return { ...s, at: start };

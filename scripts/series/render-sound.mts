@@ -1,5 +1,5 @@
 /**
- * Makes the scene's sound:
+ * Makes the episode's sound:
  *   npx tsx scripts/series/render-sound.mts <folder> [babble|words|blend]
  * writes `sound.wav`, leveled for a phone's feed, and each stem on its own.
  */
@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { voiceStyleFrom } from "./engine/voice-style";
-import { firstKnock } from "./episodes/ep1/first-knock";
+import { episode1 } from "./episodes/ep1/episode";
 import { fileURLToPath } from "node:url";
 import { speakerFor } from "./sound/takes";
 import { RATE } from "./sound/dsp";
@@ -24,7 +24,10 @@ const [folder, voices] = process.argv.slice(2);
 if (!folder) throw new Error("Say the folder to write the sound to");
 const style = voiceStyleFrom(voices);
 mkdirSync(folder, { recursive: true });
-const { whole, stems } = mixScene(firstKnock(style), speakerFor(style, TAKES));
+const { whole, stems } = mixScene(
+  episode1(style).script,
+  speakerFor(style, TAKES),
+);
 for (const stem of STEMS)
   writeWav(join(folder, `stem-${stem}.wav`), stems[stem]);
 const raw = join(folder, "raw.wav");

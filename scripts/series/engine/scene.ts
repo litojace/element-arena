@@ -19,6 +19,8 @@ export interface SceneScript {
   name: string;
   seconds: number;
   cast: readonly CharacterId[];
+  /** Where the picture cuts: nobody eases across one from pose to pose. */
+  cuts?: readonly number[];
   camera: readonly CameraMark[];
   lines: readonly Line<CharacterId>[];
   /** Cries with no words: heard and mouthed, never captioned. */

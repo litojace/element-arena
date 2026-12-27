@@ -1,0 +1,112 @@
+/**
+ * An episode: scenes one after the other, each on a clock of its own. Put
+ * end to end they are one long scene, which the sound, the captions and the
+ * checks read like any other.
+ */
+import type { SceneScript } from "./scene";
+import type { Take } from "./speech";
+import { spokenIn, type VoiceStyle } from "./voice-style";
+
+/** A scene, and the piece of it the episode shows. */
+export interface Part {
+  scene: SceneScript;
+  from: number;
+  to: number;
+}
+/** That part's place in the episode. */
+export interface PlacedPart extends Part {
+  /** The film's second its first frame falls on. */
+  start: number;
+  end: number;
+}
+export interface Episode {
+  /** The whole of it as one scene, in the film's own seconds. */
+  script: SceneScript;
+  parts: readonly PlacedPart[];
+}
+/** Sums of tenths leave dust: a thousandth of a second is fine enough. */
+const tidy = (v: number) => Math.round(v * 1000) / 1000;
+
+export function joined(
+  name: string,
+  parts: readonly Part[],
+  style: VoiceStyle,
+  takes: Readonly<Record<string, Take>>,
+): Episode {
+  let at = 0;
+  const placed = parts.map(({ scene, from, to }) => {
+    const start = at;
+    at = tidy(at + to - from);
+    return { scene: spokenIn(style, scene, takes), from, to, start, end: at };
+  });
+  /** What a scene holds, in the film's seconds; only what the part shows. */
+  const all = <T>(
+    of: (scene: SceneScript) => readonly T[],
+    move: (it: T, by: number) => T,
+    startOf: (it: T) => number,
+  ) =>
+    placed.flatMap((p) =>
+      of(p.scene)
+        .filter((it) => startOf(it) < p.to)
+        .map((it) => move(it, tidy(p.start - p.from))),
+    );
+  /** A stretch of time cut to its part, and moved. */
+  const stretch = <T extends { from: number; to: number }>(
+    p: PlacedPart,
+    it: T,
+  ) => ({
+    ...it,
+    from: tidy(Math.max(it.from, p.from) + p.start - p.from),
+    to: tidy(Math.min(it.to, p.to) + p.start - p.from),
+  });
+  const said = (of: "lines" | "screams") =>
+    all(
+      (s) => s[of],
+      (l, by) => ({ ...l, at: tidy(l.at + by), until: tidy(l.until + by) }),
+      (l) => l.at,
+    );
+  const ids = [...said("lines"), ...said("screams")].map((l) => l.id);
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice) throw new Error(`${name}: two lines are called "${twice}"`);
+  const script: SceneScript = {
+    name,
+    seconds: at,
+    cast: [...new Set(placed.flatMap((p) => p.scene.cast))],
+    cuts: placed.flatMap((p) => [
+      p.start,
+      ...(p.scene.cuts ?? [])
+        .filter((t) => t > p.from && t < p.to)
+        .map((t) => tidy(t + p.start - p.from)),
+    ]),
+    camera: [],
+    lines: said("lines"),
+    screams: said("screams"),
+    soundWords: placed.flatMap((p) =>
+      p.scene.soundWords
+        .filter((w) => w.to > p.from && w.from < p.to)
+        .map((w) => stretch(p, w)),
+    ),
+    sounds: placed.flatMap((p) =>
+      p.scene.sounds
+        .filter((s) => s.at < p.to && (s.for ? s.at + s.for : s.at) >= p.from)
+        .map((s) => {
+          if (!s.for) return { ...s, at: tidy(s.at + p.start - p.from) };
+          const cut = stretch(p, { from: s.at, to: s.at + s.for });
+          return { ...s, at: cut.from, for: tidy(cut.to - cut.from) };
+        }),
+    ),
+    music: placed.flatMap((p) =>
+      p.scene.music
+        .filter((m) => m.to > p.from && m.from < p.to)
+        .map((m) => stretch(p, m)),
+    ),
+  };
+  return { script, parts: placed };
+}
+/** The part that shows at `t`, and its scene's own second. */
+export function partAt(parts: readonly PlacedPart[], t: number) {
+  const i = parts.findIndex((p) => t < p.end - 1e-6);
+  const index = i < 0 ? parts.length - 1 : i;
+  const part = parts[index];
+  return { index, part, local: t - part.start + part.from };
+}

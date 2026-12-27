@@ -164,8 +164,8 @@ export async function createFigures(cast: readonly CharacterId[]) {
       y: 0,
       ...CELL,
     }),
-    /** Pose the whole cast at `t` seconds and draw it. */
-    draw(t: number, at: (id: CharacterId) => FigurePose) {
+    /** Pose the whole cast at `t` seconds of the rigs' clock, unseen. */
+    pose(t: number, at: (id: CharacterId) => FigurePose) {
       const now = START_MS + t * 1000;
       cast.forEach((id, i) => {
         const pose = at(id);
@@ -196,12 +196,28 @@ export async function createFigures(cast: readonly CharacterId[]) {
         if (head && textures().exists(head))
           imagesOf(id).get("head")!.setTexture(head);
       });
+    },
+    /** Pose the whole cast at `t` seconds and draw it. */
+    draw(t: number, at: (id: CharacterId) => FigurePose) {
+      const now = START_MS + t * 1000;
+      this.pose(t, at);
       drawWithout(
         (id, part) => poses.get(id)!.only?.includes(part) === false,
         now,
         Math.max(0, now - shown),
       );
       shown = now;
+    },
+    /** Where a part turns, in rig units from its figure's foot, and how far. */
+    joint(id: CharacterId, part: Part) {
+      const image = imagesOf(id).get(part);
+      if (!image) throw new Error(`${id} has no ${part}`);
+      const m = image.getWorldTransformMatrix();
+      return {
+        x: (m.tx - CELL.width * (cast.indexOf(id) + 0.5)) / CELL_SCALE,
+        y: (m.ty - CELL.ground) / CELL_SCALE,
+        turn: m.rotation,
+      };
     },
     /** Draw again what stands, with only these parts: the eyes in the dark. */
     drawOnly(parts: readonly Part[]) {

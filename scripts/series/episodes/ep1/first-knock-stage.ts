@@ -1,14 +1,20 @@
 /** Where everyone stands in the first knock, and what they do. */
 import type { CharacterId } from "@arena/shared";
-import type { MoveStage } from "../../../../apps/client/src/animation/champion-moves";
 import type { FigurePose } from "../../engine/figures";
-import type { Placed, Stage } from "../../engine/stage";
-import { mouthAt } from "../../engine/speech";
+import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import { RAFTER, TABLE } from "../../props/furniture";
-import type { Mouth } from "../../engine/talking-heads";
-import type { VoiceStyle } from "../../engine/voice-style";
-import { BEATS, firstKnock } from "./first-knock";
+import { openTreehouse, tallAt } from "../../places/treehouse";
+import {
+  alive,
+  blinks,
+  effort,
+  speaking,
+  type Speaks,
+} from "../../engine/acting";
+import { BEATS } from "./first-knock";
+import { playedBy } from "../../engine/played-by";
+import type { SceneScript } from "../../engine/scene";
 
 const FEET = 612;
 const [rap1, rap2] = BEATS.raps;
@@ -23,7 +29,7 @@ function placedAt(t: number): Placed[] {
           id: "voltkit",
           x: 702,
           y: RAFTER.foot + 1,
-          depth: 578,
+          tall: tallAt(578),
           hangs: true,
           before: false,
           shadow: false,
@@ -33,7 +39,7 @@ function placedAt(t: number): Placed[] {
           id: "voltkit",
           x: 603,
           y: TABLE.top - 30,
-          depth: 578,
+          tall: tallAt(578),
           before: false,
           shadow: false,
         },
@@ -41,7 +47,7 @@ function placedAt(t: number): Placed[] {
       id: "mossloth",
       x: 488,
       y: FEET,
-      depth: FEET,
+      tall: tallAt(FEET),
       before: true,
       shadow: true,
     },
@@ -49,34 +55,13 @@ function placedAt(t: number): Placed[] {
       id: "pyranda",
       x: dark ? 704 : 715 - shy,
       y: FEET,
-      depth: FEET,
+      tall: tallAt(FEET),
       wound: dark,
       before: true,
       shadow: true,
     },
   ];
 }
-
-/** Everyone breathes, each at their own pace, and never quite stands still. */
-const alive = (s: MoveStage, t: number, pace: number, deep: number) => {
-  const breath = Math.sin(t * pace);
-  s.p.body.y += breath * 0.5 * deep;
-  s.p.head.y += breath * 0.9 * deep;
-  s.p.head.rotation += Math.sin(t * pace * 0.43 + 1) * 0.03 * deep;
-  s.squash(1 - breath * 0.006 * deep, 1 + breath * 0.008 * deep);
-};
-/** Eyes shut for a moment at each of `at`. */
-const blinks = (t: number, at: readonly number[], slow = 0.16) =>
-  Math.max(0, ...at.map((b) => bump(t, b, b + slow)));
-
-/** The mouth a speaker's lines give it at a moment, if any. */
-type Speaks = (t: number, id: CharacterId) => Mouth | undefined;
-/** How hard they are speaking, 0 to 1, for the body to follow: it swells and
- *  settles over a few frames where the mouth snaps. */
-const effort = (speaks: Speaks, t: number, id: CharacterId) => {
-  const around = [-0.1, -0.07, -0.035, 0, 0.035, 0.07, 0.1];
-  return around.filter((d) => speaks(t + d, id)).length / around.length;
-};
 
 function voltkit(t: number, speaks: Speaks): FigurePose {
   const hanging = t >= BEATS.hidden;
@@ -191,18 +176,6 @@ function mossloth(t: number, speaks: Speaks): FigurePose {
   };
 }
 
-type Actor = (t: number, speaks: Speaks) => FigurePose;
-const ACTORS: Partial<Record<CharacterId, Actor>> = {
-  voltkit,
-  pyranda,
-  mossloth,
-};
-function actorOf(id: CharacterId): Actor {
-  const actor = ACTORS[id];
-  if (!actor) throw new Error(`First knock: nobody plays ${id}`);
-  return actor;
-}
-
 /** The box: how far it has jumped, how it tips, and how its lid stands up. */
 function boxAt(t: number) {
   const hits = [
@@ -264,20 +237,22 @@ function eyesAt(t: number, id: CharacterId) {
   return { alpha: shown, rise: 0 };
 }
 
-export function stageFor(style: VoiceStyle): Stage {
-  const script = firstKnock(style);
-  const speaks: Speaks = (t, id) =>
-    mouthAt(t, id, script.lines) ?? mouthAt(t, id, script.screams);
-  return {
-    script,
-    boxNumber: 10,
-    placedAt,
-    poseAt: (t, id) => actorOf(id)(t, speaks),
-    boxAt,
-    lampAt,
-    emberAt,
-    staticAt,
-    eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
-    eyesAt,
-  };
-}
+export const firstKnockFilm = (script: SceneScript): SceneFilm => ({
+  script,
+  open: (studio) =>
+    openTreehouse(studio, script, {
+      boxNumber: 10,
+      placedAt,
+      poseAt: playedBy(
+        script.name,
+        { voltkit, pyranda, mossloth },
+        speaking(script),
+      ),
+      boxAt,
+      lampAt,
+      emberAt,
+      staticAt,
+      eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
+      eyesAt,
+    }),
+});

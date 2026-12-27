@@ -9,13 +9,15 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
 import { voiceStyleFrom } from "./engine/voice-style";
-import { firstKnock } from "./episodes/ep1/first-knock";
+import { episode1 } from "./episodes/ep1/episode";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
 
 const [work, video, voices] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
-const script = firstKnock(voiceStyleFrom(voices));
+const { script } = episode1(voiceStyleFrom(voices));
+/** The longest an episode may be, in seconds. */
+const LONGEST = 170;
 const BUFFER = 1 << 28;
 let broken = 0;
 function rule(name: string, ok: boolean, measured: string) {
@@ -54,7 +56,8 @@ function checkFile() {
   rule(
     "length",
     Math.abs(seconds - script.seconds) < 0.06 &&
-      Number(v.nb_frames) === script.seconds * FPS,
+      Number(v.nb_frames) === Math.round(script.seconds * FPS) &&
+      seconds <= LONGEST,
     `${seconds} s, ${v.nb_frames} frames`,
   );
   const mb = statSync(video).size / 1e6;
@@ -87,21 +90,28 @@ function checkMusic() {
   // The room's echo of the last note is under the rain in a quarter second.
   for (const [a, b] of quiet) {
     const top = db(loudest(music, a + 0.25, b));
-    rule(`no music ${a} to ${b} s`, top < -70, `loudest ${top.toFixed(0)} dB`);
+    rule(
+      `no music ${a.toFixed(2)} to ${b.toFixed(2)} s`,
+      top < -70,
+      `loudest ${top.toFixed(0)} dB`,
+    );
   }
-  for (const s of script.sounds.filter((s) => s.kind === "box-knock")) {
+  for (const s of script.sounds.filter((s) => s.kind.endsWith("-knock"))) {
     const top = db(loudest(music, s.at - 1, s.at + 1));
     rule(
-      `no music at the knock at ${s.at} s`,
+      `no music at the knock at ${s.at.toFixed(2)} s`,
       top < -90,
       `${top.toFixed(0)} dB`,
     );
   }
 }
 /** Each voice starts when its caption does (two scream as one: the first). */
+const screamsAlone = script.screams.filter(
+  (s, i, all) => !i || s.at - all[i - 1].at > 1,
+);
 function checkVoices() {
   const [voice] = readWav(join(work, "stem-voice.wav"));
-  for (const line of [...script.lines, script.screams[0]]) {
+  for (const line of [...script.lines, ...screamsAlone]) {
     const late = firstOver(voice, line.at - 0.05, 0.02) - line.at;
     rule(
       `"${line.text || line.id}" with its caption`,
@@ -139,20 +149,23 @@ function decode() {
 }
 function checkTogether() {
   const { bright, heard } = decode();
-  const knock = script.sounds.find((s) => s.kind === "box-knock")!.at;
   const out = script.sounds.find((s) => s.kind === "lamp-out")!.at;
+  // The knock that puts the lamp out: the last one before it goes.
+  const knock = script.sounds
+    .filter((s) => s.kind === "box-knock" && s.at < out)
+    .at(-1)!.at;
   const hit = firstOver(heard, knock - 0.3, 0.25);
   rule(
     "the knock is heard on time",
     Math.abs(hit - knock) < 0.03,
-    `${hit.toFixed(3)} s, meant for ${knock} s`,
+    `${hit.toFixed(3)} s, meant for ${knock.toFixed(2)} s`,
   );
   const lit = bright[Math.round(knock * FPS)];
   const dark = bright.findIndex((b, i) => i > knock * FPS && b < lit / 2) / FPS;
   rule(
     "the light goes with its sound",
     Math.abs(dark - out) < 0.12,
-    `half dark at ${dark.toFixed(2)} s, sound at ${out} s`,
+    `half dark at ${dark.toFixed(2)} s, sound at ${out.toFixed(2)} s`,
   );
   // A flash: the whole picture up a tenth and down again (or the reverse).
   const turns: number[] = [];
@@ -179,7 +192,28 @@ function checkTogether() {
   );
 }
 
+/** Captions one at a time, each up long enough to be read twice. */
+function checkCaptions() {
+  /** Letters a viewer reads in a second. */
+  const READS = 22;
+  const lines = [...script.lines].sort((a, b) => a.at - b.at);
+  lines.forEach((line, i) => {
+    const up = line.until - line.at,
+      needs = Math.max(1.5, (2 * line.text.length) / READS);
+    if (up < needs - 0.01)
+      rule(
+        `"${line.text}" can be read twice`,
+        false,
+        `${up.toFixed(1)} s of ${needs.toFixed(1)}`,
+      );
+    if (lines[i + 1] && lines[i + 1].at < line.until - 0.001)
+      rule(`"${line.text}" is alone`, false, "the next one is already up");
+  });
+  rule("captions", true, `${lines.length} looked at`);
+}
+
 checkFile();
+checkCaptions();
 checkLoudness();
 checkMusic();
 checkVoices();

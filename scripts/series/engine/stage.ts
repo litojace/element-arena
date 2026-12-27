@@ -1,39 +1,37 @@
-/** What a scene in the Treehouse hands the film: its script, and where every
- *  body and light is at any moment. An episode writes one of these. */
+/** What a scene hands the film: its script, and the picture of any moment. */
 import type { CharacterId } from "@arena/shared";
+import type { Part } from "../../../apps/client/src/animation/assets";
 import type { FigurePose } from "./figures";
 import type { SceneScript } from "./scene";
+import type { Studio } from "./studio";
 
-/** A figure in the room: its feet, its size, and how it is drawn. */
+/** A figure in a place: its feet, its size, and how it is drawn. */
 export interface Placed {
   id: CharacterId;
   x: number;
   y: number;
-  /** The floor line it is as big as: `heightAt` of it. */
-  depth: number;
+  /** Its height in the place's units: a place says how tall at what depth. */
+  tall: number;
+  /** Turned about its middle, in radians: a tumble. */
+  turn?: number;
   /** Upside down, its feet on what is above. */
   hangs?: boolean;
   /** Wound up in its own tail. */
   wound?: boolean;
-  /** Before the table, or behind it. */
-  before: boolean;
+  /** Before the table (or whatever stands in the middle), or behind it. */
+  before?: boolean;
   /** Its shadow falls at its feet. */
-  shadow: boolean;
+  shadow?: boolean;
+  /** Held against its body, under these parts of it. */
+  holds?: { what: "chestnuts"; x: number; y: number; under: readonly Part[] };
 }
-export interface Stage {
-  script: SceneScript;
-  /** The number chalked on the box. */
-  boxNumber: number;
-  placedAt(t: number): Placed[];
+/** A scene ready to draw: on its own clock, in whichever place it is. */
+export interface ScenePicture {
   poseAt(t: number, id: CharacterId): FigurePose;
-  /** How far the box has jumped, how it tips, how its lid stands up. */
-  boxAt(t: number): { hop: number; tip: number; lid: number };
-  lampAt(t: number): { power: number; swing: number };
-  /** How bright the ember in a wound tail is. */
-  emberAt(t: number): number;
-  /** How bright the static is round whoever hangs from the rafter. */
-  staticAt(t: number): number;
-  /** Whether eyes shine in the dark now, and how each pair does. */
-  eyesShow(t: number): boolean;
-  eyesAt(t: number, id: CharacterId): { alpha: number; rise: number };
+  /** Everything but the words, the cast being posed already. */
+  draw(t: number): void;
+}
+export interface SceneFilm {
+  script: SceneScript;
+  open(studio: Studio): Promise<ScenePicture>;
 }

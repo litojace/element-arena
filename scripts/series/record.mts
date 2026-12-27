@@ -1,5 +1,5 @@
 /**
- * Films the scene frame by frame and joins it with its sound:
+ * Films the episode frame by frame and joins it with its sound:
  *   npx tsx scripts/series/record.mts <work folder> <out.mp4> [babble|words|blend]
  * Frames already in the work folder are kept, so a stopped run goes on where
  * it was; delete the folder's `frames` after changing the picture.
@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
 import { voiceStyleFrom } from "./engine/voice-style";
-import { firstKnock } from "./episodes/ep1/first-knock";
+import { episode1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
@@ -18,7 +18,8 @@ const PAGES = 3;
 const [work, out, voices] = process.argv.slice(2);
 if (!work || !out) throw new Error("Say a work folder and the video to write");
 const style = voiceStyleFrom(voices);
-const { seconds } = firstKnock(style);
+const { script, parts } = episode1(style);
+const { seconds } = script;
 const sound = join(work, "sound.wav");
 if (!existsSync(sound))
   throw new Error(`${sound} is missing: run render-sound.mts ${work} first`);
@@ -28,31 +29,34 @@ mkdirSync(frames, { recursive: true });
 const total = Math.round(seconds * FPS);
 const fileOf = (i: number) => join(frames, `${String(i).padStart(5, "0")}.jpg`);
 
-/** Films from `first` up to `end`, but for what is there already. */
-const film = (first: number, end: number) =>
+/** The film in stretches no page finds long, each inside one scene. */
+const STRETCH = 120;
+const stretches = parts.flatMap(({ start, end }) => {
+  const from = Math.round(start * FPS),
+    to = Math.round(end * FPS),
+    n = Math.ceil((to - from) / STRETCH);
+  return Array.from({ length: n }, (_, i) => ({
+    from: from + i * STRETCH,
+    to: Math.min(to, from + (i + 1) * STRETCH),
+  }));
+});
+/** One page: takes the next stretch nobody has, until none is left. */
+const film = () =>
   withFilmPage(async (page) => {
     const camera = await openFilm(page, style);
-    let last = -2;
-    for (let i = first; i < end; i++) {
-      if (existsSync(fileOf(i))) continue;
-      const shot = await camera.frame(i / FPS, "image/jpeg", last !== i - 1);
-      // Whole or not at all: a run stopped here leaves no half a frame.
-      writeFileSync(`${fileOf(i)}.part`, shot);
-      renameSync(`${fileOf(i)}.part`, fileOf(i));
-      last = i;
+    for (let s = stretches.shift(); s; s = stretches.shift()) {
+      for (let i = s.from; i < s.to; i++) {
+        if (existsSync(fileOf(i))) continue;
+        const shot = await camera.frame(i / FPS, "image/jpeg");
+        // Whole or not at all: a run stopped here leaves no half a frame.
+        writeFileSync(`${fileOf(i)}.part`, shot);
+        renameSync(`${fileOf(i)}.part`, fileOf(i));
+      }
+      console.log(`frames to ${s.to} of ${total}`);
     }
   });
 
-await withServer(() =>
-  Promise.all(
-    Array.from({ length: PAGES }, (_, n) =>
-      film(
-        Math.round((total * n) / PAGES),
-        Math.round((total * (n + 1)) / PAGES),
-      ),
-    ),
-  ),
-);
+await withServer(() => Promise.all(Array.from({ length: PAGES }, film)));
 execFileSync("ffmpeg", [
   ...["-v", "error", "-y"],
   ...["-framerate", String(FPS), "-i", join(frames, "%05d.jpg")],

@@ -58,7 +58,14 @@ export function createLighting() {
       c.globalCompositeOperation = "lighter";
       lookThrough(c, view);
       const m = c.getTransform();
-      c.setTransform(m.a / SMALL, 0, 0, m.d / SMALL, m.e / SMALL, m.f / SMALL);
+      c.setTransform(
+        m.a / SMALL,
+        m.b / SMALL,
+        m.c / SMALL,
+        m.d / SMALL,
+        m.e / SMALL,
+        m.f / SMALL,
+      );
       for (const l of lights) pool(c, l);
       over.save();
       over.setTransform(1, 0, 0, 1, 0, 0);

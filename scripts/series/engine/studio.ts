@@ -1,0 +1,139 @@
+/**
+ * What every scene draws with, whatever its place: the canvas, the cast on
+ * its rigs, the light, and how a figure, a shadow and the box are put down.
+ */
+import type { CharacterId } from "@arena/shared";
+import { paintBox, type Box } from "../props/box";
+import { FRAME } from "./camera";
+import { CELL, CELL_SCALE, createFigures } from "./figures";
+import { createLighting } from "./light";
+import { newCanvas, put } from "./paint";
+import type { Placed } from "./stage";
+
+/** A champion's height in rig units. */
+const RIG_TALL = 85;
+/** The pale rim round eyes in the dark, in cell pixels. */
+const EYE_RIM = 11;
+
+/** How the box stands or flies: `hop` up, tipped, its lid standing open. */
+export interface BoxPose {
+  hop: number;
+  tip: number;
+  lid: number;
+  /** Turned over in the air, in one piece, about its own middle. */
+  turn?: number;
+}
+/** How high the box's middle is over its foot. */
+const BOX_MIDDLE = 35;
+
+export async function createStudio(cast: readonly CharacterId[]) {
+  const figures = await createFigures(cast);
+  const lighting = createLighting();
+  const { canvas, c } = newCanvas(FRAME.width, FRAME.height);
+  const eyeShine = newCanvas(figures.canvas.width, figures.canvas.height);
+  const boxes = new Map<number, Promise<Box>>();
+
+  /** Set units a rig unit, for that figure. */
+  const sizeOf = (p: Placed) => p.tall / RIG_TALL;
+  function drawCell(p: Placed, rise = 0, from = figures.canvas) {
+    const cell = figures.cellOf(p.id),
+      s = sizeOf(p) / CELL_SCALE;
+    c.save();
+    c.translate(p.x, p.y - rise);
+    if (p.turn) {
+      c.translate(0, -p.tall / 2);
+      c.rotate(p.turn);
+      c.translate(0, p.tall / 2);
+    }
+    c.scale(s, p.hangs ? -s : s);
+    c.drawImage(
+      from,
+      cell.x,
+      cell.y,
+      cell.width,
+      cell.height,
+      -CELL.width / 2,
+      -CELL.ground,
+      cell.width,
+      cell.height,
+    );
+    c.restore();
+  }
+  function contactShadow(x: number, y: number, wide: number, dark: number) {
+    c.save();
+    c.translate(x, y);
+    c.scale(1, 0.17);
+    const g = c.createRadialGradient(0, 0, wide * 0.3, 0, 0, wide);
+    g.addColorStop(0, `rgba(24,12,8,${dark})`);
+    g.addColorStop(1, "rgba(24,12,8,0)");
+    c.fillStyle = g;
+    c.fillRect(-wide, -wide, wide * 2, wide * 2);
+    c.restore();
+  }
+  return {
+    canvas,
+    c,
+    figures,
+    lighting,
+    sizeOf,
+    drawCell,
+    contactShadow,
+    /** The box with that number, painted once. */
+    box(number: number) {
+      let box = boxes.get(number);
+      if (!box) boxes.set(number, (box = paintBox(number)));
+      return box;
+    },
+    /** The box, its foot's middle at (x, y). Always drawn at one size. */
+    drawBox(box: Box, x: number, y: number, pose: BoxPose) {
+      c.save();
+      c.translate(x, y - pose.hop);
+      c.translate(0, -BOX_MIDDLE);
+      c.rotate(pose.turn ?? 0);
+      c.translate(0, BOX_MIDDLE);
+      c.rotate(pose.tip);
+      put(c, box.body);
+      c.translate(0, -pose.lid);
+      c.rotate(pose.tip * 0.7);
+      put(c, box.lid);
+      c.restore();
+    },
+    /** A tight shadow right under the box. */
+    boxShadow(x: number, y: number, dark = 0.34, wide = 58) {
+      c.save();
+      c.translate(x + 3, y - 1);
+      c.scale(1, 0.1);
+      c.fillStyle = `rgba(30,14,6,${dark})`;
+      c.beginPath();
+      c.arc(0, 0, wide, 0, 7);
+      c.fill();
+      c.restore();
+    },
+    /**
+     * Eyes that show in the dark: the champions' are dark themselves, so each
+     * gets a pale rim, as a cartoon's do, and a little more light inside.
+     * The cast's canvas holds only eyes from here to the next frame.
+     */
+    litEyes() {
+      figures.drawOnly(["eyes"]);
+      const { canvas: rim, c: r } = eyeShine;
+      r.globalCompositeOperation = "source-over";
+      r.clearRect(0, 0, rim.width, rim.height);
+      for (let i = 0; i < 16; i++) {
+        const turn = (i / 16) * Math.PI * 2;
+        r.drawImage(
+          figures.canvas,
+          Math.cos(turn) * EYE_RIM,
+          Math.sin(turn) * EYE_RIM,
+        );
+      }
+      r.globalCompositeOperation = "source-in";
+      r.fillStyle = "#fff4d6";
+      r.fillRect(0, 0, rim.width, rim.height);
+      r.globalCompositeOperation = "source-over";
+      r.drawImage(figures.canvas, 0, 0);
+      return rim;
+    },
+  };
+}
+export type Studio = Awaited<ReturnType<typeof createStudio>>;

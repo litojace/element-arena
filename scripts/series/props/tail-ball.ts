@@ -120,3 +120,40 @@ function art() {
 
 export const paintTailBall = (): Promise<Picture> =>
   rasterize("tail ball", art(), { x: -72, y: -124, w: 144, h: 132 }, DENSE);
+
+/** Where the fur parts for one eye, and how far it opens. */
+const PEEK = { x: -17, y: -74, rx: 11, ry: 8.6, tilt: 0.16 } as const;
+/**
+ * One eye between two turns of the tail, `open` 0 to 1: it looks at the box,
+ * and blinks now and then. In the ball's own units, over it.
+ */
+export function drawPeek(c: CanvasRenderingContext2D, t: number, open: number) {
+  if (open <= 0.02) return;
+  const blink = Math.max(0, 1 - Math.abs(((t + 1.1) % 3.1) - 0.1) / 0.1);
+  const lid = open * (1 - blink * 0.94);
+  c.save();
+  c.translate(PEEK.x, PEEK.y);
+  c.rotate(PEEK.tilt);
+  c.beginPath();
+  c.ellipse(0, 0, PEEK.rx, PEEK.ry * open, 0, 0, 7);
+  c.fillStyle = "#2b1210";
+  c.fill();
+  c.lineWidth = 2;
+  c.strokeStyle = dark;
+  c.stroke();
+  c.clip();
+  c.beginPath();
+  c.ellipse(-0.6, 0, 7.6, 7.4 * lid, 0, 0, 7);
+  c.fillStyle = "#fffaf0";
+  c.fill();
+  c.clip();
+  c.beginPath();
+  c.ellipse(-2.8 + Math.sin(t * 0.9) * 0.7, 0.6, 5, 6, 0, 0, 7);
+  c.fillStyle = "#2a1512";
+  c.fill();
+  c.beginPath();
+  c.arc(-4.6 + Math.sin(t * 0.9) * 0.7, -1.8, 1.7, 0, 7);
+  c.fillStyle = "#fff";
+  c.fill();
+  c.restore();
+}
