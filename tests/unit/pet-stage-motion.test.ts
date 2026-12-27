@@ -25,10 +25,16 @@ const pet = (skin: string) => {
 const FRAME_MS = 16;
 const setup = (first: ReturnType<typeof pet> | null) => {
   /** `frames`: how late each next frame comes (ms), then FRAME_MS. */
-  const state = { still: false, pet: first, frames: [] as number[] };
+  const state = {
+    still: false,
+    painting: false,
+    pet: first,
+    frames: [] as number[],
+  };
   const fidget = createPetFidget({
     pet: () => state.pet,
     still: () => state.still,
+    painting: () => state.painting,
     setTimeout: (run, ms) => setTimeout(run, ms),
     clearTimeout: (handle) =>
       clearTimeout(handle as ReturnType<typeof setTimeout>),
@@ -97,6 +103,27 @@ describe("the Shop pet's fidgets", () => {
     fidget.sync();
     vi.advanceTimersByTime(FIDGET_EVERY_MS * 3);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("stands still while its parts are painted, then fidgets at once", () => {
+    const a = pet("pet-sproutling-worldseed");
+    const { state, fidget } = setup(a);
+    state.painting = true;
+    fidget.sync();
+    // (Longer than a fidget's own clock: a slow phone.)
+    vi.advanceTimersByTime(FIDGET_EVERY_MS + 1000);
+    expect(a.names.has(FIDGET_CLASS)).toBe(false);
+    state.painting = false;
+    fidget.painted();
+    vi.advanceTimersByTime(FRAME_MS);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
+    // Whole, then its clock goes on as ever.
+    vi.advanceTimersByTime(FIDGET_MS - 1);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(a.names.has(FIDGET_CLASS)).toBe(false);
+    vi.advanceTimersByTime(FIDGET_EVERY_MS - FIDGET_MS + FRAME_MS);
+    expect(a.names.has(FIDGET_CLASS)).toBe(true);
   });
 
   it("stays still while nothing should move, then wakes", () => {

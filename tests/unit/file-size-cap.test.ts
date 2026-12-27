@@ -16,7 +16,8 @@ const CAPS: Record<string, number> = {
   // its size then plus 200, until later steps split it along its jobs.
   // Less A1 (726: the event effects to scene-events.ts, main.ts's bound
   // helpers to scene-deps.ts) and A2 (90: the court's blocks to
-  // court-blocks.ts).
+  // court-blocks.ts). A3 (65: where everyone is drawn, to drawn-places.ts)
+  // went to room for the knockout finishes and the story's last chapters.
   "apps/client/src/battle/arena-scene.ts": 3_670,
   "apps/server/src/server.ts": 3_522, // 5,907 less S4 (34), S7a (243), S7b (279), S7c (399), S7d-1 (164), S7d-2 (121), S7d-3 (230), S7d-4a (219), S7d-4b (401), S7d-5 (175), S7d-6 (120)
   "packages/shared/src/index.ts": 4_208, // 5,757 less T1 (1,549)

@@ -303,6 +303,19 @@ describe("a boss's own moments", () => {
       moments.follow(at(1.2, 2, {}, { staggerUntil: 5 }), boss(55), 1.2, life),
     ).toHaveLength(3);
   });
+  // It is let out, or steps into the light: never beaten down.
+  it("sees no fall when a story Keeper's phase is won", () => {
+    const moments = new Moments(),
+      story = { holding: true, tries: 1 };
+    moments.follow(at(1, 3, {}, { story }), boss(40), 1, life);
+    const won = at(
+      1.03,
+      3,
+      { phase: "finished" },
+      { story, result: "victory" },
+    );
+    expect(moments.follow(won, boss(40), 1.03, life)).toEqual([]);
+  });
   it("lets go of a new chapter when it falls in the middle of it", () => {
     const moments = new Moments();
     moments.follow(at(30, 2), boss(5), 1, life);

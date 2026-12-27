@@ -7,6 +7,7 @@ import {
   snap,
   exposeBattleGame,
 } from "./helpers";
+import { cameraAtRest } from "./camera-rest";
 
 // Ascendant Snoozaku (the Spire's fortieth floor, Somnara's id) in the real
 // raid scene, on phones first: its two new attacks must be readable and
@@ -235,6 +236,9 @@ for (const s of SIZES)
         [1180, 420],
       ]);
       await frames(page);
+      // The cast pulls the camera out over its next frames: a slow renderer
+      // draws too few here, and the rings measure where they only pass by.
+      await cameraAtRest(page, "__battle");
       const panel = page.locator("#raid-dream-panel");
       await expect(panel).toBeVisible();
       await expect(panel).toContainText("Awake pad");

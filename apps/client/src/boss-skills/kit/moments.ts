@@ -1,6 +1,7 @@
 // What happens to a boss itself, read from the fight: it takes a hit, loses
 // its footing, starts a new chapter, or is beaten.
 import type { Fighter, Snapshot } from "@arena/shared";
+import { keeperHolding } from "../../story/keeper-phase";
 import { clamp, smooth } from "./motion";
 
 export type MomentKind = "chapter" | "hurt" | "stagger" | "beaten";
@@ -41,9 +42,11 @@ export class Moments {
     life: Record<MomentKind, number>,
   ): readonly Moment[] {
     const r = state.raid!,
+      // (A story's Keeper is never beaten down: its phase is won.)
+      fallen = r.result === "victory" && !keeperHolding(r),
       now = {
         phase: r.phase,
-        hp: r.result === "victory" ? 0 : Math.max(0, boss.hp),
+        hp: fallen ? 0 : Math.max(0, boss.hp),
         staggered: r.staggerUntil > state.time,
       };
     if (r.seed !== this.raid) {

@@ -153,9 +153,8 @@ describe("the pictures", () => {
     const src = new URL("../../apps/client/src/", import.meta.url).pathname;
     const loads = readdirSync(src, { recursive: true })
       .map(String)
-      .filter(
-        (f) => f.endsWith(".ts") && !f.startsWith("story/stickers/paint/"),
-      )
+      // The story's painters share its figures; only the scripts run them.
+      .filter((f) => f.endsWith(".ts") && !/^story\/.*\/paint\//.test(f))
       .filter((f) => {
         const text = readFileSync(src + f, "utf8");
         return (
