@@ -204,6 +204,8 @@ const lines: Lines<typeof storyC2> = {
     "Mossloth가 대련에 늦었어요. 아주 많이요. 나갈 수 있게 도와줘요.",
   "story.why.c2-t5": "Tidefin이 갇혔어요. 그쪽으로 날아가는 거품을 터뜨려요.",
   "story.why.c2-t8": "왕은 모두 나가래요. 남아서 무슨 일인지 알아봐요.",
+  "story.ch2.twin.tidefin": "이번엔 진짜 친척이네요.",
+  "story.ch2.twin.glacelle": "서리 예쁘네요. 낯익어요.",
   "story.sofar.c2.one":
     "Tidelotl은 다들 떠날까 봐 물로 먼저 내쫓았어요. 우리는 남았어요.",
   "story.sofar.c2.two":

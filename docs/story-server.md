@@ -219,8 +219,9 @@ for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
 
 A player who walks in as the very champion they meet there also hears that
-champion's twin line (`TWIN_LINES`, the same file), after the opening or
-alone, once as well.
+champion's twin line (`TWIN_LINES`, the same file), once as well: alone, or
+after the opening (before its last line, where the player's reply answers
+that one).
 
 ### Someone to keep alive
 
