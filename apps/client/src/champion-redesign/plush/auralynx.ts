@@ -244,6 +244,7 @@ const tail = (k: Kit, t: Tones) =>
   );
 
 export const auralynxPolished: Redesign = {
+  overBrow: "side",
   palette: {
     light: "#e9eeff",
     mid: "#86a4ff",

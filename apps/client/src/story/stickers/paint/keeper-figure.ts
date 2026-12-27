@@ -4,6 +4,7 @@
  * head and body set by the sticker instead of by an attack. Only the painting
  * script runs this (scripts/sticker-paint/): the game ships the pictures.
  */
+import { isStoryFace } from "../../../boss-redesign/cragmuff/story-face";
 import { canvas2d } from "../../../app/canvas2d";
 import {
   cragmuffPlacements,
@@ -149,8 +150,9 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
       );
       return [...images, ...glows].filter(({ piece }) => !NO_HORN.test(piece));
     },
-    // As a comic draws him, not the raid's soft page.
-    pieces: () => grumblecrag.pieces("story"),
+    // As a comic draws him, not the raid's soft page, with the raid's faces.
+    pieces: () =>
+      grumblecrag.pieces("story").filter(({ name }) => !isStoryFace(name)),
   },
   tidewyrm: {
     // On the sand, not in the water: no waterline cuts it.

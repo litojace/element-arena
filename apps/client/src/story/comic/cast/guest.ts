@@ -9,7 +9,8 @@
  */
 import type Phaser from "phaser";
 import type { AnimationState } from "../../../animation/controller";
-import type { Mood } from "../../../creature-design";
+import type { Gaze } from "../../../art/story-faces";
+import type { AnyMood } from "../../../creature-design";
 import type { MessageKey } from "../../../i18n";
 import type { PoseOrder } from "../comic-actors";
 import type { Room } from "../still-sheet";
@@ -23,7 +24,9 @@ export interface RigFrame {
   /** Rig units a second, 0 standing. */
   speed: number;
   /** Its face, or undefined for the one its move brings. */
-  mood: Mood | undefined;
+  mood: AnyMood | undefined;
+  /** Where its eyes look on the reader's screen, if not where its face does. */
+  gaze?: Gaze;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
   /** How far into its panel, ms; none in a still, which shows the end. */

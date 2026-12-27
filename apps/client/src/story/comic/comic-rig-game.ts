@@ -482,6 +482,7 @@ export class ComicRigGame {
           held: f.held,
           speed: f.speed,
           mood: f.mood,
+          gaze: f.gaze,
           crest: f.crest,
           ms,
           wide,

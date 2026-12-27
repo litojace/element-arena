@@ -2,6 +2,7 @@
  * Chapter 2 before its fifth stage (T5): two Echoes on the marsh path, and
  * the first time Tidefin asks anybody for anything.
  */
+import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, PictureProp } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
@@ -84,12 +85,12 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         props: [blown(57, 33, 15, 300), blown(63, 24, 12, 2400)],
         actors: [
           ...IN_THE_WAY,
-          ...ON_THE_PATH,
+          ...wearing(ON_THE_PATH, { glacelle: { mood: "determined" } }),
           {
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "normal",
+            moods: [{ at: 1100, mood: "listening" }],
             has: ORDER_ON_CHEST,
             spot: { x: 42, bottom: ROW.marsh, height: 35 },
           },
@@ -137,7 +138,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
         props: [blown(57, 24, 22, 1500)],
         actors: [
           ...IN_THE_WAY,
-          ...ON_THE_PATH,
+          ...wearing(ON_THE_PATH, { glacelle: { mood: "normal" } }),
           {
             // From where it stood a page ago.
             who: "tidefin",
@@ -201,6 +202,7 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             pose: "idle",
             facing: "right",
             tag: true,
+            moods: [{ at: 1500, mood: "worried" }],
             spot: { x: 14, bottom: ROW.marsh, height: 33 },
           },
           {
@@ -214,9 +216,13 @@ export const CHAPTER_2_STUCK = chapter2("stuck", { before: "c2-t5" }, [
             who: "tidefin",
             pose: "idle",
             facing: "right",
-            mood: "focus",
             turns: [{ at: 1500, facing: "left" }],
-            moods: [{ at: 1500, mood: "hurt" }],
+            mood: "determined",
+            moods: [
+              { at: 1500, mood: "surprised" },
+              { at: 2000, mood: "ashamed" },
+            ],
+            gazes: [{ at: 2000, gaze: "left" }],
             has: ORDER_ON_CHEST,
             begins: { x: DRIFT.x, up: -DRIFT.y },
             legs: [{ at: DRIFT.at, ms: DRIFT.ms, to: { x: 0, up: 0 } }],

@@ -10,25 +10,32 @@
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
  * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question, whose own page the first never shows; FFMPEG=<path>.
+ * each question, whose own page the first never shows; MOTION=reduced films
+ * it as Reduce motion shows it; FFMPEG=<path>.
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
  * exactly what a phone at 30 fps shows. The sounds are those the comic
  * asked for, at their moments, through the game's effects bus rendered
  * offline (page-side.ts). LINGER=quiet:4,bottle:5 stays that many seconds
- * longer on those pages (by id), so their place is heard on its own. A comic's song isn't in the clip.
+ * longer on those pages (by id), so their place is heard on its own. A
+ * comic's song isn't in the clip.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { openLobby, skipTour } from "../../tests/visual/helpers";
+import {
+  call,
+  FPS,
+  openAsAPhone,
+  openStepped,
+  pressAuto,
+  step,
+  STEP,
+} from "./stepped";
 
-const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const PAGE_SIDE = `/@fs${ROOT}/scripts/comic-clip/page-side.ts`;
 const COMICS = (process.env.COMICS ?? "").split(",").filter(Boolean);
 const LANGS = (process.env.LANGS ?? "en").split(",");
 const [WIDTH, HEIGHT] = (process.env.SIZE ?? "844x390").split("x").map(Number);
@@ -37,8 +44,8 @@ const STRIP =
   Number(process.env.STRIP ?? 0) === 1 ? 0.2 : Number(process.env.STRIP ?? 0);
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
-const FPS = 30;
-const STEP = 1000 / FPS;
+/** Settings → Reduce motion, on. */
+const REDUCED = process.env.MOTION === "reduced";
 /** Which answer it picks, from 1. */
 const REPLY = Number(process.env.REPLY ?? 1);
 /** A comic longer than this is stuck. */
@@ -61,46 +68,8 @@ const LINGER = new Map(
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
-const call = (page: Page, name: string, arg: unknown) =>
-  page.evaluate(
-    async ({ from, name, arg }) =>
-      (await import(/* @vite-ignore */ from))[name](arg),
-    { from: PAGE_SIDE, name, arg },
-  );
-
 const ffmpeg = (...args: string[]) =>
   execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
-
-/**
- * Step the page past frame `frame`. Playwright's clock takes whole
- * milliseconds and rounds up, so each step is a whole number that keeps to
- * the frames' own times: 33.3 ms at every step ran the sound 2% slow.
- */
-async function step(page: Page, frame: number) {
-  const ms = Math.round((frame + 1) * STEP) - Math.round(frame * STEP);
-  await page.clock.runFor(ms);
-  await call(page, "stepAnimations", ms);
-}
-
-/** Auto, on or off: off, the page stays; on, it is read from there. */
-const pressAuto = (page: Page) =>
-  page.locator(".sc-auto").evaluate((b: HTMLElement) => b.click());
-
-/** The comic open at its first frame, on the stepped clock. */
-async function openStepped(page: Page, id: string) {
-  await call(page, "openFilmed", id);
-  const comic = page.locator(".story-comic");
-  await expect
-    .poll(
-      async () => {
-        await page.clock.runFor(STEP);
-        return comic.count();
-      },
-      { timeout: 60_000, intervals: [20] },
-    )
-    .toBe(1);
-  await pressAuto(page);
-}
 
 function encodeClip(
   frames: string,
@@ -129,24 +98,13 @@ const encodeStrip = (frames: string, file: string) =>
 for (const id of COMICS)
   for (const lang of LANGS)
     test(`${id} in ${lang}`, async ({ browser }) => {
-      const phone = WIDTH < 1000;
-      const context = await browser.newContext({
-        viewport: { width: WIDTH, height: HEIGHT },
-        isMobile: phone,
-        hasTouch: phone,
-        deviceScaleFactor: STRIP ? 1 : 2,
-      });
-      const page = await context.newPage();
-      page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
-      await skipTour(page);
-      await page.addInitScript(
-        (l) => localStorage.setItem("ea-locale", l),
+      const { context, page } = await openAsAPhone(browser, {
+        size: { width: WIDTH, height: HEIGHT },
         lang,
-      );
-      await page.clock.install();
-      await openLobby(page);
-      await page.evaluate(() => document.fonts.ready);
-      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+        scale: STRIP ? 1 : 2,
+        reduced: REDUCED,
+      });
+      page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
       await openStepped(page, id);
 
       const from = await page.evaluate(() => performance.now());
@@ -203,7 +161,7 @@ for (const id of COMICS)
       mkdirSync(OUT, { recursive: true });
       const name = join(
         OUT,
-        `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}`,
+        `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}${REDUCED ? "-reduced" : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {
