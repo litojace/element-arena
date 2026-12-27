@@ -1,0 +1,237 @@
+{
+  "seed": 102131,
+  "from": 170.31,
+  "till": 191.4,
+  "open": {
+    "match": {
+      "t": 170310,
+      "ball": {
+        "x": 2172.7821600060875,
+        "y": 785.0576693264953,
+        "z": 1.723953488372093,
+        "vx": 562.0872265067856,
+        "vy": 194.59141250536814,
+        "vz": 172.3953488372093,
+        "lock": 0
+      },
+      "bots": [
+        {
+          "key": "bot:1:0",
+          "id": 1,
+          "side": 0,
+          "keeper": false,
+          "body": {
+            "x": 2132.2837580449773,
+            "y": 765.9426536906336,
+            "z": 0,
+            "air": 0,
+            "airDur": 0,
+            "airH": 0,
+            "dash": 0,
+            "dashCd": 0,
+            "dashX": 1,
+            "dashY": 0,
+            "stun": 0,
+            "stumbled": false,
+            "face": 1,
+            "lastX": 0.3975862612204108,
+            "lastY": 0.19580076783046632,
+            "boost": 0,
+            "vx": 95.4207026928998,
+            "vy": 46.99218427931555,
+            "speed": 106.36435439444891
+          },
+          "stick": {
+            "x": 0.3975862612204108,
+            "y": 0.19580076783046632
+          },
+          "aim": {
+            "x": 0.9668830887703034,
+            "y": 0.25521969487090446
+          },
+          "rest": 1.19,
+          "job": 1,
+          "kept": 0,
+          "profile": {
+            "id": 1,
+            "name": "Striker",
+            "title": null,
+            "titleColor": null,
+            "level": null,
+            "character": "voltkit",
+            "skin": null,
+            "bot": true,
+            "kit": {
+              "side": 0,
+              "number": 9
+            }
+          }
+        },
+        {
+          "key": "bot:1:1",
+          "id": 2,
+          "side": 0,
+          "keeper": true,
+          "body": {
+            "x": 2021.031766255483,
+            "y": 833.4521455399309,
+            "z": 0,
+            "air": 0,
+            "airDur": 0,
+            "airH": 0,
+            "dash": 0,
+            "dashCd": 0,
+            "dashX": 1,
+            "dashY": 0,
+            "stun": 0,
+            "stumbled": false,
+            "face": 1,
+            "lastX": -0.04803923048060673,
+            "lastY": 0.18662708840764256,
+            "boost": 0,
+            "vx": -11.529415315339975,
+            "vy": 44.7905012178353,
+            "speed": 46.25058288128379
+          },
+          "stick": {
+            "x": -0.04803923048060673,
+            "y": 0.18662708840764256
+          },
+          "aim": {
+            "x": 0.9668830887703034,
+            "y": 0.25521969487090446
+          },
+          "rest": 0,
+          "job": 0,
+          "kept": 0,
+          "profile": {
+            "id": 2,
+            "name": "Captain",
+            "title": null,
+            "titleColor": null,
+            "level": null,
+            "character": "cindrake",
+            "skin": null,
+            "bot": true,
+            "kit": {
+              "side": 0,
+              "number": 1
+            }
+          }
+        },
+        {
+          "key": "bot:1:2",
+          "id": 3,
+          "side": 1,
+          "keeper": false,
+          "body": {
+            "x": 2200.0480453052414,
+            "y": 732.5311605738794,
+            "z": 0,
+            "air": 0,
+            "airDur": 0,
+            "airH": 0,
+            "dash": 0,
+            "dashCd": 0,
+            "dashX": 1,
+            "dashY": 0,
+            "stun": 0,
+            "stumbled": false,
+            "face": 1,
+            "lastX": 0.2528824721849874,
+            "lastY": 0.29866464385420455,
+            "boost": 0,
+            "vx": 60.691793324394894,
+            "vy": 71.67951452501029,
+            "speed": 93.92255628693367
+          },
+          "stick": {
+            "x": 0.2528824721849874,
+            "y": 0.29866464385420455
+          },
+          "aim": {
+            "x": 0.23005759848644336,
+            "y": 0.9731770144113815
+          },
+          "rest": 0.7899999999999996,
+          "job": 1,
+          "kept": 0,
+          "profile": {
+            "id": 3,
+            "name": "Winger",
+            "title": null,
+            "titleColor": null,
+            "level": null,
+            "character": "tidefin",
+            "skin": null,
+            "bot": true,
+            "kit": {
+              "side": 1,
+              "number": 7
+            }
+          }
+        },
+        {
+          "key": "bot:1:3",
+          "id": 4,
+          "side": 1,
+          "keeper": true,
+          "body": {
+            "x": 2543.928345207927,
+            "y": 861.8413901735735,
+            "z": 0,
+            "air": 0,
+            "airDur": 0,
+            "airH": 0,
+            "dash": 0,
+            "dashCd": 0,
+            "dashX": 1,
+            "dashY": 0,
+            "stun": 0,
+            "stumbled": false,
+            "face": 1,
+            "lastX": 0.0007531284452094647,
+            "lastY": -0.09292752434686553,
+            "boost": 0,
+            "vx": 0,
+            "vy": 0,
+            "speed": 0
+          },
+          "stick": {
+            "x": 0,
+            "y": 0
+          },
+          "aim": {
+            "x": 0.23005759848644336,
+            "y": 0.9731770144113815
+          },
+          "rest": 0,
+          "job": 0,
+          "kept": 0,
+          "profile": {
+            "id": 4,
+            "name": "Goalie",
+            "title": null,
+            "titleColor": null,
+            "level": null,
+            "character": "duskveil",
+            "skin": null,
+            "bot": true,
+            "kit": {
+              "side": 1,
+              "number": 1
+            }
+          }
+        }
+      ],
+      "last": 1,
+      "shy": {
+        "id": 1,
+        "left": 240
+      },
+      "think": 40,
+      "shots": 300571
+    },
+    "score": [1, 1]
+  }
+}
