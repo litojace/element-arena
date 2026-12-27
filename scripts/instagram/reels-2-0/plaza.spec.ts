@@ -49,12 +49,12 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       };
       const hold = async (f: number) => {
         const till = scene.heldTill ?? -3;
+        if (f === till) await told(true);
         if (!scene.ball || f > till) return;
         const { waits } = scene;
-        await layTheBall(
-          page,
-          waits && f < till ? { ...scene, ball: waits, roll: [0, 0] } : scene,
-        );
+        if (waits && f < till)
+          await layTheBall(page, { ...scene, ball: waits, roll: [0, 0] }, true);
+        else await layTheBall(page, scene);
       };
       const told = (on: boolean) =>
         page.evaluate((on) => ((window as any).__quiet = !on), on);
@@ -64,7 +64,6 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         // film, so the picture has settled on it: the page glides the ball
         // and the bots to where they are told to be.
         await hold(f);
-        if (f === -3) await told(true);
         await live(f);
         await step(page);
       }

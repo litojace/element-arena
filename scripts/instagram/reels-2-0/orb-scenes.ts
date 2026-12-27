@@ -175,7 +175,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
     },
     people: [
       {
-        id: "Zap",
+        id: "Mystowl",
         character: "mystowl",
         from: [2013, 981],
         deeds: [
@@ -197,8 +197,8 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       },
     ],
   },
-  // Fed up, it walks home without looking, the game left behind; at 2.9 s it
-  // is where "orb-home" starts, alone in the same close picture, and the two
+  // Fed up, it walks home without looking, the game left behind; it ends
+  // where "orb-home" starts, alone in the same close picture, and the two
   // are cut as one (tools/orb-walk-search.ts).
   "orb-walk": {
     seconds: 3.4,
@@ -206,24 +206,24 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2469, 673],
-    roll: [-11, -38],
+    ball: [2529, 766],
+    roll: [-2, -46],
     score: [0, 0],
     bots: {
       keeper0: [2016, 943],
-      field0: [2455, 779],
-      keeper1: [2544, 857],
-      field1: [2524, 884],
+      field0: [2514, 798],
+      keeper1: [2544, 946],
+      field1: [2547, 941],
     },
     look: {
       watchedFrom: [1790 + 430, 900],
-      moves: [{ at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 }],
+      moves: [{ at: -2, on: ["Mystowl"], off: [0, 0], zoom: 1.35 }],
     },
     people: [
       {
-        id: "Zap",
+        id: "Mystowl",
         character: "mystowl",
-        from: [2465, 941],
+        from: [2485, 897],
         deeds: [
           {
             at: -0.1,
@@ -231,54 +231,54 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
               go: 0,
               pace: 0.5,
               shots: [{ aim: [1950, 900], carry: 99 }],
-              trudge: { to: [1990, 852], pace: 0.46 },
+              trudge: { to: [2052, 889], pace: 0.47 },
             },
           },
         ],
       },
     ],
   },
-  // And a ball booted out of the other end hits it in the back (0.3 s) and
-  // rolls in off it (1.1 s): its own goal by the pitch's rules, in the net it
-  // saved. 20 of 24 nudges.
+  // The picture draws back as a red field bot boots it long (0.6 s); it hits
+  // them square in the back (1.3 s) and trickles into the net they saved
+  // (2 s): their goal by the pitch's rules. 19 of 24 nudges.
   "orb-home": {
-    seconds: 6.6,
+    seconds: 7.6,
     warm: 2,
     tod: 0.42,
     seed: 3,
     pitch: true,
     bubbles: true,
-    // It comes from behind them, from out of the picture on the right.
-    heldTill: 2,
-    waits: [2560, 903],
-    ball: [2346, 901],
-    roll: [-591, 5],
+    heldTill: 14,
+    // At the feet of who kicks it.
+    waits: [2441, 789],
+    ball: [2455, 785],
+    roll: [-577, 164],
     score: [0, 0],
     bots: {
-      keeper0: [2016, 943],
-      field0: [2410, 1109],
-      keeper1: [2544, 873],
-      field1: [2453, 1072],
+      keeper0: [2062, 688],
+      field0: [2476, 1021],
+      keeper1: [2544, 862],
+      field1: [2497, 781],
     },
     look: {
       watchedFrom: [1790 + 430, 900],
       moves: [
-        { at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 },
-        // Out, to see where the ball goes; in again on whoever scored.
-        { at: 0.4, on: [2085, 885], zoom: 0.95 },
-        // Up to the board as it counts, then in on whoever scored.
-        { at: 1.3, on: [2165, 790], zoom: 0.86 },
-        { at: 3.1, on: [2095, 900], zoom: 1.35 },
+        { at: -2, on: ["Mystowl"], off: [0, 0], zoom: 1.35 },
+        // Out, to see who kicks it; with it; up to the board; in on them.
+        { at: 0.02, on: [2275, 850], zoom: 0.74 },
+        { at: 0.85, on: [2105, 880], zoom: 1 },
+        { at: 2.25, on: [2212, 790], zoom: 0.8 },
+        { at: 4.5, on: [2095, 905], zoom: 1.35 },
       ],
-      // On from the walk's frame 81, at its speed.
-      enters: { at: [2204.7, 892.2], speed: [-108.5, -20.3] },
+      // On from the walk's frame 57, at its speed (tools/orb-walk-search.ts).
+      enters: { at: [2304.6, 893.7], speed: [-112.7, -2.1] },
     },
     people: [
       {
-        id: "Zap",
+        id: "Mystowl",
         character: "mystowl",
-        // On their way since 5 frames before the ball: at [2155, 883] by then.
-        from: [2173.1, 886.4],
+        // At [2207, 892] as the ball is kicked.
+        from: [2270.8, 893.2],
         deeds: [
           {
             at: -0.1,
@@ -286,13 +286,12 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
               go: 0,
               pace: 0.5,
               shots: [{ aim: [1950, 900], carry: 99 }],
-              trudge: { to: [1990, 852], pace: 0.46 },
+              trudge: { to: [2052, 889], pace: 0.47 },
             },
           },
-          // It stops, turns to us, and only then gets it.
-          { at: 1.5, walk: [2098, 935] },
-          { at: 3.5, jump: true },
-          { at: 4.2, emote: "💃" },
+          { at: 2.5, walk: [2108, 930] },
+          { at: 5.1, jump: true },
+          { at: 5.7, emote: "💃" },
         ],
       },
     ],

@@ -306,10 +306,15 @@ export async function stopTheClock(page: Page, scene: PlazaScene) {
  * page waited for everybody's legs the pitch's bots played on and kicked it
  * off its spot.
  */
-export async function layTheBall(page: Page, scene: PlazaScene) {
+export async function layTheBall(
+  page: Page,
+  scene: PlazaScene,
+  /** Nobody shoots it yet (scene.waits). */
+  waits = false,
+) {
   if (!scene.ball) return;
   await page.evaluate(
-    ({ ball, roll, bots, score }) => {
+    ({ ball, roll, bots, score, rest }) => {
       for (const copy of (window as any).__plazaWorld.copies.values()) {
         if (score && copy.pitch)
           [copy.pitch.score[0], copy.pitch.score[1]] = score;
@@ -345,7 +350,7 @@ export async function layTheBall(page: Page, scene: PlazaScene) {
           Object.assign(bot, {
             stick: { x: 0, y: 0 },
             aim: { x: bot.side === 0 ? 1 : -1, y: 0 },
-            rest: 0,
+            rest,
             job: 0,
             kept: 0,
           });
@@ -355,6 +360,9 @@ export async function layTheBall(page: Page, scene: PlazaScene) {
           y: ball[1],
           vx: roll[0],
           vy: roll[1],
+          // (A bot beside a held ball boots it up a little every frame.)
+          z: 0,
+          vz: 0,
           lock: 0,
         });
         Object.assign(match, { last: null, shy: null, think: 0, shots: 0 });
@@ -365,6 +373,7 @@ export async function layTheBall(page: Page, scene: PlazaScene) {
       roll: scene.roll ?? [0, 0],
       bots: scene.bots ?? {},
       score: scene.score,
+      rest: waits ? 9 : 0,
     },
   );
 }

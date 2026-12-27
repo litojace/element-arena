@@ -204,32 +204,35 @@ const TALES: Record<string, Tale> = {
     },
   },
   home: {
-    seconds: 4,
-    // Booted out by the keeper at the other end as the take opens (at a
-    // bot's own speed): about a second in the air, seen by us, not by them.
+    seconds: 5.5,
+    // A field bot of the red side boots it long, in plain sight; it hits
+    // them square in the back, and trickles in with nobody in front.
     make() {
-      const from: P = [r(2100, 2260), r(840, 960)],
-        low = from[1] > 900,
-        to: P = [1990, low ? r(915, 948) : r(852, 885)],
-        pace = r(38, 56) / 100,
-        ball: P = [r(2450, 2530), r(840, 960)],
-        // Where they will be, and past that side of them it has to brush.
-        gone = (0.85 * 210 * pace) / near(from, to),
-        at: P = [
-          from[0] + (to[0] - from[0]) * gone,
-          from[1] + (to[1] - from[1]) * gone + (low ? -1 : 1) * r(14, 36),
+      const y = r(846, 892),
+        to: P = [r(2030, 2080), y + r(-8, 8)],
+        pace = r(38, 50) / 100,
+        meet = to[0] + r(8, 70),
+        ball: P = [r(2380, 2500), y + r(-110, 110)],
+        flight = r(80, 130) / 100,
+        from: P = [
+          Math.round(meet + 210 * pace * flight),
+          Math.round(y + r(-6, 6)),
         ],
-        k = 600 / near(ball, at);
+        at: P = [
+          meet - 200,
+          y + (y - ball[1]) * (200 / (ball[0] - meet)) + r(-10, 10),
+        ],
+        k = r(560, 600) / near(ball, at);
       return {
         ball,
         roll: [
           Math.round((at[0] - ball[0]) * k),
           Math.round((at[1] - ball[1]) * k),
         ],
-        keeper0: [2016, low ? r(853, 870) : r(930, 947)],
-        field0: [r(2250, 2480), rnd() < 0.5 ? r(690, 790) : r(1010, 1110)],
-        keeper1: [ball[0] + r(30, 40), ball[1]],
-        field1: [r(2300, 2480), rnd() < 0.5 ? r(690, 790) : r(1010, 1110)],
+        keeper0: [r(2010, 2140), r(680, 740)],
+        field0: [r(2300, 2520), r(1020, 1110)],
+        keeper1: [2544, r(853, 947)],
+        field1: [ball[0] + r(36, 44), ball[1] + r(-4, 4)],
         from,
         go: 0,
         pace: 0.5,
@@ -240,25 +243,31 @@ const TALES: Record<string, Tale> = {
     judge(_, p) {
       if (p.goal !== 1) return "no goal";
       if (!p.mine) return "not theirs";
-      const i = p.had.findIndex(([w]) => w === 1),
-        [, at, speed] = p.had[i] ?? [0, 0, 0];
-      if (at < 0.5 || at > 1.8) return "when";
-      if (speed < 200) return "no bump";
+      const i = p.had.findIndex(([w]) => w === 1);
+      if (i < 0) return "in at once";
+      const [, at, speed] = p.had[i];
+      if (at < 0.7) return "when";
+      if (speed < 220) return "no bump";
       const f = p.frames.filter((f) => f.t <= at).at(-1)!;
-      if (f.ball[0] < f.me[0] + 15) return "not in the back";
-      if (p.t - at > 2.8) return "carries it in";
-      // The picture is theirs and the ball's: no bot beside them.
-      for (const g of p.frames)
-        if (
-          g.t < at + 0.2 &&
-          g.bots.some((b, n) => near(b, g.me) < (n === 0 ? 42 : 75))
-        )
-          return "crowded";
+      if (Math.abs(f.ball[1] - f.me[1]) > 20 || f.ball[0] < f.me[0] + 28)
+        return "not square";
+      if (p.t - at < 0.4 || p.t - at > 2.8) return "trickle";
       if (p.had.length > i + 1) return "others too";
-      if (flicks(p, p.t) < 0.3) return "flicks";
-      // Best with their own keeper out of the picture's middle.
-      const clear = Math.min(...p.frames.map((g) => near(g.bots[0], g.me)));
-      return { at: [at, speed, p.t, clear], worth: clear };
+      // The floodlight's head hides the goal line from about y 940 down.
+      if (p.frames.at(-1)!.ball[1] > 922) return "behind the lamp";
+      for (const g of p.frames) {
+        const [b] = g.bots;
+        // The keeper is off them, and never drawn over them or the ball.
+        for (const q of [g.me, g.ball])
+          if (
+            near(b, q) < 62 ||
+            (b[1] > q[1] && b[1] < q[1] + 95 && Math.abs(b[0] - q[0]) < 50)
+          )
+            return "keeper";
+        if (g.t > at - 0.4 && g.bots.slice(1).some((q) => near(q, g.me) < 130))
+          return "crowded";
+      }
+      return { at: [at, speed, p.t, f.ball[1] - f.me[1]], worth: at };
     },
   },
 };
