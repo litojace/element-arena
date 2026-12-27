@@ -8,7 +8,9 @@
  * cover's: docs/ui-themes.md): as the glint on PLAY (glint.ts) a timer puts
  * FIDGET_CLASS on the pet for one fidget and takes it off, so between
  * fidgets nothing on the stage animates and a still screen can rest. It
- * waits while the page is hidden, with Reduce motion and on Low graphics.
+ * waits while the page is hidden, with Reduce motion and on Low graphics,
+ * and while the pet's moving parts are painted (pet-stage-rig.ts): the svg
+ * stands still until they take its place, so nothing jumps as they do.
  */
 
 /** On the pet's svg for one fidget; the look animates it. */
@@ -28,6 +30,8 @@ interface FidgetEnv {
   pet: () => FidgetTarget | null;
   /** Nothing should move now: hidden page, Reduce motion, Low graphics. */
   still: () => boolean;
+  /** Its moving parts are being painted: it fidgets once they are there. */
+  painting: () => boolean;
   setTimeout: (run: () => void, ms: number) => unknown;
   clearTimeout: (handle: unknown) => void;
   /** The next frame (a class taken off and put back restarts its keyframes). */
@@ -48,7 +52,7 @@ export function createPetFidget(env: FidgetEnv) {
     // (Kept if no frame comes, as on a page going hidden: the clock ticks.)
     next = env.setTimeout(fidget, FIDGET_EVERY_MS);
     const pet = env.pet();
-    if (!pet?.isConnected || env.still()) return rest(pet);
+    if (!pet?.isConnected || env.still() || env.painting()) return rest(pet);
     rest(pet);
     env.frame(() => {
       if (stopped || !pet.isConnected) return;
@@ -63,9 +67,12 @@ export function createPetFidget(env: FidgetEnv) {
     });
   };
   return {
+    /** Its parts are there, or never will be: the fidget they held up. */
+    painted: fidget,
     /**
      * After each render: a new pet or skin on the stage fidgets at once;
-     * the same one keeps its clock. No pet: the clock stops.
+     * the same one keeps its clock. No pet: the clock stops. (After the
+     * rig's own sync, which starts painting its parts.)
      */
     sync() {
       const pet = env.pet();

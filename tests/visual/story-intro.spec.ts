@@ -1,10 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryState } from "../../packages/shared/src/story/progress";
 import { openLobby, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { partyOf } from "./party-joins";
-import { alreadyTold, mainStages, storyAfter, storyIs } from "./story-told";
+import {
+  alreadyTold,
+  mainStages,
+  storyAfter,
+  storyDone,
+  storyIs,
+} from "./story-told";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // How the game tells of its story mode (apps/client/src/story/intro/ and
@@ -42,7 +49,7 @@ const FRIENDS = [
 const BEFORE = storyAfter(0),
   UNDERWAY = storyAfter(3),
   NEXT = storyAfter(mainStages("c1")),
-  DONE = storyAfter(mainStages("c1"), mainStages("c2"));
+  DONE = storyDone();
 const SEEN = { premiere: true, quip: true, visited: 1 };
 
 async function lobby(
@@ -289,9 +296,9 @@ test.describe("a phone", () => {
     await expect(page.locator(".is-premiere")).toHaveCount(0);
   };
 
-  for (const [name, state, lit] of [
-    ["the next chapter waits", NEXT, "Ln....."],
-    ["all of it done", DONE, "LL....."],
+  for (const [name, state, lit, chapter] of [
+    ["the next chapter waits", NEXT, "Ln.....", "Ch. 2"],
+    ["all of it done", DONE, "LLL....", `Ch. ${STORY_CHAPTERS.length}`],
   ] as const) {
     // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
     // it played nothing is.
@@ -300,7 +307,7 @@ test.describe("a phone", () => {
       await lobby(page, state);
       const card = page.locator(".story-card");
       await expect(card.locator("b")).toHaveText("Story");
-      await expect(card.locator("em")).toHaveText("Ch. 2");
+      await expect(card.locator("em")).toHaveText(chapter);
       if (state === NEXT) await expect(card.locator("i")).toHaveText("21");
       expect(await lamps(page)).toBe(lit);
       await expect(card.locator(".item-new")).toHaveCount(marks);

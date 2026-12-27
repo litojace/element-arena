@@ -1,0 +1,104 @@
+{
+  "story-aww": {
+    "phone": -14.8,
+    "full": -16.6,
+    "recipePhone": -35.8,
+    "recipeFull": -39
+  },
+  "story-boo": {
+    "phone": -13.8,
+    "full": -16,
+    "recipePhone": -37.8,
+    "recipeFull": -39.5
+  },
+  "story-breath": {
+    "phone": -16.9,
+    "full": -18.5,
+    "recipePhone": -43.4,
+    "recipeFull": -44.6
+  },
+  "story-copy-giggle": {
+    "phone": -13.2,
+    "full": -16.1,
+    "recipePhone": -40,
+    "recipeFull": -41.7
+  },
+  "story-flame": {
+    "phone": -24.6,
+    "full": -23.2,
+    "recipePhone": -46.4,
+    "recipeFull": -48
+  },
+  "story-kettle": {
+    "phone": -16.5,
+    "full": -18.5,
+    "recipePhone": -46.1,
+    "recipeFull": -47.6
+  },
+  "story-knock-leaves": {
+    "phone": -16.8,
+    "full": -18.1,
+    "recipePhone": -39,
+    "recipeFull": -41.7
+  },
+  "story-lantern-catch": {
+    "phone": -13.8,
+    "full": -15.8,
+    "recipePhone": -37.9,
+    "recipeFull": -39.5
+  },
+  "story-lantern-creak": {
+    "phone": -25.8,
+    "full": -26.8,
+    "recipePhone": -42.2,
+    "recipeFull": -43.5
+  },
+  "story-oars": {
+    "phone": -20.1,
+    "full": -21.9,
+    "recipePhone": -44.3,
+    "recipeFull": -45.7
+  },
+  "story-pops": {
+    "phone": -13.1,
+    "full": -15.1,
+    "recipePhone": -38.3,
+    "recipeFull": -40.3
+  },
+  "story-puff": {
+    "phone": -15.2,
+    "full": -16.4,
+    "recipePhone": -40,
+    "recipeFull": -41.3
+  },
+  "story-purrs": {
+    "phone": -21.2,
+    "full": -14.9,
+    "recipePhone": -39.3,
+    "recipeFull": -41
+  },
+  "story-swallow": {
+    "phone": -20.6,
+    "full": -21.9,
+    "recipePhone": -41,
+    "recipeFull": -44.8
+  },
+  "story-tiny-bump": {
+    "phone": -18.3,
+    "full": -20.9,
+    "recipePhone": -40.6,
+    "recipeFull": -44.1
+  },
+  "story-wet-pop": {
+    "phone": -12.5,
+    "full": -15.2,
+    "recipePhone": -36.9,
+    "recipeFull": -39.7
+  },
+  "story-whoosh": {
+    "phone": -16.2,
+    "full": -17.1,
+    "recipePhone": -38,
+    "recipeFull": -39.3
+  }
+}

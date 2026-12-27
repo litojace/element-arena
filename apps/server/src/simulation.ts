@@ -1682,6 +1682,10 @@ export class Arena {
       ? RULES.radius * STATUS_RULES.giantSize
       : RULES.radius;
   }
+  /** The way a fighter is seen to look (radians): what a gaze goes by. */
+  protected lookOf(p: Fighter) {
+    return p.angle;
+  }
   /** Enemy is in front of `p` within `range` and the cosine threshold `arc`. */
   inArc(p: Fighter, enemy: Fighter, range: number, arc: number) {
     const distance = Math.hypot(enemy.x - p.x, enemy.y - p.y);
@@ -2354,12 +2358,10 @@ export class Arena {
           !this.lineClear(p, enemy)
         )
           continue;
-        const toMe = Math.atan2(p.y - enemy.y, p.x - enemy.x);
+        const toMe = Math.atan2(p.y - enemy.y, p.x - enemy.x),
+          look = this.lookOf(enemy);
         const off = Math.abs(
-          Math.atan2(
-            Math.sin(toMe - enemy.angle),
-            Math.cos(toMe - enemy.angle),
-          ),
+          Math.atan2(Math.sin(toMe - look), Math.cos(toMe - look)),
         );
         this.damage(
           enemy,

@@ -8,6 +8,7 @@
 // borrow from elsewhere (hub-art/gfx.ts's rock, the courts' and world-art
 // kits, coliseum-parts.ts's crystals) is not in the hash, so a Plaza or court
 // change never turns this red: paint again if the scenery should follow one.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashOf, paintedFrom } from "../paint-inputs.mjs";
 
@@ -23,6 +24,18 @@ export const DEN_BRUSHES = [
   "apps/client/src/lobby-dens/scenery.ts",
   "apps/client/src/lobby-dens/kit.ts",
 ];
+
+/**
+ * Every place's id, read off the list (`<id>.ts` and one line in sets.ts).
+ * The painters themselves load only in the harness's page: some draw a boss
+ * from its shipped design, which Vite builds.
+ */
+export const placeIds = () =>
+  [
+    ...readFileSync(`${SCENERY_DIR}paint/sets.ts`, "utf8").matchAll(
+      /^import \{ \w+_SET \} from "\.\/([\w-]+)";$/gm,
+    ),
+  ].map(([, id]) => id);
 
 /** The files place `id` is painted from, relative to the repository. */
 export const inputFiles = (id) =>

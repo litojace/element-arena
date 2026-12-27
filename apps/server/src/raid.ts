@@ -10,6 +10,13 @@ const randomInt = (max: number) => {
 };
 import { Arena } from "./simulation.js";
 import {
+  faceAsMoved,
+  faceTarget,
+  showFacings,
+  shownAngle,
+  type BossFacings,
+} from "./raid-boss-facing.js";
+import {
   CHARACTERS,
   TREMOR,
   OBSTACLES,
@@ -229,6 +236,8 @@ export class RaidArena extends Arena {
   /** Each raider's own work this fight, apart from a stand-in's. */
   readonly work = new FightWork();
   protected lastTargetId: string | undefined;
+  /** The way each boss is shown to face (raid-boss-facing.ts). */
+  private facings: BossFacings = {};
   chargeMisses = 0;
   /** This chapter's attack deck (the next cards, top first). */
   protected deck: RaidAttack[] = [];
@@ -388,6 +397,7 @@ export class RaidArena extends Arena {
     this.threat.clear();
     this.work.begin(r.contributions);
     this.lastTargetId = undefined;
+    this.facings = {};
     this.chargeMisses = 0;
     r.enrage = 0;
     r.enrageAt = undefined;
@@ -1206,6 +1216,32 @@ export class RaidArena extends Arena {
       );
     else this.warnShare(target, teach);
   }
+  /** The lane a charge is warned on or runs down now. */
+  private chargeLane() {
+    return (
+      this.charging ?? this.raid.warnings.find((w) => raidChargeKind(w.kind))
+    );
+  }
+  /** Turn each boss, as shown, to the raider its latest attack went for. */
+  private faceBosses(dt: number) {
+    const asMoved = !!this.raid.story?.holding || !!this.chargeLane();
+    const target = this.heroes().find(
+      (p) => p.id === this.lastTargetId && p.hp > 0,
+    );
+    for (const boss of this.players) {
+      if (!boss.raidBoss || boss.hp <= 0) continue;
+      if (asMoved) faceAsMoved(this.facings, boss);
+      else if (!this.dazed(boss)) faceTarget(this.facings, boss, target, dt);
+    }
+  }
+  /** A boss looks where the raiders see it look. */
+  protected override lookOf(p: Fighter) {
+    return shownAngle(this.facings, p);
+  }
+  /** Staggered: it follows nobody. */
+  protected dazed(_boss: Fighter) {
+    return this.raid.staggerUntil > this.time;
+  }
   protected attacksStep(dt: number) {
     const r = this.raid,
       boss = this.boss()!;
@@ -1214,8 +1250,7 @@ export class RaidArena extends Arena {
     // input aims at the arena's middle: a charge's lane, warned or running,
     // is where Cragmuff looks instead, or a run away from the middle would
     // slide backwards.
-    const lane =
-      this.charging ?? r.warnings.find((w) => raidChargeKind(w.kind));
+    const lane = this.chargeLane();
     if (lane) {
       // A point past the lane's end, so it still looks on down the lane
       // once it gets there this tick; at the end, the way it came.
@@ -2439,6 +2474,7 @@ export class RaidArena extends Arena {
     }
     super.tick(dt);
     if (this.phase !== "playing") return;
+    this.faceBosses(dt);
     this.resolveDowns(dt);
     if (this.raid.result) return;
     this.stepOutcome();
@@ -2565,6 +2601,11 @@ export class RaidArena extends Arena {
     this.echoes = [];
   }
   override snapshot(remaining = 0) {
-    return { ...super.snapshot(remaining), raid: this.raid };
+    const s = super.snapshot(remaining);
+    return {
+      ...s,
+      players: showFacings(this.facings, s.players),
+      raid: this.raid,
+    };
   }
 }
