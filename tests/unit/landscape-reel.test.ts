@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { track } from "../../scripts/instagram/landscape-reel/camera";
+import { AFTER, FPS } from "../../scripts/instagram/landscape-reel/plan";
 import {
   COVERED,
   MATCH,
@@ -65,4 +67,20 @@ it("finds the frame each fighter falls on, once", () => {
     [0, 0],
   ].map((hp) => ({ left: 0, hp }));
   expect(fallsOf({ frames } as never)).toEqual([1, 3]);
+});
+
+it("keeps the last one to fall in the picture as the blow lands", () => {
+  const FALLS = 300;
+  const where = Array.from({ length: FALLS + AFTER * FPS }, (_, i) =>
+    [400, 850].map((x, seat) => ({
+      id: `p${seat + 1}`,
+      x,
+      y: 450,
+      alive: !seat || i < FALLS,
+      boss: false,
+    })),
+  );
+  const shots = track(where, [0, 1]);
+  // Nobody moves, so the camera has no reason to.
+  expect(shots.at(-1)!.x).toBeCloseTo(shots[FALLS - 60].x, 0);
 });

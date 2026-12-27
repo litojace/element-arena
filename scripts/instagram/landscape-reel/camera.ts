@@ -33,6 +33,28 @@ const FREE = {
   top: (buttons.y + buttons.height) / MATCH.height,
 };
 
+/** The camera stays on one who falls for this many frames: the blow is seen
+ * whole, though the director looks and eases ahead. */
+const LINGER = 45;
+
+/**
+ * `where`, with each who falls still counted for LINGER frames; the last one
+ * to fall, to the end.
+ */
+export function lingering(where: Spot[][]): Spot[][] {
+  const falls = where[0].map((_, seat) => {
+    const at = where.findIndex((now) => !now[seat].alive);
+    return at < 0 ? Infinity : at;
+  });
+  const last = Math.max(...falls.filter(isFinite));
+  return where.map((now, i) =>
+    now.map((spot, seat) => ({
+      ...spot,
+      alive: i < falls[seat] + LINGER || falls[seat] === last,
+    })),
+  );
+}
+
 /** Each frame's camera on everybody in `where`. */
 function framed(where: Spot[][], { margin, beyond }: Framing): Shot[] {
   const whole = {
@@ -62,7 +84,7 @@ function framed(where: Spot[][], { margin, beyond }: Framing): Shot[] {
  * upright, then out to all four in one move with the picture's turn.
  */
 export function track(where: Spot[][], opensOn: number[]): Shot[] {
-  const all = framed(where, ALL);
+  const all = framed(lingering(where), ALL);
   const few = framed(
     where.map((now) => opensOn.map((seat) => now[seat])),
     FEW,
