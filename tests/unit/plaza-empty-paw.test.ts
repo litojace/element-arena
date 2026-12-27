@@ -67,6 +67,7 @@ describe("what a costume draws in a hand by itself", () => {
     ["mystowl", "neon-campus", "books"],
     ["mystowl", "alma-mexicana", "cards"],
     ["mystowl", "grand-prix", "map"],
+    ["mystowl", "clockwork", "watch"],
     ["cindrake", "wa-no-kokoro", "bachi"],
   ] as const satisfies readonly (readonly [CharacterId, string, string])[];
   afterEach(() => HELD.forEach(([id]) => useRedesign(id, null)));

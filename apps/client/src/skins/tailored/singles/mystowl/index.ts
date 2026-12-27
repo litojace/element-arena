@@ -7,6 +7,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { onTheWing } from "../../../carry-strap";
+import { slungProp } from "../../../modern-designs";
 import { garment, GOWN } from "../../alma-mexicana/garment";
 import { strawHat } from "../../alma-mexicana/props/straw-hat";
 import { sewn, type Drape } from "../../drape";
@@ -112,12 +113,15 @@ const HELD: Record<RedesignView, { at: string; chain: string }> = {
 };
 const held = (k: Kit, dir: RedesignView) =>
   onTheWing(
-    (HELD[dir].chain && chain(HELD[dir].chain)) +
-      group(
-        pocketWatch(k, dir === "up") +
-          (dir === "up" ? "" : group(feathers(FUR), "translate(9 8)")),
-        HELD[dir].at,
-      ),
+    slungProp(
+      "watch",
+      (HELD[dir].chain && chain(HELD[dir].chain)) +
+        group(
+          pocketWatch(k, dir === "up") +
+            (dir === "up" ? "" : group(feathers(FUR), "translate(9 8)")),
+          HELD[dir].at,
+        ),
+    ),
   );
 const CAPS = {
   cloth: SHIRT,
