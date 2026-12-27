@@ -211,21 +211,22 @@ const streetIsFull: ComicPanel = {
       spot: { x: 9, bottom: 14, height: 34 },
     },
     {
-      who: "lumoth",
-      pose: "idle",
-      facing: "right",
-      glasses: { pair: "gold" },
-      walkIn: { from: -16, ms: 1200 },
-      spot: { x: 22, bottom: 14, height: 35 },
-    },
-    {
       who: "you",
       pose: "idle",
       facing: "right",
       tag: true,
       glasses: { pair: "coral" },
       walkIn: { from: -16, ms: 1200 },
-      spot: { x: 35, bottom: 14, height: 37 },
+      spot: { x: 22, bottom: 14, height: 37 },
+    },
+    // (In front of you, so what it says stands over it, not over you.)
+    {
+      who: "lumoth",
+      pose: "idle",
+      facing: "right",
+      glasses: { pair: "gold" },
+      walkIn: { from: -16, ms: 1200 },
+      spot: { x: 35, bottom: 14, height: 35 },
     },
   ],
   cues: [{ at: 1400, cue: "crowdGasp", volume: 0.5 }],
@@ -234,7 +235,7 @@ const streetIsFull: ComicPanel = {
       who: "sunbara",
       line: "story.ch5.mirrors.walkThrough",
       left: 3,
-      // (Narrow, so Lumoth's stands over Lumoth, not past you.)
+      // (Narrow, so Lumoth's stands over Lumoth.)
       right: 77,
       top: 2,
       at: 1300,

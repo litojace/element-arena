@@ -294,8 +294,8 @@ const noPhotos: ComicPanel = {
       beats: [{ at: 700, pose: "victory" }],
       spot: { x: 74, bottom: 13.5, height: 58 },
     },
-    { ...LUMOTH, facing: "right", spot: { x: 8, bottom: 13.5, height: 31 } },
-    { ...HALCYRA, spot: { x: 19, bottom: 13.5, height: 34 } },
+    { ...LUMOTH, facing: "right", spot: { x: 6.5, bottom: 13.5, height: 31 } },
+    { ...HALCYRA, spot: { x: 16.5, bottom: 13.5, height: 34 } },
     {
       ...SUNBARA,
       pose: "sit",
@@ -304,23 +304,24 @@ const noPhotos: ComicPanel = {
     },
     {
       ...YOU,
-      spot: { x: 31, bottom: 13.5, height: 34 },
+      spot: { x: 28, bottom: 13.5, height: 34 },
     },
   ],
   bubbles: [
     {
       who: "prismell",
       line: "story.ch5.atrium.noPhotos",
-      left: 5,
-      right: 47,
-      top: 5,
+      // (Past you: it is Prismell's.)
+      left: 52,
+      right: 24,
+      top: 4,
       at: 2300,
     },
     {
       who: "prismell",
       line: "story.ch5.atrium.inMyLight",
-      left: 34,
-      right: 57,
+      left: 46,
+      right: 40,
       top: 30,
       at: 4100,
     },

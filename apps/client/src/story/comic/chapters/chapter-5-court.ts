@@ -95,7 +95,7 @@ const yuzu: ComicPanel = {
 const twiceNow: ComicPanel = {
   backdrop: "lancers-court",
   width: 1,
-  ms: 5600,
+  ms: 4600,
   camera: {
     from: { x: 14, y: -17, zoom: 1.5 },
     to: { x: 0, y: 3, zoom: 1.06 },
@@ -107,18 +107,46 @@ const twiceNow: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.court.twiceNow",
-      left: 24,
-      right: 4,
+      left: 44,
+      right: 2,
       top: 3,
       at: 1800,
     },
+  ],
+};
+
+/** It looks away, and gives in. (A page of its own: with the line before it,
+ *  its tail would cross Lumoth's face.) */
+const mainCharacter: ComicPanel = {
+  backdrop: "lancers-court",
+  width: 1,
+  ms: 3800,
+  camera: {
+    from: { x: 0, y: 3, zoom: 1.06 },
+    to: { x: -4, y: 1, zoom: 1.1 },
+    ms: 1600,
+  },
+  actors: [
+    SUNBARA,
+    YOU,
+    LUMOTH,
+    {
+      ...HALCYRA,
+      turns: [
+        { at: 200, facing: "down" },
+        { at: 1700, facing: "left" },
+      ],
+    },
+  ],
+  props: [COLUMN],
+  bubbles: [
     {
       who: "halcyra",
       line: "story.ch5.court.mainCharacter",
-      left: 40,
+      left: 60,
       right: 2,
-      top: 19,
-      at: 3900,
+      top: 8,
+      at: 800,
     },
   ],
 };
@@ -129,7 +157,7 @@ const meABit: ComicPanel = {
   width: 1,
   ms: 3800,
   camera: {
-    from: { x: 0, y: 3, zoom: 1.06 },
+    from: { x: -4, y: 1, zoom: 1.1 },
     to: { x: -10, y: -3.5, zoom: 1.2 },
     ms: 900,
   },
@@ -182,7 +210,7 @@ const duelMe: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.court.walkingInWith",
-      left: 12,
+      left: 36,
       right: 6,
       top: 3,
       at: 700,
@@ -190,9 +218,9 @@ const duelMe: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.court.duelMe",
-      left: 18,
-      right: 12,
-      top: 20,
+      left: 40,
+      right: 8,
+      top: 24,
       at: 3500,
     },
   ],
@@ -207,6 +235,7 @@ export const CHAPTER_5_COURT: Comic = {
   pages: [
     { id: "yuzu", panels: [yuzu] },
     { id: "twice-now", panels: [twiceNow] },
+    { id: "main-character", panels: [mainCharacter] },
     { id: "me-a-bit", panels: [meABit] },
     { id: "duel-me", panels: [duelMe] },
   ],
