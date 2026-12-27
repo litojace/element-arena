@@ -9,9 +9,11 @@ import { FPS, LAID, MATCH, UPRIGHT, WIDE } from "./plan";
 export const TURN = { holds: 2.7, done: 3.9 };
 export const OPENING_FRAMES = Math.round(TURN.done * FPS) + 1;
 
-/** The window in the upright file, and the match's part it looks at, whose
- * height leaves the window's own shape. */
+/** The window in the upright file. */
 const WINDOW = { x: 96, y: 672, width: 888, height: 666, tilt: -2.2 };
+/** The part of the wide picture it looks at first, in the window's shape: the
+ * match where the camera keeps the fighters (camera.ts), nearer than after. */
+const LOOKS = { x: MATCH.x, y: 180, width: 1110, height: (1110 * 666) / 888 };
 /** Its cream rim and ink edge (px), gone when it fills the file. */
 export const RIM = { cream: 12, ink: 19 };
 
@@ -52,9 +54,8 @@ export function openingAt(frame: number): Opening {
   const at = (from: number, to: number) => from + (to - from) * out;
   const width = at(WINDOW.width, WIDE.width);
   const height = at(WINDOW.height, WIDE.height);
-  // The part of the stage it shows: the match at first, then all of it.
-  const left = at(MATCH.x, 0);
-  const scale = width / (WIDE.width - left);
+  // The part of the wide picture it shows: near the fighters, then all.
+  const scale = width / at(LOOKS.width, WIDE.width);
   const middle = {
     x: at(WINDOW.x + WINDOW.width / 2, UPRIGHT.width / 2),
     y: at(WINDOW.y + WINDOW.height / 2, UPRIGHT.height / 2),
@@ -69,8 +70,8 @@ export function openingAt(frame: number): Opening {
     },
     turn: at(WINDOW.tilt, LAID),
     stage: {
-      x: -left * scale,
-      y: (height - WIDE.height * scale) / 2,
+      x: -at(LOOKS.x, 0) * scale,
+      y: height / 2 - at(LOOKS.y + LOOKS.height / 2, WIDE.height / 2) * scale,
       scale,
     },
     phone: phoneAt(t),

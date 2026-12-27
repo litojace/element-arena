@@ -44,7 +44,7 @@ export const openingPage = (log: MatchLog, line: string[]) =>
   shell(
     `<div style="position:absolute;inset:0;overflow:hidden">${raysOn(MODE, 960)}</div>
      <div class="top" style="position:absolute;left:0;right:0;top:272px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:120px;width:${(120 * 640) / 380}px;filter:drop-shadow(6px 7px 0 ${INK}99)">${WORDMARK}</div></div>
-     <div class="top" style="position:absolute;left:0;right:0;top:414px;text-align:center"><span data-keep="line" style="display:inline-block;transform:rotate(-2.2deg);${outlined(106)}">${line.join("<br>")}</span></div>
+     <div class="top" style="position:absolute;left:0;right:0;top:402px;text-align:center"><span data-keep="line" style="display:inline-block;transform:rotate(-2.2deg);${outlined(102)}">${line.join("<br>")}</span></div>
      <div id="window" style="position:absolute;overflow:hidden">${stage(log)}</div>
      <div class="low" style="position:absolute;left:0;right:0;top:1392px;height:196px;display:flex;align-items:center;justify-content:center;gap:34px"><div data-keep="phone">${phone}</div><span data-keep="turn" style="${outlined(84)}">Turn your phone</span></div>`,
     INK,

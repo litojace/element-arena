@@ -36,14 +36,14 @@ function card(log: MatchLog, seat: number) {
     <div class="told" style="left:${text + 10}px">
       <div class="name" data-keep="name ${name}" style="font-size:${nameSize(name)}px">${name}</div>
       <div class="bar"><i id="hp${seat}"></i></div>
-      <div class="pips" data-keep="rounds of ${name}">${pips}</div>
+      <div class="pips" data-keep="rounds of ${name}">${pips}<b id="wins${seat}">WINS</b></div>
       <div class="out" id="out${seat}">OUT</div>
     </div>
   </div>`;
 }
 
 export const PANEL_CSS = `
-.card { position:absolute; left:${CARD.left}px; width:${MATCH.x - CARD.left - 14}px; height:${CARD.height}px; background:var(--ground); color:var(--words); border:6px solid ${INK}; box-shadow:7px 8px 0 ${INK}; --ground:${token("--ink-1")}; --words:${PAPER}; --trough:${token("--ink-3")}; }
+.card { position:absolute; left:${CARD.left}px; width:${MATCH.x - CARD.left - 6}px; height:${CARD.height}px; background:var(--ground); color:var(--words); border:6px solid ${INK}; box-shadow:7px 8px 0 ${INK}; --ground:${token("--ink-1")}; --words:${PAPER}; --trough:${token("--ink-3")}; }
 .card.wins { --ground:${PAPER}; --words:${INK}; }
 .face { position:absolute; left:0; top:0; bottom:0; width:${PANEL.x - CARD.left - 6}px; border-right:6px solid ${INK}; overflow:hidden; }
 .face svg { position:absolute; left:50%; top:50%; width:${CARD.face}px; height:${CARD.face}px; transform:translate(-50%,-50%); }
@@ -51,10 +51,11 @@ export const PANEL_CSS = `
 .name { font-family:Anton; letter-spacing:.01em; line-height:52px; height:52px; margin-top:6px; white-space:nowrap; }
 .bar { height:36px; margin-top:4px; border:5px solid ${INK}; background:var(--trough); }
 .bar i { display:block; height:100%; background:${HEALTH}; transform-origin:0 0; }
-.pips { display:flex; gap:9px; margin-top:14px; }
-.pip { width:34px; height:34px; border:5px solid ${INK}; background:var(--trough); transform:skewX(-8deg); }
-.pip.won { background:${PAPER}; }
-.card.wins .pip.won { background:${INK}; }
+.pips { display:flex; gap:7px; margin-top:14px; }
+.pip { width:32px; height:34px; border:5px solid ${INK}; background:var(--trough) padding-box; transform:skewX(-8deg); }
+.pips b { font-family:Anton; font-weight:400; font-size:28px; line-height:34px; letter-spacing:.02em; }
+.pip.won { background-color:${PAPER}; }
+.card.wins .pip.won { background-color:${INK}; }
 .out { position:absolute; right:2px; bottom:14px; font-family:Anton; font-size:42px; line-height:1.2; letter-spacing:.03em; opacity:0; }
 `;
 
@@ -114,6 +115,7 @@ export function drawPanel(state: PanelState) {
       card.querySelector<HTMLElement>(what)!.style.opacity =
         `${1 - 0.45 * out}`;
     one(`out${seat}`).style.opacity = `${out}`;
+    one(`wins${seat}`).style.opacity = `${1 - out}`;
     const wins = state.won === seat;
     card.classList.toggle("wins", wins);
     if (wins)
