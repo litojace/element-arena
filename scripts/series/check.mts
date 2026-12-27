@@ -7,6 +7,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { join } from "node:path";
+import { partAt } from "./engine/episode";
 import { FPS } from "./engine/scene";
 import { EPISODE_1 } from "./episodes/ep1/episode";
 import { RATE, samples } from "./sound/dsp";
@@ -14,7 +15,7 @@ import { readWav } from "./sound/wav";
 
 const [work, video] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
-const { script } = EPISODE_1;
+const { script, parts } = EPISODE_1;
 /** The longest an episode may be, in seconds. */
 const LONGEST = 170;
 /** The music is gone this long before a knock, in seconds, at the least. */
@@ -196,6 +197,20 @@ function checkTogether() {
   );
 }
 
+/** Every part opens on the piece of its scene it takes, never a moment before. */
+function checkCuts() {
+  const early = parts.filter((part) => {
+    const shown = partAt(parts, Math.round(part.start * FPS) / FPS);
+    return shown.part === part && shown.local < part.from;
+  });
+  rule(
+    "no scene opens too early",
+    early.length === 0,
+    early.map((p) => `${p.scene.name} at ${p.start} s`).join(", ") ||
+      `${parts.length} parts`,
+  );
+}
+
 /** Captions one at a time, each up long enough to be read twice. */
 function checkCaptions() {
   /** Letters a viewer reads in a second. */
@@ -217,6 +232,7 @@ function checkCaptions() {
 }
 
 checkFile();
+checkCuts();
 checkCaptions();
 checkLoudness();
 checkMusic();

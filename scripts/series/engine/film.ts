@@ -68,10 +68,9 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
 
   /** The scene on at `t`, with its cast brought to where it is then. */
   async function comeTo(t: number) {
-    const { index, local } = partAt(parts, t + SAME);
+    const { index, local: at } = partAt(parts, t);
     const scene = await sceneOf(index);
     const poseAt = poseIn(index, scene);
-    const at = local - SAME;
     const cut = cutBefore(t);
     if (Math.abs(t - last - 1 / FPS) > SAME || cut > last + SAME)
       for (let i = RUN_UP; i > 0; i--) {

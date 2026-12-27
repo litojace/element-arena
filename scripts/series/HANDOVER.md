@@ -80,19 +80,19 @@ being made.** The coordinator's word of that hour, in short:
 
 2:41.7 in all. `npx tsx` on `episodes/ep1/episode.ts` parts gives the exact times.
 
-| Starts | Ends   | Scene                                       | Files in `episodes/ep1/` |
-| ------ | ------ | ------------------------------------------- | ------------------------ |
-| 0:00.0 | 0:04.8 | Cold open                                   | `cold-open*`             |
-| 0:04.8 | 0:05.9 | Name card                                   | `name-card`              |
-| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)   | `slow-day*`              |
-| 0:21.0 | 0:50.2 | At the door (its knock, then from its 1.25) | `at-the-door*`           |
-| 0:50.2 | 1:13.6 | The first knock                             | `first-knock*`           |
-| 1:13.6 | 1:32.0 | By the ember                                | `peeking*`               |
-| 1:32.0 | 1:43.7 | On the road                                 | `on-the-road*`           |
-| 1:43.7 | 1:59.0 | Slow time                                   | `sloth-time*`            |
-| 1:59.0 | 2:06.8 | The second step, dusk to night              | `second-step*`           |
-| 2:06.8 | 2:21.5 | Morning, the 9                              | `nine*`, `morning.ts`    |
-| 2:21.5 | 2:41.7 | The eye                                     | `the-eye*`, `morning.ts` |
+| Starts | Ends   | Scene                                      | Files in `episodes/ep1/` |
+| ------ | ------ | ------------------------------------------ | ------------------------ |
+| 0:00.0 | 0:04.8 | Cold open                                  | `cold-open*`             |
+| 0:04.8 | 0:05.9 | Name card                                  | `name-card`              |
+| 0:05.9 | 0:24.5 | A slow night (the door cuts in at 0:21.0)  | `slow-day*`              |
+| 0:21.0 | 0:50.2 | At the door (its knock, then from its 1.3) | `at-the-door*`           |
+| 0:50.2 | 1:13.6 | The first knock                            | `first-knock*`           |
+| 1:13.6 | 1:32.0 | By the ember                               | `peeking*`               |
+| 1:32.0 | 1:43.7 | On the road                                | `on-the-road*`           |
+| 1:43.7 | 1:59.0 | Slow time                                  | `sloth-time*`            |
+| 1:59.0 | 2:06.8 | The second step, dusk to night             | `second-step*`           |
+| 2:06.8 | 2:21.5 | Morning, the 9                             | `nine*`, `morning.ts`    |
+| 2:21.5 | 2:41.7 | The eye                                    | `the-eye*`, `morning.ts` |
 
 `x.ts` is what happens and when; `x-stage.ts` is who stands and moves how.
 The road's places (stump, camp, where Mossloth has got to) are all in
@@ -168,5 +168,6 @@ made again by the first command.
 - [x] The final voices are in `episodes/ep1/takes/`, measured into `takes.json`
 - [x] All eleven scenes follow the final script
 - [x] Gate 1: the stills, on `episodes/ep1/shots/sheet.jpg`; the coordinator has it
-- [ ] Gate 2: the moving cut
+- [x] Gate 2: the moving cut, `renders/ep1-gate2-moving-cut.mp4` (540x960); the
+      coordinator has it. No full-size render before the coordinator says yes
 - [ ] Gate 3: the one render

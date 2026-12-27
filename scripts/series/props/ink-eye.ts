@@ -119,20 +119,21 @@ function drawArm(
   }
   c.restore();
 }
-/** The ink: a wet blot with runs, `shown` of the way soaked in. */
+/** The ink: a wet blot with runs, `shown` of the way soaked in. It grows out of a
+ *  speck, dark from the start: faded in, its overlapping strokes would show. */
 function drawBlot(c: CanvasRenderingContext2D, s: Smear, shown: number) {
   c.save();
   c.translate(s.x, s.y);
-  c.globalAlpha = Math.min(1, shown * 1.4);
+  c.globalAlpha = Math.min(1, shown * 20);
+  const grown = 0.04 + 0.96 * shown;
+  c.scale(grown, grown);
   c.fillStyle = accent;
   c.beginPath();
   const N = 160;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2;
     const r =
-      s.eye *
-      (1.7 + 0.14 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7)) *
-      (0.6 + 0.4 * shown);
+      s.eye * (1.7 + 0.14 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7));
     const x = Math.cos(a) * r * 1.25,
       y = Math.sin(a) * r * 0.82;
     if (i) c.lineTo(x, y);

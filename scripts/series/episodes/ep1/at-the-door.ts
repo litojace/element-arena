@@ -6,7 +6,7 @@ export const AT_DOOR = {
   /** The one knock: the whole door shakes. The film then shows the three of
    *  them, and comes back at `toLatch`. */
   knock: 0.2,
-  toLatch: 1.25,
+  toLatch: 1.3,
   /** The wind shakes it, twice; the second time the old latch jumps out. */
   gusts: [
     [1.4, 2],

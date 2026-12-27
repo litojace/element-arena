@@ -4,7 +4,7 @@
  * checks read like any other.
  */
 import type { FaceTable } from "./faces";
-import type { SceneScript } from "./scene";
+import { FPS, type SceneScript } from "./scene";
 import { withTake, type Take } from "./speech";
 
 /** A scene, and the piece of it the episode shows. */
@@ -136,10 +136,17 @@ export function joined(
   };
   return { script, parts: placed };
 }
-/** The part that shows at `t`, and its scene's own second. */
+/** The part that shows in the frame at `t`, and its scene's own second. A cut
+ *  belongs to the frame nearest to it, and no frame shows a scene from before
+ *  the piece the part takes: its last camera would flash up for that frame. */
 export function partAt(parts: readonly PlacedPart[], t: number) {
-  const i = parts.findIndex((p) => t < p.end - 1e-6);
+  const near = t + 0.5 / FPS - 1e-6;
+  const i = parts.findIndex((p) => near < p.end);
   const index = i < 0 ? parts.length - 1 : i;
   const part = parts[index];
-  return { index, part, local: t - part.start + part.from };
+  return {
+    index,
+    part,
+    local: Math.max(part.from, t - part.start + part.from + 1e-6),
+  };
 }
