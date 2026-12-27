@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { refusals } from "../../../scripts/youtube/rules.mjs";
@@ -27,6 +27,12 @@ describe("the YouTube plan", () => {
       );
       expect(slips, v.id).toEqual([]);
     }
+  });
+
+  it("follows the owner's answer about kids, unless they said otherwise", () => {
+    expect(plan.madeForKidsAnswer.words).toBeTruthy();
+    for (const v of plan.videos.filter((v: any) => "madeForKids" in v))
+      expect(v.madeForKids, v.id).toBe(plan.madeForKidsAnswer.value);
   });
 
   it("names no price, coin amount or other game", () => {
@@ -77,6 +83,13 @@ describe("the YouTube workflow", () => {
       "group: youtube",
       "cancel-in-progress: false",
     ]);
+  });
+
+  it("is the only one that uses the codes", () => {
+    const users = readdirSync(path.join(ROOT, ".github/workflows")).filter(
+      (f) => /YOUTUBE_/.test(read(`.github/workflows/${f}`)),
+    );
+    expect(users).toEqual(["youtube.yml"]);
   });
 
   it("gives the codes to one step, and inputs only through env", () => {
