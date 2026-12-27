@@ -114,7 +114,8 @@ async function placeBossBar(page: Page, { left, top, width, larger }: BossBar) {
   const shown = parts.flatMap((part) => [`${hud} ${part}`, `${hud} ${part} *`]);
   await page.addStyleTag({
     content: `body.battle-raid #battle ${hud} { position: fixed !important; inset: ${top}px auto auto ${left}px !important; width: ${width / larger}px !important; max-width: none !important; margin: 0 !important; padding: 0 !important; transform: scale(${larger}) !important; transform-origin: 0 0 !important; z-index: 9; opacity: var(--film-boss-bar, 0) !important; }
-      ${shown.map((part) => `.reel-stage.reel-stage > ${part}`).join(",\n")} { visibility: visible !important; opacity: 1 !important; }`,
+      ${shown.map((part) => `.reel-stage.reel-stage > ${part}`).join(",\n")} { visibility: visible !important; opacity: 1 !important; }
+      ${hud} .raid-boss-heading > b { -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }`,
   });
 }
 /** How much of the boss bar shows, 0 to 1. */

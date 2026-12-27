@@ -6,8 +6,8 @@
  * 2. It dives again. Its ripple hunts Mystowl, who leads it onto an island and
  *    is off at the last moment: it comes up there, stuck on dry land.
  * 3. Pangrove's leaf storm, right beside it.
- * 4. It slips back into the water, comes up in the middle of the court, and
- *    Voltkit's thunderstorm finds it there.
+ * 4. Nearly beaten, it slips back into the water and comes up in the middle of
+ *    the court. The last bolt of Voltkit's thunderstorm ends it there.
  *
  * Another story than Cragmuff's (cragmuff-reel.ts), and one that only this
  * boss can tell: what hunts them is under their feet.
@@ -20,6 +20,10 @@ import { openedEarly, scripted, type Fight } from "./scripted";
 
 /** The seconds (the film's) it bursts up: among them, then on the island. */
 const LANDS = { opening: 0.24, island: 5.1 };
+
+/** The film starts this long (s) before the story: the Reel's opening, and the
+ * ripple hunting them. */
+export const HUNTED = 1;
 
 /**
  * Before the story: at the boss till it dives, then off in a fright, and back.
@@ -49,13 +53,18 @@ const STORY: Omit<Fight, "path"> = {
       facesUs: true,
       travels: true,
       // Stuck there for seven seconds, and no sweep of its tail.
-      chapter: { phase: 1, peril: 1 },
+      chapter: { phase: 3, peril: 1 },
       plain: true,
+      // The storm takes the last of it.
+      health: 0.2515,
     },
   },
-  seconds: 17.5,
+  seconds: 17.7,
   blow: LANDS.island,
   live: true,
+  bossBar: -HUNTED,
+  // It looks at us: to both sides of its face.
+  aside: { p2: -135, p3: -85, p4: 85, me: 135 },
   seed: 379,
   actors: [
     // The bait.
@@ -107,7 +116,7 @@ const STORY: Omit<Fight, "path"> = {
         // Its blades turn on the boss to the end.
         { at: 7.96, fight: [1120, 725], roam: 30 },
         { at: 10.7, fight: [1125, 775], roam: 65 },
-        { at: 12.06, run: [815, 610] },
+        { at: 12.25, run: [815, 610] },
         { at: 13, fight: [801, 575], roam: 70 },
       ],
     },
@@ -124,16 +133,13 @@ const STORY: Omit<Fight, "path"> = {
         { at: 5.16, fight: [874, 678], roam: 60 },
         { at: 12.06, run: [1005, 460] },
         { at: 13, fight: [988, 467], roam: 78 },
-        { at: 13.7, cast: ULT_SLOT, aim: "boss" },
-        { at: 14.8, run: [985, 545] },
+        { at: 13.4, cast: ULT_SLOT, aim: "boss" },
+        { at: 14.9, run: [985, 545] },
       ],
     },
   ],
 };
 
-/** The film starts this long (s) before the story: the Reel's opening, and the
- * ripple hunting them. */
-export const HUNTED = 1;
 const EARLY = OPENS + HUNTED;
 
 /** The fight filmed along this path. */

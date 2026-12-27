@@ -12,12 +12,19 @@ import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
 import { KEEP } from "../../scripts/instagram/reel-page";
 
-/** Each boss film, its Reel, and the ultimate that takes its last health. */
-const WON = [{ film: "cragmuff-pillars", reel: "cragmuff", last: "full-moon" }];
-/** Seconds from the last blow till the boss lies there (raid-boss-motion.ts). */
-const DOWN = 2.25;
+/** Each boss film, its Reel, the ultimate that takes its last health, and the
+ * seconds till it lies there or has sunk (raid-boss-motion.ts, the film). */
+const WON = [
+  { film: "cragmuff-pillars", reel: "cragmuff", last: "full-moon", down: 2.25 },
+  {
+    film: "tidelotl-island",
+    reel: "tidelotl",
+    last: "thunderstorm",
+    down: 1.9,
+  },
+];
 
-describe.each(WON)("$film", ({ film, reel, last }) => {
+describe.each(WON)("$film", ({ film, reel, last, down }) => {
   const scene = SCENES[film];
   const snaps = play(film, scene.seed!).snaps.map(unpackSnapshot);
   const won = snaps.findIndex(({ raid }) => raid?.result);
@@ -27,7 +34,7 @@ describe.each(WON)("$film", ({ film, reel, last }) => {
     const boss = snaps[won].players.find((p) => p.raidBoss)!;
     const blow = snaps[won].events.findLast((e) => e.target === boss.id);
     expect(blow).toMatchObject({ kind: "hit", abilityId: last });
-    expect((snaps.length - won) / FPS).toBeGreaterThanOrEqual(DOWN - 1 / FPS);
+    expect((snaps.length - won) / FPS).toBeGreaterThanOrEqual(down - 1 / FPS);
   });
 
   it("starts in the chapter the game gives that much health", () => {

@@ -1,6 +1,7 @@
 /** The Tidelotl fight (tidelotl-reel.ts) whole, with its words and song. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { UNDER_BAR } from "./boss-bar";
 import { ultimatesCast } from "./named-moves";
 import { opened } from "./opened";
 import { OPENS } from "./openings";
@@ -35,6 +36,7 @@ export const TIDELOTL_EDITS: Record<string, Reel> = {
         },
         { text: "Stuck! Get it!", on: [0, 0], after: HUNTED + 5.8, stays: 1.7 },
       ],
+      wordsTop: UNDER_BAR,
       moves: ultimatesCast(SCENE, { shot: 0, from: OPENS }),
       end: { colour, seconds: 2.2 },
     },
