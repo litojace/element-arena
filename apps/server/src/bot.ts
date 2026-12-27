@@ -42,6 +42,7 @@ import {
   turnBack,
   type HealingSpot,
 } from "./bot-healing-zone.js";
+import { areaWorth, goForIt, intoBath } from "./bot-answer-healing.js";
 /**
  * Server-side AI opponent. Each tick it reads the arena the way a player
  * would (with a reaction delay and imperfect aim) and returns the same Input
@@ -254,7 +255,8 @@ interface Profile {
   /**
    * 0..1: how well it uses a healing zone of its side (bot-healing-zone.ts):
    * hurt, it fights from inside instead of walking out, and from
-   * HEALING_SENSE up it opens its own only where it can stay in it.
+   * HEALING_SENSE up it opens its own only where it can stay in it. As much
+   * it answers a rival in one (bot-answer-healing.ts).
    */
   healingZones?: number;
   /**
@@ -1191,6 +1193,7 @@ export class BotBrain {
             Math.hypot(p.x - me.x, p.y - me.y) * (0.5 + 0.5 * share) +
             (arena.lineClear(me, p) ? 0 : 200) +
             (arena.has(p, "stealth") ? 300 : 0) -
+            goForIt(arena, p, this.profile.healingZones ?? 0) -
             (p === current ? 150 : 0);
           if (focus) {
             // Nearly out: finish it before it heals or someone else does.
@@ -1856,6 +1859,14 @@ export class BotBrain {
       : 0;
     let ax = target.x + target.vx * leadTime,
       ay = target.y + target.vy * leadTime;
+    if (casting)
+      ({ x: ax, y: ay } = intoBath(
+        arena,
+        enemy,
+        casting,
+        { x: ax, y: ay },
+        this.profile.healingZones ?? 0,
+      ));
     const error = (this.random() * 2 - 1) * this.profile.aimError;
     const angle = Math.atan2(ay - me.y, ax - me.x) + error;
     const reach = Math.max(60, Math.hypot(ax - me.x, ay - me.y));
@@ -2649,6 +2660,7 @@ export class BotBrain {
         }
       }
       if (!score) return;
+      score *= areaWorth(arena, enemy, a, this.profile.healingZones ?? 0);
       if (OFFENSIVE.has(a.kind) && a.bonusVsStatus && s.enemyDisabled)
         score *= a.bonusVsStatus;
       // Clever bots cash in their signature combo while the mark lasts.
