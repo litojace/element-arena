@@ -2,7 +2,7 @@
 import { joined, type Part } from "../../engine/episode";
 import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 import { COLD_OPEN } from "./cold-open";
-import { BEATS, FIRST_KNOCK } from "./first-knock";
+import { FIRST_KNOCK } from "./first-knock";
 import { NAME_CARD } from "./name-card";
 import { NIGHT_AND_NINE } from "./night-and-nine";
 import { ON_THE_ROAD } from "./on-the-road";
@@ -24,7 +24,7 @@ const PARTS: readonly Part[] = [
   { scene: AT_THE_DOOR, from: 0, to: AT_DOOR.toLatch },
   { scene: SLOW_DAY, from: SLOW.knock, to: SLOW.seconds },
   { scene: AT_THE_DOOR, from: AT_DOOR.toLatch, to: AT_DOOR.seconds },
-  { scene: FIRST_KNOCK, from: BEATS.musicOut, to: FIRST_KNOCK.seconds },
+  whole(FIRST_KNOCK),
   whole(PEEKING),
   whole(ON_THE_ROAD),
   whole(NIGHT_AND_NINE),

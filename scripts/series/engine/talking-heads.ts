@@ -13,8 +13,16 @@ import type { Facing } from "../../../apps/client/src/animation/controller";
 import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
 import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
 
-/** Shut, a little open, wide open, and a fright's wobbly line. */
-export const MOUTHS = ["shut", "small", "open", "eek"] as const;
+/** Shut, a little open, wide open, a jaw that has dropped, a fright's wobbly
+ *  line, and a smile nobody believes. */
+export const MOUTHS = [
+  "shut",
+  "small",
+  "open",
+  "agape",
+  "eek",
+  "forced",
+] as const;
 export type Mouth = (typeof MOUTHS)[number];
 const SIDES = ["down", "left", "right"] as const;
 const SVG = "data:image/svg+xml;base64,";
@@ -50,6 +58,16 @@ function drawMouth(
     );
   if (mouth === "small") return hole(w * 0.5, 2, 4.2);
   if (mouth === "open") return hole(w * 0.74, 2.4, 7);
+  if (mouth === "agape") return hole(w * 0.72, 3, 11.5);
+  if (mouth === "forced") {
+    // One end up, one end down, all teeth.
+    const at = (across: number, down: number) =>
+      `${n(x + w * across)} ${n(y + down)}`;
+    return (
+      `<path d="M${at(-0.95, 2)}Q${at(-0.3, 1.2)} ${at(0.1, -0.2)}T${at(1, -2.6)}Q${at(0.9, 2.4)} ${at(0.15, 4.4)}T${at(-0.95, 2)}Z" fill="#fffaf0" stroke="${ink}" stroke-width="${thin(1.8)}" stroke-linejoin="round"/>` +
+      `<path d="M${at(-0.8, 3)}Q${at(0, 3.2)} ${at(0.92, -0.4)}M${at(-0.4, 1.4)}L${at(-0.36, 4.4)}M${at(0.08, 0)}L${at(0.14, 4.1)}M${at(0.52, -1)}L${at(0.6, 2.6)}" fill="none" stroke="${ink}" stroke-width="${thin(1)}" stroke-linecap="round" stroke-opacity=".7"/>`
+    );
+  }
   return line(
     `M${n(x - w * 0.8)} ${n(y + 1.4)}q${n(w * 0.27)} -3 ${n(w * 0.53)} 0t${n(w * 0.53)} 0t${n(w * 0.53)} 0`,
   );

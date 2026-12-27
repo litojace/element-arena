@@ -21,6 +21,7 @@ import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
 import { paintReaches, type Reach } from "../props/reach";
+import { drawStaticFur, drawStaticSnaps } from "../props/static-fur";
 import { paintOverTheLid } from "../props/over-the-lid";
 
 /** Everything a scene in this room decides, moment by moment. */
@@ -34,10 +35,12 @@ export interface TreehouseStage {
   lampAt(t: number): { power: number; swing: number };
   /** How bright the ember in a wound tail is. */
   emberAt?(t: number): number;
-  /** How far the one in the tail peeks out, 0 to 1. */
+  /** How far the one in the tail peeks out: 1 a peek, more a stare. */
   peekAt?(t: number): number;
   /** How bright the static is round whoever hangs from the rafter. */
   staticAt?(t: number): number;
+  /** Where bolts of static snap, about whoever is full of it. */
+  snapsAt?(t: number): readonly { x: number; y: number }[];
   /** Whether eyes shine in the dark now, and how each pair does. */
   eyesShow?(t: number): boolean;
   eyesAt?(t: number, id: CharacterId): { alpha: number; rise: number };
@@ -60,6 +63,22 @@ const DARK: Rgb = [0.012, 0.014, 0.035];
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
 /** Where the box stands on the table. */
 const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
+/** The ball its fur makes when it is full of static: round all of it, or,
+ *  over the lid, round what shows of it. */
+const furBall = ({ x, y, tall, hangs, overLid }: Placed) =>
+  overLid
+    ? {
+        x: overLid.neck.x,
+        y: overLid.neck.y - tall * 0.12,
+        rx: tall * 0.37,
+        ry: tall * 0.36,
+      }
+    : {
+        x,
+        y: y + (hangs ? 1 : -1) * tall * 0.43,
+        rx: tall * 0.37,
+        ry: tall * 0.42,
+      };
 /** A champion's height with its feet at `y` on this floor. */
 export const tallAt = heightAt;
 
@@ -86,6 +105,7 @@ export async function openTreehouse(
 
   function drawFigure(p: Placed, t: number) {
     if (p.shadow) studio.contactShadow(p.x, p.y, studio.sizeOf(p) * 34, 0.6);
+    if (p.fluff) drawStaticFur(c, t, furBall(p), p.fluff);
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
     studio.drawCell(p);
     if (!p.wound) return;
@@ -217,6 +237,8 @@ export async function openTreehouse(
     lighting.glow(c, l.bulb, 0.42);
     if (l.emberLight)
       lighting.glow(c, { ...l.emberLight, reach: 74, flat: 1 }, 0.55);
+    const snaps = stage.snapsAt?.(t);
+    if (snaps) drawStaticSnaps(c, t, snaps);
     if (stage.eyesAt && stage.eyesShow?.(t)) {
       const shine = studio.litEyes();
       for (const p of placed) {

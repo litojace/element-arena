@@ -1,6 +1,6 @@
 /**
- * Episode 1, "the box knocks in the house" (the script's 0:45): the voice
- * test. Everything the picture and the sound must agree on is a number here.
+ * Episode 1, the box knocks in the house, and Mossloth knocks back.
+ * Everything the picture and the sound must agree on is a number here.
  */
 import type { CharacterId } from "@arena/shared";
 import type { SceneScript } from "../../engine/scene";
@@ -8,20 +8,29 @@ import type { Line } from "../../engine/speech";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
-  /** The last of the tune is gone: only rain from here. */
-  musicOut: 1.9,
-  knock: 11,
-  lampOut: 11.22,
-  scream: 12,
+  asks: 1.1,
+  /** Pyranda's smile, once it has said so: nobody believes it. */
+  smiles: [4.5, 6.4],
+  /** Mossloth's paw, up at the box, and down. */
+  points: [5.6, 6.3],
+  lowers: [8.1, 8.7],
+  answers: 6.45,
+  knock: 9.7,
+  lampOut: 9.92,
+  scream: 10.55,
   /** Both have jumped by now, in the dark. */
-  hidden: 13.15,
-  ember: 14.3,
-  toCeiling: 16,
-  toTable: 20.3,
-  raps: [22, 22.36],
-  answers: [23.7, 24.06],
-  polite: 25.6,
-  tune: 28.1,
+  hidden: 11.7,
+  ember: 12.4,
+  toCeiling: 13.6,
+  cries: 13.95,
+  toTable: 15.95,
+  raps: [17.45, 17.82],
+  /** One eye out of the tail; then the lid answers. */
+  peeks: 18.3,
+  replies: [19.25, 19.63],
+  polite: 21.1,
+  nods: 20.4,
+  seconds: 23.4,
 } as const;
 
 const LINES: readonly Line<CharacterId>[] = [
@@ -29,24 +38,25 @@ const LINES: readonly Line<CharacterId>[] = [
     id: "wind",
     who: "pyranda",
     text: "It was just the wind… right?",
-    at: 2.4,
-    until: 5.7,
+    at: BEATS.asks,
+    until: 4.9,
   },
   {
     id: "wind-doesnt",
     who: "mossloth",
     text: "…Wind doesn’t knock.",
-    at: 6.7,
-    until: 10,
+    at: BEATS.answers,
+    until: 8.6,
   },
   {
     id: "boxes",
     who: "voltkit",
     text: "Boxes don’t knock!",
-    at: 17.1,
-    until: 20.2,
+    at: BEATS.cries,
+    until: 15.9,
+    said: "shouted",
     // Under them, clear of a face that hangs upside down.
-    captionY: 1096,
+    captionY: 1150,
   },
   {
     id: "polite",
@@ -54,8 +64,8 @@ const LINES: readonly Line<CharacterId>[] = [
     text: "…Polite.",
     // Below whoever hangs from the rafter.
     captionY: 600,
-    at: 25.6,
-    until: 28.6,
+    at: BEATS.polite,
+    until: 23.1,
   },
 ];
 
@@ -80,48 +90,55 @@ const SCREAMS: readonly Line<CharacterId>[] = [
 ];
 
 const [rap1, rap2] = BEATS.raps;
-const [answer1, answer2] = BEATS.answers;
+const [reply1, reply2] = BEATS.replies;
 
 export const FIRST_KNOCK: SceneScript = {
   name: "ep1-first-knock",
-  seconds: 30,
+  seconds: BEATS.seconds,
   cast: ["voltkit", "pyranda", "mossloth"],
+  cuts: [BEATS.toCeiling, BEATS.toTable],
   lines: LINES,
   screams: SCREAMS,
   faces: {
     voltkit: [
-      { from: 0, mood: "normal" },
-      { from: 8.6, mood: "listening" },
-      { from: BEATS.knock + 0.06, mood: "surprised" },
+      { from: 0, mood: "listening", gaze: "down" },
+      { from: 4.6, mood: "listening", gaze: "right" },
+      { from: 6.9, mood: "listening", gaze: "left" },
+      { from: 8.7, mood: "listening", gaze: "down" },
+      { from: BEATS.knock, mood: "surprised", sudden: true },
       // (Only eyes shine in the dark, no brow.)
-      { from: BEATS.lampOut + 0.03, mood: "normal" },
-      { from: BEATS.hidden, mood: "surprised" },
-      { from: 20.2, mood: "worried" },
+      { from: BEATS.lampOut + 0.03, mood: "normal", sudden: true },
+      { from: BEATS.hidden, mood: "surprised", sudden: true },
     ],
     pyranda: [
-      { from: 0, mood: "listening" },
-      { from: 2.2, mood: "worried" },
-      { from: BEATS.knock + 0.09, mood: "surprised" },
-      { from: BEATS.lampOut + 0.03, mood: "normal" },
+      { from: 0, mood: "worried" },
+      { from: BEATS.knock, mood: "surprised", sudden: true },
+      { from: BEATS.lampOut + 0.03, mood: "normal", sudden: true },
     ],
   },
   // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
-    { at: 0, until: 0, view: { x: 606, y: 461, zoom: 2.55 } },
+    { at: 0, until: 0, view: { x: 604, y: 461, zoom: 2.55 } },
     // One slow turn in on the box, all the way to the knock.
-    { at: 0.3, until: 10.9, view: { x: 606, y: 438, zoom: 2.72 } },
-    // Cut to Voltkit and back: a move in would slice whoever is at the sides.
+    { at: 0.3, until: 9.6, view: { x: 604, y: 446, zoom: 2.86 } },
+    // Back out in the dark: the whole room, when the ember comes up.
+    { at: BEATS.scream, until: 12, view: { x: 612, y: 440, zoom: 2.62 } },
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling,
-      view: { x: 706, y: 260, zoom: 4.9 },
+      view: { x: 700, y: 262, zoom: 4.6 },
+    },
+    {
+      at: BEATS.toCeiling,
+      until: BEATS.toTable,
+      view: { x: 700, y: 258, zoom: 4.8 },
     },
     {
       at: BEATS.toTable,
       until: BEATS.toTable,
-      view: { x: 606, y: 442, zoom: 2.68 },
+      view: { x: 612, y: 440, zoom: 2.62 },
     },
-    { at: 22.4, until: 27, view: { x: 604, y: 436, zoom: 2.74 } },
+    { at: 17, until: 21, view: { x: 611, y: 438, zoom: 2.68 } },
   ],
   soundWords: [
     {
@@ -134,7 +151,7 @@ export const FIRST_KNOCK: SceneScript = {
     {
       text: "AAAAH!",
       from: BEATS.scream,
-      to: BEATS.scream + 1.3,
+      to: BEATS.scream + 1.15,
       y: 1215,
       sound: { x: 532, size: 104, tilt: -0.05 },
     },
@@ -154,35 +171,33 @@ export const FIRST_KNOCK: SceneScript = {
     },
     {
       text: "knock",
-      from: answer1,
-      to: answer1 + 1.2,
+      from: reply1,
+      to: reply1 + 1.2,
       y: 790,
       sound: { x: 455, size: 84, tilt: 0.06 },
     },
     {
       text: "knock",
-      from: answer2,
-      to: answer2 + 1.2,
+      from: reply2,
+      to: reply2 + 1.2,
       y: 660,
       sound: { x: 630, size: 84, tilt: -0.08 },
     },
   ],
   sounds: [
-    { kind: "rain", at: 0, for: 30 },
+    { kind: "rain", at: 0, for: BEATS.seconds },
     { kind: "box-knock", at: BEATS.knock, loud: 1.25 },
     { kind: "lamp-out", at: BEATS.lampOut },
     { kind: "jump", at: BEATS.scream + 0.1 },
     { kind: "tail-wrap", at: BEATS.scream + 0.75 },
     { kind: "ceiling-grab", at: BEATS.hidden - 0.2 },
     { kind: "ember", at: BEATS.ember },
-    { kind: "static", at: 16.3, for: 4 },
+    { kind: "static", at: BEATS.toCeiling, for: 2.3 },
     { kind: "lid-rap", at: rap1 },
     { kind: "lid-rap", at: rap2, loud: 0.9 },
-    { kind: "box-knock", at: answer1, loud: 0.8 },
-    { kind: "box-knock", at: answer2, loud: 0.72 },
+    { kind: "box-knock", at: reply1, loud: 0.6 },
+    { kind: "box-knock", at: reply2, loud: 0.54 },
   ],
-  music: [
-    { from: 0, to: BEATS.musicOut, piece: "tune-ends" },
-    { from: BEATS.tune, to: BEATS.tune + 2.75, piece: "tune-button" },
-  ],
+  // Not a note: the box has the floor.
+  music: [],
 };

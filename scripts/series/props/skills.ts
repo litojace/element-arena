@@ -7,7 +7,7 @@ import { rng } from "../../../apps/client/src/lobby-dens/kit";
 
 const INK = "#3b2a08";
 /** One small bolt, standing about (x, y). */
-function bolt(
+export function bolt(
   c: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -15,6 +15,7 @@ function bolt(
   turn: number,
   alpha: number,
 ) {
+  if (alpha <= 0) return;
   c.save();
   c.translate(x, y);
   c.rotate(turn);

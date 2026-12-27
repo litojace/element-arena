@@ -44,7 +44,7 @@ const nutArt = `<defs><linearGradient id="one-nut" x1="0" y1="0" x2="0" y2="1"><
 /** A round mitt, seen from its back, its end up; the wrist at (0, 0). */
 const mittArt = ({ sleeve, lit, pen }: Fur) => {
   const ink = `stroke="${pen}" stroke-linejoin="round" stroke-linecap="round"`;
-  return `<defs><linearGradient id="mitt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit}"/><stop offset="1" stop-color="${sleeve}"/></linearGradient></defs><path d="M-8 1C-10.6 -8 -7 -14 0 -14S10.6 -8 8 1Q0 5 -8 1Z" fill="url(#mitt)" ${ink} stroke-width="1.4"/><path d="M-2.6 -13.4V-10.2M2.6 -13.4V-10.2" fill="none" ${ink} stroke-width="1.2" stroke-opacity=".6"/>`;
+  return `<defs><linearGradient id="mitt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit}"/><stop offset="1" stop-color="${sleeve}"/></linearGradient></defs><path d="M-8 1C-10.6 -8 -7 -14 0 -14S10.6 -8 8 1Q0 5 -8 1Z" fill="url(#mitt)" ${ink} stroke-width="1.4"/>`;
 };
 
 export interface Reach {

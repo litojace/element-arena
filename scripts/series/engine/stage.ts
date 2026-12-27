@@ -17,6 +17,8 @@ export interface Placed {
   turn?: number;
   /** Upside down, its feet on what is above. */
   hangs?: boolean;
+  /** Its fur stands out with static: 0 not at all, 1 a ball. */
+  fluff?: number;
   /** Wound up in its own tail. */
   wound?: boolean;
   /** Before the table (or whatever stands in the middle), or behind it. */
