@@ -3,8 +3,8 @@
  * puddle over the tiles and lifts off it, then goes with the puddle. Soft
  * lights of the effects engine, never a filled shape: those end in a hard edge.
  */
-import { fadeInOut, smoothstep } from "./animation/fade-curves";
-import type { Fx } from "./fx-engine";
+import { fadeInOut, smoothstep } from "../../animation/fade-curves";
+import type { Fx } from "../../fx-engine";
 
 const AMBER = 0xffb454,
   PALE = 0xffdc9a;

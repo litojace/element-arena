@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { dawnLight, drawDawn } from "../../apps/client/src/raid-inkpurr-dawn";
+import {
+  dawnLight,
+  drawDawn,
+} from "../../apps/client/src/boss-skills/inkpurr/dawn";
 
 /*
  * The light over a beaten Inkpurr's puddle was a flat disc with a hard edge,
