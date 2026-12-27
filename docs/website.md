@@ -181,8 +181,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 
 - **What each loop plays** is the fitting room's own showcase cycle
   (4.4 s, `shop-preview.ts`): a Mythical or a Legendary plays its own
-  victory (the Mythicals' loops on the page still cast their ultimate, below), a victory item
-  plays on Voltkit, and the Classic look plays the champion's own entrance
+  victory, a victory item plays on Voltkit, and the Classic look plays the
+  champion's own entrance
   and then its victory, two cycles (owner, 27 Nov: every champion has its
   own entrance and victory moves, `animation/champion-moves.ts`, so the
   loops were recorded again from 07bdf35; the Classic look stood in its idle
@@ -231,14 +231,10 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   (`CHAMPION_POSTER_AT`). A Classic look's poster is a lively moment with its
   eyes open (`POSTER_FRAME` in `make-skin-clips.py`; `--posters` cuts the
   posters again from the recorded frames, without the loops).
-- **Recorded again on 25 Dec**, from 19b61ed66 (#1694, #1698): the 42 loops
-  whose skin's own victory was redrawn, the 18 of Sky Pirates and the 18 of
-  Nova Vanguard, and the six heritage figures (Sun Dynasty, Hồn Việt, Wa no
-  Kokoro, Arirang, Hua Yun, Alma Mexicana). Void Knights and Goldmend cast
-  their ultimates in theirs: they were recorded with the Shop's "Ultimate"
-  button, which is gone (owner, 26 Dec). Recorded again, they play their own
-  victories (`skin-clips.ts`): then change what `gen-data.ts` says of them
-  (`PLAYS`) in the same PR, and look at the cut.
+- **All 97 recorded again on 26 Dec for 2.0**, from its bodies, costumes and
+  victories (`claude/game-2-0` at 83a5e1786). Void Knights and Goldmend play
+  their own victories now: the Shop's "Ultimate" button their loops were
+  recorded with is gone (owner, 26 Dec).
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),
