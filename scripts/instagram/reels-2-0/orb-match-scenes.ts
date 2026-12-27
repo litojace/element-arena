@@ -73,4 +73,9 @@ export const ORB_MATCH_SCENES: Record<string, PlazaScene> = {
     // The net and whoever scored.
     { at: 19.7, most: 1.1 },
   ]),
+  // The same match's duel, nearer, for the Reel's cover (reel-cover.ts):
+  // STILLS=229.
+  "match-400884-cover": real(400884, 15.3, [
+    { at: 0, least: 1.95, most: 1.95, x: 2326, top: 780 },
+  ]),
 };
