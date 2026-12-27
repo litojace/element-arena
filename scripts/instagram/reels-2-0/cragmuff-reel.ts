@@ -7,8 +7,9 @@
  * 2. It shakes rocks down on everybody. Three run clear; Wombolder, nearly out
  *    of health, is too slow.
  * 3. Three left. It goes for Glacelle, behind the south-east pillar (1065,
- *    595), down towards us, and is dizzy once more. Astrabun's full moon takes
- *    the last of its health, and it goes down.
+ *    595), down towards us, and is dizzy once more. Astrabun has Wombolder on
+ *    its feet again, and its full moon takes the last of the boss's health: it
+ *    goes down, and to sleep.
  *
  * The owner could not make out the champions' moves in the first version, and
  * found the third too fast and muddled. So between two big moments (an attack,
@@ -57,16 +58,16 @@ const STORY: Omit<Fight, "path"> = {
       chapter: { phase: 3, peril: 1 },
       plain: true,
       // The moon takes the last of it.
-      health: 0.325,
+      health: 0.3295,
     },
   },
-  seconds: 16.3,
+  seconds: 18.1,
   // When it meets the stone.
   blow: FIRST + 0.2,
   live: true,
   bossBar: 0,
-  // It looks left, all film long: over its wool, and past it.
-  aside: { me: 20, p3: 70, p4: 120, p2: 170 },
+  // It looks left, all film long: two and two over its wool, clear of its horn.
+  aside: { me: [30, 0], p4: [106, 0], p3: [30, 87], p2: [106, 87] },
   seed: 562,
   actors: [
     // The first bait.
@@ -113,9 +114,10 @@ const STORY: Omit<Fight, "path"> = {
         { at: 1.9, fight: [1150, 425], roam: 60 },
         { at: ROCKS - 1.35, run: [1338, 480] },
         { at: ROCKS + 0.05, fight: [1135, 445], roam: 40 },
-        { at: SECOND - 0.65, run: [1235, 480] },
-        { at: SECOND + 0.45, fight: [1165, 480], roam: 60 },
-        { at: SECOND + 1.8, cast: ULT_SLOT, aim: [1135, 590] },
+        // Beside Wombolder, clear of the lane, till it is up again.
+        { at: SECOND - 1.9, run: [1235, 480] },
+        { at: SECOND + 0.45, fight: [1210, 470], roam: 45 },
+        { at: SECOND + 2.1, cast: ULT_SLOT, aim: [1135, 590] },
       ],
     },
     {
@@ -139,14 +141,14 @@ const STORY: Omit<Fight, "path"> = {
 /** Its camera: wide for a charge and the rocks, in on the ultimates. */
 const PATH: Look[] = [
   // Under the opening, all of the boss and the two behind it.
-  [-1, 1212, 420, 930],
-  [-0.55, 1180, 420, 930],
-  [2.2, 1180, 420, 930],
-  [2.65, 1090, 350, 720],
-  [5.5, 1090, 350, 720],
+  [-1, 1215, 420, 960],
+  [-0.55, 1208, 420, 960],
+  [2.2, 1208, 420, 960],
+  [2.65, 1117, 350, 730],
+  [5.5, 1117, 350, 730],
   [5.95, 1120, 455, 920],
   [12.6, 1120, 455, 920],
-  [13.05, 1095, 495, 810],
+  [13.05, 1101, 500, 880],
 ];
 
 export const CRAGMUFF_REEL = {

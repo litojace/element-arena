@@ -1,5 +1,6 @@
 /** What one fight of a 2.0 Reel is (README.md here): the data of scenes.ts. */
 import type { Battle, Cue } from "../../app-store/preview/battle-sim";
+import type { Aside } from "../launch-reel/boss-numbers";
 import type { BossCue } from "./boss";
 import type { Script } from "./script";
 
@@ -49,9 +50,9 @@ export type Scene = {
   blow?: number;
   /** Those (by seat) whose hits don't float up a number (bare-fight.ts). */
   quiet?: readonly string[];
-  /** How far aside each one's numbers on the boss come up, by seat
-   * (bare-fight.ts). */
-  aside?: Readonly<Record<string, number>>;
+  /** Where each one's numbers on the boss come up, by seat
+   * (launch-reel/boss-numbers.ts). */
+  aside?: Aside;
   /** When its boss's name and health bar come (s); without it, never. */
   bossBar?: number;
   /** The world height the picture shows, at the closest and the widest. */

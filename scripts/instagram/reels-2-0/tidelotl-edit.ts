@@ -14,6 +14,8 @@ const SCENE = TIDELOTL_REEL[FILM];
 const { blow, seconds } = SCENE;
 if (blow === undefined) throw new Error(`${FILM}: its scene has no blow`);
 const colour = token("--mode-raids");
+/** The second of its story (tidelotl-reel.ts) it is off the sand again. */
+const SLIPS = 12.1;
 
 export const TIDELOTL_EDITS: Record<string, Reel> = {
   tidelotl: opened(
@@ -35,6 +37,13 @@ export const TIDELOTL_EDITS: Record<string, Reel> = {
           stays: 2.2,
         },
         { text: "Stuck! Get it!", on: [0, 0], after: HUNTED + 5.8, stays: 1.7 },
+        // Nearly beaten, it slips off the sand.
+        {
+          text: "It's getting away!",
+          on: [0, 0],
+          after: HUNTED + SLIPS,
+          stays: 1.3,
+        },
       ],
       wordsTop: UNDER_BAR,
       moves: ultimatesCast(SCENE, { shot: 0, from: OPENS }),

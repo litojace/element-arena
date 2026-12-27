@@ -31,6 +31,9 @@ export const CRAGMUFF_EDITS: Record<string, Reel> = {
         { text: "Dizzy? Hit it!", on: [0, 0], after: 2.1, stays: 1.3 },
         { text: "One down.", on: [0, 0], after: 8.3, stays: 1.4 },
         { text: "One more pillar!", on: [0, 0], after: 10.3, stays: 2 },
+        // Wombolder is up again; and the boss, once the moon's name is gone.
+        { text: "Got you!", on: [0, 0], after: 13, stays: 1 },
+        { text: "Nap time.", on: [0, 0], after: 16.1, stays: 2 },
       ],
       wordsTop: UNDER_BAR,
       moves: ultimatesCast(SCENE, { shot: 0, from: OPENS }),

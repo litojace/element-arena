@@ -4,6 +4,7 @@
  * shadow under its feet.
  */
 import type { Patches } from "../../app-store/preview/battles";
+import { onTheBoss, type Aside } from "./boss-numbers";
 
 /** The numbers that a hit or a healing floats up (battle-numbers.ts). */
 const NUMBER = String.raw`/^[−+][\d.,]+$/`;
@@ -14,9 +15,10 @@ const NUMBER = String.raw`/^[−+][\d.,]+$/`;
  */
 export type Numbers = {
   quiet?: readonly string[];
-  /** World units to the right that what each one's hits on a raid boss took
-   * comes up, by seat: side by side, off its face, not all in one heap. */
-  aside?: Readonly<Record<string, number>>;
+  /** Where what each one's hits on a raid boss took comes up, by seat, from the
+   * game's own place: apart, off its face, not all in one heap. They keep to
+   * boss-numbers.ts. */
+  aside?: Aside;
 };
 
 /** The patches of where the numbers come from (scene-events.ts). */
@@ -28,12 +30,7 @@ function numbered({ quiet = [], aside = {} }: Numbers): Patches {
       `const number = event.kind === "hit" && ${JSON.stringify(quiet)}.includes(event.target) ? null : battleNumber(event);`,
       "the number of a hit",
     ]);
-  if (Object.keys(aside).length)
-    patches.push([
-      "event.x,\n      event.y - 45,\n      number.text,",
-      `event.x + (event.target?.startsWith("raid-boss") ? ${JSON.stringify(aside)}[event.source] ?? 0 : 0),\n      event.y - 45,\n      number.text,`,
-      "where the number of a hit comes up",
-    ]);
+  if (Object.keys(aside).length) patches.push(...onTheBoss(aside));
   return patches.length ? { "battle/scene-events.ts": patches } : {};
 }
 

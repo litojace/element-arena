@@ -59,12 +59,12 @@ const STORY: Omit<Fight, "path"> = {
       health: 0.2515,
     },
   },
-  seconds: 17.7,
+  seconds: 18.2,
   blow: LANDS.island,
   live: true,
   bossBar: -HUNTED,
-  // It looks at us: to both sides of its face.
-  aside: { p2: -135, p3: -85, p4: 85, me: 135 },
+  // It looks at us: two and two over its gills, to both sides of its face.
+  aside: { p2: [-128, 0], p3: [-128, 87], p4: [128, 0], me: [128, 87] },
   seed: 379,
   actors: [
     // The bait.
