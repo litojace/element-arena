@@ -4,7 +4,7 @@ import { canvas2d } from "../../app/canvas2d";
 import { OUTLINE_WEIGHT } from "../../art-outline";
 import type { Ctx } from "../kit/brush";
 import { clamp, smooth, type Rgb } from "../kit/color";
-import { blend, raysOf } from "../kit/solid";
+import { blend } from "../kit/solid";
 import { vec, type Vec, type View } from "../kit/view";
 import { outOf, type Field } from "./field";
 
@@ -47,22 +47,42 @@ export interface Part {
   feel?: number;
   /** Casts no shade (a drop, a string). */
   shadeless?: boolean;
+  /**
+   * A part painted on another piece: `casts`, only its shade is here; `hides`,
+   * what lies behind it is left out too, with its shade.
+   */
+  elsewhere?: "casts" | "hides";
+}
+/** The way from a screen point into the body, however the view is turned. */
+function raysThrough(view: View) {
+  const [i, j, k] = [vec(1, 0, 0), vec(0, 1, 0), vec(0, 0, 1)].map(view.turn),
+    near = vec(i.z, j.z, k.z);
+  return {
+    near,
+    at: (x: number, y: number, z: number) =>
+      vec(
+        i.x * x - i.y * y + i.z * z,
+        j.x * x - j.y * y + j.z * z,
+        k.x * x - k.y * y + k.z * z,
+      ),
+  };
 }
 const FAR = 230,
   STEPS = 150,
   BOLD = 0.82;
 
-export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
+export function paintScene(ctx: Ctx, all: Part[], view: View, floor = true) {
   const { a, e, f } = ctx.getTransform(),
     { width: w, height: h } = ctx.canvas,
     size = w * h,
+    parts = all.filter((p) => p.elsewhere !== "casts"),
     depth = new Float32Array(size).fill(-1e6),
     which = new Int16Array(size).fill(-1),
     color = new Float32Array(size * 3),
-    rays = raysOf(view),
+    rays = raysThrough(view),
     { near } = rays,
     names = [...new Set(parts.map((p) => p.name))],
-    casters = parts.filter((p) => !p.shadeless).map((p) => p.field),
+    casters = all.filter((p) => !p.shadeless).map((p) => p.field),
     fields = parts.map((p) => p.field);
   // The way to the light, in body space.
   const sunward = rays.at(LIGHT.x, -LIGHT.y, LIGHT.z);
@@ -120,7 +140,15 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
       }
       if (hit < 0) continue;
       const part = parts[hit],
-        p = vec(from.x - near.x * z, from.y - near.y * z, from.z - near.z * z),
+        o = j * w + i;
+      depth[o] = FAR - z;
+      which[o] = hit;
+      if (part.elsewhere) continue;
+      const p = vec(
+          from.x - near.x * z,
+          from.y - near.y * z,
+          from.z - near.z * z,
+        ),
         n = outOf(part.field, p.x, p.y, p.z, part.feel ?? 0.7),
         seen = view.turn(n),
         { sun, open } = shade(p, n),
@@ -143,10 +171,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
                 half,
             ) *
             (0.94 + 0.06 * sun),
-        }),
-        o = j * w + i;
-      depth[o] = FAR - z;
-      which[o] = hit;
+        });
       color.set(c, o * 3);
     }
   // The pen: it lies on whatever is behind, along the nearer part's edge.
@@ -179,7 +204,7 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
         const q = y * w + x,
           other = which[q];
-        if (other < 0 || depth[q] <= deep) continue;
+        if (other < 0 || depth[q] <= deep || parts[other].elsewhere) continue;
         const over = parts[other];
         let k = 0;
         if (mine < 0) k = cover(PEN, d);
@@ -197,15 +222,47 @@ export function paintScene(ctx: Ctx, parts: Part[], view: View, floor = true) {
         }
         if (k > strong) [strong, ink] = [k, over.ink ?? DARK];
       }
-      if (mine < 0 && !strong) continue;
-      const base: Rgb =
-          mine < 0 ? ink! : [color[o * 3], color[o * 3 + 1], color[o * 3 + 2]],
-        c = mine >= 0 && ink ? blend(base, ink, strong) : base;
-      image.data.set([c[0], c[1], c[2], mine < 0 ? 255 * strong : 255], o * 4);
+      const bare = mine < 0 || !!parts[mine].elsewhere;
+      if (bare && !strong) continue;
+      const base: Rgb = bare
+          ? ink!
+          : [color[o * 3], color[o * 3 + 1], color[o * 3 + 2]],
+        c = !bare && ink ? blend(base, ink, strong) : base;
+      image.data.set([c[0], c[1], c[2], bare ? 255 * strong : 255], o * 4);
     }
   own.putImageData(image, 0, 0);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(art, 0, 0);
+  ctx.restore();
+}
+
+/** The same scene with smooth edges: painted at `times` the size, then brought down. */
+export function paintFine(
+  ctx: Ctx,
+  parts: Part[],
+  view: View,
+  { floor = true, times = 2 } = {},
+) {
+  const big = document.createElement("canvas"),
+    { a, b, c, d, e, f } = ctx.getTransform();
+  big.width = ctx.canvas.width * times;
+  big.height = ctx.canvas.height * times;
+  const own = canvas2d(big, "a boss's lit scene, large", {
+    willReadFrequently: true,
+  });
+  own.setTransform(
+    a * times,
+    b * times,
+    c * times,
+    d * times,
+    e * times,
+    f * times,
+  );
+  paintScene(own, parts, view, floor);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(big, 0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
 }

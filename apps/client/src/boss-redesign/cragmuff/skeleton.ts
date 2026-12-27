@@ -33,11 +33,18 @@ export interface CragmuffJoint {
   atRear?: Pt[];
   /** Drawn before the part it hangs from in these views, else after it. */
   behind: boolean[];
+  /** Between the head and the horns in front of it, in these views. */
+  amid?: boolean[];
   /** How far it swings at rest and with the pose (radians). */
   sway: number;
   give: number;
 }
 export interface CragmuffBuild {
+  /**
+   * It wears a crown (`crown_<view>_<chapter>`) that breaks as it gets angrier:
+   * its horns keep one size, and nothing breaks out of its wool.
+   */
+  crowned?: boolean;
   /** Per view. */
   anchors: Record<CragmuffAnchor, Hung>[];
   /** The head's height on screen: the same in every view. */

@@ -25,6 +25,7 @@ export interface ShippedPage {
   look?: "raid" | "ascendant" | "story";
   folder:
     | "cragmuff"
+    | "cragmuff-crowned"
     | "tidelotl"
     | "inkpurr"
     | "snoozaku"
@@ -34,7 +35,45 @@ export interface ShippedPage {
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
+/** What the crowned ram takes from the bosses' shared solids and from the first one. */
+const CROWNED_TAKES = [
+  ...["field", "marks", "materials", "scene", "shapes"].map(
+    (file) => `boss-redesign/sculpt/${file}.ts`,
+  ),
+  ...["face", "palette", "rear"].map(
+    (file) => `boss-redesign/cragmuff/${file}.ts`,
+  ),
+];
 export const SHIPPED: ShippedPage[] = [
+  {
+    page: "cragmuff-crowned-raid",
+    boss: "grumblecrag",
+    design: "crowned",
+    look: "raid",
+    folder: "cragmuff-crowned",
+    also: CROWNED_TAKES,
+  },
+  {
+    page: "cragmuff-crowned-ascendant",
+    boss: "grumblecrag",
+    design: "crowned",
+    look: "ascendant",
+    folder: "cragmuff-crowned",
+    also: CROWNED_TAKES,
+  },
+  {
+    page: "cragmuff-crowned-story",
+    boss: "grumblecrag",
+    design: "crowned",
+    look: "story",
+    folder: "cragmuff-crowned",
+    also: [
+      ...CROWNED_TAKES,
+      "boss-redesign/cragmuff/story-face.ts",
+      "art/story-faces.ts",
+      "art/story-mouth.ts",
+    ],
+  },
   {
     page: "cragmuff-a-raid",
     boss: "grumblecrag",

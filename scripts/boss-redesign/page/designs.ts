@@ -4,6 +4,7 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   cragmuffIdea,
   snoozakuIdea,
@@ -18,7 +19,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   lantern: { gloomshade: LANTERN_IDEA },
   well: { gloomshade: INKWELL_IDEA },
   // The other three's own ideas (boss-ideas/).
-  crowned: { grumblecrag: cragmuffIdea("crowned") },
+  crowned: { grumblecrag: CRAGMUFF_CROWNED },
   unshorn: { grumblecrag: cragmuffIdea("unshorn") },
   mouthful: { tidewyrm: tidelotlIdea("mouthful") },
   quiff: { tidewyrm: tidelotlIdea("quiff") },
@@ -27,10 +28,12 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
- * are now, or `shipped`, from the pictures last made of them.
+ * are now, or `shipped`, from the pictures last made of them ("a@shipped" asks
+ * for those by name: a page painted anew takes minutes for a modeled boss).
  */
-export function showDesign(look = "", shipped = false) {
-  const designs = DESIGNS[look];
+export function showDesign(asked = "", shipped = asked.endsWith("@shipped")) {
+  const look = asked.replace("@shipped", ""),
+    designs = DESIGNS[look];
   if (!designs) throw Error(`no boss redesign "${look}"`);
   const {
     grumblecrag,

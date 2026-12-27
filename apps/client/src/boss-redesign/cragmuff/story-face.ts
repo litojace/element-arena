@@ -36,7 +36,7 @@ export const isStoryFace = (name: string) =>
   /^eyes_\d_\w+@/.test(name) ||
   STORY_MOODS.some((mood) => name.endsWith(`_${mood}`));
 
-const eyesName = (view: number, face: string) => `eyes_${view}_${face}`;
+export const eyesName = (view: number, face: string) => `eyes_${view}_${face}`;
 
 /** The name of the eyes that look `gaze` (on the reader's screen), after
  *  `eyes_<view>_`. `mirrored`: he is drawn turned over. */
