@@ -1,0 +1,130 @@
+/* The premiere (premiere.ts): the comic's panels edge to edge on black,
+   without the reader's bars, then the title. */
+.si-premiere-on .story-comic.story-comic.story-comic {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  /* Wide and low like a film: on a tall screen, black above and below. */
+  place-items: center;
+  animation: si-fade 300ms ease-out both;
+}
+.si-premiere-on .story-comic :is(.sc-head, .sc-foot) {
+  display: none !important;
+}
+.si-premiere-on .story-comic.story-comic.story-comic .sc-pages {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: 60vw;
+  aspect-ratio: auto;
+  padding: 0;
+  animation: si-fade 600ms 300ms ease-out both;
+}
+.si-premiere-on .story-comic.story-comic.story-comic .sc-panel {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.si-premiere-on .story-comic.story-comic.story-comic .sc-caption {
+  /* High on the left, over sky: the figures keep to the right. */
+  inset: 13% auto auto calc(var(--safe-left, 0px) + 4%);
+  translate: none;
+  max-width: 44%;
+  text-align: left;
+  font-size: clamp(26px, 3.9vw, 54px);
+  line-height: 1.25;
+  text-shadow: var(--bare-word-rim);
+}
+@keyframes si-fade {
+  from {
+    opacity: 0;
+  }
+}
+.si-skip {
+  position: absolute;
+  z-index: 3;
+  right: calc(var(--safe-right, 0px) + 16px);
+  top: calc(var(--safe-top, 0px) + 14px);
+  color: var(--paper);
+  font: 700 13px / 1.35 var(--font-body);
+  text-shadow: var(--bare-word-rim);
+  transition: opacity 200ms;
+}
+.is-titled .si-skip {
+  opacity: 0;
+}
+.si-premiere-title {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  animation: si-fade 700ms ease-out both;
+}
+.si-title-sky {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  opacity: 0.55;
+}
+/* The seven lights, dull since the note went wrong. */
+.si-title-lights {
+  position: relative;
+  width: clamp(300px, 105vh, 760px);
+  height: clamp(44px, 15vh, 104px);
+  animation: si-fade 700ms 200ms ease-out both;
+}
+.si-title-lights img {
+  position: absolute;
+  top: 0;
+}
+.si-title-words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(4px, 1.6vh, 12px);
+  color: var(--paper);
+  text-align: center;
+}
+.si-title-words .si-kicker {
+  font-size: clamp(14px, 4vh, 24px);
+  animation: si-fade 500ms 350ms ease-out both;
+}
+.si-title-words h2 {
+  margin: 0;
+  font: 400 clamp(52px, 19vh, 132px) / 1.2 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 5px 5px 0 #000;
+  animation: si-rise 700ms 500ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes si-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.si-premiere-on .story-comic.story-comic.story-comic .si-title-words p {
+  margin: 0;
+  color: var(--paper);
+  opacity: 1;
+  font: 700 clamp(14px, 3.9vh, 22px) / 1.35 var(--font-body);
+  animation: si-fade 500ms 900ms ease-out both;
+}
+.si-title-acts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 14px;
+  margin-top: clamp(8px, 3.4vh, 28px);
+  animation: si-fade 500ms 1200ms ease-out both;
+}
+.si-premiere-on .story-comic.story-comic.story-comic .si-title-acts .ui-btn {
+  min-height: 48px;
+  padding-inline: 1.4em;
+  font-size: 17px;
+}
+.si-premiere-title.is-still * {
+  animation-name: si-fade;
+}
