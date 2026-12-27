@@ -2,7 +2,7 @@
   "_": "The YouTube plan (docs/youtube.md). scripts/youtube/publish.mjs uploads an entry only when the owner approved it here, in their own words, and answered whether it is made for kids. An entry without them is a draft, which the script refuses.",
   "channel": {
     "id": null,
-    "handle": null
+    "handle": "@tussletails"
   },
   "mediaDir": "apps/site/social",
   "release2_0": null,

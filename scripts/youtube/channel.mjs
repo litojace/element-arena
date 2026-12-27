@@ -26,16 +26,29 @@ export async function signedInChannel(api) {
   };
 }
 
-/** The signed-in channel, which must be the one the plan names. */
-export async function planChannel(api, plan) {
-  if (!plan.channel?.id)
+/** A handle as people write it: with or without its @, in any case. */
+const plainHandle = (handle) => handle?.trim().replace(/^@/, "").toLowerCase();
+
+/**
+ * The signed-in channel, which must be the one the plan names: by its id,
+ * and by its handle while the plan has no id yet. A handle can change hands,
+ * so whatever others will see (`seen`) waits for the id.
+ */
+export async function planChannel(api, plan, { seen = false } = {}) {
+  const { id, handle } = plan.channel ?? {};
+  if (!id && !plainHandle(handle))
+    throw new Stop("plan.json names no channel: write its handle there");
+  if (!id && seen)
     throw new Stop(
-      "plan.json names no channel yet: run `check`, then write its id and handle there",
+      "plan.json has the channel's handle but not its id: run `check` and write the id there before anything others can see",
     );
   const channel = await signedInChannel(api);
-  if (channel.id !== plan.channel.id)
+  const same = id
+    ? channel.id === id
+    : plainHandle(channel.handle) === plainHandle(handle);
+  if (!same)
     throw new Stop(
-      `wrong channel: signed in to ${quoted(channel.title)} (${channel.id}), the plan is for ${plan.channel.id}`,
+      `wrong channel: signed in to ${quoted(channel.title)} (${quoted(channel.handle)}, ${channel.id}), the plan is for ${id ?? handle}`,
     );
   return channel;
 }

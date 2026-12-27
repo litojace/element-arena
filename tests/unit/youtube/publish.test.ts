@@ -292,16 +292,44 @@ describe("upload", () => {
     expect(youtube.inserts()).toHaveLength(inserts);
   });
 
-  it.each([
-    ["another channel", { channel: { id: "UCother" } }, /wrong channel/],
-    ["no channel in the plan", { channel: { id: null } }, /names no channel/],
-  ])("refuses on %s", async (_, changes, why) => {
+  it("takes the handle for a private video while the plan has no id", async () => {
     const youtube = fakeYouTube();
-    const p = plan(entry(), changes);
-    const r = await run(["upload", "film"], youtube, { plan: p });
-    expect(r.code).toBe(1);
-    expect(r.out).toMatch(why);
+    const p = plan(entry(), { channel: { id: null, handle: "@Ours" } });
+    expect((await run(["upload", "film"], youtube, { plan: p })).code).toBe(0);
+  });
+
+  it.each([
+    [
+      "another id, though the handle fits",
+      { id: "UCother", handle: "@ours" },
+      /wrong channel/,
+    ],
+    ["another handle", { id: null, handle: "@others" }, /wrong channel/],
+    ["no channel in the plan", { id: null, handle: null }, /names no channel/],
+  ])("refuses on %s", async (_, channel, why) => {
+    const youtube = fakeYouTube();
+    const p = plan(entry(), { channel });
+    for (const args of [["upload", "film"], ["check"]]) {
+      const r = await run(args, youtube, { plan: p });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(why);
+    }
     expect(youtube.inserts()).toHaveLength(0);
+  });
+
+  it("wants the channel's id, not its handle, for what others will see", async () => {
+    const channel = { id: null, handle: "@ours" };
+    const everyone = { privacyStatus: "public", ...yesFor("public") };
+    for (const [args, e] of [
+      [["upload", "film"], entry(everyone)],
+      [["publish", "film"], entry(publicYes)],
+      [["reply", "c1", "hi"], entry()],
+    ] as const) {
+      const youtube = fakeYouTube();
+      const r = await run([...args], youtube, { plan: plan(e, { channel }) });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(/not its id/);
+    }
   });
 });
 
@@ -378,7 +406,7 @@ describe("sign in", () => {
 
   it("check reads, writes nothing, and gives the id a new plan needs", async () => {
     const youtube = fakeYouTube();
-    const p = plan(entry(), { channel: { id: null } });
+    const p = plan(entry(), { channel: { id: null, handle: "@ours" } });
     const r = await run(["check"], youtube, { plan: p });
     expect(r.code).toBe(0);
     expect(r.out).toContain(CHANNEL);

@@ -108,8 +108,11 @@ then delete the three secrets in the repository's settings.
 
 ## First time
 
-1. Run `check`. Once the owner confirms the channel it names is theirs, write
-   its id and handle in the plan's `channel`: until then only `check` works.
+1. Run `check`. The channel is
+   [@tussletails](https://youtube.com/@tussletails) (the owner, 26 Dec). While
+   the plan has only this handle, the script takes a channel with the same
+   handle, for private uploads only. Write the id `check` prints in the plan's
+   `channel` before anything others can see.
 2. The private test the owner approved (26 Dec: "Cho đăng thử Reel 1.1 riêng
    tư"): `upload 31-update-reel`, the Reel on Instagram since 25 Dec. Its
    `test` mark keeps it private for good.

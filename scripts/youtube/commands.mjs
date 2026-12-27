@@ -91,13 +91,12 @@ async function check(ctx) {
   ctx.log.say(
     `signed in to ${quoted(channel.title)}, handle ${quoted(channel.handle)}, id ${channel.id}`,
   );
-  if (ctx.plan.channel?.id) {
-    await planChannel(api, ctx.plan);
-    ctx.log.say("it is the plan's channel");
-  } else
-    ctx.log.say(
-      "plan.json names no channel yet: write this id and handle there once the owner confirms it is theirs",
-    );
+  await planChannel(api, ctx.plan);
+  ctx.log.say(
+    ctx.plan.channel.id
+      ? "it is the plan's channel, by its id"
+      : "it is the plan's channel, by its handle: write this id in plan.json too",
+  );
   const videos = await channelVideos(api, channel);
   ctx.log.say(`${videos.length} videos on it`);
   for (const video of videos) ctx.log.say(`- ${oneLine(video)}`);
@@ -182,7 +181,9 @@ async function upload(ctx, id) {
   const seconds = filmSeconds(bytes);
   if (!seconds) throw new Stop(`${id}: can't read how long ${entry.file} is`);
   const api = await signIn(ctx);
-  const channel = await planChannel(api, ctx.plan);
+  const channel = await planChannel(api, ctx.plan, {
+    seen: entry.privacyStatus !== "private" || entry.publishAt !== undefined,
+  });
   notThereYet(ctx, entry, seconds, await channelVideos(api, channel));
   const session = await openSession({
     ...ctx,
@@ -227,7 +228,7 @@ const KEPT = [
 async function publish(ctx, id) {
   const entry = allowed(ctx, id, "publish");
   const api = await signIn(ctx);
-  const channel = await planChannel(api, ctx.plan);
+  const channel = await planChannel(api, ctx.plan, { seen: true });
   const video = uploadOf(entry, await channelVideos(api, channel));
   if (!video) throw new Stop(`${id}: not on the channel, upload it first`);
   const { status: before } = video;
@@ -267,7 +268,7 @@ async function comments(ctx) {
 async function reply(ctx, id, text) {
   if (!id || !text?.trim()) throw new Stop("usage: reply <comment-id> <text>");
   const api = await signIn(ctx);
-  const channel = await planChannel(api, ctx.plan);
+  const channel = await planChannel(api, ctx.plan, { seen: true });
   await replyTo({ api, channel, log: ctx.log, id, text });
 }
 
