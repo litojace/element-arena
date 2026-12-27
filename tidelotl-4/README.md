@@ -7,7 +7,7 @@
 
 ## The story
 
-1. In the window it is up and being hit, then it sinks. Its shadow goes after Auralynx.
+1. In the window it is up and being hit, then it sinks. Its shadow goes after Mystowl.
 2. "It's right under you." Everybody out; it comes up beside them and they hit it.
 3. "Lead it to the sand!" It lands on its belly. "Stuck! Get it!" Leaf Storm.
 4. With 3% left it slips away and comes up in the middle. Thunderstorm finds it there; the
