@@ -227,6 +227,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "オフにするものはないよ。",
   "server.push.offFailed": "通知をオフにできなかったよ。もう一度試してね。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "その音はまだ持ってないよ。",
+  "server.notes.away": "音は噴水のそばで鳴らしてね。",
+  "server.notes.fast": "落ち着いて、マエストロ！少し響かせてあげて。",
+
   "server.chat.nobody": "ここにはチャットする相手がいないよ。",
   "server.chat.sticker": "そのステッカーはまだ持ってないよ。",
   "server.chat.mode": "フリー、クイック、オフから選んでね。",

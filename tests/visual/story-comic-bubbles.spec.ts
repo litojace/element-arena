@@ -422,6 +422,61 @@ test("bubbles grow in softly, hand their tail on, and go", async ({
   }
 });
 
+// Drawn again, the papers went and came in once more, each at its own time,
+// with the words left alone on the picture meanwhile (27 Dec 2026).
+test("bubbles drawn again for another size or a late font stay as they were", async ({
+  browser,
+}) => {
+  const { context, page } = await openComic(browser, BUBBLES, "en", PHONE);
+  /** How much of each paper and tail shows, and whether they are new. */
+  const shown = () =>
+    page.evaluate(() => {
+      const panel = document.querySelector(
+        ".story-comic .sc-page.is-current .sc-panel",
+      )!;
+      const parts = [
+        ...panel.querySelectorAll<SVGElement>(".sc-part, .sc-tail.is-handed"),
+      ];
+      const kept = parts.some((p) => p.dataset.seen);
+      for (const p of parts) p.dataset.seen = "yes";
+      return {
+        kept,
+        opacity: parts.map((p) => Number(getComputedStyle(p).opacity)),
+      };
+    });
+  const again = {
+    "a late font": () =>
+      page.evaluate(
+        () => void document.fonts.dispatchEvent(new Event("loadingdone")),
+      ),
+    "another size": () =>
+      page.setViewportSize({ width: PHONE.width + 60, height: PHONE.height }),
+  };
+  try {
+    for (const id of ["joined", "brief"]) {
+      if (id !== "joined") await turnTo(page, id);
+      await showWholePage(page);
+      await page.waitForTimeout(400);
+      const before = await shown();
+      expect(before.opacity.length, id).toBeGreaterThan(1);
+      for (const [why, redraw] of Object.entries(again)) {
+        await redraw();
+        let now = await shown();
+        await expect
+          .poll(async () => now.kept && (now = await shown()).kept, {
+            message: `${id} is drawn again for ${why}`,
+          })
+          .toBe(false);
+        expect(now.opacity, `${id}, ${why}`).toEqual(before.opacity);
+      }
+      await page.setViewportSize(PHONE);
+      await page.waitForTimeout(400);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test("replies come once the last bubble is up, or at a tap, and their room is kept", async ({
   browser,
 }) => {

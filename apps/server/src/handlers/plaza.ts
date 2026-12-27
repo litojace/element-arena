@@ -16,6 +16,7 @@ import type { PlayOfDayFeed } from "../play-of-day.js";
 import type { PlazaWorld } from "../plaza.js";
 import { catchRecord } from "../plaza-catch.js";
 import type { PlazaAppearance } from "../plaza-appearance.js";
+import { registerPlazaNotesHandlers, type PlazaNotes } from "./plaza-notes.js";
 
 /*
  * The Plaza (hub redesign phase 3): joining, moving, emotes, pair emotes,
@@ -41,6 +42,7 @@ export interface PlazaContext {
   portraitChoice: PortraitChoice;
   chat: ChatHub;
   accounts: AccountProvider;
+  notes: PlazaNotes;
 }
 
 export function registerPlazaHandlers(
@@ -62,8 +64,19 @@ export function registerPlazaHandlers(
     portraitChoice,
     chat,
     accounts,
+    notes,
   }: PlazaContext,
 ) {
+  registerPlazaNotesHandlers(socket, {
+    allowed,
+    requirePlayer,
+    account,
+    reply,
+    fail,
+    toPlaza,
+    plaza,
+    notes,
+  });
   // ───────────── Plaza (hub redesign phase 3) ─────────────
   socket.on("plaza-join", (data: unknown, cb: unknown) => {
     if (!allowed(10) || !requirePlayer(cb)) return;
