@@ -26,7 +26,7 @@ import {
   TWIN_A,
 } from "../../apps/client/src/boss-vector-twins";
 import { TWINS_SCALE } from "../../apps/client/src/boss-vector-twins-rig";
-import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   INKPURR_A,
   MEASURES as INK,
@@ -215,7 +215,7 @@ describe("Cragmuff's points", () => {
       1,
       false,
       "raid",
-      ...(today ? [] : [CRAGMUFF_A.build]),
+      ...(today ? [] : [CRAGMUFF_CROWNED.build]),
     );
 
   it("light its chest from behind round its body, standing or reared", () => {

@@ -57,7 +57,7 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
-const ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-a";
+const ATLAS = CLASSIC ? "cragmuff-atlas" : "cragmuff-atlas-crowned";
 /** The ram's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
   page.evaluate((atlas) => {

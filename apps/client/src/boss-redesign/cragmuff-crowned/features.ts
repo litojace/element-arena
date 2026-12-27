@@ -127,9 +127,11 @@ export const nostrilsIn = (view: number): Pt[] =>
     onSkull(view, side * 5.2, NOSE - 0.8),
   );
 
+/** From the side its mouth is on the near cheek: at the muzzle's tip it would be edge-on. */
+const cheekward = (view: number) => (view === 2 ? -11 : 0);
 /** Its lip's place `up` off its own line at u, −1 to 1. */
 const onLip = (view: number) => (u: number, up: number) =>
-  onSkull(view, u * MOUTH.half, MOUTH.y + up);
+  onSkull(view, u * MOUTH.half + cheekward(view), MOUTH.y + up);
 /** From the nose down to the lip. */
 function cleft(ctx: Ctx, view: number, down: number, m: Stuff) {
   const a = onSkull(view, 0, NOSE - 6.5),

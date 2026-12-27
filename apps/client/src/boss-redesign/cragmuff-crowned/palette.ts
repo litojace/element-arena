@@ -19,6 +19,8 @@ export interface Stuff extends Materials {
   /** The pen, and the light in the crown's cracks: edge, heat, heart. */
   pen: Rgb;
   crack: Fire;
+  /** Cracks its crown has before anything breaks it: how wide, how far down. */
+  split?: { crack: number; down: number };
 }
 export const RAID: Stuff = {
   ...TODAY,
@@ -39,6 +41,7 @@ export const ASCENDANT: Stuff = {
   gold: ["#4a1c06", "#8f3a0a", "#d8741a", "#ffb03c", "#ffe9a8"],
   pen: rgb(EVOLVED.line),
   crack: ["#4a0a02", "#ff5410", "#ffdf8a"],
+  split: { crack: 0.07, down: -10 },
 };
 /** The same, once its light has gone out. */
 export const goneOut = (m: Stuff): Stuff => ({

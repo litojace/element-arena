@@ -164,11 +164,16 @@ const along = (edge: Edge, u: number) => {
   }
   return y;
 };
+/** Up to here it is wedged between the horns, and never breaks. */
+const WEDGED = -8;
 /** How high the stone still stands, at a place across it. */
 const snapped = (edge: Edge, x: number, z: number) =>
-  along(edge, x + z * 0.16) +
-  along(DEEP, z + x * 0.2) +
-  3 * noise(vec(x * 0.16, 1, z * 0.16), 7);
+  Math.max(
+    WEDGED,
+    along(edge, x + z * 0.16) +
+      along(DEEP, z + x * 0.2) +
+      3 * noise(vec(x * 0.16, 1, z * 0.16), 7),
+  );
 const inSeam = (p: Vec, wide: number) =>
   Math.abs(p.y - SEAM) < wide ||
   (Math.abs(p.x - joint(p)) < wide * 0.88 && p.z > 0);
@@ -239,6 +244,19 @@ function pillar(wear: Wear, m: Stuff): Part {
     feel: 0.5,
   };
 }
+/** The part of it that every chapter has: what it always hides. */
+export const wedge = (m: Stuff): Part => ({
+  name: "wedge",
+  field: near(CROWN.at, 92, (px, py, pz) => {
+    const p = own.own(px, py, pz);
+    return Math.min(
+      Math.max(shaft(p.x, p.y, p.z), p.y - WEDGED),
+      plinth(p.x, p.y - PLINTH, p.z),
+    );
+  }),
+  paint: () => rgb(m.base[2]),
+  ink: m.pen,
+});
 /** The gold stud every pillar of the coliseum wears, now the crown's jewel. */
 function stud(m: Stuff): Part[] {
   const gold = plain({ ramp: m.gold, sheen: 0.7, wet: 0.8 }),
@@ -256,7 +274,9 @@ function stud(m: Stuff): Part[] {
 }
 /** The crown in a chapter, from the head's middle. */
 export function crown(chapter: Chapter, m: Stuff): Part[] {
-  const wear = WORN[chapter];
+  const worn = WORN[chapter],
+    // Burnt stone is split from the start.
+    wear = m.split && !worn.crack ? { ...worn, ...m.split } : worn;
   return [
     pillar(wear, m),
     ...stud(m),

@@ -10,7 +10,7 @@ import { paintStar } from "../kit/star";
 import { vec, type Vec, type View } from "../kit/view";
 import { EXPRESSIONS, MOUTHS as MOUTH_NAMES } from "../cragmuff/face";
 import { paintFine, type Part } from "../sculpt/scene";
-import { crown, chip, type Chapter } from "./crown";
+import { crown, chip, wedge, type Chapter } from "./crown";
 import { heart } from "./crystals";
 import { paintEyes, paintMouth, paintNose } from "./features";
 import {
@@ -48,17 +48,17 @@ const ORIGIN = vec(0, 0, 0);
 
 /** Page pixels per unit: what the biggest phone screen shows, no more. */
 const QUALITY = {
-  body: 0.85,
+  body: 0.98,
   /** Up on its hind legs, for a moment at a time. */
-  rearing: 0.78,
-  legs: 1.05,
-  leg: 1.15,
-  head: 1.2,
+  rearing: 0.88,
+  legs: 1.2,
+  leg: 1.25,
+  head: 1.35,
   face: 1.58,
-  horn: 1,
-  crown: 1.05,
+  horn: 1.2,
+  crown: 1.25,
   dim: 0.45,
-  loose: 1.15,
+  loose: 1.3,
   core: 1.6,
   glow: 0.8,
   small: 1.4,
@@ -121,8 +121,7 @@ export const earName = (view: number, side: Side) =>
 function headPieces(view: number, m: Stuff): PieceSpec[] {
   const V = HEAD_VIEWS[view],
     dark = goneOut(m),
-    // The crown at its smallest: what it hides, every chapter's does.
-    [stone] = crown(3, m),
+    stone = wedge(m),
     horns = (stuff: Stuff, far: boolean) =>
       hornsOf(view, far).map((side) => hornAt(view, side, stuff)),
     allHorns = [...horns(m, false), ...horns(m, true)],

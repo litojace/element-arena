@@ -4,6 +4,7 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   cragmuffIdea,
@@ -14,7 +15,8 @@ import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: BOSSES_2_0,
+  // Cragmuff's first 2.0 design, that the crowned one came after.
+  a: { ...BOSSES_2_0, grumblecrag: CRAGMUFF_A },
   // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
   lantern: { gloomshade: LANTERN_IDEA },
   well: { gloomshade: INKWELL_IDEA },

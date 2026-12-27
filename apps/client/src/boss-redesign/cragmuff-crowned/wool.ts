@@ -111,7 +111,9 @@ export const flap = (side: 1 | -1) =>
       [side * 3, 15, 0, 9],
       [side * 9, 4, 0, 10],
       [side * 8, -8, 0, 9.5],
-      [side * 2, -18, 0, 8.5],
+      [side * 2, -17, 0, 9],
+      // Under the crystal the two meet.
+      [side * -10, -23, 3, 9.5],
     ],
     plainly,
   );

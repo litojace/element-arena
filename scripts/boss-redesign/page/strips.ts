@@ -2,6 +2,7 @@
 // by the battle's own rig from the cues the battle gives it.
 import Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { actorOf } from "./actors";
 import { showDesign } from "./designs";
 
@@ -41,6 +42,17 @@ export async function drawStrips(o: Strips) {
     audio: { noAudio: true },
     render: { antialias: true, preserveDrawingBuffer: true },
     scene: {
+      preload(this: Phaser.Scene) {
+        for (const look of o.looks) {
+          showDesign(look);
+          for (const { form } of o.strips)
+            queueBossPage(
+              this,
+              o.boss,
+              form === "ascendant" ? form : undefined,
+            );
+        }
+      },
       create(this: Phaser.Scene) {
         scene = this;
         ready();

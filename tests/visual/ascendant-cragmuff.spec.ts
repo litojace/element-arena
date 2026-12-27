@@ -17,8 +17,8 @@ import { CLASSIC } from "./cast";
 // attacks (the Avalanche Charge and its fissure, the Twin Slam). The
 // server's own combat runs in the page (boss-combat-demo.ts).
 const ATLAS = CLASSIC
-  ? "cragmuff-atlas-ascendant"
-  : "cragmuff-atlas-a-ascendant";
+  ? "cragmuff-atlas-crownedscendant"
+  : "cragmuff-atlas-crowned-ascendant";
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);

@@ -1,4 +1,4 @@
-import { CRAGMUFF_A } from "./cragmuff/design-a";
+import { CRAGMUFF_CROWNED } from "./cragmuff-crowned/design";
 import { INKPURR_A } from "./inkpurr/design-a";
 import { LUMIWICK_A } from "./lumiwick/design-a";
 import { PRISMELL_A } from "./prismell/design-a";
@@ -9,7 +9,7 @@ import { TWINS_A } from "./twins/design-a";
 
 /** The 2.0 design of each raid boss. */
 export const BOSSES_2_0: Readonly<BossDesigns> = {
-  grumblecrag: CRAGMUFF_A,
+  grumblecrag: CRAGMUFF_CROWNED,
   tidewyrm: TIDELOTL_A,
   gloomshade: INKPURR_A,
   somnara: SNOOZAKU_A,
