@@ -29,7 +29,7 @@ export const STORIES: Record<string, Still & { line: string }> = {
   "5-terradon": {
     film: "terradon-wake",
     frame: 206,
-    part: { width: 800, x: 250, y: 170 },
+    part: { width: 980, x: 100, y: 178 },
     line: "They poked it.",
   },
   "6-sunbara": {
@@ -38,7 +38,7 @@ export const STORIES: Record<string, Still & { line: string }> = {
     part: { width: 800, x: 190, y: 0 },
     line: "Your healer is a capybara.",
   },
-  cragmuff: { film: "cragmuff-charge", frame: 4, line: "Red means run." },
+  cragmuff: { film: "cragmuff-cover", frame: 279, line: "Red means run." },
   tidelotl: {
     film: "tidelotl-cover",
     frame: 134,
