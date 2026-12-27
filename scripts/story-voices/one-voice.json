@@ -1,0 +1,115 @@
+{
+  "accent": "General American accent, from California. ",
+  "characters": {
+    "voltkit": {
+      "description": "A tiny, fast, cocky cartoon animal hero, a very high, bright, buzzy, childlike voice full of energy. Talking to a friend at a natural, quick pace, not reading aloud.",
+      "reference": "Boxes don't knock! We're professionals. We deliver. We don't peek.",
+      "lines": [
+        "customer",
+        "last-door",
+        "nobody",
+        "professionally",
+        "see-fine",
+        "what-number"
+      ]
+    },
+    "pyranda": {
+      "description": "A small, shy, sweet cartoon animal girl, a high, soft, warm, slightly breathy voice, a little worried. Talking to a friend at a natural pace, not reading aloud.",
+      "reference": "It was getting cold. Is it okay? Is it broken? Is it mad?",
+      "lines": [
+        "sandwich",
+        "says",
+        "wait",
+        "your-ear",
+        "the-number",
+        "counting"
+      ]
+    },
+    "mossloth": {
+      "description": "A big, sleepy, kind cartoon sloth, a low, soft, lazy, slow male voice, dry and funny. Talking to friends, not reading aloud.",
+      "reference": "That box is weird. It knocked. Polite.",
+      "lines": [
+        "it-knocked",
+        "it-knocked-again",
+        "polite",
+        "trial-shout",
+        "trial-long",
+        "trial-whisper"
+      ]
+    }
+  },
+  "lines": {
+    "customer": {
+      "text": "A customer! A real one!",
+      "acting": "Shouting with joy, thrilled."
+    },
+    "last-door": {
+      "text": "It says, to the last door. What's the ten?",
+      "acting": "Reading a tag, curious, then puzzled."
+    },
+    "nobody": {
+      "text": "Nobody asked, buddy.",
+      "acting": "A dry, cheeky joke, brushing a friend off."
+    },
+    "professionally": {
+      "text": "Professionally.",
+      "acting": "Caught, but smug and dignified about it."
+    },
+    "see-fine": {
+      "text": "See? It's fine. It loves us.",
+      "acting": "Proud and cheerful, showing off."
+    },
+    "what-number": {
+      "text": "What number?",
+      "acting": "Just woken up, then suddenly scared, very quiet."
+    },
+    "sandwich": {
+      "text": "We delivered a sandwich.",
+      "acting": "Hopeful, trying to help, a small joke."
+    },
+    "says": {
+      "text": "It says do not open.",
+      "acting": "Reading a label, nervous."
+    },
+    "wait": {
+      "text": "Wait!",
+      "acting": "Shouting after somebody who is running away."
+    },
+    "your-ear": {
+      "text": "You've had your ear on it for five minutes.",
+      "acting": "Teasing, amused, matter-of-fact."
+    },
+    "the-number": {
+      "text": "Voltkit. Did you change the number?",
+      "acting": "Uneasy, serious, quiet."
+    },
+    "counting": {
+      "text": "It's counting down.",
+      "acting": "Whispering, very scared."
+    },
+    "it-knocked": {
+      "text": "It knocked.",
+      "acting": "Slow and flat, as if it were nothing."
+    },
+    "it-knocked-again": {
+      "text": "It... knocked.",
+      "acting": "Very slow, patient, saying it a second time."
+    },
+    "polite": { "text": "Polite.", "acting": "Mildly impressed, dry." },
+    "trial-shout": {
+      "text": "Hey! Wait for me!",
+      "acting": "Calling out loudly, as fast as a sloth can.",
+      "trial": true
+    },
+    "trial-long": {
+      "text": "I was here the whole time. Nobody looked. That's okay. I like it here.",
+      "acting": "Calm, content, funny.",
+      "trial": true
+    },
+    "trial-whisper": {
+      "text": "Don't move. It's looking at us.",
+      "acting": "Whispering, scared.",
+      "trial": true
+    }
+  }
+}
