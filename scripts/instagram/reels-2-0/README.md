@@ -44,6 +44,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `game-sound.ts`, `sound.spec.ts`                      | plays that through the game's own audio code, and the song                                                      |
 | `mix.ts`                                              | the song, the fights under their pictures, the few other sounds                                                 |
 | `timing.ts`                                           | when each shot shows                                                                                            |
+| `overlays.ts`                                         | which words lie over the picture, and when                                                                      |
 | `plaza-scene.ts`, `plaza-scenes.ts`                   | what a shot of the Plaza is, and Reel 4's four                                                                  |
 | `plaza-page.ts`, `plaza-direct.ts`, `plaza.spec.ts`   | open the game's Plaza, walk its people through their lists, film it (`SCENES`, `STILLS` as above)               |
 | `plaza-ball.ts`, `plaza-heard.ts`                     | the pitch's ball, shown and heard at the moment its kicker is seen                                              |

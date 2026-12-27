@@ -9,13 +9,13 @@ import { existsSync } from "node:fs";
 import { levelled } from "../level";
 import { probe, run } from "../reel-page";
 import { mix } from "./mix";
+import { linesOver } from "./overlays";
 import { FPS, OUT, REEL } from "./plan";
 import { EDITS } from "./trials";
 import { END, cutsOf, framesOf } from "./timing";
-import { linePicture } from "./words";
 
-/** A line fades this long (s), once its shots are fully in. */
-const LINE_FADE = 0.2;
+/** The words over the picture fade this long (s). */
+const WORDS_FADE = 0.2;
 
 const name = process.argv[2];
 const reel = EDITS[name];
@@ -58,34 +58,21 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   );
   shown = `x${k}`;
 });
-reel.lines.forEach(
-  ({ on: [first, last], behind, after: late = 0, stays }, k) => {
-    if (behind) return;
-    // On a cut a line comes and goes with its shots; in a crossfade it fades,
-    // in once its shot is fully there and out before the next begins.
-    const a = cuts[first],
-      b = cuts[last],
-      after = cuts[last + 1]?.fade ?? 0;
-    const opens = a.start + a.fade + Math.round(late * FPS);
-    const from = opens / FPS;
-    const goes = b.start + b.frames - after;
-    const until = stays
-      ? Math.min(goes, opens + Math.round(stays * FPS))
-      : goes;
-    const fades = [
-      (a.fade || late) && `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
-      (after || until < goes) &&
-        `fade=t=out:st=${until / FPS - LINE_FADE}:d=${LINE_FADE}:alpha=1`,
-    ].filter(Boolean);
-    // prettier-ignore
-    const line = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${linePicture(name, k)}.png`);
-    chain.push(
-      `[${line}:v]${["format=yuva444p", ...fades].join(",")}[l${k}]`,
-      `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${opens},${until - 1})'[w${k}]`,
-    );
-    shown = `w${k}`;
-  },
-);
+linesOver(name, reel).forEach(({ picture, from, until, fades }, k) => {
+  const shows = [
+    "format=yuva444p",
+    fades.in && `fade=t=in:st=${from / FPS}:d=${WORDS_FADE}:alpha=1`,
+    fades.out &&
+      `fade=t=out:st=${until / FPS - WORDS_FADE}:d=${WORDS_FADE}:alpha=1`,
+  ].filter(Boolean);
+  // prettier-ignore
+  const input = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${picture}.png`);
+  chain.push(
+    `[${input}:v]${shows.join(",")}[l${k}]`,
+    `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${from},${until - 1})'[w${k}]`,
+  );
+  shown = `w${k}`;
+});
 chain.push(`[${shown}]format=yuv420p[v]`);
 
 const sound = existsSync(`${OUT}/sound/${name}-song.wav`);
