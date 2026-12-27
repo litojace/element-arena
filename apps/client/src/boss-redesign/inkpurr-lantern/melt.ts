@@ -3,6 +3,7 @@
 // and his moon beside it. (0, 0) is the floor under him.
 import { VIEWS, vec, type Vec } from "../kit/view";
 import type { Ctx } from "../kit/brush";
+import type { Expression } from "../inkpurr/face";
 import type { Materials } from "../inkpurr/palette";
 import { paintCrescent } from "./crescent";
 import { paintEyes } from "./eyes";
@@ -62,7 +63,7 @@ const SLUMPS: Record<1 | 2, Slump> = {
 };
 const FRONT = VIEWS[0];
 
-export function paintSlump(ctx: Ctx, step: 1 | 2) {
+export function paintSlump(ctx: Ctx, step: 1 | 2, look: Expression = "closed") {
   const { body, lamp, strong, moon, face } = SLUMPS[step];
   ctx.save();
   ctx.scale(SIZE, SIZE);
@@ -72,10 +73,18 @@ export function paintSlump(ctx: Ctx, step: 1 | 2) {
   );
   if (face !== undefined) {
     ctx.translate(0, face);
-    paintEyes(ctx, 0, "closed");
+    paintEyes(ctx, 0, look);
     paintMuzzle(ctx, 0, "flat");
   }
   ctx.restore();
+}
+/** After the raid: slumped in his pool, one sly look left. */
+export function paintBeaten(ctx: Ctx, m: Materials) {
+  ctx.save();
+  ctx.scale(1.4, 1.4);
+  paintPool(ctx, m);
+  ctx.restore();
+  paintSlump(ctx, 1, "idle");
 }
 /** What is left: as wide as the pool has spread by then, so it covers it. */
 export function paintLeft(ctx: Ctx, m: Materials) {

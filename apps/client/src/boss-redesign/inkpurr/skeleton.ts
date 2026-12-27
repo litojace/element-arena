@@ -103,6 +103,8 @@ export interface InkBuild {
   temper?: InkTemper;
   /** It sits on the floor instead of hovering: it rises by stretching, and tips and squashes about its foot. */
   seated?: boolean;
+  /** Its ink is one color at every anger: no darker coat over its body. */
+  evenInk?: boolean;
   /** Where its curse gathers and leaves it, if not the gem on its brow. */
   castsFrom?: "moon";
   /** The light in its belly by chapter, a piece laid over the body as strongly as it burns. */

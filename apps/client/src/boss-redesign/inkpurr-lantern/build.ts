@@ -179,6 +179,7 @@ export const lanternBuild: InkBuild = {
     beadsFrom(MASSES, BOIL),
   ),
   seated: true,
+  evenInk: true,
   castsFrom: "moon",
   belly: (view, phase) => `belly_${view}_${phase}`,
   spread: 0.36,

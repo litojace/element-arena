@@ -699,9 +699,10 @@ export function inkPlacements(
       },
     );
   }
-  const deep = deepened
-    ? 0
-    : lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
+  const deep =
+    deepened || build.evenInk
+      ? 0
+      : lerp(DEEP_BY_PHASE[phase - 1], DEEP_BY_PHASE[phase], turned);
   if (deep > 0.01)
     put("deep", `deep_${v}`, bm, 0, 0, 0.001, { alpha: deep * solid });
   if (!o.cheap && !build.runs)

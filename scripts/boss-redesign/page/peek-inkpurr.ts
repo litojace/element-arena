@@ -24,7 +24,17 @@ import {
   pour,
 } from "../../../apps/client/src/boss-redesign/inkpurr/liquid";
 import { paintMoon } from "../../../apps/client/src/boss-redesign/inkpurr/moon";
-import type { Materials } from "../../../apps/client/src/boss-redesign/inkpurr/palette";
+import {
+  MOLTEN,
+  type Materials,
+} from "../../../apps/client/src/boss-redesign/inkpurr/palette";
+import { INKPURR_LANTERN } from "../../../apps/client/src/boss-redesign/inkpurr-lantern/design";
+import { paintBeaten } from "../../../apps/client/src/boss-redesign/inkpurr-lantern/melt";
+import {
+  WET,
+  WET_GOLD,
+} from "../../../apps/client/src/boss-redesign/inkpurr-lantern/palette";
+import { bossRedesignOf } from "../../../apps/client/src/boss-redesign/registry";
 import { paintPuddle } from "../../../apps/client/src/boss-redesign/inkpurr/puddle";
 import { put } from "./put";
 
@@ -86,7 +96,13 @@ function sleepyFace(ctx: Ctx, m: Materials) {
   paintGem(ctx, gemAt(face, 0), 1, m);
 }
 
+/** As the design in use rests: the lantern cat slumps instead of sinking to its nose. */
 export function paintPeekingCat(ctx: Ctx, pool: Materials) {
+  if (bossRedesignOf("gloomshade")?.name === INKPURR_LANTERN.name)
+    paintBeaten(ctx, pool === MOLTEN ? WET_GOLD : WET);
+  else paintSunkenCat(ctx, pool);
+}
+function paintSunkenCat(ctx: Ctx, pool: Materials) {
   const { ear, tail, materials: m } = MEASURES,
     head = blob(HEAD),
     b = boundsOf(HEAD);

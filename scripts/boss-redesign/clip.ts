@@ -4,6 +4,7 @@
 // to the fight. Time stands still between frames, so it plays at a phone's 30 frames
 // a second however slow this machine is (as scripts/ult-video does).
 //   npx tsx scripts/boss-redesign/clip.ts <outDir> <scene,…> [look=a] [seconds,…]
+// A look is set beside version 1's, or "a,lantern" one beside the other.
 // With seconds, it saves stills of those moments instead of a clip.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -19,7 +20,9 @@ import { SCENES } from "./clip-scenes";
 import type { Page } from "playwright";
 import type { playRaid, Scene } from "./page/raid-clip";
 
-const [, , out, asked, look = "a", moments] = process.argv;
+const [, , out, asked, looks = "a", moments] = process.argv;
+/** The look on the left and the one on the right. */
+const [before, after] = looks.includes(",") ? looks.split(",") : ["", looks];
 const FPS = 30;
 const PHONE = { width: 844, height: 390 };
 const SCALE = 2;
@@ -41,7 +44,7 @@ async function intoTheRaid(page: Page, name: string, look: string) {
       const { showDesign } = await import(
         `/@fs${root}/scripts/boss-redesign/page/designs.ts`
       );
-      showDesign(look);
+      showDesign(look, true);
     },
     { root, look },
   );
@@ -108,8 +111,9 @@ async function film(name: string, look: string) {
   );
   return dir;
 }
+const titleOf = (look: string) => `Design ${look.toUpperCase()}`;
 /** Today's beside the redesign's, each named: all of it, or a part `near`. */
-function join(name: string, [before, after]: string[], near?: Scene["near"]) {
+function join(name: string, dirs: string[], near?: Scene["near"]) {
   const part = near
     ? `crop=${[near.width, near.height, near.x - CUT.x, near.y - CUT.y].map((px) => px * NEAR).join(":")},`
     : "";
@@ -119,14 +123,14 @@ function join(name: string, [before, after]: string[], near?: Scene["near"]) {
     "-y",
     "-loglevel",
     "error",
-    ...[before, after].flatMap((dir) => [
+    ...dirs.flatMap((dir) => [
       "-framerate",
       String(FPS),
       "-i",
       `${dir}/%04d.png`,
     ]),
     "-filter_complex",
-    `[0]${label("Today")}[a];[1]${label(`Design ${look.toUpperCase()}`)}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
+    `[0]${label(before ? titleOf(before) : "Today")}[a];[1]${label(titleOf(after))}[b];[a][b]hstack,pad=ceil(iw/2)*2:ceil(ih/2)*2`,
     "-c:v",
     "libx264",
     "-pix_fmt",
@@ -143,7 +147,7 @@ for (const name of asked.split(","))
   if (!SCENES[name])
     throw Error(`no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`);
 for (const name of asked.split(",")) {
-  const dirs = await Promise.all(["", look].map((l) => film(name, l)));
+  const dirs = await Promise.all([before, after].map((l) => film(name, l)));
   if (!stills) join(name, dirs);
   if (!stills && SCENES[name].near) join(name, dirs, SCENES[name].near);
   console.log(`${name}: ${SCENES[name].words}`);

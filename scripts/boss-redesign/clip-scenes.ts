@@ -191,6 +191,21 @@ export const SCENES: Record<string, Scene> = {
       { at: 9.4, attack: "split" },
     ],
   },
+  "inkpurr-fight": {
+    ...INKPURR,
+    words: "He walks, puts out a lantern, curses, is angry, and is found out",
+    seconds: 10,
+    health: 0.6,
+    copies: [],
+    drifts: { to: [860, 430], leaves: 0.1, returns: 99 },
+    watches: true,
+    beats: [
+      { at: 1.4, attack: "snuff" },
+      { at: 3.9, attack: "curse" },
+      { at: 6, health: 0.3 },
+      { at: 8, exposed: 3 },
+    ],
+  },
   "inkpurr-last-chapter": {
     ...INKPURR,
     words: "The last chapter: a curse, a pulse, and his defeat",

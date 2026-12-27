@@ -43,7 +43,7 @@ async function shoot(name: string) {
             const { showDesign } = await import(
               `/@fs${root}/scripts/boss-redesign/page/designs.ts`
             );
-            showDesign(look);
+            showDesign(look, true);
           },
           { root: process.cwd(), look },
         );

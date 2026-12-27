@@ -80,7 +80,7 @@ export function paintBelly(ctx: Ctx, view: number, phase: number) {
     const dark = inkOf(hit, low),
       lit = inkOf(hit, full),
       more = Math.max(...lit.map((v, i) => Math.abs(v - dark[i])));
-    return [...lit, smooth(5, 34, more)];
+    return [...lit, smooth(10, 38, more)];
   });
 }
 /** What of a whole stands clear of his own skin (so the fine edge round it doesn't count). */
