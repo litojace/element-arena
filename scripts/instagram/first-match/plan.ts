@@ -33,7 +33,9 @@ const DUELS: Record<string, Duel> = {
     foe: "voltkit",
     seed: 1256001,
     level: "normal",
-    at: { hit: 2578, dodge: 2769, orb: 2819, ult: 3108, win: 3185 },
+    // The hit shown is a later one than search.ts's first: with the health
+    // from the orb, both fighters clear of each other.
+    at: { dodge: 2769, orb: 2819, hit: 2988, ult: 3108, win: 3185 },
   },
   astrabun: {
     us: "astrabun",
@@ -49,4 +51,4 @@ export const MOMENTS = DUEL.at;
 /** How many ticks around each moment are pictured. */
 /** The result card comes a while after the win. */
 export const AFTER_WIN = 140;
-export const AROUND = { before: 12, after: 39, every: 3 };
+export const AROUND = { before: 12, after: 60, every: Number(process.env.EVERY ?? 1) };
