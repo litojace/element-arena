@@ -14,7 +14,7 @@ const [answer1, answer2] = BEATS.answers;
 
 function placedAt(t: number): Placed[] {
   const dark = t >= BEATS.hidden;
-  const shy = 4 * ease(t, BEATS.knock - 0.9, BEATS.knock - 0.1);
+  const shy = 2 * ease(t, BEATS.knock - 0.9, BEATS.knock - 0.1);
   return [
     dark
       ? {
@@ -37,7 +37,7 @@ function placedAt(t: number): Placed[] {
         },
     {
       id: "mossloth",
-      x: 481,
+      x: 488,
       y: FEET,
       depth: FEET,
       before: true,
@@ -45,7 +45,7 @@ function placedAt(t: number): Placed[] {
     },
     {
       id: "pyranda",
-      x: dark ? 706 : 717 - shy,
+      x: dark ? 704 : 715 - shy,
       y: FEET,
       depth: FEET,
       wound: dark,
@@ -142,7 +142,7 @@ function pyranda(t: number): FigurePose {
       const asks = ease(t, 2, 2.9) * (1 - ease(t, 4.6, 6));
       const hears = ease(t, 8, 9.2);
       s.spin(-0.09 * asks + 0.07 * hears + 0.05 * fears);
-      s.move(-3 * asks + 3 * hears, 0);
+      s.move(-1.5 * asks + 2 * hears, 0);
       p.head.rotation += -0.05 * asks + 0.05 * hears;
       p.head.y += 1.4 * fears;
       p.ears.rotation = 0.05 * Math.sin(t * 2) + 0.16 * fears;

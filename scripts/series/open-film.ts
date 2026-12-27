@@ -1,32 +1,35 @@
 /** The film in a page: opened once, then asked for one frame at a time. */
 import type { Page } from "playwright";
-import type { createFilm } from "./engine/film";
+import type { createFilm, FontUrls } from "./engine/film";
 import type { Stage } from "./engine/stage";
 import { moduleUrl } from "./page";
 
 type Film = Awaited<ReturnType<typeof createFilm>>;
 const SCENE = "scripts/series/episodes/ep1/first-knock-stage.ts";
-const FONT = "apps/client/public/assets/fonts/anton-latin-400-normal.woff2";
+const FONTS = "apps/client/public/assets/fonts";
 /** The rigs ease from pose to pose: run up to a frame before taking it. */
 const RUN_UP = { frames: 45, fps: 30 } as const;
 
 export async function openFilm(page: Page) {
   await page.evaluate(
-    async ([film, font, scene]) => {
+    async ([film, fonts, scene]) => {
       const { createFilm } = (await import(/* @vite-ignore */ film)) as {
-        createFilm: (font: string, stage: Stage) => Promise<Film>;
+        createFilm: (fonts: FontUrls, stage: Stage) => Promise<Film>;
       };
       const { STAGE } = (await import(/* @vite-ignore */ scene)) as {
         STAGE: Stage;
       };
       (window as unknown as { film: Film }).film = await createFilm(
-        font,
+        fonts,
         STAGE,
       );
     },
     [
       moduleUrl("scripts/series/engine/film.ts"),
-      moduleUrl(FONT),
+      {
+        Anton: moduleUrl(`${FONTS}/anton-latin-400-normal.woff2`),
+        Archivo: moduleUrl(`${FONTS}/archivo-latin-wght-normal.woff2`),
+      },
       moduleUrl(SCENE),
     ] as const,
   );

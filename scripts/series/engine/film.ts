@@ -30,9 +30,14 @@ const CAPTION_Y = 330;
 /** Where the box stands on the table. */
 const BOX_AT = { x: TABLE.x, y: TABLE.top + 4 } as const;
 
-export async function createFilm(fontUrl: string, stage: Stage) {
-  const font = new FontFace(CAPTION_FONT, `url(${fontUrl})`);
-  document.fonts.add(await font.load());
+/** Where each font the film writes in is served. */
+export type FontUrls = Record<typeof CAPTION_FONT | "Archivo", string>;
+
+export async function createFilm(fonts: FontUrls, stage: Stage) {
+  for (const [name, url] of Object.entries(fonts))
+    document.fonts.add(
+      await new FontFace(name, `url(${url})`, { weight: "100 900" }).load(),
+    );
   const scene = stage.script;
   const [room, furniture, box, tailBall, figures] = [
     await paintTreehouse(),

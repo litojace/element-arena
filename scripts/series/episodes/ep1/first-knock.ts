@@ -82,6 +82,8 @@ const LINES: readonly Line<CharacterId>[] = [
     id: "polite",
     who: "mossloth",
     text: "…Polite.",
+    // Below whoever hangs from the rafter.
+    captionY: 600,
     at: 25.6,
     until: 28.6,
     syllables: [
@@ -113,7 +115,6 @@ export const SCREAMS: readonly Line<CharacterId>[] = [
   },
 ];
 
-const WIDE = { x: 598, y: 468, zoom: 2.85 };
 const [rap1, rap2] = BEATS.raps;
 const [answer1, answer2] = BEATS.answers;
 
@@ -122,25 +123,23 @@ export const FIRST_KNOCK: SceneScript = {
   seconds: 30,
   cast: ["voltkit", "pyranda", "mossloth"],
   lines: LINES,
+  // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
-    { at: 0, until: 0, view: WIDE },
+    { at: 0, until: 0, view: { x: 606, y: 461, zoom: 2.55 } },
     // One slow turn in on the box, all the way to the knock.
-    { at: 0.3, until: 10.9, view: { x: 599, y: 486, zoom: 3.12 } },
-    // In the dark, slowly back out: the window is all there is to see of it.
-    { at: 12.9, until: 14.4, view: { x: 600, y: 512, zoom: 3.04 } },
-    { at: 14.4, until: 16, view: { x: 600, y: 512, zoom: 3.1 } },
+    { at: 0.3, until: 10.9, view: { x: 606, y: 438, zoom: 2.72 } },
+    // Cut to Voltkit and back: a move in would slice whoever is at the sides.
     {
       at: BEATS.toCeiling,
-      until: BEATS.toCeiling + 1.1,
-      // Close, with the rafter as the top of the picture: no ceiling shows.
-      view: { x: 712, y: 216, zoom: 4.2 },
+      until: BEATS.toCeiling,
+      view: { x: 706, y: 260, zoom: 4.9 },
     },
     {
       at: BEATS.toTable,
-      until: BEATS.toTable + 1.3,
-      view: { x: 600, y: 512, zoom: 3.1 },
+      until: BEATS.toTable,
+      view: { x: 606, y: 442, zoom: 2.68 },
     },
-    { at: 22.4, until: 27, view: { x: 599, y: 510, zoom: 3.22 } },
+    { at: 22.4, until: 27, view: { x: 604, y: 436, zoom: 2.74 } },
   ],
   soundWords: [
     {
@@ -155,7 +154,7 @@ export const FIRST_KNOCK: SceneScript = {
       from: BEATS.scream,
       to: BEATS.scream + 1.3,
       y: 1215,
-      sound: { x: 540, size: 128, tilt: -0.05 },
+      sound: { x: 532, size: 104, tilt: -0.05 },
     },
     {
       text: "knock",

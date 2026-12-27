@@ -25,6 +25,7 @@ import {
   setRigTextureScale,
 } from "../../../apps/client/src/animation/rig-textures";
 import type { Mood } from "../../../apps/client/src/creature-design";
+import { withPlainFeet } from "./plain-feet";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
 export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
@@ -67,7 +68,7 @@ export async function createFigures(cast: readonly CharacterId[]) {
       // Art units are half a rig unit on the rig, so this is one to one.
       setRigTextureScale(this, CELL_SCALE / 2);
       for (const id of cast) {
-        const own = rigAssets(id, null);
+        const own = withPlainFeet(rigAssets(id, null));
         const talking = talkingHeads(id, own);
         mouths.set(id, talking);
         for (const head of talking.heads) {
@@ -81,7 +82,11 @@ export async function createFigures(cast: readonly CharacterId[]) {
       seedRandom();
       this.time.now = START_MS;
       for (const id of cast) {
-        const rig = new FighterRig(this, id, rigAssets(id, null));
+        const rig = new FighterRig(
+          this,
+          id,
+          withPlainFeet(rigAssets(id, null)),
+        );
         rig.root.setScale(CELL_SCALE);
         rigs.set(id, rig);
         // The rig plays its "wave" from this table: here, whatever the film

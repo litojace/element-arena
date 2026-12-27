@@ -1,7 +1,8 @@
 /**
  * The box: wood, tied with rope, a paper label, a smudged red stamp over the
- * label's foot and a number in chalk. It is the same box in every episode:
- * only the number changes, so nothing else here takes an argument.
+ * label's foot, the address on a tag and a number in chalk. It is the same
+ * box in every episode: only the number changes, so nothing else here takes
+ * an argument.
  *
  * Drawn about its foot's middle (0, 0), in den units.
  */
@@ -48,7 +49,11 @@ const lidArt = () => {
 ${ROPES.map((x) => `<g transform="translate(${x} ${front + 5})"><path d="M0 0c-9-8-13-1-9 3s7 0 9-3c9-8 13-1 9 3s-7 0-9-3Z" fill="#dcbb7e" ${K} stroke-width="2.2" stroke-linejoin="round"/><path d="M0 1l-5 9M0 1l5 8" fill="none" ${K} stroke-width="4.4" stroke-linecap="round"/><path d="M0 1l-5 9M0 1l5 8" fill="none" stroke="#dcbb7e" stroke-width="2.4" stroke-linecap="round"/><circle r="3" fill="#c9a46a" ${K} stroke-width="2"/></g>`).join("")}`;
 };
 /** The label's paper: a little curled, a bite out of one corner. */
-const paperArt = `<path d="M-36.4 -54.6L14.4 -56L15.6 -26.8L10 -23.4L-35.4 -22.6Z" fill="${INK}" opacity=".2" transform="translate(1.2 1.8)"/><path d="M-36.4 -54.6L14.4 -56L15.6 -26.8L10 -23.4L-35.4 -22.6Z" fill="#f4ead5" ${K} stroke-width="2.4" stroke-linejoin="round"/><path d="M15.6 -26.8L10 -23.4L9.4 -27.6Z" fill="#d8c9a6" ${K} stroke-width="1.8" stroke-linejoin="round"/>`;
+const paperArt = `<path d="M-36.4 -57L14.4 -57.6L15.6 -25.6L10 -22L-35.4 -21.2Z" fill="${INK}" opacity=".2" transform="translate(1.2 1.8)"/><path d="M-36.4 -57L14.4 -57.6L15.6 -25.6L10 -22L-35.4 -21.2Z" fill="#f4ead5" ${K} stroke-width="2.4" stroke-linejoin="round"/><path d="M15.6 -25.6L10 -22L9.4 -26.2Z" fill="#d8c9a6" ${K} stroke-width="1.8" stroke-linejoin="round"/>`;
+/** The address: a small tag, its string tied to the left rope. */
+const TAG = { x: -13, y: -10.4, turn: 2.5 } as const;
+const tagArt = `<path d="M-43 -17c3 6 6 7 11 6" fill="none" ${K} stroke-width="2.6" stroke-linecap="round"/><path d="M-43 -17c3 6 6 7 11 6" fill="none" stroke="#dcbb7e" stroke-width="1.3" stroke-linecap="round"/>
+<g transform="translate(${TAG.x} ${TAG.y}) rotate(${TAG.turn})"><path d="M-22 0L-17 -7.8H18V7.8H-17Z" fill="${INK}" opacity=".2" transform="translate(1 1.4)"/><path d="M-22 0L-17 -7.8H18V7.8H-17Z" fill="#e9c98f" ${K} stroke-width="2.2" stroke-linejoin="round"/><circle cx="-17.4" r="1.5" fill="#7d5231" ${K} stroke-width="1.4"/></g>`;
 
 /** Words painted on the box, each on its own tilt. */
 function words(
@@ -68,6 +73,9 @@ function words(
   c.fillText(text, 0, 0);
   c.restore();
 }
+/** The same luck in every take. */
+const luck = (seed: number) => () =>
+  (seed = (seed * 16807) % 2147483647) / 2147483647;
 /** Rubs flecks out of what `c` holds: worn ink, dry chalk. */
 function wear(
   c: CanvasRenderingContext2D,
@@ -78,8 +86,7 @@ function wear(
   c.save();
   c.globalCompositeOperation = "destination-out";
   const [x, y, w, h] = box;
-  let s = seed;
-  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const next = luck(seed);
   for (let i = 0; i < w * h * share; i++) {
     c.globalAlpha = 0.25 + next() * 0.55;
     c.beginPath();
@@ -96,35 +103,128 @@ function layerLike(like: Picture) {
   return { canvas, c, picture: { ...like, canvas } };
 }
 
+/** Print at the label's foot, as pen strokes in boxes half as wide as tall. */
+const LAST_LINE = [
+  "M.03 1L.2 .06H.3L.47 1M.1 .7H.4",
+  "M.1 0V.91H.44",
+  "M.1 .24Q.1 .08 .25 .08Q.4 .08 .4 .24V.76Q.4 .92 .25 .92Q.1 .92 .1 .76Z",
+  "M.09 1V.04L.41 .96V0",
+  "M.44 .09H.1V.91H.44M.1 .5H.37",
+];
+function lastLineOn(c: CanvasRenderingContext2D) {
+  const tall = 7,
+    step = 4.9;
+  c.save();
+  c.translate(-10.4, -28.4);
+  c.rotate((-1.6 * Math.PI) / 180);
+  c.translate((-step * LAST_LINE.length) / 2, -tall);
+  c.strokeStyle = "#1b1512";
+  c.lineWidth = 0.19;
+  // (A sharp corner would reach out from under the stamp.)
+  c.lineJoin = "round";
+  LAST_LINE.forEach((letter, i) => {
+    c.save();
+    c.translate(i * step, 0);
+    c.scale(tall, tall);
+    c.stroke(new Path2D(letter));
+    c.restore();
+  });
+  c.restore();
+}
+/** The lost-property office's stamp: a slab of wet red, its words left bare,
+ *  dragged to the right before it dried. Nothing shows through it. */
+const STAMP = { x: -10.4, y: -31.8, wide: 47, tall: 11.6, turn: -4 } as const;
 function stampOn(body: Picture) {
   const { c, picture } = layerLike(body);
-  const RED = "#c3202f";
+  const { x, y, wide, tall, turn } = STAMP;
+  const RED = "#c3202f",
+    BARE = "#f0cfc0";
   c.save();
-  c.translate(-10.6, -23.4);
-  c.rotate((-5 * Math.PI) / 180);
-  c.strokeStyle = RED;
-  c.lineWidth = 1.3;
-  c.strokeRect(-25, -5.6, 50, 11.2);
-  c.lineWidth = 0.6;
-  c.strokeRect(-23.6, -4.2, 47.2, 8.4);
+  c.translate(x, y);
+  c.rotate((turn * Math.PI) / 180);
+  // The smear it was dragged into.
+  c.save();
+  c.filter = "blur(7px)";
+  c.fillStyle = RED;
+  c.globalAlpha = 0.45;
+  c.fillRect(wide / 2 - 3, -tall / 2 + 1, 6, tall - 2.4);
   c.restore();
-  words(
-    c,
-    "TO THE LAST DOOR",
-    { x: -10.4, y: -21.2, size: 5.9, turn: -5, spread: 0.3 },
-    RED,
-  );
-  // Dragged while it was wet: the right end is a smear.
-  c.save();
-  c.globalAlpha = 0.3;
-  c.filter = "blur(8px)";
   c.fillStyle = RED;
   c.beginPath();
-  c.ellipse(11, -24.6, 7, 3.6, -0.2, 0, 7);
+  c.roundRect(-wide / 2, -tall / 2, wide, tall, 1);
   c.fill();
+  c.strokeStyle = BARE;
+  c.globalAlpha = 0.75;
+  c.lineWidth = 0.5;
+  c.strokeRect(-wide / 2 + 1.2, -tall / 2 + 1.2, wide - 2.4, tall - 2.4);
   c.restore();
-  wear(c, [-38, -32, 56, 18], 0.55, 77);
+  // Its words: clear at first, then each letter dragged further than the last.
+  c.save();
+  c.translate(x, y);
+  c.rotate((turn * Math.PI) / 180);
+  c.font = "6.6px Anton";
+  c.letterSpacing = "0px";
+  c.textAlign = "left";
+  c.fillStyle = BARE;
+  const SPREAD = 0.45,
+    CLEAR = 5,
+    COPIES = 16;
+  const letters = [..."LOST PROPERTY"].map((letter) => ({
+    letter,
+    wide: c.measureText(letter).width + SPREAD,
+  }));
+  let at = -letters.reduce((sum, l) => sum + l.wide, 0) / 2;
+  letters.forEach(({ letter, wide }, i) => {
+    const drag = Math.max(0, i - CLEAR) * 0.27;
+    if (!drag) c.fillText(letter, at, 2.8);
+    else
+      for (let n = 0; n < COPIES; n++) {
+        c.globalAlpha = 0.17 * (1 - n / COPIES);
+        c.fillText(letter, at + (drag * n) / COPIES, 2.8);
+      }
+    c.globalAlpha = 1;
+    at += wide;
+  });
+  c.restore();
+  // Uneven ink: darker and paler flecks laid on, never holes.
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  const next = luck(77);
+  for (let i = 0; i < 420; i++) {
+    c.globalAlpha = 0.12 + next() * 0.3;
+    c.fillStyle = next() < 0.5 ? "#a5172a" : "#e2685f";
+    c.beginPath();
+    c.arc(-36 + next() * 52, -40 + next() * 17, 0.12 + next() * 0.4, 0, 7);
+    c.fill();
+  }
+  c.restore();
   return picture;
+}
+/** The address, by hand: each letter a little off the line. */
+function addressOn(c: CanvasRenderingContext2D) {
+  const next = luck(19);
+  const write = (text: string, x: number, y: number) => {
+    let at = x;
+    c.font = "600 7.6px Archivo";
+    c.letterSpacing = "0px";
+    for (const letter of text) {
+      c.save();
+      c.translate(at, y + (next() - 0.5) * 0.7);
+      c.rotate((next() - 0.5) * 0.16);
+      c.transform(1, 0, -0.16, 1, 0, 0);
+      c.fillText(letter, 0, 0);
+      c.restore();
+      at += c.measureText(letter).width * 0.94;
+    }
+  };
+  c.save();
+  c.translate(TAG.x, TAG.y);
+  c.rotate((TAG.turn * Math.PI) / 180);
+  c.fillStyle = "#33231c";
+  c.textAlign = "left";
+  write("to the", -11.5, -0.9);
+  write("last door", -14, 6);
+  c.restore();
 }
 /** The chalk's strokes for each digit, in a box 1 wide and 1 tall. */
 const CHALK: Record<string, string> = {
@@ -148,7 +248,7 @@ function chalkOn(body: Picture, number: number) {
   digits.forEach((digit, i) => {
     c.save();
     // Between the label and the right rope.
-    c.translate(27.5 - span / 2 + i * (wide + 2), -33 + i * -0.8);
+    c.translate(26.6 - span / 2 + i * (wide + 2), -33 + i * -0.8);
     c.scale(wide, tall);
     const stroke = new Path2D(CHALK[digit]);
     c.lineCap = c.lineJoin = "round";
@@ -172,22 +272,26 @@ export async function paintBox(number: number) {
   const body = await paintProp("box", thinInk(bodyArt()), DENSE);
   const lid = await paintProp("box lid", thinInk(lidArt()), DENSE);
   const paper = await paintProp("box label", thinInk(paperArt), DENSE);
+  const tag = await paintProp("box tag", thinInk(tagArt), DENSE);
   const { c, picture } = layerLike(body);
   put(c, body);
   put(c, chalkOn(body, number));
+  put(c, tag);
+  addressOn(c);
   put(c, paper);
   words(
     c,
     "DO NOT",
-    { x: -10.8, y: -44, size: 9.6, turn: -1.6, spread: 0.9 },
+    { x: -10.8, y: -47.8, size: 9.2, turn: -1.6, spread: 0.9 },
     "#1b1512",
   );
   words(
     c,
     "OPEN",
-    { x: -10.4, y: -32.6, size: 9.6, turn: -1.6, spread: 2.2 },
+    { x: -10.4, y: -38.4, size: 9.2, turn: -1.6, spread: 2.2 },
     "#1b1512",
   );
+  lastLineOn(c);
   put(c, stampOn(body));
   return { body: picture, lid };
 }

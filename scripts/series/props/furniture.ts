@@ -8,18 +8,20 @@ import { paintProp } from "../engine/paint";
 const DENSE = 7;
 /** The table: its middle, its foot on the floor and its top. */
 export const TABLE = { x: 600, foot: 612, top: 564, rx: 112, ry: 15 } as const;
-/** The rafter's underside: what hangs in the room hangs from here. */
-export const RAFTER = { y: -16, h: 40, foot: 24 } as const;
+/** The rafter, low across the wall's top so that no picture needs the den's
+ *  own ceiling. What hangs in the room hangs from its underside, `foot`. */
+export const RAFTER = { y: 61, h: 40, foot: 101 } as const;
 /** The lamp's hook and its bulb. */
 export const LAMP = { x: 548, hook: RAFTER.foot, bulb: 214 } as const;
 
 function tableArt() {
   const { x, foot, top, rx, ry } = TABLE;
   const side = `M${x - rx} ${top}C${x - rx + 4} ${top + 26} ${x - rx + 10} ${foot - 14} ${x - rx - 6} ${foot - 3}C${x - 70} ${foot + 9} ${x - 44} ${foot + 2} ${x - 30} ${foot + 9}C${x + 4} ${foot + 14} ${x + 34} ${foot + 3} ${x + 58} ${foot + 9}C${x + 82} ${foot + 8} ${x + 96} ${foot + 3} ${x + rx + 7} ${foot - 3}C${x + rx - 8} ${foot - 16} ${x + rx - 3} ${top + 26} ${x + rx} ${top}Z`;
+  // The grain stops above the foot's wavy edge.
   const bark = Array.from({ length: 15 }, (_, i) => {
     const at = x - rx + 12 + i * ((rx * 2 - 24) / 14),
       lean = (at - x) * 0.05;
-    return `M${at} ${top + 14 + (i % 3) * 4}c${lean - 2} 12 ${lean + 3} 22 ${lean} ${30 + (i % 4) * 3}`;
+    return `M${at} ${top + 14 + (i % 3) * 3}c${lean - 2} 12 ${lean + 3} 20 ${lean} ${25 + (i % 4) * 3}`;
   }).join("");
   const rings = [0.86, 0.66, 0.46, 0.26, 0.1]
     .map(
