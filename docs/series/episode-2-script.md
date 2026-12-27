@@ -1,6 +1,6 @@
 # DO NOT OPEN · Tập 2: "The Wrong Door"
 
-Bản nháp chờ owner duyệt (27/12/2026), viết theo khuôn tập 1 đã chốt. Khoảng 2 phút 45 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
+**Kịch bản đã được owner duyệt (27/12/2026)**, viết theo khuôn tập 1 đã chốt. Khoảng 2 phút 45 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
 là nghĩa. Số trên hộp: **9**, cuối tập thành **8**. Nơi chốn: Sweet Kitchen, tối
 cùng ngày với sáng cuối tập 1. Khách mời: **Cindrake**.
 

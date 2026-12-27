@@ -5,8 +5,8 @@ lưu nhiều tập, khác cốt truyện trong game, có nhạc và thoại, ké
 vào trang tìm các tập còn lại. Owner đã chọn hướng.
 Lời thoại trên phim là tiếng Anh; tiếng Việt là nghĩa để owner đọc.
 
-**Tới đâu rồi (27/12/2026):** tập 1 đã duyệt cả kịch bản lẫn giọng. Tập 2 và 3 có
-bản nháp đủ thoại, chờ tài khoản 1 xem và owner duyệt. Tập 4–10 mới là dàn cảnh.
+**Tới đâu rồi (27/12/2026):** tập 1 đã duyệt cả kịch bản lẫn giọng. Tập 2 và 3 đã
+duyệt kịch bản, chưa có giọng. Tập 4–10 mới là dàn cảnh.
 Mỗi kịch bản phải được owner duyệt trước khi thu giọng, và chưa đăng gì cho tới
 khi owner bảo.
 
@@ -123,9 +123,9 @@ Tập 1–5 chỉ nghe như nhạc nền; tập 6 người xem nhận ra đó l�
 - **Tập 1, "The Box"** (10 → 9, Treehouse): **đã duyệt**, `episode-1-final-script.md`,
   hiện nằm trên nhánh `claude/film-voices-elevenlabs-1798404`. Bản đó là bản đúng; lời
   thoại cũ từng ở đây đã bỏ.
-- **Tập 2, "The Wrong Door"** (9 → 8, Sweet Kitchen, khách Cindrake): bản nháp,
+- **Tập 2, "The Wrong Door"** (9 → 8, Sweet Kitchen, khách Cindrake): **đã duyệt kịch bản**,
   [episode-2-script.md](episode-2-script.md).
-- **Tập 3, "Stuck on You"** (8 → 7, Neon Rooftop, khách Coilemur): bản nháp,
+- **Tập 3, "Stuck on You"** (8 → 7, Neon Rooftop, khách Coilemur): **đã duyệt kịch bản**,
   [episode-3-script.md](episode-3-script.md).
 
 ---
@@ -232,7 +232,8 @@ Viết đủ thoại sau khi owner đọc tập 2 và 3. Các mốc dưới đâ
 
 ## Việc cho người làm, theo thứ tự
 
-1. Tài khoản 1 xem tập 2 và 3, rồi owner đọc và duyệt; sau đó mới thu giọng.
+1. Kịch bản tập 2 và 3 đã duyệt (27/12). Tiếp theo là giọng Cindrake, Coilemur, Shadopus:
+   owner nghe và chọn trước khi dùng.
 2. **Bản nháp tập 1** bằng hình tĩnh và giọng thật, đúng thời gian: xem nhịp có cuốn
    không trước khi làm hình động.
 3. **Tập 1 hoàn chỉnh.** Owner duyệt.

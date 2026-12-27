@@ -1,6 +1,6 @@
 # DO NOT OPEN · Tập 3: "Stuck on You"
 
-Bản nháp chờ owner duyệt (27/12/2026), viết theo khuôn tập 1 đã chốt. Khoảng 2
+**Kịch bản đã được owner duyệt (27/12/2026)**, viết theo khuôn tập 1 đã chốt. Khoảng 2
 phút 40 với giọng thật, tối đa 2 phút 50. Lời thoại tiếng Anh Mỹ, dòng nghiêng
 là nghĩa. Số trên hộp: **8**, cuối tập thành **7**. Nơi chốn: Neon Rooftop, đêm
 mưa hôm sau. Khách mời: **Coilemur**. Shadopus nói câu đầu tiên.
