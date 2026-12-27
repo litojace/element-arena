@@ -12,9 +12,9 @@
 export interface CommonMarks {
   /**
    * Mystowl's iris, which keeps one color whatever the palette, and the ring
-   * inside it: dark as its lines unless the skin fills the eye with its color.
+   * inside it, dark as its lines where no skin fills the eye with a color.
    */
-  iris?: { color: string; ring?: string };
+  iris?: { color: string; ring: string };
   /** Sunbara's fruit, the sun behind it, and its light on the fur. */
   sun?: SunMarks;
   /** Coilemur's eye patches, which a true mask spreads wider. */
@@ -23,10 +23,8 @@ export interface CommonMarks {
   gillShade?: string;
   /** What Terradon's hide and shell are made of. */
   stone?: "speckled" | "layered";
-  /** The skin inside the ears. */
+  /** The skin inside Pyranda's ears. */
   innerEar?: string;
-  /** Duskveil's stitched moon and stars. */
-  thread?: string;
 }
 export interface SunMarks {
   /** The fruit: where the light lands, its peel, its shaded side. */
@@ -48,7 +46,6 @@ const COMMON_MARKS: Readonly<Record<string, CommonMarks>> = {
       fringe: ["#fff0b0", "#f7c548"],
     },
   },
-  "sunbara-cocoa": { sun: { fringe: ["#fff0b8", "#d99a55"] } },
   "sunbara-milk-tea": {
     sun: {
       fruit: ["#fff0c4", "#f5b45c", "#dc8434"],
@@ -58,18 +55,14 @@ const COMMON_MARKS: Readonly<Record<string, CommonMarks>> = {
     },
   },
   "tidefin-birthstone": { gillShade: "#e39a22" },
-  "tidefin-abyss": { gillShade: "#1c9a9c" },
   "tidefin-sandbar": { gillShade: "#23907c" },
   "mystowl-birthstone": { iris: { color: "#ffb53d", ring: "#c9741a" } },
   "mystowl-snowy": { iris: { color: "#ffc83d", ring: "#d9941f" } },
-  "mystowl-barn": { iris: { color: "#d98a3d" } },
   "mystowl-midnight": { iris: { color: "#d5e0f5", ring: "#8fa0c4" } },
   "coilemur-sifaka": { mask: "#7d4c33" },
   "terradon-granite": { stone: "speckled" },
   "terradon-sandstone": { stone: "layered" },
   "pyranda-birthstone": { innerEar: "#3a9fb4" },
-  "wombolder-birthstone": { innerEar: "#7fd9ab" },
-  "duskveil-ember": { thread: "#ff9a3d" },
 };
 /** The skins with a mark of their own (a test holds them to be Commons). */
 export const COMMON_MARK_SKINS = Object.keys(COMMON_MARKS);
