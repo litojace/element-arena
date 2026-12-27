@@ -118,6 +118,7 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     // (Its picture's lowest part is its shadow, not its feet.)
     if (a.light && hasOwnShadow(a.who))
       figure.dataset.feet = String(feetShare(painted));
+    if (Math.abs(a.tilt ?? 0) > 45) figure.dataset.lies = "";
     figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.leaves?.inStills)
       fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
@@ -219,6 +220,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
+  figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
