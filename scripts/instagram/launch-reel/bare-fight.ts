@@ -3,11 +3,14 @@
  * away what a player reads and a viewer can't, and leave each fighter one soft
  * shadow under its feet.
  */
-import { SEATS } from "../../app-store/preview/battle-sim";
 import type { Patches } from "../../app-store/preview/battles";
 
 /** The numbers that a hit or a healing floats up (battle-numbers.ts). */
 const NUMBER = String.raw`/^[−+][\d.,]+$/`;
+
+/** The first seat (battle-sim.ts, SEATS), which would bring the game server into
+ * the film's spec. */
+const LEAD = "me";
 
 /**
  * Whose hits still tell what they took: everybody's, or all but the first
@@ -22,7 +25,7 @@ export const bareFight = (numbers?: Numbers): Patches => ({
         "battle/scene-events.ts": [
           [
             "const number = battleNumber(event);",
-            `const number = event.kind === "hit" && event.target === "${SEATS[0]}" ? null : battleNumber(event);`,
+            `const number = event.kind === "hit" && event.target === "${LEAD}" ? null : battleNumber(event);`,
             "the number of a hit",
           ],
         ],
