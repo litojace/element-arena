@@ -103,37 +103,44 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
       },
     ],
   },
-  // Between the two: a field bot takes the ball off Mystowl (2 s), who runs
-  // after it and wins it back (2.9 s; tools/orb-steal-search.ts, 16 of 16
+  // The Reel's opening and its first beat: Mystowl watches from the touchline
+  // while the title holds, runs in (2.1 s), loses the ball to a field bot
+  // (4 s) and wins it back (4.8 s; tools/orb-steal-search.ts, 14 of 16
   // nudges).
-  "orb-steal": {
-    seconds: 4.2,
+  "orb-lost": {
+    seconds: 6.2,
     warm: 2,
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2325, 799],
-    roll: [31, 19],
-    score: [1, 0],
+    ball: [2229, 1049],
+    roll: [-30, 12],
+    score: [0, 0],
     bots: {
-      keeper0: [2016, 922],
-      field0: [2196, 912],
-      keeper1: [2544, 881],
-      field1: [2119, 789],
+      keeper0: [2016, 940],
+      field0: [2397, 865],
+      keeper1: [2544, 922],
+      field1: [2390, 1009],
     },
-    look: { ball: [0, 10], watchedFrom: [2700 + 430, 500], closer: 1.1 },
+    look: {
+      ball: [0, 10],
+      // Near enough to see all of it: far-off players are not drawn.
+      watchedFrom: [1790 + 430, 900],
+      closer: 1.1,
+      wide: { until: 2, zoom: 0.74 },
+    },
     people: [
       {
         id: "Zap",
         character: "mystowl",
-        from: [2484, 799],
+        from: [2208, 1196],
         deeds: [
           {
             at: -0.1,
             orb: {
-              go: 0.2,
-              pace: 0.62,
-              shots: [{ aim: [1950, 924], carry: 99 }],
+              go: 2.1,
+              pace: 0.7,
+              shots: [{ aim: [1950, 936], carry: 99 }],
             },
           },
         ],

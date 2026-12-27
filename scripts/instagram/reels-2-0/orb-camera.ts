@@ -44,7 +44,11 @@ export class OrbCamera {
     private below: number,
     /** From `at` (s, the player's clock) the picture is of the cheer. */
     private cheer?: { at: number; on: P; zoom: number },
-  ) {}
+    /** Till then the picture is this far out. */
+    private wide?: { until: number; zoom: number },
+  ) {
+    if (wide) this.zoom.at = wide.zoom;
+  }
   /** `viewW`: the page's width in the world at zoom 1 (px). */
   look(t: number, dt: number, me: P, ball: P, mine: boolean, viewW: number) {
     const { aim, carry } = this.player.shot,
@@ -69,7 +73,8 @@ export class OrbCamera {
         zoom: Math.min(1, shown / Math.abs(to - from)),
       };
     }
-    const { cheer } = this;
+    const { cheer, wide } = this;
+    if (wide && t < wide.until) want.zoom = wide.zoom;
     if (cheer && t >= cheer.at)
       want = { x: cheer.on[0], y: cheer.on[1], zoom: cheer.zoom };
     this.x ??= new Eased(want.x);

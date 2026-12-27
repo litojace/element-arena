@@ -52,42 +52,32 @@ ORB_EDITS["orb-2jan-nosfx"] = {
   shots: ORB_EDITS["orb-2jan"].shots.map(({ sound: _, ...shot }) => shot),
 };
 
-/** The opening (opening.ts) on Orb Ball, to choose from: a few seconds. */
-for (const kind of ["window", "banner"])
-  ORB_EDITS[`orb-opening-${kind}`] = {
-    song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 100) },
-    hits: [],
-    shots: [
-      { film: `orb-2jan-opening-${kind}`, from: 0, seconds: 59 / 30 },
-      { film: "orb-in", from: 59 / 30, seconds: 75 / 30, cut: true },
-    ],
-    lines: [],
-    end: { colour: token("--pz-act"), seconds: 2.2 },
-  };
-
-/** The longer cut (owner, 26 Dec: "hơi ngắn"): the opening, the first goal,
- *  the ball lost and won back, a save, the second goal and a high five. */
+/** The longer cut (owner, 26 Dec: "hơi ngắn"): under the opening the bots
+ *  play while Mystowl watches; then in, the ball lost and won back, the first
+ *  goal, a save, the second goal and a high five. */
 ORB_EDITS["orb-2jan-long"] = {
-  song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 100) },
+  // Its first goal (orb-in frame 100, the cut's 221) on a downbeat.
+  song: { track: "pvp-alt", from: songFrom("pvp-alt", 8 * 4, 221) },
   hits: [],
   shots: [
     {
       film: "orb-2jan-opening-window",
       from: 0,
-      seconds: 59 / 30,
+      seconds: 73 / 30,
       sound: PITCH_OVER_SONG,
     },
     {
-      film: "orb-in",
-      from: 59 / 30,
-      seconds: 75 / 30,
+      film: "orb-lost",
+      from: 73 / 30,
+      seconds: 86 / 30,
       cut: true,
       sound: PITCH_OVER_SONG,
     },
+    // From where Mystowl has run in and meets the ball.
     {
-      film: "orb-steal",
-      from: 0,
-      seconds: 4,
+      film: "orb-in",
+      from: 38 / 30,
+      seconds: 96 / 30,
       cut: true,
       sound: PITCH_OVER_SONG,
     },
@@ -101,7 +91,7 @@ ORB_EDITS["orb-2jan-long"] = {
     },
   ],
   lines: [
-    { text: "WIN IT BACK.", on: [2, 2], after: 2.55, stays: 1, top: 1462 },
+    { text: "WIN IT BACK.", on: [1, 1], after: 1.5, stays: 1.1, top: 1415 },
     { text: "EITHER GOAL.", on: [3, 3], after: 1, stays: 1.5, top: 1415 },
   ],
   end: { colour: token("--pz-act"), seconds: 2.6 },

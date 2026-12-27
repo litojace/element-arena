@@ -65,6 +65,9 @@ export type PlazaScene = {
         /** This much closer (zoom times) while one of our people has the
          *  ball, easing back for the shot. */
         closer?: number;
+        /** Until then (s) this zoom, further out: the Reel's opening
+         *  (opening.ts) shows the film in a window. */
+        wide?: { until: number; zoom: number };
         /** After the goal, from `at` (s): in on whoever cheers. */
         cheer?: { at: number; on: Place; zoom: number };
       }

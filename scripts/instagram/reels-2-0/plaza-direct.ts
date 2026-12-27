@@ -214,7 +214,13 @@ export function director({
     camera =
       player &&
       "ball" in look &&
-      new OrbCamera(player, look.closer ?? 1, look.ball[1], look.cheer);
+      new OrbCamera(
+        player,
+        look.closer ?? 1,
+        look.ball[1],
+        look.cheer,
+        look.wide,
+      );
   /** Our Orb Ball player's next move, and the picture. */
   const orbNow = (t: number, dt: number, now: Now) => {
     if (!orbPlayer || !orbDeed || !player || !camera) return null;

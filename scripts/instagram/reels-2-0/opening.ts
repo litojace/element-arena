@@ -7,6 +7,7 @@
  *
  *   PW_CHROMIUM=<chrome> npx tsx scripts/instagram/reels-2-0/opening.ts <reel> [window|banner]
  *
+ * A new Reel needs only its entry in OPENINGS (film, name, line, colour).
  * Writes OUT/raw/<reel>-opening-<kind>.mp4: the first seconds of its first
  * film with the opening over them. STILLS=0,42 writes only those frames.
  */
@@ -29,8 +30,8 @@ export type Opening = {
   film: string;
   /** The mode, the place or the thing the Reel is about. */
   name: string;
-  /** What you do there, in plain words. */
-  line: string;
+  /** What you do there, in plain words: one or two short rows. */
+  line: string[];
   /** The Reel's colour, as its end card's. */
   colour: string;
   /** Which height of the film its window looks at (px; else FOCUS). */
@@ -40,16 +41,17 @@ export const KINDS = ["window", "banner"] as const;
 export type Kind = (typeof KINDS)[number];
 
 /** Read by now (s), and gone by then. */
-const HOLDS = 1.45;
-const GONE = 1.95;
+const HOLDS = 2;
+const GONE = 2.4;
 /** How far the sunburst turns, in degrees a second (draw.ts TURN). */
 const TURN = 2.5;
 
 export const OPENINGS: Record<string, Opening> = {
   "orb-2jan": {
-    film: "orb-in",
+    film: "orb-lost",
     name: "Orb Ball",
-    line: "4 bots, 2 goals. Jump in anytime.",
+    line: ["4 bots, 2 goals.", "Jump in anytime."],
+    focus: 712,
     colour: token("--pz-act"),
   },
 };
@@ -63,12 +65,16 @@ const fit = (text: string, most: number) =>
     Math.floor((KEEP.right - KEEP.left - 40) / (text.length * 0.49)),
   );
 
+/** One size for every row: the longest one's. */
+const fitAll = (rows: string[], most: number) =>
+  Math.min(...rows.map((row) => fit(row, most)));
+
 const wordmark = (top: number, height: number) =>
   `<div class="top" style="position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center"><div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(6px 7px 0 ${INK}99)">${WORDMARK}</div></div>`;
 
 /** Which height of the film the window looks at (px), if it doesn't say. */
 const FOCUS = 650;
-export const WINDOW = { x: 96, y: 675, width: 888, height: 794, tilt: -2.2 };
+export const WINDOW = { x: 96, y: 675, width: 888, height: 706, tilt: -2.2 };
 /** The film in a tilted window on the sunburst; the window becomes the film. */
 function windowPage({ name, line, colour }: Opening) {
   const w = WINDOW;
@@ -77,7 +83,7 @@ function windowPage({ name, line, colour }: Opening) {
      <div id="window" style="position:absolute;overflow:hidden;box-shadow:0 0 0 12px ${PAPER}, 0 0 0 19px ${INK}, 12px 34px 0 12px ${INK}80"><img id="shot" style="position:absolute;width:${REEL.width}px;height:${REEL.height}px;transform-origin:0 0"></div>
      ${wordmark(272, 150)}
      <div class="top" style="position:absolute;left:0;right:0;top:452px;text-align:center"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 230))};transform:rotate(${w.tilt}deg)">${name}</span></div>
-     <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 46}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fit(line, 66), 0.16)}">${line}</span></div>`,
+     <div class="low" style="position:absolute;left:0;right:0;top:${w.y + w.height + 40}px;text-align:center"><span data-keep="line" style="display:inline-block;${outlined(fitAll(line, 72), 0.16)}">${line.join("<br>")}</span></div>`,
     INK,
   );
 }
@@ -94,7 +100,7 @@ function bannerPage({ name, line, colour }: Opening) {
      <div id="band" style="position:absolute;inset:0">
        ${band(20, INK)}${band(13, PAPER)}
        <div style="position:absolute;left:0;right:0;top:${y}px;height:${height}px;clip-path:${`polygon(0 ${slant}px, 100% 0, 100% ${height - slant}px, 0 ${height}px)`};overflow:hidden"><div style="position:absolute;left:0;top:${-y}px;width:${REEL.width}px;height:${REEL.height}px">${raysOn(colour, y + height / 2)}</div></div>
-       <div style="position:absolute;left:0;right:0;top:${y + 66}px;text-align:center;transform:rotate(-3.7deg)"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 200))}">${name}</span><br><span data-keep="line" style="display:inline-block;margin-top:2px;${outlined(fit(line, 62), 0.16)}">${line}</span></div>
+       <div style="position:absolute;left:0;right:0;top:${y + 66}px;text-align:center;transform:rotate(-3.7deg)"><span data-keep="name" style="display:inline-block;${outlined(fit(name, 200))}">${name}</span><br><span data-keep="line" style="display:inline-block;margin-top:2px;${outlined(fit(line.join(" "), 62), 0.16)}">${line.join(" ")}</span></div>
        <div style="position:absolute;left:240px;right:-240px;top:0">${wordmark(y - 165, 175).replace(`class="top" `, "")}</div>
      </div>`,
     INK,
