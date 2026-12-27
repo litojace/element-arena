@@ -35,7 +35,7 @@ export interface ShippedPage {
   /** Files outside its folder that draw some of it, from the client's src/. */
   also?: readonly string[];
 }
-/** What the crowned ram takes from the bosses' shared solids and from the first one. */
+/** What the crowned ram takes from the bosses' shared solids and from his own rig's folder. */
 const CROWNED_TAKES = [
   ...["field", "marks", "materials", "scene", "shapes"].map(
     (file) => `boss-redesign/sculpt/${file}.ts`,
@@ -73,28 +73,6 @@ export const SHIPPED: ShippedPage[] = [
       "art/story-faces.ts",
       "art/story-mouth.ts",
     ],
-  },
-  {
-    page: "cragmuff-a-raid",
-    boss: "grumblecrag",
-    design: "a",
-    look: "raid",
-    folder: "cragmuff",
-  },
-  {
-    page: "cragmuff-a-ascendant",
-    boss: "grumblecrag",
-    design: "a",
-    look: "ascendant",
-    folder: "cragmuff",
-  },
-  {
-    page: "cragmuff-a-story",
-    boss: "grumblecrag",
-    design: "a",
-    look: "story",
-    folder: "cragmuff",
-    also: ["art/story-faces.ts", "art/story-mouth.ts"],
   },
   {
     page: "tidelotl-a-raid",

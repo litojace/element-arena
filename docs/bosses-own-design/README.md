@@ -6,11 +6,17 @@ sets two ideas beside today's 2.0 drawing: large, on its own court (twice a
 phone's size), and at a phone's real size.
 
 Code: `scripts/boss-redesign/boss-ideas/`. `draw.ts` paints the ideas large,
-`raid-shot.ts` puts one in its raid (looks `crowned`, `unshorn`, …), `sheet.ts`
+`raid-shot.ts` puts one in its raid (looks `unshorn`, `quiff`, …), `sheet.ts`
 lays a sheet out. On the court an idea is one still picture from the front in
 place of the body; the rig, the hit area and the fight are today's.
 
 ## Cragmuff: `cragmuff-1.webp`
+
+**The owner chose A.** It is his 2.0 rig now
+(`apps/client/src/boss-redesign/cragmuff-crowned/`), so its sketch is gone from
+`boss-ideas/`. The rig beside the design before it: `cragmuff-build-2.webp`; in a
+raid: `cragmuff-raid.mp4`. The pictures still to redo:
+[cragmuff-pictures.md](cragmuff-pictures.md).
 
 **A. The pillar king.** It rammed a pillar of the coliseum so hard that the top
 stuck between its horns. It says that is its crown.

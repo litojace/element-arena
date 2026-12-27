@@ -4,7 +4,6 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
-import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
 import { CRAGMUFF_CROWNED } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/design";
 import {
   cragmuffIdea,
@@ -15,13 +14,14 @@ import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  // Cragmuff's first 2.0 design, that the crowned one came after.
-  a: { ...BOSSES_2_0, grumblecrag: CRAGMUFF_A },
+  // Version 2.0's, all seven.
+  a: BOSSES_2_0,
   // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
   lantern: { gloomshade: LANTERN_IDEA },
   well: { gloomshade: INKWELL_IDEA },
-  // The other three's own ideas (boss-ideas/).
+  // Cragmuff in the pillar he broke, as 2.0 draws him.
   crowned: { grumblecrag: CRAGMUFF_CROWNED },
+  // The other three's own ideas (boss-ideas/).
   unshorn: { grumblecrag: cragmuffIdea("unshorn") },
   mouthful: { tidewyrm: tidelotlIdea("mouthful") },
   quiff: { tidewyrm: tidelotlIdea("quiff") },

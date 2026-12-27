@@ -1,5 +1,5 @@
 // The ideas in their own raids, before any has a rig (one-picture.ts).
-import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { CROWNED_BUILD } from "../../../apps/client/src/boss-redesign/cragmuff-crowned/build";
 import type { CragmuffDesign } from "../../../apps/client/src/boss-redesign/cragmuff/design";
 import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
 import type { SnoozakuDesign } from "../../../apps/client/src/boss-redesign/snoozaku/design";
@@ -13,7 +13,7 @@ const still = { joints: [], temper: undefined, runs: undefined };
 
 export const cragmuffIdea = (idea: string): CragmuffDesign => ({
   name: `${idea}-idea`,
-  build: { ...CRAGMUFF_A.build, ...still },
+  build: { ...CROWNED_BUILD, ...still, crowned: false },
   pieces: onePicture({
     paint: IDEAS[idea],
     size: 0.9,
