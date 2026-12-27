@@ -137,9 +137,9 @@ for (const lang of ["es", "vi"] as const)
         await snap(page, info, name("hung"));
         // Six seconds of it: Inkpurr is in the light, and was never beaten.
         await run(page, 6, post);
-        await expect(
-          page.locator("#arena-overlay .story-sheet h2, #arena-overlay h2"),
-        ).toContainText(says.ends, { ignoreCase: true });
+        await expect(page.locator("#arena-overlay .rx-note p")).toHaveText(
+          says.ends,
+        );
         await snap(page, info, name("ends"));
         expect(errors).toEqual([]);
       } finally {

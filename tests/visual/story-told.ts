@@ -12,9 +12,9 @@ import {
 /** The harness's signed-in player (fake-api.ts). */
 export const ME = "11111111-1111-4111-8111-111111111111";
 
-/** The story as the server tells it once the first `cleared` stages of
- *  chapter 1 and `second` of chapter 2 are won, with every star. */
-export function storyAfter(cleared: number, second = 0): StoryState {
+/** The story as the server tells it once the first `cleared` main stages of
+ *  each chapter, in order, are won with every star. */
+export function storyAfter(...cleared: number[]): StoryState {
   const won = (chapter: string, n: number) =>
     storyChapter(chapter)!
       .stages.filter((s) => s.trail === "main")
@@ -26,7 +26,9 @@ export function storyAfter(cleared: number, second = 0): StoryState {
         clears: 1,
         encore: false,
       }));
-  const stages = [...won("c1", cleared), ...won("c2", second)];
+  const stages = STORY_CHAPTERS.flatMap(({ id }, i) =>
+    won(id, cleared[i] ?? 0),
+  );
   return buildStoryState(
     { stages, claims: stages.map((s) => `stage:${s.id}`) },
     STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })),
@@ -37,6 +39,9 @@ export function storyAfter(cleared: number, second = 0): StoryState {
 /** How many main stages chapter `id` has. */
 export const mainStages = (id: string) =>
   storyChapter(id)!.stages.filter((s) => s.trail === "main").length;
+/** The story with every main stage of every chapter won. */
+export const storyDone = () =>
+  storyAfter(...STORY_CHAPTERS.map(({ id }) => mainStages(id)));
 
 /** What the game has told this player of the story so far (story/intro/
  *  told.ts), as the first page opens; what it tells after that is kept.
