@@ -396,3 +396,16 @@ the list of dark places, our "dusk" included. Pictures: `captions/`.
 - `claude/story-ch6-previously` is merged up: 2712db499. Run the caption spec
   on it once chapter 5 is in.
 - #1670 (frames, Keeper titles) is on main; #1669 (stickers) is not yet.
+
+## Two things for the day the pull request is cut (LEAD, 27 Dec)
+
+- **The trail's turn.** Chapter 5 mended how a trail turns (1e8ab9d5c on
+  `claude/story-chapter-5-pr`: `trail-turning.ts`, `story-trail.css`): the old
+  sky lay beside the new one, not over it. Ours turns at `c6-t8` too, but only
+  the braziers light: `lands.ts` gives c6 no sky from before. So it should look
+  the same, and the mend comes with chapter 5 on main. Take chapter 5's
+  version of those two files, and look at our turn once with
+  `story-trail-turn.spec.ts`.
+- **Tails over a friend.** Don't move a bubble by hand because its tail crosses
+  a friend. Account 2 mends that in the kit (`claude/story-first-tails`), which
+  goes in after chapter 4 and before chapter 5.
