@@ -62,11 +62,14 @@ def to_rate(sound: np.ndarray, tape: float) -> np.ndarray:
     return resample_poly(sound.astype(float), RATE, round(MODEL_RATE * tape))
 
 
-def measured(sound: np.ndarray) -> dict:
-    """How the voice moves: semitones up and down, loudness, rests, pace."""
+def measured(sound: np.ndarray, highest: float = 500) -> dict:
+    """How the voice moves: semitones up and down, loudness, rests, pace.
+    `highest` is the top pitch looked for, in Hz."""
     x = resample_poly(sound, 1, 2)
-    pitch, _ = pyworld.harvest(x, RATE // 2, f0_floor=55, f0_ceil=500)
+    pitch, _ = pyworld.harvest(x, RATE // 2, f0_floor=55, f0_ceil=highest)
     voiced = pitch[pitch > 0]
+    if not len(voiced):
+        voiced = np.ones(1)  # A whisper, or higher than `highest`: 1 Hz, no melody.
     middle = np.median(voiced)
     # A creak reads as an octave down; it isn't melody.
     sung = voiced[(voiced > middle / 1.6) & (voiced < middle * 2)]

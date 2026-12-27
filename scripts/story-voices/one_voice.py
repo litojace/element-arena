@@ -4,7 +4,7 @@
 Roads: `take` reads on from the chosen take (Qwen3-TTS Base, the model card's
 "Voice Design then Clone"); `voice` keeps only its speaker (Base, speaker
 only); `words` designs the voice again from its description (VoiceDesign);
-`acted` reads on from an acted reading, <references>/acted/<line>.wav, with
+`acted` reads on from an acted reading, <references>/acted/<line>.flac, with
 the chosen take's speaker (Base). The references are only ever our own designed
 takes, never a recording of a person. Writes <out>/<road>/<line>-<n>.wav.
 """
@@ -28,14 +28,14 @@ LONGEST = (2.0, 0.55)
 
 def prompt(model, road: str, who: str, person: dict, line: str, references: Path):
     chosen = model.create_voice_clone_prompt(
-        ref_audio=str(references / f"{who}.wav"),
+        ref_audio=str(references / f"{who}.flac"),
         ref_text=person["reference"],
         x_vector_only_mode=road == "voice",
     )[0]
     if road != "acted":
         return [chosen]
     text = RECIPE["lines"][line]["text"]
-    acted = references / "acted" / f"{line}.wav"
+    acted = references / "acted" / f"{line}.flac"
     acting = model.create_voice_clone_prompt(ref_audio=str(acted), ref_text=text)[0]
     return [replace(acting, ref_spk_embedding=chosen.ref_spk_embedding)]
 

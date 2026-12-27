@@ -5,7 +5,8 @@
 > round: the voices in the clips are now American, the background is in both
 > scene videos, and the voice table, times, file list and `checks.txt` below
 > describe the earlier round. The film's accent clip has its own page:
-> [film-accent/NOTES.md](film-accent/NOTES.md).
+> [film-accent/NOTES.md](film-accent/NOTES.md); holding the chosen voices is in
+> [film-one-voice/NOTES.md](film-one-voice/NOTES.md).
 
 Nothing in the game changed: no code in `apps/client`, no pull request, the
 story switches as they were. **Nobody has listened to any of this yet.** It
