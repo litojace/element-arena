@@ -190,6 +190,190 @@ const ALL = {
     hour: "night",
     beds: [{ bed: "story-bed-leaves", volume: 0.55, below: 1500 }],
   },
+
+  // Dozy Heights, up in the clouds: wind under everything.
+  "heights-dusk": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-wind", volume: 0.8, below: 1500 },
+      { bed: "story-bed-leaves", volume: 0.35, below: 2500 },
+    ],
+    strays: [planks],
+  },
+  // By Snoozaku's nest, where it is softest.
+  "heights-night": {
+    hour: "night",
+    beds: [{ bed: "story-bed-wind", volume: 0.8, below: 700 }],
+  },
+  "heights-morning": {
+    hour: "morning",
+    beds: [{ bed: "story-bed-wind", volume: 0.8, below: 1200 }],
+    strays: [{ ...birds, every: [10, 24], volume: 0.5 }],
+  },
+
+  // Home at the Plaza, by the wishing fountain.
+  "plaza-evening": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-lap", volume: 0.7, above: 700 },
+      { bed: "story-bed-leaves", volume: 0.45, below: 2500 },
+    ],
+  },
+  "plaza-night": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-night", volume: 0.65 },
+      { bed: "story-bed-lap", volume: 0.5, above: 700 },
+    ],
+  },
+
+  // Prism Promenade. Bright at midnight, so no insect sings: people do.
+  "promenade-bright": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-crowd", volume: 0.5, below: 900 },
+      { bed: "story-bed-lap", volume: 0.45, above: 900 },
+    ],
+  },
+  // Its gardens, behind the glass: water, and leaves.
+  "promenade-garden": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-lap", volume: 0.6 },
+      { bed: "story-bed-leaves", volume: 0.45 },
+    ],
+  },
+  "promenade-shade": {
+    hour: "night",
+    beds: [{ bed: "story-bed-leaves", volume: 0.7 }],
+    strays: [drips],
+  },
+  // All glass, and nobody else in it.
+  "sun-atrium": {
+    hour: "night",
+    beds: [{ bed: "story-bed-wind", volume: 0.8, below: 600 }],
+  },
+  "promenade-dusk": {
+    hour: "evening",
+    beds: [
+      { bed: "story-bed-crowd", volume: 0.4, below: 900 },
+      { bed: "story-bed-leaves", volume: 0.45 },
+    ],
+  },
+  // It got dark, and the insects came back.
+  "promenade-night": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-night", volume: 0.75 },
+      { bed: "story-bed-leaves", volume: 0.35, below: 1500 },
+    ],
+  },
+
+  // Candlewax Peaks, every hearth cold.
+  "peaks-cold": {
+    hour: "day",
+    beds: [{ bed: "story-bed-wind" }],
+    strays: [stones],
+  },
+  "peaks-indoors": {
+    hour: "day",
+    beds: [{ bed: "story-bed-wind", volume: 0.85, below: 600 }],
+  },
+  sandstorm: {
+    hour: "day",
+    beds: [{ bed: "story-bed-wind", volume: 1.2, above: 400 }],
+  },
+  "peaks-night": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-wind", volume: 0.65, below: 1000 },
+      { bed: "story-bed-night", volume: 0.3 },
+    ],
+  },
+  "peaks-morning": {
+    hour: "morning",
+    beds: [{ bed: "story-bed-wind", volume: 0.8, below: 1300 }],
+    strays: [{ ...birds, every: [10, 24], volume: 0.5 }],
+  },
+  // The first hearth is lit.
+  "peaks-hearth": {
+    hour: "day",
+    beds: [
+      { bed: "story-bed-hearth", volume: 0.7 },
+      { bed: "story-bed-wind", volume: 0.5, below: 1000 },
+    ],
+  },
+  "peaks-grove": {
+    hour: "day",
+    beds: [
+      { bed: "story-bed-leaves", volume: 0.65 },
+      { bed: "story-bed-wind", volume: 0.4, below: 1000 },
+    ],
+    strays: [{ ...birds, volume: 0.5 }],
+  },
+  "sky-terrace": {
+    hour: "evening",
+    beds: [{ bed: "story-bed-wind", volume: 1.05, below: 2500 }],
+  },
+  "sky-terrace-lit": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-hearth", volume: 0.65 },
+      { bed: "story-bed-wind", volume: 0.6, below: 1500 },
+    ],
+  },
+  festival: {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-crowd", volume: 0.55, below: 1200 },
+      { bed: "story-bed-hearth", volume: 0.5 },
+    ],
+  },
+
+  // Coilworks, under its split storm.
+  "coilworks-rain": {
+    hour: "night",
+    beds: [{ bed: "story-bed-rain", volume: 0.9 }],
+  },
+  // Under a roof, the rain on it.
+  "coilworks-indoors": {
+    hour: "night",
+    beds: [{ bed: "story-bed-rain", volume: 1, below: 1100 }],
+  },
+  "ring-storm": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-rain", volume: 0.8 },
+      { bed: "story-bed-wind", volume: 0.7, below: 1200 },
+    ],
+  },
+  // The rain is over.
+  "coilworks-clear": {
+    hour: "night",
+    beds: [
+      { bed: "story-bed-wind", volume: 0.65, below: 900 },
+      { bed: "story-bed-night", volume: 0.25 },
+    ],
+  },
+  "magnet-yard-long-ago": {
+    hour: "evening",
+    beds: [{ bed: "story-bed-wind", volume: 0.75, below: 1300 }],
+  },
+  "ring-dawn": {
+    hour: "morning",
+    beds: [
+      { bed: "story-bed-wind", volume: 0.7, below: 1500 },
+      { bed: "story-bed-crowd", volume: 0.3, below: 900 },
+    ],
+  },
+
+  // The Roots: air that hardly moves, and a drop, seldom. It says nothing
+  // of who is down there.
+  roots: {
+    hour: "night",
+    beds: [{ bed: "story-bed-wind", volume: 0.75, below: 450 }],
+    strays: [{ ...drips, every: [8, 23], volume: 0.35 }],
+  },
 } satisfies Record<string, Place>;
 
 export type PlaceId = keyof typeof ALL;

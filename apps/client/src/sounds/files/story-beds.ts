@@ -16,27 +16,32 @@ import meadowUrl from "../story-bed-meadow.m4a";
 import hearthUrl from "../story-bed-hearth.m4a";
 import crowdUrl from "../story-bed-crowd.m4a";
 
-/** How much of its loop each file holds again at either end (s). */
-const PAD = 0.25;
-const loop = (seconds: number) => ({ from: PAD, to: PAD + seconds });
+/**
+ * `seconds` of a file, from where its two ends meet without a click: the cut
+ * script finds it in the 0.25 s of the loop a file holds again at each end.
+ */
+const loop = (seconds: number, from: number) => ({
+  from,
+  to: from + seconds,
+});
 
 export const STORY_BED_SOUNDS = {
   // Waves rolling in and drawing back.
-  "story-bed-surf": { url: surfUrl, gain: 0.2, loop: loop(28) },
+  "story-bed-surf": { url: surfUrl, gain: 0.2, loop: loop(28, 0.4044) },
   // Small water close by, against stone.
-  "story-bed-lap": { url: lapUrl, gain: 0.2, loop: loop(24) },
+  "story-bed-lap": { url: lapUrl, gain: 0.2, loop: loop(24, 0.2605) },
   // Night insects by a river.
-  "story-bed-night": { url: nightUrl, gain: 0.2, loop: loop(24) },
+  "story-bed-night": { url: nightUrl, gain: 0.2, loop: loop(24, 0.1216) },
   // Wind in a wood's leaves.
-  "story-bed-leaves": { url: leavesUrl, gain: 0.2, loop: loop(24) },
+  "story-bed-leaves": { url: leavesUrl, gain: 0.2, loop: loop(24, 0.2122) },
   // Steady rain.
-  "story-bed-rain": { url: rainUrl, gain: 0.2, loop: loop(24) },
+  "story-bed-rain": { url: rainUrl, gain: 0.2, loop: loop(24, 0.1822) },
   // Wind over open stone.
-  "story-bed-wind": { url: windUrl, gain: 0.2, loop: loop(28) },
+  "story-bed-wind": { url: windUrl, gain: 0.2, loop: loop(28, 0.2952) },
   // A meadow by day, small birds all round.
-  "story-bed-meadow": { url: meadowUrl, gain: 0.2, loop: loop(28) },
+  "story-bed-meadow": { url: meadowUrl, gain: 0.2, loop: loop(28, 0.1862) },
   // A hearth, crackling.
-  "story-bed-hearth": { url: hearthUrl, gain: 0.2, loop: loop(24) },
+  "story-bed-hearth": { url: hearthUrl, gain: 0.2, loop: loop(24, 0.3019) },
   // A crowd, a way off.
-  "story-bed-crowd": { url: crowdUrl, gain: 0.2, loop: loop(22) },
+  "story-bed-crowd": { url: crowdUrl, gain: 0.2, loop: loop(22, 0.154) },
 } satisfies Record<string, BedFile>;

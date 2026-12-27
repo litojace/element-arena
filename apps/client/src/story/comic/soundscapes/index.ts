@@ -8,6 +8,11 @@ import { BACKDROP_PLACES, BACKDROP_SILENCES } from "./backdrops";
 import { CHAPTER_1_SHEETS } from "./chapter-1";
 import { CHAPTER_2_SHEETS } from "./chapter-2";
 import { CHAPTER_3_SHEETS } from "./chapter-3";
+import { CHAPTER_4_SHEETS } from "./chapter-4";
+import { CHAPTER_5_SHEETS } from "./chapter-5";
+import { CHAPTER_6_SHEETS } from "./chapter-6";
+import { CHAPTER_7_SHEETS } from "./chapter-7";
+import { FINALE_SHEETS } from "./finale";
 import type { PlaceId } from "./places";
 import type { ComicSheet } from "./soundscape";
 
@@ -16,6 +21,11 @@ export const SOUND_SHEETS: Readonly<Record<string, ComicSheet>> = {
   ...CHAPTER_1_SHEETS,
   ...CHAPTER_2_SHEETS,
   ...CHAPTER_3_SHEETS,
+  ...CHAPTER_4_SHEETS,
+  ...CHAPTER_5_SHEETS,
+  ...CHAPTER_6_SHEETS,
+  ...CHAPTER_7_SHEETS,
+  ...FINALE_SHEETS,
 };
 
 /** Why nothing is heard behind a panel, if nothing is on purpose. */

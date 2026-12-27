@@ -129,7 +129,7 @@ describe("the beds", () => {
       expect(to - from, id).toBeGreaterThanOrEqual(20);
       expect(to - from, id).toBeLessThanOrEqual(40);
       expect(from, id).toBeGreaterThan(0);
-      expect(fileSeconds(id), id).toBeGreaterThanOrEqual(to + from - 0.03);
+      expect(fileSeconds(id), id).toBeGreaterThan(to);
     }
   });
   it("every place is in range: heard on a phone, well under the words' pops", () => {
@@ -148,6 +148,18 @@ describe("the beds", () => {
 });
 
 describe("the Hum stays clear", () => {
+  it("every cue that carries the plot clears the place for it", () => {
+    // (The later chapters' notes: held to it from the day they join.)
+    const later = [
+      ...["answer", "answerFar", "twoThroats", "eighthNote", "fawnHum"],
+      ...["heldDo", "heldRe", "heldMi", "heldFa", "heldSol", "heldLa"],
+      ...["heldTi", "sevenHeld"],
+    ];
+    const cues: Readonly<Record<string, { clear?: number }>> = COMIC_CUES;
+    for (const id of [...PLOT, ...later])
+      if (id in cues) expect(cues[id].clear, id).toBeGreaterThan(1000);
+    for (const id of PLOT) expect(cues[id], id).toBeDefined();
+  });
   it("every plot note has the place give way for it", () => {
     for (const cue of PLOT)
       expect(COMIC_CUES[cue].clear, cue).toBeGreaterThan(1000);

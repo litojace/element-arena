@@ -62,7 +62,8 @@ class Cutter:
         """A bed that loops: its last `meet` seconds fade into its first, so
         the end runs on into the start. The file holds LOOP_PAD of the loop
         again before it and after it: played from LOOP_PAD to LOOP_PAD + its
-        length, it meets itself wherever a decoder puts the first sample."""
+        length, it meets itself wherever a decoder puts the first sample.
+        Prints where it meets itself best (meeting_point)."""
         y = librosa.resample(y, orig_sr=SR, target_sr=BED_SR)
         m = int(meet * BED_SR)
         turn = np.linspace(0, np.pi / 2, m)
@@ -81,8 +82,26 @@ class Cutter:
             check=True,
         )
         os.remove(wav)
-        print(f"{name}: loops from {LOOP_PAD} to {LOOP_PAD + len(loop) / BED_SR:.4f} s, "
+        print(f"{name}: loops {len(loop) / BED_SR:.0f} s from {meeting_point(m4a, len(loop)):.4f} s, "
               f"peak {20 * np.log10(np.max(np.abs(loop))):.1f} dBFS, {os.path.getsize(m4a)} bytes")
+
+
+def meeting_point(m4a, length):
+    """Where in the pads (s) a loop's end runs on into its start best. The
+    encoder writes the same sound a little differently at the two ends, and
+    a jump from one to the other, or in its slope, is a tiny click."""
+    raw = subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-i", m4a, "-f", "f32le", "-ac", "1",
+         "-ar", str(BED_SR), "-"],
+        check=True, capture_output=True,
+    ).stdout
+    y = np.frombuffer(raw, np.float32).astype(float)
+    pads = 2 * int(LOOP_PAD * BED_SR)
+    jump = y[length:length + pads] - y[:pads]
+    # (Not by the file's very ends, which a decoder may trim.)
+    inner = slice(pads // 8, -pads // 8)
+    worst = np.abs(jump) + 8 * np.abs(np.gradient(jump))
+    return (pads // 8 + int(np.argmin(worst[inner]))) / BED_SR
 
 
 def fade(y, rise, fall):
