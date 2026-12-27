@@ -121,8 +121,14 @@ export const PRONGS: Field = both(
     ),
   ) as [Field, Field]),
 );
-/** Crackle's outlet, tipped to its front like a hat pushed down. */
-export const OUTLET = plate(vec(0, 188, 2), 53, 11, 0.62);
+/**
+ * Crackle's outlet in each of its views. It is tipped to its front like a hat
+ * pushed down, so its slots look at us; from the side and behind it sits
+ * flatter, or its low edge would hang out past the crown.
+ */
+export const OUTLETS = [0.62, 0.52, 0.4, 0.2, 0.2].map((tip, v) =>
+  plate(vec(0, v ? 186 : 188, v ? 0 : 2), 53, 11, tip),
+);
 
 /** A place on a twin's face: `side` round from its middle, `y` up. */
 export interface FaceSpot extends Pt {

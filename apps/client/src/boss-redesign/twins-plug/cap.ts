@@ -4,7 +4,7 @@ import type { Ctx } from "../kit/brush";
 import { smooth, type Rgb } from "../kit/color";
 import { blend } from "../kit/solid";
 import { both, type Field } from "./field";
-import { added, finished, lightIn, metal, type Lit } from "./light";
+import { added, finished, lightIn, metal } from "./light";
 import { paintField, type Hit } from "./march";
 import { BRASS, GOLD, IVORY, SLOT, type Mood } from "./palette";
 import {
@@ -15,7 +15,7 @@ import {
   COLLAR,
   COLLAR_MIDDLE,
   COLLAR_TOP,
-  OUTLET,
+  OUTLETS,
   PRONG,
   PRONGS,
   standing,
@@ -95,28 +95,7 @@ function slotAt(x: number, up: number, mood: Mood) {
     Math.hypot(x, up + 21) - hole,
   );
 }
-const LIT_SLOT: Rgb = [120, 214, 255];
-/** Its back: two screws, and the pinched plate between them. */
-const SCREW = { x: 22, r: 6.2 };
-function backOf(hit: Hit, lit: Lit, plain: Rgb): Rgb {
-  const { p } = hit,
-    up = OUTLET.up(p),
-    lip = Math.hypot(p.x, up),
-    screw = Math.hypot(Math.abs(p.x) - SCREW.x, up - 2),
-    slit = Math.abs((Math.abs(p.x) - SCREW.x) * 0.6 + (up - 2) * 0.8),
-    head = blend(metal(BRASS, hit, lit), HOLE, smooth(1.7, 0.9, slit)),
-    pressed = blend(
-      plain,
-      [150, 132, 160],
-      smooth(2.6, 1, Math.abs(lip - 38)) * 0.7,
-    ),
-    set = blend(
-      pressed,
-      [96, 78, 110],
-      smooth(SCREW.r + 2.4, SCREW.r + 0.8, screw),
-    );
-  return blend(set, head, smooth(SCREW.r, SCREW.r - 0.8, screw));
-}
+const LIT_SLOT: Rgb = [30, 140, 255];
 /** Is a point of it behind the bell it sits on? The dome comes up into its back. */
 function sunkIn(bell: Field, { p, near }: Hit) {
   for (let t = 2; t < 110; t += 3)
@@ -126,17 +105,18 @@ function sunkIn(bell: Field, { p, near }: Hit) {
 }
 export function paintOutlet(ctx: Ctx, v: number, mood: Mood, gilt: boolean) {
   const view = CAP_VIEWS.ck[v],
+    outlet = OUTLETS[v],
     bell = bellField("ck"),
-    lit = lightIn(view, both(OUTLET.field, bell));
+    lit = lightIn(view, both(outlet.field, bell));
   standing(ctx, "ck");
   paintField(
     ctx,
-    OUTLET.field,
+    outlet.field,
     view,
     (hit) => {
       const l = lit(hit),
-        up = OUTLET.up(hit.p),
-        faces = OUTLET.faces(hit.n),
+        up = outlet.up(hit.p),
+        faces = outlet.faces(hit.n),
         front = smooth(0.7, 0.9, faces),
         c = gilt
           ? metal(GOLD, hit, l)
@@ -158,9 +138,7 @@ export function paintOutlet(ctx: Ctx, v: number, mood: Mood, gilt: boolean) {
           mood === "storm" ? blend(SLOT, LIT_SLOT, smooth(-1, -5, slot)) : SLOT,
           smooth(0.6, -0.6, slot) * front,
         );
-      return faces < 0
-        ? blend(cut, backOf(hit, l, c), smooth(-0.7, -0.9, faces))
-        : cut;
+      return cut;
     },
     { shows: (hit) => (v > FACELESS && sunkIn(bell, hit) ? 0 : 1) },
   );
