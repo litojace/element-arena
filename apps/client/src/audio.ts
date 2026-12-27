@@ -40,6 +40,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { FishingAudio } from "./game-audio/fishing-audio";
 import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
@@ -172,6 +173,8 @@ export class AudioManager {
   private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
   /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
   readonly pitch = new PitchAudio(this.game);
+  /** Your fishing on the Plaza (plaza/plaza-fishing.ts `moment`). */
+  readonly fishing = new FishingAudio(this.game, () => this.audible());
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
@@ -368,6 +371,13 @@ export class AudioManager {
     this.cued?.end();
     this.cued = undefined;
   }
+  /** Out of a scene, or onto a new context: nothing of it goes on. */
+  private quietScene() {
+    this.skills.quiet();
+    this.raid.quiet();
+    for (const heard of this.moments) heard.quiet();
+    this.fishing.quiet();
+  }
   /** A PvP match reached its result: its song's turn is over. */
   private pvpEnded = false;
   setTheme(theme: MusicTheme) {
@@ -376,9 +386,7 @@ export class AudioManager {
     // in a fight: nothing is fetched there).
     if (theme === "lobby") {
       this.tracks.retryFailed();
-      this.skills.quiet();
-      this.raid.quiet();
-      for (const heard of this.moments) heard.quiet();
+      this.quietScene();
       // The last boss's sounds go.
       if (this.context && this.effects > 0) void this.game.want(this.context);
     }
@@ -559,9 +567,7 @@ export class AudioManager {
   private rebuild() {
     const old = this.context;
     clearTimeout(this.aliveCheck);
-    this.skills.quiet();
-    this.raid.quiet();
-    for (const heard of this.moments) heard.quiet();
+    this.quietScene();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
     this.mix = undefined;
