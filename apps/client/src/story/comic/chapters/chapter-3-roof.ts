@@ -64,7 +64,7 @@ const kindAndBad = (
           pose: "idle",
           facing: "down",
           ...face,
-          spot: { x: 36, bottom: 5, height: 66 },
+          spot: { x: 36, bottom: 7, height: 64 },
         },
       ],
       bubbles: [
