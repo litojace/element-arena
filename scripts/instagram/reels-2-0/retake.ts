@@ -11,6 +11,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, renameSync } from "node:fs";
+import { changedIn } from "./changed";
 import { COVERS, makeCover } from "./covers";
 import { soundsOf } from "./mix";
 import { OUT } from "./plan";
@@ -54,6 +55,10 @@ const fights = [...new Set(cover ? [...shown, cover] : shown)].filter(
   (film) => SCENES[film],
 );
 if (!fights.length) throw new Error(`retake: ${name} has no fight to film`);
+const redrawn = changedIn(
+  changed.split(",").filter(Boolean),
+  fights.map((film) => ({ film, fighters: SCENES[film].battle.fighters })),
+);
 const uncast = fights.filter(
   (film) => !existsSync(`${OUT}/dumps/${film}.json`),
 );
@@ -89,4 +94,4 @@ if (cover) console.log(`retake: ${makeCover(name)}`);
 
 for (const film of fights)
   if (existsSync(before(film)))
-    tool("same.ts", film, before(film), raw(film), changed);
+    tool("same.ts", film, before(film), raw(film), redrawn[film].join(","));

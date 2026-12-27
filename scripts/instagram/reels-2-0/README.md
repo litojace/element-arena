@@ -51,7 +51,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `plaza-reel.ts`                                       | Reel 4 as data                                                                                                  |
 | `edit.ts`                                             | joins it all into `<reel>.mp4`                                                                                  |
 | `repeatable.ts`                                       | a shot's chances from a seed and its clock from a set time, so that it comes out the same each time             |
-| `retake.ts`, `covers.ts`                              | films a finished Reel again from its kept fights; its cover                                                     |
+| `retake.ts`, `changed.ts`, `covers.ts`                | films a finished Reel again from its kept fights; its cover                                                     |
 | `same.ts`, `differs.ts`                               | proves that a second take is the first but for the fighters whose drawing changed                               |
 
 `openFight`, the words' look and the sound tools are Reel 30's
@@ -175,8 +175,7 @@ The owner could not make out the champions' moves in the first films. So:
 
 The moon lands on a beat (`BLOW` in `reels.ts`), and every cut and snap after
 it falls on one. The fights show only their art: no names, health bars,
-numbers, rings, combo targets or status dots (`../launch-reel/bare-fight.ts`); an ultimate's name stays only where it is clear of every face
-(`ultNames` in `scenes.ts`). To choose another take, drop the scene's `seed`
+numbers, rings, combo targets or status dots (`../launch-reel/bare-fight.ts`), and no ultimates' names. To choose another take, drop the scene's `seed`
 and give `cast.ts` a number of seeds to try.
 
 ```bash

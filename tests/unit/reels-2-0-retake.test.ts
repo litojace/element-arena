@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { changedIn } from "../../scripts/instagram/reels-2-0/changed";
 import { COVERS } from "../../scripts/instagram/reels-2-0/covers";
 import { soundsOf } from "../../scripts/instagram/reels-2-0/mix";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
@@ -21,4 +22,20 @@ test("every cover is a frame its fight has, of a Reel with a first line", () => 
     expect(frame / FPS, reel).toBeLessThan(SCENES[film].seconds);
     expect(EDITS[reel].lines.length, reel).toBeGreaterThan(0);
   }
+});
+
+// Sunbara's retake stopped at its second fight, which Astrabun isn't in.
+test("a redrawn fighter is left out only of the fights it is in", () => {
+  const fights = [
+    {
+      film: "spa",
+      fighters: [
+        ["sunny", "sunbara"],
+        ["mochi", "astrabun"],
+      ],
+    },
+    { film: "sun", fighters: [["sunny", "sunbara"]] },
+  ];
+  expect(changedIn(["mochi"], fights)).toEqual({ spa: ["mochi"], sun: [] });
+  expect(() => changedIn(["mochy"], fights)).toThrow(/"mochy" in spa, sun/);
 });
