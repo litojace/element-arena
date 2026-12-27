@@ -419,3 +419,16 @@ chapter 6 wears glasses** (no `glasses` anywhere in the story's code on
 1d7024413), so nothing to add here. After joining main, do run
 `story-comic-rig-game.spec.ts -g ch6` and look at the villagers that turn,
 carry something or shut their eyes: they are the ones a missing view would show.
+
+## Lumiwick's face and flame: with #1951 (LEAD, 27 Dec)
+
+Once #1951 (`claude/story-first-tails`) is on main, apply
+`plan/lumiwick-face-and-flame.patch` to `cast/lumiwick.ts` as we join it
+(account 2's diff: #320, comment 8130073685). Without it,
+`tests/unit/comic-bubbles.test.ts` fails and tails go to a wrong spot when
+Lumiwick is seen from the side. **Not before:** `crown` is new in #1951, so it
+doesn't compile here. Then look at both marks on a page where Lumiwick faces
+front and one where it is seen from the side.
+
+The finale's pull request moves where the Echoes of `c6-s1` start (comment
+8130060998): a Normal bot wins 34% before, 33% after. Nothing for us to do.
