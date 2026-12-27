@@ -39,7 +39,15 @@ export function openingDue(
   const due =
     opening && !comicsRead.has(opening.standsFor) ? opening : undefined;
   if (twin?.who !== you || !twin) return due;
-  return due ? { ...due, lines: [...due.lines, twin] } : { lines: [twin] };
+  return due ? withTwin(due, twin) : { lines: [twin] };
+}
+
+/** An opening with the twin line at its end, or, where you answer its last
+ *  line, just before that one: your reply still follows what it answers. */
+function withTwin(due: OpeningScript, twin: OpeningLine): OpeningScript {
+  if (!due.reply) return { ...due, lines: [...due.lines, twin] };
+  const [first, ...rest] = [...due.lines.slice(0, -1), twin, due.lines.at(-1)!];
+  return { ...due, lines: [first, ...rest] };
 }
 
 /** Forget all of it (tests). */

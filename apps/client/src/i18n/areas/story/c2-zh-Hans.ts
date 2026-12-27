@@ -167,6 +167,8 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-s1": "Mossloth有场切磋，迟到很久很久了。帮它补上吧。",
   "story.why.c2-t5": "Tidefin被困住了。戳破冲它去的泡泡。",
   "story.why.c2-t8": "国王要大家都走。留下来，弄清出了什么事。",
+  "story.ch2.twin.tidefin": "这回肯定是亲戚。",
+  "story.ch2.twin.glacelle": "这霜真好看。眼熟。",
   "story.sofar.c2.one":
     "Tidelotl怕大家离开，就先用水把大家赶走。我们留下来了。",
   "story.sofar.c2.two": "晃动不是从海里来的。一张旧纸条说：去问园丁。",
