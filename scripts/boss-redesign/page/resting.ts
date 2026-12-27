@@ -126,8 +126,15 @@ const RESTS: {
     }),
   },
 };
+/** Designs that rest otherwise than their boss does above, by `<boss>-<design>`. */
+const OWN_RESTS: Record<string, Rest<object>> = {
+  // As the fight leaves it: curled up in the dark ball, its sunglasses on that.
+  "prismatail-disco": DOWN,
+};
 const restOf = (boss: Boss): Rest<object> =>
-  (RESTS as Partial<Record<Boss, Rest<object>>>)[boss] ?? DOWN;
+  OWN_RESTS[`${boss}-${bossRedesignOf(boss)?.name}`] ??
+  (RESTS as Partial<Record<Boss, Rest<object>>>)[boss] ??
+  DOWN;
 
 /** Seconds into its defeat: down, and past any last move. */
 const PAST = 9;

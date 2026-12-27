@@ -3,6 +3,7 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
+import { PRISMELL_DISCO } from "../../../apps/client/src/boss-redesign/prismell-disco/design";
 import { OWN_LOOKS } from "../own-ideas/stand-ins";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
@@ -11,6 +12,8 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   a: BOSSES_2_0,
   ...OWN_LOOKS,
+  // Our own Prismell, the owner's pick (docs/bosses-own-design/).
+  disco: { prismatail: PRISMELL_DISCO },
   // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
   lantern: { gloomshade: LANTERN_IDEA },
   well: { gloomshade: INKWELL_IDEA },

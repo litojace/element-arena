@@ -5,7 +5,7 @@ the cover paintings, design from who each boss is. Each sheet sets two ideas
 beside today's 2.0 drawing. Code: `scripts/boss-redesign/own-ideas/`.
 
 On the court an idea is one painting from the front, whichever way the boss
-faces; it has no rig yet. The hit areas are the server's and don't change.
+faces; only Prismell B has a rig so far. The hit areas are the server's and don't change.
 
 ## Prismell (`prismell-1.webp`)
 
@@ -23,7 +23,22 @@ Both keep the pearl snail, its feelers, the heart in the coil and its vanity.
 From the side the shell stands behind the head on the same foot; from behind
 both show their whole shell with the feelers over its top.
 
-Our pick is B.
+Our pick is B, and the owner's.
+
+### B as a real rig (`prismell-rig-1.webp`)
+
+`apps/client/src/boss-redesign/prismell-disco/`, on today's joints and the
+same fight. Not in the game yet: `boss-redesign/in-use.ts` still names design
+A, and the tools show this one as the look `disco`. The sheet's rows: the five
+views calm, then furious; Prism Lance, Fan Display, Glare, Halo Crush, the
+heart exposed, staggered, and beaten from the front and from behind.
+
+- `solids.ts` is its body as solids, marched by `boss-redesign/solids/`, which
+  any boss can use.
+- `build.ts` says where each piece hangs, `moves.ts` how its stalks, glasses
+  and mirrors move. What fades out does so under Reduce motion too.
+- After changing a drawing: `pictures.ts prismell-disco`, then `guides.ts` and
+  `ends.ts` with `prismatail-disco`.
 
 ## Lumiwick (`lumiwick-1.webp`)
 
