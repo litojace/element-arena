@@ -575,7 +575,8 @@ a chapter gets them for free:
 
 - **A villager is painted only in the views a page shows**
   (`cast/pet-views.ts`): a pet has five, and most villagers never turn round.
-  A turn passes the views between, so those count too.
+  A turn passes the views between, so those count too, and sunglasses are
+  measured on the front.
 - **It is got ready behind the map** (`comic-ahead.ts`). Once the map or the
   trail has drawn, the comic it leads to next is painted a little at a time
   while the page is idle (`pace.ts`: slices of 6 ms, a file at a time), and

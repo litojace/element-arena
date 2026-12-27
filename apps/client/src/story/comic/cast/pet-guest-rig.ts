@@ -30,7 +30,7 @@ import {
   type PetTrick,
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
-import { VIEW, viewsSeen } from "./pet-views";
+import { VIEW, viewsToPaint } from "./pet-views";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
@@ -376,7 +376,7 @@ async function withCarried(
 /**
  * Paint a look's parts, in its own colours but for `colors`, and load what
  * it carries, then make villagers of it. Only the views the poses `seen`
- * show are painted (all, if none are named): each is a picture of its own,
+ * need are painted (all, if none are named): each is a picture of its own,
  * and most villagers never turn round.
  */
 export async function preparePet(
@@ -403,7 +403,7 @@ export async function preparePet(
         colors: { ...own.colors, ...colors },
       }
     : own;
-  const views = seen ? viewsSeen(seen) : PET_VIEWS;
+  const views = seen ? viewsToPaint(seen) : PET_VIEWS;
   const parts = await paintPetViewParts(skin, views, PAINT, rest);
   if (!parts)
     throw new Error(
