@@ -119,7 +119,7 @@ export const atTheDoorFilm = (script: SceneScript): SceneFilm => ({
           0.05 * Math.sin(t * 23) * bump(t, ...AT_DOOR.turns),
       }),
       lampAt: (t) =>
-        (t < AT_DOOR.toBox || t > AT_DOOR.together ? 0.92 : 0.5) -
+        (t < AT_DOOR.toBox || t >= AT_DOOR.together ? 0.92 : 0.5) -
         0.05 * Math.max(0, Math.sin(t * 5.3) * Math.sin(t * 1.9)),
       lightningAt,
     }),

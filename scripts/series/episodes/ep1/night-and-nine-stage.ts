@@ -42,7 +42,7 @@ function voltkit(t: number, speaks: Speaks): Acting {
   const woken = ease(t, NINE.wakes + 0.05, NINE.wakes + 0.35);
   return {
     facing: "down",
-    mouth: speaks(t, "voltkit") ?? (t > NINE.toNine ? "eek" : "shut"),
+    mouth: speaks(t, "voltkit") ?? (t >= NINE.toNine ? "eek" : "shut"),
     act(s) {
       if (!isMorning(t) || t < NINE.wakes) return asleep(s, "voltkit", t, 1.3);
       seated(s, "voltkit");

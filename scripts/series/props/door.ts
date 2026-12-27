@@ -150,7 +150,7 @@ function drawLatch(c: Ctx, on: OnDoor, see: See, turned: number) {
     trace(c, side);
     c.fillStyle = i ? "#d3c7ae" : "#f3ead6";
     c.fill();
-    c.lineWidth = 1.1;
+    c.lineWidth = 0.7;
     c.strokeStyle = INK;
     c.stroke();
   }
