@@ -3,11 +3,15 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
+import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: BOSSES_2_0,
+  // The first 2.0 pictures; Prismell has a design of our own since.
+  a: { ...BOSSES_2_0, prismatail: PRISMELL_A },
+  // Prismell as the mirror ball (docs/bosses-own-design/prismell.md).
+  disco: { prismatail: BOSSES_2_0.prismatail },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
