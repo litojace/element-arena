@@ -82,7 +82,8 @@ for (const lang of ["es", "vi"] as const)
     test(`Lights On: the lantern, the post and the light (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
-      test.setTimeout(240_000);
+      // (On a desktop CI took 126 s, 27 Dec.)
+      test.setTimeout(300_000);
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,
