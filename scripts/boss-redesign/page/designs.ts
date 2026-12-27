@@ -4,10 +4,14 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
+import { INKWELL_IDEA, LANTERN_IDEA } from "../inkpurr-ideas/stand-ins";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
   a: BOSSES_2_0,
+  // Inkpurr as we would draw it ourselves (inkpurr-ideas/).
+  lantern: { gloomshade: LANTERN_IDEA },
+  well: { gloomshade: INKWELL_IDEA },
 };
 /**
  * Draw the bosses in this redesign (none: version 1's): from the drawings as they
