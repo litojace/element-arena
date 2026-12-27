@@ -3,7 +3,7 @@ import type { StoreRevocation } from "./purchase.js";
 
 /**
  * What the database answers when a store gave the money back (migration
- * 20261226140000), the same for the Founder pack and the coin packs.
+ * 20261227140000), the same for the Founder pack and the coin packs.
  */
 export const refundedSchema = z.object({
   found: z.boolean(),

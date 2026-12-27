@@ -675,6 +675,23 @@ it("bounds cached source art after repeated decoding failures too", () => {
   dispose();
 });
 
+it("starts a replayed piece with the frame that first draws it, however long that took", () => {
+  // Counted, a slow first frame ended the wide stage (wide-stage.ts) up to
+  // 250 ms before its scene: Voltkit's sky ship left clouds cut at the edges.
+  const { dispose } = preview();
+  draw();
+  const next = panel("victory", "galaxy-victory", "tidefin", 3);
+  change(dispose, next);
+  dispose.replay();
+  mock.scene.update(0, 900);
+  expect(mock.render.mock.lastCall![3]).toBe(0);
+  expect(dispose.clock()).toBe(0);
+  // From there on a slow frame covers what really passed.
+  mock.scene.update(0, 200);
+  expect(dispose.clock()).toBe(200);
+  dispose();
+});
+
 it.each(["entrance", "victory"])(
   "shows the equipped champion with the real %s effect, and replays without reloading",
   (action) => {

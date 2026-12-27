@@ -55,6 +55,14 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
             termsUrl: "/terms.html",
             agree: async () => w.__asked.push("agree"),
             logOut: () => w.__asked.push("leave"),
+            guest: false,
+            // The server asks once more: the account owns a purchase.
+            deleteAccount: async (purchasesLost: boolean) => {
+              w.__asked.push(["delete", purchasesLost]);
+              throw Object.assign(new Error("Owns a purchase"), {
+                status: 409,
+              });
+            },
           });
         }, PANEL);
         const card = page.locator("#gate-auth");
@@ -68,16 +76,48 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
           card.getByRole("link", { name: m["settings.privacy"] }),
           agree,
           card.getByRole("button", { name: m["settings.logout"] }),
+          card.getByRole("button", { name: m["players.delete"] }),
         ])
           await expect(control).toBeInViewport({ ratio: 0.98 });
-        expect(await layoutProblems(page, { phone: size.phone }), at).toEqual(
-          [],
-        );
-        await expectMarksWhole(page, at);
-        await snap(page, info, `terms-gate-${at}`);
+        const check = async (name: string) => {
+          await settle(page);
+          expect(
+            await layoutProblems(page, { phone: size.phone }),
+            `${at} ${name}`,
+          ).toEqual([]);
+          await expectMarksWhole(page, `${at} ${name}`);
+          await snap(page, info, `terms-gate-${name}-${at}`);
+        };
+        // The two ways out share a narrow row: room on each side of the words.
+        const rooms = await card
+          .locator(".terms-no .ui-btn")
+          .evaluateAll((all) =>
+            all.map((button) => {
+              const words = document.createRange();
+              words.selectNodeContents(button.querySelector("span")!);
+              const [box, text] = [button, words].map((x) =>
+                x.getBoundingClientRect(),
+              );
+              return Math.min(text.left - box.left, box.right - text.right);
+            }),
+          );
+        for (const room of rooms)
+          expect(room, `${at} room beside the words`).toBeGreaterThanOrEqual(7);
+        await check("panel");
+        // The delete form at its fullest, and back.
+        await card.locator("[data-gate-delete]").click();
+        await card.locator("form input").fill("DELETE");
+        await page.keyboard.press("Enter");
+        await expect(card.locator(".pf-delete-purchases")).toBeVisible();
+        await check("delete");
+        const submit = card.locator('button[type="submit"]');
+        await submit.scrollIntoViewIfNeeded();
+        await expect(submit).toBeInViewport({ ratio: 0.95 });
+        await card.getByRole("button", { name: m["players.cancel"] }).click();
         await agree.click();
         await expect(agree).toBeDisabled();
         expect(await page.evaluate(() => (window as any).__asked)).toEqual([
+          ["delete", false],
           "agree",
         ]);
       } finally {

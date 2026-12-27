@@ -27,7 +27,7 @@ export const TALL: Record<string, Partial<typeof CUT>> = {
   "sunbara-daybreak": { cy: 0.331, side: 0.9 },
 };
 
-export type Action = "entrance" | "victory" | "ultimate";
+export type Action = "entrance" | "victory";
 export interface Clip {
   /** File name on the website. */
   name: string;
@@ -68,8 +68,6 @@ const champions = JSON.parse(
     "utf8",
   ),
 ) as { id: string; skins: { id: string; rarity: string }[] }[];
-const actionsFor = (rarity: string): Action[] =>
-  rarity === "mythical" ? ["ultimate"] : ["victory"];
 
 /**
  * The heritage sets' figures on the website (gen-data.ts HERITAGE), picked
@@ -130,8 +128,8 @@ export const CLIPS: Clip[] = [
       name: s.id,
       champion: c.id,
       item: s.id,
-      actions: actionsFor(s.rarity),
-      cut: cutFor(s.id),
+      actions: ["victory"] as Action[],
+      cut: s.rarity === "mythical" ? WIDE : cutFor(s.id),
     })),
   ]),
   ...SPOTLIGHT_EXTRA,

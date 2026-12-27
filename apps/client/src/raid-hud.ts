@@ -23,14 +23,14 @@ import {
   spireWaveLabel,
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
-import { keeperCount, keeperHolding, keeperTitle } from "./story/keeper-phase";
+import { keeperCount, keeperCue, keeperTitle } from "./story/keeper-phase";
 import { stageLabel } from "./story/stage-label";
 import {
   storyCaptainName,
   storyFloor,
   type StoryFloor,
 } from "./story/story-floor";
-import { recentStoryLine, storyLine } from "./story/story-lines";
+import { recentStoryLine } from "./story/story-lines";
 
 const escape = (s: string) =>
   s.replace(
@@ -140,7 +140,6 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
     title = t("raid.hud.exposed", { title });
   if ((r.enrage ?? 0) > 0) title = t("raid.hud.furious", { title });
   // A story Keeper's phase: the boss holds, and the phase's line is the callout.
-  const holding = keeperHolding(r);
   title = keeperTitle(r, title);
   const count = keeperCount(r);
   return {
@@ -185,10 +184,9 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
             ? t("raid.hud.staggerOpen")
             : t("raid.hud.stagger"),
     cue:
-      holding && r.message
-        ? storyLine(r.message)
-        : (recentStoryLine(r.message ?? "", state.time) ??
-          raidCue(state, me.id)),
+      keeperCue(state, me.id) ??
+      recentStoryLine(r.message ?? "", state.time) ??
+      raidCue(state, me.id),
     elapsed: time(r.elapsed),
     twins,
     // The Spire's boss floor: the raid's boss bar, the floor and its clock.

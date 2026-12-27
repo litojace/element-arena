@@ -20,6 +20,7 @@ screens/missions.css
 server-connection.css
 guest-warning.css
 admin-panel.css
+screens/delete-account-form.css
 screens/profile.css
 screens/match-history.css
 screens/ranks.css
@@ -48,4 +49,6 @@ practice-panel.css
 ui/phone-fit.css
 settings-screen.css
 result-extras.css
+screens/suspended-gate.css
+screens/gate-deletion.css
 screens/terms-gate.css

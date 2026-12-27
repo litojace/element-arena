@@ -18,6 +18,8 @@ const restingWide = (id: CharacterId) => {
   const arm = ownArm(id);
   return arm ? wideOf(arm) : id === "duskveil" ? DUSKVEIL_HAND : undefined;
 };
+/** Whether its arms end in a paw, not in a fin, a tentacle or a wing. */
+export const hasPaw = (id: CharacterId) => !!restingWide(id);
 /** How wide a champion's own paw is across, while it holds nothing. */
 export const freePawWide = ({ id, arms }: Wearer): number => {
   const resting = restingWide(id);

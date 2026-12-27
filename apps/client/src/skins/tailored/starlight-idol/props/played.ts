@@ -1,6 +1,6 @@
 import { group, type Pt } from "../../../../champion-redesign/kit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
-import { heldUp } from "../../../free-paw";
+import { heldUp, playing as playingArm } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
 import { closedOn, type ClosedPaw } from "../../closed-paw";
 import { pairOfSleeves, type SleevedArm } from "../../pair-of-sleeves";
@@ -161,14 +161,12 @@ export const played = ({
       },
       body: (clothes) => ({
         // Its shoulder comes from under the torso, as every arm's does.
-        under: shoulder.over,
+        under: (k) => playingArm(shoulder.over!(k)),
         over: (k) =>
           clothes(k) +
           (strap?.(dir) ?? "") +
           thing(k, dir) +
-          strum.under!(k) +
-          sleeve.over!(k) +
-          strum.over!(k),
+          playingArm(strum.under!(k) + sleeve.over!(k) + strum.over!(k)),
       }),
     };
   };

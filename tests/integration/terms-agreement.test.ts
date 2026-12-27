@@ -8,8 +8,8 @@ import { fakeAccounts } from "../helpers/accounts";
 import { as, openDatabase, signUp, type Player } from "./player-trail";
 
 // Which version of the Terms a player agreed to, and when: the records
-// (migration 20261226150000) and the two routes (legal/terms-routes.ts).
-const FILE = "supabase/migrations/20261226150000_terms_agreements.sql";
+// (migration 20261227150000) and the two routes (legal/terms-routes.ts).
+const FILE = "supabase/migrations/20261227150000_terms_agreements.sql";
 const V1 = "2027-01-15";
 const V2 = "2027-06-01";
 

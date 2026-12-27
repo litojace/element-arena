@@ -46,6 +46,13 @@ lightest. Before a wave of new costumes is drawn, put one champion in a skin of
 each rank side by side, at Shop size and at battle size
 (`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
 
+A Common is its five palette colors (`skin-art.ts`, `birthstone-art.ts`). Where
+one mark needs a color of its own (Mystowl's iris, Lapis's gold sun, Granite's
+speckles), it goes in `COMMON_MARKS` (`skins/common-marks.ts`), never in the
+champion's drawing: that table recolors the picture only, so skills and effects
+keep the palette. Its words name what the picture shows
+(`tests/unit/common-marks.test.ts`).
+
 ## Line weight
 
 Skins are drawn at the usual stroke widths. The game draws every line at
@@ -225,8 +232,9 @@ below a Mythical (Awakening, rune circle and seal, gate, signature strike):
   flickers in its star lantern (with the ambient budget). A held prop that
   moves (the Moonsail Bosun's flag) needs its own rig part: an overlay
   drifted off the sail and crossed the face, so it was left out.
-- **The Shop** plays a Legendary's ultimate too (the fitting room's
-  Ultimate button, as a Mythical has), so a buyer sees the motif.
+- **The Shop** doesn't play ultimates (owner, 26 Dec: "shop cũng ko có bán
+  cái này nên ko cần xem"): its stage has Entrance and Victory, marked where
+  the skin brings its own (`screens/own-scene-mark.ts`).
 
 Measured (alone, on the cloud container): four Legendaries casting and
 ulting together in free-for-all at High (`battle-performance` pvp4,

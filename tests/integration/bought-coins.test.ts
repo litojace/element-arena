@@ -5,10 +5,10 @@ import { COIN_PACKS } from "../../packages/shared/src/coin-packs";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import { openDatabase, signUp, type Player } from "./player-trail";
 
-// Migration 20261226140000: a refund takes back coins that were bought, never
+// Migration 20261227140000: a refund takes back coins that were bought, never
 // coins that were earned. Which is which is read from the coin ledger, line
 // by line, with earned coins spent first (docs/coin-packs.md, "Refunds").
-const FILE = "supabase/migrations/20261226140000_refund_bought_coins.sql";
+const FILE = "supabase/migrations/20261227140000_refund_bought_coins.sql";
 let db: PGlite;
 let token: string;
 let refs = 0;

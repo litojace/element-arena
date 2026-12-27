@@ -287,6 +287,8 @@ same for a champion whose own look holds something, which would lie over it.
   ground's dust with `lands` (a fall that then goes never stops in the air); `words` letters a line on it
   in the player's language, never in the picture.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
+- **`front`** on a piece of a layer puts it before who stands in that layer
+  (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
 - **`element`** on a panel gives it another chapter's colour (the card that
@@ -303,8 +305,60 @@ same for a champion whose own look holds something, which would lie over it.
   backdrop one. A figure that is up on something says so (`on: "the step"`).
   `tests/visual/comic-feet.ts` checks every page at rest; look at walks
   yourself.
+- **Nobody hangs in the air** (owner, 25 Dec: a turtle's wave was one endless
+  hop). A villager's held `wave` or `victory` hops once and then goes on
+  with its feet on the floor (`cast/pet-stance.ts`), a turtle's hop low and
+  heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
+  3 s a dance), or its arms drop at once.
+  `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
+  Each foot of a villager on four legs has a small dark shade of its own
+  (`cast/foot-shades.ts`), which fades as it lifts; a figure with `noShadow`
+  or `floats` has none.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## Things that come and go
+
+All times are ms from the panel's start. With Reduce motion everything is
+where it ends up, at once.
+
+**A picture**, a prop or a backdrop's piece alike (`timed-picture.ts`):
+
+| Field            | What it does                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `until`    | It fades in, and out, over `over` ms (600 if not given).                                                                                                          |
+| `slide`          | It comes to its place from `from`. `asLeg: true` gives it the pace of an actor's leg, so a boat and who sits in it move as one: the same `at`, `ms` and distance. |
+| `grow`           | It grows to its size from a point (`about`), or runs out over the ground from one: `from: { x: 0.2, y: 1 }` changes only its width.                               |
+| `always`         | Its fades are the story itself (lanterns going out): they play with Reduce motion too.                                                                            |
+| `front` (a prop) | Over the cast. It may be timed as well.                                                                                                                           |
+| `rung` (a piece) | A bell: it swings from its `hook` and settles.                                                                                                                    |
+
+**A figure** (`ComicActor`):
+
+- `legs` take it off its spot, each to a place counted from the spot:
+  `walk`, `run`, or no gait (it slides, it floats); `up` and `leap` lift it
+  while its shadow stays on the ground. `begins` is where it starts.
+- `turns` change the way it looks. Every way it looks is painted before the
+  comic opens (`facingsOf`), so a new way to change it goes through there.
+- `comes` and `leaves` fade it; `echo` makes it see-through as one figure.
+- `floats` lifts it off its shadow for the whole panel.
+- `has` puts a painted thing in its hand or under its arm (`tucked`). Two
+  figures hand it over with the same time: `until` on one, `from` on the
+  other.
+- `turned` turns it over about its own middle, as one figure: washed up on
+  its head, or (180, with `echo`) its own picture in the water.
+- `layer: "mid"` or `"near"` stands it in that layer's picture, so it keeps
+  its place in the scene at every panel shape. It keeps its still pose.
+- A name tag doesn't walk with its figure: tag "you" only where it stands.
+
+**Words and sounds.** A sound's `until` fades it out, for one that must be
+gone before the words. A `\n` breaks its line, in every language's own
+place. A bubble that would cover words said earlier moves down clear of
+them, but never onto its speaker's head: if two lines and a head don't fit,
+move the figure or split the page.
+
+`tests/unit/story-comic-moves.test.ts` holds the figures' side,
+`tests/visual/story-comic-timed.spec.ts` the pictures'.
 
 ## What must stay readable
 
@@ -434,7 +488,9 @@ a chapter gets them for free:
   After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
   `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
   (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
-  `tests/unit/keeper-art.test.ts` fails until then. A Keeper is added in
+  `tests/unit/keeper-art.test.ts` fails until then. The script also packs the
+  pictures smaller (`pack.py`: 8.5 MB instead of 9.6 for all of them), no
+  pixel changed. A Keeper is added in
   `keeper-art-table.ts` and in its guest's `prepare`.
 
 `prepareComic` can do all of this before the comic is asked for.
@@ -443,14 +499,27 @@ A real phone and Safari have not been measured.
 
 ## What stays in memory
 
-Measured on 23 Dec 2026 in Chromium at 844 × 390 and 3×: the page's own
-private memory after a low-memory signal, with 50 of the 53 comics of
-chapters 1 to 4 read to their ends.
+Measured on 24 Dec 2026 in Chromium at 844 × 390 and 3×, on the game's own
+build: the page's own private memory after a low-memory signal and a garbage
+collection, playing chapters 1 to 3 to their ends (48 comics, 24 stages)
+without a reload.
 
-| Lobby  | read once | read twice |
-| ------ | --------- | ---------- |
-| 307 MB | 427 MB    | 445 MB     |
+| Lobby  | after chapter 1 | after chapter 2 | after chapter 3 |
+| ------ | --------------- | --------------- | --------------- |
+| 290 MB | 374 MB          | 420 MB          | 466 MB          |
 
+Back in the Lobby it stayed at 471 MB. What stays is mostly the comics'
+decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
+
+- **Turn the browser's experiments off** (`--disable-field-trial-config`).
+  Chromium started by hand runs Google's trial experiments, and one of them
+  kept every canvas's sheet: the same playthrough then read 335, 476, 792 and
+  1,010 MB. A player's browser may run it too, so the pets let go of theirs
+  (docs/network-performance.md, "A part kept its whole sheet").
+- **An older reading** (23 Dec: 307 MB in the Lobby, 427 after chapters 1 to
+  4's comics, 445 after reading them twice) is another measurement: comics
+  only, and it didn't note whether the experiments were off. The three points
+  below come from it.
 - **Don't measure it with Playwright alone.** It turns on the browser's
   network recorder, which keeps a copy of every file the page loads: the
   same readings then came to 317, 496 and 534 MB, and memory seemed to climb

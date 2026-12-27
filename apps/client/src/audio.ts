@@ -40,6 +40,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
   cueCall,
@@ -169,6 +170,8 @@ export class AudioManager {
    * strike, and a match's own moments.
    */
   private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
+  /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
+  readonly pitch = new PitchAudio(this.game);
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";

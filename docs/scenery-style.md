@@ -13,7 +13,8 @@ den", "Painted when the game is built", "Painted layers") and
 [story-scenery.md](story-scenery.md) ("The look", "Memory", "Motion").
 Code to start from: `apps/client/src/lobby-dens/` (`paint-kit.ts`,
 `scenery.ts`, `kit.ts`) and `apps/client/src/story/comic/scenery/paint/`
-(`brush.ts`, `palette.ts`, `vale-*.ts`).
+(`brush.ts`, `palette.ts`, `vale-*.ts`). For a view from the ground with water that mirrors
+it: the fishing close-up ([fishing-scene.md](fishing-scene.md)).
 
 ## 1. Painted by a script when the game is built
 

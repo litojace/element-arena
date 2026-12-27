@@ -50,6 +50,8 @@ export type GateStatus =
   | "terms"
   | "signed-out"
   | "error"
+  /** The account is suspended (screens/suspended-gate.ts fills the card). */
+  | "suspended"
   | "unavailable"
   | "session-replaced";
 /**

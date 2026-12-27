@@ -4,7 +4,6 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   gestureWithOtherPaw,
-  rodRaise,
   standsTurned,
 } from "../../apps/client/src/plaza/plaza-arms";
 import {
@@ -16,11 +15,7 @@ import {
   artSide,
   oneWayViews,
 } from "../../apps/client/src/plaza/plaza-one-way";
-import {
-  holdRod,
-  rodHand,
-  rodPaw,
-} from "../../apps/client/src/plaza/plaza-rod-hand";
+import { rodPaw } from "../../apps/client/src/plaza/plaza-paw";
 import { facingLeft } from "../../apps/client/src/plaza/plaza-sprite";
 import { drawnFace } from "../../apps/client/src/plaza/plaza-view";
 import "../../apps/client/src/skins/tailored/index";
@@ -100,15 +95,6 @@ describe("a robe that crosses left over right, in the Plaza", () => {
     expect(rodPaw({ oneWay: false }, 1)).toBe("armL");
     expect(rodPaw({ oneWay: true }, -1)).toBe("armL");
     expect(rodPaw({ oneWay: true }, 1)).toBe("armR");
-    const pose = restPose();
-    holdRod("glacelle", pose, "armR");
-    expect(pose.armL).toBe(0);
-    expect(pose.armR).toBeCloseTo(-rodRaise("glacelle"));
-    // Either paw holds it as far out over the water.
-    const left = rodHand("coilemur")!,
-      right = rodHand("coilemur", undefined, "armR")!;
-    expect(right.x).toBeCloseTo(left.x);
-    expect(right.y).toBeCloseTo(left.y);
   });
 });
 

@@ -1145,7 +1145,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 
 | Rarity                     | Skin               | Look and effects                                                                                                                                   |
 | -------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Common                     | Midnight           | Navy fur, cyan cheeks                                                                                                                              |
+| Common                     | Midnight           | Navy fur, cyan goggles                                                                                                                             |
 | Common                     | Peach Fizz         | Peach and pink, soft-drink bubbles on its tail tip                                                                                                 |
 | Common                     | Mint Static        | Mint and white                                                                                                                                     |
 | Rare · Winter              | **Snowcap**        | A quilted ice-blue vest and fleece earmuffs; dash leaves snowflake sparks                                                                          |
@@ -1181,9 +1181,9 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 
 | Rarity                     | Skin                | Look and effects                                                                                                                                                           |
 | -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Common                     | Snowshoe            | White fur, ice-blue fists                                                                                                                                                  |
-| Common                     | Desert              | Tan fur, amber fists                                                                                                                                                       |
-| Common                     | Twilight            | Purple fur, rose fists                                                                                                                                                     |
+| Common                     | Snowshoe            | White fur, ice-blue crystals                                                                                                                                               |
+| Common                     | Desert              | Tan fur, amber crystals                                                                                                                                                    |
+| Common                     | Twilight            | Purple fur, rose crystals                                                                                                                                                  |
 | Rare · Garden              | **Cherry Blossom**  | Pink robe; petals drift down on dash                                                                                                                                       |
 | Rare · Festival            | **Jade Temple**     | Jade fists, a crossed training vest and a wound sash with two red tassels; hits ring like a small bell                                                                     |
 | Epic · Arcade              | **Stained Glass**   | Fists and robe made of stained-glass panels. Prism Shot fires coloured glass, hits shatter into sparkles, Facet Guard looks like a rose window, and light glints across it |
@@ -1195,7 +1195,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | -------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Common                     | Lunar                   | Silver-white fluff                                                                                                               |
 | Common                     | Peachy                  | Peach and cream                                                                                                                  |
-| Common                     | Dusk                    | Lilac and navy                                                                                                                   |
+| Common                     | Dusk                    | Lilac with pale fluff                                                                                                            |
 | Rare · Garden              | **Rosy Maple**          | Pink and buttery yellow, like the real rosy maple moth; soft yellow dust puffs on dash                                           |
 | Rare · Festival            | **Paper Lantern**       | A dress on bamboo hoops with a tassel, wings like warm paper lanterns                                                            |
 | Epic · Winter              | **Aurora**              | Wings ripple through northern-lights colours. Its dust becomes aurora ribbons, hits sparkle green-violet, and KO fades like dawn |
@@ -1231,7 +1231,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | -------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Common                     | Ember                 | Orange flame, charcoal hood                                                                                        |
 | Common                     | Ghost White           | Pale hood, blue flame                                                                                              |
-| Common                     | Teal Spirit           | Teal flame, navy hood                                                                                              |
+| Common                     | Teal Spirit           | Teal flame, deep teal hood                                                                                         |
 | Rare · Festival            | **Pumpkin Lantern**   | A tunic ribbed like a pumpkin and a collar of vine leaves; autumn leaves on dash                                   |
 | Rare · Festival            | **Paper Lantern**     | A long red robe with a knot and tassel                                                                             |
 | Epic · Garden              | **Candlelight**       | A melting-candle hood with wax drips. Ghostfire becomes candle flames, hits puff smoke, and KO is a blown-out wick |
@@ -1280,7 +1280,7 @@ colours.
 | -------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Common                     | Deep Sea       | Navy body, cyan glow                                                                                                                                 |
 | Common                     | Lilac Tide     | Lilac and pink                                                                                                                                       |
-| Common                     | Seafoam        | Mint and white                                                                                                                                       |
+| Common                     | Seafoam        | Mint with apricot fins                                                                                                                               |
 | Rare · Garden              | **Water Lily** | Petal pink with a lotus bloom; dashing scatters petals                                                                                               |
 | Rare · Winter              | **Snow Globe** | A felt capelet hemmed in white wool and a knitted cap on a glassy body; dashing leaves snowflakes                                                    |
 | Epic · Arcade              | **Deep Glow**  | An abyssal body with neon spots and magenta skills. Hit sparks take its colour, KO is a puff in its colours, and a shimmer of stars plays on the rig |
@@ -1314,7 +1314,7 @@ colours.
 
 | Rarity                     | Skin             | Look and effects                                                                                                                              |
 | -------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Common                     | Nightfall        | Navy fur, pale gold glow                                                                                                                      |
+| Common                     | Nightfall        | Navy fur, gold moon and stars                                                                                                                 |
 | Common                     | Sakura Mochi     | Cherry pink and white                                                                                                                         |
 | Common                     | Matcha           | Matcha green and cream                                                                                                                        |
 | Rare · Festival            | **Mochi Maker**  | A work apron and a twisted headband for pounding mochi; dashing throws confetti                                                               |
@@ -1327,7 +1327,7 @@ colours.
 | Rarity                     | Skin                | Look and effects                                                                                                                              |
 | -------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Common                     | Sandy               | Pale sand fur                                                                                                                                 |
-| Common                     | Coal                | Coal-grey fur, green glow                                                                                                                     |
+| Common                     | Coal                | Coal-gray fur, bright green moss                                                                                                              |
 | Common                     | Ochre               | Ochre and rust                                                                                                                                |
 | Rare · Garden              | **Mushroom Hollow** | A spotted toadstool cap; dashing drops leaves                                                                                                 |
 | Rare · Winter              | **Snowplough**      | A boiled-wool work coat and a bobble hat; dashing kicks up snow                                                                               |
@@ -1362,7 +1362,7 @@ earned stays theirs).
 | -------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Common                     | Autumn            | Russet and gold leaf scales                                                                                                                  |
 | Common                     | Frostleaf         | Frosted silver-blue leaves                                                                                                                   |
-| Common                     | Jade              | Deep jade with a gold glow                                                                                                                   |
+| Common                     | Jade              | Deep jade with a touch of gold                                                                                                               |
 | Rare · Garden              | **Blossom**       | Cherry-blossom scales and a flower crown; dashing scatters petals                                                                            |
 | Rare · Festival            | **Lantern Night** | Festival-red scales, a short night-blue festival coat and a lantern tassel; dashing throws confetti                                          |
 | Epic · Garden              | **Golden Sap**    | Amber scales veined with sap, a golden stem, golden skills and a glint                                                                       |

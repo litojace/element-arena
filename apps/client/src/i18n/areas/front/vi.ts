@@ -36,6 +36,9 @@ const lines: Lines<typeof front> = {
   "front.terms.minors":
     "Chưa đủ 18 tuổi? Chỉ chơi và mua khi cha mẹ hoặc người giám hộ cho phép. Hãy đọc cùng nhau.",
   "front.terms.agree": "Đồng ý",
+  "front.suspended.title": "Tài khoản này đang bị khoá",
+  "front.suspended.text":
+    "Bạn không chơi bằng tài khoản này được. Bạn vẫn có thể xoá nó cùng mọi thứ trong đó.",
   "front.unavailable": "Đăng nhập đang tạm nghỉ. Lát nữa thử lại nha.",
   "front.invite":
     "Bạn được mời vào phòng {room}. Đăng nhập hoặc tạo tài khoản để vào nha.",

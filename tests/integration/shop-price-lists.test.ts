@@ -14,7 +14,7 @@ import {
 } from "../../packages/shared/src/shop-prices";
 import { openShopDb, type ShopDb } from "../helpers/shop-db";
 
-// Migration 20261226120000: apps 1.x pay the list they show, version 2.0 the
+// Migration 20261227120000: apps 1.x pay the list they show, version 2.0 the
 // new one, and a price that isn't the price now is refused
 // (docs/coin-packs.md, "Old and new prices").
 let shop: ShopDb;

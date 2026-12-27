@@ -76,7 +76,7 @@ const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick) => {
     ...gripOn(butt, tip, GRIP),
     wrist,
   };
-  return closedOn(whose, paw, () => bachi(butt, tip));
+  return closedOn(whose, paw, () => slungProp("bachi", bachi(butt, tip)));
 };
 export const sticks = ({ dir, arms }: TailorView): TailoredLayers => {
   const up = arms === "raised";

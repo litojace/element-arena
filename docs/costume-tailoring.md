@@ -129,6 +129,10 @@ over it hid the arm that casts.
 - Choose the paw the champion does not cast or draw its weapon with.
 - **Held, not stuck on**: close the paw over the grip (`closed-paw.ts`), with the guard and the grip in front of the cuff. Nothing that hangs from it
   comes lower than the shoes.
+- **Name what it holds**: draw it through `slungProp(name, …)` (`modern-designs.ts`)
+  or `heldUp`, with the feather folded over it. The Plaza puts it away while that
+  hand has the fishing rod or a fish (`plaza-empty-paw.ts`); without a name it stays
+  in the hand with them.
 - **The closed paw is one soft round mitt** (owner, 26 Dec 2026), like the free paw:
   one smooth shape and fill over the grip, with two short soft creases at the
   fingertips' end. No separate toes and no knuckles. Claws only where the free paw
