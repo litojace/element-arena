@@ -11,19 +11,11 @@
  * Writes OUT/raw/<reel>-opening-<kind>.mp4: the first seconds of its first
  * film with the opening over them. STILLS=0,42 writes only those frames.
  */
-import { chromium } from "@playwright/test";
-import {
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { Clip } from "../../app-store/preview/film";
 import { token } from "../../tiktok/tokens";
 import { INK, PAPER, WORDMARK, raysOn, shell } from "../launch-reel/words";
-import { KEEP, run, showChecked } from "../reel-page";
-import { FPS, OUT, REEL } from "./plan";
+import { KEEP } from "../reel-page";
+import { ease, overFilm } from "./over-film";
+import { FPS, REEL } from "./plan";
 
 export type Opening = {
   /** The film it opens (OUT/raw/<film>.mp4), from its first frame. */
@@ -53,6 +45,14 @@ export const OPENINGS: Record<string, Opening> = {
     line: ["4 bots, 2 goals.", "Jump in anytime."],
     focus: 712,
     colour: token("--pz-act"),
+  },
+  // FILL_MATCH.roulette: a random fighter for everybody, each round.
+  "roulette-19jan": {
+    film: "roulette-2",
+    name: "Roulette",
+    line: ["A random fighter.", "Every round."],
+    focus: 900,
+    colour: token("--el-shadow"),
   },
   // Free at the truck, and 1.3 times the Plaza's speed (PLAZA.boba).
   "boba-5jan": {
@@ -115,46 +115,19 @@ function bannerPage({ name, line, colour }: Opening) {
   );
 }
 
-/** Eased in and out, 0 to 1. */
-const ease = (k: number) => {
-  const c = Math.min(1, Math.max(0, k));
-  return c < 0.5 ? 4 * c ** 3 : 1 - (-2 * c + 2) ** 3 / 2;
-};
-
 async function draw(reel: string, kind: Kind) {
   const opening = OPENINGS[reel];
   if (!opening) throw new Error(`opening: none for "${reel}"`);
-  const frames = Math.round(GONE * FPS) + 1;
-  const shots = `${OUT}/opening/${reel}`;
-  rmSync(shots, { recursive: true, force: true });
-  mkdirSync(shots, { recursive: true });
-  // prettier-ignore
-  run("ffmpeg", ["-v", "error", "-y", "-i", `${OUT}/raw/${opening.film}.mp4`, "-frames:v", String(frames), "-q:v", "2", `${shots}/%03d.jpg`]);
-  const files = readdirSync(shots).sort();
-  const browser = await chromium.launch(
-    process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
-  );
-  const stills = process.env.STILLS?.split(",").map(Number);
-  const name = `${reel}-opening-${kind}`;
-  try {
-    const page = await browser.newPage({ viewport: REEL });
-    mkdirSync(`${OUT}/words`, { recursive: true });
-    await showChecked(
-      page,
-      `${OUT}/words/${name}.html`,
-      kind === "window" ? windowPage(opening) : bannerPage(opening),
-    );
-    const clip = stills ? null : new Clip(`${OUT}/raw/${name}.mp4`);
-    for (let f = 0; f < frames; f++) {
-      if (stills && !stills.includes(f)) continue;
-      const t = f / FPS;
-      const shot = readFileSync(`${shots}/${files[f]}`).toString("base64");
-      await page.evaluate(
-        async ({ shot, out, pop, turn, window: w, focus, reel }) => {
+  await overFilm({
+    film: opening.film,
+    name: `${reel}-opening-${kind}`,
+    html: kind === "window" ? windowPage(opening) : bannerPage(opening),
+    frames: Math.round(GONE * FPS) + 1,
+    each: (page, t) =>
+      page.evaluate(
+        ({ out, pop, turn, window: w, focus, reel }) => {
           const one = (id: string) => document.getElementById(id);
-          const img = one("shot") as HTMLImageElement;
-          img.src = `data:image/jpeg;base64,${shot}`;
-          await img.decode();
+          const img = one("shot")!;
           const rays = one("rays");
           if (rays) rays.style.transform = `rotate(${turn}deg)`;
           const all = (c: string) =>
@@ -188,7 +161,6 @@ async function draw(reel: string, kind: Kind) {
           }
         },
         {
-          shot,
           out: ease((t - HOLDS) / (GONE - HOLDS)),
           pop: 1 + 0.06 * (1 - ease(t / 0.3)),
           turn: t * TURN,
@@ -196,15 +168,8 @@ async function draw(reel: string, kind: Kind) {
           focus: opening.focus ?? FOCUS,
           reel: REEL,
         },
-      );
-      const png = await page.screenshot();
-      if (stills) writeFileSync(`${OUT}/raw/${name}-${f}.png`, png);
-      else await clip!.add(png);
-    }
-    await clip?.close();
-  } finally {
-    await browser.close();
-  }
+      ),
+  });
 }
 
 const [reel, kind] = process.argv.slice(2);

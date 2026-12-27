@@ -1,6 +1,6 @@
 /**
- * The 19 Jan Reel, "you don't pick" (README.md here): one seat of a Roulette
- * match, round after round. Everybody is dealt another fighter each round
+ * The 19 Jan Reel, Roulette (README.md here): one seat of a match, round
+ * after round, each opened by the draw (deal.ts). Everybody is dealt another fighter each round
  * (packages/shared FILL_MATCH.roulette); each seat opens on its own spot, so
  * only the bodies change. Which body is dealt is laid here, as chance could.
  */
@@ -34,6 +34,12 @@ const shot = (at: number, aim: Target, whom: Target): Act[] => [
   looks(at + 0.24, whom),
 ];
 
+/** Seconds the draw (deal.ts) holds the front pair before a dealt round. */
+export const DRAWN = 1;
+const later = (seat: Seat): Seat => ({
+  ...seat,
+  acts: seat.acts.map((a) => (a.at < 0 ? a : { ...a, at: a.at + DRAWN })),
+});
 /** Nobody at the back fires this long (s) after the round's blow. */
 const HUSH = 0.62;
 /**
@@ -48,7 +54,11 @@ function skirmish(seat: "left" | "right", blow: number, seconds: number) {
   const over = (x: number): Place => [x, 190];
   const acts: Act[] = [looks(-0.4, other)];
   // Left shoots and they swap; right (now in the west) shoots, and so on.
-  const swaps = [0.74, blow + HUSH, blow + HUSH + 1.55];
+  const swaps =
+    blow < 2.5
+      ? [0.74, blow + HUSH]
+      : // A dealt round: they are at it while the card turns.
+        [0.3, 1.9, blow + HUSH];
   for (const [i, at] of swaps.entries()) {
     if (at > seconds - 0.2) break;
     const to: Place = [left === (i % 2 === 0) ? east : west, lane];
@@ -91,18 +101,30 @@ const round = (
     path: [[0, VIEW.x, VIEW.y, VIEW.high]],
   });
 
+/** A round the draw (deal.ts) opens. */
+const dealt = (
+  you: Seat,
+  rival: Seat,
+  backs: [string, string],
+  seconds: number,
+  blow: number,
+) => round(later(you), later(rival), backs, seconds + DRAWN, blow + DRAWN);
+
 /** Nearly out: one blow is enough, whatever Mossloth's moss heals first. */
 const FALLS = { health: 0.004, falls: true } as const;
 export const ROULETTE_SCENES: Record<string, Scene> = {
-  // Mossloth walks up, turns to us, and gets an ember.
-  "roulette-1": round(
+  // Mossloth walks up, turns to us, and gets two embers.
+  "roulette-1": dealt(
     {
       champion: "mossloth",
       acts: [
         looks(-0.4, RIVAL),
-        runs(0.75, [840, 384]),
-        runs(1.25, [868, 370]),
-        looks(1.5, AT_US),
+        // To the right: each blow throws it 63 back, still in the picture.
+        runs(0.75, [860, 376]),
+        runs(1.3, [896, 370]),
+        looks(1.68, AT_US),
+        // Back at it after the first one.
+        runs(2.12, [890, 386]),
       ],
       ...FALLS,
     },
@@ -110,18 +132,20 @@ export const ROULETTE_SCENES: Record<string, Scene> = {
       champion: "pyranda",
       acts: [
         looks(-0.4, YOU),
-        runs(0.85, [976, 352]),
-        runs(1.4, [938, 370]),
+        runs(0.85, [978, 348]),
+        runs(1.4, [958, 354]),
+        // Two: its moss heals it while the card turns.
         ...shot(1.95, YOU, YOU),
-        runs(2.6, [905, 392]),
-        looks(2.62, AT_US),
+        ...shot(2.4, YOU, YOU),
+        runs(3, [940, 394]),
+        looks(3.02, AT_US),
       ],
     },
     ["duskveil", "mystowl"],
-    3.6,
-    2,
+    3.9,
+    2.45,
   ),
-  // Lumoth's one glint goes wide. Voltkit's lance does not.
+  // Under the title (opening.ts): any round. Lumoth's one glint goes wide. Voltkit's lance does not.
   "roulette-2": round(
     {
       champion: "lumoth",
@@ -149,7 +173,7 @@ export const ROULETTE_SCENES: Record<string, Scene> = {
     2,
   ),
   // Dealt the one who beat you, and it is dealt your sloth.
-  "roulette-3": round(
+  "roulette-3": dealt(
     {
       champion: "pyranda",
       acts: [
@@ -176,14 +200,14 @@ export const ROULETTE_SCENES: Record<string, Scene> = {
     2.6,
   ),
   // And again.
-  "roulette-4": round(
+  "roulette-4": dealt(
     { champion: "mossloth", acts: [looks(-0.4, AT_US)] },
     {
       champion: "pyranda",
       acts: [looks(-0.4, YOU), runs(0.8, [960, 356]), runs(1.4, [915, 376])],
     },
     ["sunbara", "duskveil"],
-    2.6,
+    2.7,
     9,
   ),
 };
