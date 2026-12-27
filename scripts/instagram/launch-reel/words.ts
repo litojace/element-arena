@@ -153,16 +153,20 @@ export function linePage(shot: Exclude<ShotName, "end">) {
 
 /**
  * An end card's ground: a colour deepened with ink, and rays from `heart` px
- * down that the edit turns slowly (`#rays`).
+ * down and `middle` px across that the edit turns slowly (`#rays`).
  */
-export function raysOn(colour: string, heart: number) {
+export function raysOn(
+  colour: string,
+  heart: number,
+  middle: number = COVER.width / 2,
+) {
   const rays = Array.from(
     { length: 16 },
     (_, i) =>
       `${i % 2 ? "transparent" : `${PAPER}1f`} ${(i * 360) / 16}deg ${((i + 1) * 360) / 16}deg`,
   ).join(", ");
-  return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% ${heart}px, ${deep(colour, 62)} 0, ${deep(colour, 30)} 1100px)"></div>
-     <div id="rays" style="position:absolute;left:${540 - 1500}px;top:${heart - 1500}px;width:3000px;height:3000px;background:conic-gradient(${rays})"></div>
+  return `<div style="position:absolute;inset:0;background:radial-gradient(circle at ${middle}px ${heart}px, ${deep(colour, 62)} 0, ${deep(colour, 30)} 1100px)"></div>
+     <div id="rays" style="position:absolute;left:${middle - 1500}px;top:${heart - 1500}px;width:3000px;height:3000px;background:conic-gradient(${rays})"></div>
      <div style="position:absolute;inset:0;background:${HALFTONE};opacity:.6"></div>`;
 }
 

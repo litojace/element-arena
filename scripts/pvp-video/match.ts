@@ -31,6 +31,10 @@ export type PromoMode = keyof typeof MODE_SEATS;
  */
 export const RITE_DELAY = 3.5;
 
+/** Who plays a seat: the game's Expert bot, unless a film asks for another. */
+export type Brain = (id: string, seed: number) => BotBrain;
+const expert: Brain = (id, seed) => new BotBrain(id, "expert", seed);
+
 export function promoArena(
   seed: number,
   match: number,
@@ -44,6 +48,7 @@ export function promoArena(
    * bot picking at once, so the rounds cast before still play the same.
    */
   playerRites = mode === "duel",
+  brain: Brain = expert,
 ) {
   const arena = new Arena(`PROMO${seed}-${match}`, mode);
   arena.arenaId = arenaId;
@@ -52,10 +57,7 @@ export function promoArena(
   picks.forEach((c, i) => {
     const id = SEATS[i];
     arena.add(id, id, c);
-    arena.bots.set(
-      id,
-      new BotBrain(id, "expert", seed * 100_003 + match * 13 + i),
-    );
+    arena.bots.set(id, brain(id, seed * 100_003 + match * 13 + i));
   });
   if (playerRites) {
     // "me" is offered its rites as a player is (its bot steps aside).
