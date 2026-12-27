@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { roomyResourceLog } from "./resource-log";
 
 /**
  * Every Lobby panel is ready the moment the curtain lifts (owner, 28 Nov:
@@ -61,7 +60,6 @@ const PANELS: Panel[] = [
  * and the moments the curtain starts to fade and is gone are noted.
  */
 async function prepare(page: Page, delay: number) {
-  await page.addInitScript(roomyResourceLog);
   await page.addInitScript(
     ({ delay, account }) => {
       try {
@@ -72,6 +70,7 @@ async function prepare(page: Page, delay: number) {
       } catch {
         /* No storage. */
       }
+      performance.setResourceTimingBufferSize(5000);
       const w = window as any;
       // A player with raid records and a Spire climb (the Spire card shows),
       // as on a server with raid storage (the harness has none by default).
