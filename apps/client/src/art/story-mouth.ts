@@ -23,15 +23,11 @@ const WEIGHT = 2.3;
 
 const n = (v: number) => +v.toFixed(2);
 
-export function storyMouth(
-  mouth: StoryMouth,
-  { x, y, half }: MouthPlace,
-  ink: string,
-) {
+/** A mouth's path: a line, or a round one `filled`. */
+export function storyMouthPath(mouth: StoryMouth, { x, y, half }: MouthPlace) {
   const w = Math.max(MIN_HALF, half * WIDTH[mouth]);
   const at = (u: number, dy: number) => `${n(x + u * w)} ${n(y + dy)}`;
-  const line = (d: string) =>
-    `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${WEIGHT}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (d: string) => ({ d, filled: false });
   switch (mouth) {
     case "low":
       return line(`M${at(-1, 2.6)}Q${at(0, -1.8)} ${at(1, 2.6)}`);
@@ -42,7 +38,10 @@ export function storyMouth(
     case "smile":
       return line(`M${at(-1, -0.6)}Q${at(0, 4.6)} ${at(1, -0.6)}`);
     case "oh":
-      return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(w)}" ry="${n(w * 1.22)}" fill="${ink}" stroke="none"/>`;
+      return {
+        d: `M${at(-1, 0)}a${n(w)} ${n(w * 1.22)} 0 1 0 ${n(2 * w)} 0a${n(w)} ${n(w * 1.22)} 0 1 0 ${n(-2 * w)} 0Z`,
+        filled: true,
+      };
     case "pressed":
       return line(`M${at(-0.7, 1.8)}Q${at(0.3, 0.2)} ${at(1.3, 0.2)}`);
     case "closed":
@@ -50,4 +49,11 @@ export function storyMouth(
     case "firm":
       return line(`M${at(-1, 1.4)}Q${at(0, 0)} ${at(1, 1.4)}`);
   }
+}
+
+export function storyMouth(mouth: StoryMouth, place: MouthPlace, ink: string) {
+  const { d, filled } = storyMouthPath(mouth, place);
+  return filled
+    ? `<path d="${d}" fill="${ink}" stroke="none"/>`
+    : `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${WEIGHT}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }

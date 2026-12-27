@@ -4,7 +4,7 @@
  * instead of a fight.
  */
 import type { AnimationState } from "../../../animation/controller";
-import type { Mood } from "../../../creature-design";
+import type { AnyMood } from "../../../creature-design";
 import type { LotlPose } from "../../../boss-tidelotl";
 import { paintTidelotl, readyAtlas } from "../../../boss-tidelotl-rig";
 import { ANGLE } from "../comic-actors";
@@ -53,7 +53,7 @@ const SLIDING: Pose = {
   flare: 0.6,
 };
 
-const FACES: Record<Mood, Pose> = {
+const FACES: Record<AnyMood, Pose> = {
   normal: { expr: "idle", mouth: "smile" },
   happy: { expr: "smug", mouth: "grin" },
   // Small and tired on the sand: its frills hang.
@@ -62,6 +62,14 @@ const FACES: Record<Mood, Pose> = {
   focus: { expr: "glare", mouth: "smirk" },
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "wavy", droop: 0.6 },
+  // The story's (art/story-faces.ts), of the eyes and mouths it has.
+  sad: { expr: "sad", mouth: "frown", droop: 0.7, gillAmp: 0.5 },
+  worried: { expr: "sad", mouth: "wavy", droop: 0.3 },
+  gentle: { expr: "idle", mouth: "smile", droop: 0.2, gillAmp: 0.7 },
+  surprised: { expr: "wide", mouth: "o", flare: 0.4 },
+  ashamed: { expr: "sad", mouth: "smirk", droop: 0.9, gillAmp: 0.4 },
+  listening: { expr: "idle", mouth: "smirk" },
+  determined: { expr: "glare", mouth: "frown" },
 };
 
 const heldPose = (held: AnimationState): Pose =>
