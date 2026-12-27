@@ -5,6 +5,7 @@ import { canvas2d } from "../../../apps/client/src/app/canvas2d";
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
 import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
 import type { BossDesigns } from "../../../apps/client/src/boss-redesign/registry";
+import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
 import { OWN_IDEAS } from "./list";
 
@@ -66,17 +67,28 @@ function carried(pieces: PieceSpec[], carriers: Carrier[]): PieceSpec[] {
       : { name, box: [0, 0, 4, 4], q: 1, paint: unseen };
   });
 }
-const prismell = (idea: string, size: number): Partial<BossDesigns> => ({
-  prismatail: {
-    ...PRISMELL_A,
-    name: idea,
+/** One boss wearing an idea, on the piece its body is drawn on. */
+const worn = <Boss extends { pieces(): PieceSpec[] }>(
+  boss: Boss,
+  id: keyof BossDesigns,
+  carrier: Carrier,
+): Partial<BossDesigns> => ({
+  [id]: {
+    ...boss,
+    name: carrier.idea,
     picture: undefined,
-    pieces: () =>
-      carried(PRISMELL_A.pieces(), [{ piece: /^body_/, idea, down: 0, size }]),
+    pieces: () => carried(boss.pieces(), [carrier]),
   },
 });
+const prismell = (idea: string, size: number) =>
+  worn(PRISMELL_A, "prismatail", { piece: /^body_/, idea, down: 0, size });
+const lumiwick = (idea: string, size: number) =>
+  // Its lantern's middle floats this far over the floor.
+  worn(LUMIWICK_A, "emberwing", { piece: /^body_/, idea, down: 70, size });
 /** By the look's name raid-shot.ts is asked for. */
 export const OWN_LOOKS: Record<string, Partial<BossDesigns>> = {
   "prismell-a": prismell("prismell-a", 0.84),
   "prismell-b": prismell("prismell-b", 0.86),
+  "lumiwick-a": lumiwick("lumiwick-a", 0.82),
+  "lumiwick-b": lumiwick("lumiwick-b", 0.82),
 };

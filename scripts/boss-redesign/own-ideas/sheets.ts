@@ -46,4 +46,27 @@ export const SHEETS: Record<string, OwnSheet> = {
     crop: { x: 592, y: 96, w: 600, h: 460 },
     pick: "Nên chọn B: nhìn cái bóng đã buồn cười, và hợp nhất với chiêu Glare (ai nhìn vào cũng chói mắt). A đẹp lộng lẫy hơn, hợp với đại sảnh kính của nó.",
   },
+  lumiwick: {
+    boss: "emberwing",
+    ground: "#4a403a",
+    title: "Lumiwick: ý tưởng riêng, không theo tranh vẽ",
+    columns: [
+      now("lumiwick"),
+      {
+        large: "lumiwick-a",
+        look: "lumiwick-a",
+        name: "A. Đèn lồng tóc lửa",
+        words: "Cháy thủng nóc mà tưởng tóc mới, nên cứ đứng chải hoài",
+      },
+      {
+        large: "lumiwick-b",
+        look: "lumiwick-b",
+        name: "B. Khinh khí cầu nướng kẹo",
+        words:
+          "Treo luôn lò than dưới bụng để khỏi đáp, tiện tay nướng kẹo dẻo",
+      },
+    ],
+    crop: { x: 592, y: 66, w: 600, h: 460 },
+    pick: "Nên chọn A: vẫn là chiếc đèn giấy tự mãn đó, mái tóc lửa nhìn xa cũng nhận ra, và Flame Ring, Ember Rain bay ra ngay từ tóc. B dễ thương, hợp với ba lò than của sân, nhưng thân nhỏ hơn.",
+  },
 };
