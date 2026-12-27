@@ -1,0 +1,3734 @@
+{
+ "es": [
+  {
+   "id": "C1-005",
+   "part": "c1",
+   "keys": [
+    "story.ch1.opening.came"
+   ],
+   "now": "Vas camino al Coliseo, la arena más grande del valle. Hasta llevas comida.",
+   "new": "Vas camino al Coliseo, la arena más grande del Valle. Hasta llevas snacks.",
+   "why": "\"comida\" is flat; the game already says \"snacks\" everywhere. Capital V as in C2-137 and C4-110"
+  },
+  {
+   "id": "C1-030",
+   "part": "c1",
+   "keys": [
+    "story.ch1.planA.isThereB"
+   ],
+   "now": "Va. …¿Y hay un plan B?",
+   "new": "Claro. …¿Y hay un plan B?",
+   "why": "a bare \"Va.\" for \"sure\" is mostly Mexican"
+  },
+  {
+   "id": "C1-032",
+   "part": "c1",
+   "keys": [
+    "story.ch1.shh.underground"
+   ],
+   "now": "El plan A va por abajo. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
+   "new": "El plan A va bajo tierra. Yo cavo, tú me sigues. Sin definitivas: hacen ruido.",
+   "why": "\"va por abajo\" is vague; nothing tells the reader it means underground"
+  },
+  {
+   "id": "C1-049",
+   "part": "c1",
+   "keys": [
+    "story.why.c1-t3"
+   ],
+   "now": "Saca a los Ecos de los hoyos de Pangrove y trepa a la columna.",
+   "new": "Saca a los Ecos de los hoyos de Pangrove y trepa las columnas.",
+   "why": "the comic (C1-042) says several columns; \"trepa a la columna\" sounds like stopping on one"
+  },
+  {
+   "id": "C1-073",
+   "part": "c1",
+   "keys": [
+    "story.ch1.coach.stillGoing"
+   ],
+   "now": "Eso es un Eco: un amistoso tan bueno que todavía sigue sonando.",
+   "new": "Eso es un Eco: un amistoso tan bueno que sigue sonando.",
+   "why": "\"todavía sigue\" says it twice"
+  },
+  {
+   "id": "C1-135",
+   "part": "c1",
+   "keys": [
+    "story.ch1.oneNight.rangTrue"
+   ],
+   "now": "Todo el valle volvió a sonar afinado.",
+   "new": "Todo el Valle volvió a sonar afinado.",
+   "why": "\"Valle\" with a capital, as in C2-137 and C4-110"
+  },
+  {
+   "id": "C1-152",
+   "part": "c1",
+   "keys": [
+    "story.keeper.holding"
+   ],
+   "now": "{title} · SOSTENIENDO",
+   "new": "{title} · AGUANTANDO",
+   "why": "\"sosteniendo\" needs an object; alone it reads cut off"
+  },
+  {
+   "id": "C2-051",
+   "part": "c2",
+   "keys": [
+    "story.why.c2-s2"
+   ],
+   "now": "El barco del capitán está en un techo, con Ecos a bordo. Sácalos.",
+   "new": "Hay Ecos en el barco del capitán, sobre un techo. Sácalos.",
+   "why": "now 65, over the 64 limit; \"Sácalos\" also far from \"Ecos\""
+  },
+  {
+   "id": "C2-073",
+   "part": "c2",
+   "keys": [
+    "story.ch2.ice.alone"
+   ],
+   "now": "Y se fueron todos. Ahora Tidelotl no tiene a nadie. No es tan buen plan.",
+   "new": "Y se fueron todos. Ahora Tidelotl no tiene a nadie. Hasta a mí me da frío.",
+   "why": "being left alone is not a \"plan\"; this gives the ice champion a cold joke again, as in \"not so cool\""
+  },
+  {
+   "id": "C2-134",
+   "part": "c2",
+   "keys": [
+    "story.ch2.night.washedIn"
+   ],
+   "now": "El mar trajo una botella. Adentro hay una carta.",
+   "new": "El mar trajo una botella. Adentro hay un papel.",
+   "why": "this same note is \"un papel\" in C2-158, C3-006 and F-068, \"carta\" only here"
+  },
+  {
+   "id": "C3-006",
+   "part": "c3",
+   "keys": [
+    "story.ch3.previously"
+   ],
+   "now": "La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.",
+   "new": "La vez pasada: volvió la marea. Y un papel viejo hablaba de un jardinero.",
+   "why": "telegraphic: \"Un papel viejo: …\" has no verb; C3-007/C3-043 carry the rest"
+  },
+  {
+   "id": "C3-044",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gardener.hedges"
+   ],
+   "now": "¡Soy UN jardinero! Hago setos. Sobre todo, gatos.",
+   "new": "¡Soy UN jardinero! Podo setos. Casi todos con forma de gato.",
+   "why": "\"Hago setos\" is literal; plain \"Podo setos. Sobre todo, gatos\" would trim cats"
+  },
+  {
+   "id": "C3-054",
+   "part": "c3",
+   "keys": [
+    "story.ch3.wick.title"
+   ],
+   "now": "Quien enciende los faroles",
+   "new": "La luz de Wick",
+   "why": "\"Quien enciende los faroles\" reads as half a sentence, not a title"
+  },
+  {
+   "id": "C3-059",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-s1"
+   ],
+   "now": "Quien enciende los faroles",
+   "new": "La luz de Wick",
+   "why": "same title as C3-054"
+  },
+  {
+   "id": "C3-063",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-t4"
+   ],
+   "now": "Escondidas",
+   "new": "A las escondidas",
+   "why": "bare \"Escondidas\" is clipped; same shape as \"A las canicas\" (C2-027)"
+  },
+  {
+   "id": "C3-074",
+   "part": "c3",
+   "keys": [
+    "story.ch3.teahouse.which"
+   ],
+   "now": "¿Cuál partida? ¡Pregunté por Inkpurr!",
+   "new": "¿Qué partida? ¡Pregunté por Inkpurr!",
+   "why": "\"¿Qué…?\" is natural in every country; \"partida\" stays, it answers C3-073"
+  },
+  {
+   "id": "C3-092",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.title"
+   ],
+   "now": "Quien se perdió",
+   "new": "En el laberinto",
+   "why": "\"Quien se perdió\" is an unfinished clause; the comic is the maze story"
+  },
+  {
+   "id": "C3-096",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.aah"
+   ],
+   "now": "…¿Ah?",
+   "new": "…¿Aaah?",
+   "why": "\"¿Ah?\" is \"huh?\" in Spanish, so the bad fake scream is lost (C3-098 calls it acting)"
+  },
+  {
+   "id": "C3-111",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gate.hands"
+   ],
+   "now": "Vivió tanto en la oscuridad de Inkpurr que le salieron manos.",
+   "new": "Lleva tanto en la oscuridad de Inkpurr que le salieron manos.",
+   "why": "\"Vivió tanto\" sounds like a long life, and it still lives there"
+  },
+  {
+   "id": "C4-064",
+   "part": "c4",
+   "keys": [
+    "story.ch4.dome.thatWasMe"
+   ],
+   "now": "Así me pongo cuando lo veo todo. Hasta yo me caigo mal.",
+   "new": "Ese Eco soy yo cuando lo veo todo. Hasta yo me caigo mal.",
+   "why": "\"Así me pongo\" lost that it means the Echo just beaten"
+  },
+  {
+   "id": "C4-080",
+   "part": "c4",
+   "keys": [
+    "story.ch4.bridge.toMakeMochi"
+   ],
+   "now": "Pero el mochi no se hace a saltos. Alguien tiene que quedarse.",
+   "new": "Pero el mochi no se hace a saltos. Alguien tiene que estarse quieto.",
+   "why": "bare \"quedarse\" means only \"to stay\"; the point is sitting still"
+  },
+  {
+   "id": "C4-091",
+   "part": "c4",
+   "keys": [
+    "story.ch4.nest.theDreamer"
+   ],
+   "now": "En ese no puedo ver. Así que guías tú. Tú eres el Soñador.",
+   "new": "Ahí no puedo ver nada. Así que guías tú. Tú eres el Soñador.",
+   "why": "\"En ese no puedo ver\" is English \"see into that one\""
+  },
+  {
+   "id": "C4-136",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.missedABeat"
+   ],
+   "now": "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió un compás.",
+   "new": "Y en casa, en la Plaza, donde nunca falla nada, la fuente perdió el compás.",
+   "why": "the idiom is \"perder el compás\" (already so in C7-069, F-145)"
+  },
+  {
+   "id": "C5-007",
+   "part": "c5",
+   "keys": [
+    "story.ch5.previously"
+   ],
+   "now": "La vez pasada: Snoozaku despertó. Y en la Plaza, la fuente perdió un compás.",
+   "new": "La vez pasada: Snoozaku despertó. Y en la Plaza, la fuente perdió el compás.",
+   "why": "same idiom"
+  },
+  {
+   "id": "C5-015",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.stillSkipping"
+   ],
+   "now": "Y la fuente sigue perdiendo compases. Alguien tiene que volver a vigilarla.",
+   "new": "Y la fuente sigue perdiendo el compás. Alguien tiene que volver a vigilarla.",
+   "why": "\"perdiendo compases\" is not said"
+  },
+  {
+   "id": "C5-023",
+   "part": "c5",
+   "keys": [
+    "quips.lumoth.lamp",
+    "quips.lumoth.lamp"
+   ],
+   "now": "¡Una lámpara! No. Enfoque. …¡Una lámpara!",
+   "new": "¡Una lámpara! No, concéntrate… ¡Una lámpara!",
+   "why": "nobody says \"Enfoque\" to themselves; \"concéntrate\" is understood everywhere. Same line as quips.lumoth.lamp: change both"
+  },
+  {
+   "id": "C5-033",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.wontTurnDown"
+   ],
+   "now": "Esa luz no quiere bajar. La luna ya se rindió.",
+   "new": "Esa luz no baja ni un poquito. La luna ya se rindió.",
+   "why": "\"no quiere bajar\" sounds like coming down from somewhere, which is chapter 6's plot"
+  },
+  {
+   "id": "C5-088",
+   "part": "c5",
+   "keys": [
+    "story.ch5.picture.anEchoOfMe"
+   ],
+   "now": "¿Un Eco MÍO? ¿Con los rayos de Prismell? ¡¿Sin pedir permiso?!",
+   "new": "¿Un Eco MÍO? ¿Con las lanzas de Prismell? ¡¿Sin pedir permiso?!",
+   "why": "the attack is \"Lanza Prisma\" in the raid and in C5-091; \"rayos\" makes it a second thing"
+  },
+  {
+   "id": "C5-091",
+   "part": "c5",
+   "keys": [
+    "story.name.c5-t5"
+   ],
+   "now": "Lanzas prisma",
+   "new": "Lanzas Prisma",
+   "why": "the raid writes the attack \"Lanza Prisma\", both capitals"
+  },
+  {
+   "id": "C5-092",
+   "part": "c5",
+   "keys": [
+    "story.why.c5-t5"
+   ],
+   "now": "Un Eco tomó la cara de Halcyra y los rayos de Prismell.",
+   "new": "Un Eco tomó la cara de Halcyra y las lanzas de Prismell.",
+   "why": "same attack name"
+  },
+  {
+   "id": "C5-094",
+   "part": "c5",
+   "keys": [
+    "story.ch5.court.toasted"
+   ],
+   "now": "Uno de esos rayos me tostó el yuzu.",
+   "new": "Una de esas lanzas me tostó el yuzu.",
+   "why": "same attack name"
+  },
+  {
+   "id": "C5-115",
+   "part": "c5",
+   "keys": [
+    "story.ch5.doorstep.thatsMine"
+   ],
+   "now": "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
+   "new": "Ese lente es mío. Con él me reviso el pico al pulirlo.",
+   "why": "Latin America says \"el lente\""
+  },
+  {
+   "id": "C5-119",
+   "part": "c5",
+   "keys": [
+    "story.ch5.doorstep.howMany"
+   ],
+   "now": "…¿Cuántos trajes?",
+   "new": "…¿Cuántos disfraces?",
+   "why": "Trinket has just said \"disfraces\"; the answer switches to \"trajes\""
+  },
+  {
+   "id": "C5-122",
+   "part": "c5",
+   "keys": [
+    "story.why.c5-s2"
+   ],
+   "now": "Gana el desfile de Trinket y la lente vuelve con Halcyra.",
+   "new": "Gana el desfile de Trinket y el lente vuelve con Halcyra.",
+   "why": "Latin America says \"el lente\""
+  },
+  {
+   "id": "C5-126",
+   "part": "c5",
+   "keys": [
+    "story.ch5.window.shine"
+   ],
+   "now": "También me dio esta lente. Me dijo: si te van a mirar, brilla.",
+   "new": "También me dio este lente. Me dijo: si te van a mirar, brilla.",
+   "why": "Latin America says \"el lente\""
+  },
+  {
+   "id": "C5-144",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.focus"
+   ],
+   "now": "Lumoth. Enfoque.",
+   "new": "Lumoth. Concéntrate.",
+   "why": "to a friend, \"Enfoque\" is an usted order"
+  },
+  {
+   "id": "C5-145",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.imFocusing"
+   ],
+   "now": "¡Si ya me enfoqué! En la luz. Ese es el problema.",
+   "new": "¡Si ya me concentré! En la luz. Ese es el problema.",
+   "why": "follows C5-144"
+  },
+  {
+   "id": "C5-209",
+   "part": "c5",
+   "keys": [
+    "story.line.c5LanesCut"
+   ],
+   "now": "Halcyra: ¿Rayos? Cortados. De nada.",
+   "new": "Halcyra: ¿Lanzas? Cortadas. De nada.",
+   "why": "same attack name as C5-088"
+  },
+  {
+   "id": "C6-012",
+   "part": "c6",
+   "keys": [
+    "quips.cindrake.tea",
+    "quips.cindrake.tea"
+   ],
+   "now": "¿Tu té se enfrió? Yo lo caliento.",
+   "new": "¿Se te enfrió el té? Yo te lo caliento.",
+   "why": "\"¿Tu té se enfrió?\" is English order. Same line as quips.cindrake.tea: change both"
+  },
+  {
+   "id": "C6-039",
+   "part": "c6",
+   "keys": [
+    "story.name.c6-t2"
+   ],
+   "now": "Lluvia de brasas",
+   "new": "Lluvia de Brasas",
+   "why": "the raid's attack name has both capitals, as C4-057 already does"
+  },
+  {
+   "id": "C6-099",
+   "part": "c6",
+   "keys": [
+    "story.ch6.steps.toldUs"
+   ],
+   "now": "Se sentaba con los niños del pueblo y nos contaba cómo es el mundo.",
+   "new": "Se sentaba con nosotros, los niños, y nos contaba cómo es el mundo.",
+   "why": "person slips: \"los niños\" (them), then \"nos\" (us)"
+  },
+  {
+   "id": "C6-199",
+   "part": "c6",
+   "keys": [
+    "story.line.c6TailUp"
+   ],
+   "now": "Cindrake: ¡Esa llama en alto! ¡Tú puedes!",
+   "new": "Cindrake: ¡Esa cola en alto! ¡Tú puedes!",
+   "why": "\"llama\" is Lumiwick's flame all through this fight; Pyranda's is \"cola\""
+  },
+  {
+   "id": "C6-204",
+   "part": "c6",
+   "keys": [
+    "story.sofar.c6.two"
+   ],
+   "now": "La nota equivocada está justo debajo de donde empezaste. Solo te lo dijo a ti.",
+   "new": "La nota está justo debajo de donde empezaste. Lumiwick solo te lo dijo a ti.",
+   "why": "no subject: now it reads as if the note itself told you"
+  },
+  {
+   "id": "C7-017",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.oneEndEach"
+   ],
+   "now": "Son Gemelos y Guardianes. Sostienen la última nota, cada quien de una punta.",
+   "new": "Son gemelos: los Guardianes de la última nota. La sostienen uno en cada punta.",
+   "why": "\"Son Gemelos y Guardianes\" sounds like two jobs; \"cada quien de una punta\" is clumsy"
+  },
+  {
+   "id": "C7-021",
+   "part": "c7",
+   "keys": [
+    "quips.voltkit.fastest",
+    "quips.voltkit.fastest"
+   ],
+   "now": "Lo más rápido de la arena. Creo. No revises.",
+   "new": "Nadie corre más que yo. Creo. No averigües.",
+   "why": "\"Lo más rápido\" sounds like a thing, and \"No revises\" lacks an object. Same line as quips.voltkit.fastest: change both"
+  },
+  {
+   "id": "C7-022",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.letGoBestie"
+   ],
+   "now": "¡Oye! Qué linda amistad. ¡Ahora SUÉLTAME!",
+   "new": "¡Oye! ¡Ya SUÉLTAME! Qué linda amistad, ¿eh?",
+   "why": "now the first half reads sincere, so \"¡Era sarcasmo!\" (C7-024) comes from nowhere"
+  },
+  {
+   "id": "C7-024",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.stuck"
+   ],
+   "now": "¡Era sarcasmo! Esto no es amistad. Es que no me despego.",
+   "new": "¡Era sarcasmo! Esto no es amistad. Es que no me puedo despegar.",
+   "why": "\"no me despego\" also means \"I won't leave your side\", the opposite of the point"
+  },
+  {
+   "id": "C7-081",
+   "part": "c7",
+   "keys": [
+    "story.ch7.marks.knowTheFeeling"
+   ],
+   "now": "Conozco la sensación.",
+   "new": "Sé lo que se siente.",
+   "why": "\"Conozco la sensación\" is word-for-word \"I know the feeling\""
+  },
+  {
+   "id": "C7-119",
+   "part": "c7",
+   "keys": [
+    "story.ch7.beat.sameBeat"
+   ],
+   "now": "O sea, ¿un amistoso con los dos, y darles justo en el mismo compás?",
+   "new": "O sea, ¿un amistoso con los dos, y les damos en el mismo compás?",
+   "why": "\"¿un amistoso…, y darles justo…?\" joins a noun and a bare infinitive"
+  },
+  {
+   "id": "C7-153",
+   "part": "c7",
+   "keys": [
+    "story.ch7.answer.catch"
+   ],
+   "now": "¡Crackle! ¡ATRAPA!",
+   "new": "¡Crackle! ¡ATRÁPALA!",
+   "why": "\"atrapa\" needs its object; the answer is \"La tengo\""
+  },
+  {
+   "id": "C7-169",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.thatsIt"
+   ],
+   "now": "…Eso fue la nota equivocada.",
+   "new": "…Esa es. La nota equivocada.",
+   "why": "\"Eso fue la nota\" does not agree; F-041 already says \"Esa es\""
+  },
+  {
+   "id": "C7-173",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.whispered"
+   ],
+   "now": "Lumiwick lo había susurrado: “…Justo debajo de donde empezaste.”",
+   "new": "Lumiwick lo había susurrado: “…Justo debajo de donde empezaste”.",
+   "why": "Spanish puts the period after the quote mark, as in C2-076 and C6-180"
+  },
+  {
+   "id": "C7-178",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.byDawn"
+   ],
+   "now": "Todos la oyeron. Al amanecer, quienes la cazaban ya estaban en el Anillo.",
+   "new": "Todos la oyeron. Al amanecer, la cacería entera ya estaba en el Anillo.",
+   "why": "\"quienes la cazaban\" is stiff; \"La cacería\" is also F-019"
+  },
+  {
+   "id": "F-020",
+   "part": "finale",
+   "keys": [
+    "story.why.finale-t1"
+   ],
+   "now": "Ibas de puntitas. Con mucho ruido. Siete Ecos quieren hablarte.",
+   "new": "De puntitas, pero haciendo ruido. Siete Ecos vienen a quejarse.",
+   "why": "\"quieren hablarte\" is the literal idiom; the threat and the joke are gone"
+  },
+  {
+   "id": "F-035",
+   "part": "finale",
+   "keys": [
+    "story.finale.comeOutEcho"
+   ],
+   "now": "…¡MIEDO!\n…¡edo!\n…¡do!",
+   "new": "…¡MIEDO!\n…¡iedo!\n…¡edo!",
+   "why": "the last echo is \"¡do!\": it says the hidden eighth note's name before First Tussle"
+  },
+  {
+   "id": "F-163",
+   "part": "finale",
+   "keys": [
+    "story.finale.goodAtWaiting"
+   ],
+   "now": "Cuánto tardas. Yo te espero. …Ahora se me da bien.",
+   "new": "¡Ya era hora! Yo te espero. …Ahora me sale bien.",
+   "why": "\"Cuánto tardas\" misses \"took you long enough\"; \"se me da bien\" leans to Spain"
+  },
+  {
+   "id": "UI-005",
+   "part": "ui",
+   "keys": [
+    "story.rule.crown"
+   ],
+   "now": "Quédate a solas en el círculo central para ganar la ronda.",
+   "new": "Quédate sin rivales en el círculo central para ganar la ronda.",
+   "why": "\"a solas\" means \"in private\"; the rule is no rivals on it"
+  },
+  {
+   "id": "UI-010",
+   "part": "ui",
+   "keys": [
+    "story.rule.crown-chase"
+   ],
+   "now": "Quédate a solas en el círculo móvil para ganar la ronda.",
+   "new": "Quédate sin rivales en el círculo móvil para ganar la ronda.",
+   "why": "same as UI-005"
+  },
+  {
+   "id": "UI-019",
+   "part": "ui",
+   "keys": [
+    "story.goal.allyNoDown"
+   ],
+   "now": "Que {names} no caiga",
+   "new": "Mantén en pie a {names}",
+   "why": "{names} can be several; \"no caiga\" is singular"
+  },
+  {
+   "id": "UI-045",
+   "part": "ui",
+   "keys": [
+    "story.goal.feat.emberwing"
+   ],
+   "now": "Derriba a Lumiwick a menos de 20 s de despegar, 3 veces",
+   "new": "Derriba a Lumiwick en los 20 s tras su despegue, 3 veces",
+   "why": "\"a menos de 20 s de despegar\" reads as before it takes off"
+  },
+  {
+   "id": "UI-068",
+   "part": "ui",
+   "keys": [
+    "story.goal.bumpBack"
+   ],
+   "now": "Devuelve el topetazo antes de medio segundo",
+   "new": "Devuelve su cabezazo en menos de medio segundo",
+   "why": "headbutt is \"cabezazo\" in the story; \"antes de medio segundo\" is not idiomatic"
+  },
+  {
+   "id": "UI-069",
+   "part": "ui",
+   "keys": [
+    "story.goal.landsUnder"
+   ],
+   "now": "Recibe su topetazo en menos de {s} s",
+   "new": "Recibe su cabezazo en menos de {s} s",
+   "why": "same word as UI-068"
+  },
+  {
+   "id": "UI-099",
+   "part": "ui",
+   "keys": [
+    "story.result.unavailable"
+   ],
+   "now": "Esta vez no se pudieron guardar tus estrellas. Gánala otra vez para quedártelas.",
+   "new": "Esta vez no se pudieron guardar tus estrellas. Gana la etapa otra vez para tenerlas.",
+   "why": "\"Gánala\" had nothing to refer to"
+  },
+  {
+   "id": "UI-108",
+   "part": "ui",
+   "keys": [
+    "storymap.title"
+   ],
+   "now": "La Octava Nota",
+   "new": "La octava nota",
+   "why": "same title as F-002, UI-141 and UI-142; Spanish titles take one capital"
+  },
+  {
+   "id": "UI-159",
+   "part": "ui",
+   "keys": [
+    "storymap.locked.stage"
+   ],
+   "now": "Supera antes la etapa anterior",
+   "new": "Primero supera la etapa anterior",
+   "why": "\"antes … anterior\" repeats itself"
+  },
+  {
+   "id": "UI-163",
+   "part": "ui",
+   "keys": [
+    "storymap.encore.opens"
+   ],
+   "now": "Encore con 3 estrellas",
+   "new": "3 estrellas abren el Encore",
+   "why": "\"Encore con 3 estrellas\" reads as an Encore that has 3 stars"
+  },
+  {
+   "id": "UI-178",
+   "part": "ui",
+   "keys": [
+    "storymap.chest.label"
+   ],
+   "now": "Cofre de estrellas a las {n} estrellas",
+   "new": "Cofre de {n} estrellas",
+   "why": "\"a las {n} estrellas\" sounds like a clock time; same words as UI-181"
+  },
+  {
+   "id": "UI-179",
+   "part": "ui",
+   "keys": [
+    "storymap.chest.opened"
+   ],
+   "now": "Cofre de estrellas a las {n} estrellas, abierto",
+   "new": "Cofre de {n} estrellas, abierto",
+   "why": "same as UI-178"
+  }
+ ],
+ "zh-Hans": [
+  {
+   "id": "C1-023",
+   "part": "c1",
+   "keys": [
+    "story.ch1.planA.theKeeper"
+   ],
+   "now": "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山不跑调，全村也醒了。",
+   "new": "Cragmuff就是“哆”的守音兽。每天早上撞一下柱子，大山就不跑调，全村也跟着醒。",
+   "why": "cause and effect missing 就; 不跑调 / 醒了 mix tenses"
+  },
+  {
+   "id": "C1-128",
+   "part": "c1",
+   "keys": [
+    "story.ch1.goodWhile.stillWrong"
+   ],
+   "now": "我松开了大山，跟你们一起坐下了。可共鸣还是跑调。",
+   "new": "我不再撑着山，跟你们一起坐下了。可共鸣还是跑调。",
+   "why": "calque of \"let go of the mountain\": 松开 needs a grip, it was propping it up"
+  },
+  {
+   "id": "C1-151",
+   "part": "c1",
+   "keys": [
+    "story.ch1.oneNight.hummedBack"
+   ],
+   "now": "这一次，井里传来了回应的哼唱声。",
+   "new": "这一次，井也哼着回应了。",
+   "why": "chapter's last line: 传来了回应的哼唱声 is stiff noun-chain prose; this echoes C1-058 枯井从来没有回应过"
+  },
+  {
+   "id": "C2-015",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.sameSeal"
+   ],
+   "now": "这是Tidelotl的印章。这种令，它往每口井里都送。",
+   "new": "这是Tidelotl的印章。这种命令，它往每口井里都送。",
+   "why": "令 can't stand alone after 这种"
+  },
+  {
+   "id": "C2-020",
+   "part": "c2",
+   "keys": [
+    "quips.tidefin.duel",
+    "quips.tidefin.duel"
+   ],
+   "now": "单挑吧。公平，而且要快。",
+   "new": "来单挑。公平公正，速战速决。",
+   "why": "\"公平，而且要快\" keeps English syntax; reads as an unfinished sentence"
+  },
+  {
+   "id": "C2-028",
+   "part": "c2",
+   "keys": [
+    "story.ch2.pearls.landCreature"
+   ],
+   "now": "行吧，你挺快的。以陆地生物来说。",
+   "new": "行吧，在陆地生物里，你算快的。",
+   "why": "\"以陆地生物来说\" is \"for a land creature\" word for word"
+  },
+  {
+   "id": "C2-031",
+   "part": "c2",
+   "keys": [
+    "story.ch2.pearls.landCreature"
+   ],
+   "now": "行吧，你挺快的。以陆地生物来说。",
+   "new": "行吧，在陆地生物里，你算快的。",
+   "why": "the Echo repeats C2-028: must stay identical"
+  },
+  {
+   "id": "C2-035",
+   "part": "c2",
+   "keys": [
+    "story.ch2.pearls.keepUp"
+   ],
+   "now": "跟上！不跟也行！我没事！",
+   "new": "跟上！不跟也行！我才无所谓！",
+   "why": "\"我没事\" = \"I'm not hurt / nothing's wrong\"; the joke is pretending not to care"
+  },
+  {
+   "id": "C2-043",
+   "part": "c2",
+   "keys": [
+    "story.ch2.wreck.forNothing"
+   ],
+   "now": "……那我就是没事回来一趟。当然啦。",
+   "new": "……那我就是闲着没事，回来转转。不行吗？",
+   "why": "tacked-on 当然啦 is English \"Obviously\"; loses the sulk"
+  },
+  {
+   "id": "C2-060",
+   "part": "c2",
+   "keys": [
+    "quips.glacelle.summerRumor",
+    "quips.glacelle.summerRumor"
+   ],
+   "now": "夏天？只是传说。继续冰着。",
+   "new": "夏天？只是传说。保持高冷。",
+   "why": "outside note taken: 继续冰着 is odd Chinese; 高冷 is both \"aloof\" and \"cold\". Same line as quips.glacelle.summerRumor"
+  },
+  {
+   "id": "C2-073",
+   "part": "c2",
+   "keys": [
+    "story.ch2.ice.alone"
+   ],
+   "now": "结果大家都走了。现在只剩Tidelotl自己。一点都不酷。",
+   "new": "结果大家都走了。现在只剩Tidelotl自己。怪冷清的。",
+   "why": "outside note, reworded: 一点都不酷 is a calque; 冷清 means lonely and keeps the ice pun"
+  },
+  {
+   "id": "C2-077",
+   "part": "c2",
+   "keys": [
+    "quips.mossloth.wakeMe",
+    "quips.mossloth.wakeMe"
+   ],
+   "now": "开打再叫我…或者下一局再叫。",
+   "new": "开打再叫我…或者下一场再叫。",
+   "why": "house table: a match is 一场, 一局 is a round; shared with quips.mossloth.wakeMe, change both"
+  },
+  {
+   "id": "C2-117",
+   "part": "c2",
+   "keys": [
+    "story.encore.c2-t8"
+   ],
+   "now": "Tidelotl的每一击伤害都多 50%。",
+   "new": "Tidelotl造成的伤害提高 50%。",
+   "why": "\"每一击伤害都多\" is not how a game says it; skills already use 伤害提高 N%"
+  },
+  {
+   "id": "C3-042",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gardener.evenTheMaze"
+   ],
+   "now": "连迷宫自己都会。",
+   "new": "连迷宫自己都会迷路。",
+   "why": "own bubble after a pause: bare 都会 leaves the reader asking \"都会什么\""
+  },
+  {
+   "id": "C3-073",
+   "part": "c3",
+   "keys": [
+    "quips.mystowl.spoilers",
+    "quips.mystowl.spoilers"
+   ],
+   "now": "不剧透，但这局结局很好。",
+   "new": "不剧透，但这场结局很好。",
+   "why": "这局结局 trips the tongue, and a match is 一场; shared with quips.mystowl.spoilers, change both"
+  },
+  {
+   "id": "C3-074",
+   "part": "c3",
+   "keys": [
+    "story.ch3.teahouse.which"
+   ],
+   "now": "哪一局？我问的是Inkpurr！",
+   "new": "哪一场？我问的是Inkpurr！",
+   "why": "answers C3-073, must follow it"
+  },
+  {
+   "id": "C3-083",
+   "part": "c3",
+   "keys": [
+    "story.ch3.workshop.title"
+   ],
+   "now": "落下的影子",
+   "new": "忘了带走的影子",
+   "why": "落下 as a title reads first as luòxià \"falling shadow\", not làxià \"left behind\""
+  },
+  {
+   "id": "C3-087",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-s2"
+   ],
+   "now": "落下的影子",
+   "new": "忘了带走的影子",
+   "why": "same title as C3-083 (C3-084 and C3-088 are clear in context: keep)"
+  },
+  {
+   "id": "C3-096",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.aah"
+   ],
+   "now": "……啊？",
+   "new": "……啊，好怕哦。",
+   "why": "outside note, reworded: 啊？ alone reads as \"huh?\", not a feeble fake scream, so \"very bad acting\" had nothing to answer"
+  },
+  {
+   "id": "C3-131",
+   "part": "c3",
+   "keys": [
+    "story.encore.c3-t8"
+   ],
+   "now": "Inkpurr的每一击伤害都多 60%。",
+   "new": "Inkpurr造成的伤害提高 60%。",
+   "why": "as C2-117"
+  },
+  {
+   "id": "C4-011",
+   "part": "c4",
+   "keys": [
+    "story.ch4.opening.skye"
+   ],
+   "now": "那是Skye，睡着觉也能开船。路过的时候把你捞上来了。",
+   "new": "那是Skye，睡着了也能开飞艇。路过的时候把你捞上来了。",
+   "why": "outside note, reworded: 开船 pictures a boat on water; C4-111 calls it 飞艇"
+  },
+  {
+   "id": "C4-024",
+   "part": "c4",
+   "keys": [
+    "story.ch4.roof.caughtMe"
+   ],
+   "now": "好吧，被你抓到了。回头再说。我保证。",
+   "new": "好吧，被你抓到了。回头再告诉你，我保证。",
+   "why": "回头再说 is a brush-off, so \"I promise\" clashes; also picks up 就告诉你 (C4-020)"
+  },
+  {
+   "id": "C4-033",
+   "part": "c4",
+   "keys": [
+    "story.ch4.field.popped"
+   ],
+   "now": "啪！Zest赢了。我是说在梦里。看它笑得多甜。",
+   "new": "啵！Zest赢了。我是说在梦里。看它笑得多甜。",
+   "why": "a pop is 啵 everywhere else (C2-090, C6-008, C7-043); 啪 is a slap or a snap"
+  },
+  {
+   "id": "C4-045",
+   "part": "c4",
+   "keys": [
+    "story.ch4.dome.theStars"
+   ],
+   "now": "……不对。那是回响，学会了Snoozaku的落星。别停下脚步！",
+   "new": "……不对。那是回响，学会了Snoozaku的流星雨。别停下脚步！",
+   "why": "one attack, one name: Falling Stars is 流星雨 in the raid, the Spire and the next fight's own title (C4-057)"
+  },
+  {
+   "id": "C4-075",
+   "part": "c4",
+   "keys": [
+    "story.ch4.bridge.doItWrong"
+   ],
+   "now": "……要是告诉了你，你就会做错。我看见过了。",
+   "new": "……要是告诉了你，你就会做错。我已经预见到了。",
+   "why": "看见过了 is unidiomatic and loses the seer's word (预见 in C4-025, 043, 070, 082)"
+  },
+  {
+   "id": "C4-100",
+   "part": "c4",
+   "keys": [
+    "story.encore.c4-t8"
+   ],
+   "now": "这里的Snoozaku打人疼将近一倍。没有金币，只有荣耀。",
+   "new": "这里的Snoozaku伤害接近平时的两倍。没有金币，只有荣耀。",
+   "why": "\"打人疼将近一倍\" is ungrammatical; compares with nothing"
+  },
+  {
+   "id": "C4-105",
+   "part": "c4",
+   "keys": [
+    "story.ch4.morning.justNice"
+   ],
+   "now": "没别的意思。就是好吃而已。",
+   "new": "没什么深意，就是好吃。",
+   "why": "outside note, reworded: 没别的意思 says \"no ulterior motive\", not \"it has no meaning\""
+  },
+  {
+   "id": "C4-129",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.outThere"
+   ],
+   "now": "每首歌都有音。外面有一个，是错的。",
+   "new": "每首歌都是一个个音连成的。外面有一个，是错的。",
+   "why": "\"每首歌都有音\" is an empty statement in Chinese, so the reveal starts flat"
+  },
+  {
+   "id": "C4-136",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.missedABeat"
+   ],
+   "now": "而在大家的家，那个从不出岔子的广场，喷泉漏了一拍。",
+   "new": "而在大家的老地方，那个从不出岔子的广场，喷泉却漏了一拍。",
+   "why": "大家的家 is clumsy and not said; 却 from the outside note marks the turn"
+  },
+  {
+   "id": "C5-006",
+   "part": "c5",
+   "keys": [
+    "story.ch5.before.hunt"
+   ],
+   "now": "可是有个错音躲在某个地方。我们要把它找出来。",
+   "new": "可是，有个错音不知躲在哪儿。我们要把它找出来。",
+   "why": "\"躲在某个地方\" is \"somewhere is hiding\"; Chinese says 不知躲在哪儿"
+  },
+  {
+   "id": "C5-008",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.place"
+   ],
+   "now": "棱镜大道。现在是半夜。这道光好像还不知道。",
+   "new": "棱镜大道。现在是半夜。可惜没人通知这道光。",
+   "why": "the joke is that nobody told the light; \"好像还不知道\" explains it away"
+  },
+  {
+   "id": "C5-073",
+   "part": "c5",
+   "keys": [
+    "story.ch5.photo.sorryImLate"
+   ],
+   "now": "抱歉来晚了。刚才在别处当经典呢。",
+   "new": "抱歉来晚了。刚才在别处忙着当传奇。",
+   "why": "outside note, reworded: 经典 is said of works, not of a person bragging"
+  },
+  {
+   "id": "C5-074",
+   "part": "c5",
+   "keys": [
+    "quips.halcyra.reach",
+    "quips.halcyra.reach"
+   ],
+   "now": "全场射程最远。我知道，很经典。",
+   "new": "全场射程最远。我知道，我就是传奇。",
+   "why": "outside note, reworded: as C5-073. Same line as quips.halcyra.reach"
+  },
+  {
+   "id": "C5-088",
+   "part": "c5",
+   "keys": [
+    "story.ch5.picture.anEchoOfMe"
+   ],
+   "now": "我的回响？还用着Prismell的光束？问都不问一声？！",
+   "new": "我的回响？还用着Prismell的棱光长枪？问都不问一声？！",
+   "why": "Prism Lances is 棱光长枪 in the raid, the Spire and this fight's title (C5-091)"
+  },
+  {
+   "id": "C5-092",
+   "part": "c5",
+   "keys": [
+    "story.why.c5-t5"
+   ],
+   "now": "有个回响学了Halcyra的样子，还会用Prismell的光束。",
+   "new": "有个回响学了Halcyra的样子，还会用Prismell的棱光长枪。",
+   "why": "card under the title 棱光长枪 calls it 光束"
+  },
+  {
+   "id": "C5-094",
+   "part": "c5",
+   "keys": [
+    "story.ch5.court.toasted"
+   ],
+   "now": "有道光束把我的柚子烤了。",
+   "new": "有道棱光把我的柚子烤了。",
+   "why": "same attack: 光束 is a third word for it"
+  },
+  {
+   "id": "C5-115",
+   "part": "c5",
+   "keys": [
+    "story.ch5.doorstep.thatsMine"
+   ],
+   "now": "咦，那块镜片是我的！我抛光喙，全靠它照着看。",
+   "new": "咦，那块镜片是我的！给喙抛光，全靠它照着看。",
+   "why": "outside note taken, with a comma: 我抛光喙 is clipped; C5-180 already says 给喙抛光"
+  },
+  {
+   "id": "C5-149",
+   "part": "c5",
+   "keys": [
+    "story.encore.c5-t8"
+   ],
+   "now": "Prismell 的每一击伤害都多 55%。",
+   "new": "Prismell造成的伤害提高 55%。",
+   "why": "as C2-117; also the only one with a space after the name"
+  },
+  {
+   "id": "C5-181",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.iconic"
+   ],
+   "now": "……经典。",
+   "new": "……传奇。",
+   "why": "outside note taken: answers Halcyra's catchphrase, must match C5-073 and C5-074"
+  },
+  {
+   "id": "C5-208",
+   "part": "c5",
+   "keys": [
+    "story.line.c5Sharing"
+   ],
+   "now": "Lumoth：分享就是爱！",
+   "new": "Lumoth：见者有份！",
+   "why": "分享就是爱 is \"Sharing is caring\" word for word; this is the Chinese saying for it"
+  },
+  {
+   "id": "C6-006",
+   "part": "c6",
+   "keys": [
+    "story.ch6.before.hunt"
+   ],
+   "now": "有个错音躲在某个地方。大家都在追它。",
+   "new": "有个错音不知躲在哪儿。大家都在追它。",
+   "why": "as C5-006"
+  },
+  {
+   "id": "C6-041",
+   "part": "c6",
+   "keys": [
+    "story.ch6.wall.title"
+   ],
+   "now": "一盏小小的光",
+   "new": "一点小小的光",
+   "why": "measure word: 盏 counts lamps, not light; C6-049 and F-093 already say 一点小小的光"
+  },
+  {
+   "id": "C7-006",
+   "part": "c7",
+   "keys": [
+    "story.ch7.previously.hunting"
+   ],
+   "now": "有个错音躲在某个地方。大家都在追它。",
+   "new": "有个错音不知躲在哪儿。大家都在追它。",
+   "why": "as C5-006"
+  },
+  {
+   "id": "C7-051",
+   "part": "c7",
+   "keys": [
+    "quips.auralynx.earTufts",
+    "quips.auralynx.earTufts"
+   ],
+   "now": "耳尖的毛能听到你的计划。",
+   "new": "我耳尖的毛能听到你的计划。",
+   "why": "outside note, reworded: no owner for the ears. Same line as quips.auralynx.earTufts"
+  },
+  {
+   "id": "C7-082",
+   "part": "c7",
+   "keys": [
+    "story.ch7.marks.twinsTrick"
+   ],
+   "now": "那个回响有我的尾巴，还会双子的招数。",
+   "new": "那个回响长着我的尾巴，还会双子的招数。",
+   "why": "有我的尾巴 reads as \"it has taken my tail\"; C5-201 already says 长着你的脸"
+  },
+  {
+   "id": "C7-141",
+   "part": "c7",
+   "keys": [
+    "story.encore.c7-t8"
+   ],
+   "now": "双子的每一击伤害都多 45%。",
+   "new": "双子造成的伤害提高 45%。",
+   "why": "as C2-117"
+  },
+  {
+   "id": "F-121",
+   "part": "finale",
+   "keys": [
+    "story.finale.yourTurn"
+   ],
+   "now": "那是我对你说的第一句话。现在轮到你了。",
+   "new": "我对你说的第一句话，现在轮到你说了。",
+   "why": "shown only when the comic was skipped, so 那是 points at nothing"
+  },
+  {
+   "id": "F-135",
+   "part": "finale",
+   "keys": [
+    "story.finale.stoppedWincing"
+   ],
+   "now": "到处都一样。就在同一刻，大家紧皱的眉头都松开了。",
+   "new": "就在这一刻，不管在哪儿，大家紧皱的眉头都松开了。",
+   "why": "\"到处都一样。就在同一刻\" follows \"Everywhere, all at once\" and stalls the payoff"
+  },
+  {
+   "id": "UI-003",
+   "part": "ui",
+   "keys": [
+    "story.rule.glass"
+   ],
+   "now": "每一击伤害都多 50%。",
+   "new": "所有攻击的伤害提高 50%。",
+   "why": "as the harder-replay lines: skills say 伤害提高 N%"
+  },
+  {
+   "id": "UI-021",
+   "part": "ui",
+   "keys": [
+    "story.goal.roundAbove"
+   ],
+   "now": "以 {pct}% 以上血量赢一局",
+   "new": "赢一局，且血量高于 {pct}%",
+   "why": "以…以上血量赢一局 is stiff; same pattern as the other \"赢一局，且…\" goals"
+  },
+  {
+   "id": "UI-025",
+   "part": "ui",
+   "keys": [
+    "story.goal.ultimate"
+   ],
+   "now": "命中大招 ×{n}",
+   "new": "大招命中 ×{n}",
+   "why": "命中大招 has the ultimate as the thing being hit"
+  },
+  {
+   "id": "UI-026",
+   "part": "ui",
+   "keys": [
+    "story.goal.teamUltimates"
+   ],
+   "now": "赢一局，且己方每人都命中大招",
+   "new": "赢一局，且己方每人的大招都命中过",
+   "why": "as UI-025"
+  },
+  {
+   "id": "UI-042",
+   "part": "ui",
+   "keys": [
+    "story.goal.feat.gloomshade"
+   ],
+   "now": "自己一次都没打到分身",
+   "new": "自己一次都不打到分身",
+   "why": "没…到 reports the past; the other goals use 一次都不"
+  },
+  {
+   "id": "UI-061",
+   "part": "ui",
+   "keys": [
+    "story.goal.noDash"
+   ],
+   "now": "不冲刺获胜",
+   "new": "不用冲刺获胜",
+   "why": "same wording as UI-027 and UI-062; 不冲刺获胜 stumbles"
+  },
+  {
+   "id": "UI-077",
+   "part": "ui",
+   "keys": [
+    "story.title.ally"
+   ],
+   "now": "盟友",
+   "new": "队友",
+   "why": "the rest of the game says 队友; 盟友 appears only here"
+  },
+  {
+   "id": "UI-144",
+   "part": "ui",
+   "keys": [
+    "storymap.locked.update"
+   ],
+   "now": "这一章需要更新到新版本",
+   "new": "更新到新版本就能玩这一章",
+   "why": "now reads as if the chapter itself needs updating"
+  }
+ ],
+ "ja": [
+  {
+   "id": "C1-079",
+   "part": "c1",
+   "keys": [
+    "story.why.c1-s2"
+   ],
+   "now": "キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。",
+   "new": "無敗の王者は、Wombolderのエコー。キャンプの王座を勝ち取ろう。",
+   "why": "over the 64 limit (now 69); \"take the title\" was lost"
+  },
+  {
+   "id": "C1-098",
+   "part": "c1",
+   "keys": [
+    "story.ch1.askWhy.plantedWhat"
+   ],
+   "now": "何を植えたの！？",
+   "new": "何を植えたの？！",
+   "why": "spelling: ？！ in 9 others"
+  },
+  {
+   "id": "C1-102",
+   "part": "c1",
+   "keys": [
+    "story.ch1.knock.turns"
+   ],
+   "now": "あの二体のエコーも入りたがっている。順番は守らん連中だ。",
+   "new": "あのふたりのエコーも入りたがっている。順番は守らん連中だ。",
+   "why": "only place Echoes are counted 二体; everywhere else ひとり/ふたり"
+  },
+  {
+   "id": "C1-114",
+   "part": "c1",
+   "keys": [
+    "story.win.c1-t8"
+   ],
+   "now": "柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。",
+   "new": "Cragmuffを柱にぶつけて弱らせよう。戦いをやめたら、その輪の中へ。",
+   "why": "no object: reader cannot tell what to hit on the pillar"
+  },
+  {
+   "id": "C2-010",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.holdOn"
+   ],
+   "now": "ごきげんよう。何かにつかまっておくといいぞ。",
+   "new": "やあ、こんにちは。何かにつかまっておくといいぞ。",
+   "why": "outside note: ごきげんよう clashes with an old captain who says 〜ぞ"
+  },
+  {
+   "id": "C2-017",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.sulks"
+   ],
+   "now": "あの子がすねると、海ぜんぶがすねる。今週なんて、自分で王さまになった。",
+   "new": "あの子がすねると、海全部がすねる。今週なんて、自分で王さまになった。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C2-019",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.keepUpWithMe"
+   ],
+   "now": "いっしょに来たい？なら、こっちの速さについてこられないと。",
+   "new": "一緒に来たい？なら、こっちの速さについてこられないと。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C2-022",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.fast"
+   ],
+   "now": "いちばん好きな速さは「速い」だよ。",
+   "new": "望むところ。速いの、大好き！",
+   "why": "literal \"my favorite speed is fast\"; the joke does not land in Japanese"
+  },
+  {
+   "id": "C2-049",
+   "part": "c2",
+   "keys": [
+    "story.ch2.roof.notCrew"
+   ],
+   "now": "あの二人は乗組員名簿にない。どかしてもらえるかな？",
+   "new": "あのふたりは乗組員名簿にない。どかしてもらえるかな？",
+   "why": "spelling: ふたり for a pair, kanji only in the Keeper count"
+  },
+  {
+   "id": "C2-067",
+   "part": "c2",
+   "keys": [
+    "story.why.c2-t4"
+   ],
+   "now": "勝ったほうが先にすべる。Glacelleも先にすべりたい。",
+   "new": "勝ったほうが先にすべる。Glacelleも先にすべりたいって。",
+   "why": "third person cannot take bare 〜たい"
+  },
+  {
+   "id": "C2-069",
+   "part": "c2",
+   "keys": [
+    "story.ch2.ice.together"
+   ],
+   "now": "いい手合わせだった。いっしょにすべろう。Puddleには内緒ね。",
+   "new": "いい手合わせだった。一緒にすべろう。Puddleには内緒ね。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C2-079",
+   "part": "c2",
+   "keys": [
+    "story.ch2.reeds.thingsGrow"
+   ],
+   "now": "そのうち、ひとりでに直るよ…。育つものは育つ…",
+   "new": "そのうち、ひとりでに直るよ…育つものは育つ…",
+   "why": "「…。」 is used nowhere else"
+  },
+  {
+   "id": "C2-091",
+   "part": "c2",
+   "keys": [
+    "story.why.c2-t5"
+   ],
+   "now": "Tidefinが動けない。ねらってくる泡を割ってあげよう。",
+   "new": "Tidefinが動けない。狙ってくる泡を割ってあげよう。",
+   "why": "spelling: 狙って in Halcyra’s lines"
+  },
+  {
+   "id": "C2-115",
+   "part": "c2",
+   "keys": [
+    "story.why.c2-t8"
+   ],
+   "now": "王さまはみんなを追い出したい。残って、わけを確かめよう。",
+   "new": "王さまはみんなを追い出したがってる。残って、わけを確かめよう。",
+   "why": "third person cannot take bare 〜たい; reads as a grammar slip"
+  },
+  {
+   "id": "C2-135",
+   "part": "c2",
+   "keys": [
+    "story.ch2.night.noteToSelf"
+   ],
+   "now": "自分へのメモ。前にひびきがずれたとき、直したのは庭師。聞く相手は—",
+   "new": "自分へのメモ。前にひびきがずれたとき、直したのは庭師。だから庭師に聞—",
+   "why": "聞く相手は— is translated; C2-158 and F-068 quote this note as 「庭師に聞け」"
+  },
+  {
+   "id": "C2-148",
+   "part": "c2",
+   "keys": [
+    "story.line.c2TidefinHoldStill"
+   ],
+   "now": "Tidefin：攻撃連打を続けて！今行くよ！",
+   "new": "Tidefin：そのまま攻撃連打！今行くよ！",
+   "why": "outside note, reworded: stiff spoken; 攻撃連打 stays, it is the raid cue’s word"
+  },
+  {
+   "id": "C2-149",
+   "part": "c2",
+   "keys": [
+    "story.line.c2GlacelleHoldStill"
+   ],
+   "now": "Glacelle：攻撃連打を続けて。まかせて。",
+   "new": "Glacelle：そのまま攻撃連打。まかせて。",
+   "why": "as C2-148"
+  },
+  {
+   "id": "C2-152",
+   "part": "c2",
+   "keys": [
+    "story.line.c2TideOut"
+   ],
+   "now": "潮が引いた。ぜんぶ。",
+   "new": "潮が引いた。全部。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C3-002",
+   "part": "c3",
+   "keys": [
+    "story.ch3.title"
+   ],
+   "now": "影のあるひとり",
+   "new": "影があるのは、一匹だけ",
+   "why": "影のあるひと(り) is an idiom: a gloomy person; the cats are counted 一匹 in C3-027/129/166. Also check the story map and rewards for the old title"
+  },
+  {
+   "id": "C3-003",
+   "part": "c3",
+   "keys": [
+    "story.ch3.title"
+   ],
+   "now": "影のあるひとり",
+   "new": "影があるのは、一匹だけ",
+   "why": "影のあるひと(り) is an idiom: a gloomy person; the cats are counted 一匹 in C3-027/129/166. Also check the story map and rewards for the old title"
+  },
+  {
+   "id": "C3-008",
+   "part": "c3",
+   "keys": [
+    "story.ch3.opening.place"
+   ],
+   "now": "インク壺ガーデン。灯りはぜんぶ消えている。そして、猫が多すぎる。",
+   "new": "インク壺ガーデン。灯りは全部消えている。そして、猫が多すぎる。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C3-009",
+   "part": "c3",
+   "keys": [
+    "story.ch3.opening.wait"
+   ],
+   "now": "庭師さがしは任せた。ボートで待ってるね。",
+   "new": "庭師探しは任せた。ボートで待ってるね。",
+   "why": "spelling: 探 in 10 others"
+  },
+  {
+   "id": "C3-029",
+   "part": "c3",
+   "keys": [
+    "story.ch3.row.moved"
+   ],
+   "now": "分身が全部動かしちゃった。誰も自分の家のドアが見つからないの。",
+   "new": "分身が全部動かしちゃった。みんな、自分の家のドアが見つからないの。",
+   "why": "誰も…ドアが見つからない is broken: English \"nobody can find\""
+  },
+  {
+   "id": "C3-032",
+   "part": "c3",
+   "keys": [
+    "quips.shadopus.rock",
+    "quips.shadopus.rock"
+   ],
+   "now": "さっきの岩、わたしだった？かもね。",
+   "new": "さっきの岩？わたしかも。ちがうかも。",
+   "why": "asked itself a question; \"maybe not\" lost. Also a quip: put the same text in quips.shadopus.rock"
+  },
+  {
+   "id": "C3-043",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gardener.ask"
+   ],
+   "now": "すみません。あなたが、あの庭師？ずっと昔、ひびきを直した？",
+   "new": "すみません。ずっと昔にひびきを直した、あの庭師って、あなた？",
+   "why": "second question has no subject and keeps English order"
+  },
+  {
+   "id": "C3-053",
+   "part": "c3",
+   "keys": [
+    "story.ch3.maze.echoesOnRoof"
+   ],
+   "now": "前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。",
+   "new": "前の手合わせで残ったエコーだ。まずはあっち。それから、笑ってない子を探そう。",
+   "why": "a tussle \"leaving\" something is English syntax; house words: 手合わせのあとに残る"
+  },
+  {
+   "id": "C3-054",
+   "part": "c3",
+   "keys": [
+    "story.ch3.wick.title"
+   ],
+   "now": "あかり係",
+   "new": "灯り係",
+   "why": "spelling: 灯り elsewhere in ch.3"
+  },
+  {
+   "id": "C3-059",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-s1"
+   ],
+   "now": "あかり係",
+   "new": "灯り係",
+   "why": "spelling: 灯り elsewhere in ch.3"
+  },
+  {
+   "id": "C3-066",
+   "part": "c3",
+   "keys": [
+    "story.ch3.teahouse.title"
+   ],
+   "now": "シーッ",
+   "new": "しーっ",
+   "why": "spelling: しーっ in the other 7"
+  },
+  {
+   "id": "C3-077",
+   "part": "c3",
+   "keys": [
+    "story.ch3.teahouse.oldFights"
+   ],
+   "now": "あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。",
+   "new": "あれはエコー。昔の手合わせのあとに残ったもの。Inkpurrの分身じゃないよ。",
+   "why": "same: 手合わせが残していった"
+  },
+  {
+   "id": "C3-078",
+   "part": "c3",
+   "keys": [
+    "story.ch3.teahouse.askThem"
+   ],
+   "now": "あの二人に出てもらおう。静かにね。必殺技はなしで。",
+   "new": "あのふたりに出てもらおう。静かにね。必殺技はなしで。",
+   "why": "spelling: ふたり for a pair, kanji only in the Keeper count"
+  },
+  {
+   "id": "C3-092",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.title"
+   ],
+   "now": "まいごのほう",
+   "new": "迷子のほう",
+   "why": "spelling: 迷子 elsewhere"
+  },
+  {
+   "id": "C3-097",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.kindAndBad"
+   ],
+   "now": "…やさしいね。で、ものすごくへた。",
+   "new": "…やさしいね。でも、お芝居は、ものすごくへた。",
+   "why": "へた of what? \"acting\" is missing, so the joke is lost"
+  },
+  {
+   "id": "C3-098",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.kindAndBad"
+   ],
+   "now": "…やさしいね。で、ものすごくへた。",
+   "new": "…やさしいね。でも、お芝居は、ものすごくへた。",
+   "why": "へた of what? \"acting\" is missing, so the joke is lost"
+  },
+  {
+   "id": "C3-099",
+   "part": "c3",
+   "keys": [
+    "story.ch3.roof.lamplighter"
+   ],
+   "now": "見て。あかり係が、ランタンをまたいくつか灯してくれた。",
+   "new": "見て。灯り係が、ランタンをまたいくつか灯してくれた。",
+   "why": "spelling: 灯り elsewhere in ch.3"
+  },
+  {
+   "id": "C3-118",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gate.proud"
+   ],
+   "now": "見てたよ。ぜんぶの目で。",
+   "new": "見てたよ。全部の目で。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C3-128",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-t8"
+   ],
+   "now": "影のあるひとり",
+   "new": "影があるのは、一匹だけ",
+   "why": "影のあるひと(り) is an idiom: a gloomy person; the cats are counted 一匹 in C3-027/129/166. Also check the story map and rewards for the old title"
+  },
+  {
+   "id": "C3-130",
+   "part": "c3",
+   "keys": [
+    "story.win.c3-t8"
+   ],
+   "now": "影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。",
+   "new": "影のある子をたたこう。灯りが全部消えたら手を止め、その子を照らしてそばに立とう。",
+   "why": "照らして had no object: what to light was unclear"
+  },
+  {
+   "id": "C3-135",
+   "part": "c3",
+   "keys": [
+    "story.ch3.shadow.spareMe"
+   ],
+   "now": "だから予備のぼくを作った。もっと作った。そのうち、わからなくなった。",
+   "new": "だから予備のぼくを作った。また作った。そのうち、何匹いるかわからなくなった。",
+   "why": "わからなくなった: of what? \"lost count\" is missing"
+  },
+  {
+   "id": "C3-139",
+   "part": "c3",
+   "keys": [
+    "story.ch3.shadow.allAlong"
+   ],
+   "now": "影は最初からあった。誰かが灯りを持ってくるのを待ってた。",
+   "new": "影は最初からあった。誰かが灯りを持ってくるのを、待っていた。",
+   "why": "narrator slips into spoken 待ってた (only such line)"
+  },
+  {
+   "id": "C3-141",
+   "part": "c3",
+   "keys": [
+    "story.ch3.shadow.looked"
+   ],
+   "now": "さがしたよ。どこもかしこも。",
+   "new": "探したよ。どこもかしこも。",
+   "why": "spelling: 探 in 10 others"
+  },
+  {
+   "id": "C3-142",
+   "part": "c3",
+   "keys": [
+    "story.ch3.shadow.whatever"
+   ],
+   "now": "それが何であれ—",
+   "new": "正体は、わからない。でも—",
+   "why": "それが何であれ is essay Japanese in a cat’s mouth"
+  },
+  {
+   "id": "C3-162",
+   "part": "c3",
+   "keys": [
+    "story.ch3.yawn.bo"
+   ],
+   "now": "ばぁ—",
+   "new": "ば—",
+   "why": "ばぁ is a third spelling of ばあ; a word cut off is ば—"
+  },
+  {
+   "id": "C3-175",
+   "part": "c3",
+   "keys": [
+    "story.line.c3StopHitting"
+   ],
+   "now": "Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！",
+   "new": "Shadopus：全部消えた。攻撃はストップ。灯りを持ってきて！",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C3-178",
+   "part": "c3",
+   "keys": [
+    "story.line.c3Another"
+   ],
+   "now": "Duskveil：ランタンなら、もう一つあるよ。いつだって、もう一つある。",
+   "new": "Duskveil：ランタンなら、もうひとつあるよ。いつだって、もうひとつある。",
+   "why": "spelling: ひとつ elsewhere"
+  },
+  {
+   "id": "C3-180",
+   "part": "c3",
+   "keys": [
+    "story.sofar.c3.one"
+   ],
+   "now": "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。",
+   "new": "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、みんなで見つけた。",
+   "why": "reads as Inkpurr found itself"
+  },
+  {
+   "id": "C4-019",
+   "part": "c4",
+   "keys": [
+    "story.ch4.opening.anyway"
+   ],
+   "now": "それはさておき！まばたきしたら消えてる。文字どおり。",
+   "new": "それはさておき！まばたきしたら消えてるよ。ほんとに。",
+   "why": "文字どおり alone is a literal \"Literally\". Also a quip: quips.astrabun.blink = まばたきしたら消えてるよ。ほんとに。"
+  },
+  {
+   "id": "C4-025",
+   "part": "c4",
+   "keys": [
+    "story.ch4.roof.except"
+   ],
+   "now": "全部見えてたよ。ただし—",
+   "new": "全部見えてたよ。見えなかったのは—",
+   "why": "ただし…だけは needs a negative; sentence never closes (pair with C4-026)"
+  },
+  {
+   "id": "C4-026",
+   "part": "c4",
+   "keys": [
+    "story.ch4.roof.myNap"
+   ],
+   "now": "—この昼寝だけは。ぐう。",
+   "new": "—この昼寝だけ。ぐう。",
+   "why": "pair with C4-025"
+  },
+  {
+   "id": "C4-056",
+   "part": "c4",
+   "keys": [
+    "story.ch4.edge.allFive"
+   ],
+   "now": "五つぜんぶ！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
+   "new": "五つ全部！これ、わたしの。ちゃんと時間に起きる夢なんだ。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C4-065",
+   "part": "c4",
+   "keys": [
+    "story.ch4.dome.proveMeWrong"
+   ],
+   "now": "次にきみが何をするかも知ってる。その予想、はずしてみせて。お願い。",
+   "new": "次にきみが何をするかも知ってる。その予想を、裏切ってみせて。お願い。",
+   "why": "予想をはずす = the guesser guesses wrong; the player must 裏切る"
+  },
+  {
+   "id": "C4-121",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.hidesBetter"
+   ],
+   "now": "Inkpurrが言うには、それは猫百匹より隠れるのがうまい。",
+   "new": "相手は猫百匹より隠れるのがうまいって、Inkpurrが言ってた。",
+   "why": "「言うには」 needs らしい/って at the end; それは is a translated \"it\""
+  },
+  {
+   "id": "C4-122",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.inMyMouth"
+   ],
+   "now": "口の中にあったんだよ。うるさくて、まちがってた。そして、隠れた。",
+   "new": "口の中にあったんだよ。うるさくて、まちがってた。で、隠れたんだ。",
+   "why": "outside note: bookish そして in a sleepy voice"
+  },
+  {
+   "id": "C4-127",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.weFindIt"
+   ],
+   "now": "何かがうろついて、ひびきをずらしてる。だから、見つける。",
+   "new": "何かがうろついて、ひびきをずらしてるんだ。だったら、見つけよう。",
+   "why": "だから、見つける。 is \"So we find it\" word for word"
+  },
+  {
+   "id": "C4-128",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.weStopIt"
+   ],
+   "now": "そして、止める。",
+   "new": "で、止めよう。",
+   "why": "そして、止める。 same (pair with C4-127)"
+  },
+  {
+   "id": "C4-131",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.youIn"
+   ],
+   "now": "Mystowl？いっしょに来る？",
+   "new": "Mystowl？一緒に来る？",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C4-146",
+   "part": "c4",
+   "keys": [
+    "story.sofar.c4.two"
+   ],
+   "now": "それを「まちがった音」と呼ぶ。見つけに行く。Mystowlは、黙ってしまった。",
+   "new": "それを「まちがった音」と名づけて、探しに行く。でもMystowlは、黙ってしまった。",
+   "why": "three clipped English sentences; who calls it is unclear"
+  },
+  {
+   "id": "C5-011",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.nobodysSlept"
+   ],
+   "now": "Auralynxは「何週間も誰も眠れてない所から探して」って。うん、ここだな。",
+   "new": "Auralynxは「何週間も誰も眠れてないところから探して」って。うん、ここだな。",
+   "why": "spelling: C4-134, which it quotes, has ところ"
+  },
+  {
+   "id": "C5-016",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.yourSpeed"
+   ],
+   "now": "いっしょに行くよ。…そっちの速さで。",
+   "new": "一緒に行くよ。…そっちの速さで。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-026",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.shinyToo"
+   ],
+   "now": "きみもキラキラだ！あの大きな光のところに行くの？いっしょだね！道、知ってるよ。",
+   "new": "きみもキラキラだ！あの大きな光のところに行くの？一緒だね！道、知ってるよ。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-027",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.newOnes"
+   ],
+   "now": "はじめましての時は、まず手合わせ、だよね？だよね。",
+   "new": "はじめましてのときは、まず手合わせ、だよね？だよね。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "C5-028",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.whoImFlyingWith"
+   ],
+   "now": "そうすれば、誰といっしょに飛ぶのか、音でわかるんだ。",
+   "new": "そうすれば、誰と一緒に飛ぶのか、音でわかるんだ。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-032",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.flyWithMe"
+   ],
+   "now": "よし！見た目より、ずっと明るいね。いっしょに飛んでいいよ。",
+   "new": "よし！見た目より、ずっと明るいね。一緒に飛んでいいよ。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-035",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.nightLight"
+   ],
+   "now": "わたし、常夜灯なの。「暗いのこわい？わたしがいるよ。」",
+   "new": "わたし、常夜灯なの。「暗いのこわい？わたしがいるよ」って。",
+   "why": "quote hangs with no って; also no 。 before 」"
+  },
+  {
+   "id": "C5-038",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.echoes"
+   ],
+   "now": "エコーだ！前の手合わせが残したコピー。光るものが大好きなの。",
+   "new": "エコーだ！手合わせのあとに残るコピー。光るものが大好きなの。",
+   "why": "手合わせが残した again; same words as C4-050, C6-037, C7-038"
+  },
+  {
+   "id": "C5-039",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.wakeItUp"
+   ],
+   "now": "しかも、まん中に誰か浮いてる。起こしたほうがいい？",
+   "new": "しかも、真ん中に誰か浮いてる。起こしたほうがいい？",
+   "why": "spelling: 真ん中 elsewhere"
+  },
+  {
+   "id": "C5-041",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.aBitWorried"
+   ],
+   "now": "こっちは、ちょっと心配。光がこんなに強いと、当たった時すごく痛いの。",
+   "new": "こっちは、ちょっと心配。光がこんなに強いと、当たったときすごく痛いの。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "C5-043",
+   "part": "c5",
+   "keys": [
+    "story.why.c5-t2"
+   ],
+   "now": "エコーがふたり、Sunbaraの池をねらってる。本人は気にしてない。",
+   "new": "エコーがふたり、Sunbaraの池を狙ってる。本人は気にしてない。",
+   "why": "spelling: 狙って in Halcyra’s lines"
+  },
+  {
+   "id": "C5-050",
+   "part": "c5",
+   "keys": [
+    "story.ch5.pond.sitNextToIt"
+   ],
+   "now": "いっしょに行くよ。しばらく、あの光のとなりに座ってたいの。",
+   "new": "一緒に行くよ。しばらく、あの光のとなりに座ってたいの。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-077",
+   "part": "c5",
+   "keys": [
+    "story.ch5.photo.theFlash"
+   ],
+   "now": "フラッシュって、ランプだよ！いっしょに写りたい！",
+   "new": "フラッシュって、ランプだよ！一緒に写りたい！",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C5-087",
+   "part": "c5",
+   "keys": [
+    "story.ch5.picture.doingYou"
+   ],
+   "now": "Halcyra？あっちで誰かがきみの真似してる。しかも、光はもっと派手。",
+   "new": "Halcyra？あっちで誰かがきみのまねしてる。しかも、光はもっと派手。",
+   "why": "spelling: まね in C2-030"
+  },
+  {
+   "id": "C5-088",
+   "part": "c5",
+   "keys": [
+    "story.ch5.picture.anEchoOfMe"
+   ],
+   "now": "わたしのエコー？しかもPrismellの光線つき？ことわりもなく！？",
+   "new": "わたしのエコー？しかもPrismellの光線つき？ことわりもなく？！",
+   "why": "spelling: ？！ in 9 others"
+  },
+  {
+   "id": "C5-103",
+   "part": "c5",
+   "keys": [
+    "story.why.c5-t6"
+   ],
+   "now": "Prismellに会う前に、Halcyraはきみのことを知りたい。",
+   "new": "Prismellに会う前に、Halcyraはきみを知りたいんだって。",
+   "why": "third person cannot take bare 〜たい"
+  },
+  {
+   "id": "C5-115",
+   "part": "c5",
+   "keys": [
+    "story.ch5.doorstep.thatsMine"
+   ],
+   "now": "そのレンズ、わたしのだよ。くちばしを磨く時、それで見るんだ。",
+   "new": "そのレンズ、わたしのだよ。くちばしを磨くとき、それで見るんだ。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "C5-120",
+   "part": "c5",
+   "keys": [
+    "story.ch5.doorstep.allOfThem"
+   ],
+   "now": "ぜんぶ。",
+   "new": "全部。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C5-141",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.seeWhat"
+   ],
+   "now": "見せるって、何を？Prismell。",
+   "new": "Prismell、見せるって何を？",
+   "why": "name after the question mark is English order"
+  },
+  {
+   "id": "C5-149",
+   "part": "c5",
+   "keys": [
+    "story.encore.c5-t8"
+   ],
+   "now": "Prismellの攻撃が55%増しで痛い。",
+   "new": "Prismellの攻撃が55%強くなる。",
+   "why": "the other three replays (C2-117, C3-131, C7-141) say 〜%強くなる"
+  },
+  {
+   "id": "C5-153",
+   "part": "c5",
+   "keys": [
+    "story.ch5.gray.ifAnyoneSaw"
+   ],
+   "now": "ある夜、私の虹が灰色になったの。七本とも、ぜんぶ。",
+   "new": "ある夜、私の虹が灰色になったの。七本とも、全部。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C5-178",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.samePolish"
+   ],
+   "now": "同じつや出し？",
+   "new": "つや出し、おそろい？",
+   "why": "同じつや出し？ is hard to take in at first sight"
+  },
+  {
+   "id": "C5-179",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.samePolishDarling"
+   ],
+   "now": "同じつや出しよ、ダーリン。",
+   "new": "おそろいよ、ダーリン。",
+   "why": "pair with C5-178"
+  },
+  {
+   "id": "C5-186",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.colorOfDark"
+   ],
+   "now": "日が暮れた。暗い色もきれいだねと、みんなが言った。",
+   "new": "やっと暗くなった。この暗さもきれいだねと、みんなが言った。",
+   "why": "outside note, reworded: 日が暮れた cannot happen at midnight"
+  },
+  {
+   "id": "C5-192",
+   "part": "c5",
+   "keys": [
+    "story.ch5.night.hasntComeDown"
+   ],
+   "now": "もう何週間も降りてきてないの。",
+   "new": "もう何週間も下りてきてないの。",
+   "why": "spelling: 下りる in 11 others"
+  },
+  {
+   "id": "C6-009",
+   "part": "c6",
+   "keys": [
+    "story.ch6.before.askIt"
+   ],
+   "now": "Prismellは言った。空の上から何でも見てる子に聞いて、と。",
+   "new": "Prismellの話では、空の上から何でも見ている子がいるらしい。",
+   "why": "「言った。…に聞いて、と。」 is English order; narrator slips into 見てる"
+  },
+  {
+   "id": "C6-023",
+   "part": "c6",
+   "keys": [
+    "story.ch6.opening.comingWithUs"
+   ],
+   "now": "あれがPyranda。いっしょに来るよ。本人はまだ知らないけど。",
+   "new": "あれがPyranda。一緒に来るよ。本人はまだ知らないけど。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C6-051",
+   "part": "c6",
+   "keys": [
+    "story.ch6.wall.aloneInTheDark"
+   ],
+   "now": "でも、暗い空の上に、ひとりぼっちの誰かがいたの。だから来たんだ。",
+   "new": "でも、誰かが暗い空の上で、ひとりぼっちだったの。だから来たんだ。",
+   "why": "ひとりぼっちの誰かがいた is translated"
+  },
+  {
+   "id": "C6-058",
+   "part": "c6",
+   "keys": [
+    "story.ch6.wall.walkWithMe"
+   ],
+   "now": "でもエコーは、光るものが大好きなの。いっしょに歩いてくれる？",
+   "new": "でもエコーは、光るものが大好きなの。一緒に歩いてくれる？",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C6-070",
+   "part": "c6",
+   "keys": [
+    "story.ch6.wall.notTelling"
+   ],
+   "now": "誰のかは知ってるよ。でも、ないしょ。",
+   "new": "誰のかは知ってるよ。でも、内緒。",
+   "why": "spelling: 内緒 in ch.2 and 5"
+  },
+  {
+   "id": "C6-076",
+   "part": "c6",
+   "keys": [
+    "story.ch6.square.firstBowl"
+   ],
+   "now": "熱いスープができたよ！最初の一杯は、しっぽさんに。",
+   "new": "熱いスープができたわよ！最初の一杯は、しっぽさんに。",
+   "why": "Auntie Ladle is のよ/のね elsewhere; here she sounds like Granny Maple"
+  },
+  {
+   "id": "C6-080",
+   "part": "c6",
+   "keys": [
+    "story.ch6.square.inFront"
+   ],
+   "now": "先頭はきみだよ。明かりを持ってるのは、きみなんだから。",
+   "new": "先頭はきみだよ。灯りを持ってるのは、きみなんだから。",
+   "why": "spelling: 灯り for a flame; 明かり is ch.7’s electric light"
+  },
+  {
+   "id": "C6-082",
+   "part": "c6",
+   "keys": [
+    "story.ch6.square.oneADay"
+   ],
+   "now": "勇気を出せた日は、おばあちゃんが栗をひとつくれるの。ぜんぶ取ってある。",
+   "new": "勇気を出せた日は、おばあちゃんが栗をひとつくれるの。全部取ってある。",
+   "why": "spelling: 全部 (11) vs ぜんぶ (9)"
+  },
+  {
+   "id": "C6-124",
+   "part": "c6",
+   "keys": [
+    "story.ch6.steps.nobodyAsks"
+   ],
+   "now": "誰にも聞かれないように、笑うの。",
+   "new": "何も聞かれたくないときの、笑い方なの。",
+   "why": "聞かれないように reads \"so nobody HEARS\"; the key line of the chapter"
+  },
+  {
+   "id": "C6-148",
+   "part": "c6",
+   "keys": [
+    "story.why.c6-t8"
+   ],
+   "now": "かがり火を灯して、Lumiwickが下りられる暖かい場所を作ろう。",
+   "new": "かがり火を灯して、Lumiwickが下りられるあったかい場所を作ろう。",
+   "why": "spelling: あったかい場所 in C6-106/141"
+  },
+  {
+   "id": "C6-160",
+   "part": "c6",
+   "keys": [
+    "story.ch6.landing.warmHereNow"
+   ],
+   "now": "そしたら、下りておいで。ここはもう、あったかいから。",
+   "new": "そしたら、おりておいで。ここはもう、あったかいから。",
+   "why": "pays off the chapter title, which is in kana"
+  },
+  {
+   "id": "C6-161",
+   "part": "c6",
+   "keys": [
+    "story.ch6.landing.yelledForYou"
+   ],
+   "now": "かがり火から離れられなくてさ。だから、二人を大声で応援したんだ。",
+   "new": "かがり火から離れられなくてさ。だから、ふたりを大声で応援したんだ。",
+   "why": "spelling: ふたり for a pair, kanji only in the Keeper count"
+  },
+  {
+   "id": "C6-173",
+   "part": "c6",
+   "keys": [
+    "story.ch6.festival.missGazpacho"
+   ],
+   "now": "スープ、熱いよ、みんな。…冷製スープが恋しくなるわね。",
+   "new": "スープが熱いわよ、みんな。…冷製スープが恋しくなるわね。",
+   "why": "よ and わね in one bubble; register slips"
+  },
+  {
+   "id": "C6-180",
+   "part": "c6",
+   "keys": [
+    "story.ch6.festival.thatOnesMine"
+   ],
+   "now": "あれ、わたしの！怖くて、飛ばせなかったの。「勇気が出せますように」って。",
+   "new": "あれ、わたしの！こわくて、飛ばせなかったの。「勇気が出せますように」って。",
+   "why": "spelling: こわい in 25 others"
+  },
+  {
+   "id": "C6-197",
+   "part": "c6",
+   "keys": [
+    "story.line.c6Lit"
+   ],
+   "now": "Cindrake：かがり火？もう点いてる。当然。",
+   "new": "Cindrake：かがり火？もうついてる。当然。",
+   "why": "spelling: つく in kana elsewhere"
+  },
+  {
+   "id": "C7-019",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.settleThem"
+   ],
+   "now": "だれかが町の上のリングまで行って、仲直りさせてあげないとね。",
+   "new": "誰かが町の上のリングまで行って、仲直りさせてあげないとね。",
+   "why": "spelling: 誰 in 85 others"
+  },
+  {
+   "id": "C7-022",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.letGoBestie"
+   ],
+   "now": "ちょっと！離してよ、親友！",
+   "new": "ちょっと！離してよ、親友さん！",
+   "why": "親友 is not used to call someone; さん makes the sarcasm (C7-024) land"
+  },
+  {
+   "id": "C7-025",
+   "part": "c7",
+   "keys": [
+    "story.ch7.opening.offToSettle"
+   ],
+   "now": "そこのきみ！双子の仲直りに行くんでしょ？こっちもそう。こうなるまではね。",
+   "new": "そこのきみ！双子を仲直りさせに行くんでしょ？こっちもそう。こうなるまではね。",
+   "why": "outside note, reworded: 双子の仲直りに行く is unclear about who makes up"
+  },
+  {
+   "id": "C7-036",
+   "part": "c7",
+   "keys": [
+    "story.ch7.roof.together"
+   ],
+   "now": "しょうがない。いっしょに行こう。三人で。急いで！",
+   "new": "しょうがない。一緒に行こう。三人で。急いで！",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C7-043",
+   "part": "c7",
+   "keys": [
+    "story.ch7.listen.wentDark"
+   ],
+   "now": "エコーはぱちんと消えた。すると、町じゅうがまっ暗になった。",
+   "new": "エコーはぱちんと消えた。すると、町じゅうが真っ暗になった。",
+   "why": "spelling: 真っ白 in C5-083"
+  },
+  {
+   "id": "C7-049",
+   "part": "c7",
+   "keys": [
+    "story.ch7.listen.whyThere"
+   ],
+   "now": "Auralynx？！なんで変圧器の上にすわってるの？",
+   "new": "Auralynx？！なんで変圧器の上に座ってるの？",
+   "why": "spelling: 座る in 15 others"
+  },
+  {
+   "id": "C7-060",
+   "part": "c7",
+   "keys": [
+    "story.ch7.listen.oneIsMine"
+   ],
+   "now": "上に、エコーがふたりすわってる。ひとりは、わたしの。ごめん。",
+   "new": "上に、エコーがふたり座ってる。ひとりは、わたしの。ごめん。",
+   "why": "spelling: 座る in 15 others"
+  },
+  {
+   "id": "C7-094",
+   "part": "c7",
+   "keys": [
+    "story.ch7.band.weDustIt"
+   ],
+   "now": "誰もすわらない席だよ。それでも毎晩、ほこりは払ってる。",
+   "new": "誰も座らない席だよ。それでも毎晩、ほこりは払ってる。",
+   "why": "spelling: 座る in 15 others"
+  },
+  {
+   "id": "C7-105",
+   "part": "c7",
+   "keys": [
+    "story.ch7.yard.shush"
+   ],
+   "now": "…ないしょ。",
+   "new": "…内緒。",
+   "why": "spelling: 内緒 in ch.2 and 5"
+  },
+  {
+   "id": "C7-115",
+   "part": "c7",
+   "keys": [
+    "story.ch7.beat.title"
+   ],
+   "now": "ひとつの拍",
+   "new": "拍を合わせて",
+   "why": "ひとつの拍 (\"a beat\") means little; 拍をそろえる is used in C7-139/199"
+  },
+  {
+   "id": "C7-116",
+   "part": "c7",
+   "keys": [
+    "story.ch7.beat.movedTogether"
+   ],
+   "now": "通れたのは、いっしょに動いたからだね。",
+   "new": "通れたのは、一緒に動いたからだね。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "C7-118",
+   "part": "c7",
+   "keys": [
+    "story.ch7.beat.notAWinner"
+   ],
+   "now": "勝ち負けじゃなくて、ひとつの拍。",
+   "new": "どっちが勝つかじゃなくて、拍を合わせること。",
+   "why": "same; the chapter’s point is missed"
+  },
+  {
+   "id": "C7-140",
+   "part": "c7",
+   "keys": [
+    "story.win.c7-t8"
+   ],
+   "now": "双子を弱らせよう。そのあと、リボンがいちばん光った時にFizzに当てよう。3回だよ。",
+   "new": "双子を弱らせよう。そのあと、リボンがいちばん光ったときにFizzに当てよう。3回だよ。",
+   "why": "spelling: とき for \"when\""
+  },
+  {
+   "id": "C7-167",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.wasntIt"
+   ],
+   "now": "だれもが次の音を待っていた。でも、来たのはちがう音だった。",
+   "new": "誰もが次の音を待っていた。でも、来たのはちがう音だった。",
+   "why": "spelling: 誰 in 85 others"
+  },
+  {
+   "id": "C7-173",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.whispered"
+   ],
+   "now": "Lumiwickはささやいた。「…きみが旅を始めた場所の、すぐ下。」",
+   "new": "Lumiwickは、こうささやいていた。「…きみが旅を始めた場所の、すぐ下」",
+   "why": "flashback: ささやいた reads as now; no 。 before 」"
+  },
+  {
+   "id": "C7-190",
+   "part": "c7",
+   "keys": [
+    "story.line.c7YoursIsFizz"
+   ],
+   "now": "Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光った時にね。",
+   "new": "Coilemur：Fizzはまかせた。Crackleはこっち。いちばん光ったときにね。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "C7-193",
+   "part": "c7",
+   "keys": [
+    "story.line.c7Missed"
+   ],
+   "now": "Coilemur：…次だよ。いっしょに。",
+   "new": "Coilemur：…次だよ。一緒に。",
+   "why": "spelling: 一緒 (8 lines, all of ch.1 and the finale) vs いっしょ (14)"
+  },
+  {
+   "id": "F-011",
+   "part": "finale",
+   "keys": [
+    "story.finale.quietest"
+   ],
+   "now": "ここで一番静かなのは、わたしだよ！みんなに聞いてみて！",
+   "new": "ここでいちばん静かなのは、わたしだよ！みんなに聞いてみて！",
+   "why": "spelling: いちばん in 11 others"
+  },
+  {
+   "id": "F-017",
+   "part": "finale",
+   "keys": [
+    "story.finale.hateNoise"
+   ],
+   "now": "前の手合わせが残したエコーだ。うるさいのが嫌い。こっちは18人で「忍び足」。",
+   "new": "前の手合わせで残ったエコーだ。うるさいのが嫌い。こっちは18人で「忍び足」。",
+   "why": "手合わせが残した again (as C3-053)"
+  },
+  {
+   "id": "F-020",
+   "part": "finale",
+   "keys": [
+    "story.why.finale-t1"
+   ],
+   "now": "忍び足だった。でも、うるさかった。エコー七人から話があるって。",
+   "new": "忍び足のつもりが、うるさすぎた。エコー七人から話があるって。",
+   "why": "two clipped sentences for one joke"
+  },
+  {
+   "id": "F-064",
+   "part": "finale",
+   "keys": [
+    "story.finale.oneMoreNote"
+   ],
+   "now": "ひびきが、音をもうひとつ欲しがってた。だから、植えたの。",
+   "new": "ひびきが、音をもうひとつほしがってた。だから、植えたの。",
+   "why": "spelling: ほしがって in C6-072"
+  },
+  {
+   "id": "F-084",
+   "part": "finale",
+   "keys": [
+    "story.finale.newVoice"
+   ],
+   "now": "はじめての、ふるえる声。大きな七つの声も、つられてふるえたの。",
+   "new": "新しい、ふるえる声。大きな七つの声も、つられてふるえたの。",
+   "why": "はじめての声: first what? 新しい sets up F-089 新しい音なんだ"
+  },
+  {
+   "id": "F-087",
+   "part": "finale",
+   "keys": [
+    "story.finale.standStraight"
+   ],
+   "now": "音を待ってる時は、まっすぐ立っていられないんだ。",
+   "new": "音を待ってるときは、まっすぐ立っていられないんだ。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "F-142",
+   "part": "finale",
+   "keys": [
+    "story.finale.twoNotesMeet"
+   ],
+   "now": "ふたつの音が出会った時に、聞こえるものだよ。",
+   "new": "ふたつの音が出会ったときに、聞こえるものだよ。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "F-143",
+   "part": "finale",
+   "keys": [
+    "story.finale.sinceHello"
+   ],
+   "now": "きみは、最初のあいさつの時から、ずっと鳴らしてたんだよ。",
+   "new": "きみは、最初のあいさつのときから、ずっと鳴らしてたんだよ。",
+   "why": "spelling: とき for \"when\" (the ch.2 title, C2-135, C4-044, F-110); その時 stays"
+  },
+  {
+   "id": "F-176",
+   "part": "finale",
+   "keys": [
+    "story.line.finaleHid"
+   ],
+   "now": "Cindrake：かくれちゃった。だいじょうぶ。もう一回。もっとそっと。",
+   "new": "Cindrake：隠れちゃった。大丈夫。もう一回。もっとそっと。",
+   "why": "spelling: 隠れ (24), 大丈夫 (5) elsewhere"
+  },
+  {
+   "id": "F-178",
+   "part": "finale",
+   "keys": [
+    "story.line.finaleHoldStill"
+   ],
+   "now": "Wombolder：じっとしててもいいんだよ。それが礼儀だから。",
+   "new": "Wombolder：よけないで、受けてあげなよ。それが礼儀だよ。",
+   "why": "said when the player keeps stepping aside; now reads \"you may stand still, because it is manners\""
+  },
+  {
+   "id": "UI-002",
+   "part": "ui",
+   "keys": [
+    "story.rule.turbo"
+   ],
+   "now": "スキルのクールダウンが2倍速く終わる。",
+   "new": "スキルのクールダウンが半分。",
+   "why": "2倍速く終わる is translated; players say 半分"
+  },
+  {
+   "id": "UI-044",
+   "part": "ui",
+   "keys": [
+    "story.goal.feat.prismatail"
+   ],
+   "now": "8秒以内にシールドを砕くのを3回",
+   "new": "シールドを8秒以内に砕く（3回）",
+   "why": "砕くのを3回 is clumsy; UI-040 already uses （3回以上）"
+  },
+  {
+   "id": "UI-045",
+   "part": "ui",
+   "keys": [
+    "story.goal.feat.emberwing"
+   ],
+   "now": "離陸から20秒以内にLumiwickを落とすのを3回",
+   "new": "飛んだLumiwickを20秒以内に落とす（3回）",
+   "why": "離陸 is for aircraft; same clumsy 〜のを3回"
+  },
+  {
+   "id": "UI-067",
+   "part": "ui",
+   "keys": [
+    "story.goal.noNoteMissed"
+   ],
+   "now": "音を一つも外さない",
+   "new": "音をひとつも外さない",
+   "why": "ひとつ in kana across the story"
+  },
+  {
+   "id": "UI-098",
+   "part": "ui",
+   "keys": [
+    "story.result.lostNote"
+   ],
+   "now": "失うものはないよ。いつでももう一回。",
+   "new": "何も減ってないよ。いつでももう一回。",
+   "why": "失うものはない means \"nothing to lose\", not \"nothing is lost\""
+  },
+  {
+   "id": "UI-102",
+   "part": "ui",
+   "keys": [
+    "story.result.firstClear"
+   ],
+   "now": "初クリア",
+   "new": "初回クリア",
+   "why": "the Spire and the story map both say 初回クリア"
+  },
+  {
+   "id": "UI-136",
+   "part": "ui",
+   "keys": [
+    "storymap.doneAll"
+   ],
+   "now": "章クリア！スターもぜんぶゲット。さすが！",
+   "new": "章クリア！スターも全部ゲット。さすが！",
+   "why": "spelling: 全部"
+  },
+  {
+   "id": "UI-144",
+   "part": "ui",
+   "keys": [
+    "storymap.locked.update"
+   ],
+   "now": "この章は新しいバージョンが必要です",
+   "new": "この章には新しいバージョンが必要だよ",
+   "why": "です: game lines are casual by the house rule"
+  },
+  {
+   "id": "UI-175",
+   "part": "ui",
+   "keys": [
+    "storymap.book.chest.got"
+   ],
+   "now": "開けた",
+   "new": "開封済み",
+   "why": "開けた is not a status label; UI-179 says 開封済み"
+  },
+  {
+   "id": "UI-177",
+   "part": "ui",
+   "keys": [
+    "storymap.book.empty"
+   ],
+   "now": "まだ何もないよ。この章を開けばページが埋まる。",
+   "new": "まだ何もないよ。この章を解放すると、ページが埋まるよ。",
+   "why": "開けば reads as opening the page; the lock says 解放 (UI-137)"
+  },
+  {
+   "id": "UI-183",
+   "part": "ui",
+   "keys": [
+    "storymap.chest.got"
+   ],
+   "now": "開けた。ぜんぶきみのもの。",
+   "new": "開封済み。全部きみのもの。",
+   "why": "as UI-175; spelling: 全部"
+  },
+  {
+   "id": "UI-188",
+   "part": "ui",
+   "keys": [
+    "storymap.prize.howStage"
+   ],
+   "now": "{stage}を初クリア",
+   "new": "{stage}を初めてクリア",
+   "why": "初クリア as a verb; goes with UI-102"
+  }
+ ],
+ "ko": [
+  {
+   "id": "C1-020",
+   "part": "c1",
+   "keys": [
+    "story.ch1.planA.theHum"
+   ],
+   "now": "이게 “울림”이야. 모든 것에 깔려 있는 노래지. 온 세상이 여기에 박자를 맞춰.",
+   "new": "이게 “울림”이야. 모든 것 밑에 흐르는 노래지. 온 세상이 여기에 박자를 맞춰.",
+   "why": "깔려 있는 노래 is a literal 'under'; a song 흐르다. Same wording as the opening line of every chapter"
+  },
+  {
+   "id": "C1-038",
+   "part": "c1",
+   "keys": [
+    "story.why.c1-t2"
+   ],
+   "now": "에코는 보라색 복제본이에요. 조용히 싸워요. 천장이 무너져요!",
+   "new": "에코는 보라색 복제본이에요. 조용히! 시끄러우면 천장이 무너져요!",
+   "why": "two bare statements read as 'the roof is falling'; the 'or' is lost"
+  },
+  {
+   "id": "C1-059",
+   "part": "c1",
+   "keys": [
+    "story.ch1.acorn.card"
+   ],
+   "now": "아이들이 Cragmuff에게 줄 카드를 만들었어요. 그 시끄러운 박치기가 그립네요.",
+   "new": "아이들이 Cragmuff한테 쾌유 카드를 만들었어요. 그 시끄러운 박치기가 그립네요.",
+   "why": "get-well was lost, so the card had no reason"
+  },
+  {
+   "id": "C1-067",
+   "part": "c1",
+   "keys": [
+    "story.ch1.rule.imHere"
+   ],
+   "now": "이제 왔단다. 어제 출발했지. …내가 놓친 게 있느냐?",
+   "new": "이제 왔단다. 어제 출발했지. …그새 무슨 일 있었느냐?",
+   "why": "'내가 놓친 게 있느냐' is word-for-word 'did I miss anything'"
+  },
+  {
+   "id": "C1-114",
+   "part": "c1",
+   "keys": [
+    "story.win.c1-t8"
+   ],
+   "now": "돌진을 기둥으로 유도해 지치게 해요. Cragmuff가 싸움을 멈추면 그 원 안으로 들어가요.",
+   "new": "Cragmuff의 돌진을 기둥으로 유도해 지치게 해요. 싸움을 멈추면 원 안으로 들어가요.",
+   "why": "says whose charge at once; shorter (outside note, reworded)"
+  },
+  {
+   "id": "C1-139",
+   "part": "c1",
+   "keys": [
+    "story.ch1.oneNight.order"
+   ],
+   "now": "왕실의 명이다. 대련하러 오는 것을 금하노라.",
+   "new": "왕실의 명이다. 대련하는 자의 출입을 금하노라.",
+   "why": "대련하러 오는 것을 금하노라 is a clumsy nominalisation; a royal notice bans 출입"
+  },
+  {
+   "id": "C2-004",
+   "part": "c2",
+   "keys": [
+    "story.ch2.before.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C2-005",
+   "part": "c2",
+   "keys": [
+    "story.ch2.before.count"
+   ],
+   "now": "지금은 어긋나 있어요. 키퍼 하나가 자기 음을 되찾았어요. 여섯이 남았어요.",
+   "new": "그런데 지금은 어긋나 있어요. 키퍼 하나가 자기 음을 되찾았고, 이제 여섯 남았어요.",
+   "why": "three clipped sentences with no link, English rhythm"
+  },
+  {
+   "id": "C2-006",
+   "part": "c2",
+   "keys": [
+    "story.ch1.oneNight.order"
+   ],
+   "now": "왕실의 명이다. 대련하러 오는 것을 금하노라.",
+   "new": "왕실의 명이다. 대련하는 자의 출입을 금하노라.",
+   "why": "대련하러 오는 것을 금하노라 is a clumsy nominalisation; a royal notice bans 출입 (same text as C1-139)"
+  },
+  {
+   "id": "C2-020",
+   "part": "c2",
+   "keys": [
+    "quips.tidefin.duel",
+    "quips.tidefin.duel"
+   ],
+   "now": "1대1 해요. 깔끔하게, 빠르게.",
+   "new": "저랑 1대1로 붙어요. 정정당당하게, 빠르게.",
+   "why": "'1대1 해요' is bare; fair and square is 정정당당, 깔끔하게 is another idea. Shared with quips.tidefin.duel (44 max)"
+  },
+  {
+   "id": "C2-022",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.fast"
+   ],
+   "now": "제일 좋아하는 속도가 “빠르게”예요.",
+   "new": "제가 제일 좋아하는 속도네요. “빠르게.”",
+   "why": "joke lands better with the word last"
+  },
+  {
+   "id": "C2-030",
+   "part": "c2",
+   "keys": [
+    "story.ch2.pearls.echoes"
+   ],
+   "now": "저게 에코예요. 우리를 따라 해요. 얼굴도, 말까지도요.",
+   "new": "저게 에코예요. 우리를 따라 하는 복제본이죠. 얼굴은 물론 말까지도요.",
+   "why": "house rule: a chapter's first Echo line says 복제본; '얼굴도, 말까지도요' is also uneven"
+  },
+  {
+   "id": "C2-039",
+   "part": "c2",
+   "keys": [
+    "story.ch2.pearls.allOfThem"
+   ],
+   "now": "하나도 빠짐없이 다 있네요! 진짜 보물은 그쪽이에요. 차 마시고 가요, 꼭.",
+   "new": "하나도 빠짐없이 다 있어요! 정말 보물 같은 분이네요. 차 마시고 가요, 꼭.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note, reworded: 보물이 따로 없네요 would praise the pearls)"
+  },
+  {
+   "id": "C2-060",
+   "part": "c2",
+   "keys": [
+    "quips.glacelle.summerRumor",
+    "quips.glacelle.summerRumor"
+   ],
+   "now": "여름은 그냥 소문이에요. 계속 시원하게.",
+   "new": "여름은 그냥 소문이에요. 늘 쿨하게.",
+   "why": "keeps the cool pun, 계속 시원하게 is clipped (outside note). Also quips.glacelle.summerRumor"
+  },
+  {
+   "id": "C2-077",
+   "part": "c2",
+   "keys": [
+    "quips.mossloth.wakeMe",
+    "quips.mossloth.wakeMe"
+   ],
+   "now": "매치 되면 깨워요… 아니면 다음 판에…",
+   "new": "대련 시작하면 깨워 줘요… 아니면 그다음 판에…",
+   "why": "'매치 되면' is not Korean, and every other line says 대련. Shared with quips.mossloth.wakeMe (44 max)"
+  },
+  {
+   "id": "C2-125",
+   "part": "c2",
+   "keys": [
+    "story.ch2.tide.sorry"
+   ],
+   "now": "그러니 너희가 아니었구나. …왕실의 명이다: 미안하다.",
+   "new": "그러니 너희가 아니었구나. …왕실의 명이다. 미안하다.",
+   "why": "colon after 이다 is English punctuation; C1-139 already uses a full stop"
+  },
+  {
+   "id": "C2-129",
+   "part": "c2",
+   "keys": [
+    "story.ch2.tide.oneMoreGo"
+   ],
+   "now": "왕실의 명이다: 한 번 더 탄다.",
+   "new": "왕실의 명이다. 한 번 더 탄다.",
+   "why": "colon after 이다 is English punctuation; C1-139 already uses a full stop"
+  },
+  {
+   "id": "C2-132",
+   "part": "c2",
+   "keys": [
+    "story.ch2.noteBack"
+   ],
+   "now": "“레”의 키퍼가 자기 음을 되찾았어요. 이제 둘. 다섯이 남았어요.",
+   "new": "“레”의 키퍼가 자기 음을 되찾았어요. 이제 둘, 남은 건 다섯이에요.",
+   "why": "'이제 N. M(이/가) 남았어요' keeps the English 'N so far. M to go'; C1-149 already has the natural 남은 건"
+  },
+  {
+   "id": "C2-143",
+   "part": "c2",
+   "keys": [
+    "story.ch2.night.comeBack"
+   ],
+   "now": "왕실의 명이다: 꼭 돌아와라! …제발.",
+   "new": "왕실의 명이다. 꼭 돌아와라! …제발.",
+   "why": "colon after 이다 is English punctuation; C1-139 already uses a full stop"
+  },
+  {
+   "id": "C2-150",
+   "part": "c2",
+   "keys": [
+    "story.line.c2WhichOne"
+   ],
+   "now": "Tidefin: 누가 진짜 저게요?",
+   "new": "Tidefin: 누가 진짜게요?",
+   "why": "'진짜 저게요' misreads as 저게 ('that thing'); the riddle form is 누가 진짜게요?"
+  },
+  {
+   "id": "C2-158",
+   "part": "c2",
+   "keys": [
+    "story.sofar.c2.two"
+   ],
+   "now": "흔들림은 바다에서 온 게 아니에요. 옛 메모엔 “정원사에게 물어볼 것”.",
+   "new": "흔들림은 바다에서 온 게 아니에요. 옛 쪽지엔 “정원사에게 물어볼 것”.",
+   "why": "the same letter is 쪽지 in C2-134 and F-068"
+  },
+  {
+   "id": "C3-002",
+   "part": "c3",
+   "keys": [
+    "story.ch3.title"
+   ],
+   "now": "그림자 있는 하나",
+   "new": "그림자 있는 고양이",
+   "why": "'하나' as 'the one' is a calque: reads 'one that has a shadow'. The chapter is about cats"
+  },
+  {
+   "id": "C3-003",
+   "part": "c3",
+   "keys": [
+    "story.ch3.title"
+   ],
+   "now": "그림자 있는 하나",
+   "new": "그림자 있는 고양이",
+   "why": "'하나' as 'the one' is a calque: reads 'one that has a shadow'. The chapter is about cats"
+  },
+  {
+   "id": "C3-004",
+   "part": "c3",
+   "keys": [
+    "story.ch3.before.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C3-005",
+   "part": "c3",
+   "keys": [
+    "story.ch3.before.count"
+   ],
+   "now": "지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요.",
+   "new": "그런데 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았고, 이제 다섯 남았어요.",
+   "why": "as C2-005"
+  },
+  {
+   "id": "C3-041",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gardener.stay"
+   ],
+   "now": "제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.",
+   "new": "제 불빛에서 벗어나지 마요. 여기선 다들 길을 잃거든요.",
+   "why": "'…에 있어요' reads as a statement ('I'm in my light' / 'it's in the light'), not a request"
+  },
+  {
+   "id": "C3-113",
+   "part": "c3",
+   "keys": [
+    "story.ch3.gate.lantern"
+   ],
+   "now": "밝은 칸에 서 있어요. 랜턴은 제가 들게요.",
+   "new": "밝은 칸만 밟아요. 랜턴은 제가 들게요.",
+   "why": "'…에 있어요' reads as a statement ('I'm in my light' / 'it's in the light'), not a request"
+  },
+  {
+   "id": "C3-128",
+   "part": "c3",
+   "keys": [
+    "story.name.c3-t8"
+   ],
+   "now": "그림자 있는 하나",
+   "new": "그림자 있는 고양이",
+   "why": "'하나' as 'the one' is a calque: reads 'one that has a shadow'. The chapter is about cats"
+  },
+  {
+   "id": "C3-135",
+   "part": "c3",
+   "keys": [
+    "story.ch3.shadow.spareMe"
+   ],
+   "now": "그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇인지 잊어버렸어.",
+   "new": "그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇이나 되는지 까먹었어.",
+   "why": "'몇인지 잊어버렸어' is stiff for a cat's whisper"
+  },
+  {
+   "id": "C3-147",
+   "part": "c3",
+   "keys": [
+    "story.ch3.note.witnesses"
+   ],
+   "now": "팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.",
+   "new": "팔 여덟. 등불 여덟. 목격자 여러분, 안녕.",
+   "why": "the garden's lamps are 등불 everywhere else (C3-008, C3-099, C4-006, 등불 마당); 랜턴 is Duskveil's own and the raid's"
+  },
+  {
+   "id": "C3-149",
+   "part": "c3",
+   "keys": [
+    "story.ch3.note.oneShadow"
+   ],
+   "now": "랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
+   "new": "등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
+   "why": "the garden's lamps are 등불 everywhere else (C3-008, C3-099, C4-006, 등불 마당); 랜턴 is Duskveil's own and the raid's; must mirror C3-008 등불이 모두 꺼졌어요"
+  },
+  {
+   "id": "C3-150",
+   "part": "c3",
+   "keys": [
+    "story.ch3.noteBack"
+   ],
+   "now": "“미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요.",
+   "new": "“미”의 키퍼가 자기 음을 되찾았어요. 이제 셋, 남은 건 넷이에요.",
+   "why": "'이제 N. M(이/가) 남았어요' keeps the English 'N so far. M to go'; C1-149 already has the natural 남은 건"
+  },
+  {
+   "id": "C3-168",
+   "part": "c3",
+   "keys": [
+    "story.keeper.light.stay"
+   ],
+   "now": "빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.",
+   "new": "빛 밖으로 나가지 마요. 그림자 있는 쪽은 때리지 마요.",
+   "why": "'…에 있어요' reads as a statement ('I'm in my light' / 'it's in the light'), not a request"
+  },
+  {
+   "id": "C4-004",
+   "part": "c4",
+   "keys": [
+    "story.ch4.before.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C4-013",
+   "part": "c4",
+   "keys": [
+    "story.ch4.opening.meditating"
+   ],
+   "now": "저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 생각보다 시끄러워요.",
+   "new": "저는 Auralynx예요. 자는 게 아니라 명상 중이에요. 명상도 은근 시끄러워요.",
+   "why": "what is loud is not said"
+  },
+  {
+   "id": "C4-068",
+   "part": "c4",
+   "keys": [
+    "story.ch4.bridge.title"
+   ],
+   "now": "이건 못 봤어요",
+   "new": "이건 못 내다봤어요",
+   "why": "못 봤어요 reads 'I didn't see it'; Mystowl's word in C4-025 and C4-070 is 내다보다"
+  },
+  {
+   "id": "C4-075",
+   "part": "c4",
+   "keys": [
+    "story.ch4.bridge.doItWrong"
+   ],
+   "now": "…말해 주면 그쪽이 일을 그르쳐요. 제가 봤거든요.",
+   "new": "…말해 주면 일을 그르칠 거예요. 제가 봤거든요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note)"
+  },
+  {
+   "id": "C4-081",
+   "part": "c4",
+   "keys": [
+    "story.ch4.bridge.guardMortar"
+   ],
+   "now": "그래서 떡을 만들 거예요. 밤새요. 절구 좀 지켜 줄래요?",
+   "new": "그래서 떡을 만들 거예요. 밤새도록요. 절구 좀 지켜 줄래요?",
+   "why": "'밤새요' alone is also the verb 'I'm staying up'"
+  },
+  {
+   "id": "C4-084",
+   "part": "c4",
+   "keys": [
+    "story.why.c4-t7"
+   ],
+   "now": "악몽이 떡에 손대지 못하게 해요. 밤새요.",
+   "new": "악몽이 떡에 손대지 못하게 해요. 밤새도록요.",
+   "why": "as C4-081"
+  },
+  {
+   "id": "C4-108",
+   "part": "c4",
+   "keys": [
+    "story.ch4.morning.loudWrong"
+   ],
+   "now": "시끄럽고. 틀렸어요.",
+   "new": "시끄럽고. 어딘가 틀린 꿈.",
+   "why": "a dream can't be 틀렸다 on its own ('it is incorrect'); 어딘가 makes it land and still leads to 틀린 음"
+  },
+  {
+   "id": "C4-115",
+   "part": "c4",
+   "keys": [
+    "story.ch4.noteBack"
+   ],
+   "now": "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷. 셋이 남았어요.",
+   "new": "“파”의 키퍼가 자기 음을 되찾았어요. 이제 넷, 남은 건 셋이에요.",
+   "why": "'이제 N. M(이/가) 남았어요' keeps the English 'N so far. M to go'; C1-149 already has the natural 남은 건"
+  },
+  {
+   "id": "C4-122",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.inMyMouth"
+   ],
+   "now": "제 입안에 있었어요. 시끄럽고, 틀렸고. 그러다 숨었죠.",
+   "new": "그게 제 입안에 있었어요. 시끄럽고, 어딘가 틀렸고. 그러다 숨었죠.",
+   "why": "a dream can't be 틀렸다 on its own ('it is incorrect'); 어딘가 makes it land and still leads to 틀린 음; also no subject: what was in its mouth?"
+  },
+  {
+   "id": "C4-136",
+   "part": "c4",
+   "keys": [
+    "story.ch4.evening.missedABeat"
+   ],
+   "now": "모두의 집, 아무 탈도 없던 광장에서, 분수가 한 박자를 놓쳤어요.",
+   "new": "한편 우리의 집, 광장. 늘 아무 일 없던 이곳에서 분수가 한 박자를 놓쳤어요.",
+   "why": "'모두의 집' reads as a building's name; no turn from the previous scene; comma chain"
+  },
+  {
+   "id": "C4-143",
+   "part": "c4",
+   "keys": [
+    "story.line.c4MindMaze"
+   ],
+   "now": "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 네.",
+   "new": "Mystowl: 봤어요. 왼쪽이 오른쪽, 오른쪽은… 그 반대요.",
+   "why": "'오른쪽은… 네' is a literal 'Right is… yes'; the pun is only English. Same joke in quips.mystowl.mindMaze"
+  },
+  {
+   "id": "C5-004",
+   "part": "c5",
+   "keys": [
+    "story.ch5.before.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C5-025",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.thatsALamp"
+   ],
+   "now": "친구, 그거 램프예요.",
+   "new": "저기요, 그거 그냥 램프예요.",
+   "why": "'친구,' as a vocative to a stranger is English 'friend'; it is also Sunbara's own word (C5-045, C5-194)"
+  },
+  {
+   "id": "C5-026",
+   "part": "c5",
+   "keys": [
+    "story.ch5.opening.shinyToo"
+   ],
+   "now": "그쪽도 반짝반짝하네요! 큰 빛 보러 가요? 저도요! 길은 제가 알아요.",
+   "new": "우와, 램프처럼 반짝반짝해요! 큰 빛 보러 가요? 저도요! 길은 제가 알아요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note, reworded: keeps that Lumoth takes you for a lamp)"
+  },
+  {
+   "id": "C5-032",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dojo.flyWithMe"
+   ],
+   "now": "좋아요! 그쪽, 보기보다 밝네요. 저랑 같이 날아도 돼요.",
+   "new": "좋아요! 보기보다 밝네요. 저랑 같이 날아도 돼요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note)"
+  },
+  {
+   "id": "C5-055",
+   "part": "c5",
+   "keys": [
+    "story.ch5.pond.canYou"
+   ],
+   "now": "그쪽은 안 홀릴 자신 있어요?",
+   "new": "안 홀릴 자신 있어요?",
+   "why": "needless 그쪽; Lumoth is the only one there"
+  },
+  {
+   "id": "C5-068",
+   "part": "c5",
+   "keys": [
+    "story.ch5.mirrors.walkThrough"
+   ],
+   "now": "거울이 돌아갔어요. 이제 지나갈 수 있어요.",
+   "new": "거울을 다 돌렸네요. 이제 지나갈 수 있어요.",
+   "why": "돌아갔어요 reads 'went back'"
+  },
+  {
+   "id": "C5-074",
+   "part": "c5",
+   "keys": [
+    "quips.halcyra.reach",
+    "quips.halcyra.reach"
+   ],
+   "now": "사거리 경기장 최장. 네, 알아요. 레전드.",
+   "new": "경기장 최장 사거리. 네, 알아요. 레전드.",
+   "why": "'사거리 경기장 최장' is in the wrong order; now matches Voltkit's 경기장 최고 속도. Shared with quips.halcyra.reach"
+  },
+  {
+   "id": "C5-087",
+   "part": "c5",
+   "keys": [
+    "story.ch5.picture.doingYou"
+   ],
+   "now": "Halcyra? 저기서 누가 그쪽 흉내를 내요. 조명은 더 크고요.",
+   "new": "Halcyra? 저기서 누가 똑같이 따라 하고 있어요. 조명은 더 크고요.",
+   "why": "calls Halcyra by name, then 그쪽: distant and needless"
+  },
+  {
+   "id": "C5-101",
+   "part": "c5",
+   "keys": [
+    "story.ch5.court.duelMe"
+   ],
+   "now": "그러니까 저랑 일대일로 대련해요. 제 방식으로, 아주 멀리서요.",
+   "new": "그러니까 저랑 1대1로 대련해요. 제 방식으로, 아주 멀리서요.",
+   "why": "glossary and C2-020 write 1대1"
+  },
+  {
+   "id": "C5-128",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.title"
+   ],
+   "now": "사진은 안 돼요, 자기",
+   "new": "자기, 사진은 안 돼요",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-129",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.halt"
+   ],
+   "now": "멈춰라! 몇 주째 이 빛을 지켜 왔다. 넷이 보이는구나. 반짝이는 점들도.",
+   "new": "멈춰라! 몇 주째 이 빛을 지켜 왔다. 넷이 보이는구나. 눈앞에 둥둥 뜬 점들도.",
+   "why": "'반짝이는 점들' sounds like things there; the joke is spots in dazzled eyes"
+  },
+  {
+   "id": "C5-137",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.noPhotos"
+   ],
+   "now": "자기. 사진은 안 돼요.",
+   "new": "자기, 사진은 안 돼요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-138",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.inMyLight"
+   ],
+   "now": "그리고 그쪽은… 제 조명 안에 계시네요.",
+   "new": "그리고 그쪽은… 제 조명 아래 서 계시네요.",
+   "why": "조명 안에 is a literal 'in my light'; one stands 조명 아래"
+  },
+  {
+   "id": "C5-142",
+   "part": "c5",
+   "keys": [
+    "story.ch5.atrium.showGoesOn"
+   ],
+   "now": "…아무것도 아니에요. 스타는 빛을 줄이지 않아요, 자기. 쇼는 계속돼요.",
+   "new": "…아무것도 아니에요. 자기, 스타는 빛을 줄이지 않아요. 쇼는 계속돼요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-164",
+   "part": "c5",
+   "keys": [
+    "story.ch5.gray.somethingSang"
+   ],
+   "now": "그날 밤에요, 자기, 뭔가 노래하는 소리를 들었어요. 음이 어긋났죠.",
+   "new": "자기, 그날 밤에 뭔가 노래하는 소리를 들었어요. 음이 어긋났죠.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-167",
+   "part": "c5",
+   "keys": [
+    "story.ch5.gray.youHidToo"
+   ],
+   "now": "그쪽도 숨어 있었잖아요. 꿍꿍이는 없었고요.",
+   "new": "Prismell도 숨어 있었잖아요. 꿍꿍이는 없었고요.",
+   "why": "그쪽 is cold here; this is Sunbara comforting Prismell"
+  },
+  {
+   "id": "C5-168",
+   "part": "c5",
+   "keys": [
+    "story.ch5.gray.thatsDifferent"
+   ],
+   "now": "…그건 다르죠, 자기. 저는 저니까요.",
+   "new": "…자기, 그건 다르죠. 저는 저니까요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-173",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.aLeft"
+   ],
+   "now": "아, 살 것 같네요. 왼쪽도 볼 수 있다는 걸 잊고 있었어요.",
+   "new": "아, 살 것 같네요. 세상에 왼쪽도 있다는 걸 깜빡했어요.",
+   "why": "'왼쪽도 볼 수 있다는 걸 잊고 있었어요' explains the joke"
+  },
+  {
+   "id": "C5-175",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.couldHaveSaid"
+   ],
+   "now": "…말을 하지 그랬어요, 자기.",
+   "new": "…자기, 그럼 말을 하지 그랬어요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-179",
+   "part": "c5",
+   "keys": [
+    "story.ch5.dusk.samePolishDarling"
+   ],
+   "now": "같은 거예요, 자기.",
+   "new": "자기, 똑같은 거예요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-187",
+   "part": "c5",
+   "keys": [
+    "story.ch5.noteBack"
+   ],
+   "now": "“솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯. 둘이 남았어요.",
+   "new": "“솔”의 키퍼가 자기 음을 되찾았어요. 이제 다섯, 남은 건 둘이에요.",
+   "why": "'이제 N. M(이/가) 남았어요' keeps the English 'N so far. M to go'; C1-149 already has the natural 남은 건"
+  },
+  {
+   "id": "C5-190",
+   "part": "c5",
+   "keys": [
+    "story.ch5.night.inMyEyes"
+   ],
+   "now": "틀린 음이 어디로 갔는지는 못 봤어요, 자기. 제 빛에 눈이 부셔서요.",
+   "new": "자기, 틀린 음이 어디로 갔는지는 못 봤어요. 제 빛에 눈이 부셔서요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-193",
+   "part": "c5",
+   "keys": [
+    "story.ch5.night.sleepFirst"
+   ],
+   "now": "일단 집에 가서 자요. 얼굴이 말이 아니에요, 자기.",
+   "new": "자기, 일단 집에 가서 자요. 얼굴이 말이 아니에요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C5-208",
+   "part": "c5",
+   "keys": [
+    "story.line.c5Sharing"
+   ],
+   "now": "Lumoth: 나누면 사랑이죠!",
+   "new": "Lumoth: 빛도 나누면 두 배죠!",
+   "why": "'나누면 사랑이죠' is a half-calque of sharing is caring; Korean says 나누면 두 배, and here it is light"
+  },
+  {
+   "id": "C5-212",
+   "part": "c5",
+   "keys": [
+    "story.line.c5Again"
+   ],
+   "now": "Halcyra: 빗나갔네요. 조준하고, 숨 쉬고, 다시.",
+   "new": "Halcyra: 빗나갔네요. 조준, 호흡, 다시.",
+   "why": "same catchphrase as F-115 and F-177 (조준, 호흡, 대기)"
+  },
+  {
+   "id": "C6-004",
+   "part": "c6",
+   "keys": [
+    "story.ch6.before.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C6-007",
+   "part": "c6",
+   "keys": [
+    "story.ch6.previously"
+   ],
+   "now": "지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 누가 봤을까요?",
+   "new": "지난 이야기: 틀린 음이 Prismell의 빛을 피해 숨었어요. 어디로 갔을까요?",
+   "why": "'누가 봤을까요?' has no object"
+  },
+  {
+   "id": "C6-102",
+   "part": "c6",
+   "keys": [
+    "story.ch6.steps.oneWarmSpot"
+   ],
+   "now": "아직 따뜻한 자리가 하나 있어요. 바람이 움직이면 같이 움직여요.",
+   "new": "아직 따뜻한 자리가 하나 있어요. 바람이 불면 자리도 따라 움직여요.",
+   "why": "바람이 움직이면 is a literal 'when the wind moves'; wind 불다"
+  },
+  {
+   "id": "C6-103",
+   "part": "c6",
+   "keys": [
+    "story.ch6.steps.onlyFitsOne"
+   ],
+   "now": "거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명만 돼요.",
+   "new": "거기 오래 서 있으면 남은 촛농이 다 녹아요. 그런데 한 명밖에 못 서요.",
+   "why": "'한 명만 돼요' (only one is allowed) doesn't say there is room for one"
+  },
+  {
+   "id": "C6-106",
+   "part": "c6",
+   "keys": [
+    "story.why.c6-t5"
+   ],
+   "now": "촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 돼요.",
+   "new": "촛농이 녹을 때까지 따뜻한 자리를 지켜요. 한 명만 설 수 있어요.",
+   "why": "'한 명만 돼요' (only one is allowed) doesn't say there is room for one"
+  },
+  {
+   "id": "C6-149",
+   "part": "c6",
+   "keys": [
+    "story.win.c6-t8"
+   ],
+   "now": "Lumiwick을 지치게 해요. 높이 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요.",
+   "new": "Lumiwick을 지치게 해요. 날아오르면, 내려앉을 때까지 화로의 원 하나를 지켜요.",
+   "why": "높이 is already in 날아오르다; shorter (outside note, reworded)"
+  },
+  {
+   "id": "C6-168",
+   "part": "c6",
+   "keys": [
+    "story.ch6.landing.neverSaid"
+   ],
+   "now": "그쪽은 끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.",
+   "new": "끄겠다는 말, 한 번도 안 했죠. 다 듣고 있었어요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note)"
+  },
+  {
+   "id": "C6-169",
+   "part": "c6",
+   "keys": [
+    "story.ch6.landing.onlyForYou"
+   ],
+   "now": "그러니까 이건 그쪽한테만 말할게요.",
+   "new": "그러니까 이건 둘만의 비밀이에요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note)"
+  },
+  {
+   "id": "C6-170",
+   "part": "c6",
+   "keys": [
+    "story.ch6.landing.whereYouStarted"
+   ],
+   "now": "…그쪽이 처음 출발한 곳, 바로 그 아래예요.",
+   "new": "…처음 출발한 곳, 바로 그 아래예요.",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note); quoted by C7-173"
+  },
+  {
+   "id": "C6-186",
+   "part": "c6",
+   "keys": [
+    "story.ch6.noteBack"
+   ],
+   "now": "“라”의 키퍼가 자기 음을 되찾았어요. 이제 여섯. 하나가 남았어요.",
+   "new": "“라”의 키퍼가 자기 음을 되찾았어요. 이제 여섯, 남은 건 하나예요.",
+   "why": "'이제 N. M(이/가) 남았어요' keeps the English 'N so far. M to go'; C1-149 already has the natural 남은 건"
+  },
+  {
+   "id": "C7-004",
+   "part": "c7",
+   "keys": [
+    "story.ch7.previously.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "C7-033",
+   "part": "c7",
+   "keys": [
+    "story.ch7.roof.youLead"
+   ],
+   "now": "…좋아요. 그쪽도 빠르네요. 앞장서요.",
+   "new": "…좋아요. 저만큼 빠르네요. 앞장서요.",
+   "why": "needless 그쪽; keeps the 'too'"
+  },
+  {
+   "id": "C7-057",
+   "part": "c7",
+   "keys": [
+    "story.ch7.listen.hopedYouKnew"
+   ],
+   "now": "…그쪽이 알 줄 알았어요.",
+   "new": "…혹시 아나 했죠.",
+   "why": "'그쪽이 알 줄 알았어요' keeps the English 'you'd know'; says 'I thought you knew', not 'I hoped'"
+  },
+  {
+   "id": "C7-096",
+   "part": "c7",
+   "keys": [
+    "story.ch7.band.lookHuge"
+   ],
+   "now": "그쪽이 큰 화면에 나와요! 더 크게 움직여요! 관객을 사로잡아요!",
+   "new": "지금 큰 화면에 나오고 있어요! 더 크게 움직여요! 관객을 사로잡아요!",
+   "why": "그쪽 is cool and distant on a warm speaker (outside note, reworded: happening now)"
+  },
+  {
+   "id": "C7-173",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.whispered"
+   ],
+   "now": "Lumiwick이 속삭였어요. “…그쪽이 처음 출발한 곳, 바로 그 아래예요.”",
+   "new": "그때 Lumiwick이 속삭였죠. “…처음 출발한 곳, 바로 그 아래예요.”",
+   "why": "a memory, read as if whispered now; quote identical to C6-170"
+  },
+  {
+   "id": "C7-178",
+   "part": "c7",
+   "keys": [
+    "story.ch7.lastNote.byDawn"
+   ],
+   "now": "모두가 그 음을 들었어요. 날이 밝자, 쫓던 이들이 다 링에 모였어요.",
+   "new": "다들 그 음을 들었어요. 날이 밝자 틀린 음을 쫓던 모두가 링에 모였어요.",
+   "why": "쫓던 이들 has no object"
+  },
+  {
+   "id": "C7-196",
+   "part": "c7",
+   "keys": [
+    "story.line.c7GroupHug"
+   ],
+   "now": "Coilemur: 전자석! 다 같이 포옹해요!",
+   "new": "Coilemur: 전자석! 단체 포옹이에요!",
+   "why": "group hug is 단체 포옹"
+  },
+  {
+   "id": "F-004",
+   "part": "finale",
+   "keys": [
+    "story.finale.previously.hum"
+   ],
+   "now": "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+   "new": "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
+   "why": "English apposition: second sentence has no subject, and 깔려 있는 노래 is not said of a song"
+  },
+  {
+   "id": "F-024",
+   "part": "finale",
+   "keys": [
+    "story.finale.meFirst"
+   ],
+   "now": "제가 먼저예요! 작고, 맵고, 첫 번째!",
+   "new": "제가 먼저예요! 작고 매운 1등!",
+   "why": "'작고, 맵고, 첫 번째!' is three literal words; 작고 매운 is the Korean saying (작은 고추가 맵다)"
+  },
+  {
+   "id": "F-070",
+   "part": "finale",
+   "keys": [
+    "story.finale.rightPastYou"
+   ],
+   "now": "온 세상 정원사한테 다 물어봤는데! 바로 앞의 Mossloth를 지나쳤다니!",
+   "new": "온 세상 정원사한테 다 물어봤는데! 바로 옆을 그냥 지나쳤잖아요!",
+   "why": "says Mossloth's name to Mossloth as if it were absent, and 지나쳤다니! drops 해요체"
+  },
+  {
+   "id": "F-081",
+   "part": "finale",
+   "keys": [
+    "story.finale.wokeUp"
+   ],
+   "now": "백 년을 잤어요. 이번 계절에 깨어나 보니, 노래가 들린 거예요.",
+   "new": "백 년을 잤어요. 얼마 전에 깨어나 보니, 노래가 들린 거예요.",
+   "why": "'이번 계절에' is a literal 'this season'"
+  },
+  {
+   "id": "F-107",
+   "part": "finale",
+   "keys": [
+    "story.finale.stageFright"
+   ],
+   "now": "무대 공포증이에요, 자기. 다들 겪어 봤죠.",
+   "new": "자기, 그거 무대 공포증이에요. 다들 겪어 봤죠.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "F-130",
+   "part": "finale",
+   "keys": [
+    "story.finale.needsAnEntrance"
+   ],
+   "now": "등장이 화려해야죠, 자기. 팡파르요. fanfare.",
+   "new": "자기, 등장은 화려해야죠. 팡파르요. fanfare.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "F-145",
+   "part": "finale",
+   "keys": [
+    "story.finale.eightJets"
+   ],
+   "now": "그날 저녁. 물줄기 여덟이 한 박자도 놓치지 않았어요.",
+   "new": "그날 저녁. 분수의 물줄기 여덟이 한 박자도 놓치지 않았어요.",
+   "why": "물줄기 alone: of what?"
+  },
+  {
+   "id": "F-151",
+   "part": "finale",
+   "keys": [
+    "story.finale.byRoyalOrder"
+   ],
+   "now": "왕실의 명이다: 모두 서로 놀러 다녀라. …아니, 부탁이다.",
+   "new": "왕실의 명이다. 모두 서로 놀러 다녀라. …아니, 부탁이다.",
+   "why": "colon after 이다 is English punctuation; C1-139 already uses a full stop"
+  },
+  {
+   "id": "F-155",
+   "part": "finale",
+   "keys": [
+    "story.finale.onlyOneOfMe"
+   ],
+   "now": "…가는 나는 하나뿐이야. 진짜 나.",
+   "new": "…돌아가는 건 나 하나야. 진짜 나.",
+   "why": "'가는 나는 하나뿐이야' is a tongue twister that needs a second read"
+  },
+  {
+   "id": "F-156",
+   "part": "finale",
+   "keys": [
+    "story.finale.iExit"
+   ],
+   "now": "전 작별 인사는 안 해요, 자기. 퇴장할 뿐이죠.",
+   "new": "자기, 전 작별 인사는 안 해요. 퇴장할 뿐이죠.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "F-185",
+   "part": "finale",
+   "keys": [
+    "story.octave.bark.sol"
+   ],
+   "now": "혼자 갖지 마요, 자기.",
+   "new": "자기, 혼자 갖지 마요.",
+   "why": "a trailing ', 자기.' is dubbed 'darling'; the word goes first, as it is really said (outside note, reworded)"
+  },
+  {
+   "id": "C2-014",
+   "part": "c2",
+   "keys": [
+    "story.ch2.opening.decree"
+   ],
+   "now": "왕실의 명이다:\n밀물. 지금 당장.",
+   "new": "왕실의 명이다!\n밀물. 지금 당장.",
+   "why": "colon after 이다 is English punctuation; C1-139 already uses a full stop"
+  },
+  {
+   "id": "C2-100",
+   "part": "c2",
+   "keys": [
+    "story.ch2.marsh.see"
+   ],
+   "now": "봤지?\n너희 때문에 더 나빠졌다.",
+   "new": "봤느냐?\n너희 때문에 더 심해졌다.",
+   "why": "봤지? is 해체, next line 해라체; Tidelotl's decrees are royal. A problem 심해지다"
+  },
+  {
+   "id": "UI-002",
+   "part": "ui",
+   "keys": [
+    "story.rule.turbo"
+   ],
+   "now": "스킬이 두 배 빨리 돌아와요.",
+   "new": "쿨타임이 두 배 빨리 돌아요.",
+   "why": "players say the 쿨타임 turns; '스킬이 돌아와요' is a literal 'come back'"
+  },
+  {
+   "id": "UI-015",
+   "part": "ui",
+   "keys": [
+    "story.goal.lastWaveUnder"
+   ],
+   "now": "마지막 웨이브를 {s}초 안에 처치",
+   "new": "마지막 웨이브를 {s}초 안에 클리어",
+   "why": "a wave is cleared, not 처치 (killed); same verb as UI-013"
+  },
+  {
+   "id": "UI-016",
+   "part": "ui",
+   "keys": [
+    "story.goal.eachWaveUnder"
+   ],
+   "now": "모든 웨이브를 {s}초 안에 처치",
+   "new": "모든 웨이브를 {s}초 안에 클리어",
+   "why": "a wave is cleared, not 처치 (killed); same verb as UI-013"
+  },
+  {
+   "id": "UI-019",
+   "part": "ui",
+   "keys": [
+    "story.goal.allyNoDown"
+   ],
+   "now": "{names} 쓰러지지 않게 하기",
+   "new": "{names} 끝까지 지키기",
+   "why": "'쓰러지지 않게 하기' is a long literal 'keep standing'"
+  },
+  {
+   "id": "UI-028",
+   "part": "ui",
+   "keys": [
+    "story.goal.hazardHits.one"
+   ],
+   "now": "필드 함정에 1번 넘게 안 맞기",
+   "new": "필드 함정 피격 1회 이하",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-029",
+   "part": "ui",
+   "keys": [
+    "story.goal.hazardHits.other"
+   ],
+   "now": "필드 함정에 {n}번 넘게 안 맞기",
+   "new": "필드 함정 피격 {n}회 이하",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-045",
+   "part": "ui",
+   "keys": [
+    "story.goal.feat.emberwing"
+   ],
+   "now": "이륙 20초 안에 Lumiwick 떨어뜨리기 3번",
+   "new": "날아오른 Lumiwick을 20초 안에 떨어뜨리기 3번",
+   "why": "이륙 is for aircraft"
+  },
+  {
+   "id": "UI-052",
+   "part": "ui",
+   "keys": [
+    "story.goal.skillHits.one"
+   ],
+   "now": "{skill}에 1번 넘게 안 맞기",
+   "new": "{skill} 피격 1회 이하",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-053",
+   "part": "ui",
+   "keys": [
+    "story.goal.skillHits.other"
+   ],
+   "now": "{skill}에 {n}번 넘게 안 맞기",
+   "new": "{skill} 피격 {n}회 이하",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-055",
+   "part": "ui",
+   "keys": [
+    "story.goal.skillHitsRound.one"
+   ],
+   "now": "{skill}에 1번 넘게 안 맞고 한 라운드 승리",
+   "new": "{skill} 피격 1회 이하로 한 라운드 승리",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-056",
+   "part": "ui",
+   "keys": [
+    "story.goal.skillHitsRound.other"
+   ],
+   "now": "{skill}에 {n}번 넘게 안 맞고 한 라운드 승리",
+   "new": "{skill} 피격 {n}회 이하로 한 라운드 승리",
+   "why": "'N번 넘게 안 맞기' needs a second read; 피격 N회 이하 is how Korean games write it"
+  },
+  {
+   "id": "UI-066",
+   "part": "ui",
+   "keys": [
+    "story.goal.escortAbove.fawnfare"
+   ],
+   "now": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
+   "new": "끝까지 체력 {pct}% 넘게 지켜 주기",
+   "why": "'그 아이' has no referent in a goal line, and tells it is a child where English says 'it'"
+  }
+ ]
+}
