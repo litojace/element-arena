@@ -16,6 +16,8 @@ const BRITISH = new RegExp(
     "practis(e|es|ed|ing)",
     "(cancell|travell|modell|labell|marvell)(ed|ing|er|ous)",
     "defence|offence|licence|jewellery|pyjamas|whilst|cosy|cosier|mum",
+    // A soccer field; no line we publish means a sound's pitch.
+    "pitch(es)?",
   ].join("|")})\\b`,
   "i",
 );
