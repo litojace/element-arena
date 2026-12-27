@@ -840,23 +840,11 @@ function plaqueBody(ctx: Ctx, w: number, h: number, r: number) {
   ctx.roundRect(-w / 2, -h / 2, w, h, r);
   ctx.stroke();
 }
-/** One slice of the Dreamer's panel: left cap, stretchable middle, right cap. */
-const plaqueSlice = (part: "L" | "M" | "R") => (ctx: Ctx) => {
-  const W = 60,
-    H = 40;
-  ctx.save();
-  ctx.beginPath();
-  if (part === "L") {
-    ctx.rect(-8, -26, 16, 52);
-    ctx.translate(-8 + W / 2, 0);
-  } else if (part === "R") {
-    ctx.rect(-8, -26, 16, 52);
-    ctx.translate(8 - W / 2, 0);
-  } else ctx.rect(-2, -26, 4, 52);
-  ctx.clip();
-  plaqueBody(ctx, W, H, 10);
-  ctx.restore();
-};
+/** Runes a plaque can hold: a Dream Tide's one, up to the longest dream's. */
+export const PLAQUE_RUNES = [1, 2, 3, 4, 5, 6, 7];
+/** How far apart its runes sit. */
+export const PLAQUE_STEP = 34;
+export const plaqueWidth = (runes: number) => runes * PLAQUE_STEP + 16;
 /** The rune-call speech tile (44 x 42), with a small tail toward the caller. */
 function callTile(ctx: Ctx) {
   ctx.save();
@@ -1054,9 +1042,11 @@ export function cloudDeckPieces(quiet: number): MapPiece[] {
   add("pipOff", 16, 16, pip(false));
   add("zBig", 28, 28, sleepZ(1));
   add("zSmall", 18, 18, sleepZ(0.55));
-  add("plaqueL", 16, 52, plaqueSlice("L"));
-  add("plaqueM", 4, 52, plaqueSlice("M"));
-  add("plaqueR", 16, 52, plaqueSlice("R"));
+  // Whole, one for each length: a stretched slice's soft ends showed as bands.
+  for (const n of PLAQUE_RUNES)
+    add(`plaque-${n}`, plaqueWidth(n) + 6, 48, (c) =>
+      plaqueBody(c, plaqueWidth(n), 40, 10),
+    );
   add("callTile", 54, 56, callTile);
   add("coinT-hidden", 30, 30, hiddenCoin);
   add("arrowHead", 16, 16, arrowHead);
