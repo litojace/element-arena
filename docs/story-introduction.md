@@ -29,6 +29,9 @@ It is the Journey card's, at every screen size and in every state (owner,
 card takes that size, 12 px under it. A party's row stands clear of both
 (`--corner-h`, `lobby-party.css`).
 
+The Lobby's card is the short way: it opens the trail of the next stage.
+PLAY's opens the world map.
+
 What the cards say comes from one place, `storyNow` in
 `story/intro/story-now.ts`: before the first stage, the next stage, a new
 chapter waiting, or all of it done. The NEW mark shows when a chapter has

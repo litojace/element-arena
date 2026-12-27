@@ -407,7 +407,6 @@ export function playModes(fallback: LobbyMode, tab?: PlayTab) {
           audio,
           leave: "play",
           onLeave: () => playModes(fallback, "solo"),
-          from: myStoryNow()?.stage?.id,
         });
       if (choice === "spire")
         return void accountsUI().showRaids(undefined, undefined, "climb", tab);
