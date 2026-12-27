@@ -58,6 +58,9 @@ async function openMap(page: Page) {
 }
 /** From the world to chapter 1's trail (tapping the region already picked opens it). */
 async function openChapter1(page: Page) {
+  // The regions stand once the story's state is in. A tap before that finds
+  // none, and with chapter 1 done the map opens on chapter 2.
+  await expect(page.locator('.wm-region[data-wm-region="1"]')).toBeVisible();
   await page
     .locator('[data-wm-region="1"]:not(.is-picked)')
     .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
