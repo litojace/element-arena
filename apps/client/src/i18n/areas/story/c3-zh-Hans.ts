@@ -29,7 +29,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.witnesses": "我是Shadopus。八只手，零目击者。",
   "story.ch3.row.game": "分身们想玩游戏：把大家的脸换来换去，猜猜哪个是你。",
   "story.ch3.gardener.stay": "跟紧我的灯光，这迷宫里谁都会迷路。",
-  "story.ch3.gardener.evenTheMaze": "连迷宫自己都会。",
+  "story.ch3.gardener.evenTheMaze": "连迷宫自己都会迷路。",
   "story.ch3.gardener.ask":
     "打扰一下，你就是那位园丁吗？很久以前，是你修好了共鸣？",
   "story.ch3.gardener.hedges": "我是园丁没错！我修树篱，多半修成猫。",
@@ -62,7 +62,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.properly": "你能怕我一下吗？就一次？认认真真地怕？",
   "story.ch3.roof.booLetters": "哇！",
   "story.ch3.roof.aaah": "啊啊啊啊！",
-  "story.ch3.roof.aah": "……啊？",
+  "story.ch3.roof.aah": "……啊，好怕哦。",
   "story.ch3.roof.kindAndBad": "……你真好心。演得也真烂。",
   "story.ch3.gate.isScary":
     "……那个回响长得跟我一样，可它是真的吓人。它怎么做到的？",
@@ -115,11 +115,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.thanks": "灯亮了！谢谢你。我没那么怕了。",
   "story.ch3.wickLit.title": "没那么怕了",
   "story.ch3.teahouse.title": "噤声",
-  "story.ch3.teahouse.which": "哪一局？我问的是Inkpurr！",
+  "story.ch3.teahouse.which": "哪一场？我问的是Inkpurr！",
   "story.ch3.teahouse.hush": "对。还有，嘘。茶馆规矩。",
   "story.ch3.teahouse.oldFights":
     "那是回响，是以前的切磋留下来的。不是Inkpurr的分身。",
-  "story.ch3.workshop.title": "落下的影子",
+  "story.ch3.workshop.title": "忘了带走的影子",
   "story.ch3.workshop.goodSide": "真过分。它把你最好看的角度占了。",
   "story.ch3.roof.title": "迷路的那个",
   "story.ch3.roof.never": "从来没有谁怕过我。一次都没有。",
@@ -187,7 +187,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.why.c3-s2": "你把影子落下了。去把它找回来。",
   "story.why.c3-t7": "有个回响挡住了灯笼庭院的门。站在亮着的格子上。",
   "story.why.c3-t8": "几十只猫，一个影子。带上灯。",
-  "story.encore.c3-t8": "Inkpurr的每一击伤害都多 60%。",
+  "story.encore.c3-t8": "Inkpurr造成的伤害提高 60%。",
   "story.name.c3-t1": "哇！",
   "story.name.c3-t2": "我是哪一个？",
   "story.name.c3-t4": "捉迷藏",
@@ -199,7 +199,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   // Its stages, in a briefing's first line (story/stage-label.ts).
   "story.name.c3-t8": "有影子的那个",
   "story.name.c3-s1": "点灯人",
-  "story.name.c3-s2": "落下的影子",
+  "story.name.c3-s2": "忘了带走的影子",
 };
 
 export default lines;

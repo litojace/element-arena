@@ -229,21 +229,13 @@ function draw(live: Live, now: number, paint = true) {
         still ? drawn.still : ((now - live.start) / 1000) % period,
       );
   } else {
-    const period = 3.6;
     const t = still
       ? (victoryStill(live.id) ?? 1)
-      : ((now - live.start) / 1000) % period;
-    const cycle = Math.floor((now - live.start) / 1000 / period);
-    const first = cycle !== live.cycle;
-    if (first) {
-      live.cycle = cycle;
-      live.particles = [];
-    }
-    const chance = (rate: number, d: number) => Math.random() < rate * d;
-    drawCollectionVictory(gf, gb, emit, chance, live.id, 0, 0, 1, t, dt, first);
+      : ((now - live.start) / 1000) % 3.6;
+    drawCollectionVictory(gb, live.id, 0, 0, 1, t);
   }
   if (!still) step(live, dt);
-  // Particles a finale emits behind the fighter stay on the back canvas.
+  // Particles emitted behind the fighter stay on the back canvas.
   if (paint)
     for (const p of live.particles)
       drawAnyParticle(p.behind ? gb : gf, p, 1 - p.age / p.life);

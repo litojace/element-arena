@@ -1,0 +1,35 @@
+{
+  "_": "The YouTube plan (docs/youtube.md). scripts/youtube/publish.mjs uploads an entry only when the owner approved it here, in their own words, and answered whether it is made for kids. An entry without them is a draft, which the script refuses.",
+  "channel": {
+    "id": null,
+    "handle": "@tussletails"
+  },
+  "mediaDir": "apps/site/social",
+  "release2_0": null,
+  "madeForKidsAnswer": {
+    "value": false,
+    "question": "Video game đăng lên YouTube có dành cho trẻ em không?",
+    "words": "KHÔNG CHO DÊZ",
+    "at": "2026-12-26T20:30:00-08:00",
+    "note": "The owner, through the lead session, for the game's videos in general. Each entry still writes its own madeForKids, and it is shown when a video's approval is asked for, so the owner can say otherwise for one film."
+  },
+  "videos": [
+    {
+      "id": "31-update-reel",
+      "file": "31-update-reel.mp4",
+      "title": "Version 1.1 just hopped onto the App Store 🎁🐾 | TussleTails",
+      "description": "Win a round and end up in a snow globe. Or go full supernova. Your call.\n\n🎬 Over 50 entrances and victory finales are now little scenes of their own\n🍩 27 auras redrawn. Yes, one is a giant doughnut\n🔊 New sounds all over: skills, hits, raid bosses, even a button tap\n🎵 A fresh Lobby song, plus a second song for PvP (it's the one in this video)\n\nAll looks, no extra power. Update on your iPhone or iPad: https://tussletails.com\n\nWhich finale would you flex with? 👇\n\n#TussleTails #indiegame #mobilegame #gameart #iosgames",
+      "tags": ["TussleTails", "indie game", "mobile game", "game art"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "madeForKids": false,
+      "test": true,
+      "shows2_0": false,
+      "approved": {
+        "words": "Cho đăng thử Reel 1.1 riêng tư",
+        "at": "2026-12-26T20:33:00-08:00",
+        "for": "private"
+      }
+    }
+  ]
+}

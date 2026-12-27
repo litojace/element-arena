@@ -1045,6 +1045,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     (`tests/unit/ui-theme.test.ts`).
   - It waits while the page is hidden, with Reduce motion and on Low
     graphics.
+  - It waits too while a newly picked skin's parts are painted: the svg
+    stands still until they take its place, so a flier hovers from its
+    first frame and a Mythical's colours don't snap back.
 
 ## My Pets, beside the Wardrobe (6 Dec 2026)
 
