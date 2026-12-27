@@ -1,0 +1,30 @@
+c1-hard-5000 sunbara 57.6% of 408 (±2.4)
+   coilemur 4 shadopus 4 astrabun 8 cindrake 29 auralynx 33 pangrove 33 wombolde 38 terradon 71 mossloth 75 mystowl 79 pyranda 79 glacelle 79 duskveil 79 voltkit 88 halcyra 88 tidefin 92 lumoth 100
+c1-human-5000 sunbara 61.5% of 408 (±2.4)
+   voltkit 12 halcyra 17 shadopus 38 duskveil 46 lumoth 54 mystowl 54 pyranda 54 coilemur 58 tidefin 67 glacelle 67 mossloth 75 auralynx 79 pangrove 79 wombolde 83 astrabun 88 terradon 88 cindrake 88
+fresh main
+floor 47: 33/60
+floor 68: 13/60
+all: 46/120
+floor 47: 36/60
+floor 68: 18/60
+all: 54/120
+floor 47: 34/60
+floor 68: 19/60
+all: 53/120
+floor 47: 35/60
+floor 68: 21/60
+all: 56/120
+fresh c1
+floor 47: 34/60
+floor 68: 16/60
+all: 50/120
+floor 47: 47/60
+floor 68: 19/60
+all: 66/120
+floor 47: 38/60
+floor 68: 15/60
+all: 53/120
+floor 47: 40/60
+floor 68: 16/60
+all: 56/120
