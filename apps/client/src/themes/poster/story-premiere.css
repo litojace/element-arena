@@ -52,7 +52,7 @@
   background: none;
   box-shadow: none;
   color: var(--paper);
-  font: 700 13px / 1.35 var(--font-body);
+  font: 700 clamp(13px, 1.2vw, 18px) / 1.35 var(--font-body);
   text-shadow: var(--bare-word-rim);
   cursor: pointer;
   transition: opacity 200ms ease-out;

@@ -4,6 +4,7 @@ import type { storyintro } from "./en";
 
 const lines: Lines<typeof storyintro> = {
   "storyintro.card.chapter": "Cap. {n}",
+  "storyintro.card.stage": "Etapa {n}",
   "storyintro.card.at": "Cap. {n} · Etapa {stage}",
   "storyintro.card.stars": "{won} de {of} estrellas",
   "storyintro.card.invite": "Algo por ahí desafina.",

@@ -9,6 +9,9 @@
 export const storyintro = {
   // The Lobby's card and PLAY's (story/intro/): short, for small boxes.
   "storyintro.card.chapter": "Ch. {n}",
+  // One short line in a box 48 px wide; a language whose word for stage
+  // is longer writes "1-4", the chapter and the stage.
+  "storyintro.card.stage": "Stage {n}",
   "storyintro.card.at": "Ch. {n} · Stage {stage}",
   "storyintro.card.stars": "{won} of {of} stars",
   "storyintro.card.invite": "Something out there is off-key.",

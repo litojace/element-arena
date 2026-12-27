@@ -1,0 +1,63 @@
+# How the game tells of its story mode
+
+Players must be told the story is there (owner, 26 Dec 2026: only a small
+tile in PLAY's corner "thì ko ổn"). Four things tell them, and none of them
+interrupts a fight, repeats or blocks play:
+
+| What                                       | Where                                                       | How often                                       |
+| ------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------- |
+| The premiere: 9 s of film, then its title  | `story/premiere/`, played by `app/story-intro-wiring.ts`    | once an account                                 |
+| The card under the Journey's star          | `story/intro/lobby-card.ts`, `themes/poster/story-card.css` | always                                          |
+| The story's card on PLAY, first and widest | `story/intro/play-card.ts`                                  | always                                          |
+| The fighter's line, the results' line      | `story/intro/my-moment.ts`                                  | once each, only before the first stage or visit |
+
+## Who sees it
+
+`storyShown()` in `story/world/story-entry.ts` is the one gate: it asks
+today's switch (`STORY_MODE_ON`), and an account opened early would be
+answered there too. Everything outside the story asks `myStoryNow()`
+(`story/intro/my-moment.ts`), which is undefined while the story doesn't
+show to this player, below `STORY_OPENS_AT_LEVEL`, for a guest, and until
+the server has sent the story's state. With the story off nothing is drawn,
+asked for or fetched (`tests/unit/story-intro-off.test.ts`).
+
+## The card's size
+
+It is the Journey card's, at every screen size and in every state (owner,
+27 Dec: "kích cỡ bằng journey đi cho gọn đẹp"): the Lobby measures the star
+(`watchStar` in `lobby-screen.ts`, `--star-box-w` and `--star-box-h`) and the
+card takes that size, 12 px under it. A party's row stands clear of both
+(`--corner-h`, `lobby-party.css`).
+
+What the cards say comes from one place, `storyNow` in
+`story/intro/story-now.ts`: before the first stage, the next stage, a new
+chapter waiting, or all of it done. The NEW mark shows when a chapter has
+opened since the player last opened the world map.
+
+## The premiere
+
+It is a comic with three panels (`story/premiere/film.ts`) played by the
+comic's own engine; `film-player.ts` only turns the panels by itself. Its
+sound goes through the comics' (`ComicCues`), so the player's sliders and
+the song's pause hold. A tap, Space, Enter or Esc goes to the title.
+
+It waits its turn: after the unlock sheet and the gift, on a Lobby with
+nothing over it, never in a party, a queue or a room, nor on a visit that
+began on a link. It asks again right before it shows, as its pictures take a
+moment. The game remembers what it told in the browser's storage, per account
+(`story/intro/told.ts`); another phone may play it again, unless the player
+has begun the story.
+
+It gives nothing away: never who the wrong note is, or why.
+
+## A new chapter
+
+Both cards show the chapter's own leads (`leads` in the shared catalog) over
+its own scenery. Paint its two pictures from the comic's:
+
+```bash
+python3 scripts/story-windows/paint.py
+```
+
+then commit `story/intro/painted/`. `tests/unit/story-now.test.ts` fails for
+a chapter without them.

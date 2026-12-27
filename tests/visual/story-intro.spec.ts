@@ -61,6 +61,45 @@ const rect = (page: Page, selector: string) =>
     return { x, y, width, height };
   });
 
+/** The sides on which the card's words come within 2 px of its box or its
+ *  picture; and a word broken over two lines. */
+const wordsTight = (page: Page) =>
+  page.locator(".story-card").evaluate((card) => {
+    const R = (e: Element) => e.getBoundingClientRect();
+    // The words themselves: a wrapped line's box is as wide as its parent.
+    const drawn = [
+      ...card.querySelectorAll(".story-card-words :is(b, i)"),
+    ].flatMap((e) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return [...range.getClientRects()];
+    });
+    const words = {
+      left: Math.min(...drawn.map((r) => r.left)),
+      right: Math.max(...drawn.map((r) => r.right)),
+      top: Math.min(...drawn.map((r) => r.top)),
+      bottom: Math.max(...drawn.map((r) => r.bottom)),
+    };
+    const box = R(card),
+      border = 3;
+    const room = {
+      left: words.left - R(card.querySelector(".sw-window")!).right,
+      right: box.right - border - words.right,
+      top: words.top - box.top - border,
+      bottom: box.bottom - border - words.bottom,
+    };
+    const tight = Object.entries(room)
+      .filter(([, px]) => px < 2)
+      .map(([side, px]) => `${side}: ${px.toFixed(1)} px`);
+    const b = card.querySelector("b")!;
+    const lines = Math.round(
+      R(b).height / parseFloat(getComputedStyle(b).lineHeight),
+    );
+    if (lines > b.textContent!.split(" ").length)
+      tight.push(`"${b.textContent}" broken over ${lines} lines`);
+    return tight;
+  });
+
 for (const size of SIZES)
   for (const lang of size.width === 667 ? ["en", "es", "vi"] : ["en"])
     test.describe(`${size.name} ${lang}`, () => {
@@ -87,22 +126,7 @@ for (const size of SIZES)
           expect(at.x + at.width).toBeCloseTo(star.x + star.width, 0);
           expect(at.y - (star.y + star.height)).toBeCloseTo(12, 0);
           expect(at.height).toBeGreaterThanOrEqual(44);
-          // Its words stay inside it, clear of the picture.
-          const words = await card.evaluate((c) => {
-            const range = document.createRange();
-            range.selectNodeContents(c.querySelector(".story-card-words")!);
-            const w = range.getBoundingClientRect(),
-              b = c.getBoundingClientRect(),
-              p = c.querySelector(".sw-window")!.getBoundingClientRect();
-            return {
-              left: w.left - p.right,
-              right: b.right - w.right,
-              top: w.top - b.top,
-              bottom: b.bottom - w.bottom,
-            };
-          });
-          for (const [side, room] of Object.entries(words))
-            expect(room, `${friends + 1} here, ${side}`).toBeGreaterThan(2);
+          expect(await wordsTight(page), `${friends + 1} here`).toEqual([]);
           await snap(page, info, `story-card-${size.name}-${lang}-${friends}`);
         }
       });
@@ -127,6 +151,18 @@ for (const size of SIZES)
         ]);
         for (const other of cards.slice(1))
           expect(cards[0].width).toBeGreaterThan(other.width * 1.5);
+        // Every chip keeps off its card's edge.
+        const chips = await page
+          .locator(".pm-tags i:visible")
+          .evaluateAll((all) =>
+            all.map((i) => ({
+              chip: i.textContent,
+              room:
+                i.closest(".pm-card")!.getBoundingClientRect().right -
+                i.getBoundingClientRect().right,
+            })),
+          );
+        expect(chips.filter((c) => c.room < 6)).toEqual([]);
         expect(await layoutProblems(page, size)).toEqual([]);
         await expectMarksWhole(page, `PLAY ${size.name} ${lang}`);
         await snap(page, info, `story-play-${size.name}-${lang}`);
@@ -150,6 +186,7 @@ for (const size of SIZES)
         await expect(film).toHaveCount(0);
         // The card is there, still new: they haven't been to see it.
         await expect(page.locator(".story-card .item-new")).toBeVisible();
+        expect(await wordsTight(page)).toEqual([]);
         await page.waitForTimeout(500);
         await snap(page, info, `story-card-new-${size.name}-${lang}`);
         await openLobby(page);
@@ -175,21 +212,36 @@ test.describe("a phone", () => {
   for (const [name, state, word, stars] of [
     ["the next chapter waits", NEXT, "Ch. 2", "21"],
     ["all of it done", DONE, "Ch. 2", undefined],
-  ] as const)
+  ] as const) {
+    // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
+    // it played nothing is.
+    const marks = state === NEXT ? 1 : 0;
     test(`the card and PLAY: ${name}`, async ({ page }, info) => {
       await lobby(page, state);
       const card = page.locator(".story-card");
       await expect(card.locator("b")).toHaveText(word);
       if (stars) await expect(card.locator("i")).toHaveText(stars);
-      // Chapter 2 opened since the last visit (SEEN: chapter 1).
-      await expect(card.locator(".item-new")).toHaveCount(1);
+      await expect(card.locator(".item-new")).toHaveCount(marks);
       await settle(page);
       await snap(page, info, `story-card-${name.replaceAll(" ", "-")}`);
       await openPlayModes(page);
       await settle(page);
-      await expect(page.locator(".pm-card.is-story .item-new")).toHaveCount(1);
+      await expect(page.locator(".pm-card.is-story .item-new")).toHaveCount(
+        marks,
+      );
       await expectMarksWhole(page, name);
       await snap(page, info, `story-play-${name.replaceAll(" ", "-")}`);
+    });
+  }
+
+  for (const lang of ["zh-Hans", "ja", "ko"])
+    test(`the card's words fit in ${lang}`, async ({ page }, info) => {
+      await lobby(page, UNDERWAY, { lang });
+      await expect(page.locator(".story-card")).toBeVisible();
+      await settle(page);
+      expect(await wordsTight(page)).toEqual([]);
+      await expectMarksWhole(page, `the Lobby ${lang}`);
+      await snap(page, info, `story-card-667x375-${lang}`);
     });
 
   test("a tap on the card opens its chapter's trail, and the mark goes", async ({
@@ -225,9 +277,63 @@ test.describe("a phone", () => {
     await wouldHaveCome(page);
   });
 
-  test("no premiere in a party, and none on a link to a friend", async ({
+  test("the premiere waits for a party to end", async ({ page }) => {
+    // Its code comes slowly, so the party starts while it is being made.
+    let asked = 0;
+    await page.route(/story\/premiere\/premiere\.ts/, async (route) => {
+      asked++;
+      await new Promise((r) => setTimeout(r, 4000));
+      await route.continue();
+    });
+    await lobby(page, BEFORE, { told: {} });
+    await expect.poll(() => asked).toBe(1);
+    await partyOf(page, FRIENDS.slice(0, 1));
+    await wouldHaveCome(page);
+    await page.waitForTimeout(3000);
+    await expect(page.locator(".is-premiere")).toHaveCount(0);
+    await page.evaluate(() => (window as any).__sock.fire("party", null));
+    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("with Reduce motion the film's panels stand still", async ({
     page,
-  }) => {
+  }, info) => {
+    await page.addInitScript(() =>
+      localStorage.setItem("ea-reduce-motion", "on"),
+    );
+    await lobby(page, BEFORE, { told: {} });
+    const film = page.locator(".is-premiere");
+    await expect(film).toBeVisible({ timeout: 30_000 });
+    await expect(film).not.toHaveClass(/is-moving/);
+    for (const n of [1, 2, 3]) {
+      await expect(
+        page.locator(`.sc-page:nth-child(${n}).is-current`),
+      ).toBeVisible();
+      await page.waitForTimeout(700);
+      await snap(page, info, `premiere-still-${n}`);
+    }
+    // It ends on its title by itself.
+    await expect(page.locator(".sp-title")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(film).toHaveCount(0);
+  });
+
+  test("the film moves through its three panels to its title", async ({
+    page,
+  }, info) => {
+    await lobby(page, BEFORE, { told: {} });
+    await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
+    for (const n of [1, 2, 3]) {
+      await expect(
+        page.locator(`.sc-page:nth-child(${n}).is-current`),
+      ).toBeVisible();
+      await page.waitForTimeout(n === 2 ? 2500 : 1300);
+      await snap(page, info, `premiere-moving-${n}`);
+    }
+    await expect(page.locator(".sp-title")).toBeVisible();
+  });
+
+  test("no premiere on a link to a room", async ({ page }) => {
     await page.addInitScript(() =>
       history.replaceState(null, "", "?room=ABCDEF"),
     );

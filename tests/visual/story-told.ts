@@ -39,12 +39,14 @@ export const mainStages = (id: string) =>
   storyChapter(id)!.stages.filter((s) => s.trail === "main").length;
 
 /** What the game has told this player of the story so far (story/intro/
- *  told.ts), kept before the page loads. */
+ *  told.ts), as the first page opens; what it tells after that is kept.
+ *  Call it after skipTour, which says the premiere was seen. */
 export const alreadyTold = (page: Page, told: Record<string, unknown>) =>
   page.addInitScript(
     ({ key, told }) => {
-      if (!localStorage.getItem(key))
-        localStorage.setItem(key, JSON.stringify(told));
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "set");
+      localStorage.setItem(key, JSON.stringify(told));
     },
     { key: `arena-story-told:${ME}`, told },
   );

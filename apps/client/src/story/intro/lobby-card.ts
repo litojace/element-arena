@@ -16,7 +16,11 @@ import type { StoryNow } from "./story-now";
 /** The one short word the card has room for. */
 const word = (now: StoryNow) => {
   if (now.moment === "before") return t("storymap.kicker");
-  if (now.moment === "stage") return t("story.stage.main", { n: now.stage!.n });
+  if (now.moment === "stage")
+    return t("storyintro.card.stage", {
+      chapter: now.chapter.order,
+      n: now.stage!.n,
+    });
   return t("storyintro.card.chapter", { n: now.chapter.order });
 };
 const stars = (now: StoryNow) =>

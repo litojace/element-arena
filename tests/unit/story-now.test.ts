@@ -55,8 +55,10 @@ describe("where a player is in the story", () => {
   });
 
   it("everything cleared: done, on the last chapter", () => {
-    const now = at(storyAfter(mainStages("c1"), mainStages("c2")), 2);
+    const now = at(storyAfter(mainStages("c1"), mainStages("c2")), 0);
     expect(now.moment).toBe("done");
+    // Played on another phone: this one was never at the map.
+    expect(now.isNew).toBe(false);
     expect(now.chapter.id).toBe("c2");
     expect(now.stage).toBeUndefined();
   });

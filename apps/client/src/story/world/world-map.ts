@@ -2,7 +2,7 @@
  * The story mode's world map, a screen of its own over the Lobby, as
  * Raids and the Spire are (screens/raid-hall.ts; owner, 10 Dec 2026): the
  * burst of rays in the story's colour (--mode-story), the masthead with a
- * red Back, Map | Notebook. Opened from PLAY's Story tile (lobby/menu.ts)
+ * red Back, Map | Notebook. Opened from PLAY's story card (lobby/menu.ts)
  * and, later, the Plaza's Trailhead.
  *
  * Nothing opens it while story screens are off (story-flag.ts): the

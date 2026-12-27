@@ -218,6 +218,15 @@
   :root[data-ui="poster"] .pm-cards.has-story .is-story .pm-name {
     font-size: 20px;
   }
+  /* The longest chip ("4 jugadores") keeps off the narrower card's edge. */
+  :root[data-ui="poster"]
+    .pm-cards.has-story
+    .pm-card:not(.is-story)
+    .pm-tags
+    i {
+    padding-inline: 4px;
+    letter-spacing: 0;
+  }
   /* Five cards: a PvP card keeps its first tag; its line says the rest. */
   :root[data-ui="poster"]
     .pm-cards.has-story

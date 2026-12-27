@@ -109,6 +109,7 @@ export function storyNow(
       won: stages.reduce((n, s) => n + starCount(s.stars), 0),
       of: stages.length * STAGE_STARS,
     },
-    isNew: newestOpen(state, catalog) > visited,
+    // Nothing is new to one who has played it all, on another phone say.
+    isNew: moment !== "done" && newestOpen(state, catalog) > visited,
   };
 }

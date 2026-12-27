@@ -4,6 +4,7 @@ import type { storyintro } from "./en";
 
 const lines: Lines<typeof storyintro> = {
   "storyintro.card.chapter": "第{n}章",
+  "storyintro.card.stage": "第{n}关",
   "storyintro.card.at": "第{n}章 · 第{stage}关",
   "storyintro.card.stars": "{won}/{of} 颗星",
   "storyintro.card.invite": "外面好像有个音跑调了。",
