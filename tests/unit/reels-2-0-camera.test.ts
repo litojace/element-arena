@@ -51,5 +51,5 @@ it("leaves the first it keeps room to swing, where a stretch asks for it", () =>
     return (1 - inPicture(me, still, camera).x) * wide;
   };
   expect(room()).toBeLessThan(100);
-  expect(room(135)).toBeGreaterThanOrEqual(135);
+  expect(room(135)).toBeCloseTo(135);
 });
