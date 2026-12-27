@@ -247,7 +247,7 @@ export function director({
     "moves" in look
       ? new MoveCamera(look.moves, look.enters)
       : "match" in look
-        ? new MatchCamera(look.ball, look.match)
+        ? new MatchCamera(look.ball, look.match, look.bots)
         : null;
 
   /** Measured once, before any zoom: measured while the zoom moves it is a

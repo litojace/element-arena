@@ -74,6 +74,7 @@ export type PlazaScene = {
     | {
         ball: Place[];
         match: MatchMove[];
+        bots?: Place[][];
         watchedFrom: Place;
       }
     | { follow: Place; watchedFrom: Place }

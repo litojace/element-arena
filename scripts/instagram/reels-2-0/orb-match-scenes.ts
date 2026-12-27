@@ -8,7 +8,13 @@ import { readFileSync } from "node:fs";
 import type { MatchMove } from "./match-camera";
 import type { MatchState, PlazaScene } from "./plaza-scene";
 
-const found = (seed: number): { open: MatchState; ball: [number, number][] } =>
+const found = (
+  seed: number,
+): {
+  open: MatchState;
+  ball: [number, number][];
+  bots?: [number, number][][];
+} =>
   JSON.parse(
     readFileSync(
       new URL(`./orb-matches/seed-${seed}.json`, import.meta.url),
@@ -21,7 +27,7 @@ const real = (
   seconds: number,
   match: MatchMove[],
 ): PlazaScene => {
-  const { open, ball } = found(seed);
+  const { open, ball, bots } = found(seed);
   return {
     seconds,
     warm: 2,
@@ -32,12 +38,29 @@ const real = (
     teamRings: true,
     match: open,
     // (Whoever watches stands left of the pitch, off the picture.)
-    look: { ball, match, watchedFrom: [2280, 900] },
+    look: { ball, bots, match, watchedFrom: [2280, 900] },
     people: [],
   };
 };
 
 export const ORB_MATCH_SCENES: Record<string, PlazaScene> = {
+  // 0:0 (owner, 27 Dec: "cho bắt đầu 0-0 đi rồi đá phát cuối vô 1-0 là ok").
+  // Tidefin has every chance, and Voltkit scores the match's first goal.
+  "match-400884": real(400884, 19.2, [
+    { at: 0, top: 560 },
+    { at: 2.3 },
+    // Up at the top on the left: a little more room, or the score is on them.
+    { at: 9.7, top: 573 },
+    // ...and there till the long ball is well on its way.
+    { at: 11, top: 573, x: 2130 },
+    { at: 12.15, top: 573, x: 2290 },
+    { at: 12.9 },
+    // Voltkit and Tidefin wrestle for it: nearer (14.5 to 16.8).
+    { at: 14.3, most: 1.3 },
+    { at: 16.6, most: 1.05 },
+    // The net, and Voltkit whole as the four walk back (the game's own).
+    { at: 17.6, most: 0.95, x: 2438 },
+  ]),
   // 2:2. Voltkit misses twice, has two saved, and Tidefin wins it 3.3 s
   // after the last save.
   "match-101976": real(101976, 21.6, [

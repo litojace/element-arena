@@ -23,8 +23,13 @@ const SEES = { back: 0.15, ahead: 0.75 };
 const ROOM = 105;
 /** Moves are blurred over about this long either way (s). */
 const SOFT = { x: 0.36, zoom: 0.5 };
-/** No further past either goal than its net. */
-const ENDS = [1925, 2635];
+/** Whoever is this near the ball, now or in a moment, is whole in the picture
+ * too, with this much room beside them (px). */
+const NEAR = 165;
+const BODY = 62;
+/** No further past either goal than its net, and past the left one so far
+ * that the score (words.ts) stands beside its goal line, not on it. */
+const ENDS = [1878, 2640];
 /** The pitch's upper touchline is just inside the picture. */
 const TOP = 596;
 
@@ -33,13 +38,15 @@ export class MatchCamera {
     /** Where the ball is, 30 a second from the film's first frame. */
     private ball: Place[],
     private moves: MatchMove[],
+    /** Where the four are, as often. */
+    private bots: Place[][] = [],
   ) {}
   /** What the page shows across at zoom 1 (Plaza px): PART of it. */
   static shown = (viewW: number) => (viewW * PART.width) / PAGE.width;
 
   private want(t: number, shown: number) {
     const move = this.moves.filter((m) => m.at <= t).at(-1) ?? {},
-      { least = 0.8, most = 1.06, top = TOP, x } = move as MatchMove,
+      { least = 0.84, most = 1.06, top = TOP, x } = move as MatchMove,
       at = (s: number) =>
         this.ball[
           Math.max(0, Math.min(this.ball.length - 1, Math.round(s * FPS)))
@@ -50,7 +57,18 @@ export class MatchCamera {
       lo = Math.min(lo, at(s));
       hi = Math.max(hi, at(s));
     }
-    const zoom = Math.max(least, Math.min(most, shown / (hi - lo + 2 * ROOM)));
+    lo -= ROOM;
+    hi += ROOM;
+    for (const s of [t, t + SEES.ahead]) {
+      const f = Math.max(0, Math.round(s * FPS)),
+        ball = this.ball[Math.min(this.ball.length - 1, f)];
+      for (const bot of this.bots[Math.min(this.bots.length - 1, f)] ?? [])
+        if (Math.hypot(bot[0] - ball[0], bot[1] - ball[1]) < NEAR) {
+          lo = Math.min(lo, bot[0] - BODY);
+          hi = Math.max(hi, bot[0] + BODY);
+        }
+    }
+    const zoom = Math.max(least, Math.min(most, shown / (hi - lo)));
     return { x: x ?? (lo + hi) / 2, zoom, top };
   }
   private blurred(t: number, shown: number, key: "x" | "zoom" | "top") {

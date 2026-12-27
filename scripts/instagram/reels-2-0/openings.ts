@@ -49,6 +49,14 @@ export const OPENINGS: Record<string, Opening> = {
     colour: token("--pz-act"),
   },
   // A real match, from its first frame: a shot in the air.
+  "orb-first": {
+    film: "match-400884",
+    name: "Orb Ball",
+    line: ["Blue vs. red."],
+    // From the shot in the air down to where the ball goes.
+    focus: [620, 1290],
+    colour: token("--pz-act"),
+  },
   "orb-match": {
     film: "match-101976",
     name: "Orb Ball",
