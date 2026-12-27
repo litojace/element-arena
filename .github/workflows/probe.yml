@@ -1,0 +1,30 @@
+# Throwaway, on this branch alone: what CI's own Chromium makes of chapter 4's
+# Keeper art and of the comic pages with new layouts. Never merged.
+name: Chapter 4 probe
+on:
+  push:
+    branches: [claude/story-ch4-probe]
+permissions:
+  contents: read
+concurrency:
+  group: ch4-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/ci-playwright-install.sh
+      - run: bash probe.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe
+          path: zz-out
+          retention-days: 3

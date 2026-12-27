@@ -17,7 +17,7 @@ const WIDTHS = [0.98, 1.02];
  * times as wide, as when a font comes in late (comic-fit.ts). The current
  * page is placed at once; whatever is measured after it is its own width.
  */
-const placeAt = (page: Page, width: number) =>
+export const placeAt = (page: Page, width: number) =>
   page.evaluate((width) => {
     const pens = CanvasRenderingContext2D.prototype;
     const measureText = pens.measureText;
