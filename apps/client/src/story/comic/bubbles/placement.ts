@@ -24,7 +24,7 @@ import {
   type Trial,
   type Way,
 } from "./place-costs";
-import type { Speech } from "./speech";
+import { tailTimeOf, type Speech, type TailTime } from "./speech";
 import { melts } from "./voices";
 
 /** How far one speaker's two bubbles overlap (barely: only its spikes are
@@ -66,7 +66,7 @@ const FINISHED = 6;
 /** Every place on the panel a line could have, the best of each corner. */
 function* freeWays(
   speech: Speech,
-  hasTail: boolean,
+  tailTime: TailTime,
   map: PanelMap,
 ): Sliced<readonly Way[]> {
   const { unit } = speech;
@@ -76,7 +76,7 @@ function* freeWays(
     const edge = EDGE * unit;
     const add = (x: number, y: number) => {
       const body = { x, y, a, b };
-      const cost = aloneCost(body, fit, speech, hasTail, map) + fit.cost;
+      const cost = aloneCost(body, fit, speech, tailTime, map) + fit.cost;
       ways.push({ body, fit, cost });
     };
     for (let x = a + edge; x <= map.width - a - edge; x += ACROSS * unit) {
@@ -89,7 +89,7 @@ function* freeWays(
   ways.sort((p, q) => p.cost - q.cost);
   const near = differing(
     ways,
-    hasTail ? 120 : 280,
+    tailTime === "settled" ? 120 : 280,
     ({ body, fit }) =>
       (Math.round(body.x / 14) * 1000 + Math.round(body.y / 8)) * 10 +
       fit.words.lines.length,
@@ -201,7 +201,7 @@ function jointsTo(
 function carriedWays(
   speech: Speech,
   before: Speech,
-  hasTail: boolean,
+  tailTime: TailTime,
   map: PanelMap,
 ): (from: Way) => Way[] {
   const fits = trialsOf(speech);
@@ -215,7 +215,7 @@ function carriedWays(
       return {
         body,
         fit,
-        cost: aloneCost(body, fit, speech, hasTail, map) + cost,
+        cost: aloneCost(body, fit, speech, tailTime, map) + cost,
       };
     });
   };
@@ -270,11 +270,11 @@ function* searched(
   let starts: Start[] = [{ ways: [], cost: 0 }];
   for (const [i, speech] of speeches.entries()) {
     const carriedOn = !!speeches[i + 1]?.follows;
-    const hasTail = !carriedOn;
+    const tailTime = tailTimeOf(speech, speeches[i + 1]);
     const waysAfter = speech.follows
-      ? carriedWays(speech, speeches[i - 1], hasTail, map)
+      ? carriedWays(speech, speeches[i - 1], tailTime, map)
       : undefined;
-    const free = waysAfter ? [] : yield* freeWays(speech, hasTail, map);
+    const free = waysAfter ? [] : yield* freeWays(speech, tailTime, map);
     const next: Start[] = [];
     const most = mostFromOne(starts.length, carriedOn, width);
     for (const start of starts) {

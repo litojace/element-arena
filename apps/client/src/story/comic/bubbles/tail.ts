@@ -7,7 +7,7 @@
 import type { FaceSpot } from "../cast/guest";
 import type { PanelEdge } from "../comic-types";
 import { rimAt, spanAt, type Oval, type Point } from "./oval";
-import type { TailCurve } from "./outline";
+import { BEND_HALF, type TailCurve } from "./outline";
 import type { Figure, PanelMap } from "./panel-map";
 
 /** Px at 12 px letters: clear room between the tip and the speaker, */
@@ -156,10 +156,13 @@ function tailAt(
   return { root, bend, tip, half: half * unit * slim, clear };
 }
 
-/** How far a point is from a figure's head, px (0: on it). */
-export function toHead(p: Point, { head }: Figure) {
+/** How far a point is from a figure's head, px (0: on it), */
+export const toHead = (p: Point, { head }: Figure) => toNearest(p, head);
+/** and from its thinnest part up there: an antenna, an ear's tip. */
+export const toRim = (p: Point, { rim }: Figure) => toNearest(p, rim);
+function toNearest(p: Point, points: readonly Point[]) {
   let least = Infinity;
-  for (const h of head)
+  for (const h of points)
     least = Math.min(least, (h.x - p.x) ** 2 + (h.y - p.y) ** 2);
   return Math.sqrt(least);
 }
@@ -194,14 +197,19 @@ export function tailsCross(one: TailCurve, other: TailCurve) {
   });
 }
 
-/** Points along a tail's middle, from its root to its tip. */
-export function alongTail({ root, bend, tip }: TailCurve, count = 8): Point[] {
+/** Points along a tail's middle, from its root to its tip, and how far its
+ *  edges are to each side there (as outline.ts, tailPath, draws them). */
+export function alongTail(
+  { root, bend, tip, half }: TailCurve,
+  count = 8,
+): (Point & { half: number })[] {
   return Array.from({ length: count }, (_, i) => {
     const t = (i + 1) / count,
       u = 1 - t;
     return {
       x: u * u * root.x + 2 * u * t * bend.x + t * t * tip.x,
       y: u * u * root.y + 2 * u * t * bend.y + t * t * tip.y,
+      half: (u * u + 2 * u * t * BEND_HALF) * half,
     };
   });
 }
