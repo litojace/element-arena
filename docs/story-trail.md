@@ -148,7 +148,8 @@ chapter:
   `trail-<c>-<layer>-before`; a layer without one is the same all along.
 - The game loads only the pictures it shows. The first time the player
   comes back after the win it loads both, and the new ones fade in over a
-  second once the stars are in (`trail-turning.ts`). With Reduce motion they
+  second once the stars are in (`trail-turning.ts`). What only the new
+  ones have (chapter 5's rainbow) fades in under the old ones first. With Reduce motion they
   are simply there.
 
 In the Gardens' dark picture the moon lights the houses and the road, and
