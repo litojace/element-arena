@@ -5,10 +5,13 @@
  * back.
  *
  *   npx tsx scripts/loading-art/references.ts            # all of them
- *   npx tsx scripts/loading-art/references.ts skins      # or: bosses
+ *   npx tsx scripts/loading-art/references.ts skins      # or: welcome, bosses
+ *   npx tsx scripts/loading-art/references.ts skins tidefin-hon-viet ...
  *
  * - skins: every Legendary and Mythical skin the scenes in
  *   apps/client/src/loading-art.ts use, to docs/loading-art-references/.
+ * - welcome: the champions in the title and sign-up pictures, in the look
+ *   they start with, to the same folder.
  * - bosses: the seven raid bosses, calm, to docs/raid-splash-references/.
  *   They need the visual harness served:
  *   VISUAL_PORT=4291 npx vite --config tests/visual/vite.config.ts
@@ -28,6 +31,15 @@ const SKINS_OUT = "docs/loading-art-references";
 const BOSSES_OUT = "docs/raid-splash-references";
 /** Clear of the art's crests, wings and halos (art units). */
 const FRAME = "-8 -38 216 224";
+/** Who is in public/assets/welcome's pictures. */
+const WELCOME: CharacterId[] = [
+  "terradon",
+  "pyranda",
+  "shadopus",
+  "voltkit",
+  "tidefin",
+  "mossloth",
+];
 const VIEWS: Facing[] = ["down", "left", "up"];
 /** Plain and pale, so ChatGPT takes nothing of it for the creature. */
 const PAPER = "#e9edf0";
@@ -45,24 +57,27 @@ function sceneSkins(): [skin: string, champion: CharacterId][] {
 }
 
 /** One view, its gradient ids its own: the views share a page. */
-function view(champion: CharacterId, skin: string, dir: Facing) {
+function view(champion: CharacterId, skin: string | undefined, dir: Facing) {
   const own = `${dir}-`;
-  return creatureSvg(champion, dir, undefined, FRAME, "normal", { skin })
+  const look = skin ? { skin } : undefined;
+  return creatureSvg(champion, dir, undefined, FRAME, "normal", look)
     .replace(/\bid="/g, `id="${own}`)
     .replace(/url\(#/g, `url(#${own}`)
     .replace(/href="#/g, `href="#${own}`)
     .replace(/<ellipse class="fighter-shadow"[^>]*>/, "");
 }
 
-async function drawSkins() {
+/** Each look (no skin: the one the champion starts with) in its three views. */
+async function drawLooks(looks: [champion: CharacterId, skin?: string][]) {
   mkdirSync(SKINS_OUT, { recursive: true });
   await withPage({ width: 1920, height: 664 }, async (page) => {
-    for (const [skin, champion] of sceneSkins()) {
+    for (const [champion, skin] of looks) {
+      const out = `${SKINS_OUT}/${skin ?? champion}.png`;
       await page.setContent(
         `<style>body{margin:0;display:flex;background:${PAPER}}svg{width:640px;height:664px;display:block}</style>${VIEWS.map((dir) => view(champion, skin, dir)).join("")}`,
       );
-      await page.screenshot({ path: `${SKINS_OUT}/${skin}.png` });
-      console.log(`${SKINS_OUT}/${skin}.png`);
+      await page.screenshot({ path: out });
+      console.log(out);
     }
   });
 }
@@ -89,6 +104,13 @@ function drawBosses() {
   }
 }
 
-const only = process.argv[2];
-if (only !== "bosses") await drawSkins();
-if (only !== "skins") drawBosses();
+const [only, ...names] = process.argv.slice(2);
+if (!only || only === "skins")
+  await drawLooks(
+    sceneSkins()
+      .filter(([skin]) => !names.length || names.includes(skin))
+      .map(([skin, champion]) => [champion, skin]),
+  );
+if (!only || only === "welcome")
+  await drawLooks(WELCOME.map((champion) => [champion]));
+if (!only || only === "bosses") drawBosses();

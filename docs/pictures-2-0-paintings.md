@@ -1,4 +1,11 @@
-# The 13 loading paintings of TussleTails 2.0: what to paste in ChatGPT
+# The paintings of TussleTails 2.0: what to paste in ChatGPT
+
+**To paint now (26 Dec): three.** `ffa-ember-forge`, `title-plaza-mischief`
+and `signup-pair`, which holds two small sign-up pictures to cut apart. The
+other loading scenes below are written, but their references are from 23 Dec,
+before the refitted costumes: draw those again first.
+
+Until a painting is made, today's picture stays.
 
 The 13 loading scenes the game shows today, painted again with the 2.0
 bodies. Same scenes, same skins, same composition: only the creatures change. Nothing here goes live before 2.0 does.
@@ -9,24 +16,22 @@ less cute than their references, ask again.
 The 7 raid splashes stay as they are: each already shows its 2.0 boss (same
 creature, marks and colors).
 
-**Wait before making more than one:** ten champions are getting new resting
-arms, so their references will be drawn again. `rest-picnic` can be tried
-first.
-
 ## The ready folders
 
 One folder per painting: the pictures to attach, numbered, and `prompt.txt`
 (the style block and the scene's words in one text). Made from this page by:
 
 ```bash
-python3 scripts/loading-art/paintings-package.py <folder>
+python3 scripts/loading-art/paintings-package.py <folder>                 # all
+python3 scripts/loading-art/paintings-package.py <folder> ffa-ember-forge # some
 ```
 
 The references are drawn by the game from the 2.0 bodies. After a champion's
 drawing changes, make them again:
 
 ```bash
-npx tsx scripts/loading-art/references.ts skins
+npx tsx scripts/loading-art/references.ts skins     # or only the skins named
+npx tsx scripts/loading-art/references.ts welcome   # the welcome pictures' six
 python3 scripts/loading-art/shrink-references.py
 ```
 
@@ -46,6 +51,11 @@ python3 scripts/loading-art/shrink-references.py
 
 `python3 scripts/import-loading-art.py <folder> --check`, then without
 `--check`. Look at each on the curtain at 667 x 375 (`localStorage["ea-next-art"] = "<scene id>"`).
+
+The welcome pictures: a session cuts them out and saves them at today's sizes
+(`public/assets/welcome`: the title 1200 x 800, Terradon 600 x 400, the friends
+560 x 700), Terradon's paws and the friends' feet on the lines
+`themes/poster/onboarding.css` stands them on. Voltkit's stays.
 
 ## Style block: loading scenes
 
@@ -131,17 +141,24 @@ Attach: cindrake-stars-stripes, wombolder-sky-pirates, tidefin-hon-viet, duskvei
 
 ```text
 A four-way free-for-all in a dark forge: stone floor with glowing round
-grates, stone blocks, furnace arches in the back wall. Far left: Cindrake, a
-red baby dragon with a tall flame on its head, brown horns, racing goggles, a
-black vest and a flame on its tail, raises a paw; its spell is a spinning
-pillar of golden fire right of the middle. Left of the middle: Wombolder, a
-green wombat with a yellow sailor hat, a navy coat, a mossy boulder on its
-back and an anchor, scoots low through a puff of dust. Middle: Tidefin, a pink
-axolotl with frilly gills, a straw cone hat, a blue tunic and a lit pink lotus
-lantern in its paw, surfs a small wave. Upper right, floating: Duskveil, a
-tiny black hooded spirit with a curled hood tip, two small horns, round
-glowing red eyes and a red lantern, sends three small pink wisps across the
-top. The fire lights everyone warmly from the right.
+grates, stone blocks, furnace arches in the back wall.
+Far left: Cindrake, a red baby dragon with a crest of flames, brown horns, a
+black headband with orange goggles, a black racing jacket with flames along
+its hem, a black-and-white checkered scarf and a flame on its tail tip. It
+raises one paw and waves its small checkered flag in the other. Its spell is a
+spinning pillar of golden fire right of the middle.
+Left of the middle: Wombolder, a green wombat in a yellow rain hat with a navy
+band and a navy coat with gold buttons, a mossy gray boulder on its back and a
+small gold anchor at its belt. It scoots low through a puff of dust.
+Middle: Tidefin, a pink axolotl with six frilly gills, a wide woven cone hat,
+a collar of lotus petals, a blue tunic with gold scales and a pink fin sword
+on its back. It holds out a small bowl with a lit pink lotus and surfs a small
+wave.
+Upper right, floating: Duskveil, a round black-armored spirit with two big
+curved horns lined in red light, a curled tip on its helmet and a dark round
+face with two glowing red eyes and a tiny smile; a small lantern hangs from
+its hook. It sends three small pink wisps across the top.
+The fire lights everyone warmly from the right.
 ```
 
 ### ffa-shifting-ruins
@@ -299,6 +316,95 @@ small leaf shield beside it; and Glacelle, a blue ice sprite with peach-pink
 ears and fin-like wings, no feet and a pointed tail tip, a cap of snow with
 small ice crystals and an icicle collar, floats next to it. Two heroes after a
 long day, golden light on their edges.
+```
+
+## Style block: welcome pictures
+
+```text
+Repaint the attached pictures of today for my mobile game TussleTails, a game
+of cute elemental creatures. Keep each one's pose, joke, mood and drawing
+style. Replace the creatures named below with their NEW design, shown in the
+other attached pictures (each shows one creature from the front, the side and
+the back on a plain background).
+
+The creatures, most important:
+- CUTE FIRST: soft, round and huggable, a big round head a little over half
+  of the whole height, big glossy eyes, a tiny nose and mouth, pink blush, a
+  small round body, short limbs.
+- Follow the new design exactly: head shape, ears, eyes, markings, colors and
+  what each one wears. Take only the place, size and action from today's
+  picture. Do not add, remove or restyle any piece.
+- Two arms, two feet and one tail at most, unless the reference shows
+  otherwise.
+
+The picture:
+- The style of today's picture: a clean sticker cartoon, a bold dark brown
+  outline of even width, flat bright color with one soft shade and small
+  highlights, light from above.
+- Transparent background (PNG). No sky, no paper, no frame, no white edge
+  round the figures. Every ear, leaf, tail and spark is whole, clear of the
+  picture's edges.
+- Landscape, 1536 x 1024.
+- No words, letters, logos or watermarks, except where the scene asks.
+- Original creatures only, unlike any other game, film or brand.
+
+The scene:
+```
+
+## Welcome pictures
+
+### title-plaza-mischief
+
+Attach: terradon, tidefin, pyranda, mossloth, shadopus
+
+```text
+Six friends fooling about on a low stone wall with grass, clovers, small
+stones and strings of yellow, blue and pink flags. The wall fills the bottom
+quarter, as wide as the picture.
+Middle: Terradon lies on its belly on the wall like a big sleepy cushion, chin
+on its front paws, half-shut green eyes, unimpressed. A tan tortoise with a
+smooth round head, a sprout with two leaves and one pink flower on top, moss
+pads on its shoulders and a brown tortoise shell with moss, small crystals and
+a mushroom on its back.
+On top of its shell: Shadopus, a purple octopus in a dark blindfold knotted at
+the side, eyes shut in a happy smile, arms up, juggles three round element
+badges: a green leaf, an orange flame, a blue drop.
+Left of the shell: Pyranda, a red panda with tall cream-edged ears, a small
+chestnut pouch on a strap and a striped tail with a flame at its tip, reaches
+up for the badges, mouth open with joy. No earring and no sweat drop.
+Right of the shell: Voltkit, the yellow glider with goggles, cheers exactly as
+in today's picture: do not change it.
+Far right, sitting on the wall: Tidefin, a blue axolotl with six frilly pink
+gills, a navy headband with an orange shell, a navy strap over its chest and a
+pink fin sword on its back, blows a big shiny soap bubble; three smaller
+bubbles float up.
+Far left: Mossloth, a sloth with a cap of moss, flowers and a two-leaf sprout
+on its head and moss on its back, sleeps with its arms over the wall. A small
+"z z z" floats above it: the only letters in the picture.
+```
+
+### signup-pair
+
+Attach: terradon, pyranda, shadopus
+
+```text
+Two separate stickers side by side on one transparent picture, with a wide
+empty gap between them. Nothing crosses the gap: they are cut apart later.
+Left half: Terradon alone, asleep on its belly, seen from the front, chin on
+its two front paws, eyes nearly shut, a tiny smile. A tan tortoise with a
+smooth round head, a sprout with two leaves and one pink flower on top, moss
+pads on its shoulders and a brown tortoise shell with moss, small crystals and
+a mushroom rising behind its head. It lies flat, its paws on one level line.
+No letters.
+Right half: Pyranda and Shadopus huddle close together and look up to the left
+in happy surprise, mouths open. Pyranda, a red panda with tall cream-edged
+ears, a small chestnut pouch on a strap and a striped tail with a flame at its
+tip, stands on the left with both paws at its cheeks. No earring, bell or
+sweat drop. Shadopus, a purple octopus with pink rings on its head, a dark
+blindfold knotted at the side with big pink eyes glowing through it, sits on
+the right, one arm round Pyranda, the others curled in front with pink
+suckers. Three small red surprise marks beside Shadopus's head. Both rest on
+one level line.
 ```
 
 ## When something is off
