@@ -10,11 +10,9 @@ import { COVERED, MATCH, WIDE } from "./plan";
 
 const MODE = token("--mode-ffa");
 
-/** The wordmark `height` px high, with its hard shadow. Its picture's own box
- * cuts the plate's lower corner, so it may draw past it. */
+/** The wordmark `height` px high, with its hard shadow. */
 const wordmark = (height: number, shadow: string) =>
-  `<style>[data-keep="wordmark"] svg { overflow:visible; }</style>
-   <div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(${shadow} 0 ${INK}99)">${WORDMARK}</div>`;
+  `<div data-keep="wordmark" style="height:${height}px;width:${(height * 640) / 380}px;filter:drop-shadow(${shadow} 0 ${INK}99)">${WORDMARK}</div>`;
 
 /** The panel and the match's picture, WIDE in size. */
 const stage = (log: MatchLog) =>

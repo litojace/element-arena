@@ -46,3 +46,10 @@ parts started together fight over its port.
 
 For another match, add a take: its match, its stretch, the names, the seats the
 upright window looks at (`opensOn`) and the big line.
+
+## The shared wordmark
+
+`scripts/app-store/wordmark.svg` cut the lower left corner of its "CREATURE
+BATTLES" plate flat, at its own box, in every Reel and App Store picture that
+draws it. The file itself now says `overflow:visible`, so the corner is whole
+everywhere and no layout moves (`tests/unit/wordmark-plate.test.ts`).

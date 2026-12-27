@@ -196,7 +196,10 @@ wordmark keeps its own Barlow tagline), the game's colour
 tokens (`scripts/app-store/tokens.ts`) and its own art (the champions and
 pets through `figures.ts`, skins, the raid splash paintings). The App Store rounds the corners, so nothing that matters sits
 in them. The wordmark is `scripts/app-store/wordmark.svg` (owner, 8 Dec):
-swap that file to change it.
+swap that file to change it. Its turned "CREATURE BATTLES" plate reaches about 9
+units below its 640 × 380 box, so the file's own `overflow:visible` lets it
+draw there: keep that, put the file inline (an `<img>` cuts it), and leave
+that much room below it.
 
 The iPad set is the game's own iPad layout, not the phone's shots scaled
 up: the browser is the iPad app's web view (iPadOS says it is a Mac with
