@@ -5,7 +5,11 @@ import {
   ownCut,
   squareOn,
 } from "../../scripts/site-clips/skin-clips";
-import { thumbCut } from "../../scripts/site-clips/thumb-cut";
+import {
+  sceneOf,
+  standing,
+  thumbCut,
+} from "../../scripts/site-clips/thumb-cut";
 
 // The recorder's stage at 1280x800 (scripts/site-clips/skins.spec.ts), and
 // its canvas, 55 px wider on each side.
@@ -52,6 +56,21 @@ describe("the website's skin thumbnails", () => {
     for (const c of CLIPS.filter((c) => c.cut && c.section !== "collections")) {
       const own = squareOn(BOXES.stage, ownCut(c)).width;
       expect(side(c.name), c.name).toBeLessThanOrEqual(own * 0.66 + 1e-6);
+    }
+  });
+});
+
+describe("the website's skin loops", () => {
+  // Nova Vanguard's victory grew wider than its picture, and its blades'
+  // tips were cut (26 Dec).
+  it("hold the whole of their look's own victory", () => {
+    for (const c of CLIPS.filter((c) => c.item)) {
+      const picture = squareOn(BOXES.stage, cutOf(c)),
+        { x, unit } = standing(BOXES, c, true),
+        half = sceneOf(c).half * SHOP_PREVIEW.scale * unit;
+      expect(half, c.name).toBeGreaterThan(0);
+      expect(x - half, c.name).toBeGreaterThanOrEqual(picture.x);
+      expect(x + half, c.name).toBeLessThanOrEqual(picture.x + picture.width);
     }
   });
 });
