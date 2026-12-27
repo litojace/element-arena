@@ -15,9 +15,10 @@ and warnings are the server's, and none of its files changed.
 ## The joke that pays off
 
 Once both are beaten, Fizz opens its eyes, dives into Crackle's outlet and
-clicks in. Both light up once, Crackle puts up with it, and they doze off
-plugged together (`finale.ts`, two seconds). The results picture shows them so.
-With Reduce motion they are plugged in at once.
+clicks in. Both light up once and Crackle puts up with it, until Fizz's weight
+tips them over and they doze off on their side, still plugged together
+(`finale.ts`, two seconds). The results picture shows them so, low enough to
+be whole on a phone. With Reduce motion they lie plugged in at once.
 
 ## Their marks, for the comics
 

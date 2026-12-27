@@ -42,7 +42,24 @@ const limp = (q: TwinPose) => clamp(q.droop) * clamp(q.gray);
 
 /** Which arm Fizz waves, and how high. */
 const WAVES = { way: -1, up: 1.3, bend: 0.12 };
+/** How a cord hangs: as the pose has it, held to something, or on the floor. */
 export function bendOf(
+  stage: Pick<TwinStage, "q" | "twin" | "yaw">,
+  pre: Pre,
+  limb: Limb,
+  j: number,
+): Bend {
+  const hangs = hanging(stage, pre, limb, j),
+    lies = stage.q.trails ?? 0;
+  if (!lies) return hangs;
+  const laid = lying(stage.q, pre, limb, hangs.root);
+  return {
+    root: hangs.root,
+    rot: hangs.rot + within(laid.rot - hangs.rot) * lies,
+    bend: hangs.bend + within(laid.bend - hangs.bend) * lies,
+  };
+}
+function hanging(
   { q, twin, yaw }: Pick<TwinStage, "q" | "twin" | "yaw">,
   pre: Pre,
   { reach, way }: Limb,
@@ -80,29 +97,66 @@ const within = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
  * An arm whose copper end stays where the twins hold things (TWIN_HOLD),
  * however the body bobs: its shoulder stays on the bell, its elbow gives.
  */
-function holding(q: TwinPose, pre: Pre, root: Pt, way: 1 | -1): Bend {
+const holding = (q: TwinPose, pre: Pre, root: Pt, way: 1 | -1) =>
+  // The pose's heights are up, the bell's down.
+  reaching(q, pre, { reach: "arm", way }, root, {
+    x: way * TWIN_HOLD.x - q.dx,
+    y: TWIN_HOLD.y + q.dy,
+  });
+
+/** On its side: how far out its cords' ends lie, from its upper cord down. */
+const LAID = {
+  floor: 33,
+  out: { arm: { upper: 62, lower: 84 }, leg: { upper: 72, lower: 92 } },
+};
+/** A cord of a twin on its side: from the hem it drapes to the floor. */
+function lying(q: TwinPose, pre: Pre, limb: Limb, root: Pt): Bend {
+  // Out of its bell, and which of its two sides is up.
+  const out = Math.sign(-Math.sin(q.roll)),
+    upper = limb.way * Math.sin(q.roll) < 0;
+  return reaching(
+    q,
+    pre,
+    limb,
+    root,
+    {
+      x: out * LAID.out[limb.reach][upper ? "upper" : "lower"],
+      y: LAID.floor,
+    },
+    out > 0 ? -1 : 1,
+  );
+}
+
+/**
+ * How a cord turns and bends for its end to be at `to`, from the bell's
+ * middle on the screen. `over`: which side of the way there its elbow is on.
+ */
+function reaching(
+  q: TwinPose,
+  pre: Pre,
+  { reach, way }: Limb,
+  root: Pt,
+  to: Pt,
+  over: 1 | -1 = way,
+): Bend {
   const sized = ({ x, y }: Pt): Pt => ({
       x: x * way * q.squash,
       y: y / q.squash,
     }),
-    joint = jointAt(pre, "arm"),
-    tip = tipAt(pre, "arm"),
+    joint = jointAt(pre, reach),
+    tip = tipAt(pre, reach),
     upper = sized(joint),
     fore = sized({ x: tip.x - joint.x, y: tip.y - joint.y }),
-    // The pose's heights are up, the bell's down; and the bell is turned.
-    held = turned(
-      { x: way * TWIN_HOLD.x - q.dx, y: TWIN_HOLD.y + q.dy },
-      -q.roll,
-    ),
-    to = { x: held.x - root.x, y: held.y - root.y },
+    // The bell is turned.
+    end = turned(to, -q.roll),
+    go = { x: end.x - root.x, y: end.y - root.y },
     [a, b] = [Math.hypot(upper.x, upper.y), Math.hypot(fore.x, fore.y)],
-    far = clamp(Math.hypot(to.x, to.y), Math.abs(a - b) + 0.5, a + b - 0.5),
-    // The elbow hangs below the line from its shoulder to its hand.
+    far = clamp(Math.hypot(go.x, go.y), Math.abs(a - b) + 0.5, a + b - 0.5),
     lift = Math.acos(clamp((a * a + far * far - b * b) / (2 * a * far), -1, 1)),
-    toward = Math.atan2(to.y, to.x) + way * lift,
+    toward = Math.atan2(go.y, go.x) + over * lift,
     rot = within(toward - Math.atan2(upper.y, upper.x)),
     elbow = { x: Math.cos(toward) * a, y: Math.sin(toward) * a },
-    aim = Math.atan2(to.y - elbow.y, to.x - elbow.x);
+    aim = Math.atan2(go.y - elbow.y, go.x - elbow.x);
   return { root, rot, bend: within(aim - Math.atan2(fore.y, fore.x) - rot) };
 }
 /** Where its joint and its copper end are, from the bell's middle. */

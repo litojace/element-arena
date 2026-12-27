@@ -116,6 +116,15 @@ describe("beaten, the twins fit together", () => {
     );
   });
 
+  it("tips them over, Fizz straight out of the outlet all the way", () => {
+    const rollOf = (twin: 0 | 1, deadAge: number) =>
+      frame(beaten(twin, deadAge)).pose.roll;
+    for (const at of [FINALE.clicks, 1.7, FINALE.lies, 3])
+      expect(rollOf(0, at) - rollOf(1, at), `${at} s`).toBeCloseTo(Math.PI);
+    expect(Math.abs(rollOf(1, FINALE.clicks))).toBeLessThan(0.5);
+    expect(Math.abs(rollOf(1, 3))).toBeGreaterThan(1.2);
+  });
+
   it("is in place at once under Reduce motion, and holds still", () => {
     const early = frame(beaten(0, 0.05, { reduced: true, clock: 2 })),
       late = frame(beaten(0, 5, { reduced: true, clock: 2 }));

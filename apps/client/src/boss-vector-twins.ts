@@ -198,6 +198,8 @@ export interface TwinPose {
   gilt?: boolean;
   /** A redesign's Fizz is in Crackle's outlet. */
   plugged?: boolean;
+  /** How far a redesign's body lies on its side, its cords on the floor (0-1). */
+  trails?: number;
   /** How far a redesign's Fizz has its free arm up, waving (0-1). */
   wave?: number;
 }
