@@ -205,7 +205,7 @@ export const fighters = {
   "fighters.stars.unlockAt": "Unlock at {wins} wins",
   "fighters.stars.max": "Maximum level earned.",
   "fighters.stars.clears": "{have}/{need} clears",
-  "fighters.play.ultimateTitle": "Ultimate (Stage III)",
+  "fighters.play.own": "{slot}: this skin brings its own. Press to watch.",
   "fighters.yourLook": "Your look",
   "fighters.yourLook.title": "Back to the look you wear",
   "fighters.state.equipped": "Equipped",
@@ -337,6 +337,26 @@ export const fighters = {
   "fighters.wardrobe.emptyRaid":
     "Buy pieces in the Shop or earn them from raid bosses.",
   "fighters.wardrobe.empty": "Buy pieces in the Shop to wear them here.",
+
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "Comes with your skin",
+  "fighters.wardrobe.own.note":
+    "Comes with your skin. Pick another and it takes the stage instead.",
+  "fighters.wardrobe.own.instead":
+    "Takes the stage instead of your skin's own {own}.",
+  "fighters.scene.void-own-entrance": "Void-gate entrance",
+  "fighters.scene.void-own-victory": "Greatsword victory",
+  "fighters.scene.goldmend-own-entrance": "Moon-jar entrance",
+  "fighters.scene.goldmend-own-victory": "Golden-plate victory",
+  "fighters.scene.stars-stripes-own-victory": "Star-fireworks victory",
+  "fighters.scene.wa-no-kokoro-own-victory": "Hanabi victory",
+  "fighters.scene.alma-mexicana-own-victory": "Papel-picado victory",
+  "fighters.scene.sky-pirates-own-victory": "Sky-ship victory",
+  "fighters.scene.hua-yun-own-victory": "Silk-dragon victory",
+  "fighters.scene.hon-viet-own-victory": "Water-puppet victory",
+  "fighters.scene.sun-dynasty-own-victory": "Winged-sun victory",
+  "fighters.scene.nova-vanguard-own-victory": "Hero-crest victory",
+  "fighters.scene.arirang-own-victory": "Silk-knot victory",
 
   "fighters.cart.aria.one": "Cart: {n} item, {coins} coins",
   "fighters.cart.aria.other": "Cart: {n} items, {coins} coins",

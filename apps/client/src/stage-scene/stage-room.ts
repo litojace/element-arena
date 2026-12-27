@@ -23,22 +23,30 @@ interface Size {
 /** The screen's edge is met in steps this large, so a stage that slides a
  *  little under a scene doesn't resize its canvas in every frame. */
 const EDGE_STEP = 64;
+/** And this far past it (CSS px) while the Lobby's camera moves the stage. A
+ *  canvas is measured before the stage moves on for the same frame: as the
+ *  camera stepped back, the room it gave so far came down into the screen for
+ *  a frame and cut what is up there. */
+const CAMERA_SPARE = 32;
 
 /**
  * The room a scene needs: what it reaches (`scene`) past what the fighter's
  * canvas holds (`held`), both in the framing's pixels, `unit` CSS px each;
- * no more than the screen shows past that canvas (`shown`, CSS px).
+ * no more than the screen shows past that canvas (`shown`, CSS px), and a
+ * little while the `camera` moves.
  */
 export function roomFor(
   scene: LobbyPad,
   held: LobbyPad,
   unit: number,
   shown: StageRoom,
+  camera = false,
 ): StageRoom {
+  const spare = camera ? CAMERA_SPARE : 0;
   const side = (reach: number, has: number, visible: number) =>
     Math.min(
       Math.ceil(Math.max(0, reach - has) * unit),
-      Math.ceil(visible / EDGE_STEP) * EDGE_STEP,
+      Math.ceil((visible + spare) / EDGE_STEP) * EDGE_STEP,
     );
   return {
     left: side(scene.x, held.x, shown.left),

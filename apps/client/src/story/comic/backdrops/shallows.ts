@@ -100,6 +100,10 @@ const NIGHT_NEAR = nearNight(-1170, 1.25);
 /** Past the moon on the widest panel, too: a recap has its lines there. */
 const NIGHT_PAST_MOON = nearNight(-1505, 1.42);
 
+/** The broken road, a little to the right: room for three on its near end,
+ *  and the idol still whole at the other side. */
+const ROAD_BOX = { x: 110, y: 0, w: FRAME.w, h: FRAME.h } as const;
+
 /** The plaza's pool from its wall, nearer: its far edge across the middle. */
 const POOL_NEAR = { x: -2880, y: -33, w: 9360, h: 2340 } as const;
 /** The landing off to the right, the water open for a boat (after 16). */
@@ -234,10 +238,10 @@ export const SHALLOWS_BACKDROPS = {
   // The road to it, and the ice that mends it (before 10).
   "shallows-road": {
     layers: {
-      far: [{ picture: "shallows-dusk-open" }],
+      far: [{ picture: "shallows-dusk-open", box: ROAD_BOX }],
       mid: [
-        { picture: "shallows-road" },
-        { picture: "shallows-road-ice", at: 1500, over: 700 },
+        { picture: "shallows-road", box: ROAD_BOX },
+        { picture: "shallows-road-ice", box: ROAD_BOX, at: 1500, over: 700 },
       ],
     },
     ground: "painted",

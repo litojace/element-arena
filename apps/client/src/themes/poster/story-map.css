@@ -778,6 +778,7 @@
 /* A small phone held sideways: eight name plates don't fit round the
    Spire, so each region has one line under its art: the chosen one its
    name (the card beside the map counts its stars), the others their
+   stars. The name is set tight, or a long one meets its neighbour's
    stars. */
 @media (max-height: 420px) and (max-width: 900px) {
   :root[data-ui="poster"] .wm-region:not(.is-picked) .wm-name,
@@ -786,6 +787,8 @@
   }
   :root[data-ui="poster"] .wm-region.is-picked .wm-name {
     max-width: none;
+    padding-inline: 4px;
+    letter-spacing: 0;
     white-space: nowrap;
   }
   /* The Plaza's name leaves the finale's the room beside it. */

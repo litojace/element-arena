@@ -85,13 +85,13 @@ const lines: Lines<typeof shop> = {
   "shop.collection.sun-dynasty.skinText":
     "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼ある太陽の勝利演出",
   "shop.collection.wa-no-kokoro.skinText":
-    "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場としだれ花火の勝利演出",
+    "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場、しだれ花火の勝利演出",
   "shop.collection.arirang.skinText":
     "物語の小道具を持った韓服姿、光るノリゲやちょうちん、ポジャギの登場と絹の飾り結びの勝利演出",
   "shop.collection.hua-yun.skinText":
     "物語の小道具を持った中華の装いフルセットの姿、光る中国結びやちょうちん、切り絵の登場と絹の龍の勝利演出",
   "shop.collection.alma-mexicana.skinText":
-    "物語の小道具を持ったメキシコの装いフルセットの姿、光る刺しゅうとパペル・ピカド、マリーゴールドの登場とパペル・ピカドの勝利演出",
+    "物語の小道具を持ったメキシコの装いフルセットの姿、光る刺しゅうとパペルピカド、マリーゴールドの登場とパペルピカドの勝利演出",
   "shop.collection.goldmend.skinText":
     "金で縁どった白い磁器、なぜかもっとかわいく：自分の小物を磁器と金で作り直し。覚醒IIで自分のパーツが天使仕様に、IIIで金が輝く",
 
@@ -1194,6 +1194,17 @@ const lines: Lines<typeof shop> = {
   "shop.title.ascendant": "覚醒者",
   "shop.title.element-master": "属性マスター",
   "shop.title.master-angler": "釣りの達人",
+  "shop.title.first-nibble": "はじめてのアタリ",
+  "shop.title.pond-pal": "池のなかよし",
+  "shop.title.steady-paws": "ブレない肉球",
+  "shop.title.hooked": "釣りにドハマり",
+  "shop.title.big-fish-energy": "大物オーラ",
+  "shop.title.fish-whisperer": "魚とおしゃべり",
+  "shop.title.night-shift": "夜勤アングラー",
+  "shop.title.rare-breed": "レアなやつ",
+  "shop.title.gone-fishing": "釣りに出てます",
+  "shop.title.old-salt": "潮風のベテラン",
+  "shop.title.legend-of-the-pond": "池のレジェンド",
   "shop.title.first-victory": "初勝利",
   "shop.title.seasoned-brawler": "歴戦のファイター",
   "shop.title.arena-legend": "アリーナの伝説",

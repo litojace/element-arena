@@ -63,6 +63,24 @@ export function toast(message: string, kind?: ToastKind, place?: ToastPlace) {
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(hideToast, 4500);
 }
+/**
+ * Where the toast up now stands once it has slid in (window px), for a
+ * picture that has to keep clear of it; null when none is. Its layout box
+ * is read, which its slide doesn't move; it is centred on its left edge
+ * (ui/components.css). Reads layout: once an event, never every frame.
+ */
+export function toastBox() {
+  const el = $("toast");
+  if (!el.classList.contains("show")) return null;
+  const left = el.offsetLeft - el.offsetWidth / 2,
+    top = el.offsetTop;
+  return {
+    left,
+    top,
+    right: left + el.offsetWidth,
+    bottom: top + el.offsetHeight,
+  };
+}
 function hideToast() {
   $("toast").classList.remove("show");
   document.querySelector(".battle-footer")?.classList.remove("has-toast");

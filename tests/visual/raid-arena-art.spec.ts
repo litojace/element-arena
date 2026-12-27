@@ -149,7 +149,9 @@ for (const viewport of [
                 .texture.key,
           ),
         )
-        .toBe("arena-floor-court-classic");
+        // Practice's own court: the marsh, painted without its ponds, so the
+        // key carries a layout mark after the court's name.
+        .toMatch(/^arena-floor-court-tide-pools~/);
       expect(
         await page.evaluate(() =>
           (window as any).__raidArtGame.scene

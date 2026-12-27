@@ -1,4 +1,4 @@
-import { easeOut, hash, mix, span } from "../fx-timing";
+import { easeOut, hash, lerpColor, mix, span } from "../fx-timing";
 import { TAU, type G, type Pt, type Stage } from "../signature/shapes";
 
 /** Goldmend's stuff: glazed porcelain, and the gold that mends it. */
@@ -32,6 +32,10 @@ export const shardOf = (pts: Pt[], dark = 0): Shard => ({
   dark,
 });
 
+/** Every other point of an outline: the shape Low draws. */
+export const everyOther = <T>(pts: T[]): T[] =>
+  pts.filter((_, i) => i % 2 === 0);
+
 /** A shard on its way: moved by `off`, turned, at its size `k`. */
 export function shardPts(p: Shard, off: Pt, turn = 0, k = 1): Pt[] {
   const c = Math.cos(turn) * k,
@@ -45,7 +49,8 @@ export function shardPts(p: Shard, off: Pt, turn = 0, k = 1): Pt[] {
     };
   });
 }
-/** A glazed shard: ink round it, white, shaded away from the light. */
+/** A glazed shard: ink round it (no `line`: none), white, shaded away from the
+ *  light. */
 export function drawShard(
   g: G,
   s: Stage,
@@ -55,10 +60,17 @@ export function drawShard(
   line = 1.5,
 ) {
   const on = pts.map((p) => s.at(p));
-  g.lineStyle(line * 2 * s.u, PORCELAIN.ink).strokePoints(on, true, true);
+  if (line > 0)
+    g.lineStyle(line * 2 * s.u, PORCELAIN.ink).strokePoints(on, true, true);
+  // Low paints it once, in the colour the two layers make.
+  if (plain) {
+    g.fillStyle(
+      lerpColor(PORCELAIN.white, PORCELAIN.shade, Math.min(1, dark)),
+    ).fillPoints(on, true);
+    return;
+  }
   g.fillStyle(PORCELAIN.white).fillPoints(on, true);
   if (dark > 0) g.fillStyle(PORCELAIN.shade, dark).fillPoints(on, true);
-  if (plain) return;
   // The glaze catches the light along its upper left.
   const m = middle(on);
   g.lineStyle(1.2 * s.u, 0xffffff, 0.9).strokePoints(
@@ -67,7 +79,8 @@ export function drawShard(
       .map((p) => ({ x: mix(p.x, m.x, 0.22), y: mix(p.y, m.y, 0.22) })),
   );
 }
-/** Gold runs along the seams, `k` of the way; its light round it at first. */
+/** Gold runs along the seams, `k` of the way; its light round it at first.
+ *  Low draws the gold and its dark edge, not the light. */
 export function goldSeams(
   g: G,
   s: Stage,
@@ -75,6 +88,7 @@ export function goldSeams(
   k: number,
   glow: number,
   tone: GoldTone,
+  plain: boolean,
   wide = 1,
 ) {
   if (k <= 0) return;
@@ -91,10 +105,10 @@ export function goldSeams(
     g.lineStyle(w * wide * s.u, color, a);
     for (const l of run) if (l.length > 1) g.strokePoints(l);
   };
-  if (glow > 0) pass(10, tone.light, 0.4 * glow);
+  if (glow > 0 && !plain) pass(10, tone.light, 0.4 * glow);
   pass(4.6, PORCELAIN.giltDark, 1);
   pass(2.9, PORCELAIN.gilt, 1);
-  pass(1.1, PORCELAIN.spark, 0.9);
+  if (!plain) pass(1.1, PORCELAIN.spark, 0.9);
 }
 
 /** A round thing broken in pieces: radius 1 round (0, 0). */

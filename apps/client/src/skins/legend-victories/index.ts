@@ -11,9 +11,9 @@ import { MAEDEUP } from "./maedeup";
 
 /**
  * The victories Legendary collections bring with their skins, drawn as
- * scenes (docs/signature-effects.md), by collection. They play with the
- * victory the winner wears, so each keeps close to the fighter, and under the
- * winner's own name and health bar: `CEILING` above the floor, in effect
+ * scenes (docs/signature-effects.md), by collection. They play where the
+ * winner wears no victory (own-scene.ts), each close to the fighter and under
+ * the winner's own name and health bar: `CEILING` above the floor, in effect
  * units, whoever wins (tests/unit/legend-victories.test.ts).
  */
 export const LEGEND_VICTORIES = {

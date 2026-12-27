@@ -7,9 +7,11 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
+import { landingOf } from "./ultimate-fx/landing";
 /**
  * Mystowl's kit: telekinesis. Space bends: rings split into cyan and pink
  * edges like light through a lens, motes hang weightless, glyphs burn into
@@ -530,12 +532,12 @@ function psychicHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 16;
+  const fx = fxFor(scene);
   floatMotes(fx, x, y, 6, color, 40);
-  shot(fx.reduced ? 160 : 380, (k) => {
+  shot(fx.reduced ? 160 : 380, (k, x, y) => {
+    const cy = y - 16;
     lensRing(fx, x, cy, 10 + ease(k) * 34, color, 1 - k, 3, 1);
     if (k > 0.2)
       lensRing(fx, x, cy, 6 + ease((k - 0.2) / 0.8) * 22, color, 1 - k, 2, 1);
@@ -1056,18 +1058,6 @@ function poundThud(
 }
 
 // ───────────── Full Moon ─────────────
-/** Where a blink will land: toward the aim, up to its range. */
-const landingOf = (
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-) => {
-  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-};
 /**
  * Wind-up: Astrabun rises into a swelling full moon while the shockwave's
  * real radius is marked where it will crash down.

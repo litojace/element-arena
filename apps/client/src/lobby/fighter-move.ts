@@ -24,14 +24,14 @@ export interface PlayedScene {
   id: string;
   held: HeldMoment;
 }
-/** Every scene a fighter plays in `slot`: the piece it wears, and the one its
+/** Every scene a fighter plays in `slot`: the piece it wears, or the one its
  *  skin brings of its own. */
 export function playedScenes(
   slot: PieceSlot,
   worn?: string | null,
   skin?: string | null,
 ): PlayedScene[] {
-  const own = ownScene(slot, skin),
+  const own = ownScene(slot, skin, worn),
     scenes: PlayedScene[] = [];
   if (worn) scenes.push({ id: worn, held: heldMoment(slot, worn) });
   if (own)
@@ -44,7 +44,16 @@ export function playedScenes(
 
 /**
  * How long a tapped fighter's move plays (ms): long enough for the entrance
- * or victory it brings to leave with its own fade, never cut off mid-scene.
+ * or victory it brings, or its skin's `own` scene, to leave with its own fade,
+ * never cut off mid-scene.
  */
-export const fighterMoveMs = (move: QuipMove, effect?: string | null) =>
-  Math.max(QUIP_MOVE_MS[move], sceneSeconds(effect) * 1000);
+export const fighterMoveMs = (
+  move: QuipMove,
+  effect?: string | null,
+  own?: { length: number },
+) =>
+  Math.max(
+    QUIP_MOVE_MS[move],
+    sceneSeconds(effect) * 1000,
+    (own?.length ?? 0) * 1000,
+  );

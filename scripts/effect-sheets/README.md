@@ -29,6 +29,15 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 - Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
   `MOTION=reduced`, `WORKERS` (default 3).
 
+## What a skin's own scenes cost
+
+```bash
+# ms a frame that four Mythicals arriving, then winning, at once add, against
+# main served at OLD_URL (in its checkout: VISUAL_PORT=4180 npx vite --config
+# tests/visual/vite.config.ts). It needs the machine to itself.
+GRAPHICS=low OLD_URL=http://localhost:4180 $RUN scene-cost.spec --workers=1
+```
+
 ## Auras
 
 ```bash

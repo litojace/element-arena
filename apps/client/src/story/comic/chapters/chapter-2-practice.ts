@@ -6,12 +6,16 @@ import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2, ORDER_ON_CHEST } from "./chapter-2";
 
-/** Everybody slides over all three gaps, one behind the other. */
+/** Everybody slides over all three gaps, one behind the other, from `from`
+ *  on the near end to `to` on the far one. */
 const SLIDE = { at: 2700, ms: 1900 } as const;
-const sliding = (from: number, after: number) => ({
-  begins: { x: from },
+const sliding = (from: number, to: number, after: number) => ({
+  begins: { x: from - to },
   legs: [{ at: SLIDE.at + after, ms: SLIDE.ms, to: { x: 0 } }],
 });
+
+/** Where they stop, at its far end. */
+const ROAD_END = { tidefin: 66.4, you: 77.4, glacelle: 88.9 } as const;
 
 /** On our stomachs on the wall, from behind. */
 const ON_THE_WALL: ComicActor[] = (
@@ -71,9 +75,10 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          // (The idol's crown stays under the narrator's words.)
+          // (The idol's crown stays under the narrator's words; and nobody
+          // is cut while they stand at the near end.)
           from: { x: 4, y: 2.5, zoom: 1.08 },
-          to: { x: -4, y: 2.5, zoom: 1.08 },
+          to: { x: 1, y: 2.5, zoom: 1.08 },
           ms: 5000,
         },
         actors: [
@@ -84,8 +89,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "focus",
             moods: [{ at: 2300, mood: "happy" }],
             beats: [{ at: 1000, pose: "skill1" }],
-            ...sliding(-71, 0),
-            spot: { x: 93.5, bottom: ROW.road, height: 34 },
+            ...sliding(28.3, ROAD_END.glacelle, 0),
+            spot: { x: ROAD_END.glacelle, bottom: ROW.road, height: 34 },
           },
           {
             // Round once, on the way.
@@ -99,8 +104,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
               { at: SLIDE.at + 1200, facing: "up" },
               { at: SLIDE.at + 1450, facing: "right" },
             ],
-            ...sliding(-70, 200),
-            spot: { x: 82, bottom: ROW.road, height: 31 },
+            ...sliding(19.4, ROAD_END.you, 200),
+            spot: { x: ROAD_END.you, bottom: ROW.road, height: 31 },
           },
           {
             // It meant to do that.
@@ -110,14 +115,14 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
             mood: "normal",
             moods: [{ at: SLIDE.at + 400, mood: "happy" }],
             has: ORDER_ON_CHEST,
-            ...sliding(-68, 400),
-            spot: { x: 71, bottom: ROW.road, height: 33 },
+            ...sliding(10.8, ROAD_END.tidefin, 400),
+            spot: { x: ROAD_END.tidefin, bottom: ROW.road, height: 33 },
           },
         ],
         sounds: [
           {
             text: "krik",
-            x: 34,
+            x: 39,
             bottom: 32,
             tilt: -6,
             size: "soft",

@@ -274,9 +274,10 @@ export const NIGHT: ComicPage[] = [
           { at: 1900, cue: "cork" },
         ],
         camera: {
-          // (The idol ends up right of the narrator's words.)
+          // (The idol ends up right of the narrator's words, its second eye
+          // whole in the shot or whole outside it.)
           from: { x: 11, y: -2, zoom: 1.23 },
-          to: { x: 16.5, y: -5, zoom: 1.35 },
+          to: { x: 17.5, y: -5, zoom: 1.35 },
           ms: 1700,
         },
         actors: [

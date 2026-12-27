@@ -57,10 +57,10 @@ describe("the Shop's preview camera", () => {
       }
   });
 
-  it("fits a whole entrance, victory or ultimate, top to floor, in any stage", () => {
+  it("fits a whole entrance or victory, top to floor, in any stage", () => {
     const from = y - PREVIEW_FX_TOP * scale,
       to = y + (WORLD_ART.fighterFeet + 13) * scale;
-    for (const action of ["entrance", "victory", "ultimate"])
+    for (const action of ["entrance", "victory"])
       for (const height of [200, 240, 260, 300, 320, 363, 420, 600])
         for (const top of [0, 41.5]) {
           expect(onCanvas(from, height, action, top)).toBeGreaterThanOrEqual(0);

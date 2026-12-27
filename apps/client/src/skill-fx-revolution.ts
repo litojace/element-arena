@@ -11,6 +11,7 @@ import {
   type Shot,
 } from "./fx-kits";
 import { burstReach, flareReach, noteFlare } from "./ultimate-fx/flare-reach";
+import { landingOf } from "./ultimate-fx/landing";
 /**
  * The skill revolution's moves (docs/skill-revolution.md), wave A: River
  * Dash and the court-wide Riptide Wave (Tidefin), Ball Lightning's zaps and
@@ -970,9 +971,7 @@ function flareWindup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
+    { x: tx, y: ty } = landingOf(a, x, y, angle, aimX, aimY);
   fx.glow(x, y - 30, 20 + k * 30, SUN, 0.4 + k * 0.5);
   // Where it will hang, and how far it will pull.
   fx.floor
@@ -1247,9 +1246,7 @@ function gardenWindup(
   k: number,
 ) {
   const fx = fxFor(g.scene),
-    d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
-    tx = x + Math.cos(angle) * d,
-    ty = y + Math.sin(angle) * d;
+    { x: tx, y: ty } = landingOf(a, x, y, angle, aimX, aimY);
   fx.floorSolid
     .fillStyle(color, 0.06 + k * 0.12)
     .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);

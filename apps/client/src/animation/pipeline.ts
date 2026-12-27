@@ -26,6 +26,8 @@ export interface FighterVisual {
   inkReach(from: { x: number; y: number }, steps: number): number[];
   /** Its head in this pose, from its root. */
   inkHead(): PosedHead;
+  /** How much of its name and bar its skin's scene lets show (rigs only). */
+  readonly plateSeen?: number;
   trigger(
     state: AnimationState,
     now: number,

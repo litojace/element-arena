@@ -77,10 +77,12 @@ function mount(seat: Seat | null = ALONE) {
     classList: fakeClassList(),
     querySelector: (selector: string) => parts[selector],
   });
-  const stage = mountStageAside(layer as never);
+  const tabs = Object.assign(buttons(), { classList: fakeClassList() }),
+    stage = mountStageAside(layer as never, tabs as never);
   return {
     layer,
     stage,
+    tabs,
     el: { menu: rail, invite },
     /** A tap that starts an effect. */
     play: (id: string, at = AT) => {
@@ -320,5 +322,39 @@ describe("a friend's entrance as they join", () => {
     expect(aside("invite")).toBe(true);
     vi.advanceTimersByTime(20);
     expect(aside("invite")).toBe(false);
+  });
+});
+
+describe("the tabs over the fighter", () => {
+  const away = (tabs: { classList: { contains(name: string): boolean } }) =>
+    tabs.classList.contains("is-tabs-aside");
+
+  it("make way for a scene that needs their room, and come back", () => {
+    const { stage, tabs, play } = mount();
+    play(WIDE);
+    vi.advanceTimersByTime(500);
+    expect(away(tabs)).toBe(false);
+    stage.tabsGo(2.6);
+    vi.advanceTimersByTime(1);
+    expect(away(tabs)).toBe(true);
+    vi.advanceTimersByTime(2580);
+    expect(away(tabs)).toBe(true);
+    vi.advanceTimersByTime(30);
+    expect(away(tabs)).toBe(false);
+  });
+
+  it("are never left hidden: a touch where they are, a screen, the end", () => {
+    const { stage, tabs } = mount();
+    for (const end of [
+      () => tabs.dispatchEvent(touch(333)),
+      () => stage.back(),
+      () => stage.destroy(),
+    ]) {
+      stage.tabsGo(2.6);
+      vi.advanceTimersByTime(1);
+      expect(away(tabs)).toBe(true);
+      end();
+      expect(away(tabs)).toBe(false);
+    }
   });
 });
