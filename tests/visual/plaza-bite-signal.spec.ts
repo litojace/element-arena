@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 import { openPlaza } from "./helpers";
 
@@ -17,33 +17,38 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
     },
     { x: spot.x, y: spot.y },
   );
-  const phase = () =>
-      page.evaluate(() => (window as any).__plaza.fishingMode.phase),
-    /** The most pure white pixels in the Plaza's picture over 0.6 s. */
-    white = () =>
-      page.evaluate(async () => {
-        const cv = [...document.querySelectorAll("canvas")].sort(
-          (a, b) => b.width * b.height - a.width * a.height,
-        )[0];
-        let most = 0;
-        const until = performance.now() + 600;
-        while (performance.now() < until) {
-          await new Promise(requestAnimationFrame);
-          const d = cv
-            .getContext("2d")!
-            .getImageData(0, 0, cv.width, cv.height).data;
-          let n = 0;
-          for (let i = 0; i < d.length; i += 4)
-            if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
-          most = Math.max(most, n);
-        }
-        return most;
-      });
   await page.locator("#pz-interact").click();
   await page.locator("#pz-fish-act").click({ force: true });
-  await expect.poll(phase, { intervals: [50] }).toBe("wait");
-  const waiting = await white();
-  await page.evaluate(() => (window as any).__plazaBiteNow());
-  await expect.poll(phase, { intervals: [20] }).toBe("bite");
-  expect(await white()).toBeGreaterThan(waiting + 300);
+  const waiting = await whitest(page, "wait");
+  expect(await whitest(page, "bite")).toBeGreaterThan(waiting + 300);
 });
+
+/**
+ * The most pure white pixels in the Plaza's picture over the first frames of
+ * `phase`; "bite" makes the fish bite. Counted in frames from the bite itself,
+ * in one step: the sign stands for the bite's window (PLAZA_FISHING.windowMs),
+ * and a slow runner that asked for the phase first came to look when it was
+ * gone (0 white pixels on CI, 27 Dec).
+ */
+const whitest = (page: Page, phase: "wait" | "bite") =>
+  page.evaluate(async (phase) => {
+    const w = window as any;
+    const cv = [...document.querySelectorAll("canvas")].sort(
+      (a, b) => b.width * b.height - a.width * a.height,
+    )[0];
+    if (phase === "bite") w.__plazaBiteNow();
+    let most = 0;
+    for (let frames = 0; frames < 8;) {
+      await new Promise(requestAnimationFrame);
+      if (w.__plaza.fishingMode.phase !== phase) continue;
+      frames++;
+      const d = cv
+        .getContext("2d")!
+        .getImageData(0, 0, cv.width, cv.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4)
+        if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
+      most = Math.max(most, n);
+    }
+    return most;
+  }, phase);
