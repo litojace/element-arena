@@ -30,8 +30,8 @@ What does tell them apart in a real fight:
 | 12 to 15 | One ultimate, then another, one at a time; the last picture is it melting into light | The usual ending: worn down to its last bit before the film |
 
 To build: a cue for where the copies stand (`boss.ts`; the spots are the game's own seven, by its seed),
-and a party with Voltkit in it. Not in the approved boss films together: Voltkit was in both, so the
-other three are new faces.
+and a party with Voltkit in it (Voltkit is
+in Tidelotl's film too; the other three can be faces neither boss film has).
 
 ## Storm Twins: beat one, and its bestie brings it back
 
@@ -48,7 +48,8 @@ Seven seconds is long in a Reel. Either the first one falls in the opening's win
 once, honestly, at a new shot. Nothing is sped up.
 
 To build: `health` for a boss that is two (`boss.ts` refuses it today), each with its own share; the big
-move that takes both is Wombolder's Landslide or Astrabun's Full Moon, whichever reaches 170 units apart.
+move that takes both is Wombolder's Landslide or Astrabun's Full Moon, whichever reaches
+both. Cragmuff's film ends on one of these two champions' teams already, so look for a third first.
 
 ## For both
 
