@@ -2387,6 +2387,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     act.dataset.kind = b.kind;
     within(act, "b").textContent = b.label;
     act.disabled = b.kind === "busy";
+    // Held, it sounds as the reel, not as a button tapped at each let-go.
+    act.toggleAttribute("data-own-sound", b.kind === "fight");
     need("pz-fish-hint").textContent = fishing.hint();
     need("pz-fish-hint").dataset.kind = fishing.phase;
     const caught = Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
@@ -6151,6 +6153,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
+      options.fishing?.observe(options.onScreen() ? fishing.moment() : null);
       // On the dock: face the water, where the line goes. Every frame: you
       // are drawn from the body as stepped (showBody), which still faces the
       // way it last walked.
@@ -6493,6 +6496,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       notes.close();
       catchCard.clear();
       fishing.reset();
+      options.fishing?.quiet();
       socket.off("plaza-pair-ask", onPairAsk);
       socket.off("plaza-pair", onPair);
       socket.off("plaza-pair-no", onPairNo);

@@ -14,9 +14,9 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.heldTitle": "끝까지",
   "story.ch3.boat.title": "아직 기다리는 중",
   "story.ch3.before.hum":
-    "일곱 키퍼가 울림을 지켜요. 모든 것에 깔려 있는 노래예요.",
+    "일곱 키퍼가 울림을 지켜요. 울림은 모든 것 밑에 흐르는 노래예요.",
   "story.ch3.before.count":
-    "지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았어요. 다섯이 남았어요.",
+    "그런데 지금은 어긋나 있어요. 키퍼 둘이 자기 음을 되찾았고, 이제 다섯 남았어요.",
   "story.ch3.previously":
     "지난 이야기: 바닷물이 돌아왔어요. 옛날에 한 정원사가 울림을 고쳤대요.",
   "story.ch3.before.rowed":
@@ -34,7 +34,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.row.witnesses": "저는 Shadopus예요. 팔은 여덟, 목격자는 없음.",
   "story.ch3.row.game":
     "분신들이 놀재요. 모두 얼굴을 바꿔 놓을 테니, 각자 자기를 찾아보래요.",
-  "story.ch3.gardener.stay": "제 불빛 안에 있어요. 여기선 다들 길을 잃거든요.",
+  "story.ch3.gardener.stay":
+    "제 불빛에서 벗어나지 마요. 여기선 다들 길을 잃거든요.",
   "story.ch3.gardener.evenTheMaze": "미로도 길을 잃어요.",
   "story.ch3.gardener.ask":
     "실례해요. 혹시 그 정원사예요? 오래전에 울림을 고친?",
@@ -85,7 +86,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.hands":
     "Inkpurr의 어둠 속에 너무 오래 살아서 손까지 자랐어요.",
   "story.ch3.gate.doesntAsk": "게다가 “무서웠어요?” 하고 묻지도 않죠.",
-  "story.ch3.gate.lantern": "밝은 칸에 서 있어요. 랜턴은 제가 들게요.",
+  "story.ch3.gate.lantern": "밝은 칸만 밟아요. 랜턴은 제가 들게요.",
   "story.ch3.gate.didntRun": "끝까지 들고 있었어요. “왁”도 안 했어요.",
   "story.ch3.gate.proud": "봤어요. 눈이란 눈은 다 뜨고요.",
   "story.ch3.gate.darkFirst":
@@ -93,7 +94,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gate.bringMyLight": "그럼 제 불빛을 가져가요. 제가 앞장설게요.",
   "story.ch3.shadow.runny": "울림이 이상해지더니, 내 가장자리가 번졌어.",
   "story.ch3.shadow.spareMe":
-    "그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇인지 잊어버렸어.",
+    "그래서 예비용 나를 만들었어. 또 만들었어. 그러다 몇이나 되는지 까먹었어.",
   "story.ch3.shadow.lightsOut":
     "아무도 못 보게 불을 껐어. 그랬더니 나도 내가 안 보였어.",
   "story.ch3.shadow.whatMakes":
@@ -107,7 +108,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.keepLooking": "그럼 계속 찾아요. 배는 제가 맡을게요.",
   "story.ch3.yawn.thereYouAre": "…아. 거기 있었군요.",
   "story.ch3.kicker": "3장",
-  "story.ch3.title": "그림자 있는 하나",
+  "story.ch3.title": "그림자 있는 고양이",
   "story.ch3.copy": "분신",
   "story.ch3.opening.waiting": "…기다리는 중이에요. 봐요. 기다리죠?",
   "story.ch3.opening.lightsOut": "불을 끄면—",
@@ -175,11 +176,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.noNeedToHide": "우린 이제 안 숨어도 돼.",
   "story.ch3.shadow.meNow": "고마워, 예비용 나들. 이젠 내가 나로 있을게.",
   "story.ch3.note.mi": "미~",
-  "story.ch3.note.witnesses": "팔 여덟. 랜턴 여덟. 목격자 여러분, 안녕.",
+  "story.ch3.note.witnesses": "팔 여덟. 등불 여덟. 목격자 여러분, 안녕.",
   "story.ch3.note.oneShadow":
-    "랜턴이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
+    "등불이 모두 켜졌어요. 그림자는 누구나 딱 하나씩.",
   "story.ch3.noteBack":
-    "“미”의 키퍼가 자기 음을 되찾았어요. 이제 셋. 넷이 남았어요.",
+    "“미”의 키퍼가 자기 음을 되찾았어요. 이제 셋, 남은 건 넷이에요.",
   "story.ch3.yawn.title": "말하다 말고",
   "story.ch3.yawn.notYet": "…아직은 아니에요.",
   "story.ch3.yawn.bo": "와—",
@@ -190,7 +191,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.keeper.light.fetch": "꺼지기 전에 랜턴을 주워요!",
   "story.keeper.light.carry": "빛을 들고 찾아요. 그림자는 하나뿐이에요.",
   "story.keeper.light.hang": "저기! 때리지 마요. 기둥 옆에 가만히 서요.",
-  "story.keeper.light.stay": "빛 안에 있어요. 그림자 있는 쪽은 때리지 마요.",
+  "story.keeper.light.stay":
+    "빛 밖으로 나가지 마요. 그림자 있는 쪽은 때리지 마요.",
   "story.keeper.light.back": "다시 빛 안으로!",
   "story.ch3.twin.duskveil": "왁. …어, 저네요.",
   "story.ch3.twin.shadopus": "팔 여덟, 팔 열여섯. 목격자는 없음.",
@@ -226,7 +228,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.sofar.c3.two":
     "더 잘 숨는 무언가가 있어요. 그리고 Mystowl은 뭔가 더 알고 있어요.",
   // Its stages, in a briefing's first line (story/stage-label.ts).
-  "story.name.c3-t8": "그림자 있는 하나",
+  "story.name.c3-t8": "그림자 있는 고양이",
   "story.name.c3-s1": "등불지기",
   "story.name.c3-s2": "두고 간 것",
 };

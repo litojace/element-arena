@@ -473,21 +473,7 @@ it("renders all Emberwing appearance effects", () => {
   expect(emit).not.toHaveBeenCalled();
   // It is all drawn, over the greeting (signature/feather-lantern.ts).
   expect(drawCollectionEntrance(g, "firefall", 0, 0, 1, 0.6)).toBe(true);
-  expect(
-    drawCollectionVictory(
-      g,
-      g,
-      emit,
-      () => false,
-      "feather-fall",
-      0,
-      0,
-      1,
-      1,
-      0.016,
-      false,
-    ),
-  ).toBe(true);
+  expect(drawCollectionVictory(g, "feather-fall", 0, 0, 1, 1)).toBe(true);
 });
 
 describe("Emberwing movement and long encounters", () => {
