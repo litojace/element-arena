@@ -96,8 +96,7 @@ import {
 } from "./battle-state";
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
 import { pushCamera } from "./camera-push";
-import { PredictedDraw } from "./predicted-draw";
-import { EndSlides } from "./end-slide";
+import { DrawnPlaces } from "./drawn-places";
 import {
   ARENA_BACKGROUND,
   arenaClock,
@@ -208,7 +207,6 @@ import * as blocks from "./court-blocks";
 import * as events from "./scene-events";
 import {
   audio,
-  remoteFrames,
   timeline,
   shotTimeline,
   impacts,
@@ -898,7 +896,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const next = newestStep(pending, owedSteps);
     if (next) {
       predict(local, next.input, state.time + next.tick / RULES.tick);
-      this.selfDraw.step(local.x, local.y, this.inputClock.stepDue);
+      this.places.self.step(local.x, local.y, this.inputClock.stepDue);
     }
   }
   actions = { skill: -1, dash: false, jump: false, basic: false };
@@ -1033,7 +1031,9 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       )
     );
   }
-  positions = new Map<string, { x: number; y: number }>();
+  /** Where everyone is drawn, their pushes slid (drawn-places.ts). */
+  readonly places = new DrawnPlaces();
+  readonly positions = this.places.at;
   labels = new Map<string, HTMLElement>();
   constructor() {
     super("arena");
@@ -1162,77 +1162,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   animationLive = false;
   private needsHydration = true;
   private followCamera = new FollowCamera();
-  /** Your own fighter drawn between its prediction steps (battle/predicted-draw.ts). */
-  private selfDraw = new PredictedDraw(1000 / RULES.tick);
-  /** Your next step comes in pushed by a hit: draw the push as a shove. */
-  shoveSelf(dx: number, dy: number) {
-    this.selfDraw.shove(dx, dy);
-  }
-  /** The bodies knocked away by the blow that ended the round (end-slide.ts). */
-  private endSlides = new EndSlides();
-  /** A round ended, or began: `pushes`, whom its last hits knocked away. */
-  endPushes(next: Snapshot, pushes?: ReadonlyMap<string, unknown>) {
-    this.endSlides.clear();
-    for (const p of next.players) {
-      const slides = pushes?.has(p.id) || remoteFrames.pending(p.id),
-        drawn = slides && this.positions.get(p.id);
-      if (drawn) this.endSlides.begin(p.id, drawn, p);
-    }
-  }
-  /** How far a pushed fighter's body has slid, for what rides on it. */
-  slidBy(id: string) {
-    return state?.phase === "playing"
-      ? remoteFrames.slid(id)
-      : this.endSlides.slid(id);
-  }
-  /** What `slidBy` reads once its body is where a new hit struck, at `spot`. */
-  slidAt(id: string, spot: { x: number; y: number }) {
-    return state?.phase === "playing"
-      ? remoteFrames.slidAt(id, spot)
-      : this.endSlides.slidAt(id, spot);
-  }
-  /** Is a push of this fighter being drawn now? */
-  beingPushed(id: string) {
-    return state?.phase === "playing"
-      ? remoteFrames.sliding(id)
-      : this.endSlides.sliding(id);
-  }
-  /** Moves a fighter to where this frame draws it (`positions`). */
-  private place(
-    p: Fighter,
-    stopped: boolean,
-    delta: number,
-    sampledAt: number,
-  ) {
-    const live = state!.phase === "playing";
-    let pos = this.positions.get(p.id);
-    if (!live) pos = this.endSlides.drawn(p.id, p, this.feelClock);
-    else if (!pos) pos = { x: p.x, y: p.y };
-    const interpolated =
-      p.id !== myId && live ? remoteFrames.sample(p.id, sampledAt) : undefined;
-    const predicted =
-      p === local && live ? this.selfDraw.sample(sampledAt) : undefined;
-    if (stopped || !live) {
-      // Hit-stop: hold everyone in place for a few frames. Out of play:
-      // where the snapshot has them, or sliding there.
-    } else if (interpolated) {
-      pos.x = interpolated.x;
-      pos.y = interpolated.y;
-      p.angle = interpolated.angle;
-    } else if (predicted) {
-      pos.x = predicted.x;
-      pos.y = predicted.y;
-    } else {
-      const factor = 1 - Math.exp(-delta / 30);
-      pos.x += (p.x - pos.x) * factor;
-      pos.y += (p.y - pos.y) * factor;
-    }
-    this.positions.set(p.id, pos);
-    if (p.id === myId && live) {
-      drawnSelf.push({ t: sampledAt, x: pos.x, y: pos.y });
-      if (drawnSelf.length > 150) drawnSelf.splice(0, 30);
-    }
-  }
   /** The way each fighter was last drawn: a pushed one keeps it. */
   private drawnAngle = new Map<string, number>();
   private raidCamera = new RaidCamera();
@@ -2664,13 +2593,19 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     const sampledAt = performance.now();
     // Out of play (a new round, the results), your fighter is drawn where
     // it is, and its first step in play starts from there.
-    if (state.phase !== "playing" || !local) this.selfDraw.reset();
+    if (state.phase !== "playing" || !local) this.places.self.reset();
     // Marks of fighters no longer drawn (gone, or a new match) are dropped.
     this.statusFades.prune(_time - 3000);
     this.mossRing.prune(_time - 3000);
     // Everyone first: a line to another fighter ends where that one is now.
     for (const p of state.players)
-      this.place(p.id === myId && local ? local : p, stopped, delta, sampledAt);
+      this.places.place(
+        p.id === myId && local ? local : p,
+        stopped,
+        delta,
+        sampledAt,
+        this.feelClock,
+      );
     for (const serverPlayer of state.players) {
       const p = serverPlayer.id === myId && local ? local : serverPlayer,
         pos = this.positions.get(p.id)!;
@@ -2727,7 +2662,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
-      const pushed = this.beingPushed(p.id),
+      const pushed = this.places.beingPushed(p.id),
         speed = live ? Math.hypot(p.vx, p.vy) : 0;
       const pose = {
         hp: p.hp,
