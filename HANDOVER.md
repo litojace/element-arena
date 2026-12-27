@@ -1,4 +1,4 @@
-# Signature effects: hand-over (26 Dec 2026, 7:50 PM PT)
+# Signature effects: hand-over (26 Dec 2026, 11:45 PM PT)
 
 For whoever takes this over. The coordinator of account 2 decides what is next;
 account 1's merges, from heads named on issue #320. This session never merges.
@@ -10,12 +10,13 @@ The rules for drawing are in `docs/signature-effects.md` and
 #1859 the Legendary skins' entrances and grander victories, #1866 the Shop's tiles, #1871 a skin's
 motif once per ultimate. Nothing of ours is waiting there.
 
-## Waiting for a turn on main
+## In main
 
-#1878 (the clean-up) first, #1879 (the pets, stacked on it) right after, as merge commits. One full run on #1879
-is green and covers both (52037730795). They are named on #320 (8111118962) and wait for main's own red, #1911.
-Once #1879 is in, open the small test PR from `claude/pet-stage-clock` (`9e8b75689`, FAST lane): `pet-stage-room.spec.ts`
-stops its clock through the shared `pauseClock`.
+#1878 (the clean-up, `48076ae91`) and #1879 (the pets, `db1941996`), merged 26 Dec about 11:35 PM PT. A small test mend
+follows them: #1925, `claude/pet-stage-clock`, FAST lane, `pet-stage-room.spec.ts` stops its clock through the
+shared `pauseClock`.
+
+They reach 2.0 when it takes main; three files then conflict:
 
 | Branch, head                             | What                                                                                                                             | When 2.0 then takes main                                                                                                                                                                                                                  |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
