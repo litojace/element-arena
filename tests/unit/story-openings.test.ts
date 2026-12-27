@@ -57,6 +57,25 @@ describe("a stage's own opening", () => {
     expect(openingDue("c3-t1", "duskveil")).toBeUndefined();
   });
 
+  it("says the twin line before the line your reply answers", () => {
+    const own = STAGE_OPENINGS["c2-t1"]!;
+    const due = openingDue("c2-t1", "tidefin")!;
+    expect(own.reply).toBeDefined();
+    expect(due.reply).toBe(own.reply);
+    expect(due.lines).toEqual([
+      ...own.lines.slice(0, -1),
+      TWIN_LINES["c2-t1"],
+      own.lines.at(-1),
+    ]);
+  });
+
+  it("says the twin line alone where the stage has no opening of its own", () => {
+    expect(openingDue("c2-t4", "glacelle")!.lines).toEqual([
+      TWIN_LINES["c2-t4"],
+    ]);
+    expect(openingDue("c2-t4", "voltkit")).toBeUndefined();
+  });
+
   it("gives a twin line only where that champion can be met", () => {
     for (const [id, twin] of Object.entries(TWIN_LINES)) {
       const stage = storyStage(id)!.stage;
