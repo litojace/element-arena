@@ -318,8 +318,12 @@ export async function openWardrobe(page: Page) {
  * renderer came a moment later was handed back while it loaded, and the
  * test measured it mid-load (#1420). `court: false` is for a test that
  * holds the renderer back on purpose: it gets the battle's screen alone.
+ * `courtWithin` is how long the court may take (ms), for a heavy arena.
  */
-export async function pushUntilBattle(page: Page, { court = true } = {}) {
+export async function pushUntilBattle(
+  page: Page,
+  { court = true, courtWithin = 60_000 } = {},
+) {
   await expect
     .poll(
       () =>
@@ -345,7 +349,7 @@ export async function pushUntilBattle(page: Page, { court = true } = {}) {
                 ? "the renderer is up, its court not yet shown"
                 : "no renderer yet";
           }),
-        { timeout: 60_000, intervals: [200] },
+        { timeout: courtWithin, intervals: [200] },
       )
       .toBe("the court shows");
   // A few more frames so the floor and fighters settle.
