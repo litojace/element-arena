@@ -42,7 +42,10 @@ page reads wrong in the picture, the picture decides, not this table.
   - Mossloth and Terradon have no idea what they once did. Calm and sleepy.
   - Lumiwick hides worry behind its laugh until `ch6.landing`.
   - Nothing hints at Fawnfare before `c8.reveal`.
-- **No figure, bubble or word moves.**
+- **No figure, bubble or word moves.** A comic sizes a figure by its outline,
+  so a face that changes the outline moves its bubbles. "dizzy" does (the stars
+  over the head count): where it goes or comes, compare the page before and
+  after.
 - Wombolder's normal brows are thick and flat and read as stern: use gentle or
   listening for its kind lines, and determined only when it is truly resolved.
 - "happy" shuts the eyes (^^). Someone who looks at a friend, or speaks a kind
