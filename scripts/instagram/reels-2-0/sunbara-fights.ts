@@ -1,5 +1,5 @@
 /**
- * Sunbara's three moves for Reel 6, played to a script (script.ts). It looks
+ * Sunbara's four moves for Reel 6, played to a script (script.ts). It looks
  * after its friends: a spring for one who is nearly out, a flash of light for
  * whoever crowds it, sunlight for one who then wins the fight.
  */
@@ -7,6 +7,7 @@ import { ULT_SLOT } from "../../../packages/shared/src/index";
 import { openedEarly, type Fight } from "./scripted";
 
 /** Slots of the moves cast here (characters.ts). */
+const YUZU_TOSS = 0;
 const WARM_SPRING = 1;
 const DAYBREAK = 2;
 const BURROW_RUSH = 0;
@@ -125,6 +126,58 @@ export const SUNBARA_FIGHTS: Record<string, Fight> = {
           { at: 1.3, look: [728, 556] },
           { at: 1.75, strike: "me" },
           { at: 1.9, strike: null },
+        ],
+      },
+    ],
+  },
+  // One zaps it, and zaps it again. It takes the yuzu off its head and throws
+  // it: the other one is out, and it feels better itself. The next one in line
+  // has seen enough.
+  "sunbara-yuzu": {
+    on: { arena: "tide-pools" },
+    seconds: 5,
+    // Between two of the pools' bubblings.
+    warm: 150,
+    blow: 1.97,
+    path: [
+      [0, 800, 433, 440],
+      [5, 800, 433, 440],
+    ],
+    actors: [
+      {
+        name: "biscuit",
+        champion: "sunbara",
+        health: 0.5,
+        starts: [800, 365],
+        acts: [
+          { at: -1, look: [800, 800] },
+          { at: 1.8, cast: YUZU_TOSS, aim: "p2" },
+          { at: 2.3, look: [800, 800] },
+          { at: 2.9, jump: true },
+        ],
+      },
+      {
+        name: "zappy_z",
+        champion: "voltkit",
+        side: 1,
+        health: 0.005,
+        falls: true,
+        starts: [690, 700],
+        acts: [
+          { at: -0.1, run: [775, 525] },
+          { at: 1, strike: "me" },
+          { at: 1.35, strike: null },
+        ],
+      },
+      {
+        name: "snowdrop",
+        champion: "glacelle",
+        side: 1,
+        starts: [890, 860],
+        acts: [
+          { at: 0.9, run: [872, 590] },
+          { at: 2.5, look: "p2" },
+          { at: 3.1, run: [960, 850] },
         ],
       },
     ],

@@ -1,5 +1,5 @@
 /**
- * Terradon's three fights (Reel 5), played to a script (script.ts): each one
+ * Terradon's four fights (Reel 5), played to a script (script.ts): each one
  * has its own foes and court, and builds up to its move. It is the colour of
  * sand and wood, so none is on a court of either.
  */
@@ -8,6 +8,7 @@ import { openedEarly, type Fight } from "./scripted";
 
 const RICOCHET = 0;
 const SHELL_UP = 1;
+const AFTERSHOCK = 2;
 /** Voltkit's and Lumoth's big shots, and Halcyra's. */
 const STATIC_LANCE = 0;
 const WING_DUST = 0;
@@ -138,6 +139,56 @@ export const TERRADON_FIGHTS: Record<string, Fight> = {
           { at: 2.5, look: [860, -300] },
           { at: 3.7, look: "me" },
         ],
+      },
+    ],
+  },
+  // A game of statues. Three sneak up; the ground shakes, and whoever moves is
+  // out. One tiptoes on, one hops, and the third has understood.
+  "terradon-statues": {
+    on: { arena: "crystal-hollow" },
+    seconds: 5,
+    warm: 40,
+    blow: 1.63,
+    path: [
+      [0, 260, 372, 500],
+      [5, 260, 372, 500],
+    ],
+    actors: [
+      {
+        name: "tofu_tank",
+        champion: "terradon",
+        starts: [260, 290],
+        acts: [
+          { at: -1, look: [260, 800] },
+          { at: 1.1, cast: AFTERSHOCK, aim: [260, 800] },
+        ],
+      },
+      {
+        name: "coily",
+        champion: "coilemur",
+        side: 1,
+        starts: [170, 775],
+        acts: [
+          { at: 0.1, run: [175, 425] },
+          { at: 3.1, run: [185, 350] },
+        ],
+      },
+      {
+        name: "mochi_",
+        champion: "astrabun",
+        side: 1,
+        starts: [350, 730],
+        acts: [
+          { at: 0.1, run: [345, 492] },
+          { at: 2.2, jump: true },
+        ],
+      },
+      {
+        name: "tater",
+        champion: "wombolder",
+        side: 1,
+        starts: [260, 790],
+        acts: [{ at: 0.1, run: [260, 555] }],
       },
     ],
   },

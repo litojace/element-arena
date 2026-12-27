@@ -11,8 +11,14 @@ import {
   framesOf,
 } from "../../scripts/instagram/reels-2-0/timing";
 
-/** The seconds a Reel may run, where not 18: seven bosses need more. */
-const LONGEST: Record<string, number> = { "2-raid-bosses": 25 };
+/** The seconds a Reel may run, where not 18: seven bosses need more, and so
+ * does a champion's whole kit. */
+const LONGEST: Record<string, number> = {
+  "2-raid-bosses": 25,
+  "3-pyranda": 22,
+  "5-terradon": 22,
+  "6-sunbara": 22,
+};
 
 describe.each(Object.entries(REELS))("Reel %s", (name, reel) => {
   const cuts = cutsOf(reel);

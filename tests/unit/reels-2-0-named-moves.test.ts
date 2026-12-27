@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "../../packages/shared/src/index";
 import { SKILL_ART_NAMES } from "../../apps/client/src/skill-art";
 import { CHAMPION_REELS } from "../../scripts/instagram/reels-2-0/champion-reels";
 import { movesCast } from "../../scripts/instagram/reels-2-0/named-moves";
@@ -14,9 +15,19 @@ describe.each(Object.entries(CHAMPION_REELS))("Reel %s", (_, reel) => {
   it("names one move in each shot, each with the game's own icon", () => {
     const first = reel.opening ? 1 : 0;
     expect(reel.moves!.map(({ shot }) => shot)).toEqual(
-      [0, 1, 2].map((i) => first + i),
+      [0, 1, 2, 3].map((i) => first + i),
     );
     for (const { move } of reel.moves!) expect(SKILL_ART_NAMES).toContain(move);
+  });
+
+  // The owner, 26 Dec: "bị thiếu skill đúng ko?"
+  it("shows its champion's whole kit: three skills and the ultimate", () => {
+    const { skills } = Object.values(CHARACTERS).find(
+      ({ name }) => name === reel.opening!.name,
+    )!;
+    expect(reel.moves!.map(({ move }) => move).sort()).toEqual(
+      skills.map(({ name }) => name).sort(),
+    );
   });
 
   it("keeps each name up long enough to read, within its shot", () => {

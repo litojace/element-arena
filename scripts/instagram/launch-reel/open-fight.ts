@@ -9,7 +9,7 @@ import { openHub, openLobby } from "../../../tests/visual/helpers";
 import type { Battle, Spot } from "../../app-store/preview/battle-sim";
 import { startBattle, steerCamera } from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
-import { BARE_FIGHT } from "./bare-fight";
+import { bareFight } from "./bare-fight";
 import { OUT } from "./plan";
 
 /** World units a floating word keeps from the picture's sides as it starts. */
@@ -88,6 +88,8 @@ export type Look = {
   liftNames?: number;
   /** Only the art (bare-fight.ts): no names, numbers, rings or marks. */
   bare?: boolean;
+  /** `bare`, but with the numbers of what each hit took and each healing gave. */
+  numbers?: boolean;
   /** false: no ultimates' names either. */
   ultNames?: boolean;
   /** The folder its dumps are in (default this Reel's). */
@@ -116,7 +118,7 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     await steerCamera(
       page,
       patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
-      look.bare ? BARE_FIGHT : {},
+      look.bare ? bareFight(look.numbers) : {},
     );
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);

@@ -1,5 +1,5 @@
 /**
- * The three champion Reels, as data (README.md here): three moves each, one a
+ * The three champion Reels, as data (README.md here): its three skills and its ultimate, one a
  * shot, and a line over each. Every cut and every move's blow falls on a beat.
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
@@ -90,6 +90,12 @@ export const CHAMPION_REELS: Record<string, Reel> = {
         line: { text: "Your shots? Toast.", stays: 1.5 },
       },
       {
+        film: "pyranda-coals",
+        lead: 3,
+        after: 6,
+        line: { text: "The floor is lava.", stays: 1.8 },
+      },
+      {
         film: "pyranda-storm",
         lead: 5,
         after: 7,
@@ -117,6 +123,12 @@ export const CHAMPION_REELS: Record<string, Reel> = {
         line: { text: "Slow? Ha.", stays: 1.7 },
       },
       {
+        film: "terradon-statues",
+        lead: 3,
+        after: 7,
+        line: { text: "Nobody move.", stays: 1.8 },
+      },
+      {
         film: "terradon-shell",
         lead: 7,
         after: 4,
@@ -141,6 +153,12 @@ export const CHAMPION_REELS: Record<string, Reel> = {
         lead: 6.5,
         after: 4.5,
         line: { text: "Rise and shine.", stays: 1.5 },
+      },
+      {
+        film: "sunbara-yuzu",
+        lead: 4,
+        after: 5,
+        line: { text: "Vitamin C!", stays: 1.5 },
       },
       {
         film: "sunbara-sun",

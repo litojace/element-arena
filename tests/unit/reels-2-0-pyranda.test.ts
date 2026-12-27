@@ -1,4 +1,4 @@
-/** Pyranda's three shots tell their stories while they show: each ends on a
+/** Pyranda's four shots tell their stories while they show: each ends on a
  * foe going down to the right move, nobody is struck in the same instant as
  * somebody else, and whoever falls does so in the picture
  * (pyranda-fights.ts, champion-reels.ts). */
@@ -40,6 +40,7 @@ function shown(film: string) {
 describe.each([
   ["pyranda-mortar", [["chestnut-mortar", "p2"]]],
   ["pyranda-curtain", [["ember-lob", "p3"]]],
+  ["pyranda-coals", [["hot-coals", "p2"]]],
   [
     "pyranda-storm",
     [

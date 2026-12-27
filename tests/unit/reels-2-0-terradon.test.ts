@@ -1,4 +1,4 @@
-/** Terradon's three shots tell their stories: each move lands on all three of
+/** Terradon's shots tell their stories: each throw lands on all three of
  * its foes while the shot shows, and throws them to where we still see them
  * (terradon-fights.ts, champion-reels.ts). */
 import { describe, expect, it } from "vitest";
@@ -56,4 +56,19 @@ describe.each([
       }
     }
   });
+});
+
+// The ground shakes, and whoever moves is hit: who stands still never is.
+it("terradon-statues hits the two that move, and never the one that stands", () => {
+  const { from, seconds } = shots.find(
+    ({ film }) => film === "terradon-statues",
+  )!;
+  const { snaps } = play("terradon-statues", 1);
+  const first = SCENES["terradon-statues"].warm + Math.round(from * FPS);
+  const hit = snaps
+    .slice(first, first + Math.round(seconds * FPS))
+    .flatMap((wire) => unpackSnapshot(wire).events)
+    .filter((e) => e.kind === "hit" && e.abilityId === "aftershock")
+    .map((e) => e.target);
+  expect([...new Set(hit)].sort()).toEqual(["p2", "p3"]);
 });

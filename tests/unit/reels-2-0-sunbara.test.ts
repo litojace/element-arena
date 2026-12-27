@@ -1,4 +1,4 @@
-/** Sunbara's three shots tell their stories while they show: the friend it
+/** Sunbara's four shots tell their stories while they show: the friend it
  * looks after ends the fight, or its own light does, and whoever goes down is
  * still in the picture (sunbara-fights.ts, champion-reels.ts). */
 import { describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ const HELD = 1;
 describe.each([
   ["sunbara-spa", "mochi-pound", "p2", "p3"],
   ["sunbara-morning", "daybreak", "me", "p3"],
+  ["sunbara-yuzu", "yuzu-toss", "me", "p2"],
   ["sunbara-sun", "burrow-rush", "p2", "p3"],
 ])("%s", (film, move, by, foe) => {
   const scene = SCENES[film];

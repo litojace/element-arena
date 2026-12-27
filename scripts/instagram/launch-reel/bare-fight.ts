@@ -5,11 +5,17 @@
  */
 import type { Patches } from "../../app-store/preview/battles";
 
-export const BARE_FIGHT: Patches = {
+/** The numbers that a hit or a healing floats up (battle-numbers.ts). */
+const NUMBER = String.raw`/^[−+][\d.,]+$/`;
+
+/** `numbers`: a hit still tells what it took, and a healing what it gave. */
+export const bareFight = (numbers = false): Patches => ({
   "battle-text.ts": [
     [
       "  if (!metrics) {",
-      "  label.setVisible(false);\n  if (!metrics) {",
+      numbers
+        ? `  if (!${NUMBER}.test(text)) label.setVisible(false);\n  if (!metrics) {`
+        : "  label.setVisible(false);\n  if (!metrics) {",
       "a floating word",
     ],
   ],
@@ -36,8 +42,8 @@ export const BARE_FIGHT: Patches = {
     ],
     ["0.8 : 0.55) * shown", "0.8 : 0.55) * 0", "the ring round the feet"],
     [
-      "g.lineStyle(4, teamColor(team), 0.35)",
-      "g.lineStyle(4, teamColor(team), 0)",
+      "if (link) drawTeamLink(",
+      "if (false) drawTeamLink(",
       "the line between two teammates",
     ],
     [
@@ -56,4 +62,4 @@ export const BARE_FIGHT: Patches = {
       "Black Ice's ring under a sliding fighter",
     ],
   ],
-};
+});

@@ -1,5 +1,5 @@
 /**
- * Pyranda's three moves for Reel 3, played to a script (script.ts). It is shy
+ * Pyranda's four moves for Reel 3, played to a script (script.ts). It is shy
  * and would rather be left alone; whoever doesn't leave it alone meets the
  * chestnuts.
  */
@@ -8,6 +8,7 @@ import { openedEarly, type Fight } from "./scripted";
 
 /** Slots of the moves cast here (characters.ts). */
 const CHESTNUT_MORTAR = 0;
+const HOT_COALS = 1;
 const EMBER_CURTAIN = 2;
 
 // Three run at it. It backs away, and its chestnuts walk down the line.
@@ -191,6 +192,56 @@ export const PYRANDA_FIGHTS: Record<string, Fight> = {
           { at: 1.45, strike: "me" },
           { at: 2.9, strike: null },
           { at: 3.75, run: [800, 610] },
+        ],
+      },
+    ],
+  },
+  // Two chase it up the roof. It strews its coals between them: one stands in
+  // them and shoots on, all the same; the other brakes at the edge, watches,
+  // and thinks better of it.
+  "pyranda-coals": {
+    on: { arena: "neon-rooftop" },
+    seconds: 5,
+    // No rail sparks where the picture is.
+    warm: 225,
+    blow: 1.57,
+    path: [
+      [0, 270, 398, 520],
+      [2.9, 270, 398, 520],
+      [3.8, 270, 375, 430],
+    ],
+    actors: [
+      {
+        name: "marron",
+        champion: "pyranda",
+        starts: [270, 420],
+        acts: [
+          { at: 0.2, run: [270, 305] },
+          { at: 1.2, cast: HOT_COALS, aim: [270, 485] },
+          { at: 1.7, look: [270, 900] },
+        ],
+      },
+      {
+        name: "inkling",
+        champion: "shadopus",
+        side: 1,
+        health: 0.12,
+        falls: true,
+        starts: [250, 730],
+        acts: [
+          { at: 0.1, run: [255, 510] },
+          { at: 1.75, strike: "me" },
+        ],
+      },
+      {
+        name: "mochi_",
+        champion: "astrabun",
+        side: 1,
+        starts: [365, 800],
+        acts: [
+          { at: 0.3, run: [364, 606] },
+          { at: 1.7, look: "p2" },
+          { at: 3.1, run: [385, 850] },
         ],
       },
     ],
