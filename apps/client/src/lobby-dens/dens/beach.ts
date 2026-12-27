@@ -42,6 +42,7 @@ import {
   fallback,
   type PaintRect,
 } from "../kit";
+import { ceilingRect } from "../ceilings/geometry";
 
 const STRAW = "#dcb466",
   STRAW_D = "#a77a37",
@@ -428,7 +429,7 @@ export default function beach() {
   return svg(
     `${defs}
 ${bambooWall()}<rect ${WIDE} height="460" class="w" opacity=".24"/>
-<rect ${WIDE} y="${Y0}" height="${48 - Y0}" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/><path d="M${X0} 48H${X1}" ${K} stroke-width="3"/>
+${fallback("ceiling", `<rect ${WIDE} y="${Y0}" height="${48 - Y0}" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/>`)}${paintSlot("ceiling", ceilingRect("beach"))}<path d="M${X0} 48H${X1}" ${K} stroke-width="3"/>
 ${wallShade}${pole(42, 30, [])}
 <rect ${WIDE} y="416" height="44" fill="url(#den-weave)"/><rect ${WIDE} y="416" height="8" fill="${INK}" opacity=".2"/>
 ${pole(402, 16, [120, 560, 1040, 1480])}
