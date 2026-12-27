@@ -6,7 +6,7 @@ import type { Reel } from "./reel";
 import { SPOTS, VIEW } from "./roulette-scenes";
 
 /** The rounds, in beats: each is dealt on one. */
-const ROUNDS = [7, 6, 9, 5];
+const ROUNDS = [8, 8, 11, 5];
 const beats = (n: number) => Math.round(n * beatFrames("pvp"));
 const dealt = ROUNDS.map((_, i) =>
   beats(ROUNDS.slice(0, i + 1).reduce((a, b) => a + b)),
@@ -16,12 +16,12 @@ const perUnit = REEL.height / VIEW.high;
 const YOU = {
   over: Math.round(REEL.width / 2 + (SPOTS.you[0] - VIEW.x) * perUnit),
   top: Math.round(
-    REEL.height / 2 + (SPOTS.you[1] - 74 - VIEW.y) * perUnit - 80,
+    REEL.height / 2 + (SPOTS.you[1] - 64 - VIEW.y) * perUnit - 78,
   ),
 };
 const TOP = 300;
 /** Till here in round 3 the mortar has landed (s). */
-const LANDED = 2.25;
+const LANDED = 2.95;
 
 export const ROULETTE_EDITS: Record<string, Reel> = {
   "roulette-19jan": {
@@ -45,7 +45,7 @@ export const ROULETTE_EDITS: Record<string, Reel> = {
         text: "YOU",
         on: [i, i] as [number, number],
         ...YOU,
-        stays: i === 3 ? 1.6 : 0.8,
+        stays: i === 3 ? 1.6 : 0.75,
       })),
     ],
     end: { colour: token("--el-shadow"), seconds: 2.2 },
