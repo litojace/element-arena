@@ -161,9 +161,11 @@ test("Ascendant Cragmuff stands in eight facings from its own atlas, crest and v
       expect(r.visible).toBe(true);
       // Every image comes from the Ascendant atlas, never the raid's.
       expect(r.textures).toEqual([ATLAS]);
-      expect(r.frames).toContain(`crest_${r.view}`);
-      // chapter 1 already has its magma veins
-      expect(r.frames).toContain(`over_${r.view}_1`);
+      // Chapter 1 already has its magma veins (2.0: they split its crown).
+      for (const worn of CLASSIC
+        ? [`crest_${r.view}`, `over_${r.view}_1`]
+        : [`crown_${r.view}_1`])
+        expect(r.frames).toContain(worn);
       // legs, fleece, veins, horns behind, head, eyes, mouth, horns, crest (+ glows)
       expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 13 : 14);
       expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(

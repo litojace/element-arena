@@ -141,8 +141,9 @@ test("Cragmuff stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing still: legs, fleece, horns behind, head, eyes, mouth, horns in front (+ glows)
-      // (2.0: its shadow, its forelock and its tail are pieces of their own)
-      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 11 : 12);
+      // (2.0: its shadow, its crown, its forelock and its ears are pieces of their own)
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(CLASSIC ? 11 : 13);
+      if (!CLASSIC) expect(r.frames).toContain(`crown_${r.view}_1`);
       expect(r.images).toBeLessThanOrEqual(CLASSIC ? 11 : 22);
       if (r.view <= 2)
         expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
@@ -240,7 +241,7 @@ test("Cragmuff's attacks have their poses: charge, rear-up and stomp, volley, me
     const stagger = await pose("stagger", 3, -20);
     expect(stagger.expr).toBe("dizzy");
     expect(stagger.frames).toContain("gem_open");
-    // phase 3: cracks and crystals in the fleece
+    // phase 3: cracks and crystals in the fleece (2.0: in its crown)
     await page.evaluate(() => {
       const a = (window as any).__combat.arena;
       a.raid.staggerUntil = 0;
@@ -248,7 +249,7 @@ test("Cragmuff's attacks have their poses: charge, rear-up and stomp, volley, me
     });
     await run(page, 2.2);
     const p3 = await pose("phase3");
-    expect(p3.frames.some((f: string) => /^over_\d_3$/.test(f))).toBe(true);
+    expect(p3.frames).toContain(`${CLASSIC ? "over" : "crown"}_${p3.view}_3`);
     // defeat: sat down, crystals dark
     await page.evaluate(() => {
       const a = (window as any).__combat.arena,
