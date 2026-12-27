@@ -50,6 +50,12 @@ export class DrawnPlaces {
       ? remoteFrames.sliding(id)
       : this.endSlides.sliding(id);
   }
+  /** The room's time everyone but you is drawn at (s). */
+  othersTime() {
+    return state!.phase === "playing"
+      ? remoteFrames.lastSampleTime
+      : state!.time;
+  }
   /** Moves a fighter to where this frame draws it (`at`). `clock`: the
    * fight's own, which a hit-stop holds; `sampledAt`: the page's. */
   place(
