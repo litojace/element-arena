@@ -10,9 +10,9 @@ import { COVERED, MATCH, WIDE, turned } from "./plan";
 import { turnedBy } from "./turn";
 
 /** World units high the whole picture may show, closest and widest. */
-const VIEW = { closest: 600, widest: 1100 };
+const VIEW = { closest: 430, widest: 1100 };
 /** Room round the fighters, in world units: names and numbers over them. */
-const ROOM = { side: 90, top: 130, bottom: 80 };
+const ROOM = { side: 75, top: 115, bottom: 60 };
 
 const buttons = turned(COVERED.buttons);
 /** The free part of the match's picture, as shares of it. */
