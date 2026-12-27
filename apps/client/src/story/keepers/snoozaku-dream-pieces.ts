@@ -138,22 +138,26 @@ function moon(ctx: Ctx) {
 const RIM = { rx: ITS_DREAM.mortar.radius - 4, ry: 38 };
 /** How far below its rim the mortar stands on the floor. */
 export const MORTAR_DEEP = 46;
+const FOOT = RIM.rx * 0.74;
+/** The tub's side, narrowing from its rim to its foot. */
+function tubSide(ctx: Ctx) {
+  const { rx, ry } = RIM;
+  ctx.beginPath();
+  ctx.moveTo(-rx, 0);
+  ctx.bezierCurveTo(-rx, 24, -FOOT - 2, 24, -FOOT, MORTAR_DEEP);
+  ctx.ellipse(0, MORTAR_DEEP, FOOT, ry * 0.62, 0, Math.PI, 0, true);
+  ctx.bezierCurveTo(FOOT + 2, 24, rx, 24, rx, 0);
+  ctx.closePath();
+}
 /** Astrabun's mortar, its rim at the piece's centre: a cedar tub on a round foot, roped. */
 function mortarTub(ctx: Ctx) {
   const { rx, ry } = RIM;
-  const foot = rx * 0.74;
   ctx.lineJoin = "round";
   // Its shadow on the floor.
   ctx.fillStyle = "rgba(8,6,28,0.34)";
-  oval(ctx, 5, MORTAR_DEEP + 6, foot + 14, ry * 0.72);
+  oval(ctx, 5, MORTAR_DEEP + 6, FOOT + 14, ry * 0.72);
   ctx.fill();
-  // The tub, narrowing to its foot.
-  ctx.beginPath();
-  ctx.moveTo(-rx, 0);
-  ctx.bezierCurveTo(-rx, 24, -foot - 2, 24, -foot, MORTAR_DEEP);
-  ctx.ellipse(0, MORTAR_DEEP, foot, ry * 0.62, 0, Math.PI, 0, true);
-  ctx.bezierCurveTo(foot + 2, 24, rx, 24, rx, 0);
-  ctx.closePath();
+  tubSide(ctx);
   const wood = ctx.createLinearGradient(-rx, 0, rx, 0);
   wood.addColorStop(0, "#e2ad74");
   wood.addColorStop(0.45, "#c98d55");
@@ -192,6 +196,8 @@ function mortarTub(ctx: Ctx) {
     ctx.stroke();
   }
   ctx.restore();
+  // (Traced again: the grain and the rope left the context their own path.)
+  tubSide(ctx);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.6;
   ctx.stroke();
