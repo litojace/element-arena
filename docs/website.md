@@ -138,6 +138,7 @@ each, picked by eye:
 ```bash
 npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts scripts/site-clips/shop.spec.ts
 python3 apps/site/tools/make-scenes.py   # -> apps/site/img/modes/, img/shop/
+python3 apps/site/tools/make-scenes.py modes   # one kind: plaza, extras, raids, modes
 ```
 
 ### The Shop spotlight
@@ -771,7 +772,8 @@ Skyline Lance beam through Coilemur's Electromagnet lightning, HUD and touch
 controls in view. It is Instagram's whole-screen capture of the duels scene
 (`scripts/instagram/battles.spec.ts`, `SCENE=duels`, the iPhone Pro Max
 held sideways), frame 14 picked by eye from its 37; `make-images.py` reads
-it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
+it as `PHONE_DUEL` (the App Store's calmer duel when it is missing). For 2.0
+it is the website's own duel, frame 10 (`WEBSITE=1 SCENE=duels`).
 
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 

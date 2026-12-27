@@ -9,6 +9,7 @@ import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { openLobby, settle } from "./helpers";
+import { canvasesInMemory } from "./memory-canvases";
 import { shopServer } from "./shop-server";
 
 // Down a page of Entrances or Victories, a piece's rank reads from its
@@ -63,6 +64,9 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
+    // Feather Fall's shadow is 3 levels under what counts as the thing, and
+    // CI's GPU drew it over that (27 Dec 2026).
+    await canvasesInMemory(page);
     await shopServer(page, { owned: ids, raids: { cosmetics: ids } });
     await openLobby(page);
     await page.click('.lobby-rail [data-lobby-action="wardrobe"]');

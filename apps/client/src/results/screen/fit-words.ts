@@ -6,20 +6,30 @@
 import type { EndView } from "../end/view";
 import { WHOLE, type Moved } from "./words-markup";
 
-/** The title and the medals' names, each on its one line: at the largest
- *  size, up to the stylesheet's, at which it fits. */
-function fitNames(words: HTMLElement) {
-  for (const name of Array.from(
-    words.querySelectorAll<HTMLElement>("h2, .rx-moments b"),
-  )) {
-    name.style.fontSize = "";
-    const room = name.clientWidth,
-      wide = name.scrollWidth,
-      size = parseFloat(getComputedStyle(name).fontSize);
-    if (wide > room)
-      name.style.fontSize = `${Math.floor((size * room) / wide)}px`;
+/**
+ * One line at the largest size, up to the stylesheet's, at which it fits. A
+ * browser may round each letter's width, so a line doesn't shrink quite as
+ * its size does: it is measured again until it fits (3 px over on a desktop,
+ * the CI run 52059441633).
+ */
+export function fitLine(line: HTMLElement) {
+  line.style.fontSize = "";
+  const room = line.clientWidth;
+  let size = parseFloat(getComputedStyle(line).fontSize),
+    wide = line.scrollWidth;
+  if (!room) return;
+  while (wide > room && size > 1) {
+    size = Math.min(size - 1, Math.floor((size * room) / wide));
+    line.style.fontSize = `${size}px`;
+    wide = line.scrollWidth;
   }
 }
+
+/** The title and the medals' names, each on its one line. */
+const fitNames = (words: HTMLElement) =>
+  words
+    .querySelectorAll<HTMLElement>("h2, .rx-moments b")
+    .forEach((name) => fitLine(name));
 
 /** The rewards close up when one of them is wider than the room it gets. */
 function fitRewards(words: HTMLElement) {

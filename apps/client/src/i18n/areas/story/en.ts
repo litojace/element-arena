@@ -53,7 +53,7 @@ export const story = {
   "story.rule.turbo": "Skills come back twice as fast.",
   "story.rule.glass": "Every hit hurts 50% more.",
   "story.rule.orbs": "Orbs drop twice as often.",
-  "story.rule.crown": "Hold the centre circle alone to win the round.",
+  "story.rule.crown": "Hold the center circle alone to win the round.",
   "story.rule.random": "Surprise! A random fighter every round.",
   "story.rule.speed": "Everyone runs way faster.",
   "story.rule.giants": "Everyone looks huge. Hits stay the same.",
