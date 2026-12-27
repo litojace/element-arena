@@ -982,6 +982,8 @@
   text-wrap: balance;
   color: var(--paper);
   text-shadow: var(--bare-word-halo);
+  /* (The halo of one word fills the gap to the next.) */
+  word-spacing: 0.1em;
   font: 800 calc(16px * var(--text-scale, 1)) / 1.35 var(--font-body);
   pointer-events: none;
   opacity: 0;
@@ -993,6 +995,7 @@
   bottom: calc(max(10px, var(--safe-bottom, 0px)) + 16px);
   width: 190px;
   text-align: left;
+  word-spacing: normal;
 }
 :root[data-ui="poster"] .wm-wait.is-shown {
   animation: wm-wait-in 240ms ease-out forwards;

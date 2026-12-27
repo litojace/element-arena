@@ -444,10 +444,10 @@ export function openWorldMap(
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
     trailsPainted = Promise.all(
-      cards.map(
-        ({ status }) =>
-          status.kind === "open" &&
-          loadTrailPictures(status.chapter.id, chapterTurned(status.state)),
+      cards.flatMap(({ status }) =>
+        status.kind === "open"
+          ? [loadTrailPictures(status.chapter.id, chapterTurned(status.state))]
+          : [],
       ),
     );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
