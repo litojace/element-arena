@@ -11,7 +11,6 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
     ({ x, y }) => {
       const w = window as any;
       w.__plazaBiteAfter = 600_000;
-      w.__plazaBiteHold = true;
       w.__plazaPosition(x, y);
       w.__plaza.setTod(0.02);
     },
@@ -22,9 +21,11 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => (window as any).__plaza.fishingMode.phase))
     .toBe("wait");
-  // Every frame is read, from before the bite on: a slow runner draws a
-  // frame a second, so the sign can be up for one frame, and a look begun
-  // after the bite can miss it.
+  // Every frame is read, from the bite itself on: a slow runner draws a
+  // frame a second, so the sign can be up for one frame. The test sends the
+  // server's note of the bite: the harness's server shares the page's
+  // thread, and one held up for 1.5 s lets the fish bite and swim off in one
+  // go, before a frame is drawn ("idle" on CI, 27 Dec).
   const { waiting, biting } = await page.evaluate(async (FRAMES) => {
     const w = window as any,
       cv = document.getElementById("pz-cv") as HTMLCanvasElement,
@@ -38,16 +39,16 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
         for (let i = 0; i < d.length; i += 4)
           if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
         return n;
+      },
+      /** The most of them in any of the next frames. */
+      most = async () => {
+        let n = 0;
+        for (let i = 0; i < FRAMES; i++) n = Math.max(n, await white());
+        return n;
       };
-    let waiting = 0,
-      biting = 0;
-    for (let i = 0; i < FRAMES; i++) waiting = Math.max(waiting, await white());
-    w.__plazaBiteNow();
-    for (let seen = 0; seen < FRAMES;) {
-      biting = Math.max(biting, await white());
-      if (w.__plaza.fishingMode.phase === "bite") seen++;
-    }
-    return { waiting, biting };
+    const waiting = await most();
+    w.__sock.fire("plaza-fish", { state: "bite" });
+    return { waiting, biting: await most() };
   }, 3);
   expect(biting).toBeGreaterThan(waiting + 300);
 });
