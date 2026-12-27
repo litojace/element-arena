@@ -15,6 +15,7 @@
  * RAID_SIM_PER_EXTRA=<boss>:850,… tries another health per extra raider
  * (a boss's regular form) without touching the game's number.
  * RAID_SIM_POWER=1.2 makes the raiders hit that much harder (blessings).
+ * RAID_SIM_WITH=<champion> puts that champion in every party.
  * RAID_SIM_JSON=<file> also writes every run as JSON. RAID_SIM_SEED changes
  * the base seed (runs are repeatable for the same seed and code).
  *
@@ -77,6 +78,9 @@ const PER_EXTRA = new Map(
       return [boss, +health];
     }),
 );
+const WITH = process.env.RAID_SIM_WITH as CharacterId | undefined;
+if (WITH && !FIGHTER_IDS.includes(WITH))
+  throw new Error(`RAID_SIM_WITH: no champion "${WITH}"`);
 const BASE_SEED = +(process.env.RAID_SIM_SEED ?? 1);
 const DT = 1 / 30;
 
@@ -153,7 +157,7 @@ function play(
 ): Run {
   seedCrypto(seed * 7919 + size * 131 + Math.round(reaction * 1000));
   const rand = prng(seed * 31 + size);
-  const team: CharacterId[] = [];
+  const team: CharacterId[] = WITH ? [WITH] : [];
   while (team.length < size) {
     const c = FIGHTER_IDS[Math.floor(rand() * FIGHTER_IDS.length)];
     if (!team.includes(c)) team.push(c);
