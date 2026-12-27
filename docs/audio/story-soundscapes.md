@@ -8,7 +8,7 @@ So nobody speaks in the story. Each page sounds like its place, more of what it 
 
 1. **Two or three layers.** One or two beds that loop, and now and then a single sound of the place's own (a bird, a gull, a frog, a drop) at uneven times: a new chance each time, never sooner than 5 s, never two alike running.
 2. **It follows the story.** Pages in one place share one sound that never starts again. Another place, or another hour, fades in over 1.2 s. A bed two places share goes on through the change.
-3. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 18 dB from 0.5 s before each until it has rung out (`clear` on the cue). The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
+3. **The notes come first.** The Hum, the sour note, Acorn's "mm" and a Keeper's note carry the plot. The place drops 24 dB from 0.5 s before each until it has rung out (`clear` on the cue), stays down when another follows within 2.5 s, and comes back over 2.4 s, so it is never heard to pump. The beds hold nothing below 180 Hz, where the Hum lives, and no sound of a place is a note.
 4. **Silence is written down,** with its reason: a hurt pause, a held breath, the moment before the Hum.
 5. **It gives nothing away.** No place sounds different because of who is in it, so nothing points at the wrong note's owner or the eighth note before its page.
 6. **One clear sound for an action,** at its frame, in several takes. Quiet pages stay quiet.
@@ -32,61 +32,61 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 <!-- places -->
 
-| Place                | Hour    | Beds                                     | Now and then                                   | Level, dB     |
-| -------------------- | ------- | ---------------------------------------- | ---------------------------------------------- | ------------- |
-| vale-day             | day     | meadow 100%                              | `birdCall` every 6–17 s                        | -47.9 / -40.1 |
-| village-asleep       | morning | leaves 60% <3000 Hz                      | `birdCall` every 10–24 s                       | -50.6 / -47.7 |
-| vale-evening         | evening | leaves 60%<br>night 35%                  | `reedFrog` every 7–19 s                        | -49.3 / -46.8 |
-| vale-night           | night   | night 100%<br>leaves 35% <1500 Hz        | `reedFrog` every 7–19 s                        | -46 / -40.8   |
-| under-the-vale       | day     | wind 80% <500 Hz                         | `drip` every 5–15 s                            | -51 / -42.9   |
-| high-stone           | day     | wind 115%                                |                                                | -47.7 / -40.1 |
-| among-columns        | day     | wind 85% <2500 Hz                        | `birdCall` every 6–17 s                        | -50 / -42.5   |
-| canyon               | day     | wind 90% <1800 Hz                        | `pebbles` every 11–27 s                        | -49.4 / -41.8 |
-| camp                 | day     | meadow 70%<br>wind 40% <1500 Hz          | `birdCall` every 6–17 s                        | -49.8 / -42.9 |
-| coliseum-day         | day     | wind 85% <1500 Hz                        | `pebbles` every 11–27 s                        | -49.9 / -42.2 |
-| coliseum-evening     | evening | wind 60% <1200 Hz<br>night 30%           |                                                | -51.1 / -44.9 |
-| coliseum-night       | night   | night 80%<br>wind 35% <900 Hz            |                                                | -47.9 / -42.7 |
-| coliseum-full        | day     | crowd 100%                               |                                                | -45.7 / -41.9 |
-| shore-tide-out       | day     | surf 50% <900 Hz<br>wind 45% <2000 Hz    | `farGull` every 8–21 s                         | -50.9 / -43.4 |
-| shore-tide-in        | day     | surf 110%<br>lap 50%                     | `farGull` every 8–21 s                         | -45.5 / -37.5 |
-| reeds                | day     | leaves 70% >900 Hz<br>lap 50% <2500 Hz   | `reedFrog` every 7–19 s                        | -49.6 / -45.3 |
-| sea-temple           | day     | lap 80%<br>surf 50% <1200 Hz             | `drip` every 5–15 s                            | -47 / -41.9   |
-| under-water          | day     | surf 90% <400 Hz                         |                                                | -50.7 / -40.7 |
-| harbor-evening       | evening | surf 90% <4000 Hz<br>lap 60%             | `farGull` every 8–21 s<br>`creak` every 9–23 s | -46.4 / -38.9 |
-| sea-night            | night   | surf 80% <1600 Hz<br>night 35%           | `creak` every 9–23 s                           | -48 / -40.3   |
-| gardens-night        | night   | leaves 60%<br>night 40%                  |                                                | -48.9 / -46.3 |
-| gardens-landing      | night   | lap 80%<br>night 50%                     | `creak` every 9–23 s                           | -46.9 / -42.1 |
-| teahouse             | night   | hearth 80%<br>leaves 25% <1000 Hz        |                                                | -48.7 / -37.5 |
-| workshop             | night   | leaves 65% <1100 Hz                      |                                                | -49.4 / -46.6 |
-| lantern-yard         | night   | leaves 55% <1500 Hz                      |                                                | -51 / -48.4   |
-| heights-dusk         | evening | wind 80% <1500 Hz<br>leaves 35% <2500 Hz | `creak` every 9–23 s                           | -49.1 / -42.5 |
-| heights-night        | night   | wind 80% <700 Hz                         |                                                | -50.5 / -42.4 |
-| heights-morning      | morning | wind 80% <1200 Hz                        | `birdCall` every 10–24 s                       | -50.4 / -42.7 |
-| plaza-evening        | evening | lap 70% >700 Hz<br>leaves 45% <2500 Hz   |                                                | -48.8 / -43.5 |
-| plaza-night          | night   | night 65%<br>lap 50% >700 Hz             |                                                | -48.4 / -43.7 |
-| promenade-bright     | night   | crowd 50% <900 Hz<br>lap 45% >900 Hz     |                                                | -49.3 / -45.3 |
-| promenade-garden     | night   | lap 60%<br>leaves 45%                    |                                                | -49 / -44     |
-| promenade-shade      | night   | leaves 70%                               | `drip` every 5–15 s                            | -49.2 / -46.4 |
-| sun-atrium           | night   | wind 80% <600 Hz                         |                                                | -50.6 / -42.5 |
-| promenade-dusk       | evening | crowd 40% <900 Hz<br>leaves 45%          |                                                | -49.9 / -46.4 |
-| promenade-night      | night   | night 75%<br>leaves 35% <1500 Hz         |                                                | -48.1 / -43.1 |
-| peaks-cold           | day     | wind 100%                                | `pebbles` every 11–27 s                        | -48.8 / -41.3 |
-| peaks-indoors        | day     | wind 85% <600 Hz                         |                                                | -50.1 / -41.9 |
-| sandstorm            | day     | wind 120% >400 Hz                        |                                                | -46.9 / -39   |
-| peaks-night          | night   | wind 65% <1000 Hz<br>night 30%           |                                                | -50.7 / -44.1 |
-| peaks-morning        | morning | wind 80% <1300 Hz                        | `birdCall` every 10–24 s                       | -50.4 / -42.7 |
-| peaks-hearth         | day     | hearth 70%<br>wind 50% <1000 Hz          |                                                | -48.6 / -38.6 |
-| peaks-grove          | day     | leaves 65%<br>wind 40% <1000 Hz          | `birdCall` every 6–17 s                        | -48.9 / -46   |
-| sky-terrace          | evening | wind 105% <2500 Hz                       |                                                | -48.1 / -40.7 |
-| sky-terrace-lit      | night   | hearth 65%<br>wind 60% <1500 Hz          |                                                | -48.4 / -39   |
-| festival             | night   | crowd 55% <1200 Hz<br>hearth 50%         |                                                | -48.1 / -41.1 |
-| coilworks-rain       | night   | rain 90%                                 |                                                | -48 / -42.9   |
-| coilworks-indoors    | night   | rain 100% <1100 Hz                       |                                                | -47.2 / -43.3 |
-| ring-storm           | night   | rain 80%<br>wind 70% <1200 Hz            |                                                | -46.9 / -42.5 |
-| coilworks-clear      | night   | wind 65% <900 Hz<br>night 25%            |                                                | -51 / -44     |
-| magnet-yard-long-ago | evening | wind 75% <1300 Hz                        |                                                | -50.9 / -43.3 |
-| ring-dawn            | morning | wind 70% <1500 Hz<br>crowd 30% <900 Hz   |                                                | -49.9 / -43.4 |
-| roots                | night   | wind 75% <450 Hz                         | `drip` every 8–23 s                            | -51.9 / -43.9 |
+| Place                | Hour    | Beds                                      | Now and then                                   | Level, dB     |
+| -------------------- | ------- | ----------------------------------------- | ---------------------------------------------- | ------------- |
+| vale-day             | day     | meadow 117%                               | `birdCall` every 6–17 s                        | -40.6 / -32.7 |
+| village-asleep       | morning | leaves 80% <3000 Hz                       | `birdCall` every 10–24 s                       | -41.9 / -39.1 |
+| vale-evening         | evening | leaves 75%<br>night 44%                   | `reedFrog` every 7–19 s                        | -41.2 / -38.4 |
+| vale-night           | night   | night 106%<br>leaves 37% <1500 Hz         | `reedFrog` every 7–19 s                        | -39.4 / -34.3 |
+| under-the-vale       | day     | wind 109% <500 Hz                         | `drip` every 5–15 s                            | -42.3 / -34.2 |
+| high-stone           | day     | wind 133%                                 |                                                | -40.3 / -32.8 |
+| among-columns        | day     | wind 110% <2500 Hz                        | `birdCall` every 6–17 s                        | -41.7 / -34.3 |
+| canyon               | day     | wind 113% <1800 Hz                        | `pebbles` every 11–27 s                        | -41.4 / -33.8 |
+| camp                 | day     | meadow 90%<br>wind 51% <1500 Hz           | `birdCall` every 6–17 s                        | -41.5 / -34.6 |
+| coliseum-day         | day     | wind 110% <1500 Hz                        | `pebbles` every 11–27 s                        | -41.7 / -34   |
+| coliseum-evening     | evening | wind 82% <1200 Hz<br>night 41%            |                                                | -42.3 / -36   |
+| coliseum-night       | night   | night 93%<br>wind 41% <900 Hz             |                                                | -40.6 / -35.4 |
+| coliseum-full        | day     | crowd 104%                                |                                                | -39.4 / -35.5 |
+| shore-tide-out       | day     | surf 68% <900 Hz<br>wind 61% <2000 Hz     | `farGull` every 8–21 s                         | -42.1 / -35.1 |
+| shore-tide-in        | day     | surf 112%<br>lap 52%                      | `farGull` every 8–21 s                         | -39.3 / -31.5 |
+| reeds                | day     | leaves 89% >900 Hz<br>lap 63% <2500 Hz    | `reedFrog` every 7–19 s                        | -41.6 / -37   |
+| sea-temple           | day     | lap 89%<br>surf 56% <1200 Hz              | `drip` every 5–15 s                            | -40.2 / -34   |
+| under-water          | day     | surf 120% <400 Hz                         |                                                | -42.2 / -32.1 |
+| harbor-evening       | evening | surf 97% <4000 Hz<br>lap 65%              | `farGull` every 8–21 s<br>`creak` every 9–23 s | -39.7 / -32.5 |
+| sea-night            | night   | surf 94% <1600 Hz<br>night 41%            | `creak` every 9–23 s                           | -40.7 / -32.8 |
+| gardens-night        | night   | leaves 74%<br>night 49%                   |                                                | -41.2 / -37.9 |
+| gardens-landing      | night   | lap 89%<br>night 55%                      | `creak` every 9–23 s                           | -40 / -35.2   |
+| teahouse             | night   | hearth 74%<br>leaves 23% <1000 Hz         |                                                | -43.1 / -32.1 |
+| workshop             | night   | leaves 82% <1100 Hz                       |                                                | -41.6 / -38.6 |
+| lantern-yard         | night   | leaves 75% <1500 Hz                       |                                                | -42.5 / -39.6 |
+| heights-dusk         | evening | wind 100% <1500 Hz<br>leaves 43% <2500 Hz | `creak` every 9–23 s                           | -41.1 / -34.5 |
+| heights-night        | night   | wind 106% <700 Hz                         |                                                | -42 / -33.9   |
+| heights-morning      | morning | wind 106% <1200 Hz                        | `birdCall` every 10–24 s                       | -41.9 / -34.2 |
+| plaza-evening        | evening | lap 85% >700 Hz<br>leaves 55% <2500 Hz    |                                                | -40.8 / -36   |
+| plaza-night          | night   | night 78%<br>lap 60% >700 Hz              |                                                | -40.7 / -36   |
+| promenade-bright     | night   | crowd 63% <900 Hz<br>lap 56% >900 Hz      |                                                | -41.3 / -37.7 |
+| promenade-garden     | night   | lap 74%<br>leaves 55%                     |                                                | -41.5 / -36.4 |
+| promenade-shade      | night   | leaves 87%                                | `drip` every 5–15 s                            | -41.4 / -38.5 |
+| sun-atrium           | night   | wind 107% <600 Hz                         |                                                | -42.2 / -33.9 |
+| promenade-dusk       | evening | crowd 52% <900 Hz<br>leaves 58%           |                                                | -41.6 / -38.3 |
+| promenade-night      | night   | night 88%<br>leaves 41% <1500 Hz          |                                                | -40.9 / -35.7 |
+| peaks-cold           | day     | wind 122%                                 | `pebbles` every 11–27 s                        | -41.1 / -33.6 |
+| peaks-indoors        | day     | wind 111% <600 Hz                         |                                                | -41.8 / -33.6 |
+| sandstorm            | day     | wind 131% >400 Hz                         |                                                | -40.1 / -32.3 |
+| peaks-night          | night   | wind 87% <1000 Hz<br>night 40%            |                                                | -42 / -35.7   |
+| peaks-morning        | morning | wind 106% <1300 Hz                        | `birdCall` every 10–24 s                       | -41.9 / -34.2 |
+| peaks-hearth         | day     | hearth 73%<br>wind 52% <1000 Hz           |                                                | -42.2 / -32.2 |
+| peaks-grove          | day     | leaves 80%<br>wind 49% <1000 Hz           | `birdCall` every 6–17 s                        | -41.2 / -37.2 |
+| sky-terrace          | evening | wind 124% <2500 Hz                        |                                                | -40.7 / -33.2 |
+| sky-terrace-lit      | night   | hearth 71%<br>wind 66% <1500 Hz           |                                                | -41.6 / -32.3 |
+| festival             | night   | crowd 65% <1200 Hz<br>hearth 59%          |                                                | -40.6 / -33.2 |
+| coilworks-rain       | night   | rain 116%                                 |                                                | -39.8 / -34.7 |
+| coilworks-indoors    | night   | rain 102% <1100 Hz                        |                                                | -40.9 / -37.1 |
+| ring-storm           | night   | rain 94%<br>wind 82% <1200 Hz             |                                                | -39.5 / -35.3 |
+| coilworks-clear      | night   | wind 89% <900 Hz<br>night 34%             |                                                | -42.3 / -35.2 |
+| magnet-yard-long-ago | evening | wind 102% <1300 Hz                        |                                                | -42.3 / -34.6 |
+| ring-dawn            | morning | wind 90% <1500 Hz<br>crowd 39% <900 Hz    |                                                | -41.6 / -35.6 |
+| roots                | night   | wind 107% <450 Hz                         | `drip` every 8–23 s                            | -42.8 / -34.8 |
 
 <!-- end places -->
 
@@ -94,15 +94,19 @@ A bed's share is of its own level; `<` and `>` are the filters. The level is wha
 
 Nobody has listened to any of this: there is no ear in the container. These are measurements, in Chromium, rendered offline through the game's own bed player and effects bus at the default slider (`scripts/sounds/measure-places.spec.ts`, which writes `places.levels.json`; `tests/unit/story-soundscapes.test.ts` holds them), through a phone's range.
 
-| What                                            | dBFS       |
-| ----------------------------------------------- | ---------- |
-| A place, most of the time                       | −52 to −45 |
-| A place at its loudest 50 ms                    | −48 to −37 |
-| A place's highest peak, full range              | −23        |
-| Steps and the other small sounds, loudest 50 ms | −47 to −39 |
-| A bubble's pop                                  | −37        |
-| "mm"                                            | −45        |
-| The place under a note, at its loudest          | −56        |
+| What                                                                                                              | dBFS            |
+| ----------------------------------------------------------------------------------------------------------------- | --------------- |
+| The game's songs, on average, and at their loudest 50 ms                                                          | −36, −30 to −24 |
+| A place, most of the time: the sea in, insects, rain and a crowd at the loud end, wind and quiet rooms at the low | −43 to −39      |
+| A place at its loudest 50 ms                                                                                      | −40 to −32      |
+| A place's highest peak, full range                                                                                | −18             |
+| A place's own sounds now and then, loudest 50 ms                                                                  | −40 to −36      |
+| Steps and the other small sounds, loudest 50 ms                                                                   | −39 to −35      |
+| A bubble's pop                                                                                                    | −37             |
+| "mm" (its level is the owner's, by ear, 22 Dec)                                                                   | −45             |
+| The place under a note, at its loudest                                                                            | −56             |
+
+A comic has no song under most of its pages, so a place has to carry on a phone by itself: the first pass (−52 to −45) was too quiet for that (27 Dec).
 
 So the notes stand 10 dB or more over the loudest moment of any place, and nothing clips. The beds follow the Effects slider and mute, and stop with the comic, a skip, and the app going to the background. Reduce motion keeps the sound; only steps nobody is seen taking are left out.
 
@@ -128,7 +132,14 @@ The hearth's is one of its crackles, which falls there. In the spectrograms belo
 
 ### In the player
 
-[story-soundscapes-en.mp4](../art/story-soundscapes/story-soundscapes-en.mp4) (76 s, English, filmed from the game with `scripts/comic-clip/`): chapter 1's "A Good While" from the silence before its evening, chapter 2's "Alone, Obviously" as the sea comes in, chapter 3's "Still Waiting" at night. Its highest peak is −17 dBFS. In the two that have pops, water and paws in them, each sharp sound (a pop, a chime, a paw on wood) starts within 10 ms of its moment in the page's data; the film's picture and sound stay within two frames of each other.
+[story-soundscapes-en.mp4](../art/story-soundscapes/story-soundscapes-en.mp4) (78 s, English, filmed from the game with `scripts/comic-clip/`, which stayed some seconds longer on four pages so that each place is heard alone; [its frames](../art/story-soundscapes/story-soundscapes-en-sheet.jpg)):
+
+- 0:00, chapter 1's "A Good While": the wind, a silence, then the evening's insects.
+- 0:24, chapter 2's "Who Stays": no sea, then the sea coming back.
+- 0:49, the same comic's dock at night: the sea lower, insects, planks.
+- 1:05, chapter 1's "For One Day": the night, Acorn's "mm", and the Hum answering in the space made for it.
+
+It measures −37.3 LUFS, silences included (the first film was −44), with its highest peak at −17 dBFS. Its bubbles' pops start within a film frame (33 ms) of their moment in the page's data. Through a phone's range the sea has a mean of −35 to −37 dB and the night dock −38 to −41.
 
 ### Memory and loading
 
