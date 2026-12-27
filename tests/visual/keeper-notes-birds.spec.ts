@@ -6,6 +6,7 @@ import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
 import { openPlaza } from "./helpers";
 import { canvasesInMemory } from "./memory-canvases";
+import { parkTownsfolk } from "./plaza-townsfolk-parked";
 
 // The owner, 22 Dec 2026: the notes ringing at the Plaza's fountain stand
 // over the birds that fly there too (plaza/notes/birds-behind.ts). First the
@@ -166,6 +167,9 @@ test("on the Plaza a pigeon and the sparrows fly behind a ringing note, as ever 
   };
 
   await stand(PLAZA_FOUNTAIN.x + 60, 1050);
+  // Someone who walks by in front of the note hides it, and what is hidden
+  // covers no bird: that failed this now and then (27 Dec).
+  await parkTownsfolk(page, sol);
   // Nothing rings: birds are drawn as they always were.
   expect((await pigeonOver()).every((b) => b.plain)).toBe(true);
 
