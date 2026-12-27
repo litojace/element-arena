@@ -97,14 +97,16 @@ Mỗi tập có một tướng khách mời, để người mới gặp dần c�
   mực, không đè mặt.
 - Tướng dùng đúng chiêu của game, gọi đúng tên. Không ai chết, không ai bị
   thương: thua thì choáng, xù lông.
+- **Tay chân tự nhiên, không bao giờ kéo dài ra** (owner, 27/12). Ai với, chụp hay giữ gì
+  thì cả người tới đó. Chỉ Shadopus có cánh tay dài.
 - Bàn tay là một găng tròn mềm, không ngón nào: chỉ, đếm, gõ đều bằng cả bàn tay.
   Kính của Voltkit luôn ở trên trán. Hộp lúc nào cũng cùng
   cỡ, cùng nhãn, đúng con số của tập đó.
 - Tập nào có hình 2.0 thì chờ 2.0 ra. Không nói giá, không nói "cập nhật".
 - Mỗi khoảnh khắc một hành động chính. Trước và sau khi có gì bay hay rơi, ghi rõ ai
   đứng đâu. Mỗi tập một trò cười chạy suốt.
-- Kết tập: hình đóng băng ở lúc gay nhất, con số trên hộp, dòng "PART 2 →".
-  Nút PLAY FREE chỉ hiện 1,5 giây.
+- Kết tập: hình đóng băng ở lúc gay nhất, con số trên hộp, "Did you see it?", một dòng thứ
+  hai, rồi "PART 2 →". Không có nút PLAY FREE.
 
 ## Giọng và nhạc
 
@@ -177,8 +179,13 @@ Viết đủ thoại sau khi owner đọc tập 2 và 3. Các mốc dưới đâ
 - **Mở:** Voltkit và Shadopus cùng ôm một con bé tí, giành nhau: "MINE."
 - Ai cũng cưng Pip. Pip bắt chước từng đứa. Mossloth biết từ tập 1: "…I said.
   Every. Day." ("…Ngày nào. Mình cũng. Nói.")
-- Shadopus kể thật: phòng đồ thất lạc, cái dấu là của mình, tám ngày không ngủ.
-  "Nobody mailed this box. It mailed itself." ("Không ai gửi cái hộp này. Nó tự
+- Shadopus kể thật: phòng đồ thất lạc, cái dấu là của mình. "I haven't slept since
+  ten." "Ten o'clock?" "Box ten." ("Tôi chưa ngủ từ số mười." "Mười giờ?" "Hộp số mười.")
+  Hai câu trả lời cho người xem
+  tinh mắt: "I saw the leaves. I thought it was a plant." ("Tôi thấy hai chiếc lá. Tôi
+  tưởng là cái cây.": vì sao tập 1 nó thấy mà tập 5 vẫn lấy nhầm hộp trống) và "I saw the
+  chalk move. By itself. So I got in the oven." ("Tôi thấy viên phấn tự nhúc nhích. Nên tôi
+  chui vô lò.": vì sao tập 2 nó không lấy hộp). "Nobody mailed this box. It mailed itself." ("Không ai gửi cái hộp này. Nó tự
   gửi.")
 - Tối, Voltkit nói mạnh miệng để giấu buồn: "It's a delivery. We drop it off, we
   get paid, done." ("Hàng thôi mà. Giao, lấy tiền, xong.") Máy quay lia sang: Pip
