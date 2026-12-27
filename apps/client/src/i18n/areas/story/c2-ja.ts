@@ -208,6 +208,8 @@ const lines: Lines<typeof storyC2> = {
   "story.why.c2-t5": "Tidefinが動けない。狙ってくる泡を割ってあげよう。",
   "story.why.c2-t8":
     "王さまはみんなを追い出したがってる。残って、わけを確かめよう。",
+  "story.ch2.twin.tidefin": "これは絶対、親戚だね。",
+  "story.ch2.twin.glacelle": "きれいな霜。見覚えある。",
   "story.sofar.c2.one":
     "Tidelotlは水でみんなを追い出した。どうせいなくなるから。でも、みんな残った。",
   "story.sofar.c2.two": "揺れの元は海じゃない。古いメモいわく、庭師に聞け。",
