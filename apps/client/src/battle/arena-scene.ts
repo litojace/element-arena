@@ -98,6 +98,7 @@ import {
   usingPad,
 } from "./battle-state";
 import { behindCallout, calloutBox, plateOpacity } from "./callout-cover";
+import { clearPlates } from "./clear-plates";
 import { pushCamera } from "./camera-push";
 import { PredictedDraw } from "./predicted-draw";
 import { EndSlides } from "./end-slide";
@@ -1290,7 +1291,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     () => document.getElementById("game")?.parentElement ?? null,
   );
   /** The raiders' signals, over their name plates (raid-ping-badges.ts). */
-  private pingBadges = new RaidPingBadges(
+  pingBadges = new RaidPingBadges(
     () => document.getElementById("game")?.parentElement ?? null,
   );
   /** A court-wide attack's answer off a phone's screen (answer-bearing.ts). */
@@ -2341,8 +2342,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     if (!state || state.phase === "lobby") {
       this.rigs.forEach((rig) => rig.setVisible(false));
       this.pets.forEach((pet) => pet.hide());
-      this.labels.forEach((label) => (label.hidden = true));
-      this.pingBadges.clear();
+      clearPlates(this);
       return;
     }
     prepareBattlePrediction();
