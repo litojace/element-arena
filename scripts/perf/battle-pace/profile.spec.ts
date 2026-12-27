@@ -19,6 +19,13 @@ interface Node {
   children?: number[];
 }
 
+/** A file's place in its checkout, so that two builds' names pair up. */
+const fileOf = (url: string) =>
+  url
+    .replace(/\?.*/, "")
+    .replace(/^https?:\/\/[^/]+\//, "")
+    .replace(/^.*\/(?=(apps|packages|tests|node_modules)\/)/, "");
+
 test("profile", async ({ browser }) => {
   const page = await replayPage(browser, FIGHT.level, { perf: true });
   await page.clock.install();
@@ -44,7 +51,7 @@ test("profile", async ({ browser }) => {
     own.set(id, (own.get(id) ?? 0) + profile.timeDeltas![i]! / 1000),
   );
   const nameOf = ({ callFrame: c }: Node) =>
-    `${c.functionName || `(line ${c.lineNumber + 1})`} ${c.url.replace(/^.*?\/(src|deps|@fs)\//, "").replace(/\?.*/, "")}`;
+    `${c.functionName || `(line ${c.lineNumber + 1})`} ${fileOf(c.url)}`;
   /** name: [its own ms a frame, with all it calls]. */
   const spent: Record<string, [number, number]> = {};
   const walk = (id: number, above: Set<string>): number => {

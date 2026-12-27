@@ -51,11 +51,28 @@ async function playTape(page: Page, seconds: number) {
   await page.evaluate(() => (window as any).__play());
 }
 
+/**
+ * Keeps the level asked for: on a slow machine Auto leaves Medium within
+ * seconds, and not at the same moment on both builds.
+ */
+const holdLevel = (page: Page) =>
+  page.evaluate(async () => {
+    // The game's own copy of the module, by the address it loaded it from.
+    const url = performance
+      .getEntriesByType("resource")
+      .map((entry) => entry.name)
+      .find((name) => /\/battle-quality\.ts/.test(name));
+    if (!url) throw new Error("battle-quality.ts is not on the page");
+    const { BattleQualityGovernor } = await import(url);
+    BattleQualityGovernor.prototype.frame = () => undefined;
+  });
+
 test("live", async ({ browser }) => {
   const page = await replayPage(browser, FIGHT.level, { perf: true });
   await skipTour(page);
   await openHub(page);
   await startFight(page, FIGHT);
+  await holdLevel(page);
   await playTape(page, SETTLE_SECONDS + PLAY_SECONDS + 5);
   await page.waitForTimeout(SETTLE_SECONDS * 1000);
   const root = await browser.newBrowserCDPSession(),
@@ -102,6 +119,8 @@ test("live", async ({ browser }) => {
       size: [r.width, r.height],
     };
   });
+  if (quality !== FIGHT.level)
+    throw new Error(`the fight was drawn at ${quality}, not ${FIGHT.level}`);
   const change = (a: Record<string, number>, b: Record<string, number>) =>
     Object.fromEntries(
       Object.entries(b).map(([k, v]) => [k, v - (a[k] ?? 0)] as const),

@@ -36,6 +36,7 @@ export const FIGHT: ReplayedFight = {
   wears,
   allWear: env("ALLWEAR", "") === "1",
   apart: Number(env("APART", "330")),
+  still: env("STILL", "") === "1",
   down: env("DOWN", "").split(",").filter(Boolean).map(Number),
 };
 
