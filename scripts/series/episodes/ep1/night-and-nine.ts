@@ -102,6 +102,7 @@ export const NIGHT_AND_NINE: SceneScript = {
     { kind: "arm-down", at: NINE.arms[4], loud: 0.7 },
     { kind: "arm-down", at: NINE.arms[7], loud: 0.9 },
   ],
+  outdoors: [{ from: 0, to: NINE.seconds }],
   music: [
     { from: 0.2, to: 6.9, piece: "lullaby" },
     { from: NINE.asks + 0.2, to: NINE.seconds, piece: "tune-asks" },

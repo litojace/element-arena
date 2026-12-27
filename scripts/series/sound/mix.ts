@@ -27,6 +27,13 @@ const ROOM: Record<Stem, number> = {
 /** Real words go less into the room: its echo blurs a "t" away. */
 const WORDS_ROOM = 0.08;
 
+const RAIN_EDGE = samples(0.03);
+/** Out of doors nothing comes back but a trace. */
+const OUTDOORS = 0.15;
+/** How far the music steps back while somebody talks, and how fast. */
+const GIVES_WAY = 0.55;
+const STEPS_BACK_S = 0.18;
+
 /** What speaks a line: its sounds, each with when it starts. */
 export type Speaker = (
   line: Line<CharacterId>,
@@ -61,6 +68,25 @@ function room(input: Float32Array, spread: number) {
   return out;
 }
 
+/** The music under the voices: down as a line starts, up when it ends. */
+function giveWay(
+  music: Stereo,
+  talks: readonly { from: number; to: number }[],
+) {
+  for (const { from, to } of talks) {
+    const start = Math.max(0, samples(from - STEPS_BACK_S)),
+      end = Math.min(music[0].length, samples(to + STEPS_BACK_S));
+    for (let i = start; i < end; i++) {
+      const edge = Math.min(i - start, end - i) / samples(STEPS_BACK_S);
+      const k = 1 - (1 - GIVES_WAY) * Math.min(1, edge);
+      for (const ear of music) ear[i] *= k;
+    }
+  }
+}
+/** The seconds of a scene that are out of doors. */
+const isOutdoors = (script: SceneScript, t: number) =>
+  script.outdoors?.some((o) => t >= o.from && t < o.to) ?? false;
+
 export function mixScene(script: SceneScript, speak: Speaker) {
   const blank = (): Stereo => [
     new Float32Array(script.seconds * RATE),
@@ -70,18 +96,25 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     Stem,
     Stereo
   >;
+  const talks: { from: number; to: number }[] = [];
   for (const line of [...script.lines, ...script.screams])
-    for (const { sound, at } of speak(line))
+    for (const { sound, at } of speak(line)) {
       lay(stems.voice, sound, at, 1, voiceOf(line.who).pan);
+      talks.push({ from: at, to: at + sound.length / RATE });
+    }
   for (const { from, to, piece } of script.music)
     lay(stems.music, playMusic(piece, to - from), from);
+  giveWay(stems.music, talks);
   for (const s of script.sounds) {
     if (s.kind === "rain") {
       const ears = makeRain(s.for ?? script.seconds - s.at);
       ears.forEach((ear, side) =>
         ear.forEach((v, i) => {
           const to = samples(s.at) + i;
-          if (to < stems.rain[side].length) stems.rain[side][to] += v;
+          if (to >= stems.rain[side].length) return;
+          // No click where it starts or stops.
+          const edge = Math.min(1, Math.min(i, ear.length - i) / RAIN_EDGE);
+          stems.rain[side][to] += v * (s.loud ?? 1) * edge;
         }),
       );
     } else lay(stems.sounds, makeSound(s), s.at, s.loud);
@@ -92,8 +125,11 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     const wetness = stem === "voice" && hasWords ? WORDS_ROOM : ROOM[stem];
     stems[stem].forEach((ear, side) => {
       const wet = wetness ? room(ear, side * 0.0017) : undefined;
-      for (let i = 0; i < ear.length; i++)
-        ear[i] = (ear[i] + (wet ? wet[i] * wetness : 0)) * LEVEL[stem];
+      let walls = 1;
+      for (let i = 0; i < ear.length; i++) {
+        if (i % 480 === 0) walls = isOutdoors(script, i / RATE) ? OUTDOORS : 1;
+        ear[i] = (ear[i] + (wet ? wet[i] * wetness * walls : 0)) * LEVEL[stem];
+      }
       for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
     });
   }

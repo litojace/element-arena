@@ -28,6 +28,8 @@ export interface SceneScript {
   /** Words for sounds, for those who watch with the sound off. */
   soundWords: readonly Caption[];
   sounds: readonly Sound[];
+  /** Where it is out of doors: no walls give the sound back. */
+  outdoors?: readonly { from: number; to: number }[];
   /** Where the music plays; nowhere else. */
   music: readonly { from: number; to: number; piece: string }[];
 }

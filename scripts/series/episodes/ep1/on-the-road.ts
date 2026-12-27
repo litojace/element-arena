@@ -123,6 +123,7 @@ export const ON_THE_ROAD: SceneScript = {
     { kind: "lid-rap", at: ROAD.shuts - 0.02, loud: 0.5 },
     { kind: "box-knock", at: ROAD.knock, loud: 0.95 },
   ],
+  outdoors: [{ from: 0, to: ROAD.seconds }],
   music: [
     { from: 0, to: ROAD.trip, piece: "off-we-go" },
     { from: ROAD.bubble, to: ROAD.lands, piece: "slow-fall" },

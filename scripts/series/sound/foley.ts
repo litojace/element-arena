@@ -1,5 +1,9 @@
 /** The sounds of the room, each made from what makes it: wood, air, wire. */
 import type { Sound } from "../engine/scene";
+import { whoosh } from "./air";
+import { campSounds } from "./foley-camp";
+import { doorSounds } from "./foley-door";
+import { roadSounds } from "./foley-road";
 import {
   envelope,
   filter,
@@ -67,18 +71,6 @@ function lampOut() {
     return (
       click.run(random() * 2 - 1) * taps * 0.9 +
       Math.sin(2 * Math.PI * fall * t) * 0.09 * envelope(t, 0.34, 0.004, 0.28)
-    );
-  });
-}
-/** Air moving past: from one pitch to another. */
-function whoosh(seconds: number, from: number, to: number, seed: number) {
-  const random = randomFrom(seed);
-  const air = filter("band", from, 1.6);
-  return sound(seconds, (t, i) => {
-    if (i % 32 === 0) air.tune(from * (to / from) ** (t / seconds), 1.6);
-    return (
-      air.run(random() * 2 - 1) *
-      envelope(t, seconds, seconds * 0.45, seconds * 0.4)
     );
   });
 }
@@ -160,7 +152,12 @@ function rain(seconds: number, seed: number) {
   });
 }
 
-const MAKERS: Record<string, (s: Sound) => Float32Array> = {
+/** What makes each kind of sound. */
+export type Makers = Record<string, (s: Sound) => Float32Array>;
+const MAKERS: Makers = {
+  ...doorSounds,
+  ...roadSounds,
+  ...campSounds,
   "box-knock": boxKnock,
   "lid-rap": lidRap,
   "lamp-out": lampOut,

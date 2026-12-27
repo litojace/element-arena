@@ -95,6 +95,9 @@ export function joined(
           return { ...s, at: cut.from, for: tidy(cut.to - cut.from) };
         }),
     ),
+    outdoors: placed.flatMap((p) =>
+      (p.scene.outdoors ?? []).map((o) => stretch(p, o)),
+    ),
     music: placed.flatMap((p) =>
       p.scene.music
         .filter((m) => m.to > p.from && m.from < p.to)
