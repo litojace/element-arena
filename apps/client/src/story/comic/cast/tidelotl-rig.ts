@@ -53,7 +53,7 @@ const SLIDING: Pose = {
   flare: 0.6,
 };
 
-const FACES: Record<AnyMood, Pose> = {
+export const TIDELOTL_FACES: Record<AnyMood, Pose> = {
   normal: { expr: "idle", mouth: "smile" },
   happy: { expr: "smug", mouth: "grin" },
   // Small and tired on the sand: its frills hang.
@@ -62,12 +62,13 @@ const FACES: Record<AnyMood, Pose> = {
   focus: { expr: "glare", mouth: "smirk" },
   // Worn out: a champion's face at a lost match's end.
   beaten: { expr: "closed", mouth: "wavy", droop: 0.6 },
-  // The story's (art/story-faces.ts), of the eyes and mouths it has.
+  // The story's (art/story-faces.ts), of the eyes and mouths it has. Its sad
+  // eyes have a tear: for sadness alone.
   sad: { expr: "sad", mouth: "frown", droop: 0.7, gillAmp: 0.5 },
-  worried: { expr: "sad", mouth: "wavy", droop: 0.3 },
-  gentle: { expr: "idle", mouth: "smile", droop: 0.2, gillAmp: 0.7 },
+  worried: { expr: "wide", mouth: "wavy", droop: 0.3 },
+  gentle: { expr: "smug", mouth: "smile", droop: 0.2, gillAmp: 0.7 },
   surprised: { expr: "wide", mouth: "o", flare: 0.4 },
-  ashamed: { expr: "sad", mouth: "smirk", droop: 0.9, gillAmp: 0.4 },
+  ashamed: { expr: "closed", mouth: "frown", droop: 0.9, gillAmp: 0.4 },
   listening: { expr: "idle", mouth: "smirk" },
   determined: { expr: "glare", mouth: "frown" },
 };
@@ -165,7 +166,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
             {
               ...between(before ?? heldPose(held), heldPose(held), t),
               ...tidelotlBody(doing.move, doing.k),
-              ...FACES[mood ?? "normal"],
+              ...TIDELOTL_FACES[mood ?? "normal"],
               pearl: light,
             },
             now / 1000,

@@ -29,6 +29,7 @@ import {
   gazing,
   isStoryFace,
 } from "../../apps/client/src/boss-redesign/cragmuff/story-face";
+import { TIDELOTL_FACES } from "../../apps/client/src/story/comic/cast/tidelotl-rig";
 import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
 import "../../apps/client/src/skins/tailored/index";
 
@@ -78,6 +79,50 @@ describe("a champion's story faces", () => {
       expect(headOf("shadopus", dir, "sad", skin), dir).not.toBe(
         headOf("shadopus", dir, "normal", skin),
       );
+  });
+
+  it.each(["lumoth", "glacelle"] as const)(
+    "%s's lashes are whole: under a lid one, at its end, never cut by it",
+    (id) => {
+      const WIDTH = { lumoth: "2.6", glacelle: "2.2" }[id],
+        lash = new RegExp(
+          `<path d="([^"]*)" stroke="[^"]*" stroke-width="${WIDTH}" stroke-linecap="round" fill="none"/>`,
+          "g",
+        );
+      const drawn = (mood: StoryMood) => {
+        const eyes = creatureLayers(id, "left", mood).layers.eyes;
+        const cut = eyes.replace(
+          /<g clip-path="url\(#lid.*?<!--\/lid-->/gs,
+          "",
+        );
+        const count = (svg: string) =>
+          [...svg.matchAll(lash)].reduce(
+            (sum, [, d]) => sum + d!.split("l").length - 1,
+            0,
+          );
+        return { all: count(eyes), whole: count(cut) };
+      };
+      expect(drawn("listening")).toEqual({ all: 3, whole: 3 });
+      for (const mood of ["sad", "worried", "determined"] as const)
+        expect(drawn(mood), mood).toEqual({ all: 1, whole: 1 });
+    },
+  );
+
+  it("open eyes that are half shut every day, or sad would look cross", () => {
+    for (const id of ["terradon", "mossloth"] as const) {
+      const clip = (mood: StoryMood) =>
+        creatureLayers(id, "left", mood).layers.eyes;
+      // Seen from the left, the nose is left: the lid falls to the right.
+      for (const mood of ["sad", "worried", "ashamed"] as const) {
+        const [, , y0, y1] = clip(mood).match(
+          /<path d="M([\d.]+) ([\d.]+)Q[\d.]+ [\d.]+ [\d.]+ ([\d.]+)" stroke-width="2.6"/,
+        )!;
+        expect(
+          Math.abs(Number(y0) - Number(y1)),
+          `${id} ${mood}`,
+        ).toBeGreaterThan(2);
+      }
+    }
   });
 
   it("look where they are told, mirrored drawings too", () => {
@@ -135,6 +180,17 @@ describe("an actor's faces", () => {
     expect(facesOnce([...toldFaces(actor), ...toldFaces(actor)])).toEqual(
       faces,
     );
+  });
+});
+
+describe("Tidelotl's", () => {
+  it("cry only when it is sad, and grin only when it is happy", () => {
+    const having = (part: "expr" | "mouth", look: string) =>
+      STORY_MOODS.filter((mood) => TIDELOTL_FACES[mood][part] === look);
+    expect(having("expr", "sad")).toEqual(["sad"]);
+    expect(having("mouth", "grin")).toEqual([]);
+    for (const mood of ["sad", "worried", "ashamed"] as const)
+      expect(TIDELOTL_FACES[mood].mouth, mood).not.toMatch(/smi|grin/);
   });
 });
 

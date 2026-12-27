@@ -10,7 +10,8 @@
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
  * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question, whose own page the first never shows; FFMPEG=<path>.
+ * each question, whose own page the first never shows; MOTION=reduced films
+ * it as Reduce motion shows it; FFMPEG=<path>.
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
@@ -38,6 +39,8 @@ const OUT = resolve(process.env.OUT ?? "comic-clips");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const FPS = 30;
 const STEP = 1000 / FPS;
+/** Settings → Reduce motion, on. */
+const REDUCED = process.env.MOTION === "reduced";
 /** Which answer it picks, from 1. */
 const REPLY = Number(process.env.REPLY ?? 1);
 /** A comic longer than this is stuck. */
@@ -118,6 +121,7 @@ for (const id of COMICS)
         isMobile: phone,
         hasTouch: phone,
         deviceScaleFactor: STRIP ? 1 : 2,
+        reducedMotion: REDUCED ? "reduce" : "no-preference",
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
@@ -174,7 +178,7 @@ for (const id of COMICS)
       mkdirSync(OUT, { recursive: true });
       const name = join(
         OUT,
-        `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}`,
+        `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}${REDUCED ? "-reduced" : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
       else {

@@ -5,6 +5,7 @@
  */
 import type { EyeStyle } from "../creature-design";
 import { owlRings } from "../skins/owl-eye";
+import { drawLashes, lashesOf } from "./lashes";
 import type { gazeShift } from "./story-faces";
 
 type Looks = ReturnType<typeof gazeShift>;
@@ -32,6 +33,8 @@ interface EyeFace {
   profile: boolean;
   /** At rest: the shapes with a brow of their own show it. */
   resting: boolean;
+  /** Without its lashes: a lid has them (story-eye.ts). */
+  bare: boolean;
   /** Where it looks (story-faces.ts), if it is told. */
   looks: Looks;
   ink: string;
@@ -55,9 +58,23 @@ export const lookingFrom = (svg: string, looks: Looks, w: number, h: number) =>
 
 export function styledEye(
   { x, y, w, h, ring, style }: StyledEye,
-  { toNose: k, profile, resting, looks, ink, dark, skin, ...art }: EyeFace,
+  {
+    toNose: k,
+    profile,
+    resting,
+    bare,
+    looks,
+    ink,
+    dark,
+    skin,
+    ...art
+  }: EyeFace,
 ) {
   const { e, iris, sparkle, ownGlint } = art;
+  const grown = bare
+      ? undefined
+      : lashesOf(style, { x, y, w, h, toNose: k }, ink),
+    lashes = grown ? drawLashes(grown) : "";
   /** The eye's dark shape, and what it holds, which is what looks round. */
   const holding = (shape: string, inside: string) =>
     looks
@@ -84,16 +101,7 @@ export function styledEye(
   }
   if (style === "dewy") {
     // Extra-glossy eyes with lashes and a lower shine: dreamy.
-    // Three lashes on the outer, upper edge, each pointing straight outward.
-    const lashes = [0.35, 0.7, 1.05]
-      .map((t) => {
-        const a = Math.PI + t,
-          dx = k * Math.cos(a),
-          dy = Math.sin(a);
-        return `M${n(x + dx * w)} ${n(y + dy * h)}l${n(dx * 5)} ${n(dy * 5)}`;
-      })
-      .join("");
-    return `${round(`${glints}<path d="M${n(x - w * 0.5)} ${n(y + h * 0.55)}Q${x} ${n(y + h * 0.82)} ${n(x + w * 0.5)} ${n(y + h * 0.55)}" stroke="#ffffff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>${ownGlint(sparkle(n(x + k * w * 0.05), n(y + h * 0.1), n(w * 0.14)))}`)}<path d="${lashes}" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+    return `${round(`${glints}<path d="M${n(x - w * 0.5)} ${n(y + h * 0.55)}Q${x} ${n(y + h * 0.82)} ${n(x + w * 0.5)} ${n(y + h * 0.55)}" stroke="#ffffff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>${ownGlint(sparkle(n(x + k * w * 0.05), n(y + h * 0.1), n(w * 0.14)))}`)}${lashes}`;
   }
   if (style === "drop") {
     // A water-drop catchlight.
@@ -137,9 +145,7 @@ export function styledEye(
   }
   if (style === "frost") {
     // Frosted lashes on the outer upper edge and an ice-diamond glint.
-    const lash = (dx: number, dy: number, lx: number, ly: number) =>
-      `M${n(x - k * dx)} ${n(y + dy)}l${n(-k * lx)} ${ly}`;
-    return `${round(glints)}<path d="${lash(12, -9, 4, -3.5)}${lash(9, -12.5, 3, -4.2)}${lash(5, -14.5, 1.5, -4.6)}" stroke="#e9fbff" stroke-width="2.2" stroke-linecap="round" fill="none"/>${ownGlint(`<path d="M${n(x + k * 7)} ${y - 7}l2 3l-2 3l-2 -3Z" fill="#e9fbff" stroke="none"/>`)}`;
+    return `${round(glints)}${lashes}${ownGlint(`<path d="M${n(x + k * 7)} ${y - 7}l2 3l-2 3l-2 -3Z" fill="#e9fbff" stroke="none"/>`)}`;
   }
   if (style === "keen") {
     // A marksman's level stare: a straight brow, sloping a touch toward the nose.

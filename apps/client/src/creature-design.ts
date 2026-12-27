@@ -378,6 +378,7 @@ export function creatureLayers(
         toNose: toNose(x),
         profile,
         resting: mood === "normal",
+        bare: isStoryMood(mood) && !!STORY_FACES[mood].lid,
         looks,
         ink: INK,
         dark: p.dark,
@@ -404,9 +405,8 @@ export function creatureLayers(
     const told = isStoryMood(mood);
     if (!told && mood !== "normal" && mood !== "focus" && mood !== "beaten")
       return moodEye(x, w, h);
-    // Eyes that are half shut every day, wide open.
-    const wide = told && STORY_FACES[mood].wide && DROWSY.has(style),
-      shape = wide ? "round" : style;
+    const opens = told && STORY_FACES[mood].opens && DROWSY.has(style),
+      shape = opens ? "round" : style;
     const open = styled(x, y, w, h, ring, shape);
     const lit = lookingFrom(
       finish(x, y, w, h, shape, irisColour(ring)),

@@ -52,8 +52,9 @@ export interface StoryFace {
    * its height the eye keeps under it. None: the eye as it is every day.
    */
   lid?: { outer: number; nose: number; squash: number };
-  /** Eyes that are half shut every day open all the way. */
-  wide?: true;
+  /** Eyes that are half shut every day open first, and only then come under
+   *  the lid: their own has no room to slope, and sad looks cross. */
+  opens?: true;
   /** Where the eyes are if the comic doesn't say. */
   gaze?: Gaze;
   /**
@@ -66,12 +67,14 @@ export interface StoryFace {
 
 export const STORY_FACES: Record<StoryMood, StoryFace> = {
   sad: {
+    opens: true,
     lid: { outer: 0.3, nose: 0.78, squash: 0.88 },
     gaze: "down",
     brow: { outer: -1, nose: 4, bow: 0.5 },
     mouth: "low",
   },
   worried: {
+    opens: true,
     lid: { outer: 0.54, nose: 0.84, squash: 0.94 },
     brow: { outer: -0.4, nose: 6, bow: 0.9 },
     mouth: "wavering",
@@ -82,11 +85,12 @@ export const STORY_FACES: Record<StoryMood, StoryFace> = {
     mouth: "smile",
   },
   surprised: {
-    wide: true,
+    opens: true,
     brow: { outer: 2.6, nose: 3, bow: 2.2 },
     mouth: "oh",
   },
   ashamed: {
+    opens: true,
     lid: { outer: 0.16, nose: 0.5, squash: 0.84 },
     gaze: "down",
     brow: { outer: -0.6, nose: 2.4, bow: 0.4 },
