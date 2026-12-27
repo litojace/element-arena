@@ -66,7 +66,7 @@ export async function openHub(page: Page) {
     // server serves them by path). Its buffer holds 250 entries by default
     // and drops later ones; the hub now loads about that many, so a module
     // loaded late (boss-prepaint.ts) went missing.
-    performance.setResourceTimingBufferSize(5000);
+    performance.setResourceTimingBufferSize(20_000);
   });
   await page.goto("/");
   await page.waitForFunction(() => !!(window as any).__sock);

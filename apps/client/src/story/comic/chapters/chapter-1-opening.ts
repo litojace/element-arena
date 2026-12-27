@@ -260,7 +260,7 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               text: "KRUMP!",
               x: 54,
-              bottom: 44,
+              bottom: 49,
               tilt: -8,
               size: "loud",
               at: 400,

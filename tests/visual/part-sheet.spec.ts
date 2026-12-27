@@ -15,11 +15,12 @@ const SCALE = 3;
 const ROUNDING = 2;
 /**
  * Chromium smooths a curve far out on a sheet a touch differently: a few
- * single pixels on an edge, a tenth of full strength at most (Cindrake's near
- * arm from the side, ten of its 15,000; 25 Dec 2026). A neighbour's paint or a
- * wrong gradient is far more, or far stronger.
+ * single pixels on an edge, a fifth of full strength at most (Cindrake's
+ * head from the side in Moonlit Tea, 2,700 px along its sheet: 19 of its
+ * 95,000, the two alike at 10x; 27 Dec 2026). A neighbour's paint or a wrong
+ * gradient is far more, or far stronger.
  */
-const EDGE = { pixels: 12, most: 25 };
+const EDGE = { pixels: 24, most: 55 };
 
 for (const who of FIGHTERS)
   test(`${who}'s parts come off their sheets as they are`, async ({ page }) => {

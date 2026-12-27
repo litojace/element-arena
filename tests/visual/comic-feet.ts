@@ -24,8 +24,13 @@ import type {
 } from "../../apps/client/src/story/comic/backdrops/backdrop";
 import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 
-/** Feet closer than this are level; this far apart, they are two rows. */
-const LEVEL = 0.6;
+/**
+ * Feet closer than this are level; this far apart, they are two rows. Two
+ * that stand on one line measure up to 0.75 apart: an armor's soles reach a
+ * hair under the champion's own feet, which it stands by, and the very tip of
+ * Glacelle's tail is too thin to count as solid (2.0's drawings, 27 Dec).
+ */
+const LEVEL = 0.8;
 const TWO_ROWS = 4;
 /** Percent of the panel, over its edge and under it, that feet stay out of. */
 const EDGE = 3;
