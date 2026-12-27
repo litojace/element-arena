@@ -187,7 +187,7 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           ms: 8100,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
-            to: { x: 18.5, y: -15, zoom: 1.38 },
+            to: { x: 17, y: -12, zoom: 1.34 },
             ms: 2100,
           },
           bubbles: [

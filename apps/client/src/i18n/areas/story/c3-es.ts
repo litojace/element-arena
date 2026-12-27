@@ -18,7 +18,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.before.count":
     "Ahora desafina. Dos Guardianes ya volvieron a afinar. Faltan cinco.",
   "story.ch3.previously":
-    "La vez pasada: volvió la marea. Un papel viejo: “un jardinero arregló el Son”.",
+    "La vez pasada: volvió la marea. Y un papel viejo hablaba de un jardinero.",
   "story.ch3.before.rowed":
     "Los jardines de enfrente quedaron a oscuras. Cruzaste a buscar al jardinero.",
   "story.ch3.opening.place":
@@ -39,7 +39,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.ask":
     "Disculpa. ¿Eres el jardinero? ¿Arreglaste el Son hace mucho tiempo?",
   "story.ch3.gardener.hedges":
-    "¡Soy UN jardinero! Hago setos. Sobre todo, gatos.",
+    "¡Soy UN jardinero! Podo setos. Casi todos con forma de gato.",
   "story.ch3.gardener.wheelbarrow":
     "¿Arreglar el Son? Ni una carretilla arreglo. Buscan al jardinero viejo.",
   "story.ch3.gardener.forgets":
@@ -81,12 +81,12 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "¿Podrías tenerme miedo? ¿Solo una vez? ¿Pero en serio?",
   "story.ch3.roof.booLetters": "¡BU!",
   "story.ch3.roof.aaah": "¡AAAAH!",
-  "story.ch3.roof.aah": "…¿Ah?",
+  "story.ch3.roof.aah": "…¿Aaah?",
   "story.ch3.roof.kindAndBad": "…Qué amable de tu parte. Y qué mala actuación.",
   "story.ch3.gate.isScary":
     "…Ese Eco se parece a mí. Y SÍ da miedo. ¿Cómo lo hace?",
   "story.ch3.gate.hands":
-    "Vivió tanto en la oscuridad de Inkpurr que le salieron manos.",
+    "Lleva tanto en la oscuridad de Inkpurr que le salieron manos.",
   "story.ch3.gate.doesntAsk": "Y nunca pregunta si funcionó.",
   "story.ch3.gate.lantern":
     "Quédate en los cuadros con luz. Yo sostengo el farol.",
@@ -133,7 +133,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.maze.title": "Bordes borrosos",
   "story.ch3.maze.echoesOnRoof":
     "Ecos de algún amistoso viejo. Primero ellos. Luego, el que no sonríe.",
-  "story.ch3.wick.title": "Quien enciende los faroles",
+  "story.ch3.wick.title": "La luz de Wick",
   "story.ch3.wick.scared": "Yo enciendo los faroles. Me da miedo la oscuridad.",
   "story.ch3.wick.why": "Por eso enciendo los faroles.",
   "story.ch3.wick.imWick": "Soy Wick. Enciendo los faroles.",
@@ -141,13 +141,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.wick.thanks": "¡Encendió! Gracias. Ya me da menos miedo.",
   "story.ch3.wickLit.title": "Ya me da menos miedo",
   "story.ch3.teahouse.title": "Shhh",
-  "story.ch3.teahouse.which": "¿Cuál partida? ¡Pregunté por Inkpurr!",
+  "story.ch3.teahouse.which": "¿Qué partida? ¡Pregunté por Inkpurr!",
   "story.ch3.teahouse.hush": "Sí. Y silencio. Reglas de la casa de té.",
   "story.ch3.teahouse.oldFights":
     "Esos son Ecos: los dejaron viejos amistosos. No son copias de Inkpurr.",
   "story.ch3.workshop.title": "Se te quedó",
   "story.ch3.workshop.goodSide": "Qué descaro. Se quedó con tu mejor ángulo.",
-  "story.ch3.roof.title": "Quien se perdió",
+  "story.ch3.roof.title": "En el laberinto",
   "story.ch3.roof.never": "Nadie me ha tenido miedo nunca. Ni una vez.",
   "story.ch3.roof.lost":
     "Quería ser lo que acecha en la oscuridad. No quien se pierde en ella.",
@@ -232,7 +232,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.encore.c3-t8": "Inkpurr pega un 60% más fuerte.",
   "story.name.c3-t1": "¡Bu!",
   "story.name.c3-t2": "¿Cuál soy yo?",
-  "story.name.c3-t4": "Escondidas",
+  "story.name.c3-t4": "A las escondidas",
   "story.name.c3-t5": "Silencio en la casa de té",
   "story.name.c3-t7": "Manos en el portón",
   "story.sofar.c3.one":
@@ -241,7 +241,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "Algo se esconde todavía mejor. Y Mystowl sabe más de lo que dice.",
   // Its stages, in a briefing's first line (story/stage-label.ts).
   "story.name.c3-t8": "El que tiene sombra",
-  "story.name.c3-s1": "Quien enciende los faroles",
+  "story.name.c3-s1": "La luz de Wick",
   "story.name.c3-s2": "Se te quedó",
 };
 

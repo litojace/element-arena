@@ -95,7 +95,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.bridge.toMakeMochi":
     "でも、おもちを作るには、誰かがじっとしてなきゃ。",
   "story.ch4.bridge.anythingNice":
-    "それに、Snoozakuにいいものをあげた子、今まで誰もいないの。",
+    "それに、Snoozakuに良いものをあげた子、今まで誰もいないの。",
   "story.ch4.bridge.guardMortar":
     "だからおもちをつくの。ひと晩じゅう。臼、守ってくれる？",
   "story.ch4.bridge.nightmares":

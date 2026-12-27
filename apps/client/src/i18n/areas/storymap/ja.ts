@@ -34,7 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "つづける",
   "storymap.stages": "ステージ",
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
-  "storymap.doneAll": "章クリア！スターもぜんぶゲット。さすが！",
+  "storymap.doneAll": "章クリア！スターも全部ゲット。さすが！",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
   // A comic's last page: the chapter that comes next.
@@ -43,7 +43,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale": "次は 最終章 · 八つ目の音",
   "storymap.nextFinale.soon": "最終章 · 八つ目の音 · 近日公開",
   "storymap.locked.date": "{date} 公開",
-  "storymap.locked.update": "この章は新しいバージョンが必要です",
+  "storymap.locked.update": "この章には新しいバージョンが必要だよ",
   "storymap.offline":
     "スターを読み込めなかったので、今はスターなしのマップを表示中。",
 
@@ -81,9 +81,10 @@ const lines: Lines<typeof storymap> = {
   "storymap.stamp.gold": "{region}：スターコンプリート",
   "storymap.book.chests": "スター宝箱",
   "storymap.book.chest": "スター{n}個",
-  "storymap.book.chest.got": "開けた",
+  "storymap.book.chest.got": "開封済み",
   "storymap.book.comics": "マンガ",
-  "storymap.book.empty": "まだ何もないよ。この章を開けばページが埋まる。",
+  "storymap.book.empty":
+    "まだ何もないよ。この章を解放すると、ページが埋まるよ。",
 
   "storymap.chest.label": "スター{n}個の宝箱",
   "storymap.chest.opened": "スター{n}個の宝箱、開封済み",
@@ -93,12 +94,12 @@ const lines: Lines<typeof storymap> = {
   "storymap.chest.toGo": "あとスター{n}個",
   "storymap.chest.next":
     "もうきみのもの！ここのステージをどれかクリアすると開くよ。アンコールは対象外。",
-  "storymap.chest.got": "開けた。ぜんぶきみのもの。",
+  "storymap.chest.got": "開封済み。全部きみのもの。",
   "storymap.chest.holds": "中身",
   "storymap.chest.opening": "宝箱オープン\nスター{n}個",
   "storymap.prize.see": "{name}を見る",
   "storymap.prize.how": "入手方法",
-  "storymap.prize.howStage": "{stage}を初クリア",
+  "storymap.prize.howStage": "{stage}を初めてクリア",
   "storymap.prize.howChest": "この章でスターを{n}個集める",
   "storymap.prize.yours": "入手済み",
   "storymap.prize.notYet": "まだ持ってない",

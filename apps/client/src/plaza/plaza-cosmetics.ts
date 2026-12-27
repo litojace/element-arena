@@ -551,19 +551,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
   if (s.cheerAt != null && b.victory && s.cheerOut === "worn")
-    drawCollectionVictory(
-      s.front,
-      s.back,
-      emit,
-      luck,
-      b.victory,
-      x,
-      floor,
-      sc,
-      t,
-      dt,
-      celebrating,
-    );
+    drawCollectionVictory(s.back, b.victory, x, floor, sc, t);
   for (const p of s.particles) stepParticle(p, dt);
   for (let i = s.particles.length - 1; i >= 0; i--)
     if (s.particles[i].age >= s.particles[i].life) s.particles.splice(i, 1);

@@ -43,7 +43,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.nextFinale": "接下来：终章 · 第八个音",
   "storymap.nextFinale.soon": "终章 · 第八个音 · 敬请期待",
   "storymap.locked.date": "{date} 上线",
-  "storymap.locked.update": "这一章需要更新到新版本",
+  "storymap.locked.update": "更新到新版本就能玩这一章",
   "storymap.offline": "星星没加载出来，地图上暂时看不到它们。",
 
   "storymap.comic": "漫画",

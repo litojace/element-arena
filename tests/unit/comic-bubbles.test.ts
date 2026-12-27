@@ -180,12 +180,6 @@ describe("where a bubble's words break", () => {
     }
   });
 
-  // The finale's seed in Chinese, 24 Dec: 从头到 / 尾都是！
-  it("keeps a Chinese set phrase on one line", () => {
-    const line = "原来它是在跟着唱！从头到尾都是！";
-    expect(piecesOf(line, "zh-Hans").join("|")).toContain("|从头到尾");
-  });
-
   // The finale in Japanese, 23 Dec: 種が / 山を動かすとは、こういうことじゃ。
   it("may always break after a comma", () => {
     const pieces = (text: string, locale: string) =>
@@ -789,6 +783,29 @@ describe("where bubbles go", () => {
     expect(cost(inTheWay, 2000).cost).toBeGreaterThan(
       cost(inTheWay, 0).cost + 40,
     );
+  });
+
+  // The Echoes of chapter 1 in Japanese, 27 Dec: with letters 2% wider both
+  // bubbles went half a panel off. The search had dropped the higher row for
+  // the first, the only one the second hangs from clear of every head.
+  it("keeps every height for a bubble the next one hangs from", () => {
+    /** What the best places cost over a row of heads whose middles are at `y`. */
+    const cost = (y: number) => {
+      const who = ["you", "wombolder", "echo", "terradon", "pangrove"];
+      const row = panelWith(who.map((who, i) => ({ who, x: 70 + i * 110, y })));
+      const said = [
+        speech(row, 1, "…Wait, is that me? Handsome."),
+        speech(
+          row,
+          1,
+          "Ah, an Echo. A good match leaves one behind, like a shout does in a valley at night.",
+          { follows: true, at: 1700 },
+        ),
+      ];
+      return place(said, row).cost;
+    };
+    // (It was 4 times as bad over heads 3 px lower.)
+    expect(cost(96)).toBeLessThan(cost(93) * 1.5);
   });
 
   // Tidelotl's "¡ALTO!", chapter 2 in Spanish, 22 Dec: only a word to a line

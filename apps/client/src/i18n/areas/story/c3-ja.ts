@@ -6,7 +6,7 @@ import type { storyC3Why } from "./c3-why";
 
 const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.win.c3-t8":
-    "影のある子をたたこう。ランタンが全部消えたら手を止め、照らしてそばに立とう。",
+    "影のある子をたたこう。灯りが全部消えたら手を止め、その子を照らしてそばに立とう。",
   "story.ch3.gardener.title": "庭師",
   "story.ch3.teahouse.hintTitle": "ヒントをひとつ",
   "story.ch3.workshop.backOnTitle": "元どおり",
@@ -22,8 +22,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.before.rowed":
     "向こう岸のガーデンが暗くなった。庭師を探しに、舟をこぎ出した。",
   "story.ch3.opening.place":
-    "インク壺ガーデン。灯りはぜんぶ消えている。そして、猫が多すぎる。",
-  "story.ch3.opening.wait": "庭師さがしは任せた。ボートで待ってるね。",
+    "インク壺ガーデン。灯りは全部消えている。そして、猫が多すぎる。",
+  "story.ch3.opening.wait": "庭師探しは任せた。ボートで待ってるね。",
   "story.ch3.row.okay":
     "わかった。きみのほうがこわい。わたし、Duskveil。よろしくね。",
   "story.ch3.row.oneCat":
@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.gardener.stay": "灯りから離れないで。ここ、みんな迷うから。",
   "story.ch3.gardener.evenTheMaze": "迷路まで迷うんだよ。",
   "story.ch3.gardener.ask":
-    "すみません。あなたが、あの庭師？ずっと昔、ひびきを直した？",
+    "すみません。ずっと昔にひびきを直した、あの庭師って、あなた？",
   "story.ch3.gardener.hedges":
     "庭師は庭師だよ！生け垣を刈るの。だいたい、猫の形に。",
   "story.ch3.gardener.wheelbarrow":
@@ -68,7 +68,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.nineDays":
     "お茶を待って、もう九日。おまけに今度は、歌まで聞こえるよ。",
   "story.ch3.teahouse.askThem":
-    "あの二人に出てもらおう。静かにね。必殺技はなしで。",
+    "あのふたりに出てもらおう。静かにね。必殺技はなしで。",
   "story.ch3.teahouse.hint":
     "静かでいいね。じゃあ、ヒントをひとつ。灯りを持って、影のある子を探して。",
   "story.ch3.workshop.yours": "あれ、きみの影？ここに忘れてったよ。",
@@ -81,26 +81,26 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.booLetters": "ばあっ！",
   "story.ch3.roof.aaah": "ぎゃあああ！",
   "story.ch3.roof.aah": "…ぎゃあ？",
-  "story.ch3.roof.kindAndBad": "…やさしいね。で、ものすごくへた。",
+  "story.ch3.roof.kindAndBad": "…やさしいね。でも、お芝居は、ものすごくへた。",
   "story.ch3.gate.isScary":
     "…あのエコー、わたしにそっくり。なのに、ほんとにこわい。どうやってるの？",
   "story.ch3.gate.hands": "Inkpurrの闇に長くいすぎて、手が生えちゃったんだね。",
   "story.ch3.gate.doesntAsk": "それに、「こわかった？」って聞かないしね。",
   "story.ch3.gate.lantern": "明るいマスに立ってて。ランタンはわたしが持つ。",
   "story.ch3.gate.didntRun": "ずっと持ってたよ。「ばあっ」も言わなかった。",
-  "story.ch3.gate.proud": "見てたよ。ぜんぶの目で。",
+  "story.ch3.gate.proud": "見てたよ。全部の目で。",
   "story.ch3.gate.darkFirst":
     "最初に暗くなったのはランタン広場。本物のInkpurrは、きっとそこだよ。",
   "story.ch3.gate.bringMyLight":
     "じゃあ、わたしの灯りを持っていこう。先に行くね。",
   "story.ch3.shadow.runny": "ひびきがずれて、ぼくのふちがにじんできた。",
   "story.ch3.shadow.spareMe":
-    "だから予備のぼくを作った。もっと作った。そのうち、わからなくなった。",
+    "だから予備のぼくを作った。また作った。そのうち、何匹いるかわからなくなった。",
   "story.ch3.shadow.lightsOut":
     "誰にも見られないように、灯りを消した。そしたら、自分も見えなくなった。",
   "story.ch3.shadow.whatMakes":
     "じゃあ、ひびきをずらしてるのは何？きみ、どこにでも目があるよね。",
-  "story.ch3.shadow.looked": "さがしたよ。どこもかしこも。",
+  "story.ch3.shadow.looked": "探したよ。どこもかしこも。",
   "story.ch3.boat.waited": "待ってたよ。ずーっと。誰か見てた？",
   "story.ch3.boat.otherOar": "見てたよ。もう一本のオールが、わたし。",
   "story.ch3.boat.didYouFind": "…庭師は見つかった？",
@@ -109,7 +109,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.boat.keepLooking": "じゃあ、探しつづけよう。ボートは任せて。",
   "story.ch3.yawn.thereYouAre": "…ああ。そこにいたんだね。",
   "story.ch3.kicker": "第3章",
-  "story.ch3.title": "影のあるひとり",
+  "story.ch3.title": "影があるのは、一匹だけ",
   "story.ch3.copy": "分身",
   "story.ch3.opening.waiting": "…待ってるよ。ほら見て。待ってる。",
   "story.ch3.opening.lightsOut": "灯りを消せば—",
@@ -124,13 +124,13 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "手合わせしよう。こわいってどういうことか、見せてあげる。",
   "story.ch3.row.title": "ドアちがい",
   "story.ch3.row.moved":
-    "分身が全部動かしちゃった。誰も自分の家のドアが見つからないの。",
+    "分身が全部動かしちゃった。みんな、自分の家のドアが見つからないの。",
   "story.ch3.row.thisOne": "これだよ。ほぼ、間違いない。",
   "story.ch3.row.winThemBack": "勝てば、顔を返してくれるって。準備はいい？",
   "story.ch3.maze.title": "にじんでる",
   "story.ch3.maze.echoesOnRoof":
-    "前の手合わせが残したエコーだ。まずはあっち。それから、笑ってない子を探そう。",
-  "story.ch3.wick.title": "あかり係",
+    "前の手合わせで残ったエコーだ。まずはあっち。それから、笑ってない子を探そう。",
+  "story.ch3.wick.title": "灯り係",
   "story.ch3.wick.scared": "灯りをともす係だよ。暗いのがこわいの。",
   "story.ch3.wick.why": "だから、この係になったの。",
   "story.ch3.wick.imWick": "Wickだよ。灯りをともす係なの。",
@@ -142,11 +142,11 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.teahouse.which": "なんの結末？Inkpurrのことを聞いたのに！",
   "story.ch3.teahouse.hush": "うん。あと、しーっ。茶屋のルール。",
   "story.ch3.teahouse.oldFights":
-    "あれはエコー。昔の手合わせが残していったもの。Inkpurrの分身じゃないよ。",
+    "あれはエコー。昔の手合わせのあとに残ったもの。Inkpurrの分身じゃないよ。",
   "story.ch3.workshop.title": "わすれもの",
   "story.ch3.workshop.goodSide":
     "失礼しちゃうよね。きみより、かっこよく決まってる。",
-  "story.ch3.roof.title": "まいごのほう",
+  "story.ch3.roof.title": "迷子のほう",
   "story.ch3.roof.never": "誰もこわがってくれたことないの。一度も。",
   "story.ch3.roof.lost": "闇にひそむアレになりたかった。迷子じゃなくて。",
   "story.ch3.roof.foundMe": "きみの灯りが、先に見つけてくれたんだよ。",
@@ -154,7 +154,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.roof.oh": "…あ。",
   "story.ch3.roof.aBit": "ちょっとだけ？！",
   "story.ch3.roof.lamplighter":
-    "見て。あかり係が、ランタンをまたいくつか灯してくれた。",
+    "見て。灯り係が、ランタンをまたいくつか灯してくれた。",
   "story.ch3.roof.lostOnce":
     "前に迷路で迷子になってね。これを灯して、誰か来るのを待ってたんだ。",
   "story.ch3.yard.title": "どれ？",
@@ -173,8 +173,8 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.ch3.shadow.copiesDont": "分身には、これがないの。",
   "story.ch3.shadow.thatsYou": "きみにはある。それが、きみだよ。",
   "story.ch3.shadow.allAlong":
-    "影は最初からあった。誰かが灯りを持ってくるのを待ってた。",
-  "story.ch3.shadow.whatever": "それが何であれ—",
+    "影は最初からあった。誰かが灯りを持ってくるのを、待っていた。",
+  "story.ch3.shadow.whatever": "正体は、わからない。でも—",
   "story.ch3.shadow.hidesBetter": "—ぼくらより隠れるのがうまい。",
   "story.ch3.shadow.veryGood": "ぼくら、すごくうまいのに。",
   "story.ch3.shadow.noNeedToHide": "もう、隠れなくていいんだ。",
@@ -188,7 +188,7 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
     "「ミ」のキーパーが元の音に戻った。これで三人。残りは四人。",
   "story.ch3.yawn.title": "言いかけのまま",
   "story.ch3.yawn.notYet": "…まだ、だね。",
-  "story.ch3.yawn.bo": "ばぁ—",
+  "story.ch3.yawn.bo": "ば—",
   "story.ch3.yawn.tea": "お茶が入ったよ、お客さ—",
   "story.ch3.yawn.sentence":
     "北の雲からあくびが流れてきた。誰も最後まで言えなかった。",
@@ -208,12 +208,12 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.line.c3WhichOneIs": "Inkpurr：—どれが本物の—",
   "story.line.c3Me": "Inkpurr：—ぼく？",
   "story.line.c3StopHitting":
-    "Shadopus：ぜんぶ消えた。攻撃はストップ。灯りを持ってきて！",
+    "Shadopus：全部消えた。攻撃はストップ。灯りを持ってきて！",
   "story.line.c3YouCarry":
     "Duskveil：きみが持って。こわがらせる係は、わたしがやるから。",
   "story.line.c3RealOne": "Shadopus：しーっ。それ、本物だよ。",
   "story.line.c3Another":
-    "Duskveil：ランタンなら、もう一つあるよ。いつだって、もう一つある。",
+    "Duskveil：ランタンなら、もうひとつあるよ。いつだって、もうひとつある。",
   "story.line.c3StepsIn": "Inkpurrが光の中に入ってきた。",
   "story.why.c3-t1": "Duskveilがこわがらせたいみたい。つきあってあげよう。",
   "story.why.c3-t2": "分身に顔を入れかえられた！勝って、自分の顔を取り戻そう。",
@@ -232,12 +232,12 @@ const lines: Lines<typeof storyC3 & typeof storyC3Why & typeof storyC3SoFar> = {
   "story.name.c3-t5": "しーっ。茶屋のルール。",
   "story.name.c3-t7": "門の前の手",
   "story.sofar.c3.one":
-    "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、見つけた。",
+    "Inkpurrは分身の中に隠れすぎて、自分を見失った。でも、みんなで見つけた。",
   "story.sofar.c3.two":
     "もっとうまく隠れている何かがある。そしてMystowlは、まだ何か知っている。",
   // Its stages, in a briefing's first line (story/stage-label.ts).
-  "story.name.c3-t8": "影のあるひとり",
-  "story.name.c3-s1": "あかり係",
+  "story.name.c3-t8": "影があるのは、一匹だけ",
+  "story.name.c3-s1": "灯り係",
   "story.name.c3-s2": "わすれもの",
 };
 

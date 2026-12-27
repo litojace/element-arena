@@ -138,10 +138,7 @@ export function bubbleProblems(page: Page) {
         // Those of it, without a spark beside it.
         solid: points.filter(bodyIn(data, width, height)),
         // The tips of its ears, antennae or crest.
-        tips:
-          face || over
-            ? []
-            : points.filter((p) => p.y <= from + (to - from) * 0.2),
+        tips: over ? [] : points.filter((p) => p.y <= from + (to - from) * 0.2),
         // What stands over its face: a turtle's shell.
         above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
@@ -430,10 +427,7 @@ export function bubbleProblems(page: Page) {
               tip.y < panel.clientHeight
             )
               problem("has a tail that stops short of the panel's edge");
-            // Joined bubbles share the name over the first of them.
-            let first = i;
-            while (first > 0 && drawn[first].follows) first--;
-            if (!drawn[first].name) problem("speaks from outside with no name");
+            if (!b.name) problem("speaks from outside with no name");
             continue;
           }
           const crossed = drawn.find(

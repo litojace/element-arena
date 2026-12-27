@@ -225,9 +225,11 @@ export const CHAPTER_3_WICK_LIT: Comic = {
             {
               who: "wickLit",
               line: "story.ch3.wick.thanks",
-              left: 62.5,
-              right: 3.5,
-              top: 5,
+              // (Not over Glim: the tail would brush its leaf. Nor over the
+              // lantern.)
+              left: 18,
+              right: 57,
+              top: 0,
               at: 2300,
             },
           ],
