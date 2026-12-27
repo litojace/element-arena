@@ -91,7 +91,7 @@ const FRIENDS: ComicActor[] = [
     pose: "idle",
     facing: "left",
     tag: true,
-    spot: { x: 70.5, bottom: FRONT, height: 33 },
+    spot: { x: 71.5, bottom: FRONT, height: 33 },
   },
 ];
 
