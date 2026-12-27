@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SHOP_PREVIEW } from "../../apps/client/src/shop-preview-layout";
 import {
   CLIPS,
   cutOf,

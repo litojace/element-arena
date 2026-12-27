@@ -95,7 +95,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     item: "borealis-victory",
     section: "collections",
     actions: ["victory"],
-    cut: { cy: 0.35, side: 0.98 },
+    cut: { ...WIDE, cy: 0.33 },
   },
 ];
 
