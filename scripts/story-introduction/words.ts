@@ -7,6 +7,8 @@ import { ENGLISH, locale, t, useLanguage } from "../../apps/client/src/i18n";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 
 const EN = {
+  "demo.stage": "Stage {stage}",
+  "demo.chapter": "Ch. {n}",
   "demo.invite": "Something out there is off-key.",
   "demo.at": "Chapter {n} · Stage {stage}",
   "demo.at.short": "Ch. {n} · Stage {stage}",
@@ -27,6 +29,8 @@ const EN = {
 };
 type DemoKey = keyof typeof EN;
 const VI: Record<DemoKey, string> = {
+  "demo.stage": "Màn {stage}",
+  "demo.chapter": "Ch. {n}",
   "demo.invite": "Ngoài kia có gì đó lạc nhịp nè.",
   "demo.at": "Chương {n} · Màn {stage}",
   "demo.at.short": "Ch. {n} · Màn {stage}",
@@ -46,9 +50,11 @@ const VI: Record<DemoKey, string> = {
   "demo.results": "Cốt truyện: đâu đó có một nốt vừa lạc quẻ.",
 };
 const ES: Record<DemoKey, string> = {
+  "demo.stage": "Etapa {stage}",
+  "demo.chapter": "Cap. {n}",
   "demo.invite": "Algo ahí fuera desafina.",
-  "demo.at": "Capítulo {n} · Fase {stage}",
-  "demo.at.short": "Cap. {n} · Fase {stage}",
+  "demo.at": "Capítulo {n} · Etapa {stage}",
+  "demo.at.short": "Cap. {n} · Etapa {stage}",
   "demo.next": "Capítulo {n} abierto",
   "demo.next.short": "Cap. {n} abierto",
   "demo.done": "Vas al día",
