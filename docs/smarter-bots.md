@@ -439,6 +439,42 @@ rest, rounds ran 51% longer. In duels it moved "charged" only 0.7 points
 and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
 `FFA_TUNING` re-tuned with it; that is its own change.
 
+## Fifth round: fighting from inside a healing zone (2026-12-27)
+
+The owner, watching a bot Sunbara: it opens its bath (Warm Spring) to heal
+and walks straight out of it, instead of staying in, dodging there and
+shooting back. The cause: `choosePath` scores twelve ways to step by range,
+sight, walls and danger, and knew nothing of a zone that heals its own
+side. A hurt bot was in its bath about half the time, by chance.
+
+**What a bot does now** (`apps/server/src/bot-healing-zone.ts`). It reads
+the zone's data (it heals, and it is on its side), never a champion, so a
+new healing zone needs nothing more.
+
+- **Hurt, it stays in.** A step out of the zone costs points. The pull
+  grows with the health it has lost (in full from 40%) and with the healing
+  left, and is none at full health. Inside, it keeps moving across the
+  circle, turns round before the rim, dodges and shoots; it leaves energy
+  orbs, and a brawler doesn't dash out after its target.
+- **It leaves when staying is worse:** a rival brawler on a shooter, enemy
+  zones over most of the circle, a target one or two hits from a knockout
+  just out of reach, or a healing orb about to appear (25% of full health,
+  more than a bath gives). Dodging a big hit always came first and still
+  does.
+- **A hurt teammate walks in** from up to 360 px away, when it sees the
+  zone and the healing left after the walk is worth it.
+- **It opens its own where it can stay:** a rival in sight or near, no
+  brawler on it, no enemy zones over the place, and not on the run.
+- **By level** (`Profile.healingZones`): Easy 0.2, Normal 0.6, Hard, the
+  expert and the human-like bot 1. Easy hardly knows it and still opens its
+  bath when pressed.
+
+Raids, the Spire and the story use the same profiles, so their bots
+(stand-ins and Echoes) do this too; bots with no healing zone on the court
+play as before.
+
+(Before and after numbers: being measured, added before the pull request.)
+
 ## Tools
 
 - `scripts/balance/difficulty-mirror.ts <games> [strong] [weak] [shard shards out.json]`:
@@ -450,3 +486,10 @@ and Mystowl +11.8 (16 games a pairing). Free-for-all backing off needs
   bots do when nearly out: each time a fighter falls under 30%, whether it
   won the round, was knocked out without getting clear, got clear and came
   back, or was healed; and the rounds' average length.
+- `scripts/balance/healing-zones.ts <duel|teams|ffa> <matches> <level>`:
+  how much of a healing zone's life the hurt fighter it was cast for spends
+  inside, the health each cast gives, and whether it trembles at the rim.
+- `scripts/balance/spire-floors.ts champion:<id> <seeds>`: how often a
+  stand-in clears the Spire floors where that champion is an Echo.
+- `RAID_SIM_WITH=<id>` (`scripts/balance/raid-sim.ts`): that champion in
+  every raid party.
