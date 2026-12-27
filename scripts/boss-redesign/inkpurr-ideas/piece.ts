@@ -13,6 +13,7 @@ export function outlined(
   paint: (own: Ctx) => void,
   /** Where it grows out of the body: no line there. */
   root?: { x: number; y: number; r: number },
+  color = LINE,
 ) {
   const make = () => {
     const c = document.createElement("canvas");
@@ -27,7 +28,7 @@ export function outlined(
   paint(own);
   ink.drawImage(own.canvas, 0, 0);
   ink.globalCompositeOperation = "source-in";
-  ink.fillStyle = LINE;
+  ink.fillStyle = color;
   ink.fillRect(0, 0, ink.canvas.width, ink.canvas.height);
   const edge = make();
   for (let i = 0; i < 28; i++) {
