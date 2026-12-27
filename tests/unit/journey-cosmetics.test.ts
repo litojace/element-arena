@@ -31,7 +31,6 @@ const wardrobeOwned = (e: any, p: null, champion: any) =>
   FIT_SLOTS.flatMap(([slot]) => ownedFor(slot, champion, e, p));
 import {
   drawCollectionVictory,
-  hasOwnFinale,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
@@ -52,44 +51,11 @@ function graphics() {
   return { g, commands };
 }
 it.each(JOURNEY_ITEMS.filter((i) => i.slot === "victory"))(
-  "draws the real $id finale and emits its initial particles only once",
+  "draws the real $id finale",
   (item) => {
-    // A scene of its own (docs/signature-effects.md) throws no particles.
-    const opening = hasOwnFinale(item.id) ? 0 : 12;
-    const a = graphics(),
-      emit = vi.fn();
-    expect(
-      drawCollectionVictory(
-        a.g,
-        a.g,
-        emit,
-        // No random extras: count only the finale's own opening burst.
-        () => false,
-        item.id,
-        0,
-        0,
-        1,
-        1,
-        1 / 60,
-        true,
-      ),
-    ).toBe(true);
+    const a = graphics();
+    expect(drawCollectionVictory(a.g, item.id, 0, 0, 1, 1)).toBe(true);
     expect(a.commands.length).toBeGreaterThan(0);
-    expect(emit).toHaveBeenCalledTimes(opening);
-    drawCollectionVictory(
-      a.g,
-      a.g,
-      emit,
-      () => false,
-      item.id,
-      0,
-      0,
-      1,
-      1.1,
-      1 / 60,
-      false,
-    );
-    expect(emit).toHaveBeenCalledTimes(opening);
   },
 );
 it("draws the Comet arrival entrance as a scene, with no burst of stars", () => {
@@ -209,19 +175,7 @@ it("plays the Eclipse finale: the moon slides over the sun, hides it, and slides
   /** How far apart the sun's face and the moon are at `t`, middle to middle. */
   const apart = (t: number) => {
     const under = graphics();
-    drawCollectionVictory(
-      graphics().g,
-      under.g,
-      () => {},
-      () => false,
-      "eclipse-finale",
-      0,
-      0,
-      1,
-      t,
-      1 / 60,
-      false,
-    );
+    drawCollectionVictory(under.g, "eclipse-finale", 0, 0, 1, t);
     /** Its middle: the first shape filled in its colour. */
     const middle = (colour: number) => {
       const { commands } = under,
