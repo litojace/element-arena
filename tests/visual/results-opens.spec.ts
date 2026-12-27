@@ -141,3 +141,35 @@ test("the fight under the results is not drawn, and the next one is", async ({
   await expect(page.locator("#arena-overlay .rx")).toHaveCount(0);
   expect(await drawnIn(page, 600)).toBeGreaterThan(0);
 });
+
+// The fight falls asleep before an Echo has faded out: the plates froze as
+// they stood, under the results.
+for (const [name, who] of [
+  ["teams-loss", "both of a team"],
+  ["duel-left", "you, the other gone"],
+  ["raid-four", "a raid's party"],
+  ["spire-fall", "a climb's Echoes"],
+  ["story-waves", "a story's Echoes"],
+  ["keeper-win", "a story's helpers"],
+] as const)
+  test(`no name plate stays under the results: ${who}`, async ({ page }) => {
+    await playOut(
+      page,
+      ENDS.find((e) => e.name === name)!,
+      { inset: NO_INSET, lang: "en" },
+    );
+    await settled(page);
+    const plates = page.locator(".battle-nameplate");
+    expect(await plates.count()).toBeGreaterThan(0);
+    await expect(plates.filter({ visible: true })).toHaveCount(0);
+    // Another round: they are back over whoever fights.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.phase = "countdown";
+      for (const p of w.__snap.players) p.hp = p.maxHp ?? 100;
+      w.__push();
+    });
+    await expect(
+      page.locator('.battle-nameplate[data-fighter="me"]'),
+    ).toBeVisible();
+  });
