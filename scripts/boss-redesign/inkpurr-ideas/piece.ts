@@ -11,7 +11,7 @@ export function outlined(
   ctx: Ctx,
   width: number,
   paint: (own: Ctx) => void,
-  /** Where it grows out of the body, outline and all. */
+  /** Where it grows out of the body: no line there. */
   root?: { x: number; y: number; r: number },
 ) {
   const make = () => {
@@ -29,23 +29,24 @@ export function outlined(
   ink.globalCompositeOperation = "source-in";
   ink.fillStyle = LINE;
   ink.fillRect(0, 0, ink.canvas.width, ink.canvas.height);
-  const all = make();
+  const edge = make();
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
-    all.drawImage(
+    edge.drawImage(
       ink.canvas,
       Math.cos(a) * width * m.a,
       Math.sin(a) * width * m.a,
     );
   }
-  all.drawImage(own.canvas, 0, 0);
   if (root) {
-    all.setTransform(m);
-    all.globalCompositeOperation = "destination-out";
-    wash(all, root.x, root.y, root.r, root.r, "#000", "rgba(0,0,0,0)", 0, 0.4);
+    // No line where it leaves the body: its own color carries it across.
+    edge.setTransform(m);
+    edge.globalCompositeOperation = "destination-out";
+    wash(edge, root.x, root.y, root.r, root.r, "#000", "rgba(0,0,0,0)", 0, 0.6);
   }
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(all.canvas, 0, 0);
+  ctx.drawImage(edge.canvas, 0, 0);
+  ctx.drawImage(own.canvas, 0, 0);
   ctx.restore();
 }

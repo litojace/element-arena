@@ -12,9 +12,11 @@ import {
   smooth,
 } from "../../../apps/client/src/boss-redesign/kit/color";
 import { vec, viewAt } from "../../../apps/client/src/boss-redesign/kit/view";
-import { LINE, paintCrescent, paintDrop } from "./features";
-import { ball, curve, flow, hose, limb, mirrored, type Field } from "./field";
+import { LINE } from "./features";
+import { ball, flow, limb, mirrored, type Field } from "./field";
 import { paintLamp } from "./lamp";
+import { paintArm } from "./arm";
+import { paintTail, type Tail } from "./tail";
 import { paintField } from "./march";
 import { outlined } from "./piece";
 import { HEAD, earLight, paintFace } from "./head";
@@ -28,32 +30,33 @@ export const BODY: Field = flow([
   [ball(vec(0, 62, 0), vec(102, 66, 84)), 0.1],
   [ball(vec(0, 116, 4), vec(60, 40, 52)), 24],
   ...HEAD,
+  // Ink running down over its flanks from the back.
+  [limb(vec(-84, 100, 8), vec(-97, 66, 26), 2.4, 3.6), 6],
+  [ball(vec(-97, 62, 27), vec(6, 7.6, 6)), 4],
+  [limb(vec(88, 92, 6), vec(98, 70, 22), 2.4, 3.2), 6],
+  [ball(vec(98, 67, 23), vec(5, 6.6, 5)), 4],
   [foot, 8],
   [mirrored(foot), 8],
 ]);
 /** A stub of a paw, laid on its full belly. */
 const paw: Field = flow([
-  [limb(vec(72, 108, 34), vec(78, 84, 62), 17, 16), 0.1],
+  [limb(vec(63, 113, 24), vec(77, 84, 60), 18, 16), 0.1],
   [ball(vec(63, 74, 76), vec(21, 18, 17)), 14],
   // It drips.
   [limb(vec(70, 62, 80), vec(71, 47, 82), 5, 2.6), 9],
   [ball(vec(71, 44, 82), vec(4.6, 5.6, 4.6)), 3],
 ]);
 const PAW_ROOT = { x: 74, y: 114, z: 40 };
-const TAIL = curve(
-  [
-    { ...vec(60, 20, -50), r: 19 },
-    { ...vec(116, 20, -50), r: 18 },
-    { ...vec(152, 54, -44), r: 15.5 },
-    { ...vec(146, 102, -38), r: 12 },
-    { ...vec(124, 142, -36), r: 9.4 },
-    { ...vec(126, 180, -36), r: 6.6 },
-    { ...vec(146, 203, -36), r: 4 },
+const TAIL: Tail = {
+  root: [
+    [56, 20, -50, 19],
+    [104, 13, -50, 18.5],
+    [144, 32, -46, 16.5],
+    [160, 74, -42, 13],
   ],
-  6,
-);
-const tail = hose(TAIL, 5);
-const MOON = { x: 143, y: 234, r: 26 };
+  up: 0,
+  drip: [150, 28, -40],
+};
 
 /** The lamp's picture as the shader reads it. */
 function lampPicture(scale: number, burns: number): Glow["picture"] {
@@ -128,7 +131,6 @@ function paintFloor(ctx: Ctx) {
 
 export function paintSwallowed(ctx: Ctx, { burns = 1 } = {}) {
   const scale = ctx.getTransform().a,
-    at = (x: number, y: number, z: number) => FRONT.at(vec(x, y, z)),
     glow: Glow = {
       at: LAMP.at,
       core: 20,
@@ -136,20 +138,7 @@ export function paintSwallowed(ctx: Ctx, { burns = 1 } = {}) {
       picture: lampPicture(scale, burns),
     };
   paintFloor(ctx);
-  outlined(ctx, 2.4, (c) =>
-    paintField(c, tail, FRONT, (hit) => {
-      const base = wetInk(hit, glow);
-      return base;
-    }),
-  );
-  const moon = at(MOON.x, MOON.y, -34);
-  paintCrescent(ctx, moon, MOON.r, -2.5, 3.9);
-  for (const [x, y, r] of [
-    [158, 176, 4.4],
-    [100, 214, 3.4],
-    [166, 206, 2.6],
-  ])
-    paintDrop(ctx, at(x, y, -34), r, 1.3, true);
+  paintTail(ctx, FRONT, TAIL, glow);
   outlined(ctx, 2.4, (c) =>
     paintField(c, BODY, FRONT, (hit) => {
       // The belly is a window: no hard light across the lantern.
@@ -158,14 +147,14 @@ export function paintSwallowed(ctx: Ctx, { burns = 1 } = {}) {
     }),
   );
   for (const side of [-1, 1])
-    outlined(
+    paintArm(
       ctx,
-      2.4,
-      (c) =>
-        paintField(c, side > 0 ? paw : mirrored(paw), FRONT, (hit) =>
-          wetInk(hit, glow),
-        ),
-      { ...at(PAW_ROOT.x * side, PAW_ROOT.y, PAW_ROOT.z), r: 44 },
+      FRONT,
+      BODY,
+      side > 0 ? paw : mirrored(paw),
+      vec(PAW_ROOT.x * side, PAW_ROOT.y, PAW_ROOT.z),
+      38,
+      glow,
     );
   paintFace(ctx, FRONT);
 }

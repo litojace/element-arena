@@ -7,6 +7,7 @@ import {
 } from "../../../apps/client/src/boss-redesign/kit/color";
 import {
   vec,
+  type Vec,
   type View,
 } from "../../../apps/client/src/boss-redesign/kit/view";
 import {
@@ -26,6 +27,23 @@ const cheek: Field = flow([
   // A tuft that has run to a point.
   [limb(vec(64, 143, 14), vec(93, 129, 6), 12, 1.8), 14],
 ]);
+/** Ink running down over the skin, a bead at its end: from, to, how thick. */
+const trickle = (a: Vec, b: Vec, r: number): [Field, number][] => [
+  [limb(a, b, r * 0.7, r), 5],
+  [ball(b, vec(r * 1.7, r * 2.1, r * 1.5)), 4],
+];
+/** Under a tuft of the cheek: a drop about to fall. */
+const hanging = (side: number, down: number): [Field, number][] => [
+  [limb(vec(89 * side, 131, 6), vec(91 * side, 131 - down, 6), 4.4, 2), 7],
+  [ball(vec(91 * side, 128 - down, 6), vec(4.6, 6, 4.6)), 3],
+];
+const DRIPS = [
+  // Off the ears, down the sides of the head.
+  ...trickle(vec(-74, 210, 6), vec(-79, 182, 20), 3),
+  ...trickle(vec(76, 216, 2), vec(81, 196, 8), 2.6),
+  ...hanging(-1, 13),
+  ...hanging(1, 7),
+];
 /** Its parts, for a body to flow together. */
 export const HEAD: [Field, number][] = [
   [ball(vec(0, 164, 12), vec(76, 46, 54)), 16],
@@ -34,6 +52,7 @@ export const HEAD: [Field, number][] = [
   [ear, 9],
   [mirrored(ear), 9],
   [ball(vec(0, 141, 60), vec(24, 14, 12)), 14],
+  ...DRIPS,
 ];
 /** Inside an ear the ink is thin and lets the sky through. */
 export function earLight(hit: Hit, base: Rgb): Rgb {

@@ -13,9 +13,11 @@ import {
 } from "../../../apps/client/src/boss-redesign/kit/color";
 import { blend, tones } from "../../../apps/client/src/boss-redesign/kit/solid";
 import { vec, viewAt } from "../../../apps/client/src/boss-redesign/kit/view";
-import { LINE, paintCrescent, paintDrop } from "./features";
-import { ball, curve, flow, hose, limb, mirrored, type Field } from "./field";
+import { LINE, paintDrop } from "./features";
+import { ball, flow, limb, mirrored, type Field } from "./field";
 import { HEAD, earLight, paintFace } from "./head";
+import { paintArm } from "./arm";
+import { paintTail, type Tail } from "./tail";
 import { paintField, type Hit } from "./march";
 import { outlined } from "./piece";
 import { wetInk } from "./wet-ink";
@@ -69,18 +71,17 @@ const BODY: Field = flow([
   ...run(6, 80, 78, 4.4),
   ...run(-16, 78, 86, 3.2),
 ]);
-const TAIL = curve(
-  [
-    { ...vec(56, 104, -40), r: 19 },
-    { ...vec(112, 100, -46), r: 17 },
-    { ...vec(144, 128, -42), r: 14 },
-    { ...vec(136, 166, -38), r: 11 },
-    { ...vec(128, 192, -36), r: 8 },
-    { ...vec(140, 212, -36), r: 4.8 },
+const TAIL: Tail = {
+  root: [
+    [54, 104, -40, 17],
+    [94, 74, -46, 16.5],
+    [134, 64, -46, 15.5],
+    [164, 82, -44, 13.8],
+    [163, 110, -42, 11.6],
   ],
-  5,
-);
-const tail = hose(TAIL, 5);
+  up: 22,
+  drip: [116, 58, -40],
+};
 
 /** What is painted on the well: a night of crescents over a band of clouds. */
 function porcelain() {
@@ -235,18 +236,9 @@ function paintFloor(ctx: Ctx) {
 }
 
 export function paintInkwell(ctx: Ctx) {
-  const at = (x: number, y: number, z: number) => FRONT.at(vec(x, y, z)),
-    paint = porcelain();
+  const paint = porcelain();
   paintFloor(ctx);
-  outlined(ctx, 2.4, (c) =>
-    paintField(c, tail, FRONT, (hit) => wetInk(hit, undefined)),
-  );
-  paintCrescent(ctx, at(135, 242, -36), 26, -2.5, 3.9);
-  for (const [x, y, r] of [
-    [162, 196, 4.2],
-    [108, 216, 3.2],
-  ])
-    paintDrop(ctx, at(x, y, -34), r, 1.3, true);
+  paintTail(ctx, FRONT, TAIL);
   outlined(ctx, 2.4, (c) =>
     paintField(c, pot, FRONT, (hit) => {
       const { x, y, z } = hit.p,
@@ -257,17 +249,20 @@ export function paintInkwell(ctx: Ctx) {
     }),
   );
   outlined(ctx, 2.4, (c) =>
-    paintField(c, BODY, FRONT, (hit) => earLight(hit, wetInk(hit, undefined))),
+    paintField(c, BODY, FRONT, (hit) => {
+      // Its chest lies in the shade of its chin: no hard light there.
+      const shaded = smooth(98, 104, hit.p.y) * smooth(142, 132, hit.p.y);
+      return earLight(hit, wetInk(hit, undefined, { gloss: 1 - shaded }));
+    }),
   );
   for (const side of [-1, 1])
-    outlined(
+    paintArm(
       ctx,
-      2.4,
-      (c) =>
-        paintField(c, side > 0 ? paw : mirrored(paw), FRONT, (hit) =>
-          wetInk(hit, undefined),
-        ),
-      { ...at(57 * side, 130, 38), r: 25 },
+      FRONT,
+      BODY,
+      side > 0 ? paw : mirrored(paw),
+      vec(58 * side, 124, 38),
+      26,
     );
   outlined(ctx, 2.4, (c) =>
     paintField(c, lid, FRONT, (hit) => {

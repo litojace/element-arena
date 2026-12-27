@@ -11,7 +11,7 @@ import {
   wash,
   type Ctx,
 } from "../../../apps/client/src/boss-redesign/kit/brush";
-import { alpha } from "../../../apps/client/src/boss-redesign/kit/color";
+import { alpha, mix } from "../../../apps/client/src/boss-redesign/kit/color";
 import type { Pt } from "../../../apps/client/src/boss-redesign/kit/view";
 
 export const LINE = "#0a0419";
@@ -251,13 +251,7 @@ export const crescentOf = (r: number) => {
   p.closePath();
   return p;
 };
-export function paintCrescent(
-  ctx: Ctx,
-  at: Pt,
-  r: number,
-  turn: number,
-  tail: number,
-) {
+export function paintCrescent(ctx: Ctx, at: Pt, r: number, turn: number) {
   ctx.save();
   ctx.translate(at.x, at.y);
   ctx.rotate(turn);
@@ -271,18 +265,21 @@ export function paintCrescent(
   ]);
   ctx.fill(shape);
   inside(ctx, shape, () => {
-    // Ink still climbing into it from the tail.
-    wash(
-      ctx,
-      Math.cos(tail) * r,
-      Math.sin(tail) * r,
-      r * 0.62,
-      r * 0.62,
-      alpha("#3a1c88", 0.98),
-      alpha("#a5427a", 0),
-      0,
-      0.2,
-    );
+    // The last of the tail runs on along its outer edge, turning to gold.
+    const from = Math.PI / 2 - turn;
+    for (let i = 0; i <= 26; i++) {
+      const t = i / 26,
+        a = from + 0.35 - t * 1.7,
+        size = r * (0.24 * (1 - t) ** 0.8 + 0.02);
+      dot(
+        ctx,
+        Math.cos(a) * r,
+        Math.sin(a) * r,
+        size,
+        size,
+        mix("#2a1470", "#d8763a", t, 0.85 * (1 - t) + 0.05),
+      );
+    }
     line(ctx, shape, "rgba(255,252,225,0.85)", 2.4);
   });
   ctx.restore();

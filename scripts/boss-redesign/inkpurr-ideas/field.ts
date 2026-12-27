@@ -58,16 +58,54 @@ export const mirrored =
   (x, y, z) =>
     field(-x, y, z);
 
-/** A limb through many points, evenly round: points and their thickness. */
-export function hose(points: (Vec & { r: number })[], k: number): Field {
-  const parts = points
-    .slice(1)
-    .map((b, i) => limb(points[i], b, points[i].r, b.r));
-  return flow(parts.map((f) => [f, k]));
+/** A point on a curve, and how thick the limb round it is there. */
+export type Bead = Vec & { r: number };
+/** One round limb along a fine curve. */
+export function tube(points: Bead[]) {
+  /** The bend nearest to a point. */
+  const nearest = (x: number, y: number, z: number) => {
+    let best = Infinity,
+      at = 0;
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i],
+        d = (x - p.x) ** 2 + (y - p.y) ** 2 + (z - p.z) ** 2;
+      if (d < best) [best, at] = [d, i];
+    }
+    return at;
+  };
+  const stretches = points
+      .slice(1)
+      .map((b, i) => limb(points[i], b, points[i].r, b.r)),
+    field: Field = (x, y, z) => {
+      const i = nearest(x, y, z);
+      return Math.min(
+        stretches[Math.max(0, i - 1)](x, y, z),
+        stretches[Math.min(stretches.length - 1, i)](x, y, z),
+      );
+    };
+  return {
+    field,
+    /** Where a point lies: how far along (0 to 1), and how far across as we
+     * see it from the front (−1 to 1). */
+    place({ x, y, z }: Vec) {
+      const i = nearest(x, y, z),
+        a = points[Math.max(0, i - 1)],
+        b = points[Math.min(points.length - 1, i + 1)],
+        dx = b.x - a.x,
+        dy = b.y - a.y,
+        l = Math.hypot(dx, dy) || 1,
+        along = ((x - points[i].x) * dx + (y - points[i].y) * dy) / l;
+      return {
+        way: (i + (2 * along) / l) / (points.length - 1),
+        across:
+          ((y - points[i].y) * dx - (x - points[i].x) * dy) / l / points[i].r,
+      };
+    },
+  };
 }
 /** A smooth curve through points, `n` steps to a stretch (Catmull–Rom). */
-export function curve(points: (Vec & { r: number })[], n = 6) {
-  const out: (Vec & { r: number })[] = [];
+export function curve(points: Bead[], n = 6) {
+  const out: Bead[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const at = (j: number) =>
       points[Math.max(0, Math.min(points.length - 1, j))];
@@ -87,10 +125,15 @@ export function curve(points: (Vec & { r: number })[], n = 6) {
   return out;
 }
 
-/** The way out of a solid at a point. */
-export function outOf(field: Field, x: number, y: number, z: number): Vec {
-  const e = 0.6,
-    a = field(x + e, y - e, z - e),
+/** The way out of a solid at a point, felt for over `e` units round it. */
+export function outOf(
+  field: Field,
+  x: number,
+  y: number,
+  z: number,
+  e = 0.6,
+): Vec {
+  const a = field(x + e, y - e, z - e),
     b = field(x - e, y - e, z + e),
     c = field(x - e, y + e, z - e),
     d = field(x + e, y + e, z + e),

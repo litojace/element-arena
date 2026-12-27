@@ -22,11 +22,12 @@ export const INK = tones([
 ]);
 const COOL = rgb("#b9b4ff"),
   GLOSS = rgb("#f7f3ff"),
-  WARM = rgb("#ffb45a");
+  WARM = rgb("#ffb45a"),
+  SWIM = rgb("#ffd98a");
 /** How far each color of light gets through ink (units). */
-const REACH = [23, 14.5, 9];
+const REACH = [19, 12, 7.5];
 /** How strongly each shows, summed over the slices of our line of sight. */
-const SHINE = [0.74, 0.5, 0.24];
+const SHINE = [0.98, 0.7, 0.34];
 const SAMPLES = 16,
   SLICE = 7;
 
@@ -59,20 +60,25 @@ const added = (base: Rgb, light: Rgb, k: number): Rgb =>
     (v, i) => 255 - (255 - v) * (1 - (light[i] / 255) * clamp(k)),
   ) as Rgb;
 
+export interface Wet {
+  /** What light shines through, where it does. */
+  body?: Field;
+  /** How much of that light comes through here (1: all of it). */
+  clear?: number;
+  /** Brighter ink: a current in it. */
+  lift?: number;
+  gloss?: number;
+}
 export function wetInk(
   { p, n, seen, near, x, y }: Hit,
   glow: Glow | undefined,
-  {
-    body,
-    dull = 0,
-    gloss = 1,
-  }: { body?: Field; dull?: number; gloss?: number } = {},
+  { body, clear = 1, lift = 0, gloss = 1 }: Wet = {},
 ): Rgb {
   const lit = clamp(seen.x * LIGHT.x + seen.y * LIGHT.y + seen.z * LIGHT.z),
     edge = 1 - clamp(seen.z),
     swirl = swirls(p);
   // Its own color: mostly dark, lifting toward the light.
-  let c = INK(0.1 + 0.46 * lit ** 1.5 + swirl * 0.035 - dull);
+  let c = INK(0.1 + 0.46 * lit ** 1.5 + swirl * 0.045 + lift);
   if (glow && glow.strong > 0) {
     const dx = p.x - glow.at.x,
       dy = p.y - glow.at.y,
@@ -81,7 +87,7 @@ export function wetInk(
     if (body) {
       // The light that gathers along our line of sight through the ink.
       const sum = [0, 0, 0],
-        murk = 1 + swirl * 0.22;
+        murk = 1 + swirl * 0.34;
       for (let i = 0; i < SAMPLES; i++) {
         const deep = (i + 0.5) * SLICE,
           sx = p.x - near.x * deep,
@@ -97,13 +103,22 @@ export function wetInk(
           sum[k] += Math.exp((-(from * 1.05 + deep * 0.55) * murk) / REACH[k]);
       }
       c = c.map((v, k) => {
-        const light = 1 - Math.exp(-sum[k] * SHINE[k] * glow.strong);
+        const light = 1 - Math.exp(-sum[k] * SHINE[k] * glow.strong * clear);
         return v + (255 - v) * light;
       }) as Rgb;
+      // Light swimming in it: thin bright curls where the swirls turn over.
+      const curl = Math.exp(
+        -((swirls({ x: p.x * 1.25, y: p.y * 1.25, z: 0 }) / 0.26) ** 2),
+      );
+      c = added(
+        c,
+        SWIM,
+        curl * clear * glow.strong * 0.36 * Math.exp(-far / 44),
+      );
       const seenIn = glow.picture?.(x, y);
       if (seenIn && seenIn[3]) {
-        const clear = clamp(1.15 - edge * 1.4) * (seenIn[3] / 255);
-        c = blend(c, [seenIn[0], seenIn[1], seenIn[2]], clear * 0.9);
+        const shows = clamp(1.15 - edge * 1.4) * (seenIn[3] / 255) * clear;
+        c = blend(c, [seenIn[0], seenIn[1], seenIn[2]], shows * 0.9);
       }
     }
     // On its skin: what faces the light is warmed by it.

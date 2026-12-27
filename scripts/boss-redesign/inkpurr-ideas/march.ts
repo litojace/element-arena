@@ -21,6 +21,12 @@ export interface Hit {
   x: number;
   y: number;
 }
+export interface Showing {
+  /** How much of it shows at a point of its surface. */
+  shows?: (hit: Hit) => number;
+  /** Over how many units its slope is felt: wider smooths fine joints. */
+  feel?: number;
+}
 const FAR = 190,
   STEPS = 110;
 
@@ -29,6 +35,7 @@ export function paintField(
   field: Field,
   view: View,
   shade: (hit: Hit) => Rgb,
+  { shows = () => 1, feel }: Showing = {},
 ) {
   const { a, e, f } = ctx.getTransform(),
     { width: w, height: h } = ctx.canvas,
@@ -68,13 +75,16 @@ export function paintField(
           y: from.y - near.y * at,
           z: from.z - near.z * at,
         },
-        n = outOf(field, p.x, p.y, p.z),
-        c = shade({ p, n, seen: view.turn(n), near, x, y }),
+        n = outOf(field, p.x, p.y, p.z, feel),
+        hit = { p, n, seen: view.turn(n), near, x, y },
+        seen = cover * shows(hit);
+      if (!seen) continue;
+      const c = shade(hit),
         o = (j * w + i) * 4;
       image.data[o] = c[0];
       image.data[o + 1] = c[1];
       image.data[o + 2] = c[2];
-      image.data[o + 3] = 255 * cover;
+      image.data[o + 3] = 255 * seen;
     }
   own.putImageData(image, 0, 0);
   ctx.save();
