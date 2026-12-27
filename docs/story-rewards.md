@@ -2,7 +2,7 @@
 
 Owner, 21 Dec: make Story mode's rewards worth tapping in for, with unique
 items where that helps. This page holds the numbers and the screens. The
-numbers live in data (`packages/shared/src/story/chapters/c1.ts`); the
+numbers live in data (`packages/shared/src/story/chapters/`, a file a chapter); the
 server pays each one once (`arena_story_record_stage`, migration
 `20261218120000_story_progress.sql`). Story mode is still off for players
 (`story/story-flag.ts`), so all of this ships dark.
@@ -116,6 +116,30 @@ chests, which is where the 18- and 24-star chests sit.
 All of it is paid once per account: the whole chapter is 1000 coins, about
 18% of a Legendary skin (5,500). Farming it means a new account each time,
 for coins that stay on that account.
+
+## Chapter 2, Tide's Out
+
+The same pay as chapter 1, stage for stage and chest for chest
+(`chapters/c2.ts`): 1000 coins, 900 XP and 32 Void Shards in all, so no
+chapter is the one to play for coins. Its own prizes:
+
+| Prize                        | Where         | Tier |
+| ---------------------------- | ------------- | ---- |
+| The title Tidelotl's Bestie  | Keeper (T8)   | Rare |
+| Its stickers (`stickers-c2`) | 6-star chest  | Rare |
+| The Pearlwater frame         | 12-star chest | Epic |
+
+The 24-star chest holds its 200 coins and no item yet: a knockout finish is
+planned for it (chapter 1 alone gives an entrance).
+
+**Is it worth the time?** Measured like chapter 1's, on main d807a42bb (`npx
+tsx scripts/balance/story-stages.ts normal 18`, 26 Dec): 13 minutes of
+fighting for one win of each stage, and about 17 with the losses on the way
+(a loss counted as long as a win). The stars those wins bring come to about
+15 of the 24, so a first pass opens the 6- and usually the 12-star chest:
+about 660 coins. With picking, the comic and the result screens it is an
+estimated 30 minutes (not measured), so some 22 coins a minute, against
+about 5 in a match against people.
 
 ## How players see the prizes
 
