@@ -62,9 +62,25 @@ const goOn = (
     w.__push();
   }, next);
 
+/** The camera has come to rest: it moves in as a fight opens, and the same
+ * picture has another share of the screen's pixels at each zoom on the way. */
+const cameraRests = async (page: Page) => {
+  const zoom = () =>
+    page.evaluate(
+      () => (window as any).__battle.scene.getScene("arena").cameras.main.zoom,
+    );
+  await expect
+    .poll(async () => {
+      const before = await zoom();
+      await page.waitForTimeout(250);
+      return Math.abs((await zoom()) - before);
+    }, "the camera still moves")
+    .toBeLessThan(0.0005);
+};
 /** A clump of the hedge put on the court, as it comes out on the screen. */
-const clump = (page: Page) =>
-  page.evaluate(
+const clump = async (page: Page) => {
+  await cameraRests(page);
+  return page.evaluate(
     async ({ root }) => {
       const { gardenPictures } = await import(
           `/@fs${root}/apps/client/src/ultimate-fx/garden-pictures.ts`
@@ -113,6 +129,7 @@ const clump = (page: Page) =>
     },
     { root: process.cwd() },
   );
+};
 
 test("a garden's pictures are there from the start, in the next match, and after the graphics card has lost them", async ({
   page,
