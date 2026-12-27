@@ -271,6 +271,16 @@ window.fetch = async (input, init) => {
         ? Response.json(s.__story)
         : Response.json({ error: "Not found" }, { status: 404 });
     }
+    // The chapter stamps on a card (GET /api/story/stamps?player=<id>):
+    // window.__stamps, by player ("me": your own). Missing (404) without it.
+    if (url.pathname === "/api/story/stamps") {
+      const all = (window as { __stamps?: Record<string, unknown[]> }).__stamps;
+      return all
+        ? Response.json({
+            stamps: all[url.searchParams.get("player") ?? "me"] ?? [],
+          })
+        : Response.json({ error: "Not found" }, { status: 404 });
+    }
     // The fighter kept with the account (migration 108): window.__savedFighter
     // is what the account has; each save is pushed to window.__fighterSaves.
     if (url.pathname === "/api/account/fighter") {
@@ -316,6 +326,25 @@ window.fetch = async (input, init) => {
         return Response.json({ ok: true, avatar });
       }
       return Response.json({ avatar: f.__avatar ?? null });
+    }
+    // A suspended account (window.__suspended): every request is refused, but
+    // for its deletion, which asks first when the account owns a purchase
+    // (`owns`) and is pushed to `deletes` (apps/server/src/accounts.ts).
+    const suspended = (window as any).__suspended as
+      { owns?: boolean; deletes: unknown[] } | undefined;
+    if (suspended) {
+      const refuse = (status: number, error: string, code?: string) =>
+        Response.json({ error, code }, { status });
+      if (url.pathname !== "/api/account/delete")
+        return refuse(403, "This game account is suspended.", "suspended");
+      const asked = JSON.parse(String(init?.body ?? "{}"));
+      suspended.deletes.push(asked);
+      if (suspended.owns && !asked.purchasesLost)
+        return refuse(
+          409,
+          "This account owns the Founder pack. Deleting it loses the pack and everything in it for good, and the store can't restore it to a new account.",
+        );
+      return Response.json({ ok: true, appleRevoked: false });
     }
     // Your dens (docs/lobby-dens.md, migration 20261205120000):
     // window.__dens is what the account has ({ den, owned }, the default
@@ -408,6 +437,9 @@ window.fetch = async (input, init) => {
       __friends?: unknown;
       __raids?: unknown;
       __spire?: unknown;
+      /** Wins with friends (GET /api/party-wins); the route is missing
+       *  without it, as on a server before its migration. */
+      __party?: unknown;
       __board?: unknown;
       __friendsBoard?: unknown;
       __recent?: unknown;
@@ -435,26 +467,28 @@ window.fetch = async (input, init) => {
               ? w.__raids
               : url.pathname === "/api/spire" && w.__spire
                 ? w.__spire
-                : url.pathname === "/api/title-tiers" && w.__titleTiers
-                  ? w.__titleTiers
-                  : url.pathname === "/api/account/name" && w.__nameStatus
-                    ? w.__nameStatus
-                    : url.pathname === "/api/account" && w.__accountPatch
-                      ? {
-                          ...(API[url.pathname] as object),
-                          ...w.__accountPatch,
-                        }
-                      : url.pathname === "/api/progress" && w.__progress
-                        ? w.__progress
-                        : url.pathname === "/api/leaderboard" && w.__board
-                          ? w.__board
-                          : url.pathname === "/api/leaderboard/friends" &&
-                              w.__friendsBoard
-                            ? w.__friendsBoard
-                            : url.pathname === "/api/friends/recent" &&
-                                w.__recent
-                              ? w.__recent
-                              : API[url.pathname];
+                : url.pathname === "/api/party-wins" && w.__party
+                  ? w.__party
+                  : url.pathname === "/api/title-tiers" && w.__titleTiers
+                    ? w.__titleTiers
+                    : url.pathname === "/api/account/name" && w.__nameStatus
+                      ? w.__nameStatus
+                      : url.pathname === "/api/account" && w.__accountPatch
+                        ? {
+                            ...(API[url.pathname] as object),
+                            ...w.__accountPatch,
+                          }
+                        : url.pathname === "/api/progress" && w.__progress
+                          ? w.__progress
+                          : url.pathname === "/api/leaderboard" && w.__board
+                            ? w.__board
+                            : url.pathname === "/api/leaderboard/friends" &&
+                                w.__friendsBoard
+                              ? w.__friendsBoard
+                              : url.pathname === "/api/friends/recent" &&
+                                  w.__recent
+                                ? w.__recent
+                                : API[url.pathname];
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {

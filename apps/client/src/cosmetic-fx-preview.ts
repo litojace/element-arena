@@ -23,6 +23,8 @@ import {
   type FxParticle,
 } from "./skins/skin-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
+import { drawScenePicture, sceneFrame } from "./art/scene-picture";
+import { ownSceneOfKey, type OwnScene } from "./skins/own-scene";
 
 /**
  * Every item thumbnail (Shop, Wardrobe, Raid Hub, Journey, rewards) shows
@@ -40,10 +42,15 @@ import { entranceLoopSeconds } from "./skins/entrance-loop";
  * playing in its small cell). The reward reveal keeps its card still too.
  */
 type Kind = "aura" | "entrance" | "victory";
-interface Live {
+/** What a thumbnail shows, beside its canvases. */
+interface Shows {
+  kind: Kind;
+  /** A skin's own scene, no item (ownSceneKey): always its still moment. */
+  own?: OwnScene;
+}
+interface Live extends Shows {
   el: HTMLElement;
   id: string;
-  kind: Kind;
   back: HTMLCanvasElement;
   front: HTMLCanvasElement;
   particles: (FxParticle & { age: number })[];
@@ -87,6 +94,12 @@ const slotOf = (id: string) =>
   RAID_COSMETICS[id as keyof typeof RAID_COSMETICS]?.slot ??
   JOURNEY_ITEM_BY_ID[id]?.slot;
 
+function showsOf(id: string, slot = slotOf(id)): Shows | undefined {
+  if (slot === "aura" || slot === "entrance" || slot === "victory")
+    return { kind: slot };
+  return ownSceneOfKey(id);
+}
+
 const lives = new Map<HTMLElement, Live>();
 const visible = new Set<Live>();
 // Settings → Reduce motion (reduced-motion.ts), not the device's setting.
@@ -117,6 +130,31 @@ function size(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }) {
   return { w, h };
 }
 
+/** The room an item's effect takes round the fighter's feet. */
+const reachOf = ({ kind, id }: Live) =>
+  kind === "entrance"
+    ? entranceReach(id)
+    : kind === "victory"
+      ? victoryReach(id)
+      : auraFrame(id);
+
+/** A skin's own scene, still, as large as its thumbnail holds. */
+function drawOwn(own: OwnScene, ...sides: CanvasRenderingContext2D[]) {
+  const { x, y, w, h } = sceneFrame(own),
+    { width, height } = sides[0].canvas,
+    scale = OWN_FILL * Math.min(width / w, height / h);
+  for (const c of sides)
+    c.setTransform(
+      ...([scale, 0, 0, scale] as const),
+      width / 2 - x * scale,
+      height / 2 - y * scale,
+    );
+  const [back, front] = sides.map(canvasGraphics);
+  drawScenePicture(own, back, front);
+}
+/** The share of a thumbnail it fills: air round it, as an item's has. */
+const OWN_FILL = 0.86;
+
 /**
  * One frame of the effect at `now`. With `paint` false it only moves the
  * effect on (particles, cycles) without drawing: the steps before a frozen
@@ -134,17 +172,16 @@ function draw(live: Live, now: number, paint = true) {
     front.setTransform(1, 0, 0, 1, 0, 0);
     back.clearRect(0, 0, w, h);
     front.clearRect(0, 0, w, h);
+    if (live.own) {
+      drawOwn(live.own, back, front);
+      return;
+    }
     // World units around the fighter's feet, fitted to the thumbnail: an
     // effect alone fills it (the Shop's tiles drew it round a figure of the
     // fighter at the fighter's scale until 25 Nov 2026).
     // An entrance says how much room it takes (Rainbow's arch, Skyfall's
     // column of light: entranceReach).
-    const reach =
-      live.kind === "entrance"
-        ? entranceReach(live.id)
-        : live.kind === "victory"
-          ? victoryReach(live.id)
-          : auraFrame(live.id);
+    const reach = reachOf(live);
     const scale = Math.min(w / reach.w, h / reach.h);
     // An aura that doesn't fill its box's height stays in its middle.
     const feetY =
@@ -220,7 +257,7 @@ function drawFrozen(live: Live) {
   live.particles = [];
   live.cycle = -1;
   live.start = live.last = 0;
-  if (!reduced.matches) {
+  if (!reduced.matches && !live.own) {
     const end =
       (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
       (live.kind === "victory" && victoryStill(live.id)) ||
@@ -354,11 +391,8 @@ function attach(el: HTMLElement) {
       el.append(fx);
     }
   if (slot === "frame" && id in RAID_COSMETICS) addFrameParts(el);
-  const kind: Kind | undefined =
-    slot === "aura" || slot === "entrance" || slot === "victory"
-      ? slot
-      : undefined;
-  if (!kind) return;
+  const shows = showsOf(id, slot);
+  if (!shows) return;
   // Small identity portraits (headers, nameplates) keep still.
   if (
     el.closest(
@@ -378,14 +412,14 @@ function attach(el: HTMLElement) {
   const live: Live = {
     el,
     id,
-    kind,
+    ...shows,
     back,
     front,
     particles: [],
     start: now,
     last: now,
     cycle: -1,
-    frozen: isFrozen(el),
+    frozen: !!shows.own || isFrozen(el),
     drawnAt: "",
     shown: false,
   };

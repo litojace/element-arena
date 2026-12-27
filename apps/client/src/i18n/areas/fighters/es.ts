@@ -183,6 +183,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "Premio de la Travesía",
   "fighters.item.cupReward": "Premio de la Copa del Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
+  "fighters.item.partyReward": "Premio por ganar con amigos",
   "fighters.item.storyReward": "Premio del modo Historia",
 
   "fighters.stage.label": "Escenario de prueba",
@@ -200,7 +201,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "Se abre con {wins} victorias",
   "fighters.stars.max": "Nivel máximo ganado.",
   "fighters.stars.clears": "{have}/{need} victorias",
-  "fighters.play.ultimateTitle": "Definitiva (Etapa III)",
+  "fighters.play.own": "{slot}: esta skin trae la suya. Pulsa para verla.",
   "fighters.yourLook": "Tu estilo",
   "fighters.yourLook.title": "Volver al estilo que llevas",
   "fighters.state.equipped": "Equipado",
@@ -331,6 +332,25 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid":
     "Compra piezas en la Tienda o gánalas a los jefes de raid.",
   "fighters.wardrobe.empty": "Compra piezas en la Tienda para ponértelas aquí.",
+
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "Viene con tu skin",
+  "fighters.wardrobe.own.note":
+    "Es la de tu skin. Si eliges otra, saldrá en su lugar.",
+  "fighters.wardrobe.own.instead": "Reemplaza a {own}, que viene con tu skin.",
+  "fighters.scene.void-own-entrance": "Entrada Puerta del Vacío",
+  "fighters.scene.void-own-victory": "Final Gran Espada",
+  "fighters.scene.goldmend-own-entrance": "Entrada Jarrón de Luna",
+  "fighters.scene.goldmend-own-victory": "Final Plato Dorado",
+  "fighters.scene.stars-stripes-own-victory": "Final Estrellas de Fuego",
+  "fighters.scene.wa-no-kokoro-own-victory": "Final Hanabi",
+  "fighters.scene.alma-mexicana-own-victory": "Final Papel Picado",
+  "fighters.scene.sky-pirates-own-victory": "Final Barco del Cielo",
+  "fighters.scene.hua-yun-own-victory": "Final Dragón de Seda",
+  "fighters.scene.hon-viet-own-victory": "Final Títeres de Agua",
+  "fighters.scene.sun-dynasty-own-victory": "Final Sol Alado",
+  "fighters.scene.nova-vanguard-own-victory": "Final Emblema de Héroe",
+  "fighters.scene.arirang-own-victory": "Final Nudo de Seda",
 
   "fighters.cart.aria.one": "Carrito: {n} artículo, {coins} monedas",
   "fighters.cart.aria.other": "Carrito: {n} artículos, {coins} monedas",

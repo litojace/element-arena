@@ -31,6 +31,7 @@ import {
 } from "./raid-ascendant.js";
 export * from "./raid-ascendant.js";
 import type { CharacterId } from "./index.js";
+import type { NobodyLeavesState } from "./story/nobody-leaves.js";
 export * from "./raid-roster.js";
 export const RAID = {
   name: "Cragmuff",
@@ -2643,6 +2644,8 @@ export interface RaidStoryState {
   of?: number;
   /** It plays its easier setting: enough goes were lost. */
   eased?: true;
+  /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
+  rescue?: NobodyLeavesState;
 }
 export interface RaidState {
   /**
@@ -2870,6 +2873,8 @@ export interface RaidState {
   message: string;
   resultId?: string;
   rewardStatus?: "saving" | "saved" | "unavailable";
+  /** A win with a party, once it is saved: what each raider got and why. */
+  partyWin?: Record<string, import("./party-wins.js").PartyWinAward>;
   contributions?: Record<string, RaidContribution>;
 }
 /**

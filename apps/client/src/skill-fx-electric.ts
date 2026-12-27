@@ -1,7 +1,14 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
+import { muzzleOf } from "./battle/muzzle";
 import { fxFor, type Fx } from "./fx-engine";
-import type { FxKit, Follow, Shot } from "./fx-kits";
+import {
+  shotOn,
+  type FxKit,
+  type Follow,
+  type HitShot,
+  type Shot,
+} from "./fx-kits";
 /**
  * Voltkit's kit: plasma, branching arcs and real light. Every size still comes
  * from the shared ability (radius, range, explosion), so what players see
@@ -422,10 +429,9 @@ export function electricHit(
   x: number,
   y: number,
   color: number,
-  shot: (ms: number, draw: (k: number) => void) => void,
+  shot: HitShot,
 ) {
-  const fx = fxFor(scene),
-    cy = y - 18;
+  const fx = fxFor(scene);
   fx.burst({
     x,
     y,
@@ -440,7 +446,8 @@ export function electricHit(
     grav: 1000,
     drag: 2,
   });
-  shot(fx.reduced ? 140 : 360, (k) => {
+  shot(fx.reduced ? 140 : 360, (k, x, y) => {
+    const cy = y - 18;
     fx.glow(x, cy, 40 * (1 - k * 0.5), color, 0.8 * (1 - k));
     fx.glow(x, cy, 14, WHITE, Math.max(0, 1 - k * 2.5));
     const seed = Math.floor((k * 360) / 45);
@@ -465,19 +472,6 @@ const FUR = 0xe9e4da;
 const MAG = 0xff5f57;
 const STEEL = 0xd4dde9;
 const SQ = 0.82;
-/** Run `draw(k)` every frame for `ms` from inside a per-frame draw (zones). */
-const shotOn =
-  (scene: Phaser.Scene): Shot =>
-  (ms, draw) => {
-    draw(0);
-    scene.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: ms,
-      onUpdate: (tw) => draw(tw.getValue() ?? 1),
-      onComplete: () => undefined,
-    });
-  };
 /** A ring-tail: alternating dark and pale bands along a polyline. */
 function ringTail(
   fx: Fx,
@@ -713,10 +707,12 @@ function magnetLashWindup(
   const fx = fxFor(g.scene),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    len = a.range,
     w = a.radius * 2,
-    ex = x + cos * len,
-    ey = y + sin * len;
+    // It flies its range from where it sets out, not from Coilemur's middle.
+    from = muzzleOf({ x, y }, angle),
+    ex = from.x + cos * a.range,
+    ey = from.y + sin * a.range,
+    len = Math.hypot(ex - x, ey - y);
   // The real lane (as wide as the lash head) out to its range.
   g.lineStyle(w, color, 0.07 + k * 0.12).lineBetween(x, y, ex, ey);
   const nx = -sin * a.radius,
@@ -724,17 +720,75 @@ function magnetLashWindup(
   g.lineStyle(1.5, color, 0.35 + k * 0.4)
     .lineBetween(x + nx, y + ny, ex + nx, ey + ny)
     .lineBetween(x - nx, y - ny, ex - nx, ey - ny);
-  // Pulses running down the lane toward the far end.
+  lanePulses(fx, x, y, angle, len, k, now);
+  fx.floor
+    .lineStyle(2, color, 0.8)
+    .strokeEllipse(ex, ey, w * 1.6, w * 1.6 * SQ);
+  tailCocks(fx, x, y, angle, color, k, now);
+}
+
+/** Live Wire's aim line, as wide as its aim preview's. */
+const WIRE_AIMED = 16;
+/**
+ * Live Wire wind-up: the tail cocks back. It takes hold of whoever is nearest
+ * the aim all the way round, so its true circle lights, and a slim aim line.
+ */
+function liveWireWindup(
+  g: G,
+  a: Ability,
+  x: number,
+  y: number,
+  angle: number,
+  _ax: number,
+  _ay: number,
+  color: number,
+  k: number,
+  now: number,
+) {
+  const fx = fxFor(g.scene);
+  g.lineStyle(WIRE_AIMED, color, 0.07 + k * 0.12).lineBetween(
+    x,
+    y,
+    x + Math.cos(angle) * a.range,
+    y + Math.sin(angle) * a.range,
+  );
+  g.lineStyle(2.5, color, 0.45 + k * 0.45).strokeCircle(x, y, a.range);
+  lanePulses(fx, x, y, angle, a.range, k, now);
+  tailCocks(fx, x, y, angle, color, k, now);
+}
+
+/** Pulses running down a lane `len` long, toward its far end. */
+function lanePulses(
+  fx: Fx,
+  x: number,
+  y: number,
+  angle: number,
+  len: number,
+  k: number,
+  now: number,
+) {
   for (let i = 0; i < 4; i++) {
     const t = (now / 500 + i / 4) % 1;
     fx.floor
       .fillStyle(PALE, 0.7 * k * (1 - t))
-      .fillCircle(x + cos * len * t, y + sin * len * t, 2.5);
+      .fillCircle(
+        x + Math.cos(angle) * len * t,
+        y + Math.sin(angle) * len * t,
+        2.5,
+      );
   }
-  fx.floor
-    .lineStyle(2, color, 0.8)
-    .strokeEllipse(ex, ey, w * 1.6, w * 1.6 * SQ);
-  // The tail coils back over the shoulder, the magnet tip charging.
+}
+
+/** The tail coils back over the shoulder, the magnet tip charging. */
+function tailCocks(
+  fx: Fx,
+  x: number,
+  y: number,
+  angle: number,
+  color: number,
+  k: number,
+  now: number,
+) {
   const back = angle + Math.PI,
     cy = y - 16,
     pts = Array.from({ length: 9 }, (_, i) => {
@@ -1250,7 +1304,7 @@ export const electricKit: FxKit = {
   windup: {
     "magnet-lash": magnetLashWindup,
     // Live Wire winds up on the same magnet tail.
-    "live-wire": magnetLashWindup,
+    "live-wire": liveWireWindup,
   },
   cast: {
     "spark-dart": electricCast,

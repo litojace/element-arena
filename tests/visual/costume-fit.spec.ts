@@ -24,7 +24,32 @@ import {
 //   any view (owner, 9 Dec: a sombrero sat halfway down the head in profile,
 //   bare scalp between its narrow crown and its brim).
 
+/** Longest wait for one picture: they take milliseconds, on any runner. */
+const PICTURE_MS = 60_000;
+
+/** The page's own wait for a picture (`open` adds it). */
+type PictureWindow = Window & {
+  pictureReady(im: HTMLImageElement, key: string): Promise<void>;
+};
+
 async function open(page: Page) {
+  // A decode the browser never answers fails here by name. It used to hold
+  // the test for its whole ten minutes, with no word of which picture (full
+  // run 51648778574, once).
+  await page.addInitScript((ms) => {
+    (window as unknown as PictureWindow).pictureReady = (im, key) => {
+      let timer = 0;
+      const late = new Promise<never>((_, reject) => {
+        timer = window.setTimeout(
+          () => reject(new Error(`${key}: not decoded in ${ms} ms`)),
+          ms,
+        );
+      });
+      return Promise.race([im.decode(), late]).finally(() =>
+        clearTimeout(timer),
+      );
+    };
+  }, PICTURE_MS);
   await page.route("**/costume-fit-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
@@ -53,7 +78,7 @@ const edgeBatch = (page: Page, items: { key: string; url: string }[]) =>
     for (const it of items) {
       const im = new Image();
       im.src = it.url;
-      await im.decode();
+      await (window as unknown as PictureWindow).pictureReady(im, it.key);
       const W = im.naturalWidth,
         H = im.naturalHeight;
       c.width = W;

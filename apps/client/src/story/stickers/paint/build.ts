@@ -8,6 +8,8 @@ import { webpOf } from "../../comic/scenery/paint/build";
 import { dieCut, stickerCanvas } from "./die-cut";
 import { drawSticker } from "./sticker-art";
 
+export { championDrawings } from "./sticker-art";
+
 /** Every sticker of the catalogue (or those in `only`), as base64 WebP. */
 export async function paintStickers(only: readonly string[] = []) {
   const out: Record<string, string> = {};

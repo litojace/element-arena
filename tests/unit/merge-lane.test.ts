@@ -92,6 +92,8 @@ describe("mergeLane", () => {
     ["tests/visual/harness/fake-api.ts", "harness"],
     ["tests/visual/playwright.config.ts", "harness"],
     ["tests/visual/marks-cut.ts", "every language spec"],
+    ["tests/visual/marks-judge.ts", "every language spec"],
+    ["tests/visual/png.ts", "every language spec"],
     ["tests/visual/clearance.ts", "every language spec"],
     ["scripts/check-migrations.mjs", "CI or production runs"],
     ["scripts/full-run-due.mjs", "CI or production runs"],

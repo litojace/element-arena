@@ -40,6 +40,7 @@ import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
 import type { MenuSoundId } from "./game-audio/menu-sounds";
 import { HazardAudio } from "./game-audio/hazard-audio";
 import { MatchAudio } from "./game-audio/match-audio";
+import { PitchAudio } from "./game-audio/pitch-audio";
 import { RaidAudio } from "./game-audio/raid-audio";
 import {
   cueCall,
@@ -106,6 +107,19 @@ function limiter(ctx: AudioContext, threshold: number) {
   node.connect(ctx.destination);
   return node;
 }
+/** The ratio a call plays at: its own pitch, and a little chance on top. */
+export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
+  (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
+/** How long a sound cut short takes to fall silent (s): no click. */
+const CUT_FADE = 0.05;
+/** A way into `bus` that falls silent at `at`. */
+export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+  const gate = ctx.createGain();
+  gate.gain.setValueAtTime(1, at);
+  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.connect(bus);
+  return gate;
+}
 /**
  * Sounds at once. What you must hear (a hit on you, a boss's warning)
  * starts up to the first; yours up to the second; others' skills up to the
@@ -156,6 +170,8 @@ export class AudioManager {
    * strike, and a match's own moments.
    */
   private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
+  /** Orb Ball on the Plaza (plaza/orb-ball.ts says what the ball does). */
+  readonly pitch = new PitchAudio(this.game);
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
@@ -658,14 +674,15 @@ export class AudioManager {
     const on = call && this.admit(call);
     if (!on) return;
     const { ctx } = on,
-      bus = on.mix.lane(laneOf(call)),
+      lane = on.mix.lane(laneOf(call)),
       t = ctx.currentTime;
+    const bus = call.cut ? cutShort(ctx, lane, t + call.cut) : lane;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
       this.startClip(ctx, bus, {
         buffer: recording,
         gain: SOUND_FILES[sound!].gain * call.volume,
-        rate: call.vary ? 0.97 + Math.random() * 0.06 : 1,
+        rate: callPitch(call),
         pan: call.pan,
       });
       return;
@@ -679,7 +696,7 @@ export class AudioManager {
       {
         volume: call.volume,
         pan: call.pan,
-        pitch: call.vary ? 0.97 + Math.random() * 0.06 : 1,
+        pitch: callPitch(call),
       },
       () => this.sfxVoices--,
     );

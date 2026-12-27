@@ -5,21 +5,23 @@
 // inputs' hash and the champions' (champion-art.ts) in painted/inputs.json.
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { championArt } from "./champion-art";
+import { championHashes } from "./champion-art";
 import { PAINTED_DIR, STICKERS_DIR, inputsHash } from "./inputs.mjs";
 
 const only = process.env.STICKERS?.split(",").filter(Boolean) ?? [];
 
 test("paint the stickers", async ({ page }) => {
   await page.goto("/");
-  const pictures = await page.evaluate(
+  const { pictures, drawings } = await page.evaluate(
     async ({ src, only }) => {
-      const { paintStickers } = await import(
-        /* @vite-ignore */ `/@fs${src}paint/build.ts`
-      );
-      return (
-        paintStickers as (only: string[]) => Promise<Record<string, string>>
-      )(only);
+      const build: {
+        paintStickers: (only: string[]) => Promise<Record<string, string>>;
+        championDrawings: () => Record<string, string>;
+      } = await import(/* @vite-ignore */ `/@fs${src}paint/build.ts`);
+      return {
+        pictures: await build.paintStickers(only),
+        drawings: build.championDrawings(),
+      };
     },
     { src: STICKERS_DIR, only },
   );
@@ -33,7 +35,7 @@ test("paint the stickers", async ({ page }) => {
     writeFileSync(
       `${PAINTED_DIR}inputs.json`,
       JSON.stringify(
-        { inputs: inputsHash(), champions: championArt() },
+        { inputs: inputsHash(), champions: championHashes(drawings) },
         null,
         2,
       ) + "\n",

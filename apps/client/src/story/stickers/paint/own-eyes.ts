@@ -1,6 +1,6 @@
 /**
  * The faces no fight mood has, drawn over a champion without its eyes
- * (champion-figure.ts `eyelessFigure`), in the creature's own units: its
+ * (champion-figure.ts `figureWithout`), in the creature's own units: its
  * front eyes sit at x 79 and 121, y 93 (creature-design.ts).
  */
 type Ctx = CanvasRenderingContext2D;

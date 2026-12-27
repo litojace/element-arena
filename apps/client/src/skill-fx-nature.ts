@@ -8,6 +8,7 @@ import {
   hash,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -822,11 +823,11 @@ function natureHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   leaves(fx, x, y, 5, [40, 150]);
-  shot(200, (k) => {
+  shot(200, (k, x, y) => {
     fx.glow(x, y, 26 * (1 - k * 0.5), color, 0.6 * (1 - k));
     fx.g
       .lineStyle(3 * (1 - k) + 1, LEAF_LIGHT, 0.8 * (1 - k))

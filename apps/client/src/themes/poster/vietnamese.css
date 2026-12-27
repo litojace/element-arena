@@ -228,3 +228,12 @@
   :is(.gift-modal .ui-title, .journey-foot-text .ui-h, .pp-title b) {
   margin-bottom: 0.15em;
 }
+/* A raid's and a climb's results on a win: room for the marks over the
+   title's capitals (ĐÃ HẠ INKPURR!), which rose into the tag above it. */
+:root[data-ui="poster"]:lang(vi)
+  #arena-overlay#arena-overlay.is-sheet
+  .is-victory
+  .rc-head
+  .ui-title {
+  margin-top: 7px;
+}

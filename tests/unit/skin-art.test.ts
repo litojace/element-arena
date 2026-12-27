@@ -110,35 +110,42 @@ describe("champion skin art", () => {
     }
   });
 
-  it("draws every skin in every facing as well-formed SVG with its own palette", () => {
-    for (const s of CHAMPION_SKINS)
-      for (const dir of DIRS)
-        for (const stage of isMythicArt(SKIN_ART[s.id]) ||
-        SKIN_ART[s.id].stageAccessories?.length
-          ? [1, 2, 3]
-          : [1]) {
-          const svg = creatureSvg(
-            s.champion,
-            dir,
-            undefined,
-            undefined,
-            "normal",
-            { skin: s.id, stage },
-          );
-          expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
-            /NaN|undefined|Infinity/,
-          );
-          expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
-          expect(svg).toContain(
-            `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
-          );
-          // Every mask or filter id is defined once per drawing.
-          const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
-          expect(new Set(defined).size).toBe(defined.length);
-          for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
-            expect(defined, `${s.id} ${dir}`).toContain(ref);
-        }
-  });
+  // A test for each champion: all in one took 5.2 of its 10 s on a slow
+  // runner (25 Dec).
+  it.each(ids)(
+    "draws every skin of %s in every facing as well-formed SVG with its own palette",
+    (champion) => {
+      for (const s of CHAMPION_SKINS.filter((s) => s.champion === champion))
+        for (const dir of DIRS)
+          for (const stage of isMythicArt(SKIN_ART[s.id]) ||
+          SKIN_ART[s.id].stageAccessories?.length
+            ? [1, 2, 3]
+            : [1]) {
+            const svg = creatureSvg(
+              s.champion,
+              dir,
+              undefined,
+              undefined,
+              "normal",
+              { skin: s.id, stage },
+            );
+            expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
+              /NaN|undefined|Infinity/,
+            );
+            expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
+            expect(svg).toContain(
+              `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
+            );
+            // Every mask or filter id is defined once per drawing.
+            const defined = [...svg.matchAll(/\sid="([^"]+)"/g)].map(
+              (m) => m[1],
+            );
+            expect(new Set(defined).size).toBe(defined.length);
+            for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+              expect(defined, `${s.id} ${dir}`).toContain(ref);
+          }
+    },
+  );
 
   it("recolours Pyranda's markings with a skin and keeps them without one", () => {
     expect(PYRANDA_BASE).toEqual({

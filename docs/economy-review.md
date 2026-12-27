@@ -47,23 +47,23 @@ Vì vậy mọi phân vị dưới đây là **dấu hiệu, không phải kết
 
 ### 2.1 Theo nguồn (toàn bộ, 17/10 – 21/11)
 
-| Nguồn (`reason`)      |         Xu |  Tỷ lệ | Luật hiện tại (DB)                                                   |
-| --------------------- | ---------: | -----: | -------------------------------------------------------------------- |
-| `mission`             |      9.410 | 32,6 % | 6 nhiệm vụ/ngày: 2×40, 2×70, 2×120 = 460                             |
-| `season`              |      6.800 | 23,5 % | 50 xu mỗi bậc Season; tháng 11: 20 bậc × 400 XP (tối đa 1.000/tháng) |
-| `level`               |      4.440 | 15,4 % | 30 xu mỗi cấp dưới 50, 100 xu từ cấp 50                              |
-| `raid`                |      4.290 | 14,9 % | 60 xu/clear (Peril 3), tối đa 5 clear có xu/ngày                     |
-| `pvp`                 |      1.857 |  6,4 % | thắng 15, thua 6 (Quick Match thắng bot 5), tối đa 10 trận/ngày      |
-| `spire`               |        720 |  2,5 % | thưởng một lần mỗi tầng; 70 tầng, tổng 7.530 xu                      |
-| `daily-first`         |        400 |  1,4 % | **đã bỏ** (raid hằng ngày ngừng sau 28/10)                           |
-| `leaf-retire`         |        387 |  1,3 % | một lần, 19/11, đổi Lá vàng khi bỏ Farm/Bistro                       |
-| `missions-bonus`      |        250 |  0,9 % | +50 khi xong cả 6                                                    |
-| `plaza-quest`         |        159 |  0,6 % | từ 19/11; 105/ngày, PR #317 đổi thành 100                            |
-| `leaf-trade`          |        145 |  0,5 % | **đã dừng** sau 18/11                                                |
-| `plaza-wish`          |         30 |  0,1 % | từ 20/11; 15 × tối đa 2/ngày                                         |
-| `streak` (300/7 ngày) |          0 |    0 % | chưa ai đạt 7 ngày liền xong cả 6 nhiệm vụ                           |
-| `plaza-fish-first`    |          0 |    0 % | 5/10/25/50 mỗi loại cá; 22 loại từ 22/11, tổng 335 một lần (11 loại cũ là 175)            |
-| **Tổng**              | **28.888** |        |                                                                      |
+| Nguồn (`reason`)      |         Xu |  Tỷ lệ | Luật hiện tại (DB)                                                              |
+| --------------------- | ---------: | -----: | ------------------------------------------------------------------------------- |
+| `mission`             |      9.410 | 32,6 % | 6 nhiệm vụ/ngày: 2×40, 2×70, 2×120 = 460                                        |
+| `season`              |      6.800 | 23,5 % | 50 xu mỗi bậc Season; tháng 11: 20 bậc × 400 XP (tối đa 1.000/tháng)            |
+| `level`               |      4.440 | 15,4 % | 30 xu mỗi cấp dưới 50, 100 xu từ cấp 50                                         |
+| `raid`                |      4.290 | 14,9 % | 60 xu/clear (Peril 3), tối đa 5 clear có xu/ngày                                |
+| `pvp`                 |      1.857 |  6,4 % | thắng 15, thua 6 (Quick Match thắng bot 5), tối đa 10 trận/ngày                 |
+| `spire`               |        720 |  2,5 % | thưởng một lần mỗi tầng; 70 tầng, tổng 7.530 xu                                 |
+| `daily-first`         |        400 |  1,4 % | **đã bỏ** (raid hằng ngày ngừng sau 28/10)                                      |
+| `leaf-retire`         |        387 |  1,3 % | một lần, 19/11, đổi Lá vàng khi bỏ Farm/Bistro                                  |
+| `missions-bonus`      |        250 |  0,9 % | +50 khi xong cả 6                                                               |
+| `plaza-quest`         |        159 |  0,6 % | từ 19/11; 105/ngày, PR #317 đổi thành 100                                       |
+| `leaf-trade`          |        145 |  0,5 % | **đã dừng** sau 18/11                                                           |
+| `plaza-wish`          |         30 |  0,1 % | từ 20/11; 15 × tối đa 2/ngày                                                    |
+| `streak` (300/7 ngày) |          0 |    0 % | chưa ai đạt 7 ngày liền xong cả 6 nhiệm vụ                                      |
+| `plaza-fish-first`    |          0 |    0 % | 5/10/25/50 mỗi loại cá; 52 loại từ 26/12, tổng 900 một lần (22 loại đầu là 335) |
+| **Tổng**              | **28.888** |        |                                                                                 |
 
 Không có dòng quà/admin nào trong ledger (admin cấp đồ, không cấp xu).
 

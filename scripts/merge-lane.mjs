@@ -56,7 +56,7 @@ export const FULL_RULES = [
   // specs, all over the shards): a stricter check first meets CI's renderer
   // there, not in the touched specs alone.
   [
-    /^tests\/visual\/(marks-cut|marks-clip|panel-mark-room|clearance|font-fallback)\.ts$/,
+    /^tests\/visual\/(marks-cut|marks-clip|marks-judge|png|panel-mark-room|clearance|font-fallback)\.ts$/,
     "a check every language spec runs changes",
   ],
   [

@@ -12,6 +12,8 @@
  * purchase or an equip is what the screen shows afterwards.
  */
 import { raidRewardDescription, raidRewardName } from "../raid-words";
+import { ownSceneMark } from "./own-scene-mark";
+import { ownSceneIn, ownSceneNote } from "./own-scene-slot";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AWAKENING,
@@ -57,6 +59,7 @@ import {
   COLLECTION_FRAMES,
   CUP_FRAME,
   FOUNDER_ITEMS,
+  PARTY_ITEMS,
   STORY_ITEMS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
@@ -83,7 +86,7 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
-import { withStillCosmetics } from "../art/still-cosmetics";
+import { bringsAny, withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
@@ -185,8 +188,8 @@ export interface FitView extends PetsView {
   stage?: number;
   /** Boss frame stars shown on the stage (a preview only, never saved). */
   frameStars?: number;
-  /** The animation the stage plays ("ultimate": a Mythical's, at Stage III). */
-  action: "idle" | "entrance" | "victory" | "ultimate";
+  /** The animation the stage plays. */
+  action: "idle" | "entrance" | "victory";
   ownership: "all" | "owned" | "unowned";
   /** The Skins grid's order: rarest first (the default), or cheapest. */
   sort: "rarity" | "price";
@@ -222,6 +225,8 @@ export interface FitData {
   low?: boolean;
   /** Today's picks seen already (the NEW tag on Today goes). */
   seenDay?: string;
+  /** Skins' own scenes played already (own-scene-mark.ts). */
+  watched?: ReadonlySet<string>;
   /** A phone held sideways (max-height 500 px): Mythic Hall picks one
    * fighter at a time instead of the grid of all of them. */
   compact?: boolean;
@@ -310,7 +315,9 @@ export function fitItem(id: string): FitItem | undefined {
             ? t("fighters.item.founderReward")
             : STORY_ITEMS.some((i) => i.id === id)
               ? t("fighters.item.storyReward")
-              : t("fighters.item.journeyReward"),
+              : PARTY_ITEMS.some((i) => i.id === id)
+                ? t("fighters.item.partyReward")
+                : t("fighters.item.journeyReward"),
     };
   }
 }
@@ -401,7 +408,10 @@ function stageOf(id: string, view: FitView, d: FitData) {
   const worn = wornSkin(d.economy, view.champion);
   return worn?.skin === id ? worn.stage : reachedStage(id, d.economy);
 }
-/** The whole outfit on the stage: equipped things plus every try-on. */
+/**
+ * The whole outfit on the stage: equipped things plus every try-on, less the
+ * Entrance or Victory a skin tried on in the Shop plays its own instead of.
+ */
 export function stageOutfit(view: FitView, d: FitData) {
   const skinId = shownIn("champion", view, d);
   const skin: SkinLook | null = skinId
@@ -409,11 +419,30 @@ export function stageOutfit(view: FitView, d: FitData) {
     : null;
   const look: RaidLoadout = {};
   for (const [slot] of FIT_SLOTS) {
-    if (slot === "champion") continue;
+    if (slot === "champion" || showsSkinsOwn(slot, skinId, view, d)) continue;
     const id = shownIn(slot, view, d);
     if (id) look[slot] = id as never;
   }
   return { skin, look };
+}
+/**
+ * In the Shop, a skin tried on plays the Entrance and Victory it brings of
+ * its own, though a picked one would play in a match: the scene is part of
+ * what the player is deciding on. Not with the skin they already wear, and
+ * not while a piece for that slot, or a set with one, is what they tapped to
+ * see. The Wardrobe plays what a match will, and says so (own-scene-slot.ts).
+ */
+function showsSkinsOwn(
+  slot: WornSlot,
+  skin: string | null,
+  view: FitView,
+  d: FitData,
+) {
+  if (view.mode !== "shop" || !ownSceneIn(slot, skin)) return false;
+  if (skin === wornIn("champion", view, d)) return false;
+  const tapped = view.selected ?? "",
+    pieces = BUNDLE_BY_ID[tapped]?.items ?? [tapped];
+  return !pieces.some((id) => fitItem(id)?.slot === slot);
 }
 
 /** One change the Wardrobe would save. */
@@ -750,10 +779,10 @@ function stillFighter(
       `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
       svg,
     ),
-    { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
+    { champion, skin, aura: look.aura },
     // The piece whose button is pressed, as one still moment of it.
-    (action === "entrance" || action === "victory") && look[action]
-      ? { slot: action, id: look[action] }
+    action === "entrance" || action === "victory"
+      ? { slot: action, id: look[action], skin: skin?.skin }
       : undefined,
   );
 }
@@ -824,50 +853,35 @@ function stageMarkup(view: FitView, d: FitData) {
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
-  // A Mythical also shows its Stage III ultimate; a Legendary the motif
-  // its ultimate summons (docs/fashion-collections.md, "In a fight").
-  const worn = outfit.skin
-    ? CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity
-    : undefined;
-  const ultimateShown = worn === "mythical" || worn === "legendary";
-  // "Ultimate (Stage III)" is a Mythical's; a Legendary has no stages.
-  const ultimateTitle =
-    worn === "mythical"
-      ? t("fighters.play.ultimateTitle")
-      : t("fighters.when.ultimate");
-  // Low's still fighter plays only a piece it wears: with none, its button
-  // would change nothing.
+  // Low's still fighter plays only what it wears or its skin brings: with
+  // neither, the button would change nothing.
   const playable = (slot: "entrance" | "victory") =>
-    !d.low || !!outfit.look[slot];
-  const play = (
-    action: FitView["action"],
-    icon: "enter" | "sparkle" | "battle",
-    label: string,
-    title = label,
-  ) =>
-    button(label, {
+    !d.low ||
+    bringsAny({ slot, id: outfit.look[slot], skin: outfit.skin?.skin });
+  const play = (slot: "entrance" | "victory", icon: "enter" | "sparkle") => {
+    const label = t(`fighters.slot.${slot}`),
+      own = ownSceneMark(
+        slot,
+        { skin: outfit.skin?.skin, worn: outfit.look[slot] },
+        d.watched,
+      );
+    return button(label, {
       size: "s",
       icon,
+      after: own?.mark,
       attrs: {
-        "data-fit-play": action,
-        "aria-pressed": String(view.action === action),
-        title,
+        "data-fit-play": slot,
+        "aria-pressed": String(view.action === slot),
+        "aria-label": own?.label,
+        title: own?.label ?? label,
       },
     });
+  };
   const animations = frameView
     ? ""
     : [
-        playable("entrance") &&
-          play("entrance", "enter", t("fighters.slot.entrance")),
-        playable("victory") &&
-          play("victory", "sparkle", t("fighters.slot.victory")),
-        ultimateShown &&
-          play(
-            "ultimate",
-            "battle",
-            t("fighters.when.ultimate"),
-            ultimateTitle,
-          ),
+        playable("entrance") && play("entrance", "enter"),
+        playable("victory") && play("victory", "sparkle"),
       ]
         .filter(Boolean)
         .join("");
@@ -942,9 +956,8 @@ function stageMarkup(view: FitView, d: FitData) {
   // only by its head: a Mythical's awakening stages (III / II / I). Only
   // then does a phone's stage stand the fighter left of the rail
   // (themes/poster/shop-stage.css); otherwise it stands in the middle. The
-  // stage picker alone decides it: a Legendary's Ultimate is a third icon
-  // in the corner above the head, and moved its fighter aside with no
-  // picker to make room for (owner, 15 Dec).
+  // stage picker alone decides it: Entrance and Victory are in the corner
+  // above the head (owner, 15 Dec).
   const tallRail = !!awaken;
   return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="${t("fighters.stage.label")}" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
 }
@@ -1732,11 +1745,15 @@ function collectionsBody(view: FitView, d: FitData) {
 
 function wardrobeBody(view: FitView, d: FitData) {
   const e = d.economy!;
+  const skin = shownIn("champion", view, d);
   const slots = `<div class="fit-slots" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${FIT_SLOTS.map(
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
+      // Empty, a slot plays what the skin brings of its own.
+      const own = id ? undefined : ownSceneIn(slot, skin);
+      const rarity = id ? rarityOf(id, starsOf(id, d)) : own?.rarity;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : (own?.picture ?? "<i>—</i>")}</span><small>${esc(label)}</small><b class="${rarity ? "" : "is-none"}"${rarity ? ` data-rarity="${rarity}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : (own?.name ?? t("fighters.wardrobe.none")))}</b></button>`;
     },
   ).join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
@@ -1745,6 +1762,9 @@ function wardrobeBody(view: FitView, d: FitData) {
   const tried =
     view.slot in view.tryOn ? (view.tryOn[view.slot] ?? null) : undefined;
   const fighter = CHARACTERS[view.champion].name;
+  const own = ownSceneIn(view.slot, skin);
+  const ownsOwn = !!own && owns(skin!, d);
+  const equipped = `${menuIcon("check")}${t("fighters.state.equipped")}`;
   const plain =
     view.slot === "champion"
       ? itemTile({
@@ -1752,20 +1772,17 @@ function wardrobeBody(view: FitView, d: FitData) {
           art: originalThumbnail(view.champion),
           name: t("fighters.look.original"),
           sub: t("fighters.wardrobe.always"),
-          foot: worn
-            ? t("fighters.look.owned")
-            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
+          foot: worn ? t("fighters.look.owned") : equipped,
           footKind: "ok",
           pressed: tried === null,
         })
       : itemTile({
           id: "none",
-          art: `<i class="fit-none" aria-hidden="true">—</i>`,
-          name: t(`fighters.slot.none.${view.slot as WornSlot}`),
-          sub: t("fighters.wardrobe.takeItOff"),
-          foot: worn
-            ? ""
-            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
+          art: own?.picture ?? `<i class="fit-none" aria-hidden="true">—</i>`,
+          name: own?.name ?? t(`fighters.slot.none.${view.slot as WornSlot}`),
+          sub: t(own ? "fighters.wardrobe.own" : "fighters.wardrobe.takeItOff"),
+          rarity: own?.rarity,
+          foot: !worn ? equipped : ownsOwn ? t("fighters.look.owned") : "",
           footKind: "ok",
           pressed: tried === null,
         });
@@ -1780,9 +1797,7 @@ function wardrobeBody(view: FitView, d: FitData) {
         // A boss frame's stars are on its picture (phones hide this line).
         sub: i.source,
         rarity: rarityOf(i.id, stars),
-        foot: isWorn
-          ? `${menuIcon("check")}${t("fighters.state.equipped")}`
-          : t("fighters.look.owned"),
+        foot: isWorn ? equipped : t("fighters.look.owned"),
         footKind: "ok",
         pressed: tried === i.id,
         attrs: { "data-slot": i.slot },
@@ -1810,7 +1825,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     view.slot === "champion"
       ? t("fighters.wardrobe.skins", { fighter })
       : SLOT_NAME[view.slot];
-  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" ? 1 : 0) })}</small>`)}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
+  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" || ownsOwn ? 1 : 0) })}</small>`)}${own ? ownSceneNote(own, !!shownIn(view.slot, view, d)) : ""}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
 }
 
 /* -------------------------------------------------------- action bar */
@@ -2074,11 +2089,12 @@ function wardrobeFoot(view: FitView, d: FitData) {
   const list = changes
     .map((c) => {
       const label = SLOT_NAME[c.slot];
-      const none =
+      // Nothing worn is what the skin of then, or of now, brings of its own.
+      const none = (skin: string | null) =>
         c.slot === "champion"
           ? t("fighters.wardrobe.original")
-          : t("fighters.wardrobe.none");
-      const to = c.to ? nameOf(c.to) : none;
+          : (ownSceneIn(c.slot, skin)?.name ?? t("fighters.wardrobe.none"));
+      const to = c.to ? nameOf(c.to) : none(shownIn("champion", view, d));
       if (c.from === c.to && c.stage)
         return t("fighters.change.stage", {
           slot: label,
@@ -2086,7 +2102,7 @@ function wardrobeFoot(view: FitView, d: FitData) {
         });
       return t("fighters.change.to", {
         slot: label,
-        from: c.from ? nameOf(c.from) : none,
+        from: c.from ? nameOf(c.from) : none(wornIn("champion", view, d)),
         to,
       });
     })

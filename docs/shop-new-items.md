@@ -96,7 +96,7 @@ a body in two tones (`SUN_TINTS` and `LEGEND_SECOND`, every body at least
 (`modern-sun.ts`: the court's broad bead collar, a pectoral of its trade,
 headwear of its rank) edged in gold with a sun clasp, and a signature table
 (`epic-signature-fx.ts`, `sun`): a motif per champion summoned by the
-ultimate, a gold-sand trail, a sun-mosaic landing and a winged-sunrise
+ultimate, a gold-sand trail, a sun-mosaic landing and a winged-sun
 victory, inside the same drawing budget. The Moon Vizier's lantern becomes
 a brass lamp, the Spice Healer's chestnut a pomegranate and the Lotus
 Sceptre's mallet a gold sceptre crowned with a sun.
@@ -116,8 +116,8 @@ migration `20261204120000_wa_no_kokoro.sql`) comes first, then Korea, China
 and Mexico (for Spanish, the Spanish most US players speak; the owner
 kept Mexico, 4 Dec). Each is priced like every Legendary: 5,500 coins a skin, its
 set at 80% of the skins you don't own (79,200 coins for all 18), no
-real-money price. Their landing and victory are data in `HERITAGE`
-(`epic-signature-fx.ts`), not a branch per set. They stay out of Today's
+real-money price. Their landing and victory are a file each in
+`skins/legend-moments/`, not a branch per set. They stay out of Today's
 Picks until a migration opens them (rule 1). Wa no Kokoro is described in
 [fashion-collections.md](fashion-collections.md). **Arirang** (Korean, migration
 `20261205090000_arirang.sql`) is the second and **Hua Yun** (Simplified Chinese,

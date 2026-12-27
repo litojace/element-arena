@@ -148,8 +148,13 @@ import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
-import { finishStoryStage } from "./story/story-finish.js";
+import {
+  finishStoryStage,
+  tellStoryResultAgain,
+} from "./story/story-finish.js";
+import { storyRunOf } from "./story/story-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
+import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -1556,6 +1561,7 @@ export function createArenaServer(
               : error instanceof ZodError
                 ? "Invalid request."
                 : "Account service failed. Please try again.",
+          code: error instanceof AccountError ? error.code : undefined,
         });
     },
   );
@@ -1774,11 +1780,35 @@ export function createArenaServer(
     startMatch(a);
     broadcast(a);
   }
+  /** Save a party's win: 60 coins a day and prizes for friends (party-wins.ts). */
+  const partyWon = (arena: RaidArena, win: PartyWin) =>
+    void savePartyWin(arena, win, {
+      accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+      record: accounts.recordPartyWin?.bind(accounts),
+      saved: (ids) => {
+        for (const socket of io.sockets.sockets.values())
+          if (ids.includes(socket.data.account?.id ?? "")) {
+            socket.emit("account-changed");
+            socket.emit("economy-changed");
+          }
+        broadcast(arena);
+      },
+      failed: ({ kind, runId }, error) =>
+        connectionLog("arena-party-win-unsaved", {
+          kind,
+          run: runId,
+          error: error instanceof Error ? error.message : String(error),
+          ...(error instanceof AccountError && error.detail
+            ? { detail: error.detail.slice(0, 300) }
+            : {}),
+        }),
+    });
   /** Save each floor a climb cleared, at once (the climb may still fail). */
   function saveSpireFloors(arena: SpireRoom) {
     const owners = fighterAccounts.get(arena);
     for (const floor of arena.spire.pending.splice(0)) {
       const runId = floor.runId;
+      partyWon(arena, { kind: "spire", runId, floor: floor.floor });
       const save = arena.spire.state.saves.find(
         (s) => s.floor === floor.floor && s.status === "saving",
       );
@@ -1897,6 +1927,8 @@ export function createArenaServer(
         players,
       };
       r.rewardStatus = "saving";
+      if (r.result === "victory")
+        partyWon(arena, { kind: "raid", runId, boss: r.boss });
       arena.activityStatus = "saving";
       recordActivity(
         {
@@ -2305,8 +2337,11 @@ export function createArenaServer(
     if (session.socketId) socketSessions.delete(session.socketId);
     session.socketId = null;
     session.expires = Date.now() + (permanent ? 0 : grace);
+    // A story stage waits for its player: a Keeper's allies are company,
+    // not a party whose fight goes on without you.
     const standIn =
       arena instanceof RaidArena &&
+      !storyRunOf(arena) &&
       ["playing", "countdown", "intermission"].includes(arena.phase) &&
       arena
         .heroes()
@@ -2783,6 +2818,7 @@ export function createArenaServer(
       withRoom,
       withRoomIn,
       broadcast,
+      enableCourts,
       accounts,
       rooms,
       sessions,
@@ -3141,6 +3177,7 @@ export function createArenaServer(
       joinChannel,
       detach,
       broadcast,
+      tellStoryResult: (arena) => tellStoryResultAgain(arena, storyFinish.tell),
       accountSockets,
       connectionLog,
       io,

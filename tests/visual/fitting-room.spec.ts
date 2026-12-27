@@ -523,6 +523,36 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   expect(errors).toEqual([]);
 });
 
+test("Low graphics: a Legendary skin's own landing and victory have their buttons", async ({
+  page,
+}, info) => {
+  const skin = "voltkit-stars-stripes";
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  // It wears no Entrance and no Victory from the Shop.
+  await shopServer(page, {
+    owned: [skin],
+    looks: { voltkit: { skin, stage: 1 } },
+  });
+  const errors = await openLobby(page);
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  const stage = page.locator(".fit-stage .shop-live-stage");
+  const painted = stage.locator(
+    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
+  );
+  await expect(stage).toHaveAttribute("data-preview-action", "idle");
+  const pictures = () =>
+    painted.evaluateAll((all) => all.map((one) => one.getAttribute("href")));
+  const idle = await pictures();
+  for (const piece of ["entrance", "victory"]) {
+    await page.click(`[data-fit-play="${piece}"]`);
+    await expect
+      .poll(async () => (await pictures()).some((url) => !idle.includes(url)))
+      .toBe(true);
+    await snap(page, info, `fitting-room-low-skin-${piece}`);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("reduced motion: the screen and its tiles don't animate", async ({
   page,
 }) => {
@@ -813,9 +843,8 @@ for (const size of [SIZES[0], SIZES[2]])
 // middle, unless the right-hand rail has buttons beside its body (a
 // Mythical's awakening stages), when it stands in the room left of the
 // rail. Moved left with only Entrance and Victory in the corner above its
-// head, it just looked off-centre. A Legendary, with its Ultimate as a third
-// icon there and no stages, stands in the middle too (owner, 15 Dec: it
-// stood left like a Mythical's).
+// head, it just looked off-centre. A Legendary, which has no stages, stands
+// in the middle too (owner, 15 Dec: it stood left like a Mythical's).
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
   SIZES[2],
@@ -852,14 +881,11 @@ for (const size of [
         if (size.name.endsWith("island")) await setInsets(page, ISLAND);
         await page.click('.lobby-rail [data-lobby-action="shop"]');
         await expect(page.locator(".fit-live")).toBeVisible();
-        // The stage picker is a Mythical's alone; a Legendary has the
-        // Ultimate's icon too.
+        // The stage picker is a Mythical's alone.
         await expect(page.locator(".fit-awaken .ui-btn")).toHaveCount(
           look === "mythical" ? 3 : 0,
         );
-        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(
-          look === "plain" ? 2 : 3,
-        );
+        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(2);
         await settle(page);
         const dx = await page.evaluate(() => {
           const stage = document
