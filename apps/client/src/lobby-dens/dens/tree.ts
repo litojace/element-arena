@@ -38,12 +38,18 @@ import {
   WIDE,
   X0,
   X1,
-  Y0,
   Y1,
   paintSlot,
   fallback,
   type PaintRect,
 } from "../kit";
+import {
+  COLLAR_RECT,
+  OPENING,
+  ROOF_RECT,
+  trunkTop,
+} from "../tree-roof/geometry";
+import { roofInk } from "../tree-roof/ink";
 
 const LEAF = ["#4f9c4b", "#5fae5a", "#7cc46a", "#8fd27a"];
 const BARK = "#8b5e3c";
@@ -169,27 +175,12 @@ export default function tree() {
 <path d="${grain}" fill="none" ${K} stroke-opacity=".14" stroke-width="2"/><path d="${knots}" fill="none" ${K} stroke-opacity=".28" stroke-width="2.5"/><path d="${cores}" fill="${INK}" opacity=".32"/>
 <path d="${hi}" stroke="#fff" stroke-opacity=".13" stroke-width="3"/><path d="${seams}" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${dots(nails, 2.6)}" fill="${INK}" opacity=".5"/>`;
 
-  // The ceiling: boards running toward you (plain: the top bar stands over
-  // it), then the top beam the lights, the vines and the ladder hang from.
-  let boards = "";
-  for (let i = -12; i <= 12; i++)
-    boards += `M${800 + i * 70} 92L${800 + i * 76} 0`;
-  // The same boards on up to Y0, and more of them to the sides.
-  const up = -Y0 / 92;
-  for (let i = -18; i <= 18; i++) {
-    if (Math.abs(i) > 12) boards += `M${800 + i * 70} 92L${800 + i * 76} 0`;
-    boards += `M${800 + i * 76} 0L${n(800 + i * (76 + 6 * up))} ${Y0}`;
-  }
   /** A twig or vine: an ink line with a colour inside. */
   const stem = (d: string, c: string) =>
     `<path d="${d}" fill="none" ${K} stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
   const leafAt = ([x, y, s, c]: number[]) => leaf(x - 32 * s, y, s, LEAF[c]);
-  const ceiling = `<rect class="wo2" ${WIDE} y="${Y0}" height="${110 - Y0}"/><rect ${WIDE} y="${Y0}" height="${92 - Y0}" fill="${INK}" opacity=".3"/><path d="${boards}" ${K} stroke-opacity=".4" stroke-width="3"/>
-<rect ${WIDE} y="92" height="26" class="wo2" ${K} stroke-width="5"/><path d="M${X0} 98H${X1}" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>${[0, -1600, 1600].map((dx) => `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="M0 108c200 3 400-3 600 0s400 3 600 0 300-2 400 0" fill="none" ${K} stroke-opacity=".25" stroke-width="2"/>`).join("")}
-<rect ${WIDE} y="118" height="12" fill="${INK}" opacity=".16"/><path d="${dots(
-    [-340, 60, 460, 860, 1260, 1660].map((x) => [x, 105]),
-    5,
-  )}" fill="#c9a46a" ${K} stroke-width="2"/>`;
+  // The roof seen from inside (tree-roof/): painted; in ink, the same lines.
+  const roof = `${fallback("roof", roofInk())}${paintSlot("roof", ROOF_RECT)}`;
 
   // The rope ladder, on two rings under the beam, down to the floor.
   const rungY = [150, 196, 242, 288, 334, 380, 426];
@@ -231,10 +222,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
   // String lights in two swags between brass hooks on the beam.
   const cols = [GOLD, "#ff9d8a", PAPER, "#9fe3a8", "#ffd2a0"];
   const hooks = [330, 695, 1060];
-  const lights = `${bulbs(330, 695, 122, 16, 5, cols, true)}${bulbs(695, 1060, 122, 16, 5, cols.slice(2).concat(cols.slice(0, 2)), true)}<path d="${hooks.map((x) => `M${x} 116v6a4 4 0 0 0 8 0`).join("")}" fill="none" stroke="#c9a46a" stroke-width="3"/><path d="${dots(
-    hooks.map((x) => [x, 122]),
-    4,
-  )}" fill="${INK}"/>`;
+  const lights = `${bulbs(330, 695, 122, 16, 5, cols, true)}${bulbs(695, 1060, 122, 16, 5, cols.slice(2).concat(cols.slice(0, 2)), true)}${hooks.map((x) => `<path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" stroke="#c9a46a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="${x}" cy="114" rx="6" ry="2.6" fill="#c9a46a" ${K} stroke-width="2"/>`).join("")}`;
 
   // A crayon drawing of the treehouse, taped up high in the middle.
   const drawing = `<g transform="rotate(-3 800 222)"><rect x="752" y="184" width="104" height="80" fill="${INK}" opacity=".18" transform="translate(5 6)"/><rect x="752" y="184" width="104" height="80" fill="${PAPER}" ${K} stroke-width="3.5"/>
@@ -285,11 +273,12 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 
   // The trunk: through the floor and the ceiling, roots, moss, mushrooms, a
   // carved heart, a sleepy owl in the knot hole and a branch into the room.
+  const top = (x: number) => n(trunkTop(x));
   let fiss = "",
     plates = "";
   for (let i = 0; i < 6; i++) {
     const x = 1366 + i * 22 + r() * 8;
-    fiss += `M${n(x)} ${Y0}V0c${n(-6 + r() * 12)} 90 ${n(6 - r() * 12)} 170 ${n(-3 + r() * 6)} 250s${n(4 - r() * 8)} 140 ${n(-2 + r() * 4)} 205`;
+    fiss += `M${n(x)} ${top(x)}V0c${n(-6 + r() * 12)} 90 ${n(6 - r() * 12)} 170 ${n(-3 + r() * 6)} 250s${n(4 - r() * 8)} 140 ${n(-2 + r() * 4)} 205`;
   }
   for (let i = 0; i < 14; i++) {
     const x = 1364 + r() * 120,
@@ -297,10 +286,11 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     if (Math.abs(x - 1424) < 44 && Math.abs(y - 300) < 56) continue;
     plates += `M${n(x)} ${n(y)}h${n(8 + r() * 10)}`;
   }
-  const trunkD = `M1352 ${Y0}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z`;
+  const overhead = `A${n(OPENING.under.rx)} ${n(OPENING.under.ry)} 0 0 0`;
+  const trunkD = `M1352 ${top(1352)}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${top(1498)}${overhead} 1352 ${top(1352)}Z`;
   const H = TREE_HOLLOW;
   const trunk = `${shadow(1428, 484, 160, 14)}<path d="${trunkD}" fill="${BARK}" ${K} stroke-width="6" stroke-linejoin="round"/>
-<path d="M1468 ${Y0}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z" fill="${INK}" opacity=".22"/><path d="M1368 ${Y0}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
+<path d="M1468 ${top(1468)}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${top(1498)}${overhead} 1468 ${top(1468)}Z" fill="${INK}" opacity=".22"/><path ${LIT} d="M1368 ${top(1368)}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
 <path d="${fiss}" fill="none" ${K} stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><path d="${plates}" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M1386 476C1392 462 1398 450 1400 436M1456 480C1468 468 1476 452 1478 436" fill="none" ${K} stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M1350 456c-14 14-36 24-66 30M1416 478c-2 8-8 14-16 20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M1344 462c-6-14 8-24 20-16 6-8 20-4 20 6 4 10-4 14-14 14h-22c-2 0-4-2-4-4ZM1478 420c-2-12 10-18 18-12 4 8 2 18-6 20-6 2-12-2-12-8ZM1520 478c2-8 12-10 18-4 6-2 12 4 8 10Z" fill="#6fae5a" ${K} stroke-width="2.5"/>
 <g transform="translate(1546 484)"><path d="M-3 0v-14h6V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-14 -12c0-10 6-15 14-15s14 5 14 15Z" fill="${HOT}" ${K} stroke-width="2.5"/><circle cx="-4" cy="-19" r="2.4" fill="${PAPER}"/></g><g transform="translate(1566 488)"><path d="M-2 0v-10h5V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-10 -8c0-8 4-11 10-11s10 3 10 11Z" fill="#e8b27a" ${K} stroke-width="2.5"/></g>
@@ -316,7 +306,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 
   // Ivy down the far left corner: it comes in over the beam, never out of
   // the bare planks.
-  const ivy = `<g ${moves("den-sway-slow", -1.3)}>${stem("M36 108c8 4 8 10 8 16c10 50-10 100 4 150s-6 80 2 110", "#4f9c4b")}${[
+  const ivy = `<g ${moves("den-sway-slow", -1.3)}>${stem("M34 85C38 92 42 102 42 112C43 116 44 120 44 124c10 50-10 100 4 150s-6 80 2 110", "#4f9c4b")}${[
     [48, 150, 0.6, 2],
     [26, 196, 0.55, 1],
     [54, 236, 0.6, 3],
@@ -472,7 +462,7 @@ ${[
     .join("")}</g>`;
 
   return svg(
-    `${ceiling}${wall}${wallShade}${ivy}${map}${pot}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug + sun)}${trunk}${ladder}${placed(cushion, [360, 716], [-20, 497], 0.8)}${placed(crate, [1214, 694], [1672, 497], 0.8)}${plant(1820, 500, 0.66, "#c97a3d", -1.1)}${motes}`,
+    `${wall}${wallShade}${roof}${ivy}${map}${pot}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug + sun)}${trunk}${paintSlot("collar", COLLAR_RECT)}${ladder}${placed(cushion, [360, 716], [-20, 497], 0.8)}${placed(crate, [1214, 694], [1672, 497], 0.8)}${plant(1820, 500, 0.66, "#c97a3d", -1.1)}${motes}`,
     {
       w: "#e2cfa2",
       wd: "#8a6a3c",
