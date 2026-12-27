@@ -1,5 +1,12 @@
 # Story chapter 1 with voices: a demo to judge
 
+> **Stopped on 27 Dec 2026.** The owner decided the story gets no spoken
+> voices, only sounds. This page was not brought up to date with the last
+> round: the voices in the clips are now American, the background is in both
+> scene videos, and the voice table, times, file list and `checks.txt` below
+> describe the earlier round. The film's accent clip has its own page:
+> [film-accent/NOTES.md](film-accent/NOTES.md).
+
 Nothing in the game changed: no code in `apps/client`, no pull request, the
 story switches as they were. **Nobody has listened to any of this yet.** It
 was made and checked by machine only.
