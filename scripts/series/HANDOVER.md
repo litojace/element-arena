@@ -73,6 +73,11 @@ head's lean carries the look.
 - The owner: the edits to the script, and the voices, chosen by ear. Until
   both arrive: change no word, read no line again, film no new scene, make no
   final render.
+- The voices, not settled: the candidates are on `claude/story-voices-demo`,
+  in `docs/art/story-voices/film-accent/` (`readings.json`, `NOTES.md`) and
+  `scripts/story-voices/film-voices.json`. A recipe to take up only once one
+  is chosen. The recognizer there can't make out today's "Polite." take
+  (Mossloth): give it a look whichever wins.
 - The coordinator: brings both here, and the new voice recipe. Changes to the
   script go to them first.
 - Whoever films, then: new takes, the mouths filmed to them once, the changed
