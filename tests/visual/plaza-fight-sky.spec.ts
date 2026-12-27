@@ -62,32 +62,49 @@ for (const size of [
       const g = copy.getContext("2d")!;
       g.drawImage(cv, 0, 0);
       const d = g.getImageData(0, 0, cv.width, h).data;
-      // How many, and where: the box they lie in, and the darkest columns'
-      // and rows' share of it, so a red run says what it saw.
+      // How many, and what a red run saw: the box they lie in, how many
+      // columns and rows hold one, how many were never drawn (alpha 0),
+      // the first one's colour, the Plaza's hour and where Leave stands
+      // (the gauge is placed over it).
       let n = 0,
+        clear = 0,
+        first = "",
         x0 = cv.width,
         x1 = -1,
         y0 = h,
         y1 = -1;
+      const columns = new Set<number>(),
+        rows = new Set<number>();
       for (let i = 0; i < d.length; i += 4)
         if (Math.max(d[i], d[i + 1], d[i + 2]) < 40) {
           const x = (i / 4) % cv.width,
             y = Math.floor(i / 4 / cv.width);
           n++;
+          if (d[i + 3] === 0) clear++;
+          first ||= `rgba(${d[i]},${d[i + 1]},${d[i + 2]},${d[i + 3]}) at ${x},${y}`;
+          columns.add(x);
+          rows.add(y);
           x0 = Math.min(x0, x);
           x1 = Math.max(x1, x);
           y0 = Math.min(y0, y);
           y1 = Math.max(y1, y);
         }
-      const fight = (window as any).__plaza.fishingMode.fight;
+      if (!n) return { n, where: "" };
+      const fight = (window as any).__plaza.fishingMode.fight,
+        leave = document
+          .getElementById("pz-fish-exit")!
+          .getBoundingClientRect();
       return {
         n,
-        where: n
-          ? `${n} from ${x0},${y0} to ${x1},${y1} of ${cv.width}x${cv.height} ` +
-            `(the band is ${h} tall), ${fight?.t?.toFixed(2)} s into the fight, ` +
-            `graphics ${document.querySelector(".plaza-layer")?.getAttribute("data-graphics")}, ` +
-            `pixel ratio ${devicePixelRatio}`
-          : "",
+        where:
+          `${n} from ${x0},${y0} to ${x1},${y1} of ${cv.width}x${cv.height} ` +
+          `(the band is ${h} tall), in ${columns.size} columns and ${rows.size} rows, ` +
+          `${clear} never drawn, the first ${first}; ` +
+          `the fight ${fight?.result} at ${fight?.t?.toFixed(2)} s, ` +
+          `the hour ${document.getElementById("pz-clock")?.textContent?.trim()}, ` +
+          `Leave's top at ${Math.round(leave.top)}, ` +
+          `graphics ${document.querySelector(".plaza-layer")?.getAttribute("data-graphics")}, ` +
+          `pixel ratio ${devicePixelRatio}`,
       };
     });
     await snap(page, info, `plaza-fight-sky-${size.width}x${size.height}`);
