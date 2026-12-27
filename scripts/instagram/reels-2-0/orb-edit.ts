@@ -102,7 +102,7 @@ ORB_EDITS["orb-2jan-long"] = {
  *  everything at the other end for nothing, and home, fed up, a ball in
  *  the back scores for Mystowl in the very net it saved. */
 const TRIES = 180;
-const WALK = 57;
+const WALK = 76;
 const HOME = 224;
 ORB_EDITS["orb-2jan-tale"] = {
   // The goal (orb-home frame 60) on a downbeat.
@@ -125,7 +125,7 @@ ORB_EDITS["orb-2jan-tale"] = {
   ].map((shot) => ({ ...shot, sound: PITCH_OVER_SONG })),
   lines: [
     { text: "SO CLOSE.", on: [1, 1], after: 1.9, stays: 1.6, top: 1415 },
-    { text: "I GIVE UP.", on: [2, 2], after: 0.2, stays: 1.55, top: 1415 },
+    { text: "I GIVE UP.", on: [2, 2], after: 0.3, stays: 1.9, top: 1415 },
     { text: "WRONG GOAL.", on: [3, 3], after: 2.75, stays: 1.7, top: 1462 },
     { text: "STILL COUNTS.", on: [3, 3], after: 5.2, stays: 2, top: 1415 },
   ],

@@ -175,7 +175,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
     },
     people: [
       {
-        id: "Mystowl",
+        id: "Zap",
         character: "mystowl",
         from: [2013, 981],
         deeds: [
@@ -206,24 +206,24 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
     tod: 0.42,
     seed: 3,
     pitch: true,
-    ball: [2529, 766],
-    roll: [-2, -46],
+    ball: [2534, 1090],
+    roll: [12, 42],
     score: [0, 0],
     bots: {
       keeper0: [2016, 943],
-      field0: [2514, 798],
-      keeper1: [2544, 946],
-      field1: [2547, 941],
+      field0: [2417, 979],
+      keeper1: [2544, 919],
+      field1: [2309, 915],
     },
     look: {
       watchedFrom: [1790 + 430, 900],
-      moves: [{ at: -2, on: ["Mystowl"], off: [0, 0], zoom: 1.35 }],
+      moves: [{ at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 }],
     },
     people: [
       {
-        id: "Mystowl",
+        id: "Zap",
         character: "mystowl",
-        from: [2485, 897],
+        from: [2485, 898],
         deeds: [
           {
             at: -0.1,
@@ -231,16 +231,16 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
               go: 0,
               pace: 0.5,
               shots: [{ aim: [1950, 900], carry: 99 }],
-              trudge: { to: [2052, 889], pace: 0.47 },
+              trudge: { to: [2087, 893], pace: 0.38 },
             },
           },
         ],
       },
     ],
   },
-  // The picture draws back as a red field bot boots it long (0.6 s); it hits
-  // them square in the back (1.3 s) and trickles into the net they saved
-  // (2 s): their goal by the pitch's rules. 19 of 24 nudges.
+  // The picture draws back as a red field bot boots the ball out of its own end
+  // (0.6 s); it hits them square in the back (1.2 s) and trickles into the net
+  // they saved (1.9 s): their goal by the pitch's rules. 24 of 24 nudges.
   "orb-home": {
     seconds: 7.6,
     warm: 2,
@@ -249,36 +249,36 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
     pitch: true,
     bubbles: true,
     heldTill: 14,
-    // At the feet of who kicks it.
-    waits: [2441, 789],
-    ball: [2455, 785],
-    roll: [-577, 164],
+    // At the feet of who kicks it, by its own rules (PITCH_BOT.clear).
+    waits: [2431, 814],
+    ball: [2431, 814],
+    roll: [0, 0],
     score: [0, 0],
     bots: {
-      keeper0: [2062, 688],
-      field0: [2476, 1021],
-      keeper1: [2544, 862],
-      field1: [2497, 781],
+      keeper0: [2067, 683],
+      field0: [2422, 1021],
+      keeper1: [2544, 866],
+      field1: [2489, 821],
     },
     look: {
       watchedFrom: [1790 + 430, 900],
       moves: [
-        { at: -2, on: ["Mystowl"], off: [0, 0], zoom: 1.35 },
+        { at: -2, on: ["Zap"], off: [0, 0], zoom: 1.35 },
         // Out, to see who kicks it; with it; up to the board; in on them.
-        { at: 0.02, on: [2275, 850], zoom: 0.74 },
+        { at: 0.02, on: [2270, 850], zoom: 0.74 },
         { at: 0.85, on: [2105, 880], zoom: 1 },
         { at: 2.25, on: [2212, 790], zoom: 0.8 },
         { at: 4.5, on: [2095, 905], zoom: 1.35 },
       ],
-      // On from the walk's frame 57, at its speed (tools/orb-walk-search.ts).
-      enters: { at: [2304.6, 893.7], speed: [-112.7, -2.1] },
+      // On from the walk's frame 76, at its speed (tools/orb-walk-search.ts).
+      enters: { at: [2281.4, 895.4], speed: [-91.2, -1.1] },
     },
     people: [
       {
-        id: "Mystowl",
+        id: "Zap",
         character: "mystowl",
-        // At [2207, 892] as the ball is kicked.
-        from: [2270.8, 893.2],
+        // At [2202, 895] as the ball is let go.
+        from: [2253.6, 895.9],
         deeds: [
           {
             at: -0.1,
@@ -286,7 +286,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
               go: 0,
               pace: 0.5,
               shots: [{ aim: [1950, 900], carry: 99 }],
-              trudge: { to: [2052, 889], pace: 0.47 },
+              trudge: { to: [2087, 893], pace: 0.38 },
             },
           },
           { at: 2.5, walk: [2108, 930] },

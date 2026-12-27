@@ -14,7 +14,7 @@ const home = ORB_SCENES["orb-home"].people[0],
 if (!("orb" in deed) || !deed.orb.trudge) throw new Error("orb-home: no walk");
 const { to, pace } = deed.orb.trudge,
   /** Where they are as that take opens. */
-  AT: P = [2259, 893];
+  AT: P = [2244, 895];
 /** How far (px) a body or the ball is out of the close picture, which trails
  *  them a little (move-camera.ts): 97 before them, 183 behind, 250 up and
  *  down; under 0, in it. */
@@ -26,7 +26,7 @@ const from: P = [
   Math.round(AT[1] + ((AT[1] - to[1]) / (AT[0] - to[0])) * (START - AT[0])),
 ];
 let best: { s: Story; when: number; room: number } | null = null;
-for (let i = 0; i < 15000; i++) {
+for (let i = 0; i < 8000; i++) {
   const r = (a: number, b: number) => Math.round(a + (b - a) * Math.random());
   const s: Story = {
     ball: [r(2380, 2560), Math.random() < 0.5 ? r(670, 780) : r(1010, 1130)],

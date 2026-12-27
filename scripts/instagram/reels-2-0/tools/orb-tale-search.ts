@@ -205,35 +205,28 @@ const TALES: Record<string, Tale> = {
   },
   home: {
     seconds: 5.5,
-    // A field bot of the red side boots it long, in plain sight; it hits
+    // The red side's field bot has the ball in its own end and boots it away,
+    // as it does by its own rules (PITCH_BOT.clear), in plain sight; it hits
     // them square in the back, and trickles in with nobody in front.
     make() {
-      const y = r(846, 892),
-        to: P = [r(2030, 2080), y + r(-8, 8)],
-        pace = r(38, 50) / 100,
-        meet = to[0] + r(8, 70),
-        ball: P = [r(2380, 2500), y + r(-110, 110)],
-        flight = r(80, 130) / 100,
-        from: P = [
-          Math.round(meet + 210 * pace * flight),
-          Math.round(y + r(-6, 6)),
-        ],
-        at: P = [
-          meet - 200,
-          y + (y - ball[1]) * (200 / (ball[0] - meet)) + r(-10, 10),
-        ],
-        k = r(560, 600) / near(ball, at);
+      const y = r(846, 900),
+        to: P = [r(2030, 2090), y + r(-8, 8)],
+        pace = r(36, 52) / 100,
+        meet = to[0] + r(8, 90),
+        x = r(2360, 2510),
+        by = y + r(-150, 150),
+        flight = r(70, 200) / 100;
       return {
-        ball,
-        roll: [
-          Math.round((at[0] - ball[0]) * k),
-          Math.round((at[1] - ball[1]) * k),
-        ],
+        ball: [x, by],
+        roll: [0, 0],
         keeper0: [r(2010, 2140), r(680, 740)],
         field0: [r(2300, 2520), r(1020, 1110)],
         keeper1: [2544, r(853, 947)],
-        field1: [ball[0] + r(36, 44), ball[1] + r(-4, 4)],
-        from,
+        field1: [x + r(38, 70), by + r(-14, 14)],
+        from: [
+          Math.round(meet + 240 * pace * flight),
+          Math.round(y + r(-6, 6)),
+        ],
         go: 0,
         pace: 0.5,
         shots: [{ aim: [1950, 900], carry: 99 }],
@@ -246,8 +239,8 @@ const TALES: Record<string, Tale> = {
       const i = p.had.findIndex(([w]) => w === 1);
       if (i < 0) return "in at once";
       const [, at, speed] = p.had[i];
-      if (at < 0.7) return "when";
-      if (speed < 220) return "no bump";
+      if (at < 0.6 || p.had[0][0] !== -4) return "when";
+      if (speed < 180) return "no bump";
       const f = p.frames.filter((f) => f.t <= at).at(-1)!;
       if (Math.abs(f.ball[1] - f.me[1]) > 20 || f.ball[0] < f.me[0] + 28)
         return "not square";

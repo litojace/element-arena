@@ -18,7 +18,11 @@ const FIRE = token("--el-fire");
 export const WORDMARK = readFileSync(
   "scripts/app-store/wordmark.svg",
   "utf8",
-).replace("<svg ", '<svg width="100%" height="100%" ');
+).replace(
+  "<svg ",
+  // (Its plate's outline reaches a little past its own box, lower left.)
+  '<svg width="100%" height="100%" style="overflow:visible" ',
+);
 
 /** The nine elements, as the game's --el-* tokens. */
 const ELEMENTS = [
