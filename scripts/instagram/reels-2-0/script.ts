@@ -20,25 +20,32 @@ export type Place = [x: number, y: number];
 /** Whom or what it turns to: the boss, a seat, or a spot of the court. */
 export type Target = string | Place;
 /** What a fighter does from second `at` of the film on (below 0: before it). */
-export type Act = { at: number } & (
-  | { run: Place }
-  | { dash: Place }
-  | { jump: true }
-  | { cast: number; aim: Target }
-  /** Swings at it whenever it stands; `null`: it stops. */
-  | { strike: Target | null }
-  /** Turns to it and keeps looking, without a swing. */
-  | { look: Target }
-  /** From then on it fights the boss round this spot, `roam` world units about
-   * it, between whatever else it is told (skirmish.ts). */
-  | { fight: Place; roam?: number }
-);
+export type Act = { at: number } &
+  /** `exactly`: it slows down onto the very spot, to go on from there just as
+   * another take did. */
+  (
+    | { run: Place; exactly?: true }
+    | { dash: Place }
+    | { jump: true }
+    | { cast: number; aim: Target }
+    /** Swings at it whenever it stands; `null`: it stops. */
+    | { strike: Target | null }
+    /** Turns to it and keeps looking, without a swing; `null`: it looks where it
+     * goes again. */
+    | { look: Target | null }
+    /** From then on it fights the boss round this spot, `roam` world units about
+     * it, between whatever else it is told (skirmish.ts). */
+    | { fight: Place; roam?: number }
+  );
 /** One list each, in the order of the battle's fighters. */
 export type Script = Act[][];
 
 export const BOSS = "boss";
 /** This near its goal (world units) a runner has arrived. */
 const THERE = 8;
+/** One told to be there exactly slows down from this far off, and is there
+ * within this (world units). */
+const EXACT = { slows: 45, there: 0.002 };
 /** It comes to rest this long (ticks) before it swings, or it would turn
  * halfway. */
 const SETTLE = 4;
@@ -61,6 +68,7 @@ export function placeOf(target: Target, players: any[]): At {
 /** One seat's thumbs. */
 class Player {
   private goal?: Place;
+  private exactly = false;
   private foe: Target | null = null;
   private looks?: Target;
   private rests = 0;
@@ -105,19 +113,24 @@ class Player {
     };
     const head = (to: Place) => {
       const far = Math.hypot(to[0] - me.x, to[1] - me.y) || 1;
-      out.dx = (to[0] - me.x) / far;
-      out.dy = (to[1] - me.y) / far;
+      const pace = this.exactly ? Math.min(1, far / EXACT.slows) : 1;
+      out.dx = ((to[0] - me.x) / far) * pace;
+      out.dy = ((to[1] - me.y) / far) * pace;
     };
     for (const act of this.acts) {
       if (Math.round(act.at * FPS) !== frame) continue;
       if ("fight" in act)
         this.ground = { at: at(act.fight), roam: act.roam ?? ROAM };
-      if ("run" in act) this.send(act.run, frame);
+      if ("run" in act) {
+        this.send(act.run, frame);
+        this.exactly = !!act.exactly;
+      }
       if ("strike" in act) this.foe = act.strike;
-      if ("look" in act) this.looks = act.look;
+      if ("look" in act) this.looks = act.look ?? undefined;
       if ("jump" in act) out.jump = true;
       if ("dash" in act) {
         this.goal = act.dash;
+        this.exactly = false;
         if (this.ground) this.ground.at = at(act.dash);
         out.dash = true;
       }
@@ -133,7 +146,8 @@ class Player {
     }
     if (this.goal) {
       const [x, y] = this.goal;
-      if (Math.hypot(x - me.x, y - me.y) > THERE) head(this.goal);
+      const there = this.exactly ? EXACT.there : THERE;
+      if (Math.hypot(x - me.x, y - me.y) > there) head(this.goal);
       else this.goal = undefined;
     }
     this.rests = this.goal ? 0 : this.rests + 1;

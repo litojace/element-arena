@@ -23,7 +23,7 @@ export const COVERS: Record<string, Cover> = {
   },
   "6-sunbara": { film: "sunbara-spa", frame: 120 },
   cragmuff: { film: "cragmuff-cover", frame: 46 },
-  tidelotl: { film: "tidelotl-cover", frame: 208 },
+  tidelotl: { film: "tidelotl-cover", frame: 311 },
 };
 
 /** Writes OUT/<reel>-cover.jpg from the cover's film. */

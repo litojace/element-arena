@@ -2,29 +2,47 @@
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { ultimatesCast } from "./named-moves";
+import { opened } from "./opened";
+import { OPENS } from "./openings";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
-import { TIDELOTL_REEL } from "./tidelotl-reel";
+import { HUNTED, TIDELOTL_REEL } from "./tidelotl-reel";
 
 const FILM = "tidelotl-island";
-const { blow, seconds } = TIDELOTL_REEL[FILM];
+const SCENE = TIDELOTL_REEL[FILM];
+const { blow, seconds } = SCENE;
 if (blow === undefined) throw new Error(`${FILM}: its scene has no blow`);
+const colour = token("--mode-raids");
 
 export const TIDELOTL_EDITS: Record<string, Reel> = {
-  tidelotl: {
-    // It bursts up on the island as bar 20 opens.
-    song: {
-      track: "pvp",
-      from: songFrom("pvp", 20 * 4, Math.round(blow * FPS)),
+  tidelotl: opened(
+    "tidelotl",
+    {
+      // It bursts up on the island as bar 20 opens.
+      song: {
+        track: "pvp",
+        from: songFrom("pvp", 20 * 4, Math.round((blow - OPENS) * FPS)),
+      },
+      hits: [PLAY_FREE],
+      shots: [{ film: FILM, from: OPENS, seconds: seconds - OPENS, sound: 0 }],
+      lines: [
+        { text: "It's right under you.", on: [0, 0], stays: HUNTED + 1.1 },
+        {
+          text: "Lead it to the sand!",
+          on: [0, 0],
+          after: HUNTED + 2.9,
+          stays: 2.2,
+        },
+        { text: "Stuck! Get it!", on: [0, 0], after: HUNTED + 5.8, stays: 1.7 },
+      ],
+      moves: ultimatesCast(SCENE, { shot: 0, from: OPENS }),
+      end: { colour, seconds: 2.2 },
     },
-    hits: [PLAY_FREE],
-    shots: [{ film: FILM, from: 0, seconds, sound: 0 }],
-    lines: [
-      { text: "It's right under you.", on: [0, 0], stays: 1.9 },
-      { text: "Lead it to the sand!", on: [0, 0], after: 2.9, stays: 2.2 },
-      { text: "Stuck! Get it!", on: [0, 0], after: 5.8, stays: 1.7 },
-    ],
-    moves: ultimatesCast(TIDELOTL_REEL[FILM], { shot: 0, from: 0 }),
-    end: { colour: token("--mode-raids"), seconds: 2.2 },
-  },
+    {
+      name: "Tidelotl",
+      line: ["Raid boss. Four of you.", "Get it out of the water."],
+      focus: 860,
+      colour,
+    },
+  ),
 };
