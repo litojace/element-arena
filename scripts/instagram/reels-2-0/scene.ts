@@ -14,8 +14,13 @@ export const WARM_UP = 40;
 /** Where the camera is at a second of the film, and the world height it shows. */
 export type Look = [seconds: number, x: number, y: number, high: number];
 
-/** From a second of the film on, the seats the camera keeps in the picture. */
-export type Keep = [seconds: number, first: string, ...others: string[]];
+/** Whom the camera keeps in the picture from a second of the film on. */
+export type Keep = {
+  from: number;
+  who: [first: string, ...others: string[]];
+  /** The world height it shows at the closest; else the scene's own. */
+  closest?: number;
+};
 
 export type Scene = {
   /** The bots' seed, once a take is chosen by eye; cast.ts tries many without. */

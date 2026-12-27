@@ -77,14 +77,14 @@ const CALM = 0.7;
  * goes. */
 function keeping(
   keeps: Keep[],
-  { closest, widest }: Scene["camera"],
+  { closest: nearest, widest }: Scene["camera"],
   where: Spot[][],
   warm: number,
 ): Shot[] {
   const wanted = where.map((now, f) => {
-    const [, ...seats] =
-      keeps.filter(([s]) => s <= (f - warm) / FPS).at(-1) ?? keeps[0];
-    const at = seats.map((seat) => now.find((s) => s.id === seat)!);
+    const { who, closest = nearest } =
+      keeps.filter(({ from }) => from <= (f - warm) / FPS).at(-1) ?? keeps[0];
+    const at = who.map((seat) => now.find((s) => s.id === seat)!);
     const x = side(at, "x", KEPT.side, KEPT.side),
       y = side(at, "y", KEPT.top, KEPT.bottom);
     const high = Math.min(

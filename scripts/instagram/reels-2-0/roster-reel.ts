@@ -14,7 +14,7 @@ import { ROUND } from "./roster-fights";
 const WON_ON = Math.round(ROUND.outs[2].at * FPS);
 const { until, beats } = cutsOn("pvp-alt", WON_ON);
 /** How long the winner stands there, in beats. */
-const STANDS = 3;
+const STANDS = 4;
 
 export const ROSTER_REEL: Reel = opened(
   "1-roster",
@@ -41,14 +41,15 @@ export const ROSTER_REEL: Reel = opened(
     ],
     lines: [
       { text: "3% health.", on: [0, 0], after: ROUND.sliver + 0.1, stays: 1.4 },
-      // Once the bunny is down from her own ultimate's leap, or it lies on her name.
-      { text: "Still here.", on: [0, 0], after: ROUND.outs[2].at + 0.1 },
+      // Once the last hit's number has risen past it.
+      { text: "Still here.", on: [0, 0], after: ROUND.outs[2].at + 0.6 },
       { text: "Pick yours.", on: [1, 1] },
     ],
     end: { colour: token("--el-fire"), seconds: 2.1, cut: true },
   },
   {
     line: ["18 fighters. All cute.", "None chill."],
+    focus: 1040,
     colour: token("--el-fire"),
   },
 );
