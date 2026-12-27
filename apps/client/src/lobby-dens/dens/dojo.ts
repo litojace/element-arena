@@ -39,6 +39,7 @@ import {
   fallback,
   type PaintRect,
 } from "../kit";
+import { ceilingRect } from "../ceilings/geometry";
 
 const BLOSSOM = "#ffb7c9";
 const PAPER_LIT = "#fbf3df";
@@ -149,7 +150,7 @@ export default function dojo() {
       const y = 184 - row * 15;
       waves += `M${x} ${y}a15 15 0 0 1 30 0M${x + 7} ${y}a8 8 0 0 1 16 0`;
     }
-  const top = `<rect class="wo2" ${WIDE} y="${Y0}" height="${140 - Y0}"/><rect ${WIDE} y="${Y0}" height="${112 - Y0}" fill="${INK}" opacity=".16"/><path d="${boards}" ${K} stroke-opacity=".35" stroke-width="3"/>
+  const top = `${fallback("ceiling", `<rect class="wo2" ${WIDE} y="${Y0}" height="${140 - Y0}"/><rect ${WIDE} y="${Y0}" height="${112 - Y0}" fill="${INK}" opacity=".16"/><path d="${boards}" ${K} stroke-opacity=".35" stroke-width="3"/>`)}${paintSlot("ceiling", ceilingRect("dojo"))}
 <rect ${WIDE} y="140" height="46" fill="${PAPER_LIT}"/><path d="${waves}" fill="none" ${K} stroke-width="6"/><path d="${waves}" fill="none" stroke="var(--den-wo)" stroke-width="3"/>
 <rect ${WIDE} y="184" height="10" class="wo2" ${K} stroke-width="3"/>`;
 

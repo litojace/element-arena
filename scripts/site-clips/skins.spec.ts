@@ -14,9 +14,9 @@
  * in real time managed about 17.
  *
  * What each loop plays is the fitting room's own showcase, one 4.4 s cycle
- * of it (shop-preview.ts): a Mythical casts its ultimate at Stage III, a
- * Legendary plays its victory, a victory item plays on its fighter, and the
- * Classic look plays the champion's own entrance and then its victory.
+ * of it (shop-preview.ts): a Mythical (at Stage III) and a Legendary play
+ * their victory, a victory item plays on its fighter, and the Classic look
+ * plays the champion's own entrance and then its victory.
  * Writes site-clips/skins/<name>/NNN.jpg and meta.json (each action's
  * frames, the stage's internal clock at each frame, the thumbnail's square).
  */

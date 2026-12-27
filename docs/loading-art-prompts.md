@@ -1,5 +1,10 @@
 # Loading-screen paintings: what to paste in ChatGPT
 
+**The 13 scenes the game shows today are painted again for 2.0 from
+[pictures-2-0-paintings.md](pictures-2-0-paintings.md)** (one ready folder
+per scene). This page keeps how the curtain uses a painting, and the lines
+of the scenes that were never painted.
+
 The owner's brief (20 Nov): the startup curtain's background is a
 hand-painted picture, made in ChatGPT, of champions wearing **Legendary and
 Mythical skins from the Shop** fighting in the game's PvP modes (or, in a
@@ -15,17 +20,15 @@ same list. A scene starts showing once its painting is imported.
 
 ## The skin references
 
-`docs/loading-art-references/<skin id>.png`: every skin the scenes use,
-drawn by the game itself on a transparent background (about 30 KB each).
-They keep each skin exactly as players buy it. When the scenes change, make
-them again:
+`docs/loading-art-references/<skin id>.webp`: every skin the scenes use,
+drawn by the game itself from the front, the side and the back. They keep
+each skin exactly as players buy it. When the scenes or a champion's drawing
+change, make them again:
 
 ```bash
-PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome node scripts/loading-art/export-references.mjs /tmp/loading-art-references
-python3 scripts/loading-art/shrink-references.py /tmp/loading-art-references
+npx tsx scripts/loading-art/references.ts skins
+python3 scripts/loading-art/shrink-references.py
 ```
-
-(`PW_CHROMIUM` only where Playwright's own Chromium isn't installed.)
 
 ## Message for ChatGPT (it can read this repository)
 
@@ -119,16 +122,16 @@ follows these rules exactly:
 Attach the references named in each row (from
 `docs/loading-art-references/`), then paste the line.
 
-| Scene id              | Mode         | References to attach                                                                                                 |
-| --------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `duel-storm-vs-forge` | 1v1          | `voltkit-stormcrown.png`, `cindrake-sunforged.png`                                                                   |
-| `duel-corsairs`       | 1v1          | `voltkit-sky-pirates.png`, `tidefin-sky-pirates.png`                                                                 |
-| `duel-vanguard`       | 1v1          | `terradon-nova-vanguard.png`, `glacelle-nova-vanguard.png`                                                           |
-| `duel-eclipse`        | 1v1          | `duskveil-eclipse.png`, `lumoth-starweaver.png`                                                                      |
-| `teams-hon-viet`      | 2v2          | `cindrake-hon-viet.png`, `voltkit-hon-viet.png`, `mossloth-hon-viet.png`, `lumoth-hon-viet.png`                      |
-| `teams-stars-stripes` | 2v2          | `voltkit-stars-stripes.png`, `cindrake-stars-stripes.png`, `shadopus-stars-stripes.png`, `pyranda-stars-stripes.png` |
-| `ffa-mythicals`       | Free-for-all | `duskveil-eclipse.png`, `halcyra-starfletch.png`, `auralynx-celestial-sage.png`, `terradon-world-shell.png`          |
-| `ffa-sky-pirates`     | Free-for-all | `astrabun-sky-pirates.png`, `sunbara-sky-pirates.png`, `wombolder-sky-pirates.png`                                   |
+| Scene id              | Mode         | References to attach                                                                                                     |
+| --------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `duel-storm-vs-forge` | 1v1          | `voltkit-stormcrown.webp`, `cindrake-sunforged.webp`                                                                     |
+| `duel-corsairs`       | 1v1          | `voltkit-sky-pirates.webp`, `tidefin-sky-pirates.webp`                                                                   |
+| `duel-vanguard`       | 1v1          | `terradon-nova-vanguard.webp`, `glacelle-nova-vanguard.webp`                                                             |
+| `duel-eclipse`        | 1v1          | `duskveil-eclipse.webp`, `lumoth-starweaver.webp`                                                                        |
+| `teams-hon-viet`      | 2v2          | `cindrake-hon-viet.webp`, `voltkit-hon-viet.webp`, `mossloth-hon-viet.webp`, `lumoth-hon-viet.webp`                      |
+| `teams-stars-stripes` | 2v2          | `voltkit-stars-stripes.webp`, `cindrake-stars-stripes.webp`, `shadopus-stars-stripes.webp`, `pyranda-stars-stripes.webp` |
+| `ffa-mythicals`       | Free-for-all | `duskveil-eclipse.webp`, `halcyra-starfletch.webp`, `auralynx-celestial-sage.webp`, `terradon-world-shell.webp`          |
+| `ffa-sky-pirates`     | Free-for-all | `astrabun-sky-pirates.webp`, `sunbara-sky-pirates.webp`, `wombolder-sky-pirates.webp`                                    |
 
 Calm scenes (no mode, so any tip shows), the owner's choice of 20 Nov,
 made in ChatGPT without a line from this page:

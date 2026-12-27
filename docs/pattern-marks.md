@@ -41,7 +41,10 @@ covered whole (a cape), never cut.
 
 Where the lines of a part leave no room at all in a view (Lumoth's veined
 wings and striped body), marks may cross them on the wings or the tail, and on
-the body only when nothing else is left. A rune has a thin dark edge under its
+the body only when nothing else is left. Look at such marks: where the only
+room is on something that is no fur, cloth or wing (the flower on Mossloth's
+moss under Cozy Knit), name the skin in `CLEAN_ONLY` (`scripts/mark-spots/room.ts`)
+and that view goes without. A rune has a thin dark edge under its
 light lines (`RUNE_EDGE`), so it reads on a pale belly as on dark fur.
 
 `tests/visual/pattern-marks.spec.ts` looks for every mark in the finished

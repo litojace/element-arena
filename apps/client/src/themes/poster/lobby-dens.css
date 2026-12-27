@@ -1034,26 +1034,21 @@
 /* The Lobby's camera (lobby-dens/camera.ts, docs/lobby-dens.md "The
    camera"). Each den is drawn past its 1600×720 box, so the drawing shows
    past its box here (the den's own box still crops it; the picker's
-   thumbnails keep the box). With friends, lobby-screen.ts sets its
-   transform: the room shrinks about the screen's bottom middle and rises
-   so the party's feet stand on the floor. The move is one transform on the
-   drawing, never its pieces, eased like the fighters' glide (a little
-   longer: the room settles after them). Reduce motion and Low graphics
-   snap, as the fighters do (.is-still, lobby-screen.ts). */
+   thumbnails keep the box). index.ts sets its transform: the middle of the
+   den's rug under the party's feet, the room smaller with friends. While
+   the fighters glide to new places (.is-gliding) the room moves with them,
+   one transform on the drawing, never its pieces, eased like their glide (a
+   little longer: the room settles after them). Everywhere else (the Lobby
+   opening, the phone turned) it is there at once, as they are. Reduce
+   motion and Low graphics snap, as the fighters do (.is-still,
+   lobby-screen.ts). */
 :root[data-ui="poster"] .lobby-backdrop .den-art > svg {
   overflow: visible;
   transform-origin: 50% 100%;
 }
-:root[data-ui="poster"] .lobby-backdrop .den-art > :is(svg, .den-plane) {
-  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-:root[data-ui="poster"]
+:root[data-ui="poster"]:where(:not([data-motion="reduced"]))
   .lobby-backdrop
-  .den-art.is-still
-  > :is(svg, .den-plane),
-:root[data-ui="poster"]:where([data-motion="reduced"])
-  .lobby-backdrop
-  .den-art
+  .den-art.is-gliding:not(.is-still)
   > :is(svg, .den-plane) {
-  transition: none;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -23,22 +23,30 @@ export interface StageBoxes {
   canvas: Box;
 }
 
+/** The room the clip's own scene takes round the fighter (rig units, each
+ *  SHOP_PREVIEW.scale of the canvas's). */
+export function sceneOf(clip: Clip) {
+  const onItsOwn = clip.section === "collections";
+  return sceneRoom(
+    clip.actions[0],
+    { victory: onItsOwn ? clip.item : undefined },
+    onItsOwn ? undefined : clip.item,
+  );
+}
+
 /** Where the fighter stands in the clip's first action (CSS px), and how many
  *  px one of the canvas's units takes. `scene`: with the look's own scene,
  *  which the stage zooms out for. */
-function standing({ stage, canvas }: StageBoxes, clip: Clip, scene: boolean) {
+export function standing(
+  { stage, canvas }: StageBoxes,
+  clip: Clip,
+  scene: boolean,
+) {
   const px = canvas.width / SHOP_PREVIEW.width,
     x = canvas.x + SHOP_PREVIEW.x * px,
     sideRoom = Math.min(x - stage.x, stage.x + stage.width - x) / px,
     action = clip.actions[0],
-    onItsOwn = clip.section === "collections",
-    room = scene
-      ? sceneRoom(
-          action,
-          { victory: onItsOwn ? clip.item : undefined },
-          onItsOwn ? undefined : clip.item,
-        )
-      : { half: 0, top: 0 },
+    room = scene ? sceneOf(clip) : { half: 0, top: 0 },
     { zoom, centerY } = shopPreviewCamera(
       action,
       canvas.height / px,
