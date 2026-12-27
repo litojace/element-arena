@@ -1,4 +1,5 @@
 import { expect, type Page, type TestInfo } from "@playwright/test";
+import { roomyResourceLog } from "./resource-log";
 
 /**
  * Load the client signed in and wait for the hub. The hub opens on the Lobby
@@ -63,11 +64,9 @@ export async function openHub(page: Page) {
       /* No storage: Auto. */
     }
     // Tests find the client's module URLs in resource timing (the dev
-    // server serves them by path). Its buffer holds 250 entries by default
-    // and drops later ones; the hub now loads about that many, so a module
-    // loaded late (boss-prepaint.ts) went missing.
-    performance.setResourceTimingBufferSize(5000);
+    // server serves them by path).
   });
+  await page.addInitScript(roomyResourceLog);
   await page.goto("/");
   await page.waitForFunction(() => !!(window as any).__sock);
   // The client listens for "connect" once its account has loaded.
