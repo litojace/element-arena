@@ -152,7 +152,29 @@ for (const { lang, name, inset, ...size } of SIZES)
           words.top < 0 ||
           words.right > innerWidth ||
           words.bottom > innerHeight - 8;
-        return [...hit.map((el) => el.className), ...(out ? ["edge"] : [])];
+        // On the Notebook's page or off it, never across its edge; nor
+        // under a notch.
+        const page = document
+          .querySelector(".wm-book-page")
+          ?.getBoundingClientRect();
+        const inside =
+          !page ||
+          (words.left >= page.left + 8 &&
+            words.right <= page.right &&
+            words.bottom <= page.bottom);
+        const across = !inside && words.top < page.bottom;
+        const root = getComputedStyle(document.documentElement);
+        const notch = (side: string) =>
+          parseFloat(root.getPropertyValue(`--safe-${side}`)) || 0;
+        const notched =
+          words.left < notch("left") ||
+          words.right > innerWidth - notch("right");
+        return [
+          ...hit.map((el) => el.className),
+          ...(out ? ["the screen's edge"] : []),
+          ...(across ? ["the Notebook page's edge"] : []),
+          ...(notched ? ["the notch"] : []),
+        ];
       });
     await openTrail(page);
     await expect(sign(page)).toBeVisible({ timeout: 20_000 });

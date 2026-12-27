@@ -974,8 +974,8 @@
 :root[data-ui="poster"] .wm-wait {
   position: absolute;
   z-index: 3;
-  right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  right: calc(var(--safe-right, 0px) + 12px);
+  bottom: max(16px, var(--safe-bottom, 0px));
   width: max(272px, var(--wm-card-w));
   margin: 0;
   text-align: center;
@@ -989,8 +989,8 @@
 /* In the Notebook, under the chapter's seal: its comics fill the right. */
 :root[data-ui="poster"] .wm-wait.is-book {
   right: auto;
-  left: calc(24px + env(safe-area-inset-left, 0px));
-  bottom: max(26px, env(safe-area-inset-bottom, 0px));
+  left: calc(var(--safe-left, 0px) + 24px);
+  bottom: calc(max(10px, var(--safe-bottom, 0px)) + 16px);
   width: 190px;
   text-align: left;
 }
