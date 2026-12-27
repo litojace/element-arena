@@ -9,8 +9,8 @@ export const PEEK = {
 
 /** Voltkit and Pyranda whole, and nobody else's nose. */
 const THE_TWO = {
-  from: { x: 665, y: 462, zoom: 3.55 },
-  to: { x: 663, y: 466, zoom: 3.68 },
+  from: { x: 655, y: 462, zoom: 3.55 },
+  to: { x: 653, y: 466, zoom: 3.68 },
 };
 
 export const PEEKING: SceneScript = {
@@ -51,13 +51,14 @@ export const PEEKING: SceneScript = {
   screams: [],
   faces: {
     voltkit: [
-      { from: 0, mood: "listening" },
+      // All ears: its eyes narrow, and go to what is under the lid.
+      { from: 0, mood: "determined", gaze: "right" },
       // On its dignity; its eyes shut on that.
-      { from: 4.45, mood: "determined" },
       { from: 7.05, mood: "normal" },
-      { from: PEEK.back, mood: "listening" },
+      { from: PEEK.back, mood: "determined", gaze: "right" },
+      // Caught: they slide to the one who said it.
       { from: 12.45, mood: "ashamed" },
-      { from: PEEK.close, mood: "determined" },
+      { from: PEEK.close, mood: "determined", gaze: "right" },
     ],
   },
   camera: [

@@ -5,20 +5,28 @@ import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease } from "../../engine/time";
 import { openTreehouse, tallAt } from "../../places/treehouse";
-import { TABLE } from "../../props/furniture";
+import { PEEK } from "./peeking";
 
 const FEET = 612;
-const placedAt = (): Placed[] => [
+/** The lid's top, where the ear lies on it. */
+const LID = { x: 607, y: 496 } as const;
+const placedAt = (t: number): Placed[] => [
   {
     id: "voltkit",
     x: 578,
-    y: TABLE.top - 27,
+    y: 505,
     tall: tallAt(578),
     shadow: false,
+    listens: {
+      ...LID,
+      turn: 1.78 + 0.02 * Math.sin(t * 1.3),
+      lift: 0.5 + 0.5 * Math.sin(t * 2.6),
+    },
   },
   {
     id: "mossloth",
-    x: 432,
+    // (Between those two shots nobody's nose is in the picture.)
+    x: t >= PEEK.back && t < PEEK.close ? 432 : 405,
     y: FEET,
     tall: tallAt(FEET),
     before: true,
@@ -26,7 +34,7 @@ const placedAt = (): Placed[] => [
   },
   {
     id: "pyranda",
-    x: 712,
+    x: 729,
     y: FEET,
     tall: tallAt(FEET),
     wound: true,
@@ -40,16 +48,12 @@ function voltkit(t: number, speaks: Speaks): Acting {
     facing: "down",
     mouth: speaks(t, "voltkit") ?? "shut",
     act(s) {
-      alive(s, t, 2.6, 0.7);
+      // Its head stays on the lid, from first to last (`listens` above).
+      s.p.body.y += 0.4 * Math.sin(t * 2.6);
+      s.spin(0.2);
       const says = effort(speaks, t, "voltkit");
-      // Its ear flat on the lid, from first to last.
-      s.spin(0.13);
-      s.p.head.rotation += 0.55 + 0.05 * Math.sin(t * 1.3);
-      s.p.head.x += 5;
-      s.p.head.y += 3 - 0.8 * says;
-      s.p.armR.rotation = -0.9;
-      s.p.armL.rotation = 0.3 + 0.5 * says * (1 - caught);
-      s.p.ears.rotation = 0.04 * Math.sin(t * 5);
+      s.p.armL.rotation = -0.45 + 0.22 * says * (1 - caught);
+      s.p.tail.rotation = 0.1 * Math.sin(t * 1.9);
       // "Don't peek": eyes shut with great dignity.
       const proud = ease(t, 7, 7.3) * (1 - ease(t, 8.8, 9.2));
       s.shut(Math.max(proud, blinks(t, [5.6, 10.6, 12.4, 12.75, 15.6])));

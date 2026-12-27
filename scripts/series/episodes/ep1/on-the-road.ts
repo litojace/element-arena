@@ -81,6 +81,11 @@ export const ON_THE_ROAD: SceneScript = {
     },
   ],
   faces: {
+    mossloth: [
+      { from: 0, mood: "normal" },
+      // It has not turned round. Its eye goes to the box, though.
+      { from: ROAD.knock + 0.5, mood: "normal", gaze: "left" },
+    ],
     voltkit: [
       { from: 0, mood: "happy" },
       { from: ROAD.trip + 0.05, mood: "surprised" },

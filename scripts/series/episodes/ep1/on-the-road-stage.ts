@@ -285,8 +285,6 @@ function mossloth(t: number): Acting {
   return {
     facing: "right",
     mouth: "own",
-    // It has not turned round. Its eye goes to the box, though.
-    glance: -3.4 * ease(t, ROAD.knock + 0.35, ROAD.knock + 0.75),
     act(s) {
       alive(s, t, 1.3, 1.1);
       if (shot === "steps") {

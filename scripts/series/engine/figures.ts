@@ -51,8 +51,6 @@ export interface FigurePose {
   gaze?: Gaze;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
-  /** How far its eyes slide from where they are drawn, in rig units. */
-  glance?: number;
   /** Only these parts of it: the rest is hidden behind something. */
   only?: readonly Part[];
   /** Its body, on the rig's own stage: called once a frame. */
@@ -67,6 +65,31 @@ const ANGLE: Record<Facing, number> = {
 };
 /** The views that show a face. */
 const VIEWS = ["down", "left", "right"] as const;
+/** What a head carries on parts of their own. */
+const CARRIED: readonly Part[] = ["eyes", "ears", "earFar", "flame", "hat"];
+/** How far a head's picture may sit off its neck, in rig units. */
+const OFF_NECK = 0.01;
+/**
+ * The rig hangs eyes, ears and headwear on the neck's own line: it follows a
+ * head that turns or sinks, never one pushed aside, which would leave its
+ * face behind. So nobody may push one: lean the body, or see listening.ts.
+ */
+function keepsItsFace(
+  id: CharacterId,
+  facing: Facing,
+  images: Map<Part, Phaser.GameObjects.Image>,
+) {
+  const head = images.get("head")!,
+    body = images.get("body")!;
+  // (Side on, all of it turns with the body about the body's joint.)
+  const turn = facing === "down" ? 0 : body.rotation,
+    aside =
+      (head.x - body.x) * Math.cos(turn) + (head.y - body.y) * Math.sin(turn);
+  if (Math.abs(aside) > OFF_NECK)
+    throw new Error(
+      `${id}, ${facing}: its head is ${aside.toFixed(2)} off its neck, and its face stays behind`,
+    );
+}
 /** The same luck in every take, so a part filmed again matches the rest. */
 function seedRandom(seed = 1) {
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -176,6 +199,8 @@ export async function createFigures(
     for (const it of sparks) it.visible = true;
     for (const image of hidden) image.setVisible(true);
   };
+  const unseen = (id: CharacterId, part: Part) =>
+    poses.get(id)!.only?.includes(part) === false;
   let shown = 0;
   return {
     canvas: game.canvas,
@@ -210,7 +235,7 @@ export async function createFigures(
           CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
           now,
         );
-        imagesOf(id).get("eyes")!.x += pose.glance ?? 0;
+        keepsItsFace(id, pose.facing, imagesOf(id));
         if (pose.facing === "up") return;
         if (!isEverydayFace(pose)) {
           const eyes = moodKey(id, pose.facing, pose.mood, "", pose.gaze);
@@ -233,12 +258,32 @@ export async function createFigures(
     draw(t: number, at: (id: CharacterId) => FigurePose) {
       const now = START_MS + t * 1000;
       this.pose(t, at);
-      drawWithout(
-        (id, part) => poses.get(id)!.only?.includes(part) === false,
-        now,
-        Math.max(0, now - shown),
-      );
+      drawWithout(unseen, now, Math.max(0, now - shown));
       shown = now;
+    },
+    /**
+     * Where all that a head carries sits on it, in the head's own frame:
+     * across and up from its joint in rig units, and how far it has turned.
+     */
+    onHead(id: CharacterId) {
+      const images = imagesOf(id),
+        head = images.get("head")!.getWorldTransformMatrix(),
+        // As drawn: a squash of the body has been taken off the head by now.
+        neck = { x: head.tx, y: head.ty, turn: head.rotation },
+        cos = Math.cos(neck.turn) / CELL_SCALE,
+        sin = Math.sin(neck.turn) / CELL_SCALE;
+      return CARRIED.flatMap((part) => {
+        const at = images.get(part)?.getWorldTransformMatrix();
+        if (!at) return [];
+        const x = at.tx - neck.x,
+          y = at.ty - neck.y;
+        return {
+          part,
+          across: x * cos + y * sin,
+          up: x * sin - y * cos,
+          turn: at.rotation - neck.turn,
+        };
+      });
     },
     /** Where a part turns, in rig units from its figure's foot, and how far. */
     joint(id: CharacterId, part: Part) {
@@ -250,6 +295,10 @@ export async function createFigures(
         y: (m.ty - CELL.ground) / CELL_SCALE,
         turn: m.rotation,
       };
+    },
+    /** Draw again all that stands, after `drawOnly`. */
+    drawAgain() {
+      drawWithout(unseen, shown, 0);
     },
     /** Draw again what stands, with only these parts: the eyes in the dark. */
     drawOnly(parts: readonly Part[]) {

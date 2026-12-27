@@ -3,6 +3,7 @@
  * top. The cast's rigs ease from pose to pose, so at a cut, or when a frame
  * is asked for out of turn, they run up to it unseen first.
  */
+import type { CharacterId } from "@arena/shared";
 import { CAPTION_FONT, drawCaptions, type Caption } from "./captions";
 import { partAt, type Episode } from "./episode";
 import { FPS } from "./scene";
@@ -52,8 +53,8 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
     Math.max(0, ...(script.cuts ?? []).filter((cut) => cut <= t + SAME));
   let last = -Infinity;
 
-  /** Draws the frame at `t` seconds. */
-  async function draw(t: number) {
+  /** The scene on at `t`, with its cast brought to where it is then. */
+  async function comeTo(t: number) {
     const { index, local } = partAt(parts, t + SAME);
     const scene = await sceneOf(index);
     const at = local - SAME;
@@ -65,11 +66,26 @@ export async function createFilm(fonts: FontUrls, film: EpisodeFilm) {
         figures.pose(clock, (id) => scene.poseAt(seen, id));
       }
     last = t;
-    figures.draw(t, (id) => scene.poseAt(at, id));
+    return { scene, at, poseAt: (id: CharacterId) => scene.poseAt(at, id) };
+  }
+  /** Draws the frame at `t` seconds. */
+  async function draw(t: number) {
+    const { scene, at, poseAt } = await comeTo(t);
+    figures.draw(t, poseAt);
     c.globalAlpha = 1;
     c.imageSmoothingQuality = "high";
     scene.draw(at);
     drawCaptions(c, t, captions);
   }
-  return { canvas, draw, seconds: script.seconds };
+  /** Where each one's face parts sit on its head at `t`, nothing drawn. */
+  async function faces(t: number) {
+    const { poseAt } = await comeTo(t);
+    figures.pose(t, poseAt);
+    return script.cast.map((id) => ({
+      id,
+      facing: poseAt(id).facing,
+      parts: figures.onHead(id),
+    }));
+  }
+  return { canvas, draw, faces, seconds: script.seconds };
 }

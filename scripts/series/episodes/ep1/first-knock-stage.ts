@@ -150,7 +150,6 @@ function mossloth(t: number, speaks: Speaks): Acting {
       const listens = ease(t, 23.3, 23.7) * (1 - ease(t, 24.9, 25.6));
       s.spin(0.1 * raised - 0.03 * drawn + 0.05 * listens);
       s.move(4 * raised, 0);
-      p.head.x -= 3 * raised;
       p.head.rotation += 0.06 * listens + 0.03 * bump(t, 6.6, 9);
       p.head.y += 0.9 * effort(speaks, t, "mossloth");
       for (const arm of [p.armL, p.armR]) {

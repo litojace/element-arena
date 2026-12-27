@@ -33,6 +33,15 @@ export async function openFilm(page: Page, style: VoiceStyle) {
     ] as const,
   );
   return {
+    /** Where the faces' parts sit on their heads, at each of `times`. */
+    faces: (times: number[]) =>
+      page.evaluate(async (times) => {
+        const { film } = window as unknown as { film: Film };
+        const seen: { t: number; faces: Awaited<ReturnType<Film["faces"]>> }[] =
+          [];
+        for (const t of times) seen.push({ t, faces: await film.faces(t) });
+        return seen;
+      }, times),
     /** The frame at `t`, encoded. */
     async frame(t: number, type: "image/png" | "image/jpeg"): Promise<Buffer> {
       const url = await page.evaluate(

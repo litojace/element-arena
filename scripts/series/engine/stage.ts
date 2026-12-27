@@ -5,6 +5,15 @@ import type { FigurePose } from "./figures";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
 
+/** An ear to a lid: where the head lies, on its side, and how it breathes. */
+export interface Listening {
+  /** The head's middle, and the height of what it lies on. */
+  x: number;
+  y: number;
+  /** How far over the head lies, in radians. */
+  turn: number;
+  lift: number;
+}
 /** A figure in a place: its feet, its size, and how it is drawn. */
 export interface Placed {
   id: CharacterId;
@@ -20,6 +29,8 @@ export interface Placed {
   wound?: boolean;
   /** Before the table (or whatever stands in the middle), or behind it. */
   before?: boolean;
+  /** Leaning over the box, an ear to its lid (props/listening.ts). */
+  listens?: Listening;
   /** Its shadow falls at its feet. */
   shadow?: boolean;
   /** Held against its body, under these parts of it. */
