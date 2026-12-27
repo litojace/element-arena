@@ -123,7 +123,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.court.toasted": "아까 그 빛줄기에 유자가 구워졌어요.",
   "story.ch5.court.yuzusFine": "괜찮아요. 또 자라거든요. 구운 것도 맛있고요.",
   "story.ch5.court.twiceNow":
-    "제 에코를 이겼네요. 다들 보는 앞에서. 주인공 자리 뺏은 게 두 번째예요.",
+    "제 에코를 이겼네요. 다들 보는 앞에서. 주인공 자리 뺏은 게 두 번째예요.",
   "story.ch5.court.mainCharacter": "좋아요. 오늘은 그쪽이 주인공이에요.",
   "story.ch5.court.meABit": "저도 쪼금은 주인공이었어요.",
   "story.ch5.court.itWasNot": "아니거든요.",
