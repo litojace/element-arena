@@ -274,7 +274,7 @@ export const CHAPTER_4_BRIDGE: Comic = {
           ms: 4600,
           camera: {
             from: UNDER_THE_MOON,
-            to: { x: -37, y: -4, zoom: 1.7 },
+            to: { x: -41.5, y: -7, zoom: 1.83 },
             at: 200,
             ms: 2400,
           },
