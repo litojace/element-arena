@@ -13,7 +13,7 @@ import { OUT, REEL } from "./plan";
 import { linePage } from "./words";
 
 /** By Reel, chosen by eye. */
-export const STORIES: Record<string, Still & { line: string }> = {
+export const STORIES: Record<string, Still & { line: string; top?: number }> = {
   "1-roster": {
     film: "roster-last",
     frame: 100,
@@ -45,6 +45,13 @@ export const STORIES: Record<string, Still & { line: string }> = {
     part: { width: 850, x: 230, y: 100 },
     line: "Something is down there.",
   },
+  // Under the cats: the boss's bar is above them.
+  inkpurr: {
+    film: "inkpurr-yard",
+    frame: 176,
+    line: "Wrong cat.",
+    top: 1440,
+  },
 };
 
 async function makeStories(reels: string[]) {
@@ -61,7 +68,7 @@ async function makeStories(reels: string[]) {
       await showChecked(
         page,
         `${OUT}/words/${words}.html`,
-        linePage({ text: story.line }),
+        linePage({ text: story.line, top: story.top }),
       );
       await page.screenshot({
         path: `${OUT}/words/${words}.png`,

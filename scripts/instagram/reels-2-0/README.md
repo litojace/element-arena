@@ -165,6 +165,14 @@ opening is over; the words sit under it (`wordsTop`). The cream part of that bar
 waits 0.45 s after each hit before it shrinks, so under steady hits it stays: the
 game does that too (`raid-health-trail.ts`).
 
+Inkpurr's is a game for whoever watches (`inkpurr-reel.ts`,
+`tests/unit/reels-2-0-inkpurr.test.ts`): five cats, one shadow, three seconds to
+find it before the friends hit the wrong one. Nothing may give it away: nobody
+looks at the real one or stands on the shadow, and the words name the rule only
+after the mistake. `run` in its cue is the raid's own seed, which decides where the
+five stand; a search through its seeds found a night with all five in one
+upright picture. In its last chapter it splits unwarned, as in the game.
+
 ## One thing at a time
 
 The owner, on a fight with a big moment every second: "reel cho nhịp độ chậm lại

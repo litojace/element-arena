@@ -49,7 +49,9 @@ export const INKPURR_EDITS: Record<string, Reel> = {
           film: FILM,
           from: OPENS,
           seconds: SCENE.seconds - OPENS,
-          sound: 0,
+          // Louder than the other bosses' (dB): six light hits are the turn
+          // of this one, over a song that holds its breath.
+          sound: 7,
         },
       ],
       lines: [
