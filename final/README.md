@@ -10,3 +10,5 @@ Taken from the game in the visual harness (story on there only), code `claude/ke
 - 24: the ring at the feet, 3x: Do, Mi, Son; 0.3 s after the press by day and by night, then 0.6 s by day and by night. The yellow ring under the fighter is the usual "you" ring.
 - `older-colours/`: the clip with sound the owner approved, and the pictures of that round, still in the raid bosses' colours. Only the colours differ, and where the note stands on the card (the card itself changed on main).
 - `older-water/`: earlier still, with the water over the notes. For layouts only.
+
+**03-tray-on-an-open-fold-841-vi.png** (27 Dec, #1666 at 9018e8f1d): the game in the visual harness at 841x701, 2x, Vietnamese, by day, High graphics. MI just played, four notes owned. The tray stands 14 px from Dash; before the fix it was 5.5 px.
