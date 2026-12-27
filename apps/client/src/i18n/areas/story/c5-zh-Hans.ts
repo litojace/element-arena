@@ -7,9 +7,9 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.title": "主角光环",
   "story.ch5.before.hum": "共鸣是藏在万物里的一首歌，由七只守音兽守着。",
   "story.ch5.before.count": "四只守音兽已经找回了自己的音。",
-  "story.ch5.before.hunt": "可是有个错音躲在某个地方。我们要把它找出来。",
+  "story.ch5.before.hunt": "可是，有个错音不知躲在哪儿。我们要把它找出来。",
   "story.ch5.previously": "上回：Snoozaku醒了。而在广场，喷泉漏了一拍。",
-  "story.ch5.opening.place": "棱镜大道。现在是半夜。这道光好像还不知道。",
+  "story.ch5.opening.place": "棱镜大道。现在是半夜。可惜没人通知这道光。",
   "story.ch5.opening.welcome": "欢迎来到棱镜大道！就三位？来，墨镜戴上。信我。",
   "story.ch5.opening.astrabun":
     "Astrabun留下来做早饭了。现在Snoozaku一醒来就喊饿。",
@@ -79,7 +79,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.photo.title": "只剩一张照片",
   "story.ch5.photo.autograph": "把Snoozaku叫醒的就是你吧！能给我签个名吗？",
   "story.ch5.photo.theHalcyra": "是HALCYRA！就是那位HALCYRA！签名不用了！",
-  "story.ch5.photo.sorryImLate": "抱歉来晚了。刚才在别处当经典呢。",
+  "story.ch5.photo.sorryImLate": "抱歉来晚了。刚才在别处忙着当传奇。",
   "story.ch5.photo.oneLeft": "胶卷只剩一张了！有请大道上最亮的明星！",
   "story.ch5.photo.thatWouldBeMe": "那就是我了。",
   "story.ch5.photo.theFlash": "闪光灯也是灯！我也要拍！",
@@ -94,12 +94,12 @@ const lines: Lines<typeof storyC5> = {
     "还有你，居然站在我的镜头正中间。这是第一次抢我风头，我记着呢。",
   "story.ch5.picture.doingYou": "Halcyra？那边有个家伙在学你。光比你的还亮。",
   "story.ch5.picture.anEchoOfMe":
-    "我的回响？还用着Prismell的光束？问都不问一声？！",
+    "我的回响？还用着Prismell的棱光长枪？问都不问一声？！",
   "story.ch5.picture.pickThingsUp":
     "它在守音兽的光里待太久了。回响学东西很快。",
   "story.ch5.picture.illWatch": "它挡着路呢。你上吧。我看着。在那边看。",
   "story.ch5.court.title": "第二次抢风头",
-  "story.ch5.court.toasted": "有道光束把我的柚子烤了。",
+  "story.ch5.court.toasted": "有道棱光把我的柚子烤了。",
   "story.ch5.court.yuzusFine": "没关系。还会再长的。而且烤过的也不错。",
   "story.ch5.court.twiceNow":
     "你打赢了我的回响，还当着大家的面。第二次抢我风头了。",
@@ -122,7 +122,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.shade.allAlone": "我却让它独自撑着。好几个星期。……走吧。",
   "story.ch5.doorstep.title": "谁捡到归谁",
   "story.ch5.doorstep.thatsMine":
-    "咦，那块镜片是我的！我抛光喙，全靠它照着看。",
+    "咦，那块镜片是我的！给喙抛光，全靠它照着看。",
   "story.ch5.doorstep.findersKeepers":
     "谁捡到归谁！我是Trinket，亮晶晶的都归我。",
   "story.ch5.doorstep.unless": "除非……有表演看。我都好几个星期没看过表演了。",
@@ -190,7 +190,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dusk.samePolish": "用的是同款抛光膏？",
   "story.ch5.dusk.samePolishDarling": "同款，亲爱的。",
   "story.ch5.dusk.thankYou": "……谢谢。谢谢你教我给喙抛光。",
-  "story.ch5.dusk.iconic": "……经典。",
+  "story.ch5.dusk.iconic": "……传奇。",
   "story.ch5.dusk.onePhoto":
     "Prismell？我又找到一卷胶卷。能不能……可不可以……拍一张？",
   "story.ch5.dusk.onePhotoThen": "亲爱的。……就一张。",
@@ -219,9 +219,9 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.lookedSad": "……不知道。喷泉一停，它就一脸难过。",
   "story.ch5.night.gettingWorse": "喷泉老是停。越来越严重了。",
   "story.ch5.night.next": "第6章 · 下来吧 · 敬请期待",
-  "story.encore.c5-t8": "Prismell 的每一击伤害都多 55%。",
+  "story.encore.c5-t8": "Prismell造成的伤害提高 55%。",
   "story.keeper.shining": "{title} · 闪耀中",
-  "story.line.c5Sharing": "Lumoth：分享就是爱！",
+  "story.line.c5Sharing": "Lumoth：见者有份！",
   "story.line.c5LanesCut": "Halcyra：光线？切断了。不用谢。",
   "story.line.c5WontDim":
     "Prismell停不下来！大家接力，把它的光传到大窗户那儿！",
@@ -232,7 +232,7 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t2": "两个回响想抢Sunbara的池塘。Sunbara一点也不急。",
   "story.why.c5-t3": "转动镜子。小心那些迷上镜子的回响。",
   "story.why.c5-t4": "胶卷只剩一张。谁站到最后，就拍谁。",
-  "story.why.c5-t5": "有个回响学了Halcyra的样子，还会用Prismell的光束。",
+  "story.why.c5-t5": "有个回响学了Halcyra的样子，还会用Prismell的棱光长枪。",
   "story.why.c5-t6": "去见Prismell之前，Halcyra想先认识认识你。",
   "story.why.c5-s2": "赢下Trinket的换装游行，拿回Halcyra的镜片。",
   "story.why.c5-t8": "Prismell不肯调暗，也不肯说为什么。",

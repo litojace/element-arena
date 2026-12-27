@@ -11,7 +11,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.before.hunt":
     "Pero en algún lugar se esconde una nota equivocada. La vamos a encontrar.",
   "story.ch5.previously":
-    "La vez pasada: Snoozaku despertó. Y en la Plaza, la fuente perdió un compás.",
+    "La vez pasada: Snoozaku despertó. Y en la Plaza, la fuente perdió el compás.",
   "story.ch5.opening.place":
     "Paseo Prisma. Es medianoche. Nadie le avisó a la luz.",
   "story.ch5.opening.welcome":
@@ -27,7 +27,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.opening.tooBright":
     "Pregúntale tú. Vivo cavando: con tanta luz no me veo ni las patas.",
   "story.ch5.opening.stillSkipping":
-    "Y la fuente sigue perdiendo compases. Alguien tiene que volver a vigilarla.",
+    "Y la fuente sigue perdiendo el compás. Alguien tiene que volver a vigilarla.",
   "story.ch5.opening.yourSpeed": "Voy contigo. …A tu velocidad.",
   "story.ch5.opening.goodNoon":
     "Buenas noches. ¿O buen mediodía? Soy Madame Sunny. Siempre miro hacia el sol.",
@@ -51,7 +51,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.dojo.flyWithMe":
     "¡Bien! Brillas más de lo que parece. Puedes volar conmigo.",
   "story.ch5.dojo.wontTurnDown":
-    "Esa luz no quiere bajar. La luna ya se rindió.",
+    "Esa luz no baja ni un poquito. La luna ya se rindió.",
   "story.ch5.dojo.palms": "Hasta las palmeras se broncearon.",
   "story.ch5.dojo.nightLight":
     "Soy una lamparita de noche. “¿Miedo a la oscuridad? Aquí estoy.”",
@@ -123,13 +123,13 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.picture.doingYou":
     "¿Halcyra? Alguien de allá te está imitando. Y con luces más grandes.",
   "story.ch5.picture.anEchoOfMe":
-    "¿Un Eco MÍO? ¿Con los rayos de Prismell? ¡¿Sin pedir permiso?!",
+    "¿Un Eco MÍO? ¿Con las lanzas de Prismell? ¡¿Sin pedir permiso?!",
   "story.ch5.picture.pickThingsUp":
     "Pasó demasiado tiempo en la luz de un Guardián. Los Ecos aprenden cosas.",
   "story.ch5.picture.illWatch":
     "Nos tapa el camino. Ve tú. Yo miro. Desde allá.",
   "story.ch5.court.title": "Ya van dos",
-  "story.ch5.court.toasted": "Uno de esos rayos me tostó el yuzu.",
+  "story.ch5.court.toasted": "Una de esas lanzas me tostó el yuzu.",
   "story.ch5.court.yuzusFine":
     "No pasa nada. Me crecen más. Y tostado es rico.",
   "story.ch5.court.twiceNow":
@@ -160,14 +160,14 @@ const lines: Lines<typeof storyC5> = {
     "Y dejé que Prismell cargara con todo sin ayuda. Por semanas. …Vamos.",
   "story.ch5.doorstep.title": "Lo encontré, es mío",
   "story.ch5.doorstep.thatsMine":
-    "Esa lente es mía. Con ella me reviso el pico al pulirlo.",
+    "Ese lente es mío. Con él me reviso el pico al pulirlo.",
   "story.ch5.doorstep.findersKeepers":
     "¡Quien lo encuentra se lo queda! Soy Trinket, y me quedo con lo que brilla.",
   "story.ch5.doorstep.unless":
     "A menos que… haya función. Hace semanas que no veo ninguna.",
   "story.ch5.doorstep.parade":
     "¡Un desfile de disfraces! ¡En cada ronda, cada quien es alguien nuevo!",
-  "story.ch5.doorstep.howMany": "…¿Cuántos trajes?",
+  "story.ch5.doorstep.howMany": "…¿Cuántos disfraces?",
   "story.ch5.doorstep.allOfThem": "TODOS.",
   "story.ch5.window.title": "El martín pescador",
   "story.ch5.window.aDeal":
@@ -175,7 +175,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.window.theKingfisher":
     "¿Ves ese vitral? El martín pescador soy yo. El vidrio lo pulió Prismell.",
   "story.ch5.window.shine":
-    "También me dio esta lente. Me dijo: si te van a mirar, brilla.",
+    "También me dio este lente. Me dijo: si te van a mirar, brilla.",
   "story.ch5.window.obviously":
     "Ese día no le di las gracias. Le dije “obvio”.",
   "story.ch5.atrium.title": "Nada de fotos, cariño",
@@ -199,9 +199,9 @@ const lines: Lines<typeof storyC5> = {
     "…Nada. Una estrella nunca BAJA su luz, cariño. El show debe continuar.",
   "story.ch5.atrium.soWeTussle":
     "No nos va a decir. Entonces, un amistoso. Así se oyen las notas.",
-  "story.ch5.atrium.focus": "Lumoth. Enfoque.",
+  "story.ch5.atrium.focus": "Lumoth. Concéntrate.",
   "story.ch5.atrium.imFocusing":
-    "¡Si ya me enfoqué! En la luz. Ese es el problema.",
+    "¡Si ya me concentré! En la luz. Ese es el problema.",
   "story.ch5.gray.title": "Una piedra muy buena",
   "story.ch5.gray.dontLook": "Cariño… no mires.",
   "story.ch5.gray.prettiest": "Oh. Esa es la más bonita de todas.",
@@ -289,7 +289,7 @@ const lines: Lines<typeof storyC5> = {
   "story.encore.c5-t8": "Prismell pega un 55% más fuerte.",
   "story.keeper.shining": "{title} · BRILLANDO",
   "story.line.c5Sharing": "Lumoth: ¡Compartir es vivir!",
-  "story.line.c5LanesCut": "Halcyra: ¿Rayos? Cortados. De nada.",
+  "story.line.c5LanesCut": "Halcyra: ¿Lanzas? Cortadas. De nada.",
   "story.line.c5WontDim":
     "¡Prismell no puede parar! Pasen la luz de mano en mano hasta el vitral.",
   "story.line.c5NotLooking": "Lumoth: No miro. No miro. Aguanto.",
@@ -302,10 +302,10 @@ const lines: Lines<typeof storyC5> = {
   "story.why.c5-t3": "Gira los espejos. Cuidado con los Ecos que los adoran.",
   "story.why.c5-t4":
     "Queda una foto en el rollo. Sale quien quede en pie al final.",
-  "story.why.c5-t5": "Un Eco tomó la cara de Halcyra y los rayos de Prismell.",
+  "story.why.c5-t5": "Un Eco tomó la cara de Halcyra y las lanzas de Prismell.",
   "story.why.c5-t6": "Halcyra quiere saber con quién va a ver a Prismell.",
   "story.why.c5-s2":
-    "Gana el desfile de Trinket y la lente vuelve con Halcyra.",
+    "Gana el desfile de Trinket y el lente vuelve con Halcyra.",
   "story.why.c5-t8": "Prismell no quiere bajar la luz ni decir por qué.",
   "story.win.c5-t8":
     "Lleva la luz al corazón de Prismell para romper su escudo. Luego mantenla en el vitral.",
@@ -313,7 +313,7 @@ const lines: Lines<typeof storyC5> = {
   "story.name.c5-t2": "El destello",
   "story.name.c5-t3": "El jardín de los espejos",
   "story.name.c5-t4": "Bajo el reflector",
-  "story.name.c5-t5": "Lanzas prisma",
+  "story.name.c5-t5": "Lanzas Prisma",
   "story.name.c5-t6": "Desde muy, muy lejos",
   "story.name.c5-t8": "Energía de protagonista",
   "story.name.c5-s2": "Cambio de vestuario",
