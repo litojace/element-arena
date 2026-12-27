@@ -16,6 +16,8 @@ export interface Beat {
   attack?: RaidAttack;
   /** The boss's health from here on, as a share of its full bar. */
   health?: number;
+  /** The Storm Twins': the second falls, and gets up after this many seconds. */
+  falls?: number;
 }
 export interface Scene {
   boss: RaidBossId;
@@ -86,7 +88,15 @@ export function playRaid(scene: Scene) {
   const setHealth = (share: number) => {
     const bodies = arena.players.filter((p: any) => p.raidBoss);
     for (const body of bodies)
-      body.hp = (arena.raid.maxHp / bodies.length) * share;
+      if (!arena.raid.twins?.some((t: any) => t.id === body.id && t.reviveAt))
+        body.hp = (arena.raid.maxHp / bodies.length) * share;
+  };
+  /** The other twin is down until then: the arena revives it. */
+  const fell = (forSeconds: number) => {
+    other.hp = 0;
+    const twin = arena.raid.twins.find((t: any) => t.id === other.id);
+    twin.fallenAt = arena.time;
+    twin.reviveAt = arena.time + forSeconds;
   };
   /** Where the script has them, wherever their own drifting took them. */
   const holdBodies = () => {
@@ -120,8 +130,9 @@ export function playRaid(scene: Scene) {
         hero.hp = hero.maxHp ?? 100;
       });
       while (left[0]?.at <= seconds) {
-        const { attack, health: next } = left.shift()!;
+        const { attack, health: next, falls } = left.shift()!;
         if (next !== undefined) setHealth((health = next));
+        if (falls) fell(falls);
         if (attack) arena.startAttack(attack, arena.heroes()[1]);
       }
     }
