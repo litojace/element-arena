@@ -1,11 +1,13 @@
 /** Which place each chapter's trail is painted in (land.ts). */
 import type { TrailLand } from "./land";
+import { GARDENS_LAND } from "./gardens/land";
 import { SHALLOWS_LAND } from "./shallows/land";
 import { VALE_LAND } from "./vale/land";
 
 const LANDS: Readonly<Record<string, TrailLand>> = {
   c1: VALE_LAND,
   c2: SHALLOWS_LAND,
+  c3: GARDENS_LAND,
 };
 
 export function landOf(chapter: string): TrailLand {

@@ -152,7 +152,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.onceBefore":
     "百年前にも、ひびきは一度ずれた。そのうち、ひとりでに直ったがの。",
   "story.ch1.askWhy.planted": "誰かが何かを植えたような…Zzz…",
-  "story.ch1.askWhy.plantedWhat": "何を植えたの！？",
+  "story.ch1.askWhy.plantedWhat": "何を植えたの？！",
 
   // Before stage 7.
   "story.ch1.knock.title": "昔ながらのノック",
@@ -161,7 +161,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.knock.oldKnock":
     "門を開けるには、昔ながらのノックがいる。柱が鳴るまで、輪の中に立つのだ。",
   "story.ch1.knock.turns":
-    "あの二体のエコーも入りたがっている。順番は守らん連中だ。",
+    "あのふたりのエコーも入りたがっている。順番は守らん連中だ。",
   "story.ch1.knockWon.title": "まだあったかい",
   "story.ch1.knock.breakfast":
     "見事なノックだ！…Cragmuffに伝えてくれ。朝ごはんは温めてある、と。",
@@ -253,14 +253,14 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t3": "Pangroveの十二個の穴からエコーを追い出して、柱に登ろう。",
   "story.why.c1-t4": "仲間と戦えるところを、Coach Cocoaに見せよう。",
   "story.why.c1-s2":
-    "キャンプの王者はWombolderのエコー。負けなしの相手に、勝ってみせよう。",
+    "無敗の王者は、Wombolderのエコー。キャンプの王座を勝ち取ろう。",
   "story.why.c1-t5": "Pangroveと峡谷を駆け抜けよう。落石に注意。",
   "story.why.c1-t7":
     "柱が鳴るまで輪の中に立とう。ここでは、これがノックの代わり。",
   "story.why.c1-t8": "Cragmuffは中にひとりきり。様子を見に行こう。",
   // What wins the Keeper's stage, over its guide (stage-win.ts).
   "story.win.c1-t8":
-    "柱にぶつけて弱らせよう。Cragmuffが戦いをやめたら、その輪の中へ。",
+    "Cragmuffを柱にぶつけて弱らせよう。戦いをやめたら、その輪の中へ。",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one": "Cragmuffはひとりで山を支えていた。今は仲間がいる。",
   "story.sofar.c1.two":

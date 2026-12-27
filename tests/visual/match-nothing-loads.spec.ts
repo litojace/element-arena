@@ -557,6 +557,7 @@ for (const [mode, repaired] of [
         await sheetsAwaited(page, [
           "menus",
           "pitch",
+          "fishing",
           "fight",
           "courts",
           "match",

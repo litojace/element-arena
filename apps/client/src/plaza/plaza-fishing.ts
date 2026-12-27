@@ -43,6 +43,7 @@ import {
   type Point,
 } from "./plaza-leap";
 import { cradleOf, drawClasp, holdCatch } from "./plaza-catch-hand";
+import type { FishingMoment } from "../game-audio/fishing-tracker";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishRarity } from "./plaza-words";
@@ -475,6 +476,19 @@ export function createFishing(deps: FishingDeps) {
         holding,
         result: fight.result,
         t,
+      };
+    },
+    /** What there is to hear of it now (game-audio/fishing-tracker.ts). */
+    moment(): FishingMoment {
+      const going = phase === "fight" && fight?.result === "going",
+        fish = active && phase === "leap" ? catchNow() : null;
+      return {
+        phase,
+        thrown: phase === "cast" && t >= WIND_SECONDS,
+        nibbling: phase === "wait" && nibbleT >= 0,
+        thrashing: going && fight!.thrash,
+        reeling: going && holding,
+        caught: fish && { rarity: fish.fish.rarity, held: fish.p.held },
       };
     },
     /** The action button: cast, or reel in. */

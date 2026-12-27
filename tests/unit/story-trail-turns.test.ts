@@ -8,25 +8,25 @@ import {
   hasTurned,
 } from "../../apps/client/src/story/world/trail/trail-turns";
 
-// A trail's place can look otherwise until a stage of it is won (chapter 2's
-// Flats lie dry until Tidelotl gives the tide back; owner's lead, 23 Dec).
+// A trail's place can look otherwise until a stage of it is won (chapter 3's
+// lanterns are out until Inkpurr gives the light back; owner's lead, 23 Dec).
 describe("a trail's place turning with its story", () => {
-  const c2 = STORY_CHAPTERS.find((c) => c.id === "c2")!;
-  const keeper = TRAIL_TURNS.c2;
+  const c3 = STORY_CHAPTERS.find((c) => c.id === "c3")!;
+  const keeper = TRAIL_TURNS.c3;
 
   it("turns once its stage has a star, whatever the others have", () => {
     const others = Object.fromEntries(
-      c2.stages.filter((s) => s.id !== keeper).map((s) => [s.id, 7]),
+      c3.stages.filter((s) => s.id !== keeper).map((s) => [s.id, 7]),
     );
-    expect(hasTurned("c2", {})).toBe(false);
-    expect(hasTurned("c2", { ...others, [keeper]: 0 })).toBe(false);
-    expect(hasTurned("c2", { [keeper]: 1 })).toBe(true);
+    expect(hasTurned("c3", {})).toBe(false);
+    expect(hasTurned("c3", { ...others, [keeper]: 0 })).toBe(false);
+    expect(hasTurned("c3", { [keeper]: 1 })).toBe(true);
     // An earlier stage played again changes nothing.
-    expect(hasTurned("c2", { ...others, [keeper]: 1 })).toBe(true);
+    expect(hasTurned("c3", { ...others, [keeper]: 1 })).toBe(true);
   });
 
   it("reads the same from the state the server sends", () => {
-    const [state] = freshStoryState([c2]).chapters;
+    const [state] = freshStoryState([c3]).chapters;
     expect(chapterTurned(state)).toBe(false);
     const won = state.stages.map((s) =>
       s.id === keeper ? { ...s, stars: 1 } : s,
@@ -43,7 +43,7 @@ describe("a trail's place turning with its story", () => {
     }
   });
 
-  it.each(["c2"])(
+  it.each(["c2", "c3"])(
     "only the ground is another picture before %s turns",
     (id) => {
       const before = trailPictureUrls(id, false)!;
