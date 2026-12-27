@@ -12,3 +12,23 @@ b3 teams hard
 b3 duel normal
 170 matches, the healer's side won 67.6%, 14.75 casts a match
   for itself (2508): hurt, inside 84.1%  healed 15.7 HP a cast (caster 15.7, mates 0.0)  lost 18.2  knocked out 1.2%  crossings 0.88  turns 0.81/s  still 3%
+b3 duel easy
+170 matches, the healer's side won 48.8%, 7.12 casts a match
+  for itself (1210): hurt, inside 56.0%  healed 10.0 HP a cast (caster 10.0, mates 0.0)  lost 19.6  knocked out 2.4%  crossings 1.57  turns 0.79/s  still 5%
+b3 duel human
+170 matches, the healer's side won 66.5%, 10.13 casts a match
+  for itself (1722): hurt, inside 85.5%  healed 17.1 HP a cast (caster 17.1, mates 0.0)  lost 30.5  knocked out 3.3%  crossings 0.70  turns 1.18/s  still 4%
+spire main:
+48:61/96 42:81/96 46:54/96 41:67/96 45:36/96 68:23/96 12:89/96 49:50/96 43:60/96 44:71/96 47:65/96 all 657/1056
+spire b3:
+48:64/96 42:77/96 46:60/96 41:65/96 45:33/96 68:15/96 12:91/96 49:52/96 43:59/96 44:68/96 47:51/96 all 635/1056
+raid main
+ size 1 112 won 112 downs/run 0.0 secs 183
+ size 4 112 won 110 downs/run 0.47 secs 119
+raid b3
+ size 1 112 won 112 downs/run 0.01 secs 181
+ size 4 112 won 108 downs/run 0.45 secs 117
+main teams hard 4242: sunbara     50.3 ±2.7  (50.3)    350 
+b3 teams hard 4242: sunbara     51.7 ±2.7  (51.7)    350 
+main teams human 4242: sunbara     49.4 ±2.6  (49.4)    362 
+b3 teams human 4242: sunbara     52.8 ±2.6  (52.8)    362 

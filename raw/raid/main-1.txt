@@ -1,0 +1,7 @@
+raid-sim: hard bots, 16 runs per cell, seed 1, bosses grumblecrag,tidewyrm, sizes 1,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+grumblecrag  1    1  0.35  100%   0%   44   60   37        135/160 100%/100%    0.0      183     54%   47%   
+grumblecrag  1    4  0.35  100%   0%   32   36   24         93/122 100%/100%    0.4      118     52%   44%   debris 0.1, eruption 0.1, slam 0.1
+tidewyrm     2    1  0.35  100%   0%   57   65   61        185/205 100%/100%    0.0       67     60%   25%   
+tidewyrm     2    4  0.35  100%   0%   39   41   45        123/147 100%/100%    0.1       51     58%   30%   bubbles 0.1
+done in 52 s

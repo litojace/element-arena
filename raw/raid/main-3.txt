@@ -1,0 +1,7 @@
+raid-sim: hard bots, 16 runs per cell, seed 1, bosses prismatail,emberwing, sizes 1,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+prismatail   3    1  0.35  100%   0%   56   67   80        205/238 100%/100%    0.0       84     23%   41%   
+prismatail   3    4  0.35  100%   0%   41   47   41        128/140 100%/100%    0.0       55     24%   48%   
+emberwing    3    1  0.35  100%   0%   66   66   52        184/199 100%/100%    0.0      120     44%   32%   
+emberwing    3    4  0.35  100%   0%   46   32   28        107/122 100%/100%    0.2       74     43%   38%   dive-bomb 0.2
+done in 50 s

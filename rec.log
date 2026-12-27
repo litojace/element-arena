@@ -4,68 +4,40 @@ Running 1 test using 1 worker
 [console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
 [console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
 [console warning] story-state: could not load {path: /api/story?content=3, status: 404}
-[console warning] [.WebGL-0x305c0dca6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x305c0dca6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x305c0dca6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x305c0dca6600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
-court sandstorm-canyon: shown sandstorm-canyon
+[console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[console warning] [.WebGL-0x30d408115200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0x30d408115200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0x30d408115200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0x30d408115200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+court neon-rooftop: shown neon-rooftop
 clip undefined
 frame 0/360 (1 s)
 frame 60/360 (33 s)
-frame 120/360 (66 s)
-frame 180/360 (102 s)
-  ✘  1 scripts/pvp-video/record.spec.ts:126:1 › pvp round (2.7m)
+frame 120/360 (70 s)
+frame 180/360 (112 s)
+frame 240/360 (149 s)
+frame 300/360 (188 s)
+  ✓  1 scripts/pvp-video/record.spec.ts:126:1 › pvp round (4.4m)
 
-
-  1) scripts/pvp-video/record.spec.ts:126:1 › pvp round ────────────────────────────────────────────
-
-    Error: page.evaluate: Execution context was destroyed, most likely because of a navigation
-
-      630 |     await page.clock.runFor(1000 / FPS);
-      631 |     views.push(
-    > 632 |       await page.evaluate((ms) => {
-          |                  ^
-      633 |         const w = window as any;
-      634 |         w.__stepAnimations(ms);
-      635 |         const scene = w.__edgeGame?.scene.getScene("arena");
-        at /home/user/element-arena/scripts/pvp-video/record.spec.ts:632:18
-
-    Error Context: test-results/pvp-video/record-pvp-round/error-context.md
-
-  1 failed
-    scripts/pvp-video/record.spec.ts:126:1 › pvp round ─────────────────────────────────────────────
+  1 passed (4.4m)
 
 Running 1 test using 1 worker
 
 [console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
 [console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
 [console warning] story-state: could not load {path: /api/story?content=3, status: 404}
-[console warning] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
-[console warning] [.WebGL-0x143c0df03400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x143c0df03400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x143c0df03400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
-[console warning] [.WebGL-0x143c0df03400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
-court sandstorm-canyon: shown sandstorm-canyon
+[console warning] [.WebGL-0xf4c0037d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0xf4c0037d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0xf4c0037d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[console warning] [.WebGL-0xf4c0037d400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+court neon-rooftop: shown neon-rooftop
 clip undefined
-frame 0/360 (0 s)
-frame 60/360 (31 s)
-  ✘  1 scripts/pvp-video/record.spec.ts:126:1 › pvp round (1.3m)
+frame 0/360 (1 s)
+frame 60/360 (37 s)
+frame 120/360 (72 s)
+frame 180/360 (110 s)
+frame 240/360 (147 s)
+frame 300/360 (186 s)
+  ✓  1 scripts/pvp-video/record.spec.ts:126:1 › pvp round (4.6m)
 
-
-  1) scripts/pvp-video/record.spec.ts:126:1 › pvp round ────────────────────────────────────────────
-
-    Error: page.evaluate: Execution context was destroyed, most likely because of a navigation
-
-      630 |     await page.clock.runFor(1000 / FPS);
-      631 |     views.push(
-    > 632 |       await page.evaluate((ms) => {
-          |                  ^
-      633 |         const w = window as any;
-      634 |         w.__stepAnimations(ms);
-      635 |         const scene = w.__edgeGame?.scene.getScene("arena");
-        at /home/user/element-arena/scripts/pvp-video/record.spec.ts:632:18
-
-    Error Context: test-results/pvp-video/record-pvp-round/error-context.md
-
-  1 failed
-    scripts/pvp-video/record.spec.ts:126:1 › pvp round ─────────────────────────────────────────────
+  1 passed (4.6m)

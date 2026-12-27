@@ -1,0 +1,7 @@
+raid-sim: hard bots, 16 runs per cell, seed 1, bosses gloomshade,somnara, sizes 1,4, reactions 0.35
+boss         ★ size react   win  t/o  ch1  ch2  ch3  clear p50/p90  reach2/3  downs  dmg/min  threat  free   top down causes
+gloomshade   2    1  0.35  100%   0%   59   59   49        165/192 100%/100%    0.0        4     34%    8%   
+gloomshade   2    4  0.35  100%   0%   42   35   26         99/127 100%/100%    0.0       64     48%   23%   
+somnara      2    1  0.35  100%   0%   46   53   50        153/157 100%/100%    0.0       75     69%   23%   
+somnara      2    4  0.35   81%   0%   28   31   29         84/108  100%/94%    0.8       57     54%   25%   nightmare 0.4, tail-splash 0.3, lullaby 0.1
+done in 39 s
