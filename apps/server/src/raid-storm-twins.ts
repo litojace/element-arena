@@ -186,6 +186,9 @@ export class StormTwinsArena extends RaidArena {
   protected override bossExposed(p: Fighter) {
     return (this.meta(p)?.exposedUntil ?? 0) > this.time;
   }
+  protected override dazed(p: Fighter) {
+    return this.bossExposed(p);
+  }
   protected override addBossStagger(p: Fighter, amount: number) {
     const t = this.meta(p);
     if (t && t.exposedUntil <= this.time)

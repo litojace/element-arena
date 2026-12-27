@@ -58,3 +58,25 @@ export function awkward(c: Ctx) {
   }
   c.stroke();
 }
+
+/** Wide open and crossed, at something on the end of its nose. */
+export function crossed(c: Ctx) {
+  EYE_X.forEach((x, i) => {
+    const inward = i ? -1 : 1;
+    c.beginPath();
+    c.ellipse(x, EYE_Y, 13, 14.5, 0, 0, Math.PI * 2);
+    c.fillStyle = "#ffffff";
+    c.fill();
+    c.strokeStyle = INK;
+    c.lineWidth = 3;
+    c.stroke();
+    c.beginPath();
+    c.arc(x + inward * 6, EYE_Y + 4, 5.6, 0, Math.PI * 2);
+    c.fillStyle = INK;
+    c.fill();
+    c.beginPath();
+    c.arc(x + inward * 6 + 1.6, EYE_Y + 2, 1.8, 0, Math.PI * 2);
+    c.fillStyle = "#ffffff";
+    c.fill();
+  });
+}

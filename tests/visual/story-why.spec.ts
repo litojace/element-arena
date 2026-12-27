@@ -285,6 +285,37 @@ for (const size of SIZES)
       await page.close();
     });
 
+/** The story's last stage gives a Keeper's note too (docs/keeper-notes.md). */
+const KEEPER_STAGE = STORY_CHAPTERS[0]!.finale;
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes and a note is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: KEEPER_STAGE,
+        state: stateOf(KEEPER_STAGE, (id) => (id === KEEPER_STAGE ? 0 : 1)),
+        name: `why-map-prizes-note-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      await expect(page.locator(".wm-card .note-chip")).toBeVisible();
+      const prizes = page.locator(".wm-card .wm-prize");
+      await expect(prizes).toHaveCount(4);
+      for (const prize of await prizes.all()) {
+        const { width, height } = (await prize.boundingBox())!;
+        expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+      }
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
+
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const) {
     for (const stageId of ROOMS)
