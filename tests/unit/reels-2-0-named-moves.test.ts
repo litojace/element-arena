@@ -23,8 +23,8 @@ describe.each(Object.entries(CHAMPION_REELS))("Reel %s", (_, reel) => {
     const cuts = cutsOf(reel);
     for (const { move, shot, after, stays } of reel.moves!) {
       expect(after, move).toBeGreaterThan(0);
-      expect(stays, move).toBeGreaterThanOrEqual(1.5);
-      expect(after + stays, move).toBeLessThanOrEqual(cuts[shot].frames / FPS);
+      const left = cuts[shot].frames / FPS - after;
+      expect(Math.min(left, stays), move).toBeGreaterThanOrEqual(1.75);
     }
   });
 });
@@ -46,6 +46,14 @@ it("takes a move from the seat that casts it, till a moment after its blow", () 
   expect(more).toEqual([]);
   expect(named).toMatchObject({ move: "Chestnut Storm", shot: 2 });
   expect(named.after).toBeCloseTo(1.05);
-  expect(named.after + 0.5 + named.stays).toBeCloseTo(storm.blow! + 0.75);
+  expect(named.stays).toBeCloseTo(2);
   expect(movesCast(storm, 1, { shot: 2, from: 0.5 })).toEqual([]);
+});
+
+it("names a boss film's ultimates, in order, and nothing else", () => {
+  for (const [name, moves] of [
+    ["cragmuff", ["Skyline Lance", "Full Moon", "Whiteout"]],
+    ["tidelotl", ["Leaf Storm", "Thunderstorm"]],
+  ] as const)
+    expect(EDITS[name].moves!.map(({ move }) => move)).toEqual(moves);
 });

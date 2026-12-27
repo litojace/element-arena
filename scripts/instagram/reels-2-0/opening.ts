@@ -40,12 +40,14 @@ const TURN = 2.5;
 
 const outlined = (size: number, edge = 0.13) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
+/** How wide our heading font sets a letter and a space, as shares of its size. */
+const WIDE = { letter: 0.53, space: 0.25 };
 /** As big as the safe zone lets `text` be, up to `most` (px). */
-const fit = (text: string, most: number) =>
-  Math.min(
-    most,
-    Math.floor((KEEP.right - KEEP.left - 40) / (text.length * 0.49)),
-  );
+const fit = (text: string, most: number) => {
+  const spaces = text.split(" ").length - 1;
+  const wide = spaces * WIDE.space + (text.length - spaces) * WIDE.letter;
+  return Math.min(most, Math.floor((KEEP.right - KEEP.left - 40) / wide));
+};
 
 /** One size for every row: the longest one's. */
 const fitAll = (rows: string[], most: number) =>

@@ -2,6 +2,7 @@
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
 import { CRAGMUFF_REEL } from "./cragmuff-reel";
+import { ultimatesCast } from "./named-moves";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
 
@@ -22,6 +23,7 @@ export const CRAGMUFF_EDITS: Record<string, Reel> = {
       { text: "Hide behind a pillar.", on: [0, 0], stays: 2.2 },
       { text: "Dizzy? Hit it!", on: [0, 0], after: 2.5, stays: 1.3 },
     ],
+    moves: ultimatesCast(CRAGMUFF_REEL[FILM], { shot: 0, from: 0 }),
     end: { colour: token("--mode-raids"), seconds: 2.2 },
   },
 };

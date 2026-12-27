@@ -4,7 +4,7 @@
  * sand and wood, so none is on a court of either.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Fight } from "./scripted";
+import { openedEarly, type Fight } from "./scripted";
 
 const RICOCHET = 0;
 const SHELL_UP = 1;
@@ -16,13 +16,14 @@ const FOCUS_SHOT = 1;
 export const TERRADON_FIGHTS: Record<string, Fight> = {
   // It dozes. Two hit it, one after the other; it wakes as a mountain, stands
   // there a moment and walks through all three.
-  "terradon-wake": {
+  "terradon-wake": openedEarly(2.4, {
     on: { arena: "frostbite-lake" },
     seconds: 4.8,
     warm: 40,
     blow: 2.15,
     path: [
-      [0, 300, 335, 450],
+      [-0.4, 300, 314, 290],
+      [0.15, 300, 335, 450],
       [2.45, 300, 335, 450],
       [3.4, 310, 518, 560],
     ],
@@ -30,8 +31,11 @@ export const TERRADON_FIGHTS: Record<string, Fight> = {
       {
         name: "tofu_tank",
         champion: "terradon",
-        starts: [300, 290],
+        starts: [252, 290],
         acts: [
+          // Under the opening it comes in, and shows its back and its flower.
+          { at: -2.4, run: [300, 290] },
+          { at: -1.8, look: [300, 100] },
           { at: -1, look: [300, 700] },
           { at: 1.95, cast: ULT_SLOT, aim: [300, 700] },
           { at: 2.6, run: [285, 380] },
@@ -71,7 +75,7 @@ export const TERRADON_FIGHTS: Record<string, Fight> = {
         acts: [{ at: 2, run: [300, 555] }],
       },
     ],
-  },
+  }),
   // Three keep their distance from the slowest one there is and take turns. It
   // stands there unmoved. Then its shell goes through two of them, off a wall,
   // and through the third.

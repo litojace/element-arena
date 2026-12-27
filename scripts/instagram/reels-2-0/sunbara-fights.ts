@@ -4,7 +4,7 @@
  * whoever crowds it, sunlight for one who then wins the fight.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Fight } from "./scripted";
+import { openedEarly, type Fight } from "./scripted";
 
 /** Slots of the moves cast here (characters.ts). */
 const WARM_SPRING = 1;
@@ -16,19 +16,25 @@ export const SUNBARA_FIGHTS: Record<string, Fight> = {
   // It dozes in the snow. A hurt friend runs in with a hunter behind it. A
   // spring opens there; the friend gets its breath back, turns round and
   // pounds the hunter.
-  "sunbara-spa": {
+  "sunbara-spa": openedEarly(2.4, {
     on: { arena: "frostbite-lake" },
     seconds: 5,
     warm: 40,
     blow: 1.85,
-    path: [[0, 290, 388, 505]],
+    path: [
+      [-0.4, 290, 314, 290],
+      [0.15, 290, 388, 505],
+    ],
     actors: [
       {
         name: "biscuit",
         champion: "sunbara",
-        starts: [290, 300],
+        starts: [242, 300],
         acts: [
-          { at: -1, look: [290, 700] },
+          // Under the opening it strolls in and hops for us.
+          { at: -2.4, run: [290, 300] },
+          { at: -1.9, look: [290, 700] },
+          { at: -1.3, jump: true },
           { at: 1.45, cast: WARM_SPRING, aim: [290, 425] },
           { at: 2.1, look: [290, 700] },
         ],
@@ -59,7 +65,7 @@ export const SUNBARA_FIGHTS: Record<string, Fight> = {
         ],
       },
     ],
-  },
+  }),
   // It dozes. Three creep up and each gets a hit in. Good morning.
   // The picture is wide before the light comes, or it would hide how far they
   // are thrown.

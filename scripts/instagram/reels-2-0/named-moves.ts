@@ -4,6 +4,7 @@
  */
 import {
   CHARACTERS,
+  ULT_SLOT,
   type CharacterId,
 } from "../../../packages/shared/src/index";
 import type { Scene } from "./scene";
@@ -17,8 +18,9 @@ export type NamedMove = {
   stays: number;
 };
 
-/** A name stays till a moment after its blow, and long enough to be read twice. */
-const NAMED = { afterBlow: 0.75, least: 1.5 };
+/** A name stays till a moment after its blow, and long enough to learn it by, if
+ * its shot does (overlays.ts). */
+const NAMED = { afterBlow: 0.75, least: 2 };
 
 /** The moves one seat casts in a shot, which starts `from` seconds into its film. */
 export function movesCast(
@@ -39,4 +41,18 @@ export function movesCast(
       },
     ];
   });
+}
+
+/** The ultimates of everybody in a boss fight, in order. */
+export function ultimatesCast(
+  scene: Scene,
+  at: { shot: number; from: number },
+): NamedMove[] {
+  const { fighters } = scene.battle;
+  return fighters
+    .flatMap(([, champion], seat) => {
+      const { name } = CHARACTERS[champion as CharacterId].skills[ULT_SLOT];
+      return movesCast(scene, seat, at).filter(({ move }) => move === name);
+    })
+    .sort((a, b) => a.after - b.after);
 }

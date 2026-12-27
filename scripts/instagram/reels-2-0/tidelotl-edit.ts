@@ -1,6 +1,7 @@
 /** The Tidelotl fight (tidelotl-reel.ts) whole, with its words and song. */
 import { token } from "../../tiktok/tokens";
 import { songFrom } from "./beats";
+import { ultimatesCast } from "./named-moves";
 import { FPS } from "./plan";
 import { PLAY_FREE, type Reel } from "./reel";
 import { TIDELOTL_REEL } from "./tidelotl-reel";
@@ -23,6 +24,7 @@ export const TIDELOTL_EDITS: Record<string, Reel> = {
       { text: "Lead it to the sand!", on: [0, 0], after: 2.9, stays: 2.2 },
       { text: "Stuck! Get it!", on: [0, 0], after: 5.8, stays: 1.7 },
     ],
+    moves: ultimatesCast(TIDELOTL_REEL[FILM], { shot: 0, from: 0 }),
     end: { colour: token("--mode-raids"), seconds: 2.2 },
   },
 };

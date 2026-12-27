@@ -59,12 +59,12 @@ const bare = (size: number) =>
 
 /** A named move: its icon on the game's round button (`.touch-buttons`, an ink
  * rim and a hard drop), its name beside it, a word a line. */
-const MOVE = { icon: 110, rim: 6, name: 52 };
+const MOVE = { icon: 145, rim: 7, name: 68 };
 export function movePage(move: string) {
   const { icon, rim, name } = MOVE;
   return shell(
     `<style>.icon svg { display: block; width: 100%; height: 100%; border-radius: 50%; }</style>${skillArtDefs()}
-     <div data-keep="${move}" style="position:absolute;left:${KEEP.left}px;top:${KEEP.top + 20}px;padding:${rim}px;display:flex;align-items:center;gap:26px">
+     <div data-keep="${move}" style="position:absolute;left:${KEEP.left}px;top:${KEEP.top + 20}px;padding:${rim}px;display:flex;align-items:center;gap:30px">
        <div class="icon" style="width:${icon}px;height:${icon}px;flex:none;border-radius:50%;box-shadow:0 0 0 ${rim}px ${INK}, 8px 10px 0 ${rim}px ${INK}59">${abilityIcon(move)}</div>
        <div class="words" style="${bare(name)};line-height:1.16">${move.replace(" ", "<br>")}</div>
      </div>`,

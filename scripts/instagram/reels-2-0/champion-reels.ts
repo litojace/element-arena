@@ -109,12 +109,13 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     champion: "terradon",
     song: "pvp-alt",
     bar: 32,
+    says: ["Earth. Slow to wake.", "Hits like a landslide."],
     moves: [
       {
         film: "terradon-wake",
         lead: 5,
         after: 6,
-        line: { text: "Meet Terradon. Do not wake.", stays: 2 },
+        line: { text: "Do not wake.", stays: 2 },
       },
       {
         film: "terradon-bank",
@@ -134,12 +135,13 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     champion: "sunbara",
     song: "pvp",
     bar: 72,
+    says: ["Light. Naps in the sun,", "then heals the team."],
     moves: [
       {
         film: "sunbara-spa",
         lead: 4,
         after: 6,
-        line: { text: "Meet Sunbara. Spa time!", stays: 1.8 },
+        line: { text: "Spa time!", stays: 1.8 },
       },
       {
         film: "sunbara-morning",
