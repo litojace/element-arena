@@ -1,6 +1,7 @@
 /** Every story comic, by id (each chapter's data in chapters/). */
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
+import { withSounds } from "./soundscapes";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
 import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
 import { CHAPTER_1_PLAN_B } from "./chapters/chapter-1-plan-b";
@@ -33,7 +34,7 @@ import { CHAPTER_2_PRACTICE } from "./chapters/chapter-2-practice";
 import { CHAPTER_2_IDOL } from "./chapters/chapter-2-idol";
 import { CHAPTER_2_ENDING } from "./chapters/chapter-2-ending";
 
-export const COMICS: readonly Comic[] = [
+const CHAPTERS: readonly Comic[] = [
   CHAPTER_1_OPENING,
   CHAPTER_1_PLAN_A,
   CHAPTER_1_PLAN_B,
@@ -66,6 +67,9 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_2_IDOL,
   CHAPTER_2_ENDING,
 ];
+
+/** Each with its sheet of sounds in it (soundscapes/). */
+export const COMICS: readonly Comic[] = CHAPTERS.map(withSounds);
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);
 

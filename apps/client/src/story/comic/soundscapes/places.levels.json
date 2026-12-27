@@ -1,0 +1,152 @@
+{
+  "vale-day": {
+    "phone": -47.9,
+    "phoneMost": -40.1,
+    "full": -48.6,
+    "peak": -30.2
+  },
+  "village-asleep": {
+    "phone": -50.5,
+    "phoneMost": -47.7,
+    "full": -52.4,
+    "peak": -34.2
+  },
+  "vale-evening": {
+    "phone": -49.3,
+    "phoneMost": -46.6,
+    "full": -51.3,
+    "peak": -35.1
+  },
+  "vale-night": {
+    "phone": -46.3,
+    "phoneMost": -40.6,
+    "full": -48.6,
+    "peak": -31.4
+  },
+  "under-the-vale": {
+    "phone": -51.1,
+    "phoneMost": -42.9,
+    "full": -51.1,
+    "peak": -33
+  },
+  "high-stone": {
+    "phone": -47.7,
+    "phoneMost": -40.1,
+    "full": -47.9,
+    "peak": -29.4
+  },
+  "among-columns": {
+    "phone": -50,
+    "phoneMost": -42.5,
+    "full": -50.2,
+    "peak": -33.1
+  },
+  "canyon": {
+    "phone": -49.5,
+    "phoneMost": -41.8,
+    "full": -49.6,
+    "peak": -32.3
+  },
+  "camp": {
+    "phone": -49.7,
+    "phoneMost": -42.9,
+    "full": -50.3,
+    "peak": -33.5
+  },
+  "coliseum-day": {
+    "phone": -49.9,
+    "phoneMost": -42.2,
+    "full": -50.1,
+    "peak": -32.7
+  },
+  "coliseum-evening": {
+    "phone": -50.9,
+    "phoneMost": -44.5,
+    "full": -51.9,
+    "peak": -35.5
+  },
+  "coliseum-night": {
+    "phone": -48.1,
+    "phoneMost": -42.7,
+    "full": -50,
+    "peak": -33.1
+  },
+  "coliseum-full": {
+    "phone": -45.7,
+    "phoneMost": -41.9,
+    "full": -48.1,
+    "peak": -37
+  },
+  "shore-tide-out": {
+    "phone": -50.8,
+    "phoneMost": -43.1,
+    "full": -51.8,
+    "peak": -35.4
+  },
+  "shore-tide-in": {
+    "phone": -45.7,
+    "phoneMost": -37.2,
+    "full": -47.4,
+    "peak": -29.7
+  },
+  "reeds": {
+    "phone": -49.7,
+    "phoneMost": -45.3,
+    "full": -51.1,
+    "peak": -34.3
+  },
+  "sea-temple": {
+    "phone": -47.2,
+    "phoneMost": -41.3,
+    "full": -48.8,
+    "peak": -33.1
+  },
+  "under-water": {
+    "phone": -50.7,
+    "phoneMost": -40.7,
+    "full": -52.4,
+    "peak": -34
+  },
+  "harbor-evening": {
+    "phone": -46.4,
+    "phoneMost": -39.1,
+    "full": -48,
+    "peak": -30.2
+  },
+  "sea-night": {
+    "phone": -47.9,
+    "phoneMost": -40.3,
+    "full": -49.8,
+    "peak": -31.2
+  },
+  "gardens-night": {
+    "phone": -48.9,
+    "phoneMost": -46.1,
+    "full": -51,
+    "peak": -34.5
+  },
+  "gardens-landing": {
+    "phone": -46.8,
+    "phoneMost": -42,
+    "full": -48.8,
+    "peak": -33.1
+  },
+  "teahouse": {
+    "phone": -48.3,
+    "phoneMost": -37.5,
+    "full": -50.8,
+    "peak": -23.6
+  },
+  "workshop": {
+    "phone": -49.6,
+    "phoneMost": -46.6,
+    "full": -51.6,
+    "peak": -38.4
+  },
+  "lantern-yard": {
+    "phone": -51.2,
+    "phoneMost": -48.4,
+    "full": -53.1,
+    "peak": -39.2
+  }
+}

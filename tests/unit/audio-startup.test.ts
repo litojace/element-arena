@@ -17,6 +17,10 @@ import {
   withRecordings,
 } from "../../apps/client/src/story/comic/comic-cues";
 import {
+  comicBeds,
+  strayRecordings,
+} from "../../apps/client/src/story/comic/comic-recordings";
+import {
   comicCall,
   type ComicAudio,
 } from "../../apps/client/src/story/comic/comic-sounds";
@@ -511,12 +515,26 @@ it("loads a comic's own recordings before it opens, and no other", async () => {
   audio.start();
   await flush();
   const comic = COMICS[0]!;
-  const own = comicRecordings(comic);
+  // (Its cues', and what its places have behind them.)
+  const own = [
+    ...new Set([
+      ...comicRecordings(comic),
+      ...strayRecordings(comic),
+      ...comicBeds(comic),
+    ]),
+  ];
+  expect(own).toContain("story-bed-meadow");
   expect(audio.soundsPrepared(own)).toBe(false);
   await withRecordings(comic, audio, async () => {});
   expect(audio.soundsPrepared(own)).toBe(true);
   expect(audio.sounds.decoded().sort()).toEqual([...own].sort());
   expect(fetched).toHaveLength(own.length);
+  // A comic that closed lets its long ones go, and asks again next time.
+  audio.releaseSounds(comicBeds(comic));
+  expect(audio.sounds.decoded()).not.toContain("story-bed-meadow");
+  expect(audio.sounds.decoded()).toContain("story-turn");
+  await withRecordings(comic, audio, async () => {});
+  expect(audio.sounds.decoded()).toContain("story-bed-meadow");
 });
 it.each(COMICS.map((comic) => [comic.id, comic] as const))(
   "%s asks for every recording its panels play",
