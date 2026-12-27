@@ -73,7 +73,11 @@ const FIGHTS: Record<string, Fight> = {
   ...SUNBARA_FIGHTS,
 };
 
-/** By film. */
+/** By film. Each is about what its champion does, and it stands under the
+ * Reel's words: the numbers are the others'. */
 export const CHAMPION_FIGHTS: Record<string, Scene> = Object.fromEntries(
-  Object.entries(FIGHTS).map(([film, fight]) => [film, scripted(fight)]),
+  Object.entries(FIGHTS).map(([film, fight]) => [
+    film,
+    { ...scripted(fight), numbers: "but-lead" as const },
+  ]),
 );

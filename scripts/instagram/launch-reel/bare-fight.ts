@@ -3,13 +3,31 @@
  * away what a player reads and a viewer can't, and leave each fighter one soft
  * shadow under its feet.
  */
+import { SEATS } from "../../app-store/preview/battle-sim";
 import type { Patches } from "../../app-store/preview/battles";
 
 /** The numbers that a hit or a healing floats up (battle-numbers.ts). */
 const NUMBER = String.raw`/^[−+][\d.,]+$/`;
 
-/** `numbers`: a hit still tells what it took, and a healing what it gave. */
-export const bareFight = (numbers = false): Patches => ({
+/**
+ * Whose hits still tell what they took: everybody's, or all but the first
+ * seat's, who stands under the film's own words. A healing always tells.
+ */
+export type Numbers = "all" | "but-lead";
+
+/** The fight without words, and without numbers unless `numbers` asks for them. */
+export const bareFight = (numbers?: Numbers): Patches => ({
+  ...(numbers === "but-lead"
+    ? {
+        "battle/scene-events.ts": [
+          [
+            "const number = battleNumber(event);",
+            `const number = event.kind === "hit" && event.target === "${SEATS[0]}" ? null : battleNumber(event);`,
+            "the number of a hit",
+          ],
+        ],
+      }
+    : {}),
   "battle-text.ts": [
     [
       "  if (!metrics) {",

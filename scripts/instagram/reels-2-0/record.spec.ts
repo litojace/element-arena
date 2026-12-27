@@ -37,7 +37,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       out: OUT,
       bare: true,
       // A stranger sees who is winning.
-      numbers: true,
+      numbers: scene.numbers ?? "all",
       // They would lie on the Reel's own words.
       ultNames: false,
     });
