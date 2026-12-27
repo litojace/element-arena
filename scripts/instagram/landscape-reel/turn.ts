@@ -6,7 +6,7 @@
 import { FPS, LAID, MATCH, UPRIGHT, WIDE } from "./plan";
 
 /** The words are read by `holds`; the turn is done at `done` (s). */
-export const TURN = { holds: 2.7, done: 3.9 };
+export const TURN = { holds: 2.7, done: 4.1 };
 export const OPENING_FRAMES = Math.round(TURN.done * FPS) + 1;
 
 /** The window in the upright file. */
@@ -48,9 +48,13 @@ const phoneAt = (t: number) => {
   return -LAID * (first - back + second);
 };
 
+/** How far the turn is at a film's frame: 0 upright, 1 on its side. */
+export const turnedBy = (frame: number) =>
+  ease((frame / FPS - TURN.holds) / (TURN.done - TURN.holds));
+
 export function openingAt(frame: number): Opening {
   const t = frame / FPS;
-  const out = ease((t - TURN.holds) / (TURN.done - TURN.holds));
+  const out = turnedBy(frame);
   const at = (from: number, to: number) => from + (to - from) * out;
   const width = at(WINDOW.width, WIDE.width);
   const height = at(WINDOW.height, WIDE.height);

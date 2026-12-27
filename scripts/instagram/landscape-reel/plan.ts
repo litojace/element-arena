@@ -70,7 +70,7 @@ export const TAKE = {
 };
 
 /** How long the winner stands there after the last blow (s). */
-export const AFTER = 1.6;
+export const AFTER = 2;
 
 /** The filmed page, in points: an iPad's shape, small enough that the names
  * and numbers over the fighters read on a phone. */
@@ -81,4 +81,4 @@ export const PAGE = {
   scale: SCALE,
 };
 /** The end card (s). */
-export const END_SECONDS = 1.6;
+export const END_SECONDS = 1.8;

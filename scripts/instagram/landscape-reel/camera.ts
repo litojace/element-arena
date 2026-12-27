@@ -5,7 +5,9 @@
  */
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { direct, type Shot } from "../../app-store/preview/director";
+import { WARM_UP } from "../reels-2-0/scene";
 import { COVERED, MATCH, WIDE, turned } from "./plan";
+import { turnedBy } from "./turn";
 
 /** World units high the whole picture may show, closest and widest. */
 const VIEW = { closest: 600, widest: 1100 };
@@ -19,8 +21,8 @@ const FREE = {
   top: (buttons.y + buttons.height) / MATCH.height,
 };
 
-/** Each frame's camera; `z` counts from the widest view. */
-export function track(where: Spot[][]): Shot[] {
+/** Each frame's camera on everybody in `where`. */
+function framed(where: Spot[][]): Shot[] {
   const whole = {
     width: (VIEW.widest * MATCH.width) / MATCH.height,
     height: VIEW.widest,
@@ -40,5 +42,20 @@ export function track(where: Spot[][]): Shot[] {
     y: y - (whole.height * FREE.top) / 2 / z,
     z,
   }));
+}
+
+/**
+ * The film's camera: near the seats it `opensOn` while the window stands
+ * upright, then out to all four in one move with the picture's turn.
+ */
+export function track(where: Spot[][], opensOn: number[]): Shot[] {
+  const all = framed(where);
+  const few = framed(where.map((now) => opensOn.map((seat) => now[seat])));
+  return all.map((shot, i) => {
+    const k = turnedBy(i - WARM_UP);
+    const mix = (key: keyof Shot) =>
+      few[i][key] + (shot[key] - few[i][key]) * k;
+    return { x: mix("x"), y: mix("y"), z: mix("z") };
+  });
 }
 export const WIDEST = VIEW.widest;

@@ -30,7 +30,7 @@ import {
   UPRIGHT,
   WIDE,
 } from "./plan";
-import { LINE } from "./takes";
+import { TAKES } from "./takes";
 import { OPENING_FRAMES, RIM, drawOpening, openingAt } from "./turn";
 
 const [take, what] = process.argv.slice(2);
@@ -132,7 +132,7 @@ try {
   } else if (what === "opening") {
     const log = matchLog(take);
     // The stage in its window is checked as the wide page.
-    const opening = openingPage(log, LINE);
+    const opening = openingPage(log, TAKES[take].line);
     await showChecked(
       page,
       html,

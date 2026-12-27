@@ -17,6 +17,7 @@ import { LOADS, dealAgain, stopClockAfter } from "../reels-2-0/repeatable";
 import { WARM_UP } from "../reels-2-0/scene";
 import { WIDEST, track } from "./camera";
 import { OUT, PAGE } from "./plan";
+import { TAKES } from "./takes";
 
 const take = process.env.TAKE ?? "";
 const [part, parts] = (process.env.PART ?? "1/1").split("/").map(Number);
@@ -33,7 +34,10 @@ test(`film ${take} ${part}/${parts}`, async ({ browser }) => {
     await stopClockAfter(page, LOADS);
     await dealAgain(page, 1);
     const own = (await cameraView(page)).height / WIDEST;
-    const camera = track(where).map((s) => ({ ...s, z: s.z * own }));
+    const camera = track(where, TAKES[take].opensOn).map((s) => ({
+      ...s,
+      z: s.z * own,
+    }));
     const frames = where.length - WARM_UP;
     const [from, to] = [part - 1, part].map((k) =>
       Math.round((k * frames) / parts),
