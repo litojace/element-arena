@@ -17,7 +17,7 @@ const lines: Lines<typeof storyC1> = {
   "story.name.c1-s2": "Cái Mông Bất Bại",
   "story.ch1.opening.place": "Thung Lũng Len Đá.",
   "story.ch1.opening.came":
-    "Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Có đem theo đồ ăn vặt.",
+    "Bạn đang tới Đấu Trường, sân đấu lớn nhất Thung Lũng. Còn đem theo cả đồ ăn vặt.",
   "story.ch1.opening.blocked":
     "Nhưng có một tảng đá chắn ngang đường. Mà tảng đá đó đang ngáy.",
   "story.ch1.opening.newOnes":
@@ -25,15 +25,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.opening.premise":
     "Ai cũng có một nốt nhạc trong người. Đứng ngoài thì không nghe được đâu.",
   "story.ch1.opening.premiseBump":
-    "Nên mình mới giao lưu. Đụng tui đi, tui sẽ nghe được nốt của bạn. Không đau đâu.",
-  "story.ch1.opening.bringIt": "Vào đi!",
+    "Nên mới giao lưu đó. Cứ đụng tui đi, tui sẽ nghe ra nốt của bạn. Không đau đâu.",
+  "story.ch1.opening.bringIt": "Chơi luôn!",
   "story.ch1.opening.rockOkay": "…Tảng đá kia có sao không?",
   "story.ch1.opening.itsFine":
     "Cụ Terradon đó. Cụ khỏe lắm. Khỏe suốt hai trăm năm nay rồi.",
 
   // Plan A, before stage 2.
   "story.ch1.planA.title": "Kế Hoạch A",
-  "story.ch1.planA.thatsYours": "Đó, nghe chưa! Nốt của bạn đó. Tui thích nha.",
+  "story.ch1.planA.thatsYours":
+    "A, nghe được rồi! Nốt của bạn đó. Tui thích nha.",
   "story.ch1.planA.feelThat":
     "Giao lưu vui ghê! Giờ đứng yên một chút. Dưới chân rung\u00a0rung, thấy không?",
   "story.ch1.planA.theHum":
@@ -42,7 +43,7 @@ const lines: Lines<typeof storyC1> = {
     "Bảy vùng, bảy nốt, bảy Thú Giữ Nốt. Vùng này giữ nốt đầu tiên: nốt ĐÔ.",
   "story.ch1.planA.itNaps": "Phải, tảng\u00a0đá hồi nãy đó. Cụ hay ngủ lắm.",
   "story.ch1.planA.theKeeper":
-    "Bác Cragmuff là Thú\u00a0Giữ\u00a0Nốt ĐÔ. Mỗi sáng bác húc\u00a0cột là núi đúng tông, làng dậy.",
+    "Bác Cragmuff giữ nốt ĐÔ. Mỗi sáng bác húc\u00a0cột là núi đúng tông, cả làng dậy.",
   "story.ch1.planA.thisWeek":
     "Mà tuần này bác không húc. Cả làng ngủ quên. Rồi đá bắt đầu lăn xuống.",
   "story.ch1.planA.wonky":
@@ -72,7 +73,7 @@ const lines: Lines<typeof storyC1> = {
     "Kế\u00a0hoạch\u00a0A đang ngon lành. Rồi cái hầm sập xuống đầu tui.",
   "story.ch1.planB.quietWay": "…Vậy mà gọi là đi khẽ đó hả?",
   "story.ch1.planB.over":
-    "Kế\u00a0hoạch\u00a0B: mình leo lên cột đá, rồi trèo qua tường.",
+    "Kế\u00a0hoạch\u00a0B: tụi\u00a0mình leo lên cột đá, rồi trèo qua tường.",
 
   // Before stage 3.
   "story.ch1.sprout.title": "Cái Mầm",
@@ -99,7 +100,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.oneNote":
     "Bé Acorn ngân nga đúng một nốt suốt ngày. Cả làng không ai biết đó là nốt gì.",
   "story.ch1.acorn.dryWell":
-    "Bé hay ngân nga xuống cái giếng cạn. Giếng chưa bao giờ đáp lại.",
+    "Bé hay ghé miệng giếng cạn ngân nga. Giếng chưa bao giờ đáp lại.",
   "story.ch1.acorn.card":
     "Tụi nhỏ làm thiệp chúc bác Cragmuff mau khỏe. Ai cũng nhớ tiếng bác húc cột.",
   "story.ch1.acorn.deliver": "Nhưng chưa ai dám mang đi đưa.",
@@ -109,16 +110,16 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.acorn.forThem":
     "Nhờ bạn đưa giùm tụi nhỏ. Đưa tận móng bác Cragmuff nha.",
   "story.ch1.rule.stop":
-    "Dừng lại! Hẻm núi này chuyên nuốt mấy đứa ra vẻ ta đây. Cấm vào một mình.",
+    "Dừng lại! Hẻm núi này chuyên nuốt mấy đứa thích thể hiện. Cấm vào một mình.",
   "story.ch1.rule.show":
-    "Tìm một bạn đánh cặp cho tôi xem thử. Phối hợp được thì tôi cho qua.",
+    "Tìm người đánh cặp rồi cho tôi xem thử. Phối hợp ổn thì tôi cho qua.",
   "story.ch1.rule.imHere": "Cụ tới rồi. Cụ đi từ hôm qua đó. …Có lỡ gì không?",
 
   // After stage 4.
   "story.ch1.coach.title": "Chuyện Về Echo",
   "story.ch1.coach.notMonsters": "Echo hả? Không phải quái vật đâu.",
   "story.ch1.coach.spire":
-    "Trận giao lưu nào cũng vang tới ngọn Spire đằng kia. Có trận vang mãi.",
+    "Trận giao lưu nào cũng làm tháp\u00a0Spire đằng kia ngân vang. Có trận vang mãi.",
   "story.ch1.coach.stillGoing":
     "Echo là vậy đó: một trận thật hay của ai đó, tới giờ vẫn còn vang.",
 
@@ -151,7 +152,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.askWhy.threePlans":
     "Ba kế hoạch rồi đó! Làm sao mới vào gặp được bác Cragmuff đây?",
   "story.ch1.askWhy.ask":
-    "Con cứ hỏi làm sao để vào. Vậy có ai hỏi vì sao Cragmuff ở mãi trong đó chưa?",
+    "Con cứ hỏi làm sao để vào. Thử hỏi vì sao Cragmuff không chịu ra đi.",
   "story.ch1.askWhy.stubborn": "…Tại bác ấy lì?",
   "story.ch1.askWhy.holding": "Vì Cragmuff đang đỡ một thứ gì đó.",
   "story.ch1.askWhy.onceBefore":
@@ -193,7 +194,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodWhile.doesntAsk": "Núi thì không nhờ ai.",
   "story.ch1.goodWhile.meNeither": "…Ừm. Tui cũng vậy.",
   "story.ch1.goodWhile.thenDont":
-    "Thì khỏi nhờ. Cụ với tụi nhỏ ngồi chơi thôi mà. Ngồi ngay chỗ đang rung.",
+    "Thì khỏi nhờ. Tôi với tụi nhỏ ngồi chơi thôi mà. Ngồi ngay chỗ đang rung.",
   "story.ch1.goodWhile.while":
     "Cả nhóm ngồi im thật lâu. Không ai nói gì, mà ai cũng thấy nhẹ lòng.",
   "story.ch1.goodWhile.horns": "…Trong thiệp, tụi nhỏ vẽ sừng ta bé quá.",
@@ -218,11 +219,12 @@ const lines: Lines<typeof storyC1> = {
     "Cragmuff nói một trận thôi. Vậy mà cả làng ra giao lưu nguyên ngày.",
   "story.ch1.oneNight.slipped":
     "Tới giờ đi ngủ, Tiếng Ngân lại lệch. Cả ngọn núi rung lên.",
-  "story.ch1.oneNight.order": "Lệnh hoàng gia: không tiếp khách tới giao lưu.",
+  "story.ch1.oneNight.order": "Lệnh hoàng gia: kẻ tới giao lưu, cấm bén mảng.",
   "story.ch1.oneNight.hundredYears":
     "Giếng này cạn cả trăm năm rồi. Sao giờ lại đầy nước biển?",
   "story.ch1.oneNight.whosRoyal": "…Hoàng gia nào vậy?",
-  "story.ch1.oneNight.downAgain": "Đêm đó, bé Acorn lại ngân nga xuống giếng.",
+  "story.ch1.oneNight.downAgain":
+    "Đêm đó, bé Acorn lại ghé miệng giếng ngân nga.",
   "story.ch1.oneNight.hummedBack": "Lần này, giếng ngân nga đáp lại.",
   "story.ch1.goodbye.notOnlyOurs":
     "Bên này đá lăn, trong giếng lại có nước biển. Vậy đâu chỉ nốt ĐÔ bị lệch.",
@@ -236,7 +238,7 @@ const lines: Lines<typeof storyC1> = {
   "story.ch1.goodbye.askWhy": "Phải có người đi hỏi vì sao chứ.",
   "story.ch1.goodbye.beachTrip": "Vậy là… đi biển miễn phí hả?",
   "story.ch1.noteBack":
-    "Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng nốt. Được một rồi. Còn sáu.",
+    "Tiếng Ngân vẫn lệch. Nhưng Thú Giữ Nốt ĐÔ đã đúng tông. Được một rồi. Còn sáu.",
 
   "story.keeper.holding": "{title} · ĐANG GẮNG ĐỠ",
   "story.line.notLooking": "Cragmuff quay lưng lại với bạn, lo đỡ cả ngọn núi.",
@@ -256,7 +258,7 @@ const lines: Lines<typeof storyC1> = {
   "story.why.c1-t1":
     "Wombolder đang chào bạn. Ở đây người ta chào nhau kiểu này đó.",
   "story.why.c1-t2":
-    "Echo là bản sao màu tím của tướng. Đánh khẽ, kẻo sập hầm!",
+    "Echo là bản sao màu tím của tướng. Nhẹ tay thôi, kẻo sập hầm!",
   "story.why.c1-t3":
     "Đuổi Echo khỏi mười hai cái hố của Pangrove, rồi leo lên cột đá.",
   "story.why.c1-t4": "Cho Coach Cocoa thấy bạn biết đánh cặp.",
@@ -270,7 +272,7 @@ const lines: Lines<typeof storyC1> = {
     "Dụ Cragmuff húc vào cột đá cho đuối sức. Khi Cragmuff ngừng đánh, bước vào vòng tròn.",
   // The chapter in two lines, in the Notebook's "So far" (world/so-far.ts).
   "story.sofar.c1.one":
-    "Cragmuff từng đỡ ngọn núi một mình. Giờ đã có bạn đỡ chung.",
+    "Cragmuff từng đỡ ngọn núi một mình. Giờ đã có mọi người đỡ chung.",
   "story.sofar.c1.two":
     "Tiếng Ngân lại lệch, mà không phải tại Cragmuff. Vậy thì tại ai?",
 };
