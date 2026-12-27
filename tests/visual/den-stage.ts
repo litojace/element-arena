@@ -57,11 +57,12 @@ export const denShown = (page: Page) =>
     () => document.querySelector<HTMLElement>("#lobby-den")?.dataset.den,
   );
 
-/** The Lobby open on a screen, in a den of yours. */
+/** The Lobby open on a screen, in a den of yours; `before` it loads. */
 export async function openLobbyAt(
   browser: Browser,
   size: DenScreen,
   den: DenId = "club",
+  { before }: { before?: (page: Page) => Promise<void> } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -73,6 +74,7 @@ export async function openLobbyAt(
   await page.addInitScript((den) => {
     (window as any).__dens = { den, owned: ["cabin", "roof", "space"] };
   }, den);
+  await before?.(page);
   const errors = await openLobby(page);
   if (size.island) {
     await setInsets(page, ISLAND);
