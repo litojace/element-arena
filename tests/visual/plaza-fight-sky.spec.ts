@@ -62,13 +62,39 @@ for (const size of [
       const g = copy.getContext("2d")!;
       g.drawImage(cv, 0, 0);
       const d = g.getImageData(0, 0, cv.width, h).data;
-      let n = 0;
+      // How many, and where: the box they lie in, and the darkest columns'
+      // and rows' share of it, so a red run says what it saw.
+      let n = 0,
+        x0 = cv.width,
+        x1 = -1,
+        y0 = h,
+        y1 = -1;
       for (let i = 0; i < d.length; i += 4)
-        if (Math.max(d[i], d[i + 1], d[i + 2]) < 40) n++;
-      return n;
+        if (Math.max(d[i], d[i + 1], d[i + 2]) < 40) {
+          const x = (i / 4) % cv.width,
+            y = Math.floor(i / 4 / cv.width);
+          n++;
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+      const fight = (window as any).__plaza.fishingMode.fight;
+      return {
+        n,
+        where: n
+          ? `${n} from ${x0},${y0} to ${x1},${y1} of ${cv.width}x${cv.height} ` +
+            `(the band is ${h} tall), ${fight?.t?.toFixed(2)} s into the fight, ` +
+            `graphics ${document.querySelector(".plaza-layer")?.getAttribute("data-graphics")}, ` +
+            `pixel ratio ${devicePixelRatio}`
+          : "",
+      };
     });
     await snap(page, info, `plaza-fight-sky-${size.width}x${size.height}`);
-    expect(black, "black pixels between the sky and the hills").toBe(0);
+    expect(
+      black.n,
+      `black pixels between the sky and the hills: ${black.where}`,
+    ).toBe(0);
     expect(errors).toEqual([]);
     await context.close();
   });
