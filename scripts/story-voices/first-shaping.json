@@ -1,0 +1,106 @@
+{
+  "about": "The first demo's shaping with American voices: clip `ways`, number 1. For the film's make_takes.py.",
+  "voices": {
+    "cragmuff": {
+      "stock": "am_adam",
+      "pitch": -1,
+      "mouth": 0.9,
+      "breath": 0.12,
+      "warmth": 0.5,
+      "tremble": {
+        "hz": 23,
+        "by": 0.22
+      }
+    },
+    "wombolder": {
+      "stock": "am_eric",
+      "pitch": 3,
+      "mouth": 1.12,
+      "breath": 0.05,
+      "warmth": -1,
+      "tremble": {
+        "hz": 11,
+        "by": 0.1
+      }
+    },
+    "terradon": {
+      "stock": "am_liam",
+      "pitch": -1,
+      "mouth": 0.97,
+      "breath": 0.3,
+      "warmth": 0,
+      "tremble": {
+        "hz": 5.2,
+        "by": 0.35
+      }
+    }
+  },
+  "lines": {
+    "whyNot": {
+      "who": "wombolder",
+      "key": "story.ch1.goodWhile.whyNot",
+      "text": "Why didn't you ask for help?",
+      "parts": [
+        {
+          "say": "wˌI dˈɪdᵊnt ju ˈæsk fɔɹ hˈɛlp?",
+          "speed": 0.9,
+          "from": 0,
+          "of": 1,
+          "bend": [
+            [0, 0],
+            [0.7, 0],
+            [1, 4]
+          ]
+        }
+      ]
+    },
+    "doesntAsk": {
+      "who": "cragmuff",
+      "key": "story.ch1.goodWhile.doesntAsk",
+      "text": "A mountain doesn't ask.",
+      "parts": [
+        {
+          "say": "ɐ mˈWntᵊn dˈʌzᵊnt ˈæsk.",
+          "speed": 0.9,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "meNeither": {
+      "who": "wombolder",
+      "key": "story.ch1.goodWhile.meNeither",
+      "text": "…Yeah. Me neither.",
+      "parts": [
+        {
+          "say": "jˈɛə.",
+          "speed": 0.8,
+          "from": 0,
+          "of": 1,
+          "loud": 0.85,
+          "rest": 0.35
+        },
+        {
+          "say": "mˈi nˈiðəɹ.",
+          "speed": 0.8,
+          "from": 0,
+          "of": 1
+        }
+      ]
+    },
+    "thenDont": {
+      "who": "terradon",
+      "key": "story.ch1.goodWhile.thenDont",
+      "text": "Then don't ask. We're only sitting down. Right here, on the wobbly bit.",
+      "parts": [
+        {
+          "say": "ðˈɛn dˈOnt ˈæsk. wɪɹ ˈOnli sˈɪTɪŋ dˈWn. ɹˈIt hˈɪɹ, ˌɔn ðə wˈɑbᵊli bˈɪt.",
+          "speed": 1,
+          "from": 0,
+          "of": 2,
+          "stretch": 1.08
+        }
+      ]
+    }
+  }
+}

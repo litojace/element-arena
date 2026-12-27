@@ -71,6 +71,16 @@ def limited(sound: np.ndarray) -> np.ndarray:
     return sound / fftconvolve(need, smooth / smooth.sum(), "same")[:, None]
 
 
+def courtyard() -> np.ndarray:
+    """A few soft returns off stone walls, 26 dB under the voice in all."""
+    rng = np.random.default_rng(2)
+    walls = np.zeros(int(0.16 * RATE))
+    for at in rng.uniform(0.012, 0.15, 14):
+        walls[int(at * RATE)] = rng.choice([-1, 1]) * np.exp(-at / 0.06)
+    walls = sosfiltfilt(butter(1, 2800, fs=RATE, output="sos"), walls)
+    return walls / np.sqrt((walls**2).sum()) * 10 ** (-26 / 20)
+
+
 def held_down(speaking: np.ndarray, down: float, up: float) -> np.ndarray:
     """1 where something is to dip: from a little before a voice until a little
     after it, coming and going slowly."""
@@ -98,10 +108,10 @@ def background_layers(background: Background, speaking: np.ndarray) -> dict:
     return {name: sound * end[:, None] for name, sound in layers.items()}
 
 
-def bubble_starts(film: dict, spoken: dict) -> list[dict]:
+def bubble_starts(film: dict, pages: list[dict]) -> list[dict]:
     """When each line's words first show, and when they are gone, seconds."""
     words, fps, found = film["words"], film["fps"], []
-    for page, lines in spoken.items():
+    for page, lines in ((p["id"], p["lines"]) for p in pages):
         on = [i for i, w in enumerate(words) if w["page"] == page]
         for n, line in enumerate(lines):
             seen = [i for i in on if words[i]["shown"][n] > 0]
@@ -124,9 +134,9 @@ def main():
     length = round(len(film["words"]) / film["fps"] * RATE)
 
     voices, speaking, report = np.zeros(length), np.zeros(length), []
-    for line in bubble_starts(film, plan[plan["mode"]]):
+    for line in bubble_starts(film, plan["pages"]):
         take = softened(read_take(args.takes / f"{line['id']}.wav"))
-        take = faded(take * 10 ** ((VOICE_DB - loudness(take)) / 20))
+        take = faded(take * 10 ** ((VOICE_DB + line["db"] - loudness(take)) / 20))
         at = round((line["shows"] + plan["voiceAfter"] / 1000) * RATE)
         end = at + len(take)
         if end / RATE > line["goes"] or speaking[at:end].any():
@@ -135,6 +145,8 @@ def main():
         speaking[at:end] = 1
         report.append({**line, "voice": at / RATE, "ends": end / RATE})
 
+    # One place for everybody: the same faint walls behind every voice.
+    voices += fftconvolve(voices, courtyard())[:length]
     held = held_down(speaking, DIP_IN, DIP_OUT)
 
     under = np.zeros(length)
