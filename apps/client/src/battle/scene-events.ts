@@ -339,7 +339,7 @@ export function effect(
   if (event.kind === "hit" && event.target) this.feelHit(event);
   this.surfaceEffect(event);
   if (event.kind === "hit") {
-    const body = strikes(event) ? struckBody(this, event) : undefined,
+    const body = strikes(event) ? struckBody(this.places, event) : undefined,
       { x, y } = body?.() ?? event;
     kit.playHit(
       this,

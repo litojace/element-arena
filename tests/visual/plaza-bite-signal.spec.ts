@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 import { openPlaza } from "./helpers";
 
@@ -11,7 +11,6 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
     ({ x, y }) => {
       const w = window as any;
       w.__plazaBiteAfter = 600_000;
-      w.__plazaBiteHold = true;
       w.__plazaPosition(x, y);
       w.__plaza.setTod(0.02);
     },
@@ -19,36 +18,37 @@ test("the bite's sign is as white by night as by day", async ({ page }) => {
   );
   await page.locator("#pz-interact").click();
   await page.locator("#pz-fish-act").click({ force: true });
-  const waiting = await whitest(page, "wait");
-  expect(await whitest(page, "bite")).toBeGreaterThan(waiting + 300);
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__plaza.fishingMode.phase))
+    .toBe("wait");
+  // Every frame is read, from the bite itself on: a slow runner draws a
+  // frame a second, so the sign can be up for one frame. The test sends the
+  // server's note of the bite: the harness's server shares the page's
+  // thread, and one held up for 1.5 s lets the fish bite and swim off in one
+  // go, before a frame is drawn ("idle" on CI, 27 Dec).
+  const { waiting, biting } = await page.evaluate(async (FRAMES) => {
+    const w = window as any,
+      cv = document.getElementById("pz-cv") as HTMLCanvasElement,
+      /** Pure white pixels in the Plaza's picture, a frame on. */
+      white = async () => {
+        await new Promise(requestAnimationFrame);
+        const d = cv
+          .getContext("2d")!
+          .getImageData(0, 0, cv.width, cv.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4)
+          if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
+        return n;
+      },
+      /** The most of them in any of the next frames. */
+      most = async () => {
+        let n = 0;
+        for (let i = 0; i < FRAMES; i++) n = Math.max(n, await white());
+        return n;
+      };
+    const waiting = await most();
+    w.__sock.fire("plaza-fish", { state: "bite" });
+    return { waiting, biting: await most() };
+  }, 3);
+  expect(biting).toBeGreaterThan(waiting + 300);
 });
-
-/**
- * The most pure white pixels in the Plaza's picture over the first frames of
- * `phase`; "bite" makes the fish bite. Counted in frames from the bite itself,
- * in one step: the sign stands for the bite's window (PLAZA_FISHING.windowMs),
- * and a slow runner that asked for the phase first came to look when it was
- * gone (0 white pixels on CI, 27 Dec).
- */
-const whitest = (page: Page, phase: "wait" | "bite") =>
-  page.evaluate(async (phase) => {
-    const w = window as any;
-    const cv = [...document.querySelectorAll("canvas")].sort(
-      (a, b) => b.width * b.height - a.width * a.height,
-    )[0];
-    if (phase === "bite") w.__plazaBiteNow();
-    let most = 0;
-    for (let frames = 0; frames < 8;) {
-      await new Promise(requestAnimationFrame);
-      if (w.__plaza.fishingMode.phase !== phase) continue;
-      frames++;
-      const d = cv
-        .getContext("2d")!
-        .getImageData(0, 0, cv.width, cv.height).data;
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4)
-        if (d[i] > 250 && d[i + 1] > 250 && d[i + 2] > 250) n++;
-      most = Math.max(most, n);
-    }
-    return most;
-  }, phase);
