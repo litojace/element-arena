@@ -19,7 +19,7 @@ function placedAt(t: number): Placed[] {
     dark
       ? {
           id: "voltkit",
-          x: 652,
+          x: 702,
           y: RAFTER.foot + 1,
           depth: 578,
           hangs: true,

@@ -132,7 +132,8 @@ export const FIRST_KNOCK: SceneScript = {
     {
       at: BEATS.toCeiling,
       until: BEATS.toCeiling + 1.1,
-      view: { x: 632, y: 178, zoom: 3.25 },
+      // Close, with the rafter as the top of the picture: no ceiling shows.
+      view: { x: 712, y: 216, zoom: 4.2 },
     },
     {
       at: BEATS.toTable,
