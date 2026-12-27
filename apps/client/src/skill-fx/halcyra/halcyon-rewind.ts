@@ -3,7 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { PLUME, feather, flutter, plume } from "../../fx-bits/feather";
 import { fxFor } from "../../fx-engine";
 import { TAU, ease, type Shot } from "../../fx-kits";
-import { onRing, type Pt } from "../../ultimate-fx/solids";
+import { onDisc, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { loose } from "./nib";
 
@@ -27,7 +27,7 @@ function dial(scene: Phaser.Scene, at: Pt, color: number, t: number) {
     // The long hand goes once round, backwards, and slows at the top.
     turned = fx.reduced ? 0 : smoothstep(0.06, 0.66, t),
     top = -Math.PI / 2,
-    spot = (r: number, a: number) => onRing(at.x, at.y, r, a);
+    spot = (r: number, a: number) => onDisc(at.x, at.y, r, a);
   g.fillStyle(PLUME.ink, 0.2 * shown * (1 - 0.7 * turned)).fillEllipse(
     at.x,
     at.y,

@@ -57,8 +57,18 @@ export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
   "storm-twins": 13,
   gloomshade: 12,
 };
-/** Of two pictures at one depth, the later lies on top: this much, each. */
-const LATER = 1e-9;
+/**
+ * Of two pictures at one depth, the later lies on top: this much, each. All of
+ * a frame's together stay within 1e-9, how far apart the engine lays the rows
+ * just past a block's front edge (fx.standDepth), so a nearer row stays on top.
+ */
+const LATER = 1e-12;
+/**
+ * What is not `under` lies this far over what is: more steps than a frame has
+ * pictures. What is under never steps back instead: just past a front edge it
+ * is only a hair over the block, which would hide it.
+ */
+const OVER_UNDER = 500 * LATER;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
 /** How far down the screen the words under the boss's bar reach, of its height. */
@@ -110,6 +120,11 @@ export class Stage {
   readonly show: number = 1;
   /** Where a part of the boss's own body is drawn: it may fade less (kit/calm.ts). */
   body: Stage = this;
+  /**
+   * The floor's own layer, as it is on a still stage too: a mark is kept as a
+   * drawing, which a pen that draws fainter can't lay (kit/floor-mark.ts).
+   */
+  readonly marks: Fx["ground"];
   /** How many pictures it has put up this frame (shared with its still ones). */
   private readonly placed = { count: 0 };
   constructor(
@@ -128,6 +143,7 @@ export class Stage {
     readonly low: boolean,
     private readonly at: Phaser.GameObjects.Components.TransformMatrix,
   ) {
+    this.marks = fx.ground;
     this.raiders = state.players.filter((p) => p.hp > 0 && !p.raidBoss);
   }
   /**
@@ -222,6 +238,18 @@ export class Stage {
     draw(layer);
     layer.restore();
   }
+  /** The depth of what stands at `y`, by whether that is behind the boss. */
+  depthOf(y: number) {
+    const stands = this.fx.standDepth(y);
+    return y < this.boss.y
+      ? Math.min(stands, this.behindBoss())
+      : // Over what the boss paints on its floor; its body sorts by its feet.
+        Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK);
+  }
+  /** The raiders on their feet: none is lost behind what is drawn. */
+  get people(): Iterable<{ x: number; y: number }> {
+    return this.raiders;
+  }
   /** Stands a picture's ground point on (x, y), `up` px off the floor. */
   put(name: string, x: number, y: number, up: number, o: Put = {}) {
     const { texture, cell, across, down } = pictureOf(this.sheet, name),
@@ -229,15 +257,14 @@ export class Stage {
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
-    const stands = this.fx.standDepth(y) - (o.under ? TICK : 0),
+    const stands = this.fx.standDepth(y),
       depth =
         o.depth ??
         (o.body === "over"
           ? Math.max(stands, this.beforeBoss())
-          : o.body === "behind" || y < this.boss.y
+          : o.body === "behind"
             ? Math.min(stands, this.behindBoss())
-            : // Over what the boss paints on its floor; its body sorts by its feet.
-              Math.max(stands, this.fx.depthAt(this.bodyGround) + TICK));
+            : this.depthOf(y));
     const seen = o.clear
       ? 1
       : solidity(
@@ -264,7 +291,7 @@ export class Stage {
       alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,
       // The scene sorts equal depths by how they last lay, not by this order.
-      depth: depth + LATER * ++this.placed.count,
+      depth: depth + (o.under ? 0 : OVER_UNDER) + LATER * ++this.placed.count,
     });
   }
 }

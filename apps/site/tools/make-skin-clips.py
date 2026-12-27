@@ -8,8 +8,8 @@ effects").
 For each recording (site-clips/skins/<name>/):
 
 - the loop: one showcase cycle (4.4 s of the stage's clock) for each action
-  recorded: a skin's victory or ultimate, or a Classic look's entrance and
-  then its victory. Each action's first frames are faded in from what comes
+  recorded: a skin's victory, or a Classic look's entrance and then its
+  victory. Each action's first frames are faded in from what comes
   before them, so the loop wraps without a jump.
 - media/skins/<name>.mp4: H.264, which every browser and phone plays,
   720 x 720 at 60 frames a second, no sound. (VP9 and AV1 came out larger
@@ -35,21 +35,15 @@ SIZE = 720
 THUMB = 384  # sharp where the picks draw it ~110 CSS px on a 3x phone
 FPS = 60
 # Where the poster is taken from, in seconds into the loop's first action: a
-# skin's effect in full (the victory's sign, the ultimate after its flash),
-# the Classic look in the ready stance its entrance ends on.
-POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
-# Looks shown better at another moment, and its frame counted along the loop.
-# The Classic looks cheer with their eyes shut, so each one's poster is a
-# lively moment with them open (Sunbara, Duskveil and Shadopus keep theirs).
-# Some skins' usual moment hides them: Shadopus fades to see-through as it steps through shadow,
-# a pillar rises in front of an Earth Goldmend's body, and a light drifts past
-# Glacelle's mouth.
+# skin's effect in full (the victory's sign), the Classic look in the ready
+# stance its entrance ends on.
+POSTER_AT = {"victory": 1.0, "entrance": 2.6}
+# Shadopus is cloaked at 1.0 s of its victory, and back in full by 1.4 s.
+CHAMPION_POSTER_AT = {("shadopus", "victory"): 1.4}
+# Looks shown better at another moment, its frame counted along the loop. The
+# Classic looks cheer with their eyes shut, so each one's poster is a lively
+# moment with them open (Sunbara, Duskveil and Shadopus keep theirs).
 POSTER_FRAME = {
-    "shadopus-nova-vanguard": 83,
-    "shadopus-sky-pirates": 50,
-    "terradon-goldmend": 31,
-    "wombolder-goldmend": 31,
-    "glacelle-goldmend": 60,
     "voltkit": 494,
     "coilemur": 494,
     "cindrake": 102,
@@ -68,42 +62,25 @@ POSTER_FRAME = {
 }
 # The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's
 # poster can catch it crouched mid-move): the first action's end, where
-# every action settles back into the stance, a few frames before its last. An
-# ultimate's is taken earlier: a Mythical's crystals circle it, and at the very
-# end one passes over its mouth.
-THUMB_FROM_END = {"victory": 6, "ultimate": 55, "entrance": 6}
-THUMB_FRAME = {"glacelle-goldmend": 120}  # the lights are off its face, but one
-# How much of the picture the thumbnail leaves out on each side, and less for a
-# look too big for that: Auralynx floats high, crystals on its ears; Mossloth's
-# cloud has a rainbow at its side.
-THUMB_MARGIN = 0.17
-BIG_THUMB_MARGIN = {
-    "auralynx-goldmend": 0.13,
-    "auralynx-celestial-sage": 0.13,
-    "mossloth-nova-vanguard": 0.15,
-}
+# every action settles back into the stance, a few frames before its last.
+THUMB_FROM_END = 6
 
 
 def poster_at(name: str, seg: dict) -> int:
     """The poster's frame, counted along the loop."""
     if name in POSTER_FRAME:
         return POSTER_FRAME[name]
-    return min(seg["length"] - 1, round(POSTER_AT[seg["action"]] * FPS))
+    action = seg["action"]
+    at = CHAMPION_POSTER_AT.get((name.split("-")[0], action), POSTER_AT[action])
+    return min(seg["length"] - 1, round(at * FPS))
 
 
-def thumb_at(name: str, seg: dict) -> int:
-    """The thumbnail's frame, counted the same way."""
-    return THUMB_FRAME.get(name, seg["length"] - THUMB_FROM_END[seg["action"]])
-
-
-def thumb_still(name: str) -> Image.Image:
-    """A look's thumbnail shows it standing; a victory sold on its own, its scene."""
-    src = FRAMES / name
-    meta = json.loads((src / "meta.json").read_text())
+def thumb_at(name: str, meta: dict) -> int:
+    """The thumbnail's frame, counted along the recording: the look standing,
+    or a victory sold on its own (a collection's) with its scene."""
     seg = meta["segments"][0]
     sells_scene = meta.get("section") == "collections"
-    at = seg["start"] + (poster_at(name, seg) if sells_scene else thumb_at(name, seg))
-    return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
+    return seg["start"] + (poster_at(name, seg) if sells_scene else seg["length"] - THUMB_FROM_END)
 
 
 def load(src: Path, i: int, size: int) -> np.ndarray:
@@ -177,13 +154,17 @@ def poster(name: str, out: Path):
 
 
 def thumb(name: str, out: Path):
-    """The strip's thumbnail: the fighter itself, cut closer."""
-    m = round(SIZE * BIG_THUMB_MARGIN.get(name, THUMB_MARGIN))
-    side = SIZE - 2 * m
-    top = round(m * 0.9)
-    thumb_still(name).crop((m, top, m + side, top + side)).resize(
-        (THUMB, THUMB), Image.LANCZOS
-    ).save(out, "WEBP", quality=80, method=6)
+    """The strip's thumbnail: the fighter itself, standing, cut closer. The
+    recorder says where (scripts/site-clips/thumb-cut.ts), so the fighter is
+    one size in the strip whatever its loop's cut."""
+    src = FRAMES / name
+    meta = json.loads((src / "meta.json").read_text())
+    cut = meta["thumb"]
+    still = Image.open(src / f"{thumb_at(name, meta):03d}.jpg").convert("RGB")
+    x, y, side = (round(cut[k] * still.width) for k in ("x", "y", "side"))
+    still.crop((x, y, x + side, y + side)).resize((THUMB, THUMB), Image.LANCZOS).save(
+        out, "WEBP", quality=80, method=6
+    )
 
 
 def main():

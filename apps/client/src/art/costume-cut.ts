@@ -27,10 +27,11 @@ function plain(el: string) {
   return PLAIN.has(fill) || fill.startsWith("url(");
 }
 
-/** Each group of a class (`<g class="skin-…">`) with all it holds. */
-function groups(layer: string, cls: string): string[] {
+const CLASS = (name: string) => `<g class="${name}[^"]*">`;
+/** Each group a pattern opens (`<g class="skin-…">`) with all it holds. */
+export function groups(layer: string, opening: string): string[] {
   const out: string[] = [];
-  const open = new RegExp(`<g class="${cls}[^"]*">`, "g");
+  const open = new RegExp(opening, "g");
   for (const m of layer.matchAll(open)) {
     const tags = /<g\b[^>]*>|<\/g>/g;
     tags.lastIndex = (m.index ?? 0) + m[0].length;
@@ -47,21 +48,23 @@ function groups(layer: string, cls: string): string[] {
   return out;
 }
 
+/** A luminance mask (`id`) that keeps all but what `ink` covers in black. */
+export const maskWithout = (id: string, ink: string) =>
+  `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280">` +
+  `<rect x="-40" y="-60" width="280" height="280" fill="#fff"/>${ink}</mask>`;
+
 /**
  * A luminance mask (`id`) that keeps everything but a costume's trim and
  * the stage pieces on a part, each with a margin. Empty when it has none.
  */
 export function costumeCut(id: string, layer: string): string {
   const own = layer.split("<mask")[0];
-  const pieces = groups(own, "skin-awakening").join("");
-  const costume = groups(own, "skin-accessory")
+  const pieces = groups(own, CLASS("skin-awakening")).join("");
+  const costume = groups(own, CLASS("skin-accessory"))
     .join("")
     .replace(LEAF, (el) => (plain(el) ? "" : el));
   const cut = (pieces + costume).replace(/<defs\b[\s\S]*?<\/defs>/g, "");
   if (!LEAF.test(cut)) return "";
   LEAF.lastIndex = 0;
-  return (
-    `<mask id="${id}" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280">` +
-    `<rect x="-40" y="-60" width="280" height="280" fill="#fff"/>${inked(cut, MARGIN)}</mask>`
-  );
+  return maskWithout(id, inked(cut, MARGIN));
 }

@@ -1,0 +1,44 @@
+/* The Shop's and the Wardrobe's stage while an entrance or a victory wider
+   than it plays, on a phone held sideways (screens/wide-stage.ts): it stands
+   over the list, which keeps its place under it, and the fighter in the
+   middle with the stage's whole height. The script fades and grows. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .fit-room[data-wide-stage] > .fit-stage {
+    z-index: 3;
+    width: var(--wide-stage);
+    --fit-info-h: 0px;
+    --fit-drop: 0px;
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-wide-stage]
+    > .fit-stage
+    > .shop-live-stage:not(.is-frame) {
+    /* As wide as the stage, and moved by the script alone. */
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    transform: none;
+  }
+  /* Its buttons fade where they stand: at its own right edge. */
+  :root[data-ui="poster"]
+    .fit-room[data-wide-stage]
+    :is(.fit-stage-top, .fit-stage-info) {
+    right: calc(8px + var(--wide-past));
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-wide-stage="open"]
+    :is(.fit-stage-top, .fit-stage-info, .ui-split-main) {
+    opacity: 0;
+  }
+  /* The scene's last picture, over the stage as it stands in its own place
+     again. */
+  :root[data-ui="poster"] .wide-stage-left {
+    position: fixed;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  :root[data-ui="poster"] .wide-stage-left > canvas {
+    position: absolute;
+  }
+}

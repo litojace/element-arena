@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { antennaRoots } from "./antenna-hang";
+import { overEar } from "./band-round-ear";
 import { holdingPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { sideKnot, turnedRound } from "./one-side";
@@ -17,6 +18,7 @@ import {
   poleInHand,
   putInMalletPaw,
 } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -361,6 +363,19 @@ export const HAN: Record<CharacterId, Design> = {
       "#ffffff",
       2.6,
     );
+    const whirl =
+      ribbon +
+      loop
+        .map(([px, py], i) =>
+          k.lume(
+            "chase",
+            k.circle(px, py, 1.3, "#bfe9ff", "none", 0),
+            i,
+            "#bfe9ff",
+          ),
+        )
+        .join("");
+    const apart = !!redesignOf(k.id) && !!k.side;
     k.put(
       "flame",
       k.path(
@@ -370,18 +385,10 @@ export const HAN: Record<CharacterId, Design> = {
         0.8,
       ) +
         k.circle(x, y - 15, 3.4, GOLD, GOLD_D, 0.6) +
-        ribbon +
-        loop
-          .map(([px, py], i) =>
-            k.lume(
-              "chase",
-              k.circle(px, py, 1.3, "#bfe9ff", "none", 0),
-              i,
-              "#bfe9ff",
-            ),
-          )
-          .join(""),
+        (apart ? "" : whirl),
     );
+    // It stands up off the hat: over an ear that is over the hat.
+    if (apart) k.put("flame", overEar(whirl));
   },
   // Hwarang, the flower youth of Silla: a crimson durumagi over a jade
   // jeogori, a gold belt hung with leaf dangles that flicker, a flower in
@@ -522,6 +529,7 @@ export const HAN: Record<CharacterId, Design> = {
           "#3aa8a0",
           0.5,
         ),
+      suit,
     );
     // Goggles up on the brow: a strap and an oval mask of glass.
     // The strap wraps the head, meeting its outline on both sides.
@@ -1112,7 +1120,9 @@ export const HAN: Record<CharacterId, Design> = {
         k.circle(k.C, k.T + 16, 13, "#c8402e", k.ink, 0.8) +
           k.circle(k.C, k.T + 16, 9.4, "#f0e0c0", k.ink, 0.6) +
           cloudScroll(k, k.C + 2, k.T + 16, 3, "#3a6ad0") +
-          k.line(`M${k.C - 13} ${k.T + 16}H${k.C + 13}`, GOLD_D, 0.6),
+          k.line(`M${k.C - 13} ${k.T + 16}H${k.C + 13}`, GOLD_D, 0.6) +
+          // Its rim's foot is held on the robe, between the wings.
+          backLoop(k, [k.C, k.T + 28], 0, "#2a4a7a"),
       );
     } else {
       k.put("body", torso(k, robe, git(k, "#2a4a7a", "#5a7ad0", 16)));

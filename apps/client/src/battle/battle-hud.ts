@@ -494,7 +494,10 @@ export function renderBattle() {
         : HUD.ready,
     );
   }
-  touch.setPair(!!myId && prismCourt(state));
+  touch.setFight({
+    wholeCourt: !!state.raid,
+    pair: !!myId && prismCourt(state),
+  });
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
   touch.update(
     state.phase === "playing" && connected && !!myId && !knockedOut,
@@ -571,8 +574,6 @@ export function renderBattle() {
       measuredRaidHud = raidHud;
       battleHudSize.observe(raidHud);
     }
-    const exit = document.getElementById("raid-exit");
-    if (exit) exit.onclick = () => void leave();
     return;
   }
   // Watching a raid: the boss's bar and the raiders' health, as they see

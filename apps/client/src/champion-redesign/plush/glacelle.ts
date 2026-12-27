@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
@@ -14,11 +15,18 @@ import {
   taper,
   type Pt,
 } from "../kit";
-import type { Redesign, RedesignContext, RedesignView } from "../registry";
-import { furOf, headOf } from "./base";
+import { earsInProfile } from "../near-ear";
+import type {
+  Layers,
+  Redesign,
+  RedesignContext,
+  RedesignView,
+} from "../registry";
+import { furOf, headOf, HEADS } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { FLIPPERS } from "./limb-motion";
+import { stitched } from "./sleeve";
 
 /**
  * Glacelle, polished: the sea angel with a warm heart. The ice it is made of
@@ -72,6 +80,21 @@ const horn = (k: Kit, t: Tones, name: string) =>
       line("M70 34Q69 46 75 60", "#ffffff", 3, 0.85),
     { outline: HORN },
   );
+/** Side on, where the near one stands. */
+const NEAR = "translate(190 1) scale(-1 1)";
+const horns = (k: Kit, t: Tones, side: boolean, inFront: boolean): Layers =>
+  side
+    ? earsInProfile(
+        k,
+        group(horn(k, t, "hornN"), "translate(14 1)"),
+        {
+          art: group(horn(k, t, "hornF"), NEAR),
+          shape: `<path d="${HORN}Z" transform="${NEAR}"/>`,
+        },
+        HEADS.round,
+        inFront,
+      )
+    : { earFar: horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")) };
 
 // ----------------------------------------------------------------------- Head
 const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
@@ -106,7 +129,15 @@ const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
         ),
     ) +
     (side ? frost(112, 104) : frost(68, 114) + frost(132, 114)) +
-    line(`M${smile - 5} 107.4Q${smile} 112.6 ${smile + 5} 107.4`, t.p.dark, 2.2)
+    smiling(
+      line(
+        `M${smile - 5} 107.4Q${smile} 112.6 ${smile + 5} 107.4`,
+        t.p.dark,
+        2.2,
+      ),
+      [smile, 108.6, 6.4],
+      t.p.dark,
+    )
   );
 };
 /** A cap of fresh snow. */
@@ -221,8 +252,12 @@ const finRoot = (k: Kit, t: Tones, name: string) =>
   );
 /** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
+  finFan(k, t, name, `${FIN}L119 141V128Z`) +
+  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+/** Its fan, closed at the root as `shape` has it, with no line there. */
+const finFan = (k: Kit, t: Tones, name: string, shape: string) =>
   k.form(
-    `${FIN}L119 141V128Z`,
+    shape,
     k.linear(
       name,
       [...ALONG_FIN],
@@ -244,11 +279,37 @@ const fin = (k: Kit, t: Tones, name: string) =>
       // Open at the root, where it grows out of the body.
       outline: FIN,
     },
+  );
+/** Where a fin comes out of a garment: from its lower line up to its upper. */
+const FIN_HOLE = "M127 145.6Q122.6 133 127.6 120.4";
+const FIN_OUT = `${FIN}${FIN_HOLE.replace("M", "L")}Z`;
+/**
+ * A fin out of a garment that has no sleeve for it: it ends at the armhole in
+ * a seam, as solid there as the ice it is of. Melting into the body it laid
+ * a pale film and two loose lines on the cloth.
+ */
+const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
+  path(
+    FIN_OUT,
+    k.linear(
+      `${name}Root`,
+      [...ALONG_FIN],
+      [
+        [0, t.fur.coat],
+        [0.2, t.fur.coat],
+        [0.4, t.fur.coat, 0],
+      ],
+    ),
+    ' stroke="none"',
   ) +
-  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+  finFan(k, t, name, FIN_OUT) +
+  stitched(cloth, FIN_HOLE);
 /** A fin whose root is at the body's edge: all but the near one in profile. */
-const edgeFin = (k: Kit, t: Tones, name: string) =>
-  finRoot(k, t, name) + fin(k, t, name);
+const edgeFin = (k: Kit, t: Tones, name: string, cloth: string | null) =>
+  cloth ? wornFin(k, t, name, cloth) : finRoot(k, t, name) + fin(k, t, name);
+/** The near one in profile, over the body. */
+const nearFin = (k: Kit, t: Tones, cloth: string | null) =>
+  cloth ? wornFin(k, t, "near", cloth) : fin(k, t, "near");
 
 export const glacellePolished: Redesign = {
   palette: {
@@ -259,6 +320,7 @@ export const glacellePolished: Redesign = {
     accent: "#d9f6ff",
   },
   ...FLIPPERS,
+  finArms: true,
   pivots: jointsOf({
     arm: [122, 135],
     side: { arm: [107, 137], farArm: [109, 125] },
@@ -269,12 +331,15 @@ export const glacellePolished: Redesign = {
     up: { part: "armR", at: [160, 128] },
   },
   groundDrop: 12.4,
+  earsBehind: true,
   draw(ctx) {
-    const { dir, eye, prefix, replaced } = ctx;
+    const { dir, eye, prefix, replaced, sleeve, sleeveless } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx),
       side = dir === "left",
       back = dir === "up";
+    /** What its fins come out of: they wear no sleeve. */
+    const cloth = sleeve?.front ?? sleeveless;
     const look = (x: number) => eye(x, RING, 9.4, 11.4);
     return {
       layers: {
@@ -283,22 +348,21 @@ export const glacellePolished: Redesign = {
         tail: "",
         body: body(k, t, dir, ctx.skin),
         armL: side
-          ? group(edgeFin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
-          : mirrored(edgeFin(k, t, "finL")),
+          ? group(
+              edgeFin(k, t, "far", cloth),
+              "translate(-12 -9) rotate(-12 121 134)",
+            )
+          : mirrored(edgeFin(k, t, "finL", cloth)),
         armR: side
-          ? group(fin(k, t, "near"), "translate(-15 2)")
-          : edgeFin(k, t, "finR"),
+          ? group(nearFin(k, t, cloth), "translate(-15 2)")
+          : edgeFin(k, t, "finR", cloth),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +
             flake(158, 160, 5) +
             flake(46, 158, 5),
         ),
-        earFar: side
-          ? group(horn(k, t, "hornN"), "translate(14 1)") +
-            group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")
-          : horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")),
-        ears: "",
+        ...horns(k, t, side, ctx.nearEarInFront),
         head: head(k, t, dir, ctx.skin),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: replaced.includes("flame")

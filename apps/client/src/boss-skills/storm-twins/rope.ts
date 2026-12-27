@@ -15,6 +15,7 @@ import { STORM } from "./palette";
 import { layRope, TURN } from "./rope-lay";
 import { drawRopeShow, drawSnap, whipped } from "./rope-show";
 import { between, chestsOf, type Point } from "./twins";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /** How high it is off the floor: a raider's shins (px). */
 export const SHIN = 16;
@@ -171,7 +172,10 @@ export function drawRope(stage: Stage, rope: Rope) {
 export function drawSnapped(stage: Stage, g: Gone & Rope) {
   const { points, age, seed } = g,
     left = 1 - smooth((age - SNAPS * 0.5) / (SNAPS * 0.5)),
-    chests = chestsOf(stage);
+    chests = chestsOf(stage),
+    edge = edgeLeft(age);
+  // It can hurt nobody now: what it hurt goes first.
+  if (edge > 0) band(stage, points, edge);
   if (stage.calm) {
     layRope(
       stage,

@@ -187,6 +187,14 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
       ctx.strokeRect(x, y, w, h);
       return g;
     },
+    /** Soft light round (x, y): strongest in its middle, gone at `r`. */
+    softCircle(x: number, y: number, r: number, color: number, alpha: number) {
+      const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+      light.addColorStop(0, rgba(color, alpha));
+      light.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = light;
+      return g.fillCircle(x, y, r);
+    },
     clear() {
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       return g;
@@ -219,8 +227,15 @@ export function canvasGraphics(ctx: CanvasRenderingContext2D) {
   };
   return g as unknown as Phaser.GameObjects.Graphics;
 }
-/** The stand-in's own calls, past Phaser's: placing a painted picture. */
+/** The stand-in's own calls, past Phaser's. */
 export type CanvasGraphics = Phaser.GameObjects.Graphics & {
+  softCircle(
+    x: number,
+    y: number,
+    r: number,
+    color: number,
+    alpha: number,
+  ): CanvasGraphics;
   image(
     src: CanvasImageSource & { width: number; height: number },
     x: number,

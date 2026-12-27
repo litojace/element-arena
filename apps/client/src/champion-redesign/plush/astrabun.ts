@@ -1,15 +1,20 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { bodyOf, furOf, headOf, napeTicks } from "./base";
+import { bodyOf, furOf, headOf, HEADS, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
+import { freePawOf } from "./arm-rest";
+import { carried, GRIPS } from "./mallet-grip";
+import { malletInBarePaw } from "./mallet-in-paw";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -20,14 +25,15 @@ const BLUSH = "#ff93bd";
 const PINK = "#ffb9da";
 const GOLD = "#f5c24a";
 type Tones = ReturnType<typeof tonesOf>;
+/** White where the moon lands, today's violet in the shade. */
+export const moonFur = (p: Redesign["palette"]) => ({
+  ...furOf(p, 0.36),
+  lit: "#fffdff",
+  deep: mixHex(p.mid, p.accent, 0.34),
+});
 const tonesOf = (p: Redesign["palette"]) => ({
   p,
-  /** White where the moon lands, today's violet in the shade. */
-  fur: {
-    ...furOf(p, 0.36),
-    lit: "#fffdff",
-    deep: mixHex(p.mid, p.accent, 0.34),
-  },
+  fur: moonFur(p),
   white: "#fffaff",
 });
 
@@ -41,7 +47,12 @@ const FOLDED = {
   inner: "M113.6 62Q113 44 120 29Q124 23 126 27Q126 44 122 63Z",
   tip: "M116.4 26Q121 9 142 9.6Q151 10.8 147 16Q140 24.6 127.6 26Q121 27 116.4 26Z",
 };
-const ears = (k: Kit, t: Tones, dir: RedesignView) => {
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
   const coat = k.linear(
     "ear",
     [0, 4, 0, 66],
@@ -57,13 +68,26 @@ const ears = (k: Kit, t: Tones, dir: RedesignView) => {
       outline: edge,
       kind: "lobe",
     });
-  const pair = (tall: (d: string) => string, folded: (d: string) => string) =>
-    one(tall(TALL.edge), tall(TALL.inner)) +
-    one(folded(FOLDED.edge), folded(FOLDED.inner)) +
-    mark(path(folded(FOLDED.tip), coat), "lobe");
-  if (dir === "left") return pair(shift(11), shift(-1));
-  const both = pair(shift(0), shift(0));
-  return dir === "up" ? group(both, "translate(200 0) scale(-1 1)") : both;
+  const tall = (place: (d: string) => string) =>
+    one(place(TALL.edge), place(TALL.inner));
+  const folded = (place: (d: string) => string) =>
+    one(place(FOLDED.edge), place(FOLDED.inner)) +
+    mark(path(place(FOLDED.tip), coat), "lobe");
+  if (dir === "left") {
+    const place = shift(-1),
+      far = tall(shift(11));
+    return earsInProfile(
+      k,
+      far,
+      { art: folded(place), shape: `<path d="${place(FOLDED.edge)}Z"/>` },
+      HEADS.round,
+      inFront,
+    );
+  }
+  const both = tall(shift(0)) + folded(shift(0));
+  return {
+    earFar: dir === "up" ? group(both, "translate(200 0) scale(-1 1)") : both,
+  };
 };
 
 // ----------------------------------------------------------------------- Head
@@ -93,15 +117,19 @@ const face = (t: Tones, x: number, tip = x) =>
     `M${tip - 3.6} 101.6Q${tip} 99.4 ${tip + 3.6} 101.6Q${tip + 2.4} 104.8 ${tip} 105Q${tip - 2.4} 104.8 ${tip - 3.6} 101.6Z`,
     "#ff7fae",
   ) +
-  path(
-    `M${x - 2.6} 109H${x + 2.6}V112Q${x} 114 ${x - 2.6} 112Z`,
-    "#ffffff",
-    ' stroke-width="1"',
-  ) +
-  line(
-    `M${x - 5.4} 107.4Q${x - 2.6} 110.6 ${x} 107.6Q${x + 2.6} 110.6 ${x + 5.4} 107.4`,
+  smiling(
+    path(
+      `M${x - 2.6} 109H${x + 2.6}V112Q${x} 114 ${x - 2.6} 112Z`,
+      "#ffffff",
+      ' stroke-width="1"',
+    ) +
+      line(
+        `M${x - 5.4} 107.4Q${x - 2.6} 110.6 ${x} 107.6Q${x + 2.6} 110.6 ${x + 5.4} 107.4`,
+        t.p.dark,
+        1.9,
+      ),
+    [x, 109, 6],
     t.p.dark,
-    1.9,
   );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up") return headOf(k, t.fur, "front", napeTicks(t.fur.deep));
@@ -231,6 +259,7 @@ export const astrabunPolished: Redesign = {
     sideRange: [0.08, 0.24],
     sideStrike: 0.09,
   },
+  // As a sleeved paw holds it: a bare one has it a little nearer (GRIPS).
   propHead: { down: [151, 111], left: [44.5, 138.9], up: [151, 111] },
   propFoot: { down: [128.8, 166.3], left: [107.1, 156.2], up: [128.8, 166.3] },
   pivots: jointsOf({
@@ -239,27 +268,48 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
+  freePaw: freePawOf(ARM_POSES.astrabun),
   // The paw round the handle.
   castHand: {
-    down: { part: "armR", at: [136.2, 151.6] },
-    left: { part: "armR", at: [97.6, 148.4] },
-    up: { part: "armR", at: [63.8, 151.6] },
+    down: { part: "armR", at: GRIPS.down },
+    left: { part: "armR", at: GRIPS.left },
+    up: { part: "armR", at: GRIPS.up },
   },
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  earsBehind: true,
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    sleeveless,
+    tailoredArms,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
-      side = dir === "left";
+      side = dir === "left",
+      // Out of a sleeve the paw stays as each costume has it.
+      bare = arms === "rest" && !sleeve && !tailoredArms;
     const held = {
       ...mallet(k, t),
       transform: side
-        ? "rotate(-6 97.6 148.4) translate(16.4 1.6) rotate(-75 82 147) translate(-66 -4)"
+        ? `${bare ? carried(dir) : ""}rotate(-6 97.6 148.4) translate(16.4 1.6) rotate(-75 82 147) translate(-66 -4)`
         : "rotate(4.8 159.3 101.1) rotate(9 141 153) translate(2 13) scale(.96)",
+      ...(bare && {
+        closed: (parts: { arm: string; held: string }) =>
+          malletInBarePaw(k, dir, t.fur, parts),
+      }),
     };
     return {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
+          sleeveless,
           rest: ARM_POSES.astrabun,
           fur: t.fur,
           belly: t.white,
@@ -267,14 +317,14 @@ export const astrabunPolished: Redesign = {
           marks: { up: backMark("constellation", stars(t), skin) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve, sleeveless })),
         tail: cotton(
           k,
           t,
           side ? 131 : dir === "up" ? 100 : 129,
           side ? 155 : 158,
         ),
-        earFar: ears(k, t, dir),
+        ...ears(k, t, dir, nearEarInFront),
         head: head(k, t, dir),
         eyes:
           dir === "up"

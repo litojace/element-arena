@@ -1,8 +1,9 @@
-import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
+
+export { landingOf } from "./landing";
 
 /**
  * Solid things for the ultimates redrawn as scenes (docs/signature-effects.md,
@@ -10,10 +11,20 @@ import { BandShape } from "../graphics-list/band-shape";
  * ultimate is one of these on its own. Light falls from the upper left.
  */
 export type Pt = { x: number; y: number };
-/** The ground's squash as the skill effects draw it. */
+/**
+ * How flat a round *thing* lying on the floor is drawn: a hole, a puddle, a
+ * flower, a footprint. Never an area that hits or a distance on the court:
+ * the server's are true circles, so somebody above or below would be hit
+ * outside a flattened one (docs/signature-effects.md, "True circles").
+ */
 export const SQ = 0.82;
-/** A point `r` out at angle `a` from (x, y) on the floor. */
+/** A point `r` out at angle `a` from (x, y): a true circle, as hits are. */
 export const onRing = (x: number, y: number, r: number, a: number): Pt => ({
+  x: x + Math.cos(a) * r,
+  y: y + Math.sin(a) * r,
+});
+/** A point on the rim of a round thing lying flat, `r` across half of it. */
+export const onDisc = (x: number, y: number, r: number, a: number): Pt => ({
   x: x + Math.cos(a) * r,
   y: y + Math.sin(a) * r * SQ,
 });
@@ -42,7 +53,8 @@ export interface WallPiece {
   /** The foot of the side that shows, and of the side turned away. */
   near: [Pt, Pt];
   far: [Pt, Pt];
-  h: number;
+  /** How high it stands at its first point, and at its second. */
+  h: readonly [number, number];
   /** Where the wall stops: this piece's first or second point, or both. */
   stops?: [boolean, boolean];
   /** Which half of its courses the joints fall in: turn and turn about. */
@@ -53,9 +65,9 @@ export const footOf = (p: WallPiece) => (p.near[0].y + p.near[1].y) / 2;
 
 /** A piece of wall: its face in two courses of blocks, its top, its edges. */
 export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
-  const h = p.h;
-  if (h <= 0.5 || alpha <= 0) return;
+  if (Math.max(...p.h) <= 0.5 || alpha <= 0) return;
   const flip = p.near[0].x > p.near[1].x,
+    [ha, hb] = flip ? [p.h[1], p.h[0]] : p.h,
     [a, b] = flip ? [p.near[1], p.near[0]] : p.near,
     [c, d] = flip ? [p.far[1], p.far[0]] : p.far,
     [stopA, stopB] = flip
@@ -67,29 +79,41 @@ export function wallPiece(g: G, p: WallPiece, tones: WallTones, alpha = 1) {
     face = mixColour(tones.shade, tones.lit, 0.5 + 0.5 * slope),
     line = (from: Pt, to: Pt, z0: number, z1: number) =>
       g.lineBetween(from.x, from.y - z0, to.x, to.y - z1);
-  g.fillStyle(face, alpha).fillPoints([a, b, lift(b, h), lift(a, h)], true);
+  g.fillStyle(face, alpha).fillPoints([a, b, lift(b, hb), lift(a, ha)], true);
+  // Where the wall stops with that end toward the camera: its end face, in
+  // shade, whole in its ink.
+  for (const [end, on, back, h] of [
+    stopA ? ([a, b, c, ha] as const) : undefined,
+    stopB ? ([b, a, d, hb] as const) : undefined,
+  ].flatMap((e) => (e ? [e] : [])))
+    if (end.y - on.y > 0.5)
+      g.fillStyle(mixColour(tones.shade, tones.ink, 0.25), alpha)
+        .fillPoints([end, back, lift(back, h), lift(end, h)], true)
+        .lineStyle(1.8, tones.ink, alpha)
+        .lineBetween(end.x, end.y, back.x, back.y)
+        .lineBetween(back.x, back.y, back.x, back.y - h);
   // Darker where it meets the floor.
   g.fillStyle(tones.ink, 0.2 * alpha).fillPoints(
-    [a, b, lift(b, h * 0.4), lift(a, h * 0.4)],
+    [a, b, lift(b, hb * 0.4), lift(a, ha * 0.4)],
     true,
   );
   // The blocks: one course line, and a joint in one course or the other.
   g.lineStyle(1.2, tones.ink, 0.34 * alpha);
-  line(a, b, h * 0.5, h * 0.5);
-  line(b, b, p.odd ? 0 : h * 0.5, p.odd ? h * 0.5 : h);
+  line(a, b, ha * 0.5, hb * 0.5);
+  line(b, b, p.odd ? 0 : hb * 0.5, p.odd ? hb * 0.5 : hb);
   g.fillStyle(tones.top, alpha).fillPoints(
-    [lift(a, h), lift(b, h), lift(d, h), lift(c, h)],
+    [lift(a, ha), lift(b, hb), lift(d, hb), lift(c, ha)],
     true,
   );
   g.lineStyle(1.8, tones.ink, alpha);
   line(a, b, 0, 0);
-  line(c, d, h, h);
-  if (stopA) line(a, a, 0, h);
-  if (stopB) line(b, b, 0, h);
-  if (stopA) line(a, c, h, h);
-  if (stopB) line(b, d, h, h);
+  line(c, d, ha, hb);
+  if (stopA) line(a, a, 0, ha);
+  if (stopB) line(b, b, 0, hb);
+  if (stopA) line(a, c, ha, ha);
+  if (stopB) line(b, d, hb, hb);
   g.lineStyle(1, tones.ink, 0.55 * alpha);
-  line(a, b, h, h);
+  line(a, b, ha, hb);
 }
 
 /** Where a thing's foot meets the floor: a tight dark shadow round it. */
@@ -110,7 +134,7 @@ export function footShade(
       .fillEllipse(x + w * 0.06, y + 1, w * k, w * 0.42 * k, w > 60 ? 40 : 18);
 }
 
-/** A whole ring on the floor, round at any size (an area's edge). */
+/** A whole ring on the floor, a true circle at any size (an area's edge). */
 export function floorRing(
   g: G,
   at: Pt,
@@ -124,46 +148,64 @@ export function floorRing(
     at.x,
     at.y,
     r * 2,
-    r * 2 * SQ,
+    r * 2,
     r > 60 ? 64 : 32,
   );
 }
 
+/** A band from angle `a0` to `a1`, its points placed by `onRing` or `onDisc`. */
+const arcAlong =
+  (point: typeof onRing) =>
+  (
+    g: G,
+    x: number,
+    y: number,
+    r: number,
+    a0: number,
+    a1: number,
+    width: number,
+    color: number,
+    alpha: number,
+    /** How far apart its points are: closer for a small arc seen near. */
+    every = 16,
+  ) => {
+    if (alpha <= 0 || a1 - a0 < 0.01) return;
+    const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
+    g.lineStyle(width, color, alpha).strokePoints(
+      Array.from({ length: n + 1 }, (_, i) =>
+        point(x, y, r, a0 + ((a1 - a0) * i) / n),
+      ),
+    );
+  };
 /** A band on the floor from angle `a0` to `a1`, for shades and grooves. */
-export function floorArc(
+export const floorArc = arcAlong(onRing);
+/** The same round a thing lying flat: a ripple, a flower's rim. */
+export const discArc = arcAlong(onDisc);
+
+/**
+ * A broad see-through band on the floor from one angle to the other, whole: a
+ * line that wide shows a seam at each of its bends.
+ */
+export function floorBand(
   g: G,
-  x: number,
-  y: number,
+  at: Pt,
   r: number,
-  a0: number,
-  a1: number,
+  [a0, a1]: readonly [number, number],
   width: number,
   color: number,
   alpha: number,
-  /** How far apart its points are: closer for a small arc seen near. */
-  every = 16,
 ) {
   if (alpha <= 0 || a1 - a0 < 0.01) return;
-  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / every));
-  g.lineStyle(width, color, alpha).strokePoints(
-    Array.from({ length: n + 1 }, (_, i) =>
-      onRing(x, y, r, a0 + ((a1 - a0) * i) / n),
-    ),
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / 16)),
+    side = (d: number) =>
+      Array.from({ length: n + 1 }, (_, i) =>
+        onRing(at.x, at.y, d, a0 + ((a1 - a0) * i) / n),
+      );
+  g.fillStyle(color, alpha).fillPoints(
+    [...side(r + width / 2), ...side(r - width / 2).reverse()],
+    true,
   );
 }
-
-/** Where a leap or a throw comes down: toward the aim, up to its range. */
-export const landingOf = (
-  a: Ability,
-  x: number,
-  y: number,
-  angle: number,
-  aimX: number,
-  aimY: number,
-): Pt => {
-  const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
-  return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-};
 
 /** How wide a leaf is at its foot, against its middle, unless told. */
 const STEM = 0.7;

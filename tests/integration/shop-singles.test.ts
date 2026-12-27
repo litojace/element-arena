@@ -2,6 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { LOOK_ITEMS, SHOP_BUNDLES } from "../../packages/shared/src/shop";
+import { SHOP_PRICES_1X } from "../../packages/shared/src/shop-prices";
 
 /**
  * Singles: Look pieces sold on their own, outside any set. Every migration
@@ -61,7 +62,7 @@ it("seeds every single as the catalogue has them, opened to Today's Picks", asyn
         champion: null,
         slot: i.slot,
         rarity: i.rarity,
-        price: i.price,
+        price: SHOP_PRICES_1X.look[i.slot][i.tier],
         items: null,
         // Opened by 20261126004500_open_new_picks.sql, or seeded open by
         // 20261126023000_more_singles.sql (owner, 25 Nov).
@@ -80,7 +81,9 @@ it("sells and equips every single piece, one at a time and at its own price", as
     await db.query("select public.arena_buy_item($1)", [item.id]);
     const after = await economy();
     expect(after.owned, item.id).toContain(item.id);
-    expect(balance - after.balance, item.id).toBe(item.price);
+    expect(balance - after.balance, item.id).toBe(
+      SHOP_PRICES_1X.look[item.slot][item.tier],
+    );
     balance = after.balance;
     await equip(item.slot, item.id);
     expected[item.slot] = item.id;

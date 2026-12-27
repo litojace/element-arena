@@ -17,7 +17,7 @@ import {
 import type { Tint } from "./fashion-art";
 import { curveThrough, hatOn } from "./head-fit";
 import { redesignOf } from "../champion-redesign/registry";
-import { FAR_SHOULDER, sideKnot, turnedRound } from "./one-side";
+import { FAR_HIP, sideKnot, turnedRound } from "./one-side";
 
 /**
  * Sky Pirates, redrawn: every champion holds its own post on the ship (an
@@ -219,7 +219,7 @@ export function jungleHips(k: Kit) {
   return {
     y: k.B - 6,
     machete: {
-      part: far ? FAR_SHOULDER : part,
+      part: far ? FAR_HIP : part,
       under: far,
       x,
       lean: k.back ? 1 : far ? k.side : k.side ? -k.side : -1,

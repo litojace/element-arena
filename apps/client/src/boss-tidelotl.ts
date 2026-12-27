@@ -9,6 +9,7 @@
  * through the facings smoothly: the facing it is leaving is drawn whole and
  * the next fades in over it.
  */
+import { showsHurt, type HurtCue } from "./boss-life/hurt";
 import {
   ATTACH,
   BODY,
@@ -277,7 +278,22 @@ export function tidelotlPieces(look: LotlLookId = "raid"): LotlPiece[] {
 // ── the pose for a battle state ──
 const VIEW_LEN = [0.95, 1.18, 1.4, 1.18, 0.95];
 
-export interface LotlCue {
+/** A fish out of water: it hops off its belly, lands and squashes; `amount` 0–1. */
+function flop(P: LotlPose, clock: number, amount: number) {
+  if (!amount) return;
+  const cc = (clock % 0.7) / 0.7,
+    hop = Math.sin(Math.min(1, cc / 0.55) * Math.PI) * amount,
+    land = cc > 0.55 ? Math.sin(((cc - 0.55) / 0.45) * Math.PI) * amount : 0;
+  P.h += hop * 14;
+  P.sy *= 1 + hop * 0.08 - land * 0.1;
+  P.sx *= 1 - hop * 0.05 + land * 0.08;
+  P.brot += Math.sin(clock * 4.5) * 0.08 * amount;
+  P.trot += Math.sin(clock * 9) * 0.25 * amount;
+  P.hrot += Math.sin(clock * 3.3) * 0.1 * amount;
+}
+
+// ── the pose for a battle state ──
+export interface LotlCue extends HurtCue {
   clock: number;
   phase: number;
   reduced: boolean;
@@ -288,8 +304,9 @@ export interface LotlCue {
   castKind?: string;
   castAge: number;
   stranded: boolean;
+  /** Left on the sand with no sea (story chapter 2): floppy, not dizzy, no weak point. */
+  beached?: boolean;
   stagger: boolean;
-  hurt: number;
   dead: boolean;
   /** 0–1 out of the water after surfacing. */
   rise: number;
@@ -601,17 +618,28 @@ export function tidelotlPose(c: LotlCue): LotlPose {
         ease(w),
         0.4,
       );
-    } else if (m) {
-      const cc = (clock % 0.7) / 0.7,
-        hop = Math.sin(Math.min(1, cc / 0.55) * Math.PI),
-        land = cc > 0.55 ? Math.sin(((cc - 0.55) / 0.45) * Math.PI) : 0;
-      P.h += hop * 14;
-      P.sy *= 1 + hop * 0.08 - land * 0.1;
-      P.sx *= 1 - hop * 0.05 + land * 0.08;
-      P.brot += Math.sin(clock * 4.5) * 0.08;
-      P.trot += Math.sin(clock * 9) * 0.25;
-      P.hrot += Math.sin(clock * 3.3) * 0.1;
-    }
+    } else flop(P, clock, m);
+  }
+  if (c.beached && !c.dead) {
+    // belly-flat like a stranding, but only sad; spitting bubbles still shows
+    const spitting =
+      k === "bubbles" || (c.castKind === "bubbles" && c.castAge < 0.5);
+    Object.assign(P, {
+      h: 40,
+      sy: 0.88,
+      sx: 1.08,
+      legF: "splay",
+      legB: "splay",
+      tail: "flop",
+      hdy: 22,
+      expr: spitting ? "hurt" : "sad",
+      mouth: spitting ? "open" : "wavy",
+      droop: 1,
+      gillAmp: 0.5,
+      flare: 0,
+      pearl: 0.3,
+    });
+    flop(P, clock, 0.55 * m);
   }
   if (c.castKind === "slam" && c.castAge < 0.7 && !c.dead)
     toward(
@@ -654,12 +682,13 @@ export function tidelotlPose(c: LotlCue): LotlPose {
         hdy: 4,
         droop: 0.6,
         lean: -0.06,
-        expr: "hurt",
-        mouth: "frown",
       },
       c.hurt,
-      0.3,
     );
+  if (showsHurt(c, P.expr) && !c.dead && !c.reduced) {
+    P.expr = "hurt";
+    P.mouth = "frown";
+  }
   if (c.dead) {
     const s = clamp(c.deathSink);
     Object.assign(P, {

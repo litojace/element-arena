@@ -1,6 +1,12 @@
 import type Phaser from "phaser";
 import type { Ability, Projectile, Zone } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
+import { SCORCH } from "./floor-marks/looks/fire";
+import { BOLT_BURN } from "./floor-marks/looks/lightning";
+import { STAIN } from "./floor-marks/looks/shadow";
+import { CRACKED } from "./floor-marks/looks/stone";
+import { WET_PATCH } from "./floor-marks/looks/water";
+import type { MarkLook } from "./floor-marks/mark";
 import { REDRAWN } from "./skill-fx";
 
 /**
@@ -66,8 +72,7 @@ interface Matter {
   /** Its haze: steam, smoke, dust or mist. */
   haze: { color: number[]; grav?: number };
   /** What it leaves on the floor, if anything. */
-  mark?: "scorch" | "wet" | "crack";
-  markColor: number;
+  mark?: MarkLook;
 }
 
 const MATTER: Record<Element, Matter> = {
@@ -82,8 +87,7 @@ const MATTER: Record<Element, Matter> = {
       life: [0.6, 1.2],
     },
     haze: { color: [0x4a4240, 0x5e5450], grav: -14 },
-    mark: "scorch",
-    markColor: 0xff7a2a,
+    mark: SCORCH,
   },
   water: {
     bit: {
@@ -97,8 +101,7 @@ const MATTER: Record<Element, Matter> = {
       life: [0.4, 0.75],
     },
     haze: { color: [0xe6f8ff, 0xcfeeff] },
-    mark: "wet",
-    markColor: 0x3fa9e0,
+    mark: WET_PATCH,
   },
   electric: {
     bit: {
@@ -111,8 +114,7 @@ const MATTER: Record<Element, Matter> = {
       life: [0.3, 0.6],
     },
     haze: { color: [0x6a7488, 0x9aa4b8], grav: -18 },
-    mark: "scorch",
-    markColor: 0x9fe8ff,
+    mark: BOLT_BURN,
   },
   earth: {
     bit: {
@@ -125,8 +127,7 @@ const MATTER: Record<Element, Matter> = {
       life: [0.45, 0.8],
     },
     haze: { color: [0xc4a678, 0xd9bf8f] },
-    mark: "crack",
-    markColor: 0x6b5640,
+    mark: CRACKED,
   },
   shadow: {
     bit: {
@@ -139,8 +140,7 @@ const MATTER: Record<Element, Matter> = {
       life: [0.4, 0.8],
     },
     haze: { color: [0x2a1450, 0x3a2470], grav: -12 },
-    mark: "wet",
-    markColor: 0x150b26,
+    mark: STAIN,
   },
   light: {
     bit: {
@@ -153,7 +153,6 @@ const MATTER: Record<Element, Matter> = {
       life: [0.6, 1.1],
     },
     haze: { color: [0xfff3c4, 0xffe7a0], grav: -10 },
-    markColor: 0xffd76a,
   },
   psychic: {
     bit: {
@@ -166,7 +165,6 @@ const MATTER: Record<Element, Matter> = {
       life: [0.6, 1.1],
     },
     haze: { color: [0xb98ae0, 0xff9de2], grav: -8 },
-    markColor: 0xff9de2,
   },
   aura: {
     bit: {
@@ -179,7 +177,6 @@ const MATTER: Record<Element, Matter> = {
       life: [0.45, 0.8],
     },
     haze: { color: [0xdff4ff, 0xe8f6ff] },
-    markColor: 0x8ff6ff,
   },
   nature: {
     bit: {
@@ -192,7 +189,6 @@ const MATTER: Record<Element, Matter> = {
       life: [0.8, 1.4],
     },
     haze: { color: [0xe9f5c8, 0xd6ecb0], grav: -6 },
-    markColor: 0x6fbf5a,
   },
 };
 
@@ -282,12 +278,11 @@ export function physicalImpact(
     40 + size * 0.5,
   ]);
   if (m.mark)
-    fx.decal({
-      kind: m.mark,
+    fx.mark({
+      look: m.mark,
       x,
       y,
       r: Math.min(70, size * 0.55),
-      color: m.markColor,
       life: 2.6,
     });
 }
@@ -344,12 +339,11 @@ export function physicalCast(
     }
     bits(fx, m, x, y, 14, [r * 0.4, r * 1.2]);
     if (m.mark)
-      fx.decal({
-        kind: m.mark,
+      fx.mark({
+        look: m.mark,
         x,
         y,
         r: r * 0.45,
-        color: m.markColor,
         life: 3,
       });
   } else if (
@@ -407,12 +401,11 @@ export function physicalZone(scene: Phaser.Scene, z: Zone) {
   });
   if (z.ability.ground && m.mark)
     fx.trail(`phys-zone-mark-${z.id}`, 999, () =>
-      fx.decal({
-        kind: m.mark!,
+      fx.mark({
+        look: m.mark!,
         x: z.x,
         y: z.y,
         r: r * 0.8,
-        color: m.markColor,
         life: z.ability.duration + 1,
       }),
     );

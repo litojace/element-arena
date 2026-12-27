@@ -114,6 +114,8 @@ export interface Held {
   /** Its head, when a skin's own piece can cover it (SkinArt.weapon.covered). */
   head?: string;
   transform?: string;
+  /** How the arm at rest and what it holds go together; the arm lies over it. */
+  closed?: (parts: { arm: string; held: string }) => string;
 }
 export interface BodyDesign {
   fur: Fur;
@@ -136,6 +138,8 @@ export interface BodyDesign {
   onShoulders?: string;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
+  /** Bare arms out of a garment of this cloth (RedesignContext.sleeveless). */
+  sleeveless?: string | null;
   /** How its arms rest; left out, they lie folded on the belly. */
   rest?: ArmRest;
 }
@@ -155,6 +159,7 @@ export function bodyOf(
     underArm = {},
     onShoulders = "",
     sleeve,
+    sleeveless,
     rest,
   }: BodyDesign,
 ): Layers {
@@ -180,7 +185,8 @@ export function bodyOf(
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") => {
     const own = pose(name);
-    if (own) return restingArm(k, dir, limbs, own, name, sleeve);
+    if (own)
+      return restingArm(k, dir, limbs, own, name, { sleeve, sleeveless });
     const bare = folded(edge);
     return sleeve
       ? restingSleeves(k, dir, sleeve, { [name]: bare })[name]!
@@ -193,6 +199,8 @@ export function bodyOf(
         held.transform ?? "",
       )
     : "";
+  const holding = (arm: string) =>
+    held?.closed?.({ arm, held: inHand }) ?? inHand + arm;
   const shade = underHead(k, fur.deep);
   if (dir === "left")
     return {
@@ -205,13 +213,11 @@ export function bodyOf(
       ),
       ...(rest?.far && {
         armL:
-          restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
+          restingArm(k, dir, limbs, rest.far, "armL", { sleeve, sleeveless }) +
           (onArm.far ?? ""),
       }),
       armR:
-        inHand +
-        (underArm.side ?? "") +
-        limb(arm.side, "armR") +
+        holding((underArm.side ?? "") + limb(arm.side, "armR")) +
         (onArm.side ?? ""),
     };
   const onFront =
@@ -233,9 +239,7 @@ export function bodyOf(
       limb(sided(-1)(arm.front), "armL") +
       (onArm.left ?? ""),
     armR:
-      inHand +
-      (underArm.right ?? "") +
-      limb(arm.front, "armR") +
+      holding((underArm.right ?? "") + limb(arm.front, "armR")) +
       (onArm.right ?? ""),
   };
 }

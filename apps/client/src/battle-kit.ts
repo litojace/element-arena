@@ -10,13 +10,17 @@
  * (tests/unit/startup-bundle.test.ts, scripts/verify-pwa.mjs).
  */
 export { battleCurves } from "./battle-curves";
+export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
+export { queueFireSheets } from "./fire/fire-sheet";
+export { prepareFightFire } from "./fire/fight-fire";
 export { prepareBossSkills } from "./boss-skills/draw";
-export { bossSkillsOf } from "./boss-skills/switch";
+export { drawnAnew } from "./boss-skills/switch";
 export { queueBossSpellArt } from "./boss-spell-flipbook";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";
+export { StatusMarks } from "./status-marks/index";
 export { watchRendererLifecycle } from "./renderer-lifecycle";
 export { clearWithCameraBackdrop } from "./camera-clear";
 export { drawArcade } from "./arcade-art";
@@ -66,6 +70,8 @@ export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,
   drawMountain,
+  giantGrown,
+  giantStands,
   giantLasts,
 } from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";

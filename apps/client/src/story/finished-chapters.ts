@@ -6,7 +6,7 @@
  *
  * Told by the signed-in account's story state (app/story-finished-wiring.ts,
  * and the world map when it loads it) and by a stage won just now
- * (story-results.ts). A finished chapter stays finished, so telling only
+ * (story-result-store.ts). A finished chapter stays finished, so telling only
  * adds; another account starts from nothing.
  */
 import { storyStage } from "../../../../packages/shared/src/story/catalog";

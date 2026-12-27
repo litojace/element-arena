@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { fxFor, type Fx } from "./fx-engine";
 import { lanceWindup, skylineLance } from "./ultimate-fx/skyline-lance";
-import { TAU, type FxKit, type Shot } from "./fx-kits";
+import { TAU, type FxKit, type HitShot } from "./fx-kits";
 import { CRYSTAL_CAGE } from "./ultimate-fx/crystal-cage";
 /** Aura's shared hit, for whatever has none of its own, and its ultimates. */
 const GLASS = 0xdff4ff;
@@ -54,11 +54,11 @@ function auraHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   shards(fx, x, y, 8, color, { power: 0.8 });
-  shot(fx.reduced ? 140 : 300, (k) => {
+  shot(fx.reduced ? 140 : 300, (k, x, y) => {
     fx.glow(x, y - 18, 36 * (1 - k * 0.4), color, 0.6 * (1 - k));
     const s = 18 * (1 - k * 0.5);
     fx.g.lineStyle(2, GLASS, 1 - k).strokePoints(

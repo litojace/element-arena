@@ -1,7 +1,10 @@
+import type Phaser from "phaser";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import {
   COMMAND,
   numbersAfter,
 } from "../../apps/client/src/graphics-list/commands";
+import { fakeImage, type Placed } from "./fake-image";
 
 /** A stand-in for the battle's scene, for tests of what an ultimate draws. */
 
@@ -13,15 +16,27 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
-interface Counter {
+export interface Counter {
   duration: number;
   onUpdate: (t: { getValue(): number }) => void;
   onComplete: () => void;
 }
 /** The moments of a tween that are drawn: its start, middle and end. */
 const THROUGH = [0, 0.5, 1];
-function runThrough(cfg: Counter, moments = THROUGH) {
-  for (const v of moments) cfg.onUpdate({ getValue: () => v });
+/**
+ * Runs a tween through at once. Each moment is a frame of its own, so what
+ * was drawn before it began is missed from there on (drawn-memory.ts).
+ */
+export function runThrough(
+  scene: Phaser.Scene,
+  cfg: Counter,
+  moments = THROUGH,
+) {
+  const fx = fxFor(scene);
+  for (const v of moments) {
+    fx.time += 16;
+    cfg.onUpdate({ getValue: () => v });
+  }
   cfg.onComplete();
 }
 /**
@@ -32,7 +47,8 @@ function runThrough(cfg: Counter, moments = THROUGH) {
  * `moments` picks others: [0] is what the first frame shows. With `webgl` its
  * layers keep a command list as Phaser's do, so still drawings are cut once
  * and placed; `written` says how many shapes and points went into the lists
- * since it was last asked.
+ * since it was last asked. A painted flame is noted in `pictures`, and as an
+ * outline (its box) painted in the colours of its fire.
  */
 export function fakeScene({
   held = false,
@@ -43,21 +59,28 @@ export function fakeScene({
     arcs: number[] = [],
     lines: number[][] = [],
     ellipses: number[][] = [],
-    /** Each filled circle, noted as an ellipse is. */
+    /** Each filled circle, noted as an ellipse is, and how strong. */
     circles: number[][] = [],
     outlines: { x: number; y: number }[][] = [],
     /** Each filled triangle's corners: x and y in turn. */
     triangles: number[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
+    /** Each round drawn, stroked or filled: how wide and how high. */
+    rounds: { wide: number; high: number }[] = [],
     /** Every colour filled or stroked with, in order. */
     paints: number[] = [],
     /** How strong each of those is, 0 to 1. */
     strengths: number[] = [],
+    /** Each painted picture placed. */
+    pictures: Placed[] = [],
+    /** How much wider and higher each still drawing is put than it was drawn. */
+    scales: number[][] = [],
     waiting: Counter[] = [],
     lists: number[][] = [];
   const graphics = () => {
-    let line = 1;
+    let line = 1,
+      depth = 0;
     const list: number[] = [];
     lists.push(list);
     const g: any = new Proxy(
@@ -68,37 +91,60 @@ export function fakeScene({
             ? scene
             : key === "commandBuffer"
               ? list
-              : (...a: any[]) => {
-                  if (webgl && /^(fill|stroke|line)(?!Style)/.test(String(key)))
-                    // One small square for each shape or point it draws.
-                    for (let n = a[0]?.length ?? 1; n > 0; n--)
-                      list.push(COMMAND.FILL_RECT, 0, 0, 1, 1);
-                  if (key === "lineStyle") line = a[2] ?? 1;
-                  if (key === "lineStyle") paints.push(a[1]);
-                  if (key === "fillStyle") paints.push(a[0]);
-                  if (key === "lineStyle") strengths.push(a[2] ?? 1);
-                  if (key === "fillStyle") strengths.push(a[1] ?? 1);
-                  if (key === "strokeEllipse") {
-                    widths.push(a[2]);
-                    rings.push({ wide: a[2], alpha: line });
-                  }
-                  if (key === "fillEllipse") ellipses.push(a);
-                  if (key === "fillCircle")
-                    circles.push([a[0], a[1], a[2] * 2, a[2] * 2]);
-                  // A copy: a shape may write its next points over these.
-                  if (key === "fillPoints")
-                    outlines.push(
-                      a[0].map((p: { x: number; y: number }) => ({ ...p })),
-                    );
-                  if (key === "arc") arcs.push(a[2]);
-                  if (key === "lineBetween") lines.push(a);
-                  if (key === "fillTriangle") triangles.push(a);
-                  return g;
-                },
+              : key === "depth"
+                ? depth
+                : (...a: any[]) => {
+                    if (key === "setDepth") depth = a[0];
+                    if (
+                      webgl &&
+                      /^(fill|stroke|line)(?!Style)/.test(String(key))
+                    )
+                      // One small square for each shape or point it draws.
+                      for (let n = a[0]?.length ?? 1; n > 0; n--)
+                        list.push(COMMAND.FILL_RECT, 0, 0, 1, 1);
+                    if (key === "lineStyle") line = a[2] ?? 1;
+                    if (key === "lineStyle") paints.push(a[1]);
+                    if (key === "fillStyle") paints.push(a[0]);
+                    if (key === "lineStyle") strengths.push(a[2] ?? 1);
+                    if (key === "fillStyle") strengths.push(a[1] ?? 1);
+                    if (key === "strokeEllipse") {
+                      widths.push(a[2]);
+                      rings.push({ wide: a[2], alpha: line });
+                    }
+                    if (key === "fillEllipse") ellipses.push(a);
+                    if (key === "strokeEllipse" || key === "fillEllipse")
+                      rounds.push({ wide: a[2], high: a[3] });
+                    if (key === "strokeCircle" || key === "fillCircle")
+                      rounds.push({ wide: a[2] * 2, high: a[2] * 2 });
+                    if (key === "fillCircle")
+                      circles.push([
+                        ...[a[0], a[1], a[2] * 2, a[2] * 2],
+                        strengths.at(-1) ?? 1,
+                      ]);
+                    // A copy: a shape may write its next points over these.
+                    if (key === "fillPoints")
+                      outlines.push(
+                        a[0].map((p: { x: number; y: number }) => ({ ...p })),
+                      );
+                    if (key === "scaleCanvas") scales.push(a);
+                    if (key === "arc") arcs.push(a[2]);
+                    if (key === "lineBetween") lines.push(a);
+                    if (key === "fillTriangle") triangles.push(a);
+                    return g;
+                  },
       },
     );
     return g;
   };
+  const image = () =>
+    fakeImage((placed) => {
+      pictures.push(placed);
+      outlines.push(placed.corners);
+      for (const color of placed.colors) {
+        paints.push(color);
+        strengths.push(placed.alpha);
+      }
+    });
   const scene: any = deep({
     sys: { game: { renderer: { type: webgl ? 2 : 1 } } },
     events: {
@@ -106,21 +152,21 @@ export function fakeScene({
       once: () => undefined,
       off: () => undefined,
     },
-    add: deep({ graphics, image: () => deep() }),
+    add: deep({ graphics, image }),
     cameras: {
       main: { width: 1280, height: 720, zoom: 1, shake: () => undefined },
     },
     tweens: {
       addCounter: (cfg: Counter) => {
         if (held) waiting.push(cfg);
-        else runThrough(cfg, moments);
+        else runThrough(scene, cfg, moments);
       },
     },
   });
   /** Runs what is held, and what that starts. */
   const runHeld = () => {
     for (let next = waiting.shift(); next; next = waiting.shift())
-      runThrough(next);
+      runThrough(scene, next);
   };
   /** The next frame, `ms` on: everything held is drawn once, or is over. */
   const spent = new Map<Counter, number>();
@@ -153,9 +199,12 @@ export function fakeScene({
       outlines,
       triangles,
       rings,
+      pictures,
+      rounds,
     },
     paints,
     strengths,
+    scales,
     runHeld,
     runFrame,
   };

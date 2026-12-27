@@ -4,16 +4,20 @@ import {
   groundFlat,
   groundRing,
   orbit,
+  quietRing,
 } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
+import { trailBack } from "./trail-back";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { crowdBurst } from "./crowd-burst";
+import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
-import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
+import { runeSeal } from "./rune-seal";
 import { voidMoments } from "./void-moments-fx";
 import { lerpColor } from "./fx-timing";
 
@@ -66,6 +70,8 @@ export interface FxParticle {
   grow?: number;
   /** Share of its life spent fading in, so it never pops into view. */
   fadeIn?: number;
+  /** Share of its life at full strength, before it fades out. */
+  hold?: number;
   /** Colour at the end of its life (a ramp from `color`). */
   to?: number;
   /** Sideways drift in pixels, a slow sway like ash or dust in the air. */
@@ -86,6 +92,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
@@ -124,9 +133,14 @@ export interface FxContext {
    */
   standing?: number;
   sc: number;
+  /** How high the feet are off the floor this frame, at scale 1: a scene's
+   *  worn things go up with them. Unset: on it. */
+  hop?: number;
   now: number;
   dt: number;
   angle: number;
+  /** The way it goes, where that isn't the way it faces (trail-back.ts). */
+  moveAngle?: number;
   moving: boolean;
   dashing: boolean;
   hurt: boolean;
@@ -134,11 +148,29 @@ export interface FxContext {
   /** This frame starts the round greeting, the victory, or the knockout. */
   greeting: boolean;
   celebrating: boolean;
+  /** The head hangs, its chin over the collar (a lost match's end). */
+  chinDown?: boolean;
+  /** Why a scene of the skin's own doesn't begin with this move, if it
+   *  doesn't (own-scene.ts). */
+  sceneOut?: SceneOut;
+  /** How large a scene of the skin's own is drawn, from the floor it stands
+   *  on: smaller where the stage has less room over it (scene-framing.ts).
+   *  Unset: its own size. */
+  sceneSize?: number;
+  /** How long the fight has been on, seconds; 0 or unset outside one. A scene
+   *  that began late leaves then. */
+  fighting?: number;
   knockedOut: boolean;
-  /** An ultimate just went off. */
+  /** An ultimate just went off: the frame its blow lands in the pose. */
   ultimate: boolean;
+  /** Its ultimate is winding up. */
+  ultimateWindingUp?: boolean;
+  /** When its ultimate last went off, whatever pose it held then. */
+  ultimateAt?: number;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
+  /** Low graphics: a scene's objects themselves, without their extras. */
+  plain?: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
   /**
@@ -161,12 +193,30 @@ export interface FxContext {
    */
   rings?: RingSink;
   /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
+  /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the
    * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /**
+   * How much of the wearer itself shows this frame, 0 to 1, for a moment
+   * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
+   * bar are not part of it. Not called: the wearer shows whole.
+   */
+  showWearer?: (seen: number) => void;
+  /** How much of its own name and bar shows this frame, 0 to 1, for a scene
+   *  that stands past them. Not called: they show whole. */
+  showPlate?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;
@@ -217,7 +267,7 @@ function trail(ctx: FxContext, art: SkinArt) {
   if (!art.trail || ctx.defeated || art.signature) return;
   const rate = ctx.dashing ? 40 : ctx.moving ? 6 : 0;
   if (!rate || !ctx.chance(rate, ctx.dt)) return;
-  const back = ctx.angle + Math.PI;
+  const back = trailBack(ctx);
   const shape = TRAIL_SHAPE[art.trail.kind];
   ctx.emit({
     x:
@@ -379,64 +429,13 @@ function detail(ctx: FxContext, art: SkinArt) {
   }
 }
 
-/**
- * Stage III: a rune seal on the knight's back, turning slowly. It is a
- * circle in the plane of the back, so it turns with the fighter: whole and
- * behind them from the front, narrowing to an edge-on ellipse behind the
- * back in profile, and in front of them (over the back, lighter) when they
- * face away.
- */
-function runeSeal(ctx: FxContext, color: number, hot: number) {
-  const { sc, now } = ctx;
-  // Facing: x across the screen, y toward the camera (angle π/2 = facing it).
-  const fx = Math.cos(ctx.angle),
-    fy = Math.sin(ctx.angle);
-  // The seal's width foreshortens with the turn (kept readable edge-on).
-  const kx = Math.max(0.34, Math.abs(fy));
-  const facingAway = fy < -0.2;
-  const layer = facingAway ? ctx.g : ctx.under;
-  const fade = facingAway ? 0.6 : 1;
-  // It sits a little behind the back: off to the side in profile.
-  const cx = ctx.headX - fx * sealAcross(ctx) * sc,
-    cy = ctx.headY + SEAL_BELOW_HEAD_TOP * sc,
-    r = 36 * sc,
-    pulse = (0.75 + Math.sin(now / 600) * 0.25) * fade;
-  /** A point on the seal's own plane (u across it, v up it) on screen. */
-  const at = (u: number, v: number) => ({ x: cx + u * kx, y: cy + v });
-  layer
-    .fillStyle(color, 0.1 * pulse)
-    .fillEllipse(cx, cy, (r + 6 * sc) * 2 * kx, (r + 6 * sc) * 2);
-  layer
-    .lineStyle(2.2 * sc, color, 0.7 * pulse)
-    .strokeEllipse(cx, cy, r * 2 * kx, r * 2);
-  layer
-    .lineStyle(1.2 * sc, hot, 0.5 * pulse)
-    .strokeEllipse(cx, cy, (r - 6 * sc) * 2 * kx, (r - 6 * sc) * 2);
-  layer
-    .lineStyle(1 * sc, color, 0.45 * pulse)
-    .strokeEllipse(cx, cy, r * 1.1 * kx, r * 1.1);
-  // Rune ticks between the rings turn one way...
-  for (let i = 0; i < 16; i++) {
-    const a = now / 3000 + (i / 16) * Math.PI * 2;
-    const p0 = at(Math.cos(a) * (r - 5 * sc), Math.sin(a) * (r - 5 * sc)),
-      p1 = at(Math.cos(a) * (r - 1.5 * sc), Math.sin(a) * (r - 1.5 * sc));
-    layer
-      .lineStyle(1.6 * sc, i % 4 ? color : hot, 0.85 * pulse)
-      .lineBetween(p0.x, p0.y, p1.x, p1.y);
-  }
-  // ...and a hexagram turns the other.
-  for (const off of [0, Math.PI]) {
-    const pts = [0, 1, 2].map((k) => {
-      const a = -now / 4200 + off + (k / 3) * Math.PI * 2 - Math.PI / 2;
-      return at(Math.cos(a) * (r - 7 * sc), Math.sin(a) * (r - 7 * sc));
-    });
-    layer.lineStyle(1.3 * sc, color, 0.55 * pulse).strokePoints(pts, true);
-  }
-}
+/** How high the rune shards orbit: under the chin of every champion. */
+const SHARDS_UP = -3;
 
 /**
  * The Void Knights' Awakening effects, in each knight's rune colour.
- * Stage I: black smoke curls off the armour with rune sparks.
+ * Stage I: black smoke curls off the armor with rune sparks, over a quiet
+ * ring on the ground.
  * Stage II: a rune circle turns on the ground beneath it.
  * Stage III: a rune seal turns behind its shoulders and rune shards orbit it.
  */
@@ -469,8 +468,11 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
       size: 1.6 * sc,
       color: Math.random() < 0.6 ? color : hot,
       shape: "spark",
+      // Behind the knight: never a scratch across its face.
+      behind: true,
     });
-  if (stage >= 2 && !ctx.noGround) {
+  if (stage < 2) quietRing(ctx, color);
+  else if (!ctx.noGround) {
     // A rune circle: a ring with glyph ticks that turns slowly.
     const k = 0.5 + Math.sin(now / 520) * 0.5;
     const w = 56 * sc;
@@ -498,9 +500,9 @@ function mythic(ctx: FxContext, art: SkinArt, stage: number) {
   }
   if (stage >= 3) {
     runeSeal(ctx, color, hot);
-    // Three rune shards orbit at chest height.
+    // Three rune shards orbit at the hips, clear of the chin.
     for (let i = 0; i < 3; i++) {
-      const o = orbit(ctx, i, 3, 1100, 30, 10, -14);
+      const o = orbit(ctx, i, 3, 1100, 32, 6, SHARDS_UP);
       const tgt = o.front ? ctx.g : ctx.under;
       const s = 3.4 * sc;
       tgt.fillStyle(color, 0.3).fillCircle(o.x, o.y, s * 1.8);
@@ -525,6 +527,7 @@ export function drawSkinFx(
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  crowdBurst(ctx, art);
   // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
   // even on a defeated frame, and draw nothing then.
   if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
@@ -754,7 +757,8 @@ export function drawAnyParticle(
     const k = Math.min(1, p.age / p.life);
     const inK = p.fadeIn ? Math.min(1, k / p.fadeIn) : 1;
     // Ease the fade-out: full for most of its life, then gone smoothly.
-    fade = inK * (1 - k * k);
+    const out = Math.max(0, k - (p.hold ?? 0)) / (1 - (p.hold ?? 0));
+    fade = inK * (1 - out * out);
     p = {
       ...p,
       size: p.size * (1 + ((p.grow ?? 1) - 1) * k),

@@ -1,4 +1,5 @@
-import { bossSkillsOf } from "./boss-skills/switch";
+import { drawnAnew } from "./boss-skills/switch";
+import type { HurtCue } from "./boss-life/hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,
@@ -101,7 +102,6 @@ class GloomMotion {
   copies = new Map<number, { x: number; y: number }>();
   exposed = false;
   seen = new Set<number>();
-  hurtAt = -10;
   splitAt = -10;
   deathAt = -1;
   roarAt = -10;
@@ -489,9 +489,6 @@ function paintYard(
   }
 }
 
-/** Boss skills 2.0 draws the ink itself; Reduce motion keeps this one. */
-const drawnAnew = () => bossSkillsOf("gloomshade");
-
 /** Every Gloomshade warning. Returns false for kinds it doesn't draw. */
 export function drawGloomshadeWarning(
   g: G,
@@ -605,7 +602,7 @@ export function drawGloomshadeWarning(
           h - 6,
         );
         // Ink hands rising out of the stone (raid-inkpurr-fx.ts).
-        if (!drawnAnew())
+        if (!drawnAnew(state.raid!))
           handsOnTile(
             g,
             (c + 0.5) * tw,
@@ -660,7 +657,7 @@ export function drawGloomshadeWarning(
       )
       .strokePath();
     // the little ink ghost coming down on them (beside the name tag)
-    if (!drawnAnew())
+    if (!drawnAnew(state.raid!))
       inkGhost(
         g,
         x + 52,
@@ -673,7 +670,7 @@ export function drawGloomshadeWarning(
     return true;
   }
   if (w.kind === "split") {
-    if (drawnAnew()) return true;
+    if (drawnAnew(state.raid!)) return true;
     // It shivers apart: rings spinning out from it.
     for (let k = 0; k < 3; k++) {
       const a = (reduced ? 0 : t * 4) + (k * Math.PI * 2) / 3;
@@ -759,7 +756,7 @@ export function drawGloomshade(
     }
   if (m.seen.size > 200) m.seen = new Set(r.warnings.map((w) => w.id));
   const low = fxFor(g.scene).density < 0.5,
-    anew = drawnAnew();
+    anew = drawnAnew(state.raid!);
   // New copies: a split. The ink of every body before it (all alike)
   // divides into glossy blobs that arc out to every spot, the real one's
   // included, and each body pops up where its blob lands. Blobs leave in
@@ -803,7 +800,6 @@ export function drawGloomshade(
   m.copies = now;
   m.exposed = exposed;
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(exposed || r.staggerUntil > state.time ? "core" : "chip");
   }
   if (r.phase > m.phase && live) {
@@ -820,12 +816,12 @@ export function drawGloomshade(
   m.phase = r.phase;
   m.result = r.result;
 
-  const life = bossLife(g, state, boss, clock, reduced);
+  const life = bossLife(g, state, boss, clock, reduced),
+    { hurt } = life;
   const t = m.time;
   const motion = reduced ? 0 : 1;
   const revealed = (r.revealUntil ?? 0) > state.time;
   const stagger = r.staggerUntil > state.time;
-  const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
   // dawn: it melts into its puddle, and the puddle fades (the pose times both)
   const fade = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 3.4)) : 0;
   // The attack being wound up (its warning) and the last one cast: every
@@ -952,6 +948,7 @@ export function drawGloomshade(
       cheap: !b.real,
       crowd: bodies.length > 1,
       hurt: b.real ? hurt : 0,
+      hurtFace: b.real && life.hurtFace,
       gilded: !!r.gilded,
       ascendant: r.variant === "ascendant",
       stagger: b.real && stagger,
@@ -1058,7 +1055,7 @@ function nearestLight(state: Snapshot, x: number, y: number) {
   )[0];
 }
 
-interface ShadeLook {
+interface ShadeLook extends HurtCue {
   key: string;
   /** The floor under the body. */
   x: number;
@@ -1078,7 +1075,6 @@ interface ShadeLook {
   cheap?: boolean;
   crowd?: boolean;
   alpha: number;
-  hurt: number;
   gilded: boolean;
   ascendant?: boolean;
   stagger: boolean;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, OBSTACLES, type Projectile } from "@arena/shared";
-import { Fx, fxFor } from "../../apps/client/src/fx-engine";
+import { CHARACTERS, OBSTACLES, RULES, type Projectile } from "@arena/shared";
+import { Fx, STAND_STEP, fxFor } from "../../apps/client/src/fx-engine";
 import { drawProjectile } from "../../apps/client/src/skill-effects";
 
 /** Same rule as the arena scene: fighters and blocks sort by ground y. */
@@ -85,16 +85,64 @@ describe("effects and stone cover", () => {
     expect((fx.stand(376) as any).depth).toBeGreaterThan(fighterDepth(370));
   });
 
-  it("reuses its standing layers, and never makes more than its cap", () => {
+  it("keeps things past a block's front edge in their own order", () => {
+    const { scene } = fakeScene();
+    const fx = new Fx(scene);
+    fx.setOccluders(EDGES, fighterDepth);
+    const depths = Array.from({ length: 60 }, (_, step) =>
+      fx.standDepth(step * STAND_STEP),
+    );
+    // The furthest back is under all in front of it, on the whole court: at
+    // one depth, whichever was asked for last would be drawn over the rest.
+    for (let i = 1; i < depths.length; i++)
+      expect(depths[i], `ground ${i * STAND_STEP}`).toBeGreaterThan(
+        depths[i - 1],
+      );
+    // Still just in front of its block, and of no one a hair further on.
+    for (const edge of EDGES)
+      for (let past = 0; past < 21; past++) {
+        expect(fx.standDepth(edge + past)).toBeGreaterThan(fighterDepth(edge));
+        expect(fx.standDepth(edge + past)).toBeLessThan(
+          fighterDepth(edge + Math.max(0.1, past)),
+        );
+      }
+  });
+
+  it("gives every row of the court a layer of its own, all made at once", () => {
     const { scene, made } = fakeScene();
     const fx = new Fx(scene);
-    fx.setOccluders([], fighterDepth);
-    for (let y = 0; y < 900; y += 5) fx.stand(y);
     const first = made.length;
-    expect(first).toBeLessThan(40);
+    fx.setOccluders(EDGES, fighterDepth);
+    // Two of the widest ultimates at the court's two ends ask for all of it.
+    const rows: number[] = [];
+    for (let y = -STAND_STEP * 15; y <= RULES.height + 240; y += STAND_STEP)
+      rows.push(y);
+    // Asked for from the front back, as a busy fight may.
+    const layers = [...rows].reverse().map((y) => fx.stand(y) as any);
+    expect(new Set(layers).size).toBe(rows.length);
+    const depths = layers.map((layer) => layer.depth);
+    expect(depths).toEqual([...depths].sort((p, q) => q - p));
     (fx as any).begin(16);
-    for (let y = 0; y < 900; y += 5) fx.stand(y);
+    for (const y of rows) fx.stand(y);
+    // None is made in a fight.
     expect(made.length).toBe(first);
+  });
+
+  it("wipes what stood last frame, and only that", () => {
+    const { scene, made } = fakeScene();
+    const fx = new Fx(scene);
+    /** How many layers the next frame's start wipes. */
+    const wiped = () => {
+      const before = made.map(({ calls }) => calls);
+      (fx as any).begin(16);
+      return made.filter(({ calls }, i) => calls > before[i]!).length;
+    };
+    wiped();
+    const always = wiped();
+    fx.stand(400);
+    fx.stand(500);
+    expect(wiped()).toBe(always + 2);
+    expect(wiped()).toBe(always);
   });
 
   it("keeps everything on top when there is no cover", () => {

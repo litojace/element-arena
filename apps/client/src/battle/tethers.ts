@@ -38,7 +38,10 @@ export function drawTether(
     );
   if (!to) return;
   if (how?.ally)
-    kit.holdSunlink(scene, caster.id, { ...from, tx: to.x, ty: to.y });
+    kit.holdSunlink(scene, caster.id, {
+      ...{ ...from, tx: to.x, ty: to.y },
+      ally: held.target,
+    });
   else if (how?.yank)
     kit.holdLiveWire(scene, {
       owner: caster.id,

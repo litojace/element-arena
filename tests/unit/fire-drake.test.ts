@@ -4,14 +4,14 @@ import {
   fireDrake,
   type DrakePath,
 } from "../../apps/client/src/ultimate-fx/fire-drake";
-import { FIRE } from "../../apps/client/src/ultimate-fx/flames";
+import { FIRE } from "../../apps/client/src/fire/tones";
 
 type Pt = { x: number; y: number };
 const PATH: DrakePath = {
   x: 0,
   foot: 0,
   top: -500,
-  round: 56,
+  round: 72,
   turns: 2.4,
   start: Math.PI,
 };

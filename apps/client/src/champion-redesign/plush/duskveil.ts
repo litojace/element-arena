@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -12,6 +13,7 @@ import {
   mirroredPath,
   path,
 } from "../kit";
+import { framed } from "../frame";
 import { sided } from "../limbs";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { metal, star } from "./materials";
@@ -51,11 +53,16 @@ const cloth = (
   );
 
 // ----------------------------------------------------------------------- Hood
-const HOOD = {
+export const DUSKVEIL_HOOD = {
   front:
     "M55 107Q48 74 73 56Q90 44 96 23Q101 8 114 11Q122 15 116 20Q108 26 110 40Q128 50 140 67Q152 86 145 107Q142 115 138 108Q135 105 133 111Q129 119 124 113Q115 125 100 125Q85 125 76 113Q71 119 67 111Q65 105 62 108Q58 115 55 107Z",
   side: "M56 106Q48 78 66 61Q84 48 91 25Q96 9 109 11Q118 14 112 20Q104 27 109 42Q131 52 138 76Q143 98 137 111Q133 118 129 110Q126 107 123 115Q118 123 112 116Q102 126 84 125Q65 122 56 106Z",
 };
+/** The dark in the hood, from the front and in profile: [x, y, rx, ry]. */
+export const DUSKVEIL_FACE = {
+  front: [100, 94, 29, 23],
+  side: [78, 94, 21, 23],
+} as const;
 /** The dark in the hood, its hem turned back and stitched. */
 const opening = (
   k: Kit,
@@ -96,7 +103,11 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   return (
     k.form(
       // Its tip leans one way: seen from behind, the other way.
-      side ? HOOD.side : back ? mirroredPath(HOOD.front) : HOOD.front,
+      side
+        ? DUSKVEIL_HOOD.side
+        : back
+          ? mirroredPath(DUSKVEIL_HOOD.front)
+          : DUSKVEIL_HOOD.front,
       cloth(k, t, "hood", [86, 58, 74]),
       flat("M44 108Q100 146 156 106V136H44Z", t.deep, 0.4) +
         line(folds, t.deep, 2.6, 0.4) +
@@ -106,22 +117,30 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     ) +
     (back
       ? backMark("moon", moonPatch(t), skin)
-      : opening(k, t, side ? [78, 94, 21, 23] : [100, 94, 29, 23]) +
-        line(
-          side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+      : opening(k, t, DUSKVEIL_FACE[side ? "side" : "front"]) +
+        smiling(
+          line(
+            side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+            t.p.glow,
+            2.2,
+          ),
+          [side ? 69.6 : 100, 109, 6.4],
           t.p.glow,
-          2.2,
         ) +
         star(side ? 114 : 125, side ? 62 : 60, 5.4, t.thread))
   );
 };
+/** The moon on the back of the hood. */
+const DUSKVEIL_MOON =
+  "M104 68Q86 72 86 88Q88 105 106 106Q115 105 120 97Q106 99 101 88Q98 77 104 68Z";
+/** The room round that patch, its ink and stars in it, for a print to spare. */
+export const DUSKVEIL_PATCH_ROOM =
+  "M106.8 65.6Q84.6 69.6 84.6 88Q86.6 106.6 106 107.6Q117 106.6 123 94.8Q107.4 97.6 102.6 87.6Q99.8 78 106.8 65.6Z" +
+  "M116 75.6L122.4 82L116 88.4L109.6 82Z" +
+  "M80 99.8L84.2 104L80 108.2L75.8 104Z";
 /** A crescent moon and two stars, sewn on the back of the hood. */
 const moonPatch = (t: Tones) =>
-  path(
-    "M104 68Q86 72 86 88Q88 105 106 106Q115 105 120 97Q106 99 101 88Q98 77 104 68Z",
-    t.thread,
-    ' stroke-width="1.8"',
-  ) +
+  path(DUSKVEIL_MOON, t.thread, ' stroke-width="1.8"') +
   line("M100 75Q92 80 92.4 89Q94 98 103 101", t.p.mid, 1.5, 0.9).replace(
     "/>",
     ' stroke-dasharray="3 3"/>',
@@ -130,7 +149,7 @@ const moonPatch = (t: Tones) =>
   star(80, 104, 3.4, t.thread);
 
 // ----------------------------------------------------------------------- Robe
-const ROBE = {
+export const DUSKVEIL_ROBE = {
   front:
     "M75 116Q100 108 125 116Q135 142 144 165Q141 173 133 165Q130 177 122 177Q115 177 112 167Q107 178 100 178Q93 178 89 167Q85 177 78 176Q70 175 68 165Q60 173 56 165Q66 142 75 116Z",
   // Up under the hood, which a nod lifts off the mantle.
@@ -139,7 +158,7 @@ const ROBE = {
 const robe = (k: Kit, t: Tones, dir: RedesignView) => {
   const side = dir === "left";
   return k.form(
-    side ? ROBE.side : ROBE.front,
+    side ? DUSKVEIL_ROBE.side : DUSKVEIL_ROBE.front,
     k.linear(
       "robe",
       [80, 112, 112, 180],
@@ -187,6 +206,11 @@ const patch = (t: Tones, x: number) =>
     1.3,
     0.8,
   );
+/** Where a sleeve starts and ends: under the mantle, or over a garment under the hood. */
+const SHOULDER = {
+  mantle: ["M118 119Q138 124 146 138", ""],
+  hood: ["M112 112Q138 120 146 138", "Q111 125 108 112"],
+} as const;
 /** A wide sleeve with a small pale hand in it. */
 const sleeve = (
   k: Kit,
@@ -194,10 +218,10 @@ const sleeve = (
   name: string,
   at: (d: string) => string,
   handX: number,
-  shoulder = "",
+  [from, to]: readonly [string, string] = SHOULDER.mantle,
 ) => {
   const edge = at(
-    `M118 119Q138 124 146 138Q150 146 150 152Q142 158 129 154Q127 143 115 134${shoulder}`,
+    `${from}Q150 146 150 152Q142 158 129 154Q127 143 115 134${to}`,
   );
   return (
     dot(handX, 156, 7, 6.6, t.p.dark) +
@@ -281,6 +305,8 @@ export const duskveilPolished: Redesign = {
     tail: [140, 157],
     side: { tail: [120, 158] },
   }),
+  // The hand out of its other sleeve; in profile the robe hides it.
+  freePaw: { down: framed(60, 156) },
   castHand: {
     down: { part: "armR", at: [140, 157] },
     left: { part: "armR", at: [82, 157] },
@@ -293,11 +319,15 @@ export const duskveilPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
+    const under = ctx.sleeveless ? SHOULDER.hood : SHOULDER.mantle;
     const arms = {
-      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60),
+      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60, under),
       armR: side
-        ? sleeve(k, t, "sleeveN", nearSleeve, 82, nearShoulder(119))
-        : sleeve(k, t, "sleeveR", sided(1), 140),
+        ? sleeve(k, t, "sleeveN", nearSleeve, 82, [
+            SHOULDER.mantle[0],
+            nearShoulder(119),
+          ])
+        : sleeve(k, t, "sleeveR", sided(1), 140, under),
     };
     return {
       layers: {

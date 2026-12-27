@@ -13,6 +13,8 @@ export type MarkKind =
   | "spot"
   /** A seam line across a shell or a stone. */
   | "seam"
+  /** A dark hole in a shell, where the head or a leg goes in. */
+  | "opening"
   /** One leaf scale. */
   | "scale"
   /** A flower (a group of petals). */

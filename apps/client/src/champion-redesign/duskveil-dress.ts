@@ -50,6 +50,8 @@ const NEAR: SleeveCut = {
   cuff: nearSleeve(FRONT.cuff),
   folds: nearSleeve(FRONT.folds),
 };
+/** Those two cuts, for a costume that draws its own sleeves on them. */
+export const DRESS_SLEEVES = { front: FRONT, side: NEAR } as const;
 
 /** Duskveil's resting arms in a costume's sleeves, by layer. */
 export const duskveilSleeves = (

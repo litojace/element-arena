@@ -18,15 +18,24 @@ const STEPS: FilmStep[] = [
   { move: "hurt", seconds: 0.6, castMs: 300 },
   { move: "victory", seconds: 2.4 },
 ];
+/** What only that champion does, after the rest. */
+const OWN: Partial<Record<CharacterId, readonly [string, FilmStep]>> = {
+  terradon: ["In its shell", { move: "tucked", seconds: 0.6 }],
+};
 /** The moments shown (seconds in the film). */
-const SHOWN = [
+const SHOWN: (readonly [string, number])[] = [
   ["At rest", 0.4],
   ["Walking", 1.2],
   ["Waving", 2.3],
   ["Ultimate", 3.4],
   ["Hit", 4.4],
   ["Celebrating", 5.9],
-] as const;
+];
+const own = OWN[id];
+if (own) {
+  STEPS.push(own[1]);
+  SHOWN.push([own[0], 7.6]);
+}
 const versions = process.env.NEW_ONLY ? VERSIONS.slice(1) : VERSIONS;
 const times = SHOWN.map(([, at]) => at);
 

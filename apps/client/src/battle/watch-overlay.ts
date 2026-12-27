@@ -17,12 +17,12 @@ import {
 } from "../overlay";
 import { isRaider } from "../../../../packages/shared/src/raid";
 import { raidBossTitle } from "../raid-words";
-import { iconLabel } from "../menu-icons";
 import { fighterArt, scopeIds } from "../fighter-art";
 import { skinOf } from "../app/identity";
 import { arenaName, arenaTip } from "../court-names";
-import { recapMarkup, standingsMarkup } from "../match-recap";
-import { stopWatching } from "../party/party";
+import { watchEnd } from "../results/end/watch-end";
+import { showResults } from "../results/screen/results-screen";
+import { resultSerial } from "./battle-state";
 import { HUD } from "./hud-words";
 import type { MatchSideDeps as Deps } from "../main";
 
@@ -105,12 +105,19 @@ export function renderWatchOverlay(overlay: HTMLElement) {
     overlay.style.pointerEvents = "none";
     return;
   }
+  if (state!.phase === "finished") {
+    showResults(overlay, watchEnd(state!), {
+      key: `watch:${state!.code}:${resultSerial}`,
+      state: state!,
+      myId: "",
+    });
+    return;
+  }
   overlay.style.pointerEvents = "auto";
   const name = (id: string | null) =>
     escape(state!.players.find((p) => p.id === id)?.name ?? "");
   let heading = "",
-    details = "",
-    actions = "";
+    details = "";
   const raid = state!.raid;
   if (raid) {
     // A raid: the raiders against the boss, its own words between fights.
@@ -121,13 +128,6 @@ export function renderWatchOverlay(overlay: HTMLElement) {
     } else if (state!.phase === "intermission") {
       heading = t("match.watch.raidRites");
       details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
-    } else if (state!.phase === "finished") {
-      heading =
-        raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
-      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
-      actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
     }
   } else if (state!.phase === "briefing") {
     heading = t("match.watch.playersReady");
@@ -158,22 +158,9 @@ export function renderWatchOverlay(overlay: HTMLElement) {
     heading = t("match.paused.player");
     details = t("match.paused.waiting", { seconds: LIVE_SECONDS });
   }
-  if (state!.phase === "finished" && !raid) {
-    heading = isTeams()
-      ? (state!.winnerTeam ?? 0) === 1
-        ? t("match.win.red")
-        : t("match.win.blue")
-      : t("match.win.player", { name: name(state!.winner) });
-    details =
-      (isFfa() ? standingsMarkup(state!, "") : "") + recapMarkup(state!, "");
-    actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
-  }
   setOverlayMarkup(
     overlay,
-    `<div class="overlay-card${actions ? " action-overlay" : state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${t("match.watch.eyebrow", { code: escape(state!.code) })}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.results.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`,
-    actions
-      ? `${state!.code}:${state!.matchId ?? ""}:${state!.phase}`
-      : undefined,
+    `<div class="overlay-card${state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${t("match.watch.eyebrow", { code: escape(state!.code) })}</span><h2>${heading}</h2><div>${details}</div></div>`,
   );
   fillLiveSeconds(
     overlay,
@@ -181,6 +168,4 @@ export function renderWatchOverlay(overlay: HTMLElement) {
   );
   if (state!.phase === "countdown")
     fillLiveCountdown(overlay, state!.remaining);
-  const stop = document.getElementById("watch-stop");
-  if (stop) stop.onclick = () => void stopWatching();
 }

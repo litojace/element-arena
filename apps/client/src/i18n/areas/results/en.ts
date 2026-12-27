@@ -1,10 +1,9 @@
 /**
- * After a match and gifts: rewards, reveals, the recap, battle callouts and the coach, the daily gift (result-rewards.ts, reward-reveal.ts, results/reward-pack.ts, match-recap.ts, battle-text.ts, battle-coach.ts, daily-gift.ts).
+ * After a match and gifts: rewards, reveals, the recap, battle callouts and the coach, the daily gift (results/end/, reward-reveal.ts, results/reward-pack.ts, battle-text.ts, battle-coach.ts, daily-gift.ts).
  * Keys start with "results.". docs/localization.md: the voice of each language.
  */
 export const results = {
-  // The result sheet's reward tiles (result-rewards.ts).
-  "results.rewards.aria": "What this match earned",
+  // The results screen's rewards (results/end/).
   "results.pending.noXp":
     "No XP this time · play at least 20 active seconds and it counts.",
   "results.pending.unavailable":
@@ -22,27 +21,23 @@ export const results = {
   "results.xp.max": "Max level",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Level {level}, {percent}% of the way to the next",
-  "results.xp.burst": "Level up!",
 
   "results.rank.label": "Rank",
-  "results.rank.labelPlacement": "Rank · {n} placement left",
   "results.rank.bar": "{rating} rating, {next} at {at}",
   "results.rank.barTop": "{rating} rating",
   "results.rank.shieldHeld": "Your shield held",
   "results.rank.next": "{next} at {at}",
   "results.rank.top": "The highest rank",
-  "results.rank.burst.shield": "Shield",
   "results.rank.burst.ranked": "Ranked!",
   "results.rank.burst.newTier": "New tier!",
   "results.rank.burst.up": "Rank up!",
 
   "results.season.label": "Season",
   "results.season.tier": "Tier {n}",
-  "results.season.of": "of {total}",
+  "results.season.tierOf": "Tier {n}/{total}",
   "results.season.bar": "Season tier {n} of {total}",
   "results.season.done": "Every tier cleared!",
-  "results.season.toNext": "{into} / {per} to tier {next}",
-  "results.season.burst": "Tier up!",
+  "results.season.toNext": "{into}/{per} to tier {next}",
 
   "results.mastery.label": "Mastery",
   "results.mastery.tier.Bronze": "Bronze",
@@ -59,7 +54,6 @@ export const results = {
     "{easy} bots don't count for mastery: try {normal} or {hard}",
 
   "results.coins.label": "Coins",
-  "results.coins.note": "Safe in your wallet",
   "results.coins": "{n} coins",
   "results.coins.gain": "+{n} coins",
 
@@ -98,7 +92,7 @@ export const results = {
   "results.pack.failed":
     "Couldn't equip everything right now. Try again, or use the Wardrobe.",
 
-  // The recap table, records and standings (match-recap.ts).
+  // The recap table, records and standings (results/end/match-table.ts).
   "results.recap.you": "you",
   "results.recap.player": "Player",
   "results.recap.dealt": "Dealt",
@@ -113,18 +107,9 @@ export const results = {
   "results.records.together.one": "With {name}: {n} match together",
   "results.records.together.other": "With {name}: {n} matches together",
   "results.records.vs": "You vs {name}: {score} all time",
-  "results.records.rating": "Rating {rating}",
-  "results.records.placementLeft": "{n} placement left",
   "results.records.addFriend": "Add {name} as a friend",
   "results.records.unconfirmed": "Counts once everyone’s game has saved it.",
-  "results.standings.place.1": "1st",
-  "results.standings.place.2": "2nd",
-  "results.standings.place.3": "3rd",
-  "results.standings.place.4": "4th",
-  "results.standings.place.n": "{n}th",
-  "results.standings.place": "Place",
   "results.standings.wins": "Round wins",
-  "results.standings.aria": "Places by round wins",
 
   // The first match's coach (battle-coach.ts).
   "results.coach.goal.one": "Win this round to take the match!",
@@ -166,4 +151,42 @@ export const results = {
   "results.gift.rule":
     "Miss a day? Your streak lives on. Miss two and it starts over.",
   "results.gift.offline": "Couldn't reach the server. Try again.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "Victory!",
+  "results.end.loss": "Good fight!",
+  "results.end.place.1": "1st place!",
+  "results.end.place.2": "2nd place",
+  "results.end.place.3": "3rd place",
+  "results.end.place.4": "4th place",
+  "results.end.score": "{a} – {b} against {name}",
+  "results.end.left": "{name} left the match",
+  "results.end.leftAll": "Everyone else left the match",
+  "results.end.ffa.you.one": "You took it with {n} round",
+  "results.end.ffa.you.other": "You took it with {n} rounds",
+  "results.end.ffa.winner.one": "{name} took it with {n} round",
+  "results.end.ffa.winner.other": "{name} took it with {n} rounds",
+  "results.end.behind.one": "Just {n} round behind {name}",
+  "results.end.behind.other": "{n} rounds behind {name}",
+  "results.end.rankIn.one": "{next} in {n} point",
+  "results.end.rankIn.other": "{next} in {n} points",
+  "results.end.placement.one": "{n} more match to your first rank",
+  "results.end.placement.other": "{n} more matches to your first rank",
+  "results.end.achievement": "Achievement",
+  "results.end.details": "Details",
+  "results.end.close": "Close",
+  "results.end.room": "Room",
+  "results.end.menu": "Menu",
+  "results.end.waiting": "Waiting…",
+  "results.end.ready": "{n}/{total} ready",
+  "results.end.fromFloor": "From floor {floor}",
+  "results.end.raid.cleared.solo": "Cleared in {time} · {damage} damage",
+  "results.end.raid.survived.solo": "Held on for {time} · {damage} damage",
+  "results.end.raid.cleared.team":
+    "Cleared together in {time} · {damage} damage",
+  "results.end.raid.survived.team":
+    "The team held on for {time} · {damage} damage",
+  "results.end.raiders.one": "Solo",
+  "results.end.raiders.other": "{n} raiders",
+  "results.end.xpFrom": "XP: {list}",
 };

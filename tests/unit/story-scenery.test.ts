@@ -171,11 +171,12 @@ describe("the story comic's painted scenery", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          // The painters (the comic's, and the trails' and the stickers' that
-          // borrow them).
+          // The painters (the comic's, and those that borrow them: the
+          // trails', the stickers', the Spire's far towers').
           return path.endsWith("story/comic/scenery/paint") ||
             path.endsWith("story/world/trail/paint") ||
-            path.endsWith("story/stickers/paint")
+            path.endsWith("story/stickers/paint") ||
+            path.endsWith("results/stage/towers/paint")
             ? []
             : importers(path);
         // (A "./paint/" import counts only beside the scenery: the Plaza's
@@ -194,5 +195,25 @@ describe("the story comic's painted scenery", () => {
       "utf8",
     );
     expect(backdrops).not.toMatch(/getContext|createElement\("canvas"\)/);
+  });
+});
+
+// Chapter 2's last night: panel 15 showed the garden dark before panel 16
+// put its lanterns out.
+describe("the garden's lanterns across the water", () => {
+  const lanterns = (id: keyof typeof BACKDROPS) =>
+    BACKDROPS[id].layers.far!.filter((p) => p.picture === "shallows-lantern");
+
+  it("burn at the idol's steps until they go out, one after another", () => {
+    const out = lanterns("shallows-idol-top").map((p) => p.until!);
+    expect(out).toHaveLength(8);
+    expect(out).toEqual([...new Set(out)].sort((a, b) => a - b));
+    for (const lit of ["shallows-idol-steps", "shallows-idol-note"] as const) {
+      expect(lanterns(lit), lit).toHaveLength(out.length);
+      expect(
+        lanterns(lit).every((p) => p.until === undefined),
+        lit,
+      ).toBe(true);
+    }
   });
 });

@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Chơi tiếp",
   "storymap.stages": "Các màn",
   "storymap.done": "Qua chương rồi nha. Đi săn mấy ngôi sao còn sót đi.",
+  "storymap.doneAll": "Qua chương, gom sạch sao luôn. Đỉnh nóc!",
   "storymap.locked.after": "Qua chương {n} để mở",
   "storymap.locked.soon": "Sắp ra mắt",
   // A comic's last page: the chapter that comes next.
@@ -83,12 +84,15 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "Rương sao ở mốc {n} sao",
   "storymap.chest.opened": "Rương sao ở mốc {n} sao, đã mở",
+  "storymap.chest.ready": "Rương sao ở mốc {n} sao, sẵn sàng mở",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "Rương {n} sao",
   "storymap.chest.toGo": "Còn thiếu: {n} sao",
+  "storymap.chest.next":
+    "Của bạn rồi đó! Qua một màn bất kỳ ở đây là rương bật mở. Encore không tính nha.",
   "storymap.chest.got": "Mở rồi. Của bạn hết đó.",
   "storymap.chest.holds": "Bên trong",
-  "storymap.chest.opening": "Mở rương · {n} sao",
+  "storymap.chest.opening": "Mở rương\n{n}\u00a0sao",
   "storymap.prize.see": "Xem {name}",
   "storymap.prize.how": "Cách lấy",
   "storymap.prize.howStage": "Qua {stage} lần đầu",

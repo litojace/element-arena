@@ -5,7 +5,6 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, hash, type G } from "../../fx-kits";
 import { hold, type Moment } from "../../ultimate-fx/held";
 import {
-  SQ,
   floorRing,
   landingOf,
   onRing,
@@ -13,6 +12,7 @@ import {
 } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { rimed } from "./rimed";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 /**
  * Black Ice: "Black ice at your aim: enemies on it slide about." One dark
@@ -68,7 +68,7 @@ function sky(
       end = (u: number) => Math.sqrt(Math.max(0, 0.84 ** 2 - u * u)),
       spot = (u: number, v: number) => ({
         x: at.x + (u * 0.82 + v * 0.5) * r * 0.98,
-        y: at.y + (v * 0.82 - u * 0.5) * r * 0.98 * SQ,
+        y: at.y + (v * 0.82 - u * 0.5) * r * 0.98,
       }),
       a = mid - wide / 2,
       b = mid + wide / 2;
@@ -110,6 +110,9 @@ function drawSheet(fx: Fx, { held, age, gone }: Moment<Sheet>) {
     cracks(g, at, r * grown, seed, tones, smoothstep(0.05, 0.4, age));
     return;
   }
+  // The light on it and its edge go as it splits, not in one frame.
+  sky(g, at, r * 0.9, tones, 1 - smoothstep(0, 0.4, gone), 0);
+  floorRing(g, at, r, 2, tones.rime, 0.9 * edgeLeft(gone * MELTS));
   // Plates, each sliding out a little and shrinking as it melts.
   for (let i = 0; i < PLATES; i++) {
     const a0 = crackAt(seed, i),
@@ -197,7 +200,7 @@ function windup(
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(tones.deep, 0.3 * shown)
-      .fillEllipse(at.x, at.y, a.radius * 2 * k, a.radius * 2 * SQ * k, 48);
+      .fillEllipse(at.x, at.y, a.radius * 2 * k, a.radius * 2 * k, 48);
     floorRing(fx.floorSolid, at, a.radius, 5, tones.ink, 0.6 * shown);
     floorRing(fx.floorSolid, at, a.radius, 2.4, tones.rime, shown);
   });

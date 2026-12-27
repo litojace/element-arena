@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { hash, type G } from "../fx-kits";
+import { fillBetween, type Edge } from "../graphics-list/band-shape";
 import { fluff } from "./fluff";
 
 /** What water is made of, from its ink to its foam. */
@@ -34,7 +35,15 @@ export function crown(
         y: y - high * (1 - 0.5 * u * u) * own * (0.4 + 0.6 * head),
       };
     }),
-    pts = [{ x: x - wide * 0.6, y }, ...edge, { x: x + wide * 0.6, y }];
+    // Its foot goes round toward the camera, as a ring on the floor does.
+    foot = Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 10) * Math.PI;
+      return {
+        x: x + Math.cos(a) * wide * 0.6,
+        y: y + Math.sin(a) * Math.min(wide * 0.3, high * 0.45),
+      };
+    }),
+    pts = [...edge, ...foot];
   g.lineStyle(4.5, WATER.ink, alpha).strokePoints(pts, true, true);
   g.fillStyle(mixColour(color, WATER.deep, 0.2), alpha).fillPoints(pts, true);
   g.fillStyle(mixColour(color, WATER.foam, 0.55), alpha).fillPoints(
@@ -86,17 +95,18 @@ export function waterRope(
           y: p.y - ((b.x - a.x) / long) * out,
         };
       }),
-    body = [...side(1), ...side(-1).reverse()];
-  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(body, !runsOn, !runsOn);
-  g.fillStyle(mixColour(color, WATER.deep, 0.35), alpha).fillPoints(body, true);
-  g.fillStyle(mixColour(color, WATER.glass, 0.55), alpha).fillPoints(
-    [...side(0.92), ...side(-0.05).reverse()],
-    true,
+    top = side(1),
+    foot = side(-1),
+    along = (tone: number, share: number, one: Edge, other: Edge) =>
+      fillBetween(g.fillStyle(tone, share * alpha), one, other);
+  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(
+    [...top, ...[...foot].reverse()],
+    !runsOn,
+    !runsOn,
   );
-  g.fillStyle(WATER.foam, 0.9 * alpha).fillPoints(
-    [...side(0.72), ...side(0.38).reverse()],
-    true,
-  );
+  along(mixColour(color, WATER.deep, 0.35), 1, top, foot);
+  along(mixColour(color, WATER.glass, 0.55), 1, side(0.92), side(-0.05));
+  along(WATER.foam, 0.9, side(0.72), side(0.38));
 }
 
 /** A bead of water on its own, with its glint. */

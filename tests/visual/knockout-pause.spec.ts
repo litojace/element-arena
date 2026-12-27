@@ -165,11 +165,13 @@ function shown(page: Page) {
       pad = document.querySelector(".touch-pad"),
       overlay = document.getElementById("arena-overlay")!;
     return {
-      screen: overlay.childElementCount
-        ? (["is-break", "is-sheet"].find((c) =>
-            overlay.classList.contains(c),
-          ) ?? "other")
-        : "",
+      screen: !overlay.childElementCount
+        ? ""
+        : overlay.querySelector(".rx")
+          ? "results"
+          : overlay.classList.contains("is-break")
+            ? "is-break"
+            : "other",
       dimmed: getComputedStyle(overlay).backgroundImage !== "none",
       chip: !document.getElementById("phase-label")!.hidden,
       controls: pad ? getComputedStyle(pad).visibility : "none",
@@ -282,7 +284,7 @@ test("the results wait for a match's last knockout, and need no new snapshot", a
     await run(page, 1080);
     expect((await shown(page)).screen).toBe("");
     await run(page, 60);
-    expect((await shown(page)).screen).toBe("is-sheet");
+    expect((await shown(page)).screen).toBe("results");
     await run(page, 600);
     await snap(page, info, "knockout-results-844x390");
   } finally {

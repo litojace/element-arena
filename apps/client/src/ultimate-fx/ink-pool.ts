@@ -8,6 +8,9 @@ import type { Pt } from "./lightning";
 const DEEP = 0x1c1038,
   SHEEN = 0x5a3fae;
 
+/** Its outermost line: this share of its reach, less its lobes. */
+const SHORE = { share: 0.98, lobes: 0.1 };
+
 /** Where ink lies: out to `reach` of the radius, and never past it. */
 export interface InkSpill {
   x: number;
@@ -96,6 +99,15 @@ export function inkOutline(
   return [...outer, ...inner];
 }
 
+/** Where the ink begins and ends the way `a` from its middle, if it lies there. */
+export function inkSpan(s: InkSpill, a: number) {
+  // How far round from its own way, whichever way it points.
+  const round = Math.atan2(Math.sin(a - s.angle), Math.cos(a - s.angle)),
+    k = 0.5 + round / (2 * s.half);
+  if (s.reach <= 0 || k < 0 || k > 1) return undefined;
+  return across(s, k, a, SHORE.share, SHORE.lobes);
+}
+
 /** Pools that have run all the way out, by their shape. */
 const pools = new StillDrawings<string>(8);
 export function inkPool(fx: Fx, s: InkSpill, alpha: number) {
@@ -118,7 +130,7 @@ export function inkPool(fx: Fx, s: InkSpill, alpha: number) {
 /** The ink itself: its shore, the sheen along it and the deep. */
 function spilt(g: G, s: InkSpill, steps: number, alpha: number) {
   for (const [color, share, lobes, show] of [
-    [ARM.ink, 0.98, 0.1, 0.9],
+    [ARM.ink, SHORE.share, SHORE.lobes, 0.9],
     [SHEEN, 0.945, 0.1, 0.8],
     [DEEP, 0.92, 0.11, 1],
   ])

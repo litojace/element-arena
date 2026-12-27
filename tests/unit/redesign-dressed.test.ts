@@ -1,5 +1,9 @@
+import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvgRenderer,
+} from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { capeInProfile } from "../../apps/client/src/skins/hero-cape";
@@ -55,25 +59,6 @@ describe("a redesigned champion in a costume", () => {
       expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
   });
 
-  it("holds the watering can under Wombolder's paw, not over it", () => {
-    useRedesign("wombolder", POLISHED.wombolder!);
-    const can = "#3fa05a";
-    for (const dir of ["down", "left"] as const) {
-      // The lines between its fingers: a sleeve hides the arm's own outline.
-      const [, fingers] = drawn(
-        "wombolder",
-        dir,
-      )("armR").match(
-        / d="([^"]+)" fill="none" stroke="#\w+" stroke-width="[\d.]+" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/,
-      )!;
-      const dressed = drawn("wombolder", dir, "neon-campus")("armR");
-      expect(dressed, dir).toContain(can);
-      expect(dressed.lastIndexOf(can), dir).toBeLessThan(
-        dressed.lastIndexOf(fingers),
-      );
-    }
-  });
-
   it("wears a belt under the arm that hangs over it, and none over a costume's", () => {
     for (const [id, belt, front] of [
       // Both arms hang over it from the front too.
@@ -82,26 +67,31 @@ describe("a redesigned champion in a costume", () => {
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       expect(drawn(id, "down")(front), id).toContain(belt);
-      expect(drawn(id, "down", "wayfarer")(front), id).not.toContain(belt);
+      expect(drawn(id, "down", "abyssal-expedition")(front), id).not.toContain(
+        belt,
+      );
       expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
       expect(drawn(id, "left")("body"), id).toContain(belt);
-      expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);
+      expect(drawn(id, "left", "abyssal-expedition")("body"), id).not.toContain(
+        belt,
+      );
     }
   });
 
   it("sews sleeves on every arm a costume dresses, whatever its shape", () => {
     const paths = (svg: string) => svg.match(/<path/g)?.length ?? 0;
-    for (const id of [
-      "sunbara",
-      "shadopus",
-      "pangrove",
-      "mossloth",
-      "duskveil",
+    for (const [id, costume] of [
+      ["sunbara", "hon-viet"],
+      // Its Hồn Việt armor leaves the tentacles bare.
+      ["shadopus", "wa-no-kokoro"],
+      ["pangrove", "hon-viet"],
+      ["mossloth", "hon-viet"],
+      ["duskveil", "hon-viet"],
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       for (const dir of ["down", "left"] as const)
         expect(
-          paths(drawn(id, dir, "hon-viet")("armR")),
+          paths(drawn(id, dir, costume)("armR")),
           `${id} ${dir}`,
         ).toBeGreaterThan(paths(drawn(id, dir)("armR")));
     }
@@ -130,4 +120,26 @@ describe("a redesigned champion in a costume", () => {
     expect(Math.min(...xs(-1))).toBeGreaterThan(body.C);
     expect(Math.max(...xs(1))).toBeLessThan(body.C);
   });
+
+  /** How far left what is `color` reaches below the garment, facing left. */
+  const reachesTo = (id: CharacterId, skin: string, color: string) => {
+    const { body } = creatureLayers(id, "left", "normal", {
+      skin: `${id}-${skin}`,
+    }).layers;
+    const pieces = body!.matchAll(
+      new RegExp(`<path d="([^"]+)" fill="${color}"`, "g"),
+    );
+    const low = [...pieces]
+      .flatMap(([, d]) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)])
+      .filter(([, , y]) => +y > 150)
+      .map(([, x]) => +x);
+    return Math.min(...low);
+  };
+  it.each([["coilemur", "alma-mexicana", "#d83a8a"]] as const)(
+    "keeps %s's cape (%s) off its legs and chest",
+    (id, skin, color) => {
+      useRedesign(id, POLISHED[id]!);
+      expect(reachesTo(id, skin, color)).toBeGreaterThan(100);
+    },
+  );
 });

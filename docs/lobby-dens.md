@@ -44,9 +44,9 @@ private match room (`party.room`, the `party-room` event).
 | `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
 | `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
 
-Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins:
-`docs/economy-review.md`), so the dearest den costs an Epic. They are coins
-earned in the game, not real money.
+Prices sit beside the Shop's skins (Rare 1,700, Epic 4,000 coins since 2.0:
+[coin-packs.md](coin-packs.md)), so the dearest den costs a little less than an
+Epic. The dens' own prices didn't change in 2.0.
 
 **The Snow Cabin was 1,500 coins until 22 Dec 2026**, when the owner made it
 free at level 15, like the Beach Hut. Apps built before that (iPhone 1.0 and
@@ -207,6 +207,13 @@ the server covers them:
     Shop, Ranks, Fighters, Profile, the Journey, Settings, the den
     picker), and while they open and close: a full panel leaves the den
     showing above and below it. No tap pauses it.
+  - Resting only the pieces a panel hides whole was tried and dropped
+    (25 Dec): it took nearly all of the den's work away under Settings
+    (GPU process 1,875 → 8 ms a second, on a software GPU: ratios only) but
+    a sixth under Fighters (1,530 → 1,250), where the bunting shows above
+    the panel. The bunting hangs 2 px inside Settings' edge, so each
+    piece's exact swing would have to be measured in the game: too much
+    code for two screens open briefly.
   - It pauses under a full-screen layer, which hides the Lobby whole:
     PLAY's mode screen and Rooms (`LOBBY_HIDERS` in `lobby-screen.ts`;
     the layer gets `is-away`, and `lobby-dens.css` pauses `.den-m` under

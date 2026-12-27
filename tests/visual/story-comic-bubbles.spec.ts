@@ -14,6 +14,7 @@ import {
   type Size,
 } from "./comic-reading";
 import { hiddenOnTheWay, shotAt } from "./comic-on-the-way";
+import { countCalls } from "./function-calls";
 import { askReducedMotion } from "./helpers";
 
 // The comics' speech bubbles (owner, 22 Dec: "chuyên nghiệp và gọn đẹp như
@@ -572,50 +573,77 @@ test("a name shows at a speaker's first line, and is read on every one", async (
   }
 });
 
-// Placing one panel's took about 35 ms here and up to 100 on a busy machine
-// (22 Dec); a CI runner is up to two and a half times slower.
+// Held in calls of the bubbles' own functions, not in ms: a CI runner took
+// 300 ms a panel where another took under 250 for the same code (25 Dec).
+// Most calls a panel may take, about twice what it took then: to see what is
+// in it (panel-map.ts), and to place and draw its bubbles (the rest).
+const MOST_CALLS = { seeing: 1_400_000, placing: 600_000 };
+/** Fewest steps a panel's placing is cut into: a slice ends between two. */
+const FEWEST_STEPS = 300;
 test("bubbles are placed once, the pages ahead in slices that leave the page its frames", async ({
   browser,
 }) => {
+  let work!: Awaited<ReturnType<typeof countCalls>>;
   const { context, page } = await openComic(
     browser,
     "ch1.opening",
     "vi",
     PHONE,
+    {
+      inLobby: async (page) => {
+        work = await countCalls(page, "/story/comic/");
+        await page.evaluate(() =>
+          document.fonts.addEventListener("loadingdone", () =>
+            performance.mark("test: fonts came in"),
+          ),
+        );
+      },
+    },
   );
   try {
-    const lasted = (what: string) =>
+    const entries = (what: string) =>
       page.evaluate(
         (what) => performance.getEntriesByName(what).map((m) => m.duration),
         what,
       );
-    const placed = () => lasted("comic bubbles");
-    const middleOf = (times: number[]) =>
-      [...times].sort((a, b) => a - b)[times.length >> 1];
     const spoken = await page
       .locator(".story-comic .sc-panel:has(.sc-bubble)")
       .count();
     await expect
-      .poll(async () => (await placed()).length)
+      .poll(async () => (await entries("comic bubbles")).length, {
+        timeout: 40_000, // (A wait, not a limit: a slow runner takes long.)
+      })
       .toBeGreaterThanOrEqual(spoken);
-    await page.waitForTimeout(500);
-    const times = await placed();
-    expect(
-      middleOf(times),
-      `ms a panel: ${times.map(Math.round)}`,
-    ).toBeLessThan(250);
-    // (6 ms and the step it is in; the first page's are placed as it opens.)
-    const slices = await lasted("comic bubbles slice");
-    expect(slices.length).toBeGreaterThan(spoken);
-    expect(
-      middleOf(slices),
-      `ms a slice: ${slices.map(Math.round)}`,
-    ).toBeLessThan(40);
+    // Reading on places nothing again.
     for (let i = 0; i < 3; i++) {
       await stepOnce(page, () => page.locator(".story-comic .sc-next").click());
       await page.waitForTimeout(700);
     }
-    expect((await placed()).length).toBe(times.length);
+    await work.read();
+    const placings = work.calls("panel-map.ts", "mapPanel");
+    // (A font that comes in late has every panel placed again, rightly.)
+    const fonts = (await entries("test: fonts came in")).length;
+    expect(
+      placings,
+      `placings of ${spoken} panels, late fonts: ${fonts}`,
+    ).toBeLessThanOrEqual(spoken * (1 + fonts));
+
+    const seeing = work.calls("panel-map.ts");
+    const placing = work.calls("/bubbles/") - seeing;
+    expect(seeing / placings, "calls to see a panel").toBeLessThan(
+      MOST_CALLS.seeing,
+    );
+    expect(placing / placings, "calls to place its bubbles").toBeLessThan(
+      MOST_CALLS.placing,
+    );
+    const steps = work.calls("comic-bubbles.ts", "fillPanel");
+    expect(steps / placings, "steps a panel").toBeGreaterThan(FEWEST_STEPS);
+
+    // (6 ms and the step it is in; the first page's are placed as it opens.)
+    const slices = await entries("comic bubbles slice");
+    expect(slices.length, "slices").toBeGreaterThan(2 * spoken);
+    const middle = [...slices].sort((a, b) => a - b)[slices.length >> 1];
+    expect(middle, `ms a slice: ${slices.map(Math.round)}`).toBeLessThan(40);
   } finally {
     await context.close();
   }

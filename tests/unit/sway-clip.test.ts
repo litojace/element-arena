@@ -5,6 +5,7 @@ import {
   creatureLayers,
   type SkinLook,
 } from "../../apps/client/src/creature-design";
+import { isNearEar } from "../../apps/client/src/champion-redesign/near-ear";
 import { drawClassic } from "./classic-cast";
 
 // Owner, 9 Dec: Pyranda's ears, swaying in battle, showed a gap where they
@@ -17,7 +18,16 @@ import { drawClassic } from "./classic-cast";
 // by a clip against another part. A clip to the piece's own outline (a 2.0
 // ear's fur and light kept inside it) turns with it, and is fine. tests/visual/ear-joint.spec.ts looks at
 // Pyranda's joint through the whole sway.
+// One piece is cut along the head on purpose, the exception of 25 Dec 2026 to
+// the owner's rule of 9 Dec: the near ear once more, over a hat it comes out of
+// (champion-redesign/near-ear.ts). The rule is there so that no ear shows a gap
+// or an unlined edge at its root. This one can't: the same ear stands whole
+// behind the head, the cut has its own line, and the hat holds it nearly still
+// (`holdInHat`). tests/visual/ear-joint.spec.ts looks at its root through half
+// as wide a sway again.
 const SWAYING = ["ears", "earFar"] as const;
+
+type Layers = ReturnType<typeof creatureLayers>["layers"];
 
 /** The clips in a layer that aren't an outline the layer draws itself. */
 function foreignClips(layer: string, defs: string) {
@@ -27,6 +37,17 @@ function foreignClips(layer: string, defs: string) {
     const outline = (defs + layer).match(clip)?.[1].match(/ d="([^"]+)"/)?.[1];
     return !outline || !layer.includes(`<path d="${outline}"`);
   });
+}
+
+/** The first shape drawn in the near ear over a hat: the ear itself. */
+const earShape = (ears: string) =>
+  /<(?:path|ellipse|circle) [^>]*>/.exec(
+    ears.split(/clip-path="[^"]+">/)[1],
+  )![0];
+/** The near ear over a hat, with the same ear whole and uncut behind the head. */
+function backedByWholeEar({ ears = "", earFar = "" }: Layers, defs: string) {
+  if (!isNearEar(ears) || foreignClips(earFar, defs).length) return false;
+  return earFar.includes(earShape(ears));
 }
 
 describe("parts that sway on their own", () => {
@@ -43,7 +64,10 @@ describe("parts that sway on their own", () => {
         for (const dir of ["down", "left", "right", "up"] as const) {
           const { layers, defs } = creatureLayers(id, dir, "normal", look);
           for (const part of SWAYING)
-            if (foreignClips(layers[part] ?? "", defs).length)
+            if (
+              foreignClips(layers[part] ?? "", defs).length &&
+              !(part === "ears" && backedByWholeEar(layers, defs))
+            )
               found.push(`${id} ${look?.skin ?? "own look"} ${dir} ${part}`);
         }
     }
@@ -57,6 +81,14 @@ describe("parts that sway on their own", () => {
     expect(foreignClips(`<path d="M0 0H9" fill="red"/>${cut}`, defs)).toEqual(
       [],
     );
+  });
+
+  it("lets the near ear over a hat be cut only with the whole ear behind it", () => {
+    const { layers, defs } = creatureLayers("voltkit", "left", "normal", {
+      skin: "voltkit-rainy-day",
+    });
+    expect(backedByWholeEar(layers, defs)).toBe(true);
+    expect(backedByWholeEar({ ...layers, earFar: "" }, defs)).toBe(false);
   });
 
   it("put version 1's Pyranda's front ears behind its head", () => {

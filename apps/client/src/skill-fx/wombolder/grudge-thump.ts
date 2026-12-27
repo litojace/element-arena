@@ -9,7 +9,7 @@ import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
-import { floorEdge } from "../../ultimate-fx/floor-edge";
+import { floorEdge, struckEdge } from "../../ultimate-fx/floor-edge";
 import { footShade, onRing } from "../../ultimate-fx/solids";
 import type { HitFx, MoveFx } from "../move";
 
@@ -119,7 +119,8 @@ function thump(
       drag: 2,
     });
   let second = false;
-  shot(fx.reduced ? 620 : TOTAL, (k) => {
+  const lasts = fx.reduced ? 620 : TOTAL;
+  shot(lasts, (k) => {
     const ms = fx.reduced ? 380 + k * 520 : k * TOTAL,
       fade = 1 - smoothstep(0.62, 1, k);
     if (!second && ms >= STAMPS[1]) {
@@ -150,7 +151,7 @@ function thump(
           color: mixColour(tones.pale, 0xfff0d8, 0.55),
           ink: tones.ink,
         },
-        1 - smoothstep(0.5, 0.9, k),
+        struckEdge((k * lasts) / 1000),
       ),
     );
     for (const c of clods) {

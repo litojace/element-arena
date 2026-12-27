@@ -1,3 +1,5 @@
+import { SCORCH } from "../floor-marks/looks/fire";
+import { leftBurnt } from "../fire/left-burnt";
 import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
@@ -13,12 +15,17 @@ import {
   type FxKit,
   type G,
 } from "../fx-kits";
+import { fireBed, flamesTogether, type Flame } from "../fire/burning";
+import { fireRing } from "../fire/ring";
+import { smokeTrail } from "../fire/smoke";
 import { burr, huskQuarter, roastedNut } from "./burr";
 import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
-import { FIRE, flameTongue } from "./flames";
-import { floorEdge } from "./floor-edge";
-import { SQ, onRing, type Pt } from "./solids";
+import { COALS } from "../fire/tones";
+import { flameTongue } from "./flames";
+import { struckEdge, floorEdge } from "./floor-edge";
+import { onRing, type Pt } from "./solids";
+import { viewTop } from "./view-top";
 
 /**
  * Pyranda · Chestnut Storm: "Five chestnut blasts creep along your aim."
@@ -31,6 +38,7 @@ import { SQ, onRing, type Pt } from "./solids";
  * server's radius, and a ring that closes as its burr comes down.
  */
 const RADIUS = 25,
+  /** How high a burr starts: at least this, and from out of the picture. */
   HIGH = 430,
   /** The fire over a falling burr. */
   FIRE_TAIL = 86;
@@ -40,13 +48,23 @@ const RADIUS = 25,
  */
 const FLAMES = 0.5,
   ASHES = 1.5;
+/** How far out a blast scorches the floor, of its radius. */
+const BURNT = 0.84;
+/** The husk splits before its fire and its nut come out (seconds). */
+const SPLITS = 0.04;
 /** When the husks begin to come to rest, and lie still (seconds). */
 const SLOWS = 0.35,
   RESTS = 0.6;
+/** How far the last nut hops: past where the one before it comes to lie. */
+export const LAST_HOP = 72;
+/** Where a nut comes to lie, in its first hops. */
+export const ROLLS = 1.34;
 /** How small a husk crumbles, and at how many sizes on the way it is drawn. */
 const CRUMBLED = 0.45,
   CUTS = 8;
 
+/** Seconds from a mark to the burr that lands on it. */
+const fallOf = (z: Zone) => z.ability.tickDelay ?? 0.6;
 const creepOf = (a: Ability) => a.creep ?? { start: 160, step: 150, gap: 0.2 };
 
 /** Which way each storm was called, for its nuts to bounce along. */
@@ -71,6 +89,8 @@ function callOf(scene: Phaser.Scene, z: Zone) {
   return [...(calls.get(scene) ?? [])].reverse().find(runsThrough);
 }
 
+/** How strong a mark's colour is as its burr lands. */
+const MARKED = 0.24;
 /** A blast's true area, `k` of the way to its landing. */
 function mark(
   fx: Fx,
@@ -83,14 +103,14 @@ function mark(
 ) {
   fx.essential(() => {
     fx.floorSolid
-      .fillStyle(color, (0.08 + 0.16 * k) * alpha)
-      .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+      .fillStyle(color, (0.08 + (MARKED - 0.08) * k) * alpha)
+      .fillEllipse(x, y, r * 2, r * 2, 40);
     floorEdge(
       fx,
       x,
       y,
       r,
-      { width: 3, color: k > 0.7 ? FIRE.gold : color, ink: FIRE.ink },
+      { width: 3, color: k > 0.7 ? COALS.gold : color, ink: COALS.ink },
       alpha,
     );
   });
@@ -124,16 +144,21 @@ function windup(
       0.3 + 0.55 * shown,
     );
   }
-  // Her tail heats up like a roasting pan.
-  const tail = { x: x - Math.cos(angle) * 18, y: y - 18 };
+  hotTail(fx, x - Math.cos(angle) * 18, y, k, k * 14);
+}
+/** Pyranda's tail heats up like a roasting pan. */
+function hotTail(fx: Fx, x: number, y: number, heat: number, turn: number) {
+  if (heat <= 0.02) return;
   for (let i = 0; i < 3; i++)
     flameTongue(
       fx.stand(y - 17),
-      tail.x + (i - 1) * 9,
-      tail.y + 4,
-      6 * k,
-      (20 + 7 * (i % 2)) * k,
-      k * 14 + i * 2,
+      x + (i - 1) * 9,
+      y - 14,
+      6 * heat,
+      (20 + 7 * (i % 2)) * heat,
+      turn + i * 2,
+      1,
+      { tones: COALS, seed: i },
     );
 }
 
@@ -151,8 +176,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept = blasts.of(scene, z),
     born = z.born ?? z.until - z.ability.duration,
     life = Math.max(0.1, z.until - born),
-    delay = z.ability.tickDelay ?? 0.6,
-    k = Math.min(1, (lifeOf(z, progress) * life) / delay);
+    k = Math.min(1, (lifeOf(z, progress) * life) / fallOf(z));
   if (kept.landed) return;
   if (k >= 1) {
     // The burr is still whole in the frame it lands in.
@@ -165,30 +189,84 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     // The ring that closes on the spot as it comes down.
     const w = z.radius * 2 * (1 - 0.8 * k);
     fx.floorSolid
-      .lineStyle(5, FIRE.ink, 0.35)
-      .strokeEllipse(z.x, z.y + 1, w, w * SQ, 40)
-      .lineStyle(3, FIRE.gold, 0.5 + 0.5 * k)
-      .strokeEllipse(z.x, z.y, w, w * SQ, 40);
+      .lineStyle(5, COALS.ink, 0.35)
+      .strokeEllipse(z.x, z.y + 1, w, w, 40)
+      .lineStyle(3, COALS.gold, 0.5 + 0.5 * k)
+      .strokeEllipse(z.x, z.y, w, w, 40);
     // Its shadow: small and faint, then as big as it is.
     const s = 14 + 52 * k * k;
     fx.floorSolid
       .fillStyle(0x140803, 0.18 + 0.36 * k)
       .fillEllipse(z.x, z.y + 4, s, s * 0.6, 20);
   });
-  falling(fx, z, k, now / 1000);
+  falling(fx, z, k, now / 1000, viewTop(scene, z.y));
 }
+
+/** Where a burr is, 0 to 1 of the way down from `high` over its mark. */
+const driftOf =
+  (z: Zone, high: number) =>
+  (k: number): Pt => ({
+    x: z.x + 58 * (1 - k),
+    y: z.y - 12 - high * (1 - k ** 2.1),
+  });
+/** A step behind the burr, on the layer it stands on. */
+const FIRE_BEHIND = 1e-8;
+/** From over the top of the picture: it falls into view, never fades in. */
+const highOver = (z: Zone, sky: number) => Math.max(HIGH, z.y - sky);
+
+/** Seconds the fire over it takes to go once it is down. */
+const FIRE_GOES = 0.22;
+/** The fire over a burr `k` of its way down; `left` 1 to 0 as it goes. */
+function fireOver(
+  fx: Fx,
+  g: G,
+  z: Zone,
+  high: number,
+  k: number,
+  time: number,
+  left: number,
+) {
+  const drift = driftOf(z, high),
+    p = drift(k),
+    from = drift(Math.max(0, k - 0.1)),
+    fast = Math.min(1, k * 2.2);
+  const burns = (off: number, wide: number, tall: number, seed: number) => ({
+    x: p.x + off + (from.x - p.x) * 0.2,
+    y: p.y + 12,
+    wide,
+    tall: tall * fast * left,
+    seed: z.id + seed,
+    time: time * 1000,
+    tones: COALS,
+    alpha: left,
+    turn: Math.atan2(from.x - p.x, p.y - from.y),
+    depth: g.depth - FIRE_BEHIND,
+  });
+  // One fire, streaming up off it: it wraps the burr and is torn away above.
+  flamesTogether(fx, [
+    burns(-9, 58, 66, 1),
+    burns(10, 54, 58, 2),
+    burns(0, 72, 100, 3),
+  ]);
+}
+
+/** The smoke it leaves on its way, `since` seconds after it was called down. */
+const smokeBehind = (fx: Fx, g: G, z: Zone, high: number, since: number) =>
+  smokeTrail(fx, {
+    at: (seconds) => driftOf(z, high)(seconds / fallOf(z)),
+    since,
+    falls: fallOf(z),
+    seed: z.id,
+    depth: g.depth - 2 * FIRE_BEHIND,
+  });
 
 /**
  * The burr on its way down, fire and smoke drawn out above it. It falls
  * behind whoever it falls on or past, so it never hides them.
  */
-function falling(fx: Fx, z: Zone, k: number, time: number) {
-  const drift = (kk: number): Pt => ({
-      x: z.x + 58 * (1 - kk),
-      y: z.y - 12 - HIGH * (1 - kk ** 2.1),
-    }),
-    p = drift(k),
-    from = drift(Math.max(0, k - 0.1)),
+function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
+  const high = highOver(z, sky),
+    p = driftOf(z, high)(k),
     g = fx.stand(
       standHidingNoOne(fx.fighters(), inBackOf(z.y), {
         left: p.x - RADIUS,
@@ -196,35 +274,12 @@ function falling(fx: Fx, z: Zone, k: number, time: number) {
         top: p.y - FIRE_TAIL,
         bottom: p.y + RADIUS,
       }),
-    ),
-    fast = Math.min(1, k * 2.2);
+    );
   if (!fx.reduced) {
-    // Smoke: round heads of it hanging where the burr has been.
-    const heads = fx.lavish ? 6 : 3;
-    for (let i = heads; i >= 1; i--) {
-      const back = k - 0.042 * i - 0.05;
-      if (back <= 0) continue;
-      const q = drift(back),
-        size = (7 + 3.2 * i) * (0.8 + 0.4 * hash(i + z.id)),
-        fade = 0.62 * (1 - i / (heads + 1.5));
-      g.fillStyle(0x3a2c30, fade).fillCircle(q.x + 3, q.y - 14, size);
-      g.fillStyle(0x7b6766, fade).fillCircle(q.x, q.y - 17, size * 0.72);
-    }
-    for (const [off, wide, tall] of [
-      [-10, 9, 48],
-      [10, 9, 44],
-      [0, 15, 78],
-    ])
-      flameTongue(
-        g,
-        p.x + off + (from.x - p.x) * 0.2,
-        p.y - 8,
-        wide,
-        tall * fast,
-        time * 22 + off,
-      );
+    smokeBehind(fx, g, z, high, k * fallOf(z));
+    fireOver(fx, g, z, high, k, time, 1);
   }
-  fx.glow(p.x, p.y, 36, FIRE.body, 0.3 + 0.25 * k);
+  fx.glow(p.x, p.y, 36, COALS.body, 0.3 + 0.25 * k);
   burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k);
 }
 
@@ -243,22 +298,23 @@ function land(scene: Phaser.Scene, z: Zone) {
     hop = !call
       ? { x: 0, y: 0 }
       : {
-          x: Math.cos(call.angle) * (last ? 44 : c.step),
-          y: Math.sin(call.angle) * (last ? 44 : c.step),
+          x: Math.cos(call.angle) * (last ? LAST_HOP : c.step),
+          y: Math.sin(call.angle) * (last ? LAST_HOP : c.step),
         },
     seconds = fx.reduced ? 0.45 : ASHES,
     quarters = quartersOf(z.id),
-    lying: Lying = new StillDrawings(quarters.length * 2 + 1);
+    lying: Lying = new StillDrawings(quarters.length * 2 + 1),
+    high = highOver(z, viewTop(scene, y)),
+    fire = lightUp(scene, z);
   fx.shake(150, 0.005);
-  fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: ASHES });
-  fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: FLAMES });
+  leftBurnt(fx, SCORCH, COALS, { x, y, r: r * BURNT });
   fx.burst({
     x,
     y,
     z: 14,
     count: fx.lavish ? 16 : 8,
     kind: "ember",
-    color: [FIRE.gold, FIRE.pale, FIRE.body],
+    color: [COALS.gold, COALS.pale, COALS.body],
     speed: [60, 260],
     up: [160, 380],
     life: [0.5, 0.9],
@@ -268,60 +324,130 @@ function land(scene: Phaser.Scene, z: Zone) {
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds,
       gone = 1 - smoothstep(seconds - 0.35, seconds, t);
-    fx.essential(() =>
+    fx.essential(() => {
+      // The mark's own colour goes as the fire runs out over it.
+      const marked = MARKED * (1 - smoothstep(0, 0.2, t));
+      if (marked > 0)
+        fx.floorSolid
+          .fillStyle(color, marked)
+          .fillEllipse(x, y, r * 2, r * 2, 40);
       floorEdge(
         fx,
         x,
         y,
         r,
-        { width: 4, color: FIRE.gold, ink: FIRE.ink },
-        1 - smoothstep(0.15, 0.45, t),
-      ),
-    );
-    if (t < 0.1) fx.glow(x, y - 8, 30, FIRE.pale, 0.9 * (1 - t / 0.1));
-    if (t < FLAMES) fireRing(fx, x, y, r, t, z.id);
+        { width: 4, color: COALS.gold, ink: COALS.ink },
+        struckEdge(t),
+      );
+    });
+    if (t < 0.1) fx.glow(x, y - 8, 30, COALS.pale, 0.9 * (1 - t / 0.1));
+    if (!fx.reduced) {
+      const behind = fx.stand(inBackOf(y));
+      smokeBehind(fx, behind, z, high, fallOf(z) + t);
+      if (t < FIRE_GOES)
+        fireOver(
+          fx,
+          behind,
+          z,
+          high,
+          1,
+          fx.time / 1000,
+          1 - smoothstep(0, FIRE_GOES, t),
+        );
+    }
+    firesOut(fx, fire, r, t, z.id);
     husks(fx, x, y, t, quarters, lying, gone);
     if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds, lying);
   });
 }
 
-/** Fire running out over the floor and standing up at the true edge. */
-function fireRing(
-  fx: Fx,
+/** A blast's fire as it burns now: how far it has run, how much is left. */
+interface Burning extends Pt {
+  reach: number;
+  left: number;
+}
+const alight = new WeakMap<Phaser.Scene, Set<Burning>>();
+function lightUp(scene: Phaser.Scene, { x, y }: Pt) {
+  const all = alight.get(scene) ?? new Set<Burning>(),
+    fire = { x, y, reach: 0, left: 0 };
+  alight.set(scene, all.add(fire));
+  return fire;
+}
+/** Where two blasts overlap the wall inside of the other's fire dies down. */
+function wallLeft(
+  all: ReadonlySet<Burning>,
+  own: Burning,
   x: number,
   y: number,
-  r: number,
-  t: number,
-  seed: number,
 ) {
-  const out = fx.reduced ? 1 : ease(Math.min(1, t / 0.2)),
+  let left = 1;
+  for (const o of all)
+    if (o !== own && o.reach > 0) {
+      const away = Math.hypot(x - o.x, y - o.y) / o.reach;
+      left = Math.min(left, 1 - o.left * (1 - smoothstep(0.78, 1, away)));
+    }
+  return left;
+}
+/** Fire running out over the floor and standing up at the true edge. */
+function firesOut(fx: Fx, fire: Burning, r: number, t: number, seed: number) {
+  const { x, y } = fire,
+    all = alight.get(fx.scene)!,
+    // The husk opens first, and the fire comes out of it.
+    out = fx.reduced ? 1 : ease(smoothstep(SPLITS, 0.2, t)),
+    stands = fx.reduced ? 1 : smoothstep(SPLITS, 0.12, t),
     fade = 1 - smoothstep(0.12, FLAMES, t);
-  for (const [share, tone, alpha] of [
-    [1, FIRE.deep, 0.4],
-    [0.86, FIRE.body, 0.5],
-    [0.62, FIRE.gold, 0.5],
-  ])
-    fx.floorSolid
-      .fillStyle(tone, alpha * fade)
-      .fillEllipse(x, y, r * 2 * out * share, r * 2 * SQ * out * share, 40);
-  const n = fx.lavish ? 18 : 10,
-    tongues = Array.from({ length: n }, (_, i) => {
-      const ang = (i / n) * TAU + seed;
-      return { i, ...onRing(x, y, r * out * 0.95, ang) };
-    }).sort((p, q) => p.y - q.y);
-  for (const p of tongues) {
-    // Those in front of whoever is in it stay low.
-    const near = p.y > y ? 0.6 : 1,
-      tall = (30 + 18 * hash(p.i * 3 + seed)) * near * fade;
-    flameTongue(
-      fx.stand(p.y),
-      p.x,
-      p.y + 3,
-      8 * (0.4 + 0.6 * fade),
-      tall,
-      t * 26 + p.i * 2.3,
-    );
-  }
+  if (t >= FLAMES) all.delete(fire);
+  if (out <= 0 || t >= FLAMES) return;
+  fire.reach = r * out;
+  fire.left = smoothstep(0, 0.35, fade);
+  const time = fx.reduced ? 0 : t * 1000,
+    alpha = fire.left,
+    high = stands * (0.35 + 0.65 * fade),
+    room = (x: number, y: number) => wallLeft(all, fire, x, y);
+  fireBed(fx, {
+    x,
+    y,
+    r: r * out * 0.94,
+    seed,
+    time,
+    tones: COALS,
+    alpha: 0.65 * fade,
+  });
+  fireRing(fx, {
+    x,
+    y,
+    r: r * out,
+    tall: 58,
+    high,
+    apart: fx.lavish ? 48 : 70,
+    seed,
+    time,
+    tones: COALS,
+    alpha,
+    room,
+  });
+  // Inside it only runs low over the coals: whoever is in it, and the husks,
+  // stand clear of it.
+  const spots = fx.lavish ? 4 : 2;
+  flamesTogether(
+    fx,
+    Array.from({ length: spots }, (_, i): Flame => {
+      const a = ((i + 0.6 * hash(seed + i)) / spots) * TAU,
+        away = r * out * (0.46 + 0.16 * hash(seed + i * 3)),
+        at = { x: x + Math.cos(a) * away, y: y + Math.sin(a) * away };
+      return {
+        ...at,
+        wide: 46 + 22 * hash(seed + i * 5),
+        tall: (15 + 9 * hash(seed + i * 7)) * high * room(at.x, at.y),
+        seed: seed + i * 2.1,
+        time,
+        tones: COALS,
+        alpha,
+        depth: fx.standDepth(at.y),
+        low: true,
+      };
+    }).sort((p, q) => p.y - q.y),
+  );
 }
 
 /** One quarter of a husk: which, and the way it falls. */
@@ -413,6 +539,8 @@ function husks(
         5,
         16 * Math.sin((Math.PI * (t - 0.2)) / (FLAMES - 0.2)),
         t * 18 + q.i * 2,
+        1,
+        { tones: COALS, seed: q.i },
       );
   }
 }
@@ -431,10 +559,10 @@ function nut(
   const hops = [
       { from: 0, to: 1, secs: 0.42, high: last ? 64 : 82 },
       { from: 1, to: 1.24, secs: 0.24, high: 22 },
-      { from: 1.24, to: 1.34, secs: 0.14, high: 7 },
+      { from: 1.24, to: ROLLS, secs: 0.14, high: 7 },
     ],
     alpha = 1 - smoothstep(seconds - 0.4, seconds, t);
-  let left = t - 0.04,
+  let left = t - SPLITS,
     at = 0,
     high = 0;
   if (left < 0) return;
@@ -457,7 +585,7 @@ function nut(
     .fillEllipse(px + 3, py + 4, size * 2.4, size * 1.2, 16);
   const g = fx.stand(py);
   if (fx.lavish && high > 8)
-    g.fillStyle(FIRE.gold, 0.35)
+    g.fillStyle(COALS.gold, 0.35)
       .fillCircle(px - way * 12, py - high - size + 3, 6)
       .fillCircle(px - way * 20, py - high - size + 7, 3.6);
   const turn = way * at * 8.2;
@@ -489,8 +617,8 @@ function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
     back = { x: x - (x - from.x) * 0.25, y: y + 46 },
     show = 1 - smoothstep(0.6, 1, up);
   for (const [wide, short, tone, alpha] of [
-    [8, 0, FIRE.deep, 0.9],
-    [4, 14, FIRE.gold, 0.95],
+    [8, 0, COALS.deep, 0.9],
+    [4, 14, COALS.gold, 0.95],
   ])
     g.fillStyle(tone, alpha * show).fillTriangle(
       x - wide,
@@ -500,7 +628,7 @@ function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
       back.x,
       back.y - short,
     );
-  burr(g, x, y, 9, rise * 12 + nth, 0.4);
+  burr(g, x, y, 9 * smoothstep(-0.02, 0.2, up), rise * 12 + nth, 0.4);
 }
 
 /** Called: five burrs shoot up off her tail in a fan along the aim. */
@@ -532,6 +660,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       from = tail();
     fx.glow(from.x, from.y, 36 * (1 - k * 0.5), color, 0.6 * (1 - k));
     if (fx.reduced) return;
+    hotTail(fx, from.x, from.y + TAIL, 1 - smoothstep(0, 0.14, t), 14 + t * 20);
     for (let i = 0; i < n; i++) {
       const up = (t - LAUNCH * i) / UP;
       if (up <= 0) continue;

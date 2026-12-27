@@ -199,7 +199,6 @@ import "./quick-match";
 import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
-import "./adventure-ui";
 // Its styles load here, as they always did (the room's fighter picker
 // moved to room/room-view.ts, step D2).
 import "./screens/roster";
@@ -217,7 +216,6 @@ import {
 import { captureInvite } from "./invite";
 import { lockScrollWhileOpen } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
-import "./result-rewards";
 import "./ui/components";
 import {
   partyRoomSchema,
@@ -414,7 +412,7 @@ import {
 import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
 // (Last: everything these import is loaded above, so no stylesheet moves.)
-import { bindStoryResults } from "./story/story-results";
+import { bindStoryResults } from "./story/story-result-actions";
 import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
@@ -537,7 +535,7 @@ const sessionDeps = {
 export type SessionDeps = typeof sessionDeps;
 bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
-// A story stage's results (story/story-results.ts): its buttons and the
+// A story stage's results (story/story-result-actions.ts): its buttons and the
 // server's result for it.
 bindStoryResults({
   leave,

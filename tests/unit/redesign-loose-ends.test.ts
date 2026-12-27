@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
 
-/** What hangs or reaches over a redesigned face ends in something: a gat's
- * string in its bead, a headset's boom in its mic, never a bare line. */
+/** What reaches over a redesigned face ends in something: a headset's boom in
+ * its mic, never a bare line. */
 const ENDS: [id: CharacterId, skin: string, stroke: string, width: string][] = [
-  ["halcyra", "arirang", "#e8d0a0", "1"],
-  ["mystowl", "arirang", "#e8d0a0", "1"],
   ["shadopus", "grand-prix", "#2a2a36", "1.6"],
 ];
+drawOlder(...ENDS.map(([id, skin]) => `${id}-${skin}`));
 afterEach(() => {
   for (const [id] of ENDS) useRedesign(id, null);
 });
@@ -37,7 +37,7 @@ const circles = (svg: string) =>
     Number(m[2]),
   ]);
 
-describe("a line over a redesigned face ends in its bead or mic", () => {
+describe("a line over a redesigned face ends in its mic", () => {
   for (const [id, skin, stroke, width] of ENDS)
     it.each(["down", "left"] as const)(`${id} ${skin}, %s`, (dir) => {
       useRedesign(id, POLISHED[id]!);

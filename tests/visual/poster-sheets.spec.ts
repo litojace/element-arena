@@ -7,12 +7,9 @@ import {
   skipTour,
 } from "./helpers";
 
-// Poster's result sheets (themes/poster/screens.css, sheets.css), on a phone:
-// the main button's words read on its slanted block (a raid or Spire
-// defeat's "Run again" was element colour on element colour), a win's
-// kicker is a green block (owner, 22 Nov: a green win, a red loss), and a
-// win's small notes read on the element-colour sheet. Colours are read
-// through a canvas: Poster's computed colours can be oklch().
+// Poster's briefings (themes/poster/screens.css, sheets.css), on a phone:
+// every word reads on what is behind it and a raid's steps line up. Colours
+// are read through a canvas: Poster's computed colours can be oklch().
 const SIZE = { width: 844, height: 390 };
 
 async function start(page: Page, room: () => void) {
@@ -31,50 +28,6 @@ const push = (page: Page, change: string) =>
     w.__push();
   }, change);
 
-/** The sheet's colours that must read, each as [fg, bg] RGB. */
-const colours = (page: Page) =>
-  page.evaluate(() => {
-    const paint = document.createElement("canvas").getContext("2d", {
-      willReadFrequently: true,
-    })!;
-    paint.canvas.width = paint.canvas.height = 1;
-    const rgb = (c: string) => {
-      paint.clearRect(0, 0, 1, 1);
-      paint.fillStyle = "#000";
-      paint.fillStyle = c;
-      paint.fillRect(0, 0, 1, 1);
-      return Array.from(paint.getImageData(0, 0, 1, 1).data.slice(0, 3));
-    };
-    const ov = document.getElementById("arena-overlay")!;
-    const cta = ov.querySelector<HTMLElement>(
-      ":is(.rc-foot, .panel-actions) :is(.ui-btn.is-primary, button.primary, button.btn-primary)",
-    )!;
-    const kicker = ov.querySelector<HTMLElement>(
-      ".rc-head .ui-kicker, .overlay-card > .eyebrow",
-    )!;
-    const el = getComputedStyle(document.documentElement)
-      .getPropertyValue("--el")
-      .trim();
-    const notes = Array.from(
-      ov.querySelectorAll<HTMLElement>(".rw-pending, .records"),
-    ).filter((n) => n.getBoundingClientRect().height > 0);
-    return {
-      cta: {
-        label: cta.textContent!.trim(),
-        fg: rgb(getComputedStyle(cta).color),
-        bg: rgb(getComputedStyle(cta, "::before").backgroundColor),
-      },
-      kicker: {
-        fg: rgb(getComputedStyle(kicker).color),
-        bg: rgb(getComputedStyle(kicker).backgroundColor),
-      },
-      notes: notes.map((n) => ({
-        text: n.textContent!.trim().slice(0, 30),
-        fg: rgb(getComputedStyle(n).color),
-        bg: rgb(el),
-      })),
-    };
-  });
 const lum = (c: number[]) => {
   const f = (v: number) => {
     v /= 255;
@@ -86,9 +39,6 @@ const contrast = (a: number[], b: number[]) => {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 };
-/** Green: the green channel leads the other two. */
-const green = (c: number[]) => c[1] > c[0] + 40 && c[1] > c[2] + 40;
-
 /** Each element's text colour against the colour it sits on: its own
  *  background, else the nearest painted ancestor's (the sheet itself is
  *  the element colour). Audit A01-A03: words and icons that vanished. */
@@ -137,88 +87,8 @@ async function readable(page: Page, selectors: string[], what: string) {
   }
 }
 
-async function check(page: Page, win: boolean, what: string) {
-  const c = await colours(page);
-  expect(
-    contrast(c.cta.fg, c.cta.bg),
-    `${what}: "${c.cta.label}" ${c.cta.fg} on ${c.cta.bg}`,
-  ).toBeGreaterThanOrEqual(4.5);
-  if (win) {
-    expect(green(c.kicker.bg), `${what}: kicker block ${c.kicker.bg}`).toBe(
-      true,
-    );
-    expect(
-      contrast(c.kicker.fg, c.kicker.bg),
-      `${what}: kicker words`,
-    ).toBeGreaterThanOrEqual(4.5);
-    for (const n of c.notes)
-      expect(
-        contrast(n.fg, n.bg),
-        `${what}: "${n.text}" ${n.fg} on ${n.bg}`,
-      ).toBeGreaterThanOrEqual(4.5);
-  }
-}
-
-test("Poster: PvP results, a win and a loss, read", async ({ browser }) => {
-  test.setTimeout(120_000);
-  const context = await browser.newContext({
-    viewport: SIZE,
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    const errors = await start(page, () =>
-      (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
-    );
-    const overlay = page.locator("#arena-overlay");
-    for (const [win, change] of [
-      [
-        true,
-        `s.phase = "finished"; s.winner = "me"; s.matchId = "m1"; s.scores = { me: 3, p2: 1 };`,
-      ],
-      [
-        false,
-        `s.phase = "finished"; s.winner = "p2"; s.matchId = "m2"; s.scores = { me: 1, p2: 3 };`,
-      ],
-    ] as const) {
-      await push(page, change);
-      await expect(overlay.locator(".match-sheet")).toHaveClass(
-        win ? /\bis-victory\b/ : /\bis-defeat\b/,
-      );
-      await page.waitForTimeout(500);
-      await check(page, win, win ? "PvP win" : "PvP loss");
-      // The way out is the red block with white words, as a bot match's
-      // and a raid's are (audit D10; every way out since 6 Dec, leave.css).
-      // Red by its hue, read through a canvas: pressed or focused it is the
-      // recipe's darker red, which comes back as oklab().
-      expect(
-        await page
-          .locator("#arena-overlay .result-actions #return")
-          .evaluate((b) => {
-            const rgb = (c: string) => {
-              const cx = document.createElement("canvas").getContext("2d")!;
-              cx.fillStyle = c;
-              cx.fillRect(0, 0, 1, 1);
-              return [...cx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-            };
-            const s = getComputedStyle(b);
-            const [r, g, bl] = rgb(s.backgroundColor);
-            return {
-              fill: r >= 180 && r - g >= 80 && r - bl >= 60,
-              words: rgb(s.color).every((v) => v >= 245),
-            };
-          }),
-      ).toEqual({ fill: true, words: true });
-    }
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
-
 for (const mode of ["raid", "spire"] as const)
-  test(`Poster: ${mode} results read`, async ({ browser }) => {
+  test(`Poster: the ${mode} briefing reads`, async ({ browser }) => {
     test.setTimeout(150_000);
     const context = await browser.newContext({
       viewport: SIZE,
@@ -295,36 +165,6 @@ for (const mode of ["raid", "spire"] as const)
         await expect(page.locator("#raid-instructions")).toBeEnabled({
           timeout: 45_000,
         });
-      }
-      if (mode === "raid") await push(page, `s.phase = "finished";`);
-      else
-        await page.evaluate(() => {
-          const w = window as any;
-          w.__room("spire", { floor: 4, stage: "finished" });
-          w.__push();
-        });
-      await expect(overlay.locator(".rc-card.is-results")).toBeVisible();
-      await page.waitForTimeout(500);
-      await check(page, false, `${mode} defeat`);
-      if (mode === "raid") {
-        await push(page, `s.raid.result = "victory";`);
-        await expect(overlay.locator(".rc-card.is-victory")).toBeVisible();
-        await page.waitForTimeout(3200);
-        await check(page, true, "raid clear");
-      } else {
-        await push(page, `s.raid.result = "victory";`);
-        await expect(overlay.locator(".rc-card.is-victory")).toBeVisible();
-        await page.waitForTimeout(3200);
-        await readable(
-          page,
-          [
-            ".spire-held > .ui-kicker",
-            ".spire-held",
-            ".spire-rewards .ui-price",
-            ".spire-rewards > .ui-kicker",
-          ],
-          "spire floor cleared",
-        );
       }
       expect(errors).toEqual([]);
     } finally {
@@ -426,16 +266,15 @@ for (const size of [
         expect(b.taps, where).toBe(true);
         expect(b.inside, where).toBe(true);
       }
-      // A finished match is a whole-screen sheet: the battle's chat hides
-      // and the room's chat (#chat-button) stands over the sheet, a bare
-      // cream icon with its ink outline like the battle's (#750, owner
-      // 28 Nov), so it reads on a win's sheet in any fighter's colour.
+      // A finished match has the whole screen: the battle's chat hides and
+      // the room's chat (#chat-button) stands over the court, a bare cream
+      // icon with its ink outline like the battle's (#750, owner 28 Nov).
       await push(
         page,
         `s.phase = "finished"; s.winner = "me"; s.matchId = "m1"; s.scores = { me: 3, p2: 1 };`,
       );
-      await expect(page.locator("#arena-overlay .match-sheet")).toHaveClass(
-        /\bis-victory\b/,
+      await expect(page.locator("#arena-overlay .rx")).toHaveClass(
+        /\bis-win\b/,
       );
       await page.waitForTimeout(500);
       const chat = await page.locator("#chat-button").evaluate((el) => {

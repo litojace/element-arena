@@ -6,7 +6,10 @@ import {
   spriteRect,
 } from "../../apps/client/src/plaza/plaza-sprite";
 import { PLAZA_SPRITE_TOP } from "../../apps/client/src/plaza/plaza-cosmetics";
-import { CREATURE_VIEWBOX } from "../../apps/client/src/creature-design";
+import {
+  CREATURE_VIEWBOX,
+  creatureSvg,
+} from "../../apps/client/src/creature-design";
 import { fighterFrame } from "../../apps/client/src/animation/fighter-frame";
 
 // The Plaza's fighters are painted in the measured fighter frame (every
@@ -48,6 +51,16 @@ describe("the Plaza's fighter sprites", () => {
       const out = decodeURIComponent(inSpriteFrame(url).split(",")[1]);
       expect(out).toBe(svg.replace(CREATURE_VIEWBOX, frame.join(" ")));
     }
+  });
+
+  // It rose with each jump, over the Plaza's own (25 Dec).
+  it("carry no shadow of their own: the Plaza casts the one", () => {
+    const svg = creatureSvg("cindrake", "down");
+    expect(svg).toContain("fighter-shadow");
+    const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    const out = decodeURIComponent(inSpriteFrame(url).split(",")[1]);
+    expect(out).not.toContain("fighter-shadow");
+    expect(out).toContain("fighter-character");
   });
 
   it("keep a picture outside the card frame in its own frame, unstretched", () => {

@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -241,12 +242,16 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       side ? [57, 98, 8.6, 7] : [100, 98, 12, 8],
       mixHex(t.p.dark, "#3a2430", 0.5),
     ) +
-    line(
-      side
-        ? "M59 112Q64 115.4 70 111.6"
-        : `M${x - 7} 111.4Q${x} 115.6 ${x + 7} 111.4`,
+    smiling(
+      line(
+        side
+          ? "M59 112Q64 115.4 70 111.6"
+          : `M${x - 7} 111.4Q${x} 115.6 ${x + 7} 111.4`,
+        t.p.dark,
+        2.3,
+      ),
+      [side ? 64.5 : x, 112.6, 7],
       t.p.dark,
-      2.3,
     )
   );
 };
@@ -325,7 +330,17 @@ export const wombolderPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.9,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    sleeveless,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -336,6 +351,7 @@ export const wombolderPolished: Redesign = {
         ...belted(
           bodyOf(k, dir, {
             sleeve,
+            sleeveless,
             fur: t.fur,
             belly: t.belly,
             rest: ARM_POSES.wombolder,
@@ -348,6 +364,7 @@ export const wombolderPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         wings: boulder(k, t, dir, skin),

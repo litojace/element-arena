@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
@@ -14,6 +15,7 @@ import {
   ribbonEdge,
 } from "../kit";
 import { sided } from "../limbs";
+import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
@@ -242,16 +244,20 @@ const grin = (t: Tones, x: number, y: number, tip = x) =>
     t.p.dark,
   ) +
   dot(tip - 1.2, y - 6, 1.4, 0.8, "#ffffff", 0.75) +
-  path(
-    `M${x + 1} ${y + 3.2}L${x + 8.6} ${y + 1.6}Q${x + 11.4} ${y + 8.6} ${x + 7} ${y + 10}Q${x + 2.4} ${y + 10.6} ${x + 1} ${y + 3.2}Z`,
-    TONGUE,
-    ' stroke-width="1.5"',
-  ) +
-  line(`M${x + 5} ${y + 3.4}l.8 3`, "#d9507a", 1.2, 0.8) +
-  line(
-    `M${x - 9} ${y + 0.4}Q${x - 1} ${y + 5.4} ${x + 11} ${y}`,
+  smiling(
+    path(
+      `M${x + 1} ${y + 3.2}L${x + 8.6} ${y + 1.6}Q${x + 11.4} ${y + 8.6} ${x + 7} ${y + 10}Q${x + 2.4} ${y + 10.6} ${x + 1} ${y + 3.2}Z`,
+      TONGUE,
+      ' stroke-width="1.5"',
+    ) +
+      line(`M${x + 5} ${y + 3.4}l.8 3`, "#d9507a", 1.2, 0.8) +
+      line(
+        `M${x - 9} ${y + 0.4}Q${x - 1} ${y + 5.4} ${x + 11} ${y}`,
+        t.p.dark,
+        2.1,
+      ),
+    [x, y + 2.6, 8],
     t.p.dark,
-    2.1,
   );
 /** One tuft that never lies flat. */
 const quiff = (t: Tones, x: number, y: number, tilt = 0) =>
@@ -374,6 +380,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
+  earsBehind: true,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
@@ -396,7 +403,10 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     ) => {
       const { x, y, angle } = wristOf(arm);
       return (
-        restingArm(k, dir, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle)
+        restingArm(k, dir, fur, arm, name, {
+          sleeve,
+          sleeveless: ctx.sleeveless,
+        }) + cuff(t, x, y, 7.4, angle)
       );
     };
     let layers: Layers;
@@ -412,9 +422,16 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         ),
         armL: resting("armL", ARM_POSES.coilemur.far),
         armR: resting("armR"),
-        earFar:
-          ear(k, t, b, "earFar", shift(b.ear.far)) +
-          ear(k, t, b, "earNear", shift(b.ear.near)),
+        ...earsInProfile(
+          k,
+          ear(k, t, b, "earFar", shift(b.ear.far)),
+          {
+            art: ear(k, t, b, "earNear", shift(b.ear.near)),
+            shape: `<path d="${shift(b.ear.near)(b.ear.edge + EAR_ROOT)}"/>`,
+          },
+          b.profile,
+          ctx.nearEarInFront,
+        ),
         head: headSide(k, t, b, top),
         eyes: look(e.side),
         flame: b.clip ? clip(k, t, ...b.clip.side) : "",
@@ -457,6 +474,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           fur,
           pad: BLUSH,
           sleeve,
+          sleeveless: ctx.sleeveless,
           worn: cuff(t, 0, RAISED_WRIST - 5, 7.6, 0),
         }),
       );

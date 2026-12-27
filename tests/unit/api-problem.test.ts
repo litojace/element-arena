@@ -135,9 +135,13 @@ describe("no words about the database for players", () => {
     for (const file of readdirSync(src, { recursive: true }).map(String)) {
       // The owner's admin tools may name a migration.
       if (!file.endsWith(".ts") || /(^|\/)admin/.test(file)) continue;
+      const code = readFileSync(join(src, file), "utf8");
+      // Only a file with such a word can have it in a sentence: parsing all
+      // of the client took most of this test's time budget.
+      if (!TECHNICAL.test(code)) continue;
       const source = ts.createSourceFile(
         file,
-        readFileSync(join(src, file), "utf8"),
+        code,
         ts.ScriptTarget.Latest,
         true,
       );

@@ -8,6 +8,11 @@ const STRENGTH = 0.34;
 
 /** How wet floor is at `age` (0 just left, 1 dry): it dries evenly. */
 export const wetAt = (age: number) => Math.max(0, 1 - age);
+/** Where the lane begins it comes in over this far: no floor is wet square. */
+const COMES_IN = 70;
+/** How strong the sheet is `along` the lane. */
+const strengthAt = (along: number, ageAt: (along: number) => number) =>
+  STRENGTH * wetAt(ageAt(along)) * Math.min(1, along / COMES_IN);
 /**
  * Half the sheet's width at `age`: it drains to the middle, and leaves islands
  * of dry floor, as deep as `island` (0 to 1).
@@ -30,8 +35,13 @@ export function wetSheet(
   ageAt: (along: number) => number,
 ) {
   if (!laneInView(fx.scene, l, from, to)) return;
+  if (from < COMES_IN && to > COMES_IN) {
+    wetSheet(fx, l, color, from, COMES_IN, ageAt);
+    wetSheet(fx, l, color, COMES_IN, to, ageAt);
+    return;
+  }
   const [far, near] = [from, to].map((d) => ({
-    alpha: STRENGTH * wetAt(ageAt(d)),
+    alpha: strengthAt(d, ageAt),
     half: wetHalf(l, ageAt(d), 1),
   }));
   // The plain style first: Phaser's Canvas renderer knows no other.
@@ -57,22 +67,22 @@ export function wetSheet(
   );
 }
 
-/** The sides of one step of it, from the sheet's edge out to `half`. */
+/** The sides of one step of it, from its edge out to `far` and `near`. */
 export function wetSides(
   g: G,
   l: Lane,
   color: number,
   from: number,
   to: number,
-  half: number,
+  [far, near]: readonly [number, number],
   ageAt: (along: number) => number,
 ) {
   const inFar = wetHalf(l, ageAt(from), 1),
     inNear = wetHalf(l, ageAt(to), 1),
-    outFar = Math.max(half, inFar),
-    outNear = Math.max(half, inNear);
+    outFar = Math.max(far, inFar),
+    outNear = Math.max(near, inNear);
   if (outFar - inFar + outNear - inNear < 1) return;
-  g.fillStyle(color, STRENGTH * wetAt(ageAt((from + to) / 2)));
+  g.fillStyle(color, strengthAt((from + to) / 2, ageAt));
   acrossLane(g, l, from, to, [inFar, outFar], [inNear, outNear]);
   acrossLane(g, l, from, to, [-outFar, -inFar], [-outNear, -inNear]);
 }

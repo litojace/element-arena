@@ -312,22 +312,6 @@
   .sc-shake {
   animation: sc-fade 600ms ease-in-out both;
 }
-/* The narrator's words on a dark place: cream with the ink edge. */
-:root[data-ui="poster"]
-  .story-comic
-  :is(
-    .is-light-dim,
-    .is-light-night,
-    .is-light-moon,
-    .is-dark-sky,
-    .is-black,
-    .is-memory
-  )
-  .sc-caption {
-  color: var(--paper);
-  text-shadow: var(--bare-word-edge);
-}
-
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
    once or a few times, easing to rest. Still with Reduce motion. ── */
 :root[data-ui="poster"]
@@ -497,6 +481,8 @@
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
+  /* A line may say where it breaks ("\n"), as lettered sound may. */
+  white-space: pre-line;
   /* Japanese and Chinese too break only after a mark, never in a word. */
   word-break: keep-all;
 }

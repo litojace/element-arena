@@ -1,4 +1,4 @@
-import { dismissToast } from "../app/toast";
+import { dismissToast, toastBox } from "../app/toast";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
@@ -91,6 +91,12 @@ import { problemLine } from "../net/api-problem";
 import { t } from "../i18n";
 import { pendingInvite } from "../invite";
 import {
+  leaveTermsForNextStart,
+  termsStage,
+  type TermsStage,
+} from "../legal/terms-agreement";
+import { termsUrl } from "../legal/terms-page";
+import {
   closeDenPicker,
   type DenPickerHooks,
   denPickerOpen,
@@ -105,6 +111,7 @@ import {
 } from "../lobby-screen";
 import { iconLabel } from "../menu-icons";
 import { SUPPORT_URL } from "../native";
+import { showSuspendedGate } from "../screens/suspended-gate";
 import { readyOf } from "../party-sheet";
 import {
   inviteStands,
@@ -129,6 +136,8 @@ import {
   type RosterHooks,
   type RosterScreen,
 } from "../screens/roster";
+import { pricesNow } from "../screens/price-list";
+import { showTermsGate } from "../screens/terms-gate";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -249,6 +258,30 @@ export function titleWanted() {
   }
   return true;
 }
+/**
+ * The Terms come before the Lobby (legal/terms-agreement.ts): their panel is
+ * due, or the server's word on it is still on its way. Never in the way of a
+ * match to go back to or one being watched.
+ */
+export function termsStageNow(): TermsStage {
+  const player = accountsUI()?.account?.id;
+  if (!player) return "settled";
+  if (watching || sessionStorage.getItem("arena-token"))
+    leaveTermsForNextStart(player);
+  return termsStage(player);
+}
+/** The Terms panel, in the front door's card. */
+function askForTerms(card: HTMLElement) {
+  showTermsGate(card, {
+    termsUrl: termsUrl()!,
+    agree: async () => {
+      await accountsUI().agreeToTerms();
+      setScreen("");
+      renderMenu();
+    },
+    logOut: () => void accountsUI().logOut(),
+  });
+}
 /** Start on the title screen: in, under the loading curtain. */
 export function leaveTitle() {
   audio.unlock();
@@ -286,12 +319,16 @@ export function renderGate() {
       : accountsUI().account
         ? titleWanted()
           ? "title"
-          : "connecting"
-        : accountsUI().session
-          ? "error"
-          : !accountsUI().client
-            ? "unavailable"
-            : "signed-out";
+          : termsStageNow() === "due"
+            ? "terms"
+            : "connecting"
+        : accountsUI().suspended
+          ? "suspended"
+          : accountsUI().session
+            ? "error"
+            : !accountsUI().client
+              ? "unavailable"
+              : "signed-out";
   const invite = pendingInvite();
   const title =
     status === "title" && accountsUI().account
@@ -352,6 +389,14 @@ export function renderGate() {
         renderMenu();
       } else void accountsUI().refresh();
     };
+  if (status === "terms") askForTerms($("gate-auth"));
+  if (status === "suspended")
+    showSuspendedGate($("gate-auth"), {
+      guest: accountsUI().guestSession,
+      deleteAccount: (purchasesLost) =>
+        accountsUI().deleteAccount(purchasesLost),
+      otherAccount: () => accountsUI().showAuth("login"),
+    });
   // Signed out: the panel is right there. Returning players see Log in,
   // new ones Create account.
   if (status === "signed-out") {
@@ -476,7 +521,8 @@ function hubOpen() {
     !sessionStorage.getItem("arena-token") &&
     !pendingInvite() &&
     // The title screen first, once per launch (title-screen.ts).
-    !titleWanted()
+    !titleWanted() &&
+    termsStageNow() === "settled"
   );
 }
 export function syncHub() {
@@ -616,6 +662,7 @@ function syncPlaza(want: boolean, hub = want) {
     socket,
     // What the player sees: the Plaza, its cover gone (or going).
     onScreen: () => hubScene === "plaza" && !hubCoverUp(),
+    pitch: audio.pitch,
     character: selected,
     skin,
     aura: accountsUI().raidLook?.aura ?? null,
@@ -701,7 +748,12 @@ function syncPlaza(want: boolean, hub = want) {
     },
     toast,
     dismissToast,
+    toastBox,
     onCoins: () => void accountsUI().loadEconomy(),
+    titles: {
+      worn: () => accountsUI().account?.title ?? null,
+      wear: (name) => accountsUI().wearTitleNamed(name),
+    },
     onClose: (failed) => {
       plaza = undefined;
       if (wantedPlazaClosed) return;
@@ -1119,7 +1171,7 @@ export function maybeShowGift() {
     return;
   showGift();
 }
-/** What the result sheet says about the gift (result-rewards.ts). */
+/** What the results say about the gift (results/end/pvp-end.ts). */
 export function giftNote() {
   const account = accountsUI()?.account?.id;
   if (!account || gift?.account !== account) return undefined;
@@ -1189,6 +1241,7 @@ export function openRosterScreen(fighter?: CharacterId) {
         playing: selected,
         matches: masteryMatches,
         owned: accountsUI().economy?.owned ?? [],
+        prices: pricesNow(accountsUI().economy),
         looks: accountsUI().economy?.looks ?? {},
         look: accountsUI().raidLook ?? {},
         keys: {

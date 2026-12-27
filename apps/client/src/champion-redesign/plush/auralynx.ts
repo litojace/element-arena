@@ -1,8 +1,11 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
+import { baresWrists } from "../../skins/tailored/older-look";
+import { bodyOf, collar, furOf, headOf, HEADS, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { ARM_POSES } from "./arm-poses";
@@ -58,14 +61,29 @@ const ear = (k: Kit, t: Tones, name: string, back: boolean) =>
       flat("M50 14H90V31Q70 35 50 31Z", t.p.accent, 0.85),
     { outline: EAR.edge },
   );
-const ears = (k: Kit, t: Tones, dir: RedesignView) => {
+/** Side on, where the near one stands. */
+const NEAR = "translate(190 1) scale(-1 1)";
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
   const back = dir === "up";
   if (dir === "left")
-    return (
-      group(ear(k, t, "earN", false), "translate(14 1)") +
-      group(ear(k, t, "earF", false), "translate(190 1) scale(-1 1)")
+    return earsInProfile(
+      k,
+      group(ear(k, t, "earN", false), "translate(14 1)"),
+      {
+        art: group(ear(k, t, "earF", false), NEAR),
+        shape: `<path d="${EAR.edge}" transform="${NEAR}"/>`,
+      },
+      HEADS.muzzle,
+      inFront,
     );
-  return ear(k, t, "earL", back) + mirrored(ear(k, t, "earR", back));
+  return {
+    earFar: ear(k, t, "earL", back) + mirrored(ear(k, t, "earR", back)),
+  };
 };
 
 // ----------------------------------------------------------------------- Head
@@ -94,10 +112,14 @@ const face = (t: Tones, x: number, tip = x) =>
     `M${tip - 3.8} 101Q${tip} 99 ${tip + 3.8} 101Q${tip + 2.4} 104.6 ${tip} 105Q${tip - 2.4} 104.6 ${tip - 3.8} 101Z`,
     "#ff8fb4",
   ) +
-  line(
-    `M${x - 5.6} 107.6Q${x - 2.8} 111 ${x} 107.8Q${x + 2.8} 111 ${x + 5.6} 107.6`,
+  smiling(
+    line(
+      `M${x - 5.6} 107.6Q${x - 2.8} 111 ${x} 107.8Q${x + 2.8} 111 ${x + 5.6} 107.6`,
+      t.p.dark,
+      2,
+    ),
+    [x, 109, 6],
     t.p.dark,
-    2,
   );
 /** Two brush strokes each side of the brow gem. */
 const brow = (t: Tones, x: number, out: number) =>
@@ -197,7 +219,7 @@ const ring = (t: Tones) => {
       .join("")
   );
 };
-const TAIL: Spine = [
+export const AURALYNX_TAIL: Spine = [
   [112, 158, 6],
   [132, 163, 7.6],
   [148, 156, 8.6],
@@ -206,7 +228,7 @@ const TAIL: Spine = [
 ];
 const tail = (k: Kit, t: Tones) =>
   k.form(
-    ribbon(TAIL),
+    ribbon(AURALYNX_TAIL),
     k.linear(
       "tail",
       [0, 126, 0, 170],
@@ -233,18 +255,34 @@ export const auralynxPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  earsBehind: true,
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    nearEarInFront,
+    skin,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
     const wrist = wristOf(armIn(ARM_POSES.auralynx, dir));
-    const cuff = gauntlet(t, [wrist.x, wrist.y], wrist.angle);
+    // A costume's long sleeves go over bare wrists.
+    const worn = (at: readonly [number, number], turn: number) =>
+      baresWrists(skin) ? "" : gauntlet(t, at, turn);
+    const cuff = worn([wrist.x, wrist.y], wrist.angle);
     const build = bodyOf(k, dir, {
       fur: t.fur,
       belly: t.white,
       sleeve,
+      sleeveless,
       rest: ARM_POSES.auralynx,
       onArm: {
         left: mirrored(cuff),
@@ -269,7 +307,8 @@ export const auralynxPolished: Redesign = {
             fur: t.fur,
             pad: t.white,
             sleeve,
-            worn: gauntlet(t, [0, 13], 0),
+            sleeveless,
+            worn: worn([0, 13], 0),
             tucked: true,
           })),
         // It starts under the body; from behind it lies over it, whole.
@@ -278,8 +317,7 @@ export const auralynxPolished: Redesign = {
           : k.tucked(tail(k, t), { left: side ? 118 : 124.5 }),
         wings: ring(t),
         scarf: mane(k, t, dir),
-        earFar: ears(k, t, dir),
-        ears: "",
+        ...ears(k, t, dir, nearEarInFront),
         head: ruff(k, t, dir) + head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame:

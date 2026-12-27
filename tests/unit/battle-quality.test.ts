@@ -269,6 +269,7 @@ it("only trims decoration, and at Low draws fewer pixels", () => {
       [
         "density",
         "glowBudget",
+        "livingLights",
         "mythicAmbient",
         "particles",
         "stillBackground",

@@ -1,5 +1,5 @@
-/* The left menu and INVITE make way for a wide entrance or victory
-   (lobby/stage-aside.ts), each only for one that reaches it: 0.2 s out and
+/* The left menu and INVITE make way for a wide entrance or victory, and the
+   tabs for a tall one (lobby/stage-aside.ts), each only for one that reaches it: 0.2 s out and
    0.3 s back in. The menu's buttons, its ink slab and the slab's cream edge
    go as one, and so do INVITE and its podium. Opacity only: a hidden button
    still takes the tap and is still read out. Reduce motion, which stops
@@ -8,13 +8,15 @@
 :root[data-ui="poster"] .lobby-layer #lobby-invite,
 :root[data-ui="poster"] .lobby-layer .lobby-rail,
 :root[data-ui="poster"] .lobby-layer .lobby-backdrop::after,
-:root[data-ui="poster"] .lobby-layer::after {
+:root[data-ui="poster"] .lobby-layer::after,
+:root[data-ui="poster"] #hub-scenes {
   transition: opacity 0.3s ease !important;
 }
 :root[data-ui="poster"] .lobby-layer.is-invite-aside #lobby-invite,
 :root[data-ui="poster"] .lobby-layer.is-menu-aside .lobby-rail,
 :root[data-ui="poster"] .lobby-layer.is-menu-aside .lobby-backdrop::after,
-:root[data-ui="poster"] .lobby-layer.is-menu-aside::after {
+:root[data-ui="poster"] .lobby-layer.is-menu-aside::after,
+:root[data-ui="poster"] #hub-scenes.is-tabs-aside {
   opacity: 0;
   transition-duration: 0.2s !important;
 }

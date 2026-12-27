@@ -26,10 +26,17 @@ export interface RigFrame {
   mood: Mood | undefined;
   /** How far its crest leans, radians (champions; a guest has none). */
   crest?: number;
+  /** How far into its panel, ms; none in a still, which shows the end. */
+  ms?: number;
   /** How many times its own width it is drawn (PanelSpot.width), if not 1. */
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
+  /** How high it is over the ground on its way, percent of the panel. */
+  aloft?: number;
+  /** How much is left of the shadow a Keeper's own drawing has under it, 0
+   *  to 1 (comic-timing.ts ownShadeAt). */
+  ownShade?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */

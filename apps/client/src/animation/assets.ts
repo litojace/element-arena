@@ -1,5 +1,8 @@
+import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
+import { isHeldUp } from "../skins/free-paw";
+import { isNearEar } from "../champion-redesign/near-ear";
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
@@ -15,6 +18,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
+import { tailoredFor } from "../skins/tailored/preview";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
@@ -24,21 +28,28 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
+import { onlyLit, withoutDefs } from "./light-copies";
 import {
+  holdsMirror,
   isMirrorOf,
-  LENT_LAYERS,
+  mayBorrow,
   MIRROR_OF,
   mirroredArt,
   mirroredOrigin,
 } from "./mirrored-art";
+import { dressesShoulders } from "../skins/tailored/preview";
+import { drawsNothing, emptyArt } from "./empty-art";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
  * piece layer only for those whose own wings aren't a back layer
- * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), so the rest
- * load no extra textures.
+ * (BACK_PIECE_LAYER), who wear a weapon there (Redesign.backWeapon) or whose
+ * skins carry things there, behind the arms (carriedLayer), and the
+ * shoulder's for those with something on it, their own (Redesign.shoulderPiece)
+ * or a costume's (TailoredCostume.onShoulders), so the rest load no extra
+ * textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
@@ -46,7 +57,11 @@ export const partsFor = (id: CharacterId): Part[] =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" ||
         BACK_PIECE_LAYER.has(id) ||
-        !!redesignOf(id)?.backWeapon),
+        !!redesignOf(id)?.backWeapon ||
+        carriedLayer(id) === "backpiece") &&
+      (p !== "shoulder" ||
+        !!redesignOf(id)?.shoulderPiece ||
+        dressesShoulders(id)),
   );
 export interface RigAsset {
   key: string;
@@ -84,6 +99,17 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
     ? rigKey(id, dir, "eyes", suffix)
     : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
 }
+/** The head with its mouth for a mood (art/mouths.ts): only a beaten one has
+ *  a drawing of its own. */
+export const headKey = (
+  id: CharacterId,
+  dir: Facing,
+  mood: Mood,
+  suffix = "",
+) =>
+  mood === "beaten"
+    ? `${rigKey(id, dir, "head")}-${mood}${suffix}`
+    : rigKey(id, dir, "head", suffix);
 /** The texture of a redesigned champion's arm drawn to be raised. */
 export const raisedKey = (
   id: CharacterId,
@@ -105,6 +131,8 @@ const definitions: Record<Part, { pivot: number[] }> = {
   body: { pivot: [100, 130] },
   armL: { pivot: [65, 122] },
   armR: { pivot: [135, 122] },
+  // What lies on the near shoulder in profile: that arm's joint there.
+  shoulder: { pivot: [100, 124] },
   head: { pivot: [100, 100] },
   earFar: { pivot: [100, 65] },
   ears: { pivot: [100, 65] },
@@ -227,6 +255,16 @@ export const artOrigins = new Map<string, readonly [number, number]>();
 const WORN = /class="skin-(accessory|awakening)/;
 /** The layers, by texture key, that carry a piece of the look's costume. */
 export const wornLayers = new Set<string>();
+/** The arms, by texture key, whose paw holds a costume's thing up. */
+export const holdsUp = new Set<string>();
+/** The ears, by texture key, that come out in front of a hat. */
+export const earsOverHat = new Set<string>();
+/** What the rig must know of a layer, read from its drawing. */
+function noteLayer(key: string, svg: string) {
+  if (WORN.test(svg)) wornLayers.add(key);
+  if (isHeldUp(svg)) holdsUp.add(key);
+  if (isNearEar(svg)) earsOverHat.add(key);
+}
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -242,12 +280,14 @@ function asset(
   const key =
     part === "eyes"
       ? moodKey(id, dir, mood, suffix)
-      : rigKey(id, dir, part, suffix);
+      : part === "head"
+        ? headKey(id, dir, mood, suffix)
+        : rigKey(id, dir, part, suffix);
   artWidths.set(key, b[2]);
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
-  if (WORN.test(svg)) wornLayers.add(key);
+  noteLayer(key, svg);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -272,11 +312,14 @@ export interface LumeLayer {
   key: string;
   kind: LumeKind;
   phase: number;
+  /** A Mythical's (`livingLight`, skins/tailored/glow.ts): only where the
+   * graphics level has room for it. */
+  living?: true;
 }
 /** Light layers by the part texture they sit on. */
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
-  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
+  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"( data-living)?/g;
 /**
  * The glow's region is the whole picture (userSpaceOnUse), never a share of
  * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
@@ -338,13 +381,16 @@ const CUT_STYLE =
  * paints it once) and placed last so every id they repeat still names the
  * part's own: the whole part flattened to grey, then its glowing pieces
  * flattened to black, each by a filter, so a piece's real shape (its
- * strokes, clips and opacity as drawn) is what is cut.
+ * strokes, clips and opacity as drawn) is what is cut. `lean`: each copy
+ * without what it never shows (light-copies.ts).
  */
-function lumeCut(svg: string, viewBox: string) {
+function lumeCut(svg: string, viewBox: string, lean: boolean) {
   const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
   const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
   const open = svg.indexOf(">", svg.indexOf("<svg")) + 1;
-  const art = svg.slice(open, svg.lastIndexOf("</svg>"));
+  const drawn = svg.slice(open, svg.lastIndexOf("</svg>"));
+  const art = lean ? withoutDefs(drawn) : drawn;
+  const pieces = lean ? onlyLit(art, 'class="lume"') : art;
   const grey = LIGHT_ON_OWN_PART.toFixed(3);
   // Flat colour, the alpha raised so a faint piece is still cut whole, the
   // edge softened a little (a hard cut stair-steps on a texture drawn one
@@ -358,7 +404,7 @@ function lumeCut(svg: string, viewBox: string) {
     `<mask id="lume-cut" maskUnits="userSpaceOnUse" ${box}>` +
     `<rect ${box} fill="#fff"/>` +
     `<g filter="url(#lume-cut-grey)">${art}</g>` +
-    `<g id="lume-cut-pieces" filter="url(#lume-cut-black)">${art}</g>` +
+    `<g id="lume-cut-pieces" filter="url(#lume-cut-black)">${pieces}</g>` +
     `</mask></defs>${LUME_CUT_CLOSE}`
   );
 }
@@ -370,13 +416,19 @@ export const LUME_CUT_CLOSE = "<!--/lume-cut-->";
  * whole drawing goes through the glow at once, then through the cut of all
  * the part's glowing pieces.
  */
-function lumeLayerSvg(marked: string, viewBox: string, cut: string) {
+function lumeLayerSvg(
+  marked: string,
+  viewBox: string,
+  cut: string,
+  lean: boolean,
+) {
   const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
   const close = marked.lastIndexOf("</svg>");
+  const art = marked.slice(open, close);
   return (
     marked.slice(0, open) +
     lumeStyle(viewBox) +
-    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${marked.slice(open, close)}</g></g>` +
+    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${lean ? onlyLit(art, "lume-on") : art}</g></g>` +
     cut +
     marked.slice(close)
   );
@@ -385,36 +437,46 @@ const VIEW_BOX = /<svg\b[^>]*\bviewBox="([^"]+)"/;
 /**
  * A part's light layers, drawn: for each way its glowing pieces glow, the
  * part's drawing with only those pieces showing, softened by the glow.
+ * `lean`, for a texture: the same picture, from far less to read. A look's
+ * fingerprint (rig-drawings.ts) reads the drawing as it is.
  */
-export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
+export function lumeDrawings(
+  svg: string,
+  lean = false,
+): { layer: LumeLayer; svg: string }[] {
   if (!svg.includes('class="lume"')) return [];
   const found = new Map<string, LumeLayer>();
   for (const m of svg.matchAll(LUME)) {
     const kind = m[1] as LumeKind;
     const phase = kind === "pulse" ? 0 : +m[2] % 2;
     const key = `~lume-${kind}${phase}`;
-    found.set(key, { key, kind, phase });
+    found.set(key, { key, kind, phase, ...(m[3] && { living: true }) });
   }
   const viewBox = VIEW_BOX.exec(svg)?.[1];
   if (!viewBox)
     throw new Error(
       `lumeDrawings: a drawing with light layers (${[...found.keys()].join(", ")}) has no viewBox on its <svg>`,
     );
-  const cut = lumeCut(svg, viewBox);
+  const cut = lumeCut(svg, viewBox, lean);
   return [...found.values()].map((layer) => {
     const marked = svg.replace(LUME, (all, kind: string, i: string) =>
       kind === layer.kind && (kind === "pulse" ? 0 : +i % 2) === layer.phase
         ? all.replace('class="lume"', 'class="lume lume-on"')
         : all,
     );
-    return { layer, svg: lumeLayerSvg(marked, viewBox, cut) };
+    return { layer, svg: lumeLayerSvg(marked, viewBox, cut, lean) };
   });
 }
+/** What wear.ts marks a tailored costume's pieces with. */
+const TAILORED = "skin-tailored";
+/** A part's light layers as textures; a tailored costume's, which draws more, lean. */
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
-  const drawn = lumeDrawings(svg).map(({ layer, svg }) => ({
-    layer: { ...layer, key: base.key + layer.key },
-    svg,
-  }));
+  const drawn = lumeDrawings(svg, svg.includes(TAILORED)).map(
+    ({ layer, svg }) => ({
+      layer: { ...layer, key: base.key + layer.key },
+      svg,
+    }),
+  );
   if (!drawn.length) return [];
   lumeLayers.set(
     base.key,
@@ -461,33 +523,43 @@ export function rigAssets(
   id: CharacterId,
   look: SkinLook | null = null,
   directions: readonly Facing[] = DIRS,
+  small = false,
 ): RigAsset[] {
   const name =
     directions === DIRS && typeof WeakRef === "function"
-      ? id + skinSuffix(id, look)
+      ? id + skinSuffix(id, look) + (small ? "~small" : "")
       : undefined;
   const known = name ? sets.get(name)?.deref() : undefined;
   if (known) return known;
-  const made = makeRigAssets(id, look, directions);
+  const made = makeRigAssets(id, look, directions, small);
   if (name) sets.set(name, new WeakRef(made));
   return made;
 }
+/**
+ * The same for a fight, where a fighter is small: a costume's little props are
+ * drawn bolder (skins/tailored/types.ts, `small`). One battle's textures all
+ * come from here, painted ahead or not.
+ */
+export const fightAssets = (id: CharacterId, look: SkinLook | null = null) =>
+  rigAssets(id, look, DIRS, true);
 function makeRigAssets(
   id: CharacterId,
   look: SkinLook | null,
   directions: readonly Facing[],
+  small: boolean,
 ): RigAsset[] {
   // Each normal facing supplies thirteen crops. Building its patterns, masks
   // and Awakening accessories for every crop stalls the animation thread.
   const drawings = new Map(
     directions.map((dir) => [
       dir,
-      creatureSvgRenderer(id, dir, "normal", look),
+      creatureSvgRenderer(id, dir, "normal", look, false, "rest", small),
     ]),
   );
   return [
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
+        if (isEmpty(id, dir, part, look, drawings.get(dir)!)) return [];
         if (borrows(id, dir, part, look, drawings)) return [];
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
         return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
@@ -496,15 +568,51 @@ function makeRigAssets(
     ...directions
       .filter((dir) => dir !== "up")
       .flatMap((dir) =>
-        MOODS.map((mood) => asset(id, dir, "eyes", mood, look)),
+        MOODS.map((mood) =>
+          asset(
+            id,
+            dir,
+            "eyes",
+            mood,
+            look,
+            creatureSvgRenderer(id, dir, mood, look, false, "rest", small),
+          ),
+        ),
       ),
-    ...raisedArmAssets(id, look, directions),
+    ...raisedArmAssets(id, look, directions, small),
   ];
+}
+/** Whether a look puts nothing on a layer (empty-art.ts), which it then notes. */
+function isEmpty(
+  id: CharacterId,
+  dir: Facing,
+  part: Part,
+  look: SkinLook | null,
+  render: ReturnType<typeof creatureSvgRenderer>,
+) {
+  const key = rigKey(id, dir, part, skinSuffix(id, look));
+  emptyArt.delete(key);
+  if (!drawsNothing(render(part))) return false;
+  const { box: b, ...place } = partLayout(id, part, dir, look);
+  emptyArt.set(key, { key, width: b[2], height: b[3], ...place });
+  return true;
+}
+/** The face of a champion that has just lost: only the results' stage asks. */
+export function beatenAssets(
+  id: CharacterId,
+  look: SkinLook | null,
+  dir: Facing,
+): RigAsset[] {
+  const render = creatureSvgRenderer(id, dir, "beaten", look);
+  return (["head", "eyes"] as const).map((part) =>
+    asset(id, dir, part, "beaten", look, render),
+  );
 }
 /**
  * Whether a view shows a part as another view's picture mirrored
  * (mirrored-art.ts), which it then notes down: only a redesigned champion's,
- * where nothing of a costume is on it and the other view is in the set.
+ * where nothing of a costume is on it (or the costume is tailored, and
+ * mirrored with it) and the other view is in the set.
  */
 function borrows(
   id: CharacterId,
@@ -513,21 +621,28 @@ function borrows(
   look: SkinLook | null,
   drawings: ReadonlyMap<Facing, ReturnType<typeof creatureSvgRenderer>>,
 ) {
-  const other = MIRROR_OF[dir];
-  if (!other || !LENT_LAYERS.has(part) || !redesignOf(id)) return false;
-  const plain = drawings.get(other)?.(part),
-    own = drawings.get(dir)!(part);
-  if (!plain || WORN.test(own) || !isMirrorOf(own, plain, dir, other))
+  const other = MIRROR_OF[dir],
+    tailored = !!tailoredFor(look?.skin);
+  if (!other || !mayBorrow(dir, part, tailored) || !redesignOf(id))
     return false;
+  const plain = drawings.get(other)?.(part),
+    own = drawings.get(dir)!(part),
+    worn = WORN.test(own);
+  if (!plain || !isMirrorOf(own, plain, dir, other)) return false;
+  if (!tailored && (worn || !holdsMirror(own))) return false;
   const suffix = skinSuffix(id, look),
-    { box: b, originY } = partLayout(id, part, other, look),
-    { x, y } = partLayout(id, part, dir, look);
-  mirroredArt.set(rigKey(id, dir, part, suffix), {
+    { box: b } = partLayout(id, part, other, look),
+    { x, y } = partLayout(id, part, dir, look),
+    ownKey = rigKey(id, dir, part, suffix);
+  // It has no picture of its own, but the rig asks about it all the same.
+  noteLayer(ownKey, own);
+  mirroredArt.set(ownKey, {
     key: rigKey(id, other, part, suffix),
     width: b[2],
     height: b[3],
+    // Both about this view's own joint: from behind a wing's is lower.
     originX: mirroredOrigin(b, x * 2 + 100),
-    originY,
+    originY: (y * 2 + 130 - b[1]) / b[3],
     x,
     y,
     flipX: true,
@@ -546,14 +661,18 @@ export const raisedArt = new Map<string, RaisedArt>();
 const NEAR_ARM = "armR";
 /**
  * Whether a look can show this raised drawing: what a skin puts on the arm
- * needs a place on it (the Plaza's rig asks too, plaza-rig.ts).
+ * needs a place on it (a tailored sleeve is cut for the raised arm and has it),
+ * and a paw that holds something up isn't raised (the Plaza's rig asks too,
+ * plaza-rig.ts).
  */
 export const raisedArmFits = (
   id: CharacterId,
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) => !WORN.test(svg) || !!armSeat(id, dir, arm);
+) =>
+  !WORN.test(svg) ||
+  (!isHeldUp(svg) && (svg.includes(TAILORED) || !!armSeat(id, dir, arm)));
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(
@@ -564,14 +683,19 @@ export const risingArms = (id: CharacterId, dir: Facing) =>
  * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
  * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
  * the back the left arm is the right one mirrored, so they share a texture; in
- * profile only the near arm is raised.
+ * profile only the near arm is raised, and in a tailored costume the right
+ * view's is the left one's mirrored.
  */
 function raisedArmAssets(
   id: CharacterId,
   look: SkinLook | null,
   directions: readonly Facing[],
+  small: boolean,
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
+  const tailored = tailoredFor(look?.skin);
+  /** The near arm's drawing from the left, for the right view to borrow. */
+  let fromLeft: { whole: string; originY: number } | undefined;
   return directions.flatMap((dir) => {
     const arms = risingArms(id, dir);
     if (!arms.length) return [];
@@ -582,16 +706,19 @@ function raisedArmAssets(
       look,
       false,
       "raised",
+      small,
     );
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
       const worn = WORN.test(lastSvg);
-      return raisedArmFits(id, dir, arm, lastSvg) ? [{ arm, drawn, worn }] : [];
+      return raisedArmFits(id, dir, arm, lastSvg)
+        ? [{ arm, drawn, worn, whole: render(arm) }]
+        : [];
     });
     // Neither carries anything of its own: one drawing serves both.
     const shared =
       free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
-    return free.flatMap(({ arm, drawn }) => {
+    return free.flatMap(({ arm, drawn, whole }) => {
       const own = raisedKey(id, dir, arm, suffix);
       if (shared && arm === "armL") {
         const { box: b } = partLayout(id, "armR", dir, look);
@@ -602,6 +729,21 @@ function raisedArmAssets(
         });
         return [];
       }
+      if (
+        dir === "right" &&
+        fromLeft &&
+        isMirrorOf(whole, fromLeft.whole, "right", "left")
+      ) {
+        const { box: b } = partLayout(id, arm, "left", look);
+        raisedArt.set(own, {
+          key: raisedKey(id, "left", arm, suffix),
+          flipX: true,
+          origin: [mirroredOrigin(b, drawn.x * 2 + 100), fromLeft.originY],
+        });
+        return [];
+      }
+      if (dir === "left" && tailored)
+        fromLeft = { whole, originY: drawn.originY };
       const origin = [drawn.originX, drawn.originY] as const;
       artWidths.set(own, drawn.width);
       artOrigins.set(own, origin);

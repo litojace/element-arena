@@ -36,6 +36,7 @@ function propPictureNodes(p: ComicProp, painted?: PropPicture): HTMLElement[] {
   if (p.motion) classes.push(`is-${p.motion.kind}`);
   const picture = placed(source, classes.join(" "), p.spot, p.tilt);
   picture.dataset.picture = p.picture;
+  if (p.keepClear) picture.dataset.keepClear = "";
   if (p.motion) picture.style.setProperty("--at", `${p.motion.at}ms`);
   if (!p.words) return [picture];
   // Words ride on the picture: one box the picture fills moves them both.

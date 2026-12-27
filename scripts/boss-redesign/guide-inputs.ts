@@ -45,20 +45,24 @@ const PLACED: Record<ShippedPage["boss"], string> = {
   "storm-twins": "boss-vector-twins",
 };
 
-/** One hash over what a guide's pictures are drawn from. */
-export function guideHash({ boss, design }: Guide) {
+const page = (file: string) =>
+  fileURLToPath(new URL(`./page/${file}`, import.meta.url));
+
+/** One hash over what a boss's posed pictures are drawn from: its page, its rig, and these scripts. */
+export function posedHash({ boss, design }: Guide, scripts: string[]) {
   const hash = createHash("sha256"),
-    page = SHIPPED.find((s) => s.boss === boss && s.design === design)!;
-  hash.update(inputsHash(page));
+    shipped = SHIPPED.find((s) => s.boss === boss && s.design === design)!;
+  hash.update(inputsHash(shipped));
   for (const file of [
     `${CLIENT}${PLACED[boss]}.ts`,
     `${CLIENT}${PLACED[boss]}-rig.ts`,
-    fileURLToPath(new URL("./page/guide.ts", import.meta.url)),
-    fileURLToPath(new URL("./page/trace.ts", import.meta.url)),
+    page("posed-boss.ts"),
+    ...scripts.map(page),
   ])
     hash.update(readFileSync(file, "utf8").replace(/\r\n/g, "\n") + "\0");
   return hash.digest("hex");
 }
+export const guideHash = (it: Guide) => posedHash(it, ["guide.ts", "trace.ts"]);
 /** A guide's sources as they were when it was drawn. */
 export const notedGuideHash = ({ guide }: Guide) =>
   readFileSync(`${GUIDE_NOTED}${guide}.txt`, "utf8").trim();

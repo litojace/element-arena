@@ -5,7 +5,6 @@ import { fxFor } from "../../fx-engine";
 import { ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { clamp01 } from "../../skins/fx-timing";
 import { inkPool } from "../../ultimate-fx/ink-pool";
-import { SQ } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { standing, throwArm } from "./arms";
 import { INK_ON_FLOOR, inkDrops } from "./ink";
@@ -59,7 +58,6 @@ function strike(
         half,
         reach: fx.reduced ? 1 : 0.35 + 0.65 * ease(clamp01(ms / 120)),
         seed: 5,
-        flat: SQ,
       },
       INK_ON_FLOOR * (1 - smoothstep(0.45, 1, k)),
     );

@@ -184,7 +184,12 @@ const CLASP = 6;
  * there, and its two lines start on the body, clear of the head and of each
  * other, each from nothing.
  */
-function open(spine: Spine, [front, back]: LineStarts, end: ArmEnd): ArmShape {
+function open(
+  spine: Spine,
+  [front, back]: LineStarts,
+  end: ArmEnd,
+  overCloth: boolean,
+): ArmShape {
   const [behind, before] = flowing(spine);
   const [tipBehind, tipBefore] = edges(ending(spine, 1));
   const rear = lineFrom(behind, Math.round(back * STEPS)),
@@ -205,23 +210,23 @@ function open(spine: Spine, [front, back]: LineStarts, end: ArmEnd): ArmShape {
     opens: Math.max(rear.whole[0][1], fore.whole[0][1]),
   };
   // Not past its lines' starts: the body's own line is close behind it.
-  if (end === "paw")
+  if (!overCloth)
     return { fill: `${round(rear.whole, fore.whole)}Z`, ...shape };
-  // A sleeve's cloth goes on up under the chin, over the garment's front:
-  // from the front line's end it bows back, clear of the clasp at the collar.
+  // Over a garment a sleeve's cloth, or the bare arm, goes on up under the
+  // chin: from the front line's end it bows back, clear of the collar's clasp.
   const chin = (x: number) => at([x, NECK[1]]),
     [x, y] = fore.whole[0],
-    collar = `Q${at([x + CLASP * 0.6, (y + NECK[1]) / 2 + 1])} ${chin(x + CLASP)}`,
+    bow = at([x + CLASP * 0.6, (y + NECK[1]) / 2 + 1]),
     shoulder = smooth(
       behind.slice(0, Math.round(back * STEPS) + 1).reverse(),
       false,
     );
   return {
-    fill: `${round(behind, fore.whole)}${collar}L${chin(behind[0][0])}Z`,
+    fill: `${round(behind, fore.whole)}Q${bow} ${chin(x + CLASP)}L${chin(behind[0][0])}Z`,
     ...shape,
-    crease: "",
     ends: [rear.run, fore.run],
-    armhole: `${shoulder}L${chin(behind[0][0])}M${at(fore.whole[0])}${collar}`,
+    // Under the chin too: a champion with no raised drawing swings this one.
+    armhole: `${shoulder}L${chin(behind[0][0])}L${chin(x + CLASP)}Q${bow} ${at(fore.whole[0])}`,
   };
 }
 
@@ -235,8 +240,10 @@ export function armShape(
   lies: ArmLies,
   starts = LINE_STARTS,
   end: ArmEnd = "paw",
+  /** Out of a garment, not the bare body: whole up to its armhole. */
+  overCloth = end === "hem",
 ): ArmShape {
-  if (lies === "across") return open(spine, starts, end);
+  if (lies === "across") return open(spine, starts, end, overCloth);
   if (lies === "behind") {
     const [down, up] = edges(spine);
     const d =

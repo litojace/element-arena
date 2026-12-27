@@ -32,7 +32,8 @@ declare global {
 /**
  * Keys never painted: art that changes while you watch, or is made for one
  * moment (a score, a fish on the line, a title over a head), or comes in
- * a colour picked on the visit (the pond's koi).
+ * a colour picked on the visit (the pond's koi), or is a sign as much as
+ * a thing (Orb Ball's count of your goals).
  */
 const STAYS_DRAWN =
   /^(score|potd|title|fish|koi|gift|orb|word|icon|led-glass|led-shade)/i;

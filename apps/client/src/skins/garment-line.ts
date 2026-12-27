@@ -8,19 +8,19 @@ export const ARMPIT = 135;
 
 type Pt = readonly [x: number, y: number];
 /** A piece of a cut: a curve, or a straight line without its `by`. */
-interface Piece {
+export interface Piece {
   from: Pt;
   by?: Pt;
   to: Pt;
 }
 const spot = ([x, y]: Pt) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
-const drawn = (pieces: readonly Piece[]) =>
+export const drawn = (pieces: readonly Piece[]) =>
   pieces.length
     ? `M${spot(pieces[0].from)}${pieces.map(({ by, to }) => (by ? `Q${spot(by)} ${spot(to)}` : `L${spot(to)}`)).join("")}`
     : "";
 
 /** A cut's pieces (M, L, Q and Z, absolute). */
-function piecesOf(cut: string): Piece[] {
+export function piecesOf(cut: string): Piece[] {
   const pieces: Piece[] = [];
   let at: Pt = [0, 0];
   for (const [, command, rest] of cut.matchAll(/([A-Za-z])([^A-Za-z]*)/g)) {
@@ -45,7 +45,7 @@ const between = (a: Pt, b: Pt, t: number): Pt => [
   a[1] + (b[1] - a[1]) * t,
 ];
 /** A piece in two, where it crosses the armpit's height. */
-function parted({ from, by, to }: Piece): [Piece, Piece] {
+export function parted({ from, by, to }: Piece): [Piece, Piece] {
   const mid = by ?? between(from, to, 0.5);
   const at = (t: number) =>
     between(between(from, mid, t), between(mid, to, t), t);

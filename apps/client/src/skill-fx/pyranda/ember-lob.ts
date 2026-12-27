@@ -5,12 +5,8 @@ import { fxFor } from "../../fx-engine";
 import { shotLayer } from "../../fx-bits/aimed";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
 import { landmark } from "../../fx-bits/landmarks";
-import {
-  fireTones,
-  flameTail,
-  flameTongue,
-  flare,
-} from "../../ultimate-fx/flames";
+import { fireTones } from "../../fire/tones";
+import { flameTail, flameTongue, flare } from "../../ultimate-fx/flames";
 import { footShade } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
@@ -28,7 +24,7 @@ function flying(g: G, pr: Projectile, now: number) {
   const fx = fxFor(g.scene),
     layer = shotLayer(fx, pr),
     a = pr.ability,
-    tones = fireTones(pr.color),
+    tones = fireTones(pr.color, "coals"),
     flown = a.range - (Number.isFinite(pr.remaining) ? pr.remaining : a.range),
     way = Math.atan2(pr.vy, pr.vx),
     from = landmark(fx.follow(pr.owner), "pyranda", "tail"),
@@ -84,7 +80,7 @@ function breaks(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     seed = Math.round(x * 5 + y),
     chips = fx.lavish ? 6 : 4;
   shot(BREAKS, (k) => {
@@ -100,7 +96,7 @@ function breaks(
         (40 - 13 * Math.abs(i)) * tall,
         fx.reduced ? i : k * 8 + i * 2,
         alpha,
-        { tones },
+        { tones, seed: i },
       );
     for (let i = 0; i < chips; i++) {
       const way = ((i + 0.7 * hash(seed + i)) / chips) * TAU,
@@ -123,5 +119,5 @@ export const emberLob: MoveFx = {
   projectile: flying,
   cast: fires,
   impact: breaks,
-  hit: scorched(2),
+  hit: scorched(2, "coals"),
 };

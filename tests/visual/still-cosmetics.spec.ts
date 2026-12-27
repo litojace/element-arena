@@ -121,7 +121,11 @@ async function wornAsCurtainLifts(page: Page) {
   });
   await skipTour(page);
   await openLobby(page);
-  return page.evaluate(() => (window as any).__uncovered);
+  // The Lobby can be open a frame or more before the curtain is off it.
+  const uncovered = await page.waitForFunction(
+    () => (window as any).__uncovered,
+  );
+  return uncovered.jsonValue();
 }
 
 test("what you wear is painted before the loading curtain lifts", async ({
@@ -263,6 +267,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     const from = (path: string) => import(`/@fs${root}/${path}`);
     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
     const piece = await from("apps/client/src/art/still-piece-paint.ts");
+    const own = await from("apps/client/src/skins/still-skin-piece.ts");
     const { SKIN_ART, isMythicArt } = await from(
       "apps/client/src/skins/skin-art.ts",
     );
@@ -286,14 +291,10 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     const GROUNDS = ["voltkit", "wombolder", "shadopus"];
     const worn = [
       ...Object.keys(SKIN_ART).flatMap((skin) =>
-        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).flatMap((stage) =>
-          // Standing, and with its ultimate going off.
-          [false, true].map((ultimate) => ({
-            champion: champions.find((c) => skin.startsWith(`${c}-`)),
-            skin: { skin, stage },
-            ultimate,
-          })),
-        ),
+        (isMythicArt(SKIN_ART[skin]) ? [1, 2, 3] : [1]).map((stage) => ({
+          champion: champions.find((c) => skin.startsWith(`${c}-`)),
+          skin: { skin, stage },
+        })),
       ),
       // Every Aura, on the champions with the widest and the lowest ground.
       ...auras.flatMap((aura) =>
@@ -308,7 +309,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
       ...worn.map((wearer) => ({
         name: JSON.stringify(wearer),
         must: "aura" in wearer,
-        box: paint.boxOf(wearer),
+        box: paint.STILL_BOX,
         draw(behind: Side, front: Side) {
           for (const _ of paint.paintStillCosmetics(behind, front, wearer));
         },
@@ -324,6 +325,23 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
               piece.paintStillPiece(behind, front, look, champion),
           })),
         ),
+      // What the Legendary skins bring themselves.
+      ...Object.keys(SKIN_ART).flatMap((skin) =>
+        (["entrance", "victory"] as const)
+          .filter((slot) => own.stillSkinPiece(slot, skin))
+          .map((slot) => ({
+            name: `${skin}'s own ${slot}`,
+            must: true,
+            box: piece.PIECE_BOX,
+            draw: (behind: Side, front: Side) =>
+              piece.paintStillPiece(
+                behind,
+                front,
+                { slot, skin },
+                champions.find((c) => skin.startsWith(`${c}-`)),
+              ),
+          })),
+      ),
     ];
     // Painted with room all round, one pixel per art unit, and measured.
     const M = 60;

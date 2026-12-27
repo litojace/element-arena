@@ -27,6 +27,8 @@ const FACES: Record<Mood, Pick<CragmuffPose, "expr" | "mouth" | "stars">> = {
   hurt: { expr: "hurt", mouth: "roar", stars: 0 },
   dizzy: { expr: "dizzy", mouth: "wavy", stars: 1 },
   focus: { expr: "glare", mouth: "grit", stars: 0 },
+  // Worn out: a champion's face at a lost match's end.
+  beaten: { expr: "closed", mouth: "pout", stars: 0 },
 };
 
 /**

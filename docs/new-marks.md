@@ -57,7 +57,7 @@ title, a frame) still counts as not looked at.
 
 In the database, so it follows the account to another device:
 `arena_new_marks`, one row a player
-(`supabase/migrations/20261224220000_new_marks.sql`), with `since`
+(`supabase/migrations/20261227100000_new_marks.sql`), with `since`
 (when their marks began) and `seen` (the items looked at after that). What a
 player owns is read from where it is already kept; nothing is copied.
 

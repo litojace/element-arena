@@ -449,6 +449,15 @@ describe("the aftermath", () => {
     expect(leftOf(AFTERMATH, clears)).toBe(0);
     expect(leftOf(1.4 + AFTERMATH, clearsAt(hit(2), warnings(), 1.4))).toBe(0);
   });
+  it("is gone before the hit is no longer drawn, however short that is", () => {
+    for (const life of [1.1, 1.25, 1.4]) {
+      const landings = new Landings(),
+        [landed] = landings.follow(state(10), [cast("curse")], 10, () => life),
+        clears = clearsAt(landed, warnings());
+      expect(leftOf(0.5, clears)).toBe(1);
+      expect(leftOf(life - 1 / 60, clears)).toBeLessThan(0.02);
+    }
+  });
   it("goes early for the next warning, not for the one landing now", () => {
     expect(warned(warnings(9.98, 10))).toBe(false);
     expect(warned(warnings(9.98, 12.27))).toBe(true);

@@ -31,6 +31,10 @@
  * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage. The
  * skin is the end of its Shop id (cindrake-goldmend), not its art's name.
  *
+ * EVERY=5 draws and keeps only every fifth frame (the fight still steps
+ * through them all), and SCALE=1 draws at the screen's own size: many times
+ * faster, for looking a kit over rather than showing it.
+ *
  * REDESIGN=classic films version 1's champions, sketch the first 2.0 sketches,
  * in place of the game's own (apps/client/src/champion-redesign).
  */
@@ -79,6 +83,9 @@ const COURT = process.env.COURT;
 const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
 const ULT_READY = !!process.env.ULT_READY;
 const GAP = Number(process.env.GAP) || 1.6;
+/** Only each so many frames is drawn and kept. */
+const EVERY = Number(process.env.EVERY) || 1;
+const SCALE = Number(process.env.SCALE) || 2;
 const FRAMES =
   Number(process.env.FRAMES) ||
   (SEQUENCE.length
@@ -88,6 +95,8 @@ const VIEW = {
   width: Number(process.env.WIDTH) || 844,
   height: Number(process.env.HEIGHT) || 390,
 };
+/** How far the clock jumps as it is stopped (ms): past what the page has run. */
+const CLOCK_JUMP = 1000;
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 
 test("ultimate clips", async ({ browser }) => {
@@ -95,7 +104,7 @@ test("ultimate clips", async ({ browser }) => {
   test.setTimeout(60_000 + CHAMPIONS.length * 240_000);
   const context = await browser.newContext({
     viewport: VIEW,
-    deviceScaleFactor: 2,
+    deviceScaleFactor: SCALE,
     isMobile: true,
     hasTouch: true,
   });
@@ -116,6 +125,16 @@ test("ultimate clips", async ({ browser }) => {
     },
     [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
+  // While `__skipped` is set the page draws nothing: a frame nobody keeps.
+  await page.addInitScript(() => {
+    for (const type of [WebGLRenderingContext, WebGL2RenderingContext])
+      for (const name of ["drawArrays", "drawElements"] as const) {
+        const draw = type.prototype[name] as (...args: number[]) => void;
+        (type.prototype as any)[name] = function (...args: number[]) {
+          if (!(window as any).__skipped) draw.apply(this, args);
+        };
+      }
+  });
   await page.clock.install();
   await openHub(page);
   await page.evaluate(() =>
@@ -153,11 +172,25 @@ test("ultimate clips", async ({ browser }) => {
         [me.x, me.y] = start;
         dummy.x = 940;
         dummy.y = 430;
+        // A heal stops at full health, less than the 500 held below: that drop
+        // looked like a hit, and its flinch cut Sunbara's ultimate short.
+        const heal = a.heal.bind(a);
+        a.heal = (p: typeof me, ...rest: any[]) => {
+          const { hp } = p;
+          heal(p, ...rest);
+          p.hp = Math.max(p.hp, hp);
+        };
         w.__arena = a;
         w.__cast = { me: -2, dummy: -2 };
         w.__walk = [0, 0];
         w.__casts = [];
         w.__frame = 0;
+        // Answer the inputs the page sends, as the server does: unanswered,
+        // it draws 0.3 s ahead, and a warning shows its end from its start.
+        let heard = 0;
+        w.__emit = (event: string, input: any) => {
+          if (event === "input") heard = Math.max(heard, input.seq);
+        };
         w.__tick = () => {
           if (w.__walk.some(Boolean)) {
             dummy.x = me.x + w.__walk[0] * 260;
@@ -173,7 +206,7 @@ test("ultimate clips", async ({ browser }) => {
             if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
             a.submit(p, {
               ...m.blankInput(),
-              seq: p.ack + 1,
+              seq: Math.max(p.ack + 1, key === "me" ? heard : 0),
               ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
               aimX: other.x,
               aimY: other.y,
@@ -210,7 +243,12 @@ test("ultimate clips", async ({ browser }) => {
     }
     await page.waitForTimeout(1500);
     // From here time moves only in frame steps.
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.clock.pauseAt(
+      (await page.evaluate(() => Date.now())) + CLOCK_JUMP,
+    );
+    // Now and then the battle draws nothing until the clock has run on by as
+    // much as it jumped, and the film misses the warning: that time goes first.
+    await page.clock.runFor(CLOCK_JUMP + 100);
     const dir = join(OUT, `${name}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
@@ -218,7 +256,11 @@ test("ultimate clips", async ({ browser }) => {
     await page.evaluate(installAnimationSteps);
     await page.evaluate(() => ((window as any).__casts = []));
     for (let f = 0; f < FRAMES; f++) {
-      await page.evaluate((f) => ((window as any).__frame = f), f);
+      const kept = f % EVERY === 0;
+      await page.evaluate(
+        ([f, kept]) => Object.assign(window, { __frame: f, __skipped: !kept }),
+        [f, kept] as const,
+      );
       if (SEQUENCE.length) {
         // The kit in turn, GAP seconds apart.
         const i = SEQUENCE.findIndex(
@@ -248,8 +290,9 @@ test("ultimate clips", async ({ browser }) => {
         (ms) => (window as any).__stepAnimations(ms),
         1000 / FPS,
       );
+      if (!kept) continue;
       writeFileSync(
-        join(dir, `${String(f).padStart(4, "0")}.png`),
+        join(dir, `${String(f / EVERY).padStart(4, "0")}.png`),
         await page.screenshot({ animations: "allow" }),
       );
     }
@@ -259,6 +302,7 @@ test("ultimate clips", async ({ browser }) => {
         JSON.stringify(
           {
             fps: FPS,
+            every: EVERY,
             frames: FRAMES,
             casts: await page.evaluate(() => (window as any).__casts),
           },
@@ -272,7 +316,7 @@ test("ultimate clips", async ({ browser }) => {
       "-loglevel",
       "error",
       "-framerate",
-      String(FPS),
+      String(FPS / EVERY),
       "-i",
       join(dir, "%04d.png"),
       // H.264 in MP4 plays on any phone.

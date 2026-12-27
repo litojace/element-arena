@@ -9,6 +9,7 @@ import { dot } from "../kit/round";
 import { drawSparks, layAlong, type Node, nodesBetween } from "./current";
 import { STORM } from "./palette";
 import { between, chestOf, feetOf, isBlue, type Point } from "./twins";
+import { struckEdge } from "../../ultimate-fx/floor-edge";
 
 export const CHAIN_LIFE = 1.15;
 /** A link as painted, end to end, and how far apart they hang (px). */
@@ -73,7 +74,7 @@ function throwLinks(stage: Stage, [from, to]: [Point, Point], blue: boolean) {
 }
 /** Still there as it lands: anyone inside was near enough to be next. */
 function drawReach(stage: Stage, c: Landing["cast"], age: number) {
-  const show = 1 - smooth((age - 0.3) / 0.25);
+  const show = struckEdge(age);
   if (show <= 0) return;
   stage.fx.essential(() => {
     for (const [width, color, alpha] of [

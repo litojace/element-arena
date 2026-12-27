@@ -23,6 +23,34 @@ export function fillQuad(
     g.fillTriangle(x0, y0, x1, y1, x2, y2).fillTriangle(x0, y0, x2, y2, x3, y3);
 }
 
+/** One edge of a strip: its points along it. */
+export type Edge = readonly { x: number; y: number }[];
+/**
+ * Fill the strip between two edges of as many points each, in the layer's
+ * fill style, moved down by `drop`: what a path out along the one and back
+ * along the other fills, without having to be cut into triangles first.
+ */
+export function fillBetween(g: G, one: Edge, other: Edge, drop = 0) {
+  const n = one.length;
+  if (other.length !== n)
+    throw new Error(
+      `fillBetween: edges of ${n} and ${other.length} points don't pair up`,
+    );
+  if (n < 2) return;
+  const list = ownList(g);
+  if (!list) {
+    const points = [...one, ...[...other].reverse()];
+    g.fillPoints(
+      drop ? points.map(({ x, y }) => ({ x, y: y + drop })) : points,
+      true,
+    );
+    return;
+  }
+  list.push(COMMAND.FILL_BAND, n);
+  for (let i = 0; i < n; i++)
+    list.push(one[i].x, one[i].y + drop, other[i].x, other[i].y + drop);
+}
+
 /**
  * A long shape between two edges (a ribbon, a drift of snow, a tongue of
  * fire), as stations along it: a point on the one edge and a point on the

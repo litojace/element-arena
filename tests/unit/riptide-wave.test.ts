@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, ULT_SLOT, type Zone } from "@arena/shared";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import { inView } from "../../apps/client/src/battle/in-view";
 import { breakingWave } from "../../apps/client/src/ultimate-fx/breaking-wave";
 import { laneAt, laneInView } from "../../apps/client/src/ultimate-fx/lane";
@@ -8,6 +9,7 @@ import {
   RIPTIDE_WAVE,
   WET,
 } from "../../apps/client/src/ultimate-fx/riptide-wave";
+import * as wetSheets from "../../apps/client/src/ultimate-fx/wet-sheet";
 import { fakeScene } from "./ultimate-scene";
 
 vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", () => ({
@@ -87,5 +89,61 @@ describe("Riptide Wave", () => {
   it("leaves the floor dry before the second wave comes over it", () => {
     const { speed, wave: waves } = ability;
     expect(DEEP / speed + WET).toBeLessThan(waves!.second);
+  });
+
+  it("dries to the lane's very end before the last of its water goes", () => {
+    const sheet = vi.spyOn(wetSheets, "wetSheet");
+    // Its zone is over after one frame; near the end of what it leaves.
+    wave(fakeScene({ moments: [0.98] }));
+    const atTheEnd = sheet.mock.calls.filter(
+      ([, , , , to]) => to === ability.range,
+    );
+    sheet.mockRestore();
+    expect(atTheEnd).toHaveLength(1);
+    const [[, , , , to, ageAt]] = atTheEnd;
+    expect(ageAt(to), "1 is dry").toBeGreaterThan(0.95);
+  });
+
+  /** How high the wall stands in the frame just drawn. */
+  const height = () => vi.mocked(breakingWave).mock.lastCall![2].high;
+  const wall = (made: ReturnType<typeof fakeScene>, id: number, at: number) =>
+    RIPTIDE_WAVE.zone(
+      made.graphics(),
+      {
+        ...{ id, owner: "me", x: 640, y: 360, radius: ability.radius },
+        ...{ angle: 0, ability, color: CHARACTERS.tidefin.color },
+        until: ability.duration,
+      } as unknown as Zone,
+      at,
+      1000,
+    );
+
+  it("rolls on from the swell of its wind-up", () => {
+    const made = sceneShowing(0, 0, 1280, 720);
+    RIPTIDE_WAVE.windup(
+      made.graphics(),
+      ability,
+      ...([640, 360, 0, 900, 360, CHARACTERS.tidefin.color, 1, 900] as const),
+    );
+    const swell = height();
+    expect(swell).toBeGreaterThan(10);
+    wall(made, 3, 0);
+    expect(height()).toBeCloseTo(swell, 0);
+  });
+
+  it("comes up out of the floor where there was no swell: the second", () => {
+    const made = sceneShowing(0, 0, 1280, 720),
+      fx = fxFor(made.scene);
+    // Late by a moment, as the network can bring it.
+    let last = 0;
+    for (let frame = 0; frame < 12; frame++) {
+      wall(made, 4, (0.01 + frame / 60) * (ability.speed / ability.range));
+      const high = height();
+      if (!frame) expect(high).toBeLessThan(4);
+      expect(high - last, `frame ${frame}`).toBeLessThan(16);
+      last = high;
+      fx.time += 1000 / 60;
+    }
+    expect(last).toBeGreaterThan(60);
   });
 });

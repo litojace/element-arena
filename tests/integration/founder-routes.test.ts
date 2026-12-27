@@ -1,11 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
-import type { FounderOptions } from "../../apps/server/src/iap/routes";
-import type {
-  FounderStore,
-  RevokeResult,
-} from "../../apps/server/src/iap/founder-store";
+import type { IapOptions } from "../../apps/server/src/iap/routes";
+import type { FounderStore } from "../../apps/server/src/iap/founder-store";
 import { appleReceipts } from "../../apps/server/src/iap/apple-receipts";
 import {
   googleReceipts,
@@ -16,6 +13,7 @@ import type {
   StoreReceipt,
 } from "../../apps/client/src/iap/store-plugin";
 import { takeBackVoided } from "../../apps/server/src/iap/google-voided";
+import type { Refunded } from "../../apps/server/src/iap/refund";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
 import { ReceiptRefused } from "../../apps/server/src/iap/purchase";
 import {
@@ -80,7 +78,7 @@ function memoryStore() {
       t.told = true;
       return true;
     },
-    async revoke(r): Promise<RevokeResult> {
+    async revoke(r): Promise<Refunded> {
       const t = tx.get(`${r.store}:${r.transactionId}`);
       if (!t) return { found: false };
       if (t.revoked) return { found: true, duplicate: true };
@@ -107,6 +105,7 @@ const purchase = (over: Partial<VerifiedPurchase> = {}): VerifiedPurchase => ({
   transactionId: "2000000001",
   originalTransactionId: "2000000001",
   productId: FOUNDER_PACK.productId,
+  quantity: 1,
   token: null,
   environment: "Sandbox",
   purchasedAt: "2026-12-15T10:00:00.000Z",
@@ -123,13 +122,13 @@ let server: ReturnType<typeof createArenaServer>,
   logs: [string, Record<string, unknown>][],
   on: boolean,
   appleAnswer: (jws: string) => Promise<VerifiedPurchase>,
-  founder: FounderOptions;
-async function start(options: FounderOptions) {
+  founder: IapOptions;
+async function start(options: IapOptions) {
   server = createArenaServer({
     accounts: accounts.provider,
     autoTick: false,
     connectionLog: (event, details) => logs.push([event, details]),
-    founder: options,
+    iap: options,
   });
   await new Promise<void>((resolve) =>
     server.http.listen(0, "127.0.0.1", resolve),
@@ -153,7 +152,7 @@ beforeEach(async () => {
         id: "n-1",
         kind: "REFUND",
         purchase: purchase(),
-        revocation: { store: "apple", transactionId: "2000000001" },
+        act: "revoke",
       }),
     },
     google: null,
@@ -394,7 +393,7 @@ async function buyer() {
     id: "n-buy",
     kind: "ONE_TIME_CHARGE",
     purchase: bought,
-    revocation: null,
+    act: "grant",
   });
   return {
     token,
@@ -440,12 +439,13 @@ it("the app thanks its player once when Apple's notification came first", async 
   const b = await buyer();
   const receipt: StoreReceipt = {
     store: "apple",
+    productId: FOUNDER_PACK.productId,
     transactionId: "2000000001",
     jws: jws().jws,
   };
   let again: (r: StoreReceipt) => void = () => {};
   const plugin: StorePlugin = {
-    price: async () => "$9.99",
+    prices: async ([id]) => ({ [id]: "$9.99" }),
     buy: async () => {
       await b.notice();
       return { kind: "bought", receipt };
@@ -600,8 +600,8 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   });
   expect(unknown.status).toBe(400);
   // Refunds: Play's voided list takes it back once.
-  expect(await takeBackVoided(google, mem.store, () => {})).toBe(1);
-  expect(await takeBackVoided(google, mem.store, () => {})).toBe(0);
+  expect(await takeBackVoided(google, [mem.store], () => {})).toBe(1);
+  expect(await takeBackVoided(google, [mem.store], () => {})).toBe(0);
   expect(mem.coins.get(account.id)).toBe(0);
 });
 

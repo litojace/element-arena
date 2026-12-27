@@ -6,7 +6,12 @@ import {
   CHAMPION_SKIN_BY_ID,
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
-import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+import {
+  beatenAssets,
+  rigAssets,
+  skinSuffix,
+  type RigAsset,
+} from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
@@ -18,6 +23,7 @@ import {
   MENU_GROUND_FLAT,
   LOBBY_FLOOR_Y,
   STAGE_FLOOR_Y,
+  boxShare,
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
@@ -67,9 +73,19 @@ export interface ShopPreviewHandle {
     keepPose?: boolean,
   ): void;
   suspend(value: boolean): void;
+  /** Keep the size the stage has now while it is moved (screens/wide-stage.ts);
+   *  let go, it is measured again. */
+  holdSize(on: boolean): void;
   replay(): void;
-  /** Plays one move now (a Lobby tap); false while the rig is not ready. */
-  play(state: AnimationState, ms: number): boolean;
+  /** Plays one move now (a Lobby tap); false while the rig is not ready.
+   *  `sceneSize`: how large a scene of its skin's own is drawn round it. */
+  play(state: AnimationState, ms: number, sceneSize?: number): boolean;
+  /**
+   * Holds one move from now on (a match's end: "victory" or "beaten"), from
+   * the moment the rig is ready; undefined lets go. With Reduce motion it is
+   * the move's settled pose, as one still frame.
+   */
+  hold(state: AnimationState | undefined): void;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -87,6 +103,10 @@ export interface ShopPreviewHandle {
    * units is there (px), measured now; undefined before the rig is drawn.
    */
   stagePoint(): { x: number; y: number; unit: number } | undefined;
+  /** The time everything on this stage plays by, in ms (frame-time.ts): it
+   *  falls behind the wall's clock where frames are few, and starts anew with
+   *  another look. */
+  clock(): number;
   /** Frame measurements for the frame-rate line (perf-hud.ts). */
   perf(): PreviewPerfStats & {
     /** Why it shows still artwork ("" while it draws). */
@@ -148,6 +168,9 @@ function shownBox(element: HTMLElement | undefined) {
 export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
+  /** `ending`: the results' stage. A floating champion stands on the ground,
+   *  and a beaten one has its face ready. */
+  { ending = false }: { ending?: boolean } = {},
 ): ShopPreviewHandle {
   let selection = placement !== "shop";
   let framing: Framing = framingFor(placement);
@@ -202,8 +225,18 @@ export function mountShopPreview(
   let drawn = false;
   let clock = 0;
   let cycle = 0;
-  /** The rig and cycle the ultimate preview last cast in. */
-  let ultimateCast: { rig?: FighterRig; cycle: number } = { cycle: -1 };
+  /** The move it holds (`hold`), started again on each new rig. */
+  let held: AnimationState | undefined;
+  const startHeld = () => {
+    if (held) rig?.trigger(held, clock, Infinity);
+  };
+  /** The champion on show, in the move it holds. */
+  const newRig = (on: Phaser.Scene) => {
+    const made = new FighterRig(on, champion, layers);
+    made.groundFollows = ending;
+    if (held) made.trigger(held, clock, Infinity);
+    return made;
+  };
   let original = false;
   let revision = 0;
   let rig: FighterRig | undefined;
@@ -275,8 +308,9 @@ export function mountShopPreview(
   let sideRoom = Infinity;
   /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () => stageSideZoom(sideRoom, sceneRoom(action, look).half);
-  const sceneTop = () => sceneRoom(action, look).top;
+  const room = () => sceneRoom(action, look, worn?.skin);
+  const sideZoom = () => stageSideZoom(sideRoom, room().half);
+  const sceneTop = () => room().top;
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
@@ -292,10 +326,15 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
+  /** Its stage is being moved: a size read now is the movement's
+   *  (holdSize). */
+  let sizeHeld = false;
   /** Draw the same moment again now, outside the loop (set once it boots). */
   let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
   let woke = false;
+  /** Replayed, and not drawn since: the next frame is the piece's first. */
+  let replayed = false;
   const resizeStage = () => {
     // Scene.create has a ready scale manager/renderer, but Game.start has
     // not set isRunning yet. WebKit can deliver its only initial resize
@@ -303,6 +342,7 @@ export function mountShopPreview(
     // a 400×260 buffer stretched into the stage until another look is chosen.
     if (
       disposed ||
+      sizeHeld ||
       !game ||
       !scene ||
       host.classList.contains("is-frame") ||
@@ -364,6 +404,7 @@ export function mountShopPreview(
         ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
     }
     scene.paintFloor();
+    scene.pointCamera();
     dirty = true;
     syncLoop();
     // A new size empties the canvas, and the page tells of one after this
@@ -390,7 +431,10 @@ export function mountShopPreview(
     const key = id + skinSuffix(id, skin);
     const found = cached.get(key);
     cached.delete(key);
-    const value = found ?? rigAssets(id, skin, ["down"]);
+    const value = found ?? [
+      ...rigAssets(id, skin, ["down"]),
+      ...(ending ? beatenAssets(id, skin, "down") : []),
+    ];
     cached.set(key, value);
     return value;
   };
@@ -448,11 +492,10 @@ export function mountShopPreview(
   const reset = () => {
     clock = 0;
     cycle = -1;
-    ultimateCast = { cycle: -1 };
     dirty = true;
     if (rig && scene) {
       rig.destroy();
-      rig = new FighterRig(scene, champion, layers);
+      rig = newRig(scene);
     }
     syncLoop();
   };
@@ -801,7 +844,7 @@ export function mountShopPreview(
         rig = undefined;
         this.trimCache();
         this.paintFloor();
-        rig = new FighterRig(this, champion, layers);
+        rig = newRig(this);
         ready = true;
         dirty = true;
         sharpen();
@@ -881,7 +924,8 @@ export function mountShopPreview(
         cached.delete(key);
       }
     }
-    /** The rig's layers for the entrance and the victory it wears. */
+    /** The rig's layers for the entrance and the victory it wears or its
+     *  skin brings. */
     private wornLayers(): FighterRig["worn"] {
       if (!lobby) return undefined;
       this.wornScene ??= new SceneCanvas(
@@ -894,7 +938,7 @@ export function mountShopPreview(
     /** Show what this frame drew of them, on their own canvas. */
     private showWornScene() {
       if (!this.wornScene || !lobby || !shown || !rig) return;
-      const playing = rig.playing(look);
+      const playing = rig.playing(look, worn?.skin);
       this.wornScene.show(
         {
           ...shown,
@@ -903,12 +947,23 @@ export function mountShopPreview(
           framing,
           held: lobby.held,
           scene: lobbyPad(playing, lobby.moves),
+          // It steps back for a scene of the skin's own alone.
+          camera: !!playing.own,
         },
-        !paused && !!(playing.entrance || playing.victory),
+        !paused && !!(playing.entrance || playing.victory || playing.own),
       );
     }
     endWornScene() {
       this.wornScene?.clear();
+    }
+    /** A move aside takes its aura along, and its shadow, which the results'
+     *  stage draws: --aside, in shares of the fighter's box. */
+    carryGround({ aside }: FighterRig) {
+      this.aura.setX(aside * framing.scale);
+      this.auraFront.setX(aside * framing.scale);
+      const share = boxShare(aside).toFixed(3);
+      if (panel.style.getPropertyValue("--aside") !== share)
+        panel.style.setProperty("--aside", share);
     }
     paintFloor() {
       this.floor.clear();
@@ -927,6 +982,14 @@ export function mountShopPreview(
         .fillStyle(0x040d20, 0.4)
         .fillEllipse(ground.x, ground.y, width, width * MENU_GROUND_FLAT);
     }
+    /** The camera for the stage's size and what it shows: also as the size
+     *  changes, for the frames drawn while a look is still being set up. */
+    pointCamera() {
+      const view = camera();
+      this.cameras.main
+        .setZoom(view.zoom * resolution)
+        .centerOn(framing.x, view.centerY);
+    }
     update(_time: number, delta: number) {
       if (
         !rig ||
@@ -941,25 +1004,19 @@ export function mountShopPreview(
         return;
       // What really passed since the frame before (frame-time.ts): a slow
       // phone plays a greeting or a move in its own time, not slowed.
-      clock += paused ? 0 : previewFrameTime(delta, woke);
-      woke = false;
+      // A replayed piece starts with the first frame that draws it, so what
+      // passed before that frame isn't counted: up to 250 ms on a slow phone,
+      // by which the wide stage (wide-stage.ts) went back too early, its
+      // scene's last clouds cut at the small stage's edges.
+      clock += paused || replayed ? 0 : previewFrameTime(delta, woke);
+      woke = replayed = false;
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
+        startHeld();
         cycle = nextCycle;
       }
       const t = (clock % 4400) / 1000;
-      // A Mythical's ultimate, early in each cycle (its Stage III effect
-      // plays as the cast lands; skin-fx). A rig rebuilt mid-cycle, once its
-      // textures load, casts again.
-      if (
-        action === "ultimate" &&
-        t < 3 &&
-        (ultimateCast.rig !== rig || ultimateCast.cycle !== cycle)
-      ) {
-        rig.trigger("skill3", clock, 1300);
-        ultimateCast = { rig, cycle };
-      }
       // Raised or lowered onto the stage's floor line (fighter-art.ts
       // stageLift), as its still art is: the rig draws an art unit at half
       // the framing's scale.
@@ -974,14 +1031,12 @@ export function mountShopPreview(
         skin: original ? null : worn,
         look: original ? {} : look,
         ambient: true,
+        landed: ending,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,
       };
-      const view = camera();
-      this.cameras.main
-        .setZoom(view.zoom * resolution)
-        .centerOn(framing.x, view.centerY);
+      this.pointCamera();
       this.aura.clear();
       this.auraFront.clear();
       const auraId = look.aura;
@@ -1025,6 +1080,7 @@ export function mountShopPreview(
       rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
+      if (ending) this.carryGround(rig);
       this.showWornScene();
       if (!drawn) {
         drawn = true;
@@ -1130,10 +1186,15 @@ export function mountShopPreview(
       replay() {
         clock = 0;
         cycle = -1;
-        ultimateCast = { cycle: -1 };
+        replayed = true;
         dirty = true;
         rig?.restart();
         syncLoop();
+      },
+      holdSize(on: boolean) {
+        sizeHeld = false;
+        resizeStage();
+        sizeHeld = on;
       },
       suspend(value: boolean) {
         suspended = value;
@@ -1175,6 +1236,7 @@ export function mountShopPreview(
           unit: framing.scale * px,
         };
       },
+      clock: () => clock,
       perf() {
         measure ??= new PreviewPerf();
         const canvas = game?.canvas;
@@ -1196,14 +1258,22 @@ export function mountShopPreview(
         host.dataset.prepared = "0";
         if (ready && drawn) schedulePrepare();
       },
-      play(state: AnimationState, ms: number) {
+      play(state: AnimationState, ms: number, sceneSize = 1) {
         // Reduced motion: a still fighter (the clock does not run).
         if (!rig || !ready || disposed || paused) return false;
         rig.controller.reset();
+        rig.sceneSize = sceneSize;
         rig.trigger(state, clock, ms);
         dirty = true;
         syncLoop();
         return true;
+      },
+      hold(state: AnimationState | undefined) {
+        held = state;
+        rig?.controller.reset();
+        startHeld();
+        dirty = true;
+        syncLoop();
       },
     },
   );

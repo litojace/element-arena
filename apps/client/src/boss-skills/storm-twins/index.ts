@@ -30,6 +30,10 @@ import {
 import { drawMoment, MOMENT_LIFE } from "./moments";
 import { BURST_LIFE, drawBurst, overloadWarning } from "./overload";
 import {
+  type Dock,
+  DOCK_GONE,
+  docksNow,
+  drawDockGone,
   drawHalfGone,
   drawPolarity,
   HALF_GONE,
@@ -102,6 +106,7 @@ const GONE: Record<
   rope: { life: SNAPS, draw: (s, g: Gone & Rope) => drawSnapped(s, g) },
   field: { life: FALLS, draw: (s, g: Gone) => drawFieldGone(s, g) },
   half: { life: HALF_GONE, draw: (s, g: Gone & Held) => drawHalfGone(s, g) },
+  dock: { life: DOCK_GONE, draw: (s, g: Gone & Dock) => drawDockGone(s, g) },
   hoop: { life: HOOP_GONE, draw: (s, g: Gone & Hoop) => drawHoopGone(s, g) },
 };
 
@@ -117,9 +122,10 @@ export function drawStormTwinsSkills(
     ropes = first ? ropeNow(stage) : [],
     fields = first ? fieldsNow(stage) : [],
     halves: Thing[] = first ? halvesNow(stage) : [],
+    docks = first ? docksNow(stage) : [],
     gone = vanished.follow(
       stage.state,
-      [...hoops, ...ropes, ...fields, ...halves],
+      [...hoops, ...ropes, ...fields, ...halves, ...docks],
       clock,
       Math.max(...Object.values(GONE).map((g) => g.life)),
     );

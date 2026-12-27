@@ -5,7 +5,9 @@ import {
   partsFor,
   rigAssets,
   rigKey,
+  skinSuffix,
 } from "../../apps/client/src/animation/assets";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import {
   isMirrorOf,
   mirroredArt,
@@ -20,6 +22,7 @@ import {
 } from "../../apps/client/src/story/comic/cast/champion";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { drawOlder } from "./older-drawing";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
@@ -76,8 +79,12 @@ describe("a weapon on the back", () => {
     }
   });
 
-  it("has a texture for each view where a costume puts its own there", () => {
-    expect(bladesOf("nova-vanguard")).toHaveLength(4);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("tidefin-sky-pirates");
+
+    it("has a texture for each view where it puts its own there", () => {
+      expect(bladesOf("sky-pirates")).toHaveLength(4);
+    });
   });
 
   it("has its own texture when the view it mirrors isn't asked for", () => {
@@ -97,7 +104,8 @@ describe("the parts behind a body, from the right", () => {
     return BACK.filter(
       (part) =>
         partsFor(id).includes(part) &&
-        !made.has(rigKey(id, "right", part, skin ? `~${skin}` : "")),
+        !made.has(rigKey(id, "right", part, skin ? `~${skin}` : "")) &&
+        !emptyArt.has(rigKey(id, "right", part, skin ? `~${skin}` : "")),
     );
   };
   it.each(Object.keys(POLISHED) as CharacterId[])(
@@ -126,11 +134,46 @@ describe("the parts behind a body, from the right", () => {
     },
   );
 
-  it("are its own where a costume's pattern isn't mirrored", () => {
+  it("are lent under a tailored costume, print and all", () => {
     useRedesign("cindrake", POLISHED.cindrake!);
-    expect(borrowed("cindrake", "cindrake-astral-court")).not.toContain("tail");
+    expect(borrowed("cindrake", "cindrake-blue-flame")).toContain("tail");
     useRedesign("cindrake", null);
   });
+
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("cindrake-blue-flame");
+
+    it("are its own where a costume's pattern isn't mirrored", () => {
+      useRedesign("cindrake", POLISHED.cindrake!);
+      expect(borrowed("cindrake", "cindrake-blue-flame")).not.toContain("tail");
+      useRedesign("cindrake", null);
+    });
+  });
+});
+
+// The joint of a wing is lower from behind than from the front: measured from
+// the front's, wings lent to the back sat 9 units under where they are drawn.
+describe("a part lent to a view with a joint of its own", () => {
+  it.each([
+    ["voltkit", "voltkit-stormcrown", 3],
+    ["mystowl", "mystowl-goldmend", 1],
+  ] as const)(
+    "%s's wings (%s) stay where they are drawn",
+    (id, skin, stage) => {
+      useRedesign(id, POLISHED[id]!);
+      const look = { skin, stage };
+      rigAssets(id, look, [...VIEWS]);
+      const lent = mirroredArt.get(
+          rigKey(id, "up", "wings", skinSuffix(id, look)),
+        )!,
+        front = partLayout(id, "wings", "down", look),
+        back = partLayout(id, "wings", "up", look);
+      useRedesign(id, null);
+      expect(back.y).not.toBe(front.y);
+      const top = lent.y * 2 + 130 - lent.originY * front.box[3];
+      expect(top).toBeCloseTo(front.box[1], 6);
+    },
+  );
 });
 
 describe("one drawing as another's mirror", () => {

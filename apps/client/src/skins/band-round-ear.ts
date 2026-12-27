@@ -22,6 +22,7 @@ const ROUND_THE_HEAD: Partial<Record<CharacterId, ReadonlySet<string>>> = {
     "modern-wa",
     "modern-hua",
     "modern-mex",
+    "modern-racing",
     "goggles",
   ]),
   pangrove: new Set([
@@ -47,14 +48,19 @@ export const underEarLayer = (
   accessory: string,
   part: CreaturePart,
   svg: string,
-): CreaturePart =>
-  (dir === "left" ||
+  nearEarOut: boolean,
+): CreaturePart => {
+  const overIt = svg.includes(OVER_EAR);
+  // The near ear itself is over the hat there, with this on it.
+  if (overIt && part === "flame" && nearEarOut) return "ears";
+  return (dir === "left" ||
     dir === "right" ||
     (dir === "down" && EARS_IN_FRONT.has(id))) &&
-  (part === "flame" || part === "hat") &&
-  !svg.includes("data-crest") &&
-  !svg.includes(OVER_EAR) &&
-  redesignOf(id) &&
-  ROUND_THE_HEAD[id]?.has(accessory)
+    (part === "flame" || part === "hat") &&
+    !svg.includes("data-crest") &&
+    !overIt &&
+    redesignOf(id) &&
+    ROUND_THE_HEAD[id]?.has(accessory)
     ? "head"
     : part;
+};

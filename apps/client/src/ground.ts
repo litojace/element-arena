@@ -87,6 +87,22 @@ const DROP: Partial<Record<CharacterId, number>> = {
  */
 export const STAGE_FLOOR_Y = 172;
 export const LOBBY_FLOOR_Y = 0.9307 * 202 - 12;
+/**
+ * The Lobby's ground in its fighter's box (the 200 by 202 art box), as
+ * shares of the box's height: how far down the feet stand, and this
+ * champion's shadow round that point.
+ */
+export const lobbyGround = (id: CharacterId) => {
+  const box = 202,
+    wide = (2 * menuFootprint(id)) / box;
+  return {
+    line: (LOBBY_FLOOR_Y + 12) / box,
+    wide,
+    deep: wide * MENU_GROUND_FLAT,
+  };
+};
+/** Rig units (two art units each) as a share of that box. */
+export const boxShare = (rigUnits: number) => (2 * rigUnits) / 202;
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
   wombolder: 38,

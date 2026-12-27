@@ -82,7 +82,7 @@ const LEFT: {
       drawMountain(scene, {
         id: "me",
         x: 500,
-        feetY: 400,
+        ...{ middle: 379, feetY: 400 },
         size: 1,
         age: 5,
         standing: false,

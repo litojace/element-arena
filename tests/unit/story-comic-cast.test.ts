@@ -258,6 +258,7 @@ describe("a champion with nothing in its hands", () => {
   // the lantern back in the first frame.
   it("stays so as the rig plays, in every view", () => {
     const drawn = new Map<object, string>();
+    const hidden = new Set<object>();
     /** Whatever Phaser object the rig asks for: it takes every call. */
     const thing = (key = ""): any => {
       const own: Record<string, unknown> = { x: 0, y: 0, rotation: 0 };
@@ -269,9 +270,14 @@ describe("a champion with nothing in its hands", () => {
               ? { key: drawn.get(it) }
               : name === "setTexture"
                 ? (next: string) => (drawn.set(it, next), it)
-                : name.startsWith("scale")
-                  ? 1
-                  : () => it,
+                : name === "setVisible"
+                  ? (seen: boolean) => (
+                      seen ? hidden.delete(it) : hidden.add(it),
+                      it
+                    )
+                  : name.startsWith("scale")
+                    ? 1
+                    : () => it,
       });
       // The body's parts, not the light at its hand.
       if (key.startsWith("rig-")) drawn.set(it, key);
@@ -308,8 +314,11 @@ describe("a champion with nothing in its hands", () => {
           1,
           1,
         );
-      expect(drawn.size).toBeGreaterThan(5);
-      for (const key of drawn.values())
+      const shown = [...drawn].flatMap(([it, key]) =>
+        hidden.has(it) ? [] : [key],
+      );
+      expect(shown.length).toBeGreaterThan(5);
+      for (const key of shown)
         expect(key, facing).toMatch(
           new RegExp(`^rig-duskveil-${facing}-.*~empty-handed$`),
         );

@@ -54,6 +54,19 @@ void main(){
  oColor=vec4(c.rgb*c.a,c.a);oForm=vec4(gLine,0.,t,id);
 }`;
 
+/** A flat drawing, one color a px, for the same ink. */
+export const FLAT = /* glsl */ `#version 300 es
+precision highp float;precision highp int;
+layout(location=0) out vec4 oColor;layout(location=1) out vec4 oForm;
+uniform vec2 uPx,uSize,uAnchor;uniform float uT,uSeed;
+float gLine=1.;
+//FORM//
+void main(){
+ vec2 s=gl_FragCoord.xy/uPx*uSize;
+ vec4 c=flatAt(vec2(s.x-uAnchor.x,s.y-uSize.y+uAnchor.y));
+ oColor=vec4(c.rgb*c.a,c.a);oForm=c.a>0.?vec4(gLine,0.,0.,1.):vec4(1.,0.,0.,-1.);
+}`;
+
 /** Draws the dark line where one shape ends and another begins. */
 export const INK = /* glsl */ `#version 300 es
 precision highp float;out vec4 o;

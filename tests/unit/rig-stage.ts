@@ -6,6 +6,7 @@ export class RigImage {
   scaleX = 1;
   scaleY = 1;
   flipX = false;
+  alpha = 1;
   texture = { key: "" };
   /** Battle's textures: one pixel per art unit (rig-textures.ts). */
   frame = { source: { resolution: 1 } };
@@ -43,7 +44,8 @@ export class RigImage {
   setVisible() {
     return this;
   }
-  setAlpha() {
+  setAlpha(value: number) {
+    this.alpha = value;
     return this;
   }
   setTint() {

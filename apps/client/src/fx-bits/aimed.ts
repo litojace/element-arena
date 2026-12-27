@@ -14,9 +14,12 @@ const AWAY = -0.1;
 /** px flown after which a shot and its tail have left whoever threw it. */
 const CLEARS = 110;
 
+/** Whether what a caster holds out toward `way` is on their far side. */
+export const aimedAway = (way: number) => Math.sin(way) < AWAY;
+
 /** For what a fighter whose middle is at `caster` holds out toward `way`. */
 export const aimedLayer = (fx: Fx, caster: Pt, way: number): G =>
-  Math.sin(way) < AWAY ? fx.stand(inBackOf(caster.y)) : fx.solid;
+  aimedAway(way) ? fx.stand(inBackOf(caster.y)) : fx.solid;
 
 /** For a shot in flight: behind its caster until it is clear of them. */
 export function shotLayer(fx: Fx, pr: Projectile): G {

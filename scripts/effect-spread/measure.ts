@@ -1,3 +1,4 @@
+import { MENU_GROUND_FLAT } from "../../apps/client/src/ground";
 import { fighterMoveMs } from "../../apps/client/src/lobby/fighter-move";
 import { SELECTION_PREVIEW } from "../../apps/client/src/shop-preview-layout";
 import {
@@ -10,6 +11,7 @@ import {
   SPREAD_STEP,
   type Spread,
 } from "../../apps/client/src/skins/effect-spread";
+import { ownScene, type OwnScene } from "../../apps/client/src/skins/own-scene";
 import {
   drawAnyParticle,
   stepParticle,
@@ -17,7 +19,7 @@ import {
 } from "../../apps/client/src/skins/skin-fx";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { outlineRecorder } from "./outline";
 
@@ -33,10 +35,10 @@ const PLAYS = 6;
 /** What a burst leaves in the air after the move is followed this long. */
 const AFTER = 0.8;
 const { scale } = SELECTION_PREVIEW;
-/** Each row's top and bottom in the drawing (y, the fighter at 0). */
+/** Each row's top and bottom (y in rig units, the fighter at 0). */
 const ROWS = SPREAD_ROWS.map((top, row) => [
-  (WORLD_ART.fighterFeet - top) * scale,
-  row ? (WORLD_ART.fighterFeet - SPREAD_ROWS[row - 1]) * scale : Infinity,
+  WORLD_ART.fighterFeet - top,
+  row ? WORLD_ART.fighterFeet - SPREAD_ROWS[row - 1] : Infinity,
 ]);
 const SIDES = ["left", "right"] as const;
 /** Widens `a` to hold `b` too, step by step. */
@@ -64,6 +66,16 @@ export const wornEffects = (slot: EffectSlot) => [
   ]),
 ];
 
+/** Every scene a skin brings of its own, by its name: each skin that shares it. */
+export const ownScenes = (slot: EffectSlot) => {
+  const byId = new Map<string, OwnScene[]>();
+  for (const { id } of CHAMPION_SKINS) {
+    const scene = ownScene(slot, id);
+    if (scene) byId.set(scene.id, [...(byId.get(scene.id) ?? []), scene]);
+  }
+  return byId;
+};
+
 /** The same "random" numbers for the same `seed`, while `run` runs. */
 function seeded<T>(seed: number, run: () => T): T {
   const real = Math.random;
@@ -77,6 +89,22 @@ function seeded<T>(seed: number, run: () => T): T {
   } finally {
     Math.random = real;
   }
+}
+
+/** Notes how far the ink of `t` seconds in goes, in rig units: `unit` long in
+ *  the drawing. */
+function note(
+  seen: Spread,
+  r: ReturnType<typeof outlineRecorder>,
+  t: number,
+  unit: number,
+) {
+  const step = Math.floor(t / SPREAD_STEP + 1e-6);
+  for (const side of SIDES)
+    ROWS.forEach(([top, bottom], row) => {
+      const reach = r.reach(top * unit, bottom * unit)[side] / unit;
+      seen[side][row][step] = Math.max(seen[side][row][step] ?? 0, reach);
+    });
 }
 
 /** One play on the Lobby's stage: how far its ink goes in each step, in rig units. */
@@ -115,12 +143,7 @@ function play(slot: EffectSlot, id: string) {
     for (const p of particles) stepParticle(p, FRAME);
     particles = particles.filter((p) => p.age < p.life);
     for (const p of particles) drawAnyParticle(g, p, 1 - p.age / p.life);
-    const step = Math.floor(t / SPREAD_STEP + 1e-6);
-    for (const side of SIDES)
-      ROWS.forEach(([top, bottom], row) => {
-        const reach = r.reach(top, bottom)[side] / scale;
-        seen[side][row][step] = Math.max(seen[side][row][step] ?? 0, reach);
-      });
+    note(seen, r, t, scale);
   }
   return { seen, random };
 }
@@ -134,6 +157,24 @@ export function measureSpread(slot: EffectSlot, id: string): Spread {
     // A scene without particles plays the same every time.
     if (!random) break;
   }
+  return inWholeUnits(widest);
+}
+
+/** The same for a scene skins bring of their own: the widest of theirs. */
+export function measureOwnSpread(slot: EffectSlot, id: string): Spread {
+  const widest = empty();
+  for (const { length, draw } of ownScenes(slot).get(id) ?? [])
+    for (let t = 0; t < length; t += FRAME) {
+      const r = outlineRecorder(FAINTEST),
+        g = r.g as never;
+      draw(g, g, t, MENU_GROUND_FLAT, false);
+      note(widest, r, t, 1);
+    }
+  return inWholeUnits(widest);
+}
+
+/** Rounded up, without the empty steps at the end. */
+function inWholeUnits(widest: Spread): Spread {
   for (const side of SIDES)
     for (const steps of widest[side]) {
       while (steps.length && !(steps.at(-1)! > 0)) steps.pop();

@@ -3,6 +3,8 @@ import { CLASSIC, showAskedCast } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import "../../apps/client/src/skins/tailored/index";
+import { dressesShoulders } from "../../apps/client/src/skins/tailored/preview";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import {
   ANIMATED_CRESTS,
@@ -71,9 +73,24 @@ async function openReview(page: Page, canvas: boolean, group: number) {
     [canvas, group] as const,
   );
 }
-/** The champions who wear their weapon on their back. */
-const armedBack = new Set(
-  CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.backWeapon),
+/**
+ * The champions with a still layer on their back (their weapon, or what a skin
+ * carries behind arms that come out from under the torso), and with something
+ * on a shoulder (their own, or what a tailored costume lays there).
+ */
+const stillBack = new Set(
+  CLASSIC
+    ? []
+    : FIGHTER_IDS.filter(
+        (id) => POLISHED[id]?.backWeapon || POLISHED[id]?.armsUnder === true,
+      ),
+);
+const shouldered = new Set(
+  CLASSIC
+    ? []
+    : FIGHTER_IDS.filter(
+        (id) => POLISHED[id]?.shoulderPiece || dressesShoulders(id),
+      ),
 );
 const SKINNED = {
   rare: new Set(
@@ -150,7 +167,7 @@ for (const canvas of [false, true])
               );
             }
             expect(r.finite, `${r.id} ${state}`).toBe(true);
-            expect(r.visible).toBe(true);
+            expect(r.misdrawn, `${r.id} ${r.dir}`).toEqual([]);
             expect(r.whole).toBe(false);
             expect(
               r.headwearAttached,
@@ -190,11 +207,13 @@ for (const canvas of [false, true])
             // Champions with an animated crest (ANIMATED_CRESTS in
             // creature-design.ts) also draw a hat layer for skin headwear,
             // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
-            // who wear their weapon there (2.0's Tidefin), a back piece layer.
-            expect(r.parts).toHaveLength(
+            // who wear their weapon or carry a skin's things there (2.0's), a
+            // back piece layer, and those with something on a shoulder one for that.
+            expect(r.points).toHaveLength(
               13 +
                 +ANIMATED_CRESTS.has(r.id) +
-                +(BACK_PIECE_LAYER.has(r.id) || armedBack.has(r.id)),
+                +(BACK_PIECE_LAYER.has(r.id) || stillBack.has(r.id)) +
+                +shouldered.has(r.id),
             );
             moved ||=
               JSON.stringify(r.points) !== JSON.stringify(rest[i].points);
@@ -225,7 +244,7 @@ for (const canvas of [false, true])
           (window as any).review.pose("idle", true);
         }, kind);
         for (const r of await audit()) {
-          expect(r.visible).toBe(true);
+          expect(r.misdrawn, `${r.id} ${r.dir}`).toEqual([]);
           expect(r.finite).toBe(true);
           // Every champion with a skin of this rarity wears it.
           expect(r.key.includes("~")).toBe(

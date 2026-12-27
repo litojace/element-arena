@@ -9,6 +9,7 @@ import {
 } from "../../../apps/client/src/champion-redesign/registry";
 import { showBossCast } from "./boss-casts";
 import { showCast, type RedesignCast } from "./casts";
+import "./tailored";
 
 export type { RedesignCast };
 /** Measured crops, by the key of the look (`id`, or with its skin and stage). */

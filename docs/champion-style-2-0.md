@@ -118,6 +118,28 @@ joints while drawing, not after (22 Dec, learned on all 18 champions; bosses too
   `ownArms` gives the rig the rest. Fold the paws only with a reason: something held
   there, a hug, a monk's calm. No two neighbors in the roster rest them the same way
   (`scripts/champion-redesign/arms-cast-sheet.ts`), and no paw hangs below the feet.
+- **An arm that hangs comes out from under the torso** (owner, 25 Dec), from the front
+  and from behind: one closed ribbon, drawn whole behind the body, which hides its root;
+  the torso's own line starts at the armpit (`armsUnder`, `art/creature-part-order.ts`).
+  In profile the near arm lies over the body and is open at the shoulder
+  (`plush/arm-shape.ts`). Arms hang, never splayed, and the root stays covered through
+  every swing. What rides on the back (a pack, a sword, a surfboard) is behind the arms
+  too: its layer is `carriedLayer(id)`.
+- **The far arm in profile is the farthest thing drawn**: behind the tail, the wings and
+  whatever is on the back (`profilePartOrder`, `creature-profile.ts`). What a costume wears
+  on the far hip goes on that arm's layer, under it (`FAR_HIP`, `skins/one-side.ts`), so the
+  paw hangs over it. Auralynx is the exception: its ring goes round the arm too.
+- **What lies on the near shoulder has a layer of its own** (`shoulder`), over the arm in
+  profile: Terradon's mossy stones. It goes where the shoulder goes and takes only a share of
+  the arm's turn (`shoulderPiece`, a third), so a raised arm doesn't carry the stones up. A
+  shield or a plank in that paw hangs in front of both, so there the piece goes back under it
+  (`champion-redesign/shoulder-piece.ts`). In front and from behind, the stones are
+  `onShoulders` in `bodyOf`: over what the champion wears.
+- **Small wings read by contrast, not size** (owner, 25 Dec: Cindrake's were as orange as its
+  body and got lost behind it). Gold skin between fingers of dark rock, a pale claw at the
+  wrist, and the body's own line weight though the wing is drawn small (`placedWing`,
+  `plush/cindrake.ts`). They sit between cheek and cuff, clear of the horns, and open little
+  (`wingSpread` 1.06), short of the flame on the tail. The tail sweeps out past them.
 - **Fins and tentacles only beat** (`FLIPPERS`): they already reach out at rest.
 - **Feet and tail share one floor.** The curve of a fat tail lies on the line the
   feet stand on (y 174 to 176 in drawing units), never under it. It swings up
@@ -208,12 +230,61 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   the sleeve; the inner one starts at the armpit and thins out. A real seam is a thin line in
   darker cloth at the armhole (`Sleeve.seam`), and none on a Hồn Việt shirt, cut in one piece.
   Where a costume has a mantle on the shoulders, the hanging arm comes out from under it
-  (`skins/under-mantle.ts`).
+  (`skins/under-mantle.ts`). The raised drawing follows the same rules: its shoulder is
+  whole and round, with the seam right round it, since it turns away from the garment.
+- **A bare arm out of a garment is whole up to the armhole.** On its own body an arm's root
+  fades into the coat; over a jersey, a jacket, a diving suit or an apron that fade shows
+  the cloth through the arm. `sleevelessCloth` (`skins/sleeves.ts`) says which garment
+  leaves the arms bare and its color, and `draw` gets it as `sleeveless`. It goes to the
+  resting **and** the raised drawing. Glacelle's fins and Duskveil's wide sleeves close
+  at the top the same way. A new garment without sleeves is added there or in
+  `skins/armholes.ts`.
+- **Collars go round the neck** (`skins/neck-ring.ts`): under the chin from the front, ending
+  on the chest in profile, never a bar across the near arm's shoulder in midair.
+- **A garment in profile goes round the body**, from the chest to the back: what sits on the
+  chest moves to the chest's edge, what sits on the back to the back's
+  (`skins/dive-suit.ts`). A plate drawn for the front and shifted sideways reads as a shield
+  on the near shoulder.
+- **What an arm carries lies on it.** A thing in the fist goes through it, grip behind the
+  fingers, its end out below; a shield is strapped on the forearm. Beside the paw it reads
+  as floating as soon as the arm rises, so look at the cast and the wave, not only at rest.
+- **One paw is free, and takes what a costume holds up** (`freePaw`, `skins/free-paw.ts`): the
+  one the champion strikes and waves less with. An umbrella, a leaf or a lamp on a tall stick
+  goes in it inside `heldUp(…)`. That arm then has no raised drawing and swings 0.22 radians at
+  most (`keepLow`), so a cheer never tips the thing over; the other arm moves as ever, with
+  what the champion holds of its own. The Plaza does the same
+  (`tests/unit/held-low.test.ts`).
+- **A weapon can live on the back** (Tidefin's fin-blade, `backWeapon`): hilt over the shoulder
+  of the paw that draws it, tip past the other hip, both in sight from the front, on a strap
+  across the torso. A strike's paw takes it from there (90 ms) and puts it back (160 ms)
+  (`animation/drawn-weapon.ts`). It has the `backpiece` layer to itself, since that layer
+  leaves for the paw: a cape or a pack goes on another. A costume's own weapon takes its
+  place, laid along the same line (`laidAlong`) or as a pole through a loop (`onPole`). The
+  lines per view are in `plush/back-weapons.ts` (`tests/unit/back-weapon.test.ts`).
+- **What rides beside the weapon has its own strap.** The surfer's board lies across the back
+  over the fin-blade, on its own strap in the costume's blue (`surfboardSpot`,
+  `skins/modern-designs.ts`): under the low gill, away from the tail.
 - **Headwear** is measured: `fullHeadwear` for helmets and hoods, wrapped in all four
   views, `tiedRound` for bands, `haloHeight` for halos. A halo rings a sprout or a hood's
   tip whole, drawn over it.
-- **Things on the back** lie against it in profile (`hero-cape.ts`), and a number stays off
-  what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
+- **The near ear comes out of a small hat.** Six champions have both ears behind the head
+  (`earsBehind`: Voltkit, Auralynx, Coilemur, Pyranda, Glacelle, Astrabun), so side on a hat
+  covered the near one. `skins/ear-and-hat.ts` says per hat and champion what it does:
+  `"front"` for a hat smaller than the ear, one between the ears or a helmet (the ear comes
+  out through a slit); `"crown"` for a full crown, which stays whole. What an ear must never
+  cover (a halo, a flower, an antenna, a low band) is left out of the list. Such an ear hardly
+  leans (`holdInHat`), so its root never opens (`tests/unit/near-ear.test.ts`). A new hat for
+  one of the six is looked at in profile and gets its line there.
+- **The far ear or horn lies under all that is nearer**: hat, crest, forehead flame and band
+  (`tests/unit/redesign-far-side.test.ts`). A costume's own horns are drawn side on in
+  profile, never the front's pair moved across: the far one would cross the brow.
+- **Things on the back** lie against it in profile (`hero-cape.ts`), hang from a strap or loop in
+  the costume's own cloth or metal that holds onto the body, never onto a wing, fin or arm
+  (`carry-strap.ts`). The one exception is a thing tied onto a wing on purpose, Mystowl's star
+  projector: `onTheWing` keeps it on the wing's own layer, so it lifts and beats with the wing,
+  and `studdedDown` straps it there. A basket, an instrument or a jetpack takes one strap across
+  it (`strappedAcross`); what a strap would hide, like a bread tray, stands on small loops
+  (`backLoop`). A number stays off what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
 - **A skin that gilds the body itself** (Goldmend) needs the drawing's shapes marked:
   docs/champions-2-0-notes.md, "Goldmend on the new bodies".
 - **Bands and headcloths keep clear of the eyes**, which sit wider apart and at other

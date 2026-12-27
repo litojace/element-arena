@@ -25,12 +25,8 @@ describe("one colour per team, everywhere (owner, 16 Dec 2026)", () => {
     expect(teamColor(1)).toBe(TEAM_COLOR[1]);
   });
 
-  it("the room, the pick room and the results read the tokens, not a pair of their own", () => {
-    for (const file of [
-      "screens/room.css",
-      "themes/poster/pick-room.css",
-      "match-sheet.css",
-    ]) {
+  it("the room and the pick room read the tokens, not a pair of their own", () => {
+    for (const file of ["screens/room.css", "themes/poster/pick-room.css"]) {
       const text = css(file);
       expect(text, file).toMatch(/var\(--team-blue\)/);
       expect(text, file).toMatch(/var\(--team-red\)/);

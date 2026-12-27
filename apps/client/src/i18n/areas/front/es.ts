@@ -31,6 +31,16 @@ const lines: Lines<typeof front> = {
   "front.error":
     "No pudimos cargar tu perfil. Revisa tu conexión e inténtalo otra vez.",
   "front.retry": "Reintentar",
+  "front.terms.name": "Términos de uso",
+  "front.terms.title": "Una cosita rápida",
+  "front.terms.accept":
+    "Al pulsar Aceptar, aceptas nuestros Términos de uso: juego limpio, tu cuenta y tus monedas.",
+  "front.terms.minors":
+    "¿Menos de 18 años? Juega y compra solo con permiso de tu madre, padre o tutor, y léelos en familia.",
+  "front.terms.agree": "Aceptar",
+  "front.suspended.title": "Esta cuenta está suspendida",
+  "front.suspended.text":
+    "No puedes jugar con ella. Aún puedes borrarla, con todo lo que tiene.",
   "front.unavailable":
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":

@@ -4,7 +4,7 @@
 // screen, the light from the upper left.
 import type { Page } from "playwright";
 import { launchBrowser } from "../browser";
-import { NOISE, SCULPT, INK } from "./shaders";
+import { FLAT, INK, NOISE, SCULPT } from "./shaders";
 
 export interface Sculpture {
   name: string;
@@ -18,6 +18,12 @@ export interface Sculpture {
    * and `vec4 paint(vec3 p, vec3 n, vec3 v, float id)`, straight alpha.
    */
   form: string;
+  /**
+   * Drawn flat rather than sculpted: `form` is `vec4 flatAt(vec2 s)` instead
+   * (s.y up from the ground point), its color, and no alpha where it is not;
+   * it may lower `gLine`.
+   */
+  flat?: boolean;
   /** One picture for each: `uT` (its moment, 0 to 1) and `uSeed`. */
   frames: { t: number; seed: number }[];
   /** The outline's color and width (world px; 0: none). */
@@ -158,7 +164,7 @@ export class Sculptor {
     const pictures: Buffer[] = [];
     for (const frame of s.frames) {
       const url = await this.page.evaluate(sculpt, {
-        sculpt: SCULPT.replace("//FORM//", NOISE + s.form),
+        sculpt: (s.flat ? FLAT : SCULPT).replace("//FORM//", NOISE + s.form),
         ink: INK,
         w: Math.round(s.width * density),
         h: Math.round(s.height * density),

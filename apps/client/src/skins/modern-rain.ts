@@ -2,7 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import { clearOfHead, headSpan, type Hat, type HatOptions } from "./head-fit";
 import { tiedRound } from "./head-stretch";
-import { FAR_SHOULDER } from "./one-side";
+import { freePaw, heldUp } from "./free-paw";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -75,7 +75,7 @@ const hx = (k: Kit) => k.hx + k.side * 2;
  * holds.
  */
 function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number, y: number) => string) {
-  if (redesignOf(k.id)) return overShoulderInRain(k, item);
+  if (redesignOf(k.id)) return inFreePaw(k, item);
   const whole = (x: number, y: number) => item(x, y + 14) + drips(x, y + 14);
   const s = k.side ? -k.side : 1;
   if (k.back) {
@@ -93,26 +93,26 @@ function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number,
   }
 }
 /**
- * How far it leans out, how high the middle of its rim is, how far its shaft
- * runs down the back, how clear of the head it stays, and how far from the
- * picture's middle at most: a canopy stays inside the frame
- * (picture-frame.spec.ts), on a wide hood too.
+ * How high the middle of its rim is, how clear of the head it stays, how far
+ * from the picture's middle at most (a canopy stays inside the frame:
+ * picture-frame.spec.ts, on a wide hood too), and how far its shaft runs on
+ * below the fist.
  */
-const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19, out: 70 };
+const HELD_AT = { rim: 98, clear: 19, out: 68, butt: 9 };
 /**
- * A redesigned champion rests it on a shoulder, leaning out: its shaft down
- * the back and what it holds beside the head at one height in every view,
- * clear of a crest or horns. From the front it is on the side away from the
- * tail and what a paw holds: its right, the far shoulder in our profiles.
+ * A redesigned champion holds it in its free paw, leaning out: what it holds
+ * is beside the head at one height in every view, clear of a crest or horns.
+ * In profile that paw is the far one, and the shaft lies over that shoulder.
  */
-function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
-  const s = k.side ? -k.side : k.back ? 1 : -1;
-  const y = LEAN.rim,
-    clear = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear),
-    x = k.C + s * Math.min(s * (clear - k.C), LEAN.out);
-  const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`;
-  if (k.back) k.put("scarf", svg);
-  else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
+function inFreePaw(k: Kit, item: (x: number, y: number) => string) {
+  const { rim: y, clear: gap, out: most, butt } = HELD_AT;
+  const { arm, at: [px, py], out: s } = freePaw(k);
+  const clear = clearOfHead(k, k.C + s * 40, y, s, gap),
+    x = k.C + s * Math.min(s * (clear - k.C), most),
+    long = Math.hypot(x - px, y - py),
+    turn = (Math.atan2(x - px, py - y) * 180) / Math.PI,
+    run = `M${r1(x)} ${r1(y - 8)}V${r1(y + long + butt)}`;
+  k.put(arm, heldUp(`<g transform="rotate(${r1(turn)} ${r1(x)} ${r1(y)})">${k.line(run, k.ink, 3.8)}${k.line(run, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`), true);
 }
 const r1 = (v: number) => Math.round(v * 10) / 10;
 /** A drop of rain, its point up. */
@@ -234,7 +234,7 @@ function design(id: CharacterId): Design {
         k.put("flame", worn(canopy(k, x, y + 2, r, coat, second)) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 36 : 40), y + 12)));
         break;
       case "umbrella":
-        // Resting on the shoulder, its canopy behind the head.
+        // Leaning out, its canopy beside the head.
         held(
           k,
           (px, py) => canopy(k, px, py, redesignOf(id) ? 27 : 32, coat, second),

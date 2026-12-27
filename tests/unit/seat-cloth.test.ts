@@ -15,22 +15,33 @@ import {
   seatedAssets,
   seatedKey,
 } from "../../apps/client/src/animation/seat-cloth";
-import { hasDrape } from "../../apps/client/src/skins/drape";
-import type { CharacterId } from "../../packages/shared/src/index";
+import {
+  hasDrape,
+  liftedSeated,
+  seatedArt,
+  seatsApart,
+} from "../../apps/client/src/skins/drape";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { aoDaiPanels, svgOf } from "../helpers/ao-dai-panels";
 import { showCast } from "../visual/harness/casts";
 
 vi.mock("phaser", () => ({ default: {} }));
 
+const champions = Object.keys(CHARACTERS) as CharacterId[];
+const WEAR_AO_DAI: CharacterId[] = ["astrabun", "lumoth", "sunbara", "tidefin"];
+
 // Version 1's bodies: their áo dài are a top with a panel past the waist.
 describe("long cloth on a seated champion", () => {
   beforeEach(() => showCast("classic"));
 
-  it("is marked in every costume that hangs an áo dài's panel", () => {
-    const bodies = aoDaiPanels();
+  // A test for each champion: drawing every costume in one took 7.5 of its
+  // 10 s on a slow runner (25 Dec).
+  it.each(champions)("is marked wherever %s hangs an áo dài's panel", (who) => {
+    const bodies = aoDaiPanels(who);
     for (const a of bodies) expect(hasDrape(svgOf(a.url)), a.key).toBe(true);
-    expect(bodies.length).toBeGreaterThan(20);
-  }, 60_000);
+    // The pattern finds them where costumes are known to hang them.
+    if (WEAR_AO_DAI.includes(who)) expect(bodies.length).toBeGreaterThan(5);
+  });
 
   it("has a copy without it, light layers too, where the body was", () => {
     const own = rigAssets("tidefin", { skin: "tidefin-hon-viet" });
@@ -45,6 +56,13 @@ describe("long cloth on a seated champion", () => {
     expect(keys).toContain(seatedKey(front));
     for (const l of lumeLayers.get(seatedKey(front)) ?? [])
       expect(keys).toContain(l.key);
+  });
+
+  it("lifts what hangs low on a body, and only while it sits", () => {
+    const standing = liftedSeated('<path d="M0 0"/>', 4);
+    expect(seatsApart(standing)).toBe(true);
+    expect(standing).not.toContain("transform");
+    expect(seatedArt(standing)).toContain('transform="translate(0 -4)"');
   });
 
   it("costs a look without long cloth nothing", () => {

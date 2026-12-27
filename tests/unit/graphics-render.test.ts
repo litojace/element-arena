@@ -77,7 +77,7 @@ vi.mock("phaser", () => ({
 
 const { GRAPHICS_RENDER_PHASER, installGraphicsRenderer, renderGraphics } =
   await import("../../apps/client/src/graphics-render");
-const { COMMAND } =
+const { COMMAND, numbersAfter } =
   await import("../../apps/client/src/graphics-list/commands");
 const { ARC_TOLERANCE, arcSegments } =
   await import("../../apps/client/src/graphics-list/arc-segments");
@@ -476,14 +476,29 @@ describe("rendering", () => {
     expect(area(tris)).toBe(64);
   });
 
-  it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+  it("draws what Phaser's fillPoints and strokePoints draw, from one command each", () => {
     installGraphicsRenderer(Phaser);
-    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
-    const points = [
-      { x: 1, y: 2 },
-      { x: 3, y: 4 },
-      { x: 5, y: 7 },
-    ];
+    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype,
+      drawer = commandDrawer(phaserLib),
+      // The last leaves a hollow: it is cut, not fanned.
+      shape = pts([
+        [1, 2],
+        [30, 4],
+        [28, 40],
+        [9, 12],
+      ]);
+    const vertices = (list: number[]) => {
+      const { p, flushed } = phaserPipeline();
+      // In a line of its own width; the path stays for a stroke that follows.
+      drawer(
+        [COMMAND.LINE_STYLE, 3, 0xffffff, 1, ...list, COMMAND.STROKE_PATH],
+        p,
+        new TransformMatrix(2, 0.1, -0.2, 1.5, 7, 9),
+        0.8,
+      );
+      p.flush();
+      return flushed;
+    };
     for (const [name, ours] of [
       ["fillPoints", fillPoints],
       ["strokePoints", strokePoints],
@@ -491,9 +506,13 @@ describe("rendering", () => {
       for (const more of [[], [true], [false, true], [true, true, 2]]) {
         const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
           b = battleLayer();
-        a[name](points, ...more);
-        expect(ours.call(b, points, ...more)).toBe(b);
-        expect(b.commandBuffer).toEqual(a.commandBuffer);
+        a[name](shape, ...more);
+        expect(ours.call(b, shape, ...more)).toBe(b);
+        expect(numbersAfter(b.commandBuffer, 0)).toBe(
+          b.commandBuffer.length - 1,
+        );
+        expect(vertices(a.commandBuffer)[0].vertices.length).toBeGreaterThan(0);
+        expect(vertices(b.commandBuffer)).toEqual(vertices(a.commandBuffer));
       }
   });
 

@@ -5,6 +5,7 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { isRedrawn } from "./redrawn-mythicals";
 
 const IDS = Object.keys(CHARACTERS) as CharacterId[];
 afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
@@ -41,31 +42,36 @@ describe("a redesigned champion as a Void Knight", () => {
       expect(creatureSvgRenderer("halcyra", dir)("flame")).toMatch(gem);
       const crowned = drawn("halcyra", "halcyra-starfletch", dir, 1)("flame");
       expect(crowned).not.toMatch(gem);
-      // The lens stays.
-      expect(crowned).toContain('r="17.4"');
+      // The lens gives way too: her own is cut away, and Nightfeather's Star
+      // Scope is over the same eye.
+      const [own, worn] = crowned.split("skin-tailored");
+      expect(own).toContain("flame-keep");
+      expect(worn).toContain(`translate(${dir === "left" ? 79 : 121} 93)`);
     }
   });
 
-  it.each(KNIGHTS.map((s) => [s.id, s.champion] as const))(
-    "%s: no shoulder spike stands in front of its muzzle",
-    (skin, id) => {
-      useRedesign(id, POLISHED[id]!);
-      const awake = drawn(id, skin, "left", 2)("scarf");
-      // The pauldrons, without the collar between them.
-      const pads = [
-        ...awake.matchAll(/class="skin-awakening">(?!<g)(.*?)<\/g>/gs),
-      ]
-        .map(([, art]) => art)
-        .join("");
-      const front = [...pads.matchAll(/-?[\d.]+ -?[\d.]+/g)]
-        .map(([pair]) => pair.split(" ").map(Number))
-        .filter(([x]) => x < 80);
-      expect(front.length).toBeGreaterThan(0);
-      const top = Math.min(...front.map(([, y]) => y)),
-        jewel = Number(/<circle cx="[^"]*" cy="([^"]*)" r="2"/.exec(pads)?.[1]);
-      // The jewel is 5 under the neck line; the plate rises 11 over that, and
-      // the spikes no higher.
-      expect(jewel - top).toBeLessThan(17);
-    },
-  );
+  // On one drawn anew, tests/visual/face-clear.spec.ts looks at the pixels.
+  it.each(
+    KNIGHTS.filter((s) => !isRedrawn(s.id)).map(
+      (s) => [s.id, s.champion] as const,
+    ),
+  )("%s: no shoulder spike stands in front of its muzzle", (skin, id) => {
+    useRedesign(id, POLISHED[id]!);
+    const awake = drawn(id, skin, "left", 2)("scarf");
+    // The pauldrons, without the collar between them.
+    const pads = [
+      ...awake.matchAll(/class="skin-awakening">(?!<g)(.*?)<\/g>/gs),
+    ]
+      .map(([, art]) => art)
+      .join("");
+    const front = [...pads.matchAll(/-?[\d.]+ -?[\d.]+/g)]
+      .map(([pair]) => pair.split(" ").map(Number))
+      .filter(([x]) => x < 80);
+    expect(front.length).toBeGreaterThan(0);
+    const top = Math.min(...front.map(([, y]) => y)),
+      jewel = Number(/<circle cx="[^"]*" cy="([^"]*)" r="2"/.exec(pads)?.[1]);
+    // The jewel is 5 under the neck line; the plate rises 11 over that, and
+    // the spikes no higher.
+    expect(jewel - top).toBeLessThan(17);
+  });
 });

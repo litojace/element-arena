@@ -103,6 +103,7 @@ export const HOLDS: Readonly<Record<string, (m: Moment) => void>> = {
     drawMountain(stand.scene, {
       id: CASTER,
       x: FROM.x,
+      middle: FROM.y,
       feetY: FROM.y + WORLD_ART.fighterFeet,
       size: 1,
       age,

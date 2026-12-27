@@ -93,7 +93,7 @@ export function drawRaidBoss(
   );
   const cast = life.action.casts[life.action.casts.length - 1];
   const motion = reduced ? 0 : 1;
-  const recoil = Math.sin(pose.hurt * Math.PI * 3) * pose.hurt * 6 * motion;
+  const recoil = Math.sin(life.hurt * Math.PI * 3) * life.hurt * 6 * motion;
   const core = paintCragmuff(g, {
     // Both ovals in one, for a design that casts its own.
     shade: { y: 51, w: 202, h: 61, alpha: 0.33 },
@@ -121,7 +121,8 @@ export function drawRaidBoss(
     stagger,
     exposed,
     dazed: r.exposedUntil > state.time && !stagger && !pose.dead,
-    hurt: pose.hurt,
+    hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead: pose.dead,
     deathAge: pose.deathAge,
   });

@@ -1,6 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
-import type { CreaturePart } from "../creature-design";
+import type { CreaturePart, Mood } from "../creature-design";
 
 /** A champion's parts, from back to front in the front view. The side and
  * back views' order is `profilePartOrder` (../creature-profile.ts). */
@@ -13,6 +13,7 @@ export const creatureParts: CreaturePart[] = [
   "body",
   "armL",
   "armR",
+  "shoulder",
   // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
   "earFar",
   "head",
@@ -32,13 +33,41 @@ const ARMS_UNDER: CreaturePart[] = creatureParts.flatMap((part) =>
       : [part],
 );
 
+/** Whether, in front, its arms come out from under the torso. Mystowl's are its
+ * wings. */
+const armsUnderTorso = (id: CharacterId) =>
+  redesignOf(id)?.armsUnder === true || (id === "mystowl" && !!redesignOf(id));
+
+/**
+ * The layer of what is carried on the back, as the front view draws it: behind
+ * the arms, as well as the torso. Version 1's arms lie over the torso, so the
+ * torso's layer does for them; on a redesigned one it crossed an arm held out.
+ * A weapon worn on the back leaves its layer for the paw, so nothing shares it.
+ */
+export const carriedLayer = (id: CharacterId): CreaturePart =>
+  !armsUnderTorso(id)
+    ? "body"
+    : redesignOf(id)?.backWeapon
+      ? "wings"
+      : "backpiece";
+
 /**
  * The parts from back to front as the front view draws them. Mystowl's wings
  * are its arms, folded at its sides, so its back piece (a cape's torn corners,
  * a pack's tubes) belongs behind them; every other back piece lies before a
  * ring that spins. On redesigned bodies only: today's look stays as it is.
+ *
+ * A beaten head hangs, and its chin rests on whatever is round the neck,
+ * which would hide the mouth: the scarf goes under the head.
  */
-export function frontPartOrder(id: CharacterId): CreaturePart[] {
+export function frontPartOrder(
+  id: CharacterId,
+  mood: Mood = "normal",
+): CreaturePart[] {
+  const order = ownOrder(id);
+  return mood === "beaten" ? chinOverScarf(order) : order;
+}
+function ownOrder(id: CharacterId): CreaturePart[] {
   const design = redesignOf(id);
   if (design?.armsUnder === true) return ARMS_UNDER;
   if (id !== "mystowl" || !design) return creatureParts;
@@ -47,4 +76,9 @@ export function frontPartOrder(id: CharacterId): CreaturePart[] {
     "backpiece",
     ...creatureParts.filter((p) => p !== "tail" && p !== "backpiece"),
   ];
+}
+function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
+  return order
+    .filter((p) => p !== "scarf")
+    .flatMap((p) => (p === "earFar" ? ["scarf", p] : p));
 }

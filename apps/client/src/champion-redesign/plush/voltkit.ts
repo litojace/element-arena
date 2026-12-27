@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -13,8 +14,9 @@ import {
   ribbon,
   ribbonEdge,
 } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, furOf, headOf } from "./base";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
+import { bodyOf, furOf, headOf, HEADS } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
@@ -129,7 +131,8 @@ const wing = (k: Kit, t: Tones) => {
     { kind: "lobe" },
   );
 };
-const TAIL: Spine = [
+/** A costume that armors the tail follows it too. */
+export const VOLTKIT_TAIL: Spine = [
   [106, 157, 8],
   [128, 163, 12],
   [150, 155, 14.5],
@@ -138,7 +141,7 @@ const TAIL: Spine = [
   [164, 99, 6],
 ];
 const tail = (k: Kit, t: Tones, back: boolean) => {
-  const [tip] = alongSpine(TAIL, 1, [1, 1]);
+  const [tip] = alongSpine(VOLTKIT_TAIL, 1, [1, 1]);
   const [x, y] = [tip.x, tip.y - 7];
   return (
     airLight(
@@ -155,7 +158,7 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ),
     ) +
     k.form(
-      ribbon(TAIL),
+      ribbon(VOLTKIT_TAIL),
       k.linear(
         "tail",
         [120, 166, 168, 100],
@@ -165,9 +168,15 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
           [1, t.cream],
         ],
       ),
-      line(bars(alongSpine(TAIL, 3, [0.36, 0.76]), 0.5), t.stripe, 5, 0.42) +
-        rounded(TAIL, 13, t.p.dark),
-      { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
+      line(
+        bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5),
+        t.stripe,
+        5,
+        0.42,
+      ) + rounded(VOLTKIT_TAIL, 13, t.p.dark),
+      {
+        outline: back ? ribbon(VOLTKIT_TAIL) : ribbonEdge(VOLTKIT_TAIL, [0, 0]),
+      },
     ) +
     oval(
       x,
@@ -248,13 +257,42 @@ const ear = (
           ],
         ),
       ));
+const EAR_NEAR = [119, 51, 19] as const;
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
+  const back = dir === "up";
+  if (dir !== "left")
+    return {
+      earFar:
+        ear(k, t, [60.5, 57, 19], back) + ear(k, t, [139.5, 57, 19], back),
+    };
+  const [x, y, r] = EAR_NEAR;
+  return earsInProfile(
+    k,
+    ear(k, t, [89, 51, 16], false),
+    {
+      art: ear(k, t, EAR_NEAR, false),
+      shape: `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.05}"/>`,
+    },
+    HEADS.muzzle,
+    inFront,
+  );
+};
 /** Its open, delighted mouth. */
 const laugh = (x: number, y: number, half: number) =>
-  path(
-    `M${x - half} ${y}Q${x} ${y + 1.6} ${x + half} ${y}Q${x + half * 0.9} ${y + 9.4} ${x} ${y + 9.6}Q${x - half * 0.9} ${y + 9.4} ${x - half} ${y}Z`,
+  smiling(
+    path(
+      `M${x - half} ${y}Q${x} ${y + 1.6} ${x + half} ${y}Q${x + half * 0.9} ${y + 9.4} ${x} ${y + 9.6}Q${x - half * 0.9} ${y + 9.4} ${x - half} ${y}Z`,
+      "#4a1b1f",
+      ' stroke-width="1.6"',
+    ) + dot(x, y + 6.8, half * 0.6, 2.4, "#ff7d9c"),
+    [x, y + 3, half],
     "#4a1b1f",
-    ' stroke-width="1.6"',
-  ) + dot(x, y + 6.8, half * 0.6, 2.4, "#ff7d9c");
+  );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(
@@ -317,7 +355,18 @@ export const voltkitPolished: Redesign = {
   longCut: PLUSH_ROBE,
   lowLid: 3,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  earsBehind: true,
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -328,6 +377,7 @@ export const voltkitPolished: Redesign = {
           fur: t.fur,
           belly: t.cream,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.voltkit,
           onArm:
             dir === "left" && !replaced.includes("scarf")
@@ -340,16 +390,13 @@ export const voltkitPolished: Redesign = {
             fur: t.fur,
             pad: t.cream,
             sleeve,
+            sleeveless,
             tucked: true,
           })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),
-        earFar:
-          dir === "left"
-            ? ear(k, t, [89, 51, 16], false) + ear(k, t, [119, 51, 19], false)
-            : ear(k, t, [60.5, 57, 19], back) +
-              ear(k, t, [139.5, 57, 19], back),
+        ...ears(k, t, dir, nearEarInFront),
         head: head(k, t, dir),
         eyes: back
           ? ""

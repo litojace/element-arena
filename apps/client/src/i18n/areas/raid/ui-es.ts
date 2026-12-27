@@ -653,24 +653,24 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.waiting": "Esperando…",
   "raid.result.waitingLabel": "Esperando al equipo",
   "raid.result.again": "Repetir",
-  "raid.result.saved": "✓ Premios guardados en tu cuenta.",
+  "raid.result.saved": "Premios guardados en tu cuenta.",
   "raid.result.unsaved":
     "No se pudo guardar esta victoria. Tu progreso de premios no se actualizó.",
   "raid.result.saving": "Guardando tus premios…",
   "raid.result.savedStats.grumblecrag":
-    "✓ Progreso guardado: tus pilares y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus pilares y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.tidewyrm":
-    "✓ Progreso guardado: tus varadas y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus varadas y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.gloomshade":
-    "✓ Progreso guardado: tus faroles reavivados y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus faroles reavivados y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.storm-twins":
-    "✓ Progreso guardado: tus parejas de polaridad y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus parejas de polaridad y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.emberwing":
-    "✓ Progreso guardado: tus braseros encendidos y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus braseros encendidos y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.prismatail":
-    "✓ Progreso guardado: tus relevos de luz y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus relevos de luz y reanimaciones cuentan para títulos.",
   "raid.result.savedStats.somnara":
-    "✓ Progreso guardado: tus runas correctas y reanimaciones cuentan para títulos.",
+    "Progreso guardado: tus runas correctas y reanimaciones cuentan para títulos.",
   "raid.result.clearTime": "Tiempo de victoria",
   "raid.result.survived": "Tiempo aguantado",
   "raid.result.revives": "Reanimaciones",

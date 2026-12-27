@@ -91,6 +91,42 @@ function drawRim(g: G, w: Laid, shape: Pt[], wide: number) {
   rim.fill(g, wide, true);
 }
 
+/** Its body along the middle, for wings that have no lantern or face there. */
+export function mothBody(
+  g: G,
+  x: number,
+  y: number,
+  span: number,
+  { ink, wing, light, gold }: WingLook,
+  alpha: number,
+  flat = 1,
+) {
+  if (alpha <= 0 || span < TINY) return;
+  const spot = (down: number, wide: number, long: number, color: number) =>
+    g
+      .fillStyle(color, alpha)
+      .fillEllipse(
+        x,
+        y + down * span * flat,
+        wide * span,
+        long * span * flat,
+        20,
+      );
+  for (const side of [-1, 1])
+    g.lineStyle(Math.max(1.6, span * 0.018), ink, alpha).strokePoints(
+      [0, 0.35, 0.7, 1].map((k) => ({
+        x: x + side * span * (0.02 + 0.13 * k),
+        y: y - span * flat * (0.3 + 0.24 * Math.sin(k * 2.1)),
+      })),
+    );
+  spot(0.16, 0.13, 0.66, ink);
+  spot(0.17, 0.09, 0.6, mixColour(wing, ink, 0.35));
+  for (const down of [0.1, 0.22, 0.34]) spot(down, 0.075, 0.035, gold);
+  spot(-0.12, 0.17, 0.26, ink);
+  spot(-0.12, 0.13, 0.21, mixColour(wing, light, 0.6));
+  spot(-0.27, 0.13, 0.14, ink);
+}
+
 /** Where the big eyespots of a pair of wings are, left and right. */
 export const wingEyes = (x: number, y: number, span: number, open: number) =>
   [-1, 1].map((side) => put(laid(x, y, span, side * open, 1, 0), EYES.upper));
@@ -120,7 +156,15 @@ export function wingVeins(
       root = put(wing, { x: 0.06, y: 0 });
     for (const shape of [LOWER, UPPER]) {
       const edge = shape.map((p) => put(wing, p));
-      g.fillStyle(look.wing, 0.34 * alpha).fillPoints(edge, true);
+      wings.put(
+        g,
+        shape === UPPER ? "all of upper" : "all of lower",
+        x,
+        y,
+        0.34 * alpha,
+        (g, alpha, color) => g.fillStyle(color, alpha).fillPoints(shape, true),
+        { wider: side * open * span, higher: span, color: look.wing },
+      );
       g.lineStyle(3, look.ink, 0.5 * alpha).strokePoints(edge, true);
       g.lineStyle(1.5, look.wing, 0.9 * alpha).strokePoints(edge, true);
     }

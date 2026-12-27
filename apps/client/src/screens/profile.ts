@@ -3,7 +3,6 @@ import { focusForTyping } from "../screen-pin";
 import { parse, patch } from "../ui/patch";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
 import {
-  DELETE_WORD,
   profileMarkup,
   profileView,
   type ProfileData,
@@ -21,6 +20,7 @@ import {
 import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import { showRoad } from "./mastery/mastery-tab";
+import { DELETE_WORD, saysDelete } from "./delete-account-form";
 import "./profile.css";
 import "./match-history.css";
 
@@ -62,7 +62,8 @@ export interface ProfileHooks {
   /** Whether a player's card can be opened (a friend), and opening it. */
   isFriend?(id: string): boolean;
   friendCard?(id: string, name: string): void;
-  onClose?(): void;
+  /** `byPlayer`: they dismissed it themselves (ui/hub-panel.ts). */
+  onClose?(byPlayer: boolean): void;
 }
 export interface ProfileScreen {
   refresh(): void;
@@ -257,7 +258,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function deleteAccount(typed: string) {
     if (view.deleteBusy) return;
-    if (typed.trim().toUpperCase() !== DELETE_WORD) {
+    if (!saysDelete(typed)) {
       view.deleteMessage = t("players.delete.typeToDelete", {
         word: DELETE_WORD,
       });
@@ -404,10 +405,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const tick = setInterval(render, 30_000);
   panel = openHubPanel(html, {
     host: hooks.host,
-    onClose: () => {
+    onClose: (byPlayer) => {
       closed = true;
       clearInterval(tick);
-      hooks.onClose?.();
+      hooks.onClose?.(byPlayer);
     },
   });
   root().addEventListener("click", onClick);

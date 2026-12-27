@@ -312,9 +312,6 @@ test("back from a battle, a live rig that comes after the still artwork fades in
   page,
 }, info) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  // The Lobby's live rig can't load until released: the still artwork shows
-  // once ARRIVE_MS is up, and the rig only after it.
-  const release = await holdRequests(page, /\/shop-preview\.ts/);
   await openHub(page);
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
@@ -323,6 +320,26 @@ test("back from a battle, a live rig that comes after the still artwork fades in
   await pickRoomMode(page, "duel");
   await createRoom(page);
   await pushUntilBattle(page);
+  // The Lobby's live rig can't have its drawings until released: the still
+  // artwork shows once ARRIVE_MS is up, and the rig only after it.
+  await page.evaluate(() => {
+    const image = HTMLImageElement.prototype,
+      src = Object.getOwnPropertyDescriptor(image, "src")!,
+      held: (() => void)[] = [];
+    Object.defineProperty(image, "src", {
+      ...src,
+      set(url: string) {
+        const load = () => src.set!.call(this, url);
+        // (Phaser hands each drawing over as a blob.)
+        if (url.startsWith("blob:")) held.push(load);
+        else load();
+      },
+    });
+    (window as any).__release = () => {
+      Object.defineProperty(image, "src", src);
+      for (const load of held.splice(0)) load();
+    };
+  });
   await page.click("#battle-menu");
   await page.click("#exit-room");
   const art = page.locator("#lobby-fighter-art");
@@ -349,7 +366,7 @@ test("back from a battle, a live rig that comes after the still artwork fades in
     };
     requestAnimationFrame(look);
   });
-  release();
+  await page.evaluate(() => (window as any).__release());
   await expect(art).toHaveClass(/is-ready/, { timeout: 20_000 });
   await expect
     .poll(

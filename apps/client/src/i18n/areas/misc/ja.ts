@@ -156,13 +156,6 @@ const lines: Lines<typeof misc> = {
   "misc.appIcon.failed": "アプリアイコンが変わらなかったよ：{reason}。",
   "misc.appIcon.tryAgain": "もう一度試してね",
 
-  "misc.xp.aria": "獲得した経験値",
-  "misc.xp.run": "今回のプレイで{n}",
-  "misc.xp.firstWin": "初勝利ボーナス{n}",
-  "misc.xp.missions": "デイリーミッションで{n}",
-  "misc.xp.spark": "デイリースパークボーナス{n}",
-  "misc.xp.levelUp": "レベルアップ · {before} → {after}",
-
   "misc.news.event": "イベント",
   "misc.news.warning": "注意",
   "misc.news.info": "お知らせ",

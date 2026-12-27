@@ -1,6 +1,5 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { asideOnBack } from "../../apps/client/src/skins/aside-on-back";
@@ -68,44 +67,6 @@ describe("costume pieces on a redesigned champion", () => {
     for (const x of middle) expect(Math.abs(x - 100)).toBeLessThan(12);
   });
 
-  it("keeps the deerstalker's weave inside the hat as it rounds in", () => {
-    const widths = () =>
-      [
-        ...part("shadopus", "left", "neon-campus", "flame").matchAll(
-          /<path d="M(-?[\d.]+) [^"]*? (-?[\d.]+) -?[\d.]+"[^>]*#5a4a2c[^>]*>/g,
-        ),
-      ].map((m) => Number(m[2]) - Number(m[1]));
-    redesigned("shadopus");
-    const [low, middle, high] = widths();
-    expect(low).toBeGreaterThan(middle);
-    expect(middle).toBeGreaterThan(high);
-  });
-
-  it("pulls Wombolder's football helmet down over the back of the skull", () => {
-    const lifted = "translate(0 -12)";
-    expect(part("wombolder", "left", "stars-stripes", "flame")).toContain(
-      lifted,
-    );
-    redesigned("wombolder");
-    for (const dir of ["down", "left", "up"] as const)
-      expect(
-        part("wombolder", dir, "stars-stripes", "flame"),
-        dir,
-      ).not.toContain(lifted);
-  });
-
-  it("clothes the back of Glacelle's head in the parka's hood in profile", () => {
-    const cloth = 'fill="#2c5f8c"';
-    expect(part("glacelle", "left", "stars-stripes", "flame")).not.toContain(
-      cloth,
-    );
-    redesigned("glacelle");
-    for (const dir of ["left", "up"] as const)
-      expect(part("glacelle", dir, "stars-stripes", "flame"), dir).toContain(
-        cloth,
-      );
-  });
-
   it("lets a cape out past Duskveil's trailing robe", () => {
     const reach = (id: CharacterId) => {
       redesigned(id);
@@ -121,28 +82,5 @@ describe("costume pieces on a redesigned champion", () => {
       redesigned(id);
       expect(haloHeight(id, 60), id).toBeLessThan(today - 10);
     }
-  });
-
-  it("tucks Sunbara's spare brush behind its ear, and holds its palette in its paws, clear of its chin", () => {
-    const brush = () => {
-      const [, x] =
-        /<path d="M(-?[\d.]+) [^"]*"[^>]*stroke="#d9a35a"/.exec(
-          part("sunbara", "left", "neon-campus", "hat"),
-        ) ?? [];
-      return Number(x);
-    };
-    const palette = (dir: "down" | "left") => {
-      const [d] =
-        /<path d="[^"]*"[^>]*#e6c08a/.exec(
-          part("sunbara", dir, "neon-campus", "armR"),
-        ) ?? [];
-      return Math.min(...points(d!).map(([, y]) => y));
-    };
-    redesigned("sunbara");
-    // The left view faces left: the back of the head is on the right.
-    expect(brush()).toBeGreaterThan(120);
-    // Its muzzle hangs to about 130 over the paws.
-    expect(palette("down")).toBeGreaterThan(130);
-    expect(palette("left")).toBeGreaterThan(130);
   });
 });

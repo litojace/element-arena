@@ -6,8 +6,11 @@ import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
+import { FloorMarks } from "./floor-marks/floor-marks";
+import type { Mark } from "./floor-marks/mark";
 import { ScreenVeil, makeVeil } from "./screen-veil";
-import { smoothstep } from "./animation/fade-curves";
+import { fadeInOut, smoothstep } from "./animation/fade-curves";
+import { RULES } from "@arena/shared";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -59,17 +62,19 @@ interface Particle {
   dotCore: boolean;
   /** Tokens: which piece (fx-tokens.ts). */
   token?: TokenShape;
+  /** Tokens: laid in place (Fx.lay), turned this far (radians). */
+  laid?: number;
 }
-interface Decal {
-  kind: "scorch" | "crack" | "wet" | "glyph" | "molten";
-  x: number;
-  y: number;
-  r: number;
-  color: number;
-  age: number;
-  fresh: boolean;
+/** Themed pieces that stay where they are laid (Fx.lay). */
+export interface LayOptions {
+  token: TokenShape;
+  /** Each piece's place, its height over the ground and its turn. */
+  at: readonly { x: number; y: number; z?: number; turn?: number }[];
+  /** One colour a piece, in turn. */
+  colors: readonly number[];
+  size: number;
+  /** Seconds from the start of its fade in to the end of its fade out. */
   life: number;
-  seed: number;
 }
 export interface BurstOptions {
   x: number;
@@ -197,8 +202,27 @@ type Band = {
 
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
-/** Most layers of standing things in a frame. Past it they share the last. */
-const MAX_STANDS = 28;
+/**
+ * What keeps things raised past one block's front edge in their own order: so
+ * little a step that a whole court of them stays within a tick (1e-6).
+ */
+const RAISED_STEP = 1e-9;
+/**
+ * How far past the court's top and bottom (ground px) things may stand: the
+ * widest ultimate, begun at its very edge.
+ */
+const STAND_PAST = 256;
+/** Every row of ground things can stand on, and so a layer, a step apart. */
+const STAND_ROWS = {
+  first: Math.round(-STAND_PAST / STAND_STEP),
+  last: Math.round((RULES.height + STAND_PAST) / STAND_STEP),
+};
+/** The row something at ground `y` stands on; past the last, it shares it. */
+const standRow = (y: number) =>
+  Math.min(
+    STAND_ROWS.last,
+    Math.max(STAND_ROWS.first, Math.round(y / STAND_STEP)),
+  );
 
 export class Fx {
   readonly scene: Phaser.Scene;
@@ -223,7 +247,8 @@ export class Fx {
   private get sparks() {
     return this.current.sparks;
   }
-  private readonly decalLayer: Phaser.GameObjects.Graphics;
+  /** What hits leave in the floor (floor-marks/), under everything else. */
+  private readonly markLayer: Phaser.GameObjects.Graphics;
   /** Additive layer on the floor, under the fighters (electrified ground, glows). */
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
@@ -237,16 +262,16 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
-  /** Layers for things standing among the fighters (see stand). */
+  /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
-  /** This frame's, by the step of ground they stand on. */
-  private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
+  /** Those drawn on this frame. */
+  private readonly standing = new Set<Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
   private readonly pictures: FxPictures;
   private readonly particles: Particle[] = [];
-  private readonly decals: Decal[] = [];
+  private readonly marks = new FloorMarks();
   private readonly lastEmit = new Map<string | number, number>();
   readonly reduced = reducedMotion();
   /** Battle quality (battle-quality.ts): share of decorative particles. */
@@ -293,15 +318,16 @@ export class Fx {
     this.scene = scene;
     this.pictures = new FxPictures(scene);
     makeTextures(scene);
-    this.decalLayer = battleCurves(scene.add.graphics()).setDepth(-5);
+    this.markLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
       .setDepth(0.3)
       .setBlendMode(ADD);
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
     this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
     // All of them now, behind the loading screen: none is made in the fight.
-    this.stands = Array.from({ length: MAX_STANDS }, () =>
-      battleCurves(scene.add.graphics()),
+    this.stands = Array.from(
+      { length: STAND_ROWS.last - STAND_ROWS.first + 1 },
+      () => battleCurves(scene.add.graphics()),
     );
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
@@ -364,7 +390,7 @@ export class Fx {
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
     this.ground.clear();
-    for (const layer of this.stands) layer.clear();
+    for (const layer of this.standing) layer.clear();
     this.standing.clear();
     // Where everyone shown stood last frame, before the scene moves them: that
     // is where one who hides now was last seen, asked about before or not.
@@ -440,9 +466,11 @@ export class Fx {
   /**
    * So that what an effect stands up can keep clear of them (see stand). Only
    * those this screen shows: snow parting round nobody gives away who hides.
+   * `but` leaves one out, by id.
    */
-  *fighters() {
-    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
+  *fighters(but?: string) {
+    for (const [id, at] of this.drawnAt)
+      if (id !== but && !this.hidden.has(id)) yield at;
   }
 
   /**
@@ -487,14 +515,10 @@ export class Fx {
    * the furthest (lowest y) first.
    */
   stand(y: number): Phaser.GameObjects.Graphics {
-    const step = Math.round(y / STAND_STEP);
-    const drawn = this.standing.get(step);
-    if (drawn) return drawn;
-    const full = this.standing.size >= MAX_STANDS,
-      n = full ? MAX_STANDS - 1 : this.standing.size,
-      layer = this.stands[n];
-    this.standing.set(step, layer);
-    return full ? layer : layer.setDepth(this.standDepth(y));
+    const layer = this.stands[standRow(y) - STAND_ROWS.first];
+    if (this.standing.has(layer)) return layer;
+    this.standing.add(layer);
+    return layer.setDepth(this.standDepth(y));
   }
 
   /** The depth of something that stands on the ground at `y` (see stand). */
@@ -504,8 +528,13 @@ export class Fx {
     const step = Math.round(y / STAND_STEP),
       depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
       passed = this.edges.filter((edge) => edge <= y);
+    // Raised past the same block they keep their own order: two of one depth
+    // are drawn as they were first asked for, a hedge's edge over its leaves.
     return passed.length
-      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      ? Math.max(
+          depth,
+          this.depthOf(passed[passed.length - 1]) + 1e-6 + step * RAISED_STEP,
+        )
       : depth;
   }
 
@@ -540,7 +569,8 @@ export class Fx {
     this.step(this.elapsed);
     this.drawParticles();
     this.at(null);
-    this.drawDecals(this.elapsed);
+    this.markLayer.clear();
+    this.marks.paint(this.markLayer, this.elapsed, !this.lavish);
     this.drawUltimate();
     this.drawFlash();
     for (let i = this.used; i < this.glows.length; i++)
@@ -556,7 +586,7 @@ export class Fx {
   /** Every layer effects are drawn on. */
   private get layers(): Phaser.GameObjects.Graphics[] {
     return [
-      ...[this.decalLayer, this.ground, this.floor, this.floorSolid],
+      ...[this.markLayer, this.ground, this.floor, this.floorSolid],
       ...[this.top, ...this.bands.values()].flatMap((band) => [
         band.g,
         band.solid,
@@ -678,7 +708,10 @@ export class Fx {
       this.decor.push({ img, size: (radius * 2) / 128, sy: stretch });
   }
 
-  /** A soft normal-blend puff (solid flame body, smoke, dust) this frame. */
+  /**
+   * A soft normal-blend puff (solid flame body, smoke, dust) this frame: over
+   * the fighters of its band, or at a `depth` of its own (`stand`'s layers).
+   */
   soft(
     x: number,
     y: number,
@@ -686,6 +719,7 @@ export class Fx {
     color: number,
     alpha = 1,
     stretchY = 1,
+    depth = this.current.softDepth,
   ) {
     if (radius <= 0 || alpha <= 0) return;
     this.work.softs++;
@@ -696,7 +730,7 @@ export class Fx {
       this.softs.push(img);
     }
     img
-      .setDepth(this.current.softDepth)
+      .setDepth(depth)
       .setVisible(true)
       .setPosition(x, y)
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretchY)
@@ -712,6 +746,11 @@ export class Fx {
   /** A painted picture (sculpted rock, water) this frame. */
   picture(place: PicturePlace) {
     this.pictures.draw(place);
+  }
+
+  /** How many pictures this frame has so far: later ones lie on top. */
+  get picturesPlaced() {
+    return this.pictures.used;
   }
 
   /** The depth of a fighter at `y`: it sorts by its middle. */
@@ -757,6 +796,39 @@ export class Fx {
         token: o.token,
       });
     }
+  }
+
+  /**
+   * Lay themed pieces where they are to be seen: they fade in, hold still and
+   * fade out. What Reduce motion shows in place of pieces that fly, so the
+   * count is never thinned.
+   */
+  lay({ token, at, colors, size, life }: LayOptions) {
+    at.forEach(({ x, y, z = 0, turn = 0 }, i) => {
+      if (this.particles.length >= MAX_PARTICLES) return;
+      this.particles.push({
+        kind: "token",
+        x,
+        y,
+        z,
+        vx: 0,
+        vy: 0,
+        vz: 0,
+        age: 0,
+        fresh: true,
+        life,
+        size,
+        color: colors[i % colors.length],
+        drag: 0,
+        grav: 0,
+        bounce: 0,
+        spin: 0,
+        glow: 0,
+        dotCore: false,
+        token,
+        laid: turn,
+      });
+    });
   }
 
   /** Emit at most once per `every` seconds for a moving source (trails). */
@@ -884,7 +956,18 @@ export class Fx {
           break;
         }
         case "token":
-          if (p.token)
+          if (p.token && p.laid !== undefined)
+            drawToken(
+              this.solid,
+              p.token,
+              sx,
+              sy,
+              p.size,
+              p.laid,
+              p.color,
+              fadeInOut(k, 0.25, 0.45),
+            );
+          else if (p.token)
             drawToken(
               this.solid,
               p.token,
@@ -940,103 +1023,9 @@ export class Fx {
   }
 
   // ─────────────── Ground marks ───────────────
-  decal(d: Omit<Decal, "age" | "seed" | "fresh">) {
-    if (this.decals.length > 24) this.decals.shift();
-    this.decals.push({ ...d, age: 0, fresh: true, seed: Math.random() * 1000 });
-  }
-
-  private drawDecals(dt: number) {
-    const g = this.decalLayer;
-    g.clear();
-    for (let i = this.decals.length - 1; i >= 0; i--) {
-      const d = this.decals[i];
-      if (d.fresh) d.fresh = false;
-      else d.age += dt;
-      if (d.age >= d.life) {
-        this.decals.splice(i, 1);
-        continue;
-      }
-      const k = d.age / d.life,
-        a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
-      if (d.kind === "scorch") {
-        g.fillStyle(0x0b0a12, 0.32 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.55,
-        );
-        g.fillStyle(0x0b0a12, 0.25 * a).fillEllipse(d.x, d.y, d.r * 1.3, d.r);
-        // Still-hot rim fades first.
-        g.lineStyle(
-          2,
-          d.color,
-          0.55 * a * Math.max(0, 1 - k * 3),
-        ).strokeEllipse(d.x, d.y, d.r * 1.6, d.r * 1.24);
-      }
-      if (d.kind === "scorch" || d.kind === "crack") {
-        g.lineStyle(2, 0x0b0a12, 0.45 * a);
-        for (let j = 0; j < 7; j++) {
-          const ang = d.seed + j * (TAU / 7) + hash(d.seed + j) * 0.5;
-          let px = d.x,
-            py = d.y;
-          for (let s = 1; s <= 3; s++) {
-            const rr = (d.r * s) / 3,
-              jit = (hash(d.seed + j * 7 + s) - 0.5) * 0.6;
-            const nx = d.x + Math.cos(ang + jit) * rr,
-              ny = d.y + Math.sin(ang + jit) * rr * 0.78;
-            g.lineBetween(px, py, nx, ny);
-            px = nx;
-            py = ny;
-          }
-        }
-      }
-      if (d.kind === "wet")
-        g.fillStyle(d.color, 0.18 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.5,
-        );
-      if (d.kind === "molten") {
-        // Lava that glows orange, crusts over and cools to dark rock.
-        const hot = Math.max(0, 1 - k * 1.6);
-        g.fillStyle(0x2a1610, 0.45 * a).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.6,
-        );
-        g.fillStyle(0xff7a2a, 0.75 * hot).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 1.6,
-          d.r * 1.25,
-        );
-        g.fillStyle(0xffd27a, 0.7 * hot * hot).fillEllipse(
-          d.x,
-          d.y,
-          d.r * 0.9,
-          d.r * 0.7,
-        );
-        g.lineStyle(2, 0x2a1610, 0.6 * a);
-        for (let j = 0; j < 5; j++) {
-          const ang = d.seed + j * 1.3;
-          g.lineBetween(
-            d.x + Math.cos(ang) * d.r * 0.2,
-            d.y + Math.sin(ang) * d.r * 0.16,
-            d.x + Math.cos(ang + 0.5) * d.r * 0.75,
-            d.y + Math.sin(ang + 0.5) * d.r * 0.6,
-          );
-        }
-      }
-      if (d.kind === "glyph")
-        g.lineStyle(2, d.color, 0.4 * a).strokeEllipse(
-          d.x,
-          d.y,
-          d.r * 2,
-          d.r * 1.6,
-        );
-    }
+  /** Leaves a mark in the floor where a hit landed (floor-marks/mark.ts). */
+  mark(mark: Mark) {
+    this.marks.add(mark, !this.lavish);
   }
 
   // ─────────────── Drawing helpers (additive, this frame) ───────────────

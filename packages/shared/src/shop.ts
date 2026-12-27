@@ -4,8 +4,9 @@
  * from these lists by scripts/shop-seed.mjs and is what actually sells,
  * pays and checks; a unit test keeps the two identical.
  */
+import { z } from "zod";
 import type { CharacterId } from "./index.js";
-import type { RaidSlot } from "./raid.js";
+import { type LookSlot, type ShopPriceList } from "./shop-prices.js";
 
 export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical";
 export const RARITY_NAMES: Record<Rarity, string> = {
@@ -14,15 +15,6 @@ export const RARITY_NAMES: Record<Rarity, string> = {
   epic: "Epic",
   legendary: "Legendary",
   mythical: "Mythical",
-};
-/** Champion skin prices by rarity. */
-export const SKIN_PRICES: Record<Rarity, number> = {
-  common: 500,
-  rare: 1500,
-  epic: 3500,
-  /** Above Epic: full original costumes with their own entrance and victory. */
-  legendary: 5500,
-  mythical: 8000,
 };
 /** Mythicals: the old trial's wins with the champion (older apps still
  * read them; migration 20261202090000 turned them into Void Shards). */
@@ -101,12 +93,13 @@ export const FASHION_COLLECTIONS = {
   wayfarer: {
     name: "Wayfarer",
     rarity: "rare",
-    description: "Trail capes, leather satchels and enamel compass pins",
+    description:
+      "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   },
   "moonlit-tea": {
     name: "Moonlit Tea",
     rarity: "rare",
-    description: "Crossed silk robes, blossom hairpins and tied obi bows",
+    description: "Crossed cotton robes, blossom hairpins and tied obi bows",
   },
   "astral-court": {
     name: "Astral Court",
@@ -117,7 +110,8 @@ export const FASHION_COLLECTIONS = {
   "abyssal-expedition": {
     name: "Abyssal Expedition",
     rarity: "epic",
-    description: "Pressure suits, glass visors and deep-sea gear all their own",
+    description:
+      "One deep-sea crew, each with a job and a small light of its own",
   },
 } as const;
 export type FashionCollection = keyof typeof FASHION_COLLECTIONS;
@@ -334,14 +328,14 @@ export const SKY_PIRATE_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sky-pirates",
   description:
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a treasure victory",
+    "An airship crew outfit with a job of its own, a signature effect, an anchor-drop landing and a sky-ship victory",
 }));
 
 /**
  * Hồn Việt (Legendary): Vietnamese heritage, each champion a figure of its
  * own (Trung Thu lanterns, Thánh Gióng, quan họ, Kim Quy, hát bội...), with
  * embroidery, lanterns and lacquer that give off light, props of its story,
- * a drum landing, a lantern victory and a motif of its own.
+ * a drum landing, a water-puppet victory and a motif of its own.
  */
 export const HON_VIET_NAMES = {
   voltkit: "Đèn Ông Sao",
@@ -372,13 +366,13 @@ export const HON_VIET_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "hon-viet",
   description:
-    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
 }));
 
 /**
- * Hero Squad (Epic): one squad, one language (a suit with a glowing chest
- * emblem on a white plate, a lit buckle), and a hero of its own for every
- * champion, drawn from its power. Every name and mark is original.
+ * Hero Squad (Epic): one squad, and a hero of its own for every champion: the
+ * suit and the gear for its power, with one small light on it. Every name and
+ * mark is original.
  */
 export const HERO_SQUAD_NAMES = {
   voltkit: "Volt Streak",
@@ -409,7 +403,7 @@ export const HERO_SQUAD_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "hero-squad",
   description:
-    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
+    "An original hero suit with the gear for its own power, one small light shining on it, and a star trail",
 }));
 
 /**
@@ -483,14 +477,14 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "stars-stripes",
   description:
-    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
 }));
 
 /**
  * Starlight Idol (Epic): one show, a stage act for every champion (a rock
- * frontman, a disco dancer, a crystal soprano, a DJ...), in sequins,
- * rhinestones and stage lights that glow on the costume. Every name and
- * act is original.
+ * frontman, a disco dancer, a crystal soprano, a street beatmaker...), in
+ * an outfit of its own with one small light on it. Every name and act is
+ * original.
  */
 export const STARLIGHT_IDOL_NAMES = {
   voltkit: "Thunder Riff",
@@ -521,7 +515,7 @@ export const STARLIGHT_IDOL_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "starlight-idol",
   description:
-    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
+    "Its own stage act and the outfit to match, one small light shining on it, and a star trail",
 }));
 
 /**
@@ -561,7 +555,7 @@ export const BIRTHSTONE_SKINS: ChampionSkin[] = (
 
 /**
  * Rainy Day (Rare): a raincoat for every champion and its own way of keeping
- * dry (a sou'wester, a frog hat, an umbrella, a lotus leaf, a toadstool...).
+ * dry (a sou'wester, a frog hood, an umbrella, a lily pad, a toadstool...).
  */
 export const RAINY_DAY_NAMES = {
   voltkit: "Puddle Jumper",
@@ -596,8 +590,8 @@ export const RAINY_DAY_SKINS: ChampionSkin[] = (
 }));
 
 /**
- * Grand Prix (Epic): one race, a driver of its own for every champion in
- * its team's suit, a number board that lights up and its own headwear.
+ * Grand Prix (Epic): one race day, a part of its own in it for every champion,
+ * with one softly glowing detail on each outfit.
  */
 export const GRAND_PRIX_NAMES = {
   voltkit: "Lightning Lap",
@@ -628,14 +622,14 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "grand-prix",
   description:
-    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
+    "Its own race-day outfit, one softly glowing detail and a trail of tire smoke",
 }));
 
 /**
  * Sun Dynasty (Legendary): a desert kingdom in gold and lapis, a figure of
  * its court for every champion (the Sun Sovereign, a falcon herald, a royal
  * astronomer, an obelisk builder, a moon vizier...), with a sun-mosaic
- * landing, a winged-sunrise victory and a motif of its own.
+ * landing, a palace-sun victory and a motif of its own.
  */
 export const SUN_DYNASTY_NAMES = {
   voltkit: "Storm Charioteer",
@@ -666,7 +660,7 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sun-dynasty",
   description:
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a palace-sun victory",
 }));
 
 /**
@@ -716,7 +710,7 @@ export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
  * own (a Jeju haenyeo diver, a farmers' band sangmo dancer, a Joseon
  * scholar, a dokkaebi, a kimjang day, a fan dancer...), in hanbok with a
  * glowing norigae or lantern, props of its story, a landing on a bojagi
- * patchwork and a victory of sangmo ribbons. Names in Revised
+ * patchwork and a victory of knotted silk cords. Names in Revised
  * Romanization, so Poster's own faces draw them in every language.
  */
 export const ARIRANG_NAMES = {
@@ -748,7 +742,7 @@ export const ARIRANG_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "arirang",
   description:
-    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a silk-knot victory",
 }));
 
 /**
@@ -992,7 +986,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowcap",
     "Snowcap",
     "rare",
-    "Frosty fur and earmuffs; dashing leaves snowflakes",
+    "A puffy ice-blue vest and fleecy earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1008,7 +1002,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "neon-arcade",
     "Neon Arcade",
     "epic",
-    "Synthwave grid fur, magenta skills, pixel hit sparks",
+    "Neon-hemmed bomber, pink shades and a glowing joystick; pixel hit sparks",
     "arcade",
   ),
   skin(
@@ -1016,7 +1010,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "arc-unit",
     "Arc Unit",
     "epic",
-    "Gold paint over chrome, a V-fin headset, an arc-core collar and a jetpack",
+    "A courier robot: cream helmet with a bolt on top, a letterbox chest and a fresh battery on its paw",
     "cyber",
   ),
   skin(
@@ -1044,7 +1038,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "blue-flame",
     "Blue Flame",
     "rare",
-    "A cool blue crest and white-hot skills",
+    "A cool blue crest, a fleecy jacket and white-hot skills",
     "winter",
   ),
   skin(
@@ -1052,7 +1046,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "volcano-forge",
     "Volcano Forge",
     "epic",
-    "Smith's goggles and molten metal; anvil-spark hits",
+    "A glassblower's long coat and a blowpipe of glowing molten glass; spark hits",
     "festival",
   ),
   skin(
@@ -1060,7 +1054,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "reactor",
     "Reactor",
     "epic",
-    "Red plating, a chrome crest fin for its flame and a reactor core",
+    "A boiler robot: brass helmet with its own flue, fire behind the bars and a gauge to keep it chill",
     "cyber",
   ),
   skin(
@@ -1102,7 +1096,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "glacier",
     "Glacier",
     "epic",
-    "A crystal-ice body; skills turn to ice and snow",
+    "A fur-trimmed parka, a crown of ice and a glowing ice toggle; ice and snow skills",
     "winter",
   ),
   skin(
@@ -1110,7 +1104,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "hydro-frame",
     "Hydro Frame",
     "epic",
-    "Teal hull plating, a crest fin headset and magenta thrusters",
+    "A tiny submarine with legs: navy cap and headlamp, a porthole chest and a pink paddle on its back",
     "cyber",
   ),
   skin(
@@ -1152,7 +1146,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "stained-glass",
     "Stained Glass",
     "epic",
-    "Fists and robe of stained-glass panels; glass-shard hits",
+    "A glazier's robe edged in leaded panes, a little lit window; glass-shard hits",
     "arcade",
   ),
   skin(
@@ -1160,7 +1154,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "prism-mech",
     "Prism Mech",
     "epic",
-    "Periwinkle armor, a V-fin headset and a cyan prism core",
+    "A surveyor robot: silver helmet, visor up, a level on its chest and a rainbow prism on its paw",
     "cyber",
   ),
   skin(
@@ -1188,7 +1182,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "paper-lantern",
     "Paper Lantern",
     "rare",
-    "Wings like warm paper lanterns",
+    "A roomy lantern dress and wings like warm paper lanterns",
     "festival",
   ),
   skin(
@@ -1196,7 +1190,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "aurora",
     "Aurora",
     "epic",
-    "Wings that ripple through northern-lights colors",
+    "A night-sky shawl woven with northern lights, a glowing star and aurora wings",
     "winter",
   ),
   skin(
@@ -1204,7 +1198,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "photon",
     "Photon",
     "epic",
-    "Mint plating, twin antennae with yellow lights and a jetpack",
+    "A signal robot in a mint bell skirt, saying hi to ships with a shuttered lamp",
     "cyber",
   ),
   skin(
@@ -1240,7 +1234,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "clockwork",
     "Clockwork",
     "epic",
-    "Brass gears and a golden clock-hand Third-Eye Ray",
+    "A clockmaker's top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
     "arcade",
   ),
   skin(
@@ -1248,7 +1242,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "psi-core",
     "Psi Core",
     "epic",
-    "Pink plating, sensor antennae and a cyan psi core",
+    "A thinking robot: gears turn under its glass dome, and a robot chick takes notes",
     "cyber",
   ),
   skin(
@@ -1282,7 +1276,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowball",
     "Snowball",
     "rare",
-    "A snowy shell and a knitted scarf",
+    "A fleece as round as a snowball and a thick knitted scarf",
     "winter",
   ),
   skin(
@@ -1290,7 +1284,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "geode",
     "Geode",
     "epic",
-    "Cracks of glowing amethyst; crystal pillars and quakes",
+    "A cave explorer's jacket, a shell split open on glowing amethyst; crystal pillars",
     "arcade",
   ),
   skin(
@@ -1298,7 +1292,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tank-mk2",
     "Tank Mk II",
     "epic",
-    "Olive armor plate, a radar dish for its sprout and orange lights",
+    "A tank with zero cannons: a dish that only listens, tracks round its shell and one stubborn sprout",
     "cyber",
   ),
   skin(
@@ -1330,7 +1324,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "pumpkin-lantern",
     "Pumpkin Lantern",
     "rare",
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
     "festival",
   ),
   skin(
@@ -1346,7 +1340,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "candlelight",
     "Candlelight",
     "epic",
-    "A melting-candle hood; candle-flame Ghostfire",
+    "A robe of dripping wax in a brass dish, a flame on the hood; candle-flame Ghostfire",
     "garden",
   ),
   skin(
@@ -1354,7 +1348,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "phantom-os",
     "Phantom OS",
     "epic",
-    "Violet plating, antennae on the hood and a green core",
+    "The ghost in the machine: a screen for a face, a cape of old cables and a little screen pal",
     "cyber",
   ),
   skin(
@@ -1401,7 +1395,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "frost-fuse",
     "Frost Fuse",
     "rare",
-    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
+    "A frosty wool sweater and a pom-pom hat; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1409,7 +1403,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tesla-coil",
     "Tesla Coil",
     "epic",
-    "Gunmetal fur with glowing circuits, teal skills and a crackling pulse",
+    "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
     "arcade",
   ),
   skin(
@@ -1417,7 +1411,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tesla-frame",
     "Tesla Frame",
     "epic",
-    "Brushed steel, coil antennae and yellow tesla lights",
+    "An electrician robot: a coil on its hard cap, a socket in its chest and one very big plug",
     "cyber",
   ),
   skin(
@@ -1437,7 +1431,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "chestnut-grove",
     "Chestnut Grove",
     "rare",
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
     "garden",
   ),
   skin(
@@ -1453,7 +1447,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "fireside-knit",
     "Fireside Knit",
     "epic",
-    "A cozy cable-knit, cocoa-gold skills and a flickering ember",
+    "A cable sweater, a bobble hat and a steaming cocoa; cocoa-gold skills",
     "winter",
   ),
   skin(
@@ -1461,7 +1455,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "afterburner",
     "Afterburner",
     "epic",
-    "Rust-orange plating, a V-fin and cyan afterburners",
+    "A rocket mechanic under its own nose cone, warming its paws on a glowing engine bell",
     "cyber",
   ),
   skin(
@@ -1489,7 +1483,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-globe",
     "Snow Globe",
     "rare",
-    "Snow drifting inside a glassy body; dashing leaves snowflakes",
+    "A snow-hemmed cape on a glassy body; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1497,7 +1491,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "deep-glow",
     "Deep Glow",
     "epic",
-    "An abyssal body with neon spots and magenta skills",
+    "A deep-sea dancer's gown, kelp-ribbon sleeves and a glowing pearl; magenta skills",
     "arcade",
   ),
   skin(
@@ -1505,7 +1499,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "cryo-unit",
     "Cryo Unit",
     "epic",
-    "Ice-white plating, a V-fin and pink cryo lights",
+    "A floating freezer: icicles on its helmet, a thermometer in its door and an ice pop for the road",
     "cyber",
   ),
   skin(
@@ -1539,7 +1533,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "winter-plume",
     "Winter Plume",
     "rare",
-    "Frost-white feathers and earmuffs; dashing leaves snowflakes",
+    "A feather-quilted jacket and knitted earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1547,7 +1541,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "paper-crane",
     "Paper Crane",
     "epic",
-    "Folded-paper feathers, crimson skills and a glinting crest",
+    "A coat of crisp folded paper, a little crane glowing on the brow; crimson skills",
     "festival",
   ),
   skin(
@@ -1555,7 +1549,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "sniper-drone",
     "Sniper Drone",
     "epic",
-    "Cobalt plating, a radar dish and orange thrusters",
+    "A lookout drone that only shoots the view: an amber lens on its helmet and four rotors on its back",
     "cyber",
   ),
   skin(
@@ -1575,7 +1569,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bathhouse",
     "Bathhouse",
     "rare",
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
     "festival",
   ),
   skin(
@@ -1583,7 +1577,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-day",
     "Snow Day",
     "rare",
-    "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
+    "A camel duffel coat and a wide red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1591,7 +1585,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "sunflower",
     "Sunflower",
     "epic",
-    "A sunflower bloom, golden skills and a glint",
+    "A straw hat with one big glowing sunflower, a green apron and a sack of seeds",
     "garden",
   ),
   skin(
@@ -1599,7 +1593,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "solar-mech",
     "Solar Mech",
     "epic",
-    "Tan plating, a radar dish for its yuzu and a teal solar core",
+    "A sunshine farmer: a wide solar-panel hat, a teal core and a watering can for the plants",
     "cyber",
   ),
   skin(
@@ -1647,7 +1641,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "space-cadet",
     "Space Cadet",
     "epic",
-    "A starry suit with an antenna, cyan skills and a glint",
+    "A puffy space suit, a moon patch and a glowing antenna; cyan skills",
     "arcade",
   ),
   skin(
@@ -1655,7 +1649,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "warp-unit",
     "Warp Unit",
     "epic",
-    "Lilac plating, a V-fin between its ears and pink warp jets",
+    "A space traveler: a suitcase on its back and a mallet with a pink warp ring in its face",
     "cyber",
   ),
   skin(
@@ -1683,7 +1677,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowplough",
     "Snowplough",
     "rare",
-    "Frosted fur and a pom-pom hat; dashing kicks up snow",
+    "A stout wool coat and a pom-pom hat; dashing kicks up snow",
     "winter",
   ),
   skin(
@@ -1691,7 +1685,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "gold-rush",
     "Gold Rush",
     "epic",
-    "A miner's lamp helmet, gold-veined fur and gold skills",
+    "A crumpled felt hat, braces and a river pan of glowing nuggets; gold skills",
     "arcade",
   ),
   skin(
@@ -1699,7 +1693,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bulldozer",
     "Bulldozer",
     "epic",
-    "Brown work plating, a crest fin for its stone and lime lights",
+    "The whole bulldozer: a glass cab with a lime roof, a striped blade and treads for feet",
     "cyber",
   ),
   skin(
@@ -1741,7 +1735,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "anglerlight",
     "Anglerlight",
     "epic",
-    "A glowing lure on a stalk, abyss-teal skills and a flicker",
+    "A night fisher's oilskins, a net on the hip and a glowing lure; abyss-teal skills",
     "garden",
   ),
   skin(
@@ -1749,7 +1743,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "stealth-mk",
     "Stealth Mk",
     "epic",
-    "Indigo stealth plating, antennae and red sensor lights",
+    "A repair robot nobody hears coming: lilac cap, two feelers, a wrench and a screwdriver",
     "cyber",
   ),
   skin(
@@ -1791,7 +1785,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "golden-sap",
     "Golden Sap",
     "epic",
-    "Amber scales veined with sap, a golden stem, golden skills and a glint",
+    "A leaf cap, an amber scarf and a little pail of glowing sap; golden skills",
     "garden",
   ),
   skin(
@@ -1799,7 +1793,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "scaleroller",
     "Scale Roller",
     "epic",
-    "Plated green scales, a V-fin headset and lime thrusters",
+    "A little road roller in tin scales, waving everybody past with a paw-print paddle",
     "cyber",
   ),
   skin(
@@ -1827,7 +1821,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "cozy-knit",
     "Cozy Knit",
     "rare",
-    "A knitted scarf over frosty fur; dashing leaves snowflakes",
+    "A big comfy cardigan and a long red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1835,7 +1829,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bonsai-keeper",
     "Bonsai Keeper",
     "epic",
-    "A little bonsai on its head, blossom skills and a shimmer",
+    "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",
     "garden",
   ),
   skin(
@@ -1843,7 +1837,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "treehugger",
     "Treehugger Mk",
     "epic",
-    "Khaki armor, a headset with ear pods and a mint core",
+    "A gardener robot: a sprout on its helmet, a trough of plants behind and a sapling under glass",
     "cyber",
   ),
   skin(
@@ -1861,23 +1855,24 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
 /** All-fighter collection pieces for the five appearance slots. */
 export interface LookItem {
   id: string;
-  slot: RaidSlot;
+  slot: LookSlot;
   name: string;
   rarity: Rarity;
   collection: Collection;
   description: string;
-  price: number;
+  /** Standard, premium or showcase: its price in its slot's row (lookPrice). */
+  tier: 0 | 1 | 2;
 }
 /**
  * The slots a Look set fills, in its order. Colors (the "skin" slot) are no
  * longer sold (owner, 16 Dec 2026): a champion skin already changes the
  * colours. Migration 20261217120000 takes them off sale and out of the sets.
  */
-const LOOK_SLOTS: [RaidSlot, string, Rarity, number][] = [
-  ["aura", "aura", "rare", 900],
-  ["entrance", "entrance", "rare", 1000],
-  ["frame", "frame", "rare", 800],
-  ["victory", "victory", "epic", 1800],
+const LOOK_SLOTS: [LookSlot, Rarity][] = [
+  ["aura", "rare"],
+  ["entrance", "rare"],
+  ["frame", "rare"],
+  ["victory", "epic"],
 ];
 const LOOK_SETS: [Collection, [string, string][]][] = [
   [
@@ -1973,9 +1968,10 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
 ];
 /**
  * Collection tiers (migration 031): Candy, Garden, Retro and Seaside are the
- * standard sets; Winter, Festival and Steamworks are premium (Epic pieces,
- * about 1.6× the price); Galaxy and Borealis are the showcase sets (Mythical
- * pieces, 2.5×). Pricier, rarer pieces get grander effects.
+ * standard sets; Winter, Festival and Steamworks are premium (Epic pieces);
+ * Galaxy and Borealis are the showcase sets (Mythical pieces). A piece's
+ * price is its slot's and tier's in shop-prices.ts. Pricier, rarer pieces
+ * get grander effects.
  */
 export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "nova-vanguard": 1,
@@ -2013,7 +2009,6 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   // Each single has its own tier (LOOK_SINGLES); this one is never read.
   singles: 0,
 };
-const TIER_PRICE = [1, 1.6, 2.5] as const;
 const lookRarity = (base: Rarity, tier: 0 | 1 | 2): Rarity =>
   tier === 0 ? base : tier === 1 ? "epic" : "mythical";
 /**
@@ -2025,7 +2020,7 @@ const lookRarity = (base: Rarity, tier: 0 | 1 | 2): Rarity =>
  */
 const LOOK_SINGLES: [
   id: string,
-  slot: RaidSlot,
+  slot: LookSlot,
   tier: 0 | 1 | 2,
   name: string,
   description: string,
@@ -2131,16 +2126,16 @@ const LOOK_SINGLES: [
 ];
 const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
   items.map(([name, description], i) => {
-    const [slot, slug, rarity, price] = LOOK_SLOTS[i];
+    const [slot, rarity] = LOOK_SLOTS[i];
     const tier = COLLECTION_TIER[collection] ?? 0;
     return {
-      id: `${collection}-${slug}`,
+      id: `${collection}-${slot}`,
       slot,
       name,
       rarity: lookRarity(rarity, tier),
       collection,
       description,
-      price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
+      tier,
     };
   }),
 );
@@ -2148,7 +2143,7 @@ const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
 export const LOOK_ITEMS: LookItem[] = [
   ...LOOK_SET_ITEMS,
   ...LOOK_SINGLES.map(([id, slot, tier, name, description]): LookItem => {
-    const [, , rarity, price] = LOOK_SLOTS.find(([s]) => s === slot)!;
+    const [, rarity] = LOOK_SLOTS.find(([s]) => s === slot)!;
     return {
       id,
       slot,
@@ -2156,7 +2151,7 @@ export const LOOK_ITEMS: LookItem[] = [
       rarity: lookRarity(rarity, tier),
       collection: "singles",
       description,
-      price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
+      tier,
     };
   }),
 ];
@@ -2223,7 +2218,11 @@ export const BUNDLE_BY_ID = Object.fromEntries(
 export const isSkinBundle = (id: string) =>
   SKIN_BUNDLES.some((b) => b.id === id);
 
-export const skinPrice = (s: ChampionSkin) => SKIN_PRICES[s.rarity];
+/** What a skin or a Look piece costs on a price list, before any discount. */
+export const skinPrice = (s: ChampionSkin, list: ShopPriceList) =>
+  list.skin[s.rarity];
+export const lookPrice = (i: LookItem, list: ShopPriceList) =>
+  list.look[i.slot][i.tier];
 export const CHAMPION_SKIN_BY_ID = Object.fromEntries(
   CHAMPION_SKINS.map((s) => [s.id, s]),
 ) as Record<string, ChampionSkin>;
@@ -2555,6 +2554,12 @@ export interface Economy {
   owned: string[];
   /** Today's Picks: item ids; `deal` is the one at a discount. */
   picks: { day: string; items: string[]; deal: string | null };
+  /**
+   * When version 2.0's prices start (ISO; shopPricesAt), added by the game
+   * server from its setting: null, or missing from an older server, is "not
+   * yet". Apps 1.x don't read it: they keep their own list.
+   */
+  newPricesFrom?: string | null;
   /** Wins per champion that counted for Mythic Trials (older apps). */
   trialWins: Partial<Record<CharacterId, number>>;
   /** Void Shards per champion (MYTHIC_SHARDS), from migration 20261202090000. */
@@ -2604,21 +2609,24 @@ export interface Economy {
   today: { raidClears: number; pvpMatches: number };
 }
 
-/** An item's list price, before any discount (0 for an unknown id). */
-export const itemListPrice = (id: string) =>
-  CHAMPION_SKIN_BY_ID[id]
-    ? skinPrice(CHAMPION_SKIN_BY_ID[id])
-    : (LOOK_ITEM_BY_ID[id]?.price ?? 0);
+/** An item's price on a list, before any discount (null for an unknown id). */
+export function itemListPrice(id: string, list: ShopPriceList) {
+  const skin = CHAMPION_SKIN_BY_ID[id];
+  if (skin) return skinPrice(skin, list);
+  const piece = LOOK_ITEM_BY_ID[id];
+  return piece ? lookPrice(piece, list) : null;
+}
 
 /**
- * What an item costs this player (mirrors arena_item_price in migration 010):
- * null once owned; a set costs 80% of the pieces not yet owned; today's deal
- * is 20% off. Prices round to the nearest 10.
+ * What an item costs this player on a price list (mirrors the database's
+ * arena_list_price): null once owned; a set costs 80% of the pieces not yet
+ * owned; today's deal is 20% off. Prices round to the nearest 10.
  */
 export function shopPrice(
   id: string,
   owned: readonly string[],
   deal: string | null,
+  list: ShopPriceList,
 ) {
   const round10 = (n: number) => Math.round(n / 10) * 10;
   const bundle = BUNDLE_BY_ID[id];
@@ -2626,17 +2634,33 @@ export function shopPrice(
     const left = bundle.items.filter((i) => !owned.includes(i));
     if (!left.length) return null;
     return round10(
-      left.reduce((sum, i) => sum + itemListPrice(i), 0) *
+      left.reduce((sum, i) => sum + (itemListPrice(i, list) ?? 0), 0) *
         (1 - bundle.discount),
     );
   }
   if (owned.includes(id)) return null;
-  const base = CHAMPION_SKIN_BY_ID[id]
-    ? skinPrice(CHAMPION_SKIN_BY_ID[id])
-    : LOOK_ITEM_BY_ID[id]?.price;
-  if (base === undefined) return null;
+  const base = itemListPrice(id, list);
+  if (base === null) return null;
   return id === deal ? round10(base * (1 - COINS.pickDiscount)) : base;
 }
+
+/** POST /api/shop/buy: what to buy, and the price the player was shown. */
+export const shopBuySchema = z
+  .object({
+    item: z
+      .string()
+      .min(1)
+      .max(64)
+      .regex(/^[a-z0-9-]+$/),
+    /**
+     * In the item's own currency (coins; Void Shards for a Mythical). The
+     * database refuses the purchase when it isn't the price now. Apps 1.x
+     * don't send it: they show, and pay, the 1.x list.
+     */
+    price: z.number().int().nonnegative().max(10_000_000).optional(),
+  })
+  .strict();
+export type ShopBuy = z.infer<typeof shopBuySchema>;
 
 /** A Mythical's Awakening stage from its progress. */
 export function awakeningStage(wins: number, peril3: boolean) {

@@ -4,14 +4,12 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { leftBurnt } from "../../fire/left-burnt";
+import { SCORCH } from "../../floor-marks/looks/fire";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, floorArc, onRing } from "../../ultimate-fx/solids";
+import { floorArc, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 import { charcoal, type Lump } from "./charcoal";
@@ -28,7 +26,9 @@ const COALS = 27,
   THROWN = 0.24,
   FALLS = 0.13,
   BEAT = 0.3,
-  GOES = 480;
+  GOES = 480,
+  /** How far out they scorch the floor, of their radius. */
+  BURNT = 0.84;
 const ASH = 0x8d8280,
   BED = 0x241619;
 
@@ -63,12 +63,12 @@ function rakedOut(z: Zone): Coal[] {
 function bed(fx: Fx, z: Zone, tones: FireTones, warm: number, alpha: number) {
   const g = fx.ground,
     r = z.radius;
-  g.fillStyle(BED, 0.5 * alpha).fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
+  g.fillStyle(BED, 0.5 * alpha).fillEllipse(z.x, z.y, r * 2, r * 2, 56);
   g.fillStyle(tones.deep, 0.3 * warm * alpha).fillEllipse(
     z.x,
     z.y,
     r * 1.66,
-    r * 1.66 * SQ,
+    r * 1.66,
     40,
   );
   for (let i = 1; i <= 4; i++) {
@@ -92,22 +92,25 @@ const edge = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
 const beds = drawnMemory<Zone, Coal[]>(
   (z) => String(z.id),
   rakedOut,
-  (scene, z, coals) =>
+  (scene, z, coals) => {
+    const fx = fxFor(scene),
+      tones = fireTones(z.color, "coals");
+    leftBurnt(fx, SCORCH, tones, { x: z.x, y: z.y, r: z.radius * BURNT });
     shotOn(scene)(GOES, (k) => {
-      const fx = fxFor(scene),
-        tones = fireTones(z.color),
-        heat = edgeLeft((k * GOES) / 1000),
+      const heat = edgeLeft((k * GOES) / 1000),
         left = 1 - smoothstep(0.3, 1, k);
       bed(fx, z, tones, heat, left);
       for (const c of coals) charcoal(fx.ground, c, 0.6 * heat, 1, tones, left);
       edge(fx, z, tones, heat);
-    }),
+      fx.glow(z.x, z.y, z.radius * 0.75, tones.body, 0.2 * heat, true);
+    });
+  },
 );
 
 function burning(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
     a = z.ability,
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "coals"),
     every = a.tickInterval ?? 0.5,
     age = progress * (a.duration || 4),
     turn = Math.floor(age / every),
@@ -150,7 +153,7 @@ function burning(g: G, z: Zone, progress: number) {
         (24 + 12 * hash(turn + i)) * tall,
         fx.reduced ? i : beat * 11 + i * 2,
         alpha,
-        { tones },
+        { tones, seed: i },
       );
     }
   if (fx.lavish)
@@ -185,7 +188,7 @@ function tossed(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     from = tailTip(at, x, y);
   tailKindles(scene, x, y, angle, color, shot, at);
   if (fx.reduced) return;
@@ -216,5 +219,5 @@ function tossed(
 export const hotCoals: MoveFx = {
   cast: tossed,
   zone: burning,
-  hit: scorched(2),
+  hit: scorched(2, "coals"),
 };

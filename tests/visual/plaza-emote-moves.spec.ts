@@ -141,13 +141,8 @@ test("emotes move the fighter's limbs, and the rig at rest is the sprite", async
   expect(errors).toEqual([]);
 });
 
-test("pair emotes: the two step in and reach for each other", async ({
-  page,
-}, info) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize(PHONE);
-  const errors = await openPlaza(page);
-  await ready(page);
+/** Rin, another player, a little to your right. */
+async function meetRin(page: Page) {
   await page.evaluate(() => {
     const w = window as any,
       me = w.__plazaWorld.bodyOf("local");
@@ -170,6 +165,16 @@ test("pair emotes: the two step in and reach for each other", async ({
       ),
     )
     .toBe(true);
+}
+
+test("pair emotes: the two step in and reach for each other", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  await meetRin(page);
   // Rin's parts are painted at their first emote. A pair emote lasts two
   // seconds, less than that takes on a busy machine: painted before it.
   await page.evaluate(() => {
@@ -461,5 +466,232 @@ test("Reduce motion: a calmer emote, feet on the ground", async ({
   await expect
     .poll(() => page.evaluate(() => (window as any).__plaza.P.pose?.y))
     .toBe(0);
+  expect(errors).toEqual([]);
+});
+
+// A paw that holds an umbrella or a leaf up (skins/free-paw.ts) keeps it
+// beside the head: it turned with the wave, over behind the head.
+test("a leaf held up stays beside the head through a wave", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  const strip = () =>
+    page.evaluate(() =>
+      (window as any).__plaza.rigStrip("terradon", "👋", [0.75], 2, false, {
+        skin: "terradon-rainy-day",
+        stage: 3,
+      }),
+    );
+  await expect.poll(strip, { timeout: 60_000 }).not.toBeNull();
+  const green = await page.evaluate(
+    async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const c = document.createElement("canvas");
+      c.width = image.width;
+      c.height = image.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(image, 0, 0);
+      // Past the head, on the umbrella paw's side.
+      const x = Math.round(c.width * 0.74);
+      const { data } = g.getImageData(x, 0, c.width - x, c.height);
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 1] > data[i] + 50 && data[i + 1] > data[i + 2] + 50) n++;
+      return n;
+    },
+    await strip(),
+  );
+  expect(green, "the leaf's green past the head").toBeGreaterThan(150);
+  expect(errors).toEqual([]);
+});
+
+test("a hug turns an umbrella away from the partner, and back after it", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await page.evaluate(() => {
+    const { P } = (window as any).__plaza;
+    P.character = "cindrake";
+    P.skin = { skin: "cindrake-rainy-day", stage: 3 };
+  });
+  /** Which way you are drawn, against the way you face. */
+  const drawn = (hugging: boolean) =>
+    page.evaluate((hugging) => {
+      const p = (window as any).__plaza;
+      if (hugging) p.startPair(p.P, "hug");
+      else p.P.pairT = p.P.emoteT = 0;
+      return new Promise((done) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            done([p.rigged(p.P), p.P.look.face * p.P.face]),
+          ),
+        ),
+      );
+    }, hugging);
+  await expect.poll(() => drawn(true), { timeout: 60_000 }).toEqual([true, -1]);
+  await expect.poll(() => drawn(false)).toEqual([false, 1]);
+  expect(errors).toEqual([]);
+});
+
+test("a high five brings a pair as near as their drawn paws reach", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  const src = `/@fs${process.cwd()}/apps/client/src/plaza/`;
+  // An empty paw, and the other one of a fighter with an umbrella up.
+  for (const [id, skin, arm] of [
+    ["voltkit", null, "armL"],
+    ["pangrove", "pangrove-rainy-day", "armR"],
+  ] as const) {
+    await page.evaluate(
+      ([id, skin]) => {
+        const p = (window as any).__plaza;
+        p.P.character = id;
+        p.P.skin = skin && { skin, stage: 3 };
+      },
+      [id, skin] as const,
+    );
+    const apart = () =>
+      page.evaluate(
+        async ([src, id, skin, arm]) => {
+          const p = (window as any).__plaza,
+            { pairMeet } = await import(`${src}plaza-clap.ts`),
+            { drawPlazaRig, rigEmote } = await import(`${src}plaza-rig.ts`),
+            { EMOTE_MOVES } = await import(`${src}plaza-emote-moves.ts`),
+            { PLAZA_SPRITE_PX: s, PLAZA_SPRITE_TOP: top } = await import(
+              `${src}plaza-cosmetics.ts`
+            );
+          p.startPair(p.P, "highfive");
+          await new Promise(requestAnimationFrame);
+          const rig = p.P.rig,
+            move = EMOTE_MOVES.highfive;
+          if (!p.rigged(p.P) || rig.id !== id || !rig.low.armL !== !skin)
+            return "not drawn yet";
+          // That arm alone, at the clap.
+          const k = 4,
+            c = document.createElement("canvas");
+          c.width = c.height = s * 2 * k;
+          const g = c.getContext("2d", { willReadFrequently: true })!;
+          g.scale(k, k);
+          const only = {
+            ...rig,
+            parts: rig.parts.filter((part: any) => part.arm === arm),
+          };
+          const pose = rigEmote(rig, move, move.clapAt, 2 - move.clapAt);
+          drawPlazaRig(g, only, pose, s, s * 1.5, s, top, -1);
+          const { data, width } = g.getImageData(0, 0, c.width, c.height);
+          let out = 0;
+          for (let i = 3; i < data.length; i += 4)
+            if (data[i] > 128) {
+              const x = (((i - 3) / 4) % width) / k - s;
+              out = Math.max(out, arm === "armL" ? -x : x);
+            }
+          // Pressed together a little; never short of each other.
+          const press = out - pairMeet(move, rig, rig) / 2;
+          return press > -0.5 && press < 3 ? "touching" : `press: ${press} px`;
+        },
+        [src, id, skin, arm] as const,
+      );
+    await expect.poll(apart, { timeout: 60_000 }).toBe("touching");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("one shadow through every emote, always under the body", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize(PHONE);
+  // Every shadow the Plaza draws, where it lands (canvas px).
+  await page.addInitScript(() => {
+    const w = window as any,
+      draw = CanvasRenderingContext2D.prototype.ellipse;
+    w.__marks = [];
+    CanvasRenderingContext2D.prototype.ellipse = function (
+      ...a: Parameters<typeof draw>
+    ) {
+      const m = this.getTransform(),
+        mark = {
+          x: m.a * a[0] + m.c * a[1] + m.e,
+          y: m.b * a[0] + m.d * a[1] + m.f,
+        };
+      // (The Plaza's own is soft; a picture's was a flat dark one.)
+      if (
+        this.fillStyle instanceof CanvasGradient ||
+        /^rgba\((0, 0, 0|6, 13, 36), /.test(this.fillStyle as string)
+      )
+        w.__marks.push(mark);
+      return draw.apply(this, a);
+    };
+  });
+  const errors = await openPlaza(page);
+  await meetRin(page);
+  const play = (kind: string, pair: boolean) =>
+    page.evaluate(
+      async ([kind, pair]) => {
+        const w = window as any,
+          p = w.__plaza,
+          b = p.P,
+          rin = [...p.others.values()].find((o: any) => o.name === "Rin"),
+          frame = () => new Promise(requestAnimationFrame);
+        for (const o of pair ? [b, rin] : [b])
+          if (pair) p.startPair(o, kind);
+          else p.showEmote(o, kind);
+        await frame();
+        await frame();
+        if (!p.rigged(b)) return "not drawn yet";
+        const wrong = new Set<string>();
+        let frames = 0,
+          far = 0;
+        while (b.emoteT > 0 || b.pairT > 0) {
+          w.__marks = [];
+          await frame();
+          frames++;
+          const step = b.look.x - b.x,
+            canvas = document.querySelector<HTMLCanvasElement>("#pz-cv")!,
+            box = canvas.getBoundingClientRect(),
+            spot = p.worldClient(b.x, b.y),
+            // The camera's zoom, then the canvas's pixels.
+            zoom = p.worldClient(b.x + 1, b.y).x - spot.x,
+            px = canvas.width / box.width,
+            shadows = w.__marks
+              .map(({ x, y }: any) => [
+                (x / px + box.left - spot.x) / zoom,
+                (y / px + box.top - spot.y) / zoom,
+              ])
+              // (From where you stand to where the body is, with room.)
+              .filter(
+                ([x, y]: number[]) =>
+                  Math.abs(y) < 14 &&
+                  x > Math.min(0, step) - 14 &&
+                  x < Math.max(0, step) + 14,
+              );
+          far = Math.max(far, Math.abs(step));
+          if (shadows.length !== 1) wrong.add(`${shadows.length} shadows`);
+          else if (Math.abs(shadows[0][0] - step) > 8)
+            wrong.add("the shadow is off the body");
+        }
+        if (pair && far < 5) return "no step to the partner";
+        return frames > 3 && !wrong.size ? "one" : [...wrong].join(", ");
+      },
+      [kind, pair] as const,
+    );
+  for (const [kind, pair] of [
+    ["highfive", true],
+    ["hug", true],
+    ["dance", true],
+    ["👋", false],
+    ["🔥", false],
+    ["😂", false],
+  ] as const)
+    // (Asked again when a passer-by's shadow crossed yours.)
+    await expect
+      .poll(() => play(kind, pair), { message: kind, timeout: 60_000 })
+      .toBe("one");
   expect(errors).toEqual([]);
 });

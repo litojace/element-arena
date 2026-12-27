@@ -3,9 +3,11 @@ import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { ease, hash } from "../../fx-kits";
+import { aimedAway } from "../../fx-bits/aimed";
 import type { MoveFx } from "../move";
 import { FEET, flour, flouredFan, lump, stretch } from "./dough";
-import { BARREL, flourTrail, grip, mallet } from "./mallet";
+import { BARREL, flourTrail, grip, heldEnd, mallet } from "./mallet";
+import { FLOURED } from "../../floor-marks/looks/settled";
 
 /**
  * Mochi Pound: "Three mallet pounds. The third stuns and knocks back." The
@@ -25,6 +27,8 @@ const RAISED = 1.3,
 const TURNS = 22;
 /** The dough's half width at each pound (px). */
 const DOUGH = [23, 30, 39];
+/** How far out it leaves flour, of that. */
+const DUSTED = 1.35;
 
 /**
  * Which pound of the chain this is, for its size alone. The server's own
@@ -101,6 +105,8 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
     if (!once.landed) {
       once.landed = true;
       fx.shake(110 + 30 * step, 0.003 + 0.001 * step);
+      // Flour knocked out of the dough stays on the floor when that has gone.
+      fx.mark({ look: FLOURED, x: foot.x, y: foot.y, r: half * DUSTED });
     }
     flouredFan(
       fx,
@@ -146,14 +152,12 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         1 - smoothstep(SWEPT * 0.4, SWEPT, t),
       );
     if (wood > 0.5) at?.swings?.();
-    mallet(
-      fx.stand(behind),
-      grip(at, now, angle),
-      head,
-      axis,
-      color,
-      wood * smoothstep(-0.04, 0.01, t),
-    );
+    const hand = grip(at, now),
+      shows = wood * smoothstep(-0.04, 0.01, t);
+    mallet(fx.stand(behind), hand, head, axis, color, shows);
+    // Its barrel is behind who it pounds; its end is in the paw before the
+    // rabbit, but where the blow is aimed away.
+    if (!aimedAway(angle)) heldEnd(fx.solid, hand, head, shows);
     flour(
       fx,
       { x: foot.x, y: foot.y + 2 },

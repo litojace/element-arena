@@ -10,6 +10,8 @@ import {
   type SkinLook,
 } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
+import { isNearEar } from "../../apps/client/src/champion-redesign/near-ear";
+import { WORN_PIECES } from "../../scripts/skins/headwear-measure";
 
 // Owner, 9 Dec: Pyranda's ears, zoomed in while they swayed, had a gap
 // where they met the head, and the ear's bottom had no outline, as if cut.
@@ -97,7 +99,7 @@ async function faults(
   stretch = STRETCH,
 ) {
   return page.evaluate(
-    async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE }) => {
+    async ({ cases, SWAYS, STRETCH, K, FRAME, MEASURE, worn }) => {
       const W = FRAME.w * K,
         H = FRAME.h * K;
       const load = async (svg: string) => {
@@ -139,6 +141,11 @@ async function faults(
               .forEach((el, i) => i !== nth && el.remove());
           return new XMLSerializer().serializeToString(doc);
         };
+        const bareHead = (svg: string) => {
+          const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+          for (const el of [...doc.querySelectorAll(worn)]) el.remove();
+          return new XMLSerializer().serializeToString(doc);
+        };
         for (const l of layers)
           images.set(
             l.part,
@@ -171,6 +178,14 @@ async function faults(
           g.restore();
         };
         const h = canvas((g) => put(g, head, 0, 1));
+        // What a joint is on: the head itself. Between the points of a crown
+        // and the antennae that rise behind them there is sky, and no joint.
+        let skull = h;
+        if (stalks) {
+          images.set("head", await load(bareHead(head.svg)));
+          skull = canvas((g) => put(g, head, 0, 1));
+          images.set("head", await load(head.svg));
+        }
         // The head's middle, for "inside" and "outside".
         let sx = 0,
           sy0 = 0,
@@ -235,7 +250,7 @@ async function faults(
                     outEar = false;
                   for (let s = 1; s <= REACH && !inHead; s++)
                     inHead =
-                      a(h, Math.round(x - ux * s), Math.round(y - uy * s)) >
+                      a(skull, Math.round(x - ux * s), Math.round(y - uy * s)) >
                       200;
                   let hx = 0,
                     hy = 0;
@@ -293,6 +308,7 @@ async function faults(
       K,
       FRAME,
       MEASURE: !!process.env.EAR_JOINT_MEASURE,
+      worn: WORN_PIECES,
     },
   );
 }
@@ -317,15 +333,46 @@ for (const id of TUCKED)
         (s) => ({ skin: s.id }) as SkinLook,
       ),
     ];
-    const cases = looks.flatMap((look) =>
-      DIRS.map((dir) => ({
-        name: `${id} ${look?.skin ?? "own look"} ${dir}`,
-        layers: layers(id, dir, look),
-        stalks: id === "lumoth",
-      })),
-    );
+    const cases = looks
+      .flatMap((look) =>
+        DIRS.map((dir) => ({
+          name: `${id} ${look?.skin ?? "own look"} ${dir}`,
+          layers: layers(id, dir, look),
+          stalks: id === "lumoth",
+        })),
+      )
+      // An ear that comes out of a hat barely sways: looked at below.
+      .filter(({ layers }) => !layers.some(({ svg }) => isNearEar(svg)));
     expect(cases.length).toBeGreaterThan(40);
     expect(await faults(page, cases)).toEqual([]);
+  });
+
+// The near ear over a hat it comes out of (champion-redesign/near-ear.ts) is
+// the one ear cut along the head: LEAD's exception, 25 Dec 2026, to the owner's
+// rule of 9 Dec above. The hat holds it to 0.04 rad (rig-limbs.ts `holdInHat`);
+// its cut root stays on the head's line half as far again. Looked at without
+// the whole ear that stands behind it, which would hide a gap.
+/** Without the ribbon tied over it (Voltkit, Arirang), which stands off the head. */
+const bareEar = (svg: string) =>
+  svg.replace("data-over-ear", 'display="none" data-over-ear');
+const HELD_SWAYS = [-0.06, -0.04, 0, 0.04, 0.06];
+if (!CLASSIC)
+  test("the near ear over a hat keeps its root on the head", async ({
+    page,
+  }) => {
+    test.setTimeout(600_000);
+    await page.setContent("<!doctype html><title>ears</title>");
+    const cases = CHAMPION_SKINS.flatMap((s) =>
+      (["left", "right"] as const).map((dir) => ({
+        name: `${s.id} ${dir}`,
+        layers: layers(s.champion as CharacterId, dir, { skin: s.id })
+          .filter(({ part, svg }) => part === "head" || isNearEar(svg))
+          .map((l) => (l.part === "ears" ? { ...l, svg: bareEar(l.svg) } : l)),
+      })),
+    ).filter(({ layers }) => layers.length > 1);
+    // Thirty-four skins, facing either way.
+    expect(cases).toHaveLength(68);
+    expect(await faults(page, cases, HELD_SWAYS, [1, 1.06])).toEqual([]);
   });
 
 // Every 2.0 champion's ears stand behind its head, so all of them are looked

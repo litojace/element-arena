@@ -35,7 +35,7 @@ function paintsOf(a: Ability, color: number) {
       g,
       {
         ...{ ...owned, x: 500, y: 300, radius: a.radius },
-        remaining: a.duration * (1 - k),
+        ...{ remaining: a.duration * (1 - k), born: 0, until: a.duration },
       } as never,
       k,
       900 * k,

@@ -24,7 +24,6 @@ const COSTUMES: Record<string, readonly CreaturePart[]> = {
   "auralynx-hua-yun": ["flame"],
   "auralynx-rainy-day": ["flame"],
   "lumoth-abyssal-expedition": ["flame"],
-  "lumoth-hon-viet": ["flame"],
   "lumoth-wa-no-kokoro": ["flame", "scarf"],
   "mystowl-abyssal-expedition": ["flame"],
   "mystowl-scholar": ["flame"],

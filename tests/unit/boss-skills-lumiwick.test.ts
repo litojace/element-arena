@@ -16,7 +16,6 @@ import { galeWarning } from "../../apps/client/src/boss-skills/lumiwick/gale";
 import {
   drawRing,
   drawRingStart,
-  wreath,
 } from "../../apps/client/src/boss-skills/lumiwick/ring";
 import {
   drawSealBreak,
@@ -42,6 +41,7 @@ import {
   type Pane,
   pictured,
 } from "./boss-skills-stage";
+import { fireBox } from "./fire-boxes";
 
 const patch = (more: object = {}) => ({
   id: 4,
@@ -78,6 +78,12 @@ const draw = (
   const placed = pictured(low, { boss: "emberwing", flat, raid, ...rest }, go);
   return { flat, placed };
 };
+/** The painted fire it stands up (fire/), and how much of the court it covers. */
+const fireOf = (all: readonly PicturePlace[]) =>
+  all.flatMap((p) => {
+    const box = fireBox(p);
+    return box ? [{ ...p, ...box }] : [];
+  });
 const named = (all: readonly PicturePlace[], name: string) =>
   all.filter((p) => p.frame.startsWith(name));
 /** What flat wax covers about (x, y): how near, how far, and how much paint. */
@@ -185,9 +191,9 @@ describe("wax that burns", () => {
 /** A phone's view of the court, cut off at the bottom. */
 const SCREEN = { x: 0, y: 0, width: 1600, height: 740 };
 describe("the Flame Ring", () => {
-  it("lays hot wax under its crown only, never a bare oval on the floor", () => {
-    const start = (more: { low?: boolean; calm?: boolean }) =>
-      draw(
+  it("starts with its own flames leaping up, and nothing bare on the floor", () => {
+    for (const more of [{}, { low: true }, { calm: true }]) {
+      const start = draw(
         {},
         (s) =>
           drawRingStart(s, {
@@ -197,11 +203,17 @@ describe("the Flame Ring", () => {
           }),
         more,
       );
-    const high = start({});
-    expect(high.flat.ovals).toHaveLength(1);
-    expect(high.placed.length).toBeGreaterThan(8);
-    for (const more of [{ low: true }, { calm: true }])
-      expect(start(more).flat.ovals).toEqual([]);
+      expect(start.flat.ovals).toEqual([]);
+      // No second ring of fire beside the one that hits.
+      expect(fireOf(start.placed)).toEqual([]);
+    }
+    const tallest = (radius: number) =>
+      Math.max(
+        ...fireOf(
+          draw({}, (s) => drawRing(s, { x: 800, y: 450, radius })).placed,
+        ).map((p) => p.y - Math.min(...p.corners.map((c) => c.y))),
+      );
+    expect(tallest(50)).toBeGreaterThan(tallest(260));
   });
   /** What the ring on the floor is painted with, from first to last. */
   const painted = (
@@ -254,11 +266,12 @@ describe("the Flame Ring", () => {
     const view = SCREEN,
       words = 0.13 * view.height,
       tips = (radius: number) =>
-        named(
+        fireOf(
           draw({}, (s) => drawRing(s, { x: 800, y: 450, radius }), { view })
             .placed,
-          "flame",
-        ).map((p) => p.y - p.scaleX! * 1.7 * 58);
+        )
+          .filter((p) => (p.alpha ?? 1) > 0.15)
+          .map((p) => Math.min(...p.corners.map((c) => c.y)));
     for (const radius of [250, 330, 360, 400])
       expect(Math.min(...tips(radius)), `at ${radius}`).toBeGreaterThan(
         words - 7,
@@ -298,15 +311,22 @@ describe("the Flame Ring", () => {
           (s) => drawRing(s, { x: 800, y: 450, radius: 220 }),
           { low, glows },
         ),
-        sizes = named(placed, "flame").map((p) => p.scaleX! * 1.7);
-      return { sizes, glows };
+        fire = fireOf(placed);
+      return {
+        glows,
+        tallest: Math.max(
+          ...fire.map((p) => p.y - Math.min(...p.corners.map((c) => c.y))),
+        ),
+        area: fire.reduce((sum, p) => sum + p.area, 0),
+      };
     };
     const high = flames(false),
       low = flames(true);
-    expect(Math.max(...high.sizes)).toBeGreaterThan(2.6);
-    // Lower at the far side, where they rise across its edge.
-    expect(Math.min(...high.sizes)).toBeGreaterThan(1.1);
-    expect(Math.max(...low.sizes)).toBeLessThan(1.4);
+    // Taller than a fighter where a lick runs round it.
+    expect(high.tallest).toBeGreaterThan(100);
+    expect(low.tallest).toBeLessThan(high.tallest);
+    expect(low.area).toBeGreaterThan(0);
+    expect(low.area).toBeLessThan(high.area * 0.6);
     expect(high.glows.length).toBeGreaterThan(4);
     expect(low.glows).toEqual([]);
   });
@@ -323,28 +343,13 @@ describe("the Flame Ring", () => {
           { low: false },
         ),
         light = glows.reduce((sum, g) => sum + Math.PI * g.r ** 2, 0),
-        cover = named(placed, "flame").reduce(
-          (sum, p) => sum + (p.scaleX! * 1.7) ** 2,
-          0,
-        );
+        cover = fireOf(placed).reduce((sum, p) => sum + p.area, 0);
       expect(light / court, `light at ${radius}`).toBeLessThan(0.13);
-      expect(cover, `flames at ${radius}`).toBeLessThan(150);
+      expect(cover / court, `flames at ${radius}`).toBeLessThan(0.15);
     }
   });
-  it("never leaves a gap in its wreath, and none of its flames jump", () => {
-    draw({}, (s) => {
-      let last: ReturnType<typeof wreath> = [];
-      for (let radius = 30; radius < E.ring.maxRadius; radius += 9) {
-        const now = wreath(s, { x: 800, y: 450, radius }),
-          whole = now.filter((f) => f.size === 1);
-        expect((Math.PI * 2 * radius) / whole.length).toBeLessThan(135);
-        for (const f of last)
-          expect(now.some((n) => Math.abs(n.a - f.a) < 1e-9)).toBe(true);
-        last = now;
-      }
-    });
-  });
 });
+
 describe("what it stands up", () => {
   it("is seen through where a raider stands behind the snuffer or the candle", () => {
     const w = {
@@ -456,7 +461,7 @@ describe("what it stands up", () => {
       }
     },
   );
-  it("breaks the seal with half the pictures at Low, over all of the same circle", () => {
+  it("breaks the seal with a lower fire at Low, over all of the same circle", () => {
     const broken = (low: boolean) => {
       const { placed, flat } = draw(
         {},
@@ -471,14 +476,14 @@ describe("what it stands up", () => {
       );
       expect(covered(flat, 700, 500).to).toBeCloseTo(140, 1);
       return {
-        flames: named(placed, "flame").length,
+        fire: fireOf(placed).reduce((sum, p) => sum + p.area, 0),
         seal: named(placed, "seal")[0].scaleX,
       };
     };
     const low = broken(true),
       high = broken(false);
-    expect(low.flames).toBeGreaterThan(0);
-    expect(low.flames).toBeLessThanOrEqual(high.flames / 2);
+    expect(low.fire).toBeGreaterThan(0);
+    expect(low.fire).toBeLessThan(high.fire * 0.75);
     expect(low.seal).toBeLessThan(high.seal);
   });
   it("shows wax that still burns on top of what a hit left", () => {
@@ -604,14 +609,14 @@ describe("Bound Wicks", () => {
         r: 110,
       });
   });
-  it("throws fire up out of each bowl as it pops, inside its reach, but not on Low or still", () => {
+  it("throws fire up out of each bowl as it pops, inside its reach, lower on Low and still", () => {
     const braziers = [
         { x: 400, y: 300 },
         { x: 0, y: 0 },
         { x: 1000, y: 500 },
       ],
       flames = (more: object, bound = [0, 2]) =>
-        named(
+        fireOf(
           draw(
             { braziers },
             (s) =>
@@ -624,7 +629,6 @@ describe("Bound Wicks", () => {
               }),
             more,
           ).placed,
-          "flame",
         );
     const high = flames({});
     for (const i of [0, 2])
@@ -634,15 +638,14 @@ describe("Bound Wicks", () => {
             Math.hypot(f.x - braziers[i].x, f.y - braziers[i].y) < 110 + 60,
         ).length,
       ).toBeGreaterThan(3);
-    // Three bowls share what two have, give or take a flame.
-    const three = flames({}, [0, 1, 2]);
-    expect(three.length).toBeLessThanOrEqual(high.length + 1);
-    // How much of the screen they take: less than two bowls' own.
-    const cover = (all: typeof high) =>
-      all.reduce((sum, f) => sum + f.scaleX! ** 2, 0);
-    expect(cover(three)).toBeLessThan(cover(high) * 0.9);
-    expect(flames({ low: true })).toEqual([]);
-    expect(flames({ calm: true })).toEqual([]);
+    const cover = (all: typeof high) => all.reduce((sum, f) => sum + f.area, 0);
+    // Three bowls share what two have.
+    expect(cover(flames({}, [0, 1, 2]))).toBeLessThan(cover(high));
+    for (const look of [{ low: true }, { calm: true }]) {
+      const light = cover(flames(look));
+      expect(light).toBeGreaterThan(0);
+      expect(light).toBeLessThan(cover(high) / 2);
+    }
   });
   it("tears no more paper off three bowls than off two", () => {
     const scraps = (bound: number[], low: boolean) => {

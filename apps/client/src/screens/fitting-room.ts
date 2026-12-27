@@ -10,23 +10,15 @@ import {
   rewardBoss,
   type RaidSlot,
 } from "../../../../packages/shared/src/raid";
-import { liftedViewBox, stageLift } from "../fighter-art";
 import { lowGraphics } from "../graphics-quality";
-import { STAGE_FLOOR_Y } from "../ground";
 import { park, screenParked, unpark } from "./fitting-room-parked";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
+import { priceStartAlarm } from "./price-list";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { esc, price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
-import {
-  fitDrop,
-  previewViewBox,
-  SHOP_PREVIEW,
-  stageSideRoom,
-  stageSideZoom,
-} from "../shop-preview-layout";
-import { sceneRoom } from "../skins/collection-fx";
+import { ownScene } from "../skins/own-scene";
 import {
   cartArt,
   cartBill,
@@ -55,6 +47,8 @@ import {
   type ShopSection,
 } from "./fitting-room-view";
 import type { FitPlace } from "./fit-places";
+import { loadWatched, markWatched, pressPlaysOwn } from "./own-scene-mark";
+import { mountFitStage } from "./fit-stage";
 import {
   PETS,
   PET_PLAN_BY_ID,
@@ -79,19 +73,15 @@ import {
 import { createPetFidget } from "./pet-stage-motion";
 import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
 import { createPetStageStill } from "./pet-stage-still";
+import { showHeading } from "./whole-heading";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
+import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
-import {
-  buyFounder,
-  founderState,
-  loadFounder,
-  onFounderChange,
-  restoreFounder,
-  watchFounderPrice,
-  type FounderDeps,
-} from "../iap/founder-purchase";
+import { sellsCoins } from "../iap/coin-tab";
+import { founderState } from "../iap/founder-purchase";
+import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
@@ -119,13 +109,15 @@ const syncPlazaShop = () =>
  * askConfirm(), /api/shop/equip for fighter skins and /api/raids/equip for
  * the shared looks. What the server answers is what the screen shows.
  */
-export interface FittingRoomHooks {
+export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
   data(): Omit<FitData, "low" | "seenDay">;
   /** The player looked at these (tapped, or put on): their NEW marks go.
    * `sure`: theirs, even if not known to be new yet (just bought). */
   looked?(ids: string[], sure?: boolean): void;
-  buy(id: string): Promise<void>;
+  /** Buy at the price the player was shown (coins; a Mythical's shards):
+   * the server refuses when it isn't the price now. */
+  buy(id: string, price: number): Promise<void>;
   equipSkin(
     champion: CharacterId,
     skin: string | null,
@@ -149,8 +141,6 @@ export interface FittingRoomHooks {
   retry(): void;
   /** A toast; `kind` colours it (main.ts toast: "ok" done, "error" failed). */
   notify(message: string, kind?: "ok" | "warn" | "error"): void;
-  /** The Founder pack's purchases (iap/founder-purchase.ts); none in tests. */
-  founder?: FounderDeps;
   onClose?(): void;
 }
 /** Where the Wardrobe opens: on an item you own (`"original"`: the
@@ -222,6 +212,8 @@ const FOCUS_KEYS = [
   "data-fit-uncart",
   "data-fit-buy-all",
   "data-fit-to-wardrobe",
+  "data-fit-coin-packs",
+  "data-coins-buy",
 ];
 
 export function openFittingRoom(
@@ -235,7 +227,8 @@ export function openFittingRoom(
   // Over the Plaza no rail stands beside it: its own Shop | Wardrobe tabs.
   view.places = !!options.host;
   const low = lowGraphics();
-  let seen = seenDay();
+  let seen = seenDay(),
+    watched: ReadonlySet<string> = loadWatched();
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
   // tablet or resizing a window across the line redraws it.
   const compactQuery = matchMedia("(max-height: 500px)");
@@ -246,6 +239,7 @@ export function openFittingRoom(
     ...withLed(hooks.data()),
     low,
     seenDay: seen,
+    watched,
     compact: compactQuery.matches,
   });
   function withLed(d: ReturnType<FittingRoomHooks["data"]>) {
@@ -263,18 +257,11 @@ export function openFittingRoom(
     if (theirs) hooks.looked?.([id]);
   };
   const onCompact = () => render();
-  // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens, and its price while it is
-  // open and the store hasn't given one.
-  const stopFounderRedraw = onFounderChange(() => {
+  // Redrawn at the moment the new prices start, too (price-list.ts).
+  const priceStart = priceStartAlarm(() => render());
+  const store = openShopStore(hooks, () => {
     if (!closed) render();
   });
-  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
-  const stopFounder = () => {
-    stopFounderRedraw();
-    stopFounderPrice?.();
-  };
-  if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
@@ -322,6 +309,8 @@ export function openFittingRoom(
   };
   function render(resetScroll = false) {
     if (closed) return;
+    // Nothing sold any more (signed out): no Coins tab to stand on.
+    if (view.section === "coins" && !sellsCoins()) view.section = "today";
     const key = focusKey();
     const html = fittingRoomMarkup(view, data());
     const next = parse(html);
@@ -384,54 +373,19 @@ export function openFittingRoom(
     frame.dataset.tier = now.dataset.tier;
     old.replaceWith(now.cloneNode(true));
   }
-  /**
-   * Frame the stage light (and the still fighter) on the stage's real size,
-   * as the live rig frames its camera (shop-preview.ts resizeStage): the
-   * markup can only carry the default size, and the light, unlike the still
-   * fighter, stays in view over the rig.
-   */
-  function frameStage() {
-    const host = stageEl()?.querySelector<HTMLElement>(
-      ".shop-live-stage:not(.is-frame)",
-    );
-    if (!host) return;
-    const { width, height } = host.getBoundingClientRect();
-    if (width <= 0 || height <= 0) return;
-    // A phone's band for Entrance and Victory (--fit-drop), as the rig reads it.
-    const band = fitDrop(host);
-    const action = host.dataset.previewAction ?? "idle";
-    // A drawn scene as wide as the stage zooms the camera out (the rig's
-    // own camera: shop-preview.ts sideZoom).
-    let look: { entrance?: string; victory?: string };
-    try {
-      look = JSON.parse(
-        decodeURIComponent(host.dataset.previewLook ?? "%7B%7D"),
-      );
-    } catch {
-      look = {};
-    }
-    const scene = sceneRoom(action, look);
-    const box = previewViewBox(
-      action,
-      Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
-      (band * SHOP_PREVIEW.width) / width,
-      stageSideZoom(
-        stageSideRoom(host, host.closest(".fit-stage")),
-        scene.half,
-      ),
-      scene.top,
-    );
-    host.querySelector(":scope > .stage-light")?.setAttribute("viewBox", box);
-    // The still fighter is raised onto the light's floor, as the rig is.
-    const lift = stageLift(
-      host.dataset.previewChampion as CharacterId,
-      STAGE_FLOOR_Y,
-    );
-    host
-      .querySelectorAll(".shop-preview-fallback > svg")
-      .forEach((svg) => svg.setAttribute("viewBox", liftedViewBox(box, lift)));
-  }
-  const stageSize = new ResizeObserver(() => frameStage());
+  /** The stage's framing, and its scenes that play over the list. */
+  const fitStage = mountFitStage({
+    root,
+    preview: () => preview,
+    rest: () => {
+      view.action = "idle";
+      render();
+    },
+    focusKey,
+  });
+  const playAction = () => {
+    if (view.action !== "idle") fitStage.play();
+  };
   // The Pets tab's pet fidgets now and then (pet-stage-motion.ts).
   const fidget = createPetFidget({
     pet: () =>
@@ -459,13 +413,14 @@ export function openFittingRoom(
   const petRig = createPetStageRig(petStage);
   const petStill = createPetStageStill(petStage);
   function afterRender() {
+    priceStart.watch(data().economy?.newPricesFrom);
     fidget.sync();
     petRig.sync();
     petStill.sync();
     rowEdges.sync(root());
     markSeen();
     syncRail();
-    frameStage();
+    fitStage.frame();
     const stage = stageEl();
     const host = stage.querySelector(".shop-live-stage");
     if (low) return;
@@ -554,7 +509,13 @@ export function openFittingRoom(
       view.tryOn[view.slot] = null;
       if (view.selected && fitItem(view.selected)?.slot === view.slot)
         view.selected = null;
-      view.action = "idle";
+      // What the skin brings of its own plays then: it is shown as it is.
+      const { slot } = view;
+      view.action =
+        (slot === "entrance" || slot === "victory") &&
+        ownScene(slot, stageOutfit(view, data()).skin?.skin)
+          ? slot
+          : "idle";
       return;
     }
     const set = BUNDLE_BY_ID[id];
@@ -708,7 +669,7 @@ export function openFittingRoom(
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
     await work(button, async () => {
-      await hooks.buy(id);
+      await hooks.buy(id, p.pays);
       const name = set
         ? bundleName(set)
         : (item?.name ?? tr("fighters.toast.it"));
@@ -788,7 +749,6 @@ export function openFittingRoom(
     let wear = !!box?.checked;
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
-    const ids = bill.lines.map((l) => l.id);
     await work(button, async () => {
       const bought: string[] = [];
       const list = (names: string[]) =>
@@ -798,12 +758,13 @@ export function openFittingRoom(
               last: names[names.length - 1],
             })
           : names[0];
-      for (const id of ids) {
+      // Each at the price on the bill the player confirmed.
+      for (const { id, price: shown } of bill.lines) {
         // Yours meanwhile (another device): nothing to pay.
         const e = data().economy;
         if (e && !purchase(id, e)) continue;
         try {
-          await hooks.buy(id);
+          await hooks.buy(id, shown);
           bought.push(name(id));
         } catch (error) {
           const why =
@@ -1092,8 +1053,13 @@ export function openFittingRoom(
     if (!t || !root().contains(t) || (t as HTMLButtonElement).disabled) return;
     const d = t.dataset;
     if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
-    let scroll = false;
+    // On its way back from a scene: what is chosen next starts from its place.
+    fitStage.finish();
+    let scroll = false,
+      plays = false,
+      picked = "";
     if (petClick(t)) return;
+    if (d.fitPlace || d.uiMode || d.uiSection) view.coinsFrom = undefined;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
       if (d.fitPlace === fitPlace(view.mode)) return;
@@ -1117,7 +1083,8 @@ export function openFittingRoom(
     else if (d.uiItem) {
       tryOn(d.uiItem);
       looked(d.uiItem);
-      if (view.action !== "idle") preview?.replay();
+      plays = true;
+      if (view.mode === "wardrobe") picked = d.uiItem;
     } else if (d.fitFighter) {
       // A fighter picked in a fighter row is the one you chose (view.fighter);
       // a tile that brings another fighter on only changes the stage.
@@ -1165,15 +1132,16 @@ export function openFittingRoom(
     } else if (d.fitPlay) {
       view.action =
         view.action === d.fitPlay ? "idle" : (d.fitPlay as FitView["action"]);
-      // A Mythical's ultimate is its Stage III effect: show that stage, as
-      // the stage buttons do (Equip saves it if reached; Revert undoes it).
-      if (view.action === "ultimate") {
-        const shown = stageOutfit(view, data()).skin?.skin;
-        if (shown) view.tryOn.champion = shown;
-        view.stage = 3;
+      if (view.action !== "idle") {
+        const { skin, look } = stageOutfit(view, data()),
+          own = pressPlaysOwn(view.action, {
+            skin: skin?.skin,
+            worn: look[view.action],
+          });
+        if (own) watched = markWatched(watched, own);
       }
       render();
-      if (view.action !== "idle") preview?.replay();
+      playAction();
       return;
     } else if (d.fitAwaken) {
       // Choosing a stage tries the shown Mythical on at that stage, so it
@@ -1219,7 +1187,15 @@ export function openFittingRoom(
       return;
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitShardsHelp !== undefined) {
+    else if (d.fitCoinPacks !== undefined) {
+      visitCoins(view, body()?.scrollTop ?? 0);
+      scroll = true;
+    } else if (d.fitCoinsBack !== undefined) {
+      const top = leaveCoins(view);
+      render();
+      body()?.scrollTo({ top });
+      return;
+    } else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
       // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
       const e = data().economy;
@@ -1249,10 +1225,7 @@ export function openFittingRoom(
       hooks.notify(tr("fighters.toast.playing", { name: CHARACTERS[c].name }));
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();
-    else if (d.founderBuy !== undefined && hooks.founder)
-      return void buyFounder(hooks.founder);
-    else if (d.founderRestore !== undefined && hooks.founder)
-      return void restoreFounder(hooks.founder);
+    else if (store.tap(d)) return;
     else if (d.founderPreview)
       return void openItemPreview(
         founderPreview(
@@ -1263,6 +1236,9 @@ export function openFittingRoom(
       );
     else return;
     render(scroll);
+    if (plays) playAction();
+    if (picked)
+      showHeading(body(), q(`[data-ui-item="${CSS.escape(picked)}"]`));
   };
 
   // Hold to compare: the original look while pressed (pointer or key).
@@ -1375,10 +1351,11 @@ export function openFittingRoom(
       openShops--;
       if (options.host) plazaShops--;
       syncPlazaShop();
-      stopFounder();
+      store.stop();
       compactQuery.removeEventListener("change", onCompact);
-      stageSize.disconnect();
+      fitStage.destroy();
       clearInterval(clock);
+      priceStart.stop();
       fidget.stop();
       petRig.stop();
       petStill.stop();
@@ -1425,7 +1402,7 @@ export function openFittingRoom(
   const clock = setInterval(() => render(), 30_000);
   compactQuery.addEventListener("change", onCompact);
   afterRender();
-  stageSize.observe(root());
+  fitStage.watch();
 
   return {
     show(mode, section, focus) {

@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { alongSpine, definitions, dot, group, line, mirrored } from "../kit";
@@ -125,7 +126,11 @@ const wings = (k: Kit, t: Tones, side: string) =>
 
 // ----------------------------------------------------------------------- Head
 const mouth = (t: Tones, x: number) =>
-  dot(x, 109, 3.6, 4.2, t.p.dark) + dot(x, 110.6, 2.2, 2, "#ff7f9f");
+  smiling(
+    dot(x, 109, 3.6, 4.2, t.p.dark) + dot(x, 110.6, 2.2, 2, "#ff7f9f"),
+    [x, 108.4, 6],
+    t.p.dark,
+  );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(
@@ -183,7 +188,7 @@ export const lumothPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -202,6 +207,7 @@ export const lumothPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.lumoth,
           marks: {
             down: bands(100, 13),
@@ -219,6 +225,7 @@ export const lumothPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             tucked: true,
           })),
         tail: "",

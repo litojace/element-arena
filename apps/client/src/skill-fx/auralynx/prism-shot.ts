@@ -116,7 +116,7 @@ const impact: MoveFx["impact"] = (scene, a, x, y, color, shot) => {
       spectrum(
         fx.ground,
         { x, y: y + 16 },
-        a.radius * (2.7 + 1.9 * smoothstep(0, 0.16, t)),
+        a.radius * (1.4 + 0.8 * smoothstep(0, 0.16, t)),
         seed,
         0.95 * fan,
       );

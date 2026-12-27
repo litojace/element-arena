@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   CHARACTERS,
+  OBSTACLES,
   ULT_SLOT,
+  useObstacles,
   type Ability,
   type CharacterId,
   type Zone,
@@ -13,9 +15,17 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
+import { shotOn } from "../../apps/client/src/fx-kits";
+import { HEDGE } from "../../apps/client/src/ultimate-fx/garden-pictures";
+import {
+  HEDGE_FROM,
+  clumpSize,
+  turfOut,
+} from "../../apps/client/src/ultimate-fx/overgrowth";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
+import { landslideRuns } from "../../apps/client/src/ultimate-fx/landslide";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
 import {
@@ -26,7 +36,17 @@ import {
 } from "../../apps/client/src/ultimate-fx/wraith-bow";
 import { deep, fakeScene } from "./ultimate-scene";
 
+const INKY = 0x7b5be0;
 const ultimate = (id: CharacterId) => CHARACTERS[id].skills[ULT_SLOT];
+/** Whether (x, y) is inside a closed outline. */
+const holds = (outline: { x: number; y: number }[], x: number, y: number) =>
+  outline.reduce((inside, p, i) => {
+    const q = outline[(i || outline.length) - 1]!;
+    return p.y > y !== q.y > y &&
+      x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x
+      ? !inside
+      : inside;
+  }, false);
 /** A zone of `ability` as the server makes one, `radius` wide. */
 const zoneOf = (ability: Ability, radius: number, life: number): Zone => ({
   id: 1,
@@ -156,7 +176,8 @@ describe("the raised ultimates draw the true edge", () => {
     expect(figure.length).toBeGreaterThan(20);
     for (const line of figure)
       expect(Math.max(...line.map((p) => p.y))).toBeLessThanOrEqual(
-        slit + 1e-6,
+        // Behind the near lip of the tear, 6.5 in front of its middle.
+        slit + 6.5 + 1e-6,
       );
     // Half way down its hood is lower than it stood.
     const tops = figure.map((line) => Math.min(...line.map((p) => p.y)));
@@ -279,6 +300,56 @@ describe("the raised ultimates draw the true edge", () => {
     expect(moved).toEqual([...moved].sort((p, q) => p - q));
   });
 
+  it("shadopus: no arm's hole lies on the bare floor, from first to last", () => {
+    const ability = ultimate("shadopus"),
+      // The middle: ink that has run all the way out is placed, not redrawn.
+      at = { x: 0, y: 0 };
+    let open = 0,
+      closing = 0;
+    const check = (when: string, drawn: ReturnType<typeof fakeScene>) => {
+      // An arm's hole lies this much wider than deep, and nothing else does.
+      // Under a unit wide there is nothing to see.
+      const holes = drawn.ellipses.filter(
+        ([, , w, h]) => w > 1 && Math.abs(w / h - 2.7 / 1.2) < 1e-6,
+      );
+      for (const [x, y, w, h] of holes) {
+        if (w > 20) open++;
+        else closing++;
+        const rim = Array.from({ length: 12 }, (_, i) => ({
+          x: x + (Math.cos((i / 6) * Math.PI) * w) / 2,
+          y: y + (Math.sin((i / 6) * Math.PI) * h) / 2,
+        }));
+        expect(
+          drawn.outlines.some((ink) => rim.every((p) => holds(ink, p.x, p.y))),
+          `${when}: a hole ${w} wide at ${x}, ${y}`,
+        ).toBe(true);
+      }
+    };
+    for (const angle of [0, 1.57, 2.2, -1.57])
+      for (let k = 0; k <= 1; k += 0.005) {
+        const up = fakeScene({ held: true }),
+          through = fakeScene({ moments: [k] }),
+          when = `aimed ${angle}, ${k.toFixed(3)} through`;
+        const { x, y } = at,
+          aim = [x + Math.cos(angle), y + Math.sin(angle)] as const;
+        drawWindup(up.graphics(), ability, x, y, angle, ...aim, INKY, k, 9);
+        check(`${when} its wind-up`, up);
+        playCast(through.scene, ability, x, y, angle, INKY, false, () => at);
+        check(`${when} its grasp`, through);
+      }
+    // They shrink away with it, not all at once.
+    expect(open).toBeGreaterThan(100);
+    expect(closing).toBeGreaterThan(20);
+  });
+
+  it("mossloth: the turf is out to the hedge before the hedge rises", () => {
+    for (const n of [HEDGE.lush, HEDGE.sparse]) {
+      const foot = 1 - clumpSize(1, n) * 1.05;
+      expect(turfOut(HEDGE_FROM), `${n} clumps`).toBeGreaterThan(foot);
+    }
+    expect(turfOut(1)).toBe(1);
+  });
+
   for (const wide of [190, 250])
     it(`tidefin: both sides of a lane ${2 * wide} wide`, () => {
       const ability = { ...ultimate("tidefin"), radius: wide },
@@ -301,19 +372,56 @@ describe("the raised ultimates draw the true edge", () => {
       expect(sides()).toEqual([400 - wide, 400 + wide]);
     });
 
-  it("pangrove: the blades' reach while they turn, then the burst", () => {
+  it("pangrove: the blades' reach while they turn, and its burst's as it nears", () => {
     const ability = ultimate("pangrove"),
       { scene, widths } = fakeScene(),
       blades = [0, 2, 4].map((angle) => ({ x: 600, y: 400, angle }));
     for (const left of [2.4, 1, 0.05]) {
       widths.length = 0;
       drawLeafStorm(scene, "me", 500, 400, blades, ability, left, false);
-      const reach = ability.radius + ability.cyclone!.blade;
-      expect(Math.max(...widths)).toBeCloseTo(2 * reach, 5);
+      const reach = ability.radius + ability.cyclone!.blade,
+        edges = left < 0.5 ? [reach, ability.explosion!] : [reach];
+      for (const edge of edges)
+        expect(widths).toContainEqual(expect.closeTo(2 * edge, 5));
+      expect(Math.max(...widths)).toBeCloseTo(2 * Math.max(...edges), 5);
     }
     widths.length = 0;
     playImpact(scene, ability, 500, 400, 0x7fd36b, false);
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
+  });
+
+  it("wombolder: its furrow comes to a point where it starts and stops", () => {
+    const { scene, outlines } = fakeScene({ held: true }),
+      ability = ultimate("wombolder"),
+      start = 500,
+      /** How tall a shape stands where it touches the line at `x`. */
+      cutAt = (shape: { x: number; y: number }[], x: number) => {
+        const there = shape.filter((p) => Math.abs(p.x - x) < 0.5);
+        const ys = there.map((p) => p.y);
+        return Math.max(...ys) - Math.min(...ys);
+      };
+    // Nothing in its way.
+    useObstacles([]);
+    onTestFinished(() => useObstacles(OBSTACLES));
+    let furrows = 0;
+    // While it runs, once it has stopped, and while the earth heals.
+    for (const at of [0.2, 0.3, 0.45, 0.6]) {
+      outlines.length = 0;
+      landslideRuns(scene, ability, start, 400, 0, 0x9a7b5a, (_ms, draw) =>
+        draw(at),
+      );
+      for (const shape of outlines) {
+        const xs = shape.map((p) => p.x);
+        if (Math.abs(Math.min(...xs) - start) > 0.5) continue;
+        furrows++;
+        for (const end of [Math.min(...xs), Math.max(...xs)])
+          expect(cutAt(shape, end), `${at} of the way, x ${end}`).toBeLessThan(
+            1,
+          );
+      }
+    }
+    // The torn earth twice, and both banks: rim and soil twice, lit once.
+    expect(furrows).toBe(4 * 12);
   });
 
   it("pyranda: every blast is marked before the first burr falls", () => {
@@ -329,33 +437,53 @@ describe("the raised ultimates draw the true edge", () => {
 });
 
 describe("what is remembered of a zone", () => {
-  it("finishes once, in the first frame it is not drawn", () => {
-    const watches: ((t: { getValue(): number }) => void)[] = [],
+  it("hands over to what it leaves in the first frame without it", () => {
+    const hears = new Map<string, ((time: number) => void)[]>(),
+      tweens: { onStart(): void }[] = [],
+      moving = {
+        processing: false,
+        addCounter: (t: (typeof tweens)[number]) => tweens.push(t),
+      },
       scene = deep({
-        tweens: {
-          addCounter: (c: { onUpdate: (typeof watches)[number] }) =>
-            watches.push(c.onUpdate),
+        tweens: moving,
+        events: {
+          on: (name: string, hear: (time: number) => void, of: unknown) =>
+            hears.set(name, [...(hears.get(name) ?? []), hear.bind(of)]),
+          once: () => undefined,
+          off: () => undefined,
         },
-      }),
-      frame = () => watches.forEach((w) => w({ getValue: () => 0.5 }));
+      });
+    fxFor(scene);
     let begun = 0,
-      gone = 0;
+      now = 0,
+      shown: string[] = [];
     const memory = drawnMemory(
       (z: { id: number }) => String(z.id),
       () => ++begun,
-      () => gone++,
+      () => shotOn(scene)(100, () => shown.push("left")),
     );
-    for (let i = 0; i < 5; i++) {
-      memory.of(scene, { id: 7 });
-      frame();
-    }
-    expect([begun, gone]).toEqual([1, 0]);
-    frame();
-    expect(gone).toBe(1);
-    frame();
-    expect(gone).toBe(1);
+    /** One frame in Phaser's order: the tweens, the scene, what waited. */
+    const frame = (lasts: boolean) => {
+      now += 16;
+      shown = [];
+      const emit = (name: string) => hears.get(name)?.forEach((h) => h(now));
+      emit("preupdate");
+      moving.processing = true;
+      // Not cached: one begun by another starts in this very frame.
+      for (let i = 0; i < tweens.length; i++) tweens[i]!.onStart();
+      moving.processing = false;
+      if (lasts) {
+        memory.of(scene, { id: 7 });
+        shown.push("zone");
+      }
+      emit("postupdate");
+      return shown;
+    };
+    for (let i = 0; i < 5; i++) expect(frame(true)).toEqual(["zone"]);
+    for (let i = 0; i < 3; i++) expect(frame(false)).toEqual(["left"]);
+    expect(begun).toBe(1);
     // The next match counts its zones from the start again.
-    memory.of(scene, { id: 7 });
+    frame(true);
     expect(begun).toBe(2);
   });
 });

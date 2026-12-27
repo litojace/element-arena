@@ -1,0 +1,167 @@
+/* Poster: the prize on a catch's card (plaza/plaza-catch-card.ts). It joins
+   the card a moment after the fish, once the server has paid it: XP and
+   coins a line in their own colour; a Void Shard, the rarest, a violet band
+   across the card with its gem and one glint. Everything fades in and out. */
+:root[data-ui="poster"] .plaza-layer .pz-catch {
+  transition: opacity 0.22s ease-out;
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch.going {
+  opacity: 0;
+}
+/* A new fish sits under its NEW badge, never over the word. */
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .badge {
+  z-index: 1;
+}
+:root[data-ui="poster"] .plaza-layer.fishing .pz-catch-card.new > svg {
+  align-self: end;
+}
+/* The rays come from behind the fish, however tall its prize makes the card. */
+:root[data-ui="poster"] .plaza-layer.fishing .pz-catch-card .rays {
+  top: 54px;
+}
+:root[data-ui="poster"] .plaza-layer.phone.fishing .pz-catch-card .rays {
+  top: 43px;
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 4px;
+  color: var(--paper);
+  font-size: calc(13px * var(--text-scale, 1));
+  line-height: 1.25;
+  animation: pz-prize-in 0.45s ease-out;
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize strong {
+  font-weight: 800;
+}
+/* (The card's own svg is the fish, 80 px and swaying.) */
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+  animation: none;
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize[data-kind="coins"] {
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize[data-kind="xp"] {
+  color: var(--tx-time);
+}
+/* On a phone a shard's card comes down over the pond's side buttons: they
+   step aside while it shows (they still take a tap). */
+:root[data-ui="poster"] .plaza-layer.phone .pz-fish-side {
+  transition: opacity 0.22s ease-out;
+}
+:root[data-ui="poster"]
+  .plaza-layer.phone
+  .pz-catch[data-prize="shard"]:not(.going)
+  ~ .pz-fishhud
+  .pz-fish-side {
+  opacity: 0;
+}
+@keyframes pz-prize-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .prize[data-kind="shard"] {
+  position: relative;
+  /* The card's full width, under the fish and its words. */
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  justify-content: center;
+  gap: 0.7em;
+  margin: 8px 0 0;
+  padding: 8px 14px 5px;
+  isolation: isolate;
+  font-size: calc(15px * var(--text-scale, 1));
+}
+/* The violet, out to the card's own edges (the card cuts it). */
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -30px -20px;
+  background: linear-gradient(180deg, var(--shard), var(--shard-deep));
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]
+  > span {
+  display: grid;
+  text-align: left;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]
+  small {
+  color: var(--paper);
+  font-size: 0.8em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]
+  .ui-shard {
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0 0.3em;
+}
+:root[data-ui="poster"]
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto -20px 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.4),
+    transparent
+  );
+  opacity: 0;
+  animation: pz-prize-glint 1.3s 0.4s ease-in-out;
+}
+@keyframes pz-prize-glint {
+  from {
+    opacity: 0;
+    transform: translateX(-100%) skewX(-10deg);
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(260%) skewX(-10deg);
+  }
+}
+/* Less motion: it fades in where it is, and the glint stays away. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .plaza-layer
+  .pz-catch-card
+  .prize {
+  animation-name: pz-prize-fade;
+}
+@keyframes pz-prize-fade {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .plaza-layer
+  .pz-catch-card
+  .prize[data-kind="shard"]::after {
+  content: none;
+}

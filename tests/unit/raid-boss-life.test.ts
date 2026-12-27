@@ -89,6 +89,21 @@ describe("cosmetic boss clock", () => {
     state.phase = "playing";
     expect(life.sample(state, boss, 30.02, false).time).toBeCloseTo(0.06);
   });
+  it("rocks at each hit, settles in a quarter second and starts a new run unhurt", () => {
+    const { state, boss } = setup();
+    const life = new BossLife();
+    let clock = 0;
+    const hurt = () => life.sample(state, boss, (clock += 0.04), false).hurt;
+    expect(hurt()).toBe(0);
+    boss.hp -= 5;
+    expect(hurt()).toBe(1);
+    expect(hurt()).toBeCloseTo(1 - 0.04 / 0.24);
+    for (let i = 0; i < 6; i++) hurt();
+    expect(hurt()).toBe(0);
+    boss.hp -= 5;
+    state.raid!.seed++;
+    expect(hurt()).toBe(0);
+  });
   it("uses only the relevant live telegraph and preserves the snapshot", () => {
     const { state, boss } = setup("storm-twins");
     state.time = 0.75;

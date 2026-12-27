@@ -2,6 +2,12 @@ import type Phaser from "phaser";
 import type { Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
+import {
+  alongLegs,
+  headingAt,
+  onward,
+  type DashLeg,
+} from "../../battle/dash-path";
 import { chargeRun, startCharge, stopCharge } from "../../fx-bits/charges";
 import { dust, rocks } from "../../fx-bits/earth";
 import { RUN_LATE } from "../../fx-bits/run";
@@ -10,7 +16,7 @@ import { roughStone, type StoneTones } from "../../fx-bits/stone";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { clamp01, pop } from "../../skins/fx-timing";
-import { SQ, onRing, type Pt } from "../../ultimate-fx/solids";
+import { SQ, onRing } from "../../ultimate-fx/solids";
 import { drawnByImpact, type MoveFx } from "../move";
 
 /**
@@ -21,35 +27,46 @@ import { drawnByImpact, type MoveFx } from "../move";
 const FEET = WORLD_ART.fighterFeet;
 /** A heap of the ridge every so many pixels. */
 const STEP = 19;
+/** How far to each side of a corner the ridge turns in. */
+const TURNS = 28;
 /** A stretch of the ridge lies this long before it has slumped (seconds). */
 const LIES = 0.75;
 /** The bank thrown up by the hit lasts this long (ms). */
 const BANK = 480;
 
+/** The floor `gone` px along its way, and the way it goes there. */
+function floorAt(legs: readonly DashLeg[], gone: number) {
+  const { x, y } = alongLegs(legs, gone) ?? legs[0].from,
+    angle = headingAt(legs, gone, TURNS);
+  return {
+    x,
+    y: y + FEET - 5,
+    angle,
+    cos: Math.cos(angle),
+    sin: Math.sin(angle),
+  };
+}
+
 /** The ridge up to `head`: each heap as old as the time since it was made. */
 function ridge(
   fx: Fx,
-  from: Pt,
-  angle: number,
+  legs: readonly DashLeg[],
   made: number[],
   now: number,
   tones: StoneTones,
   turf: number,
 ) {
-  const cos = Math.cos(angle),
-    sin = Math.sin(angle),
-    order = made.map((_, i) => i);
+  const order = made.map((_, i) => i);
   // The further back first, so each leans on the one behind it.
-  if (sin < 0) order.reverse();
+  if (alongLegs(legs, Infinity)!.y < legs[0].from.y) order.reverse();
   for (const i of order) {
     const age = now - made[i],
       left = 1 - smoothstep(0.5, 1, age / LIES);
     if (left <= 0) continue;
-    const side = (hash(i * 3) - 0.5) * 9,
-      p = {
-        x: from.x + cos * i * STEP - sin * side,
-        y: from.y + sin * i * STEP + cos * side * SQ,
-      },
+    const from = floorAt(legs, i * STEP),
+      { cos, sin } = from,
+      side = (hash(i * 3) - 0.5) * 9,
+      p = { x: from.x - sin * side, y: from.y + cos * side * SQ },
       up = fx.reduced ? 1 : pop(clamp01(age / 0.07)),
       h = (9 + 5 * hash(i * 7)) * Math.min(1, 0.4 + i * 0.25) * up;
     heap(
@@ -99,43 +116,44 @@ function burrow(
   const fx = fxFor(scene),
     tones = soilOf(color),
     turf = turfOf(color),
-    cos = Math.cos(angle),
-    sin = Math.sin(angle),
     charge = startCharge(scene, a, x, y, angle),
     run = chargeRun(charge, a, follow),
+    // The earth it pushes goes on a little ahead of it.
+    way = onward(charge.legs, 14),
     lasts = a.range / Math.max(1, a.speed) + RUN_LATE + LIES,
-    from = { x, y: y + FEET - 5 },
+    from = floorAt(way, 0),
     made: number[] = [],
     back = { angle: angle + Math.PI, spread: 0.8 };
-  rocks(fx, x, y, 7, [100, 240], [120, 280], { ...back, size: [2.2, 4.5] });
-  dust(fx, x, y, 4, [60, 170], { ...back, size: [9, 15] });
+  // Thrown from the floor it goes into, not from its middle.
+  rocks(fx, from.x, from.y, 7, [100, 240], [120, 280], {
+    ...back,
+    size: [2.2, 4.5],
+  });
+  dust(fx, from.x, from.y, 4, [60, 170], { ...back, size: [9, 15] });
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       { head, after } = run(t);
     while (made.length * STEP <= head - 12) made.push(t);
-    ridge(fx, from, angle, made, t, tones, turf);
+    ridge(fx, way, made, t, tones, turf);
     if (after > 0 || fx.reduced) return;
-    // The earth it pushes, breaking up round its front.
-    const nose = {
-      x: from.x + cos * (head + 14),
-      y: from.y + sin * (head + 14),
-    };
+    // Breaking up round its front.
+    const nose = floorAt(way, head + 14);
     for (const [i, turn] of [-0.9, 0.9, 0].entries()) {
-      const p = onRing(nose.x, nose.y, 14, angle + turn);
+      const p = onRing(nose.x, nose.y, 14, nose.angle + turn);
       heap(
         fx.stand(p.y),
         p,
         30,
         13 + 3 * Math.sin(t * 60 + i * 2),
-        cos * 7,
+        nose.cos * 7,
         i * 9,
         1,
         tones,
       );
     }
     fx.trail(`br${charge.born}`, 0.04, () =>
-      rocks(fx, nose.x, nose.y - FEET, 1, [50, 150], [110, 240], {
-        ...back,
+      rocks(fx, nose.x, nose.y, 1, [50, 150], [110, 240], {
+        angle: nose.angle + Math.PI,
         spread: 1.3,
         size: [2, 3.6],
       }),
@@ -163,7 +181,7 @@ function bank(
       up: 20 + 26 * hash(i * 7),
       r: 3.4 + 3.6 * hash(i * 9),
     }));
-  rocks(fx, x, y, 8, [110, 280], [130, 320], { size: [2.4, 5] });
+  rocks(fx, x, foot, 8, [110, 280], [130, 320], { size: [2.4, 5] });
   dust(fx, x, foot - 6, 6, [90, 200], { size: [11, 18] });
   fx.shake(150, 0.005);
   shot(fx.reduced ? 260 : BANK, (k) => {

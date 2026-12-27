@@ -1,6 +1,7 @@
 import type { Redesign } from "../registry";
 import {
   castHandsOf,
+  freePawOf,
   seatsOf,
   shouldersOf,
   wristsOf,
@@ -31,6 +32,7 @@ export const ownArms = (
     },
   }),
   armSeat: seatsOf(rest),
+  freePaw: freePawOf(rest),
   wrists: wristsOf(rest),
   shoulders: shouldersOf(rest),
   castHand: castHandsOf(rest),

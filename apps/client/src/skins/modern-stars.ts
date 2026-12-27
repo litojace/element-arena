@@ -274,7 +274,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
       const c = cx(k);
       k.put("body", torso(k, "#ff9ac0", swirl(c, k.T + 16)));
     }
-    onPole(k, (x, y) => `<ellipse cx="${x}" cy="${y + 14}" rx="9" ry="11" fill="#c8823a" stroke="${k.ink}" stroke-width="0.8"/>` + k.circle(x, y + 12, 3, "#3a2a1c") + k.rect(x - 1.6, y - 10, 3.2, 18, 1, "#5a3a22"));
+    onPole(k, (x, y) => `<ellipse cx="${x}" cy="${y + 14}" rx="9" ry="11" fill="#c8823a" stroke="${k.ink}" stroke-width="0.8"/>` + k.circle(x, y + 12, 3, "#3a2a1c") + k.rect(x - 1.6, y - 10, 3.2, 18, 1, "#5a3a22"), "#ff6fae");
     const x = k.hx + k.side * 2,
       y = k.ht + 16;
     const bloom = (bx: number, by: number, c: string, i: number) => k.lume("twinkle", Array.from({ length: 5 }, (_, j) => {

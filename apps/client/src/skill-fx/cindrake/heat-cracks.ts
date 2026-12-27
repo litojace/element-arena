@@ -5,14 +5,10 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type G } from "../../fx-kits";
 import { PLATE, platesNear, type Plate } from "../../fx-bits/broken-floor";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, type Pt } from "../../ultimate-fx/solids";
+import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 
@@ -52,7 +48,7 @@ function walked(path: Been[], z: Zone, now: number) {
 }
 
 /** How far `p` is from `at` over the floor. */
-const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, (p.y - at.y) / SQ);
+const out = (p: Pt, at: Pt) => Math.hypot(p.x - at.x, p.y - at.y);
 /** How many steps a gap is drawn in: it is cut at the edge by leaving out
  * those past it, so it never bends as the edge goes by. */
 const STEPS = 10;
@@ -234,9 +230,15 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
       (26 + 18 * hash(i * 3 + turn)) * tall,
       fx.reduced ? i : beat * 12 + i * 2,
       alpha,
-      { tones },
+      { tones, seed: i },
     );
 }
+
+/** The whole area, a shade warmer while it burns. */
+const tint = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
+  fx.floorSolid
+    .fillStyle(tones.deep, alpha)
+    .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2, 56);
 
 const edge = (fx: Fx, z: Zone, tones: FireTones, alpha: number) =>
   floorEdge(
@@ -255,7 +257,7 @@ const splitFloors = drawnMemory<Zone, Split>(
   (scene, z, split) =>
     shotOn(scene)(SETTLES, (k) => {
       const fx = fxFor(scene),
-        tones = fireTones(z.color),
+        tones = fireTones(z.color, "molten"),
         heat = edgeLeft((k * SETTLES) / 1000);
       leftBehind(fx, split, z.radius, tones);
       cracks(
@@ -266,6 +268,8 @@ const splitFloors = drawnMemory<Zone, Split>(
         { open: 1 - smoothstep(0.1, 1, k), heat },
         tones,
       );
+      tint(fx, z, tones, 0.13 * heat);
+      fx.glow(z.x, z.y, z.radius * 0.7, tones.body, 0.22 * heat, true);
       edge(fx, z, tones, heat);
     }),
 );
@@ -273,7 +277,7 @@ const splitFloors = drawnMemory<Zone, Split>(
 function burning(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
     a = z.ability,
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "molten"),
     every = a.tickInterval ?? 0.4,
     age = progress * (a.duration || 2.5),
     since = age - (a.tickDelay ?? 0.2),
@@ -285,9 +289,7 @@ function burning(g: G, z: Zone, progress: number) {
   walked(split.path, z, fx.time);
   leftBehind(fx, split, z.radius, tones);
   fx.essential(() => {
-    fx.floorSolid
-      .fillStyle(tones.deep, 0.13 + 0.08 * swell)
-      .fillEllipse(z.x, z.y, z.radius * 2, z.radius * 2 * SQ, 56);
+    tint(fx, z, tones, 0.13 + 0.08 * swell);
     cracks(
       fx,
       split.here,
@@ -325,5 +327,5 @@ const splits = (scene: Phaser.Scene, _a: unknown, x: number, y: number) => {
 export const heatCracks: MoveFx = {
   cast: splits,
   zone: burning,
-  hit: scorched(2),
+  hit: scorched(2, "molten"),
 };

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {
+  keepLow,
   meetRestingPaw,
   RAISED_AT,
   reachLimbs,
+  settleTail,
   sewOn,
   swingLimbs,
   strikeOutOf,
@@ -51,6 +53,23 @@ describe("a redesigned champion's raised arms", () => {
       reachLimbs(design, held, "down", DOWN, { ...BOTH, still: "armR" }).armR,
     ).toBe(false);
     expect(held.armR).toEqual({ x: 0, rotation: -1.2, scaleY: 1 });
+  });
+
+  it("keep low what holds something up, whatever the pose asks", () => {
+    // Side on, a strike would lift it in front of the face: it keeps lower.
+    for (const [dir, most] of [
+      ["down", 0.25],
+      ["up", 0.25],
+      ["left", 0.11],
+      ["right", 0.11],
+    ] as const)
+      for (const asked of [-2.45, -1.2, 1.2, 2.45]) {
+        const arm = { rotation: asked };
+        keepLow(arm, dir);
+        const turn = `${dir}, asked for ${asked}`;
+        expect(Math.abs(arm.rotation), turn).toBeLessThan(most);
+        expect(Math.sign(arm.rotation), turn).toBe(Math.sign(asked));
+      }
   });
 
   it("keep the resting drawing, at its own length, where a skin wears something", () => {
@@ -227,5 +246,37 @@ describe("a costume's pieces on the swinging scarf layer", () => {
     const cape = { rotation: 0.02 };
     sewOn(cape);
     expect(cape.rotation).toBeCloseTo(0.02, 2);
+  });
+});
+
+/**
+ * Facing left and from the front a tail stands up on the viewer's right: it
+ * goes down toward the floor by turning clockwise. Facing right and from
+ * behind it is on the other side, and turns the other way.
+ */
+describe("a redesigned champion's tail", () => {
+  const LOW = { tailDrop: 0.07 } as Redesign,
+    TUCKED = { tailDrop: 0.07, tailLift: 0.065 } as Redesign;
+  const settled = (
+    tail: Redesign,
+    asked: number,
+    dir: "down" | "left" | "right" | "up",
+  ) => {
+    const image = { rotation: asked };
+    settleTail(tail, image, dir);
+    return image.rotation;
+  };
+
+  // The film of a match, 26 Dec: Duskveil's lantern hit the floor on every
+  // run to the right, and never on one to the left.
+  it.each([
+    ["down", 1],
+    ["left", 1],
+    ["right", -1],
+    ["up", -1],
+  ] as const)("goes down only as far as the floor, seen %s", (dir, down) => {
+    expect(Math.abs(settled(LOW, 0.55 * down, dir))).toBeLessThan(0.0701);
+    expect(settled(LOW, -0.4 * down, dir)).toBe(-0.4 * down);
+    expect(Math.abs(settled(TUCKED, -0.4 * down, dir))).toBeLessThan(0.0651);
   });
 });

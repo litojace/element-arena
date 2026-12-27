@@ -126,8 +126,18 @@ const SIDE: Cuts = {
     light: [0, 118, 0, 164],
   },
 };
-/** On a raised arm (raised-arm.ts): from the shoulder at (0, 0) to the wrist. */
-const LIFTED: Pick<SleeveCut, "ends"> = {
+/**
+ * On a raised arm (raised-arm.ts): from the shoulder at (0, 0) to the wrist. In
+ * profile the shoulder lies on the garment's front, a vest's of another cloth
+ * too, so its seam goes all the way round it.
+ */
+export const RAISED_ARMHOLE = {
+  sewn: "M10.7 5Q11.6 -4 4.6 -8.2Q0 -10.4 -4.6 -8.2Q-11.6 -4 -10.7 5",
+  /** Round the arm itself, out of a garment with no sleeve. */
+  bare: "M8.6 5Q9.8 -3 4 -7Q0 -9 -4 -7Q-9.8 -3 -8.6 5",
+};
+const LIFTED: Pick<SleeveCut, "armhole" | "ends"> = {
+  armhole: RAISED_ARMHOLE.sewn,
   ends: [1, -1].map((way) =>
     (
       [
@@ -144,7 +154,7 @@ const RAISED: Cuts = {
   fitted: {
     ...LIFTED,
     cloth:
-      "M4.6 -8.2Q11.6 -4 10.6 5.6Q10 11 10.4 15H-10.4Q-10 11 -10.6 5.6Q-11.6 -4 -4.6 -8.2Z",
+      "M4.6 -8.2Q11.6 -4 10.6 5.6Q10 11 10.4 15H-10.4Q-10 11 -10.6 5.6Q-11.6 -4 -4.6 -8.2Q0 -10.4 4.6 -8.2Z",
     edge: "M10.7 5Q10 11 10.4 15H-10.4Q-10 11 -10.7 5",
     cuff: "M-11.2 11.4Q0 14 11.2 11.4Q12.6 14 11.6 16.8Q0 19.6 -11.6 16.8Q-12.6 14 -11.2 11.4Z",
     folds: "M8.6 6.4q-4 .4 -6 2.6",
@@ -153,7 +163,7 @@ const RAISED: Cuts = {
   wide: {
     ...LIFTED,
     cloth:
-      "M4.6 -8.2Q11.6 -4 12 4Q12.6 10 15.6 16Q0 20 -13 15.6Q-10.8 11 -10.8 5.6Q-11.6 -4 -4.6 -8.2Z",
+      "M4.6 -8.2Q11.6 -4 12 4Q12.6 10 15.6 16Q0 20 -13 15.6Q-10.8 11 -10.8 5.6Q-11.6 -4 -4.6 -8.2Q0 -10.4 4.6 -8.2Z",
     edge: "M10.7 5Q12.6 10 15.6 16Q0 20 -13 15.6Q-10.8 11 -10.7 5",
     cuff: "M-12 11.6Q0 15.6 13.6 12Q16.4 14.6 16.8 17Q0 21.6 -14 16.8Q-13.8 13.6 -12 11.6Z",
     folds: "M8 3q1 4 2.4 7.4M3 5q.4 3 1 6",
@@ -165,7 +175,10 @@ const RAISED: Cuts = {
 const across = ([x1, y1, x2, y2]: SleeveCut["light"]): SleeveCut["light"] =>
   x1 === x2 ? [x1, y1, x2, y2] : [200 - x1, y1, 200 - x2, y2];
 /** How wide the seam at an armhole is: a stitch, never an outline. */
-const SEAM = 1.1;
+export const SEAM = 1.1;
+/** The seam where a limb comes out of a garment of this cloth. */
+export const stitched = (front: string, armhole: string, width = SEAM) =>
+  line(armhole, mixHex(front, "#000000", 0.28), width);
 /** And piping along its edge, under the outline. */
 const PIPING = 5.4;
 /** One sleeve, or the same for the other arm. */
@@ -191,9 +204,7 @@ export function sewn(
         [1, mixHex(cloth, "#000000", 0.14)],
       ]),
       // Clipped to the cloth: half of each shows, inside the outline.
-      (seam && armhole
-        ? line(turn(armhole), mixHex(front, "#000000", 0.28), SEAM * 2)
-        : "") +
+      (seam && armhole ? stitched(front, turn(armhole), SEAM * 2) : "") +
         (piping
           ? line(turn(edge), piping, PIPING) + flat(thinning(PIPING), piping)
           : ""),

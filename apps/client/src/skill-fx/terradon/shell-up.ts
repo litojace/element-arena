@@ -12,7 +12,7 @@ import type { MoveFx } from "../move";
 import { stoneHit } from "../stone-hit";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, leaf, type Pt } from "../../ultimate-fx/solids";
+import { footShade, leaf, type Pt } from "../../ultimate-fx/solids";
 
 /**
  * Shell Up: Terradon pulls into its shell (the rig) and thick stone scutes
@@ -259,9 +259,9 @@ function burstOpen(
     for (const s of SCUTES) {
       // Its far edge comes to rest on the edge of what the burst reaches.
       const d = 30 + (r - 46) * ease(fly),
-        at = { x: x + Math.cos(s.a) * d, y: y + 6 + Math.sin(s.a) * d * SQ },
+        at = { x: x + Math.cos(s.a) * d, y: y + 6 + Math.sin(s.a) * d },
         ux = Math.cos(s.a),
-        uy = Math.sin(s.a) * SQ;
+        uy = Math.sin(s.a);
       // It lands and slides on: pale dust combed out behind it.
       const from = 0.5 + 0.16 * hash(s.a);
       if (d > r * from)
@@ -270,7 +270,7 @@ function burstOpen(
             fx.floorSolid,
             {
               x: at.x - Math.sin(s.a) * side,
-              y: at.y + 4 + Math.cos(s.a) * side * SQ,
+              y: at.y + 4 + Math.cos(s.a) * side,
             },
             {
               x:
@@ -281,7 +281,7 @@ function burstOpen(
                 y +
                 10 +
                 uy * r * (from + 0.012 * Math.abs(side)) +
-                Math.cos(s.a) * side * SQ,
+                Math.cos(s.a) * side,
             },
             2.4,
             tones.pale,

@@ -9,6 +9,7 @@ import {
   openRaidHall,
   leaveRaids,
 } from "./helpers";
+import { detailsText, expectResultsFit } from "./results-read";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The checkpoint after a zone's elite: the Spire page marks floor 6 as the
@@ -278,14 +279,11 @@ for (const s of SIZES)
       // The climb falls: the next one starts at floor 6 again.
       await page.evaluate(() => (window as any).__spireArena.forfeit("me"));
       await step(page);
-      await expect(page.locator(".rc-card.is-results")).toBeVisible();
-      await expect(page.locator(".rc-card.is-results .rc-meta")).toHaveText(
-        "A new climb from floor 6 · 5 blessings to pick first",
-      );
-      await expect(
-        page.locator(".rc-card.is-results .rc-stat", { hasText: "Checkpoint" }),
-      ).toContainText("6");
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "The Echoes held floor 6", s.inset, s.phone);
+      // Where the next one starts stands by the button.
+      await expect(page.locator(".rx-go small")).toHaveText("From floor 6");
+      const more = await detailsText(page);
+      expect(more).toMatch(/Checkpoint\s*6/i);
       await snap(page, info, `spire-checkpoint-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {

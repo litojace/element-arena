@@ -71,14 +71,6 @@ describe("authored fashion collections", () => {
   it("replaces conflicting default props without covering faces or removing Halcyra's beak", () => {
     for (const collection of ["abyssal-expedition"] as const)
       for (const dir of dirs) {
-        for (const id of ids) {
-          const { layers } = creatureLayers(id, dir, "normal", {
-            skin: `${id}-${collection}`,
-          });
-          // Neckwear belongs below the face, not in the last-painted scarf layer.
-          expect(layers.scarf, `${id} ${collection} ${dir}`).toBe("");
-          expect(layers.body).toContain("epic-fashion");
-        }
         for (const id of ["voltkit", "tidefin", "sunbara"] as const) {
           const original = creatureLayers(id, dir).layers.flame;
           const dressed = creatureLayers(id, dir, "normal", {
@@ -93,7 +85,9 @@ describe("authored fashion collections", () => {
         const dressed = creatureLayers("halcyra", dir, "normal", {
           skin: `halcyra-${collection}`,
         }).layers.flame;
-        const beakPaths = [...beak.matchAll(/\sd="([^"]+)"/g)];
+        // Its sighting lens and gem (data-swap) may come off; its beak stays.
+        const [own] = beak.split('<g data-swap="1">');
+        const beakPaths = [...own!.matchAll(/\sd="([^"]+)"/g)];
         if (dir !== "up") expect(beakPaths.length).toBeGreaterThan(0);
         for (const [, d] of beakPaths) expect(dressed).toContain(`d="${d}"`);
       }

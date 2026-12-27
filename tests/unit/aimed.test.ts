@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CHARACTERS, type Ability, type CharacterId } from "@arena/shared";
 import { fighterDepth } from "../../apps/client/src/battle/scene-draw";
 import { aimedLayer, shotLayer } from "../../apps/client/src/fx-bits/aimed";
@@ -87,6 +87,13 @@ const moves = OURS.flatMap((id) => {
   return [basic, ...skills].map((a) => [a.id, a] as const);
 });
 
+/** What leaves the crown of the head or the tail: nearest from behind. */
+const FROM_NEAR_SIDE = [
+  ...["kindle", "yuzu-toss", "warm-spring"],
+  ...["ember-lob", "chestnut-mortar", "hot-coals"],
+];
+const fromFarSide = moves.filter(([id]) => !FROM_NEAR_SIDE.includes(id));
+
 describe("a move aimed away from the camera", () => {
   const over = (fx: Fx, layer: G) => layer === fx.solid;
 
@@ -123,6 +130,30 @@ describe("a move aimed away from the camera", () => {
       skillFxKit.projectile[id]?.(fx.solid, shot(ability, flown, UP), 5000);
     expect(onHead(drawn)).toEqual([]);
   });
+
+  it.each(fromFarSide)(
+    "%s lights nothing over it as it leaves",
+    (id, ability) => {
+      const { scene, fx, at } = battle(),
+        glow = vi.spyOn(fx, "glow");
+      skillFxKit.cast[id]?.(
+        scene,
+        ability,
+        ME.x,
+        ME.y,
+        UP,
+        0x88aaff,
+        (_ms, draw) => [0.1, 0.25, 0.5].forEach(draw),
+        at,
+      );
+      // On the floor a glow lies under every fighter.
+      const lit = glow.mock.calls
+        .filter(([, , , , , onFloor]) => !onFloor)
+        .map(([x, y, radius]) => ({ x, y, radius }))
+        .filter((l) => Math.hypot(l.x - ME.x, l.y - (ME.y - 12)) < l.radius);
+      expect(lit).toEqual([]);
+    },
+  );
 });
 
 describe("Gill Siphon toward the camera", () => {

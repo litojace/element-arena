@@ -10,7 +10,8 @@ import type { SkinArt } from "./skin-art";
  * The Astral Court's mantle lies on the shoulders, so an arm that hangs comes
  * out from under its scalloped hem. The arm is painted after the garment: what
  * of it lies on the mantle is left off, not what it holds beside it. From
- * behind the mantle is painted last, and a raised arm goes over it.
+ * behind the mantle is painted last, and a raised arm goes over it. So does a
+ * fin: the cut turns with the arm, and would be a bite out of its wide fan.
  */
 export function underMantle(
   id: CharacterId,
@@ -20,7 +21,8 @@ export function underMantle(
   prefix: string,
 ) {
   const worn = art.accessories?.includes("fashion-astral-court");
-  if (dir === "up" || !worn || !redesignOf(id)) return;
+  const design = redesignOf(id);
+  if (dir === "up" || !worn || !design || design.finArms) return;
   const box = cutBox(fashionCut(id, dir, "astral-court")),
     { path } = mantleShape(box, dir),
     clip = `${prefix}-under-mantle`;

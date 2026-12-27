@@ -1,0 +1,139 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { FIGHTER_IDS } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  creatureLayers,
+  frontPartOrder,
+  skinPieceLayer,
+} from "../../apps/client/src/creature-design";
+import { drape } from "../../apps/client/src/skins/drape";
+import { UNDER } from "../../apps/client/src/skins/rare-fashion";
+import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
+
+drawClassic();
+const CARRIED = [
+  ["halcyra", "nova-vanguard", "vane"],
+  ["lumoth", "nova-vanguard", "lamp"],
+  ["mystowl", "nova-vanguard", "projector"],
+] as const;
+type Champion = (typeof CARRIED)[number][0];
+/** Where a champion stands. */
+const FLOOR = 172;
+/** What a skin carries (`slungProp`). */
+const CARRIED_THING = /data-prop="([^"]+)"/g;
+/** Worn in front on a strap, over the body, where it is played. */
+const PLAYED_IN_FRONT = [
+  "coilemur-hon-viet: dan-bau",
+  "cindrake-wa-no-kokoro: drum",
+  "auralynx-alma-mexicana: vihuela",
+  "mossloth-stars-stripes: guitar",
+  "voltkit-starlight-idol: electric-guitar",
+  "coilemur-starlight-idol: keytar",
+  "pangrove-starlight-idol: ukulele",
+  "pangrove-neon-campus: drum",
+  // The front of the machine it is: a bulldozer's blade, a road roller's drum.
+  "wombolder-bulldozer: blade",
+  "pangrove-scaleroller: drum",
+];
+const VIEWS = ["down", "left", "up"] as const;
+afterEach(() => FIGHTER_IDS.forEach((id) => useRedesign(id, null)));
+
+const drawn = (id: Champion, collection: string, dir: (typeof VIEWS)[number]) =>
+  Object.values(
+    creatureLayers(id, dir, "normal", { skin: `${id}-${collection}` }).layers,
+  ).join("");
+const ties = (svg: string) => (svg.match(/data-(loop|strap)=/g) ?? []).length;
+
+describe("what a costume carries on its back or at its hip", () => {
+  drawOlder(
+    "halcyra-nova-vanguard",
+    "lumoth-nova-vanguard",
+    "mystowl-nova-vanguard",
+    "pangrove-lantern-night",
+  );
+
+  it.each(CARRIED)("%s %s: the %s is tied on", (id, collection) => {
+    useRedesign(id, POLISHED[id]!);
+    expect(ties(drawn(id, collection, "up"))).toBeGreaterThan(0);
+  });
+
+  it.each(CARRIED)("%s %s: version 1 keeps its drawing", (id, collection) => {
+    for (const dir of VIEWS)
+      expect(ties(drawn(id, collection, dir)), dir).toBe(0);
+  });
+
+  it("keeps Mystowl's projector above its feet in every view", () => {
+    useRedesign("mystowl", POLISHED.mystowl!);
+    for (const dir of VIEWS) {
+      const svg = drawn("mystowl", "nova-vanguard", dir),
+        [, y, height] = / y="([\d.]+)"[^>]*height="([\d.]+)"[^>]*fill="#b8862a"/
+          .exec(svg)!
+          .map(Number);
+      expect(y + height, dir).toBeLessThan(FLOOR);
+    }
+  });
+
+  // Account 2, 25 Dec: a wave lifted the wing and left them in the air.
+  it("draws Mystowl's star map and projector on the wing that carries them", () => {
+    useRedesign("mystowl", POLISHED.mystowl!);
+    for (const dir of [...VIEWS, "right"] as const) {
+      const { layers } = creatureLayers("mystowl", dir, "normal", {
+        skin: "mystowl-nova-vanguard",
+        stage: 3,
+      });
+      const holding = (piece: string) =>
+        Object.entries(layers)
+          .filter(([, svg]) => svg.includes(piece))
+          .map(([part]) => part);
+      expect(holding('data-strap="projector"'), dir).toEqual(["wings"]);
+      expect(holding('fill="#b8862a"'), dir).toEqual(["wings"]);
+    }
+  });
+
+  it("leaves a hem before the legs", () => {
+    useRedesign("coilemur", POLISHED.coilemur!);
+    const layerOf = (svg: string) =>
+      skinPieceLayer("coilemur", "body", UNDER + svg, "down");
+    expect(layerOf(drape("<path/>"))).toBe("body");
+    expect(layerOf("<path/>")).toBe("backpiece");
+  });
+
+  it("ties Pangrove's paper lantern round its tail", () => {
+    const lantern = (dir: (typeof VIEWS)[number]) =>
+      creatureLayers("pangrove", dir, "normal", {
+        skin: "pangrove-lantern-night",
+      }).layers.tail;
+    for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(0);
+    useRedesign("pangrove", POLISHED.pangrove!);
+    for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(1);
+  });
+});
+
+describe("what the costumes the game draws carry on the back", () => {
+  // A redesigned one's arms come out from under the torso, so what lay on the
+  // torso's layer crossed a sleeve held out, which version 1's never did.
+  it("is behind the arms from the front, on every champion", () => {
+    FIGHTER_IDS.forEach((id) => useRedesign(id, POLISHED[id]!));
+    const over = CHAMPION_SKINS.flatMap(({ id, champion }) => {
+      const { layers } = creatureLayers(champion, "down", "normal", {
+          skin: id,
+        }),
+        order = frontPartOrder(champion),
+        // Mystowl's wings are its arms.
+        arm = order.indexOf(champion === "mystowl" ? "wings" : "armL");
+      return (
+        order
+          .slice(arm + 1, order.indexOf("body") + 1)
+          // On an arm's own layer it is in the paw, and goes with it.
+          .filter((part) => part !== "armR")
+          .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
+          .map(([, thing]) => `${id}: ${thing}`)
+          .filter((worn) => !PLAYED_IN_FRONT.includes(worn))
+      );
+    });
+    expect([...new Set(over)]).toEqual([]);
+  });
+});

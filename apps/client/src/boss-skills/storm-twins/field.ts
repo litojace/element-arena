@@ -9,6 +9,7 @@ import { clamp, hash, mix, overshoot, smooth, TAU } from "../kit/motion";
 import { LYING, type Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
 import { STORM } from "./palette";
+import { edgeLeft } from "../../ultimate-fx/floor-edge";
 
 export const ZAP_LIFE = 0.5;
 /** How long they take to fall flat and go (s). */
@@ -85,16 +86,26 @@ export function drawZap(stage: Stage, { cast: c, age }: Landing) {
     .fillStyle(STORM.blue[2], 0.5 * hot)
     .fillCircle(c.x, c.y, c.radius);
 }
+/** Its round and the line of its edge. */
+function ground(
+  stage: Stage,
+  { x, y, radius }: Pick<Thing, "x" | "y" | "radius">,
+  line: number,
+  show: number,
+) {
+  stage.fx.floorSolid
+    .fillStyle(STORM.blue[0], 0.34 * show)
+    .fillCircle(x, y, radius)
+    .lineStyle(6, STORM.line, 0.7 * show)
+    .strokeCircle(x, y, radius)
+    .lineStyle(3, STORM.blue[2], line * show)
+    .strokeCircle(x, y, radius);
+}
 export function drawField(stage: Stage, f: Thing & { until?: number }) {
-  const g = stage.fx.floorSolid,
-    age = S.field.seconds - ((f.until ?? stage.time) - stage.time),
+  const age = S.field.seconds - ((f.until ?? stage.time) - stage.time),
     // The line of its edge runs round it, bright and dark in turn.
     pulse = 0.82 + 0.18 * Math.sin(stage.sway * 6);
-  stage.fx.essential(() => {
-    g.fillStyle(STORM.blue[0], 0.34).fillCircle(f.x, f.y, f.radius);
-    g.lineStyle(6, STORM.line, 0.7).strokeCircle(f.x, f.y, f.radius);
-    g.lineStyle(3, STORM.blue[2], pulse).strokeCircle(f.x, f.y, f.radius);
-  });
+  stage.fx.essential(() => ground(stage, f, pulse, 1));
   filings(stage, f, Number(f.key.slice(6)) || 1, {
     alpha: 1,
     tall: stage.calm ? 1 : mix(0.42, 1, overshoot(clamp(age / 0.24))),
@@ -102,7 +113,9 @@ export function drawField(stage: Stage, f: Thing & { until?: number }) {
 }
 /** Switched off: every one of them falls over, and is only dust. */
 export function drawFieldGone(stage: Stage, g: Gone) {
-  const k = clamp(g.age / FALLS);
+  const k = clamp(g.age / FALLS),
+    edge = edgeLeft(g.age);
+  if (edge > 0) ground(stage, g, 0.82, edge);
   filings(stage, g, Number(g.key.slice(6)) || 1, {
     alpha: 1 - smooth((k - 0.25) / 0.75),
     tall: stage.calm ? 1 : 1 - smooth(k / 0.4),

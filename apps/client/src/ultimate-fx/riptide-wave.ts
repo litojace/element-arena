@@ -1,3 +1,5 @@
+import { WET_PATCH } from "../floor-marks/looks/water";
+import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../animation/fade-curves";
@@ -10,6 +12,7 @@ import { drawnMemory } from "./drawn-memory";
 import { foamLace, type Lace } from "./foam-lace";
 import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
 import { SQ } from "./solids";
+import { comesIn } from "./still-fade";
 import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
 
 /**
@@ -21,7 +24,17 @@ import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
  * What players must read is in `fx.essential`: the lane, as wide as the
  * server's, and the line the water has reached.
  */
-const HIGH = 82;
+const HIGH = 82,
+  /** The swell under Tidefin as it lets go. */
+  SWELL = 16.4;
+/** Seconds: a wall no swell went before (the second) fades in as it comes up
+ * as high as one, and its foam and its lane come with it. */
+const RISES = 0.1;
+/** How far down the lane is marked: as it is let go, then ahead of the wall. */
+const MARKED = 520,
+  AHEAD = 360,
+  /** Where it is marked no further, its mark thins out over this. */
+  THINS = 90;
 /** Seconds: up out of the floor, then its lip comes over. */
 const REAR = 0.2,
   OVER = 0.34;
@@ -37,6 +50,38 @@ const SURGE = 60;
 export const DEEP = SURGE + 74;
 
 const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
+
+/**
+ * The lane from `from` to `to`, marked; where it runs on past that (to `end`),
+ * the mark thins out: cut off square it looked like the end of the lane.
+ */
+function laneAhead(
+  fx: Fx,
+  l: Lane,
+  from: number,
+  to: number,
+  end: number,
+  color: number,
+  fill: number,
+  edge: number,
+) {
+  laneMark(fx, l, from, Math.min(end, to), color, fill, edge);
+  const steps = fx.lavish ? 6 : 3,
+    long = THINS / steps;
+  for (let i = 0; i < steps; i++) {
+    const left = 1 - (i + 1) / (steps + 1),
+      at = to + i * long;
+    laneMark(
+      fx,
+      l,
+      Math.max(from, at),
+      Math.min(end, at + long),
+      color,
+      fill * left,
+      edge * left,
+    );
+  }
+}
 
 /** The lane from `from` to `to` along it, filled, with its two true edges. */
 function laneMark(
@@ -90,6 +135,61 @@ function tideLine(
   ripple.fill(g.fillStyle(WATER.foam, 0.95 * alpha), 4.5);
 }
 
+/** Foam arrowheads down the lane: the way the wall will go. */
+function arrows(fx: Fx, l: Lane, long: number, now: number, shown: number) {
+  const run = fx.reduced ? 0 : now / 700;
+  for (let i = 0; i < 4; i++) {
+    const t = ((run + i / 4) % 1) * long,
+      tip = onLane(l, t, 0),
+      show = shown * fadeInOut(t / long, 0.15, 0.7);
+    for (const side of [-1, 1]) {
+      const end = onLane(l, t - 24, side * l.half * 0.5);
+      fx.floorSolid
+        .lineStyle(4, WATER.foam, show)
+        .lineBetween(end.x, end.y, tip.x, tip.y);
+    }
+  }
+}
+
+/** Rolling away from the camera it stays low: it stands between the camera
+ * and whoever it carries. */
+const lowered = (l: Lane) => 1 - 0.62 * Math.max(0, -Math.sin(l.angle));
+
+/** Where each scene's last swell was, and when (the engine's time, ms). */
+const swells = new WeakMap<
+  Phaser.Scene,
+  { x: number; y: number; at: number }
+>();
+/** Longer than a wall takes to follow its swell (ms), a slow network too. */
+const FOLLOWS = 400,
+  SAME_SPOT = 6;
+/** Whether the wall that starts here is the swell just drawn, let go. */
+function swelled(scene: Phaser.Scene, z: Zone) {
+  const last = swells.get(scene);
+  return (
+    !!last &&
+    fxFor(scene).time - last.at < FOLLOWS &&
+    Math.hypot(last.x - z.x, last.y - z.y) < SAME_SPOT
+  );
+}
+
+/** The swell under Tidefin, `up` of it out of the floor. */
+const swellUp = (
+  fx: Fx,
+  l: Lane,
+  color: number,
+  up: number,
+  time: number,
+  alpha: number,
+) =>
+  breakingWave(
+    fx,
+    l,
+    { front: 0, high: SWELL * up * lowered(l), curl: 0, time, seed: 1 },
+    color,
+    alpha,
+  );
+
 function windup(
   g: G,
   a: Ability,
@@ -104,34 +204,19 @@ function windup(
 ) {
   const fx = fxFor(g.scene),
     l = laneAt(x, y, angle, a.radius),
-    long = Math.min(a.range, 520) * (0.4 + k * 0.6),
+    long = Math.min(a.range, MARKED) * (0.4 + k * 0.6),
     time = now / 1000;
   fx.essential(() => {
-    laneMark(fx, l, 0, long, color, 0.1 + k * 0.12, 0.4 + 0.6 * k);
-    // Foam arrowheads down the lane: the way the wall will go.
-    for (let i = 0; i < 4; i++) {
-      const t = ((now / 700 + i / 4) % 1) * long,
-        tip = onLane(l, t, 0),
-        show = (0.3 + k * 0.5) * fadeInOut(t / long, 0.15, 0.7);
-      for (const side of [-1, 1]) {
-        const end = onLane(l, t - 24, side * a.radius * 0.5);
-        fx.floorSolid
-          .lineStyle(4, WATER.foam, show)
-          .lineBetween(end.x, end.y, tip.x, tip.y);
-      }
-    }
+    laneAhead(fx, l, 0, long, a.range, color, 0.1 + k * 0.12, 0.4 + 0.6 * k);
+    arrows(fx, l, long, now, 0.3 + k * 0.5);
   });
+  swells.set(g.scene, { x, y, at: fx.time });
   // The sea draws back under Tidefin, and swells there.
   const back = 230 * (1 - ease(k)) + 16;
-  laneMark(fx, l, 0, back, mixColour(color, WATER.deep, 0.4), 0.3 * k, 0);
+  // From under the swell, whose foot bows back at its two ends.
+  laneMark(fx, l, -16, back, mixColour(color, WATER.deep, 0.4), 0.3 * k, 0);
   tideLine(fx, l, back, 14, time, 0.4 + 0.6 * k);
-  breakingWave(
-    fx,
-    l,
-    { front: 0, high: 16 * smoothstep(0.35, 1, k), curl: 0, time, seed: 1 },
-    color,
-    1,
-  );
+  swellUp(fx, l, color, smoothstep(0.35, 1, k), time, 1);
   fx.glow(x, y - 12, 22 + k * 20, color, 0.3 + k * 0.3);
 }
 
@@ -143,14 +228,21 @@ const FLECKS = Array.from({ length: 96 }, (_, i) => ({
 }));
 
 /** White water rushing ahead of the wall: all of the band that strikes. */
-function surge(fx: Fx, l: Lane, z: Zone, front: number, time: number) {
+function surge(
+  fx: Fx,
+  l: Lane,
+  z: Zone,
+  front: number,
+  time: number,
+  boils: number,
+) {
   const back = Math.max(0, front - SURGE - 10);
   if (front - back < 4) return;
   const g = fx.floorSolid,
     n = fx.lavish ? FLECKS.length : 40,
     // Fewer of them are bigger, so that they still fill it.
     size = (FLECKS.length / n) ** 0.4;
-  g.fillStyle(mixColour(z.color, WATER.deep, 0.15), 0.75);
+  g.fillStyle(mixColour(z.color, WATER.deep, 0.15), 0.75 * boils);
   fillLane(g, l, back, front);
   // Foam: packed along its edge, broken into flecks further back.
   for (let i = 0; i < n; i++) {
@@ -158,7 +250,7 @@ function surge(fx: Fx, l: Lane, z: Zone, front: number, time: number) {
       sway = 4 * Math.sin(time * 9 + i * 2.2),
       along = Math.max(back, front - 5 - deep * (SURGE - 8) + sway * deep),
       across = (((i + aside) / n) * 2 - 1) * (l.half - 5),
-      r = (9 - 6 * deep) * big * size;
+      r = (9 - 6 * deep) * big * size * boils;
     g.fillStyle(
       i % 4 ? WATER.foam : WATER.white,
       0.95 - 0.35 * deep,
@@ -194,8 +286,10 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number) {
       age = dry((d0 + d1) / 2),
       wet = wetAt(age);
     if (wet <= 0.02 || !laneInView(fx.scene, l, d0, d1)) continue;
-    const half = wetHalf(l, age, hash(i * 1.3 + z.id));
-    wetSides(g, l, sheet, d0, d1, half, dry);
+    const half = wetHalf(l, age, hash(i * 1.3 + z.id)),
+      // Its sides run on from one step to the next.
+      side = (d: number, n: number) => wetHalf(l, dry(d), hash(n * 1.3 + z.id));
+    wetSides(g, l, sheet, d0, d1, [side(d0, i), side(d1, i + 1)], dry);
     if (fx.reduced) continue;
     const lace: Lace = fx.lavish
       ? { cells: 5, step, width: 3 * (1 - 0.6 * age), seed: z.id }
@@ -206,12 +300,19 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number) {
 
 const waves = drawnMemory(
   (z: Zone) => `${z.owner}:${z.id}`,
-  () => ({ reared: false }),
+  (z, scene) => {
+    const swell = swelled(scene, z);
+    rearUp(fxFor(scene), laneOf(z), z.color);
+    return { since: fxFor(scene).time, swell };
+  },
   (scene, z) => {
     const fx = fxFor(scene),
-      l = laneOf(z);
-    shotOn(scene)(WET * 1000, (k) =>
-      wake(fx, l, z, z.ability.range + z.ability.speed * WET * k),
+      l = laneOf(z),
+      { range, speed } = z.ability,
+      // The last floor it left, a wall's depth behind its front, dries too.
+      dries = WET + DEEP / speed;
+    shotOn(scene)(dries * 1000, (k) =>
+      wake(fx, l, z, range + speed * dries * k),
     );
   },
 );
@@ -226,30 +327,45 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     t = lifeOf(z, progress) * life,
     front = Math.min(a.range, a.speed * t),
     time = now / 1000,
-    // Rolling away from the camera it stays low: it stands between the
-    // camera and whoever it carries.
-    away = Math.max(0, -Math.sin(l.angle)),
+    // By how long it has been seen here: the network can bring it late.
+    seen = (fx.time - kept.since) / 1000,
+    boils = smoothstep(-RISES / 6, RISES, seen),
+    risen = kept.swell ? 1 : boils,
+    // Reduce motion: the wall stands at its full height, and fades in.
+    grown = fx.reduced ? 1 : risen,
+    shown = fx.reduced ? comesIn(seen) : ease(risen),
     rear = fx.reduced ? 1 : smoothstep(0, REAR, t),
     swell = fx.reduced
       ? 0
       : 0.18 * Math.sin(Math.PI * smoothstep(0.05, OVER, t));
-  if (!kept.reared) {
-    kept.reared = true;
-    rearUp(fx, l, z.color);
-  }
   wake(fx, l, z, front);
   fx.essential(() => {
     // The lane still ahead of it (it crosses the whole court): jump it.
-    laneMark(fx, l, front, Math.min(a.range, front + 360), z.color, 0.13, 0.9);
-    tideLine(fx, l, front, 0, time, 1);
+    const before = kept.swell ? 1 - smoothstep(0, 0.25, seen) : 0,
+      ahead = AHEAD + (MARKED - AHEAD) * before;
+    laneAhead(
+      fx,
+      l,
+      front,
+      front + ahead,
+      a.range,
+      z.color,
+      0.13 * risen,
+      0.9 * risen,
+    );
+    if (before > 0) arrows(fx, l, MARKED, now, 0.8 * before);
+    tideLine(fx, l, front, 0, time, risen);
   });
-  const high = HIGH * (0.2 + 0.8 * rear + swell) * (1 - 0.62 * away),
+  const high = (SWELL * grown + HIGH * (0.8 * rear + swell)) * lowered(l),
     // Where the wall stands: it drops back behind the surge as it rears.
     wall = front - SURGE * rear;
   // It crosses the whole court: rolled off the screen, it is only its lane.
   if (!laneInView(scene, l, wall - DEEP, front + high, high * 2)) return;
-  if (!fx.reduced) surge(fx, l, z, front, time);
-  shade(fx, l, wall, high);
+  if (!fx.reduced) surge(fx, l, z, front, time, boils);
+  shade(fx, l, wall, high, Math.min(risen, shown));
+  // The swell goes as fast as the wall comes: kept longer, its slices stand
+  // in front of the wall's and show as dark wedges in it.
+  if (fx.reduced && kept.swell) swellUp(fx, l, z.color, 1, time, 1 - shown);
   breakingWave(
     fx,
     l,
@@ -261,22 +377,42 @@ function zone(g: G, z: Zone, progress: number, now: number) {
       seed: z.id % 7,
     },
     z.color,
-    1,
+    shown,
   );
-  if (!fx.reduced) foot(fx, l, z, wall, high);
+  if (!fx.reduced) foot(fx, l, z, wall, high, boils);
 }
 
 /** Its shadow on the floor in front: it leans over, and light is above. */
-function shade(fx: Fx, l: Lane, front: number, high: number) {
+function shade(fx: Fx, l: Lane, front: number, high: number, shown: number) {
   const g = fx.floorSolid,
     near = front + high * 0.22,
     side = l.half * 0.96;
-  fillLane(g.fillStyle(WATER.ink, 0.33), l, front - 20, near, l.half, side);
-  fillLane(g.fillStyle(WATER.ink, 0.16), l, near, front + high * 0.42, side);
+  fillLane(
+    g.fillStyle(WATER.ink, 0.33 * shown),
+    l,
+    front - 20,
+    near,
+    l.half,
+    side,
+  );
+  fillLane(
+    g.fillStyle(WATER.ink, 0.16 * shown),
+    l,
+    near,
+    front + high * 0.42,
+    side,
+  );
 }
 
 /** Foam boiling at the foot of the wall just drawn, and spray torn off the lip. */
-function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
+function foot(
+  fx: Fx,
+  l: Lane,
+  z: Zone,
+  front: number,
+  high: number,
+  boils: number,
+) {
   const g = fx.floorSolid,
     n = fx.lavish ? 24 : 12,
     puffs = Array.from({ length: n + 1 }, (_, i) => {
@@ -287,7 +423,7 @@ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
           front - 9 + 9 * beat * hash(i * 1.7),
           ((i / n) * 2 - 1) * l.half,
         ),
-        r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5,
+        r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5 * boils,
       };
       // Rolling across the screen, the wall stands before most of it.
     }).filter((p) => !behindWave(p.x, p.y + 1.5, p.r * 1.1, p.r * 0.8 + 1.5));
@@ -398,7 +534,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     size: [1.6, 3],
     grav: 1100,
   });
-  fx.decal({ kind: "wet", x, y: y + 10, r: 60, color, life: 3 });
+  fx.mark({ look: WET_PATCH, x, y: y + 10, r: 60 });
   fx.shake(160, 0.005);
   shot(fx.reduced ? 200 : 480, (k) => {
     const up = Math.sin(Math.PI * Math.min(1, 0.16 + k * 0.9)),

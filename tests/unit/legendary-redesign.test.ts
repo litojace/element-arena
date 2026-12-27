@@ -11,11 +11,14 @@ import {
   VANGUARD_LOOK,
   VANGUARD_TINTS,
 } from "../../apps/client/src/skins/modern-vanguard";
+import { drawOlder } from "./older-drawing";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const views = ["down", "left", "right", "up"] as const;
 
 describe("Sky Pirates and Nova Vanguard, redrawn per champion", () => {
+  drawOlder(...ids.map((id) => `${id}-nova-vanguard`));
+
   for (const [collection, theme, tints] of [
     ["sky-pirates", "pirates", PIRATE_TINTS],
     ["nova-vanguard", "vanguard", VANGUARD_TINTS],
@@ -34,6 +37,8 @@ describe("Sky Pirates and Nova Vanguard, redrawn per champion", () => {
       expect(hues.size).toBe(ids.length);
     });
 
+    // Sky Pirates are tailored costumes now: tailored-layers.test.ts.
+    if (theme === "pirates") continue;
     it(`${collection}: every view draws its costume, and its glowing pieces show from the front`, () => {
       for (const id of ids) {
         for (const view of views) {

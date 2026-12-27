@@ -3,7 +3,7 @@ import type { Ability, Projectile } from "@arena/shared";
 import { mixColour } from "../../animation/colour-cycle";
 import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
-import { aimedLayer, shotLayer } from "../../fx-bits/aimed";
+import { aimedAway, aimedLayer, shotLayer } from "../../fx-bits/aimed";
 import { pawToward } from "../../fx-bits/landmarks";
 import { flightTo, noteFlight } from "../../fx-bits/flight";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
@@ -149,7 +149,8 @@ function thrown(
       out = ease(k),
       alpha = fadeInOut(k, 0.08, 0.55),
       g = aimedLayer(fx, me, angle);
-    fx.glow(from.x, from.y, 26, color, 0.6 * alpha);
+    // On the floor, not over the back of the head, when the paw is behind it.
+    fx.glow(from.x, from.y, 26, color, 0.6 * alpha, aimedAway(angle));
     for (const turn of [-1.5, -0.8, 0.8, 1.5]) {
       const way = angle + turn,
         far = 11 + 11 * out;

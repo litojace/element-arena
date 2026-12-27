@@ -7,7 +7,7 @@ import type { Follow } from "../../apps/client/src/fx-kits";
 import { mosslothFx } from "../../apps/client/src/skill-fx/mossloth";
 import { pangroveFx } from "../../apps/client/src/skill-fx/pangrove";
 import { swipeHalf } from "../../apps/client/src/skill-fx/pangrove/scale-swipe";
-import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
+import type { Pt } from "../../apps/client/src/ultimate-fx/solids";
 import {
   AT,
   colorOf,
@@ -24,7 +24,7 @@ import {
  */
 /** How far each point is from the caster, along the floor `drop` below it. */
 const fromCaster = (points: Pt[], drop: number) =>
-  points.map((p) => Math.hypot(p.x - AT.x, (p.y - AT.y - drop) / SQ));
+  points.map((p) => Math.hypot(p.x - AT.x, p.y - AT.y - drop));
 
 describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
   const { stage, shot, zone } = skillStage(look);
@@ -48,7 +48,7 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
     expect(Math.max(...far)).toBeLessThanOrEqual(a.range);
     for (const p of cuts)
       expect(
-        Math.abs(Math.atan2((p.y - AT.y - FEET + 8) / SQ, p.x - AT.x)),
+        Math.abs(Math.atan2(p.y - AT.y - FEET + 8, p.x - AT.x)),
       ).toBeLessThanOrEqual(swipeHalf(a) + 0.03);
   });
 

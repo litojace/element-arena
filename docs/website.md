@@ -180,8 +180,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 ```
 
 - **What each loop plays** is the fitting room's own showcase cycle
-  (4.4 s, `shop-preview.ts`): a Mythical casts its ultimate at Stage III
-  (the "Ultimate" button), a Legendary plays its victory, a victory item
+  (4.4 s, `shop-preview.ts`): a Mythical or a Legendary plays its own
+  victory (the Mythicals' loops on the page still cast their ultimate, below), a victory item
   plays on Voltkit, and the Classic look plays the champion's own entrance
   and then its victory, two cycles (owner, 27 Nov: every champion has its
   own entrance and victory moves, `animation/champion-moves.ts`, so the
@@ -194,7 +194,10 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 - **The cut** leaves room above the head: a move that hops (Voltkit's glide
   rises a third of its height) stays in the picture. Cindrake (its crest
   flame), Astrabun (its ears) and Sunbara's Mythical (the eclipse over its
-  head) get a taller one (`TALL` in skins.spec.ts). After recording, each
+  head) get a taller one (`TALL` in skin-clips.ts). A set whose own victory
+  is wider than that square gets a wider one (`VICTORY_CUT`, 25 Dec): Sky
+  Pirates and the heritage sets nearly the stage's whole width, Nova
+  Vanguard 0.9 of it. After recording, each
   loop's frames were checked for the fighter touching the picture's edge,
   and every champion's moves looked at on a sheet of frames against the
   owner's rules (nothing leaves the body, the head on the neck, no spin, no
@@ -219,12 +222,23 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
   the cloud container's Chrome for Testing plays it.)
 - **Posters and thumbnails:** `img/skins/<name>.webp` is a frame with the
   effect in full (shown until the loop plays, in Low Power Mode, and while
-  motion is paused); `<name>-thumb.webp` (192 px, cut closer) is the skin
-  strip's and the spotlight picks' picture.
-  A look its effect hides at the usual moment has its own frame, and so does a
-  Classic look, whose poster is a lively moment with its eyes open
-  (`POSTER_FRAME`, `THUMB_FRAME` in `make-skin-clips.py`; `--posters` cuts the
+  motion is paused); `<name>-thumb.webp` (384 px, cut closer) is the skin
+  strip's and the spotlight picks' picture. The strip shows a champion's
+  looks side by side, so the fighter is one size in all of them: the
+  recorder works out the thumbnail's square from the champion's own cut and
+  how far the stage zoomed out (`thumb-cut.ts`), whatever the loop's cut.
+  Shadopus's poster is taken at 1.4 s, not 1.0: its victory cloaks it then
+  (`CHAMPION_POSTER_AT`). A Classic look's poster is a lively moment with its
+  eyes open (`POSTER_FRAME` in `make-skin-clips.py`; `--posters` cuts the
   posters again from the recorded frames, without the loops).
+- **Recorded again on 25 Dec**, from 19b61ed66 (#1694, #1698): the 42 loops
+  whose skin's own victory was redrawn, the 18 of Sky Pirates and the 18 of
+  Nova Vanguard, and the six heritage figures (Sun Dynasty, Hồn Việt, Wa no
+  Kokoro, Arirang, Hua Yun, Alma Mexicana). Void Knights and Goldmend cast
+  their ultimates in theirs: they were recorded with the Shop's "Ultimate"
+  button, which is gone (owner, 26 Dec). Recorded again, they play their own
+  victories (`skin-clips.ts`): then change what `gen-data.ts` says of them
+  (`PLAYS`) in the same PR, and look at the cut.
 - **Loading:** only a loop on screen plays (IntersectionObserver), the
   spotlight's loops wait with `preload="none"`, and the panel loads the
   look picked. `site.test.ts` checks every look has its loop (under 900 KB),
@@ -237,7 +251,9 @@ The roster is a fighting game's select screen, in the page (it was a
 `<dialog>` over it until 18 Dec). The cards pick; the panel shows the
 champion picked: the champion's colour with halftone and its name huge and
 outlined behind a framed stage (the loop of the look on show, its name in a
-tag across the frame's corner, the pause switch), the skin strip (Classic,
+tag across the frame's corner, always on one line and, on a small frame,
+with the rarity as the colour of its edge instead of a word; the pause
+switch), the skin strip (Classic,
 then the featured skins, rarest first), previous / count / next under it;
 the details in an ink column (element tag, name, role, stats as slanted
 bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on
