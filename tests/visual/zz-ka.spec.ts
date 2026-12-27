@@ -1,4 +1,5 @@
 import { test } from "@playwright/test";
+import { canvasesInMemory } from "./memory-canvases";
 import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { KEEPER_ART, KEEPER_ART_IDS } from "../../apps/client/src/story/keeper-art/keeper-art-table";
@@ -7,6 +8,7 @@ const OUT = process.env.OUT ?? "zz-out";
 for (const id of KEEPER_ART_IDS)
   test(`where ${id} differs`, async ({ page, browser }) => {
     mkdirSync(OUT, { recursive: true });
+    await canvasesInMemory(page);
     await page.goto("/");
     const seen = await page.evaluate(async ({ src, id, key, rig, paint: [name, ...of] }) => {
       const load = (file: string) => import(/* @vite-ignore */ `/@fs${src}${file}.ts`);

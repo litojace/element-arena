@@ -1,14 +1,23 @@
-export OUT=$PWD/zz-out; mkdir -p $OUT
+export OUT=$PWD/zz-out; mkdir -p $OUT zz-blob
+gh run download 52072833763 -R litojace/element-arena -n blob-report-18 -D zz-blob || true
+python3 - <<'P'
+import glob,json,zipfile
+for f in glob.glob('zz-blob/*.zip'):
+    r=zipfile.ZipFile(f)
+    for l in r.read('report.jsonl').decode().splitlines():
+        if 'error-context' not in l or 'trail-comic' not in l: continue
+        def walk(o):
+            if isinstance(o,dict):
+                if o.get('name')=='error-context':
+                    p=o.get('path') or ''
+                    names=[n for n in r.namelist() if p and n.endswith(p.split('/')[-1])]
+                    print('== CONTEXT',o.get('path'),names)
+                    for n in names[:1]: print(r.read(n).decode()[:9000])
+                for v in o.values(): walk(v)
+            elif isinstance(o,list):
+                for v in o: walk(v)
+        walk(json.loads(l))
+P
 pw() { npx playwright test --config tests/visual/playwright.config.ts --trace off --retries=0 --workers=2 --reporter=line "$@" 2>&1 | tail -40; }
 pw tests/visual/zz-ka.spec.ts
-for f in $OUT/crop-*.b64; do [ -f "$f" ] && echo "CROP $(basename $f .b64) $(cat $f)"; done
-rm -rf test-results
-pw tests/visual/story-trail-comic.spec.ts --repeat-each=3 --workers=1
-find test-results -name error-context.md | head -2 | while read -r f; do echo "== $f"; head -c 6000 "$f"; done
-export SIZES=667,1440 FEW=1
-AT=ch4.dome:prove-me-wrong pw tests/visual/zz-tune.spec.ts
-AT=ch4.edge:bring-them-back pw tests/visual/zz-tune.spec.ts
-REPLY=whosTheGardener AT=ch4.bridge:home pw tests/visual/zz-tune.spec.ts
-AT=ch4.morning:cant-shake pw tests/visual/zz-tune.spec.ts
-AT=ch4.captain:keep-moving pw tests/visual/zz-tune.spec.ts
-cat $OUT/result.txt
+pw tests/visual/keeper-art.spec.ts
