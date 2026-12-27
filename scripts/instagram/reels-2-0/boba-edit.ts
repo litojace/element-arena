@@ -49,3 +49,40 @@ export const BOBA_EDITS: Record<string, Reel> = {
     end: { colour: token("--pz-act"), seconds: 2.2 },
   },
 };
+
+/** The story with a turn (owner, 26 Dec: "hay hơn nữa thì duyệt"): beaten by a
+ *  nose, a boba, past everybody; everybody had one; and Mossloth, strolling
+ *  round since the first frame, is first over the line. */
+const TALE = { nose: 100, queue: 116, pass: 78, crowd: 72, photo: 190 };
+const WON = 73;
+const upTo = TALE.nose + TALE.queue + TALE.pass + TALE.crowd;
+BOBA_EDITS["boba-5jan-tale"] = {
+  // Mossloth's foot over the line on a downbeat.
+  song: { track: "pvp", from: songFrom("pvp", 16 * 4, upTo + WON) },
+  hits: [],
+  shots: [
+    {
+      film: "boba-tale-opening-window",
+      from: 0,
+      seconds: OPENING_FRAMES / 30,
+    },
+    {
+      film: "boba-nose",
+      from: OPENING_FRAMES / 30,
+      seconds: (TALE.nose - OPENING_FRAMES) / 30,
+      cut: true,
+    },
+    { film: "boba-queue", from: 0, seconds: TALE.queue / 30, cut: true },
+    { film: "boba-pass", from: 0, seconds: TALE.pass / 30, cut: true },
+    { film: "boba-crowd", from: 0, seconds: TALE.crowd / 30, cut: true },
+    { film: "boba-photo", from: 0, seconds: TALE.photo / 30, cut: true },
+  ],
+  lines: [
+    { text: "TOO SLOW?", on: [2, 2], after: 0, stays: 0.8, top: 272 },
+    { text: "GRAB A BOBA.", on: [2, 2], after: 0.8, stays: 1.4, top: 272 },
+    { text: "SO DID EVERYONE.", on: [4, 4], after: 0.8, stays: 1.5, top: 1462 },
+    { text: "...MOSSLOTH?!", on: [5, 5], after: 2.9, stays: 1.4, top: 1190 },
+    { text: "SLOW AND STEADY.", on: [5, 5], after: 4.4, top: 1190 },
+  ],
+  end: { colour: token("--pz-act"), seconds: 2.2 },
+};

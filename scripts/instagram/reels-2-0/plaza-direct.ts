@@ -305,7 +305,14 @@ export function director({
           };
         }
         if ("lap" in going) {
-          const { stick, jump } = run(id, going.lap, going.trips ?? [], now);
+          const { stick: push, jump } = run(
+              id,
+              going.lap,
+              going.trips ?? [],
+              now,
+            ),
+            { pace = 1 } = going,
+            stick: Place = [push[0] * pace, push[1] * pace];
           return {
             id,
             stick,

@@ -47,6 +47,14 @@ export const OPENINGS: Record<string, Opening> = {
     focus: 712,
     colour: token("--pz-act"),
   },
+  // Neck and neck to the line, in the window's first second.
+  "boba-tale": {
+    film: "boba-nose",
+    name: "Volt Boba",
+    line: ["Grab one free.", "Run 30% faster."],
+    focus: 900,
+    colour: token("--pz-act"),
+  },
   "shower-9jan": {
     film: "shower-open",
     name: "Orb Shower",

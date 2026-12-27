@@ -19,8 +19,9 @@ export type Deed = { at: number } & (
   /** Runs for the orbs that fall in this part of the square, one by one. */
   | { orbs: Area }
   /** Runs the track clockwise in lane `lap` (0 inside, 1 outside), jumping
-   * each hurdle but the ones it `trips` over (from 0, in the shot's order). */
-  | { lap: number; trips?: number[] }
+   * each hurdle but the ones it `trips` over (from 0, in the shot's order);
+   * `pace`: of full speed, for a stroll. */
+  | { lap: number; trips?: number[]; pace?: number }
   | { jump: true }
   | { dash: true }
   /** A KICK (the ball at its feet), aimed this way. */
