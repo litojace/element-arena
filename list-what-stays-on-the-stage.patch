@@ -1,0 +1,31 @@
+--- a/tests/visual/match-flow-budget.spec.ts
++++ b/tests/visual/match-flow-budget.spec.ts
+@@ -221,6 +221,11 @@
+         }, 1000 / snapshotHz);
+       }, RULES.snapshot);
+       await page.waitForTimeout(BRIEFING_MS);
++      const kinds = () => page.evaluate(() => {
++        const w = window as any, list = w.__perfGame.scene.getScene("arena").children.list, n: Record<string, number> = {};
++        for (const o of list) { if (o.texture?.key === "fx-glow") continue; const t = (o.texture?.key ?? "").replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/, "(text)"); const k = `${o.type} ${o.visible ? "shown" : "hidden"} ${t}`; n[k] = (n[k] ?? 0) + 1; }
++        return n;
++      });
+       const counts = () =>
+         page.evaluate(() => {
+           const w = window as any;
+@@ -299,6 +304,7 @@
+       );
+       // A moment for the round to start (the countdown, the camera).
+       await page.waitForTimeout(2000);
++      const kindsBefore = await kinds();
+       const before = await counts();
+       await page.evaluate(() => {
+         const w = window as any;
+@@ -370,6 +376,8 @@
+         })
+         .toBeLessThanOrEqual(before.unpooled + 40)
+         .catch(() => undefined);
++      { const now = await kinds(), more = Object.keys(now).map((k) => [now[k]! - (kindsBefore[k] ?? 0), k] as const).filter(([d]) => d > 0).sort((a, b) => b[0] - a[0]);
++        console.log("LEFT", JSON.stringify({ before: before.unpooled, settled: settled.unpooled, more, gone: Object.keys(kindsBefore).filter((k) => (now[k] ?? 0) < kindsBefore[k]!).map((k) => [(now[k] ?? 0) - kindsBefore[k]!, k]) })); }
+       const report = await page.evaluate(
+         () =>
+           (window as any).__emitted.find(
