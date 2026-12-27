@@ -1,0 +1,53 @@
+/** The camera: where it looks and how close, eased from mark to mark. */
+import { ease, mix, wander } from "./time";
+
+export const FRAME = { width: 1080, height: 1920 } as const;
+export interface View {
+  /** The middle of the picture, in the set's units. */
+  x: number;
+  y: number;
+  /** Pixels a unit. */
+  zoom: number;
+}
+/** From `at` to `until` the camera moves to `view`, then rests there. */
+export interface CameraMark {
+  at: number;
+  until: number;
+  view: View;
+}
+/** A held camera still breathes by a pixel or two. */
+const DRIFT_PX = 3;
+
+export function cameraAt(t: number, marks: readonly CameraMark[]): View {
+  let view = marks[0].view;
+  for (const mark of marks) {
+    if (t < mark.at) break;
+    const k = mark.until > mark.at ? ease(t, mark.at, mark.until) : 1;
+    view = {
+      x: mix(view.x, mark.view.x, k),
+      y: mix(view.y, mark.view.y, k),
+      // Even to the eye: each step closer by the same share.
+      zoom: view.zoom * (mark.view.zoom / view.zoom) ** k,
+    };
+  }
+  return {
+    x: view.x + (wander(t, 1) * DRIFT_PX) / view.zoom,
+    y: view.y + (wander(t, 2) * DRIFT_PX) / view.zoom,
+    zoom: view.zoom,
+  };
+}
+/** Draw in the set's units from here on. */
+export const lookThrough = (c: CanvasRenderingContext2D, v: View) =>
+  c.setTransform(
+    v.zoom,
+    0,
+    0,
+    v.zoom,
+    FRAME.width / 2 - v.x * v.zoom,
+    FRAME.height / 2 - v.y * v.zoom,
+  );
+/** Where a point of the set is in the picture. */
+export const toFrame = (v: View, x: number, y: number) => ({
+  x: FRAME.width / 2 + (x - v.x) * v.zoom,
+  y: FRAME.height / 2 + (y - v.y) * v.zoom,
+});

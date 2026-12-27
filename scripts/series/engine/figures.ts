@@ -27,9 +27,9 @@ import {
 import type { Mood } from "../../../apps/client/src/creature-design";
 import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
 
-export const CELL = { width: 1000, height: 1000, ground: 860 } as const;
+export const CELL = { width: 1300, height: 1250, ground: 1100 } as const;
 /** Cell pixels per rig unit: a champion is about 85 units tall. */
-export const CELL_SCALE = 8;
+export const CELL_SCALE = 11;
 /** A film starts here on the rigs' own clock, never at 0. */
 const START_MS = 5000;
 
@@ -39,6 +39,8 @@ export interface FigurePose {
   mood: Mood;
   /** Its mouth, or its own as the game draws it. */
   mouth: Mouth | "own";
+  /** Only these parts of it: the rest is hidden behind something. */
+  only?: readonly Part[];
   /** Its body, on the rig's own stage: called once a frame. */
   act: (stage: MoveStage) => void;
 }
@@ -109,6 +111,38 @@ export async function createFigures(cast: readonly CharacterId[]) {
       }
     ).images;
   const textures = () => game.textures;
+  /** Runs the scene to `now` with some parts out of sight. */
+  const drawWithout = (
+    hides: (id: CharacterId, part: Part) => boolean,
+    now: number,
+    delta: number,
+  ) => {
+    const hidden: Phaser.GameObjects.Image[] = [];
+    for (const id of cast)
+      for (const [part, image] of imagesOf(id))
+        if (image.visible && hides(id, part)) {
+          image.setVisible(false);
+          hidden.push(image);
+        }
+    game.step(now, delta);
+    for (const image of hidden) image.setVisible(true);
+  };
+  /** What the rigs draw besides their parts: sparks, glints, trails. */
+  const extras = () => {
+    const parts = new Set<Phaser.GameObjects.GameObject>(
+      cast.flatMap((id) => [...imagesOf(id).values()]),
+    );
+    const found: (Phaser.GameObjects.GameObject & { visible: boolean })[] = [];
+    const walk = (list: Phaser.GameObjects.GameObject[]) => {
+      for (const it of list) {
+        if (it instanceof Phaser.GameObjects.Container) walk(it.list);
+        else if (!parts.has(it) && "visible" in it && it.visible)
+          found.push(it as (typeof found)[number]);
+      }
+    };
+    walk(game.scene.scenes[0].children.list);
+    return found;
+  };
   let shown = 0;
   return {
     canvas: game.canvas,
@@ -135,6 +169,7 @@ export async function createFigures(cast: readonly CharacterId[]) {
             jump: false,
             greet: true,
             mood: pose.mood,
+            // (True would play the plain wave in place of the film's acting.)
             noEffects: false,
           },
           CELL.width * (i + 0.5),
@@ -149,20 +184,19 @@ export async function createFigures(cast: readonly CharacterId[]) {
         if (head && textures().exists(head))
           imagesOf(id).get("head")!.setTexture(head);
       });
-      game.step(now, Math.max(0, now - shown));
+      drawWithout(
+        (id, part) => poses.get(id)!.only?.includes(part) === false,
+        now,
+        Math.max(0, now - shown),
+      );
       shown = now;
     },
     /** Draw again what stands, with only these parts: the eyes in the dark. */
     drawOnly(parts: readonly Part[]) {
-      const hidden: Phaser.GameObjects.Image[] = [];
-      for (const id of cast)
-        for (const [part, image] of imagesOf(id))
-          if (!parts.includes(part) && image.visible) {
-            image.setVisible(false);
-            hidden.push(image);
-          }
-      game.step(shown, 0);
-      for (const image of hidden) image.setVisible(true);
+      const sparks = extras();
+      for (const it of sparks) it.visible = false;
+      drawWithout((_, part) => !parts.includes(part), shown, 0);
+      for (const it of sparks) it.visible = true;
     },
   };
 }

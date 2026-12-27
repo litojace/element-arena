@@ -1,0 +1,29 @@
+/** What an episode's scene hands the film: who, how long, and each frame. */
+import type { CharacterId } from "@arena/shared";
+import type { CameraMark } from "./camera";
+import type { Caption } from "./captions";
+import type { Line } from "./speech";
+
+export const FPS = 30;
+/** One sound of the world, and when. */
+export interface Sound<Kind extends string = string> {
+  kind: Kind;
+  at: number;
+  /** 1 as it is made. */
+  loud?: number;
+  /** A sound that goes on: how long. */
+  for?: number;
+}
+/** A scene's data: read by the picture (a page) and by the sound (node). */
+export interface SceneScript {
+  name: string;
+  seconds: number;
+  cast: readonly CharacterId[];
+  camera: readonly CameraMark[];
+  lines: readonly Line<CharacterId>[];
+  /** Words for sounds, for those who watch with the sound off. */
+  soundWords: readonly Caption[];
+  sounds: readonly Sound[];
+  /** Where the music plays; nowhere else. */
+  music: readonly { from: number; to: number; piece: string }[];
+}

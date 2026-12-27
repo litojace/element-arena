@@ -1,0 +1,41 @@
+/** Stereo sound as a 32-bit float WAV, and back. */
+import { readFileSync, writeFileSync } from "node:fs";
+import { RATE } from "./dsp";
+import type { Stereo } from "./mix";
+
+const HEADER = 44;
+const FRAME_BYTES = 8;
+
+export function writeWav(file: string, [left, right]: Stereo) {
+  const data = Buffer.alloc(HEADER + left.length * FRAME_BYTES);
+  data.write("RIFF", 0);
+  data.writeUInt32LE(data.length - 8, 4);
+  data.write("WAVEfmt ", 8);
+  data.writeUInt32LE(16, 16);
+  data.writeUInt16LE(3, 20); // IEEE float
+  data.writeUInt16LE(2, 22);
+  data.writeUInt32LE(RATE, 24);
+  data.writeUInt32LE(RATE * FRAME_BYTES, 28);
+  data.writeUInt16LE(FRAME_BYTES, 32);
+  data.writeUInt16LE(32, 34);
+  data.write("data", 36);
+  data.writeUInt32LE(left.length * FRAME_BYTES, 40);
+  for (let i = 0; i < left.length; i++) {
+    data.writeFloatLE(left[i], HEADER + i * FRAME_BYTES);
+    data.writeFloatLE(right[i], HEADER + i * FRAME_BYTES + 4);
+  }
+  writeFileSync(file, data);
+}
+/** Reads only what `writeWav` writes. */
+export function readWav(file: string): Stereo {
+  const data = readFileSync(file);
+  if (data.readUInt16LE(20) !== 3 || data.readUInt32LE(24) !== RATE)
+    throw new Error(`${file}: not one of our own WAV files`);
+  const frames = (data.length - HEADER) / FRAME_BYTES;
+  const ears = [new Float32Array(frames), new Float32Array(frames)] as const;
+  for (let i = 0; i < frames; i++) {
+    ears[0][i] = data.readFloatLE(HEADER + i * FRAME_BYTES);
+    ears[1][i] = data.readFloatLE(HEADER + i * FRAME_BYTES + 4);
+  }
+  return ears;
+}

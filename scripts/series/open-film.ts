@@ -1,0 +1,39 @@
+/** The film in a page: opened once, then asked for one frame at a time. */
+import type { Page } from "playwright";
+import type { createFilm } from "./engine/film";
+import { moduleUrl } from "./page";
+
+type Film = Awaited<ReturnType<typeof createFilm>>;
+const FONT = "apps/client/public/assets/fonts/anton-latin-400-normal.woff2";
+/** The rigs ease from pose to pose: run up to a frame before taking it. */
+const RUN_UP = { frames: 45, fps: 30 } as const;
+
+export async function openFilm(page: Page) {
+  await page.evaluate(
+    async ([film, font]) => {
+      const { createFilm } = (await import(/* @vite-ignore */ film)) as {
+        createFilm: (font: string) => Promise<Film>;
+      };
+      (window as unknown as { film: Film }).film = await createFilm(font);
+    },
+    [moduleUrl("scripts/series/engine/film.ts"), moduleUrl(FONT)] as const,
+  );
+  return {
+    /** The frame at `t`, encoded; `fresh` when the last one was not just before. */
+    async frame(
+      t: number,
+      type: "image/png" | "image/jpeg",
+      fresh = true,
+    ): Promise<Buffer> {
+      const url = await page.evaluate(
+        ([t, type, back, step]) => {
+          const { film } = window as unknown as { film: Film };
+          for (let i = back; i >= 0; i--) film.draw(Math.max(0, t - i * step));
+          return film.canvas.toDataURL(type, 0.95);
+        },
+        [t, type, fresh ? RUN_UP.frames : 0, 1 / RUN_UP.fps] as const,
+      );
+      return Buffer.from(url.split(",")[1], "base64");
+    },
+  };
+}

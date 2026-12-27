@@ -1,0 +1,93 @@
+/** All of a scene's sound put together: a stereo track and its stems. */
+import type { SceneScript } from "../engine/scene";
+import type { Line } from "../engine/speech";
+import type { CharacterId } from "@arena/shared";
+import { filter, RATE, samples } from "./dsp";
+import { makeRain, makeSound } from "./foley";
+import { playMusic } from "./music";
+import { speak, voiceOf } from "./voices";
+
+export type Stereo = readonly [Float32Array, Float32Array];
+export const STEMS = ["voice", "music", "sounds", "rain"] as const;
+export type Stem = (typeof STEMS)[number];
+/** How loud each stem is in the whole. */
+const LEVEL: Record<Stem, number> = {
+  voice: 1.5,
+  music: 0.8,
+  sounds: 0.75,
+  rain: 0.5,
+};
+/** How much of each goes into the room. */
+const ROOM: Record<Stem, number> = {
+  voice: 0.16,
+  music: 0.22,
+  sounds: 0.26,
+  rain: 0,
+};
+
+function lay(into: Stereo, from: Float32Array, at: number, loud = 1, pan = 0) {
+  const start = samples(at);
+  const angle = ((pan + 1) * Math.PI) / 4;
+  const sides = [Math.cos(angle) * loud, Math.sin(angle) * loud] as const;
+  into.forEach((ear, side) => {
+    for (let i = 0; i < from.length && start + i < ear.length; i++)
+      ear[start + i] += from[i] * sides[side];
+  });
+}
+/** A small wooden room: four echoes that feed each other and dull. */
+function room(input: Float32Array, spread: number) {
+  const waits = [0.0197, 0.0263, 0.0311, 0.0373].map((s) =>
+    samples(s + spread),
+  );
+  const lines = waits.map((n) => new Float32Array(n));
+  const dull = waits.map(() => filter("low", 3000));
+  const out = new Float32Array(input.length);
+  const kept = 0.68;
+  for (let i = 0; i < input.length; i++) {
+    const heard = lines.map((l, n) => l[i % waits[n]]);
+    const sum = heard.reduce((a, b) => a + b, 0);
+    out[i] = sum * 0.5;
+    heard.forEach((v, n) => {
+      lines[n][i % waits[n]] = input[i] + dull[n].run((v - sum / 2) * kept);
+    });
+  }
+  return out;
+}
+
+export function mixScene(
+  script: SceneScript,
+  screams: readonly Line<CharacterId>[],
+) {
+  const blank = (): Stereo => [
+    new Float32Array(script.seconds * RATE),
+    new Float32Array(script.seconds * RATE),
+  ];
+  const stems = Object.fromEntries(STEMS.map((s) => [s, blank()])) as Record<
+    Stem,
+    Stereo
+  >;
+  for (const line of [...script.lines, ...screams])
+    lay(stems.voice, speak(line), line.at, 1, voiceOf(line.who).pan);
+  for (const { from, to, piece } of script.music)
+    lay(stems.music, playMusic(piece, to - from), from);
+  for (const s of script.sounds) {
+    if (s.kind === "rain") {
+      const ears = makeRain(s.for ?? script.seconds - s.at);
+      ears.forEach((ear, side) =>
+        ear.forEach((v, i) => {
+          const to = samples(s.at) + i;
+          if (to < stems.rain[side].length) stems.rain[side][to] += v;
+        }),
+      );
+    } else lay(stems.sounds, makeSound(s), s.at, s.loud);
+  }
+  const whole = blank();
+  for (const stem of STEMS)
+    stems[stem].forEach((ear, side) => {
+      const wet = ROOM[stem] ? room(ear, side * 0.0017) : undefined;
+      for (let i = 0; i < ear.length; i++)
+        ear[i] = (ear[i] + (wet ? wet[i] * ROOM[stem] : 0)) * LEVEL[stem];
+      for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
+    });
+  return { whole, stems };
+}
