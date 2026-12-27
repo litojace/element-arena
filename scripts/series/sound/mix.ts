@@ -116,8 +116,8 @@ export function mixScene(script: SceneScript, speak: Speaker) {
       lay(stems.voice, sound, at, 1, voiceOf(line.who).pan);
       talks.push({ from: at, to: at + sound.length / RATE });
     }
-  for (const { from, to, piece } of script.music)
-    lay(stems.music, playMusic(piece, to - from), from);
+  for (const cue of script.music)
+    lay(stems.music, playMusic(cue).sound, cue.from);
   giveWay(stems.music, talks);
   for (const s of script.sounds) {
     if (s.kind === "rain") {

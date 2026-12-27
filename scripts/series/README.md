@@ -10,6 +10,8 @@ npx tsx scripts/series/stills.mts <folder> 7.4 11.8      # look at moments
 npx tsx scripts/series/render-sound.mts <work> [style]   # sound.wav and stems
 npx tsx scripts/series/record.mts <work> <out.mp4> [style] # film it (about 10 min)
 npx tsx scripts/series/check.mts <work> <out.mp4> [style] # measure it
+npx tsx scripts/series/check-tunes.mts <work>            # does each tune end
+npx tsx scripts/series/check-faces.mts                   # does a face come apart
 ```
 
 The style is how the lines are spoken: `words` (the default), `babble` or

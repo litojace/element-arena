@@ -15,6 +15,15 @@ export interface Sound<Kind extends string = string> {
   /** A sound that goes on: how long. */
   for?: number;
 }
+/** A piece of music. It ends in its own time: its last note has died away by
+ *  `to`, which may be a moment into the next scene. */
+export interface MusicCue {
+  from: number;
+  to: number;
+  piece: string;
+  /** Cut off in the middle, because something happens: a knock, a fall. */
+  stops?: boolean;
+}
 /** A scene's data: read by the picture (a page) and by the sound (node). */
 export interface SceneScript {
   name: string;
@@ -34,5 +43,5 @@ export interface SceneScript {
   /** Where it is out of doors: no walls give the sound back. */
   outdoors?: readonly { from: number; to: number }[];
   /** Where the music plays; nowhere else. */
-  music: readonly { from: number; to: number; piece: string }[];
+  music: readonly MusicCue[];
 }

@@ -17,6 +17,7 @@ import { bump, clamp, ease, jolt, mix } from "../../engine/time";
 import { openWoods, type Thing } from "../../places/woods";
 import { groundAt, tallAt } from "../../places/woods-ground";
 import { K, thinInk } from "../../../../apps/client/src/lobby-dens/kit";
+import { BOX } from "../../props/box";
 import { paintSprig } from "../../props/sprig";
 import { drawSlowBubble, drawStaticTrail } from "../../props/skills";
 import { HILL, ON_THE_ROAD, ROAD, ROAD_Y } from "./on-the-road";
@@ -61,15 +62,30 @@ const SEAT_X = TRIP_X + 74;
 const runnerX = (t: number) => SEAT_X - 186 - 270 * slowing(runsUp(t));
 const ROOT = { x: TRIP_X + 26, y: onHill(TRIP_X + 26) + 5 } as const;
 /** How far Pyranda still has to run, 1 to 0, to where the other one sat down;
- *  and the two of them to the box. */
+ *  and the two of them back to the box. */
 const runsUp = (t: number) => 1 - clamp((t - ROAD.watch) / 1);
-const comesTo = (t: number, late: number) =>
-  1 - clamp((t - ROAD.gathers) / (ROAD.here - ROAD.gathers - 0.15 + late));
+const comesBack = (t: number, late: number) =>
+  1 - clamp((t - ROAD.gathers - late) / (ROAD.here - ROAD.gathers - LATE));
+/** Voltkit had to get up first: it skids in after Pyranda. */
+const LATE = 0.3;
 /** Running, and slowing down over the last steps. */
 const slowing = (left: number) => left * (0.55 + 0.45 * left);
 /** Where Mossloth stands when the box comes down, and where it lands. */
 const MOSSLOTH = { x: 1538, y: ROAD_Y } as const;
 const LANDING = { x: 1416, y: ROAD_Y + 6 } as const;
+/** They come back up the road's far side, behind Mossloth and the box. */
+const FAR_SIDE = ROAD_Y - 36;
+const BACK_FROM = { voltkit: 340, pyranda: 450 } as const;
+/** Pyranda goes on past the box, round its end, and turns to it. */
+const PYRANDA_STOPS = 1300;
+function pyrandaComes(t: number) {
+  const x = PYRANDA_STOPS + BACK_FROM.pyranda * slowing(comesBack(t, 0));
+  const round = 1 - clamp((x - PYRANDA_STOPS) / 50);
+  const y = mix(FAR_SIDE, ROAD_Y + 1, ease(round, 0, 1));
+  return { x, y, tall: tallAt(y) };
+}
+/** Whoever turns round shows its front on the way. */
+const TURNS_S = 0.12;
 /** The box in the air over Mossloth: the top of its arc in that shot. */
 const CAUGHT = { x: 1512, y: 446 } as const;
 
@@ -132,18 +148,12 @@ function placedAt(t: number): Placed[] {
     { id: "mossloth", ...MOSSLOTH, tall: TALL, shadow: true },
     {
       id: "voltkit",
-      x: 1424 - 320 * slowing(comesTo(t, 0)),
-      y: ROAD_Y - 36,
+      x: 1424 + BACK_FROM.voltkit * slowing(comesBack(t, LATE)),
+      y: FAR_SIDE,
       tall: tallAt(ROAD_Y - 22),
       shadow: true,
     },
-    {
-      id: "pyranda",
-      x: 1300 - 290 * slowing(comesTo(t, 0.15)),
-      y: ROAD_Y + 1,
-      tall: TALL,
-      shadow: true,
-    },
+    { id: "pyranda", ...pyrandaComes(t), shadow: true },
   ];
 }
 function voltkit(t: number, speaks: Speaks): Acting {
@@ -195,14 +205,18 @@ function voltkit(t: number, speaks: Speaks): Acting {
         s.shut(blinks(t, [11.2]));
       },
     };
-  const running = comesTo(t, 0);
+  const running = comesBack(t, LATE);
   if (running > 0)
     return {
-      facing: "right",
+      facing: "left",
       mouth: "eek",
       act(s) {
-        stride(s, t, 6, 0.2 + 0.6 * running);
-        s.spin(0.12 * running);
+        // Its last steps are a skid: heels down, leaning back.
+        const skids = 1 - ease(running, 0.12, 0.34);
+        stride(s, t, 6, (0.2 + 0.6 * running) * (1 - skids));
+        s.p.legL.rotation -= 0.4 * skids;
+        s.p.legR.rotation -= 0.25 * skids;
+        s.spin(0.12 * running * (1 - skids) - 0.13 * skids);
         s.p.tail.rotation = 0.2 + 0.14 * Math.sin(t * 9);
       },
     };
@@ -211,14 +225,14 @@ function voltkit(t: number, speaks: Speaks): Acting {
     mouth: mouth ?? "shut",
     act(s) {
       alive(s, t, 3, 1);
-      const proud = ease(t, 22.9, 23.4);
+      const proud = ease(t, 23.9, 24.4);
       s.p.armL.rotation = 0.14 + proud * (0.5 + 0.25 * says);
       s.p.armR.rotation = -0.14 - proud * (0.5 + 0.25 * says);
-      s.p.head.rotation += 0.09 * bump(t, 17.6, 21.8);
+      s.p.head.rotation += 0.09 * bump(t, 18.6, 22.8);
       s.p.tail.rotation = Math.sin(t * (2 + 3 * proud)) * 0.14;
       const start = jolt(t, ROAD.knock, 30, 7);
       s.move(0, -5 * Math.max(0, start));
-      s.shut(blinks(t, [18.4, 20.7, 22.8]));
+      s.shut(blinks(t, [19.4, 21.7, 23.8]));
     },
   };
 }
@@ -243,27 +257,28 @@ function pyranda(t: number, speaks: Speaks): Acting {
         s.shut(blinks(t, [11.4]));
       },
     };
+  const comes = comesBack(t, 0),
+    turned = ROAD.here - LATE + TURNS_S;
   if (shot === "gathers")
     return {
-      facing: "right",
+      facing: comes > 0 ? "left" : t < turned ? "down" : "right",
       mouth: speaks(t, "pyranda") ?? (t > ROAD.knock && t < 23 ? "eek" : "own"),
       act(s) {
-        const running = comesTo(t, 0.15);
-        if (running > 0) stride(s, t, 5.4, 0.15 + 0.63 * running);
+        if (comes > 0) stride(s, t, 5.4, 0.15 + 0.63 * comes);
         else alive(s, t, 3.4, 1);
-        const asks = ease(t, 17.6, 18.1) * (1 - ease(t, 21.4, 22));
+        const asks = ease(t, 18.6, 19.1) * (1 - ease(t, 22.4, 23));
         s.spin(0.1 * asks);
         // One look for each question.
         s.p.head.rotation +=
-          0.08 * bump(t, 17.7, 18.6) -
-          0.08 * bump(t, 18.6, 19.6) +
-          0.1 * bump(t, 19.5, 20.6);
+          0.08 * bump(t, 18.7, 19.6) -
+          0.08 * bump(t, 19.6, 20.6) +
+          0.1 * bump(t, 20.5, 21.6);
         s.p.armL.rotation -= 0.7 * asks + 0.2 * says;
         s.p.armR.rotation -= 0.9 * asks;
         s.p.tail.rotation = Math.sin(t * 2.2) * 0.08;
         const start = jolt(t, ROAD.knock + 0.03, 32, 7);
         s.move(-2 * Math.max(0, start), -6 * Math.max(0, start));
-        s.shut(blinks(t, [19.2, 21.7, 24.3]));
+        s.shut(blinks(t, [20.2, 22.7, 25.3]));
       },
     };
   return {
@@ -310,8 +325,8 @@ function mossloth(t: number): Acting {
         s.shut(blinks(t, [13.7, 16.2], 0.42));
         return;
       }
-      s.p.head.rotation -= 0.05 * bump(t, 22.3, 24);
-      s.shut(blinks(t, [18.8, 21.4, 25], 0.42));
+      s.p.head.rotation -= 0.05 * bump(t, 23.3, 25);
+      s.shut(blinks(t, [19.8, 22.4, 26], 0.42));
     },
   };
 }
@@ -378,14 +393,19 @@ function boxAt(
   }
   if (shot === "gathers")
     return {
-      ...LANDING,
-      hop: 5 * bump(t, ROAD.knock, ROAD.knock + 0.15),
-      tip:
-        0.035 * jolt(t, ROAD.knock, 46, 10) * (t > ROAD.knock + 0.02 ? 1 : 0),
-      lid: 4.5 * bump(t, ROAD.knock, ROAD.knock + 0.12),
+      ...still,
+      ...shivering(0.026 * Math.abs(jolt(t, ROAD.knock, 46, 10))),
+      depth: LANDING.y,
     };
   return undefined;
 }
+/** Knocked at from Mossloth's side: that side lifts by `by` radians, all in
+ *  one piece, lid shut, while its other foot stays where it stands. */
+const shivering = (by: number) => ({
+  x: LANDING.x - 35 * by,
+  y: LANDING.y - BOX.half * by,
+  turn: -by,
+});
 /** It lands so softly that only its lid jumps: up, and shut. */
 const lidAt = (t: number) =>
   t < ROAD.lands

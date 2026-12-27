@@ -168,7 +168,8 @@ function stampOn(body: Picture) {
   c.lineWidth = 0.5;
   c.strokeRect(-wide / 2 + 1.2, -tall / 2 + 1.2, wide - 2.4, tall - 2.4);
   c.restore();
-  // Its words: clear at first, then each letter dragged further than the last.
+  // Its words, struck twice and wiped while wet: a stamp was here, and nobody
+  // can say what it said, not even with the picture held still.
   c.save();
   c.translate(x, y);
   c.rotate((turn * Math.PI) / 180);
@@ -177,20 +178,30 @@ function stampOn(body: Picture) {
   c.textAlign = "left";
   c.fillStyle = BARE;
   const SPREAD = 0.45,
-    CLEAR = 5,
-    COPIES = 16;
+    COPIES = 24,
+    /** How far a letter is wiped along, and up or down with it. */
+    WIPED = 2.5,
+    STRIKES = [
+      { along: 0, down: 0 },
+      { along: 1.5, down: -0.9 },
+    ];
   const letters = [..."LOST PROPERTY"].map((letter) => ({
     letter,
     wide: c.measureText(letter).width + SPREAD,
   }));
   let at = -letters.reduce((sum, l) => sum + l.wide, 0) / 2;
   letters.forEach(({ letter, wide }, i) => {
-    const drag = Math.max(0, i - CLEAR) * 0.27;
-    if (!drag) c.fillText(letter, at, 2.8);
-    else
+    const drag = WIPED + i * 0.12,
+      sinks = i % 2 ? 1 : -0.8;
+    for (const { along, down } of STRIKES)
       for (let n = 0; n < COPIES; n++) {
-        c.globalAlpha = 0.17 * (1 - n / COPIES);
-        c.fillText(letter, at + (drag * n) / COPIES, 2.8);
+        const k = n / COPIES;
+        c.globalAlpha = 0.07 * (1 - 0.6 * k);
+        c.fillText(
+          letter,
+          at + along + drag * (k - 0.4),
+          2.8 + down + sinks * k,
+        );
       }
     c.globalAlpha = 1;
     at += wide;

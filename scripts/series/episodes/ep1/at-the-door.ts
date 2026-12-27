@@ -130,5 +130,5 @@ export const AT_THE_DOOR: SceneScript = {
     { kind: "thunder", at: AT_DOOR.lightning + 0.35, loud: 0.9 },
     { kind: "jump", at: 10.62, loud: 0.8 },
   ],
-  music: [{ from: 10.75, to: 23.3, piece: "a-customer" }],
+  music: [{ from: 10.75, to: AT_DOOR.seconds, piece: "a-customer" }],
 };

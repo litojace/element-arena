@@ -126,7 +126,7 @@ export const NIGHT_AND_NINE: SceneScript = {
   ],
   outdoors: [{ from: 0, to: NINE.seconds }],
   music: [
-    { from: 0.2, to: 6.9, piece: "lullaby" },
+    { from: 0.85, to: NINE.dark, piece: "lullaby" },
     { from: NINE.asks + 0.2, to: NINE.seconds, piece: "tune-asks" },
   ],
 };

@@ -73,5 +73,5 @@ export const PEEKING: SceneScript = {
     { kind: "rain", at: 0, for: PEEK.seconds, loud: 0.9 },
     { kind: "fire", at: 0, for: PEEK.seconds, loud: 0.35 },
   ],
-  music: [{ from: 0.4, to: 16.3, piece: "whispers" }],
+  music: [{ from: 0.9, to: 16.5, piece: "whispers" }],
 };

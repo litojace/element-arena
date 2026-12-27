@@ -1,7 +1,7 @@
 /** Episode 1, the house on a slow night: who they are, then the knock. */
 import type { SceneScript } from "../../engine/scene";
 
-export const SLOW = { musicOut: 13.2, knock: 14.3, seconds: 16.8 } as const;
+export const SLOW = { musicOut: 13.25, knock: 14.3, seconds: 16.8 } as const;
 
 export const SLOW_DAY: SceneScript = {
   name: "ep1-slow-day",

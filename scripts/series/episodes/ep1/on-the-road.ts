@@ -14,11 +14,11 @@ export const ROAD = {
   lands: 15.4,
   /** The lid is up from the landing until here. */
   shuts: 15.9,
-  /** The other two come running in to the box, and are there. */
+  /** The other two come running back to the box, and are there. */
   gathers: 16.7,
-  here: 17.6,
-  knock: 22.2,
-  seconds: 26.9,
+  here: 18.6,
+  knock: 23.2,
+  seconds: 28.2,
 } as const;
 /** How steep the hill is, and where the road's middle is. */
 export const HILL = 0.15;
@@ -59,15 +59,15 @@ export const ON_THE_ROAD: SceneScript = {
       id: "is-it-okay",
       who: "pyranda",
       text: "Is it okay?\nIs it broken?\nIs it mad?",
-      at: 17.8,
-      until: 21.6,
+      at: 18.8,
+      until: 22.6,
     },
     {
       id: "see-fine",
       who: "voltkit",
       text: "See? It’s fine. It loves us.",
-      at: 23.3,
-      until: 26.4,
+      at: 24.3,
+      until: 27.4,
     },
   ],
   screams: [
@@ -90,16 +90,16 @@ export const ON_THE_ROAD: SceneScript = {
       { from: 0, mood: "happy" },
       { from: ROAD.trip + 0.05, mood: "surprised" },
       { from: ROAD.gathers, mood: "worried" },
-      { from: 20.5, mood: "listening" },
+      { from: 21.5, mood: "listening" },
       { from: ROAD.knock + 0.05, mood: "surprised" },
-      { from: 23.1, mood: "happy" },
+      { from: 24.1, mood: "happy" },
     ],
     pyranda: [
       { from: 0, mood: "worried" },
       { from: ROAD.watch, mood: "surprised" },
       { from: ROAD.gathers, mood: "worried" },
       { from: ROAD.knock + 0.08, mood: "surprised" },
-      { from: 23.4, mood: "worried" },
+      { from: 24.4, mood: "worried" },
     ],
   },
   camera: [
@@ -119,7 +119,7 @@ export const ON_THE_ROAD: SceneScript = {
       until: ROAD.here + 0.1,
       view: { x: 1423, y: LOOK, zoom: 2.38 },
     },
-    { at: 18, until: 26, view: { x: 1423, y: LOOK, zoom: 2.45 } },
+    { at: 19, until: 27, view: { x: 1423, y: LOOK, zoom: 2.45 } },
   ],
   soundWords: [
     {
@@ -147,8 +147,9 @@ export const ON_THE_ROAD: SceneScript = {
   ],
   outdoors: [{ from: 0, to: ROAD.seconds }],
   music: [
-    { from: 0, to: ROAD.trip, piece: "off-we-go" },
-    { from: ROAD.bubble, to: ROAD.lands, piece: "slow-fall" },
-    { from: 24.2, to: 26.9, piece: "tune-button" },
+    { from: 0, to: ROAD.trip, piece: "off-we-go", stops: true },
+    // Its last note falls as the box lands, and rings on.
+    { from: ROAD.bubble, to: ROAD.lands + 1.6, piece: "slow-fall" },
+    { from: 26.2, to: 29, piece: "tune-button" },
   ],
 };

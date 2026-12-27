@@ -117,7 +117,11 @@ export function joined(
     music: placed.flatMap((p) =>
       p.scene.music
         .filter((m) => m.to > p.from && m.from < p.to)
-        .map((m) => stretch(p, m)),
+        // A last note may ring on over the cut.
+        .map((m) => ({
+          ...stretch(p, m),
+          ...(m.stops ? {} : { to: tidy(m.to + p.start - p.from) }),
+        })),
     ),
   };
   return { script, parts: placed };

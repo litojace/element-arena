@@ -2,6 +2,7 @@
  * The series' tune: four notes in the rhythm the box knocks in, one, then
  * two close together, then one. Plucked wood and a small bell, made here.
  */
+import type { MusicCue } from "../engine/scene";
 import { envelope, samples, semitones, silence, sound } from "./dsp";
 
 /** Where the four notes fall, in seconds from the first. */
@@ -80,59 +81,95 @@ function faded(out: Float32Array) {
   for (let i = 0; i < fade; i++) out[out.length - 1 - i] *= i / fade;
   return out;
 }
-/** The tune once through, `after` seconds in, over before `seconds`. */
-function tune(seconds: number, after: number, loud: number) {
-  const out = silence(seconds);
-  phrase(out, after, NOTES, { ...PLAIN, loud });
-  return faded(out);
+/** How long a last note rings before it is gone. */
+export const RINGS_OUT = 1.45;
+/** A piece as it is played, and when its last note starts. */
+export interface Played {
+  sound: Float32Array;
+  lastNote: number;
 }
-/** Phrases one after the other, `bar` seconds each, round and round. */
+/** How long a piece has, and whether it is to be cut off in the middle. */
+interface Time {
+  seconds: number;
+  stops: boolean;
+}
+/** The last of the four notes, in seconds from the first. */
+const lastAt = (pace: number) => KNOCK_RHYTHM[3] * pace;
+
+/** Four notes, once. */
+function once(
+  { seconds }: Time,
+  notes: readonly number[],
+  how: Partial<Playing>,
+): Played {
+  const out = silence(seconds),
+    after = 0.02;
+  phrase(out, after, notes, { ...PLAIN, ...how });
+  return {
+    sound: faded(out),
+    lastNote: after + lastAt(how.pace ?? PLAIN.pace),
+  };
+}
+/** Phrases one after the other, `bar` seconds each, round and round, then the
+ *  one that closes, as late as it still has time to ring out. */
 function song(
-  seconds: number,
+  { seconds, stops }: Time,
   bar: number,
   phrases: readonly (readonly number[])[],
+  closes: readonly number[],
   how: Partial<Playing>,
-) {
-  const out = silence(seconds);
-  for (let n = 0; n * bar < seconds - 0.4; n++)
-    phrase(out, 0.05 + n * bar, phrases[n % phrases.length], {
-      ...PLAIN,
-      rings: 2.6,
-      ...how,
-    });
-  return faded(out);
+): Played {
+  const out = silence(seconds),
+    after = 0.05,
+    playing = { ...PLAIN, rings: 2.6, ...how },
+    ends = after + lastAt(playing.pace);
+  const count = stops
+    ? Math.ceil((seconds - 0.4) / bar)
+    : Math.floor((seconds - ends - RINGS_OUT) / bar + 1e-6) + 1;
+  for (let n = 0; n < count; n++) {
+    const last = !stops && n === count - 1;
+    phrase(
+      out,
+      after + n * bar,
+      last ? closes : phrases[n % phrases.length],
+      last ? { ...playing, rings: PLAIN.rings } : playing,
+    );
+  }
+  return { sound: faded(out), lastNote: ends + (count - 1) * bar };
 }
-const PIECES: Record<string, (seconds: number) => Float32Array> = {
-  "tune-ends": (seconds) => tune(seconds, 0.06, 1),
-  "tune-button": (seconds) => tune(seconds, 0.02, 0.85),
-  "tune-asks": (seconds) => tune(seconds, 0.02, 0.9),
-  "slow-night": (seconds) =>
-    song(seconds, 2.6, [NOTES, [5, 8, 7, 2], NOTES, [3, 7, 5, 0]], {
-      loud: 0.62,
-    }),
-  "a-customer": (seconds) =>
+/** The way home: down to the note the tune is about. */
+const HOME = [3, 7, 5, 0] as const;
+const PIECES: Record<string, (time: Time) => Played> = {
+  "tune-ends": (time) => once(time, NOTES, {}),
+  "tune-button": (time) => once(time, NOTES, { loud: 0.85 }),
+  "tune-asks": (time) => once(time, NOTES, { loud: 0.9 }),
+  "slow-night": (time) =>
+    song(time, 2.6, [NOTES, [5, 8, 7, 2]], HOME, { loud: 0.62 }),
+  "a-customer": (time) =>
     song(
-      seconds,
+      time,
       1.75,
       [
         [7, 12, 10, 15],
         [5, 10, 8, 12],
         [7, 12, 10, 7],
       ],
+      [7, 12, 10, 12],
       {
         pace: 0.8,
         loud: 0.62,
         rings: 1.6,
       },
     ),
-  whispers: (seconds) =>
+  whispers: (time) =>
     song(
-      seconds,
+      time,
       3.1,
       [
         [-5, -2, -3, -9],
         [-7, -4, -5, -10],
       ],
+      [-5, -2, -4, -12],
       {
         pace: 1.3,
         loud: 0.62,
@@ -140,9 +177,9 @@ const PIECES: Record<string, (seconds: number) => Float32Array> = {
         bell: 0.4,
       },
     ),
-  "off-we-go": (seconds) =>
+  "off-we-go": (time) =>
     song(
-      seconds,
+      time,
       1.08,
       [
         [12, 15, 14, 19],
@@ -150,20 +187,27 @@ const PIECES: Record<string, (seconds: number) => Float32Array> = {
         [12, 15, 14, 8],
         [7, 12, 10, 15],
       ],
+      [12, 15, 14, 12],
       { pace: 0.6, loud: 0.7, rings: 1.1 },
     ),
-  "slow-fall": (seconds) =>
-    song(seconds, 9, [[15, 12, 10, 3]], { pace: 1.7, string: 0, bell: 3 }),
-  lullaby: (seconds) =>
-    song(seconds, 2.9, [NOTES, [3, 7, 5, 0]], {
+  "slow-fall": (time) =>
+    once(time, [15, 12, 10, 3], { pace: 2.16, string: 0, bell: 3 }),
+  lullaby: (time) =>
+    song(time, 2.9, [NOTES], HOME, {
       pace: 1.35,
       loud: 0.7,
       string: 0.45,
       bell: 1.7,
     }),
 };
-export function playMusic(piece: string, seconds: number) {
+export function playMusic({ piece, from, to, stops = false }: MusicCue) {
   const play = PIECES[piece];
   if (!play) throw new Error(`No piece of music called "${piece}"`);
-  return play(seconds);
+  const played = play({ seconds: to - from, stops }),
+    ends = from + played.lastNote + RINGS_OUT;
+  if (!stops && ends > to + 1e-6)
+    throw new Error(
+      `"${piece}" at ${from} s rings until ${ends.toFixed(2)} s: ${to} s cuts it off`,
+    );
+  return played;
 }

@@ -3,7 +3,7 @@ import { joined, type Part } from "../../engine/episode";
 import type { VoiceStyle } from "../../engine/voice-style";
 import { AT_THE_DOOR } from "./at-the-door";
 import { COLD_OPEN } from "./cold-open";
-import { FIRST_KNOCK } from "./first-knock";
+import { BEATS, FIRST_KNOCK } from "./first-knock";
 import { NAME_CARD } from "./name-card";
 import { NIGHT_AND_NINE } from "./night-and-nine";
 import { ON_THE_ROAD } from "./on-the-road";
@@ -21,8 +21,8 @@ const PARTS: readonly Part[] = [
   whole(NAME_CARD),
   whole(SLOW_DAY),
   whole(AT_THE_DOOR),
-  // The voice test as the owner heard it, without the tune at either end.
-  { scene: FIRST_KNOCK, from: 1.9, to: 28.8 },
+  // The voice test as the owner heard it, but for the tune before it.
+  { scene: FIRST_KNOCK, from: BEATS.musicOut, to: FIRST_KNOCK.seconds },
   whole(PEEKING),
   whole(ON_THE_ROAD),
   whole(NIGHT_AND_NINE),

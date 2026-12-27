@@ -219,6 +219,6 @@ export const FIRST_KNOCK: SceneScript = {
   ],
   music: [
     { from: 0, to: BEATS.musicOut, piece: "tune-ends" },
-    { from: BEATS.tune, to: 30, piece: "tune-button" },
+    { from: BEATS.tune, to: BEATS.tune + 2.75, piece: "tune-button" },
   ],
 };
