@@ -15,7 +15,9 @@
 - The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
 - Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
   apart, no words over faces, American English, no prices, no "2.0".
-- State: nothing filmed yet. Inkpurr: four lines sent to the lead, its night chosen.
+- State (27 Dec, 11:50 AM PT): **Inkpurr is made**, `inkpurr-1/`, waiting for the lead and then the owner.
+  Its night in the film is run 916493, the real one by the lower lantern. Storm Twins: four lines sent to the
+  lead, nothing filmed.
 
 What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).
@@ -57,6 +59,12 @@ Song: `spire`, which no Reel of the set uses. The rod is no longer needed.
 
 Seven seconds is long in a Reel. Either the first one falls in the opening's window, or the film cuts
 once, honestly, at a new shot. Nothing is sped up.
+
+**Changed after reading the rules again (27 Dec):** a twin that gets up has half its health, over a thousand
+points: no party wears that down in a few honest seconds. So two shots with one open cut: they lose the
+first try ("...oh."), then "Take two." with both worn down. The finisher is Halcyra's Focus Shot, which goes
+through the first twin and hits the one behind it (`raid-storm-twins.ts`, `cast`): line them up, one shot, both
+down. Not tried in the game yet.
 
 To build: `health` for a boss that is two (`boss.ts` refuses it today), each with its own share; the big
 move that takes both is Wombolder's Landslide or Astrabun's Full Moon, whichever reaches
