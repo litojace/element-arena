@@ -23,7 +23,7 @@ import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 
 // The story mode's world map (apps/client/src/story/world/; docs/story/
-// 04-systems.md on claude/story-design, sections 6–8): PLAY's Story tile
+// 04-systems.md on claude/story-design, sections 6–8): PLAY's story card
 // opens it; the eight regions round the Spire, chapter 1's card with
 // Continue, its trail of stops, a stop's card with Play, and the World
 // Notebook. The harness is a development build, so story screens are

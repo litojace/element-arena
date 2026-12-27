@@ -298,11 +298,10 @@ for (const view of [
       );
       // The last choice is reachable (scrolled to, if the screen scrolls).
       // Rooms is on the Party tab (6 Dec 2026): Solo's last tile is the
-      // Story's, in this development build (story-flag.ts; production
-      // builds with the story off end on the Spire).
+      // Spire's.
       await expect(page.locator(".play-modes .pm-tile").last()).toHaveAttribute(
         "data-play",
-        "story",
+        "spire",
       );
       await page.click('.play-modes [data-play-tab="party"]');
       const last = page.locator(".play-modes .pm-tile").last();

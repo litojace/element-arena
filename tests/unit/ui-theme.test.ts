@@ -120,8 +120,15 @@ describe("the look as shipped", () => {
         // the story trail's clouds, birds, token and next stop move while
         // it shows ("có hiệu ứng animation"), in one rule, stopped with
         // Reduce motion and Low graphics (.is-still).
-        const loops =
-          file.endsWith("lobby-dens.css") || file.endsWith("story-trail.css");
+        // A fourth: the next chapter's lamp on the Lobby's story card
+        // (docs/story-introduction.md), part of the design the owner chose
+        // on 27 Dec 2026. One small glow fades in and out, only its opacity;
+        // it pauses under a screen, and Reduce motion and Low hold it lit.
+        const loops = [
+          "lobby-dens.css",
+          "story-trail.css",
+          "story-card.css",
+        ].some((name) => file.endsWith(name));
         for (const rule of endless)
           expect(rule, file).toMatch(
             loops

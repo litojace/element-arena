@@ -1,6 +1,6 @@
 /**
  * The ways into the story mode a player can see (docs/story/04-systems.md
- * on claude/story-design, section 8): PLAY's Story tile and, later, the
+ * on claude/story-design, section 8): PLAY's story card, the
  * Plaza's Trailhead. Each asks `storyShown()` before it draws anything,
  * so while story screens are off (story-flag.ts, STORY_MODE_ON) no tile,
  * gate or map shows (tests/unit/story-entry.test.ts).
