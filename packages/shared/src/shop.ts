@@ -571,7 +571,7 @@ export const RAINY_DAY_NAMES = {
   lumoth: "Dewdrop",
   mystowl: "Storm Watcher",
   terradon: "Lily Pad",
-  duskveil: "Grey Skies",
+  duskveil: "Gray Skies",
   coilemur: "Puddle Skipper",
   pyranda: "Rubber Ducky",
   glacelle: "Mizzle",
@@ -1681,7 +1681,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   skin(
     "wombolder",
     "snowplough",
-    "Snowplough",
+    "Snowplow",
     "rare",
     "Frosted fur and a pom-pom hat; dashing kicks up snow",
     "winter",

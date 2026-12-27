@@ -2333,7 +2333,7 @@ export const RAID_TRAITS = {
     text: "A longer opening flight, but grounding exposes the heart for 2 extra seconds.",
   },
   smouldering: {
-    name: "Smouldering",
+    name: "Smoldering",
     text: "Fire patches last longer, but less Ember Rain falls.",
   },
   molting: {
