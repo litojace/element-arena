@@ -15,7 +15,7 @@
 - The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
 - Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
   apart, no words over faces, American English, no prices, no "2.0".
-- State (27 Dec, 11:50 AM PT): **Inkpurr is made**, `inkpurr-1/`, waiting for the lead and then the owner.
+- State (27 Dec, 11:40 AM PT): **Inkpurr is made**, `inkpurr-1/`, waiting for the lead and then the owner.
   Its night in the film is run 916493, the real one by the lower lantern. Storm Twins: four lines sent to the
   lead, nothing filmed.
 
