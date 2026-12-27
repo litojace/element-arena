@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { ARENA_WAIT_TOTAL_MAX_MS } from "../../apps/client/src/arena-wait";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import { openHub, pushUntilBattle } from "./helpers";
 
@@ -31,6 +32,20 @@ export async function openStageRoom(
     .poll(() => page.evaluate(() => !!(window as any).__storyStage))
     .toBe(true);
   await page.evaluate((id) => (window as any).__storyStage.start(id), stageId);
-  await pushUntilBattle(page);
+  // A Keeper's arena and its boss took over 60 s to show on a slow CI runner
+  // (chapter 2's, 27 Dec), with the next try through.
+  await pushUntilBattle(page, { courtWithin: 120_000 });
   return errors;
+}
+
+/**
+ * The briefing is done loading: "I'm ready" can be pressed, and a Reveal's
+ * cards have turned over (it draws itself again until then). Waits as long as
+ * the game itself may hold the button, and a little over: 20 s was less than
+ * four fighters' art takes on CI's renderer (27 Dec).
+ */
+export async function briefingReady(page: Page) {
+  await expect(
+    page.locator("#instructions-ready, #raid-instructions"),
+  ).toBeEnabled({ timeout: ARENA_WAIT_TOTAL_MAX_MS + 10_000 });
 }

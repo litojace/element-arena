@@ -168,8 +168,20 @@ function readTrace(trace: { traceEvents?: TraceEvent[] }) {
   // From the first tap: what the Lobby still does before it (the renderer
   // up, the neighbours made) is no switch.
   const firstTap = Math.min(...taps.map((tap) => tap.ts));
+  // The page's own: an SVG picture is a document too, and is styled whole
+  // once, when it is first painted (251 elements of a fighter painted ahead
+  // for a battle, on a slow machine only: the CI run 52059441633).
+  const page = (trace.traceEvents ?? [])
+    .find((e) => e.name === "TracingStartedInBrowser")
+    ?.args?.data?.frames?.find((frame) => frame.isOutermostMainFrame)?.frame;
+  if (!page) throw new Error("the trace doesn't name the page's frame");
   const counts = work
-    .filter((e) => e.name === "UpdateLayoutTree" && e.ts >= firstTap)
+    .filter(
+      (e) =>
+        e.name === "UpdateLayoutTree" &&
+        e.ts >= firstTap &&
+        e.args?.beginData?.frame === page,
+    )
     .map((e) => e.args?.elementCount ?? 0);
   return {
     taps: taps.length,
@@ -183,7 +195,14 @@ type TraceEvent = {
   ts: number;
   dur?: number;
   tid: number;
-  args?: { data?: { type?: string }; elementCount?: number };
+  args?: {
+    data?: {
+      type?: string;
+      frames?: { frame: string; isOutermostMainFrame?: boolean }[];
+    };
+    beginData?: { frame?: string };
+    elementCount?: number;
+  };
 };
 
 async function measure(browser: Browser, page: Page) {

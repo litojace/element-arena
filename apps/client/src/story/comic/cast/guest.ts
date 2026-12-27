@@ -118,7 +118,7 @@ export interface Guest {
   keeper?: true;
   /**
    * The room it needs round its feet where a champion's (ROOM) is too small:
-   * a long shadow.
+   * a long shadow, a wide body.
    */
   room?: Partial<Room>;
   /** The painted pictures it always has with it (carried.ts). */
