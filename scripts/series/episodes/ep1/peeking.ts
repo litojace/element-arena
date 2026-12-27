@@ -9,8 +9,8 @@ export const PEEK = {
 
 /** Voltkit and Pyranda whole, and nobody else's nose. */
 const THE_TWO = {
-  from: { x: 655, y: 462, zoom: 3.55 },
-  to: { x: 653, y: 466, zoom: 3.68 },
+  from: { x: 651, y: 462, zoom: 3.55 },
+  to: { x: 649, y: 466, zoom: 3.68 },
 };
 
 export const PEEKING: SceneScript = {
