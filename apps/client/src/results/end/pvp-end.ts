@@ -36,6 +36,8 @@ export interface PvpFacts {
   coins?: number;
   /** The daily gift, in a line. */
   gift?: string;
+  /** Word of the story mode, on one match's results only (story/intro/). */
+  story?: string;
   /** Losses in a row against bots, this one counted. */
   botLosses?: number;
   /** Who was gone as the match ended (left-early.ts). */
@@ -275,6 +277,7 @@ export function pvpEnd(f: PvpFacts): EndView {
       notSaved?.tone === "error" ? notSaved : undefined,
     ),
     note:
+      (f.story ? { text: f.story } : undefined) ??
       coach(f, me, how.mood) ??
       rankAhead(rating) ??
       placeAhead(s, me) ??
