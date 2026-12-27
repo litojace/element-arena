@@ -13,6 +13,7 @@ import {
   faceAsMoved,
   faceTarget,
   showFacings,
+  shownAngle,
   type BossFacings,
 } from "./raid-boss-facing.js";
 import {
@@ -1232,6 +1233,10 @@ export class RaidArena extends Arena {
       if (asMoved) faceAsMoved(this.facings, boss);
       else if (!this.dazed(boss)) faceTarget(this.facings, boss, target, dt);
     }
+  }
+  /** A boss looks where the raiders see it look. */
+  protected override lookOf(p: Fighter) {
+    return shownAngle(this.facings, p);
   }
   /** Staggered: it follows nobody. */
   protected dazed(_boss: Fighter) {

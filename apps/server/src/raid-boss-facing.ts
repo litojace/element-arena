@@ -3,9 +3,9 @@
  *
  * The simulation turns every fighter to its input's aim, and a boss's input
  * is blank, which aims at the court's middle: a boss below it stood with its
- * back to the raiders. That angle stays as it is, since a hit reads it
- * (Eyespot Flash stuns whoever looks at Lumoth). What the raiders are sent
- * is this one (RaidArena.snapshot): it only shows, and no rule reads it.
+ * back to the raiders. That angle stays as it is. The raiders are sent this
+ * one instead (RaidArena.snapshot), and Eyespot Flash, which stuns whoever
+ * looks at Lumoth, goes by it too (RaidArena.lookOf).
  */
 import type { Fighter } from "../../../packages/shared/src/index.js";
 

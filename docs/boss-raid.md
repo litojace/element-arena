@@ -47,7 +47,7 @@ The shared brain lives in `apps/server/src/raid.ts` (`RaidArena`) with its pure 
 
 ### Which way a boss looks
 
-Raiders see a boss face the raider its latest attack went for (`apps/server/src/raid-boss-facing.ts`). It turns over a few ticks, lets that raider dodge a step before it follows, and holds still with nobody to face, with its target underfoot or while staggered. In a charge it looks down the lane, and in a story phase it keeps the phase's own pose. This way is only sent to be drawn: the boss's own angle in the simulation still points at the court's middle, and Eyespot Flash (which stuns whoever looks at Lumoth) reads that one.
+Raiders see a boss face the raider its latest attack went for (`apps/server/src/raid-boss-facing.ts`). It turns over a few ticks, lets that raider dodge a step before it follows, and holds still with nobody to face, with its target underfoot or while staggered. In a charge it looks down the lane, and in a story phase it keeps the phase's own pose. The boss's own angle in the simulation still points at the court's middle; raiders are sent this way instead, and Eyespot Flash (which stuns whoever looks at Lumoth) goes by it too.
 
 ### Fair warnings (the honesty rules)
 

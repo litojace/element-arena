@@ -161,25 +161,30 @@ describe("a boss's facing", () => {
     }
   });
 
-  it("only shows: Eyespot Flash still reads the boss's own angle", () => {
-    // Its own angle points at the middle: a Lumoth on that side staggers it,
-    // a Lumoth behind it, whom it is shown to face, doesn't.
-    const stagger = (at: Point) => {
+  it("is stunned by Eyespot Flash for looking at Lumoth as it is shown", () => {
+    // Its own angle points at the middle, on this side of it or behind it:
+    // only the way it is shown to face counts.
+    const stagger = (lumoth: Point, target: "lumoth" | "voltkit") => {
       const a = raid("somnara");
-      a.lastTargetId = "lumoth";
-      hold(a, 0.6, { boss, lumoth: at, voltkit: { x: 200, y: 450 } });
+      a.lastTargetId = target;
+      const away = { x: 2 * boss.x - lumoth.x, y: 2 * boss.y - lumoth.y };
+      hold(a, 0.6, { boss, lumoth, voltkit: away });
       const [b] = bossesOf(a),
         me = a.players.find((p) => p.id === "lumoth")!;
       expect(b.angle).toBeCloseTo(way(boss, MIDDLE), 2);
-      expect(between(shown(a, b), way(boss, at))).toBeLessThan(0.35);
       const before = a.raid.stagger,
         flash = a.kit(me).skills.find((s) => s.kind === "gaze")!;
       a.cast(me, flash);
       return a.raid.stagger - before;
     };
-    expect(stagger({ x: 800, y: 450 })).toBeGreaterThan(3);
-    const behind = stagger({ x: 800, y: 750 });
-    expect(behind).toBeGreaterThan(0);
-    expect(behind).toBeLessThan(3);
+    for (const lumoth of [
+      { x: 800, y: 450 },
+      { x: 800, y: 750 },
+    ]) {
+      expect(stagger(lumoth, "lumoth")).toBeGreaterThan(3);
+      const looksAway = stagger(lumoth, "voltkit");
+      expect(looksAway).toBeGreaterThan(0);
+      expect(looksAway).toBeLessThan(3);
+    }
   });
 });
