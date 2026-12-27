@@ -23,7 +23,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.before.hum":
     "Bảy Thú\u00a0Giữ\u00a0Nốt cùng gìn giữ Tiếng\u00a0Ngân, bài hát ẩn trong mọi thứ.",
   "story.ch2.before.count":
-    "Giờ nó bị lệch. Một Thú\u00a0Giữ\u00a0Nốt đã đúng nốt trở lại. Còn sáu.",
+    "Giờ nó bị lệch. Một Thú\u00a0Giữ\u00a0Nốt đã đúng tông trở lại. Còn sáu.",
   "story.ch2.before.last":
     "Lần trước: Cragmuff chịu ngồi nghỉ. Rồi một lệnh hoàng\u00a0gia trồi lên từ giếng.",
   "story.ch2.before.follow":
@@ -167,7 +167,7 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.oneMoreGo": "Lệnh hoàng\u00a0gia: trượt thêm một lượt nữa.",
   "story.ch2.tide.note": "RÊ~",
   "story.ch2.noteBack":
-    "Thú\u00a0Giữ\u00a0Nốt RÊ đã đúng nốt trở lại. Được hai rồi. Còn năm.",
+    "Thú\u00a0Giữ\u00a0Nốt RÊ đã đúng tông trở lại. Được hai rồi. Còn năm.",
   "story.ch2.tide.rightOnTime": "Hôm đó nước lên đúng giờ. Và ai cũng có mặt.",
   "story.ch2.night.washedIn":
     "Một cái chai trôi vào bờ. Bên trong có một tờ giấy.",
