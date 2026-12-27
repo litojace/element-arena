@@ -21,6 +21,11 @@ const FILMS = [
     story: ["dive", "dive", "leaf-storm", "thunderstorm"],
     moves: 1,
   },
+  {
+    film: "inkpurr-yard",
+    story: ["split", "radiant-flare"],
+    moves: 1,
+  },
 ];
 
 describe.each(FILMS)("$film leaves the eye time", (told) => {

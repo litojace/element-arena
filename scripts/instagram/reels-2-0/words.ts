@@ -31,14 +31,19 @@ export const ELEMENTS = [
 ] as const;
 export type Element = (typeof ELEMENTS)[number];
 export const elementColour = (e: Element) => token(`--el-${e}`);
-/** A line: its words, and how far down it sits. */
-export type Line = { text: string; top?: number };
+/** A line: its words, how far down it sits, and how big it may be (px), where
+ * its letters are wider than most. */
+export type Line = { text: string; top?: number; most?: number };
 
 /** As big as the safe zone's width takes, never past this. */
 const SIZE = { most: 96, perLetter: 0.47 };
-export function linePage({ text, top = KEEP.top + 20 }: Line) {
+export function linePage({
+  text,
+  top = KEEP.top + 20,
+  most = SIZE.most,
+}: Line) {
   const size = Math.min(
-    SIZE.most,
+    most,
     Math.floor((KEEP.right - KEEP.left - 60) / (text.length * SIZE.perLetter)),
   );
   return shell(

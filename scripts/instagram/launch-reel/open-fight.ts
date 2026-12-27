@@ -56,6 +56,9 @@ const patchesFor = (
       "the callout's room",
     ],
   ],
+  // A curse's stacks sit on top of a raider's plate; a boss film hides the
+  // plates, so they come down to the head.
+  "raid-gloomshade-art.ts": [["p.y - 112,", "p.y - 80,", "a curse's stacks"]],
   "battle/ult-name/show.ts": [
     [
       "y: at.y - (plateSeen ? 0 : PLATE_HEIGHT)",

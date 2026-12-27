@@ -98,11 +98,22 @@ function hurt(arena: any, { health }: BossCue) {
   arena.players.find((p: any) => p.raidBoss).hp = arena.raid.maxHp * health;
 }
 
+/** Whether it comes without a warning: in its last chapter Inkpurr splits at
+ * once, each time its core closes. */
+export const unwarned = (
+  kind: BossAttack["kind"],
+  chapter?: { phase: number },
+) => kind === "split" && chapter?.phase === 3;
+
 /** Starts the attack now, at its target; the seconds until it lands. */
 function begin(arena: any, { kind, target = 0 }: BossAttack): number {
   if (kind === "shield") {
     // The light has been held long enough: the raid's own code does the rest.
     arena.relayHold = () => 0;
+    return 0;
+  }
+  if (unwarned(kind, arena.raid)) {
+    arena.splitWhenCovered = true;
     return 0;
   }
   const fighter = arena.players.filter((p: any) => !p.raidBoss)[target];

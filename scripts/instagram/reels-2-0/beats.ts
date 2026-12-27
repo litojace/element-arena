@@ -11,6 +11,8 @@ export const SONGS = {
   pvp: { bpm: 140, first: 60 / 140 },
   // Exactly 75 bars from its first sample (docs/music.md).
   lobby: { bpm: 105, first: 0 },
+  // Measured as the raid's: 150 a minute from its first sample.
+  spire: { bpm: 150, first: 0 },
 } as const;
 export type Song = keyof typeof SONGS;
 

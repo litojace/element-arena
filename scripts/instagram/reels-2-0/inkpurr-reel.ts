@@ -1,53 +1,166 @@
 /**
- * Four friends against Inkpurr: five cats, and only one has a shadow. So far the
- * night it is told in, and the friends standing by: their fight comes next.
+ * Four friends against Inkpurr: five cats, and only one has a shadow.
+ *
+ * 1. Under the Reel's opening one cat bursts into five, round the friends. The
+ *    real one is by the lower lantern, and has a shadow; a copy is by the upper
+ *    one, and has none.
+ * 2. For three seconds nobody strikes and the camera is still: whoever watches
+ *    can find it. The friends peer at four of them, never at the real one.
+ * 3. Pyranda hits a copy. It pops, and a curse clings to Pyranda.
+ * 4. They see the shadow, and run to it. Six hits in a row, a beat apart, and
+ *    the copies vanish.
+ * 5. Lumoth's flare ends the night: it melts into its puddle.
+ *
+ * Neither Cragmuff's story nor Tidelotl's: here the viewer knows more than the
+ * friends do.
  */
+import { ULT_SLOT } from "../../../packages/shared/src/index";
+import { beatFrames } from "./beats";
+import { FPS } from "./plan";
+import type { Act, Place } from "./script";
 import { scripted, type Fight } from "./scripted";
+
+/** When (s) it splits, Pyranda hits the copy, and the last of the six hits
+ * lands. */
+export const INKPURR = { splits: 1, wrong: 5.9, found: 10.4 };
+
+/** The six hits land a beat of the song apart. */
+const BEAT = beatFrames("spire") / FPS;
+/** One basic attack, felt on hit `n` of the six, `flies` seconds after it is
+ * pressed. */
+const strikes = (n: number, flies: number): Act[] => {
+  const at = INKPURR.found - (6 - n) * BEAT - flies;
+  return [
+    { at, strike: "boss" },
+    { at: at + 2 / FPS, strike: null },
+  ];
+};
+
+/** The copy they hit, the real one, and where the one cat stood before. */
+const COPY: Place = [800, 430],
+  REAL: Place = [445, 655],
+  FIRST: Place = [620, 430];
+
+/** Till it splits they fight the one cat there is, and then stare at where it
+ * was: a look at the boss would follow the real one, and give it away. */
+const before: Act[] = [
+  { at: -1.6, strike: "boss" },
+  { at: INKPURR.splits - 0.2, strike: null },
+  { at: INKPURR.splits - 0.2, look: FIRST },
+];
+/** Its core is open: all at it, till the flare bursts. */
+const finish: Act[] = [
+  { at: INKPURR.found + 0.3, strike: "boss" },
+  { at: INKPURR.found + 2.4, strike: null },
+];
+const looks = (at: number, look: Place): Act => ({ at, look });
 
 const STORY: Fight = {
   on: {
     boss: "gloomshade",
     cue: {
-      stands: [980, 430],
-      attacks: [{ kind: "split", lands: 1 }],
+      stands: FIRST,
+      attacks: [{ kind: "split", lands: INKPURR.splits }],
       travels: true,
       facesUs: true,
-      chapter: { phase: 2, peril: 3 },
+      // The last chapter: it splits again each time its core closes.
+      chapter: { phase: 3, peril: 3 },
       plain: true,
-      // It splits over one half of the court: the real one by the upper lantern,
-      // a copy by the lower one, and both stay there for seven seconds.
-      run: 480,
+      // All five land on one half of the court, the real one at (445, 655) by
+      // the lower lantern, a copy by the upper one, and stay for five seconds.
+      run: 916493,
+      health: 0.098,
     },
   },
-  seconds: 6,
-  blow: 1,
+  seconds: 16.4,
+  blow: INKPURR.found,
+  bossBar: 0,
+  // It looks at us: their numbers on both sides of its face.
+  aside: { me: [-118, -40], p2: [-118, 45], p3: [118, -40], p4: [118, 45] },
   actors: [
     {
       name: "lumi",
       champion: "lumoth",
-      starts: [950, 560],
-      acts: [{ at: 0, look: "boss" }],
+      starts: [560, 560],
+      acts: [
+        ...before,
+        { at: 1.2, run: [690, 280] },
+        looks(1.2, [800, 210]),
+        { at: 3, run: [605, 235] },
+        looks(3, [445, 225]),
+        { at: 4.6, run: [625, 320] },
+        looks(4.6, COPY),
+        { at: 7, run: [600, 510] },
+        looks(7, REAL),
+        ...strikes(1, 0.07),
+        ...strikes(5, 0.07),
+        { at: INKPURR.found + 0.2, cast: ULT_SLOT, aim: "boss" },
+      ],
     },
     {
       name: "ember",
       champion: "pyranda",
-      starts: [1040, 560],
-      acts: [{ at: 0, look: "boss" }],
+      starts: [690, 560],
+      acts: [
+        ...before,
+        { at: 1.2, run: [665, 465] },
+        looks(1.2, COPY),
+        { at: 2.9, run: [650, 400] },
+        { at: 4.3, run: [665, 465] },
+        { at: INKPURR.wrong - 0.2, strike: COPY },
+        { at: INKPURR.wrong - 0.13, strike: null },
+        // Into the lantern's light, which lifts the curse: ahead of the
+        // others, whom it would spread to, and clear of the words.
+        { at: 6.4, run: [600, 700] },
+        { at: 7.5, run: [390, 708] },
+        looks(6.4, REAL),
+        ...strikes(4, 0),
+        ...finish,
+      ],
     },
     {
       name: "bubbles",
       champion: "tidefin",
-      starts: [900, 620],
-      acts: [{ at: 0, look: "boss" }],
+      starts: [500, 500],
+      acts: [
+        ...before,
+        { at: 1.2, run: [555, 290] },
+        looks(1.2, [445, 225]),
+        { at: 2.7, run: [560, 400] },
+        looks(2.7, COPY),
+        { at: 4.2, run: [530, 330] },
+        looks(4.2, [445, 225]),
+        { at: 6.6, run: [500, 500] },
+        looks(6.6, REAL),
+        ...strikes(3, 0.05),
+        ...strikes(6, 0.04),
+        ...finish,
+      ],
     },
     {
       name: "shardy",
       champion: "auralynx",
-      starts: [1080, 640],
-      acts: [{ at: 0, look: "boss" }],
+      starts: [745, 480],
+      acts: [
+        ...before,
+        { at: 1.2, run: [690, 610] },
+        looks(1.2, [800, 690]),
+        { at: 3.4, run: [672, 560] },
+        { at: 4.8, run: [690, 630] },
+        { at: 7.8, run: [562, 620] },
+        looks(6.8, REAL),
+        ...strikes(2, 0),
+        ...finish,
+      ],
     },
   ],
-  path: [[0, 1022, 455, 1090]],
+  // Still, so that whoever watches can look for the shadow; then in on the last
+  // cat, once the flare is out.
+  path: [
+    [0, 588, 412, 1150],
+    [14.2, 588, 412, 1150],
+    [14.65, 510, 570, 860],
+  ],
 };
 
 export const INKPURR_REEL = { "inkpurr-yard": scripted(STORY) };
