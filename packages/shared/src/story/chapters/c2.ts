@@ -14,7 +14,8 @@
 import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
-import type { StoryChapter, StoryFoe, StoryReward } from "../types.js";
+import type { StoryChapter, StoryReward } from "../types.js";
+import { inEncore } from "./in-encore.js";
 
 /** The story content that first carries chapter 2 (releases.ts). */
 const SINCE = 2;
@@ -27,13 +28,6 @@ const KEEPER: StoryReward = {
   shards: 8,
   titles: [{ id: KEEPER_TITLES.c2.title, since: SINCE }],
 };
-
-/**
- * A stage's foes, with `health` times their own in its Encore, so a skilled
- * player wins 55-70% of it (docs/story-chapter-2.md, "Balance").
- */
-const inEncore = (health: number, foes: StoryFoe[]): StoryFoe[] =>
-  foes.map((foe) => ({ ...foe, encoreHealth: health }));
 
 export const CHAPTER_2: StoryChapter = {
   id: "c2",

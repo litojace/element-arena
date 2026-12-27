@@ -22,7 +22,7 @@ const you = (): ComicYou => ({
 });
 
 /** Open this comic as you; rejects with story screens off. */
-export function readAsYou(
+export async function readAsYou(
   comic: Comic,
   audio?: ComicAudio,
   opening?: ComicOpening,
