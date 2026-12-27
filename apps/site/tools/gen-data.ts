@@ -233,7 +233,7 @@ const SLOT_NAMES: Record<string, string> = {
   victory: "Victory for every fighter",
   entrance: "Entrance for every fighter",
   frame: "Portrait frame",
-  colours: "Colours for every fighter",
+  colours: "Colors for every fighter",
 };
 /** The pause and play switch every stage carries (site.js). */
 const MOTION_BUTTON = `<button type="button" class="motion" data-motion-toggle aria-label="Pause motion"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>`;

@@ -20,6 +20,25 @@ const BRITISH = new RegExp(
   "i",
 );
 
+const britishIn = (words: string) =>
+  words.match(new RegExp(BRITISH, "gi")) ?? [];
+
+/** What a page says: its text, and the words its attributes carry. */
+function pageWords(html: string): string {
+  const page = html.replace(
+    /<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g,
+    " ",
+  );
+  const attributes = [
+    ...page.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g),
+  ].map((match) => match[1]);
+  return [page.replace(/<[^>]*>/g, " "), ...attributes].join("\n");
+}
+
+/** What a document says, without its code and its links' addresses. */
+const docWords = (markdown: string) =>
+  markdown.replace(/```[\s\S]*?```|`[^`\n]*`|\]\([^)]*\)/g, " ");
+
 describe("American English", () => {
   it("knows British spelling from American", () => {
     for (const word of ["colour", "Grey", "centre", "favourite", "cancelled"])
@@ -39,10 +58,22 @@ describe("American English", () => {
     expect(names.filter((name) => BRITISH.test(name))).toEqual([]);
   });
 
-  it("is what the website's front page says", () => {
-    const words = readFileSync("apps/site/index.html", "utf8")
-      .replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, " ")
-      .replace(/<[^>]*>/g, " ");
-    expect(words.match(new RegExp(BRITISH, "gi")) ?? []).toEqual([]);
+  it.each([
+    "apps/site/index.html",
+    "apps/site/account/index.html",
+    "apps/site/iphone/index.html",
+    "apps/site/stats/index.html",
+    "apps/site/support/index.html",
+  ])("is what the website says, alt texts too: %s", (page) => {
+    expect(britishIn(pageWords(readFileSync(page, "utf8")))).toEqual([]);
+  });
+
+  it.each([
+    "README.md",
+    "docs/player-guide.md",
+    "docs/app-store-listing.md",
+    "docs/coin-packs-store-drafts.md",
+  ])("is what we publish about the game: %s", (doc) => {
+    expect(britishIn(docWords(readFileSync(doc, "utf8")))).toEqual([]);
   });
 });
