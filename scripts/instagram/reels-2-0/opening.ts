@@ -38,7 +38,8 @@ import { EDITS } from "./trials";
 /** How far the sunburst turns, in degrees a second (draw.ts TURN). */
 const TURN = 2.5;
 
-const outlined = (size: number, edge = 0.13) =>
+/** Heavy enough to close the gaps inside a C and an F. */
+const outlined = (size: number, edge = 0.145) =>
   `font-family:Anton;text-transform:uppercase;letter-spacing:.02em;color:${PAPER};font-size:${size}px;line-height:1.12;white-space:nowrap;-webkit-text-stroke:${Math.round(size * edge)}px ${INK};paint-order:stroke fill;text-shadow:0 ${Math.round(size * 0.05)}px 0 ${INK}`;
 /** How wide our heading font sets a letter, an M or W and a space, as shares of
  * its size. */
