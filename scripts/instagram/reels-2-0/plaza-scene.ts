@@ -5,6 +5,7 @@
  * stands on it, a kick goes where the pitch sends it. Only the list is ours.
  */
 import type { CharacterId } from "../../../packages/shared/src/index";
+import type { PetSpecies } from "../../../packages/shared/src/pets";
 import type {
   PlazaEmote,
   PlazaPairEmoteId,
@@ -45,6 +46,8 @@ export type Visitor = {
   id: string;
   character: CharacterId;
   from: Place;
+  /** The pet that follows them: its species and skin (packages/shared/src/pets.ts). */
+  pet?: { species: PetSpecies; skin: string };
   deeds?: Deed[];
 };
 /** The whole state of a match, as the server had it. */

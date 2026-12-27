@@ -281,7 +281,7 @@ export async function gather(page: Page, scene: PlazaScene) {
       w.__plaza.setTod(tod);
       w.__plazaPosition(watch[0], watch[1]);
       w.__plaza.place({ x: watch[0], y: watch[1], vx: 0, vy: 0 });
-      for (const { id, character, from } of people as Visitor[]) {
+      for (const { id, character, from, pet } of people as Visitor[]) {
         // It knows today's ball rules (plaza-ball.ts PLAZA_BALL_RULES), so it
         // may KICK.
         world.join(
@@ -294,6 +294,7 @@ export async function gather(page: Page, scene: PlazaScene) {
             level: 9,
             character,
             skin: null,
+            pet: pet ?? null,
           },
           Date.now(),
           3,

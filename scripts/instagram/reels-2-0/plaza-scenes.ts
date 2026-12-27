@@ -2,6 +2,7 @@
 import { BOBA_SCENES } from "./boba-scenes";
 import { HUG_SCENES } from "./hug-scenes";
 import { ORB_MATCH_SCENES } from "./orb-match-scenes";
+import { OUTRUN_SCENES } from "../newcomer/outrun-scenes";
 import { ORB_SCENES } from "./orb-scenes";
 import { SHOWER_SCENES } from "./shower-scenes";
 import type { Deed, PlazaScene } from "./plaza-scene";
@@ -154,6 +155,7 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
   },
   ...HUG_SCENES,
   ...BOBA_SCENES,
+  ...OUTRUN_SCENES,
   ...SHOWER_SCENES,
   ...ORB_SCENES,
   ...ORB_MATCH_SCENES,
