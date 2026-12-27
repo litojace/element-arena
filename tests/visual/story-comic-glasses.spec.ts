@@ -78,6 +78,8 @@ const played = (page: Page, ms: number) =>
     // Once for its parts to be fitted, then at the moment asked for.
     rigs.game.step(performance.now(), 16);
     rigs.playing.start = performance.now() - ms;
+    // (Two frames so close look like a fast screen's: the cap skips one.)
+    rigs.cap.reset();
     rigs.game.step(performance.now(), 16);
     const pairs = rigs.scene.children.list.flatMap((figure: any) => {
       const list = figure.list ?? [];
