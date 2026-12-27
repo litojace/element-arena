@@ -409,3 +409,13 @@ the list of dark places, our "dusk" included. Pictures: `captions/`.
 - **Tails over a friend.** Don't move a bubble by hand because its tail crosses
   a friend. Account 2 mends that in the kit (`claude/story-first-tails`), which
   goes in after chapter 4 and before chapter 5.
+
+## Main paints comics ahead (#1953; LEAD, 27 Dec)
+
+Main now paints only the views a page shows of each villager (67b726c6d), so
+one in glasses, seen from the side, lost them until chapter 5's c8e900788 (on
+#1969), which is in the shared code and comes with chapter 5. **No villager of
+chapter 6 wears glasses** (no `glasses` anywhere in the story's code on
+1d7024413), so nothing to add here. After joining main, do run
+`story-comic-rig-game.spec.ts -g ch6` and look at the villagers that turn,
+carry something or shut their eyes: they are the ones a missing view would show.
