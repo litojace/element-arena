@@ -80,6 +80,38 @@ async function settledSign(page: Page) {
   });
 }
 
+test.describe("the Trailhead's name over a head", () => {
+  test.use({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("fades while you stand under it, and comes back", async ({
+    page,
+  }, info) => {
+    test.setTimeout(180_000);
+    await skipTour(page);
+    const errors = await openPlaza(page);
+    // Just north of the arch your head is where the name is; in the arch,
+    // below it.
+    for (const [y, alpha] of [
+      [1440, 0],
+      [1530, 1],
+    ]) {
+      await page.evaluate((py) => (window as any).__plazaPosition(1350, py), y);
+      await page.waitForTimeout(2500);
+      await settle(page);
+      await expect
+        .poll(async () => (await settledSign(page)).alpha, {
+          message: `standing at 1350,${y}`,
+        })
+        .toBe(alpha);
+      await snap(page, info, `trailhead-head-${y}`);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
 for (const size of SIZES)
   for (const lang of ["vi", "es"])
     test.describe(`the Trailhead's name at ${size.name} in ${lang}`, () => {
