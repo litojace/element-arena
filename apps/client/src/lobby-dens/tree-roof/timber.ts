@@ -1,6 +1,6 @@
 /**
- * The roof's timber, painted: the pen, the wood's grain and the beams both
- * roofs share (geometry.ts says where they lie).
+ * The roof's timber, painted: the pen, the wood's grain, the beams and
+ * the light on them (geometry.ts says where they lie).
  */
 import {
   band,
@@ -21,6 +21,7 @@ import {
   BEAM_BOTTOM,
   BEAM_FOOT,
   BEAM_TOP,
+  LIGHT_HOOKS,
   ROOF_RECT,
   TIE,
   type Point,
@@ -197,7 +198,11 @@ export function tieBeam(c: Ctx, tone: RGB) {
 }
 
 /** The string lights' bulbs (dens/tree.ts lights): they hang at y 138. */
-const BULBS = Array.from({ length: 10 }, (_, i) => 330 + 73 * (i + 0.5));
+const BULB_GAP = (LIGHT_HOOKS[1] - LIGHT_HOOKS[0]) / 5;
+const BULBS = Array.from(
+  { length: 10 },
+  (_, i) => LIGHT_HOOKS[0] + BULB_GAP * (i + 0.5),
+);
 /**
  * The room's light on the roof, over everything painted: the lamps warm the
  * beam and the first boards, the window's light comes up off the floor at

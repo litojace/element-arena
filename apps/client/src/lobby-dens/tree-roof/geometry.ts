@@ -17,8 +17,6 @@ export const at = (X: number, h: number, z: number): Point => [
   EYE.x + X / z,
   EYE.y - h / z,
 ];
-/** The z at which height h crosses the drawing's y. */
-export const depthAt = (h: number, y: number) => h / (EYE.y - y);
 /** How deep one unit of z is, in the wall's units (for round things). */
 export const DEEP = 1200;
 
@@ -28,7 +26,7 @@ export const BEAM_TOP = at(0, BEAM.top, BEAM.z)[1];
 export const BEAM_BOTTOM = at(0, BEAM.bottom, BEAM.z)[1];
 /** Where the beam's underside meets the wall. */
 export const BEAM_FOOT = at(0, BEAM.bottom, 1)[1];
-/** The boards' (or the thatch's) underside. */
+/** The boards' underside. */
 export const ROOF = 300.75;
 /** The rafters: they stand on the beam and hold the roof up. The trunk's
  * opening lies whole between two of them. */
@@ -36,6 +34,9 @@ export const RAFTER = { half: 24, bottom: BEAM.top } as const;
 export const RAFTERS = [-1343, -1008, -673, -338, -3, 332, 667, 1002, 1337];
 /** The tie beam under the rafters, nearer us: a party's view shows it. */
 export const TIE = { far: 0.56, near: 0.525, bottom: 244 } as const;
+
+/** Where the string lights' hooks screw into the beam's underside. */
+export const LIGHT_HOOKS = [330, 695, 1060] as const;
 
 /** The trunk's opening: a round hole in the roof, over the trunk's foot. */
 const HOLE = { X: 537.5, z: 0.86, r: 96, thick: 16 } as const;

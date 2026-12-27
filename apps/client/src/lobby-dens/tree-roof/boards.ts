@@ -1,5 +1,5 @@
 /**
- * The Treehouse's roof, direction A: planks laid across big squared rafters
+ * The Treehouse's roof, painted: planks laid across big squared rafters
  * that run toward us and rest on the wall's top beam, a carved wooden ring
  * round the trunk's opening, a peg through each joint.
  */

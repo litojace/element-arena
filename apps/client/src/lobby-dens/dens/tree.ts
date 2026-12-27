@@ -1,13 +1,14 @@
 /**
  * Treehouse (free): a cabin of grained planks (knots, nails, a top beam and
  * a skirting board) built round the tree's own trunk, which comes up
- * through the floor boards and out through the ceiling, roots, moss,
+ * through the floor boards and out through a round opening in the plank
+ * roof (tree-roof/, painted; dark and quiet up where the top bar stands
+ * over it), roots, moss,
  * mushrooms and a carved heart on its bark, a sleepy owl in its knot hole
  * and a leafy branch reaching into the room. A round window with a bolted
  * frame looks out on hills, a cloud and a bluebird on a branch; its light
  * falls across the floor. A rope ladder hangs from the beam on two rings,
- * string lights hang in two swags from brass hooks on it (the ceiling above
- * stays plain: the top bar stands over it), a crayon drawing of the
+ * string lights hang in two swags from brass hooks under it, a crayon drawing of the
  * treehouse is taped up high in the middle, and a shelf holds firefly jars,
  * a toadstool and books, with binoculars and a backpack on pegs under it.
  * On the floor boards: a braided rug in the middle; back by the wall
@@ -45,6 +46,7 @@ import {
 } from "../kit";
 import {
   COLLAR_RECT,
+  LIGHT_HOOKS,
   OPENING,
   ROOF_RECT,
   trunkTop,
@@ -221,8 +223,8 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 
   // String lights in two swags between brass hooks on the beam.
   const cols = [GOLD, "#ff9d8a", PAPER, "#9fe3a8", "#ffd2a0"];
-  const hooks = [330, 695, 1060];
-  const lights = `${bulbs(330, 695, 122, 16, 5, cols, true)}${bulbs(695, 1060, 122, 16, 5, cols.slice(2).concat(cols.slice(0, 2)), true)}${hooks.map((x) => `<path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" stroke="#c9a46a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="${x}" cy="114" rx="6" ry="2.6" fill="#c9a46a" ${K} stroke-width="2"/>`).join("")}`;
+  const [h0, h1, h2] = LIGHT_HOOKS;
+  const lights = `${bulbs(h0, h1, 122, 16, 5, cols, true)}${bulbs(h1, h2, 122, 16, 5, cols.slice(2).concat(cols.slice(0, 2)), true)}${LIGHT_HOOKS.map((x) => `<path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M${x} 115v3c-6 1-6 9 0 9s5-4 4-5" fill="none" stroke="#c9a46a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="${x}" cy="114" rx="6" ry="2.6" fill="#c9a46a" ${K} stroke-width="2"/>`).join("")}`;
 
   // A crayon drawing of the treehouse, taped up high in the middle.
   const drawing = `<g transform="rotate(-3 800 222)"><rect x="752" y="184" width="104" height="80" fill="${INK}" opacity=".18" transform="translate(5 6)"/><rect x="752" y="184" width="104" height="80" fill="${PAPER}" ${K} stroke-width="3.5"/>
@@ -271,7 +273,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 <path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="${INK}" opacity=".12"/><path d="M-20 10C-14 2-6 0 2 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
 <path d="M-4 36h8v14h-8Z" fill="${INK}" opacity=".5"/><rect x="-7" y="44" width="14" height="10" rx="2" fill="${GOLD}" ${K} stroke-width="2"/><path d="M-18 56h36v8c0 4-2 6-6 6h-24c-4 0-6-2-6-6Z" fill="none" ${K} stroke-width="3"/><path d="M-14 60h28" ${K} stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 3"/></g>`;
 
-  // The trunk: through the floor and the ceiling, roots, moss, mushrooms, a
+  // The trunk: through the floor and the roof's opening, roots, moss, mushrooms, a
   // carved heart, a sleepy owl in the knot hole and a branch into the room.
   const top = (x: number) => n(trunkTop(x));
   let fiss = "",
@@ -290,7 +292,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
   const trunkD = `M1352 ${top(1352)}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${top(1498)}${overhead} 1352 ${top(1352)}Z`;
   const H = TREE_HOLLOW;
   const trunk = `${shadow(1428, 484, 160, 14)}<path d="${trunkD}" fill="${BARK}" ${K} stroke-width="6" stroke-linejoin="round"/>
-<path d="M1468 ${top(1468)}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${top(1498)}${overhead} 1468 ${top(1468)}Z" fill="${INK}" opacity=".22"/><path ${LIT} d="M1368 ${top(1368)}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
+<path d="M1468 ${top(1468)}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${top(1498)}${overhead} 1468 ${top(1468)}Z" fill="${INK}" opacity=".22"/><linearGradient id="den-bark" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="120"><stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient><path ${LIT} d="M1367 20C1364 130 1372 300 1366 430" fill="none" stroke="url(#den-bark)" stroke-width="12"/>
 <path d="${fiss}" fill="none" ${K} stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><path d="${plates}" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M1386 476C1392 462 1398 450 1400 436M1456 480C1468 468 1476 452 1478 436" fill="none" ${K} stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M1350 456c-14 14-36 24-66 30M1416 478c-2 8-8 14-16 20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M1344 462c-6-14 8-24 20-16 6-8 20-4 20 6 4 10-4 14-14 14h-22c-2 0-4-2-4-4ZM1478 420c-2-12 10-18 18-12 4 8 2 18-6 20-6 2-12-2-12-8ZM1520 478c2-8 12-10 18-4 6-2 12 4 8 10Z" fill="#6fae5a" ${K} stroke-width="2.5"/>
 <g transform="translate(1546 484)"><path d="M-3 0v-14h6V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-14 -12c0-10 6-15 14-15s14 5 14 15Z" fill="${HOT}" ${K} stroke-width="2.5"/><circle cx="-4" cy="-19" r="2.4" fill="${PAPER}"/></g><g transform="translate(1566 488)"><path d="M-2 0v-10h5V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-10 -8c0-8 4-11 10-11s10 3 10 11Z" fill="#e8b27a" ${K} stroke-width="2.5"/></g>
