@@ -12,7 +12,16 @@ import type { Point } from "./oval";
 /** The grid's squares, px. */
 const CELL = 4;
 /** How bad covering a px² is, by what is there. */
-const WEIGHT = { words: 1.4, face: 1, beside: 0.6, body: 0.3, thing: 0.12 };
+const WEIGHT = {
+  words: 1.4,
+  face: 1,
+  /** The ends of its ears or antennae. At a face's weight they pushed
+   *  bubbles out of their reading order on a full page. */
+  tips: 0.5,
+  beside: 0.6,
+  body: 0.3,
+  thing: 0.12,
+};
 /**
  * A figure's head, in shares of its height from its ears' tips down: the
  * champions' chins are at 0.49 to 0.75 (skins/head-shape.ts), so all but
@@ -336,9 +345,10 @@ function figureOf(
   const headIsIn = { left, right, top: box.top, bottom: box.bottom };
   const headBox = inPx(headIsIn);
   const rim = rimOf(canvas, painted.touched, headIsIn, grid);
-  if (!faceless)
-    for (const [x, y] of [...head, ...rim.squares])
-      grid.mark(x, y, WEIGHT.face);
+  if (!faceless) {
+    for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
+    for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
+  }
   return {
     who: canvas.dataset.who ?? "",
     actor:

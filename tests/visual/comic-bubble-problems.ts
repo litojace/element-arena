@@ -384,7 +384,9 @@ export function bubbleProblems(page: Page) {
         // (Its own speaker's tail may end on theirs.)
         for (const h of heads) {
           const tips = speakers.includes(h) ? 0 : covers(h.tips, b.paper);
-          if (tips > 0.02)
+          // (Their outline against the paper's is no more than this; ears
+          // really under a bubble were at 16 to 42%.)
+          if (tips > 0.05)
             problem(`covers ${percent(tips)} of the tips of ${h.who}'s ears`);
         }
         const { tails } = b;
