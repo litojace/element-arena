@@ -53,6 +53,7 @@
     {
       "id": "1-ask",
       "page": "did-not-ask",
+      "labelAt": 34,
       "label": "1",
       "lines": ["1-whyNot", "1-doesntAsk"]
     },
@@ -65,6 +66,7 @@
     {
       "id": "2-ask",
       "page": "did-not-ask",
+      "labelAt": 34,
       "label": "2",
       "lines": ["2-whyNot", "2-doesntAsk"]
     },
@@ -77,6 +79,7 @@
     {
       "id": "3-ask",
       "page": "did-not-ask",
+      "labelAt": 34,
       "label": "3",
       "lines": ["3-whyNot", "3-doesntAsk"]
     },

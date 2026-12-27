@@ -26,6 +26,8 @@ interface ClipPage {
   page?: string;
   cast?: keyof typeof CAST;
   label?: string;
+  /** Where the label stands on one of the comic's pages, % from the left. */
+  labelAt?: number;
   lines: Spoken[];
 }
 interface Plan {
@@ -51,6 +53,7 @@ function waitFor(page: ComicPage, spoken: readonly Spoken[], plan: Plan) {
     const waits = i || line.reaction ? free + line.reaction : own;
     const at = Math.round(waits);
     if (bubbles[i]) bubbles[i].at = at;
+    else panel.captionAt = at;
     free = at + plan.voiceAfter + line.ms;
     return { id: line.id, own, at };
   });
@@ -130,11 +133,11 @@ function made(clip: ClipPage, comic: string): ComicPage {
     const [panel] = page.panels;
     panel.cues = [];
     panel.sounds = [
-      ...lettering(clip.cast!.toUpperCase(), 21, 9),
-      ...lettering(clip.label ?? "", 41, 9),
+      ...lettering(`${clip.cast!.toUpperCase()} ${clip.label ?? ""}`, 24, 9),
     ];
     cast.change(panel);
-  } else if (clip.label) page.panels[0].sounds = lettering(clip.label, 6, 5);
+  } else if (clip.label)
+    page.panels[0].sounds = lettering(clip.label, clip.labelAt ?? 6, 5);
   return page as ComicPage;
 }
 
