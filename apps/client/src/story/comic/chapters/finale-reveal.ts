@@ -150,9 +150,9 @@ const asGiants = (): ComicActor[] =>
 const OUTWARD = { from: 5200, each: 130, ms: 160 };
 /** The ring's far side, stills of the picture: whom, where, when it turns. */
 const FAR_SIDE: readonly (readonly [...Standing, nth: number])[] = [
-  ["lumoth", 46.5, 49, 17, 5],
-  ["coilemur", 53, 49, 17.5, 4],
-  ["astrabun", 58.5, 49, 17.5, 3],
+  ["lumoth", 50.2, 46.5, 16, 5],
+  ["coilemur", 55, 47, 16, 4],
+  ["astrabun", 59.3, 47, 16, 3],
   ["halcyra", 63, 42, 18.5, 2],
 ];
 const turnsRound = ([

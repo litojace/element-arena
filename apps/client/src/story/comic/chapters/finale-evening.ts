@@ -229,8 +229,8 @@ const onTheBenchTheySay: ComicPanel = {
   ms: 6000,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
   camera: {
-    from: { x: -50.8, y: -47.5, zoom: 2.02 },
-    to: { x: -51, y: -48.5, zoom: 2.06 },
+    from: { x: -50.8, y: -43.5, zoom: 2.02 },
+    to: { x: -51, y: -44.5, zoom: 2.06 },
     ms: 6000,
   },
   bubbles: [
