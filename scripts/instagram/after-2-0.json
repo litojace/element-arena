@@ -1,0 +1,152 @@
+{
+  "_": "Reels the owner has approved for after update 2.0 is live. Nothing reads this file and nothing here has a day: when 2.0 is out, each moves to plan.json (and scripts/youtube's plan) with its time. If 2.0's final look differs from 'filmedOn', film again and ask the owner again. 'sameAs' is the newest 2.0 build each was compared with and looks the same as.",
+  "reels": [
+    {
+      "id": "35-volt-boba-reel",
+      "kind": "reel",
+      "video": "35-volt-boba-reel.mp4",
+      "cover": "35-volt-boba-reel-cover.jpg",
+      "story": "35-volt-boba-reel-story.jpg",
+      "md5": "d989fda5ced1e4ea1c5d9c0c186b3d0c",
+      "filmedOn": "f956559254",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Beaten. By a tortoise. 🐢💨\n\nTerradon was too slow, so Terradon grabbed a Volt Boba. Astrabun is still processing it.\n\nVolt Bobas are free at the truck in the Plaza: 30 seconds of running 30% faster. The Dash Track is right there, so go make someone's jaw drop.\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #cozygames #gameart",
+      "youtube": {
+        "title": "The rabbit did NOT see this coming 🐢💨 TussleTails #shorts",
+        "description": "Terradon is too slow, grabs a free Volt Boba and passes Astrabun at the last hurdle.\n\nVolt Bobas are free in the Plaza: 30 seconds of running 30% faster.\n\nPlay free: https://play.tussletails.com\nAlso on the App Store. In-App Purchases.\n\n#TussleTails #shorts #indiegame"
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "36-orb-ball-reel",
+      "kind": "reel",
+      "video": "36-orb-ball-reel.mp4",
+      "cover": "36-orb-ball-reel-cover.jpg",
+      "story": "36-orb-ball-reel-story.jpg",
+      "md5": "b4f7bafca990f20711494b7db6ab6770",
+      "filmedOn": "4e37c40e46",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Four bots. No humans. A real match. ⚽\n\nTidefin gets most of the chances. Voltkit gets the goal.\n\nOrb Ball is always on in the Plaza, and you can jump in on their soccer game anytime.\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #soccer #gamedev",
+      "youtube": {
+        "title": "Red shoots and shoots. Then blue does this ⚽ TussleTails #shorts",
+        "description": "A real Orb Ball match between the Plaza's own four bots. Tidefin gets most of the chances. Voltkit gets the goal.\n\nOrb Ball is always on in the Plaza. Jump in anytime.\n\nPlay free: https://play.tussletails.com\nAlso on the App Store. In-App Purchases.\n\n#TussleTails #shorts #soccer #indiegame"
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "37-pick-yours-reel",
+      "kind": "reel",
+      "video": "37-pick-yours-reel.mp4",
+      "cover": "37-pick-yours-reel-cover.jpg",
+      "story": "37-pick-yours-reel-story.jpg",
+      "md5": "4c9702b1b8302c3c0bb7fa7606491857",
+      "filmedOn": "294ce8074",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "18 fighters. All cute. None chill.\n\nFree-for-all, four in, last one standing wins. The bunny is down to 3% health, one against three. The bird takes out the capybara. The bunny brought a hammer. And then a moon.\n\nNow pick yours: who's your main? 👇\n\nPlay against real people or bots. Free on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #capybara #pvp",
+      "youtube": {
+        "title": "3% health. One bunny. Three problems. 🐰🔨 TussleTails #shorts",
+        "description": "18 fighters. All cute. None chill.\n\nFree-for-all, four in, last one standing wins. The bunny is down to 3% health, one against three. The bird takes out the capybara. The bunny brought a hammer. And then a moon.\n\nNow pick yours: who's your main? 👇\n\nPlay against real people or bots.\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #capybara #pvp",
+        "tags": [
+          "TussleTails",
+          "indie game",
+          "mobile game",
+          "free-for-all",
+          "bunny"
+        ]
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "38-pyranda-reel",
+      "kind": "reel",
+      "video": "38-pyranda-reel.mp4",
+      "cover": "38-pyranda-reel-cover.jpg",
+      "story": "38-pyranda-reel-story.jpg",
+      "md5": "a98bfc4bd2e8fa94a5772a8c3eef0747",
+      "filmedOn": "294ce8074; cover 47c3dfe47",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Meet Pyranda 🔥🐾\n\nA shy red panda, the \"fire fox\", with a flame at the tip of its tail. Lobs burning chestnuts from the back line, and hides in its fluffy tail when caught.\n\n🌰 Chestnut Mortar: a burning chestnut, right over walls\n🧱 Ember Curtain: a wall of embers that burns up enemy shots\n🔥 Hot Coals: the floor burns anyone standing on it\n💥 Chestnut Storm (ultimate): five blasts creep across the arena\n\nShy or scary? Tell us 👇\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+      "youtube": {
+        "title": "Meet Pyranda, the shyest fire hazard you know 🔥🐾 TussleTails #shorts",
+        "description": "Meet Pyranda 🔥🐾\n\nA shy red panda, the \"fire fox\", with a flame at the tip of its tail. Lobs burning chestnuts from the back line, and hides in its fluffy tail when caught.\n\n🌰 Chestnut Mortar: a burning chestnut, right over walls\n🧱 Ember Curtain: a wall of embers that burns up enemy shots\n🔥 Hot Coals: the floor burns anyone standing on it\n💥 Chestnut Storm (ultimate): five blasts creep across the arena\n\nShy or scary? Tell us 👇\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+        "tags": [
+          "TussleTails",
+          "indie game",
+          "mobile game",
+          "red panda",
+          "character design"
+        ]
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "39-terradon-reel",
+      "kind": "reel",
+      "video": "39-terradon-reel.mp4",
+      "cover": "39-terradon-reel-cover.jpg",
+      "story": "39-terradon-reel-story.jpg",
+      "md5": "305df4a5269258c2d6dea00e10a5213b",
+      "filmedOn": "294ce8074",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Meet Terradon 🪨🌸\n\nA sleepy boulder tortoise who moves the ground itself. Still very much a nap enjoyer.\n\n⛰️ Mountain Wake (ultimate): become a mountain, unstoppable, and throw enemies aside\n🐚 Shell Ricochet: zoom off in your shell, bouncing off up to 2 walls\n🫨 Aftershock: the ground shakes. Whoever moves gets hit.\n🐢 Shell Up: tuck in, take less damage, then burst out and shove\n\nWould you poke it? 👇\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+      "youtube": {
+        "title": "Meet Terradon. Do not wake the tortoise 🪨🌸 TussleTails #shorts",
+        "description": "Meet Terradon 🪨🌸\n\nA sleepy boulder tortoise who moves the ground itself. Still very much a nap enjoyer.\n\n⛰️ Mountain Wake (ultimate): become a mountain, unstoppable, and throw enemies aside\n🐚 Shell Ricochet: zoom off in your shell, bouncing off up to 2 walls\n🫨 Aftershock: the ground shakes. Whoever moves gets hit.\n🐢 Shell Up: tuck in, take less damage, then burst out and shove\n\nWould you poke it? 👇\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+        "tags": [
+          "TussleTails",
+          "indie game",
+          "mobile game",
+          "tortoise",
+          "character design"
+        ]
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "40-sunbara-reel",
+      "kind": "reel",
+      "video": "40-sunbara-reel.mp4",
+      "cover": "40-sunbara-reel-cover.jpg",
+      "story": "40-sunbara-reel-story.jpg",
+      "md5": "e427036406ce621fb40687ff0e9d7886",
+      "filmedOn": "294ce8074",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Meet Sunbara ☀️🍊\n\nA capybara who sunbathes with a glowing yuzu on its head. Everyone's bestie, heals the team from afar.\n\n♨️ Warm Spring: a warm spring that heals allies inside. So cozy.\n🌅 Daybreak: a flash of light that briefly stuns\n🍊 Yuzu Toss: a bursting yuzu that heals you as it hits\n🔆 Sunlink (ultimate): link an ally with sunlight and keep them healing\n\nWho's your 2v2 partner? Tag them 👇\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+      "youtube": {
+        "title": "Meet Sunbara, your healer is a capybara ☀️🍊 TussleTails #shorts",
+        "description": "Meet Sunbara ☀️🍊\n\nA capybara who sunbathes with a glowing yuzu on its head. Everyone's bestie, heals the team from afar.\n\n♨️ Warm Spring: a warm spring that heals allies inside. So cozy.\n🌅 Daybreak: a flash of light that briefly stuns\n🍊 Yuzu Toss: a bursting yuzu that heals you as it hits\n🔆 Sunlink (ultimate): link an ally with sunlight and keep them healing\n\nWho's your 2v2 partner? Tag them 👇\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
+        "tags": [
+          "TussleTails",
+          "indie game",
+          "mobile game",
+          "capybara",
+          "character design"
+        ]
+      },
+      "sameAs": "538db4ec3"
+    },
+    {
+      "id": "41-plaza-reel",
+      "kind": "reel",
+      "video": "41-plaza-reel.mp4",
+      "cover": "41-plaza-reel-cover.jpg",
+      "story": "41-plaza-reel-story.jpg",
+      "md5": "97dbdf42ce1304c9276916ccc42fce61",
+      "filmedOn": "294ce8074; race and orbs b6af724ea; dance b697b3fe9",
+      "approved": "owner, 27 Dec 2026",
+      "caption": "Hang out between fights. 🌳\n\nThe Plaza holds up to 50 players: bounce pads, a soccer field, a dash track, a photo spot, and an Orb Shower every 15 minutes. Bring your pet, flex your title, catch some orbs.\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #cozygames #multiplayer",
+      "youtube": {
+        "title": "What fighters do on their day off ⚽🎣 TussleTails #shorts",
+        "description": "Hang out between fights. 🌳\n\nThe Plaza holds up to 50 players: bounce pads, a soccer field, a dash track, a photo spot, and an Orb Shower every 15 minutes. Bring your pet, flex your title, catch some orbs.\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #cozygames #multiplayer",
+        "tags": [
+          "TussleTails",
+          "indie game",
+          "mobile game",
+          "cozy games",
+          "multiplayer"
+        ]
+      },
+      "sameAs": "538db4ec3"
+    }
+  ]
+}
