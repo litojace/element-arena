@@ -136,8 +136,16 @@ fills its circle") fails on the old ones.
   not: their prompts and references are in
   [pictures-2-0-paintings.md](pictures-2-0-paintings.md). Until they are
   painted, today's stay.
-- **Raids and modes** come from the collecting branch, which now holds the
-  bosses' attacks and the champions' moves. Their scripts need no change.
+- **Raids and modes** are taken again (27 December), with new frames picked by
+  eye (`PICKS` and `RAIDS` in `make-scenes.py`) and new descriptions in the six
+  languages. The website's duel stands its player on open floor
+  (`WEBSITE_SCENES`), and Snoozaku stands just above the court's middle, since
+  a boss with nothing to aim at looks at the middle and showed its back
+  (`BOSS_SPOTS`). Inkpurr's picture is the climbers' ultimates for the same
+  reason.
+- **The website's phone:** its duel and Plaza are taken again
+  (`make-images.py shots`); its raid and 2v2 wait for account 2's README
+  fights.
 
 Follow by themselves once the paintings are replaced:
 
