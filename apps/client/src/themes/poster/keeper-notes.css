@@ -19,13 +19,21 @@
   transform: translateX(-50%);
   animation: pz-notes-in 0.18s ease-out;
 }
+/* On a touch screen, clear of Jump, Dash (plaza.css) and the gaps between and
+   beside them: in the middle still, or further left where those buttons stand
+   further in, as on an open fold. */
+:root[data-ui="poster"] .plaza-layer:is(.phone, .coarse) .pz-notes {
+  --thumb: calc(
+    var(--pz-right) + var(--pz-jump) + var(--pz-dash) + 2 * var(--hud-gap) + 2px
+  );
+  /* (Its keys and its padding.) */
+  --tray: calc(7 * 38px + 44px + 2 * 8px);
+  left: min(50%, calc(100% - var(--thumb) - var(--tray) / 2));
+}
 :root[data-ui="poster"] .plaza-layer.phone .pz-notes {
   left: auto;
   bottom: var(--hud-y-b);
-  /* Jump, Dash (plaza.css) and the gaps between and beside them. */
-  right: calc(
-    var(--hud-x-r) + var(--pz-jump) + var(--pz-dash) + 2 * var(--hud-gap) + 2px
-  );
+  right: var(--thumb);
   transform: none;
 }
 :root[data-ui="poster"] .plaza-layer .pz-notes[hidden] {
