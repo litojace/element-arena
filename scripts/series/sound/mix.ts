@@ -5,7 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { filter, RATE, samples } from "./dsp";
 import { makeRain, makeSound } from "./foley";
 import { playMusic } from "./music";
-import { speak, voiceOf } from "./voices";
+import { voiceOf } from "./voices";
 
 export type Stereo = readonly [Float32Array, Float32Array];
 export const STEMS = ["voice", "music", "sounds", "rain"] as const;
@@ -24,6 +24,13 @@ const ROOM: Record<Stem, number> = {
   sounds: 0.26,
   rain: 0,
 };
+/** Real words go less into the room: its echo blurs a "t" away. */
+const WORDS_ROOM = 0.08;
+
+/** What speaks a line: its sounds, each with when it starts. */
+export type Speaker = (
+  line: Line<CharacterId>,
+) => { sound: Float32Array; at: number }[];
 
 function lay(into: Stereo, from: Float32Array, at: number, loud = 1, pan = 0) {
   const start = samples(at);
@@ -54,10 +61,7 @@ function room(input: Float32Array, spread: number) {
   return out;
 }
 
-export function mixScene(
-  script: SceneScript,
-  screams: readonly Line<CharacterId>[],
-) {
+export function mixScene(script: SceneScript, speak: Speaker) {
   const blank = (): Stereo => [
     new Float32Array(script.seconds * RATE),
     new Float32Array(script.seconds * RATE),
@@ -66,8 +70,9 @@ export function mixScene(
     Stem,
     Stereo
   >;
-  for (const line of [...script.lines, ...screams])
-    lay(stems.voice, speak(line), line.at, 1, voiceOf(line.who).pan);
+  for (const line of [...script.lines, ...script.screams])
+    for (const { sound, at } of speak(line))
+      lay(stems.voice, sound, at, 1, voiceOf(line.who).pan);
   for (const { from, to, piece } of script.music)
     lay(stems.music, playMusic(piece, to - from), from);
   for (const s of script.sounds) {
@@ -81,13 +86,16 @@ export function mixScene(
       );
     } else lay(stems.sounds, makeSound(s), s.at, s.loud);
   }
+  const hasWords = script.lines.some((line) => line.take);
   const whole = blank();
-  for (const stem of STEMS)
+  for (const stem of STEMS) {
+    const wetness = stem === "voice" && hasWords ? WORDS_ROOM : ROOM[stem];
     stems[stem].forEach((ear, side) => {
-      const wet = ROOM[stem] ? room(ear, side * 0.0017) : undefined;
+      const wet = wetness ? room(ear, side * 0.0017) : undefined;
       for (let i = 0; i < ear.length; i++)
-        ear[i] = (ear[i] + (wet ? wet[i] * ROOM[stem] : 0)) * LEVEL[stem];
+        ear[i] = (ear[i] + (wet ? wet[i] * wetness : 0)) * LEVEL[stem];
       for (let i = 0; i < ear.length; i++) whole[side][i] += ear[i];
     });
+  }
   return { whole, stems };
 }

@@ -1,0 +1,6 @@
+numpy
+scipy
+onnxruntime
+pyworld
+faster-whisper
+setuptools<80

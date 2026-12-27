@@ -188,8 +188,8 @@ function corner(phase: number, step: number) {
   }
   return 0;
 }
-/** Every line as loud as the next where a phone can play it. */
-function leveled(line: Float32Array, loud: number) {
+/** What makes a line as loud as the next where a phone can play it. */
+export function levelingOf(line: Float32Array, loud: number) {
   const heard = filter("high", PHONE_FROM_HZ);
   let sum = 0,
     counted = 0;
@@ -200,13 +200,14 @@ function leveled(line: Float32Array, loud: number) {
     counted++;
   }
   if (!counted) throw new Error("A line came out silent");
-  const gain = (LINE_RMS * loud) / Math.sqrt(sum / counted);
-  return line.map((v) => v * gain);
+  return (LINE_RMS * loud) / Math.sqrt(sum / counted);
 }
 
 /** A line spoken, from its first syllable: starts at `line.at` in the film. */
-export function speak(line: Line<CharacterId>): Float32Array {
-  const voice = voiceOf(line.who);
+export function speak(
+  line: Line<CharacterId>,
+  voice: Voice = voiceOf(line.who),
+): Float32Array {
   const spoken = timed(line);
   const last = spoken.at(-1)!;
   const out = silence(last.at + last.for - line.at + 0.3);
@@ -277,5 +278,6 @@ export function speak(line: Line<CharacterId>): Float32Array {
         chest.run(voiced) * env * lips * loud * (t < s.for ? 1 : 0.5);
     }
   }
-  return leveled(out, voice.loud * (line.loud ?? 1));
+  const gain = levelingOf(out, voice.loud * (line.loud ?? 1));
+  return out.map((v) => v * gain);
 }

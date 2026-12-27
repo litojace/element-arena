@@ -1,6 +1,6 @@
 /**
  * Measures a finished video against the series' rules:
- *   npx tsx scripts/series/check.mts <work folder> <video.mp4>
+ *   npx tsx scripts/series/check.mts <work folder> <video.mp4> [style]
  * The work folder holds the stems render-sound.mts wrote. Prints one line a
  * rule and fails if one is broken. It can't tell whether it sounds good.
  */
@@ -8,12 +8,14 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
-import { FIRST_KNOCK, SCREAMS } from "./episodes/ep1/first-knock";
+import { voiceStyleFrom } from "./engine/voice-style";
+import { firstKnock } from "./episodes/ep1/first-knock";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
 
-const [work, video] = process.argv.slice(2);
+const [work, video, voices] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
+const script = firstKnock(voiceStyleFrom(voices));
 const BUFFER = 1 << 28;
 let broken = 0;
 function rule(name: string, ok: boolean, measured: string) {
@@ -51,8 +53,8 @@ function checkFile() {
   );
   rule(
     "length",
-    Math.abs(seconds - FIRST_KNOCK.seconds) < 0.06 &&
-      Number(v.nb_frames) === FIRST_KNOCK.seconds * FPS,
+    Math.abs(seconds - script.seconds) < 0.06 &&
+      Number(v.nb_frames) === script.seconds * FPS,
     `${seconds} s, ${v.nb_frames} frames`,
   );
   const mb = statSync(video).size / 1e6;
@@ -78,7 +80,7 @@ function checkMusic() {
   const [music] = readWav(join(work, "stem-music.wav"));
   let from = 0;
   const quiet: [number, number][] = [];
-  for (const m of [...FIRST_KNOCK.music].sort((a, b) => a.from - b.from)) {
+  for (const m of [...script.music].sort((a, b) => a.from - b.from)) {
     if (m.from > from) quiet.push([from, m.from]);
     from = m.to;
   }
@@ -87,7 +89,7 @@ function checkMusic() {
     const top = db(loudest(music, a + 0.25, b));
     rule(`no music ${a} to ${b} s`, top < -70, `loudest ${top.toFixed(0)} dB`);
   }
-  for (const s of FIRST_KNOCK.sounds.filter((s) => s.kind === "box-knock")) {
+  for (const s of script.sounds.filter((s) => s.kind === "box-knock")) {
     const top = db(loudest(music, s.at - 1, s.at + 1));
     rule(
       `no music at the knock at ${s.at} s`,
@@ -99,7 +101,7 @@ function checkMusic() {
 /** Each voice starts when its caption does (two scream as one: the first). */
 function checkVoices() {
   const [voice] = readWav(join(work, "stem-voice.wav"));
-  for (const line of [...FIRST_KNOCK.lines, SCREAMS[0]]) {
+  for (const line of [...script.lines, script.screams[0]]) {
     const late = firstOver(voice, line.at - 0.05, 0.02) - line.at;
     rule(
       `"${line.text || line.id}" with its caption`,
@@ -137,8 +139,8 @@ function decode() {
 }
 function checkTogether() {
   const { bright, heard } = decode();
-  const knock = FIRST_KNOCK.sounds.find((s) => s.kind === "box-knock")!.at;
-  const out = FIRST_KNOCK.sounds.find((s) => s.kind === "lamp-out")!.at;
+  const knock = script.sounds.find((s) => s.kind === "box-knock")!.at;
+  const out = script.sounds.find((s) => s.kind === "lamp-out")!.at;
   const hit = firstOver(heard, knock - 0.3, 0.25);
   rule(
     "the knock is heard on time",

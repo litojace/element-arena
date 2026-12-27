@@ -21,6 +21,8 @@ export interface SceneScript {
   cast: readonly CharacterId[];
   camera: readonly CameraMark[];
   lines: readonly Line<CharacterId>[];
+  /** Cries with no words: heard and mouthed, never captioned. */
+  screams: readonly Line<CharacterId>[];
   /** Words for sounds, for those who watch with the sound off. */
   soundWords: readonly Caption[];
   sounds: readonly Sound[];

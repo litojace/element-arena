@@ -39,3 +39,19 @@ export function readWav(file: string): Stereo {
   }
   return ears;
 }
+/** One mono take, as `voices/make_takes.py` writes them: 16-bit, our rate. */
+export function readTake(file: string): Float32Array {
+  const data = readFileSync(file);
+  const [kind, ears, rate, bits] = [
+    data.readUInt16LE(20),
+    data.readUInt16LE(22),
+    data.readUInt32LE(24),
+    data.readUInt16LE(34),
+  ];
+  if (kind !== 1 || ears !== 1 || rate !== RATE || bits !== 16)
+    throw new Error(`${file}: not a mono 16-bit take at ${RATE} Hz`);
+  return Float32Array.from(
+    { length: (data.length - HEADER) / 2 },
+    (_, i) => data.readInt16LE(HEADER + i * 2) / 32768,
+  );
+}

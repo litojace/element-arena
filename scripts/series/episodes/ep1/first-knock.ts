@@ -5,6 +5,8 @@
 import type { CharacterId } from "@arena/shared";
 import type { SceneScript } from "../../engine/scene";
 import type { Line, Syllable } from "../../engine/speech";
+import { spokenIn, type VoiceStyle } from "../../engine/voice-style";
+import takes from "./takes/takes.json";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
@@ -94,7 +96,7 @@ const LINES: readonly Line<CharacterId>[] = [
 ];
 
 /** The scream each lets out: a voice with no words. */
-export const SCREAMS: readonly Line<CharacterId>[] = [
+const SCREAMS: readonly Line<CharacterId>[] = [
   {
     id: "scream-voltkit",
     who: "voltkit",
@@ -118,11 +120,12 @@ export const SCREAMS: readonly Line<CharacterId>[] = [
 const [rap1, rap2] = BEATS.raps;
 const [answer1, answer2] = BEATS.answers;
 
-export const FIRST_KNOCK: SceneScript = {
+const SCENE: SceneScript = {
   name: "ep1-first-knock",
   seconds: 30,
   cast: ["voltkit", "pyranda", "mossloth"],
   lines: LINES,
+  screams: SCREAMS,
   // Everyone is whole in every resting picture, and the rafter is its top.
   camera: [
     { at: 0, until: 0, view: { x: 606, y: 461, zoom: 2.55 } },
@@ -204,3 +207,5 @@ export const FIRST_KNOCK: SceneScript = {
     { from: BEATS.tune, to: 30, piece: "tune-button" },
   ],
 };
+
+export const firstKnock = (style: VoiceStyle) => spokenIn(style, SCENE, takes);

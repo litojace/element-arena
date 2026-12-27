@@ -2,6 +2,7 @@
 import type { Page } from "playwright";
 import type { createFilm, FontUrls } from "./engine/film";
 import type { Stage } from "./engine/stage";
+import type { VoiceStyle } from "./engine/voice-style";
 import { moduleUrl } from "./page";
 
 type Film = Awaited<ReturnType<typeof createFilm>>;
@@ -10,18 +11,18 @@ const FONTS = "apps/client/public/assets/fonts";
 /** The rigs ease from pose to pose: run up to a frame before taking it. */
 const RUN_UP = { frames: 45, fps: 30 } as const;
 
-export async function openFilm(page: Page) {
+export async function openFilm(page: Page, style: VoiceStyle) {
   await page.evaluate(
-    async ([film, fonts, scene]) => {
+    async ([film, fonts, scene, style]) => {
       const { createFilm } = (await import(/* @vite-ignore */ film)) as {
         createFilm: (fonts: FontUrls, stage: Stage) => Promise<Film>;
       };
-      const { STAGE } = (await import(/* @vite-ignore */ scene)) as {
-        STAGE: Stage;
+      const { stageFor } = (await import(/* @vite-ignore */ scene)) as {
+        stageFor: (style: VoiceStyle) => Stage;
       };
       (window as unknown as { film: Film }).film = await createFilm(
         fonts,
-        STAGE,
+        stageFor(style),
       );
     },
     [
@@ -31,6 +32,7 @@ export async function openFilm(page: Page) {
         Archivo: moduleUrl(`${FONTS}/archivo-latin-wght-normal.woff2`),
       },
       moduleUrl(SCENE),
+      style,
     ] as const,
   );
   return {

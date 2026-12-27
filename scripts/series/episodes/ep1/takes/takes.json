@@ -1,0 +1,44 @@
+{
+  "again": {
+    "seconds": 1.885,
+    "lead": 0.34,
+    "lastWordAt": 1.169,
+    "endsOnHz": 305.6,
+    "mouth": "soooooosssssssssssssssssssoooooooooooo.soossoooooooooosss"
+  },
+  "knocked": {
+    "seconds": 2.23,
+    "lead": 0.6,
+    "lastWordAt": 1.34,
+    "endsOnHz": 90.2,
+    "mouth": "oooooooosss..ssssss.....................soooooooooooossss..sss..sss"
+  },
+  "boxes": {
+    "seconds": 1.03,
+    "lead": 0,
+    "lastWordAt": 0.567,
+    "endsOnHz": 307.4,
+    "mouth": "ssooosssssooossoooooooooossssss"
+  },
+  "polite": {
+    "seconds": 1.295,
+    "lead": 0.7,
+    "lastWordAt": 0.0,
+    "endsOnHz": 82.7,
+    "mouth": "sssooooooooooooooooooooooosssss..ssssss"
+  },
+  "scream-voltkit": {
+    "seconds": 0.74,
+    "lead": 0,
+    "lastWordAt": 0.0,
+    "endsOnHz": 423.4,
+    "mouth": "sooooooooooossooooosss"
+  },
+  "scream-pyranda": {
+    "seconds": 0.8,
+    "lead": 0,
+    "lastWordAt": 0.0,
+    "endsOnHz": 325.0,
+    "mouth": ".oooooooosssssssoooossss"
+  }
+}

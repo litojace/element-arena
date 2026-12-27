@@ -29,6 +29,22 @@ export interface Syllable {
   /** How loud, 1 as the voice speaks. */
   loud?: number;
 }
+/** A line read with real words and kept as a recording of the model's voice
+ *  (`voices/make_takes.py` writes these). */
+export interface Take {
+  seconds: number;
+  /** A breath before the first word: how long. */
+  lead: number;
+  /** When its last word starts, and the pitch it ends on. */
+  lastWordAt: number;
+  endsOnHz: number;
+  /** A letter a film frame: `.` quiet, `s` a small mouth, `o` open. */
+  mouth: string;
+}
+const MOUTHS: Record<string, Mouth | undefined> = { s: "small", o: "open" };
+/** The film frames a second that `mouth` is written in. */
+const MOUTH_FPS = 30;
+
 export interface Line<Speaker extends string = string> {
   id: string;
   who: Speaker;
@@ -42,6 +58,8 @@ export interface Line<Speaker extends string = string> {
   captionY?: number;
   /** How loud the whole line is, 1 as the voice speaks. */
   loud?: number;
+  /** Its reading in real words; without one it is babble. */
+  take?: Take;
 }
 
 /** Each syllable with its start in the film. */
@@ -53,10 +71,6 @@ export function timed(line: Line) {
     return { ...s, at: start };
   });
 }
-export const endOf = (line: Line) => {
-  const last = timed(line).at(-1)!;
-  return last.at + last.for;
-};
 
 const WIDE = new Set<Vowel>(["ah", "ay", "ow", "oh"]);
 /** The mouth a speaker's lines give it at `t`, or none while it is quiet. */
@@ -67,6 +81,12 @@ export function mouthAt(
 ): Mouth | undefined {
   for (const line of lines) {
     if (line.who !== who) continue;
+    if (line.take) {
+      const mouth =
+        MOUTHS[line.take.mouth[Math.floor((t - line.at) * MOUTH_FPS + 1e-6)]];
+      if (mouth) return mouth;
+      continue;
+    }
     for (const s of timed(line)) {
       if (t < s.at || t >= s.at + s.for) continue;
       const k = (t - s.at) / s.for;

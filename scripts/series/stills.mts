@@ -13,7 +13,7 @@ if (!folder || !times.length)
 mkdirSync(folder, { recursive: true });
 await withServer(() =>
   withFilmPage(async (page) => {
-    const film = await openFilm(page);
+    const film = await openFilm(page, "babble");
     for (const time of times)
       writeFileSync(
         join(folder, `${Number(time).toFixed(2).padStart(5, "0")}.png`),

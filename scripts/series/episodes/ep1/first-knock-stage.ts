@@ -6,7 +6,9 @@ import type { Placed, Stage } from "../../engine/stage";
 import { mouthAt } from "../../engine/speech";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import { RAFTER, TABLE } from "../../props/furniture";
-import { BEATS, FIRST_KNOCK, SCREAMS } from "./first-knock";
+import type { Mouth } from "../../engine/talking-heads";
+import type { VoiceStyle } from "../../engine/voice-style";
+import { BEATS, firstKnock } from "./first-knock";
 
 const FEET = 612;
 const [rap1, rap2] = BEATS.raps;
@@ -67,16 +69,16 @@ const alive = (s: MoveStage, t: number, pace: number, deep: number) => {
 const blinks = (t: number, at: readonly number[], slow = 0.16) =>
   Math.max(0, ...at.map((b) => bump(t, b, b + slow)));
 
-const speaks = (t: number, id: CharacterId) =>
-  mouthAt(t, id, FIRST_KNOCK.lines) ?? mouthAt(t, id, SCREAMS);
+/** The mouth a speaker's lines give it at a moment, if any. */
+type Speaks = (t: number, id: CharacterId) => Mouth | undefined;
 /** How hard they are speaking, 0 to 1, for the body to follow: it swells and
  *  settles over a few frames where the mouth snaps. */
-const effort = (t: number, id: CharacterId) => {
+const effort = (speaks: Speaks, t: number, id: CharacterId) => {
   const around = [-0.1, -0.07, -0.035, 0, 0.035, 0.07, 0.1];
   return around.filter((d) => speaks(t + d, id)).length / around.length;
 };
 
-function voltkit(t: number): FigurePose {
+function voltkit(t: number, speaks: Speaks): FigurePose {
   const hanging = t >= BEATS.hidden;
   const waits = ease(t, 8.6, 10.6) * (t < BEATS.knock ? 1 : 0);
   const mouth = speaks(t, "voltkit");
@@ -98,7 +100,7 @@ function voltkit(t: number): FigurePose {
         p.ears.rotation = Math.sin(t * 13) * 0.05;
         p.tail.rotation = 0.3 + Math.sin(t * 9) * 0.08;
         s.shut(blinks(t, [16.6, 18.9]));
-        const cry = effort(t, "voltkit");
+        const cry = effort(speaks, t, "voltkit");
         s.squash(1 - cry * 0.03, 1 + cry * 0.05);
         return;
       }
@@ -120,7 +122,7 @@ function voltkit(t: number): FigurePose {
   };
 }
 
-function pyranda(t: number): FigurePose {
+function pyranda(t: number, speaks: Speaks): FigurePose {
   const wound = t >= BEATS.hidden;
   const talks = speaks(t, "pyranda");
   const fears = ease(t, 8.8, 10.7);
@@ -156,7 +158,7 @@ function pyranda(t: number): FigurePose {
   };
 }
 
-function mossloth(t: number): FigurePose {
+function mossloth(t: number, speaks: Speaks): FigurePose {
   const mouth = speaks(t, "mossloth");
   // Up to the side of the box, and down again after the raps.
   const raised = ease(t, 21.1, 21.7) * (1 - ease(t, 22.55, 23.2));
@@ -175,7 +177,7 @@ function mossloth(t: number): FigurePose {
       s.move(4 * raised, 0);
       p.head.x -= 3 * raised;
       p.head.rotation += 0.06 * listens + 0.03 * bump(t, 6.6, 9);
-      p.head.y += 0.9 * effort(t, "mossloth");
+      p.head.y += 0.9 * effort(speaks, t, "mossloth");
       for (const arm of [p.armL, p.armR]) {
         arm.rotation += -mix(0, 1.78, raised) - 0.34 * drawn;
         arm.x += 2.5 * raised - 7 * drawn;
@@ -189,15 +191,16 @@ function mossloth(t: number): FigurePose {
   };
 }
 
-const ACTORS: Partial<Record<CharacterId, (t: number) => FigurePose>> = {
+type Actor = (t: number, speaks: Speaks) => FigurePose;
+const ACTORS: Partial<Record<CharacterId, Actor>> = {
   voltkit,
   pyranda,
   mossloth,
 };
-function poseAt(t: number, id: CharacterId): FigurePose {
+function actorOf(id: CharacterId): Actor {
   const actor = ACTORS[id];
   if (!actor) throw new Error(`First knock: nobody plays ${id}`);
-  return actor(t);
+  return actor;
 }
 
 /** The box: how far it has jumped, how it tips, and how its lid stands up. */
@@ -261,15 +264,20 @@ function eyesAt(t: number, id: CharacterId) {
   return { alpha: shown, rise: 0 };
 }
 
-export const STAGE: Stage = {
-  script: FIRST_KNOCK,
-  boxNumber: 10,
-  placedAt,
-  poseAt,
-  boxAt,
-  lampAt,
-  emberAt,
-  staticAt,
-  eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
-  eyesAt,
-};
+export function stageFor(style: VoiceStyle): Stage {
+  const script = firstKnock(style);
+  const speaks: Speaks = (t, id) =>
+    mouthAt(t, id, script.lines) ?? mouthAt(t, id, script.screams);
+  return {
+    script,
+    boxNumber: 10,
+    placedAt,
+    poseAt: (t, id) => actorOf(id)(t, speaks),
+    boxAt,
+    lampAt,
+    emberAt,
+    staticAt,
+    eyesShow: (t) => t > BEATS.lampOut && t < BEATS.ember + 1,
+    eyesAt,
+  };
+}
