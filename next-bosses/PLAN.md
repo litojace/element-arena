@@ -15,9 +15,10 @@
 - The five differ from each other and from Cragmuff's and Tidelotl's: stake, turn, party, ending picture, song.
 - Standing rules: real rules, health bars and damage numbers, one thing at a time, ultimates 1.5 s or more
   apart, no words over faces, American English, no prices, no "2.0".
-- State (27 Dec, 11:40 AM PT): **Inkpurr is made**, `inkpurr-1/`, waiting for the lead and then the owner.
-  Its night in the film is run 916493, the real one by the lower lantern. Storm Twins: four lines sent to the
-  lead, nothing filmed.
+- State (27 Dec, 12:35 PM PT): **Inkpurr's second version** is `inkpurr-2/` (the lead's four points are in it),
+  for the lead, then the owner. **Storm Twins**: the lead said yes to the four lines and the open cut. Both tries
+  are built (`storm-twins-reel.ts`), Focus Shot goes through the two in the game, and they are being filmed.
+  Then Lumiwick, Snoozaku, Prismell.
 
 What follows was written before that yes, and before the mend. Rules read in `claude/game-2-0` at 294ce8074
 (`apps/server/src/raid-gloomshade.ts`, `raid-storm-twins.ts`, `packages/shared/src/raid.ts`).
