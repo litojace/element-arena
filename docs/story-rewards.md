@@ -124,11 +124,12 @@ The same pay as chapter 1, stage for stage and chest for chest
 (`chapters/c2.ts`): 1000 coins, 900 XP and 32 Void Shards in all, so no
 chapter is the one to play for coins. Its own prizes:
 
-| Prize                        | Where         | Tier |
-| ---------------------------- | ------------- | ---- |
-| The title Tidelotl's Bestie  | Keeper (T8)   | Rare |
-| Its stickers (`stickers-c2`) | 6-star chest  | Rare |
-| The Pearlwater frame         | 12-star chest | Epic |
+| Prize                                                | Where         | Tier |
+| ---------------------------------------------------- | ------------- | ---- |
+| The title Tidelotl's Bestie                          | Keeper (T8)   | Rare |
+| The note **RE** ([keeper-notes.md](keeper-notes.md)) | Keeper (T8)   |      |
+| Its stickers (`stickers-c2`)                         | 6-star chest  | Rare |
+| The Pearlwater frame                                 | 12-star chest | Epic |
 
 The 24-star chest holds its 200 coins and no item yet: a knockout finish is
 planned for it (chapter 1 alone gives an entrance).
