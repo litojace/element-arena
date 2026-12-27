@@ -96,18 +96,23 @@ for (const graphics of ["high", "low"])
       ["the runway's side", WALK_BULBS[6]],
     ] as const) {
       const [x, y] = bulb;
-      // Your belly is in front of it, then your feet are just behind it.
-      await standAt(page, x, y + 14);
+      // Your chin's shade is in front of it (a pale belly in the spotlight is
+      // nearly as bright as a bulb, and one shows between two feet), then your
+      // feet are just behind it.
+      await standAt(page, x, y + 34);
+      // (Polled: a slow machine's first look can be at the frame before.)
+      await expect
+        .poll(() => brightAt(page, bulb), {
+          message: `${where}: covered from in front`,
+        })
+        .toBeLessThan(LIT);
       await snap(page, info, `bulb-covered-${graphics}-${Math.round(y)}`);
-      expect(
-        await brightAt(page, bulb),
-        `${where}: covered from in front`,
-      ).toBeLessThan(LIT);
       await standAt(page, x, y - 14);
-      expect(
-        await brightAt(page, bulb),
-        `${where}: lit in front of your feet`,
-      ).toBeGreaterThan(LIT);
+      await expect
+        .poll(() => brightAt(page, bulb), {
+          message: `${where}: lit in front of your feet`,
+        })
+        .toBeGreaterThan(LIT);
     }
     expect(errors).toEqual([]);
   });
