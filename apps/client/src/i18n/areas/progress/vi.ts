@@ -24,7 +24,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "Đổi nhiệm vụ này: {mission}",
   "progress.missions.howTo": "Cách hoàn thành: {mission}",
   "progress.missions.saveNote":
-    "Đánh xong trận hoặc raid thì tiến độ mới được lưu nha. Chế độ thử solo không tính.",
+    "Đánh xong trận hoặc raid thì tiến độ mới được lưu nha. Tập solo không tính.",
   "progress.missions.rowLabel":
     "{mission}: {n} trên {target}. Xem cách hoàn thành",
   "progress.missions.progress": "Tiến độ: {mission}",
@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Còn {n} lượt đổi",
   "progress.missions.changesLeft.other": "Còn {n} lượt đổi",
   "progress.missions.caps":
-    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
+    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Đấu nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
   "progress.missions.pay":
     "Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
   "progress.missions.payAllDone":
@@ -61,7 +61,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.guest.text":
     "Đăng nhập để nhận {n} nhiệm vụ mỗi ngày, có xu thưởng luôn.",
   "progress.missions.ready": "Có nhiệm vụ mới rồi nè!",
-  "progress.missions.failed": "Hổng được rồi. Thử lại nha.",
+  "progress.missions.failed": "Chưa được rồi. Thử lại nha.",
 
   "progress.gift.label": "Quà mỗi ngày",
   "progress.gift.kicker": "Quà mỗi ngày · Ngày {day}/{days}",
@@ -80,12 +80,12 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raid-play-1": "Đánh xong 1 raid, thắng thua đều được",
   "progress.mission.minutes-10": "Chơi 10 phút",
   "progress.mission.pvp-wins-2": "Thắng 2 trận với người chơi",
-  "progress.mission.daily-1": "Phá đảo 1 raid với Voltkit hoặc Auralynx",
+  "progress.mission.daily-1": "Phá đảo 1 raid bằng Voltkit hoặc Auralynx",
   "progress.mission.revives-3": "Hồi sinh giúp 3 đồng đội trong raid",
-  "progress.mission.earth-water": "Thắng 1 trận với Terradon hoặc Tidefin",
-  "progress.mission.fire-light": "Thắng 1 trận với Cindrake hoặc Lumoth",
-  "progress.mission.electric-aura": "Thắng 1 trận với Voltkit hoặc Auralynx",
-  "progress.mission.psychic-shadow": "Thắng 1 trận với Mystowl hoặc Duskveil",
+  "progress.mission.earth-water": "Thắng 1 trận bằng Terradon hoặc Tidefin",
+  "progress.mission.fire-light": "Thắng 1 trận bằng Cindrake hoặc Lumoth",
+  "progress.mission.electric-aura": "Thắng 1 trận bằng Voltkit hoặc Auralynx",
+  "progress.mission.psychic-shadow": "Thắng 1 trận bằng Mystowl hoặc Duskveil",
   "progress.mission.hard-bot": "Hạ 1 bot Khó",
   "progress.mission.bot-wins-3": "Thắng 3 trận với bot",
   "progress.mission.raids-2": "Phá đảo 2 raid",
@@ -95,7 +95,7 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raid-p3": "Solo phá đảo 2 raid",
   "progress.mission.raid-flawless": "Phá đảo 1 raid không ai bị hạ",
   "progress.mission.teams-unharmed": "Thắng 1 trận 2v2 mà không bị hạ gục",
-  "progress.mission.feat-1": "Hoàn thành 1 thử thách boss",
+  "progress.mission.feat-1": "Lập 1 kỳ tích trong raid",
   "progress.mission.pvp-wins-5": "Thắng 5 trận với người chơi",
   "progress.mission.hard-bots-3": "Hạ 3 bot Khó",
   "progress.mission.raids-3": "Phá đảo 3 raid",
@@ -117,17 +117,17 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.ults":
     "Nạp đầy thanh tuyệt chiêu, rồi dùng chiêu 4 trong trận hoặc raid. Cứ lặp lại qua nhiều trận hoặc raid tới khi đủ mục tiêu. Chiêu EX không tính là tuyệt chiêu.",
   "progress.missionHelp.raid-clear":
-    "Chọn Raid Boss và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+    "Chọn Raid Boss và hạ một boss. Solo hay đi cùng tổ đội đều tính. Thua thì không tính.",
   "progress.missionHelp.raid-clear.as":
-    "Chọn Raid Boss, dùng {champions} và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+    "Chọn Raid Boss, dùng {champions} và hạ một boss. Solo hay đi cùng tổ đội đều tính. Thua thì không tính.",
   "progress.missionHelp.revives":
     "Chơi raid cùng đồng đội. Đứng sát đồng đội bị hạ để nạp đầy thanh hồi sinh. Mỗi lần hồi sinh xong mà bạn có góp sức đều tính, kể cả khi có người khác phụ. Tự hồi sinh khi solo không tính.",
   "progress.missionHelp.raid-peril3":
-    "Chọn Raid Boss và hạ boss. Solo hay đi nhóm đều tính.",
+    "Chọn Raid Boss và hạ boss. Solo hay đi cùng tổ đội đều tính.",
   "progress.missionHelp.raid-flawless":
-    "Hạ boss raid mà không ai trong nhóm bị hạ suốt cả lượt. Solo cũng được. Mất máu thì không sao; nhưng đã bị hạ thì hồi sinh lại cũng không tính là hoàn hảo.",
+    "Hạ boss raid mà không ai trong tổ đội bị hạ suốt cả lượt. Solo cũng được. Mất máu thì không sao; nhưng đã bị hạ thì hồi sinh lại cũng không tính là hoàn hảo.",
   "progress.missionHelp.feat":
-    "Thắng raid và hoàn thành luôn thử thách đặc biệt của boss đó. Các thử thách bên dưới phải xong trong cùng một lượt.",
+    "Thắng raid và lập luôn kỳ tích riêng của boss đó. Các kỳ tích bên dưới phải làm xong trong cùng một lượt.",
   "progress.missionHelp.hard-bot-win":
     "Bấm CHƠI, ở tab Solo bấm Khó trên ô Đấu AI, rồi thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Bot Dễ và Thường không tính.",
   "progress.missionHelp.wins-with":
@@ -141,9 +141,9 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-play":
     "Đánh xong 1 raid: hạ boss hoặc đánh tới khi có kết quả thua. Trận thua phải kéo dài ít nhất 20 giây mới tính. Rời sớm thì không tính.",
   "progress.missionHelp.raid-solo":
-    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss. Phá đảo cùng người khác không tính là solo.",
+    "Vào Raid Boss khi tổ đội chỉ có mình bạn và hạ boss. Phá đảo cùng người khác không tính là solo.",
   "progress.missionHelp.raid-solo-p2":
-    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss.",
+    "Vào Raid Boss khi tổ đội chỉ có mình bạn và hạ boss.",
   "progress.missionHelp.raid-party":
     "Tạo phòng Raid Boss, mời một người trong danh sách Bạn bè, rồi cùng nhau hạ boss.",
   "progress.missionHelp.ffa-wins":
@@ -189,16 +189,16 @@ const lines: Lines<typeof progress> = {
   "progress.journey.goal.arcade": "Đánh xong 3 trận arcade tuần",
   "progress.journey.titleName": "Danh hiệu: {title}",
   "progress.journey.level": "Cấp {level}",
-  "progress.journey.levelRoad": "Đường cấp độ",
+  "progress.journey.levelRoad": "Lộ trình cấp độ",
   "progress.journey.coinsEveryLevel": "+{coins} xu mỗi cấp",
   "progress.journey.levelStep": "Cấp {level} → {next}",
   "progress.journey.max": "Tối đa",
   "progress.journey.levelProgress": "Tiến độ cấp {level}",
   "progress.journey.allLevelRewards": "Quà mọi cấp đều là của bạn rồi.",
-  "progress.journey.seasonRoad": "Đường mùa",
+  "progress.journey.seasonRoad": "Lộ trình mùa",
   "progress.journey.seasonRoadNote":
     "{tiers} bậc · {cosmetics} món trang trí · bậc nào cũng có {coins} xu",
-  "progress.journey.seasonRoadLabel": "Đường mùa, bậc {tier} trên {tiers}",
+  "progress.journey.seasonRoadLabel": "Lộ trình mùa, bậc {tier} trên {tiers}",
   "progress.journey.weeklyGoals": "Mục tiêu tuần",
   "progress.journey.goalXpEach": "+{xp} XP mỗi cái",
   "progress.journey.resetsIn": "Làm mới sau {time}",
@@ -211,7 +211,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "Quà theo cấp",
   "progress.journey.howToEarn": "Cách kiếm XP",
   "progress.journey.earn.xp":
-    "Đấu với người: thắng {win} XP, thua {loss} XP (thua Hỗn chiến mà thắng được 1 ván: {ffa} XP). Trận với AI: {bot} XP. Phá đảo raid: {one} / {two} / {three} XP theo số sao của boss, còn một nửa sau {full} lần đầu mỗi ngày. Mỗi lượt raid được {phase} XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
+    "Đấu với người: thắng {win} XP, thua {loss} XP (thua Hỗn chiến mà thắng được 1 hiệp: {ffa} XP). Trận với AI: {bot} XP. Phá đảo raid: {one} / {two} / {three} XP theo số sao của boss, còn một nửa sau {full} lần đầu mỗi ngày. Mỗi lượt raid được {phase} XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
   "progress.journey.earn.rules":
     "Kết quả cần ít nhất 20 giây chơi và có tham gia thật. Trận luyện tập hay bỏ giữa chừng không có XP. Quà tự vào túi.",
   "progress.journey.levelsNote":
@@ -221,7 +221,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ngó lên trời nha",
   "progress.journey.arcade.motto.ultimate-overload": "Xả tuyệt chiêu",
   "progress.journey.arcade.crown-chase.text":
-    "Đuổi theo vùng đồi di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
+    "Đuổi theo vòng tròn vàng di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
   "progress.journey.arcade.crown-chase.tip":
     "Vòng vàng đổi chỗ mỗi 15 giây. Tới trước rồi giữ chặt chỗ của mình.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -229,7 +229,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.meteor-mayhem.tip":
     "Né khỏi vòng đỏ. Thiên thạch trúng ai cũng đau, nên tận dụng để ép đối thủ.",
   "progress.journey.arcade.ultimate-overload.text":
-    "Tuyệt chiêu nạp nhanh gấp bốn. Quả cầu năng lượng và hiệp ngắn giữ nhịp luôn căng.",
+    "Tuyệt chiêu nạp nhanh gấp bốn. Ngọc năng lượng và hiệp ngắn giữ nhịp luôn căng.",
   "progress.journey.arcade.ultimate-overload.tip":
     "Hai bên đều xả tuyệt chiêu liên tục. Giữ lướt để né mấy đòn lớn.",
   "progress.journey.arcade.move": "Tới lượt bạn",
@@ -256,7 +256,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "Cách nhận",
   "progress.journey.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
   "progress.journey.preview.titleWhere": "Đeo ở đâu",
-  "progress.journey.preview.titleWhereText": "Trong Hồ sơ, khi đã đạt",
+  "progress.journey.preview.titleWhereText": "Thẻ người chơi, khi đã nhận",
   "progress.journey.state.wearing": "Đang dùng",
   "progress.journey.state.owned": "Trong bộ sưu tập",
   "progress.journey.state.claimable": "Đã đạt · sắp về",
@@ -305,7 +305,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Năng lực của {pet}",
   "progress.pets.wakeGroup": "Đánh thức năng lực",
   "progress.pets.fair":
-    "Năng lực có tác dụng khi đánh bot, boss và Tháp, và bot cũng dắt theo một bé cùng loài. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
+    "Năng lực có tác dụng khi đánh bot, boss và Spire, và bot cũng dắt theo một bé cùng loài. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
   "progress.pets.power.mend": "Hồi phục",
   "progress.pets.power.mend.text": "Khi bạn trúng đòn: 10% cơ hội hồi 5% máu.",
   "progress.pets.power.thorns": "Gai nhọn",
@@ -317,7 +317,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "Đang gọi thú cưng của bạn…",
   "progress.pets.unavailable.title": "Chưa mở được Thú cưng",
   "progress.pets.unavailable.text":
-    "Thú cưng cần bản cập nhật dữ liệu mới nhất. Lát nữa thử lại nha.",
+    "Thú cưng của bạn trốn đâu mất rồi. Bấm “Thử lại” để gọi tụi nó về nha.",
   "progress.pets.retry": "Thử lại",
   "progress.pets.group": "Thú cưng",
   "progress.pets.skins": "Skin {pet}",
@@ -337,17 +337,17 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeAlong": "Dẫn theo",
   "progress.pets.mine": "Thú cưng của bạn",
   "progress.pets.yoursAlready":
-    "{pet} là của bạn rồi! Gia hạn ở Pet của bạn nha.",
+    "{pet} là của bạn rồi! Gia hạn ở Thú cưng của bạn nha.",
   "progress.pets.renewGroup": "Gia hạn năng lực",
-  "progress.pets.none.title": "Chưa có pet nào",
+  "progress.pets.none.title": "Chưa có thú cưng nào",
   "progress.pets.none.text":
     "Nhận nuôi một bé ở Shop. Ngày đầu của bé nào cũng free nha.",
-  "progress.pets.findOne": "Tìm pet",
+  "progress.pets.findOne": "Tìm thú cưng",
   "progress.pets.morePets": "Nuôi thêm",
   "progress.pets.morePetsSub": "Còn {n} bé ở Shop",
   "progress.pets.moreSkins": "Còn {n} skin để sưu tầm",
   "progress.pets.wear": "Mặc",
   "progress.pets.wearNote": "{pet} thay skin này ngay",
-  "progress.pets.dressIn": "Của bạn rồi! Thay cho {pet} ở Pet của bạn",
+  "progress.pets.dressIn": "Của bạn rồi! Thay cho {pet} ở Thú cưng của bạn",
 };
 export default lines;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  drawFountainLive,
   fountainTime,
   gemFaces,
   jetHeight,
@@ -108,5 +109,81 @@ describe("the fountain's water", () => {
           .map(String)
           .join(),
       ).not.toBe(first);
+  });
+});
+
+/*
+ * The water's surface is one piece (owner, 21 Dec: "phần nước sao có mảng
+ * màu trắng chia đôi vậy"): the foam flecks where the falls land, filled
+ * as one path the canvas joined with lines, made a pale half-disc across
+ * each bowl, and a pale sheet between the lips and the landings added a
+ * crescent. Only small fills (coins, flecks, the gem's facets) may be laid
+ * over the water; the falls are strokes.
+ */
+describe("the fountain's water surface", () => {
+  /** A 2D context that notes each fill's colour and its widest piece (a
+   * subpath: a moveTo and what follows it; as on a canvas, an ellipse or
+   * arc with no moveTo before it joins the subpath it follows) over the
+   * basin's
+   * water: reaching below the fountain's centre (the gem's glow is far
+   * above). */
+  function recorder() {
+    const fills: { style: string; wide: number }[] = [];
+    let pieces: { xs: number[]; y: number }[] = [];
+    const piece = (y: number, ...xs: number[]) => pieces.push({ xs, y });
+    const on = (x: number, y: number) => {
+      const last = pieces[pieces.length - 1];
+      if (!last) return piece(y, x);
+      last.xs.push(x);
+      last.y = Math.max(last.y, y);
+    };
+    const ctx: Record<string, unknown> = {
+      beginPath: () => (pieces = []),
+      moveTo: (x: number, y: number) => piece(y, x),
+      lineTo: (x: number, y: number) => on(x, y),
+      quadraticCurveTo: (_: number, __: number, x: number, y: number) =>
+        on(x, y),
+      ellipse: (x: number, y: number, rx: number) => {
+        on(x - rx, y);
+        on(x + rx, y);
+      },
+      arc: (x: number, y: number, r: number) => {
+        on(x - r, y);
+        on(x + r, y);
+      },
+      fill: () =>
+        fills.push({
+          style: String(ctx.fillStyle),
+          wide: Math.max(
+            0,
+            ...pieces
+              .filter((p) => p.y > 0)
+              .map((p) => Math.max(...p.xs) - Math.min(...p.xs)),
+          ),
+        }),
+    };
+    const g = new Proxy(ctx, {
+      get: (t, k) => (k in t ? t[k as string] : () => ({ addColorStop() {} })),
+      set: (t, k, v) => ((t[k as string] = v), true),
+    });
+    return { g: g as unknown as CanvasRenderingContext2D, fills };
+  }
+
+  it("lays no wide pale fill over the basin", () => {
+    for (const time of [0, 1.3, 7.9]) {
+      const { g, fills } = recorder();
+      drawFountainLive(
+        g,
+        0,
+        0,
+        { rx: 126, ry: 80, wall: 24 },
+        time,
+        { low: true, reduced: false, glints: true },
+        () => {},
+      );
+      expect(fills.length).toBeGreaterThan(0);
+      const wide = fills.filter((f) => f.wide > 40);
+      expect(wide, JSON.stringify(wide)).toEqual([]);
+    }
   });
 });

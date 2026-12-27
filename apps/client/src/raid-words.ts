@@ -6,6 +6,7 @@
  * holds every English line to its data.
  */
 import { t, translated } from "./i18n";
+import { shownSkillName } from "./skill-words";
 import {
   DREAM_RUNE_NAMES,
   RAID_ATTACKS,
@@ -77,9 +78,13 @@ const slug = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-/** A skill named in a raid trick (RAID_BOSS_PERKS), by its English name. */
+/**
+ * A skill named in a raid trick (RAID_BOSS_PERKS), by its English name: the
+ * skill button's own word. Only what isn't one skill (an element's nature, a
+ * pair of skills) has a line of its own, `raid.skill.*`.
+ */
 export const perkSkillName = (skill: string) =>
-  translated(`raid.skill.${slug(skill)}`, skill);
+  translated(`raid.skill.${slug(skill)}`, shownSkillName(skill));
 /** A fighter's trick against a boss, in the player's language. */
 export function raidPerk(boss: RaidBossId, fighter: CharacterId) {
   const perk = raidPerksOf(boss)[fighter];

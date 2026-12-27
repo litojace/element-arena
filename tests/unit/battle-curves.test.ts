@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
 import {
   battleCurves,
+  circleSegments,
   curveSegments,
   roundedRectPoints,
 } from "../../apps/client/src/battle-curves";
+import { MOST_SCALE } from "../../apps/client/src/graphics-list/paths";
 
 it("uses fewer vertices for tiny effects while preserving subpixel circle accuracy", () => {
   expect(curveSegments(2)).toBe(16);
@@ -13,6 +15,18 @@ it("uses fewer vertices for tiny effects while preserving subpixel circle accura
     expect(radius * (1 - Math.cos(Math.PI / n))).toBeLessThan(0.181);
     expect(n % 4).toBe(0);
   }
+});
+it("gives a dot the points its size on the sharpest screen needs", () => {
+  expect(circleSegments(0.5)).toBe(8);
+  for (const radius of [0.3, 0.7, 1, 1.5, 2, 3, 4]) {
+    const n = circleSegments(radius);
+    expect(n).toBeLessThanOrEqual(16);
+    const away = 1 - Math.cos(Math.PI / n);
+    if (n < 16) expect(MOST_SCALE * radius * away).toBeLessThanOrEqual(0.2501);
+  }
+  // A ring stays as round as it was.
+  for (const radius of [30, 100, 600])
+    expect(circleSegments(radius)).toBe(curveSegments(radius));
 });
 it("keeps HP-bar corners inside their bounds, including slivers and empty health", () => {
   for (const width of [1, 3, 6, 30, 60]) {

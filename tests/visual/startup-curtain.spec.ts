@@ -1,5 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { openHub, snap } from "./helpers";
+import { decodesRefused, refuseDecodes } from "./refuse-decodes";
 import { fontFallbacks, describeFallback } from "./font-fallback";
 
 /**
@@ -57,6 +58,32 @@ async function watchUncoveredHub(page: Page, now = false) {
   else await page.addInitScript(sampleUncoveredHub);
 }
 
+/**
+ * Whether the curtain's percentage has yet read its bar's own value. Watched
+ * in the page, at every change of either: the bar moves on in steps, so on a
+ * busy renderer two reads from here can straddle every moment they agree, and
+ * the next one waits for a curtain that has lifted (CI, 21 Dec 2026).
+ */
+async function watchPercentReachValue(curtain: Locator) {
+  const reached = await curtain.evaluateHandle((panel) => {
+    const bar = panel.querySelector(".server-startup-progress")!;
+    const percent = panel.querySelector(".server-startup-percent")!;
+    const state = { reached: false };
+    const look = () => {
+      state.reached ||=
+        percent.textContent === `${bar.getAttribute("aria-valuenow")}%`;
+    };
+    new MutationObserver(look).observe(panel, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributeFilter: ["aria-valuenow"],
+    });
+    return state;
+  });
+  return () => reached.evaluate((state) => state.reached);
+}
+
 async function connectUntilUncovered(page: Page) {
   await expect
     .poll(
@@ -95,6 +122,7 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
     await page.goto("/");
     const curtain = page.locator("#server-startup");
     await expect(curtain).toBeVisible();
+    const percentReachedValue = await watchPercentReachValue(curtain);
     // Connected early, as a warm server does: the hub is ready to draw
     // before the profile is.
     await page.evaluate(() => (window as any).__sock?.fire("connect"));
@@ -112,13 +140,7 @@ test("the hub is first seen complete: saved fighter, coins and profile", async (
       ),
     }));
     expect(drawn.percent).toBe(`${Math.round(drawn.shown * 100)}%`);
-    await expect
-      .poll(
-        async () =>
-          (await percent.textContent()) ===
-          `${await bar.getAttribute("aria-valuenow")}%`,
-      )
-      .toBe(true);
+    await expect.poll(percentReachedValue).toBe(true);
     await page.evaluate(() => document.fonts.ready);
     await snap(page, info, "startup-curtain-loading-844x390");
     await connectUntilUncovered(page);
@@ -737,6 +759,23 @@ for (const size of [
       await context.close();
     }
   });
+
+// The browser may refuse to decode it ahead though it loaded
+// (art/picture-ready.ts): it was taken for a missing one and hidden.
+test("a painting whose decode was refused still shows behind the curtain", async ({
+  page,
+}) => {
+  await refuseDecodes(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("ea-next-art", "teams-hon-viet");
+  });
+  await withPaintings(page, ["teams-hon-viet"]);
+  await page.goto("/");
+  const curtain = page.locator("#server-startup");
+  await expect(curtain).toHaveClass(/has-painting/);
+  await expect(curtain.locator(".server-startup-painting")).toBeVisible();
+  expect(await decodesRefused(page)).toBeGreaterThan(0);
+});
 
 test("the next start's painting is chosen and downloaded once the game is up", async ({
   page,

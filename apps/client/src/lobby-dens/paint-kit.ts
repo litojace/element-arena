@@ -193,8 +193,11 @@ function grainTile() {
   g.putImageData(img, 0, 0);
   return grain;
 }
-/** Light and shade inside a painted prop's edges, and its grain. */
-function volume(c: Ctx, W: number, H: number, d: number) {
+/**
+ * Light and shade inside a painted prop's edges, and its grain (the
+ * Plaza's props take it too: plaza/paint/props.ts).
+ */
+export function volume(c: Ctx, W: number, H: number, d: number) {
   const inv = document.createElement("canvas");
   inv.width = W;
   inv.height = H;

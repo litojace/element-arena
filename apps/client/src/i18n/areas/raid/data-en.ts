@@ -6,7 +6,8 @@
  * - `raid.chapter.<boss>.<n>` (.objective, .detail), and the Ascendant
  *   forms' under `raid.chapter.ascendant.<boss>.<n>`;
  * - `raid.perk.<boss>.<fighter>`: a fighter's trick against a boss, its
- *   skill's name under `raid.skill.<name as a slug>`;
+ *   skill's name the skill button's own (`skills.name.*`), and
+ *   `raid.skill.<name as a slug>` only for what isn't one skill;
  * - `raid.reward.<id>` (.description, .goal): the rewards; a goal most
  *   bosses share ("5 clears") is `raid.goal.*` in ui-en.ts;
  * - `raid.trait.<id>` and `raid.rite.<id>` (.text).
@@ -36,9 +37,9 @@ export const raidData = {
     "The ring closes around the marked point. Move through the teal gap or dash clear.",
   "raid.attack.light-relay": "Light Relay",
   "raid.attack.light-relay.summary":
-    "Connect skylight → raider → mirrors → heart. Hit a mirror to turn its arrow.",
+    "Connect skylight → raider → mirrors → heart. Press Turn mirror to turn an arrow.",
   "raid.attack.light-relay.tip":
-    "Stand between the skylight and a mirror. Hit mirrors to rotate them 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
+    "Stand between the skylight and a mirror. Press Turn mirror beside one to turn it 45°. Chain light into the heart. Hold a connected chain for 1.2 seconds (solo 1 second, 2 in the final phase); in the final phase teams need both paths within 3 seconds. Mirrors that carried the light flash and turn after each exposure.",
   "raid.attack.dive-bomb": "Dive Bomb",
   "raid.attack.dive-bomb.summary":
     "A locked lane marks the dive. Step sideways; avoid the burning trail.",
@@ -62,7 +63,7 @@ export const raidData = {
   "raid.attack.scorched-earth.summary":
     "Fire patches grow over time. Ground the boss to shrink them.",
   "raid.attack.scorched-earth.tip":
-    "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
   "raid.attack.heat-mark": "Heat Mark",
   "raid.attack.heat-mark.summary":
     "A blast follows you for 3 seconds. Spread out, then stay clear of other marked raiders.",
@@ -252,7 +253,7 @@ export const raidData = {
     "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it's small.",
   "raid.attack.dream-sequence": "Dream Sequence",
   "raid.attack.dream-sequence.summary":
-    "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
+    "Read your private sequence and step on the pads in order. Solo gives you 13 seconds.",
   "raid.attack.dream-sequence.tip":
     "The Dreamer sees the runes privately. Call them with 1–4 or the rune buttons, then enter the matching pads in order. Leave a pad before entering it again. A backwards arrow means read right to left.",
   "raid.attack.twin-dream": "Twin Dream",
@@ -381,7 +382,7 @@ export const raidData = {
   "raid.chapter.somnara.2.objective":
     "Remember the stars. Follow the Quiet Zone.",
   "raid.chapter.somnara.2.detail":
-    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 14 seconds.",
+    "Sequences get longer. Falling Stars land at the constellation points, and Thunder Snore hurts everyone outside its moving teal Quiet Zone. Solo sequences are shorter and give you 13 seconds.",
   "raid.chapter.somnara.3": "Waking Dream",
   "raid.chapter.somnara.3.objective":
     "Call clearly. Solve the dream through the attacks.",
@@ -391,7 +392,7 @@ export const raidData = {
   "raid.chapter.prismatail.1.objective":
     "Carry skylight through mirrors into the shielded heart.",
   "raid.chapter.prismatail.1.detail":
-    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Hit a mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
+    "Stand within the skylight ring to take the beam. Light travels up to 6 m between raiders and mirror posts, and 5.2 m into the heart. Beside a mirror, press Turn mirror to turn its arrow 45°. A chain held for 1.2 seconds (1 second solo) shatters the shield for 5 seconds. Carrying light burns 6 health per second, and lances seek whoever carries it. When the heart closes, the mirrors that carried the light flash, then turn.",
   "raid.chapter.prismatail.2": "High Noon",
   "raid.chapter.prismatail.2.objective":
     "Follow reflected lanes. Escape through the halo gap.",
@@ -414,7 +415,7 @@ export const raidData = {
     "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee can't hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
   "raid.chapter.emberwing.3": "Blazing Sky",
   "raid.chapter.emberwing.3.objective":
-    "Ground it twice to keep the heart open.",
+    "Ground it three times to keep the heart open.",
   "raid.chapter.emberwing.3.detail":
     "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
   "raid.chapter.storm-twins.1": "Spark",
@@ -646,64 +647,24 @@ export const raidData = {
     "Braced, you stop Twin Rush completely and add 15 stagger to that twin.",
   "raid.perk.storm-twins.pangrove":
     "Underground (Tunnel), Polarity can't touch you.",
-  "raid.skill.facet-guard": "Facet Guard",
-  "raid.skill.wing-cloak": "Wing Cloak",
   "raid.skill.stone-shell": "Stone shell",
-  "raid.skill.kindle": "Kindle",
-  "raid.skill.magnet-lash": "Magnet Lash",
-  "raid.skill.warm-spring": "Warm Spring",
-  "raid.skill.mochi-pound": "Mochi Pound",
   "raid.skill.burrow-rush-and-landslide": "Burrow Rush and Landslide",
-  "raid.skill.tunnel": "Tunnel",
-  "raid.skill.static-lance": "Static Lance",
-  "raid.skill.magma-leap": "Magma Leap",
-  "raid.skill.tide-double": "Tide Double",
-  "raid.skill.aftershock": "Aftershock",
-  "raid.skill.chestnut-storm": "Chestnut Storm",
-  "raid.skill.frost-bloom": "Frost Bloom",
-  "raid.skill.tongue-grapple": "Tongue Grapple",
-  "raid.skill.seedling": "Seedling",
-  "raid.skill.lightning-rod": "Lightning Rod",
-  "raid.skill.radiant-flare": "Radiant Flare",
-  "raid.skill.third-eye-ray": "Third-Eye Ray",
-  "raid.skill.haunted-lantern": "Haunted Lantern",
-  "raid.skill.chestnut-mortar": "Chestnut Mortar",
   "raid.skill.warm-spring-and-sunlink": "Warm Spring and Sunlink",
-  "raid.skill.landslide": "Landslide",
-  "raid.skill.ink-cloud": "Ink Cloud",
-  "raid.skill.crest-flare": "Crest Flare",
-  "raid.skill.mind-maze": "Mind Maze",
-  "raid.skill.shade-crawl": "Shade Crawl",
-  "raid.skill.moon-hop": "Moon Hop",
-  "raid.skill.sloth-time": "Sloth Time",
-  "raid.skill.sunfire-pillar": "Sunfire Pillar",
-  "raid.skill.wraith-hunt": "Wraith Hunt",
-  "raid.skill.skyline-lance": "Skyline Lance",
-  "raid.skill.ink-jet": "Ink Jet",
-  "raid.skill.heat-cracks": "Heat Cracks",
-  "raid.skill.river-dash": "River Dash",
-  "raid.skill.wing-dust": "Wing Dust",
   "raid.skill.aura-quill-and-focus-shot": "Aura Quill and Focus Shot",
-  "raid.skill.full-moon": "Full Moon",
-  "raid.skill.overgrowth": "Overgrowth",
   "raid.skill.electric-affinity": "Electric affinity",
-  "raid.skill.shell-up": "Shell Up",
-  "raid.skill.electromagnet": "Electromagnet",
-  "raid.skill.focus-shot": "Focus Shot",
-  "raid.skill.grudge-thump": "Grudge Thump",
   "raid.reward.stormsplitter": "Stormsplitter",
   "raid.reward.static-colors": "Static Charge",
   "raid.reward.thundercell": "Thundercell",
   "raid.reward.lightning-strike": "Lightning-strike entrance",
   "raid.reward.lightning-strike.description":
-    "Arrive between twin bolts of yellow and blue light",
+    "Fizz and Crackle turn a skipping rope of lightning for you",
   "raid.reward.eye-of-the-storm": "Eye of the Storm",
   "raid.reward.conductor-frame": "Conductor frame",
   "raid.reward.conductor-frame.description":
     "Copper corners linked by yellow and blue arcs",
   "raid.reward.spark-aura": "Spark aura",
   "raid.reward.spark-aura.description":
-    "Yellow and blue sparks orbit beneath your fighter",
+    "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
   "raid.reward.twin-spark": "Twin Spark",
   "raid.reward.twin-spark.description":
     "Two little thunder-jellies meet in a shower of sparks",
@@ -725,12 +686,12 @@ export const raidData = {
     "A dark bronze frame with burning corners",
   "raid.reward.ember-aura": "Ember aura",
   "raid.reward.ember-aura.description":
-    "Warm embers drift around a glowing ring",
+    "Chubby candles melt into one ring of wax around you, flames swaying",
   "raid.reward.feather-fall": "Feather Fall",
   "raid.reward.feather-fall.description":
     "Fiery feathers fan out and drift gently around you",
   "raid.reward.feather-fall.goal":
-    "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
   "raid.reward.flashfire": "Flashfire",
   "raid.reward.lone-phoenix": "Lone Wick",
   "raid.reward.torchbearer": "Torchbearer",
@@ -739,18 +700,19 @@ export const raidData = {
   "raid.reward.dawn-colors": "Dawnchaser",
   "raid.reward.prismatic-skin": "Prism Heart",
   "raid.reward.sunburst": "Sunburst entrance",
-  "raid.reward.sunburst.description": "Arrive in a burst of golden rays",
+  "raid.reward.sunburst.description":
+    "A prism turns a sunbeam into a rainbow at your feet",
   "raid.reward.sunshatter": "Sunshatter",
   "raid.reward.stained-glass": "Stained-glass frame",
   "raid.reward.stained-glass.description": "A rainbow crystal portrait frame",
   "raid.reward.halo-aura": "Halo aura",
   "raid.reward.halo-aura.description":
-    "A golden halo with orbiting prism crystals",
+    "A baby snail with a crystal shell circles you, leaving a rainbow behind",
   "raid.reward.rainbow-fan": "Rainbow Fan",
   "raid.reward.rainbow-fan.description":
     "A fan of rainbow crystal shards blooms behind you",
   "raid.reward.rainbow-fan.goal":
-    "Feat: shatter the shield within 8 seconds three times",
+    "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
   "raid.reward.sunbeam-sprint": "Sunbeam Sprint",
   "raid.reward.lone-sun": "Lone Sun",
   "raid.reward.lightkeeper": "Lightkeeper",
@@ -760,13 +722,14 @@ export const raidData = {
   "raid.reward.cragstone": "Living Cragstone",
   "raid.reward.mountainborn": "Mountainborn entrance",
   "raid.reward.mountainborn.description":
-    "Arrive in a burst of pebbles each round",
+    "A big stone hand pops up and waves each round",
   "raid.reward.mountain-conqueror": "Mountain Conqueror",
   "raid.reward.conqueror": "Conqueror frame",
   "raid.reward.conqueror.description":
     "A carved stone portrait frame with a glowing core",
   "raid.reward.mountain-aura": "Mountain aura",
-  "raid.reward.mountain-aura.description": "A golden ring beneath your fighter",
+  "raid.reward.mountain-aura.description":
+    "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
   "raid.reward.rockslide-flex": "Rockslide Flex",
   "raid.reward.rockslide-flex.description":
     "Leap onto a rising pile of rocks and flex as pebbles bounce away",
@@ -792,7 +755,7 @@ export const raidData = {
   "raid.reward.reef.description": "A coral portrait frame with a pearl",
   "raid.reward.tidal-aura": "Tidal aura",
   "raid.reward.tidal-aura.description":
-    "A rolling ring of water beneath your fighter",
+    "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
   "raid.reward.splashdown": "Splashdown",
   "raid.reward.splashdown.description":
     "A wave rises and crashes in a burst of spray behind you",
@@ -813,10 +776,10 @@ export const raidData = {
     "A night-blue portrait frame with a golden moon",
   "raid.reward.nightmote": "Nightmote aura",
   "raid.reward.nightmote.description":
-    "Fireflies of lantern light circle beneath you",
+    "Three ink kittens paddle around you in a moat of spilled ink",
   "raid.reward.crescent-bow": "Crescent Bow",
   "raid.reward.crescent-bow.description":
-    "A crescent moon rises behind you as you take a bow",
+    "An inky cat rides in on a crescent moon and takes a bow",
   "raid.reward.crescent-bow.goal": "Feat: nobody hits a copy all run",
   "raid.reward.moonrunner": "Moonrunner",
   "raid.reward.lone-lantern": "Lone Lantern",
@@ -836,10 +799,10 @@ export const raidData = {
     "A glassy lavender frame with a silver crescent",
   "raid.reward.lullaby-aura": "Lullaby aura",
   "raid.reward.lullaby-aura.description":
-    "Floating musical notes circle beneath your fighter",
+    "Your own plush star cushion, already taken by three sleeping sheep",
   "raid.reward.sweet-dreams": "Sweet Dreams",
   "raid.reward.sweet-dreams.description":
-    "A little dream baku drifts through a starry cloud behind you",
+    "A little dream baku naps on a starry cloud behind you",
   "raid.reward.sweet-dreams.goal":
     "Feat: solve a dream and finish with no wrong runes or timeouts",
   "raid.reward.daydream-dash": "Daydream Dash",

@@ -8,27 +8,25 @@ Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
-**Free in the browser, apps later** (owner, 27 Nov; the game left open
+**Free in the browser and on the App Store** (owner, 27 Nov; the game left open
 beta on 8 Dec 2026, `docs/open-beta.md`): the web game is a first taste
-before the App Store and Google Play apps, which will bring more champions,
-skins and features. So the posts:
+before the apps, which will bring more champions, skins and features. So
+the posts:
 
 - say it's free in the browser now (no longer "open beta": posts made
   before 8 Dec said so, and stay as they went out);
-- say the iPhone and Android apps come later, with more, but never give a
-  date or promise a particular champion, skin or feature. Since 2 Dec the
-  iPhone app is in beta on TestFlight (owner: the public link works, 100
-  places): say so, and point to the link in bio, where the website's
-  Mobile section has "Join the iPhone beta"; still no App Store date;
+- say TussleTails for iPhone and iPad is out now, free on the App Store
+  (since 21 Dec 2026), and point to the link in bio, where the website's
+  "Get the app" leads to it. The Android app comes later: never give a date
+  or promise a particular champion, skin or feature;
 - ask players to report bugs: in the game, the gear at the top of the
   Lobby, then **Help**, then **Report a problem** (it needs a free
   account), or in the
   comments, which the scheduled runs thank and pass on to the owner;
-- on iPhone, point to the TestFlight beta (owner, 4 Dec: "iPhone has
-  TestFlight now, so there's no need for the add-to-home-screen post").
-  The home-screen how-to (post 11) is dropped for good; for Android, or
-  anyone the beta's 100 places can't take, the game's own steps are under
-  the gear (`apps/client/src/fullscreen-help.ts`).
+- on iPhone and iPad, point to the App Store, never to the TestFlight
+  beta, which it replaced. The home-screen how-to (post 11) is dropped for
+  good (owner, 4 Dec); for Android the game's own steps are under the gear
+  (`apps/client/src/fullscreen-help.ts`).
 
 The game marked the web version BETA beside its name until 8 Dec 2026; the
 mark is gone (`docs/open-beta.md`).
@@ -80,9 +78,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's Lobby music (the recording the Shop
-  plays, from its loudest stretch, at its level in the game) into
-  `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders one of the game's songs (`MUSIC_SONG`, "Music
+  takes turns" below), from its loudest stretch, at its level in the game,
+  into `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -169,6 +167,126 @@ account, free; category Video Game). Business, not Creator: only a Business
 account can publish Stories through the API (below). It also unlocks
 insights and scheduling.
 
+## Reels first (owner, 21 Dec)
+
+**Every new post is a Reel first** (owner, 25 Dec: "t nghĩ là từ giờ ưu tiên
+làm reel để thu hút ng mới"). Read from the account on 25 Dec 2026: our 6
+Reels reached 66 to 159 accounts each (mean 113), our 17 pictures and
+carousels 4 to 20 (mean 9). So a new post is a Reel, its still is the cover
+and the story; a still or carousel alone only with a reason (a how-to people
+save, a bug notice). Make each Reel for someone who has never seen the game:
+the first second shows the best moment moving, it reads without sound, what
+the game is shows within 3 s, and it ends on "Play free".
+
+Reels reach far more people than pictures: on 21 Dec the four Reels had
+133–175 views each (reach 112–159), the 18 picture and carousel posts
+5–48 (reach 3–20), from each post's insights. So the plan from 28 Dec is
+Reels, about three a week, with stills used only as Stories (owner: "Ok").
+Earlier picture posts are remade as Reels one at a time, most useful first
+(how to play, the roster, raids, the Spire, the Plaza, friends). An old
+picture is archived by the owner, by hand, only when its Reel is approved
+and scheduled: tell the owner which post to archive and when (as the
+reposts did, `replacedBy`).
+
+**Champion Reels show each skill, one at a time** (owner, 21 Dec: "showcase
+từng skill 1 của tướng, cho bot thông minh dùng skill 1 cách chính xác
+nhất"): the basic attack, the three skills and the ultimate in turn, each
+cast by the Expert bot as a player should use it, in a real fight
+(`scripts/pvp-video`), with the skill's name and what it does from the
+game's own text (`packages/shared/src/characters.ts`).
+
+**Slow pacing** (owner, 21 Dec: "Nhịp độ reel m làm từ từ thôi chứ đừng cắt
+cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
+a skill (its name on screen first, then the cast and what it does to the
+target), no flash cuts. Look at the Reel at full speed before sending it.
+
+**Pace** (owner, 26 Dec, through the lead session: "reel cho nhịp độ chậm
+lại xíu, nhanh quá nên bị rối"). Too much at once is what confuses, so give
+it air, never slow motion:
+
+- one big thing at a time: a move, a goal, a line on screen, not two
+  together;
+- about 1.5 s of calm between two big moments in a fight film;
+- a camera move eases over 0.8 s or more;
+- a line on screen stays about 1.5 s or more, on plain ground, off every
+  player.
+
+**Only what players have** (26 Dec). The apps carry their own copy of the
+game, so what merged after an app's build is only in the browser. Before
+filming, check that the app version players have shows the same thing (`git
+merge-base --is-ancestor <commit> <the app's commit>`). If it doesn't, wait
+for the version that does, or don't say "App Store" in the caption.
+
+The January Reels, a working list: Tuesdays and Saturdays, 5:40 PM PT. Each
+goes into `plan.json` only once the owner has approved that film, and shows
+nothing that 1.2 (build 589, `2e6ad54`, sent to Apple's review on 26 Dec)
+lacks: check it against that commit, not main.
+
+| Day    | Reel                                |
+| ------ | ----------------------------------- |
+| 2 Jan  | Orb Ball                            |
+| 5 Jan  | Volt Boba, then the Dash Track      |
+| 9 Jan  | Orb Shower                          |
+| 12 Jan | Five courts, five tricks (no duels) |
+| 16 Jan | Your den                            |
+| 19 Jan | Roulette reveals                    |
+| 23 Jan | Open                                |
+| 26 Jan | Open                                |
+| 30 Jan | Open                                |
+
+- Orb Ball's kick, save and goal sounds (#1805) came after 1.2 and stay in
+  the film; "App Store" goes in its caption only if 1.2 is out by 1 Jan.
+- Held for a later app version: Reel 29 Goldmend (its scenes, #1768), Gone
+  fishing (the new fish, #1817, and the pond's close-up) and the Photo Spot
+  (nobody steps into the photo, #1753).
+
+**Reel 29, Goldmend** (held 25 Dec, off the plan until it is refilmed on the skins' new Lobby scenes and approved again; first approved 21 Dec for Mon 28 Dec 5:40 PM PT): `REEL=goldmend`
+(make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
+(skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
+ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
+
+**Music takes turns** (owner, 22 Dec, of the second PvP song: "nhạc pvp này
+m có thể lấy làm nhạc nền cho reel luân phiên luôn nha"). A new Reel carries
+a song the Reel before it didn't: `MUSIC_SONG=pvp-alt` (the default), `pvp`
+or `lobby` for music.spec.ts. Reel 30 plays `pvp`, so the next new Reel
+starts with `pvp-alt`. A Reel already approved keeps the sound it was
+approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
+Stance): post the approved file, or take that song from the commit before
+the change; a new render would play another song.
+
+## Holiday posts (owner, 25 Dec)
+
+"làm 1 post tối nay merry christmas đi, rồi các ngày holiday lớn nữa": a
+picture for each big holiday, its evening at 5:40 PM PT, its story in the same
+run. Each is drawn the game's way, not a contact sheet:
+
+- the champions are the game's own drawings (`creatureSvg`, at the game's
+  line weight), today's looks unless a newer version is live;
+- anything worn for the day (a Santa hat) is fitted with the head-fit kit
+  (`skins/head-fit.ts`) in each champion's view, and is never a Shop item or
+  an event: the picture and caption promise nothing to get;
+- the scenery follows docs/scenery-style.md: a thin warm pen, one main light,
+  shade, snow or weather lying on things, feet on the ground with contact
+  shadows;
+- the words are the greeting and the small wordmark, in the theme's fonts,
+  checked by the no-fallback check before the file is written;
+- kind to people who don't celebrate, no jokes about religion.
+
+Christmas 2026 (Reel 32 and the afternoon's story): the Reel and the story
+picture come from one animated scene, made by a second session on the game's
+live rigs (its scripts: `scripts/instagram/christmas-reel/` on the
+`claude/christmas-reel` branch); the story is a still of that scene and the
+Reel's cover its last frame. `scripts/instagram/holiday/` holds the first
+painted scene (the Plaza's painted houses graded to night, the Plaza's pine
+painter made big, the champions' drawings with fitted Santa hats), kept as a
+fallback and a starting point for the next holiday:
+
+- `npx playwright test --config scripts/instagram/holiday/playwright.config.ts`
+  writes a still (`32-christmas-story.jpg` in `OUT`); `REEL=1` also writes
+  frames, `LAYERS=1` the painted-once parts with where each goes.
+- `MUSIC_SONG=lobby MUSIC_SECONDS=12` for music.spec.ts, then
+  `python3 scripts/instagram/holiday/encode-reel.py <frames> <mp4>`.
+
 ## The posts
 
 Their captions are in `scripts/instagram/plan.json`, which is what goes out
@@ -243,6 +361,7 @@ every day for two weeks:
 | Sat 19 Dec, 5:30 PM | 28. The iPad preview (Reel)           |
 | Sat 19 Dec, 5:40 PM | 12. The Plaza                         |
 | Sun 20 Dec, 5:40 PM | 9. The Spire                          |
+| Tue 22 Dec, 5:40 PM | 30. Out now on the App Store (Reel)   |
 | Wed 23 Dec, 5:40 PM | 26. Free-for-all: Lily Marsh (Reel)   |
 | Sat 26 Dec, 5:40 PM | 27. 2v2: Sandstorm Canyon (Reel)      |
 
@@ -302,6 +421,14 @@ unseen spectator off the score badge (it read one name against three
 before). Each cover (`26-ffa-reel-cover.jpg`, `27-teams-reel-cover.jpg`,
 also the stories) shows the four fighters' selection art, no result,
 checked for font fallback.
+
+**Post 30, out now on the App Store** (owner, 22 Dec: the caption approved,
+then "Chọn bản A"): the launch Reel with version A of its sound, where the
+song leads and each scene keeps one or two hits. It goes out only once the
+website and the link in bio send iPhones to the App Store. Its cover is the
+story the next morning (owner: "Đăng thêm story"). Until the Reel is out,
+its caption's counts are checked against the game by
+`tests/unit/instagram-plan.test.ts`.
 
 **Post 28, the iPad preview as a Reel** (owner, 19 Dec: "Dựng bản Reel";
 the content approved by the lead session for the owner, and the post by
@@ -452,8 +579,7 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 - **"Dừng" (stop)** from the owner stops all posting and replies at once.
 
 Comments, checked three times a day: thank people, answer the usual
-questions (where to play: the link in bio; free: yes, in the browser; the phone apps: later, with more champions, skins and features;
-on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
+questions (where to play: the link in bio; free: yes, in the browser; on iPhone and iPad: free on the App Store, "Get the app" from the link in bio; the Android app: later, no date; until then, on Android: Chrome's
 ⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.
 **A bug report** gets a short thank-you ("thanks, passed on to the team")

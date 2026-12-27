@@ -1,6 +1,6 @@
 /**
- * The skins Reel's sound (docs/instagram.md): the game's music, the Lobby's
- * recording the Shop plays (docs/music.md, music-files.ts), at its level in
+ * A skins Reel's sound (docs/instagram.md): one of the game's recordings
+ * (docs/music.md, music-files.ts; MUSIC_SONG picks it), at its level in
  * the game and through the game's music bus, rendered into an
  * OfflineAudioContext. Instagram's API can't add its library's music to a
  * Reel, so the Reel carries this.
@@ -11,7 +11,7 @@
  * make-reel.py fades, levels and puts under the Reel.
  */
 import { expect, test } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,19 +20,37 @@ const ROOT = path.resolve(
   "../..",
 );
 /**
- * The Lobby's song, Arena Stance (owner, 10 Dec), from where its full band
- * comes in after the quiet intro: the hit at 34.78 s, just past the short
- * silence before it (34.5-34.75 s). From there it runs 70 s before its
- * quiet break (about 108 s), longer than any Reel. MUSIC_FROM moves it.
+ * The songs a Reel can carry, each from where its full band plays. Reels
+ * take turns (owner, 22 Dec: "lấy làm nhạc nền cho reel luân phiên"): a new
+ * one uses a song the last one didn't (docs/instagram.md, "Music takes
+ * turns"). The Lobby's loud stretch is 36 s long, then it goes quiet.
  */
+const SONGS = { "pvp-alt": 0, pvp: 6.85, lobby: 36.56 };
+const song = (process.env.MUSIC_SONG ?? "pvp-alt") as keyof typeof SONGS;
+if (!(song in SONGS))
+  throw new Error(
+    `MUSIC_SONG=${song}: pick one of ${Object.keys(SONGS).join(", ")}`,
+  );
+/** MUSIC_FROM moves where it starts, in seconds of the song. */
 const MUSIC = {
-  theme: "lobby",
-  from: Number(process.env.MUSIC_FROM ?? 34.76),
+  theme: song,
+  from: Number(process.env.MUSIC_FROM ?? SONGS[song]),
   // A longer Reel asks for more (make-showcase.py: MUSIC_SECONDS=40).
   seconds: Number(process.env.MUSIC_SECONDS ?? 28),
 };
 
 test("skins reel music", async ({ page }) => {
+  // The visual harness answers every song with 2 s of silence
+  // (tests/visual/song-stand-in.ts, 20 Dec): the Reel needs the recording
+  // itself, so its URL is answered here with the file the game ships.
+  await page.route(/\/music\/[a-z-]+\.m4a(\?(?!.*import).*)?$/, (route) => {
+    const name = new URL(route.request().url()).pathname.split("/").pop()!;
+    return route.fulfill({
+      status: 200,
+      contentType: "audio/mp4",
+      body: readFileSync(path.join(ROOT, "apps/client/src/music", name)),
+    });
+  });
   await page.goto("/");
   const wav: string = await page.evaluate(
     async ({ root, theme, from, seconds }) => {
@@ -61,6 +79,15 @@ test("skins reel music", async ({ page }) => {
       source.connect(level).connect(bus);
       source.start(0, from);
       const buffer = await ctx.startRendering();
+      // A silent render never goes under a Reel.
+      let peak = 0;
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const lane = buffer.getChannelData(c);
+        for (let i = 0; i < lane.length; i += 31)
+          peak = Math.max(peak, Math.abs(lane[i]));
+      }
+      if (peak < 0.05)
+        throw new Error(`the music rendered silent (peak ${peak})`);
       // 16-bit PCM WAV.
       const frames = buffer.length,
         channels = buffer.numberOfChannels;

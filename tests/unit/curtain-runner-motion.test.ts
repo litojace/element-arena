@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  runnerArrive,
   runnerBar,
   runnerFinish,
   runnerShown,
@@ -71,6 +72,43 @@ describe("the runner's driver (curtain/runner-motion.ts)", () => {
     frame(now - 3);
     for (let i = 1; i <= 30; i++) frame(now + i * (1000 / 60));
     expect(runnerShown()).toBe(1);
+  });
+
+  // The curtain fades on a timer, the runner moves on frames: a page too
+  // busy to draw a frame in the beat between them (the Lobby being built)
+  // faded the curtain with the runner still short of the bar's end, and its
+  // first frame after, a step of no time, left it there (the issue #1539,
+  // 22 Dec). The fade puts it there itself.
+  it("is at the bar's value when the curtain fades, though no frame was drawn", () => {
+    const meter = element(426, 120);
+    runnerBar(meter, element(120, 120), 0.0851);
+    runnerTo(0.04);
+    runnerTo(0.78);
+    clock = performance.now();
+    for (let i = 0; i <= 240; i++) frame(clock + i * (1000 / 60));
+    expect(runnerShown()).toBe(0.78);
+    runnerTo(1);
+    runnerFinish(350);
+    // No frame in the beat. The fade:
+    runnerArrive(meter);
+    expect(runnerShown()).toBe(1);
+    // The frames after it leave it there.
+    const now = clock + 5000;
+    frame(now - 3);
+    frame(now + 16);
+    expect(runnerShown()).toBe(1);
+  });
+
+  // Only the fading curtain's own runner: a newer curtain's bar (a wait
+  // that began in the beat) keeps its runner where it walks.
+  it("leaves another curtain's runner where it is", () => {
+    const old = element(426, 120);
+    runnerBar(old, element(120, 120), 0.0851);
+    runnerBar(element(426, 120), element(120, 120), 0.0851);
+    runnerTo(0.04);
+    runnerTo(0.5);
+    runnerArrive(old);
+    expect(runnerShown()).toBe(0.04);
   });
 
   // A curtain's bar starts at its first value (4%) at once, as it always

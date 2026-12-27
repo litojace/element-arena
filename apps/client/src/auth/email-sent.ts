@@ -6,6 +6,7 @@
  * sooner: its "email sent" limit, 60 s a user by default). It replaced the
  * small line under the form (owner, 19 Dec 2026).
  */
+import { authLine } from "./auth-problem";
 import { t } from "../i18n";
 import type { MessageKey } from "../i18n/lines";
 import { actions, button, esc } from "../ui/components";
@@ -176,7 +177,7 @@ export function showEmailSent(o: EmailSentOptions): Promise<void> {
       const error = await o
         .resend()
         .catch((e: unknown) =>
-          e instanceof Error ? e.message : t("welcome.sent.failed"),
+          authLine(e, "sending an email again", t("welcome.sent.failed")),
         );
       sending = false;
       if (error) {

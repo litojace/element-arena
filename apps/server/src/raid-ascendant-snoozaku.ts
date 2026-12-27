@@ -45,7 +45,7 @@ import {
   ASCENDANT_SNOOZAKU as A,
   DREAM_RUNES,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   SOMNARA as S,
   ascendantSnoozakuPattern,
   isAscendant,
@@ -264,7 +264,7 @@ export function AscendantSnoozakuRules<B extends DreamClass>(Base: B) {
       if (!this.snoozeAscendant()) return super.dreamSeconds();
       const solo = this.raid.partySize === 1;
       if (this.twinMode) return solo ? A.twin.soloSeconds : A.twin.seconds;
-      return solo ? A.solo.seconds : super.dreamSeconds();
+      return solo ? A.solo.seconds : A.dreamSeconds;
     }
     /**
      * A new dream; in a Twin Dream a second Dreamer shares it (a raider
@@ -1174,7 +1174,7 @@ export class AscendantSnoozakuArena extends AscendantSnoozakuRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetSnoozeReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

@@ -1,3 +1,4 @@
+import { SCRIPT_KINDS } from "../../apps/client/src/perf/longest-frames";
 import { describe, expect, it } from "vitest";
 import {
   BattlePerfMeter,
@@ -5,6 +6,7 @@ import {
   deviceModel,
   perfMode,
 } from "../../apps/client/src/battle-perf";
+import { shownObjects } from "../../apps/client/src/battle/shown-objects";
 import { battlePerfSchema } from "../../packages/shared/src/connection";
 
 function feed(
@@ -154,7 +156,7 @@ describe("the report's detail", () => {
         glow: heavy ? 1.2 : 0.1,
         soft: heavy ? 0.5 : 0.05,
         particles: heavy ? 300 : 20,
-        objects: heavy ? 400 : 150,
+        shown: heavy ? 400 : 150,
         phase: i < 500 ? 1 : 2,
         attacks: heavy ? "nightfall,pounce" : "",
       });
@@ -164,7 +166,8 @@ describe("the report's detail", () => {
     expect(d.glowSlow).toBe(1.2);
     expect(d.particlesP50).toBe(20);
     expect(d.particlesSlow).toBe(300);
-    expect(d.objectsSlow).toBe(400);
+    expect(d.shownP50).toBe(150);
+    expect(d.shownSlow).toBe(400);
     expect(d.attacksSlow).toEqual(
       expect.arrayContaining(["nightfall", "pounce"]),
     );
@@ -207,7 +210,7 @@ describe("the report's detail", () => {
         glow: 0.3,
         soft: 0.1,
         particles: 40,
-        objects: 180,
+        shown: 180,
         phase: 1 + (i > 600 ? 1 : 0),
         attacks: "nightfall",
       });
@@ -225,6 +228,24 @@ describe("the report's detail", () => {
     };
     const parsed = battlePerfSchema.safeParse(report);
     expect(parsed.error?.issues ?? []).toEqual([]);
+    // Apps 1.0 and 1.1 send the whole list's length instead.
+    const { shownP50, shownSlow, ...older } = report;
+    expect([shownP50, shownSlow]).toEqual([180, 180]);
+    expect(
+      battlePerfSchema.safeParse({
+        ...older,
+        objectsP50: 375,
+        objectsSlow: 398,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("counts only the objects that show, however many wait hidden", () => {
+    const camera = {} as Phaser.Cameras.Scene2D.Camera;
+    const object = (shows: boolean) => ({ willRender: () => shows });
+    const showing = [object(true), object(true), object(true)];
+    const pool = Array.from({ length: 200 }, () => object(false));
+    expect(shownObjects([...showing, ...pool], camera)).toBe(3);
   });
 });
 
@@ -248,6 +269,131 @@ describe("late echoes from the meter", () => {
     expect(battlePerfSchema.safeParse(report).error?.issues ?? []).toEqual([]);
     m.reset();
     expect(m.summary().lateEchoes).toBeUndefined();
+  });
+});
+
+describe("the longest frames in the report", () => {
+  /** 60 fps from `t`, `ms` long; returns when it ended. */
+  const play = (m: BattlePerfMeter, t: number, ms: number) => {
+    const end = t + ms;
+    for (; t < end; t += 16) m.frame(t, true, { work: 4 });
+    return t;
+  };
+  it("says when they came, longest first, and at most three", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 1000, 10_000);
+    for (const stall of [80, 400, 60, 120]) {
+      t += stall - 16;
+      m.frame(t, true, { work: 7 });
+      t = play(m, t + 16, 5000);
+    }
+    const frames = m.detail().longFrames!;
+    expect(frames.map((f) => f.ms)).toEqual([400, 120, 80]);
+    expect(frames[0].at).toBeCloseTo(15.5, 0);
+    expect(frames[2].at).toBeCloseTo(10, 0);
+    expect(frames[0].work).toBe(7);
+    // No long animation frames here (Node): nothing claimed about them.
+    expect(frames[0].main).toBeUndefined();
+  });
+  it("says nothing about a match without one", () => {
+    const m = new BattlePerfMeter();
+    play(m, 0, 20_000);
+    expect(m.detail().longFrames).toBeUndefined();
+  });
+  it("counts slow frames near your skill, near a hit on you and near neither", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 1000, 5000);
+    m.moment("skill", t);
+    m.moment(undefined, t); // an event that is neither
+    t += 60 - 16;
+    m.frame(t, true, { work: 5 }); // a slow frame as the skill goes off
+    t = play(m, t + 16, 1000);
+    m.moment("hit", t);
+    t += 80 - 16;
+    m.frame(t, true, { work: 5 });
+    t = play(m, t + 16, 1000);
+    t += 120 - 16;
+    m.frame(t, true, { work: 5 }); // long after either
+    const d = m.detail();
+    expect(d.near!.skill.slow).toBe(1);
+    expect(d.near!.hit.slow).toBe(1);
+    expect(d.near!.neither.slow).toBe(1);
+    expect(d.near!.skill.seconds).toBeCloseTo(0.3, 1);
+    expect(d.near!.hit.seconds).toBeCloseTo(0.3, 1);
+    const { skill, hit, neither } = d.near!;
+    expect(skill.seconds + hit.seconds + neither.seconds).toBeCloseTo(
+      m.summary().seconds,
+      0,
+    );
+    expect(d.longFrames!.map((f) => f.near)).toEqual([
+      "neither",
+      "hit",
+      "skill",
+    ]);
+    m.reset();
+    expect(m.detail().near).toBeUndefined();
+  });
+  it("says how much of the slowest frames was our own step", () => {
+    const m = new BattlePerfMeter();
+    let t = play(m, 0, 3000);
+    for (let i = 0; i < 12; i++) m.frame((t += 40), true, { work: 31 });
+    expect(m.detail().workSlow).toBe(31);
+    expect(m.detail().workP50).toBe(4);
+  });
+  it("numbers the matches since the game was opened, a paused one once", () => {
+    const m = new BattlePerfMeter();
+    m.reset(); // the scene is made
+    play(m, 0, 2000);
+    m.frame(2100, false); // between rounds
+    play(m, 5000, 2000);
+    expect(m.detail().sessionMatch).toBe(1);
+    m.reset(); // reported
+    m.reset(); // the next scene is made
+    play(m, 9000, 2000);
+    expect(m.detail().sessionMatch).toBe(2);
+    expect(m.detail().longFrames).toBeUndefined();
+  });
+  const base = () => ({
+    ...new BattlePerfMeter().summary(),
+    quality: "low" as const,
+    setting: "auto" as const,
+    density: 1.25,
+  });
+  it("is accepted by the server with every kind of script, and may be missing", () => {
+    for (const by of [...SCRIPT_KINDS, "other"])
+      expect(
+        battlePerfSchema.safeParse({
+          ...base(),
+          sessionMatch: 1,
+          reducedMotion: false,
+          workSlow: 4.2,
+          near: {
+            skill: { seconds: 12.5, slow: 9 },
+            hit: { seconds: 6, slow: 0 },
+            neither: { seconds: 80, slow: 12 },
+          },
+          longFrames: [
+            {
+              at: 3.2,
+              ms: 412,
+              work: 390,
+              main: 405,
+              blocked: 355,
+              script: 398,
+              render: 5,
+              by,
+            },
+            { at: 9, ms: 61 },
+          ],
+        }).error?.issues ?? [],
+      ).toEqual([]);
+    expect(battlePerfSchema.safeParse(base()).success).toBe(true);
+  });
+  it("takes nothing else along (a script's address or name)", () => {
+    const longFrames = [{ at: 1, ms: 60, sourceURL: "https://example.com" }];
+    expect(battlePerfSchema.safeParse({ ...base(), longFrames }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -346,6 +492,7 @@ describe("network meter", () => {
       correctionsStatus: 0,
       correctionsMove: 0,
       correctionsOther: 0,
+      correctionsResidual: 0,
       hitsFar: 0,
       hitGapMax: 0,
       snapGapMax: 0,
@@ -409,6 +556,26 @@ describe("network meter", () => {
     expect(s.correctionsMove).toBe(0);
     expect(s.hitsFar).toBe(2);
     expect(s.hitGapMax).toBe(80);
+  });
+
+  it("reports how far hit corrections land from their designed push", async () => {
+    const { NetMeter } = await import("../../apps/client/src/battle-perf");
+    const m = new NetMeter();
+    for (let t = 0; t <= 60_000; t += 67) m.snapshot(t, true);
+    expect(m.summary().correctionsResidual).toBe(0);
+    expect(m.summary().correctionResidualMax).toBeUndefined();
+    m.correction(20, "hit", 0); // exactly the knockback
+    m.correction(26, "hit", 9); // 9 px the phone got wrong
+    m.correction(60, "hit"); // a pull: push unknown, left out
+    m.correction(30, "status", 30); // not a hit: no residual
+    m.correction(3, "hit", 3); // under 4 px: not a correction
+    const s = m.summary();
+    expect(s.correctionsHit).toBeCloseTo(3, 0);
+    expect(s.correctionsResidual).toBeCloseTo(1, 0);
+    expect(s.correctionResidualP50).toBe(9);
+    expect(s.correctionResidualMax).toBe(9);
+    m.reset();
+    expect(m.summary().correctionResidualMax).toBeUndefined();
   });
 
   it("names the device coarsely and the build", async () => {

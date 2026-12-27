@@ -1,5 +1,5 @@
 /**
- * How busy the page's main thread is, for the frame-rate read-out
+ * How much of the time went into long frames, for the frame-rate read-out
  * (perf-hud.ts): the share of the last two seconds spent in long animation
  * frames (50 ms or more, Chrome's `long-animation-frame` entries), and how
  * much of that was our script.
@@ -12,14 +12,7 @@
  * canvas). Browsers without the entry type (Safari, Firefox) show nothing.
  */
 
-/** What a long animation frame entry holds that the meter reads. */
-export interface LongFrame {
-  startTime: number;
-  duration: number;
-  /** When rendering (style, layout, paint) began; 0 when it didn't. */
-  renderStart: number;
-  scripts: readonly { duration: number }[];
-}
+import { observeLongFrames, renderedFor, type LongFrame } from "./long-frames";
 
 export interface MainBusy {
   /** Long frames a second. */
@@ -47,8 +40,7 @@ export function mainBusy(
     n++;
     busy += f.duration;
     for (const s of f.scripts) script += s.duration;
-    if (f.renderStart > 0)
-      render += Math.max(0, f.startTime + f.duration - f.renderStart);
+    render += renderedFor(f);
   }
   const share = (ms: number) => Math.min(1, ms / window);
   return {
@@ -59,10 +51,15 @@ export function mainBusy(
   };
 }
 
-/** The read-out's line, e.g. "main 64% busy (js 51%, render 9%)". */
+/**
+ * The read-out's line, e.g. "long frames 64% (js 51%, render 9%)". Named for
+ * what it counts: it said "main 3% busy" while every frame took 17–49 ms
+ * (the owner's Plaza lap, 25 Dec 2026), which this can't see. Those show in
+ * the read-out's p95 lines (perf-hud.ts).
+ */
 export function mainBusyLine(b: MainBusy) {
   const pc = (x: number) => `${Math.round(x * 100)}%`;
-  return `main ${pc(b.busy)} busy (js ${pc(b.script)}, render ${pc(b.render)})`;
+  return `long frames ${pc(b.busy)} (js ${pc(b.script)}, render ${pc(b.render)})`;
 }
 
 /**
@@ -70,24 +67,15 @@ export function mainBusyLine(b: MainBusy) {
  * where the browser has no such entries.
  */
 export function watchMainBusy() {
-  if (
-    typeof PerformanceObserver === "undefined" ||
-    !PerformanceObserver.supportedEntryTypes?.includes("long-animation-frame")
-  )
-    return undefined;
   let frames: LongFrame[] = [];
-  const observer = new PerformanceObserver((list) => {
-    frames.push(...(list.getEntries() as unknown as LongFrame[]));
-  });
-  observer.observe({ type: "long-animation-frame" });
+  const watch = observeLongFrames((more) => frames.push(...more));
+  if (!watch) return undefined;
   return {
     line() {
       const now = performance.now();
       frames = frames.filter((f) => f.startTime + f.duration >= now - 2000);
       return mainBusyLine(mainBusy(frames, now));
     },
-    stop() {
-      observer.disconnect();
-    },
+    stop: watch.stop,
   };
 }

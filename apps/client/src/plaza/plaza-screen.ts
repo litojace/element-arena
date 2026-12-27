@@ -1,10 +1,20 @@
-import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import type {
+  QuickSaid,
+  Sticker,
+} from "../../../../packages/shared/src/stickers";
 import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
+import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
+import { PLAZA_FISH_KNOWN } from "../../../../packages/shared/src/plaza-fish";
+import { fightPicturesReady } from "./fight/fight-pictures";
+import { plazaPaintReady as plazaWorldReady } from "./plaza-painted";
+import type { PitchAudio } from "../game-audio/pitch-audio";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
+import type { toast } from "../app/toast";
+import type { WindowBox } from "./plaza-hud-cover";
 import { t } from "../i18n";
 
 /**
@@ -36,13 +46,20 @@ export interface PlazaScreenOptions {
   fighterName(character: string): string;
   playerName(): string;
   loadProgress(): Promise<PlazaProgress>;
-  toast(message: string): void;
+  toast: typeof toast;
   /** Take that toast down now, if it is still the one showing. */
   dismissToast(message: string): void;
+  /** Where the toast up now stands (window px); null: none is. */
+  toastBox(): WindowBox | null;
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;
-  /** A Plaza quest paid coins (on the server): refresh the balance. */
+  /** The title you wear, and wearing one you hold, by name (the Fish
+   *  book's Titles). */
+  titles?: { worn(): string | null; wear(name: string): Promise<void> };
+  /** What Orb Ball sounds like (game-audio/pitch-audio.ts); none: silent. */
+  pitch?: PitchAudio;
+  /** The Plaza paid coins, XP or a shard (on the server): refresh them. */
   onCoins?(): void;
   /**
    * Open the story's world map from the south gate, the Trailhead
@@ -63,8 +80,10 @@ export interface PlazaScreenOptions {
   ): Promise<boolean | void>;
   /** Players you blocked aren't shown on the Plaza (migration 110). */
   isBlocked?(accountId: string): boolean;
-  /** Send an emote as quick chat in chat's Nearby channel (chat.ts id). */
-  quickChat?(quick: ChatQuick): void;
+  /** Send an emote or a sticker as quick chat in the Nearby channel. */
+  quickChat?(said: QuickSaid): void;
+  /** The comic stickers for the wheel (docs/story-stickers.md). */
+  stickers?(): Sticker[];
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */
@@ -88,7 +107,7 @@ export interface PlazaScreen {
   ): void;
   close(): void;
   /** A Nearby chat line: a bubble over the speaker's head. */
-  say(accountId: string, text: string): void;
+  say(accountId: string, text: string, sticker?: string): void;
   /** `cb` once the Plaza is whole on screen: a frame drawn since it opened
    *  or came back, its ground painted, your fighter in it (hub-cover.ts). */
   whenWhole(cb: () => void): void;
@@ -105,7 +124,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
       entrance?: string | null,
       victory?: string | null,
     ): void;
-    say(accountId: string, text: string): void;
+    say(accountId: string, text: string, sticker?: string): void;
     hide(): void;
     show(): void;
     close(): void;
@@ -142,7 +161,9 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   const join = () =>
     options.socket.emit(
       "plaza-join",
-      { character },
+      // (The ball rules this build plays by: plaza-ball.ts; the fish, prizes
+      // and titles it can show: plaza-fish.ts.)
+      { character, ball: PLAZA_BALL_RULES, fish: PLAZA_FISH_KNOWN },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
           options.toast(reply?.error ?? t("plaza.busy"));
@@ -156,7 +177,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   options.socket.on("connect", rejoin);
   join();
   return {
-    say: (accountId, text) => scene.say(accountId, text),
+    say: (accountId, text, sticker) => scene.say(accountId, text, sticker),
     look(next, skin, aura, entrance, victory) {
       scene.look(next, skin, aura ?? null, entrance ?? null, victory ?? null);
       character = next;
@@ -188,5 +209,9 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
     keptPainted: () => scene.keptPainted(),
   };
 }
+/** The Plaza's painted pictures and the fishing close-up's, loaded before
+ * it opens (hub-worlds.ts). */
+export const plazaPaintReady = () =>
+  Promise.all([plazaWorldReady(), fightPicturesReady()]).then(() => undefined);
 /** The Plaza's sprite cache (released before a battle). */
 export { GFX as hubGfx } from "../hub-art/gfx";

@@ -172,6 +172,12 @@ for (const dpr of [2, 3])
       for (const t of bitmaps.slice(1)) {
         expect(t.fit).toBe("contain");
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
+        // …and at most 1.5× it, or one size step (55 px tall) past it
+        // (skin-thumbnails.ts bakePpu): 265 px bitmaps for 164 at 2×
+        // showed softer than their SVGs on CI (21 Dec 2026).
+        expect(t.tall).toBeLessThanOrEqual(
+          Math.max(t.needed * 1.5, t.needed + 55),
+        );
       }
       const bitmapShot = await page.screenshot({ clip });
       // …with the bitmap's size against the size shown, in device pixels.
@@ -199,6 +205,10 @@ for (const dpr of [2, 3])
       // first row's at 2× measured 0.82–0.85 each, the second row's 0.99,
       // and the second row scrolled into the first row's place 0.84–0.85,
       // with every bitmap painted exactly as its SVG (3 Dec 2026).
+      // In the log on a pass too, to compare CI runs (shard 18, 21 Dec 2026).
+      console.log(
+        `skin thumbnails at ${dpr}×: bitmap over SVG ${(sharpness(bitmapShot) / sharpness(svgShot)).toFixed(4)}; ${perTile.join(", ")}`,
+      );
       expect(
         sharpness(bitmapShot) / sharpness(svgShot),
         `sharpness of each picture, bitmap over SVG: ${perTile.join(", ")}`,

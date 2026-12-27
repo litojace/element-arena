@@ -2,14 +2,35 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import type { CharacterId } from "../../packages/shared/src/index";
-import { storyChapter } from "../../packages/shared/src/story/catalog";
+import {
+  STORY_CHAPTERS,
+  storyChapter,
+} from "../../packages/shared/src/story/catalog";
 import {
   storyStageReceipt,
   type StoryStageReceipt,
   type StoryStageRecorded,
 } from "../../packages/shared/src/story/rewards";
+import {
+  chapterStamps,
+  stampRefs,
+} from "../../packages/shared/src/story/stamps";
 import { storyProgressSchema } from "../../packages/shared/src/story/progress";
-import type { StoryChapter } from "../../packages/shared/src/story/types";
+import type {
+  StoryChapter,
+  StoryReward,
+} from "../../packages/shared/src/story/types";
+import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
+import {
+  JOURNEY_ITEM_BY_ID,
+  STORY_ENTRANCE,
+  STORY_FRAMES,
+  STORY_ITEMS,
+} from "../../packages/shared/src/journey";
+import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
+import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
+import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
+import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
 // won stage keeps its stars (only ever more), and every reward, a first
@@ -116,6 +137,22 @@ beforeAll(async () => {
   [mythic, other] = champions;
 }, 120000);
 afterAll(async () => db.close());
+
+/** Every title and item any chapter's stages and chests give. */
+function storyPrizes() {
+  const rewards: StoryReward[] = STORY_CHAPTERS.flatMap((c) => [
+    ...c.stages.map((s) => s.firstClear),
+    ...c.chests.map((chest) => chest.reward),
+  ]);
+  return {
+    titles: [
+      ...new Set(rewards.flatMap((r) => (r.titles ?? []).map((t) => t.id))),
+    ],
+    items: [
+      ...new Set(rewards.flatMap((r) => (r.items ?? []).map((t) => t.id))),
+    ],
+  };
+}
 
 it("starts every player with nothing", async () => {
   expect(await state(ana)).toEqual({ stages: [], claims: [] });
@@ -310,34 +347,128 @@ it("keeps an Encore only after three stars, and pays nothing for it", async () =
 it("pays each star chest once, when the chapter's stars reach it", async () => {
   const ids = c1.stages.map((s) => s.id);
   const start = await wealth(bo);
-  // Three stars on two stages: 6, two short of the first chest.
-  for (const id of ids.slice(0, 2)) await record(won(bo, id, 0b111));
+  // Three stars and one: 4, two short of the first chest.
+  await record(won(bo, ids[0], 0b111));
+  await record(won(bo, ids[1], 0b001));
   const mid = await wealth(bo);
   expect(mid.coins).toBe(start.coins + 2 * 50);
-  // Two more (8) open the 8-star chest with the stage's first clear.
-  const eighth = await record(won(bo, ids[2], 0b011));
-  expect(eighth.paid.map((p) => p.ref)).toEqual(["stage:c1-t3", "chest:c1:8"]);
-  expect((await wealth(bo)).coins).toBe(mid.coins + 50 + 80);
-  // Every stage at three stars: the other two chests, once each.
+  // Two more (6) open the 6-star chest with the stage's first clear.
+  const sixth = await record(won(bo, ids[2], 0b011));
+  expect(sixth.paid.map((p) => p.ref)).toEqual(["stage:c1-t3", "chest:c1:6"]);
+  expect((await wealth(bo)).coins).toBe(mid.coins + 50 + 60);
+  // Every stage at three stars: the other three chests, once each.
   const refs: string[] = [];
   for (const id of ids)
     refs.push(...(await record(won(bo, id, 0b111))).paid.map((p) => p.ref));
   expect([...refs].sort()).toEqual(
     [
       ...ids.slice(3).map((id) => `stage:${id}`),
-      "chest:c1:16",
+      "chest:c1:12",
+      "chest:c1:18",
       "chest:c1:24",
     ].sort(),
   );
   // Every stage again, every star: nothing more.
   for (const id of ids)
     expect((await record(won(bo, id, 0b111))).paid).toEqual([]);
-  // The chapter in full after the trim: 900 coins (its eight stages and
-  // three chests; the region's side quests and collectibles come with the
+  // The chapter in full after the trim: 1,000 coins (its eight stages and
+  // four chests; the region's side quests and collectibles come with the
   // region).
-  expect((await wealth(bo)).coins - start.coins).toBe(900);
+  expect((await wealth(bo)).coins - start.coins).toBe(1000);
   const claims = (await state(bo)).claims;
-  expect(claims).toHaveLength(ids.length + 3);
+  expect(claims).toHaveLength(ids.length + 4);
+  // The chapter's own prizes came with them: its frame and entrance, and
+  // the Keeper's title.
+  await db.exec("reset role");
+  const owned = (
+    await db.query<{ item_id: string }>(
+      "select item_id from public.arena_owned_items where player_id=$1 order by item_id",
+      [bo],
+    )
+  ).rows.map((r) => r.item_id);
+  for (const item of [STORY_FRAMES.c1, STORY_ENTRANCE])
+    expect(owned).toContain(item.id);
+  for (const [chapter, { id }] of Object.entries(STORY_FRAMES))
+    if (chapter !== "c1") expect(owned).not.toContain(id);
+  expect(
+    await one<number>(
+      `select count(*)::int as v from public.arena_player_titles pt join public.arena_titles t on t.id=pt.title_id where pt.player_id=$1 and t.name=$2`,
+      [bo, C1_KEEPER_TITLE],
+    ),
+  ).toBe(1);
+});
+
+it("has a reward-only row for every story prize, never sold", async () => {
+  await db.exec("reset role");
+  const things = storyPrizes();
+  expect(things.items.length).toBeGreaterThan(0);
+  // A later chapter's frame and title have their rows before it opens: a
+  // missing one would stop its chest from paying.
+  for (const id of new Set([
+    ...things.items,
+    ...STORY_ITEMS.map((i) => i.id),
+  ])) {
+    // A sticker pack is worn in no slot; any other prize is a reward item.
+    const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
+    expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
+    const rows = (
+      await db.query<{
+        kind: string;
+        slot: string | null;
+        active: boolean;
+        price: number;
+      }>(
+        "select kind,slot,active,price from public.arena_shop_items where id=$1",
+        [id],
+      )
+    ).rows;
+    expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
+  }
+  const keepers = Object.values(KEEPER_TITLES);
+  for (const { title, keeper } of keepers)
+    expect(
+      await one<string>(
+        "select color as v from public.arena_titles where name=$1",
+        [title],
+      ),
+      `${title} is not in its Keeper's color`,
+    ).toBe(RAID_BOSSES[keeper].color);
+  for (const name of new Set([
+    ...things.titles,
+    ...keepers.map((k) => k.title),
+  ])) {
+    expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
+    expect(
+      await one<boolean>(
+        "select active as v from public.arena_titles where name=$1",
+        [name],
+      ),
+      name,
+    ).toBe(true);
+  }
+});
+
+it("gives the first chest's sticker pack, told to the game server only", async () => {
+  await db.exec("reset role");
+  const packs = (player: string) =>
+    one<string[]>("select public.arena_sticker_packs($1) as v", [player]);
+  // bo opened chapter 1's every chest above; cy has won nothing.
+  expect(await packs(bo)).toEqual(["stickers-c1"]);
+  expect(await packs(cy)).toEqual([]);
+  // Every pack has its row, sold nowhere and worn in no slot.
+  for (const { item, name } of STICKER_PACKS)
+    expect(
+      (
+        await db.query(
+          "select kind,slot,name,active,price from public.arena_shop_items where id=$1",
+          [item],
+        )
+      ).rows,
+      item,
+    ).toEqual([{ kind: "look", slot: null, name, active: false, price: 0 }]);
+  await as(bo);
+  await expect(packs(bo)).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("refuses a receipt that is not a won stage, saving nothing", async () => {
@@ -405,6 +536,46 @@ it("shows each player only their own progress", async () => {
   expect(mine.stages.map((s) => s.id)).toEqual(["c1-t1", "c1-t2"]);
   expect((await state(bo)).stages).toHaveLength(c1.stages.length);
   expect(mine.claims.every((c) => !c.startsWith("chest:"))).toBe(true);
+});
+
+it("tells the game server a player's claims, for them and their friends only", async () => {
+  const claimed = async (viewer: string, player: string, refs: string[]) => {
+    await asServer();
+    try {
+      return await one<string[]>(
+        "select public.arena_story_claimed($1,$2,$3) as v",
+        [viewer, player, refs],
+      );
+    } finally {
+      await db.exec("reset role");
+    }
+  };
+  // Bo has the Keeper and every star; only what was asked about comes back.
+  const refs = stampRefs([c1]);
+  expect(refs).toEqual(["stage:c1-t8", "chest:c1:24"]);
+  const mine = await claimed(bo, bo, [...refs, "stage:c9-t9"]);
+  expect(chapterStamps(mine, [c1])).toEqual([{ order: 1, gold: true }]);
+  expect(await claimed(ana, ana, refs)).toEqual([]);
+
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `insert into public.arena_friendships(a,b) values(least('${ana}'::uuid,'${bo}'::uuid),greatest('${ana}'::uuid,'${bo}'::uuid))`,
+  );
+  expect(await claimed(ana, bo, refs)).toEqual(mine);
+  await db.exec(
+    `update public.arena_profiles set suspended=true where id='${bo}'`,
+  );
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `update public.arena_profiles set suspended=false where id='${bo}';delete from public.arena_friendships`,
+  );
+
+  // No player can call it, not even about themselves.
+  await as(bo);
+  await expect(
+    db.query("select public.arena_story_claimed($1,$1,$2)", [bo, refs]),
+  ).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("goes with the account when the player deletes it", async () => {

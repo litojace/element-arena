@@ -228,7 +228,11 @@ is, so it never runs ahead of the fill. The game never waits for it: it is
 never more than a second behind the bar's value (further back it dashes,
 longer strides at the same ten steps a second), and when the curtain is
 released it reaches the end within the beat at full, so the curtain lifts
-when it always did. While a waking server
+when it always did. The fade is on a timer and the runner moves on the
+frames the page draws, so where the page drew none in the beat (the Lobby
+being built on a slow phone) the fade itself puts the runner at the end
+first (`runnerArrive`; the issue #1539, 22 Dec: the curtain faded with it
+at 94%). While a waking server
 only creeps the bar, it stands and breathes and takes a step once the bar
 is half a stride ahead, never running on the spot; it always runs to the
 bar's end. The swing fades in and out with its speed. It is drawn by the

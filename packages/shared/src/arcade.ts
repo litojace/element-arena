@@ -2,7 +2,7 @@ import type { ArenaId, MutatorId } from "./index.js";
 export const ARCADE_EVENTS = {
   "crown-chase": {
     name: "Crown Chase",
-    text: "Chase the moving hill. Hold it uncontested for 18 seconds, or knock out the other side.",
+    text: "Chase the moving gold circle. Hold it uncontested for 18 seconds, or knock out the other side.",
     tip: "The gold circle moves every 15 seconds. Get there first and protect your space.",
     color: "#ffd991",
     mutators: ["crown", "quick", "orbs"] as MutatorId[],
@@ -36,19 +36,23 @@ export interface ArcadeCourt {
   meteorBox?: { x: number; y: number; w: number; h: number };
   hillPath?: readonly { x: number; y: number }[];
 }
+const RING_HILL_PATH = [
+  { x: 800, y: 260 },
+  { x: 1180, y: 450 },
+  { x: 800, y: 640 },
+  { x: 420, y: 450 },
+] as const;
 export const ARCADE_COURTS: Partial<Record<ArenaId, ArcadeCourt>> = {
   "conductor-ring": {
     meteorBox: { x: 250, y: 180, w: 1100, h: 540 },
-    hillPath: [
-      { x: 800, y: 260 },
-      { x: 1180, y: 450 },
-      { x: 800, y: 640 },
-      { x: 420, y: 450 },
-    ],
+    hillPath: RING_HILL_PATH,
   },
   // Chapter 1's rockfall (c1-t5): the Ring's box on the same 1600 × 900
   // field, over the canyon's middle lanes and both sand bands.
   "sandstorm-canyon": { meteorBox: { x: 250, y: 180, w: 1100, h: 540 } },
+  // Chapter 6's ring on the move (c6-t5): the Ring's four points on the same
+  // 1600 × 900 field; the terrace has no walls either.
+  "sky-terrace": { hillPath: RING_HILL_PATH },
 };
 /** The court data an arcade rule needs on a court, if the court has it. */
 export function arcadeCourtFor(id: ArcadeId, court: ArenaId) {

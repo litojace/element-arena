@@ -20,7 +20,7 @@ const buffValues: Record<string, string[]> = {
   mending: ["12%"],
   grounded: ["NO"],
   fireproof: ["×2", "−50%"],
-  polished: ["+60"],
+  polished: ["+1.2 m"],
   lucid: ["1st"],
   footing: ["+15%"],
   lamplighter: ["1%"],

@@ -93,8 +93,15 @@
   text-overflow: ellipsis;
 }
 
-/* The list. */
+/* The list. Its rows share one set of columns. The first is as wide as the
+   widest result or mode and "MVP" in it, and the damage and KO column as its
+   widest number and word ("1,840 sát thương"), whatever the language
+   (subgrid, at the end); a browser without subgrid gives those columns
+   --mh-result and --mh-kda. */
 .mh-list {
+  --mh-result: 96px;
+  --mh-kda: 76px;
+  --mh-columns: var(--mh-result) auto minmax(0, 1fr) auto var(--mh-kda) 48px;
   display: grid;
   gap: 6px;
   margin: 0;
@@ -117,7 +124,7 @@
 }
 .mh-sum {
   display: grid;
-  grid-template-columns: 96px auto minmax(0, 1fr) auto 76px 48px;
+  grid-template-columns: var(--mh-columns);
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -337,10 +344,12 @@
     --size: 24px !important;
   }
   .mh-list {
+    --mh-result: 88px;
+    --mh-kda: 62px;
+    --mh-columns: var(--mh-result) auto minmax(0, 1fr) var(--mh-kda) 40px;
     gap: 4px;
   }
   .mh-sum {
-    grid-template-columns: 76px auto minmax(0, 1fr) 62px 40px;
     gap: 6px;
     min-height: 44px;
     padding: 4px 8px 4px 10px;
@@ -364,7 +373,7 @@
   }
   .mh-board-head,
   .mh-board > li {
-    grid-template-columns: 24px minmax(0, 1fr) 38px 34px 54px 54px;
+    grid-template-columns: 24px minmax(0, 1fr) 38px 34px 58px 50px;
     gap: 6px;
     min-height: 30px;
     padding: 2px 6px;
@@ -384,5 +393,39 @@
   }
   .mh-fav {
     display: none;
+  }
+}
+
+/* One set of columns for every row; last, over the sizes above. */
+@supports (grid-template-columns: subgrid) {
+  .mh-list {
+    --mh-result: max-content;
+    --mh-kda: max-content;
+    grid-template-columns: var(--mh-columns);
+  }
+  .mh-row,
+  .mh-sum {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+  .mh-row {
+    row-gap: 0;
+  }
+  .mh-detail {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The smallest phones have no room for the longest damage word beside the
+   opponent's name ("1,840 sát thương"): in Vietnamese it goes
+   under its number there. */
+@media (max-height: 500px) and (max-width: 740px) {
+  .mh-list {
+    --mh-kda: 62px;
+  }
+  .mh-kda > b:lang(vi) {
+    line-height: 1.1;
+    white-space: normal;
   }
 }

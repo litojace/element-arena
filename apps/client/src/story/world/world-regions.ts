@@ -23,27 +23,23 @@ export interface WorldRegion {
   at: readonly [x: number, y: number];
 }
 
+/**
+ * Placed so no name, note or star count covers another with every chapter
+ * out, on every screen and in every language (tests/visual/
+ * story-map.spec.ts, "every region open").
+ */
 export const WORLD_REGIONS: readonly WorldRegion[] = [
   { order: 1, keeper: "grumblecrag", at: [17, 58] },
-  { order: 2, keeper: "tidewyrm", at: [8, 26] },
-  { order: 3, keeper: "gloomshade", at: [25, 8] },
-  { order: 4, keeper: "somnara", at: [44, 9] },
-  { order: 5, keeper: "prismatail", at: [64, 16] },
-  { order: 6, keeper: "emberwing", at: [86, 33] },
-  { order: 7, keeper: "storm-twins", at: [89, 68] },
-  { order: 8, keeper: null, at: [68, 84] },
+  { order: 2, keeper: "tidewyrm", at: [3, 26] },
+  { order: 3, keeper: "gloomshade", at: [29.3, 8] },
+  { order: 4, keeper: "somnara", at: [56, 9] },
+  { order: 5, keeper: "prismatail", at: [81.2, 7] },
+  { order: 6, keeper: "emberwing", at: [86.5, 34] },
+  { order: 7, keeper: "storm-twins", at: [90.5, 68] },
+  { order: 8, keeper: null, at: [66, 84] },
 ];
 
 /** Where the trail starts: the Plaza, at the bottom of the map. */
 export const WORLD_START: readonly [number, number] = [46, 94];
 /** The Spire's foot and tip, in the map's middle (map %, its picture's box). */
 export const WORLD_SPIRE = { x: 50, foot: 70, top: 25 } as const;
-
-/**
- * Each chapter's comics and the stage each comes before, so the trail
- * shows a comic as a stop of its own (story/comic/comics.ts has the
- * comics). It moves into the comics' data once that file carries it.
- */
-export const COMIC_BEFORE: Readonly<Record<string, string>> = {
-  "ch1.opening": "c1-t1",
-};

@@ -1,0 +1,84 @@
+/**
+ * Which scene each stop on a chapter's trail sits in (owner, 21 Dec: "mỗi
+ * móc sẽ là map + khung cảnh khác nhau tương ứng với boss"): the trail is a
+ * journey through the chapter's places, each stop in its own small scene
+ * painted around it, and the Keeper's stop a big set piece at the end.
+ *
+ * Data only: a scene's painter is in its place's folder (trail/paint/vale/), and a new
+ * chapter adds its stops here and, for a new place, a folder there. Keyed by stop
+ * id (a stage's, or its comic's), so a stage the chapter drops simply
+ * leaves its row unused. Kept on the client, not in the shared chapter
+ * data: only the trail's painting reads it.
+ *
+ * Chapter 1's places are Stonewool Vale's (docs/story/03-chapter-1.md on
+ * claude/story-design, "The region" and "Main quests"); chapter 2's are
+ * Pearlwater Shallows' (docs/story/chapter-2.md there).
+ */
+
+/** A place a stop can sit in. */
+export type TrailSceneId =
+  /** Where the road begins: a signpost under the pines. */
+  | "trailhead"
+  /** A boulder across the road (Terradon, asleep). */
+  | "boulder"
+  /** Pillarfoot: stone cottages, the well, a windmill on the rise. */
+  | "village"
+  /** The Amber Dig: a tunnel mouth, its cart and rails, amber. */
+  | "dig"
+  /** The Old Columns: broken columns on the high ground. */
+  | "columns"
+  /** The Gladiators' Camp: striped tents, a dummy, the practice ring. */
+  | "camp"
+  /** The canyon path: red-rock walls and the rocks they drop. */
+  | "canyon"
+  /** The Coliseum Gate: the great gate, shut, its one pillar. */
+  | "gate"
+  /** The Keeper's lair: the Coliseum itself, the road climbing to it. */
+  | "coliseum"
+  /** Open grass, for a stop with no place of its own. */
+  | "meadow"
+  /** Driftdock: houses on stilts where the ladder comes down. */
+  | "driftdock"
+  /** The lily pans under the boardwalk (Tidefin). */
+  | "lilyPans"
+  /** The Flats at low tide, pearls left out on them. */
+  | "pearlFlats"
+  /** The Pearl Bakery, a rowboat on its roof. */
+  | "bakery"
+  /** The current at the turn of the tide. */
+  | "current"
+  /** The Wreck, and Glacelle's slide frozen beside it. */
+  | "wreck"
+  /** The Reed Marsh (Mossloth, asleep). */
+  | "marsh"
+  /** The frozen pool, the causeway's first ruins. */
+  | "frostPool"
+  /** The Keeper's lair: Tidelotl's idol on its steps, at the Lagoon. */
+  | "idolSteps";
+
+export const TRAIL_SCENES: Readonly<Record<string, TrailSceneId>> = {
+  "ch1.opening": "trailhead",
+  "c1-t1": "boulder",
+  "c1-t2": "dig",
+  "c1-t3": "columns",
+  "c1-s1": "village",
+  "c1-t4": "camp",
+  "c1-s2": "camp",
+  "c1-t5": "canyon",
+  "c1-t6": "canyon",
+  "c1-t7": "gate",
+  "c1-t8": "coliseum",
+  "ch2.opening": "driftdock",
+  "c2-t1": "lilyPans",
+  "c2-t2": "pearlFlats",
+  "c2-s2": "bakery",
+  "c2-t3": "current",
+  "c2-t4": "wreck",
+  "c2-s1": "marsh",
+  "c2-t5": "frostPool",
+  "c2-t8": "idolSteps",
+};
+
+/** The scene a stop sits in. */
+export const sceneOf = (stopId: string): TrailSceneId =>
+  TRAIL_SCENES[stopId] ?? "meadow";

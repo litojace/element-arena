@@ -29,6 +29,11 @@ import {
   type StoryStageRecorded,
 } from "../../../../packages/shared/src/story/rewards.js";
 import {
+  chapterStamps,
+  stampRefs,
+  type ChapterStamp,
+} from "../../../../packages/shared/src/story/stamps.js";
+import {
   ALL_STARS,
   isWinStars,
 } from "../../../../packages/shared/src/story/star-goals.js";
@@ -60,6 +65,8 @@ export interface StoryService {
   readonly enabled: boolean;
   /** The signed-in player's state, cut to what their app can draw. */
   state(token: string, content: number): Promise<StoryState>;
+  /** The chapter stamps on a player's card, for them or a friend looking. */
+  stamps(viewerId: string, playerId: string): Promise<ChapterStamp[]>;
   /**
    * The stage, if this player may start it now from an app with `content`:
    * story mode on, its chapter released and shown to the app, the stage
@@ -123,6 +130,12 @@ export function createStoryService(
         "Clear the stages before this one first.",
         `story stage ${found.stage.id}: not open in the player's progress`,
       );
+    if (encore && found.stage.encore === null)
+      throw new AccountError(
+        409,
+        "This stage has no Encore.",
+        `story stage ${found.stage.id}: an Encore it doesn't have`,
+      );
     if (encore && stageStars(progress, found.stage.id) !== ALL_STARS)
       throw new AccountError(
         409,
@@ -140,6 +153,15 @@ export function createStoryService(
         await provider.rpc(token, "arena_story_state", {}),
       );
       return buildStoryState(progress, releases, content, catalog);
+    },
+    async stamps(viewerId, playerId) {
+      if (!config.enabled) throw closed();
+      const chapters = live();
+      if (!chapters.length) return [];
+      return chapterStamps(
+        await storage().claimed(viewerId, playerId, stampRefs(chapters)),
+        chapters,
+      );
     },
     async stageToStart(accountId, stageId, content, encore = false) {
       const found = releasedStage(stageId);

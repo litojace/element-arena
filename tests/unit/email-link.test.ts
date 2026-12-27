@@ -1,3 +1,4 @@
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { describe, expect, it, vi } from "vitest";
 import {
   readEmailLink,
@@ -237,11 +238,13 @@ describe("passwordReset", () => {
   it("spends the token once; a refused password tries again with it", async () => {
     const auth = fakeAuth({
       session: { access_token: "t" },
-      update: { error: { message: "Password is too weak" } },
+      update: { error: { code: "same_password", message: "New password…" } },
     });
     const save = passwordReset(auth, resetLink());
-    expect(await save("weakweak")).toEqual({ message: "Password is too weak" });
-    expect(await save("weakweak")).toEqual({ message: "Password is too weak" });
+    // A line for the player, never the service's own English.
+    const said = { message: MESSAGES.en["welcome.auth.problem.samePassword"] };
+    expect(await save("weakweak")).toEqual(said);
+    expect(await save("weakweak")).toEqual(said);
     expect(auth.verifyOtp).toHaveBeenCalledTimes(1);
   });
 });

@@ -338,7 +338,7 @@ function hallMarkup(view: RaidView, d: RaidData) {
       ? `<p class="ui-note rh-note" role="status">${esc(t("raid.hall.loading"))}</p>`
       : "",
     d.problem
-      ? `<p class="ui-note rh-note is-problem" role="status">${esc(t("raid.hall.problem", { problem: d.problem }))}</p>`
+      ? `<p class="ui-note rh-note is-problem" role="status">${esc(d.problem)}</p>`
       : "",
     !p && !d.loading && !d.problem
       ? `<p class="ui-note rh-note">${esc(t("raid.hall.login"))}</p>`

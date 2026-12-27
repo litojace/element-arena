@@ -22,6 +22,22 @@ describe("your fighter's corrections", () => {
     expect(unexplained).toEqual([]);
   });
 
+  it("from a hit are the hit's designed push and nothing else", () => {
+    // Tidefin's needle (20 px) on the court with rocks: a pushed walk that
+    // slides along a rock from another spot still matches, because the
+    // residual replays your inputs from the un-pushed spot (expected-push.ts).
+    const { corrections } = simulateCorrections({
+      seconds: 60,
+      latency: 43,
+      me: "pyranda",
+      bot: "tidefin",
+    });
+    const hits = corrections.filter((c) => c.cause === "hit");
+    expect(hits.length).toBeGreaterThan(5);
+    expect(hits.every((c) => c.residual !== undefined)).toBe(true);
+    expect(hits.filter((c) => c.residual! > 4)).toEqual([]);
+  });
+
   it("do not twitch you every snapshot while a drift pulls you (Radiant Flare)", () => {
     const run = (noCarry: boolean) =>
       simulateCorrections({
@@ -54,6 +70,26 @@ describe("your fighter's corrections", () => {
     // At 30 snapshots a second (23 Nov 2026) a pull is corrected every
     // tick: few corrections with the carry (9 in this replay).
     expect(run(false)).toBeLessThan(before / 3);
+  });
+
+  it("nudge you less while a taunter on the move holds you (Grudge Thump)", () => {
+    // The replay walks you at where the taunter is by then, not at where the
+    // snapshot saw it. What is left is the taunter turning, or your reaching it.
+    const taunted = (noTaunt: boolean) =>
+      [11, 12, 13].flatMap((seed) =>
+        simulateCorrections({
+          seconds: 120,
+          latency: 44,
+          me: "voltkit",
+          bot: "wombolder",
+          level: "easy",
+          seed,
+          noTaunt,
+        }).corrections.filter((c) => c.detail === "taunted"),
+      ).length;
+    const before = taunted(true);
+    expect(before).toBeGreaterThan(60);
+    expect(taunted(false)).toBeLessThan(before * 0.65);
   });
 
   it("do not jump when Wi-Fi holds your inputs for a moment", () => {

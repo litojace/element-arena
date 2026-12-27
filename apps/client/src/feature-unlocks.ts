@@ -22,54 +22,38 @@ export interface FeatureUnlock {
   id: Feature;
   /** The player level that opens it. */
   level: number;
-  /**
-   * As the sheet and a locked button's message name it, in English: the
-   * player's language is unlockName() (i18n/areas/lobby/).
-   */
-  name: string;
-  /** One line: what it is, for the "Unlocked" sheet (unlockText()). */
-  text: string;
   icon: IconName;
 }
 /**
  * One feature a level, in the order a new player meets them: the first win
  * reaches Lv 2 (the First Win XP, migration 20261126120000) and opens the
- * first boss, which is also Getting started's next step.
+ * first boss, which is also Getting started's next step. Their words are
+ * unlockName() and unlockText(), in the player's language.
  */
 export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
   {
     id: "raids",
     level: 2,
-    name: "Boss Raids",
-    text: "Take on a boss solo or with friends. Each boss drops a reward to wear.",
     icon: "bestiary",
   },
   {
     id: "missions",
     level: 3,
-    name: "Daily Missions",
-    text: "Six small goals a day. Each one pays coins.",
     icon: "missions",
   },
   {
     id: "plaza",
     level: 4,
-    name: "The Plaza",
-    text: "A cozy town to roam: meet players, go fishing and find things to do.",
     icon: "home",
   },
   {
     id: "shop",
     level: 5,
-    name: "The Shop",
-    text: "Spend coins on skins and looks: a glow-up for your fighters.",
     icon: "shop",
   },
   {
     id: "ranks",
     level: 6,
-    name: "Ranks",
-    text: "The season's leaderboard: see where you stand.",
     icon: "leaderboard",
   },
 ];

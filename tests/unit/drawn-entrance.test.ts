@@ -2,11 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   DRAWN_ENTRANCES,
   drawCollectionEntrance,
+  playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
-import { canvasGraphics } from "../../apps/client/src/skins/fx-canvas";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_COSMETICS } from "../../packages/shared/src/raid";
-import { JOURNEY_ITEMS } from "../../packages/shared/src/journey";
+import {
+  JOURNEY_ITEMS,
+  LEVEL_ITEMS,
+  STORY_ITEMS,
+} from "../../packages/shared/src/journey";
+import { recorder } from "./fx-recorder";
 import {
   drawWornBehind,
   greetWearer,
@@ -21,68 +27,6 @@ import {
  * stage, in every thumbnail (the canvas stand-in) and in the Plaza.
  */
 
-/** A 2D context that records what is drawn and where. */
-function recorder() {
-  const calls: string[] = [];
-  let minX = Infinity,
-    maxX = -Infinity,
-    minY = Infinity,
-    maxY = -Infinity,
-    line = 0;
-  // The current path's shapes, counted once it is filled (as drawn) or
-  // stroked (half the line's width further out).
-  let path: [number, number, number, number][] = [];
-  const paint = (pad: number) => {
-    for (const [x0, y0, x1, y1] of path) {
-      minX = Math.min(minX, x0 - pad);
-      maxX = Math.max(maxX, x1 + pad);
-      minY = Math.min(minY, y0 - pad);
-      maxY = Math.max(maxY, y1 + pad);
-    }
-    path = [];
-  };
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get(target, key: string) {
-      if (key in target) return target[key];
-      return (...a: number[]) => {
-        calls.push(key);
-        if (key === "beginPath") path = [];
-        else if (key === "fill") paint(0);
-        else if (key === "stroke") paint(line / 2);
-        else if (key === "arc") {
-          const [x, y, r, start, end] = a;
-          // A rainbow band is part of an upper half (π..2π); a circle
-          // (fillCircle) is a whole turn.
-          if (start >= Math.PI - 1e-9 && end <= 2 * Math.PI + 1e-9)
-            calls[calls.length - 1] = "arch";
-          for (let i = 0; i <= 64; i++) {
-            const t = start + ((end - start) * i) / 64;
-            const px = x + Math.cos(t) * r,
-              py = y + Math.sin(t) * r;
-            path.push([px, py, px, py]);
-          }
-        } else if (key === "ellipse") {
-          const [x, y, rx, ry] = a;
-          path.push([x - rx, y - ry, x + rx, y + ry]);
-        } else if (key === "moveTo" || key === "lineTo") {
-          const [x, y] = a;
-          path.push([x, y, x, y]);
-        }
-      };
-    },
-    set(target, key: string, v) {
-      target[key] = v;
-      if (key === "lineWidth") line = v as number;
-      return true;
-    },
-  });
-  return {
-    ctx: ctx as unknown as CanvasRenderingContext2D,
-    g: canvasGraphics(ctx as unknown as CanvasRenderingContext2D),
-    calls,
-    bounds: () => ({ minX, maxX, minY, maxY }),
-  };
-}
 const G = (r: ReturnType<typeof recorder>) =>
   r.g as unknown as Parameters<typeof drawCollectionEntrance>[0];
 
@@ -90,21 +34,26 @@ describe("entrances that draw", () => {
   const raid = Object.entries(RAID_COSMETICS)
     .filter(([, v]) => v.slot === "entrance")
     .map(([id]) => id);
-  // The four seasons' entrances draw their falling stars and ring of
-  // light (season-entrance-fx.ts), pinned to the ground under the fighter.
+  // The four seasons' entrances (tier 20 of each road).
   const seasons = JOURNEY_ITEMS.filter(
     (i) => i.slot === "entrance" && i.id.startsWith("season-"),
   ).map((i) => i.id);
-  it("are the Rainbow, every raid boss's and every season's entrance, and only they draw", () => {
+  const signature = Object.keys(SIGNATURE_ENTRANCES);
+  it("are the Rainbow, every raid boss's, season's and signature entrance, and only they draw", () => {
     const entrances = [
       ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+      ...[...LEVEL_ITEMS, ...STORY_ITEMS]
+        .filter((i) => i.slot === "entrance")
+        .map((i) => i.id),
       ...raid,
       ...seasons,
     ];
     expect(raid).toHaveLength(7);
     expect(seasons).toHaveLength(4);
     expect(Object.keys(DRAWN_ENTRANCES).sort()).toEqual(
-      ["rainbow-entrance", ...raid, ...seasons].sort(),
+      [
+        ...new Set(["rainbow-entrance", ...raid, ...seasons, ...signature]),
+      ].sort(),
     );
     for (const id of Object.keys(DRAWN_ENTRANCES))
       expect(entrances, id).toContain(id);
@@ -138,10 +87,23 @@ describe("entrances that draw", () => {
     expect(length).toBeLessThan(2.5);
   });
 
+  it("Rainbow arrives with its own stars, no ring that others have too", () => {
+    const shapes: string[] = [];
+    playCollectionEntrance(
+      (p) => shapes.push(p.shape),
+      "rainbow-entrance",
+      0,
+      0,
+      1,
+    );
+    expect(shapes).toEqual(Array(12).fill("star"));
+  });
+
   it("each draws through its greeting, shows at its still, then stops", () => {
     for (const [id, d] of Object.entries(DRAWN_ENTRANCES)) {
       expect(d.still, id).toBeLessThan(d.length);
-      expect(d.length, id).toBeLessThanOrEqual(2.2);
+      // Gone well before the greeting's 3 s are over.
+      expect(d.length, id).toBeLessThanOrEqual(2.5);
       const painted = (t: number) => {
         const r = recorder();
         drawCollectionEntrance(G(r), id, 0, 0, 1, t);

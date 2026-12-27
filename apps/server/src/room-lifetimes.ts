@@ -57,6 +57,9 @@ export const FIGHTER_LIFETIME: Record<keyof Fighter, Lifetime> = {
   raidBoss: "seat",
   echo: "seat",
   elite: "seat",
+  healthScale: "seat",
+  /** Story mode's Fawnfare: seated by its room (story/floor/). */
+  body: "seat",
   /** Kept across matches (2v2 sides stay); Free-for-all reassigns it at start. */
   team: "seat",
   /** The Spire's Fleet blessing: set when a blessing is picked, kept for the climb. */
@@ -219,6 +222,7 @@ export const ARENA_PRIVATE_LIFETIME: Record<string, Lifetime> = {
   botPetGiven: "seat",
   inputTally: "match",
   courtSent: "match",
+  practiceCourt: "match",
   bufferedSkills: "round",
   heldNow: "round",
   lateSteps: "round",

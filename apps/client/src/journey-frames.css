@@ -83,16 +83,3 @@
   transform: translateX(-50%);
   background-image: url("./frames/journey-crown.svg");
 }
-
-/* The Prism and Element Master crests stand taller than other frames'.
-   Fitting rooms lift a portrait 10% to leave room for boss-frame stars,
-   which Journey frames never have: centre the whole artwork instead, so a
-   short phone stage doesn't clip the crest. */
-:is(.wardrobe-frame-avatar, .portrait-review-avatar):has(
-  > :is(
-    [data-portrait-frame="prism-frame"],
-    [data-portrait-frame="element-master-frame"]
-  )
-) {
-  transform: translateY(5%);
-}

@@ -3,23 +3,25 @@ import { describe, expect, it } from "vitest";
 import {
   PAINTED_DIR,
   SCENERY_DIR,
+  inputFiles,
   inputsHash,
+  inputsNote,
 } from "../../scripts/story-paint/inputs.mjs";
 import { INK_LINE } from "../../apps/client/src/lobby-dens/kit";
 import {
   UNIT,
   pen,
 } from "../../apps/client/src/story/comic/scenery/paint/brush";
+import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 import {
-  SOFT_PICTURES,
-  VALE_PICTURES,
-} from "../../apps/client/src/story/comic/scenery/paint/vale";
-import {
-  BACKDROP_PIECES,
-  propPicturesFor,
-} from "../../apps/client/src/story/comic/comic-backdrops";
+  BACKDROPS,
+  BACKDROP_FILES,
+} from "../../apps/client/src/story/comic/backdrops";
+import { GUESTS, type GuestId } from "../../apps/client/src/story/comic/cast";
+import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 
 // The story comic's scenery is painted once, by scripts/story-paint, and
@@ -31,46 +33,112 @@ const RUN =
 const CLIENT = new URL("../../apps/client/src/", import.meta.url).pathname;
 const PAINT_DIR = SCENERY_DIR + "paint/";
 const painters = readdirSync(PAINT_DIR).filter((f) => f.endsWith(".ts"));
+/** Every picture the painters make, by name. */
+const made = SCENERY_SETS.flatMap((s) => [
+  ...Object.keys(s.pictures),
+  ...Object.keys(s.soft ?? {}),
+]);
 
 describe("the story comic's painted scenery", () => {
-  it("is of the painters as they are now", () => {
-    const noted = JSON.parse(
-      readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
-    ).inputs;
-    expect(
-      noted,
-      `A scenery painter or a den brush it borrows changed: paint again with \`${RUN}\` and commit story/comic/scenery/painted/`,
-    ).toBe(inputsHash());
+  it.each(SCENERY_SETS.map((s) => s.id))(
+    "%s is of its painters as they are now",
+    (id) => {
+      const noted = JSON.parse(readFileSync(inputsNote(id), "utf8")).inputs;
+      expect(
+        noted,
+        `A painter of "${id}" or a den brush it borrows changed: paint again with \`PLACES=${id} ${RUN}\` and commit story/comic/scenery/painted/`,
+      ).toBe(inputsHash(id));
+    },
+  );
+
+  it("each place's hash holds its own painter and the brushes, no other place's", () => {
+    // So seven chapters can add places at once: one's painter never asks
+    // another to paint again.
+    const painterOf = (id: string) =>
+      `apps/client/src/story/comic/scenery/paint/${id}.ts`;
+    for (const { id } of SCENERY_SETS) {
+      const files = inputFiles(id);
+      expect(files).toContain(painterOf(id));
+      expect(files).toContain("apps/client/src/lobby-dens/paint-kit.ts");
+      expect(files).toContain(
+        "apps/client/src/story/comic/scenery/paint/brush.ts",
+      );
+      expect(files.filter((f: string) => f.endsWith("/sets.ts"))).toEqual([]);
+      for (const other of SCENERY_SETS)
+        if (other.id !== id) expect(files).not.toContain(painterOf(other.id));
+    }
+    // The Vale's parts are followed through its imports.
+    expect(inputFiles("vale")).toContain(
+      "apps/client/src/story/comic/scenery/paint/vale-sky.ts",
+    );
   });
 
   it("ships a picture for every one a painter makes, and nothing else", () => {
-    const made = [
-      ...Object.keys(VALE_PICTURES),
-      ...Object.keys(SOFT_PICTURES),
-    ].map((name) => `${name}.webp`);
     const shipped = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".webp"));
-    expect(shipped.sort()).toEqual(made.sort());
+    expect(shipped.sort()).toEqual(made.map((name) => `${name}.webp`).sort());
     for (const file of shipped)
       expect(statSync(PAINTED_DIR + file).size, file).toBeGreaterThan(200);
+    const notes = readdirSync(PAINTED_DIR).filter((f) => f.endsWith(".json"));
+    expect(notes.sort()).toEqual(
+      SCENERY_SETS.map((s) => `${s.id}.inputs.json`).sort(),
+    );
+  });
+
+  it("no two places use one name, for a picture or a backdrop", () => {
+    expect(new Set(made).size).toBe(made.length);
+    const names = BACKDROP_FILES.flatMap((file) => Object.keys(file));
+    expect(new Set(names).size).toBe(names.length);
+    expect(names.sort()).toEqual(Object.keys(BACKDROPS).sort());
   });
 
   it("shows only pictures that are painted", () => {
-    const painted = new Set([
-      ...Object.keys(VALE_PICTURES),
-      ...Object.keys(SOFT_PICTURES),
-    ]);
-    for (const [backdrop, layers] of Object.entries(BACKDROP_PIECES))
+    for (const [backdrop, { layers }] of Object.entries(BACKDROPS))
       for (const pieces of Object.values(layers))
         for (const piece of pieces ?? [])
-          expect(
-            painted.has(piece.picture),
-            `${backdrop}: ${piece.picture}`,
-          ).toBe(true);
+          expect(made, `${backdrop}: ${piece.picture}`).toContain(
+            piece.picture,
+          );
+  });
+
+  it("shows every picture that is painted", () => {
+    // The well's bucket was painted, shipped and never hung (22 Dec): each
+    // picture is in a backdrop, in a panel of some comic, or in the hands of
+    // somebody in one (a snack bundle, a guard's spear).
+    const shown = new Set([
+      ...Object.values(BACKDROPS).flatMap(({ layers }) =>
+        Object.values(layers).flatMap((pieces) =>
+          (pieces ?? []).map((piece) => piece.picture),
+        ),
+      ),
+      ...COMICS.flatMap(propPicturesFor),
+      ...COMICS.flatMap((c) =>
+        c.pages.flatMap((page) => page.panels.flatMap((p) => p.actors)),
+      ).flatMap((a) => [
+        ...(a.has ? [a.has.picture] : []),
+        ...(a.who in GUESTS ? (GUESTS[a.who as GuestId].pictures ?? []) : []),
+      ]),
+    ]);
+    expect(made.filter((name) => !shown.has(name))).toEqual([]);
+  });
+
+  it("a thing that hangs, or is struck, comes to rest upright", () => {
+    // Its motion ends with the still's pose: a rope hangs straight.
+    const css = readFileSync(
+      CLIENT + "themes/poster/story-scenery.css",
+      "utf8",
+    );
+    for (const kind of ["wobble", "shiver", "swing", "hop", "tip"]) {
+      const [, frames = ""] =
+        css.match(
+          new RegExp(`@keyframes sc-prop-${kind} \\{([\\s\\S]*?)\\n\\}`),
+        ) ?? [];
+      expect(frames, kind).toMatch(/100% \{\s*transform: none;/);
+    }
   });
 
   it("paints the boulder the opening's panels place, at the rock's height", () => {
     for (const name of Object.values(PAINTED_ROCKS))
-      expect(Object.keys(VALE_PICTURES), name).toContain(name);
+      expect(made, name).toContain(name);
     // Every rock chapter 1's opening places has its painted picture.
     const rocks = CHAPTER_1_OPENING.pages.flatMap((p) =>
       p.panels.flatMap((panel) => panel.props ?? []),
@@ -103,13 +171,19 @@ describe("the story comic's painted scenery", () => {
       readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
         const path = `${dir}/${e.name}`;
         if (e.isDirectory())
-          return path.endsWith("story/comic/scenery/paint")
+          // The painters (the comic's, and the trails' and the stickers' that
+          // borrow them).
+          return path.endsWith("story/comic/scenery/paint") ||
+            path.endsWith("story/world/trail/paint") ||
+            path.endsWith("story/stickers/paint")
             ? []
             : importers(path);
-        return /\.ts$/.test(e.name) &&
-          /(from|import\()\s*["'][^"']*(scenery\/|\.\/)paint\//.test(
-            readFileSync(path, "utf8"),
-          )
+        // (A "./paint/" import counts only beside the scenery: the Plaza's
+        // painters are another folder of that name, plaza-painted.test.ts.)
+        const text = /\.ts$/.test(e.name) ? readFileSync(path, "utf8") : "";
+        return /(from|import\()\s*["'][^"']*scenery\/paint\//.test(text) ||
+          (path.includes("story/comic/scenery/") &&
+            /(from|import\()\s*["']\.\/paint\//.test(text))
           ? [path]
           : [];
       });
@@ -120,5 +194,25 @@ describe("the story comic's painted scenery", () => {
       "utf8",
     );
     expect(backdrops).not.toMatch(/getContext|createElement\("canvas"\)/);
+  });
+});
+
+// Chapter 2's last night: panel 15 showed the garden dark before panel 16
+// put its lanterns out.
+describe("the garden's lanterns across the water", () => {
+  const lanterns = (id: keyof typeof BACKDROPS) =>
+    BACKDROPS[id].layers.far!.filter((p) => p.picture === "shallows-lantern");
+
+  it("burn at the idol's steps until they go out, one after another", () => {
+    const out = lanterns("shallows-idol-top").map((p) => p.until!);
+    expect(out).toHaveLength(8);
+    expect(out).toEqual([...new Set(out)].sort((a, b) => a - b));
+    for (const lit of ["shallows-idol-steps", "shallows-idol-note"] as const) {
+      expect(lanterns(lit), lit).toHaveLength(out.length);
+      expect(
+        lanterns(lit).every((p) => p.until === undefined),
+        lit,
+      ).toBe(true);
+    }
   });
 });

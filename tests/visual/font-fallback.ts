@@ -64,14 +64,41 @@ export type FallbackOptions = {
 
 const MARK = "data-font-check";
 
+/** How often a page that changes while it is read is read again. */
+const READS = 5;
+/** Words left the page between marking them and asking for their fonts. */
+class PageMoved extends Error {}
+
 /**
  * The elements on the page, as a player sees it, with a letter drawn by a
  * font the page did not load (a system font), beyond what `allow`, CJK and
  * emoji account for. Waits for the page's fonts first.
+ *
+ * The page goes on while it is read: the loading curtain's status line takes
+ * its old words away as new ones come. Such a read says nothing about what
+ * is on the page now, so it starts over.
  */
 export async function fontFallbacks(
   page: Page,
   opts: FallbackOptions = {},
+): Promise<Fallback[]> {
+  let moved: PageMoved | undefined;
+  for (let read = 0; read < READS; read++)
+    try {
+      return await readFallbacks(page, opts);
+    } catch (error) {
+      if (!(error instanceof PageMoved)) throw error;
+      moved = error;
+    }
+  throw new Error(
+    `fontFallbacks: ${opts.root ?? "the page"} kept changing over ${READS} reads (last: ${moved?.message})`,
+  );
+}
+
+/** One read of the page; throws PageMoved when its words changed under it. */
+async function readFallbacks(
+  page: Page,
+  opts: FallbackOptions,
 ): Promise<Fallback[]> {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // Mark each element that has words of its own and can be seen.
@@ -147,8 +174,8 @@ export async function fontFallbacks(
       MARK,
     );
     if (order.length !== nodeIds.length)
-      throw new Error(
-        `fontFallbacks: ${nodeIds.length} marked nodes over CDP but ${order.length} in the page`,
+      throw new PageMoved(
+        `${nodeIds.length} marked nodes over CDP but ${order.length} in the page`,
       );
     // Every node's fonts asked at once: CDP answers them in turn, but the
     // round trips overlap instead of adding up (one a node, a few ms each
@@ -157,7 +184,11 @@ export async function fontFallbacks(
       nodeIds.map((nodeId) =>
         cdp.send("CSS.getPlatformFontsForNode", { nodeId }),
       ),
-    );
+    ).catch((error: Error) => {
+      if (/could not find node/i.test(error.message))
+        throw new PageMoved("a marked node left before its fonts were read");
+      throw error;
+    });
     used.forEach(({ fonts }, k) => {
       if (fonts.every((f) => f.isCustomFont)) return;
       suspects.push({
@@ -195,7 +226,8 @@ export async function fontFallbacks(
         };
         const out: { missing: string; family: string }[] = [];
         for (const i of ids) {
-          const el = document.querySelector(`[${mark}="${i}"]`)!;
+          const el = document.querySelector(`[${mark}="${i}"]`);
+          if (!el) return null;
           const cs = getComputedStyle(el);
           let text = Array.from(el.childNodes)
             .filter((c) => c.nodeType === Node.TEXT_NODE)
@@ -238,6 +270,10 @@ export async function fontFallbacks(
         system: SYSTEM_DRAWS.source,
       },
     );
+    if (!probed)
+      throw new PageMoved(
+        "a marked node left before its letters were measured",
+      );
     return suspects.flatMap((s, k) =>
       probed[k].missing
         ? [

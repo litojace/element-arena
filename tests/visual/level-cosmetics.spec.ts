@@ -71,8 +71,8 @@ async function fixtures(page: Page, loadout: Record<string, string> = {}) {
       "aura",
     ],
     // Served as plain JavaScript (Vite strips the types).
-    ["for (const p of fitEntrance(own, extra)) emit0(p);", "entrance"],
-    ["const emit0 = emit;", "victory"],
+    ["drawn.draw(under, x, y, sc, t, front, flat, plain);", "entrance"],
+    ["const scene = SIGNATURE_VICTORIES[id];", "victory"],
   ]);
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();

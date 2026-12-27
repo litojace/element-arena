@@ -12,9 +12,31 @@ import {
   exposeBattleGame,
 } from "./helpers";
 
+/**
+ * An element's line, without its padding: the boss's name keeps room over
+ * its capitals' accents there (themes/poster/screens.css).
+ */
+async function lineBox(page: Page, selector: string) {
+  const { x, y, width, height } = await box(page, selector);
+  const [top, right, bottom, left] = await page
+    .locator(selector)
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(
+        parseFloat,
+      );
+    });
+  return {
+    x: x + left!,
+    y: y + top!,
+    width: width - left! - right!,
+    height: height - top! - bottom!,
+  };
+}
+
 /** Peril · NAME · Phase in one centred row, the bar below, the callout under it. */
 async function expectBossFrame(page: Page, boss: string) {
-  const name = await box(page, ".raid-boss-heading > b"),
+  const name = await lineBox(page, ".raid-boss-heading > b"),
     phase = await box(page, ".raid-boss-phase"),
     health = await box(
       page,
@@ -352,7 +374,13 @@ for (const size of [
                   }),
                 );
               expect(controls.y).toBeGreaterThanOrEqual(hud.y + hud.height);
-              for (const obstacle of obstacles) {
+              // On a screen bigger than a phone's, Prismell's two buttons
+              // stand round Dash: their shared box holds a part of it, so
+              // each is checked by itself (adaptive-controls.spec.ts).
+              const arc = await panel.evaluate(
+                (e) => !!e.closest(".touch-context.is-arc"),
+              );
+              for (const obstacle of arc ? [] : obstacles) {
                 const overlaps =
                   controls.x < obstacle.x + obstacle.width - 1 &&
                   controls.x + controls.width > obstacle.x + 1 &&
@@ -371,7 +399,8 @@ for (const size of [
                   aim = await box(page, ".touch-buttons [data-aim]");
                 expect(Math.abs(controls.x - slot.x)).toBeLessThanOrEqual(1);
                 expect(Math.abs(controls.y - slot.y)).toBeLessThanOrEqual(1);
-                expect(slot.x + slot.width).toBeLessThanOrEqual(aim.x);
+                if (!arc)
+                  expect(slot.x + slot.width).toBeLessThanOrEqual(aim.x);
               }
               expect(controls.x).toBeGreaterThanOrEqual(0);
               expect(controls.x + controls.width).toBeLessThanOrEqual(

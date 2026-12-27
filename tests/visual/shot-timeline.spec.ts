@@ -3,6 +3,13 @@ import { CHARACTERS } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
 
 /**
+ * How long a test waits for the frames it judges (ms). A starved CI runner
+ * drew 2 in 2.5 s (22 Dec): what is drawn is the game's, how often is the
+ * runner's.
+ */
+const FRAMES_WITHIN = 20_000;
+
+/**
  * Shots are drawn on your timeline (apps/client/src/networking/timeline-lead.ts):
  * past the last snapshot by the inputs the server has not answered, moving
  * smoothly between snapshots, an opponent's easing in from its snapshot.
@@ -44,7 +51,7 @@ test("shots run on from their snapshot to where the server will have them", asyn
   await pushUntilBattle(page);
   const speed = 300;
   const drawn = await page.evaluate(
-    async ({ abilityId, speed }) => {
+    async ({ abilityId, speed, framesWithin }) => {
       const w = window as any;
       const shot = (id: number, owner: string, y: number) => ({
         id,
@@ -71,13 +78,23 @@ test("shots run on from their snapshot to where the server will have them", asyn
       w.__snap.projectiles = [shot(950, "me", 60), shot(951, "p2", 640)];
       w.__drawnShots = [];
       w.__push();
-      // No snapshot follows: the shots run on by themselves.
-      await new Promise((r) => setTimeout(r, 2500));
+      // No snapshot follows: the shots run on by themselves. 2.5 s of it,
+      // and longer only until both were drawn on more than 2 frames.
       const seen = w.__drawnShots as [number, number, number][];
+      const scarce = () =>
+        [950, 951].some((id) => seen.filter((d) => d[0] === id).length <= 2);
+      const t0 = performance.now(),
+        waited = () => performance.now() - t0;
+      while (waited() < 2500 || (scarce() && waited() < framesWithin))
+        await new Promise((r) => setTimeout(r, 50));
       w.__drawnShots = undefined;
       return seen;
     },
-    { abilityId: CHARACTERS.voltkit.basic.id, speed },
+    {
+      abilityId: CHARACTERS.voltkit.basic.id,
+      speed,
+      framesWithin: FRAMES_WITHIN,
+    },
   );
   const mine = drawn.filter(([id]) => id === 950).map(([, x]) => x);
   const theirs = drawn.filter(([id]) => id === 951).map(([, x]) => x);
@@ -251,7 +268,7 @@ test("your zone counts down on the snapshot's clock, an opponent's on yours", as
   await pushUntilBattle(page);
   const abilityId = CHARACTERS.cindrake.skills[1].id;
   const progress = await page.evaluate(
-    async ({ abilityId }) => {
+    async ({ abilityId, framesWithin }) => {
       const w = window as any;
       for (let i = 0; i < 8; i++) {
         w.__push();
@@ -278,7 +295,8 @@ test("your zone counts down on the snapshot's clock, an opponent's on yours", as
       // full run, 28 Nov), where no frame drew them in time. Both values
       // are the last frame's (a frame draws every zone).
       let seen: Record<number, number> = {};
-      for (let i = 0; i < 30; i++) {
+      const t0 = performance.now();
+      while (performance.now() - t0 < framesWithin) {
         w.__zoneProgress = {};
         w.__zoneDrawnAt = {};
         const pushed = performance.now();
@@ -297,7 +315,7 @@ test("your zone counts down on the snapshot's clock, an opponent's on yours", as
       w.__push();
       return seen;
     },
-    { abilityId },
+    { abilityId, framesWithin: FRAMES_WITHIN },
   );
   expect(progress[970]).toBeDefined();
   expect(progress[971]).toBeDefined();

@@ -22,7 +22,7 @@ export interface UltimateFeel {
   /** Camera push-in at its peak (1: none), and how long in and out (ms). */
   zoom: number;
   zoomMs: number;
-  /** Phaser camera shake: duration (ms) and intensity (fraction of view). */
+  /** The camera's push (battle/camera-push.ts): length (ms) and intensity. */
   shakeMs: number;
   shake: number;
   /** Colour flash over the view: peak opacity (0: none) and length (ms). */

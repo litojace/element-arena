@@ -470,8 +470,8 @@ it("renders all Emberwing appearance effects", () => {
   drawCollectionAura(g, "ember-aura", 0, 0, 1800, false);
   expect(JSON.stringify(commands)).not.toBe(before);
   expect(playCollectionEntrance(emit, "firefall", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(15);
-  // And it draws over the greeting (a sky lantern drifts down and flares: raid-entrance-fx.ts).
+  expect(emit).not.toHaveBeenCalled();
+  // It is all drawn, over the greeting (signature/feather-lantern.ts).
   expect(drawCollectionEntrance(g, "firefall", 0, 0, 1, 0.6)).toBe(true);
   expect(
     drawCollectionVictory(

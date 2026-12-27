@@ -13,7 +13,8 @@
  *   npx tsx scripts/perf/correction-sim.ts [seconds] [one-way ms] [me] [bot]
  *
  * NO_BOT=1, NO_SKILL=1, NO_BASIC=1 leave out the bot's brain, your skills or
- * your basic attacks; NO_CARRY=1 replays without carryCurrent.
+ * your basic attacks; NO_CARRY=1 replays without carryCurrent,
+ * NO_TAUNT=1 without carryTaunt.
  * MODE=ffa BOTS=2 is a 3-player free-for-all, ARENA=<id> picks the court,
  * and SERVER_HZ=<rate> runs the server's ticks at that real rate while the
  * phone keeps its exact 30 (docs/network-performance.md, section 15).
@@ -60,6 +61,7 @@ import {
 } from "../../packages/shared/src/index.js";
 import {
   carryCurrent,
+  carryTaunt,
   newestStep,
   predictFighter,
   raidCarry,
@@ -71,6 +73,11 @@ import {
   correctionCause,
   type CorrectionReason,
 } from "../../apps/client/src/networking/correction-cause.js";
+import {
+  expectedPush,
+  pushResidual,
+  withoutPush,
+} from "../../apps/client/src/networking/expected-push.js";
 import { LocalTimeline } from "../../apps/client/src/networking/timeline-lead.js";
 import { HIT_GAP_PX, drawnGap } from "../../apps/client/src/battle-perf.js";
 
@@ -116,6 +123,11 @@ class Link<T> {
 
 export interface Correction extends CorrectionReason {
   px: number;
+  /**
+   * How far the jump landed from the hits' designed push (px), as the phone
+   * reports it (battle-perf correctionsResidual); undefined when unknown.
+   */
+  residual?: number;
   /** A raid's chapter (1-3) when the snapshot arrived. */
   chapter?: number;
   /** DIAG=2: your fighter's state on the server then. */
@@ -146,6 +158,8 @@ export function simulateCorrections(o: {
   noBasic?: boolean;
   /** Replay without carryCurrent (the behaviour before it). */
   noCarry?: boolean;
+  /** Replay a taunt toward where the taunter was in the snapshot. */
+  noTaunt?: boolean;
   /** Keep the bot's ultimate meter full (a drift it casts often: Radiant Flare). */
   fullUlt?: boolean;
   /** The bot's level (the match reports' fights are mostly "hard"). */
@@ -332,6 +346,7 @@ export function simulateCorrections(o: {
       pendingSum += pending.length;
       local = structuredClone(server);
       if (!o.noCarry) carryCurrent(local, state.time);
+      if (!o.noTaunt) carryTaunt(local, state.players, state.time);
       carry = raidCarry(
         server,
         state.raid,
@@ -375,6 +390,25 @@ export function simulateCorrections(o: {
       const tide = state.raid as Record<string, unknown> | undefined;
       corrections.push({
         px,
+        residual: pushResidual(
+          withoutPush(
+            server,
+            expectedPush(server, was, state.events, state.players),
+            (ghost) => {
+              if (!o.noCarry) carryCurrent(ghost, state!.time);
+              if (!o.noTaunt) carryTaunt(ghost, state!.players, state!.time);
+              if (!o.noTaunt) carryTaunt(ghost, state!.players, state!.time);
+              for (const { input, tick } of serverSteps(pending, held))
+                predictFighter(
+                  ghost,
+                  input,
+                  state!.time + tick / RULES.tick,
+                  isRaid,
+                );
+            },
+          ),
+          before,
+        ),
         chapter: state.raid?.phase,
         note:
           process.env.DIAG === "2"
@@ -493,6 +527,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       noSkill: process.env.NO_SKILL === "1",
       noBasic: process.env.NO_BASIC === "1",
       noCarry: process.env.NO_CARRY === "1",
+      noTaunt: process.env.NO_TAUNT === "1",
       level: (process.env.BOT_LEVEL as BotDifficulty | undefined) ?? "normal",
       fps: Number(process.env.FPS ?? 60),
       seed: Number(process.env.SEED ?? 11),
@@ -525,8 +560,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   );
   for (const [key, list] of [...by].sort((a, b) => b[1].length - a[1].length)) {
     const px = list.map((c) => c.px).sort((a, b) => a - b);
+    const off = list
+      .filter((c) => c.cause === "hit")
+      .flatMap((c) => (c.residual === undefined ? [] : [c.residual]))
+      .sort((a, b) => a - b);
+    const residual = off.length
+      ? `, off the designed push: median ${off[Math.floor(off.length / 2)].toFixed(0)} px, max ${off.at(-1)!.toFixed(0)} px, ${off.filter((r) => r > 4).length} over 4 px (${list.length - off.length} unknown)`
+      : "";
     console.log(
-      `${String(list.length).padStart(5)}  median ${px[Math.floor(px.length / 2)].toFixed(0)} px, max ${px.at(-1)!.toFixed(0)} px  ${key}`,
+      `${String(list.length).padStart(5)}  median ${px[Math.floor(px.length / 2)].toFixed(0)} px, max ${px.at(-1)!.toFixed(0)} px  ${key}${residual}`,
     );
   }
   if (process.env.DIAG) {

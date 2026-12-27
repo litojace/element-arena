@@ -73,8 +73,8 @@
 }
 .fit-stage[data-rarity="mythical"]::before {
   background:
-    radial-gradient(circle at 14% 12%, #fff 0 1.2px, transparent 2px),
-    radial-gradient(circle at 84% 9%, #fff 0 1.5px, transparent 2.3px),
+    radial-gradient(circle at 27% 18%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 56% 19%, #fff 0 1.5px, transparent 2.3px),
     radial-gradient(circle at 72% 30%, #ffffffb3 0 1px, transparent 1.8px),
     radial-gradient(circle at 9% 44%, #ffffffb3 0 1px, transparent 1.8px),
     radial-gradient(circle at 91% 52%, #ffffff99 0 1px, transparent 1.8px),
@@ -277,6 +277,13 @@
   width: 100cqw;
   height: 100cqh;
 }
+/* The fighter's portrait at the foot (fighterPortrait: one picture, not
+   its ~430 inline elements) fills its box as its inline drawing did, not
+   at the items' 92%. */
+.fit-room .fit-foot-art > .fighter-portrait {
+  width: 100cqw;
+  height: 100cqh;
+}
 /* Effect pieces (aura, entrance, victory, frame) and Colors are drawn by
    cosmetic-picture.ts at a small default size: fill the picture box, as a
    square that fits its height too. The picture box is already their stage,
@@ -321,11 +328,37 @@
   width: 100%;
   height: 100%;
 }
+/* An aura is wider than it is high: it takes the picture box's whole width,
+   and its drawing fits itself in (skins/auras, auraFrame). */
+.fit-room
+  :is(.ui-tile-art, .fit-deal-art, .fit-slot-art, .fit-foot-art)
+  > .raid-cosmetic-preview[data-cosmetic$="-aura"] {
+  width: 100cqw;
+  height: 100cqh;
+  aspect-ratio: auto;
+}
+/* So does a skin's own scene, which is as often wide (a ship, a pavilion) as
+   tall: its picture fits its outline to the box (cosmetic-fx-preview.ts). */
+.fit-room
+  :is(.ui-tile-art, .fit-slot-art, .fit-foot-art)
+  > .raid-cosmetic-preview[data-cosmetic^="own-"] {
+  width: 100cqw;
+  height: 100cqh;
+  aspect-ratio: auto;
+}
 /* A frame keeps room for its ring, ornaments and sparks (a tassel, a
    sweet, a planet hang outside the ring), on every side. */
 .fit-room .ui-tile[data-slot="frame"] .ui-tile-art > .raid-cosmetic-preview,
 .fit-room .fit-deal[data-slot="frame"] .fit-deal-art > .raid-cosmetic-preview {
   width: min(52cqw, 58cqh);
+}
+/* The slot's own square is the smallest (26 px on a phone): the most a
+   frame can fill with its crest and tassel whole (frame-reach.spec.ts). */
+.fit-room
+  .fit-slot[data-fit-slot="frame"]
+  .fit-slot-art
+  > .raid-cosmetic-preview {
+  width: min(57cqw, 57cqh);
 }
 
 /* ------------------------------------------------------- the catalogue */
@@ -347,9 +380,6 @@
 .fit-hint {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .fit-room[data-fit-mode="wardrobe"] .fit-head {
   border-bottom: 1px solid var(--ui-line);
@@ -360,6 +390,10 @@
   justify-content: space-between;
   gap: 10px;
   margin-top: 4px;
+}
+/* Clear of the chosen tile's frame, which stands out of the tile. */
+.fit-own-note {
+  margin-bottom: 8px;
 }
 .fit-warning {
   font-size: var(--fs-small);
@@ -873,13 +907,14 @@
     right: 8px;
     top: 9px;
   }
-  /* Entrance and Victory: round icon buttons in a column at the stage's
-     right edge (as mobile games put their side actions), 40 px each. As
-     76 px text buttons they took the stage's top-right half and covered a
-     tall fighter's ears or crest. The label stays for screen readers. */
+  /* Entrance and Victory: round icon buttons, 40 px each, side by side in
+     the stage's top row, above the tallest ears and antennae (in a column,
+     the lower one's play sign lay on a Legendary's: own-scene-mark.css).
+     The room between them holds the second one's sign. The label stays for
+     screen readers. */
   .fit-plays {
-    grid-template-columns: 40px;
-    gap: 8px;
+    grid-template-columns: 40px 40px;
+    gap: 26px;
   }
   .fit-plays .ui-btn.is-s {
     width: 40px;

@@ -276,11 +276,15 @@ function prints(c: Ctx) {
 
 /**
  * The plain from `from` down to the frame's foot: woolly grass, its clumps
- * bigger and its colour deeper nearer the eye, paler toward the hills.
+ * bigger and its colour deeper nearer the eye, paler toward the hills. A
+ * place with no road is one `meadow` right to the foot: it deepens
+ * gradually and melts into the hills behind, with no strip across it.
  */
-export function plain(c: Ctx, from: number) {
-  c.fillStyle = css(VALE.grass);
-  c.fillRect(0, from, W, H - from);
+export function plain(c: Ctx, from: number, meadow = false) {
+  if (!meadow) {
+    c.fillStyle = css(VALE.grass);
+    c.fillRect(0, from, W, H - from);
+  }
   c.beginPath();
   c.rect(0, from, W, H - from);
   grain(c, { x: 0, y: from, w: W, h: H - from }, 2, (x, y) => {
@@ -288,8 +292,18 @@ export function plain(c: Ctx, from: number) {
     const fine = 5 + near * 18;
     let col = grassAt(x, y, 23, fine, clamp01(0.22 - near * 0.4));
     // The verge in front of the road: deeper, richer, a touch greener.
-    if (y > RB) col = tone(mix(col, VALE.grassGreen, 0.25), -0.12 - near * 0.1);
-    return [...col, 255] as [number, number, number, number];
+    const verge = meadow
+      ? clamp01((y - RT) / (H - RT) + (fbm(x / 160, y / 40, 29, 2) - 0.5) * 0.4)
+      : y > RB
+        ? 1
+        : 0;
+    if (verge > 0)
+      col = tone(
+        mix(col, VALE.grassGreen, 0.25 * verge),
+        (-0.12 - near * 0.1) * verge,
+      );
+    const edge = meadow ? clamp01((y - from) / 34) : 1;
+    return [...col, 255 * edge] as [number, number, number, number];
   });
 }
 

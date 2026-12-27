@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS } from "@arena/shared";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import { quipWidth } from "../../apps/client/src/lobby-quips";
 import {
@@ -9,12 +10,16 @@ import {
   COMIC_LINE_MAX,
   comicLines,
 } from "../../apps/client/src/story/comic/comics";
-import { CHAPTER_1_OPENING as comic } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
+import {
+  CHAPTER_1_OPENING as comic,
+  CHAPTER_1_OPENING as shipped,
+} from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
 import {
   canStepBack,
   pagesOnPath,
   pick,
   showsReplies,
+  songPage,
   startReading,
   stepBack,
   stepOn,
@@ -30,15 +35,30 @@ import {
   readingMs,
   shotCovers,
 } from "../../apps/client/src/story/comic/comic-timing";
+import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import { heldMove } from "../../apps/client/src/story/comic/comic-actors";
 import type { ComicActor } from "../../apps/client/src/story/comic/comic-types";
 
 // The story comic (story/comic/): reading it, its data in six languages,
 // and the flag that keeps it out of players' reach.
 
+/** The opening's page of this id. */
+const pageOf = (id: string) => comic.pages.find((p) => p.id === id)!;
+
 describe("reading a comic", () => {
-  // Chapter 1's opening: road (1 panel), wake (2), reply (1, asks), rock
-  // (1, only after "…Is the rock okay?").
+  // Chapter 1's opening with its panels 2 and 3 on one page, as a comic
+  // with a two-panel page: road (1 panel), wake (2), reply (1, asks), rock
+  // (1, only after "…Is the rock okay?"). The shipped opening gives each
+  // its own page; this keeps the reader tested on a page of several.
+  const [road, , wake, burst, ...rest] = shipped.pages;
+  const comic = {
+    ...shipped,
+    pages: [
+      road,
+      { ...wake, panels: [...wake.panels, ...burst.panels] },
+      ...rest,
+    ],
+  };
   const toReplies = () =>
     stepOn(comic, stepOn(comic, stepOn(comic, startReading())));
   it("shows a page's panels one at a time, then the next page", () => {
@@ -103,6 +123,8 @@ describe("reading a comic", () => {
 });
 
 describe("the comics' data", () => {
+  /** A champion, or a guest (story/comic/cast/). */
+  const known = (who: string) => who in CHARACTERS || who in GUESTS;
   it("every line is in all six languages and fits three lines of a panel", () => {
     for (const c of COMICS) {
       const keys = [c.kicker, c.title, ...comicLines(c)];
@@ -116,6 +138,20 @@ describe("the comics' data", () => {
           ).toBeLessThanOrEqual(COMIC_LINE_MAX);
         }
     }
+  });
+  it("has a title of its own for each comic of a chapter, in every language", () => {
+    // The Notebook lists a chapter's comics by title: fifteen rows with the
+    // same words can't be told apart.
+    const shared = STORY_CHAPTERS.flatMap(({ id }) => {
+      const comics = COMICS.filter((c) => c.id.startsWith(`ch${id.slice(1)}.`));
+      return LOCALES.flatMap(({ id: lang }) => {
+        const titles = comics.map((c) => MESSAGES[lang][c.title]);
+        return titles
+          .filter((title, i) => titles.indexOf(title) !== i)
+          .map((title) => `${id} ${lang}: "${title}"`);
+      });
+    });
+    expect(shared).toEqual([]);
   });
   it("is whole: speakers, pages, replies and sizes", () => {
     for (const c of COMICS) {
@@ -136,22 +172,65 @@ describe("the comics' data", () => {
           expect(panel.width, `${c.id} ${page.id}`).toBeGreaterThan(0);
           for (const a of panel.actors)
             if (a.who !== "you")
-              expect(
-                CHARACTERS[a.who],
-                `${c.id} ${page.id} ${a.who}`,
-              ).toBeTruthy();
+              expect(known(a.who), `${c.id} ${page.id} ${a.who}`).toBe(true);
           for (const b of panel.bubbles ?? []) {
-            expect(CHARACTERS[b.who], `${c.id} ${b.line}`).toBeTruthy();
+            expect(known(b.who), `${c.id} ${b.line}`).toBe(true);
             expect(b.left + b.right, `${c.id} ${b.line}`).toBeLessThan(100);
           }
         }
       }
     }
   });
+  it("a bubble that names its speaker by place in the cast names the right one", () => {
+    // One more figure in a panel moves the others along, and the tail with it.
+    const wrong = COMICS.flatMap((c) =>
+      c.pages.flatMap((p) =>
+        p.panels.flatMap((panel) =>
+          (panel.bubbles ?? [])
+            .filter(
+              (b) =>
+                b.from !== undefined && panel.actors?.[b.from]?.who !== b.who,
+            )
+            .map((b) => `${c.id}/${p.id}: ${b.line}`),
+        ),
+      ),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("counts a lettered sound written in each language among its lines", () => {
+    const panel = {
+      ...comic.pages[0].panels[0],
+      sounds: [
+        ...comic.pages[0].panels[0].sounds!,
+        {
+          ...comic.pages[0].panels[0].sounds![0],
+          text: { line: "story.ch1.title" as const },
+        },
+      ],
+    };
+    const lines = comicLines({
+      ...comic,
+      pages: [{ id: "x", panels: [panel] }],
+    });
+    // The plain letters ("hmmMMmm~") are not a line; the translated one is.
+    expect(lines).toEqual(["story.ch1.opening.place", "story.ch1.title"]);
+  });
+  it("each has its own id and a place on the trail: a stage in the catalog", () => {
+    const ids = COMICS.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
+    for (const c of COMICS)
+      expect(stages, `${c.id}: place`).toContain(
+        "before" in c.place ? c.place.before : c.place.after,
+      );
+  });
   it("chapter 1 opens on the road, with Wombolder's two Lobby lines word for word", () => {
     expect(comic.pages.map((p) => p.id)).toEqual([
       "road",
+      "why",
       "wake",
+      "burst",
       "reply",
       "rock",
     ]);
@@ -215,6 +294,28 @@ describe("a panel playing (motion comic)", () => {
     expect(moodAt(dizzyThenHappy, 0)).toBe("dizzy");
     expect(moodAt(dizzyThenHappy, 1300)).toBe("happy");
   });
+  it("bears its load with its head down, looks up at each lift, and goes back down", () => {
+    const ram: ComicActor = {
+      who: "cragmuff",
+      pose: "idle",
+      spot: { x: 0, bottom: 0, height: 1 },
+      bears: { lifts: [{ at: 1000, ms: 500 }] },
+    };
+    const down = (ms: number) => actorFrame(ram, ms, ms - 16, heldMove).bears!;
+    expect(down(0)).toBe(1);
+    expect(down(1000)).toBe(1);
+    expect(down(1460)).toBe(0);
+    expect(down(3000)).toBe(1);
+    // No jump on the way: it leans up and down.
+    for (let ms = 900; ms < 2200; ms += 16)
+      expect(Math.abs(down(ms) - down(ms - 16)), `${ms} ms`).toBeLessThan(0.08);
+    // Reduce motion shows it as it ends, its panel's motion lasts till then.
+    expect(actorFrame(ram, 1460, 1440, heldMove, true).bears).toBe(1);
+    // Nobody else bears anything.
+    expect(
+      actorFrame({ ...ram, bears: undefined }, 0, -1, heldMove).bears,
+    ).toBeUndefined();
+  });
   it("a walk-in walks from its side to its spot; a rise fades in from below", () => {
     const walker: ComicActor = {
       who: "you",
@@ -259,6 +360,67 @@ describe("a panel playing (motion comic)", () => {
           expect(ms).toBeGreaterThan((b.at ?? 0) + 1400);
       }
   });
+  it("a late caption is read from when it fades in", () => {
+    const words = (k: string) =>
+      MESSAGES.en[k as keyof (typeof MESSAGES)["en"]];
+    const atOnce = {
+      ...comic.pages[0].panels[0],
+      ms: 100,
+      bubbles: [],
+      captionAt: undefined,
+    };
+    const late = { ...atOnce, captionAt: 2400 };
+    expect(panelMs(late, words) - panelMs(atOnce, words)).toBe(2400);
+  });
+  it("a champion that snores in a panel sleeps through it, eyes shut", () => {
+    // LEAD's review of #1505 (21 Dec): Terradon snored with its eyes wide
+    // open. Shut eyes, in the rig's faces: the happy one (closed arcs).
+    const SHUT: (string | undefined)[] = ["happy"];
+    let checked = 0;
+    for (const c of COMICS)
+      for (const page of c.pages)
+        for (const panel of page.panels) {
+          if (!panel.cues?.some((q) => q.cue === "snore")) continue;
+          for (const a of panel.actors.filter((x) => x.who === "terradon")) {
+            for (let t = 0; t <= panel.ms + 2000; t += 100)
+              expect(moodAt(a, t), `${c.id} ${page.id} at ${t} ms`).toBeOneOf(
+                SHUT,
+              );
+            expect(
+              (a.beats ?? []).map((b) => b.pose),
+              `${c.id} ${page.id}: no blink (it reopens the eyes)`,
+            ).not.toContain("blink");
+            checked++;
+          }
+        }
+    expect(checked).toBeGreaterThan(0);
+  });
+  it("chapter 1 opens cold: the off-key hum before any words", () => {
+    // The story review "The Eighth Note", point 5 (issue #320).
+    const road = comic.pages[0].panels[0];
+    const hum = road.cues?.find((c) => c.cue === "hum");
+    const firstWords = Math.min(
+      road.captionAt ?? 0,
+      ...(road.bubbles ?? []).map((b) => b.at ?? 0),
+    );
+    expect(hum).toBeDefined();
+    expect(hum!.at).toBeLessThan(firstWords);
+    // The wrongness is in the picture first: a second lettered note and the
+    // scene's jolt, both before the caption.
+    expect((road.sounds ?? []).length).toBeGreaterThanOrEqual(2);
+    for (const s of road.sounds ?? [])
+      expect(s.at ?? 0).toBeLessThan(firstWords);
+    expect(road.shake!.at).toBeLessThan(firstWords);
+    // Its only words are the place's name: why you came is the next page's.
+    expect(road.bubbles ?? []).toEqual([]);
+    for (const { id: lang } of LOCALES)
+      expect(
+        MESSAGES[lang][road.caption as keyof (typeof MESSAGES)["en"]].length,
+        lang,
+      ).toBeLessThanOrEqual(20);
+    expect(pageOf("why").panels[0].caption).toBe("story.ch1.opening.came");
+    expect(pageOf("wake").panels[0].caption).toBe("story.ch1.opening.blocked");
+  });
 });
 
 describe("the story flag", () => {
@@ -292,11 +454,11 @@ describe("the story flag", () => {
 
 describe("the comic's sounds", () => {
   it("are the game's own recipes, within the effects' limits", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     const { SFX_MAX_GAIN, SFX_MAX_LAYERS, SFX_MAX_SECONDS, sfxLength } =
       await import("../../apps/client/src/sfx");
-    for (const [cue, recipe] of Object.entries(COMIC_SOUNDS)) {
+    for (const [cue, { recipe }] of Object.entries(COMIC_CUES)) {
       expect(recipe.layers.length, cue).toBeLessThanOrEqual(SFX_MAX_LAYERS);
       expect(sfxLength(recipe), cue).toBeLessThanOrEqual(SFX_MAX_SECONDS);
       expect(recipe.gain ?? 1, cue).toBeLessThanOrEqual(SFX_MAX_GAIN);
@@ -306,13 +468,13 @@ describe("the comic's sounds", () => {
     }
   });
   it("the Vale's hum sits under the KRUMP, never over it", async () => {
-    const { COMIC_SOUNDS } =
-      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { COMIC_CUES } =
+      await import("../../apps/client/src/story/comic/cues");
     // Rough energy: gain² × level² × length, summed over layers. A long low
     // hum carries far more than it sounds (at +8 dB it was 11 dB over the
     // burst in a recording, 18 Dec).
-    const energy = (cue: keyof typeof COMIC_SOUNDS) => {
-      const r = COMIC_SOUNDS[cue];
+    const energy = (cue: keyof typeof COMIC_CUES) => {
+      const r = COMIC_CUES[cue].recipe;
       const g = (r.gain ?? 1) ** 2;
       return r.layers.reduce(
         (sum, l) => sum + g * (l.level ?? 1) ** 2 * l.length,
@@ -325,7 +487,7 @@ describe("the comic's sounds", () => {
   it("a panel plays a swish as it comes in, its cues, a pop per bubble, in order", async () => {
     const { panelCues } =
       await import("../../apps/client/src/story/comic/comic-cues");
-    const burst = comic.pages[1].panels[1];
+    const burst = pageOf("burst").panels[0];
     const cues = panelCues(burst);
     expect(cues[0]).toEqual([0, "turn", 1]);
     expect(cues.map(([, c]) => c)).toEqual([
@@ -339,6 +501,29 @@ describe("the comic's sounds", () => {
       [...cues.map(([at]) => at)].sort((a, b) => a - b),
     );
   });
+  it("a cue can be tuned and stopped: a Keeper's FA, a hum cut off", async () => {
+    const { panelCues } =
+      await import("../../apps/client/src/story/comic/comic-cues");
+    const { comicCall } =
+      await import("../../apps/client/src/story/comic/comic-sounds");
+    const { KEEPER_NOTES } =
+      await import("../../apps/client/src/story/comic/cues/notes");
+    const cues = panelCues({
+      ...pageOf("burst").panels[0],
+      bubbles: [],
+      cues: [
+        { at: 100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+        { at: 200, cue: "mm", cutAfter: 300 },
+      ],
+    }).slice(1);
+    const calls = cues.map(([, cue, volume, how]) =>
+      comicCall(cue, volume, how),
+    );
+    // FA is a fourth above DO.
+    expect(calls[0].pitch).toBeCloseTo(4 / 3, 2);
+    expect(calls[0].cut).toBeUndefined();
+    expect(calls[1]).toMatchObject({ pitch: 1, cut: 0.3 });
+  });
   it("drops what was still to come on the next panel, a finish or a close", async () => {
     const { vi } = await import("vitest");
     const { ComicCues } =
@@ -347,18 +532,28 @@ describe("the comic's sounds", () => {
     try {
       const played: string[] = [];
       const held: boolean[] = [];
+      const recordings: (string | undefined)[] = [];
       const cues = new ComicCues({
         unlock: () => {},
-        sfx: (call) => call && played.push(call.key),
+        sfx: (call, sound) => {
+          if (call) played.push(call.key);
+          recordings.push(sound);
+        },
         holdMusic: (on) => held.push(on),
+        prepareSounds: async () => {},
+        prepare: () => {},
+        cueSong: () => true,
+        endSong: () => {},
       });
       // The song fades out while the comic is open.
       expect(held).toEqual([true]);
-      const burst = comic.pages[1].panels[1];
+      const burst = pageOf("burst").panels[0];
       cues.play(burst);
       expect(played).toEqual(["comic:turn"]);
       vi.advanceTimersByTime(400);
       expect(played).toEqual(["comic:turn", "comic:burst"]);
+      // Each names its recording (sound-files.ts).
+      expect(recordings).toEqual(["story-turn", "story-burst"]);
       cues.stop(); // a tap finished the panel's motion
       vi.advanceTimersByTime(5000);
       expect(played).toEqual(["comic:turn", "comic:burst"]);
@@ -375,35 +570,126 @@ describe("the comic's sounds", () => {
   });
 });
 
-describe("a bubble's tail", () => {
-  it("leans toward its speaker, left, right or below, its tip short of the head", async () => {
-    const { tailToward, TAIL_GAP } =
-      await import("../../apps/client/src/story/comic/comic-bubbles");
-    const box = { left: 200, top: 20, width: 160, height: 50 };
-    // skewX(a) puts the tip length·tan(a) px to the right of the root.
-    const tipOf = (t: { root: number; length: number; skew: number }) => ({
-      x: t.root + t.length * Math.tan((t.skew * Math.PI) / 180),
-      y: box.top + box.height + t.length,
-    });
-    for (const head of [
-      { x: 150, y: 140 }, // below, to the left
-      { x: 420, y: 140 }, // below, to the right
-      { x: 280, y: 120 }, // straight below
-    ]) {
-      const tail = tailToward(box, head);
-      const tip = tipOf(tail);
-      const toHead = Math.hypot(head.x - tip.x, head.y - tip.y);
-      expect(toHead, JSON.stringify(head)).toBeCloseTo(TAIL_GAP, 0);
-      // The tip lies on the line from the root to the head.
-      const root = { x: tail.root, y: box.top + box.height };
-      const cross =
-        (tip.x - root.x) * (head.y - root.y) -
-        (tip.y - root.y) * (head.x - root.x);
-      expect(Math.abs(cross), JSON.stringify(head)).toBeLessThan(1);
-      expect(tail.root).toBeGreaterThanOrEqual(box.left);
-      expect(tail.root).toBeLessThanOrEqual(box.left + box.width);
+describe("the comic's song", () => {
+  // Owner, 21 Dec ("Nhạc từ lúc KRUMP"): no music under panels 1 and 2,
+  // where the sour note is the hook; a song from the burst's KRUMP, under
+  // the burst and the reply, until a reply is picked.
+  const burst = shipped.pages.findIndex((p) => p.id === "burst");
+  const reply = shipped.pages.findIndex((p) => p.id === "reply");
+  it("comes in with the KRUMP, from one of the owner's recordings", async () => {
+    const { MUSIC_TRACKS } = await import("../../apps/client/src/music-files");
+    const song = shipped.pages[burst].song!;
+    const panel = shipped.pages[burst].panels[0];
+    // Only the burst page starts one, and on the burst's own cue.
+    expect(shipped.pages.filter((p) => p.song).map((p) => p.id)).toEqual([
+      "burst",
+    ]);
+    const krump = panel.cues!.find((c) => c.cue === "burst")!;
+    expect(song.at).toBe(krump.at);
+    // The KRUMP's letters come in within 0.15 s of it.
+    expect(panel.sounds![0].text).toBe("KRUMP!");
+    expect((panel.sounds![0].at ?? 0) - song.at).toBeLessThanOrEqual(150);
+    // A recording the game ships (no new song), never over its level in
+    // the mix (the Lobby's and a duel's are levelled to each other).
+    expect(MUSIC_TRACKS[song.theme]).toBeDefined();
+    expect(song.volume).toBeGreaterThan(0.5);
+    expect(song.volume).toBeLessThanOrEqual(1);
+  });
+  it("plays from the burst through the reply, and ends on a pick or a step back", () => {
+    let s = startReading();
+    const seen: (string | undefined)[] = [];
+    while (!waitsForReply(shipped, s)) {
+      seen.push(songPage(shipped, s)?.id);
+      s = stepOn(shipped, s);
     }
-    expect(tailToward(box, { x: 150, y: 140 }).skew).toBeLessThan(0);
-    expect(tailToward(box, { x: 420, y: 140 }).skew).toBeGreaterThan(0);
+    seen.push(songPage(shipped, s)?.id);
+    // road, why, wake: none; burst, reply: the burst's.
+    expect(seen).toEqual([undefined, undefined, undefined, "burst", "burst"]);
+    expect(s.page).toBe(reply);
+    // Back to the burst keeps it; back to Terradon ends it.
+    s = stepBack(shipped, s);
+    expect(songPage(shipped, s)?.id).toBe("burst");
+    expect(songPage(shipped, stepBack(shipped, s))).toBeUndefined();
+    s = stepOn(shipped, s);
+    // A pick ends it, either way.
+    for (const r of ["bringIt", "rockOkay"]) {
+      const after = pick(shipped, s, r);
+      expect(songPage(shipped, after)).toBeUndefined();
+      expect(songPage(shipped, stepBack(shipped, after))).toBeUndefined();
+    }
+  });
+  it("starts on its cue, a tap brings it on at once, and every way out fades it", async () => {
+    const { vi } = await import("vitest");
+    const { ComicMusic } =
+      await import("../../apps/client/src/story/comic/comic-music");
+    vi.useFakeTimers();
+    try {
+      const log: string[] = [];
+      const audio = {
+        prepare: (themes: readonly string[]) =>
+          log.push(`prepare ${themes.join()}`),
+        cueSong: (theme: string, from: number) => {
+          log.push(`cue ${theme} ${from}`);
+          return true;
+        },
+        endSong: () => log.push("end"),
+      };
+      const song = shipped.pages[burst].song!;
+      const music = new ComicMusic(shipped, audio);
+      // Asked for as the comic opens: nothing loads at the KRUMP.
+      expect(log).toEqual(["prepare pvp"]);
+      let s = startReading();
+      const walk = () => {
+        while (s.page < burst) {
+          s = stepOn(shipped, s);
+          music.follow(s, true);
+        }
+      };
+      music.follow(s, true);
+      s = stepOn(shipped, s); // panel 2
+      music.follow(s, true);
+      vi.advanceTimersByTime(10_000);
+      expect(log).toEqual(["prepare pvp"]);
+      walk(); // the burst
+      vi.advanceTimersByTime(song.at - 1);
+      expect(log).toEqual(["prepare pvp"]);
+      vi.advanceTimersByTime(1);
+      expect(log).toEqual(["prepare pvp", `cue pvp ${song.from}`]);
+      // Redraws and the reply keep it.
+      music.follow(s, false);
+      s = stepOn(shipped, s);
+      music.follow(s, true);
+      expect(log.filter((l) => l === "end")).toHaveLength(0);
+      // A pick fades it.
+      s = pick(shipped, s, "bringIt");
+      music.follow(s, true);
+      expect(log.at(-1)).toBe("end");
+
+      // Back to panel 2 fades it; on again, it comes in again on its cue.
+      log.length = 0;
+      s = startReading();
+      walk();
+      vi.advanceTimersByTime(song.at);
+      s = stepBack(shipped, s);
+      music.follow(s, true);
+      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
+      // A tap that finishes the burst's motion brings it on at once.
+      log.length = 0;
+      walk();
+      music.hurry();
+      expect(log).toEqual([`cue pvp ${song.from}`]);
+      // Skip, Auto's end or a close fades it.
+      music.close();
+      expect(log).toEqual([`cue pvp ${song.from}`, "end"]);
+      // Closed before its cue: it never starts.
+      log.length = 0;
+      s = startReading();
+      walk();
+      music.close();
+      vi.advanceTimersByTime(5000);
+      expect(log).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

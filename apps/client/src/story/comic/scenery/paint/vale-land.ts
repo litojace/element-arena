@@ -6,7 +6,6 @@
  * the air pales it toward the haze, more at its foot.
  */
 import { ridge, ridgeAt } from "../../../../lobby-dens/scenery";
-import { crystals } from "../../../../world-art/coliseum-parts";
 import { FRAME, HORIZON } from "../vale-frame";
 import {
   bloom,
@@ -27,6 +26,7 @@ import {
   type Ctx,
   type RGB,
 } from "./brush";
+import { crystalCluster } from "./crystals";
 import { VALE } from "./palette";
 import { pineTree } from "./vale-props";
 
@@ -229,7 +229,7 @@ export function mesa(
     .slice(1, -1)
     .forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
   ink(c, 2.2, 0.55);
-  amberSeams(c, x0, x1, top, seed);
+  amberSeams(c, x0, x1, top, seed, far);
   // Pines on the cap, small with distance.
   const tr = rng(seed + 3);
   for (let i = 0; i < 6; i++) {
@@ -245,13 +245,21 @@ const capAt = (top: number, k: number, seed: number) =>
   top + (fbm(k * 9, 0.5, seed, 3) - 0.5) * 26;
 
 /**
- * Amber in the mesa (the Coliseum world's crystals, world-art/coliseum-parts.ts):
+ * Amber in the mesa:
  * a thin mineral vein along one stratum of the face, dull and following its
  * bed (a vein, not a light); crystal clusters growing out of the cap,
- * never stuck on the sheer face (owner, an earlier round of this comic),
- * each with a small warm glow. (The foot lies behind the hills.)
+ * never stuck on the sheer face (owner, an earlier round of this comic).
+ * They are stone in daylight: a glow round them read as a campfire. (The
+ * foot lies behind the hills.)
  */
-function amberSeams(c: Ctx, x0: number, x1: number, top: number, seed: number) {
+function amberSeams(
+  c: Ctx,
+  x0: number,
+  x1: number,
+  top: number,
+  seed: number,
+  far: number,
+) {
   const r = rng(seed + 7);
   const d = x1 - x0;
   // The vein: a hairline that wanders with its bed, in and out of sight.
@@ -269,28 +277,58 @@ function amberSeams(c: Ctx, x0: number, x1: number, top: number, seed: number) {
   c.strokeStyle = css(mix(VALE.amber, VALE.rockDeep, 0.45), 0.75);
   c.lineCap = "round";
   c.stroke();
-  const cluster = (x: number, y: number, i: number) => {
-    bloom(c, x, y - 10, 34, 18, VALE.amber, 0.35);
+  // Each grows up from behind the cap's rim, which hides its foot.
+  const cluster = (k: number, i: number) => {
     c.save();
-    c.translate(x, y);
-    c.scale(0.55, 0.55);
-    crystals(c, rng(seed * 13 + i), 0, 0, 40);
+    c.beginPath();
+    for (let q = k - 0.06; q <= k + 0.06; q += 0.01)
+      c.lineTo(x0 + d * q, capAt(top, q, seed));
+    c.lineTo(x0 + d * (k + 0.06), top - 120);
+    c.lineTo(x0 + d * (k - 0.06), top - 120);
+    c.closePath();
+    c.clip();
+    crystalCluster(
+      c,
+      x0 + d * k,
+      capAt(top, k, seed) + 8,
+      36 + r() * 14,
+      seed * 13 + i,
+      far * 0.5,
+      VALE.haze,
+    );
     c.restore();
   };
   for (const [k, i] of [
     [0.3 + r() * 0.06, 0],
     [0.62 + r() * 0.06, 1],
   ] as const)
-    cluster(x0 + d * k, capAt(top, k, seed) + 2, i);
+    cluster(k, i);
 }
 
-/** The Coliseum, small on the horizon at `cx`, its great gate shut. */
-export function coliseum(c: Ctx, cx: number) {
-  const cw = 470,
-    ch = 104,
+/** How a place sees the Coliseum: from the Vale's road, small and hazy. */
+export interface ColiseumView {
+  /** Its size: 1 is how the opening's road sees it. */
+  k: number;
+  /** The air before it, 0 to 1. */
+  far: number;
+  gate: "shut" | "open";
+  /** The dust round its foot while the Vale shivers, 0 to 1. */
+  dust: number;
+}
+const FROM_THE_ROAD: ColiseumView = {
+  k: 1,
+  far: 0.22,
+  gate: "shut",
+  dust: 0.55,
+};
+
+/** The Coliseum standing on the horizon at `cx`, seen from the front. */
+export function coliseum(c: Ctx, cx: number, view = FROM_THE_ROAD) {
+  const { k, far } = view;
+  const cw = 470 * k,
+    ch = 104 * k,
     top = HY - ch,
     rise = ch * 0.2;
-  const far = 0.22;
   const drum = () => {
     c.beginPath();
     c.moveTo(cx - cw / 2, HY + 4);
@@ -313,9 +351,11 @@ export function coliseum(c: Ctx, cx: number) {
     1.5,
     (x, y) => {
       const u = (x - (cx - cw / 2)) / cw;
-      const course = Math.floor((y - top) / 9);
-      const block = Math.floor((x + (course % 2) * 9) / 18);
-      const joint = (y - top) % 9 < 1.1 || (x + (course % 2) * 9) % 18 < 1.1;
+      const course = Math.floor((y - top) / (9 * k));
+      const block = Math.floor((x + (course % 2) * 9 * k) / (18 * k));
+      const joint =
+        (y - top) % (9 * k) < 1.1 * k ||
+        (x + (course % 2) * 9 * k) % (18 * k) < 1.1 * k;
       let col = tone(
         VALE.stone,
         0.22 - u * 0.75 + (hash01(block, course) - 0.5) * 0.12,
@@ -335,8 +375,8 @@ export function coliseum(c: Ctx, cx: number) {
   c.clip();
   c.fillStyle = css(hazed(VALE.stoneShade, far, VALE.haze), 0.7);
   c.beginPath();
-  c.moveTo(cx - cw / 2, top + rise + 12);
-  c.quadraticCurveTo(cx, top - rise + 12, cx + cw / 2, top + rise + 12);
+  c.moveTo(cx - cw / 2, top + rise + 12 * k);
+  c.quadraticCurveTo(cx, top - rise + 12 * k, cx + cw / 2, top + rise + 12 * k);
   c.lineTo(cx + cw / 2, top - rise);
   c.lineTo(cx - cw / 2, top - rise);
   c.closePath();
@@ -361,51 +401,43 @@ export function coliseum(c: Ctx, cx: number) {
           VALE.haze,
         ),
       );
+      const opening = (x: number) => {
+        c.moveTo(x - aw / 2, ay + ah);
+        c.lineTo(x - aw / 2, ay + aw / 2);
+        c.arc(x, ay + aw / 2, aw / 2, Math.PI, 0);
+        c.lineTo(x + aw / 2, ay + ah);
+        c.closePath();
+      };
       c.beginPath();
-      c.moveTo(ax - aw / 2, ay + ah);
-      c.lineTo(ax - aw / 2, ay + aw / 2);
-      c.arc(ax, ay + aw / 2, aw / 2, Math.PI, 0);
-      c.lineTo(ax + aw / 2, ay + ah);
-      c.closePath();
+      opening(ax);
       c.fill();
-      // Light through the arch onto its far jamb.
+      // Light through the arch onto its far jamb: the opening less itself
+      // a little to the west, so it follows the arch's own curve.
+      c.save();
+      c.clip();
+      c.beginPath();
+      c.rect(ax - aw, ay - aw, aw * 2, ah + aw * 2);
+      opening(ax - aw * 0.24);
       c.fillStyle = css(hazed(VALE.stone, far, VALE.haze), 0.5);
-      c.fillRect(ax + aw * 0.22, ay + aw * 0.5, aw * 0.28, ah - aw * 0.5);
+      c.fill("evenodd");
+      c.restore();
     }
   c.restore();
   drum();
   ink(c, 2, 0.6);
-  // The great gate, shut: two studded leaves under a deep arch.
-  const gw = (cw / arches) * 1.8,
-    gh = ch * 0.5;
-  c.beginPath();
-  c.moveTo(cx - gw / 2, HY + 4);
-  c.lineTo(cx - gw / 2, HY - gh + gw / 2);
-  c.arc(cx, HY - gh + gw / 2, gw / 2, Math.PI, 0);
-  c.lineTo(cx + gw / 2, HY + 4);
-  c.closePath();
-  const gate = c.createLinearGradient(cx - gw / 2, 0, cx + gw / 2, 0);
-  gate.addColorStop(0, css(hazed(VALE.woodLit, far, VALE.haze)));
-  gate.addColorStop(1, css(hazed(VALE.woodShade, far, VALE.haze)));
-  c.fillStyle = gate;
-  c.fill();
-  ink(c, 2, 0.7);
-  c.beginPath();
-  c.moveTo(cx, HY - gh);
-  c.lineTo(cx, HY + 4);
-  ink(c, 1.6, 0.7);
+  greatGate(c, cx, (cw / arches) * 1.8, ch * 0.5, view);
   // Pennants on the rim, the Coliseum's blue and gold.
   [cx - cw * 0.34, cx - cw * 0.12, cx + cw * 0.12, cx + cw * 0.34].forEach(
     (px, i) => {
-      const py = rimAt(px) - 4;
+      const py = rimAt(px) - 4 * k;
       c.beginPath();
       c.moveTo(px, py);
-      c.lineTo(px, py - 44);
+      c.lineTo(px, py - 44 * k);
       ink(c, 1.6, 0.7);
       c.beginPath();
-      c.moveTo(px, py - 44);
-      c.quadraticCurveTo(px + 16, py - 42, px + 30, py - 34);
-      c.quadraticCurveTo(px + 16, py - 32, px, py - 26);
+      c.moveTo(px, py - 44 * k);
+      c.quadraticCurveTo(px + 16 * k, py - 42 * k, px + 30 * k, py - 34 * k);
+      c.quadraticCurveTo(px + 16 * k, py - 32 * k, px, py - 26 * k);
       c.closePath();
       c.fillStyle = css(
         hazed(i % 2 ? [255, 214, 91] : [78, 95, 136], far * 0.6, VALE.haze),
@@ -414,7 +446,77 @@ export function coliseum(c: Ctx, cx: number) {
     },
   );
   // Dust hanging round its foot (the Vale shivers: 03-chapter-1.md).
-  bloom(c, cx, HY - 10, cw * 0.75, 40, mix(VALE.haze, VALE.talus, 0.3), 0.55);
+  bloom(
+    c,
+    cx,
+    HY - 10,
+    cw * 0.75,
+    40 * k,
+    mix(VALE.haze, VALE.talus, 0.3),
+    view.dust,
+  );
+}
+
+/**
+ * Its great gate under a deep arch, `gw` wide and `gh` high: two studded
+ * leaves, shut; or open, folded back on their jambs, the sunlit sand
+ * inside.
+ */
+function greatGate(
+  c: Ctx,
+  cx: number,
+  gw: number,
+  gh: number,
+  { far, gate }: ColiseumView,
+) {
+  const air = (col: RGB) => css(hazed(col, far, VALE.haze));
+  const arch = () => {
+    c.beginPath();
+    c.moveTo(cx - gw / 2, HY + 4);
+    c.lineTo(cx - gw / 2, HY - gh + gw / 2);
+    c.arc(cx, HY - gh + gw / 2, gw / 2, Math.PI, 0);
+    c.lineTo(cx + gw / 2, HY + 4);
+    c.closePath();
+  };
+  arch();
+  if (gate === "shut") {
+    const leaves = c.createLinearGradient(cx - gw / 2, 0, cx + gw / 2, 0);
+    leaves.addColorStop(0, air(VALE.woodLit));
+    leaves.addColorStop(1, air(VALE.woodShade));
+    c.fillStyle = leaves;
+    c.fill();
+    ink(c, 2, 0.7);
+    c.beginPath();
+    c.moveTo(cx, HY - gh);
+    c.lineTo(cx, HY + 4);
+    ink(c, 1.6, 0.7);
+    return;
+  }
+  // The passage's dark vault, and through it the seats and the bright sand.
+  const inside = c.createLinearGradient(0, HY - gh, 0, HY + 4);
+  inside.addColorStop(0, air([72, 48, 38]));
+  inside.addColorStop(0.5, air(VALE.stoneShade));
+  inside.addColorStop(0.62, air(VALE.roadLit));
+  inside.addColorStop(1, air(VALE.road));
+  c.fillStyle = inside;
+  c.fill();
+  c.save();
+  arch();
+  c.clip();
+  for (const d of [-1, 1]) {
+    trace(c, [
+      [cx + (d * gw) / 2, HY - gh],
+      [cx + d * gw * 0.29, HY - gh * 0.86],
+      [cx + d * gw * 0.29, HY - gh * 0.05],
+      [cx + (d * gw) / 2, HY + 4],
+    ]);
+    c.fillStyle = air(d < 0 ? VALE.woodShade : VALE.wood);
+    c.fill();
+    ink(c, 1.6, 0.7);
+  }
+  c.restore();
+  arch();
+  ink(c, 2, 0.7);
 }
 
 /** The far layer's plain under the horizon (the middle layer covers most). */

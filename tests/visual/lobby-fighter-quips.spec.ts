@@ -1,3 +1,4 @@
+import { bubbleMarkup } from "../../apps/client/src/lobby/bubble-phrases";
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -186,6 +187,68 @@ async function bubbleFits(page: Page) {
   }, bubble);
 }
 
+test("on a slow phone the line waits for the end of the fighter's own scene", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    await expect(page.locator(art)).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    // The Lobby's camera steps back while the scene plays, by the stage's
+    // clock, which counts 250 ms a frame at most (frame-time.ts): in frames of
+    // 380 ms it runs a third behind the wall's. The line came by the wall's,
+    // onto a stage still small, and lay over the rail once it had grown back.
+    const slow = await page.evaluate(
+      async ({ tap, bubble, victory }) => {
+        const figure = document.querySelector("#lobby-fighter")!,
+          line = document.querySelector<HTMLElement>(bubble)!,
+          real = Math.random,
+          picks = [0.99, victory];
+        let spinning = true;
+        const spin = () => {
+          const from = performance.now();
+          while (performance.now() - from < 380);
+          if (spinning) requestAnimationFrame(spin);
+        };
+        Math.random = () => picks.shift() ?? real();
+        document.querySelector<HTMLElement>(tap)!.click();
+        Math.random = real;
+        requestAnimationFrame(spin);
+        let steppedBack = false;
+        while (line.hidden) {
+          steppedBack ||= getComputedStyle(figure).scale !== "none";
+          await new Promise((done) => setTimeout(done));
+        }
+        spinning = false;
+        return { steppedBack, scale: getComputedStyle(figure).scale };
+      },
+      {
+        tap,
+        bubble,
+        victory:
+          (COMMON_QUIPS.findIndex((q) => q.key === "quips.common.thanks") +
+            0.5) /
+          COMMON_QUIPS.length,
+      },
+    );
+    expect(slow.steppedBack, "the camera stepped back").toBe(true);
+    expect(slow.scale, "as the line comes").toBe("none");
+    await settle(page);
+    expect((await bubbleFits(page)).hits).toEqual([]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 for (const size of [
   { name: "1440x900", width: 1440, height: 900, phone: false },
   { name: "852x393-island", width: 852, height: 393, phone: true },
@@ -220,9 +283,11 @@ for (const size of [
         else await page.locator(tap).click();
         await expect(page.locator(bubble)).toBeVisible();
         await expect(page.locator(bubble)).toHaveClass(/is-line/);
+        // The last line goes first; this one comes once the fighter has
+        // landed.
+        await expect(page.locator(bubble)).not.toHaveText(last || /^$/);
         const text = (await page.locator(bubble).textContent()) ?? "";
         expect(text.length).toBeGreaterThan(0);
-        expect(text).not.toBe(last);
         last = text;
         seen.add(text);
         if (i === 0)
@@ -567,14 +632,20 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
           const lineHeight = parseFloat(st.lineHeight);
           const pad = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
           const out: string[] = [];
-          for (const line of lines) {
-            b.textContent = line;
+          for (const { line, markup } of lines) {
+            b.innerHTML = markup;
             const n = Math.round((b.offsetHeight - pad) / lineHeight);
             if (n > 2) out.push(`${n} lines: ${line}`);
           }
           return out;
         },
-        { s: bubble, lines: pools.map((q) => words[q.key]) },
+        {
+          s: bubble,
+          lines: pools.map((q) => ({
+            line: words[q.key],
+            markup: bubbleMarkup(words[q.key]),
+          })),
+        },
       );
       expect(tooLong).toEqual([]);
       // A line at the bubble's full size (two lines at its widest), set in
@@ -582,20 +653,26 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
       await page.evaluate(
         ({ s, lines }) => {
           const b = document.querySelector<HTMLElement>(s)!;
-          let widest = { line: "", area: 0 };
-          for (const line of lines) {
-            b.textContent = line;
+          let widest = { markup: "", area: 0 };
+          for (const { markup } of lines) {
+            b.innerHTML = markup;
             const area = b.offsetWidth * b.offsetHeight;
-            if (area > widest.area) widest = { line, area };
+            if (area > widest.area) widest = { markup, area };
           }
-          b.textContent = widest.line;
+          b.innerHTML = widest.markup;
           b.dataset.held = "1";
           const hold = new MutationObserver(() => {
             if (b.dataset.held) b.hidden = false;
           });
           hold.observe(b, { attributes: true, attributeFilter: ["hidden"] });
         },
-        { s: bubble, lines: pools.map((q) => words[q.key]) },
+        {
+          s: bubble,
+          lines: pools.map((q) => ({
+            line: words[q.key],
+            markup: bubbleMarkup(words[q.key]),
+          })),
+        },
       );
       await settle(page);
       const widest = await bubbleFits(page);

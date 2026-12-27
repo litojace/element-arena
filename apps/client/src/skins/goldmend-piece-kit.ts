@@ -1,7 +1,7 @@
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
-import { svgPoints } from "./svg-points";
+import { mainShape } from "./svg-points";
 
 /**
  * What the Goldmend pieces (goldmend-pieces.ts) and restyles
@@ -16,8 +16,6 @@ export interface Rect {
   y1: number;
 }
 export interface Box extends Rect {
-  /** Everything the layer draws. */
-  all: Rect;
   /** The main shape's first point (a tail's root, an arm's shoulder). */
   start: Pt;
 }
@@ -33,28 +31,16 @@ export const INK = GLAZE.ink;
 export const PALE = "#eef0f5";
 
 /**
- * Where a layer's own part sits, in canvas units (the layer's own
- * scale-and-move wrapper applied): the box of its main shape (its first),
- * the box of everything the part draws, and the first shape's first point
- * (a tail's root, an arm's shoulder).
+ * Where a layer's own part sits, in canvas units: the box of its main shape
+ * (its first), and that shape's first point (a tail's root, an arm's
+ * shoulder). Every group round it is applied: a view facing right is the
+ * left one mirrored inside the part's own scale-and-move group, and read
+ * without the mirror its piece lands on the wrong side.
  */
 export function measure(drawn: string): Box | null {
   // The part's own art: a skin's pattern laid over it comes after, masked.
-  const layer = drawn.split("<mask")[0];
-  const m = /^<g transform="matrix\(([^)]+)\)">/.exec(layer)?.[1];
-  const [a, , , d, e, f] = m
-    ? m.split(/[\s,]+/).map(Number)
-    : [1, 0, 0, 1, 0, 0];
-  const toCanvas = (pts: Pt[]) =>
-    pts.map(([x, y]): Pt => [a * x + e, d * y + f]);
-  const first = /<(path|ellipse)\b[^>]*>/.exec(layer)?.[0];
-  const main = first ? toCanvas(svgPoints(first)) : [];
-  if (!main.length) return null;
-  return {
-    ...boxOf(main),
-    all: boxOf(toCanvas(svgPoints(layer))),
-    start: main[0],
-  };
+  const main = mainShape(drawn.split("<mask")[0]);
+  return main?.length ? { ...boxOf(main), start: main[0] } : null;
 }
 export function boxOf(pts: Pt[]): Rect {
   const xs = pts.map((p) => p[0]),

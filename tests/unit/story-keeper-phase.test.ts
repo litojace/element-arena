@@ -1,5 +1,5 @@
 // A story Keeper's phase on screen (story/keeper-phase.ts, story-lines.ts,
-// keeper-dust-fx.ts; docs/story/03-chapter-1.md on claude/story-design,
+// keepers/cragmuff-dust-fx.ts; docs/story/03-chapter-1.md on claude/story-design,
 // "T8"): the boss bar reads Holding, the circle lights the boss's own pip,
 // the green arrow points at the circle after two goes without you, the
 // phase's lines are in your language, and the dust fades, never pops.
@@ -8,14 +8,18 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { raidHudView, resetRaidHud } from "../../apps/client/src/raid-hud";
 import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import {
-  KEEPER_ARROW_AFTER,
   keeperAnswer,
-  keeperCircle,
   sharePipsLit,
 } from "../../apps/client/src/story/keeper-phase";
+import {
+  KEEPER_ARROW_AFTER,
+  keeperCircle,
+} from "../../apps/client/src/story/keepers/cragmuff";
 import { storyLine } from "../../apps/client/src/story/story-lines";
-import { dustFade } from "../../apps/client/src/story/keeper-dust-fx";
+import { dustFade } from "../../apps/client/src/story/keepers/cragmuff-dust-fx";
 import { setLocale } from "../../apps/client/src/i18n";
+import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
+import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
 import {
   STORY_LINES,
   storyLineKey,
@@ -36,7 +40,12 @@ const circle = (over: Partial<RaidWarning> = {}): RaidWarning => ({
   ...over,
 });
 const raid = (story: RaidState["story"], warnings: RaidWarning[]) =>
-  ({ bossId: "boss", story, warnings }) as unknown as RaidState;
+  ({
+    boss: "grumblecrag",
+    bossId: "boss",
+    story,
+    warnings,
+  }) as unknown as RaidState;
 
 describe("the phase's circle", () => {
   it("is the Shared Meteor on the boss, only while it holds", () => {
@@ -101,10 +110,17 @@ describe("the phase's lines", () => {
       expect(storyLineKey(words)).toBe(key);
       expect(storyLine(words)).toBe(words);
     }
+    // Its own words in each language, not the English it is known by.
+    expect(viWords["story.line.sitsDown"]).not.toBe(STORY_LINES.sitsDown);
+    expect(esWords["story.line.notLooking"]).not.toBe(STORY_LINES.notLooking);
     await setLocale("vi");
-    expect(storyLine(STORY_LINES.sitsDown)).toBe("Cragmuff ngồi xuống.");
+    expect(storyLine(STORY_LINES.sitsDown)).toBe(
+      viWords["story.line.sitsDown"],
+    );
     await setLocale("es");
-    expect(storyLine(STORY_LINES.notLooking)).toBe("Ya no te está mirando.");
+    expect(storyLine(STORY_LINES.notLooking)).toBe(
+      esWords["story.line.notLooking"],
+    );
     // Any other message shows as it was sent.
     expect(storyLine("Wake the mountain")).toBe("Wake the mountain");
   });

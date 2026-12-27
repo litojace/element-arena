@@ -7,6 +7,7 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { pauseClock } from "./paused-clock";
 
 // 2v2 and Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"):
 // PLAY's mode screen offers them to a lone player and says bots fill in;
@@ -100,7 +101,7 @@ for (const size of SIZES) {
       // (fastForward: due timers fire once) rather than run every frame of
       // the Lobby on the way, which takes minutes on a slow renderer.
       await page.clock.install();
-      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
+      await pauseClock(page);
       await teams.click();
       const sheet = page.locator("#quick-search");
       // The queue's answer comes on a timer: step until the sheet is up.

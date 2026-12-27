@@ -114,3 +114,44 @@ test("it names the letters that fell back", async ({ page: p }) => {
   const [f] = await fontFallbacks(p);
   expect(f.missing).toBe("ồộ");
 });
+
+/**
+ * A line that leaves while the check reads it, as the loading curtain's
+ * status does when it changes: what is still there is read afresh. `when`
+ * is the side of the page's own list of marked elements it leaves on.
+ */
+for (const when of ["before", "after"] as const)
+  test(`words that leave just ${when} they are listed are read again`, async ({
+    page: p,
+  }) => {
+    await page(
+      p,
+      ["archivo-latin"],
+      `<p class="going">Old</p><p class="stays">Hội An</p>`,
+    );
+    await p.evaluate((when) => {
+      const list = document.querySelectorAll.bind(document);
+      document.querySelectorAll = ((selector: string) => {
+        const leave = () => list(".going").forEach((e) => e.remove());
+        if (when === "before") leave();
+        const found = list(selector);
+        leave();
+        return found;
+      }) as typeof document.querySelectorAll;
+    }, when);
+    const found = await fontFallbacks(p);
+    expect(found.map((f) => [f.where, f.missing])).toEqual([["p.stays", "ộ"]]);
+  });
+
+test("a page that never holds still says so", async ({ page: p }) => {
+  await page(p, ["archivo-latin"], `<p class="going">Old</p>`);
+  await p.evaluate(() => {
+    const list = document.querySelectorAll.bind(document);
+    document.querySelectorAll = ((selector: string) => {
+      const found = list(selector);
+      list(".going").forEach((e) => e.replaceWith(e.cloneNode(true)));
+      return found;
+    }) as typeof document.querySelectorAll;
+  });
+  await expect(fontFallbacks(p)).rejects.toThrow(/kept changing/);
+});

@@ -424,6 +424,12 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
             x: new DOMMatrix(getComputedStyle(track).transform).e,
             fill: fill.getBoundingClientRect().width,
             leg: (Math.atan2(m.b, m.a) * 180) / Math.PI,
+            step: Number(
+              (box as HTMLElement).style.getPropertyValue("--gait-step"),
+            ),
+            lean: Number(
+              (box as HTMLElement).style.getPropertyValue("--gait-lean"),
+            ),
             height: box.getBoundingClientRect().height,
             bar: track.getBoundingClientRect().width,
             leaving: panel.classList.contains("is-leaving"),
@@ -443,6 +449,8 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
       x: number;
       fill: number;
       leg: number;
+      step: number;
+      lean: number;
       height: number;
       bar: number;
       leaving: boolean;
@@ -451,14 +459,25 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
     // At the fill's end on every frame.
     for (const f of frames) expect(Math.abs(f.x - f.fill)).toBeLessThan(1.5);
     // The curtain never waits for it (it fades when it always did), and the
-    // runner is at the bar's end as it fades. (A page too busy to draw in
-    // the beat before the fade shows it there on the next frames it draws.)
+    // runner is at the bar's end as it fades, on every frame of the fade
+    // (the fade itself puts it there where the page drew no frame for it
+    // to run on: the test after this one).
     const fading = frames.filter((f) => f.leaving);
     expect(fading.length, "the curtain fades").toBeGreaterThan(0);
-    expect(Math.min(...fading.map((f) => f.bar - f.x))).toBeLessThan(1.5);
+    expect(Math.max(...fading.map((f) => f.bar - f.x))).toBeLessThan(1.5);
     // It crossed the bar, and ran to do it.
     expect(frames.at(-1)!.x - frames[0].x).toBeGreaterThan(300);
-    expect(Math.max(...frames.map((f) => Math.abs(f.leg)))).toBeGreaterThan(8);
+    // Its swing reached a run's, and the drawn leg is the pose's on every
+    // frame (16 degrees a step, server-connection.css). Not the widest leg
+    // seen: a page drawing a frame every 100 ms or slower shows one frame a
+    // step, the legs at the same point of their swing each time, wherever
+    // that is (CI drew them at 6.9 degrees throughout, the issue #1539).
+    expect(Math.max(...frames.map((f) => f.lean))).toBeGreaterThan(0.5);
+    for (const f of frames)
+      expect(
+        Math.abs(f.leg + 16 * f.step),
+        `leg at ${f.t | 0} ms`,
+      ).toBeLessThan(0.5);
     // Half-second windows: legs that swing move the body, and a body that
     // goes far swings its legs (a step covers at most two leg lengths per
     // leg sweep of 16 degrees; half that, for the swing's fade in and out).
@@ -491,6 +510,67 @@ test("the startup runner's legs keep pace with its glide, at the fill's end", as
   } finally {
     await context.close();
   }
+});
+
+// The curtain fades on a timer; the runner moves on the frames the page
+// draws. A page too busy to draw in the beat between the bar filling and the
+// fade (the Lobby being built on a slow phone, or on CI's renderer) faded
+// the curtain with the runner still short of the bar's end (the issue #1539,
+// 22 Dec). Here no frame is given to the page from the release to the fade.
+test("the startup runner is at the bar's end when the curtain fades, on a page too busy to draw", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as any;
+    const draw = window.requestAnimationFrame.bind(window);
+    const waiting: FrameRequestCallback[] = [];
+    w.__holdFrames = false;
+    window.requestAnimationFrame = (run) => {
+      if (!w.__holdFrames) return draw(run);
+      waiting.push(run);
+      return 0;
+    };
+    w.__drawHeldFrames = () => {
+      w.__holdFrames = false;
+      for (const run of waiting.splice(0)) draw(run);
+    };
+  });
+  await coldServer(page);
+  await page.goto("/");
+  const runner = page.locator("#server-startup .server-startup-runner");
+  await expect(runner.locator("svg .fighter-character")).toHaveCount(1);
+  await page.evaluate(() => {
+    const w = window as any;
+    const panel = document.querySelector<HTMLElement>("#server-startup")!;
+    const meter = panel.querySelector<HTMLElement>(".server-startup-progress")!;
+    const track = panel.querySelector(".server-startup-track")!;
+    const shown = () => Number(meter.style.getPropertyValue("--startup-shown"));
+    new MutationObserver(() => {
+      // The release: the bar is full, the fade is a beat away.
+      if (!w.__atRelease && !panel.hasAttribute("aria-busy")) {
+        w.__atRelease = { shown: shown() };
+        w.__holdFrames = true;
+      }
+      if (!w.__atFade && panel.classList.contains("is-leaving")) {
+        w.__atFade = {
+          shown: shown(),
+          x: new DOMMatrix(getComputedStyle(track).transform).e,
+          bar: track.getBoundingClientRect().width,
+        };
+        w.__drawHeldFrames();
+      }
+    }).observe(panel, { attributes: true });
+  });
+  await page.evaluate(() => (window as any).__releaseStartup());
+  await enterHub(page);
+  const { atRelease, atFade } = await page.evaluate(() => ({
+    atRelease: (window as any).__atRelease,
+    atFade: (window as any).__atFade,
+  }));
+  // It still had some way to go when the bar filled (or this shows nothing).
+  expect(atRelease.shown).toBeLessThan(0.99);
+  expect(atFade.shown).toBe(1);
+  expect(Math.abs(atFade.bar - atFade.x)).toBeLessThan(1.5);
 });
 
 test("the startup runner respects reduced motion", async ({ page }) => {

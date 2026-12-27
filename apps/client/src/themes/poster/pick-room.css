@@ -817,6 +817,13 @@
   object-fit: contain;
   overflow: visible;
 }
+@supports (width: round(1.5px, 1px)) {
+  /* Whole pixels, as the Lobby's (lobby.css). */
+  :root[data-ui="poster"] .pr-rig > canvas {
+    width: round(100%, 1px) !important;
+    height: round(100%, 1px) !important;
+  }
+}
 :root[data-ui="poster"] .pr-rig > canvas {
   opacity: 0;
   pointer-events: none;

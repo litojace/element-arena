@@ -17,7 +17,15 @@ describe("story-dev", () => {
   it("passes the game's audio to the comic it opens", async () => {
     const { openStoryComic } =
       await import("../../apps/client/src/story/story-dev");
-    const audio = { unlock() {}, sfx() {}, holdMusic() {} };
+    const audio = {
+      unlock() {},
+      sfx() {},
+      holdMusic() {},
+      prepareSounds: async () => {},
+      prepare() {},
+      cueSong: () => true,
+      endSong() {},
+    };
     await openStoryComic("ch1.opening", audio);
     expect(openComic).toHaveBeenCalledTimes(1);
     expect(openComic.mock.calls[0]?.[2]).toBe(audio);

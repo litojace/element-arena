@@ -21,7 +21,6 @@ type Ramp = [number, string][];
 /** A piece's box in rig px: [left, top, right, bottom]. */
 type Box = number[];
 type View = ReturnType<typeof makeView>;
-type LookId = "raid" | "ascendant";
 type HipKey = keyof typeof HIPS;
 type Expr = (typeof EXPRS)[number];
 type Mouth = (typeof MOUTHS)[number];
@@ -36,12 +35,17 @@ interface Look {
   dim: Ramp;
   ink: string;
   moss: string;
+  /** Light from behind, along the right edge ("" for none). */
   rim: string;
   sky: string;
   crack: string[];
   line: string;
   glow: string[][];
   ahead: number;
+  /** Outlined with a clean pen line, not the soft dark edge a fight has. */
+  pen?: boolean;
+  /** Atlas px per rig px of the horns once their light is out. */
+  hornDim: number;
 }
 /** What a painter is told: each painter reads its own few fields. */
 interface ViewKey {
@@ -387,6 +391,32 @@ function newPage() {
   });
   pageBuf.push({ c: curPage, used: 0 });
 }
+/** The pen line round a piece of the story's look, in rig px. */
+const PEN = 1.5;
+/** A piece's shades that spill past its edge are fainter than this, of 255. */
+const SPILL = 180;
+/** Cut a picture to its solid shape: no shade outside it, its edge kept smooth. */
+function cutSpill(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const image = ctx.getImageData(0, 0, w, h);
+  const px = image.data;
+  for (let i = 3; i < px.length; i += 4)
+    px[i] = Math.max(0, ((px[i] - SPILL) * 255) / (255 - SPILL));
+  ctx.putImageData(image, 0, 0);
+}
+/** A line `width` px wide round a picture, in the context's shadow colour. */
+function penEdge(
+  ctx: CanvasRenderingContext2D,
+  picture: HTMLCanvasElement,
+  width: number,
+) {
+  const steps = 24;
+  for (let i = 0; i < steps; i++) {
+    ctx.shadowOffsetX = Math.cos((i / steps) * TAU) * width;
+    ctx.shadowOffsetY = Math.sin((i / steps) * TAU) * width;
+    ctx.drawImage(picture, 0, 0);
+  }
+  ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
+}
 /** Paint one piece. box = [x0, y0, x1, y1] in rig px (generous); q = atlas px per rig px. */
 function piece(
   name: string,
@@ -413,6 +443,7 @@ function piece(
   SOFT = false;
   let src = c;
   if (opt.outline !== false) {
+    if (LOOK.pen) cutSpill(g, w, h);
     // soft outline: the piece's own silhouette, dark and blurred, behind it
     const d = document.createElement("canvas");
     d.width = w;
@@ -421,10 +452,13 @@ function piece(
       willReadFrequently: true,
     });
     dg.shadowColor = opt.lineColor || "rgba(74,18,6,0.95)";
-    dg.shadowBlur = (opt.line || 1.6) * q;
-    dg.drawImage(c, 0, 0);
-    dg.shadowBlur = (opt.line || 1.6) * q * 0.45;
-    dg.drawImage(c, 0, 0);
+    if (LOOK.pen) penEdge(dg, c, PEN * q);
+    else {
+      dg.shadowBlur = (opt.line || 1.6) * q;
+      dg.drawImage(c, 0, 0);
+      dg.shadowBlur = (opt.line || 1.6) * q * 0.45;
+      dg.drawImage(c, 0, 0);
+    }
     dg.shadowColor = "transparent";
     dg.drawImage(c, 0, 0);
     if (opt.grain !== false) {
@@ -696,35 +730,39 @@ const RAID_DIMAMB: Ramp = [
   [1, "#b8a68c"],
 ];
 /**
- * The two looks the atlas can be painted in. The raid's Cragmuff: mossy
+ * The looks the atlas can be painted in. The raid's Cragmuff: mossy
  * stone wool and amber crystal. Ascendant Cragmuff (the Spire's evolved
  * form): obsidian fleece with a violet sheen, a basalt face, molten magma
  * crystal and veins of it already open in chapter 1 (`ahead` paints each
- * chapter's cracks, clusters and horn sprouts one chapter early).
+ * chapter's cracks, clusters and horn sprouts one chapter early). The
+ * story's Cragmuff: the raid's colours for a painted scene in daylight,
+ * where a soft dark edge and light from behind read as a sticker's.
  */
-const LOOKS: Record<LookId, Look> = {
-  raid: {
-    wool: RAID_WOOL,
-    skin: RAID_SKIN,
-    muz: RAID_MUZ,
-    amber: RAID_AMBER,
-    dim: RAID_DIMAMB,
-    ink: "#24160f",
-    moss: "rgba(104,136,62,",
-    rim: "rgba(255,226,170,0.9)",
-    sky: "rgba(255,244,222,0.5)",
-    crack: [
-      "rgba(255,150,40,0.85)",
-      "rgba(255,196,80,1)",
-      "rgba(255,250,214,1)",
-    ],
-    line: "rgba(44,34,24,0.95)",
-    glow: [
-      ["rgba(255,226,140,1)", "rgba(255,160,50,0.6)", "rgba(255,100,20,0)"],
-      ["rgba(255,255,235,1)", "rgba(255,220,120,0.75)", "rgba(255,140,30,0)"],
-    ],
-    ahead: 0,
-  },
+const RAID_LOOK: Look = {
+  wool: RAID_WOOL,
+  skin: RAID_SKIN,
+  muz: RAID_MUZ,
+  amber: RAID_AMBER,
+  dim: RAID_DIMAMB,
+  ink: "#24160f",
+  moss: "rgba(104,136,62,",
+  rim: "rgba(255,226,170,0.9)",
+  sky: "rgba(255,244,222,0.5)",
+  crack: ["rgba(255,150,40,0.85)", "rgba(255,196,80,1)", "rgba(255,250,214,1)"],
+  line: "rgba(44,34,24,0.95)",
+  glow: [
+    ["rgba(255,226,140,1)", "rgba(255,160,50,0.6)", "rgba(255,100,20,0)"],
+    ["rgba(255,255,235,1)", "rgba(255,220,120,0.75)", "rgba(255,140,30,0)"],
+  ],
+  ahead: 0,
+  hornDim: 0.45,
+};
+/** Which Cragmuff is painted: the raid's, the Spire's evolved form, or the
+ *  story comics' (types only: importing it brings no art along). */
+export type CragmuffLookId = "raid" | "ascendant" | "story";
+const LOOKS: Record<CragmuffLookId, Look> = {
+  raid: RAID_LOOK,
+  story: { ...RAID_LOOK, rim: "", pen: true, hornDim: 1.1 },
   ascendant: {
     wool: [
       [0, "#0d0b13"],
@@ -776,6 +814,7 @@ const LOOKS: Record<LookId, Look> = {
       ["rgba(255,246,214,1)", "rgba(255,160,70,0.78)", "rgba(230,60,16,0)"],
     ],
     ahead: 1,
+    hornDim: 0.45,
   },
 };
 let LOOK = LOOKS.raid;
@@ -787,7 +826,7 @@ let R_WOOL = LOOK.wool,
   C_INK = LOOK.ink,
   MOSS = LOOK.moss;
 /** Paint with this look from now on (the atlas sets it, then puts the raid's back). */
-function useLook(name: LookId) {
+function useLook(name: CragmuffLookId) {
   LOOK = LOOKS[name] || LOOKS.raid;
   R_WOOL = LOOK.wool;
   R_SKIN = LOOK.skin;
@@ -1096,7 +1135,7 @@ function paintBody(ctx: CanvasRenderingContext2D, k: BodyKey) {
   ctx.restore();
   innerGlow(ctx, sil, "rgba(48,38,26,0.5)", 22, 0, -12);
   innerGlow(ctx, sil, "rgba(48,38,26,0.3)", 18, 10, 0);
-  innerGlow(ctx, sil, LOOK.rim, 4, -3, 0); // rim light, right
+  if (LOOK.rim) innerGlow(ctx, sil, LOOK.rim, 4, -3, 0); // rim light, right
   innerGlow(ctx, sil, LOOK.sky, 7, 2.5, 3); // sky light, upper left
   // 4 the seam of light over the sleeping core (front and turned views)
   const gn = rotN(norm3(0, -0.3, 1), rear);
@@ -2443,7 +2482,6 @@ const QUAL = {
   face: 1.8,
   mouth: 2.2,
   horn: 1.1,
-  hornDim: 0.45,
   leg: 1.3,
   gem: 2,
   flap: 1.4,
@@ -2457,7 +2495,7 @@ const BODY_BOX = [-150, -200, 150, 40],
  * Ascendant Cragmuff: its palette, chapter 1's magma veins, and its crest of
  * crystals (`crest_<view>`); the raid's look is put back afterwards.
  */
-function buildAtlas(qScale = 1, look: LookId = "raid") {
+function buildAtlas(qScale = 1, look: CragmuffLookId = "raid") {
   useLook(look);
   try {
     return paintAtlasPieces(qScale, look === "ascendant");
@@ -2522,7 +2560,7 @@ function paintAtlasPieces(qScale: number, ascendant: boolean) {
         piece(
           `horns${P}d_${v}_${ph}`,
           [-115, -115, 115, 95],
-          Q("hornDim"),
+          LOOK.hornDim * qScale,
           paintHornSet,
           { k: { v, ph, part, dim: 1 }, outline: false },
         );

@@ -1,7 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
+import {
+  NO_STORY_PROGRESS,
+  buildStoryState,
+  type StoryProgress,
+} from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import {
+  STORY_CONTENT,
+  STORY_CONTENT_PARAM,
+} from "../../packages/shared/src/story/releases";
 import {
   openHub,
   openPlaza,
@@ -11,6 +19,7 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 
 // The story mode's world map (apps/client/src/story/world/; docs/story/
@@ -40,29 +49,40 @@ const SIZES: Size[] = [
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
 
+/** The story as the server tells it to a player with this progress. */
+const stateOf = (progress: StoryProgress) =>
+  buildStoryState(
+    progress,
+    [{ chapter: "c1", released: true }],
+    STORY_CONTENT,
+    STORY_CHAPTERS,
+  );
 /** A player part way through chapter 1: three stages won, one with every star. */
-const STATE = buildStoryState(
-  {
-    stages: [
-      { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
-      { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
-      { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
-    ],
-    claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
-  },
-  [{ chapter: "c1", released: true }],
-  STORY_CONTENT,
-  STORY_CHAPTERS,
-);
+const STATE = stateOf({
+  stages: [
+    { id: "c1-t1", stars: 7, bestSeconds: 61, clears: 2, encore: false },
+    { id: "c1-t2", stars: 3, bestSeconds: 95, clears: 1, encore: false },
+    { id: "c1-t3", stars: 1, bestSeconds: 140, clears: 1, encore: false },
+  ],
+  claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
+});
 
-async function start(page: Page, size: Size, lang = "en") {
+/** The game at `size`, every comic read but those in `unread`. */
+async function start(
+  page: Page,
+  size: Size,
+  lang = "en",
+  state = STATE,
+  unread: readonly string[] = [],
+) {
   await skipTour(page);
+  await comicsRead(page, unread);
   await page.addInitScript(
     ({ state, lang }) => {
       (window as any).__story = state;
       localStorage.setItem("ea-locale", lang);
     },
-    { state: STATE, lang },
+    { state, lang },
   );
   const errors = await openHub(page);
   if (size.inset) await setInsets(page, size.inset);
@@ -98,7 +118,7 @@ function shapeProblems(page: Page) {
     // counts, the trail's stops and pips, the marks and the total.
     const pieces = [
       ...screen.querySelectorAll<HTMLElement>(
-        ".wm-disc, .wm-name, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
+        ".wm-disc, .wm-name, .wm-note, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
       ),
     ].map((e) => ({ e, r: e.getBoundingClientRect() }));
     pieces.forEach((a, i) =>
@@ -115,6 +135,23 @@ function shapeProblems(page: Page) {
     return out;
   });
 }
+
+/** The Notebook's chest rows whose pay leaves the right edge, or whose prize leaves its coins' line. */
+const untidyChests = (page: Page) =>
+  page.locator(".wm-chests li").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const parts = [
+        ...row.querySelectorAll(".wm-reward-bits, .wm-prizes"),
+      ].map(box);
+      if (!parts.length) return [];
+      const right = Math.max(...parts.map((r) => r.right));
+      const mid = parts.map((r) => (r.top + r.bottom) / 2);
+      const off = Math.round(box(row).right - right);
+      const apart = Math.round(Math.max(...mid) - Math.min(...mid));
+      return off || apart ? [{ row: row.textContent, off, apart }] : [];
+    }),
+  );
 
 for (const size of SIZES)
   test.describe(`the story's world map at ${size.name}`, () => {
@@ -139,7 +176,7 @@ for (const size of SIZES)
       await openMap(page);
       expect(
         await page.evaluate(() => (window as any).__storyAsks),
-      ).toContainEqual("?content=1");
+      ).toContainEqual(`?${STORY_CONTENT_PARAM}=${STORY_CONTENT}`);
       // Eight regions; chapter 1 open with its stars, the rest locked.
       await expect(page.locator(".wm-region")).toHaveCount(8);
       await expect(page.locator(".wm-region.is-locked")).toHaveCount(7);
@@ -188,14 +225,32 @@ for (const size of SIZES)
       expect(fill).toBeLessThan(0.7);
       await page.click("[data-wm-region='1']");
 
-      // Stages: the trail, the next stage picked (T4: T1–T3 are won).
+      // Stages: the trail, what is next picked (T1–T3 are won).
       await page.click("[data-wm-trail]");
-      // Eight stages (the trim) and the opening comic.
-      await expect(page.locator(".wm-stop")).toHaveCount(9);
+      // Its stages, the opening comic, and a small book on the way for each
+      // of the chapter's other comics.
+      const { stages } = STORY_CHAPTERS[0];
+      const comics = COMICS.filter(({ place }) =>
+        stages.some(
+          (s) => s.id === ("before" in place ? place.before : place.after),
+        ),
+      );
+      await expect(page.locator(".wm-stop")).toHaveCount(
+        stages.length + comics.length,
+      );
+      await expect(page.locator(".wm-stop.is-way")).toHaveCount(
+        comics.length - 1,
+      );
       await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
         "data-wm-stop",
         "c1-t4",
       );
+      // The comic before T4, read, is there to read again; then T4 itself.
+      await page.focus("[data-wm-stop='ch1.acorn']");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-wm-read='ch1.acorn']")).toBeVisible();
+      await page.focus("[data-wm-stop='c1-t4']");
+      await page.keyboard.press("Enter");
       await expect(page.locator("[data-wm-play='c1-t4']")).toBeVisible();
       await settle(page);
       await snap(page, info, `story-trail-${size.name}`);
@@ -204,8 +259,11 @@ for (const size of SIZES)
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
       ).toEqual([]);
 
-      // A locked stop says why, with no Play.
-      await page.click("[data-wm-stop='c1-t8']");
+      // A locked stop says why, with no Play: the side stage just past the
+      // next one, picked from the keyboard (focus glides the trail to it,
+      // as on a small phone it may sit under the card).
+      await page.focus("[data-wm-stop='c1-s2']");
+      await page.keyboard.press("Enter");
       await expect(page.locator(".wm-card .wm-locked-line")).toBeVisible();
       await expect(page.locator("[data-wm-play]")).toHaveCount(0);
       await settle(page);
@@ -233,6 +291,7 @@ for (const size of SIZES)
       }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
+      expect(await untidyChests(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
@@ -248,6 +307,49 @@ for (const size of SIZES)
       expect(errors).toEqual([]);
     });
   });
+
+// The opening comic is a new player's first stop: Continue reads it, and
+// once it is closed Continue plays the first stage, now and when the map is
+// opened again (comics-read.ts keeps it on the device).
+test.describe("a new player's first stop", () => {
+  const size = SIZES[0];
+  test.use({
+    viewport: { width: size.width, height: size.height },
+    isMobile: true,
+    hasTouch: true,
+  });
+  test("Continue reads the opening comic, then goes to the first stage", async ({
+    page,
+  }, info) => {
+    const errors = await start(page, size, "en", stateOf(NO_STORY_PROGRESS), [
+      "ch1.opening",
+    ]);
+    await openMap(page);
+    await page.click("[data-wm-go]");
+    await expect(page.locator(".story-comic")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".story-comic")).toHaveCount(0);
+    // Closed, it leaves the player on the trail with the stage picked.
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    await settle(page);
+    await snap(page, info, "story-trail-comic-read");
+    expect(await shapeProblems(page)).toEqual([]);
+    // The map opened afresh: the comic is still read.
+    await page.click("[data-wm-back]");
+    await page.click("[data-wm-leave]");
+    await page.locator(".play-modes").evaluate((e) => e.remove());
+    await openMap(page);
+    await page.click("[data-wm-trail]");
+    await expect(page.locator(".wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      "c1-t1",
+    );
+    expect(errors).toEqual([]);
+  });
+});
 
 for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
   test.describe(`the story's world map in ${lang}`, () => {
@@ -284,6 +386,75 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       expect(errors).toEqual([]);
     });
   });
+
+/** What stands beside the chosen region's name with under 1 px between: a
+ *  renderer that draws letters a hair wider lays one on the other. */
+const nameNeighbours = (page: Page) =>
+  page.evaluate(() => {
+    const name = document.querySelector(".wm-region.is-picked .wm-name")!,
+      a = name.getBoundingClientRect();
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        ".wm-region:not(.is-picked) :is(.wm-count, .wm-note)",
+      ),
+    ].flatMap((e) => {
+      const b = e.getBoundingClientRect(),
+        across = Math.max(b.left - a.right, a.left - b.right),
+        down = Math.max(b.top - a.bottom, a.top - b.bottom);
+      return b.width && across < 1 && down < 0
+        ? [`"${name.textContent}" / "${e.textContent}": ${across.toFixed(2)}`]
+        : [];
+    });
+  });
+
+/** The map once every chapter is out: seven open regions, `picked` chosen. */
+async function openEveryRegion(page: Page, picked: number) {
+  await page.evaluate((picked) => {
+    const regions = [
+      ...document.querySelectorAll<HTMLElement>(".wm-region"),
+    ].filter((r) => r.dataset.wmRegion !== "8");
+    const count = document.querySelector(".wm-region .wm-count")!;
+    for (const r of regions) {
+      r.classList.remove("is-locked");
+      r.classList.toggle("is-picked", r.dataset.wmRegion === String(picked));
+      r.querySelector(".wm-lock")?.remove();
+      if (!r.querySelector(".wm-count")) r.append(count.cloneNode(true));
+      r.querySelector(".wm-count")!.lastChild!.textContent = "24 / 24";
+    }
+  }, picked);
+}
+// Chapter 2's two-line name pushed its stars under chapter 1's medallion
+// (22 Dec), and seven names don't fit a phone: every region's name and stars
+// fit the smallest phone with every chapter out, whichever one is chosen.
+for (const size of SIZES)
+  for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+    test.describe(`every region open at ${size.name} in ${lang}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      test("no name or star count covers another", async ({ page }, info) => {
+        await start(page, size, lang);
+        await openMap(page);
+        for (let picked = 1; picked <= 7; picked++) {
+          await openEveryRegion(page, picked);
+          if (picked === 2)
+            await snap(page, info, `story-map-all-${size.name}-${lang}`);
+          expect(
+            (await shapeProblems(page)).map((p) => `${picked} picked: ${p}`),
+          ).toEqual([]);
+          expect(await nameNeighbours(page)).toEqual([]);
+          expect(
+            await layoutProblems(page, {
+              inset: size.inset,
+              phone: size.phone,
+            }),
+          ).toEqual([]);
+        }
+        await expectMarksWhole(page, `story-map-all-${size.name}-${lang}`);
+      });
+    });
 
 // The Plaza's south gate is the Trailhead while story screens are allowed:
 // "Story" over the flower arch, and the interact button opens the world

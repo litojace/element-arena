@@ -46,17 +46,9 @@ export function fountainBasin(F: Basin) {
       rx + 24,
       ry + 12,
       (g: CanvasRenderingContext2D) => {
-        // A soft shadow down and to the right of the basin's foot.
-        for (const [grow, a] of [
-          [16, 0.1],
-          [9, 0.12],
-          [3, 0.14],
-        ]) {
-          g.fillStyle = `rgba(30,40,40,${a})`;
-          g.beginPath();
-          g.ellipse(8, wall + 6, rx + grow, ry + grow * 0.7, 0, 0, 7);
-          g.fill();
-        }
+        // Its shadow, straight under it (the sun is overhead, as for the
+        // champions): a rim just past the wall's foot.
+        GFX.shadow(g, 0, wall + 3, rx + 8, ry + 6);
         // The wall's front, between the rim and its foot.
         const front = () => {
           g.beginPath();

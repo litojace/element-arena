@@ -12,9 +12,9 @@
 import { translated } from "../i18n";
 import {
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
   type PlazaFish,
   type PlazaFishRarity,
+  type PlazaFishTitle,
   type PlazaPlace,
 } from "../../../../packages/shared/src/plaza";
 import {
@@ -41,14 +41,16 @@ export const fishRarity = (r: PlazaFishRarity) =>
 /** A fish's element, in the words the fighters' elements use. */
 export const fishElement = (f: PlazaFish) =>
   translated(`fighters.element.${f.element.toLowerCase()}`, f.element);
-export const fishTitle = () =>
-  translated("plaza.fish.title", PLAZA_FISH_TITLE.name);
+/** What earns one of the Fish book's titles; `n`: how many it takes. */
+export const fishGoal = (x: PlazaFishTitle, n: number) =>
+  translated(`plaza.fish.goal.${x.id}`, x.description, {
+    n: n.toLocaleString("en-US"),
+  });
 export const pairLabel = (p: { id: string; label: string }) =>
   translated(`plaza.pair.${p.id}`, p.label);
 /**
  * The townsfolk and the pitch bots are named for their role, in English, by
- * the game server (apps/server/src/plaza.ts TOWNSFOLK and PITCH_BOTS): each
- * name's key. Only a bot's name goes through here, so a player who calls
+ * the shared cast (plaza-cast.ts TOWNSFOLK and PITCH_BOTS): each name's key. Only a bot's name goes through here, so a player who calls
  * themselves "Captain" keeps their name.
  */
 export const FOLK_KEYS: Readonly<Record<string, string>> = {
@@ -57,13 +59,12 @@ export const FOLK_KEYS: Readonly<Record<string, string>> = {
   Jogger: "jogger",
   Dancer: "dancer",
   "Café Regular": "cafeRegular",
-  Photographer: "photographer",
   Sightseer: "sightseer",
   Sprinter: "sprinter",
   Striker: "striker",
   Winger: "winger",
   Captain: "captain",
-  Playmaker: "playmaker",
+  Goalie: "goalie",
 };
 export const folkName = (name: string) =>
   Object.hasOwn(FOLK_KEYS, name)

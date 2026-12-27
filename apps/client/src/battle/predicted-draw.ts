@@ -1,3 +1,6 @@
+import type { Vec } from "../../../../packages/shared/src/index";
+import { Shoves } from "./shove";
+
 /**
  * Where to draw your own fighter between prediction steps (owner, 12 Dec
  * 2026: "does the camera jerk while the champion runs?").
@@ -23,6 +26,16 @@
  * 15 Dec 2026). So the drawing never goes back along the way it is running:
  * it waits where it is until the steps catch up, and once the fighter has
  * stopped it settles onto the step, easing over about one step's time.
+ *
+ * A hit's knockback is drawn as a shove (21 Dec 2026). The server moves a
+ * hit fighter its push in one tick, and the phone learns of it a round
+ * trip later, so your steps jumped by the push from one to the next: drawn
+ * across one step (33 ms) or at once past `snapBeyond`, a hitch on every
+ * Tide Needle. `shove` takes the push out of the steps from the next one
+ * on and draws it apart, eased out over SHOVE_MS from the moment the jump
+ * would have started to show: fast at first, settling at the end, never
+ * back. A
+ * second shove mid-ease adds to the first, so nothing restarts.
  */
 interface Step {
   t: number;
@@ -47,6 +60,10 @@ export class PredictedDraw {
   private drawn?: { x: number; y: number; at: number };
   /** The way it last ran, and when the steps last went that way. */
   private heading?: { ux: number; uy: number; at: number };
+  /** Pushes being drawn (the steps are kept without them, so a push is never
+   *  a jump between them), and the one the next step will bring. */
+  private readonly shoves = new Shoves();
+  private nextShove?: Vec;
   constructor(
     /** One prediction step, in ms (1000 / RULES.tick). */
     private readonly period: number,
@@ -58,8 +75,26 @@ export class PredictedDraw {
     const last = this.steps.at(-1);
     // A clock started afresh (a pause, a new fight): start from here.
     if (last && t <= last.t) this.forget();
-    this.steps.push({ t, x, y });
+    // The push this step brings is drawn apart, eased (a shove), but only
+    // once there is a step before it to shove from.
+    const push = this.nextShove;
+    this.nextShove = undefined;
+    if (push && this.steps.length) {
+      // It shows from where the jump would have started: between the step
+      // before and this one.
+      this.shoves.add(push.x, push.y, t - this.period);
+    }
+    this.steps.push({ t, ...this.shoves.without({ x, y }) });
     if (this.steps.length > 12) this.steps.splice(0, this.steps.length - 12);
+  }
+  /**
+   * The next step comes in pushed `dx`, `dy` by a hit (the server's
+   * knockback): draw that push as a shove rather than a jump.
+   */
+  shove(dx: number, dy: number) {
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    const was = this.nextShove ?? { x: 0, y: 0 };
+    this.nextShove = { x: was.x + dx, y: was.y + dy };
   }
   /** Where to draw it at `now`; undefined before the first step. */
   sample(now: number): { x: number; y: number } | undefined {
@@ -68,7 +103,7 @@ export class PredictedDraw {
     if (!place) return undefined;
     const drawn = this.noBacktrack(place, at);
     this.drawn = { ...drawn, at };
-    return drawn;
+    return this.shoves.drawn(drawn, at, at);
   }
   /** A new match, round or fighter: the next step is drawn where it is. */
   reset() {
@@ -78,6 +113,8 @@ export class PredictedDraw {
     this.steps.length = 0;
     this.drawn = undefined;
     this.heading = undefined;
+    this.shoves.clear();
+    this.nextShove = undefined;
   }
   /**
    * The drawing never goes back against the way the fighter runs: a step

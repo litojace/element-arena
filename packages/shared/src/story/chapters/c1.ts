@@ -1,6 +1,6 @@
 /**
  * Chapter 1, Stonewool Vale (Earth; the Keeper Cragmuff): its eight
- * stages and three star chests, from docs/story/03-chapter-1.md ("The
+ * stages and four star chests, from docs/story/03-chapter-1.md ("The
  * stages") and docs/story/05-rewards.md ("Each of chapters 1–7"), as on
  * claude/story-design at 6e31355 (21 Dec): the story review's trim cut T6
  * (the partner's duel) and S1 (the second wave stage), and T4's foes are
@@ -12,16 +12,35 @@
  * reports `since` 1 has shipped, a row an app already draws changes only
  * under a new id (types.ts).
  *
+ * The Encores' own numbers (`encore`, `encoreHealth`) hold the human-like
+ * bot between 55% and 70% (scripts/balance/story-stages.ts, 22 Dec: before
+ * with 72 games, now with 216 or more, three or four seeds pooled):
+ *
+ * | T1  | T2       | T3  | T4       | T5       | T7       | T8  | S2       |
+ * | 64% | 17 → 59% | 62% | 14 → 62% | 24 → 62% | 97 → 67% | 58% | 89 → 66% |
+ *
  * Its walking rewards (four side quests, the eight collectibles) and its
  * items (the Bestie title, the Stonewool frame, the stamp) come with the
  * region and the items (04-systems.md, Order: steps 6 and 9).
  */
+import { STORY_ENTRANCE, STORY_FRAME } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+/**
+ * The title for beating the Keeper (title-tier.ts: Rare, source "story"):
+ * the chapter ends with Cragmuff as a friend.
+ */
+export const C1_KEEPER_TITLE = "Cragmuff's Bestie";
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: C1_KEEPER_TITLE, since: 1 }],
+};
 
 export const CHAPTER_1: StoryChapter = {
   id: "c1",
@@ -58,9 +77,9 @@ export const CHAPTER_1: StoryChapter = {
       kind: "ffa",
       place: { court: "crystal-hollow" },
       foes: [
-        { champion: "pangrove", level: "easy", echo: true },
-        { champion: "terradon", level: "easy", echo: true },
-        { champion: "wombolder", level: "easy", echo: true },
+        { champion: "pangrove", level: "easy", echo: true, encoreHealth: 0.8 },
+        { champion: "terradon", level: "easy", echo: true, encoreHealth: 0.8 },
+        { champion: "wombolder", level: "easy", echo: true, encoreHealth: 0.8 },
       ],
       rounds: 2,
       rules: [{ kind: "no-ultimate" }],
@@ -110,8 +129,14 @@ export const CHAPTER_1: StoryChapter = {
       // Role Echoes, not Wombolder again (the trim: Wombolder is a named
       // foe in 4 of the 8 stages).
       foes: [
-        { role: "front", level: "easy", echo: true },
-        { role: "skirmisher", level: "easy", echo: true },
+        { role: "front", level: "easy", echo: true, encoreHealth: 0.9 },
+        {
+          role: "skirmisher",
+          level: "easy",
+          echo: true,
+          encore: "normal",
+          encoreHealth: 0.9,
+        },
       ],
       allies: ["terradon"],
       rounds: 2,
@@ -132,8 +157,18 @@ export const CHAPTER_1: StoryChapter = {
       kind: "teams",
       place: { court: "sandstorm-canyon" },
       foes: [
-        { champion: "terradon", level: "normal", echo: true },
-        { champion: "wombolder", level: "normal", echo: true },
+        {
+          champion: "terradon",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
+        {
+          champion: "wombolder",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
       ],
       allies: ["pangrove"],
       rounds: 2,
@@ -155,8 +190,8 @@ export const CHAPTER_1: StoryChapter = {
       kind: "ffa",
       place: { spireZone: 1 },
       foes: [
-        { role: "front", level: "normal", echo: true },
-        { role: "skirmisher", level: "normal", echo: true },
+        { role: "front", level: "normal", echo: true, encoreHealth: 1.5 },
+        { role: "skirmisher", level: "normal", echo: true, encoreHealth: 1.5 },
       ],
       rules: [{ kind: "mutator", id: "crown" }],
       goals: [
@@ -199,8 +234,14 @@ export const CHAPTER_1: StoryChapter = {
           level: "normal",
           echo: true,
           borrows: "eruption",
+          encoreHealth: 1.3,
         },
-        { champion: "pangrove", level: "normal", echo: true },
+        {
+          champion: "pangrove",
+          level: "normal",
+          echo: true,
+          encoreHealth: 1.3,
+        },
       ],
       goals: [
         { kind: "clear" },
@@ -214,10 +255,27 @@ export const CHAPTER_1: StoryChapter = {
     },
   ],
   chests: [
-    // 8, 16 and 24 of the 24 stars: the top chest at every star, as it
-    // was at 30 of 30 before the trim.
-    { stars: 8, reward: { coins: 80 } },
-    { stars: 16, reward: { coins: 120 } },
-    { stars: 24, reward: { coins: 200 } },
+    // A chest every 6 of the 24 stars, so a prize is never more than about
+    // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
+    // first comes on a plain first pass, with the chapter's comic stickers
+    // (stickers.ts), the last at every star. Half the stars bring the
+    // chapter's frame, every star its entrance (journey.ts, STORY_ITEMS):
+    // prizes only Story mode gives.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c1").item, since: 1 }],
+      },
+    },
+    {
+      stars: 12,
+      reward: { coins: 100, items: [{ id: STORY_FRAME.id, since: 1 }] },
+    },
+    { stars: 18, reward: { coins: 140, shards: 10 } },
+    {
+      stars: 24,
+      reward: { coins: 200, items: [{ id: STORY_ENTRANCE.id, since: 1 }] },
+    },
   ],
 };

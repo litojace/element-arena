@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
-import { attackRange } from "../../apps/client/src/fighter-selection";
+import { attackRange } from "../../apps/client/src/screens/fighter-facts";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 it("labels every card by attack range instead of the basic attack", () => {
   const close = FIGHTER_IDS.filter((id) => attackRange(id) === "close");

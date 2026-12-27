@@ -807,8 +807,9 @@ test("delete your account: type DELETE, a refusal says why, then you're signed o
     await start.click();
     await input.fill("delete");
     await page.keyboard.press("Enter");
-    await expect(panel.locator(".pf-delete-message")).toContainText(
-      "missing arena_delete_my_account",
+    // The server's note about its database is not for players.
+    await expect(panel.locator(".pf-delete-message")).toHaveText(
+      "Something went wrong. Please try again.",
     );
     await expect(page.locator("#account-profile")).toBeVisible();
     // Deleted: the card closes and you're signed out.
@@ -1173,3 +1174,41 @@ test("the overview reads in full on a 667 px phone: no cut-off words", async ({
     await context.close();
   }
 });
+
+// The rating in the longest languages: Vietnamese "Chưa xếp hạng · 1,000"
+// ran past the Ranked box at 667 px and ended "1,…" (LEAD review of the
+// Story items, 21 Dec 2026). It wraps instead.
+for (const lang of ["vi", "es"])
+  test(`your rating reads in full on a 667 px phone in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (lang) => localStorage.setItem("ea-locale", lang),
+        lang,
+      );
+      await openLobby(page);
+      await page.click("#account-profile");
+      const panel = page.locator(".profile-panel");
+      await expect(panel).toBeVisible();
+      const rating = panel.locator(".pf-mini-row > b").nth(1);
+      await expect(rating).toContainText("·");
+      await settle(page);
+      const fit = await rating.evaluate((b) => ({
+        cut: b.scrollWidth > b.clientWidth + 1,
+        inside:
+          b.getBoundingClientRect().right <=
+          b.closest(".pf-mini")!.getBoundingClientRect().right + 1,
+      }));
+      expect(fit).toEqual({ cut: false, inside: true });
+      await snap(page, info, `profile-rating-${lang}-667x375`);
+    } finally {
+      await context.close();
+    }
+  });

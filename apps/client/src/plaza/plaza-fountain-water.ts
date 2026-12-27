@@ -105,20 +105,9 @@ function falls(
     const a = a0 + ((k + 0.5 + (hash(k + i * 31) - 0.5) * 0.5) / n) * (a1 - a0);
     streams.push({ a, k, ...spill(bowl, land, a) });
   }
-  // The sheet: pale water between the streams, lip to landing.
-  g.fillStyle = near ? "rgba(205,240,255,.2)" : "rgba(205,240,255,.14)";
-  g.beginPath();
-  const steps = 16;
-  for (let s = 0; s <= steps; s++) {
-    const { p } = spill(bowl, land, a0 + (s / steps) * (a1 - a0));
-    s ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]);
-  }
-  for (let s = steps; s >= 0; s--) {
-    const { q } = spill(bowl, land, a0 + (s / steps) * (a1 - a0));
-    g.lineTo(q[0], q[1]);
-  }
-  g.closePath();
-  g.fill();
+  // (No pale sheet between the streams: its hard-edged crescent split the
+  // basin's water in two, owner 21 Dec: "phần nước sao có mảng màu trắng
+  // chia đôi vậy". The streams alone read as falling water.)
   // The streams themselves.
   g.lineCap = "round";
   g.strokeStyle = near ? "rgba(222,248,255,.62)" : "rgba(222,248,255,.42)";
@@ -144,10 +133,16 @@ function falls(
   }
   g.setLineDash([]);
   // Where they land: a fleck of foam, and rings spreading on the water.
+  // (Each fleck its own subpath: without the moveTo the canvas joins them
+  // with lines, and the fill became a pale half-disc across the water,
+  // splitting the basin in two, owner 21 Dec.)
   g.fillStyle = "rgba(255,255,255,.42)";
   g.beginPath();
-  for (const s of streams)
-    g.ellipse(s.q[0], s.q[1], i ? 2.6 : 3.6, i ? 1 : 1.4, 0, 0, 7);
+  for (const s of streams) {
+    const rx = i ? 2.6 : 3.6;
+    g.moveTo(s.q[0] + rx, s.q[1]);
+    g.ellipse(s.q[0], s.q[1], rx, i ? 1 : 1.4, 0, 0, 7);
+  }
   g.fill();
   g.lineWidth = 1.1;
   for (const s of streams) {

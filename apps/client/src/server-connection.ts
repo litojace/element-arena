@@ -5,8 +5,10 @@ import { t } from "./i18n";
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
+import { pictureReady } from "./art/picture-ready";
 import { runnerKey, runnerLeg, runnerMarkup } from "./startup-runner";
 import {
+  runnerArrive,
   runnerBar,
   runnerFinish,
   runnerLegIs,
@@ -305,8 +307,7 @@ export function setCurtainArt(art: LoadingArt | null) {
   if (!art) return void picture.removeAttribute("src");
   picture.style.objectPosition = art.focus ?? "";
   picture.src = art.src;
-  void picture
-    .decode()
+  void pictureReady(picture)
     .then(() => shell.classList.add("has-painting"))
     .catch(() => {
       // Missing or broken: the ink stays behind the same layout.
@@ -358,9 +359,14 @@ export function releaseStartupCurtain(now = false) {
   clearTimeout(leaving);
   // A beat at full, then the fade: the game is already drawn underneath,
   // and it takes taps as soon as the fade starts. The runner is at the end
-  // by then (it dashes if it must): the curtain never waits for it.
+  // by then (it dashes if it must): the curtain never waits for it. Where
+  // the page drew no frame for it to dash on, the fade puts it there.
   runnerFinish(CURTAIN_BEAT_MS - 50);
+  const leavingMeter = leavingPanel.querySelector<HTMLElement>(
+    ".server-startup-progress",
+  );
   leaving = setTimeout(() => {
+    if (leavingMeter) runnerArrive(leavingMeter);
     leavingPanel.classList.add("is-leaving");
     leaving = setTimeout(() => {
       leavingPanel.remove();

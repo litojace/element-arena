@@ -93,7 +93,7 @@ export function cobble(
   g.restore();
   // The highlight, on the top-left of the face.
   g.rotate(-rot);
-  g.fillStyle = "rgba(255,255,255,.38)";
+  g.fillStyle = "rgba(255,250,236,.28)";
   g.beginPath();
   g.ellipse(-w * 0.16, -h * 0.22, w * 0.24, h * 0.13, -0.25, 0, Math.PI * 2);
   g.fill();
@@ -119,11 +119,12 @@ export function cobble(
 
 /** A stone of a path or a landing: its size and colour vary. */
 export const COBBLE_TONES = [
-  "#efe3c8",
-  "#e6d6b4",
-  "#f4ead6",
-  "#dccaa6",
-  "#e9dcc0",
+  "#e2d2b0",
+  "#d5c39e",
+  "#e9dbbf",
+  "#cab792",
+  "#dccfb6",
+  "#c8c0ae",
 ];
 export function pathCobble(
   g: CanvasRenderingContext2D,
@@ -208,7 +209,7 @@ export function tuft(
   const n = 3 + Math.floor(rnd() * 3);
   g.lineCap = "round";
   for (let pass = 0; pass < 2; pass++) {
-    g.strokeStyle = pass ? "#a2dc7c" : "#4c9a3c";
+    g.strokeStyle = pass ? "#b4cd78" : "#3d6a2d";
     g.lineWidth = pass ? 1 : 1.6;
     g.beginPath();
     for (let k = 0; k < n; k++) {

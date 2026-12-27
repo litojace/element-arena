@@ -1,0 +1,49 @@
+/* A raider's signal over their name plate (battle/raid-ping-badges.ts):
+   HTML in the plates' layer (style.css .battle-nameplate, 19) and after
+   them, so no name, health bar or pillar covers it, and under the touch
+   controls (.touch-pad, 20) as the plates are. The script writes its place
+   and its fade every frame; its size is the script's PING_SIZE.
+
+   A mark in the signal's own colour on an ink disc, so it reads over a pale
+   court, lava or a dark yard alike (it is a marker, not words and not a
+   button). Stack is the gold of the circle a team stacks in, Revive the
+   green of the ring round a downed raider, Bait the amber of a warning. */
+:root[data-ui="poster"] .raid-ping {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 19;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  color: var(--ping-stack);
+  will-change: transform;
+}
+:root[data-ui="poster"] body.touch-mode .raid-ping {
+  width: 28px;
+  height: 28px;
+}
+:root[data-ui="poster"] .raid-ping[data-ping="revive"] {
+  color: var(--ping-revive);
+}
+:root[data-ui="poster"] .raid-ping[data-ping="bait"] {
+  color: var(--ping-bait);
+}
+:root[data-ui="poster"] .raid-ping > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .raid-ping .raid-ping-disc {
+  fill: var(--ink);
+  stroke: none;
+}
+/* A chat bubble from the same raider sits above the badge. */
+:root[data-ui="poster"] .battle-nameplate.has-ping > .chat-bubble {
+  bottom: calc(100% + 42px);
+}

@@ -4,9 +4,10 @@
  *
  * High is the living Plaza (animals, night glow, every light) at
  * up to 2× resolution. Low is lighter for older phones: no ambient animals,
- * butterflies or night glow, lighter rain, a 1× canvas and 30 frames a
- * second. Battles keep every attack and only trim decorative sparks
- * (battle-quality.ts).
+ * butterflies or night glow, lighter rain, a 1× canvas, and as many
+ * frames as the device holds, stepping down to 30 a second if it can't keep
+ * 50 (plaza-low-pace.ts). Battles keep every attack and only trim
+ * decorative sparks (battle-quality.ts).
  *
  * Auto starts High and watches the Plaza's real frame rate
  * while you play, four seconds at a time; a device that stays under about 50
@@ -166,6 +167,8 @@ export class FrameRateProbe {
     private strikes = AUTO_SLOW_WINDOWS,
     /** Not counted after a pause (ms). */
     private settle = 1000,
+    /** A window under this many frames a second is slow. */
+    private min = AUTO_MIN_FPS,
   ) {}
   /** A pause (the screen left, a panel open, scene asleep): the window being
    *  counted is dropped, and counting starts again `settle` ms after the
@@ -199,7 +202,7 @@ export class FrameRateProbe {
     if (this.counted < this.window) return;
     this.lastFps = (this.frames * 1000) / this.counted;
     this.counted = this.frames = 0;
-    if (this.lastFps >= AUTO_MIN_FPS) return (this.verdict = "ok");
+    if (this.lastFps >= this.min) return (this.verdict = "ok");
     if (++this.slow < this.strikes) return;
     return (this.verdict = "low");
   }

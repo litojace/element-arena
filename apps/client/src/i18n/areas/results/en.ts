@@ -8,7 +8,7 @@ export const results = {
   "results.pending.noXp":
     "No XP this time · play at least 20 active seconds and it counts.",
   "results.pending.unavailable":
-    "Couldn't save your XP. Check your connection and the database update.",
+    "Couldn't save your XP. Check your connection.",
   "results.pending.updating": "Updating your XP…",
   "results.list.separator": ", ",
 

@@ -29,7 +29,7 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { petShadowShape, petStandX } from "../pets/pet-art";
+import { petShadowShape, petStandX, type PetView } from "../pets/pet-art";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
 import { drawRigParts } from "../pets/rig-canvas";
@@ -56,6 +56,22 @@ import {
 } from "../pets/pet-gait";
 import { PET_FX_FRAME, petFrameVars } from "../pets/pet-frame";
 
+/** Its shadow on the stage's ring (the canvas in the art's units). */
+export function drawStageShadow(
+  g: CanvasRenderingContext2D,
+  skin: PetSkin,
+  view: PetView,
+  shade: number,
+) {
+  // The svg's shape (pet-art.ts): a Shellkin's its shell's on the floor.
+  const { cy, rx, ry } = petShadowShape(skin, view);
+  g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
+  g.beginPath();
+  // It stands on its own middle (petStandX): its shadow is centred under it.
+  g.ellipse(50, cy, rx * shade, ry * shade, 0, 0, 7);
+  g.fill();
+}
+
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
 /** The canvas's class. */
@@ -71,7 +87,7 @@ export function stageGreeting(skin: PetSkin): PetTrick {
   return petMoves(skin).greet;
 }
 
-interface StageEnv {
+export interface StageEnv {
   /** The stage's live pet svg now, if any. */
   pet: () => SVGSVGElement | null;
   /** Nothing should move: Reduce motion, Low graphics. */
@@ -228,14 +244,7 @@ export function createPetStageRig(env: StageEnv) {
     g.setTransform(k, 0, 0, k, -PET_FX_FRAME.x * k, -PET_FX_FRAME.y * k);
     // Its shadow on the ground, smaller as it rises (the svg's, moved here).
     const shade = petShade(lift);
-    // The svg's shape (pet-art.ts): a Shellkin's its shell's on the floor.
-    const { cy, rx, ry } = petShadowShape(skin!, anim!.view);
-    g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
-    g.beginPath();
-    // On the stage's ring: it stands on its own middle (petStandX), so its
-    // shadow is centred under it.
-    g.ellipse(50, cy, rx * shade, ry * shade, 0, 0, 7);
-    g.fill();
+    drawStageShadow(g, skin!, anim!.view, shade);
     // Where it stands: its spot and facing, never its pose (its aura).
     const stand = {
       ground: standAt(g, anim!.face, petStandX(skin!, anim!.view)),

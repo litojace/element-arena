@@ -1,6 +1,12 @@
 import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
+import { braceletCrest, braceletRing } from "./party-frame-art.mjs";
+import {
+  STORY_FRAMES,
+  storyFrameCss,
+  storyFrameSelectors,
+} from "./story-frames/index.mjs";
 // Generates apps/client/src/collection-frames.css: the Candy, Garden,
 // Festival and Winter portrait frames, drawn as SVG files in
 // apps/client/src/frames/ (frame-files.mjs).
@@ -720,13 +726,15 @@ const out = {
   cupTrophy: pictures.url("cup-trophy", cupTrophy()),
   founderRing: pictures.url("founder-ring", founderRing()),
   founderCrest: pictures.url("founder-crest", founderCrest()),
+  bestiesRing: pictures.url("besties-ring", braceletRing()),
+  bestiesCrest: pictures.url("besties-crest", braceletCrest()),
 };
 
 const a = out;
 const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
    Steamworks, Borealis; the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; and the
-   Founder pack's).
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; the
+   Founder pack's; and Story mode's Stonewool frame).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -745,7 +753,9 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   ) {
   box-shadow: none;
 }
@@ -763,7 +773,9 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -786,7 +798,9 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -1038,6 +1052,26 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     #eef2fb,
     var(--founder, #8c9bff)
   );
+}
+
+${STORY_FRAMES.map((frame) => storyFrameCss(frame, pictures)).join("\n")}
+
+/* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
+   woven friendship bracelet with gold beads, two charms cheek to cheek on
+   top. Still, like every frame. Epic: its rarity edge is the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::before {
+  background-image: ${a.bestiesRing};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::after {
+  top: -32%;
+  left: 50%;
+  width: 50%;
+  height: 43.3%;
+  transform: translateX(-50%);
+  background-image: ${a.bestiesCrest};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"] {
+  --frame-glow: #5eead4aa;
 }
 
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----

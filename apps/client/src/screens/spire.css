@@ -165,8 +165,9 @@
   min-width: 0;
   margin: 0;
 }
-.sp-zone-info b,
-.sp-zone-info small {
+/* The name keeps one line; the line under it may take a second ("Sombra ·
+   Pisos 21–30 · Inkpurr Ascendido"), still no taller than the chips. */
+.sp-zone-info b {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

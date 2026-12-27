@@ -193,6 +193,12 @@ export function loadImage(src: string, cors = false) {
   });
 }
 
+/** The YOU tag, tucked into its block's corner under the color band; a wide
+ * word (Japanese) is written smaller, clear of the champion's ears. */
+export const YOU_TAG = { dx: 10, y: 208, h: 30, word: 52 } as const;
+/** The champions' pictures: at most this big, all standing on one line. */
+const PORTRAIT = { size: 176, stand: 410 } as const;
+
 /** Draw the result card onto a 1200×630 canvas (the usual link-preview size). */
 export async function drawShareCard(
   canvas: HTMLCanvasElement,
@@ -236,21 +242,36 @@ export async function drawShareCard(
     g.fillRect(x + 10, 202, bw - 12, 6);
     if (p.id === myId) {
       g.save();
-      g.font = `400 20px ${DISPLAY}`;
       g.letterSpacing = "2px";
-      const you = t("misc.share.you").toUpperCase();
-      const tw = g.measureText(you).width + 20;
+      const you = fitFont(
+        g,
+        t("misc.share.you").toUpperCase(),
+        YOU_TAG.word,
+        400,
+        20,
+        14,
+        DISPLAY,
+      );
+      const word = g.measureText(you);
+      const tw = word.width + 20;
+      // The word's own height in the middle, whatever its size or marks.
+      const middle =
+        YOU_TAG.y +
+        (YOU_TAG.h +
+          word.actualBoundingBoxAscent -
+          word.actualBoundingBoxDescent) /
+          2;
       g.fillStyle = POSTER.el;
-      g.fillRect(x + 16, 220, tw, 30);
+      g.fillRect(x + YOU_TAG.dx, YOU_TAG.y, tw, YOU_TAG.h);
       g.fillStyle = POSTER.ink;
-      g.fillText(you, x + 26, 243);
+      g.fillText(you, x + YOU_TAG.dx + 10, middle);
       g.restore();
     }
     if (withArt) {
       try {
         const img = await loadImage(fighterTextureData(p.character));
-        const size = Math.min(190, bw - 40);
-        g.drawImage(img, cx - 2 - size / 2, 220, size, size);
+        const size = Math.min(PORTRAIT.size, bw - 40);
+        g.drawImage(img, cx - 2 - size / 2, PORTRAIT.stand - size, size, size);
       } catch {
         /* the card still works without the picture */
       }
@@ -266,7 +287,6 @@ export async function drawShareCard(
     g.font = `700 18px ${BODY}`;
     g.fillText(c.name.toUpperCase(), cx - 2, 476);
     g.fillStyle = POSTER.dim;
-    g.font = `500 18px ${BODY}`;
     const stats = {
       rounds: state.scores[p.id] ?? 0,
       dmg: Math.round(p.stats.dealt),
@@ -276,11 +296,9 @@ export async function drawShareCard(
       state.mode === "ffa" ? "misc.share.statsRounds" : "misc.share.stats",
       stats,
     );
-    g.fillText(
-      p.id === mvp?.id ? t("misc.share.mvp", { stats: line }) : line,
-      cx - 2,
-      506,
-    );
+    const numbers =
+      p.id === mvp?.id ? t("misc.share.mvp", { stats: line }) : line;
+    g.fillText(fitFont(g, numbers, bw - 26, 500, 18, 12), cx - 2, 506);
     g.textAlign = "left";
   }
   g.fillStyle = POSTER.ink;

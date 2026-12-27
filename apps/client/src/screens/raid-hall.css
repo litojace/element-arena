@@ -533,13 +533,14 @@ button.rh-reward:focus-visible {
   gap: 3px;
   min-width: 0;
 }
-/* The goal beside the rarity takes up to two lines: one line cut every
-   feat ("Feat: every charge in a…", audit B13); open, it reads in full. */
+/* The goal beside the rarity takes up to three lines: one line cut every
+   feat ("Feat: every charge in a…", audit B13), and two cut the feats that
+   count in one run ("… rompe el escudo a menos de 8…", 667 x 375). */
 .rh-reward-text small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
   min-width: 0;
 }

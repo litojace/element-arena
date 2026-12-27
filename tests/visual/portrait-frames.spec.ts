@@ -169,6 +169,20 @@ for (const size of [
         const friendAvatar = page.locator(
           `.fr-row[data-friend-row="${id}"] .fr-avatar`,
         );
+        // The name stands clear of the frame's ring, which reaches 20% of the
+        // portrait past its side (frame-reach.spec.ts).
+        expect(
+          await friendAvatar.evaluate((el) => {
+            const portrait = el.getBoundingClientRect();
+            const name = document.createRange();
+            name.selectNodeContents(
+              el.closest(".ui-row")!.querySelector(".ui-row-main > b")!,
+            );
+            const ring = portrait.right + portrait.width * 0.2;
+            return name.getBoundingClientRect().left - ring;
+          }),
+          `${id}: air between the frame and the name`,
+        ).toBeGreaterThanOrEqual(5.9);
         expect(
           await friendAvatar.evaluate((el) => getComputedStyle(el).overflow),
         ).toBe("visible");
@@ -266,7 +280,8 @@ for (const size of [
         await expect(page.locator('#menu [data-frame-stars="5"]')).toHaveCount(
           1,
         );
-        expect((await others.allTextContents()).join(" ")).toContain("★★★★★");
+        // The frame's art shows its stars; no row counts them.
+        expect((await others.allTextContents()).join("")).not.toMatch(/[★☆]/);
         expect(
           await others.evaluateAll((els) =>
             els.every(

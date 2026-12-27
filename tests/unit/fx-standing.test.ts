@@ -8,6 +8,7 @@ import { FighterRig } from "../../apps/client/src/animation/rig";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { fakeChildren } from "./fake-children";
 
 vi.mock("phaser", () => ({ default: {} }));
 /** What the rig hands to the skin effects, frame by frame. */
@@ -100,7 +101,7 @@ function standingAndMoving(id: CharacterId, lift = 0, groundY?: number) {
     time: { now: 0 },
     textures: { exists: () => true },
     add: {
-      container: () => part(),
+      container: () => Object.assign(part(), fakeChildren()),
       graphics: () => graphics,
       image: (x: number, y: number, key: string) =>
         part().setPosition(x, y).setTexture(key),

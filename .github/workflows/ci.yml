@@ -170,11 +170,6 @@ jobs:
     # Pinned: ubuntu-latest became 26.04 (Nov 2026), where Playwright 1.56
     # cannot install Chromium ("does not support chromium on ubuntu26.04").
     runs-on: ubuntu-24.04
-    # Thirty shards' blob reports come to about 2.7 GB of screenshots, and
-    # merging them passed Node's default heap of about 4 GB (out of memory on
-    # main, 21 Dec, run 50783458765, every shard green). The runner has 16 GB.
-    env:
-      NODE_OPTIONS: --max-old-space-size=12288
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

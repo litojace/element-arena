@@ -19,17 +19,73 @@ import { canvasDisplay } from "../canvas-fonts";
 const BLUE = "#5ab0ff",
   RED = "#ff5d6c";
 
+/** The pitch's box (PLAZA_PITCH). */
+type PitchBox = {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  gy0: number;
+  gy1: number;
+};
+/**
+ * The ad strips along both sidelines: where each lies (its left edge, its
+ * middle line and width), its colours and its words. Their paint is baked
+ * into the ground picture; the words are drawn over it in the player's
+ * language (paintPitchWords). Volt Boba is the truck's name: the same in
+ * every language.
+ */
+export function pitchAds(P: PitchBox) {
+  const ADS = [
+    ["plaza.sign.orbBall", "#2a1f4c", "#ffd65b"],
+    ["VOLT BOBA", "#ff6f9a", "#ffffff"],
+    ["plaza.sign.plazaCup", "#1f6b5a", "#b8f0dc"],
+    ["plaza.sign.dash", "#ffd65b", "#3a2406"],
+  ] as const;
+  const W = P.x1 - P.x0,
+    n = 6,
+    aw = (W - 120) / n;
+  const out: {
+    x: number;
+    y: number;
+    w: number;
+    key: string;
+    bg: string;
+    fg: string;
+  }[] = [];
+  for (const [y, flip] of [
+    [P.y0 - 13, 0],
+    [P.y1 + 13, 1],
+  ])
+    for (let k = 0; k < n; k++) {
+      // (None behind the scoreboard's legs, mid north side.)
+      if (!flip && (k === 2 || k === 3)) continue;
+      const [key, bg, fg] = ADS[(k + flip * 2) % ADS.length];
+      out.push({ x: P.x0 + 64 + k * aw, y, w: aw - 8, key, bg, fg });
+    }
+  return out;
+}
+/** The ad strips' words, over the painted ground (world px). */
+export function paintPitchWords(g: CanvasRenderingContext2D, P: PitchBox) {
+  g.font = `400 13px ${canvasDisplay()}`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  for (const { x, y, w, key, fg } of pitchAds(P)) {
+    g.fillStyle = fg;
+    g.fillText(
+      key.startsWith("plaza.") ? t(key as "plaza.sign.dash") : key,
+      x + w / 2,
+      y + 0.5,
+      w - 6,
+    );
+  }
+  g.textBaseline = "alphabetic";
+}
+
 export function paintPitch(
   g: CanvasRenderingContext2D,
   rnd: () => number,
-  P: {
-    x0: number;
-    x1: number;
-    y0: number;
-    y1: number;
-    gy0: number;
-    gy1: number;
-  },
+  P: PitchBox,
 ) {
   const W = P.x1 - P.x0,
     H = P.y1 - P.y0,
@@ -41,50 +97,27 @@ export function paintPitch(
   g.beginPath();
   g.roundRect(P.x0 - 34, P.y0 - 30, W + 68, H + 60, 18);
   g.fill();
-  g.fillStyle = "#3f9440";
+  g.fillStyle = "#4b8a3c";
   g.beginPath();
   g.roundRect(P.x0 - 28, P.y0 - 24, W + 56, H + 48, 16);
   g.fill();
   g.strokeStyle = "rgba(255,255,255,.55)";
   g.lineWidth = 2;
   g.stroke();
-  // Ad strips painted flat along both sidelines (between the corners).
-  // (Volt Boba is the truck's name: the same in every language.)
-  const ADS = [
-    [t("plaza.sign.orbBall"), "#2a1f4c", "#ffd65b"],
-    ["VOLT BOBA", "#ff6f9a", "#ffffff"],
-    [t("plaza.sign.plazaCup"), "#1f6b5a", "#b8f0dc"],
-    [t("plaza.sign.dash"), "#ffd65b", "#3a2406"],
-  ];
-  g.font = `400 13px ${canvasDisplay()}`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  for (const [y, flip] of [
-    [P.y0 - 13, 0],
-    [P.y1 + 13, 1],
-  ]) {
-    const n = 6,
-      aw = (W - 120) / n;
-    for (let k = 0; k < n; k++) {
-      // (None behind the scoreboard's legs, mid north side.)
-      if (!flip && (k === 2 || k === 3)) continue;
-      const [words, bg, fg] = ADS[(k + flip * 2) % ADS.length],
-        x = P.x0 + 60 + k * aw;
-      g.fillStyle = "rgba(20,60,30,.25)";
-      g.beginPath();
-      g.roundRect(x + 4 + 1, y - 8 + 1.5, aw - 8, 16, 3);
-      g.fill();
-      g.fillStyle = bg;
-      g.beginPath();
-      g.roundRect(x + 4, y - 8, aw - 8, 16, 3);
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,.18)";
-      g.fillRect(x + 6, y - 7, aw - 12, 2);
-      g.fillStyle = fg;
-      g.fillText(words, x + aw / 2, y + 0.5, aw - 14);
-    }
+  // Ad strips painted flat along both sidelines (between the corners); their
+  // words go on when the game draws the ground (paintPitchWords).
+  for (const { x, y, w, bg } of pitchAds(P)) {
+    g.fillStyle = "rgba(20,60,30,.25)";
+    g.beginPath();
+    g.roundRect(x + 1, y - 8 + 1.5, w, 16, 3);
+    g.fill();
+    g.fillStyle = bg;
+    g.beginPath();
+    g.roundRect(x, y - 8, w, 16, 3);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,.18)";
+    g.fillRect(x + 2, y - 7, w - 4, 2);
   }
-  g.textBaseline = "alphabetic";
   // The grass: mown stripes with real contrast.
   g.save();
   g.beginPath();
@@ -92,7 +125,7 @@ export function paintPitch(
   g.clip();
   const N = 12;
   for (let i = 0; i < N; i++) {
-    g.fillStyle = i % 2 ? "#64c454" : "#49a43f";
+    g.fillStyle = i % 2 ? "#6fa64f" : "#558f40";
     g.fillRect(P.x0 + (i * W) / N, P.y0, W / N + 1, H);
   }
   // Fainter stripes the other way, for the chequer.

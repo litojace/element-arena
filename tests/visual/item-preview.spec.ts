@@ -348,7 +348,7 @@ test("with Reduce motion the preview shows one still moment", async ({
 });
 
 // A title as worn reads whole in every language: a long one ("Stormbreaker
-// of the Spire", "Rompetormentas de la Torre") goes onto a second line in
+// of the Spire", "Rompetormentas de la Spire") goes onto a second line in
 // the preview's plate, never cut to "…" (owner, 5 Dec: titles match
 // everywhere; CLAUDE.md, no "…" on what matters).
 for (const lang of ["en", "es", "vi"] as const)

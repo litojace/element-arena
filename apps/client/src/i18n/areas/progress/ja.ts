@@ -24,7 +24,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "このミッションを変更：{mission}",
   "progress.missions.howTo": "達成のしかた：{mission}",
   "progress.missions.saveNote":
-    "試合かレイドを最後まで終えると進み具合が保存されるよ。ソロテストモードは入らないよ。",
+    "試合かレイドを最後まで終えると進み具合が保存されるよ。ソロ練習は入らないよ。",
   "progress.missions.rowLabel": "{mission}：{n}/{target}。達成のしかたを見る",
   "progress.missions.progress": "{mission}の進み具合",
   "progress.missions.withOthers": "みんなで",
@@ -32,13 +32,13 @@ const lines: Lines<typeof progress> = {
   "progress.missions.streakDays.one": "{n}日",
   "progress.missions.streakDays.other": "{n}日",
   "progress.missions.streakLabel":
-    "{days}日中{lit}日、連続ボーナス+{bonus}まであと少し",
+    "連続ボーナス+{bonus}まで：{days}日中{lit}日",
   "progress.missions.sum": "{count}達成 · 全{total}個で{price}",
   "progress.missions.sumAll": "{count}達成 · 全{total}個受取済み{price}",
   "progress.missions.changesLeft.one": "変更あと{n}回",
   "progress.missions.changesLeft.other": "変更あと{n}回",
   "progress.missions.caps":
-    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}、1日{cap}勝まで）。",
+    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。ボット戦もミッションには入るけど、コインが出るのはクイック対戦の代役ボットのときだけ（1勝+{win}、1日{cap}勝まで）。",
   "progress.missions.pay":
     "ミッションを達成した瞬間にコインとXPが入るよ。毎日{total}個ぜんぶクリアすると、{days}日目に+{bonus}！",
   "progress.missions.payAllDone":
@@ -48,7 +48,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changes.other":
     "ミッションの無料変更は1日{n}回。変更すると進み具合はリセットされるよ。",
   "progress.missions.together":
-    "みんなでマークのミッションはフレンドが必要。ひとりでできるものに変更してね。",
+    "「みんなで」マークのミッションはフレンドが必要。ひとりでできるものに変更してね。",
   "progress.missions.tapHint":
     "ミッションをタップすると達成のしかたが見られるよ。",
   "progress.missions.empty.title": "ミッションはまだないよ",
@@ -86,8 +86,8 @@ const lines: Lines<typeof progress> = {
   "progress.mission.fire-light": "CindrakeかLumothで1勝",
   "progress.mission.electric-aura": "VoltkitかAuralynxで1勝",
   "progress.mission.psychic-shadow": "MystowlかDuskveilで1勝",
-  "progress.mission.hard-bot": "ハードのBOTに勝つ",
-  "progress.mission.bot-wins-3": "BOT戦で3勝する",
+  "progress.mission.hard-bot": "「むずかしい」のボットに勝つ",
+  "progress.mission.bot-wins-3": "ボット戦で3勝する",
   "progress.mission.raids-2": "レイドを2回クリア",
   "progress.mission.raid-solo-1": "ソロでレイドをクリア",
   "progress.mission.ults-8": "必殺技を8回使う",
@@ -95,9 +95,9 @@ const lines: Lines<typeof progress> = {
   "progress.mission.raid-p3": "ソロでレイドを2回クリア",
   "progress.mission.raid-flawless": "誰も倒れずにレイドをクリア",
   "progress.mission.teams-unharmed": "2v2で一度も倒されずに勝つ",
-  "progress.mission.feat-1": "ボスの実績を1つ達成",
+  "progress.mission.feat-1": "ボスの偉業を1つ達成",
   "progress.mission.pvp-wins-5": "対人戦で5勝する",
-  "progress.mission.hard-bots-3": "ハードのBOTに3回勝つ",
+  "progress.mission.hard-bots-3": "「むずかしい」のボットに3回勝つ",
   "progress.mission.raids-3": "レイドを3回クリア",
   "progress.mission.raid-solo-p2": "誰も倒れずにレイドを2回クリア",
   "progress.mission.minutes-30": "30分プレイする",
@@ -107,11 +107,11 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.unknown":
     "最後まで終えた試合かレイドで、このカードの目標を達成してね。",
   "progress.missionHelp.play":
-    "BOTかほかのプレイヤーとの試合を最後までプレイしてね。勝ち負けはどっちでもOK。BOT戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドはこのミッションに入らないよ。",
+    "ボットかほかのプレイヤーとの試合を最後までプレイしてね。勝ち負けはどっちでもOK。ボット戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドはこのミッションに入らないよ。",
   "progress.missionHelp.wins":
-    "BOTかほかのプレイヤーとの試合に最後まで戦って勝ってね。BOT戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドのクリアは試合の勝利に入らないよ。",
+    "ボットかほかのプレイヤーとの試合に最後まで戦って勝ってね。ボット戦は時間の条件なし、対人戦は20秒以上続く必要があるよ。レイドのクリアは試合の勝利に入らないよ。",
   "progress.missionHelp.pvp-wins":
-    "BOTがいない部屋で、ほかのプレイヤーとの試合に最後まで戦って勝ってね。試合は20秒以上必要。BOTへの勝利とレイドのクリアは入らないよ。",
+    "ボットがいない部屋で、ほかのプレイヤーとの試合に最後まで戦って勝ってね。試合は20秒以上必要。ボットへの勝利とレイドのクリアは入らないよ。",
   "progress.missionHelp.skill-uses":
     "試合かレイドでスキル1〜4を使ってね。必殺技も含めて、成功した発動は何試合でも合計されるよ。通常攻撃は入らないよ。",
   "progress.missionHelp.ults":
@@ -127,13 +127,13 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-flawless":
     "パーティーの誰も一度も倒れずにレイドボスを倒してね。ソロでもOK。ダメージを受けるのは大丈夫。でも倒れたあとに復活しても、ノーダウンには戻らないよ。",
   "progress.missionHelp.feat":
-    "そのボスの特別な実績を達成しながらレイドに勝ってね。下のチャレンジは1回のプレイ中に達成する必要があるよ。",
+    "そのボスの特別な偉業を達成しながらレイドに勝ってね。下のチャレンジは1回のプレイ中に達成する必要があるよ。",
   "progress.missionHelp.hard-bot-win":
-    "「対戦」を押して、「ソロ」タブの「AI戦」で「むずかしい」をタップ。最後まで勝ってね。試合の長さは関係なし。「かんたん」と「ふつう」のBOTは入らないよ。",
+    "「対戦」を押して、「ソロ」タブの「AI戦」で「むずかしい」をタップ。最後まで勝ってね。試合の長さは関係なし。「かんたん」と「ふつう」のボットは入らないよ。",
   "progress.missionHelp.wins-with":
-    "{champions}を選んで、BOTかほかのプレイヤーとの試合に勝ってね。BOT戦は時間の条件なし、対人戦は20秒以上必要だよ。レイドのクリアは入らないよ。",
+    "{champions}を選んで、ボットかほかのプレイヤーとの試合に勝ってね。ボット戦は時間の条件なし、対人戦は20秒以上必要だよ。レイドのクリアは入らないよ。",
   "progress.missionHelp.teams-unharmed":
-    "2v2チーム戦に最後まで勝ってね。ただし自分のキャラはどのラウンドでも倒されちゃダメ。味方は倒れてもOK。BOT戦は時間の条件なし、対人戦は20秒以上必要だよ。",
+    "2v2チーム戦に最後まで勝ってね。ただし自分のキャラはどのラウンドでも倒されちゃダメ。味方は倒れてもOK。ボット戦は時間の条件なし、対人戦は20秒以上必要だよ。",
   "progress.missionHelp.bot-wins":
     "「対戦」を押して、「ソロ」タブの「AI戦」で「かんたん」「ふつう」「むずかしい」のどれかをタップ。最後まで勝ってね。試合の長さは関係なし。対人戦の勝利はこのミッションに入らないよ。",
   "progress.missionHelp.minutes":
@@ -147,7 +147,7 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-party":
     "ボスレイドの部屋を作って、フレンドリストから誰かを招待して、一緒にボスを倒してね。",
   "progress.missionHelp.ffa-wins":
-    "乱戦を選んで、BOTなしでほかのプレイヤーと戦って最後まで勝ってね。試合は20秒以上必要。1v1と2v2の勝利は入らないよ。",
+    "乱戦を選んで、ボットなしでほかのプレイヤーと戦って最後まで勝ってね。試合は20秒以上必要。1v1と2v2の勝利は入らないよ。",
 
   "progress.journey.title": "旅路",
   "progress.journey.kicker": "シーズン · {season}",
@@ -179,7 +179,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.tier.itemLabel": "ティア{tier}：{name}、{state}",
   "progress.journey.slot.frame": "フレーム",
   "progress.journey.slot.aura": "オーラ",
-  "progress.journey.slot.victory": "フィナーレ",
+  "progress.journey.slot.victory": "勝利演出",
   "progress.journey.slot.entrance": "登場演出",
   "progress.journey.goal.paid": "受取済み · シーズンXP+{xp}",
   "progress.journey.goal.xp": "シーズンXP+{xp}",
@@ -197,13 +197,13 @@ const lines: Lines<typeof progress> = {
   "progress.journey.allLevelRewards": "レベル報酬はぜんぶゲット済み！",
   "progress.journey.seasonRoad": "シーズンロード",
   "progress.journey.seasonRoadNote":
-    "{tiers}ティア · コスメ{cosmetics}個 · 各ティア{coins}コイン",
+    "{tiers}ティア · 見た目アイテム{cosmetics}個 · 各ティア{coins}コイン",
   "progress.journey.seasonRoadLabel": "シーズンロード、ティア{tier}/{tiers}",
   "progress.journey.weeklyGoals": "ウィークリー目標",
   "progress.journey.goalXpEach": "各+{xp} XP",
   "progress.journey.resetsIn": "あと{time}でリセット",
   "progress.journey.seasonNote":
-    "アカウントでもらったXPはぜんぶ、このシーズンも進めるよ。報酬は自動で届いて、手に入れたコスメはずっとあなたのもの。復刻テーマでかぶったコスメは100コインになるよ。",
+    "アカウントでもらったXPはぜんぶ、このシーズンも進めるよ。報酬は自動で届いて、手に入れた見た目アイテムはずっとあなたのもの。復刻テーマでかぶった見た目アイテムは100コインになるよ。",
   "progress.journey.prize.earned": "✓ 達成",
   "progress.journey.prize.title": "称号",
   "progress.journey.prize.reward": "報酬",
@@ -215,13 +215,13 @@ const lines: Lines<typeof progress> = {
   "progress.journey.earn.rules":
     "結果には20秒以上のプレイと参加が必要だよ。練習と途中で抜けた試合ではXPはもらえないよ。報酬は自動で届くよ。",
   "progress.journey.levelsNote":
-    "レベルごとに30コイン、レベル50から{max}までは100コイン。節目ではコスメと称号がもらえるよ。レベルで戦闘ステータスが変わることはないよ。",
+    "レベルごとに30コイン、レベル50から{max}までは100コイン。節目では見た目アイテムと称号がもらえるよ。レベルで戦闘ステータスが変わることはないよ。",
   "progress.journey.arcade.kicker": "今週のアーケード",
   "progress.journey.arcade.motto.crown-chase": "王冠を追いかけろ",
   "progress.journey.arcade.motto.meteor-mayhem": "空に注意！",
   "progress.journey.arcade.motto.ultimate-overload": "必殺技を解き放て",
   "progress.journey.arcade.crown-chase.text":
-    "動く丘を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。",
+    "動く金色の円を追いかけよう。誰にも邪魔されずに18秒キープするか、相手チームを倒してね。",
   "progress.journey.arcade.crown-chase.tip":
     "金色の円は15秒ごとに動くよ。先に着いて、自分の場所を守ろう。",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -235,11 +235,11 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.move": "さあ、きみの番",
   "progress.journey.arcade.way": "好きなスタイルで",
   "progress.journey.arcade.wayText":
-    "AIに挑戦、プライベート1v1のコードを共有、またはフレンド3人と2v2。アーケードでXPとウィークリー目標が進むよ。対人戦のレートには影響しないよ。",
+    "ボットに挑戦、プライベート1v1のコードを共有、またはフレンド3人と2v2。アーケードでXPとウィークリー目標が進むよ。対人戦のレートには影響しないよ。",
   "progress.journey.arcade.footNote": "XPとウィークリー目標が進むよ",
   "progress.journey.arcade.duel": "プライベート1v1",
   "progress.journey.arcade.teams": "プライベート2v2",
-  "progress.journey.arcade.bot": "AIと対戦",
+  "progress.journey.arcade.bot": "ボットと対戦",
   "progress.journey.source.season": "シーズンティア{tier}",
   "progress.journey.source.earlier": "過去のシーズン",
   "progress.journey.preview.yourLevel": "あなたのレベル",
@@ -256,7 +256,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "もらい方",
   "progress.journey.preview.titleWhat": "名前の下につけられる称号",
   "progress.journey.preview.titleWhere": "つける場所",
-  "progress.journey.preview.titleWhereText": "手に入れたらプロフィールで",
+  "progress.journey.preview.titleWhereText": "獲得後、プロフィールで",
   "progress.journey.state.wearing": "装備中",
   "progress.journey.state.owned": "コレクションにあるよ",
   "progress.journey.state.claimable": "達成 · もうすぐ届くよ",
@@ -285,7 +285,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.notAdoptedYet": "まだお迎えしてないよ",
   "progress.pets.powerAsleep": "パワーおやすみ中",
   "progress.pets.freeDay": "無料1日",
-  "progress.pets.notAdopted": "未お迎え",
+  "progress.pets.notAdopted": "お迎え前",
   "progress.pets.out": "同行中",
   "progress.pets.card.label": "{pet}：{power}。{status}",
   "progress.pets.card.labelOut": "{pet}：{power}。{status}。ついてきてるよ",
@@ -304,7 +304,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "{pet}のパワー",
   "progress.pets.wakeGroup": "パワーを起こす",
   "progress.pets.fair":
-    "パワーはBOT、ボス、スパイアで効くよ。BOTも同じ種類のペットを連れてくるよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。",
+    "パワーはボット、ボス、Spireで効くよ。ボットも同じ種類のペットを連れてくるよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。",
   "progress.pets.power.mend": "いやし",
   "progress.pets.power.mend.text": "攻撃を受けたとき：10%の確率でHPを5%回復。",
   "progress.pets.power.thorns": "トゲ",
@@ -316,7 +316,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.loading": "ペットを呼んでるよ…",
   "progress.pets.unavailable.title": "ペットを開けないよ",
   "progress.pets.unavailable.text":
-    "ペットには最新のデータベース更新が必要だよ。また後で試してね。",
+    "ペットがどこかに隠れちゃった。「もう一回」で呼び戻してね。",
   "progress.pets.retry": "もう一回",
   "progress.pets.group": "ペット",
   "progress.pets.skins": "{pet}のスキン",

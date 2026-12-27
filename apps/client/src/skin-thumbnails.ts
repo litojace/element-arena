@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { fighterArt } from "./fighter-art";
+import { pictureReady } from "./art/picture-ready";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
 import { fighterFrame, frameViewBox } from "./animation/fighter-frame";
 
@@ -229,6 +230,26 @@ function shownBitmap(el: HTMLImageElement, key: string) {
 const showBitmap = (el: HTMLImageElement, key: string, b: Bitmap | null) =>
   (el.src = b ? b.url : svgUrl(key));
 
+/** Device px per art unit, in whole size steps: up, never fewer than shown. */
+const stepUp = (v: number) => Math.ceil(v * STEP - 1e-6) / STEP;
+/**
+ * The device px per art unit a thumbnail shown at `shownPpu` is drawn at:
+ * OVERSAMPLE times its shown size in whole size steps, rounded down, so at
+ * most 1.5× what it shows; never fewer than it shows, never past MAX_SIDE.
+ * Rounded up, a bitmap came out anywhere from 1.5× to about 1.8× its shown
+ * size (a step is 53 px of bitmap). Roster → Skins at 844 × 390, once the
+ * fighter's page beside a wider stage made its cards smaller (21 Dec 2026),
+ * drew 265 px bitmaps for 164 px at 2× (1.62×) and 371 for 245 at 3×
+ * (1.51×), and on CI's GPU they showed softer than their SVGs (0.969 and
+ * 0.972 of their sharpness); at 1.46× and 1.36× before, they had passed.
+ */
+export function bakePpu(shownPpu: number, side: number): number {
+  const own = stepUp(shownPpu);
+  const over = Math.floor(shownPpu * OVERSAMPLE * STEP + 1e-6) / STEP;
+  const most = Math.floor((MAX_SIDE / side) * STEP) / STEP;
+  return Math.max(own, Math.min(over, most));
+}
+
 /** Runs after layout, before the frame is painted. */
 function sized(entries: ResizeObserverEntry[]) {
   for (const e of entries) {
@@ -252,8 +273,7 @@ function sized(entries: ResizeObserverEntry[]) {
     const [, , fw, fh] = FRAME;
     // CSS px per art unit: the frame contained in the box.
     const scale = Math.min(w / fw, h / fh);
-    const step = (v: number) => Math.ceil(v * STEP - 1e-6) / STEP;
-    const own: Need = { ppu: step(scale * devicePixelRatio) };
+    const own: Need = { ppu: stepUp(scale * devicePixelRatio) };
     const side = Math.max(fw, fh);
     const shown = shownBitmap(el, key);
     if (own.ppu * side > MAX_SIDE) {
@@ -263,11 +283,7 @@ function sized(entries: ResizeObserverEntry[]) {
     const need: Need = {
       ppu: Math.max(
         slotNeeds.get(slot)?.ppu ?? 0,
-        own.ppu,
-        Math.min(
-          step(scale * devicePixelRatio * OVERSAMPLE),
-          Math.floor((MAX_SIDE / side) * STEP) / STEP,
-        ),
+        bakePpu(scale * devicePixelRatio, side),
       ),
     };
     slotNeeds.set(slot, need);
@@ -327,7 +343,7 @@ async function rasterize(key: string, need: Need): Promise<Bitmap> {
   try {
     const art = new Image();
     art.src = svg;
-    await art.decode();
+    await pictureReady(art);
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
@@ -344,7 +360,7 @@ async function rasterize(key: string, need: Need): Promise<Bitmap> {
   const image = new Image();
   image.src = url;
   try {
-    await image.decode();
+    await pictureReady(image);
   } catch (e) {
     URL.revokeObjectURL(url);
     throw e;

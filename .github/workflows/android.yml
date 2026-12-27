@@ -29,10 +29,13 @@ on:
       - "scripts/android/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
-# Only the newest build of a branch matters: a newer push replaces it.
+# Only the newest build of a branch matters: a newer push replaces a run
+# still waiting. On main a running build finishes, as in ci.yml: with merges
+# minutes apart, cancelling it cancelled every android-test release step
+# (21 Dec 2026, #1523's merge and the next).
 concurrency:
   group: android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 permissions:
   contents: read
 jobs:
@@ -177,11 +180,19 @@ jobs:
         with:
           name: tussletails-test-apk
           path: android-out
-      - name: Replace the android-test pre-release
+      # Updated in place: the link never goes missing, even if a run stops
+      # half way. The tag moves to the build's commit.
+      - name: Update the android-test pre-release
         run: |
           cp android-out/TussleTails-test-*.apk android-out/TussleTails-test.apk
-          gh release delete android-test --cleanup-tag --yes || true
-          gh release create android-test android-out/TussleTails-test.apk \
-            --prerelease --target "$GITHUB_SHA" \
-            --title "Android pre-release test build (${GITHUB_SHA::7})" \
-            --notes "Pre-release test build of the Android app, from main (commit ${GITHUB_SHA::7}), for testing on our own phones. Signed with a test key. How to install it: docs/android-app.md, \"Install the test APK\"."
+          title="Android pre-release test build (${GITHUB_SHA::7})"
+          notes="Pre-release test build of the Android app, from main (commit ${GITHUB_SHA::7}), for testing on our own phones. Signed with a test key. How to install it: docs/android-app.md, \"Install the test APK\"."
+          if gh release view android-test > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/android-test" \
+              -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release upload android-test android-out/TussleTails-test.apk --clobber
+            gh release edit android-test --prerelease --title "$title" --notes "$notes"
+          else
+            gh release create android-test android-out/TussleTails-test.apk \
+              --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          fi

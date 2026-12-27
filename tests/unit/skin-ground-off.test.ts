@@ -5,17 +5,18 @@ import {
   type FxParticle,
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// A story comic draws a Mythical's skin without its ground ring (owner,
+// A story comic draws a skin without its ground ring (owner,
 // 18 Dec: the ring at the fight's perspective sat too wide on the painted
 // road). FxContext.noGround turns off every ring on the ground and the rune
 // circle's ticks, nothing else; unset (fights, the Lobby, the Plaza), the
 // skin draws exactly as before.
 
-/** A Phaser Graphics stand-in that records paths and single lines. */
+/** A Phaser Graphics stand-in that records paths, shapes and single lines. */
 function graphics() {
   const paths: { x: number; y: number }[][] = [];
   const lines: number[][] = [];
@@ -25,11 +26,16 @@ function graphics() {
     {
       get:
         (_, method) =>
-        (...args: number[]) => {
+        (...args: any[]) => {
           if (method === "beginPath") paths.push((path = []));
           if (method === "moveTo" || method === "lineTo")
             path.push({ x: args[0], y: args[1] });
           if (method === "lineBetween") lines.push(args);
+          // A Legendary's shapes, each a mark of its own points.
+          if (method === "strokePoints" || method === "fillPoints")
+            paths.push(args[0]);
+          if (/^(stroke|fill)(Ellipse|Circle)$/.test(String(method)))
+            paths.push([{ x: args[0], y: args[1] }]);
           return g;
         },
     },
@@ -104,12 +110,17 @@ function removed(usual: ReturnType<typeof draw>, off: ReturnType<typeof draw>) {
 const MYTHICALS = Object.entries(SKIN_ART)
   .filter(([, art]) => art.mythic || art.goldmend)
   .map(([id]) => id);
+const LEGENDARIES = CHAMPION_SKINS.filter((s) => s.rarity === "legendary").map(
+  (s) => s.id,
+);
+const RINGED = [...MYTHICALS, ...LEGENDARIES];
 
 describe("a skin's ground ring, off in a story comic", () => {
-  it("covers the Mythicals and Goldmends", () => {
+  it("covers the Mythicals, the Goldmends and the Legendaries", () => {
     expect(MYTHICALS.length).toBeGreaterThanOrEqual(18);
+    expect(LEGENDARIES.length).toBeGreaterThanOrEqual(18);
   });
-  for (const skin of MYTHICALS)
+  for (const skin of RINGED)
     it(`${skin}: with noGround it draws the same less its marks on the ground`, () => {
       const usual = draw(skin, undefined);
       const off = draw(skin, true);
@@ -127,14 +138,14 @@ describe("a skin's ground ring, off in a story comic", () => {
       // Its motes still rise.
       expect(off.particles > 0).toBe(usual.particles > 0);
     });
-  it("drops a ground ring for every Mythical and Goldmend at stage III", () => {
-    const kept = MYTHICALS.filter(
+  it("drops a ground ring for every one of them", () => {
+    const kept = RINGED.filter(
       (s) => removed(draw(s, undefined), draw(s, true)).gone.length === 0,
     );
     expect(kept, "skins whose ground ring stayed").toEqual([]);
   });
   it("draws as before when unset or false (fights, the Lobby, the Plaza)", () => {
-    for (const skin of MYTHICALS)
+    for (const skin of RINGED)
       expect(draw(skin, false)).toEqual(draw(skin, undefined));
   });
   it("only the story comic asks for it", () => {

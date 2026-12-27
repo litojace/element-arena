@@ -24,7 +24,6 @@ import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
 import { plazaCollide } from "../../../../packages/shared/src/plaza";
 import {
   PET_PAINT_RES,
-  PET_STILL_BOX,
   paintPet,
   paintPetParts,
   type PetPart,
@@ -44,6 +43,7 @@ import {
 } from "../pets/pet-fx";
 import { mythicSprites, type MythicSprite } from "../pets/mythic-fx";
 import { drawWithMythic, type PetStand } from "../pets/mythic-fx-canvas";
+import { drawStillPet } from "../pets/mythic-still";
 import { drawRigParts } from "../pets/rig-canvas";
 import {
   stepPlazaView,
@@ -491,10 +491,10 @@ export class PlazaPet {
     // Where it stands: its spot and facing, never its pose (its aura; the
     // canvas is the Plaza's, s px to its 100 art units).
     let stand: PetStand | undefined;
-    if (rig) {
+    if (rig || this.skin.mythic) {
       g.save();
       g.translate(this.x, this.y);
-      g.scale((this.anim.face * s) / 100, s / 100);
+      g.scale((face * s) / 100, s / 100);
       g.translate(-50, -92);
       stand = { ground: g.getTransform(), lift: (lift * 100) / s };
       g.restore();
@@ -509,8 +509,7 @@ export class PlazaPet {
       g.scale(this.anim.face * sx * k, sy * k);
       g.translate(-50, -92);
       const m = this.anim.matrices(this.mats);
-      // A Mythical's aura and head sprites round its parts (mythic-fx.ts);
-      // none with Reduce motion.
+      // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
       mythicSprites(
         this.skin,
         time,
@@ -524,7 +523,6 @@ export class PlazaPet {
         },
         this.sprites,
       );
-      if (reduced) this.sprites.length = 0;
       drawWithMythic(
         g,
         this.sprites,
@@ -535,17 +533,17 @@ export class PlazaPet {
         stand,
       );
     } else {
-      g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
-      // The art's feet are at 92% of its box (pet-art.ts).
-      // (Its room round it: PET_STILL_BOX.)
-      const B = PET_STILL_BOX,
-        k = s / 100;
-      g.drawImage(
+      // One picture, a Mythical's aura round it held still.
+      const k = s / 100;
+      g.scale(face * sx * k, sy * k);
+      g.translate(-50, -92);
+      drawStillPet(
+        g,
+        this.skin,
         art,
-        -s / 2 + B.x * k,
-        -s * 0.92 + B.y * k,
-        B.size * k,
-        B.size * k,
+        turn?.view ?? this.view,
+        this.sprites,
+        stand,
       );
     }
     g.restore();

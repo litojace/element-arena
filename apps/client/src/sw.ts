@@ -51,19 +51,27 @@ const OPTIONAL = [
     type: "image/",
     max: 320,
   },
+  // The Plaza's painted pictures (plaza/painted/, about 200: its ground
+  // and its sprites, docs/plaza-paint.md): a cache of their own too.
+  {
+    cache: "arena-plaza-v1",
+    test: /^\/assets\/plaza-[^/]+\.webp$/,
+    type: "image/",
+    max: 320,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,
     type: "image/",
     max: 48,
   },
-  // The soundtrack's recordings (music-files.ts): seven, fetched as each
+  // The soundtrack's recordings (music-files.ts): eight, fetched as each
   // is about to play, kept for the next start and offline.
   {
     cache: "arena-music-v1",
     test: /^\/assets\/[^/]+\.m4a$/,
     type: "audio/",
-    max: 8,
+    max: 10,
   },
 ] as const;
 async function trim(name: string, max: number) {
@@ -109,8 +117,9 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art|dens|music)-/.test(name) &&
-                !current.has(name),
+                /^arena-(chunks|art|startup-art|dens|plaza|music)-/.test(
+                  name,
+                ) && !current.has(name),
             )
             .map((name) => caches.delete(name)),
         ),

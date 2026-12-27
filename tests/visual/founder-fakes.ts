@@ -5,15 +5,17 @@ import type { Page } from "@playwright/test";
 // which founder-purchase.ts uses in place of the plugin) and what
 // GET /api/founder answers (window.__founder, harness/fake-api.ts).
 
-/** The phone's store, as founder-purchase.ts sees it (no price: it fails). */
+/** The phone's store, as founder-purchase.ts sees it. No price: it fails,
+ *  until the page's window.__storePrice is set. */
 export async function fakeStore(page: Page, price: string | null = "$9.99") {
   await page.addInitScript((p) => {
     const w = window as any;
     w.__storeCalls = [];
+    w.__storePrice = p;
     w.__storeFake = {
       price: async () => {
-        if (p === null) throw new Error("the store has no price");
-        return p;
+        if (w.__storePrice === null) throw new Error("the store has no price");
+        return w.__storePrice;
       },
       buy: async (token: string) => {
         w.__storeCalls.push(["buy", token]);

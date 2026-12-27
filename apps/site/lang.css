@@ -40,6 +40,10 @@
 [lang]:lang(vi) {
   --display: "Site VI Display", "Anton", "Arial Narrow", sans-serif;
 }
+/* A skill tab's key keeps its marks ("Thường") clear of the icon above. */
+.mv:lang(vi) {
+  row-gap: 9px;
+}
 
 /* Chinese, Japanese and Korean: Anton and Archivo have no CJK letters, so
    the phone's own fonts draw them, the language's own (lang picks Japanese
@@ -115,4 +119,24 @@
 :root:lang(zh) .hero h1 {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+/* A move's name that wraps (site.css): a character fills nearly its em. */
+:root:is(:lang(ja), :lang(ko), :lang(zh)) .move-name {
+  line-height: 1.15;
+}
+/* A Japanese name never starts a line with ー or a small kana. */
+:root:lang(ja) .move-name {
+  line-break: strict;
+}
+/* On a phone in landscape the Japanese title fits on two lines at this
+   size: at the other languages' it took a third, and the strip of news
+   under it ran into the gallery's buttons. */
+@media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
+  :root:lang(ja) .hero h1 {
+    font-size: clamp(1.7rem, 4.6vw, 2.8rem);
+  }
+  /* Eight characters (カワセミ巻き戻し) on one line of the move's panel. */
+  :root:lang(ja) .move-name {
+    font-size: 1.25rem;
+  }
 }

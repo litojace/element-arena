@@ -1,6 +1,6 @@
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
-import { drawKeeperDust } from "./story/keeper-dust-fx";
+import { drawKeeperPhase } from "./story/keepers/keeper-drawings";
 import { drawLumiwickAttacks } from "./lumiwick-attack-fx";
 import { drawTidelotlAttacks } from "./tidelotl-attack-fx";
 import {
@@ -474,9 +474,9 @@ export function drawBossBattleEffects(
   if (!g.scene?.sys?.isActive?.()) return;
   const r = state.raid;
   if (!r) return;
-  // A story Keeper's phase: its dust, a still frame under Reduce motion.
+  // A story Keeper's phase: its own drawing, still under Reduce motion.
   if (r.story)
-    space(g, (fx) => drawKeeperDust(fx, state, clock, lowGraphics(), reduced));
+    space(g, (fx) => drawKeeperPhase(fx, state, clock, lowGraphics(), reduced));
   if (reduced) return;
   for (const [index, boss] of state.players
     .filter((p) => p.raidBoss)

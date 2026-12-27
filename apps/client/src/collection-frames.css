@@ -1,7 +1,7 @@
 /* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
    Steamworks, Borealis; the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; and the
-   Founder pack's).
+   Cyber Mecha or Arcade skin; the Weekend Cup's, for its winner; the
+   Founder pack's; and Story mode's Stonewool frame).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -20,7 +20,15 @@
   [data-cosmetic="laurel-frame"],
   [data-cosmetic="crown-frame"],
   [data-cosmetic="weekend-cup-frame"],
-  [data-cosmetic="founder-frame"]
+  [data-cosmetic="founder-frame"],
+  [data-cosmetic="stonewool-frame"],
+  [data-cosmetic="pearlwater-frame"],
+  [data-cosmetic="inkwell-frame"],
+  [data-cosmetic="dozy-heights-frame"],
+  [data-cosmetic="promenade-frame"],
+  [data-cosmetic="candlewax-frame"],
+  [data-cosmetic="coilworks-frame"],
+  [data-cosmetic="besties-frame"]
 ) {
   box-shadow: none;
 }
@@ -38,7 +46,15 @@
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="pearlwater-frame"],
+    [data-cosmetic="inkwell-frame"],
+    [data-cosmetic="dozy-heights-frame"],
+    [data-cosmetic="promenade-frame"],
+    [data-cosmetic="candlewax-frame"],
+    [data-cosmetic="coilworks-frame"],
+    [data-cosmetic="besties-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -61,7 +77,15 @@
     [data-cosmetic="laurel-frame"],
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
-    [data-cosmetic="founder-frame"]
+    [data-cosmetic="founder-frame"],
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="pearlwater-frame"],
+    [data-cosmetic="inkwell-frame"],
+    [data-cosmetic="dozy-heights-frame"],
+    [data-cosmetic="promenade-frame"],
+    [data-cosmetic="candlewax-frame"],
+    [data-cosmetic="coilworks-frame"],
+    [data-cosmetic="besties-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -315,6 +339,147 @@
   );
 }
 
+/* Stonewool (Story mode, chapter 1's 12-star chest, never sold;
+   docs/story-rewards.md): fitted stones in Cragmuff's colour, rolls of
+   wool over them and amber crystals set in the band; a woolly boulder
+   holding amber on top. Still, like every frame. Epic: its rarity edge is
+   the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::before {
+  background-image: url("./frames/collection-stonewool-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-stonewool-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
+  --frame-glow: #ffb43aaa;
+}
+
+/* Pearlwater (chapter 2, Tidelotl's): the tea house on the dock, its
+   striped awning over the top, the rowboat resting on its roof. */
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::before {
+  background-image: url("./frames/collection-pearlwater-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 132%;
+  height: 64%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-pearlwater-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="pearlwater-frame"] {
+  --frame-glow: #f0a08aaa;
+}
+
+/* Inkwell (chapter 3, Inkpurr's): black lacquer and gold, a crescent
+   tail along the foot, a copy peeking over the top; a paper lantern lit
+   at the corner. */
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"]::before {
+  background-image: url("./frames/collection-inkwell-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"]::after {
+  top: -9%;
+  left: 92%;
+  width: 31%;
+  height: 31%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-inkwell-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="inkwell-frame"] {
+  --frame-glow: #9c7bffaa;
+}
+
+/* Dozy Heights (chapter 4, Snoozaku's): dusk cloud and eight nightcap
+   stars; a gilded crescent asleep on top. */
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"]::before {
+  background-image: url("./frames/collection-dozy-heights-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-dozy-heights-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="dozy-heights-frame"] {
+  --frame-glow: #c9a3ffaa;
+}
+
+/* Promenade (chapter 5, Prismell's): marble edged in gold, bulbs set in
+   it; Prismell out for a stroll on top, in sunglasses. */
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"]::before {
+  background-image: url("./frames/collection-promenade-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 64%;
+  height: 34%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-promenade-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="promenade-frame"] {
+  --frame-glow: #c6a5ffaa;
+}
+
+/* Candlewax (chapter 6, Lumiwick's): black basalt split by embers, wax
+   run down it and hanging past the rim; a small leaning flame on top. */
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"]::before {
+  background-image: url("./frames/collection-candlewax-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"]::after {
+  top: -29%;
+  left: 50%;
+  width: 40%;
+  height: 34.7%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-candlewax-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="candlewax-frame"] {
+  --frame-glow: #ff8a4faa;
+}
+
+/* Coilworks (chapter 7, the Storm Twins'): a loop of track with the red
+   tram on it, a blue and a yellow street lamp each side. */
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::before {
+  background-image: url("./frames/collection-coilworks-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"]::after {
+  top: -30%;
+  left: 50%;
+  width: 56%;
+  height: 30%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-coilworks-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="coilworks-frame"] {
+  --frame-glow: #ffc75aaa;
+}
+
+/* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
+   woven friendship bracelet with gold beads, two charms cheek to cheek on
+   top. Still, like every frame. Epic: its rarity edge is the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::before {
+  background-image: url("./frames/collection-besties-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::after {
+  top: -32%;
+  left: 50%;
+  width: 50%;
+  height: 43.3%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-besties-crest.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"] {
+  --frame-glow: #5eead4aa;
+}
+
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
    Their frames, and the small pictures of their other pieces, live here
    rather than in style.css. */
@@ -437,6 +602,36 @@
     0 0 0 3px #14305a,
     0 0 0 4px #4dffb8,
     0 0 10px 3px #b48cff66;
+}
+
+/* Colours restyle the portrait (in play, the rig recolours the textures). */
+.raid-cosmetic-preview[data-cosmetic="seaside-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="seaside-colours"]
+  > svg {
+  filter: sepia(0.75) hue-rotate(-22deg) saturate(1.9) brightness(1.06);
+}
+.raid-cosmetic-preview[data-cosmetic="steamworks-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="steamworks-colours"]
+  > svg {
+  filter: sepia(0.95) saturate(1.7) brightness(0.92);
+}
+.raid-cosmetic-preview[data-cosmetic="borealis-colours"] > svg,
+:is(
+    .raid-party-avatar,
+    .raid-score-avatar,
+    .player-avatar
+  )[data-raid-cosmetic~="borealis-colours"]
+  > svg {
+  filter: grayscale(0.3) sepia(0.6) hue-rotate(105deg) saturate(2)
+    brightness(0.9);
 }
 
 /* Auras: a ring under the portrait in the set's style. */

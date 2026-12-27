@@ -131,7 +131,7 @@ export function lilyPad(r: number, bloom: boolean) {
         // Its shadow on the water.
         g.fillStyle = "rgba(10,50,60,.3)";
         g.beginPath();
-        g.ellipse(3, 3, r, r * 0.6, 0, 0, 7);
+        g.ellipse(0, 2, r, r * 0.6, 0, 0, 7);
         g.fill();
         const pad = (k: number, a0: number) => {
           g.beginPath();

@@ -1,8 +1,17 @@
 # The Founder pack
 
-A real-money supporter pack (owner, 15 Dec 2026). **It is off until the owner
-turns it on**: nothing is sold, and no player sees it, until the steps below
-are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
+A real-money supporter pack (owner, 15 Dec 2026). **On sale in the
+iPhone and iPad app since version 1.1** (24 Dec 2026): Apple approved the pack
+and the version together that day, and `FOUNDER_PACK_ENABLED` is `on` on
+Render since 1:31 AM PT. The website, the browser game and the
+Android app sell none.
+
+**Not sold in the 27 EU countries** since 25 Dec 2026 (PT): the owner took
+them off the pack's Availability in App Store Connect ("148 of 175 countries
+or regions selected"; trader status:
+[app-store-listing.md](app-store-listing.md), section 4b). The app stays in
+the EU stores. Apple gives the game no price for the pack there, so the Shop
+shows no Founder card, only Restore Purchases (`founder-card.ts`).
 
 | What         | Value                                                                  |
 | ------------ | ---------------------------------------------------------------------- |
@@ -10,7 +19,7 @@ are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
 | Type         | Non-consumable, once per account                                       |
 | Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
 | Contents     | 6,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
-| Where to buy | The iPhone app and the Android app. The website and the PWA sell none. |
+| Where to buy | The iPhone and iPad app. The Android app, the website and the PWA: no. |
 
 The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
 (`FOUNDER_PACK`); the migration, the server and the Shop read them from
@@ -19,13 +28,7 @@ there. The frame, aura and title art belong to the Founder cosmetics design
 `founder-frame`, `founder-aura` and the title `Founder` are agreed with that
 session (15 Dec); the owner picked frame A and aura A ("Keystone") and the
 title name "Founder". Each piece in the card opens the item preview
-(`apps/client/src/iap/founder-preview.ts`): the title now, the frame and aura
-once that PR registers their art in `REWARD_ITEMS`.
-
-> **Do not turn it on until the Founder design PR merges.** The frame and
-> aura have no art until then (the card lists them with placeholder icons,
-> and their previews are off), and the title's colour is set by that PR's
-> migration. Agreed with the LEAD, 15 Dec.
+(`apps/client/src/iap/founder-preview.ts`).
 
 ## How it works
 
@@ -39,6 +42,19 @@ once that PR registers their art in `REWARD_ITEMS`.
    [founder/card-redesign/](founder/card-redesign/). Guests see why they must save
    their account first (a guest login can't be recovered, so a purchase on
    it could be lost).
+   **While the store gives no price** (the product isn't approved yet, no
+   network) nothing can be sold, so there is no card: only a quiet
+   **Restore Purchases** row at the foot of the tab. The app asks the store
+   again each time the Shop opens and every 20 seconds while it is open, and
+   the card comes by itself with the price (`founderOffer`,
+   `watchFounderPrice` in `iap/founder-purchase.ts`). An owner sees "Yours!"
+   either way.
+   **App Store version 1.0** shows a dead "Price unavailable" button instead,
+   so the server never tells it the pack is on sale: an app that hides the
+   card without a price says so when it asks (`FOUNDER_STATUS_PATH`,
+   `GET /api/founder?unpriced=hidden`), 1.0 asks the bare path and gets
+   `enabled: false`. Its players see the pack once they update. The app and
+   the server must both have this: build 1.1 from a commit that contains it.
 2. **Buy** asks the server for the player's purchase token (a random UUID
    in `arena_iap_accounts`) and passes it to the store: Apple's
    `appAccountToken`, Google's `obfuscatedAccountId`. The store's receipt
@@ -54,6 +70,17 @@ once that PR registers their art in `REWARD_ITEMS`.
    `results/reward-pack.ts`). Equip all wears the frame and the aura
    (`/api/raids/equip`) and the title (`/api/account/title`). A restore or
    a resend the server had already counted shows none.
+   **The store may tell the server first.** Apple's notification and the
+   app's own receipt race, and the notification often wins (the first real
+   purchase, 24 Dec: by 1.6 s). So to the app `duplicate: false` means "new
+   to you", not "granted by this request": the server answers it once per
+   purchase, to its buyer, however the pack was granted
+   (`arena_iap_purchases.told_at`, `arena_iap_founder_tell`, migration
+   `20261224210000_founder_told.sql`). It is kept in the database, so an Ask
+   to Buy approved hours later and a redeploy work too. The grant itself is
+   unchanged. Purchases from before that migration count as told. The
+   `arena-iap` log line has both: `duplicate`, what the grant did, and
+   `firstTold`, what the app heard.
 4. **Once per account and once per transaction**: a resent receipt or a
    restore never pays twice, and a second purchase for an account that
    already owns the pack is recorded but grants nothing.
@@ -97,7 +124,8 @@ card), `supabase/migrations/20261215120000_founder_pack.sql` and
 player). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
 `tests/integration/founder-routes.test.ts` (the routes),
-`tests/unit/founder-pack.test.ts`, `tests/visual/founder-pack.spec.ts`.
+`tests/unit/founder-pack.test.ts`, `tests/unit/founder-price.test.ts`
+(no price, one that comes later), `tests/visual/founder-pack.spec.ts`.
 
 ## What the owner must do
 
@@ -106,19 +134,23 @@ outside the repo. Nothing here was done by a session.
 
 ### Apple (App Store Connect)
 
-1. **Paid Apps Agreement**: Business › Agreements, signed by the Account
+1. ✅ **Paid Apps Agreement** (Active, as the owner reported on 21 Dec 2026):
+   Business › Agreements, signed by the Account
    Holder, with **tax forms** and a **bank account**. Without it no In-App
    Purchase can be created or tested.
 2. **Small Business Program**: apply at
    https://developer.apple.com/app-store/small-business-program/ for the 15%
    commission (instead of 30%). It applies from the fiscal month after
    approval, so apply **before** the pack goes on sale.
+   The owner says they have enrolled (24 Dec 2026); whether Apple has approved
+   it is not known.
 3. **Create the product**: your app › Monetization › In-App Purchases › (+):
    - Type: **Non-Consumable**;
    - Reference Name: `Founder Pack`;
    - Product ID: `com.litojace.elementarena.founder` (it can never be
      changed or reused, even after deletion);
-   - Price: **$9.99** (USD), availability as the app's;
+   - Price: **$9.99** (USD), availability as the app's, less the 27 EU
+     countries (above);
    - Display Name and Description: the store text below, once approved;
    - **Review screenshot**: the Shop's Founder card in the app, at an iPhone
      screenshot size: `docs/founder/iap-review/founder-iap-2868x1320.png`
@@ -128,9 +160,35 @@ outside the repo. Nothing here was done by a session.
      (the pack on in the visual harness only, the price faked).
    - Review notes: where the card is (Lobby › Shop › Today) and a demo
      account that is signed in (not a guest).
-4. **Submit it with an app version**: the first In-App Purchase goes to
-   review together with a new build (Distribution › the version ›
-   In-App Purchases).
+4. **Submit it with a new app version (1.1).** Apple: the first
+   non-consumable "must be submitted with a new app version". Until it is
+   approved its status is **Prepare for Submission** ("created, but you
+   haven't yet submitted it for review") and the App Store gives players no
+   price. Someone with the Account Holder, Admin or App Manager role:
+   1. Apps › TussleTails. Prepare version 1.1 and choose its build.
+   2. In the sidebar under **Monetization**, click **In-App Purchases**,
+      then **Founder Pack**.
+   3. Click **Add for Review**. If asked, click **Create New Submission** or
+      pick the draft that already holds version 1.1.
+   4. Select the platform (**iOS**) and the app version (**1.1**) to
+      include. The pack and the version must be in the **same draft
+      submission**.
+   5. Set `FOUNDER_PACK_ENABLED=on` on Render, or the reviewer finds no card.
+      The owner turned it off on 21 Dec 2026 until this moment. Leave it on
+      while Apple reviews.
+   6. In the submission, check that both are listed, then click **Submit for
+      Review**. The statuses go from Prepare for Submission to **Ready for
+      Review** (added, not sent yet), then **Waiting for Review**.
+
+   If Add for Review isn't offered, fill in the product's missing details
+   first. If Apple accepts the pack but rejects the version, the pack stays
+   **Accepted**, not Approved, until the whole submission passes.
+   The reviewer's notes: app-store-listing.md, section 3b.
+   Button and status names read on 22 Dec 2026 in Apple's help pages "Submit
+   an In-App Purchase" and "In-App Purchase statuses"
+   (developer.apple.com/help/app-store-connect); not tried in App Store
+   Connect.
+
 5. **App Store Server Notifications V2**: App Information › App Store
    Server Notifications, Version 2, both Production and Sandbox URLs:
    `https://<the game server's Render address>/api/founder/apple/notifications`.
@@ -189,13 +247,17 @@ be made (`npx cap add android`) before any of this is used.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | the service account's JSON key (or base64 of it) |
 | `SUPABASE_SERVICE_ROLE_KEY`   | already set                                      |
 
-Turn `FOUNDER_PACK_ENABLED` on **last**: after the Founder design PR has
-merged, and once a sandbox purchase has gone through end to end. Receipts are honoured while it is off (a player who
-paid always gets the pack), so it can be turned off again at any time.
+`FOUNDER_PACK_ENABLED` is the owner's to switch. Keep it on while Apple reviews
+a version, or the reviewer finds no card. Off hides the pack at once; receipts
+are still honoured (a player who paid always gets the pack).
 
-## Before turning it on
+## Checks before it went on sale
 
-Check each of these, in order, and write down who checked and when:
+A tick has a record behind it. An open box means that no session has one, not
+that the check failed: on 24 Dec 2026, about 2:10 AM PT, the owner tried 1.0
+and 1.1 with the pack on and said that everything works, without going item by
+item. They said the same of 1.1 from the App Store that day, about 12:45 PM PT,
+again without naming items.
 
 - [ ] **The founder objects exist in production.** The migration was
       applied by Render's deploy itself (`preDeployCommand` in
@@ -224,12 +286,10 @@ Check each of these, in order, and write down who checked and when:
       any is missing, don't turn the pack on: the fix goes through a new
       migration in a PR, never by hand on production.
 
-- [ ] The Founder design PR (#1342) has merged: the frame and aura art,
+- [x] The Founder design PR (#1342) has merged: the frame and aura art,
       and the title's colour.
 - [ ] Every step in "What the owner must do" above is done.
 - [ ] The sandbox checklist below passes end to end.
-
-Then set `FOUNDER_PACK_ENABLED=on` on Render.
 
 ## Store text (draft, English, for the owner to approve)
 
@@ -243,14 +303,27 @@ before it is entered.
 - **Google description**: `Back TussleTails early: 6,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
-## Testing checklist (sandbox, before turning it on)
+**The first real purchase went through** on 24 Dec 2026, 12:52 PM PT, in 1.1
+from the App Store. The server's log has `arena-iap`, step `grant`,
+environment `Production`, twice: first from Apple's notification
+(`duplicate: false`, the grant), then two seconds later the app's own receipt
+(`duplicate: true`, the expected second copy, which grants nothing). So both
+ways in work with real receipts, and `APPLE_APP_APPLE_ID` is right.
+
+It also showed a fault: with the notification first, the buyer got everything
+but no thank-you. The server mends it since 24 Dec, 4:46 PM PT (#1687; "The
+store may tell the server first", above). A real purchase since then is not
+checked: its log line from the app should say `firstTold: true`.
+
+## Testing checklist (sandbox)
 
 - [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
-- [ ] Buy again with the same Apple ID while signed in to another game
+- [x] Buy again with the same Apple ID while signed in to another game
       account: no coins, a 409, the card says the pack belongs to another
-      game account, and the `arena-iap` log line has `"otherAccount":true`.
+      game account, and the `arena-iap` log line has `"otherAccount":true`
+      (the server's log, 24 Dec 2026, 1:43 AM PT).
 - [ ] **To buy the pack again in the sandbox**, a store account that
       already owns it gets the old purchase back, with no new purchase.
       Use a new sandbox tester, or clear the tester's purchase history in
@@ -275,11 +348,8 @@ Founder frame, the Founder aura and the Founder title. One per account.`
 
 ## Not checked (chưa kiểm)
 
-- The plugin `@capgo/native-purchases` 8.11.2 on a real iPhone or Android
-  device; the iOS build with it (`CapApp-SPM/Package.swift` was updated by
-  `npx cap update ios`, not built in Xcode here).
+- A refund of a real purchase.
+- The plugin `@capgo/native-purchases` 8.11.2 on a real Android device.
 - Google's purchases.products.get / acknowledge / voidedpurchases calls
   against the real API (tested only against a stand-in).
-- Apple's real signed payloads (tested with a forged one being refused, and
-  with stand-ins for the rest).
 - Google Play's fee-tier menu names.
