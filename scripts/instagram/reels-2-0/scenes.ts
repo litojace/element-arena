@@ -44,7 +44,6 @@ export const SCENES: Record<string, Scene> = {
     opens: { steps: 1, fire: 0 },
     lands: { ability: "full-moon", from: 0.35, to: 0.8 },
     camera: { closest: 390, widest: 510 },
-    ultNames: true,
   },
   // Its last shot: three friends, every one easy to tell, and an octopus calls
   // up its kraken round them. Easy bots: four, or Hard ones, are a white heap.
@@ -77,7 +76,6 @@ export const SCENES: Record<string, Scene> = {
     ],
     lands: { ability: "kraken-grasp", from: 0.2, to: 0.7 },
     camera: { closest: 420, widest: 600 },
-    ultNames: false,
   },
   ...RAID_SCENES,
   ...RAID_FIGHTS,

@@ -39,7 +39,6 @@ const COVER: Scene = {
   roam: 0,
   opens: { steps: 60, fire: 60 },
   camera: { closest: 600, widest: 600, over: [1230, 360] },
-  ultNames: false,
 };
 
 export const RAID_SCENES: Record<string, Scene> = { "raid-cover": COVER };

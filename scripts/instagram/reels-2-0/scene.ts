@@ -57,6 +57,4 @@ export type Scene = {
     /** Or it goes from place to place (camera.ts). */
     path?: Look[];
   };
-  /** Whether ultimates' names show: only where they stand clear of every face. */
-  ultNames: boolean;
 };

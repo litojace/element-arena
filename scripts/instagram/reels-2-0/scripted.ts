@@ -74,7 +74,6 @@ export function scripted(fight: Fight): Scene {
       closest: Math.min(...high),
       path,
     },
-    ultNames: false,
   };
 }
 
