@@ -167,6 +167,10 @@ product.
 by default and apart from the Founder pack's. Purchases already paid for are
 credited while it is off.
 
+The day itself, in order: [coin-packs-launch-day.md](coin-packs-launch-day.md).
+The products in App Store Connect:
+[coin-packs-owner-steps.md](coin-packs-owner-steps.md).
+
 ### The screen
 
 A tab of their own in the Shop, **Coins**, the last one (owner, 25 Dec 2026),
