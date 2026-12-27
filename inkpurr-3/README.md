@@ -21,7 +21,8 @@ Changed since `inkpurr-2`, the end only:
 - Nothing is held or blown up: every frame is drawn from that camera. The game's own time runs at about a
   sixteenth from 13.1 s, as the sleeping face melts away after a sixth of a second at full speed. Petals and
   sparkles drift slowly.
-- Cover, story, caption and YouTube text are the same files.
+- The caption's first line is "Four of these cats are fake. Can you spot the real one? 🐾". Cover, story and
+  YouTube text are the same files.
 
 The new end was read frame by frame from 12.0 s. Before 12.9 s it is `inkpurr-2`'s picture, filmed again and
 compared frame by frame (never under 35.9 dB, which is the video coding). All frames: `30s-*.jpg`. Nobody has
