@@ -8,11 +8,13 @@ import { coldOpenFilm } from "./cold-open-stage";
 import { EPISODE_1 } from "./episode";
 import { firstKnockFilm } from "./first-knock-stage";
 import { STAMPED } from "./name-card";
-import { nightAndNineFilm } from "./night-and-nine-stage";
+import { nineFilm } from "./nine-stage";
 import { onTheRoadFilm } from "./on-the-road-stage";
 import { peekingFilm } from "./peeking-stage";
+import { secondStepFilm } from "./second-step-stage";
 import { slothTimeFilm } from "./sloth-time-stage";
 import { slowDayFilm } from "./slow-day-stage";
+import { theEyeFilm } from "./the-eye-stage";
 
 const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-cold-open": coldOpenFilm,
@@ -28,7 +30,9 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-peeking": peekingFilm,
   "ep1-on-the-road": onTheRoadFilm,
   "ep1-sloth-time": slothTimeFilm,
-  "ep1-night-and-nine": nightAndNineFilm,
+  "ep1-second-step": secondStepFilm,
+  "ep1-nine": nineFilm,
+  "ep1-the-eye": theEyeFilm,
 };
 function sceneFilm(script: SceneScript): SceneFilm {
   const film = FILMS[script.name];

@@ -64,13 +64,14 @@ export async function paintSprig() {
       p: Placed,
       view: SprigView,
       shown: number,
+      quiver = 0,
     ) {
       const at = where(studio, p, view),
         s = studio.sizeOf(p);
       c.save();
       c.globalAlpha = 1;
       c.translate(at.x, at.y);
-      c.rotate(at.turn + 0.04 * Math.sin(t * 1.7));
+      c.rotate(at.turn + 0.04 * Math.sin(t * 1.7) + quiver);
       c.scale(shown / UNIT, shown / UNIT);
       c.scale(s, s);
       put(c, picture);

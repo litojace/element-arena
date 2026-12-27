@@ -1,6 +1,5 @@
 /** Where everyone stands in the first knock, and what they do. */
 import type { CharacterId } from "@arena/shared";
-import type { Part } from "../../../../apps/client/src/animation/assets";
 import type { Placed, SceneFilm } from "../../engine/stage";
 import { bump, ease, jolt, mix } from "../../engine/time";
 import { RAFTER, TABLE } from "../../props/furniture";
@@ -8,6 +7,7 @@ import type { Reach } from "../../props/reach";
 import { openTreehouse, tallAt } from "../../places/treehouse";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
 import { BEATS } from "./first-knock";
+import { ARMLESS, LEFT_AWAY, OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 
@@ -67,12 +67,6 @@ function placedAt(t: number): Placed[] {
   ];
 }
 
-/** All of Voltkit but its arms, and of Mossloth but the far one. */
-const ARMLESS: readonly Part[] = [
-  ...(["body", "head", "eyes", "ears", "earFar", "flame"] as const),
-  ...(["hat", "tail", "wings", "legL", "legR"] as const),
-];
-const ONE_ARMED: readonly Part[] = [...ARMLESS, "armR"];
 function voltkit(t: number, speaks: Speaks): Acting {
   const hanging = t >= BEATS.hidden;
   const waits = ease(t, 8.6, 9.5) * (t < BEATS.knock ? 1 : 0);
@@ -172,7 +166,7 @@ function pyranda(t: number, speaks: Speaks): Acting {
     facing: wound ? "down" : "left",
     mouth:
       speaks(t, "pyranda") ?? (smiles ? "forced" : fears > 0.5 ? "eek" : "own"),
-    only: wound ? ["earFar", "legL", "legR"] : undefined,
+    only: wound ? OUT_OF_THE_BALL : undefined,
     act(s) {
       const p = s.p;
       if (wound) {
@@ -211,7 +205,7 @@ function mossloth(t: number, speaks: Speaks): Acting {
     facing: "right",
     mouth: speaks(t, "mossloth") ?? "own",
     // (The far arm is out on the lid: rappingArm.)
-    only: rappingArm(t).length ? ONE_ARMED : undefined,
+    only: rappingArm(t).length ? LEFT_AWAY : undefined,
     act(s) {
       alive(s, t, 1.35, 1.1);
       const p = s.p;

@@ -4,6 +4,8 @@ import { rng } from "../../../apps/client/src/lobby-dens/kit";
 import { FRAME } from "../engine/camera";
 import { newCanvas } from "../engine/paint";
 
+/** How far a bough leans just now, radians, each by its own seed. */
+export type Lean = (seed: number) => number;
 const BARK = "#241a1c",
   NEEDLE = "#16241f";
 
@@ -38,11 +40,27 @@ function needles(
   c.stroke();
   c.restore();
 }
-/** Both sides' boughs: they slide in from the edges as the camera backs. */
+/** Boughs that hang into the picture from a trunk: height, length, lean. */
+const BOUGHS = [
+  [640, 130, 0.6],
+  [1010, 90, 0.7],
+  [1640, 220, 0.3],
+  [1780, 330, 0.16],
+] as const;
+const SOFT = "blur(5px)";
+const PAD = 90;
+function paintBough(long: number, r: () => number) {
+  const { canvas, c } = newCanvas(long + PAD * 2, PAD * 2);
+  c.filter = SOFT;
+  needles(c, PAD, PAD, long, 0, r);
+  return canvas;
+}
+/** Both sides' trunks and boughs: they slide in from the edges as the camera
+ *  backs, `k` of the way, and every bough leans as `lean` says. */
 export function paintNearPines() {
-  const { canvas, c } = newCanvas(520, FRAME.height);
+  const { canvas: trunk, c } = newCanvas(520, FRAME.height);
   const r = rng(71);
-  c.filter = "blur(5px)";
+  c.filter = SOFT;
   c.fillStyle = BARK;
   c.beginPath();
   c.moveTo(0, 0);
@@ -51,24 +69,37 @@ export function paintNearPines() {
   c.lineTo(0, FRAME.height);
   c.closePath();
   c.fill();
-  for (const [y, long, turn] of [
-    [560, 190, 0.5],
-    [1600, 280, 0.3],
-    [1780, 330, 0.16],
-  ])
-    needles(c, 90, y, long, turn, r);
-  return (c: CanvasRenderingContext2D, k: number) => {
+  const boughs = BOUGHS.map(([, long]) => paintBough(long, r));
+  const side = (
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    lean: Lean,
+  ) => {
+    c.save();
+    c.translate(x, y);
+    c.drawImage(trunk, 0, 0);
+    BOUGHS.forEach(([foot, , turn], i) => {
+      c.save();
+      c.translate(90, foot);
+      c.rotate(turn + lean(i + y));
+      c.drawImage(boughs[i], -PAD, -PAD);
+      c.restore();
+    });
+    c.restore();
+  };
+  return (c: CanvasRenderingContext2D, k: number, lean: Lean) => {
     const out = (1 - k) * 420;
-    c.drawImage(canvas, -210 - out, 0);
+    side(c, -52 - out, 0, lean);
     c.save();
     c.translate(FRAME.width, 0);
     c.scale(-1, 1);
-    c.drawImage(canvas, -230 - out, 40);
+    side(c, -62 - out, 0, (seed) => lean(seed + 9));
     c.restore();
   };
 }
 /** The branch across the top: it comes down into the picture. */
-export function drawBranch(c: CanvasRenderingContext2D, k: number) {
+export function drawBranch(c: CanvasRenderingContext2D, k: number, lean: Lean) {
   const r = rng(5);
   c.save();
   c.translate(0, -620 * (1 - k));
@@ -107,6 +138,6 @@ export function drawBranch(c: CanvasRenderingContext2D, k: number) {
     [330, 292, 150, 1.9],
     [90, 330, 150, 2.9],
   ])
-    needles(c, x, y, long, turn, r);
+    needles(c, x, y, long, turn + lean(x), r);
   c.restore();
 }

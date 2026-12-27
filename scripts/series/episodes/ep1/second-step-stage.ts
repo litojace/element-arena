@@ -1,0 +1,217 @@
+/** The walk that is one step long, and the night on the same spot. */
+import { alive, asleep, blinks } from "../../engine/acting";
+import type { Light, Rgb } from "../../engine/light";
+import { ARMLESS, OUT_OF_THE_BALL } from "../../engine/parts-shown";
+import { FRAME } from "../../engine/camera";
+import { playedBy, type Acting } from "../../engine/played-by";
+import type { SceneScript } from "../../engine/scene";
+import type { Placed, SceneFilm } from "../../engine/stage";
+import { bump, ease, mix } from "../../engine/time";
+import { openWoods } from "../../places/woods";
+import { tallAt } from "../../places/woods-ground";
+import type { Reach } from "../../props/reach";
+import { emberOf } from "../../props/tail-ball";
+import { stumpBy } from "./road-things";
+import { STEP } from "./second-step";
+import { CAMP, MOSSLOTH_AT, ROAD_Y } from "./the-road";
+
+const isNight = (t: number) => t >= STEP.night;
+/** The step all three take together, at the pace of the slowest. */
+const stepped = (t: number) => ease(t, STEP.lifts, STEP.night - 0.1);
+const lifted = (t: number) =>
+  ease(t, STEP.lifts, STEP.lifts + 0.5) *
+  (1 - ease(t, STEP.night - 0.65, STEP.night - 0.15));
+const walkerX = (at: number, t: number) => at - 22 * (1 - stepped(t));
+
+/** Wound up in its tail: the only light there is. */
+const BALL: Placed = {
+  id: "pyranda",
+  ...CAMP.pyranda,
+  tall: tallAt(CAMP.pyranda.y),
+  wound: true,
+  shadow: true,
+  holds: {
+    ...{ what: "chestnuts", x: 0, y: 0, under: [] },
+    rests: { x: CAMP.bag.x, y: CAMP.bag.y - 20 },
+  },
+};
+const placedAt = (t: number): Placed[] => [
+  {
+    id: "mossloth",
+    x: mix(MOSSLOTH_AT.then, MOSSLOTH_AT.second, stepped(t)),
+    y: ROAD_Y,
+    tall: tallAt(ROAD_Y),
+    shadow: true,
+  },
+  {
+    id: "voltkit",
+    x: walkerX(CAMP.voltkit.x, t),
+    y: CAMP.voltkit.y,
+    tall: tallAt(CAMP.voltkit.y),
+    shadow: true,
+  },
+  isNight(t)
+    ? BALL
+    : {
+        id: "pyranda",
+        // A little ahead: there is a box to carry behind it.
+        x: walkerX(CAMP.pyranda.x + 18, t),
+        y: CAMP.pyranda.y,
+        tall: tallAt(CAMP.pyranda.y),
+        shadow: true,
+        holds: {
+          ...{ what: "chestnuts", x: 9, y: 6, turn: 0.08 },
+          squeezed: 0.05,
+          under: ["armR"],
+        },
+      },
+];
+
+const shudders = (t: number) =>
+  bump(t, STEP.shudders, STEP.shudders + 0.8) * Math.sin(t * 27);
+/** Carried in both arms, well away from any root; at night, on the road. */
+function boxAt(t: number) {
+  const still = { hop: 0, tip: 0, lid: 0 };
+  if (isNight(t)) return { ...still, ...CAMP.box };
+  const { x, y } = carrier(t);
+  return { ...still, x: x + 52, y: y - 10, depth: y + 1, tip: -0.03 };
+}
+const carrier = (t: number) => ({
+  x: walkerX(CAMP.voltkit.x, t) + 1.4 * shudders(t),
+  y: CAMP.voltkit.y - 1.2 * lifted(t),
+});
+function reachesAt(t: number): (Reach & { depth: number })[] {
+  if (isNight(t)) return [];
+  const { x, y } = carrier(t);
+  return [
+    {
+      who: "voltkit",
+      arm: {
+        from: { x: x + 4, y: y - 60 },
+        bend: { x: x - 8, y: y - 26 },
+        to: { x: x + 22, y: y - 16 },
+      },
+      turn: 1.45,
+      size: 1.15,
+      depth: y + 2,
+    },
+  ];
+}
+
+function voltkit(t: number): Acting {
+  if (isNight(t))
+    return {
+      facing: "right",
+      mouth: "small",
+      act: (s) => asleep(s, "voltkit", t, 1.3),
+    };
+  return {
+    facing: "right",
+    mouth: "own",
+    only: ARMLESS,
+    act(s) {
+      alive(s, t, 2.2, 0.8);
+      // The box; then what lies ahead; then no, thank you.
+      const down = ease(t, STEP.looksDown, STEP.looksDown + 0.3);
+      const ahead = ease(t, STEP.looksAhead, STEP.looksAhead + 0.25);
+      s.p.head.rotation += 0.13 * down - 0.05 * ahead + 0.09 * shudders(t);
+      s.p.ears.rotation += 0.12 * ahead + 0.1 * shudders(t);
+      s.p.tail.rotation = 0.35 * ahead + 0.12 * shudders(t);
+      s.move(1.2 * shudders(t), 0);
+      s.p.legR.rotation = -0.4 * lifted(t);
+      s.p.legR.y -= 2 * lifted(t);
+      s.shut(Math.max(blinks(t, [0.8, 3.1]), 0.9 * bump(t, 1.7, 2.3)));
+    },
+  };
+}
+function pyranda(t: number): Acting {
+  if (isNight(t))
+    return {
+      facing: "down",
+      mouth: "own",
+      only: OUT_OF_THE_BALL,
+      act(s) {
+        s.p.head.y = 2 + Math.sin(t * 1.5) * 0.8;
+        s.p.ears.rotation = 0.1 + Math.sin(t * 1.5) * 0.02;
+      },
+    };
+  return {
+    facing: "right",
+    mouth: "own",
+    act(s) {
+      alive(s, t, 2.7, 0.9);
+      s.p.armR.rotation = -0.7;
+      s.p.armL.rotation = -0.6;
+      s.p.tail.rotation = 0.1 + 0.1 * Math.sin(t * 2.4);
+      s.p.legR.rotation = -0.4 * lifted(t);
+      s.p.legR.y -= 2 * lifted(t);
+      s.shut(blinks(t, [1.3, 2.9]));
+    },
+  };
+}
+const mossloth = (t: number): Acting => ({
+  facing: "right",
+  mouth: "own",
+  act(s) {
+    if (isNight(t)) return asleep(s, "mossloth", t, 0.9);
+    alive(s, t, 1.3, 1.1);
+    // The second one today.
+    const lifts = lifted(t);
+    s.p.legR.rotation -= 0.62 * lifts;
+    s.p.legR.y -= 3 * lifts;
+    s.p.legL.rotation += 0.2 * lifts;
+    s.p.armR.rotation -= 0.24 * lifts;
+    s.spin(0.05 * lifts);
+    s.shut(blinks(t, [0.9], 0.42));
+  },
+});
+
+const DUSK: Rgb = [0.96, 0.7, 0.6],
+  NIGHT: Rgb = [0.15, 0.18, 0.36];
+
+export const secondStepFilm = (script: SceneScript): SceneFilm => ({
+  script,
+  async open(studio) {
+    const { c } = studio;
+    const stump = await stumpBy(c);
+    const fireAt = (t: number): Light => ({
+      ...emberOf(studio, BALL),
+      reach: 330,
+      flat: 0.85,
+      color: [1, 0.7, 0.38],
+      power:
+        mix(0.95, 0.5, ease(t, STEP.dims, STEP.black)) *
+        (0.97 + 0.03 * Math.sin(t * 5.1)),
+    });
+    return openWoods(studio, script, {
+      boxNumber: () => 10,
+      placedAt,
+      poseAt: playedBy(script, { voltkit, pyranda, mossloth }),
+      boxAt,
+      reachesAt,
+      things: (t) => [
+        stump,
+        ...(isNight(t)
+          ? [
+              {
+                y: CAMP.box.y - 0.5,
+                draw: () => studio.boxShadow(CAMP.box.x, CAMP.box.y),
+              },
+            ]
+          : []),
+      ],
+      sprigAt: () => ({ who: "mossloth", view: "right", shown: 1 }),
+      lightAt: (t) =>
+        isNight(t)
+          ? { night: NIGHT, lights: [fireAt(t)] }
+          : { night: DUSK, lights: [] },
+      over(c, t) {
+        const black = ease(t, STEP.black, STEP.seconds - 0.1);
+        if (black <= 0) return;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.fillStyle = `rgba(6,6,14,${black})`;
+        c.fillRect(0, 0, FRAME.width, FRAME.height);
+      },
+    });
+  },
+});

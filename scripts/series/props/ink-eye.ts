@@ -12,6 +12,13 @@ const SKIN = mixHex(dark, mid, 0.42),
   RIM = mixHex(mid, light, 0.35);
 
 type Pt = readonly [number, number];
+/** The eye: how far open, and where it looks: at (0, 0) straight out of the
+ *  picture, at 1 as far right, or down, as it goes. */
+export interface Look {
+  open: number;
+  x: number;
+  y: number;
+}
 /** One arm: where it leaves the smear, how it hangs, how thick it starts. */
 interface Arm {
   root: Pt;
@@ -159,10 +166,16 @@ function drawBlot(c: CanvasRenderingContext2D, s: Smear, shown: number) {
   c.fill();
   c.restore();
 }
-/** The sly eye, `open` of the way; it looks down at the ones below. */
-function drawEye(c: CanvasRenderingContext2D, s: Smear, open: number) {
+/** The sly eye, `open` of the way, and where it looks. */
+function drawEye(
+  c: CanvasRenderingContext2D,
+  s: Smear,
+  { open, x: gx, y: gy }: Look,
+) {
   if (open <= 0.01) return;
-  const e = s.eye;
+  const e = s.eye,
+    px = e * (0.02 + 0.46 * gx),
+    py = e * (0.09 + 0.26 * gy);
   c.save();
   c.translate(s.x, s.y);
   c.rotate(0.06);
@@ -192,11 +205,11 @@ function drawEye(c: CanvasRenderingContext2D, s: Smear, open: number) {
   c.fillRect(-e, -e, e * 2, e * 2);
   c.fillStyle = accent;
   c.beginPath();
-  c.ellipse(e * 0.04, e * 0.2, e * 0.27, e * 0.42, 0, 0, 7);
+  c.ellipse(px, py, e * 0.27, e * 0.4, 0, 0, 7);
   c.fill();
   c.fillStyle = "#fff";
   c.beginPath();
-  c.ellipse(-e * 0.1, e * 0.02, e * 0.1, e * 0.12, 0, 0, 7);
+  c.ellipse(px - e * 0.12, py - e * 0.17, e * 0.09, e * 0.11, 0, 0, 7);
   c.fill();
   c.restore();
   lids();
@@ -207,14 +220,15 @@ function drawEye(c: CanvasRenderingContext2D, s: Smear, open: number) {
   c.restore();
 }
 /**
- * The whole of it at `t`: it soaks in, opens its eye, and its arms come down
- * each at its own moment.
+ * The whole of it at `t`: it soaks in, its arms come out each at its own
+ * moment, and its eye looks where the scene says.
  */
 export function drawWatcher(
   c: CanvasRenderingContext2D,
   s: Smear,
   t: number,
-  when: { soaks: number; opens: number; arms: readonly number[] },
+  when: { soaks: number; arms: readonly number[] },
+  look: Look,
 ) {
   const soaked = ease(t, when.soaks, when.soaks + 1);
   if (soaked <= 0) return;
@@ -224,5 +238,5 @@ export function drawWatcher(
     drawArm(c, arm, ease(t, from, from + 1.1), t);
   });
   drawBlot(c, s, soaked);
-  drawEye(c, s, ease(t, when.opens, when.opens + 0.7));
+  drawEye(c, s, look);
 }

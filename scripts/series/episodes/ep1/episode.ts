@@ -4,11 +4,13 @@ import { AT_DOOR, AT_THE_DOOR } from "./at-the-door";
 import { COLD_OPEN } from "./cold-open";
 import { FIRST_KNOCK } from "./first-knock";
 import { NAME_CARD } from "./name-card";
-import { NIGHT_AND_NINE } from "./night-and-nine";
+import { NINE_IT_IS } from "./nine";
 import { ON_THE_ROAD } from "./on-the-road";
 import { PEEKING } from "./peeking";
+import { SECOND_STEP } from "./second-step";
 import { SLOTH_TIME } from "./sloth-time";
 import { SLOW, SLOW_DAY } from "./slow-day";
+import { THE_EYE } from "./the-eye";
 import type { Take } from "../../engine/speech";
 import takes from "./takes/takes.json";
 
@@ -29,7 +31,9 @@ const PARTS: readonly Part[] = [
   whole(PEEKING),
   whole(ON_THE_ROAD),
   whole(SLOTH_TIME),
-  whole(NIGHT_AND_NINE),
+  whole(SECOND_STEP),
+  whole(NINE_IT_IS),
+  whole(THE_EYE),
 ];
 export const EPISODE_1 = joined(
   "ep1",

@@ -18,6 +18,8 @@ import {
 import { ember } from "../../../apps/client/src/champion-redesign/pyranda";
 import { pyrandaPolished } from "../../../apps/client/src/champion-redesign/plush/pyranda";
 import { put, rasterize, type Picture } from "../engine/paint";
+import type { Placed } from "../engine/stage";
+import { ART_IN_RIG, type Studio } from "../engine/studio";
 
 const DENSE = 7;
 const { light, mid, dark, glow } = pyrandaPolished.palette!;
@@ -27,8 +29,8 @@ const DEEP = mixHex(mid, dark, 0.3);
 
 /** The ball: its middle, and how far its fur reaches. */
 const BALL = { x: 0, y: -49, rx: 47, ry: 46 } as const;
-/** Where the lit tip rests: the light in the room comes from here. */
-export const EMBER_AT = { x: 3, y: -45 } as const;
+/** Where the lit tip rests: the light comes from here. */
+const EMBER_AT = { x: 3, y: -45 } as const;
 const f = (v: number) => +v.toFixed(2);
 
 /** The fur's edge: a round of soft locks, all lying the way it is wound. */
@@ -121,15 +123,23 @@ function art() {
 export const paintTailBall = (): Promise<Picture> =>
   rasterize("tail ball", art(), { x: -72, y: -124, w: 144, h: 132 }, DENSE);
 
-/** The ball round whoever stands at (x, y), `s` set units an art unit: it
- *  breathes, trembles, and has sunk so far under a head that is out of it. */
+/** Where the lit tip of that one's ball is, in the place's units. */
+export function emberOf(studio: Studio, p: Placed) {
+  const s = studio.sizeOf(p) * ART_IN_RIG;
+  return { x: p.x + EMBER_AT.x * s, y: p.y + EMBER_AT.y * s };
+}
+/** The ball round whoever is wound up in it: it breathes, trembles, and has
+ *  sunk so far under a head that is out of it. */
 export function drawTailBall(
   c: CanvasRenderingContext2D,
   ball: Picture,
   t: number,
-  { x, y, s, sunk = 0 }: { x: number; y: number; s: number; sunk?: number },
+  studio: Studio,
+  p: Placed,
   { trembles = 0.12, peek = 0 } = {},
 ) {
+  const { x, y, sunk = 0 } = p,
+    s = studio.sizeOf(p) * ART_IN_RIG;
   const breath = 1 + 0.012 * Math.sin(t * 3.4);
   c.save();
   c.translate(x + Math.sin(t * 34) * trembles, y - 1);

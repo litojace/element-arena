@@ -1,6 +1,7 @@
 /** By the ember: one eye out of the tail, one ear on the box. */
 import type { Part } from "../../../../apps/client/src/animation/assets";
 import { alive, blinks, effort, type Speaks } from "../../engine/acting";
+import { OUT_OF_THE_BALL } from "../../engine/parts-shown";
 import { playedBy, type Acting } from "../../engine/played-by";
 import type { SceneScript } from "../../engine/scene";
 import type { Placed, SceneFilm } from "../../engine/stage";
@@ -104,8 +105,7 @@ const voltkit = (t: number, speaks: Speaks): Acting => ({
     s.shut(blinks(t, [8.9, 11.2, 13.1]));
   },
 });
-const IN_THE_BALL: readonly Part[] = ["earFar", "legL", "legR"];
-const HEAD_OUT: readonly Part[] = [...IN_THE_BALL, "head", "eyes", "ears"];
+const HEAD_OUT: readonly Part[] = [...OUT_OF_THE_BALL, "head", "eyes", "ears"];
 const pyranda = (t: number, speaks: Speaks): Acting => {
   const out = ease(t, ...PEEK.out),
     says = effort(speaks, t, "pyranda");
@@ -113,7 +113,7 @@ const pyranda = (t: number, speaks: Speaks): Acting => {
     return {
       facing: "down",
       mouth: "own",
-      only: IN_THE_BALL,
+      only: OUT_OF_THE_BALL,
       act(s) {
         s.p.ears.rotation = Math.sin(t * 2.2) * 0.05 + 0.08 * says;
         s.p.head.y = -1 - 1.4 * says;

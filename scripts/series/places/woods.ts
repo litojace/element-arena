@@ -40,11 +40,14 @@ import { EYE_LINE, LAND, LAND_MIDDLE } from "./woods-ground";
 import { paintChestnuts } from "../props/chestnuts";
 import { paintReaches, type Reach } from "../props/reach";
 import { paintSprig, type SprigView } from "../props/sprig";
+import { drawTailBall, paintTailBall } from "../props/tail-ball";
 
 const DENSE = 2.7;
 /** How far down the grass goes on under the comic pictures' own foot, for a
  *  frame this tall. */
 const LOWEST = 1080;
+/** How much more sky there is over them. */
+const ABOVE = 300;
 /** How far the hills slide for each unit the camera goes. */
 const FAR_SLIDES = 0.75;
 
@@ -68,7 +71,13 @@ export interface WoodsStage {
   /** Over the light: what glows by itself, and what is near the lens. */
   over?(c: CanvasRenderingContext2D, t: number): void;
   /** The bit of green on someone's back: how much of it shows, 0 to 1. */
-  sprigAt?(t: number): { who: CharacterId; view: SprigView; shown: number };
+  sprigAt?(t: number): {
+    who: CharacterId;
+    view: SprigView;
+    shown: number;
+    /** Leaning that much further just now, radians. */
+    quiver?: number;
+  };
 }
 
 function painting(
@@ -180,10 +189,11 @@ export async function openWoods(
       [...numbers].map(async (n) => [n, await studio.box(n)] as const),
     ),
   );
-  const [sprig, reaches, chestnuts] = await Promise.all([
+  const [sprig, reaches, chestnuts, tailBall] = await Promise.all([
     paintSprig(),
     paintReaches(),
     paintChestnuts(),
+    paintTailBall(),
   ]);
 
   function figure(t: number, p: Placed) {
@@ -191,9 +201,10 @@ export async function openWoods(
     const green = stage.sprigAt?.(t);
     const worn = green?.who === p.id && green.shown > 0 ? green : undefined;
     const wear = () =>
-      worn && sprig.draw(c, t, studio, p, worn.view, worn.shown);
+      worn && sprig.draw(c, t, studio, p, worn.view, worn.shown, worn.quiver);
     if (worn && sprig.behind(worn.view)) wear();
     studio.drawCell(p);
+    if (p.wound) drawTailBall(c, tailBall, t, studio, p, { trembles: 0 });
     drawHeld(studio, chestnuts, p);
     if (worn && !sprig.behind(worn.view)) wear();
   }
@@ -207,6 +218,11 @@ export async function openWoods(
     // The far hills go along with the camera, most of the way.
     c.translate((view.x - LAND_MIDDLE) * FAR_SLIDES, 0);
     put(c, far);
+    // Over the painting's own top the sky goes on as it was.
+    c.drawImage(
+      ...([far.canvas, 0, 0, far.canvas.width, 1] as const),
+      ...([far.x, far.y - ABOVE, far.w, ABOVE + 0.5] as const),
+    );
     c.restore();
     put(c, land);
     const things: Thing[] = [

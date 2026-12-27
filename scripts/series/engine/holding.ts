@@ -3,10 +3,7 @@
 import { NUTS_END, type Chestnuts } from "../props/chestnuts";
 import { put } from "./paint";
 import type { Placed } from "./stage";
-import type { Studio } from "./studio";
-
-/** Rig units are two art units. */
-const ART_IN_RIG = 0.5;
+import { ART_IN_RIG, type Studio } from "./studio";
 
 export function drawHeld(studio: Studio, chestnuts: Chestnuts, p: Placed) {
   const { holds } = p;

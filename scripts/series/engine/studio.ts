@@ -13,6 +13,8 @@ import type { Placed } from "./stage";
 
 /** A champion's height in rig units. */
 const RIG_TALL = 85;
+/** Rig units an art unit: what is drawn in the champions' own art units. */
+export const ART_IN_RIG = 0.5;
 /** The pale rim round eyes in the dark, in cell pixels. */
 const EYE_RIM = 11;
 

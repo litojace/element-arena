@@ -16,7 +16,7 @@ import type { Placed, ScenePicture } from "../engine/stage";
 import type { BoxPose, Studio } from "../engine/studio";
 import { mix } from "../engine/time";
 import { LAMP, paintFurniture, TABLE } from "../props/furniture";
-import { drawTailBall, EMBER_AT, paintTailBall } from "../props/tail-ball";
+import { drawTailBall, emberOf, paintTailBall } from "../props/tail-ball";
 import { paintSign, SIGN } from "../props/sign";
 import { paintChestnuts } from "../props/chestnuts";
 import { drawDust } from "../props/dust";
@@ -56,8 +56,6 @@ export interface TreehouseStage {
   noTable?: boolean;
 }
 
-/** Rig units are two art units. */
-const ART_IN_RIG = 0.5;
 const LAMPLIT_NIGHT: Rgb = [0.3, 0.32, 0.5];
 const DARK: Rgb = [0.012, 0.014, 0.035];
 const EMBERLIT: Rgb = [0.2, 0.21, 0.36];
@@ -109,13 +107,7 @@ export async function openTreehouse(
     if (p.overLid) return overTheLid.behind(studio, p, p.overLid);
     studio.drawCell(p);
     if (!p.wound) return;
-    drawTailBall(
-      c,
-      tailBall,
-      t,
-      { ...p, s: studio.sizeOf(p) * ART_IN_RIG },
-      { peek: stage.peekAt?.(t) },
-    );
+    drawTailBall(c, tailBall, t, studio, p, { peek: stage.peekAt?.(t) });
   }
   function drawBox(t: number) {
     const pose = stage.boxAt(t);
@@ -151,10 +143,7 @@ export async function openTreehouse(
       power: mix(0.55, 0.62, 1 - lamp.power),
     };
     const wound = placed.find((p) => p.wound);
-    const at = wound && {
-      x: wound.x + EMBER_AT.x * studio.sizeOf(wound) * ART_IN_RIG,
-      y: wound.y + EMBER_AT.y * studio.sizeOf(wound) * ART_IN_RIG,
-    };
+    const at = wound && emberOf(studio, wound);
     const emberLight: Light | undefined = at && {
       ...at,
       reach: 430,
