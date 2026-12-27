@@ -9,11 +9,10 @@
  *
  * The notes: { title, pages: [{ name, at: [seconds…], faces: [[who, why]…] }] }.
  */
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { saveSheet } from "../champion-redesign/sheet";
+import { ffmpeg, pair, saveSheetJpeg } from "./sheet-jpeg";
 
 interface Notes {
   title: string;
@@ -30,11 +29,6 @@ const { title, pages } = JSON.parse(readFileSync(notesFile, "utf8")) as Notes;
 /** The comic's page in the clip, without the player's bars (of its height). */
 const PAGE = { top: 0.15, height: 0.69 };
 const PAGES_A_SHEET = 5;
-/** The labels are English and Vietnamese: one face with both. */
-const LABEL = "font:700 26px 'DejaVu Sans',sans-serif";
-
-const ffmpeg = (...args: string[]) =>
-  execFileSync("ffmpeg", ["-v", "error", "-y", ...args]);
 const frames = mkdtempSync(join(tmpdir(), "before-after-"));
 
 const frame = (clip: string, at: number, name: string) => {
@@ -47,35 +41,11 @@ const frame = (clip: string, at: number, name: string) => {
 };
 
 const moment = (at: number) =>
-  `<div class="pair">${(
-    [
-      ["TRƯỚC", before],
-      ["SAU", after],
-    ] as const
-  )
-    .map(
-      ([label, clip]) =>
-        `<div><b class="tag">${label} · ${at.toFixed(1)}s</b><img src="${frame(clip, at, label)}"></div>`,
-    )
-    .join("")}</div>`;
-
-const STYLE = `
-  main{padding:20px;width:1960px;background:#f4ecd8;color:#1b1420}
-  h1{${LABEL};font-size:38px;margin:0 0 16px} h2{${LABEL};font-size:30px;margin:26px 0 10px}
-  .pair{display:flex;gap:12px;margin-bottom:10px} .pair>div{flex:1}
-  .pair img{display:block;width:100%}
-  .tag{${LABEL};font-size:22px} p{${LABEL};font-weight:400;margin:6px 0;line-height:1.4}`;
-
-/** The sheet as a JPEG: a tenth of the PNG, and as clear. */
-async function saveJpeg(name: string, body: string) {
-  const png = join(frames, `${name}.png`);
-  await saveSheet(png, body, STYLE);
-  ffmpeg("-i", png, "-q:v", "3", resolve(out!, `${name}.jpg`));
-}
+  pair(at, frame(before, at, "before"), frame(after, at, "after"));
 
 for (let i = 0; i < pages.length; i += PAGES_A_SHEET)
-  await saveJpeg(
-    `pages-${i / PAGES_A_SHEET + 1}`,
+  await saveSheetJpeg(
+    resolve(out, `pages-${i / PAGES_A_SHEET + 1}.jpg`),
     `<h1>${title}</h1>` +
       pages
         .slice(i, i + PAGES_A_SHEET)
