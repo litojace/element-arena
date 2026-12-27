@@ -359,6 +359,7 @@ const wornBlade = (k: Kit, t: Tones, dir: RedesignView): string => {
 };
 
 export const tidefinPolished: Redesign = {
+  overBrow: "always",
   palette: {
     light: "#dcfbff",
     mid: "#45cbdf",

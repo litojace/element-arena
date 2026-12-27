@@ -1,5 +1,6 @@
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
-import type { Mood } from "../creature-design";
+import type { Gaze } from "../art/story-faces";
+import type { AnyMood } from "../creature-design";
 export type Facing = "up" | "down" | "left" | "right";
 
 export type AnimationState =
@@ -88,7 +89,11 @@ export interface AnimationPose {
    * (expressionFor): a story comic's actor changing mood in its panel.
    * Unset everywhere else, so fights and stages keep their own faces.
    */
-  mood?: Mood;
+  mood?: AnyMood;
+  /** Where its eyes look, on the reader's screen (a story comic). */
+  gaze?: Gaze;
+  /** A new face comes behind a blink (face-change.ts), as a comic's do. */
+  easesFace?: boolean;
   /**
    * false: the skin draws nothing on the ground (its rings), a story
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.

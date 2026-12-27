@@ -5,7 +5,13 @@
  * data, so the screen, the live rigs and the unit test agree.
  */
 import type { AnimationState } from "../../animation/controller";
-import type { Mood } from "../../creature-design";
+import {
+  facesOnce,
+  isEverydayFace,
+  type Gaze,
+  type ToldFace,
+} from "../../art/story-faces";
+import type { AnyMood } from "../../creature-design";
 import { BACKDROPS } from "./backdrops";
 import { panelCaption } from "./comic-caption";
 import type {
@@ -175,7 +181,8 @@ export interface ActorFrame {
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
-  mood?: Mood;
+  mood?: AnyMood;
+  gaze?: Gaze;
   /** Its eyes are closed in sleep. */
   asleep: boolean;
   /** How far its crest leans now, if the data bends it. */
@@ -214,10 +221,26 @@ export function crestAt(a: ComicActor, ms: number): number | undefined {
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
-export function moodAt(a: ComicActor, ms: number): Mood | undefined {
+export function moodAt(a: ComicActor, ms: number): AnyMood | undefined {
   let mood = a.mood;
   for (const m of a.moods ?? []) if (m.at <= ms) mood = m.mood;
   return mood;
+}
+
+/** Where an actor's eyes look at `ms`, or undefined for where its face does. */
+export function gazeAt(a: ComicActor, ms: number): Gaze | undefined {
+  let gaze = a.gaze;
+  for (const g of a.gazes ?? []) if (g.at <= ms) gaze = g.gaze;
+  return gaze;
+}
+
+/** Every face an actor has in its panel that not every rig has loaded. */
+export function toldFaces(a: ComicActor): ToldFace[] {
+  const changes = [...(a.moods ?? []), ...(a.gazes ?? [])].map(({ at }) => at);
+  const faces = [-1, ...changes]
+    .map((ms) => ({ mood: moodAt(a, ms) ?? "normal", gaze: gazeAt(a, ms) }))
+    .filter((face) => !isEverydayFace(face));
+  return facesOnce(faces);
 }
 
 /** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
@@ -305,6 +328,8 @@ export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
 
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
+/** Where its eyes look then. */
+export const finalGaze = (a: ComicActor) => gazeAt(a, Infinity);
 
 /** Rig units a second a walk and a run play their cycles at. */
 const SPEED = { walk: 180, run: 320 };
@@ -336,6 +361,7 @@ export function actorFrame(
     facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    gaze: gazeAt(a, ms),
     asleep: asleepAt(a, ms),
     crest: still ? a.crest?.lean : crestAt(a, ms),
     bears: bearsAt(a, still ? Infinity : ms),
