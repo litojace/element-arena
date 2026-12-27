@@ -1,10 +1,10 @@
 /* The story mode's two cards (story/intro/): in the Lobby's corner, under the
-   Journey's star, and first on PLAY's mode screen. The chapter's picture and
-   its leads carry the color; the words are ink on cream in the Lobby and
-   cream on ink on PLAY, as their neighbors'. */
+   Journey's star, and first on PLAY's mode screen. In the Lobby the
+   premiere's night and its lamps, on PLAY the chapter's leads on their
+   ground; the words are cream on both. */
 
 /* ── the chapter's pictures (chapter-window.ts) ── */
-:root[data-ui="poster"] :is(.sw-window, .sw-scene) {
+:root[data-ui="poster"] .sw-scene {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -33,20 +33,21 @@
   align-content: start;
   gap: var(--story-gap);
 }
+/* Drawn in units of a card 86 wide, a phone's star: everything on it grows
+   with the card. */
 :root[data-ui="poster"] .lobby-layer .story-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 40% minmax(0, 1fr);
   box-sizing: border-box;
+  container-type: size;
   width: var(--star-box-w, var(--lobby-star-w));
   height: var(--star-box-h, var(--lobby-star-h));
   margin: 0;
   padding: 0;
-  border: 3px solid var(--ink);
+  border: 0;
   border-radius: 0;
-  background: var(--paper);
+  background: var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
-  color: var(--ink);
+  color: var(--paper);
   pointer-events: auto;
 }
 :root[data-ui="poster"] .lobby-layer .story-card:is(:hover, :focus-visible) {
@@ -69,68 +70,175 @@
   .story-card.is-arriving {
   animation: none;
 }
-/* The lead at the window: the head and shoulders fill it. */
-:root[data-ui="poster"] .story-card .sw-window {
-  position: relative;
-  inset: auto;
-  border-right: 2.5px solid var(--ink);
+:root[data-ui="poster"] .story-card > * {
+  --u: calc(100cqw / 86);
 }
-:root[data-ui="poster"] .story-card .sw-window .fighter-portrait {
+/* The night, in a cream line that keeps the dark card off a dark thing
+   behind it (an arcade cabinet, a night den). */
+:root[data-ui="poster"] .story-card-night {
   position: absolute;
-  top: -14px;
-  left: 50%;
-  width: auto;
-  height: 76px;
-  max-width: none;
-  translate: -50% 0;
+  inset: 3px;
+  overflow: hidden;
+  background: var(--ink-2);
 }
+:root[data-ui="poster"] .story-card-night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--paper);
+}
+/* ── its lamps (night-lamps.ts) ── */
+:root[data-ui="poster"] .story-lamps {
+  position: absolute;
+  inset: calc(-4 * var(--u)) 0 auto;
+}
+:root[data-ui="poster"] .story-string {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(8 * var(--u));
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .story-string path + path {
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+:root[data-ui="poster"] .story-lamp {
+  position: absolute;
+  top: calc((var(--y) + 0.4) * var(--u));
+  left: calc((var(--x) - 6) * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(15 * var(--u));
+}
+:root[data-ui="poster"] .story-bulb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* Out: smoked glass. */
+  --glass: color-mix(in oklab, var(--paper) 52%, var(--ink-3));
+  --wire: var(--ink);
+}
+:root[data-ui="poster"] .story-bulb.is-lit {
+  --glass: color-mix(in oklab, var(--gold) 62%, var(--paper));
+  --wire: color-mix(in oklab, var(--gold) 45%, var(--hot-fill));
+}
+:root[data-ui="poster"] .story-bulb .glass {
+  fill: var(--glass);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+:root[data-ui="poster"] .story-bulb .filament {
+  stroke: var(--wire);
+  stroke-width: 0.8;
+}
+:root[data-ui="poster"] .story-bulb .shine {
+  stroke: #fff;
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+:root[data-ui="poster"] .story-bulb .cap {
+  fill: color-mix(in oklab, var(--paper) 62%, var(--ink));
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+:root[data-ui="poster"] .story-bulb .thread {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+/* A lit one, and its warm light on the night round it. */
+:root[data-ui="poster"] .story-lamp-light {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .story-lamp-light::before {
+  content: "";
+  position: absolute;
+  inset: calc(-7 * var(--u)) calc(-10 * var(--u)) calc(-11 * var(--u));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold) 70%, transparent),
+    color-mix(in srgb, var(--gold) 24%, transparent) 48%,
+    transparent
+  );
+}
+:root[data-ui="poster"] .story-lamp-light.is-next {
+  animation: story-lamp-breathe 2.6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes story-lamp-breathe {
+  from {
+    opacity: 0.1;
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .story-lamp-light.is-next {
+  animation: none;
+}
+/* ── its words, on the night in an ink edge ── */
 :root[data-ui="poster"] .story-card-words {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  min-width: 0;
+  position: absolute;
+  inset: calc(16 * var(--u)) calc(4 * var(--u)) calc(3.5 * var(--u));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  -webkit-text-stroke: calc(2.4 * var(--u)) var(--ink);
+  paint-order: stroke fill;
 }
 :root[data-ui="poster"] .story-card-words b {
-  font: 400 calc(13px * var(--text-scale, 1)) / 1.3 var(--font-display);
+  font: 400 calc(15 * var(--u)) / 1.24 var(--font-display);
   letter-spacing: 0;
-  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Five full-width signs ("ストーリー") keep off the cream line. */
+:root[data-ui="poster"]:lang(ja) .story-card-words b,
+:root[data-ui="poster"] .story-card:not([data-moment="before"]) b {
+  font-size: calc(13 * var(--u));
+}
+:root[data-ui="poster"] .story-card-at {
+  display: flex;
+  align-items: center;
+  gap: calc(1.2 * var(--u));
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .story-card-at :is(em, i) {
+  font: 800 calc(9.5 * var(--u)) / 1.25 var(--font-body);
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
 }
-:root[data-ui="poster"] .story-card-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-:root[data-ui="poster"] .story-card-stars svg {
-  width: 12px;
-  height: 12px;
+:root[data-ui="poster"] .story-card-at svg {
+  width: calc(9.5 * var(--u));
+  height: calc(9.5 * var(--u));
+  margin-left: calc(1.5 * var(--u));
+  translate: 0 -7%;
   fill: var(--gold);
   stroke: var(--ink);
   stroke-width: 2.6;
   paint-order: stroke;
   opacity: 1;
 }
-:root[data-ui="poster"] .story-card-stars i {
-  font: 800 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
-  font-variant-numeric: tabular-nums;
+/* A phone's small words are set on a whole pixel, a little higher. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .story-card-at svg {
+    translate: 0 -18%;
+  }
 }
-/* On the picture's corner, never over the words. */
+/* Off the first lamp: a longer word grows away from the card. */
 :root[data-ui="poster"] .story-card > .item-new {
   position: absolute;
   z-index: 2;
-  top: -9px;
-  left: -8px;
-}
-@media (min-height: 501px) {
-  :root[data-ui="poster"] .story-card .sw-window .fighter-portrait {
-    top: -17px;
-    height: 92px;
-  }
-  :root[data-ui="poster"] .story-card-words b {
-    font-size: calc(15px * var(--text-scale, 1));
-  }
+  top: calc(-7 * var(--u));
+  right: calc(82 * var(--u));
 }
 
 /* ── PLAY's card: first, and the same size as the four beside it ── */

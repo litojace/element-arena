@@ -1,9 +1,9 @@
 /**
- * A chapter's two pictures outside the story: a look at one of its leads
- * (the Lobby's card) and both of them on its ground (PLAY's card). The
- * scenery is cut from the chapter's own comic by scripts/story-windows/;
- * the leads are the game's drawings, so a new chapter needs only its two
- * files. One without them stands on its element's color.
+ * The story's pictures outside the story: a chapter's two leads on its
+ * ground (PLAY's card), and the premiere's night (the Lobby's card). Both
+ * are cut from the comics' own scenery by scripts/story-windows/; the leads
+ * are the game's drawings, so a new chapter needs only its one file. One
+ * without it stands on its element's color.
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fighterArt, svgPicture } from "../../fighter-art";
@@ -17,12 +17,9 @@ const PAINTED = import.meta.glob("./painted/*.webp", {
 
 type Chapter = StoryNow["chapter"];
 
-/** The chapter's painted file, or "" when it has none. */
-const painted = (chapter: Chapter, picture: "sky" | "scene") =>
-  PAINTED[`./painted/${chapter.id}-${picture}.webp`] ?? "";
-
-const scenery = (chapter: Chapter, picture: "sky" | "scene") => {
-  const url = painted(chapter, picture);
+/** A painted file, or nothing when there is none. */
+const scenery = (name: string) => {
+  const url = PAINTED[`./painted/${name}.webp`];
   return url
     ? `<img class="sw-scenery" src="${url}" alt="" decoding="async" draggable="false">`
     : "";
@@ -33,13 +30,12 @@ const field = (chapter: Chapter) =>
 const lead = (id: CharacterId) =>
   svgPicture(`story-window ${id}`, () => fighterArt(id), id);
 
-/** One lead looking out: the second, as the owner picked it (27 Dec 2026). */
-export const leadWindow = (chapter: Chapter) =>
-  `<span class="sw-window" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(chapter, "sky")}${lead(chapter.leads[1] ?? chapter.leads[0])}</span>`;
+/** The sky the premiere plays under. */
+export const nightPicture = () => scenery("night");
 
 /** Both leads on the chapter's ground, the second in front on the left. */
 export const chapterScene = (chapter: Chapter) =>
-  `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(chapter, "scene")}${chapter.leads
+  `<span class="sw-scene" aria-hidden="true" style="--sw-field:${field(chapter)}">${scenery(`${chapter.id}-scene`)}${chapter.leads
     .slice(0, 2)
     .reverse()
     .map((id) => `<span class="sw-lead">${lead(id)}</span>`)

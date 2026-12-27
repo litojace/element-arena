@@ -61,44 +61,54 @@ const rect = (page: Page, selector: string) =>
     return { x, y, width, height };
   });
 
-/** The sides on which the card's words come within 2 px of its box or its
- *  picture; and a word broken over two lines. */
+/** The sides on which the card's words come within 1 px of its cream line or
+ *  its lamps; and words broken over two lines. */
 const wordsTight = (page: Page) =>
   page.locator(".story-card").evaluate((card) => {
     const R = (e: Element) => e.getBoundingClientRect();
-    // The words themselves: a wrapped line's box is as wide as its parent.
+    // The words themselves, not the box they are centered in.
     const drawn = [
-      ...card.querySelectorAll(".story-card-words :is(b, i)"),
+      ...card.querySelectorAll(".story-card-words :is(b, em, i)"),
     ].flatMap((e) => {
       const range = document.createRange();
       range.selectNodeContents(e);
-      return [...range.getClientRects()];
+      const lines = [...range.getClientRects()];
+      return lines.map((r) => ({ r, broken: lines.length > 1, e }));
     });
-    const words = {
-      left: Math.min(...drawn.map((r) => r.left)),
-      right: Math.max(...drawn.map((r) => r.right)),
-      top: Math.min(...drawn.map((r) => r.top)),
-      bottom: Math.max(...drawn.map((r) => r.bottom)),
-    };
-    const box = R(card),
-      border = 3;
+    const night = R(card.querySelector(".story-card-night")!),
+      line = 1.5;
     const room = {
-      left: words.left - R(card.querySelector(".sw-window")!).right,
-      right: box.right - border - words.right,
-      top: words.top - box.top - border,
-      bottom: box.bottom - border - words.bottom,
+      left: Math.min(...drawn.map((d) => d.r.left)) - night.left - line,
+      right: night.right - line - Math.max(...drawn.map((d) => d.r.right)),
+      bottom: night.bottom - line - Math.max(...drawn.map((d) => d.r.bottom)),
+      top:
+        Math.min(...drawn.map((d) => d.r.top)) -
+        Math.max(
+          ...[...card.querySelectorAll(".story-bulb .glass")].map(
+            (g) => R(g).bottom,
+          ),
+        ),
     };
-    const tight = Object.entries(room)
-      .filter(([, px]) => px < 2)
-      .map(([side, px]) => `${side}: ${px.toFixed(1)} px`);
-    const b = card.querySelector("b")!;
-    const lines = Math.round(
-      R(b).height / parseFloat(getComputedStyle(b).lineHeight),
-    );
-    if (lines > b.textContent!.split(" ").length)
-      tight.push(`"${b.textContent}" broken over ${lines} lines`);
-    return tight;
+    return [
+      ...Object.entries(room)
+        // A line's box has room over its letters, for the Vietnamese marks.
+        .filter(([side, px]) => px < (side === "top" ? -1 : 1))
+        .map(([side, px]) => `${side}: ${px.toFixed(1)} px`),
+      ...drawn
+        .filter((d) => d.broken)
+        .map((d) => `"${d.e.textContent}" broken`),
+    ];
   });
+/** The lamps: lit, out, or the next one, breathing over its unlit glass. */
+const lamps = (page: Page) =>
+  page.locator(".story-lamp").evaluateAll((all) =>
+    all
+      .map((l) => {
+        const light = l.querySelector(".story-lamp-light");
+        return !light ? "." : light.classList.contains("is-next") ? "n" : "L";
+      })
+      .join(""),
+  );
 
 for (const size of SIZES)
   for (const lang of size.width === 667 ? ["en", "es", "vi"] : ["en"])
@@ -127,6 +137,7 @@ for (const size of SIZES)
           expect(at.y - (star.y + star.height)).toBeCloseTo(12, 0);
           expect(at.height).toBeGreaterThanOrEqual(44);
           expect(await wordsTight(page), `${friends + 1} here`).toEqual([]);
+          expect(await lamps(page)).toBe("n......");
           await snap(page, info, `story-card-${size.name}-${lang}-${friends}`);
         }
       });
@@ -238,9 +249,9 @@ test.describe("a phone", () => {
     await expect(page.locator(".is-premiere")).toHaveCount(0);
   };
 
-  for (const [name, state, word, stars] of [
-    ["the next chapter waits", NEXT, "Ch. 2", "21"],
-    ["all of it done", DONE, "Ch. 2", undefined],
+  for (const [name, state, lit] of [
+    ["the next chapter waits", NEXT, "Ln....."],
+    ["all of it done", DONE, "LL....."],
   ] as const) {
     // Chapter 2 opened since the last visit (SEEN: chapter 1); with all of
     // it played nothing is.
@@ -248,8 +259,10 @@ test.describe("a phone", () => {
     test(`the card and PLAY: ${name}`, async ({ page }, info) => {
       await lobby(page, state);
       const card = page.locator(".story-card");
-      await expect(card.locator("b")).toHaveText(word);
-      if (stars) await expect(card.locator("i")).toHaveText(stars);
+      await expect(card.locator("b")).toHaveText("Story");
+      await expect(card.locator("em")).toHaveText("Ch. 2");
+      if (state === NEXT) await expect(card.locator("i")).toHaveText("21");
+      expect(await lamps(page)).toBe(lit);
       await expect(card.locator(".item-new")).toHaveCount(marks);
       await settle(page);
       await snap(page, info, `story-card-${name.replaceAll(" ", "-")}`);
@@ -271,6 +284,29 @@ test.describe("a phone", () => {
       expect(await wordsTight(page)).toEqual([]);
       await expectMarksWhole(page, `the Lobby ${lang}`);
       await snap(page, info, `story-card-667x375-${lang}`);
+    });
+
+  for (const still of [false, true])
+    test(`the next lamp ${still ? "stays lit with Reduce motion" : "fades in and out"}`, async ({
+      page,
+    }) => {
+      if (still)
+        await page.addInitScript(() =>
+          localStorage.setItem("ea-reduce-motion", "on"),
+        );
+      await lobby(page, UNDERWAY);
+      const next = page.locator(".story-lamp-light.is-next");
+      await expect(next).toBeVisible();
+      const seen = await next.evaluate(async (light) => {
+        const all: number[] = [];
+        for (let i = 0; i < 30; i++) {
+          all.push(Number(getComputedStyle(light).opacity));
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        return all;
+      });
+      if (still) expect(new Set(seen)).toEqual(new Set([1]));
+      else expect(Math.max(...seen) - Math.min(...seen)).toBeGreaterThan(0.5);
     });
 
   test("a tap on the card opens its chapter's trail, and the mark goes", async ({

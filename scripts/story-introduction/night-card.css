@@ -1,0 +1,32 @@
+/* The champion stands at the card's left, its head over the top edge, in
+   front of the string; the words take two lines beside it. */
+.story-card .nc-lead {
+  position: absolute;
+  bottom: calc(3 * var(--u));
+  left: calc(19 * var(--u));
+  height: calc(54 * var(--u));
+  aspect-ratio: 1;
+  translate: -50% 0;
+  z-index: 1;
+}
+.story-card .nc-lead .fighter-portrait {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  translate: -50% 0;
+}
+:root[data-ui="poster"] .story-card.has-champion .story-card-words {
+  left: calc(36 * var(--u));
+  text-align: center;
+}
+:root[data-ui="poster"] .story-card.has-champion .story-card-words b {
+  font-size: calc(10 * var(--u));
+  line-height: 1.16;
+  white-space: normal;
+}
+:root[data-ui="poster"] .story-card.has-champion .story-card-at :is(em, i) {
+  font-size: calc(6.8 * var(--u));
+}

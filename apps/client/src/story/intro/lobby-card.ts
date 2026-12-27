@@ -1,8 +1,9 @@
 /**
  * The story's card in the Lobby's corner, right under the Journey's star
- * and exactly its size (owner, 27 Dec 2026: design A, "nhưng kích cỡ bằng
- * journey đi cho gọn đẹp"): the chapter's lead at a window, one short word
- * and the stars. Styles: themes/poster/story-card.css.
+ * and exactly its size (owner, 27 Dec 2026: "nhưng kích cỡ bằng journey đi
+ * cho gọn đẹp"; then, of four designs, C: "uh làm theo C đi"): the premiere's
+ * night, a lamp a chapter on its string, the story's name, and where you are
+ * with your stars. Styles: themes/poster/story-card.css.
  */
 import { t } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
@@ -10,20 +11,23 @@ import { newTag } from "../../new-marks/marks";
 import { esc } from "../../ui/components";
 import { setInner } from "../../ui/patch";
 import { chapterTitle } from "../world/region-words";
-import { leadWindow } from "./chapter-window";
+import { nightPicture } from "./chapter-window";
+import { nightLamps } from "./night-lamps";
 import type { StoryNow } from "./story-now";
 
-/** The one short word the card has room for. */
-const word = (now: StoryNow) => {
-  if (now.moment === "before") return t("storymap.kicker");
-  if (now.moment === "stage")
-    return t("storyintro.card.stage", { n: now.stage!.n });
-  return t("storyintro.card.chapter", { n: now.chapter.order });
+/** Where you are, in the two short words there is room for, and your stars;
+ *  nothing before the first stage. */
+const at = (now: StoryNow) => {
+  if (now.moment === "before") return "";
+  const place =
+    now.moment === "stage"
+      ? t("storyintro.card.stage", { n: now.stage!.n })
+      : t("storyintro.card.chapter", { n: now.chapter.order });
+  return `<span class="story-card-at"><em>${esc(place)}</em>${menuIcon("star")}<i>${now.stars.won}</i></span>`;
 };
-const stars = (now: StoryNow) =>
-  now.moment === "before"
-    ? ""
-    : `<span class="story-card-stars">${menuIcon("star")}<i>${now.stars.won}</i></span>`;
+/** Chapters finished: a lamp each. */
+const lit = ({ moment, chapter }: StoryNow) =>
+  moment === "done" ? chapter.order : chapter.order - 1;
 
 /** The whole of it in words: what the small card leaves out. */
 export function storyCardLabel(now: StoryNow) {
@@ -46,7 +50,7 @@ export function storyCardLabel(now: StoryNow) {
 }
 
 export const storyCardMarkup = (now: StoryNow) =>
-  `${leadWindow(now.chapter)}<span class="story-card-words"><b>${esc(word(now))}</b>${stars(now)}</span>${now.isNew ? newTag() : ""}`;
+  `<span class="story-card-night">${nightPicture()}</span>${nightLamps(lit(now), now.moment !== "done")}<span class="story-card-words"><b>${esc(t("storymap.kicker"))}</b>${at(now)}</span>${now.isNew ? newTag() : ""}`;
 
 /**
  * Show, change or take away the card in the corner's column. With no story
