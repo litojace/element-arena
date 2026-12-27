@@ -32,7 +32,7 @@ const heard: Heard[] = [];
 const last = new Map<string, number>();
 
 /** Writes down each sound the comic plays (a comic's song is left out). */
-export const recorder: ComicAudio = {
+const recorder: ComicAudio = {
   unlock() {},
   holdMusic() {},
   prepare() {},

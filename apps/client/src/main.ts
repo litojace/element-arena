@@ -152,7 +152,6 @@ import {
   type SnapshotMeta,
   type Reply,
 } from "../../../packages/shared/src/index";
-import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { socketAuth } from "./networking/client-caps";
@@ -417,6 +416,7 @@ import { bindStoryResults } from "./story/story-result-actions";
 import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
+import { bindStoryIntro, maybeShowPremiere } from "./app/story-intro-wiring";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
 // or the account loads, so the page leaves with all of it untouched.

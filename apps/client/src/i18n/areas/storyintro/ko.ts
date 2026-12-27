@@ -4,7 +4,7 @@ import type { storyintro } from "./en";
 
 const lines: Lines<typeof storyintro> = {
   "storyintro.card.chapter": "{n}장",
-  "storyintro.card.stage": "{chapter}-{n}",
+  "storyintro.card.stage": "Stage {n}",
   "storyintro.card.at": "{n}장 · 스테이지 {stage}",
   "storyintro.card.stars": "별 {won}/{of}개",
   "storyintro.card.invite": "어디선가 음 하나가 어긋났어요.",
