@@ -52,12 +52,12 @@ Reels and Shorts all leave free.
 
 ## 1:12–1:29 · BY THE EMBER
 
-| Time   | 9:16 shot                                          | Action                                                | Line                                                     | Music / sound              |
-| ------ | -------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- | -------------------------- |
-| 1:12.4 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Close on two of them. One eye comes out of the tail.  | Pyranda: We could open it a tiny bit.                    | Soft plucks, half as fast. |
-| 1:17.0 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Voltkit, very dignified, with an ear flat on the lid. | Voltkit: We're professionals. We deliver. We don't peek. | –                          |
-| 1:21.8 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Wide: Mossloth was there all along.                   | Pyranda: You've had your ear on it for five minutes.     | –                          |
-| 1:26.3 | <img src="shots/25.jpg" width="162" alt="Shot 25"> | Back to the two. The ear stays.                       | Voltkit: Professionally.                                 | A last pluck.              |
+| Time   | 9:16 shot                                          | Action                                                                                                                           | Line                                                     | Music / sound              |
+| ------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------- |
+| 1:12.4 | <img src="shots/22.jpg" width="162" alt="Shot 22"> | Close on two of them. Voltkit comes up behind the box: ears, paws, eyes; looks left, looks right. One eye comes out of the tail. | Pyranda: We could open it a tiny bit.                    | Soft plucks, half as fast. |
+| 1:17.0 | <img src="shots/23.jpg" width="162" alt="Shot 23"> | Voltkit, chin and one bent ear on the lid. At "We don't peek" the eyes slide to Pyranda.                                         | Voltkit: We're professionals. We deliver. We don't peek. | –                          |
+| 1:21.8 | <img src="shots/24.jpg" width="162" alt="Shot 24"> | Wide: Mossloth was there all along.                                                                                              | Pyranda: You've had your ear on it for five minutes.     | –                          |
+| 1:26.3 | <img src="shots/25.jpg" width="162" alt="Shot 25"> | Back to the two. The ear stays where it is.                                                                                      | Voltkit: Professionally.                                 | A last pluck.              |
 
 ## 1:29–1:57 · ON THE ROAD
 

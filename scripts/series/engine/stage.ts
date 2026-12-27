@@ -2,19 +2,10 @@
 import type { CharacterId } from "@arena/shared";
 import type { Part } from "../../../apps/client/src/animation/assets";
 import type { FigurePose } from "./figures";
-import type { AtTheBox } from "../props/at-the-box";
+import type { OverTheLid } from "../props/over-the-lid";
 import type { SceneScript } from "./scene";
 import type { Studio } from "./studio";
 
-/** An ear to a lid: where the head lies, on its side, and how it breathes. */
-export interface Listening {
-  /** The head's middle, and the height of what it lies on. */
-  x: number;
-  y: number;
-  /** How far over the head lies, in radians. */
-  turn: number;
-  lift: number;
-}
 /** A figure in a place: its feet, its size, and how it is drawn. */
 export interface Placed {
   id: CharacterId;
@@ -30,10 +21,8 @@ export interface Placed {
   wound?: boolean;
   /** Before the table (or whatever stands in the middle), or behind it. */
   before?: boolean;
-  /** Leaning over the box, an ear to its lid (props/listening.ts). */
-  listens?: Listening;
-  /** Far too near the box (props/at-the-box.ts). */
-  near?: AtTheBox;
+  /** Behind the box and over its lid (props/over-the-lid.ts). */
+  overLid?: OverTheLid;
   /** Its shadow falls at its feet. */
   shadow?: boolean;
   /** Held against its body, under these parts of it: how far from the

@@ -9,8 +9,8 @@ export const PEEK = {
 
 /** Voltkit and Pyranda whole, and nobody else's nose. */
 const THE_TWO = {
-  from: { x: 651, y: 462, zoom: 3.55 },
-  to: { x: 649, y: 466, zoom: 3.68 },
+  from: { x: 689, y: 462, zoom: 3.08 },
+  to: { x: 689, y: 465, zoom: 3.17 },
 };
 
 export const PEEKING: SceneScript = {
@@ -51,21 +51,24 @@ export const PEEKING: SceneScript = {
   screams: [],
   faces: {
     voltkit: [
+      // Up from behind the box: nobody there, nobody there.
+      { from: 0, mood: "normal" },
+      { from: 1.35, mood: "normal", gaze: "left" },
+      { from: 2.05, mood: "normal", gaze: "right" },
       // All ears: its eyes narrow, and go to what is under the lid.
-      { from: 0, mood: "determined", gaze: "right" },
-      // On its dignity; its eyes shut on that.
-      { from: 7.05, mood: "normal" },
-      { from: PEEK.back, mood: "determined", gaze: "right" },
-      // Caught: they slide to the one who said it.
-      { from: 12.45, mood: "ashamed" },
-      { from: PEEK.close, mood: "determined", gaze: "right" },
+      { from: 2.7, mood: "determined", gaze: "down" },
+      // "We don't peek", with an ear on it: they slide to who asked.
+      { from: 7.05, mood: "ashamed", gaze: "right" },
+      { from: PEEK.back, mood: "determined", gaze: "down" },
+      { from: 12.45, mood: "ashamed", gaze: "right" },
+      { from: PEEK.close, mood: "determined", gaze: "down" },
     ],
   },
   camera: [
     { at: 0, until: 0, view: THE_TWO.from },
     { at: 0, until: PEEK.back, view: THE_TWO.to },
     // Who was there all along.
-    { at: PEEK.back, until: PEEK.back, view: { x: 587, y: 440, zoom: 2.55 } },
+    { at: PEEK.back, until: PEEK.back, view: { x: 617, y: 440, zoom: 2.25 } },
     { at: PEEK.close, until: PEEK.close, view: THE_TWO.to },
   ],
   soundWords: [],

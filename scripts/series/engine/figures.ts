@@ -72,7 +72,7 @@ const OFF_NECK = 0.01;
 /**
  * The rig hangs eyes, ears and headwear on the neck's own line: it follows a
  * head that turns or sinks, never one pushed aside, which would leave its
- * face behind. So nobody may push one: lean the body, or see listening.ts.
+ * face behind. So nobody may push one: lean the body, or see over-the-lid.ts.
  */
 function keepsItsFace(
   id: CharacterId,

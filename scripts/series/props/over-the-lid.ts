@@ -1,0 +1,226 @@
+/**
+ * Voltkit behind the box, over its lid, one ear bent down to the wood. The
+ * head, the two round ears and the tail are the rig's own, laid here a piece
+ * at a time; only the shoulders and the paws' ends are drawn, in its pen.
+ *
+ * It comes up behind the box and lays its chin on the lid before it: a piece
+ * changes sides only while it is clear above the lid, where neither covers.
+ */
+import type { Part } from "../../../apps/client/src/animation/assets";
+import { CELL, CELL_SCALE } from "../engine/figures";
+import { put, rasterize } from "../engine/paint";
+import type { Placed } from "../engine/stage";
+import type { Studio } from "../engine/studio";
+import { clamp } from "../engine/time";
+
+interface PawAt {
+  x: number;
+  /** How far it is off the lid's edge: up, or down behind the box. */
+  up: number;
+  before: boolean;
+}
+/** Where all of it is at one moment, in the room's own units. */
+export interface OverTheLid {
+  neck: { x: number; y: number; turn: number; before: boolean };
+  /** The ear nearer the lid's end: 0 up, 1 bent down onto the wood, and
+   *  below 0 tucked in over the head. */
+  bent: number;
+  /** The other ear, turned about its base. */
+  pricked: number;
+  paws: readonly PawAt[];
+  /** The tail: its sway, and how far it is still down behind the table. */
+  tail: { sway: number; low: number };
+}
+
+const PEN = `stroke="#64431b" stroke-linejoin="round" stroke-linecap="round"`;
+const pawArt = `<defs><linearGradient id="paw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd566"/><stop offset="1" stop-color="#ffefc0"/></linearGradient></defs><path d="M-9 -8C-9 -13.5 9 -13.5 9 -8L8.5 4C8 9.5 -8 9.5 -8.5 4Z" fill="url(#paw)" ${PEN} stroke-width="1.25"/><path d="M-2.7 4.5V7.6M2.7 4.5V7.6" fill="none" ${PEN} stroke-width="1.25" stroke-opacity=".55"/>`;
+const PAW_PAPER = { x: -12, y: -16, w: 24, h: 28 } as const;
+/** From its neck, at (0, 0): the back, and the arm bent round the box. */
+const shouldersArt = `<defs><linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".55" stop-color="#ffcb47"/><stop offset="1" stop-color="#cf9a34"/></linearGradient><linearGradient id="back" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6b13e"/><stop offset="1" stop-color="#c48f30"/></linearGradient></defs><path d="M-24 0C-36 10 -39 34 -38 96L39 96C40 40 38 10 26 0Z" fill="url(#back)" ${PEN} stroke-width="1.25"/><path d="M10 6C24 -4 40 2 46 16C51 28 52 40 45 45C37 50 24 46 14 42Z" fill="url(#fur)" ${PEN} stroke-width="1.25"/>`;
+const SHOULDERS_PAPER = { x: -52, y: -6, w: 104, h: 106 } as const;
+
+const HEAD: readonly Part[] = ["head", "eyes", "flame"];
+const EARS: readonly Part[] = ["earFar", "ears"];
+/** Where the bent ear's base and middle are on the head, from its neck. */
+const BASE = { x: -44.4, y: -28.4 } as const;
+const EAR = { x: -45, y: -50.6, round: 24.6 } as const;
+/** How far it bends: outward, and down past the cheek. */
+const BENDS = -2;
+/** The wood under that ear, about the middle of the lid's depth. */
+const WOOD = 494;
+/** The far edge of the lid: what is behind the box ends there. */
+const LID_BACK = 489.5;
+/** The table hides all below this. */
+const TABLE_TOP = 560;
+/** The tail's joint, from the neck. */
+const TAIL = { x: 34, y: 49, turn: -0.42 } as const;
+
+export async function paintOverTheLid() {
+  const [paw, shoulders] = await Promise.all([
+    rasterize("paw", pawArt, PAW_PAPER, 12),
+    rasterize("shoulders", shouldersArt, SHOULDERS_PAPER, 8),
+  ]);
+
+  /** Some parts of the rig, with one part's joint at the pen's (0, 0). */
+  function lay(
+    studio: Studio,
+    p: Placed,
+    parts: readonly Part[],
+    joint: Part,
+    half?: "left" | "right",
+  ) {
+    const { c, figures } = studio,
+      cell = figures.cellOf(p.id),
+      from = figures.joint(p.id, joint),
+      s = studio.sizeOf(p) / CELL_SCALE,
+      wide = half ? cell.width / 2 : cell.width,
+      skip = half === "right" ? wide : 0;
+    figures.drawOnly(parts);
+    c.save();
+    c.rotate(-from.turn);
+    c.scale(s, s);
+    c.translate(-from.x * CELL_SCALE, -from.y * CELL_SCALE);
+    c.drawImage(
+      figures.canvas,
+      ...[cell.x + skip, cell.y, wide, cell.height],
+      ...([skip - CELL.width / 2, -CELL.ground, wide, cell.height] as const),
+    );
+    c.restore();
+  }
+  /** Turn the pen by `angle` about a point `at`. */
+  function turnAbout(
+    c: CanvasRenderingContext2D,
+    at: { x: number; y: number },
+    angle: number,
+  ) {
+    c.translate(at.x, at.y);
+    c.rotate(angle);
+    c.translate(-at.x, -at.y);
+  }
+  /** The ear by the lid's end: it stops at the wood, a little flat there. */
+  function drawBentEar(studio: Studio, p: Placed, at: OverTheLid) {
+    const { c } = studio,
+      { neck, bent } = at;
+    const onHead = new DOMMatrix()
+      .translate(neck.x, neck.y)
+      .rotate((neck.turn * 180) / Math.PI)
+      .translate(BASE.x, BASE.y)
+      .rotate((BENDS * bent * 180) / Math.PI);
+    const middle = onHead.transformPoint({
+      x: EAR.x - BASE.x,
+      y: EAR.y - BASE.y,
+    });
+    const deep = middle.y + EAR.round - WOOD,
+      flat =
+        neck.before && deep > 0
+          ? Math.sqrt(EAR.round ** 2 - (EAR.round - deep) ** 2)
+          : 0;
+    // Its shadow gathers as it comes down on the wood.
+    const near = neck.before ? clamp(1 + deep / 10) : 0;
+    if (near)
+      studio.contactShadow(middle.x + 1, WOOD + 0.6, 15 * near, 0.8 * near);
+    c.save();
+    if (flat) {
+      c.beginPath();
+      c.rect(middle.x - 60, WOOD - 120, 120, 120);
+      c.clip();
+    }
+    c.translate(neck.x, neck.y);
+    c.rotate(neck.turn);
+    turnAbout(c, BASE, BENDS * bent);
+    lay(studio, p, EARS, "head", "left");
+    c.restore();
+    if (!flat) return;
+    c.beginPath();
+    c.moveTo(middle.x - flat + 1, WOOD);
+    c.lineTo(middle.x + flat - 1, WOOD);
+    c.strokeStyle = "#64431b";
+    c.lineWidth = 2;
+    c.lineCap = "round";
+    c.stroke();
+  }
+  function drawHead(studio: Studio, p: Placed, at: OverTheLid) {
+    const { c } = studio,
+      { neck } = at;
+    c.save();
+    c.translate(neck.x, neck.y);
+    c.rotate(neck.turn);
+    turnAbout(c, { x: -BASE.x, y: BASE.y }, at.pricked);
+    lay(studio, p, EARS, "head", "right");
+    c.restore();
+    drawBentEar(studio, p, at);
+    c.save();
+    c.translate(neck.x, neck.y);
+    c.rotate(neck.turn);
+    lay(studio, p, HEAD, "head");
+    c.restore();
+  }
+  /** From a lifted paw down behind the lid's far edge. */
+  function drawForearm(
+    c: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    before: boolean,
+  ) {
+    c.save();
+    if (before) {
+      c.beginPath();
+      c.rect(x - 20, LID_BACK - 100, 40, 100);
+      c.clip();
+    }
+    c.lineCap = "round";
+    for (const [color, wide] of [
+      ["#64431b", 13.5],
+      ["#ffd158", 11],
+    ] as const) {
+      c.strokeStyle = color;
+      c.lineWidth = wide;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x, y + 40);
+      c.stroke();
+    }
+    c.restore();
+  }
+  function drawPaws(studio: Studio, at: OverTheLid, before: boolean) {
+    const { c } = studio;
+    for (const it of at.paws)
+      if (it.before === before) {
+        const y = 498.5 - it.up;
+        drawForearm(c, it.x, y, before);
+        c.save();
+        c.translate(it.x, y);
+        put(c, paw);
+        c.restore();
+      }
+  }
+  return {
+    /** All that the box, and the table, stand before. */
+    behind(studio: Studio, p: Placed, at: OverTheLid) {
+      const { c } = studio;
+      c.save();
+      c.beginPath();
+      c.rect(at.neck.x - 200, TABLE_TOP - 400, 400, 400);
+      c.clip();
+      c.save();
+      c.translate(at.neck.x + TAIL.x, at.neck.y + TAIL.y + at.tail.low);
+      c.rotate(TAIL.turn + at.tail.sway);
+      lay(studio, p, ["tail"], "tail");
+      c.restore();
+      c.save();
+      c.translate(at.neck.x, at.neck.y);
+      put(c, shoulders);
+      c.restore();
+      if (!at.neck.before) drawHead(studio, p, at);
+      drawPaws(studio, at, false);
+      c.restore();
+      studio.figures.drawAgain();
+    },
+    /** What lies over the lid and its edge. */
+    before(studio: Studio, p: Placed, at: OverTheLid) {
+      if (at.neck.before) drawHead(studio, p, at);
+      drawPaws(studio, at, true);
+      studio.figures.drawAgain();
+    },
+  };
+}

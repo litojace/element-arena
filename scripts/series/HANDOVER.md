@@ -20,7 +20,9 @@ Every shot, from the stills on:
 - **At a glance.** 300 px high, no sound, no caption: who, doing what, with
   what. If it needs explaining, draw it again.
 - **In black.** Each key pose as a filled black shape, 200 px high, still says
-  who and what. Start from the action, then draw the parts.
+  who and what. Start from the action, then draw the parts. Where a thing
+  hides the body and the outline is one lump (somebody behind a box, a bag
+  held before the belly), the color picture at 300 px decides instead.
 - **Hands.** Which paw holds what; both seen, and apart; arms from the
   shoulders; no thumb; nothing in a lump; nothing held over a mouth or eyes.
 - **Bodies, at 3x.** Face on the head; neck, shoulders, back, cape and tail
