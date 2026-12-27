@@ -194,10 +194,8 @@ python3 apps/site/tools/make-skin-clips.py        # -> media/skins/, img/skins/
 - **The cut** leaves room above the head: a move that hops (Voltkit's glide
   rises a third of its height) stays in the picture. Cindrake (its crest
   flame) and Astrabun (its ears) get a taller one (`TALL` in skin-clips.ts).
-  A set whose own victory is wider than that square gets a wider one
-  (`VICTORY_CUT`, 25 Dec): the Mythicals, Sky Pirates and the heritage sets
-  nearly the stage's whole width, Nova
-  Vanguard 0.9 of it. After recording, each
+  A skin's own victory is wider than that square, so its picture is nearly
+  the stage's whole width (`WIDE`). After recording, each
   loop's frames were checked for the fighter touching the picture's edge,
   and every champion's moves looked at on a sheet of frames against the
   owner's rules (nothing leaves the body, the head on the neck, no spin, no

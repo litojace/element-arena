@@ -38,22 +38,10 @@ export interface Clip {
   /** Another cut (a victory that fills the sky above the fighter). */
   cut?: Partial<typeof CUT>;
 }
-/** A victory wider than the fighter's square (a ship, a pavilion): nearly the
- *  stage's whole width, inside its coloured border. */
+/** Every skin's own victory (skins/legend-moments/, a Mythical's scene) is
+ *  wider than the fighter's square: nearly the stage's whole width, inside
+ *  its coloured border. */
 const WIDE: Partial<typeof CUT> = { cy: 0.38, side: 0.99 };
-/** The cut a collection's own victory needs (skins/legend-moments/). */
-const VICTORY_CUT: Record<string, Partial<typeof CUT>> = {
-  "nova-vanguard": { cy: 0.35, side: 0.9 },
-  "sky-pirates": WIDE,
-  "hon-viet": WIDE,
-  "sun-dynasty": WIDE,
-  "wa-no-kokoro": WIDE,
-  arirang: WIDE,
-  "hua-yun": WIDE,
-  "alma-mexicana": WIDE,
-};
-/** `skin` is `<champion>-<collection>`. */
-const cutFor = (skin: string) => VICTORY_CUT[skin.slice(skin.indexOf("-") + 1)];
 
 /** Every champion's Classic look and featured skins (data/champions.json). */
 const champions = JSON.parse(
@@ -88,7 +76,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     champion: "sunbara",
     item: "sunbara-sun-dynasty",
     actions: ["victory"],
-    cut: cutFor("sunbara-sun-dynasty"),
+    cut: WIDE,
   },
   // The five heritage sets (owner, 4 Dec: promote what's new), one figure
   // each in the Shop's "Make it yours" stage.
@@ -97,7 +85,7 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     champion: item.split("-")[0],
     item,
     actions: ["victory"] as Action[],
-    cut: cutFor(item),
+    cut: WIDE,
   })),
   // A victory for every fighter, shown on Voltkit: a lake under the northern
   // lights as wide as the stage, so its square is cut just inside its border.
@@ -126,7 +114,7 @@ export const CLIPS: Clip[] = [
       champion: c.id,
       item: s.id,
       actions: ["victory"] as Action[],
-      cut: s.rarity === "mythical" ? WIDE : cutFor(s.id),
+      cut: WIDE,
     })),
   ]),
   ...SPOTLIGHT_EXTRA,
