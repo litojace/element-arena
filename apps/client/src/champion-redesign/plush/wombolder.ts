@@ -2,6 +2,7 @@ import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import {
   definitions,
   dot,
@@ -34,8 +35,9 @@ const BLUSH = "#ff8f7a";
 const LEATHER = "#9a6234";
 const ROCK = "#939099";
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   p,
+  innerEar: commonMarks(skin).innerEar ?? mixHex(p.mid, "#ff9c94", 0.5),
   fur: furOf(p, 0.24),
   belly: mixHex(p.light, "#ffffff", 0.18),
   /** Stone stays stone: a skin only tints it. */
@@ -211,8 +213,7 @@ const ear = (k: Kit, t: Tones, [x, y]: Pt, name: string, inside = false) =>
       ],
     ),
     inside
-      ? dot(x, y, 7, 7, mixHex(t.p.mid, "#ff9c94", 0.5)) +
-          dot(x, y + 4, 5, 4.4, t.p.dark, 0.3)
+      ? dot(x, y, 7, 7, t.innerEar) + dot(x, y + 4, 5, 4.4, t.p.dark, 0.3)
       : "",
   );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
@@ -342,7 +343,7 @@ export const wombolderPolished: Redesign = {
     sleeveless,
   }) {
     const k = definitions(prefix),
-      t = tonesOf(palette),
+      t = tonesOf(palette, skin),
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 6.6, 9);

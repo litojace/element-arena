@@ -2,6 +2,7 @@ import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { duskveilSleeves, nearShoulder, nearSleeve } from "../duskveil-dress";
 import { lantern, litEye } from "../duskveil-light";
 import {
@@ -26,14 +27,14 @@ import { PAWS } from "./limb-motion";
  * mended seams, and the lantern lights the side of it that hangs near.
  */
 type Tones = ReturnType<typeof tonesOf>;
-const tonesOf = (p: Redesign["palette"]) => ({
+const tonesOf = (p: Redesign["palette"], skin: string | null) => ({
   p,
   lit: mixHex(p.light, p.mid, 0.35),
   coat: mixHex(p.mid, p.light, 0.2),
   shade: mixHex(p.mid, p.dark, 0.4),
   deep: mixHex(p.mid, p.dark, 0.62),
   void: mixHex(p.accent, "#000000", 0.15),
-  thread: mixHex(p.glow, p.light, 0.35),
+  thread: commonMarks(skin).thread ?? mixHex(p.glow, p.light, 0.35),
 });
 const cloth = (
   k: Kit,
@@ -316,7 +317,7 @@ export const duskveilPolished: Redesign = {
   draw(ctx: RedesignContext) {
     const { dir, prefix, palette } = ctx;
     const k = definitions(prefix),
-      t = tonesOf(palette),
+      t = tonesOf(palette, ctx.skin),
       side = dir === "left",
       back = dir === "up";
     const under = ctx.sleeveless ? SHOULDER.hood : SHOULDER.mantle;

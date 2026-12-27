@@ -1,6 +1,7 @@
 import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
+import { commonMarks } from "../../skins/common-marks";
 import { HEAD_MARK } from "../../art/head-mark";
 import {
   alongSpine,
@@ -54,7 +55,8 @@ const TONGUE = "#ff7d9c";
 /** The toy magnet's shaded side: a deeper red, never brown. */
 const MAGNET_SHADE = "#a3122a";
 
-function tonesOf({ palette: p, replaced }: RedesignContext) {
+function tonesOf({ palette: p, replaced, skin }: RedesignContext) {
+  const { mask } = commonMarks(skin);
   const fur: Fur = {
     lit: mixHex(p.light, p.mid, 0.12),
     coat: mixHex(p.light, p.mid, 0.6),
@@ -69,7 +71,9 @@ function tonesOf({ palette: p, replaced }: RedesignContext) {
     hatted: replaced.includes("flame"),
     cream: mixHex(p.light, "#ffffff", 0.45),
     /** The lemur's eye patch: a soft plum, not a black hole. */
-    patch: mixHex(p.dark, p.mid, 0.62),
+    patch: mask ?? mixHex(p.dark, p.mid, 0.62),
+    /** A skin named for its mask wears it wide. */
+    masked: mask !== undefined,
     steel: mixHex("#d3d9e6", p.light, 0.15),
     copperLit: mixHex(p.accent, "#ffe9c4", 0.5),
     copperDeep: mixHex(p.accent, p.dark, 0.3),
@@ -233,8 +237,10 @@ const face = (b: Build) => {
   const lobe = `M100 ${y - 14}Q${100 + o * 0.5} ${y - 27} ${100 + o + 4} ${y - 23}Q${100 + o + 20} ${y - 15} ${100 + o + 18} ${y + 3}Q${100 + o + 10} ${y + 24} 100 ${y + 26}Z`;
   return at(lobe) + to(lobe);
 };
+/** How far a true mask spreads past the lemur's own eye patches. */
+const MASK_SPREAD = 1.22;
 const patchAt = (t: Tones, b: Build, x: number, tilt: number) => {
-  const [rx, ry] = b.patch;
+  const [rx, ry] = b.patch.map((r) => (t.masked ? r * MASK_SPREAD : r));
   return `<g transform="translate(${x} ${93 + b.eye.dy + 0.5}) rotate(${tilt})">${dot(0, 0, rx, ry, t.patch, 0.92)}</g>`;
 };
 /** A small dark nose, a crooked grin and the tongue hanging out of it. */

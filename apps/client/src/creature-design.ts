@@ -36,6 +36,7 @@ import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { eyeFinish, legendEyeInk, mythicEyeInk } from "./skins/mythic-eyes";
+import { commonMarks } from "./skins/common-marks";
 import { eyeDepthFor, irisColour, irisDepthSvg } from "./skins/eye-depth";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
@@ -384,9 +385,15 @@ export function creatureLayers(
     if (style === "gem")
       // Diamond-shaped catchlights, like the crystals Auralynx wears.
       return `${round}${ownGlint(`<path d="M${n(x - w * 0.28)} ${n(y - h * 0.66)}L${n(x - w * 0.02)} ${n(y - h * 0.3)}L${n(x - w * 0.28)} ${n(y + h * 0.06)}L${n(x - w * 0.54)} ${n(y - h * 0.3)}Z" fill="#fff" stroke="none"/><path d="M${n(x + w * 0.38)} ${n(y + h * 0.2)}L${n(x + w * 0.5)} ${n(y + h * 0.36)}L${n(x + w * 0.38)} ${n(y + h * 0.52)}L${n(x + w * 0.26)} ${n(y + h * 0.36)}Z" fill="#fff" stroke="none"/>`)}`;
-    if (style === "owl")
-      // Concentric rings: a hypnotic owl stare.
-      return `${e(x, y, w, h, INK)}${iris(x, y, w * 0.8, h * 0.8, ring)}${e(x, y, w * 0.6, h * 0.6, p.dark)}${e(x, y, w * 0.44, h * 0.44, irisColour(ring))}${e(x, y, w * 0.27, h * 0.27, INK)}${ownGlint(e(x - w * 0.32, y - h * 0.34, w * 0.36, h * 0.3, "#ffffff"))}<circle cx="${n(x + w * 0.34)}" cy="${n(y + h * 0.32)}" r="${n(w * 0.14)}" fill="#fff"/>`;
+    if (style === "owl") {
+      // Concentric rings: a hypnotic owl stare. A skin that fills the eye with
+      // its own color has no dark lines between them.
+      const filled = commonMarks(look?.skin ?? null).iris?.ring;
+      const rings =
+        e(x, y, w * 0.6, h * 0.6, filled ?? p.dark) +
+        e(x, y, w * 0.44, h * 0.44, irisColour(ring));
+      return `${e(x, y, w, h, INK)}${iris(x, y, w * 0.8, h * 0.8, ring)}${filled ? `<g stroke="none">${rings}</g>` : rings}${e(x, y, w * 0.27, h * 0.27, INK)}${ownGlint(e(x - w * 0.32, y - h * 0.34, w * 0.36, h * 0.3, "#ffffff"))}<circle cx="${n(x + w * 0.34)}" cy="${n(y + h * 0.32)}" r="${n(w * 0.14)}" fill="#fff"/>`;
+    }
     if (style === "sleepy") {
       // Drowsy half-lowered lids with a soft lid line.
       const shape = `M${n(x - w)} ${n(y - h * 0.08)}Q${x} ${n(y - h * 0.6)} ${n(x + w)} ${n(y - h * 0.08)}A${n(w)} ${n(h)} 0 0 1 ${n(x - w)} ${n(y - h * 0.08)}Z`;
