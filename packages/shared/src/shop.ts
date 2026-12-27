@@ -99,7 +99,7 @@ export const FASHION_COLLECTIONS = {
   "moonlit-tea": {
     name: "Moonlit Tea",
     rarity: "rare",
-    description: "Crossed silk robes, blossom hairpins and tied obi bows",
+    description: "Crossed cotton robes, blossom hairpins and tied obi bows",
   },
   "astral-court": {
     name: "Astral Court",
@@ -986,7 +986,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowcap",
     "Snowcap",
     "rare",
-    "Frosty fur and earmuffs; dashing leaves snowflakes",
+    "A puffy ice-blue vest and fleecy earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1038,7 +1038,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "blue-flame",
     "Blue Flame",
     "rare",
-    "A cool blue crest and white-hot skills",
+    "A cool blue crest, a fleecy jacket and white-hot skills",
     "winter",
   ),
   skin(
@@ -1182,7 +1182,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "paper-lantern",
     "Paper Lantern",
     "rare",
-    "Wings like warm paper lanterns",
+    "A roomy lantern dress and wings like warm paper lanterns",
     "festival",
   ),
   skin(
@@ -1276,7 +1276,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowball",
     "Snowball",
     "rare",
-    "A snowy shell and a knitted scarf",
+    "A fleece as round as a snowball and a thick knitted scarf",
     "winter",
   ),
   skin(
@@ -1324,7 +1324,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "pumpkin-lantern",
     "Pumpkin Lantern",
     "rare",
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
     "festival",
   ),
   skin(
@@ -1395,7 +1395,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "frost-fuse",
     "Frost Fuse",
     "rare",
-    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
+    "A frosty wool sweater and a pom-pom hat; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1431,7 +1431,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "chestnut-grove",
     "Chestnut Grove",
     "rare",
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
     "garden",
   ),
   skin(
@@ -1483,7 +1483,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-globe",
     "Snow Globe",
     "rare",
-    "Snow drifting inside a glassy body; dashing leaves snowflakes",
+    "A snow-hemmed cape on a glassy body; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1533,7 +1533,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "winter-plume",
     "Winter Plume",
     "rare",
-    "Frost-white feathers and earmuffs; dashing leaves snowflakes",
+    "A feather-quilted jacket and knitted earmuffs; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1569,7 +1569,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bathhouse",
     "Bathhouse",
     "rare",
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
     "festival",
   ),
   skin(
@@ -1577,7 +1577,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snow-day",
     "Snow Day",
     "rare",
-    "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
+    "A camel duffel coat and a wide red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1677,7 +1677,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowplough",
     "Snowplough",
     "rare",
-    "Frosted fur and a pom-pom hat; dashing kicks up snow",
+    "A stout wool coat and a pom-pom hat; dashing kicks up snow",
     "winter",
   ),
   skin(
@@ -1821,7 +1821,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "cozy-knit",
     "Cozy Knit",
     "rare",
-    "A knitted scarf over frosty fur; dashing leaves snowflakes",
+    "A big comfy cardigan and a long red scarf; dashing leaves snowflakes",
     "winter",
   ),
   skin(

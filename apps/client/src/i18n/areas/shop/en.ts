@@ -71,7 +71,7 @@ export const shop = {
   "shop.collection.wayfarer.skinText":
     "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   "shop.collection.moonlit-tea.skinText":
-    "Crossed silk robes, blossom hairpins and tied obi bows",
+    "Crossed cotton robes, blossom hairpins and tied obi bows",
   "shop.collection.astral-court.skinText":
     "Midnight velvet, constellation embroidery and crystal diadems",
   "shop.collection.abyssal-expedition.skinText":
@@ -494,7 +494,7 @@ export const shop = {
   "shop.skin.voltkit-mint-static.text": "Mint and white",
   "shop.skin.voltkit-snowcap": "Snowcap",
   "shop.skin.voltkit-snowcap.text":
-    "Frosty fur and earmuffs; dashing leaves snowflakes",
+    "A puffy ice-blue vest and fleecy earmuffs; dashing leaves snowflakes",
   "shop.skin.voltkit-kite-runner": "Kite Runner",
   "shop.skin.voltkit-kite-runner.text":
     "Paper-kite stripes and a trailing ribbon; dashing leaves confetti",
@@ -518,7 +518,7 @@ export const shop = {
     "Glossy red with a green stem cap; dashing puffs spice",
   "shop.skin.cindrake-blue-flame": "Blue Flame",
   "shop.skin.cindrake-blue-flame.text":
-    "A cool blue crest and white-hot skills",
+    "A cool blue crest, a fleecy jacket and white-hot skills",
   "shop.skin.cindrake-volcano-forge": "Volcano Forge",
   "shop.skin.cindrake-volcano-forge.text":
     "A glassblower's long coat and a blowpipe of glowing molten glass; spark hits",
@@ -577,7 +577,8 @@ export const shop = {
   "shop.skin.lumoth-rosy-maple.text":
     "Pink and buttery yellow; soft dust puffs",
   "shop.skin.lumoth-paper-lantern": "Paper Lantern",
-  "shop.skin.lumoth-paper-lantern.text": "Wings like warm paper lanterns",
+  "shop.skin.lumoth-paper-lantern.text":
+    "A roomy lantern dress and wings like warm paper lanterns",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
     "A night-sky shawl woven with northern lights, a glowing star and aurora wings",
@@ -617,7 +618,8 @@ export const shop = {
   "shop.skin.terradon-bonsai.text":
     "A tiny bonsai tree on its head; leaves drop as it dashes",
   "shop.skin.terradon-snowball": "Snowball",
-  "shop.skin.terradon-snowball.text": "A snowy shell and a knitted scarf",
+  "shop.skin.terradon-snowball.text":
+    "A fleece as round as a snowball and a thick knitted scarf",
   "shop.skin.terradon-geode": "Geode",
   "shop.skin.terradon-geode.text":
     "A cave explorer's jacket, a shell split open on glowing amethyst; crystal pillars",
@@ -635,7 +637,7 @@ export const shop = {
   "shop.skin.duskveil-teal-spirit.text": "Teal flame, navy hood",
   "shop.skin.duskveil-pumpkin-lantern": "Pumpkin Lantern",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "A carved-pumpkin glow; autumn leaves on dash",
+    "A round pumpkin tunic and a leafy collar; autumn leaves on dash",
   "shop.skin.duskveil-paper-lantern": "Paper Lantern",
   "shop.skin.duskveil-paper-lantern.text":
     "A red paper-lantern glow and tassels",
@@ -659,7 +661,7 @@ export const shop = {
     "Lucky red with a gold-banded tail; dashing pops confetti",
   "shop.skin.coilemur-frost-fuse": "Frost Fuse",
   "shop.skin.coilemur-frost-fuse.text":
-    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
+    "A frosty wool sweater and a pom-pom hat; dashing leaves snowflakes",
   "shop.skin.coilemur-tesla-coil": "Tesla Coil",
   "shop.skin.coilemur-tesla-coil.text":
     "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
@@ -677,7 +679,7 @@ export const shop = {
   "shop.skin.pyranda-plum.text": "Plum fur, peach face",
   "shop.skin.pyranda-chestnut-grove": "Chestnut Grove",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
   "shop.skin.pyranda-street-vendor": "Street Vendor",
   "shop.skin.pyranda-street-vendor.text":
     "A folded paper hat and a striped coat; dashing puffs spice",
@@ -701,7 +703,7 @@ export const shop = {
     "Petal pink with a lotus bloom; dashing scatters petals",
   "shop.skin.glacelle-snow-globe": "Snow Globe",
   "shop.skin.glacelle-snow-globe.text":
-    "Snow drifting inside a glassy body; dashing leaves snowflakes",
+    "A snow-hemmed cape on a glassy body; dashing leaves snowflakes",
   "shop.skin.glacelle-deep-glow": "Deep Glow",
   "shop.skin.glacelle-deep-glow.text":
     "A deep-sea dancer's gown, kelp-ribbon sleeves and a glowing pearl; magenta skills",
@@ -722,7 +724,7 @@ export const shop = {
     "A feathered archer's cap and striped wings; dashing leaves gold dust",
   "shop.skin.halcyra-winter-plume": "Winter Plume",
   "shop.skin.halcyra-winter-plume.text":
-    "Frost-white feathers and earmuffs; dashing leaves snowflakes",
+    "A feather-quilted jacket and knitted earmuffs; dashing leaves snowflakes",
   "shop.skin.halcyra-paper-crane": "Paper Crane",
   "shop.skin.halcyra-paper-crane.text":
     "A coat of crisp folded paper, a little crane glowing on the brow; crimson skills",
@@ -740,10 +742,10 @@ export const shop = {
   "shop.skin.sunbara-rose-quartz.text": "Soft rose pink",
   "shop.skin.sunbara-bathhouse": "Bathhouse",
   "shop.skin.sunbara-bathhouse.text":
-    "A folded towel and steamy stripes; dashing blows bubbles",
+    "A fluffy bathrobe and a folded towel; dashing blows bubbles",
   "shop.skin.sunbara-snow-day": "Snow Day",
   "shop.skin.sunbara-snow-day.text":
-    "Snow-dusted fur and a knitted scarf; dashing leaves snowflakes",
+    "A camel duffel coat and a wide red scarf; dashing leaves snowflakes",
   "shop.skin.sunbara-sunflower": "Sunflower",
   "shop.skin.sunbara-sunflower.text":
     "A straw hat with one big glowing sunflower, a green apron and a sack of seeds",
@@ -785,7 +787,7 @@ export const shop = {
     "A spotted toadstool cap; dashing drops leaves",
   "shop.skin.wombolder-snowplough": "Snowplough",
   "shop.skin.wombolder-snowplough.text":
-    "Frosted fur and a pom-pom hat; dashing kicks up snow",
+    "A stout wool coat and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
   "shop.skin.wombolder-gold-rush.text":
     "A crumpled felt hat, braces and a river pan of glowing nuggets; gold skills",
@@ -848,7 +850,7 @@ export const shop = {
     "An acorn cap, perfect for naps; dashing drops leaves",
   "shop.skin.mossloth-cozy-knit": "Cozy Knit",
   "shop.skin.mossloth-cozy-knit.text":
-    "A knitted scarf over frosty fur; dashing leaves snowflakes",
+    "A big comfy cardigan and a long red scarf; dashing leaves snowflakes",
   "shop.skin.mossloth-bonsai-keeper": "Bonsai Keeper",
   "shop.skin.mossloth-bonsai-keeper.text":
     "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",

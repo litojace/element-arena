@@ -2,6 +2,7 @@ import { line, path, type Pt } from "../../champion-redesign/kit";
 import { clothFill, type Fabric } from "./fabric";
 import { fold } from "./folds";
 import type { Kit } from "./types";
+import { widened, widenedRun } from "./widened";
 
 /**
  * A plump bow of soft cloth, its middle at (0, 0): two loops that show their
@@ -26,13 +27,8 @@ const LOOP =
 const half = (k: Kit, way: 1 | -1, wide: number, { cloth, edge }: Bow) => {
   const side = way > 0 ? "r" : "l";
   // Mirrored by its numbers, so the light stays where it is.
-  const turned = (d: string) =>
-    d.replace(
-      /(-?[\d.]+) (-?[\d.]+)/g,
-      (_, x: string, y: string) => `${+(+x * way * wide).toFixed(1)} ${y}`,
-    );
-  const run = (points: readonly Pt[]) =>
-    points.map(([x, y]): Pt => [x * way * wide, y]);
+  const turned = (d: string) => widened(d, way * wide);
+  const run = (points: readonly Pt[]) => widenedRun(points, way * wide);
   return (
     k.form(
       turned(END),

@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "旅行斗篷或外套、指南针胸针，再配挎包、毛毯卷或软帽",
   "shop.collection.moonlit-tea.skinText":
-    "交领丝袍、花朵发簪和系好的腰带蝴蝶结",
+    "交领棉袍、花朵发簪和系好的腰带蝴蝶结",
   "shop.collection.astral-court.skinText": "午夜天鹅绒、星座刺绣和水晶头冠",
   "shop.collection.abyssal-expedition.skinText":
     "一支深海小队，各有各的岗位，各带一盏小灯",
@@ -479,7 +479,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static": "薄荷静电",
   "shop.skin.voltkit-mint-static.text": "薄荷绿和白色",
   "shop.skin.voltkit-snowcap": "雪帽",
-  "shop.skin.voltkit-snowcap.text": "结霜的毛发和耳罩；冲刺留下雪花",
+  "shop.skin.voltkit-snowcap.text": "冰蓝色羽绒背心和毛绒耳罩；冲刺留下雪花",
   "shop.skin.voltkit-kite-runner": "追风筝",
   "shop.skin.voltkit-kite-runner.text": "纸风筝条纹和飘带；冲刺撒下彩纸",
   "shop.skin.voltkit-neon-arcade": "霓虹街机",
@@ -500,7 +500,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-chili-pepper": "辣椒",
   "shop.skin.cindrake-chili-pepper.text": "亮红色配绿色椒蒂；冲刺喷出香料",
   "shop.skin.cindrake-blue-flame": "蓝焰",
-  "shop.skin.cindrake-blue-flame.text": "清凉的蓝色焰冠和白热技能",
+  "shop.skin.cindrake-blue-flame.text": "清凉的蓝色焰冠、毛绒边外套和白热技能",
   "shop.skin.cindrake-volcano-forge": "火山熔炉",
   "shop.skin.cindrake-volcano-forge.text":
     "吹玻璃匠长外套，吹管顶着发光的熔融玻璃；命中迸出火花",
@@ -554,7 +554,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-rosy-maple": "玫瑰枫",
   "shop.skin.lumoth-rosy-maple.text": "粉色和奶油黄；轻柔的粉尘",
   "shop.skin.lumoth-paper-lantern": "纸灯笼",
-  "shop.skin.lumoth-paper-lantern.text": "翅膀像温暖的纸灯笼",
+  "shop.skin.lumoth-paper-lantern.text": "圆鼓鼓的灯笼裙，翅膀像温暖的纸灯笼",
   "shop.skin.lumoth-aurora": "极光",
   "shop.skin.lumoth-aurora.text": "织着极光的夜空披肩、发光小星星和极光翅膀",
   "shop.skin.lumoth-photon": "光子",
@@ -590,7 +590,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai": "盆景",
   "shop.skin.terradon-bonsai.text": "头顶迷你盆景；冲刺时落叶纷飞",
   "shop.skin.terradon-snowball": "雪球",
-  "shop.skin.terradon-snowball.text": "积雪的壳和针织围巾",
+  "shop.skin.terradon-snowball.text": "圆滚滚像雪球的抓绒衫和厚厚的针织围巾",
   "shop.skin.terradon-geode": "晶洞",
   "shop.skin.terradon-geode.text":
     "洞穴探险夹克，龟壳裂开露出发光紫水晶；水晶柱",
@@ -607,7 +607,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit": "青绿之灵",
   "shop.skin.duskveil-teal-spirit.text": "青绿火焰，藏青兜帽",
   "shop.skin.duskveil-pumpkin-lantern": "南瓜灯",
-  "shop.skin.duskveil-pumpkin-lantern.text": "雕花南瓜的光；冲刺落下秋叶",
+  "shop.skin.duskveil-pumpkin-lantern.text":
+    "圆滚滚的南瓜外衣和叶子领；冲刺落下秋叶",
   "shop.skin.duskveil-paper-lantern": "纸灯笼",
   "shop.skin.duskveil-paper-lantern.text": "红纸灯笼的光和流苏",
   "shop.skin.duskveil-candlelight": "烛光",
@@ -627,7 +628,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.coilemur-firecracker": "爆竹",
   "shop.skin.coilemur-firecracker.text": "吉祥红配金环尾巴；冲刺炸出彩纸",
   "shop.skin.coilemur-frost-fuse": "冰霜引信",
-  "shop.skin.coilemur-frost-fuse.text": "冰霜毛发和毛线球帽；冲刺留下雪花",
+  "shop.skin.coilemur-frost-fuse.text": "冰蓝色毛衣和毛线球帽；冲刺留下雪花",
   "shop.skin.coilemur-tesla-coil": "特斯拉线圈",
   "shop.skin.coilemur-tesla-coil.text":
     "发明家橡胶围裙、推起的护目镜和发光铜线圈；噼啪脉冲",
@@ -643,7 +644,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum": "李子",
   "shop.skin.pyranda-plum.text": "李子色毛发，蜜桃脸",
   "shop.skin.pyranda-chestnut-grove": "栗子林",
-  "shop.skin.pyranda-chestnut-grove.text": "栗棕色配橡果帽；冲刺落叶纷飞",
+  "shop.skin.pyranda-chestnut-grove.text": "栗棕色配软刺栗壳帽；冲刺落叶纷飞",
   "shop.skin.pyranda-street-vendor": "街头小贩",
   "shop.skin.pyranda-street-vendor.text": "折纸帽和条纹外套；冲刺喷出香料",
   "shop.skin.pyranda-fireside-knit": "炉边毛衣",
@@ -663,7 +664,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-water-lily": "睡莲",
   "shop.skin.glacelle-water-lily.text": "花瓣粉配莲花；冲刺洒落花瓣",
   "shop.skin.glacelle-snow-globe": "雪景球",
-  "shop.skin.glacelle-snow-globe.text": "玻璃般的身体里雪花飘飘；冲刺留下雪花",
+  "shop.skin.glacelle-snow-globe.text":
+    "玻璃般的身体披着雪边小斗篷；冲刺留下雪花",
   "shop.skin.glacelle-deep-glow": "深海辉光",
   "shop.skin.glacelle-deep-glow.text":
     "深海舞者长裙、海带飘带袖和发光珍珠；品红技能",
@@ -681,7 +683,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.halcyra-fletcher": "制箭师",
   "shop.skin.halcyra-fletcher.text": "插羽弓手帽和条纹翅膀；冲刺留下金粉",
   "shop.skin.halcyra-winter-plume": "冬羽",
-  "shop.skin.halcyra-winter-plume.text": "霜白羽毛和耳罩；冲刺留下雪花",
+  "shop.skin.halcyra-winter-plume.text":
+    "羽毛纹绗缝外套和针织耳罩；冲刺留下雪花",
   "shop.skin.halcyra-paper-crane": "纸鹤",
   "shop.skin.halcyra-paper-crane.text":
     "挺括的折纸外套，额前一只发光小纸鹤；深红技能",
@@ -697,9 +700,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz": "粉晶",
   "shop.skin.sunbara-rose-quartz.text": "柔和玫瑰粉",
   "shop.skin.sunbara-bathhouse": "澡堂",
-  "shop.skin.sunbara-bathhouse.text": "叠好的毛巾和蒸汽条纹；冲刺吹出泡泡",
+  "shop.skin.sunbara-bathhouse.text": "毛茸茸的浴袍和叠好的毛巾；冲刺吹出泡泡",
   "shop.skin.sunbara-snow-day": "下雪天",
-  "shop.skin.sunbara-snow-day.text": "落雪的毛发和针织围巾；冲刺留下雪花",
+  "shop.skin.sunbara-snow-day.text":
+    "驼色牛角扣大衣和宽宽的红围巾；冲刺留下雪花",
   "shop.skin.sunbara-sunflower": "向日葵",
   "shop.skin.sunbara-sunflower.text":
     "草帽上一朵发光大向日葵、绿围裙和一袋种子",
@@ -735,7 +739,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.wombolder-mushroom-hollow": "蘑菇洞",
   "shop.skin.wombolder-mushroom-hollow.text": "斑点毒蘑菇帽；冲刺落叶纷飞",
   "shop.skin.wombolder-snowplough": "扫雪车",
-  "shop.skin.wombolder-snowplough.text": "结霜毛发和毛线球帽；冲刺扬起雪花",
+  "shop.skin.wombolder-snowplough.text":
+    "厚实的羊毛外套和毛线球帽；冲刺扬起雪花",
   "shop.skin.wombolder-gold-rush": "淘金热",
   "shop.skin.wombolder-gold-rush.text":
     "皱皱的毡帽、背带和一盘发光金块；金色技能",
@@ -789,7 +794,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mossloth-acorn-nap": "橡果午睡",
   "shop.skin.mossloth-acorn-nap.text": "午睡专用橡果帽；冲刺落叶纷飞",
   "shop.skin.mossloth-cozy-knit": "暖暖针织",
-  "shop.skin.mossloth-cozy-knit.text": "霜毛上围着针织围巾；冲刺留下雪花",
+  "shop.skin.mossloth-cozy-knit.text":
+    "宽松的针织开衫和长长的红围巾；冲刺留下雪花",
   "shop.skin.mossloth-bonsai-keeper": "盆景守护者",
   "shop.skin.mossloth-bonsai-keeper.text":
     "园丁围裙、腰间小剪刀和头顶开花的盆景；花开技能",

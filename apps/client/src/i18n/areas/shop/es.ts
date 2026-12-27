@@ -59,7 +59,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.wayfarer.skinText":
     "Capas y chaquetas de viaje, un pin de brújula y un morral, una manta enrollada o un sombrero blando",
   "shop.collection.moonlit-tea.skinText":
-    "Batas de seda cruzadas, pasadores de flores y moños obi",
+    "Batas de algodón cruzadas, pasadores de flores y moños obi",
   "shop.collection.astral-court.skinText":
     "Terciopelo de medianoche, bordados de constelaciones y diademas de cristal",
   "shop.collection.abyssal-expedition.skinText":
@@ -481,7 +481,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static.text": "Menta y blanco",
   "shop.skin.voltkit-snowcap": "Gorro de Nieve",
   "shop.skin.voltkit-snowcap.text":
-    "Pelaje escarchado y orejeras; el impulso deja copos de nieve",
+    "Chaleco acolchado azul hielo y orejeras de borreguito; el impulso deja copos de nieve",
   "shop.skin.voltkit-kite-runner": "Papalote",
   "shop.skin.voltkit-kite-runner.text":
     "Rayas de papalote y un listón al viento; el impulso deja confeti",
@@ -505,7 +505,7 @@ const lines: Lines<typeof shop> = {
     "Rojo brillante con rabito verde; el impulso suelta especias",
   "shop.skin.cindrake-blue-flame": "Llama Azul",
   "shop.skin.cindrake-blue-flame.text":
-    "Cresta azul fresca y habilidades al rojo blanco",
+    "Cresta azul fresca, chaqueta con borreguito y habilidades al rojo blanco",
   "shop.skin.cindrake-volcano-forge": "Forja Volcánica",
   "shop.skin.cindrake-volcano-forge.text":
     "Abrigo de soplador y vidrio fundido que brilla en la caña; golpes con chispas",
@@ -567,7 +567,7 @@ const lines: Lines<typeof shop> = {
     "Rosa y amarillo mantequilla; nubecitas de polvo suave",
   "shop.skin.lumoth-paper-lantern": "Farolillo de Papel",
   "shop.skin.lumoth-paper-lantern.text":
-    "Alas como cálidos farolillos de papel",
+    "Vestido farolillo y alas como cálidos farolillos de papel",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
     "Chal de cielo nocturno tejido con auroras, una estrella que brilla y alas de aurora",
@@ -608,7 +608,8 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai.text":
     "Un bonsái diminuto en la cabeza; caen hojas con el impulso",
   "shop.skin.terradon-snowball": "Bola de Nieve",
-  "shop.skin.terradon-snowball.text": "Caparazón nevado y bufanda tejida",
+  "shop.skin.terradon-snowball.text":
+    "Un suéter de borreguito redondo como bola de nieve y una bufanda gruesa",
   "shop.skin.terradon-geode": "Geoda",
   "shop.skin.terradon-geode.text":
     "Chaqueta de espeleólogo y caparazón abierto con amatista brillante; pilares de cristal",
@@ -626,7 +627,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "Llama turquesa, capucha azul marino",
   "shop.skin.duskveil-pumpkin-lantern": "Farol Calabaza",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "Brillo de calabaza tallada; hojas de otoño con el impulso",
+    "Túnica redonda de calabaza y cuello de hojas; hojas de otoño con el impulso",
   "shop.skin.duskveil-paper-lantern": "Farolillo de Papel",
   "shop.skin.duskveil-paper-lantern.text": "Brillo de farolillo rojo y borlas",
   "shop.skin.duskveil-candlelight": "Luz de Vela",
@@ -649,7 +650,7 @@ const lines: Lines<typeof shop> = {
     "Rojo de la suerte con cola de franjas doradas; el impulso truena confeti",
   "shop.skin.coilemur-frost-fuse": "Mecha Helada",
   "shop.skin.coilemur-frost-fuse.text":
-    "Pelaje helado y gorro con pompón; el impulso deja copos de nieve",
+    "Suéter de lana azul hielo y gorro con pompón; el impulso deja copos de nieve",
   "shop.skin.coilemur-tesla-coil": "Bobina Tesla",
   "shop.skin.coilemur-tesla-coil.text":
     "Delantal de goma, gafas y bobina de cobre que brilla; pulso que chisporrotea",
@@ -667,7 +668,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "Pelaje ciruela, cara durazno",
   "shop.skin.pyranda-chestnut-grove": "Bosque de Castaños",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Café castaño con gorro de bellota; caen hojas con el impulso",
+    "Café castaño con gorro de erizo de castaña; caen hojas con el impulso",
   "shop.skin.pyranda-street-vendor": "Puesto Callejero",
   "shop.skin.pyranda-street-vendor.text":
     "Gorro de papel doblado y saco a rayas; el impulso suelta especias",
@@ -691,7 +692,7 @@ const lines: Lines<typeof shop> = {
     "Rosa pétalo con flor de loto; el impulso esparce pétalos",
   "shop.skin.glacelle-snow-globe": "Esfera de Nieve",
   "shop.skin.glacelle-snow-globe.text":
-    "Nieve que flota en un cuerpo de cristal; el impulso deja copos de nieve",
+    "Capita con borde de nieve en un cuerpo de cristal; el impulso deja copos de nieve",
   "shop.skin.glacelle-deep-glow": "Brillo Abisal",
   "shop.skin.glacelle-deep-glow.text":
     "Vestido abisal, mangas de alga y una perla que brilla; habilidades magenta",
@@ -712,7 +713,7 @@ const lines: Lines<typeof shop> = {
     "Gorra de arquero con pluma y alas a rayas; el impulso deja polvo dorado",
   "shop.skin.halcyra-winter-plume": "Pluma Invernal",
   "shop.skin.halcyra-winter-plume.text":
-    "Plumas blanco escarcha y orejeras; el impulso deja copos de nieve",
+    "Chaqueta acolchada en plumas y orejeras tejidas; el impulso deja copos de nieve",
   "shop.skin.halcyra-paper-crane": "Grulla de Papel",
   "shop.skin.halcyra-paper-crane.text":
     "Abrigo de papel doblado y una grullita que brilla; habilidades carmesí",
@@ -730,10 +731,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "Rosa suavecito",
   "shop.skin.sunbara-bathhouse": "Baño Termal",
   "shop.skin.sunbara-bathhouse.text":
-    "Toalla doblada y rayas de vapor; el impulso hace burbujas",
+    "Bata esponjosa y toalla doblada; el impulso hace burbujas",
   "shop.skin.sunbara-snow-day": "Día Nevado",
   "shop.skin.sunbara-snow-day.text":
-    "Pelaje nevado y bufanda tejida; el impulso deja copos de nieve",
+    "Abrigo camel con botones de madera y bufanda roja; el impulso deja copos de nieve",
   "shop.skin.sunbara-sunflower": "Girasol",
   "shop.skin.sunbara-sunflower.text":
     "Sombrero de paja con un girasol enorme que brilla, delantal verde y saquito de semillas",
@@ -775,7 +776,7 @@ const lines: Lines<typeof shop> = {
     "Sombrero de hongo con puntos; caen hojas con el impulso",
   "shop.skin.wombolder-snowplough": "Quitanieves",
   "shop.skin.wombolder-snowplough.text":
-    "Pelaje escarchado y gorro con pompón; el impulso levanta nieve",
+    "Abrigo de lana bien grueso y gorro con pompón; el impulso levanta nieve",
   "shop.skin.wombolder-gold-rush": "Fiebre del Oro",
   "shop.skin.wombolder-gold-rush.text":
     "Sombrero de fieltro, tirantes y pepitas que brillan; habilidades doradas",
@@ -838,7 +839,7 @@ const lines: Lines<typeof shop> = {
     "Gorro de bellota para la siesta; caen hojas con el impulso",
   "shop.skin.mossloth-cozy-knit": "Tejido Acogedor",
   "shop.skin.mossloth-cozy-knit.text":
-    "Bufanda tejida sobre pelaje escarchado; el impulso deja copos de nieve",
+    "Cárdigan enorme y bufanda roja larga; el impulso deja copos de nieve",
   "shop.skin.mossloth-bonsai-keeper": "Guardián Bonsái",
   "shop.skin.mossloth-bonsai-keeper.text":
     "Delantal, tijeras y un bonsái en flor en la cabeza; habilidades de flor",

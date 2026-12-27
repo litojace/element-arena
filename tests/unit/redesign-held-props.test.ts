@@ -20,6 +20,8 @@ drawClassic();
 drawOlder(
   "lumoth-nova-vanguard",
   "terradon-nova-vanguard",
+  // The Rare robe that rare-fashion.ts cuts, not the tailored one.
+  ...Object.keys(POLISHED).map((id) => `${id}-moonlit-tea`),
   "terradon-hero-squad",
 );
 
@@ -212,6 +214,9 @@ describe("a big prop on arms that hang", () => {
   it("Terradon's knit scarf is under its shell from behind", () => {
     const wool = "#ffd2d2";
     expect(part("terradon", "up", "snowball", "scarf")).toContain(wool);
+    // The scarves from before 2.0's winter costumes.
+    previewUntailored("terradon-snowball", true);
+    previewUntailored("sunbara-snow-day", true);
     useRedesign("terradon", POLISHED.terradon!);
     try {
       expect(part("terradon", "up", "snowball", "scarf")).not.toContain(wool);
@@ -221,6 +226,8 @@ describe("a big prop on arms that hang", () => {
       useRedesign("sunbara", POLISHED.sunbara!);
       expect(part("sunbara", "up", "snow-day", "scarf")).toContain(wool);
     } finally {
+      previewUntailored("terradon-snowball", false);
+      previewUntailored("sunbara-snow-day", false);
       useRedesign("sunbara", null);
       useRedesign("terradon", null);
     }

@@ -1218,6 +1218,7 @@ export function creatureLayers(
     // A tailored costume sews its own.
     sleeve: costume ? null : sleeveOf(id, art, p),
     sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    tailoredArms: !!costume && !costume.bareArms,
     nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
   if (layers.head) layers.head = settleMouths(layers.head, mood, !!costume);

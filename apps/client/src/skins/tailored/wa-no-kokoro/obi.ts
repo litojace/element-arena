@@ -5,6 +5,7 @@ import { twistedCord } from "../edging";
 import { clothFill, type Fabric } from "../fabric";
 import { fading, fold } from "../folds";
 import type { Kit } from "../types";
+import { widened, widenedRun } from "../widened";
 
 /**
  * The obi: a stiff wide sash wound round a kimono. A formal one has a soft scarf
@@ -91,13 +92,9 @@ export const bunko = (
   },
 ) => {
   // Mirrored by its numbers, so the light stays where it is.
-  const turned = (d: string, way: 1 | -1) =>
-    d.replace(
-      /(-?[\d.]+) (-?[\d.]+)/g,
-      (_, x: string, y: string) => `${+(+x * way * wide).toFixed(1)} ${y}`,
-    );
+  const turned = (d: string, way: 1 | -1) => widened(d, way * wide);
   const run = (points: readonly Pt[], way: 1 | -1) =>
-    points.map(([x, y]): Pt => [x * way * wide, y]);
+    widenedRun(points, way * wide);
   const half = (way: 1 | -1) => {
     const name = way > 0 ? "bl" : "br";
     return (

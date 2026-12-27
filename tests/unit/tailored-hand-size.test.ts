@@ -7,13 +7,15 @@ import {
 } from "../../apps/client/src/champion-redesign/kit";
 import type { RedesignView } from "../../apps/client/src/champion-redesign/registry";
 import { isHeldUp } from "../../apps/client/src/skins/free-paw";
-import { UNDER_MITT } from "../../apps/client/src/skins/tailored/closed-paw";
+import {
+  DRAWN_WIDE,
+  UNDER_MITT,
+} from "../../apps/client/src/champion-redesign/plush/closed-mitt";
 import type {
   handShape,
   palmShape,
 } from "../../apps/client/src/skins/tailored/hand-shape";
 import {
-  DRAWN_WIDE,
   fistOverPaw,
   freePawWide,
   handSize,

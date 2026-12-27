@@ -26,7 +26,9 @@ import { SPECTRAL_WARDEN } from "./void/auralynx";
 import { CYBER } from "./cyber";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
+import { MOONLIT_TEA } from "./moonlit-tea";
 import { NEON_CAMPUS } from "./neon-campus";
+import { RARE_FESTIVAL } from "./rare-festival";
 import { SKY_PIRATES } from "./sky-pirates";
 import { WAYFARER } from "./wayfarer";
 import { GRAND_PRIX } from "./grand-prix";
@@ -71,6 +73,8 @@ import { VOLTKIT } from "./costumes/voltkit";
 import { WOMBOLDER } from "./costumes/wombolder";
 import { SUN_DYNASTY } from "./sun-dynasty";
 import { NOVA_VANGUARD } from "./nova-vanguard";
+import { RARE_GARDEN } from "./rare-garden";
+import { RARE_WINTER } from "./rare-winter";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -143,13 +147,17 @@ for (const [skin, costume] of Object.entries({
   ...ARIRANG,
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
+  ...MOONLIT_TEA,
   ...SKY_PIRATES,
   ...RAINY_DAY,
   ...WAYFARER,
   ...ASTRAL_COURT,
   ...CYBER,
   ...GRAND_PRIX,
+  ...RARE_FESTIVAL,
+  ...RARE_GARDEN,
   ...HERO_SQUAD,
   ...SINGLES,
+  ...RARE_WINTER,
 }))
   offerTailored(skin, costume);

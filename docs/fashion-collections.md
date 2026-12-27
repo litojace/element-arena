@@ -10,7 +10,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                                      |
 | ------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wayfarer           | Rare / 1,500        | One tailored trail garment (a cape, jacket, smock or poncho) and one accessory (a compass pin on a red neckerchief, with a satchel, bedroll, map or soft hat on some), drawn for the 2.0 bodies in `skins/tailored/wayfarer/`; a short dash leaf trail    |
-| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                                           |
+| Moonlit Tea        | Rare / 1,500        | A cotton summer robe of one dye with a small print at the hem, an obi tied in a bow behind, one blossom hairpin; a short petal dash trail                                                                                                                 |
 | Astral Court       | Rare / 1,500        | One midnight velvet garment per champion in its own cut (tailcoat, short cape, wrapped tunic, surcoat, gown, jerkin...) with a small constellation of its own in pale thread, and a slim crystal diadem on the head; nothing lit; a short star dash trail |
 | Abyssal Expedition | Epic / 3,500        | One deep-sea crew, a job and a dive outfit for each champion, one small still light on each; a bubble dash trail                                                                                                                                          |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                     |
@@ -64,7 +64,7 @@ draw anatomy with them.
 | Collection         | Body                                        | Costume fabric                                   |
 | ------------------ | ------------------------------------------- | ------------------------------------------------ |
 | Wayfarer           | Honey and russet                            | Field green, cream                               |
-| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)          |
+| Moonlit Tea        | Blossom pink                                | Indigo cotton (tea green on five champions)      |
 | Astral Court       | Midnight indigo                             | Midnight-blue velvet, silver-gold edge           |
 | Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Its job's own dive outfit, one small still light |
 
@@ -709,6 +709,19 @@ zodiac. The diadem sits on the head; nothing floats over it.
 | Pangrove  | Verdant Zodiac      | A sleeveless jerkin cut in leaves                           | A bent twig             |
 | Mossloth  | Dreaming Equinox    | A loose wrapped robe                                        | Two even knots          |
 
+## Rare: Moonlit Tea
+
+One tea house at 1,500 coins (`FASHION_ROSTER` in `shop.ts`), a tea for every
+champion. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/moonlit-tea/`) by the Rare rule: one garment and one accessory,
+no light and no rich pattern. All eighteen wear a plain cotton summer robe, left
+over right, with a pink obi; the dye, the sleeves, the bow, the blossom and the
+print at the hem differ with the tea. The table of teas, and where the garments
+come from: [moonlit-tea-references.md](moonlit-tea-references.md).
+
+Version 1's drawing, for a champion brought back in
+`champion-redesign/in-use.ts`, is still in `rare-fashion.ts`.
+
 ## Epic: Abyssal Expedition
 
 One crew at 3,500 coins, and a job of its own for every champion. On the 2.0
@@ -800,6 +813,31 @@ helmet part at fight size.
 | Shadopus  | Stealth Mk    | Repair robot: a lilac cap with two feelers, a wrench and a screwdriver                                                  | The dot on the cap                          |
 | Pangrove  | Scale Roller  | Road roller: a drum on the belly, tin scales on the helmet and the back                                                 | The paw print on its paddle                 |
 | Mossloth  | Treehugger Mk | Gardener: a green helmet with a sprout, a trough of plants on its back                                                  | The glass bell over the sapling on its palm |
+
+## Rare: the garden's single skins
+
+The thirteen Rares of the Garden set are one of a kind, one for a champion. On
+the 2.0 bodies each is a tailored costume (`skins/tailored/rare-garden/`,
+[costume-tailoring.md](costume-tailoring.md)): one garment and one accessory,
+nothing lit, and the print its fur already had. That print stays on the fur:
+`art/pattern-over.ts` keeps it off what a champion holds and off the cloth it
+wears by nature (`wornCloth`, Shadopus's blindfold).
+
+| Champion  | Skin             | Garment                                                   | Accessory                                        |
+| --------- | ---------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| Cindrake  | Chili Pepper     | A pod vest of red satin                                   | A pepper's green stalk cap                       |
+| Tidefin   | Koi Pond         | A half-coat with a koi's patches, its hem ending in a fin | A water-lily clasp                               |
+| Auralynx  | Cherry Blossom   | A loose robe of blossom-pink silk with a petal collar     | One open blossom for its clasp                   |
+| Lumoth    | Rosy Maple       | A velvet smock in butter and pink                         | A maple key for a pin                            |
+| Mystowl   | Witch's Familiar | A short plum cloak lined in potion green                  | A crooked witch's hat, a plum band and no buckle |
+| Terradon  | Bonsai           | An old hemp apron, snips in its pocket                    | The bonsai on its head                           |
+| Pyranda   | Chestnut Grove   | A ribbed wool waistcoat with chestnut buttons             | Half a chestnut's spiny husk for a cap           |
+| Glacelle  | Water Lily       | A dress of satin petals, row over row                     | An open lily by its ear                          |
+| Astrabun  | Clover           | Linen overalls, a four-leaf clover on the bib             | A crown of white clover and leaves               |
+| Wombolder | Mushroom Hollow  | A cream smock pleated like gills                          | A red toadstool cap with cream warts             |
+| Shadopus  | Tide Pool        | A sand-colored linen wrap hemmed in shells                | A starfish clip                                  |
+| Pangrove  | Blossom          | A rose pinafore over a white blouse                       | A crown of large cherry blossoms                 |
+| Mossloth  | Acorn Nap        | A flannel nightshirt with acorn buttons                   | An acorn's cup for a nightcap                    |
 
 ## The Epic finish
 

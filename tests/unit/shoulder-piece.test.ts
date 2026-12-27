@@ -8,7 +8,7 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
 import { drawOlder } from "./older-drawing";
-import { isRedrawn } from "./redrawn-mythicals";
+import { coversStones } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
@@ -17,9 +17,9 @@ afterEach(() => useRedesign("terradon", null));
 
 const LOOKS = [
   undefined,
-  // One drawn anew as a whole costume has shoulders of its own.
+  // Those whose clothes lie over the shoulders wear none.
   ...CHAMPION_SKINS.filter(
-    (s) => s.champion === "terradon" && !isRedrawn(s.id),
+    (s) => s.champion === "terradon" && !coversStones(s.id),
   ).map((s) => ({ skin: s.id })),
 ];
 /** Looks with a shield in that paw, in front of the stone. */

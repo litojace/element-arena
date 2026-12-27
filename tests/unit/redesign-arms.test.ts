@@ -29,6 +29,8 @@ const HANG: readonly CharacterId[] = [
   "auralynx",
   // Its blade is on its back (back-weapon.test.ts).
   "tidefin",
+  // Its fist hangs round the mallet (the owner, 26 Dec).
+  "astrabun",
 ];
 
 afterEach(() => {

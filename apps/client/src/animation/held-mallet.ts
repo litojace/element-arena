@@ -30,7 +30,7 @@ export class HeldMallet {
     this.there = approach(this.there, !swinging, dtMs, PUT_AWAY, PUT_AWAY);
     const away = putAwayKey(key),
       apart = this.there < 1 && this.scene.textures.exists(away);
-    wear(this.arm, apart ? away : key);
+    wear(this.arm, apart ? away : key, this.arm);
     if (apart) this.fade(this.held(key), key);
     else this.twin?.setVisible(false);
   }
@@ -45,7 +45,7 @@ export class HeldMallet {
 
   private fade(twin: Phaser.GameObjects.Image, key: string) {
     const { arm } = this;
-    wear(twin, key);
+    wear(twin, key, arm);
     this.twins.seat(twin, arm);
     twin
       .setPosition(arm.x, arm.y)
@@ -57,6 +57,16 @@ export class HeldMallet {
   }
 }
 
-function wear(image: Phaser.GameObjects.Image, key: string) {
+/**
+ * Shows `key` on an image turned about the arm's own pivot, to the arm's side.
+ * A new texture brings the pivot of the view it was drawn for, and an arm may
+ * show another view's, mirrored (mirrored-art.ts).
+ */
+function wear(
+  image: Phaser.GameObjects.Image,
+  key: string,
+  { originX, originY, flipX }: Phaser.GameObjects.Image,
+) {
   if (image.texture.key !== key) image.setTexture(key);
+  image.setFlipX(flipX).setOrigin(originX, originY);
 }

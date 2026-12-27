@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { outlineSpan } from "../../apps/client/src/skins/head-fit";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawOlder } from "./older-drawing";
 import { sameSideBehind } from "./one-sided-pieces";
 
 /**
@@ -55,6 +56,9 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#a04fe0",
     "#ff4f8b",
   ],
+  "sunbara-bathhouse": [FOLDS, "#b05e72"],
+  "mystowl-scholar": [FOLDS, "#1c1226"],
+  "pyranda-street-vendor": ["the shaded side of the paper hat", "#b5a88c"],
   "sunbara-hero-squad": ["the light on the yuzu", "#ffffff"],
   "lumoth-hero-squad": [FOLDS, "#b9986a"],
   "glacelle-hero-squad": ["the light on the ice crown", "#ffffff"],
@@ -219,6 +223,25 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "cindrake-neon-campus": [FOLDS, "#93a6b8"],
   "lumoth-neon-campus": [FOLDS, "#17473a"],
   "astrabun-neon-campus": [FOLDS, "#151a48"],
+  "astrabun-clover": [
+    ROUND,
+    "#2e5a2a",
+    "#fff7f2",
+    "#ffc4d4",
+    "#5fb84f",
+    "#8fd46a",
+  ],
+  "wombolder-mushroom-hollow": [FOLDS, "#c0a072"],
+  "shadopus-tide-pool": [FOLDS, "#ad8352"],
+  "pangrove-blossom": [
+    "a fold of the pinafore, and leaves in a wreath right round the head",
+    "#8a2450",
+    "#79b85a",
+  ],
+  "mossloth-acorn-nap": [FOLDS, "#b99260"],
+  "sunbara-snow-day": [FOLDS, "#754a26"],
+  "wombolder-snowplough": [FOLDS, "#3a4d64"],
+  "mossloth-cozy-knit": [FOLDS, "#bf9f74"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
   "voltkit-astral-court": [FOLDS, "#0b1236"],
@@ -322,26 +345,32 @@ describe("a thing worn on one side", () => {
     expect(tip(up)).toBeCloseTo(200 - tip(down), 0);
   });
 
-  it("the blossoms of the moonlit tea are pinned to the head from behind", () => {
-    const loose: string[] = [];
-    let seen = 0;
-    for (const id of IDS) {
-      useRedesign(id, POLISHED[id]!);
-      const flame = creatureLayers(id, "up", "normal", {
-        skin: `${id}-moonlit-tea`,
-        stage: 1,
-      }).layers.flame;
-      // The heart of the larger blossom, drawn in place (not turned over).
-      const heart = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.95/.exec(flame);
-      if (!heart) continue;
-      seen++;
-      const [x, y] = [Number(heart[1]), Number(heart[2])];
-      const [left] = outlineSpan(REDESIGN_HEAD_SHAPE[id].up, y);
-      if (flame.includes("matrix(-1 0 0 1") || x < left || x > 100)
-        loose.push(`${id}: ${x} at ${y}, the head starts at ${left}`);
-    }
-    expect(loose).toEqual([]);
-    expect(seen).toBeGreaterThan(5);
+  describe("in the drawing from before", () => {
+    drawOlder(...IDS.map((id) => `${id}-moonlit-tea`));
+
+    it("the blossoms of the moonlit tea are pinned to the head from behind", () => {
+      const loose: string[] = [];
+      let seen = 0;
+      for (const id of IDS) {
+        useRedesign(id, POLISHED[id]!);
+        const flame = creatureLayers(id, "up", "normal", {
+          skin: `${id}-moonlit-tea`,
+          stage: 1,
+        }).layers.flame;
+        // The heart of the larger blossom, drawn in place (not turned over).
+        const heart = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.95/.exec(
+          flame,
+        );
+        if (!heart) continue;
+        seen++;
+        const [x, y] = [Number(heart[1]), Number(heart[2])];
+        const [left] = outlineSpan(REDESIGN_HEAD_SHAPE[id].up, y);
+        if (flame.includes("matrix(-1 0 0 1") || x < left || x > 100)
+          loose.push(`${id}: ${x} at ${y}, the head starts at ${left}`);
+      }
+      expect(loose).toEqual([]);
+      expect(seen).toBeGreaterThan(5);
+    });
   });
 
   it("Shadopus's mask is knotted on the side its ends blow from", () => {

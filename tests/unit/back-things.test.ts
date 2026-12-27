@@ -52,6 +52,7 @@ describe("what a costume carries on its back or at its hip", () => {
     "halcyra-nova-vanguard",
     "lumoth-nova-vanguard",
     "mystowl-nova-vanguard",
+    "pangrove-lantern-night",
   );
 
   it.each(CARRIED)("%s %s: the %s is tied on", (id, collection) => {
