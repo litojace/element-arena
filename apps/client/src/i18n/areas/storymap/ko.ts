@@ -51,6 +51,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.comic.line": "모든 건 여기서 시작돼요. 간식 챙겨요.",
   "storymap.comic.next": "그다음 이야기예요. 싸움 없이 읽기만 해요.",
   "storymap.comic.read": "읽기",
+  "storymap.comic.opening": "잠깐만요, 만화가 펼쳐지는 중이에요…",
   "storymap.kind.duel": "1대1",
   "storymap.kind.teams": "팀전",
   "storymap.kind.ffa": "개인전",

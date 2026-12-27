@@ -147,14 +147,54 @@ export type PetParts = Record<PetView, PetPart[]>;
 const COLS = 6;
 /** A cell's side with its room (art units). */
 const CELL = PET_STILL_BOX.size;
-const parting = new Map<string, Promise<PetParts | undefined>>();
+const parting = new Map<string, Promise<PetPart[] | undefined>>();
+/** One view's parts, painted once (a failed paint may try again later). */
+function viewParts(
+  skin: PetSkin,
+  view: PetView,
+  res: PetPaintRes,
+  live: boolean,
+  rest: () => Promise<void>,
+) {
+  const key = `${skin.id}:${view}@${res}${live ? ":live" : ""}`;
+  let job = parting.get(key);
+  if (!job) {
+    job = paintView(skin, view, res, live, rest);
+    parting.set(key, job);
+    void job.then((parts) => {
+      if (!parts) parting.delete(key);
+    });
+  }
+  return job;
+}
+const noRest = () => Promise.resolve();
 /**
- * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, `res`
- * px a unit, for moving them (pet-rig.ts): each view one picture with every
- * part in its own cell, decoded once, then each cell cut to what it draws.
- * Back to front, as the art stacks them. A view at a time, so a fine paint
- * (the Shop's) never holds one huge sheet.
+ * Paint a skin's parts (pet-art.ts, `petLayers`) in these `views` once,
+ * `res` px a unit, for moving them (pet-rig.ts): each view one picture with
+ * every part in its own cell, decoded once, then each cell cut to what it
+ * draws. Back to front, as the art stacks them. A view at a time, so a fine
+ * paint (the Shop's) never holds one huge sheet. A view not asked for has
+ * no parts. `rest` is asked before each small piece of work, for a place
+ * that paints behind something that moves (story/comic/pace.ts).
  */
+export async function paintPetViewParts(
+  skin: PetSkin,
+  views: Iterable<PetView>,
+  res: PetPaintRes,
+  rest: () => Promise<void> = noRest,
+  live = false,
+): Promise<PetParts | undefined> {
+  const parts = Object.fromEntries(
+    PET_VIEWS.map((v) => [v, [] as PetPart[]]),
+  ) as PetParts;
+  for (const view of views) {
+    const painted = await viewParts(skin, view, res, live, rest);
+    if (!painted) return undefined;
+    parts[view] = painted;
+  }
+  return parts;
+}
+/** A skin's parts in every view (paintPetViewParts). */
 export function paintPetParts(
   skin: PetSkin,
   res: PetPaintRes = PET_PAINT_RES[0],
@@ -165,33 +205,17 @@ export function paintPetParts(
    */
   live = false,
 ) {
-  const key = `${skin.id}@${res}${live ? ":live" : ""}`;
-  let job = parting.get(key);
-  if (!job) {
-    job = (async () => {
-      const parts = Object.fromEntries(
-        PET_VIEWS.map((v) => [v, [] as PetPart[]]),
-      ) as PetParts;
-      for (const view of PET_VIEWS)
-        if (!(await paintView(skin, view, res, parts[view], live)))
-          return undefined;
-      return parts;
-    })();
-    parting.set(key, job);
-    void job.then((p) => {
-      if (!p) parting.delete(key);
-    });
-  }
-  return job;
+  return paintPetViewParts(skin, PET_VIEWS, res, noRest, live);
 }
-/** One view's parts into `out`; false if it failed to paint. */
+/** One view's parts; undefined if it failed to paint. */
 async function paintView(
   skin: PetSkin,
   view: PetView,
   res: PetPaintRes,
-  out: PetPart[],
   live: boolean,
-) {
+  rest: () => Promise<void>,
+): Promise<PetPart[] | undefined> {
+  await rest();
   const { defs, layers } = petLayers(
     skin,
     `rig-${skin.id}-${view}${live ? "-live" : ""}`,
@@ -223,6 +247,7 @@ async function paintView(
     const image = new Image();
     image.src = url;
     await image.decode();
+    await rest();
     const sheet = document.createElement("canvas");
     sheet.width = w;
     sheet.height = h;
@@ -230,8 +255,9 @@ async function paintView(
     // edges are drawn exactly as the picture's are, so the parts put
     // together are the picture (no jump between them).
     const ctx = sheet.getContext("2d");
-    if (!ctx) return false;
+    if (!ctx) return undefined;
     ctx.drawImage(image, 0, 0, w, h);
+    await rest();
     // Where each part draws is read from a copy in memory, once.
     // Where canvases draw on the graphics card, reading one back stalls
     // the frame (plaza-sprite.ts: seconds of the Plaza's frames), and
@@ -243,15 +269,17 @@ async function paintView(
     probe.width = w;
     probe.height = h;
     const pg = probe.getContext("2d", { willReadFrequently: true });
-    if (!pg) return false;
+    if (!pg) return undefined;
     pg.drawImage(image, 0, 0, w, h);
     const data = pg.getImageData(0, 0, w, h).data;
     probe.width = probe.height = 0;
-    layers.forEach(([layer], i) => {
+    const out: PetPart[] = [];
+    for (const [i, [layer]] of layers.entries()) {
+      await rest();
       const cx = (i % cols) * cell,
         cy = Math.floor(i / cols) * cell;
       const box = trim(data, w, cx, cy, cell);
-      if (!box) return;
+      if (!box) continue;
       const part = document.createElement("canvas");
       part.width = box.w;
       part.height = box.h;
@@ -277,13 +305,13 @@ async function paintView(
         w: box.w / res,
         h: box.h / res,
       });
-    });
+    }
     // A part nobody shows would keep the whole sheet (finish-drawing.ts).
     finishDrawing(out.map((p) => p.image));
     sheet.width = sheet.height = 0;
-    return true;
+    return out;
   } catch {
-    return false;
+    return undefined;
   } finally {
     URL.revokeObjectURL(url);
   }

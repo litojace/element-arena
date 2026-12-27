@@ -42,14 +42,20 @@ import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
 import { chapterTurned } from "./trail/trail-turns";
 import { mountBookList, type BookList } from "./book-list";
+import { comicWait } from "./comic-wait";
+import type { ComicOpening } from "../comic/comic-screen";
 
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
   api: StoryApi;
   /** Start a stage, or its Encore (the map has closed). */
   play(stageId: string, encore: boolean): void;
-  /** Read a comic over the map; resolves when it is closed. */
-  read(comicId: string): Promise<unknown>;
+  /** Read a comic over the map; resolves when it is closed, or called off
+   *  before it showed (`opening.signal`). */
+  read(comicId: string, opening: ComicOpening): Promise<unknown>;
+  /** The comic the player comes to next, to get ready while the page is
+   *  idle (null: none; let go of the one before). */
+  comesNext?(comicId: string | null): void;
   /** Back out of the map: to PLAY when it was opened from there. */
   onLeave?(to: WorldLeave): void;
   /** The champion whose token walks the trail (else the chapter's lead). */
@@ -142,6 +148,8 @@ export function openWorldMap(
   let isOpen = true;
   let cards: RegionCard[] = [];
   let trail: TrailMount | undefined;
+  /** The open chapters' trail pictures are in, before any comic's. */
+  let trailsPainted: Promise<unknown> = Promise.resolve();
   /** A comic is open over the map. */
   let reading = false;
 
@@ -178,6 +186,21 @@ export function openWorldMap(
         ".wm-card .ui-btn.is-primary, [data-wm-tab][aria-pressed='true']",
       )
     )?.focus({ preventScroll: true });
+    void readyNext();
+  }
+  /**
+   * The comic the map leads to next (or the one picked on the trail) is got
+   * ready once what the player looks at has drawn.
+   */
+  async function readyNext() {
+    const drawn = trail?.drawn;
+    await Promise.all([trailsPainted, drawn]);
+    if (!isOpen || reading || trail?.drawn !== drawn) return;
+    const stops = view.tab === "map" ? stopsOfPicked() : [];
+    const stop =
+      stops.find((s) => s.kind === "comic" && s.open && s.id === view.stop) ??
+      nextStop(stops);
+    hooks.comesNext?.(stop?.kind === "comic" ? stop.id : null);
   }
   /**
    * Another stop picked on the trail on show: only its card and the
@@ -251,9 +274,12 @@ export function openWorldMap(
       : [];
   };
 
+  const wait = comicWait(layer, (id, opening) => hooks.read(id, opening));
   const close = (to?: WorldLeave) => {
     if (!isOpen) return;
     isOpen = false;
+    wait.callOff();
+    hooks.comesNext?.(null);
     trail?.destroy();
     list?.stop();
     document.removeEventListener("keydown", onKey, true);
@@ -276,7 +302,10 @@ export function openWorldMap(
     if (reading) return;
     reading = true;
     const first = !comicsRead().has(comicId);
-    await hooks.read(comicId).finally(() => (reading = false));
+    const shown = await wait
+      .open(comicId, view.tab)
+      .finally(() => (reading = false));
+    if (!shown) return void readyNext();
     markComicRead(comicId);
     if (view.tab === "map")
       Object.assign(
@@ -292,6 +321,7 @@ export function openWorldMap(
   };
   /** Back inside the screen (the trail to the world), else out. */
   const goBack = () => {
+    wait.callOff();
     if (view.tab === "map" && view.place === "trail") {
       view.place = "world";
       view.stop = null;
@@ -413,12 +443,13 @@ export function openWorldMap(
     );
     view.region = firstRegion(cards);
     // Each open chapter's trail pictures, decoded while the world shows.
-    for (const card of cards)
-      if (card.status.kind === "open")
-        void loadTrailPictures(
-          card.status.chapter.id,
-          chapterTurned(card.status.state),
-        );
+    trailsPainted = Promise.all(
+      cards.map(
+        ({ status }) =>
+          status.kind === "open" &&
+          loadTrailPictures(status.chapter.id, chapterTurned(status.state)),
+      ),
+    );
     if (o.from) Object.assign(view, returnView(o.from, cards, catalog));
     render();
   });

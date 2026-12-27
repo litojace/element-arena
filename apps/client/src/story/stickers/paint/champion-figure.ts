@@ -44,7 +44,7 @@ export async function championFigures(poses: readonly Pose[]) {
   for (let i = 0; i < poses.length; i += BATCH) {
     const batch = poses.slice(i, i + BATCH).map(order);
     const rigs = await ComicRigGame.boot(batch, ZOOM);
-    const stills = rigs.paintStills();
+    const stills = await rigs.paintStills();
     for (const o of batch) {
       const still = stills.get(poseKey(o));
       if (!still)

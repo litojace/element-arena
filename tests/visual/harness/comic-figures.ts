@@ -39,7 +39,7 @@ export async function comicFigures(
   }));
   const rigs = await ComicRigGame.boot(orders, zoom);
   try {
-    const stills = rigs.paintStills();
+    const stills = await rigs.paintStills();
     return orders.map((o) => {
       const { canvas, picture, figure } = stills.get(poseKey(o))!;
       const { width, height } = canvas;

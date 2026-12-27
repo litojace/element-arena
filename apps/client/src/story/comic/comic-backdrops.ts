@@ -16,6 +16,7 @@ import {
   type LayerName,
   type SceneBox,
 } from "./backdrops/backdrop";
+import type { Pace } from "./pace";
 import type { Comic, ComicProp } from "./comic-types";
 import { loadPictures } from "./scenery/pictures";
 import { PAINTED_ROCKS } from "./scenery/props";
@@ -52,13 +53,16 @@ export function propPicturesFor(comic: Comic): string[] {
  * Download and decode every picture a comic shows (its backdrops' and its
  * painted props'), before it opens.
  */
-export const loadScenery = (comic: Comic) =>
-  loadPictures([
-    ...picturesFor(
-      comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
-    ),
-    ...propPicturesFor(comic),
-  ]);
+export const loadScenery = (comic: Comic, pace: Pace) =>
+  loadPictures(
+    [
+      ...picturesFor(
+        comic.pages.flatMap((p) => p.panels.map((panel) => panel.backdrop)),
+      ),
+      ...propPicturesFor(comic),
+    ],
+    pace.fetch,
+  );
 
 /** A prop's picture, decoded, or undefined (a rock keeps the kit's sprite). */
 export function paintedProp(

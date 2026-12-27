@@ -41,6 +41,7 @@ import {
   finalPose,
 } from "./comic-timing";
 import { closestIn } from "./painted-size";
+import { ComicDropped, Pace } from "./pace";
 import type { Comic, ComicActor, ComicPanel, ComicProp } from "./comic-types";
 
 /** Who "you" is in the panels: your champion, in the skin it wears. */
@@ -75,15 +76,20 @@ const pageOf = (comic: Comic, you: ComicYou, key: string) =>
  * The cast's stills. One pose that doesn't come out costs a comic its whole
  * cast, so they are painted once more, and the log says which pose it was.
  */
-function paintCast(rigs: ComicRigGame, comic: Comic, you: ComicYou) {
+async function paintCast(
+  rigs: ComicRigGame,
+  comic: Comic,
+  you: ComicYou,
+  pace: Pace,
+) {
   try {
-    return rigs.paintStills();
+    return await rigs.paintStills(pace);
   } catch (error) {
     if (!(error instanceof PoseUnpainted)) throw error;
     console.warn(
       `comic ${comic.id}: page ${pageOf(comic, you, error.pose)} didn't paint, trying once more: ${error.message}`,
     );
-    return rigs.paintStills();
+    return rigs.paintStills(pace);
   }
 }
 
@@ -139,10 +145,11 @@ export class ComicStage {
    * Paint the cast (and keep the rig game for motion) and load the
    * backdrops' pictures, together. A cast that fails to paint leaves the
    * words to read without their pictures; a backdrop that fails to load
-   * leaves its panel's paper.
+   * leaves its panel's paper. `pace`: at once, or behind what plays; one
+   * dropped meanwhile throws ComicDropped, all it had made let go.
    */
-  static async open(comic: Comic, you: ComicYou) {
-    const scenery = loadScenery(comic);
+  static async open(comic: Comic, you: ComicYou, pace = Pace.hurried()) {
+    const scenery = loadScenery(comic, pace);
     const orders = ordersOf(comic, you);
     // Live rigs unless Low graphics. With Reduce motion they still change
     // pose, as the stages' rigs do (comic-timing.ts, actorFrame).
@@ -150,14 +157,15 @@ export class ComicStage {
     let rigs: ComicRigGame | undefined;
     let stills = new Map<string, PaintedPose>();
     try {
-      rigs = await ComicRigGame.boot(orders, comicZoom());
-      stills = paintCast(rigs, comic, you);
+      rigs = await ComicRigGame.boot(orders, comicZoom(), pace);
+      stills = await paintCast(rigs, comic, you, pace);
       if (!motion) {
         rigs.destroy();
         rigs = undefined;
       }
     } catch (error) {
       rigs?.destroy();
+      if (error instanceof ComicDropped) throw error;
       rigs = undefined;
       console.error(
         `comic ${comic.id}: the cast didn't paint (${you.champion}, ${you.skin?.skin ?? "own look"}): ${error instanceof Error ? error.message : String(error)}`,

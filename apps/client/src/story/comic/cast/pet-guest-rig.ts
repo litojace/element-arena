@@ -13,7 +13,7 @@ import { addCanvasTexture } from "../../../canvas-texture";
 import { PET_VIEWS, type PetView } from "../../../pets/pet-art";
 import {
   PET_PAINT_RES,
-  paintPetParts,
+  paintPetViewParts,
   type PetPart,
   type PetParts,
 } from "../../../pets/pet-paint";
@@ -29,6 +29,7 @@ import {
   type PetTrick,
 } from "../../../pets/pet-rig";
 import type { PoseOrder } from "../comic-actors";
+import { VIEW, viewsSeen } from "./pet-views";
 import { drawAtShare } from "../../../animation/shrunk-texture";
 import { canvasOf } from "../scenery/picture-canvas";
 import { loadPictures } from "../scenery/pictures";
@@ -54,13 +55,6 @@ const ADRIFT = { by: 2.6, ms: 2800 };
 const PADDLE = { by: 0.2, ms: 1700 };
 const FEET_IN_TURN = ["footL", "legBR", "legBL", "footR"] as const;
 
-const VIEW: Record<PoseOrder["facing"], { view: PetView; flip: boolean }> = {
-  down: { view: "front", flip: false },
-  up: { view: "back", flip: false },
-  // The art faces left.
-  left: { view: "side", flip: false },
-  right: { view: "side", flip: true },
-};
 /** The trick a champion's move is for a pet. */
 const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
   // (A pet's cheer is its hello: arms up, one waving.)
@@ -347,12 +341,23 @@ async function withCarried(
 
 /**
  * Paint a look's parts, in its own colours but for `colors`, and load what
- * it carries, then make villagers of it.
+ * it carries, then make villagers of it. Only the views the poses `seen`
+ * show are painted (all, if none are named): each is a picture of its own,
+ * and most villagers never turn round.
  */
 export async function preparePet(
   skinId: string,
-  carries: readonly Carried[] = [],
-  colors?: Partial<PetColors>,
+  {
+    carries = [],
+    colors,
+    seen,
+    rest,
+  }: {
+    carries?: readonly Carried[];
+    colors?: Partial<PetColors>;
+    seen?: readonly PoseOrder[];
+    rest?: () => Promise<void>;
+  } = {},
 ): Promise<RigMaker> {
   const own = PET_SKIN_BY_ID[skinId];
   if (!own) throw new Error(`pet-guest-rig: no pet look "${skinId}"`);
@@ -364,8 +369,12 @@ export async function preparePet(
         colors: { ...own.colors, ...colors },
       }
     : own;
-  const parts = await paintPetParts(skin, PAINT);
-  if (!parts) throw new Error(`pet-guest-rig: ${skinId} didn't paint`);
+  const views = seen ? viewsSeen(seen) : PET_VIEWS;
+  const parts = await paintPetViewParts(skin, views, PAINT, rest);
+  if (!parts)
+    throw new Error(
+      `pet-guest-rig: ${skinId} didn't paint (${[...views].join(", ")})`,
+    );
   const all = await withCarried(parts, carries);
   return (scene, depth) => new PetGuest(scene, depth, skin, all, carries);
 }
