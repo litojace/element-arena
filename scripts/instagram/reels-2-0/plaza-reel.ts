@@ -49,6 +49,7 @@ export const PLAZA_REEL: Reel = opened(
   {
     name: "The Plaza",
     line: ["Where fighters hang out", "between fights."],
+    focus: 1010,
     colour: token("--el-nature"),
   },
 );

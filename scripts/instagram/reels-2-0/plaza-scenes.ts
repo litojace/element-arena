@@ -59,7 +59,7 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
   },
   // A run-up, the shot into one corner, the keeper off into the other, and a
   // high five before the game takes the ball back to the middle (1.5 s).
-  // Under the Reel's opening they come together and hop about, itching to go.
+  // Under the Reel's opening the two of them dance: nobody has a care.
   "plaza-goal": startsEarly(OPENS, {
     seconds: 3.2,
     // The ball crosses the line.
@@ -72,11 +72,9 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Blaze",
         character: "cindrake",
-        from: [2215, 880],
+        from: [2095, 925],
         deeds: [
-          { at: -2.9, walk: [2095, 925] },
-          { at: -1.9, jump: true },
-          { at: -1.1, jump: true },
+          { at: -2.9, emote: "💃" },
           { at: -0.5, walk: [2500, 905] },
           { at: 0.72, kick: [175, -48] },
           { at: 0.74, walk: [2424, 938] },
@@ -85,10 +83,9 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Rin",
         character: "tidefin",
-        from: [2240, 1050],
+        from: [2130, 1000],
         deeds: [
-          { at: -2.9, walk: [2130, 1000] },
-          { at: -1.5, jump: true },
+          { at: -2.9, emote: "💃" },
           { at: -0.5, walk: [2374, 988] },
           { at: 1.3, pair: "highfive", with: "Blaze" },
         ],
