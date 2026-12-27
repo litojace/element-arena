@@ -44,6 +44,15 @@ export type Visitor = {
   from: Place;
   deeds?: Deed[];
 };
+/** The whole state of a match, as the server had it. */
+export type MatchState = {
+  match: Record<string, unknown> & {
+    bots: ({ id: number } & Record<string, unknown>)[];
+    last: number | null;
+    shy: { id: number; left: number } | null;
+  };
+  score: [number, number];
+};
 export type PlazaScene = {
   seconds: number;
   /** Seconds lived before the shot, so nobody starts it from standing. */
@@ -92,6 +101,10 @@ export type PlazaScene = {
   bots?: { keeper0?: Place; field0?: Place; keeper1?: Place; field1?: Place };
   /** The pitch's score as the shot starts: [blue (left number), red]. */
   score?: [number, number];
+  /** A real match of the four bots, on from this moment of it
+   *  (orb-matches/, tools/orb-match-replay.ts): nobody and nothing else is
+   *  laid. It goes on from the film's first frame. */
+  match?: MatchState;
   /** The pitch's four own players take part. */
   pitch?: true;
   /** Our people drawn where they are now, not a moment in the past. */

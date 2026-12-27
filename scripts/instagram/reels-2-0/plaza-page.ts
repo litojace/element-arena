@@ -10,7 +10,7 @@ import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE, PART } from "./plan";
-import type { Place, PlazaScene, Visitor } from "./plaza-scene";
+import type { MatchState, Place, PlazaScene, Visitor } from "./plaza-scene";
 
 /** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
 const NEAREST = 99;
@@ -277,19 +277,16 @@ export async function gather(page: Page, scene: PlazaScene) {
  * Waits until everybody's legs are painted from every side (asking has them
  * painted), so that nobody turns into a picture without legs mid-shot.
  */
-export const everybodyReady = (page: Page, people: Visitor[]) =>
+export const everybodyReady = (page: Page, characters: string[]) =>
   expect
     .poll(
       () =>
-        page.evaluate(
-          (who) => {
-            const { gaitStrip } = (window as any).__plaza;
-            return who.filter((c) =>
-              ["down", "left", "up"].some((view) => !gaitStrip(c, view, [0])),
-            );
-          },
-          people.map((p) => p.character),
-        ),
+        page.evaluate((who) => {
+          const { gaitStrip } = (window as any).__plaza;
+          return who.filter((c) =>
+            ["down", "left", "up"].some((view) => !gaitStrip(c, view, [0])),
+          );
+        }, characters),
       { timeout: 120_000 },
     )
     .toEqual([]);
@@ -376,6 +373,28 @@ export async function layTheBall(
       rest: waits ? 9 : 0,
     },
   );
+}
+
+/** The match exactly as it stood at a moment of a real one (scene.match). */
+export async function layTheMatch(page: Page, state: MatchState) {
+  await page.evaluate(({ match, score }) => {
+    for (const copy of (window as any).__plazaWorld.copies.values()) {
+      const game = copy.pitch,
+        now = game.match,
+        { t: _, bots, last, shy, ...rest } = structuredClone(match) as any;
+      // The page's own clock and its own ids for the four.
+      const mine = (id: number | null) =>
+        now.bots[bots.findIndex((b: any) => b.id === id)]?.id ?? null;
+      Object.assign(now, rest, {
+        last: mine(last),
+        shy: shy && { ...shy, id: mine(shy.id) },
+      });
+      bots.forEach(({ id, key, profile, ...bot }: any, i: number) =>
+        Object.assign(now.bots[i], bot),
+      );
+      [game.score[0], game.score[1]] = score;
+    }
+  }, state);
 }
 
 /**

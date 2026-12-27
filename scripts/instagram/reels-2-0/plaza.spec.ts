@@ -10,6 +10,7 @@
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { film, step } from "../../app-store/preview/film";
+import { PITCH_BOTS } from "../../../packages/shared/src/plaza-cast";
 import { FPS, OUT, PART } from "./plan";
 import { director } from "./plaza-direct";
 import {
@@ -18,6 +19,7 @@ import {
   openThePlaza,
   stopTheClock,
   layTheBall,
+  layTheMatch,
   keepThemNow,
   keepWhatIsHeard,
 } from "./plaza-page";
@@ -32,7 +34,10 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
     const { page, context } = await openThePlaza(browser, scene);
     try {
       await gather(page, scene);
-      await everybodyReady(page, scene.people);
+      await everybodyReady(page, [
+        ...scene.people.map((p) => p.character),
+        ...(scene.match ? PITCH_BOTS.map((b) => b.character) : []),
+      ]);
       await stopTheClock(page, scene);
       await layTheBall(page, scene);
       await keepWhatIsHeard(page);
@@ -48,6 +53,11 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         return frame(page, f / FPS, 1 / FPS);
       };
       const hold = async (f: number) => {
+        if (scene.match) {
+          if (f < 0) await layTheMatch(page, scene.match);
+          if (f === 0) await told(true);
+          return;
+        }
         const till = scene.heldTill ?? -3;
         if (f === till) await told(true);
         if (!scene.ball || f > till) return;

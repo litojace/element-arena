@@ -66,7 +66,7 @@ test("fishing", async ({ browser }) => {
   const { page, context } = await openThePlaza(browser, SCENE);
   try {
     await gather(page, SCENE);
-    await everybodyReady(page, SCENE.people);
+    await everybodyReady(page, SCENE.people.map((p) => p.character));
     await page.evaluate(() => {
       const w = window as any;
       w.__plazaBiteAfter = 600_000;
