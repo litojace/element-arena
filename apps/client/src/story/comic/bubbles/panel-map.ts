@@ -16,8 +16,9 @@ const WEIGHT = {
   words: 1.4,
   face: 1,
   /** The ends of its ears or antennae. At a face's weight they pushed
-   *  bubbles out of their reading order on a full page. */
-  tips: 0.5,
+   *  bubbles out of their reading order on a full page (ch5.mirrors in
+   *  Japanese); at half of it Lumoth's were covered (ch5.court in Korean). */
+  tips: 0.75,
   beside: 0.6,
   body: 0.3,
   thing: 0.12,
