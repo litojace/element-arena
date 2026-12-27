@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -14,7 +14,9 @@ import { pauseClock } from "./paused-clock";
  * (scripts/perf/battle-pace) and for budgets that must not depend on luck.
  */
 export interface ReplayedFight {
-  mode: "duel" | "teams" | "ffa";
+  mode: "duel" | "teams" | "ffa" | "raid";
+  /** The raid's boss, by id (its own court; `court` is not read). */
+  boss?: string;
   court: string;
   /** Your champion first; in 2v2, yours and your partner's, then theirs. */
   heroes: string[];
@@ -38,6 +40,7 @@ export const REPLAY_HEROES = {
   duel: ["pyranda", "terradon"],
   teams: ["pyranda", "mystowl", "astrabun", "pangrove"],
   ffa: ["pyranda", "mystowl", "astrabun", "pangrove"],
+  raid: ["pyranda", "mystowl", "astrabun", "pangrove"],
 };
 
 /**
@@ -90,15 +93,22 @@ export async function replayPage(
   return page;
 }
 
-/** From the Lobby into the fight; then `__tick()` plays one server tick. */
+/**
+ * From the Lobby into the fight; then `__tick()` plays one server tick
+ * (`__next()` works one out and hands back its snapshot, unsent), and
+ * `__fought` says what the fight was: the same on two builds, or they were not
+ * given the same fight.
+ */
 export async function startFight(page: Page, fight: ReplayedFight) {
   await page.evaluate(
     (c) =>
-      (window as any).__room("pvp", {
-        mode: c.mode,
-        phase: "playing",
-        arena: c.court,
-      }),
+      c.mode === "raid"
+        ? (window as any).__room("raid", { boss: c.boss })
+        : (window as any).__room("pvp", {
+            mode: c.mode,
+            phase: "playing",
+            arena: c.court,
+          }),
     fight,
   );
   await openPlayPanel(page);
@@ -108,14 +118,41 @@ export async function startFight(page: Page, fight: ReplayedFight) {
     async (c) => {
       const w = window as any,
         m = await import("/rooms.ts" as string);
-      const a = new m.Arena("PVP123", c.mode);
-      a.serial = w.__arena?.serial ?? 0;
-      c.heroes.forEach((h: string, i: number) =>
-        a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, h),
-      );
-      a.start();
-      a.arenaId = c.court;
-      a.phase = "playing";
+      /** Runs a part of the server with its chance seeded, crypto's too. */
+      const seeded = <T>(seed: number, run: () => T): T => {
+        const visual = Math.random,
+          bytes = crypto.getRandomValues;
+        let s = seed;
+        const roll = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0);
+        Math.random = () => roll() / 4294967296;
+        crypto.getRandomValues = ((into: any) => {
+          for (let i = 0; i < into.length; i++) into[i] = roll();
+          return into;
+        }) as typeof crypto.getRandomValues;
+        try {
+          return run();
+        } finally {
+          Math.random = visual;
+          crypto.getRandomValues = bytes;
+        }
+      };
+      const raid = c.mode === "raid",
+        a = seeded(0x51a7, () => {
+          const a = raid
+            ? m.createRaidArena("RAID42", c.boss)
+            : new m.Arena("PVP123", c.mode);
+          a.serial = w.__arena?.serial ?? w.__raidArena?.serial ?? 0;
+          c.heroes.forEach((h: string, i: number) =>
+            a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, h),
+          );
+          if (raid) a.configure(1);
+          a.start();
+          if (!raid) a.arenaId = c.court;
+          return a;
+        }),
+        people = a.players.filter((p: any) => !p.raidBoss);
+      // A match's countdown, until its effects are rehearsed (rehearsed).
+      a.phase = "countdown";
       a.deadline = a.time + 1e6;
       w.__wear = (p: any, { aura, skin, pet }: any) => {
         p.raidLook = aura && { aura };
@@ -127,27 +164,43 @@ export async function startFight(page: Page, fight: ReplayedFight) {
         };
         p.pet = pet && { species: pet.split("-")[1], skin: pet, power: false };
       };
-      a.players.forEach((p: any, i: number) => {
-        p.x = 700 + (i % 2) * c.apart;
-        p.y = 420 + Math.floor(i / 2) * 170;
+      // A raid's fighters start round the boss's feet, so it is on the screen.
+      const lair = a.players.find((p: any) => p.raidBoss),
+        from = lair
+          ? { x: lair.x - c.apart / 2, y: lair.y + 90 }
+          : { x: 700, y: 420 };
+      people.forEach((p: any, i: number) => {
+        p.x = from.x + (i % 2) * c.apart;
+        p.y = from.y + Math.floor(i / 2) * 170;
         if (c.mode === "teams") p.team = i < 2 ? 0 : 1;
         if (!i || c.allWear) w.__wear(p, c.wears);
       });
       w.__arena = a;
-      let tick = 0;
-      w.__tick = () => {
-        tick++;
-        const visual = Math.random;
-        let s = 0x51a7 + tick * 7919;
-        Math.random = () =>
-          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
-        a.players.forEach((p: any, i: number) => {
+      w.__pack = () => m.packSnapshot(a.snapshot());
+      let tick = 0,
+        seen = a.serial;
+      const fought = (w.__fought = {
+        ticks: 0,
+        /** One number for where everybody was and what happened, every tick. */
+        print: 0x811c9dc5,
+        /** How many of each event: casts, hits... */
+        events: {} as Record<string, number>,
+      });
+      const note = (words: string) => {
+        for (let i = 0; i < words.length; i++)
+          fought.print =
+            Math.imul(fought.print ^ words.charCodeAt(i), 0x01000193) >>> 0;
+      };
+      const orders = () => {
+        const boss = a.players.find((p: any) => p.raidBoss);
+        if (boss) boss.hp = Math.max(boss.hp, 1000);
+        people.forEach((p: any, i: number) => {
           if (c.down.includes(i)) return void (p.hp = 0);
           p.hp = Math.max(p.hp, 500);
           p.ult = 100;
           if (p.lives) p.lives = 9;
-          const n = a.players.length,
-            foe = a.players[(i + (n === 2 ? 1 : 2)) % n];
+          const n = people.length,
+            foe = boss ?? people[(i + (n === 2 ? 1 : 2)) % n];
           a.submit(p, {
             ...m.blankInput(),
             seq: p.ack + 1,
@@ -162,11 +215,29 @@ export async function startFight(page: Page, fight: ReplayedFight) {
                 : -1,
           });
         });
-        a.tick();
-        Math.random = visual;
-        w.__snap = structuredClone(
-          m.packSnapshot({ ...a.snapshot(), vsBot: c.vsBot ?? null }),
+      };
+      w.__next = () => {
+        tick++;
+        seeded(0x51a7 + tick * 7919, () => {
+          orders();
+          a.tick();
+        });
+        const snap = a.snapshot();
+        fought.ticks = tick;
+        for (const p of snap.players)
+          note(`${p.id} ${p.x.toFixed(1)} ${p.y.toFixed(1)} ${p.hp | 0};`);
+        for (const e of snap.events)
+          if (e.id > seen) {
+            seen = e.id;
+            fought.events[e.kind] = (fought.events[e.kind] ?? 0) + 1;
+            note(e.kind);
+          }
+        return structuredClone(
+          m.packSnapshot({ ...snap, vsBot: c.vsBot ?? null }),
         );
+      };
+      w.__tick = () => {
+        w.__snap = w.__next();
         w.__push();
       };
     },
@@ -175,8 +246,36 @@ export async function startFight(page: Page, fight: ReplayedFight) {
       apart: fight.apart ?? 330,
       wears: fight.wears ?? {},
       down: fight.down ?? [],
+      boss: fight.boss ?? "emberwing",
     },
   );
+  await rehearsed(page);
+  await page.evaluate(() => {
+    (window as any).__arena.phase = "playing";
+  });
+}
+
+/**
+ * Holds the countdown until the match has played its moves once, unseen, as
+ * its loading screen does (docs/match-preload.md, "Effects are rehearsed").
+ * Without it the fight pays for each move's first time as it is counted.
+ */
+async function rehearsed(page: Page) {
+  const show = () =>
+    page.evaluate(() => {
+      const w = window as any,
+        { rehearsal } = w.__battle.scene.getScene("arena");
+      w.__snap = w.__pack();
+      w.__push();
+      // An older build has none.
+      return !rehearsal || (!rehearsal.waiting.length && !rehearsal.on);
+    });
+  await show();
+  // Its frames ask who is still to play; the art comes in meanwhile.
+  await page.waitForTimeout(1500);
+  await expect
+    .poll(show, { message: "the match's effects rehearsed", timeout: 90_000 })
+    .toBe(true);
 }
 
 /** On a page with `page.clock.install()`: plays `ticks` ticks, two frames each. */
@@ -184,6 +283,19 @@ export async function stepFight(page: Page, ticks: number) {
   for (let k = 0; k < ticks; k++) {
     await page.evaluate(() => (window as any).__tick());
     await page.clock.runFor(34);
+  }
+}
+/**
+ * The same on a machine that draws one frame in `perFrame` ticks (30 a
+ * second). Sparks sent out frame by frame thin out there and drawn shapes do
+ * not, so two builds can compare one way at 60 frames a second and another at 8.
+ */
+export async function stepSlowly(page: Page, ticks: number, perFrame: number) {
+  for (let k = 0; k < ticks; k += perFrame) {
+    await page.evaluate((n) => {
+      for (let i = 0; i < n; i++) (window as any).__tick();
+    }, perFrame);
+    await page.clock.fastForward((perFrame * 1000) / 30);
   }
 }
 

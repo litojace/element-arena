@@ -180,6 +180,8 @@ const SPRINGS: Partial<Record<Part, Spring>> = {
 const LANTERN: Spring = { drag: 1 / 240, stiff: 32, damp: 3.2 };
 /** Rig pixels from the root (body pivot) down to the feet. */
 const FEET = WORLD_ART.fighterFeet;
+/** How far the arms turn down to hang, side on, radians (armsLow). */
+const ARM_HANGS = 1.1;
 /**
  * How far above its layer's pivot (assets.ts, "flame") a champion's crest
  * grows from its head, art units: where a story comic bends it.
@@ -328,7 +330,8 @@ export class FighterRig {
   private chinOver = false;
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
-  /** How far a raised arm is turned to start from its resting paw. */
+  /** How far an arm is turned past its pose: a raised one to start from its
+   *  resting paw, one that hangs (armsLow). */
   private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
@@ -452,6 +455,9 @@ export class FighterRig {
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
+  private readonly layerKeys: Partial<
+    Record<Facing, Partial<Record<Part, string>>>
+  > = {};
   private raised: RaisedArms = { armL: false, armR: false };
   /** The parts with nothing to draw as they are shown now. */
   private readonly empty = new Set<Part>();
@@ -563,8 +569,18 @@ export class FighterRig {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
-    const key = rigKey(this.character, dir, part, this.layersSuffix);
+    const key = this.layerKey(dir, part);
     return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Its key, written once: a fight asks for every part in every frame. */
+  private layerKey(dir: Facing, part: Part) {
+    const keys = (this.layerKeys[dir] ??= {});
+    return (keys[part] ??= rigKey(
+      this.character,
+      dir,
+      part,
+      this.layersSuffix,
+    ));
   }
   /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
   private isEmpty(dir: Facing, part: Part) {
@@ -1507,6 +1523,7 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
+    this.met.clear();
     if (redesign) {
       strikeOutOf(redesign, armR, dir);
       this.showArms(
@@ -1516,7 +1533,6 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
-      this.met.clear();
       if (dir === "down")
         for (const [name, arm, out] of [
           ["armL", armL, -1],
@@ -1525,6 +1541,14 @@ export class FighterRig {
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
       lieOnShoulder(redesign, this.images.get("shoulder"), armR);
+    }
+    // (After reachLimbs, which takes a turned arm for a raised one.)
+    if (pose.armsLow && profile) {
+      const down = dir === "left" ? -ARM_HANGS : ARM_HANGS;
+      for (const arm of ["armL", "armR"] as const) {
+        this.images.get(arm)!.rotation += down;
+        this.met.set(arm, down);
+      }
     }
     // ---- Follow-through springs.
     // What a story comic bends (its springs carry it there and settle).

@@ -69,6 +69,37 @@ const rect = (page: Page, selector: string) =>
     return { x, y, width, height };
   });
 
+/** The film's words on the panel on show: how far its caption is off the
+ *  middle (px), its lines, and what Skip lies over. */
+const filmWords = (page: Page) =>
+  page.locator(".sc-page.is-current").evaluate((panel) => {
+    const words = (e: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return range.getBoundingClientRect();
+    };
+    const caption = panel.querySelector(".sc-caption")!;
+    const box = words(caption),
+      skip = words(document.querySelector(".sp-skip")!);
+    const meets = (o: DOMRect) =>
+      o.left < skip.right &&
+      o.right > skip.left &&
+      o.top < skip.bottom &&
+      o.bottom > skip.top;
+    return {
+      off: Math.abs(box.left + box.right - innerWidth) / 2,
+      lines: Math.round(
+        box.height / parseFloat(getComputedStyle(caption).lineHeight),
+      ),
+      underSkip: [...panel.querySelectorAll(".sc-caption, .sc-sound")]
+        .filter((e) => meets(e.getBoundingClientRect()))
+        .map((e) => e.textContent),
+      skipInPicture:
+        skip.bottom <
+        panel.querySelector(".sc-panel")!.getBoundingClientRect().bottom,
+    };
+  });
+
 /** The sides on which the card's words come within 1 px of its cream line or
  *  its lamps; and words broken over two lines. */
 const wordsTight = (page: Page) =>
@@ -388,6 +419,18 @@ test.describe("a phone", () => {
     await expect(film).toHaveCount(0);
   });
 
+  test("PLAY's story card has its ground fetched while the Lobby shows", async ({
+    page,
+  }) => {
+    const asked: string[] = [];
+    page.on("request", (r) => void asked.push(r.url()));
+    await lobby(page, BEFORE);
+    await expect
+      .poll(() => asked.some((url) => url.includes("painted/c1-scene")))
+      .toBe(true);
+    await expect(page.locator(".play-modes")).toHaveCount(0);
+  });
+
   test("no premiere for a player who has begun", async ({ page }) => {
     await lobby(page, UNDERWAY, { told: {} });
     await expect(page.locator(".story-card")).toBeVisible();
@@ -435,6 +478,31 @@ test.describe("a phone", () => {
     await page.keyboard.press("Escape");
     await expect(film).toHaveCount(0);
   });
+
+  for (const size of SIZES)
+    for (const lang of ["es", "vi", "ja"] as const)
+      test(`the film's words are centered on one line, clear of Skip (${size.name}, ${lang})`, async ({
+        page,
+      }, info) => {
+        await page.setViewportSize(size);
+        await lobby(page, BEFORE, { told: {}, lang });
+        if (size.inset) await setInsets(page, size.inset);
+        await expect(page.locator(".is-premiere")).toBeVisible({
+          timeout: 30_000,
+        });
+        for (const n of [1, 2, 3]) {
+          await expect(
+            page.locator(`.sc-page:nth-child(${n}).is-current`),
+          ).toBeVisible();
+          const { off, lines, underSkip, skipInPicture } =
+            await filmWords(page);
+          expect(off, `panel ${n}`).toBeLessThan(2);
+          expect(lines, `panel ${n}`).toBe(1);
+          expect(underSkip, `panel ${n}`).toEqual([]);
+          expect(skipInPicture, `panel ${n}`).toBe(true);
+        }
+        await snap(page, info, `premiere-words-${size.name}-${lang}`);
+      });
 
   test("the film moves through its three panels to its title", async ({
     page,
