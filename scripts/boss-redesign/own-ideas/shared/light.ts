@@ -8,6 +8,7 @@ import {
 import {
   blend,
   raysOf,
+  tones,
 } from "../../../../apps/client/src/boss-redesign/kit/solid";
 import {
   viewAt,
@@ -99,6 +100,13 @@ export function finished(
   c = added(c, WHITE, lit.glint ** 24 * soft);
   return added(c, WHITE, smooth(0.984, 0.993, lit.glint) * hard);
 }
+export const BRASS = tones([
+  "#5a2a08",
+  "#a4600f",
+  "#e2a02a",
+  "#ffd766",
+  "#fff6cc",
+]);
 /** Polished metal: bright and dark bands that follow its bend. */
 export function metal(tone: Tone, hit: Hit, lit: Lit): Rgb {
   const band = 0.5 + 0.5 * Math.sin(hit.seen.y * 6.5 + hit.seen.x * 2.6 + 0.4);

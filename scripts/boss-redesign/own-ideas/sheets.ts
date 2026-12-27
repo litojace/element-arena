@@ -69,4 +69,26 @@ export const SHEETS: Record<string, OwnSheet> = {
     crop: { x: 592, y: 66, w: 600, h: 460 },
     pick: "Nên chọn A: vẫn là chiếc đèn giấy tự mãn đó, mái tóc lửa nhìn xa cũng nhận ra, và Flame Ring, Ember Rain bay ra ngay từ tóc. B dễ thương, hợp với ba lò than của sân, nhưng thân nhỏ hơn.",
   },
+  twins: {
+    boss: "storm-twins",
+    ground: "#4a5468",
+    title: "Storm Twins: ý tưởng riêng, không theo tranh vẽ",
+    columns: [
+      now("twins"),
+      {
+        large: "twins-a",
+        look: "twins-a",
+        name: "A. Đầy pin và hết pin",
+        words: "Fizz sạc quá tay, dựng cả tóc; Crackle còn đúng một vạch",
+      },
+      {
+        large: "twins-b",
+        look: "twins-b",
+        name: "B. Phích cắm và ổ điện",
+        words: "Fizz đòi cắm vào hoài, Crackle thì chán lắm rồi",
+      },
+    ],
+    crop: { x: 592, y: 66, w: 600, h: 460 },
+    pick: "Nên chọn B: nhìn là biết một cặp, cắm vào nhau mới đủ điện, đúng với chiêu dây nối giữa hai đứa. A diễn tính cách rõ hơn và dễ phân biệt nhất khi chỉ nhìn bóng.",
+  },
 };

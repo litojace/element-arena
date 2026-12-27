@@ -7,7 +7,9 @@ import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
 import type { BossDesigns } from "../../../apps/client/src/boss-redesign/registry";
 import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
 import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
+import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
 import { OWN_IDEAS } from "./list";
+import { MIDDLE } from "./twins/jelly";
 
 const SHADOWS = /^(ground|shade)/;
 interface Carrier {
@@ -71,13 +73,13 @@ function carried(pieces: PieceSpec[], carriers: Carrier[]): PieceSpec[] {
 const worn = <Boss extends { pieces(): PieceSpec[] }>(
   boss: Boss,
   id: keyof BossDesigns,
-  carrier: Carrier,
+  ...carriers: Carrier[]
 ): Partial<BossDesigns> => ({
   [id]: {
     ...boss,
-    name: carrier.idea,
+    name: carriers.map((c) => c.idea).join(" + "),
     picture: undefined,
-    pieces: () => carried(boss.pieces(), [carrier]),
+    pieces: () => carried(boss.pieces(), carriers),
   },
 });
 const prismell = (idea: string, size: number) =>
@@ -85,10 +87,22 @@ const prismell = (idea: string, size: number) =>
 const lumiwick = (idea: string, size: number) =>
   // Its lantern's middle floats this far over the floor.
   worn(LUMIWICK_A, "emberwing", { piece: /^body_/, idea, down: 70, size });
+const twins = (idea: string, size: number) => {
+  // Each bell's own middle is what its rig hangs from.
+  const down = MIDDLE * size;
+  return worn(
+    TWINS_A,
+    "storm-twins",
+    { piece: /^fz_bell_/, idea: `${idea}-fizz`, down, size },
+    { piece: /^ck_bell_/, idea: `${idea}-crackle`, down, size },
+  );
+};
 /** By the look's name raid-shot.ts is asked for. */
 export const OWN_LOOKS: Record<string, Partial<BossDesigns>> = {
   "prismell-a": prismell("prismell-a", 0.84),
   "prismell-b": prismell("prismell-b", 0.86),
   "lumiwick-a": lumiwick("lumiwick-a", 0.82),
   "lumiwick-b": lumiwick("lumiwick-b", 0.82),
+  "twins-a": twins("twins-a", 0.72),
+  "twins-b": twins("twins-b", 0.72),
 };

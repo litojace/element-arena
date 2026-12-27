@@ -45,3 +45,27 @@ From the side A's hair sweeps back from the brow and B's bowl hangs under the
 middle; from behind both show plain paper, A's with the comb tucked in.
 
 Our pick is A.
+
+## Storm Twins (`storm-twins-1.webp`)
+
+Both keep two floating thunder-jellies, gold Fizz who can't wait and blue
+Crackle who can't be bothered, with scalloped bells and lightning in them.
+
+| Their skill                 | A, full and flat batteries                     | B, the plug and the socket                    |
+| --------------------------- | ---------------------------------------------- | --------------------------------------------- |
+| Link Beam                   | from one battery gauge to the other            | from the prongs to the outlet                 |
+| Chain Lightning             | Fizz's hair; Crackle's pompom                  | the prongs; the outlet's slots                |
+| Static Field, Short Circuit | the tentacles' tips                            | the cords' bare copper ends                   |
+| Twin Rush                   | Fizz shoots off, Crackle is dragged along      | prongs first at the outlet                    |
+| Polarity                    | the gauges show + and −                        | + between the prongs, − on the outlet         |
+| Thunderclap                 | cymbals held in two tentacles, as today        | cymbals held in two cords, as today           |
+| Mirror Charge               | the two swap: Fizz goes flat, Crackle bristles | the outlet's cap and the prongs flash in turn |
+
+From the side and behind, A keeps its spikes and its slipped hood, and B its
+two blades on edge and the back of the outlet. On the court the two paintings
+sit on the bells, so where they are hit is unchanged.
+
+Today's large picture is each twin on its own (`stand.ts` with `storm-twins:0`
+and `storm-twins:1`), set side by side.
+
+Our pick is B.

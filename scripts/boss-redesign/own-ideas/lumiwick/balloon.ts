@@ -26,11 +26,10 @@ import {
 } from "../../../../apps/client/src/boss-redesign/kit/view";
 import { ball, flow, type Field } from "../../inkpurr-ideas/field";
 import { blush, paintEye, paintMouth } from "../shared/face";
-import { added, finished, metal } from "../shared/light";
+import { BRASS, added, finished, metal } from "../shared/light";
 import { at, contactShadow, paintPart } from "../shared/paint";
 import { paintFire } from "./fire";
 import {
-  BRASS,
   EYES,
   LINE,
   lanternOf,

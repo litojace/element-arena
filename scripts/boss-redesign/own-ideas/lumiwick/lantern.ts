@@ -18,10 +18,7 @@ import {
   type Rgb,
 } from "../../../../apps/client/src/boss-redesign/kit/color";
 import { rough } from "../../../../apps/client/src/boss-redesign/kit/noise";
-import {
-  blend,
-  tones,
-} from "../../../../apps/client/src/boss-redesign/kit/solid";
+import { blend } from "../../../../apps/client/src/boss-redesign/kit/solid";
 import type {
   Pt,
   Vec,
@@ -33,13 +30,6 @@ import { added, type Lit } from "../shared/light";
 import { heartOf, sparkle } from "../shared/paint";
 
 export const LINE = "#3d0f0a";
-export const BRASS = tones([
-  "#5a2a08",
-  "#a4600f",
-  "#e2a02a",
-  "#ffd766",
-  "#fff6cc",
-]);
 export const EYES: EyeColors = {
   line: LINE,
   iris: ["#7a3206", "#d9780f", "#ffe26a"],

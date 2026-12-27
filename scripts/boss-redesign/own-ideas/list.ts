@@ -4,6 +4,9 @@ import { paintBalloon } from "./lumiwick/balloon";
 import { paintHairdo } from "./lumiwick/hairdo";
 import { paintDisco } from "./prismell/disco";
 import { paintPalace } from "./prismell/palace";
+import { paintCrackle, paintFizz } from "./twins/battery";
+import { paired } from "./twins/pair";
+import { paintPlug, paintSocket } from "./twins/plug";
 
 export interface OwnIdea {
   /** `floor`: with the shadow under it (the battle lays its own). */
@@ -16,4 +19,10 @@ export const OWN_IDEAS: Record<string, OwnIdea> = {
   "prismell-b": { paint: paintDisco },
   "lumiwick-a": { paint: paintHairdo },
   "lumiwick-b": { paint: paintBalloon, large: 0.95 },
+  "twins-a": { paint: paired(paintFizz, paintCrackle) },
+  "twins-a-fizz": { paint: paintFizz },
+  "twins-a-crackle": { paint: paintCrackle },
+  "twins-b": { paint: paired(paintPlug, paintSocket) },
+  "twins-b-fizz": { paint: paintPlug },
+  "twins-b-crackle": { paint: paintSocket },
 };

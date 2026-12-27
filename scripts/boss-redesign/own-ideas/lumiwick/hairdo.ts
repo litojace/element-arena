@@ -20,11 +20,10 @@ import { vec } from "../../../../apps/client/src/boss-redesign/kit/view";
 import { ball, type Field } from "../../inkpurr-ideas/field";
 import type { Hit } from "../../inkpurr-ideas/march";
 import { blush, paintEye, paintMouth } from "../shared/face";
-import { metal } from "../shared/light";
+import { BRASS, metal } from "../shared/light";
 import { at, contactShadow, paintPart } from "../shared/paint";
 import { paintFire, type Lock } from "./fire";
 import {
-  BRASS,
   EYES,
   LINE,
   lanternOf,
