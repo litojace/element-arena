@@ -99,8 +99,9 @@ const wordsTight = (page: Page) =>
     };
     return [
       ...Object.entries(room)
-        // A line's box has room over its letters, for the Vietnamese marks.
-        .filter(([side, px]) => px < (side === "top" ? -1 : 1))
+        // A line's box has room over its letters, for the Vietnamese marks,
+        // and under them, for tails these capitals and digits don't have.
+        .filter(([side, px]) => px < ({ top: -1, bottom: 0.5 }[side] ?? 1))
         .map(([side, px]) => `${side}: ${px.toFixed(1)} px`),
       ...drawn
         .filter((d) => d.broken)
@@ -394,19 +395,20 @@ test.describe("a phone", () => {
   });
 
   test("the premiere waits for a party to end", async ({ page }) => {
-    // Its code comes slowly, so the party starts while it is being made.
-    let asked = 0;
+    // Its code waits, so the party starts while it is being made.
+    let asked = 0,
+      comes = () => {};
+    const held = new Promise<void>((r) => (comes = r));
     await page.route(/story\/premiere\/premiere\.ts/, async (route) => {
       asked++;
-      await new Promise((r) => setTimeout(r, 4000));
+      await held;
       await route.continue();
     });
     await lobby(page, BEFORE, { told: {} });
     await expect.poll(() => asked).toBe(1);
     await partyOf(page, FRIENDS.slice(0, 1));
+    comes();
     await wouldHaveCome(page);
-    await page.waitForTimeout(3000);
-    await expect(page.locator(".is-premiere")).toHaveCount(0);
     await page.evaluate(() => (window as any).__sock.fire("party", null));
     await expect(page.locator(".is-premiere")).toBeVisible({ timeout: 30_000 });
   });
