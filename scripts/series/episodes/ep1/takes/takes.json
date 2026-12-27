@@ -1,4 +1,67 @@
 {
+  "day-thirty": {
+    "seconds": 2.36,
+    "lead": 0,
+    "lastWordAt": 1.888,
+    "endsOnHz": 308.6,
+    "mouth": "sooooos..oooooooooos...ssssssssssoosssooooooooooosss.....sssooooooossss"
+  },
+  "sandwich": {
+    "seconds": 1.815,
+    "lead": 0.3,
+    "lastWordAt": 1.089,
+    "endsOnHz": 267.6,
+    "mouth": "soooooossoooooooosssooooooossssssooooooossssss..ssssss"
+  },
+  "ate-it": {
+    "seconds": 1.12,
+    "lead": 0,
+    "lastWordAt": 0.672,
+    "endsOnHz": 304.3,
+    "mouth": "oooooooooosssoossoooooooooss.ooos."
+  },
+  "cold": {
+    "seconds": 2.005,
+    "lead": 0.3,
+    "lastWordAt": 1.403,
+    "endsOnHz": 237.4,
+    "mouth": "soooossssoossssssoooss.ossooooossssssooooooooooooossooosssss"
+  },
+  "customer": {
+    "seconds": 1.36,
+    "lead": 0,
+    "lastWordAt": 1.088,
+    "endsOnHz": 386.9,
+    "mouth": "oo.ssoossssooooooos...soossoooooossssssss"
+  },
+  "says": {
+    "seconds": 1.995,
+    "lead": 0.3,
+    "lastWordAt": 1.397,
+    "endsOnHz": 222.6,
+    "mouth": ".oossssssooooooossss..soooooooooosssssooos..ssssooooosssssss"
+  },
+  "last-door": {
+    "seconds": 2.24,
+    "lead": 0,
+    "lastWordAt": 1.904,
+    "endsOnHz": 339.2,
+    "mouth": "oossssoooooossooooooooooossoooooooooo........soosss.ossssoooossssss"
+  },
+  "it-knocked": {
+    "seconds": 1.25,
+    "lead": 0.6,
+    "lastWordAt": 0.438,
+    "endsOnHz": 85.3,
+    "mouth": "ooooosssssoooooooooooossss...sss..sss"
+  },
+  "nobody": {
+    "seconds": 1.19,
+    "lead": 0,
+    "lastWordAt": 0.892,
+    "endsOnHz": 253.7,
+    "mouth": "ooooooooooossssoooossssssooooossssss"
+  },
   "again": {
     "seconds": 1.885,
     "lead": 0.34,
@@ -12,6 +75,20 @@
     "lastWordAt": 1.34,
     "endsOnHz": 90.2,
     "mouth": "oooooooosss..ssssss.....................soooooooooooossss..sss..sss"
+  },
+  "scream-voltkit": {
+    "seconds": 0.74,
+    "lead": 0,
+    "lastWordAt": 0.0,
+    "endsOnHz": 423.4,
+    "mouth": "sooooooooooossooooosss"
+  },
+  "scream-pyranda": {
+    "seconds": 0.8,
+    "lead": 0,
+    "lastWordAt": 0.0,
+    "endsOnHz": 325.0,
+    "mouth": ".oooooooosssssssoooossss"
   },
   "boxes": {
     "seconds": 1.03,
@@ -27,18 +104,88 @@
     "endsOnHz": 82.7,
     "mouth": "sssooooooooooooooooooooooosssss..ssssss"
   },
-  "scream-voltkit": {
-    "seconds": 0.74,
-    "lead": 0,
-    "lastWordAt": 0.0,
-    "endsOnHz": 423.4,
-    "mouth": "sooooooooooossooooosss"
+  "tiny-bit": {
+    "seconds": 2.225,
+    "lead": 0.3,
+    "lastWordAt": 1.78,
+    "endsOnHz": 287.1,
+    "mouth": "soooosssoooossoooos..soooooooooooo..sssssoooooooooossooosssssssssss"
   },
-  "scream-pyranda": {
-    "seconds": 0.8,
+  "professionals": {
+    "seconds": 2.24,
+    "lead": 0,
+    "lastWordAt": 1.971,
+    "endsOnHz": 331.0,
+    "mouth": "sooo.ssssssoooossooooooooosssooooooooossoosss...sooooosssssssss..ss"
+  },
+  "your-ear": {
+    "seconds": 2.46,
+    "lead": 0.3,
+    "lastWordAt": 2.017,
+    "endsOnHz": 288.0,
+    "mouth": "sooosssssoosssooosssoooooooooooooooosssssss..oooooooosssoooooosss...sssss."
+  },
+  "professionally": {
+    "seconds": 0.93,
+    "lead": 0,
+    "lastWordAt": 0.372,
+    "endsOnHz": 284.6,
+    "mouth": "sssooss.ooooooooooooooooooos"
+  },
+  "fastest": {
+    "seconds": 1.24,
+    "lead": 0,
+    "lastWordAt": 0.868,
+    "endsOnHz": 332.8,
+    "mouth": ".sooosssoossssoooossoooos.ooossssssss"
+  },
+  "wait": {
+    "seconds": 0.9,
+    "lead": 0.25,
+    "lastWordAt": 0.0,
+    "endsOnHz": 255.7,
+    "mouth": "soooooooooooossssssssooosss"
+  },
+  "scream-trip": {
+    "seconds": 0.685,
     "lead": 0,
     "lastWordAt": 0.0,
-    "endsOnHz": 325.0,
-    "mouth": ".oooooooosssssssoooossss"
+    "endsOnHz": 366.4,
+    "mouth": "sooooooooooooooooosss"
+  },
+  "is-it-okay": {
+    "seconds": 2.44,
+    "lead": 0.3,
+    "lastWordAt": 2.074,
+    "endsOnHz": 262.6,
+    "mouth": "soossoosssoossssoooooossssoossss..sooooossssssoooss..oosssssoooooosssssss"
+  },
+  "see-fine": {
+    "seconds": 1.84,
+    "lead": 0,
+    "lastWordAt": 1.656,
+    "endsOnHz": 321.9,
+    "mouth": "ssssooooos.oossssssooooooooos....soossoooossssoosssssss"
+  },
+  "the-number": {
+    "seconds": 2.39,
+    "lead": 0.3,
+    "lastWordAt": 1.912,
+    "endsOnHz": 282.8,
+    "mouth": "sooooooooossssssssooossssssssoosssoosssooooooooooooos.ooooooooooosssssss"
+  },
+  "what-number": {
+    "seconds": 0.78,
+    "lead": 0,
+    "lastWordAt": 0.312,
+    "endsOnHz": 301.2,
+    "mouth": "soooooooooooooooossssss"
+  },
+  "counting": {
+    "seconds": 1.99,
+    "lead": 0.3,
+    "lastWordAt": 1.393,
+    "endsOnHz": 241.1,
+    "mouth": "sooooossssssssssssoooooooooossoooooos.ooooooooooooooooosssss"
   }
 }

@@ -65,10 +65,10 @@ Models stay out of the repo: download the files named above to a folder.
 ```bash
 cd scripts/series
 pip install -r voices/requirements.txt
-python voices/make_takes.py <Kokoro folder> episodes/ep1/first-knock-takes.json episodes/ep1/takes
-python voices/hear_takes.py <Whisper folder> episodes/ep1/first-knock-takes.json episodes/ep1/takes
+python voices/make_takes.py <Kokoro folder> episodes/ep1/takes-recipe.json episodes/ep1/takes
+python voices/hear_takes.py <Whisper folder> episodes/ep1/takes-recipe.json episodes/ep1/takes
 ```
 
-The recipe (`first-knock-takes.json`) holds each line's sounds, pace, pitch
+The recipe (`takes-recipe.json`) holds each line's sounds, pace, pitch
 and pauses. Kokoro reads very short lines badly, so a one-word line is read
 after a longer sentence and cut out of it (`from`, `of`).

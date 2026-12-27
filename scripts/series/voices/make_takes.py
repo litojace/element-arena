@@ -1,9 +1,10 @@
 """Speaks a scene's lines with real words, on this machine:
 
-    python voices/make_takes.py <Kokoro folder> <recipe.json> <takes folder>
+    python voices/make_takes.py <Kokoro folder> <recipe.json> <takes folder> [line …]
 
 The recipe says who reads each line and how it is shaped. Writes one WAV a
 line and `takes.json`: how long each is, and how the mouth moves with it.
+With lines named, only those are read again.
 Nobody has to run this to film: the takes are kept with the episode.
 """
 
@@ -76,7 +77,8 @@ def make(name: str, line: dict, voices: dict, kokoro: Kokoro):
     for part in line["parts"]:
         read = kokoro.read(part["say"], voice["stock"], part.get("speed", 1))
         cut = phrases(read, SENTENCE_GAP)
-        if len(cut) != part["of"]:
+        # Whoever keeps only the end of a reading says how it should be cut.
+        if len(cut) != part.get("of", len(cut)):
             raise ValueError(
                 f"{name}: {part['say']!r} came out as {len(cut)} phrases, "
                 f"not {part['of']}"
@@ -118,18 +120,23 @@ def write_wav(file: Path, sound: np.ndarray):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) < 4:
         sys.exit(__doc__)
-    models, recipe_file, folder = map(Path, sys.argv[1:])
+    models, recipe_file, folder = map(Path, sys.argv[1:4])
     recipe = json.loads(recipe_file.read_text())
     kokoro = Kokoro(models)
     folder.mkdir(parents=True, exist_ok=True)
-    takes = {}
-    for name, line in recipe["lines"].items():
+    about_file = folder / "takes.json"
+    only = sys.argv[4:] or list(recipe["lines"])
+    takes = json.loads(about_file.read_text()) if sys.argv[4:] else {}
+    for name in only:
+        line = recipe["lines"][name]
         sound, takes[name] = make(name, line, recipe["voices"], kokoro)
         write_wav(folder / f"{name}.wav", sound)
         print(name, takes[name])
-    (folder / "takes.json").write_text(json.dumps(takes, indent=2) + "\n")
+    # In the film's order, whichever were read again.
+    takes = {name: takes[name] for name in recipe["lines"] if name in takes}
+    about_file.write_text(json.dumps(takes, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -21,8 +21,13 @@ from scipy.signal import resample_poly
 HEARS_AT = 16_000
 
 
+#: How the recognizer writes a number it heard.
+NUMBERS = {"10": "ten", "30": "thirty"}
+
+
 def words_of(text: str) -> list[str]:
-    return re.findall(r"[a-z']+", text.lower().replace("’", "'"))
+    words = re.findall(r"[a-z']+|\d+", text.lower().replace("’", "'"))
+    return [NUMBERS.get(word, word) for word in words]
 
 
 def read_wav(file: Path) -> np.ndarray:
