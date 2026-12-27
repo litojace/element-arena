@@ -63,14 +63,18 @@ const CODE: Omit<Fight, "path"> = {
   ],
 };
 
-/** Still over the sleeper and both signs; closer, and the friend at the star
- * stands under the Reel's words. */
-const STILL: Look[] = [
-  [0, 945, 470, 1020],
+/** Near on the Dreamer and what stands over its head, till a stranger has read
+ * it at a phone's size; then wide, over the sleeper and both signs, before the
+ * first call. Any closer there, and the friend at the star stands under the
+ * Reel's words. */
+const OPENS_OUT: Look[] = [
+  [0, 1000, 385, 460],
+  [SNOOZAKU.calls[0] - 1.3, 1000, 385, 460],
+  [SNOOZAKU.calls[0], 945, 470, 1020],
   [CODE.seconds, 945, 470, 1020],
 ];
 
 export const SNOOZAKU_REEL = {
-  "snoozaku-dreamer-sees": scripted({ ...CODE, path: STILL }),
-  "snoozaku-friend-sees": scripted({ ...CODE, path: STILL, sees: FRIEND }),
+  "snoozaku-dreamer-sees": scripted({ ...CODE, path: OPENS_OUT }),
+  "snoozaku-friend-sees": scripted({ ...CODE, path: OPENS_OUT, sees: FRIEND }),
 };

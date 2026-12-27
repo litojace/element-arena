@@ -27,6 +27,8 @@ const LIGHT: Omit<Fight, "path"> = {
       plain: true,
     },
   },
+  // Off its face: the game itself puts them all on one spot there.
+  aside: { me: [-118, 45], p2: [-118, -40], p3: [118, -40], p4: [118, 45] },
   seconds: 5,
   // Held for 1.2 s, it bursts the shield.
   blow: PRISMELL.carries + 1.2,
@@ -43,7 +45,7 @@ const LIGHT: Omit<Fight, "path"> = {
     {
       name: "lumi",
       champion: "lumoth",
-      starts: [850, 480],
+      starts: [820, 480],
       acts: [{ at: -1, strike: "boss" }],
     },
     {
@@ -67,11 +69,11 @@ export const PRISMELL_REEL = seenFrom(LIGHT, {
     [0, 790, 470, 1240],
     [5, 790, 470, 1240],
   ],
-  // With the light, from the lamp to the heart.
+  // With the light, from the lamp to the heart, all at one slow speed.
   "prismell-follows": [
     [0, 590, 470, 1000],
-    [PRISMELL.carries, 610, 470, 1000],
-    [PRISMELL.carries + 1.2, 880, 470, 1000],
+    [PRISMELL.carries - 0.4, 590, 470, 1000],
+    [PRISMELL.carries + 1.6, 890, 470, 1000],
     [5, 890, 470, 1000],
   ],
 });
