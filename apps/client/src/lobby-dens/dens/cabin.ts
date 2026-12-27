@@ -19,7 +19,7 @@
  * with a knitted throw, a cushion and the cat asleep on its seat, its yarn
  * rolled off; at the left the log basket by the fire tools and the skis
  * under a shelf of jam jars. Over it all, dark ceiling boards and round
- * crossbeams, the chimney climbing through them.
+ * crossbeams, the chimney whole before them all the way up.
  * The most alive of the paid dens' start: the fire dances and its light
  * breathes on the wall and the floor, sparks rise, two layers of snow fall
  * outside, smoke rises from the far chimney, a star twinkles, steam curls off
@@ -160,12 +160,24 @@ function masonry(
           h2 = h - 18;
         st[Math.floor(r() * 4)] +=
           `M${n(xa + 9)} ${y + 2}h${w2}a7 7 0 0 1 7 7v${h2}a7 7 0 0 1-7 7h${-w2}a7 7 0 0 1-7-7v${-h2}a7 7 0 0 1 7-7Z`;
-        hi += `M${n(xa + 9)} ${y + 7}h${n((xb - xa) * 0.4)}`;
+        // The light stops at the stone's round corner, on the narrow ones too.
+        hi += `M${n(xa + 9)} ${y + 7}h${n(Math.max(0, Math.min((xb - xa) * 0.4, xb - xa - 18)))}`;
       }
       x += w;
     }
   }
   return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${MORTAR}" ${K} stroke-width="5"/>${st.map((d, i) => `<path d="${d}" fill="${GREYS[i]}" ${K} stroke-width="2.5"/>`).join("")}<path d="${hi}" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><rect x="${x1 - 26}" y="${y0}" width="26" height="${y1 - y0}" fill="${INK}" opacity=".14"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#den-ht)" opacity=".5"/><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" ${K} stroke-width="5"/>`;
+}
+
+/**
+ * The chimney: one stack of stone from behind the mantel (y 194 to 228) up
+ * past the top of the drawing, before the wall's top beam and every beam of
+ * the ceiling alike. Drawn in two with the beam between, it looked cut
+ * through once the camera pulled back. Its shadow falls on all it passes.
+ */
+function chimney() {
+  const [x0, x1] = [214, 506];
+  return `<rect x="${x1}" y="${Y0}" width="14" height="${196 - Y0}" fill="${INK}" opacity=".16"/><g data-whole="chimney">${masonry(x0, x1, Y0, 212, 3)}</g>`;
 }
 
 function fireplace() {
@@ -221,9 +233,7 @@ ${stocking(222, HOT, 1)}${stocking(498, GOLD, -1)}
   // A wreath on the chimney, hung from a nail by a ribbon.
   const wreathArt = `<circle cx="360" cy="100" r="4" fill="${INK}"/><path d="M360 100l-8 16M360 100l8 16" stroke="${HOT}" stroke-width="4"/><circle cx="366" cy="150" r="40" fill="${INK}" opacity=".18"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-width="26"/><circle cx="360" cy="144" r="30" fill="none" stroke="${PINE}" stroke-width="20"/><circle cx="360" cy="144" r="36" fill="none" stroke="${PINE_L}" stroke-width="6" stroke-dasharray="7 9"/><circle cx="360" cy="144" r="25" fill="none" stroke="${PINE_L}" stroke-width="5" stroke-dasharray="6 8" stroke-dashoffset="4"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9"/><circle cx="338" cy="164" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="384" cy="160" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="378" cy="170" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="346" cy="120" r="4" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M360 116l-16-8v18ZM360 116l16-8v18Z" fill="${HOT}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M356 118l-6 22 6-4 4 6 0-24ZM364 118l6 22-6-4-4 6 0-24Z" fill="${HOT}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="360" cy="116" r="5" fill="${HOT}" ${K} stroke-width="2.5"/>`;
   return `<circle ${moves("den-glow")} cx="360" cy="400" r="320" fill="url(#den-fire)"/>
-<rect x="222" y="36" width="276" height="160" fill="${INK}" opacity=".16" transform="translate(14 0)"/>
-<rect x="236" y="${Y0}" width="276" height="${-Y0}" fill="${INK}" opacity=".16"/>${masonry(214, 506, Y0, 0, 13)}
-${masonry(214, 506, 36, 196, 3)}${masonry(168, 552, 226, 460, 5, true)}
+${chimney()}${masonry(168, 552, 226, 460, 5, true)}
 ${fire}${mantel}${wreathArt}`;
 }
 

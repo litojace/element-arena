@@ -334,7 +334,7 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   called by `paint-build.ts` for a den with no `bake()` marks):
   the drawing is laid out once in a hidden box; its still pieces are
   found and repainted like Clubhouse's props, neighbours together as one
-  picture (no bigger than 760 × 440), the insides of a swaying group
+  picture (no bigger than 760 × 440, but for a tall prop whose group is marked `data-whole`: the Snow Cabin's chimney), the insides of a swaying group
   painted within it so it still sways. Whatever the Lobby moves or reads
   by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
   too big (a whole wall, a floor) or too small (stars, a lit window) stay

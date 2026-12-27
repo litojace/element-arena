@@ -396,6 +396,11 @@ const holdsLive = (e: Element) =>
 /** The biggest piece repainted as one picture (a wall or floor stays drawn). */
 const MAX_W = 760,
   MAX_H = 440;
+/**
+ * A prop taller or wider than that (the Snow Cabin's chimney, floor to roof)
+ * marks its group `data-whole`: one picture of its own, whatever its size.
+ */
+const isWhole = (e: Element) => e.hasAttribute("data-whole");
 
 type Run = { parent: Element; nodes: Element[]; box: DOMRect; top: Element };
 
@@ -491,7 +496,7 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
           close();
           continue;
         }
-        if (b.width > MAX_W || b.height > MAX_H) {
+        if ((b.width > MAX_W || b.height > MAX_H) && !isWhole(e)) {
           close();
           if (tag === "g") walk(e, t);
           continue;
