@@ -7,24 +7,24 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 18 champions. Each champion now has 14 skins (3 Common, 5 Rare, 5 Epic and
 1 Mythical). Common and Mythical designs and ownership are unchanged.
 
-| Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                |
-| ------------------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                 |
-| Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                     |
-| Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                               |
-| Abyssal Expedition | Epic / 3,500        | One deep-sea crew, a job and a dive outfit for each champion, one small still light on each; a bubble dash trail                                                                                                                    |
-| Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                               |
-| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                        |
-| Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                           |
-| Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                      |
-| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail |
-| Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                       |
-| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                   |
-| Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail            |
-| Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail            |
-| Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail            |
-| Grand Prix         | Epic / 3,500        | A race day: every champion has its own job at the track or its own kind of racing (`skins/tailored/grand-prix/`, "Epic: Grand Prix" below), with one small, steady glow on its ornament and no numbers; a tyre-smoke dash trail     |
-| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) each with its own music, instrument or stage style; one ornament of each glows softly, a pink and gold star dash trail                               |
+| Collection         | Rarity / base coins | Clothing and effects                                                                                                                                                                                                                                      |
+| ------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wayfarer           | Rare / 1,500        | One tailored trail garment (a cape, jacket, smock or poncho) and one accessory (a compass pin on a red neckerchief, with a satchel, bedroll, map or soft hat on some), drawn for the 2.0 bodies in `skins/tailored/wayfarer/`; a short dash leaf trail    |
+| Moonlit Tea        | Rare / 1,500        | A cotton summer robe of one dye with a small print at the hem, an obi tied in a bow behind, one blossom hairpin; a short petal dash trail                                                                                                                 |
+| Astral Court       | Rare / 1,500        | One midnight velvet garment per champion in its own cut (tailcoat, short cape, wrapped tunic, surcoat, gown, jerkin...) with a small constellation of its own in pale thread, and a slim crystal diadem on the head; nothing lit; a short star dash trail |
+| Abyssal Expedition | Epic / 3,500        | One deep-sea crew, a job and a dive outfit for each champion, one small still light on each; a bubble dash trail                                                                                                                                          |
+| Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                     |
+| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                              |
+| Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                 |
+| Hero Squad         | Epic / 3,500        | An original hero per champion in the suit and gear for its own power; one ornament of each glows softly, a star dash trail                                                                                                                                |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                       |
+| Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                             |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                         |
+| Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                  |
+| Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                  |
+| Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (a sou'wester, a boater, a frog hood, a duck cap, a bonnet, a leaf cap, an umbrella worn as a hat or held up, a long leaf, a lily pad, a toadstool); nothing lit, a raindrop dash trail            |
+| Grand Prix         | Epic / 3,500        | A race day: every champion has its own job at the track or its own kind of racing (`skins/tailored/grand-prix/`, "Epic: Grand Prix" below), with one small, steady glow on its ornament and no numbers; a tyre-smoke dash trail                           |
+| Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) each with its own music, instrument or stage style; one ornament of each glows softly, a pink and gold star dash trail                                                     |
 
 ## The rarity ladder
 
@@ -64,8 +64,8 @@ draw anatomy with them.
 | Collection         | Body                                        | Costume fabric                                   |
 | ------------------ | ------------------------------------------- | ------------------------------------------------ |
 | Wayfarer           | Honey and russet                            | Field green, cream                               |
-| Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)          |
-| Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow     |
+| Moonlit Tea        | Blossom pink                                | Indigo cotton (tea green on five champions)      |
+| Astral Court       | Midnight indigo                             | Midnight-blue velvet, silver-gold edge           |
 | Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Its job's own dive outfit, one small still light |
 
 Rare coats replace the default scarf or towel, as Epic suits do.
@@ -564,35 +564,50 @@ colossal head, marimba bars, a nopal in bloom, a floating garden).
 
 ## Epic: Hero Squad
 
-Original superheroes at 3,500 coins (`HERO_SQUAD_SKINS` in `shop.ts`,
-`hero-art.ts`). The squad shares one language: a suit with a glowing chest
-emblem on a white diamond plate and a lit belt buckle. Each hero shows its
-own power (`modern-designs.ts` for five of them, `modern-hero.ts` for the
-rest). Every name and mark is original; nothing borrows a published hero's.
-
-| Champion  | Hero           | Its own power, and what glows                                                      |
-| --------- | -------------- | ---------------------------------------------------------------------------------- |
-| Voltkit   | Volt Streak    | A winged visor; a lightning bolt running down the suit                             |
-| Cindrake  | Blaze Breaker  | A vented collar with magma lit in a run; its flame crest kept as the hero's hair   |
-| Tidefin   | Tide Guardian  | A fin-crested helm lit along its edge, a trident emblem, a belt of wave lights     |
-| Auralynx  | Prism Fist     | Crystal pauldrons, a gem emblem and a crystal on the brow                          |
-| Lumoth    | Lumina         | A lantern-core emblem, a glittering sash, a star tiara between the antennae        |
-| Mystowl   | Third Eye      | A star-lined high collar cape, a rune amulet, a circlet with a gem                 |
-| Terradon  | Iron Bulwark   | Stone pauldrons and chest plate with lava in the cracks, a horned helm             |
-| Duskveil  | Duskwatch      | A dark cape lit along its edge, a crescent emblem                                  |
-| Coilemur  | Magnetail      | A magnet emblem, coil stripes lit in a run, arc earpieces                          |
-| Pyranda   | Chestnut Comet | Aviator goggles with lit lenses, a launcher on the back with an ember at its mouth |
-| Glacelle  | Frost Sentinel | An ice crown whose spikes light in turn, a snowflake emblem, a frosted cape        |
-| Halcyra   | Skysight       | A targeting lens with a lit crosshair, a wing emblem, a streaming scarf            |
-| Sunbara   | Solar Flare    | The yuzu as a solar core ringed with running rays, a sun emblem, a short cape      |
-| Astrabun  | Moon Blink     | A crescent moon between the ears, a belt of moon phases lit in turn                |
-| Wombolder | Bulldozer      | A hard-hat helmet with a headlamp, a belt of hazard stripes running in light       |
-| Shadopus  | Inkshade       | An ink-drop emblem, a ninja headband with streaming tails, smoke pellets           |
-| Pangrove  | Leaf Ranger    | Leaf armour, a crown of leaves with lit veins                                      |
-| Mossloth  | Chrono Keeper  | A clock emblem whose hand sweeps in light, a pocket-watch chain, a gear halo       |
+Original superheroes at 3,500 coins (`HERO_SQUAD_SKINS` in `shop.ts`), drawn
+anew for the 2.0 bodies in `skins/tailored/hero-squad/`, one folder each. Every
+hero wears the working clothes of what it does for the squad and one small,
+steady light. The outfits, what glows, the real things behind them and the marks
+we never draw: [hero-squad-references.md](hero-squad-references.md). Every name
+and mark is original; nothing borrows a published hero's.
 
 A short star trail on a dash. Migration `20261118160000_hero_squad.sql` adds
 the skins and their set.
+
+## Epic: the champions' own
+
+One Epic per champion outside the big sets, at 3,500 coins, in the Arcade,
+Festival, Winter and Garden collections (`skins/tailored/singles/`, one folder
+each). An Epic: a full outfit with headwear or a held thing, two materials and
+one ornament, plainer than a Legendary. One soft glow each, painted and steady
+(`softGlow`), on what the last column names. Names, skill colors, trails and
+hit effects stay as they were.
+
+| Champion  | Epic          | Figure                                                             | Glows                   |
+| --------- | ------------- | ------------------------------------------------------------------ | ----------------------- |
+| Voltkit   | Neon Arcade   | 80s arcade kid: satin bomber, pink shades on the brow, a joystick  | the joystick            |
+| Auralynx  | Stained Glass | Glazier in a robe with leaded panes at hem and cuffs, a circlet    | the round window clasp  |
+| Mystowl   | Clockwork     | Clockmaker: wine waistcoat, small top hat with one gear            | the open pocket watch   |
+| Terradon  | Geode         | Cave explorer in canvas, its shell a split geode                   | the amethyst inside     |
+| Coilemur  | Tesla Coil    | Inventor: rubber apron, long gloves, goggles up                    | the coil on its belt    |
+| Glacelle  | Deep Glow     | Deep-sea dancer with ribbon sleeves like kelp, a scallop shell     | the pearl at the throat |
+| Astrabun  | Space Cadet   | Puffy suit, soft cap, a plain moon patch, its mallet               | the cap's antenna       |
+| Wombolder | Gold Rush     | River panner: crumpled felt hat, braces, neckerchief, a pan        | the nuggets             |
+| Cindrake  | Volcano Forge | Volcano glassblower in a long coat, one long glove, a close cap    | the glass on the pipe   |
+| Halcyra   | Paper Crane   | Coat of folded paper in white and crimson                          | the crane on the brow   |
+| Tidefin   | Glacier       | Ice explorer: parka with a fur edge, a crown of ice                | the ice toggle          |
+| Lumoth    | Aurora        | Night-sky shawl with ribbons of northern light, a headband         | the star on it          |
+| Pyranda   | Fireside Knit | Cable sweater, bobble hat, a steaming mug in both paws             | its own tail flame      |
+| Duskveil  | Candlelight   | Robe of running wax, a brass candle dish as its collar             | the flame on the hood   |
+| Sunbara   | Sunflower     | Gardener: straw hat, green apron, a sack of seeds                  | the sunflower           |
+| Shadopus  | Anglerlight   | Night fisher: oilskin cape and hood, a net on the hip              | the lure on its stalk   |
+| Pangrove  | Golden Sap    | Sap collector: leaf cap, amber scarf, a wooden pail                | the drop of sap         |
+| Mossloth  | Bonsai Keeper | Gardener's jacket and apron, shears, a bonsai in a pot on the head | one blossom             |
+
+Kept apart from what the same champion wears elsewhere: Voltkit's grid is only
+the jacket's lining; Mystowl's gears under glass and Coilemur's coil on the
+helmet belong to Cyber; Wombolder's lamp helmet and pick to its Mythical;
+Mossloth's Hua Yun holds its pine on the palm.
 
 ## Epic: Grand Prix
 
@@ -660,6 +675,53 @@ white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 
+## Rare: Astral Court
+
+One court at 1,500 coins, on the 2.0 bodies: each a tailored costume
+(`skins/tailored/astral-court/`, [costume-tailoring.md](costume-tailoring.md)).
+A garment and a diadem, as a Rare has. The family is midnight velvet, a
+silver-gold edge and clear crystal; the cut and the constellation are each
+champion's own. Shared pieces are in `kit/`: the velvet and its sheen, the
+diadem (cut from the measured head, low on the brow), the constellation.
+
+A constellation is a few plain dots of unequal size joined by a thread. Look at
+a new one at 3x: never a letter, a rune, a lone zigzag, a cross or a sign of the
+zodiac. The diadem sits on the head; nothing floats over it.
+
+| Champion  | Skin                | Garment                                                     | Constellation           |
+| --------- | ------------------- | ----------------------------------------------------------- | ----------------------- |
+| Voltkit   | Storm Astronomer    | A cutaway tailcoat                                          | A round-eared head      |
+| Cindrake  | Solar Regent        | A regent's short cape, one drop on its brow                 | A crag                  |
+| Tidefin   | Tidal Astrologer    | A wrapped tunic with a sash                                 | A wave                  |
+| Auralynx  | Lunar Paladin       | A sleeveless surcoat, split to ride                         | A shield                |
+| Lumoth    | Aurora Envoy        | A long bell of a gown                                       | A pair of wings         |
+| Mystowl   | Star Archivist      | A scalloped capelet over the wings                          | An open book            |
+| Terradon  | World Atlas         | A great drape from one shoulder                             | Two mountains           |
+| Duskveil  | Eclipse Magister    | A magister's wide-sleeved robe                              | A thin crescent         |
+| Coilemur  | Comet Acrobat       | A short-sleeved tunic with a fluted skirt                   | A comet                 |
+| Pyranda   | Ember Constellation | A full-sleeved coat                                         | An ember                |
+| Glacelle  | Polar Oracle        | A pointed mantle                                            | A small dipper          |
+| Halcyra   | Celestial Falconer  | A short waistcoat, caps over its wings                      | A bird on the wind      |
+| Sunbara   | Dawn Consul         | A floor-long mantle worn open                               | A low rise, on its back |
+| Astrabun  | Moon Princess       | A ball gown with puffed sleeves; a young moon on its diadem | A moon on its back      |
+| Wombolder | Meteor Sentinel     | A double-breasted guard's coat                              | A falling rock          |
+| Shadopus  | Nebula Illusionist  | A high-collared cape                                        | A spiral, on its back   |
+| Pangrove  | Verdant Zodiac      | A sleeveless jerkin cut in leaves                           | A bent twig             |
+| Mossloth  | Dreaming Equinox    | A loose wrapped robe                                        | Two even knots          |
+
+## Rare: Moonlit Tea
+
+One tea house at 1,500 coins (`FASHION_ROSTER` in `shop.ts`), a tea for every
+champion. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/moonlit-tea/`) by the Rare rule: one garment and one accessory,
+no light and no rich pattern. All eighteen wear a plain cotton summer robe, left
+over right, with a pink obi; the dye, the sleeves, the bow, the blossom and the
+print at the hem differ with the tea. The table of teas, and where the garments
+come from: [moonlit-tea-references.md](moonlit-tea-references.md).
+
+Version 1's drawing, for a champion brought back in
+`champion-redesign/in-use.ts`, is still in `rare-fashion.ts`.
+
 ## Epic: Abyssal Expedition
 
 One crew at 3,500 coins, and a job of its own for every champion. On the 2.0
@@ -722,6 +784,61 @@ Version 1's drawings are still in `campus-art.ts`, `modern-designs.ts` and
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.
 
+## Epic: Cyber Mecha
+
+Toy robots at 4,000 coins (`cyber` in `shop.ts`), each built for a job
+of its own. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/cyber/`, [costume-tailoring.md](costume-tailoring.md)); what is
+sourced and what is our choice: [cyber-references.md](cyber-references.md). The
+helmet has another color than the fur, with a seam and studs, so that head and
+helmet part at fight size.
+
+| Champion  | Skin          | Its job, as drawn                                                                                                       | What is lit                                 |
+| --------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Voltkit   | Arc Unit      | Courier: cream helmet with a tin bolt, a letterbox in the chest, van doors behind                                       | The charge bars of the battery on its palm  |
+| Cindrake  | Reactor       | Boiler: brass helmet with a flue, a pressure gauge, a pipe up its back                                                  | The fire behind the barred chest window     |
+| Tidefin   | Hydro Frame   | Submarine: navy cap with a fin, a porthole, a screw and a paddle behind                                                 | The headlamp                                |
+| Auralynx  | Prism Mech    | Surveyor: silver helmet, visor up, a spirit level on the chest                                                          | The long prism on its palm                  |
+| Lumoth    | Photon        | Signal robot: a helmet and a bell of a skirt                                                                            | The shuttered signal lamp                   |
+| Mystowl   | Psi Core      | Thinker: gears under a glass dome                                                                                       | The heart of the robot chick at its wing    |
+| Terradon  | Tank Mk II    | Tank with no gun: sand turret with a hatch handle, rubber tracks round the shell, one sprig in a bolt hole              | The tip of the dish that only listens       |
+| Duskveil  | Phantom OS    | Ghost in the machine: a screen's frame round its face, a cape of old cables                                             | The small screen in place of its lantern    |
+| Coilemur  | Tesla Frame   | Electrician: a hard cap, a socket in the chest, a tool belt, a big plug                                                 | The ball on the cap's coil                  |
+| Pyranda   | Afterburner   | Rocket mechanic: a nose cone for a hat, two small boosters                                                              | The engine bell it warms its paws on        |
+| Glacelle  | Cryo Unit     | Freezer: a frosted blue helmet, a door in the chest, cooling pipes behind, an ice pop                                   | The thermometer in the door                 |
+| Halcyra   | Sniper Drone  | Lookout: a white helmet, four still rotors on its back; it only shoots the view                                         | The amber lens on the helmet                |
+| Sunbara   | Solar Mech    | Sunshine farmer: a wide hat of solar cells, a rubber coat, a watering can                                               | The teal core on the hat                    |
+| Astrabun  | Warp Unit     | Traveler: a pearl helmet, a suitcase on its back                                                                        | The ring in the mallet's striking face      |
+| Wombolder | Bulldozer     | The machine itself: a glass cab with a flat lime roof, a striped blade, an engine behind, treads for feet, a gear lever | The lamp on the roof                        |
+| Shadopus  | Stealth Mk    | Repair robot: a lilac cap with two feelers, a wrench and a screwdriver                                                  | The dot on the cap                          |
+| Pangrove  | Scale Roller  | Road roller: a drum on the belly, tin scales on the helmet and the back                                                 | The paw print on its paddle                 |
+| Mossloth  | Treehugger Mk | Gardener: a green helmet with a sprout, a trough of plants on its back                                                  | The glass bell over the sapling on its palm |
+
+## Rare: the garden's single skins
+
+The thirteen Rares of the Garden set are one of a kind, one for a champion. On
+the 2.0 bodies each is a tailored costume (`skins/tailored/rare-garden/`,
+[costume-tailoring.md](costume-tailoring.md)): one garment and one accessory,
+nothing lit, and the print its fur already had. That print stays on the fur:
+`art/pattern-over.ts` keeps it off what a champion holds and off the cloth it
+wears by nature (`wornCloth`, Shadopus's blindfold).
+
+| Champion  | Skin             | Garment                                                   | Accessory                                        |
+| --------- | ---------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| Cindrake  | Chili Pepper     | A pod vest of red satin                                   | A pepper's green stalk cap                       |
+| Tidefin   | Koi Pond         | A half-coat with a koi's patches, its hem ending in a fin | A water-lily clasp                               |
+| Auralynx  | Cherry Blossom   | A loose robe of blossom-pink silk with a petal collar     | One open blossom for its clasp                   |
+| Lumoth    | Rosy Maple       | A velvet smock in butter and pink                         | A maple key for a pin                            |
+| Mystowl   | Witch's Familiar | A short plum cloak lined in potion green                  | A crooked witch's hat, a plum band and no buckle |
+| Terradon  | Bonsai           | An old hemp apron, snips in its pocket                    | The bonsai on its head                           |
+| Pyranda   | Chestnut Grove   | A ribbed wool waistcoat with chestnut buttons             | Half a chestnut's spiny husk for a cap           |
+| Glacelle  | Water Lily       | A dress of satin petals, row over row                     | An open lily by its ear                          |
+| Astrabun  | Clover           | Linen overalls, a four-leaf clover on the bib             | A crown of white clover and leaves               |
+| Wombolder | Mushroom Hollow  | A cream smock pleated like gills                          | A red toadstool cap with cream warts             |
+| Shadopus  | Tide Pool        | A sand-colored linen wrap hemmed in shells                | A starfish clip                                  |
+| Pangrove  | Blossom          | A rose pinafore over a white blouse                       | A crown of large cherry blossoms                 |
+| Mossloth  | Acorn Nap        | A flannel nightshirt with acorn buttons                   | An acorn's cup for a nightcap                    |
+
 ## The Epic finish
 
 Epic (3,500) sits between Rare (1,500) and Legendary (5,500). Next to a Rare
@@ -734,7 +851,7 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   for the Epic themes `campus`, `hero` and `kit`): light on the shoulders,
   shade at the hem and the sides, princess or side seams, a stitched hem and
   topstitching round the garment's edge in the cloth's own light. From
-  behind, a Hero Squad or Neon Campus back panel has sloped shoulders, a
+  behind, a Neon Campus back panel has sloped shoulders, a
   curved hem and a collar, and the panel or cape gains a yoke seam, a
   centre back seam and fold lines, so it reads as a jacket or a cape rather
   than a flat block. A see-through piece (Deep Glow's jelly bell) is not
@@ -743,69 +860,53 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   teal: each takes a deep-water hue (lantern-fish blue, kelp green, vent
   red, abyssal violet...) and a team colour (`ABYSSAL_TEAM` in
   `collection-colours.ts`), which its bubble trail also carries.
-- **No Epic is a recolour alone.** The eleven champions' own Epics that were
-  a palette and a pattern now wear a costume of their theme (`modern-kit.ts`,
-  accessory `modern-kit`), keeping their colours, pattern, trail and detail:
-
-| Champion | Epic          | Costume, and what lights up                                                                                                                         |
-| -------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit  | Neon Arcade   | A synthwave bomber jacket with a ribbed neon collar; cyan piping and a pixel heart; a striped sunset over a neon grid on the back; its goggles kept |
-| Tidefin  | Glacier       | A faceted ice breastplate and crystal pauldrons; a tiara of three ice spikes whose points glint                                                     |
-| Auralynx | Stained Glass | A tabard of leaded glass round a rose window lit from behind; a pointed-arch window on the back; a rose medallion between the ears                  |
-| Lumoth   | Aurora        | A night-blue robe with curtains of northern light rippling across it, a shawl collar; a crescent hairpin with a twinkling star                      |
-| Mystowl  | Clockwork     | A burgundy waistcoat with gear buttons, shirt and cravat, a pocket watch whose face is lit; a little top hat with a brass gear                      |
-| Terradon | Geode         | A stone breastplate split open on glowing amethyst, amethyst on the shoulders, a geode bursting from the shell; its sprout kept                     |
-| Duskveil | Candlelight   | A sealing-wax capelet dripping cream wax, a brass brooch and a candle burning on the shoulder                                                       |
-| Coilemur | Tesla Coil    | A gunmetal harness with circuit traces lit in a run and a coil node; a copper-wound tesla coil on the back whose crown glows and sparks             |
-| Pyranda  | Fireside Knit | A chunky cream and cocoa scarf with fringed tails, a knitted beanie with a pompom                                                                   |
-| Glacelle | Deep Glow     | A frilled jelly collar and a bell cape trailing tendrils, dotted with twinkling lights; a jellyfish hairpin                                         |
-| Halcyra  | Paper Crane   | A crimson origami tabard with a paper obi and a crane folded on its back; a paper crane at the side of the head                                     |
-
-- **A signature prop per Hero Squad and Neon Campus skin** (`epic-props.ts`),
+- **No Epic is a recolour alone.** The champions' own Epics are tailored
+  costumes since 2.0 ("Epic: the champions' own", below). The pieces eleven of
+  them wore before (`modern-kit.ts`, accessory `modern-kit`) are drawn only on
+  a version 1 champion.
+- **A signature prop per Neon Campus skin** (`epic-props.ts`),
   big enough to read at battle size and changing the outline, its lit part
   in lume. The chibi head hides the shoulders from the front, so pieces sit
   at the hand (`held`), spread beside the body below the head and out past
   the line of the back in profile (`onBack`),
   or on a shaft across the back with the head beside the face (`slung`):
 
-| Champion  | Hero Squad prop                                                    | Neon Campus prop                                                                 |
-| --------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Voltkit   | Lightning-bolt fins off the visor                                  | An RGB gaming backpack, lit straps and side pockets                              |
-| Cindrake  | A molten greatsword on the back                                    | A great bubbling flask                                                           |
-| Tidefin   | A golden trident, prongs lit                                       | A striped swim ring round the waist                                              |
-| Auralynx  | Prism crystals rising off the back, beside the arms from the front | The school banner on a staff                                                     |
-| Lumoth    | A lantern staff, a cold white flame in an iron frame               | A big camera with a long lens, flash blinking                                    |
-| Mystowl   | A seer's staff with a crescent and star                            | A stack of books                                                                 |
-| Terradon  | A stone tower shield with lava cracks                              | The game ball                                                                    |
-| Duskveil  | Tattered night wings off the cape                                  | A stage-red velvet cape with tassels                                             |
-| Coilemur  | A horseshoe magnet on the back, sparking                           | A robot buddy clipped at its side                                                |
-| Pyranda   | Twin chestnut boosters, nozzles burning                            | A strawberry layer cake, candle lit                                              |
-| Glacelle  | Wings of ice shards, fanning backward in profile                   | Its choir robe flaring into a bell                                               |
-| Halcyra   | A long red scarf streaming in the wind                             | A longbow on the back                                                            |
-| Sunbara   | Tongues of fire at the cape's hem                                  | A paint palette and brush, paint glowing                                         |
-| Astrabun  | A moon staff in place of its mallet                                | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
-| Wombolder | A giant spanner on the back                                        | A watering can                                                                   |
-| Shadopus  | A katana on the back                                               | A giant magnifying glass                                                         |
-| Pangrove  | Two great lit-veined leaves off the back                           | Drumsticks crossed on the back                                                   |
-| Mossloth  | A great clock on the back, hands lit                               | A big striped pillow                                                             |
+| Champion  | Neon Campus prop                                                                 |
+| --------- | -------------------------------------------------------------------------------- |
+| Voltkit   | An RGB gaming backpack, lit straps and side pockets                              |
+| Cindrake  | A great bubbling flask                                                           |
+| Tidefin   | A striped swim ring round the waist                                              |
+| Auralynx  | The school banner on a staff                                                     |
+| Lumoth    | A big camera with a long lens, flash blinking                                    |
+| Mystowl   | A stack of books                                                                 |
+| Terradon  | The game ball                                                                    |
+| Duskveil  | A stage-red velvet cape with tassels                                             |
+| Coilemur  | A robot buddy clipped at its side                                                |
+| Pyranda   | A strawberry layer cake, candle lit                                              |
+| Glacelle  | Its choir robe flaring into a bell                                               |
+| Halcyra   | A longbow on the back                                                            |
+| Sunbara   | A paint palette and brush, paint glowing                                         |
+| Astrabun  | A brass telescope in place of its mallet (the club kit's pole telescope removed) |
+| Wombolder | A watering can                                                                   |
+| Shadopus  | A giant magnifying glass                                                         |
+| Pangrove  | Drumsticks crossed on the back                                                   |
+| Mossloth  | A big striped pillow                                                             |
 
 Props are built like objects, not cut paper: each solid shape takes light at
 its top left and shade at its bottom right (`shadeProp`), and the props carry
 their construction (the watering can's riveted bands, label, filler cap and
 pierced rose; the cake's dripping cream tiers and strawberries; the camera's
-leather grip and ringed lens; the shield's iron rim and boss; the katana's
-pierced guard and cord; the clock's gear rim and pendulum...). Bake Club
-Chef's chestnut comes off (`heldOff`) so its cake sits in that hand. Astrabun's mallet is a held piece too (`data-held`), so Stargazer and Moon
-Blink take it off and hold their own piece along its line (`inMalletFrame`),
-turning with the paw in every view.
+leather grip and ringed lens...). Bake Club Chef's chestnut comes off
+(`heldOff`) so its cake sits in that hand. Astrabun's mallet is a held piece too
+(`data-held`), so Stargazer takes it off and holds its own piece along its line
+(`inMalletFrame`), turning with the paw in every view.
 
-Goggle and lens straps (Chestnut Comet, Lab Prodigy, Skysight) run round the
+Goggle straps (Lab Prodigy) run round the
 head in every view (`headStrap`): in profile they stop at the head's edge,
 and from behind they cross the back of the head.
 
 Pieces sit on the body, scarf (back) and head-top parts in all four views and
-stay clear of the eyes (`costume-fit.spec.ts`). Cyber Mecha and the other
-seven champions' Epics, which already wore a costume piece, are unchanged.
+stay clear of the eyes (`costume-fit.spec.ts`).
 
 ## The Legendary finish
 

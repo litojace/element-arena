@@ -1,6 +1,9 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { ARIRANG } from "./arirang";
+import { ASTRAL_COURT } from "./astral-court";
 import { offerTailored } from "./preview";
+import { HERO_SQUAD } from "./hero-squad";
+import { RAINY_DAY } from "./rainy-day";
 import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -20,16 +23,31 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { CYBER } from "./cyber";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
+import { MOONLIT_TEA } from "./moonlit-tea";
 import { NEON_CAMPUS } from "./neon-campus";
+import { RARE_FESTIVAL } from "./rare-festival";
 import { SKY_PIRATES } from "./sky-pirates";
+import { WAYFARER } from "./wayfarer";
 import { GRAND_PRIX } from "./grand-prix";
+import { SINGLES } from "./singles";
 import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
 import { EMBERKILN } from "./goldmend/pyranda";
 import { DAWNGLAZE } from "./goldmend/sunbara";
+import { RIFT_DUELIST } from "./void/astrabun";
+import { STARLIT_RELIC } from "./goldmend/astrabun";
+import { LOTUS_RELIC } from "./goldmend/mossloth";
+import { BLOOMGLAZE } from "./goldmend/pangrove";
+import { INKGLAZE } from "./goldmend/shadopus";
+import { BEDROCK_RELIC } from "./goldmend/wombolder";
+import { BLIGHT_SENTINEL } from "./void/mossloth";
+import { THORN_WARDEN } from "./void/pangrove";
+import { ABYSS_STALKER } from "./void/shadopus";
+import { IRON_JUGGERNAUT } from "./void/wombolder";
 import { VOLT_EXECUTIONER } from "./void/coilemur";
 import { NIGHTFEATHER } from "./void/halcyra";
 import { ASHEN_WARLORD } from "./void/pyranda";
@@ -55,6 +73,8 @@ import { VOLTKIT } from "./costumes/voltkit";
 import { WOMBOLDER } from "./costumes/wombolder";
 import { SUN_DYNASTY } from "./sun-dynasty";
 import { NOVA_VANGUARD } from "./nova-vanguard";
+import { RARE_GARDEN } from "./rare-garden";
+import { RARE_WINTER } from "./rare-winter";
 
 /** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
 offerTailored("voltkit-hon-viet", VOLTKIT);
@@ -96,6 +116,16 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+offerTailored("astrabun-full-moon", RIFT_DUELIST);
+offerTailored("astrabun-goldmend", STARLIT_RELIC);
+offerTailored("mossloth-goldmend", LOTUS_RELIC);
+offerTailored("pangrove-goldmend", BLOOMGLAZE);
+offerTailored("shadopus-goldmend", INKGLAZE);
+offerTailored("wombolder-goldmend", BEDROCK_RELIC);
+offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
+offerTailored("pangrove-evergrove", THORN_WARDEN);
+offerTailored("shadopus-nebula", ABYSS_STALKER);
+offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
 offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
 offerTailored("coilemur-goldmend", ARCGLAZE);
 offerTailored("halcyra-goldmend", HALO_HERALD);
@@ -117,7 +147,17 @@ for (const [skin, costume] of Object.entries({
   ...ARIRANG,
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
+  ...MOONLIT_TEA,
   ...SKY_PIRATES,
+  ...RAINY_DAY,
+  ...WAYFARER,
+  ...ASTRAL_COURT,
+  ...CYBER,
   ...GRAND_PRIX,
+  ...RARE_FESTIVAL,
+  ...RARE_GARDEN,
+  ...HERO_SQUAD,
+  ...SINGLES,
+  ...RARE_WINTER,
 }))
   offerTailored(skin, costume);

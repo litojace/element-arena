@@ -7,6 +7,7 @@ import {
   rigKey,
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
+import { mirroredArt } from "../../apps/client/src/animation/mirrored-art";
 import { holdsMallet } from "../../apps/client/src/art/held-piece";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import {
@@ -42,12 +43,14 @@ describe("the arm drawn without its mallet", () => {
       ]),
     );
 
-  it.each([undefined, "full-moon"])(
+  it.each([undefined, "mochi-maker"])(
     "is there from every side, in %s",
     (collection) => {
       const art = drawn(collection);
       for (const dir of DIRS) {
-        const key = armKey(dir, collection),
+        // A tailored costume's right arm is the left's picture turned over.
+        const own = armKey(dir, collection),
+          key = mirroredArt.get(own)?.key ?? own,
           arm = art.get(key)!,
           bare = art.get(putAwayKey(key))!;
         expect(holdsMallet(arm), dir).toBe(true);
@@ -63,6 +66,7 @@ describe("the arm drawn without its mallet", () => {
 
   it.each([
     "goldmend",
+    "full-moon",
     "stars-stripes",
     "hon-viet",
     "alma-mexicana",

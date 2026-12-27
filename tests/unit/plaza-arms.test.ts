@@ -25,17 +25,13 @@ import {
 import { frontOrder } from "../../apps/client/src/plaza/plaza-rig-paint";
 import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
 import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
-import { RAIN } from "../../apps/client/src/skins/modern-rain";
 import type { PlazaView } from "../../apps/client/src/plaza/plaza-view";
+import { KEEPS_DRY } from "./keeps-dry";
 
 // A 2.0 champion's arms are short and its head is wide: turned by the emote's
 // pose alone, the waving paw stayed behind the head for the whole wave.
 const IDS = Object.keys(POLISHED) as CharacterId[];
 const STEP = 1 / 60;
-/** Champions that hold something up in Rainy Day. */
-const KEEPS_DRY = (Object.keys(RAIN) as CharacterId[]).filter((id) =>
-  ["umbrella", "leaf", "toadstool"].includes(RAIN[id].keep),
-);
 const NOTHING_UP = { armL: false, armR: false };
 /** What an umbrella in the free paw does to a rig. */
 const UMBRELLA = { armL: true, armR: false };

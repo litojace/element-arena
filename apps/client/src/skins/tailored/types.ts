@@ -1,5 +1,6 @@
 import type { CreaturePart } from "../../creature-design";
 import type { Facing } from "../../animation/controller";
+import type { Pt } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
 import type { Kit as SoftKit } from "../../champion-redesign/plush/soft";
 import type { Wearer } from "./hand-size";
@@ -13,6 +14,8 @@ import type { Wearer } from "./hand-size";
 export interface Kit extends SoftKit {
   /** Who wears it: what is drawn of its hands takes its size (hand-size.ts). */
   wearer: Wearer;
+  /** For what a paw holds: where its sleeve ends (TailoredLayer.cuffEnds). */
+  cuffEnds?: Pt;
 }
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
@@ -59,6 +62,12 @@ export interface TailoredLayer {
    * leaves nothing: what a closed helm hides is not painted either.
    */
   keep?: string;
+  /**
+   * On a sleeve: the middle of its open end's lip. Bare fur between it and a
+   * paw that holds something shows one arm, with no line across it
+   * (closed-paw.ts).
+   */
+  cuffEnds?: Pt;
 }
 export type TailoredLayers = Partial<Record<CreaturePart, TailoredLayer>>;
 export interface Candle {
@@ -75,6 +84,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Leaves the champion its own bare arms, and the way they hold things. */
+  bareArms?: boolean;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
   bareWrists?: boolean;
   /**

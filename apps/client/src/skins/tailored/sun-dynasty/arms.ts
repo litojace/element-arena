@@ -25,16 +25,22 @@ const BARE: Record<"front" | "side", Spine> = {
     [69, 135.8, 5.6],
   ],
 };
+const spineIn = (dir: TailorView["dir"]): Spine =>
+  dir === "down"
+    ? BARE.front.map(([x, y, half]) => [200 - x, y, half])
+    : dir === "up"
+      ? BARE.front
+      : BARE.side;
+const shoulderOf = (dir: TailorView["dir"]): Pt => {
+  const [[x, y]] = spineIn(dir);
+  return [x, y];
+};
+/** Half the width its light falls over. */
+const ACROSS = 7.4;
 const bareArm =
   (dir: TailorView["dir"], { lit, mid, deep }: Paw) =>
   (k: Kit) => {
-    const spine: Spine =
-      dir === "down"
-        ? BARE.front.map(([x, y, half]) => [200 - x, y, half])
-        : dir === "up"
-          ? BARE.front
-          : BARE.side;
-    const spots = alongSpine(spine, 9),
+    const spots = alongSpine(spineIn(dir), 9),
       beside = (way: 1 | -1) =>
         spots.map(({ x, y, half, dx, dy }): Pt => [
           x - dy * half * way,
@@ -43,21 +49,18 @@ const bareArm =
       p = ([x, y]: Pt) => `${x.toFixed(1)} ${y.toFixed(1)}`,
       [a, b] = [beside(1), beside(-1)],
       back = [...b].reverse();
-    const [{ x: rx, y: ry }, end] = [spots[0], spots[spots.length - 1]];
+    // Lit across as the hand is that goes on from it (closed-paw.ts).
+    const { x, y } = spots[spots.length - 1],
+      at = (v: number) => +v.toFixed(1);
     return k.form(
       `${smooth(a, false)}L${back.map(p).join("L")}Z`,
       k.linear(
         "barearm",
-        [rx, ry - 8, end.x, end.y + 10].map((v) => +v.toFixed(1)) as [
-          number,
-          number,
-          number,
-          number,
-        ],
+        [at(x - ACROSS), at(y - ACROSS), at(x + ACROSS), at(y + ACROSS)],
         [
-          [0, deep],
-          [0.4, mid],
-          [1, lit],
+          [0, lit],
+          [0.6, mid],
+          [1, deep],
         ],
       ),
       "",
@@ -106,6 +109,8 @@ export const courtArms = ({
       layer: TailoredLayer = {
         ...worn[out],
         keep: "",
+        // Bare up to the shoulder where it has no sleeve.
+        cuffEnds: worn[out]?.cuffEnds ?? shoulderOf(view.dir),
         over: (k) => arm(k) + (over?.(k) ?? ""),
       };
     return { ...worn, [out]: layer };

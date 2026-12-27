@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { outlineSpan } from "../../apps/client/src/skins/head-fit";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawOlder } from "./older-drawing";
 import { sameSideBehind } from "./one-sided-pieces";
 
 /**
@@ -54,6 +55,21 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#5a6df0",
     "#a04fe0",
     "#ff4f8b",
+  ],
+  "sunbara-bathhouse": [FOLDS, "#b05e72"],
+  "mystowl-scholar": [FOLDS, "#1c1226"],
+  "pyranda-street-vendor": ["the shaded side of the paper hat", "#b5a88c"],
+  "sunbara-hero-squad": ["the light on the yuzu", "#ffffff"],
+  "lumoth-hero-squad": [FOLDS, "#b9986a"],
+  "glacelle-hero-squad": ["the light on the ice crown", "#ffffff"],
+  "pangrove-hero-squad": [
+    "leaves sewn all over the jerkin and round the crown",
+    "#5fa03e",
+    "#74b044",
+    "#8fc24a",
+    "#b8e08a",
+    "#cbeb94",
+    "#dcf2a0",
   ],
   "sunbara-alma-mexicana": ["the light on the loaf", "#ffffff"],
   "terradon-alma-mexicana": ["the light on the bowl", "#ffffff", "#a99a9f"],
@@ -104,7 +120,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   ],
   "halcyra-nova-vanguard": ["a fold of the coat's hem", "#132349"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
-  "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
   "mystowl-wa-no-kokoro": [
@@ -118,7 +133,27 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "coilemur-hon-viet": [FOLDS, "#3a1a12"],
   "mossloth-hon-viet": [FOLDS, "#121017"],
   "wombolder-hon-viet": [FOLDS, "#472013"],
-  "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
+  "wombolder-rainy-day": [FOLDS, "#4f4a1a"],
+  "tidefin-rainy-day": [
+    "a fold, and drops printed all over the coat",
+    "#1f4f9c",
+    "#f7fbff",
+  ],
+  "voltkit-rainy-day": [FOLDS, "#c07a14"],
+  "cindrake-rainy-day": [FOLDS, "#8a1622"],
+  "auralynx-rainy-day": [FOLDS, "#6a4cb4"],
+  "lumoth-rainy-day": [FOLDS, "#155c38"],
+  "mystowl-rainy-day": [FOLDS, "#121a3c"],
+  "terradon-rainy-day": [FOLDS, "#2a6a38"],
+  "duskveil-rainy-day": [FOLDS, "#4a4e66"],
+  "coilemur-rainy-day": [FOLDS, "#b04a14"],
+  "pyranda-rainy-day": [FOLDS, "#961c26"],
+  "glacelle-rainy-day": [FOLDS, "#c05a92"],
+  "halcyra-rainy-day": [FOLDS, "#0e5a62"],
+  "astrabun-rainy-day": [FOLDS, "#b8447c"],
+  "shadopus-rainy-day": [FOLDS, "#42288c"],
+  "pangrove-rainy-day": [FOLDS, "#a88a4a"],
+  "mossloth-rainy-day": [FOLDS, "#4a7ea8"],
   "tidefin-starlight-idol": [FOLDS, "#3b86a8"],
   "astrabun-starlight-idol": [FOLDS, "#c04684"],
   "sunbara-starlight-idol": [ROUND, "#58a83f"],
@@ -127,10 +162,15 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#8fe0b4",
     "#fff3a8",
   ],
-  "pangrove-goldmend": [GLINTS, "#f0d68a", "#fbfaf6"],
   "pangrove-sky-pirates": ["a vine wound right round its belt", "#c8f58a"],
   "duskveil-sky-pirates": ["patches: others behind than in front", "#5c9a86"],
   "lumoth-sky-pirates": ["stitches right round the dungarees", "#234468"],
+  "mossloth-goldmend": [
+    "drops of water strewn over a lily pad, and a light in a frog's eye",
+    "#37753f",
+    "#dff8ff",
+    "#ffffff",
+  ],
   "voltkit-hua-yun": [FOLDS, "#7a1020"],
   "cindrake-hua-yun": [FOLDS, "#8c3a0c"],
   "tidefin-hua-yun": [FOLDS, "#0d2a66"],
@@ -154,11 +194,69 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#94603a",
     "#5fae94",
   ],
+  "auralynx-stained-glass": [
+    "panes leaded right round the hem and the cuffs",
+    "#e23a5a",
+    "#7a45d8",
+    "#b49a86",
+    "#ff96a2",
+    "#ffc83a",
+    "#9af0e2",
+    "#16a39c",
+  ],
+  "lumoth-aurora": [FOLDS, "#1f3670"],
+  "mystowl-clockwork": [FOLDS, "#4a0f28"],
+  "shadopus-anglerlight": ["the light on the hood", "#ffffff"],
+  "cindrake-wayfarer": [FOLDS, "#2d4430"],
+  "terradon-wayfarer": [FOLDS, "#2d4430"],
+  "coilemur-wayfarer": [FOLDS, "#2d4430"],
+  "halcyra-wayfarer": [FOLDS, "#2d4430"],
+  "astrabun-wayfarer": [FOLDS, "#2d4430"],
+  "wombolder-wayfarer": [FOLDS, "#2d4430"],
+  "mossloth-wayfarer": [FOLDS, "#2d4430"],
+  "duskveil-phantom-os": ["a pair of aerials", "#161c2a", "#d9ccff"],
+  "halcyra-sniper-drone": ["a pair, the light on each wing's guard", "#eaf0ff"],
+  "mystowl-psi-core": [
+    "the rims of the chick's light and of a wheel in its dome, one size",
+    "#161c2a",
+  ],
   "cindrake-neon-campus": [FOLDS, "#93a6b8"],
   "lumoth-neon-campus": [FOLDS, "#17473a"],
   "astrabun-neon-campus": [FOLDS, "#151a48"],
+  "astrabun-clover": [
+    ROUND,
+    "#2e5a2a",
+    "#fff7f2",
+    "#ffc4d4",
+    "#5fb84f",
+    "#8fd46a",
+  ],
+  "wombolder-mushroom-hollow": [FOLDS, "#c0a072"],
+  "shadopus-tide-pool": [FOLDS, "#ad8352"],
+  "pangrove-blossom": [
+    "a fold of the pinafore, and leaves in a wreath right round the head",
+    "#8a2450",
+    "#79b85a",
+  ],
+  "mossloth-acorn-nap": [FOLDS, "#b99260"],
+  "sunbara-snow-day": [FOLDS, "#754a26"],
+  "wombolder-snowplough": [FOLDS, "#3a4d64"],
+  "mossloth-cozy-knit": [FOLDS, "#bf9f74"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
+  "voltkit-astral-court": [FOLDS, "#0b1236"],
+  "cindrake-astral-court": [FOLDS, "#0b1236"],
+  "tidefin-astral-court": [FOLDS, "#0b1236"],
+  "auralynx-astral-court": [FOLDS, "#0b1236"],
+  "mystowl-astral-court": [FOLDS, "#0b1236"],
+  "coilemur-astral-court": [FOLDS, "#0b1236"],
+  "pyranda-astral-court": [FOLDS, "#0b1236"],
+  "glacelle-astral-court": [FOLDS, "#0b1236"],
+  "astrabun-astral-court": [FOLDS, "#0b1236"],
+  "wombolder-astral-court": [FOLDS, "#0b1236"],
+  "shadopus-astral-court": [FOLDS, "#0b1236"],
+  "pangrove-astral-court": [FOLDS, "#0b1236"],
+  "mossloth-astral-court": [FOLDS, "#0b1236"],
 };
 
 /** The same for the bodies themselves: marks and lights, not parts. */
@@ -247,26 +345,32 @@ describe("a thing worn on one side", () => {
     expect(tip(up)).toBeCloseTo(200 - tip(down), 0);
   });
 
-  it("the blossoms of the moonlit tea are pinned to the head from behind", () => {
-    const loose: string[] = [];
-    let seen = 0;
-    for (const id of IDS) {
-      useRedesign(id, POLISHED[id]!);
-      const flame = creatureLayers(id, "up", "normal", {
-        skin: `${id}-moonlit-tea`,
-        stage: 1,
-      }).layers.flame;
-      // The heart of the larger blossom, drawn in place (not turned over).
-      const heart = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.95/.exec(flame);
-      if (!heart) continue;
-      seen++;
-      const [x, y] = [Number(heart[1]), Number(heart[2])];
-      const [left] = outlineSpan(REDESIGN_HEAD_SHAPE[id].up, y);
-      if (flame.includes("matrix(-1 0 0 1") || x < left || x > 100)
-        loose.push(`${id}: ${x} at ${y}, the head starts at ${left}`);
-    }
-    expect(loose).toEqual([]);
-    expect(seen).toBeGreaterThan(5);
+  describe("in the drawing from before", () => {
+    drawOlder(...IDS.map((id) => `${id}-moonlit-tea`));
+
+    it("the blossoms of the moonlit tea are pinned to the head from behind", () => {
+      const loose: string[] = [];
+      let seen = 0;
+      for (const id of IDS) {
+        useRedesign(id, POLISHED[id]!);
+        const flame = creatureLayers(id, "up", "normal", {
+          skin: `${id}-moonlit-tea`,
+          stage: 1,
+        }).layers.flame;
+        // The heart of the larger blossom, drawn in place (not turned over).
+        const heart = /<circle cx="([-\d.]+)" cy="([-\d.]+)" r="1.95/.exec(
+          flame,
+        );
+        if (!heart) continue;
+        seen++;
+        const [x, y] = [Number(heart[1]), Number(heart[2])];
+        const [left] = outlineSpan(REDESIGN_HEAD_SHAPE[id].up, y);
+        if (flame.includes("matrix(-1 0 0 1") || x < left || x > 100)
+          loose.push(`${id}: ${x} at ${y}, the head starts at ${left}`);
+      }
+      expect(loose).toEqual([]);
+      expect(seen).toBeGreaterThan(5);
+    });
   });
 
   it("Shadopus's mask is knotted on the side its ends blow from", () => {

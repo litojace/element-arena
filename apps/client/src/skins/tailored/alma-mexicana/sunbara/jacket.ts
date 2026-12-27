@@ -19,7 +19,7 @@ export const CUT: Record<Side, string> = {
     "M72 111L128 111Q140 122 146.6 138Q151 153 152.6 165Q126 171 100 171Q74 171 47.4 165Q49 153 53.4 138Q60 122 72 111Z",
   side: "M84 111H121Q140 122 149 136Q154 151 156 165Q133 171 110 171Q86 171 61.8 165Q62.4 153 64.6 142Q71 123 84 111Z",
 };
-const ROUND: Record<Side, Drape> = {
+export const ROUND: Record<Side, Drape> = {
   front: drape([
     [112, 71, 129, 4],
     [138, 53.4, 146.6, 5],

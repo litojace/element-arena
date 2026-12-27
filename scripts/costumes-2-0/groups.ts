@@ -1,6 +1,6 @@
-// The Mythical skins redrawn for 2.0, in the groups a game picture is asked
-// for by (`GROUP=<name>`, champions.ts). A test holds every redrawn skin to
-// being in one of them.
+// The Mythicals redrawn for 2.0, and the champions' own Epics, in the groups a
+// game picture is asked for by (`GROUP=<name>`, champions.ts). A test holds
+// every redrawn Mythical to being in one of them.
 import type { CharacterId } from "@arena/shared";
 
 export const GROUPS = {
@@ -10,7 +10,7 @@ export const GROUPS = {
     "voltkit-goldmend",
     "mystowl-goldmend",
   ],
-  // Three or four a group: with the player's own, a court's row holds them all.
+  // Two to four a group: with the player's own, a court's row holds them all.
   "void-knights-1": ["mystowl-oracle", "tidefin-moontide", "glacelle-polaris"],
   "goldmend-1": ["cindrake-goldmend", "tidefin-goldmend", "glacelle-goldmend"],
   "void-knights-2": [
@@ -36,6 +36,40 @@ export const GROUPS = {
     "pyranda-goldmend",
     "halcyra-goldmend",
     "sunbara-goldmend",
+  ],
+  "void-knights-4": [
+    "astrabun-full-moon",
+    "wombolder-saturnine",
+    "shadopus-nebula",
+  ],
+  "goldmend-4": [
+    "astrabun-goldmend",
+    "wombolder-goldmend",
+    "shadopus-goldmend",
+  ],
+  "void-knights-5": ["pangrove-evergrove", "mossloth-moonbloom"],
+  "goldmend-5": ["pangrove-goldmend", "mossloth-goldmend"],
+  "singles-1": [
+    "voltkit-neon-arcade",
+    "auralynx-stained-glass",
+    "mystowl-clockwork",
+  ],
+  "singles-2": ["terradon-geode", "coilemur-tesla-coil", "glacelle-deep-glow"],
+  "singles-3": [
+    "astrabun-space-cadet",
+    "wombolder-gold-rush",
+    "cindrake-volcano-forge",
+  ],
+  "singles-4": ["halcyra-paper-crane", "tidefin-glacier", "lumoth-aurora"],
+  "singles-5": [
+    "pyranda-fireside-knit",
+    "duskveil-candlelight",
+    "sunbara-sunflower",
+  ],
+  "singles-6": [
+    "shadopus-anglerlight",
+    "pangrove-golden-sap",
+    "mossloth-bonsai-keeper",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type Group = keyof typeof GROUPS;

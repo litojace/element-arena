@@ -64,8 +64,12 @@ describe("a garment's line, its sleeves coming out from under it", () => {
       expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);
     });
   });
-  it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
-    expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("shadopus-rainy-day");
+
+    it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
+      expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+    });
   });
 
   it.each(Object.keys(CHAMPION_SKIN_BY_ID))(

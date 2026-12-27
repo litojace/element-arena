@@ -14,6 +14,7 @@ import { arrowQuiver } from "../../props/arrow-quiver";
 import { ringEdges, MIDDLE } from "../../props/tilted-ring";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import type { Kit, TailoredCostume, TailoredLayers } from "../../types";
+import { wingSleeve, type WingSleeve } from "../../wing-sleeves";
 import { browBand } from "../props/brow-band";
 import { inked } from "../props/inked";
 import { shirtCollar } from "../props/shirt-collar";
@@ -80,36 +81,11 @@ const shirt = (k: Kit, dir: RedesignView) =>
   }) + shirtCollar(k, dir, BLUE);
 
 // --------------------------------------------------------------- The wings
-/** A short sleeve over the shoulder of each wing. */
-const SLEEVE = {
-  open: {
-    shape:
-      "M112 110Q131 108.6 142 121Q146 126 148 131.6Q139 138.6 130.6 135.4Q124.6 137.6 118.4 134Q117 120 112 110Z",
-    outline: "M124 110.6Q135 113 142 121Q146 126 148 131.6",
-    hem: "M148 131.6Q139 138.6 130.6 135.4Q124.6 137.6 118.4 134",
-  },
-  behind: {
-    shape:
-      "M99 118Q116 112.4 130 114Q137 116 142 121Q146 126 148 131.6Q139 138.6 130.6 135.4Q120 138.4 99 137Z",
-    outline: "M130 114Q137 116 142 121Q146 126 148 131.6",
-    hem: "M148 131.6Q139 138.6 130.6 135.4Q120 138.4 99 137",
-  },
-  side: {
-    shape:
-      "M95 122Q98 113 109 113.4Q121 115 129 125.6Q133 130.6 135.4 135Q126.6 142 115.6 139.6Q103 139 96.4 133Q93.4 127 95 122Z",
-    outline: "M129 125.6Q133 130.6 135.4 135",
-    hem: "M135.4 135Q126.6 142 115.6 139.6Q103 139 96.4 133",
-  },
-} as const;
-const sleeve = (k: Kit, name: string, view: keyof typeof SLEEVE) => {
-  const { shape, outline, hem } = SLEEVE[view];
-  return k.form(
-    shape,
-    clothFill(k, name, WHITE, [100, 112, 148, 138]),
-    line(hem, BLUE.base, 8) + line(hem, BLUE.light, 1.4, 0.8),
-    { outline: `${outline}${hem}` },
-  );
-};
+const sleeve = (k: Kit, name: string, view: WingSleeve) =>
+  wingSleeve(k, name, view, {
+    cloth: WHITE,
+    edged: (hem) => line(hem, BLUE.base, 8) + line(hem, BLUE.light, 1.4, 0.8),
+  });
 const quiver = (at: readonly [number, number], turn: number) => (k: Kit) =>
   slungProp(
     "quiver",

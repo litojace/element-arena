@@ -57,9 +57,9 @@ const lines: Lines<typeof shop> = {
   "shop.collection.borealis": "オーロラ",
   "shop.collection.singles": "単品",
   "shop.collection.wayfarer.skinText":
-    "旅のケープ、革のかばん、エナメルのコンパスピン",
+    "旅のケープや上着、コンパスピン、それにかばんか丸めた毛布かやわらかい帽子",
   "shop.collection.moonlit-tea.skinText":
-    "前で合わせる絹の衣、花のかんざし、結んだ帯",
+    "前で合わせる木綿の衣、花のかんざし、結んだ帯",
   "shop.collection.astral-court.skinText":
     "真夜中のベルベット、星座の刺しゅう、クリスタルのティアラ",
   "shop.collection.abyssal-expedition.skinText":
@@ -71,7 +71,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場と水上人形劇の勝利演出",
   "shop.collection.hero-squad.skinText":
-    "能力が見えるオリジナルのヒーロースーツ、光る胸のエンブレム、光るギア",
+    "オリジナルのヒーロースーツと能力に合ったギア、そこに灯る小さな光がひとつ、そして星の軌跡",
   "shop.collection.neon-campus.skinText":
     "自分だけの部活、そのアイテムと光るポイント付き",
   "shop.collection.stars-stripes.skinText":
@@ -481,16 +481,16 @@ const lines: Lines<typeof shop> = {
   "shop.skin.voltkit-mint-static.text": "ミントと白",
   "shop.skin.voltkit-snowcap": "スノーキャップ",
   "shop.skin.voltkit-snowcap.text":
-    "霜の毛並みとイヤーマフ。ダッシュで雪の結晶",
+    "氷色のもこもこベストとふわふわイヤーマフ。ダッシュで雪の結晶",
   "shop.skin.voltkit-kite-runner": "凧あげ",
   "shop.skin.voltkit-kite-runner.text":
     "紙凧のしま模様となびくリボン。ダッシュで紙吹雪",
   "shop.skin.voltkit-neon-arcade": "ネオン・アーケード",
   "shop.skin.voltkit-neon-arcade.text":
-    "シンセウェイヴのグリッド毛並み、マゼンタのスキル、ピクセルのヒット火花",
+    "ネオン縁のボンバー、ピンクのサングラスと光るレバー。ヒットでピクセル",
   "shop.skin.voltkit-arc-unit": "アークユニット",
   "shop.skin.voltkit-arc-unit.text":
-    "クロームに金の塗装、Vフィンのヘッドセット、アークコアの首輪とジェットパック",
+    "配達ロボ：稲妻つきのクリーム色ヘルメット、胸は郵便受け、手には満タンの電池",
   "shop.skin.voltkit-stormcrown": "ストーム・レヴナント",
   "shop.skin.voltkit-stormcrown.text":
     "紫の稲妻がはぜる黒鋼。雷の冠と、ゴーグルとスカーフを守る喉当て",
@@ -504,13 +504,14 @@ const lines: Lines<typeof shop> = {
   "shop.skin.cindrake-chili-pepper.text":
     "つやつやの赤に緑のヘタ。ダッシュでスパイスがふわっ",
   "shop.skin.cindrake-blue-flame": "青い炎",
-  "shop.skin.cindrake-blue-flame.text": "クールな青いトサカと白熱のスキル",
+  "shop.skin.cindrake-blue-flame.text":
+    "クールな青いトサカ、ふわふわ縁のジャケット、白熱のスキル",
   "shop.skin.cindrake-volcano-forge": "火山の鍛冶場",
   "shop.skin.cindrake-volcano-forge.text":
-    "鍛冶屋のゴーグルと溶けた金属。ヒットで金床の火花",
+    "吹きガラス職人のロングコートと、溶けたガラスが光る吹き竿。ヒットで火花",
   "shop.skin.cindrake-reactor": "リアクター",
   "shop.skin.cindrake-reactor.text":
-    "赤い装甲、炎用のクロームのトサカフィン、リアクターコア",
+    "ボイラーロボ：煙突つきの真ちゅうヘルメット、格子の奥の炎、冷静でいるための圧力計",
   "shop.skin.cindrake-sunforged": "獄炎の鍛冶場",
   "shop.skin.cindrake-sunforged.text": "黒鉄の角と黒い獄炎のトサカ",
   "shop.skin.tidefin-bubblegum": "バブルガム",
@@ -524,10 +525,11 @@ const lines: Lines<typeof shop> = {
   "shop.skin.tidefin-corsair": "海賊船長",
   "shop.skin.tidefin-corsair.text": "三角帽。金貨のしぶき",
   "shop.skin.tidefin-glacier": "グレイシャー",
-  "shop.skin.tidefin-glacier.text": "クリスタルの氷の体。スキルが氷と雪に",
+  "shop.skin.tidefin-glacier.text":
+    "ふわふわ縁のパーカ、氷の冠と光る氷のトグル。スキルが氷と雪に",
   "shop.skin.tidefin-hydro-frame": "ハイドロ・フレーム",
   "shop.skin.tidefin-hydro-frame.text":
-    "ティールの船体装甲、トサカフィンのヘッドセットとマゼンタのスラスター",
+    "歩くちび潜水艦：ヘッドライトつきの紺の帽子、胸に丸窓、背中にピンクのパドル",
   "shop.skin.tidefin-moontide": "深淵の略奪者",
   "shop.skin.tidefin-moontide.text": "鋼の背びれと潮色のルーンの深海アーマー",
   "shop.skin.auralynx-snowshoe": "スノーシュー",
@@ -543,10 +545,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.auralynx-jade-temple.text": "翡翠のこぶしと赤い房",
   "shop.skin.auralynx-stained-glass": "ステンドグラス",
   "shop.skin.auralynx-stained-glass.text":
-    "ステンドグラスのこぶしと道着。ヒットでガラス片",
+    "ステンドグラス縁のガラス職人のローブと、光る小窓。ヒットでガラス片",
   "shop.skin.auralynx-prism-mech": "プリズムメカ",
   "shop.skin.auralynx-prism-mech.text":
-    "ペリウィンクルの装甲、Vフィンのヘッドセット、シアンのプリズムコア",
+    "測量ロボ：銀のヘルメットに上げたバイザー、胸に水平器、手には虹色のプリズム",
   "shop.skin.auralynx-celestial-sage": "亡霊の番人",
   "shop.skin.auralynx-celestial-sage.text":
     "夜空色のプレートと、宝石の上に亡霊の刃の冠",
@@ -559,12 +561,14 @@ const lines: Lines<typeof shop> = {
   "shop.skin.lumoth-rosy-maple": "ロージー・メープル",
   "shop.skin.lumoth-rosy-maple.text": "ピンクとバター色。ふんわり粉が舞う",
   "shop.skin.lumoth-paper-lantern": "紙ちょうちん",
-  "shop.skin.lumoth-paper-lantern.text": "あたたかい紙ちょうちんみたいな羽",
+  "shop.skin.lumoth-paper-lantern.text":
+    "まんまるちょうちんドレスと、あたたかい紙ちょうちんみたいな羽",
   "shop.skin.lumoth-aurora": "オーロラ",
-  "shop.skin.lumoth-aurora.text": "オーロラ色にゆらめく羽",
+  "shop.skin.lumoth-aurora.text":
+    "オーロラを織り込んだ夜空のショール、光る星とオーロラの羽",
   "shop.skin.lumoth-photon": "フォトン",
   "shop.skin.lumoth-photon.text":
-    "ミントの装甲、黄色く光る二本の触角とジェットパック",
+    "ミント色のベル型スカートの信号ロボ。シャッターつきランプで船にごあいさつ",
   "shop.skin.lumoth-starweaver": "堕ちた光の使者",
   "shop.skin.lumoth-starweaver.text":
     "くすんだ鎧、触角の間の刃の冠と金のルーンの輝き",
@@ -580,10 +584,10 @@ const lines: Lines<typeof shop> = {
   "shop.skin.mystowl-witchs-familiar.text": "とんがり帽子とポーションの泡",
   "shop.skin.mystowl-clockwork": "時計仕掛け",
   "shop.skin.mystowl-clockwork.text":
-    "真ちゅうの歯車と、金の時計の針の第三の目ビーム",
+    "時計職人のベスト、シルクハットと光る懐中時計。時計の針の第三の目ビーム",
   "shop.skin.mystowl-psi-core": "サイコア",
   "shop.skin.mystowl-psi-core.text":
-    "ピンクの装甲、センサー触角とシアンのサイコア",
+    "考えるロボ：ガラスドームの中で歯車がくるくる、となりでロボひよこが勉強中",
   "shop.skin.mystowl-oracle": "虚無の審問官",
   "shop.skin.mystowl-oracle.text":
     "暗いプレート、刃の冠、閉じることのない第三の目",
@@ -597,12 +601,14 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-bonsai.text":
     "頭にちっちゃな盆栽。ダッシュで葉っぱが落ちる",
   "shop.skin.terradon-snowball": "雪玉",
-  "shop.skin.terradon-snowball.text": "雪の甲羅とニットのマフラー",
+  "shop.skin.terradon-snowball.text":
+    "雪玉みたいにまんまるのフリースと厚手のマフラー",
   "shop.skin.terradon-geode": "ジオード",
-  "shop.skin.terradon-geode.text": "光るアメジストの割れ目。水晶の柱と地震",
+  "shop.skin.terradon-geode.text":
+    "洞窟探検家のジャケット、割れた甲羅に光るアメジスト。水晶の柱",
   "shop.skin.terradon-tank-mk2": "タンク Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "オリーブの装甲、芽の代わりのレーダーとオレンジのライト",
+    "大砲ゼロの戦車：聞くだけのアンテナ、甲羅を囲む履帯、そしてがんこな芽がひとつ",
   "shop.skin.terradon-world-shell": "黒曜の防壁",
   "shop.skin.terradon-world-shell.text":
     "羊の角、芽の代わりの黒曜石とトゲの甲羅",
@@ -614,14 +620,15 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-teal-spirit.text": "ティールの炎、ネイビーのフード",
   "shop.skin.duskveil-pumpkin-lantern": "かぼちゃ・ランタン",
   "shop.skin.duskveil-pumpkin-lantern.text":
-    "くりぬきかぼちゃの灯り。ダッシュで秋の葉",
+    "まんまるかぼちゃの服と葉っぱのえり。ダッシュで秋の葉",
   "shop.skin.duskveil-paper-lantern": "紙ちょうちん",
   "shop.skin.duskveil-paper-lantern.text": "赤い紙ちょうちんの灯りと房",
   "shop.skin.duskveil-candlelight": "ろうそくの灯",
   "shop.skin.duskveil-candlelight.text":
-    "溶けたろうそくのフード。ろうそくの炎の鬼火",
+    "ろうが垂れるローブに真ちゅうの燭台、フードの先に炎。ろうそくの炎の鬼火",
   "shop.skin.duskveil-phantom-os": "ファントムOS",
-  "shop.skin.duskveil-phantom-os.text": "紫の装甲、フードの触角と緑のコア",
+  "shop.skin.duskveil-phantom-os.text":
+    "機械にすむおばけ：顔は画面、マントは古いケーブル、お供はちいさな画面",
   "shop.skin.duskveil-eclipse": "深紅の君主",
   "shop.skin.duskveil-eclipse.text":
     "角のある黒いフード、深紅の目とルーンの喉当て",
@@ -636,13 +643,13 @@ const lines: Lines<typeof shop> = {
     "縁起のいい赤に金のしましっぽ。ダッシュで紙吹雪がパン",
   "shop.skin.coilemur-frost-fuse": "霜の導火線",
   "shop.skin.coilemur-frost-fuse.text":
-    "氷の毛並みとポンポン帽。ダッシュで雪の結晶",
+    "氷色のセーターとポンポン帽。ダッシュで雪の結晶",
   "shop.skin.coilemur-tesla-coil": "テスラコイル",
   "shop.skin.coilemur-tesla-coil.text":
-    "光る回路のガンメタル毛並み、ティールのスキルとパチパチの電撃",
+    "発明家のゴムエプロン、上げたゴーグルと光る銅コイル。パチパチの電撃",
   "shop.skin.coilemur-tesla-frame": "テスラフレーム",
   "shop.skin.coilemur-tesla-frame.text":
-    "ヘアライン鋼、コイルの触角と黄色いテスラライト",
+    "電気工事ロボ：安全帽にコイル、胸にコンセント、手には特大プラグ",
   "shop.skin.coilemur-cometcaller": "電圧の処刑人",
   "shop.skin.coilemur-cometcaller.text":
     "ガンメタルのプレート、シアンのしま手足と雷の冠",
@@ -654,16 +661,16 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "プラム色の毛並み、ピーチの顔",
   "shop.skin.pyranda-chestnut-grove": "栗の林",
   "shop.skin.pyranda-chestnut-grove.text":
-    "どんぐり帽の栗色。ダッシュで葉っぱが落ちる",
+    "ふわとげイガ帽の栗色。ダッシュで葉っぱが落ちる",
   "shop.skin.pyranda-street-vendor": "屋台",
   "shop.skin.pyranda-street-vendor.text":
     "折り紙の帽子としまのコート。ダッシュでスパイスがふわっ",
   "shop.skin.pyranda-fireside-knit": "暖炉のニット",
   "shop.skin.pyranda-fireside-knit.text":
-    "ケーブルニットのセーター、ココアゴールドのスキルとゆらめく残り火",
+    "ケーブルセーター、ぽんぽん帽と湯気のココア。ココアゴールドのスキル",
   "shop.skin.pyranda-afterburner": "アフターバーナー",
   "shop.skin.pyranda-afterburner.text":
-    "さび色の装甲、Vフィンとシアンのアフターバーナー",
+    "ロケットの先っぽをかぶった整備士。光るエンジンノズルで手をぽかぽか",
   "shop.skin.pyranda-harvest-moon": "灰の将",
   "shop.skin.pyranda-harvest-moon.text": "灰色の模様、残り火のルーンと黒炎の冠",
   "shop.skin.glacelle-deep-sea": "深海",
@@ -677,13 +684,13 @@ const lines: Lines<typeof shop> = {
     "花びらピンクに蓮の花。ダッシュで花びらが散る",
   "shop.skin.glacelle-snow-globe": "スノードーム",
   "shop.skin.glacelle-snow-globe.text":
-    "ガラスの体の中で雪が舞う。ダッシュで雪の結晶",
+    "ガラスの体に雪ふちのケープ。ダッシュで雪の結晶",
   "shop.skin.glacelle-deep-glow": "深海の光",
   "shop.skin.glacelle-deep-glow.text":
-    "ネオンの斑点の深海ボディとマゼンタのスキル",
+    "深海ダンサーのドレス、昆布リボンの袖と光る真珠。マゼンタのスキル",
   "shop.skin.glacelle-cryo-unit": "クライオ・ユニット",
   "shop.skin.glacelle-cryo-unit.text":
-    "氷白の装甲、Vフィンとピンクのクライオライト",
+    "空飛ぶ冷凍庫：つららつきヘルメット、扉に温度計、おともにアイスキャンディー",
   "shop.skin.glacelle-polaris": "霜の災い",
   "shop.skin.glacelle-polaris.text": "黒い氷の冠と霜にきらめくルーン",
   "shop.skin.halcyra-teal-wing": "ティールの翼",
@@ -697,13 +704,13 @@ const lines: Lines<typeof shop> = {
     "羽根付きの弓手帽としまの翼。ダッシュで金の粉",
   "shop.skin.halcyra-winter-plume": "冬の羽",
   "shop.skin.halcyra-winter-plume.text":
-    "霜白の羽とイヤーマフ。ダッシュで雪の結晶",
+    "羽根もようのダウンとニットのイヤーマフ。ダッシュで雪の結晶",
   "shop.skin.halcyra-paper-crane": "折り鶴",
   "shop.skin.halcyra-paper-crane.text":
-    "折り紙の羽、深紅のスキルときらめくトサカ",
+    "ぱりっと折った紙のコート、ひたいに光る小さな折り鶴。深紅のスキル",
   "shop.skin.halcyra-sniper-drone": "スナイパー・ドローン",
   "shop.skin.halcyra-sniper-drone.text":
-    "コバルトの装甲、レーダーとオレンジのスラスター",
+    "狙うのは景色だけの見張りドローン：ヘルメットに琥珀色のレンズ、背中に4つのローター",
   "shop.skin.halcyra-starfletch": "夜の羽",
   "shop.skin.halcyra-starfletch.text": "真夜中の羽、刃の冠とルーンの片眼鏡",
   "shop.skin.sunbara-cocoa": "ココア",
@@ -714,15 +721,16 @@ const lines: Lines<typeof shop> = {
   "shop.skin.sunbara-rose-quartz.text": "やさしいローズピンク",
   "shop.skin.sunbara-bathhouse": "銭湯",
   "shop.skin.sunbara-bathhouse.text":
-    "たたんだタオルと湯気のしま。ダッシュで泡がぷくぷく",
+    "ふわふわバスローブとたたんだタオル。ダッシュで泡がぷくぷく",
   "shop.skin.sunbara-snow-day": "雪の日",
   "shop.skin.sunbara-snow-day.text":
-    "雪をかぶった毛並みとニットのマフラー。ダッシュで雪の結晶",
+    "キャメルのダッフルコートと幅広の赤いマフラー。ダッシュで雪の結晶",
   "shop.skin.sunbara-sunflower": "ひまわり",
-  "shop.skin.sunbara-sunflower.text": "ひまわりの花、金色のスキルときらめき",
+  "shop.skin.sunbara-sunflower.text":
+    "大きなひまわりが光る麦わら帽子、緑のエプロンと種の袋",
   "shop.skin.sunbara-solar-mech": "ソーラーメカ",
   "shop.skin.sunbara-solar-mech.text":
-    "黄褐の装甲、ゆずの代わりのレーダーとティールのソーラーコア",
+    "おひさま農家：ソーラーパネルの大きな帽子、ティールのコア、植物用のじょうろ",
   "shop.skin.sunbara-daybreak": "日食の騎士",
   "shop.skin.sunbara-daybreak.text": "ゆずの場所に刃のコロナをまとう黒い太陽",
   "shop.skin.astrabun-nightfall": "夜のとばり",
@@ -739,10 +747,10 @@ const lines: Lines<typeof shop> = {
     "クローバー色の斑点と花冠。ダッシュで葉っぱが落ちる",
   "shop.skin.astrabun-space-cadet": "宇宙の訓練生",
   "shop.skin.astrabun-space-cadet.text":
-    "アンテナ付きの星柄スーツ、シアンのスキルときらめき",
+    "もこもこ宇宙服、月のワッペンと光るアンテナの帽子。シアンのスキル",
   "shop.skin.astrabun-warp-unit": "ワープユニット",
   "shop.skin.astrabun-warp-unit.text":
-    "ライラックの装甲、耳の間のVフィンとピンクのワープジェット",
+    "宇宙の旅人：背中にスーツケース、打つ面がピンクのワープリングになったハンマー",
   "shop.skin.astrabun-full-moon": "裂け目の決闘者",
   "shop.skin.astrabun-full-moon.text":
     "紫のルーン、裂け目の宝石と耳の間の刃の冠",
@@ -757,13 +765,13 @@ const lines: Lines<typeof shop> = {
     "水玉のきのこ帽。ダッシュで葉っぱが落ちる",
   "shop.skin.wombolder-snowplough": "除雪車",
   "shop.skin.wombolder-snowplough.text":
-    "霜の毛並みとポンポン帽。ダッシュで雪をけちらす",
+    "がっしりウールコートとポンポン帽。ダッシュで雪をけちらす",
   "shop.skin.wombolder-gold-rush": "ゴールドラッシュ",
   "shop.skin.wombolder-gold-rush.text":
-    "鉱夫のランプヘルメット、金脈の毛並みと金色のスキル",
+    "くたびれたフェルト帽、サスペンダーと光る金塊の選鉱皿。金色のスキル",
   "shop.skin.wombolder-bulldozer": "ブルドーザー",
   "shop.skin.wombolder-bulldozer.text":
-    "茶色の作業装甲、石用のトサカフィンとライムのライト",
+    "まるごとブルドーザー：ライム色の屋根のガラス運転席、しま模様のブレード、足は履帯",
   "shop.skin.wombolder-saturnine": "鉄の巨獣",
   "shop.skin.wombolder-saturnine.text":
     "角付きのリベット鉄兜と酸性グリーンのルーン",
@@ -780,10 +788,10 @@ const lines: Lines<typeof shop> = {
     "岩場の斑点とヒトデのクリップ。ダッシュで泡がぷくぷく",
   "shop.skin.shadopus-anglerlight": "チョウチンアンコウ",
   "shop.skin.shadopus-anglerlight.text":
-    "光る誘い玉、深淵ティールのスキルとちらつき",
+    "夜釣り師の雨合羽、腰の網と光る誘い玉。深淵ティールのスキル",
   "shop.skin.shadopus-stealth-mk": "ステルス Mk",
   "shop.skin.shadopus-stealth-mk.text":
-    "藍のステルス装甲、触角と赤いセンサーライト",
+    "だれも気づかない修理ロボ：ライラックの帽子、触角2本、レンチとドライバー",
   "shop.skin.shadopus-nebula": "深淵の追跡者",
   "shop.skin.shadopus-nebula.text": "黒いキチン、刃の冠とマゼンタのルーン",
   "shop.skin.pangrove-autumn": "秋",
@@ -799,10 +807,10 @@ const lines: Lines<typeof shop> = {
     "お祭りの赤いうろことちょうちんの房。ダッシュで紙吹雪",
   "shop.skin.pangrove-golden-sap": "黄金の樹液",
   "shop.skin.pangrove-golden-sap.text":
-    "樹液の筋が走る琥珀のうろこ、金の茎、金色のスキルときらめき",
+    "葉っぱの帽子、琥珀色のスカーフと光る樹液の小さな桶。金色のスキル",
   "shop.skin.pangrove-scaleroller": "スケイル・ローラー",
   "shop.skin.pangrove-scaleroller.text":
-    "緑の装甲うろこ、Vフィンのヘッドセットとライムのスラスター",
+    "ブリキのうろこをまとったちびロードローラー。肉球の札で「お先にどうぞ」",
   "shop.skin.pangrove-evergrove": "いばらの番人",
   "shop.skin.pangrove-evergrove.text":
     "黒いいばらの装甲、刃の冠とライムのルーン",
@@ -817,13 +825,13 @@ const lines: Lines<typeof shop> = {
     "昼寝用のどんぐり帽。ダッシュで葉っぱが落ちる",
   "shop.skin.mossloth-cozy-knit": "ぬくぬくニット",
   "shop.skin.mossloth-cozy-knit.text":
-    "霜の毛並みにニットのマフラー。ダッシュで雪の結晶",
+    "ゆるっと大きなカーディガンと長い赤マフラー。ダッシュで雪の結晶",
   "shop.skin.mossloth-bonsai-keeper": "盆栽の番人",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "頭に小さな盆栽、花のスキルとかすかなきらめき",
+    "庭師のエプロン、腰の剪定ばさみと頭の上の花咲く盆栽。花のスキル",
   "shop.skin.mossloth-treehugger": "ツリーハガー Mk",
   "shop.skin.mossloth-treehugger.text":
-    "カーキの鎧、イヤーパッド付きヘッドセットとミントのコア",
+    "庭師ロボ：ヘルメットに芽、背中に植物のプランター、手にはガラスの中の苗木",
   "shop.skin.mossloth-moonbloom": "枯れの番兵",
   "shop.skin.mossloth-moonbloom.text":
     "朽ち木の鎧、羊の角、水晶のトサカとミントのルーン",

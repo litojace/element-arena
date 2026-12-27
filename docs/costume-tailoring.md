@@ -146,6 +146,18 @@ over it hid the arm that casts.
   turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
   costume, at rest and raised).
 
+- **A bare arm and its mitt are one shape** (26 Dec 2026): where a wrist shows between
+  a short sleeve and the paw, its fur runs into the mitt with no line across, and the
+  mitt's middle lies on the haft. The kit does both: it reads the sleeve's end
+  (`cuffEnds`, set by `sleeved` and passed on by `holding`), and `stickInPaw` puts the
+  fist on the line between the stick's `foot` and `top`, so move the stick to move the
+  fist. Say `crossed: true` on the paw where a bracer, or the thing itself, lies over
+  the wrist: there the mitt keeps its line.
+- **Astrabun's own bare paw holds its mallet the same way** (owner, 26 Dec 2026:
+  "giữ mẫu A"): the mitt from the front, arm and fist in one outline from the side
+  and behind (`plush/mallet-in-paw.ts`; where it closes, `plush/mallet-grip.ts`).
+  The default look and the skins with bare arms show it; one with sleeves draws its
+  own. The mitt itself is `plush/closed-mitt.ts`, one drawing for both.
 - **No paw has a thumb**, open or closed, from any side (owner, 26 Dec 2026: "Thôi bỏ
   ngón cái"). The kit draws none: never add one in a costume.
 - `lean` points to the first finger's end of the fist, where a blade, a brush or a fan
@@ -286,15 +298,15 @@ modules load twice and unit tests fail for nothing.
 
 One session owns a collection and its folder. What they share:
 
-| File                                                                        | How not to collide                                                                                                                                                                    |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `waiting.ts`, `index.ts`                                                    | `skins/tailored/<collection>/index.ts` exports one record of its skins; each of the two holds one line a collection                                                                   |
-| `animation/rig-bounds.data.ts`, `scripts/rig-bounds/rig-bounds.inputs.json` | Generated. On a conflict run `npx tsx scripts/rig-bounds/merge.ts`, and measure again only what it or `rig-bounds-fresh.test.ts` names; never merge them by hand                      |
-| The kit (`tailored/*.ts`)                                                   | Only add: a new optional field, or a new file. Say so to the other sessions, and show that the fingerprint is the same. Taking a shared piece out of a costume is a commit of its own |
-| `props/`                                                                    | One file a thing. Look there first; put a collection's own in `<collection>/props/` until a second one wants it                                                                       |
-| `epic-signature-fx.ts`                                                      | Over 4,000 lines: never add a drawing to it. A motif is a file in `ultimate-motifs/`, held to 32 shapes (18 on Low) by `ultimate-motifs.test.ts`; the table gets one line             |
-| `prop-visibility.spec.ts`                                                   | One line a held thing, in your collection's block                                                                                                                                     |
-| Old drawings (`modern-*.ts`, `legend-details-*.ts`)                         | The collection's owner takes them out, in a commit of its own, once all eighteen are on                                                                                               |
+| File                                                                        | How not to collide                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `waiting.ts`, `index.ts`                                                    | `skins/tailored/<collection>/index.ts` exports one record of its skins; each of the two holds one line a collection                                                                                                                                                                                                                                                                    |
+| `animation/rig-bounds.data.ts`, `scripts/rig-bounds/rig-bounds.inputs.json` | Generated. On a conflict run `npx tsx scripts/rig-bounds/merge.ts`, and measure again only what it or `rig-bounds-fresh.test.ts` names; never merge them by hand                                                                                                                                                                                                                       |
+| The kit (`tailored/*.ts`)                                                   | Only add: a new optional field, or a new file. Say so to the other sessions, and show that the fingerprint is the same. Taking a shared piece out of a costume is a commit of its own                                                                                                                                                                                                  |
+| `props/`                                                                    | One file a thing. Look there first; put a collection's own in `<collection>/props/` until a second one wants it                                                                                                                                                                                                                                                                        |
+| `epic-signature-fx.ts`                                                      | Over 4,000 lines: never add a drawing to it. A motif is a file in `ultimate-motifs/`, held to 32 shapes (18 on Low) by `ultimate-motifs.test.ts`; the table gets one line                                                                                                                                                                                                              |
+| `prop-visibility.spec.ts`                                                   | One line a held thing, in your collection's block                                                                                                                                                                                                                                                                                                                                      |
+| Old drawings (`modern-*.ts`, `legend-details-*.ts`)                         | Leave them in: a champion set back to version 1 (`champion-redesign/in-use.ts`) wears them. They go out in one cleanup, with version 1's bodies and crops, once 2.0 is live and nobody wants the way back. Not all of `mythic-art.ts` and `goldmend-*.ts` is old: `VOID_KNIGHTS`, `goldmend-look.ts`, `goldmend-fx.ts` and `goldmend-cracks.ts` serve 2.0's effects, eyes and patterns |
 
 One pull request takes six costumes or so; they merge one after another, and
 the next one merges `claude/game-2-0` first.

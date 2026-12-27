@@ -35,11 +35,16 @@ afterEach(() => {
   for (const id of CHAMPIONS) useRedesign(id, null);
 });
 
+/** The skins drawn with a jetpack on the back. */
+const PACKED = Object.keys(SKIN_ART).filter((skin) =>
+  SKIN_ART[skin].accessories?.includes("mecha-pack"),
+);
+
 describe("costumes on the redesigned champions", () => {
-  it.each([
-    ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
-  ] as const)(
+  // Its tailored costume has none of these pieces.
+  drawOlder("cindrake-volcano-forge", "pangrove-golden-sap");
+
+  it.each([["cindrake", "volcano-forge", "hat", "skin-goggles"]] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
     (id, skin, top, piece) => {
       expect(part(id, skin, "left", top), "today").toContain(piece);
@@ -51,36 +56,6 @@ describe("costumes on the redesigned champions", () => {
         part(id, skin, "down", id === "pangrove" ? "head" : top),
         "in front",
       ).toContain(piece);
-    },
-  );
-
-  it.each([
-    ["cindrake", "#d8342c"],
-    ["tidefin", "#3f8fe0"],
-    ["duskveil", "#8a90a6"],
-    ["astrabun", "#ff8fbe"],
-    ["pangrove", "#d8342c"],
-    ["lumoth", "#5fbf5a"],
-    ["terradon", "#5fbf5a"],
-  ] as const)(
-    "%s, rainy-day: what keeps it dry is on its stick, at one height",
-    (id, own) => {
-      useRedesign(id, POLISHED[id]!);
-      const heights = (["down", "left", "up"] as const).map((dir) => {
-        const { arm } = freePaw({
-          id,
-          back: dir === "up",
-          side: dir === "left" ? -1 : 0,
-        });
-        const svg = part(id, "rainy-day", dir, arm);
-        const held =
-          /<g transform="rotate\(-?[\d.]+ [\d.-]+ ([\d.]+)\)">(?:(?!<\/g>)[\s\S])*?stroke="#7a5a3a"[\s\S]*?fill="(#\w+)"/.exec(
-            svg,
-          );
-        expect(held?.[2], `${dir}: on the stick`).toBe(own);
-        return held![1];
-      });
-      expect(new Set(heights).size, heights.join(" ")).toBe(1);
     },
   );
 
@@ -98,16 +73,16 @@ describe("costumes on the redesigned champions", () => {
     expect(part("cindrake", "volcano-forge", "down", "body")).toContain(crack);
   });
 
-  it.each([["hero-squad", "skin-modern-hero"]] as const)(
-    "pangrove, %s: its band is under both ears",
-    (skin, piece) => {
-      expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
-        piece,
-      );
+  describe("a band from before the tailored costumes", () => {
+    drawOlder("pangrove-hero-squad");
+
+    it("is under both of Pangrove's ears", () => {
+      const band = () => part("pangrove", "hero-squad", "down", "head");
+      expect(band(), "today").not.toContain("skin-modern-hero");
       useRedesign("pangrove", POLISHED.pangrove!);
-      expect(part("pangrove", skin, "down", "head")).toContain(piece);
-    },
-  );
+      expect(band()).toContain("skin-modern-hero");
+    });
+  });
 
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [
@@ -138,33 +113,35 @@ describe("costumes on the redesigned champions", () => {
     expect(top.match(/M100 5[23]Q/g)).toBeNull();
   });
 
-  it("a jetpack's painted stripe ends inside its outline", () => {
-    for (const id of CHAMPIONS) {
-      useRedesign(id, POLISHED[id]!);
-      const skin = Object.keys(SKIN_ART).find(
-        (s) =>
-          s.startsWith(`${id}-`) &&
-          SKIN_ART[s].accessories?.includes("mecha-pack"),
-      )!;
-      for (const dir of ["down", "left", "up"] as const) {
-        const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
-          skin,
-          stage: 1,
-        });
-        // Each thruster: its shell, then the stripe across it.
-        const shells = [
-          ...svg.matchAll(
-            /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
-          ),
-        ];
-        expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
-        for (const [, x0, x1, a, b] of shells) {
-          // Half the stripe's round end, half the outline.
-          expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(+x0 - 0.7);
-          expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+  describe("the Mechas' packs, before their tailored costumes", () => {
+    drawOlder(...PACKED);
+
+    it("a jetpack's painted stripe ends inside its outline", () => {
+      for (const id of CHAMPIONS) {
+        useRedesign(id, POLISHED[id]!);
+        const skin = PACKED.find((s) => s.startsWith(`${id}-`))!;
+        for (const dir of ["down", "left", "up"] as const) {
+          const svg = creatureSvg(id, dir, undefined, undefined, "normal", {
+            skin,
+            stage: 1,
+          });
+          // Each thruster: its shell, then the stripe across it.
+          const shells = [
+            ...svg.matchAll(
+              /<path d="M([\d.]+) [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[^"]*" fill="#dfe6f0"(?:(?!fill="#dfe6f0").)*?d="M([\d.]+) [\d.]+H([\d.]+)" fill="none" stroke="[^"]+" stroke-width="2.4"/g,
+            ),
+          ];
+          expect(shells.length, `${skin} ${dir}`).toBeGreaterThan(1);
+          for (const [, x0, x1, a, b] of shells) {
+            // Half the stripe's round end, half the outline.
+            expect(+a - 1.5, `${skin} ${dir}`).toBeGreaterThanOrEqual(
+              +x0 - 0.7,
+            );
+            expect(+b + 1.5, `${skin} ${dir}`).toBeLessThanOrEqual(+x1 + 0.7);
+          }
         }
       }
-    }
+    });
   });
 });
 

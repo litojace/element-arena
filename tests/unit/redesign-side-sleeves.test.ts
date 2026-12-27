@@ -19,6 +19,8 @@ import {
 } from "../../apps/client/src/champion-redesign/registry";
 import { sunbaraSleeves } from "../../apps/client/src/champion-redesign/sunbara-dress";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
+import { isTailored } from "./redrawn-mythicals";
 
 const SLEEVE: Sleeve = {
   front: "#884422",
@@ -170,36 +172,13 @@ describe("Glacelle's fins out of a garment", () => {
   );
 });
 
-it("Pyranda's raised arm is whole over a jacket, with its seam round it", () => {
-  useRedesign("pyranda", POLISHED.pyranda!);
-  const raised = (skin: string | null) =>
-    creatureLayers(
-      "pyranda",
-      "left",
-      "normal",
-      skin ? { skin } : null,
-      false,
-      "raised",
-    ).layers.armR;
-  const seam = /stroke-width="1\.1"/;
-  expect(raised(null)).not.toMatch(seam);
-  expect(raised("pyranda-wayfarer")).toMatch(seam);
-  useRedesign("pyranda", null);
-});
-
 describe.each([
   ["cindrake-volcano-forge", "a smith's apron"],
   ["auralynx-stained-glass", "a tabard of glass"],
-  ["voltkit-wayfarer", "a field jacket"],
-  ["cindrake-wayfarer", "a field jacket"],
-  ["auralynx-wayfarer", "a field jacket"],
-  ["lumoth-wayfarer", "a field jacket"],
-  ["terradon-wayfarer", "a field jacket"],
-  ["coilemur-wayfarer", "a field jacket"],
-  ["wombolder-wayfarer", "a field jacket"],
-  ["pangrove-wayfarer", "a field jacket"],
 ] as const)("a bare arm out of %s, %s", (skin) => {
   const id = skin.split("-")[0] as CharacterId;
+  // As before a tailored costume of its own, whose sleeves the kit cuts.
+  if (isTailored(skin)) drawOlder(skin);
   afterEach(() => useRedesign(id, null));
   /** The near arm in profile, over the garment's front. */
   const near = (skinWorn: string | null, arms: ArmPose) => {

@@ -134,10 +134,20 @@ describe("the parts behind a body, from the right", () => {
     },
   );
 
-  it("are its own where a costume's pattern isn't mirrored", () => {
+  it("are lent under a tailored costume, print and all", () => {
     useRedesign("cindrake", POLISHED.cindrake!);
-    expect(borrowed("cindrake", "cindrake-astral-court")).not.toContain("tail");
+    expect(borrowed("cindrake", "cindrake-blue-flame")).toContain("tail");
     useRedesign("cindrake", null);
+  });
+
+  describe("under a costume from before the tailored ones", () => {
+    drawOlder("cindrake-blue-flame");
+
+    it("are its own where a costume's pattern isn't mirrored", () => {
+      useRedesign("cindrake", POLISHED.cindrake!);
+      expect(borrowed("cindrake", "cindrake-blue-flame")).not.toContain("tail");
+      useRedesign("cindrake", null);
+    });
   });
 });
 

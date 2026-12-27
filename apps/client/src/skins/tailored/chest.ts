@@ -32,6 +32,11 @@ interface Chest {
    * so what is slung on the back lies over it, on one picture with the collar
    * and over that too. Its cloak goes on the garment. */
   ownWings?: boolean;
+  /** What is on its back lies over the collar: strapped on (Wombolder's
+   * boiler), grown there (Mossloth's garden), sweeping past (Astrabun's comet).
+   * From behind, the collar and what is on its shoulders go on the garment, and
+   * the front's drawing turned round serves both views, as with backTurned. */
+  strapped?: boolean;
   /** How far under the kit's place its collar and what is on its shoulders sit
    * in profile, for a jaw that hangs low there. */
   lower?: number;
@@ -55,6 +60,7 @@ export const dressedChest = (
     backTurned,
     armsOver,
     ownWings,
+    strapped,
     lower = 0,
   }: Chest,
 ): TailoredLayers => {
@@ -72,6 +78,11 @@ export const dressedChest = (
       ...(armsOver
         ? { body: { over: garment }, shoulder: { over: collared } }
         : { body: { over: (k: Kit) => garment(k) + collared(k) } }),
+      ...hung,
+    };
+  if (dir === "up" && strapped)
+    return {
+      body: { over: (k: Kit) => garment(k) + collared(k) },
       ...hung,
     };
   if (dir === "up" && back && ownWings)
