@@ -86,19 +86,17 @@ describe("what the pitch is told", () => {
 
 describe("Reel 4", () => {
   it("shows no shot longer than it is filmed", () => {
-    for (const { film, from, seconds } of PLAZA_REEL.shots)
+    // (Its opening is the first film's own frames: openings.ts.)
+    for (const { film, from, seconds } of PLAZA_REEL.shots.slice(1))
       expect(from + seconds, film).toBeLessThanOrEqual(
         PLAZA_SCENES[film].seconds,
       );
   });
 
-  it("cuts on whole frames, 10 to 20 s in all", () => {
-    const { shots, end } = PLAZA_REEL;
+  it("cuts on whole frames", () => {
+    const { shots } = PLAZA_REEL;
     for (const { film, seconds } of shots)
       expect((seconds * FPS) % 1, film).toBeCloseTo(0);
-    const total = shots.reduce((sum, s) => sum + s.seconds, end.seconds);
-    expect(total).toBeGreaterThan(10);
-    expect(total).toBeLessThan(20);
   });
 });
 
@@ -115,10 +113,10 @@ describe("the pond", () => {
     expect(reels).toBeGreaterThan(bites);
     expect((reels - bites) * 1000).toBeLessThan(PLAZA_FISHING.windowMs);
   });
-  it("catches what bites at that hour, and shows it held", () => {
+  it("catches what bites at that hour, and shows its card", () => {
     const biting = plazaFishFor(plazaIsNight(tod)).map((f) => f.id);
     expect(biting).toContain(fish);
-    expect(shown.seconds - reels).toBeGreaterThan(LEAP_SECONDS + 1);
+    expect(shown.seconds - reels).toBeGreaterThan(LEAP_SECONDS + 1.8);
   });
 });
 

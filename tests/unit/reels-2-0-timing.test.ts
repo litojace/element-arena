@@ -16,7 +16,7 @@ import {
 const LONGEST: Record<string, number> = {
   "2-raid-bosses": 25,
   "3-pyranda": 22,
-  "4-plaza": 20,
+  "4-plaza": 22.5,
   "5-terradon": 22,
   "6-sunbara": 22,
 };

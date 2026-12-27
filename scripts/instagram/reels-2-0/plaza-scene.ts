@@ -42,6 +42,8 @@ export type Visitor = {
 };
 export type PlazaScene = {
   seconds: number;
+  /** When its big moment is in the picture: the Reel puts it on a beat. */
+  blow?: number;
   /** Seconds lived before the shot, so nobody starts it from standing. */
   warm: number;
   /** Time of day, 0 to 1 (0.42 is midday, 0.86 night). */
@@ -69,6 +71,26 @@ export type PlazaScene = {
   ball?: Place;
   /** What the game leaves to chance is drawn from this. */
   seed: number;
+};
+
+/** The same shot, begun `early` seconds sooner: the Reel's opening shows those. */
+export const startsEarly = (early: number, scene: PlazaScene): PlazaScene => {
+  const later = <T extends [number, ...unknown[]]>([at, ...rest]: T) =>
+    [at + early, ...rest] as T;
+  const { look, people, orbs, closer, angler } = scene;
+  if (angler) throw new Error("startsEarly: not made for somebody who fishes");
+  return {
+    ...scene,
+    seconds: scene.seconds + early,
+    blow: scene.blow === undefined ? undefined : scene.blow + early,
+    people: people.map((p) => ({
+      ...p,
+      deeds: p.deeds?.map((d) => ({ ...d, at: d.at + early })),
+    })),
+    orbs: orbs?.map(later),
+    closer: closer?.map(later),
+    look: "path" in look ? { ...look, path: look.path.map(later) } : look,
+  };
 };
 
 /** Whoever fishes, in its default look: what it catches (a PLAZA_FISH id), and

@@ -1,5 +1,7 @@
 /** Reel 4's shots of the Plaza, as data (plaza-scene.ts, README.md here). */
-import type { Deed, PlazaScene } from "./plaza-scene";
+import { OPENS } from "./openings";
+import { FPS } from "./plan";
+import { startsEarly, type Deed, type PlazaScene } from "./plaza-scene";
 
 /** Dances from `from` on, over and over (a dance lasts 2.6 s). */
 const dancing = (from: number): Deed[] =>
@@ -57,8 +59,11 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
   },
   // A run-up, the shot into one corner, the keeper off into the other, and a
   // high five before the game takes the ball back to the middle (1.5 s).
-  "plaza-goal": {
+  // Under the Reel's opening they come together and hop about, itching to go.
+  "plaza-goal": startsEarly(OPENS, {
     seconds: 3.2,
+    // The ball crosses the line.
+    blow: 32 / FPS,
     warm: 0.5,
     tod: 0.42,
     seed: 1,
@@ -67,8 +72,11 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Blaze",
         character: "cindrake",
-        from: [2095, 925],
+        from: [2215, 880],
         deeds: [
+          { at: -2.9, walk: [2095, 925] },
+          { at: -1.9, jump: true },
+          { at: -1.1, jump: true },
           { at: -0.5, walk: [2500, 905] },
           { at: 0.72, kick: [175, -48] },
           { at: 0.74, walk: [2424, 938] },
@@ -77,8 +85,10 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Rin",
         character: "tidefin",
-        from: [2130, 1000],
+        from: [2240, 1050],
         deeds: [
+          { at: -2.9, walk: [2130, 1000] },
+          { at: -1.5, jump: true },
           { at: -0.5, walk: [2374, 988] },
           { at: 1.3, pair: "highfive", with: "Blaze" },
         ],
@@ -86,8 +96,9 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
       {
         id: "Sunny",
         character: "sunbara",
-        from: [2552, 880],
+        from: [2552, 940],
         deeds: [
+          { at: -2.9, walk: [2552, 880] },
           { at: 0.1, walk: [2552, 905] },
           { at: 0.66, walk: [2530, 1000] },
           { at: 0.68, jump: true },
@@ -97,12 +108,12 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
     zoom: 1.8,
     look: {
       path: [
-        [0.1, 2298, 870],
+        [-0.5, 2150, 895],
         [1, 2475, 870],
       ],
       watchedFrom: [2298, 870],
     },
-  },
+  }),
   // Over the last hurdle together and round the bend. The inner lane is
   // shorter, so the one inside takes the lead; the other keeps a dash for the
   // line and has it by a nose.
@@ -156,7 +167,8 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
     },
   },
   // Whoever lost the last orb sits by the water instead: a nibble, a bite, and
-  // it is no fish. The reeling in is left out (plaza-angler.ts).
+  // it is no fish: the game's own card says what. The reeling in is left out
+  // (plaza-angler.ts).
   "plaza-pond": {
     seconds: 4.8,
     warm: 3,
@@ -166,21 +178,21 @@ export const PLAZA_SCENES: Record<string, PlazaScene> = {
     angler: {
       character: "pyranda",
       fish: "teapot-hermit",
-      casts: -1.7,
-      bites: 1.68,
-      reels: 2.23,
+      casts: -2.3,
+      bites: 1.08,
+      reels: 1.63,
     },
     zoom: 2,
     look: {
       path: [
-        [2.2, 2104, 1376],
-        [3.2, 2038, 1372],
+        [1.6, 2104, 1376],
+        [2.6, 2072, 1372],
       ],
       watchedFrom: [2104, 1376],
     },
     closer: [
-      [2.4, 1],
-      [3.3, 1.5],
+      [1.8, 1],
+      [2.7, 1.5],
     ],
   },
   // One runner to watch: the first orb, the second, and the last one, which

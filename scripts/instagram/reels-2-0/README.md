@@ -27,6 +27,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Reels 1, 3, 5 and 6 have files of their own (`roster-…`, `pyranda-…`, `terradon-…`, `sunbara-…`) |
 | `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                                                          |
 | `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                                                                      |
+| `tools/last-standing*.ts`                             | which seconds of a round are worth a film, and looks for them in thousands of real rounds of four bots                         |
 | `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                                                                 |
 | `cast.ts`                                             | plays each fight: its `seed`, or the best of many                                                                              |
 | `camera.ts`                                           | the upright picture's camera, for the film and for the casting                                                                 |
@@ -154,10 +155,13 @@ to its side: the game thins the water in front of a raider, and it flickers.
 A boss film ends on the win (`tests/unit/reels-2-0-won.test.ts`). A party gets a
 boss down over minutes, so the film starts with what is left of its `health`
 (`boss.ts`), in the `chapter` the game gives that share, and an ultimate takes the
-last of it. The film goes on for 2.25 s after that blow: the boss needs them to lie
-down. It shows the game's own numbers, each fighter's in a column of its own
-(`aside`), and the game's own boss bar (`boss-bar.ts`), which comes once the
-opening is over; the words sit under it (`wordsTop`).
+last of it. The film goes on for more than 3 s after that blow: the boss lies down,
+and everybody cheers. It shows the game's own numbers, each fighter's at a place of
+its own (`aside`), three at once at most and none touching another
+(`../launch-reel/boss-numbers.ts`), and the game's own boss bar (`boss-bar.ts`), which comes once the
+opening is over; the words sit under it (`wordsTop`). The cream part of that bar
+waits 0.45 s after each hit before it shrinks, so under steady hits it stays: the
+game does that too (`raid-health-trail.ts`).
 
 ## One thing at a time
 
@@ -294,16 +298,17 @@ The game draws other walkers a moment late and the ball ahead of them, for the
 one who plays; somebody who watches sees the ball fly before the foot comes.
 `plaza-ball.ts` shows it when its kicker is seen.
 
-The song breaks loose as the ball crosses the line (`GOAL` in `plaza-reel.ts`,
-a frame of `plaza-goal`: move it when the shot changes). The kicks and the goal
+The song breaks loose as the ball crosses the line (`blow` of `plaza-goal`: move it
+when the shot changes). Under the Reel's opening the two of them hop about, waiting
+for the ball; that scene starts `OPENS` seconds sooner (`startsEarly`). The kicks and the goal
 are the game's own, and so is the fishing: `sound.spec.ts` plays what the film
 told (`OUT/told/`).
 
 At the pond `plaza-angler.ts` presses the game's button for the one who plays,
 since only that one can fish. The bite comes when the scene says, and the catch
-is the scene's (`fish`). Left out: the reeling in, which is a screen of its own,
-and the catch's card; it is held up longer than the game does (0.4 s), to be
-seen. Take a champion whose arm leaves the catch in sight (Mossloth's doesn't).
+is the scene's (`fish`). The leap and the catch's card are the game's own, for as
+long as the game shows them; the card stands in the middle of the picture, larger,
+without its coins. Left out: the reeling in, which is a screen of its own.
 
 ## Reels 3, 5 and 6
 

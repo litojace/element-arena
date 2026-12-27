@@ -8,7 +8,9 @@ import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PLAZA_DOCK } from "../../../packages/shared/src/plaza";
+import { assertNoFontFallback } from "../../../tests/visual/font-fallback";
 import type { Patches } from "../../app-store/preview/battles";
+import { PAGE, PART } from "./plan";
 import { isDue, type Angler, type Place } from "./plaza-scene";
 import type { FishingTold } from "./plaza-heard";
 
@@ -31,13 +33,28 @@ export const FISHING_FILMED: Patches = {
     // Nobody else in the Reel has one.
     ["me: !!b.me && !photo,", "me: false,", "the ring round whoever plays"],
   ],
-  // Held up for as long as it takes to see what it is; its sparkles leave when
-  // the game's do.
-  "plaza/plaza-leap.ts": [
-    ["HOLD = 0.4,", "HOLD = 3,", "how long a catch is held up before its card"],
-    ["t / LEAP_SECONDS), 0.1", "t / 1.1), 0.1", "how long its sparkles last"],
-  ],
 };
+
+/** The game's own card of the catch, the one part of its HUD the film shows, laid
+ * over the angler inside the safe zone (px of the film: reel-page.ts, KEEP) and as
+ * large as fits. Its coins are left out, and the words close up over the gap. */
+const CARD = { top: 480, right: 935, larger: 1.55 };
+export const showTheCard = (page: Page) => {
+  const top = PART.y + CARD.top / PAGE.scale;
+  const right = PAGE.width - (PART.x + CARD.right / PAGE.scale);
+  return page.addStyleTag({
+    content: `#pz-catch.pz-catch { position: fixed !important; inset: ${top}px ${right}px auto auto !important; scale: ${CARD.larger}; transform-origin: 100% 0 !important; }
+      #pz-catch.pz-catch, #pz-catch.pz-catch * { visibility: visible !important; }
+      #pz-catch.pz-catch :is(em, .prize) { display: none !important; }
+      #pz-catch.pz-catch .pz-catch-card > svg { grid-row: 1 / span 3 !important; }`,
+  });
+};
+
+/** Its words are in the game's own fonts (tests/visual/font-fallback.ts). */
+export const checkTheCard = (page: Page, film: string) =>
+  assertNoFontFallback(page, `${film}: the catch's card`, {
+    root: "#pz-catch",
+  });
 
 /** Before the page opens: whoever plays plays this champion. */
 export const playsAs = (page: Page, { character }: Angler) =>

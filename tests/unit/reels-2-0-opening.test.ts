@@ -8,6 +8,7 @@ import {
 } from "../../scripts/instagram/reels-2-0/openings";
 import { SONGS, beatFrames } from "../../scripts/instagram/reels-2-0/beats";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { PLAZA_SCENES } from "../../scripts/instagram/reels-2-0/plaza-scenes";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import {
   openedEarly,
@@ -18,6 +19,7 @@ import { cutsOf } from "../../scripts/instagram/reels-2-0/timing";
 import { EDITS } from "../../scripts/instagram/reels-2-0/trials";
 import { PYRANDA_FIGHTS } from "../../scripts/instagram/reels-2-0/pyranda-fights";
 
+const sceneOf = (film: string) => SCENES[film] ?? PLAZA_SCENES[film];
 const opened = Object.entries(EDITS).filter(([, reel]) => reel.opening);
 
 describe.each(opened)("the opening of %s", (name, reel) => {
@@ -38,7 +40,7 @@ describe.each(opened)("the opening of %s", (name, reel) => {
   it("leaves the first blow on a bar of the song", () => {
     const { track, from } = reel.song;
     const blow =
-      first.start + SCENES[first.film].blow! * FPS - reel.shots[1].from * FPS;
+      first.start + sceneOf(first.film).blow! * FPS - reel.shots[1].from * FPS;
     const bars =
       ((from - SONGS[track].first) * FPS + blow) / beatFrames(track) / 4;
     expect(

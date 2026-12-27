@@ -14,7 +14,7 @@ import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { film, step } from "../../app-store/preview/film";
 import { FPS, OUT, PART } from "./plan";
-import { heardFishing } from "./plaza-angler";
+import { checkTheCard, heardFishing } from "./plaza-angler";
 import { ballNow, ballWithThePeople } from "./plaza-ball";
 import { director } from "./plaza-direct";
 import { toldOf } from "./plaza-heard";
@@ -66,6 +66,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         },
         PART,
       );
+      if (scene.angler) await checkTheCard(page, name);
       const told = scene.angler
         ? await heardFishing(page, opens)
         : toldOf(seen);

@@ -15,6 +15,7 @@ import {
   baitTheHook,
   listen,
   playsAs,
+  showTheCard,
 } from "./plaza-angler";
 import { BALL_FILMED } from "./plaza-ball";
 import type { PlazaScene, Visitor } from "./plaza-scene";
@@ -111,10 +112,12 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   await steerCamera(page, FILMED, BALL_FILMED, FISHING_FILMED);
   await page.clock.install({ time: clockAt(scene) - 120_000 });
   await openPlaza(page);
+  // The card of a catch stays for showTheCard; no other shot opens one.
   await page.addStyleTag({
-    content: `body *:not(:has(#pz-cv)):not(#pz-cv) { visibility: hidden !important; }
+    content: `body *:not(:has(#pz-cv)):not(#pz-cv, #pz-catch, #pz-catch *) { visibility: hidden !important; }
       #pz-cv { visibility: visible !important; }`,
   });
+  if (scene.angler) await showTheCard(page);
   await page.evaluate((zoom) => {
     const { setZoom, zoomRange } = (window as any).__plaza;
     setZoom(zoom / zoomRange().base);
