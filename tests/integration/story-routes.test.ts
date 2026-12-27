@@ -156,7 +156,7 @@ it("answers as if it weren't there while switched off", async () => {
     s.server.story.recordStage(won(s.account.id, "c1-t1")),
   ).rejects.toThrow(/isn't open yet/);
   await expect(
-    s.server.story.stageToStart(s.account.id, "c1-t1", 1),
+    s.server.story.stageToStart(s.account, "c1-t1", 1),
   ).rejects.toThrow(/isn't open yet/);
   expect(s.receipts).toEqual([]);
 });
@@ -257,13 +257,13 @@ it("cuts a released chapter to the stages the app knows", async () => {
   expect(fresh.chapters[1].open).toBe(false);
   // A stage start checks the app too.
   await expect(
-    s.server.story.stageToStart(s.account.id, "c1-s3", 1),
+    s.server.story.stageToStart(s.account, "c1-s3", 1),
   ).rejects.toThrow(/Update the app to play this story stage/);
   await expect(
-    s.server.story.stageToStart(s.account.id, "c2-t1", 1),
+    s.server.story.stageToStart(s.account, "c2-t1", 1),
   ).rejects.toThrow(/Update the app to play this story stage/);
   expect(
-    (await s.server.story.stageToStart(s.account.id, "c1-s3", 2)).stage.id,
+    (await s.server.story.stageToStart(s.account, "c1-s3", 2)).stage.id,
   ).toBe("c1-s3");
 });
 
@@ -365,9 +365,9 @@ it("announces a chapter not out yet by its number and day", async () => {
     needsUpdate: [],
     upcoming: [{ order: 1, date: "2027-01-15" }],
   });
-  await expect(
-    server.story.stageToStart(account.id, "c1-t1", 1),
-  ).rejects.toThrow(/That story stage isn't out yet/);
+  await expect(server.story.stageToStart(account, "c1-t1", 1)).rejects.toThrow(
+    /That story stage isn't out yet/,
+  );
 });
 
 it("opens a stage's Encore only after its three stars", async () => {
@@ -382,12 +382,12 @@ it("opens a stage's Encore only after its three stars", async () => {
     },
   );
   const story = s.server.story;
-  expect(
-    (await story.stageToStart(s.account.id, "c1-t1", 1, true)).stage.id,
-  ).toBe("c1-t1");
-  await expect(
-    story.stageToStart(s.account.id, "c1-t2", 1, true),
-  ).rejects.toThrow(/Win all three stars first to play the Encore/);
+  expect((await story.stageToStart(s.account, "c1-t1", 1, true)).stage.id).toBe(
+    "c1-t1",
+  );
+  await expect(story.stageToStart(s.account, "c1-t2", 1, true)).rejects.toThrow(
+    /Win all three stars first to play the Encore/,
+  );
   await expect(
     story.recordStage({ ...won(s.account.id, "c1-t2"), encore: true }),
   ).rejects.toThrow(/Win all three stars first/);
@@ -477,12 +477,14 @@ it("never opens an Encore of a stage that has none, three stars or not", async (
   );
   const { story } = s.server;
   const { id } = s.account;
-  await expect(story.stageToStart(id, "c1-t1", 1, true)).rejects.toThrow(
+  await expect(story.stageToStart(s.account, "c1-t1", 1, true)).rejects.toThrow(
     /has no Encore/,
   );
   await expect(
     story.recordStage({ ...won(id, "c1-t1"), encore: true }),
   ).rejects.toThrow(/has no Encore/);
   expect(s.receipts).toEqual([]);
-  expect((await story.stageToStart(id, "c1-t1", 1)).stage.id).toBe("c1-t1");
+  expect((await story.stageToStart(s.account, "c1-t1", 1)).stage.id).toBe(
+    "c1-t1",
+  );
 });

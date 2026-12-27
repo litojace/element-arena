@@ -10,5 +10,20 @@
  */
 export const STORY_MODE_ON = false;
 
-/** Whether this build may open story screens at all. */
-export const storyScreensAllowed = () => STORY_MODE_ON || import.meta.env.DEV;
+/**
+ * The server may open the story to one account before it opens to players
+ * (an admin's: apps/server/src/story/access.ts). On the website only: the
+ * apps are built without the story's content (build-tools/story-cut.ts).
+ */
+export const storyMayOpenEarly = () =>
+  import.meta.env.MODE !== "ios" && import.meta.env.MODE !== "android";
+
+let openEarly = false;
+/** What the server said for the account signed in now (story-finished-wiring.ts). */
+export function setStoryOpenEarly(open: boolean) {
+  openEarly = open;
+}
+
+/** Whether story screens may open: in this build, or for this account. */
+export const storyScreensAllowed = () =>
+  STORY_MODE_ON || import.meta.env.DEV || (storyMayOpenEarly() && openEarly);

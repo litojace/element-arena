@@ -12,17 +12,13 @@
 import type { CharacterId, Snapshot } from "@arena/shared";
 import { onStateChange } from "../../app/app-state";
 import { reducedMotion } from "../../reduced-motion";
-import type {
-  ComicResult,
-  ComicYou,
-  PreparedComic,
-} from "../comic/comic-screen";
+import type { ComicResult, PreparedComic } from "../comic/comic-screen";
 import type { Comic } from "../comic/comic-types";
-import { asYou, readComic } from "../comic/read-comic";
 import { FINALE_BUMP } from "../comic/chapters/finale-bump";
 import { FINALE_EVENING } from "../comic/chapters/finale-evening";
 import type { FloorAudio } from "../floor/floor-drawing";
 import { comicClosed } from "../openings/opening-heard";
+import { loadStoryScreens } from "../load-screens";
 import { storyScreensAllowed } from "../story-flag";
 import { comicsRead, markComicRead } from "../world/comics-read";
 import { openTouchLight, type ScreenPoint } from "./touch-light";
@@ -79,7 +75,7 @@ class LastPage {
     this.unfollow = onStateChange((next) => {
       if (next?.code !== room.code) this.drop();
     });
-    this.make(FINALE_BUMP, asYou(champion), battle, () => this.room === room)
+    this.make(FINALE_BUMP, champion, battle, () => this.room === room)
       .catch((error: unknown) =>
         console.error("last page: could not be made", { stage: STAGE, error }),
       )
@@ -90,12 +86,12 @@ class LastPage {
   /** Make `comic` the page; let go when it is no longer wanted by then. */
   private async make(
     comic: Comic,
-    you: ComicYou,
+    champion: CharacterId,
     battle: LastPageBattle,
     wanted: () => boolean,
   ) {
-    const { prepareComic } = await import("../comic/comic-screen");
-    const page = await prepareComic(comic, you, battle.audio);
+    const { asYou, prepareComic } = await loadStoryScreens();
+    const page = await prepareComic(comic, asYou(champion), battle.audio);
     if (!wanted()) return page.drop();
     this.page = page;
     this.battle = battle;
@@ -129,6 +125,7 @@ class LastPage {
     comicClosed(FINALE_BUMP.id, result.skipped);
     markComicRead(FINALE_BUMP.id);
     if (result.skipped) return;
+    const { readComic } = await loadStoryScreens();
     await readComic(FINALE_EVENING.id, audio);
     markComicRead(FINALE_EVENING.id);
   }
