@@ -48,6 +48,8 @@ export type Scene = {
   hero?: true;
   /** A fighter's hit the shot is about, and when it must land (s). */
   lands?: { ability: string; from: number; to: number };
+  /** Every attack is heard, the plain ones too (quiet.ts). */
+  aloud?: true;
   /** When its big moment is in the picture (s): a Reel puts it on a beat. */
   blow?: number;
   /** The world height the picture shows, at the closest and the widest. */

@@ -12,6 +12,7 @@ import { BOBA_EDITS } from "./boba-edit";
 import { COURT_EDITS } from "./court-edit";
 import { DEN_EDITS } from "./den-edit";
 import { ORB_EDITS } from "./orb-edit";
+import { ROULETTE_EDITS } from "./roulette-edit";
 import { SHOWER_EDITS } from "./shower-edit";
 import { FPS } from "./plan";
 import { RAID_FIGHTS } from "./raid-fights";
@@ -85,5 +86,6 @@ export const EDITS: Record<string, Reel> = {
   ...COURT_EDITS,
   ...DEN_EDITS,
   ...SHOWER_EDITS,
+  ...ROULETTE_EDITS,
   ...FISHING_EDITS,
 };

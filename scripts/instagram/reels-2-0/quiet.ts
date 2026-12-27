@@ -40,6 +40,7 @@ const dashes = ({ script = [] }: Scene) =>
   );
 
 export function quiet<S extends Heard>(snaps: S[], scene: Scene): S[] {
+  if (scene.aloud) return snaps;
   const own = cast(scene);
   const dash = dashes(scene);
   const heard = (thing: Thing) => {

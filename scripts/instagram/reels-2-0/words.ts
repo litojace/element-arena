@@ -37,17 +37,24 @@ export const championsOf = (e: Element) =>
     .map((c) => c.id as CharacterId);
 
 /** A line: its words, and how far down it sits. */
-export type Line = { text: string; top?: number };
+export type Line = {
+  text: string;
+  top?: number;
+  /** A small word over somebody: its middle (px), instead of the picture's. */
+  over?: number;
+};
 
 /** As big as the safe zone's width takes, never past this. */
 const SIZE = { most: 96, perLetter: 0.47 };
-export function linePage({ text, top = KEEP.top + 20 }: Line) {
+/** A small word's letters (px). */
+const SMALL = 74;
+export function linePage({ text, top = KEEP.top + 20, over }: Line) {
   const size = Math.min(
-    SIZE.most,
+    over === undefined ? SIZE.most : SMALL,
     Math.floor((KEEP.right - KEEP.left - 60) / (text.length * SIZE.perLetter)),
   );
   return shell(
-    `<div style="position:absolute;left:0;width:1080px;top:${top}px;text-align:center"><span class="words" data-keep="line" style="display:inline-block;white-space:nowrap;padding:0 14px;font-size:${size}px;line-height:1.3;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}">${text}</span></div>`,
+    `<div style="position:absolute;left:${(over ?? 540) - 540}px;width:1080px;top:${top}px;text-align:center"><span class="words" data-keep="line" style="display:inline-block;white-space:nowrap;padding:0 14px;font-size:${size}px;line-height:1.3;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}">${text}</span></div>`,
   );
 }
 

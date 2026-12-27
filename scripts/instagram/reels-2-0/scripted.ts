@@ -20,13 +20,15 @@ export type Actor = {
 };
 export type Fight = {
   /** Who fights whom: a raid boss, or two sides on a court. */
-  on: { boss: string; cue: BossCue } | { arena: string };
+  on: { boss: string; cue: BossCue } | { arena: string; mode?: "ffa" };
   /** The first is the one the shot is about, or whom the boss goes for. */
   actors: Actor[];
   seconds: number;
   /** Seconds into the round as the film opens: a court's tricks go by the
    *  round's clock (packages/shared ARENAS). */
   opens?: number;
+  /** Its plain attacks are heard too (quiet.ts). */
+  aloud?: true;
   /** When its big moment is in the picture (s). */
   blow: number;
   /** Where the camera goes: it follows the story. */
@@ -53,9 +55,10 @@ export function scripted(fight: Fight): Scene {
         ? { kind: "raid", boss: on.boss, ...cast }
         : {
             kind: "pvp",
-            mode: "teams",
+            mode: on.mode ?? "teams",
             arena: on.arena,
-            sides: actors.map((a) => a.side ?? 0),
+            // In a free-for-all everybody stands alone.
+            sides: on.mode ? undefined : actors.map((a) => a.side ?? 0),
             ...cast,
           },
     boss: "boss" in on ? on.cue : undefined,
@@ -65,6 +68,7 @@ export function scripted(fight: Fight): Scene {
     script: actors.map((a) => a.acts),
     health: actors.map((a) => a.health ?? 1),
     blow,
+    aloud: fight.aloud,
     camera: {
       widest: Math.max(...high),
       closest: Math.min(...high),
