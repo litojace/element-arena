@@ -77,7 +77,6 @@ export const ON_THE_ROAD: SceneScript = {
       text: "",
       at: ROAD.trip + 0.04,
       until: ROAD.trip + 0.8,
-      loud: 1.3,
     },
   ],
   faces: {

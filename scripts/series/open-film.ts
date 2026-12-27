@@ -1,25 +1,24 @@
 /** The film in a page: opened once, then asked for one frame at a time. */
 import type { Page } from "playwright";
 import type { createFilm, EpisodeFilm, FontUrls } from "./engine/film";
-import type { VoiceStyle } from "./engine/voice-style";
 import { moduleUrl } from "./page";
 
 type Film = Awaited<ReturnType<typeof createFilm>>;
 const EPISODE = "scripts/series/episodes/ep1/film.ts";
 const FONTS = "apps/client/public/assets/fonts";
 
-export async function openFilm(page: Page, style: VoiceStyle) {
+export async function openFilm(page: Page) {
   await page.evaluate(
-    async ([film, fonts, episode, style]) => {
+    async ([film, fonts, episode]) => {
       const { createFilm } = (await import(/* @vite-ignore */ film)) as {
         createFilm: (fonts: FontUrls, film: EpisodeFilm) => Promise<Film>;
       };
-      const { filmFor } = (await import(/* @vite-ignore */ episode)) as {
-        filmFor: (style: VoiceStyle) => EpisodeFilm;
+      const { FILM } = (await import(/* @vite-ignore */ episode)) as {
+        FILM: EpisodeFilm;
       };
       (window as unknown as { film: Film }).film = await createFilm(
         fonts,
-        filmFor(style),
+        FILM,
       );
     },
     [
@@ -29,7 +28,6 @@ export async function openFilm(page: Page, style: VoiceStyle) {
         Archivo: moduleUrl(`${FONTS}/archivo-latin-wght-normal.woff2`),
       },
       moduleUrl(EPISODE),
-      style,
     ] as const,
   );
   return {

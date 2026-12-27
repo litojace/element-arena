@@ -6,19 +6,18 @@
  * each stretch where one is off, and fails if there is any.
  */
 import { FPS } from "./engine/scene";
-import { voiceStyleFrom } from "./engine/voice-style";
-import { episode1 } from "./episodes/ep1/episode";
+import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
 /** As far as a part may be off its place, in rig units (a head is 54 wide). */
 const OFF = 1;
-const { seconds } = episode1(voiceStyleFrom()).script;
+const { seconds } = EPISODE_1.script;
 const times = Array.from({ length: Math.round(seconds * FPS) }, (_, i) =>
   Number((i / FPS).toFixed(5)),
 );
 const seen = await withServer(() =>
-  withFilmPage(async (page) => (await openFilm(page, "words")).faces(times)),
+  withFilmPage(async (page) => (await openFilm(page)).faces(times)),
 );
 
 const middle = (values: number[]) =>

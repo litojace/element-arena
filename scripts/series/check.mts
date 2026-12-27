@@ -1,6 +1,6 @@
 /**
  * Measures a finished video against the series' rules:
- *   npx tsx scripts/series/check.mts <work folder> <video.mp4> [style]
+ *   npx tsx scripts/series/check.mts <work folder> <video.mp4>
  * The work folder holds the stems render-sound.mts wrote. Prints one line a
  * rule and fails if one is broken. It can't tell whether it sounds good.
  */
@@ -8,14 +8,13 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
-import { voiceStyleFrom } from "./engine/voice-style";
-import { episode1 } from "./episodes/ep1/episode";
+import { EPISODE_1 } from "./episodes/ep1/episode";
 import { RATE, samples } from "./sound/dsp";
 import { readWav } from "./sound/wav";
 
-const [work, video, voices] = process.argv.slice(2);
+const [work, video] = process.argv.slice(2);
 if (!work || !video) throw new Error("Say the work folder and the video");
-const { script } = episode1(voiceStyleFrom(voices));
+const { script } = EPISODE_1;
 /** The longest an episode may be, in seconds. */
 const LONGEST = 170;
 const BUFFER = 1 << 28;

@@ -4,7 +4,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { SceneScript } from "../../engine/scene";
-import type { Line, Syllable } from "../../engine/speech";
+import type { Line } from "../../engine/speech";
 
 /** The moments the scene turns on, in seconds. */
 export const BEATS = {
@@ -24,43 +24,20 @@ export const BEATS = {
   tune: 28.1,
 } as const;
 
-const say = (
-  onset: Syllable["onset"],
-  vowel: Syllable["vowel"],
-  time: number,
-  pitch: Syllable["pitch"],
-  rest = 0,
-  loud = 1,
-  ends?: Syllable["ends"],
-): Syllable => ({ onset, vowel, for: time, pitch, rest, loud, ends });
-
 const LINES: readonly Line<CharacterId>[] = [
   {
-    id: "again",
+    id: "wind",
     who: "pyranda",
-    text: "What did it say again?",
+    text: "It was just the wind… right?",
     at: 2.4,
     until: 5.7,
-    // Small and careful: a stop after "what", up at the end.
-    syllables: [
-      say("glide", "uh", 0.24, [0, 1.5], 0.17, 0.9, "stop"),
-      say("voiced", "ih", 0.15, [0.5, 0], 0.03, 0.8),
-      say("none", "ih", 0.13, [0, 0.4], 0.07, 0.75, "stop"),
-      say("hiss", "ay", 0.3, [2.4, 1.2], 0.07),
-      say("none", "uh", 0.13, [0.6, 1.4], 0.02, 0.8),
-      say("voiced", "eh", 0.38, [2.2, 6.4], 0.1, 0.95, "nasal"),
-    ],
   },
   {
-    id: "knocked",
+    id: "wind-doesnt",
     who: "mossloth",
-    text: "…It. Knocked.",
+    text: "…Wind doesn’t knock.",
     at: 6.7,
     until: 10,
-    syllables: [
-      say("none", "ih", 0.42, [0.6, -0.6], 0.72, 0.9, "stop"),
-      say("nasal", "ah", 0.95, [0.4, -3.4], 0.1, 1, "stop"),
-    ],
   },
   {
     id: "boxes",
@@ -70,13 +47,6 @@ const LINES: readonly Line<CharacterId>[] = [
     until: 20.2,
     // Under them, clear of a face that hangs upside down.
     captionY: 1096,
-    // Quick and high, and too loud.
-    syllables: [
-      say("stop", "ah", 0.17, [0, 2], 0.05, 1, "hiss"),
-      say("hiss", "ih", 0.13, [2, 1], 0.06, 0.9, "hiss"),
-      say("voiced", "oh", 0.22, [4.6, 3.6], 0.05, 1.1),
-      say("nasal", "ah", 0.4, [6.4, 1.6], 0.08, 1.15, "stop"),
-    ],
   },
   {
     id: "polite",
@@ -86,10 +56,6 @@ const LINES: readonly Line<CharacterId>[] = [
     captionY: 600,
     at: 25.6,
     until: 28.6,
-    syllables: [
-      say("stop", "uh", 0.3, [-1, -0.4], 0.1, 0.9),
-      say("nasal", "ow", 1.0, [1.2, -3.2], 0.1, 1, "stop"),
-    ],
   },
 ];
 
@@ -101,8 +67,7 @@ const SCREAMS: readonly Line<CharacterId>[] = [
     text: "",
     at: BEATS.scream,
     until: BEATS.scream + 1.2,
-    loud: 1.6,
-    syllables: [say("none", "ah", 1.05, [3, 11], 0, 1.05)],
+    said: "shouted",
   },
   {
     id: "scream-pyranda",
@@ -110,8 +75,7 @@ const SCREAMS: readonly Line<CharacterId>[] = [
     text: "",
     at: BEATS.scream + 0.14,
     until: BEATS.scream + 1.2,
-    loud: 1.6,
-    syllables: [say("none", "ee", 0.95, [7, 10], 0, 0.9)],
+    said: "shouted",
   },
 ];
 

@@ -6,8 +6,7 @@
  * it has been heard, or if two pieces play at once.
  */
 import { join } from "node:path";
-import { voiceStyleFrom } from "./engine/voice-style";
-import { episode1 } from "./episodes/ep1/episode";
+import { EPISODE_1 } from "./episodes/ep1/episode";
 import { samples } from "./sound/dsp";
 import { playMusic } from "./sound/music";
 import { readWav } from "./sound/wav";
@@ -20,7 +19,7 @@ const GONE_DB = 40;
 const HOLDS = 0.5;
 const WINDOW = 0.05;
 
-const { script, parts } = episode1(voiceStyleFrom());
+const { script, parts } = EPISODE_1;
 const [left, right] = readWav(join(work, "stem-music.wav"));
 /** How loud the music is just after `t`. */
 function loudAt(t: number) {

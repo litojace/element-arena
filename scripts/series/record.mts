@@ -1,6 +1,6 @@
 /**
  * Films the episode frame by frame and joins it with its sound:
- *   npx tsx scripts/series/record.mts <work folder> <out.mp4> [babble|words|blend] [from-to]
+ *   npx tsx scripts/series/record.mts <work folder> <out.mp4> [from-to]
  * With "20-46" it films only those seconds of it, for a clip.
  * Frames already in the work folder are kept, so a stopped run goes on where
  * it was; delete the folder's `frames` after changing the picture.
@@ -9,17 +9,15 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FPS } from "./engine/scene";
-import { voiceStyleFrom } from "./engine/voice-style";
-import { episode1 } from "./episodes/ep1/episode";
+import { EPISODE_1 } from "./episodes/ep1/episode";
 import { openFilm } from "./open-film";
 import { withFilmPage, withServer } from "./page";
 
 /** Pages filming side by side: no more, the machine is shared. */
 const PAGES = 3;
-const [work, out, voices, only] = process.argv.slice(2);
+const [work, out, only] = process.argv.slice(2);
 if (!work || !out) throw new Error("Say a work folder and the video to write");
-const style = voiceStyleFrom(voices);
-const { script, parts } = episode1(style);
+const { script, parts } = EPISODE_1;
 /** The seconds of the film that are asked for: all of it, or a clip. */
 function askedFor(clip: string | undefined) {
   if (!clip) return { from: 0, to: script.seconds };
@@ -54,7 +52,7 @@ const stretches = parts.flatMap((part) => {
 /** One page: takes the next stretch nobody has, until none is left. */
 const film = () =>
   withFilmPage(async (page) => {
-    const camera = await openFilm(page, style);
+    const camera = await openFilm(page);
     for (let s = stretches.shift(); s; s = stretches.shift()) {
       for (let i = s.from; i < s.to; i++) {
         if (existsSync(fileOf(i))) continue;

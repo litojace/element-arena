@@ -39,7 +39,7 @@ export function readWav(file: string): Stereo {
   }
   return ears;
 }
-/** One mono take, as `voices/make_takes.py` writes them: 16-bit, our rate. */
+/** One mono take, as `voices/measure_takes.py` writes them: 16-bit, our rate. */
 export function readTake(file: string): Float32Array {
   const data = readFileSync(file);
   const [kind, ears, rate, bits] = [

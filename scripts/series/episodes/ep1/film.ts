@@ -2,11 +2,10 @@
 import type { EpisodeFilm } from "../../engine/film";
 import type { SceneScript } from "../../engine/scene";
 import type { SceneFilm } from "../../engine/stage";
-import type { VoiceStyle } from "../../engine/voice-style";
 import { nameCardFilm } from "../../places/name-card";
 import { atTheDoorFilm } from "./at-the-door-stage";
 import { coldOpenFilm } from "./cold-open-stage";
-import { episode1 } from "./episode";
+import { EPISODE_1 } from "./episode";
 import { firstKnockFilm } from "./first-knock-stage";
 import { STAMPED } from "./name-card";
 import { nightAndNineFilm } from "./night-and-nine-stage";
@@ -29,12 +28,12 @@ const FILMS: Record<string, (script: SceneScript) => SceneFilm> = {
   "ep1-on-the-road": onTheRoadFilm,
   "ep1-night-and-nine": nightAndNineFilm,
 };
-export function filmFor(style: VoiceStyle): EpisodeFilm {
-  const episode = episode1(style);
-  const scenes = episode.parts.map(({ scene }) => {
-    const film = FILMS[scene.name];
-    if (!film) throw new Error(`Episode 1: no film draws "${scene.name}"`);
-    return film(scene);
-  });
-  return { episode, scenes };
+function sceneFilm(script: SceneScript): SceneFilm {
+  const film = FILMS[script.name];
+  if (!film) throw new Error(`Episode 1: no film draws "${script.name}"`);
+  return film(script);
 }
+export const FILM: EpisodeFilm = {
+  episode: EPISODE_1,
+  scenes: EPISODE_1.parts.map(({ scene }) => sceneFilm(scene)),
+};

@@ -120,11 +120,11 @@ of its own look in the game.
 ## Film a piece again
 
 ```bash
-npx tsx scripts/series/render-sound.mts <work> words
+npx tsx scripts/series/render-sound.mts <work>
 npx tsx scripts/series/check-tunes.mts <work>
 npx tsx scripts/series/check-faces.mts
 npx tsx scripts/series/stills.mts <folder> 105.4 106.1
-npx tsx scripts/series/record.mts <work> <out.mp4> words 90-121
+npx tsx scripts/series/record.mts <work> <out.mp4> 90-121
 ```
 
 About five seconds of work for each second of film. Frames stay in
@@ -151,7 +151,7 @@ made again by the first command.
 
 ## Progress
 
-- [ ] The final voices are in `episodes/ep1/takes/`, measured into `takes.json`
+- [x] The final voices are in `episodes/ep1/takes/`, measured into `takes.json`
 - [ ] The eight scenes follow the final script
 - [ ] Gate 1: the stills
 - [ ] Gate 2: the moving cut

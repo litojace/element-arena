@@ -5,8 +5,7 @@
  */
 import type { FaceTable } from "./faces";
 import type { SceneScript } from "./scene";
-import type { Take } from "./speech";
-import { spokenIn, type VoiceStyle } from "./voice-style";
+import { withTake, type Take } from "./speech";
 
 /** A scene, and the piece of it the episode shows. */
 export interface Part {
@@ -42,17 +41,26 @@ function allFaces(placed: readonly PlacedPart[]): FaceTable {
 /** Sums of tenths leave dust: a thousandth of a second is fine enough. */
 const tidy = (v: number) => Math.round(v * 1000) / 1000;
 
+/** The scene with each of its lines read. */
+const spoken = (
+  scene: SceneScript,
+  takes: Readonly<Record<string, Take>>,
+): SceneScript => ({
+  ...scene,
+  lines: scene.lines.map((line) => withTake(line, takes)),
+  screams: scene.screams.map((line) => withTake(line, takes)),
+});
+
 export function joined(
   name: string,
   parts: readonly Part[],
-  style: VoiceStyle,
   takes: Readonly<Record<string, Take>>,
 ): Episode {
   let at = 0;
   const placed = parts.map(({ scene, from, to }) => {
     const start = at;
     at = tidy(at + to - from);
-    return { scene: spokenIn(style, scene, takes), from, to, start, end: at };
+    return { scene: spoken(scene, takes), from, to, start, end: at };
   });
   /** What a scene holds, in the film's seconds; only what the part shows. */
   const all = <T>(

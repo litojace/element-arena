@@ -5,7 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { filter, RATE, samples } from "./dsp";
 import { makeRain, makeSound } from "./foley";
 import { playMusic } from "./music";
-import { voiceOf } from "./voices";
+import { panOf } from "./voices";
 
 export type Stereo = readonly [Float32Array, Float32Array];
 export const STEMS = ["voice", "music", "sounds", "rain"] as const;
@@ -17,15 +17,13 @@ const LEVEL: Record<Stem, number> = {
   sounds: 0.75,
   rain: 0.5,
 };
-/** How much of each goes into the room. */
+/** How much of each goes into the room: words least, its echo blurs a "t". */
 const ROOM: Record<Stem, number> = {
-  voice: 0.16,
+  voice: 0.08,
   music: 0.22,
   sounds: 0.26,
   rain: 0,
 };
-/** Real words go less into the room: its echo blurs a "t" away. */
-const WORDS_ROOM = 0.08;
 
 const RAIN_EDGE = samples(0.03);
 /** Out of doors nothing comes back but a trace. */
@@ -34,10 +32,11 @@ const OUTDOORS = 0.15;
 const GIVES_WAY = 0.55;
 const STEPS_BACK_S = 0.18;
 
-/** What speaks a line: its sounds, each with when it starts. */
-export type Speaker = (
-  line: Line<CharacterId>,
-) => { sound: Float32Array; at: number }[];
+/** What speaks a line: its sound, and when that starts. */
+export type Speaker = (line: Line<CharacterId>) => {
+  sound: Float32Array;
+  at: number;
+};
 
 function lay(into: Stereo, from: Float32Array, at: number, loud = 1, pan = 0) {
   const start = samples(at);
@@ -111,11 +110,11 @@ export function mixScene(script: SceneScript, speak: Speaker) {
     Stereo
   >;
   const talks: { from: number; to: number }[] = [];
-  for (const line of [...script.lines, ...script.screams])
-    for (const { sound, at } of speak(line)) {
-      lay(stems.voice, sound, at, 1, voiceOf(line.who).pan);
-      talks.push({ from: at, to: at + sound.length / RATE });
-    }
+  for (const line of [...script.lines, ...script.screams]) {
+    const { sound, at } = speak(line);
+    lay(stems.voice, sound, at, 1, panOf(line.who));
+    talks.push({ from: at, to: at + sound.length / RATE });
+  }
   for (const cue of script.music)
     lay(stems.music, playMusic(cue).sound, cue.from);
   giveWay(stems.music, talks);
@@ -133,10 +132,9 @@ export function mixScene(script: SceneScript, speak: Speaker) {
       );
     } else lay(stems.sounds, makeSound(s), s.at, s.loud);
   }
-  const hasWords = script.lines.some((line) => line.take);
   const whole = blank();
   for (const stem of STEMS) {
-    const wetness = stem === "voice" && hasWords ? WORDS_ROOM : ROOM[stem];
+    const wetness = ROOM[stem];
     stems[stem].forEach((ear, side) => {
       const wet = wetness ? room(ear, side * 0.0017) : undefined;
       let walls = 1;
