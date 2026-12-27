@@ -36,9 +36,10 @@ function frame(asked: Partial<LumiCue> & { gilded?: boolean }, facing = 2) {
 }
 /**
  * How high its hair may reach over the floor (pixels). Ember Rain lifts it the
- * highest, to 277, filmed clear of the raid's words.
+ * highest, for a moment; where it combs all raid long, 844 × 390 has the least
+ * room: a lick at 232 touched the raid's words there.
  */
-const UNDER_THE_WORDS = 280;
+const UNDER_THE_WORDS = { idle: 230, attacks: 280 };
 /** How high a piece reaches over its own middle, as painted (units). */
 const reach = (piece: string) =>
   Math.max(
@@ -153,7 +154,7 @@ describe("Lumiwick and its fire hairdo", () => {
           expect(
             Math.max(...hair.map(topOf)),
             `${name}, chapter ${phase}, ${t.toFixed(1)} s`,
-          ).toBeLessThan(UNDER_THE_WORDS);
+          ).toBeLessThan(UNDER_THE_WORDS[name === "idle" ? "idle" : "attacks"]);
         }
   });
 

@@ -14,7 +14,7 @@ export function paintWarmth(ctx: Ctx) {
     const across = Math.abs(view.turn(p).x) / skinAt(p.y),
       off = Math.hypot(across, (p.y - FIRE.y) / FIRE.tall),
       // The rim it burned through is ragged, and different from each side.
-      under = smooth(RIM - 8, RIM - 30, p.y);
+      under = smooth(RIM - 18, RIM - 40, p.y);
     return [255, 214, 120, smooth(0.96, 0.15, off) * under * 0.85];
   });
 }

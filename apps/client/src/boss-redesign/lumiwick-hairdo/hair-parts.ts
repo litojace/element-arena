@@ -25,8 +25,8 @@ interface Lock {
  * that leaned out at the side looked like a stick.
  */
 const LOCKS: Lock[] = [
-  { x: 4, up: 38, lean: 0.08, size: 1.05, which: 0, way: 1 },
-  { x: -32, up: 42, lean: -0.42, size: 1.3, which: 1, way: 1 },
+  { x: 4, up: 32, lean: 0.08, size: 1.05, which: 0, way: 1 },
+  { x: -34, up: 37, lean: -0.46, size: 1.3, which: 1, way: 1 },
   { x: 42, up: 40, lean: 0.12, size: 1.2, which: 1, way: -1 },
 ];
 /** How much broader they are than they were drawn: licks, never sticks. */
