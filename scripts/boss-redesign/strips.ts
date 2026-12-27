@@ -2,6 +2,7 @@
 //   npx tsx scripts/boss-redesign/strips.ts <out.png> <boss> <move:turn[:phase[:ascendant|gilded]],…> [frames=8] [zoom=1] [looks=,a]
 // A move is a name from its page/*-moves.ts ("charge wind-up:90:2"); a
 // turn is in degrees: 0 the camera, 90 screen right, 180 away.
+// SHIPPED=1 draws from the pictures the game ships instead of painting now.
 import { openBlank, withPage } from "./browser";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import type { Strip, Strips } from "./page/strips";
@@ -25,6 +26,7 @@ const order: Strips = {
   cell: Math.round(250 * Number(zoom)),
   zoom: Number(zoom),
   background: "#a9bacb",
+  shipped: process.env.SHIPPED === "1",
 };
 await withPage(
   {

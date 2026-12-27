@@ -67,6 +67,8 @@ export interface InkCue extends HurtCue {
   flicker: boolean;
   /** The quality level draws the extras (High and Medium). */
   lavish?: boolean;
+  /** How fast it is on the move: 0 still, 1 its usual pace. */
+  pace?: number;
 }
 export type { InkPaw };
 /** "annoyed" and "feral", "sneer" and "hiss": only a design's temper asks for them. */
@@ -79,7 +81,15 @@ export type InkPose = ReturnType<typeof inkPose> & {
   turned?: number;
   stir?: number;
   ears?: number;
+  /** How brightly the light in his belly burns, and his walk: how much of it, and where in a step he is. */
+  belly?: number;
+  pace?: number;
+  step?: number;
 };
+/** A seated design stretches by this much for each unit another would rise. */
+const STRETCH = 0.0045;
+/** How high its feet lift in a step. */
+const STEP_UP = 9;
 
 /** The hover (rig units from the floor to the blob's axis) when idle. */
 const HOVER = 94;
@@ -472,7 +482,10 @@ export function inkPlacements(
   };
   const W = S(INK_SCALE);
   // ── the floor: the puddle (every body), the melt, and the real one's shadow in lantern light ──
-  const ps = (0.82 + 0.1 * phase) * (1 + 0.9 * P.melt) * (P.sx * 0.5 + 0.5);
+  const ps =
+    (0.82 + 0.1 * phase) *
+    (1 + (build.spread ?? 0.9) * P.melt) *
+    (P.sx * 0.5 + 0.5);
   put("puddle", "puddle", W, 0, 0, -100, {
     sx: ps / 0.85,
     sy: ps / 0.85,
@@ -508,17 +521,29 @@ export function inkPlacements(
     });
   }
   // ── the body's frame: up to its hover, leaning, mirrored for the far facings ──
-  let m = mul(T(0, -P.h * INK_SCALE), R(P.lean));
+  const tip = P.pitch * build.pitch[v] + P.brot;
+  let m = mul(
+    T(0, -(build.seated ? HOVER : P.h) * INK_SCALE),
+    R(build.seated ? 0 : P.lean),
+  );
   m = mul(m, S(INK_SCALE));
   if (F.m) m = mul(m, S(-1, 1));
-  m = mul(m, T(0, P.bdy));
-  m = mul(m, R(P.pitch * build.pitch[v] + P.brot));
+  if (build.seated)
+    m = mul(
+      mul(mul(m, T(0, build.baseY)), R(tip + P.lean)),
+      T(0, -build.baseY),
+    );
+  else m = mul(mul(m, T(0, P.bdy)), R(tip));
   const fwd = P.pitch * (1 - build.pitch[v]);
   const melt = P.melt,
     sm = Math.min(melt, 0.45);
   const baseY = build.baseY;
   const sx = P.sx * (1 + 0.5 * sm),
-    sy = P.sy * (1 - Math.abs(fwd) * 0.14) * (1 - 0.6 * sm);
+    sy =
+      P.sy *
+      (1 - Math.abs(fwd) * 0.14) *
+      (1 - 0.6 * sm) *
+      (build.seated ? 1 + (P.h - HOVER) * STRETCH : 1);
   const sq = (q: { x: number; y: number }) => ({
     x: q.x * sx,
     y: baseY + (q.y - baseY) * sy,
@@ -628,20 +653,51 @@ export function inkPlacements(
     // Not until the chapter's dark has come all the way in.
     deepened = turned < 1 ? null : build.deepened?.(v, phase);
   put("body", deepened ?? `body_${v}`, bm, 0, 0, 0, { alpha: solid });
+  // the light in its belly: a new chapter's comes in over the last one's
+  if (build.belly) {
+    const burns = (P.belly ?? 1) * solid,
+      later = turned < 1 && phase > 1;
+    if (later)
+      put("bellyWas", build.belly(v, phase - 1), bm, 0, 0, 0.0012, {
+        alpha: burns,
+      });
+    put("belly", build.belly(v, phase), bm, 0, 0, 0.0015, {
+      alpha: burns * (later ? turned : 1),
+    });
+    put("shine", "shine", W, 0, 0, -99.2, {
+      sx: ps / 0.85,
+      sy: ps / 0.85,
+      alpha: burns,
+    });
+  }
   // the loose pieces (ears): each turns on its own joint, a moment behind the body
   for (const [i, j] of build.joints.entries()) {
     const piece = j.piece(v);
     if (!piece) continue;
     const at = pt(S(sx, sy), j.at[v].x, j.at[v].y - baseY),
-      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14;
-    put(j.key, piece, m, at.x, at.y + baseY, j.behind[v] ? -0.5 : 0.003, {
-      rot:
-        j.sway * twitch -
-        j.give * (P.brot + P.pitch * build.pitch[v]) +
-        (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
-      sy: 1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0),
-      alpha: solid,
-    });
+      twitch = Math.max(0, Math.sin(P.t * 1.3 + i * 2.6) - 0.93) * 14,
+      lifted =
+        j.step === undefined
+          ? 0
+          : Math.max(0, Math.sin((P.step ?? 0) + j.step * Math.PI)) *
+            STEP_UP *
+            (P.pace ?? 0);
+    put(
+      j.key,
+      piece,
+      m,
+      at.x,
+      at.y + baseY - lifted,
+      j.behind[v] ? -0.5 : 0.003,
+      {
+        rot:
+          j.sway * twitch -
+          j.give * (P.brot + P.pitch * build.pitch[v]) +
+          (j.laid?.[v].turn ?? 0) * (P.ears ?? 0),
+        sy: 1 - (j.laid?.[v].short ?? 0) * (P.ears ?? 0),
+        alpha: solid,
+      },
+    );
   }
   const deep = deepened
     ? 0
@@ -697,6 +753,8 @@ export function inkPlacements(
     out.gem = pt(m, build.gem[v].x, build.gem[v].y + dy);
     out.mouth = pt(m, build.mouth[v].x, build.mouth[v].y + 4 + dy);
   }
+  // Seen from every side, so its glow is too.
+  if (build.castsFrom === "moon") out.gem = out.moon;
   const past = build.past?.[v];
   if (past)
     out.past = {

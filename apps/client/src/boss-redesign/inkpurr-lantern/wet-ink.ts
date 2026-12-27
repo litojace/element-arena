@@ -1,14 +1,9 @@
 // Wet ink: nearly black, violet where light skims it, glossy, and seen
 // through where a light burns inside. The farther the light has to come
 // through it, the redder and dimmer it gets: gold, ember, wine, then ink.
-import {
-  clamp,
-  rgb,
-  smooth,
-  type Rgb,
-} from "../../../apps/client/src/boss-redesign/kit/color";
-import { blend, tones } from "../../../apps/client/src/boss-redesign/kit/solid";
-import type { Vec } from "../../../apps/client/src/boss-redesign/kit/view";
+import { clamp, rgb, smooth, type Rgb } from "../kit/color";
+import { blend, tones } from "../kit/solid";
+import type { Vec } from "../kit/view";
 import type { Field } from "./field";
 import type { Hit } from "./march";
 
@@ -38,6 +33,8 @@ export interface Glow {
   core: number;
   /** 0 out, 1 burning. */
   strong: number;
+  /** How brightly it swims in the ink round it (1). */
+  swims?: number;
   /** What it shines from, seen on screen: its picture's color at a point. */
   picture?: (
     x: number,
@@ -68,17 +65,19 @@ export interface Wet {
   /** Brighter ink: a current in it. */
   lift?: number;
   gloss?: number;
+  /** Its own color, from deep shade to full light: ink, unless it is gold. */
+  tint?: (light: number) => Rgb;
 }
 export function wetInk(
   { p, n, seen, near, x, y }: Hit,
   glow: Glow | undefined,
-  { body, clear = 1, lift = 0, gloss = 1 }: Wet = {},
+  { body, clear = 1, lift = 0, gloss = 1, tint = INK }: Wet = {},
 ): Rgb {
   const lit = clamp(seen.x * LIGHT.x + seen.y * LIGHT.y + seen.z * LIGHT.z),
     edge = 1 - clamp(seen.z),
     swirl = swirls(p);
   // Its own color: mostly dark, lifting toward the light.
-  let c = INK(0.1 + 0.46 * lit ** 1.5 + swirl * 0.045 + lift);
+  let c = tint(0.1 + 0.46 * lit ** 1.5 + swirl * 0.045 + lift);
   if (glow && glow.strong > 0) {
     const dx = p.x - glow.at.x,
       dy = p.y - glow.at.y,
@@ -113,7 +112,12 @@ export function wetInk(
       c = added(
         c,
         SWIM,
-        curl * clear * glow.strong * 0.36 * Math.exp(-far / 44),
+        curl *
+          clear *
+          glow.strong *
+          (glow.swims ?? 1) *
+          0.36 *
+          Math.exp(-far / 44),
       );
       const seenIn = glow.picture?.(x, y);
       if (seenIn && seenIn[3]) {

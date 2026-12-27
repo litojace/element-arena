@@ -1,7 +1,7 @@
 // Solids as distance fields: round masses that run together as liquid does.
 // Body space as in kit/view.ts: x its left on screen's right, y up, z at us;
 // the origin is the floor under it.
-import { vec, type Vec } from "../../../apps/client/src/boss-redesign/kit/view";
+import { vec, type Vec } from "../kit/view";
 
 /** How far a point is from a solid's surface (below zero: inside). */
 export type Field = (x: number, y: number, z: number) => number;

@@ -3,6 +3,7 @@
 import Phaser from "phaser";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { actorOf } from "./actors";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { showDesign } from "./designs";
 
 export interface Strip {
@@ -21,6 +22,8 @@ export interface Strips {
   cell: number;
   zoom: number;
   background: string;
+  /** From the pictures the game ships, not painted now (faster by far). */
+  shipped: boolean;
 }
 /** Steps before each picture, so what eases into its pose has. */
 const LEAD = 14;
@@ -41,6 +44,13 @@ export async function drawStrips(o: Strips) {
     audio: { noAudio: true },
     render: { antialias: true, preserveDrawingBuffer: true },
     scene: {
+      preload(this: Phaser.Scene) {
+        if (!o.shipped) return;
+        for (const look of o.looks) {
+          showDesign(look, true);
+          queueBossPage(this, o.boss);
+        }
+      },
       create(this: Phaser.Scene) {
         scene = this;
         ready();
@@ -79,7 +89,7 @@ export async function drawStrips(o: Strips) {
       for (const { strip, look, move, at, g } of cells) {
         // From a little before the move began, so its stride is where it would be.
         if (step > LEAD + Math.round(at / STEP)) continue;
-        showDesign(look);
+        showDesign(look, o.shipped);
         const angle = Math.PI / 2 - (strip.turn * Math.PI) / 180,
           t = Math.max(0, at - step * STEP),
           gone = -(move.speed ?? 0) * step * STEP;

@@ -1,12 +1,6 @@
 // The stolen lantern: the head of one of the yard's own lamps (gold frame,
 // dark roof, a flame behind glass), as it lies in the belly.
-import {
-  inside,
-  line,
-  linear,
-  radial,
-  type Ctx,
-} from "../../../apps/client/src/boss-redesign/kit/brush";
+import { inside, line, linear, radial, type Ctx } from "../kit/brush";
 
 const poly = (points: [number, number][]) => {
   const p = new Path2D();
@@ -22,8 +16,8 @@ const flame = (h: number, w: number) => {
   p.bezierCurveTo(-w, -h * 0.34, -w * 0.2, -h * 0.5, 0, -h);
   return p;
 };
-/** Drawn about its middle, some 58 wide and 86 tall. `burns`: 0 out to 1. */
-export function paintLamp(ctx: Ctx, burns = 1) {
+/** Drawn about its middle, some 58 wide and 86 tall. `fierce`: how tall its flame stands (1: at ease). */
+export function paintLamp(ctx: Ctx, fierce = 1) {
   const glass = poly([
     [-21, -20],
     [21, -20],
@@ -33,7 +27,6 @@ export function paintLamp(ctx: Ctx, burns = 1) {
   ctx.fillStyle = "#3a1408";
   ctx.fill(glass);
   ctx.save();
-  ctx.globalAlpha = burns;
   ctx.fillStyle = radial(ctx, { x: 0, y: 6 }, 36, [
     [0, "#fffbe0"],
     [0.4, "#ffe27c"],
@@ -43,11 +36,11 @@ export function paintLamp(ctx: Ctx, burns = 1) {
   ctx.fill(glass);
   ctx.translate(0, 16);
   ctx.fillStyle = "#ff8a1e";
-  ctx.fill(flame(31, 11));
+  ctx.fill(flame(31 * fierce, 11 * Math.sqrt(fierce)));
   ctx.fillStyle = "#fffdf0";
   ctx.save();
   ctx.translate(0, 1);
-  ctx.fill(flame(20, 6.6));
+  ctx.fill(flame(20 * fierce, 6.6 * Math.sqrt(fierce)));
   ctx.restore();
   ctx.restore();
   // The cage: two bars in front, the corner posts, a band round the waist.

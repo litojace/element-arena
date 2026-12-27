@@ -1,12 +1,9 @@
 // Paints a solid on a canvas as a view shows it, pixel by pixel.
-import { canvas2d } from "../../../apps/client/src/app/canvas2d";
-import type { Ctx } from "../../../apps/client/src/boss-redesign/kit/brush";
-import type { Rgb } from "../../../apps/client/src/boss-redesign/kit/color";
-import { raysOf } from "../../../apps/client/src/boss-redesign/kit/solid";
-import type {
-  Vec,
-  View,
-} from "../../../apps/client/src/boss-redesign/kit/view";
+import { canvas2d } from "../../app/canvas2d";
+import type { Ctx } from "../kit/brush";
+import type { Paint } from "../kit/color";
+import { raysOf } from "../kit/solid";
+import type { Vec, View } from "../kit/view";
 import { outOf, type Field } from "./field";
 
 export interface Hit {
@@ -34,7 +31,7 @@ export function paintField(
   ctx: Ctx,
   field: Field,
   view: View,
-  shade: (hit: Hit) => Rgb,
+  shade: (hit: Hit) => Paint,
   { shows = () => 1, feel }: Showing = {},
 ) {
   const { a, e, f } = ctx.getTransform(),
@@ -84,7 +81,7 @@ export function paintField(
       image.data[o] = c[0];
       image.data[o + 1] = c[1];
       image.data[o + 2] = c[2];
-      image.data[o + 3] = 255 * seen;
+      image.data[o + 3] = 255 * seen * (c[3] ?? 1);
     }
   own.putImageData(image, 0, 0);
   ctx.save();

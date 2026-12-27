@@ -27,6 +27,7 @@ export interface ShippedPage {
     | "cragmuff"
     | "tidelotl"
     | "inkpurr"
+    | "inkpurr-lantern"
     | "snoozaku"
     | "prismell"
     | "lumiwick"
@@ -76,6 +77,23 @@ export const SHIPPED: ShippedPage[] = [
     boss: "gloomshade",
     design: "a",
     folder: "inkpurr",
+  },
+  {
+    page: "inkpurr-lantern",
+    boss: "gloomshade",
+    design: "lantern",
+    folder: "inkpurr-lantern",
+    // The drops, the boiling ink and the measures it shares with today's.
+    also: [
+      "boil",
+      "drops",
+      "ear",
+      "face",
+      "gilt",
+      "glow",
+      "liquid",
+      "palette",
+    ].map((file) => `boss-redesign/inkpurr/${file}.ts`),
   },
   {
     page: "snoozaku-a",
