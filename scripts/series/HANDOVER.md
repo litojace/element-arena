@@ -43,42 +43,38 @@ at and what could not be checked.
 
 ## State
 
-As of 27 Dec 2026. The picture was last changed in `c2e0d92f`. Nothing is
-being built: this waits on the script and the final takes.
+**27 Dec 2026, 2:44 PM PT: the script and the voices are approved. The film is
+being made.** The coordinator's word of that hour, in short:
 
-- Step 1 (voice test) is approved, voice style `words`. Step 2 (rough cut) is
-  `renders/ep1-step2-rough.mp4`, 2:29.1. The film in code is newer, 2:31.6,
-  and has never been rendered whole. Step 3 (the finished film) is not begun.
-- Posted nowhere. Nothing goes to main, no pull request, no game code.
-  Commit subjects end with `[skip ci]`.
+- Script: `docs/series/episode-1-final-script.md` on
+  `claude/film-voices-elevenlabs-1798404` (`4db196d0`). It replaces every
+  earlier one. Read it whole before touching a scene.
+- Voices, final: `docs/art/story-voices/film-elevenlabs/episode-1/` there, 26
+  lines and two screams, in the film's order in `order.json`. No new speech is
+  made and no credits are spent. Cut nothing at the ends. Level each line:
+  screams and shouts about -20, spoken -23, whispers -25 to -26.
+- Length about 2:40, never over 2:50. Let faces and silences breathe; a walk
+  is shortened before a joke is.
+- To look at hardest: the ear on the lid and the knock that throws Voltkit
+  out; the sandwich and the one chestnut; the door's loose latch slipping up
+  (never a turning handle); eyes in the dark, the tail alight, Voltkit upside
+  down on the beam; the ear on the lid by the fire, fur full of static; one
+  slow step, then the glide past; "Volt! Root!"; the box flying back; the two
+  running back from in front; which part of the box moves on the road, and
+  which doesn't; the second step, dusk to night on the same bend with the same
+  stump; six clean paws; the forest stopping dead; three looks of the eye,
+  about a second each.
+- End words, one at a time, each long enough to read twice: "Did you see it?",
+  "Not the eye.", "PART 2 →". Nothing else may point at anything.
+- The stamp stays smeared beyond reading, even paused. Paws are mitts, never a
+  finger. Goggles stay on the forehead. One sweat drop on Pyranda's temple.
+- The gate above holds: (1) one still a shot, checked at 3x and at 300 px,
+  then one contact sheet to the coordinator; (2) a low-resolution moving cut
+  with voices, music and sounds to them; (3) one full-size render after their
+  yes. The owner sees that one only, from them.
+- Own branch, `[skip ci]`, no game code, nothing to main, posted nowhere.
 
-**Accepted by the coordinator** since the rough cut; the owner's own word on
-each is still to come, unless the coordinator says otherwise:
-
-| What                                                        | Where           | To look at                                           |
-| ----------------------------------------------------------- | --------------- | ---------------------------------------------------- |
-| Pyranda hugs a paper bag of chestnuts                       | 0:03.6 – 0:20.4 | `ep1-bag-and-ear-clip.mp4`, first part               |
-| The door: thickness, hinges, a knob that turns              | 0:20.4 – 0:44.3 | `ep1-door-clip.mp4` (older than the knob's last fix) |
-| Voltkit on the ceiling, and the cut from there to the ember | 1:04 – 1:12.4   | `ep1-bag-and-ear-clip.mp4`, second part              |
-| Voltkit over the lid, one ear on it                         | 1:12.4 – 1:29.0 | the same                                             |
-| The box's lid and its stamp                                 | wherever it is  | any clip                                             |
-| The others come back from the right                         | 1:29.0 – 1:57.2 | `ep1-road-clip.mp4`                                  |
-
-Left as they are, on purpose: at 1:13.7 – 1:15.1 Voltkit blinks three times,
-since each look changes behind a blink; its pupils move little there, the
-head's lean carries the look.
-
-**Waits on whom:**
-
-- The owner: the edits to the script. The voices are chosen: ElevenLabs, for
-  Voltkit, Pyranda and Mossloth (this replaces number 4, chosen earlier the
-  same day). Until the script is agreed: change no word, film nothing.
-- The coordinator: has the final lines recorded once the script is agreed,
-  the owner being told the credits first, and brings the files here with the
-  script. Nobody here calls that service or uses the owner's account. Changes
-  to the script go to the coordinator first.
-- Whoever films, then: the list under "Takes", the changed scenes, and the
-  gate above from its second step.
+**Where the work is:** see "Progress" at the end of this page.
 
 ## Scenes in the film as it is now
 
@@ -137,34 +133,6 @@ edit sources while it records, or the page reloads. The stems are
 `<work>/stem-{voice,music,sounds,rain}.wav`; none are in the repo, they are
 made again by the first command.
 
-## Takes: all to be made again
-
-`episodes/ep1/takes/<line id>.wav` and `takes.json` hold today's voices
-(Kokoro, shaped by `voices/shape.py`). They stay only so that the film still
-runs. The voices, the lines with their acting tags and the **trial** takes
-(MP3) are in `docs/art/story-voices/film-elevenlabs/` on
-`claude/film-voices-elevenlabs-1798404` (`3df3d200`). Trials are for the ear:
-none goes into the film. Once the coordinator has brought the final files:
-
-1. Replace all 27 takes, the three screams included. The film mixes no old
-   voice with a new one. `takes-recipe.json`, `voices/kokoro.py` and
-   `shape.py` go.
-2. Turn the files into the WAV the film reads, and measure them for
-   `takes.json`: length, last word, `mouth`. The lips are filmed to that. The
-   measuring is in `voices/make_takes.py` (`mouth_of`, `level_of`, `evened`,
-   `end_pitch`): move it out, it has nothing to do with Kokoro.
-3. Time every line again to the final takes. In the 18 lines that have a trial
-   take, what is heard grows from 27.1 s to 33.7 s, silence at the ends left
-   out: "It says to the last door" by 1.5 s, "Is it okay?" by 1.2 s. Mossloth's
-   get shorter. So: `at` and `until` of the captions, the cuts after them, and
-   what the acting does on a word (a scene's `faces`, and the times in its
-   `x-stage.ts`). The film stays under 2:50; it is 2:31.6 now.
-4. `voices/hear_takes.py`, the recognizer, on every line. It couldn't make out
-   the old "Polite." (Mossloth).
-5. Write the new voices into `VOICES.md`: whose they are, and what the
-   service's terms ask for a published film (its plan, a credit). Not looked
-   up yet.
-
 ## Rules the code holds
 
 - A head can't be pushed sideways: its face would stay behind
@@ -177,5 +145,14 @@ none goes into the film. Once the coordinator has brought the final files:
 
 ## Open
 
-- The agreed script, then step 3.
 - Nobody here can hear: the sound is measured and read by a recognizer only.
+- What the voice service's terms ask of a published film (its plan, a credit)
+  is not looked up. The coordinator was asked on 27 Dec.
+
+## Progress
+
+- [ ] The final voices are in `episodes/ep1/takes/`, measured into `takes.json`
+- [ ] The eight scenes follow the final script
+- [ ] Gate 1: the stills
+- [ ] Gate 2: the moving cut
+- [ ] Gate 3: the one render
