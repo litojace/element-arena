@@ -187,7 +187,9 @@ whose lines would cross its face.
 A guest (below) may need a word about itself in `comic/cast/`: `keeper: true`
 for a Keeper; `face` when its face isn't at its top, or has ribbons or gills
 round it, so tails go to the face itself (a shellkin has one already,
-`cast/pet-face.ts`); `faceless: true` for a thing.
+`cast/pet-face.ts`), and `crown` with it for what it wears there (Tidelotl's
+pearl, Snoozaku's nightcap), which words keep off as off a champion's ears;
+`faceless: true` for a thing.
 
 Bubbles are placed before their page shows: the first page's as the comic
 opens, the others' one panel at a time while it is read, in slices of about

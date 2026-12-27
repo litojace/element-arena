@@ -14,7 +14,7 @@
  */
 import { noteTone } from "../octave/note-colours";
 import { bubblesLayer } from "./bubbles/panel-bubbles";
-import { faceOf, hasOwnShadow, isFaceless } from "./cast";
+import { crownOf, faceOf, hasOwnShadow, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { timed, type PictureTiming } from "./timed-picture";
@@ -150,6 +150,8 @@ function actor(a: ComicActor, index: number, cast: PanelCast, place: Backdrop) {
     figure.dataset.actor = String(index);
     const face = faceOf(a);
     if (face) figure.dataset.face = JSON.stringify(face);
+    const crown = crownOf(a);
+    if (crown) figure.dataset.crown = JSON.stringify(crown);
     if (isFaceless(a.who)) figure.dataset.faceless = "";
     // (Not the real one: a bubble's tail goes to that one first.)
     if (a.echo || a.copy) figure.dataset.echo = "";

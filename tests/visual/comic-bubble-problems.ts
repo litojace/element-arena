@@ -90,12 +90,10 @@ export function bubbleProblems(page: Page) {
       if (crown < 0) return undefined;
       const foot = Math.max(rows.findLastIndex(real), top + at.height * 0.96);
       const over = figure.dataset.over !== undefined;
-      const { face } = figure.dataset;
-      const spot = face
-        ? (JSON.parse(face) as Record<
-            "top" | "bottom" | "left" | "right",
-            number
-          >)
+      const { face, crown: worn } = figure.dataset;
+      type Spot = Record<"top" | "bottom" | "left" | "right", number>;
+      const spot: Spot = face
+        ? JSON.parse(face)
         : {
             // (A champion's chin: skins/head-shape.ts, 0.49 to 0.75 of it.)
             top: over ? 0.28 : 0,
@@ -106,22 +104,27 @@ export function bubbleProblems(page: Page) {
       const from = crown + (foot - crown) * spot.top;
       const to = crown + (foot - crown) * spot.bottom;
       const every = rows.flat();
-      const [first, last] = every.reduce(
+      const [seenFrom, seenTo] = every.reduce(
         ([low, high], x) => [Math.min(low, x), Math.max(high, x)],
         [Infinity, -Infinity],
       );
-      const wide = last - first;
-      const all = rows.flatMap((r, y) =>
-        y >= from && y <= to
-          ? r
-              .filter(
-                (x) =>
-                  x >= first + wide * spot.left &&
-                  x <= first + wide * spot.right,
-              )
-              .map((x) => ({ x, y }))
-          : [],
-      );
+      // (One cut off by the panel's side is wider than what shows of it.)
+      const start = at.left - frame.left - panel.clientLeft;
+      const first = start < 0 ? start : seenFrom,
+        last = start + at.width > width ? start + at.width : seenTo;
+      /** What of it is in a box marked on it, in shares of it. */
+      const inSpot = ({ top, bottom, left, right }: Spot) => {
+        const down = (share: number) => crown + (foot - crown) * share;
+        const across = (share: number) => first + (last - first) * share;
+        return rows.flatMap((r, y) =>
+          y >= down(top) && y <= down(bottom)
+            ? r
+                .filter((x) => x >= across(left) && x <= across(right))
+                .map((x) => ({ x, y }))
+            : [],
+        );
+      };
+      const all = inSpot(spot);
       if (!all.length) return undefined;
       // Not the lantern held up beside it.
       const across = all.map((p) => p.x).sort((a, b) => a - b);
@@ -137,8 +140,12 @@ export function bubbleProblems(page: Page) {
         points,
         // Those of it, without a spark beside it.
         solid: points.filter(bodyIn(data, width, height)),
-        // The tips of its ears, antennae or crest.
-        tips: over ? [] : points.filter((p) => p.y <= from + (to - from) * 0.2),
+        // The tips of its ears, antennae or crest, or a Keeper's crown.
+        tips: worn
+          ? inSpot(JSON.parse(worn))
+          : face || over
+            ? []
+            : points.filter((p) => p.y <= from + (to - from) * 0.2),
         // What stands over its face: a turtle's shell.
         above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
@@ -384,7 +391,9 @@ export function bubbleProblems(page: Page) {
           // (Their outline against the paper's is no more than this; ears
           // really under a bubble were at 16 to 42%.)
           if (tips > 0.05)
-            problem(`covers ${percent(tips)} of the tips of ${h.who}'s ears`);
+            problem(
+              `covers ${percent(tips)} of the tips of ${h.who}'s ears, or its crown`,
+            );
         }
         const { tails } = b;
         const crosses = (tail: SVGPathElement, h: (typeof heads)[number]) =>
