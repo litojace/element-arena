@@ -88,7 +88,14 @@ export function fold(
   { light, deep, weave }: Fabric,
   { depth = 0.7, crease = 1.3 }: { depth?: number; crease?: number } = {},
 ) {
-  const gloss = weave === "silk" ? 0.85 : weave === "hemp" ? 0.5 : 0.4;
+  const gloss =
+    weave === "silk"
+      ? 0.85
+      : weave === "velvet"
+        ? 0.8
+        : weave === "hemp"
+          ? 0.5
+          : 0.4;
   return (
     fading(k, `${name}s`, points, width, deep, depth) +
     fading(k, `${name}l`, points, width * -0.75, light, depth * gloss) +

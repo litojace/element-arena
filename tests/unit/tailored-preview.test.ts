@@ -97,29 +97,32 @@ describe("tailored costumes behind their preview switch", () => {
       expect(missing, `${dir}: named but not drawn`).toEqual([]);
     }
   });
+  /** Whole costumes with a weapon of their own there, for the paw to draw. */
+  const OWN_WEAPON = ["tidefin-hydro-frame"];
   // Tidefin draws the blade on its back to strike: the great shell and the
   // leviathan's jaws were on that layer, and swung round in its paw.
-  it.each(TAILORED.filter((s) => redesignOf(championOf(s))?.backWeapon))(
-    "leaves nothing of %s's back for the paw to take",
-    (skin) => {
-      const costume = tailoredFor(skin)!;
-      if (!costume.whole) return;
-      for (const dir of ["down", "left", "up"] as const)
-        for (const stage of [1, 2, 3]) {
-          const worn = costume.dress({
-            dir,
-            facing: dir,
-            armsDir: armsDrawnAs(championOf(skin), dir),
-            arms: "raised",
-            stage,
-            small: false,
-          });
-          expect(worn[BACK_WEAPON_LAYER], `${dir}, stage ${stage}`).toBe(
-            undefined,
-          );
-        }
-    },
-  );
+  it.each(
+    TAILORED.filter(
+      (s) => redesignOf(championOf(s))?.backWeapon && !OWN_WEAPON.includes(s),
+    ),
+  )("leaves nothing of %s's back for the paw to take", (skin) => {
+    const costume = tailoredFor(skin)!;
+    if (!costume.whole) return;
+    for (const dir of ["down", "left", "up"] as const)
+      for (const stage of [1, 2, 3]) {
+        const worn = costume.dress({
+          dir,
+          facing: dir,
+          armsDir: armsDrawnAs(championOf(skin), dir),
+          arms: "raised",
+          stage,
+          small: false,
+        });
+        expect(worn[BACK_WEAPON_LAYER], `${dir}, stage ${stage}`).toBe(
+          undefined,
+        );
+      }
+  });
   // Shadopus's shoulder flaps were on a layer the rig didn't draw: there in
   // every still picture, gone in the game.
   it.each(TAILORED)("puts all of %s on layers the rig draws", (skin) => {

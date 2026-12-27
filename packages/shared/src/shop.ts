@@ -93,7 +93,8 @@ export const FASHION_COLLECTIONS = {
   wayfarer: {
     name: "Wayfarer",
     rarity: "rare",
-    description: "Trail capes, leather satchels and enamel compass pins",
+    description:
+      "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   },
   "moonlit-tea": {
     name: "Moonlit Tea",
@@ -554,7 +555,7 @@ export const BIRTHSTONE_SKINS: ChampionSkin[] = (
 
 /**
  * Rainy Day (Rare): a raincoat for every champion and its own way of keeping
- * dry (a sou'wester, a frog hat, an umbrella, a lotus leaf, a toadstool...).
+ * dry (a sou'wester, a frog hood, an umbrella, a lily pad, a toadstool...).
  */
 export const RAINY_DAY_NAMES = {
   voltkit: "Puddle Jumper",
@@ -1001,7 +1002,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "neon-arcade",
     "Neon Arcade",
     "epic",
-    "Synthwave grid fur, magenta skills, pixel hit sparks",
+    "Neon-hemmed bomber, pink shades and a glowing joystick; pixel hit sparks",
     "arcade",
   ),
   skin(
@@ -1009,7 +1010,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "arc-unit",
     "Arc Unit",
     "epic",
-    "Gold paint over chrome, a V-fin headset, an arc-core collar and a jetpack",
+    "A courier robot: cream helmet with a bolt on top, a letterbox chest and a fresh battery on its paw",
     "cyber",
   ),
   skin(
@@ -1045,7 +1046,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "volcano-forge",
     "Volcano Forge",
     "epic",
-    "Smith's goggles and molten metal; anvil-spark hits",
+    "A glassblower's long coat and a blowpipe of glowing molten glass; spark hits",
     "festival",
   ),
   skin(
@@ -1053,7 +1054,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "reactor",
     "Reactor",
     "epic",
-    "Red plating, a chrome crest fin for its flame and a reactor core",
+    "A boiler robot: brass helmet with its own flue, fire behind the bars and a gauge to keep it chill",
     "cyber",
   ),
   skin(
@@ -1095,7 +1096,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "glacier",
     "Glacier",
     "epic",
-    "A crystal-ice body; skills turn to ice and snow",
+    "A fur-trimmed parka, a crown of ice and a glowing ice toggle; ice and snow skills",
     "winter",
   ),
   skin(
@@ -1103,7 +1104,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "hydro-frame",
     "Hydro Frame",
     "epic",
-    "Teal hull plating, a crest fin headset and magenta thrusters",
+    "A tiny submarine with legs: navy cap and headlamp, a porthole chest and a pink paddle on its back",
     "cyber",
   ),
   skin(
@@ -1145,7 +1146,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "stained-glass",
     "Stained Glass",
     "epic",
-    "Fists and robe of stained-glass panels; glass-shard hits",
+    "A glazier's robe edged in leaded panes, a little lit window; glass-shard hits",
     "arcade",
   ),
   skin(
@@ -1153,7 +1154,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "prism-mech",
     "Prism Mech",
     "epic",
-    "Periwinkle armor, a V-fin headset and a cyan prism core",
+    "A surveyor robot: silver helmet, visor up, a level on its chest and a rainbow prism on its paw",
     "cyber",
   ),
   skin(
@@ -1189,7 +1190,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "aurora",
     "Aurora",
     "epic",
-    "Wings that ripple through northern-lights colors",
+    "A night-sky shawl woven with northern lights, a glowing star and aurora wings",
     "winter",
   ),
   skin(
@@ -1197,7 +1198,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "photon",
     "Photon",
     "epic",
-    "Mint plating, twin antennae with yellow lights and a jetpack",
+    "A signal robot in a mint bell skirt, saying hi to ships with a shuttered lamp",
     "cyber",
   ),
   skin(
@@ -1233,7 +1234,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "clockwork",
     "Clockwork",
     "epic",
-    "Brass gears and a golden clock-hand Third-Eye Ray",
+    "A clockmaker's top hat and glowing pocket watch; a clock-hand Third-Eye Ray",
     "arcade",
   ),
   skin(
@@ -1241,7 +1242,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "psi-core",
     "Psi Core",
     "epic",
-    "Pink plating, sensor antennae and a cyan psi core",
+    "A thinking robot: gears turn under its glass dome, and a robot chick takes notes",
     "cyber",
   ),
   skin(
@@ -1283,7 +1284,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "geode",
     "Geode",
     "epic",
-    "Cracks of glowing amethyst; crystal pillars and quakes",
+    "A cave explorer's jacket, a shell split open on glowing amethyst; crystal pillars",
     "arcade",
   ),
   skin(
@@ -1291,7 +1292,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tank-mk2",
     "Tank Mk II",
     "epic",
-    "Olive armor plate, a radar dish for its sprout and orange lights",
+    "A tank with zero cannons: a dish that only listens, tracks round its shell and one stubborn sprout",
     "cyber",
   ),
   skin(
@@ -1339,7 +1340,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "candlelight",
     "Candlelight",
     "epic",
-    "A melting-candle hood; candle-flame Ghostfire",
+    "A robe of dripping wax in a brass dish, a flame on the hood; candle-flame Ghostfire",
     "garden",
   ),
   skin(
@@ -1347,7 +1348,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "phantom-os",
     "Phantom OS",
     "epic",
-    "Violet plating, antennae on the hood and a green core",
+    "The ghost in the machine: a screen for a face, a cape of old cables and a little screen pal",
     "cyber",
   ),
   skin(
@@ -1402,7 +1403,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tesla-coil",
     "Tesla Coil",
     "epic",
-    "Gunmetal fur with glowing circuits, teal skills and a crackling pulse",
+    "An inventor's rubber apron, goggles and a glowing copper coil; a crackling pulse",
     "arcade",
   ),
   skin(
@@ -1410,7 +1411,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tesla-frame",
     "Tesla Frame",
     "epic",
-    "Brushed steel, coil antennae and yellow tesla lights",
+    "An electrician robot: a coil on its hard cap, a socket in its chest and one very big plug",
     "cyber",
   ),
   skin(
@@ -1446,7 +1447,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "fireside-knit",
     "Fireside Knit",
     "epic",
-    "A cozy cable-knit, cocoa-gold skills and a flickering ember",
+    "A cable sweater, a bobble hat and a steaming cocoa; cocoa-gold skills",
     "winter",
   ),
   skin(
@@ -1454,7 +1455,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "afterburner",
     "Afterburner",
     "epic",
-    "Rust-orange plating, a V-fin and cyan afterburners",
+    "A rocket mechanic under its own nose cone, warming its paws on a glowing engine bell",
     "cyber",
   ),
   skin(
@@ -1490,7 +1491,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "deep-glow",
     "Deep Glow",
     "epic",
-    "An abyssal body with neon spots and magenta skills",
+    "A deep-sea dancer's gown, kelp-ribbon sleeves and a glowing pearl; magenta skills",
     "arcade",
   ),
   skin(
@@ -1498,7 +1499,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "cryo-unit",
     "Cryo Unit",
     "epic",
-    "Ice-white plating, a V-fin and pink cryo lights",
+    "A floating freezer: icicles on its helmet, a thermometer in its door and an ice pop for the road",
     "cyber",
   ),
   skin(
@@ -1540,7 +1541,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "paper-crane",
     "Paper Crane",
     "epic",
-    "Folded-paper feathers, crimson skills and a glinting crest",
+    "A coat of crisp folded paper, a little crane glowing on the brow; crimson skills",
     "festival",
   ),
   skin(
@@ -1548,7 +1549,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "sniper-drone",
     "Sniper Drone",
     "epic",
-    "Cobalt plating, a radar dish and orange thrusters",
+    "A lookout drone that only shoots the view: an amber lens on its helmet and four rotors on its back",
     "cyber",
   ),
   skin(
@@ -1584,7 +1585,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "sunflower",
     "Sunflower",
     "epic",
-    "A sunflower bloom, golden skills and a glint",
+    "A straw hat with one big glowing sunflower, a green apron and a sack of seeds",
     "garden",
   ),
   skin(
@@ -1592,7 +1593,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "solar-mech",
     "Solar Mech",
     "epic",
-    "Tan plating, a radar dish for its yuzu and a teal solar core",
+    "A sunshine farmer: a wide solar-panel hat, a teal core and a watering can for the plants",
     "cyber",
   ),
   skin(
@@ -1640,7 +1641,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "space-cadet",
     "Space Cadet",
     "epic",
-    "A starry suit with an antenna, cyan skills and a glint",
+    "A puffy space suit, a moon patch and a glowing antenna; cyan skills",
     "arcade",
   ),
   skin(
@@ -1648,7 +1649,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "warp-unit",
     "Warp Unit",
     "epic",
-    "Lilac plating, a V-fin between its ears and pink warp jets",
+    "A space traveler: a suitcase on its back and a mallet with a pink warp ring in its face",
     "cyber",
   ),
   skin(
@@ -1684,7 +1685,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "gold-rush",
     "Gold Rush",
     "epic",
-    "A miner's lamp helmet, gold-veined fur and gold skills",
+    "A crumpled felt hat, braces and a river pan of glowing nuggets; gold skills",
     "arcade",
   ),
   skin(
@@ -1692,7 +1693,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bulldozer",
     "Bulldozer",
     "epic",
-    "Brown work plating, a crest fin for its stone and lime lights",
+    "The whole bulldozer: a glass cab with a lime roof, a striped blade and treads for feet",
     "cyber",
   ),
   skin(
@@ -1734,7 +1735,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "anglerlight",
     "Anglerlight",
     "epic",
-    "A glowing lure on a stalk, abyss-teal skills and a flicker",
+    "A night fisher's oilskins, a net on the hip and a glowing lure; abyss-teal skills",
     "garden",
   ),
   skin(
@@ -1742,7 +1743,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "stealth-mk",
     "Stealth Mk",
     "epic",
-    "Indigo stealth plating, antennae and red sensor lights",
+    "A repair robot nobody hears coming: lilac cap, two feelers, a wrench and a screwdriver",
     "cyber",
   ),
   skin(
@@ -1784,7 +1785,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "golden-sap",
     "Golden Sap",
     "epic",
-    "Amber scales veined with sap, a golden stem, golden skills and a glint",
+    "A leaf cap, an amber scarf and a little pail of glowing sap; golden skills",
     "garden",
   ),
   skin(
@@ -1792,7 +1793,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "scaleroller",
     "Scale Roller",
     "epic",
-    "Plated green scales, a V-fin headset and lime thrusters",
+    "A little road roller in tin scales, waving everybody past with a paw-print paddle",
     "cyber",
   ),
   skin(
@@ -1828,7 +1829,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "bonsai-keeper",
     "Bonsai Keeper",
     "epic",
-    "A little bonsai on its head, blossom skills and a shimmer",
+    "A gardener's apron and shears, a blooming bonsai on its head; blossom skills",
     "garden",
   ),
   skin(
@@ -1836,7 +1837,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "treehugger",
     "Treehugger Mk",
     "epic",
-    "Khaki armor, a headset with ear pods and a mint core",
+    "A gardener robot: a sprout on its helmet, a trough of plants behind and a sapling under glass",
     "cyber",
   ),
   skin(

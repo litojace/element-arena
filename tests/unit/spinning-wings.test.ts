@@ -11,6 +11,7 @@ import {
 import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { drawOlder } from "./older-drawing";
 import { isRedrawn } from "./redrawn-mythicals";
 import { partsFor } from "../../apps/client/src/animation/assets";
 
@@ -30,6 +31,9 @@ const middle = (svg: string) => {
 };
 
 describe("a champion whose wings spin wears its back pieces still", () => {
+  // Its tailored costume has no pack on its tail.
+  drawOlder("voltkit-arc-unit");
+
   it("lists every champion the rig or a portrait spins", () => {
     const rig = readFileSync("apps/client/src/animation/rig.ts", "utf8");
     // The rig's spin: `wings.rotation = this.auraRingAngle` under a
@@ -77,8 +81,7 @@ describe("a champion whose wings spin wears its back pieces still", () => {
             if (SKIN_PIECE.test(layers.backpiece)) still++;
           }
       }
-    // The Void Knight's cape and sword fan, and the Prism Mech's pack, are
-    // drawn: on the still layer.
+    // The Void Knight's cape and sword fan are drawn: on the still layer.
     expect(still).toBeGreaterThan(0);
     const { layers } = creatureLayers("auralynx", "up", "normal", {
       skin: "auralynx-celestial-sage",

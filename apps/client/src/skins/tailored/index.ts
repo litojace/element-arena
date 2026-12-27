@@ -1,7 +1,9 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { ARIRANG } from "./arirang";
+import { ASTRAL_COURT } from "./astral-court";
 import { offerTailored } from "./preview";
 import { HERO_SQUAD } from "./hero-squad";
+import { RAINY_DAY } from "./rainy-day";
 import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -21,11 +23,14 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { CYBER } from "./cyber";
 import { ABYSSAL_EXPEDITION } from "./abyssal-expedition";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
+import { WAYFARER } from "./wayfarer";
 import { GRAND_PRIX } from "./grand-prix";
+import { SINGLES } from "./singles";
 import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
@@ -139,7 +144,12 @@ for (const [skin, costume] of Object.entries({
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
+  ...RAINY_DAY,
+  ...WAYFARER,
+  ...ASTRAL_COURT,
+  ...CYBER,
   ...GRAND_PRIX,
   ...HERO_SQUAD,
+  ...SINGLES,
 }))
   offerTailored(skin, costume);

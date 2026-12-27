@@ -209,6 +209,9 @@ const HALO: Record<string, string> = {
   "pyranda-grand-prix": "#7fb8ff",
 };
 
+/** Without a halo: its costume has its one light elsewhere (its tail's flame). */
+const NO_HALO = new Set(["pyranda-fireside-knit"]);
+
 /** Where a skin's own ornament sits on the temple, its glyph moves clear of it. */
 const NUDGE: Record<string, [number, number]> = {
   // Gunbam's round hair ornament covers the temple.
@@ -237,7 +240,7 @@ export function pyrandaSweat(
   return at(
     x + dx,
     y + dy,
-    (halo
+    (halo && !NO_HALO.has(skin!)
       ? dot(0, -1, 10.5, light, ' opacity=".28" stroke="none"') +
         dot(0, -1, 7.5, light, ' opacity=".3" stroke="none"')
       : "") +
