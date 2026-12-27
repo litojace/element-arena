@@ -185,6 +185,22 @@
       "drawnOn": "538db4ec3",
       "approved": "owner, 27 Dec 2026, as a draft: draw again on the final commit",
       "caption": "Your first match, in 5 swipes. 🐙\n\n2–2, last round, and you're at 29% health. Dash, grab the orb, keep swinging, go big. That's the whole plan.\n\nSave it for your first match, or send it to the friend who keeps forgetting to dash. 💜\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #howtoplay #pvp"
+    },
+    {
+      "id": "outrun",
+      "kind": "carousel",
+      "images": 5,
+      "draft": "claude/instagram-2-0-pictures, newcomer/outrun-1.jpg to -5.jpg",
+      "draftMd5": [
+        "9c3dbf02d61a8fa4317ad3d3b93ff4fe",
+        "db72860346344c6cd610a99edcd5ee51",
+        "729d67b77117e1433844dc20f1820463",
+        "491eb8d2898ad8d5796f97d86c5cce54",
+        "f47792b61e87d594e172fd0adbd03ef6"
+      ],
+      "drawnOn": "538db4ec3",
+      "approved": "owner, 27 Dec 2026, as a draft: draw again on the final commit, with the mended reeds in slides 4 and 5 and the Quillpup clear of the tail in slide 4",
+      "caption": "You can't outrun this one. 🦔💨\n\nPyranda tried everything: a free Volt Boba, a sprint through somebody else's soccer game, even hiding at the pond.\n\nPets follow you all over the Plaza, where fighters hang out between fights. Where would you hide? 👇\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #cozygames #hedgehog"
     }
   ]
 }
