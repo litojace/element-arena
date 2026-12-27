@@ -13,19 +13,19 @@ const TINY: ComicActor[] = [
     who: "glacelle",
     pose: "idle",
     facing: "up",
-    spot: { x: 12, bottom: ROW.throne, height: 25 },
+    spot: { x: 9, bottom: ROW.throne, height: 31 },
   },
   {
     who: "you",
     pose: "idle",
     facing: "up",
-    spot: { x: 22, bottom: ROW.throne, height: 24 },
+    spot: { x: 20, bottom: ROW.throne, height: 30 },
   },
   {
     who: "tidefin",
     pose: "idle",
     facing: "up",
-    spot: { x: 32, bottom: ROW.throne, height: 26 },
+    spot: { x: 34, bottom: ROW.throne, height: 32 },
   },
 ];
 

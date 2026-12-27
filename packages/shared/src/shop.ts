@@ -565,7 +565,7 @@ export const RAINY_DAY_NAMES = {
   lumoth: "Dewdrop",
   mystowl: "Storm Watcher",
   terradon: "Lily Pad",
-  duskveil: "Grey Skies",
+  duskveil: "Gray Skies",
   coilemur: "Puddle Skipper",
   pyranda: "Rubber Ducky",
   glacelle: "Mizzle",

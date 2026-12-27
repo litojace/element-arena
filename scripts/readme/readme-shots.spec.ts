@@ -11,7 +11,15 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { openLobby, openPlaza, settle } from "../../tests/visual/helpers";
+import {
+  createRoom,
+  openHub,
+  openLobby,
+  openPlayPanel,
+  openPlaza,
+  pickRoomMode,
+  settle,
+} from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { STORY_MODE_ON } from "../../apps/client/src/story/story-flag";
 import { decodePng } from "../../tests/visual/png";
@@ -22,6 +30,7 @@ import {
   middayZone,
   pets,
   phone,
+  play,
   player,
   shop,
   spire,
@@ -224,10 +233,59 @@ const languages: Scene = {
     await lobby.capture(page);
   },
 };
+/** The 2v2 pick room: Pangrove on the stage, every fighter in sight,
+ * your pet and your teammate's on your side's cards. */
+const pickRoom: Scene = {
+  name: "pick-room",
+  caption: "",
+  async capture(page) {
+    await openHub(page);
+    await phone(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__room("pvp", { mode: "teams", phase: "lobby" });
+      // A matchmade room's pick clock.
+      w.__snap.pickLeft = 30;
+    });
+    await openPlayPanel(page);
+    await pickRoomMode(page, "teams");
+    await createRoom(page);
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => (window as any).__push());
+        return page.locator(".room-screen.is-pick .pick-room").count();
+      })
+      .toBe(1);
+    await page.evaluate(() => {
+      const w = window as any;
+      const pets: Record<string, object> = {
+        me: { species: "sproutling", skin: "pet-sproutling-honeybee" },
+        p3: { species: "shellkin", skin: "pet-shellkin-fortress" },
+      };
+      for (const p of w.__snap.players) {
+        if (p.id === "me") p.name = "Blaze";
+        p.pet = pets[p.id] && { ...pets[p.id], power: true };
+      }
+      w.__push();
+    });
+    await page.locator('[data-pick-focus="pangrove"]').click();
+    await settle(page);
+    await page.waitForTimeout(1200);
+    // The clock ran while the room settled: back to its start.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.pickLeft = 30;
+      w.__push();
+    });
+    await expect(page.locator(".pr-clock-num")).toHaveText(/^(30|29)$/);
+  },
+};
+
 /** The scenes the README shows, in its order. */
 const README = [
   "lobby",
   "play-modes",
+  "pick-room",
   "roster",
   "duel",
   "teams",
@@ -244,6 +302,7 @@ const README = [
 const scenes = [
   lobby,
   playModes,
+  pickRoom,
   ...SCENES.filter((s) => s.name !== "plaza"),
   plaza,
   spire,
@@ -308,6 +367,45 @@ async function eyesOpenShot(page: Page) {
 }
 const EYES = new Set(["lobby", "party", "languages"]);
 
+/**
+ * How the README frames a shared fight scene (scripts/app-store/scenes.ts):
+ * where the fighters stand, so no name, prop or HUD covers a face, and how
+ * many ticks more it plays. `spots` are offsets from the raid's boss,
+ * `places` are points on the court, both in the order the scene adds them.
+ */
+const FRAMING: Record<
+  string,
+  { spots?: number[][]; places?: number[][]; more?: number }
+> = {
+  raid: {
+    spots: [
+      [-180, 130],
+      [180, 130],
+      [-240, -90],
+      [240, -90],
+    ],
+    // Until Lumiwick opens its eyes and pours out its fire.
+    more: 14,
+  },
+  teams: {
+    places: [
+      [640, 560],
+      [430, 540],
+      [860, 550],
+      [470, 700],
+    ],
+    more: 6,
+  },
+  ffa: {
+    places: [
+      [620, 540],
+      [810, 580],
+      [420, 440],
+      [990, 400],
+    ],
+  },
+};
+
 for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
   test(`readme ${scene.name}`, async ({ browser }) => {
     const context = await browser.newContext({
@@ -319,8 +417,13 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
     });
     try {
       const page = await context.newPage();
+      const framing = FRAMING[scene.name] ?? {};
+      await page.addInitScript(({ spots, places }) => {
+        Object.assign(window, { __spots: spots, __places: places });
+      }, framing);
       await player(page);
       await scene.capture(page);
+      if (framing.more) await play(page, framing.more);
       // Poster, the look players have.
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),

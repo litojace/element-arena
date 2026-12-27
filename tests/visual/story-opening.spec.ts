@@ -3,6 +3,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { expectNoFontFallback } from "./font-fallback";
 import { openHub, pushUntilBattle, settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { briefingReady } from "./story-stage-open";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -48,7 +49,7 @@ const readies = (page: Page) =>
   page.evaluate(() => (window as any).__readies as number);
 const ready = async (page: Page) => {
   const button = page.locator("#instructions-ready");
-  await expect(button).toBeEnabled({ timeout: 40_000 });
+  await briefingReady(page);
   await button.click();
 };
 
