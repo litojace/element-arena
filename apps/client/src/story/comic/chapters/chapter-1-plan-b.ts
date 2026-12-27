@@ -89,11 +89,11 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "wombolder",
               pose: "idle",
-              mood: "happy",
               moods: [
-                { at: 700, mood: "normal" },
-                { at: 1400, mood: "focus" },
+                { at: 700, mood: "listening" },
+                { at: 1400, mood: "worried" },
               ],
+              gazes: [{ at: 700, gaze: "up" }],
               beats: [{ at: 1950, pose: "hurt" }],
               spot: { x: 54, bottom: 17, height: 42 },
             },
@@ -102,7 +102,8 @@ export const CHAPTER_1_PLAN_B: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
-              moods: [{ at: 900, mood: "focus" }],
+              moods: [{ at: 900, mood: "worried" }],
+              gazes: [{ at: 900, gaze: "up" }],
               beats: [{ at: 1980, pose: "hurt" }],
               spot: { x: 34, bottom: 17, height: 34 },
             },
@@ -166,6 +167,8 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "you",
               pose: "idle",
+              moods: [{ at: 3400, mood: "gentle" }],
+              gazes: [{ at: 3400, gaze: "right" }],
               rise: { at: 300, ms: 340 },
               beats: [{ at: 900, pose: "blink" }],
               spot: { x: 22, bottom: 14, height: 34 },
@@ -174,7 +177,11 @@ export const CHAPTER_1_PLAN_B: Comic = {
               who: "wombolder",
               pose: "idle",
               mood: "dizzy",
-              moods: [{ at: 1000, mood: "normal" }],
+              moods: [
+                { at: 1000, mood: "normal" },
+                { at: 3200, mood: "ashamed" },
+              ],
+              gazes: [{ at: 3200, gaze: "right" }],
               noShadow: "behind a thing",
               rise: { at: 150, ms: 340 },
               has: {
@@ -243,7 +250,8 @@ export const CHAPTER_1_PLAN_B: Comic = {
             {
               who: "wombolder",
               pose: "victory",
-              mood: "happy",
+              mood: "determined",
+              gaze: "right",
               on: "the rubble",
               // Leaping, over loose rubble that would only break it up.
               noShadow: "in the air",

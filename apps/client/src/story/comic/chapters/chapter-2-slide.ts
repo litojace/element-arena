@@ -1,4 +1,5 @@
 /** Chapter 2 after its third stage (T3): panel 6, the tea-time flood. */
+import { wearing } from "./wearing";
 import { ROW } from "../backdrops/shallows-ground";
 import type { ComicActor } from "../comic-types";
 import { chapter2 } from "./chapter-2";
@@ -85,10 +86,10 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           {
             ...GLACELLE,
             facing: "right",
-            mood: "focus",
-            moods: [{ at: 2200, mood: "happy" }],
             beats: [{ at: 700, pose: "skill1" }],
             turns: [{ at: 2300, facing: "left" }],
+            mood: "determined",
+            moods: [{ at: 2200, mood: "gentle" }],
           },
         ],
         sounds: [
@@ -141,7 +142,7 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
               { at: 3650, pose: "idle" },
             ],
           },
-          GLACELLE,
+          { ...GLACELLE, mood: "gentle" },
         ],
         sounds: [
           {
@@ -232,7 +233,11 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
           ms: 2400,
         },
         props: [{ picture: "shallows-slide", spot: WAVE_AT }],
-        actors: [...IN_THE_QUEUE, PUDDLE, NOBODY_PAST],
+        actors: [
+          ...IN_THE_QUEUE,
+          PUDDLE,
+          { ...NOBODY_PAST, mood: "determined" },
+        ],
         bubbles: [
           {
             who: "glacelle",
@@ -257,7 +262,9 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
         camera: { from: AT_THE_QUEUE, to: AT_THE_QUEUE, ms: 1000 },
         props: [{ picture: "shallows-slide", spot: WAVE_AT }],
         actors: [
-          ...IN_THE_QUEUE,
+          ...wearing(IN_THE_QUEUE, {
+            you: { mood: "normal", moods: [{ at: 2700, mood: "gentle" }] },
+          }),
           {
             ...PUDDLE,
             holds: [
@@ -267,7 +274,11 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
           },
           {
             ...NOBODY_PAST,
-            moods: [{ at: 2500, mood: "normal" }],
+            mood: "determined",
+            moods: [
+              { at: 500, mood: "listening" },
+              { at: 2500, mood: "normal" },
+            ],
             beats: [{ at: 2600, pose: "blink" }],
           },
         ],
@@ -326,6 +337,7 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             pose: "idle",
             facing: "right",
             tag: true,
+            moods: [{ at: 1900, mood: "listening" }],
             turns: [{ at: 1900, facing: "left" }],
             spot: { x: 27, bottom: ROW.wreck, height: 33 },
           },

@@ -57,16 +57,17 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               tag: true,
+              moods: [
+                { at: 1150, mood: "worried" },
+                { at: 2300, mood: "listening" },
+              ],
+              gazes: [{ at: 1150, gaze: "down" }, { at: 2300 }],
               spot: { x: 33, bottom: 13, height: 30 },
               // You flinch at the sour note (the rig's hurt pose and its
               // wince), then squint at the valley.
               beats: [
                 { at: 1150, pose: "hurt" },
                 { at: 2300, pose: "blink" },
-              ],
-              moods: [
-                { at: 1150, mood: "hurt" },
-                { at: 2100, mood: "focus" },
               ],
             },
           ],
@@ -120,7 +121,6 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "you",
               pose: "idle",
-              mood: "happy",
               facing: "right",
               tag: true,
               has: { picture: "snack-bundle", x: 32, up: -4, width: 42 },
@@ -170,6 +170,7 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "basic",
               at: 0.2,
               facing: "right",
+              moods: [{ at: 1500, mood: "listening" }],
               noShadow: "cut off",
               spot: { x: 4, bottom: -30, height: 80 },
               beats: [{ at: 150, pose: "basic" }],
@@ -250,10 +251,13 @@ export const CHAPTER_1_OPENING: Comic = {
               pose: "idle",
               facing: "left",
               tag: true,
+              moods: [
+                { at: 600, mood: "surprised" },
+                { at: 1700, mood: "listening" },
+              ],
               spot: { x: 80, bottom: 13, height: 31 },
               // Knocked a step back: surprised, not hurt (big eyes).
               beats: [{ at: 600, pose: "hurt" }],
-              moods: [{ at: 600, mood: "focus" }],
             },
           ],
           sounds: [
@@ -321,6 +325,9 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "wombolder",
               pose: "idle",
+              mood: "gentle",
+              gaze: "left",
+              moods: [{ at: 2900, mood: "normal" }],
               spot: { x: 62, bottom: 14, height: 46 },
             },
             {
@@ -381,6 +388,7 @@ export const CHAPTER_1_OPENING: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "right",
+              mood: "gentle",
               noShadow: "cut off",
               spot: { x: 60, bottom: -30, height: 100 },
               beats: [{ at: 800, pose: "blink" }],

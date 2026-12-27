@@ -19,16 +19,13 @@
  * asked for, at their moments, through the game's effects bus rendered
  * offline (page-side.ts). A comic's song isn't in the clip.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { openLobby, skipTour } from "../../tests/visual/helpers";
+import { call, FPS, openAsAPhone, openStepped, step, STEP } from "./stepped";
 
-const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const PAGE_SIDE = `/@fs${ROOT}/scripts/comic-clip/page-side.ts`;
 const COMICS = (process.env.COMICS ?? "").split(",").filter(Boolean);
 const LANGS = (process.env.LANGS ?? "en").split(",");
 const [WIDTH, HEIGHT] = (process.env.SIZE ?? "844x390").split("x").map(Number);
@@ -37,8 +34,6 @@ const STRIP =
   Number(process.env.STRIP ?? 0) === 1 ? 0.2 : Number(process.env.STRIP ?? 0);
 const OUT = resolve(process.env.OUT ?? "comic-clips");
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
-const FPS = 30;
-const STEP = 1000 / FPS;
 /** Settings → Reduce motion, on. */
 const REDUCED = process.env.MOTION === "reduced";
 /** Which answer it picks, from 1. */
@@ -51,42 +46,8 @@ const REPLY_AFTER = 2 * FPS;
 /** Frames across a strip's sheet, and down it. */
 const SHEET = { across: 5, down: 6 };
 
-const call = (page: Page, name: string, arg: unknown) =>
-  page.evaluate(
-    async ({ from, name, arg }) =>
-      (await import(/* @vite-ignore */ from))[name](arg),
-    { from: PAGE_SIDE, name, arg },
-  );
-
 const ffmpeg = (...args: string[]) =>
   execFileSync(FFMPEG, ["-y", "-loglevel", "error", ...args]);
-
-/**
- * Step the page past frame `frame`. Playwright's clock takes whole
- * milliseconds and rounds up, so each step is a whole number that keeps to
- * the frames' own times: 33.3 ms at every step ran the sound 2% slow.
- */
-async function step(page: Page, frame: number) {
-  const ms = Math.round((frame + 1) * STEP) - Math.round(frame * STEP);
-  await page.clock.runFor(ms);
-  await call(page, "stepAnimations", ms);
-}
-
-/** The comic open at its first frame, on the stepped clock. */
-async function openStepped(page: Page, id: string) {
-  await call(page, "openFilmed", id);
-  const comic = page.locator(".story-comic");
-  await expect
-    .poll(
-      async () => {
-        await page.clock.runFor(STEP);
-        return comic.count();
-      },
-      { timeout: 60_000, intervals: [20] },
-    )
-    .toBe(1);
-  await page.locator(".sc-auto").evaluate((b: HTMLElement) => b.click());
-}
 
 function encodeClip(
   frames: string,
@@ -115,25 +76,13 @@ const encodeStrip = (frames: string, file: string) =>
 for (const id of COMICS)
   for (const lang of LANGS)
     test(`${id} in ${lang}`, async ({ browser }) => {
-      const phone = WIDTH < 1000;
-      const context = await browser.newContext({
-        viewport: { width: WIDTH, height: HEIGHT },
-        isMobile: phone,
-        hasTouch: phone,
-        deviceScaleFactor: STRIP ? 1 : 2,
-        reducedMotion: REDUCED ? "reduce" : "no-preference",
-      });
-      const page = await context.newPage();
-      page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
-      await skipTour(page);
-      await page.addInitScript(
-        (l) => localStorage.setItem("ea-locale", l),
+      const { context, page } = await openAsAPhone(browser, {
+        size: { width: WIDTH, height: HEIGHT },
         lang,
-      );
-      await page.clock.install();
-      await openLobby(page);
-      await page.evaluate(() => document.fonts.ready);
-      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+        scale: STRIP ? 1 : 2,
+        reduced: REDUCED,
+      });
+      page.on("pageerror", (e) => console.log(`[${id}] ${e.message}`));
       await openStepped(page, id);
 
       const from = await page.evaluate(() => performance.now());
