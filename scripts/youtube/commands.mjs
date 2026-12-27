@@ -1,0 +1,258 @@
+// What scripts/youtube/publish.mjs can do, one function per command. Each
+// takes the run's context: { fetch, env, log, plan, readFile, now, wait }.
+import { signIn } from "./api.mjs";
+import {
+  channelVideos,
+  lookalikes,
+  planChannel,
+  readVideo,
+  signedInChannel,
+  uploadOf,
+} from "./channel.mjs";
+import { listComments, replyTo } from "./comments.mjs";
+import { entryById, idTag, refusals } from "./rules.mjs";
+import { Stop, quoted } from "./safe-log.mjs";
+import { openSession, sendFile } from "./upload.mjs";
+
+const link = (video) => `https://youtu.be/${video.id}`;
+
+function planEntry(plan, id) {
+  const entry = entryById(plan, id);
+  if (!entry) throw new Stop(`plan.json has no single video ${quoted(id)}`);
+  return entry;
+}
+
+/** The entry, or a stop with every reason it may not go. */
+function allowed(ctx, id, action) {
+  const entry = planEntry(ctx.plan, id);
+  const why = refusals(entry, ctx.plan, { now: ctx.now(), action });
+  if (why.length)
+    throw new Stop(`${id}: refused\n${why.map((w) => `- ${w}`).join("\n")}`);
+  return entry;
+}
+
+const describe = (video) => {
+  const s = video.status ?? {};
+  const parts = [
+    `${video.id} ${s.privacyStatus}`,
+    s.publishAt && `public at ${s.publishAt}`,
+    `made for kids: ${s.selfDeclaredMadeForKids ?? "not said"}`,
+    `${s.uploadStatus}`,
+    s.failureReason ?? s.rejectionReason,
+    link(video),
+  ];
+  return parts.filter(Boolean).join(", ");
+};
+
+/** How the video on YouTube differs from what was asked. */
+function differences(video, asked) {
+  const s = video.status ?? {};
+  const why = [];
+  if (s.privacyStatus !== asked.privacyStatus)
+    why.push(`privacy is ${s.privacyStatus}, asked ${asked.privacyStatus}`);
+  if (s.selfDeclaredMadeForKids !== asked.madeForKids)
+    why.push(
+      `made for kids is ${s.selfDeclaredMadeForKids}, asked ${asked.madeForKids}`,
+    );
+  if ((Date.parse(s.publishAt) || 0) !== (Date.parse(asked.publishAt) || 0))
+    why.push(
+      `publish time is ${s.publishAt ?? "none"}, asked ${asked.publishAt ?? "none"}`,
+    );
+  if (["failed", "rejected", "deleted"].includes(s.uploadStatus))
+    why.push(`YouTube says the upload is ${s.uploadStatus}`);
+  return why;
+}
+
+/** Reads the video back until it is as asked; YouTube can take a moment. */
+async function confirm(ctx, api, videoId, asked) {
+  let problem;
+  for (let i = 0; i < 5; i++) {
+    if (i) await ctx.wait(3000 * i);
+    try {
+      const video = await readVideo(api, videoId);
+      const why = differences(video, asked);
+      if (!why.length) return video;
+      problem = why.join("; ");
+    } catch (e) {
+      if (!(e instanceof Stop)) throw e;
+      problem = e.message;
+    }
+  }
+  throw new Stop(
+    `VIDEO ${videoId} IS ON YOUTUBE BUT NOT AS ASKED: ${problem}. Check it in YouTube Studio now; don't upload it again`,
+  );
+}
+
+async function check(ctx) {
+  const api = await signIn(ctx);
+  const channel = await signedInChannel(api);
+  ctx.log.say(
+    `signed in to ${quoted(channel.title)}, handle ${quoted(channel.handle)}, id ${channel.id}`,
+  );
+  if (!ctx.plan.channel?.id) {
+    ctx.log.say(
+      "plan.json names no channel yet: write this id and handle there once the owner confirms it is theirs",
+    );
+    return;
+  }
+  await planChannel(api, ctx.plan);
+  ctx.log.say("it is the plan's channel");
+}
+
+async function list(ctx) {
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  const videos = await channelVideos(api, channel);
+  ctx.log.say(`${videos.length} videos on the channel`);
+  for (const entry of ctx.plan.videos) {
+    const video = uploadOf(entry, videos);
+    const why = refusals(entry, ctx.plan, { now: ctx.now(), action: "upload" });
+    ctx.log.say(
+      `${entry.id}: ${video ? describe(video) : why.length ? `draft (${why.join("; ")})` : "ready to upload"}`,
+    );
+  }
+}
+
+async function status(ctx, id) {
+  const entry = planEntry(ctx.plan, id);
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  const video = uploadOf(entry, await channelVideos(api, channel));
+  ctx.log.say(`${id}: ${video ? describe(video) : "not on the channel"}`);
+}
+
+/** Waits for the channel's list to show the video, so the next run sees it. */
+async function untilListed(ctx, api, channel, videoId) {
+  for (let i = 0; i < 8; i++) {
+    if (i) await ctx.wait(15_000);
+    try {
+      const videos = await channelVideos(api, channel);
+      if (videos.some((v) => v.id === videoId)) return;
+    } catch (e) {
+      if (!(e instanceof Stop)) throw e;
+    }
+  }
+  ctx.log.say(
+    `WARNING: the channel's list does not show ${videoId} yet. Write its videoId in plan.json before any other upload`,
+  );
+}
+
+function fileOf(ctx, entry) {
+  let bytes;
+  try {
+    bytes = ctx.readFile(entry.file);
+  } catch (e) {
+    throw new Stop(`${entry.id}: can't read ${entry.file} (${e?.code})`);
+  }
+  if (!bytes.length) throw new Stop(`${entry.id}: ${entry.file} is empty`);
+  return bytes;
+}
+
+async function upload(ctx, id) {
+  const entry = allowed(ctx, id, "upload");
+  if (entry.videoId)
+    throw new Stop(`${id}: already uploaded as ${entry.videoId} (plan.json)`);
+  const bytes = fileOf(ctx, entry);
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  const there = lookalikes(entry, await channelVideos(api, channel));
+  if (there.length)
+    throw new Stop(
+      `${id}: already on the channel (${there.map((v) => v.id).join(", ")}), not sent again`,
+    );
+  const session = await openSession({
+    ...ctx,
+    headers: api.headers,
+    size: bytes.length,
+    // Subscribers hear of a video only when it is public from the start.
+    notify: entry.privacyStatus === "public",
+    video: {
+      snippet: {
+        title: entry.title,
+        description: entry.description,
+        tags: [...entry.tags, idTag(entry)],
+        categoryId: entry.categoryId,
+      },
+      status: {
+        privacyStatus: entry.privacyStatus,
+        selfDeclaredMadeForKids: entry.madeForKids,
+        ...(entry.publishAt && { publishAt: entry.publishAt }),
+      },
+    },
+  });
+  const videoId = await sendFile({
+    ...ctx,
+    headers: api.headers,
+    session,
+    bytes,
+  });
+  ctx.log.say(`uploaded ${id} as ${videoId}: write this videoId in plan.json`);
+  const video = await confirm(ctx, api, videoId, entry);
+  ctx.log.say(`read back: ${describe(video)}`);
+  await untilListed(ctx, api, channel, videoId);
+}
+
+/** The status fields an update would reset if it left them out. */
+const KEPT = [
+  "embeddable",
+  "license",
+  "publicStatsViewable",
+  "containsSyntheticMedia",
+];
+
+async function publish(ctx, id) {
+  const entry = allowed(ctx, id, "publish");
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  const video = uploadOf(entry, await channelVideos(api, channel));
+  if (!video) throw new Stop(`${id}: not on the channel, upload it first`);
+  const { status: before } = video;
+  if (before.privacyStatus !== "private")
+    throw new Stop(`${id}: it is ${before.privacyStatus} already, not private`);
+  if (before.uploadStatus !== "processed")
+    throw new Stop(
+      `${id}: YouTube has not processed it (${before.uploadStatus})`,
+    );
+  const kept = KEPT.filter((k) => before[k] !== undefined);
+  await api.call(
+    "PUT",
+    "videos",
+    { part: "status" },
+    {
+      id: video.id,
+      status: {
+        ...Object.fromEntries(kept.map((k) => [k, before[k]])),
+        privacyStatus: "public",
+        selfDeclaredMadeForKids: entry.madeForKids,
+      },
+    },
+  );
+  const after = await confirm(ctx, api, video.id, {
+    privacyStatus: "public",
+    madeForKids: entry.madeForKids,
+  });
+  ctx.log.say(`public: ${describe(after)}`);
+}
+
+async function comments(ctx) {
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  await listComments({ api, channel, log: ctx.log, now: ctx.now() });
+}
+
+async function reply(ctx, id, text) {
+  if (!id || !text?.trim()) throw new Stop("usage: reply <comment-id> <text>");
+  const api = await signIn(ctx);
+  const channel = await planChannel(api, ctx.plan);
+  await replyTo({ api, channel, log: ctx.log, id, text });
+}
+
+export const COMMANDS = {
+  check,
+  list,
+  status,
+  upload,
+  publish,
+  comments,
+  reply,
+};

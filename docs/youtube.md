@@ -1,0 +1,98 @@
+# YouTube
+
+The game's YouTube channel, run by Claude sessions through Google's YouTube
+Data API, the way [Instagram](instagram.md) runs through Meta's. The owner's
+order (26 Dec 2026): the codes live in GitHub Secrets and are never printed
+or asked for in a chat; videos go out from a workflow started by hand on
+`main`; the privacy is always written; the first test is private; nothing
+goes out before the owner approved it and answered whether it is made for
+kids; 2.0's pictures wait for 2.0.
+
+What may be said and shown is the same as on Instagram: the rules at the top
+of [instagram.md](instagram.md), and "Reels first" there.
+
+## Run it
+
+Actions → **YouTube** → Run workflow, on `main`, or:
+
+```bash
+gh api -X POST repos/litojace/element-arena/actions/workflows/youtube.yml/dispatches \
+  -f ref=main -f 'inputs[command]=check'
+```
+
+| Command             | What it does                                                               |
+| ------------------- | -------------------------------------------------------------------------- |
+| `check`             | Signs in, names the channel, compares it with the plan. Reads only.        |
+| `list`              | The plan's videos: draft (and why), ready, or how YouTube has them.        |
+| `status <id>`       | One video as YouTube has it.                                               |
+| `upload <id>`       | Sends an approved video, once, and reads it back.                          |
+| `publish <id>`      | Makes a private video public, on an approval of its own.                   |
+| `comments`          | The last two weeks' published comments we haven't answered, without names. |
+| `reply <id> <text>` | Answers one comment on our channel, once.                                  |
+
+`check` is the only way to learn whether the three secrets are there: a
+session can't list them. The code is `scripts/youtube/` (`publish.mjs` is the
+way in, `rules.mjs` every reason to refuse); tests are in
+`tests/unit/youtube/`.
+
+## The rules
+
+**A video is an entry in `scripts/youtube/plan.json`**, changed by a pull
+request. One without the owner's answers is a draft: the script refuses it
+before any request.
+
+| Field                                        | Meaning                                                                                                  |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `file`                                       | An `.mp4` in `apps/site/social/`                                                                         |
+| `title`, `description`, `tags`, `categoryId` | YouTube's own limits are checked; `"20"` is Gaming                                                       |
+| `privacyStatus`                              | Required: `private`, `unlisted` or `public`. YouTube takes a missing one as public                       |
+| `madeForKids`                                | Required: `true` or `false`, the owner's answer for this video. Never guess it                           |
+| `approved`                                   | Required: `{ "words": "…", "at": "2027-01-02T10:00:00-08:00" }`, the owner's own words and when          |
+| `publicApproved`                             | The same shape, a second yes: for `publish`, a `publishAt`, or an upload that isn't private              |
+| `publishAt`                                  | Optional: when YouTube makes a private video public by itself                                            |
+| `test`                                       | `true` for a test: only ever private                                                                     |
+| `shows2_0`                                   | Required: whether it shows anything of 2.0. `true` waits for the plan's `release2_0`, the day 2.0 is out |
+| `videoId`                                    | YouTube's id, written here after the upload                                                              |
+
+- **Never twice.** Before it sends, `upload` reads every video on the channel
+  and refuses on the entry's mark (a tag, `tt-id-<id>`), its `videoId` or its
+  title; if the list can't be read, it refuses. After a cut it asks YouTube
+  how far the same upload got. When it says "look at the channel", run `list`
+  before anything else.
+- **Read back.** After `upload` and `publish` it reads the video from YouTube
+  and fails with "NOT AS ASKED" if the privacy, the answer about kids or the
+  time differs. Then open YouTube Studio at once.
+- **After an upload**, write its `videoId` in the plan.
+- **The logs are public.** They hold no code, token, upload address or
+  Google's error text. Comments are printed without names, e-mail addresses or
+  phone numbers. The answer typed for `reply` is public anyway.
+- **Only main.** The workflow and the script both refuse another branch.
+  Someone who can push a branch could still write another workflow: that is
+  true of every secret of the repository.
+- **Quota:** 100 uploads a day, and 10,000 units a day for the rest (a read is
+  1, a change or an answer 50).
+
+## What the owner does
+
+1. In Google Cloud Console, the project with the YouTube Data API: an OAuth
+   client, the app set to **In production**. A refresh token made while it is
+   in "Testing" ends after 7 days.
+2. Makes a refresh token for the game's channel with the scope
+   `https://www.googleapis.com/auth/youtube.force-ssl`.
+3. Saves `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
+   `YOUTUBE_REFRESH_TOKEN` in the repository's Settings → Secrets and
+   variables → Actions. Never in a chat.
+4. For each video: says yes to that film and its words, and answers whether it
+   is made for kids. A second yes makes it public.
+
+When `check` says `invalid_grant`, the refresh token has ended: steps 1 to 3
+again. To cut the access off, remove the app at
+myaccount.google.com/connections.
+
+## First time
+
+1. Run `check`. Once the owner confirms the channel it names is theirs, write
+   its id and handle in the plan's `channel`: until then only `check` works.
+2. The private test: `28-ipad-reel`, already a draft in the plan (29 seconds,
+   on Instagram since 19 Dec, no date in it). Its `test` mark keeps it private
+   for good.

@@ -1,0 +1,19 @@
+{
+  "_": "The YouTube plan (docs/youtube.md). scripts/youtube/publish.mjs uploads an entry only when the owner approved it here, in their own words, and answered whether it is made for kids. An entry without them is a draft, which the script refuses.",
+  "channel": { "id": null, "handle": null },
+  "mediaDir": "apps/site/social",
+  "release2_0": null,
+  "videos": [
+    {
+      "id": "28-ipad-reel",
+      "file": "28-ipad-reel.mp4",
+      "title": "Cute creatures. Zero chill. | TussleTails",
+      "description": "Go 1v1, duo up in 2v2 Teams, or jump into a free-for-all. Raid bosses with your crew, climb the Spire, chill in the Plaza, then hit the Wardrobe for a lowkey glow-up.\n\nFree on the App Store and in your browser: https://tussletails.com\n\n#TussleTails #indiegame #mobilegame",
+      "tags": ["TussleTails", "indie game", "mobile game", "pvp"],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "test": true,
+      "shows2_0": false
+    }
+  ]
+}
