@@ -16,3 +16,4 @@ bench-six-languages: the bench at 6fc0147404, all six languages at 667x375, vi a
 counters-ko-zh: Korean (one Chinese), 667x375: numbers kept with their counters.
 everybody-visits-six-languages: Tidelotl's order over Tidelotl, on the kit's trial 1759a75982, 667x375.
 shh-wave-starts-before-after: Shh's three waves as they appear, 667x375, the test harness: vi before (8a86041386), vi after, en after.
+wave-starts-every-chapter: one wave of each stage of waves at 667x375, the test harness, the player mid-court: c1-t3, c2-s2, c2-t3 / c3-s1, c4-s1, c4-t7 / c5-t3, c6-s1, c7-t7 / finale-t1. At claude/story-finale-wired 5bfefe409b.
