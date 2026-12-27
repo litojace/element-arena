@@ -29,6 +29,7 @@ import {
 } from "./paper";
 import { RIM, SIZE, VIEWS, fromBehind, seated } from "./shape";
 import { paintEmber, paintSmoke } from "./smoke";
+import { paintWarmth } from "./warmth";
 
 /** Page pixels per unit: the face sharpest, the soft less. */
 const QUALITY = {
@@ -40,6 +41,7 @@ const QUALITY = {
   arm: 1.15,
   face: 1.42,
   charm: 1.5,
+  soft: 0.5,
 };
 /** Every outline, through the bosses' shared pen. */
 const PEN = 2.1;
@@ -72,8 +74,8 @@ const onRim = (paint: (ctx: Ctx) => void) => (ctx: Ctx) => {
   ctx.translate(0, RIM);
   paint(ctx);
 };
-/** Its glows and dizzy stars are today's own (boss-lumiwick-paint.ts). */
-const TODAYS = ["halo", "heat", "star"];
+/** Its halo and dizzy stars are today's own (boss-lumiwick-paint.ts). */
+const TODAYS = ["halo", "star"];
 const todays = (): PieceSpec[] =>
   todaysPieces()
     .filter((p) => TODAYS.includes(p.name))
@@ -201,6 +203,12 @@ export const hairdoPieces = (): PieceSpec[] => [
     box: [-9, -9, 9, 9],
     q: QUALITY.charm,
     paint: paintEmber,
+  },
+  {
+    name: "heat",
+    box: WHOLE,
+    q: QUALITY.soft,
+    paint: onIt(paintWarmth),
   },
   shadePiece("#10192a"),
   ...todays(),
