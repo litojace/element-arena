@@ -47,6 +47,11 @@ const LESS: Record<string, number> = {
   "lumoth-sun-dynasty up hand-lamp": 0,
   // Played in front: from behind only its neck shows past the jacket.
   "auralynx-alma-mexicana up vihuela": 0.1,
+  // A hand of cards in the far wing: its body stands before their lower
+  // corners in profile, and its wing before them from behind.
+  "mystowl-alma-mexicana left cards": 0.55,
+  "mystowl-alma-mexicana right cards": 0.55,
+  "mystowl-alma-mexicana up cards": 0.4,
   // A harvest basket on the back: from the front only its rim shows.
   "mossloth-alma-mexicana down greens": 0.1,
   // Held out in front, seen past what it has on its back: a boulder, wings.
