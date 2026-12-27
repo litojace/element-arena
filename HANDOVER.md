@@ -1,4 +1,4 @@
-# Signature effects: hand-over (26 Dec 2026, 11:45 PM PT)
+# Signature effects: hand-over (27 Dec 2026, 12:10 AM PT)
 
 For whoever takes this over. The coordinator of account 2 decides what is next;
 account 1's merges, from heads named on issue #320. This session never merges.
@@ -12,9 +12,8 @@ motif once per ultimate. Nothing of ours is waiting there.
 
 ## In main
 
-#1878 (the clean-up, `48076ae91`) and #1879 (the pets, `db1941996`), merged 26 Dec about 11:35 PM PT. A small test mend
-follows them: #1925, `claude/pet-stage-clock`, FAST lane, `pet-stage-room.spec.ts` stops its clock through the
-shared `pauseClock`.
+#1878 (the clean-up, `48076ae91`), #1879 (the pets, `db1941996`) and #1925 (`f8bfd8d3c`: `pet-stage-room.spec.ts` stops
+its clock through the shared `pauseClock`), merged about midnight PT, 26 to 27 Dec. Nothing of ours is waiting there.
 
 They reach 2.0 when it takes main; three files then conflict:
 
