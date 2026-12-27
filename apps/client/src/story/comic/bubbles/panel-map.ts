@@ -12,7 +12,17 @@ import type { Point } from "./oval";
 /** The grid's squares, px. */
 const CELL = 4;
 /** How bad covering a px² is, by what is there. */
-const WEIGHT = { words: 1.4, face: 1, beside: 0.6, body: 0.3, thing: 0.12 };
+const WEIGHT = {
+  words: 1.4,
+  face: 1,
+  /** The ends of its ears or antennae. At a face's weight they pushed
+   *  bubbles out of their reading order on a full page (ch5.mirrors in
+   *  Japanese); at half of it Lumoth's were covered (ch5.court in Korean). */
+  tips: 0.75,
+  beside: 0.6,
+  body: 0.3,
+  thing: 0.12,
+};
 /**
  * A figure's head, in shares of its height from its ears' tips down: the
  * champions' chins are at 0.49 to 0.75 (skins/head-shape.ts), so all but
@@ -49,7 +59,7 @@ export interface Figure {
   /** The box its head is in, px. */
   headBox: FaceSpot;
   /** Its head to the tips of its antennae and ears, too thin to fill a
-   *  square: what another's tail keeps off, */
+   *  square: what every bubble, and another's tail, keeps off, */
   rim: readonly Point[];
   /** and the box, px, that is in. */
   rimBox: FaceSpot;
@@ -266,7 +276,7 @@ function rimOf(
   touched: Solid,
   head: FaceSpot,
   grid: Grid,
-): Pick<Figure, "rim" | "rimBox"> {
+): { squares: [number, number][]; box: FaceSpot } {
   const whole = bodyOf(touched, grid);
   // (With a face low on it, or head down, what is over that isn't its head.)
   const plain =
@@ -280,13 +290,13 @@ function rimOf(
         bottom: head.bottom,
       }
     : head;
-  const rim: Point[] = [];
+  const squares: [number, number][] = [];
   for (let y = Math.max(0, Math.floor(box.top)); y <= box.bottom; y++)
     for (let x = box.left; x <= box.right; x++) {
       const beside = y >= head.top && (x < head.left || x > head.right);
-      if (!beside && whole(x, y)) rim.push(middleOf(x, y));
+      if (!beside && whole(x, y)) squares.push([x, y]);
     }
-  return { rim, rimBox: inPx(box) };
+  return { squares, box };
 }
 
 function figureOf(
@@ -327,7 +337,6 @@ function figureOf(
   const share = (s: number) => columns[Math.floor((columns.length - 1) * s)];
   const [left, right] = [share(0.04), share(0.96)];
   const head = cells.filter(([x]) => x >= left && x <= right);
-  if (!faceless) for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
   // A face low on a figure is pointed at over the rest of it (a turtle's,
   // under its shell); any other tail stops at the figure's edge.
   const faces = new Set(head.map(([x, y]) => y * grid.across + x));
@@ -336,6 +345,11 @@ function figureOf(
     : solid;
   const headIsIn = { left, right, top: box.top, bottom: box.bottom };
   const headBox = inPx(headIsIn);
+  const rim = rimOf(canvas, painted.touched, headIsIn, grid);
+  if (!faceless) {
+    for (const [x, y] of rim.squares) grid.mark(x, y, WEIGHT.tips);
+    for (const [x, y] of head) grid.mark(x, y, WEIGHT.face);
+  }
   return {
     who: canvas.dataset.who ?? "",
     actor:
@@ -348,7 +362,8 @@ function figureOf(
     brow: middleOf(share(0.5), box.top + (box.mouth - box.top) * 0.45),
     head: head.map(([x, y]) => middleOf(x, y)),
     headBox,
-    ...rimOf(canvas, painted.touched, headIsIn, grid),
+    rim: rim.squares.map(([x, y]) => middleOf(x, y)),
+    rimBox: inPx(rim.box),
     coversIn: canvas.dataset.face ? headBox : inPx(boxRound(solid, grid)),
     covers: (p) => reached(Math.floor(p.x / CELL), Math.floor(p.y / CELL)),
   };

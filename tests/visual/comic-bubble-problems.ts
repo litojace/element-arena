@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
-import { HELD } from "./comic-bubble-over";
+
+/** Clear px, at 12 px letters, between a tail and anyone but its speaker: a
+ *  nearer one is clear on one machine and across them on the next, whose
+ *  letters are a hair wider (comic-bubble-widths.ts). */
+const TAIL_ROOM = 1.5;
 
 /**
  * What is wrong with the speech bubbles on the comic's current page, read
@@ -13,12 +17,48 @@ import { HELD } from "./comic-bubble-over";
  * (ScenePiece.keepClear: the lantern somebody hung up).
  */
 export function bubbleProblems(page: Page) {
-  return page.evaluate((held) => {
+  return page.evaluate((tailRoom) => {
     const out: string[] = [];
     type Point = { x: number; y: number };
     /** All lengths below grow with the letters: 12 px on a phone. */
     const unitOf = (words: Element) =>
       parseFloat(getComputedStyle(words).fontSize) / 12;
+
+    /** Which pixels of a picture hang together with most of it: not the sparks
+     *  that fly round a magnet, which a tail may pass. (Faint pixels hold too:
+     *  an antenna is thin.) */
+    const bodyIn = (data: Uint8ClampedArray, width: number, height: number) => {
+      const partOf = new Int32Array(width * height);
+      const sizes = [0];
+      for (let start = 0; start < partOf.length; start++) {
+        if (partOf[start] || data[start * 4 + 3] < 40) continue;
+        const part = sizes.push(0) - 1;
+        const waiting = [start];
+        partOf[start] = part;
+        for (let i = waiting.pop(); i !== undefined; i = waiting.pop()) {
+          sizes[part]++;
+          const x = i % width,
+            y = Math.floor(i / width);
+          for (
+            let v = Math.max(0, y - 1);
+            v <= Math.min(height - 1, y + 1);
+            v++
+          )
+            for (
+              let u = Math.max(0, x - 1);
+              u <= Math.min(width - 1, x + 1);
+              u++
+            ) {
+              const next = v * width + u;
+              if (partOf[next] || data[next * 4 + 3] < 40) continue;
+              partOf[next] = part;
+              waiting.push(next);
+            }
+        }
+      }
+      const enough = Math.max(...sizes) * 0.05;
+      return ({ x, y }: Point) => sizes[partOf[y * width + x]] >= enough;
+    };
 
     /** A figure's head on the panel, px by px, from its own pixels. */
     const headOf = (figure: HTMLCanvasElement, panel: HTMLElement) => {
@@ -95,6 +135,13 @@ export function bubbleProblems(page: Page) {
         actor: figure.dataset.actor,
         echo: figure.dataset.echo !== undefined,
         points,
+        // Those of it, without a spark beside it.
+        solid: points.filter(bodyIn(data, width, height)),
+        // The tips of its ears, antennae or crest.
+        tips:
+          face || over
+            ? []
+            : points.filter((p) => p.y <= from + (to - from) * 0.2),
         // What stands over its face: a turtle's shell.
         above: from - crown,
         // Its eyes and mouth are here, whatever it wears on top.
@@ -115,10 +162,13 @@ export function bubbleProblems(page: Page) {
         ),
       );
 
-    const comic = document.querySelector<HTMLElement>(".story-comic");
-    const holdsFirstTails = held.some((start) =>
-      comic?.dataset.comic?.startsWith(start),
-    );
+    /** How near a tail's edge comes to a head, px. */
+    const gapTo = (tail: SVGPathElement, { solid }: { solid: Point[] }) => {
+      let gap = Infinity;
+      for (let d = 0; d <= tail.getTotalLength(); d++)
+        gap = Math.min(gap, awayFrom(tail.getPointAtLength(d), solid));
+      return gap;
+    };
     for (const panel of document.querySelectorAll<HTMLElement>(
       ".story-comic .sc-page.is-current .sc-panel",
     )) {
@@ -331,16 +381,32 @@ export function bubbleProblems(page: Page) {
             : heads.find((h) => h.actor === from),
           ...(other ? [called(other)] : []),
         ];
+        // (Its own speaker's tail may end on theirs.)
+        for (const h of heads) {
+          const tips = speakers.includes(h) ? 0 : covers(h.tips, b.paper);
+          // (Their outline against the paper's is no more than this; ears
+          // really under a bubble were at 16 to 42%.)
+          if (tips > 0.05)
+            problem(`covers ${percent(tips)} of the tips of ${h.who}'s ears`);
+        }
         const { tails } = b;
         const crosses = (tail: SVGPathElement, h: (typeof heads)[number]) =>
           covers(h.points, (p) => tail.isPointInFill(new DOMPoint(p.x, p.y))) >
           0.005;
+        /** "across" somebody, "0.4 px from" them, or undefined: clear. */
+        const tooNear = (tail: SVGPathElement, h: (typeof heads)[number]) => {
+          if (crosses(tail, h)) return "across";
+          const gap = gapTo(tail, h);
+          return gap < tailRoom * b.unit
+            ? `${gap.toFixed(2)} px from`
+            : undefined;
+        };
         // The tail it had until its next bubble came was seen too.
-        if (holdsFirstTails)
-          for (const tail of b.handed)
-            for (const h of heads)
-              if (!speakers.includes(h) && crosses(tail, h))
-                problem(`has its first tail across ${h.who}`);
+        for (const tail of b.handed)
+          for (const h of heads) {
+            const near = speakers.includes(h) ? undefined : tooNear(tail, h);
+            if (near) problem(`has its first tail ${near} ${h.who}`);
+          }
         if (tails.length !== (last ? speakers.length : 0))
           problem(`has ${tails.length} tails`);
         for (const [t, tail] of tails.entries()) {
@@ -391,7 +457,8 @@ export function bubbleProblems(page: Page) {
               problem(
                 `points at ${h.who} (${Math.round(theirs)} px) before ${own.who} (${Math.round(near)} px), with no name`,
               );
-            if (crosses(tail, h)) problem(`has its tail across ${h.who}`);
+            const close = tooNear(tail, h);
+            if (close) problem(`has its tail ${close} ${h.who}`);
           }
           // Two in one breath stand apart: a tail points at each, under
           // both their names.
@@ -425,5 +492,5 @@ export function bubbleProblems(page: Page) {
       }
     }
     return out;
-  }, HELD);
+  }, TAIL_ROOM);
 }
