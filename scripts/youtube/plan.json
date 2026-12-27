@@ -31,6 +31,55 @@
         "at": "2026-12-26T20:33:00-08:00",
         "for": "private"
       }
+    },
+    {
+      "id": "33-pets-reel",
+      "file": "33-pets-reel.mp4",
+      "title": "Your pet copies you. Mostly. 🐾 TussleTails #shorts",
+      "description": "Five tiny moments in the Plaza: a Quillpup that can't brake, a Shellkin vs one very loud duck, a Sproutling photobomb, a dance-off that goes dizzy, and a bounce pad.\n\nPets follow your champion around the Plaza. Tap yours for a trick, or dance and it dances with you. Three kinds to meet: Sproutling, Quillpup and Shellkin.\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #indiegame #mobilegame #cozygames #gameart",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "cozy games",
+        "game pets"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-30T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      }
+    },
+    {
+      "id": "34-new-year-reel",
+      "file": "34-new-year-reel.mp4",
+      "title": "Happy New Year from the Plaza! 🎆 TussleTails #shorts",
+      "description": "Auralynx holds the sparkler, Cindrake lights the fuse, Lumoth chases the rocket, and Mystowl, Tidefin and Coilemur cheer it on. Thanks for every tussle this year, see you in the arena! 🐾\n\nFree on the App Store: https://apps.apple.com/app/id6834571864\nFree in your browser: https://play.tussletails.com\n\n#TussleTails #HappyNewYear #NewYear #indiegame #mobilegame",
+      "tags": [
+        "TussleTails",
+        "indie game",
+        "mobile game",
+        "Happy New Year",
+        "game art"
+      ],
+      "categoryId": "20",
+      "privacyStatus": "private",
+      "publishAt": "2026-12-31T17:40:00-08:00",
+      "madeForKids": false,
+      "shows2_0": false,
+      "notThese": ["EowBNClaZdo"],
+      "approved": {
+        "words": "Đăng cả YouTube luôn",
+        "at": "2026-12-27T02:05:00-08:00",
+        "for": "scheduled",
+        "question": "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày không?"
+      }
     }
   ]
 }

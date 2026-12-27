@@ -87,6 +87,23 @@ before any request.
 - **Quota:** 100 uploads a day, and 10,000 units a day for the rest (a read is
   1, a change or an answer 50).
 
+## Reels go up here the same day (owner, 27 Dec)
+
+Asked "Reel Instagram duyệt rồi thì đăng công khai luôn lên YouTube cùng ngày
+không?", the owner answered "Đăng cả YouTube luôn". So a Reel they approve for
+Instagram also goes public here that day, at the same time. It covers nothing
+else: each film still needs its own yes, one that shows 2.0 waits for 2.0, and
+replies, community posts and other films need the owner's word first.
+
+- The words come from the approved Instagram caption, with "link in bio"
+  replaced by the App Store link and `https://play.tussletails.com`, and
+  `#shorts` in the title.
+- **On time without a run at that minute:** a run can wait an hour or more for
+  a runner. So upload in the morning, private, with `publishAt` at the Reel's
+  time (`"for": "scheduled"` in the approval): YouTube makes it public by
+  itself. Read it back after the upload, and again with `status` once its time
+  has passed.
+
 ## What the owner does
 
 1. In Google Cloud Console, the project with the YouTube Data API: an OAuth
