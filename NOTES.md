@@ -432,3 +432,11 @@ front and one where it is seen from the side.
 
 The finale's pull request moves where the Echoes of `c6-s1` start (comment
 8130060998): a Normal bot wins 34% before, 33% after. Nothing for us to do.
+
+## Lumiwick's sticker, c6-hah (stickers session, 27 Dec)
+
+On main since #1666, painted the same with our `boss-*.ts` files of 1d7024413:
+nothing to repaint. If Lumiwick's drawing or pose changes after that head, no
+test on main says so: with main in the branch, run
+`npx playwright test --config scripts/sticker-paint/playwright.config.ts`, look
+at c6-hah, and commit `story/stickers/painted/` if it changed.
