@@ -187,15 +187,15 @@ export const CHAPTER_4_CAPTAIN: Comic = {
           ms: 8100,
           camera: {
             from: { x: 8, y: -8, zoom: 1.24 },
-            to: { x: 15, y: -10, zoom: 1.3 },
+            to: { x: 17, y: -12, zoom: 1.34 },
             ms: 2100,
           },
           bubbles: [
             {
               who: "astrabun",
               line: "story.ch4.dome.isThatWhat",
-              left: 16,
-              right: 58,
+              left: 18,
+              right: 56,
               top: 3,
               at: 1600,
             },
