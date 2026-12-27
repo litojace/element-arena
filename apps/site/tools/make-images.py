@@ -62,10 +62,10 @@ BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emb
 SCREENS = ["2-duel"]
 # Its picture is a duel with both ultimates going off at once (owner, 8 Dec:
 # "chụp những cảnh xài skill sống động hoành tráng"): Instagram's whole-screen
-# capture of the duels scene (scripts/instagram/battles.spec.ts, SCENE=duels),
-# frame 14, Skyline Lance's beam through Electromagnet's lightning. Without
-# it, the App Store's calmer duel.
-PHONE_DUEL = ROOT / "instagram-clips/battles/duels/014.png"
+# capture of the website's duel (scripts/instagram/battles.spec.ts, WEBSITE=1
+# SCENE=duels), frame 10, Skyline Lance aimed under Electromagnet's magnet.
+# Without it, the App Store's calmer duel.
+PHONE_DUEL = ROOT / "instagram-clips/battles/duels/010.png"
 # Then, in turn, a raid, the Plaza and a 2v2, from the README's pictures
 # (docs/readme, the same phone held sideways; scripts/readme retakes them).
 README = ROOT / "docs/readme"
@@ -137,6 +137,12 @@ def main():
     for d in sorted((PUBLIC / "assets/fighters").iterdir()):
         shutil.copyfile(d / "portrait.svg", creatures / f"{d.name}.svg")
 
+    shots()
+    icons()
+
+
+def shots() -> None:
+    """The Mobile section's phone: the duel, then the README's pictures."""
     if SHOTS.is_dir() or PHONE_DUEL.exists():
         (OUT / "shots").mkdir(parents=True, exist_ok=True)
         for name in SCREENS:
@@ -152,8 +158,6 @@ def main():
         for w in (720, 1280):
             fit_width(im, w).save(OUT / f"shots/phone-{name}-{w}.webp", "WEBP", quality=74, method=6)
 
-    icons()
-
 
 def icons() -> None:
     """The site's favicons and touch icon, from the game's own."""
@@ -166,5 +170,5 @@ def icons() -> None:
 
 if __name__ == "__main__":
     # `make-images.py gallery` remakes only the hero's paintings, `icons` only
-    # the favicons and the touch icon.
-    {"gallery": gallery, "icons": icons}.get("".join(sys.argv[1:]), main)()
+    # the favicons and the touch icon, `shots` only the phone's screens.
+    {"gallery": gallery, "icons": icons, "shots": shots}.get("".join(sys.argv[1:]), main)()
