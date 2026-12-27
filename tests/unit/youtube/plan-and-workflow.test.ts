@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { filmSeconds } from "../../../scripts/youtube/film-length.mjs";
 import { refusals } from "../../../scripts/youtube/rules.mjs";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -15,6 +16,17 @@ describe("the YouTube plan", () => {
       expect(existsSync(path.join(ROOT, plan.mediaDir, v.file)), v.id).toBe(
         true,
       );
+  });
+
+  it("can read how long each film is, as its container says", () => {
+    for (const v of plan.videos) {
+      const bytes = readFileSync(path.join(ROOT, plan.mediaDir, v.file));
+      expect(filmSeconds(bytes), v.id).toBeGreaterThan(1);
+    }
+    const reel = readFileSync(
+      path.join(ROOT, plan.mediaDir, "27-teams-reel.mp4"),
+    );
+    expect(filmSeconds(reel)).toBeCloseTo(108.567, 1);
   });
 
   it("lacks nothing but the owner's own answers", () => {

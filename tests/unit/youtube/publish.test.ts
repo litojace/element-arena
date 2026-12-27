@@ -13,12 +13,19 @@ import {
   plan,
   publicYes,
   run,
+  yesFor,
 } from "./fake-youtube";
 
 // scripts/youtube/publish.mjs (docs/youtube.md) against a stand-in YouTube.
 const onChannel = (changes: object = {}, status: object = {}) => ({
   id: "old1",
-  snippet: { title: "A film", tags: ["tt-id-film"], ...changes },
+  snippet: {
+    title: "A film",
+    tags: ["tt-id-film"],
+    publishedAt: "2027-01-01T00:00:00Z",
+    ...changes,
+  },
+  contentDetails: { duration: "PT1M48S" },
   status: {
     privacyStatus: "private",
     selfDeclaredMadeForKids: false,
@@ -72,14 +79,19 @@ describe("what is refused before a single request", () => {
       /may not have a publishAt/,
     ],
     [
-      "public on the upload's yes alone",
+      "public on a yes for private",
       { privacyStatus: "public" },
-      /publicApproved is missing/,
+      /approved is for "private"/,
     ],
     [
-      "scheduled on the upload's yes alone",
+      "unlisted on a yes for public",
+      { privacyStatus: "unlisted", ...yesFor("public") },
+      /would be unlisted/,
+    ],
+    [
+      "scheduled on a yes for private",
       { publishAt: future },
-      /publicApproved is missing/,
+      /would be scheduled/,
     ],
     [
       "a time that has passed",
@@ -175,18 +187,56 @@ describe("upload", () => {
     expect(r.out).toMatch(/NOT AS ASKED: privacy is public, asked private/);
   });
 
+  it("never sends an entry twice, even under an edited title", async () => {
+    for (const e of [entry(), entry({ test: true })]) {
+      const youtube = fakeYouTube([onChannel({ title: "Edited" })]);
+      const r = await run(["upload", "film"], youtube, { plan: plan(e) });
+      expect(r.code).toBe(1);
+      expect(r.out).toMatch(/already on the channel \(old1\)/);
+      expect(youtube.inserts()).toHaveLength(0);
+    }
+  });
+
+  const byHand = (title: string, duration?: string) => ({
+    ...onChannel({ title, tags: undefined }, { privacyStatus: "public" }),
+    contentDetails: { duration },
+  });
+
   it.each([
-    ["its mark, under another title", onChannel({ title: "Edited" })],
-    [
-      "its title, with no mark",
-      onChannel({ tags: undefined, title: "a FILM " }),
-    ],
-  ])("never sends a video already there by %s", async (_, video) => {
-    const youtube = fakeYouTube([video]);
-    const r = await run(["upload", "film"], youtube, { plan: plan(entry()) });
+    ["the same title", byHand("a FILM ", "PT1M48S")],
+    ["the same length", byHand("Mine", "PT21S")],
+    ["no length yet", byHand("Mine", "PT0S")],
+  ])("asks first about a film posted by hand: %s", async (_, video) => {
+    const refusing = fakeYouTube([video]);
+    const r = await run(["upload", "film"], refusing, { plan: plan(entry()) });
     expect(r.code).toBe(1);
-    expect(r.out).toMatch(/already on the channel \(old1\)/);
-    expect(youtube.inserts()).toHaveLength(0);
+    expect(r.out).toMatch(/may be on the channel.*Ask the lead[^]*old1/);
+    expect(refusing.inserts()).toHaveLength(0);
+
+    // Checked to be another film, or only a private test: it goes.
+    for (const e of [entry({ notThese: ["old1"] }), entry({ test: true })]) {
+      const youtube = fakeYouTube([video]);
+      const sent = await run(["upload", "film"], youtube, { plan: plan(e) });
+      expect(sent.code).toBe(0);
+      expect(youtube.inserts()).toHaveLength(1);
+      expect(sent.out.includes("NOTE")).toBe(e.test === true);
+    }
+  });
+
+  it("sends beside a film of another length", async () => {
+    const youtube = fakeYouTube([byHand("Mine", "PT23S")]);
+    const r = await run(["upload", "film"], youtube, { plan: plan(entry()) });
+    expect(r.code).toBe(0);
+  });
+
+  it.each([
+    ["public", { privacyStatus: "public" }],
+    ["scheduled", { publishAt: "2027-01-09T17:40:00-08:00" }],
+  ])("needs one yes for a %s video, when it says so", async (who, changes) => {
+    const youtube = fakeYouTube();
+    const p = plan(entry({ ...changes, ...yesFor(who) }));
+    expect((await run(["upload", "film"], youtube, { plan: p })).code).toBe(0);
+    expect(youtube.inserts()[0].body.status).toMatchObject(changes);
   });
 
   it("finds it on the list's second page", async () => {
@@ -332,7 +382,29 @@ describe("sign in", () => {
     const r = await run(["check"], youtube, { plan: p });
     expect(r.code).toBe(0);
     expect(r.out).toContain(CHANNEL);
-    expect(youtube.requests.map((q) => q.method)).toEqual(["POST", "GET"]);
+    const [signIn, ...rest] = youtube.requests;
+    expect(signIn.url.pathname).toBe("/token");
+    expect(rest.every((q) => q.method === "GET")).toBe(true);
+  });
+});
+
+describe("check's list", () => {
+  it("shows public titles, and keeps the others out of the public log", async () => {
+    const youtube = fakeYouTube([
+      onChannel({ title: "Seen by all" }, { privacyStatus: "public" }),
+      {
+        ...onChannel({ title: "Hidden" }, { privacyStatus: "unlisted" }),
+        id: "sec9",
+      },
+    ]);
+    const { out } = await run(["check"], youtube, { plan: plan(entry()) });
+    expect(out).toMatch(
+      /old1 "Seen by all", 2027-01-01T00:00:00Z, 108 s, public/,
+    );
+    expect(out).toMatch(
+      /kept out of this log\), 2027-01-01T00:00:00Z, 108 s, unlisted/,
+    );
+    expect(out).not.toMatch(/Hidden|sec9/);
   });
 });
 

@@ -1,5 +1,6 @@
 // The channel this run is signed in to, and what is on it.
 import { ApiError } from "./api.mjs";
+import { youtubeSeconds } from "./film-length.mjs";
 import { Stop, quoted } from "./safe-log.mjs";
 import { idTag } from "./rules.mjs";
 
@@ -73,7 +74,7 @@ export async function channelVideos(api, channel) {
   for (let i = 0; i < ids.length; i += 50) {
     const batch = ids.slice(i, i + 50);
     const { items } = await api.call("GET", "videos", {
-      part: "snippet,status",
+      part: "snippet,status,contentDetails",
       id: batch.join(","),
       maxResults: "50",
     });
@@ -102,14 +103,40 @@ const marked = (entry, video) =>
   video.id === entry.videoId ||
   (video.snippet?.tags ?? []).includes(idTag(entry));
 
-/** Videos that are this entry, or could be: its mark, its recorded id or its title. */
-export const lookalikes = (entry, videos) =>
-  videos.filter(
-    (v) =>
-      marked(entry, v) ||
-      v.snippet?.title?.trim().toLowerCase() ===
-        entry.title.trim().toLowerCase(),
-  );
+/** YouTube gives whole seconds, rounded its own way. */
+const LENGTH_SLACK = 1.5;
+
+/**
+ * Videos that could be this film without its mark: posted by hand under the
+ * same title, or as long as it (under any title), or with no length to
+ * compare yet. `notThese` in the plan names those checked to be others.
+ */
+export function lookalikes(entry, seconds, videos) {
+  const plain = (title) => title?.trim().toLowerCase();
+  return videos.filter((v) => {
+    if (marked(entry, v) || entry.notThese?.includes(v.id)) return false;
+    if (plain(v.snippet?.title) === plain(entry.title)) return true;
+    const length = youtubeSeconds(v.contentDetails?.duration);
+    return length === null || Math.abs(length - seconds) <= LENGTH_SLACK;
+  });
+}
+
+/**
+ * One video in a line for the public log: day, length, privacy. The title
+ * and id of one that isn't public stay out of it.
+ */
+export function oneLine(video) {
+  const { privacyStatus } = video.status ?? {};
+  const seconds = youtubeSeconds(video.contentDetails?.duration);
+  return [
+    privacyStatus === "public"
+      ? `${video.id} ${quoted(video.snippet?.title)}`
+      : "(title kept out of this log)",
+    video.snippet?.publishedAt,
+    seconds === null ? "no length yet" : `${seconds} s`,
+    privacyStatus,
+  ].join(", ");
+}
 
 /** The one video that is surely this entry's: a title alone is not enough. */
 export function uploadOf(entry, videos) {

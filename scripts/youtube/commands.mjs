@@ -4,12 +4,14 @@ import { signIn } from "./api.mjs";
 import {
   channelVideos,
   lookalikes,
+  oneLine,
   planChannel,
   readVideo,
   signedInChannel,
   uploadOf,
 } from "./channel.mjs";
 import { listComments, replyTo } from "./comments.mjs";
+import { filmSeconds } from "./film-length.mjs";
 import { entryById, idTag, refusals } from "./rules.mjs";
 import { Stop, quoted } from "./safe-log.mjs";
 import { openSession, sendFile } from "./upload.mjs";
@@ -89,14 +91,16 @@ async function check(ctx) {
   ctx.log.say(
     `signed in to ${quoted(channel.title)}, handle ${quoted(channel.handle)}, id ${channel.id}`,
   );
-  if (!ctx.plan.channel?.id) {
+  if (ctx.plan.channel?.id) {
+    await planChannel(api, ctx.plan);
+    ctx.log.say("it is the plan's channel");
+  } else
     ctx.log.say(
       "plan.json names no channel yet: write this id and handle there once the owner confirms it is theirs",
     );
-    return;
-  }
-  await planChannel(api, ctx.plan);
-  ctx.log.say("it is the plan's channel");
+  const videos = await channelVideos(api, channel);
+  ctx.log.say(`${videos.length} videos on it`);
+  for (const video of videos) ctx.log.say(`- ${oneLine(video)}`);
 }
 
 async function list(ctx) {
@@ -148,18 +152,38 @@ function fileOf(ctx, entry) {
   return bytes;
 }
 
+/**
+ * Stops if this entry went up before, or if the owner may have posted the
+ * film by hand. A private test may repeat such a film; it only says so.
+ */
+function notThereYet(ctx, entry, seconds, videos) {
+  const ours = uploadOf(entry, videos);
+  if (ours)
+    throw new Stop(
+      `${entry.id}: already on the channel (${ours.id}), not sent again`,
+    );
+  const alike = lookalikes(entry, seconds, videos);
+  if (!alike.length) return;
+  const which = alike.map((v) => `- ${oneLine(v)}`).join("\n");
+  if (!entry.test)
+    throw new Stop(
+      `${entry.id}: may be on the channel already (same title or length). Ask the lead session; if they are other films, put their ids in notThese\n${which}`,
+    );
+  ctx.log.say(
+    `NOTE: this film may be on the channel already; sent anyway, as a private test\n${which}`,
+  );
+}
+
 async function upload(ctx, id) {
   const entry = allowed(ctx, id, "upload");
   if (entry.videoId)
     throw new Stop(`${id}: already uploaded as ${entry.videoId} (plan.json)`);
   const bytes = fileOf(ctx, entry);
+  const seconds = filmSeconds(bytes);
+  if (!seconds) throw new Stop(`${id}: can't read how long ${entry.file} is`);
   const api = await signIn(ctx);
   const channel = await planChannel(api, ctx.plan);
-  const there = lookalikes(entry, await channelVideos(api, channel));
-  if (there.length)
-    throw new Stop(
-      `${id}: already on the channel (${there.map((v) => v.id).join(", ")}), not sent again`,
-    );
+  notThereYet(ctx, entry, seconds, await channelVideos(api, channel));
   const session = await openSession({
     ...ctx,
     headers: api.headers,

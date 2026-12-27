@@ -17,6 +17,7 @@ const FIELDS = new Set([
   "test",
   "shows2_0",
   "videoId",
+  "notThese",
 ]);
 
 /** An API time: a day, a time and an offset, so no machine's zone is guessed. */
@@ -97,19 +98,27 @@ function badRelease(entry, plan, now) {
   return [];
 }
 
-function badConsent(entry, now, goesPublic) {
+/** Who will see the entry once it is up; `approved.for` must say the same. */
+const audience = (entry) =>
+  entry.publishAt === undefined ? entry.privacyStatus : "scheduled";
+
+function badConsent(entry, now, action) {
   const why = [];
   if (!isApproval(entry.approved, now))
     why.push(
-      "approved is missing: the owner's own words and the time (words, at)",
+      "approved is missing: the owner's own words, the time and what they are for (words, at, for)",
+    );
+  else if (entry.approved.for !== audience(entry))
+    why.push(
+      `approved is for "${entry.approved.for}", but the video would be ${audience(entry)}: the owner's yes must name it`,
     );
   if (typeof entry.madeForKids !== "boolean")
     why.push(
       "madeForKids is missing: ask the owner whether this video is made for kids",
     );
-  if (goesPublic && !isApproval(entry.publicApproved, now))
+  if (action === "publish" && !isApproval(entry.publicApproved, now))
     why.push(
-      "publicApproved is missing: others seeing this video needs the owner's own, separate yes",
+      "publicApproved is missing: making a private video public needs the owner's own, separate yes",
     );
   return why;
 }
@@ -126,18 +135,20 @@ export function refusals(entry, plan, { now, action }) {
     why.push("id: small letters, digits and dashes");
   if (!/^[\w-][\w.-]*\.mp4$/.test(entry.file ?? ""))
     why.push("file: the name of an .mp4 in mediaDir, with no folder");
+  if (
+    entry.notThese !== undefined &&
+    !(Array.isArray(entry.notThese) && entry.notThese.every(filled))
+  )
+    why.push("notThese: a list of video ids");
   if (action === "publish" && entry.test)
     why.push("a test video is never made public");
   // Once uploaded, a scheduled time that has passed is no reason to refuse.
-  const { publishAt, ...unscheduled } = entry;
-  const scheduled = publishAt !== undefined;
-  const goesPublic =
-    action === "publish" || entry.privacyStatus !== "private" || scheduled;
+  const { publishAt: _, ...unscheduled } = entry;
   why.push(
     ...badWords(entry),
     ...badPrivacy(action === "publish" ? unscheduled : entry, now),
     ...badRelease(entry, plan, now),
-    ...badConsent(entry, now, goesPublic),
+    ...badConsent(entry, now, action),
   );
   return why;
 }
