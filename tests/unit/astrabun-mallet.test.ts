@@ -8,6 +8,10 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import "../../apps/client/src/skins/tailored/index";
+import {
+  tailoredFor,
+  tailoredSkins,
+} from "../../apps/client/src/skins/tailored/preview";
 
 /**
  * The owner chose how Astrabun's bare paw closes on its mallet (26 Dec 2026).
@@ -48,6 +52,23 @@ describe("Astrabun's paw on its mallet", () => {
 
   it.each(SLEEVED)("stays as it was in the sleeves of %s", (skin) => {
     for (const dir of DIRS) expect(arm(skin, dir), dir).not.toMatch(FIST);
+  });
+
+  it("is on every costume that leaves its arms as they are, and no other", () => {
+    for (const skin of tailoredSkins().filter((s) => s.startsWith(id))) {
+      const costume = tailoredFor(skin)!;
+      for (const dir of DIRS) {
+        const { armR } = costume.dress({
+          dir,
+          facing: dir,
+          armsDir: dir,
+          arms: "rest",
+          stage: 1,
+          small: false,
+        });
+        expect(!!costume.bareArms, `${skin} ${dir}`).toBe(!armR);
+      }
+    }
   });
 
   it("is where its casts and its grown mallet start from", () => {

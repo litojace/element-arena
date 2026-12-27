@@ -84,6 +84,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Leaves the champion its own bare arms, and the way they hold things. */
+  bareArms?: boolean;
   /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
   bareWrists?: boolean;
   /**

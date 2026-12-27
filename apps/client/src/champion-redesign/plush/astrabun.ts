@@ -287,14 +287,14 @@ export const astrabunPolished: Redesign = {
     arms,
     sleeve,
     sleeveless,
-    tailored,
+    tailoredArms,
     nearEarInFront,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       // Out of a sleeve the paw stays as each costume has it.
-      bare = arms === "rest" && !sleeve && !tailored;
+      bare = arms === "rest" && !sleeve && !tailoredArms;
     const held = {
       ...mallet(k, t),
       transform: side

@@ -46,6 +46,7 @@ const FLOWERS = [
  */
 export const ASTRABUN: TailoredCostume = {
   ownCrest: true,
+  bareArms: true,
   dress: ({ dir }) => ({
     ...trousersOf(dir, LINEN, true),
     body: { over: (k) => overalls(k, dir) },

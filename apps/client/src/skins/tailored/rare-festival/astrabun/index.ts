@@ -8,6 +8,7 @@ import { headband } from "./headband";
  */
 export const ASTRABUN: TailoredCostume = {
   ownCrest: true,
+  bareArms: true,
   dress: ({ dir }) => ({
     body: { over: (k) => apron(k, dir) },
     head: { over: (k) => headband(k, dir) },

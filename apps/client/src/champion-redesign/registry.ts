@@ -78,8 +78,8 @@ export interface RedesignContext {
   sleeve: Sleeve | null;
   /** The cloth its bare arms come out of: a jersey's. Null on the bare body. */
   sleeveless: string | null;
-  /** It wears a tailored costume, which draws its own sleeves and paws. */
-  tailored: boolean;
+  /** Its tailored costume draws its arms: their sleeves and their paws. */
+  tailoredArms: boolean;
 }
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's
