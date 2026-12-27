@@ -36,6 +36,11 @@ export interface HidingBody {
 }
 type Look = Partial<InkpurrLook>;
 
+/**
+ * How brightly a lit belly burns here, on every body alike: the player's own
+ * lantern is the brightest thing in the dark. (Only the lantern cat has one.)
+ */
+const EMBERS = 0.4;
 const CURLED: Look = {
   scale: 0.72,
   pose: {
@@ -48,6 +53,7 @@ const CURLED: Look = {
     mouth: "flat",
     lean: 0,
     tail: 0,
+    belly: EMBERS,
   },
 };
 const AWAKE: Look = {
@@ -200,6 +206,7 @@ export function hidingLooks(
           )
         : 0,
       castKind: undefined,
+      pose: { belly: EMBERS },
     };
     if (reduced && b.home) {
       last.homeAt ??= clock;
@@ -235,9 +242,13 @@ function meltingLook(last: Seen, k: number, reduced: boolean): Look {
     windup: 0,
     windKind: undefined,
     castKind: undefined,
-    pose: reduced
-      ? undefined
-      : { sx: 1 + (PUDDLE.sx - 1) * k, sy: 1 + (PUDDLE.sy - 1) * k },
+    pose: {
+      belly: EMBERS,
+      ...(!reduced && {
+        sx: 1 + (PUDDLE.sx - 1) * k,
+        sy: 1 + (PUDDLE.sy - 1) * k,
+      }),
+    },
   };
 }
 
@@ -266,6 +277,7 @@ function foundLook(b: HidingBody, { won = 0, reduced, me }: RealNow): Look {
       h: mix(h!, UP.h),
       sx: mix(sx!, UP.sx),
       sy: mix(sy!, UP.sy),
+      belly: mix(EMBERS, 1),
     },
   };
 }

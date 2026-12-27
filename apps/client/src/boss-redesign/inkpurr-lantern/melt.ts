@@ -10,7 +10,7 @@ import { paintEyes } from "./eyes";
 import { ball, flow, limb, mirrored, type Field } from "./field";
 import { paintLamp } from "./lamp";
 import { paintField } from "./march";
-import { paintMuzzle } from "./muzzle";
+import { paintMuzzle, paintWhiskers, whiskersAt } from "./muzzle";
 import { paintPool, paintShine } from "./pool";
 import { SIZE } from "./seat";
 import { wetInk } from "./wet-ink";
@@ -24,12 +24,12 @@ interface Slump {
   /** How far down his face has gone with his head. */
   face?: number;
 }
-/** Both ears, gone soft: out of the head's top and over, tips down. */
-const ears = (root: Vec, bend: Vec, tip: Vec): [Field, number][] => {
-  const ear = flow([
-    [limb(root, bend, 15, 9), 0.1],
-    [limb(bend, tip, 9, 2.4), 9],
-  ]);
+/**
+ * Both ears, laid out sideways as a cat's are when it has had enough: still
+ * straight to a sharp tip. Folded over, they were a dog's.
+ */
+const ears = (root: Vec, tip: Vec): [Field, number][] => {
+  const ear = limb(root, tip, 21, 1.6);
   return [
     [ear, 8],
     [mirrored(ear), 8],
@@ -39,14 +39,15 @@ const SLUMPS: Record<1 | 2, Slump> = {
   1: {
     body: flow([
       [ball(vec(0, 32, 0), vec(112, 40, 82)), 0.1],
-      [ball(vec(0, 58, 6), vec(88, 48, 62)), 22],
-      [ball(vec(0, 94, 10), vec(70, 42, 50)), 14],
-      ...ears(vec(44, 118, 8), vec(74, 130, 4), vec(98, 104, 4)),
+      [ball(vec(0, 50, 6), vec(92, 38, 62)), 18],
+      // His head, round as ever, sunk to his shoulders.
+      [ball(vec(0, 96, 12), vec(78, 48, 54)), 9],
+      ...ears(vec(52, 112, 4), vec(103, 150, -4)),
       [ball(vec(0, 72, 62), vec(22, 13, 11)), 14],
     ]),
     lamp: vec(0, 32, 48),
     strong: 0.55,
-    moon: { x: -128, y: -58, turn: -1.3 },
+    moon: { x: -142, y: -46, turn: -1.3 },
     face: 72,
   },
   2: {
@@ -54,7 +55,7 @@ const SLUMPS: Record<1 | 2, Slump> = {
       [ball(vec(0, 10, 0), vec(128, 26, 82)), 0.1],
       [ball(vec(2, 26, 8), vec(74, 38, 52)), 16],
       // The tips of his ears are the last to go.
-      ...ears(vec(40, 48, 6), vec(50, 62, 4), vec(56, 68, 2)),
+      ...ears(vec(40, 40, 6), vec(74, 76, 0)),
     ]),
     lamp: vec(2, 26, 34),
     strong: 0.7,
@@ -75,13 +76,21 @@ export function paintSlump(ctx: Ctx, step: 1 | 2, look: Expression = "closed") {
     ctx.translate(0, face);
     paintEyes(ctx, 0, look);
     paintMuzzle(ctx, 0, "flat");
+    for (const side of [1, -1]) {
+      const at = whiskersAt(0, side);
+      if (!at) continue;
+      ctx.save();
+      ctx.translate(at.x, at.y);
+      paintWhiskers(ctx, 0, side);
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
 /** After the raid: slumped in his pool, one sly look left. */
 export function paintBeaten(ctx: Ctx, m: Materials) {
   ctx.save();
-  ctx.scale(1.4, 1.4);
+  ctx.scale(1.6, 1.6);
   paintPool(ctx, m);
   ctx.restore();
   paintSlump(ctx, 1, "idle");
@@ -89,7 +98,7 @@ export function paintBeaten(ctx: Ctx, m: Materials) {
 /** What is left: as wide as the pool has spread by then, so it covers it. */
 export function paintLeft(ctx: Ctx, m: Materials) {
   ctx.save();
-  ctx.scale(1.72, 1.72);
+  ctx.scale(1.97, 1.97);
   paintPool(ctx, m);
   paintShine(ctx);
   ctx.restore();

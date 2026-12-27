@@ -26,3 +26,6 @@ it: `in-use.ts` still names today's.
 Neither sketch had the gem the Curse's ghosts leave from today. The working boss
 sends them off the tail's moon (`castsFrom: "moon"`), from the real one and
 every copy at the same moment, so a curse never tells them apart.
+
+`compare-1.webp` sets it beside today's, `fight-1.mp4` films both in one real
+raid, and `repaint-list.md` has everything else that shows him.

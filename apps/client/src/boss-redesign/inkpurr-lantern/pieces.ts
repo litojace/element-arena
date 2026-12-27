@@ -268,7 +268,7 @@ const plainPieces = (): PieceSpec[] => [
   })),
   ...([1, 2] as const).map((step): PieceSpec => ({
     name: `melt_${step}`,
-    box: [-150, -140, 140, 40],
+    box: [-168, -146, 140, 40],
     q: QUALITY.melt,
     outline: OUTLINE,
     paint: (c) => paintSlump(c, step),
