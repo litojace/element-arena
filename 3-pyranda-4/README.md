@@ -27,5 +27,7 @@ review only; the opening is still to come.
 In the lower third stand the foes and the warned rings, in all three moves: there the
 name covers Glacelle and the nut halves, the crystals and Voltkit, the storm's rings
 and Wombolder. At the top left it covers nobody and stands beside the one who casts.
-The same place is free in Terradon's and Sunbara's six moves. No fight was filmed
-again.
+Tried on Terradon's and
+Sunbara's six moves too (**names-terradon.jpg**, **names-sunbara.jpg**): it covers
+nobody there either, but lies on the tip of Mountain Wake's small peak and on one
+crystal in Daybreak. No fight was filmed again.
