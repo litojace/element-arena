@@ -1,0 +1,95 @@
+/**
+ * Mouths that move. The game draws one mouth a champion; a film needs a few,
+ * so each head is drawn again with another in the same place. Where the
+ * mouth is comes from the game itself: a beaten champion's head is the same
+ * head with a pout for its smile (art/mouths.ts), and the pout says where.
+ */
+import type { CharacterId } from "@arena/shared";
+import {
+  rigKey,
+  type RigAsset,
+} from "../../../apps/client/src/animation/assets";
+import type { Facing } from "../../../apps/client/src/animation/controller";
+import { OUTLINE_WEIGHT } from "../../../apps/client/src/art-outline";
+import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
+
+/** Shut, a little open, wide open, and a fright's wobbly line. */
+export const MOUTHS = ["shut", "small", "open", "eek"] as const;
+export type Mouth = (typeof MOUTHS)[number];
+const SIDES = ["down", "left", "right"] as const;
+const SVG = "data:image/svg+xml;base64,";
+/** The pout, as art/mouths.ts writes it once its line is thinned
+ *  (art-outline.ts): its ends, its middle, its ink. */
+const POUT =
+  /<path d="M(-?[\d.]+) (-?[\d.]+)Q(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)" fill="none" stroke="([^"]+)" stroke-width="1\.84" stroke-linecap="round"\/>/;
+/** How far the pout's ends are from its middle, in halves of the mouth. */
+const POUT_REACH = 0.72;
+const INSIDE = "#4a1b1f";
+const TONGUE = "#ff7d9c";
+/** Lines as thin as the champions' own. */
+const thin = (width: number) => +(width * OUTLINE_WEIGHT).toFixed(2);
+
+/** One mouth about (x, y), `half` as wide as the champion's own smile. */
+function drawMouth(
+  mouth: Mouth,
+  x: number,
+  y: number,
+  half: number,
+  ink: string,
+) {
+  const n = (v: number) => +v.toFixed(2);
+  const line = (d: string) =>
+    `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${thin(2.2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const hole = (w: number, up: number, down: number) =>
+    `<path d="M${n(x - w)} ${n(y - up * 0.4)}Q${x} ${n(y - up)} ${n(x + w)} ${n(y - up * 0.4)}Q${n(x + w * 0.95)} ${n(y + down)} ${x} ${n(y + down)}Q${n(x - w * 0.95)} ${n(y + down)} ${n(x - w)} ${n(y - up * 0.4)}Z" fill="${INSIDE}" stroke="${ink}" stroke-width="${thin(1.6)}" stroke-linejoin="round"/>` +
+    `<ellipse cx="${x}" cy="${n(y + down * 0.62)}" rx="${n(w * 0.52)}" ry="${n(down * 0.26)}" fill="${TONGUE}"/>`;
+  const w = Math.min(half, 9);
+  if (mouth === "shut")
+    return line(
+      `M${n(x - w * 0.62)} ${n(y)}Q${x} ${n(y + 2.6)} ${n(x + w * 0.62)} ${n(y)}`,
+    );
+  if (mouth === "small") return hole(w * 0.5, 2, 4.2);
+  if (mouth === "open") return hole(w * 0.74, 2.4, 7);
+  return line(
+    `M${n(x - w * 0.8)} ${n(y + 1.4)}q${n(w * 0.27)} -3 ${n(w * 0.53)} 0t${n(w * 0.53)} 0t${n(w * 0.53)} 0`,
+  );
+}
+
+const textureKey = (id: CharacterId, dir: Facing, mouth: Mouth) =>
+  `${rigKey(id, dir, "head")}~mouth-${mouth}`;
+
+/** Every mouth of a champion's head, as textures its rig can wear. */
+export function talkingHeads(id: CharacterId, own: readonly RigAsset[]) {
+  const heads: RigAsset[] = [];
+  for (const dir of SIDES) {
+    const head = own.find((a) => a.key === rigKey(id, dir, "head"));
+    // (A view the game mirrors has no head of its own: the rig lends one.)
+    if (!head) continue;
+    const box = /viewBox="([^"]+)"/.exec(atob(head.url.slice(SVG.length)))?.[1];
+    if (!box) throw new Error(`${head.key}: its drawing names no viewBox`);
+    const pouting = creatureSvgRenderer(id, dir, "beaten", null)("head", box);
+    const pout = POUT.exec(pouting);
+    if (!pout) throw new Error(`${head.key}: no pout where its mouth would be`);
+    const [left, end, x, bend] = pout.slice(1, 5).map(Number);
+    const ink = pout[7];
+    const y = end - 3.4;
+    if (Math.abs(bend + 2.6 - y) > 0.1)
+      throw new Error(`${head.key}: that line is not a pout: ${pout[0]}`);
+    const half = (x - left) / POUT_REACH;
+    for (const mouth of MOUTHS)
+      heads.push({
+        ...head,
+        key: textureKey(id, dir, mouth),
+        url:
+          SVG + btoa(pouting.replace(POUT, drawMouth(mouth, x, y, half, ink))),
+      });
+  }
+  return {
+    heads,
+    keyOf: (dir: Facing, mouth: Mouth) =>
+      heads.some((h) => h.key === textureKey(id, dir, mouth))
+        ? textureKey(id, dir, mouth)
+        : undefined,
+  };
+}
+export type TalkingHeads = ReturnType<typeof talkingHeads>;

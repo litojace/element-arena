@@ -1,0 +1,169 @@
+/**
+ * The cast on the game's own live rigs, each in a cell of one canvas: the
+ * scene then places, turns, lights and layers a cell like any picture. Time
+ * is the film's, stepped a frame at a time, so a slow machine films the same
+ * motion as a fast one.
+ */
+import Phaser from "phaser";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
+import {
+  artOrigins,
+  artWidths,
+  rigAssets,
+  rigKey,
+  type Part,
+} from "../../../apps/client/src/animation/assets";
+import {
+  ENTRANCES,
+  type MoveStage,
+} from "../../../apps/client/src/animation/champion-moves";
+import type { Facing } from "../../../apps/client/src/animation/controller";
+import { FighterRig } from "../../../apps/client/src/animation/rig";
+import {
+  loadRigTextures,
+  setRigTextureScale,
+} from "../../../apps/client/src/animation/rig-textures";
+import type { Mood } from "../../../apps/client/src/creature-design";
+import { talkingHeads, type Mouth, type TalkingHeads } from "./talking-heads";
+
+export const CELL = { width: 1000, height: 1000, ground: 860 } as const;
+/** Cell pixels per rig unit: a champion is about 85 units tall. */
+export const CELL_SCALE = 8;
+/** A film starts here on the rigs' own clock, never at 0. */
+const START_MS = 5000;
+
+/** What a figure does in one frame. */
+export interface FigurePose {
+  facing: Facing;
+  mood: Mood;
+  /** Its mouth, or its own as the game draws it. */
+  mouth: Mouth | "own";
+  /** Its body, on the rig's own stage: called once a frame. */
+  act: (stage: MoveStage) => void;
+}
+
+const ANGLE: Record<Facing, number> = {
+  down: Math.PI / 2,
+  up: -Math.PI / 2,
+  left: Math.PI,
+  right: 0,
+};
+/** The same luck in every take, so a part filmed again matches the rest. */
+function seedRandom(seed = 1) {
+  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
+
+export async function createFigures(cast: readonly CharacterId[]) {
+  const rigs = new Map<CharacterId, FighterRig>();
+  const mouths = new Map<CharacterId, TalkingHeads>();
+  const poses = new Map<CharacterId, FigurePose>();
+  let ready!: () => void;
+  const loaded = new Promise<void>((resolve) => (ready = resolve));
+  class Cells extends Phaser.Scene {
+    preload() {
+      // Art units are half a rig unit on the rig, so this is one to one.
+      setRigTextureScale(this, CELL_SCALE / 2);
+      for (const id of cast) {
+        const own = rigAssets(id, null);
+        const talking = talkingHeads(id, own);
+        mouths.set(id, talking);
+        for (const head of talking.heads) {
+          artWidths.set(head.key, head.width);
+          artOrigins.set(head.key, [head.originX, head.originY]);
+        }
+        loadRigTextures(this, [...own, ...talking.heads]);
+      }
+    }
+    create() {
+      seedRandom();
+      this.time.now = START_MS;
+      for (const id of cast) {
+        const rig = new FighterRig(this, id, rigAssets(id, null));
+        rig.root.setScale(CELL_SCALE);
+        rigs.set(id, rig);
+        // The rig plays its "wave" from this table: here, whatever the film
+        // asks of it this frame.
+        ENTRANCES[id] = (stage) => poses.get(id)?.act(stage);
+      }
+      ready();
+    }
+  }
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    width: CELL.width * cast.length,
+    height: CELL.height,
+    transparent: true,
+    scene: [Cells],
+    banner: false,
+    audio: { noAudio: true },
+  });
+  await loaded;
+  game.loop.sleep();
+  seedRandom();
+
+  const imagesOf = (id: CharacterId) =>
+    (
+      rigs.get(id)! as unknown as {
+        images: Map<Part, Phaser.GameObjects.Image>;
+      }
+    ).images;
+  const textures = () => game.textures;
+  let shown = 0;
+  return {
+    canvas: game.canvas,
+    /** Where a figure's cell is on the canvas. */
+    cellOf: (id: CharacterId) => ({
+      x: cast.indexOf(id) * CELL.width,
+      y: 0,
+      ...CELL,
+    }),
+    /** Pose the whole cast at `t` seconds and draw it. */
+    draw(t: number, at: (id: CharacterId) => FigurePose) {
+      const now = START_MS + t * 1000;
+      cast.forEach((id, i) => {
+        const pose = at(id);
+        poses.set(id, pose);
+        const rig = rigs.get(id)!;
+        rig.root.setScale(CELL_SCALE);
+        rig.render(
+          {
+            hp: CHARACTERS[id].health,
+            speed: 0,
+            angle: ANGLE[pose.facing],
+            dash: false,
+            jump: false,
+            greet: true,
+            mood: pose.mood,
+            noEffects: false,
+          },
+          CELL.width * (i + 0.5),
+          CELL.ground - WORLD_ART.fighterFeet * CELL_SCALE,
+          now,
+        );
+        if (pose.facing === "up") return;
+        const head =
+          pose.mouth === "own"
+            ? rigKey(id, pose.facing, "head")
+            : mouths.get(id)!.keyOf(pose.facing, pose.mouth);
+        if (head && textures().exists(head))
+          imagesOf(id).get("head")!.setTexture(head);
+      });
+      game.step(now, Math.max(0, now - shown));
+      shown = now;
+    },
+    /** Draw again what stands, with only these parts: the eyes in the dark. */
+    drawOnly(parts: readonly Part[]) {
+      const hidden: Phaser.GameObjects.Image[] = [];
+      for (const id of cast)
+        for (const [part, image] of imagesOf(id))
+          if (!parts.includes(part) && image.visible) {
+            image.setVisible(false);
+            hidden.push(image);
+          }
+      game.step(shown, 0);
+      for (const image of hidden) image.setVisible(true);
+    },
+  };
+}
+export type Figures = Awaited<ReturnType<typeof createFigures>>;
