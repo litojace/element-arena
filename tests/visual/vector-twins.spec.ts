@@ -272,6 +272,82 @@ test("exposed cores show the ring; a downed twin sinks and fades; beaten, both s
   expect(errors).toEqual([]);
 });
 
+/** The bell of one twin, frame by frame (30 a second) from `clock` on. */
+async function bellOver(
+  page: Page,
+  twin: 0 | 1,
+  o: { clock: number; frames: number; setup?: string; reduced?: boolean },
+) {
+  const seen: { y: number; alpha: number }[] = [];
+  for (let n = 0; n < o.frames; n++) {
+    await draw(page, {
+      clock: o.clock + n / 30,
+      reduced: o.reduced,
+      setup: n ? undefined : o.setup,
+    });
+    const { y, alpha } = (await rigs(page)).twins[twin].parts[BELL];
+    seen.push({ y, alpha });
+  }
+  return seen;
+}
+/** The most one frame changes. */
+const biggest = (values: number[]) =>
+  Math.max(...values.slice(1).map((v, i) => Math.abs(v - values[i])));
+
+for (const [name, twin] of [
+  ["Fizz", 0],
+  ["Crackle", 1],
+] as const)
+  test(`${name} gets up again over several frames, and can fall in the middle of it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 2000 });
+    const errors = await openBossReview(page, []);
+    const falls = `twins[${twin}].hp = 0; row.state.raid.twins[${twin}].fallenAt = row.state.time`,
+      revived = `twins[${twin}].hp = 500; row.state.raid.twins[${twin}].fallenAt = undefined`;
+    await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2] });
+    const down = await bellOver(page, twin, {
+      clock: 1,
+      frames: 30,
+      setup: falls,
+    });
+    const rise = [
+      down.at(-1)!,
+      ...(await bellOver(page, twin, { clock: 2, frames: 18, setup: revived })),
+    ];
+    // Down to up is 40 rig units and half its opacity: never in one frame.
+    expect(rise[0].y - rise.at(-1)!.y).toBeGreaterThan(25);
+    expect(biggest(rise.map((b) => b.y))).toBeLessThan(12);
+    expect(biggest(rise.map((b) => b.alpha))).toBeLessThan(0.2);
+    // It can be hit from the start: whole by 0.2 s.
+    expect(rise[8].alpha).toBe(1);
+
+    await bellOver(page, twin, { clock: 3, frames: 30, setup: falls });
+    const half = await bellOver(page, twin, {
+      clock: 4,
+      frames: 6,
+      setup: revived,
+    });
+    const again = [
+      half.at(-1)!,
+      ...(await bellOver(page, twin, { clock: 4.2, frames: 30, setup: falls })),
+    ];
+    expect(biggest(again.map((b) => b.y))).toBeLessThan(12);
+    expect(biggest(again.map((b) => b.alpha))).toBeLessThan(0.2);
+    expect(again.at(-1)!.alpha).toBeLessThan(0.6);
+
+    // Reduce motion: it fades back in, and rides up no part of the way.
+    const calm = await bellOver(page, twin, {
+      clock: 5.2,
+      frames: 18,
+      setup: revived,
+      reduced: true,
+    });
+    expect(biggest(calm.map((b) => b.alpha))).toBeLessThan(0.3);
+    expect(new Set(calm.map((b) => Math.round(b.y))).size).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
 test("phases keep one atlas for both twins; reduced motion holds them still", async ({
   page,
 }) => {
