@@ -31,7 +31,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Next, from the collecting branch |
 | Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Next, from the collecting branch |
 | Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | In part          | Again, in the final Stormcrown   |
-| README, `docs/readme`                                        | 10 (the other 5: account 2)   | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Next, from the collecting branch |
+| README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Next, from the collecting branch |
 | Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                     |
 | App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings             |
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                   |
@@ -143,9 +143,8 @@ fills its circle") fails on the old ones.
   a boss with nothing to aim at looks at the middle and showed its back
   (`BOSS_SPOTS`). Inkpurr's picture is the climbers' ultimates for the same
   reason.
-- **The website's phone:** its duel and Plaza are taken again
-  (`make-images.py shots`); its raid and 2v2 wait for account 2's README
-  fights.
+- **The website's phone:** taken again (`make-images.py shots`), its raid, Plaza and
+  2v2 from the README's new pictures.
 
 Follow by themselves once the paintings are replaced:
 
@@ -166,10 +165,11 @@ Listed only; not touched here.
 | App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)              | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
 | Story comics, Keeper paintings and painted props: `src/story`, and `keeper-art/painted` (7, on `claude/story-finale`) | The story's sessions (`scripts/keeper-paint`, `scripts/story-paint`)                                              |
 
-README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) are
-taken again for 2.0 by account 2's ultimates session (24 December). The other 10
-are ours. The website's phone copies `raid` and `teams`, so it is made after
-theirs are merged.
+README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) were
+planned for account 2's ultimates session (24 December), which never started
+them; they are taken here with the other 10 (27 December). `pick-room` had no
+scene of its own and has one now. The website's phone copies `raid`, `plaza`
+and `teams`, so it is made after them.
 
 ## Left as they are: history
 
@@ -209,7 +209,7 @@ stage's whole width (`WIDE`, `scripts/site-clips/skin-clips.ts`);
 
 1. Website: creatures, skins and their loops; avatars; the app icons
    ([icon A](#the-app-icon-a)): done.
-2. README, then the website's phone, dens, raids and modes.
+2. README, then the website's phone, dens, raids and modes: done.
 3. The paintings the owner makes, as they come. `teams-hon-viet` is not in 2.0.
 
 ## The app icon: A
