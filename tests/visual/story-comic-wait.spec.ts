@@ -30,17 +30,18 @@ const SCENES = new Set(
 );
 
 /** A comic's own picture, by its address (a trail's sky borrows the comics'
- *  clouds and birds). */
-const pictureOf = (url: string) => {
-  const name = /\/scenery\/painted\/([^/?]+)\.webp/.exec(url)?.[1];
-  return name && !/clouds|birds/.test(name) ? name : undefined;
+ *  clouds and birds; with a query it is the dev server's module that only
+ *  says where the picture is). */
+const pictureOf = ({ pathname, search }: URL) => {
+  const name = /\/scenery\/painted\/([^/]+)\.webp$/.exec(pathname)?.[1];
+  return name && !search && !/clouds|birds/.test(name) ? name : undefined;
 };
 /** The comics' pictures come only once what it returns is called. */
 async function holdPictures(page: Page) {
   let go!: () => void;
   const gate = new Promise<void>((resolve) => (go = resolve));
   await page.route(
-    (url) => !!pictureOf(url.pathname),
+    (url) => !!pictureOf(url),
     async (route) => {
       await gate;
       await route.continue().catch(() => undefined);
@@ -64,7 +65,7 @@ test("the next comic's pictures are in before its trail is opened", async ({
 }) => {
   const asked = new Set<string>();
   page.on("requestfinished", (r) => {
-    const name = pictureOf(r.url());
+    const name = pictureOf(new URL(r.url()));
     if (name) asked.add(name);
   });
   await comicsRead(page, [FIRST.id]);
@@ -73,6 +74,8 @@ test("the next comic's pictures are in before its trail is opened", async ({
     .poll(() => asked.size, { timeout: 45_000 })
     .toBeGreaterThanOrEqual(SCENES.size);
   await expect(comic(page)).toHaveCount(0);
+  // Its own, not everybody's.
+  expect(asked.size).toBeLessThan(3 * SCENES.size);
 });
 
 /** A map whose comic's pictures wait for the call it returns. */
