@@ -16,7 +16,7 @@ import { EYES_BOX, MOUTH_BOX } from "./pieces";
 const SHARPER = 1.7;
 /** The fight's own: rearing, the later chapters' crowns, and what flies off it. */
 const FIGHT_ONLY =
-  /^(bodyR|over|overd|crownd|cored|rock|steam|ember|gem_open|shade)(_|$)|^(crown|horns[BF]d?)_\d_[23]$/;
+  /^(bodyR|over|overR|overd|crownd|cored|rock|steam|ember|gem_open|shade)(_|$)|^(crown|horns[BF]d?)_\d_[23]$/;
 /** The ways its eyes can look aside, in a drawing, in the views with room for it. */
 const ASIDE = ["left", "right"] as const,
   LOOKS_IN = [0, 1];

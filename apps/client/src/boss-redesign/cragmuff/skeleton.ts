@@ -42,7 +42,8 @@ export interface CragmuffJoint {
 export interface CragmuffBuild {
   /**
    * It wears a crown (`crown_<view>_<chapter>`) that breaks as it gets angrier,
-   * and no crest.
+   * and no crest. Rearing, what breaks out of its wool is a picture of its own
+   * (`overR_<view>_<chapter>`).
    */
   crowned?: boolean;
   /** Per view. */

@@ -490,7 +490,7 @@ export function cragmuffPlacements(
     });
   // crystals lose their light in defeat: off a dark piece, if there is one
   const crystals = (
-    key: "over" | "crest" | "crown",
+    key: "over" | "overR" | "crest" | "crown",
     which: string,
     m: M,
     fainter: number,
@@ -512,26 +512,31 @@ export function cragmuffPlacements(
       stands(k, ap(body, A[k].x, A[k].y + legLength));
   const turned = P.turned ?? 1;
   if (phase >= 2 || ascendant) {
-    // cracks and crystals in one picture; rearing, it rides up with the chest
-    // (Ascendant: magma veins from chapter 1)
-    const m = rearOn
-      ? mul(
-          body,
-          mul(
-            T(hind.x, hind.y),
-            mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
-          ),
-        )
-      : body;
+    // cracks and crystals in one picture; rearing, it rides up with the chest,
+    // or has a picture of its own (Ascendant: magma veins from chapter 1)
+    const own = rearOn && !!build.crowned,
+      over = own ? "overR" : "over";
+    const m =
+      rearOn && !own
+        ? mul(
+            body,
+            mul(
+              T(hind.x, hind.y),
+              mul(R(-rearAngle * ps), T(-hind.x, -hind.y - 26 * (1 - ps))),
+            ),
+          )
+        : body;
     const before = phase - 1;
     // A chapter's look comes in over the last one's.
     if (turned < 0.99 && (before >= 2 || (ascendant && before >= 1)))
-      out.push(place("over0", `over_${v}_${before}`, m));
+      out.push(place("over0", `${over}_${v}_${before}`, m));
     out.push(
-      ...crystals("over", `${v}_${phase}`, m, 0.5, phase === 3).map((p) => ({
-        ...p,
-        alpha: p.alpha * turned,
-      })),
+      ...crystals(over, `${v}_${phase}`, m, 0.5, phase === 3 && !own).map(
+        (p) => ({
+          ...p,
+          alpha: p.alpha * turned,
+        }),
+      ),
     );
   }
   out.push(...hang("body", "over", body));

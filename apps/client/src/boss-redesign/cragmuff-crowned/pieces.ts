@@ -10,7 +10,7 @@ import { paintStar } from "../kit/star";
 import { vec, type Vec, type View } from "../kit/view";
 import { EXPRESSIONS, MOUTHS as MOUTH_NAMES } from "../cragmuff/face";
 import { paintFine, type Part } from "../sculpt/scene";
-import { angerOf, growths } from "./anger";
+import { angerOf, growths, type Anger } from "./anger";
 import { crown, chip, wedge, type Chapter } from "./crown";
 import { heart } from "./crystals";
 import { paintEyes, paintMouth, paintNose } from "./features";
@@ -53,17 +53,18 @@ const ORIGIN = vec(0, 0, 0);
 const QUALITY = {
   body: 0.94,
   /** What breaks out over it. */
-  anger: 0.9,
+  anger: 0.76,
   /** Up on its hind legs, for a moment at a time. */
-  rearing: 0.84,
-  legs: 1.2,
-  leg: 1.25,
-  head: 1.35,
-  face: 1.58,
-  horn: 1.2,
-  crown: 1.25,
-  dim: 0.45,
-  loose: 1.3,
+  rearing: 0.78,
+  rearingAnger: 0.6,
+  legs: 1.05,
+  leg: 1.05,
+  head: 1.12,
+  face: 1.35,
+  horn: 0.98,
+  crown: 0.98,
+  dim: 0.36,
+  loose: 1.12,
   core: 1.6,
   glow: 0.8,
   small: 1.4,
@@ -345,40 +346,37 @@ function angerPieces(view: number, m: Stuff): PieceSpec[] {
     others = [
       ...elsewhere("hides", [chest(m)]),
       ...elsewhere("casts", headOnBody(view, 1, m)),
+    ],
+    standing = (stuff: Stuff, anger?: Anger) => [
+      ...coatParts(stuff, anger),
+      ...(anger ? growths(anger, stuff) : []),
+      ...others,
     ];
   const piece = (
     chapter: Chapter,
-    stuff: Stuff,
     name: string,
     q: number,
-  ): PieceSpec => {
-    const anger = angerOf(chapter, m);
-    return {
-      name: `${name}_${view}_${chapter}`,
-      box: [-140, -240, 140, 20],
-      q,
-      paint(ctx) {
-        ctx.scale(SIZE, SIZE);
-        paintChange(
-          ctx,
-          {
-            before: [...coatParts(m), ...others],
-            now: [
-              ...coatParts(stuff, anger),
-              ...growths(anger, stuff),
-              ...others,
-            ],
-          },
-          V,
-        );
-      },
-    };
-  };
+    body: (stuff: Stuff, anger?: Anger) => Part[],
+    stuff = m,
+  ): PieceSpec => ({
+    name: `${name}_${view}_${chapter}`,
+    box: [-170, -280, 170, 30],
+    q,
+    paint(ctx) {
+      ctx.scale(SIZE, SIZE);
+      paintChange(
+        ctx,
+        { before: body(m), now: body(stuff, angerOf(chapter, m)) },
+        V,
+      );
+    },
+  });
   return [
-    ...CHAPTERS.filter((c) => angerOf(c, m).wool.seam).map((c) =>
-      piece(c, m, "over", QUALITY.anger),
-    ),
-    piece(3, goneOut(m), "overd", QUALITY.dim),
+    ...CHAPTERS.filter((c) => angerOf(c, m).wool.seam).flatMap((c) => [
+      piece(c, "over", QUALITY.anger, standing),
+      piece(c, "overR", QUALITY.rearingAnger, rearedParts),
+    ]),
+    piece(3, "overd", QUALITY.dim, standing, goneOut(m)),
   ];
 }
 

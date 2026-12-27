@@ -107,6 +107,23 @@ describe("Cragmuff's anger", () => {
     }
   });
 
+  it("rears in a picture of its own, never laid over the hooves he holds up", () => {
+    for (const facing of FACINGS) {
+      const { images } = cragmuffPlacements(
+        { ...cragmuffPose({ ...AT_REST, phase: 3, time: 1 }), rear: 1 },
+        facing,
+        3,
+        1,
+        false,
+        "raid",
+        CROWNED_BUILD,
+      );
+      const names = images.map((p) => p.piece);
+      expect(names).toContain(`overR_${VIEW[facing]}_3`);
+      expect(names).not.toContain(`over_${VIEW[facing]}_3`);
+    }
+  });
+
   it("grows with every chapter, and an Ascendant one glows from the first", () => {
     for (const stuff of [RAID, ASCENDANT]) {
       const [calm, cross, furious] = CHAPTERS.map((c) => angerOf(c, stuff));

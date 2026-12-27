@@ -3,6 +3,7 @@
 import { add, vec, type Vec } from "../kit/view";
 import { REAR, rearing } from "../cragmuff/rear";
 import type { Part } from "../sculpt/scene";
+import { growths, type Anger } from "./anger";
 import { HIPS, LEG, type Hip } from "./measures";
 import { chest, coatParts, legAt } from "./model";
 import type { Stuff } from "./palette";
@@ -31,8 +32,13 @@ export function hoofUp(hip: "FL" | "FR"): Vec {
 const forelegUp = (hip: "FL" | "FR", m: Stuff): Part[] =>
   leg(hip, LEG, m).map((part) => put(part, hipUp(hip), { tip: -REACH[hip] }));
 
-export const rearedParts = (m: Stuff): Part[] => [
-  ...[...coatParts(m), chest(m)].map((part) => reared(part, HIPS.BL)),
+/** `anger`: what has broken out through its wool. */
+export const rearedParts = (m: Stuff, anger?: Anger): Part[] => [
+  ...[
+    ...coatParts(m, anger),
+    ...(anger ? growths(anger, m) : []),
+    chest(m),
+  ].map((part) => reared(part, HIPS.BL)),
   ...(["BL", "BR"] as Hip[]).flatMap((hip) => legAt(hip, m)),
   ...forelegUp("FL", m),
   ...forelegUp("FR", m),
